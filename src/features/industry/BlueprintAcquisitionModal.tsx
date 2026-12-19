@@ -483,15 +483,17 @@ export function BlueprintAcquisitionModal({
               ? t('industry.bpAcqHubHint')
               : `${t('industry.bpAcqPlanRuns', { count: planRuns.neededRuns })} · ${t('industry.bpAcqHubHint')}`}
         </p>
-        <Well tone="accent" role="status" className="flex flex-wrap items-center gap-2">
-          <Eyebrow as="span">{t('industry.bpAcqUsing')}</Eyebrow>
-          <span className="min-w-0 flex-1">{usingText}</span>
-          {override && (
-            <Button size="sm" variant="ghost" onClick={useAutomatic}>
-              {t('industry.bpAcqResetAutomatic')}
-            </Button>
-          )}
-        </Well>
+        {(!mode.originalsOnly || current || override) && (
+          <Well tone="accent" role="status" className="flex flex-wrap items-center gap-2">
+            <Eyebrow as="span">{t('industry.bpAcqUsing')}</Eyebrow>
+            <span className="min-w-0 flex-1">{usingText}</span>
+            {override && (
+              <Button size="sm" variant="ghost" onClick={useAutomatic}>
+                {t('industry.bpAcqResetAutomatic')}
+              </Button>
+            )}
+          </Well>
+        )}
 
         <AcquisitionQuickPicks
           picks={picks}
@@ -505,7 +507,7 @@ export function BlueprintAcquisitionModal({
           value={filters}
           onChange={setFilters}
           planHubId={planHub}
-          typeFilter={!mode.originalsOnly}
+          originalsOnly={mode.originalsOnly}
           hubRegionName={hubRegionName}
           counts={counts}
           canInvent={invention != null}
