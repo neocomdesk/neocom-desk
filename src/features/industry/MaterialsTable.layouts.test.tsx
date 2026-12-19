@@ -53,7 +53,7 @@ function renderTree(
 
 describe('MaterialsTable in the Tree view', () => {
   beforeEach(() => {
-    useMaterialsLayout.setState({ value: 'tree' });
+    useMaterialsLayout.setState({ value: 'tree', hydrated: true });
   });
 
   it('opens one Have editor when a part shown under several parents is edited', async () => {
