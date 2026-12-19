@@ -182,3 +182,28 @@ test('pays for itself with a fed Build Plan', async ({ page }) => {
   await page.waitForTimeout(8000);
   await shot(page, '04-fed');
 });
+
+test('copies bought for attempts', async ({ page }) => {
+  await open(page, './characters');
+  await putRows(page, 'buildPlans', [
+    {
+      id: 'shot-bought',
+      characterId: 90000001,
+      name: 'Mining Foreman Burst II',
+      blueprintTypeID: T2_BP,
+      runs: 10,
+      me: 2,
+      te: 4,
+      facility: 'npcStation',
+      security: 'high',
+      hubId: 'amarr',
+      buildSystemId: 30001376,
+      invention: { copyFirst: false, copiesWanted: 5 },
+      updatedAt: Date.now(),
+    },
+  ]);
+  await page.goto('./industry/plans/shot-bought');
+  await page.getByText(/Bought T1 copies/).waitFor({ timeout: 90_000 });
+  await page.waitForTimeout(4000);
+  await shot(page, '05-bought-copies');
+});

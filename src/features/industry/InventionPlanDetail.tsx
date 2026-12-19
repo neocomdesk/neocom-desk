@@ -107,7 +107,7 @@ export function InventionPlanDetail({
   const copyFromText =
     t1Name === null
       ? t('common.unknown')
-      : !plan.invention.copyFirst
+      : !plan.invention.copyFirst && !model?.pickedOriginal
         ? t('industry.inventionPage.copyFromCopies', { blueprint: t1Name })
         : model?.ownsT1Original
           ? t('industry.inventionPage.copyFromOriginal', { blueprint: t1Name })
@@ -116,7 +116,7 @@ export function InventionPlanDetail({
             : t('industry.inventionPage.copyFromNoOriginal', { blueprint: t1Name });
   const copyFromMissing = plan.invention.copyFirst && originalMissing;
   const copyFrom =
-    model && plan.invention.copyFirst && !model.ownsT1Original ? (
+    model && (plan.invention.copyFirst || model.pickedOriginal) && !model.ownsT1Original ? (
       <span className="inline-flex align-top">
         <button
           type="button"

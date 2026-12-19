@@ -164,7 +164,7 @@ export function InventionInputsPanel({
               {isPhone && ` ${t('industry.inventionPage.feeEach')}`}
             </span>
           );
-          return row.job.kind !== 'invention' ? (
+          return row.job.kind === 'copy' ? (
             <HintText content={t('industry.inventionPage.estimateHint')}>{fee}</HintText>
           ) : (
             fee

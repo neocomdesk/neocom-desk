@@ -70,6 +70,19 @@ describe('inventionRunSeed', () => {
     expect(seed.jobFee).toBe(10_000 + 2 * 4_000);
   });
 
+  it('spreads bought copies over every attempt', () => {
+    const bought = {
+      ...model,
+      jobs: [{ kind: 'copyPurchase' as const, feeEach: 20_000, fee: 40_000 }],
+    };
+    expect(inventionRunSeed([job({ runs: 2 })], bought).jobFee).toBe(2 * 10_000);
+  });
+
+  it('adds the copy job of a picked original even with copy first off', () => {
+    const copying = { ...model, jobs: [{ kind: 'copy' as const, feeEach: 300 }] };
+    expect(inventionRunSeed([job({ runs: 2 })], copying).jobFee).toBe(600);
+  });
+
   it('counts a job without a result as attempts with no successes', () => {
     const seed = inventionRunSeed([job({ runs: 2, successful_runs: undefined })], model);
     expect(seed).toMatchObject({ attempts: 2, succeeded: 0 });
