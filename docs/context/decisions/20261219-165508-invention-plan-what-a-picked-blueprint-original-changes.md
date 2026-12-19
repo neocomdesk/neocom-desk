@@ -2,8 +2,6 @@
 
 _Recorded 2026-12-19._
 
-- **<Decision>.** <Why, and what it rules out.>
-
 - A picked original is stored as the T1 blueprint's `materialSourcing` entry (`original: true` plus its price), not a new plan field.
 - Its price is never part of cost per copy or the amount still to buy: it is a one-off purchase.
 - "Beats copies after" is price divided by (cheapest single-item copy price per run in the hub's region, minus the copy job fee).
