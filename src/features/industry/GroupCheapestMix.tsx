@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Button, IskAmount, Panel, ValueList, ValueRow } from '@/components/ui';
 import { iskToneClass } from '@/features/character/format';
-import type { CheapestMix } from './groupCheapestMix';
+import type { CheapestMix } from './groupMixSearch';
 
 export function GroupCheapestMix({ mix, onApply }: { mix: CheapestMix; onApply: () => void }) {
   const { t } = useTranslation();

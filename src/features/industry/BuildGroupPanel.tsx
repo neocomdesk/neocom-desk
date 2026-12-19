@@ -45,7 +45,7 @@ import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import { useMaterialsLayout } from './materialsLayout';
 import { GroupBeforeYouStart } from './GroupBeforeYouStart';
 import { GroupBiggestLoss } from './GroupBiggestLoss';
-import { cheapestMix } from './groupCheapestMix';
+import { cheapestMix } from './groupMixSearch';
 import { GroupCheapestMix } from './GroupCheapestMix';
 import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';

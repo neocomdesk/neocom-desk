@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BuildPlanRecord } from '@/db';
 import type { BuildResult } from '@/engine/industry/types';
-import { cheapestMix } from './groupCheapestMix';
+import { cheapestMix } from './groupMixSearch';
 import type { GroupPlanFigures } from './groupPlanFigures';
 import type { ComparedBuildRow } from './useComparedBuildResults';
 
