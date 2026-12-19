@@ -10,7 +10,7 @@ function Harness({
   write,
 }: {
   owned: Record<number, number>;
-  write: (changes: readonly OwnedStockChange[]) => void;
+  write: (changes: readonly OwnedStockChange[]) => boolean | void;
 }) {
   const bulk = useOwnedStockBulk({
     write,
@@ -41,5 +41,15 @@ describe('useOwnedStockBulk', () => {
 
     expect(laterWrite).toHaveBeenCalledWith([{ typeID: 34, from: 0, to: 40 }]);
     expect(clickTimeWrite).toHaveBeenCalledTimes(1);
+  });
+
+  it('hands Undo the ore counting the write replaced', async () => {
+    const user = userEvent.setup();
+    const write = vi.fn(() => false);
+    render(<Harness owned={{ 34: 40 }} write={write} />);
+    await user.click(screen.getByRole('button', { name: 'clear' }));
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(write).toHaveBeenLastCalledWith([{ typeID: 34, from: 0, to: 40 }], undefined, false);
   });
 });

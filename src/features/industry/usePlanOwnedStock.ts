@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { offerableStock } from '@/engine/industry/ownedStockOffer';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BuildPlanRecord } from '@/db';
 import { groupStockClaims, type GroupClaimMember } from '@/engine/industry/groupStockClaims';
@@ -36,12 +37,21 @@ export function usePlanOwnedStock(
     characterNames,
   } = usePlanStockDetection(plan, materialTypeIds, ownedStockSnapshot, corpOwnedStock);
 
-  const fromOreFor = useOwnOreMinerals(
-    plan,
-    visibleMaterials,
-    baseDetection.scopedQuantityFor,
-    corpOwnedStock
+  const groupClaimsFor = useMemo(
+    () =>
+      group !== null && groupMembers.length > 1
+        ? groupStockClaims(plan, groupMembers, detectedStock)
+        : undefined,
+    [group, plan, groupMembers, detectedStock]
   );
+
+  const scopedQuantityFor = baseDetection.scopedQuantityFor;
+  const mineralsOwned = useCallback(
+    (typeID: number) => offerableStock(typeID, groupClaimsFor, scopedQuantityFor),
+    [groupClaimsFor, scopedQuantityFor]
+  );
+
+  const fromOreFor = useOwnOreMinerals(plan, visibleMaterials, mineralsOwned, corpOwnedStock);
   const detection = useMemo(() => ({ ...baseDetection, fromOreFor }), [baseDetection, fromOreFor]);
 
   const skillGateCharacterIds = [...characterNames.keys()];
@@ -63,14 +73,6 @@ export function usePlanOwnedStock(
           .map((material) => skillGates.get(material.typeID))
       ),
     [visibleMaterials, skillGates]
-  );
-
-  const groupClaimsFor = useMemo(
-    () =>
-      group !== null && groupMembers.length > 1
-        ? groupStockClaims(plan, groupMembers, detectedStock)
-        : undefined,
-    [group, plan, groupMembers, detectedStock]
   );
 
   return {

@@ -231,11 +231,12 @@ export function GroupMaterialsPanel({
   );
 
   const ownedBulk = useOwnedStockBulk({
-    write: (changes, kind) =>
-      updateOwnedStock(
-        (next) => applyToGroupOwnedStock(next, changes),
-        kind === 'ore' ? true : kind === 'none' && group.countOwnedOre ? false : undefined
-      ),
+    write: (changes, kind, restoreOreCounting) => {
+      const clears = kind === 'none' && group.countOwnedOre === true;
+      const next = restoreOreCounting ?? (kind === 'ore' ? true : clears ? false : undefined);
+      updateOwnedStock((owned) => applyToGroupOwnedStock(owned, changes), next);
+      return next === undefined ? undefined : (group.countOwnedOre ?? false);
+    },
     ownedFor: (typeID) => ownedStockMap.get(typeID),
     scopedQuantityFor: offerQuantityFor,
   });
