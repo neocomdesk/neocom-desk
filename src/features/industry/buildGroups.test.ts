@@ -9,7 +9,7 @@ import {
   withBuildGroups,
   withGroupAutoBuildDefault,
   withGroupOwnedStock,
-  withGroupPlanBought,
+  withGroupPlansBought,
   withGroupOwnedStockScope,
   withGroupSnapshot,
   type BuildGroup,
@@ -434,18 +434,28 @@ describe('parseBuildGroups — snapshot', () => {
   });
 });
 
-describe('withGroupPlanBought', () => {
+describe('withGroupPlansBought', () => {
   const value = { 1: [{ id: 'g1', name: 'Fleet', order: 0 }] };
 
   it('adds a plan once, and drops the field when the last one is built again', () => {
-    const bought = withGroupPlanBought(
-      withGroupPlanBought(value, 1, 'g1', 'a', true),
+    const bought = withGroupPlansBought(
+      withGroupPlansBought(value, 1, 'g1', new Map([['a', true]])),
       1,
       'g1',
-      'a',
-      true
+      new Map([['a', true]])
     );
     expect(bought[1]![0]!.boughtPlanIds).toEqual(['a']);
-    expect(withGroupPlanBought(bought, 1, 'g1', 'a', false)).toEqual(value);
+    expect(withGroupPlansBought(bought, 1, 'g1', new Map([['a', false]]))).toEqual(value);
+  });
+});
+
+describe('withGroupOwnedStock', () => {
+  const value = { 1: [{ id: 'g1', name: 'Fleet', order: 0 }] };
+
+  it('turns own-ore counting on with the write and leaves it alone otherwise', () => {
+    const counting = withGroupOwnedStock(value, 1, 'g1', { 34: 5 }, true);
+    expect(counting[1]![0]).toMatchObject({ ownedStock: { 34: 5 }, countOwnedOre: true });
+    expect(withGroupOwnedStock(counting, 1, 'g1', {})[1]![0]!.countOwnedOre).toBe(true);
+    expect(parseBuildGroups(counting)).toEqual(counting);
   });
 });

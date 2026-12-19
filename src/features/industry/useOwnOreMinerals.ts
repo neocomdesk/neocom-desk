@@ -23,7 +23,7 @@ export function oreMineralNeeds(
 
 export function useOwnOreMinerals(
   plan: Pick<BuildPlanRecord, 'countOwnedOre' | 'hubId' | 'includeCorpAssets' | 'ownedStockScope'>,
-  rows: readonly MaterialTableRow[],
+  rows: readonly Pick<MaterialTableRow, 'typeID' | 'quantity' | 'subBuilds'>[],
   mineralsOwned: (typeID: number) => number,
   corpOwnedStock: CorpOwnedStockState
 ): (typeID: number) => number {

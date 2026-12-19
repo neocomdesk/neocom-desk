@@ -49,6 +49,7 @@ vi.mock('../usePlanOwnedStock', () => ({ usePlanStockDetection: () => detection 
 import { MineralSourcingDialog } from './MineralSourcingDialog';
 
 const needs = { 34: 1000 };
+const onApplyHave = vi.fn();
 const renderDialog = () =>
   render(
     <MemoryRouter>
@@ -59,6 +60,8 @@ const renderDialog = () =>
         needs={needs}
         plan={{}}
         corpOwnedStock={{ available: false } as never}
+        haveFor={() => undefined}
+        onApplyHave={onApplyHave}
       />
     </MemoryRouter>
   );
@@ -66,6 +69,7 @@ const renderDialog = () =>
 beforeEach(() => {
   phone.value = false;
   stock.units = 0;
+  onApplyHave.mockClear();
   depth.value = new Map();
   prices.clear();
   prices.set(28430, { sellMin: 5, buyMax: 4 });
@@ -148,5 +152,14 @@ describe('MineralSourcingDialog', () => {
     fireEvent.click(await screen.findByRole('checkbox'));
     expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
     expect(screen.queryByText(/other ores? not needed/)).toBeNull();
+  });
+
+  it('writes what owned ore gives into Have', async () => {
+    stock.units = 100;
+    renderDialog();
+    fireEvent.click(await screen.findByRole('button', { name: 'Add to Have' }));
+    const [changes] = onApplyHave.mock.calls[0]!;
+    expect(changes).toMatchObject([{ typeID: 34 }]);
+    expect(changes[0].to).toBeGreaterThan(0);
   });
 });

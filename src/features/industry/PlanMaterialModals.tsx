@@ -9,6 +9,9 @@ import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { buildItemMenuProps } from './buildItemMenuProps';
 import type { PlanPatch } from './planPatch';
 import { UsedByModal } from './UsedByModal';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
+import { planSourcingPatches } from './planMaterialsView';
+import { useOwnedStockBulk } from './useOwnedStockBulk';
 import type { useMaterialModals } from './useMaterialModals';
 import type { usePlanEdits } from './usePlanEdits';
 
@@ -23,6 +26,8 @@ interface PlanMaterialModalsProps {
   itemMenuFor: ReturnType<typeof buildItemMenuProps>['itemMenuFor'];
   itemActionsFor: ReturnType<typeof buildItemMenuProps>['itemActionsFor'];
   changeOneSourcing: ReturnType<typeof usePlanEdits>['changeOneSourcing'];
+  changeSourcing: ReturnType<typeof usePlanEdits>['changeSourcing'];
+  groupClaimsFor?: (typeID: number) => GroupStockClaims | null;
   update: (patch: PlanPatch) => void;
   onSearchBpcSourcing: (blueprintTypeID: number) => void;
 }
@@ -38,10 +43,24 @@ export function PlanMaterialModals({
   itemMenuFor,
   itemActionsFor,
   changeOneSourcing,
+  changeSourcing,
+  groupClaimsFor,
   update,
   onSearchBpcSourcing,
 }: PlanMaterialModalsProps) {
   const { acquisitionPickerTypeId } = modals;
+  const haveFor = (typeID: number) => plan.materialSourcing?.[typeID]?.ownedQuantity;
+  const ownedBulk = useOwnedStockBulk({
+    write: (changes, kind, restoreOreCounting) => {
+      changeSourcing(planSourcingPatches(changes));
+      const next = restoreOreCounting ?? (kind === 'ore' ? true : undefined);
+      if (next === undefined) return undefined;
+      update({ countOwnedOre: next });
+      return plan.countOwnedOre ?? false;
+    },
+    ownedFor: haveFor,
+    scopedQuantityFor: () => 0,
+  });
   return (
     <>
       {modals.mineralsOpen && (
@@ -52,8 +71,12 @@ export function PlanMaterialModals({
           needs={modals.shortfall}
           plan={plan}
           corpOwnedStock={corpOwnedStock}
+          haveFor={haveFor}
+          claimsFor={groupClaimsFor}
+          onApplyHave={ownedBulk.fill}
         />
       )}
+      {ownedBulk.toast}
       <BuildRecipeModal
         recipe={modals.openRecipe}
         onClose={() => modals.setRecipeTypeId(null)}

@@ -18,7 +18,7 @@ import {
 import { disabledClassName } from '@/components/ui/controlStyles';
 import { MATERIAL_SECTIONS, type MaterialSection } from '@/engine/industry/groupSummary';
 import { mineralShortfall } from '@/engine/industry/oreBuyPlan';
-import { getTradeHub } from '@/market/hubs';
+import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import {
@@ -28,6 +28,7 @@ import {
   type ShoppingRow,
 } from './groupMaterialSections';
 import { materialKindOf } from './materialKind';
+import { useOwnOreMinerals } from './useOwnOreMinerals';
 import { MineralSourcingDialog } from './mineralSourcing/MineralSourcingDialog';
 import { SwapButton } from './SwapButton';
 import type { DataTableColumn } from '@/components/ui';
@@ -92,7 +93,7 @@ interface GroupMaterialsPanelProps {
   buyRows: readonly BuyMaterialRow[];
   nothingToBuy: boolean;
   depthByType: ReadonlyMap<number, DepthPrice>;
-  onOwnedStockChange: (ownedStock: Record<number, number>) => void;
+  onOwnedStockChange: (ownedStock: Record<number, number>, countOwnedOre?: boolean) => void;
   onOwnedStockScopeChange: (scope: OwnedStockScope | undefined) => void;
   corpOwnedStock: CorpOwnedStockState;
   canBuild: (typeID: number) => boolean;
@@ -188,10 +189,11 @@ export function GroupMaterialsPanel({
   );
 
   const updateOwnedStock = useCallback(
-    (mutate: (next: Record<number, number>) => void) => {
+    (mutate: (next: Record<number, number>) => void, countOwnedOre?: boolean) => {
       const next: Record<number, number> = { ...group.ownedStock };
       mutate(next);
-      onOwnedStockChange(next);
+      if (countOwnedOre === undefined) onOwnedStockChange(next);
+      else onOwnedStockChange(next, countOwnedOre);
     },
     [group.ownedStock, onOwnedStockChange]
   );
@@ -203,10 +205,40 @@ export function GroupMaterialsPanel({
     [updateOwnedStock]
   );
 
+  const oreRows = useMemo(
+    () =>
+      buyRows.map((row) => ({
+        typeID: row.typeID,
+        quantity: row.buyToShow + (ownedStockMap.get(row.typeID) ?? 0),
+        subBuilds: [],
+      })),
+    [buyRows, ownedStockMap]
+  );
+  const fromOreFor = useOwnOreMinerals(
+    {
+      countOwnedOre: group.countOwnedOre,
+      hubId: hub?.id ?? DEFAULT_TRADE_HUB.id,
+      ownedStockScope: group.ownedStockScope,
+      includeCorpAssets: false,
+    },
+    oreRows,
+    detection.scopedQuantityFor,
+    corpOwnedStock
+  );
+  const offerQuantityFor = useCallback(
+    (typeID: number) => detection.scopedQuantityFor(typeID) + fromOreFor(typeID),
+    [detection, fromOreFor]
+  );
+
   const ownedBulk = useOwnedStockBulk({
-    write: (changes) => updateOwnedStock((next) => applyToGroupOwnedStock(next, changes)),
+    write: (changes, kind, restoreOreCounting) => {
+      const clears = kind === 'none' && group.countOwnedOre === true;
+      const next = restoreOreCounting ?? (kind === 'ore' ? true : clears ? false : undefined);
+      updateOwnedStock((owned) => applyToGroupOwnedStock(owned, changes), next);
+      return next === undefined ? undefined : (group.countOwnedOre ?? false);
+    },
     ownedFor: (typeID) => ownedStockMap.get(typeID),
-    scopedQuantityFor: detection.scopedQuantityFor,
+    scopedQuantityFor: offerQuantityFor,
   });
 
   const buyMaterialColumns = useMemo<DataTableColumn<ShoppingRow>[]>(
@@ -278,7 +310,7 @@ export function GroupMaterialsPanel({
         render: (material) => {
           const owned = ownedStockMap.get(material.typeID);
           const scopedQuantity = detection.scopedQuantityFor(material.typeID);
-          const offer = ownedStockOffer(material, scopedQuantity, owned);
+          const offer = ownedStockOffer(material, offerQuantityFor(material.typeID), owned);
           return (
             <HaveCell
               id={material.typeID}
@@ -292,6 +324,7 @@ export function GroupMaterialsPanel({
                     detection={detection}
                     materialName={nameForType(catalog, material.typeID)}
                     suggestion={offer}
+                    fromOre={fromOreFor(material.typeID)}
                     reduction={detection.reducedFor?.(material.typeID) ?? null}
                     onApply={() => setOwnedQuantity(material.typeID, offer)}
                   />
@@ -354,6 +387,8 @@ export function GroupMaterialsPanel({
       have,
       canBuild,
       onBuildInstead,
+      offerQuantityFor,
+      fromOreFor,
     ]
   );
 
@@ -511,6 +546,8 @@ export function GroupMaterialsPanel({
           needs={mineralNeeds}
           plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
           corpOwnedStock={corpOwnedStock}
+          haveFor={(typeID) => ownedStockMap.get(typeID)}
+          onApplyHave={ownedBulk.fill}
         />
       )}
       <GroupUsedByModal

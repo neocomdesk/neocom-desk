@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { OreStack } from './oreDecision';
 import type { BuyableOre } from './oreBuyPlan';
-import { sourceMinerals, summarizeSourcing } from './mineralSourcing';
+import {
+  oreHaveChanges,
+  sourceMinerals,
+  splitHaveForOre,
+  summarizeSourcing,
+} from './mineralSourcing';
 
 const TRIT = 34;
 const PYER = 35;
@@ -156,5 +161,48 @@ describe('summarizeSourcing', () => {
     expect(r.minerals.spend).toBeNull();
     expect(r.ore.spend).toBeNull();
     expect(r.saving).toBeNull();
+  });
+});
+
+describe('adding own ore to Have', () => {
+  const veldspar = {
+    typeId: 1230,
+    units: 100,
+    portionSize: 100,
+    materials: [{ typeId: 34, quantity: 600 }],
+    efficiency: 0.5,
+    rawUnitPrice: 1,
+  };
+
+  function run(left: number, have: number, assets: number) {
+    const haveFor = () => have;
+    const { oreNeeds, inAssets } = splitHaveForOre({ 34: left }, haveFor, () => assets);
+    const sourcing = sourceMinerals({
+      needs: oreNeeds,
+      stillToBuy: { 34: left },
+      owned: [veldspar],
+      ores: [],
+      ordering: 'cost',
+    });
+    return {
+      buy: sourcing.remaining[34] ?? 0,
+      have: oreHaveChanges(sourcing.coverage, inAssets, haveFor)[0]?.to,
+    };
+  }
+
+  it('writes what the ore gives', () => {
+    expect(run(1000, 0, 0)).toEqual({ buy: 700, have: 300 });
+  });
+
+  it('counts the same ore once when reopened', () => {
+    expect(run(700, 300, 0)).toEqual({ buy: 700, have: undefined });
+  });
+
+  it('adds the ore on top of minerals already in assets', () => {
+    expect(run(500, 500, 500)).toEqual({ buy: 200, have: 800 });
+  });
+
+  it('treats a typed amount that is not in assets as the same minerals as the ore', () => {
+    expect(run(500, 500, 0)).toEqual({ buy: 500, have: undefined });
   });
 });

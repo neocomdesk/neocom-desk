@@ -39,6 +39,7 @@ export interface BuildGroup {
   ownedStock?: Record<number, number>;
   ownedStockScope?: OwnedStockScope;
   boughtPlanIds?: string[];
+  countOwnedOre?: boolean;
 }
 
 export type BuildGroupsValue = Record<number, BuildGroup[]>;
@@ -157,6 +158,7 @@ function usableGroup(value: unknown): value is BuildGroup {
     ownedStock,
     ownedStockScope,
     boughtPlanIds,
+    countOwnedOre,
   } = value as Partial<BuildGroup>;
   return (
     typeof id === 'string' &&
@@ -169,6 +171,7 @@ function usableGroup(value: unknown): value is BuildGroup {
     (autoBuildDefault === undefined || usableAutoBuildDefault(autoBuildDefault)) &&
     (ownedStock === undefined || usableOwnedStock(ownedStock)) &&
     (ownedStockScope === undefined || usableOwnedStockScope(ownedStockScope)) &&
+    (countOwnedOre === undefined || typeof countOwnedOre === 'boolean') &&
     (boughtPlanIds === undefined ||
       (Array.isArray(boughtPlanIds) && boughtPlanIds.every((id) => typeof id === 'string')))
   );
@@ -269,12 +272,11 @@ export function withGroupAutoBuildDefault(
   );
 }
 
-export function withGroupPlanBought(
+export function withGroupPlansBought(
   value: BuildGroupsValue,
   characterId: number,
   groupId: string,
-  planId: string,
-  bought: boolean
+  changes: ReadonlyMap<string, boolean>
 ): BuildGroupsValue {
   const existing = buildGroupsFor(value, characterId);
   if (!existing.some((g) => g.id === groupId)) return value;
@@ -284,8 +286,8 @@ export function withGroupPlanBought(
     existing.map((g) => {
       if (g.id !== groupId) return g;
       const { boughtPlanIds = [], ...rest } = g;
-      const ids = boughtPlanIds.filter((id) => id !== planId);
-      if (bought) ids.push(planId);
+      const ids = boughtPlanIds.filter((id) => !changes.has(id));
+      for (const [planId, bought] of changes) if (bought) ids.push(planId);
       return ids.length > 0 ? { ...rest, boughtPlanIds: ids } : rest;
     })
   );
@@ -295,14 +297,19 @@ export function withGroupOwnedStock(
   value: BuildGroupsValue,
   characterId: number,
   groupId: string,
-  ownedStock: Record<number, number>
+  ownedStock: Record<number, number>,
+  countOwnedOre?: boolean
 ): BuildGroupsValue {
   const existing = buildGroupsFor(value, characterId);
   if (!existing.some((g) => g.id === groupId)) return value;
   return withBuildGroups(
     value,
     characterId,
-    existing.map((g) => (g.id === groupId ? { ...g, ownedStock } : g))
+    existing.map((g) =>
+      g.id === groupId
+        ? { ...g, ownedStock, ...(countOwnedOre === undefined ? {} : { countOwnedOre }) }
+        : g
+    )
   );
 }
 
