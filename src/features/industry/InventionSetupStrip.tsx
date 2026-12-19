@@ -16,8 +16,8 @@ interface InventionSetupStripProps {
   facilityPreset: FacilityPreset;
   buildSystemName: string | null;
   buildLocationName: string | null;
-  copyFrom: string;
-  copyFromWarn: boolean;
+  copyFrom: ReactNode;
+  copyFromMissing: boolean;
   feeds: ReactNode;
 }
 
@@ -30,14 +30,17 @@ export function InventionSetupStrip({
   buildSystemName,
   buildLocationName,
   copyFrom,
-  copyFromWarn,
+  copyFromMissing,
   feeds,
 }: InventionSetupStripProps) {
   const { t } = useTranslation();
   return (
     <>
       <SetupFactList>
-        <SetupFact label={t('industry.inventionPage.copyFrom')} warn={copyFromWarn}>
+        <SetupFact
+          label={t('industry.inventionPage.copyFrom')}
+          tone={copyFromMissing ? 'danger' : undefined}
+        >
           {copyFrom}
         </SetupFact>
         <SetupFact label={t('industry.inventionPage.inventAt')}>

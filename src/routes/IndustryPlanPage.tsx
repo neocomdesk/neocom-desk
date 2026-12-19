@@ -120,6 +120,9 @@ export function IndustryPlanPage() {
                 ownedBlueprints={ownedBlueprints}
                 ownedStockSnapshot={ownedStockSnapshot}
                 corpOwnedStock={corpOwnedStock}
+                pi={pi}
+                pricingInputs={pricingInputs}
+                modifiers={modifiers}
                 onChange={(change) => void applyBuildPlanChange(plan.id, change)}
               />
             )}

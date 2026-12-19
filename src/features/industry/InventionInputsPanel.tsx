@@ -101,7 +101,9 @@ export function InventionInputsPanel({
           ? nameFor(row.line.typeID)
           : row.job.kind === 'copy'
             ? t('industry.inventionPage.copyJob', { count: row.job.count })
-            : t('industry.inventionPage.inventionJobs'),
+            : row.job.kind === 'copyPurchase'
+              ? t('industry.inventionPage.copyPurchase', { count: row.job.count })
+              : t('industry.inventionPage.inventionJobs'),
     },
     {
       id: 'need',
@@ -162,7 +164,7 @@ export function InventionInputsPanel({
               {isPhone && ` ${t('industry.inventionPage.feeEach')}`}
             </span>
           );
-          return row.job.kind === 'copy' ? (
+          return row.job.kind !== 'invention' ? (
             <HintText content={t('industry.inventionPage.estimateHint')}>{fee}</HintText>
           ) : (
             fee

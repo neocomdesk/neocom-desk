@@ -64,6 +64,7 @@ export interface InventionPlanModelInput {
   ownedBlueprints: readonly Pick<CharacterBlueprint, 'type_id' | 'runs'>[];
   comparableAsks?: readonly InventionComparableAsk[];
   buildContext?: FacilityContext;
+  t1CopyPricePerRun?: number | null;
 }
 
 export interface InventionDecryptorRow {
@@ -98,7 +99,7 @@ export interface InventionInputLine extends MaterialCostLine {
 }
 
 export interface InventionJobLine {
-  kind: 'copy' | 'invention';
+  kind: 'copy' | 'copyPurchase' | 'invention';
   count: number;
   feeEach: number | null;
   fee: number | null;
@@ -113,6 +114,9 @@ export interface InventionPlanModel {
   rankFor: InventionRankBasis;
   copyFirst: boolean;
   ownsT1Original: boolean;
+  pickedOriginal: { price: number | null } | null;
+  copyJobFeeEach: number | null;
+  copyPricePerRun: number | null;
   attemptsOverridden: boolean;
   using: InventionDecryptorRow;
   autoDecryptorTypeID: number | null;
@@ -295,9 +299,13 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
         );
   const indexOverride =
     plan.costIndexOverridePct === undefined ? undefined : plan.costIndexOverridePct / 100;
-  const copyFeeEach = settings.copyFirst
-    ? fee('copying', indexOverride ?? snapshot.copyingCostIndex)
-    : 0;
+  const copyJobFeeEach = fee('copying', indexOverride ?? snapshot.copyingCostIndex);
+  const copyPrice = settings.copyFirst ? null : (input.t1CopyPricePerRun ?? null);
+  const copyFeeEach = settings.copyFirst ? copyJobFeeEach : (copyPrice ?? 0);
+  const t1Sourcing = plan.materialSourcing?.[recipe.t1BlueprintTypeID];
+  const pickedOriginal = t1Sourcing?.acquisitionTierOverride?.original
+    ? { price: t1Sourcing.overridePrice ?? null }
+    : null;
   const inventionFeeEach = fee('invention', indexOverride ?? snapshot.inventionCostIndex);
 
   const quote = inventionQuote({
@@ -428,10 +436,10 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
 
   const times = (each: number | null, count: number) => (each === null ? null : each * count);
   const jobs: InventionJobLine[] = [
-    ...(settings.copyFirst
+    ...(settings.copyFirst || copyPrice !== null
       ? [
           {
-            kind: 'copy' as const,
+            kind: settings.copyFirst ? ('copy' as const) : ('copyPurchase' as const),
             count: totalAttempts,
             feeEach: copyFeeEach,
             fee: times(copyFeeEach, totalAttempts),
@@ -466,6 +474,9 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     rankFor,
     copyFirst: settings.copyFirst,
     ownsT1Original,
+    pickedOriginal,
+    copyJobFeeEach,
+    copyPricePerRun: input.t1CopyPricePerRun ?? null,
     attemptsOverridden: settings.attempts !== undefined,
     using,
     autoDecryptorTypeID: autoTier?.decryptor?.typeID ?? null,

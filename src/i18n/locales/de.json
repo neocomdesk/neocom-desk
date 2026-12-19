@@ -5198,13 +5198,33 @@
       "copyFirst": "Zuerst kopieren (fügt einen Kopierjob hinzu)",
       "useCopies": "Vorhandene Kopien nutzen",
       "copyFromOriginal": "{{blueprint}} · Original",
-      "copyFromNoOriginal": "{{blueprint}} · kein Original in Ihren Assets",
+      "copyFromNoOriginal": "{{blueprint}} · BPO fehlt",
       "copyFromCopies": "{{blueprint}} · Kopien, die Sie haben",
       "loading": "Erfindungsdaten werden geladen",
       "loadFailed": "Erfindungsdaten konnten nicht geladen werden.",
       "notReady": "Diese Erfindung lässt sich noch nicht berechnen",
-      "notReadyHint": "Diese Blaupause kann nicht erfunden werden, oder der Kostenindex des Erfindungsorts oder die Preise sind noch nicht geladen. Prüfen Sie „Setup bearbeiten“."
-    }
+      "notReadyHint": "Diese Blaupause kann nicht erfunden werden, oder der Kostenindex des Erfindungsorts oder die Preise sind noch nicht geladen. Prüfen Sie „Setup bearbeiten“.",
+      "copyPurchase": "Gekaufte T1-Kopien · {{count}}",
+      "copyFromPicked": "{{blueprint}} · Original, noch nicht gekauft",
+      "original": {
+        "title": "Original-Blaupause",
+        "price": "Preis des Originals",
+        "copies": "T1-Kopien, pro Versuch",
+        "beats": "Original günstiger als Kopien nach",
+        "pays": "Original rechnet sich nach",
+        "link": "Starte diesen Plan über „Stufe ändern“ eines Bauplans, um zu sehen, nach wie vielen Durchläufen es sich rechnet.",
+        "find": "Blaupause finden",
+        "change": "Ändern",
+        "remove": "Entfernen",
+        "cheapest": "Günstigstes Original",
+        "attempts_one": "{{count}} Versuch",
+        "attempts_other": "{{count}} Versuchen",
+        "runs_one": "{{count}} gebautem Durchlauf",
+        "runs_other": "{{count}} gebauten Durchläufen"
+      }
+    },
+    "bpAcqSourceNpc": "NPC-Händler",
+    "bpAcqOriginalsHint": "Zum Verkauf stehende Originale aus allen Regionen, Markt und Verträge."
   },
   "login": {
     "button": "Mit EVE Online anmelden",

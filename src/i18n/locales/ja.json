@@ -4981,13 +4981,31 @@
       "copyFirst": "最初にコピーする(コピージョブを追加)",
       "useCopies": "所有しているコピーを使う",
       "copyFromOriginal": "{{blueprint}} · オリジナル",
-      "copyFromNoOriginal": "{{blueprint}} · アセットにオリジナルなし",
+      "copyFromNoOriginal": "{{blueprint}} · BPOなし",
       "copyFromCopies": "{{blueprint}} · 所有しているコピー",
       "loading": "インベンションデータを読み込み中",
       "loadFailed": "インベンションデータを読み込めませんでした。",
       "notReady": "このインベンションはまだ計算できません",
-      "notReadyHint": "このブループリントはインベンションできないか、インベンション場所のコストインデックスや価格が読み込まれていません。セットアップの編集を確認してください。"
-    }
+      "notReadyHint": "このブループリントはインベンションできないか、インベンション場所のコストインデックスや価格が読み込まれていません。セットアップの編集を確認してください。",
+      "copyPurchase": "購入したT1コピー · {{count}}",
+      "copyFromPicked": "{{blueprint}} · オリジナル（未購入）",
+      "original": {
+        "title": "ブループリントオリジナル",
+        "price": "オリジナルの価格",
+        "copies": "T1コピー（1回あたり）",
+        "beats": "オリジナルがコピーより得になるまで",
+        "pays": "オリジナルの元が取れるまで",
+        "link": "製造プランの「ティア変更」からこのプランを作成すると、何回の製造で元が取れるかを表示します。",
+        "find": "ブループリントを探す",
+        "change": "変更",
+        "remove": "削除",
+        "cheapest": "最安のオリジナル",
+        "attempts_other": "{{count}}回の試行",
+        "runs_other": "{{count}}回の製造"
+      }
+    },
+    "bpAcqSourceNpc": "NPC販売",
+    "bpAcqOriginalsHint": "全リージョンのマーケットとコントラクトで販売中のオリジナル。"
   },
   "login": {
     "button": "EVE Onlineでログイン",

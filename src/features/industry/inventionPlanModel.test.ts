@@ -402,3 +402,35 @@ describe('inventionCostIndexMissing', () => {
     expect(inventionCostIndexMissing(null, true)).toBe(false);
   });
 });
+
+describe('inventionPlanModel — where the T1 comes from', () => {
+  const pickedOriginal = {
+    ...plan(),
+    materialSourcing: {
+      [T1_BP]: {
+        acquisitionTierOverride: { me: 0, te: 0, original: true },
+        overridePrice: 2_000_000,
+      },
+    },
+  };
+
+  it('reports an original picked to buy, with its price', () => {
+    const model = inventionPlanModel(input({ plan: pickedOriginal, ownedBlueprints: [] }))!;
+    expect(model.pickedOriginal).toEqual({ price: 2_000_000 });
+    expect(inventionPlanModel(input({ ownedBlueprints: [] }))!.pickedOriginal).toBeNull();
+  });
+
+  it('counts a bought copy’s price per attempt when copies are bought', () => {
+    const bought = plan({ copyFirst: false });
+    const free = inventionPlanModel(input({ plan: bought }))!;
+    const priced = inventionPlanModel(input({ plan: bought, t1CopyPricePerRun: 20_000 }))!;
+    expect(priced.costs.perAttempt).toBeCloseTo(free.costs.perAttempt! + 20_000, 2);
+    expect(priced.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: 20_000 });
+    expect(free.jobs.map((job) => job.kind)).toEqual(['invention']);
+  });
+
+  it('charges the copy job, not a copy price, when copying first', () => {
+    const copying = inventionPlanModel(input({ t1CopyPricePerRun: 20_000 }))!;
+    expect(copying.jobs[0]).toMatchObject({ kind: 'copy', feeEach: copying.copyJobFeeEach });
+  });
+});

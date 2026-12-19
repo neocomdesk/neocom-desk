@@ -5415,13 +5415,35 @@
       "copyFirst": "Copiar primero (añade un trabajo de copia)",
       "useCopies": "Usar copias que tengo",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · sin original en tus activos",
+      "copyFromNoOriginal": "{{blueprint}} · falta el BPO",
       "copyFromCopies": "{{blueprint}} · copias que tienes",
       "loading": "Cargando datos de invención",
       "loadFailed": "No se pudieron cargar los datos de invención.",
       "notReady": "Aún no se puede calcular esta invención",
-      "notReadyHint": "Este plano no se puede inventar, o aún no se cargaron el índice de costes de la ubicación de invención o los precios. Revisa Editar configuración."
-    }
+      "notReadyHint": "Este plano no se puede inventar, o aún no se cargaron el índice de costes de la ubicación de invención o los precios. Revisa Editar configuración.",
+      "copyPurchase": "Copias T1 compradas · {{count}}",
+      "copyFromPicked": "{{blueprint}} · original, aún sin comprar",
+      "original": {
+        "title": "Plano original",
+        "price": "Precio del original",
+        "copies": "Copias T1, por intento",
+        "beats": "El original sale mejor que las copias tras",
+        "pays": "El original se amortiza tras",
+        "link": "Crea este plan desde «Cambiar nivel» de un plan de fabricación para ver cuántas ejecuciones lo amortizan.",
+        "find": "Buscar plano",
+        "change": "Cambiar",
+        "remove": "Quitar",
+        "cheapest": "Original más barato",
+        "attempts_one": "{{count}} intento",
+        "attempts_many": "{{count}} intentos",
+        "attempts_other": "{{count}} intentos",
+        "runs_one": "{{count}} ejecución fabricada",
+        "runs_many": "{{count}} ejecuciones fabricadas",
+        "runs_other": "{{count}} ejecuciones fabricadas"
+      }
+    },
+    "bpAcqSourceNpc": "Vendedor PNJ",
+    "bpAcqOriginalsHint": "Originales en venta en todas las regiones, en el mercado y en contratos."
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",

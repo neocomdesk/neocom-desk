@@ -91,10 +91,13 @@ export interface MarketSellRow {
   price: number;
   volumeRemain: number;
   atHub: boolean;
+  npc: boolean;
   me: 0;
   te: 0;
   pickable: true;
 }
+
+const NPC_ORDER_DAYS = 365;
 
 export function marketSellRows(
   orders: readonly RegionOrder[],
@@ -110,6 +113,7 @@ export function marketSellRows(
         price: o.price,
         volumeRemain: o.volume_remain,
         atHub: o.location_id === hubStationId,
+        npc: o.duration >= NPC_ORDER_DAYS,
         me: 0,
         te: 0,
         pickable: true,

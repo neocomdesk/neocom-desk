@@ -48,6 +48,7 @@ function market(overrides: Partial<MarketSellRow> = {}): MarketSellRow {
     price: 1_959_000_000,
     volumeRemain: 1,
     atHub: true,
+    npc: false,
     me: 0,
     te: 0,
     pickable: true,

@@ -5204,12 +5204,30 @@
       "copyFirst": "Copy first (adds a copy job)",
       "useCopies": "Use copies I have",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · no original in your assets",
+      "copyFromNoOriginal": "{{blueprint}} · missing BPO",
       "copyFromCopies": "{{blueprint}} · copies you have",
       "loading": "Loading invention data",
       "loadFailed": "Couldn't load invention data.",
       "notReady": "Can't work out this invention yet",
-      "notReadyHint": "This blueprint can't be invented, or the invent location's cost index or the prices haven't loaded. Check Edit setup."
+      "notReadyHint": "This blueprint can't be invented, or the invent location's cost index or the prices haven't loaded. Check Edit setup.",
+      "copyPurchase": "Bought T1 copies · {{count}}",
+      "copyFromPicked": "{{blueprint}} · original, not bought yet",
+      "original": {
+        "title": "Blueprint original",
+        "price": "Original price",
+        "copies": "T1 copies, per attempt",
+        "beats": "Original beats copies after",
+        "pays": "Original pays for itself after",
+        "link": "Start this plan from a Build Plan's Change tier to see how many built runs pay for it.",
+        "find": "Find a blueprint",
+        "change": "Change",
+        "remove": "Remove",
+        "cheapest": "Cheapest original",
+        "attempts_one": "{{count}} attempt",
+        "attempts_other": "{{count}} attempts",
+        "runs_one": "{{count}} built run",
+        "runs_other": "{{count}} built runs"
+      }
     },
     "autoBuildPickStrategy": "Choose a Build Strategy first.",
     "groupAsPickedShort": "As picked now",
@@ -5286,7 +5304,9 @@
     "groupStage": "Stage {{stage}} · {{time}}",
     "groupForProducts_one": "for {{count}} product",
     "groupForProducts_other": "for {{count}} products",
-    "groupNothingToBuild": "Nothing to build"
+    "groupNothingToBuild": "Nothing to build",
+    "bpAcqSourceNpc": "NPC vendor",
+    "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts."
   },
   "login": {
     "button": "Log in with EVE Online",

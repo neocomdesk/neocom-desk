@@ -4980,14 +4980,32 @@
       "copyFirst": "먼저 복사 (복사 작업 추가)",
       "useCopies": "보유한 사본 사용",
       "copyFromOriginal": "{{blueprint}} · 원본",
-      "copyFromNoOriginal": "{{blueprint}} · 내 자산에 원본 없음",
+      "copyFromNoOriginal": "{{blueprint}} · BPO 없음",
       "copyFromCopies": "{{blueprint}} · 보유한 사본",
       "loading": "발명 데이터 불러오는 중",
       "loadFailed": "발명 데이터를 불러오지 못했어요.",
       "notReady": "아직 이 발명을 계산할 수 없어요",
-      "notReadyHint": "이 블루프린트는 발명할 수 없거나, 발명 위치의 비용 지수나 가격을 아직 불러오지 못했어요. 설정 편집을 확인하세요."
+      "notReadyHint": "이 블루프린트는 발명할 수 없거나, 발명 위치의 비용 지수나 가격을 아직 불러오지 못했어요. 설정 편집을 확인하세요.",
+      "copyPurchase": "구매한 T1 사본 · {{count}}",
+      "copyFromPicked": "{{blueprint}} · 원본, 아직 미구매",
+      "original": {
+        "title": "블루프린트 원본",
+        "price": "원본 가격",
+        "copies": "T1 사본, 시도당",
+        "beats": "원본이 사본보다 이득이 되는 시점",
+        "pays": "원본 값을 회수하는 시점",
+        "link": "생산 계획의 등급 변경에서 이 계획을 시작하면 몇 회 생산으로 회수되는지 표시됩니다.",
+        "find": "블루프린트 찾기",
+        "change": "변경",
+        "remove": "제거",
+        "cheapest": "가장 싼 원본",
+        "attempts_other": "{{count}}회 시도",
+        "runs_other": "{{count}}회 생산"
+      }
     },
-    "addPlanResults_zero": "블루프린트를 찾지 못했어요"
+    "addPlanResults_zero": "블루프린트를 찾지 못했어요",
+    "bpAcqSourceNpc": "NPC 판매",
+    "bpAcqOriginalsHint": "모든 리전의 거래소와 계약에서 판매 중인 원본입니다."
   },
   "login": {
     "button": "EVE Online으로 로그인",
