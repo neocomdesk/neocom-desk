@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Button, IskDelta, Panel, ValueList, ValueRow } from '@/components/ui';
+import { Button, IskAmount, Panel, ValueList, ValueRow } from '@/components/ui';
+import { iskToneClass } from '@/features/character/format';
 import type { CheapestMix } from './groupCheapestMix';
 
 export function GroupCheapestMix({ mix, onApply }: { mix: CheapestMix; onApply: () => void }) {
@@ -9,8 +10,18 @@ export function GroupCheapestMix({ mix, onApply }: { mix: CheapestMix; onApply: 
       <div className="space-y-2">
         <ValueList className="text-xs">
           <ValueRow
-            label={t('industry.groupMixPicks', { buy: mix.bought, build: mix.built })}
-            value={<IskDelta amount={mix.saving} decimals={0} />}
+            label={
+              mix.built === 0
+                ? t('industry.groupMixBuyAll')
+                : mix.bought === 0
+                  ? t('industry.groupMixBuildAll')
+                  : t('industry.groupMixPicks', { buy: mix.bought, build: mix.built })
+            }
+            value={
+              <span className={iskToneClass(mix.saving)}>
+                <IskAmount value={mix.saving} decimals={0} /> {t('industry.groupMixCheaper')}
+              </span>
+            }
           />
         </ValueList>
         <Button className="w-full" onClick={onApply}>

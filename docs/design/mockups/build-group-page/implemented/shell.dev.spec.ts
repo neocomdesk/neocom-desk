@@ -124,6 +124,9 @@ for (const [name, size] of [
       await page.getByRole('button', { name: 'Breakdown' }).click();
       await page.waitForTimeout(600);
       await page.screenshot({ path: `${DIR}/shell-sheet-${name}.png` });
+      await page.getByRole('dialog').getByText('Before you start').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${DIR}/shell-sheet-end-${name}.png` });
     }
   });
 }
