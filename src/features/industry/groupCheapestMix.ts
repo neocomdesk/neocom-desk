@@ -4,6 +4,8 @@ import type { GroupPlanFigures } from './groupPlanFigures';
 import { computeGroupRollup } from './groupRollupView';
 import type { ComparedBuildRow } from './useComparedBuildResults';
 
+const MIN_GAIN_ISK = 1;
+
 export interface CheapestMix {
   changes: Map<string, boolean>;
   saving: number;
@@ -37,8 +39,9 @@ export function cheapestMix(
       const next = new Set(picked);
       if (buy) next.add(figure.planId);
       else next.delete(figure.planId);
-      const cost = viewFor([...next]).rollup.totalCost;
-      if (cost < (best?.total ?? total) - 1) best = { picked: next, total: cost };
+      const { totalCost: cost, unpriceable } = viewFor([...next]).rollup;
+      if (unpriceable && !start.rollup.unpriceable) continue;
+      if (cost < (best?.total ?? total) - MIN_GAIN_ISK) best = { picked: next, total: cost };
     }
     if (!best) break;
     ({ picked, total } = best);

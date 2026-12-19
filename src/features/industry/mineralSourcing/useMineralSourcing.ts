@@ -8,7 +8,8 @@ import {
   summarizeSourcing,
 } from '@/engine/industry/mineralSourcing';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
-import type { OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
+import { offerableStock, type OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { NO_CHARACTER_MODIFIERS, refiningEfficiency } from '@/engine/industry/characterModifiers';
 import { loadCompressedOreTypeIds, loadReprocessing, loadTypes } from '@/sde/loadSde';
 import { getHubPrices } from '@/market/prices';
@@ -259,13 +260,16 @@ export function useMineralSourcing({
     sourcing,
     summary,
     ownedOres,
-    haveChanges: (haveFor: OwnedQuantityFor) =>
+    haveChanges: (
+      haveFor: OwnedQuantityFor,
+      claimsFor?: (typeID: number) => GroupStockClaims | null
+    ) =>
       market
         ? oreHaveChanges(
             needs,
             market.stacks.filter((s) => !excluded.has(s.typeId)),
             haveFor,
-            detection.scopedQuantityFor
+            (id) => offerableStock(id, claimsFor, detection.scopedQuantityFor)
           )
         : [],
     pricing,

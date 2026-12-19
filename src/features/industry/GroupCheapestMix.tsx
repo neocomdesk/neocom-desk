@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Button, IskAmount, Panel, ValueList, ValueRow } from '@/components/ui';
+import { Button, IskDelta, Panel, ValueList, ValueRow } from '@/components/ui';
 import type { CheapestMix } from './groupCheapestMix';
 
 export function GroupCheapestMix({ mix, onApply }: { mix: CheapestMix; onApply: () => void }) {
@@ -10,12 +10,7 @@ export function GroupCheapestMix({ mix, onApply }: { mix: CheapestMix; onApply: 
         <ValueList className="text-xs">
           <ValueRow
             label={t('industry.groupMixPicks', { buy: mix.bought, build: mix.built })}
-            value={
-              <span>
-                +<IskAmount value={mix.saving} decimals={0} />
-              </span>
-            }
-            tone="success"
+            value={<IskDelta amount={mix.saving} decimals={0} />}
           />
         </ValueList>
         <Button className="w-full" onClick={onApply}>

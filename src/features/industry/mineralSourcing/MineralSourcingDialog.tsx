@@ -24,6 +24,7 @@ import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatIsk } from '@/lib/isk';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
@@ -101,6 +102,7 @@ export function MineralSourcingDialog({
   plan,
   corpOwnedStock,
   haveFor,
+  claimsFor,
   onApplyHave,
 }: {
   open: boolean;
@@ -110,6 +112,7 @@ export function MineralSourcingDialog({
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
   haveFor: OwnedQuantityFor;
+  claimsFor?: (typeID: number) => GroupStockClaims | null;
   onApplyHave: (changes: readonly OwnedStockChange[]) => void;
 }) {
   const { t } = useTranslation();
@@ -156,7 +159,7 @@ export function MineralSourcingDialog({
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
 
-  const haveChanges = model.haveChanges(haveFor);
+  const haveChanges = model.haveChanges(haveFor, claimsFor);
 
   const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
 

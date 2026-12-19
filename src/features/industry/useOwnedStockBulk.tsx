@@ -57,7 +57,7 @@ export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedS
   return {
     fillAll: (rows) => apply(takeEveryOffer(rows, ownedFor, scopedQuantityFor), 'all'),
     clearAll: (rows) => apply(clearEveryOwned(rows, ownedFor), 'none'),
-    fill: (changes) => apply(changes, 'all'),
+    fill: (changes) => apply(changes, 'ore'),
     toast: bulkToast && (
       <Toast
         message={bulkToast.message}

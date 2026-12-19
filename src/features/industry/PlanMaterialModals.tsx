@@ -9,6 +9,7 @@ import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { buildItemMenuProps } from './buildItemMenuProps';
 import type { PlanPatch } from './planPatch';
 import { UsedByModal } from './UsedByModal';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { planSourcingPatches } from './planMaterialsView';
 import { useOwnedStockBulk } from './useOwnedStockBulk';
 import type { useMaterialModals } from './useMaterialModals';
@@ -26,6 +27,7 @@ interface PlanMaterialModalsProps {
   itemActionsFor: ReturnType<typeof buildItemMenuProps>['itemActionsFor'];
   changeOneSourcing: ReturnType<typeof usePlanEdits>['changeOneSourcing'];
   changeSourcing: ReturnType<typeof usePlanEdits>['changeSourcing'];
+  groupClaimsFor?: (typeID: number) => GroupStockClaims | null;
   update: (patch: PlanPatch) => void;
   onSearchBpcSourcing: (blueprintTypeID: number) => void;
 }
@@ -42,6 +44,7 @@ export function PlanMaterialModals({
   itemActionsFor,
   changeOneSourcing,
   changeSourcing,
+  groupClaimsFor,
   update,
   onSearchBpcSourcing,
 }: PlanMaterialModalsProps) {
@@ -63,6 +66,7 @@ export function PlanMaterialModals({
           plan={plan}
           corpOwnedStock={corpOwnedStock}
           haveFor={haveFor}
+          claimsFor={groupClaimsFor}
           onApplyHave={ownedBulk.fill}
         />
       )}

@@ -4941,6 +4941,8 @@
       "buyQuantity": "Buy <b>{{quantity}}</b>",
       "needQuantity": "Need {{quantity}}"
     },
+    "oreHaveDone_one": "Set Have on {{count}} mineral from your ore",
+    "oreHaveDone_other": "Set Have on {{count}} minerals from your ore",
     "useAllDone_one": "Filled Have on {{count}} material from your assets",
     "useAllDone_other": "Filled Have on {{count}} materials from your assets",
     "useAllNothing": "Nothing to fill. Every material already has an amount, or you own none of them in the selected locations.",

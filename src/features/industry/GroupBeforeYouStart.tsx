@@ -18,7 +18,7 @@ export function GroupBeforeYouStart({
   planName: string;
 }) {
   const { t } = useTranslation();
-  const { skills, verdict, blueprints } = missing;
+  const { skills, blueprints } = missing;
   if (skills.length === 0 && blueprints === 0) return null;
   const nameForSkill = (typeID: number) => nameForType(catalog, typeID);
 
@@ -35,15 +35,17 @@ export function GroupBeforeYouStart({
                     <SkillLink typeId={skill.typeID}>
                       {`${nameForSkill(skill.typeID)} ${romanLevel(skill.needLevel)}`}
                     </SkillLink>
-                    {verdict.gated && (
-                      <SkillGateMarker
-                        lockOnly
-                        verdict={{ ...verdict, shortfall: [skill] }}
-                        nameForSkill={nameForSkill}
-                        nameForCharacter={(id) => characterNames.get(id) ?? `#${id}`}
-                        newPlanName={planName}
-                      />
-                    )}
+                    <SkillGateMarker
+                      lockOnly
+                      verdict={{
+                        gated: true,
+                        shortfall: [skill],
+                        bestCharacterId: skill.characterId,
+                      }}
+                      nameForSkill={nameForSkill}
+                      nameForCharacter={(id) => characterNames.get(id) ?? `#${id}`}
+                      newPlanName={planName}
+                    />
                   </span>
                 }
                 value={t('industry.groupBeforePlans', { count: skill.plans })}

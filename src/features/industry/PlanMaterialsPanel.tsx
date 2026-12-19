@@ -233,6 +233,7 @@ export function PlanMaterialsPanel({
             itemActionsFor={itemActionsFor}
             changeOneSourcing={changeOneSourcing}
             changeSourcing={changeSourcing}
+            groupClaimsFor={ownedStock.groupClaimsFor}
             update={update}
             onSearchBpcSourcing={onSearchBpcSourcing}
           />

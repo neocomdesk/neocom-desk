@@ -1,4 +1,9 @@
-import type { OwnedQuantityFor, OwnedStockWrite, ScopedQuantityFor } from './ownedStockOffer';
+import {
+  takeEveryOffer,
+  type OwnedQuantityFor,
+  type OwnedStockWrite,
+  type ScopedQuantityFor,
+} from './ownedStockOffer';
 import { reprocessingYield } from './reprocessing';
 import { allocateOreToNeeds, type OreStack } from './oreDecision';
 import {
@@ -190,11 +195,10 @@ export function oreHaveChanges(
     gross[Number(id)] = need + (haveFor(Number(id)) ?? 0);
   }
   const { covered } = allocateOreToNeeds(gross, owned);
-  return Object.entries(gross).flatMap(([key, total]) => {
-    const typeID = Number(key);
-    const from = haveFor(typeID);
-    const fromOre = covered[typeID] ?? 0;
-    const to = Math.min(total, assetsFor(typeID) + fromOre);
-    return fromOre > 0 && to > (from ?? 0) ? [{ typeID, from, to }] : [];
-  });
+  const rows = Object.entries(gross)
+    .map(([id, quantity]) => ({ typeID: Number(id), quantity }))
+    .filter((row) => (covered[row.typeID] ?? 0) > 0);
+  return takeEveryOffer(rows, haveFor, (id) => assetsFor(id) + (covered[id] ?? 0)).filter(
+    (change) => change.to > (change.from ?? 0)
+  );
 }

@@ -685,6 +685,23 @@ describe('BuildGroupPanel — build or buy per plan', () => {
   });
 });
 
+describe('BuildGroupPanel — cheapest mix', () => {
+  it('applies every change at once and takes it back with Undo', () => {
+    const onBoughtChange = vi.fn();
+    const dear = row('a', [material(34, 100)]);
+    Object.assign(dear, { product: { typeID: 35, quantity: 1 } });
+    Object.assign(dear.groupResult!, { totalCost: 1000, materialCost: 1000, buyCost: 1 });
+    mockedUseComparedBuildResults.mockReturnValue([dear]);
+    renderPanel([plan('a', 'jita')], { onBoughtChange });
+
+    const card = screen.getByText('Cheapest mix').closest('section')!;
+    fireEvent.click(within(card).getByRole('button', { name: 'Apply' }));
+    expect(onBoughtChange).toHaveBeenLastCalledWith(new Map([['a', true]]));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onBoughtChange).toHaveBeenLastCalledWith(new Map([['a', false]]));
+  });
+});
+
 describe('BuildGroupPanel — a product the group buys', () => {
   it('lists the product to buy in place of its materials', () => {
     const bought = row('a', [material(34, 100)]);

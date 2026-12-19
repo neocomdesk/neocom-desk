@@ -170,7 +170,7 @@ describe('oreHaveChanges', () => {
   };
   const none = () => 0;
 
-  it('adds what the ore covers to the Have already entered', () => {
+  it('raises a smaller Have to what the ore gives', () => {
     expect(oreHaveChanges({ 34: 5000 }, [veldspar], () => 100, none)).toEqual([
       { typeID: 34, from: 100, to: 2000 },
     ]);
