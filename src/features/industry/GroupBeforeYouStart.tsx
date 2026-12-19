@@ -31,22 +31,25 @@ export function GroupBeforeYouStart({
               <ValueRow
                 key={skill.typeID}
                 label={
-                  <SkillLink typeId={skill.typeID}>
-                    {`${nameForSkill(skill.typeID)} ${romanLevel(skill.needLevel)}`}
-                  </SkillLink>
+                  <span>
+                    <SkillLink typeId={skill.typeID}>
+                      {`${nameForSkill(skill.typeID)} ${romanLevel(skill.needLevel)}`}
+                    </SkillLink>
+                    {verdict.gated && (
+                      <SkillGateMarker
+                        lockOnly
+                        verdict={{ ...verdict, shortfall: [skill] }}
+                        nameForSkill={nameForSkill}
+                        nameForCharacter={(id) => characterNames.get(id) ?? `#${id}`}
+                        newPlanName={planName}
+                      />
+                    )}
+                  </span>
                 }
                 value={t('industry.groupBeforePlans', { count: skill.plans })}
               />
             ))}
           </ValueList>
-        )}
-        {verdict.gated && (
-          <SkillGateMarker
-            verdict={verdict}
-            nameForSkill={nameForSkill}
-            nameForCharacter={(id) => characterNames.get(id) ?? `#${id}`}
-            newPlanName={planName}
-          />
         )}
         {blueprints > 0 && (
           <p className="text-xs text-warning">
