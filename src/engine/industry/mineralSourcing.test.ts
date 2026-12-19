@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { OreStack } from './oreDecision';
 import type { BuyableOre } from './oreBuyPlan';
-import { oreHaveChanges, sourceMinerals, summarizeSourcing } from './mineralSourcing';
+import {
+  oreHaveChanges,
+  sourceMinerals,
+  splitHaveForOre,
+  summarizeSourcing,
+} from './mineralSourcing';
 
 const TRIT = 34;
 const PYER = 35;
@@ -159,52 +164,45 @@ describe('summarizeSourcing', () => {
   });
 });
 
-describe('oreHaveChanges', () => {
+describe('adding own ore to Have', () => {
   const veldspar = {
     typeId: 1230,
-    units: 1000,
+    units: 100,
     portionSize: 100,
-    materials: [{ typeId: 34, quantity: 400 }],
+    materials: [{ typeId: 34, quantity: 600 }],
     efficiency: 0.5,
     rawUnitPrice: 1,
   };
-  const none = () => 0;
 
-  it('raises a smaller Have to what the ore gives', () => {
-    expect(oreHaveChanges({ 34: 5000 }, [veldspar], () => 100, none)).toEqual([
-      { typeID: 34, from: 100, to: 2000 },
-    ]);
+  function run(left: number, have: number, assets: number) {
+    const haveFor = () => have;
+    const { oreNeeds, inAssets } = splitHaveForOre({ 34: left }, haveFor, () => assets);
+    const sourcing = sourceMinerals({
+      needs: oreNeeds,
+      stillToBuy: { 34: left },
+      owned: [veldspar],
+      ores: [],
+      ordering: 'cost',
+    });
+    return {
+      buy: sourcing.remaining[34] ?? 0,
+      have: oreHaveChanges(sourcing.coverage, inAssets, haveFor)[0]?.to,
+    };
+  }
+
+  it('writes what the ore gives', () => {
+    expect(run(1000, 0, 0)).toEqual({ buy: 700, have: 300 });
   });
 
-  it('stops at what the row needs', () => {
-    expect(oreHaveChanges({ 34: 500 }, [veldspar], () => undefined, none)).toEqual([
-      { typeID: 34, from: undefined, to: 500 },
-    ]);
+  it('counts the same ore once when reopened', () => {
+    expect(run(700, 300, 0)).toEqual({ buy: 700, have: undefined });
   });
 
-  it('counts the same ore once when applied again', () => {
-    expect(oreHaveChanges({ 34: 3000 }, [veldspar], () => 2000, none)).toEqual([]);
+  it('adds the ore on top of minerals already in assets', () => {
+    expect(run(500, 500, 500)).toEqual({ buy: 200, have: 800 });
   });
 
-  it('keeps the minerals already in assets on top of the ore', () => {
-    expect(
-      oreHaveChanges(
-        { 34: 2000 },
-        [veldspar],
-        () => 1000,
-        () => 1000
-      )
-    ).toEqual([{ typeID: 34, from: 1000, to: 3000 }]);
-  });
-
-  it('leaves minerals no ore gives alone', () => {
-    expect(
-      oreHaveChanges(
-        { 35: 10 },
-        [veldspar],
-        () => undefined,
-        () => 5
-      )
-    ).toEqual([]);
+  it('treats a typed amount that is not in assets as the same minerals as the ore', () => {
+    expect(run(500, 500, 0)).toEqual({ buy: 500, have: undefined });
   });
 });

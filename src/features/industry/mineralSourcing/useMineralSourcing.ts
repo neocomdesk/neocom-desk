@@ -5,6 +5,7 @@ import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/ore
 import {
   oreHaveChanges,
   sourceMinerals,
+  splitHaveForOre,
   summarizeSourcing,
 } from '@/engine/industry/mineralSourcing';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
@@ -46,6 +47,8 @@ export interface OwnedOre {
   morePlaces: number;
   sellsFor: number | null;
 }
+
+const nothingHeld = () => undefined;
 
 async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
@@ -89,6 +92,8 @@ export function useMineralSourcing({
   plan,
   corpOwnedStock,
   priced = true,
+  haveFor = nothingHeld,
+  claimsFor,
 }: {
   needs: Readonly<Record<number, number>>;
   hub: TradeHub;
@@ -97,6 +102,8 @@ export function useMineralSourcing({
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
   priced?: boolean;
+  haveFor?: OwnedQuantityFor;
+  claimsFor?: (typeID: number) => GroupStockClaims | null;
 }) {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const { setup } = useRefiningSetup();
@@ -158,11 +165,16 @@ export function useMineralSourcing({
     return { sellNow, listed, buyable, stacks };
   }, [data, prices, stationRate, detection]);
 
+  const split = splitHaveForOre(needs, haveFor, (id) =>
+    offerableStock(id, claimsFor, detection.scopedQuantityFor)
+  );
+  const splitKey = JSON.stringify(split);
   const sourcing = useMemo(
     () =>
       market
         ? sourceMinerals({
-            needs,
+            needs: split.oreNeeds,
+            stillToBuy: needs,
             owned: market.stacks.filter((s) => !excluded.has(s.typeId)),
             ores: market.buyable,
             ordering,
@@ -170,7 +182,7 @@ export function useMineralSourcing({
           })
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [market, needsKey, excluded, ordering]
+    [market, needsKey, splitKey, excluded, ordering]
   );
 
   const wanted = useMemo(
@@ -260,18 +272,7 @@ export function useMineralSourcing({
     sourcing,
     summary,
     ownedOres,
-    haveChanges: (
-      haveFor: OwnedQuantityFor,
-      claimsFor?: (typeID: number) => GroupStockClaims | null
-    ) =>
-      market
-        ? oreHaveChanges(
-            needs,
-            market.stacks.filter((s) => !excluded.has(s.typeId)),
-            haveFor,
-            (id) => offerableStock(id, claimsFor, detection.scopedQuantityFor)
-          )
-        : [],
+    haveChanges: sourcing ? oreHaveChanges(sourcing.coverage, split.inAssets, haveFor) : [],
     pricing,
     shortage: (typeId: number) => {
       const walk = depth?.get(typeId);

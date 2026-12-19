@@ -131,10 +131,19 @@ export function IndustryGroupPage() {
     await patchBuildPlans([...changes.keys()], (p) => changes.get(p.id) ?? null);
   }
 
-  async function handleGroupOwnedStockChange(ownedStock: Record<number, number>) {
+  async function handleGroupOwnedStockChange(
+    ownedStock: Record<number, number>,
+    countOwnedOre?: boolean
+  ) {
     if (groupId === undefined) return;
     await workspace.setBuildGroups(
-      withGroupOwnedStock(workspace.buildGroups, activeCharacterId, groupId, ownedStock)
+      withGroupOwnedStock(
+        workspace.buildGroups,
+        activeCharacterId,
+        groupId,
+        ownedStock,
+        countOwnedOre
+      )
     );
   }
 
@@ -207,7 +216,9 @@ export function IndustryGroupPage() {
                 onSearchBpcSourcing={(typeId) => navigate(bpcSourcingHref(typeId))}
                 onBoughtChange={(changes) => void handleGroupBoughtChange(changes)}
                 accountSkills={accountSkills}
-                onOwnedStockChange={(ownedStock) => void handleGroupOwnedStockChange(ownedStock)}
+                onOwnedStockChange={(ownedStock, countOwnedOre) =>
+                  void handleGroupOwnedStockChange(ownedStock, countOwnedOre)
+                }
                 onOwnedStockScopeChange={(scope) => void handleGroupOwnedStockScopeChange(scope)}
               />
             )}

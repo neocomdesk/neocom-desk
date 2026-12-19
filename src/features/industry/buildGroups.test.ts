@@ -448,3 +448,14 @@ describe('withGroupPlansBought', () => {
     expect(withGroupPlansBought(bought, 1, 'g1', new Map([['a', false]]))).toEqual(value);
   });
 });
+
+describe('withGroupOwnedStock', () => {
+  const value = { 1: [{ id: 'g1', name: 'Fleet', order: 0 }] };
+
+  it('turns own-ore counting on with the write and leaves it alone otherwise', () => {
+    const counting = withGroupOwnedStock(value, 1, 'g1', { 34: 5 }, true);
+    expect(counting[1]![0]).toMatchObject({ ownedStock: { 34: 5 }, countOwnedOre: true });
+    expect(withGroupOwnedStock(counting, 1, 'g1', {})[1]![0]!.countOwnedOre).toBe(true);
+    expect(parseBuildGroups(counting)).toEqual(counting);
+  });
+});

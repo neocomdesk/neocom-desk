@@ -78,7 +78,7 @@ interface BuildGroupPanelProps {
   onOpenPlan: (planId: string) => void;
   onRetarget: (target: RetargetTarget, planIds: string[]) => void;
   onAutoBuild: (options: { strategy: BuildStrategy; depth: number }) => Promise<number | void>;
-  onOwnedStockChange: (ownedStock: Record<number, number>) => void;
+  onOwnedStockChange: (ownedStock: Record<number, number>, countOwnedOre?: boolean) => void;
   onOwnedStockScopeChange: (scope: OwnedStockScope | undefined) => void;
   onBoughtChange: (changes: ReadonlyMap<string, boolean>) => void;
   accountSkills: ReadonlyMap<number, SkillLevels>;

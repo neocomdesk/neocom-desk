@@ -51,7 +51,10 @@ export function PlanMaterialModals({
   const { acquisitionPickerTypeId } = modals;
   const haveFor = (typeID: number) => plan.materialSourcing?.[typeID]?.ownedQuantity;
   const ownedBulk = useOwnedStockBulk({
-    write: (changes) => changeSourcing(planSourcingPatches(changes)),
+    write: (changes, kind) => {
+      changeSourcing(planSourcingPatches(changes));
+      if (kind === 'ore') update({ countOwnedOre: true });
+    },
     ownedFor: haveFor,
     scopedQuantityFor: () => 0,
   });

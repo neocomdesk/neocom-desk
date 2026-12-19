@@ -22,7 +22,7 @@ interface BulkToast {
 }
 
 interface OwnedStockBulkInput {
-  write: (changes: readonly OwnedStockChange[]) => void;
+  write: (changes: readonly OwnedStockChange[], kind?: OwnedStockBulkKind) => void;
   ownedFor: OwnedQuantityFor;
   scopedQuantityFor: ScopedQuantityFor;
 }
@@ -42,7 +42,7 @@ export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedS
 
   function apply(changes: readonly OwnedStockChange[], kind: OwnedStockBulkKind) {
     const { message, undo } = ownedStockBulkConfirmation(kind, changes);
-    if (undo) write(changes);
+    if (undo) write(changes, kind);
     setBulkToast({
       message: ownedStockBulkText(t, message),
       undo: undo

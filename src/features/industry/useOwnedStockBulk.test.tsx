@@ -33,7 +33,7 @@ describe('useOwnedStockBulk', () => {
     const clickTimeWrite = vi.fn();
     const { rerender } = render(<Harness owned={{ 34: 40 }} write={clickTimeWrite} />);
     await user.click(screen.getByRole('button', { name: 'clear' }));
-    expect(clickTimeWrite).toHaveBeenCalledWith([{ typeID: 34, from: 40, to: 0 }]);
+    expect(clickTimeWrite).toHaveBeenCalledWith([{ typeID: 34, from: 40, to: 0 }], 'none');
 
     const laterWrite = vi.fn();
     rerender(<Harness owned={{ 35: 3 }} write={laterWrite} />);

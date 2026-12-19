@@ -39,6 +39,7 @@ export interface BuildGroup {
   ownedStock?: Record<number, number>;
   ownedStockScope?: OwnedStockScope;
   boughtPlanIds?: string[];
+  countOwnedOre?: boolean;
 }
 
 export type BuildGroupsValue = Record<number, BuildGroup[]>;
@@ -157,6 +158,7 @@ function usableGroup(value: unknown): value is BuildGroup {
     ownedStock,
     ownedStockScope,
     boughtPlanIds,
+    countOwnedOre,
   } = value as Partial<BuildGroup>;
   return (
     typeof id === 'string' &&
@@ -169,6 +171,7 @@ function usableGroup(value: unknown): value is BuildGroup {
     (autoBuildDefault === undefined || usableAutoBuildDefault(autoBuildDefault)) &&
     (ownedStock === undefined || usableOwnedStock(ownedStock)) &&
     (ownedStockScope === undefined || usableOwnedStockScope(ownedStockScope)) &&
+    (countOwnedOre === undefined || typeof countOwnedOre === 'boolean') &&
     (boughtPlanIds === undefined ||
       (Array.isArray(boughtPlanIds) && boughtPlanIds.every((id) => typeof id === 'string')))
   );
@@ -294,14 +297,19 @@ export function withGroupOwnedStock(
   value: BuildGroupsValue,
   characterId: number,
   groupId: string,
-  ownedStock: Record<number, number>
+  ownedStock: Record<number, number>,
+  countOwnedOre?: boolean
 ): BuildGroupsValue {
   const existing = buildGroupsFor(value, characterId);
   if (!existing.some((g) => g.id === groupId)) return value;
   return withBuildGroups(
     value,
     characterId,
-    existing.map((g) => (g.id === groupId ? { ...g, ownedStock } : g))
+    existing.map((g) =>
+      g.id === groupId
+        ? { ...g, ownedStock, ...(countOwnedOre === undefined ? {} : { countOwnedOre }) }
+        : g
+    )
   );
 }
 

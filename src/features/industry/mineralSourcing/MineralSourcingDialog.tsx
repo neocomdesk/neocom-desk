@@ -134,6 +134,8 @@ export function MineralSourcingDialog({
     excluded,
     plan,
     corpOwnedStock,
+    haveFor,
+    claimsFor,
   });
   const { sourcing, summary, name, pricing } = model;
   const OwnOreList = isPhone ? PhoneOwnOre : OwnOreTable;
@@ -159,7 +161,7 @@ export function MineralSourcingDialog({
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
 
-  const haveChanges = model.haveChanges(haveFor, claimsFor);
+  const { haveChanges } = model;
 
   const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
 

@@ -1,5 +1,4 @@
 import {
-  takeEveryOffer,
   type OwnedQuantityFor,
   type OwnedStockWrite,
   type ScopedQuantityFor,
@@ -44,8 +43,11 @@ export function sourceMinerals(input: {
   ores: readonly BuyableOre[];
   ordering: OreOrdering;
   mineralPrices?: Readonly<Record<number, number>>;
+  stillToBuy?: Readonly<Record<number, number>>;
 }): MineralSourcing {
-  const { needs, ores, ordering, mineralPrices } = input;
+  const { needs, ores, ordering, mineralPrices, stillToBuy } = input;
+  const leftAfterOre = (typeId: number, need: number, own: number) =>
+    Math.min(need - own, stillToBuy?.[typeId] ?? Infinity);
   const allocation = allocateOreToNeeds(needs, input.owned);
   const owned: OwnedOreUse[] = [];
   const ownOutput: Record<number, number> = {};
@@ -62,7 +64,7 @@ export function sourceMinerals(input: {
 
   const remaining: Record<number, number> = {};
   for (const [id, need] of Object.entries(needs)) {
-    const left = need - (allocation.covered[Number(id)] ?? 0);
+    const left = leftAfterOre(Number(id), need, allocation.covered[Number(id)] ?? 0);
     if (left > 0) remaining[Number(id)] = left;
   }
   const route = planOreBuy({ needs: remaining, ores, ordering, mineralPrices });
@@ -73,13 +75,14 @@ export function sourceMinerals(input: {
       const typeId = Number(key);
       const own = allocation.covered[typeId] ?? 0;
       const refined = route.refined[typeId] ?? 0;
-      const bought = Math.min(need - own, refined);
+      const left = leftAfterOre(typeId, need, own);
+      const bought = Math.min(left, refined);
       return {
         typeId,
-        need,
+        need: own + left,
         own,
         bought,
-        asMineral: need - own - bought,
+        asMineral: left - bought,
         spare: (ownOutput[typeId] ?? 0) - own + refined - bought,
         ownSpare: (ownOutput[typeId] ?? 0) - own,
       };
@@ -184,21 +187,30 @@ export function summarizeSourcing(input: {
   };
 }
 
-export function oreHaveChanges(
-  needs: Readonly<Record<number, number>>,
-  owned: readonly OreStack[],
+export function splitHaveForOre(
+  stillToBuy: Readonly<Record<number, number>>,
   haveFor: OwnedQuantityFor,
   assetsFor: ScopedQuantityFor
-): OwnedStockWrite[] {
-  const gross: Record<number, number> = {};
-  for (const [id, need] of Object.entries(needs)) {
-    gross[Number(id)] = need + (haveFor(Number(id)) ?? 0);
+): { oreNeeds: Record<number, number>; inAssets: Record<number, number> } {
+  const oreNeeds: Record<number, number> = {};
+  const inAssets: Record<number, number> = {};
+  for (const [key, left] of Object.entries(stillToBuy)) {
+    const typeID = Number(key);
+    const have = haveFor(typeID) ?? 0;
+    inAssets[typeID] = Math.min(have, assetsFor(typeID));
+    oreNeeds[typeID] = left + have - inAssets[typeID];
   }
-  const { covered } = allocateOreToNeeds(gross, owned);
-  const rows = Object.entries(gross)
-    .map(([id, quantity]) => ({ typeID: Number(id), quantity }))
-    .filter((row) => (covered[row.typeID] ?? 0) > 0);
-  return takeEveryOffer(rows, haveFor, (id) => assetsFor(id) + (covered[id] ?? 0)).filter(
-    (change) => change.to > (change.from ?? 0)
-  );
+  return { oreNeeds, inAssets };
+}
+
+export function oreHaveChanges(
+  coverage: readonly Pick<MineralSource, 'typeId' | 'own'>[],
+  inAssets: Readonly<Record<number, number>>,
+  haveFor: OwnedQuantityFor
+): OwnedStockWrite[] {
+  return coverage.flatMap(({ typeId, own }) => {
+    const from = haveFor(typeId);
+    const to = (inAssets[typeId] ?? 0) + own;
+    return own > 0 && to > (from ?? 0) ? [{ typeID: typeId, from, to }] : [];
+  });
 }
