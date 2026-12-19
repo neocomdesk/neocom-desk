@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { focusRingClassName } from '@/components/ui/controlStyles';
+import { focusRingClassName, inlineLinkClassName } from '@/components/ui/controlStyles';
 import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
 import type { MaterialSourcing } from '@/engine/industry/types';
 import { cx } from '@/lib/cx';
@@ -117,18 +117,20 @@ export function InventionPlanDetail({
   const copyFromMissing = plan.invention.copyFirst && originalMissing;
   const copyFrom =
     model && plan.invention.copyFirst && !model.ownsT1Original ? (
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        className={
-          copyFromMissing
-            ? cx('cursor-pointer text-left underline underline-offset-2', focusRingClassName)
-            : entityLinkClassName('cursor-pointer text-left')
-        }
-        onClick={() => setFindingOriginal(true)}
-      >
-        {copyFromText}
-      </button>
+      <span className="inline-flex align-top">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={
+            copyFromMissing
+              ? cx('cursor-pointer text-left underline underline-offset-2', focusRingClassName)
+              : cx(inlineLinkClassName, 'cursor-pointer text-left')
+          }
+          onClick={() => setFindingOriginal(true)}
+        >
+          {copyFromText}
+        </button>
+      </span>
     ) : (
       copyFromText
     );

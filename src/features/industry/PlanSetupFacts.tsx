@@ -95,12 +95,16 @@ export function SetupFact({
       <dd
         className={cx(
           'tabular-nums',
-          tone && 'flex min-w-0 items-start',
+          tone && 'flex min-w-0 items-baseline',
           tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-text'
         )}
       >
         {tone && (
-          <Icon.Warn size={Icon.ICON_SIZE.sm} aria-hidden="true" className="mt-px mr-1 shrink-0" />
+          <Icon.Warn
+            size={Icon.ICON_SIZE.sm}
+            aria-hidden="true"
+            className="mr-1 shrink-0 self-center"
+          />
         )}
         {children}
       </dd>

@@ -5632,7 +5632,7 @@
       "copyFirst": "Сначала копировать (добавляет задание копирования)",
       "useCopies": "Использовать имеющиеся копии",
       "copyFromOriginal": "{{blueprint}} · оригинал",
-      "copyFromNoOriginal": "{{blueprint}} · нет BPO",
+      "copyFromNoOriginal": "{{blueprint}} · нет BPO",
       "copyFromCopies": "{{blueprint}} · имеющиеся копии",
       "loading": "Загрузка данных об изобретении",
       "loadFailed": "Не удалось загрузить данные об изобретении.",

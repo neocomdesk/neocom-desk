@@ -5198,7 +5198,7 @@
       "copyFirst": "Zuerst kopieren (fügt einen Kopierjob hinzu)",
       "useCopies": "Vorhandene Kopien nutzen",
       "copyFromOriginal": "{{blueprint}} · Original",
-      "copyFromNoOriginal": "{{blueprint}} · BPO fehlt",
+      "copyFromNoOriginal": "{{blueprint}} · BPO fehlt",
       "copyFromCopies": "{{blueprint}} · Kopien, die Sie haben",
       "loading": "Erfindungsdaten werden geladen",
       "loadFailed": "Erfindungsdaten konnten nicht geladen werden.",

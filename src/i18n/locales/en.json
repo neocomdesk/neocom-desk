@@ -5207,7 +5207,7 @@
       "copyFirst": "Copy first (adds a copy job)",
       "useCopies": "Use copies I have",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · missing BPO",
+      "copyFromNoOriginal": "{{blueprint}} · missing BPO",
       "copyFromCopies": "{{blueprint}} · copies you have",
       "loading": "Loading invention data",
       "loadFailed": "Couldn't load invention data.",

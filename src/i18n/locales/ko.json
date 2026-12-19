@@ -4980,7 +4980,7 @@
       "copyFirst": "먼저 복사 (복사 작업 추가)",
       "useCopies": "보유한 사본 사용",
       "copyFromOriginal": "{{blueprint}} · 원본",
-      "copyFromNoOriginal": "{{blueprint}} · BPO 없음",
+      "copyFromNoOriginal": "{{blueprint}} · BPO 없음",
       "copyFromCopies": "{{blueprint}} · 보유한 사본",
       "loading": "발명 데이터 불러오는 중",
       "loadFailed": "발명 데이터를 불러오지 못했어요.",

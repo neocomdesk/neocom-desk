@@ -325,7 +325,10 @@ export function BlueprintAcquisitionModal({
     }
     return byGroup;
   }, [rows]);
-  const picks = useMemo(() => quickPicks(visible, jumpsOf), [visible, jumpsOf]);
+  const picks = useMemo(() => {
+    const all = quickPicks(visible, jumpsOf);
+    return mode.originalsOnly ? { ...all, original: null } : all;
+  }, [visible, jumpsOf, mode]);
 
   const current = override ? currentPickRow(rows, sourcing, currentTier) : null;
   const auto = !override && currentTier ? autoPickRow(rows, currentTier) : null;
@@ -335,7 +338,9 @@ export function BlueprintAcquisitionModal({
     t('industry.blueprintAcquisitionTier', { me: row.me, te: row.te });
   const describe = (row: AcquisitionRow) =>
     [
-      t(`industry.bpAcqSource.${row.source}`),
+      row.row.kind === 'market' && row.row.npc
+        ? t('industry.bpAcqSourceNpc')
+        : t(`industry.bpAcqSource.${row.source}`),
       row.original ? t('industry.bpAcqBpo') : t('industry.bpAcqBpc'),
       tierText(row),
     ].join(' · ');

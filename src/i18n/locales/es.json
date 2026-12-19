@@ -5415,7 +5415,7 @@
       "copyFirst": "Copiar primero (añade un trabajo de copia)",
       "useCopies": "Usar copias que tengo",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · falta el BPO",
+      "copyFromNoOriginal": "{{blueprint}} · falta el BPO",
       "copyFromCopies": "{{blueprint}} · copias que tienes",
       "loading": "Cargando datos de invención",
       "loadFailed": "No se pudieron cargar los datos de invención.",

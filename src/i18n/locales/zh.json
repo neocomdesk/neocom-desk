@@ -4980,7 +4980,7 @@
       "copyFirst": "先拷贝（增加一个拷贝任务）",
       "useCopies": "使用我已有的拷贝",
       "copyFromOriginal": "{{blueprint}} · 原版",
-      "copyFromNoOriginal": "{{blueprint}} · 缺少 BPO",
+      "copyFromNoOriginal": "{{blueprint}} · 缺少 BPO",
       "copyFromCopies": "{{blueprint}} · 你已有的拷贝",
       "loading": "正在加载发明数据",
       "loadFailed": "无法加载发明数据。",

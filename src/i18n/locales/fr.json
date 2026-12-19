@@ -5415,7 +5415,7 @@
       "copyFirst": "Copier d'abord (ajoute une tâche de copie)",
       "useCopies": "Utiliser les copies que j'ai",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · BPO manquant",
+      "copyFromNoOriginal": "{{blueprint}} · BPO manquant",
       "copyFromCopies": "{{blueprint}} · copies que vous avez",
       "loading": "Chargement des données d'invention",
       "loadFailed": "Impossible de charger les données d'invention.",

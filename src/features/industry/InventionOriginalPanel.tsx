@@ -76,21 +76,23 @@ export function InventionOriginalPanel({
                 : t('industry.inventionPage.original.attempts', { count: breakEven.attempts })
             }
           />
-          <ValueRow
-            label={t('industry.inventionPage.original.pays')}
-            value={
-              breakEven.builtRuns === null
-                ? '—'
-                : t('industry.inventionPage.original.runs', { count: breakEven.builtRuns })
-            }
-          />
+          {fedPlanLinked && (
+            <ValueRow
+              label={t('industry.inventionPage.original.pays')}
+              value={
+                breakEven.builtRuns === null
+                  ? '—'
+                  : t('industry.inventionPage.original.runs', { count: breakEven.builtRuns })
+              }
+            />
+          )}
         </ValueList>
       </IskFigureGroup>
       {!fedPlanLinked && (
         <p className="mt-2 text-xs text-text-dim">{t('industry.inventionPage.original.link')}</p>
       )}
       <div className="mt-3 flex justify-end gap-2">
-        <Button size="sm" variant={picked ? 'ghost' : undefined} onClick={onFind}>
+        <Button size="sm" onClick={onFind}>
           {t(`industry.inventionPage.original.${picked ? 'change' : 'find'}`)}
         </Button>
         {picked && (
