@@ -23320,7 +23320,8 @@
       "starMapSelection": "Fette Verbindungen, benannte Nachbarn, alles andere abgedunkelt (Sternenkarten-Auswahl)",
       "starMapClick": "Klick auf die Sternenkarten-Fläche",
       "starMapFollow": "Streifen oben links auf der Sternenkarte, Akzentring an einem System: folgt einem Charakter",
-      "ringShipWarp": "Doppelpfeil mit Akzenttönung am Fuß des 3D-Schiffs: Die Schiffsteile sind in ihrer Warp-Pose; Eckpfeile daneben vergrößern das Schiff"
+      "ringShipWarp": "Doppelpfeil mit Akzenttönung am Fuß des 3D-Schiffs: Die Schiffsteile sind in ihrer Warp-Pose; Eckpfeile daneben vergrößern das Schiff",
+      "missingPrerequisite": "Roter unterstrichener Text: etwas fehlt und lässt sich per Klick beschaffen"
     },
     "notes": {
       "planIt": "Erstellt für diesen Decryptor einen Erfindungsplan, der diesen Bauplan speist, und öffnet ihn; wählt die Zeile nie aus. Auf dem Telefon sitzt er in der Karte der Zeile, wo ein Tippen an anderer Stelle auswählt.",
@@ -23437,7 +23438,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPO fehlt"
     }
   },
   "srp": {

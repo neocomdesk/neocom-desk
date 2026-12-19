@@ -41,6 +41,7 @@ interface AcquisitionFilterBarProps {
   value: AcquisitionPickerFilters;
   onChange: (next: AcquisitionPickerFilters) => void;
   planHubId: TradeHub['id'];
+  typeFilter?: boolean;
   hubRegionName: string;
   counts: ReadonlyMap<AcquisitionSourceGroup, number>;
   canInvent: boolean;
@@ -57,6 +58,7 @@ function activeFilters(
   value: AcquisitionPickerFilters,
   planHubId: TradeHub['id'],
   canInvent: boolean,
+  typeFilter: boolean,
   t: Translate
 ): ActiveFilter<AcquisitionPickerFilters>[] {
   const level = (n: number) => atLeast(n, t);
@@ -70,7 +72,7 @@ function activeFilters(
       clear: (v) => ({ ...v, sources: new Set(ACQUISITION_SOURCE_GROUPS) }),
       inline: true,
     });
-  if (value.type !== 'all')
+  if (typeFilter && value.type !== 'all')
     active.push({
       label: t('industry.bpAcqTypeLabel'),
       value: t(value.type === 'copy' ? 'industry.bpAcqTypeCopy' : 'industry.bpAcqTypeOriginal'),
@@ -160,6 +162,7 @@ export function AcquisitionFilterBar({
   value,
   onChange,
   planHubId,
+  typeFilter = true,
   hubRegionName,
   counts,
   canInvent,
@@ -184,7 +187,7 @@ export function AcquisitionFilterBar({
     <FilterBar
       value={value}
       onChange={onChange}
-      active={activeFilters(value, planHubId, canInvent, t)}
+      active={activeFilters(value, planHubId, canInvent, typeFilter, t)}
       resultCount={resultCount}
       triggerSize="sm"
       inline={chips}
@@ -198,20 +201,21 @@ export function AcquisitionFilterBar({
       {(draft, set, surface) => (
         <>
           {surface === 'sheet' && field(t('industry.bpAcqSourceLabel'), chips(draft, set))}
-          {field(
-            t('industry.bpAcqTypeLabel'),
-            <SegmentedControl
-              size="sm"
-              label={t('industry.bpAcqTypeLabel')}
-              value={draft.type}
-              onChange={(type) => set({ ...draft, type })}
-              options={[
-                { value: 'all', label: t('industry.bpAcqTypeAll') },
-                { value: 'copy', label: t('industry.bpAcqTypeCopy') },
-                { value: 'original', label: t('industry.bpAcqTypeOriginal') },
-              ]}
-            />
-          )}
+          {typeFilter &&
+            field(
+              t('industry.bpAcqTypeLabel'),
+              <SegmentedControl
+                size="sm"
+                label={t('industry.bpAcqTypeLabel')}
+                value={draft.type}
+                onChange={(type) => set({ ...draft, type })}
+                options={[
+                  { value: 'all', label: t('industry.bpAcqTypeAll') },
+                  { value: 'copy', label: t('industry.bpAcqTypeCopy') },
+                  { value: 'original', label: t('industry.bpAcqTypeOriginal') },
+                ]}
+              />
+            )}
           {field(
             t('industry.bpAcqMinMe'),
             <SegmentedControl

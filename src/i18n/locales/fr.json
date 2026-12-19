@@ -24462,7 +24462,8 @@
       "starMapSelection": "Liens en gras, voisins nommés, tout le reste atténué (sélection de la carte stellaire)",
       "starMapClick": "Clic sur le canevas de la carte stellaire",
       "starMapFollow": "Bandeau en haut à gauche de la carte stellaire, anneau d'accent sur un système : suivi d'un personnage",
-      "ringShipWarp": "Double flèche teintée d'accent au pied du vaisseau 3D : les pièces du vaisseau sont en pose de warp ; les flèches d'angle à côté déploient le vaisseau"
+      "ringShipWarp": "Double flèche teintée d'accent au pied du vaisseau 3D : les pièces du vaisseau sont en pose de warp ; les flèches d'angle à côté déploient le vaisseau",
+      "missingPrerequisite": "Texte rouge souligné : il manque quelque chose que ce clic permet d’obtenir"
     },
     "notes": {
       "planIt": "Crée un plan d'invention pour ce décrypteur qui alimente ce plan de fabrication et l'ouvre ; ne sélectionne jamais la ligne. Sur téléphone, il se trouve dans la carte de la ligne, où un toucher ailleurs sélectionne.",
@@ -24579,7 +24580,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPO manquant"
     }
   },
   "srp": {

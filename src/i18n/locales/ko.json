@@ -22178,7 +22178,8 @@
       "starMapSelection": "굵은 연결선, 이름이 표시된 이웃 성계, 나머지는 모두 흐리게 (성계 지도 선택)",
       "starMapClick": "성계 지도 캔버스 클릭",
       "starMapFollow": "성계 지도 왼쪽 위의 띠와 성계의 강조색 원: 캐릭터 따라가기",
-      "ringShipWarp": "3D 함선 아래의 강조색을 띤 이중 화살표: 함선 부품이 워프 자세예요. 옆의 모서리 화살표로 함선을 펼쳐요"
+      "ringShipWarp": "3D 함선 아래의 강조색을 띤 이중 화살표: 함선 부품이 워프 자세예요. 옆의 모서리 화살표로 함선을 펼쳐요",
+      "missingPrerequisite": "빨간 밑줄 글자: 없는 것을 클릭해 구할 수 있습니다"
     },
     "notes": {
       "planIt": "해당 디크립터용 발명 계획을 만들어 이 제작 계획에 연결하고 열어요. 행을 선택하지는 않아요. 휴대폰에서는 행의 카드 안에 있고, 다른 곳을 탭하면 행이 선택돼요.",
@@ -22295,7 +22296,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPO 없음"
     }
   },
   "srp": {

@@ -20,12 +20,7 @@ import { loadRegionName } from '@/features/bpcContracts/regionNames';
 import { loadPublicBpcContracts } from '@/features/bpcContracts/syncedContracts';
 import { useLpValue } from '@/features/loyalty/lpValue';
 import type { ItemMenuFor } from '@/features/market/ItemContextMenu';
-import { findLpOfferMatches, type LpOfferMatch } from '@/features/market/appraisalLpAcquisition';
-import {
-  loadGlobalMarketOverrides,
-  loadOrderBookView,
-  orderBookLocationFor,
-} from '@/features/market/orderBookView';
+import { type LpOfferMatch } from '@/features/market/appraisalLpAcquisition';
 import {
   useCurrentSystem,
   useJumpRangeFilter,
@@ -44,7 +39,7 @@ import { AcquisitionManualForm } from './AcquisitionManualForm';
 import { AcquisitionQuickPicks } from './AcquisitionQuickPicks';
 import { AcquisitionRowMenu } from './AcquisitionRowMenu';
 import { OriginalSpreadField } from './OriginalSpreadField';
-import { loadSellOrdersEverywhere, type SellOrders } from './originalSellers';
+import { acquisitionPickerMode, type MarketSells } from './acquisitionPickerMode';
 import { BpcContractModal } from '@/features/bpcContracts/BpcContractModal';
 import { AskToCopyDialog } from '@/features/communities/AskToCopyDialog';
 import {
@@ -94,8 +89,6 @@ type Load<T> =
   | { status: 'ready'; data: T; retry: () => void };
 const LOADING_SPINNER_DELAY_MS = 200;
 
-type MarketSells = SellOrders & { overrideRegionName: string | null };
-
 const NO_COMMUNITY: readonly CommunityTierRow[] = [];
 
 interface BlueprintAcquisitionModalProps {
@@ -136,16 +129,18 @@ function useLoad<T>(load: () => Promise<T | null>, key: string): Load<T> {
     : { status: 'loading', retry: result.retry };
 }
 
-function defaultFilters(hubId: TradeHub['id'], originalsOnly: boolean): AcquisitionPickerFilters {
+function defaultFilters(
+  hubId: TradeHub['id'],
+  mode: ReturnType<typeof acquisitionPickerMode>
+): AcquisitionPickerFilters {
   return {
     sources: new Set(ACQUISITION_SOURCE_GROUPS),
-    type: originalsOnly ? 'original' : 'all',
     minMe: 0,
     minTe: 0,
     hideBlocked: false,
     range: DEFAULT_JUMP_RANGE,
     hubId,
-    contractScope: originalsOnly ? 'all' : 'hub',
+    ...mode.defaultFilters,
   };
 }
 
@@ -169,12 +164,13 @@ export function BlueprintAcquisitionModal({
   itemActionsFor,
   originalsOnly = false,
 }: BlueprintAcquisitionModalProps) {
+  const mode = acquisitionPickerMode(originalsOnly);
   const { t } = useTranslation();
   const override = sourcing?.acquisitionTierOverride;
   const [manualTouched, setManualTouched] = useState(false);
   const planHub = getTradeHub(planHubId)?.id ?? DEFAULT_TRADE_HUB.id;
   const [filters, setFilters] = useState<AcquisitionPickerFilters>(() =>
-    defaultFilters(planHub, originalsOnly)
+    defaultFilters(planHub, mode)
   );
   const { range, hubId, contractScope } = filters;
   const hub = getTradeHub(hubId) ?? DEFAULT_TRADE_HUB;
@@ -190,33 +186,12 @@ export function BlueprintAcquisitionModal({
     return cached ? { copies: cached.data.rows, originals: cached.data.originals ?? [] } : null;
   }, String(characterId));
   const market = useLoad<MarketSells>(
-    async () => {
-      if (originalsOnly) {
-        const orders = await loadSellOrdersEverywhere(blueprintTypeID, hub);
-        return orders && { ...orders, overrideRegionName: null };
-      }
-      const view = await loadOrderBookView(
-        blueprintTypeID,
-        orderBookLocationFor('region', null, hub, await loadGlobalMarketOverrides())
-      );
-      return view.status === 'failed'
-        ? null
-        : {
-            sell: view.sell,
-            partial: false,
-            overrideRegionName: view.region.override?.regionName ?? null,
-          };
-    },
-    `${originalsOnly ? 'all' : hub.id}:${blueprintTypeID}`
+    () => mode.loadSells(blueprintTypeID, hub),
+    `${mode.marketKey(hub)}:${blueprintTypeID}`
   );
   const marketView = market.status === 'ready' ? market.data : null;
   const lp = useLoad<readonly LpOfferMatch[]>(
-    async () =>
-      originalsOnly
-        ? []
-        : ((await findLpOfferMatches(characterId, [blueprintTypeID])).matchesByTypeId.get(
-            blueprintTypeID
-          ) ?? []),
+    async () => mode.loadLp(characterId, blueprintTypeID),
     `${characterId}:${blueprintTypeID}`
   );
   const lpOffers = lp.status === 'ready' ? lp.data.map((m) => m.offer) : [];
@@ -398,7 +373,7 @@ export function BlueprintAcquisitionModal({
     onSourcingChange(blueprintTypeID, patch);
     const runs = runsForPickedRow(row.row);
     if (runs !== null) onPickRuns?.(runs);
-    if (originalsOnly || !patch.acquisitionTierOverride?.original) onClose();
+    if (mode.originalsOnly || !patch.acquisitionTierOverride?.original) onClose();
   }
 
   const planInvention = useMemo(
@@ -486,22 +461,11 @@ export function BlueprintAcquisitionModal({
             sourcing={sourcing}
             onTouched={() => setManualTouched(true)}
             onApply={(patch) => {
-              onSourcingChange(
-                blueprintTypeID,
-                originalsOnly && patch.acquisitionTierOverride
-                  ? {
-                      ...patch,
-                      acquisitionTierOverride: {
-                        ...patch.acquisitionTierOverride,
-                        original: true,
-                      },
-                    }
-                  : patch
-              );
+              onSourcingChange(blueprintTypeID, mode.patch(patch));
               onClose();
             }}
           />
-          {!originalsOnly && override?.original && (
+          {!mode.originalsOnly && override?.original && (
             <OriginalSpreadField
               spreadJobs={override.spreadJobs}
               price={sourcing?.overridePrice}
@@ -513,7 +477,7 @@ export function BlueprintAcquisitionModal({
     >
       <div className="flex flex-col gap-3 text-xs">
         <p className="text-text-dim">
-          {originalsOnly
+          {mode.originalsOnly
             ? t('industry.bpAcqOriginalsHint')
             : planRuns === null
               ? t('industry.bpAcqHubHint')
@@ -541,6 +505,7 @@ export function BlueprintAcquisitionModal({
           value={filters}
           onChange={setFilters}
           planHubId={planHub}
+          typeFilter={!mode.originalsOnly}
           hubRegionName={hubRegionName}
           counts={counts}
           canInvent={invention != null}
@@ -594,10 +559,7 @@ export function BlueprintAcquisitionModal({
             <EmptyState
               title={t('industry.bpAcqNoMatches')}
               action={
-                <Button
-                  size="sm"
-                  onClick={() => setFilters(defaultFilters(planHub, originalsOnly))}
-                >
+                <Button size="sm" onClick={() => setFilters(defaultFilters(planHub, mode))}>
                   {t('common.resetFilters')}
                 </Button>
               }

@@ -40,14 +40,15 @@ export function cheapestOriginalPrice(
   blueprintTypeID: number,
   hubStationId: number
 ): number | null {
+  if (orders === null) return null;
   const contracts = contractOfferRows({
     copies: [],
-    originals,
+    originals: originals.filter((row) => !row.requestedPlex),
     blueprintTypeID,
     regionId: null,
   }).filter((row) => row.pickable && !row.isStartingBid);
   const prices = [
-    ...marketSellRows(orders?.sell ?? [], hubStationId).map((row) => row.price),
+    ...marketSellRows(orders.sell, hubStationId).map((row) => row.price),
     ...contracts.map((row) => row.price),
   ];
   return prices.length === 0 ? null : Math.min(...prices);
@@ -62,7 +63,7 @@ export function cheapestCopyPerRun(
   const t1 = t1ByT2?.get(t2BlueprintTypeID);
   if (t1 === undefined) return null;
   const perRun = contractOfferRows({
-    copies: rows,
+    copies: rows.filter((row) => !row.requestedPlex),
     originals: [],
     blueprintTypeID: t1,
     regionId: (getTradeHub(hubId) ?? DEFAULT_TRADE_HUB).regionId,

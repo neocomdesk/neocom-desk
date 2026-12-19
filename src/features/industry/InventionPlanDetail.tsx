@@ -9,6 +9,7 @@ import type { PiData } from '@/sde/types';
 import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
 import { BlueprintAcquisitionModal } from './BlueprintAcquisitionModal';
 import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
+import type { OriginalBreakEvenInput } from '@/engine/industry/originalBreakEven';
 import { FedPlanProfit } from './FedPlanProfit';
 import { InventionOriginalPanel } from './InventionOriginalPanel';
 import { useCheapestOriginal } from './useCheapestOriginal';
@@ -99,10 +100,7 @@ export function InventionPlanDetail({
   const t1Name = model ? nameForType(catalog, model.t1BlueprintTypeID) : null;
   const t1TypeID = model?.t1BlueprintTypeID ?? null;
   const originalMissing = model !== null && !model.ownsT1Original && model.pickedOriginal === null;
-  const cheapestOriginal = useCheapestOriginal(
-    model && !model.ownsT1Original && !model.pickedOriginal ? t1TypeID : null,
-    hub
-  );
+  const cheapestOriginal = useCheapestOriginal(originalMissing ? t1TypeID : null, hub);
   const setT1Sourcing = (typeID: number, patch: MaterialSourcing) =>
     onChange({ kind: 'sourcing', edits: [{ typeID, patch }] });
 
@@ -209,17 +207,14 @@ export function InventionPlanDetail({
     );
   }
 
-  const panelFor = (profitBeforeBlueprint: number | null) => (
+  const panelFor = (build: OriginalBreakEvenInput['build']) => (
     <InventionOriginalPanel
       picked={model.pickedOriginal}
       cheapestPrice={cheapestOriginal}
       copyPricePerRun={model.copyPricePerRun}
       copyJobFee={model.copyJobFeeEach}
-      profitPerRun={
-        profitBeforeBlueprint === null || model.costs.expectedPerRun === null
-          ? null
-          : profitBeforeBlueprint - model.costs.expectedPerRun
-      }
+      build={build}
+      inventionCostPerRun={model.costs.expectedPerRun}
       fedPlanLinked={fedPlan != null}
       onFind={() => setFindingOriginal(true)}
       onPriceChange={(overridePrice) => setT1Sourcing(model.t1BlueprintTypeID, { overridePrice })}

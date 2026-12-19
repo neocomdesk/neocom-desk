@@ -22178,7 +22178,8 @@
       "starMapSelection": "加粗的连线、带名称的相邻星系、其余全部变暗（星图选择）",
       "starMapClick": "点击星图画布",
       "starMapFollow": "星图左上角的条带，星系上的强调色圆环：正在跟随一个角色",
-      "ringShipWarp": "3D 舰船底部带强调色的双箭头：舰船部件处于跃迁姿态；旁边的角箭头可展开舰船"
+      "ringShipWarp": "3D 舰船底部带强调色的双箭头：舰船部件处于跃迁姿态；旁边的角箭头可展开舰船",
+      "missingPrerequisite": "红色下划线文字：缺少某物，点击即可获取"
     },
     "notes": {
       "planIt": "为该解码器制定一个发明计划，供此建造计划使用并打开它；不会选中该行。在手机上它位于该行的卡片中，点击其他位置才是选中。",
@@ -22295,7 +22296,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · 缺少 BPO"
     }
   },
   "srp": {

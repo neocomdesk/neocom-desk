@@ -22178,7 +22178,8 @@
       "starMapSelection": "太いリンク、名前付きの隣接星系、それ以外は薄く表示 (スターマップの選択)",
       "starMapClick": "スターマップのキャンバスをクリック",
       "starMapFollow": "スターマップの左上の帯と星系のアクセント色の輪: キャラクターを追跡中",
-      "ringShipWarp": "3D艦船の下部にあるアクセント色の二重矢印: 艦船のパーツがワープ姿勢になっている。横の角の矢印で艦船を展開する"
+      "ringShipWarp": "3D艦船の下部にあるアクセント色の二重矢印: 艦船のパーツがワープ姿勢になっている。横の角の矢印で艦船を展開する",
+      "missingPrerequisite": "赤い下線の文字：不足しているものをクリックで入手できます"
     },
     "notes": {
       "planIt": "そのデクリプターのインベンションプランを作成し、このビルドプランに反映して開きます。行は選択しません。スマホでは行のカード内にあり、ほかの場所をタップすると選択されます。",
@@ -22295,7 +22296,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPOなし"
     }
   },
   "srp": {

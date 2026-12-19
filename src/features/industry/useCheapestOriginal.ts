@@ -9,7 +9,7 @@ export function useCheapestOriginal(blueprintTypeID: number | null, hub: TradeHu
     if (blueprintTypeID === null) return null;
     const [orders, contracts] = await Promise.all([
       loadSellOrdersEverywhere(blueprintTypeID, hub),
-      loadPublicBpcContracts(),
+      loadPublicBpcContracts().catch(() => null),
     ]);
     return cheapestOriginalPrice(
       orders,

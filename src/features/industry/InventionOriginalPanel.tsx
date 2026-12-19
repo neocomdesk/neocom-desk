@@ -1,6 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Button, IskFigureGroup, Panel, ValueList, ValueRow } from '@/components/ui';
-import { originalBreakEven } from '@/engine/industry/originalBreakEven';
+import {
+  originalBreakEven,
+  type OriginalBreakEvenInput,
+} from '@/engine/industry/originalBreakEven';
+import { parsePositivePrice } from './planInputParsers';
 import { IskOrDash } from './IskOrDash';
 import { SourcingInput } from './SourcingInput';
 
@@ -9,7 +13,8 @@ interface InventionOriginalPanelProps {
   cheapestPrice: number | null;
   copyPricePerRun: number | null;
   copyJobFee: number | null;
-  profitPerRun: number | null;
+  build: OriginalBreakEvenInput['build'];
+  inventionCostPerRun: number | null;
   fedPlanLinked: boolean;
   onFind: () => void;
   onPriceChange: (price: number | undefined) => void;
@@ -21,7 +26,8 @@ export function InventionOriginalPanel({
   cheapestPrice,
   copyPricePerRun,
   copyJobFee,
-  profitPerRun,
+  build,
+  inventionCostPerRun,
   fedPlanLinked,
   onFind,
   onPriceChange,
@@ -29,7 +35,13 @@ export function InventionOriginalPanel({
 }: InventionOriginalPanelProps) {
   const { t } = useTranslation();
   const price = picked ? picked.price : cheapestPrice;
-  const breakEven = originalBreakEven({ price, copyPricePerRun, copyJobFee, profitPerRun });
+  const breakEven = originalBreakEven({
+    price,
+    copyPricePerRun,
+    copyJobFee,
+    build,
+    inventionCostPerRun,
+  });
   return (
     <Panel title={t('industry.inventionPage.original.title')}>
       <IskFigureGroup>
@@ -44,10 +56,7 @@ export function InventionOriginalPanel({
                   inputMode="decimal"
                   widthClassName="w-28"
                   size="sm"
-                  parse={(raw) => {
-                    const value = Number(raw.replace(/[^0-9.]/g, ''));
-                    return value > 0 ? value : undefined;
-                  }}
+                  parse={(raw) => parsePositivePrice(picked.price ?? undefined, raw)}
                   onCommit={onPriceChange}
                 />
               ) : (
@@ -67,19 +76,17 @@ export function InventionOriginalPanel({
                 : t('industry.inventionPage.original.attempts', { count: breakEven.attempts })
             }
           />
-          {picked && (
-            <ValueRow
-              label={t('industry.inventionPage.original.pays')}
-              value={
-                breakEven.builtRuns === null
-                  ? '—'
-                  : t('industry.inventionPage.original.runs', { count: breakEven.builtRuns })
-              }
-            />
-          )}
+          <ValueRow
+            label={t('industry.inventionPage.original.pays')}
+            value={
+              breakEven.builtRuns === null
+                ? '—'
+                : t('industry.inventionPage.original.runs', { count: breakEven.builtRuns })
+            }
+          />
         </ValueList>
       </IskFigureGroup>
-      {picked && !fedPlanLinked && (
+      {!fedPlanLinked && (
         <p className="mt-2 text-xs text-text-dim">{t('industry.inventionPage.original.link')}</p>
       )}
       <div className="mt-3 flex justify-end gap-2">

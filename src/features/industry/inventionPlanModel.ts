@@ -300,24 +300,31 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   const indexOverride =
     plan.costIndexOverridePct === undefined ? undefined : plan.costIndexOverridePct / 100;
   const copyJobFeeEach = fee('copying', indexOverride ?? snapshot.copyingCostIndex);
-  const copyPrice = settings.copyFirst ? null : (input.t1CopyPricePerRun ?? null);
-  const copyFeeEach = settings.copyFirst ? copyJobFeeEach : (copyPrice ?? 0);
   const t1Sourcing = plan.materialSourcing?.[recipe.t1BlueprintTypeID];
   const pickedOriginal = t1Sourcing?.acquisitionTierOverride?.original
     ? { price: t1Sourcing.overridePrice ?? null }
     : null;
+  const copying = settings.copyFirst || pickedOriginal !== null;
+  const copyPrice = copying || ownsT1Original ? null : (input.t1CopyPricePerRun ?? null);
+  const ownedCopyRuns = sum(
+    input.ownedBlueprints
+      .filter((b) => b.type_id === recipe.t1BlueprintTypeID && b.runs > 0)
+      .map((b) => b.runs)
+  );
   const inventionFeeEach = fee('invention', indexOverride ?? snapshot.inventionCostIndex);
 
-  const quote = inventionQuote({
-    baseProbability: recipe.baseProbability,
-    baseRuns: recipe.baseRuns,
-    skills: { science: [], encryption: 0 },
-    datacores: recipe.datacores.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
-    copyJobFee: copyFeeEach,
-    inventionJobFee: inventionFeeEach ?? 0,
-    decryptors: market.decryptors.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
-  });
-  const tiers = inventionFeeEach === null ? [] : quote.tiers;
+  const quoteWith = (copyCostEach: number | null) =>
+    inventionQuote({
+      baseProbability: recipe.baseProbability,
+      baseRuns: recipe.baseRuns,
+      skills: { science: [], encryption: 0 },
+      datacores: recipe.datacores.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
+      copyJobFee: copyCostEach,
+      inventionJobFee: inventionFeeEach ?? 0,
+      decryptors: market.decryptors.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
+    });
+  let tiers =
+    inventionFeeEach === null ? [] : quoteWith(copying ? copyJobFeeEach : (copyPrice ?? 0)).tiers;
   const multiplierOf = (tier: InventionTier) =>
     market.decryptors.find((d) => d.typeID === tier.decryptor?.typeID)?.probabilityMultiplier ?? 1;
   const chancesAt = (tier: InventionTier) =>
@@ -356,8 +363,16 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     settings.decryptorTypeID === undefined
       ? undefined
       : tiers.find((t) => (t.decryptor?.typeID ?? null) === settings.decryptorTypeID);
-  const usingTier = pickedTier ?? autoTier;
-  if (!usingTier) return null;
+  const chosenTier = pickedTier ?? autoTier;
+  if (!chosenTier) return null;
+
+  const chosenAttempts = sum(attemptsFor(plan, inventors, chancesAt(chosenTier)));
+  const boughtCopies = copyPrice === null ? 0 : Math.max(0, chosenAttempts - ownedCopyRuns);
+  let usingTier = chosenTier;
+  if (copyPrice !== null && boughtCopies < chosenAttempts) {
+    tiers = quoteWith((copyPrice * boughtCopies) / chosenAttempts).tiers;
+    usingTier = tiers.find((t) => t.decryptor?.typeID === chosenTier.decryptor?.typeID)!;
+  }
 
   const usingChances = chancesAt(usingTier);
   const attempts = attemptsFor(plan, inventors, usingChances);
@@ -377,7 +392,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
       costPerCopy: row.costPerCopy,
       costPerRun: row.expectedCostPerRun,
       score,
-      auto: row.tier === autoTier,
+      auto: row.tier.decryptor?.typeID === autoTier?.decryptor?.typeID,
       using: row.tier === usingTier,
     };
   });
@@ -404,7 +419,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
       seconds: waves * perAttempt,
     };
   });
-  const copySeconds = settings.copyFirst ? copySecondsEach * totalAttempts : 0;
+  const copySeconds = copying ? copySecondsEach * totalAttempts : 0;
   const inventionSeconds = Math.max(0, ...inventorRows.map((r) => r.seconds));
 
   const decryptorTypeID = usingTier.decryptor?.typeID;
@@ -435,18 +450,13 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   }));
 
   const times = (each: number | null, count: number) => (each === null ? null : each * count);
+  const copyLine = copying
+    ? { kind: 'copy' as const, count: totalAttempts, feeEach: copyJobFeeEach, seconds: copySeconds }
+    : boughtCopies > 0
+      ? { kind: 'copyPurchase' as const, count: boughtCopies, feeEach: copyPrice, seconds: 0 }
+      : null;
   const jobs: InventionJobLine[] = [
-    ...(settings.copyFirst || copyPrice !== null
-      ? [
-          {
-            kind: settings.copyFirst ? ('copy' as const) : ('copyPurchase' as const),
-            count: totalAttempts,
-            feeEach: copyFeeEach,
-            fee: times(copyFeeEach, totalAttempts),
-            seconds: copySeconds,
-          },
-        ]
-      : []),
+    ...(copyLine ? [{ ...copyLine, fee: times(copyLine.feeEach, copyLine.count) }] : []),
     {
       kind: 'invention',
       count: totalAttempts,

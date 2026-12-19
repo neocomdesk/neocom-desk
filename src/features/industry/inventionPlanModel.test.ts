@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CharacterBlueprint as InventionOwned } from '@/esi/endpoints';
 import type { InventionPlanSettings } from '@/db';
 import type { SkillLevels } from '@/engine/industry/types';
 import { chanceOfAtLeast } from '@/engine/industry/invention';
@@ -422,8 +423,10 @@ describe('inventionPlanModel — where the T1 comes from', () => {
 
   it('counts a bought copy’s price per attempt when copies are bought', () => {
     const bought = plan({ copyFirst: false });
-    const free = inventionPlanModel(input({ plan: bought }))!;
-    const priced = inventionPlanModel(input({ plan: bought, t1CopyPricePerRun: 20_000 }))!;
+    const free = inventionPlanModel(input({ plan: bought, ownedBlueprints: [] }))!;
+    const priced = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [] })
+    )!;
     expect(priced.costs.perAttempt).toBeCloseTo(free.costs.perAttempt! + 20_000, 2);
     expect(priced.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: 20_000 });
     expect(free.jobs.map((job) => job.kind)).toEqual(['invention']);
@@ -432,5 +435,40 @@ describe('inventionPlanModel — where the T1 comes from', () => {
   it('charges the copy job, not a copy price, when copying first', () => {
     const copying = inventionPlanModel(input({ t1CopyPricePerRun: 20_000 }))!;
     expect(copying.jobs[0]).toMatchObject({ kind: 'copy', feeEach: copying.copyJobFeeEach });
+  });
+});
+
+describe('inventionPlanModel — copies already owned', () => {
+  const bought = plan({ copyFirst: false });
+  const copy = (runs: number) => ({ type_id: T1_BP, runs }) as InventionOwned;
+
+  it('buys nothing when owned copy runs cover every attempt', () => {
+    const model = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(100_000)] })
+    )!;
+    expect(model.jobs.map((job) => job.kind)).toEqual(['invention']);
+  });
+
+  it('charges only the attempts they do not cover', () => {
+    const model = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(1)] })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copyPurchase', count: model.attempts - 1 });
+  });
+
+  it('copies from a picked original rather than buying copies', () => {
+    const model = inventionPlanModel(
+      input({
+        plan: {
+          ...bought,
+          materialSourcing: {
+            [T1_BP]: { acquisitionTierOverride: { me: 0, te: 0, original: true } },
+          },
+        },
+        t1CopyPricePerRun: 20_000,
+        ownedBlueprints: [],
+      })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copy' });
   });
 });

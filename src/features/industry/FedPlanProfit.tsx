@@ -11,6 +11,9 @@ import { usePlanFacilityContexts } from './usePlanFacilityContexts';
 import { usePlanPricing } from './usePlanPricing';
 import { usePlanResolution } from './usePlanResolution';
 import { useTranslation } from 'react-i18next';
+import type { OriginalBreakEvenInput } from '@/engine/industry/originalBreakEven';
+import { planVerdictOf } from './planPricing/planVerdict';
+import { useProfitBasis } from './profitBasisSetting';
 
 export interface FedPlanProfitProps {
   plan: BuildPlanRecord;
@@ -19,7 +22,7 @@ export interface FedPlanProfitProps {
   pricingInputs: BuildPlanPricingInputs;
   ownedBlueprints: readonly CharacterBlueprint[];
   modifiers: CharacterModifiers;
-  children: (profitPerRunBeforeBlueprint: number | null) => ReactElement;
+  children: (build: OriginalBreakEvenInput['build']) => ReactElement;
 }
 
 export function FedPlanProfit({
@@ -42,7 +45,8 @@ export function FedPlanProfit({
   );
   const pricing = usePlanPricing(plan, blueprint, catalog, pi, pricingInputs);
   const { buildSystem, reactionBuildSystem } = planLocations(plan, pricing.hub.systemName, t);
-  const { resolved, snapshot } = usePlanResolution({
+  const profitBasis = useProfitBasis((state) => state.value);
+  const { resolved, snapshot, ownedSale, pricesReady } = usePlanResolution({
     plan,
     catalog,
     pi,
@@ -56,10 +60,21 @@ export function FedPlanProfit({
     reactionBuildSystemId: reactionBuildSystem?.id,
     refreshTick: 0,
   });
-  const result = snapshot ? resolved.result : null;
-  if (!result || result.profit === null || plan.runs <= 0) return children(null);
+  const productTypeID = entry?.productTypeID ?? null;
+  const perRun = blueprint?.products[0]?.quantity;
+  const { figures } = planVerdictOf(resolved, {
+    snapshot,
+    productTypeID,
+    productQuantity: perRun === undefined ? null : perRun * plan.runs,
+    profitBasis,
+    modifiers,
+    standing: pricing.standing,
+    ownedSale,
+  });
+  const result = resolved.result;
+  if (!snapshot || !pricesReady || !result || figures?.profit == null) return children(null);
   const blueprintCost = result.materials
     .filter((line) => line.typeID === plan.blueprintTypeID && line.acquisitionTier)
     .reduce((total, line) => total + line.lineCost, 0);
-  return children((result.profit + blueprintCost) / plan.runs);
+  return children({ profit: figures.profit, blueprintCost, runs: plan.runs });
 }

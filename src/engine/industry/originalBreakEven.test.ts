@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { originalBreakEven } from './originalBreakEven';
 
-const BASE = { price: 2_000_000, copyPricePerRun: 20_000, copyJobFee: 229, profitPerRun: 645_000 };
+const BASE = {
+  price: 2_000_000,
+  copyPricePerRun: 20_000,
+  copyJobFee: 229,
+  build: { profit: 6_000_000, blueprintCost: 1_000_000, runs: 10 },
+  inventionCostPerRun: 55_000,
+};
 
 describe('originalBreakEven', () => {
   it('counts attempts against buying copies, and built runs against profit', () => {
@@ -17,7 +23,7 @@ describe('originalBreakEven', () => {
       attempts: null,
       builtRuns: null,
     });
-    expect(originalBreakEven({ ...BASE, profitPerRun: -1 }).builtRuns).toBeNull();
+    expect(originalBreakEven({ ...BASE, inventionCostPerRun: 800_000 }).builtRuns).toBeNull();
     expect(originalBreakEven({ ...BASE, copyJobFee: null }).attempts).toBeNull();
   });
 });

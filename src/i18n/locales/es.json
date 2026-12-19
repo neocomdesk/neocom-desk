@@ -24462,7 +24462,8 @@
       "starMapSelection": "Enlaces en negrita, vecinos con nombre, todo lo demás atenuado (selección del mapa estelar)",
       "starMapClick": "Clic en el lienzo del mapa estelar",
       "starMapFollow": "Franja arriba a la izquierda del mapa estelar, anillo de acento en un sistema: siguiendo a un personaje",
-      "ringShipWarp": "Flecha doble con tinte de acento al pie de la nave 3D: las partes de la nave están en su pose de warp; las flechas de las esquinas a su lado expanden la nave"
+      "ringShipWarp": "Flecha doble con tinte de acento al pie de la nave 3D: las partes de la nave están en su pose de warp; las flechas de las esquinas a su lado expanden la nave",
+      "missingPrerequisite": "Texto rojo subrayado: falta algo que este clic permite conseguir"
     },
     "notes": {
       "planIt": "Crea un plan de invención para ese descodificador que alimenta este plan de fabricación y lo abre; nunca elige la fila. En un móvil está en la tarjeta de la fila, donde un toque en otro sitio la elige.",
@@ -24579,7 +24580,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · falta el BPO"
     }
   },
   "srp": {
