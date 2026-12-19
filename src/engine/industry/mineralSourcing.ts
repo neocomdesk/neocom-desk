@@ -1,3 +1,4 @@
+import type { OwnedQuantityFor, OwnedStockWrite, ScopedQuantityFor } from './ownedStockOffer';
 import { reprocessingYield } from './reprocessing';
 import { allocateOreToNeeds, type OreStack } from './oreDecision';
 import {
@@ -176,4 +177,24 @@ export function summarizeSourcing(input: {
         : null,
     ownValue: coverage.reduce((sum, c) => sum + c.own * (mineralCost[c.typeId] ?? 0), 0),
   };
+}
+
+export function oreHaveChanges(
+  needs: Readonly<Record<number, number>>,
+  owned: readonly OreStack[],
+  haveFor: OwnedQuantityFor,
+  assetsFor: ScopedQuantityFor
+): OwnedStockWrite[] {
+  const gross: Record<number, number> = {};
+  for (const [id, need] of Object.entries(needs)) {
+    gross[Number(id)] = need + (haveFor(Number(id)) ?? 0);
+  }
+  const { covered } = allocateOreToNeeds(gross, owned);
+  return Object.entries(gross).flatMap(([key, total]) => {
+    const typeID = Number(key);
+    const from = haveFor(typeID);
+    const fromOre = covered[typeID] ?? 0;
+    const to = Math.min(total, assetsFor(typeID) + fromOre);
+    return fromOre > 0 && to > (from ?? 0) ? [{ typeID, from, to }] : [];
+  });
 }

@@ -269,12 +269,11 @@ export function withGroupAutoBuildDefault(
   );
 }
 
-export function withGroupPlanBought(
+export function withGroupPlansBought(
   value: BuildGroupsValue,
   characterId: number,
   groupId: string,
-  planId: string,
-  bought: boolean
+  changes: ReadonlyMap<string, boolean>
 ): BuildGroupsValue {
   const existing = buildGroupsFor(value, characterId);
   if (!existing.some((g) => g.id === groupId)) return value;
@@ -284,8 +283,8 @@ export function withGroupPlanBought(
     existing.map((g) => {
       if (g.id !== groupId) return g;
       const { boughtPlanIds = [], ...rest } = g;
-      const ids = boughtPlanIds.filter((id) => id !== planId);
-      if (bought) ids.push(planId);
+      const ids = boughtPlanIds.filter((id) => !changes.has(id));
+      for (const [planId, bought] of changes) if (bought) ids.push(planId);
       return ids.length > 0 ? { ...rest, boughtPlanIds: ids } : rest;
     })
   );

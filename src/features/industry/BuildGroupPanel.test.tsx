@@ -201,7 +201,8 @@ function renderPanel(
     catalog?: BlueprintCatalog;
     onAutoBuild?: (options: { strategy: BuildStrategy; depth: number }) => Promise<void>;
     onOwnedStockChange?: (ownedStock: Record<number, number>) => void;
-    onBoughtChange?: (planId: string, bought: boolean) => void;
+    onBoughtChange?: (changes: ReadonlyMap<string, boolean>) => void;
+    accountSkills?: ReadonlyMap<number, Record<number, number>>;
     onSourcingChange?: (planId: string, typeID: number, patch: object) => void;
     onRunsChange?: (planId: string, runs: number) => void;
   } = {}
@@ -223,6 +224,7 @@ function renderPanel(
           onRetarget={() => {}}
           onOwnedStockChange={overrides.onOwnedStockChange ?? (() => {})}
           onBoughtChange={overrides.onBoughtChange ?? (() => {})}
+          accountSkills={overrides.accountSkills ?? new Map()}
           corpOwnedStock={{ quantities: new Map() } as never}
           onSourcingChange={overrides.onSourcingChange ?? (() => {})}
           onRunsChange={overrides.onRunsChange ?? (() => {})}
@@ -679,7 +681,7 @@ describe('BuildGroupPanel — build or buy per plan', () => {
     const choice = within(screen.getByRole('group', { name: /^Build or buy/ }));
     fireEvent.click(choice.getByRole('button', { name: 'Buy' }));
 
-    expect(onBoughtChange).toHaveBeenCalledWith('a', true);
+    expect(onBoughtChange).toHaveBeenCalledWith(new Map([['a', true]]));
   });
 });
 

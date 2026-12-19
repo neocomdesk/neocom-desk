@@ -17,7 +17,11 @@ import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { OwnedStockScope } from '@/engine/industry/ownedStock';
-import { type MaterialCostLine, type MaterialSourcing } from '@/engine/industry/types';
+import {
+  type MaterialCostLine,
+  type MaterialSourcing,
+  type SkillLevels,
+} from '@/engine/industry/types';
 import { hasShoppingList, shoppingListText } from '@/engine/industry/shoppingList';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import { writeToClipboard } from '@/lib/clipboard';
@@ -39,7 +43,11 @@ import { GroupByProduct } from './GroupByProduct';
 import { GroupRunOrder } from './GroupRunOrder';
 import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
 import { useMaterialsLayout } from './materialsLayout';
+import { GroupBeforeYouStart } from './GroupBeforeYouStart';
 import { GroupBiggestLoss } from './GroupBiggestLoss';
+import { cheapestMix } from './groupCheapestMix';
+import { GroupCheapestMix } from './GroupCheapestMix';
+import { groupMissing } from './groupMissing';
 import { GroupCostPanel } from './GroupCostPanel';
 import { GroupPlansPanel } from './GroupPlansPanel';
 import { GroupPlanTierPicker } from './GroupPlanTierPicker';
@@ -72,7 +80,8 @@ interface BuildGroupPanelProps {
   onAutoBuild: (options: { strategy: BuildStrategy; depth: number }) => Promise<number | void>;
   onOwnedStockChange: (ownedStock: Record<number, number>) => void;
   onOwnedStockScopeChange: (scope: OwnedStockScope | undefined) => void;
-  onBoughtChange: (planId: string, bought: boolean) => void;
+  onBoughtChange: (changes: ReadonlyMap<string, boolean>) => void;
+  accountSkills: ReadonlyMap<number, SkillLevels>;
   corpOwnedStock: CorpOwnedStockState;
   onBuildHere: (changes: ReadonlyMap<string, BuildHereChoice>) => void;
   onSourcingChange: (planId: string, typeID: number, patch: MaterialSourcing) => void;
@@ -95,6 +104,7 @@ export function BuildGroupPanel({
   onOwnedStockChange,
   onOwnedStockScopeChange,
   onBoughtChange,
+  accountSkills,
   corpOwnedStock,
   onBuildHere,
   onSourcingChange,
@@ -154,6 +164,15 @@ export function BuildGroupPanel({
     [group, plans, rowByPlanId]
   );
   const strategy = groupStrategy(group, plans);
+  const missing = useMemo(
+    () => groupMissing(members, plans, rollup.tableMaterials, catalog, accountSkills),
+    [members, plans, rollup.tableMaterials, catalog, accountSkills]
+  );
+  const [mixUndo, setMixUndo] = useState<ReadonlyMap<string, boolean> | null>(null);
+  const applyMix = (changes: ReadonlyMap<string, boolean>) => {
+    setMixUndo(new Map([...changes].map(([planId, bought]) => [planId, !bought])));
+    onBoughtChange(changes);
+  };
   const viewSwitch = <MaterialsLayoutSwitch viewKey="industry.groupViews" inHeader />;
   const tierPlan = plans.find((plan) => plan.id === tierPlanId);
   const tierBlueprint = useMemo(() => {
@@ -164,6 +183,10 @@ export function BuildGroupPanel({
   const layout = useMaterialsLayout((state) => state.value);
   const loading = rows.some((row) => row.loading);
   const refreshing = rows.some((row) => row.refreshing);
+  const mix = useMemo(
+    () => (refreshing ? null : cheapestMix(group, plans, rowByPlanId, figures)),
+    [refreshing, group, plans, rowByPlanId, figures]
+  );
   const [buildHereUndo, setBuildHereUndo] = useState<ReadonlyMap<string, BuildHereChoice> | null>(
     null
   );
@@ -307,6 +330,7 @@ export function BuildGroupPanel({
 
   const breakdown = (
     <>
+      {mix && <GroupCheapestMix mix={mix} onApply={() => applyMix(mix.changes)} />}
       <GroupBiggestLoss figures={figures} />
       {!loading && (
         <GroupCostPanel
@@ -341,6 +365,14 @@ export function BuildGroupPanel({
           }}
         />
       </GroupSetupPanel>
+      {!loading && (
+        <GroupBeforeYouStart
+          missing={missing}
+          catalog={catalog}
+          characterNames={ownedStockSnapshot.characterNames}
+          planName={group.name}
+        />
+      )}
     </>
   );
 
@@ -372,6 +404,20 @@ export function BuildGroupPanel({
             },
           }}
           onClose={() => setBuildHereUndo(null)}
+        />
+      )}
+      {mixUndo && (
+        <Toast
+          instance={mixUndo}
+          message={t('industry.groupMixApplied', { count: mixUndo.size })}
+          undo={{
+            label: t('common.undo'),
+            onUndo: () => {
+              onBoughtChange(mixUndo);
+              setMixUndo(null);
+            },
+          }}
+          onClose={() => setMixUndo(null)}
         />
       )}
       {autoBuildToast && <Toast message={autoBuildToast} onClose={() => setAutoBuildToast(null)} />}
@@ -408,7 +454,7 @@ export function BuildGroupPanel({
           <GroupPlansPanel
             figures={figures}
             onOpenPlan={onOpenPlan}
-            onBoughtChange={onBoughtChange}
+            onBoughtChange={(planId, bought) => onBoughtChange(new Map([[planId, bought]]))}
             onChangeTier={setTierPlanId}
           />
           {craftedTypeIds.length > 0 && (

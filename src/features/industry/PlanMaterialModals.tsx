@@ -9,6 +9,8 @@ import type { CorpOwnedStockState } from './corpOwnedStock';
 import type { buildItemMenuProps } from './buildItemMenuProps';
 import type { PlanPatch } from './planPatch';
 import { UsedByModal } from './UsedByModal';
+import { planSourcingPatches } from './planMaterialsView';
+import { useOwnedStockBulk } from './useOwnedStockBulk';
 import type { useMaterialModals } from './useMaterialModals';
 import type { usePlanEdits } from './usePlanEdits';
 
@@ -23,6 +25,7 @@ interface PlanMaterialModalsProps {
   itemMenuFor: ReturnType<typeof buildItemMenuProps>['itemMenuFor'];
   itemActionsFor: ReturnType<typeof buildItemMenuProps>['itemActionsFor'];
   changeOneSourcing: ReturnType<typeof usePlanEdits>['changeOneSourcing'];
+  changeSourcing: ReturnType<typeof usePlanEdits>['changeSourcing'];
   update: (patch: PlanPatch) => void;
   onSearchBpcSourcing: (blueprintTypeID: number) => void;
 }
@@ -38,10 +41,17 @@ export function PlanMaterialModals({
   itemMenuFor,
   itemActionsFor,
   changeOneSourcing,
+  changeSourcing,
   update,
   onSearchBpcSourcing,
 }: PlanMaterialModalsProps) {
   const { acquisitionPickerTypeId } = modals;
+  const haveFor = (typeID: number) => plan.materialSourcing?.[typeID]?.ownedQuantity;
+  const ownedBulk = useOwnedStockBulk({
+    write: (changes) => changeSourcing(planSourcingPatches(changes)),
+    ownedFor: haveFor,
+    scopedQuantityFor: () => 0,
+  });
   return (
     <>
       {modals.mineralsOpen && (
@@ -52,8 +62,11 @@ export function PlanMaterialModals({
           needs={modals.shortfall}
           plan={plan}
           corpOwnedStock={corpOwnedStock}
+          haveFor={haveFor}
+          onApplyHave={ownedBulk.fill}
         />
       )}
+      {ownedBulk.toast}
       <BuildRecipeModal
         recipe={modals.openRecipe}
         onClose={() => modals.setRecipeTypeId(null)}

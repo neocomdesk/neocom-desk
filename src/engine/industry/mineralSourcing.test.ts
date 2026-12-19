@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OreStack } from './oreDecision';
 import type { BuyableOre } from './oreBuyPlan';
-import { sourceMinerals, summarizeSourcing } from './mineralSourcing';
+import { oreHaveChanges, sourceMinerals, summarizeSourcing } from './mineralSourcing';
 
 const TRIT = 34;
 const PYER = 35;
@@ -156,5 +156,55 @@ describe('summarizeSourcing', () => {
     expect(r.minerals.spend).toBeNull();
     expect(r.ore.spend).toBeNull();
     expect(r.saving).toBeNull();
+  });
+});
+
+describe('oreHaveChanges', () => {
+  const veldspar = {
+    typeId: 1230,
+    units: 1000,
+    portionSize: 100,
+    materials: [{ typeId: 34, quantity: 400 }],
+    efficiency: 0.5,
+    rawUnitPrice: 1,
+  };
+  const none = () => 0;
+
+  it('adds what the ore covers to the Have already entered', () => {
+    expect(oreHaveChanges({ 34: 5000 }, [veldspar], () => 100, none)).toEqual([
+      { typeID: 34, from: 100, to: 2000 },
+    ]);
+  });
+
+  it('stops at what the row needs', () => {
+    expect(oreHaveChanges({ 34: 500 }, [veldspar], () => undefined, none)).toEqual([
+      { typeID: 34, from: undefined, to: 500 },
+    ]);
+  });
+
+  it('counts the same ore once when applied again', () => {
+    expect(oreHaveChanges({ 34: 3000 }, [veldspar], () => 2000, none)).toEqual([]);
+  });
+
+  it('keeps the minerals already in assets on top of the ore', () => {
+    expect(
+      oreHaveChanges(
+        { 34: 2000 },
+        [veldspar],
+        () => 1000,
+        () => 1000
+      )
+    ).toEqual([{ typeID: 34, from: 1000, to: 3000 }]);
+  });
+
+  it('leaves minerals no ore gives alone', () => {
+    expect(
+      oreHaveChanges(
+        { 35: 10 },
+        [veldspar],
+        () => undefined,
+        () => 5
+      )
+    ).toEqual([]);
   });
 });

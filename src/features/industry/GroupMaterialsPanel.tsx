@@ -511,6 +511,8 @@ export function GroupMaterialsPanel({
           needs={mineralNeeds}
           plan={{ ownedStockScope: group.ownedStockScope, includeCorpAssets: false }}
           corpOwnedStock={corpOwnedStock}
+          haveFor={(typeID) => ownedStockMap.get(typeID)}
+          onApplyHave={ownedBulk.fill}
         />
       )}
       <GroupUsedByModal

@@ -2,8 +2,13 @@ import { useCallback, useMemo } from 'react';
 import type { BuildPlanRecord } from '@/db';
 import type { OreStack } from '@/engine/industry/oreDecision';
 import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/oreBuyPlan';
-import { sourceMinerals, summarizeSourcing } from '@/engine/industry/mineralSourcing';
+import {
+  oreHaveChanges,
+  sourceMinerals,
+  summarizeSourcing,
+} from '@/engine/industry/mineralSourcing';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
+import type { OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
 import { NO_CHARACTER_MODIFIERS, refiningEfficiency } from '@/engine/industry/characterModifiers';
 import { loadCompressedOreTypeIds, loadReprocessing, loadTypes } from '@/sde/loadSde';
 import { getHubPrices } from '@/market/prices';
@@ -15,6 +20,7 @@ import { loadCharacterModifiers } from '@/features/character/characterModifiers'
 import { loadTypeNames } from '@/features/character/typeNames';
 import { useRefiningSetup } from '@/features/refining/useRefiningSetup';
 import { loadDepthPrices } from '../depthPriceLoader';
+import { typeIdsFromKey } from '../planMaterialsView';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
 import { useOwnedStockSnapshot } from '../useDetectedOwnedStock';
 import { EMPTY_OWNED_STOCK_SNAPSHOT } from '../ownedStockDetection';
@@ -110,10 +116,14 @@ export function useMineralSourcing({
   const prices = priceLoad.data;
 
   const oreIds = useMemo(() => data?.recipes.map((r) => r.typeId) ?? [], [data]);
+  const detectedIds = useMemo(
+    () => [...oreIds, ...typeIdsFromKey(mineralKey)],
+    [oreIds, mineralKey]
+  );
   const snapshot = useOwnedStockSnapshot();
   const { detectedStock, detection } = usePlanStockDetection(
     plan,
-    oreIds,
+    detectedIds,
     snapshot,
     corpOwnedStock
   );
@@ -249,6 +259,15 @@ export function useMineralSourcing({
     sourcing,
     summary,
     ownedOres,
+    haveChanges: (haveFor: OwnedQuantityFor) =>
+      market
+        ? oreHaveChanges(
+            needs,
+            market.stacks.filter((s) => !excluded.has(s.typeId)),
+            haveFor,
+            detection.scopedQuantityFor
+          )
+        : [],
     pricing,
     shortage: (typeId: number) => {
       const walk = depth?.get(typeId);

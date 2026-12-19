@@ -232,6 +232,7 @@ export function PlanMaterialsPanel({
             itemMenuFor={itemMenuFor}
             itemActionsFor={itemActionsFor}
             changeOneSourcing={changeOneSourcing}
+            changeSourcing={changeSourcing}
             update={update}
             onSearchBpcSourcing={onSearchBpcSourcing}
           />

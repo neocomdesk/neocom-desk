@@ -30,6 +30,7 @@ interface OwnedStockBulkInput {
 export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedStockBulkInput): {
   fillAll: (rows: readonly OwnedStockOfferRow[]) => void;
   clearAll: (rows: readonly { typeID: number }[]) => void;
+  fill: (changes: readonly OwnedStockChange[]) => void;
   toast: ReactNode;
 } {
   const { t } = useTranslation();
@@ -56,6 +57,7 @@ export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedS
   return {
     fillAll: (rows) => apply(takeEveryOffer(rows, ownedFor, scopedQuantityFor), 'all'),
     clearAll: (rows) => apply(clearEveryOwned(rows, ownedFor), 'none'),
+    fill: (changes) => apply(changes, 'all'),
     toast: bulkToast && (
       <Toast
         message={bulkToast.message}

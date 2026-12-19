@@ -18,6 +18,7 @@ import { IncompleteNotice } from '@/components/ui/IncompleteNotice';
 import { DataGate } from '@/components/DataGate';
 import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
+import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
 import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
@@ -99,6 +100,8 @@ export function MineralSourcingDialog({
   needs,
   plan,
   corpOwnedStock,
+  haveFor,
+  onApplyHave,
 }: {
   open: boolean;
   onClose: () => void;
@@ -106,6 +109,8 @@ export function MineralSourcingDialog({
   needs: Readonly<Record<number, number>>;
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
+  haveFor: OwnedQuantityFor;
+  onApplyHave: (changes: readonly OwnedStockChange[]) => void;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -151,6 +156,8 @@ export function MineralSourcingDialog({
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
 
+  const haveChanges = model.haveChanges(haveFor);
+
   const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
 
   async function copy(which: 'buy' | 'reprocess', list: { typeId: number; units: number }[]) {
@@ -189,8 +196,18 @@ export function MineralSourcingDialog({
       placement={isPhone ? 'sheet-full' : 'wide'}
       title={t('industry.minerals.title')}
       footer={
-        model.ready && (reprocessList.length > 0 || copyBuy) ? (
+        model.ready && (reprocessList.length > 0 || copyBuy || haveChanges.length > 0) ? (
           <div className="flex flex-wrap justify-end gap-2">
+            {haveChanges.length > 0 && (
+              <Button
+                onClick={() => {
+                  onApplyHave(haveChanges);
+                  onClose();
+                }}
+              >
+                {t('industry.minerals.addToHave')}
+              </Button>
+            )}
             {reprocessList.length > 0 && (
               <Button onClick={() => void copy('reprocess', reprocessList)}>
                 {copyLabel('reprocess')}
