@@ -1,9 +1,9 @@
 import type { OwnedStockChange } from './ownedStockOffer';
 
-export type OwnedStockBulkKind = 'all' | 'none';
+export type OwnedStockBulkKind = 'all' | 'none' | 'ore';
 
 export type OwnedStockBulkMessage =
-  | { kind: 'useAllDone' | 'useNoneDone'; count: number }
+  | { kind: 'useAllDone' | 'useNoneDone' | 'oreDone'; count: number }
   | { kind: 'useAllNothing' | 'useNoneNothing' };
 
 export interface OwnedStockBulkConfirmation {
@@ -18,8 +18,9 @@ export function ownedStockBulkConfirmation(
   if (changes.length === 0) {
     return { message: { kind: kind === 'all' ? 'useAllNothing' : 'useNoneNothing' }, undo: null };
   }
+  const done = { all: 'useAllDone', none: 'useNoneDone', ore: 'oreDone' } as const;
   return {
-    message: { kind: kind === 'all' ? 'useAllDone' : 'useNoneDone', count: changes.length },
+    message: { kind: done[kind], count: changes.length },
     undo: { kind: 'owned', changes: [...changes] },
   };
 }

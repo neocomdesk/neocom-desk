@@ -18,11 +18,13 @@ import { IncompleteNotice } from '@/components/ui/IncompleteNotice';
 import { DataGate } from '@/components/DataGate';
 import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
+import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
 import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatIsk } from '@/lib/isk';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
@@ -99,6 +101,9 @@ export function MineralSourcingDialog({
   needs,
   plan,
   corpOwnedStock,
+  haveFor,
+  claimsFor,
+  onApplyHave,
 }: {
   open: boolean;
   onClose: () => void;
@@ -106,6 +111,9 @@ export function MineralSourcingDialog({
   needs: Readonly<Record<number, number>>;
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
+  haveFor: OwnedQuantityFor;
+  claimsFor?: (typeID: number) => GroupStockClaims | null;
+  onApplyHave: (changes: readonly OwnedStockChange[]) => void;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -126,6 +134,8 @@ export function MineralSourcingDialog({
     excluded,
     plan,
     corpOwnedStock,
+    haveFor,
+    claimsFor,
   });
   const { sourcing, summary, name, pricing } = model;
   const OwnOreList = isPhone ? PhoneOwnOre : OwnOreTable;
@@ -150,6 +160,8 @@ export function MineralSourcingDialog({
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
+
+  const { haveChanges } = model;
 
   const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
 
@@ -189,8 +201,18 @@ export function MineralSourcingDialog({
       placement={isPhone ? 'sheet-full' : 'wide'}
       title={t('industry.minerals.title')}
       footer={
-        model.ready && (reprocessList.length > 0 || copyBuy) ? (
+        model.ready && (reprocessList.length > 0 || copyBuy || haveChanges.length > 0) ? (
           <div className="flex flex-wrap justify-end gap-2">
+            {haveChanges.length > 0 && (
+              <Button
+                onClick={() => {
+                  onApplyHave(haveChanges);
+                  onClose();
+                }}
+              >
+                {t('industry.minerals.addToHave')}
+              </Button>
+            )}
             {reprocessList.length > 0 && (
               <Button onClick={() => void copy('reprocess', reprocessList)}>
                 {copyLabel('reprocess')}

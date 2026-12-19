@@ -16,7 +16,7 @@ import {
   buildGroupsFor,
   withGroupAutoBuildDefault,
   withGroupOwnedStock,
-  withGroupPlanBought,
+  withGroupPlansBought,
   withGroupOwnedStockScope,
 } from '@/features/industry/buildGroups';
 import type { BuildHereChoice } from '@/features/industry/groupBuildHere';
@@ -120,10 +120,10 @@ export function IndustryGroupPage() {
     return picks.size;
   }
 
-  async function handleGroupBoughtChange(planId: string, bought: boolean) {
+  async function handleGroupBoughtChange(changes: ReadonlyMap<string, boolean>) {
     if (groupId === undefined) return;
     await workspace.setBuildGroups(
-      withGroupPlanBought(workspace.buildGroups, activeCharacterId, groupId, planId, bought)
+      withGroupPlansBought(workspace.buildGroups, activeCharacterId, groupId, changes)
     );
   }
 
@@ -131,10 +131,19 @@ export function IndustryGroupPage() {
     await patchBuildPlans([...changes.keys()], (p) => changes.get(p.id) ?? null);
   }
 
-  async function handleGroupOwnedStockChange(ownedStock: Record<number, number>) {
+  async function handleGroupOwnedStockChange(
+    ownedStock: Record<number, number>,
+    countOwnedOre?: boolean
+  ) {
     if (groupId === undefined) return;
     await workspace.setBuildGroups(
-      withGroupOwnedStock(workspace.buildGroups, activeCharacterId, groupId, ownedStock)
+      withGroupOwnedStock(
+        workspace.buildGroups,
+        activeCharacterId,
+        groupId,
+        ownedStock,
+        countOwnedOre
+      )
     );
   }
 
@@ -205,8 +214,11 @@ export function IndustryGroupPage() {
                   void applyBuildPlanChange(planId, { kind: 'edit', patch: { runs } })
                 }
                 onSearchBpcSourcing={(typeId) => navigate(bpcSourcingHref(typeId))}
-                onBoughtChange={(planId, bought) => void handleGroupBoughtChange(planId, bought)}
-                onOwnedStockChange={(ownedStock) => void handleGroupOwnedStockChange(ownedStock)}
+                onBoughtChange={(changes) => void handleGroupBoughtChange(changes)}
+                accountSkills={accountSkills}
+                onOwnedStockChange={(ownedStock, countOwnedOre) =>
+                  void handleGroupOwnedStockChange(ownedStock, countOwnedOre)
+                }
                 onOwnedStockScopeChange={(scope) => void handleGroupOwnedStockScopeChange(scope)}
               />
             )}
