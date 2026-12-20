@@ -122,11 +122,11 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
               ? [
                   planCount === 0
                     ? t('industry.fitImportEmpty')
-                    : t('industry.fitImportApply', { count: planCount }),
+                    : `${t('industry.fitImportApply', { count: planCount })}.`,
                   cannotCount > 0 && t('industry.fitImportCannot', { count: cannotCount }),
                 ]
                   .filter(Boolean)
-                  .join('. ')
+                  .join(' ')
               : null}
           </LiveStatus>
 
