@@ -1,3 +1,5 @@
+import type { MaterialJob, materialJobs } from '@/engine/industry/materialJobs';
+import { adaptStockJobs } from '@/features/stockTargets/stockJobs';
 import {
   consumedByJobs,
   type JobConsumption,
@@ -22,6 +24,7 @@ export interface OwnedStockSnapshot {
   characterNames: Map<number, string>;
   incompleteCharacters: string[];
   jobConsumption?: JobConsumption[];
+  pendingOutput?: MaterialJob[];
 }
 
 export const EMPTY_OWNED_STOCK_SNAPSHOT: OwnedStockSnapshot = {
@@ -46,8 +49,9 @@ export async function loadOwnedStockSnapshot(): Promise<OwnedStockSnapshot> {
   for (const entry of entries) {
     if (entry.fetchedAt) snapshotMsByCharacter.set(entry.characterId, entry.fetchedAt.getTime());
   }
-  const jobConsumption = await loadJobConsumption(snapshotMsByCharacter);
-  return { sources, characterNames, incompleteCharacters, jobConsumption };
+  const pendingOutput: MaterialJob[] = [];
+  const jobConsumption = await loadJobConsumption(snapshotMsByCharacter, pendingOutput);
+  return { sources, characterNames, incompleteCharacters, jobConsumption, pendingOutput };
 }
 
 const NEUTRAL_FACILITY: FacilityContext = {
@@ -57,7 +61,8 @@ const NEUTRAL_FACILITY: FacilityContext = {
 };
 
 async function loadJobConsumption(
-  snapshotMsByCharacter: ReadonlyMap<number, number>
+  snapshotMsByCharacter: ReadonlyMap<number, number>,
+  pendingOutput: MaterialJob[]
 ): Promise<JobConsumption[]> {
   if (snapshotMsByCharacter.size === 0) return [];
   try {
@@ -68,6 +73,16 @@ async function loadJobConsumption(
     const stockJobs: StockJob[] = [];
     for (const entry of entries) {
       const snapshotMs = snapshotMsByCharacter.get(entry.characterId);
+      const cached = entry.result.cached;
+      if (snapshotMs !== undefined && cached?.fetchedAt) {
+        for (const job of adaptStockJobs(cached.data, catalog))
+          pendingOutput.push({
+            ...job,
+            characterId: entry.characterId,
+            jobsMs: cached.fetchedAt.getTime(),
+            assetsMs: snapshotMs,
+          });
+      }
       const fresh = (entry.result.cached?.data ?? []).filter(
         (job) => snapshotMs !== undefined && Date.parse(job.start_date) > snapshotMs
       );
@@ -166,6 +181,7 @@ export function stockLocationLabel(
 }
 
 export interface OwnedStockDetection {
+  jobs?: ReturnType<typeof materialJobs>;
   scopedQuantityFor: (typeID: number) => number;
   fromOreFor?: (typeID: number) => number;
   lowerBound: boolean;

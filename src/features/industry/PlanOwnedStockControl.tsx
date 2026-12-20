@@ -87,7 +87,9 @@ export function PlanOwnedStockControl({
               <div className="flex items-center gap-2 border-t border-line pt-3 text-xs">
                 <span className="flex-1 text-text-dim">{t('industry.ownedControl.fill')}</span>
                 <Button size="sm" onClick={onFillAll}>
-                  {t('industry.useAllOwned')}
+                  {detection.jobs?.available
+                    ? t('industry.useAllWithJobs')
+                    : t('industry.useAllOwned')}
                 </Button>
                 <Button size="sm" onClick={onClearAll}>
                   {t('industry.useNoneOwned')}

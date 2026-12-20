@@ -5,6 +5,7 @@ import type { JobReduction, OwnedStockDetection } from './ownedStockDetection';
 import { formatCount } from '@/lib/formatCount';
 
 interface OwnedStockHintProps {
+  inJobs?: number;
   scopedQuantity: number;
   fromOre?: number;
   detection: OwnedStockDetection;
@@ -16,6 +17,7 @@ interface OwnedStockHintProps {
 }
 
 export function OwnedStockHint({
+  inJobs = 0,
   scopedQuantity,
   fromOre = 0,
   detection,
@@ -53,23 +55,39 @@ export function OwnedStockHint({
         });
   const oreNote =
     fromOre > 0 ? t('industry.detectedFromOre', { quantity: formatCount(fromOre) }) : null;
-  const owned = [detected, oreNote, claim, reducedNote].filter((part) => part !== null).join(' · ');
+  const jobNote = inJobs > 0 ? t('industry.inJobs', { quantity: formatCount(inJobs) }) : null;
+  const owned = [detected, jobNote, oreNote, claim, reducedNote]
+    .filter((part) => part !== null)
+    .join(' · ');
 
   const offer = (
     <Tooltip content={owned}>
       <button
         type="button"
         onClick={onApply}
-        aria-label={t('industry.useDetectedFor', {
-          quantity: formatCount(suggestion),
-          material: materialName,
-          detected: owned,
-        })}
+        aria-label={
+          jobNote
+            ? t('industry.useJobsFor', {
+                quantity: formatCount(suggestion),
+                material: materialName,
+                detected: owned,
+              })
+            : t('industry.useDetectedFor', {
+                quantity: formatCount(suggestion),
+                material: materialName,
+                detected: owned,
+              })
+        }
         className={textActionClassName('justify-end whitespace-nowrap')}
       >
-        {claim === null && reducedNote === null && oreNote === null
-          ? t('industry.useDetected')
-          : t('industry.useDetectedQuantity', { quantity: formatCount(suggestion) })}
+        {jobNote
+          ? t('industry.useWithJobs', {
+              quantity: formatCount(suggestion),
+              jobs: formatCount(inJobs),
+            })
+          : claim === null && reducedNote === null && oreNote === null
+            ? t('industry.useDetected')
+            : t('industry.useDetectedQuantity', { quantity: formatCount(suggestion) })}
       </button>
     </Tooltip>
   );

@@ -1,3 +1,4 @@
+import { materialJobs } from '@/engine/industry/materialJobs';
 import { offerableStock } from '@/engine/industry/ownedStockOffer';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,7 +53,19 @@ export function usePlanOwnedStock(
   );
 
   const fromOreFor = useOwnOreMinerals(plan, visibleMaterials, mineralsOwned, corpOwnedStock);
-  const detection = useMemo(() => ({ ...baseDetection, fromOreFor }), [baseDetection, fromOreFor]);
+  const jobs = useMemo(
+    () => materialJobs(ownedStockSnapshot.pendingOutput, materialTypeIds, plan.ownedStockScope),
+    [ownedStockSnapshot.pendingOutput, materialTypeIds, plan.ownedStockScope]
+  );
+  const materialClaimsFor = useMemo(
+    () =>
+      groupClaimsFor ? groupStockClaims(plan, groupMembers, detectedStock, jobs.units) : undefined,
+    [groupClaimsFor, plan, groupMembers, detectedStock, jobs]
+  );
+  const detection = useMemo(
+    () => ({ ...baseDetection, fromOreFor, jobs }),
+    [baseDetection, fromOreFor, jobs]
+  );
 
   const skillGateCharacterIds = [...characterNames.keys()];
   const accountSkills = useAccountSkillLevels(skillGateCharacterIds);
@@ -77,6 +90,7 @@ export function usePlanOwnedStock(
 
   return {
     detectedStock,
+    materialClaimsFor,
     accountSkills,
     skillGates,
     topLevelSkillGate,

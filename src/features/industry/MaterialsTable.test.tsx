@@ -789,6 +789,38 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each(['row', 'bulk'])(
+    'confirms pending output before a %s write and keeps its breakdown',
+    async (action) => {
+      const user = userEvent.setup();
+      const onChange = vi.fn();
+      render(
+        <Harness
+          detection={detectionOf(
+            { 34: { quantity: 400 } },
+            { jobs: { units: (id) => (id === 34 ? 800 : 0), elsewhere: 2, available: true } }
+          )}
+          onChange={onChange}
+        />
+      );
+      const breakdown = '400 in assets, 800 in jobs';
+      expect(screen.getByText(breakdown)).toBeInTheDocument();
+      expect(screen.getByText('2 jobs deliver elsewhere')).toBeInTheDocument();
+      const trigger = () =>
+        action === 'row'
+          ? screen.getByRole('button', { name: /Use 1,000 of Tritanium/ })
+          : screen.getByRole('button', { name: 'Harness use all' });
+      await user.click(trigger());
+      expect(screen.getByText(/600 units are still in jobs/)).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Cancel' }));
+      expect(onChange).not.toHaveBeenCalled();
+      await user.click(trigger());
+      await user.click(screen.getByRole('button', { name: 'Include job output' }));
+      expect(onChange).toHaveBeenCalledWith(34, { ownedQuantity: 1000 });
+      expandHave();
+      expect(screen.getByText(breakdown)).toBeInTheDocument();
+    }
+  );
   it('persists nothing by merely rendering a detection', () => {
     const onChange = vi.fn();
     render(<Harness detection={detectionOf(TRIT_STOCK)} onChange={onChange} />);
