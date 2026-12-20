@@ -73,7 +73,7 @@ export function DiscordLinkPage({ token, characters, signingIn, onSignIn }: Disc
     <>
       <h1 className="text-sm font-semibold tracking-widest uppercase">{t('discord.link.title')}</h1>
       {(load.status === 'loading' || load.status === 'idle') && (
-        <Spinner label={t('discord.link.loading')} />
+        <Spinner block="page" label={t('discord.link.loading')} />
       )}
       {load.status === 'failed' && (
         <LoadFailedState hint={t('discord.link.unavailable')} onRetry={load.retry} />

@@ -45,7 +45,7 @@ export function linkButtonHandler(deps: {
     };
     const url = linkUrl(app, signDiscordLinkToken(deps.linkKey(), payload));
     return ephemeralReply(
-      'Open this link and sign in with EVE to pick your Character. It works for 15 minutes.',
+      'Open this link and log in with EVE to pick your Character. It works for 15 minutes.',
       { components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }] }
     );
   };

@@ -52,7 +52,7 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
   return (
     <Panel title={t('discord.links.title')}>
       {(load.status === 'loading' || load.status === 'idle') && (
-        <Spinner label={t('discord.links.loading')} />
+        <Spinner block="panel" label={t('discord.links.loading')} />
       )}
       {load.status === 'failed' && (
         <LoadFailedState hint={t('discord.links.unavailable')} onRetry={load.retry} />
