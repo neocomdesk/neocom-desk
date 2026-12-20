@@ -4,10 +4,21 @@ export type DiscordFeed = (typeof DISCORD_FEEDS)[number];
 export const DISCORD_ROLE_KEYS = ['corpMember', 'guestMiner', 'public'] as const;
 export type DiscordRoleKey = (typeof DISCORD_ROLE_KEYS)[number];
 
-export interface DiscordFeatures {
-  vettingInvite: boolean;
-  popOre: boolean;
-}
+export const DISCORD_FEATURES = ['vettingInvite', 'popOre'] as const;
+export type DiscordFeatures = Record<(typeof DISCORD_FEATURES)[number], boolean>;
+
+export const DISCORD_ERROR_REASONS = [
+  'already-installed',
+  'bot-removed',
+  'no-install',
+  'not-in-server',
+  'role-required',
+  'missing-scope',
+  'wrong-corp',
+  'token-mismatch',
+  'token-required',
+] as const;
+export type DiscordErrorReason = (typeof DISCORD_ERROR_REASONS)[number];
 
 export interface DiscordInstall {
   guildId: string;

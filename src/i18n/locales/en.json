@@ -17939,7 +17939,6 @@
         "expired": "This code expired before the server was connected.",
         "newCode": "New code",
         "waiting": "Waiting for the server…",
-        "stepDone": "Done",
         "addBotTitle": "Add the bot to your server",
         "addBotHint": "Discord asks which server to add it to. Pick your corporation's server and approve.",
         "addBot": "Add the bot",
@@ -17975,11 +17974,11 @@
         "officer": "Officer channel",
         "structures": "Structures",
         "pops": "Moon pops",
-        "fleetOps": "Fleet ops",
+        "fleetOps": "Fleet Ops",
         "kills": "Kills and losses"
       },
       "feedHints": {
-        "officer": "New applications, SRP claims and leavers. Posts only link into the app; nothing is decided in Discord.",
+        "officer": "New applications, SRP Claims and leavers. Posts only link into the app; nothing is decided in Discord.",
         "structures": "Fuel and structure alerts relayed from officers' Alerts, and timer reminders.",
         "pops": "The moon pop schedule for your refineries.",
         "fleetOps": "Fleet Ops for the corporation or alliance, when they're published.",
@@ -18009,6 +18008,10 @@
         "no-install": "No Discord server is connected any more. Reload to start again.",
         "not-in-server": "That channel or role is no longer in the server. Pick another.",
         "role-required": "This needs the Director role.",
+        "missing-scope": "This Character hasn't granted the corporation roles Permission. Grant it in Settings › Permissions, then try again.",
+        "wrong-corp": "This Character is no longer in this corporation.",
+        "token-mismatch": "Your EVE sign-in is for a different Character. Switch back and try again.",
+        "token-required": "Sign in with EVE again, then try again.",
         "generic": "Something went wrong. Try again."
       }
     },

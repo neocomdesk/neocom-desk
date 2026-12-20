@@ -4,10 +4,14 @@ import { CorpDenied } from '@/features/corp/CorpDenied';
 import { CorpRolesGate } from '@/features/corp/CorpRolesGate';
 import { useCorpRouteGate } from '@/features/corp/useCorpRouteGate';
 import { DiscordPage } from '@/features/corp/discord/DiscordPage';
+import { useActiveCorporationId } from '@/features/corp/owner';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 
 export function CorpDiscord() {
   const { t } = useTranslation();
   const gate = useCorpRouteGate((capabilities) => capabilities.canConfigureDiscord);
+  const characterId = useActiveCharacter((s) => s.activeCharacterId);
+  const corporationId = useActiveCorporationId();
   const content =
     gate.status === 'denied' ? (
       <div className="mx-auto max-w-page space-y-4">
@@ -19,8 +23,12 @@ export function CorpDiscord() {
           roleLine={t('corp.discord.roleLine')}
         />
       </div>
-    ) : gate.status === 'ready' ? (
-      <DiscordPage />
+    ) : gate.status === 'ready' && characterId !== null && corporationId !== null ? (
+      <DiscordPage
+        key={`${characterId}:${corporationId}`}
+        characterId={characterId}
+        corporationId={corporationId}
+      />
     ) : null;
   return <CorpRolesGate gate={gate}>{content}</CorpRolesGate>;
 }

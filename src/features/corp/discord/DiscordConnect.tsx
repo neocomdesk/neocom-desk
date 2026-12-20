@@ -80,16 +80,13 @@ function Step({
   index,
   title,
   current,
-  done,
   children,
 }: {
   index: number;
   title: string;
   current: boolean;
-  done: boolean;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
   return (
     <section
       aria-label={title}
@@ -97,11 +94,6 @@ function Step({
     >
       <h3 className="flex flex-wrap items-baseline gap-x-2 text-sm font-semibold">
         {index}. {title}
-        {done && (
-          <span className="text-xs font-normal text-success">
-            ✓ {t('corp.discord.pending.stepDone')}
-          </span>
-        )}
       </h3>
       {children}
     </section>
@@ -163,12 +155,7 @@ export function DiscordPending({
       }
     >
       <div className="grid max-w-2xl gap-5">
-        <Step
-          index={1}
-          title={t('corp.discord.pending.addBotTitle')}
-          current={step1Current}
-          done={botAdded}
-        >
+        <Step index={1} title={t('corp.discord.pending.addBotTitle')} current={step1Current}>
           {pending.installUrl === null ? (
             <div className="flex flex-wrap items-center gap-2">
               <SettingsHint>{t('corp.discord.pending.addBotResume')}</SettingsHint>
@@ -193,12 +180,7 @@ export function DiscordPending({
             </>
           )}
         </Step>
-        <Step
-          index={2}
-          title={t('corp.discord.pending.runTitle')}
-          current={!step1Current}
-          done={false}
-        >
+        <Step index={2} title={t('corp.discord.pending.runTitle')} current={!step1Current}>
           <SettingsHint>{t('corp.discord.pending.runHint')}</SettingsHint>
           <div className="flex flex-wrap items-center gap-2">
             <Well className="min-w-0 font-mono text-sm break-all select-all">

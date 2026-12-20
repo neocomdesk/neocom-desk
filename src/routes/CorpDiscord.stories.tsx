@@ -2,6 +2,7 @@ import { useLayoutEffect, type ReactNode } from 'react';
 import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import { db } from '@/db';
+import { MINUTE_MS } from '@/lib/age';
 import { CORP_SCOPES_FOR_CAPABILITY } from '@/features/corp/corpScopes';
 import {
   setDiscordBackendOverride,
@@ -58,7 +59,7 @@ const INSTALL_URL =
 const never = () => new Promise<never>(() => undefined);
 
 function fixture(start: Start): DiscordBackend {
-  const minutes = (n: number) => Date.now() + n * 60_000;
+  const minutes = (n: number) => Date.now() + n * MINUTE_MS;
   let view: DiscordInstallView =
     start === 'connected' || start === 'loading-guild' || start === 'bot-left'
       ? { install: INSTALL, pending: null }

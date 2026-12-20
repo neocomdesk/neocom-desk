@@ -19,7 +19,9 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ActionResult, CheckboxField } from '@/features/settings/settingsFields';
 import { callableErrorReason } from '@/lib/callableError';
 import { formatDateOnly } from '@/lib/timestamp';
+import type { AsyncLoad } from '@/lib/useAsyncLoad';
 import {
+  DISCORD_FEATURES,
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
   type DiscordInstall,
@@ -37,11 +39,9 @@ import {
 } from './discordSettingsForm';
 
 const NONE = '__none';
-const FEATURES = ['vettingInvite', 'popOre'] as const;
 
 function Picker({
   id,
-  label,
   value,
   items,
   prefix,
@@ -49,7 +49,6 @@ function Picker({
   onChange,
 }: {
   id: string;
-  label: string;
   value: string | null;
   items: readonly DiscordGuildItem[];
   prefix: string;
@@ -59,7 +58,7 @@ function Picker({
   const { t } = useTranslation();
   return (
     <Select value={value ?? NONE} onValueChange={(next) => onChange(next === NONE ? null : next)}>
-      <SelectTrigger id={id} aria-label={label} className="w-full sm:w-72">
+      <SelectTrigger id={id} className="w-full sm:w-72">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -76,13 +75,15 @@ function Picker({
 
 export interface DiscordSettingsEditorProps {
   install: DiscordInstall;
-  guild: { status: 'loading' | 'failed' | 'ready'; data?: DiscordGuild; retry: () => void };
+  serverName: string;
+  guild: AsyncLoad<DiscordGuild>;
   onSave: (patch: DiscordInstallPatch) => Promise<void>;
   onRemove: () => Promise<void>;
 }
 
 export function DiscordSettingsEditor({
   install,
+  serverName,
   guild,
   onSave,
   onRemove,
@@ -95,7 +96,6 @@ export function DiscordSettingsEditor({
   const [confirming, setConfirming] = useState(false);
   const form = draft ?? formFromInstall(install);
   const dirty = formIsDirty(form, install);
-  const server = install.guildName ?? t('corp.discord.connected.unnamedServer');
   const edit = (next: DiscordSettingsForm) => {
     setSaveFailed(null);
     setDraft(next);
@@ -121,7 +121,7 @@ export function DiscordSettingsEditor({
   return (
     <>
       <Panel
-        title={server}
+        title={serverName}
         meta={t('corp.discord.connected.since', {
           date: formatDateOnly(new Date(install.connectedAt)),
           name: install.startedBy.name,
@@ -133,10 +133,10 @@ export function DiscordSettingsEditor({
           </Button>
         }
       >
-        {guild.status === 'loading' ? (
-          <Spinner block="panel" label={t('common.loading')} />
-        ) : guild.status === 'failed' ? (
+        {guild.status === 'failed' ? (
           <LoadFailedState title={t('corp.discord.connected.guildFailed')} onRetry={guild.retry} />
+        ) : guild.status !== 'ready' ? (
+          <Spinner block="panel" label={t('common.loading')} />
         ) : (
           <Fields variant="form">
             <FieldsHeading>{t('corp.discord.connected.channels')}</FieldsHeading>
@@ -149,7 +149,6 @@ export function DiscordSettingsEditor({
               >
                 <Picker
                   id={`${uid}-channel-${feed}`}
-                  label={t(`corp.discord.feeds.${feed}`)}
                   value={form.channels[feed]}
                   items={channels}
                   prefix="#"
@@ -170,7 +169,6 @@ export function DiscordSettingsEditor({
               >
                 <Picker
                   id={`${uid}-role-${role}`}
-                  label={t(`corp.discord.roleNames.${role}`)}
                   value={form.roles[role]}
                   items={roles}
                   prefix="@"
@@ -180,7 +178,7 @@ export function DiscordSettingsEditor({
               </Field>
             ))}
             <FieldsHeading>{t('corp.discord.connected.features')}</FieldsHeading>
-            {FEATURES.map((feature) => (
+            {DISCORD_FEATURES.map((feature) => (
               <CheckboxField
                 key={feature}
                 id={`${uid}-feature-${feature}`}
@@ -215,7 +213,7 @@ export function DiscordSettingsEditor({
       )}
       <ConfirmDialog
         open={confirming}
-        title={t('corp.discord.connected.removeTitle', { server })}
+        title={t('corp.discord.connected.removeTitle', { server: serverName })}
         body={t('corp.discord.connected.removeBody')}
         actionLabel={t('corp.discord.connected.remove')}
         onConfirm={onRemove}

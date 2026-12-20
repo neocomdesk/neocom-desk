@@ -1,7 +1,10 @@
 import {
+  DISCORD_ERROR_REASONS,
+  DISCORD_FEATURES,
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
   type DiscordFeatures,
+  type DiscordErrorReason,
   type DiscordFeed,
   type DiscordInstall,
   type DiscordInstallPatch,
@@ -30,12 +33,12 @@ export function formFromInstall(install: DiscordInstall): DiscordSettingsForm {
   };
 }
 
-function changed<K extends string>(
+function changed<K extends string, V>(
   keys: readonly K[],
-  next: Record<K, string | null>,
-  saved: Partial<Record<K, string>>
-): Partial<Record<K, string | null>> | undefined {
-  const out: Partial<Record<K, string | null>> = {};
+  next: Record<K, V>,
+  saved: Partial<Record<K, V>>
+): Partial<Record<K, V>> | undefined {
+  const out: Partial<Record<K, V>> = {};
   for (const key of keys) if (next[key] !== (saved[key] ?? null)) out[key] = next[key];
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -47,13 +50,10 @@ export function formToPatch(
   const patch: DiscordInstallPatch = {};
   const channels = changed(DISCORD_FEEDS, form.channels, install.channels);
   const roles = changed(DISCORD_ROLE_KEYS, form.roles, install.roles);
-  const features: Partial<DiscordFeatures> = {};
-  for (const key of ['vettingInvite', 'popOre'] as const) {
-    if (form.features[key] !== install.features[key]) features[key] = form.features[key];
-  }
+  const features = changed(DISCORD_FEATURES, form.features, install.features);
   if (channels) patch.channels = channels;
   if (roles) patch.roles = roles;
-  if (Object.keys(features).length > 0) patch.features = features;
+  if (features) patch.features = features;
   return patch;
 }
 
@@ -68,15 +68,8 @@ export function pickerItems(
   return [...items, { id: saved, name: '', missing: true }];
 }
 
-const KNOWN_REASONS = new Set([
-  'already-installed',
-  'bot-removed',
-  'no-install',
-  'not-in-server',
-  'role-required',
-]);
+const isKnownReason = (reason: string | null): reason is DiscordErrorReason =>
+  (DISCORD_ERROR_REASONS as readonly (string | null)[]).includes(reason);
 
 export const discordErrorKey = (reason: string | null): string =>
-  reason !== null && KNOWN_REASONS.has(reason)
-    ? `corp.discord.errors.${reason}`
-    : 'corp.discord.errors.generic';
+  isKnownReason(reason) ? `corp.discord.errors.${reason}` : 'corp.discord.errors.generic';
