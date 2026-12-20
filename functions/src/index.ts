@@ -42,6 +42,13 @@ import {
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
 import { discordRequest } from './discordRest.js';
+import {
+  postApplicationsToOfficers,
+  postClaimToOfficers,
+  runKillFeed,
+  type OfficerRunDeps,
+} from './discordOfficerRun.js';
+import { purgeDiscordPosts } from './discordOfficerPost.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -422,6 +429,14 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
 
 const ALERTS_TOKEN_KEY = defineSecret('ALERTS_TOKEN_KEY');
 const DISCORD_APPS = defineSecret('DISCORD_APPS');
+const officerFeedDeps = (): OfficerRunDeps => ({
+  db: firestore(),
+  now: () => Date.now(),
+  apps: parseDiscordApps(DISCORD_APPS.value()),
+  rest: (app, method, path, body) => discordRequest(app, method, path, body),
+  log: (message, data) => logWarn(message, data),
+  appUrl: process.env.APP_URL ?? 'https://neocomdesk.com',
+});
 const FEEDER_VIEW_SECRETS = [ALERTS_TOKEN_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY];
 
 function alertGrantDeps(): AlertGrantDeps {
@@ -448,7 +463,7 @@ export const dispatchProjections = onSchedule(
     schedule: 'every 15 minutes',
     timeoutSeconds: 540,
     maxInstances: 1,
-    secrets: FEEDER_VIEW_SECRETS,
+    secrets: [...FEEDER_VIEW_SECRETS, DISCORD_APPS],
   },
   async () => {
     const db = firestore();
@@ -477,6 +492,12 @@ export const dispatchProjections = onSchedule(
     if (polled.status === 'rejected')
       logError('Server event poll failed', { error: String(polled.reason) });
     else logInfo('Server event poll finished', { ...polled.value, ...serverStats.snapshot() });
+    try {
+      const feed = await runKillFeed(officerFeedDeps());
+      logInfo('Discord kill feed finished', { ...feed });
+    } catch (error) {
+      logError('Discord kill feed failed', { error: String(error) });
+    }
     if (isHourlyTick(Date.now())) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
@@ -525,7 +546,7 @@ export const pushCommunityPledge = onDocumentCreated(
 export const pollEveNotifications = onSchedule(
   {
     schedule: 'every 15 minutes',
-    secrets: [ALERTS_TOKEN_KEY],
+    secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS],
     timeoutSeconds: 540,
     maxInstances: 1,
   },
@@ -566,6 +587,8 @@ export const pollEveNotifications = onSchedule(
         fetchEsiNotifications(characterId, accessToken, etag),
       send,
       log,
+      onCorpApplications: (applications) =>
+        postApplicationsToOfficers(officerFeedDeps(), applications),
       mail: {
         fetchHeaders: (characterId, accessToken, etag) =>
           fetchMailHeaders(characterId, accessToken, etag),
@@ -1117,6 +1140,8 @@ const srpFileDeps = (): SrpFileDeps => ({
   killmails: srpKillmailSource(),
   push: getMessaging(),
   log: logWarn,
+  officerPost: (corporationId, claim) =>
+    postClaimToOfficers(officerFeedDeps(), corporationId, claim),
 });
 
 corpTaxBookAction('verifySrpOfficerCallable', (request) =>
@@ -1515,6 +1540,7 @@ export const dailyHousekeeping = onSchedule(
     runDailyHousekeeping(
       [
         { name: 'purgeNotificationFeed', run: runPurgeNotificationFeed },
+        { name: 'purgeDiscordPosts', run: () => purgeDiscordPosts(firestore(), Date.now()) },
         {
           name: 'purgeFiredProjections',
           run: async () => {
