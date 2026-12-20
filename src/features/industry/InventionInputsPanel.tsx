@@ -101,7 +101,9 @@ export function InventionInputsPanel({
           ? nameFor(row.line.typeID)
           : row.job.kind === 'copy'
             ? t('industry.inventionPage.copyJob', { count: row.job.count })
-            : t('industry.inventionPage.inventionJobs'),
+            : row.job.kind === 'copyPurchase'
+              ? t('industry.inventionPage.copyPurchase', { count: row.job.count })
+              : t('industry.inventionPage.inventionJobs'),
     },
     {
       id: 'need',

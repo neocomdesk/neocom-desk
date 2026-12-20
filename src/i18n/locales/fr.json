@@ -5415,13 +5415,38 @@
       "copyFirst": "Copier d'abord (ajoute une tâche de copie)",
       "useCopies": "Utiliser les copies que j'ai",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · aucun original dans vos actifs",
+      "copyFromNoOriginal": "{{blueprint}} · BPO manquant",
       "copyFromCopies": "{{blueprint}} · copies que vous avez",
       "loading": "Chargement des données d'invention",
       "loadFailed": "Impossible de charger les données d'invention.",
       "notReady": "Impossible de calculer cette invention pour le moment",
-      "notReadyHint": "Ce blueprint ne peut pas être inventé, ou l'indice de coût du lieu d'invention ou les prix ne sont pas chargés. Vérifiez Modifier la configuration."
-    }
+      "notReadyHint": "Ce blueprint ne peut pas être inventé, ou l'indice de coût du lieu d'invention ou les prix ne sont pas chargés. Vérifiez Modifier la configuration.",
+      "copyPurchase": "Copies T1 achetées · {{count}}",
+      "copyFromPicked": "{{blueprint}} · original, pas encore acheté",
+      "original": {
+        "title": "Blueprint original",
+        "price": "Prix de l’original",
+        "copies": "Copies T1, par tentative",
+        "beats": "L’original devient plus rentable après",
+        "pays": "L’original est amorti après",
+        "link": "Lancez ce plan depuis « Changer de niveau » d’un plan de construction pour voir combien de runs l’amortissent.",
+        "find": "Trouver un blueprint",
+        "remove": "Retirer",
+        "cheapest": "Original le moins cher",
+        "attempts_one": "{{count}} tentative",
+        "attempts_many": "{{count}} tentatives",
+        "attempts_other": "{{count}} tentatives",
+        "runs_one": "{{count}} run fabriqué",
+        "runs_many": "{{count}} runs fabriqués",
+        "runs_other": "{{count}} runs fabriqués",
+        "none": "Aucun en vente",
+        "failed": "Échec du chargement"
+      }
+    },
+    "bpAcqSourceNpc": "Vendeur PNJ",
+    "bpAcqOriginalsHint": "Originaux en vente dans toutes les régions, au marché et en contrats.",
+    "bpAcqOriginalsTitle": "Original : {{name}}",
+    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région."
   },
   "login": {
     "button": "Se connecter avec EVE Online",
@@ -24440,7 +24465,8 @@
       "starMapSelection": "Liens en gras, voisins nommés, tout le reste atténué (sélection de la carte stellaire)",
       "starMapClick": "Clic sur le canevas de la carte stellaire",
       "starMapFollow": "Bandeau en haut à gauche de la carte stellaire, anneau d'accent sur un système : suivi d'un personnage",
-      "ringShipWarp": "Double flèche teintée d'accent au pied du vaisseau 3D : les pièces du vaisseau sont en pose de warp ; les flèches d'angle à côté déploient le vaisseau"
+      "ringShipWarp": "Double flèche teintée d'accent au pied du vaisseau 3D : les pièces du vaisseau sont en pose de warp ; les flèches d'angle à côté déploient le vaisseau",
+      "missingPrerequisite": "Texte rouge souligné : il manque quelque chose que ce clic permet d’obtenir"
     },
     "notes": {
       "planIt": "Crée un plan d'invention pour ce décrypteur qui alimente ce plan de fabrication et l'ouvre ; ne sélectionne jamais la ligne. Sur téléphone, il se trouve dans la carte de la ligne, où un toucher ailleurs sélectionne.",
@@ -24557,7 +24583,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPO manquant"
     }
   },
   "srp": {

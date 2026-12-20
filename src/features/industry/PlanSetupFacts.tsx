@@ -41,7 +41,7 @@ export function PlanSetupFacts({
 }: PlanSetupFactsProps) {
   const { t } = useTranslation();
   const fact = (label: string, value: string, warn = false) => (
-    <SetupFact key={label} label={label} warn={warn}>
+    <SetupFact key={label} label={label} tone={warn ? 'warning' : undefined}>
       {value}
     </SetupFact>
   );
@@ -82,18 +82,30 @@ export function SetupFactList({ children }: { children: ReactNode }) {
 
 export function SetupFact({
   label,
-  warn = false,
+  tone,
   children,
 }: {
   label: string;
-  warn?: boolean;
+  tone?: 'warning' | 'danger';
   children: ReactNode;
 }) {
   return (
     <div className="flex min-w-0 items-baseline gap-1.5">
-      <dt className="text-text-dim">{label}</dt>
-      <dd className={cx('tabular-nums', warn ? 'text-warning' : 'text-text')}>
-        {warn && <Icon.Warn size={Icon.ICON_SIZE.sm} aria-hidden="true" className="mr-1 inline" />}
+      <dt className="whitespace-nowrap text-text-dim">{label}</dt>
+      <dd
+        className={cx(
+          'tabular-nums',
+          tone && 'flex min-w-0 items-baseline',
+          tone === 'danger' ? 'text-danger' : tone === 'warning' ? 'text-warning' : 'text-text'
+        )}
+      >
+        {tone && (
+          <Icon.Warn
+            size={Icon.ICON_SIZE.sm}
+            aria-hidden="true"
+            className="mr-1 shrink-0 self-center"
+          />
+        )}
         {children}
       </dd>
     </div>

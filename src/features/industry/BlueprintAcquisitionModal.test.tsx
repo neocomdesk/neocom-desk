@@ -35,7 +35,13 @@ vi.mock('@/features/character/typeNames', () => ({
       )
   ),
 }));
-vi.mock('@/sde/loadMarketSde', () => ({ loadGlobalMarkets: vi.fn() }));
+vi.mock('@/sde/loadMarketSde', () => ({
+  loadGlobalMarkets: vi.fn(),
+  loadMarketRegions: vi.fn(async () => [
+    { id: 10000002, name: 'The Forge' },
+    { id: 10000057, name: 'Outer Ring' },
+  ]),
+}));
 vi.mock('@/features/bpcContracts/syncedContracts', () => ({ loadPublicBpcContracts: vi.fn() }));
 vi.mock('@/features/bpcContracts/blueprintLocation', () => ({
   loadContractLocationInfo: vi.fn(async (id: number) => ({
@@ -149,7 +155,7 @@ function snapshot(copies: BpcContractRow[], originals: BpcContractRow[] = []) {
 
 function sellOrder(overrides: Partial<RegionOrder> = {}): RegionOrder {
   return {
-    duration: 365,
+    duration: 90,
     is_buy_order: false,
     issued: '2026-09-01T00:00:00Z',
     location_id: JITA_44,
@@ -424,6 +430,26 @@ describe('BlueprintAcquisitionModal — one list of every source', () => {
     renderModal();
     expect(await rowWith('Jita IV - Moon 4')).toBeTruthy();
     expect(screen.queryByText('Amarr VIII')).toBeNull();
+  });
+
+  it('lists only originals, from every region, and closes on the NPC vendor picked', async () => {
+    const user = userEvent.setup();
+    mockedGetOrderBook.mockImplementation(async (regionId) =>
+      orderBook(
+        regionId === 10000057
+          ? [sellOrder({ price: 2_000_000, duration: 365, location_id: 60012583 })]
+          : []
+      )
+    );
+    mockedLoadContracts.mockResolvedValue(snapshot([contract({ price: 1_000_000 })]));
+    const props = renderModal({ originalsOnly: true });
+    await user.click(await rowWith('NPC vendor'));
+    expect(within(await table()).queryByText('Contract')).toBeNull();
+    expect(props.onSourcingChange).toHaveBeenCalledWith(ASTERO_BP, {
+      acquisitionTierOverride: { me: 0, te: 0, original: true },
+      overridePrice: 2_000_000,
+    });
+    expect(props.onClose).toHaveBeenCalled();
   });
 
   it('writes a picked market order as ME0/TE0 at its price', async () => {

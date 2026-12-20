@@ -4980,14 +4980,35 @@
       "copyFirst": "先拷贝（增加一个拷贝任务）",
       "useCopies": "使用我已有的拷贝",
       "copyFromOriginal": "{{blueprint}} · 原版",
-      "copyFromNoOriginal": "{{blueprint}} · 你的资产中没有原版",
+      "copyFromNoOriginal": "{{blueprint}} · 缺少 BPO",
       "copyFromCopies": "{{blueprint}} · 你已有的拷贝",
       "loading": "正在加载发明数据",
       "loadFailed": "无法加载发明数据。",
       "notReady": "暂时无法计算此发明",
-      "notReadyHint": "此蓝图无法发明，或发明地点的成本指数或价格尚未加载。请检查“编辑设置”。"
+      "notReadyHint": "此蓝图无法发明，或发明地点的成本指数或价格尚未加载。请检查“编辑设置”。",
+      "copyPurchase": "购买的 T1 拷贝 · {{count}}",
+      "copyFromPicked": "{{blueprint}} · 原版，尚未购买",
+      "original": {
+        "title": "原版蓝图",
+        "price": "原版价格",
+        "copies": "T1 拷贝，每次尝试",
+        "beats": "原版比拷贝划算需要",
+        "pays": "原版回本需要",
+        "link": "从制造计划的“更换等级”创建此计划，即可查看需要多少流程回本。",
+        "find": "查找蓝图",
+        "remove": "移除",
+        "cheapest": "最便宜的原版",
+        "attempts_other": "{{count}} 次尝试",
+        "runs_other": "{{count}} 次生产流程",
+        "none": "暂无出售",
+        "failed": "加载失败"
+      }
     },
-    "addPlanResults_zero": "未找到蓝图"
+    "addPlanResults_zero": "未找到蓝图",
+    "bpAcqSourceNpc": "NPC 商人",
+    "bpAcqOriginalsHint": "所有星域市场与合同中在售的原版蓝图。",
+    "bpAcqOriginalsTitle": "原版：{{name}}",
+    "bpAcqNoOriginals": "所有星域均无在售原版蓝图。"
   },
   "login": {
     "button": "使用 EVE Online 登录",
@@ -22160,7 +22181,8 @@
       "starMapSelection": "加粗的连线、带名称的相邻星系、其余全部变暗（星图选择）",
       "starMapClick": "点击星图画布",
       "starMapFollow": "星图左上角的条带，星系上的强调色圆环：正在跟随一个角色",
-      "ringShipWarp": "3D 舰船底部带强调色的双箭头：舰船部件处于跃迁姿态；旁边的角箭头可展开舰船"
+      "ringShipWarp": "3D 舰船底部带强调色的双箭头：舰船部件处于跃迁姿态；旁边的角箭头可展开舰船",
+      "missingPrerequisite": "红色下划线文字：缺少某物，点击即可获取"
     },
     "notes": {
       "planIt": "为该解码器制定一个发明计划，供此建造计划使用并打开它；不会选中该行。在手机上它位于该行的卡片中，点击其他位置才是选中。",
@@ -22277,7 +22299,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · 缺少 BPO"
     }
   },
   "srp": {

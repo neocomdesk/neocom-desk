@@ -5198,13 +5198,36 @@
       "copyFirst": "Zuerst kopieren (fügt einen Kopierjob hinzu)",
       "useCopies": "Vorhandene Kopien nutzen",
       "copyFromOriginal": "{{blueprint}} · Original",
-      "copyFromNoOriginal": "{{blueprint}} · kein Original in Ihren Assets",
+      "copyFromNoOriginal": "{{blueprint}} · BPO fehlt",
       "copyFromCopies": "{{blueprint}} · Kopien, die Sie haben",
       "loading": "Erfindungsdaten werden geladen",
       "loadFailed": "Erfindungsdaten konnten nicht geladen werden.",
       "notReady": "Diese Erfindung lässt sich noch nicht berechnen",
-      "notReadyHint": "Diese Blaupause kann nicht erfunden werden, oder der Kostenindex des Erfindungsorts oder die Preise sind noch nicht geladen. Prüfen Sie „Setup bearbeiten“."
-    }
+      "notReadyHint": "Diese Blaupause kann nicht erfunden werden, oder der Kostenindex des Erfindungsorts oder die Preise sind noch nicht geladen. Prüfen Sie „Setup bearbeiten“.",
+      "copyPurchase": "Gekaufte T1-Kopien · {{count}}",
+      "copyFromPicked": "{{blueprint}} · Original, noch nicht gekauft",
+      "original": {
+        "title": "Original-Blaupause",
+        "price": "Preis des Originals",
+        "copies": "T1-Kopien, pro Versuch",
+        "beats": "Original günstiger als Kopien nach",
+        "pays": "Original rechnet sich nach",
+        "link": "Starte diesen Plan über „Stufe ändern“ eines Bauplans, um zu sehen, nach wie vielen Durchläufen es sich rechnet.",
+        "find": "Blaupause finden",
+        "remove": "Entfernen",
+        "cheapest": "Günstigstes Original",
+        "attempts_one": "{{count}} Versuch",
+        "attempts_other": "{{count}} Versuchen",
+        "runs_one": "{{count}} gebautem Durchlauf",
+        "runs_other": "{{count}} gebauten Durchläufen",
+        "none": "Keins im Angebot",
+        "failed": "Laden fehlgeschlagen"
+      }
+    },
+    "bpAcqSourceNpc": "NPC-Händler",
+    "bpAcqOriginalsHint": "Zum Verkauf stehende Originale aus allen Regionen, Markt und Verträge.",
+    "bpAcqOriginalsTitle": "Original: {{name}}",
+    "bpAcqNoOriginals": "In keiner Region steht ein Original zum Verkauf."
   },
   "login": {
     "button": "Mit EVE Online anmelden",
@@ -23300,7 +23323,8 @@
       "starMapSelection": "Fette Verbindungen, benannte Nachbarn, alles andere abgedunkelt (Sternenkarten-Auswahl)",
       "starMapClick": "Klick auf die Sternenkarten-Fläche",
       "starMapFollow": "Streifen oben links auf der Sternenkarte, Akzentring an einem System: folgt einem Charakter",
-      "ringShipWarp": "Doppelpfeil mit Akzenttönung am Fuß des 3D-Schiffs: Die Schiffsteile sind in ihrer Warp-Pose; Eckpfeile daneben vergrößern das Schiff"
+      "ringShipWarp": "Doppelpfeil mit Akzenttönung am Fuß des 3D-Schiffs: Die Schiffsteile sind in ihrer Warp-Pose; Eckpfeile daneben vergrößern das Schiff",
+      "missingPrerequisite": "Roter unterstrichener Text: etwas fehlt und lässt sich per Klick beschaffen"
     },
     "notes": {
       "planIt": "Erstellt für diesen Decryptor einen Erfindungsplan, der diesen Bauplan speist, und öffnet ihn; wählt die Zeile nie aus. Auf dem Telefon sitzt er in der Karte der Zeile, wo ein Tippen an anderer Stelle auswählt.",
@@ -23417,7 +23441,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · BPO fehlt"
     }
   },
   "srp": {

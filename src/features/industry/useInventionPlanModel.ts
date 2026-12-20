@@ -7,7 +7,7 @@ import { useCharacters } from '@/features/character/useCharacters';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { idSetKey } from '@/lib/idSetKey';
-import { useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
+import { useAsyncLoad, useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import type { BlueprintCatalog } from './blueprintCatalog';
 import { useBpcContractRows } from './buildPlanPricingInputs';
@@ -20,14 +20,15 @@ import {
   type InventionPlanModel,
   type InventionPlanModelInput,
 } from './inventionPlanModel';
-import { loadInventionMarket } from './inventionSources';
+import { loadInventionMarket, loadInventionSourceBlueprints } from './inventionSources';
+import { cheapestCopyPerRun } from './originalSellers';
 import { loadMarketSnapshot } from './marketData';
 import { facilityContextFor } from './planFacilityContext';
 import { usePlanJobSlots } from './planJobSlots';
 
 export interface InventionPlanModelOptions extends Pick<
   InventionPlanModelInput,
-  'ownedBlueprints' | 'comparableAsks' | 'buildContext'
+  'ownedBlueprints' | 'comparableAsks' | 'buildContext' | 't1CopyPricePerRun'
 > {
   catalog: BlueprintCatalog;
 }
@@ -90,7 +91,7 @@ export function useInventionPlanModel(
   plan: InventionPlanRecord,
   options: InventionPlanModelOptions
 ): InventionPlanModelLoad {
-  const { catalog, ownedBlueprints, comparableAsks, buildContext } = options;
+  const { catalog, ownedBlueprints, comparableAsks, buildContext, t1CopyPricePerRun } = options;
   const { blueprintTypeID, hubId, buildSystemId } = plan;
   const percent = plan.materialPricePct ?? DEFAULT_PRICE_PERCENT;
   const loader = useCallback(
@@ -140,6 +141,7 @@ export function useInventionPlanModel(
       ownedBlueprints,
       comparableAsks,
       buildContext,
+      t1CopyPricePerRun,
     });
   }, [
     sources.data,
@@ -150,6 +152,7 @@ export function useInventionPlanModel(
     ownedBlueprints,
     comparableAsks,
     buildContext,
+    t1CopyPricePerRun,
   ]);
   const retrySources = sources.retry;
   const retrySkills = skills.retry;
@@ -163,7 +166,7 @@ export function useInventionPlanModel(
     status: combinedStatus([sources, skills]),
     costIndexMissing: inventionCostIndexMissing(
       sources.data?.snapshot ?? null,
-      plan.invention.copyFirst
+      model?.copyFirst ?? plan.invention.copyFirst
     ),
     slotsKnown: slots !== null,
     retry,
@@ -180,6 +183,7 @@ export function useResolvedInventionPlanModel(
   options: Pick<InventionPlanModelOptions, 'catalog' | 'ownedBlueprints'>
 ): ResolvedInventionPlanModelLoad {
   const bpcRows = useBpcContractRows(plan.characterId);
+  const t1ByT2 = useAsyncLoad(loadInventionSourceBlueprints).data ?? null;
   const fedPlanId = plan.invention.feedsPlanId;
   const fedPlan = useLiveQuery(
     async () => (fedPlanId === undefined ? null : ((await db.buildPlans.get(fedPlanId)) ?? null)),
@@ -193,8 +197,13 @@ export function useResolvedInventionPlanModel(
     () => comparableInventionAsks(bpcRows, plan.blueprintTypeID, { me: -1, runs: -1 }),
     [bpcRows, plan.blueprintTypeID]
   );
+  const t1CopyPricePerRun = useMemo(
+    () => cheapestCopyPerRun(bpcRows, plan.blueprintTypeID, plan.hubId, t1ByT2),
+    [bpcRows, plan.blueprintTypeID, plan.hubId, t1ByT2]
+  );
   const load = useInventionPlanModel(plan, {
     ...options,
+    t1CopyPricePerRun,
     comparableAsks: allAsks,
     buildContext,
   });

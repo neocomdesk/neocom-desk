@@ -13,10 +13,12 @@ export interface InventionRunSeed {
   jobIds: number[];
 }
 
-type SeedModel = Pick<InventionPlanModel, 'attempts' | 'copyFirst'> & {
+type SeedModel = Pick<InventionPlanModel, 'attempts'> & {
   using: Pick<InventionPlanModel['using'], 'runs' | 'decryptorTypeID'>;
   inputs: readonly Pick<InventionPlanModel['inputs'][number], 'quantity' | 'unitPrice'>[];
-  jobs: readonly Pick<InventionPlanModel['jobs'][number], 'kind' | 'feeEach'>[];
+  jobs: readonly (Pick<InventionPlanModel['jobs'][number], 'kind' | 'feeEach'> & {
+    fee?: number | null;
+  })[];
 };
 
 function materialPerAttempt(model: SeedModel): number {
@@ -28,7 +30,8 @@ function materialPerAttempt(model: SeedModel): number {
 }
 
 function copyFeePerAttempt(model: SeedModel): number {
-  if (!model.copyFirst) return 0;
+  const bought = model.jobs.find((line) => line.kind === 'copyPurchase');
+  if (bought) return model.attempts <= 0 ? 0 : (bought.fee ?? 0) / model.attempts;
   return model.jobs.find((line) => line.kind === 'copy')?.feeEach ?? 0;
 }
 

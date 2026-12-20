@@ -1,6 +1,18 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { focusRingClassName, inlineLinkClassName } from '@/components/ui/controlStyles';
+import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
+import type { MaterialSourcing } from '@/engine/industry/types';
+import { cx } from '@/lib/cx';
+import type { PiData } from '@/sde/types';
+import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
+import { BlueprintAcquisitionModal } from './BlueprintAcquisitionModal';
+import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
+import type { OriginalBreakEvenInput } from '@/engine/industry/originalBreakEven';
+import { FedPlanProfit } from './FedPlanProfit';
+import { InventionOriginalPanel } from './InventionOriginalPanel';
+import { useCheapestOriginal } from './useCheapestOriginal';
 import { Button, EmptyState, Panel, Spinner, useSlideOverRoom } from '@/components/ui';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import type { InventionPlanSettings } from '@/db';
@@ -39,6 +51,9 @@ interface InventionPlanDetailProps {
   ownedBlueprints: readonly CharacterBlueprint[];
   ownedStockSnapshot: OwnedStockSnapshot;
   corpOwnedStock: CorpOwnedStockState;
+  pi: PiData | null;
+  pricingInputs: BuildPlanPricingInputs;
+  modifiers: CharacterModifiers;
   onChange: (change: BuildPlanChange) => void;
 }
 
@@ -48,12 +63,17 @@ export function InventionPlanDetail({
   ownedBlueprints,
   ownedStockSnapshot,
   corpOwnedStock,
+  pi,
+  pricingInputs,
+  modifiers,
   onChange,
 }: InventionPlanDetailProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const visitor = useVisitorMode();
   const [setupSection, setSetupSection] = useState<InventionSetupSectionId | null>(null);
   const [roomRef, roomStyle] = useSlideOverRoom();
+  const [findingOriginal, setFindingOriginal] = useState(false);
   const hub = getTradeHub(plan.hubId) ?? DEFAULT_TRADE_HUB;
   const { buildSystem, buildLocationName } = planLocations(plan, hub.systemName, t);
   const facilityPreset = FACILITY_PRESETS[plan.facility];
@@ -78,14 +98,42 @@ export function InventionPlanDetail({
 
   const blueprintName = nameForType(catalog, plan.blueprintTypeID);
   const t1Name = model ? nameForType(catalog, model.t1BlueprintTypeID) : null;
+  const t1TypeID = model?.t1BlueprintTypeID ?? null;
+  const originalMissing = model !== null && !model.ownsT1Original && model.pickedOriginal === null;
+  const cheapestOriginal = useCheapestOriginal(originalMissing ? t1TypeID : null, hub);
+  const setT1Sourcing = (typeID: number, patch: MaterialSourcing) =>
+    onChange({ kind: 'sourcing', edits: [{ typeID, patch }] });
+
   const copyFromText =
     t1Name === null
       ? t('common.unknown')
-      : !plan.invention.copyFirst
+      : !plan.invention.copyFirst && !model?.pickedOriginal
         ? t('industry.inventionPage.copyFromCopies', { blueprint: t1Name })
         : model?.ownsT1Original
           ? t('industry.inventionPage.copyFromOriginal', { blueprint: t1Name })
-          : t('industry.inventionPage.copyFromNoOriginal', { blueprint: t1Name });
+          : model?.pickedOriginal
+            ? t('industry.inventionPage.copyFromPicked', { blueprint: t1Name })
+            : t('industry.inventionPage.copyFromNoOriginal', { blueprint: t1Name });
+  const copyFromMissing = plan.invention.copyFirst && originalMissing;
+  const copyFrom =
+    model && (plan.invention.copyFirst || model.pickedOriginal) && !model.ownsT1Original ? (
+      <span className="inline-flex align-top">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          className={
+            copyFromMissing
+              ? cx('cursor-pointer text-left underline underline-offset-2', focusRingClassName)
+              : cx(inlineLinkClassName, 'cursor-pointer text-left')
+          }
+          onClick={() => setFindingOriginal(true)}
+        >
+          {copyFromText}
+        </button>
+      </span>
+    ) : (
+      copyFromText
+    );
 
   const setupStrip = (
     <InventionSetupStrip
@@ -96,8 +144,8 @@ export function InventionPlanDetail({
       facilityPreset={facilityPreset}
       buildSystemName={buildSystem?.name ?? null}
       buildLocationName={buildLocationName}
-      copyFrom={copyFromText}
-      copyFromWarn={model !== null && plan.invention.copyFirst && !model.ownsT1Original}
+      copyFrom={copyFrom}
+      copyFromMissing={copyFromMissing}
       feeds={
         fedPlan ? (
           <Link to={planHref(fedPlan.id)} className={entityLinkClassName()}>
@@ -161,11 +209,64 @@ export function InventionPlanDetail({
     );
   }
 
+  const panelFor = (build: OriginalBreakEvenInput['build']) => (
+    <InventionOriginalPanel
+      picked={model.pickedOriginal}
+      cheapest={cheapestOriginal}
+      copyPricePerRun={model.copyPricePerRun}
+      copyJobFee={model.copyJobFeeEach}
+      build={build}
+      inventionCostPerRun={model.costs.expectedPerRun}
+      fedPlanLinked={fedPlan != null}
+      onFind={
+        plan.invention.copyFirst || model.pickedOriginal
+          ? undefined
+          : () => setFindingOriginal(true)
+      }
+      onPriceChange={(overridePrice) => setT1Sourcing(model.t1BlueprintTypeID, { overridePrice })}
+      onRemove={() =>
+        setT1Sourcing(model.t1BlueprintTypeID, {
+          acquisitionTierOverride: undefined,
+          overridePrice: undefined,
+        })
+      }
+    />
+  );
+  const originalPanel = fedPlan ? (
+    <FedPlanProfit
+      key={fedPlan.id}
+      plan={fedPlan}
+      catalog={catalog}
+      pi={pi}
+      pricingInputs={pricingInputs}
+      ownedBlueprints={ownedBlueprints}
+      modifiers={modifiers}
+    >
+      {panelFor}
+    </FedPlanProfit>
+  ) : (
+    panelFor(null)
+  );
+
   const lead = model.inventors.find((i) => i.characterId === plan.characterId) ?? null;
 
   return (
     <div ref={roomRef} style={roomStyle} className="space-y-4">
       {setupPanel}
+      {findingOriginal && (
+        <BlueprintAcquisitionModal
+          originalsOnly
+          onClose={() => setFindingOriginal(false)}
+          characterId={plan.characterId}
+          blueprintTypeID={model.t1BlueprintTypeID}
+          blueprintName={nameForType(catalog, model.t1BlueprintTypeID)}
+          ownedCopies={[]}
+          sourcing={plan.materialSourcing?.[model.t1BlueprintTypeID]}
+          onSourcingChange={setT1Sourcing}
+          onSearchBpcSourcing={(typeID) => navigate(bpcSourcingHref(typeID))}
+          planHubId={plan.hubId}
+        />
+      )}
       <InventionPlanHero
         model={model}
         blueprintName={blueprintName}
@@ -194,7 +295,10 @@ export function InventionPlanDetail({
             onChange({ kind: 'sourcing', edits: planSourcingPatches(changes) })
           }
         />
-        <InventionCostsPanel model={model} />
+        <div className="space-y-4">
+          <InventionCostsPanel model={model} />
+          {!model.ownsT1Original && originalPanel}
+        </div>
       </div>
 
       <InventionDecryptorPanel

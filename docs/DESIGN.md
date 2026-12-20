@@ -1270,6 +1270,8 @@ reading along a row of icons stays quick. Keyboard focus and touch never wait.
 `TooltipProvider` at the app root owns these numbers; chart readouts
 (`PointTooltip`) follow the pointer and never wait.
 
+**A missing prerequisite that opens its own fix.** A named value the pilot lacks and can get from a dialog here (the Invention Plan's "missing BPO") is one underlined button in the `danger` colour with the warning glyph, `aria-haspopup="dialog"`; clicking it opens that dialog. It is the only red thing that is clickable: an error that cannot be fixed from where it stands stays plain text.
+
 **Deep links that name a field.** A link whose job is "set this value" (the PI "Set the rate on Plan" link, `#customs`) opens the view with the section expanded and the first field focused, so the pilot lands on the control, not a page that merely mentions it.
 
 **Wire focus (PI Map).** Hover or focus on a planet or product tile thickens its own wires and dots their two ends; every other wire steps back. Hovering or focusing a product lights its whole chain back to the planets, as a trace would. A wire that jumps a tier is dashed; a planet-to-raw wire is amber. The map's help legend names all three. All wires show at rest, so this only reinforces (touch gets it on tap focus).

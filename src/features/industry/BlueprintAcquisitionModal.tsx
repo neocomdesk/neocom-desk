@@ -20,13 +20,7 @@ import { loadRegionName } from '@/features/bpcContracts/regionNames';
 import { loadPublicBpcContracts } from '@/features/bpcContracts/syncedContracts';
 import { useLpValue } from '@/features/loyalty/lpValue';
 import type { ItemMenuFor } from '@/features/market/ItemContextMenu';
-import { findLpOfferMatches, type LpOfferMatch } from '@/features/market/appraisalLpAcquisition';
-import {
-  loadGlobalMarketOverrides,
-  loadOrderBookView,
-  orderBookLocationFor,
-  type OrderBookView,
-} from '@/features/market/orderBookView';
+import { type LpOfferMatch } from '@/features/market/appraisalLpAcquisition';
 import {
   useCurrentSystem,
   useJumpRangeFilter,
@@ -45,6 +39,7 @@ import { AcquisitionManualForm } from './AcquisitionManualForm';
 import { AcquisitionQuickPicks } from './AcquisitionQuickPicks';
 import { AcquisitionRowMenu } from './AcquisitionRowMenu';
 import { OriginalSpreadField } from './OriginalSpreadField';
+import { acquisitionPickerMode, type MarketSells } from './acquisitionPickerMode';
 import { BpcContractModal } from '@/features/bpcContracts/BpcContractModal';
 import { AskToCopyDialog } from '@/features/communities/AskToCopyDialog';
 import {
@@ -114,6 +109,7 @@ interface BlueprintAcquisitionModalProps {
   onPlanInvention?: (row: InventTierRow, copies: number) => void;
   itemMenuFor?: ItemMenuFor;
   itemActionsFor?: (typeId: number) => ReactElement;
+  originalsOnly?: boolean;
 }
 
 function useLoad<T>(load: () => Promise<T | null>, key: string): Load<T> {
@@ -133,16 +129,18 @@ function useLoad<T>(load: () => Promise<T | null>, key: string): Load<T> {
     : { status: 'loading', retry: result.retry };
 }
 
-function defaultFilters(hubId: TradeHub['id']): AcquisitionPickerFilters {
+function defaultFilters(
+  hubId: TradeHub['id'],
+  mode: ReturnType<typeof acquisitionPickerMode>
+): AcquisitionPickerFilters {
   return {
     sources: new Set(ACQUISITION_SOURCE_GROUPS),
-    type: 'all',
     minMe: 0,
     minTe: 0,
     hideBlocked: false,
     range: DEFAULT_JUMP_RANGE,
     hubId,
-    contractScope: 'hub',
+    ...mode.defaultFilters,
   };
 }
 
@@ -164,12 +162,16 @@ export function BlueprintAcquisitionModal({
   onPlanInvention,
   itemMenuFor,
   itemActionsFor,
+  originalsOnly = false,
 }: BlueprintAcquisitionModalProps) {
+  const mode = acquisitionPickerMode(originalsOnly);
   const { t } = useTranslation();
   const override = sourcing?.acquisitionTierOverride;
   const [manualTouched, setManualTouched] = useState(false);
   const planHub = getTradeHub(planHubId)?.id ?? DEFAULT_TRADE_HUB.id;
-  const [filters, setFilters] = useState<AcquisitionPickerFilters>(() => defaultFilters(planHub));
+  const [filters, setFilters] = useState<AcquisitionPickerFilters>(() =>
+    defaultFilters(planHub, mode)
+  );
   const { range, hubId, contractScope } = filters;
   const hub = getTradeHub(hubId) ?? DEFAULT_TRADE_HUB;
   const [openContractId, setOpenContractId] = useState<number | null>(null);
@@ -183,20 +185,13 @@ export function BlueprintAcquisitionModal({
     const cached = await loadPublicBpcContracts();
     return cached ? { copies: cached.data.rows, originals: cached.data.originals ?? [] } : null;
   }, String(characterId));
-  const market = useLoad<OrderBookView>(
-    async () =>
-      loadOrderBookView(
-        blueprintTypeID,
-        orderBookLocationFor('region', null, hub, await loadGlobalMarketOverrides())
-      ),
-    `${hub.id}:${blueprintTypeID}`
+  const market = useLoad<MarketSells>(
+    () => mode.loadSells(blueprintTypeID, hub),
+    `${mode.marketKey(hub)}:${blueprintTypeID}`
   );
   const marketView = market.status === 'ready' ? market.data : null;
   const lp = useLoad<readonly LpOfferMatch[]>(
-    async () =>
-      (await findLpOfferMatches(characterId, [blueprintTypeID])).matchesByTypeId.get(
-        blueprintTypeID
-      ) ?? [],
+    async () => mode.loadLp(characterId, blueprintTypeID),
     `${characterId}:${blueprintTypeID}`
   );
   const lpOffers = lp.status === 'ready' ? lp.data.map((m) => m.offer) : [];
@@ -223,10 +218,9 @@ export function BlueprintAcquisitionModal({
                   })
                 )
               : [],
-          market:
-            marketView && marketView.status !== 'failed'
-              ? groupMarketSells(marketSellRows(marketView.sell, hub.stationId))
-              : [],
+          market: marketView
+            ? groupMarketSells(marketSellRows(marketView.sell, hub.stationId))
+            : [],
           lp:
             lp.status === 'ready'
               ? lpOfferRows(
@@ -331,7 +325,10 @@ export function BlueprintAcquisitionModal({
     }
     return byGroup;
   }, [rows]);
-  const picks = useMemo(() => quickPicks(visible, jumpsOf), [visible, jumpsOf]);
+  const picks = useMemo(() => {
+    const all = quickPicks(visible, jumpsOf);
+    return mode.originalsOnly ? { ...all, original: null } : all;
+  }, [visible, jumpsOf, mode]);
 
   const current = override ? currentPickRow(rows, sourcing, currentTier) : null;
   const auto = !override && currentTier ? autoPickRow(rows, currentTier) : null;
@@ -341,7 +338,9 @@ export function BlueprintAcquisitionModal({
     t('industry.blueprintAcquisitionTier', { me: row.me, te: row.te });
   const describe = (row: AcquisitionRow) =>
     [
-      t(`industry.bpAcqSource.${row.source}`),
+      row.row.kind === 'market' && row.row.npc
+        ? t('industry.bpAcqSourceNpc')
+        : t(`industry.bpAcqSource.${row.source}`),
       row.original ? t('industry.bpAcqBpo') : t('industry.bpAcqBpc'),
       tierText(row),
     ].join(' · ');
@@ -379,7 +378,7 @@ export function BlueprintAcquisitionModal({
     onSourcingChange(blueprintTypeID, patch);
     const runs = runsForPickedRow(row.row);
     if (runs !== null) onPickRuns?.(runs);
-    if (!patch.acquisitionTierOverride?.original) onClose();
+    if (mode.originalsOnly || !patch.acquisitionTierOverride?.original) onClose();
   }
 
   const planInvention = useMemo(
@@ -432,7 +431,7 @@ export function BlueprintAcquisitionModal({
       text: t('industry.bpAcqContractsUnavailable'),
       retry: contracts.retry,
     },
-    (market.status === 'unavailable' || marketView?.status === 'failed') && {
+    (market.status === 'unavailable' || marketView?.partial) && {
       text: t('industry.bpAcqMarketUnavailable'),
       retry: market.retry,
     },
@@ -453,11 +452,8 @@ export function BlueprintAcquisitionModal({
       onClose={onClose}
       title={
         itemMenuFor
-          ? itemMenuFor(
-              blueprintTypeID,
-              <span>{t('industry.blueprintAcquisitionModalTitle', { name: blueprintName })}</span>
-            )
-          : t('industry.blueprintAcquisitionModalTitle', { name: blueprintName })
+          ? itemMenuFor(blueprintTypeID, <span>{t(mode.titleKey, { name: blueprintName })}</span>)
+          : t(mode.titleKey, { name: blueprintName })
       }
       titleActions={itemActionsFor?.(blueprintTypeID)}
       dirty={manualTouched}
@@ -467,11 +463,11 @@ export function BlueprintAcquisitionModal({
             sourcing={sourcing}
             onTouched={() => setManualTouched(true)}
             onApply={(patch) => {
-              onSourcingChange(blueprintTypeID, patch);
+              onSourcingChange(blueprintTypeID, mode.patch(patch));
               onClose();
             }}
           />
-          {override?.original && (
+          {!mode.originalsOnly && override?.original && (
             <OriginalSpreadField
               spreadJobs={override.spreadJobs}
               price={sourcing?.overridePrice}
@@ -483,19 +479,23 @@ export function BlueprintAcquisitionModal({
     >
       <div className="flex flex-col gap-3 text-xs">
         <p className="text-text-dim">
-          {planRuns === null
-            ? t('industry.bpAcqHubHint')
-            : `${t('industry.bpAcqPlanRuns', { count: planRuns.neededRuns })} · ${t('industry.bpAcqHubHint')}`}
+          {mode.originalsOnly
+            ? t('industry.bpAcqOriginalsHint')
+            : planRuns === null
+              ? t('industry.bpAcqHubHint')
+              : `${t('industry.bpAcqPlanRuns', { count: planRuns.neededRuns })} · ${t('industry.bpAcqHubHint')}`}
         </p>
-        <Well tone="accent" role="status" className="flex flex-wrap items-center gap-2">
-          <Eyebrow as="span">{t('industry.bpAcqUsing')}</Eyebrow>
-          <span className="min-w-0 flex-1">{usingText}</span>
-          {override && (
-            <Button size="sm" variant="ghost" onClick={useAutomatic}>
-              {t('industry.bpAcqResetAutomatic')}
-            </Button>
-          )}
-        </Well>
+        {(!mode.originalsOnly || current || override) && (
+          <Well tone="accent" role="status" className="flex flex-wrap items-center gap-2">
+            <Eyebrow as="span">{t('industry.bpAcqUsing')}</Eyebrow>
+            <span className="min-w-0 flex-1">{usingText}</span>
+            {override && (
+              <Button size="sm" variant="ghost" onClick={useAutomatic}>
+                {t('industry.bpAcqResetAutomatic')}
+              </Button>
+            )}
+          </Well>
+        )}
 
         <AcquisitionQuickPicks
           picks={picks}
@@ -509,6 +509,7 @@ export function BlueprintAcquisitionModal({
           value={filters}
           onChange={setFilters}
           planHubId={planHub}
+          originalsOnly={mode.originalsOnly}
           hubRegionName={hubRegionName}
           counts={counts}
           canInvent={invention != null}
@@ -546,23 +547,21 @@ export function BlueprintAcquisitionModal({
             </Button>
           </div>
         ))}
-        {marketView?.region.override && (
+        {marketView?.overrideRegionName && (
           <p className="text-text-dim">
-            {t('market.globalMarketNote', { regionName: marketView.region.override.regionName })}
+            {t('market.globalMarketNote', { regionName: marketView.overrideRegionName })}
           </p>
         )}
 
         {visible.length === 0 ? (
           loading.length === 0 &&
           (rows.length === 0 ? (
-            unavailable.length === 0 && (
-              <EmptyState variant="inline" title={t('industry.bpAcqNoSources')} />
-            )
+            unavailable.length === 0 && <EmptyState variant="inline" title={t(mode.emptyKey)} />
           ) : (
             <EmptyState
               title={t('industry.bpAcqNoMatches')}
               action={
-                <Button size="sm" onClick={() => setFilters(defaultFilters(planHub))}>
+                <Button size="sm" onClick={() => setFilters(defaultFilters(planHub, mode))}>
                   {t('common.resetFilters')}
                 </Button>
               }

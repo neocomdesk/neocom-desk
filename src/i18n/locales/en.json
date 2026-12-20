@@ -5207,12 +5207,31 @@
       "copyFirst": "Copy first (adds a copy job)",
       "useCopies": "Use copies I have",
       "copyFromOriginal": "{{blueprint}} · original",
-      "copyFromNoOriginal": "{{blueprint}} · no original in your assets",
+      "copyFromNoOriginal": "{{blueprint}} · missing BPO",
       "copyFromCopies": "{{blueprint}} · copies you have",
       "loading": "Loading invention data",
       "loadFailed": "Couldn't load invention data.",
       "notReady": "Can't work out this invention yet",
-      "notReadyHint": "This blueprint can't be invented, or the invent location's cost index or the prices haven't loaded. Check Edit setup."
+      "notReadyHint": "This blueprint can't be invented, or the invent location's cost index or the prices haven't loaded. Check Edit setup.",
+      "copyPurchase": "Bought T1 copies · {{count}}",
+      "copyFromPicked": "{{blueprint}} · original, not bought yet",
+      "original": {
+        "title": "Blueprint original",
+        "price": "Original price",
+        "copies": "T1 copies, per attempt",
+        "beats": "Original beats copies after",
+        "pays": "Original pays for itself after",
+        "link": "Start this plan from a Build Plan's Change tier to see how many built runs pay for it.",
+        "find": "Find a blueprint",
+        "remove": "Remove",
+        "cheapest": "Cheapest original",
+        "attempts_one": "{{count}} attempt",
+        "attempts_other": "{{count}} attempts",
+        "runs_one": "{{count}} built run",
+        "runs_other": "{{count}} built runs",
+        "none": "None for sale",
+        "failed": "Couldn't load"
+      }
     },
     "autoBuildPickStrategy": "Choose a Build Strategy first.",
     "groupAsPickedShort": "As picked now",
@@ -5302,7 +5321,11 @@
     "groupStage": "Stage {{stage}} · {{time}}",
     "groupForProducts_one": "for {{count}} product",
     "groupForProducts_other": "for {{count}} products",
-    "groupNothingToBuild": "Nothing to build"
+    "groupNothingToBuild": "Nothing to build",
+    "bpAcqSourceNpc": "NPC vendor",
+    "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts.",
+    "bpAcqOriginalsTitle": "Original: {{name}}",
+    "bpAcqNoOriginals": "No originals for sale in any region."
   },
   "login": {
     "button": "Log in with EVE Online",
@@ -23399,7 +23422,8 @@
       "starMapSelection": "Bold links, named neighbours, everything else dimmed (Star Map selection)",
       "starMapClick": "Click on the Star Map canvas",
       "starMapFollow": "Strip at the Star Map's top left, accent ring on a system: following a Character",
-      "ringShipWarp": "Double arrow with an accent tint at the foot of the 3D ship: the ship's parts are in their warp pose; corner arrows beside it expand the ship"
+      "ringShipWarp": "Double arrow with an accent tint at the foot of the 3D ship: the ship's parts are in their warp pose; corner arrows beside it expand the ship",
+      "missingPrerequisite": "Red underlined text: something missing that this click lets you get"
     },
     "notes": {
       "planIt": "Makes an Invention Plan for that decryptor that feeds this Build Plan and opens it; never picks the row. On a phone it sits in the row's card, where a tap elsewhere picks.",
@@ -23516,7 +23540,8 @@
       "payeeName": "Rook Belter",
       "starMapSystem": "Tama",
       "starMapNeighbour": "Nourvukaiken",
-      "starMapHoleExit": "Jita · Thera"
+      "starMapHoleExit": "Jita · Thera",
+      "missingPrerequisite": "Merlin Blueprint · missing BPO"
     }
   },
   "srp": {

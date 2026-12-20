@@ -41,6 +41,7 @@ interface AcquisitionFilterBarProps {
   value: AcquisitionPickerFilters;
   onChange: (next: AcquisitionPickerFilters) => void;
   planHubId: TradeHub['id'];
+  originalsOnly?: boolean;
   hubRegionName: string;
   counts: ReadonlyMap<AcquisitionSourceGroup, number>;
   canInvent: boolean;
@@ -53,14 +54,19 @@ interface AcquisitionFilterBarProps {
 
 const atLeast = (value: number | string, t: Translate) => t('industry.bpAcqAtLeast', { value });
 
+function offeredGroups(originalsOnly: boolean): readonly AcquisitionSourceGroup[] {
+  return originalsOnly ? ['contract', 'market'] : ACQUISITION_SOURCE_GROUPS;
+}
+
 function activeFilters(
   value: AcquisitionPickerFilters,
   planHubId: TradeHub['id'],
   canInvent: boolean,
+  originalsOnly: boolean,
   t: Translate
 ): ActiveFilter<AcquisitionPickerFilters>[] {
   const level = (n: number) => atLeast(n, t);
-  const offered = ACQUISITION_SOURCE_GROUPS.filter((group) => group !== 'invent' || canInvent);
+  const offered = offeredGroups(originalsOnly).filter((group) => group !== 'invent' || canInvent);
   const shown = offered.filter((group) => value.sources.has(group));
   const active: ActiveFilter<AcquisitionPickerFilters>[] = [];
   if (shown.length < offered.length)
@@ -70,7 +76,7 @@ function activeFilters(
       clear: (v) => ({ ...v, sources: new Set(ACQUISITION_SOURCE_GROUPS) }),
       inline: true,
     });
-  if (value.type !== 'all')
+  if (!originalsOnly && value.type !== 'all')
     active.push({
       label: t('industry.bpAcqTypeLabel'),
       value: t(value.type === 'copy' ? 'industry.bpAcqTypeCopy' : 'industry.bpAcqTypeOriginal'),
@@ -100,7 +106,7 @@ function activeFilters(
       value: getTradeHub(value.hubId)?.name ?? value.hubId,
       clear: (v) => ({ ...v, hubId: planHubId }),
     });
-  if (value.contractScope === 'all')
+  if (!originalsOnly && value.contractScope === 'all')
     active.push({
       label: t('industry.bpAcqContractRegion'),
       value: t('industry.bpAcqAllRegions'),
@@ -119,7 +125,9 @@ function SourceChips({
   onChange,
   counts,
   canInvent,
+  originalsOnly,
 }: {
+  originalsOnly: boolean;
   value: AcquisitionPickerFilters;
   onChange: (next: AcquisitionPickerFilters) => void;
   counts: ReadonlyMap<AcquisitionSourceGroup, number>;
@@ -138,7 +146,7 @@ function SourceChips({
       aria-label={t('industry.bpAcqSourceLabel')}
       className="flex flex-wrap gap-1.5"
     >
-      {ACQUISITION_SOURCE_GROUPS.map((group) => {
+      {offeredGroups(originalsOnly).map((group) => {
         const disabled = group === 'invent' && !canInvent;
         return (
           <FilterChip
@@ -160,6 +168,7 @@ export function AcquisitionFilterBar({
   value,
   onChange,
   planHubId,
+  originalsOnly = false,
   hubRegionName,
   counts,
   canInvent,
@@ -174,7 +183,15 @@ export function AcquisitionFilterBar({
   const chips = (
     draft: AcquisitionPickerFilters,
     set: (next: AcquisitionPickerFilters) => void
-  ) => <SourceChips value={draft} onChange={set} counts={counts} canInvent={canInvent} />;
+  ) => (
+    <SourceChips
+      value={draft}
+      onChange={set}
+      counts={counts}
+      canInvent={canInvent}
+      originalsOnly={originalsOnly}
+    />
+  );
   const field = (label: string, control: ReactNode) => (
     <FilterField label={label} captionInline>
       {control}
@@ -184,7 +201,7 @@ export function AcquisitionFilterBar({
     <FilterBar
       value={value}
       onChange={onChange}
-      active={activeFilters(value, planHubId, canInvent, t)}
+      active={activeFilters(value, planHubId, canInvent, originalsOnly, t)}
       resultCount={resultCount}
       triggerSize="sm"
       inline={chips}
@@ -198,20 +215,21 @@ export function AcquisitionFilterBar({
       {(draft, set, surface) => (
         <>
           {surface === 'sheet' && field(t('industry.bpAcqSourceLabel'), chips(draft, set))}
-          {field(
-            t('industry.bpAcqTypeLabel'),
-            <SegmentedControl
-              size="sm"
-              label={t('industry.bpAcqTypeLabel')}
-              value={draft.type}
-              onChange={(type) => set({ ...draft, type })}
-              options={[
-                { value: 'all', label: t('industry.bpAcqTypeAll') },
-                { value: 'copy', label: t('industry.bpAcqTypeCopy') },
-                { value: 'original', label: t('industry.bpAcqTypeOriginal') },
-              ]}
-            />
-          )}
+          {!originalsOnly &&
+            field(
+              t('industry.bpAcqTypeLabel'),
+              <SegmentedControl
+                size="sm"
+                label={t('industry.bpAcqTypeLabel')}
+                value={draft.type}
+                onChange={(type) => set({ ...draft, type })}
+                options={[
+                  { value: 'all', label: t('industry.bpAcqTypeAll') },
+                  { value: 'copy', label: t('industry.bpAcqTypeCopy') },
+                  { value: 'original', label: t('industry.bpAcqTypeOriginal') },
+                ]}
+              />
+            )}
           {field(
             t('industry.bpAcqMinMe'),
             <SegmentedControl
@@ -244,49 +262,51 @@ export function AcquisitionFilterBar({
               <JumpRangeNote status={rangeStatus} />
             </div>
           )}
-          {field(
-            t('industry.bpAcqHubLabel'),
-            <Select
-              value={draft.hubId}
-              onValueChange={(id) => set({ ...draft, hubId: id as TradeHub['id'] })}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={t('industry.bpAcqHubLabel')}
-                className="w-56"
-                active={draft.hubId !== planHubId}
+          {!originalsOnly &&
+            field(
+              t('industry.bpAcqHubLabel'),
+              <Select
+                value={draft.hubId}
+                onValueChange={(id) => set({ ...draft, hubId: id as TradeHub['id'] })}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TRADE_HUBS.map((hub) => (
-                  <SelectItem key={hub.id} value={hub.id}>
-                    {hub.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
-          {field(
-            t('industry.bpAcqContractRegion'),
-            <Select
-              value={draft.contractScope}
-              onValueChange={(scope) => set({ ...draft, contractScope: scope as ContractScope })}
-            >
-              <SelectTrigger
-                size="sm"
-                aria-label={t('industry.bpAcqContractRegion')}
-                className="w-44"
-                active={draft.contractScope === 'all'}
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t('industry.bpAcqHubLabel')}
+                  className="w-56"
+                  active={draft.hubId !== planHubId}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TRADE_HUBS.map((hub) => (
+                    <SelectItem key={hub.id} value={hub.id}>
+                      {hub.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          {!originalsOnly &&
+            field(
+              t('industry.bpAcqContractRegion'),
+              <Select
+                value={draft.contractScope}
+                onValueChange={(scope) => set({ ...draft, contractScope: scope as ContractScope })}
               >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="hub">{hubRegionName}</SelectItem>
-                <SelectItem value="all">{t('industry.bpAcqAllRegions')}</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
+                <SelectTrigger
+                  size="sm"
+                  aria-label={t('industry.bpAcqContractRegion')}
+                  className="w-44"
+                  active={draft.contractScope === 'all'}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="hub">{hubRegionName}</SelectItem>
+                  <SelectItem value="all">{t('industry.bpAcqAllRegions')}</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           <FilterField label={t('industry.bpAcqHideBlocked')} stretch={false} hideCaption>
             <FilterChip
               label={t('industry.bpAcqHideBlocked')}

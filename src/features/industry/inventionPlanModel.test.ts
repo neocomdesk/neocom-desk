@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CharacterBlueprint as InventionOwned } from '@/esi/endpoints';
 import type { InventionPlanSettings } from '@/db';
 import type { SkillLevels } from '@/engine/industry/types';
 import { chanceOfAtLeast } from '@/engine/industry/invention';
@@ -400,5 +401,92 @@ describe('inventionCostIndexMissing', () => {
 
   it('is not missing before the market loads or for a blueprint that cannot be invented', () => {
     expect(inventionCostIndexMissing(null, true)).toBe(false);
+  });
+});
+
+describe('inventionPlanModel — where the T1 comes from', () => {
+  const pickedOriginal = {
+    ...plan(),
+    materialSourcing: {
+      [T1_BP]: {
+        acquisitionTierOverride: { me: 0, te: 0, original: true },
+        overridePrice: 2_000_000,
+      },
+    },
+  };
+
+  it('reports an original picked to buy, with its price', () => {
+    const model = inventionPlanModel(input({ plan: pickedOriginal, ownedBlueprints: [] }))!;
+    expect(model.pickedOriginal).toEqual({ price: 2_000_000 });
+    expect(inventionPlanModel(input({ ownedBlueprints: [] }))!.pickedOriginal).toBeNull();
+  });
+
+  it('counts a bought copy’s price per attempt when copies are bought', () => {
+    const bought = plan({ copyFirst: false });
+    const free = inventionPlanModel(input({ plan: bought, ownedBlueprints: [] }))!;
+    const priced = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [] })
+    )!;
+    expect(priced.costs.perAttempt).toBeCloseTo(free.costs.perAttempt! + 20_000, 2);
+    expect(priced.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: 20_000 });
+    expect(free.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: null });
+  });
+
+  it('charges the copy job, not a copy price, when copying first', () => {
+    const copying = inventionPlanModel(input({ t1CopyPricePerRun: 20_000 }))!;
+    expect(copying.jobs[0]).toMatchObject({ kind: 'copy', feeEach: copying.copyJobFeeEach });
+  });
+});
+
+describe('inventionPlanModel — copies already owned', () => {
+  const bought = plan({ copyFirst: false });
+  const copy = (runs: number) => ({ type_id: T1_BP, runs }) as InventionOwned;
+
+  it('buys nothing when owned copy runs cover every attempt', () => {
+    const model = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(100_000)] })
+    )!;
+    expect(model.jobs.map((job) => job.kind)).toEqual(['invention']);
+  });
+
+  it('charges only the attempts they do not cover', () => {
+    const model = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(1)] })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copyPurchase', count: model.attempts - 1 });
+    const covered = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(100_000)] })
+    )!;
+    expect(model.costs.perAttempt).toBeCloseTo(
+      covered.costs.perAttempt! + (20_000 * (model.attempts - 1)) / model.attempts,
+      2
+    );
+  });
+
+  it('copies from a picked original rather than buying copies', () => {
+    const model = inventionPlanModel(
+      input({
+        plan: {
+          ...bought,
+          materialSourcing: {
+            [T1_BP]: { acquisitionTierOverride: { me: 0, te: 0, original: true } },
+          },
+        },
+        t1CopyPricePerRun: 20_000,
+        ownedBlueprints: [],
+      })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copy' });
+    expect(model.copyFirst).toBe(true);
+  });
+});
+
+describe('inventionPlanModel — a copy with no price', () => {
+  it('leaves the amount to spend unknown rather than counting the copy as free', () => {
+    const model = inventionPlanModel(
+      input({ plan: plan({ copyFirst: false }), ownedBlueprints: [] })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copyPurchase', fee: null });
+    expect(model.costs.toSpend).toBeNull();
   });
 });
