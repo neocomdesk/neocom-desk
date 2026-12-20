@@ -22,3 +22,5 @@ _Recorded 2026-12-20._
 - **A pilot can turn off each kind of DM,** tax reminders included. The Late notice still goes by EVE mail.
 - **Channels and features are configured in the app.** The bot offers only the install link and the Link button.
 - **One hosted bot serves every corporation.** Self-hosting is not supported.
+- **A server is connected with a code, not a Discord sign-in.** A Director starts it in the app (the app shows a code for 15 minutes), adds the bot, and a server manager runs `/neocomdesk connect` with the code. Discord signs that command, so it proves the server and that the caller has Manage Server. One corporation per server and one server per corporation.
+- **Bot commands are registered by `scripts/register-discord-commands.mjs`,** fed the `DISCORD_APPS` secret on stdin, whenever the command definitions change.

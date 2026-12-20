@@ -1,0 +1,257 @@
+import { HttpsError } from 'firebase-functions/v2/https';
+import { afterAll, beforeEach, expect, it } from 'vitest';
+import type { Caller } from './actorAuth.js';
+import { parseBookCall } from './corpTaxBook.js';
+import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
+import { connectDiscordGuild } from './discordInstallStore.js';
+import {
+  DISCORD_CLAIM_TTL_MS,
+  getDiscordInstall,
+  listDiscordGuild,
+  removeDiscordInstall,
+  saveDiscordInstall,
+  startDiscordInstall,
+  type DiscordInstallDeps,
+} from './discordInstallStore.js';
+import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
+
+const CORP = 98000001;
+const OTHER_CORP = 98000002;
+const APP = { id: '1584309525375094886', publicKey: 'k', botToken: 't' };
+const GUILD = '900000000000000001';
+const USER = '700000000000000001';
+const T0 = Date.parse('2026-12-20T12:00:00Z');
+
+let now = T0;
+const identities = new Map<number, CorpIdentity>();
+const calls: string[] = [];
+
+const deps = (): DiscordInstallDeps => ({
+  db,
+  now: () => now,
+  verifyToken: async (token) => {
+    const id = Number(/^tok-(\d+)$/.exec(token)?.[1]);
+    return {
+      characterId: id,
+      ownerHash: `h${id}`,
+      name: `Pilot ${id}`,
+      scopes: [ROLES_SCOPE],
+      clientId: 'c',
+    };
+  },
+  readIdentity: async (id) => {
+    const identity = identities.get(id);
+    if (!identity) throw new Error('no identity');
+    return identity;
+  },
+  lookupCorporation: async (id) => identities.get(id)?.corporationId ?? 0,
+  apps: [APP],
+  rest: async (_app, method, path) => {
+    calls.push(`${method} ${path}`);
+    if (path.endsWith('/channels')) {
+      return [
+        { id: '800000000000000001', name: 'officers', type: 0, position: 1 },
+        { id: '800000000000000002', name: 'voice', type: 2, position: 0 },
+      ];
+    }
+    if (path.endsWith('/roles')) {
+      return [
+        { id: GUILD, name: '@everyone', position: 0 },
+        { id: '600000000000000001', name: 'Corp', position: 2 },
+        { id: '600000000000000002', name: 'Bot', managed: true, position: 3 },
+      ];
+    }
+    return null;
+  },
+});
+
+const DIRECTOR = 2;
+const ACCOUNTANT = 3;
+const who = (id: number): Caller => ({ uid: `char:${id}`, ownerHash: `h${id}` });
+const call = (id: number, corporationId = CORP) =>
+  parseBookCall({ corporationId, accessToken: `tok-${id}` });
+
+async function reason(promise: Promise<unknown>): Promise<string> {
+  try {
+    await promise;
+  } catch (err) {
+    expect(err).toBeInstanceOf(HttpsError);
+    return String(((err as HttpsError).details as { reason?: string } | undefined)?.reason);
+  }
+  throw new Error('expected the call to fail');
+}
+
+async function connected() {
+  const started = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+  await connectDiscordGuild(deps(), {
+    code: started.code,
+    guildId: GUILD,
+    applicationId: APP.id,
+    discordUserId: USER,
+  });
+}
+
+emulatorSuite('Discord install (emulator)', () => {
+  afterAll(clearEmulator);
+  beforeEach(async () => {
+    await clearEmulator();
+    now = T0;
+    calls.length = 0;
+    identities.clear();
+    identities.set(DIRECTOR, { corporationId: CORP, ceoId: 1, roles: ['Director'] });
+    identities.set(ACCOUNTANT, { corporationId: CORP, ceoId: 1, roles: ['Accountant'] });
+  });
+
+  it('starts only for a Director and for a known application', async () => {
+    expect(
+      await reason(startDiscordInstall(deps(), who(ACCOUNTANT), call(ACCOUNTANT), APP.id))
+    ).toBe('role-required');
+    await expect(
+      startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), 'nope')
+    ).rejects.toThrow();
+    const started = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    expect(started.code).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
+    expect(started.expiresAt).toBe(T0 + DISCORD_CLAIM_TTL_MS);
+    expect(started.installUrl).toContain(`client_id=${APP.id}`);
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).pending?.code).toBe(
+      started.code
+    );
+  });
+
+  it('keeps one live code per corporation', async () => {
+    const first = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    const second = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    const result = await connectDiscordGuild(deps(), {
+      code: first.code,
+      guildId: GUILD,
+      applicationId: APP.id,
+      discordUserId: USER,
+    });
+    expect(result.status).toBe('bad-code');
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).pending?.code).toBe(
+      second.code
+    );
+  });
+
+  it('connects once, creates the install and the guild index, and spends the code', async () => {
+    const started = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    const input = {
+      code: started.code.toLowerCase(),
+      guildId: GUILD,
+      applicationId: APP.id,
+      discordUserId: USER,
+    };
+    expect(await connectDiscordGuild(deps(), input)).toEqual({
+      status: 'connected',
+      corporationId: CORP,
+    });
+    const view = await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect(view.pending).toBeNull();
+    expect(view.install).toMatchObject({
+      guildId: GUILD,
+      corporationId: CORP,
+      applicationId: APP.id,
+      connectedByDiscordUserId: USER,
+      startedBy: { characterId: DIRECTOR },
+      features: { vettingInvite: true, popOre: false },
+    });
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).data()).toMatchObject({
+      corporationId: CORP,
+    });
+    expect((await connectDiscordGuild(deps(), input)).status).toBe('bad-code');
+  });
+
+  it('refuses an expired code, another bot’s code, a taken server and a taken corporation', async () => {
+    const stale = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    now += DISCORD_CLAIM_TTL_MS;
+    expect(
+      (
+        await connectDiscordGuild(deps(), {
+          code: stale.code,
+          guildId: GUILD,
+          applicationId: APP.id,
+          discordUserId: USER,
+        })
+      ).status
+    ).toBe('expired');
+
+    const fresh = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    expect(
+      (
+        await connectDiscordGuild(deps(), {
+          code: fresh.code,
+          guildId: GUILD,
+          applicationId: 'other',
+          discordUserId: USER,
+        })
+      ).status
+    ).toBe('wrong-app');
+
+    await connected();
+    identities.set(9, { corporationId: OTHER_CORP, ceoId: 9, roles: [] });
+    const another = await startDiscordInstall(deps(), who(9), call(9, OTHER_CORP), APP.id);
+    expect(
+      (
+        await connectDiscordGuild(deps(), {
+          code: another.code,
+          guildId: GUILD,
+          applicationId: APP.id,
+          discordUserId: USER,
+        })
+      ).status
+    ).toBe('guild-taken');
+
+    const again = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    expect(
+      (
+        await connectDiscordGuild(deps(), {
+          code: again.code,
+          guildId: '900000000000000002',
+          applicationId: APP.id,
+          discordUserId: USER,
+        })
+      ).status
+    ).toBe('corporation-taken');
+  });
+
+  it('lists only text channels and unmanaged roles, and saves only ids from the server', async () => {
+    await connected();
+    const guild = await listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect(guild.channels).toEqual([{ id: '800000000000000001', name: 'officers' }]);
+    expect(guild.roles).toEqual([{ id: '600000000000000001', name: 'Corp' }]);
+
+    const saved = await saveDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), {
+      channels: { officer: '800000000000000001' },
+      roles: { corpMember: '600000000000000001' },
+      features: { popOre: true },
+    });
+    expect(saved.channels).toEqual({ officer: '800000000000000001' });
+    expect(saved.features).toEqual({ vettingInvite: true, popOre: true });
+
+    expect(
+      await reason(
+        saveDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), {
+          channels: { pops: '800000000000000099' },
+        })
+      )
+    ).toBe('not-in-server');
+    expect(
+      await reason(
+        saveDiscordInstall(deps(), who(ACCOUNTANT), call(ACCOUNTANT), {
+          features: { popOre: false },
+        })
+      )
+    ).toBe('role-required');
+  });
+
+  it('removes the install and the guild index and has the bot leave', async () => {
+    await connected();
+    await removeDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).exists).toBe(false);
+    expect(calls).toContain(`DELETE /users/@me/guilds/${GUILD}`);
+    expect(await reason(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR)))).toBe(
+      'no-install'
+    );
+  });
+});
