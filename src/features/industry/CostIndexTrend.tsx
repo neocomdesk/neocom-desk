@@ -7,12 +7,11 @@ import type { IndustryActivity } from '@/engine/industry/types';
 import { ChartHover } from '@/features/overview/widgets/charts/ChartHover';
 import { areaCoords } from '@/features/overview/widgets/charts/geometry';
 import { CHART_COLOR } from '@/features/overview/widgets/charts/palette';
-import { shortStructureName } from '@/features/corp/structures/structureRows';
 import { costIndexTrend, esiActivityName } from './costIndexHistory';
 import { useCostIndexHistory } from './costIndexHistoryRead';
 import { formatDateWithYear } from '@/lib/formatDateTick';
 import { formatCostIndex } from './format';
-import { UnknownTaxMark } from './UnknownTaxMark';
+import { PilotStructureLine } from './PilotStructureLine';
 import { useCheaperNearbySystems } from './useCheaperNearbySystems';
 
 const CHART_HEIGHT = 56;
@@ -124,12 +123,7 @@ function CheaperNearby({
           <SecurityStatus security={row.security} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-text">{row.name}</span>
-            {row.structure && (
-              <span className="flex items-center gap-1 text-text-dim">
-                <span className="truncate">{shortStructureName(row.structure.name)}</span>
-                <UnknownTaxMark />
-              </span>
-            )}
+            {row.structure && <PilotStructureLine name={row.structure.name} />}
           </span>
           <span className="text-text-dim">
             {t('industry.costIndexTrend.jumps', { count: row.jumps })}

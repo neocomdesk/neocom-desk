@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { EMPTY_RIG_FIT } from '@/engine/industry/types';
-import { securityBand } from '@/engine/securityStatus';
 import { formatIsk } from '@/lib/isk';
 import { textActionClassName } from '@/components/ui/textActionClassName';
 import { shortStructureName } from '@/features/corp/structures/structureRows';
 import { formatCostIndex } from './format';
-import { pilotStructurePatch } from './buildLocationPatch';
-import { clearedBuildLocation, type PlanPatch } from './planPatch';
+import { cheaperNearbyPatch } from './buildLocationPatch';
+import type { PlanPatch } from './planPatch';
 import { UnknownTaxMark } from './UnknownTaxMark';
 import type { useCheaperNearbySystems } from './useCheaperNearbySystems';
 
@@ -18,6 +16,7 @@ interface CheaperNearbyLineProps {
 
 export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyLineProps) {
   const { t } = useTranslation();
+  const patch = cheaperNearbyPatch(cheapest);
   return (
     <>
       {t(
@@ -37,28 +36,15 @@ export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyL
           <UnknownTaxMark />{' '}
         </>
       )}
-      <button
-        type="button"
-        className={textActionClassName('inline-flex')}
-        onClick={() =>
-          movePlan({
-            buildSystemId: cheapest.id,
-            buildSystemName: cheapest.name,
-            ...clearedBuildLocation,
-            security: securityBand(cheapest.security),
-            ...(cheapest.structure ? pilotStructurePatch(cheapest.structure) : {}),
-            ...(cheapest.npcStation
-              ? {
-                  facility: 'npcStation' as const,
-                  rigFit: EMPTY_RIG_FIT,
-                  facilityTaxPct: undefined,
-                }
-              : {}),
-          })
-        }
-      >
-        {t('industry.ledger.buildThere')}
-      </button>
+      {patch && (
+        <button
+          type="button"
+          className={textActionClassName('inline-flex')}
+          onClick={() => movePlan(patch)}
+        >
+          {t('industry.ledger.buildThere')}
+        </button>
+      )}
     </>
   );
 }

@@ -1,11 +1,9 @@
-import {
-  EMPTY_RIG_FIT,
-  FACILITY_KIND_BY_STRUCTURE_TYPE_ID,
-  FACILITY_PRESETS,
-} from '@/engine/industry/types';
+import { EMPTY_RIG_FIT, FACILITY_PRESETS } from '@/engine/industry/types';
+import { securityBand } from '@/engine/securityStatus';
 import type { BuildPlanRecord } from '@/db';
 import type { BuildLocationOption } from './buildLocations';
-import type { PilotStructure } from './pilotStructures';
+import { manufacturingPresetOf } from './pilotStructurePreset';
+import type { NearbyCostIndex } from './useCheaperNearbySystems';
 import { clearedBuildLocation, type PlanPatch } from './planPatch';
 
 type BuildLocationPatch = Pick<
@@ -28,24 +26,26 @@ export function buildLocationPatch(option: BuildLocationOption): BuildLocationPa
   };
 }
 
-export function pilotStructurePatch(structure: PilotStructure): PlanPatch {
-  const kind =
-    structure.typeId === undefined
-      ? undefined
-      : FACILITY_KIND_BY_STRUCTURE_TYPE_ID[structure.typeId];
-  const facility = kind && FACILITY_PRESETS[kind].activity === 'manufacturing' ? kind : undefined;
-  return {
+export function cheaperNearbyPatch(row: NearbyCostIndex): PlanPatch | null {
+  const moved: PlanPatch = {
+    buildSystemId: row.id,
+    buildSystemName: row.name,
     ...clearedBuildLocation,
-    ...(facility
-      ? {
-          facility,
-          buildLocationId: structure.structureId,
-          buildLocationName: structure.name,
-        }
-      : {}),
-    rigFit: EMPTY_RIG_FIT,
-    facilityTaxPct: undefined,
+    security: securityBand(row.security),
   };
+  const fresh: PlanPatch = { rigFit: EMPTY_RIG_FIT, facilityTaxPct: undefined };
+  if (row.structure) {
+    const facility = manufacturingPresetOf(row.structure.typeId);
+    if (!facility) return null;
+    return {
+      ...moved,
+      ...fresh,
+      facility,
+      buildLocationId: row.structure.structureId,
+      buildLocationName: row.structure.name,
+    };
+  }
+  return row.npcStation ? { ...moved, ...fresh, facility: 'npcStation' } : moved;
 }
 
 type ReactionBuildLocationPatch = Pick<

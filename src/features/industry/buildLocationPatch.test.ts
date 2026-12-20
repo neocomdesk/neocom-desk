@@ -3,7 +3,7 @@ import { FACILITY_PRESETS } from '@/engine/industry/types';
 import { jobFee } from '@/engine/industry/jobCost';
 import {
   buildLocationPatch,
-  pilotStructurePatch,
+  cheaperNearbyPatch,
   reactionBuildLocationPatch,
 } from './buildLocationPatch';
 import type { BuildLocationOption } from './buildLocations';
@@ -93,21 +93,29 @@ describe('reactionBuildLocationPatch (issue #698)', () => {
   });
 });
 
-describe('pilotStructurePatch', () => {
-  const structure = { structureId: 1_000_000_000_001, name: 'Alpha - Forge', typeId: 35825 };
+describe('cheaperNearbyPatch', () => {
+  const row = {
+    id: 2,
+    name: 'Alpha',
+    security: 0.4,
+    jumps: 2,
+    index: 0.01,
+    npcStation: false,
+    structure: { structureId: 1_000_000_000_001, name: 'Alpha - Forge', typeId: 35825 },
+  };
 
   it('moves the plan into a known engineering complex without a facility tax', () => {
-    expect(pilotStructurePatch(structure)).toMatchObject({
+    expect(cheaperNearbyPatch(row)).toMatchObject({
+      buildSystemId: 2,
       facility: 'raitaru',
-      buildLocationId: structure.structureId,
+      buildLocationId: row.structure.structureId,
       facilityTaxPct: undefined,
     });
   });
 
-  it('leaves the facility alone for a hull with no manufacturing preset', () => {
-    const patch = pilotStructurePatch({ ...structure, typeId: 35835 });
-    expect(patch).not.toHaveProperty('facility');
-    expect(patch.buildLocationId).toBeUndefined();
-    expect(patch.facilityTaxPct).toBeUndefined();
+  it('offers no move into a hull with no manufacturing preset', () => {
+    expect(
+      cheaperNearbyPatch({ ...row, structure: { ...row.structure, typeId: 35835 } })
+    ).toBeNull();
   });
 });

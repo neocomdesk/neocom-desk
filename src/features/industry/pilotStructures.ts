@@ -6,6 +6,7 @@ import { loadStructureInfo } from '@/features/character/structures';
 import { loadCorporationStructures } from '@/features/corp/boardData';
 import { accountCorpReaders } from '@/features/corp/corpReadAccess';
 import { KEYS as JOB_KEYS } from './jobs';
+import { manufacturingPresetOf } from './pilotStructurePreset';
 
 export interface PilotStructure {
   structureId: number;
@@ -30,9 +31,11 @@ async function readOwnJobs(): Promise<(IndustryJob & { characterId: number })[]>
 async function loadCorpStructures(): Promise<CorporationStructure[]> {
   const readers = await accountCorpReaders('canReadStructures');
   const results = await Promise.all(
-    [...readers].map(([corporationId, reader]) => loadCorporationStructures(reader, corporationId))
+    [...readers].map(([corporationId, reader]) =>
+      loadCorporationStructures(reader, corporationId).catch(() => null)
+    )
   );
-  return results.flatMap((result) => result.cached?.data ?? []);
+  return results.flatMap((result) => result?.cached?.data ?? []);
 }
 
 export async function loadPilotStructures(): Promise<Map<number, PilotStructure>> {
@@ -58,7 +61,8 @@ export async function loadPilotStructures(): Promise<Map<number, PilotStructure>
     })
   );
   const bySystem = new Map<number, PilotStructure>();
-  for (const found of resolved) {
+  const movable = (typeId: number | undefined) => (manufacturingPresetOf(typeId) ? 0 : 1);
+  for (const found of resolved.sort((a, b) => movable(a?.typeId) - movable(b?.typeId))) {
     if (!found || bySystem.has(found.systemId)) continue;
     const { systemId, ...structure } = found;
     bySystem.set(systemId, structure);
