@@ -40,7 +40,8 @@ function sample(preview: () => Promise<typeof PREVIEW>): DiscordLinkBackend {
 }
 
 interface StoryProps {
-  view: 'confirm' | 'signedOut' | 'expired' | 'linked' | 'linkedOutsider' | 'settings';
+  view:
+    'confirm' | 'oneCharacter' | 'signedOut' | 'expired' | 'linked' | 'linkedOutsider' | 'settings';
 }
 
 const CORP: DiscordLinkResult = {
@@ -86,7 +87,13 @@ function DiscordLinkStory({ view }: StoryProps) {
       ) : (
         <DiscordLinkPage
           token={`story-${view}`}
-          characters={view === 'signedOut' ? [] : CHARACTERS}
+          characters={
+            view === 'signedOut'
+              ? []
+              : view === 'oneCharacter'
+                ? CHARACTERS.slice(0, 1)
+                : CHARACTERS
+          }
           signingIn={false}
           onSignIn={() => undefined}
         />
@@ -106,6 +113,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Confirm: Story = {};
+export const OneCharacter: Story = { args: { view: 'oneCharacter' } };
 export const SignedOut: Story = { args: { view: 'signedOut' } };
 export const Expired: Story = { args: { view: 'expired' } };
 export const Linked: Story = { args: { view: 'linked' } };
