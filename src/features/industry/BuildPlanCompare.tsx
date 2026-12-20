@@ -41,6 +41,7 @@ import {
   COMPARE_DEFAULT_COLUMNS,
   HUB_BOOK_COLUMN_IDS,
   HUB_COLUMN_IDS,
+  savingVsBuying,
   PLAN_HUB,
   useCompareHub,
   useVisibleCompareColumns,
@@ -171,6 +172,13 @@ export function BuildPlanCompare({
     return counts ? pick(counts) : undefined;
   };
 
+  const savingNote = (saving: number, buyCost: number | null | undefined) =>
+    buyCost != null && buyCost > 0
+      ? t(saving >= 0 ? 'industry.compareBelowBuyPrice' : 'industry.compareAboveBuyPrice', {
+          percent: formatPercent((Math.abs(saving) / buyCost) * 100),
+        })
+      : undefined;
+
   const columns: DataTableColumn<ComparedBuildRow>[] = [
     {
       id: 'plan',
@@ -264,6 +272,39 @@ export function BuildPlanCompare({
         ),
     },
     {
+      id: 'buyCost',
+      header: t('industry.compareBuyCost'),
+      align: 'right',
+      className: 'tabular-nums',
+      sortValue: (row) => row.result?.buyCost ?? undefined,
+      render: (row) =>
+        numericCell(
+          row,
+          row.result?.buyCost ?? null,
+          (v) => <IskAmount value={v} decimals={0} />,
+          unknown
+        ),
+    },
+    {
+      id: 'savesVsBuying',
+      header: t('industry.compareSavesVsBuying'),
+      headerTooltip: t('industry.compareSavesVsBuyingHint'),
+      align: 'right',
+      className: 'tabular-nums',
+      sortValue: (row) => savingVsBuying(row) ?? undefined,
+      cellClassName: (row) => {
+        const saving = savingVsBuying(row);
+        return saving === null ? undefined : iskToneClass(saving);
+      },
+      render: (row) =>
+        numericCell(
+          row,
+          savingVsBuying(row),
+          (v) => <IskAmount value={v} decimals={0} note={savingNote(v, row.result?.buyCost)} />,
+          unknown
+        ),
+    },
+    {
       id: 'revenue',
       header: t('industry.revenue'),
       align: 'right',
@@ -325,20 +366,6 @@ export function BuildPlanCompare({
         numericCell(
           row,
           row.result?.breakEvenPrice ?? null,
-          (v) => <IskAmount value={v} decimals={0} />,
-          unknown
-        ),
-    },
-    {
-      id: 'buyCost',
-      header: t('industry.compareBuyCost'),
-      align: 'right',
-      className: 'tabular-nums',
-      sortValue: (row) => row.result?.buyCost ?? undefined,
-      render: (row) =>
-        numericCell(
-          row,
-          row.result?.buyCost ?? null,
           (v) => <IskAmount value={v} decimals={0} />,
           unknown
         ),

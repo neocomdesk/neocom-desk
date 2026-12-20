@@ -17,12 +17,13 @@ const HEADERS = [
   'industry.materialCost',
   'industry.jobFee',
   'industry.totalCost',
+  'industry.compareBuyCost',
+  'industry.compareSavesVsBuying',
   'industry.revenue',
   'industry.profit',
   'industry.csvMarginPct',
   'industry.iskPerHour',
   'industry.breakEvenPrice',
-  'industry.compareBuyCost',
   'industry.compareHubOrdersPerDay',
   'industry.compareHubBuyOrders',
   'industry.compareHubSellOrders',
@@ -63,12 +64,13 @@ describe('buildPlanCompareCsvColumns', () => {
       900_000,
       100_000,
       1_000_000,
+      950_000,
+      -50_000,
       1_250_000.5,
       250_000.5,
       20,
       250_000.5,
       80_000,
-      950_000,
       null,
       null,
       null,
@@ -88,11 +90,16 @@ describe('buildPlanCompareCsvColumns', () => {
       iskPerHour: null,
       breakEvenPrice: null,
     });
-    expect(columns.slice(8, 12).map((c) => c.value(unpriced))).toEqual([null, null, null, null]);
+    expect(columns.slice(10, 14).map((c) => c.value(unpriced))).toEqual([null, null, null, null]);
     const failed = row(null, { error: 'boom' });
-    expect(columns.slice(3, 13).map((c) => c.value(failed))).toEqual(Array(10).fill(null));
+    expect(columns.slice(3, 14).map((c) => c.value(failed))).toEqual(Array(11).fill(null));
     const loading = row({ seconds: 60, totalCost: 5 }, { loading: true });
     expect(columns[3].value(loading)).toBeNull();
+  });
+
+  it('exports no saving for an unpriceable row, whose total cost is understated', () => {
+    const saving = columns[HEADERS.indexOf('industry.compareSavesVsBuying')]!;
+    expect(saving.value(row({ totalCost: 5, buyCost: 100, unpriceable: true }))).toBeNull();
   });
 });
 
@@ -104,7 +111,7 @@ describe('buildPlanCompareCsvColumns with hub counts and a reason', () => {
       unresolvedReason: () => 'no price',
     });
     const values = columns.map((c) => c.value(row(null, { error: 'boom' })));
-    expect(values.slice(13)).toEqual([9, 28, 44, 1, 2, 'no price']);
+    expect(values.slice(14)).toEqual([9, 28, 44, 1, 2, 'no price']);
   });
 
   it('leaves the reason blank while the row is still loading', () => {

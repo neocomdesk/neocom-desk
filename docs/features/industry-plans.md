@@ -157,8 +157,10 @@ dnd-kit `DndContext` (`BuildPlanList.tsx:953`): PointerSensor distance 4, `touch
 Not a route: replaces the list in `Industry.tsx:626` while `comparing`. Panel "Compare" with `TableActionsMenu` (CSV, surface `build-plan-compare`) and Done.
 
 - Prices each plan independently via `useComparedBuildResults` (own blueprint/ME/TE/facility/hub/snapshot, one batched `loadMarketSnapshots`, same `resolveBuildPlan` as the plan page).
-- Columns (all sortable): Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Total cost, Profit (tone), Margin, ISK/h, Break-even price. `responsive="table"` (scrolls sideways on phone, plan pinned). Default sort plan asc. "…" while loading, "—" when unknown.
-- CSV columns `buildPlanCompareCsv.ts`: plan, product, runs, time seconds, total cost, profit, margin %, ISK/h, break-even.
+- Columns (all sortable), in order: Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Material cost, Job fee, Total cost, Cost to buy (the plan's **Sale price** when set), Saves vs buying, Revenue, Profit (tone), Margin, ISK/h, Break-even price, Orders per day, hub buy/sell orders and units. Default: Product, Runs, Time, Total cost, Cost to buy, Saves vs buying, Profit, Margin, ISK/h, Break-even price, Orders per day, Buy orders. The column picker's choice is saved per device; a saved choice is kept as is.
+- Saves vs buying = Cost to buy minus Total cost (tone by sign; tooltip on the header explains it, on the cell gives the gap as a percent of the buy price). Unknown when loading, unresolved, unpriceable or with no buy price. It is the **Acquisition Verdict**'s gap, so no sales tax or broker fee.
+- Desktop is a table (scrolls sideways, plan pinned); phone is `CompareMatrix` (plans as columns, metrics as rows). Default sort plan asc. "…" while loading, "—" when unknown.
+- CSV columns `buildPlanCompareCsv.ts`: plan, then every compare column above whatever the picker shows, then the unresolved reason.
 - Shows `AssumesBaseStandingsNote`. Opportunities-seeded compare uses ordinary plans created by `planForOpportunityCandidate`.
 
 ## 4. Fit Import (`FitImportDialog.tsx`, `fitImport.ts`, `engine/import/fitToBuildPlans.ts`)
