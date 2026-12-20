@@ -1,0 +1,108 @@
+import { generateKeyPairSync, sign } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  InteractionType,
+  ResponseType,
+  answerInteraction,
+  type InteractionHandlers,
+} from './discordInteractions.js';
+
+const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+const der = publicKey.export({ format: 'der', type: 'spki' });
+const APP = {
+  id: '111',
+  publicKey: der.subarray(der.length - 32).toString('hex'),
+  botToken: 'bot',
+};
+
+function request(interaction: unknown, overrides: { signature?: string; timestamp?: string } = {}) {
+  const rawBody = JSON.stringify(interaction);
+  const timestamp = overrides.timestamp ?? '1700000000';
+  return {
+    rawBody,
+    signature:
+      overrides.signature ??
+      sign(null, Buffer.from(timestamp + rawBody), privateKey).toString('hex'),
+    timestamp,
+  };
+}
+
+const ping = { type: InteractionType.Ping, application_id: '111' };
+
+describe('answerInteraction', () => {
+  it('answers a signed PING with PONG', async () => {
+    const res = await answerInteraction(request(ping), [APP], {});
+    expect(res).toEqual({ status: 200, body: { type: ResponseType.Pong } });
+  });
+
+  it('rejects a bad signature, a missing signature and an unknown application', async () => {
+    const bad = request(ping, { signature: 'ab'.repeat(64) });
+    expect((await answerInteraction(bad, [APP], {})).status).toBe(401);
+    expect(
+      (await answerInteraction({ ...request(ping), signature: undefined }, [APP], {})).status
+    ).toBe(401);
+    const other = request({ ...ping, application_id: '999' });
+    expect((await answerInteraction(other, [APP], {})).status).toBe(401);
+  });
+
+  it('rejects a body that is not JSON even when signed', async () => {
+    const rawBody = 'nope';
+    const sig = sign(null, Buffer.from('1' + rawBody), privateKey).toString('hex');
+    expect(
+      (await answerInteraction({ rawBody, signature: sig, timestamp: '1' }, [APP], {})).status
+    ).toBe(401);
+  });
+
+  it('routes a slash command by name and a component by custom_id prefix', async () => {
+    const handlers: InteractionHandlers = {
+      commands: {
+        tax: vi.fn(async () => ({ type: ResponseType.Message, data: { content: 'tax' } })),
+      },
+      components: {
+        'discord-link': vi.fn(async () => ({
+          type: ResponseType.Message,
+          data: { content: 'link' },
+        })),
+      },
+    };
+    const command = { type: InteractionType.Command, application_id: '111', data: { name: 'tax' } };
+    expect((await answerInteraction(request(command), [APP], handlers)).body).toMatchObject({
+      data: { content: 'tax' },
+    });
+    const component = {
+      type: InteractionType.Component,
+      application_id: '111',
+      data: { custom_id: 'discord-link:abc' },
+    };
+    expect((await answerInteraction(request(component), [APP], handlers)).body).toMatchObject({
+      data: { content: 'link' },
+    });
+  });
+
+  it('tells the user quietly when nothing handles an interaction', async () => {
+    const command = {
+      type: InteractionType.Command,
+      application_id: '111',
+      data: { name: 'nope' },
+    };
+    const res = await answerInteraction(request(command), [APP], {});
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ type: ResponseType.Message, data: { flags: 64 } });
+  });
+
+  it('answers the user, not Discord’s error screen, when a handler throws', async () => {
+    const handlers: InteractionHandlers = {
+      commands: {
+        tax: async () => {
+          throw new Error('boom');
+        },
+      },
+    };
+    const command = { type: InteractionType.Command, application_id: '111', data: { name: 'tax' } };
+    const onError = vi.fn();
+    const res = await answerInteraction(request(command), [APP], handlers, onError);
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ data: { flags: 64 } });
+    expect(onError).toHaveBeenCalledOnce();
+  });
+});

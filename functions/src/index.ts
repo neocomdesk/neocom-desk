@@ -29,6 +29,8 @@ import {
 import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { parseDiscordApps } from './discordApps.js';
+import { answerInteraction } from './discordInteractions.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -1631,6 +1633,24 @@ const shortLinkStore: ShortLinkStore = {
     });
   },
 };
+
+export const discordInteractions = onRequest({ maxInstances: 10 }, async (request, response) => {
+  if (request.method !== 'POST') {
+    response.set('Allow', 'POST').status(405).json({ error: 'use POST' });
+    return;
+  }
+  const answer = await answerInteraction(
+    {
+      rawBody: request.rawBody.toString('utf8'),
+      signature: request.get('x-signature-ed25519'),
+      timestamp: request.get('x-signature-timestamp'),
+    },
+    parseDiscordApps(process.env.DISCORD_APPS),
+    {},
+    (err) => logError('discord interaction failed', err)
+  );
+  response.status(answer.status).json(answer.body);
+});
 
 export const shortStartLink = onRequest(
   { cors: true, maxInstances: 5 },

@@ -1,4 +1,7 @@
-# Short link proxy Worker
+# api.neocomdesk.com Worker
+
+Serves two paths: `/short` (below) and `/discord` (the Discord bot's interactions
+endpoint, see "Discord" at the end).
 
 Puts the `shortStartLink` Firebase function (`functions/src/shortStartLink.ts`)
 behind our own address, `https://api.neocomdesk.com/short`, so the
@@ -52,3 +55,24 @@ curl -i -X POST https://api.neocomdesk.com/short -H 'Content-Type: application/j
 ```
 
 answers `400 {"error":"rate must be a number from 0 to 100"}`.
+
+## Discord
+
+`/discord` passes Discord's POST (the exact body bytes plus `x-signature-ed25519` and
+`x-signature-timestamp`) to the `discordInteractions` function, which checks the signature
+itself. It adds no secret and is not rate limited, because every click in every server
+arrives from Discord's addresses. It gives the function 2.8 s, since Discord wants an
+answer in 3.
+
+One-time setup (Shawn), for the dev and production Discord applications:
+
+1. In the Discord developer portal create two applications. Note each Application ID and
+   Public Key, and from each Bot page a bot token.
+2. In `functions/.env` set `DISCORD_APPS` to a JSON list, one entry per application:
+   `DISCORD_APPS='[{"id":"<application id>","publicKey":"<public key>","botToken":"<bot token>"}]'`
+3. Deploy the function and the Worker:
+   `firebase deploy --only functions:discordInteractions --project neocom-desk`, then
+   `cd workers/short-link-proxy && npx wrangler@4 deploy`.
+4. In each application's General Information, set **Interactions Endpoint URL** to
+   `https://api.neocomdesk.com/discord`. Discord sends a signed PING and only saves the URL
+   if the answer is right.
