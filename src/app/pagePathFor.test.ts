@@ -37,6 +37,10 @@ describe('pagePathFor', () => {
     expect(pagePathFor('/corp-tax-book/verify/abcDEF123_-xyz')).toBe('/*');
   });
 
+  it("never reports a Discord link's signed token", () => {
+    expect(pagePathFor('/discord/link/eyJhIjoxfQ.abcDEF123_-xyz')).toBe('/*');
+  });
+
   it('falls back to a catch-all for anything unmatched', () => {
     expect(pagePathFor('/this-route-does-not-exist')).toBe('/*');
   });

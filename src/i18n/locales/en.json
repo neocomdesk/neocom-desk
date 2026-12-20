@@ -26080,5 +26080,57 @@
       "copy": "Copy Discord ping",
       "copied": "Discord ping copied"
     }
+  },
+  "discord": {
+    "link": {
+      "title": "Link Discord",
+      "loading": "Reading the link",
+      "unavailable": "The link could not be checked. Check your connection and try again.",
+      "panelTitle": "Link {{discordName}}",
+      "intro": "Pick the EVE Character that {{discordName}} is in {{guildName}}. The bot sets your server nickname to that Character and gives you a role. Nothing else from Discord is kept.",
+      "unnamedServer": "your Discord server",
+      "signIn": "Sign in with EVE",
+      "signInHint": "Sign in as the Character you fly. You come back here after.",
+      "pick": "Character",
+      "confirm": "Link {{discordName}} in {{guildName}} to {{character}}?",
+      "action": "Link",
+      "another": "Sign in another Character",
+      "failed": "The link did not go through. Try again in a minute.",
+      "dead": {
+        "bad": "This link is not right",
+        "expired": "This link has expired",
+        "gone": "That Discord server is no longer connected",
+        "hint": "Press Link your character in the Discord server again for a new link."
+      }
+    },
+    "linked": {
+      "title": "Linked",
+      "summary": "Your Discord account in {{guildName}} is now {{character}}.",
+      "role": {
+        "corpMember": "You have the corp member role.",
+        "guestMiner": "You have the Guest Miner role, for pilots who mine at the corporation's refineries.",
+        "public": "You have the Public role."
+      },
+      "renameFailed": "The bot could not change your nickname, so the officers have been told. Your link is kept.",
+      "roleFailed": "The bot could not set your role, so the officers have been told. Your link is kept.",
+      "applyHint": "Want to join the corporation?",
+      "apply": "Apply now",
+      "unlinkHint": "You can unlink at any time in",
+      "settings": "Settings, Characters"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "Loading Discord links",
+      "unavailable": "Your Discord links could not be loaded.",
+      "empty": "No Discord server is linked to this Character. Press Link your character in your corporation's Discord to link one.",
+      "role": {
+        "corpMember": "Corp member",
+        "guestMiner": "Guest Miner",
+        "public": "Public"
+      },
+      "unlink": "Unlink",
+      "unlinkNamed": "Unlink {{guildName}}",
+      "unlinkFailed": "Could not unlink. Try again."
+    }
   }
 }

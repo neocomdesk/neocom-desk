@@ -123,6 +123,7 @@ const LANDING_KEEPING_ROUTES = [
   '/communities/join',
   '/corp-tax-book/verify',
   '/corp-tax-book/remove-now',
+  '/discord/link',
 ];
 
 function forgetStrayLanding(): void {

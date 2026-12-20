@@ -12,6 +12,17 @@ describe('parseDiscordApps', () => {
     expect(parseDiscordApps(raw)).toEqual([{ id: '1', publicKey: 'a', botToken: 't' }]);
   });
 
+  it('keeps an https app address and drops any other', () => {
+    const raw = JSON.stringify([
+      { id: '1', publicKey: 'a', botToken: 't', appUrl: 'https://dev.neocomdesk.com/' },
+      { id: '2', publicKey: 'a', botToken: 't', appUrl: 'http://evil.example' },
+    ]);
+    expect(parseDiscordApps(raw)).toEqual([
+      { id: '1', publicKey: 'a', botToken: 't', appUrl: 'https://dev.neocomdesk.com' },
+      { id: '2', publicKey: 'a', botToken: 't' },
+    ]);
+  });
+
   it('treats a missing or broken value as no apps', () => {
     expect(parseDiscordApps(undefined)).toEqual([]);
     expect(parseDiscordApps('{')).toEqual([]);

@@ -104,6 +104,7 @@ const PublicDscan = lazy(routeChunks.loadPublicDscan);
 const PublicLocal = lazy(routeChunks.loadPublicLocal);
 const SurveyStart = lazy(routeChunks.loadSurveyStart);
 const CorpTaxBookVerify = lazy(routeChunks.loadCorpTaxBookVerify);
+const DiscordLink = lazy(routeChunks.loadDiscordLink);
 const CorpTaxBookRemoveNow = lazy(routeChunks.loadCorpTaxBookRemoveNow);
 const ErrorProbe = lazy(routeChunks.loadErrorProbe);
 
@@ -292,6 +293,7 @@ export function App() {
               <Route path="/share/:shareId" element={<SharedLink />} />
               <Route path="/corp-tax-book/verify/:token" element={<CorpTaxBookVerify />} />
               <Route path="/corp-tax-book/remove-now/:code" element={<CorpTaxBookRemoveNow />} />
+              <Route path="/discord/link/:token" element={<DiscordLink />} />
               <Route path="/error" element={<ErrorProbe />} />
             </SentryRoutes>
           </Suspense>

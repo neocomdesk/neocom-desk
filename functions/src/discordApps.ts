@@ -4,7 +4,10 @@ export interface DiscordApp {
   id: string;
   publicKey: string;
   botToken: string;
+  appUrl?: string;
 }
+
+const APP_URL = /^https:\/\/[a-z0-9.-]+(:[0-9]+)?\/?$/i;
 
 export function parseDiscordApps(raw: string | undefined): DiscordApp[] {
   if (!raw) return [];
@@ -17,10 +20,19 @@ export function parseDiscordApps(raw: string | undefined): DiscordApp[] {
   if (!Array.isArray(parsed)) return [];
   return parsed.flatMap((entry): DiscordApp[] => {
     if (!isPlainRecord(entry)) return [];
-    const { id, publicKey, botToken } = entry;
+    const { id, publicKey, botToken, appUrl } = entry;
     if (typeof id !== 'string' || !id) return [];
     if (typeof publicKey !== 'string' || typeof botToken !== 'string') return [];
-    return [{ id, publicKey, botToken }];
+    return [
+      {
+        id,
+        publicKey,
+        botToken,
+        ...(typeof appUrl === 'string' && APP_URL.test(appUrl)
+          ? { appUrl: appUrl.replace(/\/$/, '') }
+          : {}),
+      },
+    ];
   });
 }
 

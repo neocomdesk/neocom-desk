@@ -1022,6 +1022,33 @@ export async function revokeVettingInvite(
   return overview(deps, call.corporationId, reviewer);
 }
 
+export type LabelledInvite = { status: 'off' } | { status: 'open'; code: string | null };
+
+export async function ensureLabelledVettingInvite(
+  db: Firestore,
+  corporationId: number,
+  input: { label: string; createdBy: { characterId: number; name: string }; now: number }
+): Promise<LabelledInvite> {
+  const ref = settingsRef(db, corporationId);
+  return db.runTransaction(async (tx): Promise<LabelledInvite> => {
+    const settings = readVettingSettings((await tx.get(ref)).data());
+    if (!settings.on) return { status: 'off' };
+    const held = settings.invites.find((invite) => invite.label === input.label);
+    if (held) return { status: 'open', code: held.code };
+    const code = newInviteCode();
+    const out = addVettingInvite(settings, {
+      code,
+      label: input.label,
+      createdBy: input.createdBy,
+      createdAt: input.now,
+      uses: 0,
+    });
+    if (!out.ok) return settings.inviteOnly ? { status: 'off' } : { status: 'open', code: null };
+    tx.set(ref, { invites: out.settings.invites }, { merge: true });
+    return { status: 'open', code };
+  });
+}
+
 function officerReview(snap: { exists: boolean; data(): unknown }): StoredVettingReview {
   const review = snap.data() as StoredVettingReview | undefined;
   if (!snap.exists || !review || review.state === 'draft') {

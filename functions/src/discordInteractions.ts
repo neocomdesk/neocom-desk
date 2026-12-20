@@ -17,7 +17,12 @@ export interface Interaction {
   type: number;
   application_id: string;
   guild_id?: string;
-  member?: { permissions?: string; user?: { id?: string } };
+  channel_id?: string;
+  member?: {
+    permissions?: string;
+    nick?: string | null;
+    user?: { id?: string; username?: string; global_name?: string | null };
+  };
   user?: { id?: string };
   token?: string;
   data?: { name?: string; custom_id?: string; options?: InteractionOption[] };

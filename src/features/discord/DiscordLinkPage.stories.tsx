@@ -1,0 +1,109 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { VettingPublicFrame } from '@/features/corp/vetting/VettingPublicFrame';
+import { Panel } from '@/components/ui';
+import { DiscordLinkPage, LinkedPanel } from './DiscordLinkPage';
+import { DiscordLinksList } from './DiscordLinksPanel';
+import {
+  setDiscordLinkBackend,
+  type DiscordLinkBackend,
+  type DiscordLinkResult,
+} from './discordLinkClient';
+
+const PREVIEW = { discordName: 'Ripley', guildName: 'Halcyon Forge', expiresAt: 0 };
+const CHARACTERS = [
+  { characterId: 90000001, name: 'Arden Kessil' },
+  { characterId: 90000011, name: 'Mira Voskane' },
+  { characterId: 90000012, name: 'Tobin Raske' },
+];
+const dead = (reason: string) => Object.assign(new Error(reason), { details: { reason } });
+
+function sample(preview: () => Promise<typeof PREVIEW>): DiscordLinkBackend {
+  return {
+    preview,
+    link: () => new Promise(() => undefined),
+    listMine: async () => [
+      {
+        guildId: '900000000000000001',
+        guildName: 'Halcyon Forge',
+        role: 'corpMember',
+        linkedAt: 1,
+      },
+      {
+        guildId: '900000000000000002',
+        guildName: 'Lonetrek Miners',
+        role: 'guestMiner',
+        linkedAt: 2,
+      },
+    ],
+    unlink: async () => undefined,
+  };
+}
+
+interface StoryProps {
+  view: 'confirm' | 'signedOut' | 'expired' | 'linked' | 'linkedOutsider' | 'settings';
+}
+
+const CORP: DiscordLinkResult = {
+  guildName: 'Halcyon Forge',
+  role: 'corpMember',
+  renamed: true,
+  roleSet: true,
+  apply: null,
+};
+const OUTSIDER: DiscordLinkResult = {
+  guildName: 'Halcyon Forge',
+  role: 'public',
+  renamed: false,
+  roleSet: true,
+  apply: { corporationId: 98000001, invite: 'ABCDEFGHJKLM' },
+};
+
+function DiscordLinkStory({ view }: StoryProps) {
+  setDiscordLinkBackend(
+    sample(view === 'expired' ? () => Promise.reject(dead('link-expired')) : async () => PREVIEW)
+  );
+  if (view === 'settings') {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 p-4">
+        <Panel title="Characters">
+          <p className="text-sm text-text-dim">Other Character settings sit above.</p>
+        </Panel>
+        <DiscordLinksList characterId={90000001} />
+      </div>
+    );
+  }
+  return (
+    <VettingPublicFrame>
+      {view === 'linked' || view === 'linkedOutsider' ? (
+        <>
+          <h1 className="text-sm font-semibold tracking-widest uppercase">Link Discord</h1>
+          <LinkedPanel name="Arden Kessil" result={view === 'linked' ? CORP : OUTSIDER} />
+        </>
+      ) : (
+        <DiscordLinkPage
+          token={`story-${view}`}
+          characters={view === 'signedOut' ? [] : CHARACTERS}
+          signingIn={false}
+          onSignIn={() => undefined}
+        />
+      )}
+    </VettingPublicFrame>
+  );
+}
+
+const meta = {
+  title: 'pages/DiscordLink',
+  component: DiscordLinkStory,
+  parameters: { layout: 'fullscreen' },
+  args: { view: 'confirm' },
+} satisfies Meta<typeof DiscordLinkStory>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Confirm: Story = {};
+export const SignedOut: Story = { args: { view: 'signedOut' } };
+export const Expired: Story = { args: { view: 'expired' } };
+export const Linked: Story = { args: { view: 'linked' } };
+export const LinkedOutsider: Story = { args: { view: 'linkedOutsider' } };
+export const SettingsList: Story = { args: { view: 'settings' } };

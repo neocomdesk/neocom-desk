@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
+import { chunk } from './chunk.js';
 import { requireLiveRoles, verifyCallerToken, type Caller } from './actorAuth.js';
 import { satisfies, type BookCall } from './corpTaxBook.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
@@ -10,6 +11,7 @@ import {
   DISCORD_GUILDS,
   DISCORD_INSTALL_COLLECTION,
   DISCORD_INSTALL_DOC,
+  DISCORD_LINKS,
   applyDiscordInstallPatch,
   patchedIds,
   type DiscordClaim,
@@ -42,6 +44,8 @@ export const installRef = (db: Firestore, corporationId: number) =>
     .collection(DISCORD_INSTALL_COLLECTION)
     .doc(DISCORD_INSTALL_DOC);
 const guildRef = (db: Firestore, guildId: string) => db.collection(DISCORD_GUILDS).doc(guildId);
+export const linksOfGuild = (db: Firestore, guildId: string) =>
+  db.collection(DISCORD_LINKS).where('guildId', '==', guildId);
 const claimRef = (db: Firestore, code: string) => db.collection(DISCORD_CLAIMS).doc(code);
 
 export const newClaimCode = (): string =>
@@ -68,7 +72,7 @@ export function installUrl(applicationId: string): string {
   );
 }
 
-async function authorizeDirector(
+export async function authorizeDirector(
   deps: DiscordInstallDeps,
   caller: Caller,
   call: BookCall
@@ -205,11 +209,31 @@ export interface GuildItem {
 
 const TEXT_CHANNEL_TYPES = new Set([0, 5]);
 
+const DELETE_BATCH = 400;
+
 async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void> {
   const batch = db.batch();
   batch.delete(installRef(db, install.corporationId));
   batch.delete(guildRef(db, install.guildId));
   await batch.commit();
+  const links = await linksOfGuild(db, install.guildId).select().get();
+  for (const part of chunk(links.docs, DELETE_BATCH)) {
+    const linkBatch = db.batch();
+    part.forEach((doc) => linkBatch.delete(doc.ref));
+    await linkBatch.commit();
+  }
+}
+
+export async function installForGuild(
+  db: Firestore,
+  guildId: string
+): Promise<DiscordInstall | null> {
+  const guild = await guildRef(db, guildId).get();
+  const corporationId = (guild.data() as { corporationId?: unknown } | undefined)?.corporationId;
+  if (typeof corporationId !== 'number') return null;
+  const install = await installRef(db, corporationId).get();
+  const data = install.data() as DiscordInstall | undefined;
+  return data && data.guildId === guildId ? data : null;
 }
 
 async function readGuild(

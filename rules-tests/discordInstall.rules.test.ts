@@ -8,6 +8,7 @@ const PATHS = [
   'corps/98000001/discord/install',
   'discordGuilds/900000000000000001',
   'discordInstallClaims/ABCD2345',
+  'discordLinks/900000000000000001:700000000000000001',
 ];
 
 beforeAll(async () => {
