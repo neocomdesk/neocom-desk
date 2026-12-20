@@ -68,6 +68,13 @@ describe('structure alerts', () => {
     expect(structureAlertKey(a!)).toBe(structureAlertKey(b!));
   });
 
+  it('collapses repeated attack notifications within ten minutes', () => {
+    const a = parseStructureAlert(note(1, 'StructureUnderAttack', ATTACK))!;
+    const b = { ...a, atMs: a.atMs + 60_000 };
+    expect(structureAlertKey(a)).toBe(structureAlertKey(b));
+    expect(structureAlertKey({ ...a, atMs: a.atMs + 20 * 60_000 })).not.toBe(structureAlertKey(a));
+  });
+
   it('words the post with a link and no unsafe text', () => {
     const alert = parseStructureAlert(note(1, 'StructureUnderAttack', ATTACK))!;
     const text = structureAlertMessage(

@@ -100,11 +100,14 @@ emulatorSuite('structure alerts and timer reminders', () => {
     sent = [];
     expect(await runTimerReminders(deps())).toEqual({ reminded: 1, purged: 0 });
     expect(await runTimerReminders(deps())).toEqual({ reminded: 0, purged: 0 });
+    expect((await db.collection(DISCORD_TIMERS).get()).size).toBe(0);
     expect(sent).toHaveLength(1);
     expect(sent[0].body.content).toContain('Reminder');
-    now = T0 + 3 * 3_600_000;
+    await db
+      .collection(DISCORD_TIMERS)
+      .doc('old')
+      .set({ endMs: T0 - 2 * 3_600_000 });
     expect(await runTimerReminders(deps())).toEqual({ reminded: 0, purged: 1 });
-    expect((await db.collection(DISCORD_TIMERS).get()).size).toBe(0);
   });
 
   it('does not remind about a timer that is still far off', async () => {

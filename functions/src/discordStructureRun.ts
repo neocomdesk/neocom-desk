@@ -2,6 +2,7 @@ import { esiGet, ESI_BASE } from './esiClient.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
 import { esiNames, type OfficerRunDeps } from './discordOfficerRun.js';
 import { postOnce, readFeedInstall } from './discordOfficerPost.js';
+import { HOUR_MS } from './timeConstants.js';
 import {
   REMINDER_LEAD_MS,
   structureAlertKey,
@@ -15,7 +16,6 @@ import {
 
 export const DISCORD_TIMERS = 'discordTimers';
 const TIMER_BATCH = 100;
-const TIMER_GRACE_MS = 3_600_000;
 
 export async function characterCorporation(
   characterId: number,
@@ -121,6 +121,7 @@ export async function runTimerReminders(deps: OfficerRunDeps): Promise<TimerRemi
         timerReminderMessage(t.endMs, names, deps.appUrl)
       );
       if (outcome === 'sent') reminded++;
+      if (outcome === 'sent' || outcome === 'duplicate') await doc.ref.delete();
     } catch (err) {
       deps.log('Discord timer reminder failed', {
         corporationId: t.corporationId,
@@ -129,7 +130,7 @@ export async function runTimerReminders(deps: OfficerRunDeps): Promise<TimerRemi
     }
   }
   const stale = await timers
-    .where('endMs', '<', now - TIMER_GRACE_MS)
+    .where('endMs', '<', now - HOUR_MS)
     .limit(TIMER_BATCH)
     .get();
   if (!stale.empty) {

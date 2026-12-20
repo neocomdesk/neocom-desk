@@ -90,8 +90,12 @@ export function newStructureAlerts(
   return out;
 }
 
-export const structureAlertKey = (alert: StructureAlert): string =>
-  `str-${alert.kind}-${alert.structureId}-${alert.atMs}`;
+const ATTACK_BUCKET_MS = 10 * 60_000;
+
+export const structureAlertKey = (alert: StructureAlert): string => {
+  const when = alert.kind === 'attack' ? Math.floor(alert.atMs / ATTACK_BUCKET_MS) : alert.atMs;
+  return `str-${alert.kind}-${alert.structureId}-${when}`;
+};
 
 export const timerId = (structureId: number, endMs: number): string => `${structureId}_${endMs}`;
 export const timerKey = (structureId: number, endMs: number): string =>
