@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { costIndexEligibility } from './costIndexEligibility';
+import { cheaperSystemSite, costIndexEligibility } from './costIndexEligibility';
 
 describe('costIndexEligibility', () => {
   it('lets manufacturing run only where an NPC industry station is', () => {
@@ -23,5 +23,23 @@ describe('costIndexEligibility', () => {
     expect(eligible(1, 0.4)).toBe(true);
     expect(eligible(1, -0.3)).toBe(true);
     expect(eligible(1, undefined)).toBe(true);
+  });
+});
+
+describe('cheaperSystemSite', () => {
+  const structures = new Map([
+    [1, 'Forge'],
+    [2, 'Works'],
+  ]);
+
+  it('lets the NPC station win a system that also has a pilot structure', () => {
+    expect(cheaperSystemSite(1, new Set([1]), structures)).toEqual({
+      npcStation: true,
+      structure: null,
+    });
+    expect(cheaperSystemSite(2, new Set([1]), structures)).toEqual({
+      npcStation: false,
+      structure: 'Works',
+    });
   });
 });

@@ -4560,6 +4560,7 @@
     "setupChipTe": "TE",
     "setupChipRig": "Rig",
     "setupChipTax": "Tax",
+    "setupChipTaxUnknown": "unknown, counted as 0%",
     "profitAfterFees": "Profit after fees",
     "planSchedule": {
       "line_one": "Uses {{count}} slot · done by {{time}}",
@@ -4989,8 +4990,8 @@
       "ownedSellViaHint": "Switch between Sell now and Sell order",
       "cheaperNearby_one": "{{system}} ({{count}} jump) is {{index}}: about {{amount}} ISK less.",
       "cheaperNearby_other": "{{system}} ({{count}} jumps) is {{index}}: about {{amount}} ISK less.",
-      "cheaperNearbyStructure_one": "{{system}} ({{count}} jump) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}.",
-      "cheaperNearbyStructure_other": "{{system}} ({{count}} jumps) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}.",
+      "cheaperNearbyStructure_one": "{{system}} ({{count}} jump) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}",
+      "cheaperNearbyStructure_other": "{{system}} ({{count}} jumps) is {{index}}: about {{amount}} ISK less on the index fee, at {{structure}}",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
       "productSellsAt": "{{name}} priced at",
       "hubLowestSell": "{{hub}} sell order price",

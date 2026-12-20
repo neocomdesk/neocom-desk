@@ -3,8 +3,8 @@ import { UnknownTaxMark } from './UnknownTaxMark';
 
 export function PilotStructureLine({ name }: { name: string }) {
   return (
-    <span className="flex items-center gap-1 text-text-dim">
-      <span className="truncate">{shortStructureName(name)}</span>
+    <span className="flex items-start gap-1 text-text-dim">
+      <span className="min-w-0 break-words">{shortStructureName(name)}</span>
       <UnknownTaxMark />
     </span>
   );

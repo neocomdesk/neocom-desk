@@ -4,7 +4,7 @@ import { db } from '@/db';
 import { loadStructureInfo } from '@/features/character/structures';
 import { accountCorpReaders } from '@/features/corp/corpReadAccess';
 import { loadCorporationStructures } from '@/features/corp/boardData';
-import { loadPilotStructures } from './pilotStructures';
+import { loadPilotStructures, resetPilotStructures } from './pilotStructures';
 
 vi.mock('@/features/character/structures', () => ({ loadStructureInfo: vi.fn() }));
 vi.mock('@/features/corp/corpReadAccess', () => ({ accountCorpReaders: vi.fn() }));
@@ -13,6 +13,7 @@ vi.mock('@/features/corp/boardData', () => ({ loadCorporationStructures: vi.fn()
 const JOB_AT = 1_000_000_000_002;
 
 beforeEach(async () => {
+  resetPilotStructures();
   await db.characters.clear();
   await db.industryJobHistory.clear();
   await db.characters.put({ characterId: 7, name: 'Pilot' } as never);
@@ -69,5 +70,10 @@ describe('loadPilotStructures', () => {
     } as never);
     expect([...(await loadPilotStructures()).keys()]).toEqual([31]);
     expect(loadStructureInfo).not.toHaveBeenCalledWith(7, 1_000_000_000_001);
+  });
+
+  it('lists nothing for a structure that cannot be looked up', async () => {
+    vi.mocked(loadStructureInfo).mockRejectedValue(new Error('404'));
+    expect(await loadPilotStructures()).toEqual(new Map());
   });
 });

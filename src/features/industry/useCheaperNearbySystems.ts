@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import type { IndustryActivity } from '@/engine/industry/types';
 import { cheaperNearbySystems } from '@/engine/industry/cheaperNearbySystems';
-import { costIndexEligibility } from '@/engine/industry/costIndexEligibility';
+import { cheaperSystemSite, costIndexEligibility } from '@/engine/industry/costIndexEligibility';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { loadJumpGraph } from '@/sde/jumpGraph';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
@@ -46,8 +46,7 @@ async function loadCheaperNearby(
             security: system.security,
             jumps,
             index: value,
-            npcStation: npcSystems?.has(id) ?? false,
-            structure: npcSystems?.has(id) ? null : (structures.get(id) ?? null),
+            ...cheaperSystemSite(id, npcSystems, structures),
           },
         ]
       : [];

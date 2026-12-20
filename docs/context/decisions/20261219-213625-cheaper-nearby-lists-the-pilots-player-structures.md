@@ -8,3 +8,5 @@ _Recorded 2026-12-19 · issue #7624._
 - Build there on a structure row sets the facility and Build Location and clears the facility tax and rigs. Only a Raitaru, Azbel or Sotiyo gets the button: the app has no manufacturing preset for any other hull, and moving only the system could leave an NPC station where there is none. Those hulls also win a shared system.
 - A job-proven structure is named from the shared structure cache, so one that was destroyed or closed to the pilot can stay listed until its last job leaves the window.
 - The Star Map's Cheaper nearby line shows the same mark.
+- The hull's preset still has a 0% default tax, so a plan at a named structure with no typed tax says "unknown, counted as 0%" with the same mark, instead of "Tax 0%". This also covers structures picked in plan setup.
+- Structure lookups are reused for 5 minutes, so stepping through systems does not repeat a failing one.

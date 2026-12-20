@@ -5,6 +5,8 @@ import type { CorporationStructure, IndustryJob } from '@/esi/endpoints';
 import { loadStructureInfo } from '@/features/character/structures';
 import { loadCorporationStructures } from '@/features/corp/boardData';
 import { accountCorpReaders } from '@/features/corp/corpReadAccess';
+import { MINUTE_MS } from '@/lib/age';
+import { memoizeAsync } from '@/lib/memoizeAsync';
 import { KEYS as JOB_KEYS } from './jobs';
 import { manufacturingPresetOf } from './pilotStructurePreset';
 
@@ -38,7 +40,7 @@ async function loadCorpStructures(): Promise<CorporationStructure[]> {
   return results.flatMap((result) => result?.cached?.data ?? []);
 }
 
-export async function loadPilotStructures(): Promise<Map<number, PilotStructure>> {
+async function readPilotStructures(): Promise<Map<number, PilotStructure>> {
   const [jobs, corpStructures] = await Promise.all([
     readOwnJobs().catch(() => []),
     loadCorpStructures().catch(() => []),
@@ -68,4 +70,18 @@ export async function loadPilotStructures(): Promise<Map<number, PilotStructure>
     bySystem.set(systemId, structure);
   }
   return bySystem;
+}
+
+const REREAD_AFTER_MS = 5 * MINUTE_MS;
+const memo = memoizeAsync(readPilotStructures);
+let readAt = 0;
+
+export function loadPilotStructures(): Promise<Map<number, PilotStructure>> {
+  if (Date.now() - readAt > REREAD_AFTER_MS) resetPilotStructures();
+  return memo();
+}
+
+export function resetPilotStructures(): void {
+  memo.reset();
+  readAt = Date.now();
 }
