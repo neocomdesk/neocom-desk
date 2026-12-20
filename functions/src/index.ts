@@ -30,7 +30,18 @@ import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { parseDiscordApps } from './discordApps.js';
+import { COMMAND_NAME, connectCommandHandler } from './discordCommands.js';
+import {
+  getDiscordInstall,
+  listDiscordGuild,
+  removeDiscordInstall,
+  saveDiscordInstall,
+  startDiscordInstall,
+  type DiscordInstallDeps,
+} from './discordInstallStore.js';
+import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
+import { discordRequest } from './discordRest.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -410,6 +421,7 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
 );
 
 const ALERTS_TOKEN_KEY = defineSecret('ALERTS_TOKEN_KEY');
+const DISCORD_APPS = defineSecret('DISCORD_APPS');
 const FEEDER_VIEW_SECRETS = [ALERTS_TOKEN_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY];
 
 function alertGrantDeps(): AlertGrantDeps {
@@ -1172,6 +1184,43 @@ corpTaxBookAction('turnOffSrpCallable', (request) =>
   turnOffSrp(srpDeps(), callerOf(request), parseBookCall(request.data))
 );
 
+const discordInstallDeps = (): DiscordInstallDeps => ({
+  ...srpDeps(),
+  apps: parseDiscordApps(DISCORD_APPS.value()),
+  rest: (app, method, path, body) => discordRequest(app, method, path, body),
+  log: logWarn,
+});
+
+corpTaxBookAction('startDiscordInstallCallable', (request) =>
+  startDiscordInstall(
+    discordInstallDeps(),
+    callerOf(request),
+    parseBookCall(request.data),
+    parseApplicationId(request.data)
+  )
+);
+
+corpTaxBookAction('getDiscordInstallCallable', (request) =>
+  getDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+corpTaxBookAction('listDiscordGuildCallable', (request) =>
+  listDiscordGuild(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+corpTaxBookAction('saveDiscordInstallCallable', (request) =>
+  saveDiscordInstall(
+    discordInstallDeps(),
+    callerOf(request),
+    parseBookCall(request.data),
+    parseDiscordInstallPatch((request.data as { patch?: unknown } | null)?.patch)
+  )
+);
+
+corpTaxBookAction('removeDiscordInstallCallable', (request) =>
+  removeDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
 corpTaxBookAction('saveSrpSettingsCallable', (request) =>
   saveSrpSettings(
     srpDeps(),
@@ -1308,7 +1357,7 @@ corpTaxBookAction('stopCorpTaxBookRemindersCallable', (request) => {
 });
 
 export const corpTaxBookCall = onCall<unknown>(
-  { maxInstances: 10, secrets: FEEDER_VIEW_SECRETS, timeoutSeconds: 120 },
+  { maxInstances: 10, secrets: [...FEEDER_VIEW_SECRETS, DISCORD_APPS], timeoutSeconds: 120 },
   (request) => bookVersioned(() => corpTaxBookActions.route(request))
 );
 
@@ -1634,8 +1683,6 @@ const shortLinkStore: ShortLinkStore = {
   },
 };
 
-const DISCORD_APPS = defineSecret('DISCORD_APPS');
-
 export const discordInteractions = onRequest(
   { maxInstances: 10, secrets: [DISCORD_APPS] },
   async (request, response) => {
@@ -1653,7 +1700,11 @@ export const discordInteractions = onRequest(
         timestamp: request.get('x-signature-timestamp'),
       },
       apps,
-      {},
+      {
+        commands: {
+          [COMMAND_NAME]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
+        },
+      },
       (err) => logError('discord interaction failed', err)
     );
     response.status(answer.status).json(answer.body);

@@ -7,14 +7,20 @@ export const ResponseType = { Pong: 1, Message: 4, DeferredMessage: 5 } as const
 export const EPHEMERAL = 64;
 export const TIMESTAMP_WINDOW_SECONDS = 300;
 
+export interface InteractionOption {
+  name: string;
+  value?: string | number | boolean;
+  options?: InteractionOption[];
+}
+
 export interface Interaction {
   type: number;
   application_id: string;
   guild_id?: string;
-  member?: { user?: { id?: string } };
+  member?: { permissions?: string; user?: { id?: string } };
   user?: { id?: string };
   token?: string;
-  data?: { name?: string; custom_id?: string };
+  data?: { name?: string; custom_id?: string; options?: InteractionOption[] };
 }
 
 export type InteractionResponse = { type: number; data?: Record<string, unknown> };

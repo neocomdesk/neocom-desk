@@ -1,0 +1,98 @@
+import {
+  EPHEMERAL,
+  ResponseType,
+  type Interaction,
+  type InteractionHandler,
+  type InteractionResponse,
+} from './discordInteractions.js';
+import {
+  MANAGE_GUILD,
+  canManageGuild,
+  connectDiscordGuild,
+  recordGuildName,
+  type ConnectResult,
+} from './discordInstallStore.js';
+import type { DiscordApp } from './discordApps.js';
+import type { Firestore } from 'firebase-admin/firestore';
+
+export const COMMAND_NAME = 'neocomdesk';
+
+export const DISCORD_COMMANDS = [
+  {
+    name: COMMAND_NAME,
+    description: 'Neocom Desk',
+    type: 1,
+    dm_permission: false,
+    default_member_permissions: String(MANAGE_GUILD),
+    options: [
+      {
+        type: 1,
+        name: 'connect',
+        description: 'Connect this server to your corporation',
+        options: [
+          {
+            type: 3,
+            name: 'code',
+            description: 'The code shown in Neocom Desk',
+            required: true,
+            max_length: 16,
+          },
+        ],
+      },
+    ],
+  },
+] as const;
+
+const reply = (content: string): InteractionResponse => ({
+  type: ResponseType.Message,
+  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } },
+});
+
+const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, string> = {
+  'bad-code': 'That code is not right. Copy it again from Neocom Desk.',
+  expired: 'That code has expired. Start again in Neocom Desk for a new one.',
+  'wrong-app': 'That code was made for a different bot. Start again in Neocom Desk.',
+  'guild-taken': 'This server is already connected to a corporation.',
+  'corporation-taken': 'That corporation already has a Discord server connected.',
+};
+
+function codeOf(interaction: Interaction): string | undefined {
+  const sub = interaction.data?.options?.find((o) => o.name === 'connect');
+  const value = sub?.options?.find((o) => o.name === 'code')?.value;
+  return typeof value === 'string' ? value : undefined;
+}
+
+type Rest = (app: DiscordApp, method: string, path: string) => Promise<unknown>;
+
+export function connectCommandHandler(
+  db: Firestore,
+  now: () => number,
+  rest: Rest,
+  log: (message: string, detail?: Record<string, unknown>) => void
+): InteractionHandler {
+  return async (interaction, app) => {
+    const code = codeOf(interaction);
+    const guildId = interaction.guild_id;
+    const userId = interaction.member?.user?.id;
+    if (!code || !guildId || !userId) return reply('Run this in a server, with the code.');
+    if (!canManageGuild(interaction.member?.permissions)) {
+      return reply('You need the Manage Server permission to connect this server.');
+    }
+    const result = await connectDiscordGuild(
+      { db, now },
+      { code, guildId, applicationId: app.id, discordUserId: userId }
+    );
+    if (result.status === 'connected') {
+      await rest(app, 'GET', `/guilds/${guildId}`)
+        .then((guild) => {
+          const name = (guild as { name?: unknown } | null)?.name;
+          return typeof name === 'string'
+            ? recordGuildName({ db }, result.corporationId, name)
+            : undefined;
+        })
+        .catch(() => log('Discord server name could not be read', { guildId }));
+      return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
+    }
+    return reply(CONNECT_REPLIES[result.status]);
+  };
+}
