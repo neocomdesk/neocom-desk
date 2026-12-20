@@ -64,6 +64,7 @@ export interface FleetDeps {
   characterNames: NameLookup;
   isOfficer: OfficerCheck;
   discordPost?: FleetOpDiscordPost;
+  log?: (message: string, data?: Record<string, unknown>) => void;
 }
 
 export interface FleetListResult {
@@ -148,15 +149,17 @@ async function announceToDiscord(
   opId: string,
   header: FleetOpHeader
 ): Promise<void> {
-  if (!deps.discordPost || header.discordSkip === true || header.endedAt !== null) return;
+  if (!deps.discordPost) return;
   try {
     const creatorCorporationId =
       header.audience.kind === 'alliance'
         ? ((await deps.affiliations([characterId])).get(characterId)?.corporationId ?? null)
         : null;
     await deps.discordPost(opId, header, creatorCorporationId);
-  } catch {
-    return;
+  } catch (err) {
+    deps.log?.('Fleet Op Discord post failed', {
+      error: err instanceof Error ? err.name : 'unknown',
+    });
   }
 }
 

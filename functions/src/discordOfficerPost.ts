@@ -70,6 +70,14 @@ async function countFailure(deps: OfficerPostDeps, corporationId: number, feed: 
   }
 }
 
+export async function wasPosted(
+  deps: OfficerPostDeps,
+  corporationId: number,
+  key: string
+): Promise<boolean> {
+  return (await postRef(deps.db, corporationId, key).get()).exists;
+}
+
 export async function postOnce(
   deps: OfficerPostDeps,
   corporationId: number,

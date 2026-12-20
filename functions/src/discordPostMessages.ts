@@ -15,7 +15,7 @@ const stamp = (ms: number, style: 'F' | 'R'): string => `<t:${Math.floor(ms / 10
 
 export function popMessage(pop: PopFacts, appUrl: string): string {
   const lines = [
-    `Moon pop: ${cleanName(pop.moon) || 'a moon'} is ready to fracture. It breaks up by itself ${stamp(pop.autoFractureAt, 'R')}.`,
+    `Moon pop: ${cleanName(pop.moon) || 'a moon'} is ready to fracture.${Number.isFinite(pop.autoFractureAt) ? ` It breaks up by itself ${stamp(pop.autoFractureAt, 'R')}.` : ''}`,
   ];
   const ore = (pop.ore ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
   if (ore.length > 0) lines.push(`Ore: ${ore.join(', ')}`);

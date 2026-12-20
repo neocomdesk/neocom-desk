@@ -1,6 +1,6 @@
-import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
 import { getMessaging } from 'firebase-admin/messaging';
 import { warn as logWarn } from 'firebase-functions/logger';
+import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
 import { signedInCharacter, type Caller } from './actorAuth.js';
 import { firestoreAlertGrantStore } from './alertGrantStore.js';
 import { defineActionGroup } from './callableRouter.js';
@@ -85,6 +85,7 @@ export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetAc
     characterNames,
     isOfficer,
     discordPost,
+    log: logWarn,
   });
   const fleetClaimDeps = (): FleetClaimDeps => ({
     ...fleetDeps(),

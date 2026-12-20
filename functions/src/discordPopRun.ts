@@ -4,15 +4,16 @@ import { popKey, popMessage } from './discordPostMessages.js';
 import {
   installedCorporationIds,
   postOnce,
+  wasPosted,
   readFeedInstall,
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
 import { esiNames } from './discordOfficerRun.js';
 import { isPlainRecord } from './guards.js';
 import { extractionOf } from './sharedPopsStore.js';
-import { HOUR_MS } from './timeConstants.js';
+import { DAY_MS } from './timeConstants.js';
 
-export const POP_POST_WINDOW_MS = 24 * HOUR_MS;
+export const POP_POST_WINDOW_MS = DAY_MS;
 const POPS_PER_CORPORATION = 10;
 const ORE_LISTED = 8;
 
@@ -21,10 +22,10 @@ export interface PopRunDeps extends OfficerPostDeps {
   fetchImpl?: typeof fetch;
 }
 
-async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string> {
+async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string | null> {
   const got = await esiGet(`${ESI_BASE}/universe/moons/${moonId}/`, { fetchImpl });
   const name = got.kind === 'ok' && isPlainRecord(got.body) ? got.body.name : null;
-  return typeof name === 'string' ? name : 'a moon';
+  return typeof name === 'string' ? name : null;
 }
 
 async function postCorporationPops(
@@ -45,8 +46,14 @@ async function postCorporationPops(
   const pops = due.docs
     .flatMap((doc) => extractionOf(doc) ?? [])
     .filter((x) => !x.cancelledAt && (x.sourceCorporationId ?? corporationId) === corporationId)
-    .slice(0, POPS_PER_CORPORATION);
+    .sort((a, b) => a.chunkArrivalTime.localeCompare(b.chunkArrivalTime));
+  let posted = 0;
   for (const x of pops) {
+    if (posted >= POPS_PER_CORPORATION) break;
+    if (await wasPosted(deps, corporationId, popKey(x.id))) continue;
+    const moon = await moonName(x.moonId, fetchImpl);
+    if (moon === null) continue;
+    posted++;
     const lines = target.install.features.popOre
       ? [...(x.oreLines ?? [])].sort((a, b) => b.quantity - a.quantity).slice(0, ORE_LISTED)
       : [];
@@ -64,7 +71,7 @@ async function postCorporationPops(
       : null;
     const content = popMessage(
       {
-        moon: await moonName(x.moonId, fetchImpl),
+        moon,
         autoFractureAt: Date.parse(x.naturalDecayTime),
         ore,
       },
