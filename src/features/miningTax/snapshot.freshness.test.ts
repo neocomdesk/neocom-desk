@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
-import { pullCursorKey } from '@/sync/localBookkeeping';
 import { CURRENT_WINDOW_MS, markCurrent, resetCurrent } from '@/sync/freshness';
 import { seedCharacter } from '@/test/seed';
 import { loadMoonMiningTaxSnapshot } from './snapshot';
@@ -39,10 +38,6 @@ async function seedGrownRecord(characterId: number, id: string): Promise<void> {
     status: 'outstanding',
     updatedAt: 1,
   });
-  await db.settings.put({
-    key: pullCursorKey(characterId, 'miningTaxPaymentLinks'),
-    value: { high: 1, fullAt: 1 },
-  });
 }
 
 const stored = async (id: string) => (await db.miningTaxAssignments.get(id))?.updatedAt;
@@ -53,6 +48,7 @@ beforeEach(async () => {
   await db.esiCache.clear();
   await db.payees.clear();
   await db.miningTaxAssignments.clear();
+  await db.miningTaxPaymentLinks.clear();
   await db.settings.clear();
 });
 
@@ -73,6 +69,35 @@ describe('rewrites wait for a recent pull', () => {
     await loadMoonMiningTaxSnapshot();
 
     expect(await stored('a1')).toBe(1);
+  });
+
+  it('keeps a paid mark unread until its character is current', async () => {
+    await seedGrownRecord(CHAR_A, 'a1');
+    await seedGrownRecord(CHAR_B, 'b1');
+    await db.miningTaxAssignments.update('b1', { status: 'paid' });
+    markCurrent(CHAR_A, REWRITE_COLLECTIONS);
+
+    await loadMoonMiningTaxSnapshot();
+
+    expect(await db.miningTaxAssignments.get('b1')).toMatchObject({ status: 'paid', updatedAt: 1 });
+    expect(await db.settings.get('miningTaxPaidMarksRead')).toBeUndefined();
+  });
+
+  it('shows a legacy payee system without writing it until the pull lands', async () => {
+    await seedGrownRecord(CHAR_A, 'a1');
+    await db.payees.put({
+      id: 'p',
+      characterId: CHAR_A,
+      name: 'Payee',
+      defaultTaxPct: 10,
+      systemId: 1,
+      updatedAt: 1,
+    });
+
+    const snapshot = await loadMoonMiningTaxSnapshot();
+
+    expect(snapshot.payeesByCharacter.get(CHAR_A)?.[0].defaultSystems).toHaveLength(1);
+    expect((await db.payees.get('p'))?.updatedAt).toBe(1);
   });
 
   it('rewrites only the characters confirmed current', async () => {

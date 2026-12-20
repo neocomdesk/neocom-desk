@@ -107,10 +107,11 @@ export async function applyBookAutoAssign(
   entries: readonly MiningLedgerEntry[],
   now: string
 ): Promise<BookAutoAssignResult> {
-  const characterIds = [...new Set(entries.map((e) => e.characterId))];
-  if (books.length === 0 || characterIds.length === 0) return { ready: true, created: [] };
+  const wanted = [...new Set(entries.map((e) => e.characterId))];
+  if (books.length === 0 || wanted.length === 0) return { ready: true, created: [] };
+  const characterIds = wanted.filter(safeToRewrite);
   if (
-    !characterIds.every(safeToRewrite) ||
+    characterIds.length === 0 ||
     !(await linksReady(characterIds)) ||
     !(await recordChangesReady(characterIds))
   )

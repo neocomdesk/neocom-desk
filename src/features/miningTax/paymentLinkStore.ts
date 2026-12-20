@@ -73,7 +73,7 @@ export async function removePaymentLinks(keys: readonly string[]): Promise<void>
 
 const PAID_MARKS_READ_KEY = 'miningTaxPaidMarksRead';
 
-export async function readLegacyPaidMarks(): Promise<void> {
+export async function readLegacyPaidMarks(characterIds?: ReadonlySet<number>): Promise<void> {
   const touched = await db.transaction(
     'rw',
     db.miningTaxPaymentLinks,
@@ -81,12 +81,15 @@ export async function readLegacyPaidMarks(): Promise<void> {
     db.settings,
     async () => {
       if ((await db.settings.get(PAID_MARKS_READ_KEY))?.value === true) return [];
-      const marked = await db.miningTaxAssignments.filter((a) => a.status === 'paid').toArray();
+      const all = await db.miningTaxAssignments.filter((a) => a.status === 'paid').toArray();
+      const marked = characterIds ? all.filter((a) => characterIds.has(a.characterId)) : all;
       const known = new Set(await db.miningTaxPaymentLinks.toCollection().primaryKeys());
       const links = legacyPaymentLinks(marked).filter((l) => !known.has(paymentLinkKey(l)));
       await db.miningTaxPaymentLinks.bulkPut(links.map((l) => recordOf(l, l.characterId)));
       await putAssignments(marked.map((a) => ({ ...a, updatedAt: Date.now() })));
-      await db.settings.put({ key: PAID_MARKS_READ_KEY, value: true });
+      if (marked.length === all.length) {
+        await db.settings.put({ key: PAID_MARKS_READ_KEY, value: true });
+      }
       return marked.map((a) => a.characterId);
     }
   );

@@ -72,8 +72,8 @@ export async function loadMoonMiningTaxSnapshot(): Promise<MoonMiningTaxSnapshot
   const awaitingSync = ledgers
     .filter((l) => !l.needsReauth && !safeToRewrite(l.characterId))
     .map((l) => l.characterId);
-  if (ready && current.length > 0) {
-    if (awaitingSync.length === 0) await readLegacyPaidMarks().catch(() => undefined);
+  if (current.length > 0) {
+    await readLegacyPaidMarks(new Set(current.map((l) => l.characterId))).catch(() => undefined);
     const ownershipKnown = await isBookOwnedKnown().catch(() => false);
     const accounts = await loadPayeeRunningAccounts();
     await Promise.all(

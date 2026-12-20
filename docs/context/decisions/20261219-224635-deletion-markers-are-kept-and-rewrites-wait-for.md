@@ -2,8 +2,6 @@
 
 _Recorded 2026-12-19 · issue #7626._
 
-- **<Decision>.** <Why, and what it rules out.>
-
 - **Remote deletion markers are never purged by the client.** Supersedes the
   TTL purge in the incremental-sync decision. A device idle longer than the TTL
   would otherwise push a deleted record back. This rules out inferring deletes
@@ -17,3 +15,8 @@ _Recorded 2026-12-19 · issue #7626._
   rewrite of a stale record beats a deletion. The gate is per Character, so one
   that cannot sync does not block the others. Offline, nothing is rewritten.
 - **A skipped pass counts as current.** The unchanged sync marker is the proof.
+- **The Tax tab asks for the pulls it is waiting on.** Only the leader tab
+  sweeps other Characters, and its sweep times outlive a reload.
+- **Known gap.** A deletion marker carries the time of the delete, so one pushed
+  late or from a slow clock can sit below another device's cursor until its next
+  full reconcile.

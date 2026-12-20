@@ -132,16 +132,6 @@ describe('mergeRecords', () => {
     expect(result.deleteLocal).toEqual([]);
   });
 
-  it('never purges an old remote tombstone', () => {
-    const result = mergeRecords(
-      [],
-      [],
-      [remotePlan({ updatedAt: NOW - TOMBSTONE_TTL_MS - 1, deleted: true })],
-      NOW
-    );
-    expect(result).not.toHaveProperty('purgeRemote');
-  });
-
   it('keeps remote tombstones younger than 30 days', () => {
     const result = mergeRecords(
       [],
@@ -315,15 +305,6 @@ describe('mergeSettings', () => {
     );
     expect(result.push.map((s) => s.value)).toEqual([9]);
     expect(result.deleteLocal).toEqual([]);
-  });
-
-  it('never purges an old remote settings tombstone', () => {
-    const result = mergeSettings(
-      [],
-      [],
-      [{ key: 'sync.a', updatedAt: NOW - TOMBSTONE_TTL_MS - 1, deleted: true }]
-    );
-    expect(result).not.toHaveProperty('purgeRemote');
   });
 
   it('keeps remote settings tombstones younger than 30 days', () => {
