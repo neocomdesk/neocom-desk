@@ -1,5 +1,5 @@
 import { BOOKS_COLLECTION, EXTRACTIONS } from './corpTaxBook.js';
-import { ESI_BASE, esiGet } from './esiClient.js';
+import { moonName as celestialMoonName } from './celestialNames.js';
 import { popKey, popMessage } from './discordPostMessages.js';
 import {
   installedCorporationIds,
@@ -9,7 +9,8 @@ import {
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
 import { esiNames } from './discordOfficerRun.js';
-import { isPlainRecord } from './guards.js';
+import { isFiniteNumber } from './guards.js';
+import { sdeRecord } from './sdeApi.js';
 import { extractionOf } from './sharedPopsStore.js';
 import { DAY_MS } from './timeConstants.js';
 
@@ -23,9 +24,21 @@ export interface PopRunDeps extends OfficerPostDeps {
 }
 
 async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string | null> {
-  const got = await esiGet(`${ESI_BASE}/universe/moons/${moonId}/`, { fetchImpl });
-  const name = got.kind === 'ok' && isPlainRecord(got.body) ? got.body.name : null;
-  return typeof name === 'string' ? name : null;
+  const moon = await sdeRecord<{
+    solarSystemID?: unknown;
+    celestialIndex?: unknown;
+    orbitIndex?: unknown;
+  }>('mapMoons', moonId, fetchImpl);
+  if (
+    !moon ||
+    !isFiniteNumber(moon.solarSystemID) ||
+    !isFiniteNumber(moon.celestialIndex) ||
+    !isFiniteNumber(moon.orbitIndex)
+  ) {
+    return null;
+  }
+  const system = (await esiNames([moon.solarSystemID], fetchImpl)).get(moon.solarSystemID);
+  return system ? celestialMoonName(system, moon.celestialIndex, moon.orbitIndex) : null;
 }
 
 async function postCorporationPops(

@@ -28,11 +28,21 @@ const deps = (): FleetOpPostDeps => ({
   },
 });
 
-const fetchImpl = (async (url: string | URL | Request) => {
+const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
-  if (u.includes('/universe/moons/')) return Response.json({ name: 'Efa IV - Moon 2' });
+  if (u.endsWith('/latest/')) return Response.json({ release: 'r1' });
+  if (u.includes('/mapMoons/')) {
+    return Response.json({ solarSystemID: 30001, celestialIndex: 4, orbitIndex: 2 });
+  }
   if (u.includes('universe/names')) {
-    return Response.json([{ id: 45490, name: 'Bitumens', category: 'inventory_type' }]);
+    const ids = JSON.parse(String(init?.body ?? '[]')) as number[];
+    return Response.json(
+      ids.map((id) =>
+        id === 30001
+          ? { id, name: 'Efa', category: 'solar_system' }
+          : { id, name: 'Bitumens', category: 'inventory_type' }
+      )
+    );
   }
   return new Response('no', { status: 404 });
 }) as typeof fetch;
