@@ -1,6 +1,12 @@
-import { EMPTY_RIG_FIT, FACILITY_PRESETS } from '@/engine/industry/types';
+import {
+  EMPTY_RIG_FIT,
+  FACILITY_KIND_BY_STRUCTURE_TYPE_ID,
+  FACILITY_PRESETS,
+} from '@/engine/industry/types';
 import type { BuildPlanRecord } from '@/db';
 import type { BuildLocationOption } from './buildLocations';
+import type { PilotStructure } from './pilotStructures';
+import { clearedBuildLocation, type PlanPatch } from './planPatch';
 
 type BuildLocationPatch = Pick<
   BuildPlanRecord,
@@ -19,6 +25,26 @@ export function buildLocationPatch(option: BuildLocationOption): BuildLocationPa
     ...(FACILITY_PRESETS[option.facility].structure
       ? {}
       : { rigFit: EMPTY_RIG_FIT, facilityTaxPct: undefined }),
+  };
+}
+
+export function pilotStructurePatch(structure: PilotStructure): PlanPatch {
+  const kind =
+    structure.typeId === undefined
+      ? undefined
+      : FACILITY_KIND_BY_STRUCTURE_TYPE_ID[structure.typeId];
+  const facility = kind && FACILITY_PRESETS[kind].activity === 'manufacturing' ? kind : undefined;
+  return {
+    ...clearedBuildLocation,
+    ...(facility
+      ? {
+          facility,
+          buildLocationId: structure.structureId,
+          buildLocationName: structure.name,
+        }
+      : {}),
+    rigFit: EMPTY_RIG_FIT,
+    facilityTaxPct: undefined,
   };
 }
 

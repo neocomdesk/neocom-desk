@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { FACILITY_PRESETS } from '@/engine/industry/types';
 import { jobFee } from '@/engine/industry/jobCost';
-import { buildLocationPatch, reactionBuildLocationPatch } from './buildLocationPatch';
+import {
+  buildLocationPatch,
+  pilotStructurePatch,
+  reactionBuildLocationPatch,
+} from './buildLocationPatch';
 import type { BuildLocationOption } from './buildLocations';
 
 function option(over: Partial<BuildLocationOption> = {}): BuildLocationOption {
@@ -86,5 +90,24 @@ describe('reactionBuildLocationPatch (issue #698)', () => {
 
     expect(patch.reactionBuildLocationId).toBe(1);
     expect(patch.reactionBuildLocationName).toBeUndefined();
+  });
+});
+
+describe('pilotStructurePatch', () => {
+  const structure = { structureId: 1_000_000_000_001, name: 'Alpha - Forge', typeId: 35825 };
+
+  it('moves the plan into a known engineering complex without a facility tax', () => {
+    expect(pilotStructurePatch(structure)).toMatchObject({
+      facility: 'raitaru',
+      buildLocationId: structure.structureId,
+      facilityTaxPct: undefined,
+    });
+  });
+
+  it('leaves the facility alone for a hull with no manufacturing preset', () => {
+    const patch = pilotStructurePatch({ ...structure, typeId: 35835 });
+    expect(patch).not.toHaveProperty('facility');
+    expect(patch.buildLocationId).toBeUndefined();
+    expect(patch.facilityTaxPct).toBeUndefined();
   });
 });

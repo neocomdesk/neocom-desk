@@ -3,8 +3,11 @@ import { EMPTY_RIG_FIT } from '@/engine/industry/types';
 import { securityBand } from '@/engine/securityStatus';
 import { formatIsk } from '@/lib/isk';
 import { textActionClassName } from '@/components/ui/textActionClassName';
+import { shortStructureName } from '@/features/corp/structures/structureRows';
 import { formatCostIndex } from './format';
+import { pilotStructurePatch } from './buildLocationPatch';
 import { clearedBuildLocation, type PlanPatch } from './planPatch';
+import { UnknownTaxMark } from './UnknownTaxMark';
 import type { useCheaperNearbySystems } from './useCheaperNearbySystems';
 
 interface CheaperNearbyLineProps {
@@ -17,12 +20,23 @@ export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyL
   const { t } = useTranslation();
   return (
     <>
-      {t('industry.ledger.cheaperNearby', {
-        system: cheapest.name,
-        count: cheapest.jumps,
-        index: formatCostIndex(cheapest.index),
-        amount: formatIsk(saving),
-      })}{' '}
+      {t(
+        cheapest.structure
+          ? 'industry.ledger.cheaperNearbyStructure'
+          : 'industry.ledger.cheaperNearby',
+        {
+          system: cheapest.name,
+          count: cheapest.jumps,
+          index: formatCostIndex(cheapest.index),
+          amount: formatIsk(saving),
+          structure: cheapest.structure && shortStructureName(cheapest.structure.name),
+        }
+      )}{' '}
+      {cheapest.structure && (
+        <>
+          <UnknownTaxMark />{' '}
+        </>
+      )}
       <button
         type="button"
         className={textActionClassName('inline-flex')}
@@ -32,6 +46,7 @@ export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyL
             buildSystemName: cheapest.name,
             ...clearedBuildLocation,
             security: securityBand(cheapest.security),
+            ...(cheapest.structure ? pilotStructurePatch(cheapest.structure) : {}),
             ...(cheapest.npcStation
               ? {
                   facility: 'npcStation' as const,

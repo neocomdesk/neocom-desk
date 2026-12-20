@@ -7,6 +7,7 @@ import { loadJumpGraph } from '@/sde/jumpGraph';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
 import { loadNpcIndustrySystems } from '@/market/industryFacilities';
 import { loadSystemCostIndices } from './marketData';
+import { loadPilotStructures, type PilotStructure } from './pilotStructures';
 
 export interface NearbyCostIndex {
   id: number;
@@ -15,6 +16,7 @@ export interface NearbyCostIndex {
   jumps: number;
   index: number;
   npcStation: boolean;
+  structure: PilotStructure | null;
 }
 
 async function loadCheaperNearby(
@@ -22,14 +24,15 @@ async function loadCheaperNearby(
   activity: IndustryActivity,
   index: number
 ): Promise<NearbyCostIndex[]> {
-  const [graph, systems, indices, npcSystems] = await Promise.all([
+  const [graph, systems, indices, npcSystems, structures] = await Promise.all([
     loadJumpGraph().catch(() => undefined),
     loadSolarSystemsById().catch(() => null),
     loadSystemCostIndices(activity).catch(() => null),
     activity === 'reaction' ? Promise.resolve(null) : loadNpcIndustrySystems(),
+    activity === 'reaction' ? new Map<number, PilotStructure>() : loadPilotStructures(),
   ]);
   if (!graph || !systems || !indices) return [];
-  const eligible = costIndexEligibility(activity, npcSystems);
+  const eligible = costIndexEligibility(activity, npcSystems, structures);
   const found = cheaperNearbySystems(graph, systemId, indices, index, {
     isEligible: (id) => eligible(id, systems.get(id)?.security),
   });
@@ -44,6 +47,7 @@ async function loadCheaperNearby(
             jumps,
             index: value,
             npcStation: npcSystems?.has(id) ?? false,
+            structure: npcSystems?.has(id) ? null : (structures.get(id) ?? null),
           },
         ]
       : [];

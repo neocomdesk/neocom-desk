@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Well } from '@/components/ui/Well';
 import type { IndustryActivity } from '@/engine/industry/types';
+import { shortStructureName } from '@/features/corp/structures/structureRows';
 import { formatCostIndex } from '@/features/industry/format';
+import { UnknownTaxMark } from '@/features/industry/UnknownTaxMark';
 import { useCheaperNearbySystems } from '@/features/industry/useCheaperNearbySystems';
 import { costIndexActivity } from '../layers/costIndex';
 import type { PanelSectionProps } from './types';
@@ -21,12 +23,18 @@ function CheaperNearby({
   const [best] = useCheaperNearbySystems(systemId, activity, index);
   if (!best) return null;
   return (
-    <Well as="p" className="text-sm">
+    <Well className="text-sm">
       {t('travel.starMap.panel.cheaperNearby', {
         system: best.name,
         jumps: t('travel.starMap.nearest.jumps', { count: best.jumps }),
         index: formatCostIndex(best.index),
       })}
+      {best.structure && (
+        <span className="mt-1 flex items-center gap-1 text-text-dim">
+          <span className="truncate">{shortStructureName(best.structure.name)}</span>
+          <UnknownTaxMark />
+        </span>
+      )}
     </Well>
   );
 }

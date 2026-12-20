@@ -8,6 +8,11 @@ describe('costIndexEligibility', () => {
     expect(eligible(2, 0.9)).toBe(false);
   });
 
+  it('also accepts a system where the pilot builds in a structure', () => {
+    const eligible = costIndexEligibility('manufacturing', new Set([1]), new Set([1, 2]));
+    expect([1, 2, 3].map((id) => eligible(id, 0.9))).toEqual([true, true, false]);
+  });
+
   it('treats every system as able to manufacture when the station list is unknown', () => {
     expect(costIndexEligibility('manufacturing', null)(2, 0.9)).toBe(true);
   });
