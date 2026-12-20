@@ -8,11 +8,13 @@ import {
   DISCORD_CLAIM_TTL_MS,
   getDiscordInstall,
   listDiscordGuild,
+  recordGuildName,
   removeDiscordInstall,
   saveDiscordInstall,
   startDiscordInstall,
   type DiscordInstallDeps,
 } from './discordInstallStore.js';
+import { DiscordApiError } from './discordRest.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
 const CORP = 98000001;
@@ -25,6 +27,8 @@ const T0 = Date.parse('2026-12-20T12:00:00Z');
 let now = T0;
 const identities = new Map<number, CorpIdentity>();
 const calls: string[] = [];
+const logs: string[] = [];
+let failRest = false;
 
 const deps = (): DiscordInstallDeps => ({
   db,
@@ -46,8 +50,10 @@ const deps = (): DiscordInstallDeps => ({
   },
   lookupCorporation: async (id) => identities.get(id)?.corporationId ?? 0,
   apps: [APP],
+  log: (message) => void logs.push(message),
   rest: async (_app, method, path) => {
     calls.push(`${method} ${path}`);
+    if (failRest) throw new DiscordApiError(path.startsWith('/users') ? 500 : 404, undefined, 'x');
     if (path.endsWith('/channels')) {
       return [
         { id: '800000000000000001', name: 'officers', type: 0, position: 1 },
@@ -97,6 +103,8 @@ emulatorSuite('Discord install (emulator)', () => {
     await clearEmulator();
     now = T0;
     calls.length = 0;
+    logs.length = 0;
+    failRest = false;
     identities.clear();
     identities.set(DIRECTOR, { corporationId: CORP, ceoId: 1, roles: ['Director'] });
     identities.set(ACCOUNTANT, { corporationId: CORP, ceoId: 1, roles: ['Accountant'] });
@@ -144,6 +152,7 @@ emulatorSuite('Discord install (emulator)', () => {
     expect(await connectDiscordGuild(deps(), input)).toEqual({
       status: 'connected',
       corporationId: CORP,
+      guildId: GUILD,
     });
     const view = await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
     expect(view.pending).toBeNull();
@@ -201,11 +210,20 @@ emulatorSuite('Discord install (emulator)', () => {
       ).status
     ).toBe('guild-taken');
 
-    const again = await startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id);
+    await db
+      .collection('discordInstallClaims')
+      .doc('ZZZZ2222')
+      .set({
+        corporationId: CORP,
+        applicationId: APP.id,
+        startedBy: { characterId: DIRECTOR, name: 'D' },
+        createdAt: now,
+        expiresAt: now + DISCORD_CLAIM_TTL_MS,
+      });
     expect(
       (
         await connectDiscordGuild(deps(), {
-          code: again.code,
+          code: 'ZZZZ2222',
           guildId: '900000000000000002',
           applicationId: APP.id,
           discordUserId: USER,
@@ -253,5 +271,38 @@ emulatorSuite('Discord install (emulator)', () => {
     expect(await reason(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR)))).toBe(
       'no-install'
     );
+  });
+
+  it('will not start a second install while one is connected', async () => {
+    await connected();
+    expect(await reason(startDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR), APP.id))).toBe(
+      'already-installed'
+    );
+  });
+
+  it('drops the install and frees the server when the bot is no longer in it', async () => {
+    await connected();
+    failRest = true;
+    expect(await reason(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR)))).toBe(
+      'bot-removed'
+    );
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).exists).toBe(false);
+  });
+
+  it('removes the install even when the bot cannot leave, and says so in the log', async () => {
+    await connected();
+    failRest = true;
+    await removeDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
+    expect(logs).toEqual(['Discord bot could not leave a server']);
+  });
+
+  it('records the server name for the Director to see', async () => {
+    await connected();
+    await recordGuildName(deps(), CORP, 'Pizza Corp');
+    expect(
+      (await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install?.guildName
+    ).toBe('Pizza Corp');
   });
 });

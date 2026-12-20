@@ -5,11 +5,17 @@ import {
   type InteractionHandler,
   type InteractionResponse,
 } from './discordInteractions.js';
-import { canManageGuild, connectDiscordGuild, type ConnectResult } from './discordInstallStore.js';
+import {
+  MANAGE_GUILD,
+  canManageGuild,
+  connectDiscordGuild,
+  recordGuildName,
+  type ConnectResult,
+} from './discordInstallStore.js';
+import type { DiscordApp } from './discordApps.js';
 import type { Firestore } from 'firebase-admin/firestore';
 
 export const COMMAND_NAME = 'neocomdesk';
-export const MANAGE_GUILD_PERMISSION = '32';
 
 export const DISCORD_COMMANDS = [
   {
@@ -17,7 +23,7 @@ export const DISCORD_COMMANDS = [
     description: 'Neocom Desk',
     type: 1,
     dm_permission: false,
-    default_member_permissions: MANAGE_GUILD_PERMISSION,
+    default_member_permissions: String(MANAGE_GUILD),
     options: [
       {
         type: 1,
@@ -56,7 +62,14 @@ function codeOf(interaction: Interaction): string | undefined {
   return typeof value === 'string' ? value : undefined;
 }
 
-export function connectCommandHandler(db: Firestore, now: () => number): InteractionHandler {
+type Rest = (app: DiscordApp, method: string, path: string) => Promise<unknown>;
+
+export function connectCommandHandler(
+  db: Firestore,
+  now: () => number,
+  rest: Rest,
+  log: (message: string, detail?: Record<string, unknown>) => void
+): InteractionHandler {
   return async (interaction, app) => {
     const code = codeOf(interaction);
     const guildId = interaction.guild_id;
@@ -70,6 +83,14 @@ export function connectCommandHandler(db: Firestore, now: () => number): Interac
       { code, guildId, applicationId: app.id, discordUserId: userId }
     );
     if (result.status === 'connected') {
+      await rest(app, 'GET', `/guilds/${guildId}`)
+        .then((guild) => {
+          const name = (guild as { name?: unknown } | null)?.name;
+          return typeof name === 'string'
+            ? recordGuildName({ db }, result.corporationId, name)
+            : undefined;
+        })
+        .catch(() => log('Discord server name could not be read', { guildId }));
       return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
     }
     return reply(CONNECT_REPLIES[result.status]);

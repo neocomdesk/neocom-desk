@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import type { Caller } from './actorAuth.js';
-import type { BookCall } from './corpTaxBook.js';
+import { requireLiveRoles, verifyCallerToken, type Caller } from './actorAuth.js';
+import { satisfies, type BookCall } from './corpTaxBook.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   DEFAULT_DISCORD_FEATURES,
@@ -17,7 +17,7 @@ import {
   type DiscordInstallPatch,
 } from './discordInstallTypes.js';
 import { DiscordApiError } from './discordRest.js';
-import { authorizeSrpOfficer, type SrpDeps } from './srpStore.js';
+import type { SrpDeps } from './srpStore.js';
 import { CORPS_COLLECTION } from './srpTypes.js';
 import { MINUTE_MS } from './timeConstants.js';
 
@@ -25,13 +25,14 @@ export const DISCORD_CLAIM_TTL_MS = 15 * MINUTE_MS;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE_LENGTH = 8;
 
-const MANAGE_GUILD = 1n << 5n;
+export const MANAGE_GUILD = 1n << 5n;
 const ADMINISTRATOR = 1n << 3n;
 const BOT_PERMISSIONS = (1 << 10) | (1 << 11) | (1 << 14) | (1 << 27) | (1 << 28);
 
 export interface DiscordInstallDeps extends SrpDeps {
   apps: readonly DiscordApp[];
   rest: (app: DiscordApp, method: string, path: string, body?: unknown) => Promise<unknown>;
+  log: (message: string, detail?: Record<string, unknown>) => void;
 }
 
 export const installRef = (db: Firestore, corporationId: number) =>
@@ -48,8 +49,7 @@ export const newClaimCode = (): string =>
 
 export function canManageGuild(permissions: string | undefined): boolean {
   try {
-    const bits = BigInt(permissions ?? '0');
-    return (bits & (MANAGE_GUILD | ADMINISTRATOR)) !== 0n;
+    return (BigInt(permissions ?? '0') & (MANAGE_GUILD | ADMINISTRATOR)) !== 0n;
   } catch {
     return false;
   }
@@ -68,6 +68,20 @@ export function installUrl(applicationId: string): string {
   );
 }
 
+async function authorizeDirector(
+  deps: DiscordInstallDeps,
+  caller: Caller,
+  call: BookCall
+): Promise<{ characterId: number; name: string }> {
+  const actor = await verifyCallerToken(deps, caller, call.accessToken);
+  await requireLiveRoles(deps, actor, {
+    corporationId: call.corporationId,
+    need: (roles) => satisfies(roles, 'director'),
+    denied: { message: 'This needs the Director role', reason: 'role-required' },
+  });
+  return { characterId: actor.characterId, name: actor.claims.name };
+}
+
 export interface StartedInstall {
   code: string;
   expiresAt: number;
@@ -81,13 +95,18 @@ export async function startDiscordInstall(
   applicationId: string
 ): Promise<StartedInstall> {
   appOrFail(deps, applicationId);
-  const access = await authorizeSrpOfficer(deps, caller, call, 'director');
+  const director = await authorizeDirector(deps, caller, call);
+  if ((await installRef(deps.db, call.corporationId).get()).exists) {
+    throw new HttpsError('failed-precondition', 'A Discord server is already connected', {
+      reason: 'already-installed',
+    });
+  }
   const now = deps.now();
   const code = newClaimCode();
   const claim: DiscordClaim = {
     corporationId: call.corporationId,
     applicationId,
-    startedBy: { characterId: access.characterId, name: access.characterName },
+    startedBy: director,
     createdAt: now,
     expiresAt: now + DISCORD_CLAIM_TTL_MS,
   };
@@ -103,7 +122,7 @@ export async function startDiscordInstall(
 }
 
 export type ConnectResult =
-  | { status: 'connected'; corporationId: number }
+  | { status: 'connected'; corporationId: number; guildId: string }
   | { status: 'bad-code' | 'expired' | 'wrong-app' | 'guild-taken' | 'corporation-taken' };
 
 export async function connectDiscordGuild(
@@ -142,8 +161,16 @@ export async function connectDiscordGuild(
       applicationId: input.applicationId,
     });
     tx.delete(claimSnap.ref);
-    return { status: 'connected', corporationId: claim.corporationId };
+    return { status: 'connected', corporationId: claim.corporationId, guildId: input.guildId };
   });
+}
+
+export async function recordGuildName(
+  deps: Pick<DiscordInstallDeps, 'db'>,
+  corporationId: number,
+  guildName: string
+): Promise<void> {
+  await installRef(deps.db, corporationId).update({ guildName });
 }
 
 export interface InstallView {
@@ -156,7 +183,7 @@ export async function getDiscordInstall(
   caller: Caller,
   call: BookCall
 ): Promise<InstallView> {
-  await authorizeSrpOfficer(deps, caller, call, 'director');
+  await authorizeDirector(deps, caller, call);
   const snap = await installRef(deps.db, call.corporationId).get();
   if (snap.exists) return { install: snap.data() as DiscordInstall, pending: null };
   const claims = await deps.db
@@ -171,21 +198,24 @@ export async function getDiscordInstall(
   };
 }
 
-export interface GuildChannel {
-  id: string;
-  name: string;
-}
-export interface GuildRole {
+export interface GuildItem {
   id: string;
   name: string;
 }
 
 const TEXT_CHANNEL_TYPES = new Set([0, 5]);
 
+async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void> {
+  const batch = db.batch();
+  batch.delete(installRef(db, install.corporationId));
+  batch.delete(guildRef(db, install.guildId));
+  await batch.commit();
+}
+
 async function readGuild(
   deps: DiscordInstallDeps,
   install: DiscordInstall
-): Promise<{ channels: GuildChannel[]; roles: GuildRole[] }> {
+): Promise<{ channels: GuildItem[]; roles: GuildItem[] }> {
   const app = appOrFail(deps, install.applicationId);
   try {
     const [rawChannels, rawRoles] = await Promise.all([
@@ -203,6 +233,7 @@ async function readGuild(
     return { channels, roles };
   } catch (err) {
     if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
+      await dropInstall(deps.db, install);
       throw new HttpsError('failed-precondition', 'The bot is no longer in this server', {
         reason: 'bot-removed',
       });
@@ -225,8 +256,8 @@ export async function listDiscordGuild(
   deps: DiscordInstallDeps,
   caller: Caller,
   call: BookCall
-): Promise<{ channels: GuildChannel[]; roles: GuildRole[] }> {
-  await authorizeSrpOfficer(deps, caller, call, 'director');
+): Promise<{ channels: GuildItem[]; roles: GuildItem[] }> {
+  await authorizeDirector(deps, caller, call);
   return readGuild(deps, await installOrFail(deps, call));
 }
 
@@ -236,7 +267,7 @@ export async function saveDiscordInstall(
   call: BookCall,
   patch: DiscordInstallPatch
 ): Promise<DiscordInstall> {
-  await authorizeSrpOfficer(deps, caller, call, 'director');
+  await authorizeDirector(deps, caller, call);
   const install = await installOrFail(deps, call);
   const ids = patchedIds(patch);
   if (ids.channels.length > 0 || ids.roles.length > 0) {
@@ -252,9 +283,18 @@ export async function saveDiscordInstall(
       });
     }
   }
-  const next = applyDiscordInstallPatch(install, patch, deps.now());
-  await installRef(deps.db, call.corporationId).set(next);
-  return next;
+  const ref = installRef(deps.db, call.corporationId);
+  return deps.db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) {
+      throw new HttpsError('failed-precondition', 'No Discord server is connected', {
+        reason: 'no-install',
+      });
+    }
+    const next = applyDiscordInstallPatch(snap.data() as DiscordInstall, patch, deps.now());
+    tx.set(ref, next);
+    return next;
+  });
 }
 
 export async function removeDiscordInstall(
@@ -262,16 +302,17 @@ export async function removeDiscordInstall(
   caller: Caller,
   call: BookCall
 ): Promise<void> {
-  await authorizeSrpOfficer(deps, caller, call, 'director');
+  await authorizeDirector(deps, caller, call);
   const snap = await installRef(deps.db, call.corporationId).get();
   if (!snap.exists) return;
   const install = snap.data() as DiscordInstall;
-  const batch = deps.db.batch();
-  batch.delete(snap.ref);
-  batch.delete(guildRef(deps.db, install.guildId));
-  await batch.commit();
+  await dropInstall(deps.db, install);
   const app = findDiscordApp(deps.apps, install.applicationId);
-  if (app) {
-    await deps.rest(app, 'DELETE', `/users/@me/guilds/${install.guildId}`).catch(() => undefined);
-  }
+  if (!app) return;
+  await deps.rest(app, 'DELETE', `/users/@me/guilds/${install.guildId}`).catch((err: unknown) => {
+    deps.log('Discord bot could not leave a server', {
+      guildId: install.guildId,
+      status: err instanceof DiscordApiError ? err.status : undefined,
+    });
+  });
 }

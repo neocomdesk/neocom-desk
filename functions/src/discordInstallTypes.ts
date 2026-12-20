@@ -25,6 +25,7 @@ export interface DiscordInstall {
   roles: Partial<Record<DiscordRoleKey, string>>;
   features: DiscordFeatures;
   startedBy: { characterId: number; name: string };
+  guildName?: string;
   connectedByDiscordUserId: string;
   connectedAt: number;
   updatedAt: number;
@@ -42,6 +43,14 @@ export interface DiscordClaim {
   startedBy: { characterId: number; name: string };
   createdAt: number;
   expiresAt: number;
+}
+
+export function parseApplicationId(data: unknown): string {
+  const value = isPlainRecord(data) ? data.applicationId : undefined;
+  if (!isSnowflake(value)) {
+    throw new HttpsError('invalid-argument', 'applicationId must be a Discord id');
+  }
+  return value;
 }
 
 export const DEFAULT_DISCORD_FEATURES: DiscordFeatures = { vettingInvite: true, popOre: false };

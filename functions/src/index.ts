@@ -39,7 +39,7 @@ import {
   startDiscordInstall,
   type DiscordInstallDeps,
 } from './discordInstallStore.js';
-import { parseDiscordInstallPatch } from './discordInstallTypes.js';
+import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
 import { discordRequest } from './discordRest.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
@@ -1188,20 +1188,17 @@ const discordInstallDeps = (): DiscordInstallDeps => ({
   ...srpDeps(),
   apps: parseDiscordApps(DISCORD_APPS.value()),
   rest: (app, method, path, body) => discordRequest(app, method, path, body),
+  log: logWarn,
 });
 
-corpTaxBookAction('startDiscordInstallCallable', (request) => {
-  const applicationId = (request.data as { applicationId?: unknown } | null)?.applicationId;
-  if (typeof applicationId !== 'string') {
-    throw new HttpsError('invalid-argument', 'applicationId must be a string');
-  }
-  return startDiscordInstall(
+corpTaxBookAction('startDiscordInstallCallable', (request) =>
+  startDiscordInstall(
     discordInstallDeps(),
     callerOf(request),
     parseBookCall(request.data),
-    applicationId
-  );
-});
+    parseApplicationId(request.data)
+  )
+);
 
 corpTaxBookAction('getDiscordInstallCallable', (request) =>
   getDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
@@ -1703,7 +1700,11 @@ export const discordInteractions = onRequest(
         timestamp: request.get('x-signature-timestamp'),
       },
       apps,
-      { commands: { [COMMAND_NAME]: connectCommandHandler(firestore(), Date.now) } },
+      {
+        commands: {
+          [COMMAND_NAME]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
+        },
+      },
       (err) => logError('discord interaction failed', err)
     );
     response.status(answer.status).json(answer.body);
