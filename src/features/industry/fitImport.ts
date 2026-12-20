@@ -8,7 +8,7 @@ import {
   type FitToBuildPlansResult,
 } from '@/engine/import/fitToBuildPlans';
 import { looksLikeEftFit, parseEftFit, type EftFit } from '@/engine/import/eftFit';
-import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
+import { parseAppraisalPasteDetailed } from '@/engine/market/appraisalPaste';
 import type { ActivityFacilityDefaults } from './facilityDefaults';
 import { findOwnedBlueprint } from './data';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
@@ -73,19 +73,35 @@ function listLookup(catalog: BlueprintCatalog): FitBlueprintLookup {
   };
 }
 
-function itemListAsFit(text: string, catalog: BlueprintCatalog): EftFit {
+export interface FitImportUnreadableLine {
+  name: string;
+  lines: number[];
+}
+
+export interface FitImportPreview extends FitToBuildPlansResult {
+  unreadable: FitImportUnreadableLine[];
+}
+
+function listAsFit(
+  text: string,
+  catalog: BlueprintCatalog
+): { fit: EftFit; unreadable: FitImportUnreadableLine[] } {
   const blueprints = blueprintIndexFor(catalog);
+  const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
   return {
-    shipName: '',
-    fitName: '',
-    headerLine: 0,
-    items: parseAppraisalPaste(text).map((entry) => ({
-      name: entry.name,
-      quantity: blueprints.has(entry.name.trim().toLowerCase()) ? 1 : entry.quantity,
-      line: entry.lines[0],
-    })),
-    mutations: [],
-    errors: [],
+    fit: {
+      shipName: '',
+      fitName: '',
+      headerLine: 0,
+      items: entries.map((entry) => ({
+        name: entry.name,
+        quantity: blueprints.has(entry.name.trim().toLowerCase()) ? 1 : entry.quantity,
+        line: entry.lines[0],
+      })),
+      mutations: [],
+      errors: [],
+    },
+    unreadable: unreadable.map(({ name, lines }) => ({ name, lines })),
   };
 }
 
@@ -93,14 +109,25 @@ export function previewFitImport(
   text: string,
   catalog: BlueprintCatalog,
   options: { includeCharges?: boolean } = {}
-): FitToBuildPlansResult {
+): FitImportPreview {
   if (looksLikeEftFit(text)) {
-    return fitToBuildPlans(parseEftFit(text), fitBlueprintLookup(catalog), options);
+    const fit = parseEftFit(text);
+    const result = fitToBuildPlans(fit, fitBlueprintLookup(catalog), options);
+    const unreadable = fit.errors
+      .filter((error) => !(result.headerFailed && error.line === fit.headerLine))
+      .map((error) => ({ name: error.text, lines: [error.line] }));
+    return { ...result, unreadable };
   }
-  return fitToBuildPlans(itemListAsFit(text, catalog), listLookup(catalog), {
-    ...options,
-    asList: true,
-  });
+  const { fit, unreadable } = listAsFit(text, catalog);
+  return {
+    ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
+    unreadable,
+  };
+}
+
+export function isKnownName(catalog: BlueprintCatalog, itemName: string): boolean {
+  const key = itemName.trim().toLowerCase();
+  return nameIndexFor(catalog).has(key) || blueprintIndexFor(catalog).has(key);
 }
 
 export function fitImportGroupName(

@@ -1,80 +1,135 @@
 import { tappableRowClassName } from '@/components/ui/controlStyles';
-import { InlineError } from '@/components/ui/InlineError';
-import { useState } from 'react';
+import { useDeferredValue, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, LiveStatus, Modal, Checkbox, TextArea, Tooltip } from '@/components/ui';
-import { readFromClipboard } from '@/lib/clipboard';
-import type { FitToBuildPlansResult } from '@/engine/import/fitToBuildPlans';
+import { Button, Checkbox, LiveStatus, Modal, TextArea, Tooltip } from '@/components/ui';
+import { loadAppraisalCatalogue } from '@/features/market/appraisalData';
+import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import type { BlueprintCatalog } from './blueprintCatalog';
-import { previewFitImport } from './fitImport';
+import {
+  fitImportGroupName,
+  isKnownName,
+  previewFitImport,
+  type FitImportPreview,
+} from './fitImport';
 
 interface FitImportDialogProps {
   catalog: BlueprintCatalog;
-  onApply: (preview: FitToBuildPlansResult) => void;
+  onApply: (preview: FitImportPreview, groupName: string) => void;
   onClose: () => void;
   initialText?: string;
+}
+
+const headingClassName = 'font-semibold tracking-widest uppercase';
+
+function NamedList({ label, rows }: { label: string; rows: string[] }) {
+  const labelId = useId();
+  if (rows.length === 0) return null;
+  return (
+    <div className="mt-2">
+      <p id={labelId} className="text-text-dim">
+        {label}
+      </p>
+      <ul aria-labelledby={labelId}>
+        {rows.map((row) => (
+          <li key={row} className="py-0.5 pl-3 break-words">
+            {row}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitImportDialogProps) {
   const { t } = useTranslation();
   const [text, setText] = useState(() => initialText ?? '');
   const [includeCharges, setIncludeCharges] = useState(false);
-  const [preview, setPreview] = useState<FitToBuildPlansResult | null>(() =>
-    initialText ? previewFitImport(initialText, catalog, { includeCharges: false }) : null
+  const deferredText = useDeferredValue(text);
+  const { data: marketTypes } = useAsyncLoad(loadAppraisalCatalogue);
+
+  const preview = useMemo(
+    () =>
+      deferredText.trim() === ''
+        ? null
+        : previewFitImport(deferredText, catalog, { includeCharges }),
+    [deferredText, catalog, includeCharges]
   );
-  const [pasteError, setPasteError] = useState(false);
 
-  async function handlePasteFromClipboard() {
-    setPasteError(false);
-    try {
-      setText(await readFromClipboard());
-      setPreview(null);
-    } catch {
-      setPasteError(true);
-    }
-  }
+  const rows = preview ? [...(preview.hull ? [preview.hull] : []), ...preview.items] : [];
+  const planCount = rows.length;
+  const groupName = preview
+    ? fitImportGroupName(preview, {
+        withHull: (fit, ship) => t('industry.fitImportGroupName', { fit, ship }),
+        untitled: t('industry.pastedItemsGroupName'),
+      })
+    : '';
 
-  function parse(nextIncludeCharges = includeCharges) {
-    setPreview(previewFitImport(text, catalog, { includeCharges: nextIncludeCharges }));
-  }
-
-  function toggleCharges(next: boolean) {
-    setIncludeCharges(next);
-    if (preview) parse(next);
-  }
-
-  const planCount = preview ? preview.items.length + (preview.hull ? 1 : 0) : 0;
+  const isUnknown = (name: string) =>
+    marketTypes != null && !marketTypes.has(name.toLowerCase()) && !isKnownName(catalog, name);
+  const skipped = preview?.skipped ?? [];
+  const itemRow = (item: { name: string; quantity: number }) =>
+    t('industry.fitImportRow', { name: item.name, quantity: item.quantity });
+  const unknown = skipped.filter((item) => isUnknown(item.name)).map(itemRow);
+  const noBlueprint = skipped.filter((item) => !isUnknown(item.name)).map(itemRow);
+  const unreadable = (preview?.unreadable ?? []).map((line) =>
+    t('industry.fitImportLine', {
+      count: line.lines.length,
+      lines: line.lines.join(', '),
+      text: line.name,
+    })
+  );
+  const cannotCount = skipped.length + unreadable.length;
 
   return (
     <Modal
       open
       onClose={onClose}
+      placement="wide"
       dirty={text.trim() !== '' && text !== (initialText ?? '')}
       title={t('industry.fitImportTitle')}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
+            <Checkbox
+              checked={includeCharges}
+              onChange={(e) => setIncludeCharges(e.target.checked)}
+            />
+            {t('industry.fitImportIncludeCharges')}
+          </label>
+          {preview && (
+            <Tooltip content={planCount === 0 ? t('industry.fitImportApplyNothing') : null}>
+              <Button
+                size="sm"
+                variant="primary"
+                className="ml-auto"
+                onClick={() => {
+                  if (preview && planCount > 0) onApply(preview, groupName);
+                }}
+                aria-disabled={planCount === 0 || undefined}
+              >
+                {t('industry.fitImportApply', { count: planCount })}
+              </Button>
+            </Tooltip>
+          )}
+        </div>
+      }
     >
-      <div className="space-y-3">
-        <label className="block text-xs text-text-dim" htmlFor="fit-import-text">
-          {t('industry.fitImportPaste')}
-        </label>
-        <TextArea
-          id="fit-import-text"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setPreview(null);
-          }}
-          onSubmitChord={() => {
-            if (text.trim() !== '') parse();
-          }}
-          rows={10}
-          mono
-          className="text-xs"
-        />
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-text-dim" htmlFor="fit-import-text">
+            {t('industry.fitImportPaste')}
+          </label>
+          <TextArea
+            id="fit-import-text"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={14}
+            mono
+            className="text-xs"
+          />
+        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="ghost" onClick={() => void handlePasteFromClipboard()}>
-            {t('industry.fitImportPasteFromClipboard')}
-          </Button>
+        <div className="min-w-0 space-y-3 border-t border-line pt-3 text-xs md:border-t-0 md:border-l md:pt-0 md:pl-3">
           <LiveStatus>
             {preview
               ? planCount === 0
@@ -82,105 +137,70 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
                 : t('industry.fitImportApply', { count: planCount })
               : null}
           </LiveStatus>
-          <Tooltip content={text.trim() === '' ? t('industry.fitImportParseNeedsText') : null}>
-            <Button
-              size="sm"
-              variant="primary"
-              onClick={() => parse()}
-              aria-disabled={text.trim() === '' || undefined}
-            >
-              {t('industry.fitImportParse')}
-            </Button>
-          </Tooltip>
-        </div>
-        {pasteError && <InlineError>{t('industry.fitImportPasteFailed')}</InlineError>}
 
-        {preview && (
-          <div className="space-y-3 border-t border-line pt-3 text-xs">
-            {preview.headerFailed && (
-              <p role="alert" className="text-danger">
-                {t('industry.fitImportHeaderFailed')}
-              </p>
-            )}
+          {!preview && <p className="text-text-dim">{t('industry.fitImportEmptyHint')}</p>}
 
+          {preview?.headerFailed && (
+            <p role="alert" className="text-danger">
+              {t('industry.fitImportHeaderFailed')}
+            </p>
+          )}
+
+          {preview && planCount === 0 && (
+            <p className="text-text-dim">{t('industry.fitImportEmpty')}</p>
+          )}
+
+          {planCount > 0 && (
             <div>
-              <p className="font-semibold tracking-widest text-text-dim uppercase">
+              <p className={`${headingClassName} text-text-dim`}>
                 {t('industry.fitImportWillCreate')}
               </p>
-              {planCount === 0 ? (
-                <p className="mt-1 text-text-dim">{t('industry.fitImportEmpty')}</p>
-              ) : (
-                <ul className="mt-1 max-h-48 overflow-y-auto">
-                  {[...(preview.hull ? [preview.hull] : []), ...preview.items].map((row) => (
-                    <li key={row.blueprintTypeID} className="flex justify-between gap-2 py-0.5">
-                      <span className="truncate">
-                        {t('industry.fitImportRow', {
-                          name: row.productName,
-                          quantity: row.quantity,
-                        })}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-text-dim">
-                        {t('industry.fitImportRuns', { count: row.runs })}
-                        {row.spare > 0
-                          ? ` · ${t('industry.fitImportSpare', { count: row.spare })}`
-                          : ''}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <p className="mt-1 text-sm font-semibold break-words">{groupName}</p>
+              <ul className="mt-1">
+                {rows.map((row) => (
+                  <li key={row.blueprintTypeID} className="flex justify-between gap-2 py-0.5">
+                    <span className="truncate">
+                      {t('industry.fitImportRow', {
+                        name: row.productName,
+                        quantity: row.quantity,
+                      })}
+                    </span>
+                    <span className="shrink-0 tabular-nums text-text-dim">
+                      {t('industry.fitImportRuns', { count: row.runs })}
+                      {row.spare > 0
+                        ? ` · ${t('industry.fitImportSpare', { count: row.spare })}`
+                        : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
+          )}
 
-            {preview.skipped.length > 0 && (
-              <div>
-                <p className="font-semibold tracking-widest text-warning uppercase">
-                  {t('industry.fitImportSkipped')}
-                </p>
-                <ul className="mt-1 max-h-32 overflow-y-auto">
-                  {preview.skipped.map((item) => (
-                    <li key={item.name} className="py-0.5">
-                      {t('industry.fitImportRow', { name: item.name, quantity: item.quantity })}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+          {cannotCount > 0 && (
+            <div>
+              <p className={`${headingClassName} text-warning`}>
+                {t('industry.fitImportCannot', { count: cannotCount })}
+              </p>
+              <NamedList label={t('industry.fitImportUnreadable')} rows={unreadable} />
+              <NamedList label={t('industry.fitImportUnknown')} rows={unknown} />
+              <NamedList label={t('industry.fitImportNoBlueprint')} rows={noBlueprint} />
+            </div>
+          )}
 
-            {preview.excludedCharges.length > 0 && (
-              <div>
-                <p className="font-semibold tracking-widest text-warning uppercase">
-                  {t('industry.fitImportCharges')}
-                </p>
-                <ul className="mt-1">
-                  {preview.excludedCharges.map((item) => (
-                    <li key={item.name} className="py-0.5">
-                      {item.name}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
-              <Checkbox
-                checked={includeCharges}
-                onChange={(e) => toggleCharges(e.target.checked)}
-              />
-              {t('industry.fitImportIncludeCharges')}
-            </label>
-
-            <Tooltip content={planCount === 0 ? t('industry.fitImportApplyNothing') : null}>
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => onApply(preview)}
-                aria-disabled={planCount === 0 || undefined}
-              >
-                {t('industry.fitImportApply', { count: planCount })}
-              </Button>
-            </Tooltip>
-          </div>
-        )}
+          {preview && preview.excludedCharges.length > 0 && (
+            <div>
+              <p className={`${headingClassName} text-warning`}>{t('industry.fitImportCharges')}</p>
+              <ul className="mt-1">
+                {preview.excludedCharges.map((item) => (
+                  <li key={item.name} className="py-0.5">
+                    {item.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
       </div>
     </Modal>
   );

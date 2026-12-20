@@ -98,6 +98,24 @@ describe('previewFitImport', () => {
   });
 });
 
+describe('previewFitImport — lines it cannot read', () => {
+  it('reports a list line whose quantity is unreadable', () => {
+    const preview = previewFitImport('Buzzard 2\nBuzzard\t1.5', CATALOG);
+    expect(preview.unreadable).toEqual([{ name: 'Buzzard\t1.5', lines: [2] }]);
+  });
+
+  it('reports an EFT body line that does not parse', () => {
+    const preview = previewFitImport('[Buzzard, Scout]\n\n, Some Charge', CATALOG);
+    expect(preview.unreadable).toEqual([{ name: ', Some Charge', lines: [3] }]);
+  });
+
+  it('leaves a failed header to headerFailed', () => {
+    const preview = previewFitImport('[oops\nBuzzard', CATALOG);
+    expect(preview.headerFailed).toBe(true);
+    expect(preview.unreadable).toEqual([]);
+  });
+});
+
 describe('fitImportPlans', () => {
   const preview: FitToBuildPlansResult = previewFitImport(
     '[Buzzard, Max Hacker]\n\nScourge Fury Heavy Missile x150',
