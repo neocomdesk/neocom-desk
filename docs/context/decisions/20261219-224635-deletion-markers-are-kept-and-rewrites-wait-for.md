@@ -12,11 +12,15 @@ _Recorded 2026-12-19 · issue #7626._
   still push those records back.
 - **Mining Tax background rewrites need a pull from this page session, at most
   30 minutes old.** A stored pull cursor only proves a pull happened once, and a
-  rewrite of a stale record beats a deletion. The gate is per Character, so one
-  that cannot sync does not block the others. A browser that goes offline can rewrite for up to 30 minutes after its last pull.
+  rewrite of a stale record beats a deletion. The gate is per Character once old paid
+  marks have been read. A browser that goes offline can rewrite for up to 30 minutes after its last pull.
 - **A skipped pass counts as current.** The unchanged sync marker is the proof.
 - **The Tax tab asks for the pulls it is waiting on.** Only the leader tab
   sweeps other Characters, and its sweep times outlive a reload.
 - **Known gap.** A deletion marker carries the time of the delete, so one pushed
   late or from a slow clock can sit below another device's cursor until its next
   full reconcile.
+- **Old paid marks are read once, only when every Character that can sync is
+  current.** Until then nothing is rewritten: a rewrite drops an unread mark, and
+  a partial read can mark the job done before another Character's marks arrive.
+  A Character that has never pulled payment links still holds back all rewrites.

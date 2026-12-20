@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
+import { pullCursorKey } from '@/sync/localBookkeeping';
 import { CURRENT_WINDOW_MS, markCurrent, resetCurrent } from '@/sync/freshness';
 import { seedCharacter } from '@/test/seed';
 import { loadMoonMiningTaxSnapshot } from './snapshot';
@@ -38,7 +39,13 @@ async function seedGrownRecord(characterId: number, id: string): Promise<void> {
     status: 'outstanding',
     updatedAt: 1,
   });
+  await db.settings.put({
+    key: pullCursorKey(characterId, 'miningTaxPaymentLinks'),
+    value: { high: 1, fullAt: 1 },
+  });
 }
+
+const marksAlreadyRead = () => db.settings.put({ key: 'miningTaxPaidMarksRead', value: true });
 
 const stored = async (id: string) => (await db.miningTaxAssignments.get(id))?.updatedAt;
 
@@ -100,7 +107,18 @@ describe('rewrites wait for a recent pull', () => {
     expect((await db.payees.get('p'))?.updatedAt).toBe(1);
   });
 
+  it('rewrites nothing before old paid marks can be read', async () => {
+    await seedGrownRecord(CHAR_A, 'a1');
+    await seedGrownRecord(CHAR_B, 'b1');
+    markCurrent(CHAR_A, REWRITE_COLLECTIONS);
+
+    await loadMoonMiningTaxSnapshot();
+
+    expect(await stored('a1')).toBe(1);
+  });
+
   it('rewrites only the characters confirmed current', async () => {
+    await marksAlreadyRead();
     await seedGrownRecord(CHAR_A, 'a1');
     await seedGrownRecord(CHAR_B, 'b1');
     markCurrent(CHAR_A, REWRITE_COLLECTIONS);

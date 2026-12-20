@@ -18,6 +18,7 @@ import {
   loadRunningAccountInputs,
   loadPayeeRunningAccounts,
   readLegacyPaidMarks,
+  legacyPaidMarksRead,
   isBookOwnedKnown,
 } from './paymentLinkStore';
 import type { PayeePaymentLink } from '@/engine/miningTax/payeeRunningAccount';
@@ -72,9 +73,8 @@ export async function loadMoonMiningTaxSnapshot(): Promise<MoonMiningTaxSnapshot
   const awaitingSync = ledgers
     .filter((l) => !l.needsReauth && !safeToRewrite(l.characterId))
     .map((l) => l.characterId);
-  if (current.length > 0) {
-    const held = ledgers.filter((l) => !current.includes(l)).map((l) => l.characterId);
-    await readLegacyPaidMarks(new Set(held)).catch(() => undefined);
+  if (ready && awaitingSync.length === 0) await readLegacyPaidMarks().catch(() => undefined);
+  if (ready && current.length > 0 && (await legacyPaidMarksRead())) {
     const ownershipKnown = await isBookOwnedKnown().catch(() => false);
     const accounts = await loadPayeeRunningAccounts();
     await Promise.all(
