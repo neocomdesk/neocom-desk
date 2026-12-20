@@ -105,3 +105,14 @@ export function packagedVolumesFrom(ccpTypes) {
   }
   return volumes;
 }
+
+export function applyPackagedVolumes(typeMap, packagedVolumeByType) {
+  let applied = 0;
+  for (const [typeID, entry] of Object.entries(typeMap)) {
+    const packagedVolume = packagedVolumeByType.get(Number(typeID));
+    if (packagedVolume === undefined || packagedVolume === entry.volume) continue;
+    entry.packagedVolume = packagedVolume;
+    applied++;
+  }
+  return applied;
+}

@@ -4,7 +4,7 @@ import {
   REACTION_ACTIVITY_ID,
   REPROCESSING_SKILL_ATTR,
 } from './bakeConstants.mjs';
-import { indexHeader, isRefinable, packagedVolumesFrom } from './bakeCsv.mjs';
+import { applyPackagedVolumes, indexHeader, isRefinable, packagedVolumesFrom } from './bakeCsv.mjs';
 import { fitTypeIds } from './fitTypeIds.mjs';
 import { MARKET_WIDE_MAX_DEPTH, flattenMarketWideTree } from './flattenMarketWideTree.mjs';
 import { bakeDecryptors, bakeInvention } from './invention.mjs';
@@ -273,16 +273,7 @@ export function bakeIndustry({ raw, types, groups, attrsByType, skills, ccpTypes
     for (const m of bp.materials) manufacturingMaterialTypeIds.add(m.typeID);
   }
   const packagedVolumeByType = packagedVolumesFrom(ccpTypes);
-  let packagedVolumeApplied = 0;
-  for (const typeID of manufacturingMaterialTypeIds) {
-    const packagedVolume = packagedVolumeByType.get(typeID);
-    if (packagedVolume === undefined) continue;
-    const entry = typeMap[typeID];
-    if (entry && packagedVolume !== entry.volume) {
-      entry.packagedVolume = packagedVolume;
-      packagedVolumeApplied++;
-    }
-  }
+  const packagedVolumeApplied = applyPackagedVolumes(typeMap, packagedVolumeByType);
 
   return {
     blueprints,
