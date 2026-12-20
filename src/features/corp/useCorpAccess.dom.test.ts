@@ -240,6 +240,7 @@ describe('useCorpAccess — ready', () => {
       canConfigureSrp: true,
       canVet: true,
       canConfigureVetting: true,
+      canConfigureDiscord: true,
       canViewTaxBook: true,
     });
   });

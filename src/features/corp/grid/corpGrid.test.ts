@@ -27,6 +27,7 @@ const ALL: CorpCapabilities = {
   canConfigureSrp: true,
   canVet: true,
   canConfigureVetting: true,
+  canConfigureDiscord: true,
   canViewTaxBook: true,
 };
 

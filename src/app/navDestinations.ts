@@ -48,7 +48,8 @@ export type CorpViewCapability =
   | 'canManageSrp'
   | 'canConfigureSrp'
   | 'canVet'
-  | 'canConfigureVetting';
+  | 'canConfigureVetting'
+  | 'canConfigureDiscord';
 
 export interface NavSubView {
   readonly path: AppRoutePath;
@@ -148,6 +149,14 @@ export const NAV_PAGES = [
     mobileTab: false,
     corpCapability: 'canVet',
     corpTabCapabilities: { settings: 'canConfigureVetting' },
+  },
+  {
+    path: '/corp/discord',
+    labelKey: 'nav.corpDiscord',
+    group: 'corp',
+    gating: 'corp',
+    mobileTab: false,
+    corpCapability: 'canConfigureDiscord',
   },
   {
     path: '/skills',

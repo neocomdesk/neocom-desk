@@ -71,6 +71,7 @@ const CorpMoons = lazy(routeChunks.loadCorpMoons);
 const CorpSrp = lazy(routeChunks.loadCorpSrp);
 const Srp = lazy(routeChunks.loadSrp);
 const CorpVetting = lazy(routeChunks.loadCorpVetting);
+const CorpDiscord = lazy(routeChunks.loadCorpDiscord);
 const VettingRequest = lazy(routeChunks.loadVettingRequest);
 const Apply = lazy(routeChunks.loadApply);
 const CorpWallet = lazy(routeChunks.loadCorpWallet);
@@ -164,6 +165,7 @@ const ROUTE_ELEMENTS = {
   '/corp/srp': <CorpSrp />,
   '/srp': <Srp />,
   '/corp/vetting': <CorpVetting />,
+  '/corp/discord': <CorpDiscord />,
   '/vetting': <VettingRequest />,
   '/corp/assets/*': <CorpAssets />,
   '/assets': <Assets />,

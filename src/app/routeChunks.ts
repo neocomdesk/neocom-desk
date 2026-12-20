@@ -94,6 +94,7 @@ export const loadCorpMoons = named(() => import('@/routes/CorpMoons'), 'CorpMoon
 export const loadCorpSrp = named(() => import('@/routes/CorpSrp'), 'CorpSrp');
 export const loadSrp = named(() => import('@/routes/Srp'), 'Srp');
 export const loadCorpVetting = named(() => import('@/routes/CorpVetting'), 'CorpVetting');
+export const loadCorpDiscord = named(() => import('@/routes/CorpDiscord'), 'CorpDiscord');
 export const loadVettingRequest = named(() => import('@/routes/VettingRequest'), 'VettingRequest');
 export const loadApply = named(() => import('@/routes/Apply'), 'Apply');
 export const loadMarket = named(() => import('@/routes/Market'), 'Market');
@@ -182,6 +183,7 @@ const PRELOADERS: Record<AppRoutePath, () => Promise<RouteModule>> = {
   '/corp/srp': loadCorpSrp,
   '/srp': loadSrp,
   '/corp/vetting': loadCorpVetting,
+  '/corp/discord': loadCorpDiscord,
   '/vetting': loadVettingRequest,
   '/corp/assets/*': loadCorpAssets,
   '/assets': loadAssets,

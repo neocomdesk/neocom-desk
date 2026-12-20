@@ -40,6 +40,7 @@ const ALL_CORP_VIEWS = {
   canConfigureSrp: true,
   canVet: true,
   canConfigureVetting: true,
+  canConfigureDiscord: true,
 };
 
 const TILE_GRID = 'grid grid-cols-4 gap-1.5';

@@ -18,6 +18,7 @@ export interface CorpCapabilities {
   canConfigureSrp: boolean;
   canVet: boolean;
   canConfigureVetting: boolean;
+  canConfigureDiscord: boolean;
   canViewTaxBook: boolean;
 }
 
@@ -43,6 +44,7 @@ export const CORP_CAPABILITIES: readonly CorpCapability[] = [
   'canConfigureSrp',
   'canVet',
   'canConfigureVetting',
+  'canConfigureDiscord',
   'canViewTaxBook',
 ];
 
@@ -66,6 +68,7 @@ export const NO_CORP_CAPABILITIES: CorpCapabilities = {
   canConfigureSrp: false,
   canVet: false,
   canConfigureVetting: false,
+  canConfigureDiscord: false,
   canViewTaxBook: false,
 };
 
@@ -89,6 +92,7 @@ const ROLES_FOR_CAPABILITY: Readonly<Record<CorpCapability, readonly string[]>> 
   canConfigureSrp: [],
   canVet: ['Personnel_Manager'],
   canConfigureVetting: [],
+  canConfigureDiscord: [],
   canViewTaxBook: ['Accountant', 'Junior_Accountant'],
 };
 

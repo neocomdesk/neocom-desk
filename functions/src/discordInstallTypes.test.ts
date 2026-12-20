@@ -4,8 +4,8 @@ import {
   applyDiscordInstallPatch,
   parseDiscordInstallPatch,
   patchedIds,
-  type DiscordInstall,
 } from './discordInstallTypes.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 
 const INSTALL: DiscordInstall = {
   guildId: '900000000000000001',

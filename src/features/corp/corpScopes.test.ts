@@ -63,7 +63,10 @@ describe('the required scope set', () => {
   it('unions without duplicating when several capabilities are held', () => {
     const scopes = requiredFor(['Director']);
     expect(new Set(scopes).size).toBe(scopes.length);
-    expect(scopes.length).toBeGreaterThanOrEqual(CORP_CAPABILITIES.length - 5);
+    const everyGated = Object.values(CORP_SCOPES_FOR_CAPABILITY)
+      .flat()
+      .filter((scope) => scope !== CONTRACTS);
+    expect(new Set(scopes)).toEqual(new Set(everyGated));
   });
 });
 

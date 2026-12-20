@@ -13,9 +13,8 @@ import {
   applyDiscordInstallPatch,
   patchedIds,
   type DiscordClaim,
-  type DiscordInstall,
-  type DiscordInstallPatch,
 } from './discordInstallTypes.js';
+import type { DiscordInstall, DiscordInstallPatch } from './discordInstallModel.js';
 import { DiscordApiError } from './discordRest.js';
 import type { SrpDeps } from './srpStore.js';
 import { CORPS_COLLECTION } from './srpTypes.js';

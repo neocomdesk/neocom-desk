@@ -22,6 +22,7 @@ const ALL_CORP_VIEWS = {
   canConfigureSrp: true,
   canVet: true,
   canConfigureVetting: true,
+  canConfigureDiscord: true,
 };
 const NO_CORP_VIEWS = {
   canReadMembers: false,
@@ -34,6 +35,7 @@ const NO_CORP_VIEWS = {
   canConfigureSrp: false,
   canVet: false,
   canConfigureVetting: false,
+  canConfigureDiscord: false,
 };
 
 const MOONS_TAB_PATHS = [
@@ -81,6 +83,7 @@ describe('railGroups', () => {
           '/corp/moons',
           '/corp/srp',
           '/corp/vetting',
+          '/corp/discord',
         ],
       },
       {

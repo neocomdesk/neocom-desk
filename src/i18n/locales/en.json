@@ -56,6 +56,7 @@
     "corpMoons": "Moons",
     "corpSrp": "SRP",
     "corpVetting": "Vetting",
+    "corpDiscord": "Discord",
     "skills": "Skills",
     "industry": "Industry",
     "ships": "Ships",
@@ -17919,6 +17920,98 @@
     "emptyHint": "Ages show up here once the app loads data from EVE."
   },
   "corp": {
+    "discord": {
+      "title": "Discord",
+      "deniedTitle": "Only Directors connect Discord",
+      "deniedHint": "Connecting your corporation's Discord server needs the Director role.",
+      "roleLine": "Connecting Discord needs Director.",
+      "unavailable": "Discord isn't available in this build of Neocom Desk.",
+      "loadFailed": "Couldn't load the Discord connection",
+      "connect": {
+        "title": "Connect a Discord server",
+        "body": "Post officer alerts, structure and moon pop news, fleet ops and kills to your corporation's Discord server, and give pilots their roles when they link their EVE character.",
+        "needs": "You need the Director role here and Manage Server in that Discord server.",
+        "start": "Start connecting",
+        "startFailed": "Couldn't start connecting. Try again."
+      },
+      "pending": {
+        "expiresIn": "Code expires in {{time}}",
+        "expired": "This code expired before the server was connected.",
+        "newCode": "New code",
+        "waiting": "Waiting for the server…",
+        "stepDone": "Done",
+        "addBotTitle": "Add the bot to your server",
+        "addBotHint": "Discord asks which server to add it to. Pick your corporation's server and approve.",
+        "addBot": "Add the bot",
+        "addBotResume": "The bot link shows with a new code.",
+        "runTitle": "Run this command in the server",
+        "runHint": "Someone with Manage Server runs it in any channel. This page moves on by itself once it's connected.",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "Copy command",
+        "copied": "Copied",
+        "copyFailed": "Copy failed"
+      },
+      "connected": {
+        "unnamedServer": "Discord server",
+        "since": "Connected {{date}} by {{name}}",
+        "remove": "Disconnect",
+        "channels": "Channels",
+        "roles": "Roles",
+        "features": "Features",
+        "none": "None",
+        "missingChannel": "Deleted channel",
+        "missingRole": "Deleted role",
+        "guildFailed": "Couldn't read the server's channels and roles.",
+        "unsaved": "Unsaved changes",
+        "discard": "Discard",
+        "save": "Save",
+        "saved": "Discord settings saved",
+        "removeTitle": "Disconnect {{server}}?",
+        "removeBody": "The bot leaves the server and these settings are deleted. Roles it already gave stay as they are. You can connect again later.",
+        "removed": "Discord server disconnected",
+        "botLeft": "The bot is no longer in {{server}}, so its settings were removed. Connect again to bring it back."
+      },
+      "feeds": {
+        "officer": "Officer channel",
+        "structures": "Structures",
+        "pops": "Moon pops",
+        "fleetOps": "Fleet ops",
+        "kills": "Kills and losses"
+      },
+      "feedHints": {
+        "officer": "New applications, SRP claims and leavers. Posts only link into the app; nothing is decided in Discord.",
+        "structures": "Fuel and structure alerts relayed from officers' Alerts, and timer reminders.",
+        "pops": "The moon pop schedule for your refineries.",
+        "fleetOps": "Fleet Ops for the corporation or alliance, when they're published.",
+        "kills": "Kills and losses, with File SRP on losses."
+      },
+      "roleNames": {
+        "corpMember": "Corp member",
+        "guestMiner": "Guest Miner",
+        "public": "Public"
+      },
+      "roleHints": {
+        "corpMember": "Given to linked pilots in your corporation, and swapped out within about an hour of leaving it.",
+        "guestMiner": "Linked pilots from outside who have mined at your refineries.",
+        "public": "Every other linked pilot from outside the corporation."
+      },
+      "featureNames": {
+        "vettingInvite": "Vetting invite",
+        "popOre": "Ore in moon pop posts"
+      },
+      "featureHints": {
+        "vettingInvite": "When a pilot from outside links, send them a Vetting invite. They still apply in game.",
+        "popOre": "Anyone who can see the moon pops channel sees the schedule. With this on they also see each pop's ore. ISK values are never posted."
+      },
+      "errors": {
+        "already-installed": "A Discord server is already connected. Reload to see it.",
+        "bot-removed": "The bot is no longer in the server, so its settings were removed.",
+        "no-install": "No Discord server is connected any more. Reload to start again.",
+        "not-in-server": "That channel or role is no longer in the server. Pick another.",
+        "role-required": "This needs the Director role.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "structures": {
       "title": "Structures",
       "refresh": "Refresh structures",
