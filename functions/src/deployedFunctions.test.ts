@@ -8,6 +8,7 @@ const DEPLOYED = [
   'communityCall',
   'corpTaxBookCall',
   'dailyHousekeeping',
+  'discordInteractions',
   'dispatchProjections',
   'fleetCall',
   'mintFirebaseToken',
