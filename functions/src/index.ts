@@ -49,6 +49,7 @@ import {
   type OfficerRunDeps,
 } from './discordOfficerRun.js';
 import { purgeDiscordPosts } from './discordOfficerPost.js';
+import { postStructureAlertsToOfficers, runTimerReminders } from './discordStructureRun.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -498,6 +499,12 @@ export const dispatchProjections = onSchedule(
     } catch (error) {
       logError('Discord kill feed failed', { error: String(error) });
     }
+    try {
+      const reminders = await runTimerReminders(officerFeedDeps());
+      logInfo('Discord timer reminders finished', { ...reminders });
+    } catch (error) {
+      logError('Discord timer reminders failed', { error: String(error) });
+    }
     if (isHourlyTick(Date.now())) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
@@ -589,6 +596,8 @@ export const pollEveNotifications = onSchedule(
       log,
       onCorpApplications: (applications) =>
         postApplicationsToOfficers(officerFeedDeps(), applications),
+      onStructureAlerts: (characterId, alerts) =>
+        postStructureAlertsToOfficers(officerFeedDeps(), characterId, alerts),
       mail: {
         fetchHeaders: (characterId, accessToken, etag) =>
           fetchMailHeaders(characterId, accessToken, etag),
