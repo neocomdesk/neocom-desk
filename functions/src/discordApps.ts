@@ -24,7 +24,10 @@ export function parseDiscordApps(raw: string | undefined): DiscordApp[] {
   });
 }
 
-export function discordApp(apps: readonly DiscordApp[], applicationId: unknown): DiscordApp | null {
+export function findDiscordApp(
+  apps: readonly DiscordApp[],
+  applicationId: unknown
+): DiscordApp | null {
   return typeof applicationId === 'string'
     ? (apps.find((app) => app.id === applicationId) ?? null)
     : null;

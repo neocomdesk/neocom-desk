@@ -26,7 +26,7 @@ describe('discord proxy', () => {
     expect(await res.json()).toEqual({ type: 1 });
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe(DISCORD_FUNCTION_URL);
-    expect(new TextDecoder().decode(init.body)).toBe('{"type":1}');
+    expect(init.body).toBe('{"type":1}');
     expect(init.headers.get('x-signature-ed25519')).toBe('ab');
     expect(init.headers.get('x-signature-timestamp')).toBe('17');
     expect(init.headers.get('x-forwarded-for')).toBeNull();

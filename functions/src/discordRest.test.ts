@@ -56,6 +56,25 @@ describe('discordRequest', () => {
     ).rejects.toMatchObject({ status: 429 });
   });
 
+  it('does not wait out a long 429, and reads Retry-After when the body has none', async () => {
+    const long = vi.fn(async () => reply(429, { retry_after: 60 }));
+    await expect(
+      discordRequest(APP, 'GET', '/x', undefined, { fetchImpl: long, sleep: async () => undefined })
+    ).rejects.toMatchObject({ status: 429 });
+    expect(long).toHaveBeenCalledOnce();
+
+    const sleeps: number[] = [];
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(reply(429, {}, { 'retry-after': '2' }))
+      .mockResolvedValueOnce(reply(200, { ok: true }));
+    await discordRequest(APP, 'GET', '/x', undefined, {
+      fetchImpl,
+      sleep: async (ms) => void sleeps.push(ms),
+    });
+    expect(sleeps).toEqual([2000]);
+  });
+
   it('throws DiscordApiError carrying Discord’s error code', async () => {
     const fetchImpl = async () =>
       reply(403, { code: 50007, message: 'Cannot send messages to this user' });

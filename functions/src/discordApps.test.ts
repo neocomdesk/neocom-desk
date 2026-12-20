@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { discordApp, parseDiscordApps } from './discordApps.js';
+import { findDiscordApp, parseDiscordApps } from './discordApps.js';
 
 describe('parseDiscordApps', () => {
   it('reads the apps from the env JSON and skips malformed entries', () => {
@@ -20,8 +20,8 @@ describe('parseDiscordApps', () => {
 
   it('finds an app by application id only', () => {
     const apps = [{ id: '1', publicKey: 'a', botToken: 't' }];
-    expect(discordApp(apps, '1')).toBe(apps[0]);
-    expect(discordApp(apps, '2')).toBeNull();
-    expect(discordApp(apps, 1)).toBeNull();
+    expect(findDiscordApp(apps, '1')).toBe(apps[0]);
+    expect(findDiscordApp(apps, '2')).toBeNull();
+    expect(findDiscordApp(apps, 1)).toBeNull();
   });
 });

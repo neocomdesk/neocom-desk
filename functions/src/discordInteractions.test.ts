@@ -17,7 +17,7 @@ const APP = {
 
 function request(interaction: unknown, overrides: { signature?: string; timestamp?: string } = {}) {
   const rawBody = JSON.stringify(interaction);
-  const timestamp = overrides.timestamp ?? '1700000000';
+  const timestamp = overrides.timestamp ?? String(Math.floor(Date.now() / 1000));
   return {
     rawBody,
     signature:
@@ -45,11 +45,27 @@ describe('answerInteraction', () => {
     expect((await answerInteraction(other, [APP], {})).status).toBe(401);
   });
 
+  it('rejects a replayed request outside the five minute window and a non-numeric timestamp', async () => {
+    const old = String(Math.floor(Date.now() / 1000) - 301);
+    expect((await answerInteraction(request(ping, { timestamp: old }), [APP], {})).status).toBe(
+      401
+    );
+    expect((await answerInteraction(request(ping, { timestamp: 'soon' }), [APP], {})).status).toBe(
+      401
+    );
+  });
+
+  it('rejects a signed body with no numeric type', async () => {
+    const odd = { application_id: '111' };
+    expect((await answerInteraction(request(odd), [APP], {})).status).toBe(401);
+  });
+
   it('rejects a body that is not JSON even when signed', async () => {
     const rawBody = 'nope';
-    const sig = sign(null, Buffer.from('1' + rawBody), privateKey).toString('hex');
+    const stamp = String(Math.floor(Date.now() / 1000));
+    const sig = sign(null, Buffer.from(stamp + rawBody), privateKey).toString('hex');
     expect(
-      (await answerInteraction({ rawBody, signature: sig, timestamp: '1' }, [APP], {})).status
+      (await answerInteraction({ rawBody, signature: sig, timestamp: stamp }, [APP], {})).status
     ).toBe(401);
   });
 

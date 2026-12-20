@@ -56,9 +56,13 @@ export async function discordRequest(
     if (res.ok) return parsed;
     const record = isPlainRecord(parsed) ? parsed : {};
     if (res.status === 429 && attempt < MAX_RATE_LIMIT_RETRIES) {
-      const wait = Number(record.retry_after);
-      await sleep(Math.min(Number.isFinite(wait) ? wait * 1000 : 1000, MAX_WAIT_MS));
-      continue;
+      const header = Number(res.headers.get('retry-after'));
+      const body = Number(record.retry_after);
+      const seconds = Number.isFinite(body) ? body : Number.isFinite(header) ? header : 1;
+      if (seconds * 1000 <= MAX_WAIT_MS) {
+        await sleep(seconds * 1000);
+        continue;
+      }
     }
     throw new DiscordApiError(
       res.status,

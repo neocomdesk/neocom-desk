@@ -1,3 +1,5 @@
+import { readCapped } from './shortLinkProxy.mjs';
+
 export const DISCORD_PATH = '/discord';
 export const DISCORD_FUNCTION_URL =
   'https://us-central1-neocom-desk.cloudfunctions.net/discordInteractions';
@@ -20,11 +22,8 @@ export async function handleDiscordRequest(
   if (request.method !== 'POST') {
     return json(405, { error: 'use POST' }, { allow: 'POST' });
   }
-  if (Number(request.headers.get('content-length')) > DISCORD_MAX_BODY_BYTES) {
-    return json(413, { error: 'too large' });
-  }
-  const body = await request.arrayBuffer();
-  if (body.byteLength > DISCORD_MAX_BODY_BYTES) return json(413, { error: 'too large' });
+  const body = await readCapped(request, DISCORD_MAX_BODY_BYTES);
+  if (body === null) return json(413, { error: 'too large' });
 
   const headers = new Headers({ 'content-type': 'application/json' });
   for (const name of SIGNATURE_HEADERS) {

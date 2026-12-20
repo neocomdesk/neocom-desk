@@ -1634,23 +1634,31 @@ const shortLinkStore: ShortLinkStore = {
   },
 };
 
-export const discordInteractions = onRequest({ maxInstances: 10 }, async (request, response) => {
-  if (request.method !== 'POST') {
-    response.set('Allow', 'POST').status(405).json({ error: 'use POST' });
-    return;
+const DISCORD_APPS = defineSecret('DISCORD_APPS');
+
+export const discordInteractions = onRequest(
+  { maxInstances: 10, secrets: [DISCORD_APPS] },
+  async (request, response) => {
+    if (request.method !== 'POST') {
+      response.set('Allow', 'POST').status(405).json({ error: 'use POST' });
+      return;
+    }
+    const raw = DISCORD_APPS.value();
+    const apps = parseDiscordApps(raw);
+    if (apps.length === 0) logWarn('DISCORD_APPS holds no usable Discord application');
+    const answer = await answerInteraction(
+      {
+        rawBody: request.rawBody.toString('utf8'),
+        signature: request.get('x-signature-ed25519'),
+        timestamp: request.get('x-signature-timestamp'),
+      },
+      apps,
+      {},
+      (err) => logError('discord interaction failed', err)
+    );
+    response.status(answer.status).json(answer.body);
   }
-  const answer = await answerInteraction(
-    {
-      rawBody: request.rawBody.toString('utf8'),
-      signature: request.get('x-signature-ed25519'),
-      timestamp: request.get('x-signature-timestamp'),
-    },
-    parseDiscordApps(process.env.DISCORD_APPS),
-    {},
-    (err) => logError('discord interaction failed', err)
-  );
-  response.status(answer.status).json(answer.body);
-});
+);
 
 export const shortStartLink = onRequest(
   { cors: true, maxInstances: 5 },
