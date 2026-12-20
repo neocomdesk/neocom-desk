@@ -10,6 +10,7 @@ export const DISCORD_POSTS = 'discordPosts';
 export const DISCORD_FEED_STATS = 'discordFeedStats';
 export const POST_RETENTION_MS = 30 * DAY_MS;
 const PURGE_BATCH = 400;
+const PURGE_PASSES = 25;
 const ALREADY_EXISTS = 6;
 
 export interface OfficerPostDeps {
@@ -92,7 +93,9 @@ export async function postOnce(
         await countFailure(deps, corporationId, feed);
         return 'channel-gone';
       }
-      await ref.delete().catch(() => undefined);
+      await ref
+        .delete()
+        .catch(() => deps.log('Discord feed claim not released', { corporationId, feed }));
       throw err;
     }
     await ref.update({ state: 'sent' }).catch(() => undefined);
@@ -108,14 +111,18 @@ export async function postOnce(
 }
 
 export async function purgeDiscordPosts(db: Firestore, now: number): Promise<number> {
-  const old = await db
-    .collection(DISCORD_POSTS)
-    .where('at', '<', now - POST_RETENTION_MS)
-    .limit(PURGE_BATCH)
-    .get();
-  if (old.empty) return 0;
-  const batch = db.batch();
-  for (const doc of old.docs) batch.delete(doc.ref);
-  await batch.commit();
-  return old.size;
+  let deleted = 0;
+  for (let pass = 0; pass < PURGE_PASSES; pass++) {
+    const old = await db
+      .collection(DISCORD_POSTS)
+      .where('at', '<', now - POST_RETENTION_MS)
+      .limit(PURGE_BATCH)
+      .get();
+    if (old.empty) break;
+    const batch = db.batch();
+    for (const doc of old.docs) batch.delete(doc.ref);
+    await batch.commit();
+    deleted += old.size;
+  }
+  return deleted;
 }

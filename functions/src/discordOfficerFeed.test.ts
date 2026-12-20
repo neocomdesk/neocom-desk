@@ -67,8 +67,8 @@ describe('applications', () => {
   it('keys two officers receiving the same application the same', () => {
     const a = parseCorpApplication(note(1, TEXT, '2026-12-20T12:00:00Z'));
     const b = parseCorpApplication(note(2, TEXT, '2026-12-20T12:00:03Z'));
-    expect(applicationKey(a!.corporationId, a!.applicantId, a!.atMs)).toBe(
-      applicationKey(b!.corporationId, b!.applicantId, b!.atMs)
+    expect(applicationKey(a!.corporationId, a!.applicantId)).toBe(
+      applicationKey(b!.corporationId, b!.applicantId)
     );
   });
 });
@@ -90,6 +90,9 @@ describe('kill feed', () => {
   ])!;
   it('baselines on first sight without posting', () => {
     expect(planKillFeed(refs, null)).toEqual({ toPost: [], baseline: 30 });
+  });
+  it('baselines an empty list at zero so the first later kill is posted', () => {
+    expect(planKillFeed([], null)).toEqual({ toPost: [], baseline: 0 });
   });
   it('posts new ones oldest first, capped', () => {
     expect(planKillFeed(refs, 10).toPost.map((r) => r.killmailId)).toEqual([20, 30]);

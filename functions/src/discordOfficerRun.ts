@@ -22,6 +22,8 @@ export const ZKILL_CORP_API = 'https://zkillboard.com/api/corporationID';
 const ZKILL_GAP_MS = 1_100;
 const ZKILL_TIMEOUT_MS = 15_000;
 const KILL_FEED_CORPS_PER_RUN = 25;
+const KILL_FEED_BUDGET_MS = 150_000;
+const ROTATION_MS = 15 * 60_000;
 
 export interface OfficerRunDeps extends OfficerPostDeps {
   appUrl: string;
@@ -71,10 +73,9 @@ export async function postApplicationsToOfficers(
 ): Promise<void> {
   const seen = new Set<string>();
   for (const app of applications) {
-    const key = applicationKey(app.corporationId, app.applicantId, app.atMs);
-    const unique = `${app.corporationId}:${key}`;
-    if (seen.has(unique)) continue;
-    seen.add(unique);
+    const key = applicationKey(app.corporationId, app.applicantId);
+    if (seen.has(key)) continue;
+    seen.add(key);
     try {
       if (!(await readFeedInstall(deps.db, app.corporationId, 'officer'))) continue;
       const names = await esiNames([app.applicantId], deps.fetchImpl);
@@ -125,6 +126,10 @@ async function feedOneCorporation(
   let advanced: number | null = null;
   for (const ref of plan.toPost) {
     const km = await esiGet(`${ESI_BASE}/killmails/${ref.killmailId}/${ref.hash}/`, { fetchImpl });
+    if (km.kind === 'not-found') {
+      advanced = ref.killmailId;
+      continue;
+    }
     const facts = km.kind === 'ok' ? killmailFacts(km.body) : null;
     if (!facts) {
       deps.log('Discord kill feed: killmail read failed', { corporationId });
@@ -165,9 +170,14 @@ export async function runKillFeed(deps: OfficerRunDeps): Promise<KillFeedSummary
         .filter((id): id is number => isFiniteNumber(id))
     ),
   ];
+  const start = corporationIds.length
+    ? Math.floor(deps.now() / ROTATION_MS) % corporationIds.length
+    : 0;
+  const rotated = [...corporationIds.slice(start), ...corporationIds.slice(0, start)];
+  const deadline = deps.now() + KILL_FEED_BUDGET_MS;
   let corporations = 0;
-  for (const corporationId of corporationIds) {
-    if (corporations >= KILL_FEED_CORPS_PER_RUN) break;
+  for (const corporationId of rotated) {
+    if (corporations >= KILL_FEED_CORPS_PER_RUN || deps.now() > deadline) break;
     try {
       if (!(await readFeedInstall(deps.db, corporationId, 'kills'))) continue;
       if (corporations > 0) await sleep(ZKILL_GAP_MS);

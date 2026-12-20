@@ -1,5 +1,4 @@
 import { isFiniteNumber, isPlainRecord } from './guards.js';
-import { utcDay } from './timeConstants.js';
 import type { EsiNotification } from './eveNotificationSelection.js';
 
 export const NO_MENTIONS = { parse: [] as string[] };
@@ -36,8 +35,8 @@ export function formatIsk(value: number | null): string {
   return `${Math.round(value)} ISK`;
 }
 
-export const applicationKey = (corporationId: number, applicantId: number, atMs: number): string =>
-  `app-${corporationId}-${applicantId}-${utcDay(atMs)}`;
+export const applicationKey = (corporationId: number, applicantId: number): string =>
+  `app-${corporationId}-${applicantId}`;
 export const claimKey = (killmailId: number): string => `claim-${killmailId}`;
 export const killKey = (killmailId: number): string => `kill-${killmailId}`;
 
@@ -138,9 +137,8 @@ export function planKillFeed(
   refs: readonly ZkillRef[],
   lastKillmailId: number | null
 ): KillFeedPlan {
-  if (refs.length === 0) return { toPost: [], baseline: null };
   if (lastKillmailId === null) {
-    return { toPost: [], baseline: Math.max(...refs.map((r) => r.killmailId)) };
+    return { toPost: [], baseline: Math.max(0, ...refs.map((r) => r.killmailId)) };
   }
   const fresh = refs
     .filter((r) => r.killmailId > lastKillmailId)
