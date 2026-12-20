@@ -19,6 +19,7 @@ import { ALERTS_POLL_STATS_KEYS, createRunStats, type RunStats } from './runStat
 import type { LocationResult } from './esiNearby.js';
 import type { MailHeadersResult } from './esiMail.js';
 import type { NotificationsResult } from './esiNotifications.js';
+import { newApplications, type CorpApplication } from './discordOfficerFeed.js';
 import { buildPushes, type PushMessage } from './eveNotificationPush.js';
 import { selectPushable } from './eveNotificationSelection.js';
 import { MAX_MAIL_PUSHES, buildMailPush, mailPushedEntry, selectNewMail } from './mailPush.js';
@@ -85,6 +86,7 @@ export interface PollDeps {
     etag: string | null
   ) => Promise<NotificationsResult>;
   send: (token: string, message: PushMessage) => Promise<void>;
+  onCorpApplications?: (applications: readonly CorpApplication[]) => Promise<void>;
   log: (message: string, data?: Record<string, unknown>) => void;
   concurrency?: number;
   now?: () => number;
@@ -401,6 +403,20 @@ async function pollNotifications(
     seenTypes: grant.seenTypes,
     devices,
   });
+
+  if (deps.onCorpApplications) {
+    const applications = newApplications(result.notifications, grant.highWaterId, enabledAt);
+    if (applications.length > 0) {
+      try {
+        await deps.onCorpApplications(applications);
+      } catch (err) {
+        deps.log('Officer feed applications failed', {
+          characterId,
+          error: err instanceof Error ? err.name : 'unknown',
+        });
+      }
+    }
+  }
 
   let transientFailure = false;
   for (const device of devices) {

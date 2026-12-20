@@ -318,8 +318,16 @@ export async function reclaimSrp(deps: SrpDeps, caller: Caller, call: BookCall) 
   return { officersRevoked: revoked };
 }
 
+export interface OfficerClaimPost {
+  killmailId: number;
+  pilotName: string;
+  hullTypeId: number;
+  amount: number | null;
+}
+
 export interface SrpFileDeps extends SrpDeps, Omit<ClaimPushDeps, 'db' | 'now'> {
   killmails: SrpKillmailSource;
+  officerPost?: (corporationId: number, claim: OfficerClaimPost) => Promise<void>;
 }
 
 export interface FiledSrpClaim {
@@ -564,5 +572,19 @@ export async function fileSrpClaim(
     },
     { corporationId, killmailId }
   );
+  await deps
+    .officerPost?.(corporationId, {
+      killmailId,
+      pilotName: member.characterName,
+      hullTypeId,
+      amount,
+    })
+    .catch((err: unknown) =>
+      deps.log?.('officer feed claim post failed', {
+        corporationId,
+        killmailId,
+        error: err instanceof Error ? err.name : 'unknown',
+      })
+    );
   return { killmailId, state: 'pending', amount, basis, doctrineCheck };
 }
