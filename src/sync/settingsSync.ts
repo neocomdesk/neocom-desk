@@ -1,4 +1,4 @@
-import { collection, deleteDoc, doc } from 'firebase/firestore/lite';
+import { collection, doc } from 'firebase/firestore/lite';
 import { db } from '@/db';
 import { INTERNAL_PREFIX, settingsSeenSeqKey, writePullCursor } from './localBookkeeping';
 import {
@@ -62,13 +62,7 @@ export async function syncSettings(ctx: SyncContext): Promise<void> {
     (s) => typeof s.key === 'string' && isSyncedSettingKey(s.key)
   );
 
-  const settings = mergeSettings(
-    localSettings,
-    settingsTombstones,
-    remoteSettings,
-    now,
-    pull.since
-  );
+  const settings = mergeSettings(localSettings, settingsTombstones, remoteSettings, pull.since);
   let seenSeq = appliedSeq;
   let skipped = false;
   const stamps = new Map<string, number>();
@@ -102,7 +96,6 @@ export async function syncSettings(ctx: SyncContext): Promise<void> {
         ctx
       )
     ),
-    ...settings.purgeRemote.map((key) => deleteDoc(doc(settingsCol, key))),
   ]);
 
   if (settings.pull.length > 0 || settings.deleteLocal.length > 0 || stamps.size > 0) {

@@ -11,7 +11,7 @@ import { repriceForOreForm } from './oreFormReprice';
 import { coalesceAssignments } from './coalesce';
 import { stampPayeeEntities } from './payeeEntityStamp';
 import { PayeeRunningAccounts } from './payeeRunningAccounts';
-import { collectionsPulled } from './syncReadiness';
+import { collectionsPulled, safeToRewrite } from './syncReadiness';
 import { PAYEES } from '@/sync/syncedCollections';
 import {
   linksReady,
@@ -59,6 +59,7 @@ export interface MoonMiningTaxSnapshot {
   fetchedAt: Date | null;
   fromCache: boolean;
   payeesPulled?: boolean;
+  awaitingSync?: number[];
 }
 
 export async function loadMoonMiningTaxSnapshot(): Promise<MoonMiningTaxSnapshot> {
@@ -67,23 +68,29 @@ export async function loadMoonMiningTaxSnapshot(): Promise<MoonMiningTaxSnapshot
   await recordLedgerArrivals(ledgers);
 
   const ready = await linksReady(ledgers.map((l) => l.characterId));
-  if (ready) {
-    await readLegacyPaidMarks().catch(() => undefined);
+  const current = ledgers.filter((l) => safeToRewrite(l.characterId));
+  const awaitingSync = ledgers
+    .filter((l) => !l.needsReauth && !safeToRewrite(l.characterId))
+    .map((l) => l.characterId);
+  if (ready && current.length > 0) {
+    if (awaitingSync.length === 0) await readLegacyPaidMarks().catch(() => undefined);
     const ownershipKnown = await isBookOwnedKnown().catch(() => false);
     const accounts = await loadPayeeRunningAccounts();
     await Promise.all(
-      ledgers.map((ledger) => coalesceAssignments(ledger.characterId, ledger.entries, accounts))
+      current.map((ledger) => coalesceAssignments(ledger.characterId, ledger.entries, accounts))
     );
-    await applySurveyConnections(ledgers, Date.now(), accounts).catch(() => []);
-    if (ownershipKnown) await applyDefaultSystems(ledgers, accounts).catch(() => []);
+    await applySurveyConnections(current, Date.now(), accounts).catch(() => []);
+    if (ownershipKnown) await applyDefaultSystems(current, accounts).catch(() => []);
     const grown = await loadPayeeRunningAccounts();
     await Promise.all(
-      ledgers
+      current
         .filter((ledger) => ledger.entries.length > 0)
         .map((ledger) => reconcileAssignments(ledger.characterId, ledger.entries, grown))
     );
-    await Promise.all(ledgers.map((ledger) => repriceForOreForm(ledger.characterId, grown)));
-    await stampPayeeEntities().catch(() => undefined);
+    await Promise.all(current.map((ledger) => repriceForOreForm(ledger.characterId, grown)));
+    await stampPayeeEntities(undefined, new Set(current.map((l) => l.characterId))).catch(
+      () => undefined
+    );
   }
   const payeesPulled =
     ready &&
@@ -195,5 +202,6 @@ export async function loadMoonMiningTaxSnapshot(): Promise<MoonMiningTaxSnapshot
     fetchedAt,
     fromCache,
     payeesPulled,
+    awaitingSync,
   };
 }

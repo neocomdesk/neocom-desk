@@ -12,7 +12,7 @@ import {
 } from '@/sync/syncedCollections';
 import { fixClosedDay } from '../ledgerActions';
 import type { PayeeRunningAccounts } from '../payeeRunningAccounts';
-import { collectionsPulled } from '../syncReadiness';
+import { collectionsPulled, safeToRewrite } from '../syncReadiness';
 import type { CorpBookView } from './corpBookView';
 
 type Accounts = Pick<PayeeRunningAccounts, 'of' | 'historyOf'>;
@@ -34,6 +34,7 @@ export function closedDayPlans(view: CorpBookView, accounts: Accounts): ClosedDa
 }
 
 function closedDayFixReady(characterIds: readonly number[]): Promise<boolean> {
+  if (!characterIds.every(safeToRewrite)) return Promise.resolve(false);
   return collectionsPulled(characterIds, [
     MINING_TAX_RECORD_CHANGES.remoteName,
     MINING_TAX_PAYMENT_LINKS.remoteName,
