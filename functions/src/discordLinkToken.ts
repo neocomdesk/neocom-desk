@@ -32,16 +32,17 @@ export function signDiscordLinkToken(key: Buffer, payload: DiscordLinkPayload): 
 function readPayload(value: unknown): DiscordLinkPayload | null {
   if (!isPlainRecord(value)) return null;
   const { applicationId, guildId, discordUserId, discordName, guildName, expiresAt } = value;
-  const texts = [applicationId, guildId, discordUserId, discordName, guildName];
-  if (!texts.every((t) => typeof t === 'string') || !isFiniteNumber(expiresAt)) return null;
-  return {
-    applicationId: applicationId as string,
-    guildId: guildId as string,
-    discordUserId: discordUserId as string,
-    discordName: discordName as string,
-    guildName: guildName as string,
-    expiresAt,
-  };
+  if (
+    typeof applicationId !== 'string' ||
+    typeof guildId !== 'string' ||
+    typeof discordUserId !== 'string' ||
+    typeof discordName !== 'string' ||
+    typeof guildName !== 'string' ||
+    !isFiniteNumber(expiresAt)
+  ) {
+    return null;
+  }
+  return { applicationId, guildId, discordUserId, discordName, guildName, expiresAt };
 }
 
 export function readDiscordLinkToken(key: Buffer, token: string, now: number): DiscordLinkRead {

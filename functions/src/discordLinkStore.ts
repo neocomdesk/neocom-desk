@@ -5,7 +5,7 @@ import { BILLED_BY_COLLECTION, type BookCall } from './corpTaxBook.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   authorizeDirector,
-  canManageGuild,
+  guildRef,
   installForGuild,
   installRef,
   linksOfGuild,
@@ -17,19 +17,8 @@ import {
   type DiscordInstall,
   type DiscordRoleKey,
 } from './discordInstallTypes.js';
-import {
-  EPHEMERAL,
-  ResponseType,
-  type InteractionHandler,
-  type InteractionResponse,
-} from './discordInteractions.js';
 import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
-import {
-  DISCORD_LINK_TTL_MS,
-  readDiscordLinkToken,
-  signDiscordLinkToken,
-  type DiscordLinkPayload,
-} from './discordLinkToken.js';
+import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
 import { DiscordApiError } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
 import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
@@ -38,10 +27,7 @@ import type { AffiliationLookup } from './sharedPopsEsi.js';
 import { uidForCharacter } from './verifyEveToken.js';
 import { ensureLabelledVettingInvite } from './vettingStore.js';
 
-export const LINK_BUTTON_ID = 'discordLink';
-export const DEFAULT_APP_URL = 'https://neocomdesk.com';
 export const VETTING_INVITE_LABEL = 'Discord';
-const GUILD_NAME_MAX = 100;
 
 export interface DiscordLink {
   guildId: string;
@@ -59,82 +45,10 @@ export interface DiscordLinkDeps extends DiscordInstallDeps {
 const linkRef = (db: Firestore, guildId: string, discordUserId: string) =>
   db.collection(DISCORD_LINKS).doc(`${guildId}:${discordUserId}`);
 
-const ephemeral = (content: string, extra: Record<string, unknown> = {}): InteractionResponse => ({
-  type: ResponseType.Message,
-  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...extra },
-});
-
-const NOT_CONNECTED = 'This server is not connected to Neocom Desk yet.';
-
-const linkUrl = (app: DiscordApp, token: string): string =>
-  `${app.appUrl ?? DEFAULT_APP_URL}/discord/link/${token}`;
-
-export function linkButtonHandler(deps: {
-  db: Firestore;
-  now: () => number;
-  linkKey: () => Buffer;
-}): InteractionHandler {
-  return async (interaction, app) => {
-    const guildId = interaction.guild_id;
-    const user = interaction.member?.user;
-    if (!guildId || !user?.id) return ephemeral('Use this button in the server.');
-    const install = await installForGuild(deps.db, guildId);
-    if (!install || install.applicationId !== app.id) return ephemeral(NOT_CONNECTED);
-    const payload: DiscordLinkPayload = {
-      applicationId: app.id,
-      guildId,
-      discordUserId: user.id,
-      discordName: discordNick(user.global_name || user.username || 'you'),
-      guildName: [...(install.guildName ?? '')].slice(0, GUILD_NAME_MAX).join(''),
-      expiresAt: deps.now() + DISCORD_LINK_TTL_MS,
-    };
-    const url = linkUrl(app, signDiscordLinkToken(deps.linkKey(), payload));
-    return ephemeral(
-      'Open this link and sign in with EVE to pick your Character. It works for 15 minutes.',
-      {
-        components: [
-          { type: 1, components: [{ type: 2, style: 5, label: 'Link your character', url }] },
-        ],
-      }
-    );
-  };
-}
-
-type Rest = DiscordInstallDeps['rest'];
-
-export function postLinkButtonHandler(deps: { db: Firestore; rest: Rest }): InteractionHandler {
-  return async (interaction, app) => {
-    const guildId = interaction.guild_id;
-    const channelId = interaction.channel_id;
-    if (!guildId || !channelId) return ephemeral('Run this in a server channel.');
-    if (!canManageGuild(interaction.member?.permissions)) {
-      return ephemeral('You need the Manage Server permission to post the Link button.');
-    }
-    const install = await installForGuild(deps.db, guildId);
-    if (!install || install.applicationId !== app.id) return ephemeral(NOT_CONNECTED);
-    try {
-      await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
-        content:
-          'Link your EVE Character to get your corporation role and your Character name here.',
-        allowed_mentions: { parse: [] },
-        components: [
-          {
-            type: 1,
-            components: [
-              { type: 2, style: 1, label: 'Link your character', custom_id: LINK_BUTTON_ID },
-            ],
-          },
-        ],
-      });
-    } catch (err) {
-      if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
-        return ephemeral('I cannot post in this channel. Let me send messages here and try again.');
-      }
-      throw err;
-    }
-    return ephemeral('Posted. Pin it so new members find it.');
-  };
-}
+const noInstall = () =>
+  new HttpsError('failed-precondition', 'That server is no longer connected', {
+    reason: 'no-install',
+  });
 
 export interface DiscordLinkInput {
   accessToken: string | undefined;
@@ -168,12 +82,8 @@ function readToken(deps: DiscordLinkDeps, token: unknown): DiscordLinkPayload {
 async function installFor(deps: DiscordLinkDeps, payload: DiscordLinkPayload) {
   const install = await installForGuild(deps.db, payload.guildId);
   const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
-  if (!install || !app || install.applicationId !== payload.applicationId) {
-    throw new HttpsError('failed-precondition', 'That server is no longer connected', {
-      reason: 'no-install',
-    });
-  }
-  return { install, app };
+  if (!install || !app || install.applicationId !== payload.applicationId) throw noInstall();
+  return { install, app, guildName: install.guildName ?? payload.guildName };
 }
 
 export interface DiscordLinkPreview {
@@ -187,12 +97,8 @@ export async function previewDiscordLink(
   token: unknown
 ): Promise<DiscordLinkPreview> {
   const payload = readToken(deps, token);
-  const { install } = await installFor(deps, payload);
-  return {
-    discordName: payload.discordName,
-    guildName: install.guildName ?? payload.guildName,
-    expiresAt: payload.expiresAt,
-  };
+  const { guildName } = await installFor(deps, payload);
+  return { discordName: payload.discordName, guildName, expiresAt: payload.expiresAt };
 }
 
 export async function provenGroup(
@@ -258,15 +164,25 @@ async function noteOfficers(
     );
 }
 
-async function attempt(step: () => Promise<unknown>): Promise<boolean> {
+type StepOutcome = 'done' | 'denied' | 'failed';
+
+async function memberStep(
+  deps: DiscordLinkDeps,
+  guildId: string,
+  step: () => Promise<unknown>
+): Promise<StepOutcome> {
   try {
     await step();
-    return true;
+    return 'done';
   } catch (err) {
-    if (err instanceof DiscordApiError && err.status < 500) return false;
-    throw err;
+    const status = err instanceof DiscordApiError ? err.status : undefined;
+    deps.log('Discord member update failed', { guildId, status });
+    return status === 403 ? 'denied' : 'failed';
   }
 }
+
+const worst = (outcomes: readonly StepOutcome[]): StepOutcome =>
+  outcomes.includes('denied') ? 'denied' : outcomes.includes('failed') ? 'failed' : 'done';
 
 async function setRoles(
   deps: DiscordLinkDeps,
@@ -274,16 +190,22 @@ async function setRoles(
   install: DiscordInstall,
   discordUserId: string,
   role: DiscordRoleKey | null
-): Promise<boolean> {
+): Promise<StepOutcome> {
   const member = `/guilds/${install.guildId}/members/${discordUserId}`;
   const { add, remove } = roleChanges(install.roles, role);
-  let ok = true;
-  for (const id of add)
-    ok = (await attempt(() => deps.rest(app, 'PUT', `${member}/roles/${id}`))) && ok;
-  for (const id of remove) {
-    ok = (await attempt(() => deps.rest(app, 'DELETE', `${member}/roles/${id}`))) && ok;
-  }
-  return ok;
+  const steps = [
+    ...add.map((id) => () => deps.rest(app, 'PUT', `${member}/roles/${id}`)),
+    ...remove.map((id) => () => deps.rest(app, 'DELETE', `${member}/roles/${id}`)),
+  ];
+  return worst(await Promise.all(steps.map((step) => memberStep(deps, install.guildId, step))));
+}
+
+async function writeLink(deps: DiscordLinkDeps, install: DiscordInstall, link: DiscordLink) {
+  await deps.db.runTransaction(async (tx) => {
+    const guild = (await tx.get(guildRef(deps.db, link.guildId))).data();
+    if (guild?.corporationId !== install.corporationId) throw noInstall();
+    tx.set(linkRef(deps.db, link.guildId, link.discordUserId), link);
+  });
 }
 
 export interface DiscordLinkResult {
@@ -301,7 +223,7 @@ export async function linkDiscordAccount(
 ): Promise<DiscordLinkResult> {
   const actor = await verifyCallerToken(deps, caller, input.accessToken);
   const payload = readToken(deps, input.token);
-  const { install, app } = await installFor(deps, payload);
+  const { install, app, guildName } = await installFor(deps, payload);
   const characterIds = await provenGroup(deps.db, actor.characterId, actor.claims.ownerHash);
   const role = await linkedRole(deps, install.corporationId, characterIds);
   const link: DiscordLink = {
@@ -311,16 +233,18 @@ export async function linkDiscordAccount(
     role,
     linkedAt: deps.now(),
   };
-  await linkRef(deps.db, link.guildId, link.discordUserId).set(link);
+  await writeLink(deps, install, link);
   const name = actor.claims.name;
-  const renamed = await attempt(() =>
-    deps.rest(app, 'PATCH', `/guilds/${install.guildId}/members/${payload.discordUserId}`, {
-      nick: discordNick(name),
-    })
-  );
-  const roleSet = await setRoles(deps, app, install, payload.discordUserId, role);
-  if (!renamed || !roleSet) {
-    const missed = [!renamed && 'rename', !roleSet && 'set the role of']
+  const [renamed, roleSet] = await Promise.all([
+    memberStep(deps, install.guildId, () =>
+      deps.rest(app, 'PATCH', `/guilds/${install.guildId}/members/${payload.discordUserId}`, {
+        nick: discordNick(name),
+      })
+    ),
+    setRoles(deps, app, install, payload.discordUserId, role),
+  ]);
+  if (renamed === 'denied' || roleSet === 'denied') {
+    const missed = [renamed === 'denied' && 'rename', roleSet === 'denied' && 'set the role of']
       .filter(Boolean)
       .join(' or ');
     await noteOfficers(
@@ -342,13 +266,7 @@ export async function linkDiscordAccount(
       apply = { corporationId: install.corporationId, invite: invite.code };
     }
   }
-  return {
-    guildName: install.guildName ?? payload.guildName,
-    role,
-    renamed,
-    roleSet,
-    apply,
-  };
+  return { guildName, role, renamed: renamed === 'done', roleSet: roleSet === 'done', apply };
 }
 
 export interface MyDiscordLink {
@@ -373,12 +291,10 @@ export async function listMyDiscordLinks(
 ): Promise<MyDiscordLink[]> {
   const actor = await verifyCallerToken(deps, caller, input.accessToken);
   const links = await myLinks(deps, actor.characterId);
-  const installs = new Map<string, DiscordInstall | null>();
-  for (const { link } of links) {
-    if (!installs.has(link.guildId)) {
-      installs.set(link.guildId, await installForGuild(deps.db, link.guildId));
-    }
-  }
+  const guildIds = [...new Set(links.map(({ link }) => link.guildId))];
+  const installs = new Map(
+    await Promise.all(guildIds.map(async (id) => [id, await installForGuild(deps.db, id)] as const))
+  );
   return links
     .map(({ link }) => ({
       guildId: link.guildId,
@@ -408,10 +324,7 @@ export async function unlinkDiscordAccount(
   const install = await installForGuild(deps.db, input.guildId);
   const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
   if (!install || !app) return;
-  for (const { link } of mine) {
-    const ok = await setRoles(deps, app, install, link.discordUserId, null);
-    if (!ok) deps.log('Discord roles could not be removed on unlink', { guildId: link.guildId });
-  }
+  await Promise.all(mine.map(({ link }) => setRoles(deps, app, install, link.discordUserId, null)));
 }
 
 export interface OfficerDiscordLink {

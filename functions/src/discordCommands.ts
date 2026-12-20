@@ -1,6 +1,5 @@
 import {
-  EPHEMERAL,
-  ResponseType,
+  ephemeralReply,
   type Interaction,
   type InteractionHandler,
   type InteractionResponse,
@@ -50,10 +49,7 @@ export const DISCORD_COMMANDS = [
   },
 ] as const;
 
-const reply = (content: string): InteractionResponse => ({
-  type: ResponseType.Message,
-  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } },
-});
+const reply = (content: string): InteractionResponse => ephemeralReply(content);
 
 const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, string> = {
   'bad-code': 'That code is not right. Copy it again from Neocom Desk.',

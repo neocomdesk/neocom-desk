@@ -77,7 +77,11 @@ function DiscordLinkStory({ view }: StoryProps) {
       {view === 'linked' || view === 'linkedOutsider' ? (
         <>
           <h1 className="text-sm font-semibold tracking-widest uppercase">Link Discord</h1>
-          <LinkedPanel name="Arden Kessil" result={view === 'linked' ? CORP : OUTSIDER} />
+          <LinkedPanel
+            discordName="Ripley"
+            name="Arden Kessil"
+            result={view === 'linked' ? CORP : OUTSIDER}
+          />
         </>
       ) : (
         <DiscordLinkPage

@@ -43,7 +43,8 @@ export const installRef = (db: Firestore, corporationId: number) =>
     .doc(String(corporationId))
     .collection(DISCORD_INSTALL_COLLECTION)
     .doc(DISCORD_INSTALL_DOC);
-const guildRef = (db: Firestore, guildId: string) => db.collection(DISCORD_GUILDS).doc(guildId);
+export const guildRef = (db: Firestore, guildId: string) =>
+  db.collection(DISCORD_GUILDS).doc(guildId);
 export const linksOfGuild = (db: Firestore, guildId: string) =>
   db.collection(DISCORD_LINKS).where('guildId', '==', guildId);
 const claimRef = (db: Firestore, code: string) => db.collection(DISCORD_CLAIMS).doc(code);
@@ -212,16 +213,18 @@ const TEXT_CHANNEL_TYPES = new Set([0, 5]);
 const DELETE_BATCH = 400;
 
 async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void> {
+  const links = await linksOfGuild(db, install.guildId).select().get();
+  await Promise.all(
+    chunk(links.docs, DELETE_BATCH).map((part) => {
+      const linkBatch = db.batch();
+      part.forEach((doc) => linkBatch.delete(doc.ref));
+      return linkBatch.commit();
+    })
+  );
   const batch = db.batch();
   batch.delete(installRef(db, install.corporationId));
   batch.delete(guildRef(db, install.guildId));
   await batch.commit();
-  const links = await linksOfGuild(db, install.guildId).select().get();
-  for (const part of chunk(links.docs, DELETE_BATCH)) {
-    const linkBatch = db.batch();
-    part.forEach((doc) => linkBatch.delete(doc.ref));
-    await linkBatch.commit();
-  }
 }
 
 export async function installForGuild(

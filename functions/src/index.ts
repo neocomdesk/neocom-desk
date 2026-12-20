@@ -40,11 +40,13 @@ import {
 import {
   LINK_BUTTON_ID,
   linkButtonHandler,
+  postLinkButtonHandler,
+} from './discordLinkInteractions.js';
+import {
   linkDiscordAccount,
   listDiscordLinks,
   listMyDiscordLinks,
   parseDiscordLinkInput,
-  postLinkButtonHandler,
   previewDiscordLink,
   unlinkDiscordAccount,
   type DiscordLinkDeps,

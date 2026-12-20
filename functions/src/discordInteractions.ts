@@ -53,9 +53,12 @@ export interface Answer {
 
 const unauthorized = (): Answer => ({ status: 401, body: { error: 'invalid request signature' } });
 
-const ephemeralReply = (content: string): InteractionResponse => ({
+export const ephemeralReply = (
+  content: string,
+  extra: Record<string, unknown> = {}
+): InteractionResponse => ({
   type: ResponseType.Message,
-  data: { content, flags: EPHEMERAL },
+  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...extra },
 });
 
 function findHandler(

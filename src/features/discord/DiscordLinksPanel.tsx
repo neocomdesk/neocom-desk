@@ -13,7 +13,7 @@ import { InlineError } from '@/components/ui/InlineError';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { discordLinkBackend, type MyDiscordLink } from './discordLinkClient';
+import { discordLinkBackend, guildLabel, type MyDiscordLink } from './discordLinkClient';
 
 export function DiscordLinksPanel() {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
@@ -67,9 +67,7 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
               key={link.guildId}
               className="flex flex-wrap items-center gap-2 px-2 py-1.5 text-sm"
             >
-              <span className="min-w-0 flex-1 truncate">
-                {link.guildName || t('discord.link.unnamedServer')}
-              </span>
+              <span className="min-w-0 flex-1 truncate">{guildLabel(link.guildName, t)}</span>
               <span className="text-xs text-text-dim">{t(`discord.links.role.${link.role}`)}</span>
               <NeedsConnection>
                 <Button
@@ -77,7 +75,7 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                   loading={working === link.guildId}
                   aria-disabled={(working !== null && working !== link.guildId) || undefined}
                   aria-label={t('discord.links.unlinkNamed', {
-                    guildName: link.guildName || t('discord.link.unnamedServer'),
+                    guildName: guildLabel(link.guildName, t),
                   })}
                   onClick={() => void unlink(link)}
                 >

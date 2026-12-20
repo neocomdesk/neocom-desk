@@ -10,8 +10,12 @@ export function decideDiscordRole(facts: {
   return facts.minedHere ? 'guestMiner' : 'public';
 }
 
+export function cutToCharacters(text: string, max: number): string {
+  return [...text].slice(0, max).join('');
+}
+
 export function discordNick(name: string): string {
-  return [...name].slice(0, DISCORD_NICK_MAX).join('');
+  return cutToCharacters(name, DISCORD_NICK_MAX);
 }
 
 export function roleChanges(

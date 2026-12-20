@@ -59,6 +59,10 @@ const firebaseBackend: DiscordLinkBackend = {
     signedIn(characterId, 'unlinkDiscordAccountCallable', { guildId }),
 };
 
+export function guildLabel(guildName: string, t: (key: string) => string): string {
+  return guildName || t('discord.link.unnamedServer');
+}
+
 let override: DiscordLinkBackend | null = null;
 
 export function setDiscordLinkBackend(backend: DiscordLinkBackend | null): void {

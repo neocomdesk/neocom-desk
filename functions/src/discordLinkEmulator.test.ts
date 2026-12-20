@@ -10,10 +10,12 @@ import { InteractionType, type Interaction } from './discordInteractions.js';
 import {
   LINK_BUTTON_ID,
   linkButtonHandler,
+  postLinkButtonHandler,
+} from './discordLinkInteractions.js';
+import {
   linkDiscordAccount,
   listDiscordLinks,
   listMyDiscordLinks,
-  postLinkButtonHandler,
   previewDiscordLink,
   unlinkDiscordAccount,
   type DiscordLinkDeps,
@@ -53,6 +55,7 @@ const calls: { method: string; path: string; body?: unknown }[] = [];
 const affiliations = new Map<number, Affiliation>();
 const identities = new Map<number, CorpIdentity>();
 let failPath: RegExp | null = null;
+let failStatus = 403;
 
 const deps = (): DiscordLinkDeps => ({
   db,
@@ -78,7 +81,7 @@ const deps = (): DiscordLinkDeps => ({
   rest: async (_app, method, path, body) => {
     calls.push({ method, path, body });
     if (failPath?.test(`${method} ${path}`))
-      throw new DiscordApiError(403, 50013, 'Missing Permissions');
+      throw new DiscordApiError(failStatus, undefined, 'Discord refused');
     return null;
   },
   linkKey: () => KEY,
@@ -145,7 +148,6 @@ const link = async (characterId: number, token: string) =>
   linkDiscordAccount(deps(), who(characterId), {
     accessToken: `tok-${characterId}`,
     token,
-    guildId: undefined,
   });
 
 const roleCalls = () =>
@@ -162,6 +164,7 @@ emulatorSuite('Discord Link (emulator)', () => {
     affiliations.clear();
     identities.clear();
     failPath = null;
+    failStatus = 403;
     identities.set(DIRECTOR, { corporationId: CORP, ceoId: 1, roles: ['Director'] });
     affiliations.set(MAIN, { corporationId: OTHER_CORP, allianceId: null });
     affiliations.set(ALT, { corporationId: CORP, allianceId: null });
@@ -283,6 +286,16 @@ emulatorSuite('Discord Link (emulator)', () => {
     expect(JSON.stringify(note?.body)).not.toContain('Pilot 11');
   });
 
+  it('keeps the Link and sends no officer note when Discord fails for another reason', async () => {
+    await seed();
+    failPath = /^(PATCH|PUT) /;
+    failStatus = 500;
+    const result = await link(MAIN, await tokenFor());
+    expect(result).toMatchObject({ renamed: false, roleSet: false });
+    expect((await db.doc(`discordLinks/${GUILD}:${USER}`).get()).exists).toBe(true);
+    expect(calls.some((c) => c.path === `/channels/${OFFICER_CHANNEL}/messages`)).toBe(false);
+  });
+
   it('refuses a link once the server has left', async () => {
     await seed();
     const token = await tokenFor();
@@ -299,8 +312,6 @@ emulatorSuite('Discord Link (emulator)', () => {
     await link(MAIN, await tokenFor());
     const mine = await listMyDiscordLinks(deps(), who(MAIN), {
       accessToken: `tok-${MAIN}`,
-      token: undefined,
-      guildId: undefined,
     });
     expect(mine).toEqual([
       { guildId: GUILD, guildName: 'Mining Co', role: 'corpMember', linkedAt: T0 },
@@ -308,14 +319,11 @@ emulatorSuite('Discord Link (emulator)', () => {
     expect(
       await listMyDiscordLinks(deps(), who(ALT), {
         accessToken: `tok-${ALT}`,
-        token: undefined,
-        guildId: undefined,
       })
     ).toEqual([]);
     calls.length = 0;
     await unlinkDiscordAccount(deps(), who(MAIN), {
       accessToken: `tok-${MAIN}`,
-      token: undefined,
       guildId: GUILD,
     });
     expect((await db.doc(`discordLinks/${GUILD}:${USER}`).get()).exists).toBe(false);

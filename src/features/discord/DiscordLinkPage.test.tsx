@@ -75,9 +75,7 @@ describe('DiscordLinkPage', () => {
     await userEvent.click(screen.getByRole('button', { name: t.link.action }));
     expect(api.link).toHaveBeenCalledWith(90000011, 'tok');
     expect(await screen.findByText(t.linked.role.corpMember)).toBeInTheDocument();
-    expect(
-      screen.getByText('Your Discord account in Mining Co is now Mira Voskane.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Ripley is linked to Mira Voskane in Mining Co.')).toBeInTheDocument();
   });
 
   it('shows an outsider the Vetting invite and says when the bot could not rename', async () => {

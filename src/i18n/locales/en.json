@@ -26087,7 +26087,7 @@
       "loading": "Reading the link",
       "unavailable": "The link could not be checked. Check your connection and try again.",
       "panelTitle": "Link {{discordName}}",
-      "intro": "Pick the EVE Character that {{discordName}} is in {{guildName}}. The bot sets your server nickname to that Character and gives you a role. Nothing else from Discord is kept.",
+      "intro": "The bot sets your server nickname to the Character you pick and gives you a role. Nothing else from Discord is kept.",
       "unnamedServer": "your Discord server",
       "signIn": "Sign in with EVE",
       "signInHint": "Sign in as the Character you fly. You come back here after.",
@@ -26105,14 +26105,14 @@
     },
     "linked": {
       "title": "Linked",
-      "summary": "Your Discord account in {{guildName}} is now {{character}}.",
+      "summary": "{{discordName}} is linked to {{character}} in {{guildName}}.",
       "role": {
         "corpMember": "You have the corp member role.",
         "guestMiner": "You have the Guest Miner role, for pilots who mine at the corporation's refineries.",
         "public": "You have the Public role."
       },
-      "renameFailed": "The bot could not change your nickname, so the officers have been told. Your link is kept.",
-      "roleFailed": "The bot could not set your role, so the officers have been told. Your link is kept.",
+      "renameFailed": "The bot could not change your nickname. Your link is kept; an officer can move the bot's role above yours.",
+      "roleFailed": "The bot could not set your role. Your link is kept; an officer can move the bot's role above yours.",
       "applyHint": "Want to join the corporation?",
       "apply": "Apply now",
       "unlinkHint": "You can unlink at any time in",

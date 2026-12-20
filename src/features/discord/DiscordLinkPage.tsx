@@ -15,12 +15,14 @@ import {
 import { DividedList } from '@/components/ui/DividedList';
 import { InlineError } from '@/components/ui/InlineError';
 import { Well } from '@/components/ui/Well';
-import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { inlineLinkClassName, tappableRowClassName } from '@/components/ui/controlStyles';
+import { buttonClassName } from '@/components/ui/buttonClassName';
 import { callableErrorReason } from '@/lib/callableError';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { applyPath } from '@/features/corp/vetting/vettingText';
 import {
   discordLinkBackend,
+  guildLabel,
   type DiscordLinkPreview,
   type DiscordLinkResult,
 } from './discordLinkClient';
@@ -111,10 +113,14 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ name: string; result: DiscordLinkResult } | null>(null);
-  const guildName = preview.guildName || t('discord.link.unnamedServer');
+  const guildName = guildLabel(preview.guildName, t);
   const chosen = characters?.find((c) => c.characterId === picked) ?? characters?.[0];
 
-  if (result) return <LinkedPanel name={result.name} result={result.result} />;
+  if (result) {
+    return (
+      <LinkedPanel discordName={preview.discordName} name={result.name} result={result.result} />
+    );
+  }
 
   async function link(character: LinkableCharacter) {
     setWorking(true);
@@ -151,28 +157,30 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
         )}
         {chosen && characters && (
           <>
-            <fieldset>
-              <legend className="mb-1 text-xs font-semibold">{t('discord.link.pick')}</legend>
-              <DividedList as="ul">
-                {characters.map((character) => (
-                  <li key={character.characterId}>
-                    <label
-                      className={`flex items-center gap-2 px-2 py-1.5 ${tappableRowClassName}`}
-                    >
-                      <Radio
-                        name="discord-link-character"
-                        value={character.characterId}
-                        checked={character.characterId === chosen.characterId}
-                        disabled={working}
-                        onChange={() => setPicked(character.characterId)}
-                      />
-                      <CharacterAvatar characterId={character.characterId} size="sm" />
-                      <span className="min-w-0 flex-1 truncate">{character.name}</span>
-                    </label>
-                  </li>
-                ))}
-              </DividedList>
-            </fieldset>
+            {characters.length > 1 && (
+              <fieldset>
+                <legend className="mb-1 text-xs font-semibold">{t('discord.link.pick')}</legend>
+                <DividedList as="ul">
+                  {characters.map((character) => (
+                    <li key={character.characterId}>
+                      <label
+                        className={`flex items-center gap-2 px-2 py-1.5 ${tappableRowClassName}`}
+                      >
+                        <Radio
+                          name="discord-link-character"
+                          value={character.characterId}
+                          checked={character.characterId === chosen.characterId}
+                          disabled={working}
+                          onChange={() => setPicked(character.characterId)}
+                        />
+                        <CharacterAvatar characterId={character.characterId} size="sm" />
+                        <span className="min-w-0 flex-1 truncate">{character.name}</span>
+                      </label>
+                    </li>
+                  ))}
+                </DividedList>
+              </fieldset>
+            )}
             <p className="font-semibold">
               {t('discord.link.confirm', {
                 discordName: preview.discordName,
@@ -200,13 +208,19 @@ function LinkPanel({ token, preview, characters, signingIn, onSignIn }: LinkPane
   );
 }
 
-export function LinkedPanel({ name, result }: { name: string; result: DiscordLinkResult }) {
+interface LinkedPanelProps {
+  discordName: string;
+  name: string;
+  result: DiscordLinkResult;
+}
+
+export function LinkedPanel({ discordName, name, result }: LinkedPanelProps) {
   const { t } = useTranslation();
-  const guildName = result.guildName || t('discord.link.unnamedServer');
+  const guildName = guildLabel(result.guildName, t);
   return (
     <Panel title={t('discord.linked.title')}>
       <div className="space-y-3 text-sm" role="status">
-        <p>{t('discord.linked.summary', { guildName, character: name })}</p>
+        <p>{t('discord.linked.summary', { discordName, guildName, character: name })}</p>
         <p>{t(`discord.linked.role.${result.role}`)}</p>
         {(!result.renamed || !result.roleSet) && (
           <Well tone="warning" as="p">
@@ -218,7 +232,7 @@ export function LinkedPanel({ name, result }: { name: string; result: DiscordLin
             <span>{t('discord.linked.applyHint')}</span>
             <Link
               to={applyPath(result.apply.corporationId, result.apply.invite ?? undefined)}
-              className="underline"
+              className={buttonClassName({ variant: 'primary', size: 'sm' })}
             >
               {t('discord.linked.apply')}
             </Link>
@@ -226,7 +240,7 @@ export function LinkedPanel({ name, result }: { name: string; result: DiscordLin
         )}
         <p className="text-xs text-text-dim">
           {t('discord.linked.unlinkHint')}{' '}
-          <Link to="/settings/characters" className="underline">
+          <Link to="/settings/characters" className={inlineLinkClassName}>
             {t('discord.linked.settings')}
           </Link>
         </p>
