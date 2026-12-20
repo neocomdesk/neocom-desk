@@ -4,6 +4,7 @@ import { scheduleSync } from '@/sync';
 import { appendTombstones, tombstoneKey } from '@/sync/localBookkeeping';
 import { PAYEES } from '@/sync/syncedCollections';
 import { stampPayeeEntities } from './payeeEntityStamp';
+import { safeToRewrite } from './syncReadiness';
 
 export async function loadPayees(characterId: number): Promise<PayeeRecord[]> {
   const payees = await db.payees.where('characterId').equals(characterId).toArray();
@@ -28,8 +29,10 @@ async function migrateLegacyPayeeSystems(
     }
     migrated.set(payee.id, next);
   }
-  await db.payees.bulkPut([...migrated.values()]);
-  scheduleSync(characterId, { collections: ['payees'] });
+  if (safeToRewrite(characterId)) {
+    await db.payees.bulkPut([...migrated.values()]);
+    scheduleSync(characterId, { collections: ['payees'] });
+  }
   return payees.map((p) => migrated.get(p.id) ?? p);
 }
 

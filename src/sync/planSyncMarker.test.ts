@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
 import { syncEditableCollection } from './collectionSync';
 import { syncFeed } from './feedSync';
+import { isCurrent, resetCurrent } from './freshness';
 import { syncSettings } from './settingsSync';
 import {
   getSyncStatus,
@@ -110,6 +111,24 @@ describe('idle background pass', () => {
 
     expect(readRemoteMarker).toHaveBeenCalledTimes(1);
     expect(collectionPasses()).toBe(0);
+  });
+
+  it('confirms every collection current, on a full pass and on a skipped one', async () => {
+    const names = EDITABLE_COLLECTIONS.map((spec) => spec.remoteName);
+    resetCurrent();
+    await triggerSync(1);
+    expect(isCurrent(1, names)).toBe(true);
+
+    resetCurrent();
+    await backgroundPass();
+    expect(isCurrent(1, names)).toBe(true);
+  });
+
+  it('does not confirm a collection whose pull failed', async () => {
+    resetCurrent();
+    vi.mocked(syncEditableCollection).mockRejectedValueOnce(new Error('offline'));
+    await triggerSync(1).catch(() => {});
+    expect(isCurrent(1, [EDITABLE_COLLECTIONS[0].remoteName])).toBe(false);
   });
 
   it('counts as a full pass for the sweep gate', async () => {

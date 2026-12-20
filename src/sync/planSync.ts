@@ -5,6 +5,7 @@ import { mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { annotateFailure } from '@/observability/reportFailure';
 import { syncEditableCollection, type SyncContext } from './collectionSync';
 import { syncFeed } from './feedSync';
+import { markCurrent } from './freshness';
 import {
   SYNCED_PREFIX,
   isSyncedSettingKey,
@@ -370,7 +371,14 @@ async function syncCharacter(
     try {
       let remote = await readRemoteMarker(firestore, uid);
       const seen = priority === 'background' ? await readSeenSyncMarker(characterId) : undefined;
-      if (canSkipPass(seen, remote, now)) return 'all';
+      if (canSkipPass(seen, remote, now)) {
+        markCurrent(
+          characterId,
+          EDITABLE_COLLECTIONS.map((spec) => spec.remoteName),
+          now
+        );
+        return 'all';
+      }
       if (remote === null) {
         await bumpRemoteMarker(firestore, uid, 0);
         remote = 0;
@@ -389,6 +397,7 @@ async function syncCharacter(
       run: async () => {
         try {
           await syncEditableCollection(spec, ctx);
+          markCurrent(characterId, [spec.remoteName], now);
         } catch (error) {
           if (!spec.rulesMayLag || errorCodeOf(error) !== 'permission-denied') throw error;
           notReady = true;

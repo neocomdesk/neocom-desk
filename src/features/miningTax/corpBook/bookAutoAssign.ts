@@ -17,6 +17,7 @@ import { readCompressedOre } from '../oreForm';
 import { createPayeeOnce, loadPayees } from '../payees';
 import type { PayeeRunningAccounts } from '../payeeRunningAccounts';
 import { linksReady, loadPayeeRunningAccounts } from '../paymentLinkStore';
+import { safeToRewrite } from '../syncReadiness';
 import { recordChangesReady, saveRecordChanges } from '../recordChangeStore';
 
 export interface BookAutoAssignTarget extends AutoAssignBook {
@@ -106,9 +107,14 @@ export async function applyBookAutoAssign(
   entries: readonly MiningLedgerEntry[],
   now: string
 ): Promise<BookAutoAssignResult> {
-  const characterIds = [...new Set(entries.map((e) => e.characterId))];
-  if (books.length === 0 || characterIds.length === 0) return { ready: true, created: [] };
-  if (!(await linksReady(characterIds)) || !(await recordChangesReady(characterIds)))
+  const wanted = [...new Set(entries.map((e) => e.characterId))];
+  if (books.length === 0 || wanted.length === 0) return { ready: true, created: [] };
+  const characterIds = wanted.filter(safeToRewrite);
+  if (
+    characterIds.length === 0 ||
+    !(await linksReady(characterIds)) ||
+    !(await recordChangesReady(characterIds))
+  )
     return { ready: false, created: [] };
   const [paid, optedOut, compressed] = await Promise.all([
     loadPayeeRunningAccounts(),

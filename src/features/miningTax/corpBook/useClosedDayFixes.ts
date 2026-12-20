@@ -12,7 +12,7 @@ import {
 } from '@/sync/syncedCollections';
 import { fixClosedDay } from '../ledgerActions';
 import type { PayeeRunningAccounts } from '../payeeRunningAccounts';
-import { collectionsPulled } from '../syncReadiness';
+import { collectionsPulled, safeToRewrite } from '../syncReadiness';
 import type { CorpBookView } from './corpBookView';
 
 type Accounts = Pick<PayeeRunningAccounts, 'of' | 'historyOf'>;
@@ -59,10 +59,12 @@ export function useClosedDayFixes(
       for (const id of ids) tried.current.delete(id);
     };
     void (async () => {
-      const characterIds = [...new Set(due.map(({ plan }) => plan.characterId))];
-      if (!(await closedDayFixReady(characterIds))) return forget(due.map((d) => d.id));
+      const safe = due.filter(({ plan }) => safeToRewrite(plan.characterId));
+      forget(due.filter((d) => !safe.includes(d)).map((d) => d.id));
+      const characterIds = [...new Set(safe.map(({ plan }) => plan.characterId))];
+      if (!(await closedDayFixReady(characterIds))) return forget(safe.map((d) => d.id));
       let fixed = false;
-      for (const { plan, id } of due) {
+      for (const { plan, id } of safe) {
         const result = await fixClosedDay(plan, 'autoFix');
         if (!result.ok || result.value.stale) forget([id]);
         else if (result.value.change) fixed = true;

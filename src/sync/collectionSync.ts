@@ -189,7 +189,6 @@ export async function syncEditableCollection(
           ctx
         )
     ),
-    ...plan.purgeRemote.map((id) => () => deleteDoc(doc(col, id))),
   ]);
 
   if (plan.pullUpserts.length > 0) {

@@ -85,7 +85,6 @@ export interface MergeResult<L extends SyncRecord, R extends RemoteDoc> {
   pushTombstones: LocalTombstone[];
   pullUpserts: R[];
   deleteLocal: string[];
-  purgeRemote: string[];
   clearLocalTombstones: string[];
 }
 
@@ -107,7 +106,6 @@ export function mergeRecords<L extends SyncRecord, R extends RemoteDoc>(
     pushTombstones: [],
     pullUpserts: [],
     deleteLocal: [],
-    purgeRemote: [],
     clearLocalTombstones: [],
   };
 
@@ -135,7 +133,6 @@ export function mergeRecords<L extends SyncRecord, R extends RemoteDoc>(
         result.pushUpserts.push(l);
       } else {
         if (l) result.deleteLocal.push(id);
-        if (now - r.updatedAt > TOMBSTONE_TTL_MS) result.purgeRemote.push(id);
       }
       if (t) result.clearLocalTombstones.push(id);
       continue;
@@ -291,7 +288,6 @@ export interface SettingsMergeResult {
   pull: SyncedSettingValue[];
   pushTombstones: SyncedSettingTombstone[];
   deleteLocal: string[];
-  purgeRemote: string[];
   clearLocalTombstones: string[];
 }
 
@@ -299,7 +295,6 @@ export function mergeSettings(
   local: SyncedSettingValue[],
   localTombstones: SyncedSettingTombstone[],
   remote: RemoteSyncedSetting[],
-  now: number,
   since?: number
 ): SettingsMergeResult {
   const result: SettingsMergeResult = {
@@ -307,7 +302,6 @@ export function mergeSettings(
     pull: [],
     pushTombstones: [],
     deleteLocal: [],
-    purgeRemote: [],
     clearLocalTombstones: [],
   };
 
@@ -332,7 +326,6 @@ export function mergeSettings(
         result.push.push(l);
       } else {
         if (l) result.deleteLocal.push(key);
-        if (now - r.updatedAt > TOMBSTONE_TTL_MS) result.purgeRemote.push(key);
       }
       continue;
     }

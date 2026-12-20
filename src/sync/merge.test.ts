@@ -85,7 +85,6 @@ describe('mergeRecords', () => {
       pushTombstones: [],
       pullUpserts: [],
       deleteLocal: [],
-      purgeRemote: [],
       clearLocalTombstones: [],
     });
   });
@@ -133,16 +132,6 @@ describe('mergeRecords', () => {
     expect(result.deleteLocal).toEqual([]);
   });
 
-  it('purges remote tombstones older than 30 days', () => {
-    const result = mergeRecords(
-      [],
-      [],
-      [remotePlan({ updatedAt: NOW - TOMBSTONE_TTL_MS - 1, deleted: true })],
-      NOW
-    );
-    expect(result.purgeRemote).toEqual(['p1']);
-  });
-
   it('keeps remote tombstones younger than 30 days', () => {
     const result = mergeRecords(
       [],
@@ -150,7 +139,6 @@ describe('mergeRecords', () => {
       [remotePlan({ updatedAt: NOW - TOMBSTONE_TTL_MS + 1000, deleted: true })],
       NOW
     );
-    expect(result.purgeRemote).toEqual([]);
     expect(result.deleteLocal).toEqual([]);
   });
 
@@ -231,7 +219,6 @@ describe('mergeSettings', () => {
     pull: [],
     pushTombstones: [],
     deleteLocal: [],
-    purgeRemote: [],
     clearLocalTombstones: [],
   };
 
@@ -239,8 +226,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [{ key: 'sync.theme', value: 'dark', updatedAt: NOW }],
       [],
-      [{ key: 'sync.hub', value: 'jita', updatedAt: NOW }],
-      NOW
+      [{ key: 'sync.hub', value: 'jita', updatedAt: NOW }]
     );
     expect(result.push.map((s) => s.key)).toEqual(['sync.theme']);
     expect(result.pull.map((s) => s.key)).toEqual(['sync.hub']);
@@ -256,8 +242,7 @@ describe('mergeSettings', () => {
       [
         { key: 'sync.a', value: 2, updatedAt: NOW - 100 },
         { key: 'sync.b', value: 2, updatedAt: NOW },
-      ],
-      NOW
+      ]
     );
     expect(result.push.map((s) => s.key)).toEqual(['sync.a']);
     expect(result.pull.map((s) => s.key)).toEqual(['sync.b']);
@@ -267,8 +252,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [{ key: 'sync.a', value: 1, updatedAt: NOW }],
       [],
-      [{ key: 'sync.a', value: 1, updatedAt: NOW }],
-      NOW
+      [{ key: 'sync.a', value: 1, updatedAt: NOW }]
     );
     expect(result).toEqual(EMPTY_RESULT);
   });
@@ -278,8 +262,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [],
       [tombstone],
-      [{ key: 'sync.a', value: 1, updatedAt: NOW - 500 }],
-      NOW
+      [{ key: 'sync.a', value: 1, updatedAt: NOW - 500 }]
     );
     expect(result.pushTombstones).toEqual([tombstone]);
     expect(result.pull).toEqual([]);
@@ -290,8 +273,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [],
       [tombstone],
-      [{ key: 'sync.a', value: 2, updatedAt: NOW - 100 }],
-      NOW
+      [{ key: 'sync.a', value: 2, updatedAt: NOW - 100 }]
     );
     expect(result.pull).toEqual([{ key: 'sync.a', value: 2, updatedAt: NOW - 100 }]);
     expect(result.pushTombstones).toEqual([]);
@@ -300,7 +282,7 @@ describe('mergeSettings', () => {
 
   it('reasserts a local settings tombstone with no remote counterpart (not cleared)', () => {
     const tombstone: SyncedSettingTombstone = { key: 'sync.a', deletedAt: NOW - 100 };
-    const result = mergeSettings([], [tombstone], [], NOW);
+    const result = mergeSettings([], [tombstone], []);
     expect(result.pushTombstones).toEqual([tombstone]);
     expect(result.clearLocalTombstones).toEqual([]);
   });
@@ -309,8 +291,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [{ key: 'sync.a', value: 1, updatedAt: NOW - 500 }],
       [],
-      [{ key: 'sync.a', updatedAt: NOW - 100, deleted: true }],
-      NOW
+      [{ key: 'sync.a', updatedAt: NOW - 100, deleted: true }]
     );
     expect(result.deleteLocal).toEqual(['sync.a']);
     expect(result.push).toEqual([]);
@@ -320,31 +301,18 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [{ key: 'sync.a', value: 9, updatedAt: NOW - 100 }],
       [],
-      [{ key: 'sync.a', updatedAt: NOW - 500, deleted: true }],
-      NOW
+      [{ key: 'sync.a', updatedAt: NOW - 500, deleted: true }]
     );
     expect(result.push.map((s) => s.value)).toEqual([9]);
     expect(result.deleteLocal).toEqual([]);
-  });
-
-  it('purges remote settings tombstones older than 30 days', () => {
-    const result = mergeSettings(
-      [],
-      [],
-      [{ key: 'sync.a', updatedAt: NOW - TOMBSTONE_TTL_MS - 1, deleted: true }],
-      NOW
-    );
-    expect(result.purgeRemote).toEqual(['sync.a']);
   });
 
   it('keeps remote settings tombstones younger than 30 days', () => {
     const result = mergeSettings(
       [],
       [],
-      [{ key: 'sync.a', updatedAt: NOW - TOMBSTONE_TTL_MS + 1000, deleted: true }],
-      NOW
+      [{ key: 'sync.a', updatedAt: NOW - TOMBSTONE_TTL_MS + 1000, deleted: true }]
     );
-    expect(result.purgeRemote).toEqual([]);
     expect(result.deleteLocal).toEqual([]);
   });
 
@@ -352,8 +320,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [{ key: 'sync.a', value: 1, updatedAt: NOW }],
       [{ key: 'sync.a', deletedAt: NOW - 5000 }],
-      [],
-      NOW
+      []
     );
     expect(result.clearLocalTombstones).toEqual(['sync.a']);
     expect(result.push.map((s) => s.key)).toEqual(['sync.a']);
@@ -367,8 +334,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [],
       [tombstone],
-      [{ key: 'sync.a', value: 1, updatedAt: NOW - TOMBSTONE_TTL_MS * 5 }],
-      NOW
+      [{ key: 'sync.a', value: 1, updatedAt: NOW - TOMBSTONE_TTL_MS * 5 }]
     );
     expect(result.pushTombstones).toEqual([tombstone]);
     expect(result.clearLocalTombstones).toEqual([]);
@@ -380,8 +346,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [],
       [tombstone],
-      [{ key: 'sync.a', updatedAt: NOW - 500, deleted: true }],
-      NOW
+      [{ key: 'sync.a', updatedAt: NOW - 500, deleted: true }]
     );
     expect(result.deleteLocal).toEqual([]);
     expect(result.clearLocalTombstones).toEqual([]);
@@ -392,8 +357,7 @@ describe('mergeSettings', () => {
     const result = mergeSettings(
       [],
       [tombstone],
-      [{ key: 'sync.a', value: 'stale', updatedAt: NOW - 2000 }],
-      NOW
+      [{ key: 'sync.a', value: 'stale', updatedAt: NOW - 2000 }]
     );
     expect(result.pushTombstones).toEqual([tombstone]);
     expect(result.pull).toEqual([]);
@@ -408,37 +372,36 @@ describe('mergeSettings: incremental pull (#5045)', () => {
     pull: [],
     pushTombstones: [],
     deleteLocal: [],
-    purgeRemote: [],
     clearLocalTombstones: [],
   };
 
   describe('key absent from the window', () => {
     it('leaves a local value stamped at or below the cursor alone', () => {
       const local = [{ key: 'sync.a', value: 1, updatedAt: SINCE }];
-      expect(mergeSettings(local, [], [], NOW).push).toEqual(local);
-      expect(mergeSettings(local, [], [], NOW, SINCE)).toEqual(EMPTY_RESULT);
+      expect(mergeSettings(local, [], []).push).toEqual(local);
+      expect(mergeSettings(local, [], [], SINCE)).toEqual(EMPTY_RESULT);
     });
 
     it('pushes a local value edited after the cursor', () => {
       const local = [{ key: 'sync.a', value: 1, updatedAt: SINCE + 1 }];
-      expect(mergeSettings(local, [], [], NOW, SINCE).push).toEqual(local);
+      expect(mergeSettings(local, [], [], SINCE).push).toEqual(local);
     });
 
     it('never pushes an unstamped local value from a window', () => {
       const local = [{ key: 'sync.a', value: 1, updatedAt: 0 }];
-      expect(mergeSettings(local, [], [], NOW).push).toEqual(local);
-      expect(mergeSettings(local, [], [], NOW, SINCE)).toEqual(EMPTY_RESULT);
+      expect(mergeSettings(local, [], []).push).toEqual(local);
+      expect(mergeSettings(local, [], [], SINCE)).toEqual(EMPTY_RESULT);
     });
 
     it('does not re-push a local tombstone recorded at or below the cursor', () => {
       const tombstone: SyncedSettingTombstone = { key: 'sync.a', deletedAt: SINCE };
-      expect(mergeSettings([], [tombstone], [], NOW).pushTombstones).toEqual([tombstone]);
-      expect(mergeSettings([], [tombstone], [], NOW, SINCE)).toEqual(EMPTY_RESULT);
+      expect(mergeSettings([], [tombstone], []).pushTombstones).toEqual([tombstone]);
+      expect(mergeSettings([], [tombstone], [], SINCE)).toEqual(EMPTY_RESULT);
     });
 
     it('pushes a tombstone recorded after the cursor, and never clears it on absence', () => {
       const tombstone: SyncedSettingTombstone = { key: 'sync.a', deletedAt: SINCE + 1 };
-      const result = mergeSettings([], [tombstone], [], NOW, SINCE);
+      const result = mergeSettings([], [tombstone], [], SINCE);
       expect(result.pushTombstones).toEqual([tombstone]);
       expect(result.clearLocalTombstones).toEqual([]);
     });
@@ -450,7 +413,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         [{ key: 'sync.a', value: 1, updatedAt: SINCE - 100 }],
         [],
         [{ key: 'sync.a', updatedAt: SINCE + 50, deleted: true }],
-        NOW,
         SINCE
       );
       expect(result.deleteLocal).toEqual(['sync.a']);
@@ -463,7 +425,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         local,
         [],
         [{ key: 'sync.a', updatedAt: SINCE + 50, deleted: true }],
-        NOW,
         SINCE
       );
       expect(result.push).toEqual(local);
@@ -475,7 +436,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         [],
         [{ key: 'sync.a', deletedAt: SINCE + 10 }],
         [{ key: 'sync.a', updatedAt: SINCE + 50, deleted: true }],
-        NOW,
         SINCE
       );
       expect(result).toEqual(EMPTY_RESULT);
@@ -488,7 +448,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         [],
         [{ key: 'sync.a', deletedAt: SINCE + 10 }],
         [{ key: 'sync.a', value: 3, updatedAt: SINCE + 50 }],
-        NOW,
         SINCE
       );
       expect(result.pull).toEqual([{ key: 'sync.a', value: 3, updatedAt: SINCE + 50 }]);
@@ -501,7 +460,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         [],
         [tombstone],
         [{ key: 'sync.a', value: 'stale', updatedAt: SINCE - 60 }],
-        NOW,
         SINCE
       );
       expect(result.pushTombstones).toEqual([tombstone]);
@@ -522,8 +480,8 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         { key: 'sync.b', value: 2, updatedAt: SINCE + 100 },
         { key: 'sync.c', value: 1, updatedAt: SINCE + 30 },
       ];
-      const windowed = mergeSettings(local, [], remote, NOW, SINCE);
-      expect(windowed).toEqual(mergeSettings(local, [], remote, NOW));
+      const windowed = mergeSettings(local, [], remote, SINCE);
+      expect(windowed).toEqual(mergeSettings(local, [], remote));
       expect(windowed.push.map((s) => s.key)).toEqual(['sync.a']);
       expect(windowed.pull.map((s) => s.key)).toEqual(['sync.b']);
     });
@@ -533,7 +491,6 @@ describe('mergeSettings: incremental pull (#5045)', () => {
         [],
         [],
         [{ key: 'sync.a', value: 2, updatedAt: SINCE + 1 }],
-        NOW,
         SINCE
       );
       expect(result.pull).toEqual([{ key: 'sync.a', value: 2, updatedAt: SINCE + 1 }]);

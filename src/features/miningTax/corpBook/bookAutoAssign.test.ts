@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db, type MiningTaxAssignmentRecord, type PayeeRecord } from '@/db';
+import { markCurrent, resetCurrent } from '@/sync/freshness';
+import { pullCursorKey } from '@/sync/localBookkeeping';
+import { REWRITE_COLLECTIONS } from '../syncReadiness';
 import { useDefaultOptOuts } from '../defaultOptOuts';
 import { applyBookAutoAssign, type BookAutoAssignTarget } from './bookAutoAssign';
 
 const syncMock = vi.hoisted(() => ({ scheduleSync: vi.fn(), setSyncedSetting: vi.fn() }));
 vi.mock('@/sync', () => syncMock);
+const syncStatus = vi.hoisted(() => ({ configured: false }));
+vi.mock('@/app/syncStatus', () => ({ isSyncConfigured: () => syncStatus.configured }));
 
 const pricingMock = vi.hoisted(() => ({ loadUnitPricesOnDate: vi.fn() }));
 vi.mock('../pricing', async (importOriginal) => ({
@@ -78,6 +83,8 @@ const byDefault: MiningTaxAssignmentRecord = {
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  syncStatus.configured = false;
+  resetCurrent();
   await Promise.all([
     db.payees.clear(),
     db.miningTaxAssignments.clear(),
@@ -93,6 +100,20 @@ beforeEach(async () => {
 });
 
 describe('applyBookAutoAssign', () => {
+  it('writes only for Characters that are current', async () => {
+    syncStatus.configured = true;
+    const both = [...entries, { ...entries[0]!, characterId: 2 }];
+    expect(await applyBookAutoAssign([book], both, NOW)).toEqual({ ready: false, created: [] });
+
+    markCurrent(CHAR, REWRITE_COLLECTIONS);
+    for (const name of ['miningTaxPaymentLinks', 'miningTaxRecordChanges']) {
+      await db.settings.put({ key: pullCursorKey(CHAR, name), value: { high: 1, fullAt: 1 } });
+    }
+    const { ready, created } = await applyBookAutoAssign([book], both, NOW);
+    expect(ready).toBe(true);
+    expect(created.map((a) => a.characterId)).toEqual([CHAR]);
+  });
+
   it('creates the corp Payee and assigns the ore at the book rate with the refinery label', async () => {
     const { created } = await applyBookAutoAssign([book], entries, NOW);
     expect(created).toHaveLength(1);
