@@ -13,7 +13,7 @@ _Recorded 2026-12-19 · issue #7626._
 - **Mining Tax background rewrites need a pull from this page session, at most
   30 minutes old.** A stored pull cursor only proves a pull happened once, and a
   rewrite of a stale record beats a deletion. The gate is per Character, so one
-  that cannot sync does not block the others. Offline, nothing is rewritten.
+  that cannot sync does not block the others. A browser that goes offline can rewrite for up to 30 minutes after its last pull.
 - **A skipped pass counts as current.** The unchanged sync marker is the proof.
 - **The Tax tab asks for the pulls it is waiting on.** Only the leader tab
   sweeps other Characters, and its sweep times outlive a reload.

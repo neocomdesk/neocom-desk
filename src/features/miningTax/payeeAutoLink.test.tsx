@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { db, type PayeeRecord } from '@/db';
+import { markCurrent, resetCurrent } from '@/sync/freshness';
+import { REWRITE_COLLECTIONS } from './syncReadiness';
 import { linkUnlinkedPayees, resetPayeeAutoLinkForTests, useAutoLinkPayees } from './payeeAutoLink';
 
 const lookupMock = vi.hoisted(() => ({ lookupPayeeNames: vi.fn() }));
@@ -10,6 +12,8 @@ vi.mock('./payeeLookup', async (importOriginal) => ({
 }));
 const syncMock = vi.hoisted(() => ({ scheduleSync: vi.fn() }));
 vi.mock('@/sync', () => syncMock);
+const syncStatus = vi.hoisted(() => ({ configured: false }));
+vi.mock('@/app/syncStatus', () => ({ isSyncConfigured: () => syncStatus.configured }));
 
 function payee(id: string, name: string, extra: Partial<PayeeRecord> = {}): PayeeRecord {
   return { id, characterId: 1, name, defaultTaxPct: 10, updatedAt: 1, ...extra };
@@ -21,6 +25,8 @@ const linked = payee('p3', 'Pilot', { entityId: 5, entityKind: 'character' });
 
 beforeEach(async () => {
   vi.clearAllMocks();
+  syncStatus.configured = false;
+  resetCurrent();
   resetPayeeAutoLinkForTests();
   await db.payees.clear();
   await db.payees.bulkPut([moonCorp, moonLabel, linked]);
@@ -33,6 +39,14 @@ beforeEach(async () => {
 });
 
 describe('linkUnlinkedPayees', () => {
+  it('waits for the Character to be current, then asks', async () => {
+    syncStatus.configured = true;
+    expect(await linkUnlinkedPayees([moonCorp])).toBeNull();
+    expect(lookupMock.lookupPayeeNames).not.toHaveBeenCalled();
+    markCurrent(1, REWRITE_COLLECTIONS);
+    expect((await linkUnlinkedPayees([moonCorp]))?.map((p) => p.id)).toEqual(['p1']);
+  });
+
   it('links a Payee whose name is one corporation, in one lookup for every unlinked name', async () => {
     const done = await linkUnlinkedPayees([moonCorp, moonLabel, linked]);
     expect(lookupMock.lookupPayeeNames).toHaveBeenCalledTimes(1);
