@@ -56,7 +56,6 @@
     "corpMoons": "Moons",
     "corpSrp": "SRP",
     "corpVetting": "Vetting",
-    "corpDiscord": "Discord",
     "skills": "Skills",
     "industry": "Industry",
     "ships": "Ships",
@@ -16846,6 +16845,7 @@
       "fleets": "Fleets",
       "characters": "Characters",
       "corporation": "Corporation",
+      "discord": "Discord",
       "travel": "Travel",
       "notifications": "Notifications",
       "data": "Cached data",
@@ -17921,7 +17921,6 @@
   },
   "corp": {
     "discord": {
-      "title": "Discord",
       "deniedTitle": "Only Directors connect Discord",
       "deniedHint": "Connecting your corporation's Discord server needs the Director role.",
       "roleLine": "Connecting Discord needs Director.",
@@ -17944,7 +17943,7 @@
         "addBot": "Add the bot",
         "addBotResume": "The bot link shows with a new code.",
         "runTitle": "Run this command in the server",
-        "runHint": "Someone with Manage Server runs it in any channel. This page moves on by itself once it's connected.",
+        "runHint": "Someone with Manage Server runs it in any channel. This moves on by itself once it's connected.",
         "command": "/neocomdesk connect code:{{code}}",
         "copy": "Copy command",
         "copied": "Copied",
@@ -18010,8 +18009,8 @@
         "role-required": "This needs the Director role.",
         "missing-scope": "This Character hasn't granted the corporation roles Permission. Grant it in Settings › Permissions, then try again.",
         "wrong-corp": "This Character is no longer in this corporation.",
-        "token-mismatch": "Your EVE sign-in is for a different Character. Switch back and try again.",
-        "token-required": "Sign in with EVE again, then try again.",
+        "token-mismatch": "Your EVE login is for a different Character. Switch back and try again.",
+        "token-required": "Log in with EVE again, then try again.",
         "generic": "Something went wrong. Try again."
       }
     },

@@ -83,7 +83,6 @@ describe('railGroups', () => {
           '/corp/moons',
           '/corp/srp',
           '/corp/vetting',
-          '/corp/discord',
         ],
       },
       {

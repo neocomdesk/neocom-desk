@@ -40,6 +40,7 @@ export const SETTINGS_TABS = definePageTabs(
     { id: 'fleets', labelKey: 'settings.tabs.fleets' },
     { id: 'characters', labelKey: 'settings.tabs.characters' },
     { id: 'corporation', labelKey: 'settings.tabs.corporation' },
+    { id: 'discord', labelKey: 'settings.tabs.discord' },
     { id: 'travel', labelKey: 'settings.tabs.travel' },
     { id: 'permissions', labelKey: 'settings.tabs.permissions' },
     { id: 'app', labelKey: 'settings.tabs.app' },

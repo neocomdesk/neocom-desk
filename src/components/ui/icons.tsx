@@ -318,7 +318,6 @@ export const StructureTimer = withWeight(Timer);
 export const NavCorpMoons = withWeight(Moon);
 export const NavCorpSrp = withWeight(Lifebuoy);
 export const NavCorpVetting = withWeight(IdentificationBadge);
-export const NavCorpDiscord = withWeight(DiscordLogo);
 export const NavSkills = withWeight(GraduationCap);
 export const NavIndustry = withWeight(Factory);
 export const NavShips = withWeight(RocketLaunch);

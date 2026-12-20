@@ -65,7 +65,6 @@ export const ROUTE_REQUIREMENTS = {
   '/corp/moons': UNGATED,
   '/corp/srp': UNGATED,
   '/corp/vetting': UNGATED,
-  '/corp/discord': UNGATED,
   '/vetting': UNGATED,
   '/corp/assets/*': UNGATED,
 

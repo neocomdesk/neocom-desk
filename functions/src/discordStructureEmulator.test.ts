@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { installRef } from './discordInstallStore.js';
-import { DISCORD_GUILDS, type DiscordInstall } from './discordInstallTypes.js';
+import type { DiscordInstall } from './discordInstallModel.js';
+import { DISCORD_GUILDS } from './discordInstallTypes.js';
 import type { OfficerRunDeps } from './discordOfficerRun.js';
 import { parseStructureAlert } from './discordStructureFeed.js';
 import {

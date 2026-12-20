@@ -77,6 +77,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.spExtractionThresholdLabel',
   ],
   corporation: ['settings.darkThresholdLabel'],
+  discord: [],
   travel: [
     'settings.travel.preferenceLabel',
     'settings.travel.penaltyLabel',

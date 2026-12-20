@@ -151,14 +151,6 @@ export const NAV_PAGES = [
     corpTabCapabilities: { settings: 'canConfigureVetting' },
   },
   {
-    path: '/corp/discord',
-    labelKey: 'nav.corpDiscord',
-    group: 'corp',
-    gating: 'corp',
-    mobileTab: false,
-    corpCapability: 'canConfigureDiscord',
-  },
-  {
     path: '/skills',
     labelKey: 'nav.skills',
     group: 'progression',
@@ -270,7 +262,8 @@ export const NAV_PAGES = [
     group: 'footer',
     gating: 'ungated',
     mobileTab: false,
-    corpTabs: ['corporation'],
+    corpTabs: ['corporation', 'discord'],
+    corpTabCapabilities: { discord: 'canConfigureDiscord' },
   },
   {
     path: '/characters',

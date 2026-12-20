@@ -41,7 +41,6 @@ const ROUTE_TITLE_KEYS = {
   '/corp/moons': ['corp.moons.title'],
   '/corp/srp': ['nav.corpSrp'],
   '/corp/vetting': ['nav.corpVetting'],
-  '/corp/discord': ['nav.corpDiscord'],
   '/vetting': ['vetting.request.title'],
   '/srp': ['nav.overview', 'nav.srp'],
   '/corp/assets/*': ['nav.corpAssets'],

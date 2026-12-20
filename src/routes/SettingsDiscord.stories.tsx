@@ -14,7 +14,7 @@ import type { FixtureRoute } from '@/storybook/fixtureFetch';
 import { SAMPLE_CHARACTERS } from '@/storybook/sampleData';
 import { SRP_FIXTURE_CORPORATION_ID, srpPublicInfoRoutes } from '@/storybook/srpMemberFixture';
 import type { DiscordInstall } from '../../functions/src/discordInstallModel';
-import { CorpDiscord } from './CorpDiscord';
+import { Settings } from './Settings';
 
 type Start = 'none' | 'resumed' | 'expired' | 'connected' | 'loading-guild' | 'bot-left';
 
@@ -123,14 +123,14 @@ const seed = async () => {
 };
 
 const SCOPES = [...new Set(Object.values(CORP_SCOPES_FOR_CAPABILITY).flat())];
-const shell = { path: '/corp/discord', routes, scopes: SCOPES, seed };
+const shell = { path: '/settings/discord', routes, scopes: SCOPES, seed };
 
 const meta = {
-  title: 'pages/CorpDiscord',
-  component: CorpDiscord,
+  title: 'pages/SettingsDiscord',
+  component: Settings,
   decorators: [withSampleDiscord],
   parameters: { layout: 'fullscreen', discord: 'connected', shell },
-} satisfies Meta<typeof CorpDiscord>;
+} satisfies Meta<typeof Settings>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

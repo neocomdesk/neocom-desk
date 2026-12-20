@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LoadFailedState, PageHeader, Spinner, Toast } from '@/components/ui';
+import { LoadFailedState, Spinner, Toast } from '@/components/ui';
 import { callableErrorReason } from '@/lib/callableError';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type {
@@ -16,7 +16,7 @@ const BOT_REMOVED: DiscordErrorReason = 'bot-removed';
 
 const isBotRemoved = (err: unknown) => callableErrorReason(err) === BOT_REMOVED;
 
-export function DiscordPage({
+export function DiscordSettings({
   characterId,
   corporationId,
 }: {
@@ -70,7 +70,7 @@ export function DiscordPage({
   if (discord.status === 'failed') {
     body = <LoadFailedState title={t('corp.discord.loadFailed')} onRetry={discord.reload} />;
   } else if (discord.status === 'loading') {
-    body = <Spinner block="page" label={t('common.loading')} />;
+    body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (install !== null) {
     body = (
       <DiscordSettingsEditor
@@ -89,10 +89,9 @@ export function DiscordPage({
   }
 
   return (
-    <div className="mx-auto grid max-w-page gap-4">
-      <PageHeader title={t('corp.discord.title')} />
+    <>
       {body}
       {toast && <Toast message={toast} tone="success" onClose={() => setToast(null)} />}
-    </div>
+    </>
   );
 }

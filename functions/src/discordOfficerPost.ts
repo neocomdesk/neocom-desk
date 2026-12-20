@@ -3,7 +3,7 @@ import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import { postBody } from './discordOfficerFeed.js';
 import { DiscordApiError } from './discordRest.js';
 import { installRef } from './discordInstallStore.js';
-import type { DiscordFeed, DiscordInstall } from './discordInstallTypes.js';
+import type { DiscordFeed, DiscordInstall } from './discordInstallModel.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const DISCORD_POSTS = 'discordPosts';

@@ -36,6 +36,7 @@ import { FleetDefaultsPanel } from '@/features/settings/FleetDefaultsPanel';
 import { CharacterDefaultsPanel } from '@/features/settings/CharacterDefaultsPanel';
 import { CorpDefaultsPanel } from '@/features/settings/CorpDefaultsPanel';
 import { CorpWatchlistPanel } from '@/features/settings/CorpWatchlistPanel';
+import { DiscordSettingsPanel } from '@/features/settings/DiscordSettingsPanel';
 import { FONT_SCALE_LABEL_KEYS } from '@/features/settings/fontScaleLabelKeys';
 import { usePhoneSummaries } from '@/features/settings/usePhoneSummaries';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -88,8 +89,13 @@ export function Settings() {
   const corpAccess = useCorpAccess();
   const visitor = useVisitorMode();
   const groups = useMemo(
-    () => visibleSettingsGroups({ corp: corpAccess.state === 'ready', visitor }),
-    [corpAccess.state, visitor]
+    () =>
+      visibleSettingsGroups({
+        corp: corpAccess.state === 'ready',
+        discord: corpAccess.state === 'ready' && corpAccess.capabilities.canConfigureDiscord,
+        visitor,
+      }),
+    [corpAccess.state, corpAccess.capabilities.canConfigureDiscord, visitor]
   );
 
   useEffect(() => {
@@ -211,6 +217,7 @@ export function Settings() {
               <CorpWatchlistPanel />
             </>
           )}
+          {section === 'discord' && <DiscordSettingsPanel />}
           {section === 'travel' && <TravelSettingsPanel />}
           {section === 'notifications' && <NotificationsPanel />}
           {section === 'app' && (
