@@ -10,6 +10,7 @@ import {
   fitImportGroupName,
   fitImportPlans,
   previewFitImport,
+  splitSkipped,
 } from './fitImport';
 
 const BUZZARD_BP = 11194;
@@ -101,7 +102,7 @@ describe('previewFitImport', () => {
 describe('previewFitImport — lines it cannot read', () => {
   it('reports a list line whose quantity is unreadable', () => {
     const preview = previewFitImport('Buzzard 2\nBuzzard\t1.5', CATALOG);
-    expect(preview.unreadable).toEqual([{ name: 'Buzzard\t1.5', lines: [2] }]);
+    expect(preview.unreadable).toMatchObject([{ name: 'Buzzard\t1.5', lines: [2] }]);
   });
 
   it('reports an EFT body line that does not parse', () => {
@@ -113,6 +114,27 @@ describe('previewFitImport — lines it cannot read', () => {
     const preview = previewFitImport('[oops\nBuzzard', CATALOG);
     expect(preview.headerFailed).toBe(true);
     expect(preview.unreadable).toEqual([]);
+  });
+});
+
+describe('splitSkipped', () => {
+  const skipped = [
+    { name: 'Tritanium', quantity: 1 },
+    { name: 'Damge Controll', quantity: 1 },
+  ];
+
+  it('separates names the market does not know', () => {
+    const split = splitSkipped(skipped, CATALOG, new Map([['tritanium', {}]]));
+    expect(split.noBlueprint.map((s) => s.name)).toEqual(['Tritanium']);
+    expect(split.unknown.map((s) => s.name)).toEqual(['Damge Controll']);
+  });
+
+  it('gives no reason while the market names are unavailable', () => {
+    expect(splitSkipped(skipped, CATALOG, null)).toEqual({
+      unknown: [],
+      noBlueprint: [],
+      unsorted: skipped,
+    });
   });
 });
 

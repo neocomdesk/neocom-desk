@@ -1,5 +1,5 @@
 import { tappableRowClassName } from '@/components/ui/controlStyles';
-import { useDeferredValue, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, LiveStatus, Modal, TextArea, Tooltip } from '@/components/ui';
 import { loadAppraisalCatalogue } from '@/features/market/appraisalData';
@@ -7,8 +7,8 @@ import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import type { BlueprintCatalog } from './blueprintCatalog';
 import {
   fitImportGroupName,
-  isKnownName,
   previewFitImport,
+  splitSkipped,
   type FitImportPreview,
 } from './fitImport';
 
@@ -21,15 +21,17 @@ interface FitImportDialogProps {
 
 const headingClassName = 'font-semibold tracking-widest uppercase';
 
-function NamedList({ label, rows }: { label: string; rows: string[] }) {
+function NamedList({ label, rows }: { label?: string; rows: string[] }) {
   const labelId = useId();
   if (rows.length === 0) return null;
   return (
     <div className="mt-2">
-      <p id={labelId} className="text-text-dim">
-        {label}
-      </p>
-      <ul aria-labelledby={labelId}>
+      {label && (
+        <p id={labelId} className="text-text-dim">
+          {label}
+        </p>
+      )}
+      <ul aria-labelledby={label ? labelId : undefined}>
         {rows.map((row) => (
           <li key={row} className="py-0.5 pl-3 break-words">
             {row}
@@ -44,15 +46,11 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
   const { t } = useTranslation();
   const [text, setText] = useState(() => initialText ?? '');
   const [includeCharges, setIncludeCharges] = useState(false);
-  const deferredText = useDeferredValue(text);
   const { data: marketTypes } = useAsyncLoad(loadAppraisalCatalogue);
 
   const preview = useMemo(
-    () =>
-      deferredText.trim() === ''
-        ? null
-        : previewFitImport(deferredText, catalog, { includeCharges }),
-    [deferredText, catalog, includeCharges]
+    () => (text.trim() === '' ? null : previewFitImport(text, catalog, { includeCharges })),
+    [text, catalog, includeCharges]
   );
 
   const rows = preview ? [...(preview.hull ? [preview.hull] : []), ...preview.items] : [];
@@ -64,13 +62,10 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
       })
     : '';
 
-  const isUnknown = (name: string) =>
-    marketTypes != null && !marketTypes.has(name.toLowerCase()) && !isKnownName(catalog, name);
-  const skipped = preview?.skipped ?? [];
   const itemRow = (item: { name: string; quantity: number }) =>
     t('industry.fitImportRow', { name: item.name, quantity: item.quantity });
-  const unknown = skipped.filter((item) => isUnknown(item.name)).map(itemRow);
-  const noBlueprint = skipped.filter((item) => !isUnknown(item.name)).map(itemRow);
+  const skipped = preview?.skipped ?? [];
+  const split = splitSkipped(skipped, catalog, marketTypes ?? null);
   const unreadable = (preview?.unreadable ?? []).map((line) =>
     t('industry.fitImportLine', {
       count: line.lines.length,
@@ -84,26 +79,27 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
     <Modal
       open
       onClose={onClose}
-      placement="wide"
+      placement="medium"
       dirty={text.trim() !== '' && text !== (initialText ?? '')}
       title={t('industry.fitImportTitle')}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
-            <Checkbox
-              checked={includeCharges}
-              onChange={(e) => setIncludeCharges(e.target.checked)}
-            />
-            {t('industry.fitImportIncludeCharges')}
-          </label>
+          {(includeCharges || (preview?.excludedCharges.length ?? 0) > 0) && (
+            <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
+              <Checkbox
+                checked={includeCharges}
+                onChange={(e) => setIncludeCharges(e.target.checked)}
+              />
+              {t('industry.fitImportIncludeCharges')}
+            </label>
+          )}
           {preview && (
             <Tooltip content={planCount === 0 ? t('industry.fitImportApplyNothing') : null}>
               <Button
-                size="sm"
                 variant="primary"
                 className="ml-auto"
                 onClick={() => {
-                  if (preview && planCount > 0) onApply(preview, groupName);
+                  if (planCount > 0) onApply(preview, groupName);
                 }}
                 aria-disabled={planCount === 0 || undefined}
               >
@@ -158,7 +154,10 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
               <p className="mt-1 text-sm font-semibold break-words">{groupName}</p>
               <ul className="mt-1">
                 {rows.map((row) => (
-                  <li key={row.blueprintTypeID} className="flex justify-between gap-2 py-0.5">
+                  <li
+                    key={row === preview?.hull ? 'hull' : row.blueprintTypeID}
+                    className="flex justify-between gap-2 py-0.5"
+                  >
                     <span className="truncate">
                       {t('industry.fitImportRow', {
                         name: row.productName,
@@ -183,8 +182,12 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
                 {t('industry.fitImportCannot', { count: cannotCount })}
               </p>
               <NamedList label={t('industry.fitImportUnreadable')} rows={unreadable} />
-              <NamedList label={t('industry.fitImportUnknown')} rows={unknown} />
-              <NamedList label={t('industry.fitImportNoBlueprint')} rows={noBlueprint} />
+              <NamedList label={t('industry.fitImportUnknown')} rows={split.unknown.map(itemRow)} />
+              <NamedList
+                label={t('industry.fitImportNoBlueprint')}
+                rows={split.noBlueprint.map(itemRow)}
+              />
+              <NamedList rows={split.unsorted.map(itemRow)} />
             </div>
           )}
 
