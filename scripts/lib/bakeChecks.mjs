@@ -174,7 +174,7 @@ export function runSanityChecks({
     }
   }
   console.log(
-    `  packaged volume: baked for ${packagedVolumeApplied} of ${manufacturingMaterialTypeIds.size} manufacturing material types`
+    `  packaged volume: baked for ${packagedVolumeApplied} types`
   );
   if (manufacturingMaterialTypeIds.size > 0 && packagedVolumeByType.size === 0) {
     console.error(
