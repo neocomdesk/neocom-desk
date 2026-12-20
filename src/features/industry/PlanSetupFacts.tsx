@@ -7,6 +7,7 @@ import type { TradeHub } from '@/market/hubs';
 import { cx } from '@/lib/cx';
 import { buildLocationText, materialPriceText, reactionLocationText } from './planSetupSummary';
 import { rigFitSummaryLabel } from './rigFitLabels';
+import { UnknownTaxMark } from './UnknownTaxMark';
 
 interface PlanSetupFactsProps {
   plan: BuildPlanRecord;
@@ -60,7 +61,13 @@ export function PlanSetupFacts({
       {facilityPreset.structure && (
         <>
           {fact(t('industry.setupChipRig'), rigFitSummaryLabel(resolveRigFit(plan), t))}
-          {fact(t('industry.setupChipTax'), `${plan.facilityTaxPct ?? 0}%`)}
+          {plan.buildLocationId !== undefined && plan.facilityTaxPct === undefined ? (
+            <SetupFact label={t('industry.setupChipTax')}>
+              {t('industry.setupChipTaxUnknown')} <UnknownTaxMark />
+            </SetupFact>
+          ) : (
+            fact(t('industry.setupChipTax'), `${plan.facilityTaxPct ?? 0}%`)
+          )}
         </>
       )}
       {includeReactions &&

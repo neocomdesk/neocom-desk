@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import { EMPTY_RIG_FIT } from '@/engine/industry/types';
-import { securityBand } from '@/engine/securityStatus';
 import { formatIsk } from '@/lib/isk';
 import { textActionClassName } from '@/components/ui/textActionClassName';
+import { shortStructureName } from '@/features/corp/structures/structureRows';
 import { formatCostIndex } from './format';
-import { clearedBuildLocation, type PlanPatch } from './planPatch';
+import { cheaperNearbyPatch } from './buildLocationPatch';
+import type { PlanPatch } from './planPatch';
+import { UnknownTaxMark } from './UnknownTaxMark';
 import type { useCheaperNearbySystems } from './useCheaperNearbySystems';
 
 interface CheaperNearbyLineProps {
@@ -15,35 +16,35 @@ interface CheaperNearbyLineProps {
 
 export function CheaperNearbyLine({ cheapest, saving, movePlan }: CheaperNearbyLineProps) {
   const { t } = useTranslation();
+  const patch = cheaperNearbyPatch(cheapest);
   return (
     <>
-      {t('industry.ledger.cheaperNearby', {
-        system: cheapest.name,
-        count: cheapest.jumps,
-        index: formatCostIndex(cheapest.index),
-        amount: formatIsk(saving),
-      })}{' '}
-      <button
-        type="button"
-        className={textActionClassName('inline-flex')}
-        onClick={() =>
-          movePlan({
-            buildSystemId: cheapest.id,
-            buildSystemName: cheapest.name,
-            ...clearedBuildLocation,
-            security: securityBand(cheapest.security),
-            ...(cheapest.npcStation
-              ? {
-                  facility: 'npcStation' as const,
-                  rigFit: EMPTY_RIG_FIT,
-                  facilityTaxPct: undefined,
-                }
-              : {}),
-          })
+      {t(
+        cheapest.structure
+          ? 'industry.ledger.cheaperNearbyStructure'
+          : 'industry.ledger.cheaperNearby',
+        {
+          system: cheapest.name,
+          count: cheapest.jumps,
+          index: formatCostIndex(cheapest.index),
+          amount: formatIsk(saving),
+          structure: cheapest.structure && shortStructureName(cheapest.structure.name),
         }
-      >
-        {t('industry.ledger.buildThere')}
-      </button>
+      )}{' '}
+      {cheapest.structure && (
+        <>
+          <UnknownTaxMark />{' '}
+        </>
+      )}
+      {patch && (
+        <button
+          type="button"
+          className={textActionClassName('inline-flex')}
+          onClick={() => movePlan(patch)}
+        >
+          {t('industry.ledger.buildThere')}
+        </button>
+      )}
     </>
   );
 }
