@@ -5000,12 +5000,16 @@
         "remove": "제거",
         "cheapest": "가장 싼 원본",
         "attempts_other": "{{count}}회 시도",
-        "runs_other": "{{count}}회 생산"
+        "runs_other": "{{count}}회 생산",
+        "none": "판매 없음",
+        "failed": "불러오지 못했습니다"
       }
     },
     "addPlanResults_zero": "블루프린트를 찾지 못했어요",
     "bpAcqSourceNpc": "NPC 판매",
-    "bpAcqOriginalsHint": "모든 리전의 거래소와 계약에서 판매 중인 원본입니다."
+    "bpAcqOriginalsHint": "모든 리전의 거래소와 계약에서 판매 중인 원본입니다.",
+    "bpAcqOriginalsTitle": "원본: {{name}}",
+    "bpAcqNoOriginals": "어느 리전에도 판매 중인 원본이 없습니다."
   },
   "login": {
     "button": "EVE Online으로 로그인",

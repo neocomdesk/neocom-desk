@@ -5001,11 +5001,15 @@
         "remove": "削除",
         "cheapest": "最安のオリジナル",
         "attempts_other": "{{count}}回の試行",
-        "runs_other": "{{count}}回の製造"
+        "runs_other": "{{count}}回の製造",
+        "none": "販売なし",
+        "failed": "読み込めませんでした"
       }
     },
     "bpAcqSourceNpc": "NPC販売",
-    "bpAcqOriginalsHint": "全リージョンのマーケットとコントラクトで販売中のオリジナル。"
+    "bpAcqOriginalsHint": "全リージョンのマーケットとコントラクトで販売中のオリジナル。",
+    "bpAcqOriginalsTitle": "オリジナル：{{name}}",
+    "bpAcqNoOriginals": "どのリージョンにも販売中のオリジナルはありません。"
   },
   "login": {
     "button": "EVE Onlineでログイン",

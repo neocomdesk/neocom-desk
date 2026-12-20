@@ -5439,11 +5439,15 @@
         "attempts_other": "{{count}} intentos",
         "runs_one": "{{count}} ejecución fabricada",
         "runs_many": "{{count}} ejecuciones fabricadas",
-        "runs_other": "{{count}} ejecuciones fabricadas"
+        "runs_other": "{{count}} ejecuciones fabricadas",
+        "none": "Ninguno en venta",
+        "failed": "No se pudo cargar"
       }
     },
     "bpAcqSourceNpc": "Vendedor PNJ",
-    "bpAcqOriginalsHint": "Originales en venta en todas las regiones, en el mercado y en contratos."
+    "bpAcqOriginalsHint": "Originales en venta en todas las regiones, en el mercado y en contratos.",
+    "bpAcqOriginalsTitle": "Original: {{name}}",
+    "bpAcqNoOriginals": "No hay originales en venta en ninguna región."
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",

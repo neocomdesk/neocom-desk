@@ -8,3 +8,4 @@ _Recorded 2026-12-19._
 - "Pays for itself after" is price divided by the fed Build Plan's profit per run with its blueprint cost taken out and the expected invention cost per run taken off. With no fed plan it is not shown.
 - With "Use copies I have" on, attempts beyond the owned T1 copy runs are bought at the cheapest copy price per run. An owned or picked original means none are bought; a picked one adds the copy job.
 - A market sell order lasting 365 days is shown as an NPC vendor.
+- A copy that has to be bought but has no listing shows as a line with no price, and the amount still to spend is left unknown.

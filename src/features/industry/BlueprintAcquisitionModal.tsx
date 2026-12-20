@@ -452,11 +452,8 @@ export function BlueprintAcquisitionModal({
       onClose={onClose}
       title={
         itemMenuFor
-          ? itemMenuFor(
-              blueprintTypeID,
-              <span>{t('industry.blueprintAcquisitionModalTitle', { name: blueprintName })}</span>
-            )
-          : t('industry.blueprintAcquisitionModalTitle', { name: blueprintName })
+          ? itemMenuFor(blueprintTypeID, <span>{t(mode.titleKey, { name: blueprintName })}</span>)
+          : t(mode.titleKey, { name: blueprintName })
       }
       titleActions={itemActionsFor?.(blueprintTypeID)}
       dirty={manualTouched}
@@ -559,9 +556,7 @@ export function BlueprintAcquisitionModal({
         {visible.length === 0 ? (
           loading.length === 0 &&
           (rows.length === 0 ? (
-            unavailable.length === 0 && (
-              <EmptyState variant="inline" title={t('industry.bpAcqNoSources')} />
-            )
+            unavailable.length === 0 && <EmptyState variant="inline" title={t(mode.emptyKey)} />
           ) : (
             <EmptyState
               title={t('industry.bpAcqNoMatches')}

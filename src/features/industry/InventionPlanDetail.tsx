@@ -212,13 +212,17 @@ export function InventionPlanDetail({
   const panelFor = (build: OriginalBreakEvenInput['build']) => (
     <InventionOriginalPanel
       picked={model.pickedOriginal}
-      cheapestPrice={cheapestOriginal}
+      cheapest={cheapestOriginal}
       copyPricePerRun={model.copyPricePerRun}
       copyJobFee={model.copyJobFeeEach}
       build={build}
       inventionCostPerRun={model.costs.expectedPerRun}
       fedPlanLinked={fedPlan != null}
-      onFind={() => setFindingOriginal(true)}
+      onFind={
+        plan.invention.copyFirst || model.pickedOriginal
+          ? undefined
+          : () => setFindingOriginal(true)
+      }
       onPriceChange={(overridePrice) => setT1Sourcing(model.t1BlueprintTypeID, { overridePrice })}
       onRemove={() =>
         setT1Sourcing(model.t1BlueprintTypeID, {

@@ -5000,12 +5000,16 @@
         "remove": "移除",
         "cheapest": "最便宜的原版",
         "attempts_other": "{{count}} 次尝试",
-        "runs_other": "{{count}} 次生产流程"
+        "runs_other": "{{count}} 次生产流程",
+        "none": "暂无出售",
+        "failed": "加载失败"
       }
     },
     "addPlanResults_zero": "未找到蓝图",
     "bpAcqSourceNpc": "NPC 商人",
-    "bpAcqOriginalsHint": "所有星域市场与合同中在售的原版蓝图。"
+    "bpAcqOriginalsHint": "所有星域市场与合同中在售的原版蓝图。",
+    "bpAcqOriginalsTitle": "原版：{{name}}",
+    "bpAcqNoOriginals": "所有星域均无在售原版蓝图。"
   },
   "login": {
     "button": "使用 EVE Online 登录",

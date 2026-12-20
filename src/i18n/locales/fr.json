@@ -5439,11 +5439,15 @@
         "attempts_other": "{{count}} tentatives",
         "runs_one": "{{count}} run fabriqué",
         "runs_many": "{{count}} runs fabriqués",
-        "runs_other": "{{count}} runs fabriqués"
+        "runs_other": "{{count}} runs fabriqués",
+        "none": "Aucun en vente",
+        "failed": "Échec du chargement"
       }
     },
     "bpAcqSourceNpc": "Vendeur PNJ",
-    "bpAcqOriginalsHint": "Originaux en vente dans toutes les régions, au marché et en contrats."
+    "bpAcqOriginalsHint": "Originaux en vente dans toutes les régions, au marché et en contrats.",
+    "bpAcqOriginalsTitle": "Original : {{name}}",
+    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région."
   },
   "login": {
     "button": "Se connecter avec EVE Online",

@@ -429,7 +429,7 @@ describe('inventionPlanModel — where the T1 comes from', () => {
     )!;
     expect(priced.costs.perAttempt).toBeCloseTo(free.costs.perAttempt! + 20_000, 2);
     expect(priced.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: 20_000 });
-    expect(free.jobs.map((job) => job.kind)).toEqual(['invention']);
+    expect(free.jobs[0]).toMatchObject({ kind: 'copyPurchase', feeEach: null });
   });
 
   it('charges the copy job, not a copy price, when copying first', () => {
@@ -470,5 +470,15 @@ describe('inventionPlanModel — copies already owned', () => {
       })
     )!;
     expect(model.jobs[0]).toMatchObject({ kind: 'copy' });
+  });
+});
+
+describe('inventionPlanModel — a copy with no price', () => {
+  it('leaves the amount to spend unknown rather than counting the copy as free', () => {
+    const model = inventionPlanModel(
+      input({ plan: plan({ copyFirst: false }), ownedBlueprints: [] })
+    )!;
+    expect(model.jobs[0]).toMatchObject({ kind: 'copyPurchase', fee: null });
+    expect(model.costs.toSpend).toBeNull();
   });
 });

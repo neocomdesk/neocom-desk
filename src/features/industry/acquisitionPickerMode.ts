@@ -27,6 +27,8 @@ async function loadHubSells(blueprintTypeID: number, hub: TradeHub): Promise<Mar
 
 const TIER = {
   originalsOnly: false,
+  titleKey: 'industry.blueprintAcquisitionModalTitle' as string,
+  emptyKey: 'industry.bpAcqNoSources' as string,
   defaultFilters: { type: 'all', contractScope: 'hub' } as Pick<
     AcquisitionPickerFilters,
     'type' | 'contractScope'
@@ -42,6 +44,8 @@ const TIER = {
 
 const ORIGINALS: typeof TIER = {
   originalsOnly: true,
+  titleKey: 'industry.bpAcqOriginalsTitle',
+  emptyKey: 'industry.bpAcqNoOriginals',
   defaultFilters: { type: 'original', contractScope: 'all' },
   marketKey: () => 'all',
   loadSells: async (blueprintTypeID, hub) => {

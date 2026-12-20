@@ -5229,7 +5229,9 @@
         "attempts_one": "{{count}} attempt",
         "attempts_other": "{{count}} attempts",
         "runs_one": "{{count}} built run",
-        "runs_other": "{{count}} built runs"
+        "runs_other": "{{count}} built runs",
+        "none": "None for sale",
+        "failed": "Couldn't load"
       }
     },
     "autoBuildPickStrategy": "Choose a Build Strategy first.",
@@ -5322,7 +5324,9 @@
     "groupForProducts_other": "for {{count}} products",
     "groupNothingToBuild": "Nothing to build",
     "bpAcqSourceNpc": "NPC vendor",
-    "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts."
+    "bpAcqOriginalsHint": "Originals for sale in every region, on the market and on contracts.",
+    "bpAcqOriginalsTitle": "Original: {{name}}",
+    "bpAcqNoOriginals": "No originals for sale in any region."
   },
   "login": {
     "button": "Log in with EVE Online",

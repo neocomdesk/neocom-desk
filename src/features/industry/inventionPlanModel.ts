@@ -367,7 +367,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   if (!chosenTier) return null;
 
   const chosenAttempts = sum(attemptsFor(plan, inventors, chancesAt(chosenTier)));
-  const boughtCopies = copyPrice === null ? 0 : Math.max(0, chosenAttempts - ownedCopyRuns);
+  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, chosenAttempts - ownedCopyRuns);
   let usingTier = chosenTier;
   if (copyPrice !== null && boughtCopies < chosenAttempts) {
     tiers = quoteWith((copyPrice * boughtCopies) / chosenAttempts).tiers;

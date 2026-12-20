@@ -5220,11 +5220,15 @@
         "attempts_one": "{{count}} Versuch",
         "attempts_other": "{{count}} Versuchen",
         "runs_one": "{{count}} gebautem Durchlauf",
-        "runs_other": "{{count}} gebauten Durchläufen"
+        "runs_other": "{{count}} gebauten Durchläufen",
+        "none": "Keins im Angebot",
+        "failed": "Laden fehlgeschlagen"
       }
     },
     "bpAcqSourceNpc": "NPC-Händler",
-    "bpAcqOriginalsHint": "Zum Verkauf stehende Originale aus allen Regionen, Markt und Verträge."
+    "bpAcqOriginalsHint": "Zum Verkauf stehende Originale aus allen Regionen, Markt und Verträge.",
+    "bpAcqOriginalsTitle": "Original: {{name}}",
+    "bpAcqNoOriginals": "In keiner Region steht ein Original zum Verkauf."
   },
   "login": {
     "button": "Mit EVE Online anmelden",
