@@ -165,6 +165,7 @@ export { Slider } from './Slider';
 export { TextInput } from './TextInput';
 export { IskInput } from './IskInput';
 export { TextArea } from './TextArea';
+export { LineNumberTextArea } from './LineNumberTextArea';
 export { SearchInput } from './SearchInput';
 export type { ControlSize } from './controlStyles';
 export { IskAmount } from './IskAmount';

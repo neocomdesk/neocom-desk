@@ -81,12 +81,22 @@ export type FitImportUnreadableLine = Pick<AppraisalUnreadableLine, 'name' | 'li
 
 export interface FitImportPreview extends FitToBuildPlansResult {
   unreadable: FitImportUnreadableLine[];
+  linesByName: ReadonlyMap<string, number[]>;
+}
+
+function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<string, number[]> {
+  const byName = new Map<string, number[]>();
+  for (const { name, lines } of rows) {
+    const key = name.toLowerCase();
+    byName.set(key, [...(byName.get(key) ?? []), ...lines]);
+  }
+  return byName;
 }
 
 function listAsFit(
   text: string,
   catalog: BlueprintCatalog
-): { fit: EftFit; unreadable: FitImportUnreadableLine[] } {
+): { fit: EftFit; unreadable: FitImportUnreadableLine[]; lines: Map<string, number[]> } {
   const blueprints = blueprintIndexFor(catalog);
   const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
   return {
@@ -103,6 +113,7 @@ function listAsFit(
       errors: [],
     },
     unreadable,
+    lines: linesByName(entries),
   };
 }
 
@@ -114,15 +125,19 @@ export function previewFitImport(
   if (looksLikeEftFit(text)) {
     const fit = parseEftFit(text);
     const result = fitToBuildPlans(fit, fitBlueprintLookup(catalog), options);
-    const unreadable = fit.errors
-      .filter((error) => !(result.headerFailed && error.line === fit.headerLine))
-      .map((error) => ({ name: error.text, lines: [error.line] }));
-    return { ...result, unreadable };
+    const unreadable = fit.errors.map((error) => ({ name: error.text, lines: [error.line] }));
+    const hull = fit.shipName ? [{ name: fit.shipName, lines: [fit.headerLine] }] : [];
+    const lines = linesByName([
+      ...hull,
+      ...fit.items.map(({ name, line }) => ({ name, lines: [line] })),
+    ]);
+    return { ...result, unreadable, linesByName: lines };
   }
-  const { fit, unreadable } = listAsFit(text, catalog);
+  const { fit, unreadable, lines } = listAsFit(text, catalog);
   return {
     ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
     unreadable,
+    linesByName: lines,
   };
 }
 

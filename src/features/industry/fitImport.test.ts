@@ -110,10 +110,29 @@ describe('previewFitImport — lines it cannot read', () => {
     expect(preview.unreadable).toEqual([{ name: ', Some Charge', lines: [3] }]);
   });
 
-  it('leaves a failed header to headerFailed', () => {
+  it('lists a failed header with its line', () => {
     const preview = previewFitImport('[oops\nBuzzard', CATALOG);
     expect(preview.headerFailed).toBe(true);
-    expect(preview.unreadable).toEqual([]);
+    expect(preview.unreadable).toEqual([{ name: '[oops', lines: [1] }]);
+  });
+});
+
+describe('previewFitImport — source lines', () => {
+  it('gives every line of a list name', () => {
+    const preview = previewFitImport('Damge x2\nBuzzard\nDamge', CATALOG);
+    expect(preview.linesByName.get('damge')).toEqual([1, 3]);
+  });
+
+  it('gives every line of an EFT name', () => {
+    const preview = previewFitImport('[Buzzard, Scout]\n\nDamge\nDamge', CATALOG);
+    expect(preview.linesByName.get('damge')).toEqual([3, 4]);
+  });
+});
+
+describe('previewFitImport — EFT hull line', () => {
+  it('gives the header line of the hull name', () => {
+    const preview = previewFitImport('[Buzzrd, Scout]', CATALOG);
+    expect(preview.linesByName.get('buzzrd')).toEqual([1]);
   });
 });
 

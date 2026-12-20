@@ -2,7 +2,7 @@ import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, LiveStatus, Modal, TextArea, Tooltip } from '@/components/ui';
+import { Button, Checkbox, LineNumberTextArea, LiveStatus, Modal, Tooltip } from '@/components/ui';
 import { loadAppraisalCatalogue } from '@/features/market/appraisalData';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -67,13 +67,14 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
     t('industry.fitImportRow', { name: item.name, quantity: item.quantity });
   const skipped = preview?.skipped ?? [];
   const split = splitSkipped(skipped, catalog, marketTypes ?? null);
-  const unreadable = (preview?.unreadable ?? []).map((line) =>
-    t('industry.fitImportLine', {
-      count: line.lines.length,
-      lines: line.lines.join(', '),
-      text: line.name,
-    })
-  );
+  const linesOf = (name: string) => preview?.linesByName.get(name.toLowerCase()) ?? [];
+  const lineRow = (lines: number[], text: string) =>
+    t('industry.fitImportLine', { count: lines.length, lines: lines.join(', '), text });
+  const unreadable = (preview?.unreadable ?? []).map((line) => lineRow(line.lines, line.name));
+  const errorLines = new Set([
+    ...(preview?.unreadable ?? []).flatMap((line) => line.lines),
+    ...split.unknown.flatMap((item) => linesOf(item.name)),
+  ]);
   const cannotCount = skipped.length + unreadable.length;
 
   return (
@@ -106,13 +107,12 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
           <label className="text-xs text-text-dim" htmlFor="fit-import-text">
             {t('industry.fitImportPaste')}
           </label>
-          <TextArea
+          <LineNumberTextArea
             id="fit-import-text"
             value={text}
+            errorLines={errorLines}
             onChange={(e) => setText(e.target.value)}
             rows={isPhone ? 8 : 14}
-            mono
-            className="text-xs"
           />
         </div>
 
@@ -148,7 +148,10 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
                 {t('industry.fitImportCannot', { count: cannotCount })}
               </p>
               <NamedList label={t('industry.fitImportUnreadable')} rows={unreadable} />
-              <NamedList label={t('industry.fitImportUnknown')} rows={split.unknown.map(itemRow)} />
+              <NamedList
+                label={t('industry.fitImportUnknown')}
+                rows={split.unknown.map((item) => lineRow(linesOf(item.name), item.name))}
+              />
               <NamedList
                 label={t('industry.fitImportNoBlueprint')}
                 rows={split.noBlueprint.map(itemRow)}

@@ -107,6 +107,17 @@ describe('FitImportDialog — result', () => {
     expect(screen.getByRole('list', { name: "Couldn't read" })).toHaveTextContent('Line 3');
   });
 
+  it('marks the lines it cannot read or recognise', async () => {
+    render(<FitImportDialog catalog={CATALOG} onApply={vi.fn()} onClose={vi.fn()} />);
+    paste('Tritanium 5\nDamge Controll\nBuzzard\t1.5');
+    await screen.findByRole('list', { name: 'Not a recognised item' });
+    const marked = [...document.querySelectorAll('li[data-error]')].map((li) => li.textContent);
+    expect(marked).toEqual(['2', '3']);
+    expect(screen.getByRole('list', { name: 'Not a recognised item' })).toHaveTextContent(
+      'Line 2: Damge Controll'
+    );
+  });
+
   it('hands the shown group name to onApply', async () => {
     const user = userEvent.setup();
     const onApply = vi.fn();
