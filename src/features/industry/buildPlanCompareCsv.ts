@@ -1,7 +1,7 @@
 import type { CsvColumn, CsvTranslate } from '@/lib/csv';
 import type { BuildResult } from '@/engine/industry/types';
 import type { HubOrderCounts } from '@/market/fuzzwork';
-import { COMPARE_COLUMN_IDS, type CompareColumnId } from './compareColumns';
+import { COMPARE_COLUMN_IDS, savingVsBuying, type CompareColumnId } from './compareColumns';
 import type { ComparedBuildRow } from './useComparedBuildResults';
 
 function figure(
@@ -37,6 +37,8 @@ export function buildPlanCompareCsvColumns(
     materialCost: { header: t('industry.materialCost'), value: figure((r) => r.materialCost) },
     jobFee: { header: t('industry.jobFee'), value: figure((r) => r.jobFee.total) },
     totalCost: { header: t('industry.totalCost'), value: figure((r) => r.totalCost) },
+    buyCost: { header: t('industry.compareBuyCost'), value: figure((r) => r.buyCost) },
+    savesVsBuying: { header: t('industry.compareSavesVsBuying'), value: savingVsBuying },
     revenue: { header: t('industry.revenue'), value: figure((r) => r.revenue) },
     profit: { header: t('industry.profit'), value: figure((r) => r.profit) },
     margin: { header: t('industry.csvMarginPct'), value: figure((r) => r.marginPct) },
@@ -45,7 +47,6 @@ export function buildPlanCompareCsvColumns(
       header: t('industry.breakEvenPrice'),
       value: figure((r) => r.breakEvenPrice),
     },
-    buyCost: { header: t('industry.compareBuyCost'), value: figure((r) => r.buyCost) },
     hubOrdersPerDay: {
       header: t('industry.compareHubOrdersPerDay'),
       value: (row) => ordersPerDay(row) ?? null,

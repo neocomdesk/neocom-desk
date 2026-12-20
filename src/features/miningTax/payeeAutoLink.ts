@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { db, type PayeeRecord } from '@/db';
 import { lookupPayeeNames, payeeNameKey } from './payeeLookup';
 import { rememberPayeeEntity } from './payees';
+import { safeToRewrite } from './syncReadiness';
 
 const attempted = new Set<string>();
 const settled = new Set<string>();
@@ -20,7 +21,9 @@ export function isUnlinkedPayee(payee: PayeeRecord): boolean {
 export async function linkUnlinkedPayees(
   payees: readonly PayeeRecord[]
 ): Promise<PayeeRecord[] | null> {
-  const due = payees.filter((p) => isUnlinkedPayee(p) && !attempted.has(p.id));
+  const due = payees.filter(
+    (p) => isUnlinkedPayee(p) && !attempted.has(p.id) && safeToRewrite(p.characterId)
+  );
   if (due.length === 0) return null;
   for (const p of due) attempted.add(p.id);
   const linked: PayeeRecord[] = [];

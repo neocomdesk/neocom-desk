@@ -1,6 +1,10 @@
 import { EMPTY_RIG_FIT, FACILITY_PRESETS } from '@/engine/industry/types';
+import { securityBand } from '@/engine/securityStatus';
 import type { BuildPlanRecord } from '@/db';
 import type { BuildLocationOption } from './buildLocations';
+import { manufacturingPresetOf } from './pilotStructurePreset';
+import type { NearbyCostIndex } from './useCheaperNearbySystems';
+import { clearedBuildLocation, type PlanPatch } from './planPatch';
 
 type BuildLocationPatch = Pick<
   BuildPlanRecord,
@@ -20,6 +24,28 @@ export function buildLocationPatch(option: BuildLocationOption): BuildLocationPa
       ? {}
       : { rigFit: EMPTY_RIG_FIT, facilityTaxPct: undefined }),
   };
+}
+
+export function cheaperNearbyPatch(row: NearbyCostIndex): PlanPatch | null {
+  const moved: PlanPatch = {
+    buildSystemId: row.id,
+    buildSystemName: row.name,
+    ...clearedBuildLocation,
+    security: securityBand(row.security),
+  };
+  const fresh: PlanPatch = { rigFit: EMPTY_RIG_FIT, facilityTaxPct: undefined };
+  if (row.structure) {
+    const facility = manufacturingPresetOf(row.structure.typeId);
+    if (!facility) return null;
+    return {
+      ...moved,
+      ...fresh,
+      facility,
+      buildLocationId: row.structure.structureId,
+      buildLocationName: row.structure.name,
+    };
+  }
+  return row.npcStation ? { ...moved, ...fresh, facility: 'npcStation' } : moved;
 }
 
 type ReactionBuildLocationPatch = Pick<

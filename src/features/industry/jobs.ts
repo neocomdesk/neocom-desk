@@ -16,7 +16,10 @@ export const KEYS = { jobs: KEY } as const;
 
 export type JobsLoadResult = StatusResult<IndustryJob[]>;
 
-export function loadCharacterIndustryJobs(characterId: number): Promise<JobsLoadResult> {
+export function loadCharacterIndustryJobs(
+  characterId: number,
+  notBefore?: number
+): Promise<JobsLoadResult> {
   const { fetchLive, conditional } = conditionalFetch(async (options) => {
     const result = await getCharacterIndustryJobs(characterId, {
       ...options,
@@ -30,6 +33,7 @@ export function loadCharacterIndustryJobs(characterId: number): Promise<JobsLoad
     detectAuthFailure: (err) => err instanceof EsiError && err.status === 403,
     skipCacheOnAuthFailure: true,
     conditional,
+    notBefore,
   });
 }
 
@@ -44,13 +48,15 @@ export interface JobsFanOutSnapshot {
   skipped: { characterId: number; name: string }[];
 }
 
-export function loadAllCharactersIndustryJobs(): Promise<JobsFanOutSnapshot> {
+export function loadAllCharactersIndustryJobs(
+  notBeforeByCharacter?: ReadonlyMap<number, number>
+): Promise<JobsFanOutSnapshot> {
   return fanOutAllCharacters<JobsFanOutEntry>({
     scope: JOBS_SCOPE,
     load: async ({ characterId, name }) => ({
       characterId,
       characterName: name,
-      result: await loadCharacterIndustryJobs(characterId),
+      result: await loadCharacterIndustryJobs(characterId, notBeforeByCharacter?.get(characterId)),
     }),
   });
 }

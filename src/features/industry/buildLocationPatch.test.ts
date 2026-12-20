@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { FACILITY_PRESETS } from '@/engine/industry/types';
 import { jobFee } from '@/engine/industry/jobCost';
-import { buildLocationPatch, reactionBuildLocationPatch } from './buildLocationPatch';
+import {
+  buildLocationPatch,
+  cheaperNearbyPatch,
+  reactionBuildLocationPatch,
+} from './buildLocationPatch';
 import type { BuildLocationOption } from './buildLocations';
 
 function option(over: Partial<BuildLocationOption> = {}): BuildLocationOption {
@@ -86,5 +90,32 @@ describe('reactionBuildLocationPatch (issue #698)', () => {
 
     expect(patch.reactionBuildLocationId).toBe(1);
     expect(patch.reactionBuildLocationName).toBeUndefined();
+  });
+});
+
+describe('cheaperNearbyPatch', () => {
+  const row = {
+    id: 2,
+    name: 'Alpha',
+    security: 0.4,
+    jumps: 2,
+    index: 0.01,
+    npcStation: false,
+    structure: { structureId: 1_000_000_000_001, name: 'Alpha - Forge', typeId: 35825 },
+  };
+
+  it('moves the plan into a known engineering complex without a facility tax', () => {
+    expect(cheaperNearbyPatch(row)).toMatchObject({
+      buildSystemId: 2,
+      facility: 'raitaru',
+      buildLocationId: row.structure.structureId,
+      facilityTaxPct: undefined,
+    });
+  });
+
+  it('offers no move into a hull with no manufacturing preset', () => {
+    expect(
+      cheaperNearbyPatch({ ...row, structure: { ...row.structure, typeId: 35835 } })
+    ).toBeNull();
   });
 });

@@ -235,7 +235,11 @@ export function useAcquisitionColumns({
         primary: true,
         render: (row) => (
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            {row.source === 'market' ? (
+            {row.row.kind === 'market' && row.row.npc ? (
+              <Pill tone={SOURCE_TONE[row.source]} outlined>
+                {t('industry.bpAcqSourceNpc')}
+              </Pill>
+            ) : row.source === 'market' ? (
               <HintText content={t('industry.bpAcqMarketHint')}>
                 <Pill tone={SOURCE_TONE[row.source]} outlined>
                   {t(`industry.bpAcqSource.${row.source}`)}

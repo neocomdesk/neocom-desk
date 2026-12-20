@@ -64,6 +64,7 @@ export interface InventionPlanModelInput {
   ownedBlueprints: readonly Pick<CharacterBlueprint, 'type_id' | 'runs'>[];
   comparableAsks?: readonly InventionComparableAsk[];
   buildContext?: FacilityContext;
+  t1CopyPricePerRun?: number | null;
 }
 
 export interface InventionDecryptorRow {
@@ -98,7 +99,7 @@ export interface InventionInputLine extends MaterialCostLine {
 }
 
 export interface InventionJobLine {
-  kind: 'copy' | 'invention';
+  kind: 'copy' | 'copyPurchase' | 'invention';
   count: number;
   feeEach: number | null;
   fee: number | null;
@@ -113,6 +114,9 @@ export interface InventionPlanModel {
   rankFor: InventionRankBasis;
   copyFirst: boolean;
   ownsT1Original: boolean;
+  pickedOriginal: { price: number | null } | null;
+  copyJobFeeEach: number | null;
+  copyPricePerRun: number | null;
   attemptsOverridden: boolean;
   using: InventionDecryptorRow;
   autoDecryptorTypeID: number | null;
@@ -295,25 +299,48 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
         );
   const indexOverride =
     plan.costIndexOverridePct === undefined ? undefined : plan.costIndexOverridePct / 100;
-  const copyFeeEach = settings.copyFirst
-    ? fee('copying', indexOverride ?? snapshot.copyingCostIndex)
-    : 0;
+  const copyJobFeeEach = fee('copying', indexOverride ?? snapshot.copyingCostIndex);
+  const t1Sourcing = plan.materialSourcing?.[recipe.t1BlueprintTypeID];
+  const pickedOriginal = t1Sourcing?.acquisitionTierOverride?.original
+    ? { price: t1Sourcing.overridePrice ?? null }
+    : null;
+  const copying = settings.copyFirst || pickedOriginal !== null;
+  const copyPrice = copying || ownsT1Original ? null : (input.t1CopyPricePerRun ?? null);
+  const ownedCopyRuns = sum(
+    input.ownedBlueprints
+      .filter((b) => b.type_id === recipe.t1BlueprintTypeID && b.runs > 0)
+      .map((b) => b.runs)
+  );
   const inventionFeeEach = fee('invention', indexOverride ?? snapshot.inventionCostIndex);
 
-  const quote = inventionQuote({
-    baseProbability: recipe.baseProbability,
-    baseRuns: recipe.baseRuns,
-    skills: { science: [], encryption: 0 },
-    datacores: recipe.datacores.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
-    copyJobFee: copyFeeEach,
-    inventionJobFee: inventionFeeEach ?? 0,
-    decryptors: market.decryptors.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
-  });
-  const tiers = inventionFeeEach === null ? [] : quote.tiers;
+  const quoteWith = (copyCostEach: number | null) =>
+    inventionQuote({
+      baseProbability: recipe.baseProbability,
+      baseRuns: recipe.baseRuns,
+      skills: { science: [], encryption: 0 },
+      datacores: recipe.datacores.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
+      copyJobFee: copyCostEach,
+      inventionJobFee: inventionFeeEach ?? 0,
+      decryptors: market.decryptors.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
+    });
   const multiplierOf = (tier: InventionTier) =>
     market.decryptors.find((d) => d.typeID === tier.decryptor?.typeID)?.probabilityMultiplier ?? 1;
   const chancesAt = (tier: InventionTier) =>
     inventors.map((inventor) => chanceFor(recipe, inventor, multiplierOf(tier)));
+
+  const sameDecryptor = (tier: InventionTier) => (other: InventionTier) =>
+    other.decryptor?.typeID === tier.decryptor?.typeID;
+  const withOwnedCopies = (tier: InventionTier): InventionTier => {
+    if (copyPrice === null) return tier;
+    const needed = sum(attemptsFor(plan, inventors, chancesAt(tier)));
+    if (needed <= 0) return tier;
+    const bought = Math.max(0, needed - ownedCopyRuns);
+    return quoteWith((copyPrice * bought) / needed).tiers.find(sameDecryptor(tier))!;
+  };
+  const tiers =
+    inventionFeeEach === null
+      ? []
+      : quoteWith(copying ? copyJobFeeEach : (copyPrice ?? 0)).tiers.map(withOwnedCopies);
 
   const asks = input.comparableAsks ?? [];
   const productPrices: HubPrices = snapshot.hubPrices;
@@ -354,6 +381,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   const usingChances = chancesAt(usingTier);
   const attempts = attemptsFor(plan, inventors, usingChances);
   const totalAttempts = sum(attempts);
+  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, totalAttempts - ownedCopyRuns);
   const ranking = rankInventionTiers(rowsWith(attempts), rankFor, (r) => valuePerRun(r.tier));
   const decryptors = ranking.map(({ tier: row, score }): InventionDecryptorRow => {
     const typeID = row.tier.decryptor?.typeID ?? null;
@@ -396,7 +424,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
       seconds: waves * perAttempt,
     };
   });
-  const copySeconds = settings.copyFirst ? copySecondsEach * totalAttempts : 0;
+  const copySeconds = copying ? copySecondsEach * totalAttempts : 0;
   const inventionSeconds = Math.max(0, ...inventorRows.map((r) => r.seconds));
 
   const decryptorTypeID = usingTier.decryptor?.typeID;
@@ -427,18 +455,13 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
   }));
 
   const times = (each: number | null, count: number) => (each === null ? null : each * count);
+  const copyLine = copying
+    ? { kind: 'copy' as const, count: totalAttempts, feeEach: copyJobFeeEach, seconds: copySeconds }
+    : boughtCopies > 0
+      ? { kind: 'copyPurchase' as const, count: boughtCopies, feeEach: copyPrice, seconds: 0 }
+      : null;
   const jobs: InventionJobLine[] = [
-    ...(settings.copyFirst
-      ? [
-          {
-            kind: 'copy' as const,
-            count: totalAttempts,
-            feeEach: copyFeeEach,
-            fee: times(copyFeeEach, totalAttempts),
-            seconds: copySeconds,
-          },
-        ]
-      : []),
+    ...(copyLine ? [{ ...copyLine, fee: times(copyLine.feeEach, copyLine.count) }] : []),
     {
       kind: 'invention',
       count: totalAttempts,
@@ -464,8 +487,11 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     productTypeID: t2.blueprint.products[0]?.typeID ?? null,
     copiesWanted: settings.copiesWanted,
     rankFor,
-    copyFirst: settings.copyFirst,
+    copyFirst: copying,
     ownsT1Original,
+    pickedOriginal,
+    copyJobFeeEach,
+    copyPricePerRun: input.t1CopyPricePerRun ?? null,
     attemptsOverridden: settings.attempts !== undefined,
     using,
     autoDecryptorTypeID: autoTier?.decryptor?.typeID ?? null,

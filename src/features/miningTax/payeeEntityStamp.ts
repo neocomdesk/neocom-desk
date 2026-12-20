@@ -24,13 +24,20 @@ export function restampedAssignments(
   });
 }
 
-export async function stampPayeeEntities(payeeId?: string): Promise<void> {
+export async function stampPayeeEntities(
+  payeeId?: string,
+  characterIds?: ReadonlySet<number>
+): Promise<void> {
   const touched = await db.transaction('rw', db.miningTaxAssignments, db.payees, async () => {
     const assignments =
       payeeId === undefined
         ? await db.miningTaxAssignments.toArray()
         : await db.miningTaxAssignments.filter((a) => a.payeeId === payeeId).toArray();
-    const stamped = restampedAssignments(assignments, await db.payees.toArray(), Date.now());
+    const stamped = restampedAssignments(
+      characterIds ? assignments.filter((a) => characterIds.has(a.characterId)) : assignments,
+      await db.payees.toArray(),
+      Date.now()
+    );
     await db.miningTaxAssignments.bulkPut(stamped);
     return new Set(stamped.map((a) => a.characterId));
   });

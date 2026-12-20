@@ -18,11 +18,13 @@ import { IncompleteNotice } from '@/components/ui/IncompleteNotice';
 import { DataGate } from '@/components/DataGate';
 import type { BuildPlanRecord } from '@/db';
 import { buyListText, type OreOrdering } from '@/engine/industry/oreBuyPlan';
+import type { OwnedQuantityFor, OwnedStockChange } from '@/engine/industry/ownedStockOffer';
 import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatIsk } from '@/lib/isk';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
@@ -99,6 +101,9 @@ export function MineralSourcingDialog({
   needs,
   plan,
   corpOwnedStock,
+  haveFor,
+  claimsFor,
+  onApplyHave,
 }: {
   open: boolean;
   onClose: () => void;
@@ -106,6 +111,9 @@ export function MineralSourcingDialog({
   needs: Readonly<Record<number, number>>;
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
+  haveFor: OwnedQuantityFor;
+  claimsFor?: (typeID: number) => GroupStockClaims | null;
+  onApplyHave: (changes: readonly OwnedStockChange[]) => void;
 }) {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -115,6 +123,7 @@ export function MineralSourcingDialog({
   const [picked, setPicked] = useState<BuyAs | null>(null);
   const [excluded, setExcluded] = useState<ReadonlySet<number>>(new Set<number>());
   const [howOpen, setHowOpen] = useState(false);
+  const [unusedOpen, setUnusedOpen] = useState(false);
   const { copied, flash } = useCopyFeedback<'buy' | 'reprocess' | 'buyFailed' | 'reprocessFailed'>(
     2000
   );
@@ -125,24 +134,34 @@ export function MineralSourcingDialog({
     excluded,
     plan,
     corpOwnedStock,
+    haveFor,
+    claimsFor,
   });
   const { sourcing, summary, name, pricing } = model;
   const OwnOreList = isPhone ? PhoneOwnOre : OwnOreTable;
   const BuyList = isPhone ? PhoneBuy : BuyTable;
+  const usedOres = model.ownedOres.filter((o) => o.unitsUsed > 0);
+  const unusedOres = model.ownedOres.filter((o) => o.unitsUsed === 0);
+  const toggleOre = (typeId: number) => {
+    const next = new Set(excluded);
+    if (!next.delete(typeId)) next.add(typeId);
+    setExcluded(next);
+  };
 
   const purchases = sourcing?.route.purchases ?? [];
-  const oreShort = purchases.some((p) => model.shortListed(p.typeId));
+  const oreShort = purchases.some((p) => model.shortage(p.typeId));
   const oreAdvised =
     purchases.length > 0 && !oreShort && (summary?.saving == null || summary.saving > 0);
   const buyAs: BuyAs = picked ?? (oreAdvised ? 'ore' : 'minerals');
   const option = summary?.[buyAs];
   const buyList = option?.lines ?? [];
-  const shortNames = buyList.filter((l) => model.shortListed(l.typeId)).map((l) => name(l.typeId));
   const short = Object.keys(sourcing?.remaining ?? {}).length > 0;
   const uncovered = sourcing?.route.uncovered ?? [];
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
+
+  const { haveChanges } = model;
 
   const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
 
@@ -182,8 +201,18 @@ export function MineralSourcingDialog({
       placement={isPhone ? 'sheet-full' : 'wide'}
       title={t('industry.minerals.title')}
       footer={
-        model.ready && (reprocessList.length > 0 || copyBuy) ? (
+        model.ready && (reprocessList.length > 0 || copyBuy || haveChanges.length > 0) ? (
           <div className="flex flex-wrap justify-end gap-2">
+            {haveChanges.length > 0 && (
+              <Button
+                onClick={() => {
+                  onApplyHave(haveChanges);
+                  onClose();
+                }}
+              >
+                {t('industry.minerals.addToHave')}
+              </Button>
+            )}
             {reprocessList.length > 0 && (
               <Button onClick={() => void copy('reprocess', reprocessList)}>
                 {copyLabel('reprocess')}
@@ -291,15 +320,20 @@ export function MineralSourcingDialog({
                 {model.ownedOres.length === 0 ? (
                   <p className="text-text-dim">{t('industry.minerals.noOwnOre')}</p>
                 ) : (
-                  <OwnOreList
-                    ores={model.ownedOres}
-                    name={name}
-                    onToggle={(typeId) => {
-                      const next = new Set(excluded);
-                      if (!next.delete(typeId)) next.add(typeId);
-                      setExcluded(next);
-                    }}
-                  />
+                  <>
+                    {usedOres.length > 0 && (
+                      <OwnOreList ores={usedOres} name={name} onToggle={toggleOre} />
+                    )}
+                    {unusedOres.length > 0 && (
+                      <Disclosure
+                        label={t('industry.minerals.otherOres', { count: unusedOres.length })}
+                        expanded={unusedOpen}
+                        onToggle={() => setUnusedOpen(!unusedOpen)}
+                      >
+                        <OwnOreList ores={unusedOres} name={name} onToggle={toggleOre} />
+                      </Disclosure>
+                    )}
+                  </>
                 )}
                 {model.incompleteCharacters.length > 0 && (
                   <IncompleteNotice
@@ -374,25 +408,18 @@ export function MineralSourcingDialog({
                 }
               >
                 {pricing && <p className="text-text-dim">{t('industry.minerals.pricing')}</p>}
-                {oreShort && (
-                  <p className="text-warning">
-                    {t('industry.minerals.underfilled', { hub: hub.systemName })}
-                  </p>
-                )}
-                {buyAs === 'minerals' && shortNames.length > 0 && (
-                  <p className="text-warning">
-                    {t('industry.minerals.mineralsShort', {
-                      hub: hub.systemName,
-                      names: shortNames.join(', '),
-                    })}
-                  </p>
-                )}
                 {!short ? (
                   <p className="text-success">{t('industry.minerals.allCovered')}</p>
                 ) : buyAs === 'ore' && purchases.length === 0 ? (
                   <p className="text-text-dim">{t('industry.minerals.noRoute')}</p>
                 ) : (
-                  <BuyList rows={buyList} name={name} showGives={buyAs === 'ore'} />
+                  <BuyList
+                    rows={buyList}
+                    name={name}
+                    showGives={buyAs === 'ore'}
+                    hub={hub.systemName}
+                    shortage={model.shortage}
+                  />
                 )}
                 {buyAs === 'ore' && uncovered.length > 0 && purchases.length > 0 && (
                   <p className="text-warning">

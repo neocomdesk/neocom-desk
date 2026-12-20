@@ -565,13 +565,13 @@ describe('triggerSync: plans', () => {
     expect(tombstones?.value).toEqual([{ id: 'p1', deletedAt }]);
   });
 
-  it('purges remote tombstones older than 30 days', async () => {
+  it('keeps remote tombstones older than 30 days', async () => {
     seedRemote(PLANS_PATH, [
       remoteDoc({ deleted: true, updatedAt: Date.now() - TOMBSTONE_TTL_MS - 60_000 }),
     ]);
     await triggerSync(1);
-    expect(deleteDoc).toHaveBeenCalledTimes(1);
-    expect(remoteStore.get(PLANS_PATH)?.has('p1')).toBe(false);
+    expect(deleteDoc).not.toHaveBeenCalled();
+    expect(remoteStore.get(PLANS_PATH)?.get('p1')).toMatchObject({ deleted: true });
   });
 
   it('wipes the character ESI cache when ownerHash changed, sparing global rows', async () => {
@@ -827,6 +827,7 @@ describe('every stored field of a plan reaches the remote doc and comes back', (
     buildStrategy: 'cost-effective',
     buildGroupId: 'g1',
     includeCorpAssets: true,
+    countOwnedOre: true,
     includeReactions: true,
     reactionFacility: 'tatara',
     reactionRigFit: ['meT2', 'teT2', 'none'],
@@ -876,6 +877,7 @@ describe('every stored field of a plan reaches the remote doc and comes back', (
       'buildSystemName',
       'characterId',
       'costIndexOverridePct',
+      'countOwnedOre',
       'facility',
       'facilityTaxPct',
       'hubId',
@@ -1943,7 +1945,7 @@ describe('triggerSync: settings', () => {
     expect('sync.tradeHub' in meta).toBe(false);
   });
 
-  it('purges a remote settings tombstone older than 30 days', async () => {
+  it('keeps a remote settings tombstone older than 30 days', async () => {
     seedRemote(SETTINGS_PATH, [
       {
         key: 'sync.tradeHub',
@@ -1953,7 +1955,7 @@ describe('triggerSync: settings', () => {
       },
     ]);
     await triggerSync(1);
-    expect(remoteStore.get(SETTINGS_PATH)?.has('sync.tradeHub')).toBe(false);
+    expect(remoteStore.get(SETTINGS_PATH)?.get('sync.tradeHub')).toMatchObject({ deleted: true });
   });
 
   it('a rewrite after the delete supersedes the local settings tombstone', async () => {
@@ -2537,7 +2539,7 @@ describe('triggerSync: incremental pull', () => {
     expect(updatedAt).toBeGreaterThan(dismissedAt);
   });
 
-  it('purges an expired remote tombstone on the full-read path (AC5)', async () => {
+  it('keeps an old remote tombstone, so a long-idle device still learns of the delete', async () => {
     seedRemote(PLANS_PATH, [
       {
         id: 'p1',
@@ -2550,7 +2552,7 @@ describe('triggerSync: incremental pull', () => {
 
     await triggerSync(1);
 
-    expect(remoteStore.get(PLANS_PATH)?.has('p1')).toBe(false);
+    expect(remoteStore.get(PLANS_PATH)?.get('p1')).toMatchObject({ deleted: true });
   });
 
   it('falls back to a full read once the last one is older than the tombstone TTL (AC5)', async () => {

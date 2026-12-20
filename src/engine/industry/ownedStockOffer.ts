@@ -14,9 +14,30 @@ export type ScopedQuantityFor = (typeID: number) => number;
 export function offerableStock(
   typeID: number,
   groupClaimsFor: ((typeID: number) => GroupStockClaims | null) | undefined,
-  scopedQuantityFor: ScopedQuantityFor | undefined
+  scopedQuantityFor: ScopedQuantityFor | undefined,
+  fromOreFor?: ScopedQuantityFor
 ): number {
-  return groupClaimsFor?.(typeID)?.free ?? scopedQuantityFor?.(typeID) ?? 0;
+  const stock = groupClaimsFor?.(typeID)?.free ?? scopedQuantityFor?.(typeID) ?? 0;
+  return stock + (fromOreFor?.(typeID) ?? 0);
+}
+
+interface DetectedStock {
+  scopedQuantityFor?: ScopedQuantityFor;
+  fromOreFor?: ScopedQuantityFor;
+  jobs?: { units: ScopedQuantityFor };
+}
+
+export function offerableWithJobs(
+  typeID: number,
+  groupClaimsFor: ((typeID: number) => GroupStockClaims | null) | undefined,
+  detection: DetectedStock | undefined
+): number {
+  return offerableStock(
+    typeID,
+    groupClaimsFor,
+    (id) => (detection?.scopedQuantityFor?.(id) ?? 0) + (detection?.jobs?.units(id) ?? 0),
+    detection?.fromOreFor
+  );
 }
 
 export interface OwnedStockChange {
@@ -49,6 +70,18 @@ export function takeEveryOffer(
     if (to !== null) changes.push({ typeID: row.typeID, from, to });
   }
   return changes;
+}
+
+export function pendingUnits(
+  changes: readonly Pick<OwnedStockChange, 'typeID' | 'to'>[],
+  available: ScopedQuantityFor,
+  jobUnits: ScopedQuantityFor
+): number {
+  return changes.reduce(
+    (sum, { typeID, to }) =>
+      sum + Math.max(0, (to ?? 0) - Math.max(0, available(typeID) - jobUnits(typeID))),
+    0
+  );
 }
 
 export function clearEveryOwned(

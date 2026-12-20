@@ -3,6 +3,8 @@ import type { OwnedStockBulkMessage } from '@/engine/industry/ownedStockBulkConf
 
 export function ownedStockBulkText(t: TFunction, message: OwnedStockBulkMessage): string {
   switch (message.kind) {
+    case 'oreDone':
+      return t('industry.oreHaveDone', { count: message.count });
     case 'useAllDone':
       return t('industry.useAllDone', { count: message.count });
     case 'useNoneDone':

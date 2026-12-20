@@ -125,6 +125,7 @@ export interface LoadWithCacheStatusOptions {
 export interface LoadSingleWithCacheOptions extends LoadWithCacheStatusOptions {
   conditional?: ConditionalCapture;
   reportFetchFailure?: boolean;
+  notBefore?: number;
 }
 
 export interface LoadPaginatedWithCacheOptions<T> extends LoadWithCacheStatusOptions {
@@ -259,6 +260,8 @@ function recentRevalidationFailure(dkey: string, now: number): RevalidationFailu
 
 export const STALE_GRACE_MS = 250;
 
+export const NOT_BEFORE_GRACE_MS = 3_000;
+
 const GRACE = Symbol('grace');
 
 async function loadPastWindow<T>(
@@ -269,7 +272,8 @@ async function loadPastWindow<T>(
   read: RowReader,
   lane: EsiLane | undefined,
   reason: CacheMissReason,
-  runLive: () => Promise<StatusResult<T>>
+  runLive: () => Promise<StatusResult<T>>,
+  graceMs = STALE_GRACE_MS
 ): Promise<StatusResult<T>> {
   const dkey = dedupeKey(characterId, key);
   if (staleAfterMs > STALE_AFTER.default && options.allowStaleServe !== true) {
@@ -295,7 +299,7 @@ async function loadPastWindow<T>(
   const live = withDedupe(characterId, key, lane, reason, runLive);
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
   const grace = new Promise<typeof GRACE>((resolve) => {
-    graceTimer = setTimeout(() => resolve(GRACE), STALE_GRACE_MS);
+    graceTimer = setTimeout(() => resolve(GRACE), graceMs);
   });
   const settled = live.then(
     (result) => ({ ok: true as const, result }),
@@ -423,11 +427,22 @@ export async function loadWithCacheStatus<T>(
     const lane = laneForLoad();
     const staleAfterMs = options.staleAfterMs ?? STALE_AFTER.default;
     const fresh = await readFreshRow<T>(characterId, key, staleAfterMs);
-    if (!isMiss(fresh)) return { cached: fresh, needsReauth: false };
+    if (!isMiss(fresh) && fresh.fetchedAt.getTime() >= (options.notBefore ?? 0)) {
+      return { cached: fresh, needsReauth: false };
+    }
 
     const read = rowReader(characterId, key);
-    return loadPastWindow<T>(characterId, key, staleAfterMs, options, read, lane, fresh, () =>
-      loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane)
+    const reason = isMiss(fresh) ? fresh : 'refresh';
+    return loadPastWindow<T>(
+      characterId,
+      key,
+      staleAfterMs,
+      options,
+      read,
+      lane,
+      reason,
+      () => loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane),
+      options.notBefore === undefined ? STALE_GRACE_MS : NOT_BEFORE_GRACE_MS
     );
   });
 }

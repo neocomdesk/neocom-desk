@@ -19,6 +19,7 @@ import { loadAllCharacterLedgers } from './ledger';
 import { readCompressedOre } from './oreForm';
 import { payeeIdForCharacter } from './payeeGroups';
 import { reconcileAssignments } from './reconcile';
+import { safeToRewrite } from './syncReadiness';
 import { putAssignments } from './storedAssignments';
 import { loadManualMoonOreTypeIds } from './typeOverrides';
 import { loadMoonOreTypeIds, loadTypes } from '@/sde/loadSde';
@@ -161,7 +162,7 @@ export async function applySurveyConnections(
 export async function autoAssignFromSurveys(): Promise<MiningTaxAssignmentRecord[]> {
   const live = await liveConnections(Date.now());
   if (live.length === 0) return [];
-  const ledgers = await loadAllCharacterLedgers();
+  const ledgers = (await loadAllCharacterLedgers()).filter((l) => safeToRewrite(l.characterId));
   const created = await applySurveyConnections(ledgers);
   await Promise.all(
     ledgers

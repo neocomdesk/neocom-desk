@@ -22,7 +22,11 @@ interface BulkToast {
 }
 
 interface OwnedStockBulkInput {
-  write: (changes: readonly OwnedStockChange[]) => void;
+  write: (
+    changes: readonly OwnedStockChange[],
+    kind?: OwnedStockBulkKind,
+    restoreOreCounting?: boolean
+  ) => boolean | void;
   ownedFor: OwnedQuantityFor;
   scopedQuantityFor: ScopedQuantityFor;
 }
@@ -30,6 +34,8 @@ interface OwnedStockBulkInput {
 export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedStockBulkInput): {
   fillAll: (rows: readonly OwnedStockOfferRow[]) => void;
   clearAll: (rows: readonly { typeID: number }[]) => void;
+  fill: (changes: readonly OwnedStockChange[]) => void;
+  fillOffers: (changes: readonly OwnedStockChange[]) => void;
   toast: ReactNode;
 } {
   const { t } = useTranslation();
@@ -41,12 +47,14 @@ export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedS
 
   function apply(changes: readonly OwnedStockChange[], kind: OwnedStockBulkKind) {
     const { message, undo } = ownedStockBulkConfirmation(kind, changes);
-    if (undo) write(changes);
+    const previousOreCounting = undo ? write(changes, kind) : undefined;
     setBulkToast({
       message: ownedStockBulkText(t, message),
       undo: undo
         ? () => {
-            latestWrite.current(undoOwnedStockChanges(undo.changes));
+            const reverted = undoOwnedStockChanges(undo.changes);
+            if (typeof previousOreCounting !== 'boolean') latestWrite.current(reverted);
+            else latestWrite.current(reverted, undefined, previousOreCounting);
             setBulkToast(null);
           }
         : undefined,
@@ -56,6 +64,8 @@ export function useOwnedStockBulk({ write, ownedFor, scopedQuantityFor }: OwnedS
   return {
     fillAll: (rows) => apply(takeEveryOffer(rows, ownedFor, scopedQuantityFor), 'all'),
     clearAll: (rows) => apply(clearEveryOwned(rows, ownedFor), 'none'),
+    fill: (changes) => apply(changes, 'ore'),
+    fillOffers: (changes) => apply(changes, 'all'),
     toast: bulkToast && (
       <Toast
         message={bulkToast.message}

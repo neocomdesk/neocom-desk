@@ -25,6 +25,7 @@ import { planSourcingPatches } from './planMaterialsView';
 import type { PlanPatch } from './planPatch';
 import type { MaterialsLayoutData } from './materialsLayoutKit';
 import type { MaterialTableRow } from './subBuildPlan';
+import type { PlanPickerSources } from './PlanAcquisitionPicker';
 import type { useMaterialModals } from './useMaterialModals';
 import type { usePlanEdits } from './usePlanEdits';
 import type { PlanGroup, usePlanOwnedStock } from './usePlanOwnedStock';
@@ -61,6 +62,7 @@ interface PlanMaterialsPanelProps {
   materialsExport: UseTableExport<MaterialTableRow>;
   materialsTable: RefObject<MaterialsTableHandle | null>;
   modals: ReturnType<typeof useMaterialModals>;
+  pickerSources: PlanPickerSources;
   itemMenuFor: ReturnType<typeof buildItemMenuProps>['itemMenuFor'];
   itemActionsFor: ReturnType<typeof buildItemMenuProps>['itemActionsFor'];
   update: (patch: PlanPatch) => void;
@@ -93,6 +95,7 @@ export function PlanMaterialsPanel({
   materialsExport,
   materialsTable,
   modals,
+  pickerSources,
   itemMenuFor,
   itemActionsFor,
   update,
@@ -200,7 +203,7 @@ export function PlanMaterialsPanel({
             onOwnedStockChange={(changes) => changeSourcing(planSourcingPatches(changes))}
             ref={materialsTable}
             detection={ownedStock.detection}
-            groupClaimsFor={ownedStock.groupClaimsFor}
+            groupClaimsFor={ownedStock.materialClaimsFor}
             makeOrBuy={materialAdvice}
             canBuildHere={canBuildHere}
             onToggleBuildHere={toggleBuildHere}
@@ -220,6 +223,7 @@ export function PlanMaterialsPanel({
           />
           <PlanMaterialModals
             modals={modals}
+            pickerSources={pickerSources}
             result={result}
             plan={plan}
             catalog={catalog}
@@ -228,6 +232,8 @@ export function PlanMaterialsPanel({
             itemMenuFor={itemMenuFor}
             itemActionsFor={itemActionsFor}
             changeOneSourcing={changeOneSourcing}
+            changeSourcing={changeSourcing}
+            groupClaimsFor={ownedStock.assetClaimsFor}
             update={update}
             onSearchBpcSourcing={onSearchBpcSourcing}
           />

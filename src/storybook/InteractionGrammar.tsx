@@ -367,6 +367,14 @@ export function InteractionGrammar() {
             <ExternalMark />
           </Button>
         </Cue>
+        <Cue rule={k('rules.missingPrerequisite')}>
+          <button
+            type="button"
+            className={`text-danger underline underline-offset-2 ${focusRingClassName}`}
+          >
+            {k('samples.missingPrerequisite')}
+          </button>
+        </Cue>
         <Cue rule={k('rules.mediaDialog')}>
           <TourVideoLink video="industry" />
         </Cue>

@@ -4,7 +4,13 @@ import { db, type MiningTaxAssignmentRecord } from '@/db';
 import type { ClosedDay } from '@/engine/corpTaxBook/closedDayFix';
 import { MinerRunningAccount } from '@/engine/corpTaxBook/minerRunningAccount';
 import type { CorpBookView } from './corpBookView';
+import { markCurrent, resetCurrent } from '@/sync/freshness';
+import { pullCursorKey } from '@/sync/localBookkeeping';
+import { REWRITE_COLLECTIONS } from '../syncReadiness';
 import { closedDayPlans, useClosedDayFixes } from './useClosedDayFixes';
+
+const syncStatus = vi.hoisted(() => ({ configured: false }));
+vi.mock('@/app/syncStatus', () => ({ isSyncConfigured: () => syncStatus.configured }));
 
 const CHAR = 7;
 const ORE = 45490;
@@ -67,6 +73,8 @@ const accountPaying = (amount: number) => ({
 const unpaid = { of: () => undefined, historyOf: () => undefined };
 
 beforeEach(async () => {
+  syncStatus.configured = false;
+  resetCurrent();
   await db.miningTaxAssignments.clear();
   await db.miningTaxRecordChanges.clear();
   await db.settings.clear();
@@ -94,6 +102,27 @@ describe('useClosedDayFixes', () => {
     rerender({ v: { ...view } as CorpBookView });
     expect(onFixed).toHaveBeenCalledTimes(1);
     expect(await db.miningTaxRecordChanges.count()).toBe(1);
+  });
+
+  it('waits for the Character to be current before fixing', async () => {
+    syncStatus.configured = true;
+    for (const name of [
+      'miningTaxRecordChanges',
+      'miningTaxPaymentLinks',
+      'miningTaxAssignments',
+    ]) {
+      await db.settings.put({ key: pullCursorKey(CHAR, name), value: { high: 1, fullAt: 1 } });
+    }
+    const onFixed = vi.fn();
+    const { rerender } = renderHook(({ v }) => useClosedDayFixes(v, unpaid, onFixed), {
+      initialProps: { v: view },
+    });
+    expect((await db.miningTaxAssignments.get('c'))?.oreLines).toEqual(corp.oreLines);
+    expect(onFixed).not.toHaveBeenCalled();
+
+    markCurrent(CHAR, REWRITE_COLLECTIONS);
+    rerender({ v: { ...view } as CorpBookView });
+    await waitFor(() => expect(onFixed).toHaveBeenCalledTimes(1));
   });
 
   it('leaves a Conflict day alone', async () => {

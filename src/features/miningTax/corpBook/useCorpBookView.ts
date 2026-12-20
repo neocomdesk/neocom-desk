@@ -19,6 +19,7 @@ import { buildCorpBookView, type CorpBookView } from './corpBookView';
 import { MINUTE_MS } from '@/lib/age';
 import { payeesOfBookCorporation } from '@/engine/miningTax/payeeCorporation';
 import { linkPayeeToCorporation } from '../payees';
+import { safeToRewrite } from '../syncReadiness';
 import { hiddenLeftBooksOf, withoutHiddenLeft } from './leftCorpBooks';
 
 const linkedThisSession = new Set<string>();
@@ -149,6 +150,8 @@ export function useCorpBookView({
       const corporation = { corporationId: book.corporationId, name };
       for (const found of payeesOfBookCorporation(payees, corporation)) {
         if (!found.link || linkedThisSession.has(found.id)) continue;
+        const owner = payees.find((p) => p.id === found.id);
+        if (!owner || !safeToRewrite(owner.characterId)) continue;
         linkedThisSession.add(found.id);
         void linkPayeeToCorporation(found.id, book.corporationId).catch(() => {
           linkedThisSession.delete(found.id);

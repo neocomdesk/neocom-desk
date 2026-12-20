@@ -73,6 +73,10 @@ export async function removePaymentLinks(keys: readonly string[]): Promise<void>
 
 const PAID_MARKS_READ_KEY = 'miningTaxPaidMarksRead';
 
+export async function legacyPaidMarksRead(): Promise<boolean> {
+  return (await db.settings.get(PAID_MARKS_READ_KEY))?.value === true;
+}
+
 export async function readLegacyPaidMarks(): Promise<void> {
   const touched = await db.transaction(
     'rw',

@@ -37,6 +37,7 @@ export interface RouteSnapshot<T> {
   activeCharacterId: number | null;
   refreshCount: number;
   refresh: () => void;
+  reload: () => void;
 }
 
 const MAX_CONSECUTIVE_AUTO_RELOADS = 3;
@@ -188,6 +189,7 @@ export function useRouteSnapshot<T>(
     hydrated,
     activeCharacterId: propCharacterId ?? storeCharacterId,
     refreshCount: lifecycle.refreshCount,
+    reload: scheduleRevalidation,
     refresh: useCallback(() => {
       invalidateFreshness();
       setLifecycle((s) => ({ ...s, epoch: s.epoch + 1, refreshCount: s.refreshCount + 1 }));

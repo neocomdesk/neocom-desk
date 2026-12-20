@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, Panel, Toast, useSlideOverRoom } from '@/components/ui';
-import { FACILITY_PRESETS, industryActivityOf } from '@/engine/industry/types';
+import { FACILITY_PRESETS } from '@/engine/industry/types';
 import type { GroupClaimMember } from '@/engine/industry/groupStockClaims';
 import type { LiquidationBasis } from '@/engine/industry/ownedStockSale';
 import { moveSaving } from '@/engine/industry/moveSaving';
 import { AssumesBaseStandingsNote } from '@/features/character/AssumesBaseStandingsNote';
 import { useIsDesktop } from '@/lib/useIsDesktop';
-import { nameForType, toIndustryBlueprint } from './blueprintCatalog';
+import { nameForType } from './blueprintCatalog';
 import { buildItemMenuProps } from './buildItemMenuProps';
 import type { BuildPlanDetailProps } from './BuildPlanDetailProps';
 import { CheaperNearbyLine } from './CheaperNearbyLine';
@@ -28,7 +28,6 @@ import { productionLogDefaults } from './productionLogDefaults';
 import { planBreakEvenRuns } from './planBreakEven';
 import { planBreakdownContext } from './planBreakdownContext';
 import { planVerdictOf } from './planPricing';
-import { planLocations } from './planLocations';
 import { priceVsMedianFor, usePriceVsMedian } from './usePriceVsMedian';
 import { useAutoBuildPlan } from './useAutoBuildPlan';
 import { useCheaperNearbySystems } from './useCheaperNearbySystems';
@@ -36,15 +35,13 @@ import { useDerivedSecurityBand } from './useDerivedSecurityBand';
 import { useFacilityMemoryRecall } from './useFacilityMemoryRecall';
 import { useLogProductionSeed } from './useLogProductionSeed';
 import { useMaterialModals } from './useMaterialModals';
+import { usePlanComputation } from './usePlanComputation';
 import { usePlanEdits } from './usePlanEdits';
-import { usePlanFacilityContexts } from './usePlanFacilityContexts';
 import { usePlanJobSchedule } from './usePlanJobSchedule';
 import { usePlanMaterialsExport } from './usePlanMaterialsExport';
 import { usePlanOwnedStock } from './usePlanOwnedStock';
-import { usePlanPricing } from './usePlanPricing';
 import { useReactionLocationBlock } from './useReactionLocationBlock';
 import { useProfitBasis } from './profitBasisSetting';
-import { usePlanResolution } from './usePlanResolution';
 import { useShoppingListCopy } from './useShoppingListCopy';
 
 export type { PlanPatch } from './planPatch';
@@ -71,9 +68,31 @@ export function BuildPlanDetail({
   const { t } = useTranslation();
   const visitor = useVisitorMode();
 
-  const entry = catalog.byBlueprintTypeID.get(plan.blueprintTypeID) ?? null;
-  const blueprint = useMemo(() => (entry ? toIndustryBlueprint(entry.blueprint) : null), [entry]);
-  const activity = blueprint ? industryActivityOf(blueprint) : 'manufacturing';
+  const [refreshTick, setRefreshTick] = useState(0);
+  const {
+    entry,
+    blueprint,
+    activity,
+    includeReactions,
+    productTypeID,
+    pricing,
+    resolution,
+    craftScopeList,
+    reactionPlanFacilityContext,
+    facilityContext,
+    buildSystem,
+    buildLocationName,
+    reactionBuildSystem,
+    reactionBuildLocationName,
+  } = usePlanComputation({
+    plan,
+    catalog,
+    pi,
+    pricingInputs,
+    ownedBlueprints,
+    modifiers,
+    refreshTick,
+  });
   const {
     latestPlan,
     latestOnChange,
@@ -85,23 +104,13 @@ export function BuildPlanDetail({
     buildHereAll,
     toggleIncludeReactions,
   } = usePlanEdits(plan, activity, onChange);
-  const pricing = usePlanPricing(plan, blueprint, catalog, pi, pricingInputs);
   const { hub, corpBlueprints, standing } = pricing;
-  const productTypeID = entry?.productTypeID ?? null;
   const vs90dTargets = useMemo(
     () => (productTypeID === null ? [] : [{ hubId: hub.id, typeId: productTypeID }]),
     [hub.id, productTypeID]
   );
   const productVs90d = priceVsMedianFor(usePriceVsMedian(vs90dTargets), hub.id, productTypeID);
   const facilityPreset = FACILITY_PRESETS[plan.facility];
-  const includeReactions = plan.includeReactions ?? false;
-  const { craftScopeList, reactionPlanFacilityContext, facilityContext } = usePlanFacilityContexts(
-    plan,
-    activity,
-    includeReactions
-  );
-
-  const [refreshTick, setRefreshTick] = useState(0);
   const [setupSection, setSetupSection] = useState<PlanSetupSectionId | null>(null);
   const [roomRef, roomStyle] = useSlideOverRoom();
   const profitBasis = useProfitBasis((state) => state.value);
@@ -116,9 +125,6 @@ export function BuildPlanDetail({
     pendingLogProduction,
     pendingLogProductionKey
   );
-  const { buildSystem, buildLocationName, reactionBuildSystem, reactionBuildLocationName } =
-    planLocations(plan, hub.systemName, t);
-
   useDerivedSecurityBand(buildSystem?.id, hub.security, plan.security, (security) =>
     onChange({ kind: 'derived', patch: { security } })
   );
@@ -152,20 +158,7 @@ export function BuildPlanDetail({
     pricesUnreachable,
     pricesReady,
     materials,
-  } = usePlanResolution({
-    plan,
-    catalog,
-    pi,
-    activity,
-    ownedBlueprints,
-    modifiers,
-    pricing,
-    productTypeID,
-    craftScopeList,
-    buildSystemId: buildSystem?.id,
-    reactionBuildSystemId: reactionBuildSystem?.id,
-    refreshTick,
-  });
+  } = resolution;
   useFacilityMemoryRecall(plan, costIndexMissing, latestPlan, latestOnChange);
   const { result, error, makeOrBuyContext, resolvedMe, resolvedTe, bpcCoverage } = resolved;
   const methodFor = useCallback((typeID: number) => recipeFor(typeID)?.method, [recipeFor]);
@@ -182,16 +175,17 @@ export function BuildPlanDetail({
     groupMembers
   );
 
-  const { groupClaimsFor, detection } = ownedStock;
+  const { assetClaimsFor, detection } = ownedStock;
   const stockRuns = useMemo(() => {
     if (!result) return null;
     const found = planStockRuns({
       plan,
       resolveQuantitiesAt,
-      availableFor: (typeID) => offerableStock(typeID, groupClaimsFor, detection.scopedQuantityFor),
+      availableFor: (typeID) =>
+        offerableStock(typeID, assetClaimsFor, detection.scopedQuantityFor, detection.fromOreFor),
     });
     return found && { runs: found.runs, limitingTypeID: found.limiting };
-  }, [result, plan, resolveQuantitiesAt, groupClaimsFor, detection]);
+  }, [result, plan, resolveQuantitiesAt, assetClaimsFor, detection]);
 
   const { autoBuildMaxDepth, applyAutoBuild, strategy, strategyUndo, setStrategyUndo } =
     useAutoBuildPlan({
@@ -210,18 +204,7 @@ export function BuildPlanDetail({
 
   const materialsTable = useRef<MaterialsTableHandle>(null);
 
-  const modals = useMaterialModals({
-    plan,
-    catalog,
-    visibleMaterials,
-    effectiveOwnedBlueprints,
-    ownedBlueprints,
-    corpBlueprints,
-    inventionMarket: pricing.inventionMarket,
-    modifiers,
-    snapshot,
-    communityRows: pricingInputs.communityRows,
-  });
+  const modals = useMaterialModals(visibleMaterials);
 
   const { planSchedule, planSeconds } = usePlanJobSchedule(
     plan,
@@ -455,6 +438,15 @@ export function BuildPlanDetail({
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
         <PlanMaterialsPanel
+          pickerSources={{
+            ownedBlueprints,
+            effectiveOwnedBlueprints,
+            corpBlueprints,
+            inventionMarket: pricing.inventionMarket,
+            modifiers,
+            snapshot,
+            communityRows: pricingInputs.communityRows,
+          }}
           plan={plan}
           catalog={catalog}
           hub={hub}

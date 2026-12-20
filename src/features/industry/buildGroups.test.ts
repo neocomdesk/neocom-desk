@@ -9,6 +9,7 @@ import {
   withBuildGroups,
   withGroupAutoBuildDefault,
   withGroupOwnedStock,
+  withGroupPlansBought,
   withGroupOwnedStockScope,
   withGroupSnapshot,
   type BuildGroup,
@@ -46,6 +47,12 @@ describe('parseBuildGroups', () => {
     expect(parseBuildGroups('nope')).toEqual({});
     expect(parseBuildGroups([])).toEqual({});
     expect(parseBuildGroups(undefined)).toEqual({});
+  });
+
+  it('keeps the plans a group buys, and drops a group whose list is not plan ids', () => {
+    const keep = { id: 'g1', name: 'Keep', order: 0, boughtPlanIds: ['a'] };
+    const bad = { id: 'g2', name: 'Bad', order: 1, boughtPlanIds: [3] };
+    expect(parseBuildGroups({ 1: [keep, bad] })).toEqual({ 1: [keep] });
   });
 
   it('drops entries that are not usable groups', () => {
@@ -424,5 +431,31 @@ describe('parseBuildGroups — snapshot', () => {
   it('keeps a group with no snapshot at all — the pre-#632 shape', () => {
     const raw = { 1: [{ id: 'g1', name: 'G', order: 0 }] };
     expect(parseBuildGroups(raw)).toEqual({ 1: [{ id: 'g1', name: 'G', order: 0 }] });
+  });
+});
+
+describe('withGroupPlansBought', () => {
+  const value = { 1: [{ id: 'g1', name: 'Fleet', order: 0 }] };
+
+  it('adds a plan once, and drops the field when the last one is built again', () => {
+    const bought = withGroupPlansBought(
+      withGroupPlansBought(value, 1, 'g1', new Map([['a', true]])),
+      1,
+      'g1',
+      new Map([['a', true]])
+    );
+    expect(bought[1]![0]!.boughtPlanIds).toEqual(['a']);
+    expect(withGroupPlansBought(bought, 1, 'g1', new Map([['a', false]]))).toEqual(value);
+  });
+});
+
+describe('withGroupOwnedStock', () => {
+  const value = { 1: [{ id: 'g1', name: 'Fleet', order: 0 }] };
+
+  it('turns own-ore counting on with the write and leaves it alone otherwise', () => {
+    const counting = withGroupOwnedStock(value, 1, 'g1', { 34: 5 }, true);
+    expect(counting[1]![0]).toMatchObject({ ownedStock: { 34: 5 }, countOwnedOre: true });
+    expect(withGroupOwnedStock(counting, 1, 'g1', {})[1]![0]!.countOwnedOre).toBe(true);
+    expect(parseBuildGroups(counting)).toEqual(counting);
   });
 });

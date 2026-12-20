@@ -16,10 +16,17 @@ import {
   buildGroupsFor,
   withGroupAutoBuildDefault,
   withGroupOwnedStock,
+  withGroupPlansBought,
   withGroupOwnedStockScope,
 } from '@/features/industry/buildGroups';
+import type { BuildHereChoice } from '@/features/industry/groupBuildHere';
 import { retargetBuildGroup } from '@/features/industry/buildGroupActions';
-import { loadManufacturingPlans, patchBuildPlans } from '@/features/industry/buildPlanStore';
+import {
+  applyBuildPlanChange,
+  loadManufacturingPlans,
+  patchBuildPlans,
+} from '@/features/industry/buildPlanStore';
+import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
 import { BuildGroupPanel } from '@/features/industry/BuildGroupPanel';
 import { applyGroupAutoBuild } from '@/features/industry/autoBuildGroup';
 import { loadBpcContractRows } from '@/features/industry/buildPlanPricingInputs';
@@ -113,10 +120,30 @@ export function IndustryGroupPage() {
     return picks.size;
   }
 
-  async function handleGroupOwnedStockChange(ownedStock: Record<number, number>) {
+  async function handleGroupBoughtChange(changes: ReadonlyMap<string, boolean>) {
     if (groupId === undefined) return;
     await workspace.setBuildGroups(
-      withGroupOwnedStock(workspace.buildGroups, activeCharacterId, groupId, ownedStock)
+      withGroupPlansBought(workspace.buildGroups, activeCharacterId, groupId, changes)
+    );
+  }
+
+  async function handleGroupBuildHere(changes: ReadonlyMap<string, BuildHereChoice>) {
+    await patchBuildPlans([...changes.keys()], (p) => changes.get(p.id) ?? null);
+  }
+
+  async function handleGroupOwnedStockChange(
+    ownedStock: Record<number, number>,
+    countOwnedOre?: boolean
+  ) {
+    if (groupId === undefined) return;
+    await workspace.setBuildGroups(
+      withGroupOwnedStock(
+        workspace.buildGroups,
+        activeCharacterId,
+        groupId,
+        ownedStock,
+        countOwnedOre
+      )
     );
   }
 
@@ -175,7 +202,23 @@ export function IndustryGroupPage() {
                 onOpenPlan={(planId) => navigate(`/industry/plans/${planId}`)}
                 onRetarget={(target, planIds) => void handleRetargetGroup(target, planIds)}
                 onAutoBuild={(options) => handleAutoBuildGroup(options)}
-                onOwnedStockChange={(ownedStock) => void handleGroupOwnedStockChange(ownedStock)}
+                corpOwnedStock={workspace.corpOwnedStock}
+                onBuildHere={(changes) => void handleGroupBuildHere(changes)}
+                onSourcingChange={(planId, typeID, patch) =>
+                  void applyBuildPlanChange(planId, {
+                    kind: 'sourcing',
+                    edits: [{ typeID, patch }],
+                  })
+                }
+                onRunsChange={(planId, runs) =>
+                  void applyBuildPlanChange(planId, { kind: 'edit', patch: { runs } })
+                }
+                onSearchBpcSourcing={(typeId) => navigate(bpcSourcingHref(typeId))}
+                onBoughtChange={(changes) => void handleGroupBoughtChange(changes)}
+                accountSkills={accountSkills}
+                onOwnedStockChange={(ownedStock, countOwnedOre) =>
+                  void handleGroupOwnedStockChange(ownedStock, countOwnedOre)
+                }
                 onOwnedStockScopeChange={(scope) => void handleGroupOwnedStockScopeChange(scope)}
               />
             )}

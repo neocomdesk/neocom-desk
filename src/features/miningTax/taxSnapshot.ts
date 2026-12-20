@@ -22,6 +22,7 @@ export interface TaxSnapshot {
   fetchedAt: Date | null;
   fromCache: boolean;
   payeesPulled?: boolean;
+  awaitingSync?: number[];
   systemNames: Map<number, string>;
   systemSecurity: Map<number, number>;
   typeNames: Map<number, string>;

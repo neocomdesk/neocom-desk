@@ -1,36 +1,59 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { InlineError } from '@/components/ui/InlineError';
 import { useTranslation } from 'react-i18next';
 import {
+  IskAmount,
   Button,
   EmptyState,
-  IconButton,
   LiveStatus,
+  Modal,
   Panel,
   Spinner,
   Toast,
   Tooltip,
 } from '@/components/ui';
-import * as Icon from '@/components/ui/icons';
 import type { BuildPlanRecord } from '@/db';
 import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { OwnedStockScope } from '@/engine/industry/ownedStock';
-import type { MaterialCostLine } from '@/engine/industry/types';
+import {
+  type MaterialCostLine,
+  type MaterialSourcing,
+  type SkillLevels,
+} from '@/engine/industry/types';
 import { hasShoppingList, shoppingListText } from '@/engine/industry/shoppingList';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import { writeToClipboard } from '@/lib/clipboard';
+import { iskToneClass } from '@/features/character/format';
+import { cx } from '@/lib/cx';
+import { useIsNarrow } from '@/lib/useIsNarrow';
+import { useStickyClearance } from '@/lib/useStickyClearance';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import type { PiData } from '@/sde/types';
-import { nameForType, type BlueprintCatalog } from './blueprintCatalog';
+import { nameForType, toIndustryBlueprint, type BlueprintCatalog } from './blueprintCatalog';
 import type { BuildGroup } from './buildGroups';
 import type { BuildPlanPricingInputs } from './buildPlanPricingInputs';
 import { AutoBuildControl } from './AutoBuildControl';
 import { GroupCraftedPanel } from './GroupCraftedPanel';
 import { GroupMaterialsPanel } from './GroupMaterialsPanel';
-import { GroupMembersPanel } from './GroupMembersPanel';
-import { GroupVerdictBand } from './GroupVerdictBand';
+import type { CorpOwnedStockState } from './corpOwnedStock';
+import { buildablePlanIds, groupBuildHerePatches, type BuildHereChoice } from './groupBuildHere';
+import { GroupByProduct } from './GroupByProduct';
+import { GroupRunOrder } from './GroupRunOrder';
+import { MaterialsLayoutSwitch } from './MaterialsLayoutSwitch';
+import { useMaterialsLayout } from './materialsLayout';
+import { GroupBeforeYouStart } from './GroupBeforeYouStart';
+import { GroupBiggestLoss } from './GroupBiggestLoss';
+import { cheapestMix } from './groupMixSearch';
+import { GroupCheapestMix } from './GroupCheapestMix';
+import { groupMissing } from './groupMissing';
+import { GroupCostPanel } from './GroupCostPanel';
+import { GroupPlansPanel } from './GroupPlansPanel';
+import { GroupPlanTierPicker } from './GroupPlanTierPicker';
+import { GroupSetupPanel } from './GroupSetupPanel';
+import { GroupSummaryCard } from './GroupSummaryCard';
+import { groupPlanFigures, groupStrategy } from './groupPlanFigures';
 import { hubLabel } from './groupHubLabel';
 import { computeGroupRollup } from './groupRollupView';
 import type { OwnedStockSnapshot } from './ownedStockDetection';
@@ -55,8 +78,15 @@ interface BuildGroupPanelProps {
   onOpenPlan: (planId: string) => void;
   onRetarget: (target: RetargetTarget, planIds: string[]) => void;
   onAutoBuild: (options: { strategy: BuildStrategy; depth: number }) => Promise<number | void>;
-  onOwnedStockChange: (ownedStock: Record<number, number>) => void;
+  onOwnedStockChange: (ownedStock: Record<number, number>, countOwnedOre?: boolean) => void;
   onOwnedStockScopeChange: (scope: OwnedStockScope | undefined) => void;
+  onBoughtChange: (changes: ReadonlyMap<string, boolean>) => void;
+  accountSkills: ReadonlyMap<number, SkillLevels>;
+  corpOwnedStock: CorpOwnedStockState;
+  onBuildHere: (changes: ReadonlyMap<string, BuildHereChoice>) => void;
+  onSourcingChange: (planId: string, typeID: number, patch: MaterialSourcing) => void;
+  onRunsChange: (planId: string, runs: number) => void;
+  onSearchBpcSourcing: (blueprintTypeID: number) => void;
 }
 
 export function BuildGroupPanel({
@@ -73,6 +103,13 @@ export function BuildGroupPanel({
   onAutoBuild,
   onOwnedStockChange,
   onOwnedStockScopeChange,
+  onBoughtChange,
+  accountSkills,
+  corpOwnedStock,
+  onBuildHere,
+  onSourcingChange,
+  onRunsChange,
+  onSearchBpcSourcing,
 }: BuildGroupPanelProps) {
   const { t } = useTranslation();
   const { copied: copyState, flash: flashCopy } = useCopyFeedback<{
@@ -82,6 +119,9 @@ export function BuildGroupPanel({
   const [retargeting, setRetargeting] = useState(false);
   const [applyingAutoBuild, setApplyingAutoBuild] = useState(false);
   const [autoBuildToast, setAutoBuildToast] = useState<string | null>(null);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
+  const [tierPlanId, setTierPlanId] = useState<string | null>(null);
+  const narrow = useIsNarrow();
   const rows = useComparedBuildResults({
     plans,
     catalog,
@@ -91,6 +131,7 @@ export function BuildGroupPanel({
     pricingInputs,
     computeGroupResult: true,
     groupDepthPrices: true,
+    boughtPlanIds: group.boughtPlanIds,
   });
   const autoBuild = useGroupAutoBuild({
     plans,
@@ -118,7 +159,66 @@ export function BuildGroupPanel({
     return byType;
   }, [rows]);
 
+  const figures = useMemo(
+    () => groupPlanFigures(group, plans, rowByPlanId),
+    [group, plans, rowByPlanId]
+  );
+  const strategy = groupStrategy(group, plans);
+  const missing = useMemo(
+    () => groupMissing(members, plans, rollup.tableMaterials, catalog, accountSkills),
+    [members, plans, rollup.tableMaterials, catalog, accountSkills]
+  );
+  const [mixUndo, setMixUndo] = useState<ReadonlyMap<string, boolean> | null>(null);
+  const applyMix = (changes: ReadonlyMap<string, boolean>) => {
+    setMixUndo(new Map([...changes].map(([planId, bought]) => [planId, !bought])));
+    onBoughtChange(changes);
+  };
+  const viewSwitch = <MaterialsLayoutSwitch viewKey="industry.groupViews" inHeader />;
+  const tierPlan = plans.find((plan) => plan.id === tierPlanId);
+  const tierBlueprint = useMemo(() => {
+    const entry = tierPlan && catalog.byBlueprintTypeID.get(tierPlan.blueprintTypeID);
+    return entry ? toIndustryBlueprint(entry.blueprint) : null;
+  }, [tierPlan, catalog]);
+
+  const layout = useMaterialsLayout((state) => state.value);
   const loading = rows.some((row) => row.loading);
+  const refreshing = rows.some((row) => row.refreshing);
+  const mix = useMemo(
+    () => (refreshing ? null : cheapestMix(group, plans, rowByPlanId, figures)),
+    [refreshing, group, plans, rowByPlanId, figures]
+  );
+  const [buildHereUndo, setBuildHereUndo] = useState<ReadonlyMap<string, BuildHereChoice> | null>(
+    null
+  );
+  const recipeSources = useMemo(
+    () => ({
+      catalog,
+      pi,
+      ownedBlueprints,
+      corpOwnedBlueprints: pricingInputs.corpBlueprints,
+      assumedMe: pricingInputs.assumedMe,
+    }),
+    [catalog, pi, ownedBlueprints, pricingInputs.corpBlueprints, pricingInputs.assumedMe]
+  );
+  const buildableIds = useCallback(
+    (typeID: number) => buildablePlanIds(members, plans, recipeSources, typeID),
+    [members, plans, recipeSources]
+  );
+  const setBuildHere = useCallback(
+    (typeID: number, build: boolean) => {
+      const { next, previous } = groupBuildHerePatches(plans, buildableIds(typeID), typeID, build);
+      if (next.size === 0) return;
+      setBuildHereUndo(previous);
+      onBuildHere(next);
+    },
+    [plans, buildableIds, onBuildHere]
+  );
+  const buildInstead = useCallback((typeID: number) => setBuildHere(typeID, true), [setBuildHere]);
+  const canBuild = useCallback(
+    (typeID: number) =>
+      groupBuildHerePatches(plans, buildableIds(typeID), typeID, true).next.size > 0,
+    [plans, buildableIds]
+  );
   const failed = rows.filter((row) => row.error !== null);
 
   const incompleteHubs = useMemo(() => {
@@ -129,7 +229,13 @@ export function BuildGroupPanel({
   }, [members, plans]);
 
   const canCopy =
-    rollup.singleHub && incompleteHubs.size === 0 && hasShoppingList(rollup.shoppingMaterials);
+    !refreshing &&
+    rollup.singleHub &&
+    incompleteHubs.size === 0 &&
+    hasShoppingList(rollup.shoppingMaterials);
+
+  const barRef = useRef<HTMLDivElement>(null);
+  useStickyClearance(barRef, 'group-bar', { enabled: narrow });
 
   async function handleCopy(key: string, materials: readonly MaterialCostLine[]) {
     try {
@@ -156,6 +262,120 @@ export function BuildGroupPanel({
     );
   }
 
+  const groupCopyStatus = copyStatusFor(GROUP_COPY);
+  const copyButton = (idleLabel: string, className?: string, short = false) => (
+    <Tooltip
+      content={
+        refreshing
+          ? t('industry.groupUpdating')
+          : !canCopy
+            ? t('industry.copyShoppingListNothing')
+            : null
+      }
+    >
+      <Button
+        variant="primary"
+        className={className}
+        onClick={() => void handleCopy(GROUP_COPY, rollup.shoppingMaterials)}
+        aria-disabled={!canCopy || undefined}
+        aria-label={groupCopyStatus === null ? t('industry.copyShoppingList') : undefined}
+      >
+        {groupCopyStatus === 'copied'
+          ? t(short ? 'industry.groupCopied' : 'industry.copyShoppingListDone')
+          : groupCopyStatus === 'failed'
+            ? t(short ? 'industry.groupCopyFailed' : 'industry.copyShoppingListFailed')
+            : idleLabel}
+      </Button>
+    </Tooltip>
+  );
+
+  const mixedHubs = !rollup.singleHub && (
+    <div className="space-y-2">
+      <p role="alert" className="text-xs text-warning">
+        {t('industry.groupMixedHubs', {
+          hubs: rollup.hubIds.map(hubLabel).join(', '),
+        })}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {rollup.shoppingByHub.map((block) => (
+          <Tooltip
+            key={block.hubId}
+            content={
+              incompleteHubs.has(block.hubId)
+                ? t('industry.copyHubShoppingListIncomplete')
+                : !hasShoppingList(block.materials)
+                  ? t('industry.copyHubShoppingListNothing')
+                  : null
+            }
+          >
+            <Button
+              size="sm"
+              onClick={() => void handleCopy(block.hubId, block.materials)}
+              aria-disabled={
+                refreshing ||
+                incompleteHubs.has(block.hubId) ||
+                !hasShoppingList(block.materials) ||
+                undefined
+              }
+            >
+              {copyStatusFor(block.hubId) === 'copied'
+                ? t('industry.copyHubShoppingListDone', { hub: hubLabel(block.hubId) })
+                : t('industry.copyHubShoppingList', { hub: hubLabel(block.hubId) })}
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    </div>
+  );
+
+  const breakdown = (
+    <>
+      {mix && <GroupCheapestMix mix={mix} onApply={() => applyMix(mix.changes)} />}
+      <GroupBiggestLoss figures={figures} />
+      {!loading && (
+        <GroupCostPanel
+          view={view}
+          plans={plans}
+          catalog={catalog}
+          pi={pi}
+          groupVolume={groupVolume}
+        />
+      )}
+      <GroupSetupPanel plans={plans} onRetarget={() => setRetargeting(true)}>
+        <AutoBuildControl
+          maxDepth={autoBuild.maxDepth}
+          scope={autoBuild.scope}
+          disabled={applyingAutoBuild}
+          initialStrategy={strategy}
+          confirmMessage={t('industry.autoBuildConfirmGroup', {
+            count: autoBuild.affectedCount,
+          })}
+          onApply={(options) => {
+            setApplyingAutoBuild(true);
+            void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
+              .then((changed) => {
+                if (changed === undefined) return;
+                setAutoBuildToast(
+                  changed === 0
+                    ? t('industry.autoBuildGroupNothing')
+                    : t('industry.autoBuildGroupApplied', { count: changed })
+                );
+              })
+              .finally(() => setApplyingAutoBuild(false));
+          }}
+        />
+      </GroupSetupPanel>
+      {!loading && (
+        <GroupBeforeYouStart
+          missing={missing}
+          catalog={catalog}
+          characterNames={ownedStockSnapshot.characterNames}
+          planName={group.name}
+        />
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -172,118 +392,36 @@ export function BuildGroupPanel({
         </div>
       </div>
 
-      {loading && (
-        <div className="flex justify-center py-4">
-          <Spinner label={t('common.loading')} />
-        </div>
+      {buildHereUndo && (
+        <Toast
+          instance={buildHereUndo}
+          message={t('industry.groupBuildHereApplied', { count: buildHereUndo.size })}
+          undo={{
+            label: t('common.undo'),
+            onUndo: () => {
+              onBuildHere(buildHereUndo);
+              setBuildHereUndo(null);
+            },
+          }}
+          onClose={() => setBuildHereUndo(null)}
+        />
       )}
-
-      {!loading && (
-        <GroupVerdictBand view={view} plans={plans} catalog={catalog} groupVolume={groupVolume} />
+      {mixUndo && (
+        <Toast
+          instance={mixUndo}
+          message={t('industry.groupMixApplied', { count: mixUndo.size })}
+          undo={{
+            label: t('common.undo'),
+            onUndo: () => {
+              onBoughtChange(mixUndo);
+              setMixUndo(null);
+            },
+          }}
+          onClose={() => setMixUndo(null)}
+        />
       )}
-
-      <AutoBuildControl
-        trailing={
-          <>
-            <IconButton
-              size="sm"
-              icon={<Icon.RetargetGroup />}
-              label={t('industry.retargetGroupAction')}
-              onClick={() => setRetargeting(true)}
-            />
-            <LiveStatus>
-              {copyStatusFor(GROUP_COPY) === 'copied' ? t('industry.copyShoppingListDone') : null}
-            </LiveStatus>
-            <IconButton
-              size="sm"
-              icon={
-                copyStatusFor(GROUP_COPY) === 'copied' ? (
-                  <Icon.Done />
-                ) : copyStatusFor(GROUP_COPY) === 'failed' ? (
-                  <Icon.Warn />
-                ) : (
-                  <Icon.CopyToClipboard />
-                )
-              }
-              tone={copyStatusFor(GROUP_COPY) === 'failed' ? 'danger' : 'default'}
-              label={
-                copyStatusFor(GROUP_COPY) === 'copied'
-                  ? t('industry.copyShoppingListDone')
-                  : copyStatusFor(GROUP_COPY) === 'failed'
-                    ? t('industry.copyShoppingListFailed')
-                    : t('industry.copyShoppingList')
-              }
-              onClick={() => void handleCopy(GROUP_COPY, rollup.shoppingMaterials)}
-              aria-disabled={!canCopy || undefined}
-              tooltip={!canCopy ? t('industry.copyShoppingListNothing') : undefined}
-            />
-          </>
-        }
-        maxDepth={autoBuild.maxDepth}
-        scope={autoBuild.scope}
-        disabled={applyingAutoBuild}
-        initialStrategy={group.autoBuildDefault?.strategy}
-        confirmMessage={t('industry.autoBuildConfirmGroup', {
-          count: autoBuild.affectedCount,
-        })}
-        onApply={(options) => {
-          setApplyingAutoBuild(true);
-          void onAutoBuild({ ...options, depth: autoBuild.maxDepth })
-            .then((changed) => {
-              if (changed === undefined) return;
-              setAutoBuildToast(
-                changed === 0
-                  ? t('industry.autoBuildGroupNothing')
-                  : t('industry.autoBuildGroupApplied', { count: changed })
-              );
-            })
-            .finally(() => setApplyingAutoBuild(false));
-        }}
-      />
-
       {autoBuildToast && <Toast message={autoBuildToast} onClose={() => setAutoBuildToast(null)} />}
 
-      {copyState?.status === 'failed' && (
-        <InlineError>{t('industry.copyShoppingListFailed')}</InlineError>
-      )}
-
-      {!rollup.singleHub && (
-        <div className="space-y-2">
-          <p role="alert" className="text-xs text-warning">
-            {t('industry.groupMixedHubs', {
-              hubs: rollup.hubIds.map(hubLabel).join(', '),
-            })}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {rollup.shoppingByHub.map((block) => (
-              <Tooltip
-                key={block.hubId}
-                content={
-                  incompleteHubs.has(block.hubId)
-                    ? t('industry.copyHubShoppingListIncomplete')
-                    : !hasShoppingList(block.materials)
-                      ? t('industry.copyHubShoppingListNothing')
-                      : null
-                }
-              >
-                <Button
-                  size="sm"
-                  onClick={() => void handleCopy(block.hubId, block.materials)}
-                  aria-disabled={
-                    incompleteHubs.has(block.hubId) ||
-                    !hasShoppingList(block.materials) ||
-                    undefined
-                  }
-                >
-                  {copyStatusFor(block.hubId) === 'copied'
-                    ? t('industry.copyHubShoppingListDone', { hub: hubLabel(block.hubId) })
-                    : t('industry.copyHubShoppingList', { hub: hubLabel(block.hubId) })}
-                </Button>
-              </Tooltip>
-            ))}
-          </div>
-        </div>
-      )}
       {failed.length > 0 && (
         <ul className="text-xs text-danger">
           {failed.map((row) => (
@@ -291,32 +429,140 @@ export function BuildGroupPanel({
           ))}
         </ul>
       )}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <div
-          className={`grid grid-cols-[minmax(0,1fr)] items-start gap-4 ${craftedTypeIds.length > 0 ? 'md:grid-cols-2' : ''}`}
-        >
-          <GroupMembersPanel plans={plans} rowByPlanId={rowByPlanId} onOpenPlan={onOpenPlan} />
-          {craftedTypeIds.length > 0 && (
-            <GroupCraftedPanel craftedTypeIds={craftedTypeIds} catalog={catalog} />
+      <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
+        <aside className="space-y-4 md:max-xl:columns-2 md:max-xl:gap-4 md:max-xl:space-y-0 md:max-xl:*:mb-4 md:max-xl:*:break-inside-avoid xl:col-start-2 xl:row-start-1">
+          {!narrow && copyButton(t('industry.copyShoppingListShort'), 'w-full')}
+          {refreshing && <p className="text-xs text-text-dim">{t('industry.groupUpdating')}</p>}
+          <LiveStatus>
+            {groupCopyStatus === 'copied' ? t('industry.copyShoppingListDone') : null}
+          </LiveStatus>
+          {copyState?.status === 'failed' && (
+            <InlineError>{t('industry.copyShoppingListFailed')}</InlineError>
           )}
-        </div>
+          {mixedHubs}
+          {loading ? (
+            <div className="flex justify-center py-4">
+              <Spinner label={t('common.loading')} />
+            </div>
+          ) : (
+            <GroupSummaryCard view={view} />
+          )}
+          {!narrow && breakdown}
+        </aside>
 
-        <GroupMaterialsPanel
-          group={group}
-          plans={plans}
+        <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
+          <GroupPlansPanel
+            figures={figures}
+            onOpenPlan={onOpenPlan}
+            onBoughtChange={(planId, bought) => onBoughtChange(new Map([[planId, bought]]))}
+            onChangeTier={setTierPlanId}
+          />
+          {craftedTypeIds.length > 0 && (
+            <GroupCraftedPanel
+              craftedTypeIds={craftedTypeIds}
+              catalog={catalog}
+              onBuyInstead={(typeID) => setBuildHere(typeID, false)}
+            />
+          )}
+          <GroupMaterialsPanel
+            group={group}
+            plans={plans}
+            catalog={catalog}
+            pi={pi}
+            ownedStockSnapshot={ownedStockSnapshot}
+            rollup={rollup}
+            members={members}
+            onOpenPlan={onOpenPlan}
+            buyRows={buyRows}
+            nothingToBuy={buyRows.length === 0 && craftedTypeIds.length === 0}
+            depthByType={depthByType}
+            onOwnedStockChange={onOwnedStockChange}
+            onOwnedStockScopeChange={onOwnedStockScopeChange}
+            corpOwnedStock={corpOwnedStock}
+            canBuild={canBuild}
+            onBuildInstead={buildInstead}
+            refreshing={refreshing}
+            viewSwitch={viewSwitch}
+            otherView={
+              layout === 'sections' ? undefined : (
+                <>
+                  <p className="px-2.5 pt-2 text-xs text-text-dim">
+                    {t('industry.groupBeforeOwned')}
+                  </p>
+                  {loading ? (
+                    <Spinner label={t('common.loading')} />
+                  ) : layout === 'tree' ? (
+                    <GroupByProduct
+                      members={members}
+                      catalog={catalog}
+                      canBuild={canBuild}
+                      onBuildHere={setBuildHere}
+                    />
+                  ) : (
+                    <GroupRunOrder members={members} catalog={catalog} />
+                  )}
+                </>
+              )
+            }
+          />
+        </div>
+      </div>
+
+      {narrow && (
+        <>
+          <div
+            ref={barRef}
+            className="sticky bottom-[var(--bottom-action-clearance)] z-30 flex items-center gap-2 rounded-xs border border-line-bright bg-panel p-2 shadow-lg"
+          >
+            <p className="min-w-0 flex-1 text-xs text-text-dim">
+              {t(refreshing ? 'industry.groupUpdating' : 'industry.groupAsPickedShort')}
+              <span
+                className={cx(
+                  'block text-sm font-semibold tabular-nums',
+                  view.savings !== null && iskToneClass(view.savings)
+                )}
+              >
+                {view.savings === null ? '—' : <IskAmount value={view.savings} decimals={0} />}
+              </span>
+            </p>
+            <Button onClick={() => setBreakdownOpen(true)}>{t('industry.groupBreakdown')}</Button>
+            {rollup.singleHub && copyButton(t('industry.groupCopyList'), undefined, true)}
+          </div>
+          <Modal
+            open={breakdownOpen}
+            onClose={() => setBreakdownOpen(false)}
+            title={t('industry.groupBreakdown')}
+            placement="sheet"
+            footer={
+              rollup.singleHub
+                ? copyButton(t('industry.copyShoppingListShort'), 'w-full')
+                : undefined
+            }
+          >
+            <div className="space-y-4">{breakdown}</div>
+          </Modal>
+        </>
+      )}
+
+      {tierPlan && tierBlueprint && (
+        <GroupPlanTierPicker
+          key={tierPlan.id}
+          plan={tierPlan}
+          blueprint={tierBlueprint}
           catalog={catalog}
           pi={pi}
-          ownedStockSnapshot={ownedStockSnapshot}
-          rollup={rollup}
-          members={members}
-          onOpenPlan={onOpenPlan}
-          buyRows={buyRows}
-          nothingToBuy={buyRows.length === 0 && craftedTypeIds.length === 0}
-          depthByType={depthByType}
-          onOwnedStockChange={onOwnedStockChange}
-          onOwnedStockScopeChange={onOwnedStockScopeChange}
+          ownedBlueprints={ownedBlueprints}
+          modifiers={modifiers}
+          pricingInputs={pricingInputs}
+          currentTier={
+            figures.find((row) => row.planId === tierPlan.id)?.blueprint?.acquisitionTier ?? null
+          }
+          onSourcingChange={(typeID, patch) => onSourcingChange(tierPlan.id, typeID, patch)}
+          onRunsChange={(runs) => onRunsChange(tierPlan.id, runs)}
+          onSearchBpcSourcing={onSearchBpcSourcing}
+          onClose={() => setTierPlanId(null)}
         />
-      </div>
+      )}
 
       {retargeting && (
         <RetargetGroupDialog

@@ -11,6 +11,7 @@ import { costIndexTrend, esiActivityName } from './costIndexHistory';
 import { useCostIndexHistory } from './costIndexHistoryRead';
 import { formatDateWithYear } from '@/lib/formatDateTick';
 import { formatCostIndex } from './format';
+import { PilotStructureLine } from './PilotStructureLine';
 import { useCheaperNearbySystems } from './useCheaperNearbySystems';
 
 const CHART_HEIGHT = 56;
@@ -118,13 +119,18 @@ function CheaperNearby({
       className="space-y-0.5 border-t border-line pt-2 text-xs tabular-nums"
     >
       {rows.map((row) => (
-        <li key={row.id} className="flex items-baseline gap-2">
+        <li key={row.id} className="flex flex-wrap items-baseline gap-x-2">
           <SecurityStatus security={row.security} />
           <span className="min-w-0 flex-1 truncate text-text">{row.name}</span>
           <span className="text-text-dim">
             {t('industry.costIndexTrend.jumps', { count: row.jumps })}
           </span>
           <span className="w-12 text-right text-text">{formatCostIndex(row.index)}</span>
+          {row.structure && (
+            <span className="min-w-0 basis-full pl-6">
+              <PilotStructureLine name={row.structure.name} />
+            </span>
+          )}
         </li>
       ))}
     </ul>

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NO_CHARACTER_MODIFIERS } from '@/engine/industry/characterModifiers';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { ItemActionsContext, type ItemActions } from '@/features/market/itemActions';
@@ -32,6 +32,31 @@ vi.mock('./useComparedBuildResults', async () => {
 });
 
 const mockedUseComparedBuildResults = vi.mocked(useComparedBuildResults);
+
+vi.mock('./BlueprintAcquisitionModal', () => ({
+  BlueprintAcquisitionModal: (props: {
+    blueprintTypeID: number;
+    planHubId: string;
+    onSourcingChange: (typeID: number, patch: object) => void;
+    onPickRuns?: (runs: number) => void;
+  }) => (
+    <div role="dialog" aria-label="Change tier picker">
+      <button
+        type="button"
+        onClick={() => {
+          props.onSourcingChange(props.blueprintTypeID, { customPrice: 5 });
+          props.onPickRuns?.(7);
+        }}
+      >
+        {`pick ${props.blueprintTypeID} at ${props.planHubId}`}
+      </button>
+    </div>
+  ),
+}));
+const loadPlanSnapshots = vi.hoisted(() =>
+  vi.fn(() => [{ snapshot: Promise.resolve(null), inventionMarket: Promise.resolve(null) }])
+);
+vi.mock('./planSnapshots', () => ({ loadPlanSnapshots }));
 
 const CATALOG: BlueprintCatalog = {
   entries: [],
@@ -175,7 +200,12 @@ function renderPanel(
     group?: BuildGroup;
     catalog?: BlueprintCatalog;
     onAutoBuild?: (options: { strategy: BuildStrategy; depth: number }) => Promise<void>;
+    snapshot?: OwnedStockSnapshot;
     onOwnedStockChange?: (ownedStock: Record<number, number>) => void;
+    onBoughtChange?: (changes: ReadonlyMap<string, boolean>) => void;
+    accountSkills?: ReadonlyMap<number, Record<number, number>>;
+    onSourcingChange?: (planId: string, typeID: number, patch: object) => void;
+    onRunsChange?: (planId: string, runs: number) => void;
   } = {}
 ) {
   render(
@@ -189,11 +219,18 @@ function renderPanel(
           ownedBlueprints={[]}
           modifiers={NO_CHARACTER_MODIFIERS}
           pricingInputs={PRICING_INPUTS_FIXTURE}
-          ownedStockSnapshot={SNAPSHOT}
+          ownedStockSnapshot={overrides.snapshot ?? SNAPSHOT}
           onAutoBuild={overrides.onAutoBuild ?? (() => Promise.resolve())}
           onOpenPlan={() => {}}
           onRetarget={() => {}}
           onOwnedStockChange={overrides.onOwnedStockChange ?? (() => {})}
+          onBoughtChange={overrides.onBoughtChange ?? (() => {})}
+          accountSkills={overrides.accountSkills ?? new Map()}
+          corpOwnedStock={{ quantities: new Map() } as never}
+          onSourcingChange={overrides.onSourcingChange ?? (() => {})}
+          onRunsChange={overrides.onRunsChange ?? (() => {})}
+          onSearchBpcSourcing={() => {}}
+          onBuildHere={() => {}}
           onOwnedStockScopeChange={() => {}}
         />
       </MemoryRouter>
@@ -401,6 +438,63 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
     });
   });
 
+  it.each(['row', 'bulk'])('asks before using job output in a group %s', async (action) => {
+    const user = userEvent.setup();
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    const onOwnedStockChange = vi.fn();
+    renderPanel([plan('a', 'jita')], {
+      onOwnedStockChange,
+      snapshot: {
+        ...SNAPSHOT,
+        pendingOutput: [
+          {
+            characterId: 1,
+            activityId: 11,
+            runs: 4,
+            unitsPerRun: 20,
+            productTypeId: 34,
+            endDate: '',
+          },
+        ],
+      },
+    });
+    expect(screen.getByText('0 in assets, 80 in jobs')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: action === 'row' ? /Use 80 of Tritanium/ : 'Use all including jobs',
+      })
+    );
+    expect(onOwnedStockChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Include job output' }));
+    expect(onOwnedStockChange).toHaveBeenCalledWith({ 34: 80 });
+  });
+
+  it('does not offer the job output the group already plans to build', () => {
+    mockedUseComparedBuildResults.mockReturnValue([
+      row('a', [builtMaterial(34, 50)]),
+      row('b', [material(34, 50)]),
+    ]);
+    renderPanel([plan('a', 'jita'), plan('b', 'jita')], {
+      snapshot: {
+        ...SNAPSHOT,
+        pendingOutput: [
+          {
+            characterId: 1,
+            activityId: 1,
+            runs: 50,
+            unitsPerRun: 1,
+            productTypeId: 34,
+            endDate: '',
+          },
+        ],
+      },
+    });
+    expect(screen.queryByText(/in jobs/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /of Tritanium/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Use all including jobs' })
+    ).not.toBeInTheDocument();
+  });
   it('says so when Auto Build changed no plan', async () => {
     const user = userEvent.setup();
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
@@ -464,7 +558,9 @@ describe('BuildGroupPanel — Group Owned Overlay (issue #697)', () => {
       onOwnedStockChange,
     });
 
-    const input = screen.getByRole('textbox', { name: 'Owned quantity of Tritanium' });
+    expect(screen.queryByRole('textbox', { name: /Tritanium/ })).toBeNull();
+    await user.click(screen.getByRole('button', { name: /Edit Have for Tritanium/ }));
+    const input = screen.getByRole('textbox', { name: 'Have: Tritanium' });
     await user.type(input, '50');
     await user.tab();
 
@@ -537,7 +633,7 @@ describe('BuildGroupPanel — built materials in the group needs list (issue #80
     expect(screen.getByText('Crafted in this group · 1')).toBeTruthy();
     const needsPanel = screen.getByText('Everything this group needs').closest('section')!;
     const buyRow = within(needsPanel).getByText('Tritanium').closest('tr')!;
-    expect(within(buyRow).getByText('100', { selector: 'td:nth-of-type(2)' })).toBeTruthy();
+    expect(within(buyRow).getByText('100', { selector: 'td:nth-of-type(3)' })).toBeTruthy();
   });
 
   it('nets out the built portion when one member builds a type and another buys the same one', () => {
@@ -550,7 +646,7 @@ describe('BuildGroupPanel — built materials in the group needs list (issue #80
     const needsPanel = screen.getByText('Everything this group needs').closest('section')!;
     expect(within(needsPanel).queryByText(/Crafted in this group/)).toBeNull();
     const buyRow = within(needsPanel).getByText('#999').closest('tr')!;
-    expect(within(buyRow).getByText('15', { selector: 'td:nth-of-type(2)' })).toBeTruthy();
+    expect(within(buyRow).getByText('15', { selector: 'td:nth-of-type(3)' })).toBeTruthy();
     expect(within(buyRow).getByText('5')).toBeTruthy();
   });
 });
@@ -578,7 +674,7 @@ describe('BuildGroupPanel — total volume (issue #874)', () => {
     ]);
     renderPanel([plan('a', 'jita')]);
 
-    expect(screen.getByText(/volume at least 1 m³/i)).toBeTruthy();
+    expect(screen.getByText(/at least 1 m³/i)).toBeTruthy();
   });
 });
 
@@ -593,15 +689,87 @@ describe('BuildGroupPanel — bulk owned-stock actions', () => {
 });
 
 describe('BuildGroupPanel — verdict band wording when the verdict is unknown', () => {
-  it('says BUILD is cheaper, with a positive amount and percent, when building is cheaper but a price is missing', () => {
+  it('says Build is cheaper, with a positive amount, when building is cheaper but a price is missing', () => {
     const unpriced = row('a', [material(34, 100)]);
     (unpriced.groupResult as { unpriceable: boolean }).unpriceable = true;
     mockedUseComparedBuildResults.mockReturnValue([unpriced]);
     renderPanel([plan('a', 'jita')]);
 
-    expect(screen.getByText(/BUILD is cheaper by/)).toBeTruthy();
-    expect(screen.queryByText(/BUY is cheaper by -/)).toBeNull();
-    expect(screen.queryByText(/-\d+(\.\d+)?% more than buying/)).toBeNull();
+    const band = screen.getByTestId('group-verdict-band');
+    expect(band.textContent).toMatch(/Build: \d.* ISK cheaper/);
+    expect(band.textContent).not.toContain('<amount');
+    expect(band.textContent).not.toMatch(/Buy: \d.* ISK cheaper/);
+  });
+});
+
+describe('BuildGroupPanel — while the group re-prices', () => {
+  it('will not copy a list that is about to change', () => {
+    mockedUseComparedBuildResults.mockReturnValue([
+      { ...row('a', [material(34, 100)]), refreshing: true },
+    ]);
+    renderPanel([plan('a', 'jita')]);
+
+    const copy = screen.getByRole('button', { name: /Copy shopping list/ });
+    expect(copy.getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+describe('BuildGroupPanel — material views', () => {
+  it('switches between shopping, by product and run order', () => {
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'By product' }));
+    expect(screen.getByRole('table', { name: 'By product' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run order' }));
+    expect(screen.getByText(/^Stage 1/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Shopping' }));
+    expect(screen.queryByText(/^Stage 1/)).toBeNull();
+  });
+});
+
+describe('BuildGroupPanel — build or buy per plan', () => {
+  it('reports the plan the reader chose to buy', () => {
+    const onBoughtChange = vi.fn();
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')], { onBoughtChange });
+
+    const choice = within(screen.getByRole('group', { name: /^Build or buy/ }));
+    fireEvent.click(choice.getByRole('button', { name: 'Buy' }));
+
+    expect(onBoughtChange).toHaveBeenCalledWith(new Map([['a', true]]));
+  });
+});
+
+describe('BuildGroupPanel — cheapest mix', () => {
+  it('applies every change at once and takes it back with Undo', () => {
+    const onBoughtChange = vi.fn();
+    const dear = row('a', [material(34, 100)]);
+    Object.assign(dear, { product: { typeID: 35, quantity: 1 } });
+    Object.assign(dear.groupResult!, { totalCost: 1000, materialCost: 1000, buyCost: 1 });
+    mockedUseComparedBuildResults.mockReturnValue([dear]);
+    renderPanel([plan('a', 'jita')], { onBoughtChange });
+
+    const card = screen.getByText('Cheapest mix').closest('section')!;
+    fireEvent.click(within(card).getByRole('button', { name: 'Apply' }));
+    expect(onBoughtChange).toHaveBeenLastCalledWith(new Map([['a', true]]));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(onBoughtChange).toHaveBeenLastCalledWith(new Map([['a', false]]));
+  });
+});
+
+describe('BuildGroupPanel — a product the group buys', () => {
+  it('lists the product to buy in place of its materials', () => {
+    const bought = row('a', [material(34, 100)]);
+    Object.assign(bought, { product: { typeID: 35, quantity: 2 } });
+    mockedUseComparedBuildResults.mockReturnValue([bought]);
+    renderPanel([plan('a', 'jita')], { group: { ...GROUP, boughtPlanIds: ['a'] } });
+
+    const table = within(screen.getByRole('table', { name: 'Everything this group needs' }));
+    expect(table.getByText('Pyerite')).toBeTruthy();
+    expect(table.queryByText('Tritanium')).toBeNull();
   });
 });
 
@@ -624,5 +792,64 @@ describe('BuildGroupPanel — one unpriced-materials warning (issue #3128)', () 
     renderPanel([plan('a', 'jita')]);
 
     expect(screen.queryByText(WARNING)).toBeNull();
+  });
+});
+
+const BLUEPRINT_LINE = { ...material(1, 1), acquisitionTier: {} } as unknown as MaterialCostLine;
+
+describe('BuildGroupPanel — Change tier on a plan row', () => {
+  it('opens the picker for that plan and writes the pick to that plan alone', async () => {
+    const user = userEvent.setup();
+    const onSourcingChange = vi.fn();
+    const onRunsChange = vi.fn();
+    mockedUseComparedBuildResults.mockReturnValue([
+      row('a', [BLUEPRINT_LINE]),
+      row('b', [BLUEPRINT_LINE]),
+    ]);
+    renderPanel([plan('a', 'jita'), plan('b', 'amarr')], {
+      catalog: CHAIN_CATALOG,
+      onSourcingChange,
+      onRunsChange,
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Change tier: Plan b' }));
+    await user.click(await screen.findByRole('button', { name: 'pick 1 at amarr' }));
+
+    expect(onSourcingChange).toHaveBeenCalledWith('b', 1, { customPrice: 5 });
+    expect(onRunsChange).toHaveBeenCalledWith('b', 7);
+    expect(loadPlanSnapshots).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers no Change tier on a plan the group buys', () => {
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [BLUEPRINT_LINE])]);
+    renderPanel([plan('a', 'jita')], {
+      catalog: CHAIN_CATALOG,
+      group: { ...GROUP, boughtPlanIds: ['a'] },
+    });
+
+    expect(screen.queryByRole('button', { name: 'Change tier: Plan a' })).not.toBeInTheDocument();
+  });
+});
+
+describe('BuildGroupPanel — owned blueprint original', () => {
+  it('offers no Change tier, as the plan page does', () => {
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')], { catalog: CHAIN_CATALOG });
+
+    expect(screen.queryByRole('button', { name: 'Change tier: Plan a' })).not.toBeInTheDocument();
+  });
+});
+
+describe('BuildGroupPanel — material view switch', () => {
+  it('keeps focus on the switch when the view changes', async () => {
+    const user = userEvent.setup();
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    renderPanel([plan('a', 'jita')]);
+
+    const runOrder = screen.getByRole('button', { name: 'Run order' });
+    await user.click(runOrder);
+
+    expect(runOrder).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Shopping' }));
   });
 });

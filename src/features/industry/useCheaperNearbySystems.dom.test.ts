@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 import { useCheaperNearbySystems } from './useCheaperNearbySystems';
 import { loadNpcIndustrySystems } from '@/market/industryFacilities';
+import { loadPilotStructures } from './pilotStructures';
 
 vi.mock('@/sde/jumpGraph', () => ({
   loadJumpGraph: async () =>
@@ -28,11 +29,33 @@ vi.mock('./marketData', () => ({
     ]),
 }));
 vi.mock('@/market/industryFacilities', () => ({ loadNpcIndustrySystems: vi.fn() }));
+vi.mock('./pilotStructures', () => ({ loadPilotStructures: vi.fn() }));
 
 const npcSystems = vi.mocked(loadNpcIndustrySystems);
+const pilot = vi.mocked(loadPilotStructures);
+const forge = { structureId: 1_000_000_000_001, name: 'Alpha - Forge', typeId: 35825 };
 
 describe('useCheaperNearbySystems', () => {
-  beforeEach(() => npcSystems.mockReset());
+  beforeEach(() => {
+    npcSystems.mockReset();
+    pilot.mockReset().mockResolvedValue(new Map());
+  });
+
+  it('adds a system where the pilot builds in a structure, and lets the NPC row win', async () => {
+    npcSystems.mockResolvedValue(new Set([3]));
+    pilot.mockResolvedValue(
+      new Map([
+        [2, forge],
+        [3, forge],
+      ])
+    );
+    const { result } = renderHook(() => useCheaperNearbySystems(1, 'manufacturing', 0.05));
+    await waitFor(() => expect(result.current).toHaveLength(2));
+    expect(result.current.map((row) => [row.name, row.npcStation, row.structure])).toEqual([
+      ['Alpha', false, forge],
+      ['Beta', true, null],
+    ]);
+  });
 
   it('drops systems with no NPC industry station and flags the rest', async () => {
     npcSystems.mockResolvedValue(new Set([3]));

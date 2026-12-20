@@ -2,8 +2,15 @@ import { useCallback, useMemo } from 'react';
 import type { BuildPlanRecord } from '@/db';
 import type { OreStack } from '@/engine/industry/oreDecision';
 import type { BuyableOre, OreOrdering, OrePurchase } from '@/engine/industry/oreBuyPlan';
-import { sourceMinerals, summarizeSourcing } from '@/engine/industry/mineralSourcing';
+import {
+  oreHaveChanges,
+  sourceMinerals,
+  splitHaveForOre,
+  summarizeSourcing,
+} from '@/engine/industry/mineralSourcing';
 import { filterStockByScope } from '@/engine/industry/ownedStock';
+import { offerableStock, type OwnedQuantityFor } from '@/engine/industry/ownedStockOffer';
+import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { NO_CHARACTER_MODIFIERS, refiningEfficiency } from '@/engine/industry/characterModifiers';
 import { loadCompressedOreTypeIds, loadReprocessing, loadTypes } from '@/sde/loadSde';
 import { getHubPrices } from '@/market/prices';
@@ -15,6 +22,7 @@ import { loadCharacterModifiers } from '@/features/character/characterModifiers'
 import { loadTypeNames } from '@/features/character/typeNames';
 import { useRefiningSetup } from '@/features/refining/useRefiningSetup';
 import { loadDepthPrices } from '../depthPriceLoader';
+import { typeIdsFromKey } from '../planMaterialsView';
 import type { CorpOwnedStockState } from '../corpOwnedStock';
 import { useOwnedStockSnapshot } from '../useDetectedOwnedStock';
 import { EMPTY_OWNED_STOCK_SNAPSHOT } from '../ownedStockDetection';
@@ -39,6 +47,8 @@ export interface OwnedOre {
   morePlaces: number;
   sellsFor: number | null;
 }
+
+const nothingHeld = () => undefined;
 
 async function loadOreData(wanted: ReadonlySet<number>, characterId: number | null) {
   const [reprocessing, compressedByRaw, types, modifiers] = await Promise.all([
@@ -81,6 +91,9 @@ export function useMineralSourcing({
   excluded,
   plan,
   corpOwnedStock,
+  priced = true,
+  haveFor = nothingHeld,
+  claimsFor,
 }: {
   needs: Readonly<Record<number, number>>;
   hub: TradeHub;
@@ -88,6 +101,9 @@ export function useMineralSourcing({
   excluded: ReadonlySet<number>;
   plan: Pick<BuildPlanRecord, 'includeCorpAssets' | 'ownedStockScope'>;
   corpOwnedStock: CorpOwnedStockState;
+  priced?: boolean;
+  haveFor?: OwnedQuantityFor;
+  claimsFor?: (typeID: number) => GroupStockClaims | null;
 }) {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const { setup } = useRefiningSetup();
@@ -100,7 +116,7 @@ export function useMineralSourcing({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [mineralKey, characterId]
   );
-  const ore = useKeyedLoad(`${mineralKey}|${characterId}`, oreLoader);
+  const ore = useKeyedLoad(mineralKey === '' ? null : `${mineralKey}|${characterId}`, oreLoader);
   const data = ore.data;
 
   const priceLoader = useCallback(() => getHubPrices(hub, data?.ids ?? []), [hub, data?.ids]);
@@ -108,10 +124,14 @@ export function useMineralSourcing({
   const prices = priceLoad.data;
 
   const oreIds = useMemo(() => data?.recipes.map((r) => r.typeId) ?? [], [data]);
+  const detectedIds = useMemo(
+    () => [...oreIds, ...typeIdsFromKey(mineralKey)],
+    [oreIds, mineralKey]
+  );
   const snapshot = useOwnedStockSnapshot();
   const { detectedStock, detection } = usePlanStockDetection(
     plan,
-    oreIds,
+    detectedIds,
     snapshot,
     corpOwnedStock
   );
@@ -145,11 +165,16 @@ export function useMineralSourcing({
     return { sellNow, listed, buyable, stacks };
   }, [data, prices, stationRate, detection]);
 
+  const split = splitHaveForOre(needs, haveFor, (id) =>
+    offerableStock(id, claimsFor, detection.scopedQuantityFor)
+  );
+  const splitKey = JSON.stringify(split);
   const sourcing = useMemo(
     () =>
       market
         ? sourceMinerals({
-            needs,
+            needs: split.oreNeeds,
+            stillToBuy: needs,
             owned: market.stacks.filter((s) => !excluded.has(s.typeId)),
             ores: market.buyable,
             ordering,
@@ -157,7 +182,7 @@ export function useMineralSourcing({
           })
         : null,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [market, needsKey, excluded, ordering]
+    [market, needsKey, splitKey, excluded, ordering]
   );
 
   const wanted = useMemo(
@@ -178,7 +203,10 @@ export function useMineralSourcing({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hub, wantedKey]
   );
-  const depthLoad = useKeyedLoad(wanted.size > 0 ? `${hub.id}|${wantedKey}` : null, depthLoader);
+  const depthLoad = useKeyedLoad(
+    priced && wanted.size > 0 ? `${hub.id}|${wantedKey}` : null,
+    depthLoader
+  );
   const depth = depthLoad.data;
   const pricing = depthLoad.status === 'loading';
 
@@ -244,8 +272,12 @@ export function useMineralSourcing({
     sourcing,
     summary,
     ownedOres,
+    haveChanges: sourcing ? oreHaveChanges(sourcing.coverage, split.inAssets, haveFor) : [],
     pricing,
-    shortListed: (typeId: number) => depth?.get(typeId)?.covered === false,
+    shortage: (typeId: number) => {
+      const walk = depth?.get(typeId);
+      return walk && !walk.covered ? { listed: walk.listed, need: walk.need } : null;
+    },
     incompleteCharacters: detection.incompleteCharacters,
     name: (id: number) => data?.names.get(id) ?? `#${id}`,
   };

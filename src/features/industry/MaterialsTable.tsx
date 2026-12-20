@@ -1,3 +1,5 @@
+import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
+import { useJobConfirmation } from './useJobConfirmation';
 import {
   useCallback,
   useEffect,
@@ -49,9 +51,10 @@ import { DepthPriceLine } from './DepthPriceLine';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import {
   clearEveryOwned,
-  offerableStock,
+  offerableWithJobs,
   ownedStockOffer,
   takeEveryOffer,
+  pendingUnits,
   undoOwnedStockChanges,
   type OwnedStockChange,
 } from '@/engine/industry/ownedStockOffer';
@@ -74,6 +77,7 @@ import { ownedStockBulkText } from './ownedStockBulkText';
 import { MaterialsPhoneRow } from './MaterialsPhoneRow';
 import { MakeOrBuyMarker } from './MakeOrBuyMarker';
 import { SwapButton } from './SwapButton';
+import { ChangeTierButton } from './ChangeTierButton';
 import { ERRAND_GLYPH, ERRAND_LABEL_KEY, ERRAND_TONE, linkClassName } from './materialsTableStyle';
 import { formatCount } from '@/lib/formatCount';
 import { TableScroll } from '@/components/ui/TableScroll';
@@ -188,8 +192,8 @@ export function MaterialsTable({
   const groups = useMemo(() => editSessionGroups(held, materials), [held, materials]);
   const shown = useMemo(() => shownSections(groups), [groups]);
   const ownedFor = useCallback((typeID: number) => sourcing?.[typeID]?.ownedQuantity, [sourcing]);
-  const offerQuantityFor = (typeID: number) =>
-    offerableStock(typeID, groupClaimsFor, detection?.scopedQuantityFor);
+  const jobsFor = (id: number) => detection?.jobs?.units(id) ?? 0;
+  const offerQuantityFor = (typeID: number) => offerableWithJobs(typeID, groupClaimsFor, detection);
 
   function writeOwned(changes: readonly OwnedStockChange[]) {
     if (onOwnedStockChange) onOwnedStockChange(changes);
@@ -220,11 +224,6 @@ export function MaterialsTable({
     if (changes.length > 0) writeOwned(changes);
     dispatch({ type: 'bulkApplied', kind, changes });
   }
-
-  useImperativeHandle(ref, () => ({
-    fillAll: () => applyBulk('all', takeEveryOffer(materials, ownedFor, offerQuantityFor)),
-    clearAll: () => applyBulk('none', clearEveryOwned(materials, ownedFor)),
-  }));
 
   function undo() {
     const patch = session.toast?.undo;
@@ -263,6 +262,19 @@ export function MaterialsTable({
     },
     [sourcing, onSourcingChange]
   );
+
+  const { request, dialog } = useJobConfirmation((write) => {
+    if (write.kind === 'row') commitOwned(write.typeID, write.to);
+    else applyBulk('all', write.changes);
+  });
+
+  useImperativeHandle(ref, () => ({
+    fillAll: () => {
+      const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
+      request(pendingUnits(changes, offerQuantityFor, jobsFor), { kind: 'all', changes });
+    },
+    clearAll: () => applyBulk('none', clearEveryOwned(materials, ownedFor)),
+  }));
 
   const toggleBuild = useCallback(
     (material: MaterialTableRow) => {
@@ -351,14 +363,7 @@ export function MaterialsTable({
     const name = nameFor(material.typeID);
     if (material.acquisitionTier) {
       return onOpenAcquisitionPicker ? (
-        <button
-          type="button"
-          aria-label={t('industry.errands.changeTierFor', { material: name })}
-          className={linkClassName('blueprint')}
-          onClick={() => onOpenAcquisitionPicker(material.typeID)}
-        >
-          {t('industry.errands.changeTier')}
-        </button>
+        <ChangeTierButton name={name} onClick={() => onOpenAcquisitionPicker(material.typeID)} />
       ) : null;
     }
     if (isBuilt(material)) {
@@ -401,9 +406,18 @@ export function MaterialsTable({
       offerQuantityFor(material.typeID),
       sourcing?.[material.typeID]?.ownedQuantity
     );
+    const inJobs = pendingUnits(
+      [{ typeID: material.typeID, to: offer ?? 0 }],
+      offerQuantityFor,
+      jobsFor
+    );
     const overClaim = claims && !detection.lowerBound ? claims.overClaim : 0;
     return (
       <>
+        <JobBreakdown
+          assets={detection.scopedQuantityFor(material.typeID)}
+          jobs={jobsFor(material.typeID)}
+        />
         {overClaim > 0 && (
           <span className="text-[0.6875rem] text-warning">
             {t('industry.groupOverClaim', { quantity: formatCount(overClaim) })}
@@ -411,13 +425,15 @@ export function MaterialsTable({
         )}
         {offer !== null && (
           <OwnedStockHint
+            inJobs={inJobs}
             scopedQuantity={detection.scopedQuantityFor(material.typeID)}
+            fromOre={detection.fromOreFor?.(material.typeID) ?? 0}
             detection={detection}
             materialName={nameFor(material.typeID)}
             suggestion={offer}
             claimedAhead={claims?.ahead}
             reduction={detection.reducedFor?.(material.typeID) ?? null}
-            onApply={() => commitOwned(material.typeID, offer)}
+            onApply={() => request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })}
           />
         )}
       </>
@@ -786,6 +802,8 @@ export function MaterialsTable({
         ) : (
           <MaterialsRunOrder kit={layoutKit} />
         )}
+        {dialog}
+        <JobsElsewhere count={detection?.jobs?.elsewhere ?? 0} />
         {toast && (
           <Toast
             message={toastText(toast.message)}
@@ -883,6 +901,8 @@ export function MaterialsTable({
           </section>
         );
       })}
+      {dialog}
+      <JobsElsewhere count={detection?.jobs?.elsewhere ?? 0} />
       {toast && (
         <Toast
           message={toastText(toast.message)}

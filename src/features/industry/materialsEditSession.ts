@@ -20,7 +20,7 @@ export type SessionUndo =
 export type SessionToastMessage =
   | { kind: 'moved'; typeID: number; to: MaterialErrand }
   | { kind: 'movedMany'; count: number }
-  | { kind: 'useAllDone' | 'useNoneDone'; count: number }
+  | { kind: 'useAllDone' | 'useNoneDone' | 'oreDone'; count: number }
   | { kind: 'useAllNothing' | 'useNoneNothing' };
 
 export interface SessionToast {

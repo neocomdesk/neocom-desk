@@ -64,6 +64,7 @@ import { useRefreshOnOreFormChange } from './oreForm';
 import { filterRowsByPayee } from './payeeFilter';
 import { useSurveyPayeeId } from './surveyPayeePref';
 import { EMPTY_DATED_PRICES, loadTaxSnapshot } from './taxSnapshot';
+import { useReloadOnceSynced } from './useReloadOnceSynced';
 import { ContinueSessionCards } from './ContinueSessionCards';
 import { TaxHeader } from './TaxHeader';
 import { TaxHistoryLedger, TaxOpenLedger } from './TaxLedgerTables';
@@ -110,12 +111,13 @@ export function TaxTab({ tabBar, tabsId }: TaxTabProps) {
   const tabRem = tabWidth / (16 * rootFontScale());
   const showOreColumn = tabRem >= ORE_COLUMN_MIN_REM;
   const showValueColumn = tabRem >= VALUE_COLUMN_MIN_REM || isPhone;
-  const { data, error, loading, activeCharacterId, refresh } = useRouteSnapshot(
+  const { data, error, loading, activeCharacterId, refresh, reload } = useRouteSnapshot(
     loadTaxSnapshot,
     undefined,
     { cacheKey: 'moonMiningTax' }
   );
   useRefreshOnOreFormChange(refresh);
+  useReloadOnceSynced(data?.awaitingSync, reload);
 
   const { characterFilter, payeeFilter, setCharacterFilter, setPayeeFilter } = useTaxUrlFilters();
   const [oreTagsOpen, setOreTagsOpen] = useState(false);

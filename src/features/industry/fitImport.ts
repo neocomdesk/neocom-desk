@@ -5,10 +5,14 @@ import {
   type FitBlueprintLookup,
   type FitBlueprintResolution,
   type FitBuildCandidate,
+  type FitSkippedItem,
   type FitToBuildPlansResult,
 } from '@/engine/import/fitToBuildPlans';
 import { looksLikeEftFit, parseEftFit, type EftFit } from '@/engine/import/eftFit';
-import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
+import {
+  parseAppraisalPasteDetailed,
+  type AppraisalUnreadableLine,
+} from '@/engine/market/appraisalPaste';
 import type { ActivityFacilityDefaults } from './facilityDefaults';
 import { findOwnedBlueprint } from './data';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from './blueprintCatalog';
@@ -73,19 +77,43 @@ function listLookup(catalog: BlueprintCatalog): FitBlueprintLookup {
   };
 }
 
-function itemListAsFit(text: string, catalog: BlueprintCatalog): EftFit {
+export type FitImportUnreadableLine = Pick<AppraisalUnreadableLine, 'name' | 'lines'>;
+
+export interface FitImportPreview extends FitToBuildPlansResult {
+  unreadable: FitImportUnreadableLine[];
+  linesByName: ReadonlyMap<string, number[]>;
+}
+
+function linesByName(rows: readonly { name: string; lines: number[] }[]): Map<string, number[]> {
+  const byName = new Map<string, number[]>();
+  for (const { name, lines } of rows) {
+    const key = name.toLowerCase();
+    byName.set(key, [...(byName.get(key) ?? []), ...lines]);
+  }
+  return byName;
+}
+
+function listAsFit(
+  text: string,
+  catalog: BlueprintCatalog
+): { fit: EftFit; unreadable: FitImportUnreadableLine[]; lines: Map<string, number[]> } {
   const blueprints = blueprintIndexFor(catalog);
+  const { entries, unreadable } = parseAppraisalPasteDetailed(text, { textQuantityAsOne: true });
   return {
-    shipName: '',
-    fitName: '',
-    headerLine: 0,
-    items: parseAppraisalPaste(text).map((entry) => ({
-      name: entry.name,
-      quantity: blueprints.has(entry.name.trim().toLowerCase()) ? 1 : entry.quantity,
-      line: entry.lines[0],
-    })),
-    mutations: [],
-    errors: [],
+    fit: {
+      shipName: '',
+      fitName: '',
+      headerLine: 0,
+      items: entries.map((entry) => ({
+        name: entry.name,
+        quantity: blueprints.has(entry.name.trim().toLowerCase()) ? 1 : entry.quantity,
+        line: entry.lines[0],
+      })),
+      mutations: [],
+      errors: [],
+    },
+    unreadable,
+    lines: linesByName(entries),
   };
 }
 
@@ -93,14 +121,43 @@ export function previewFitImport(
   text: string,
   catalog: BlueprintCatalog,
   options: { includeCharges?: boolean } = {}
-): FitToBuildPlansResult {
+): FitImportPreview {
   if (looksLikeEftFit(text)) {
-    return fitToBuildPlans(parseEftFit(text), fitBlueprintLookup(catalog), options);
+    const fit = parseEftFit(text);
+    const result = fitToBuildPlans(fit, fitBlueprintLookup(catalog), options);
+    const unreadable = fit.errors.map((error) => ({ name: error.text, lines: [error.line] }));
+    const hull = fit.shipName ? [{ name: fit.shipName, lines: [fit.headerLine] }] : [];
+    const lines = linesByName([
+      ...hull,
+      ...fit.items.map(({ name, line }) => ({ name, lines: [line] })),
+    ]);
+    return { ...result, unreadable, linesByName: lines };
   }
-  return fitToBuildPlans(itemListAsFit(text, catalog), listLookup(catalog), {
-    ...options,
-    asList: true,
-  });
+  const { fit, unreadable, lines } = listAsFit(text, catalog);
+  return {
+    ...fitToBuildPlans(fit, listLookup(catalog), { ...options, asList: true }),
+    unreadable,
+    linesByName: lines,
+  };
+}
+
+export function splitSkipped(
+  skipped: readonly FitSkippedItem[],
+  catalog: BlueprintCatalog,
+  marketNames: ReadonlyMap<string, unknown> | null
+): { unknown: FitSkippedItem[]; noBlueprint: FitSkippedItem[]; unsorted: FitSkippedItem[] } {
+  if (!marketNames) return { unknown: [], noBlueprint: [], unsorted: [...skipped] };
+  const names = nameIndexFor(catalog);
+  const blueprints = blueprintIndexFor(catalog);
+  const isKnown = ({ name }: FitSkippedItem) => {
+    const key = name.trim().toLowerCase();
+    return marketNames.has(key) || names.has(key) || blueprints.has(key);
+  };
+  return {
+    unknown: skipped.filter((item) => !isKnown(item)),
+    noBlueprint: skipped.filter(isKnown),
+    unsorted: [],
+  };
 }
 
 export function fitImportGroupName(
