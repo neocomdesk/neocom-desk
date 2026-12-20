@@ -175,17 +175,17 @@ export function BuildPlanDetail({
     groupMembers
   );
 
-  const { groupClaimsFor, detection } = ownedStock;
+  const { assetClaimsFor, detection } = ownedStock;
   const stockRuns = useMemo(() => {
     if (!result) return null;
     const found = planStockRuns({
       plan,
       resolveQuantitiesAt,
       availableFor: (typeID) =>
-        offerableStock(typeID, groupClaimsFor, detection.scopedQuantityFor, detection.fromOreFor),
+        offerableStock(typeID, assetClaimsFor, detection.scopedQuantityFor, detection.fromOreFor),
     });
     return found && { runs: found.runs, limitingTypeID: found.limiting };
-  }, [result, plan, resolveQuantitiesAt, groupClaimsFor, detection]);
+  }, [result, plan, resolveQuantitiesAt, assetClaimsFor, detection]);
 
   const { autoBuildMaxDepth, applyAutoBuild, strategy, strategyUndo, setStrategyUndo } =
     useAutoBuildPlan({

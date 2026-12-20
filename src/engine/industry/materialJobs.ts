@@ -1,10 +1,14 @@
-import type { StockJobInput } from '../stockTargets/inJobs';
-import { PRODUCTION_ACTIVITY_IDS, type OwnedStockScope } from './types';
+import { productionOutput, type StockJobInput } from '../stockTargets/inJobs';
+import type { OwnedStockScope } from './types';
 
 export interface MaterialJob extends StockJobInput {
   characterId: number;
-  jobsMs: number;
-  assetsMs: number;
+}
+
+export interface MaterialJobOutput {
+  units: (typeID: number, otherScope?: OwnedStockScope) => number;
+  elsewhere: number;
+  available: boolean;
 }
 
 function matches(job: MaterialJob, scope?: OwnedStockScope) {
@@ -21,42 +25,22 @@ function matches(job: MaterialJob, scope?: OwnedStockScope) {
 }
 
 export function materialJobs(
-  rows: readonly MaterialJob[] = [],
+  jobs: readonly MaterialJob[] | undefined,
   typeIds: readonly number[],
-  scope?: OwnedStockScope
-) {
-  const wanted = new Set(typeIds);
-  const byType = new Map<number, MaterialJob[]>();
-  let elsewhere = 0;
-  for (const job of rows) {
-    const id = job.productTypeId;
-    if (
-      id === undefined ||
-      !wanted.has(id) ||
-      !PRODUCTION_ACTIVITY_IDS.has(job.activityId) ||
-      !(job.jobsMs >= job.assetsMs) ||
-      !job.unitsPerRun ||
-      job.unitsPerRun < 0 ||
-      job.runs <= 0
-    )
-      continue;
-    if (!matches(job, scope)) {
-      elsewhere++;
-      continue;
-    }
-    const jobs = byType.get(id) ?? [];
-    jobs.push(job);
-    byType.set(id, jobs);
+  scope?: OwnedStockScope,
+  alreadyPlanned?: ReadonlyMap<number, number>
+): MaterialJobOutput {
+  const { output, elsewhere } = productionOutput(jobs ?? [], typeIds, (job) => matches(job, scope));
+  const byType = new Map<number, typeof output>();
+  for (const entry of output) {
+    byType.set(entry.typeID, [...(byType.get(entry.typeID) ?? []), entry]);
   }
-  function units(id: number, otherScope?: OwnedStockScope) {
-    return (
-      byType
-        .get(id)
-        ?.reduce(
-          (sum, job) => sum + (matches(job, otherScope) ? job.runs * (job.unitsPerRun ?? 0) : 0),
-          0
-        ) ?? 0
+  function units(typeID: number, otherScope?: OwnedStockScope) {
+    const total = (byType.get(typeID) ?? []).reduce(
+      (sum, entry) => sum + (matches(entry.job, otherScope) ? entry.units : 0),
+      0
     );
+    return Math.max(0, total - (alreadyPlanned?.get(typeID) ?? 0));
   }
-  return { units, elsewhere, available: byType.size > 0 };
+  return { units, elsewhere, available: [...byType.keys()].some((typeID) => units(typeID) > 0) };
 }

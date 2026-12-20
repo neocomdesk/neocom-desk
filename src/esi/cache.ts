@@ -120,6 +120,7 @@ export interface LoadWithCacheStatusOptions {
   expiresCapture?: ExpiresCapture;
   staleAfterMs?: number;
   allowStaleServe?: boolean;
+  notBefore?: number;
 }
 
 export interface LoadSingleWithCacheOptions extends LoadWithCacheStatusOptions {
@@ -423,10 +424,13 @@ export async function loadWithCacheStatus<T>(
     const lane = laneForLoad();
     const staleAfterMs = options.staleAfterMs ?? STALE_AFTER.default;
     const fresh = await readFreshRow<T>(characterId, key, staleAfterMs);
-    if (!isMiss(fresh)) return { cached: fresh, needsReauth: false };
+    if (!isMiss(fresh) && fresh.fetchedAt.getTime() >= (options.notBefore ?? 0)) {
+      return { cached: fresh, needsReauth: false };
+    }
 
     const read = rowReader(characterId, key);
-    return loadPastWindow<T>(characterId, key, staleAfterMs, options, read, lane, fresh, () =>
+    const reason = isMiss(fresh) ? fresh : 'refresh';
+    return loadPastWindow<T>(characterId, key, staleAfterMs, options, read, lane, reason, () =>
       loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane)
     );
   });

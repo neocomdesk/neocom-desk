@@ -6,6 +6,16 @@ vi.mock('@/features/assets/assets', () => ({
   loadAllCharactersAssets: () => loadAllCharactersAssets(),
 }));
 
+const loadAllCharactersIndustryJobs = vi.fn();
+vi.mock('./jobs', () => ({
+  loadAllCharactersIndustryJobs: (notBefore: unknown) => loadAllCharactersIndustryJobs(notBefore),
+}));
+vi.mock('./blueprintCatalog', () => ({
+  loadBlueprintCatalog: async () => ({
+    byBlueprintTypeID: new Map([[681, { blueprint: { products: [{ typeID: 34, quantity: 4 }] } }]]),
+  }),
+}));
+
 const { loadOwnedStockSnapshot, stockLocationLabel } = await import('./ownedStockDetection');
 
 const ASSET = {
@@ -64,6 +74,49 @@ describe('loadOwnedStockSnapshot', () => {
 
     expect(snapshot.incompleteCharacters).toEqual(['No Scope Pilot', 'Zara Pilot']);
     expect(snapshot.sources).toHaveLength(2);
+  });
+});
+
+describe('loadOwnedStockSnapshot pending output', () => {
+  const assetsAt = new Date('2026-01-01T12:00:00Z');
+  const job = {
+    job_id: 1,
+    activity_id: 1,
+    blueprint_type_id: 681,
+    product_type_id: 34,
+    runs: 3,
+    status: 'active',
+    start_date: '2026-01-01T10:00:00Z',
+    end_date: '2026-01-02T10:00:00Z',
+    output_location_id: 60003760,
+    facility_id: 60003760,
+  };
+
+  async function pendingFrom(jobsFetchedAt: Date) {
+    loadAllCharactersAssets.mockResolvedValue({
+      entries: [
+        { characterId: 91, name: 'Pilot', assets: [], truncated: false, fetchedAt: assetsAt },
+      ],
+      skipped: [],
+    });
+    loadAllCharactersIndustryJobs.mockResolvedValue({
+      entries: [{ characterId: 91, result: { cached: { data: [job], fetchedAt: jobsFetchedAt } } }],
+      skipped: [],
+    });
+    return (await loadOwnedStockSnapshot()).pendingOutput;
+  }
+
+  it('counts a jobs read at least as new as the assets read', async () => {
+    expect(await pendingFrom(assetsAt)).toEqual([
+      expect.objectContaining({ characterId: 91, productTypeId: 34, runs: 3, unitsPerRun: 4 }),
+    ]);
+    expect(loadAllCharactersIndustryJobs).toHaveBeenLastCalledWith(
+      new Map([[91, assetsAt.getTime()]])
+    );
+  });
+
+  it('counts nothing from a jobs read older than the assets read', async () => {
+    expect(await pendingFrom(new Date(assetsAt.getTime() - 1))).toEqual([]);
   });
 });
 

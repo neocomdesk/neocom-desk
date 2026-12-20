@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { materialJobs, type MaterialJob } from './materialJobs';
 import { groupStockClaims } from './groupStockClaims';
-import { takeEveryOffer } from './ownedStockOffer';
+import { pendingUnits, takeEveryOffer } from './ownedStockOffer';
 import type { OwnedStockScope } from './ownedStock';
 
 const job: MaterialJob = {
@@ -12,19 +12,14 @@ const job: MaterialJob = {
   productTypeId: 34,
   activityId: 1,
   endDate: '',
-  jobsMs: 10,
-  assetsMs: 10,
 };
 const scope: OwnedStockScope = {
   mode: 'selected',
   locations: [{ characterId: 1, locationId: 9, locationType: 'station' }],
 };
-it('offers manufacturing and reaction units only from fresh reads without changing assets', () => {
+it('offers manufacturing and reaction units only, without changing assets', () => {
   const jobs = materialJobs(
-    [
-      ...[1, 11, 3, 4, 5, 8].map((activityId) => ({ ...job, activityId })),
-      { ...job, characterId: 2, jobsMs: 9 },
-    ],
+    [1, 11, 3, 4, 5, 8].map((activityId) => ({ ...job, activityId })),
     [34]
   );
   expect(takeEveryOffer([{ typeID: 34, quantity: 30 }], () => undefined, jobs.units)).toEqual([
@@ -63,4 +58,17 @@ it('protects job units claimed by earlier members within overlapping scopes', ()
     )(34)
   ).toBeNull();
   expect(stock.size).toBe(0);
+});
+it('takes units the group already plans to build off the job output', () => {
+  const planned = new Map([[34, 5]]);
+  expect(materialJobs([job], [34], undefined, planned).units(34)).toBe(7);
+  const all = materialJobs([job], [34], undefined, new Map([[34, 50]]));
+  expect(all.units(34)).toBe(0);
+  expect(all.available).toBe(false);
+});
+it('counts how much of an offer is still in jobs', () => {
+  const jobs = materialJobs([job], [34]);
+  const available = () => 20;
+  expect(pendingUnits([{ typeID: 34, to: 8 }], available, jobs.units)).toBe(0);
+  expect(pendingUnits([{ typeID: 34, to: 15 }], available, jobs.units)).toBe(7);
 });

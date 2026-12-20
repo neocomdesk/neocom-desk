@@ -1,5 +1,5 @@
 import { materialJobs } from '@/engine/industry/materialJobs';
-import { offerableStock } from '@/engine/industry/ownedStockOffer';
+import { offerableStock, pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BuildPlanRecord } from '@/db';
@@ -38,7 +38,7 @@ export function usePlanOwnedStock(
     characterNames,
   } = usePlanStockDetection(plan, materialTypeIds, ownedStockSnapshot, corpOwnedStock);
 
-  const groupClaimsFor = useMemo(
+  const assetClaimsFor = useMemo(
     () =>
       group !== null && groupMembers.length > 1
         ? groupStockClaims(plan, groupMembers, detectedStock)
@@ -48,8 +48,8 @@ export function usePlanOwnedStock(
 
   const scopedQuantityFor = baseDetection.scopedQuantityFor;
   const mineralsOwned = useCallback(
-    (typeID: number) => offerableStock(typeID, groupClaimsFor, scopedQuantityFor),
-    [groupClaimsFor, scopedQuantityFor]
+    (typeID: number) => offerableStock(typeID, assetClaimsFor, scopedQuantityFor),
+    [assetClaimsFor, scopedQuantityFor]
   );
 
   const fromOreFor = useOwnOreMinerals(plan, visibleMaterials, mineralsOwned, corpOwnedStock);
@@ -59,13 +59,31 @@ export function usePlanOwnedStock(
   );
   const materialClaimsFor = useMemo(
     () =>
-      groupClaimsFor ? groupStockClaims(plan, groupMembers, detectedStock, jobs.units) : undefined,
-    [groupClaimsFor, plan, groupMembers, detectedStock, jobs]
+      assetClaimsFor ? groupStockClaims(plan, groupMembers, detectedStock, jobs.units) : undefined,
+    [assetClaimsFor, plan, groupMembers, detectedStock, jobs]
   );
   const detection = useMemo(
     () => ({ ...baseDetection, fromOreFor, jobs }),
     [baseDetection, fromOreFor, jobs]
   );
+
+  const offerWithJobsFor = (typeID: number) =>
+    offerableStock(
+      typeID,
+      materialClaimsFor,
+      (id) => scopedQuantityFor(id) + jobs.units(id),
+      fromOreFor
+    );
+  const useAllIncludesJobs =
+    pendingUnits(
+      takeEveryOffer(
+        visibleMaterials,
+        (typeID) => plan.materialSourcing?.[typeID]?.ownedQuantity,
+        offerWithJobsFor
+      ),
+      offerWithJobsFor,
+      jobs.units
+    ) > 0;
 
   const skillGateCharacterIds = [...characterNames.keys()];
   const accountSkills = useAccountSkillLevels(skillGateCharacterIds);
@@ -95,7 +113,8 @@ export function usePlanOwnedStock(
     skillGates,
     topLevelSkillGate,
     detection,
-    groupClaimsFor,
+    assetClaimsFor,
+    useAllIncludesJobs,
     characterNames,
   };
 }

@@ -1,4 +1,4 @@
-import type { MaterialJob, materialJobs } from '@/engine/industry/materialJobs';
+import type { MaterialJob, MaterialJobOutput } from '@/engine/industry/materialJobs';
 import { adaptStockJobs } from '@/features/stockTargets/stockJobs';
 import {
   consumedByJobs,
@@ -49,8 +49,7 @@ export async function loadOwnedStockSnapshot(): Promise<OwnedStockSnapshot> {
   for (const entry of entries) {
     if (entry.fetchedAt) snapshotMsByCharacter.set(entry.characterId, entry.fetchedAt.getTime());
   }
-  const pendingOutput: MaterialJob[] = [];
-  const jobConsumption = await loadJobConsumption(snapshotMsByCharacter, pendingOutput);
+  const { jobConsumption, pendingOutput } = await loadJobEffects(snapshotMsByCharacter);
   return { sources, characterNames, incompleteCharacters, jobConsumption, pendingOutput };
 }
 
@@ -60,28 +59,30 @@ const NEUTRAL_FACILITY: FacilityContext = {
   security: 'highsec',
 };
 
-async function loadJobConsumption(
-  snapshotMsByCharacter: ReadonlyMap<number, number>,
-  pendingOutput: MaterialJob[]
-): Promise<JobConsumption[]> {
-  if (snapshotMsByCharacter.size === 0) return [];
+interface JobEffects {
+  jobConsumption: JobConsumption[];
+  pendingOutput: MaterialJob[];
+}
+
+const NO_JOB_EFFECTS: JobEffects = { jobConsumption: [], pendingOutput: [] };
+
+async function loadJobEffects(
+  snapshotMsByCharacter: ReadonlyMap<number, number>
+): Promise<JobEffects> {
+  if (snapshotMsByCharacter.size === 0) return NO_JOB_EFFECTS;
   try {
     const [{ entries }, catalog] = await Promise.all([
-      loadAllCharactersIndustryJobs(),
+      loadAllCharactersIndustryJobs(snapshotMsByCharacter),
       loadBlueprintCatalog(),
     ]);
     const stockJobs: StockJob[] = [];
+    const pendingOutput: MaterialJob[] = [];
     for (const entry of entries) {
       const snapshotMs = snapshotMsByCharacter.get(entry.characterId);
       const cached = entry.result.cached;
-      if (snapshotMs !== undefined && cached?.fetchedAt) {
+      if (snapshotMs !== undefined && cached && cached.fetchedAt.getTime() >= snapshotMs) {
         for (const job of adaptStockJobs(cached.data, catalog))
-          pendingOutput.push({
-            ...job,
-            characterId: entry.characterId,
-            jobsMs: cached.fetchedAt.getTime(),
-            assetsMs: snapshotMs,
-          });
+          pendingOutput.push({ ...job, characterId: entry.characterId });
       }
       const fresh = (entry.result.cached?.data ?? []).filter(
         (job) => snapshotMs !== undefined && Date.parse(job.start_date) > snapshotMs
@@ -103,7 +104,7 @@ async function loadJobConsumption(
         });
       }
     }
-    return consumedByJobs(
+    const jobConsumption = consumedByJobs(
       stockJobs,
       snapshotMsByCharacter,
       (id) => {
@@ -112,8 +113,9 @@ async function loadJobConsumption(
       },
       NEUTRAL_FACILITY
     );
+    return { jobConsumption, pendingOutput };
   } catch {
-    return [];
+    return NO_JOB_EFFECTS;
   }
 }
 
@@ -181,7 +183,7 @@ export function stockLocationLabel(
 }
 
 export interface OwnedStockDetection {
-  jobs?: ReturnType<typeof materialJobs>;
+  jobs?: MaterialJobOutput;
   scopedQuantityFor: (typeID: number) => number;
   fromOreFor?: (typeID: number) => number;
   lowerBound: boolean;

@@ -53,6 +53,18 @@ export function takeEveryOffer(
   return changes;
 }
 
+export function pendingUnits(
+  changes: readonly Pick<OwnedStockChange, 'typeID' | 'to'>[],
+  available: ScopedQuantityFor,
+  jobUnits: ScopedQuantityFor
+): number {
+  return changes.reduce(
+    (sum, { typeID, to }) =>
+      sum + Math.max(0, (to ?? 0) - Math.max(0, available(typeID) - jobUnits(typeID))),
+    0
+  );
+}
+
 export function clearEveryOwned(
   rows: readonly { typeID: number }[],
   ownedFor: OwnedQuantityFor

@@ -1,5 +1,5 @@
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
-import { pendingUnits, useJobConfirmation } from './useJobConfirmation';
+import { useJobConfirmation } from './useJobConfirmation';
 import {
   useCallback,
   useEffect,
@@ -54,6 +54,7 @@ import {
   offerableStock,
   ownedStockOffer,
   takeEveryOffer,
+  pendingUnits,
   undoOwnedStockChanges,
   type OwnedStockChange,
 } from '@/engine/industry/ownedStockOffer';
@@ -191,7 +192,6 @@ export function MaterialsTable({
   const groups = useMemo(() => editSessionGroups(held, materials), [held, materials]);
   const shown = useMemo(() => shownSections(groups), [groups]);
   const ownedFor = useCallback((typeID: number) => sourcing?.[typeID]?.ownedQuantity, [sourcing]);
-  const { request, dialog } = useJobConfirmation();
   const jobsFor = (id: number) => detection?.jobs?.units(id) ?? 0;
   const offerQuantityFor = (typeID: number) =>
     offerableStock(
@@ -231,14 +231,6 @@ export function MaterialsTable({
     dispatch({ type: 'bulkApplied', kind, changes });
   }
 
-  useImperativeHandle(ref, () => ({
-    fillAll: () => {
-      const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
-      request(pendingUnits(changes, offerQuantityFor, jobsFor), () => applyBulk('all', changes));
-    },
-    clearAll: () => applyBulk('none', clearEveryOwned(materials, ownedFor)),
-  }));
-
   function undo() {
     const patch = session.toast?.undo;
     if (patch) {
@@ -276,6 +268,19 @@ export function MaterialsTable({
     },
     [sourcing, onSourcingChange]
   );
+
+  const { request, dialog } = useJobConfirmation((write) => {
+    if (write.kind === 'row') commitOwned(write.typeID, write.to);
+    else applyBulk('all', write.changes);
+  });
+
+  useImperativeHandle(ref, () => ({
+    fillAll: () => {
+      const changes = takeEveryOffer(materials, ownedFor, offerQuantityFor);
+      request(pendingUnits(changes, offerQuantityFor, jobsFor), { kind: 'all', changes });
+    },
+    clearAll: () => applyBulk('none', clearEveryOwned(materials, ownedFor)),
+  }));
 
   const toggleBuild = useCallback(
     (material: MaterialTableRow) => {
@@ -434,7 +439,7 @@ export function MaterialsTable({
             suggestion={offer}
             claimedAhead={claims?.ahead}
             reduction={detection.reducedFor?.(material.typeID) ?? null}
-            onApply={() => request(inJobs, () => commitOwned(material.typeID, offer))}
+            onApply={() => request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })}
           />
         )}
       </>

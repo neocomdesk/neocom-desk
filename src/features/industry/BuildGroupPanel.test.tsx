@@ -454,8 +454,6 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
             unitsPerRun: 20,
             productTypeId: 34,
             endDate: '',
-            assetsMs: 1,
-            jobsMs: 2,
           },
         ],
       },
@@ -469,6 +467,33 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
     expect(onOwnedStockChange).not.toHaveBeenCalled();
     await user.click(screen.getByRole('button', { name: 'Include job output' }));
     expect(onOwnedStockChange).toHaveBeenCalledWith({ 34: 80 });
+  });
+
+  it('does not offer the job output the group already plans to build', () => {
+    mockedUseComparedBuildResults.mockReturnValue([
+      row('a', [builtMaterial(34, 50)]),
+      row('b', [material(34, 50)]),
+    ]);
+    renderPanel([plan('a', 'jita'), plan('b', 'jita')], {
+      snapshot: {
+        ...SNAPSHOT,
+        pendingOutput: [
+          {
+            characterId: 1,
+            activityId: 1,
+            runs: 50,
+            unitsPerRun: 1,
+            productTypeId: 34,
+            endDate: '',
+          },
+        ],
+      },
+    });
+    expect(screen.queryByText(/in jobs/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /of Tritanium/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Use all including jobs' })
+    ).not.toBeInTheDocument();
   });
   it('says so when Auto Build changed no plan', async () => {
     const user = userEvent.setup();
