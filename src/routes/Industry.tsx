@@ -73,7 +73,7 @@ import {
   removeBuildPlan,
 } from '@/features/industry/buildPlanStore';
 import { useExpandedGroups, withGroupExpanded } from '@/features/industry/expandedGroups';
-import { applyFitImport, fitImportGroupName } from '@/features/industry/fitImport';
+import { applyFitImport } from '@/features/industry/fitImport';
 import type { FitToBuildPlansResult } from '@/engine/import/fitToBuildPlans';
 import { useComparedBuildResults } from '@/features/industry/useComparedBuildResults';
 import { computeGroupIndexStats } from '@/features/industry/groupIndexStats';
@@ -519,7 +519,7 @@ export function Industry() {
     if (groupId !== null) await setGroupExpanded(groupId, true);
   }
 
-  async function handleFitImport(preview: FitToBuildPlansResult) {
+  async function handleFitImport(preview: FitToBuildPlansResult, groupName: string) {
     if (!catalog) return;
     const result = await applyFitImport(preview, {
       characterId: activeCharacterId,
@@ -531,10 +531,7 @@ export function Industry() {
       assumedTe,
       buildGroups,
       setBuildGroups,
-      groupName: fitImportGroupName(preview, {
-        withHull: (fit, ship) => t('industry.fitImportGroupName', { fit, ship }),
-        untitled: t('industry.pastedItemsGroupName'),
-      }),
+      groupName,
     });
     if (!result) return;
     await setGroupExpanded(result.groupId, true);
@@ -863,7 +860,7 @@ export function Industry() {
           <Suspense fallback={null}>
             <FitImportDialog
               catalog={catalog}
-              onApply={(preview) => void handleFitImport(preview)}
+              onApply={(preview, groupName) => void handleFitImport(preview, groupName)}
               onClose={closeFitImport}
               initialText={fitImportSeedText}
             />
