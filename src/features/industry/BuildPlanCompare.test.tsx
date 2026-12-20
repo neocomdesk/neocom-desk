@@ -81,7 +81,7 @@ const RESULT: BuildResult = {
   salesTax: 10,
   brokerFee: 5,
   netRevenue: 985,
-  profit: 435,
+  profit: 420,
   marginPct: 77,
   iskPerHour: 220,
   grossProfit: 460,
@@ -150,6 +150,7 @@ describe('BuildPlanCompare', () => {
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByText('2h 0m')).toBeInTheDocument();
     expect(screen.getByText('565')).toBeInTheDocument();
+    expect(screen.getByText('420')).toBeInTheDocument();
     expect(screen.getByText('435')).toBeInTheDocument();
     expect(screen.getByText('77.0%')).toBeInTheDocument();
     expect(screen.getByText('220')).toBeInTheDocument();
@@ -305,7 +306,7 @@ describe('BuildPlanCompare', () => {
       expect(first).toContain('565');
       expect(second).toContain('900');
       const [firstProfit, secondProfit] = cells(/^Profit/);
-      expect(firstProfit).toContain('435');
+      expect(firstProfit).toContain('420');
       expect(secondProfit).toContain('-50');
     });
 
@@ -317,5 +318,66 @@ describe('BuildPlanCompare', () => {
       await userEvent.click(screen.getByRole('link', { name: 'Raven fit' }));
       expect(onOpenPlan).toHaveBeenCalledWith('a');
     });
+  });
+});
+
+describe('BuildPlanCompare — saves vs buying', () => {
+  const priced = (planId: string, planName: string, totalCost: number, buyCost: number | null) =>
+    row({ planId, planName, result: { ...RESULT, totalCost, buyCost } });
+
+  function savingCell(planName: string): HTMLElement {
+    const headers = screen.getAllByRole('columnheader').map((h) => h.textContent ?? '');
+    const index = headers.findIndex((h) => h.startsWith('Saves vs buying'));
+    const tableRow = screen.getByRole('link', { name: planName }).closest('tr')!;
+    return within(tableRow).getAllByRole('cell')[index]!;
+  }
+
+  it('shows the signed gap, its tone and its share of the buy price', () => {
+    renderCompare([priced('a', 'Cheap', 880, 1000), priced('b', 'Dear', 1500, 1200)]);
+
+    const cheap = savingCell('Cheap');
+    expect(cheap).toHaveClass('text-isk-pos');
+    expect(cheap).toHaveTextContent('120');
+    expect(cheap).toHaveTextContent('12.0% below the buy price');
+
+    const dear = savingCell('Dear');
+    expect(dear).toHaveClass('text-isk-neg');
+    expect(dear).toHaveTextContent('-300');
+    expect(dear).toHaveTextContent('25.0% above the buy price');
+  });
+
+  it('shows unknown, untoned, with no buy price or an unpriceable plan', () => {
+    renderCompare([
+      priced('a', 'No price', 880, null),
+      row({ planId: 'b', planName: 'Part priced', result: { ...RESULT, unpriceable: true } }),
+    ]);
+
+    for (const name of ['No price', 'Part priced']) {
+      const cell = savingCell(name);
+      expect(cell).toHaveTextContent('—');
+      expect(cell.className).not.toMatch(/text-isk-/);
+    }
+  });
+
+  it('sorts by the saving, unknown last both ways', async () => {
+    renderCompare([
+      priced('a', 'Loses', 1500, 1200),
+      priced('b', 'Blank', 1, null),
+      priced('c', 'Saves', 880, 1000),
+    ]);
+    const names = () => screen.getAllByRole('link').map((link) => link.textContent);
+    const sort = screen.getByRole('button', { name: /^Saves vs buying/ });
+
+    await userEvent.click(sort);
+    expect(names()).toEqual(['Saves', 'Loses', 'Blank']);
+    await userEvent.click(sort);
+    expect(names()).toEqual(['Loses', 'Saves', 'Blank']);
+  });
+
+  it('explains the column on the phone matrix too', () => {
+    viewport.desktop = false;
+    renderCompare([priced('a', 'Cheap', 880, 1000)]);
+
+    expect(screen.getByRole('button', { name: 'About Saves vs buying' })).toBeInTheDocument();
   });
 });

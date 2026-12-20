@@ -1,4 +1,5 @@
-import type { DataTableColumn } from '@/components/ui';
+import { useTranslation } from 'react-i18next';
+import { InfoTooltip, type DataTableColumn } from '@/components/ui';
 import { cx } from '@/lib/cx';
 
 interface CompareMatrixProps<T> {
@@ -16,6 +17,7 @@ export function CompareMatrix<T>({
   label,
   emphasisColumnId,
 }: CompareMatrixProps<T>) {
+  const { t } = useTranslation();
   const head = columns.find((c) => c.primary) ?? columns[0];
   const metrics = columns.filter((c) => c !== head);
   if (!head) return null;
@@ -49,6 +51,13 @@ export function CompareMatrix<T>({
                 className="py-2.5 pr-1 pl-3 text-left text-[0.6875rem] leading-tight font-normal tracking-widest text-text-dim uppercase"
               >
                 {metric.header}
+                {metric.headerTooltip && (
+                  <InfoTooltip
+                    label={t('common.aboutLabel', { label: metric.header })}
+                    content={metric.headerTooltip}
+                    className="ml-1 normal-case"
+                  />
+                )}
               </th>
               {rows.map((row) => (
                 <td
