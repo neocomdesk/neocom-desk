@@ -304,6 +304,45 @@ describe('BuildPlanDetail Use all / Use none', () => {
     incompleteCharacters: [],
   };
 
+  it.each([
+    { inHangar: 100, label: 'Use all' },
+    { inHangar: 50, label: 'Use all including jobs' },
+  ])(
+    'keeps Stock Runs on assets alone while jobs run ($inHangar in the hangar)',
+    async ({ inHangar, label }) => {
+      const user = userEvent.setup();
+      const [source] = TRITANIUM_IN_JITA.sources;
+      render(
+        <Harness
+          plan={{ runs: 1 }}
+          ownedStockSnapshot={{
+            ...TRITANIUM_IN_JITA,
+            sources: [{ ...source!, assets: [{ ...source!.assets[0]!, quantity: inHangar }] }],
+            pendingOutput: [
+              {
+                characterId: 1,
+                activityId: 1,
+                runs: 900,
+                unitsPerRun: 1,
+                productTypeId: 34,
+                endDate: '',
+              },
+            ],
+          }}
+          onSourcing={vi.fn()}
+        />
+      );
+
+      await user.click(await screen.findByRole('button', { name: /^Owned materials/ }));
+      expect(await screen.findByRole('button', { name: label })).toBeInTheDocument();
+      if (inHangar === 100) {
+        expect(screen.getByText('Stock covers 1 run', { exact: false })).toBeInTheDocument();
+      } else {
+        expect(screen.queryByText('Stock covers', { exact: false })).not.toBeInTheDocument();
+      }
+    }
+  );
+
   it('fills a row Use none zeroed, says so, and Undo puts the 0 back', async () => {
     const user = userEvent.setup();
     const onSourcing = vi.fn();

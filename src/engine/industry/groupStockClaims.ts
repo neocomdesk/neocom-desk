@@ -30,7 +30,8 @@ function claimed(member: GroupClaimMember, typeID: number): number {
 export function groupStockClaims(
   plan: GroupClaimMember,
   members: readonly GroupClaimMember[],
-  stock: DetectedOwnedStockMap
+  stock: DetectedOwnedStockMap,
+  jobsFor?: (id: number, scope?: OwnedStockScope) => number
 ): (typeID: number) => GroupStockClaims | null {
   const scopedStock = filterStockByScope(stock, plan.ownedStockScope);
   const siblings = members
@@ -47,7 +48,10 @@ export function groupStockClaims(
     let aheadTotal = 0;
     let siblingTotal = 0;
     for (const { sibling, isAhead, shared } of siblings) {
-      const quantity = Math.min(claimed(sibling, typeID), shared.get(typeID)?.quantity ?? 0);
+      const quantity = Math.min(
+        claimed(sibling, typeID),
+        (shared.get(typeID)?.quantity ?? 0) + (jobsFor?.(typeID, sibling.ownedStockScope) ?? 0)
+      );
       if (quantity <= 0) continue;
       siblingTotal += quantity;
       if (isAhead) {
@@ -56,7 +60,7 @@ export function groupStockClaims(
       }
     }
     if (siblingTotal === 0) return null;
-    const scoped = scopedStock.get(typeID)?.quantity ?? 0;
+    const scoped = (scopedStock.get(typeID)?.quantity ?? 0) + (jobsFor?.(typeID) ?? 0);
     const ownClaim = Math.min(claimed(plan, typeID), scoped);
     return {
       ahead,

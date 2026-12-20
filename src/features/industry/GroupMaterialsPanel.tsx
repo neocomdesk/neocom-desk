@@ -1,3 +1,7 @@
+import { materialJobs } from '@/engine/industry/materialJobs';
+import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
+import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
+import { useJobConfirmation } from './useJobConfirmation';
 import { formatCount } from '@/lib/formatCount';
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -225,9 +229,20 @@ export function GroupMaterialsPanel({
     detection.scopedQuantityFor,
     corpOwnedStock
   );
+  const jobs = useMemo(
+    () =>
+      materialJobs(
+        ownedStockSnapshot.pendingOutput,
+        buyRows.map((row) => row.typeID),
+        group.ownedStockScope,
+        new Map(buyRows.map((row) => [row.typeID, row.builtQuantity ?? 0]))
+      ),
+    [ownedStockSnapshot.pendingOutput, buyRows, group.ownedStockScope]
+  );
   const offerQuantityFor = useCallback(
-    (typeID: number) => detection.scopedQuantityFor(typeID) + fromOreFor(typeID),
-    [detection, fromOreFor]
+    (typeID: number) =>
+      detection.scopedQuantityFor(typeID) + fromOreFor(typeID) + jobs.units(typeID),
+    [detection, fromOreFor, jobs]
   );
 
   const ownedBulk = useOwnedStockBulk({
@@ -240,6 +255,16 @@ export function GroupMaterialsPanel({
     ownedFor: (typeID) => ownedStockMap.get(typeID),
     scopedQuantityFor: offerQuantityFor,
   });
+  const { request, dialog } = useJobConfirmation((write) => {
+    if (write.kind === 'row') setOwnedQuantity(write.typeID, write.to);
+    else ownedBulk.fillOffers(write.changes);
+  });
+  const useAllChanges = takeEveryOffer(
+    buyRows,
+    (typeID) => ownedStockMap.get(typeID),
+    offerQuantityFor
+  );
+  const useAllPending = pendingUnits(useAllChanges, offerQuantityFor, jobs.units);
 
   const buyMaterialColumns = useMemo<DataTableColumn<ShoppingRow>[]>(
     () => [
@@ -311,6 +336,11 @@ export function GroupMaterialsPanel({
           const owned = ownedStockMap.get(material.typeID);
           const scopedQuantity = detection.scopedQuantityFor(material.typeID);
           const offer = ownedStockOffer(material, offerQuantityFor(material.typeID), owned);
+          const inJobs = pendingUnits(
+            [{ typeID: material.typeID, to: offer ?? 0 }],
+            offerQuantityFor,
+            jobs.units
+          );
           return (
             <HaveCell
               id={material.typeID}
@@ -318,17 +348,23 @@ export function GroupMaterialsPanel({
               owned={owned}
               cell={have}
               hint={
-                offer !== null && (
-                  <OwnedStockHint
-                    scopedQuantity={scopedQuantity}
-                    detection={detection}
-                    materialName={nameForType(catalog, material.typeID)}
-                    suggestion={offer}
-                    fromOre={fromOreFor(material.typeID)}
-                    reduction={detection.reducedFor?.(material.typeID) ?? null}
-                    onApply={() => setOwnedQuantity(material.typeID, offer)}
-                  />
-                )
+                <>
+                  <JobBreakdown assets={scopedQuantity} jobs={jobs.units(material.typeID)} />
+                  {offer !== null && (
+                    <OwnedStockHint
+                      inJobs={inJobs}
+                      scopedQuantity={scopedQuantity}
+                      detection={detection}
+                      materialName={nameForType(catalog, material.typeID)}
+                      suggestion={offer}
+                      fromOre={fromOreFor(material.typeID)}
+                      reduction={detection.reducedFor?.(material.typeID) ?? null}
+                      onApply={() =>
+                        request(inJobs, { kind: 'row', typeID: material.typeID, to: offer })
+                      }
+                    />
+                  )}
+                </>
               }
               onCommit={(quantity) => setOwnedQuantity(material.typeID, quantity)}
             />
@@ -388,6 +424,8 @@ export function GroupMaterialsPanel({
       canBuild,
       onBuildInstead,
       offerQuantityFor,
+      jobs,
+      request,
       fromOreFor,
     ]
   );
@@ -458,8 +496,15 @@ export function GroupMaterialsPanel({
                           </Button>
                         </Tooltip>
                       )}
-                      <Button size="sm" onClick={() => ownedBulk.fillAll(buyRows)}>
-                        {t('industry.useAllOwned')}
+                      <Button
+                        size="sm"
+                        onClick={() =>
+                          request(useAllPending, { kind: 'all', changes: useAllChanges })
+                        }
+                      >
+                        {useAllPending > 0
+                          ? t('industry.useAllWithJobs')
+                          : t('industry.useAllOwned')}
                       </Button>
                       <Button size="sm" onClick={() => ownedBulk.clearAll(rollup.tableMaterials)}>
                         {t('industry.useNoneOwned')}
@@ -531,6 +576,7 @@ export function GroupMaterialsPanel({
                       mobileSort
                     />
                   </TableScroll>
+                  <JobsElsewhere count={jobs.elsewhere} className="px-4 py-2" />
                 </IskFigureGroup>
               ) : null}
             </>
@@ -562,6 +608,7 @@ export function GroupMaterialsPanel({
         itemMenuFor={menuProps.itemMenuFor}
         itemActionsFor={menuProps.itemActionsFor}
       />
+      {dialog}
       {ownedBulk.toast}
     </>
   );

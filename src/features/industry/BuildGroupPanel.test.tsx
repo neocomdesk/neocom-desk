@@ -200,6 +200,7 @@ function renderPanel(
     group?: BuildGroup;
     catalog?: BlueprintCatalog;
     onAutoBuild?: (options: { strategy: BuildStrategy; depth: number }) => Promise<void>;
+    snapshot?: OwnedStockSnapshot;
     onOwnedStockChange?: (ownedStock: Record<number, number>) => void;
     onBoughtChange?: (changes: ReadonlyMap<string, boolean>) => void;
     accountSkills?: ReadonlyMap<number, Record<number, number>>;
@@ -218,7 +219,7 @@ function renderPanel(
           ownedBlueprints={[]}
           modifiers={NO_CHARACTER_MODIFIERS}
           pricingInputs={PRICING_INPUTS_FIXTURE}
-          ownedStockSnapshot={SNAPSHOT}
+          ownedStockSnapshot={overrides.snapshot ?? SNAPSHOT}
           onAutoBuild={overrides.onAutoBuild ?? (() => Promise.resolve())}
           onOpenPlan={() => {}}
           onRetarget={() => {}}
@@ -437,6 +438,63 @@ describe('BuildGroupPanel — Auto Build (issue #696)', () => {
     });
   });
 
+  it.each(['row', 'bulk'])('asks before using job output in a group %s', async (action) => {
+    const user = userEvent.setup();
+    mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);
+    const onOwnedStockChange = vi.fn();
+    renderPanel([plan('a', 'jita')], {
+      onOwnedStockChange,
+      snapshot: {
+        ...SNAPSHOT,
+        pendingOutput: [
+          {
+            characterId: 1,
+            activityId: 11,
+            runs: 4,
+            unitsPerRun: 20,
+            productTypeId: 34,
+            endDate: '',
+          },
+        ],
+      },
+    });
+    expect(screen.getByText('0 in assets, 80 in jobs')).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', {
+        name: action === 'row' ? /Use 80 of Tritanium/ : 'Use all including jobs',
+      })
+    );
+    expect(onOwnedStockChange).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Include job output' }));
+    expect(onOwnedStockChange).toHaveBeenCalledWith({ 34: 80 });
+  });
+
+  it('does not offer the job output the group already plans to build', () => {
+    mockedUseComparedBuildResults.mockReturnValue([
+      row('a', [builtMaterial(34, 50)]),
+      row('b', [material(34, 50)]),
+    ]);
+    renderPanel([plan('a', 'jita'), plan('b', 'jita')], {
+      snapshot: {
+        ...SNAPSHOT,
+        pendingOutput: [
+          {
+            characterId: 1,
+            activityId: 1,
+            runs: 50,
+            unitsPerRun: 1,
+            productTypeId: 34,
+            endDate: '',
+          },
+        ],
+      },
+    });
+    expect(screen.queryByText(/in jobs/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /of Tritanium/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Use all including jobs' })
+    ).not.toBeInTheDocument();
+  });
   it('says so when Auto Build changed no plan', async () => {
     const user = userEvent.setup();
     mockedUseComparedBuildResults.mockReturnValue([row('a', [material(34, 100)])]);

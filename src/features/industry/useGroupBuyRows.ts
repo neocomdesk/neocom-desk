@@ -4,7 +4,7 @@ import type { MaterialCostLine } from '@/engine/industry/types';
 import { volumeForType, type BlueprintCatalog } from './blueprintCatalog';
 import type { GroupRollupView } from './groupRollupView';
 
-export type BuyMaterialRow = MaterialCostLine & { buyToShow: number };
+export type BuyMaterialRow = MaterialCostLine & { buyToShow: number; builtQuantity?: number };
 
 export function useGroupBuyRows(
   { rollup, builtQuantityByType }: Pick<GroupRollupView, 'rollup' | 'builtQuantityByType'>,
@@ -19,7 +19,11 @@ export function useGroupBuyRows(
         craftedTypeIds.push(line.typeID);
         continue;
       }
-      buyRows.push({ ...line, buyToShow: Math.max(0, line.remainingQuantity - builtQuantity) });
+      buyRows.push({
+        ...line,
+        builtQuantity,
+        buyToShow: Math.max(0, line.remainingQuantity - builtQuantity),
+      });
     }
     return { buyRows, craftedTypeIds };
   }, [rollup.tableMaterials, builtQuantityByType]);

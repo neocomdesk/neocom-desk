@@ -203,7 +203,7 @@ export function PlanMaterialsPanel({
             onOwnedStockChange={(changes) => changeSourcing(planSourcingPatches(changes))}
             ref={materialsTable}
             detection={ownedStock.detection}
-            groupClaimsFor={ownedStock.groupClaimsFor}
+            groupClaimsFor={ownedStock.materialClaimsFor}
             makeOrBuy={materialAdvice}
             canBuildHere={canBuildHere}
             onToggleBuildHere={toggleBuildHere}
@@ -233,7 +233,7 @@ export function PlanMaterialsPanel({
             itemActionsFor={itemActionsFor}
             changeOneSourcing={changeOneSourcing}
             changeSourcing={changeSourcing}
-            groupClaimsFor={ownedStock.groupClaimsFor}
+            groupClaimsFor={ownedStock.assetClaimsFor}
             update={update}
             onSearchBpcSourcing={onSearchBpcSourcing}
           />

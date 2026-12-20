@@ -65,6 +65,7 @@ export function PlanMaterialsControls({
           onScopeChange={(ownedStockScope) => update({ ownedStockScope })}
           onIncludeCorpAssetsChange={(include) => update({ includeCorpAssets: include })}
           onCountOwnedOreChange={(count) => update({ countOwnedOre: count })}
+          includesJobs={ownedStock.useAllIncludesJobs}
           onFillAll={() => materialsTable.current?.fillAll()}
           onClearAll={() => materialsTable.current?.clearAll()}
         />

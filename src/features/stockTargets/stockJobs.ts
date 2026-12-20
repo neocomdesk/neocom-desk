@@ -17,7 +17,10 @@ function unitsPerRun(catalog: BlueprintCatalog, job: IndustryJob): number | unde
   return products.find((product) => product.typeID === job.product_type_id)?.quantity;
 }
 
-function adapt(jobs: readonly IndustryJob[], catalog: BlueprintCatalog): StockJobInput[] {
+export function adaptStockJobs(
+  jobs: readonly IndustryJob[],
+  catalog: BlueprintCatalog
+): StockJobInput[] {
   return jobs.filter(isOpenJob).map((job) => ({
     activityId: job.activity_id,
     productTypeId: job.product_type_id,
@@ -40,7 +43,7 @@ export async function readStockJobs(): Promise<StockJobsRead> {
     ]);
     const cached = entries.flatMap((entry) => (entry.result.cached ? [entry.result.cached] : []));
     return {
-      jobs: cached.flatMap((result) => adapt(result.data, catalog)),
+      jobs: cached.flatMap((result) => adaptStockJobs(result.data, catalog)),
       oldestFetchedAt: oldest(cached.map((result) => result.fetchedAt.getTime())),
     };
   } catch {
@@ -56,7 +59,7 @@ export async function readCachedStockJobs(characterIds: readonly number[]): Prom
     ]);
     const cached = [...rows.values()];
     return {
-      jobs: cached.flatMap((result) => adapt(result.data, catalog)),
+      jobs: cached.flatMap((result) => adaptStockJobs(result.data, catalog)),
       oldestFetchedAt: oldest(cached.map((result) => result.fetchedAt.getTime())),
     };
   } catch {
