@@ -104,7 +104,7 @@ export function InventionOriginalPanel({
       <div className="mt-3 flex justify-end gap-2">
         {onFind && (
           <Button size="sm" onClick={onFind}>
-            {t(`industry.inventionPage.original.${picked ? 'change' : 'find'}`)}
+            {t('industry.inventionPage.original.find')}
           </Button>
         )}
         {picked && (

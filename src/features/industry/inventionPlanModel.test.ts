@@ -454,6 +454,13 @@ describe('inventionPlanModel — copies already owned', () => {
       input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(1)] })
     )!;
     expect(model.jobs[0]).toMatchObject({ kind: 'copyPurchase', count: model.attempts - 1 });
+    const covered = inventionPlanModel(
+      input({ plan: bought, t1CopyPricePerRun: 20_000, ownedBlueprints: [copy(100_000)] })
+    )!;
+    expect(model.costs.perAttempt).toBeCloseTo(
+      covered.costs.perAttempt! + (20_000 * (model.attempts - 1)) / model.attempts,
+      2
+    );
   });
 
   it('copies from a picked original rather than buying copies', () => {
@@ -470,6 +477,7 @@ describe('inventionPlanModel — copies already owned', () => {
       })
     )!;
     expect(model.jobs[0]).toMatchObject({ kind: 'copy' });
+    expect(model.copyFirst).toBe(true);
   });
 });
 

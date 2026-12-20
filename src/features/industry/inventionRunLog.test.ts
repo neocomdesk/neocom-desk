@@ -28,7 +28,6 @@ function job(overrides: Partial<IndustryJob> = {}): IndustryJob {
 
 const model = {
   attempts: 4,
-  copyFirst: false,
   using: { runs: 10, decryptorTypeID: null },
   inputs: [
     { quantity: 8, unitPrice: 100_000 },
@@ -61,10 +60,9 @@ describe('inventionRunSeed', () => {
     expect(seed.materialCost).toBe(3 * 2 * 100_000);
   });
 
-  it('adds the plan copy-fee estimate per attempt when the plan copies first', () => {
+  it('adds the plan copy-fee estimate per attempt when the model has a copy job', () => {
     const seed = inventionRunSeed([job({ runs: 2, cost: 10_000 })], {
       ...model,
-      copyFirst: true,
       jobs: [...model.jobs, { kind: 'copy' as const, feeEach: 4_000 }],
     });
     expect(seed.jobFee).toBe(10_000 + 2 * 4_000);

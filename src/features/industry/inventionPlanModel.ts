@@ -323,12 +323,24 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
       inventionJobFee: inventionFeeEach ?? 0,
       decryptors: market.decryptors.map((d) => ({ ...d, unitPrice: priceFor(d.typeID) })),
     });
-  let tiers =
-    inventionFeeEach === null ? [] : quoteWith(copying ? copyJobFeeEach : (copyPrice ?? 0)).tiers;
   const multiplierOf = (tier: InventionTier) =>
     market.decryptors.find((d) => d.typeID === tier.decryptor?.typeID)?.probabilityMultiplier ?? 1;
   const chancesAt = (tier: InventionTier) =>
     inventors.map((inventor) => chanceFor(recipe, inventor, multiplierOf(tier)));
+
+  const sameDecryptor = (tier: InventionTier) => (other: InventionTier) =>
+    other.decryptor?.typeID === tier.decryptor?.typeID;
+  const withOwnedCopies = (tier: InventionTier): InventionTier => {
+    if (copyPrice === null) return tier;
+    const needed = sum(attemptsFor(plan, inventors, chancesAt(tier)));
+    if (needed <= 0) return tier;
+    const bought = Math.max(0, needed - ownedCopyRuns);
+    return quoteWith((copyPrice * bought) / needed).tiers.find(sameDecryptor(tier))!;
+  };
+  const tiers =
+    inventionFeeEach === null
+      ? []
+      : quoteWith(copying ? copyJobFeeEach : (copyPrice ?? 0)).tiers.map(withOwnedCopies);
 
   const asks = input.comparableAsks ?? [];
   const productPrices: HubPrices = snapshot.hubPrices;
@@ -363,20 +375,13 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     settings.decryptorTypeID === undefined
       ? undefined
       : tiers.find((t) => (t.decryptor?.typeID ?? null) === settings.decryptorTypeID);
-  const chosenTier = pickedTier ?? autoTier;
-  if (!chosenTier) return null;
-
-  const chosenAttempts = sum(attemptsFor(plan, inventors, chancesAt(chosenTier)));
-  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, chosenAttempts - ownedCopyRuns);
-  let usingTier = chosenTier;
-  if (copyPrice !== null && boughtCopies < chosenAttempts) {
-    tiers = quoteWith((copyPrice * boughtCopies) / chosenAttempts).tiers;
-    usingTier = tiers.find((t) => t.decryptor?.typeID === chosenTier.decryptor?.typeID)!;
-  }
+  const usingTier = pickedTier ?? autoTier;
+  if (!usingTier) return null;
 
   const usingChances = chancesAt(usingTier);
   const attempts = attemptsFor(plan, inventors, usingChances);
   const totalAttempts = sum(attempts);
+  const boughtCopies = copying || ownsT1Original ? 0 : Math.max(0, totalAttempts - ownedCopyRuns);
   const ranking = rankInventionTiers(rowsWith(attempts), rankFor, (r) => valuePerRun(r.tier));
   const decryptors = ranking.map(({ tier: row, score }): InventionDecryptorRow => {
     const typeID = row.tier.decryptor?.typeID ?? null;
@@ -392,7 +397,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
       costPerCopy: row.costPerCopy,
       costPerRun: row.expectedCostPerRun,
       score,
-      auto: row.tier.decryptor?.typeID === autoTier?.decryptor?.typeID,
+      auto: row.tier === autoTier,
       using: row.tier === usingTier,
     };
   });
@@ -482,7 +487,7 @@ export function inventionPlanModel(input: InventionPlanModelInput): InventionPla
     productTypeID: t2.blueprint.products[0]?.typeID ?? null,
     copiesWanted: settings.copiesWanted,
     rankFor,
-    copyFirst: settings.copyFirst,
+    copyFirst: copying,
     ownsT1Original,
     pickedOriginal,
     copyJobFeeEach,

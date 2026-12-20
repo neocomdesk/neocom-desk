@@ -15,12 +15,14 @@ export function useCheapestOriginal(
       loadPublicBpcContracts().catch(() => null),
     ]);
     if (orders === null) throw new Error('market unavailable');
-    return cheapestOriginalPrice(
+    const price = cheapestOriginalPrice(
       orders,
       contracts?.data.originals ?? [],
       blueprintTypeID,
       hub.stationId
     );
+    if (price === null && (orders.partial || !contracts)) throw new Error('search incomplete');
+    return price;
   }, [blueprintTypeID, hub]);
   return useKeyedLoad(blueprintTypeID === null ? null : `${blueprintTypeID}:${hub.id}`, load);
 }

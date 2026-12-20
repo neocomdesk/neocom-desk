@@ -166,7 +166,7 @@ export function useInventionPlanModel(
     status: combinedStatus([sources, skills]),
     costIndexMissing: inventionCostIndexMissing(
       sources.data?.snapshot ?? null,
-      plan.invention.copyFirst
+      model?.copyFirst ?? plan.invention.copyFirst
     ),
     slotsKnown: slots !== null,
     retry,

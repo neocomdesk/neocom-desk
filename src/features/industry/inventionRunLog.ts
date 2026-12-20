@@ -13,7 +13,7 @@ export interface InventionRunSeed {
   jobIds: number[];
 }
 
-type SeedModel = Pick<InventionPlanModel, 'attempts' | 'copyFirst'> & {
+type SeedModel = Pick<InventionPlanModel, 'attempts'> & {
   using: Pick<InventionPlanModel['using'], 'runs' | 'decryptorTypeID'>;
   inputs: readonly Pick<InventionPlanModel['inputs'][number], 'quantity' | 'unitPrice'>[];
   jobs: readonly (Pick<InventionPlanModel['jobs'][number], 'kind' | 'feeEach'> & {

@@ -5223,7 +5223,6 @@
         "pays": "Original pays for itself after",
         "link": "Start this plan from a Build Plan's Change tier to see how many built runs pay for it.",
         "find": "Find a blueprint",
-        "change": "Change",
         "remove": "Remove",
         "cheapest": "Cheapest original",
         "attempts_one": "{{count}} attempt",
