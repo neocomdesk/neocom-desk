@@ -173,9 +173,7 @@ export function runSanityChecks({
       process.exitCode = 1;
     }
   }
-  console.log(
-    `  packaged volume: baked for ${packagedVolumeApplied} types`
-  );
+  console.log(`  packaged volume: baked for ${packagedVolumeApplied} types`);
   if (manufacturingMaterialTypeIds.size > 0 && packagedVolumeByType.size === 0) {
     console.error(
       "  FAIL: CCP's types.jsonl carried no packagedVolume — the export's schema may have changed"
