@@ -99,6 +99,23 @@ describe('loadCharacterIndustryJobs', () => {
     expect(again.cached!.fetchedAt.getTime()).toBeGreaterThan(fetchedAt);
   });
 
+  it('waits out a slow read rather than hand back a row older than the caller needs', async () => {
+    let wait = 0;
+    server.use(
+      http.get(`${ESI_BASE_URL}/characters/${CHAR_ID}/industry/jobs`, async () => {
+        await delay(wait);
+        return HttpResponse.json(payload);
+      })
+    );
+    const first = await loadCharacterIndustryJobs(CHAR_ID);
+    wait = 1700;
+
+    const needed = first.cached!.fetchedAt.getTime() + 1;
+    const again = await loadCharacterIndustryJobs(CHAR_ID, needed);
+
+    expect(again.cached!.fetchedAt.getTime()).toBeGreaterThanOrEqual(needed);
+  });
+
   it('asks for completed jobs but never lets a delivered one reach the cache row', async () => {
     let includeCompleted: string | null = null;
     server.use(

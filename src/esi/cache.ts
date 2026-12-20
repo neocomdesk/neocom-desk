@@ -430,9 +430,11 @@ export async function loadWithCacheStatus<T>(
 
     const read = rowReader(characterId, key);
     const reason = isMiss(fresh) ? fresh : 'refresh';
-    return loadPastWindow<T>(characterId, key, staleAfterMs, options, read, lane, reason, () =>
-      loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane)
-    );
+    const runLive = () => loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane);
+    if (options.notBefore !== undefined) {
+      return withDedupe(characterId, key, lane, reason, runLive);
+    }
+    return loadPastWindow<T>(characterId, key, staleAfterMs, options, read, lane, reason, runLive);
   });
 }
 

@@ -576,7 +576,7 @@ export function GroupMaterialsPanel({
                       mobileSort
                     />
                   </TableScroll>
-                  <JobsElsewhere count={jobs.elsewhere} />
+                  <JobsElsewhere count={jobs.elsewhere} className="px-4 py-2" />
                 </IskFigureGroup>
               ) : null}
             </>

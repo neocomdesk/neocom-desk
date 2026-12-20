@@ -64,7 +64,6 @@ it('takes units the group already plans to build off the job output', () => {
   expect(materialJobs([job], [34], undefined, planned).units(34)).toBe(7);
   const all = materialJobs([job], [34], undefined, new Map([[34, 50]]));
   expect(all.units(34)).toBe(0);
-  expect(all.available).toBe(false);
 });
 it('counts how much of an offer is still in jobs', () => {
   const jobs = materialJobs([job], [34]);

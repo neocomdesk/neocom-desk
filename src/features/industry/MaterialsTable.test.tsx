@@ -798,14 +798,14 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
         <Harness
           detection={detectionOf(
             { 34: { quantity: 400 } },
-            { jobs: { units: (id) => (id === 34 ? 800 : 0), elsewhere: 2, available: true } }
+            { jobs: { units: (id) => (id === 34 ? 800 : 0), elsewhere: 2 } }
           )}
           onChange={onChange}
         />
       );
       const breakdown = '400 in assets, 800 in jobs';
       expect(screen.getByText(breakdown)).toBeInTheDocument();
-      expect(screen.getByText('2 jobs deliver elsewhere')).toBeInTheDocument();
+      expect(screen.getByText('2 jobs deliver elsewhere and are not counted')).toBeInTheDocument();
       const trigger = () =>
         action === 'row'
           ? screen.getByRole('button', { name: /Use 1,000 of Tritanium/ })

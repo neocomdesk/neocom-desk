@@ -8,7 +8,6 @@ export interface MaterialJob extends StockJobInput {
 export interface MaterialJobOutput {
   units: (typeID: number, otherScope?: OwnedStockScope) => number;
   elsewhere: number;
-  available: boolean;
 }
 
 function matches(job: MaterialJob, scope?: OwnedStockScope) {
@@ -42,5 +41,5 @@ export function materialJobs(
     );
     return Math.max(0, total - (alreadyPlanned?.get(typeID) ?? 0));
   }
-  return { units, elsewhere, available: [...byType.keys()].some((typeID) => units(typeID) > 0) };
+  return { units, elsewhere };
 }

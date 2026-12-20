@@ -78,7 +78,9 @@ export function OwnedStockHint({
                 detected: owned,
               })
         }
-        className={textActionClassName('justify-end whitespace-nowrap')}
+        className={textActionClassName(
+          jobNote ? 'justify-end text-balance text-right' : 'justify-end whitespace-nowrap'
+        )}
       >
         {jobNote
           ? t('industry.useWithJobs', {
