@@ -1,9 +1,11 @@
 import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, LiveStatus, Modal, TextArea, Tooltip } from '@/components/ui';
 import { loadAppraisalCatalogue } from '@/features/market/appraisalData';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { BlueprintCatalog } from './blueprintCatalog';
 import {
   fitImportGroupName,
@@ -19,8 +21,6 @@ interface FitImportDialogProps {
   initialText?: string;
 }
 
-const headingClassName = 'font-semibold tracking-widest uppercase';
-
 function NamedList({ label, rows }: { label?: string; rows: string[] }) {
   const labelId = useId();
   if (rows.length === 0) return null;
@@ -33,7 +33,7 @@ function NamedList({ label, rows }: { label?: string; rows: string[] }) {
       )}
       <ul aria-labelledby={label ? labelId : undefined}>
         {rows.map((row) => (
-          <li key={row} className="py-0.5 pl-3 break-words">
+          <li key={row} className={label ? 'py-0.5 pl-3 break-words' : 'py-0.5 break-words'}>
             {row}
           </li>
         ))}
@@ -44,6 +44,7 @@ function NamedList({ label, rows }: { label?: string; rows: string[] }) {
 
 export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitImportDialogProps) {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const [text, setText] = useState(() => initialText ?? '');
   const [includeCharges, setIncludeCharges] = useState(false);
   const { data: marketTypes } = useAsyncLoad(loadAppraisalCatalogue);
@@ -83,21 +84,11 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
       dirty={text.trim() !== '' && text !== (initialText ?? '')}
       title={t('industry.fitImportTitle')}
       footer={
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          {(includeCharges || (preview?.excludedCharges.length ?? 0) > 0) && (
-            <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
-              <Checkbox
-                checked={includeCharges}
-                onChange={(e) => setIncludeCharges(e.target.checked)}
-              />
-              {t('industry.fitImportIncludeCharges')}
-            </label>
-          )}
-          {preview && (
+        preview && (
+          <div className="flex justify-end">
             <Tooltip content={planCount === 0 ? t('industry.fitImportApplyNothing') : null}>
               <Button
                 variant="primary"
-                className="ml-auto"
                 onClick={() => {
                   if (planCount > 0) onApply(preview, groupName);
                 }}
@@ -106,12 +97,12 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
                 {t('industry.fitImportApply', { count: planCount })}
               </Button>
             </Tooltip>
-          )}
-        </div>
+          </div>
+        )
       }
     >
       <div className="grid gap-3 md:grid-cols-2">
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 md:sticky md:top-0 md:self-start">
           <label className="text-xs text-text-dim" htmlFor="fit-import-text">
             {t('industry.fitImportPaste')}
           </label>
@@ -119,7 +110,7 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
             id="fit-import-text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            rows={14}
+            rows={isPhone ? 8 : 14}
             mono
             className="text-xs"
           />
@@ -128,9 +119,14 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
         <div className="min-w-0 space-y-3 border-t border-line pt-3 text-xs md:border-t-0 md:border-l md:pt-0 md:pl-3">
           <LiveStatus>
             {preview
-              ? planCount === 0
-                ? t('industry.fitImportEmpty')
-                : t('industry.fitImportApply', { count: planCount })
+              ? [
+                  planCount === 0
+                    ? t('industry.fitImportEmpty')
+                    : t('industry.fitImportApply', { count: planCount }),
+                  cannotCount > 0 && t('industry.fitImportCannot', { count: cannotCount }),
+                ]
+                  .filter(Boolean)
+                  .join('. ')
               : null}
           </LiveStatus>
 
@@ -146,11 +142,24 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
             <p className="text-text-dim">{t('industry.fitImportEmpty')}</p>
           )}
 
+          {cannotCount > 0 && (
+            <div>
+              <p className={`${eyebrowClassName} text-warning!`}>
+                {t('industry.fitImportCannot', { count: cannotCount })}
+              </p>
+              <NamedList label={t('industry.fitImportUnreadable')} rows={unreadable} />
+              <NamedList label={t('industry.fitImportUnknown')} rows={split.unknown.map(itemRow)} />
+              <NamedList
+                label={t('industry.fitImportNoBlueprint')}
+                rows={split.noBlueprint.map(itemRow)}
+              />
+              <NamedList rows={split.unsorted.map(itemRow)} />
+            </div>
+          )}
+
           {planCount > 0 && (
             <div>
-              <p className={`${headingClassName} text-text-dim`}>
-                {t('industry.fitImportWillCreate')}
-              </p>
+              <p className={eyebrowClassName}>{t('industry.fitImportWillCreate')}</p>
               <p className="mt-1 text-sm font-semibold break-words">{groupName}</p>
               <ul className="mt-1">
                 {rows.map((row) => (
@@ -158,7 +167,7 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
                     key={row === preview?.hull ? 'hull' : row.blueprintTypeID}
                     className="flex justify-between gap-2 py-0.5"
                   >
-                    <span className="truncate">
+                    <span className="min-w-0 break-words">
                       {t('industry.fitImportRow', {
                         name: row.productName,
                         quantity: row.quantity,
@@ -176,31 +185,27 @@ export function FitImportDialog({ catalog, onApply, onClose, initialText }: FitI
             </div>
           )}
 
-          {cannotCount > 0 && (
+          {preview && (includeCharges || preview.excludedCharges.length > 0) && (
             <div>
-              <p className={`${headingClassName} text-warning`}>
-                {t('industry.fitImportCannot', { count: cannotCount })}
-              </p>
-              <NamedList label={t('industry.fitImportUnreadable')} rows={unreadable} />
-              <NamedList label={t('industry.fitImportUnknown')} rows={split.unknown.map(itemRow)} />
-              <NamedList
-                label={t('industry.fitImportNoBlueprint')}
-                rows={split.noBlueprint.map(itemRow)}
-              />
-              <NamedList rows={split.unsorted.map(itemRow)} />
-            </div>
-          )}
-
-          {preview && preview.excludedCharges.length > 0 && (
-            <div>
-              <p className={`${headingClassName} text-warning`}>{t('industry.fitImportCharges')}</p>
-              <ul className="mt-1">
-                {preview.excludedCharges.map((item) => (
-                  <li key={item.name} className="py-0.5">
-                    {item.name}
-                  </li>
-                ))}
-              </ul>
+              {preview.excludedCharges.length > 0 && (
+                <>
+                  <p className={eyebrowClassName}>{t('industry.fitImportCharges')}</p>
+                  <ul className="mt-1">
+                    {preview.excludedCharges.map((item) => (
+                      <li key={item.name} className="py-0.5">
+                        {item.name}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <label className={`flex items-center gap-2 text-text-dim ${tappableRowClassName}`}>
+                <Checkbox
+                  checked={includeCharges}
+                  onChange={(e) => setIncludeCharges(e.target.checked)}
+                />
+                {t('industry.fitImportIncludeCharges')}
+              </label>
             </div>
           )}
         </div>
