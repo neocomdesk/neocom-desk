@@ -124,6 +124,7 @@ export interface FleetOpHeader<Kind extends FleetAudienceKind = SharedAudienceKi
   startedAt: number | null;
   endedAt: number | null;
   reimbursement?: ReimbursementTerms | null;
+  discordSkip?: boolean;
 }
 
 export interface FleetOpView<

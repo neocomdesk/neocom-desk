@@ -36,6 +36,7 @@ export type FleetOpDraft = Pick<
   | 'hasWaitlist'
   | 'pilotLimit'
   | 'reimbursement'
+  | 'discordSkip'
 >;
 
 export interface FleetPerson {
