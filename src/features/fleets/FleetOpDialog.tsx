@@ -83,6 +83,7 @@ function startingDraft(op: FleetOp | undefined, initial: Partial<FleetOpDraft> |
     hasWaitlist: op.hasWaitlist,
     pilotLimit: op.pilotLimit,
     reimbursement: op.reimbursement,
+    discordSkip: op.discordSkip,
     ...initial,
   };
 }
@@ -408,6 +409,20 @@ function OpForm({ onClose, op, initial, onSaved }: Omit<FleetOpDialogProps, 'ope
             t('fleets.dialog.takeSignUpsHint')
           )}
           {toggle('hasWaitlist', t('fleets.dialog.waitlist'), t('fleets.dialog.waitlistHint'))}
+          {(draft.audience.kind === 'corp' || draft.audience.kind === 'alliance') && (
+            <label className={cx('flex items-start gap-2 text-sm', tappableRowClassName)}>
+              <Checkbox
+                checked={draft.discordSkip !== true}
+                onChange={(event) => set({ discordSkip: !event.target.checked })}
+              />
+              <span>
+                {t('fleets.dialog.discordPost')}
+                <span className="block text-xs text-text-dim">
+                  {t('fleets.dialog.discordPostHint')}
+                </span>
+              </span>
+            </label>
+          )}
           <Fields variant="stacked">
             <Field
               label={t('fleets.dialog.limit')}

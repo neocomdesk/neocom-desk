@@ -3,7 +3,8 @@ import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import { postBody } from './discordOfficerFeed.js';
 import { DiscordApiError } from './discordRest.js';
 import { installRef } from './discordInstallStore.js';
-import type { DiscordFeed, DiscordInstall } from './discordInstallTypes.js';
+import { DISCORD_GUILDS, type DiscordFeed, type DiscordInstall } from './discordInstallTypes.js';
+import { isFiniteNumber } from './guards.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const DISCORD_POSTS = 'discordPosts';
@@ -42,6 +43,17 @@ export async function readFeedInstall(
   const install = snap.data() as DiscordInstall;
   const channelId = install.channels?.[feed];
   return channelId ? { install, channelId } : null;
+}
+
+export async function installedCorporationIds(db: Firestore): Promise<number[]> {
+  const guilds = await db.collection(DISCORD_GUILDS).get();
+  return [
+    ...new Set(
+      guilds.docs
+        .map((doc) => doc.data().corporationId)
+        .filter((id): id is number => isFiniteNumber(id))
+    ),
+  ];
 }
 
 async function countFailure(deps: OfficerPostDeps, corporationId: number, feed: DiscordFeed) {

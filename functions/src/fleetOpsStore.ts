@@ -4,6 +4,7 @@ import { signedInCharacter, type Caller } from './actorAuth.js';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
 import { CHARACTER_COMMUNITIES_COLLECTION, MAX_COMMUNITIES_PER_CHARACTER } from './communities.js';
 import { isCurrentMember } from './communitiesStore.js';
+import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
 import { claimsFor } from './fleetClaims.js';
 import {
   attendanceRef,
@@ -62,6 +63,7 @@ export interface FleetDeps {
   affiliations: AffiliationLookup;
   characterNames: NameLookup;
   isOfficer: OfficerCheck;
+  discordPost?: FleetOpDiscordPost;
 }
 
 export interface FleetListResult {
@@ -137,6 +139,24 @@ async function assertUnderQuota(deps: FleetDeps, uid: string): Promise<void> {
     mine.docs.filter((d) => d.get('deletedAt') === null).length >= FLEET_OP_LIMITS.openOpsPerCreator
   ) {
     throw full('Too many open Fleet Ops', 'too-many-ops');
+  }
+}
+
+async function announceToDiscord(
+  deps: FleetDeps,
+  characterId: number,
+  opId: string,
+  header: FleetOpHeader
+): Promise<void> {
+  if (!deps.discordPost || header.discordSkip === true || header.endedAt !== null) return;
+  try {
+    const creatorCorporationId =
+      header.audience.kind === 'alliance'
+        ? ((await deps.affiliations([characterId])).get(characterId)?.corporationId ?? null)
+        : null;
+    await deps.discordPost(opId, header, creatorCorporationId);
+  } catch {
+    return;
   }
 }
 
@@ -220,6 +240,7 @@ export async function publishFleetOp(
     return { updatedAt: stamp, closed: isClosed };
   });
   if (closed) await clearList(deps.db, ref, 'waitlist');
+  await announceToDiscord(deps, viewer.characterId, opId, header);
   return { updatedAt, headerStamp: updatedAt };
 }
 

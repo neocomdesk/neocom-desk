@@ -1,3 +1,4 @@
+import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
 import { getMessaging } from 'firebase-admin/messaging';
 import { warn as logWarn } from 'firebase-functions/logger';
 import { signedInCharacter, type Caller } from './actorAuth.js';
@@ -42,6 +43,7 @@ import { uidForCharacter, type EveTokenClaims } from './verifyEveToken.js';
 export interface FleetActionsDeps {
   verifyToken: (accessToken: string) => Promise<EveTokenClaims>;
   releaseGrant: (characterId: number) => Promise<unknown>;
+  discordPost?: FleetOpDiscordPost;
 }
 
 async function fleetViewers(
@@ -72,7 +74,7 @@ async function fleetViewers(
   return [...viewers.values()];
 }
 
-export function fleetActions({ verifyToken, releaseGrant }: FleetActionsDeps) {
+export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetActionsDeps) {
   const affiliations = esiAffiliations();
   const characterNames = esiCharacterNames();
   const isOfficer = liveOfficerCheck(esiIdentityReader());
@@ -82,6 +84,7 @@ export function fleetActions({ verifyToken, releaseGrant }: FleetActionsDeps) {
     affiliations,
     characterNames,
     isOfficer,
+    discordPost,
   });
   const fleetClaimDeps = (): FleetClaimDeps => ({
     ...fleetDeps(),
