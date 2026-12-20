@@ -225,7 +225,7 @@ export function BuildPlanCompare({
       id: 'duration',
       header: t('industry.time'),
       align: 'right',
-      className: 'tabular-nums',
+      className: 'whitespace-nowrap tabular-nums',
       sortValue: (row) => row.result?.seconds ?? undefined,
       render: (row) => numericCell(row, row.result?.seconds ?? null, formatDuration, unknown),
     },
