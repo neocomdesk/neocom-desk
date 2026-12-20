@@ -51,7 +51,7 @@ import { DepthPriceLine } from './DepthPriceLine';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import {
   clearEveryOwned,
-  offerableStock,
+  offerableWithJobs,
   ownedStockOffer,
   takeEveryOffer,
   pendingUnits,
@@ -193,13 +193,7 @@ export function MaterialsTable({
   const shown = useMemo(() => shownSections(groups), [groups]);
   const ownedFor = useCallback((typeID: number) => sourcing?.[typeID]?.ownedQuantity, [sourcing]);
   const jobsFor = (id: number) => detection?.jobs?.units(id) ?? 0;
-  const offerQuantityFor = (typeID: number) =>
-    offerableStock(
-      typeID,
-      groupClaimsFor,
-      (id) => (detection?.scopedQuantityFor(id) ?? 0) + jobsFor(id),
-      detection?.fromOreFor
-    );
+  const offerQuantityFor = (typeID: number) => offerableWithJobs(typeID, groupClaimsFor, detection);
 
   function writeOwned(changes: readonly OwnedStockChange[]) {
     if (onOwnedStockChange) onOwnedStockChange(changes);

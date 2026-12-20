@@ -79,7 +79,7 @@ export function OwnedStockHint({
               })
         }
         className={textActionClassName(
-          jobNote ? 'justify-end text-balance text-right' : 'justify-end whitespace-nowrap'
+          jobNote ? 'justify-end whitespace-pre-line text-right' : 'justify-end whitespace-nowrap'
         )}
       >
         {jobNote

@@ -3,6 +3,7 @@ import { http, HttpResponse, delay } from 'msw';
 import { mswServer } from '@/test/msw';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
+import { NOT_BEFORE_GRACE_MS, settleEsiCacheLoads } from '@/esi/cache';
 import { AuthError } from '@/auth/sso';
 import type { IndustryJob } from '@/esi/endpoints';
 import {
@@ -114,6 +115,24 @@ describe('loadCharacterIndustryJobs', () => {
     const again = await loadCharacterIndustryJobs(CHAR_ID, needed);
 
     expect(again.cached!.fetchedAt.getTime()).toBeGreaterThanOrEqual(needed);
+  });
+
+  it('gives up on a read slower than the longer grace and hands back the older row', async () => {
+    let wait = 0;
+    server.use(
+      http.get(`${ESI_BASE_URL}/characters/${CHAR_ID}/industry/jobs`, async () => {
+        await delay(wait);
+        return HttpResponse.json(payload);
+      })
+    );
+    const first = await loadCharacterIndustryJobs(CHAR_ID);
+    const fetchedAt = first.cached!.fetchedAt.getTime();
+    wait = NOT_BEFORE_GRACE_MS + 500;
+
+    const again = await loadCharacterIndustryJobs(CHAR_ID, fetchedAt + 1);
+
+    expect(again.cached!.fetchedAt.getTime()).toBe(fetchedAt);
+    await settleEsiCacheLoads(5000);
   });
 
   it('asks for completed jobs but never lets a delivered one reach the cache row', async () => {

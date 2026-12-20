@@ -1,5 +1,10 @@
 import { materialJobs } from '@/engine/industry/materialJobs';
-import { offerableStock, pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
+import {
+  offerableStock,
+  offerableWithJobs,
+  pendingUnits,
+  takeEveryOffer,
+} from '@/engine/industry/ownedStockOffer';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { BuildPlanRecord } from '@/db';
@@ -68,12 +73,7 @@ export function usePlanOwnedStock(
   );
 
   const offerWithJobsFor = (typeID: number) =>
-    offerableStock(
-      typeID,
-      materialClaimsFor,
-      (id) => scopedQuantityFor(id) + jobs.units(id),
-      fromOreFor
-    );
+    offerableWithJobs(typeID, materialClaimsFor, detection);
   const useAllIncludesJobs =
     pendingUnits(
       takeEveryOffer(

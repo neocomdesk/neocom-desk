@@ -5,7 +5,7 @@ export function JobBreakdown({ assets, jobs }: { assets: number; jobs: number })
   const { t } = useTranslation();
   if (!jobs) return null;
   return (
-    <span className="text-balance text-xs text-text-dim">
+    <span className="whitespace-pre-line text-xs text-text-dim">
       {t('industry.jobBreakdown', { assets: formatCount(assets), jobs: formatCount(jobs) })}
     </span>
   );
