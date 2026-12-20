@@ -407,6 +407,18 @@ describe('listNavDestinations', () => {
     expect(hidden.some((entry) => entry.path === '/settings/display')).toBe(true);
   });
 
+  it("lists Settings' Discord section only for a Director", () => {
+    const listed = (canConfigureDiscord: boolean) =>
+      listNavDestinations({
+        locked: NO_LOCKS,
+        corpVisible: true,
+        corpCapabilities: { ...NO_CORP_VIEWS, canConfigureDiscord },
+        t,
+      }).some((entry) => entry.path === '/settings/discord');
+    expect(listed(true)).toBe(true);
+    expect(listed(false)).toBe(false);
+  });
+
   it('lists each path once', () => {
     const paths = all.map((entry) => entry.path);
     expect(new Set(paths).size).toBe(paths.length);

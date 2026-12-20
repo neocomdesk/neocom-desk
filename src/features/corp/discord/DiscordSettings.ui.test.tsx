@@ -8,9 +8,9 @@ import { MINUTE_MS } from '@/lib/age';
 import { DISCORD_POLL_MS } from './useDiscordInstall';
 import { setDiscordBackendOverride, type DiscordBackend } from './discordBackend';
 
-import { DiscordSettings as Section } from './DiscordSettings';
+import { DiscordSettings } from './DiscordSettings';
 
-const Discord = () => <Section characterId={7} corporationId={98000001} />;
+const Section = () => <DiscordSettings characterId={7} corporationId={98000001} />;
 
 const INSTALL: DiscordInstall = {
   guildId: '100000000000000001',
@@ -73,7 +73,7 @@ describe('DiscordSettings', () => {
     const fake = backend();
     const copied: string[] = [];
     configureClipboard(async (text) => void copied.push(text));
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('button', { name: 'Start connecting' }));
     expect(fake.start).toHaveBeenCalledWith(7, 98000001);
     expect(screen.getByText('/neocomdesk connect code:ABCD2345')).toBeInTheDocument();
@@ -95,7 +95,7 @@ describe('DiscordSettings', () => {
         pending: { code: 'WXYZ7890', expiresAt: Date.now() + 10 * MINUTE_MS },
       }),
     });
-    render(<Discord />);
+    render(<Section />);
     expect(await screen.findByText('/neocomdesk connect code:WXYZ7890')).toBeInTheDocument();
     expect(screen.getByText('The bot link shows with a new code.')).toBeInTheDocument();
     fake.get.mockResolvedValue({ install: INSTALL, pending: null });
@@ -112,7 +112,7 @@ describe('DiscordSettings', () => {
         pending: { code: 'WXYZ7890', expiresAt: Date.now() - 1 },
       }),
     });
-    render(<Discord />);
+    render(<Section />);
     expect(
       await screen.findByText('This code expired before the server was connected.')
     ).toBeInTheDocument();
@@ -123,7 +123,7 @@ describe('DiscordSettings', () => {
     const fake = backend({
       get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
     });
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Ore in moon pop posts' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(fake.save).toHaveBeenCalledWith(7, 98000001, { features: { popOre: true } });
@@ -134,7 +134,7 @@ describe('DiscordSettings', () => {
     backend({
       get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
     });
-    render(<Discord />);
+    render(<Section />);
     const officer = await screen.findByRole('combobox', { name: 'Officer channel' });
     expect(within(officer).getByText('#officers')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Corp member' })).toHaveTextContent('None');
@@ -149,7 +149,7 @@ describe('DiscordSettings', () => {
         .mockResolvedValue({ install: null, pending: null }),
       guild: vi.fn<DiscordBackend['guild']>().mockRejectedValue(removedError),
     });
-    render(<Discord />);
+    render(<Section />);
     expect(await screen.findByText(/The bot is no longer in Holding Corp/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Start connecting' })).toBeInTheDocument();
   });
@@ -159,7 +159,7 @@ describe('DiscordSettings', () => {
     const fake = backend({
       guild: vi.fn<DiscordBackend['guild']>().mockRejectedValue(removedError),
     });
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('button', { name: 'Start connecting' }));
     fake.get
       .mockResolvedValueOnce({ install: INSTALL, pending: null })
@@ -174,7 +174,7 @@ describe('DiscordSettings', () => {
   it('keeps the code on screen when one poll fails', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fake = backend();
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('button', { name: 'Start connecting' }));
     fake.get.mockRejectedValue(new Error('offline'));
     await act(async () => {
@@ -193,7 +193,7 @@ describe('DiscordSettings', () => {
         updatedAt: 2,
       }),
     });
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Ore in moon pop posts' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(fake.save).toHaveBeenCalled();
@@ -205,7 +205,7 @@ describe('DiscordSettings', () => {
     const fake = backend({
       get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
     });
-    render(<Discord />);
+    render(<Section />);
     await userEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     fake.get.mockResolvedValue({ install: null, pending: null });
     const dialog = await screen.findByRole('dialog');
