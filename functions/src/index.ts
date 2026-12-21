@@ -70,6 +70,8 @@ import {
   type OfficerRunDeps,
 } from './discordOfficerRun.js';
 import { purgeDiscordPosts } from './discordOfficerPost.js';
+import { postFleetOpToDiscord } from './discordFleetOpPost.js';
+import { runPopPosts } from './discordPopRun.js';
 import { postStructureAlertsToOfficers, runTimerReminders } from './discordStructureRun.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
@@ -519,6 +521,12 @@ export const dispatchProjections = onSchedule(
       logInfo('Discord kill feed finished', { ...feed });
     } catch (error) {
       logError('Discord kill feed failed', { error: String(error) });
+    }
+    try {
+      const pops = await runPopPosts(officerFeedDeps());
+      logInfo('Discord pop posts finished', { ...pops });
+    } catch (error) {
+      logError('Discord pop posts failed', { error: String(error) });
     }
     try {
       const reminders = await runTimerReminders(officerFeedDeps());
@@ -1465,9 +1473,11 @@ const releaseFleetGrant = (characterId: number) =>
 const fleetGroup = fleetActions({
   verifyToken: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
   releaseGrant: releaseFleetGrant,
+  discordPost: (opId, header, creatorCorporationId) =>
+    postFleetOpToDiscord(officerFeedDeps(), opId, header, creatorCorporationId),
 });
 export const fleetCall = onCall<unknown>(
-  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY] },
+  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS] },
   routed(fleetGroup)
 );
 

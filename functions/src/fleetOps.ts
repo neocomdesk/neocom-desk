@@ -167,6 +167,7 @@ function parseHeader(value: unknown): FleetOpHeader {
     fleetId: orNull(d.fleetId, (v) => positive(v, 'fleetId')),
     startedAt: orNull(d.startedAt, (v) => time(v, 'startedAt')),
     endedAt: orNull(d.endedAt, (v) => time(v, 'endedAt')),
+    discordSkip: d.discordSkip === true,
   };
 }
 

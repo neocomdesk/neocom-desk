@@ -90,7 +90,7 @@ const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.length > 0 ? v : undefined;
 const recordOf = (v: unknown): Data => (isPlainRecord(v) ? v : {});
 
-function extractionOf(d: DocumentSnapshot): PopExtraction | undefined {
+export function extractionOf(d: DocumentSnapshot): PopExtraction | undefined {
   const x = d.data() ?? {};
   const structureId = num(x.structureId);
   const moonId = num(x.moonId);
