@@ -36,7 +36,8 @@ export function postableCorporation(
   return header.audience.kind === 'alliance' ? creatorCorporationId : null;
 }
 
-type PostedOp = Pick<FleetOpHeader, 'name' | 'type' | 'startsAt' | 'formUp' | 'fits'>;
+type PostedOp = Pick<FleetOpHeader, 'name' | 'type' | 'startsAt' | 'formUp' | 'fits' | 'audience'>;
+const NAMES_TIMEOUT_MS = 3000;
 
 async function fleetOpFacts(
   deps: DiscordFeedDeps,
@@ -47,8 +48,12 @@ async function fleetOpFacts(
 ): Promise<FleetOpFacts> {
   const typeIds = [...new Set(op.fits.map((fit) => fit.shipTypeId))];
   const [names, settings] = await Promise.all([
-    esiNames(typeIds, deps.fetchImpl),
-    srpSettingsRef(deps.db, corporationId).get(),
+    esiNames(typeIds, deps.fetchImpl, NAMES_TIMEOUT_MS),
+    op.audience.kind === 'corp'
+      ? srpSettingsRef(deps.db, corporationId)
+          .get()
+          .catch(() => null)
+      : null,
   ]);
   return {
     opId,
@@ -59,7 +64,7 @@ async function fleetOpFacts(
     bossName,
     hulls: typeIds.flatMap((id) => names.get(id) ?? []),
     hullTypeId: typeIds[0] ?? null,
-    srp: settings.data()?.enabled === true,
+    srp: settings === null ? null : settings.data()?.enabled === true,
   };
 }
 

@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, beforeEach, expect, it, vi } from 'vitest';
 import { installRef } from './discordInstallStore.js';
 import { DISCORD_GUILDS } from './discordInstallTypes.js';
 import type { DiscordInstall } from './discordInstallModel.js';
@@ -225,6 +225,40 @@ emulatorSuite('Fleet Op posts', () => {
     expect(sent[0].body).toContain('"name":"Fits","value":"Bitumens"');
     expect(sent[0].body).toContain('"name":"SRP","value":"Yes"');
     expect(sent[0].body).toContain('types/621/render');
+  });
+
+  it('still posts when the name lookup and the SRP setting cannot be read', async () => {
+    await install(false, { fleetOps: OPS_CH });
+    const real = db.collection.bind(db);
+    const spy = vi.spyOn(db, 'collection').mockImplementation((path) => {
+      const collection = real(path);
+      if (path !== 'corps') return collection;
+      const unreadable = {
+        collection: (sub: string) =>
+          sub === 'srp'
+            ? { doc: () => ({ get: () => Promise.reject(new Error('unavailable')) }) }
+            : collection.doc(String(CORP)).collection(sub),
+      };
+      return { doc: () => unreadable } as unknown as ReturnType<typeof real>;
+    });
+    const broken = {
+      ...deps(),
+      fetchImpl: (async () => {
+        throw new Error('unavailable');
+      }) as typeof fetch,
+    };
+    const fit = {
+      id: 'f',
+      name: 'F',
+      shipTypeId: 621,
+      role: 'dps' as const,
+      wanted: null,
+      eft: '',
+    };
+    await postFleetOpToDiscord(broken, 'op5', header({ fits: [fit] }), null, 'Boss Pilot');
+    spy.mockRestore();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].body).not.toContain('"name":"Fits"');
   });
 
   it('adds no RSVP buttons to an op that takes no sign-ups', async () => {

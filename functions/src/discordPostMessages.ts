@@ -39,8 +39,9 @@ export interface PopFacts {
 export function popMessage(pop: PopFacts, appUrl: string): DiscordMessage {
   const moon = cleanName(pop.moon) || 'a moon';
   const ore = (pop.ore?.names ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
-  const value = ore.length > 0 ? (pop.ore?.valueIsk ?? null) : null;
-  const typeId = ore.length > 0 ? (pop.ore?.typeId ?? null) : null;
+  const listed = ore.length > 0 ? pop.ore : null;
+  const value = listed?.valueIsk ?? null;
+  const typeId = listed?.typeId ?? null;
   const at = pop.autoFractureAt;
   return {
     content: `Moon pop: ${moon} is ready to fracture.`,
@@ -69,7 +70,7 @@ export interface FleetOpFacts {
   bossName: string;
   hulls: readonly string[];
   hullTypeId: number | null;
-  srp: boolean;
+  srp: boolean | null;
 }
 
 function hullList(hulls: readonly string[]): string {
@@ -92,7 +93,7 @@ function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
       ['Form up', cleanName(op.formUp)],
       ['FC', cleanName(op.bossName)],
       ['Fits', hullList(op.hulls)],
-      ['SRP', op.srp ? 'Yes' : 'No'],
+      ['SRP', op.srp === null ? '' : op.srp ? 'Yes' : 'No'],
     ],
     thumbnail: op.hullTypeId === null ? null : typeImage(op.hullTypeId, 'render'),
   });
