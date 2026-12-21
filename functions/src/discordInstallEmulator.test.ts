@@ -29,6 +29,8 @@ const identities = new Map<number, CorpIdentity>();
 const calls: string[] = [];
 const logs: string[] = [];
 let failRest = false;
+let failGuild: number | null = null;
+let botGuilds: { id: string }[] = [];
 
 const deps = (): DiscordInstallDeps => ({
   db,
@@ -54,6 +56,11 @@ const deps = (): DiscordInstallDeps => ({
   rest: async (_app, method, path) => {
     calls.push(`${method} ${path}`);
     if (failRest) throw new DiscordApiError(path.startsWith('/users') ? 500 : 404, undefined, 'x');
+    if (path.startsWith('/users/@me/guilds?')) return botGuilds;
+    if (failGuild !== null && path.startsWith(`/guilds/${GUILD}/`)) {
+      throw new DiscordApiError(failGuild, 50001, 'Missing Access');
+    }
+    if (path === `/guilds/${GUILD}`) return { id: GUILD, name: 'Fetched Name' };
     if (path.endsWith('/channels')) {
       return [
         { id: '800000000000000001', name: 'officers', type: 0, position: 1 },
@@ -105,6 +112,8 @@ emulatorSuite('Discord install (emulator)', () => {
     calls.length = 0;
     logs.length = 0;
     failRest = false;
+    failGuild = null;
+    botGuilds = [];
     identities.clear();
     identities.set(DIRECTOR, { corporationId: CORP, ceoId: 1, roles: ['Director'] });
     identities.set(ACCOUNTANT, { corporationId: CORP, ceoId: 1, roles: ['Accountant'] });
@@ -282,7 +291,8 @@ emulatorSuite('Discord install (emulator)', () => {
 
   it('drops the install and frees the server when the bot is no longer in it', async () => {
     await connected();
-    failRest = true;
+    failGuild = 403;
+    botGuilds = [{ id: '900000000000000099' }];
     expect(await reason(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR)))).toBe(
       'bot-removed'
     );
@@ -296,6 +306,46 @@ emulatorSuite('Discord install (emulator)', () => {
     await removeDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
     expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
     expect(logs).toEqual(['Discord bot could not leave a server']);
+  });
+
+  it('keeps the install when the bot is still in the server but lacks a permission', async () => {
+    await connected();
+    failGuild = 403;
+    botGuilds = [{ id: GUILD }];
+    expect(await reason(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR)))).toBe(
+      'bot-lacks-permission'
+    );
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).exists).toBe(true);
+    expect(calls).toContain(`GET /users/@me/guilds?after=900000000000000000&limit=1`);
+  });
+
+  it('keeps the install on a 404 while the bot is still in the server', async () => {
+    await connected();
+    failGuild = 404;
+    botGuilds = [{ id: GUILD }];
+    await expect(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR))).rejects.toBeTruthy();
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).exists).toBe(true);
+  });
+
+  it('keeps the install when Discord cannot say whether the bot is still there', async () => {
+    await connected();
+    failGuild = 404;
+    failRest = false;
+    botGuilds = null as unknown as { id: string }[];
+    await expect(listDiscordGuild(deps(), who(DIRECTOR), call(DIRECTOR))).rejects.toBeTruthy();
+    expect((await db.collection('discordGuilds').doc(GUILD).get()).exists).toBe(true);
+  });
+
+  it('reads the server name on the first settings load after connecting', async () => {
+    await connected();
+    const view = await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect(view.install?.guildName).toBe('Fetched Name');
+    expect((await db.doc(`corps/${CORP}/discord/install`).get()).get('guildName')).toBe(
+      'Fetched Name'
+    );
+    calls.length = 0;
+    await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect(calls).not.toContain(`GET /guilds/${GUILD}`);
   });
 
   it('records the server name for the Director to see', async () => {

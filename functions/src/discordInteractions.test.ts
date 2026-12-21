@@ -4,6 +4,8 @@ import {
   InteractionType,
   ResponseType,
   answerInteraction,
+  deferReply,
+  ephemeralReply,
   type InteractionHandlers,
 } from './discordInteractions.js';
 
@@ -116,9 +118,100 @@ describe('answerInteraction', () => {
     };
     const command = { type: InteractionType.Command, application_id: '111', data: { name: 'tax' } };
     const onError = vi.fn();
-    const res = await answerInteraction(request(command), [APP], handlers, onError);
+    const res = await answerInteraction(request(command), [APP], handlers, { onError });
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ data: { flags: 64 } });
     expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('acknowledges a slow answer first, then edits it in, before finishing the request', async () => {
+    const sent: { method: string; path: string; body?: unknown }[] = [];
+    const rest = vi.fn(async (_app: unknown, method: string, path: string, body?: unknown) => {
+      sent.push({ method, path, body });
+      return null;
+    });
+    const handlers: InteractionHandlers = {
+      commands: { tax: async () => deferReply(async () => ephemeralReply('you owe nothing')) },
+    };
+    const command = {
+      type: InteractionType.Command,
+      id: '222',
+      token: 'tok',
+      application_id: '111',
+      data: { name: 'tax' },
+    };
+    const res = await answerInteraction(request(command), [APP], handlers, { rest });
+    expect(res).toEqual({ status: 202, body: null });
+    expect(sent).toEqual([
+      {
+        method: 'POST',
+        path: '/interactions/222/tok/callback',
+        body: { type: ResponseType.DeferredMessage, data: { flags: 64 } },
+      },
+      {
+        method: 'PATCH',
+        path: '/webhooks/111/tok/messages/@original',
+        body: { content: 'you owe nothing', allowed_mentions: { parse: [] } },
+      },
+    ]);
+  });
+
+  it('edits in the error line when the slow part fails', async () => {
+    const bodies: unknown[] = [];
+    const rest = async (_app: unknown, _method: string, _path: string, body?: unknown) => {
+      bodies.push(body);
+      return null;
+    };
+    const onError = vi.fn();
+    const handlers: InteractionHandlers = {
+      commands: {
+        tax: async () =>
+          deferReply(async () => {
+            throw new Error('boom');
+          }),
+      },
+    };
+    const command = {
+      type: InteractionType.Command,
+      id: '222',
+      token: 'tok',
+      application_id: '111',
+      data: { name: 'tax' },
+    };
+    await answerInteraction(request(command), [APP], handlers, { rest, onError });
+    expect(bodies[1]).toMatchObject({ content: expect.stringContaining('Something went wrong') });
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('answers inline when acknowledging through the callback fails', async () => {
+    const onError = vi.fn();
+    const rest = async (_app: unknown, method: string) => {
+      if (method === 'POST') throw new Error('down');
+      return null;
+    };
+    const handlers: InteractionHandlers = {
+      commands: { tax: async () => deferReply(async () => ephemeralReply('inline')) },
+    };
+    const command = {
+      type: InteractionType.Command,
+      id: '222',
+      token: 'tok',
+      application_id: '111',
+      data: { name: 'tax' },
+    };
+    const res = await answerInteraction(request(command), [APP], handlers, { rest, onError });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ data: { content: 'inline' } });
+    expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('answers inline when it cannot acknowledge first', async () => {
+    const handlers: InteractionHandlers = {
+      commands: { tax: async () => deferReply(async () => ephemeralReply('inline')) },
+    };
+    const command = { type: InteractionType.Command, application_id: '111', data: { name: 'tax' } };
+    expect((await answerInteraction(request(command), [APP], handlers)).body).toMatchObject({
+      data: { content: 'inline' },
+    });
   });
 });

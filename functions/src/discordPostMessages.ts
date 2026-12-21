@@ -89,7 +89,7 @@ export interface DigestFacts {
   memberCount: number | null;
   lateTax: { members: number; days: number } | null;
   srp: { pending: number; approved: number } | null;
-  fuelStructures: number;
+  fuelStructures: number | null;
   ops: { count: number; pilots: number };
 }
 
@@ -113,7 +113,9 @@ export function digestMessage(facts: DigestFacts, appUrl: string): string {
       : [
           `Open SRP claims: ${srp.pending} to review, ${srp.approved} approved and unpaid. ${appUrl}/corp/srp/queue`,
         ]),
-    `Fuel: ${plural(fuelStructures, 'structure', 'structures')} reported low or out this week. ${appUrl}/corp/structures`,
+    fuelStructures === null
+      ? `Fuel: not tracked. Pick a structures channel to track it. ${appUrl}/settings/discord`
+      : `Fuel: ${plural(fuelStructures, 'structure', 'structures')} reported low or out this week. ${appUrl}/corp/structures`,
     `Fleet Ops this week: ${plural(ops.count, 'op', 'ops')}, ${plural(ops.pilots, 'pilot', 'pilots')}. ${appUrl}/fleets/stats`,
   ].join('\n');
 }

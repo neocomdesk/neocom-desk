@@ -104,10 +104,20 @@ export function applyDiscordInstallPatch(
   patch: DiscordInstallPatch,
   now: number
 ): DiscordInstall {
+  const roles = mergeMap(install.roles, patch.roles);
+  const roleIds = Object.values(roles);
+  if (new Set(roleIds).size !== roleIds.length) {
+    throw new HttpsError('invalid-argument', 'One Discord role can hold only one setting', {
+      reason: 'duplicate-role',
+    });
+  }
+  const { vettingInviteCode, ...rest } = install;
+  const reopened = patch.features?.vettingInvite === true && !install.features.vettingInvite;
   return {
-    ...install,
+    ...rest,
+    ...(vettingInviteCode !== undefined && !reopened ? { vettingInviteCode } : {}),
     channels: mergeMap(install.channels, patch.channels),
-    roles: mergeMap(install.roles, patch.roles),
+    roles,
     features: { ...install.features, ...patch.features },
     updatedAt: now,
   };

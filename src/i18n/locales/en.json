@@ -18004,6 +18004,8 @@
       "errors": {
         "already-installed": "A Discord server is already connected. Reload to see it.",
         "bot-removed": "The bot is no longer in the server, so its settings were removed.",
+        "bot-lacks-permission": "The bot cannot see the server's channels and roles. Give its role the View Channels and Manage Roles permissions, then try again.",
+        "duplicate-role": "Each role can be picked for one setting only. Pick a different role.",
         "no-install": "No Discord server is connected any more. Reload to start again.",
         "not-in-server": "That channel or role is no longer in the server. Pick another.",
         "role-required": "This needs the Director role.",

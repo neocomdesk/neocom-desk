@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { DiscordApp } from './discordApps.js';
 import { canManageGuild, installForGuild, type DiscordInstallDeps } from './discordInstallStore.js';
-import { ephemeralReply, type InteractionHandler } from './discordInteractions.js';
+import { deferReply, ephemeralReply, type InteractionHandler } from './discordInteractions.js';
 import { cutToCharacters, discordNick } from './discordLinkRoles.js';
 import {
   DISCORD_LINK_TTL_MS,
@@ -65,26 +65,28 @@ export function postLinkButtonHandler(deps: {
       return ephemeralReply('You need the Manage Server permission to post the Link button.');
     }
     if (!(await connected(deps.db, guildId, app))) return ephemeralReply(NOT_CONNECTED);
-    try {
-      await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
-        content:
-          'Link your EVE Character to get your corporation role and your Character name here.',
-        allowed_mentions: { parse: [] },
-        components: [
-          {
-            type: 1,
-            components: [{ type: 2, style: 1, label: BUTTON_LABEL, custom_id: LINK_BUTTON_ID }],
-          },
-        ],
-      });
-    } catch (err) {
-      if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
-        return ephemeralReply(
-          'I cannot post in this channel. Let me send messages here and try again.'
-        );
+    return deferReply(async () => {
+      try {
+        await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
+          content:
+            'Link your EVE Character to get your corporation role and your Character name here.',
+          allowed_mentions: { parse: [] },
+          components: [
+            {
+              type: 1,
+              components: [{ type: 2, style: 1, label: BUTTON_LABEL, custom_id: LINK_BUTTON_ID }],
+            },
+          ],
+        });
+      } catch (err) {
+        if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
+          return ephemeralReply(
+            'I cannot post in this channel. Let me send messages here and try again.'
+          );
+        }
+        throw err;
       }
-      throw err;
-    }
-    return ephemeralReply('Posted. Pin it so new members find it.');
+      return ephemeralReply('Posted. Pin it so new members find it.');
+    });
   };
 }

@@ -8,8 +8,9 @@ import { DISCORD_LINKS } from './discordInstallTypes.js';
 import { cleanName, formatIsk, postBody } from './discordFormat.js';
 import type { OfficerPostDeps } from './discordOfficerPost.js';
 import { DiscordApiError } from './discordRest.js';
-import { isFiniteNumber, isPlainRecord } from './guards.js';
-import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
+import { isPlainRecord } from './guards.js';
+import { linkIsCurrent, provenGroup, type DiscordLink } from './discordLinkStore.js';
+import { PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const DMS_PER_RUN = 40;
@@ -51,36 +52,19 @@ export function pickRecipient(links: readonly LinkRow[], kind: DmKind): string |
 }
 
 async function playerGroup(db: Firestore, characterIds: readonly number[]): Promise<number[]> {
-  const ids = [...new Set(characterIds)];
-  if (ids.length === 0) return [];
-  const links = await db.getAll(
-    ...ids.map((id) => db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(id)))
+  const groups = await Promise.all(
+    [...new Set(characterIds)].map((id) => provenGroup(db, id, null))
   );
-  const playerIds = [
-    ...new Set(
-      links
-        .map((snap) => snap.data()?.playerId)
-        .filter((id): id is string => typeof id === 'string' && id.length > 0)
-    ),
-  ];
-  if (playerIds.length === 0) return ids;
-  const players = await db.getAll(
-    ...playerIds.map((id) => db.collection(PLAYERS_COLLECTION).doc(id))
-  );
-  const group = new Set(ids);
-  for (const snap of players) {
-    const more = snap.data()?.characterIds;
-    if (Array.isArray(more)) more.filter(isFiniteNumber).forEach((id) => group.add(id));
-  }
-  return [...group];
+  return [...new Set(groups.flat())];
 }
 
 async function linksFor(
   db: Firestore,
   guildId: string,
+  named: readonly number[],
   characterIds: readonly number[]
 ): Promise<LinkRow[]> {
-  const rows: LinkRow[] = [];
+  const links: (DiscordLink & { ownerHash: string })[] = [];
   for (const part of chunk(characterIds, IN_QUERY_LIMIT)) {
     const found = await db
       .collection(DISCORD_LINKS)
@@ -88,12 +72,25 @@ async function linksFor(
       .where('characterId', 'in', part)
       .get();
     for (const doc of found.docs) {
-      const data = doc.data();
-      if (typeof data.discordUserId === 'string')
-        rows.push({ discordUserId: data.discordUserId, dmOff: dmOffOf(data.dmOff) });
+      const link = doc.data() as DiscordLink;
+      if (typeof link.discordUserId === 'string' && linkIsCurrent(link)) links.push(link);
     }
   }
-  return rows;
+  const alts = links.filter((link) => !named.includes(link.characterId));
+  const owners = new Map<number, unknown>();
+  if (alts.length > 0) {
+    const snaps = await db.getAll(
+      ...alts.map((link) =>
+        db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(link.characterId))
+      )
+    );
+    snaps.forEach((snap) => owners.set(Number(snap.id), snap.get('ownerHash')));
+  }
+  return links
+    .filter(
+      (link) => named.includes(link.characterId) || owners.get(link.characterId) === link.ownerHash
+    )
+    .map((link) => ({ discordUserId: link.discordUserId, dmOff: dmOffOf(link.dmOff) }));
 }
 
 async function claim(db: Firestore, id: string): Promise<QueuedDm | null> {
@@ -117,7 +114,7 @@ async function deliver(
   if (!install || !app) return 'not-linked';
   const group = await playerGroup(deps.db, queued.characterIds);
   const recipient = pickRecipient(
-    await linksFor(deps.db, install.guildId, group),
+    await linksFor(deps.db, install.guildId, queued.characterIds, group),
     queued.message.kind
   );
   if (recipient === null) return 'not-linked';

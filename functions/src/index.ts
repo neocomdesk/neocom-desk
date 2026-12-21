@@ -49,6 +49,7 @@ import {
   linkDiscordAccount,
   listDiscordLinks,
   listMyDiscordLinks,
+  noteDiscordOwner,
   parseDiscordDmOffInput,
   parseDiscordLinkInput,
   previewDiscordLink,
@@ -447,11 +448,18 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
       }
     );
 
-    await noteCharacterOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
-      logError('Corp Tax Book owner check failed', {
-        error: err instanceof Error ? err.message : err,
-      })
-    );
+    await Promise.all([
+      noteCharacterOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
+        logError('Corp Tax Book owner check failed', {
+          error: err instanceof Error ? err.message : err,
+        })
+      ),
+      noteDiscordOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
+        logError('Discord Link owner check failed', {
+          error: err instanceof Error ? err.message : err,
+        })
+      ),
+    ]);
     const uid = uidForCharacter(claims.characterId);
     const token = await getAuth().createCustomToken(uid, { ownerHash: claims.ownerHash });
     return { token, uid, ownerHash: claims.ownerHash };
@@ -1835,7 +1843,7 @@ export const discordInteractions = onRequest(
       {
         commands: {
           [COMMAND_NAME]: neocomdeskCommandHandler({
-            [CONNECT]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
+            [CONNECT]: connectCommandHandler(firestore(), Date.now),
             [POST_LINK_BUTTON]: postLinkButtonHandler({ db: firestore(), rest: discordRequest }),
           }),
           ...memberCommandHandlers({ db: firestore(), now: Date.now }),
@@ -1849,9 +1857,13 @@ export const discordInteractions = onRequest(
           [RSVP_BUTTON_ID]: rsvpButtonHandler({ db: firestore(), now: Date.now }),
         },
       },
-      (err) => logError('discord interaction failed', err)
+      {
+        onError: (err) => logError('discord interaction failed', err),
+        rest: discordRequest,
+      }
     );
-    response.status(answer.status).json(answer.body);
+    if (answer.body === null) response.status(answer.status).end();
+    else response.status(answer.status).json(answer.body);
   }
 );
 

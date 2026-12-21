@@ -11,7 +11,7 @@ _Recorded 2026-12-20._
 - **Fuel and structure alerts are relayed from an officer's opted-in Alerts**, deduplicated when several officers relay the same one.
 - **Setup needs both a Discord server admin and a Director of the corporation.**
 - **Build order:** link and roles; officer feed (applications, SRP, structures); moon pop and Fleet Op posts; tax DMs; then commands and a weekly officer digest.
-- **Any proven Character in the corporation keeps the corp member role;** the display name is the main's. Linking alts is optional.
+- **Any proven Character in the corporation keeps the corp member role;** the display name is the linked Character's (see 20261220-222535). Linking alts is optional.
 - **Leaving the corporation swaps the role within about an hour** and tells the officer channel. The bot never kicks anyone.
 - **The role for linked outsiders is "Public",** mapped to whatever role the server uses. "Visitor" and "Guest" already mean other things in the glossary.
 - **Corp officers see which Discord account is which pilot; a pilot can unlink at any time,** losing the corp role. Officers never see alts the pilot has not shared with the corporation.

@@ -4,6 +4,7 @@ import { activeBook, bookRef, liveRunningAccountFor, overdueDaysOf } from './cor
 import { RUNNING_ACCOUNTS } from './corpTaxBookVersionKeys.js';
 import type { FleetOpPostDeps } from './discordFleetOpPost.js';
 import { linksOfGuild } from './discordInstallStore.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 import {
   DISCORD_POSTS,
   forEachFeedCorporation,
@@ -91,7 +92,7 @@ async function fuelStructures(db: Firestore, corporationId: number, now: number)
 }
 
 async function weekOps(db: Firestore, corporationId: number, now: number) {
-  const ended = (await corporationOps(db, corporationId, now)).filter((op) => {
+  const ended = (await corporationOps(db, corporationId, now - WEEK_MS)).filter((op) => {
     const endedAt = opEndedAt(op, now);
     return endedAt !== null && endedAt >= now - WEEK_MS;
   });
@@ -102,15 +103,16 @@ async function weekOps(db: Firestore, corporationId: number, now: number) {
 export async function digestFacts(
   deps: DigestDeps,
   corporationId: number,
-  guildId: string
+  install: Pick<DiscordInstall, 'guildId' | 'channels'>
 ): Promise<DigestFacts> {
+  const guildId = install.guildId;
   const now = deps.now();
   const [links, memberCount, late, srp, fuel, ops] = await Promise.all([
     linksOfGuild(deps.db, guildId).where('role', '==', 'corpMember').count().get(),
     corporationMemberCount(corporationId, deps.fetchImpl),
     lateTax(deps.db, corporationId, now),
     openSrp(deps.db, corporationId),
-    fuelStructures(deps.db, corporationId, now),
+    install.channels.structures ? fuelStructures(deps.db, corporationId, now) : null,
     weekOps(deps.db, corporationId, now),
   ]);
   return {
@@ -136,7 +138,7 @@ export async function runWeeklyDigest(
     'Discord weekly digest failed for a corporation',
     async (corporationId, target) => {
       if (await wasPosted(deps, corporationId, key)) return;
-      const facts = await digestFacts(deps, corporationId, target.install.guildId);
+      const facts = await digestFacts(deps, corporationId, target.install);
       const outcome = await postOnce(
         deps,
         corporationId,

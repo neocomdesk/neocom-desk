@@ -53,6 +53,11 @@ export function formToPatch(
   return patch;
 }
 
+export function hasDuplicateRoles(form: DiscordSettingsForm): boolean {
+  const ids = Object.values(form.roles).filter((id): id is string => id !== null);
+  return new Set(ids).size !== ids.length;
+}
+
 export const formIsDirty = (form: DiscordSettingsForm, install: DiscordInstall): boolean =>
   Object.keys(formToPatch(form, install)).length > 0;
 
