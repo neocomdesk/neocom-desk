@@ -3,6 +3,11 @@ import { afterAll, beforeEach, expect, it } from 'vitest';
 import type { Caller } from './actorAuth.js';
 import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
+import {
+  connectCommandHandler,
+  disconnectButtonHandler,
+  disconnectCommandHandler,
+} from './discordCommands.js';
 import { connectDiscordGuild, disconnectDiscordGuild } from './discordInstallStore.js';
 import {
   DISCORD_CLAIM_TTL_MS,
@@ -80,6 +85,7 @@ const deps = (): DiscordInstallDeps => ({
 
 const DIRECTOR = 2;
 const ACCOUNTANT = 3;
+const OTHER_DIRECTOR = 4;
 const who = (id: number): Caller => ({ uid: `char:${id}`, ownerHash: `h${id}` });
 const call = (id: number, corporationId = CORP) =>
   parseBookCall({ corporationId, accessToken: `tok-${id}` });
@@ -92,6 +98,17 @@ async function reason(promise: Promise<unknown>): Promise<string> {
     return String(((err as HttpsError).details as { reason?: string } | undefined)?.reason);
   }
   throw new Error('expected the call to fail');
+}
+
+async function otherCode() {
+  identities.set(OTHER_DIRECTOR, { corporationId: OTHER_CORP, ceoId: 1, roles: ['Director'] });
+  const started = await startDiscordInstall(
+    deps(),
+    who(OTHER_DIRECTOR),
+    call(OTHER_DIRECTOR, OTHER_CORP),
+    APP.id
+  );
+  return started.code;
 }
 
 async function connected() {
@@ -119,12 +136,47 @@ emulatorSuite('Discord install (emulator)', () => {
     identities.set(ACCOUNTANT, { corporationId: CORP, ceoId: 1, roles: ['Accountant'] });
   });
 
-  it('disconnects from the server side, so the server can be connected again', async () => {
+  it('disconnects from Discord through the button on the refused connect', async () => {
     await connected();
-    expect(await disconnectDiscordGuild(db, GUILD, 'other-app')).toBe(false);
-    expect(await disconnectDiscordGuild(db, GUILD, APP.id)).toBe(true);
+    const press = (custom_id?: string) => ({
+      type: 3,
+      application_id: APP.id,
+      guild_id: GUILD,
+      member: { permissions: '32', user: { id: USER } },
+      data: custom_id
+        ? { custom_id }
+        : { name: 'neocomdesk', options: [{ name: 'connect', options: [] as never[] }] },
+    });
+    const offer = await disconnectCommandHandler(db)(press(), APP);
+    expect(offer.data).toMatchObject({
+      components: [{ components: [{ custom_id: `disconnect:${CORP}` }] }],
+    });
+    const refused = await connectCommandHandler(db, () => now)(
+      {
+        ...press(),
+        data: {
+          name: 'neocomdesk',
+          options: [{ name: 'connect', options: [{ name: 'code', value: await otherCode() }] }],
+        },
+      },
+      APP
+    );
+    expect(refused.data).toMatchObject({
+      components: [{ components: [{ custom_id: `disconnect:${CORP}` }] }],
+    });
+    const stale = await disconnectButtonHandler(db)(press(`disconnect:${OTHER_CORP}`), APP);
+    expect(String(stale.data?.content)).toContain('already gone');
+    const done = await disconnectButtonHandler(db)(press(`disconnect:${CORP}`), APP);
+    expect(String(done.data?.content)).toContain('Disconnected');
     expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
-    expect(await disconnectDiscordGuild(db, GUILD, APP.id)).toBe(false);
+    await connected();
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).not.toBeNull();
+  });
+
+  it('frees a server whose Install is already gone', async () => {
+    await connected();
+    await db.doc(`corps/${CORP}/discord/install`).delete();
+    expect(await disconnectDiscordGuild(db, GUILD, CORP)).toBe(true);
     await connected();
     expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).not.toBeNull();
   });

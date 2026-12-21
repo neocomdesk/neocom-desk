@@ -3,7 +3,6 @@ import type { Firestore } from 'firebase-admin/firestore';
 import {
   COMMAND_NAME,
   DISCONNECT,
-  DISCONNECT_BUTTON_ID,
   DISCORD_COMMANDS,
   POST_LINK_BUTTON,
   connectCommandHandler,
@@ -77,16 +76,9 @@ describe('connect command', () => {
 describe('disconnect command', () => {
   const stranger = { member: { permissions: '0', user: { id: '7' } } };
 
-  it('asks to confirm with a button before anything changes', async () => {
-    const res = await disconnectCommandHandler()(interaction(), APP);
-    expect(res.data).toMatchObject({
-      flags: 64,
-      components: [{ components: [{ custom_id: DISCONNECT_BUTTON_ID }] }],
-    });
-  });
-
   it('refuses a caller without Manage Server on the command and on the button', async () => {
-    for (const handle of [disconnectCommandHandler(), disconnectButtonHandler({} as Firestore)]) {
+    const db = {} as Firestore;
+    for (const handle of [disconnectCommandHandler(db), disconnectButtonHandler(db)]) {
       const res = await handle(interaction(stranger), APP);
       expect(String(res.data?.content)).toContain('Manage Server');
       expect(res.data).not.toHaveProperty('components');
