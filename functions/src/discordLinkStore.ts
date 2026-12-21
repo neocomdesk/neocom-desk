@@ -271,7 +271,8 @@ export async function linkDiscordAccount(
       app,
       install,
       `I could not ${missed} <@${payload.discordUserId}>, linked to ${name}. ` +
-        'Move my role above theirs in Server Settings, then ask them to link again.'
+        'Move my role above theirs in Server Settings, then ask them to link again.' +
+        (renamed === 'denied' ? ' Discord never lets a bot rename the server owner.' : '')
     );
   }
   const apply =

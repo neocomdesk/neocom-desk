@@ -26,23 +26,15 @@ export function claimMessage(claim: ClaimSummary, killmailId: number, appUrl: st
   return `New SRP claim: ${cleanName(claim.pilot) || 'a pilot'} lost ${cleanName(claim.ship)} (${formatIsk(claim.amount)}). Review: ${appUrl}/corp/srp?claim=${killmailId}`;
 }
 
-export interface KillSummary {
-  killmailId: number;
-  side: 'kill' | 'loss';
+export interface LossSummary extends ZkillRef {
   pilot: string;
   ship: string;
   system: string;
-  value: number | null;
 }
 
-export function killMessage(kill: KillSummary, appUrl: string): string {
-  const pilot = cleanName(kill.pilot) || 'Unknown';
-  const where = cleanName(kill.system);
-  const zkb = `https://zkillboard.com/kill/${kill.killmailId}/`;
-  if (kill.side === 'loss') {
-    return `Loss: ${pilot} lost ${cleanName(kill.ship)} in ${where} (${formatIsk(kill.value)}). ${zkb} File SRP: ${appUrl}/corp/srp`;
-  }
-  return `Kill: ${pilot} lost ${cleanName(kill.ship)} in ${where} (${formatIsk(kill.value)}). ${zkb}`;
+export function lossMessage(loss: LossSummary, appUrl: string): string {
+  const pilot = cleanName(loss.pilot) || 'Unknown';
+  return `Loss: ${pilot} lost ${cleanName(loss.ship)} in ${cleanName(loss.system)} (${formatIsk(loss.value)}). ${appUrl}/?info=killmail-${loss.killmailId}-${loss.hash}`;
 }
 
 export interface CorpApplication {
@@ -135,21 +127,16 @@ export function killmailFacts(body: unknown): KillmailFacts | null {
   };
 }
 
-export function killSummary(
-  killmailId: number,
-  corporationId: number,
+export function lossSummary(
+  ref: ZkillRef,
   facts: KillmailFacts,
-  value: number | null,
   names: ReadonlyMap<number, string>
-): KillSummary {
-  const side = facts.victimCorporationId === corporationId ? 'loss' : 'kill';
+): LossSummary {
   const pilotId = facts.victimCharacterId;
   return {
-    killmailId,
-    side,
+    ...ref,
     pilot: (pilotId !== null ? names.get(pilotId) : undefined) ?? 'Unknown',
     ship: (facts.shipTypeId !== null ? names.get(facts.shipTypeId) : undefined) ?? 'a ship',
     system: (facts.systemId !== null ? names.get(facts.systemId) : undefined) ?? 'space',
-    value,
   };
 }
