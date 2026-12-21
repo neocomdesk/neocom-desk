@@ -9,6 +9,7 @@ import {
   MANAGE_GUILD,
   canManageGuild,
   connectDiscordGuild,
+  disconnectDiscordGuild,
   type ConnectResult,
 } from './discordInstallStore.js';
 import {
@@ -31,6 +32,8 @@ import type { Firestore } from 'firebase-admin/firestore';
 export const COMMAND_NAME = 'neocomdesk';
 export const CONNECT = 'connect';
 export const POST_LINK_BUTTON = 'post-link-button';
+export const DISCONNECT = 'disconnect';
+export const DISCONNECT_BUTTON_ID = 'disconnect';
 
 const memberCommand = (name: string, description: string) =>
   ({ name, description, type: 1, dm_permission: false }) as const;
@@ -62,6 +65,11 @@ export const DISCORD_COMMANDS = [
         name: POST_LINK_BUTTON,
         description: 'Post the Link your character button in this channel',
       },
+      {
+        type: 1,
+        name: DISCONNECT,
+        description: 'Disconnect this server from its corporation',
+      },
     ],
   },
   memberCommand(TAX_COMMAND, 'What you owe in moon tax'),
@@ -71,6 +79,18 @@ export const DISCORD_COMMANDS = [
 ] as const;
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
+
+const NEEDS_MANAGE = 'You need the Manage Server permission to disconnect this server.';
+
+const offerDisconnect = (content: string): InteractionResponse =>
+  ephemeralReply(`${content} Disconnecting unlinks every member from this server.`, {
+    components: [
+      {
+        type: 1,
+        components: [{ type: 2, style: 4, label: 'Disconnect', custom_id: DISCONNECT_BUTTON_ID }],
+      },
+    ],
+  });
 
 const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, string> = {
   'bad-code': 'That code is not right. Copy it again from Neocom Desk.',
@@ -102,7 +122,31 @@ export function connectCommandHandler(db: Firestore, now: () => number): Interac
     if (result.status === 'connected') {
       return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
     }
-    return reply(CONNECT_REPLIES[result.status]);
+    const refusal = CONNECT_REPLIES[result.status];
+    return result.status === 'guild-taken'
+      ? offerDisconnect(`${refusal} Disconnect it, then run connect again.`)
+      : reply(refusal);
+  };
+}
+
+export function disconnectCommandHandler(): InteractionHandler {
+  return async (interaction) =>
+    canManageGuild(interaction.member?.permissions)
+      ? offerDisconnect('Disconnect this server from its corporation?')
+      : reply(NEEDS_MANAGE);
+}
+
+export function disconnectButtonHandler(db: Firestore): InteractionHandler {
+  return async (interaction, app) => {
+    if (!canManageGuild(interaction.member?.permissions)) return reply(NEEDS_MANAGE);
+    const done =
+      interaction.guild_id !== undefined &&
+      (await disconnectDiscordGuild(db, interaction.guild_id, app.id));
+    return reply(
+      done
+        ? 'Disconnected. Start connecting in Neocom Desk to connect a corporation.'
+        : 'This server is not connected.'
+    );
   };
 }
 
@@ -128,12 +172,14 @@ export function discordInteractionHandlers(deps: DiscordInteractionDeps): Intera
       [COMMAND_NAME]: neocomdeskCommandHandler({
         [CONNECT]: connectCommandHandler(deps.db, deps.now),
         [POST_LINK_BUTTON]: postLinkButtonHandler(deps),
+        [DISCONNECT]: disconnectCommandHandler(),
       }),
       ...memberCommandHandlers(deps),
     },
     components: {
       [LINK_BUTTON_ID]: linkButtonHandler(deps),
       [RSVP_BUTTON_ID]: rsvpButtonHandler(deps),
+      [DISCONNECT_BUTTON_ID]: disconnectButtonHandler(deps.db),
     },
   };
 }

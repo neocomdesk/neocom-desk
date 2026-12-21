@@ -3,7 +3,7 @@ import { afterAll, beforeEach, expect, it } from 'vitest';
 import type { Caller } from './actorAuth.js';
 import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
-import { connectDiscordGuild } from './discordInstallStore.js';
+import { connectDiscordGuild, disconnectDiscordGuild } from './discordInstallStore.js';
 import {
   DISCORD_CLAIM_TTL_MS,
   getDiscordInstall,
@@ -117,6 +117,16 @@ emulatorSuite('Discord install (emulator)', () => {
     identities.clear();
     identities.set(DIRECTOR, { corporationId: CORP, ceoId: 1, roles: ['Director'] });
     identities.set(ACCOUNTANT, { corporationId: CORP, ceoId: 1, roles: ['Accountant'] });
+  });
+
+  it('disconnects from the server side, so the server can be connected again', async () => {
+    await connected();
+    expect(await disconnectDiscordGuild(db, GUILD, 'other-app')).toBe(false);
+    expect(await disconnectDiscordGuild(db, GUILD, APP.id)).toBe(true);
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).toBeNull();
+    expect(await disconnectDiscordGuild(db, GUILD, APP.id)).toBe(false);
+    await connected();
+    expect((await getDiscordInstall(deps(), who(DIRECTOR), call(DIRECTOR))).install).not.toBeNull();
   });
 
   it('starts only for a Director and for a known application', async () => {

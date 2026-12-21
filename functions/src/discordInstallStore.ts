@@ -355,6 +355,17 @@ async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void
   await batch.commit();
 }
 
+export async function disconnectDiscordGuild(
+  db: Firestore,
+  guildId: string,
+  applicationId: string
+): Promise<boolean> {
+  const install = await installOfGuild(db, guildId, applicationId);
+  if (!install) return false;
+  await dropInstall(db, install);
+  return true;
+}
+
 export async function botInGuild(
   deps: Pick<DiscordInstallDeps, 'rest' | 'log'>,
   app: DiscordApp,
