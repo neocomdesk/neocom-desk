@@ -45,15 +45,17 @@ export function popMessage(pop: PopFacts, appUrl: string): DiscordMessage {
   const typeId = listed?.typeId ?? null;
   const at = pop.autoFractureAt;
   return {
-    content: `Moon pop: ${moon} is ready to fracture.`,
+    content: 'Moon pop ready to fracture',
     embeds: [
       discordEmbed({
         title: moon,
         url: `${appUrl}/corp/moons`,
         color: EMBED_COLORS.pop,
+        description: Number.isFinite(at)
+          ? `**Ready to fracture** \u00b7 breaks up by itself ${fullTime(at, 'f')}`
+          : '**Ready to fracture**',
         fields: [
-          ['Breaks up by itself', Number.isFinite(at) ? fullTime(at, 'f') : ''],
-          ['Ore', ore.join(', ')],
+          ['Ore', ore.join(', '), false],
           ['Estimated value', value === null ? '' : `${formatIsk(value)} (Jita sell)`],
         ],
         thumbnail: typeId === null ? null : typeImage(typeId, 'icon'),

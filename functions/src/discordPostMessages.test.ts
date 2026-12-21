@@ -29,12 +29,13 @@ describe('popMessage', () => {
   it('titles the card with the moon and links the schedule from the card only', () => {
     const message = popMessage({ moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null }, URL);
     const { embed, fields } = shown(message);
-    expect(message.content).toBe('Moon pop: Efa IV - Moon 2 is ready to fracture.');
+    expect(message.content).toBe('Moon pop ready to fracture');
     expect(embed.title).toBe('Efa IV - Moon 2');
     expect(embed.url).toBe(`${URL}/corp/moons`);
-    expect(fields).toEqual({
-      'Breaks up by itself': `<t:${DECAY / 1000}:f> (<t:${DECAY / 1000}:R>)`,
-    });
+    expect(embed.description).toBe(
+      `**Ready to fracture** · breaks up by itself <t:${DECAY / 1000}:f> (<t:${DECAY / 1000}:R>)`
+    );
+    expect(fields).toEqual({});
     expect(embed.thumbnail).toBeUndefined();
   });
 

@@ -82,12 +82,8 @@ describe('claims', () => {
           title: 'SRP claim: Drake',
           url: 'https://neocomdesk.com/corp/srp?claim=77',
           color: expect.any(Number),
-          fields: [
-            { name: 'Pilot', value: 'P', inline: true },
-            { name: 'Ship', value: 'Drake', inline: true },
-            { name: 'Amount', value: '30.0M ISK', inline: true },
-            { name: 'System', value: 'Efa', inline: true },
-          ],
+          description: '**30.0M ISK** · P',
+          fields: [{ name: 'System', value: 'Efa', inline: true }],
           thumbnail: { url: 'https://images.evetech.net/types/24698/render?size=128' },
         },
       ],
@@ -96,8 +92,8 @@ describe('claims', () => {
 
   it('leaves out a system it could not name and says unpriced', () => {
     const [embed] = claimMessage({ ...claim, system: null, amount: null }, 1, APP_URL).embeds;
-    expect(embed.fields.map((f) => f.name)).toEqual(['Pilot', 'Ship', 'Amount']);
-    expect(embed.fields[2].value).toBe('unpriced');
+    expect(embed.fields).toEqual([]);
+    expect(embed.description).toBe('**unpriced** · P');
   });
 });
 
@@ -142,14 +138,9 @@ describe('kill feed', () => {
       lossSummary({ killmailId: 5, hash: 'ab12', value: 1e6 }, facts, names),
       APP_URL
     );
-    expect(message.content).toBe('Loss: Pilot lost Rifter.');
+    expect(message.embeds[0].title).toBe('Pilot lost Rifter');
     expect(message.embeds[0].url).toBe(`${APP_URL}/?info=killmail-5-ab12`);
-    expect(message.embeds[0].fields.map((f) => f.value)).toEqual([
-      'Pilot',
-      'Rifter',
-      'Jita',
-      formatIsk(1e6),
-    ]);
+    expect(message.embeds[0].fields.map((f) => f.value)).toEqual(['Jita', formatIsk(1e6)]);
     expect(message.embeds[0].thumbnail?.url).toContain('types/587/render');
   });
 });
