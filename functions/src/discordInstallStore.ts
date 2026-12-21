@@ -64,9 +64,8 @@ export async function installOfGuild(
   guildId: string,
   applicationId?: string
 ): Promise<DiscordInstall | null> {
-  const guild = await guildRef(db, guildId).get();
-  const corporationId = (guild.data() as { corporationId?: unknown } | undefined)?.corporationId;
-  if (typeof corporationId !== 'number') return null;
+  const corporationId = await corporationOfGuild(db, guildId);
+  if (corporationId === null) return null;
   const install = await installOfCorporation(db, corporationId);
   if (!install || install.guildId !== guildId) return null;
   return applicationId === undefined || install.applicationId === applicationId ? install : null;
@@ -353,6 +352,24 @@ async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void
   batch.delete(installRef(db, install.corporationId));
   batch.delete(guildRef(db, install.guildId));
   await batch.commit();
+}
+
+export async function corporationOfGuild(db: Firestore, guildId: string): Promise<number | null> {
+  const guild = await guildRef(db, guildId).get();
+  const corporationId = (guild.data() as { corporationId?: unknown } | undefined)?.corporationId;
+  return typeof corporationId === 'number' ? corporationId : null;
+}
+
+export async function disconnectDiscordGuild(
+  db: Firestore,
+  guildId: string,
+  corporationId: number
+): Promise<boolean> {
+  if ((await corporationOfGuild(db, guildId)) !== corporationId) return false;
+  const install = await installOfCorporation(db, corporationId);
+  if (install?.guildId === guildId) await dropInstall(db, install);
+  else await guildRef(db, guildId).delete();
+  return true;
 }
 
 export async function botInGuild(
