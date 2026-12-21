@@ -356,7 +356,9 @@ export function FaqPanel() {
           <p>{t('settings.faq.a.discord.commands')}</p>
           <ul className={LIST}>
             {DISCORD_COMMAND_KEYS.map((key) => (
-              <li key={key}>{t(key)}</li>
+              <li key={key}>
+                <Trans i18nKey={key} components={{ cmd: <strong /> }} />
+              </li>
             ))}
           </ul>
         </>

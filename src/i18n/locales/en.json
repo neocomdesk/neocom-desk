@@ -17143,14 +17143,14 @@
         "trainSkillsPaste": "Bring a plan from elsewhere: Import › From text or file (skill lists, .emp, .xml, EFT fits).",
         "communities": "A Community is a named group of Characters under one admin: up to 100 Members, and each Character in up to 10 Communities. Create one or join by invite link; the admin can require approval. Each Character joins separately and shares only what you pick: blueprints, Fittings, Skill Plans. Members can post Requests for items and Pledge to fill them. Every Member sees the roster of Character names, what each Member shared, and Requests and Pledges (see What do Communities share?). The admin also sees who is waiting to join, can remove Members, Requests and Pledges, and can delete the Community. Leaving deletes what you shared right away.",
         "discord": {
-          "change": "To show a different Character, press Link your character again and pick it. Changing your active Character here does not change Discord.",
-          "unlink": "To unlink, switch to the linked Character and open <link>Settings › Characters</link>. Unlinking removes the roles the bot gave you and leaves your nickname.",
-          "link": "If your corporation has connected its Discord server, press Link your character there. Open the link in the reply only you can see, log in with EVE, pick a Character and press Link. The link works for 15 minutes. The bot then sets your server nickname to that Character's name and gives you a role.",
-          "commands": "Type a command in any channel. Only you see the answer.",
-          "tax": "/tax: the moon tax you owe.",
-          "srp": "/srp: your open SRP claims (corporation members).",
-          "pops": "/pops: moon pops in the next 7 days (corporation members).",
-          "ops": "/ops: upcoming corporation Fleet Ops (corporation members)."
+          "change": "To change Character, press the button again. Your active Character here doesn't affect Discord.",
+          "unlink": "To unlink, switch to that Character and open <link>Settings › Characters</link>. Your roles are removed; your nickname stays.",
+          "link": "Press Link your character in your corporation's server, open the private reply's link, log in with EVE and confirm a Character. The link lasts 15 minutes. The bot sets your nickname and role.",
+          "commands": "Commands (only you see the reply):",
+          "tax": "<cmd>/tax</cmd>: moon tax you owe",
+          "srp": "<cmd>/srp</cmd>: open SRP claims (corp members)",
+          "pops": "<cmd>/pops</cmd>: moon pops, next 7 days (corp members)",
+          "ops": "<cmd>/ops</cmd>: corporation Fleet Ops (corp members)"
         }
       },
       "store": {
@@ -17982,11 +17982,11 @@
       },
       "members": {
         "title": "Getting members linked",
-        "intro": "Members are not linked automatically, including those already in the server.",
-        "order": "In Discord's Server Settings › Roles, drag the bot's role above the three roles picked here, and above members' other roles so it can set their nicknames. It may not be able to rename the server owner.",
-        "post": "In a channel everyone can read, someone with Manage Server runs {{command}}. Pin the message it posts.",
-        "announce": "Tell members to press Link your character, log in with EVE, pick a Character and press Link. The bot then sets their nickname and role.",
-        "commands": "Once linked, members can use {{tax}} (moon tax owed). Corp members can also use {{srp}} (open SRP claims), {{pops}} (moon pops in the next 7 days) and {{ops}} (upcoming corporation Fleet Ops). Only they see the answer."
+        "intro": "Members don't link automatically.",
+        "order": "In Server Settings › Roles, move the bot's role above your members' roles. It may not be able to rename the owner.",
+        "post": "With Manage Server, run <cmd>/neocomdesk post-link-button</cmd> in a public channel and pin the post.",
+        "announce": "Members press Link your character, log in with EVE and confirm a Character.",
+        "commands": "Member commands: <cmd>/tax</cmd>. Corp members also get <cmd>/srp</cmd>, <cmd>/pops</cmd> and <cmd>/ops</cmd>. Replies are private."
       },
       "feeds": {
         "officer": "Officer channel",

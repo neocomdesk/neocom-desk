@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import {
   Button,
   Field,
@@ -40,6 +40,12 @@ import {
 } from './discordSettingsForm';
 
 const NONE = '__none';
+const COMMAND_MARKUP = { cmd: <strong className="font-semibold text-text" /> };
+const MEMBER_STEPS = [
+  'corp.discord.members.order',
+  'corp.discord.members.post',
+  'corp.discord.members.announce',
+] as const;
 
 function Picker({
   id,
@@ -204,17 +210,14 @@ export function DiscordSettingsEditor({
       <Panel title={t('corp.discord.members.title')} className="mt-4">
         <p className="text-sm text-text-dim">{t('corp.discord.members.intro')}</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-          <li>{t('corp.discord.members.order')}</li>
-          <li>{t('corp.discord.members.post', { command: '/neocomdesk post-link-button' })}</li>
-          <li>{t('corp.discord.members.announce')}</li>
+          {MEMBER_STEPS.map((key) => (
+            <li key={key}>
+              <Trans i18nKey={key} components={COMMAND_MARKUP} />
+            </li>
+          ))}
         </ol>
         <p className="mt-2 text-sm text-text-dim">
-          {t('corp.discord.members.commands', {
-            tax: '/tax',
-            srp: '/srp',
-            pops: '/pops',
-            ops: '/ops',
-          })}
+          <Trans i18nKey="corp.discord.members.commands" components={COMMAND_MARKUP} />
         </p>
       </Panel>
       {dirty && (
