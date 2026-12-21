@@ -4042,7 +4042,7 @@
     "bpAcqJumps_other": "{{count}} jumps",
     "bpAcqJumpsUnknown": "Where this is isn't known, so its distance can't be counted.",
     "bpAcqBlocked": {
-      "bundle": "Bundle: the price covers the whole contract",
+      "bundle": "Bundle",
       "barter": "Asking for goods",
       "unpriced": "Not priced"
     },

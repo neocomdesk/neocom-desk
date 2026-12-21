@@ -174,7 +174,8 @@ function contractRow(
   index: number,
   runs: TierRuns | null
 ): AcquisitionRow {
-  const blocked = row.isMultiType ? 'bundle' : row.price <= 0 ? 'barter' : null;
+  const unpayable = row.price <= 0;
+  const blocked = row.isMultiType ? 'bundle' : unpayable ? 'barter' : null;
   const capacity = row.runs === null ? Infinity : row.runs * row.quantity;
   return {
     ...BASE,
@@ -186,10 +187,10 @@ function contractRow(
     original: row.runs === null,
     runs: row.runs,
     offers: count,
-    price: blocked ? null : row.price,
+    price: unpayable ? null : row.price,
     perRun: blocked ? null : row.iskPerRun,
-    planCost: blocked ? null : row.price * purchasesFor(capacity, runs),
-    pickable: row.pickable,
+    planCost: unpayable ? null : row.price * purchasesFor(capacity, runs),
+    pickable: !unpayable,
     blocked,
     startingBid: row.isStartingBid,
     locationId: row.locationId,
@@ -268,6 +269,8 @@ function inventionPlanRow(row: InventionPlanTierRow, runs: TierRuns | null): Acq
   };
 }
 
+const autoPickable = (row: AcquisitionRow) => row.pickable && row.blocked === null;
+
 export function acquisitionRows(
   input: AcquisitionRowsInput,
   plan: PlanRuns | null
@@ -287,7 +290,9 @@ export function acquisitionRows(
     const tierRuns = ownedAt(row.me, row.te);
     if (plan === null || tierRuns >= plan.neededRuns) return base;
     const topUp = best(
-      bought.filter((b) => b.pickable && b.planCost !== null && b.me === row.me && b.te === row.te),
+      bought.filter(
+        (b) => autoPickable(b) && b.planCost !== null && b.me === row.me && b.te === row.te
+      ),
       byCost
     );
     return { ...base, coveredRuns: tierRuns, planCost: topUp?.planCost ?? null };
@@ -372,7 +377,7 @@ export function quickPicks(
   rows: readonly AcquisitionRow[],
   jumpsOf: (row: AcquisitionRow) => number | null
 ): QuickPicks {
-  const usable = rows.filter((row) => row.pickable && row.planCost !== null);
+  const usable = rows.filter((row) => autoPickable(row) && row.planCost !== null);
   const buys = usable.filter((row) => !isYours(row) && !row.startingBid);
   const yoursRank = (row: AcquisitionRow) => (row.source === 'owned' ? 0 : row.stale ? 2 : 1);
   const placed = buys.flatMap((row) => {
@@ -406,7 +411,9 @@ export function autoPickRow(
   rows: readonly AcquisitionRow[],
   tier: ResolvedTier
 ): AcquisitionRow | null {
-  const atTier = rows.filter((row) => row.pickable && row.me === tier.me && row.te === tier.te);
+  const atTier = rows.filter(
+    (row) => autoPickable(row) && row.me === tier.me && row.te === tier.te
+  );
   const of = (source: AcquisitionSource) => atTier.filter((row) => row.source === source);
   if (tier.invented) return best(of('invent'), byCost);
   if (tier.community) {
