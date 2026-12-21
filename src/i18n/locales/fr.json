@@ -5450,7 +5450,15 @@
     "bpAcqSourceNpc": "Vendeur PNJ",
     "bpAcqOriginalsHint": "Originaux en vente dans toutes les régions, au marché et en contrats.",
     "bpAcqOriginalsTitle": "Original : {{name}}",
-    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région."
+    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région.",
+    "stockWhere": {
+      "title": "Où se trouve {{material}}",
+      "jumps": "Sauts",
+      "security": "Sécu.",
+      "location": "Lieu",
+      "quantity": "Qté",
+      "incomplete": "Les biens de certains personnages ne se sont pas chargés entièrement, cette liste peut donc être incomplète."
+    }
   },
   "login": {
     "button": "Se connecter avec EVE Online",

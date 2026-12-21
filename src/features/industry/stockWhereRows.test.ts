@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OwnedStockPlacement } from '@/engine/industry/ownedStock';
-import { stockWhereRows, type StockWherePlace } from './stockWhere';
+import { stockWhereRows, type StockWherePlace } from './stockWhereRows';
 
 function placement(locationId: number, quantity: number, characterId = 1): OwnedStockPlacement {
   return { characterId, locationId, locationType: 'station', quantity };

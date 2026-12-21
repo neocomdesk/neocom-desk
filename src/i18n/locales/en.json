@@ -3876,7 +3876,6 @@
     "groupOverClaim": "Group plans claim {{quantity}} more than you own",
     "jobBreakdown": "{{assets}} in assets,\n{{jobs}} in jobs",
     "stockWhere": {
-      "found": "{{quantity}} found",
       "title": "Where {{material}} is held",
       "jumps": "Jumps",
       "security": "Sec",

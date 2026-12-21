@@ -10,7 +10,7 @@ import { renderJumpsCell } from '@/features/route/jumpsCell';
 import { useJumpBasis } from '@/features/route/jumpBasis';
 import { formatCount } from '@/lib/formatCount';
 import type { OwnedStockDetection } from './ownedStockDetection';
-import { stockWhereRows } from './stockWhere';
+import { stockWhereRows } from './stockWhereRows';
 
 interface StockWhereProps {
   detection: OwnedStockDetection;
@@ -51,7 +51,7 @@ export function StockWhere({ detection, typeID, materialName }: StockWhereProps)
           <span className="sr-only">
             {t('industry.stockWhere.title', { material: materialName })},{' '}
           </span>
-          {t('industry.stockWhere.found', { quantity: formatCount(total) })}
+          {formatCount(total)}
         </button>
       </PopoverTrigger>
       <PopoverContent

@@ -5229,7 +5229,15 @@
     "bpAcqSourceNpc": "NPC-Händler",
     "bpAcqOriginalsHint": "Zum Verkauf stehende Originale aus allen Regionen, Markt und Verträge.",
     "bpAcqOriginalsTitle": "Original: {{name}}",
-    "bpAcqNoOriginals": "In keiner Region steht ein Original zum Verkauf."
+    "bpAcqNoOriginals": "In keiner Region steht ein Original zum Verkauf.",
+    "stockWhere": {
+      "title": "Wo {{material}} liegt",
+      "jumps": "Sprünge",
+      "security": "Sich.",
+      "location": "Ort",
+      "quantity": "Menge",
+      "incomplete": "Die Bestände einiger Charaktere wurden nicht vollständig geladen, daher kann diese Liste unvollständig sein."
+    }
   },
   "login": {
     "button": "Mit EVE Online anmelden",

@@ -5671,7 +5671,15 @@
     "bpAcqSourceNpc": "Продавец NPC",
     "bpAcqOriginalsHint": "Оригиналы на продажу во всех регионах: рынок и контракты.",
     "bpAcqOriginalsTitle": "Оригинал: {{name}}",
-    "bpAcqNoOriginals": "Ни в одном регионе нет оригиналов на продажу."
+    "bpAcqNoOriginals": "Ни в одном регионе нет оригиналов на продажу.",
+    "stockWhere": {
+      "title": "Где хранится {{material}}",
+      "jumps": "Прыжки",
+      "security": "Без.",
+      "location": "Место",
+      "quantity": "Кол-во",
+      "incomplete": "Активы некоторых персонажей загрузились не полностью, поэтому список может быть неполным."
+    }
   },
   "login": {
     "button": "Войти через EVE Online",

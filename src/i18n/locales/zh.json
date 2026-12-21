@@ -5008,7 +5008,15 @@
     "bpAcqSourceNpc": "NPC 商人",
     "bpAcqOriginalsHint": "所有星域市场与合同中在售的原版蓝图。",
     "bpAcqOriginalsTitle": "原版：{{name}}",
-    "bpAcqNoOriginals": "所有星域均无在售原版蓝图。"
+    "bpAcqNoOriginals": "所有星域均无在售原版蓝图。",
+    "stockWhere": {
+      "title": "{{material}} 存放位置",
+      "jumps": "跳数",
+      "security": "安等",
+      "location": "位置",
+      "quantity": "数量",
+      "incomplete": "部分角色的资产未完全加载，此列表可能不完整。"
+    }
   },
   "login": {
     "button": "使用 EVE Online 登录",
