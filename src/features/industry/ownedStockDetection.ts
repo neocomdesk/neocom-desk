@@ -185,6 +185,7 @@ export function stockLocationLabel(
 export interface OwnedStockDetection {
   jobs?: MaterialJobOutput;
   scopedQuantityFor: (typeID: number) => number;
+  scopedPlacementsFor: (typeID: number) => readonly OwnedStockPlacement[];
   fromOreFor?: (typeID: number) => number;
   lowerBound: boolean;
   incompleteCharacters: readonly string[];

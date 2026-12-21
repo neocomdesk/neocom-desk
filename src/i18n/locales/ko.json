@@ -5008,7 +5008,15 @@
     "bpAcqSourceNpc": "NPC 판매",
     "bpAcqOriginalsHint": "모든 리전의 거래소와 계약에서 판매 중인 원본입니다.",
     "bpAcqOriginalsTitle": "원본: {{name}}",
-    "bpAcqNoOriginals": "어느 리전에도 판매 중인 원본이 없습니다."
+    "bpAcqNoOriginals": "어느 리전에도 판매 중인 원본이 없습니다.",
+    "stockWhere": {
+      "title": "{{material}} 보관 위치",
+      "jumps": "점프 수",
+      "security": "보안",
+      "location": "위치",
+      "quantity": "수량",
+      "incomplete": "일부 캐릭터의 자산을 모두 불러오지 못해 이 목록이 불완전할 수 있습니다."
+    }
   },
   "login": {
     "button": "EVE Online으로 로그인",

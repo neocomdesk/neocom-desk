@@ -5008,7 +5008,15 @@
     "bpAcqSourceNpc": "NPC販売",
     "bpAcqOriginalsHint": "全リージョンのマーケットとコントラクトで販売中のオリジナル。",
     "bpAcqOriginalsTitle": "オリジナル：{{name}}",
-    "bpAcqNoOriginals": "どのリージョンにも販売中のオリジナルはありません。"
+    "bpAcqNoOriginals": "どのリージョンにも販売中のオリジナルはありません。",
+    "stockWhere": {
+      "title": "{{material}} の保管場所",
+      "jumps": "ジャンプ数",
+      "security": "セキュ",
+      "location": "場所",
+      "quantity": "数量",
+      "incomplete": "一部のキャラクターの資産が完全に読み込まれなかったため、この一覧は不完全な可能性があります。"
+    }
   },
   "login": {
     "button": "EVE Onlineでログイン",
