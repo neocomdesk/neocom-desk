@@ -11,12 +11,8 @@ import {
   linksOfGuild,
   type DiscordInstallDeps,
 } from './discordInstallStore.js';
-import {
-  DISCORD_LINKS,
-  isSnowflake,
-  type DiscordInstall,
-  type DiscordRoleKey,
-} from './discordInstallTypes.js';
+import { DISCORD_LINKS, isSnowflake } from './discordInstallTypes.js';
+import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
 import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
 import { DiscordApiError } from './discordRest.js';
@@ -44,6 +40,15 @@ export interface DiscordLinkDeps extends DiscordInstallDeps {
 
 const linkRef = (db: Firestore, guildId: string, discordUserId: string) =>
   db.collection(DISCORD_LINKS).doc(`${guildId}:${discordUserId}`);
+
+export async function readDiscordLink(
+  db: Firestore,
+  guildId: string,
+  discordUserId: string
+): Promise<DiscordLink | null> {
+  const snap = await linkRef(db, guildId, discordUserId).get();
+  return snap.exists ? (snap.data() as DiscordLink) : null;
+}
 
 const noInstall = () =>
   new HttpsError('failed-precondition', 'That server is no longer connected', {

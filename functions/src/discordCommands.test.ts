@@ -81,6 +81,15 @@ describe('neocomdesk command', () => {
     expect(DISCORD_COMMANDS[0].options.map((o) => o.name)).toEqual(['connect', POST_LINK_BUTTON]);
   });
 
+  it('registers the member commands for everyone in the server, never in DMs', () => {
+    const member = DISCORD_COMMANDS.slice(1);
+    expect(member.map((c) => c.name)).toEqual(['tax', 'srp', 'pops', 'ops']);
+    for (const command of member) {
+      expect(command).not.toHaveProperty('default_member_permissions');
+      expect(command.dm_permission).toBe(false);
+    }
+  });
+
   it('routes each subcommand to its handler and answers an unknown one', async () => {
     const seen: string[] = [];
     const routed = neocomdeskCommandHandler({

@@ -42,6 +42,9 @@ import {
   linkButtonHandler,
   postLinkButtonHandler,
 } from './discordLinkInteractions.js';
+import { memberCommandHandlers, rsvpButtonHandler } from './discordMemberCommands.js';
+import { RSVP_BUTTON_ID } from './discordPostMessages.js';
+import { runWeeklyDigest } from './discordWeeklyDigest.js';
 import {
   linkDiscordAccount,
   listDiscordLinks,
@@ -70,7 +73,7 @@ import {
   type OfficerRunDeps,
 } from './discordOfficerRun.js';
 import { purgeDiscordPosts } from './discordOfficerPost.js';
-import { postFleetOpToDiscord } from './discordFleetOpPost.js';
+import { postFleetOpToDiscord, runFleetOpReminders } from './discordFleetOpPost.js';
 import { runPopPosts } from './discordPopRun.js';
 import { runDiscordRoleSync } from './discordRoleSync.js';
 import { postStructureAlertsToOfficers, runTimerReminders } from './discordStructureRun.js';
@@ -534,6 +537,18 @@ export const dispatchProjections = onSchedule(
       logInfo('Discord timer reminders finished', { ...reminders });
     } catch (error) {
       logError('Discord timer reminders failed', { error: String(error) });
+    }
+    try {
+      const starts = await runFleetOpReminders(officerFeedDeps());
+      logInfo('Discord Fleet Op reminders finished', { ...starts });
+    } catch (error) {
+      logError('Discord Fleet Op reminders failed', { error: String(error) });
+    }
+    try {
+      const digest = await runWeeklyDigest(officerFeedDeps());
+      logInfo('Discord weekly digest finished', { ...digest });
+    } catch (error) {
+      logError('Discord weekly digest failed', { error: String(error) });
     }
     if (isHourlyTick(Date.now())) {
       try {
@@ -1810,6 +1825,7 @@ export const discordInteractions = onRequest(
             [CONNECT]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
             [POST_LINK_BUTTON]: postLinkButtonHandler({ db: firestore(), rest: discordRequest }),
           }),
+          ...memberCommandHandlers({ db: firestore(), now: Date.now }),
         },
         components: {
           [LINK_BUTTON_ID]: linkButtonHandler({
@@ -1817,6 +1833,7 @@ export const discordInteractions = onRequest(
             now: Date.now,
             linkKey: discordLinkKeyOf,
           }),
+          [RSVP_BUTTON_ID]: rsvpButtonHandler({ db: firestore(), now: Date.now }),
         },
       },
       (err) => logError('discord interaction failed', err)

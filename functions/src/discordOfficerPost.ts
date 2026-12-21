@@ -57,6 +57,29 @@ export async function installedCorporationIds(db: Firestore): Promise<number[]> 
   ];
 }
 
+export async function forEachFeedCorporation(
+  deps: Pick<OfficerPostDeps, 'db' | 'log'>,
+  feed: DiscordFeed,
+  failure: string,
+  run: (
+    corporationId: number,
+    target: { install: DiscordInstall; channelId: string }
+  ) => Promise<void>
+): Promise<number> {
+  let corporations = 0;
+  for (const corporationId of await installedCorporationIds(deps.db)) {
+    try {
+      const target = await readFeedInstall(deps.db, corporationId, feed);
+      if (!target) continue;
+      corporations++;
+      await run(corporationId, target);
+    } catch (err) {
+      deps.log(failure, { corporationId, error: err instanceof Error ? err.name : 'unknown' });
+    }
+  }
+  return corporations;
+}
+
 async function countFailure(deps: OfficerPostDeps, corporationId: number, feed: DiscordFeed) {
   try {
     await statsRef(deps.db, corporationId).set(
@@ -84,7 +107,8 @@ export async function postOnce(
   corporationId: number,
   feed: DiscordFeed,
   key: string,
-  content: string
+  content: string,
+  extra: { components?: unknown[] } = {}
 ): Promise<PostOutcome> {
   try {
     const target = await readFeedInstall(deps.db, corporationId, feed);
@@ -102,7 +126,10 @@ export async function postOnce(
       throw err;
     }
     try {
-      await deps.rest(app, 'POST', `/channels/${target.channelId}/messages`, postBody(content));
+      await deps.rest(app, 'POST', `/channels/${target.channelId}/messages`, {
+        ...postBody(content),
+        ...extra,
+      });
     } catch (err) {
       if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
         await ref.update({ state: 'channel-gone' });

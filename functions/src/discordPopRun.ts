@@ -1,16 +1,19 @@
-import { BOOKS_COLLECTION, EXTRACTIONS } from './corpTaxBook.js';
+import type { Firestore } from 'firebase-admin/firestore';
+import { EXTRACTIONS } from './corpTaxBook.js';
+import { activeBook, bookRef } from './corpTaxBookStore.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 import { moonName as celestialMoonName } from './celestialNames.js';
 import { popKey, popMessage } from './discordPostMessages.js';
 import {
-  installedCorporationIds,
+  forEachFeedCorporation,
   postOnce,
   wasPosted,
-  readFeedInstall,
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
 import { esiNames } from './discordOfficerRun.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
+import type { PopExtraction } from './sharedPops.js';
 import { extractionOf } from './sharedPopsStore.js';
 import { DAY_MS } from './timeConstants.js';
 
@@ -41,25 +44,32 @@ async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string
   return system ? celestialMoonName(system, moon.celestialIndex, moon.orbitIndex) : null;
 }
 
-async function postCorporationPops(
-  deps: PopRunDeps,
+export async function corporationPops(
+  db: Firestore,
   corporationId: number,
-  fetchImpl: typeof fetch
-) {
-  const target = await readFeedInstall(deps.db, corporationId, 'pops');
-  if (!target) return;
-  const book = deps.db.collection(BOOKS_COLLECTION).doc(String(corporationId));
-  if ((await book.get()).get('active') !== true) return;
-  const now = deps.now();
-  const due = await book
+  fromMs: number,
+  toMs: number
+): Promise<PopExtraction[] | null> {
+  if (!(await activeBook(db, corporationId))) return null;
+  const due = await bookRef(db, corporationId)
     .collection(EXTRACTIONS)
-    .where('chunkArrivalTime', '>=', new Date(now - POP_POST_WINDOW_MS).toISOString())
-    .where('chunkArrivalTime', '<=', new Date(now).toISOString())
+    .where('chunkArrivalTime', '>=', new Date(fromMs).toISOString())
+    .where('chunkArrivalTime', '<=', new Date(toMs).toISOString())
     .get();
-  const pops = due.docs
+  return due.docs
     .flatMap((doc) => extractionOf(doc) ?? [])
     .filter((x) => !x.cancelledAt && (x.sourceCorporationId ?? corporationId) === corporationId)
     .sort((a, b) => a.chunkArrivalTime.localeCompare(b.chunkArrivalTime));
+}
+
+async function postCorporationPops(
+  deps: PopRunDeps,
+  corporationId: number,
+  install: DiscordInstall,
+  fetchImpl: typeof fetch
+) {
+  const now = deps.now();
+  const pops = (await corporationPops(deps.db, corporationId, now - POP_POST_WINDOW_MS, now)) ?? [];
   let posted = 0;
   for (const x of pops) {
     if (posted >= POPS_PER_CORPORATION) break;
@@ -67,7 +77,7 @@ async function postCorporationPops(
     const moon = await moonName(x.moonId, fetchImpl);
     if (moon === null) continue;
     posted++;
-    const lines = target.install.features.popOre
+    const lines = install.features.popOre
       ? [...(x.oreLines ?? [])].sort((a, b) => b.quantity - a.quantity).slice(0, ORE_LISTED)
       : [];
     const names = lines.length
@@ -96,18 +106,11 @@ async function postCorporationPops(
 
 export async function runPopPosts(deps: PopRunDeps): Promise<{ corporations: number }> {
   const fetchImpl = deps.fetchImpl ?? fetch;
-  let corporations = 0;
-  for (const corporationId of await installedCorporationIds(deps.db)) {
-    try {
-      if (!(await readFeedInstall(deps.db, corporationId, 'pops'))) continue;
-      corporations++;
-      await postCorporationPops(deps, corporationId, fetchImpl);
-    } catch (err) {
-      deps.log('Discord pop post failed for a corporation', {
-        corporationId,
-        error: err instanceof Error ? err.name : 'unknown',
-      });
-    }
-  }
+  const corporations = await forEachFeedCorporation(
+    deps,
+    'pops',
+    'Discord pop post failed for a corporation',
+    (corporationId, target) => postCorporationPops(deps, corporationId, target.install, fetchImpl)
+  );
   return { corporations };
 }

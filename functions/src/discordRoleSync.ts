@@ -4,7 +4,7 @@ import { installedCorporationIds } from './discordOfficerPost.js';
 import { cleanName } from './discordOfficerFeed.js';
 import { esiNames } from './discordOfficerRun.js';
 import { installRef, linksOfGuild } from './discordInstallStore.js';
-import type { DiscordInstall, DiscordRoleKey } from './discordInstallTypes.js';
+import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
 import {
   linkedRole,
   noteOfficers,
