@@ -30,6 +30,17 @@ describe('esiIdentityReader', () => {
     ]);
   });
 
+  it('gives no roles or CEO in an NPC corporation, whatever the roles read says', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/characters/affiliation/'))
+        return json([{ character_id: 7, corporation_id: 1000169 }]);
+      if (url.endsWith('/roles/')) return json({ roles: ['Director'] });
+      return json({ ceo_id: 7 });
+    });
+    const identity = await esiIdentityReader(fetchMock as unknown as typeof fetch)(7, 'tok');
+    expect(identity).toEqual({ corporationId: 1000169, ceoId: null, roles: [] });
+  });
+
   it('maps ESI failures to callable errors', async () => {
     const reader = (status: number) =>
       esiIdentityReader((async () => json({}, status)) as unknown as typeof fetch)(7, 't');

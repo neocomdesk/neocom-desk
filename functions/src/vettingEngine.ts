@@ -1,3 +1,4 @@
+import { isNpcCorporation } from './npcCorporation.js';
 import { DAY_MS } from './timeConstants.js';
 
 export type VettingSource = 'wallet' | 'contact' | 'mail' | 'contract' | 'skills' | 'kills';
@@ -159,10 +160,6 @@ export const VETTING_CHECK_SOURCES: Record<VettingCheckId, readonly VettingSourc
   killedByOurs: ['kills'],
   flewWithWatchlist: ['kills'],
 };
-
-function isNpcCorporation(id: number): boolean {
-  return id >= 1_000_000 && id < 2_000_000;
-}
 
 interface Row extends VettingEvidence {
   source: VettingDealing['source'];
