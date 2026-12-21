@@ -1,51 +1,19 @@
 import { getValidAccessToken } from '@/auth/session';
+import { callSignedIn } from '@/sync/signedInCallable';
 import type { CallableAction } from '../../../functions/src/callableManifest';
-
-export type DiscordRole = 'corpMember' | 'guestMiner' | 'public';
-
-export interface DiscordLinkPreview {
-  discordName: string;
-  guildName: string;
-  expiresAt: number;
-}
-
-export interface DiscordLinkResult {
-  guildName: string;
-  role: DiscordRole;
-  renamed: boolean;
-  roleSet: boolean;
-  apply: { corporationId: number; invite: string | null } | null;
-}
-
-export type DiscordDmKind = 'lateNotice' | 'srp';
-
-export const DISCORD_DM_KINDS: readonly DiscordDmKind[] = ['lateNotice', 'srp'];
-
-export type DiscordDmOff = Record<DiscordDmKind, boolean>;
-
-export interface MyDiscordLink {
-  guildId: string;
-  guildName: string;
-  role: DiscordRole;
-  linkedAt: number;
-  dmOff: DiscordDmOff;
-}
+import type {
+  DiscordLinkPreview,
+  DiscordLinkResult,
+  DmKind,
+  MyDiscordLink,
+} from '../../../functions/src/discordInstallModel';
 
 export interface DiscordLinkBackend {
   preview(token: string): Promise<DiscordLinkPreview>;
   link(characterId: number, token: string): Promise<DiscordLinkResult>;
   listMine(characterId: number): Promise<MyDiscordLink[]>;
   unlink(characterId: number, guildId: string): Promise<void>;
-  setDmOff(characterId: number, guildId: string, kind: DiscordDmKind, off: boolean): Promise<void>;
-}
-
-async function route<Out>(
-  name: CallableAction<'corpTaxBook'>,
-  data: Record<string, unknown>,
-  characterId: number | undefined
-): Promise<Out> {
-  const { callRouted } = await import('@/sync/routedCallable');
-  return callRouted<Record<string, unknown>, Out>(name, data, characterId);
+  setDmOff(characterId: number, guildId: string, kind: DmKind, off: boolean): Promise<void>;
 }
 
 async function signedIn<Out>(
@@ -54,13 +22,20 @@ async function signedIn<Out>(
   data: Record<string, unknown>
 ): Promise<Out> {
   const accessToken = await getValidAccessToken(characterId);
-  const { ensureSignedIn } = await import('@/sync/syncAuth');
-  await ensureSignedIn(characterId);
-  return route<Out>(name, { ...data, accessToken }, characterId);
+  return callSignedIn(characterId, name, { ...data, accessToken });
+}
+
+async function preview(token: string): Promise<DiscordLinkPreview> {
+  const { callRouted } = await import('@/sync/routedCallable');
+  return callRouted<Record<string, unknown>, DiscordLinkPreview>(
+    'previewDiscordLinkCallable',
+    { token },
+    undefined
+  );
 }
 
 const firebaseBackend: DiscordLinkBackend = {
-  preview: (token) => route('previewDiscordLinkCallable', { token }, undefined),
+  preview,
   link: (characterId, token) => signedIn(characterId, 'linkDiscordAccountCallable', { token }),
   listMine: (characterId) => signedIn(characterId, 'listMyDiscordLinksCallable', {}),
   unlink: (characterId, guildId) =>

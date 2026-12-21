@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_DISCORD_FEATURES } from './discordInstallModel.js';
 import {
-  DEFAULT_DISCORD_FEATURES,
   applyDiscordInstallPatch,
   parseDiscordInstallPatch,
   patchedIds,

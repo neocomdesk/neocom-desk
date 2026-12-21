@@ -22,9 +22,12 @@ const SHIELDS = `solarsystemID: 30000142\nstructureID: 1022000000001\nstructureT
 let sent: { path: string; body: { content: string; allowed_mentions: unknown } }[] = [];
 let now = T0;
 
-const fetchImpl = (async (url: string | URL | Request) => {
+const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
-  if (u.includes('/characters/')) return Response.json({ corporation_id: CORP });
+  if (u.includes('characters/affiliation')) {
+    const ids = JSON.parse(String(init?.body)) as number[];
+    return Response.json(ids.map((id) => ({ character_id: id, corporation_id: CORP })));
+  }
   if (u.includes('universe/names')) {
     return Response.json([
       { id: 35832, name: 'Astrahus', category: 'inventory_type' },

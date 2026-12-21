@@ -3,8 +3,6 @@ import {
   applicantMessage,
   applicationKey,
   claimMessage,
-  cleanName,
-  formatIsk,
   killMessage,
   killSummary,
   killmailFacts,
@@ -12,8 +10,8 @@ import {
   parseCorpApplication,
   parseZkillRefs,
   planKillFeed,
-  postBody,
 } from './discordOfficerFeed.js';
+import { cleanName, formatIsk, postBody } from './discordFormat.js';
 
 const APP_URL = 'https://neocomdesk.com';
 const note = (id: number, text: string, timestamp = '2026-12-20T12:00:00Z') => ({

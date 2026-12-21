@@ -1,5 +1,5 @@
 import type { EsiNotification } from './eveNotificationSelection.js';
-import { cleanName } from './discordOfficerFeed.js';
+import { cleanName, stamp } from './discordFormat.js';
 import { HOUR_MS } from './timeConstants.js';
 
 export const STRUCTURE_ALERT_KINDS = {
@@ -130,15 +130,12 @@ export function structureAlertMessage(
     parts.push(`Shield ${alert.shield}%, armor ${alert.armor}%, hull ${alert.hull ?? 0}%.`);
   }
   if (alert.timerEndMs !== null) {
-    parts.push(
-      `Timer ends <t:${Math.floor(alert.timerEndMs / 1000)}:f> (<t:${Math.floor(alert.timerEndMs / 1000)}:R>).`
-    );
+    parts.push(`Timer ends ${stamp(alert.timerEndMs, 'f')} (${stamp(alert.timerEndMs, 'R')}).`);
   }
   parts.push(structureLink(appUrl));
   return parts.join(' ');
 }
 
 export function timerReminderMessage(endMs: number, names: StructureNames, appUrl: string): string {
-  const at = Math.floor(endMs / 1000);
-  return `Reminder: ${where(names)} comes out of reinforcement <t:${at}:R> (<t:${at}:f>). ${structureLink(appUrl)}`;
+  return `Reminder: ${where(names)} comes out of reinforcement ${stamp(endMs, 'R')} (${stamp(endMs, 'f')}). ${structureLink(appUrl)}`;
 }

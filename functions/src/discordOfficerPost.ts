@@ -1,6 +1,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
-import { postBody } from './discordOfficerFeed.js';
+import { postBody } from './discordFormat.js';
 import { DiscordApiError } from './discordRest.js';
 import { installRef } from './discordInstallStore.js';
 import { DISCORD_GUILDS } from './discordInstallTypes.js';

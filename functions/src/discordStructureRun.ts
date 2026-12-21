@@ -1,6 +1,7 @@
-import { esiGet, ESI_BASE } from './esiClient.js';
-import { isFiniteNumber, isPlainRecord } from './guards.js';
-import { esiNames, type OfficerRunDeps } from './discordOfficerRun.js';
+import { isFiniteNumber } from './guards.js';
+import type { OfficerRunDeps } from './discordOfficerRun.js';
+import { esiNames } from './fleetOpsEsi.js';
+import { esiAffiliations } from './sharedPopsEsi.js';
 import { postOnce, readFeedInstall } from './discordOfficerPost.js';
 import { HOUR_MS } from './timeConstants.js';
 import {
@@ -17,14 +18,16 @@ import {
 export const DISCORD_TIMERS = 'discordTimers';
 const TIMER_BATCH = 100;
 
-export async function characterCorporation(
+async function characterCorporation(
   characterId: number,
   fetchImpl: typeof fetch = fetch
 ): Promise<number | null> {
-  const got = await esiGet(`${ESI_BASE}/characters/${characterId}/`, { fetchImpl });
-  if (got.kind !== 'ok' || !isPlainRecord(got.body)) return null;
-  const id = got.body.corporation_id;
-  return isFiniteNumber(id) && id > 0 ? id : null;
+  try {
+    const found = await esiAffiliations(fetchImpl)([characterId]);
+    return found.get(characterId)?.corporationId ?? null;
+  } catch {
+    return null;
+  }
 }
 
 async function namesFor(

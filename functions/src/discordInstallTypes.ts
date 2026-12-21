@@ -1,14 +1,15 @@
 import { HttpsError } from 'firebase-functions/v2/https';
 import { isPlainRecord } from './guards.js';
 import {
+  DISCORD_FEATURES,
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
+  isSnowflake,
+  type DiscordFeature,
   type DiscordFeatures,
   type DiscordInstall,
   type DiscordInstallPatch,
 } from './discordInstallModel.js';
-
-export * from './discordInstallModel.js';
 
 export const DISCORD_INSTALL_COLLECTION = 'discord';
 export const DISCORD_INSTALL_DOC = 'install';
@@ -32,12 +33,8 @@ export function parseApplicationId(data: unknown): string {
   return value;
 }
 
-export const DEFAULT_DISCORD_FEATURES: DiscordFeatures = { vettingInvite: true, popOre: false };
-
-const SNOWFLAKE = /^[0-9]{15,25}$/;
-
-export const isSnowflake = (value: unknown): value is string =>
-  typeof value === 'string' && SNOWFLAKE.test(value);
+const isDiscordFeature = (key: string): key is DiscordFeature =>
+  (DISCORD_FEATURES as readonly string[]).includes(key);
 
 function strictMap<K extends string>(
   value: unknown,
@@ -77,7 +74,7 @@ export function parseDiscordInstallPatch(data: unknown): DiscordInstallPatch {
     }
     const features: Partial<DiscordFeatures> = {};
     for (const [key, raw] of Object.entries(data.features)) {
-      if (key !== 'vettingInvite' && key !== 'popOre') {
+      if (!isDiscordFeature(key)) {
         throw new HttpsError('invalid-argument', `features.${key} is not a setting`);
       }
       if (typeof raw !== 'boolean') {

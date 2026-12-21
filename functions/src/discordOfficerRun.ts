@@ -1,5 +1,6 @@
 import { ESI_BASE, ESI_USER_AGENT, esiGet } from './esiClient.js';
-import { isFiniteNumber, isPlainRecord } from './guards.js';
+import { esiNames } from './fleetOpsEsi.js';
+import { isFiniteNumber } from './guards.js';
 import {
   applicantMessage,
   applicationKey,
@@ -33,23 +34,6 @@ export interface OfficerRunDeps extends OfficerPostDeps {
   appUrl: string;
   fetchImpl?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
-}
-
-export async function esiNames(
-  ids: readonly number[],
-  fetchImpl: typeof fetch = fetch
-): Promise<Map<number, string>> {
-  const names = new Map<number, string>();
-  const unique = [...new Set(ids)].filter((id) => id > 0);
-  if (unique.length === 0) return names;
-  const got = await esiGet(`${ESI_BASE}/universe/names/`, { body: unique, fetchImpl });
-  if (got.kind !== 'ok' || !Array.isArray(got.body)) return names;
-  for (const row of got.body) {
-    if (isPlainRecord(row) && isFiniteNumber(row.id) && typeof row.name === 'string') {
-      names.set(row.id, row.name);
-    }
-  }
-  return names;
 }
 
 export async function postClaimToOfficers(

@@ -7,13 +7,15 @@ import { CORP_SCOPES_FOR_CAPABILITY } from '@/features/corp/corpScopes';
 import {
   setDiscordBackendOverride,
   type DiscordBackend,
-  type DiscordGuild,
-  type DiscordInstallView,
 } from '@/features/corp/discord/discordBackend';
 import type { FixtureRoute } from '@/storybook/fixtureFetch';
 import { SAMPLE_CHARACTERS } from '@/storybook/sampleData';
 import { SRP_FIXTURE_CORPORATION_ID, srpPublicInfoRoutes } from '@/storybook/srpMemberFixture';
-import type { DiscordInstall } from '../../functions/src/discordInstallModel';
+import type {
+  DiscordGuildLists,
+  DiscordInstall,
+  DiscordInstallView,
+} from '../../functions/src/discordInstallModel';
 import { Settings } from './Settings';
 
 type Start = 'none' | 'resumed' | 'expired' | 'connected' | 'loading-guild' | 'bot-left';
@@ -36,7 +38,7 @@ const INSTALL: DiscordInstall = {
   updatedAt: 1,
 };
 
-const GUILD: DiscordGuild = {
+const GUILD: DiscordGuildLists = {
   channels: [
     { id: '300000000000000001', name: 'officers' },
     { id: '300000000000000002', name: 'structure-alerts' },

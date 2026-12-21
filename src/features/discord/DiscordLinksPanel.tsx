@@ -17,13 +17,12 @@ import { isSyncConfigured } from '@/app/syncStatus';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import {
-  DISCORD_DM_KINDS,
-  discordLinkBackend,
-  guildLabel,
-  type DiscordDmKind,
-  type DiscordDmOff,
+  DM_KINDS,
+  type DmKind,
+  type DmOff,
   type MyDiscordLink,
-} from './discordLinkClient';
+} from '../../../functions/src/discordInstallModel';
+import { discordLinkBackend, guildLabel } from './discordLinkClient';
 
 export function DiscordLinksPanel() {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
@@ -40,14 +39,13 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [working, setWorking] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [dmOffByLink, setDmOffByLink] = useState<Readonly<Record<string, DiscordDmOff>>>({});
+  const [dmOffByLink, setDmOffByLink] = useState<Readonly<Record<string, DmOff>>>({});
   const [dmFailed, setDmFailed] = useState<string | null>(null);
 
   const dmKey = (link: MyDiscordLink) => `${characterId}:${link.guildId}`;
-  const currentDmOff = (link: MyDiscordLink): DiscordDmOff =>
-    dmOffByLink[dmKey(link)] ?? link.dmOff;
+  const currentDmOff = (link: MyDiscordLink): DmOff => dmOffByLink[dmKey(link)] ?? link.dmOff;
 
-  async function toggleDm(link: MyDiscordLink, kind: DiscordDmKind) {
+  async function toggleDm(link: MyDiscordLink, kind: DmKind) {
     const key = dmKey(link);
     const off = !currentDmOff(link)[kind];
     const put = (value: boolean) =>
@@ -120,7 +118,7 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                 <legend className="sr-only">
                   {t('discord.links.dmLegend', { guildName: guildLabel(link.guildName, t) })}
                 </legend>
-                {DISCORD_DM_KINDS.map((kind) => (
+                {DM_KINDS.map((kind) => (
                   <label
                     key={kind}
                     className={cx(

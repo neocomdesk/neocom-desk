@@ -20,12 +20,11 @@ import { buttonClassName } from '@/components/ui/buttonClassName';
 import { callableErrorReason } from '@/lib/callableError';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { applyPath } from '@/features/corp/vetting/vettingText';
-import {
-  discordLinkBackend,
-  guildLabel,
-  type DiscordLinkPreview,
-  type DiscordLinkResult,
-} from './discordLinkClient';
+import type {
+  DiscordLinkPreview,
+  DiscordLinkResult,
+} from '../../../functions/src/discordInstallModel';
+import { discordLinkBackend, guildLabel } from './discordLinkClient';
 
 export interface LinkableCharacter {
   characterId: number;

@@ -3,31 +3,17 @@ import { getValidAccessToken } from '@/auth/session';
 import { callSignedIn } from '@/sync/signedInCallable';
 import type { CallableAction } from '../../../../functions/src/callableManifest';
 import type {
+  DiscordGuildLists,
   DiscordInstall,
   DiscordInstallPatch,
+  DiscordInstallView,
+  DiscordStarted,
 } from '../../../../functions/src/discordInstallModel';
-import type { DiscordGuildItem } from './discordSettingsForm';
-
-export interface DiscordInstallView {
-  install: DiscordInstall | null;
-  pending: { code: string; expiresAt: number } | null;
-}
-
-export interface DiscordStarted {
-  code: string;
-  expiresAt: number;
-  installUrl: string;
-}
-
-export interface DiscordGuild {
-  channels: DiscordGuildItem[];
-  roles: DiscordGuildItem[];
-}
 
 export interface DiscordBackend {
   get: (characterId: number, corporationId: number) => Promise<DiscordInstallView>;
   start: (characterId: number, corporationId: number) => Promise<DiscordStarted>;
-  guild: (characterId: number, corporationId: number) => Promise<DiscordGuild>;
+  guild: (characterId: number, corporationId: number) => Promise<DiscordGuildLists>;
   save: (
     characterId: number,
     corporationId: number,

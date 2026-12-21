@@ -1,8 +1,8 @@
 import type { DiscordApp } from './discordApps.js';
 import { findDiscordApp } from './discordApps.js';
 import { installedCorporationIds } from './discordOfficerPost.js';
-import { cleanName } from './discordOfficerFeed.js';
-import { esiNames } from './discordOfficerRun.js';
+import { cleanName } from './discordFormat.js';
+import { esiNames } from './fleetOpsEsi.js';
 import { installRef, linksOfGuild } from './discordInstallStore.js';
 import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
 import {
