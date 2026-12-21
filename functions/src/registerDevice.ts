@@ -134,7 +134,7 @@ function parseRouteRules(raw: unknown): NearbyRouteRules | undefined {
   };
 }
 
-const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
+export const DEVICE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
 
 export function parseRegisterDeviceInput(
   data: unknown,

@@ -95,7 +95,8 @@ dev`) — Shawn frequently has another agent working there at the same
 - **Tests stay under 10 seconds each.** Make a slow test faster; never raise
   `testTimeout` or add a per-test timeout.
 - Full detail and rationale for the rules above: `docs/agents/testing-and-ci.md`.
-- i18n: all UI strings through i18next (`src/i18n/locales/en.json`). English only for now.
+- i18n: all UI strings through i18next, in every locale in `src/i18n/locales/` (en, de, es, fr, ja,
+  ko, ru, zh). Add, change and remove keys in all of them.
 
 ## Agent skills
 

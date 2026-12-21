@@ -16,7 +16,7 @@ import { useRowSwipe } from '@/components/ui/useRowSwipe';
 import { cx } from '@/lib/cx';
 import { formatAge } from '@/lib/age';
 import { formatTimestamp } from '@/lib/timestamp';
-import { isSnoozable } from './dangerAlert';
+import { dedupeCharacterName } from './notificationBody';
 import { alertTopic, type AlertTopic } from './alertTopic';
 import type { AlertTypeGroup } from './alertGroups';
 
@@ -47,7 +47,9 @@ export interface AlertGroupRowProps {
   onToggle: () => void;
   onDismiss: () => void;
   onAcknowledge: () => void;
-  onSnooze: () => void;
+  characterLine?: string;
+  newestCharacterName?: string | null;
+  onSnooze: (until: 'hour' | 'tomorrow') => void;
   onStop: () => void;
   onSettings: () => void;
   children?: ReactNode;
@@ -64,6 +66,8 @@ export function AlertGroupRow({
   onToggle,
   onDismiss,
   onAcknowledge,
+  characterLine,
+  newestCharacterName,
   onSnooze,
   onStop,
   onSettings,
@@ -139,7 +143,12 @@ export function AlertGroupRow({
             </span>
           )}
         </p>
-        <p className="line-clamp-2 text-xs text-text-dim">{group.entries[0].body}</p>
+        <p className="line-clamp-2 text-xs text-text-dim">
+          {dedupeCharacterName(group.entries[0].body, newestCharacterName ?? null)}
+        </p>
+        {characterLine !== undefined && (
+          <p className="line-clamp-2 text-[0.6875rem] font-medium">{characterLine}</p>
+        )}
         {danger && (
           <Button
             size={buttonSize}
@@ -219,9 +228,12 @@ export function AlertGroupRow({
                 }}
                 items={
                   <>
-                    {isSnoozable(group) && (
-                      <MenuItem onSelect={choose(onSnooze)}>{t('alerts.panel.snooze')}</MenuItem>
-                    )}
+                    <MenuItem onSelect={choose(() => onSnooze('hour'))}>
+                      {t('alerts.panel.snoozeHour')}
+                    </MenuItem>
+                    <MenuItem onSelect={choose(() => onSnooze('tomorrow'))}>
+                      {t('alerts.panel.snoozeTomorrow')}
+                    </MenuItem>
                     <MenuItem onSelect={choose(onStop)}>{t('alerts.panel.stopThese')}</MenuItem>
                     <MenuItem onSelect={choose(onSettings)}>{t('alerts.settings')}</MenuItem>
                   </>

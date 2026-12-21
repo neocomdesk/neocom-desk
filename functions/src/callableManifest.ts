@@ -1,5 +1,5 @@
 export const CALLABLE_ACTIONS = {
-  alerts: ['registerDevice', 'saveAlertGrant', 'deleteAlertGrant'],
+  alerts: ['registerDevice', 'saveAlertGrant', 'deleteAlertGrant', 'sendTestPush'],
   community: [
     'createCommunityCallable',
     'previewCommunityCallable',

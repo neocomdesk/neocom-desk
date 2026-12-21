@@ -112,8 +112,8 @@ describe('AlertsPanel', () => {
     expect(
       await screen.findByText('By default: skill queue ending, training stopped, new mail.')
     ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mark all read' })).toBeNull();
-    expect(screen.getByText('Alerts, all read')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark all done' })).toBeNull();
+    expect(screen.getByText('Alerts, all done')).toBeInTheDocument();
   });
 
   it('gives a danger row a worded Acknowledge and no ×, no ⋮, and dismisses it at once', async () => {
@@ -213,23 +213,23 @@ describe('AlertsPanel', () => {
     });
   });
 
-  it('Mark all read dismisses everything except danger', async () => {
+  it('Mark all done dismisses everything except danger', async () => {
     await db.notificationFeed.bulkPut([ATTACK, MAIL, PRICE]);
     renderPanel();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark all read' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark all done' }));
     expect(screen.queryByText('New mail')).not.toBeInTheDocument();
     await endUndoWindow();
     await waitFor(async () => expect(await liveIds()).toEqual(['attack']));
     expect(await screen.findByText('Structure Under Attack')).toBeInTheDocument();
   });
 
-  it('Mark all read can be undone before anything is written', async () => {
+  it('Mark all done can be undone before anything is written', async () => {
     await db.notificationFeed.bulkPut([ATTACK, MAIL, PRICE]);
     renderPanel();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark all read' }));
-    expect(await screen.findAllByText('2 alerts marked read')).not.toHaveLength(0);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark all done' }));
+    expect(await screen.findAllByText('2 alerts marked done')).not.toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
     expect(await screen.findByText('New mail')).toBeInTheDocument();
     await endUndoWindow();
@@ -296,21 +296,20 @@ describe('AlertsPanel', () => {
   });
 
   describe('the ⋮ menu', () => {
-    it('holds Stop these alerts and the settings, and Snooze only on a price alert', async () => {
+    it('holds both snoozes, Stop these alerts and the settings', async () => {
       await db.notificationFeed.bulkPut([MAIL, PRICE]);
       renderPanel();
 
-      const mailMenu = await openMenu(await rowOf('New mail'));
-      expect(within(mailMenu).getByRole('menuitem', { name: 'Stop these alerts' })).toBeVisible();
-      expect(
-        within(mailMenu).getByRole('menuitem', { name: 'Notification settings' })
-      ).toBeVisible();
-      expect(within(mailMenu).queryByRole('menuitem', { name: /Snooze/ })).not.toBeInTheDocument();
-      expect(within(mailMenu).queryByRole('menuitem', { name: /Dismiss/ })).not.toBeInTheDocument();
-      await userEvent.keyboard('{Escape}');
-
-      const priceMenu = await openMenu(await rowOf('Quickbar price alert'));
-      expect(within(priceMenu).getByRole('menuitem', { name: 'Snooze 1h' })).toBeVisible();
+      const menu = await openMenu(await rowOf('New mail'));
+      for (const name of [
+        'Snooze 1 hour',
+        'Snooze until tomorrow',
+        'Stop these alerts',
+        'Notification settings',
+      ]) {
+        expect(within(menu).getByRole('menuitem', { name })).toBeVisible();
+      }
+      expect(within(menu).queryByRole('menuitem', { name: /Dismiss/ })).not.toBeInTheDocument();
     });
 
     it('opens from a right-click on the row too', async () => {
@@ -333,23 +332,24 @@ describe('AlertsPanel', () => {
       );
     });
 
-    it('Snooze hides the type without dismissing it', async () => {
+    it('Snooze hides the listed alerts, not later ones of the type, without dismissing', async () => {
       await db.notificationFeed.bulkPut([MAIL, PRICE]);
       renderPanel();
 
       await userEvent.click(
-        within(await openMenu(await rowOf('Quickbar price alert'))).getByRole('menuitem', {
-          name: 'Snooze 1h',
+        within(await openMenu(await rowOf('New mail'))).getByRole('menuitem', {
+          name: 'Snooze 1 hour',
         })
       );
+      await waitFor(() => expect(screen.queryByText('New mail')).not.toBeInTheDocument());
+      await endUndoWindow();
 
       await waitFor(() =>
-        expect(screen.queryByText('Quickbar price alert')).not.toBeInTheDocument()
-      );
-      expect(useSnoozeStore.getState().value['event:priceAlertTriggered']).toBeGreaterThan(
-        Date.now()
+        expect(useSnoozeStore.getState().value['entry:mail']).toBeGreaterThan(Date.now())
       );
       expect(await liveIds()).toEqual(['mail', 'price']);
+      await db.notificationFeed.put({ ...MAIL, id: 'mail-later' });
+      expect(await rowOf('New mail')).toBeInTheDocument();
     });
 
     it('Notification settings opens Settings narrowed to the type’s label and closes the panel', async () => {
@@ -585,5 +585,46 @@ describe('AlertsPanel', () => {
       expect(screen.getAllByRole('button', { name: /^Dismiss: / })).toHaveLength(13);
       expect(screen.queryByRole('button', { name: /^Show \d+ more/ })).not.toBeInTheDocument();
     });
+  });
+
+  it('files each row under its section', async () => {
+    await db.notificationFeed.bulkPut([ATTACK, MAIL]);
+    renderPanel();
+
+    await rowOf('New mail');
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Danger',
+      'For your information',
+    ]);
+  });
+
+  it('names each character on the row and splits the opened list by character', async () => {
+    await db.characters.bulkPut([
+      { characterId: 91, name: 'Alpha' },
+      { characterId: 92, name: 'Bravo' },
+    ] as never);
+    await db.notificationFeed.bulkPut([
+      entry('m1', 'newMail', { firedAt: Date.now() - 1000 }),
+      entry('m2', 'newMail', { firedAt: Date.now() - 2000, characterId: 92 }),
+      entry('m3', 'newMail', { firedAt: Date.now() - 3000 }),
+    ]);
+    renderPanel();
+
+    const row = await rowOf('New mail');
+    await within(row).findByText('Alpha 2 · Bravo 1');
+    await userEvent.click(within(row).getByRole('button', { name: /, 3 alerts$/ }));
+    expect(
+      screen.getAllByRole('button', { name: /^Dismiss: / }).map((b) => b.getAttribute('aria-label'))
+    ).toEqual(['Dismiss: m1 body', 'Dismiss: m3 body', 'Dismiss: m2 body']);
+  });
+
+  it('lists what was marked done on the Done tab', async () => {
+    await db.notificationFeed.bulkPut([MAIL, { ...PRICE, dismissedAt: Date.now() }]);
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Done' }));
+    expect(await screen.findByRole('link', { name: /Price Alert/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Mark all done' })).not.toBeInTheDocument();
   });
 });

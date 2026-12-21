@@ -1,5 +1,5 @@
 import type { NotificationFeedRecord } from '@/db';
-import { alertGroupKey, entrySeverity, type AlertTypeGroup } from './alertGroups';
+import { entrySeverity, type AlertTypeGroup } from './alertGroups';
 import { notificationUrlFor } from './notificationOptions';
 
 export function isDangerEntry(
@@ -113,10 +113,6 @@ export function usefulChips(
     return matched > 0 && matched < groups.length;
   });
   return narrowing.length === 0 ? [] : ['all', ...narrowing];
-}
-
-export function isSnoozable(group: Pick<AlertTypeGroup, 'key'>): boolean {
-  return group.key === alertGroupKey({ eventId: 'priceAlertTriggered' });
 }
 
 export function alertViewPath(groupKey: string): string {

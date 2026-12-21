@@ -1,6 +1,8 @@
 import { requestNotificationPermission, type NotificationPermissionState } from './permission';
 import { recordPushFailure, settlePushRegistration } from './pushFailure';
 import { recordSeenEveTypes } from './seenEveTypes';
+import { recordTestPushSupport } from './pushReach';
+import { scheduleProjectionRebuild } from './projectionRebuildScheduler';
 import { useNotificationPreferences } from './preferencesStore';
 import { quietHoursPayload } from './quietTime';
 import { recordAlertsGrantScopes } from './alertsGrant';
@@ -46,8 +48,10 @@ export async function enableWebPush(): Promise<EnableWebPushResult> {
         routeRules: await routeRulesForServer(serverEventsByCharacter),
       });
       settlePushRegistration(result);
+      await recordTestPushSupport(result);
       await recordSeenEveTypes(result?.seenTypes);
       await recordAlertsGrantScopes(result);
+      scheduleProjectionRebuild(Promise.resolve());
     } catch (err) {
       console.error('Web Push device registration failed', err);
       void recordPushFailure(err);

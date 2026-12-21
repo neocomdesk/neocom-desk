@@ -1,12 +1,13 @@
 import { ignoreIdbTeardown } from '@/db/teardown';
 import { setAppBadgeCount } from './badge';
 import { readFeed } from './feed';
-import { visibleFeedEntries } from './feedSelection';
+import { waitingFeedEntries } from './feedSelection';
 import {
   useNotificationPreferences,
   hydrateNotificationPreferences,
   isFeedChannelEnabled,
 } from './preferencesStore';
+import { useSnoozeStore } from './snooze';
 
 export async function refreshAppBadge(): Promise<void> {
   await ignoreIdbTeardown(deriveAppBadge());
@@ -19,5 +20,12 @@ async function deriveAppBadge(): Promise<void> {
     await setAppBadgeCount(0);
     return;
   }
-  await setAppBadgeCount(visibleFeedEntries(await readFeed(), prefs).length);
+  await useSnoozeStore.getState().hydrate();
+  const waiting = waitingFeedEntries(
+    await readFeed(),
+    prefs,
+    useSnoozeStore.getState().value,
+    Date.now()
+  );
+  await setAppBadgeCount(waiting.length);
 }

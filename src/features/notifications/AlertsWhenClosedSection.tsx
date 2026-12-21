@@ -35,6 +35,8 @@ import {
 import { AlertsSignInConfirm } from './AlertsSignInConfirm';
 import { useNotificationPreferences } from './preferencesStore';
 import { QuietTimeRows } from './QuietTimeRows';
+import { ReachRows } from './ReachRows';
+import { useDevicePushState } from './useDevicePushState';
 import { DividedList } from '@/components/ui/DividedList';
 import { LiveNote } from '@/components/ui/LiveStatus';
 import { useGrantedScopesByCharacter } from '@/app/grantedScopes';
@@ -114,6 +116,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<number[] | null>(null);
   const isDesktop = useMediaQuery(MD_UP_QUERY);
+  const push = useDevicePushState();
   const [expanded, setExpanded] = useState(returned !== undefined);
 
   const handled = useRef<typeof returned>(undefined);
@@ -167,43 +170,58 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
     (character) => alertsRowState(grants[character.characterId]) === 'on'
   );
 
-  const summary = t('settings.notifications.alertsWhenClosed.summary', {
-    on: enabled.length,
-    total: characters.length,
-  });
   const reauthNote =
     walking.length > 0
       ? t('settings.notifications.alertsWhenClosed.needsSignInCount', { count: walking.length })
       : null;
   const title = t('settings.notifications.alertsWhenClosed.title');
 
+  const reachTitle = t('settings.notifications.reach.title');
+  const reach = {
+    loggedIn: enabled.length,
+    total: characters.length,
+    needsLogin: needs.filter((need) => need.needsWalk).length,
+  };
+  const open = () => setExpanded(true);
+  const closedOn = push.kind === 'on';
+  const rowLinkClassName = cx(inlineLinkClassName, focusRingInsetClassName, 'touch:min-h-9');
+
   return (
-    <section aria-label={title} className="md:ml-auto">
+    <section aria-label={reachTitle} className="md:basis-full md:pt-1">
       {isDesktop ? (
-        <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-text">
-          <span>{title}:</span>
-          <span className="font-mono text-[0.6875rem] text-text-dim">{summary}</span>
-          {reauthNote !== null && (
-            <span className="font-mono text-[0.6875rem] text-warning">{reauthNote}</span>
-          )}
-          <span aria-hidden="true" className="text-text-dim">
-            ·
-          </span>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={t('settings.notifications.alertsWhenClosed.manageFor')}
-            onClick={() => setExpanded(true)}
-            className={cx(inlineLinkClassName, focusRingInsetClassName, 'touch:min-h-9')}
-          >
-            {t('settings.notifications.alertsWhenClosed.manage')}
-          </button>
-        </p>
+        <>
+          <h3 className="pb-1 text-xs font-semibold">{reachTitle}</h3>
+          <ReachRows
+            {...reach}
+            manageAction={
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={t('settings.notifications.alertsWhenClosed.manageFor')}
+                onClick={open}
+                className={rowLinkClassName}
+              >
+                {t('settings.notifications.alertsWhenClosed.manage')}
+              </button>
+            }
+            quietTimeAction={
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={t('settings.notifications.reach.quietChangeFor')}
+                onClick={open}
+                className={rowLinkClassName}
+              >
+                {t('settings.notifications.reach.quietChange')}
+              </button>
+            }
+          />
+        </>
       ) : (
         <button
           type="button"
           aria-haspopup="dialog"
-          onClick={() => setExpanded(true)}
+          onClick={open}
           className={cx(
             'flex min-h-9 w-full items-center gap-3 text-left text-xs',
             interactiveClassName,
@@ -211,9 +229,16 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           )}
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-text">{title}</span>
+            <span className="block text-text">{reachTitle}</span>
             <span className="block text-[0.6875rem] text-text-dim">
-              {summary}
+              <span className={closedOn ? undefined : 'text-warning'}>
+                {t(`settings.notifications.reach.${closedOn ? 'closedOn' : 'closedOff'}`)}
+              </span>
+              {' · '}
+              {t('settings.notifications.reach.loggedIn', {
+                on: reach.loggedIn,
+                total: reach.total,
+              })}
               {reauthNote !== null && <span className="text-warning"> · {reauthNote}</span>}
             </span>
           </span>
@@ -226,7 +251,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           setExpanded(false);
           setConfirming(null);
         }}
-        title={title}
+        title={isDesktop ? title : reachTitle}
         placement={isDesktop ? 'center' : 'sheet-full'}
       >
         {confirming !== null ? (
@@ -239,6 +264,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           />
         ) : (
           <div className="space-y-3">
+            {!isDesktop && <ReachRows {...reach} quietTime={false} />}
             <p className="text-[0.6875rem] text-text-dim">
               {t('settings.notifications.alertsWhenClosed.hint')}
             </p>

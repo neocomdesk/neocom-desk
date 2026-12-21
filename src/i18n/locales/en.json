@@ -8407,8 +8407,6 @@
       "bellDanger_other": "Alerts, {{count}} waiting, one is danger",
       "heading_one": "Alerts, {{count}} new",
       "heading_other": "Alerts, {{count}} new",
-      "headingAllRead": "Alerts, all read",
-      "markAllRead": "Mark all read",
       "close": "Close",
       "chipsLabel": "Alert types",
       "chip": {
@@ -8428,7 +8426,6 @@
       "eveTime": "EVE time {{time}}",
       "view": "View",
       "viewLabel": "View {{title}}",
-      "snooze": "Snooze 1h",
       "dismissLabel": "Dismiss {{title}}",
       "dismissAllLabel": "Dismiss all {{count}} {{title}} alerts",
       "dismissFire": "Dismiss: {{body}}",
@@ -8436,8 +8433,6 @@
       "undo": "Undo",
       "undoDismissed": "{{title}} dismissed",
       "undoDismissedMany": "{{title}} dismissed · {{count}} alerts",
-      "undoMarkedRead_one": "{{count}} alert marked read",
-      "undoMarkedRead_other": "{{count}} alerts marked read",
       "undoStopped": "{{title}} alerts off for all characters",
       "undoStoppedOne": "{{title}} alerts off",
       "showMore_one": "Show {{count}} more",
@@ -8450,7 +8445,31 @@
       "emptyHint": "By default: skill queue ending, training stopped, new mail.",
       "notifyMe": "Manage notification settings",
       "pushOn": "Push on this device: On",
-      "pushOff": "Push on this device: Off"
+      "pushOff": "Push on this device: Off",
+      "markAllDone": "Mark all done",
+      "headingAllDone": "Alerts, all done",
+      "snoozeHour": "Snooze 1 hour",
+      "snoozeTomorrow": "Snooze until tomorrow",
+      "undoSnoozed": "{{title}} snoozed until {{time}}",
+      "tabInbox": "Inbox",
+      "tabDone": "Done",
+      "viewsLabel": "Alert views",
+      "doneEmpty": "Nothing marked done yet.",
+      "doneNote": "Only recent alerts kept on this device.",
+      "section": {
+        "danger": "Danger",
+        "needsYou": "Needs you",
+        "info": "For your information"
+      },
+      "day": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
+      "undoMarkedDone_one": "{{count}} alert marked done",
+      "undoMarkedDone_other": "{{count}} alerts marked done",
+      "moreCharacters_one": "+{{count}} more",
+      "moreCharacters_other": "+{{count}} more",
+      "doneAt": "Done {{age}}"
     }
   },
   "wars": {
@@ -14943,6 +14962,10 @@
             "body": "{{character}}: an infrastructure hub bill is due {{due}}."
           }
         }
+      },
+      "pushTest": {
+        "title": "Test alert",
+        "body": "Closed-app alerts reach this device."
       }
     }
   },
@@ -17325,7 +17348,7 @@
     "fontScaleLarge": "Large",
     "fontScaleExtraLarge": "Extra large",
     "notifications": {
-      "hint": "Device raises a pop-up. Alerts adds a row to the Alerts page.",
+      "hint": "Device raises a pop-up. Alerts adds a row to the list under the bell.",
       "blockedNotice": "Notifications are blocked. Turn them on in your device's settings, then come back here.",
       "quietTime": {
         "label": "Quiet time",
@@ -17338,7 +17361,6 @@
         "title": "Alerts when closed",
         "manage": "Manage",
         "manageFor": "Manage Alerts when closed",
-        "summary": "{{on}} of {{total}} characters",
         "hint": "Get alerts while the app is closed. Tick Device on an event, then log each Character in to EVE once. The login asks only for what that Character's ticked events need. Turn off deletes our saved login.",
         "covers": {
           "line": "Our server keeps an encrypted login that can read only {{list}}.",
@@ -17565,7 +17587,7 @@
       "feedChannelLabel": "Alerts list",
       "dismissOnViewLabel": "Dismiss on View",
       "dismissOnViewHint": "Clicking View also removes the alert from the Alerts list.",
-      "feedChannelHint": "A dismissible list on the Alerts page. Works on every device.",
+      "feedChannelHint": "A dismissible list under the bell. Works on every device.",
       "column": {
         "browser": "Device",
         "feed": "Alerts"
@@ -17622,7 +17644,7 @@
         "feed": "Toggle all Alerts notifications for {{family}} for every character"
       },
       "columnEvent": "Event",
-      "eveTypesHint": "EVE’s in-game notifications, grouped by kind. By default they show on the Alerts page only; attack and loss alerts also send a device pop-up.",
+      "eveTypesHint": "EVE’s in-game notifications, grouped by kind. By default they show in the Alerts list only; attack and loss alerts also send a device pop-up.",
       "family": {
         "structures": "Structures",
         "war": "War",
@@ -17634,8 +17656,49 @@
       },
       "columnHint": {
         "browser": "A pop-up from your phone or computer, outside the app.",
-        "feed": "A row on the Alerts page, inside the app."
-      }
+        "feed": "A row in the list under the bell, inside the app."
+      },
+      "reach": {
+        "title": "What reaches you",
+        "on": "On",
+        "off": "Off",
+        "failed": "This device could not be set up for closed-app alerts.",
+        "openTitle": "While the app is open",
+        "openDetail": "All events, checked every {{count}} minutes.",
+        "timedTitle": "Closed: things with a known time",
+        "timedDetail": "Skill queue, jobs, extractors, fuel and other timers.",
+        "coveredUntil": "Covered until {{time}}. Open the app to extend.",
+        "loginTitle": "Closed: attacks, war, mail, nearby",
+        "serverTitle": "Closed: prices, communities, claims",
+        "serverDetail": "Price alerts, community news, vetting shares and claims. No login needed.",
+        "openOnlyTitle": "Only while the app is open",
+        "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
+        "quietAll": "{{start}} to {{end}} for the closed app.",
+        "quietChange": "Change",
+        "quietChangeFor": "Change quiet time",
+        "testTitle": "Test it",
+        "testDetail": "Sends one push to this device.",
+        "testSent": "Sent. It should arrive in a few seconds.",
+        "testFailed": "Could not send. Wait a minute and try again.",
+        "testSend": "Send test",
+        "openOnlyDetail_one": "{{count}} event: undercuts, filled orders, wallet, contracts and more.",
+        "openOnlyDetail_other": "{{count}} events: undercuts, filled orders, wallet, contracts and more.",
+        "testTooSoon": "Just sent. Wait a minute to send another.",
+        "closedOn": "Closed app: on",
+        "closedOff": "Closed app: off",
+        "loggedIn": "{{on}} of {{total}} characters logged in",
+        "quietDetail": "No hours set.",
+        "blocked": {
+          "masterOff": "Notifications are off.",
+          "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
+          "permissionDefault": "This device hasn't granted notification permission yet.",
+          "permissionUnsupported": "This browser can't show device notifications.",
+          "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
+          "deviceToggleOff": "Device pop-ups are off."
+        },
+        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app."
+      },
+      "closedAppLegend": "Can arrive with the app closed."
     },
     "dataTitle": "Data",
     "dataHint": "Clear cached EVE data if a page looks out of date. Pages load it again from EVE, which needs a connection.",

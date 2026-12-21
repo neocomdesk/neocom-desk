@@ -30,7 +30,7 @@ async function renderSection(state?: unknown, { open = true } = {}) {
     </MemoryRouter>
   );
   if (open) {
-    await userEvent.click(await screen.findByRole('button', { name: /Alerts when closed/ }));
+    await userEvent.click(await screen.findByRole('button', { name: /What reaches you/ }));
   }
   return result;
 }
@@ -70,10 +70,10 @@ beforeEach(async () => {
 describe('AlertsWhenClosedSection', () => {
   it('starts closed with a one-line summary and no rows', async () => {
     await renderSection(undefined, { open: false });
-    expect(await screen.findByText('0 of 2 characters')).toBeInTheDocument();
+    expect(await screen.findByText(/0 of 2 characters logged in/)).toBeInTheDocument();
     expect(screen.queryByTestId('alerts-state-1')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Alerts when closed/ })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /What reaches you/ })).toHaveAttribute(
       'aria-haspopup',
       'dialog'
     );
@@ -81,8 +81,8 @@ describe('AlertsWhenClosedSection', () => {
 
   it('opens the grant screen from the summary and closes it again', async () => {
     await renderSection(undefined, { open: false });
-    await userEvent.click(await screen.findByRole('button', { name: /Alerts when closed/ }));
-    const dialog = await screen.findByRole('dialog', { name: 'Alerts when closed' });
+    await userEvent.click(await screen.findByRole('button', { name: /What reaches you/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'What reaches you' });
     expect(within(dialog).getByTestId('alerts-state-1')).toHaveTextContent('Off');
     await userEvent.click(within(dialog).getAllByRole('button', { name: /close/i })[0]);
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -93,7 +93,7 @@ describe('AlertsWhenClosedSection', () => {
       { alertsGrant: { status: 'on', characterId: 1, name: 'Alpha' } },
       { open: false }
     );
-    expect(await screen.findByRole('dialog', { name: 'Alerts when closed' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'What reaches you' })).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent('Alerts when closed is on for Alpha')
     );
@@ -135,7 +135,7 @@ describe('AlertsWhenClosedSection', () => {
     await renderSection(undefined, { open: false });
     expect(await screen.findByText(/1 of 2 characters/)).toBeInTheDocument();
     expect(screen.queryByText(/needs? a login/)).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /Alerts when closed/ }));
+    await userEvent.click(screen.getByRole('button', { name: /What reaches you/ }));
     expect(
       await screen.findByText(/Every Character that is on has the logins its Device alerts need/)
     ).toBeInTheDocument();

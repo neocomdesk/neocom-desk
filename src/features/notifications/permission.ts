@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { reportUsage } from '@/lib/reportUsage';
 import { createLocalSetting } from '@/lib/useLocalSetting';
@@ -70,25 +70,29 @@ export function notificationsBlocked(permission: NotificationPermissionState): b
   return permission === 'denied';
 }
 
+const permissionListeners = new Set<() => void>();
+
+function refreshNotificationPermission(): void {
+  for (const listener of permissionListeners) listener();
+}
+
+function subscribeToPermission(listener: () => void): () => void {
+  permissionListeners.add(listener);
+  document.addEventListener('visibilitychange', listener);
+  window.addEventListener('focus', listener);
+  return () => {
+    permissionListeners.delete(listener);
+    document.removeEventListener('visibilitychange', listener);
+    window.removeEventListener('focus', listener);
+  };
+}
+
 export function useNotificationPermission(): {
   permission: NotificationPermissionState;
   refresh: () => void;
 } {
-  const [permission, setPermission] = useState<NotificationPermissionState>(
-    readNotificationPermission
-  );
-  const refresh = useCallback(() => setPermission(readNotificationPermission()), []);
-
-  useEffect(() => {
-    document.addEventListener('visibilitychange', refresh);
-    window.addEventListener('focus', refresh);
-    return () => {
-      document.removeEventListener('visibilitychange', refresh);
-      window.removeEventListener('focus', refresh);
-    };
-  }, [refresh]);
-
-  return { permission, refresh };
+  const permission = useSyncExternalStore(subscribeToPermission, readNotificationPermission);
+  return { permission, refresh: refreshNotificationPermission };
 }
 
 export const ALERTS_OFFER_SEEN_KEY = 'notifications.alertsOfferSeen';

@@ -1,36 +1,45 @@
+import { localMidnight, nextLocalDay } from '@/engine/localDay';
 import { HOUR_MS } from '@/lib/age';
 import { createLocalSetting } from '@/lib/useLocalSetting';
-import { alertGroupKey } from './alertGroups';
 import type { NotificationFeedRecord } from '@/db';
 
 export const SNOOZE_MS = HOUR_MS;
 
+const TOMORROW_HOUR = 9;
+
 export type SnoozeMap = Readonly<Record<string, number>>;
 
-export function snooze(
-  map: SnoozeMap,
-  groupKey: string,
-  now: number,
-  durationMs: number = SNOOZE_MS
-): SnoozeMap {
-  return { ...map, [groupKey]: now + durationMs };
+const entryKey = (id: string) => `entry:${id}`;
+
+export function tomorrowMorning(now: number): number {
+  const at = new Date(nextLocalDay(localMidnight(now)));
+  at.setHours(TOMORROW_HOUR, 0, 0, 0);
+  return at.getTime();
 }
 
-export function isSnoozed(map: SnoozeMap, groupKey: string, now: number): boolean {
-  const until = map[groupKey];
-  return until !== undefined && now < until;
+export type SnoozeChoice = 'hour' | 'tomorrow';
+
+export function snoozeUntil(choice: SnoozeChoice, now: number = Date.now()): number {
+  return choice === 'hour' ? now + SNOOZE_MS : tomorrowMorning(now);
+}
+
+export function snoozeEntries(map: SnoozeMap, ids: readonly string[], until: number): SnoozeMap {
+  return { ...map, ...Object.fromEntries(ids.map((id) => [entryKey(id), until])) };
 }
 
 export function pruneExpired(map: SnoozeMap, now: number): SnoozeMap {
   return Object.fromEntries(Object.entries(map).filter(([, until]) => now < until));
 }
 
-export function withoutSnoozed<T extends Pick<NotificationFeedRecord, 'eventId' | 'eveType'>>(
+export function withoutSnoozed<T extends Pick<NotificationFeedRecord, 'id'>>(
   entries: readonly T[],
   map: SnoozeMap,
   now: number
 ): T[] {
-  return entries.filter((entry) => !isSnoozed(map, alertGroupKey(entry), now));
+  return entries.filter((entry) => {
+    const until = map[entryKey(entry.id)];
+    return until === undefined || now >= until;
+  });
 }
 
 export function parseSnoozeMap(raw: unknown): SnoozeMap | null {

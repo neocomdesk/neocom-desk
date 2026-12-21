@@ -4,6 +4,7 @@ import {
   characterEveTypePrefs,
   type NotificationPreferencesValue,
 } from './preferencesStore';
+import { withoutSnoozed, type SnoozeMap } from './snooze';
 import type { NotificationEventId } from './events';
 import type { NotificationFeedRecord as NotificationFeedEntry } from '@/db';
 
@@ -46,4 +47,21 @@ export function visibleFeedEntries(
   prefs: NotificationPreferencesValue
 ): NotificationFeedEntry[] {
   return entries.filter((entry) => isEntryVisible(entry, prefs));
+}
+
+export function waitingFeedEntries(
+  entries: readonly NotificationFeedEntry[],
+  prefs: NotificationPreferencesValue,
+  snoozed: SnoozeMap,
+  now: number
+): NotificationFeedEntry[] {
+  return withoutSnoozed(visibleFeedEntries(entries, prefs), snoozed, now);
+}
+
+export function doneFeedEntries(
+  entries: readonly NotificationFeedEntry[]
+): NotificationFeedEntry[] {
+  return entries
+    .filter((entry) => entry.dismissedAt !== undefined)
+    .sort((a, b) => (b.dismissedAt ?? 0) - (a.dismissedAt ?? 0));
 }

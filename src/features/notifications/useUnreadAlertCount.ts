@@ -5,14 +5,14 @@ import type { AlertBadge } from '@/components/ui/unreadAlertsContext';
 import { useTicker } from '@/lib/ticker';
 import { bellBadge } from './dangerAlert';
 import { readFeed } from './feed';
-import { visibleFeedEntries } from './feedSelection';
+import { waitingFeedEntries } from './feedSelection';
 import {
   hydrateNotificationPreferences,
   isFeedChannelEnabled,
   useNotificationPreferences,
 } from './preferences';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { useSnoozeStore, withoutSnoozed } from './snooze';
+import { useSnoozeStore } from './snooze';
 import { MINUTE_MS } from '@/lib/age';
 
 export function useVisibleAlertEntries(): NotificationFeedRecord[] {
@@ -30,7 +30,7 @@ export function useVisibleAlertEntries(): NotificationFeedRecord[] {
     () =>
       !prefs.masterEnabled || !isFeedChannelEnabled(prefs)
         ? []
-        : withoutSnoozed(visibleFeedEntries(entries, prefs), snoozed, now),
+        : waitingFeedEntries(entries, prefs, snoozed, now),
     [entries, prefs, snoozed, now]
   );
   const [held, setHeld] = useState(visible);

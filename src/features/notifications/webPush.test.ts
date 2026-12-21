@@ -3,6 +3,7 @@ import { requestNotificationPermission } from './permission';
 import { registerDeviceForWebPush } from '@/sync/deviceRegistration';
 import { webPushSupport } from '@/sync/webPushSupport';
 import { enableWebPush } from './webPush';
+import { scheduleProjectionRebuild } from './projectionRebuildScheduler';
 import { usePushFailure } from './pushFailure';
 
 vi.mock('./permission', () => ({
@@ -15,6 +16,7 @@ vi.mock('@/sync/webPushSupport', () => ({
   webPushSupport: vi.fn(),
 }));
 
+vi.mock('./projectionRebuildScheduler', () => ({ scheduleProjectionRebuild: vi.fn() }));
 vi.mock('./projectionRebuild', () => ({
   enabledEveTypesByCharacter: vi.fn(async () => new Map([[1, ['StructureDestroyed']]])),
 }));
@@ -70,6 +72,11 @@ describe('enableWebPush', () => {
         routeRules: null,
       }
     );
+  });
+
+  it('rebuilds the projection after registering with no rows, which clears the queued ones', async () => {
+    await enableWebPush();
+    expect(scheduleProjectionRebuild).toHaveBeenCalledOnce();
   });
 
   it('asks for permission before awaiting anything, so Safari still sees the tap', () => {
