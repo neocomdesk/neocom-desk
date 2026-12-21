@@ -8765,9 +8765,6 @@
       "bellDanger_one": "Alertes, {{count}} en attente, dont une de type danger",
       "bellDanger_many": "Alertes, {{count}} en attente, dont au moins une de type danger",
       "bellDanger_other": "Alertes, {{count}} en attente, dont au moins une de type danger",
-      "heading_one": "Alertes, {{count}} nouvelle",
-      "heading_many": "Alertes, {{count}} nouvelles",
-      "heading_other": "Alertes, {{count}} nouvelles",
       "close": "Fermer",
       "chipsLabel": "Types d’alertes",
       "chip": {
@@ -8780,11 +8777,7 @@
         "structures": "Structures",
         "skills": "Compétences"
       },
-      "groupCount_one": "{{count}} alerte",
-      "groupCount_many": "{{count}} alertes",
-      "groupCount_other": "{{count}} alertes",
       "expandLabel": "{{title}}, {{count}} alertes",
-      "topicOther": "Alertes",
       "eveTime": "Heure EVE {{time}}",
       "view": "Voir",
       "viewLabel": "Voir {{title}}",
@@ -8810,7 +8803,6 @@
       "pushOn": "Push sur cet appareil : activé",
       "pushOff": "Push sur cet appareil : désactivé",
       "markAllDone": "Tout marquer comme traité",
-      "headingAllDone": "Alertes, tout est traité",
       "snoozeHour": "Reporter d’1 heure",
       "snoozeTomorrow": "Reporter à demain",
       "undoSnoozed": "{{title}} reporté jusqu’au {{time}}",
@@ -8834,7 +8826,8 @@
       "moreCharacters_one": "+{{count}} autre",
       "moreCharacters_many": "+{{count}} autres",
       "moreCharacters_other": "+{{count}} autres",
-      "doneAt": "Traitée {{age}}"
+      "doneAt": "traitée {{time}}",
+      "open": "Ouvrir"
     }
   },
   "wars": {
@@ -18115,8 +18108,6 @@
       },
       "alertsWhenClosed": {
         "title": "Alertes application fermée",
-        "manage": "Gérer",
-        "manageFor": "Gérer les Alertes application fermée",
         "hint": "Recevez des alertes quand l’application est fermée. Cochez Appareil sur un événement, puis connectez chaque personnage à EVE une fois. La connexion ne demande que ce dont ont besoin les événements cochés de ce personnage. Désactiver supprime notre connexion enregistrée.",
         "covers": {
           "line": "Notre serveur conserve une connexion chiffrée qui ne peut lire que {{list}}.",
@@ -18204,12 +18195,12 @@
         "nearby": "Nécessite Alertes application fermée avec la position. Activez-le dans Gérer les Alertes application fermée."
       },
       "channelOff": {
-        "masterOff": "Les notifications sont désactivées. Cochez Activer les notifications ci-dessus.",
+        "masterOff": "Les notifications sont désactivées. Activez-les ci-dessus.",
         "permissionDenied": "Votre navigateur bloque les fenêtres contextuelles de l’appareil pour ce site. Autorisez-les dans les réglages du site.",
-        "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification. Cochez Fenêtres contextuelles de l’appareil ci-dessus pour la demander.",
+        "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification. Activez une ligne ci-dessus pour la demander.",
         "permissionUnsupported": "Ce navigateur ne peut pas afficher de notifications d’appareil.",
         "installRequired": "Installez Neocom Desk sur votre écran d’accueil pour recevoir les notifications de l’appareil.",
-        "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées. Cochez Fenêtres contextuelles de l’appareil ci-dessus.",
+        "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées. Activez-les ci-dessus.",
         "alertsToggleOff": "La liste d’Alertes est désactivée. Cochez Liste d’Alertes ci-dessus."
       },
       "masterSwitchLabel": "Activer les notifications",
@@ -18449,24 +18440,17 @@
         "loginTitle": "Fermée : attaques, guerre, courrier, alentours",
         "serverTitle": "Fermée : prix, communautés, demandes",
         "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés et demandes. Sans connexion.",
-        "openOnlyTitle": "Seulement application ouverte",
         "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
         "quietAll": "De {{start}} à {{end}}, application fermée.",
-        "quietChange": "Modifier",
-        "quietChangeFor": "Modifier les heures calmes",
         "testTitle": "Tester",
         "testDetail": "Envoie une notification à cet appareil.",
         "testSent": "Envoyée. Elle devrait arriver dans quelques secondes.",
         "testFailed": "Échec de l’envoi. Attendez une minute et réessayez.",
         "testSend": "Envoyer un test",
-        "openOnlyDetail_one": "{{count}} événement : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
-        "openOnlyDetail_many": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
-        "openOnlyDetail_other": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
         "testTooSoon": "Déjà envoyé. Attendez une minute.",
         "closedOn": "Appli fermée : activé",
         "closedOff": "Appli fermée : désactivé",
         "loggedIn": "{{on}} personnages sur {{total}} connectés",
-        "quietDetail": "Aucune plage définie.",
         "blocked": {
           "masterOff": "Les notifications sont désactivées.",
           "permissionDenied": "Votre navigateur bloque les fenêtres contextuelles de l’appareil pour ce site. Autorisez-les dans les réglages du site.",

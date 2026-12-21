@@ -8765,9 +8765,6 @@
       "bellDanger_one": "Alertas, {{count}} pendiente, una es de peligro",
       "bellDanger_many": "Alertas, {{count}} pendientes, una es de peligro",
       "bellDanger_other": "Alertas, {{count}} pendientes, una es de peligro",
-      "heading_one": "Alertas, {{count}} nueva",
-      "heading_many": "Alertas, {{count}} nuevas",
-      "heading_other": "Alertas, {{count}} nuevas",
       "close": "Cerrar",
       "chipsLabel": "Tipos de alerta",
       "chip": {
@@ -8780,11 +8777,7 @@
         "structures": "Estructuras",
         "skills": "Habilidades"
       },
-      "groupCount_one": "{{count}} alerta",
-      "groupCount_many": "{{count}} alertas",
-      "groupCount_other": "{{count}} alertas",
       "expandLabel": "{{title}}, {{count}} alertas",
-      "topicOther": "Alertas",
       "eveTime": "Hora EVE {{time}}",
       "view": "Ver",
       "viewLabel": "Ver {{title}}",
@@ -8810,7 +8803,6 @@
       "pushOn": "Push en este dispositivo: activado",
       "pushOff": "Push en este dispositivo: desactivado",
       "markAllDone": "Marcar todo como hecho",
-      "headingAllDone": "Alertas, todo hecho",
       "snoozeHour": "Posponer 1 hora",
       "snoozeTomorrow": "Posponer hasta mañana",
       "undoSnoozed": "{{title}} pospuesta hasta {{time}}",
@@ -8834,7 +8826,8 @@
       "moreCharacters_one": "+{{count}} más",
       "moreCharacters_many": "+{{count}} más",
       "moreCharacters_other": "+{{count}} más",
-      "doneAt": "Hecho {{age}}"
+      "doneAt": "hecho {{time}}",
+      "open": "Abrir"
     }
   },
   "wars": {
@@ -18115,8 +18108,6 @@
       },
       "alertsWhenClosed": {
         "title": "Alertas con la app cerrada",
-        "manage": "Gestionar",
-        "manageFor": "Gestionar Alertas con la app cerrada",
         "hint": "Recibe alertas mientras la app está cerrada. Marca Dispositivo en un evento y luego inicia sesión en EVE con cada personaje una vez. El inicio de sesión pide solo lo que necesitan los eventos marcados de ese personaje. Desactivar borra nuestro inicio de sesión guardado.",
         "covers": {
           "line": "Nuestro servidor guarda un inicio de sesión cifrado que solo puede leer {{list}}.",
@@ -18204,12 +18195,12 @@
         "nearby": "Necesita Alertas con la app cerrada con ubicación. Actívalo en Gestionar Alertas con la app cerrada."
       },
       "channelOff": {
-        "masterOff": "Las notificaciones están desactivadas. Marca Activar notificaciones arriba.",
+        "masterOff": "Las notificaciones están desactivadas. Actívalas arriba.",
         "permissionDenied": "Tu navegador bloquea las ventanas emergentes del dispositivo para este sitio. Permítelas en los ajustes del sitio.",
-        "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones. Marca Ventanas emergentes del dispositivo arriba para solicitarlo.",
+        "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones. Activa una fila arriba para pedirlo.",
         "permissionUnsupported": "Este navegador no puede mostrar notificaciones del dispositivo.",
         "installRequired": "Instala Neocom Desk en tu pantalla de inicio para recibir notificaciones del dispositivo.",
-        "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas. Marca Ventanas emergentes del dispositivo arriba.",
+        "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas. Actívalas arriba.",
         "alertsToggleOff": "La lista de Alertas está desactivada. Marca Lista de alertas arriba."
       },
       "masterSwitchLabel": "Activar notificaciones",
@@ -18449,24 +18440,17 @@
         "loginTitle": "Cerrada: ataques, guerra, correo, cercanías",
         "serverTitle": "Cerrada: precios, comunidades, reclamaciones",
         "serverDetail": "Alertas de precio, novedades de comunidades, informes compartidos y reclamaciones. Sin iniciar sesión.",
-        "openOnlyTitle": "Solo con la app abierta",
         "quietAttacks": "De {{start}} a {{end}} con la app cerrada. Los ataques llegan igualmente.",
         "quietAll": "De {{start}} a {{end}} con la app cerrada.",
-        "quietChange": "Cambiar",
-        "quietChangeFor": "Cambiar el tiempo de silencio",
         "testTitle": "Pruébalo",
         "testDetail": "Envía una notificación a este dispositivo.",
         "testSent": "Enviada. Debería llegar en unos segundos.",
         "testFailed": "No se pudo enviar. Espera un minuto e inténtalo de nuevo.",
         "testSend": "Enviar prueba",
-        "openOnlyDetail_one": "{{count}} evento: ofertas superadas, órdenes completadas, cartera, contratos y más.",
-        "openOnlyDetail_many": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
-        "openOnlyDetail_other": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
         "testTooSoon": "Acaba de enviarse. Espera un minuto.",
         "closedOn": "App cerrada: activado",
         "closedOff": "App cerrada: desactivado",
         "loggedIn": "{{on}} de {{total}} personajes con sesión",
-        "quietDetail": "Sin horario definido.",
         "blocked": {
           "masterOff": "Las notificaciones están desactivadas.",
           "permissionDenied": "Tu navegador bloquea las ventanas emergentes del dispositivo para este sitio. Permítelas en los ajustes del sitio.",

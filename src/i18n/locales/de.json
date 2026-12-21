@@ -8296,8 +8296,6 @@
       "bellNone": "Benachrichtigungen, keine ausstehend",
       "bellDanger_one": "Benachrichtigungen, {{count}} ausstehend, davon eine Gefahr",
       "bellDanger_other": "Benachrichtigungen, {{count}} ausstehend, davon eine Gefahr",
-      "heading_one": "Benachrichtigungen, {{count}} neu",
-      "heading_other": "Benachrichtigungen, {{count}} neu",
       "close": "Schließen",
       "chipsLabel": "Benachrichtigungsarten",
       "chip": {
@@ -8310,10 +8308,7 @@
         "structures": "Strukturen",
         "skills": "Skills"
       },
-      "groupCount_one": "{{count}} Benachrichtigung",
-      "groupCount_other": "{{count}} Benachrichtigungen",
       "expandLabel": "{{title}}, {{count}} Benachrichtigungen",
-      "topicOther": "Benachrichtigungen",
       "eveTime": "EVE-Zeit {{time}}",
       "view": "Ansehen",
       "viewLabel": "{{title}} ansehen",
@@ -8338,7 +8333,6 @@
       "pushOn": "Push auf diesem Gerät: An",
       "pushOff": "Push auf diesem Gerät: Aus",
       "markAllDone": "Alle als erledigt markieren",
-      "headingAllDone": "Benachrichtigungen, alles erledigt",
       "snoozeHour": "1 Stunde zurückstellen",
       "snoozeTomorrow": "Bis morgen zurückstellen",
       "undoSnoozed": "{{title}} zurückgestellt bis {{time}}",
@@ -8360,7 +8354,8 @@
       "undoMarkedDone_other": "{{count}} Meldungen erledigt",
       "moreCharacters_one": "+{{count}} weiterer",
       "moreCharacters_other": "+{{count}} weitere",
-      "doneAt": "Erledigt {{age}}"
+      "doneAt": "erledigt {{time}}",
+      "open": "Öffnen"
     }
   },
   "wars": {
@@ -17228,8 +17223,6 @@
       },
       "alertsWhenClosed": {
         "title": "Benachrichtigungen bei geschlossener App",
-        "manage": "Verwalten",
-        "manageFor": "Benachrichtigungen bei geschlossener App verwalten",
         "hint": "Erhalten Sie Benachrichtigungen, während die App geschlossen ist. Haken Sie Gerät bei einem Ereignis an und melden Sie dann jeden Charakter einmal bei EVE an. Die Anmeldung fragt nur nach dem, was die angehakten Ereignisse dieses Charakters brauchen. Ausschalten löscht unsere gespeicherte Anmeldung.",
         "covers": {
           "line": "Unser Server hält eine verschlüsselte Anmeldung, die nur {{list}} lesen kann.",
@@ -17313,12 +17306,12 @@
         "nearby": "Braucht Benachrichtigungen bei geschlossener App mit Standort. Schalten Sie sie unter Benachrichtigungen bei geschlossener App verwalten ein."
       },
       "channelOff": {
-        "masterOff": "Benachrichtigungen sind aus. Haken Sie oben Benachrichtigungen aktivieren an.",
+        "masterOff": "Benachrichtigungen sind aus. Schalten Sie sie oben ein.",
         "permissionDenied": "Ihr Browser blockiert Geräte-Pop-ups für diese Website. Erlauben Sie sie in den Website-Einstellungen.",
-        "permissionDefault": "Dieses Gerät hat noch keine Berechtigung für Benachrichtigungen erteilt. Haken Sie oben Geräte-Pop-ups an, um danach zu fragen.",
+        "permissionDefault": "Dieses Gerät hat noch keine Berechtigung für Benachrichtigungen erteilt. Schalten Sie oben eine Zeile ein, um danach zu fragen.",
         "permissionUnsupported": "Dieser Browser kann keine Geräte-Benachrichtigungen anzeigen.",
         "installRequired": "Installieren Sie Neocom Desk auf Ihrem Home-Bildschirm, um Geräte-Benachrichtigungen zu erhalten.",
-        "deviceToggleOff": "Geräte-Pop-ups sind aus. Haken Sie oben Geräte-Pop-ups an.",
+        "deviceToggleOff": "Geräte-Pop-ups sind aus. Schalten Sie sie oben ein.",
         "alertsToggleOff": "Die Benachrichtigungsliste ist aus. Haken Sie oben Benachrichtigungsliste an."
       },
       "masterSwitchLabel": "Benachrichtigungen aktivieren",
@@ -17540,23 +17533,17 @@
         "loginTitle": "Geschlossen: Angriffe, Krieg, Mail, Umgebung",
         "serverTitle": "Geschlossen: Preise, Communities, Anträge",
         "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte und Anträge. Keine Anmeldung nötig.",
-        "openOnlyTitle": "Nur bei offener App",
         "quietAttacks": "{{start}} bis {{end}} bei geschlossener App. Angriffe kommen trotzdem durch.",
         "quietAll": "{{start}} bis {{end}} bei geschlossener App.",
-        "quietChange": "Ändern",
-        "quietChangeFor": "Ruhezeit ändern",
         "testTitle": "Testen",
         "testDetail": "Sendet eine Push-Meldung an dieses Gerät.",
         "testSent": "Gesendet. Sie sollte in wenigen Sekunden ankommen.",
         "testFailed": "Senden fehlgeschlagen. Warten Sie eine Minute und versuchen Sie es erneut.",
         "testSend": "Test senden",
-        "openOnlyDetail_one": "{{count}} Ereignis: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
-        "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
         "testTooSoon": "Gerade gesendet. Warten Sie eine Minute.",
         "closedOn": "App geschlossen: an",
         "closedOff": "App geschlossen: aus",
         "loggedIn": "{{on}} von {{total}} Charakteren angemeldet",
-        "quietDetail": "Keine Zeiten festgelegt.",
         "blocked": {
           "masterOff": "Benachrichtigungen sind aus.",
           "permissionDenied": "Ihr Browser blockiert Geräte-Pop-ups für diese Website. Erlauben Sie sie in den Website-Einstellungen.",

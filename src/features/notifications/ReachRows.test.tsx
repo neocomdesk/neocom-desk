@@ -1,44 +1,94 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { DAY_MS } from '@/lib/age';
+import { useNotificationPreferences, DEFAULT_NOTIFICATION_PREFERENCES } from './preferencesStore';
 import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
 import { ReachRows } from './ReachRows';
 
 const push = vi.hoisted(() => ({ kind: 'on' as const }));
 vi.mock('./useDevicePushState', () => ({ useDevicePushState: () => push }));
 
+const LOGIN = 'Closed: attacks, war, mail, nearby';
+const TIMED = 'Closed: things with a known time';
+const SERVER = 'Closed: prices, communities, claims';
+
 beforeEach(async () => {
   await i18n.changeLanguage('en');
+  useNotificationPreferences.setState({ value: DEFAULT_NOTIFICATION_PREFERENCES, hydrated: true });
   useProjectionUploadedAt.setState({ value: 0, hydrated: true });
   useTestPushSupported.setState({ value: false, hydrated: true });
 });
 
-function row(title: string): string {
-  return screen.getByText(title).closest('li')?.textContent ?? '';
+function show(loggedIn = 3, waiting: number[] = []) {
+  const onLogIn = vi.fn();
+  const onManageLogins = vi.fn();
+  render(
+    <ReachRows
+      loggedIn={loggedIn}
+      total={3}
+      waiting={waiting}
+      onLogIn={onLogIn}
+      onManageLogins={onManageLogins}
+    />
+  );
+  return { onLogIn, onManageLogins };
 }
 
+const toggle = (name: string) => screen.getByRole('switch', { name });
+const pathsOff = () => useNotificationPreferences.getState().value.pathsOff ?? [];
+
 describe('ReachRows', () => {
-  it.each([
-    [0, 0, 'Off'],
-    [0, 3, '3 need a login'],
-    [1, 2, '2 need a login'],
-    [3, 0, 'On'],
-  ])('with %i of 3 logged in and %i waiting, the login row says %s', (loggedIn, needs, status) => {
-    render(<ReachRows loggedIn={loggedIn} total={3} needsLogin={needs} />);
-    expect(row('Closed: attacks, war, mail, nearby').endsWith(status)).toBe(true);
+  it('switches one path off and on without touching the others', async () => {
+    show();
+    await userEvent.click(toggle(TIMED));
+    expect(pathsOff()).toEqual(['timed']);
+    expect(toggle(TIMED)).not.toBeChecked();
+    expect(toggle(SERVER)).toBeChecked();
+    expect(toggle(LOGIN)).toBeChecked();
+    await userEvent.click(toggle(TIMED));
+    expect(pathsOff()).toEqual([]);
+  });
+
+  it('keeps per-event choices when a path is switched off', async () => {
+    const perCharacter = { 1: { newMail: { browser: false, feed: true } } };
+    useNotificationPreferences.setState({
+      value: { ...DEFAULT_NOTIFICATION_PREFERENCES, perCharacter },
+      hydrated: true,
+    });
+    show();
+    await userEvent.click(toggle(SERVER));
+    expect(useNotificationPreferences.getState().value.perCharacter).toEqual(perCharacter);
+  });
+
+  it('makes the waiting login count a link that logs those characters in', async () => {
+    const { onLogIn, onManageLogins } = show(1, [2, 3]);
+    await userEvent.click(screen.getByRole('button', { name: '2 need a login' }));
+    expect(onLogIn).toHaveBeenCalledWith([2, 3]);
+    await userEvent.click(screen.getByRole('button', { name: '1 of 3 characters logged in' }));
+    expect(onManageLogins).toHaveBeenCalled();
+  });
+
+  it('turns quiet time on in the row and then shows its times', async () => {
+    show();
+    expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
+    await userEvent.click(toggle('Quiet time'));
+    expect(await screen.findByLabelText('From')).toHaveValue('22:00');
+    expect(screen.getByRole('checkbox', { name: 'Let attacks through' })).not.toBeChecked();
+    await userEvent.click(toggle('Quiet time'));
+    expect(screen.queryByLabelText('From')).not.toBeInTheDocument();
   });
 
   it('claims no coverage time before a full upload', () => {
-    render(<ReachRows loggedIn={3} total={3} needsLogin={0} />);
-    expect(row('Closed: things with a known time')).not.toMatch(/Covered until|Coverage ended/);
+    show();
+    expect(screen.queryByText(/Covered until|Coverage ended/)).not.toBeInTheDocument();
   });
 
   it('turns the timed row off once the coverage has run out', () => {
     useProjectionUploadedAt.setState({ value: Date.now() - 4 * DAY_MS, hydrated: true });
-    render(<ReachRows loggedIn={3} total={3} needsLogin={0} />);
-    const timed = row('Closed: things with a known time');
-    expect(timed).toContain('Coverage ended');
-    expect(timed.endsWith('Off')).toBe(true);
+    show();
+    expect(screen.getByText(/Coverage ended/)).toBeInTheDocument();
+    expect(toggle(TIMED)).not.toBeChecked();
   });
 });

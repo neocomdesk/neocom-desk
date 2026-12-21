@@ -7827,7 +7827,6 @@
       "title": "アラート",
       "bellNone": "アラート、待機中なし",
       "bellDanger_other": "アラート、{{count}}件待機中、うち1件は危険",
-      "heading_other": "アラート、新着{{count}}件",
       "close": "閉じる",
       "chipsLabel": "アラートの種類",
       "chip": {
@@ -7840,9 +7839,7 @@
         "structures": "ストラクチャ",
         "skills": "スキル"
       },
-      "groupCount_other": "アラート{{count}}件",
       "expandLabel": "{{title}}、アラート{{count}}件",
-      "topicOther": "アラート",
       "eveTime": "EVE時刻 {{time}}",
       "view": "表示",
       "viewLabel": "{{title}}を表示",
@@ -7866,7 +7863,6 @@
       "pushOn": "この端末のプッシュ通知: オン",
       "pushOff": "この端末のプッシュ通知: オフ",
       "markAllDone": "すべて完了にする",
-      "headingAllDone": "アラート、すべて完了",
       "snoozeHour": "1時間スヌーズ",
       "snoozeTomorrow": "明日までスヌーズ",
       "undoSnoozed": "{{title}}を{{time}}までスヌーズしました",
@@ -7886,7 +7882,8 @@
       },
       "undoMarkedDone_other": "{{count}}件のアラートを完了にしました",
       "moreCharacters_other": "他{{count}}人",
-      "doneAt": "完了 {{age}}"
+      "doneAt": "完了 {{time}}",
+      "open": "開く"
     }
   },
   "wars": {
@@ -16341,8 +16338,6 @@
       },
       "alertsWhenClosed": {
         "title": "アプリを閉じているときのアラート",
-        "manage": "管理",
-        "manageFor": "アプリを閉じているときのアラートを管理",
         "hint": "アプリを閉じていてもアラートを受け取ります。イベントの「デバイス」にチェックを入れ、各キャラクターをEVEに一度ログインさせてください。ログインで求めるのは、そのキャラクターでチェックしたイベントに必要なものだけです。オフにすると、保存したログインが当社側で削除されます。",
         "covers": {
           "line": "当社サーバーは、{{list}}だけを読める暗号化されたログインを保持します。",
@@ -16422,12 +16417,12 @@
         "nearby": "位置情報付きの「アプリを閉じているときのアラート」が必要です。「アプリを閉じているときのアラートを管理」でオンにしてください。"
       },
       "channelOff": {
-        "masterOff": "通知はオフです。上の「通知を有効にする」にチェックを入れてください。",
+        "masterOff": "通知はオフです。上でオンにしてください。",
         "permissionDenied": "お使いのブラウザーは、このサイトのデバイスポップアップをブロックしています。サイト設定で許可してください。",
-        "permissionDefault": "このデバイスは、まだ通知の許可を与えていません。上の「デバイスのポップアップ」にチェックを入れると許可を求めます。",
+        "permissionDefault": "このデバイスは、まだ通知の許可を与えていません。上の項目をオンにすると許可を求めます。",
         "permissionUnsupported": "このブラウザーはデバイス通知を表示できません。",
         "installRequired": "デバイス通知を受け取るには、Neocom Deskをホーム画面にインストールしてください。",
-        "deviceToggleOff": "デバイスのポップアップはオフです。上の「デバイスのポップアップ」にチェックを入れてください。",
+        "deviceToggleOff": "デバイスのポップアップはオフです。上でオンにしてください。",
         "alertsToggleOff": "アラート一覧はオフです。上の「アラート一覧」にチェックを入れてください。"
       },
       "masterSwitchLabel": "通知を有効にする",
@@ -16631,22 +16626,17 @@
         "loginTitle": "閉じている間：攻撃、戦争、メール、周辺",
         "serverTitle": "閉じている間：価格、コミュニティ、申請",
         "serverDetail": "価格アラート、コミュニティの更新、審査の共有、申請。ログイン不要です。",
-        "openOnlyTitle": "アプリを開いている間のみ",
         "quietAttacks": "アプリを閉じている間は{{start}}〜{{end}}。攻撃は届きます。",
         "quietAll": "アプリを閉じている間は{{start}}〜{{end}}。",
-        "quietChange": "変更",
-        "quietChangeFor": "静音時間を変更",
         "testTitle": "テスト",
         "testDetail": "この端末にプッシュ通知を1件送ります。",
         "testSent": "送信しました。数秒で届きます。",
         "testFailed": "送信できませんでした。1分ほど待ってもう一度お試しください。",
         "testSend": "テスト送信",
-        "openOnlyDetail_other": "{{count}}件のイベント：値下げ競合、約定、ウォレット、契約など。",
         "testTooSoon": "送信したばかりです。1分お待ちください。",
         "closedOn": "閉じている間：オン",
         "closedOff": "閉じている間：オフ",
         "loggedIn": "{{total}}人中{{on}}人がログイン済み",
-        "quietDetail": "時間帯は未設定です。",
         "blocked": {
           "masterOff": "通知はオフです。",
           "permissionDenied": "お使いのブラウザーは、このサイトのデバイスポップアップをブロックしています。サイト設定で許可してください。",

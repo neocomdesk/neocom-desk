@@ -8,6 +8,7 @@ import {
 } from './eventSelection';
 import { isQuietTimePrefs, type QuietTimePrefs } from './quietTime';
 import { isCorporationIdList } from './corporationIdList';
+import { isReachPathList, type ReachPath } from './reachPaths';
 import { isCharacterEventThresholds, type CharacterEventThresholds } from './eventThresholdFields';
 import {
   SYNCED_NOTIFICATION_FEED_PREFS_KEY,
@@ -26,6 +27,7 @@ export interface NotificationPreferencesValue {
   eveNotificationTypesByCharacter?: Record<number, EveTypeEnabledMap>;
   thresholdsByCharacter?: Record<number, CharacterEventThresholds>;
   mutedSharedPopCorporations?: number[];
+  pathsOff?: ReachPath[];
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferencesValue = {
@@ -90,7 +92,8 @@ function isNotificationPreferencesValue(raw: unknown): raw is NotificationPrefer
       isEveNotificationTypesByCharacter(r.eveNotificationTypesByCharacter)) &&
     (r.thresholdsByCharacter === undefined || isThresholdsByCharacter(r.thresholdsByCharacter)) &&
     (r.mutedSharedPopCorporations === undefined ||
-      isCorporationIdList(r.mutedSharedPopCorporations))
+      isCorporationIdList(r.mutedSharedPopCorporations)) &&
+    (r.pathsOff === undefined || isReachPathList(r.pathsOff))
   );
 }
 
@@ -114,6 +117,10 @@ export async function hydrateNotificationPreferences(): Promise<void> {
   if (JSON.stringify(merged) !== JSON.stringify(current)) {
     await useNotificationPreferences.getState().setValue(merged);
   }
+}
+
+export function reachPathsOff(value: NotificationPreferencesValue): ReadonlySet<ReachPath> {
+  return new Set(value.pathsOff ?? []);
 }
 
 export function characterEventPrefs(

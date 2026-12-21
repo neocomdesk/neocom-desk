@@ -93,18 +93,15 @@ beforeEach(async () => {
 });
 
 describe('AlertsPanel', () => {
-  it('lists one row per type with its topic, title, detail and age, and counts them in the heading', async () => {
+  it('lists one row per type with its title, detail and age, and counts them on the Inbox tab', async () => {
     await db.notificationFeed.bulkPut([ATTACK, MAIL, { ...MAIL, id: 'mail-2' }]);
     renderPanel();
 
-    expect(await screen.findByText('Alerts, 3 new')).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: /^Inbox.*3/ })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     const mailRow = await rowOf('New mail');
-    expect(within(mailRow).getByText('New Mail body')).toBeInTheDocument();
-    expect(within(mailRow).getByText('2 alerts')).toBeInTheDocument();
-    expect(within(mailRow).getByText('5m ago')).toBeInTheDocument();
-    expect(mailRow).toHaveTextContent(/Mail · 5m ago/);
-    expect(await rowOf('Structure Under Attack')).toHaveTextContent(/Structures · 5m ago/);
+    expect(mailRow).toHaveTextContent(/New mail · 2.*New Mail body · 5m ago/);
+    expect(await rowOf('Structure Under Attack')).toHaveTextContent(/body · 5m ago/);
   });
 
   it('shows the empty state when nothing waits', async () => {
@@ -113,7 +110,7 @@ describe('AlertsPanel', () => {
       await screen.findByText('By default: skill queue ending, training stopped, new mail.')
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mark all done' })).toBeNull();
-    expect(screen.getByText('Alerts, all done')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Inbox' })).toBeInTheDocument();
   });
 
   it('gives a danger row a worded Acknowledge and no ×, no ⋮, and dismisses it at once', async () => {
@@ -138,7 +135,7 @@ describe('AlertsPanel', () => {
       );
 
       expect(await screen.findAllByText('New mail dismissed')).not.toHaveLength(0);
-      expect(await screen.findByText('Alerts, 1 new')).toBeInTheDocument();
+      expect(await screen.findByRole('tab', { name: /^Inbox.*1/ })).toBeInTheDocument();
       expect(await liveIds()).toEqual(['attack', 'mail']);
 
       await endUndoWindow();
@@ -154,7 +151,7 @@ describe('AlertsPanel', () => {
       );
       await userEvent.click(await screen.findByRole('button', { name: 'Undo' }));
 
-      expect(await screen.findByText('Alerts, 2 new')).toBeInTheDocument();
+      expect(await screen.findByRole('tab', { name: /^Inbox.*2/ })).toBeInTheDocument();
       await endUndoWindow();
       expect(await liveIds()).toEqual(['mail', 'price']);
     });
@@ -512,7 +509,7 @@ describe('AlertsPanel', () => {
 
       await userEvent.click(row);
       expect(row).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getAllByText(/^Event \d body$/)).toHaveLength(4);
+      expect(screen.getAllByText(/^Event \d body/)).toHaveLength(4);
       expect(screen.getByTestId('path')).toHaveTextContent('/overview');
 
       await userEvent.click(row);
@@ -526,7 +523,7 @@ describe('AlertsPanel', () => {
       await userEvent.click(await expander(3));
       await userEvent.click(screen.getByRole('button', { name: 'Dismiss: Event 2 body' }));
       await waitFor(async () => expect(await liveIds()).toEqual(['cal-1', 'cal-3']));
-      expect(await screen.findByText('Alerts, 2 new')).toBeInTheDocument();
+      expect(await screen.findByRole('tab', { name: /^Inbox.*2/ })).toBeInTheDocument();
     });
 
     it.each([
@@ -543,7 +540,7 @@ describe('AlertsPanel', () => {
         const { onClose } = renderPanel();
 
         await userEvent.click(await expander(3));
-        const fireRow = screen.getByText('Event 2 body').closest('li') as HTMLElement;
+        const fireRow = screen.getByText(/Event 2 body/).closest('li') as HTMLElement;
         await userEvent.click(within(fireRow).getByRole('link', { name: 'Event 2 body' }));
 
         expect(onClose).toHaveBeenCalled();
@@ -611,7 +608,7 @@ describe('AlertsPanel', () => {
     renderPanel();
 
     const row = await rowOf('New mail');
-    await within(row).findByText('Alpha 2 · Bravo 1');
+    await within(row).findByText(/^Alpha 2 · Bravo 1/);
     await userEvent.click(within(row).getByRole('button', { name: /, 3 alerts$/ }));
     expect(
       screen.getAllByRole('button', { name: /^Dismiss: / }).map((b) => b.getAttribute('aria-label'))

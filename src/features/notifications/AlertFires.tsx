@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { IconButton, textActionClassName } from '@/components/ui';
+import { Eyebrow, IconButton, textActionClassName } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { type NotificationFeedRecord } from '@/db';
-import { CharacterLink } from '@/features/entities';
 import { formatAge } from '@/lib/age';
 import { firesByCharacter } from './alertSections';
 import type { AlertTypeGroup } from './alertGroups';
@@ -41,7 +40,7 @@ export function AlertFires({
         <li
           key={fire.id}
           data-fire-id={fire.id}
-          className="flex items-start gap-x-2 border-b border-line py-1 last:border-b-0 min-h-9 md:min-h-0"
+          className="flex min-h-9 items-start gap-x-2 border-b border-line py-1 pr-3.5 pl-7 last:border-b-0 md:min-h-0"
         >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 self-center">
             <Link
@@ -71,17 +70,15 @@ export function AlertFires({
     });
 
   return (
-    <div className="mr-3.5 ml-10 border-t border-line">
+    <div className="border-t border-line">
       {split.length > 1 ? (
         split.map((part) => (
           <div key={part.characterId}>
-            <h4 className="pt-1.5 text-xs font-medium">
-              <CharacterLink id={part.characterId}>{nameOf(part.characterId)}</CharacterLink>
-              <span className="text-text-dim">
-                {' · '}
-                {part.entries.length}
-              </span>
-            </h4>
+            <Eyebrow as="h4" className="border-b border-line bg-panel-2 px-3.5 py-1.5">
+              {nameOf(part.characterId)}
+              {' · '}
+              {part.entries.length}
+            </Eyebrow>
             <ul aria-label={nameOf(part.characterId)}>
               {rows(part.entries.filter((fire) => onPage.has(fire)))}
             </ul>
@@ -91,7 +88,7 @@ export function AlertFires({
         <ul>{rows(page)}</ul>
       )}
       {shown < group.count && (
-        <div className="py-1.5">
+        <div className="py-1.5 pl-7">
           <button type="button" className={textActionClassName()} onClick={onShowMore}>
             {t('alerts.panel.showMore', { count: Math.min(FIRES_PAGE, group.count - shown) })}
           </button>

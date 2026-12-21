@@ -22,6 +22,7 @@ export type ProjectionRebuildDependencies = Pick<
   | 'domainState'
   | 'masterEnabled'
   | 'browserChannelEnabled'
+  | 'pathsOff'
   | 'eventPrefsFor'
   | 'eveTypePrefsFor'
   | 'permission'
@@ -48,6 +49,7 @@ export async function enabledEveTypesByCharacter(
     | 'masterEnabled'
     | 'browserChannelEnabled'
     | 'permission'
+    | 'pathsOff'
   >
 ): Promise<Map<number, string[]>> {
   const [masterEnabled, browserAllowed, characters] = await Promise.all([
@@ -55,6 +57,7 @@ export async function enabledEveTypesByCharacter(
     deps.browserChannelEnabled(),
     deps.characters(),
   ]);
+  const loginOff = (await deps.pathsOff?.())?.has('login') ?? false;
   const browserEnabled = masterEnabled && browserAllowed && deps.permission() === 'granted';
   const seenStore = useSeenEveTypesStore.getState();
   await seenStore.hydrate();
@@ -63,7 +66,7 @@ export async function enabledEveTypesByCharacter(
   const byCharacter = new Map<number, string[]>();
   await mapWithConcurrencyLimit(characters, ESI_FANOUT_CONCURRENCY, async (character) => {
     byCharacter.set(character.characterId, []);
-    if (!browserEnabled) return;
+    if (!browserEnabled || loginOff) return;
     const [scopes, typePrefs] = await Promise.all([
       deps.grantedScopes(character.characterId),
       deps.eveTypePrefsFor(character.characterId),
@@ -128,13 +131,14 @@ async function rebuildOnce(
         [domain, baselines ? baselines.get(domain) : await deps.domainState(domain).prev()] as const
     )
   );
+  const timedOff = (await deps.pathsOff?.())?.has('timed') ?? false;
   const nowMs = deps.now();
   const rowsByCharacter = new Map<number, ProjectionRow[]>();
 
   await mapWithConcurrencyLimit(characters, ESI_FANOUT_CONCURRENCY, async (character) => {
     const rows: ProjectionRow[] = [];
     rowsByCharacter.set(character.characterId, rows);
-    if (!browserEnabled) return;
+    if (!browserEnabled || timedOff) return;
     const [scopes, eventPrefs] = await Promise.all([
       deps.grantedScopes(character.characterId),
       deps.eventPrefsFor(character.characterId),

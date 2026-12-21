@@ -7827,7 +7827,6 @@
       "title": "警报",
       "bellNone": "警报，没有待处理",
       "bellDanger_other": "警报，{{count}} 条待处理，其中一条为危险",
-      "heading_other": "警报，{{count}} 条新警报",
       "close": "关闭",
       "chipsLabel": "警报类型",
       "chip": {
@@ -7840,9 +7839,7 @@
         "structures": "建筑",
         "skills": "技能"
       },
-      "groupCount_other": "{{count}} 条警报",
       "expandLabel": "{{title}}，{{count}} 条警报",
-      "topicOther": "警报",
       "eveTime": "EVE 时间 {{time}}",
       "view": "查看",
       "viewLabel": "查看 {{title}}",
@@ -7866,7 +7863,6 @@
       "pushOn": "此设备推送：开",
       "pushOff": "此设备推送：关",
       "markAllDone": "全部标记为完成",
-      "headingAllDone": "提醒，全部完成",
       "snoozeHour": "暂停 1 小时",
       "snoozeTomorrow": "暂停到明天",
       "undoSnoozed": "{{title}}：暂停到 {{time}}",
@@ -7886,7 +7882,8 @@
       },
       "undoMarkedDone_other": "已将 {{count}} 条提醒标记为完成",
       "moreCharacters_other": "另外 {{count}} 个角色",
-      "doneAt": "完成于 {{age}}"
+      "doneAt": "完成于 {{time}}",
+      "open": "打开"
     }
   },
   "wars": {
@@ -16341,8 +16338,6 @@
       },
       "alertsWhenClosed": {
         "title": "关闭应用时警报",
-        "manage": "管理",
-        "manageFor": "管理关闭应用时警报",
         "hint": "应用关闭时也能收到警报。在某个事件上勾选“设备”，然后让每个角色登录一次 EVE。登录只会请求该角色已勾选事件所需的权限。关闭会删除我们保存的登录。",
         "covers": {
           "line": "我们的服务器保存一个加密登录，只能读取{{list}}。",
@@ -16422,12 +16417,12 @@
         "nearby": "需要含位置的关闭应用时警报。请在“管理关闭应用时警报”中开启。"
       },
       "channelOff": {
-        "masterOff": "通知已关闭。请勾选上方的“启用通知”。",
+        "masterOff": "通知已关闭。请在上方开启。",
         "permissionDenied": "你的浏览器屏蔽了此站点的设备弹窗。请在其站点设置中允许。",
-        "permissionDefault": "此设备尚未授予通知权限。勾选上方的“设备弹窗”来请求。",
+        "permissionDefault": "此设备尚未授予通知权限。在上方开启一项即可请求授权。",
         "permissionUnsupported": "此浏览器无法显示设备通知。",
         "installRequired": "请将 Neocom Desk 安装到主屏幕以获取设备通知。",
-        "deviceToggleOff": "设备弹窗已关闭。请勾选上方的“设备弹窗”。",
+        "deviceToggleOff": "设备弹窗已关闭。请在上方开启。",
         "alertsToggleOff": "警报列表已关闭。请勾选上方的“警报列表”。"
       },
       "masterSwitchLabel": "启用通知",
@@ -16631,22 +16626,17 @@
         "loginTitle": "关闭时：攻击、战争、邮件、附近",
         "serverTitle": "关闭时：价格、社区、理赔",
         "serverDetail": "价格提醒、社区动态、审查分享和理赔。无需登录。",
-        "openOnlyTitle": "仅在应用打开时",
         "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击提醒仍会送达。",
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
-        "quietChange": "更改",
-        "quietChangeFor": "更改静默时段",
         "testTitle": "测试",
         "testDetail": "向此设备发送一条推送。",
         "testSent": "已发送，几秒内应会收到。",
         "testFailed": "发送失败。请稍等一分钟后重试。",
         "testSend": "发送测试",
-        "openOnlyDetail_other": "{{count}} 类事件：被压价、订单成交、钱包、合同等。",
         "testTooSoon": "刚刚已发送，请等一分钟。",
         "closedOn": "应用关闭时：开",
         "closedOff": "应用关闭时：关",
         "loggedIn": "{{total}} 个角色中已登录 {{on}} 个",
-        "quietDetail": "未设置时段。",
         "blocked": {
           "masterOff": "通知已关闭。",
           "permissionDenied": "你的浏览器屏蔽了此站点的设备弹窗。请在其站点设置中允许。",

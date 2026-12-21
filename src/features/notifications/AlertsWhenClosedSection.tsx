@@ -5,11 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Modal, NeedsConnection } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
-import {
-  focusRingInsetClassName,
-  inlineLinkClassName,
-  interactiveClassName,
-} from '@/components/ui/controlStyles';
+import { focusRingInsetClassName, interactiveClassName } from '@/components/ui/controlStyles';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import { beginAlertsLogin } from '@/app/loginFlow';
 import {
@@ -34,7 +30,6 @@ import {
 } from './alertsNeeds';
 import { AlertsSignInConfirm } from './AlertsSignInConfirm';
 import { useNotificationPreferences } from './preferencesStore';
-import { QuietTimeRows } from './QuietTimeRows';
 import { ReachRows } from './ReachRows';
 import { useDevicePushState } from './useDevicePushState';
 import { DividedList } from '@/components/ui/DividedList';
@@ -180,42 +175,22 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
   const reach = {
     loggedIn: enabled.length,
     total: characters.length,
-    needsLogin: needs.filter((need) => need.needsWalk).length,
+    waiting: needs.filter((need) => need.needsWalk).map((need) => need.characterId),
+    onLogIn: (characterIds: readonly number[]) => {
+      setConfirming([...characterIds]);
+      setExpanded(true);
+    },
+    onManageLogins: () => setExpanded(true),
   };
   const open = () => setExpanded(true);
   const closedOn = push.kind === 'on';
-  const rowLinkClassName = cx(inlineLinkClassName, focusRingInsetClassName, 'touch:min-h-9');
 
   return (
     <section aria-label={reachTitle} className="md:basis-full md:pt-1">
       {isDesktop ? (
         <>
           <h3 className="pb-1 text-xs font-semibold">{reachTitle}</h3>
-          <ReachRows
-            {...reach}
-            manageAction={
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-label={t('settings.notifications.alertsWhenClosed.manageFor')}
-                onClick={open}
-                className={rowLinkClassName}
-              >
-                {t('settings.notifications.alertsWhenClosed.manage')}
-              </button>
-            }
-            quietTimeAction={
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-label={t('settings.notifications.reach.quietChangeFor')}
-                onClick={open}
-                className={rowLinkClassName}
-              >
-                {t('settings.notifications.reach.quietChange')}
-              </button>
-            }
-          />
+          <ReachRows {...reach} />
         </>
       ) : (
         <button
@@ -264,11 +239,10 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           />
         ) : (
           <div className="space-y-3">
-            {!isDesktop && <ReachRows {...reach} quietTime={false} />}
+            {!isDesktop && <ReachRows {...reach} />}
             <p className="text-[0.6875rem] text-text-dim">
               {t('settings.notifications.alertsWhenClosed.hint')}
             </p>
-            <QuietTimeRows />
             {(summaryNeeds.characters > 0 || enabled.length > 0) && (
               <p className="text-xs text-text">
                 {summaryNeeds.characters === 0

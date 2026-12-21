@@ -2,11 +2,10 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button, Eyebrow } from '@/components/ui';
+import { Button, Eyebrow, textActionClassName } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
-import { formatAge } from '@/lib/age';
-import { formatDateOnly } from '@/lib/timestamp';
+import { formatDateOnly, formatTimeOfDay } from '@/lib/timestamp';
 import { fireUrl } from './fires';
 import { doneByDay } from './alertSections';
 import { readFeed } from './feed';
@@ -41,7 +40,7 @@ export function DoneList({
     <>
       {doneByDay(done.slice(0, shown), now).map((group) => (
         <section key={group.at}>
-          <Eyebrow as="h3" className="px-3.5 pt-2.5">
+          <Eyebrow as="h3" className="border-b border-line bg-panel-2 px-3.5 py-1.5">
             {group.day === 'earlier'
               ? formatDateOnly(new Date(group.at))
               : t(`alerts.panel.day.${group.day}`)}
@@ -56,20 +55,24 @@ export function DoneList({
                     to={fireUrl(entry)}
                     onClick={onNavigate}
                     className={cx(
-                      'block px-3.5 py-2 text-xs',
+                      'flex items-center gap-3 px-3.5 py-2 text-xs',
                       rowInteractiveClassName,
                       focusRingInsetClassName
                     )}
                   >
-                    <span className="block font-semibold">{entry.title}</span>
-                    <span className="block text-text-dim">
-                      {dedupeCharacterName(entry.body, name)}
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{entry.title}</span>
+                      <span className="block text-text-dim">
+                        {showCharacter && `${name} · `}
+                        {dedupeCharacterName(entry.body, name)}
+                        {' · '}
+                        <time dateTime={new Date(at).toISOString()} className="tabular-nums">
+                          {t('alerts.panel.doneAt', { time: formatTimeOfDay(new Date(at)) })}
+                        </time>
+                      </span>
                     </span>
-                    <span className="block text-[0.6875rem] tabular-nums text-text-dim">
-                      {showCharacter && `${name} · `}
-                      <time dateTime={new Date(at).toISOString()}>
-                        {t('alerts.panel.doneAt', { age: formatAge(Math.max(0, now - at), t) })}
-                      </time>
+                    <span aria-hidden="true" className={textActionClassName('shrink-0')}>
+                      {t('alerts.panel.open')}
                     </span>
                   </Link>
                 </li>
