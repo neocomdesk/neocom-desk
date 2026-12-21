@@ -201,6 +201,22 @@ export function DiscordSettingsEditor({
           </Fields>
         )}
       </Panel>
+      <Panel title={t('corp.discord.members.title')}>
+        <p className="text-sm text-text-dim">{t('corp.discord.members.intro')}</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
+          <li>{t('corp.discord.members.order')}</li>
+          <li>{t('corp.discord.members.post', { command: '/neocomdesk post-link-button' })}</li>
+          <li>{t('corp.discord.members.announce')}</li>
+        </ol>
+        <p className="mt-2 text-sm text-text-dim">
+          {t('corp.discord.members.commands', {
+            tax: '/tax',
+            srp: '/srp',
+            pops: '/pops',
+            ops: '/ops',
+          })}
+        </p>
+      </Panel>
       {dirty && (
         <UnsavedChangesBar
           message={t('corp.discord.connected.unsaved')}

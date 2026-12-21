@@ -28,7 +28,8 @@ const functionsFile = (file: string) =>
 const daysIn = (source: string, name: string) =>
   Number(new RegExp(`${name} = (\\d+) \\* DAY_MS`).exec(source)?.[1]);
 
-const QUESTIONS = 27;
+const QUESTIONS = 28;
+const DISCORD_COMMAND_LINES = 4;
 
 function renderFaq(initialEntry = '/help/faq') {
   const result = render(
@@ -205,6 +206,7 @@ describe('FaqPanel — What We Store', () => {
     const lines =
       QUESTIONS +
       TRAIN_SKILLS_STEPS +
+      DISCORD_COMMAND_LINES +
       NEW_TO_EVE_BULLETS +
       RETENTION_GROUPS.reduce((sum, g) => sum + g.items.length, 0) +
       items.length +

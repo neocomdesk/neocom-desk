@@ -15,24 +15,29 @@ const DECAY = Date.parse('2026-12-21T13:00:00Z');
 
 describe('popMessage', () => {
   it('names the moon with Discord timestamps and a schedule link', () => {
-    const text = popMessage({ moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null }, URL);
+    const text = popMessage(
+      { moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null, oreValueIsk: null },
+      URL
+    );
     expect(text).toContain('Efa IV - Moon 2');
     expect(text).toContain(`<t:${DECAY / 1000}:R>`);
     expect(text).toContain(`${URL}/corp/moons`);
     expect(text).not.toContain('Ore:');
   });
 
-  it('lists ore names only when given, and never shows ISK', () => {
-    const text = popMessage(
-      { moon: 'M', autoFractureAt: DECAY, ore: ['Bitumens', 'Coesite'] },
-      URL
-    );
+  it('lists ore names and their value only when given', () => {
+    const facts = { moon: 'M', autoFractureAt: DECAY, ore: ['Bitumens', 'Coesite'] };
+    const text = popMessage({ ...facts, oreValueIsk: 1_234_000_000 }, URL);
     expect(text).toContain('Ore: Bitumens, Coesite');
-    expect(text).not.toMatch(/ISK/i);
+    expect(text).toContain('Estimated ore value: 1.23B ISK (Jita sell)');
+    expect(popMessage({ ...facts, oreValueIsk: null }, URL)).not.toMatch(/ISK/);
   });
 
   it('defuses mentions and markdown in names', () => {
-    const text = popMessage({ moon: '@everyone **x**', autoFractureAt: DECAY, ore: null }, URL);
+    const text = popMessage(
+      { moon: '@everyone **x**', autoFractureAt: DECAY, ore: null, oreValueIsk: null },
+      URL
+    );
     expect(text).not.toContain('@');
     expect(text).not.toContain('**');
   });

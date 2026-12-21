@@ -17050,6 +17050,7 @@
         "crashes": "Do you collect crash reports or usage statistics?",
         "shareLinks": "What does a Share Link store?",
         "fleetOps": "What do shared fleet ops store?",
+        "discord": "How do I use my corporation's Discord bot?",
         "backups": "How do backups work?"
       },
       "a": {
@@ -17140,7 +17141,17 @@
         "trainSkillsFit": "Improve a fit: the Missing skills chip and What to train panel in Fittings.",
         "trainSkillsSearch": "Know the name: search in the plan editor, or browse Skills › Trained and add the next level.",
         "trainSkillsPaste": "Bring a plan from elsewhere: Import › From text or file (skill lists, .emp, .xml, EFT fits).",
-        "communities": "A Community is a named group of Characters under one admin: up to 100 Members, and each Character in up to 10 Communities. Create one or join by invite link; the admin can require approval. Each Character joins separately and shares only what you pick: blueprints, Fittings, Skill Plans. Members can post Requests for items and Pledge to fill them. Every Member sees the roster of Character names, what each Member shared, and Requests and Pledges (see What do Communities share?). The admin also sees who is waiting to join, can remove Members, Requests and Pledges, and can delete the Community. Leaving deletes what you shared right away."
+        "communities": "A Community is a named group of Characters under one admin: up to 100 Members, and each Character in up to 10 Communities. Create one or join by invite link; the admin can require approval. Each Character joins separately and shares only what you pick: blueprints, Fittings, Skill Plans. Members can post Requests for items and Pledge to fill them. Every Member sees the roster of Character names, what each Member shared, and Requests and Pledges (see What do Communities share?). The admin also sees who is waiting to join, can remove Members, Requests and Pledges, and can delete the Community. Leaving deletes what you shared right away.",
+        "discord": {
+          "change": "To show a different Character, press Link your character again and pick it. Changing your active Character here does not change Discord.",
+          "unlink": "To unlink, switch to the linked Character and open <link>Settings › Characters</link>. Unlinking removes the roles the bot gave you and leaves your nickname.",
+          "link": "If your corporation has connected its Discord server, press Link your character there, open the private link it sends you and log in with EVE. The link works for 15 minutes. The bot then sets your server nickname to your Character's name and gives you a role.",
+          "commands": "Type a command in any channel. Only you see the answer.",
+          "tax": "/tax: the moon tax you owe.",
+          "srp": "/srp: your open SRP claims (corporation members).",
+          "pops": "/pops: moon pops in the next 7 days (corporation members).",
+          "ops": "/ops: upcoming Fleet Ops (corporation members)."
+        }
       },
       "store": {
         "synced": {
@@ -17969,6 +17980,14 @@
         "removed": "Discord server disconnected",
         "botLeft": "The bot is no longer in {{server}}, so its settings were removed. Connect again to bring it back."
       },
+      "members": {
+        "title": "Getting members linked",
+        "intro": "Members are not linked automatically, including those already in the server.",
+        "order": "In Discord's Server Settings › Roles, drag the bot's role above the three roles picked here.",
+        "post": "In a channel everyone can read, run {{command}} and pin the message it posts.",
+        "announce": "Tell members to press Link your character and log in with EVE. The bot then sets their nickname and role.",
+        "commands": "Once linked, members can use {{tax}} (moon tax owed). Corp members can also use {{srp}} (open SRP claims), {{pops}} (moon pops in the next 7 days) and {{ops}} (upcoming Fleet Ops). Only they see the answer."
+      },
       "feeds": {
         "officer": "Officer channel",
         "structures": "Structures",
@@ -17995,11 +18014,11 @@
       },
       "featureNames": {
         "vettingInvite": "Vetting invite",
-        "popOre": "Ore in moon pop posts"
+        "popOre": "Moon pop Discord posts also include ore and ISK values"
       },
       "featureHints": {
         "vettingInvite": "When a pilot from outside links, send them a Vetting invite. They still apply in game.",
-        "popOre": "Anyone who can see the moon pops channel sees the schedule. With this on they also see each pop's ore. ISK values are never posted."
+        "popOre": "Anyone who can see the moon pops channel sees the schedule. With this on they also see each pop's ore and its estimated value at Jita sell prices."
       },
       "errors": {
         "already-installed": "A Discord server is already connected. Reload to see it.",

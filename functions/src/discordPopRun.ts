@@ -8,8 +8,10 @@ import { postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.
 import { esiNames } from './esiNames.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
-import type { PopExtraction } from './sharedPops.js';
+import type { OreLine, PopExtraction } from './sharedPops.js';
 import { extractionOf } from './sharedPopsStore.js';
+import { fetchFuzzworkPrices } from './serverEventSources.js';
+import { JITA_STATION_ID } from './srpKillmailEsi.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const POP_POST_WINDOW_MS = DAY_MS;
@@ -32,6 +34,25 @@ async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string
   }
   const system = (await esiNames([moon.solarSystemID], fetchImpl)).get(moon.solarSystemID);
   return system ? celestialMoonName(system, moon.celestialIndex, moon.orbitIndex) : null;
+}
+
+async function jitaSellValue(
+  lines: readonly OreLine[],
+  fetchImpl: typeof fetch
+): Promise<number | null> {
+  if (lines.length === 0) return null;
+  const prices = await fetchFuzzworkPrices(
+    JITA_STATION_ID,
+    lines.map((l) => l.typeId),
+    fetchImpl
+  );
+  let total = 0;
+  for (const line of lines) {
+    const price = prices?.get(line.typeId);
+    if (price === undefined || price === null) return null;
+    total += line.quantity * price;
+  }
+  return total;
 }
 
 export async function corporationPops(
@@ -88,6 +109,9 @@ async function postCorporationPops(
         moon,
         autoFractureAt: Date.parse(x.naturalDecayTime),
         ore,
+        oreValueIsk: install.features.popOre
+          ? await jitaSellValue(x.oreLines ?? [], fetchImpl)
+          : null,
       },
       target.appUrl
     );

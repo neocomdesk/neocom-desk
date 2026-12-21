@@ -1,4 +1,4 @@
-import { cleanName, stamp } from './discordFormat.js';
+import { cleanName, formatIsk, stamp } from './discordFormat.js';
 
 const MAX_ORES = 8;
 
@@ -21,6 +21,7 @@ export interface PopFacts {
   moon: string;
   autoFractureAt: number;
   ore: readonly string[] | null;
+  oreValueIsk: number | null;
 }
 
 export function popMessage(pop: PopFacts, appUrl: string): string {
@@ -29,6 +30,9 @@ export function popMessage(pop: PopFacts, appUrl: string): string {
   ];
   const ore = (pop.ore ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
   if (ore.length > 0) lines.push(`Ore: ${ore.join(', ')}`);
+  if (pop.oreValueIsk !== null) {
+    lines.push(`Estimated ore value: ${formatIsk(pop.oreValueIsk)} (Jita sell)`);
+  }
   lines.push(`Schedule: ${appUrl}/corp/moons`);
   return lines.join('\n');
 }

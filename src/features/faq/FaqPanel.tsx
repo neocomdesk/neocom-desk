@@ -31,6 +31,10 @@ import {
 } from './whatWeStore';
 
 const LINK = inlineLinkClassName;
+const DISCORD_COMMAND_KEYS = ['tax', 'srp', 'pops', 'ops'].map(
+  (command) => `settings.faq.a.discord.${command}`
+);
+
 const TRAIN_SKILLS_PATHS = [
   'settings.faq.a.trainSkillsQueue',
   'settings.faq.a.trainSkillsCertified',
@@ -330,6 +334,30 @@ export function FaqPanel() {
       id: 'communities',
       questionKey: 'settings.faq.q.communities',
       answer: <p>{t('settings.faq.a.communities')}</p>,
+    },
+    {
+      id: 'discord',
+      questionKey: 'settings.faq.q.discord',
+      answer: (
+        <>
+          <p>{t('settings.faq.a.discord.link')}</p>
+          <p>{t('settings.faq.a.discord.change')}</p>
+          <p>
+            <Trans
+              i18nKey="settings.faq.a.discord.unlink"
+              components={{
+                link: <Link to={tabPath(SETTINGS_TABS, 'characters')} className={LINK} />,
+              }}
+            />
+          </p>
+          <p>{t('settings.faq.a.discord.commands')}</p>
+          <ul className={LIST}>
+            {DISCORD_COMMAND_KEYS.map((key) => (
+              <li key={key}>{t(key)}</li>
+            ))}
+          </ul>
+        </>
+      ),
     },
   ];
 

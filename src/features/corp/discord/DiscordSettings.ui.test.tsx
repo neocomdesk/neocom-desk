@@ -119,12 +119,25 @@ describe('DiscordSettings', () => {
     expect(screen.getByRole('button', { name: 'New code' })).toBeInTheDocument();
   });
 
+  it('tells a connected server how to get members linked', async () => {
+    backend({
+      get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
+    });
+    render(<Section />);
+    expect(await screen.findByText(/run \/neocomdesk post-link-button/)).toBeInTheDocument();
+    expect(screen.getByText(/Corp members can also use \/srp/)).toBeInTheDocument();
+  });
+
   it('saves only what changed', async () => {
     const fake = backend({
       get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
     });
     render(<Section />);
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Ore in moon pop posts' }));
+    await userEvent.click(
+      await screen.findByRole('checkbox', {
+        name: 'Moon pop Discord posts also include ore and ISK values',
+      })
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(fake.save).toHaveBeenCalledWith(7, 98000001, { features: { popOre: true } });
     expect(await screen.findByText('Discord settings saved')).toBeInTheDocument();
@@ -194,10 +207,18 @@ describe('DiscordSettings', () => {
       }),
     });
     render(<Section />);
-    await userEvent.click(await screen.findByRole('checkbox', { name: 'Ore in moon pop posts' }));
+    await userEvent.click(
+      await screen.findByRole('checkbox', {
+        name: 'Moon pop Discord posts also include ore and ISK values',
+      })
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(fake.save).toHaveBeenCalled();
-    expect(await screen.findByRole('checkbox', { name: 'Ore in moon pop posts' })).toBeChecked();
+    expect(
+      await screen.findByRole('checkbox', {
+        name: 'Moon pop Discord posts also include ore and ISK values',
+      })
+    ).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
 
