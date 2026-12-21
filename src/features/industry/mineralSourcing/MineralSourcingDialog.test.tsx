@@ -98,7 +98,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Compressed Veldspar')).toBeNull());
-    expect(screen.queryByText(/lists fewer units/)).toBeNull();
+    expect(screen.getByText('1,000 bought as minerals')).toBeTruthy();
   });
 
   it('warns when the hub lists too few of a mineral being bought', async () => {
