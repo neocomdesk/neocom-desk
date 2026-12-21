@@ -275,7 +275,7 @@ describe('acquisitionRows', () => {
     const rows = acquisitionRows(
       input({
         contracts: [
-          { row: contract({ isMultiType: true, pickable: false }), count: 1 },
+          { row: contract({ isMultiType: true, pickable: false, iskPerRun: null }), count: 1 },
           { row: contract({ price: 0, pickable: false, iskPerRun: null }), count: 1 },
         ],
       }),
