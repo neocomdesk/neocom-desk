@@ -15,6 +15,7 @@ Terms per `GLOSSARY.md`: Permission, Base Grant, Core Grant, Notification Event,
 | Defaults         | Mining tax         | `/settings/miningTax`     | Compressed ore, per-ore values, auto-continue sessions                           |
 | Defaults         | Characters         | `/settings/characters`    | Default Character filter, SP extraction monitoring                               |
 | Defaults         | Corporation        | `/settings/corporation`   | Dark-member threshold (hidden unless Corp Access `ready`)                        |
+| Defaults         | Discord            | `/settings/discord`       | Connect the corp's Discord server (Director only)                                |
 | Defaults         | Travel             | `/settings/travel`        | Route preference, penalty, avoid rules, wormholes, jump bridges, Avoided Systems |
 | Account & device | Permissions        | `/settings/permissions`   | Per-Character Permission grants (re-auth to add)                                 |
 | Account & device | App & backup       | `/settings/app`           | Install this app, export / import encrypted backup, analytics                    |
@@ -157,6 +158,15 @@ Hint: SP above the 5,000,000 floor counts; one extractor = 500,000 SP.
 ### Corporation (`/settings/corporation`)
 
 Dark threshold: chips 14 / 30 / 60 / 90 days (`DARK_AFTER_DAY_OPTIONS`). Default 30. Key `sync.corpDarkAfterDays` (legacy `corpDarkAfterDays`). Sync yes. Drives roster Dark filter, stat, People rail. When Corp Access is not `ready`: panel shows "corp unavailable" text. See `corp.md`.
+
+### Discord (`/settings/discord`, issue #7633)
+
+- Director only: the row is hidden unless Corp Access is `ready` with `canConfigureDiscord` (a role check on the roles scope alone, like `canConfigureSrp`), and hidden from a Visitor; opened by URL without the role it says only Directors connect Discord. Design: ADR 0037 and decisions `20261220-122149-discord-bot-first-version-scope`, `20261220-155539-discord-settings-are-a-director-only-settings-section`.
+- Not connected: what the bot does and Start connecting, which calls `startDiscordInstallCallable` with `VITE_DISCORD_APPLICATION_ID`. With that variable or Firebase unset the action is replaced by an "isn't available in this build" line.
+- Connecting: two numbered steps (§6c "Numbered sections"): Add the bot (the callable's `installUrl`, opens Discord) and the `/neocomdesk connect code:…` command with Copy. A countdown runs to the code's 15-minute expiry; the section polls `getDiscordInstallCallable` every 5 s until the server is connected. Reopened with a live code, the section shows the code but not the bot link (the server keeps no URL), so step 1 offers New code. An expired code offers New code.
+- Connected: the server name and who connected it, a channel per feed (officer, structures, moon pops, fleet ops, kills), the corp member / Guest Miner / Public role pickers (from `listDiscordGuildCallable`, read through the bot), and the Vetting invite and ore-in-pop-posts toggles, whose note says anyone who can see the channel sees the schedule. Edits are a draft saved with `UnsavedChangesBar`; only changed values are sent. A saved channel or role the server no longer has shows as "Deleted channel" / "Deleted role". Disconnect confirms, then removes the Install and the bot leaves.
+- The bot removed in Discord: the guild read or a save answers `bot-removed` after the server already deleted the Install, so the section returns to Not connected with a line saying so.
+- Client: `src/features/settings/DiscordSettingsPanel.tsx` (the gate) and `src/features/corp/discord/` (`discordBackend.ts` with a `setDiscordBackendOverride` stand-in for Storybook and tests, `discordSettingsForm.ts` pure form logic). Shared types and the feed and role lists: `functions/src/discordInstallModel.ts`.
 
 ### Travel (`/settings/travel`)
 

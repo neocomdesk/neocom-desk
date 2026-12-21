@@ -25,6 +25,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
       'fleets',
       'characters',
       'corporation',
+      'discord',
       'travel',
     ],
   },
@@ -44,6 +45,7 @@ const CHARACTER_BOUND_SECTIONS: readonly SettingsSectionId[] = [
   'notifications',
   'characters',
   'corporation',
+  'discord',
   'permissions',
 ];
 
@@ -53,14 +55,14 @@ export function isHiddenFromVisitor(id: SettingsSectionId): boolean {
 
 export function visibleSettingsGroups(access: {
   corp: boolean;
+  discord: boolean;
   visitor: boolean;
 }): SettingsGroup[] {
-  return SETTINGS_GROUPS.map((group) => ({
-    ...group,
-    sections: group.sections.filter(
-      (id) => (id !== 'corporation' || access.corp) && !(access.visitor && isHiddenFromVisitor(id))
-    ),
-  }));
+  const allowed = (id: SettingsSectionId) =>
+    (id !== 'corporation' || access.corp) &&
+    (id !== 'discord' || access.discord) &&
+    !(access.visitor && isHiddenFromVisitor(id));
+  return SETTINGS_GROUPS.map((group) => ({ ...group, sections: group.sections.filter(allowed) }));
 }
 
 const LABEL_KEYS = new Map<string, string>(SETTINGS_TABS.tabs.map((tab) => [tab.id, tab.labelKey]));
