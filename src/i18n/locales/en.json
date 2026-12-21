@@ -3877,7 +3877,6 @@
     "jobBreakdown": "{{assets}} in assets,\n{{jobs}} in jobs",
     "stockWhere": {
       "found": "{{quantity}} found",
-      "open": "Where {{material}} is held",
       "title": "Where {{material}} is held",
       "jumps": "Jumps",
       "security": "Sec",

@@ -1,16 +1,14 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Popover, PopoverContent, PopoverTrigger, eyebrowClassName } from '@/components/ui';
-import { figureOpenerClassName } from '@/components/ui/controlStyles';
+import { figureOpenerClassName, gripHitAreaClassName } from '@/components/ui/controlStyles';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import type { OwnedStockPlacement } from '@/engine/industry/ownedStock';
-import { loadStationSystemId } from '@/features/character/stations';
-import { loadStructureSystemId } from '@/features/character/structures';
-import { loadSystemNameAndSecurity } from '@/features/character/systemSecurity';
-import { jumpsCellAt, useCurrentSystem, useJumpDistances } from '@/features/route/currentSystem';
+import { placeKey, usePlaceDetails, type PlaceDetail, type PlaceRef } from '@/features/places';
+import { useCurrentSystem, type JumpsCellValue } from '@/features/route/currentSystem';
+import { renderJumpsCell } from '@/features/route/jumpsCell';
 import { useJumpBasis } from '@/features/route/jumpBasis';
 import { formatCount } from '@/lib/formatCount';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { OwnedStockDetection } from './ownedStockDetection';
 import { stockWhereRows } from './stockWhere';
 
@@ -20,40 +18,21 @@ interface StockWhereProps {
   materialName: string;
 }
 
-interface SystemFacts {
-  systemOfLocation: ReadonlyMap<number, number | null>;
-  security: ReadonlyMap<number, number | null>;
+function placeRefOf(placement: OwnedStockPlacement): PlaceRef {
+  return {
+    locationId: placement.locationId,
+    characterId: placement.characterId,
+    kind:
+      placement.locationType === 'station' || placement.locationType === 'solar_system'
+        ? placement.locationType
+        : 'structure',
+  };
 }
 
-async function systemIdOf(placement: OwnedStockPlacement): Promise<number | null> {
-  try {
-    if (placement.locationType === 'solar_system') return placement.locationId;
-    if (placement.locationType === 'station')
-      return await loadStationSystemId(placement.locationId);
-    return await loadStructureSystemId(placement.characterId, placement.locationId);
-  } catch {
-    return null;
-  }
-}
-
-async function loadSystemFacts(placements: readonly OwnedStockPlacement[]): Promise<SystemFacts> {
-  const systemOfLocation = new Map<number, number | null>();
-  await Promise.all(
-    placements.map(async (placement) => {
-      if (!systemOfLocation.has(placement.locationId)) {
-        systemOfLocation.set(placement.locationId, null);
-        systemOfLocation.set(placement.locationId, await systemIdOf(placement));
-      }
-    })
-  );
-  const security = new Map<number, number | null>();
-  await Promise.all(
-    [...new Set(systemOfLocation.values())].map(async (systemId) => {
-      if (systemId === null) return;
-      security.set(systemId, (await loadSystemNameAndSecurity(systemId)).security);
-    })
-  );
-  return { systemOfLocation, security };
+function jumpsCellOf(jumps: PlaceDetail['jumps']): JumpsCellValue {
+  if (jumps === undefined) return { kind: 'loading' };
+  if (jumps.kind === 'known') return { kind: 'value', count: jumps.jumps };
+  return jumps.reason === 'noLocation' ? { kind: 'no-origin' } : { kind: 'unknown' };
 }
 
 export function StockWhere({ detection, typeID, materialName }: StockWhereProps) {
@@ -67,10 +46,10 @@ export function StockWhere({ detection, typeID, materialName }: StockWhereProps)
         <button
           type="button"
           onClick={(event) => event.stopPropagation()}
-          className={`${figureOpenerClassName} text-[0.6875rem] text-text-dim`}
+          className={`${figureOpenerClassName} ${gripHitAreaClassName} text-[0.6875rem] text-text-dim`}
         >
           <span className="sr-only">
-            {t('industry.stockWhere.open', { material: materialName })}{' '}
+            {t('industry.stockWhere.title', { material: materialName })},{' '}
           </span>
           {t('industry.stockWhere.found', { quantity: formatCount(total) })}
         </button>
@@ -94,56 +73,52 @@ function StockWhereTable({
   placements: readonly OwnedStockPlacement[];
 }) {
   const { t } = useTranslation();
-  const distances = useJumpDistances(useCurrentSystem(), useJumpBasis());
-  const key = placements.map((p) => `${p.characterId}:${p.locationType}:${p.locationId}`).join('|');
-  const loader = useCallback(() => loadSystemFacts(placements), [placements]);
-  const facts = useKeyedLoad(key, loader);
+  const current = useCurrentSystem();
+  const refs = useMemo(() => placements.map(placeRefOf), [placements]);
+  const details = usePlaceDetails(refs, {
+    scopeId: null,
+    names: false,
+    origin: { systemId: current.systemId, resolved: current.loaded },
+    basis: useJumpBasis(),
+  });
   const rows = useMemo(
     () =>
-      stockWhereRows(
-        placements,
-        (placement) => ({
-          label: detection.locationLabelFor(placement),
-          systemId:
-            facts.status === 'ready'
-              ? (facts.data.systemOfLocation.get(placement.locationId) ?? null)
-              : null,
-        }),
-        (systemId) => {
-          const cell = jumpsCellAt(distances, systemId);
-          return cell.kind === 'value' ? cell.count : null;
-        }
-      ),
-    [placements, detection, facts, distances]
+      stockWhereRows(placements, (held) => {
+        const known = held.map((p) => details.get(placeKey(p))).find((d) => d?.systemId != null);
+        const detail = known ?? details.get(placeKey(held[0]));
+        return {
+          label: detection.locationLabelFor(held[0]),
+          systemId: detail?.systemId ?? null,
+          security: detail?.security ?? null,
+          jumps: jumpsCellOf(detail?.jumps),
+        };
+      }),
+    [placements, details, detection]
   );
   return (
     <div className="flex flex-col gap-2">
       <table className="text-xs tabular-nums">
         <thead>
           <tr className={`text-left ${eyebrowClassName}`}>
-            <th className="pr-3 ">{t('industry.stockWhere.jumps')}</th>
-            <th className="pr-3 ">{t('industry.stockWhere.security')}</th>
-            <th className="pr-3 ">{t('industry.stockWhere.location')}</th>
-            <th className="text-right ">{t('industry.stockWhere.quantity')}</th>
+            <th className="pr-3">{t('industry.stockWhere.jumps')}</th>
+            <th className="pr-3">{t('industry.stockWhere.security')}</th>
+            <th className="pr-3">{t('industry.stockWhere.location')}</th>
+            <th className="text-right">{t('industry.stockWhere.quantity')}</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
-            const security =
-              row.systemId === null || facts.status !== 'ready'
-                ? null
-                : (facts.data.security.get(row.systemId) ?? null);
-            return (
-              <tr key={row.locationId}>
-                <td className="pr-3">{row.jumps ?? '—'}</td>
-                <td className="pr-3">
-                  {security === null ? '—' : <SecurityStatus security={security} />}
-                </td>
-                <td className="pr-3">{row.label}</td>
-                <td className="text-right">{formatCount(row.quantity)}</td>
-              </tr>
-            );
-          })}
+          {rows.map((row) => (
+            <tr key={row.locationId}>
+              <td className="pr-3">
+                {renderJumpsCell(row.jumps, t, 'jumpRange.distanceUnavailable', row.systemId)}
+              </td>
+              <td className="pr-3">
+                {row.security === null ? '—' : <SecurityStatus security={row.security} />}
+              </td>
+              <td className="pr-3">{row.label}</td>
+              <td className="text-right">{formatCount(row.quantity)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       {detection.lowerBound && (

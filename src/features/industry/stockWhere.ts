@@ -1,38 +1,41 @@
 import type { OwnedStockPlacement } from '@/engine/industry/ownedStock';
+import type { JumpsCellValue } from '@/features/route/currentSystem';
 
 export interface StockWhereRow {
   locationId: number;
   label: string;
   systemId: number | null;
-  jumps: number | null;
+  security: number | null;
+  jumps: JumpsCellValue;
   quantity: number;
 }
 
+export type StockWherePlace = Omit<StockWhereRow, 'locationId' | 'quantity'>;
+
 export function stockWhereRows(
   placements: readonly OwnedStockPlacement[],
-  resolve: (placement: OwnedStockPlacement) => { label: string; systemId: number | null },
-  jumpsTo: (systemId: number) => number | null
+  resolve: (heldThere: readonly OwnedStockPlacement[]) => StockWherePlace
 ): StockWhereRow[] {
-  const merged = new Map<number, StockWhereRow>();
+  const byLocation = new Map<number, OwnedStockPlacement[]>();
   for (const placement of placements) {
-    const existing = merged.get(placement.locationId);
-    if (existing) {
-      existing.quantity += placement.quantity;
-      continue;
-    }
-    const { label, systemId } = resolve(placement);
-    merged.set(placement.locationId, {
-      locationId: placement.locationId,
-      label,
-      systemId,
-      jumps: systemId === null ? null : jumpsTo(systemId),
-      quantity: placement.quantity,
-    });
+    const held = byLocation.get(placement.locationId);
+    if (held) held.push(placement);
+    else byLocation.set(placement.locationId, [placement]);
   }
-  return [...merged.values()].sort(
-    (a, b) =>
-      (a.jumps ?? Infinity) - (b.jumps ?? Infinity) ||
-      a.label.localeCompare(b.label) ||
-      a.locationId - b.locationId
-  );
+  return [...byLocation]
+    .map(([locationId, held]) => ({
+      locationId,
+      ...resolve(held),
+      quantity: held.reduce((sum, p) => sum + p.quantity, 0),
+    }))
+    .sort(
+      (a, b) =>
+        jumpCount(a.jumps) - jumpCount(b.jumps) ||
+        a.label.localeCompare(b.label) ||
+        a.locationId - b.locationId
+    );
+}
+
+function jumpCount(cell: JumpsCellValue): number {
+  return cell.kind === 'value' ? (cell.count ?? Infinity) : Infinity;
 }
