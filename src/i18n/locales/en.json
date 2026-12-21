@@ -26139,7 +26139,7 @@
         "srp": "DM me SRP claim updates"
       },
       "dmFailed": "Could not save that. Try again.",
-      "dmHint": "Late notices always come by EVE mail too."
+      "dmHint": "Turning off Late notice DMs does not stop the EVE mail."
     }
   }
 }

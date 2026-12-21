@@ -116,9 +116,6 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                   {t('discord.links.unlink')}
                 </Button>
               </NeedsConnection>
-              {failed === link.guildId && (
-                <InlineError className="w-full">{t('discord.links.unlinkFailed')}</InlineError>
-              )}
               <fieldset className="flex w-full flex-wrap items-center gap-x-4">
                 <legend className="sr-only">
                   {t('discord.links.dmLegend', { guildName: guildLabel(link.guildName, t) })}
@@ -139,6 +136,9 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                   </label>
                 ))}
               </fieldset>
+              {failed === link.guildId && (
+                <InlineError className="w-full">{t('discord.links.unlinkFailed')}</InlineError>
+              )}
               {dmFailed === link.guildId && (
                 <InlineError className="w-full">{t('discord.links.dmFailed')}</InlineError>
               )}
