@@ -16,6 +16,7 @@ import type { SubBuildContext } from '@/engine/industry/subBuild';
 import {
   claimBlueprintTier,
   originalSpreadJobsOf,
+  spreadOriginalPrice,
   pooledOwnedCopies,
   resolveTierOption,
   selectBlueprintTier,
@@ -23,6 +24,7 @@ import {
   type BpcOffer,
   type SelectBlueprintTierInputs,
   type OwnedBlueprintPool,
+  type TierOption,
 } from '@/engine/industry/blueprintAcquisition';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
@@ -185,22 +187,28 @@ export function acquisitionForLookup(
       assumedMeForUnowned: sources.assumedMeForUnowned ?? 0,
     };
 
-    const override = acquisitionSources.sourcing?.[blueprintTypeID]?.acquisitionTierOverride;
+    const picked = acquisitionSources.sourcing?.[blueprintTypeID];
+    const override = picked?.acquisitionTierOverride;
     const resolveInputs = override ? inputsForOverride(tierInputs, override) : tierInputs;
     let resolved;
+    let sizedByAnotherListing = false;
     if (override) {
-      const matched = tierOptions(resolveInputs).find(
+      const option = tierOptions(resolveInputs).find(
         (o) => o.me === override.me && o.te === override.te
       );
+      sizedByAnotherListing =
+        !override.invented && option !== undefined && !sizes(option, picked.overridePrice);
+      const matched = sizedByAnotherListing ? undefined : option;
       resolved = matched
         ? resolveTierOption(matched, neededRuns)
         : { me: override.me, te: override.te, line: unmatchedOverrideLine(override) };
     } else {
       resolved = selectBlueprintTier(tierInputs);
     }
-    const tier = resolved.line
-      ? tierOptions(resolveInputs).find((o) => o.me === resolved.me && o.te === resolved.te)
-      : undefined;
+    const tier =
+      resolved.line && !sizedByAnotherListing
+        ? tierOptions(resolveInputs).find((o) => o.me === resolved.me && o.te === resolved.te)
+        : undefined;
     const line = tier
       ? {
           ...resolved.line!,
@@ -226,6 +234,11 @@ export function acquisitionForLookup(
 }
 
 type TierOverride = NonNullable<MaterialSourcing['acquisitionTierOverride']>;
+
+function sizes(option: TierOption, pickedPrice: number | undefined): boolean {
+  if (pickedPrice === undefined || option.ownedRuns > 0 || !option.extend) return true;
+  return option.extend.price === spreadOriginalPrice(pickedPrice, option.extend.spreadJobs);
+}
 
 function pickedSpreadJobs(override: TierOverride): number | undefined {
   return override.original ? originalSpreadJobsOf(override.spreadJobs) : undefined;
