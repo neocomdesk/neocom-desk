@@ -55,7 +55,12 @@ import {
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
 import { discordRequest, type DiscordBot } from './discordRest.js';
-import { postApplicationsToOfficers, postClaimToOfficers } from './discordOfficerRun.js';
+import {
+  postApplicationsToOfficers,
+  postClaimToOfficers,
+  postDetectedLoss,
+} from './discordOfficerRun.js';
+import { parseReportedLosses, reportLosses } from './detectedLosses.js';
 import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { postFleetOpToDiscord } from './discordFleetOpPost.js';
 import { runDiscordSchedule } from './discordSchedule.js';
@@ -1183,6 +1188,19 @@ corpTaxBookAction('fileSrpClaimCallable', (request) =>
     callerOf(request),
     parseBookCall(request.data),
     parseFileClaimInput(request.data)
+  )
+);
+
+corpTaxBookAction('reportLossesCallable', (request) =>
+  reportLosses(
+    {
+      ...srpFileDeps(),
+      lossPost: (corporationId, ref, facts) =>
+        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
+    },
+    callerOf(request),
+    parseBookCall(request.data),
+    parseReportedLosses(request.data)
   )
 );
 

@@ -146,6 +146,7 @@ emulatorSuite('officer feed events', () => {
     { id: 91000001, name: 'Applicant One', category: 'character' },
     { id: 587, name: 'Rifter', category: 'inventory_type' },
   ];
+  const esiReads: string[] = [];
   const fetchImpl = (async (url: string | URL | Request) => {
     const u = String(url);
     if (u.includes('universe/names')) return Response.json(NAMES);
@@ -154,13 +155,17 @@ emulatorSuite('officer feed events', () => {
         { killmail_id: 40, zkb: { hash: 'd', totalValue: 5e6 } },
         { killmail_id: 30, zkb: { hash: 'c', totalValue: 5e6 } },
         { killmail_id: 20, zkb: { hash: 'b', totalValue: 5e6 } },
+        { killmail_id: 10, zkb: { hash: 'a', totalValue: 5e6 } },
       ]);
     }
     if (u.includes('/killmails/')) {
       const corporationId = u.includes('/killmails/40/') ? CORP + 1 : CORP;
+      esiReads.push(u);
+      const ageDays = u.includes('/killmails/10/') ? 60 : u.includes('/killmails/20/') ? 2 : 1;
       return Response.json({
         victim: { character_id: 91000001, corporation_id: corporationId, ship_type_id: 587 },
         solar_system_id: 1,
+        killmail_time: new Date(T0 - ageDays * 86_400_000).toISOString(),
       });
     }
     return new Response('no', { status: 404 });
@@ -206,6 +211,32 @@ emulatorSuite('officer feed events', () => {
     expect(
       (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.lastKillmailId
     ).toBe(40);
+  });
+
+  it('records this corporation losses inside the window, once, with no kills channel set', async () => {
+    await install({ officer: OFFICER_CH });
+    await runKillFeed(deps({ fetchImpl }));
+    const stored = await db
+      .collection('corps')
+      .doc(String(CORP))
+      .collection('detectedLosses')
+      .get();
+    expect(stored.docs.map((d) => d.id).sort()).toEqual(['20', '30']);
+    expect(stored.docs.find((d) => d.id === '30')?.data()).toMatchObject({
+      hash: 'c',
+      victimCharacterId: 91000001,
+      hullTypeId: 587,
+      solarSystemId: 1,
+      value: 5e6,
+      source: 'zkillboard',
+    });
+    expect(sent).toHaveLength(0);
+    const reads = esiReads.length;
+    await runKillFeed(deps({ fetchImpl }));
+    expect(esiReads.length - reads).toBe(0);
+    expect(
+      (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.recordedFloorId
+    ).toBe(10);
   });
 
   it('keeps going after one corporation breaks', async () => {

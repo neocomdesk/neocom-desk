@@ -71,6 +71,7 @@ export const CORP_COLLECTION_FAQ_ITEM = {
   srpDoctrines: 'srp',
   srpAudit: 'srp',
   srpOfficers: 'srp',
+  detectedLosses: 'srp',
   vetting: 'vetting',
   vettingReviews: 'vetting',
   inputs: 'vetting',

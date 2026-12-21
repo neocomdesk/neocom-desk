@@ -94,6 +94,7 @@ describe('firestore.indexes.json field overrides', () => {
       'miners',
       'feederObserved',
       'shortLinkLimits',
+      'detectedLosses',
       ...SWEEP_GROUP_FIELDS.map(([group]) => group),
     ]);
     expect(config.fieldOverrides.filter((o) => !groups.has(o.collectionGroup))).toEqual([]);

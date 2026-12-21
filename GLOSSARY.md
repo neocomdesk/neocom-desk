@@ -357,6 +357,11 @@ here — they go one per file in `docs/context/decisions/`.
   who must have been in the corporation at the time. States: Pending,
   Approved, Paid, Rejected. Distinct from a **Pledge**, which holds nothing,
   and from a **Group Stock Claim**, which is a hold on stock.
+- **Detected Loss**: A corporation member's ship loss the server recorded
+  before anyone filed an **SRP Claim** for it, from the corporation's public
+  losses on zKillboard or reported by a member's app. One per killmail,
+  kept 30 days, readable by officers only. Not a claim: nothing is owed until a
+  pilot files one.
 - **Reimbursement**: The ISK a corporation repays on an approved **SRP Claim**,
   worked out from the corp's **Hull Rule** and **Price Percent**s, which an
   officer may override with a reason. The corporation sends it in game. Distinct
