@@ -16,6 +16,7 @@ import {
   UnsavedChangesBar,
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { DiscordCommand, DiscordCommandList } from '@/features/discord/DiscordCommandList';
 import { ActionResult, CheckboxField } from '@/features/settings/settingsFields';
 import { callableErrorReason } from '@/lib/callableError';
 import { formatDateOnly } from '@/lib/timestamp';
@@ -40,11 +41,11 @@ import {
 } from './discordSettingsForm';
 
 const NONE = '__none';
-const COMMAND_MARKUP = { cmd: <strong className="font-semibold text-text" /> };
+const STEP_MARKUP = { cmd: <DiscordCommand />, b: <strong className="font-semibold" /> };
 const MEMBER_STEPS = [
-  'corp.discord.members.order',
-  'corp.discord.members.post',
-  'corp.discord.members.announce',
+  { titleKey: 'corp.discord.members.orderTitle', bodyKey: 'corp.discord.members.order' },
+  { titleKey: 'corp.discord.members.postTitle', bodyKey: 'corp.discord.members.post' },
+  { titleKey: 'corp.discord.members.announceTitle', bodyKey: 'corp.discord.members.announce' },
 ] as const;
 
 function Picker({
@@ -209,16 +210,30 @@ export function DiscordSettingsEditor({
       </Panel>
       <Panel title={t('corp.discord.members.title')} className="mt-4">
         <p className="text-sm text-text-dim">{t('corp.discord.members.intro')}</p>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
-          {MEMBER_STEPS.map((key) => (
-            <li key={key}>
-              <Trans i18nKey={key} components={COMMAND_MARKUP} />
+        <ol className="mt-3 space-y-3 text-sm">
+          {MEMBER_STEPS.map(({ titleKey, bodyKey }, index) => (
+            <li key={titleKey} className="flex items-start gap-2.5">
+              <span
+                aria-hidden="true"
+                className="mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-contrast"
+              >
+                {index + 1}
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold">{t(titleKey)}</p>
+                <p className="mt-0.5 leading-relaxed text-text-dim">
+                  <Trans i18nKey={bodyKey} components={STEP_MARKUP} />
+                </p>
+              </div>
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-sm text-text-dim">
-          <Trans i18nKey="corp.discord.members.commands" components={COMMAND_MARKUP} />
-        </p>
+        <h3 className="mt-4 mb-2 border-t border-line pt-3 text-sm font-semibold">
+          {t('corp.discord.members.commandsTitle')}
+        </h3>
+        <div className="text-sm">
+          <DiscordCommandList />
+        </div>
       </Panel>
       {dirty && (
         <UnsavedChangesBar

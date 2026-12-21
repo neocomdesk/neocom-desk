@@ -1,3 +1,4 @@
+import { DiscordCommandList } from '@/features/discord/DiscordCommandList';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -31,11 +32,10 @@ import {
 } from './whatWeStore';
 
 const LINK = inlineLinkClassName;
-const DISCORD_COMMAND_KEYS = [
-  'settings.faq.a.discord.tax',
-  'settings.faq.a.discord.srp',
-  'settings.faq.a.discord.pops',
-  'settings.faq.a.discord.ops',
+const DISCORD_SECTIONS = [
+  { titleKey: 'settings.faq.a.discord.linkTitle', bodyKey: 'settings.faq.a.discord.link' },
+  { titleKey: 'settings.faq.a.discord.changeTitle', bodyKey: 'settings.faq.a.discord.change' },
+  { titleKey: 'settings.faq.a.discord.unlinkTitle', bodyKey: 'settings.faq.a.discord.unlink' },
 ] as const;
 
 const TRAIN_SKILLS_PATHS = [
@@ -343,24 +343,26 @@ export function FaqPanel() {
       questionKey: 'settings.faq.q.discord',
       answer: (
         <>
-          <p>{t('settings.faq.a.discord.link')}</p>
-          <p>{t('settings.faq.a.discord.change')}</p>
-          <p>
-            <Trans
-              i18nKey="settings.faq.a.discord.unlink"
-              components={{
-                link: <Link to={tabPath(SETTINGS_TABS, 'characters')} className={LINK} />,
-              }}
-            />
-          </p>
-          <p>{t('settings.faq.a.discord.commands')}</p>
-          <ul className={LIST}>
-            {DISCORD_COMMAND_KEYS.map((key) => (
-              <li key={key}>
-                <Trans i18nKey={key} components={{ cmd: <strong /> }} />
-              </li>
-            ))}
-          </ul>
+          {DISCORD_SECTIONS.map(({ titleKey, bodyKey }) => (
+            <div key={titleKey}>
+              <p className="font-semibold text-text">{t(titleKey)}</p>
+              <p>
+                <Trans
+                  i18nKey={bodyKey}
+                  components={{
+                    b: <strong />,
+                    link: <Link to={tabPath(SETTINGS_TABS, 'characters')} className={LINK} />,
+                  }}
+                />
+              </p>
+            </div>
+          ))}
+          <div>
+            <p className="mb-2 font-semibold text-text">
+              {t('settings.faq.a.discord.commandsTitle')}
+            </p>
+            <DiscordCommandList />
+          </div>
         </>
       ),
     },
