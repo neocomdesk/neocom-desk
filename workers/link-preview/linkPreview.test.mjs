@@ -285,7 +285,24 @@ describe('data cards', () => {
     const fetchFn = scanned([veldspar, scordite, scan({ text: '' })]);
     const html = await (await get('/s/abc234', fetchFn)).text();
     expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
-    expect(fetchFn.mock.calls.map(([url]) => String(url)).join()).not.toContain('createdAt,');
+    const read = fetchFn.mock.calls
+      .map(([url]) => String(url))
+      .find((u) => u.includes('surveyScans'));
+    expect(read).toContain('orderBy=createdAt');
+    expect(read).not.toContain('desc');
+  });
+
+  it('follows later pages and skips a scan it cannot read', async () => {
+    const fetchFn = survey({
+      surveyTax: {},
+      surveyInfo: {},
+      surveyScans: (url) =>
+        url.includes('pageToken')
+          ? { documents: [scordite, scan({ text: 'not a scan 1' })] }
+          : { documents: [veldspar], nextPageToken: 'n' },
+    });
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
   });
 
   it('names no ore once the field is cleared', async () => {

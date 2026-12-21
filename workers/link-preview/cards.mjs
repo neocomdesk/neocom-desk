@@ -328,6 +328,14 @@ async function systemName(src, id) {
   return null;
 }
 
+const rocksOf = (text) =>
+  parseSurveyScan(
+    String(text ?? '')
+      .split('\n')
+      .filter((line) => line.length < 200)
+      .join('\n')
+  );
+
 async function surveyCard(src, shareId, payload) {
   const base = `shares/${shareId}`;
   const [tax, info, scan] = await Promise.all([
@@ -338,13 +346,7 @@ async function surveyCard(src, shareId, payload) {
   const rate = override(tax, payload?.prefill?.tax);
   const placeId = override(info, { locationId: payload?.prefill?.location?.id })?.locationId;
   const system = placeId ? await systemName(src, placeId).catch(() => null) : null;
-  const rocks =
-    parseSurveyScan(
-      String(scan?.text ?? '')
-        .split('\n')
-        .filter((l) => l.length < 200)
-        .join('\n')
-    ) ?? [];
+  const rocks = rocksOf(scan?.text) ?? [];
   const ores = topNames(rocks.map((r) => r.ore));
   return card(ores ? `Mining survey \u00b7 ${ores}` : 'Mining survey', [
     system && `System: ${system}`,
