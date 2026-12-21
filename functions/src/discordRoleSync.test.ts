@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
-import { DISCORD_GUILDS, type DiscordInstall } from './discordInstallModel.js';
+import { DISCORD_GUILDS } from './discordInstallTypes.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 import { installRef } from './discordInstallStore.js';
 import { DiscordApiError } from './discordRest.js';
 import { runDiscordRoleSync, type DiscordRoleSyncDeps } from './discordRoleSync.js';

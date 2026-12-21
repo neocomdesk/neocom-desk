@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { fleetOpMessage, popMessage } from './discordPostMessages.js';
+import {
+  digestMessage,
+  fleetOpMessage,
+  fleetOpStartMessage,
+  parseRsvpId,
+  popMessage,
+  rsvpComponents,
+  type DigestFacts,
+} from './discordPostMessages.js';
 
 const URL = 'https://neocomdesk.com';
 const READY = Date.parse('2026-12-21T10:00:00Z');
@@ -48,5 +56,70 @@ describe('fleetOpMessage', () => {
       URL
     );
     expect(text).not.toContain('@');
+  });
+});
+
+describe('RSVP buttons', () => {
+  it('round-trips each button id', () => {
+    const [row] = rsvpComponents('op-1') as {
+      components: { custom_id: string; label: string }[];
+    }[];
+    expect(row.components.map((b) => b.label)).toEqual(['Coming', 'Maybe', 'Not coming']);
+    expect(row.components.map((b) => parseRsvpId(b.custom_id))).toEqual([
+      { opId: 'op-1', answer: 'coming' },
+      { opId: 'op-1', answer: 'maybe' },
+      { opId: 'op-1', answer: 'no' },
+    ]);
+  });
+
+  it('rejects ids that are not RSVP buttons', () => {
+    expect(parseRsvpId('discordLink')).toBeNull();
+    expect(parseRsvpId('rsvp:op-1:yes')).toBeNull();
+    expect(parseRsvpId('rsvp::coming')).toBeNull();
+    expect(parseRsvpId('rsvp:a/b:coming')).toBeNull();
+    expect(parseRsvpId(undefined)).toBeNull();
+  });
+});
+
+describe('fleetOpStartMessage', () => {
+  it('counts down to the start and links the op', () => {
+    const text = fleetOpStartMessage(
+      { opId: 'op1', name: 'Roam', type: 'combat', startsAt: READY, formUp: 'Efa' },
+      URL
+    );
+    expect(text).toContain(`<t:${READY / 1000}:R>`);
+    expect(text).toContain('Form up: Efa');
+    expect(text).toContain(`${URL}/fleets/op1`);
+  });
+});
+
+describe('digestMessage', () => {
+  const facts: DigestFacts = {
+    linkedMembers: 12,
+    memberCount: 40,
+    overdueMiners: 3,
+    srp: { pending: 2, approved: 1 },
+    fuelStructures: 1,
+    ops: { count: 4, pilots: 23 },
+  };
+
+  it('gives counts and links, never names or amounts', () => {
+    const text = digestMessage(facts, URL);
+    expect(text).toContain('28 corp members have not linked a Character (12 of 40 linked)');
+    expect(text).toContain(`Overdue taxes: 3 miners. ${URL}/corp/moons`);
+    expect(text).toContain('2 to review, 1 approved and unpaid');
+    expect(text).toContain('Fuel: 1 structure reported low or out this week');
+    expect(text).toContain('4 ops, 23 pilots');
+    expect(text).not.toMatch(/ISK/);
+  });
+
+  it('leaves out what the corporation does not use', () => {
+    const text = digestMessage(
+      { ...facts, memberCount: null, overdueMiners: null, srp: null },
+      URL
+    );
+    expect(text).toContain('12 corp members have linked a Character.');
+    expect(text).not.toContain('Overdue taxes');
+    expect(text).not.toContain('SRP');
   });
 });
