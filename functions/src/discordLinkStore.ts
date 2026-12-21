@@ -140,8 +140,10 @@ export async function linkedRole(
   return decideDiscordRole({ inCorporation, minedHere });
 }
 
-async function noteOfficers(
-  deps: DiscordLinkDeps,
+export type DiscordMemberDeps = Pick<DiscordLinkDeps, 'rest' | 'log'>;
+
+export async function noteOfficers(
+  deps: DiscordMemberDeps,
   app: DiscordApp,
   install: DiscordInstall,
   content: string
@@ -164,10 +166,10 @@ async function noteOfficers(
     );
 }
 
-type StepOutcome = 'done' | 'denied' | 'failed';
+export type StepOutcome = 'done' | 'denied' | 'failed';
 
 async function memberStep(
-  deps: DiscordLinkDeps,
+  deps: DiscordMemberDeps,
   guildId: string,
   step: () => Promise<unknown>
 ): Promise<StepOutcome> {
@@ -184,8 +186,8 @@ async function memberStep(
 const worst = (outcomes: readonly StepOutcome[]): StepOutcome =>
   outcomes.includes('denied') ? 'denied' : outcomes.includes('failed') ? 'failed' : 'done';
 
-async function setRoles(
-  deps: DiscordLinkDeps,
+export async function setRoles(
+  deps: DiscordMemberDeps,
   app: DiscordApp,
   install: DiscordInstall,
   discordUserId: string,
