@@ -1077,7 +1077,6 @@
       "owned": "Tuyo",
       "toBuy": "Por comprar",
       "toBuyPartial": "Por comprar (solo objetos con precio)",
-      "ownedScope": "Lo que tienes se cuenta en: {{scope}}. Cámbialo en la página Tasación.",
       "ownedLoading": "Cargando lo que tienes.",
       "ownedUnavailable": "Las existencias propias requieren un personaje con sesión iniciada y el permiso de Activos.",
       "copyMultibuy": "Copiar multibuy",

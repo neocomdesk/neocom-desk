@@ -1007,7 +1007,6 @@
       "owned": "보유",
       "toBuy": "구매 필요",
       "toBuyPartial": "구매 필요 (가격이 있는 항목만)",
-      "ownedScope": "보유량 집계 범위: {{scope}}. 감정 페이지에서 바꿀 수 있어요.",
       "ownedLoading": "보유량을 불러오는 중이에요.",
       "ownedUnavailable": "보유량을 보려면 자산 권한이 있는 로그인된 캐릭터가 필요해요.",
       "copyMultibuy": "멀티바이 복사",

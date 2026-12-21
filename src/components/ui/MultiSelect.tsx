@@ -26,6 +26,7 @@ export interface MultiSelectProps<Id> {
   size?: ControlSize;
   className?: string;
   active?: boolean;
+  disabled?: boolean;
   options?: readonly MultiSelectOption<Id>[];
   groups?: readonly MultiSelectGroup<Id>[];
   selected: ReadonlySet<Id>;
@@ -46,6 +47,7 @@ export function MultiSelect<Id>({
   size = 'md',
   className,
   active,
+  disabled,
   options,
   groups,
   selected,
@@ -120,6 +122,7 @@ export function MultiSelect<Id>({
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger
+        disabled={disabled}
         aria-label={
           triggerAriaLabel ??
           (triggerLabel !== undefined && triggerLabel !== label

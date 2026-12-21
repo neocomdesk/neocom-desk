@@ -1007,7 +1007,6 @@
       "owned": "已拥有",
       "toBuy": "需购买",
       "toBuyPartial": "需购买（仅限已定价物品）",
-      "ownedScope": "已拥有按以下范围统计：{{scope}}。可在估价页面更改。",
       "ownedLoading": "正在加载你拥有的物品。",
       "ownedUnavailable": "查看已拥有的库存需要已登录且拥有资产权限的角色。",
       "copyMultibuy": "复制批量购买",
