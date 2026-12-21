@@ -2,7 +2,8 @@ import { afterAll, beforeEach, expect, it } from 'vitest';
 import { installRef } from './discordInstallStore.js';
 import { DISCORD_GUILDS } from './discordInstallTypes.js';
 import type { DiscordInstall } from './discordInstallModel.js';
-import { postFleetOpToDiscord, type FleetOpPostDeps } from './discordFleetOpPost.js';
+import { postFleetOpToDiscord } from './discordFleetOpPost.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
 import { runPopPosts } from './discordPopRun.js';
 import type { FleetOpHeader } from './fleetModel.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
@@ -16,11 +17,11 @@ const iso = (ms: number) => new Date(ms).toISOString();
 
 let sent: { path: string; content: string; mentions: unknown; components?: unknown }[] = [];
 
-const deps = (): FleetOpPostDeps => ({
+const deps = (): DiscordFeedDeps => ({
   db,
   now: () => T0,
   apps: [APP],
-  appUrl: 'https://neocomdesk.com',
+  affiliations: async () => new Map(),
   log: () => undefined,
   rest: async (_app, _method, path, body) => {
     const b = body as { content: string; allowed_mentions: unknown; components?: unknown };

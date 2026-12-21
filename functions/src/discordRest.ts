@@ -1,11 +1,14 @@
 import { isPlainRecord } from './guards.js';
 import type { DiscordApp } from './discordApps.js';
+import { postBody } from './discordFormat.js';
+import { sleep as defaultSleep } from './sleep.js';
 
 export const DISCORD_API = 'https://discord.com/api/v10';
 export const DISCORD_USER_AGENT = 'DiscordBot (https://neocomdesk.com, 1)';
 const MAX_RATE_LIMIT_RETRIES = 2;
 const MAX_WAIT_MS = 5_000;
 const TIMEOUT_MS = 10_000;
+const DMS_CLOSED = 50007;
 
 export class DiscordApiError extends Error {
   constructor(
@@ -15,6 +18,34 @@ export class DiscordApiError extends Error {
   ) {
     super(message);
   }
+}
+
+export type DiscordRest = (
+  app: DiscordApp,
+  method: string,
+  path: string,
+  body?: unknown
+) => Promise<unknown>;
+
+export type DiscordLog = (message: string, data?: Record<string, unknown>) => void;
+
+export interface DiscordBot {
+  apps: readonly DiscordApp[];
+  rest: DiscordRest;
+  log: DiscordLog;
+}
+
+export type DiscordFailure = 'gone' | 'denied' | 'dm-closed' | 'other';
+
+export const statusOf = (err: unknown): number | undefined =>
+  err instanceof DiscordApiError ? err.status : undefined;
+
+export function discordFailure(err: unknown): DiscordFailure {
+  if (!(err instanceof DiscordApiError)) return 'other';
+  if (err.code === DMS_CLOSED) return 'dm-closed';
+  if (err.status === 404) return 'gone';
+  if (err.status === 403) return 'denied';
+  return 'other';
 }
 
 export interface DiscordRestOptions {
@@ -40,7 +71,7 @@ export async function discordRequest(
   options: DiscordRestOptions = {}
 ): Promise<unknown> {
   const fetchImpl = options.fetchImpl ?? fetch;
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = options.sleep ?? defaultSleep;
   for (let attempt = 0; ; attempt++) {
     const res = await fetchImpl(`${DISCORD_API}${path}`, {
       method,
@@ -69,5 +100,27 @@ export async function discordRequest(
       typeof record.code === 'number' ? record.code : undefined,
       typeof record.message === 'string' ? record.message : `Discord answered ${res.status}`
     );
+  }
+}
+
+export type SendOutcome = 'sent' | 'channel-gone' | 'failed';
+
+export async function sendMessage(
+  deps: Pick<DiscordBot, 'rest' | 'log'>,
+  app: DiscordApp,
+  channelId: string,
+  content: string,
+  extra: { components?: unknown[] } = {}
+): Promise<SendOutcome> {
+  try {
+    await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
+      ...postBody(content),
+      ...extra,
+    });
+    return 'sent';
+  } catch (err) {
+    const failure = discordFailure(err);
+    deps.log('Discord message not sent', { channelId, status: statusOf(err) });
+    return failure === 'gone' || failure === 'denied' ? 'channel-gone' : 'failed';
   }
 }

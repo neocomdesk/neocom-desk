@@ -2,11 +2,12 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { verifyCallerToken, type Caller } from './actorAuth.js';
 import { BILLED_BY_COLLECTION, type BookCall } from './corpTaxBook.js';
-import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   authorizeDirector,
+  botFor,
   guildRef,
-  installForGuild,
+  installOfCorporation,
+  installOfGuild,
   installRef,
   linksOfGuild,
   type DiscordInstallDeps,
@@ -22,14 +23,13 @@ import {
   type DmOff,
   type MyDiscordLink,
 } from './discordInstallModel.js';
-import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
+import { decideDiscordRole, discordNick } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
 import { dmOffOf, isDmKind } from './discordDmQueue.js';
-import { cleanName, postBody } from './discordFormat.js';
-import { DiscordApiError } from './discordRest.js';
+import { cleanName } from './discordFormat.js';
+import { memberStep, noteOfficers, setRoles } from './discordGuildMember.js';
 import { isPlainRecord } from './guards.js';
-import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
-import type { PlayerCharacterDoc, PlayerDoc } from './playerLayer.js';
+import { playerCharacterIds } from './playerLayerStore.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
 import { uidForCharacter } from './verifyEveToken.js';
 import { ensureLabelledVettingInvite, vettingInviteIsLive } from './vettingStore.js';
@@ -53,7 +53,7 @@ export const linkIsCurrent = (link: DiscordLink): link is DiscordLink & { ownerH
   typeof link.ownerHash === 'string' && link.ownerChanged !== true;
 
 export async function linkGroup(db: Firestore, link: DiscordLink): Promise<number[] | null> {
-  return linkIsCurrent(link) ? provenGroup(db, link.characterId, link.ownerHash) : null;
+  return linkIsCurrent(link) ? playerCharacterIds(db, [link.characterId], link.ownerHash) : null;
 }
 
 export async function noteDiscordOwner(
@@ -125,9 +125,9 @@ function readToken(deps: DiscordLinkDeps, token: unknown): DiscordLinkPayload {
 }
 
 async function installFor(deps: DiscordLinkDeps, payload: DiscordLinkPayload) {
-  const install = await installForGuild(deps.db, payload.guildId);
-  const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
-  if (!install || !app || install.applicationId !== payload.applicationId) throw noInstall();
+  const install = await installOfGuild(deps.db, payload.guildId, payload.applicationId);
+  const app = install ? botFor(deps.apps, install) : null;
+  if (!install || !app) throw noInstall();
   return { install, app, guildName: install.guildName ?? payload.guildName };
 }
 
@@ -138,20 +138,6 @@ export async function previewDiscordLink(
   const payload = readToken(deps, token);
   const { guildName } = await installFor(deps, payload);
   return { discordName: payload.discordName, guildName, expiresAt: payload.expiresAt };
-}
-
-export async function provenGroup(
-  db: Firestore,
-  characterId: number,
-  ownerHash: string | null
-): Promise<number[]> {
-  const link = (
-    await db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(characterId)).get()
-  ).data() as PlayerCharacterDoc | undefined;
-  if (!link || (ownerHash !== null && link.ownerHash !== ownerHash)) return [characterId];
-  const player = (await db.collection(PLAYERS_COLLECTION).doc(link.playerId).get()).data() as
-    PlayerDoc | undefined;
-  return [...new Set([characterId, ...(player?.characterIds ?? [])])];
 }
 
 async function minedAt(
@@ -177,65 +163,6 @@ export async function linkedRole(
   const inCorporation = [...found.values()].some((a) => a.corporationId === corporationId);
   const minedHere = !inCorporation && (await minedAt(deps.db, corporationId, characterIds));
   return decideDiscordRole({ inCorporation, minedHere });
-}
-
-export type DiscordMemberDeps = Pick<DiscordLinkDeps, 'rest' | 'log'>;
-
-export async function noteOfficers(
-  deps: DiscordMemberDeps,
-  app: DiscordApp,
-  install: DiscordInstall,
-  content: string
-): Promise<void> {
-  const channel = install.channels.officer;
-  if (!channel) {
-    deps.log('Discord officer note had no channel', { guildId: install.guildId });
-    return;
-  }
-  await deps
-    .rest(app, 'POST', `/channels/${channel}/messages`, postBody(content))
-    .catch((err: unknown) =>
-      deps.log('Discord officer note failed', {
-        guildId: install.guildId,
-        status: err instanceof DiscordApiError ? err.status : undefined,
-      })
-    );
-}
-
-export type StepOutcome = 'done' | 'denied' | 'failed';
-
-async function memberStep(
-  deps: DiscordMemberDeps,
-  guildId: string,
-  step: () => Promise<unknown>
-): Promise<StepOutcome> {
-  try {
-    await step();
-    return 'done';
-  } catch (err) {
-    const status = err instanceof DiscordApiError ? err.status : undefined;
-    deps.log('Discord member update failed', { guildId, status });
-    return status === 403 ? 'denied' : 'failed';
-  }
-}
-
-const worst = (outcomes: readonly StepOutcome[]): StepOutcome =>
-  outcomes.includes('denied') ? 'denied' : outcomes.includes('failed') ? 'failed' : 'done';
-
-export async function setRoles(
-  deps: DiscordMemberDeps,
-  app: DiscordApp,
-  install: DiscordInstall,
-  discordUserId: string,
-  role: DiscordRoleKey | null
-): Promise<StepOutcome> {
-  const member = `/guilds/${install.guildId}/members/${discordUserId}`;
-  const { add, remove } = roleChanges(install.roles, role);
-  const steps = [
-    ...add.map((id) => () => deps.rest(app, 'PUT', `${member}/roles/${id}`)),
-    ...remove.map((id) => () => deps.rest(app, 'DELETE', `${member}/roles/${id}`)),
-  ];
-  return worst(await Promise.all(steps.map((step) => memberStep(deps, install.guildId, step))));
 }
 
 async function writeLink(
@@ -295,7 +222,11 @@ export async function linkDiscordAccount(
   const actor = await verifyCallerToken(deps, caller, input.accessToken);
   const payload = readToken(deps, input.token);
   const { install, app, guildName } = await installFor(deps, payload);
-  const characterIds = await provenGroup(deps.db, actor.characterId, actor.claims.ownerHash);
+  const characterIds = await playerCharacterIds(
+    deps.db,
+    [actor.characterId],
+    actor.claims.ownerHash
+  );
   const role = await linkedRole(deps, install.corporationId, characterIds);
   const link: DiscordLink = {
     guildId: install.guildId,
@@ -367,7 +298,7 @@ export async function listMyDiscordLinks(
   const links = (await myLinks(deps, actor.characterId)).filter(({ link }) => linkIsCurrent(link));
   const guildIds = [...new Set(links.map(({ link }) => link.guildId))];
   const installs = new Map(
-    await Promise.all(guildIds.map(async (id) => [id, await installForGuild(deps.db, id)] as const))
+    await Promise.all(guildIds.map(async (id) => [id, await installOfGuild(deps.db, id)] as const))
   );
   return links
     .map(({ link }) => ({
@@ -437,8 +368,8 @@ export async function unlinkDiscordAccount(
   const batch = deps.db.batch();
   mine.forEach(({ ref }) => batch.delete(ref));
   await batch.commit();
-  const install = await installForGuild(deps.db, input.guildId);
-  const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
+  const install = await installOfGuild(deps.db, input.guildId);
+  const app = install ? botFor(deps.apps, install) : null;
   if (!install || !app) return;
   await Promise.all(mine.map(({ link }) => setRoles(deps, app, install, link.discordUserId, null)));
 }
@@ -456,8 +387,7 @@ export async function listDiscordLinks(
   call: BookCall
 ): Promise<OfficerDiscordLink[]> {
   await authorizeDirector(deps, caller, call);
-  const install = (await installRef(deps.db, call.corporationId).get()).data() as
-    DiscordInstall | undefined;
+  const install = await installOfCorporation(deps.db, call.corporationId);
   if (!install) return [];
   const found = await linksOfGuild(deps.db, install.guildId).get();
   return found.docs

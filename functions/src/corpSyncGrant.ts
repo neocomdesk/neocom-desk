@@ -64,6 +64,7 @@ import {
 } from './corpSyncStoppedAlert.js';
 import type { CorporationAllianceLookup } from './sharedPopsEsi.js';
 import { learnOwnRefineryNames, stampFailedRoleCheck } from './sharedPopsStore.js';
+import { sleep as defaultSleep } from './sleep.js';
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
 
 export const CORP_SYNC_GRANTS_COLLECTION = 'corpTaxBookSyncGrants';
@@ -522,7 +523,7 @@ async function runFeederSyncs(
   summary: RunSummary,
   options: FeederRunOptions
 ): Promise<void> {
-  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = options.sleep ?? defaultSleep;
   const storm = new FeederStorm();
   let first = true;
   for (const {

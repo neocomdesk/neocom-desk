@@ -32,7 +32,7 @@ const deps = (now = MONDAY) => ({
   db,
   now: () => now,
   apps: [APP],
-  appUrl: 'https://neocomdesk.com',
+  affiliations: async () => new Map(),
   log: () => undefined,
   rest: async (_app: unknown, _method: string, path: string, body?: unknown) => {
     sent.push({ path, body: body as Record<string, unknown> });

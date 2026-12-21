@@ -119,7 +119,10 @@ describe('pollEveNotifications', () => {
     });
     await pollEveNotifications({
       ...deps,
-      onCorpApplications: async (apps) => void seen.push(...apps),
+      officerFeed: {
+        applications: async (apps) => void seen.push(...apps),
+        structureAlerts: async () => undefined,
+      },
     });
     expect(seen).toEqual([{ corporationId: 8, applicantId: 7, atMs: Date.parse(AFTER) }]);
   });
@@ -135,8 +138,11 @@ describe('pollEveNotifications', () => {
     });
     await pollEveNotifications({
       ...deps,
-      onCorpApplications: async () => {
-        throw new Error('down');
+      officerFeed: {
+        applications: async () => {
+          throw new Error('down');
+        },
+        structureAlerts: async () => undefined,
       },
     });
     expect(store.patch).toHaveBeenCalled();

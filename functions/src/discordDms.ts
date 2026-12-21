@@ -1,29 +1,24 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
-import { findDiscordApp } from './discordApps.js';
+import { appUrlOf } from './discordApps.js';
 import { DISCORD_DMS, dmOffOf, type DmMessage, type QueuedDm, dmRef } from './discordDmQueue.js';
-import { installRef } from './discordInstallStore.js';
-import type { DiscordInstall, DmKind, DmOff } from './discordInstallModel.js';
+import { botFor, installOfCorporation } from './discordInstallStore.js';
+import type { DmKind, DmOff } from './discordInstallModel.js';
 import { DISCORD_LINKS } from './discordInstallTypes.js';
 import { cleanName, formatIsk, postBody } from './discordFormat.js';
-import type { OfficerPostDeps } from './discordOfficerPost.js';
-import { DiscordApiError } from './discordRest.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
+import { discordFailure, statusOf } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
-import { linkIsCurrent, provenGroup, type DiscordLink } from './discordLinkStore.js';
-import { PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
+import { linkIsCurrent, type DiscordLink } from './discordLinkStore.js';
+import { PLAYER_CHARACTERS_COLLECTION, playerCharacterIds } from './playerLayerStore.js';
+import { sleep as defaultSleep } from './sleep.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const DMS_PER_RUN = 40;
 export const DM_GAP_MS = 1_000;
 export const DM_STALE_MS = 2 * DAY_MS;
-const DMS_CLOSED = 50007;
 
 export type DmOutcome = 'sent' | 'dm-off' | 'not-linked' | 'failed';
-
-export interface DmRunDeps extends OfficerPostDeps {
-  appUrl: string;
-  sleep?: (ms: number) => Promise<void>;
-}
 
 export function dmContent(message: DmMessage, appUrl: string): string {
   if (message.kind === 'lateNotice') {
@@ -49,13 +44,6 @@ interface LinkRow {
 export function pickRecipient(links: readonly LinkRow[], kind: DmKind): string | 'dm-off' | null {
   if (links.length === 0) return null;
   return links.find((link) => !link.dmOff[kind])?.discordUserId ?? 'dm-off';
-}
-
-async function playerGroup(db: Firestore, characterIds: readonly number[]): Promise<number[]> {
-  const groups = await Promise.all(
-    [...new Set(characterIds)].map((id) => provenGroup(db, id, null))
-  );
-  return [...new Set(groups.flat())];
 }
 
 async function linksFor(
@@ -104,15 +92,14 @@ async function claim(db: Firestore, id: string): Promise<QueuedDm | null> {
 }
 
 async function deliver(
-  deps: DmRunDeps,
+  deps: DiscordFeedDeps,
   queued: QueuedDm,
   pace: () => Promise<void>
 ): Promise<DmOutcome> {
-  const install = (await installRef(deps.db, queued.corporationId).get()).data() as
-    DiscordInstall | undefined;
-  const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
+  const install = await installOfCorporation(deps.db, queued.corporationId);
+  const app = install ? botFor(deps.apps, install) : null;
   if (!install || !app) return 'not-linked';
-  const group = await playerGroup(deps.db, queued.characterIds);
+  const group = await playerCharacterIds(deps.db, queued.characterIds, null);
   const recipient = pickRecipient(
     await linksFor(deps.db, install.guildId, queued.characterIds, group),
     queued.message.kind
@@ -130,23 +117,22 @@ async function deliver(
       app,
       'POST',
       `/channels/${channelId}/messages`,
-      postBody(dmContent(queued.message, app.appUrl ?? deps.appUrl))
+      postBody(dmContent(queued.message, appUrlOf(app)))
     );
     return 'sent';
   } catch (err) {
-    const closed = err instanceof DiscordApiError && err.code === DMS_CLOSED;
-    if (!closed) {
+    if (discordFailure(err) !== 'dm-closed') {
       deps.log('Discord DM failed', {
         corporationId: queued.corporationId,
         kind: queued.message.kind,
-        status: err instanceof DiscordApiError ? err.status : undefined,
+        status: statusOf(err),
       });
     }
     return 'failed';
   }
 }
 
-async function dropStale(deps: DmRunDeps): Promise<number> {
+async function dropStale(deps: DiscordFeedDeps): Promise<number> {
   const stale = await deps.db
     .collection(DISCORD_DMS)
     .where('createdAt', '<', deps.now() - DM_STALE_MS)
@@ -161,8 +147,8 @@ async function dropStale(deps: DmRunDeps): Promise<number> {
 
 export type DmRunSummary = Record<DmOutcome, number> & { stale: number };
 
-export async function runDiscordDms(deps: DmRunDeps): Promise<DmRunSummary> {
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+export async function runDiscordDms(deps: DiscordFeedDeps): Promise<DmRunSummary> {
+  const sleep = deps.sleep ?? defaultSleep;
   const summary: DmRunSummary = {
     sent: 0,
     'dm-off': 0,

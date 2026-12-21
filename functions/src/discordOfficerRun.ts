@@ -1,5 +1,5 @@
 import { ESI_BASE, ESI_USER_AGENT, esiGet } from './esiClient.js';
-import { esiNames } from './fleetOpsEsi.js';
+import { esiNames } from './esiNames.js';
 import { isFiniteNumber } from './guards.js';
 import {
   applicantMessage,
@@ -16,10 +16,11 @@ import {
 } from './discordOfficerFeed.js';
 import {
   installedCorporationIds,
-  postOnce,
-  readFeedInstall,
-  type OfficerPostDeps,
-} from './discordOfficerPost.js';
+  resolveFeedTarget,
+  type FeedTarget,
+} from './discordInstallStore.js';
+import { postOnce, type DiscordFeedDeps } from './discordOfficerPost.js';
+import { sleep as defaultSleep } from './sleep.js';
 import type { OfficerClaimPost } from './srpStore.js';
 
 export const DISCORD_KILL_FEED = 'discordKillFeed';
@@ -30,18 +31,13 @@ const KILL_FEED_CORPS_PER_RUN = 25;
 const KILL_FEED_BUDGET_MS = 150_000;
 const ROTATION_MS = 15 * 60_000;
 
-export interface OfficerRunDeps extends OfficerPostDeps {
-  appUrl: string;
-  fetchImpl?: typeof fetch;
-  sleep?: (ms: number) => Promise<void>;
-}
-
 export async function postClaimToOfficers(
-  deps: OfficerRunDeps,
+  deps: DiscordFeedDeps,
   corporationId: number,
   claim: OfficerClaimPost
 ): Promise<void> {
-  if (!(await readFeedInstall(deps.db, corporationId, 'officer'))) return;
+  const target = await resolveFeedTarget(deps, corporationId, 'officer');
+  if (!target) return;
   const names = await esiNames([claim.hullTypeId], deps.fetchImpl);
   const content = claimMessage(
     {
@@ -50,13 +46,13 @@ export async function postClaimToOfficers(
       amount: claim.amount,
     },
     claim.killmailId,
-    deps.appUrl
+    target.appUrl
   );
-  await postOnce(deps, corporationId, 'officer', claimKey(claim.killmailId), content);
+  await postOnce(deps, target, 'officer', claimKey(claim.killmailId), content);
 }
 
 export async function postApplicationsToOfficers(
-  deps: OfficerRunDeps,
+  deps: DiscordFeedDeps,
   applications: readonly CorpApplication[]
 ): Promise<void> {
   const seen = new Set<string>();
@@ -65,10 +61,11 @@ export async function postApplicationsToOfficers(
     if (seen.has(key)) continue;
     seen.add(key);
     try {
-      if (!(await readFeedInstall(deps.db, app.corporationId, 'officer'))) continue;
+      const target = await resolveFeedTarget(deps, app.corporationId, 'officer');
+      if (!target) continue;
       const names = await esiNames([app.applicantId], deps.fetchImpl);
       const name = names.get(app.applicantId) ?? `Character ${app.applicantId}`;
-      await postOnce(deps, app.corporationId, 'officer', key, applicantMessage(name, deps.appUrl));
+      await postOnce(deps, target, 'officer', key, applicantMessage(name, target.appUrl));
     } catch (err) {
       deps.log('Discord application post failed', {
         corporationId: app.corporationId,
@@ -91,14 +88,15 @@ async function fetchZkillRefs(corporationId: number, fetchImpl: typeof fetch) {
   }
 }
 
-const cursorRef = (deps: OfficerPostDeps, corporationId: number) =>
+const cursorRef = (deps: DiscordFeedDeps, corporationId: number) =>
   deps.db.collection(DISCORD_KILL_FEED).doc(String(corporationId));
 
 async function feedOneCorporation(
-  deps: OfficerRunDeps,
-  corporationId: number,
+  deps: DiscordFeedDeps,
+  target: FeedTarget,
   fetchImpl: typeof fetch
 ): Promise<void> {
+  const corporationId = target.install.corporationId;
   const refs = await fetchZkillRefs(corporationId, fetchImpl);
   if (refs === null) {
     deps.log('Discord kill feed: zKillboard read failed', { corporationId });
@@ -132,10 +130,10 @@ async function feedOneCorporation(
     const summary = killSummary(ref.killmailId, corporationId, facts, ref.value, names);
     const outcome = await postOnce(
       deps,
-      corporationId,
+      target,
       'kills',
       killKey(ref.killmailId),
-      killMessage(summary, deps.appUrl)
+      killMessage(summary, target.appUrl)
     );
     if (outcome === 'failed') break;
     advanced = ref.killmailId;
@@ -147,9 +145,9 @@ export interface KillFeedSummary {
   corporations: number;
 }
 
-export async function runKillFeed(deps: OfficerRunDeps): Promise<KillFeedSummary> {
+export async function runKillFeed(deps: DiscordFeedDeps): Promise<KillFeedSummary> {
   const fetchImpl = deps.fetchImpl ?? fetch;
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep = deps.sleep ?? defaultSleep;
   const corporationIds = await installedCorporationIds(deps.db);
   const start = corporationIds.length
     ? Math.floor(deps.now() / ROTATION_MS) % corporationIds.length
@@ -160,10 +158,11 @@ export async function runKillFeed(deps: OfficerRunDeps): Promise<KillFeedSummary
   for (const corporationId of rotated) {
     if (corporations >= KILL_FEED_CORPS_PER_RUN || deps.now() > deadline) break;
     try {
-      if (!(await readFeedInstall(deps.db, corporationId, 'kills'))) continue;
+      const target = await resolveFeedTarget(deps, corporationId, 'kills');
+      if (!target) continue;
       if (corporations > 0) await sleep(ZKILL_GAP_MS);
       corporations++;
-      await feedOneCorporation(deps, corporationId, fetchImpl);
+      await feedOneCorporation(deps, target, fetchImpl);
     } catch (err) {
       deps.log('Discord kill feed failed for a corporation', {
         corporationId,

@@ -1,6 +1,7 @@
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
 import { ESI_USER_AGENT } from './esiClient.js';
 import { isPlainRecord } from './guards.js';
+import { sleep } from './sleep.js';
 
 const MUTAMARKET_API = 'https://mutamarket.com/api';
 const MUTAMARKET_SITE = 'https://mutamarket.com';
@@ -110,7 +111,7 @@ export interface MutamarketDeps {
 const defaultDeps: MutamarketDeps = {
   fetch: (input, init) => fetch(input, init),
   now: () => Date.now(),
-  sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  sleep,
 };
 
 interface Cached<V> {

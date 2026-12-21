@@ -1,27 +1,13 @@
 import { FieldValue, type DocumentReference } from 'firebase-admin/firestore';
 import type { DiscordApp } from './discordApps.js';
-import { findDiscordApp } from './discordApps.js';
-import { installedCorporationIds } from './discordOfficerPost.js';
 import { cleanName } from './discordFormat.js';
-import { esiNames } from './fleetOpsEsi.js';
-import { installRef, linksOfGuild } from './discordInstallStore.js';
+import { esiNames } from './esiNames.js';
+import { forEachInstall, linksOfGuild } from './discordInstallStore.js';
 import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
-import {
-  linkedRole,
-  linkGroup,
-  linkIsCurrent,
-  noteOfficers,
-  setRoles,
-  type DiscordLink,
-  type DiscordLinkDeps,
-} from './discordLinkStore.js';
+import { noteOfficers, setRoles } from './discordGuildMember.js';
+import { linkedRole, linkGroup, linkIsCurrent, type DiscordLink } from './discordLinkStore.js';
 import { MISSED_RUNS_LIMIT, nextLinkStep } from './discordLinkRoles.js';
-import { isFiniteNumber } from './guards.js';
-
-export type DiscordRoleSyncDeps = Pick<
-  DiscordLinkDeps,
-  'db' | 'now' | 'apps' | 'rest' | 'log' | 'affiliations'
-> & { fetchImpl?: typeof fetch };
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
 
 export interface DiscordRoleSyncSummary {
   guilds: number;
@@ -41,7 +27,7 @@ const ROLE_LABEL: Record<DiscordRoleKey, string> = {
 type LinkRow = { ref: DocumentReference; link: DiscordLink };
 
 async function dropUnowned(
-  deps: DiscordRoleSyncDeps,
+  deps: DiscordFeedDeps,
   app: DiscordApp,
   install: DiscordInstall,
   rows: readonly LinkRow[],
@@ -74,7 +60,7 @@ async function dropUnowned(
 }
 
 async function syncGuild(
-  deps: DiscordRoleSyncDeps,
+  deps: DiscordFeedDeps,
   app: DiscordApp,
   install: DiscordInstall,
   summary: DiscordRoleSyncSummary
@@ -149,9 +135,7 @@ async function syncGuild(
   await noteOfficers(deps, app, install, lines.join('\n'));
 }
 
-export async function runDiscordRoleSync(
-  deps: DiscordRoleSyncDeps
-): Promise<DiscordRoleSyncSummary> {
+export async function runDiscordRoleSync(deps: DiscordFeedDeps): Promise<DiscordRoleSyncSummary> {
   const summary: DiscordRoleSyncSummary = {
     guilds: 0,
     checked: 0,
@@ -160,21 +144,10 @@ export async function runDiscordRoleSync(
     gone: 0,
     unlinked: 0,
   };
-  for (const corporationId of await installedCorporationIds(deps.db)) {
-    if (!isFiniteNumber(corporationId)) continue;
-    try {
-      const install = (await installRef(deps.db, corporationId).get()).data() as
-        DiscordInstall | undefined;
-      const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
-      if (!install || !app) continue;
-      summary.guilds++;
-      await syncGuild(deps, app, install, summary);
-    } catch (err) {
-      deps.log('Discord role sync failed for a corporation', {
-        corporationId,
-        error: err instanceof Error ? err.name : 'unknown',
-      });
-    }
-  }
+  summary.guilds = await forEachInstall(
+    deps,
+    { failure: 'Discord role sync failed for a corporation' },
+    ({ app, install }) => syncGuild(deps, app, install, summary)
+  );
   return summary;
 }

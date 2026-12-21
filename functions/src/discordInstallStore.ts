@@ -2,12 +2,13 @@ import { randomBytes } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { chunk } from './chunk.js';
-import { isPlainRecord } from './guards.js';
+import { isFiniteNumber, isPlainRecord } from './guards.js';
 import { requireLiveRoles, verifyCallerToken, type Caller } from './actorAuth.js';
 import { satisfies, type BookCall } from './corpTaxBook.js';
-import { findDiscordApp, type DiscordApp } from './discordApps.js';
+import { appUrlOf, findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   DEFAULT_DISCORD_FEATURES,
+  type DiscordFeed,
   type DiscordGuildLists,
   type DiscordInstall,
   type DiscordInstallPatch,
@@ -24,7 +25,7 @@ import {
   patchedIds,
   type DiscordClaim,
 } from './discordInstallTypes.js';
-import { DiscordApiError } from './discordRest.js';
+import { discordFailure, statusOf, type DiscordBot } from './discordRest.js';
 import type { SrpDeps } from './srpStore.js';
 import { CORPS_COLLECTION } from './srpTypes.js';
 import { MINUTE_MS } from './timeConstants.js';
@@ -37,11 +38,7 @@ export const MANAGE_GUILD = 1n << 5n;
 const ADMINISTRATOR = 1n << 3n;
 const BOT_PERMISSIONS = (1 << 10) | (1 << 11) | (1 << 14) | (1 << 27) | (1 << 28);
 
-export interface DiscordInstallDeps extends SrpDeps {
-  apps: readonly DiscordApp[];
-  rest: (app: DiscordApp, method: string, path: string, body?: unknown) => Promise<unknown>;
-  log: (message: string, detail?: Record<string, unknown>) => void;
-}
+export interface DiscordInstallDeps extends SrpDeps, DiscordBot {}
 
 export const installRef = (db: Firestore, corporationId: number) =>
   db
@@ -54,6 +51,129 @@ export const guildRef = (db: Firestore, guildId: string) =>
 export const linksOfGuild = (db: Firestore, guildId: string) =>
   db.collection(DISCORD_LINKS).where('guildId', '==', guildId);
 const claimRef = (db: Firestore, code: string) => db.collection(DISCORD_CLAIMS).doc(code);
+
+export async function installOfCorporation(
+  db: Firestore,
+  corporationId: number
+): Promise<DiscordInstall | null> {
+  return ((await installRef(db, corporationId).get()).data() as DiscordInstall | undefined) ?? null;
+}
+
+export async function installOfGuild(
+  db: Firestore,
+  guildId: string,
+  applicationId?: string
+): Promise<DiscordInstall | null> {
+  const guild = await guildRef(db, guildId).get();
+  const corporationId = (guild.data() as { corporationId?: unknown } | undefined)?.corporationId;
+  if (typeof corporationId !== 'number') return null;
+  const install = await installOfCorporation(db, corporationId);
+  if (!install || install.guildId !== guildId) return null;
+  return applicationId === undefined || install.applicationId === applicationId ? install : null;
+}
+
+export const botFor = (apps: readonly DiscordApp[], install: DiscordInstall): DiscordApp | null =>
+  findDiscordApp(apps, install.applicationId);
+
+export async function installedCorporationIds(db: Firestore): Promise<number[]> {
+  const guilds = await db.collection(DISCORD_GUILDS).get();
+  return [
+    ...new Set(
+      guilds.docs
+        .map((doc) => doc.data().corporationId)
+        .filter((id): id is number => isFiniteNumber(id))
+    ),
+  ];
+}
+
+export interface InstallTarget {
+  install: DiscordInstall;
+  app: DiscordApp;
+  appUrl: string;
+}
+
+export interface FeedTarget extends InstallTarget {
+  channelId: string;
+}
+
+type TargetDeps = Pick<DiscordBot, 'apps' | 'log'>;
+
+function installTarget(deps: TargetDeps, install: DiscordInstall): InstallTarget | null {
+  const app = botFor(deps.apps, install);
+  if (!app) {
+    deps.log('Discord: no bot for the Install application', {
+      corporationId: install.corporationId,
+    });
+    return null;
+  }
+  return { install, app, appUrl: appUrlOf(app) };
+}
+
+function feedTarget(
+  deps: TargetDeps,
+  install: DiscordInstall,
+  feed: DiscordFeed
+): FeedTarget | null {
+  const channelId = install.channels?.[feed];
+  if (!channelId) return null;
+  const target = installTarget(deps, install);
+  return target && { ...target, channelId };
+}
+
+export async function resolveFeedTarget(
+  deps: TargetDeps & { db: Firestore },
+  corporationId: number,
+  feed: DiscordFeed
+): Promise<FeedTarget | null> {
+  try {
+    const install = await installOfCorporation(deps.db, corporationId);
+    return install && feedTarget(deps, install, feed);
+  } catch (err) {
+    deps.log('Discord: Install could not be read', {
+      corporationId,
+      error: err instanceof Error ? err.name : 'unknown',
+    });
+    return null;
+  }
+}
+
+type LoopDeps = TargetDeps & { db: Firestore };
+
+export async function forEachInstall(
+  deps: LoopDeps,
+  options: { failure: string },
+  run: (target: InstallTarget) => Promise<void>
+): Promise<number>;
+export async function forEachInstall(
+  deps: LoopDeps,
+  options: { feed: DiscordFeed; failure: string },
+  run: (target: FeedTarget) => Promise<void>
+): Promise<number>;
+export async function forEachInstall(
+  deps: LoopDeps,
+  options: { feed?: DiscordFeed; failure: string },
+  run: (target: FeedTarget) => Promise<void>
+): Promise<number> {
+  let installs = 0;
+  for (const corporationId of await installedCorporationIds(deps.db)) {
+    try {
+      const install = await installOfCorporation(deps.db, corporationId);
+      if (!install) continue;
+      const target = options.feed
+        ? feedTarget(deps, install, options.feed)
+        : installTarget(deps, install);
+      if (!target) continue;
+      installs++;
+      await run(target as FeedTarget);
+    } catch (err) {
+      deps.log(options.failure, {
+        corporationId,
+        error: err instanceof Error ? err.name : 'unknown',
+      });
+    }
+  }
+  return installs;
+}
 
 export const newClaimCode = (): string =>
   [...randomBytes(CODE_LENGTH)].map((b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
@@ -182,7 +302,7 @@ async function withGuildName(
   deps: DiscordInstallDeps,
   install: DiscordInstall
 ): Promise<DiscordInstall> {
-  const app = findDiscordApp(deps.apps, install.applicationId);
+  const app = botFor(deps.apps, install);
   if (install.guildName !== undefined || !app) return install;
   try {
     const guild = await deps.rest(app, 'GET', `/guilds/${install.guildId}`);
@@ -193,7 +313,7 @@ async function withGuildName(
   } catch (err) {
     deps.log('Discord server name could not be read', {
       guildId: install.guildId,
-      status: err instanceof DiscordApiError ? err.status : undefined,
+      status: statusOf(err),
     });
     return install;
   }
@@ -205,9 +325,8 @@ export async function getDiscordInstall(
   call: BookCall
 ): Promise<DiscordInstallView> {
   await authorizeDirector(deps, caller, call);
-  const snap = await installRef(deps.db, call.corporationId).get();
-  if (snap.exists)
-    return { install: await withGuildName(deps, snap.data() as DiscordInstall), pending: null };
+  const install = await installOfCorporation(deps.db, call.corporationId);
+  if (install) return { install: await withGuildName(deps, install), pending: null };
   const claims = await deps.db
     .collection(DISCORD_CLAIMS)
     .where('corporationId', '==', call.corporationId)
@@ -239,18 +358,6 @@ async function dropInstall(db: Firestore, install: DiscordInstall): Promise<void
   await batch.commit();
 }
 
-export async function installForGuild(
-  db: Firestore,
-  guildId: string
-): Promise<DiscordInstall | null> {
-  const guild = await guildRef(db, guildId).get();
-  const corporationId = (guild.data() as { corporationId?: unknown } | undefined)?.corporationId;
-  if (typeof corporationId !== 'number') return null;
-  const install = await installRef(db, corporationId).get();
-  const data = install.data() as DiscordInstall | undefined;
-  return data && data.guildId === guildId ? data : null;
-}
-
 export async function botInGuild(
   deps: Pick<DiscordInstallDeps, 'rest' | 'log'>,
   app: DiscordApp,
@@ -264,7 +371,7 @@ export async function botInGuild(
   } catch (err) {
     deps.log('Discord server membership could not be confirmed', {
       guildId,
-      status: err instanceof DiscordApiError ? err.status : undefined,
+      status: statusOf(err),
     });
     return null;
   }
@@ -290,7 +397,8 @@ async function readGuild(
       .map((r) => ({ id: String(r.id), name: String(r.name) }));
     return { channels, roles };
   } catch (err) {
-    if (!(err instanceof DiscordApiError) || (err.status !== 403 && err.status !== 404)) throw err;
+    const failure = discordFailure(err);
+    if (failure !== 'gone' && failure !== 'denied') throw err;
     const present = await botInGuild(deps, app, install.guildId);
     if (present === false) {
       await dropInstall(deps.db, install);
@@ -298,7 +406,7 @@ async function readGuild(
         reason: 'bot-removed',
       });
     }
-    if (present === true && err.status === 403) {
+    if (present === true && failure === 'denied') {
       throw new HttpsError('failed-precondition', 'The bot lacks a permission in this server', {
         reason: 'bot-lacks-permission',
       });
@@ -307,14 +415,15 @@ async function readGuild(
   }
 }
 
+const noInstall = () =>
+  new HttpsError('failed-precondition', 'No Discord server is connected', {
+    reason: 'no-install',
+  });
+
 async function installOrFail(deps: DiscordInstallDeps, call: BookCall): Promise<DiscordInstall> {
-  const snap = await installRef(deps.db, call.corporationId).get();
-  if (!snap.exists) {
-    throw new HttpsError('failed-precondition', 'No Discord server is connected', {
-      reason: 'no-install',
-    });
-  }
-  return snap.data() as DiscordInstall;
+  const install = await installOfCorporation(deps.db, call.corporationId);
+  if (!install) throw noInstall();
+  return install;
 }
 
 export async function listDiscordGuild(
@@ -351,11 +460,7 @@ export async function saveDiscordInstall(
   const ref = installRef(deps.db, call.corporationId);
   return deps.db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
-    if (!snap.exists) {
-      throw new HttpsError('failed-precondition', 'No Discord server is connected', {
-        reason: 'no-install',
-      });
-    }
+    if (!snap.exists) throw noInstall();
     const next = applyDiscordInstallPatch(snap.data() as DiscordInstall, patch, deps.now());
     tx.set(ref, next);
     return next;
@@ -368,16 +473,15 @@ export async function removeDiscordInstall(
   call: BookCall
 ): Promise<void> {
   await authorizeDirector(deps, caller, call);
-  const snap = await installRef(deps.db, call.corporationId).get();
-  if (!snap.exists) return;
-  const install = snap.data() as DiscordInstall;
+  const install = await installOfCorporation(deps.db, call.corporationId);
+  if (!install) return;
   await dropInstall(deps.db, install);
-  const app = findDiscordApp(deps.apps, install.applicationId);
+  const app = botFor(deps.apps, install);
   if (!app) return;
   await deps.rest(app, 'DELETE', `/users/@me/guilds/${install.guildId}`).catch((err: unknown) => {
     deps.log('Discord bot could not leave a server', {
       guildId: install.guildId,
-      status: err instanceof DiscordApiError ? err.status : undefined,
+      status: statusOf(err),
     });
   });
 }

@@ -5,22 +5,14 @@ import {
   fleetOpStartMessage,
   rsvpComponents,
 } from './discordPostMessages.js';
-import {
-  forEachFeedCorporation,
-  postOnce,
-  wasPosted,
-  type OfficerPostDeps,
-} from './discordOfficerPost.js';
+import { forEachInstall, resolveFeedTarget } from './discordInstallStore.js';
+import { postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
 import type { FleetOpHeader } from './fleetModel.js';
 import { corporationOps, upcomingOps } from './fleetOpsDocs.js';
 import { MINUTE_MS } from './timeConstants.js';
 
 export const FLEET_START_LEAD_MS = 30 * MINUTE_MS;
 export const FLEET_START_MIN_LEAD_MS = 5 * MINUTE_MS;
-
-export interface FleetOpPostDeps extends OfficerPostDeps {
-  appUrl: string;
-}
 
 export type FleetOpDiscordPost = (
   opId: string,
@@ -46,33 +38,35 @@ const fleetOpFacts = (
 ) => ({ opId, name: op.name, type: op.type, startsAt: op.startsAt, formUp: op.formUp });
 
 export async function postFleetOpToDiscord(
-  deps: FleetOpPostDeps,
+  deps: DiscordFeedDeps,
   opId: string,
   header: FleetOpHeader,
   creatorCorporationId: number | null
 ): Promise<void> {
   const corporationId = postableCorporation(header, creatorCorporationId);
   if (corporationId === null) return;
+  const target = await resolveFeedTarget(deps, corporationId, 'fleetOps');
+  if (!target) return;
   await postOnce(
     deps,
-    corporationId,
+    target,
     'fleetOps',
     fleetOpKey(opId),
-    fleetOpMessage(fleetOpFacts(opId, header), deps.appUrl),
+    fleetOpMessage(fleetOpFacts(opId, header), target.appUrl),
     header.takesSignUps ? { components: rsvpComponents(opId) } : {}
   );
 }
 
 export async function runFleetOpReminders(
-  deps: FleetOpPostDeps
+  deps: DiscordFeedDeps
 ): Promise<{ corporations: number; reminded: number }> {
   let reminded = 0;
   const now = deps.now();
-  const corporations = await forEachFeedCorporation(
+  const corporations = await forEachInstall(
     deps,
-    'fleetOps',
-    'Discord Fleet Op reminder failed for a corporation',
-    async (corporationId) => {
+    { feed: 'fleetOps', failure: 'Discord Fleet Op reminder failed for a corporation' },
+    async (target) => {
+      const corporationId = target.install.corporationId;
       const due = upcomingOps(await corporationOps(deps.db, corporationId, now), now).filter(
         (op) =>
           op.startsAt <= now + FLEET_START_LEAD_MS &&
@@ -83,10 +77,10 @@ export async function runFleetOpReminders(
         if (!(await wasPosted(deps, corporationId, fleetOpKey(op.id)))) continue;
         const outcome = await postOnce(
           deps,
-          corporationId,
+          target,
           'fleetOps',
           fleetOpStartKey(op.id),
-          fleetOpStartMessage(fleetOpFacts(op.id, op), deps.appUrl)
+          fleetOpStartMessage(fleetOpFacts(op.id, op), target.appUrl)
         );
         if (outcome === 'sent') reminded++;
       }

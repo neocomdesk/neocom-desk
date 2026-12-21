@@ -2,7 +2,8 @@ import { afterAll, beforeEach, expect, it } from 'vitest';
 import { installRef } from './discordInstallStore.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import { DISCORD_GUILDS } from './discordInstallTypes.js';
-import type { OfficerRunDeps } from './discordOfficerRun.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
+import { esiAffiliations } from './sharedPopsEsi.js';
 import { parseStructureAlert } from './discordStructureFeed.js';
 import {
   DISCORD_TIMERS,
@@ -37,11 +38,11 @@ const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
   return new Response('no', { status: 404 });
 }) as typeof fetch;
 
-const deps = (): OfficerRunDeps => ({
+const deps = (): DiscordFeedDeps => ({
   db,
   now: () => now,
   apps: [APP],
-  appUrl: 'https://neocomdesk.com',
+  affiliations: esiAffiliations(fetchImpl),
   log: () => undefined,
   fetchImpl,
   rest: async (_app, _method, path, body) => {

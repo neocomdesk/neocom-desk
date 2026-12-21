@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   newStructureAlerts,
   parseStructureAlert,
+  parseStructureAlertKey,
   structureAlertKey,
   structureAlertMessage,
   timerReminderMessage,
@@ -92,5 +93,20 @@ describe('structure alerts', () => {
     const text = timerReminderMessage(Date.parse(AT), NAMES, APP_URL);
     expect(text).toContain(`<t:${Date.parse(AT) / 1000}:R>`);
     expect(text).toContain('Astrahus in Jita');
+  });
+
+  it('reads a structure alert key back to its kind and structure', () => {
+    const alert = parseStructureAlert({
+      notification_id: 1,
+      type: 'StructureFuelAlert',
+      timestamp: AT,
+      text: 'solarsystemID: 30000142\nstructureID: 1022000000001\nstructureTypeID: 35832\n',
+    })!;
+    expect(parseStructureAlertKey(structureAlertKey(alert))).toEqual({
+      kind: 'fuelLow',
+      structureId: 1022000000001,
+    });
+    expect(parseStructureAlertKey('str-unknown-1-2')).toBeNull();
+    expect(parseStructureAlertKey('timer-1_2')).toBeNull();
   });
 });

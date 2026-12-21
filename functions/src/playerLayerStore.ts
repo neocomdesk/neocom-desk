@@ -57,3 +57,32 @@ export async function provenCharacterIds(
   }
   return proven;
 }
+
+export async function playerCharacterIds(
+  db: Firestore,
+  characterIds: readonly number[],
+  ownerHash: string | null
+): Promise<number[]> {
+  const unique = [...new Set(characterIds)];
+  if (unique.length === 0) return [];
+  const linkSnaps = await db.getAll(
+    ...unique.map((id) => db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(id)))
+  );
+  const playerIds = [
+    ...new Set(
+      linkSnaps.flatMap((snap) => {
+        const link = snap.data() as PlayerCharacterDoc | undefined;
+        return link && (ownerHash === null || link.ownerHash === ownerHash) ? [link.playerId] : [];
+      })
+    ),
+  ];
+  const players = playerIds.length
+    ? await db.getAll(...playerIds.map((id) => db.collection(PLAYERS_COLLECTION).doc(id)))
+    : [];
+  return [
+    ...new Set([
+      ...unique,
+      ...players.flatMap((snap) => (snap.data() as PlayerDoc | undefined)?.characterIds ?? []),
+    ]),
+  ];
+}

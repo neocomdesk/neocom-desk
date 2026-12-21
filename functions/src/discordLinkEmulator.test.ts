@@ -18,12 +18,12 @@ import {
   listDiscordLinks,
   listMyDiscordLinks,
   noteDiscordOwner,
-  noteOfficers,
   previewDiscordLink,
   setDiscordDmOff,
   unlinkDiscordAccount,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
+import { noteOfficers } from './discordGuildMember.js';
 import { DISCORD_LINK_TTL_MS, discordLinkKey } from './discordLinkToken.js';
 import { DiscordApiError } from './discordRest.js';
 import type { Affiliation } from './sharedPopsEsi.js';

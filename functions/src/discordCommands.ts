@@ -2,6 +2,7 @@ import {
   ephemeralReply,
   type Interaction,
   type InteractionHandler,
+  type InteractionHandlers,
   type InteractionResponse,
 } from './discordInteractions.js';
 import {
@@ -10,16 +11,26 @@ import {
   connectDiscordGuild,
   type ConnectResult,
 } from './discordInstallStore.js';
+import {
+  LINK_BUTTON_ID,
+  linkButtonHandler,
+  postLinkButtonHandler,
+} from './discordLinkInteractions.js';
+import {
+  OPS_COMMAND,
+  POPS_COMMAND,
+  SRP_COMMAND,
+  TAX_COMMAND,
+  memberCommandHandlers,
+  rsvpButtonHandler,
+} from './discordMemberCommands.js';
+import { RSVP_BUTTON_ID } from './discordPostMessages.js';
+import type { DiscordBot } from './discordRest.js';
 import type { Firestore } from 'firebase-admin/firestore';
 
 export const COMMAND_NAME = 'neocomdesk';
 export const CONNECT = 'connect';
 export const POST_LINK_BUTTON = 'post-link-button';
-
-export const TAX_COMMAND = 'tax';
-export const SRP_COMMAND = 'srp';
-export const POPS_COMMAND = 'pops';
-export const OPS_COMMAND = 'ops';
 
 const memberCommand = (name: string, description: string) =>
   ({ name, description, type: 1, dm_permission: false }) as const;
@@ -102,5 +113,27 @@ export function neocomdeskCommandHandler(
     const name = interaction.data?.options?.[0]?.name ?? '';
     const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
     return handler ? handler(interaction, app) : reply('That is not available yet.');
+  };
+}
+
+export interface DiscordInteractionDeps extends Pick<DiscordBot, 'rest' | 'log'> {
+  db: Firestore;
+  now: () => number;
+  linkKey: () => Buffer;
+}
+
+export function discordInteractionHandlers(deps: DiscordInteractionDeps): InteractionHandlers {
+  return {
+    commands: {
+      [COMMAND_NAME]: neocomdeskCommandHandler({
+        [CONNECT]: connectCommandHandler(deps.db, deps.now),
+        [POST_LINK_BUTTON]: postLinkButtonHandler(deps),
+      }),
+      ...memberCommandHandlers(deps),
+    },
+    components: {
+      [LINK_BUTTON_ID]: linkButtonHandler(deps),
+      [RSVP_BUTTON_ID]: rsvpButtonHandler(deps),
+    },
   };
 }

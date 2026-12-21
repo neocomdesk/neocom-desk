@@ -1,5 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DiscordApiError, DISCORD_USER_AGENT, discordRequest } from './discordRest.js';
+import {
+  DiscordApiError,
+  DISCORD_USER_AGENT,
+  discordFailure,
+  discordRequest,
+  sendMessage,
+  statusOf,
+} from './discordRest.js';
 
 const APP = { id: '1', publicKey: 'k', botToken: 'tok' };
 
@@ -81,5 +88,58 @@ describe('discordRequest', () => {
     const err = await discordRequest(APP, 'POST', '/x', {}, { fetchImpl }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(DiscordApiError);
     expect(err).toMatchObject({ status: 403, code: 50007 });
+  });
+});
+
+describe('discordFailure', () => {
+  it('tells a closed DM apart from a refused permission, though both are 403', () => {
+    expect(discordFailure(new DiscordApiError(403, 50007, 'Cannot send messages'))).toBe(
+      'dm-closed'
+    );
+    expect(discordFailure(new DiscordApiError(403, 50013, 'Missing Permissions'))).toBe('denied');
+  });
+
+  it('reads a 404 as gone and anything else as other', () => {
+    expect(discordFailure(new DiscordApiError(404, 10003, 'Unknown Channel'))).toBe('gone');
+    expect(discordFailure(new DiscordApiError(500, undefined, 'boom'))).toBe('other');
+    expect(discordFailure(new Error('network'))).toBe('other');
+  });
+
+  it('gives the status only for a Discord answer', () => {
+    expect(statusOf(new DiscordApiError(429, undefined, 'slow'))).toBe(429);
+    expect(statusOf(new Error('network'))).toBeUndefined();
+  });
+});
+
+describe('sendMessage', () => {
+  const deps = (rest: () => Promise<unknown>) => ({ rest: vi.fn(rest), log: vi.fn() });
+
+  it('posts through postBody: cut to 1900 characters with no mentions', async () => {
+    const d = deps(async () => ({}));
+    expect(await sendMessage(d, APP, '9', 'x'.repeat(5000), { components: [1] })).toBe('sent');
+    expect(d.rest).toHaveBeenCalledWith(APP, 'POST', '/channels/9/messages', {
+      content: 'x'.repeat(1900),
+      allowed_mentions: { parse: [] },
+      components: [1],
+    });
+  });
+
+  it('answers channel-gone for a missing or refused channel, failed otherwise', async () => {
+    const gone = deps(async () => {
+      throw new DiscordApiError(404, 10003, 'Unknown Channel');
+    });
+    const denied = deps(async () => {
+      throw new DiscordApiError(403, 50001, 'Missing Access');
+    });
+    const down = deps(async () => {
+      throw new DiscordApiError(502, undefined, 'bad gateway');
+    });
+    expect(await sendMessage(gone, APP, '9', 'hi')).toBe('channel-gone');
+    expect(await sendMessage(denied, APP, '9', 'hi')).toBe('channel-gone');
+    expect(await sendMessage(down, APP, '9', 'hi')).toBe('failed');
+    expect(down.log).toHaveBeenCalledWith('Discord message not sent', {
+      channelId: '9',
+      status: 502,
+    });
   });
 });
