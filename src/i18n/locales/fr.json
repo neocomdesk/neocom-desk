@@ -24667,6 +24667,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "File",
+      "detected": "Pertes détectées",
       "settings": "Paramètres"
     },
     "officer": {
@@ -25208,6 +25209,22 @@
         "not-covered": "Non couvert",
         "officer-decides": "Un officier décide"
       }
+    },
+    "detected": {
+      "title": "Pertes détectées",
+      "meta": "30 derniers jours",
+      "columns": {
+        "pilot": "Pilote",
+        "ship": "Vaisseau",
+        "value": "Valeur",
+        "lost": "Perdu"
+      },
+      "pilotFallback": "Pilote {{id}}",
+      "empty": {
+        "title": "Aucune perte détectée",
+        "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app."
+      },
+      "loadFailed": "Impossible de charger les pertes détectées"
     }
   },
   "vetting": {

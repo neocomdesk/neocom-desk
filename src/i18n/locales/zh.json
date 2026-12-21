@@ -22375,6 +22375,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "队列",
+      "detected": "已检测到的损失",
       "settings": "设置"
     },
     "officer": {
@@ -22884,6 +22885,22 @@
         "not-covered": "不赔付",
         "officer-decides": "由管理人员决定"
       }
+    },
+    "detected": {
+      "title": "已检测到的损失",
+      "meta": "最近 30 天",
+      "columns": {
+        "pilot": "飞行员",
+        "ship": "舰船",
+        "value": "价值",
+        "lost": "损失时间"
+      },
+      "pilotFallback": "飞行员 {{id}}",
+      "empty": {
+        "title": "未检测到损失",
+        "hint": "军团的损失会在到达 zKillboard 后 15 分钟内，或有成员打开应用时显示在这里。"
+      },
+      "loadFailed": "无法加载已检测到的损失"
     }
   },
   "vetting": {

@@ -24667,6 +24667,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "Cola",
+      "detected": "Pérdidas detectadas",
       "settings": "Ajustes"
     },
     "officer": {
@@ -25208,6 +25209,22 @@
         "not-covered": "No cubierto",
         "officer-decides": "Decide un oficial"
       }
+    },
+    "detected": {
+      "title": "Pérdidas detectadas",
+      "meta": "Últimos 30 días",
+      "columns": {
+        "pilot": "Piloto",
+        "ship": "Nave",
+        "value": "Valor",
+        "lost": "Perdida"
+      },
+      "pilotFallback": "Piloto {{id}}",
+      "empty": {
+        "title": "No se han detectado pérdidas",
+        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app."
+      },
+      "loadFailed": "No se pudieron cargar las pérdidas detectadas"
     }
   },
   "vetting": {

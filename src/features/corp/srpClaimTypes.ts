@@ -73,3 +73,13 @@ export interface SrpMarkPaidItem {
   killmailId: number;
   expectedAmount?: number | null;
 }
+
+export interface DetectedLossRow {
+  killmailId: number;
+  hash: string;
+  victimCharacterId: number;
+  hullTypeId: number;
+  solarSystemId: number;
+  killedAt: number;
+  value: number;
+}

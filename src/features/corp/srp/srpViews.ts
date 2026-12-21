@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { DetectedLossesView } from './DetectedLossesView';
 import { SrpOfficerView } from './SrpOfficerView';
 import { SrpSettingsView } from './SrpSettingsView';
 import type { SrpTabId } from './srpTabs';
@@ -14,6 +15,11 @@ export const SRP_VIEWS: readonly SrpView[] = [
     id: 'queue',
     component: SrpOfficerView,
     visible: ({ canManageSrp, srpOn }) => canManageSrp && srpOn,
+  },
+  {
+    id: 'detected',
+    component: DetectedLossesView,
+    visible: ({ canManageSrp }) => canManageSrp,
   },
   {
     id: 'settings',

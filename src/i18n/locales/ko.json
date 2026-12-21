@@ -22375,6 +22375,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "대기열",
+      "detected": "감지된 손실",
       "settings": "설정"
     },
     "officer": {
@@ -22884,6 +22885,22 @@
         "not-covered": "보상 대상 아님",
         "officer-decides": "임원이 결정"
       }
+    },
+    "detected": {
+      "title": "감지된 손실",
+      "meta": "최근 30일",
+      "columns": {
+        "pilot": "파일럿",
+        "ship": "함선",
+        "value": "가치",
+        "lost": "손실 시각"
+      },
+      "pilotFallback": "파일럿 {{id}}",
+      "empty": {
+        "title": "감지된 손실이 없어요",
+        "hint": "코퍼레이션의 손실은 zKillboard에 올라온 지 15분 안에, 또는 멤버가 앱을 열 때 여기에 나타나요."
+      },
+      "loadFailed": "감지된 손실을 불러오지 못했어요"
     }
   },
   "vetting": {
