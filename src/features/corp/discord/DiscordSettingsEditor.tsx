@@ -201,7 +201,7 @@ export function DiscordSettingsEditor({
           </Fields>
         )}
       </Panel>
-      <Panel title={t('corp.discord.members.title')}>
+      <Panel title={t('corp.discord.members.title')} className="mt-4">
         <p className="text-sm text-text-dim">{t('corp.discord.members.intro')}</p>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
           <li>{t('corp.discord.members.order')}</li>
