@@ -8,15 +8,16 @@ describe('esiIdentityReader', () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, headers: init.headers as Record<string, string> });
-      if (url.endsWith('/characters/7/')) return json({ corporation_id: 98000001 });
+      if (url.endsWith('/characters/affiliation/'))
+        return json([{ character_id: 7, corporation_id: 98000001 }]);
       if (url.endsWith('/characters/7/roles/')) return json({ roles: ['Accountant'] });
       return json({ ceo_id: 7 });
     });
     const identity = await esiIdentityReader(fetchMock as unknown as typeof fetch)(7, 'tok');
     expect(identity).toEqual({ corporationId: 98000001, ceoId: 7, roles: ['Accountant'] });
     expect(calls.map((c) => c.url).sort()).toEqual([
-      'https://esi.evetech.net/latest/characters/7/',
       'https://esi.evetech.net/latest/characters/7/roles/',
+      'https://esi.evetech.net/latest/characters/affiliation/',
       'https://esi.evetech.net/latest/corporations/98000001/',
     ]);
     for (const c of calls) {
