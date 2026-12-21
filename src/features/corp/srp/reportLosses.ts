@@ -6,7 +6,6 @@ import { isNpcCorporationId } from '@/esi/entityIds';
 import { requiredScopesForEndpoints } from '@/esi/registry';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { callSignedIn } from '@/sync/signedInCallable';
-import { getSrpStatus } from '../srpClient';
 import { loadLostLosses } from './lostLosses';
 
 export const REPORT_EVERY_MS = 6 * HOUR_MS;
@@ -58,9 +57,6 @@ export async function reportRecentLosses(
   if (corporationId === undefined || isNpcCorporationId(corporationId)) return;
   const held = await loadGrantedScopes(characterId);
   if (!KILLMAIL_SCOPES.every((scope) => held.has(scope))) return;
-  const { enabled } = await getSrpStatus(characterId, corporationId);
-  if (signal.cancelled) return;
-  if (!enabled) return writeState(characterId, { ...state, at: now });
   const losses = await loadLostLosses(characterId, corporationId);
   const known = new Set(state.ids);
   const fresh = losses

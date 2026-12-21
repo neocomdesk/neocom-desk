@@ -6,7 +6,6 @@ import { MAX_REPORTED_PER_CALL, REPORT_EVERY_MS, reportRecentLosses } from './re
 const mocks = vi.hoisted(() => ({
   character: vi.fn(),
   scopes: vi.fn(),
-  status: vi.fn(),
   losses: vi.fn(),
   call: vi.fn(),
 }));
@@ -15,7 +14,6 @@ vi.mock('@/app/syncStatus', () => ({ isSyncConfigured: () => true }));
 vi.mock('@/auth/session', () => ({ getValidAccessToken: async () => 'tok' }));
 vi.mock('@/db', () => ({ db: { characters: { get: mocks.character } } }));
 vi.mock('@/app/grantedScopes', () => ({ loadGrantedScopes: mocks.scopes }));
-vi.mock('../srpClient', () => ({ getSrpStatus: mocks.status }));
 vi.mock('./lostLosses', () => ({ loadLostLosses: mocks.losses }));
 vi.mock('@/sync/signedInCallable', () => ({ callSignedIn: mocks.call }));
 
@@ -38,7 +36,6 @@ describe('reportRecentLosses', () => {
     mocks.scopes.mockResolvedValue(
       new Set(requiredScopesForEndpoints(['getCharacterKillmailsRecent']))
     );
-    mocks.status.mockResolvedValue({ enabled: true });
     mocks.losses.mockResolvedValue([loss(3), loss(2), loss(1)]);
     mocks.call.mockResolvedValue({ recorded: 3 });
   });
@@ -65,14 +62,10 @@ describe('reportRecentLosses', () => {
     );
   });
 
-  it('sends nothing when the corporation has SRP off or the scope is missing', async () => {
-    mocks.status.mockResolvedValue({ enabled: false });
-    await reportRecentLosses(CHARACTER, signal, NOW);
-    expect(mocks.losses).not.toHaveBeenCalled();
-    localStorage.clear();
+  it('sends nothing when the killmails scope is missing', async () => {
     mocks.scopes.mockResolvedValue(new Set());
     await reportRecentLosses(CHARACTER, signal, NOW);
-    expect(mocks.status).toHaveBeenCalledTimes(1);
+    expect(mocks.losses).not.toHaveBeenCalled();
     expect(mocks.call).not.toHaveBeenCalled();
   });
 
