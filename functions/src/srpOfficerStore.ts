@@ -14,6 +14,7 @@ import {
   type RejectItem,
   type SrpClaimOutcome,
 } from './srpOfficer.js';
+import { queueSrpDm } from './discordDms.js';
 import { appendSrpAudit, authorizeSrpOfficer, claimRef, type SrpDeps } from './srpStore.js';
 
 export type SrpBatchResult =
@@ -38,6 +39,7 @@ async function apply(
     const decision = decide((await tx.get(ref)).data(), now);
     tx.update(ref, decision.patch);
     appendSrpAudit(tx, deps, call.corporationId, officer, action, decision.detail);
+    queueSrpDm(tx, deps.db, call.corporationId, action, decision.outcome, now);
     return decision.outcome;
   });
 }

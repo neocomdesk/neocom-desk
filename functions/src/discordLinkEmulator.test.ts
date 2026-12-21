@@ -17,6 +17,7 @@ import {
   listDiscordLinks,
   listMyDiscordLinks,
   previewDiscordLink,
+  setDiscordDmOff,
   unlinkDiscordAccount,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
@@ -307,6 +308,24 @@ emulatorSuite('Discord Link (emulator)', () => {
     expect(await reason(link(MAIN, token))).toBe('no-install');
   });
 
+  it('turns each kind of DM off for my link and keeps it when I link again', async () => {
+    await seed();
+    await link(MAIN, await tokenFor());
+    const off = (kind: unknown, value: unknown, id = MAIN) =>
+      setDiscordDmOff(deps(), who(id), {
+        accessToken: `tok-${id}`,
+        guildId: GUILD,
+        kind,
+        off: value,
+      });
+    expect(await off('srp', true)).toEqual({ lateNotice: false, srp: true });
+    expect(await reason(off('fleet', true))).toBe('undefined');
+    expect(await reason(off('srp', true, ALT))).toBe('not-linked');
+    await link(MAIN, await tokenFor());
+    const [mine] = await listMyDiscordLinks(deps(), who(MAIN), { accessToken: `tok-${MAIN}` });
+    expect(mine?.dmOff).toEqual({ lateNotice: false, srp: true });
+  });
+
   it('lists my links and unlinks, removing the managed roles', async () => {
     await seed();
     await link(MAIN, await tokenFor());
@@ -314,7 +333,13 @@ emulatorSuite('Discord Link (emulator)', () => {
       accessToken: `tok-${MAIN}`,
     });
     expect(mine).toEqual([
-      { guildId: GUILD, guildName: 'Mining Co', role: 'corpMember', linkedAt: T0 },
+      {
+        guildId: GUILD,
+        guildName: 'Mining Co',
+        role: 'corpMember',
+        linkedAt: T0,
+        dmOff: { lateNotice: false, srp: false },
+      },
     ]);
     expect(
       await listMyDiscordLinks(deps(), who(ALT), {

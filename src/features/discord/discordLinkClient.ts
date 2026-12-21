@@ -17,11 +17,18 @@ export interface DiscordLinkResult {
   apply: { corporationId: number; invite: string | null } | null;
 }
 
+export type DiscordDmKind = 'lateNotice' | 'srp';
+
+export const DISCORD_DM_KINDS: readonly DiscordDmKind[] = ['lateNotice', 'srp'];
+
+export type DiscordDmOff = Record<DiscordDmKind, boolean>;
+
 export interface MyDiscordLink {
   guildId: string;
   guildName: string;
   role: DiscordRole;
   linkedAt: number;
+  dmOff: DiscordDmOff;
 }
 
 export interface DiscordLinkBackend {
@@ -29,6 +36,12 @@ export interface DiscordLinkBackend {
   link(characterId: number, token: string): Promise<DiscordLinkResult>;
   listMine(characterId: number): Promise<MyDiscordLink[]>;
   unlink(characterId: number, guildId: string): Promise<void>;
+  setDmOff(
+    characterId: number,
+    guildId: string,
+    kind: DiscordDmKind,
+    off: boolean
+  ): Promise<DiscordDmOff>;
 }
 
 async function route<Out>(
@@ -57,6 +70,8 @@ const firebaseBackend: DiscordLinkBackend = {
   listMine: (characterId) => signedIn(characterId, 'listMyDiscordLinksCallable', {}),
   unlink: (characterId, guildId) =>
     signedIn(characterId, 'unlinkDiscordAccountCallable', { guildId }),
+  setDmOff: (characterId, guildId, kind, off) =>
+    signedIn(characterId, 'setDiscordDmOffCallable', { guildId, kind, off }),
 };
 
 export function guildLabel(guildName: string, t: (key: string) => string): string {

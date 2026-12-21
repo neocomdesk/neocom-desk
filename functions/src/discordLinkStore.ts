@@ -19,6 +19,7 @@ import {
 } from './discordInstallTypes.js';
 import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
+import { dmOffOf, isDmKind, type DmKind, type DmOff } from './discordDms.js';
 import { DiscordApiError } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
 import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
@@ -35,6 +36,7 @@ export interface DiscordLink {
   characterId: number;
   role: DiscordRoleKey;
   linkedAt: number;
+  dmOff?: Partial<DmOff>;
 }
 
 export interface DiscordLinkDeps extends DiscordInstallDeps {
@@ -204,7 +206,7 @@ async function writeLink(deps: DiscordLinkDeps, install: DiscordInstall, link: D
   await deps.db.runTransaction(async (tx) => {
     const guild = (await tx.get(guildRef(deps.db, link.guildId))).data();
     if (guild?.corporationId !== install.corporationId) throw noInstall();
-    tx.set(linkRef(deps.db, link.guildId, link.discordUserId), link);
+    tx.set(linkRef(deps.db, link.guildId, link.discordUserId), link, { merge: true });
   });
 }
 
@@ -274,6 +276,7 @@ export interface MyDiscordLink {
   guildName: string;
   role: DiscordRoleKey;
   linkedAt: number;
+  dmOff: DmOff;
 }
 
 async function myLinks(deps: DiscordLinkDeps, characterId: number) {
@@ -301,8 +304,51 @@ export async function listMyDiscordLinks(
       guildName: installs.get(link.guildId)?.guildName ?? '',
       role: link.role,
       linkedAt: link.linkedAt,
+      dmOff: dmOffOf(link.dmOff),
     }))
     .sort((a, b) => a.linkedAt - b.linkedAt);
+}
+
+export interface DiscordDmOffInput {
+  accessToken: string | undefined;
+  guildId: unknown;
+  kind: unknown;
+  off: unknown;
+}
+
+export function parseDiscordDmOffInput(data: unknown): DiscordDmOffInput {
+  const d = isPlainRecord(data) ? data : {};
+  return {
+    accessToken: typeof d.accessToken === 'string' ? d.accessToken : undefined,
+    guildId: d.guildId,
+    kind: d.kind,
+    off: d.off,
+  };
+}
+
+export async function setDiscordDmOff(
+  deps: DiscordLinkDeps,
+  caller: Caller,
+  input: DiscordDmOffInput
+): Promise<DmOff> {
+  if (!isSnowflake(input.guildId)) {
+    throw new HttpsError('invalid-argument', 'guildId must be a Discord id');
+  }
+  if (!isDmKind(input.kind) || typeof input.off !== 'boolean') {
+    throw new HttpsError('invalid-argument', 'kind and off are required');
+  }
+  const kind: DmKind = input.kind;
+  const actor = await verifyCallerToken(deps, caller, input.accessToken);
+  const mine = (await myLinks(deps, actor.characterId)).filter(
+    ({ link }) => link.guildId === input.guildId
+  );
+  if (mine.length === 0) {
+    throw new HttpsError('not-found', 'That server is not linked', { reason: 'not-linked' });
+  }
+  const batch = deps.db.batch();
+  mine.forEach(({ ref }) => batch.update(ref, { [`dmOff.${kind}`]: input.off }));
+  await batch.commit();
+  return { ...dmOffOf(mine[0].link.dmOff), [kind]: input.off };
 }
 
 export async function unlinkDiscordAccount(
