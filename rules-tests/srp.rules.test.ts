@@ -71,6 +71,7 @@ beforeEach(async () => {
     });
     await setDoc(doc(db, `${CORP}/srpAudit/e1`), { action: 'turnOn' });
     await setDoc(doc(db, `${CORP}/srpDoctrines/d1`), { id: 'd1', name: 'Fleet Rifter' });
+    await setDoc(doc(db, `${CORP}/detectedLosses/9001`), { killmailId: 9001 });
   });
 });
 
@@ -78,6 +79,7 @@ const OFFICER_ONLY = [
   'srp/settings',
   'srpAudit/e1',
   'srpDoctrines/d1',
+  'detectedLosses/9001',
   'srpClaims/111',
   'srpClaims/222',
 ];

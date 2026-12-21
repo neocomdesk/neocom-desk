@@ -5,14 +5,18 @@ import {
   scheduleBootPrefetch,
   scheduleCachePrune,
   scheduleLazySdeWarm,
+  scheduleLossReport,
   LAZY_SDE_WARM_DELAY_MS,
+  LOSS_REPORT_DELAY_MS,
 } from './bootPrefetch';
+import { reportRecentLosses } from '@/features/corp/srp/reportLosses';
 import { prefetchCharacterData, type PrefetchSignal } from './prefetch';
 import { warmLazySde } from '@/sde/warmLazySde';
 import { runDailyEsiCachePrune } from '@/esi/cachePrune';
 
 vi.mock('./prefetch', () => ({ prefetchCharacterData: vi.fn(async () => {}) }));
 vi.mock('@/sde/warmLazySde', () => ({ warmLazySde: vi.fn(async () => {}) }));
+vi.mock('@/features/corp/srp/reportLosses', () => ({ reportRecentLosses: vi.fn(async () => {}) }));
 vi.mock('@/esi/cachePrune', () => ({ runDailyEsiCachePrune: vi.fn(async () => null) }));
 
 const flush = () => vi.dynamicImportSettled();
@@ -145,5 +149,28 @@ describe('scheduleLazySdeWarm', () => {
     await vi.advanceTimersByTimeAsync(LAZY_SDE_WARM_DELAY_MS * 2);
     await flush();
     expect(warmLazySde).not.toHaveBeenCalled();
+  });
+});
+
+describe('scheduleLossReport', () => {
+  it('waits out the delay and an idle slot, then reports the character', async () => {
+    scheduleLossReport(91);
+    await vi.advanceTimersByTimeAsync(LOSS_REPORT_DELAY_MS - 1);
+    await flush();
+    expect(reportRecentLosses).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1 + BOOT_PREFETCH_IDLE_TIMEOUT_MS);
+    await flush();
+    expect(reportRecentLosses).toHaveBeenCalledWith(
+      91,
+      expect.objectContaining({ cancelled: false })
+    );
+  });
+
+  it('never reports once cancelled', async () => {
+    const cancel = scheduleLossReport(91);
+    cancel();
+    await vi.advanceTimersByTimeAsync(LOSS_REPORT_DELAY_MS * 2);
+    await flush();
+    expect(reportRecentLosses).not.toHaveBeenCalled();
   });
 });

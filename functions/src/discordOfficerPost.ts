@@ -4,6 +4,7 @@ import type { DiscordPostExtra } from './discordFormat.js';
 import type { DiscordFeed } from './discordInstallModel.js';
 import { sendMessage, type DiscordBot } from './discordRest.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
+import { isAlreadyExists } from './firestoreErrors.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const DISCORD_POSTS = 'discordPosts';
@@ -11,7 +12,6 @@ export const DISCORD_FEED_STATS = 'discordFeedStats';
 export const POST_RETENTION_MS = 30 * DAY_MS;
 const PURGE_BATCH = 400;
 const PURGE_PASSES = 25;
-const ALREADY_EXISTS = 6;
 
 export interface DiscordFeedDeps extends DiscordBot {
   db: Firestore;
@@ -28,9 +28,6 @@ const postRef = (db: Firestore, corporationId: number, key: string) =>
 
 const statsRef = (db: Firestore, corporationId: number) =>
   db.collection(DISCORD_FEED_STATS).doc(String(corporationId));
-
-const isAlreadyExists = (err: unknown): boolean =>
-  typeof err === 'object' && err !== null && (err as { code?: unknown }).code === ALREADY_EXISTS;
 
 async function countFailure(deps: DiscordFeedDeps, corporationId: number, feed: DiscordFeed) {
   try {

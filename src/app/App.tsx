@@ -13,7 +13,12 @@ import { db } from '@/db';
 import { isSyncConfigured } from './syncStatus';
 import { useBackgroundSync } from './backgroundSync';
 import { usePlayerClaim } from './usePlayerClaim';
-import { scheduleBootPrefetch, scheduleCachePrune, scheduleLazySdeWarm } from './bootPrefetch';
+import {
+  scheduleBootPrefetch,
+  scheduleCachePrune,
+  scheduleLazySdeWarm,
+  scheduleLossReport,
+} from './bootPrefetch';
 import { scheduleBootSync } from './bootSync';
 import { startReconnectRecovery } from './reconnectRecovery';
 import { Login } from '@/routes/Login';
@@ -245,6 +250,11 @@ function AppEffects() {
   useEffect(() => {
     if (activeCharacterId === null) return;
     return scheduleBootPrefetch(activeCharacterId);
+  }, [activeCharacterId]);
+
+  useEffect(() => {
+    if (activeCharacterId === null) return;
+    return scheduleLossReport(activeCharacterId);
   }, [activeCharacterId]);
 
   return null;

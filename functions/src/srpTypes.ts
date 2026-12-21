@@ -9,6 +9,7 @@ export const SRP_AUDIT = 'srpAudit';
 export const SRP_OFFICERS = 'srpOfficers';
 export const SRP_DOCTRINES = 'srpDoctrines';
 export const SRP_THROTTLE = 'srpThrottle';
+export const SRP_DETECTED_LOSSES = 'detectedLosses';
 
 export const SRP_COLLECTIONS: readonly string[] = [
   SRP_SETTINGS_COLLECTION,
@@ -17,6 +18,7 @@ export const SRP_COLLECTIONS: readonly string[] = [
   SRP_OFFICERS,
   SRP_DOCTRINES,
   SRP_THROTTLE,
+  SRP_DETECTED_LOSSES,
 ];
 
 export const SRP_SCHEMA_VERSION = 1;

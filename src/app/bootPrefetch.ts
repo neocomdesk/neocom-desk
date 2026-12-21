@@ -24,6 +24,34 @@ export function scheduleBootPrefetch(characterId: number): () => void {
   };
 }
 
+export const LOSS_REPORT_DELAY_MS = 45_000;
+
+export function scheduleLossReport(characterId: number): () => void {
+  const signal = { cancelled: false };
+  let cancelWait = () => {};
+
+  const start = () => {
+    if (signal.cancelled) return;
+    import('@/features/corp/srp/reportLosses')
+      .then(({ reportRecentLosses }) => reportRecentLosses(characterId, signal))
+      .catch(() => {});
+  };
+
+  const delay = setTimeout(() => {
+    cancelWait = scheduleIdle(
+      start,
+      BOOT_PREFETCH_IDLE_TIMEOUT_MS * 5,
+      BOOT_PREFETCH_IDLE_TIMEOUT_MS
+    );
+  }, LOSS_REPORT_DELAY_MS);
+
+  return () => {
+    signal.cancelled = true;
+    clearTimeout(delay);
+    cancelWait();
+  };
+}
+
 export const CACHE_PRUNE_DELAY_MS = MINUTE_MS;
 
 export function scheduleCachePrune(): () => void {
