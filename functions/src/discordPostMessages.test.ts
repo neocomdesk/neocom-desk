@@ -73,17 +73,20 @@ describe('fleetOpMessage', () => {
   it('shows the op on the card and keeps the bare link out of the text', () => {
     const message = fleetOpMessage(roam, URL);
     const { embed, fields } = shown(message);
-    expect(message.content).toBe('New Fleet Op: **Roam**');
+    expect(message.content).toBe('New Fleet Op');
     expect(embed.title).toBe('Roam');
     expect(embed.url).toBe(`${URL}/fleets/abc`);
+    expect(embed.description).toBe(
+      `**Combat fleet** · <t:${READY / 1000}:F> (<t:${READY / 1000}:R>)`
+    );
+    expect(embed.color).toBe(0xe5534b);
     expect(fields).toEqual({
-      Type: 'Combat',
-      Starts: `<t:${READY / 1000}:F> (<t:${READY / 1000}:R>)`,
       'Form up': 'Efa',
       FC: 'Boss Pilot',
+      SRP: 'Offered',
       Fits: 'Caracal, Osprey',
-      SRP: 'Yes',
     });
+    expect(embed.fields.map((f) => f.inline)).toEqual([true, true, true, false]);
     expect(embed.thumbnail).toEqual({
       url: 'https://images.evetech.net/types/621/render?size=128',
     });
@@ -92,8 +95,7 @@ describe('fleetOpMessage', () => {
   it('never sends an empty field or a thumbnail without a hull', () => {
     const bare = { ...roam, formUp: '', bossName: '', hulls: [], hullTypeId: null, srp: false };
     const { embed, fields } = shown(fleetOpMessage(bare, URL));
-    expect(Object.keys(fields)).toEqual(['Type', 'Starts', 'SRP']);
-    expect(fields.SRP).toBe('No');
+    expect(Object.keys(fields)).toEqual([]);
     expect(embed.fields.every((f) => f.value !== '')).toBe(true);
     expect(embed.thumbnail).toBeUndefined();
   });
@@ -136,7 +138,7 @@ describe('RSVP buttons', () => {
 describe('fleetOpStartMessage', () => {
   it('counts down to the start and carries the same card', () => {
     const message = fleetOpStartMessage(roam, URL);
-    expect(message.content).toBe(`**Roam** starts <t:${READY / 1000}:R>.`);
+    expect(message.content).toBe(`Fleet Op starting <t:${READY / 1000}:R>`);
     expect(message.embeds).toEqual(fleetOpMessage(roam, URL).embeds);
   });
 });

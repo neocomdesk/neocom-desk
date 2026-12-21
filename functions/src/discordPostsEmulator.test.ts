@@ -223,7 +223,7 @@ emulatorSuite('Fleet Op posts', () => {
     );
     expect(sent[0].body).toContain('"name":"FC","value":"Boss Pilot"');
     expect(sent[0].body).toContain('"name":"Fits","value":"Bitumens"');
-    expect(sent[0].body).toContain('"name":"SRP","value":"Yes"');
+    expect(sent[0].body).toContain('"name":"SRP","value":"Offered"');
     expect(sent[0].body).toContain('types/621/render');
   });
 

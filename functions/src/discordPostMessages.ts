@@ -2,6 +2,7 @@ import {
   cleanName,
   discordEmbed,
   EMBED_COLORS,
+  FLEET_TYPE_COLORS,
   formatIsk,
   stamp,
   typeImage,
@@ -83,24 +84,25 @@ const opName = (op: FleetOpFacts): string => cleanName(op.name) || 'Fleet Op';
 
 function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
   const type = cleanName(op.type);
+  const kind = type.charAt(0).toUpperCase() + type.slice(1);
   return discordEmbed({
     title: opName(op),
     url: `${appUrl}/fleets/${op.opId}`,
-    color: EMBED_COLORS.fleetOp,
+    color: Object.hasOwn(FLEET_TYPE_COLORS, type) ? FLEET_TYPE_COLORS[type] : EMBED_COLORS.fleetOp,
+    description: `${kind ? `**${kind} fleet** \u00b7 ` : ''}${fullTime(op.startsAt, 'F')}`,
     fields: [
-      ['Type', type.charAt(0).toUpperCase() + type.slice(1)],
-      ['Starts', fullTime(op.startsAt, 'F')],
       ['Form up', cleanName(op.formUp)],
       ['FC', cleanName(op.bossName)],
-      ['Fits', hullList(op.hulls)],
-      ['SRP', op.srp === null ? '' : op.srp ? 'Yes' : 'No'],
+      ['SRP', op.srp === true ? 'Offered' : ''],
+      ['Fits', hullList(op.hulls), false],
     ],
+    footer: 'Neocom Desk \u00b7 sign up with the buttons below',
     thumbnail: op.hullTypeId === null ? null : typeImage(op.hullTypeId, 'render'),
   });
 }
 
 export function fleetOpMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
-  return { content: `New Fleet Op: **${opName(op)}**`, embeds: [fleetOpEmbed(op, appUrl)] };
+  return { content: 'New Fleet Op', embeds: [fleetOpEmbed(op, appUrl)] };
 }
 
 export function rsvpComponents(opId: string): unknown[] {
@@ -129,7 +131,7 @@ export function parseRsvpId(
 
 export function fleetOpStartMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
   return {
-    content: `**${opName(op)}** starts ${stamp(op.startsAt, 'R')}.`,
+    content: `Fleet Op starting ${stamp(op.startsAt, 'R')}`,
     embeds: [fleetOpEmbed(op, appUrl)],
   };
 }
