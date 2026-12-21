@@ -63,7 +63,7 @@ export function DoneList({
                   <p className="text-[0.6875rem] tabular-nums text-text-dim">
                     {showCharacter && `${name} · `}
                     <time dateTime={new Date(at).toISOString()}>
-                      {formatAge(Math.max(0, now - at), t)}
+                      {t('alerts.panel.doneAt', { age: formatAge(Math.max(0, now - at), t) })}
                     </time>
                   </p>
                 </li>

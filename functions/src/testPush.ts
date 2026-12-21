@@ -1,7 +1,9 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { DEVICE_REGISTRATIONS_COLLECTION, type PushSender } from './projectionStore.js';
+import { DEVICE_ID_PATTERN } from './registerDevice.js';
+import { MINUTE_MS } from './timeConstants.js';
 
-export const TEST_PUSH_INTERVAL_MS = 60_000;
+export const TEST_PUSH_INTERVAL_MS = MINUTE_MS;
 
 const LAST_TEST_FIELD = 'lastTestPushAt';
 
@@ -25,7 +27,7 @@ export async function sendTestPush(
   now: number
 ): Promise<{ sent: true }> {
   const deviceId = (data as { deviceId?: unknown } | null)?.deviceId;
-  if (typeof deviceId !== 'string' || deviceId === '' || deviceId.includes('/')) {
+  if (typeof deviceId !== 'string' || !DEVICE_ID_PATTERN.test(deviceId)) {
     throw new TestPushError('invalid-argument');
   }
   const ref = db.collection(DEVICE_REGISTRATIONS_COLLECTION).doc(deviceId);

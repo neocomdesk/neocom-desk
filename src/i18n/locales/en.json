@@ -8468,7 +8468,8 @@
       "undoMarkedDone_one": "{{count}} alert marked done",
       "undoMarkedDone_other": "{{count}} alerts marked done",
       "moreCharacters_one": "+{{count}} more",
-      "moreCharacters_other": "+{{count}} more"
+      "moreCharacters_other": "+{{count}} more",
+      "doneAt": "Done {{age}}"
     }
   },
   "wars": {
@@ -17664,7 +17665,7 @@
         "off": "Off",
         "failed": "This device could not be set up for closed-app alerts.",
         "openTitle": "While the app is open",
-        "openDetail": "All events, checked every 5 minutes.",
+        "openDetail": "All events, checked every {{count}} minutes.",
         "timedTitle": "Closed: things with a known time",
         "timedDetail": "Skill queue, jobs, extractors, fuel and other timers.",
         "coveredUntil": "Covered until {{time}}. Open the app to extend.",
@@ -17683,7 +17684,8 @@
         "testFailed": "Could not send. Wait a minute and try again.",
         "testSend": "Send test",
         "openOnlyDetail_one": "{{count}} event: undercuts, filled orders, wallet, contracts and more.",
-        "openOnlyDetail_other": "{{count}} events: undercuts, filled orders, wallet, contracts and more."
+        "openOnlyDetail_other": "{{count}} events: undercuts, filled orders, wallet, contracts and more.",
+        "testTooSoon": "Just sent. Wait a minute to send another."
       },
       "closedAppLegend": "Arrives even with the app closed."
     },

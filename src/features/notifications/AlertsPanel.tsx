@@ -39,7 +39,13 @@ import { dismissFeedEntriesAndSync } from './feedSync';
 import { groupCharacterLine } from './groupCharacters';
 import { NotificationExplainer } from './NotificationExplainer';
 import { isDismissOnView, setMutedForCharacters, useNotificationPreferences } from './preferences';
-import { pruneExpired, SNOOZE_MS, snoozeEntries, tomorrowMorning, useSnoozeStore } from './snooze';
+import {
+  pruneExpired,
+  snoozeEntries,
+  snoozeUntil,
+  useSnoozeStore,
+  type SnoozeChoice,
+} from './snooze';
 import { useDevicePushState } from './useDevicePushState';
 import { useVisibleAlertEntries } from './useUnreadAlertCount';
 
@@ -151,9 +157,10 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
       id === undefined
         ? null
         : () => rootRef.current?.querySelector<HTMLElement>(`[data-fire-id="${id}"] button`);
+    const listStays = ordered.length > 2;
     focusAfterCommit(
-      fireControl(ordered[fireIndex + 1]?.id),
-      fireControl(ordered[fireIndex - 1]?.id),
+      listStays ? fireControl(ordered[fireIndex + 1]?.id) : null,
+      listStays ? fireControl(ordered[fireIndex - 1]?.id) : null,
       ...rowControls(group.key),
       heading
     );
@@ -219,13 +226,12 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
     );
   }
 
-  function snoozeGroup(group: AlertTypeGroup, label: string, choice: 'hour' | 'tomorrow') {
+  function snoozeGroup(group: AlertTypeGroup, label: string, choice: SnoozeChoice) {
     const ids = group.entries.map((entry) => entry.id);
+    const until = snoozeUntil(choice);
     removeWithUndo(group, t('alerts.panel.undoSnoozed', { title: label }), () => {
-      const at = Date.now();
-      const until = choice === 'hour' ? at + SNOOZE_MS : tomorrowMorning(at);
       const { value, setValue } = useSnoozeStore.getState();
-      return setValue(snoozeEntries(pruneExpired(value, at), ids, until));
+      return setValue(snoozeEntries(pruneExpired(value, Date.now()), ids, until));
     });
   }
 
@@ -317,7 +323,7 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
                 <section key={section.id}>
                   <Eyebrow
                     as="h3"
-                    className={cx('px-3.5 pt-2.5 pb-1', section.id === 'danger' && 'text-danger')}
+                    className={cx('px-3.5 pt-2.5 pb-1', section.id === 'danger' && 'text-danger!')}
                   >
                     {t(`alerts.panel.section.${section.id}`)}
                   </Eyebrow>

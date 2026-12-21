@@ -1,4 +1,5 @@
 import { db } from '@/db';
+import { POLL_INTERVAL_MS } from './pollInterval';
 import type { ContractNotificationFire } from '@/engine/notificationDiffs';
 import type { ProjectionRow } from '@/engine/projection';
 import { MINUTE_MS } from '@/lib/age';
@@ -47,7 +48,7 @@ import { loadGrantedScopes } from '@/app/grantedScopes';
 export type { AnyNotificationFire } from './pollDomains';
 export { reviseContractFeedRow };
 
-export const POLL_INTERVAL_MS = 5 * 60 * 1000;
+export { POLL_INTERVAL_MS };
 
 export const POLL_FANOUT_CONCURRENCY = 3;
 

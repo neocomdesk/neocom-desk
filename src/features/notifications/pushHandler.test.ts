@@ -149,6 +149,13 @@ const VALID_RAW = rawFcmPayload({
 });
 
 describe('handlePush', () => {
+  it('shows a test push without filing a feed row', async () => {
+    const e = env();
+    await handlePush(e, JSON.stringify({ data: { test: '1' } }), Date.now());
+    expect(vi.mocked(e.showNotification).mock.calls[0][0]).toBe('Test alert');
+    expect(e.recordFeedEntry).not.toHaveBeenCalled();
+  });
+
   it('opens a Shared Moon Pop on the Calendar, read off its Occurrence Key (issue #6225)', async () => {
     const e = env();
     const raw = rawFcmPayload({

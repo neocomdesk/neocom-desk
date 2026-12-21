@@ -1,3 +1,4 @@
+import { localMidnight, nextLocalDay } from '@/engine/localDay';
 import { HOUR_MS } from '@/lib/age';
 import { createLocalSetting } from '@/lib/useLocalSetting';
 import type { NotificationFeedRecord } from '@/db';
@@ -11,10 +12,15 @@ export type SnoozeMap = Readonly<Record<string, number>>;
 const entryKey = (id: string) => `entry:${id}`;
 
 export function tomorrowMorning(now: number): number {
-  const at = new Date(now);
-  at.setDate(at.getDate() + 1);
+  const at = new Date(nextLocalDay(localMidnight(now)));
   at.setHours(TOMORROW_HOUR, 0, 0, 0);
   return at.getTime();
+}
+
+export type SnoozeChoice = 'hour' | 'tomorrow';
+
+export function snoozeUntil(choice: SnoozeChoice, now: number = Date.now()): number {
+  return choice === 'hour' ? now + SNOOZE_MS : tomorrowMorning(now);
 }
 
 export function snoozeEntries(map: SnoozeMap, ids: readonly string[], until: number): SnoozeMap {

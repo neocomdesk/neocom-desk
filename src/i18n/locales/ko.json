@@ -7859,9 +7859,9 @@
       "pushOff": "이 기기의 푸시: 꺼짐",
       "markAllDone": "모두 완료 처리",
       "headingAllDone": "알림, 모두 완료",
-      "snoozeHour": "1시간 다시 알림",
-      "snoozeTomorrow": "내일까지 다시 알림",
-      "undoSnoozed": "{{title}} 다시 알림 설정됨",
+      "snoozeHour": "1시간 동안 숨기기",
+      "snoozeTomorrow": "내일까지 숨기기",
+      "undoSnoozed": "{{title}} 숨김",
       "tabInbox": "받은 알림",
       "tabDone": "완료",
       "viewsLabel": "알림 보기",
@@ -7877,7 +7877,8 @@
         "yesterday": "어제"
       },
       "undoMarkedDone_other": "알림 {{count}}개를 완료 처리했습니다",
-      "moreCharacters_other": "외 {{count}}명"
+      "moreCharacters_other": "외 {{count}}명",
+      "doneAt": "완료 {{age}}"
     }
   },
   "wars": {
@@ -16616,7 +16617,7 @@
         "off": "꺼짐",
         "failed": "이 기기에 앱 종료 시 알림을 설정하지 못했습니다.",
         "openTitle": "앱이 열려 있을 때",
-        "openDetail": "모든 이벤트를 5분마다 확인합니다.",
+        "openDetail": "모든 이벤트를 {{count}}분마다 확인합니다.",
         "timedTitle": "종료 시: 시각이 정해진 일",
         "timedDetail": "스킬 대기열, 작업, 추출기, 연료 등의 타이머.",
         "coveredUntil": "{{time}}까지 적용됩니다. 연장하려면 앱을 여세요.",
@@ -16628,15 +16629,16 @@
         "quietAll": "앱 종료 시 {{start}}~{{end}}.",
         "quietOff": "꺼짐.",
         "quietChange": "변경",
-        "quietChangeFor": "방해 금지 시간 변경",
+        "quietChangeFor": "조용한 시간 변경",
         "testTitle": "테스트",
         "testDetail": "이 기기로 푸시 알림 1건을 보냅니다.",
         "testSent": "보냈습니다. 몇 초 안에 도착합니다.",
         "testFailed": "보내지 못했습니다. 1분 후 다시 시도하세요.",
         "testSend": "테스트 보내기",
-        "openOnlyDetail_other": "이벤트 {{count}}개: 가격 밀림, 체결된 주문, 지갑, 계약 등."
+        "openOnlyDetail_other": "이벤트 {{count}}개: 가격 밀림, 체결된 주문, 지갑, 계약 등.",
+        "testTooSoon": "방금 보냈습니다. 1분 후 다시 보낼 수 있습니다."
       },
-      "closedAppLegend": "앱을 닫아도 도착해요."
+      "closedAppLegend": "앱을 닫아도 도착합니다."
     },
     "dataTitle": "데이터",
     "dataHint": "페이지가 오래된 것처럼 보이면 캐시된 EVE 데이터를 지우세요. 페이지가 EVE에서 다시 불러오며, 연결이 필요해요.",

@@ -7877,7 +7877,8 @@
         "yesterday": "昨日"
       },
       "undoMarkedDone_other": "{{count}}件のアラートを完了にしました",
-      "moreCharacters_other": "他{{count}}人"
+      "moreCharacters_other": "他{{count}}人",
+      "doneAt": "完了 {{age}}"
     }
   },
   "wars": {
@@ -16616,7 +16617,7 @@
         "off": "オフ",
         "failed": "この端末ではアプリを閉じた状態の通知を設定できませんでした。",
         "openTitle": "アプリを開いている間",
-        "openDetail": "すべてのイベントを5分ごとに確認します。",
+        "openDetail": "すべてのイベントを{{count}}分ごとに確認します。",
         "timedTitle": "閉じている間：時刻が決まっているもの",
         "timedDetail": "スキルキュー、ジョブ、抽出機、燃料などのタイマー。",
         "coveredUntil": "{{time}}まで対象です。延長するにはアプリを開いてください。",
@@ -16628,13 +16629,14 @@
         "quietAll": "アプリを閉じている間は{{start}}〜{{end}}。",
         "quietOff": "オフ。",
         "quietChange": "変更",
-        "quietChangeFor": "おやすみ時間を変更",
+        "quietChangeFor": "静音時間を変更",
         "testTitle": "テスト",
         "testDetail": "この端末にプッシュ通知を1件送ります。",
         "testSent": "送信しました。数秒で届きます。",
         "testFailed": "送信できませんでした。1分ほど待ってもう一度お試しください。",
         "testSend": "テスト送信",
-        "openOnlyDetail_other": "{{count}}件のイベント：値下げ競合、約定、ウォレット、契約など。"
+        "openOnlyDetail_other": "{{count}}件のイベント：値下げ競合、約定、ウォレット、契約など。",
+        "testTooSoon": "送信したばかりです。1分お待ちください。"
       },
       "closedAppLegend": "アプリを閉じていても届きます。"
     },

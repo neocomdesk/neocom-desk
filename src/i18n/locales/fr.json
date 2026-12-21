@@ -8825,7 +8825,8 @@
       "undoMarkedDone_other": "{{count}} alertes traitées",
       "moreCharacters_one": "+{{count}} autre",
       "moreCharacters_many": "+{{count}} autres",
-      "moreCharacters_other": "+{{count}} autres"
+      "moreCharacters_other": "+{{count}} autres",
+      "doneAt": "Traitée {{age}}"
     }
   },
   "wars": {
@@ -18434,7 +18435,7 @@
         "off": "Désactivé",
         "failed": "Cet appareil n’a pas pu être configuré pour les alertes application fermée.",
         "openTitle": "Application ouverte",
-        "openDetail": "Tous les événements, vérifiés toutes les 5 minutes.",
+        "openDetail": "Tous les événements, vérifiés toutes les {{count}} minutes.",
         "timedTitle": "Fermée : événements à heure connue",
         "timedDetail": "File de compétences, tâches, extracteurs, carburant et autres minuteries.",
         "coveredUntil": "Couvert jusqu’à {{time}}. Ouvrez l’application pour prolonger.",
@@ -18454,7 +18455,8 @@
         "testSend": "Envoyer un test",
         "openOnlyDetail_one": "{{count}} événement : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
         "openOnlyDetail_many": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
-        "openOnlyDetail_other": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc."
+        "openOnlyDetail_other": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
+        "testTooSoon": "Déjà envoyé. Attendez une minute."
       },
       "closedAppLegend": "Arrive même application fermée."
     },

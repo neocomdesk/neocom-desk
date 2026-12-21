@@ -4,13 +4,15 @@ import { Button } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { LiveNote } from '@/components/ui/LiveStatus';
 import { PROJECTION_HORIZON_MS } from '@/engine/projection';
+import { MINUTE_MS } from '@/lib/age';
+import { POLL_INTERVAL_MS } from './pollInterval';
 import { formatCalendarTimestamp } from '@/lib/timestamp';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useNotificationPreferences } from './preferencesStore';
 import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
 import { quietTimeView } from './quietTime';
 import { OPEN_ONLY_EVENT_COUNT } from './reach';
-import { sendTestPush } from './testPush';
+import { sendTestPush, type TestPushOutcome } from './testPush';
 import { useDevicePushState } from './useDevicePushState';
 
 function Row({
@@ -44,14 +46,14 @@ export function ReachRows({
   loggedIn,
   total,
   needsLogin,
-  onManage,
-  onChangeQuietTime,
+  manageAction,
+  quietTimeAction,
 }: {
   loggedIn: number;
   total: number;
   needsLogin: number;
-  onManage?: ReactNode;
-  onChangeQuietTime?: ReactNode;
+  manageAction?: ReactNode;
+  quietTimeAction?: ReactNode;
 }) {
   const { t } = useTranslation();
   const prefs = useNotificationPreferences((state) => state.value);
@@ -60,7 +62,7 @@ export function ReachRows({
   useHydratedStore(useProjectionUploadedAt);
   useHydratedStore(useTestPushSupported);
   const push = useDevicePushState();
-  const [test, setTest] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [test, setTest] = useState<'idle' | 'sending' | TestPushOutcome>('idle');
   const quiet = quietTimeView(prefs);
   const key = (name: string) => `settings.notifications.reach.${name}`;
 
@@ -83,14 +85,14 @@ export function ReachRows({
 
   async function send() {
     setTest('sending');
-    setTest((await sendTestPush()) ? 'sent' : 'failed');
+    setTest(await sendTestPush());
   }
 
   return (
     <DividedList as="ul">
       <Row
         title={t(key('openTitle'))}
-        detail={t(key('openDetail'))}
+        detail={t(key('openDetail'), { count: POLL_INTERVAL_MS / MINUTE_MS })}
         status={prefs.masterEnabled ? on : off}
         warn={!prefs.masterEnabled}
       />
@@ -108,10 +110,12 @@ export function ReachRows({
         status={
           needsLogin > 0
             ? t('settings.notifications.alertsWhenClosed.needsSignInCount', { count: needsLogin })
-            : closedStatus
+            : loggedIn > 0
+              ? closedStatus
+              : off
         }
-        warn={!pushOn || needsLogin > 0}
-        action={onManage}
+        warn={!pushOn || needsLogin > 0 || loggedIn === 0}
+        action={manageAction}
       />
       <Row
         title={t(key('serverTitle'))}
@@ -133,7 +137,7 @@ export function ReachRows({
               })
             : t(key('quietOff'))
         }
-        action={onChangeQuietTime}
+        action={quietTimeAction}
       />
       {testSupported && pushOn && (
         <Row
@@ -144,7 +148,9 @@ export function ReachRows({
                 ? t(key('testSent'))
                 : test === 'failed'
                   ? t(key('testFailed'))
-                  : t(key('testDetail'))}
+                  : test === 'tooSoon'
+                    ? t(key('testTooSoon'))
+                    : t(key('testDetail'))}
             </LiveNote>
           }
           action={

@@ -8805,7 +8805,7 @@
       "headingAllDone": "Alertas, todo hecho",
       "snoozeHour": "Posponer 1 hora",
       "snoozeTomorrow": "Posponer hasta mañana",
-      "undoSnoozed": "{{title}} pospuesto",
+      "undoSnoozed": "{{title}} pospuesta",
       "tabInbox": "Entrada",
       "tabDone": "Hecho",
       "viewsLabel": "Vistas de alertas",
@@ -8825,7 +8825,8 @@
       "undoMarkedDone_other": "{{count}} alertas marcadas como hechas",
       "moreCharacters_one": "+{{count}} más",
       "moreCharacters_many": "+{{count}} más",
-      "moreCharacters_other": "+{{count}} más"
+      "moreCharacters_other": "+{{count}} más",
+      "doneAt": "Hecho {{age}}"
     }
   },
   "wars": {
@@ -18434,7 +18435,7 @@
         "off": "Desactivado",
         "failed": "No se pudo configurar este dispositivo para alertas con la app cerrada.",
         "openTitle": "Con la app abierta",
-        "openDetail": "Todos los eventos, revisados cada 5 minutos.",
+        "openDetail": "Todos los eventos, revisados cada {{count}} minutos.",
         "timedTitle": "Cerrada: cosas con hora conocida",
         "timedDetail": "Cola de habilidades, trabajos, extractores, combustible y otros temporizadores.",
         "coveredUntil": "Cubierto hasta {{time}}. Abre la app para ampliarlo.",
@@ -18446,7 +18447,7 @@
         "quietAll": "De {{start}} a {{end}} con la app cerrada.",
         "quietOff": "Desactivado.",
         "quietChange": "Cambiar",
-        "quietChangeFor": "Cambiar el horario silencioso",
+        "quietChangeFor": "Cambiar el tiempo de silencio",
         "testTitle": "Pruébalo",
         "testDetail": "Envía una notificación a este dispositivo.",
         "testSent": "Enviada. Debería llegar en unos segundos.",
@@ -18454,7 +18455,8 @@
         "testSend": "Enviar prueba",
         "openOnlyDetail_one": "{{count}} evento: ofertas superadas, órdenes completadas, cartera, contratos y más.",
         "openOnlyDetail_many": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
-        "openOnlyDetail_other": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más."
+        "openOnlyDetail_other": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
+        "testTooSoon": "Acaba de enviarse. Espera un minuto."
       },
       "closedAppLegend": "Llega incluso con la app cerrada."
     },

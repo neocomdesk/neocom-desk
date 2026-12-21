@@ -36,7 +36,7 @@ describe('sectionGroups', () => {
 describe('firesByCharacter', () => {
   it('splits newest-first fires by character, ordered by each one’s newest', () => {
     const split = firesByCharacter([row('a', 'x', 9, 2), row('b', 'x', 8, 1), row('c', 'x', 7, 2)]);
-    expect(split.map((s) => [s.characterId, s.count])).toEqual([
+    expect(split.map((s) => [s.characterId, s.entries.length])).toEqual([
       [2, 2],
       [1, 1],
     ]);

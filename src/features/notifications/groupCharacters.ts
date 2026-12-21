@@ -13,7 +13,7 @@ export function groupCharacterLine(
   if (split.length === 1) return nameOf(split[0].characterId);
   const named = split
     .slice(0, NAMED)
-    .map((part) => `${nameOf(part.characterId)} ${part.count}`)
+    .map((part) => `${nameOf(part.characterId)} ${part.entries.length}`)
     .join(' · ');
   const rest = split.length - NAMED;
   return rest > 0 ? `${named} · ${t('alerts.panel.moreCharacters', { count: rest })}` : named;

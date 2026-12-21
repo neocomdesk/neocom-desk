@@ -1,3 +1,4 @@
+import { db } from '@/db';
 import type { ProjectionRow } from '@/engine/projection';
 import { webPushSupport } from '@/sync/webPushSupport';
 import { readNotificationPermission } from './permission';
@@ -30,7 +31,7 @@ export async function uploadProjectionRows(
       routeRules: await routeRulesForServer(serverEventsByCharacter),
     });
     settlePushRegistration(result);
-    await recordProjectionUpload(result);
+    await recordProjectionUpload(result, await db.characters.count());
     await recordTestPushSupport(result);
     await recordSeenEveTypes(result?.seenTypes);
     await recordAlertsGrantScopes(result);

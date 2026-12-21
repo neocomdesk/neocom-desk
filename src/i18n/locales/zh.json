@@ -7877,7 +7877,8 @@
         "yesterday": "昨天"
       },
       "undoMarkedDone_other": "已将 {{count}} 条提醒标记为完成",
-      "moreCharacters_other": "另外 {{count}} 个"
+      "moreCharacters_other": "另外 {{count}} 个角色",
+      "doneAt": "完成于 {{age}}"
     }
   },
   "wars": {
@@ -16616,7 +16617,7 @@
         "off": "关",
         "failed": "无法为此设备设置应用关闭时的提醒。",
         "openTitle": "应用打开时",
-        "openDetail": "所有事件，每 5 分钟检查一次。",
+        "openDetail": "所有事件，每 {{count}} 分钟检查一次。",
         "timedTitle": "关闭时：时间已知的事件",
         "timedDetail": "技能队列、任务、提取器、燃料及其他计时。",
         "coveredUntil": "覆盖到 {{time}}。打开应用可延长。",
@@ -16628,13 +16629,14 @@
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
         "quietOff": "已关闭。",
         "quietChange": "更改",
-        "quietChangeFor": "更改免打扰时段",
+        "quietChangeFor": "更改静默时段",
         "testTitle": "测试",
         "testDetail": "向此设备发送一条推送。",
         "testSent": "已发送，几秒内应会收到。",
         "testFailed": "发送失败。请稍等一分钟后重试。",
         "testSend": "发送测试",
-        "openOnlyDetail_other": "{{count}} 类事件：被压价、订单成交、钱包、合同等。"
+        "openOnlyDetail_other": "{{count}} 类事件：被压价、订单成交、钱包、合同等。",
+        "testTooSoon": "刚刚已发送，请等一分钟。"
       },
       "closedAppLegend": "即使应用已关闭也会送达。"
     },

@@ -182,7 +182,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
   const reach = {
     loggedIn: enabled.length,
     total: characters.length,
-    needsLogin: walking.length,
+    needsLogin: summaryNeeds.characters,
   };
   const open = () => setExpanded(true);
   const rowLinkClassName = cx(inlineLinkClassName, focusRingInsetClassName, 'touch:min-h-9');
@@ -194,7 +194,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           <h3 className="pb-1 text-xs font-semibold">{reachTitle}</h3>
           <ReachRows
             {...reach}
-            onManage={
+            manageAction={
               <button
                 type="button"
                 aria-haspopup="dialog"
@@ -205,7 +205,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
                 {t('settings.notifications.alertsWhenClosed.manage')}
               </button>
             }
-            onChangeQuietTime={
+            quietTimeAction={
               <button
                 type="button"
                 aria-haspopup="dialog"

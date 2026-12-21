@@ -77,6 +77,10 @@ export function AlertFires({
           <div key={part.characterId}>
             <p className="pt-1.5 text-xs font-medium">
               <CharacterLink id={part.characterId}>{nameOf(part.characterId)}</CharacterLink>
+              <span className="text-text-dim">
+                {' · '}
+                {split.find((all) => all.characterId === part.characterId)?.entries.length}
+              </span>
             </p>
             <ul>{rows(part.entries)}</ul>
           </div>

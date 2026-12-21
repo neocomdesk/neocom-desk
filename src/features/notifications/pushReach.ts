@@ -13,10 +13,12 @@ export const useTestPushSupported = createLocalSetting<boolean>({
 });
 
 export function recordProjectionUpload(
-  result: { rejected: readonly number[] } | null,
+  result: { registered: readonly number[]; rejected: readonly number[] } | null,
+  characterCount: number,
   now = Date.now()
 ): Promise<void> {
   if (result === null || result.rejected.length > 0) return Promise.resolve();
+  if (result.registered.length < characterCount) return Promise.resolve();
   return useProjectionUploadedAt.getState().setValue(now);
 }
 

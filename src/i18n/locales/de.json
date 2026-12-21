@@ -8351,7 +8351,8 @@
       "undoMarkedDone_one": "{{count}} Meldung erledigt",
       "undoMarkedDone_other": "{{count}} Meldungen erledigt",
       "moreCharacters_one": "+{{count}} weiterer",
-      "moreCharacters_other": "+{{count}} weitere"
+      "moreCharacters_other": "+{{count}} weitere",
+      "doneAt": "Erledigt {{age}}"
     }
   },
   "wars": {
@@ -17208,7 +17209,7 @@
     "fontScaleLarge": "Groß",
     "fontScaleExtraLarge": "Sehr groß",
     "notifications": {
-      "hint": "Gerät zeigt ein Pop-up. Meldungen fügt der Liste unter der Glocke eine Zeile hinzu.",
+      "hint": "Gerät zeigt ein Pop-up. Liste ergänzt eine Zeile unter der Glocke.",
       "blockedNotice": "Benachrichtigungen sind blockiert. Aktivieren Sie sie in den Einstellungen Ihres Geräts und kehren Sie dann hierher zurück.",
       "quietTime": {
         "label": "Ruhezeit",
@@ -17525,7 +17526,7 @@
         "off": "Aus",
         "failed": "Dieses Gerät konnte nicht für Meldungen bei geschlossener App eingerichtet werden.",
         "openTitle": "Während die App offen ist",
-        "openDetail": "Alle Ereignisse, alle 5 Minuten geprüft.",
+        "openDetail": "Alle Ereignisse, alle {{count}} Minuten geprüft.",
         "timedTitle": "Geschlossen: Ereignisse mit festem Zeitpunkt",
         "timedDetail": "Skillwarteschlange, Jobs, Extraktoren, Treibstoff und andere Timer.",
         "coveredUntil": "Abgedeckt bis {{time}}. Zum Verlängern die App öffnen.",
@@ -17544,7 +17545,8 @@
         "testFailed": "Senden fehlgeschlagen. Warte eine Minute und versuche es erneut.",
         "testSend": "Test senden",
         "openOnlyDetail_one": "{{count}} Ereignis: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
-        "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr."
+        "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
+        "testTooSoon": "Gerade gesendet. Warte eine Minute."
       },
       "closedAppLegend": "Kommt auch bei geschlossener App an."
     },
