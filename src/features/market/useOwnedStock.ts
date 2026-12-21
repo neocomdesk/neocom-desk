@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
-import { ownedAnywhere, ownedAtPlaces } from '@/engine/market/appraisalOwned';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { AppraisalOwnedPref } from './appraisalOwnedPref';
 import {
+  countOwned,
   loadOwnedLocations,
   ownedSelection,
-  placeIdsIn,
-  type OwnedLocations,
   type OwnedSystem,
   type SystemPick,
 } from './ownedScope';
@@ -21,16 +19,6 @@ export interface OwnedStock {
 
 const NO_SYSTEMS: readonly OwnedSystem[] = [];
 const NO_PLACES: ReadonlyMap<number, number> = new Map();
-
-export function countOwned(
-  { lists, placeSystems }: OwnedLocations,
-  selection: SystemPick,
-  includeShips: boolean
-): Map<number, number> {
-  return selection === 'all'
-    ? ownedAnywhere(lists, { includeShips })
-    : ownedAtPlaces(lists, placeIdsIn(placeSystems, selection), { includeShips });
-}
 
 export function useOwnedStock(
   enabled: boolean,

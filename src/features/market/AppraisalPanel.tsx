@@ -373,6 +373,7 @@ export function AppraisalPanel({
           setOwnedPref={setOwnedPref}
           ownedSelection={ownedPick}
           ownedSystems={ownedSystems}
+          ownedReady={owned !== null}
           recent={recent}
           setRecent={setRecent}
           openedAt={openedAt}

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { TRADE_HUBS } from '@/market/hubs';
 import { DEFAULT_APPRAISAL_OWNED_PREF, parseAppraisalOwnedPref } from './appraisalOwnedPref';
-import { UNKNOWN_SYSTEM_ID, ownedSelection, placeIdsIn, toggleIds } from './ownedScope';
+import {
+  UNKNOWN_SYSTEM_ID,
+  countOwned,
+  ownedScopeLabel,
+  ownedSelection,
+  toggleIds,
+} from './ownedScope';
 
 const jita = TRADE_HUBS[0];
 const placeSystems = new Map([
@@ -47,11 +53,35 @@ describe('ownedSelection', () => {
   });
 });
 
-describe('placeIdsIn', () => {
-  it('names the places in the chosen systems', () => {
-    expect(placeIdsIn(placeSystems, new Set([30002187, UNKNOWN_SYSTEM_ID]))).toEqual(
-      new Set([1_000_000_000_001, 99])
-    );
+describe('countOwned', () => {
+  const at = (item_id: number, location_id: number) => ({
+    item_id,
+    type_id: 34,
+    quantity: item_id,
+    location_id,
+    location_type: 'station' as const,
+    location_flag: 'Hangar',
+    is_singleton: false,
+  });
+
+  it('counts only what sits in the chosen systems', () => {
+    const locations = {
+      lists: [[at(1, jita.stationId), at(2, 99)]],
+      placeSystems,
+      systems: [],
+    };
+    expect(countOwned(locations, new Set([UNKNOWN_SYSTEM_ID]), false).get(34)).toBe(2);
+    expect(countOwned(locations, 'all', false).get(34)).toBe(3);
+  });
+});
+
+describe('an old pick of a place that holds nothing now', () => {
+  it('counts nothing rather than the unknown locations', () => {
+    const pref = { ...DEFAULT_APPRAISAL_OWNED_PREF, stationId: 12345 };
+    const pick = ownedSelection(pref, placeSystems, jita.stationId);
+    expect(pick).not.toBe('all');
+    expect(pick).not.toContain(UNKNOWN_SYSTEM_ID);
+    expect(ownedScopeLabel(pick, [], (key) => key)).toBe('market.appraisal.ownedSystems.count');
   });
 });
 
@@ -62,15 +92,15 @@ describe('toggleIds', () => {
     expect(toggleIds(available, 'all', [2])).toEqual([1, 3]);
   });
 
-  it('collapses to all once every system is ticked', () => {
-    expect(toggleIds(available, new Set([1]), [2, 3])).toBe('all');
+  it('keeps an explicit list when every system is ticked', () => {
+    expect(toggleIds(available, new Set([1]), [2, 3])).toEqual([1, 2, 3]);
   });
 
   it('unticks a whole region that is already fully ticked', () => {
     expect(toggleIds(available, new Set([1, 2, 3]), [1, 2])).toEqual([3]);
   });
 
-  it('drops a picked system that no longer holds assets', () => {
-    expect(toggleIds(available, new Set([9]), [1])).toEqual([1]);
+  it('keeps a picked system whose assets are not loaded', () => {
+    expect(toggleIds(available, new Set([9]), [1])).toEqual([9, 1]);
   });
 });

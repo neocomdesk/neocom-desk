@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, MultiSelect, type MultiSelectGroup } from '@/components/ui';
 import {
-  UNKNOWN_SYSTEM_ID,
   ownedScopeLabel,
+  systemLabel,
   toggleIds,
   type OwnedSystem,
   type SystemPick,
@@ -23,10 +23,7 @@ export function OwnedSystemPicker({ systems, selection, onChange, disabled, pref
     const byRegion = new Map<string, MultiSelectGroup<number>['options'][number][]>();
     for (const system of systems) {
       const region = system.regionName ?? '';
-      const label =
-        system.id === UNKNOWN_SYSTEM_ID
-          ? t('market.appraisal.ownedSystems.unknown')
-          : (system.name ?? `#${system.id}`);
+      const label = systemLabel(system.id, systems, t);
       byRegion.set(region, [...(byRegion.get(region) ?? []), { id: system.id, label }]);
     }
     return [...byRegion]

@@ -48,6 +48,7 @@ interface AppraisalPasteCardProps {
   setOwnedPref: (next: AppraisalOwnedPref) => Promise<void>;
   ownedSelection: SystemPick;
   ownedSystems: readonly OwnedSystem[];
+  ownedReady: boolean;
   recent: readonly RecentAppraisal[];
   setRecent: (next: readonly RecentAppraisal[]) => Promise<void>;
   openedAt: number;
@@ -70,6 +71,7 @@ export function AppraisalPasteCard({
   setOwnedPref,
   ownedSelection,
   ownedSystems,
+  ownedReady,
   recent,
   setRecent,
   openedAt,
@@ -197,7 +199,7 @@ export function AppraisalPasteCard({
                 {t('market.appraisal.minusOwned')}
               </label>
               <OwnedSystemPicker
-                disabled={!minusOwned}
+                disabled={!minusOwned || !ownedReady}
                 systems={ownedSystems}
                 selection={ownedSelection}
                 onChange={(next) => void setOwnedPref({ ...ownedPref, systems: next })}

@@ -16,8 +16,12 @@ import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
 import type { EsiEndpointId } from '@/esi/registry';
 import { useAppraisalOwnedPref } from '@/features/market/appraisalOwnedPref';
 import { loadHubFor } from '@/features/market/hub';
-import { loadOwnedLocations, ownedScopeLabel, ownedSelection } from '@/features/market/ownedScope';
-import { countOwned } from '@/features/market/useOwnedStock';
+import {
+  countOwned,
+  loadOwnedLocations,
+  ownedScopeLabel,
+  ownedSelection,
+} from '@/features/market/ownedScope';
 import { getTradeHub } from '@/market/hubs';
 import {
   exportFitting,
