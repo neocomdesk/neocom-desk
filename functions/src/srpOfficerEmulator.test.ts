@@ -124,6 +124,10 @@ emulatorSuite('SRP officer actions (emulator)', () => {
     }
     expect(await claimDoc(10)).toMatchObject({ state: 'approved', decidedBy: DIRECTOR });
     expect(await claimDoc(10)).not.toHaveProperty('closedAt');
+    expect((await db.doc(`discordDms/${CORP}_srp_10_approved`).get()).data()).toMatchObject({
+      characterIds: [50],
+      message: { kind: 'srp', state: 'approved', killmailId: 10, amount: 1_000_000 },
+    });
     const entries = await audit();
     expect(entries).toHaveLength(3);
     expect(entries[0]).toMatchObject({

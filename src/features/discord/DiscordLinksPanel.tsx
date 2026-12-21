@@ -40,27 +40,27 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [working, setWorking] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
-  const [dmOff, setDmOff] = useState<Readonly<Record<string, DiscordDmOff>>>({});
+  const [dmOffByLink, setDmOffByLink] = useState<Readonly<Record<string, DiscordDmOff>>>({});
   const [dmFailed, setDmFailed] = useState<string | null>(null);
 
-  const dmOffOf = (link: MyDiscordLink): DiscordDmOff =>
-    dmOff[`${characterId}:${link.guildId}`] ?? link.dmOff;
+  const dmKey = (link: MyDiscordLink) => `${characterId}:${link.guildId}`;
+  const currentDmOff = (link: MyDiscordLink): DiscordDmOff =>
+    dmOffByLink[dmKey(link)] ?? link.dmOff;
 
   async function toggleDm(link: MyDiscordLink, kind: DiscordDmKind) {
-    const key = `${characterId}:${link.guildId}`;
-    const before = dmOffOf(link);
+    const key = dmKey(link);
+    const off = !currentDmOff(link)[kind];
+    const put = (value: boolean) =>
+      setDmOffByLink((prev) => ({
+        ...prev,
+        [key]: { ...(prev[key] ?? link.dmOff), [kind]: value },
+      }));
     setDmFailed(null);
-    setDmOff((prev) => ({ ...prev, [key]: { ...before, [kind]: !before[kind] } }));
+    put(off);
     try {
-      const saved = await discordLinkBackend().setDmOff(
-        characterId,
-        link.guildId,
-        kind,
-        !before[kind]
-      );
-      setDmOff((prev) => ({ ...prev, [key]: saved }));
+      await discordLinkBackend().setDmOff(characterId, link.guildId, kind, off);
     } catch {
-      setDmOff((prev) => ({ ...prev, [key]: before }));
+      put(!off);
       setDmFailed(link.guildId);
     }
   }
@@ -132,7 +132,7 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                     )}
                   >
                     <Checkbox
-                      checked={!dmOffOf(link)[kind]}
+                      checked={!currentDmOff(link)[kind]}
                       onChange={() => void toggleDm(link, kind)}
                     />
                     {t(`discord.links.dm.${kind}`)}

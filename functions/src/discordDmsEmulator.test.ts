@@ -120,7 +120,7 @@ emulatorSuite('Discord DMs (emulator)', () => {
       recipient_id: USER,
     });
     expect(dmTexts()[0]).toBe(
-      'Mining Co sent you a Late notice for mining tax. It also went by EVE mail. Read it: https://dev.neocomdesk.com/corp-tax-book/verify/n1'
+      'Mining Co sent you a Late notice for mining tax. Read it: https://dev.neocomdesk.com/corp-tax-book/verify/n1'
     );
     expect(sleeps).toEqual([DM_GAP_MS]);
     expect((await db.collection(DISCORD_DMS).get()).size).toBe(0);

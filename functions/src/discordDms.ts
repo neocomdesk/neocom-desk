@@ -36,7 +36,6 @@ export interface QueuedDm {
   characterIds: number[];
   message: DmMessage;
   createdAt: number;
-  state: 'pending' | 'sending';
 }
 
 export type DmOutcome = 'sent' | 'dm-off' | 'not-linked' | 'failed';
@@ -53,7 +52,7 @@ export const isDmKind = (value: unknown): value is DmKind =>
 
 export function dmOffOf(raw: unknown): DmOff {
   const off = isPlainRecord(raw) ? raw : {};
-  return { lateNotice: off.lateNotice === true, srp: off.srp === true };
+  return Object.fromEntries(DM_KINDS.map((kind) => [kind, off[kind] === true])) as DmOff;
 }
 
 export function queueLateNoticeDm(
@@ -74,16 +73,15 @@ export function queueLateNoticeDm(
       path: verifyPath,
     },
     createdAt: now,
-    state: 'pending',
   };
   tx.create(dmRef(db, `${corporationId}_notice_${notice.id}`), queued);
 }
 
-const SRP_DM_ACTIONS: Record<string, true> = {
-  approveClaim: true,
-  rejectClaim: true,
-  markClaimPaid: true,
-};
+const SRP_DM_ACTIONS: ReadonlySet<string> = new Set([
+  'approveClaim',
+  'rejectClaim',
+  'markClaimPaid',
+]);
 
 export function queueSrpDm(
   tx: Transaction,
@@ -93,7 +91,7 @@ export function queueSrpDm(
   outcome: SrpClaimOutcome,
   now: number
 ): void {
-  if (!SRP_DM_ACTIONS[action] || outcome.characterId === null) return;
+  if (!SRP_DM_ACTIONS.has(action) || outcome.characterId === null) return;
   if (outcome.state === 'pending') return;
   const queued: QueuedDm = {
     corporationId,
@@ -105,7 +103,6 @@ export function queueSrpDm(
       amount: outcome.amount,
     },
     createdAt: now,
-    state: 'pending',
   };
   tx.set(dmRef(db, `${corporationId}_srp_${outcome.killmailId}_${outcome.state}`), queued);
 }
@@ -116,7 +113,7 @@ export function dmContent(message: DmMessage, appUrl: string): string {
     const what = message.final
       ? 'a final statement for your mining tax account'
       : 'a Late notice for mining tax';
-    return `${corp} sent you ${what}. It also went by EVE mail. Read it: ${appUrl}${message.path}`;
+    return `${corp} sent you ${what}. Read it: ${appUrl}${message.path}`;
   }
   const claim = `Your SRP claim for killmail ${message.killmailId}`;
   const link = `${appUrl}/corp/srp`;
@@ -166,7 +163,7 @@ async function linksFor(
   guildId: string,
   characterIds: readonly number[]
 ): Promise<LinkRow[]> {
-  const rows = new Map<string, LinkRow>();
+  const rows: LinkRow[] = [];
   for (const part of chunk(characterIds, IN_QUERY_LIMIT)) {
     const found = await db
       .collection(DISCORD_LINKS)
@@ -175,32 +172,19 @@ async function linksFor(
       .get();
     for (const doc of found.docs) {
       const data = doc.data();
-      if (typeof data.discordUserId !== 'string') continue;
-      const known = rows.get(data.discordUserId);
-      const dmOff = dmOffOf(data.dmOff);
-      rows.set(
-        data.discordUserId,
-        known
-          ? {
-              discordUserId: data.discordUserId,
-              dmOff: {
-                lateNotice: known.dmOff.lateNotice || dmOff.lateNotice,
-                srp: known.dmOff.srp || dmOff.srp,
-              },
-            }
-          : { discordUserId: data.discordUserId, dmOff }
-      );
+      if (typeof data.discordUserId === 'string')
+        rows.push({ discordUserId: data.discordUserId, dmOff: dmOffOf(data.dmOff) });
     }
   }
-  return [...rows.values()];
+  return rows;
 }
 
 async function claim(db: Firestore, id: string): Promise<QueuedDm | null> {
   return db.runTransaction(async (tx) => {
     const ref = dmRef(db, id);
     const queued = (await tx.get(ref)).data() as QueuedDm | undefined;
-    if (!queued || queued.state !== 'pending') return null;
-    tx.update(ref, { state: 'sending' });
+    if (!queued) return null;
+    tx.delete(ref);
     return queued;
   });
 }
@@ -272,11 +256,7 @@ export async function runDiscordDms(deps: DmRunDeps): Promise<DmRunSummary> {
     failed: 0,
     stale: await dropStale(deps),
   };
-  const pending = await deps.db
-    .collection(DISCORD_DMS)
-    .where('state', '==', 'pending')
-    .limit(DMS_PER_RUN)
-    .get();
+  const pending = await deps.db.collection(DISCORD_DMS).limit(DMS_PER_RUN).get();
   let paced = false;
   const pace = async () => {
     if (paced) await sleep(DM_GAP_MS);
@@ -295,9 +275,6 @@ export async function runDiscordDms(deps: DmRunDeps): Promise<DmRunSummary> {
       });
     }
     summary[outcome] += 1;
-    await doc.ref
-      .delete()
-      .catch(() => deps.log('Discord DM not cleared', { corporationId: queued.corporationId }));
   }
   return summary;
 }

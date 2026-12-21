@@ -36,12 +36,7 @@ export interface DiscordLinkBackend {
   link(characterId: number, token: string): Promise<DiscordLinkResult>;
   listMine(characterId: number): Promise<MyDiscordLink[]>;
   unlink(characterId: number, guildId: string): Promise<void>;
-  setDmOff(
-    characterId: number,
-    guildId: string,
-    kind: DiscordDmKind,
-    off: boolean
-  ): Promise<DiscordDmOff>;
+  setDmOff(characterId: number, guildId: string, kind: DiscordDmKind, off: boolean): Promise<void>;
 }
 
 async function route<Out>(

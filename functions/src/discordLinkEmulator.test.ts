@@ -318,7 +318,7 @@ emulatorSuite('Discord Link (emulator)', () => {
         kind,
         off: value,
       });
-    expect(await off('srp', true)).toEqual({ lateNotice: false, srp: true });
+    await off('srp', true);
     expect(await reason(off('fleet', true))).toBe('undefined');
     expect(await reason(off('srp', true, ALT))).toBe('not-linked');
     await link(MAIN, await tokenFor());

@@ -38,11 +38,7 @@ function sample(preview: () => Promise<typeof PREVIEW>): DiscordLinkBackend {
       },
     ],
     unlink: async () => undefined,
-    setDmOff: async (_characterId, _guildId, kind, off) => ({
-      lateNotice: false,
-      srp: false,
-      [kind]: off,
-    }),
+    setDmOff: async () => undefined,
   };
 }
 

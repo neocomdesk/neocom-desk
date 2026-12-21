@@ -330,7 +330,7 @@ export async function setDiscordDmOff(
   deps: DiscordLinkDeps,
   caller: Caller,
   input: DiscordDmOffInput
-): Promise<DmOff> {
+): Promise<void> {
   if (!isSnowflake(input.guildId)) {
     throw new HttpsError('invalid-argument', 'guildId must be a Discord id');
   }
@@ -348,7 +348,6 @@ export async function setDiscordDmOff(
   const batch = deps.db.batch();
   mine.forEach(({ ref }) => batch.update(ref, { [`dmOff.${kind}`]: input.off }));
   await batch.commit();
-  return { ...dmOffOf(mine[0].link.dmOff), [kind]: input.off };
 }
 
 export async function unlinkDiscordAccount(

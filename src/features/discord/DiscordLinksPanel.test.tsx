@@ -25,10 +25,7 @@ function backend(): DiscordLinkBackend {
     link: vi.fn(),
     listMine: vi.fn(async () => [LINK]),
     unlink: vi.fn(async () => undefined),
-    setDmOff: vi.fn(async (_c: number, _g: string, kind: 'lateNotice' | 'srp', off: boolean) => ({
-      ...LINK.dmOff,
-      [kind]: off,
-    })),
+    setDmOff: vi.fn(async () => undefined),
   };
 }
 

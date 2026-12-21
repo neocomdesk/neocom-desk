@@ -15,7 +15,7 @@ describe('dmContent', () => {
       URL
     );
     expect(text).toBe(
-      'Mining Co sent you a Late notice for mining tax. It also went by EVE mail. Read it: https://neocomdesk.com/corp-tax-book/verify/abc'
+      'Mining Co sent you a Late notice for mining tax. Read it: https://neocomdesk.com/corp-tax-book/verify/abc'
     );
   });
 
