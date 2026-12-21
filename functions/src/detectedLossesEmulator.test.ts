@@ -6,18 +6,15 @@ import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
 import { type EsiKillmail, type SrpKillmailSource, type ZkillRecord } from './srpKillmail.js';
 import { turnOnSrp } from './srpStore.js';
-import {
-  parseReportedLosses,
-  reportLosses,
-  type LossPost,
-  type ReportDeps,
-} from './detectedLosses.js';
+import { parseReportedLosses, reportLosses, type ReportDeps } from './detectedLosses.js';
+import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
 
 const CORP = 98000001;
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const T0 = Date.parse('2026-10-23T12:00:00Z');
 const HASH = 'b'.repeat(40);
-const posts: LossPost[] = [];
+const posts: { ref: ZkillRef; facts: KillmailFacts }[] = [];
 const HULL = 587;
 const GROUP = 25;
 
@@ -63,8 +60,8 @@ const deps = (): ReportDeps => ({
     return corp;
   },
   killmails: source,
-  lossPost: async (_corporationId, loss) => {
-    posts.push(loss);
+  lossPost: async (_corporationId, ref, facts) => {
+    posts.push({ ref, facts });
   },
   push: { send: async () => 'sent' },
 });
@@ -103,7 +100,7 @@ function loss(
 ) {
   killmails.set(id, {
     killmailId: id,
-    killedAt: T0 - 2 * DAY,
+    killedAt: T0 - 2 * HOUR,
     solarSystemId: 30000142,
     victim: { characterId: PILOT, corporationId: CORP, shipTypeId: HULL, items: [], ...victim },
     ...over,
@@ -132,13 +129,32 @@ emulatorSuite('reportLosses (emulator)', () => {
       victimCharacterId: PILOT,
       hullTypeId: HULL,
       solarSystemId: 30000142,
-      killedAt: T0 - 2 * DAY,
+      killedAt: T0 - 2 * HOUR,
       value: 20_000_000,
       source: 'member',
     });
     expect(posts).toHaveLength(1);
     expect(await report([1001])).toEqual({ recorded: 0 });
     expect(posts).toHaveLength(1);
+  });
+
+  it('records an older loss without posting it to Discord', async () => {
+    loss(1006, { killedAt: T0 - 3 * DAY });
+    expect(await report([1006])).toEqual({ recorded: 1 });
+    expect(await stored(1006)).toBeDefined();
+    expect(posts).toHaveLength(0);
+  });
+
+  it('counts every killmail read against the throttle and collapses repeated ids', async () => {
+    const ids = Array.from({ length: 20 }, (_, i) => 2000 + i);
+    for (const id of ids) loss(id);
+    expect(await report(ids)).toEqual({ recorded: 20 });
+    loss(3000);
+    await expect(report([3000])).rejects.toBeInstanceOf(HttpsError);
+    const doubled = parseReportedLosses({
+      losses: [1, 1, 2].map((killmailId) => ({ killmailId, hash: HASH })),
+    });
+    expect(doubled.map((l) => l.killmailId)).toEqual([1, 2]);
   });
 
   it('ignores a loss that is not the caller, another corporation, or too old', async () => {

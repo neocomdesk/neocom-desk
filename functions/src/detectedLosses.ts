@@ -3,7 +3,8 @@ import { fail } from './actorAuth.js';
 import type { Caller } from './actorAuth.js';
 import { boundedString, record } from './communities.js';
 import { intIn } from './inputParse.js';
-import { isAlreadyExists } from './discordOfficerPost.js';
+import { isAlreadyExists } from './firestoreErrors.js';
+import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
 import { authorizeMember, softZkill, srpSettingsRef, type SrpFileDeps } from './srpStore.js';
 import { withinWindow } from './srpKillmail.js';
 import { takeFetchSlot } from './srpThrottle.js';
@@ -14,6 +15,7 @@ import type { BookCall } from './corpTaxBook.js';
 export const DETECTED_WINDOW_DAYS = 30;
 export const DETECTED_WINDOW_MS = DETECTED_WINDOW_DAYS * DAY_MS;
 export const MAX_REPORTED_LOSSES = 20;
+export const POST_MAX_AGE_MS = DAY_MS;
 const HASH = /^[0-9a-f]{40}$/;
 
 export interface DetectedLoss {
@@ -73,26 +75,17 @@ export function parseReportedLosses(data: unknown): ReportedLoss[] {
   if (!Array.isArray(list) || list.length > MAX_REPORTED_LOSSES) {
     fail('invalid-argument', 'losses must be a short list', 'bad-losses');
   }
-  return list.map((entry) => {
+  const parsed = list.map((entry) => {
     const item = record(entry);
     const hash = boundedString(item.hash, 'hash', 40);
     if (!HASH.test(hash)) fail('invalid-argument', 'hash is not a killmail hash', 'bad-hash');
     return { killmailId: intIn(item.killmailId, 'killmailId', 1, Number.MAX_SAFE_INTEGER), hash };
   });
-}
-
-export interface LossPost {
-  killmailId: number;
-  hash: string;
-  value: number | null;
-  victimCharacterId: number;
-  victimCorporationId: number;
-  shipTypeId: number;
-  systemId: number;
+  return [...new Map(parsed.map((loss) => [loss.killmailId, loss])).values()];
 }
 
 export interface ReportDeps extends SrpFileDeps {
-  lossPost?: (corporationId: number, loss: LossPost) => Promise<void>;
+  lossPost?: (corporationId: number, ref: ZkillRef, facts: KillmailFacts) => Promise<void>;
 }
 
 export async function reportLosses(
@@ -112,10 +105,10 @@ export async function reportLosses(
   );
   const fresh = losses.filter((l) => !known.has(l.killmailId));
   if (fresh.length === 0) return { recorded: 0 };
-  await takeFetchSlot(deps, corporationId, member.characterId);
   const now = deps.now();
   let recorded = 0;
   for (const { killmailId, hash } of fresh) {
+    await takeFetchSlot(deps, corporationId, member.characterId);
     const km = await deps.killmails.killmail(killmailId, hash).catch(() => null);
     if (
       !km ||
@@ -139,16 +132,19 @@ export async function reportLosses(
     });
     if (!created) continue;
     recorded += 1;
+    if (now - km.killedAt > POST_MAX_AGE_MS) continue;
     await deps
-      .lossPost?.(corporationId, {
-        killmailId,
-        hash,
-        value: totalValue,
-        victimCharacterId: member.characterId,
-        victimCorporationId: corporationId,
-        shipTypeId: km.victim.shipTypeId,
-        systemId: km.solarSystemId,
-      })
+      .lossPost?.(
+        corporationId,
+        { killmailId, hash, value: totalValue },
+        {
+          victimCharacterId: member.characterId,
+          victimCorporationId: corporationId,
+          shipTypeId: km.victim.shipTypeId,
+          systemId: km.solarSystemId,
+          killedAt: km.killedAt,
+        }
+      )
       .catch(() => deps.log?.('Detected loss Discord post failed', { corporationId }));
   }
   return { recorded };

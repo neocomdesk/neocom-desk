@@ -23,7 +23,11 @@ const CHARACTER = 91000001;
 const CORP = 98000001;
 const NOW = Date.parse('2026-12-21T12:00:00Z');
 const signal = { cancelled: false };
-const loss = (killmailId: number) => ({ killmailId, killmailHash: `h${killmailId}` });
+const loss = (killmailId: number, killedAt = NOW - 1000) => ({
+  killmailId,
+  killmailHash: `h${killmailId}`,
+  killedAt,
+});
 
 describe('reportRecentLosses', () => {
   beforeEach(() => {
@@ -79,6 +83,12 @@ describe('reportRecentLosses', () => {
     mocks.losses.mockResolvedValue([loss(1)]);
     await reportRecentLosses(CHARACTER, signal, NOW + REPORT_EVERY_MS);
     expect(mocks.call).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves out a loss older than the window the server keeps', async () => {
+    mocks.losses.mockResolvedValue([loss(2), loss(1, NOW - 31 * 86_400_000)]);
+    await reportRecentLosses(CHARACTER, signal, NOW);
+    expect(mocks.call.mock.calls[0][2].losses).toEqual([{ killmailId: 2, hash: 'h2' }]);
   });
 
   it('does nothing for a character with no corporation or after being cancelled', async () => {

@@ -233,7 +233,7 @@ emulatorSuite('officer feed events', () => {
     expect(sent).toHaveLength(0);
     const reads = esiReads.length;
     await runKillFeed(deps({ fetchImpl }));
-    expect(esiReads.length - reads).toBe(1);
+    expect(esiReads.length - reads).toBe(0);
     expect(
       (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.recordedFloorId
     ).toBe(10);

@@ -1191,19 +1191,8 @@ corpTaxBookAction('reportLossesCallable', (request) =>
   reportLosses(
     {
       ...srpFileDeps(),
-      lossPost: (corporationId, loss) =>
-        postDetectedLoss(
-          discordFeedDeps(),
-          corporationId,
-          { killmailId: loss.killmailId, hash: loss.hash, value: loss.value },
-          {
-            victimCharacterId: loss.victimCharacterId,
-            victimCorporationId: loss.victimCorporationId,
-            shipTypeId: loss.shipTypeId,
-            systemId: loss.systemId,
-            killedAt: null,
-          }
-        ),
+      lossPost: (corporationId, ref, facts) =>
+        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
     },
     callerOf(request),
     parseBookCall(request.data),

@@ -4,13 +4,14 @@ import { getValidAccessToken } from '@/auth/session';
 import { db } from '@/db';
 import { isNpcCorporationId } from '@/esi/entityIds';
 import { requiredScopesForEndpoints } from '@/esi/registry';
-import { HOUR_MS } from '@/lib/age';
+import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { callSignedIn } from '@/sync/signedInCallable';
 import { getSrpStatus } from '../srpClient';
 import { loadLostLosses } from './lostLosses';
 
 export const REPORT_EVERY_MS = 6 * HOUR_MS;
 export const MAX_REPORTED_PER_CALL = 20;
+const REPORT_WINDOW_MS = 30 * DAY_MS;
 const REMEMBERED_IDS = 200;
 const KILLMAIL_SCOPES = requiredScopesForEndpoints(['getCharacterKillmailsRecent']);
 
@@ -63,7 +64,7 @@ export async function reportRecentLosses(
   const losses = await loadLostLosses(characterId, corporationId);
   const known = new Set(state.ids);
   const fresh = losses
-    .filter((loss) => !known.has(loss.killmailId))
+    .filter((loss) => !known.has(loss.killmailId) && now - loss.killedAt <= REPORT_WINDOW_MS)
     .slice(0, MAX_REPORTED_PER_CALL);
   if (signal.cancelled) return;
   if (fresh.length > 0) {

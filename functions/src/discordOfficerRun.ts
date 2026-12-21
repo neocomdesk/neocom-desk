@@ -34,6 +34,7 @@ const KILL_FEED_CORPS_PER_RUN = 25;
 const KILL_FEED_BUDGET_MS = 150_000;
 const ROTATION_MS = 15 * 60_000;
 const RECORD_READS_PER_RUN = 8;
+const MAX_SKIPPED_IDS = 100;
 
 export async function postClaimToOfficers(
   deps: DiscordFeedDeps,
@@ -128,38 +129,63 @@ export async function postDetectedLoss(
   if (target) await postLoss(deps, target, ref, facts, deps.fetchImpl ?? fetch);
 }
 
+interface Cursor {
+  lastKillmailId?: unknown;
+  recordedFloorId?: unknown;
+  skippedIds?: unknown;
+}
+
 async function recordNewLosses(
   deps: DiscordFeedDeps,
   corporationId: number,
   refs: readonly ZkillRef[],
-  fetchImpl: typeof fetch
+  cursor: Cursor,
+  fetchImpl: typeof fetch,
+  deadline: number
 ): Promise<void> {
-  const cursor = cursorRef(deps, corporationId);
-  const floor = (await cursor.get()).data()?.recordedFloorId;
+  const floor = cursor.recordedFloorId;
+  const skipped = new Set(Array.isArray(cursor.skippedIds) ? (cursor.skippedIds as number[]) : []);
   const newest = refs
-    .filter((ref) => !isFiniteNumber(floor) || ref.killmailId > floor)
+    .filter(
+      (ref) => (!isFiniteNumber(floor) || ref.killmailId > floor) && !skipped.has(ref.killmailId)
+    )
     .sort((a, b) => b.killmailId - a.killmailId);
   const known = await recordedIds(
     deps.db,
     corporationId,
     newest.map((ref) => ref.killmailId)
   );
+  const write = async (patch: Record<string, unknown>): Promise<void> => {
+    await cursorRef(deps, corporationId).set(patch, { merge: true });
+  };
   let reads = 0;
+  const added: number[] = [];
+  const settle = async (): Promise<void> => {
+    if (added.length > 0)
+      await write({ skippedIds: [...skipped, ...added].slice(-MAX_SKIPPED_IDS) });
+  };
   for (const ref of newest) {
     if (known.has(ref.killmailId)) continue;
-    if (reads++ >= RECORD_READS_PER_RUN) return;
+    if (reads++ >= RECORD_READS_PER_RUN || deps.now() > deadline) return settle();
     const km = await esiGet(`${ESI_BASE}/killmails/${ref.killmailId}/${ref.hash}/`, { fetchImpl });
     const facts = km.kind === 'ok' ? killmailFacts(km.body) : null;
     if (!facts) {
-      if (km.kind !== 'not-found') return;
+      if (km.kind !== 'not-found') return settle();
+      added.push(ref.killmailId);
       continue;
     }
-    if (facts.killedAt === null || facts.shipTypeId === null || facts.systemId === null) continue;
-    if (deps.now() - facts.killedAt > DETECTED_WINDOW_MS) {
-      await cursor.set({ recordedFloorId: ref.killmailId }, { merge: true });
-      return;
+    if (facts.killedAt === null || facts.shipTypeId === null || facts.systemId === null) {
+      added.push(ref.killmailId);
+      continue;
     }
-    if (facts.victimCorporationId !== corporationId) continue;
+    if (deps.now() - facts.killedAt > DETECTED_WINDOW_MS) {
+      await write({ recordedFloorId: ref.killmailId });
+      return settle();
+    }
+    if (facts.victimCorporationId !== corporationId) {
+      added.push(ref.killmailId);
+      continue;
+    }
     await recordDetectedLoss(deps.db, corporationId, {
       killmailId: ref.killmailId,
       hash: ref.hash,
@@ -172,17 +198,18 @@ async function recordNewLosses(
       detectedAt: deps.now(),
     });
   }
+  return settle();
 }
 
 async function postNewLosses(
   deps: DiscordFeedDeps,
   target: FeedTarget,
   refs: readonly ZkillRef[],
+  last: unknown,
   fetchImpl: typeof fetch
 ): Promise<void> {
   const corporationId = target.install.corporationId;
   const cursor = cursorRef(deps, corporationId);
-  const last = (await cursor.get()).data()?.lastKillmailId;
   const plan = planKillFeed(refs, isFiniteNumber(last) ? last : null);
   if (plan.baseline !== null) {
     await cursor.set({ lastKillmailId: plan.baseline, updatedAt: deps.now() }, { merge: true });
@@ -217,15 +244,17 @@ async function feedOneCorporation(
   deps: DiscordFeedDeps,
   corporationId: number,
   target: FeedTarget | null,
-  fetchImpl: typeof fetch
+  fetchImpl: typeof fetch,
+  deadline: number
 ): Promise<void> {
   const refs = await fetchZkillRefs(corporationId, fetchImpl);
   if (refs === null) {
     deps.log('Discord kill feed: zKillboard read failed', { corporationId });
     return;
   }
-  await recordNewLosses(deps, corporationId, refs, fetchImpl);
-  if (target) await postNewLosses(deps, target, refs, fetchImpl);
+  const cursor: Cursor = (await cursorRef(deps, corporationId).get()).data() ?? {};
+  await recordNewLosses(deps, corporationId, refs, cursor, fetchImpl, deadline);
+  if (target) await postNewLosses(deps, target, refs, cursor.lastKillmailId, fetchImpl);
 }
 
 export interface KillFeedSummary {
@@ -248,7 +277,7 @@ export async function runKillFeed(deps: DiscordFeedDeps): Promise<KillFeedSummar
       const target = await resolveFeedTarget(deps, corporationId, 'kills');
       if (corporations > 0) await sleep(ZKILL_GAP_MS);
       corporations++;
-      await feedOneCorporation(deps, corporationId, target, fetchImpl);
+      await feedOneCorporation(deps, corporationId, target, fetchImpl, deadline);
     } catch (err) {
       deps.log('Discord kill feed failed for a corporation', {
         corporationId,
