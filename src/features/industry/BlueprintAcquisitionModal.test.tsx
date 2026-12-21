@@ -408,6 +408,17 @@ describe('BlueprintAcquisitionModal — one list of every source', () => {
     expect(await rowWith('Bundle · Starting bid')).toBeInTheDocument();
   });
 
+  it('opens a barter contract from its row click, with no View contract item', async () => {
+    const user = userEvent.setup();
+    mockedLoadContracts.mockResolvedValue(snapshot([contract({ contractId: 9, price: 0 })]));
+    renderModal();
+    fireEvent.contextMenu(await rowWith('Asking for goods'));
+    expect(screen.queryByRole('menuitem', { name: 'View contract' })).toBeNull();
+    await user.keyboard('{Escape}');
+    await user.click(await rowWith('Asking for goods'));
+    expect(screen.getByRole('dialog', { name: 'Contract detail' })).toHaveTextContent('contract 9');
+  });
+
   it('opens a bundle as the contract itself from View contract', async () => {
     const user = userEvent.setup();
     mockedLoadContracts.mockResolvedValue(

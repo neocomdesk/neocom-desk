@@ -35,11 +35,13 @@ function menuItems(
     case 'contract':
       return (
         <>
-          <MenuGroup id="primary">
-            <MenuItem aria-haspopup="dialog" onSelect={() => onViewContract(source.contractId)}>
-              {t('industry.bpAcqViewContract')}
-            </MenuItem>
-          </MenuGroup>
+          {row.pickable && (
+            <MenuGroup id="primary">
+              <MenuItem aria-haspopup="dialog" onSelect={() => onViewContract(source.contractId)}>
+                {t('industry.bpAcqViewContract')}
+              </MenuItem>
+            </MenuGroup>
+          )}
           <MenuGroup id="game">
             {placeItems(source.locationId, placeName, t)}
             <OpenInEveMenuItem kind="contract" id={source.contractId} specific />
