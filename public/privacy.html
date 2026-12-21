@@ -49,7 +49,7 @@
   <body>
     <main>
       <h1>Privacy Policy — Neocom Desk</h1>
-      <p class="updated">Last updated: December 16, 2026</p>
+      <p class="updated">Last updated: December 21, 2026</p>
 
       <p>
         Neocom Desk is an independent, unofficial companion tool for the game
@@ -357,6 +357,30 @@
         removed with the op.
       </p>
 
+      <h2 id="discord">Discord bot (optional)</h2>
+      <p>
+        The Neocom Desk Discord bot only does anything in a Discord server that a Director of a
+        corporation has connected to that corporation in Settings. When you press
+        <strong>Link your character</strong> in that server and log in with EVE, the app stores a
+        Discord Link on Google Firebase: your Discord user ID, the character you proved and the
+        server. There is no Discord login, so no Discord token, email or password is ever received
+        or kept. The bot then changes your nickname in that server to the character's name (cut to
+        32 characters) and gives you a role: corporation member, Guest Miner (a linked pilot who
+        mined at the corporation's refineries) or Public. It never removes anyone from a server.
+        Officers can see which Discord account is which pilot. You can unlink at any time in
+        Settings, and removing the bot from a server deletes that server's setup and links.
+      </p>
+      <p>
+        The bot does not read messages. It receives only the commands and button presses people send
+        it, signed by Discord. It posts to the channels the installer chose: officer alerts (new
+        applications, SRP claims, kills and losses, fuel and structure alerts, weekly digest
+        counts), shared moon pops and fleet ops with RSVP buttons. Vetting flags and report rows are
+        never posted. Late tax notices and SRP updates are sent to you as a Discord direct message
+        as well as EVE mail, unless you turn that kind off; a debt is never posted to a channel. To
+        avoid posting the same thing twice, the server keeps a record of what it has posted for 30
+        days.
+      </p>
+
       <h2 id="share-links">Share Links</h2>
       <p>
         The app can turn an appraisal, a Fitting, a D-Scan or a mining Survey into a short Share
@@ -433,6 +457,10 @@
         <li>
           <strong>Google</strong> (Firebase) — sync and Community storage, SRP Claims and Corp Tax
           Books, Share Links, login for sync, our server functions and push delivery.
+        </li>
+        <li>
+          <strong>Discord</strong> — only if a corporation connects the bot: it receives the posts,
+          nicknames, roles and direct messages described under <a href="#discord">Discord bot</a>.
         </li>
         <li><strong>Sentry</strong> — crash and error reporting.</li>
         <li>
@@ -554,6 +582,10 @@
         <li>
           Fleet Payouts: 37 days after they are made, or sooner when the Member who runs one deletes
           it or leaves the Community. Shared Pops: 3 days after the pop.
+        </li>
+        <li>
+          Discord Links: until you unlink or the server's setup is removed. Records of what the bot
+          has posted: 30 days.
         </li>
       </ul>
 
