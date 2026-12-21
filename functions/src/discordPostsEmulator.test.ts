@@ -14,7 +14,7 @@ const OPS_CH = '800000000000000004';
 const T0 = Date.parse('2026-12-20T12:00:00Z');
 const iso = (ms: number) => new Date(ms).toISOString();
 
-let sent: { path: string; content: string; mentions: unknown }[] = [];
+let sent: { path: string; content: string; mentions: unknown; components?: unknown }[] = [];
 
 const deps = (): FleetOpPostDeps => ({
   db,
@@ -23,8 +23,8 @@ const deps = (): FleetOpPostDeps => ({
   appUrl: 'https://neocomdesk.com',
   log: () => undefined,
   rest: async (_app, _method, path, body) => {
-    const b = body as { content: string; allowed_mentions: unknown };
-    sent.push({ path, content: b.content, mentions: b.allowed_mentions });
+    const b = body as { content: string; allowed_mentions: unknown; components?: unknown };
+    sent.push({ path, content: b.content, mentions: b.allowed_mentions, components: b.components });
     return {};
   },
 });
@@ -162,6 +162,13 @@ emulatorSuite('Fleet Op posts', () => {
     expect(sent[0].path).toBe(`/channels/${OPS_CH}/messages`);
     expect(sent[0].mentions).toEqual({ parse: [] });
     expect(sent[0].content).toContain('https://neocomdesk.com/fleets/op1');
+    expect(JSON.stringify(sent[0].components)).toContain('rsvp:op1:coming');
+  });
+
+  it('adds no RSVP buttons to an op that takes no sign-ups', async () => {
+    await install(false, { fleetOps: OPS_CH });
+    await postFleetOpToDiscord(deps(), 'op3', header({ takesSignUps: false }), null);
+    expect(sent[0].components).toBeUndefined();
   });
 
   it('posts an alliance op to the creator corporation', async () => {

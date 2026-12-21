@@ -1,0 +1,151 @@
+import type { Firestore } from 'firebase-admin/firestore';
+import { chunk } from './chunk.js';
+import { activeBook, bookRef, liveRunningAccountFor, overdueDaysOf } from './corpTaxBookStore.js';
+import { RUNNING_ACCOUNTS } from './corpTaxBookVersionKeys.js';
+import type { FleetOpPostDeps } from './discordFleetOpPost.js';
+import { linksOfGuild } from './discordInstallStore.js';
+import {
+  DISCORD_POSTS,
+  forEachFeedCorporation,
+  postOnce,
+  wasPosted,
+} from './discordOfficerPost.js';
+import { digestKey, digestMessage, type DigestFacts } from './discordPostMessages.js';
+import { esiGet, ESI_BASE } from './esiClient.js';
+import { corporationOps, opEndedAt } from './fleetOpsDocs.js';
+import { isFiniteNumber, isPlainRecord } from './guards.js';
+import { claimsOf, OPEN_SRP_STATES, srpSettingsRef } from './srpStore.js';
+import { DAY_MS, utcDay } from './timeConstants.js';
+
+export const DIGEST_UTC_DAY = 1;
+const WEEK_MS = 7 * DAY_MS;
+const ACCOUNT_READS_AT_ONCE = 20;
+const FUEL_KEY = /^str-(fuelLow|fuelOut)-(\d+)-/;
+
+export interface DigestDeps extends FleetOpPostDeps {
+  fetchImpl?: typeof fetch;
+}
+
+export const weekStartOf = (now: number): string =>
+  utcDay(now - ((new Date(now).getUTCDay() + 6) % 7) * DAY_MS);
+
+export async function corporationMemberCount(
+  corporationId: number,
+  fetchImpl: typeof fetch = fetch
+): Promise<number | null> {
+  const got = await esiGet(`${ESI_BASE}/corporations/${corporationId}/`, { fetchImpl });
+  if (got.kind !== 'ok' || !isPlainRecord(got.body)) return null;
+  const count = got.body.member_count;
+  return isFiniteNumber(count) && count >= 0 ? count : null;
+}
+
+async function lateTax(
+  db: Firestore,
+  corporationId: number,
+  now: number
+): Promise<DigestFacts['lateTax']> {
+  const book = await activeBook(db, corporationId);
+  if (!book) return null;
+  const days = overdueDaysOf(book);
+  const dueBefore = utcDay(now - days * DAY_MS);
+  const owing = await bookRef(db, corporationId)
+    .collection(RUNNING_ACCOUNTS)
+    .where('owed', '>', 0)
+    .select()
+    .get();
+  let members = 0;
+  for (const part of chunk(owing.docs, ACCOUNT_READS_AT_ONCE)) {
+    const live = await Promise.all(
+      part.map((doc) => liveRunningAccountFor(db, corporationId, book, doc.id))
+    );
+    members += live.filter(
+      (a) => a && a.owed > 0 && a.oldest !== null && a.oldest < dueBefore
+    ).length;
+  }
+  return { members, days };
+}
+
+async function openSrp(db: Firestore, corporationId: number): Promise<DigestFacts['srp']> {
+  if ((await srpSettingsRef(db, corporationId).get()).get('enabled') !== true) return null;
+  const open = await claimsOf(db, corporationId)
+    .where('state', 'in', [...OPEN_SRP_STATES])
+    .select('state')
+    .get();
+  const pending = open.docs.filter((d) => d.get('state') === 'pending').length;
+  return { pending, approved: open.size - pending };
+}
+
+async function fuelStructures(db: Firestore, corporationId: number, now: number) {
+  const posts = await db
+    .collection(DISCORD_POSTS)
+    .where('corporationId', '==', corporationId)
+    .where('feed', '==', 'structures')
+    .get();
+  const structures = new Set<string>();
+  for (const doc of posts.docs) {
+    const at = doc.get('at') as unknown;
+    const match = FUEL_KEY.exec(String(doc.get('key') ?? ''));
+    if (match && isFiniteNumber(at) && at >= now - WEEK_MS) structures.add(match[2]!);
+  }
+  return structures.size;
+}
+
+async function weekOps(db: Firestore, corporationId: number, now: number) {
+  const ended = (await corporationOps(db, corporationId, now)).filter((op) => {
+    const endedAt = opEndedAt(op, now);
+    return endedAt !== null && endedAt >= now - WEEK_MS;
+  });
+  const pilots = new Set(ended.flatMap((op) => op.attendeeIds ?? []));
+  return { count: ended.length, pilots: pilots.size };
+}
+
+export async function digestFacts(
+  deps: DigestDeps,
+  corporationId: number,
+  guildId: string
+): Promise<DigestFacts> {
+  const now = deps.now();
+  const [links, memberCount, late, srp, fuel, ops] = await Promise.all([
+    linksOfGuild(deps.db, guildId).where('role', '==', 'corpMember').count().get(),
+    corporationMemberCount(corporationId, deps.fetchImpl),
+    lateTax(deps.db, corporationId, now),
+    openSrp(deps.db, corporationId),
+    fuelStructures(deps.db, corporationId, now),
+    weekOps(deps.db, corporationId, now),
+  ]);
+  return {
+    linkedMembers: links.data().count,
+    memberCount,
+    lateTax: late,
+    srp,
+    fuelStructures: fuel,
+    ops,
+  };
+}
+
+export async function runWeeklyDigest(
+  deps: DigestDeps
+): Promise<{ corporations: number; posted: number }> {
+  const now = deps.now();
+  if (new Date(now).getUTCDay() !== DIGEST_UTC_DAY) return { corporations: 0, posted: 0 };
+  const key = digestKey(weekStartOf(now));
+  let posted = 0;
+  const corporations = await forEachFeedCorporation(
+    deps,
+    'officer',
+    'Discord weekly digest failed for a corporation',
+    async (corporationId, target) => {
+      if (await wasPosted(deps, corporationId, key)) return;
+      const facts = await digestFacts(deps, corporationId, target.install.guildId);
+      const outcome = await postOnce(
+        deps,
+        corporationId,
+        'officer',
+        key,
+        digestMessage(facts, deps.appUrl)
+      );
+      if (outcome === 'sent') posted++;
+    }
+  );
+  return { corporations, posted };
+}

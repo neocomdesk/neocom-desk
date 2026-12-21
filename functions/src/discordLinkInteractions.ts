@@ -13,13 +13,15 @@ import { DiscordApiError } from './discordRest.js';
 export const LINK_BUTTON_ID = 'discordLink';
 export const DEFAULT_APP_URL = 'https://neocomdesk.com';
 const GUILD_NAME_MAX = 100;
-const NOT_CONNECTED = 'This server is not connected to Neocom Desk yet.';
-const BUTTON_LABEL = 'Link your character';
+export const NOT_CONNECTED = 'This server is not connected to Neocom Desk yet.';
+export const BUTTON_LABEL = 'Link your character';
+
+export const appUrlOf = (app: DiscordApp): string => app.appUrl ?? DEFAULT_APP_URL;
 
 const linkUrl = (app: DiscordApp, token: string): string =>
-  `${app.appUrl ?? DEFAULT_APP_URL}/discord/link/${token}`;
+  `${appUrlOf(app)}/discord/link/${token}`;
 
-async function connected(db: Firestore, guildId: string, app: DiscordApp) {
+export async function connected(db: Firestore, guildId: string, app: DiscordApp) {
   const install = await installForGuild(db, guildId);
   return install && install.applicationId === app.id ? install : null;
 }

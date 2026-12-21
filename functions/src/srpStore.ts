@@ -36,6 +36,7 @@ import {
   defaultSrpSettings,
   type DoctrineCheckRecord,
   type HullRule,
+  type SrpClaimState,
   type SrpSettings,
   type SrpSettingsPatch,
 } from './srpTypes.js';
@@ -57,8 +58,11 @@ export const srpSettingsRef = (db: Firestore, corporationId: number) =>
   corpRef(db, corporationId).collection(SRP_SETTINGS_COLLECTION).doc(SRP_SETTINGS_DOC);
 const officersOf = (db: Firestore, corporationId: number) =>
   corpRef(db, corporationId).collection(SRP_OFFICERS);
+export const claimsOf = (db: Firestore, corporationId: number) =>
+  corpRef(db, corporationId).collection(SRP_CLAIMS);
 export const claimRef = (db: Firestore, corporationId: number, killmailId: number) =>
-  corpRef(db, corporationId).collection(SRP_CLAIMS).doc(String(killmailId));
+  claimsOf(db, corporationId).doc(String(killmailId));
+export const OPEN_SRP_STATES: readonly SrpClaimState[] = ['pending', 'approved'];
 
 const rand = () => randomBytes(6).toString('base64url');
 
