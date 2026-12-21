@@ -339,7 +339,7 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 
 Directors connect the corporation's Discord server in Settings › Discord (`/settings/discord`); see `docs/features/settings.md`. Design: ADR 0037 and decision `20261220-122149-discord-bot-first-version-scope`.
 
-The Fleet Op post, its "starts soon" post, the moon pop post and the officer SRP claim post carry their own detail card (a Discord embed); its title links the app page and the message text holds no URL, so Discord adds no link preview. The other bot posts are plain text.
+The Fleet Op post, its "starts soon" post, the moon pop post, the officer SRP claim post and the corp loss post carry their own detail card (a Discord embed); its title links the app page and the message text holds no URL, so Discord adds no link preview. The other bot posts are plain text.
 
 ## Improvement ideas
 
