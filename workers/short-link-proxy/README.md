@@ -61,8 +61,11 @@ answers `400 {"error":"rate must be a number from 0 to 100"}`.
 `/discord` passes Discord's POST (the exact body bytes plus `x-signature-ed25519` and
 `x-signature-timestamp`) to the `discordInteractions` function, which checks the signature
 itself. It adds no secret and is not rate limited, because every click in every server
-arrives from Discord's addresses. It gives the function 2.8 s, since Discord wants an
-answer in 3.
+arrives from Discord's addresses. Discord wants an answer in 3 s and a sleeping function
+takes longer than that to start, so after 2 s the Worker answers a command or button with
+an ephemeral "thinking" (type 5) and, when the function replies, edits that reply in with
+the interaction token. A PING is never deferred: it gets the function's answer or a `502`
+after 2.8 s.
 
 One-time setup (Shawn), for the dev and production Discord applications:
 
@@ -80,6 +83,3 @@ One-time setup (Shawn), for the dev and production Discord applications:
 
 The first time a server is linked, try renaming its owner: Discord's docs do not say whether a
 bot may, and the answer decides whether an owner's name can follow their Character.
-
-A cold function can miss Discord's 3 seconds, so the first click after a quiet spell may show
-"This interaction failed". If that proves annoying, give `discordInteractions` `minInstances: 1`.

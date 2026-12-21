@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  DISCORD_API_URL,
   DISCORD_FUNCTION_URL,
   DISCORD_MAX_BODY_BYTES,
   handleDiscordRequest,
@@ -20,6 +21,7 @@ describe('discord proxy', () => {
         'x-signature-timestamp': '17',
         'x-forwarded-for': 'spoofed',
       }),
+      {},
       fetchFn
     );
     expect(res.status).toBe(200);
@@ -35,6 +37,7 @@ describe('discord proxy', () => {
   it('returns the function’s status, such as a 401 for a bad signature', async () => {
     const res = await handleDiscordRequest(
       post('{}'),
+      {},
       async () => new Response('{"error":"x"}', { status: 401 })
     );
     expect(res.status).toBe(401);
@@ -42,18 +45,65 @@ describe('discord proxy', () => {
 
   it('refuses other methods and oversized bodies without calling the function', async () => {
     const fetchFn = upstreamOk();
-    const get = await handleDiscordRequest(new Request('https://api.example/discord'), fetchFn);
+    const get = await handleDiscordRequest(new Request('https://api.example/discord'), {}, fetchFn);
     expect(get.status).toBe(405);
-    const big = await handleDiscordRequest(post('x'.repeat(DISCORD_MAX_BODY_BYTES + 1)), fetchFn);
+    const big = await handleDiscordRequest(
+      post('x'.repeat(DISCORD_MAX_BODY_BYTES + 1)),
+      {},
+      fetchFn
+    );
     expect(big.status).toBe(413);
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it('answers 502 when the function is unreachable or too slow', async () => {
-    const res = await handleDiscordRequest(post('{}'), async () => {
+    const res = await handleDiscordRequest(post('{}'), {}, async () => {
       throw new Error('down');
     });
     expect(res.status).toBe(502);
+  });
+
+  describe('a function too slow for Discord’s deadline', () => {
+    const command = JSON.stringify({ type: 2, application_id: '12', token: 'tok' });
+
+    async function slow(upstream) {
+      const pending = [];
+      const fetchFn = vi.fn((url) =>
+        url === DISCORD_FUNCTION_URL
+          ? new Promise((resolve) => setTimeout(() => resolve(upstream()), 20))
+          : Promise.resolve(new Response('{}'))
+      );
+      const res = await handleDiscordRequest(
+        post(command),
+        { waitUntil: (work) => pending.push(work) },
+        fetchFn,
+        { deferAfterMs: 1 }
+      );
+      await Promise.all(pending);
+      return { res, edits: fetchFn.mock.calls.slice(1) };
+    }
+
+    it('answers "thinking" and then edits in the function’s reply', async () => {
+      const { res, edits } = await slow(() =>
+        Response.json({ type: 4, data: { content: 'done', flags: 64 } })
+      );
+      expect(await res.json()).toEqual({ type: 5, data: { flags: 64 } });
+      expect(edits).toHaveLength(1);
+      expect(edits[0][0]).toBe(`${DISCORD_API_URL}/webhooks/12/tok/messages/@original`);
+      expect(JSON.parse(edits[0][1].body)).toEqual({ content: 'done' });
+    });
+
+    it('says so when the function fails', async () => {
+      const { edits } = await slow(() => new Response('', { status: 500 }));
+      expect(JSON.parse(edits[0][1].body).content).toMatch(/went wrong/);
+    });
+
+    it('edits nothing when the function answered Discord itself or refused it', async () => {
+      for (const status of [202, 401]) {
+        const { edits } = await slow(() => new Response(null, { status }));
+        expect(edits).toEqual([]);
+      }
+    });
   });
 
   it('is routed by path and never goes through the short-link rate limit', async () => {
