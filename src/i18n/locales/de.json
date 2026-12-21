@@ -17540,23 +17540,24 @@
         "testTitle": "Testen",
         "testDetail": "Sendet eine Push-Meldung an dieses Gerät.",
         "testSent": "Gesendet. Sie sollte in wenigen Sekunden ankommen.",
-        "testFailed": "Senden fehlgeschlagen. Warte eine Minute und versuche es erneut.",
+        "testFailed": "Senden fehlgeschlagen. Warten Sie eine Minute und versuchen Sie es erneut.",
         "testSend": "Test senden",
         "openOnlyDetail_one": "{{count}} Ereignis: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
         "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
-        "testTooSoon": "Gerade gesendet. Warte eine Minute.",
+        "testTooSoon": "Gerade gesendet. Warten Sie eine Minute.",
         "closedOn": "App geschlossen: an",
         "closedOff": "App geschlossen: aus",
         "loggedIn": "{{on}} von {{total}} Charakteren angemeldet",
         "quietDetail": "Keine Zeiten festgelegt.",
         "blocked": {
-          "masterOff": "Benachrichtigungen sind ausgeschaltet.",
-          "permissionDenied": "Dein Browser blockiert Pop-ups dieser Seite. Erlaube sie in den Website-Einstellungen.",
-          "permissionDefault": "Pop-ups wurden noch nicht erlaubt.",
-          "permissionUnsupported": "Dieser Browser kann keine Pop-ups anzeigen.",
-          "installRequired": "Füge Neocom Desk zuerst zum Home-Bildschirm hinzu.",
-          "deviceToggleOff": "Geräte-Pop-ups sind ausgeschaltet."
-        }
+          "masterOff": "Benachrichtigungen sind aus.",
+          "permissionDenied": "Ihr Browser blockiert Geräte-Pop-ups für diese Website. Erlauben Sie sie in den Website-Einstellungen.",
+          "permissionDefault": "Dieses Gerät hat noch keine Berechtigung für Benachrichtigungen erteilt.",
+          "permissionUnsupported": "Dieser Browser kann keine Geräte-Benachrichtigungen anzeigen.",
+          "installRequired": "Installieren Sie Neocom Desk auf Ihrem Home-Bildschirm, um Geräte-Benachrichtigungen zu erhalten.",
+          "deviceToggleOff": "Geräte-Pop-ups sind aus."
+        },
+        "coverageEnded": "Abdeckung endete {{time}}. Prüfen Sie, ob alle Charaktere angemeldet sind, und öffnen Sie die App."
       },
       "closedAppLegend": "Kann auch bei geschlossener App ankommen."
     },

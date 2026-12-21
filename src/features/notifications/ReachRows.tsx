@@ -4,6 +4,7 @@ import { Button } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { LiveNote } from '@/components/ui/LiveStatus';
 import { cx } from '@/lib/cx';
+import { useNow } from '@/lib/useNow';
 import { PROJECTION_HORIZON_MS } from '@/engine/projection';
 import { MINUTE_MS } from '@/lib/age';
 import { POLL_INTERVAL_MS } from './pollInterval';
@@ -67,6 +68,7 @@ export function ReachRows({
   useHydratedStore(useProjectionUploadedAt);
   useHydratedStore(useTestPushSupported);
   const push = useDevicePushState();
+  const now = useNow();
   const [test, setTest] = useState<'idle' | 'sending' | TestPushOutcome>('idle');
   const quiet = quietTimeView(prefs);
   const key = (name: string) => `settings.notifications.reach.${name}`;
@@ -81,12 +83,14 @@ export function ReachRows({
       : push.kind === 'failed'
         ? t(key('failed'))
         : null;
-  const coveredUntil =
-    pushOn && uploadedAt > 0
-      ? t(key('coveredUntil'), {
-          time: formatCalendarTimestamp(new Date(uploadedAt + PROJECTION_HORIZON_MS)),
-        })
-      : null;
+  const coveredEnd = uploadedAt + PROJECTION_HORIZON_MS;
+  const stamped = pushOn && uploadedAt > 0;
+  const lapsed = stamped && coveredEnd <= now;
+  const coverage = stamped
+    ? t(key(lapsed ? 'coverageEnded' : 'coveredUntil'), {
+        time: formatCalendarTimestamp(new Date(coveredEnd)),
+      })
+    : null;
 
   async function send() {
     setTest('sending');
@@ -103,9 +107,9 @@ export function ReachRows({
       />
       <Row
         title={t(key('timedTitle'))}
-        detail={blocked ?? coveredUntil ?? t(key('timedDetail'))}
-        status={closedStatus}
-        warn={!pushOn}
+        detail={blocked ?? coverage ?? t(key('timedDetail'))}
+        status={lapsed ? off : closedStatus}
+        warn={!pushOn || lapsed}
       />
       <Row
         title={t(key('loginTitle'))}

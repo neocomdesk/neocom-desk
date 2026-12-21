@@ -17689,13 +17689,14 @@
         "loggedIn": "{{on}} of {{total}} characters logged in",
         "quietDetail": "No hours set.",
         "blocked": {
-          "masterOff": "Notifications are turned off.",
-          "permissionDenied": "Your browser blocks pop-ups for this site. Allow them in its site settings.",
-          "permissionDefault": "Pop-ups have not been allowed yet.",
-          "permissionUnsupported": "This browser cannot show pop-ups.",
-          "installRequired": "Add Neocom Desk to your home screen first.",
-          "deviceToggleOff": "Device pop-ups are turned off."
-        }
+          "masterOff": "Notifications are off.",
+          "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
+          "permissionDefault": "This device hasn't granted notification permission yet.",
+          "permissionUnsupported": "This browser can't show device notifications.",
+          "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
+          "deviceToggleOff": "Device pop-ups are off."
+        },
+        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app."
       },
       "closedAppLegend": "Can arrive with the app closed."
     },

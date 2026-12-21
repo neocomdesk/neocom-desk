@@ -180,7 +180,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
   const reach = {
     loggedIn: enabled.length,
     total: characters.length,
-    needsLogin: summaryNeeds.characters,
+    needsLogin: needs.filter((need) => need.needsWalk).length,
   };
   const open = () => setExpanded(true);
   const closedOn = push.kind === 'on';

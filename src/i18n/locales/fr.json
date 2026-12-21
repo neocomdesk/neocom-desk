@@ -18461,12 +18461,13 @@
         "quietDetail": "Aucune plage définie.",
         "blocked": {
           "masterOff": "Les notifications sont désactivées.",
-          "permissionDenied": "Votre navigateur bloque les fenêtres de ce site. Autorisez-les dans les réglages du site.",
-          "permissionDefault": "Les fenêtres contextuelles ne sont pas encore autorisées.",
-          "permissionUnsupported": "Ce navigateur ne peut pas afficher de fenêtres.",
-          "installRequired": "Ajoutez d’abord Neocom Desk à l’écran d’accueil.",
-          "deviceToggleOff": "Les fenêtres de l’appareil sont désactivées."
-        }
+          "permissionDenied": "Votre navigateur bloque les fenêtres contextuelles de l’appareil pour ce site. Autorisez-les dans les réglages du site.",
+          "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification.",
+          "permissionUnsupported": "Ce navigateur ne peut pas afficher de notifications d’appareil.",
+          "installRequired": "Installez Neocom Desk sur votre écran d’accueil pour recevoir les notifications de l’appareil.",
+          "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées."
+        },
+        "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application."
       },
       "closedAppLegend": "Peut arriver application fermée."
     },

@@ -16640,13 +16640,14 @@
         "loggedIn": "{{total}}人中{{on}}人がログイン済み",
         "quietDetail": "時間帯は未設定です。",
         "blocked": {
-          "masterOff": "通知がオフになっています。",
-          "permissionDenied": "ブラウザがこのサイトのポップアップをブロックしています。サイト設定で許可してください。",
-          "permissionDefault": "ポップアップはまだ許可されていません。",
-          "permissionUnsupported": "このブラウザはポップアップを表示できません。",
-          "installRequired": "まず Neocom Desk をホーム画面に追加してください。",
-          "deviceToggleOff": "デバイスのポップアップがオフです。"
-        }
+          "masterOff": "通知はオフです。",
+          "permissionDenied": "お使いのブラウザーは、このサイトのデバイスポップアップをブロックしています。サイト設定で許可してください。",
+          "permissionDefault": "このデバイスは、まだ通知の許可を与えていません。",
+          "permissionUnsupported": "このブラウザーはデバイス通知を表示できません。",
+          "installRequired": "デバイス通知を受け取るには、Neocom Deskをホーム画面にインストールしてください。",
+          "deviceToggleOff": "デバイスのポップアップはオフです。"
+        },
+        "coverageEnded": "対応期間は{{time}}に終了しました。全キャラクターのログインを確認してアプリを開いてください。"
       },
       "closedAppLegend": "アプリを閉じていても届く通知です。"
     },

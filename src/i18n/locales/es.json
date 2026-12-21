@@ -18461,12 +18461,13 @@
         "quietDetail": "Sin horario definido.",
         "blocked": {
           "masterOff": "Las notificaciones están desactivadas.",
-          "permissionDenied": "Tu navegador bloquea las ventanas de este sitio. Permítelas en los ajustes del sitio.",
-          "permissionDefault": "Aún no se han permitido las ventanas emergentes.",
-          "permissionUnsupported": "Este navegador no puede mostrar ventanas emergentes.",
-          "installRequired": "Primero añade Neocom Desk a la pantalla de inicio.",
+          "permissionDenied": "Tu navegador bloquea las ventanas emergentes del dispositivo para este sitio. Permítelas en los ajustes del sitio.",
+          "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones.",
+          "permissionUnsupported": "Este navegador no puede mostrar notificaciones del dispositivo.",
+          "installRequired": "Instala Neocom Desk en tu pantalla de inicio para recibir notificaciones del dispositivo.",
           "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas."
-        }
+        },
+        "coverageEnded": "La cobertura terminó {{time}}. Comprueba que todos los personajes tengan sesión y abre la app."
       },
       "closedAppLegend": "Puede llegar con la app cerrada."
     },

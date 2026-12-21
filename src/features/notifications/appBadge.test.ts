@@ -8,6 +8,7 @@ import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   NOTIFICATION_PREFS_SETTING_KEY,
 } from './preferences';
+import { useSnoozeStore } from './snooze';
 
 const setAppBadge = vi.fn(async () => {});
 const clearAppBadge = vi.fn(async () => {});
@@ -44,6 +45,23 @@ async function storePrefs(value: unknown) {
 }
 
 describe('refreshAppBadge', () => {
+  it('leaves out a snoozed alert', async () => {
+    await seed(1, 'newMail');
+    const [entry] = await db.notificationFeed.toArray();
+    useSnoozeStore.setState({
+      value: { [`entry:${entry.id}`]: Date.now() + 60_000 },
+      hydrated: true,
+    });
+    setAppBadge.mockClear();
+    clearAppBadge.mockClear();
+
+    await refreshAppBadge();
+
+    expect(setAppBadge).not.toHaveBeenCalled();
+    expect(clearAppBadge).toHaveBeenCalled();
+    useSnoozeStore.setState({ value: {}, hydrated: false });
+  });
+
   it('counts every character, not just the active one', async () => {
     await seed(1, 'newMail');
     await seed(2, 'newMail');
