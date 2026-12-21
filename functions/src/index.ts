@@ -75,6 +75,7 @@ import {
 import { purgeDiscordPosts } from './discordOfficerPost.js';
 import { postFleetOpToDiscord, runFleetOpReminders } from './discordFleetOpPost.js';
 import { runPopPosts } from './discordPopRun.js';
+import { runDiscordRoleSync } from './discordRoleSync.js';
 import { postStructureAlertsToOfficers, runTimerReminders } from './discordStructureRun.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
@@ -550,6 +551,15 @@ export const dispatchProjections = onSchedule(
       logError('Discord weekly digest failed', { error: String(error) });
     }
     if (isHourlyTick(Date.now())) {
+      try {
+        const roles = await runDiscordRoleSync({
+          ...officerFeedDeps(),
+          affiliations: sharedPopAffiliations,
+        });
+        logInfo('Discord role sync finished', { ...roles });
+      } catch (error) {
+        logError('Discord role sync failed', { error: String(error) });
+      }
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
         logInfo('finalizeCorpTaxBookRemovals finished', { ...summary });

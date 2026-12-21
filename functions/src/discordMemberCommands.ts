@@ -55,7 +55,7 @@ async function askerOf(
   if (!install) return ephemeralReply('This server is not connected to Neocom Desk yet.');
   const link = await readDiscordLink(db, guildId, userId);
   if (!link) return ephemeralReply(NOT_LINKED);
-  const characterIds = await provenGroup(db, link.characterId);
+  const characterIds = await provenGroup(db, link.characterId, null);
   return { install, link, characterIds, appUrl: appUrlOf(app) };
 }
 

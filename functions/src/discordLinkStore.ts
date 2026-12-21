@@ -109,12 +109,12 @@ export async function previewDiscordLink(
 export async function provenGroup(
   db: Firestore,
   characterId: number,
-  ownerHash?: string
+  ownerHash: string | null
 ): Promise<number[]> {
   const link = (
     await db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(characterId)).get()
   ).data() as PlayerCharacterDoc | undefined;
-  if (!link || (ownerHash !== undefined && link.ownerHash !== ownerHash)) return [characterId];
+  if (!link || (ownerHash !== null && link.ownerHash !== ownerHash)) return [characterId];
   const player = (await db.collection(PLAYERS_COLLECTION).doc(link.playerId).get()).data() as
     PlayerDoc | undefined;
   return [...new Set([characterId, ...(player?.characterIds ?? [])])];
@@ -145,8 +145,10 @@ export async function linkedRole(
   return decideDiscordRole({ inCorporation, minedHere });
 }
 
-async function noteOfficers(
-  deps: DiscordLinkDeps,
+export type DiscordMemberDeps = Pick<DiscordLinkDeps, 'rest' | 'log'>;
+
+export async function noteOfficers(
+  deps: DiscordMemberDeps,
   app: DiscordApp,
   install: DiscordInstall,
   content: string
@@ -169,10 +171,10 @@ async function noteOfficers(
     );
 }
 
-type StepOutcome = 'done' | 'denied' | 'failed';
+export type StepOutcome = 'done' | 'denied' | 'failed';
 
 async function memberStep(
-  deps: DiscordLinkDeps,
+  deps: DiscordMemberDeps,
   guildId: string,
   step: () => Promise<unknown>
 ): Promise<StepOutcome> {
@@ -189,8 +191,8 @@ async function memberStep(
 const worst = (outcomes: readonly StepOutcome[]): StepOutcome =>
   outcomes.includes('denied') ? 'denied' : outcomes.includes('failed') ? 'failed' : 'done';
 
-async function setRoles(
-  deps: DiscordLinkDeps,
+export async function setRoles(
+  deps: DiscordMemberDeps,
   app: DiscordApp,
   install: DiscordInstall,
   discordUserId: string,
