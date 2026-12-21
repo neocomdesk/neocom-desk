@@ -138,13 +138,10 @@ async function feedOneCorporation(
       fetchImpl
     );
     const summary = lossSummary(ref, facts, names);
-    const outcome = await postOnce(
-      deps,
-      target,
-      'kills',
-      killKey(ref.killmailId),
-      lossMessage(summary, target.appUrl)
-    );
+    const { content, embeds } = lossMessage(summary, target.appUrl);
+    const outcome = await postOnce(deps, target, 'kills', killKey(ref.killmailId), content, {
+      embeds,
+    });
     if (outcome === 'failed') break;
     advanced = ref.killmailId;
   }
