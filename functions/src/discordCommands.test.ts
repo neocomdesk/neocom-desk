@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { Firestore } from 'firebase-admin/firestore';
 import {
   COMMAND_NAME,
+  DISCONNECT,
   DISCORD_COMMANDS,
   POST_LINK_BUTTON,
   connectCommandHandler,
+  disconnectButtonHandler,
+  disconnectCommandHandler,
   neocomdeskCommandHandler,
 } from './discordCommands.js';
 import { InteractionType, type Interaction } from './discordInteractions.js';
@@ -70,9 +73,26 @@ describe('connect command', () => {
   });
 });
 
+describe('disconnect command', () => {
+  const stranger = { member: { permissions: '0', user: { id: '7' } } };
+
+  it('refuses a caller without Manage Server on the command and on the button', async () => {
+    const db = {} as Firestore;
+    for (const handle of [disconnectCommandHandler(db), disconnectButtonHandler(db)]) {
+      const res = await handle(interaction(stranger), APP);
+      expect(String(res.data?.content)).toContain('Manage Server');
+      expect(res.data).not.toHaveProperty('components');
+    }
+  });
+});
+
 describe('neocomdesk command', () => {
-  it('registers connect and post-link-button as subcommands', () => {
-    expect(DISCORD_COMMANDS[0].options.map((o) => o.name)).toEqual(['connect', POST_LINK_BUTTON]);
+  it('registers connect, post-link-button and disconnect as subcommands', () => {
+    expect(DISCORD_COMMANDS[0].options.map((o) => o.name)).toEqual([
+      'connect',
+      POST_LINK_BUTTON,
+      DISCONNECT,
+    ]);
   });
 
   it('registers the member commands for everyone in the server, never in DMs', () => {

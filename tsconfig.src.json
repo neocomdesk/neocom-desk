@@ -34,6 +34,7 @@
     "functions/src/popSharing.ts",
     "functions/src/sharedPops.ts",
     "functions/src/guards.ts",
+    "functions/src/npcCorporation.ts",
     "functions/src/chunk.ts",
     "functions/src/asyncPool.ts",
     "functions/src/vettingEngine.ts",

@@ -8,15 +8,16 @@ describe('esiIdentityReader', () => {
     const calls: { url: string; headers: Record<string, string> }[] = [];
     const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
       calls.push({ url, headers: init.headers as Record<string, string> });
-      if (url.endsWith('/characters/7/')) return json({ corporation_id: 98000001 });
+      if (url.endsWith('/characters/affiliation/'))
+        return json([{ character_id: 7, corporation_id: 98000001 }]);
       if (url.endsWith('/characters/7/roles/')) return json({ roles: ['Accountant'] });
       return json({ ceo_id: 7 });
     });
     const identity = await esiIdentityReader(fetchMock as unknown as typeof fetch)(7, 'tok');
     expect(identity).toEqual({ corporationId: 98000001, ceoId: 7, roles: ['Accountant'] });
     expect(calls.map((c) => c.url).sort()).toEqual([
-      'https://esi.evetech.net/latest/characters/7/',
       'https://esi.evetech.net/latest/characters/7/roles/',
+      'https://esi.evetech.net/latest/characters/affiliation/',
       'https://esi.evetech.net/latest/corporations/98000001/',
     ]);
     for (const c of calls) {
@@ -29,9 +30,23 @@ describe('esiIdentityReader', () => {
     ]);
   });
 
+  it('gives no roles or CEO in an NPC corporation, whatever the roles read says', async () => {
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.endsWith('/characters/affiliation/'))
+        return json([{ character_id: 7, corporation_id: 1000169 }]);
+      if (url.endsWith('/roles/')) return json({ roles: ['Director'] });
+      return json({ ceo_id: 7 });
+    });
+    const identity = await esiIdentityReader(fetchMock as unknown as typeof fetch)(7, 'tok');
+    expect(identity).toEqual({ corporationId: 1000169, ceoId: null, roles: [] });
+  });
+
   it('maps ESI failures to callable errors', async () => {
     const reader = (status: number) =>
-      esiIdentityReader((async () => json({}, status)) as unknown as typeof fetch)(7, 't');
+      esiIdentityReader((async (url: string) =>
+        url.endsWith('/characters/affiliation/')
+          ? json([{ character_id: 7, corporation_id: 98000001 }])
+          : json({}, status)) as unknown as typeof fetch)(7, 't');
     await expect(reader(403)).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(reader(429)).rejects.toMatchObject({ code: 'resource-exhausted' });
     await expect(reader(502)).rejects.toMatchObject({ code: 'unavailable' });

@@ -1,3 +1,4 @@
+import { isNpcCorporation } from './npcCorporation.js';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ESI_BASE, esiGet } from './esiClient.js';
 import { throwForEsi } from './esiThrow.js';
@@ -23,14 +24,11 @@ async function getJson(
 
 export function esiIdentityReader(fetchImpl: typeof fetch = fetch): IdentityReader {
   return async (characterId, accessToken) => {
-    const [character, roles] = await Promise.all([
-      getJson(`${ESI_BASE}/characters/${characterId}/`, null, fetchImpl),
+    const [corporationId, roles] = await Promise.all([
+      esiCorporationLookup(fetchImpl)(characterId),
       getJson(`${ESI_BASE}/characters/${characterId}/roles/`, accessToken, fetchImpl),
     ]);
-    const corporationId = (character as { corporation_id?: unknown } | null)?.corporation_id;
-    if (typeof corporationId !== 'number') {
-      throw new HttpsError('unavailable', 'ESI sent no corporation', { reason: 'esi-error' });
-    }
+    if (isNpcCorporation(corporationId)) return { corporationId, ceoId: null, roles: [] };
     const corporation = await getJson(
       `${ESI_BASE}/corporations/${corporationId}/`,
       null,
