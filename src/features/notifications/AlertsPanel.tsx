@@ -249,7 +249,7 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
 
   return (
     <div ref={rootRef} className="text-sm">
-      <div className="sticky top-0 z-10 flex items-center min-h-12 justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
+      <div className="sticky top-0 z-10 flex items-center min-h-14 justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
         <h2 tabIndex={-1} className="text-sm font-semibold focus:outline-none">
           {count > 0 ? t('alerts.panel.heading', { count }) : t('alerts.panel.headingAllDone')}
         </h2>
