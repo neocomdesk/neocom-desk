@@ -108,12 +108,14 @@ const match = (pattern, path) => {
   );
 };
 
+const ASSET_FILE = /\.(?:js|css|map|json|png|jpe?g|svg|webp|woff2?|ico|txt|wasm|webmanifest)$/;
+
 export const PAGE_PATTERNS = Object.keys(PAGES);
 export const trimPath = (pathname) => pathname.replace(/\/+$/, '') || '/';
 
 export function pageCard(pathname) {
   const path = trimPath(pathname);
-  if (path === '/') return null;
+  if (path === '/' || ASSET_FILE.test(path)) return null;
   const found =
     PAGE_PATTERNS.find((p) => !p.includes(':') && p === path) ??
     PAGE_PATTERNS.find((p) => match(p, path)) ??

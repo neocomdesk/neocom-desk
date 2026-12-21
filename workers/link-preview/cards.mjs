@@ -5,7 +5,7 @@ import {
 import { buildAppraisal } from '@/engine/market/appraisal';
 import { decodeAppraisalList } from '@/engine/market/appraisalListCode';
 import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
-import { parseMarketParams } from '@/engine/market/urlState';
+import { parseMarketParams, parsePositiveInt } from '@/engine/market/urlState';
 import { decodeFittingShare } from '@/engine/fittings/fittingShare';
 import { parseFittingSharePayload } from '@/engine/fittings/fittingSharePayload';
 import { parseDscanSnapshot } from '@/engine/pilotList/dscanSnapshot';
@@ -18,22 +18,54 @@ import {
 import { parseSurveyScan } from '@/engine/survey/parseScan';
 import { parseStopRefs } from '@/engine/route/stopRef';
 import { TRADE_HUBS } from '@/market/hubs';
-import { IMAGES } from './sources.mjs';
+import { parsePricePercentParam } from '@/features/market/pricePercent';
+import { parseKillHistory, parsePilotStats, PILOT_KILLMAIL_LIMIT } from '@/lib/zkillboard';
+import { killerRatio } from '@/features/travel/zkillFigures';
+import {
+  characterPortraitUrl,
+  corporationLogoUrl,
+  typeBlueprintIconUrl,
+  typeIconUrl,
+  typeRenderUrl,
+} from '@/lib/eveImages';
+import { isNpcStationId } from '@/esi/locationIds';
+import { chunk } from '@/lib/chunk';
 import { trimPath } from './pages.mjs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const FLEET_PATH = new RegExp(`^/(?:fleets|share/fleet)/(${UUID})$`);
 const SHARE_PATH = /^\/(?:s|share)\/([0-9A-Za-z]{6,9})$/;
 const KILLMAIL = /^killmail-(\d+)-([0-9a-f]{40})$/;
+const FITTING_PATHS = ['/ships/fittings', '/ships/fittings/edit', '/share/fitting'];
 const THREAT = {
   dangerous: ['Dangerous', '#f0454b'],
   active: ['Active', '#f0a020'],
   low: ['Low', '#4cc2ff'],
   inactive: ['Quiet', '#8a9bb5'],
 };
-const PILOT_KILLS = 25;
 const MAX_ROUTE_POINTS = 6;
-
+const MAX_APPRAISAL_NAMES = 500;
+const PRICE_BATCH = 200;
+const FIRST_PLAYER_CORP = 2_000_000;
+export const CARD_PARAMS = [
+  'info',
+  'f',
+  'list',
+  'hub',
+  'region',
+  'type',
+  'percent',
+  'from',
+  'to',
+  'stops',
+  'ret',
+  'opt',
+  'pref',
+  'pilot',
+  'system',
+  'product',
+  'sourcing.type',
+];
 const clip = (text, max = 60) => {
   const clean = String(text ?? '')
     .replace(/\s+/g, ' ')
@@ -60,10 +92,9 @@ const card = (title, lines, extra = {}) => ({
   description: lines.filter(Boolean).join('\n'),
   ...extra,
 });
-const typeImage = (id, kind = 'icon') => `${IMAGES}/types/${id}/${kind}?size=128`;
-const positive = (raw) => (/^[1-9]\d{0,11}$/.test(raw ?? '') ? Number(raw) : null);
 const hubFor = (id) => TRADE_HUBS.find((hub) => hub.id === id) ?? TRADE_HUBS[0];
 const topNames = (names) => [...new Set(names)].slice(0, 3).join(', ');
+const override = (doc, prefill) => (doc === undefined ? null : doc === null ? prefill : doc);
 
 async function killmailCard(src, id, hash) {
   const [mail, zkill] = await Promise.all([
@@ -86,154 +117,157 @@ async function killmailCard(src, id, hash) {
       value ? isk(value) : null,
       eveTime(Date.parse(mail.killmail_time)),
     ],
-    { image: typeImage(victim.ship_type_id, 'render') }
+    { image: typeRenderUrl(victim.ship_type_id, 128) }
   );
 }
 
 async function pilotCard(src, id, now) {
-  const info = await src.esi(`/characters/${id}/`);
-  const [affiliation] = await src.affiliation(id).catch(() => [info]);
-  const [stats, kills] = await Promise.all([
+  const [info, [affiliation], statsBody, killBody] = await Promise.all([
+    src.esi(`/characters/${id}/`),
+    src.affiliation(id).catch(() => [null]),
     src.zkill(`/stats/characterID/${id}/kills/`).catch(() => null),
     src.zkill(`/kills/characterID/${id}/`).catch(() => null),
   ]);
+  const read = parsePilotStats(statsBody);
+  const stats = read?.kind === 'stats' ? read.stats : null;
   const verdict =
-    Array.isArray(kills) && stats
-      ? await threatOf(src, id, kills, stats, now).catch(() => null)
+    read && Array.isArray(killBody)
+      ? await threatOf(src, id, killBody, stats, now).catch(() => null)
       : null;
-  const ships = (stats?.topAllTime?.find((b) => b.type === 'ship')?.data ?? [])
-    .slice(0, 3)
-    .map((s) => s.shipTypeID);
-  const names = await src.names([affiliation.corporation_id, affiliation.alliance_id, ...ships]);
+  const { corporation_id: corporationId, alliance_id: allianceId } = affiliation ?? info;
+  const ships = (stats?.topShips ?? []).slice(0, 3).map((ship) => ship.shipTypeId);
+  const names = await src.names([corporationId, allianceId, ...ships]);
   const [level, color] = verdict ? THREAT[verdict.level] : [null, undefined];
   const recent = verdict?.recentKills;
+  const shown = recent >= PILOT_KILLMAIL_LIMIT ? `${PILOT_KILLMAIL_LIMIT}+` : recent;
   return card(
     `${info.name} \u00b7 pilot lookup`,
     [
       level &&
-        `Threat: ${level}${recent ? ` \u00b7 ${recent >= PILOT_KILLS ? `${PILOT_KILLS}+` : recent} kills in ${THREAT_WINDOW_DAYS} days` : ''}`,
-      [names.get(affiliation.corporation_id), names.get(affiliation.alliance_id)]
-        .filter(Boolean)
-        .join(' \u00b7 '),
+        `Threat: ${level}${recent ? ` \u00b7 ${shown} kills in ${THREAT_WINDOW_DAYS} days` : ''}`,
+      [names.get(corporationId), names.get(allianceId)].filter(Boolean).join(' \u00b7 '),
       typeof info.security_status === 'number' &&
         `Security status ${info.security_status.toFixed(1)}`,
       ships.length > 0 &&
         `Flies: ${ships
-          .map((s) => names.get(s))
+          .map((ship) => names.get(ship))
           .filter(Boolean)
           .join(', ')}`,
       level && `Read ${new Date(now).toISOString().slice(0, 10)}`,
     ],
-    { image: `${IMAGES}/characters/${id}/portrait?size=128`, color }
+    { image: characterPortraitUrl(id, 128), color, partial: !verdict }
   );
 }
 
-async function threatOf(src, id, kills, stats, now) {
-  const times = async (rows) => {
-    const read = await Promise.all(
-      rows.map((row) => src.esi(`/killmails/${row.killmail_id}/${row.zkb.hash}/`))
-    );
-    return read.map((mail) => ({ timeMs: Date.parse(mail.killmail_time), space: null }));
-  };
-  const records = await times(kills.slice(0, PILOT_KILLS));
+async function threatOf(src, id, killBody, stats, now) {
+  const kills = parseKillHistory(killBody.slice(0, PILOT_KILLMAIL_LIMIT), id);
+  if (killBody.length > 0 && kills.length === 0) return null;
   let lossTimesMs = null;
-  if (needsLossHistory(records, now)) {
+  if (needsLossHistory(kills, now)) {
     const losses = await src.zkill(`/losses/characterID/${id}/`);
-    lossTimesMs = (await times(losses.slice(0, 1))).map((r) => r.timeMs);
+    lossTimesMs = parseKillHistory(losses.slice(0, PILOT_KILLMAIL_LIMIT), id).map(
+      (loss) => loss.timeMs
+    );
   }
-  const total = (stats.shipsDestroyed ?? 0) + (stats.shipsLost ?? 0);
   const verdict = threatVerdict({
-    kills: records,
-    dangerRatio: stats.dangerRatio ?? null,
-    killerRatio: total ? Math.round(((stats.shipsDestroyed ?? 0) / total) * 100) : null,
+    kills,
+    dangerRatio: stats?.dangerRatio ?? null,
+    killerRatio: stats ? killerRatio(stats) : null,
     lossTimesMs,
     nowMs: now,
   });
-  return { ...verdict, recentKills: recentKillsOf(records, now).length };
+  return { ...verdict, recentKills: recentKillsOf(kills, now).length };
 }
 
-async function marketCard(src, typeId, hubId) {
+async function marketCard(src, typeId, hubId, regionId) {
+  const region = !hubId && typeof regionId === 'number' ? regionId : null;
   const hub = hubFor(hubId);
+  const where = region ? { region } : { station: hub.stationId };
   const [names, prices] = await Promise.all([
-    src.names([typeId]),
-    src.prices(hub.stationId, [typeId]),
+    src.names([typeId, region]),
+    src.prices(where, [typeId]),
   ]);
-  const name = names.get(typeId);
   const { sell, buy } = prices.get(typeId);
   return card(
-    `${name} \u00b7 ${capital(hub.id)}`,
+    `${names.get(typeId)} \u00b7 ${region ? names.get(region) : capital(hub.id)}`,
     [
       sell && `Sell ${isk(sell)}`,
       buy && `Buy ${isk(buy)}`,
-      sell && buy && `Spread ${(((sell - buy) / sell) * 100).toFixed(1)}%`,
+      sell && buy && sell > buy && `Spread ${(((sell - buy) / sell) * 100).toFixed(1)}%`,
     ],
-    { image: typeImage(typeId) }
+    { image: typeIconUrl(typeId, 128) }
   );
 }
 
-async function typeCard(src, typeId, lead, image = 'icon') {
-  const hub = TRADE_HUBS[0];
+async function typeCard(src, typeId, lead, image = typeIconUrl) {
   const [names, prices] = await Promise.all([
     src.names([typeId]),
-    src.prices(hub.stationId, [typeId]),
+    src.prices({ station: TRADE_HUBS[0].stationId }, [typeId]),
   ]);
-  const name = names.get(typeId);
   const { sell } = prices.get(typeId);
-  return card(`${lead}: ${name}`, [sell && `Sells for ${isk(sell)} in Jita`], {
-    image: typeImage(typeId, image),
+  return card(`${lead}: ${names.get(typeId)}`, [sell && `Sells for ${isk(sell)} in Jita`], {
+    image: image(typeId, 128),
   });
+}
+
+function appraisalCard(snapshot, extra) {
+  const { totals, rows } = buildAppraisal(
+    appraisalItemsFromSnapshot(snapshot),
+    snapshot.pricePercent
+  );
+  const hub = capital(snapshot.hub);
+  const dearest = [...snapshot.items].sort(
+    (a, b) => (b.sell ?? 0) * b.quantity - (a.sell ?? 0) * a.quantity
+  );
+  return card(
+    `Appraisal \u00b7 ${isk(totals.sell)} in ${hub}`,
+    [
+      `Sell ${isk(totals.sell)} \u00b7 Buy ${isk(totals.buy)}`,
+      `${count(rows.length)} items \u00b7 ${count(totals.volume)} m\u00b3`,
+      topNames(dearest.map((item) => item.name)),
+      extra,
+    ],
+    { image: typeIconUrl(snapshot.items[0].typeId, 128) }
+  );
 }
 
 async function listCard(src, code, hubId, percent) {
   const decoded = await decodeAppraisalList(code);
   if (!decoded.ok) return null;
-  const entries = parseAppraisalPaste(decoded.text).slice(0, 200);
-  if (entries.length === 0) return null;
+  const entries = parseAppraisalPaste(decoded.text);
+  if (entries.length === 0 || entries.length > MAX_APPRAISAL_NAMES) return null;
   const hub = hubFor(hubId);
   const ids = await src.typeIds(entries.map((e) => e.name));
   const known = entries
     .map((e) => ({ ...e, typeId: ids.get(e.name.toLowerCase()) }))
     .filter((e) => e.typeId);
   if (known.length === 0) return null;
-  const prices = await src.prices(
-    hub.stationId,
-    known.map((e) => e.typeId)
+  const batches = await Promise.all(
+    chunk(
+      known.map((e) => e.typeId),
+      PRICE_BATCH
+    ).map((batch) => src.prices({ station: hub.stationId }, batch))
   );
-  const share = (percent ?? 100) / 100;
-  const total = (side) =>
-    known.reduce((n, e) => n + (prices.get(e.typeId)?.[side] ?? 0) * e.quantity * share, 0);
+  const prices = new Map(batches.flatMap((batch) => [...batch]));
+  const items = known.map((e) => ({ ...e, ...prices.get(e.typeId), unitVolume: 0 }));
+  const { totals } = buildAppraisal(items, percent ?? 100);
   return card(
-    `Appraisal \u00b7 ${isk(total('sell'))} in ${capital(hub.id)}`,
+    `Appraisal \u00b7 ${isk(totals.sell)} in ${capital(hub.id)}`,
     [
-      `Sell ${isk(total('sell'))} \u00b7 Buy ${isk(total('buy'))}`,
+      `Sell ${isk(totals.sell)} \u00b7 Buy ${isk(totals.buy)}`,
       `${count(entries.length)} items \u00b7 ${percent ?? 100}%`,
       topNames(known.map((e) => e.name)),
     ],
-    { image: typeImage(known[0].typeId) }
+    { image: typeIconUrl(known[0].typeId, 128) }
   );
 }
 
 function sharedAppraisalCard(payload) {
   const snapshot = parseAppraisalSnapshot(payload);
-  if (!snapshot) return null;
-  const { totals, rows } = buildAppraisal(
-    appraisalItemsFromSnapshot(snapshot),
-    snapshot.pricePercent
-  );
-  const hub = capital(snapshot.hub);
-  return card(
-    `Appraisal \u00b7 ${isk(totals.sell)} in ${hub}`,
-    [
-      `Sell ${isk(totals.sell)} \u00b7 Buy ${isk(totals.buy)}`,
-      `${count(rows.length)} items \u00b7 ${count(totals.volume)} m\u00b3`,
-      topNames(
-        [...snapshot.items]
-          .sort((a, b) => (b.sell ?? 0) * b.quantity - (a.sell ?? 0) * a.quantity)
-          .map((i) => i.name)
-      ),
-      `${snapshot.pricePercent}% \u00b7 priced ${eveTime(snapshot.generatedAt)}`,
-    ],
-    { image: typeImage(snapshot.items[0].typeId) }
+  if (!snapshot?.items.length) return null;
+  return appraisalCard(
+    snapshot,
+    `${snapshot.pricePercent}% \u00b7 priced ${eveTime(snapshot.generatedAt)}`
   );
 }
 
@@ -245,19 +279,18 @@ async function fittingCard(src, code) {
   const ids = [hullTypeId, ...fitted.map((m) => m.typeId)];
   const [names, prices] = await Promise.all([
     src.names(ids),
-    src.prices(TRADE_HUBS[0].stationId, ids).catch(() => new Map()),
+    src.prices({ station: TRADE_HUBS[0].stationId }, ids).catch(() => new Map()),
   ]);
   const hull = names.get(hullTypeId);
   const value = ids.reduce((n, id) => n + (prices.get(id)?.sell ?? 0), 0);
   return card(
     `${hull} fitting`,
     [
-      decoded.value.name && clip(decoded.value.name),
       topNames(fitted.map((m) => names.get(m.typeId)).filter(Boolean)),
       `${fitted.length} modules`,
       value > 0 && `About ${isk(value)} in Jita`,
     ],
-    { image: typeImage(hullTypeId, 'render') }
+    { image: typeRenderUrl(hullTypeId, 128) }
   );
 }
 
@@ -275,14 +308,14 @@ function dscanCard(payload) {
     `D-scan \u00b7 ${scan.rows.length} objects`,
     [top.map(([n, c]) => `${c}\u00d7 ${clip(n, 30)}`).join(' \u00b7 ')],
     {
-      image: typeImage(scan.rows[0].typeId),
+      image: typeIconUrl(scan.rows[0].typeId, 128),
     }
   );
 }
 
 async function systemName(src, id) {
   if (id >= 30000000 && id < 33000000) return (await src.esi(`/universe/systems/${id}/`)).name;
-  if (id >= 60000000 && id < 64000000) {
+  if (isNpcStationId(id)) {
     const station = await src.esi(`/universe/stations/${id}/`);
     return (await src.esi(`/universe/systems/${station.system_id}/`)).name;
   }
@@ -295,11 +328,16 @@ async function surveyCard(src, shareId, payload) {
       src.newest(`shares/${shareId}/${sub}`).catch(() => undefined)
     )
   );
-  const rate = tax ?? (tax === null ? payload?.prefill?.tax : null);
-  const placeId =
-    info === undefined ? null : info ? info.locationId : payload?.prefill?.location?.id;
+  const rate = override(tax, payload?.prefill?.tax);
+  const placeId = override(info, { locationId: payload?.prefill?.location?.id })?.locationId;
   const system = placeId ? await systemName(src, placeId).catch(() => null) : null;
-  const rocks = parseSurveyScan(scan?.text ?? '') ?? [];
+  const rocks =
+    parseSurveyScan(
+      String(scan?.text ?? '')
+        .split('\n')
+        .filter((l) => l.length < 200)
+        .join('\n')
+    ) ?? [];
   const ores = topNames(rocks.map((r) => r.ore));
   return card(ores ? `Mining survey \u00b7 ${ores}` : 'Mining survey', [
     system && `System: ${system}`,
@@ -322,7 +360,7 @@ async function fleetCard(src, opId) {
       names.size > 0 && `Fits: ${topNames([...names.values()])}`,
       op.reimbursement && 'SRP offered',
     ],
-    hull ? { image: typeImage(hull, 'render') } : {}
+    hull ? { image: typeRenderUrl(hull, 128) } : {}
   );
 }
 
@@ -350,27 +388,38 @@ async function routeJumps(src, ids, preference) {
 }
 
 async function routeCard(src, query) {
-  const ids = [
-    positive(query.get('from')),
-    ...parseStopRefs(query.get('stops')).map((s) => s.systemId),
-    positive(query.get('to')),
+  const from = parsePositiveInt(query.get('from'));
+  const to = parsePositiveInt(query.get('to'));
+  const points = [
+    from,
+    ...parseStopRefs(query.get('stops')).map((stop) => stop.systemId),
+    to,
   ].filter(Boolean);
-  if (ids.length === 0) return null;
+  if (points.length === 0) return null;
+  const ids = from && query.get('ret') === '1' ? [...points, from] : points;
   const names = await src.names(ids);
   const path = ids.map((id) => names.get(id)).filter(Boolean);
+  if (!from) {
+    return card(`Route \u00b7 to ${path.at(-1)}`, [
+      path.length > 1 && `Via ${topNames(path.slice(0, -1))}`,
+    ]);
+  }
+  const ordered = query.get('opt') !== '1';
   const preference =
     { shortest: 'Shorter', 'avoid-highsec': 'LessSecure' }[query.get('pref')] ?? 'Safer';
-  const jumps = await routeJumps(src, ids.slice(0, MAX_ROUTE_POINTS), preference).catch(() => null);
+  const jumps =
+    ordered && ids.length <= MAX_ROUTE_POINTS
+      ? await routeJumps(src, ids, preference).catch(() => null)
+      : null;
   return card(`Route \u00b7 ${path.length > 1 ? `${path[0]} \u2192 ${path.at(-1)}` : path[0]}`, [
-    jumps !== null && ids.length <= MAX_ROUTE_POINTS && `${jumps} jumps`,
+    jumps !== null && `${jumps} jumps`,
     path.length > 2 && `Via ${topNames(path.slice(1, -1))}`,
-    path.length === 1 && `To ${path[0]}`,
   ]);
 }
 
 async function mapCard(src, query) {
-  const systemId = positive(query.get('system'));
-  const id = systemId ?? positive(query.get('region'));
+  const systemId = parsePositiveInt(query.get('system'));
+  const id = systemId ?? parsePositiveInt(query.get('region'));
   if (!id) return null;
   if (!systemId)
     return card(`Star map \u00b7 ${(await src.names([id])).get(id)}`, [
@@ -385,11 +434,12 @@ async function corpCard(src, id, lead, line) {
   return card(
     `${lead} ${corp.name}`,
     [
-      `${corp.name} [${corp.ticker}] \u00b7 ${count(corp.member_count)} ${corp.member_count === 1 ? 'member' : 'members'}`,
+      id >= FIRST_PLAYER_CORP &&
+        `${corp.name} [${corp.ticker}] \u00b7 ${count(corp.member_count)} ${corp.member_count === 1 ? 'member' : 'members'}`,
       line,
     ],
     {
-      image: `${IMAGES}/corporations/${id}/logo?size=128`,
+      image: corporationLogoUrl(id, 128),
     }
   );
 }
@@ -403,35 +453,50 @@ export function dataCard(url, src, now) {
   const fleet = FLEET_PATH.exec(path);
   if (fleet) return () => fleetCard(src, fleet[1]);
 
-  if ((path === '/ships/fittings/edit' || path === '/share/fitting') && q.get('f')) {
+  if (FITTING_PATHS.includes(path) && q.get('f')) {
     return () => fittingCard(src, q.get('f'));
   }
   const share = SHARE_PATH.exec(path);
   if (share) return () => shareCard(src, share[1]);
 
-  const { typeId, hubId } = parseMarketParams((key) => q.get(key));
-  if ((path === '/market' || path === '/market/browser') && typeId)
-    return () => marketCard(src, typeId, hubId);
-  if (path === '/market/appraisal' && q.get('list')) {
-    return () => listCard(src, q.get('list'), q.get('hub'), positive(q.get('percent')));
+  const { typeId, hubId, regionId } = parseMarketParams((key) => q.get(key));
+  if ((path === '/market' || path === '/market/browser') && typeId) {
+    return () => marketCard(src, typeId, hubId, regionId);
   }
-  if (path === '/travel/pilot' && positive(q.get('pilot')))
-    return () => pilotCard(src, positive(q.get('pilot')), now);
+  if (path === '/market/appraisal' && q.get('list')) {
+    return () =>
+      listCard(src, q.get('list'), q.get('hub'), parsePricePercentParam(q.get('percent')));
+  }
+  const haul = [q.get('from'), q.get('to')];
+  if (path === '/market/hauling' && haul.every((id) => TRADE_HUBS.some((hub) => hub.id === id))) {
+    return async () =>
+      card(`Hauling \u00b7 ${haul.map((hub) => capital(hub)).join(' \u2192 ')}`, [
+        'What to haul between these hubs.',
+      ]);
+  }
+  if ((path === '/travel/pilot' || path === '/pilot-lookup') && parsePositiveInt(q.get('pilot')))
+    return () => pilotCard(src, parsePositiveInt(q.get('pilot')), now);
   if (path === '/travel/route' || path === '/travel') {
     if (q.get('stops') || q.get('to')) return () => routeCard(src, q);
   }
   if (path === '/travel/map' || path === '/share/map') return () => mapCard(src, q);
-  if (path === '/industry/plans' && positive(q.get('product')))
-    return () => typeCard(src, positive(q.get('product')), 'Build');
-  if (path === '/planetary-industry/plan') {
-    const id = positive(q.get('product')) ?? positive(q.get('type'));
-    if (id) return () => typeCard(src, id, 'PI plan');
+  if (path === '/industry/plans' && parsePositiveInt(q.get('product')))
+    return () => typeCard(src, parsePositiveInt(q.get('product')), 'Build');
+  if (path === '/planetary-industry/plan' || path === '/planetary-industry/map') {
+    const id = parsePositiveInt(q.get('product')) ?? parsePositiveInt(q.get('type'));
+    if (id) return () => typeCard(src, id, 'PI product');
   }
   if (
     (path === '/bpc-contracts' || path === '/industry/sourcing') &&
-    positive(q.get('sourcing.type'))
+    parsePositiveInt(q.get('sourcing.type'))
   ) {
-    return () => typeCard(src, positive(q.get('sourcing.type')), 'Blueprint copies', 'bp');
+    return () =>
+      typeCard(
+        src,
+        parsePositiveInt(q.get('sourcing.type')),
+        'Blueprint copies',
+        typeBlueprintIconUrl
+      );
   }
   const lp = /^\/wallet\/(?:lp-store|loyalty)\/(\d+)$/.exec(path);
   if (lp) return () => corpCard(src, lp[1], 'LP store \u00b7', 'What their loyalty points buy');

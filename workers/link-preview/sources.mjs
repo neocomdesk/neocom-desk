@@ -1,3 +1,5 @@
+import { COMPATIBILITY_DATE } from '@/esi/compatibilityDate';
+
 const ESI = 'https://esi.evetech.net/latest';
 const ZKILL = 'https://zkillboard.com/api';
 const FIRESTORE =
@@ -7,20 +9,28 @@ const AGGREGATES = 'https://market.fuzzwork.co.uk/aggregates/';
 const AGENT = 'neocom-desk-link-preview (https://neocomdesk.com)';
 const TIMEOUT_MS = 2500;
 
-export const IMAGES = 'https://images.evetech.net';
+const blockedUntil = new Map();
 
 export function sources(fetchFn) {
   const json = async (url, init = {}) => {
+    const { host } = new URL(url);
+    if (Date.now() < (blockedUntil.get(host) ?? 0)) throw new Error(`rate limited ${host}`);
     const res = await fetchFn(url, {
       ...init,
       headers: {
-        'X-Compatibility-Date': '2026-11-19',
+        'X-Compatibility-Date': COMPATIBILITY_DATE,
         'X-User-Agent': AGENT,
         'User-Agent': AGENT,
         ...init.headers,
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
+    if (res.status === 420 || res.status === 429) {
+      const seconds = Number(
+        res.headers.get('retry-after') ?? res.headers.get('x-esi-error-limit-reset')
+      );
+      blockedUntil.set(host, Date.now() + (seconds || 60) * 1000);
+    }
     if (!res.ok) throw new Error(`${res.status} ${url}`);
     return res.json();
   };
@@ -48,9 +58,10 @@ export function sources(fetchFn) {
       const body = await post(`${ESI}/universe/ids/`, names.slice(0, 500));
       return new Map((body.inventory_types ?? []).map((t) => [t.name.toLowerCase(), t.id]));
     },
-    async prices(stationId, typeIds) {
+    async prices(where, typeIds) {
       const unique = [...new Set(typeIds)].slice(0, 200);
-      const body = await json(`${AGGREGATES}?station=${stationId}&types=${unique.join(',')}`);
+      const query = new URLSearchParams({ ...where, types: unique.join(',') });
+      const body = await json(`${AGGREGATES}?${query}`);
       return new Map(
         unique.map((id) => [
           id,
