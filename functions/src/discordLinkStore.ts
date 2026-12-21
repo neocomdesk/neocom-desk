@@ -104,12 +104,12 @@ export async function previewDiscordLink(
 export async function provenGroup(
   db: Firestore,
   characterId: number,
-  ownerHash: string
+  ownerHash: string | null
 ): Promise<number[]> {
   const link = (
     await db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(characterId)).get()
   ).data() as PlayerCharacterDoc | undefined;
-  if (!link || link.ownerHash !== ownerHash) return [characterId];
+  if (!link || (ownerHash !== null && link.ownerHash !== ownerHash)) return [characterId];
   const player = (await db.collection(PLAYERS_COLLECTION).doc(link.playerId).get()).data() as
     PlayerDoc | undefined;
   return [...new Set([characterId, ...(player?.characterIds ?? [])])];

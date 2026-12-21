@@ -1,4 +1,3 @@
-import type { Firestore } from 'firebase-admin/firestore';
 import type { DiscordApp } from './discordApps.js';
 import { findDiscordApp } from './discordApps.js';
 import { installedCorporationIds } from './discordOfficerPost.js';
@@ -9,12 +8,11 @@ import type { DiscordInstall, DiscordRoleKey } from './discordInstallTypes.js';
 import {
   linkedRole,
   noteOfficers,
+  provenGroup,
   setRoles,
   type DiscordLink,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
-import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
-import type { PlayerCharacterDoc, PlayerDoc } from './playerLayer.js';
 import { isFiniteNumber } from './guards.js';
 
 export type DiscordRoleSyncDeps = Pick<
@@ -35,16 +33,6 @@ const ROLE_LABEL: Record<DiscordRoleKey, string> = {
   public: 'Public',
 };
 
-async function characterGroup(db: Firestore, characterId: number): Promise<number[]> {
-  const link = (
-    await db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(characterId)).get()
-  ).data() as PlayerCharacterDoc | undefined;
-  if (!link) return [characterId];
-  const player = (await db.collection(PLAYERS_COLLECTION).doc(link.playerId).get()).data() as
-    PlayerDoc | undefined;
-  return [...new Set([characterId, ...(player?.characterIds ?? [])])];
-}
-
 async function syncGuild(
   deps: DiscordRoleSyncDeps,
   app: DiscordApp,
@@ -54,7 +42,7 @@ async function syncGuild(
   const found = await linksOfGuild(deps.db, install.guildId).get();
   const links = found.docs.map((doc) => ({ ref: doc.ref, link: doc.data() as DiscordLink }));
   const groups = await Promise.all(
-    links.map(({ link }) => characterGroup(deps.db, link.characterId))
+    links.map(({ link }) => provenGroup(deps.db, link.characterId, null))
   );
   const affiliated = await deps.affiliations([...new Set(groups.flat())]);
   const known = {
@@ -67,7 +55,7 @@ async function syncGuild(
   const left: { link: DiscordLink; role: DiscordRoleKey }[] = [];
   for (const [index, { ref, link }] of links.entries()) {
     const group = groups[index]!;
-    if (!group.some((id) => affiliated.has(id))) continue;
+    if (!affiliated.has(link.characterId)) continue;
     summary.checked++;
     try {
       const role = await linkedRole(known, install.corporationId, group);
