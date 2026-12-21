@@ -63,7 +63,7 @@ export function lossMessage(loss: LossSummary, appUrl: string): DiscordMessage {
   const pilot = cleanName(loss.pilot) || 'Unknown';
   const ship = cleanName(loss.ship) || 'a ship';
   return {
-    content: 'Loss reported',
+    content: `Loss: ${pilot} lost ${ship}`,
     embeds: [
       discordEmbed({
         title: `${pilot} lost ${ship}`,

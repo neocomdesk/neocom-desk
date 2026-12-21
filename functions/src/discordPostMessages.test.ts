@@ -29,7 +29,7 @@ describe('popMessage', () => {
   it('titles the card with the moon and links the schedule from the card only', () => {
     const message = popMessage({ moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null }, URL);
     const { embed, fields } = shown(message);
-    expect(message.content).toBe('Moon pop ready to fracture');
+    expect(message.content).toBe('Moon pop: Efa IV - Moon 2 ready to fracture');
     expect(embed.title).toBe('Efa IV - Moon 2');
     expect(embed.url).toBe(`${URL}/corp/moons`);
     expect(embed.description).toBe(
@@ -74,7 +74,7 @@ describe('fleetOpMessage', () => {
   it('shows the op on the card and keeps the bare link out of the text', () => {
     const message = fleetOpMessage(roam, URL);
     const { embed, fields } = shown(message);
-    expect(message.content).toBe('New Fleet Op');
+    expect(message.content).toBe('New Fleet Op: Roam');
     expect(embed.title).toBe('Roam');
     expect(embed.url).toBe(`${URL}/fleets/abc`);
     expect(embed.description).toBe(
@@ -139,7 +139,7 @@ describe('RSVP buttons', () => {
 describe('fleetOpStartMessage', () => {
   it('counts down to the start and carries the same card', () => {
     const message = fleetOpStartMessage(roam, URL);
-    expect(message.content).toBe(`Fleet Op starting <t:${READY / 1000}:R>`);
+    expect(message.content).toBe(`Roam starts <t:${READY / 1000}:R>`);
     expect(message.embeds).toEqual(fleetOpMessage(roam, URL).embeds);
   });
 });

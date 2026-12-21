@@ -201,7 +201,7 @@ emulatorSuite('officer feed events', () => {
     await runKillFeed(deps({ fetchImpl }));
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${KILLS_CH}/messages`);
-    expect(sent[0].body.content).toContain('Loss');
+    expect(sent[0].body.content).toContain('Loss:');
     expect(JSON.stringify(sent[0].body)).toContain('?info=killmail-30-c');
     expect(
       (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.lastKillmailId
