@@ -400,6 +400,14 @@ describe('BlueprintAcquisitionModal — one list of every source', () => {
     expect(props.onSourcingChange).not.toHaveBeenCalled();
   });
 
+  it('still flags an auction bundle as a starting bid', async () => {
+    mockedLoadContracts.mockResolvedValue(
+      snapshot([contract({ isMultiType: true, isAuction: true })])
+    );
+    renderModal();
+    expect(await rowWith('Bundle · Starting bid')).toBeInTheDocument();
+  });
+
   it('opens a bundle as the contract itself from View contract', async () => {
     const user = userEvent.setup();
     mockedLoadContracts.mockResolvedValue(

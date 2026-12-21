@@ -103,9 +103,11 @@ export function useAcquisitionColumns({
       ) : undefined;
 
     function note(row: AcquisitionRow): { text: string; tone: 'dim' | 'warning' } | null {
-      if (row.blocked !== null)
-        return { text: t(`industry.bpAcqBlocked.${row.blocked}`), tone: 'warning' };
-      if (row.startingBid) return { text: t('industry.bpAcqStartingBid'), tone: 'warning' };
+      const warnings = [
+        row.blocked === null ? null : t(`industry.bpAcqBlocked.${row.blocked}`),
+        row.startingBid ? t('industry.bpAcqStartingBid') : null,
+      ].filter((part): part is string => part !== null);
+      if (warnings.length > 0) return { text: warnings.join(' · '), tone: 'warning' };
       if (row.source === 'owned')
         return {
           text:

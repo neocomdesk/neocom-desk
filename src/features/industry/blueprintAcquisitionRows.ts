@@ -188,7 +188,7 @@ function contractRow(
     runs: row.runs,
     offers: count,
     price: unpayable ? null : row.price,
-    perRun: blocked ? null : row.iskPerRun,
+    perRun: row.iskPerRun,
     planCost: unpayable ? null : row.price * purchasesFor(capacity, runs),
     pickable: !unpayable,
     blocked,

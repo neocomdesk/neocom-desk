@@ -3869,7 +3869,7 @@
     "bpAcqJumps_other": "{{count}}ジャンプ",
     "bpAcqJumpsUnknown": "場所が不明のため、距離を数えられません。",
     "bpAcqBlocked": {
-      "bundle": "バンドル: 価格はコントラクト全体のものです",
+      "bundle": "バンドル",
       "barter": "物品を要求",
       "unpriced": "価格なし"
     },

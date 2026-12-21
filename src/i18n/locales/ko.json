@@ -3868,7 +3868,7 @@
     "bpAcqJumps_other": "{{count}}점프",
     "bpAcqJumpsUnknown": "위치를 알 수 없어서 거리를 계산할 수 없어요.",
     "bpAcqBlocked": {
-      "bundle": "묶음: 가격이 계약 전체에 적용돼요",
+      "bundle": "묶음",
       "barter": "물품 요구",
       "unpriced": "가격 없음"
     },
