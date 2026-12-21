@@ -117,7 +117,7 @@ describe('FittingAppraisalModal owned stock', () => {
   it('counts stock anywhere when the shared preference says so, and marks a partial To buy', async () => {
     await seedGrant(1, [ESI_REGISTRY.getCharacterAssets.scope]);
     useAppraisalOwnedPref.setState({
-      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, everywhere: true },
+      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, systems: 'all' },
       hydrated: true,
     });
     loadAllCharactersAssets.mockResolvedValue({
@@ -183,6 +183,28 @@ describe('FittingAppraisalModal owned choice and actions', () => {
       enabled: true,
       includeShips: true,
     });
+  });
+
+  it('counts the systems ticked in the picker, with All and None', async () => {
+    await seedGrant(1, [ESI_REGISTRY.getCharacterAssets.scope]);
+    loadAllCharactersAssets.mockResolvedValue({
+      entries: [{ characterId: 1, name: 'A', truncated: false, assets: [asset(1, 4, 99)] }],
+      skipped: [],
+    });
+    renderModal();
+    const user = userEvent.setup();
+    const dialog = within(await screen.findByRole('dialog'));
+    await dialog.findByText('To buy');
+    expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,400');
+
+    await user.click(dialog.getByRole('button', { name: /Systems for owned stock/ }));
+    await user.click(await screen.findByRole('option', { name: 'Unknown location' }));
+    expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,000');
+    await user.click(screen.getByRole('button', { name: 'None' }));
+    expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,400');
+    expect(useAppraisalOwnedPref.getState().value.systems).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'All' }));
+    expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,000');
   });
 
   it('hides Owned, To buy and Copy missing', async () => {

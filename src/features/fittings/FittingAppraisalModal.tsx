@@ -27,7 +27,6 @@ import { multibuyText } from '@/engine/market/haulingPlan';
 import { unpricedSellRows } from '@/features/fittings/fittingPrice';
 import {
   ASSETS_ENDPOINTS,
-  OWNED_EVERYWHERE,
   OWNED_MODES,
   ownedModeOf,
   useAppraisalOwnedPref,
@@ -41,7 +40,9 @@ import { formatIsk } from '@/lib/isk';
 import { tabPath } from '@/lib/pageTabs';
 import type { MarketAppraiseState } from '@/lib/shortcuts';
 import { TRADE_HUBS, getTradeHub } from '@/market/hubs';
-import { useOwnedAtStation } from '@/features/market/useOwnedAtStation';
+import { OwnedSystemPicker } from '@/features/market/OwnedSystemPicker';
+import { ownedScopeLabel } from '@/features/market/ownedScope';
+import { useOwnedStock } from '@/features/market/useOwnedStock';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useTimedToast, NOTICE_MS } from '@/components/ui/useTimedToast';
@@ -67,11 +68,10 @@ export function FittingAppraisalModal({ open, onClose, price }: Props) {
   const canShowOwned = characterId !== null && !lacksAssets;
   const mode = ownedModeOf(ownedPref);
   const counting = hydrated && canShowOwned && mode !== 'hide';
-  const ownedStationId = ownedPref.stationId ?? getTradeHub(appraisalHubId)?.stationId ?? 0;
-  const { owned, spare, placeNames, failed } = useOwnedAtStation(
+  const { owned, spare, failed, selection, systems } = useOwnedStock(
     open && counting,
-    ownedPref.everywhere ? OWNED_EVERYWHERE : ownedStationId,
-    mode === 'ships'
+    ownedPref,
+    getTradeHub(appraisalHubId)?.stationId ?? 0
   );
   const onShipsLine = (row: OwnedRow, className: string) =>
     (row.onShips ?? 0) > 0 && (
@@ -79,11 +79,7 @@ export function FittingAppraisalModal({ open, onClose, price }: Props) {
         {t('fittings.appraisal.onShips', { qty: formatCount(row.onShips ?? 0) })}
       </span>
     );
-  const scopeName = ownedPref.everywhere
-    ? t('market.appraisal.minusOwnedEverywhere')
-    : (TRADE_HUBS.find((tradeHub) => tradeHub.stationId === ownedStationId)?.systemName ??
-      placeNames.get(ownedStationId) ??
-      t('market.appraisal.minusOwnedUnknownStructure', { id: ownedStationId }));
+  const scopeName = ownedScopeLabel(selection, systems, t);
 
   const rows: OwnedRow[] = useMemo(() => {
     if (!owned) return price.rows;
@@ -244,28 +240,38 @@ export function FittingAppraisalModal({ open, onClose, price }: Props) {
             {hub && t('fittings.appraisal.basis', { hub: hub.systemName })}
           </p>
           {hydrated && canShowOwned && (
-            <Select
-              value={mode}
-              onValueChange={(next) =>
-                void setOwnedPref(withOwnedMode(ownedPref, next as OwnedMode))
-              }
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-auto"
-                aria-label={t('fittings.appraisal.ownedLabel')}
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={mode}
+                onValueChange={(next) =>
+                  void setOwnedPref(withOwnedMode(ownedPref, next as OwnedMode))
+                }
               >
-                <span className="text-text-dim">{t('fittings.appraisal.ownedLabel')}:</span>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {OWNED_MODES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {t(`fittings.appraisal.ownedOption.${value}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  size="sm"
+                  className="w-auto"
+                  aria-label={t('fittings.appraisal.ownedLabel')}
+                >
+                  <span className="text-text-dim">{t('fittings.appraisal.ownedLabel')}:</span>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {OWNED_MODES.map((value) => (
+                    <SelectItem key={value} value={value}>
+                      {t(`fittings.appraisal.ownedOption.${value}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {owned && (
+                <OwnedSystemPicker
+                  prefix={t('market.appraisal.ownedSystems.prefix')}
+                  systems={systems}
+                  selection={selection}
+                  onChange={(next) => void setOwnedPref({ ...ownedPref, systems: next })}
+                />
+              )}
+            </div>
           )}
         </div>
         <DataTable

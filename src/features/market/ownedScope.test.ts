@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { TRADE_HUBS } from '@/market/hubs';
+import { DEFAULT_APPRAISAL_OWNED_PREF, parseAppraisalOwnedPref } from './appraisalOwnedPref';
+import { UNKNOWN_SYSTEM_ID, ownedSelection, placeIdsIn, toggleIds } from './ownedScope';
+
+const jita = TRADE_HUBS[0];
+const placeSystems = new Map([
+  [jita.stationId, jita.systemId],
+  [1_000_000_000_001, 30002187],
+  [99, UNKNOWN_SYSTEM_ID],
+]);
+
+describe('parseAppraisalOwnedPref', () => {
+  it('reads an old "any location" choice as every system', () => {
+    expect(
+      parseAppraisalOwnedPref({ enabled: true, everywhere: true, stationId: null })?.systems
+    ).toBe('all');
+  });
+
+  it('keeps an old station choice until systems are picked', () => {
+    expect(parseAppraisalOwnedPref({ enabled: true, stationId: 99 })).toMatchObject({
+      systems: null,
+      stationId: 99,
+    });
+  });
+
+  it('keeps a stored system pick', () => {
+    expect(parseAppraisalOwnedPref({ enabled: null, systems: [1, 2] })?.systems).toEqual([1, 2]);
+  });
+});
+
+describe('ownedSelection', () => {
+  it('defaults to the system of the Appraisal hub', () => {
+    expect(
+      ownedSelection(DEFAULT_APPRAISAL_OWNED_PREF, placeSystems, TRADE_HUBS[1].stationId)
+    ).toEqual(new Set([TRADE_HUBS[1].systemId]));
+  });
+
+  it('follows an old station choice to its system', () => {
+    const pref = { ...DEFAULT_APPRAISAL_OWNED_PREF, stationId: 1_000_000_000_001 };
+    expect(ownedSelection(pref, placeSystems, jita.stationId)).toEqual(new Set([30002187]));
+  });
+
+  it('uses the picked systems over an old station', () => {
+    const pref = { ...DEFAULT_APPRAISAL_OWNED_PREF, stationId: 99, systems: [jita.systemId] };
+    expect(ownedSelection(pref, placeSystems, jita.stationId)).toEqual(new Set([jita.systemId]));
+  });
+});
+
+describe('placeIdsIn', () => {
+  it('names the places in the chosen systems', () => {
+    expect(placeIdsIn(placeSystems, new Set([30002187, UNKNOWN_SYSTEM_ID]))).toEqual(
+      new Set([1_000_000_000_001, 99])
+    );
+  });
+});
+
+describe('toggleIds', () => {
+  const available = [1, 2, 3];
+
+  it('unticks one system out of all', () => {
+    expect(toggleIds(available, 'all', [2])).toEqual([1, 3]);
+  });
+
+  it('collapses to all once every system is ticked', () => {
+    expect(toggleIds(available, new Set([1]), [2, 3])).toBe('all');
+  });
+
+  it('unticks a whole region that is already fully ticked', () => {
+    expect(toggleIds(available, new Set([1, 2, 3]), [1, 2])).toEqual([3]);
+  });
+
+  it('drops a picked system that no longer holds assets', () => {
+    expect(toggleIds(available, new Set([9]), [1])).toEqual([1]);
+  });
+});

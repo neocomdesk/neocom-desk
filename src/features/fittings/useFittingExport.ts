@@ -14,13 +14,11 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
 import type { EsiEndpointId } from '@/esi/registry';
-import { ownedAnywhere, ownedAtPlace } from '@/engine/market/appraisalOwned';
-import { loadAllCharactersAssets } from '@/features/assets/assets';
-import { loadStationName } from '@/features/character/stations';
-import { loadStructureNameNoRoster } from '@/features/character/structures';
 import { useAppraisalOwnedPref } from '@/features/market/appraisalOwnedPref';
 import { loadHubFor } from '@/features/market/hub';
-import { TRADE_HUBS, getTradeHub } from '@/market/hubs';
+import { loadOwnedLocations, ownedScopeLabel, ownedSelection } from '@/features/market/ownedScope';
+import { countOwned } from '@/features/market/useOwnedStock';
+import { getTradeHub } from '@/market/hubs';
 import {
   exportFitting,
   fittingShareCode,
@@ -63,40 +61,12 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
     try {
       const ownedPref = useAppraisalOwnedPref.getState();
       const [, appraisalHubId] = await Promise.all([ownedPref.hydrate(), loadHubFor('appraisal')]);
-      const appraisalHubStation = getTradeHub(appraisalHubId)?.stationId;
-      const {
-        stationId: prefStation,
-        everywhere,
-        includeShips,
-      } = useAppraisalOwnedPref.getState().value;
-      const stationId = prefStation ?? appraisalHubStation;
-      if (stationId === undefined) {
-        setNotice(t('fittings.export.copyFailed'));
-        return;
-      }
-      const { entries } = await loadAllCharactersAssets();
-      const lists = entries.map((entry) => entry.assets);
-      const owned = everywhere
-        ? ownedAnywhere(lists, { includeShips })
-        : ownedAtPlace(lists, stationId, { includeShips });
-      const hub = TRADE_HUBS.find((h) => h.stationId === stationId);
-      const isStructure = lists.some((assets) =>
-        assets.some((a) => a.location_type === 'other' && a.location_id === stationId)
-      );
-      const placeName = everywhere
-        ? t('market.appraisal.minusOwnedEverywhere')
-        : (hub?.systemName ??
-          (isStructure
-            ? await loadStructureNameNoRoster(
-                entries.find((entry) =>
-                  entry.assets.some(
-                    (a) => a.location_type === 'other' && a.location_id === stationId
-                  )
-                )?.characterId ?? 0,
-                stationId
-              )
-            : await loadStationName(stationId)) ??
-          t('market.appraisal.minusOwnedUnknownStructure', { id: stationId }));
+      const hubStationId = getTradeHub(appraisalHubId)?.stationId ?? 0;
+      const pref = useAppraisalOwnedPref.getState().value;
+      const locations = await loadOwnedLocations();
+      const selection = ownedSelection(pref, locations.placeSystems, hubStationId);
+      const owned = countOwned(locations, selection, pref.includeShips);
+      const placeName = ownedScopeLabel(selection, locations.systems, t);
       const text = await exportFitting('multibuy', fitting, cloneImplants, owned);
       if (text === null) return;
       if (text === '') {
