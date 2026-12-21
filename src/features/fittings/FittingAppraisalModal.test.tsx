@@ -202,10 +202,10 @@ describe('FittingAppraisalModal owned choice and actions', () => {
     await user.click(dialog.getByRole('button', { name: /Systems for owned stock/ }));
     await user.click(await screen.findByRole('option', { name: 'Unknown location' }));
     expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,000');
-    await user.click(screen.getByRole('button', { name: 'None' }));
+    await user.click(screen.getByRole('button', { name: 'Select none' }));
     expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,400');
     expect(useAppraisalOwnedPref.getState().value.systems).toEqual([]);
-    await user.click(screen.getByRole('button', { name: 'All' }));
+    await user.click(screen.getByRole('button', { name: 'Select all' }));
     expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('2,000');
   });
 
