@@ -44,12 +44,8 @@ export function claimMessage(
         title: `SRP claim: ${ship}`,
         url: `${appUrl}/corp/srp?claim=${killmailId}`,
         color: EMBED_COLORS.srp,
-        fields: [
-          ['Pilot', cleanName(claim.pilot) || 'a pilot'],
-          ['Ship', ship],
-          ['Amount', formatIsk(claim.amount)],
-          ['System', cleanName(claim.system ?? '')],
-        ],
+        description: `**${formatIsk(claim.amount)}** \u00b7 ${cleanName(claim.pilot) || 'a pilot'}`,
+        fields: [['System', cleanName(claim.system ?? '')]],
         thumbnail: typeImage(claim.hullTypeId, 'render'),
       }),
     ],
@@ -67,15 +63,13 @@ export function lossMessage(loss: LossSummary, appUrl: string): DiscordMessage {
   const pilot = cleanName(loss.pilot) || 'Unknown';
   const ship = cleanName(loss.ship) || 'a ship';
   return {
-    content: `Loss: ${pilot} lost ${ship}.`,
+    content: `Loss: ${pilot} lost ${ship}`,
     embeds: [
       discordEmbed({
-        title: `Loss: ${ship}`,
+        title: `${pilot} lost ${ship}`,
         url: `${appUrl}/?info=killmail-${loss.killmailId}-${loss.hash}`,
         color: EMBED_COLORS.loss,
         fields: [
-          ['Pilot', pilot],
-          ['Ship', ship],
           ['System', cleanName(loss.system)],
           ['Value', formatIsk(loss.value)],
         ],

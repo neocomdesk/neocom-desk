@@ -45,15 +45,17 @@ export function popMessage(pop: PopFacts, appUrl: string): DiscordMessage {
   const typeId = listed?.typeId ?? null;
   const at = pop.autoFractureAt;
   return {
-    content: `Moon pop: ${moon} is ready to fracture.`,
+    content: `Moon pop: ${moon} ready to fracture`,
     embeds: [
       discordEmbed({
         title: moon,
         url: `${appUrl}/corp/moons`,
         color: EMBED_COLORS.pop,
+        description: Number.isFinite(at)
+          ? `**Ready to fracture** \u00b7 breaks up by itself ${fullTime(at, 'f')}`
+          : '**Ready to fracture**',
         fields: [
-          ['Breaks up by itself', Number.isFinite(at) ? fullTime(at, 'f') : ''],
-          ['Ore', ore.join(', ')],
+          ['Ore', ore.join(', '), false],
           ['Estimated value', value === null ? '' : `${formatIsk(value)} (Jita sell)`],
         ],
         thumbnail: typeId === null ? null : typeImage(typeId, 'icon'),
@@ -102,7 +104,7 @@ function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
 }
 
 export function fleetOpMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
-  return { content: 'New Fleet Op', embeds: [fleetOpEmbed(op, appUrl)] };
+  return { content: `New Fleet Op: ${opName(op)}`, embeds: [fleetOpEmbed(op, appUrl)] };
 }
 
 export function rsvpComponents(opId: string): unknown[] {
@@ -131,7 +133,7 @@ export function parseRsvpId(
 
 export function fleetOpStartMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
   return {
-    content: `Fleet Op starting ${stamp(op.startsAt, 'R')}`,
+    content: `${opName(op)} starts ${stamp(op.startsAt, 'R')}`,
     embeds: [fleetOpEmbed(op, appUrl)],
   };
 }
