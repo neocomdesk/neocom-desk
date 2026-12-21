@@ -1,7 +1,11 @@
 import { idSetKey } from '@/lib/idSetKey';
 import type { BuildPlanRecord } from '@/db';
 import type { StockReduction } from '@/engine/industry/jobConsumedStock';
-import { filterStockByScope, type DetectedOwnedStockMap } from '@/engine/industry/ownedStock';
+import {
+  filterStockByScope,
+  type DetectedOwnedStockMap,
+  type OwnedStockPlacement,
+} from '@/engine/industry/ownedStock';
 import type { OwnedStockChange } from '@/engine/industry/ownedStockOffer';
 import type { OwnedStockScope } from '@/engine/industry/types';
 import type { SourcingPatchEntry } from './buildPlanStore';
@@ -52,6 +56,8 @@ export interface OwnedStockView {
   detection: OwnedStockDetection;
 }
 
+const NO_PLACEMENTS: readonly OwnedStockPlacement[] = [];
+
 export function ownedStockView(input: OwnedStockViewInput, t: Translate): OwnedStockView {
   const scopedStock = filterStockByScope(input.stock, input.scope);
   const scopedBeforeJobs = input.stockBeforeJobs
@@ -62,6 +68,7 @@ export function ownedStockView(input: OwnedStockViewInput, t: Translate): OwnedS
     : input.incompleteCharacters;
   const detection: OwnedStockDetection = {
     scopedQuantityFor: (typeID) => scopedStock.get(typeID)?.quantity ?? 0,
+    scopedPlacementsFor: (typeID) => scopedStock.get(typeID)?.placements ?? NO_PLACEMENTS,
     reducedFor: (typeID) => {
       const quantity =
         (scopedBeforeJobs.get(typeID)?.quantity ?? 0) - (scopedStock.get(typeID)?.quantity ?? 0);

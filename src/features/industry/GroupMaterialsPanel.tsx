@@ -1,6 +1,7 @@
 import { materialJobs } from '@/engine/industry/materialJobs';
 import { pendingUnits, takeEveryOffer } from '@/engine/industry/ownedStockOffer';
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
+import { StockWhere } from './StockWhere';
 import { useJobConfirmation } from './useJobConfirmation';
 import { formatCount } from '@/lib/formatCount';
 import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from 'react';
@@ -349,6 +350,11 @@ export function GroupMaterialsPanel({
               cell={have}
               hint={
                 <>
+                  <StockWhere
+                    detection={detection}
+                    typeID={material.typeID}
+                    materialName={nameForType(catalog, material.typeID)}
+                  />
                   <JobBreakdown assets={scopedQuantity} jobs={jobs.units(material.typeID)} />
                   {offer !== null && (
                     <OwnedStockHint

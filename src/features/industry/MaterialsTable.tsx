@@ -1,4 +1,5 @@
 import { JobBreakdown, JobsElsewhere } from './MaterialJobOffer';
+import { StockWhere } from './StockWhere';
 import { useJobConfirmation } from './useJobConfirmation';
 import {
   useCallback,
@@ -414,6 +415,11 @@ export function MaterialsTable({
     const overClaim = claims && !detection.lowerBound ? claims.overClaim : 0;
     return (
       <>
+        <StockWhere
+          detection={detection}
+          typeID={material.typeID}
+          materialName={nameFor(material.typeID)}
+        />
         <JobBreakdown
           assets={detection.scopedQuantityFor(material.typeID)}
           jobs={jobsFor(material.typeID)}
