@@ -66,18 +66,22 @@ describe('discord proxy', () => {
   describe('a function too slow for Discord’s deadline', () => {
     const command = JSON.stringify({ type: 2, application_id: '12', token: 'tok' });
 
-    async function slow(upstream) {
+    const signed = { 'x-signature-ed25519': 'ab', 'x-signature-timestamp': '17' };
+
+    async function slow(upstream, { body = command, headers = signed, edit = [200] } = {}) {
       const pending = [];
       const fetchFn = vi.fn((url) =>
         url === DISCORD_FUNCTION_URL
-          ? new Promise((resolve) => setTimeout(() => resolve(upstream()), 20))
-          : Promise.resolve(new Response('{}'))
+          ? new Promise((resolve, reject) =>
+              setTimeout(() => Promise.resolve().then(upstream).then(resolve, reject), 20)
+            )
+          : Promise.resolve(new Response('{}', { status: edit.shift() ?? 200 }))
       );
       const res = await handleDiscordRequest(
-        post(command),
+        post(body, headers),
         { waitUntil: (work) => pending.push(work) },
         fetchFn,
-        { deferAfterMs: 1 }
+        { deferAfterMs: 1, retryMs: 1 }
       );
       await Promise.all(pending);
       return { res, edits: fetchFn.mock.calls.slice(1) };
@@ -96,6 +100,27 @@ describe('discord proxy', () => {
     it('says so when the function fails', async () => {
       const { edits } = await slow(() => new Response('', { status: 500 }));
       expect(JSON.parse(edits[0][1].body).content).toMatch(/went wrong/);
+    });
+
+    it('says so when the function never answers', async () => {
+      const { edits } = await slow(() => Promise.reject(new Error('down')));
+      expect(JSON.parse(edits[0][1].body).content).toMatch(/went wrong/);
+    });
+
+    it('tries the edit again when Discord has not registered the deferral yet', async () => {
+      const { edits } = await slow(() => Response.json({ type: 4, data: { content: 'done' } }), {
+        edit: [404],
+      });
+      expect(edits).toHaveLength(2);
+    });
+
+    it('never defers a PING or an unsigned request', async () => {
+      const ping = JSON.stringify({ type: 1, application_id: '12', token: 'tok' });
+      for (const options of [{ body: ping }, { headers: {} }]) {
+        const { res, edits } = await slow(() => new Response('{}', { status: 401 }), options);
+        expect(res.status).toBe(401);
+        expect(edits).toEqual([]);
+      }
     });
 
     it('edits nothing when the function answered Discord itself or refused it', async () => {

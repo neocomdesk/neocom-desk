@@ -7,7 +7,9 @@ export const DISCORD_MAX_BODY_BYTES = 64 * 1024;
 export const DISCORD_UPSTREAM_TIMEOUT_MS = 2_800;
 export const DISCORD_DEFER_AFTER_MS = 2_000;
 export const DISCORD_LATE_TIMEOUT_MS = 25_000;
+export const DISCORD_EDIT_RETRY_MS = 1_000;
 export const DISCORD_API_URL = 'https://discord.com/api/v10';
+const DISCORD_USER_AGENT = 'DiscordBot (https://neocomdesk.com, 1)';
 
 const PING = 1;
 const DEFERRED_EPHEMERAL = { type: 5, data: { flags: 64 } };
@@ -34,33 +36,40 @@ const deferrableInteraction = (body) => {
   }
 };
 
-async function editReply(upstreamCall, { app, token }, fetchFn) {
-  let content = FAILED_CONTENT;
+async function lateContent(upstreamCall) {
   try {
     const upstream = await upstreamCall;
-    if (upstream.status === 202 || upstream.status === 401) return;
+    if (upstream.status === 202 || upstream.status === 401) return null;
     if (upstream.ok) {
       const { data } = await upstream.json();
-      content = Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'flags'));
+      return Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'flags'));
     }
-  } catch {
-    content = FAILED_CONTENT;
+    console.error('discord function answered', upstream.status);
+  } catch (err) {
+    console.error('discord function did not answer', err?.name);
   }
-  await fetchFn(
-    `${DISCORD_API_URL}/webhooks/${app}/${encodeURIComponent(token)}/messages/@original`,
-    {
+  return FAILED_CONTENT;
+}
+
+async function editReply(upstreamCall, { app, token }, fetchFn, retryMs) {
+  const content = await lateContent(upstreamCall);
+  if (!content) return;
+  const patch = () =>
+    fetchFn(`${DISCORD_API_URL}/webhooks/${app}/${encodeURIComponent(token)}/messages/@original`, {
       method: 'PATCH',
-      headers: {
-        'content-type': 'application/json',
-        'user-agent': 'DiscordBot (https://neocomdesk.com, 1.0)',
-      },
+      headers: { 'content-type': 'application/json', 'user-agent': DISCORD_USER_AGENT },
       body: JSON.stringify(content),
-    }
-  );
+    });
+  let res = await patch();
+  if (res.status === 404 || res.status === 429) {
+    await new Promise((resolve) => setTimeout(resolve, retryMs));
+    res = await patch();
+  }
+  if (!res.ok) console.error('discord reply edit failed', res.status);
 }
 
 const relay = async (upstream) =>
-  new Response(upstream.status === 202 ? null : await upstream.text(), {
+  new Response(await upstream.text(), {
     status: upstream.status,
     headers: { 'content-type': upstream.headers.get('content-type') ?? 'application/json' },
   });
@@ -69,7 +78,7 @@ export async function handleDiscordRequest(
   request,
   ctx,
   fetchFn = fetch,
-  { timeoutMs = DISCORD_UPSTREAM_TIMEOUT_MS, deferAfterMs = DISCORD_DEFER_AFTER_MS } = {}
+  { deferAfterMs = DISCORD_DEFER_AFTER_MS, retryMs = DISCORD_EDIT_RETRY_MS } = {}
 ) {
   if (request.method !== 'POST') {
     return json(405, { error: 'use POST' }, { allow: 'POST' });
@@ -83,12 +92,15 @@ export async function handleDiscordRequest(
     if (value) headers.set(name, value);
   }
 
-  const interaction = deferrableInteraction(body);
+  const signed = SIGNATURE_HEADERS.every((name) => headers.has(name));
+  const interaction = signed ? deferrableInteraction(body) : null;
   const upstreamCall = fetchFn(DISCORD_FUNCTION_URL, {
     method: 'POST',
     headers,
     body,
-    signal: AbortSignal.timeout(interaction ? DISCORD_LATE_TIMEOUT_MS : timeoutMs),
+    signal: AbortSignal.timeout(
+      interaction ? DISCORD_LATE_TIMEOUT_MS : DISCORD_UPSTREAM_TIMEOUT_MS
+    ),
   });
   try {
     if (!interaction) return await relay(await upstreamCall);
@@ -101,6 +113,6 @@ export async function handleDiscordRequest(
   } catch {
     return json(502, { error: 'could not reach the bot' });
   }
-  ctx.waitUntil(editReply(upstreamCall, interaction, fetchFn));
+  ctx.waitUntil(editReply(upstreamCall, interaction, fetchFn, retryMs));
   return json(200, DEFERRED_EPHEMERAL);
 }
