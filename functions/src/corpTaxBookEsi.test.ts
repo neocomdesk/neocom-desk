@@ -43,7 +43,10 @@ describe('esiIdentityReader', () => {
 
   it('maps ESI failures to callable errors', async () => {
     const reader = (status: number) =>
-      esiIdentityReader((async () => json({}, status)) as unknown as typeof fetch)(7, 't');
+      esiIdentityReader((async (url: string) =>
+        url.endsWith('/characters/affiliation/')
+          ? json([{ character_id: 7, corporation_id: 98000001 }])
+          : json({}, status)) as unknown as typeof fetch)(7, 't');
     await expect(reader(403)).rejects.toMatchObject({ code: 'permission-denied' });
     await expect(reader(429)).rejects.toMatchObject({ code: 'resource-exhausted' });
     await expect(reader(502)).rejects.toMatchObject({ code: 'unavailable' });
