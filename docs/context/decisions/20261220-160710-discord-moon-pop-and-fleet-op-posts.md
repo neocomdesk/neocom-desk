@@ -9,3 +9,5 @@ _Recorded 2026-12-20 · issue #7638._
 - **The setup note for pops** ("anyone who can see the channel sees the schedule") is not built here: the Install settings page does not exist yet and the note lands with it.
 
 _Superseded in part by "Moon pop Discord posts include the ore's ISK value" (2026-12-21): with `popOre` on, a pop post shows an estimated ISK value._
+
+_Superseded in part by "Discord bot posts carry details in their own card" (2026-12-21): the post's link and details are on its card, not in the message text._

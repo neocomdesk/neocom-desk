@@ -1,6 +1,19 @@
-import { cleanName, formatIsk, stamp } from './discordFormat.js';
+import {
+  cleanName,
+  discordEmbed,
+  EMBED_COLORS,
+  formatIsk,
+  stamp,
+  typeImage,
+  type DiscordEmbed,
+  type DiscordMessage,
+} from './discordFormat.js';
 
 const MAX_ORES = 8;
+const MAX_HULLS = 10;
+
+const fullTime = (ms: number, style: 'F' | 'f'): string =>
+  `${stamp(ms, style)} (${stamp(ms, 'R')})`;
 
 export const popKey = (extractionId: string): string => `pop-${extractionId}`;
 export const fleetOpKey = (opId: string): string => `fleetop-${opId}`;
@@ -20,21 +33,32 @@ const OP_ID = /^[A-Za-z0-9-]{1,64}$/;
 export interface PopFacts {
   moon: string;
   autoFractureAt: number;
-  ore: { names: readonly string[]; valueIsk: number | null } | null;
+  ore: { names: readonly string[]; valueIsk: number | null; typeId: number | null } | null;
 }
 
-export function popMessage(pop: PopFacts, appUrl: string): string {
-  const lines = [
-    `Moon pop: ${cleanName(pop.moon) || 'a moon'} is ready to fracture.${Number.isFinite(pop.autoFractureAt) ? ` It breaks up by itself ${stamp(pop.autoFractureAt, 'R')}.` : ''}`,
-  ];
+export function popMessage(pop: PopFacts, appUrl: string): DiscordMessage {
+  const moon = cleanName(pop.moon) || 'a moon';
   const ore = (pop.ore?.names ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
-  if (ore.length > 0) {
-    lines.push(`Ore: ${ore.join(', ')}`);
-    const value = pop.ore?.valueIsk ?? null;
-    if (value !== null) lines.push(`Estimated ore value: ${formatIsk(value)} (Jita sell)`);
-  }
-  lines.push(`Schedule: ${appUrl}/corp/moons`);
-  return lines.join('\n');
+  const listed = ore.length > 0 ? pop.ore : null;
+  const value = listed?.valueIsk ?? null;
+  const typeId = listed?.typeId ?? null;
+  const at = pop.autoFractureAt;
+  return {
+    content: `Moon pop: ${moon} is ready to fracture.`,
+    embeds: [
+      discordEmbed({
+        title: moon,
+        url: `${appUrl}/corp/moons`,
+        color: EMBED_COLORS.pop,
+        fields: [
+          ['Breaks up by itself', Number.isFinite(at) ? fullTime(at, 'f') : ''],
+          ['Ore', ore.join(', ')],
+          ['Estimated value', value === null ? '' : `${formatIsk(value)} (Jita sell)`],
+        ],
+        thumbnail: typeId === null ? null : typeImage(typeId, 'icon'),
+      }),
+    ],
+  };
 }
 
 export interface FleetOpFacts {
@@ -43,16 +67,40 @@ export interface FleetOpFacts {
   type: string;
   startsAt: number;
   formUp: string;
+  bossName: string;
+  hulls: readonly string[];
+  hullTypeId: number | null;
+  srp: boolean | null;
 }
 
-export function fleetOpMessage(op: FleetOpFacts, appUrl: string): string {
-  const formUp = cleanName(op.formUp);
-  return [
-    `**${cleanName(op.name) || 'Fleet Op'}** · ${cleanName(op.type)}`,
-    `Starts ${stamp(op.startsAt, 'F')} (${stamp(op.startsAt, 'R')})`,
-    ...(formUp ? [`Form up: ${formUp}`] : []),
-    `Details and sign-up: ${appUrl}/fleets/${op.opId}`,
-  ].join('\n');
+function hullList(hulls: readonly string[]): string {
+  const names = hulls.map(cleanName).filter(Boolean);
+  const more = names.length - MAX_HULLS;
+  return `${names.slice(0, MAX_HULLS).join(', ')}${more > 0 ? ` +${more} more` : ''}`;
+}
+
+const opName = (op: FleetOpFacts): string => cleanName(op.name) || 'Fleet Op';
+
+function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
+  const type = cleanName(op.type);
+  return discordEmbed({
+    title: opName(op),
+    url: `${appUrl}/fleets/${op.opId}`,
+    color: EMBED_COLORS.fleetOp,
+    fields: [
+      ['Type', type.charAt(0).toUpperCase() + type.slice(1)],
+      ['Starts', fullTime(op.startsAt, 'F')],
+      ['Form up', cleanName(op.formUp)],
+      ['FC', cleanName(op.bossName)],
+      ['Fits', hullList(op.hulls)],
+      ['SRP', op.srp === null ? '' : op.srp ? 'Yes' : 'No'],
+    ],
+    thumbnail: op.hullTypeId === null ? null : typeImage(op.hullTypeId, 'render'),
+  });
+}
+
+export function fleetOpMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
+  return { content: `New Fleet Op: **${opName(op)}**`, embeds: [fleetOpEmbed(op, appUrl)] };
 }
 
 export function rsvpComponents(opId: string): unknown[] {
@@ -79,13 +127,11 @@ export function parseRsvpId(
     : null;
 }
 
-export function fleetOpStartMessage(op: FleetOpFacts, appUrl: string): string {
-  const formUp = cleanName(op.formUp);
-  return [
-    `**${cleanName(op.name) || 'Fleet Op'}** starts ${stamp(op.startsAt, 'R')}.`,
-    ...(formUp ? [`Form up: ${formUp}`] : []),
-    `Details: ${appUrl}/fleets/${op.opId}`,
-  ].join('\n');
+export function fleetOpStartMessage(op: FleetOpFacts, appUrl: string): DiscordMessage {
+  return {
+    content: `**${opName(op)}** starts ${stamp(op.startsAt, 'R')}.`,
+    embeds: [fleetOpEmbed(op, appUrl)],
+  };
 }
 
 export interface DigestFacts {

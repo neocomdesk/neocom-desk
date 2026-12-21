@@ -38,17 +38,23 @@ export async function postClaimToOfficers(
 ): Promise<void> {
   const target = await resolveFeedTarget(deps, corporationId, 'officer');
   if (!target) return;
-  const names = await esiNames([claim.hullTypeId], deps.fetchImpl);
-  const content = claimMessage(
+  const { solarSystemId } = claim;
+  const names = await esiNames(
+    solarSystemId === undefined ? [claim.hullTypeId] : [claim.hullTypeId, solarSystemId],
+    deps.fetchImpl
+  );
+  const { content, embeds } = claimMessage(
     {
       pilot: claim.pilotName,
       ship: names.get(claim.hullTypeId) ?? 'a ship',
       amount: claim.amount,
+      system: (solarSystemId === undefined ? undefined : names.get(solarSystemId)) ?? null,
+      hullTypeId: claim.hullTypeId,
     },
     claim.killmailId,
     target.appUrl
   );
-  await postOnce(deps, target, 'officer', claimKey(claim.killmailId), content);
+  await postOnce(deps, target, 'officer', claimKey(claim.killmailId), content, { embeds });
 }
 
 export async function postApplicationsToOfficers(

@@ -8,55 +8,104 @@ import {
   rsvpComponents,
   type DigestFacts,
 } from './discordPostMessages.js';
+import type { DiscordMessage } from './discordFormat.js';
 
 const URL = 'https://neocomdesk.com';
 const READY = Date.parse('2026-12-21T10:00:00Z');
 const DECAY = Date.parse('2026-12-21T13:00:00Z');
 
+const shown = (message: DiscordMessage) => {
+  const [embed] = message.embeds;
+  return { embed, fields: Object.fromEntries(embed.fields.map((f) => [f.name, f.value])) };
+};
+
 describe('popMessage', () => {
-  it('names the moon with Discord timestamps and a schedule link', () => {
-    const text = popMessage({ moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null }, URL);
-    expect(text).toContain('Efa IV - Moon 2');
-    expect(text).toContain(`<t:${DECAY / 1000}:R>`);
-    expect(text).toContain(`${URL}/corp/moons`);
-    expect(text).not.toContain('Ore:');
+  const facts = (valueIsk: number | null) => ({
+    moon: 'Efa IV - Moon 2',
+    autoFractureAt: DECAY,
+    ore: { names: ['Bitumens', 'Coesite'], valueIsk, typeId: 45492 },
   });
 
-  it('lists ore names and their value only when given', () => {
-    const facts = (valueIsk: number | null) => ({
-      moon: 'M',
-      autoFractureAt: DECAY,
-      ore: { names: ['Bitumens', 'Coesite'], valueIsk },
+  it('titles the card with the moon and links the schedule from the card only', () => {
+    const message = popMessage({ moon: 'Efa IV - Moon 2', autoFractureAt: DECAY, ore: null }, URL);
+    const { embed, fields } = shown(message);
+    expect(message.content).toBe('Moon pop: Efa IV - Moon 2 is ready to fracture.');
+    expect(embed.title).toBe('Efa IV - Moon 2');
+    expect(embed.url).toBe(`${URL}/corp/moons`);
+    expect(fields).toEqual({
+      'Breaks up by itself': `<t:${DECAY / 1000}:f> (<t:${DECAY / 1000}:R>)`,
     });
-    const text = popMessage(facts(1_234_000_000), URL);
-    expect(text).toContain('Ore: Bitumens, Coesite');
-    expect(text).toContain('Estimated ore value: 1.23B ISK (Jita sell)');
-    expect(popMessage(facts(null), URL)).not.toMatch(/ISK/);
+    expect(embed.thumbnail).toBeUndefined();
+  });
+
+  it('shows ores, their value and an ore icon only when given', () => {
+    const { embed, fields } = shown(popMessage(facts(1_234_000_000), URL));
+    expect(fields.Ore).toBe('Bitumens, Coesite');
+    expect(fields['Estimated value']).toBe('1.23B ISK (Jita sell)');
+    expect(embed.thumbnail).toEqual({
+      url: 'https://images.evetech.net/types/45492/icon?size=128',
+    });
+    expect(JSON.stringify(popMessage(facts(null), URL))).not.toMatch(/ISK/);
   });
 
   it('defuses mentions and markdown in names', () => {
-    const text = popMessage({ moon: '@everyone **x**', autoFractureAt: DECAY, ore: null }, URL);
+    const text = JSON.stringify(
+      popMessage({ moon: '@everyone **x**', autoFractureAt: DECAY, ore: null }, URL)
+    );
     expect(text).not.toContain('@');
-    expect(text).not.toContain('**');
+    expect(text).not.toContain('**x');
   });
 });
 
+const roam = {
+  opId: 'abc',
+  name: 'Roam',
+  type: 'combat',
+  startsAt: READY,
+  formUp: 'Efa',
+  bossName: 'Boss Pilot',
+  hulls: ['Caracal', 'Osprey'],
+  hullTypeId: 621,
+  srp: true,
+};
+
 describe('fleetOpMessage', () => {
-  it('shows the op, start, form-up and link', () => {
-    const text = fleetOpMessage(
-      { opId: 'abc', name: 'Roam', type: 'combat', startsAt: READY, formUp: 'Efa' },
-      URL
-    );
-    expect(text).toContain('**Roam** · combat');
-    expect(text).toContain(`<t:${READY / 1000}:F>`);
-    expect(text).toContain('Form up: Efa');
-    expect(text).toContain(`${URL}/fleets/abc`);
+  it('shows the op on the card and keeps the bare link out of the text', () => {
+    const message = fleetOpMessage(roam, URL);
+    const { embed, fields } = shown(message);
+    expect(message.content).toBe('New Fleet Op: **Roam**');
+    expect(embed.title).toBe('Roam');
+    expect(embed.url).toBe(`${URL}/fleets/abc`);
+    expect(fields).toEqual({
+      Type: 'Combat',
+      Starts: `<t:${READY / 1000}:F> (<t:${READY / 1000}:R>)`,
+      'Form up': 'Efa',
+      FC: 'Boss Pilot',
+      Fits: 'Caracal, Osprey',
+      SRP: 'Yes',
+    });
+    expect(embed.thumbnail).toEqual({
+      url: 'https://images.evetech.net/types/621/render?size=128',
+    });
   });
 
-  it('defuses mentions in the name and form-up', () => {
-    const text = fleetOpMessage(
-      { opId: 'a', name: '@everyone', type: 'other', startsAt: READY, formUp: '@here' },
-      URL
+  it('never sends an empty field or a thumbnail without a hull', () => {
+    const bare = { ...roam, formUp: '', bossName: '', hulls: [], hullTypeId: null, srp: false };
+    const { embed, fields } = shown(fleetOpMessage(bare, URL));
+    expect(Object.keys(fields)).toEqual(['Type', 'Starts', 'SRP']);
+    expect(fields.SRP).toBe('No');
+    expect(embed.fields.every((f) => f.value !== '')).toBe(true);
+    expect(embed.thumbnail).toBeUndefined();
+  });
+
+  it('counts the hulls it has no room to list', () => {
+    const hulls = Array.from({ length: 14 }, (_, i) => `Hull ${i}`);
+    expect(shown(fleetOpMessage({ ...roam, hulls }, URL)).fields.Fits).toContain('+4 more');
+  });
+
+  it('defuses mentions in the name, form-up and boss', () => {
+    const text = JSON.stringify(
+      fleetOpMessage({ ...roam, name: '@everyone', formUp: '@here', bossName: '<@1>' }, URL)
     );
     expect(text).not.toContain('@');
   });
@@ -85,14 +134,10 @@ describe('RSVP buttons', () => {
 });
 
 describe('fleetOpStartMessage', () => {
-  it('counts down to the start and links the op', () => {
-    const text = fleetOpStartMessage(
-      { opId: 'op1', name: 'Roam', type: 'combat', startsAt: READY, formUp: 'Efa' },
-      URL
-    );
-    expect(text).toContain(`<t:${READY / 1000}:R>`);
-    expect(text).toContain('Form up: Efa');
-    expect(text).toContain(`${URL}/fleets/op1`);
+  it('counts down to the start and carries the same card', () => {
+    const message = fleetOpStartMessage(roam, URL);
+    expect(message.content).toBe(`**Roam** starts <t:${READY / 1000}:R>.`);
+    expect(message.embeds).toEqual(fleetOpMessage(roam, URL).embeds);
   });
 });
 

@@ -22,12 +22,13 @@ export function esiCharacterNames(fetchImpl: typeof fetch = fetch): NameLookup {
 
 export async function esiNames(
   ids: readonly number[],
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs?: number
 ): Promise<Map<number, string>> {
   const names = new Map<number, string>();
   const unique = [...new Set(ids)].filter((id) => id > 0);
   if (unique.length === 0) return names;
-  const got = await esiGet(`${ESI_BASE}/universe/names/`, { body: unique, fetchImpl });
+  const got = await esiGet(`${ESI_BASE}/universe/names/`, { body: unique, fetchImpl, timeoutMs });
   if (got.kind !== 'ok' || !Array.isArray(got.body)) return names;
   for (const row of got.body) {
     if (isPlainRecord(row) && isFiniteNumber(row.id) && typeof row.name === 'string') {

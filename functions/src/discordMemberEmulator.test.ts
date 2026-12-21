@@ -100,6 +100,9 @@ async function op(id: string, over: Record<string, unknown> = {}) {
       audienceKey: `corp:${CORP}`,
       startsAt: MONDAY + 20 * 60_000,
       formUp: 'Efa',
+      creatorName: 'Creator Pilot',
+      bossName: 'Boss Pilot',
+      fits: [],
       takesSignUps: true,
       startedAt: null,
       endedAt: null,
@@ -291,7 +294,8 @@ emulatorSuite('Fleet Op start reminders', () => {
     await runFleetOpReminders(deps());
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${OPS_CH}/messages`);
-    expect(String(sent[0].body.content)).toContain('/fleets/op1');
+    expect(JSON.stringify(sent[0].body.embeds)).toContain('/fleets/op1');
+    expect(JSON.stringify(sent[0].body.embeds)).toContain('Boss Pilot');
   });
 });
 

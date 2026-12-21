@@ -11,7 +11,7 @@ import {
   parseZkillRefs,
   planKillFeed,
 } from './discordOfficerFeed.js';
-import { cleanName, formatIsk, postBody } from './discordFormat.js';
+import { cleanName, discordEmbed, formatIsk, postBody } from './discordFormat.js';
 
 const APP_URL = 'https://neocomdesk.com';
 const note = (id: number, text: string, timestamp = '2026-12-20T12:00:00Z') => ({
@@ -72,10 +72,32 @@ describe('applications', () => {
 });
 
 describe('claims', () => {
-  it('summarizes with a link', () => {
-    expect(claimMessage({ pilot: 'P', ship: 'Drake', amount: 30_000_000 }, 77, APP_URL)).toBe(
-      'New SRP claim: P lost Drake (30.0M ISK). Review: https://neocomdesk.com/corp/srp?claim=77'
-    );
+  const claim = { pilot: 'P', ship: 'Drake', amount: 30_000_000, system: 'Efa', hullTypeId: 24698 };
+
+  it('carries the claim on a card that links the queue', () => {
+    expect(claimMessage(claim, 77, APP_URL)).toEqual({
+      content: 'New SRP claim to review.',
+      embeds: [
+        {
+          title: 'SRP claim: Drake',
+          url: 'https://neocomdesk.com/corp/srp?claim=77',
+          color: expect.any(Number),
+          fields: [
+            { name: 'Pilot', value: 'P', inline: true },
+            { name: 'Ship', value: 'Drake', inline: true },
+            { name: 'Amount', value: '30.0M ISK', inline: true },
+            { name: 'System', value: 'Efa', inline: true },
+          ],
+          thumbnail: { url: 'https://images.evetech.net/types/24698/render?size=128' },
+        },
+      ],
+    });
+  });
+
+  it('leaves out a system it could not name and says unpriced', () => {
+    const [embed] = claimMessage({ ...claim, system: null, amount: null }, 1, APP_URL).embeds;
+    expect(embed.fields.map((f) => f.name)).toEqual(['Pilot', 'Ship', 'Amount']);
+    expect(embed.fields[2].value).toBe('unpriced');
   });
 });
 
@@ -119,5 +141,24 @@ describe('kill feed', () => {
     expect(
       lossMessage(lossSummary({ killmailId: 5, hash: 'ab12', value: 1e6 }, facts, names), APP_URL)
     ).toBe(`Loss: Pilot lost Rifter in Jita (${formatIsk(1e6)}). ${APP_URL}/?info=killmail-5-ab12`);
+  });
+});
+
+describe('discordEmbed', () => {
+  it('stays inside the Discord limits and drops empty values', () => {
+    const embed = discordEmbed({
+      title: 't'.repeat(300),
+      url: APP_URL,
+      color: 1,
+      fields: [
+        ['Empty', ''],
+        ...Array.from({ length: 30 }, (_, i): [string, string] => [`f${i}`, 'v'.repeat(2000)]),
+      ],
+    });
+    expect(embed.title).toHaveLength(256);
+    expect(embed.fields.length).toBeLessThanOrEqual(25);
+    expect(embed.fields.every((f) => f.value.length > 0 && f.value.length <= 1024)).toBe(true);
+    const total = embed.fields.reduce((n, f) => n + f.name.length + f.value.length, 256);
+    expect(total).toBeLessThanOrEqual(6000);
   });
 });
