@@ -20,6 +20,7 @@ const STATIC_ROUTES = [
   '/share/:shareId',
   '/corp-tax-book/verify/:token',
   '/corp-tax-book/remove-now/:code',
+  '/discord/link/:token',
   '/apply/:corpId',
   '/error',
 ];

@@ -32,6 +32,7 @@ export const PUBLIC_ROUTE_SUFFIXES = [
   '/src/routes/CommunityJoin.tsx',
   '/src/routes/CorpTaxBookVerify.tsx',
   '/src/routes/CorpTaxBookRemoveNow.tsx',
+  '/src/routes/DiscordLink.tsx',
   '/src/routes/ErrorProbe.tsx',
 ];
 

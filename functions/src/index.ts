@@ -30,7 +30,28 @@ import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { parseDiscordApps } from './discordApps.js';
-import { COMMAND_NAME, connectCommandHandler } from './discordCommands.js';
+import {
+  COMMAND_NAME,
+  CONNECT,
+  POST_LINK_BUTTON,
+  connectCommandHandler,
+  neocomdeskCommandHandler,
+} from './discordCommands.js';
+import {
+  LINK_BUTTON_ID,
+  linkButtonHandler,
+  postLinkButtonHandler,
+} from './discordLinkInteractions.js';
+import {
+  linkDiscordAccount,
+  listDiscordLinks,
+  listMyDiscordLinks,
+  parseDiscordLinkInput,
+  previewDiscordLink,
+  unlinkDiscordAccount,
+  type DiscordLinkDeps,
+} from './discordLinkStore.js';
+import { discordLinkKey } from './discordLinkToken.js';
 import {
   getDiscordInstall,
   listDiscordGuild,
@@ -1263,6 +1284,34 @@ corpTaxBookAction('removeDiscordInstallCallable', (request) =>
   removeDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
 );
 
+const discordLinkKeyOf = () => discordLinkKey(parseAlertsKey(ALERTS_TOKEN_KEY.value()));
+
+const discordLinkDeps = (): DiscordLinkDeps => ({
+  ...discordInstallDeps(),
+  linkKey: discordLinkKeyOf,
+  affiliations: sharedPopAffiliations,
+});
+
+corpTaxBookAction('previewDiscordLinkCallable', (request) =>
+  previewDiscordLink(discordLinkDeps(), parseDiscordLinkInput(request.data).token)
+);
+
+corpTaxBookAction('linkDiscordAccountCallable', (request) =>
+  linkDiscordAccount(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('listMyDiscordLinksCallable', (request) =>
+  listMyDiscordLinks(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('unlinkDiscordAccountCallable', (request) =>
+  unlinkDiscordAccount(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('listDiscordLinksCallable', (request) =>
+  listDiscordLinks(discordLinkDeps(), callerOf(request), parseBookCall(request.data))
+);
+
 corpTaxBookAction('saveSrpSettingsCallable', (request) =>
   saveSrpSettings(
     srpDeps(),
@@ -1729,7 +1778,7 @@ const shortLinkStore: ShortLinkStore = {
 };
 
 export const discordInteractions = onRequest(
-  { maxInstances: 10, secrets: [DISCORD_APPS] },
+  { maxInstances: 10, secrets: [DISCORD_APPS, ALERTS_TOKEN_KEY] },
   async (request, response) => {
     if (request.method !== 'POST') {
       response.set('Allow', 'POST').status(405).json({ error: 'use POST' });
@@ -1747,7 +1796,17 @@ export const discordInteractions = onRequest(
       apps,
       {
         commands: {
-          [COMMAND_NAME]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
+          [COMMAND_NAME]: neocomdeskCommandHandler({
+            [CONNECT]: connectCommandHandler(firestore(), Date.now, discordRequest, logWarn),
+            [POST_LINK_BUTTON]: postLinkButtonHandler({ db: firestore(), rest: discordRequest }),
+          }),
+        },
+        components: {
+          [LINK_BUTTON_ID]: linkButtonHandler({
+            db: firestore(),
+            now: Date.now,
+            linkKey: discordLinkKeyOf,
+          }),
         },
       },
       (err) => logError('discord interaction failed', err)

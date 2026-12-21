@@ -79,6 +79,7 @@ const OTHER_ROUTE_TITLE_KEYS: Record<string, readonly string[]> = {
   '/communities/join/:code': ['communities.join.title'],
   '/corp-tax-book/verify/:token': ['corpTaxBook.verify.title'],
   '/corp-tax-book/remove-now/:code': ['corpTaxBook.removeNow.title'],
+  '/discord/link/:token': ['discord.link.title'],
   '/apply/:corpId': ['vetting.apply.title'],
 };
 

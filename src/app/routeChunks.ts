@@ -141,6 +141,7 @@ export const loadCorpTaxBookVerify = named(
   () => import('@/routes/CorpTaxBookVerify'),
   'CorpTaxBookVerify'
 );
+export const loadDiscordLink = named(() => import('@/routes/DiscordLink'), 'DiscordLink');
 export const loadCorpTaxBookRemoveNow = named(
   () => import('@/routes/CorpTaxBookRemoveNow'),
   'CorpTaxBookRemoveNow'

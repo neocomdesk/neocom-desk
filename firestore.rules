@@ -698,7 +698,8 @@ service cloud.firestore {
     //    read only their own. Officer access needs canEdit (Director, Accountant or CEO) and
     //    the same ownerHash, so a demoted officer or a sold Character loses it.
     //  - discord/{doc}: a corporation's Discord Install. Server-only: read and written through
-    //    callables, which check the caller is a Director.
+    //    callables, which check the caller is a Director. Discord Links (top-level discordLinks)
+    //    are server-only too, with no match block.
     // The Corp Tax Book also lives under `corps/{id}` (block above); anything neither covers is closed.
     match /corps/{corporationId} {
       function isSrpCharacter() {

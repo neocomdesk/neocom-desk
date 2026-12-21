@@ -17,7 +17,12 @@ export interface Interaction {
   type: number;
   application_id: string;
   guild_id?: string;
-  member?: { permissions?: string; user?: { id?: string } };
+  channel_id?: string;
+  member?: {
+    permissions?: string;
+    nick?: string | null;
+    user?: { id?: string; username?: string; global_name?: string | null };
+  };
   user?: { id?: string };
   token?: string;
   data?: { name?: string; custom_id?: string; options?: InteractionOption[] };
@@ -48,9 +53,12 @@ export interface Answer {
 
 const unauthorized = (): Answer => ({ status: 401, body: { error: 'invalid request signature' } });
 
-const ephemeralReply = (content: string): InteractionResponse => ({
+export const ephemeralReply = (
+  content: string,
+  extra: Record<string, unknown> = {}
+): InteractionResponse => ({
   type: ResponseType.Message,
-  data: { content, flags: EPHEMERAL },
+  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...extra },
 });
 
 function findHandler(

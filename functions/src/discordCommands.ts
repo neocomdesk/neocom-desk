@@ -1,6 +1,5 @@
 import {
-  EPHEMERAL,
-  ResponseType,
+  ephemeralReply,
   type Interaction,
   type InteractionHandler,
   type InteractionResponse,
@@ -16,6 +15,8 @@ import type { DiscordApp } from './discordApps.js';
 import type { Firestore } from 'firebase-admin/firestore';
 
 export const COMMAND_NAME = 'neocomdesk';
+export const CONNECT = 'connect';
+export const POST_LINK_BUTTON = 'post-link-button';
 
 export const DISCORD_COMMANDS = [
   {
@@ -27,7 +28,7 @@ export const DISCORD_COMMANDS = [
     options: [
       {
         type: 1,
-        name: 'connect',
+        name: CONNECT,
         description: 'Connect this server to your corporation',
         options: [
           {
@@ -39,14 +40,16 @@ export const DISCORD_COMMANDS = [
           },
         ],
       },
+      {
+        type: 1,
+        name: POST_LINK_BUTTON,
+        description: 'Post the Link your character button in this channel',
+      },
     ],
   },
 ] as const;
 
-const reply = (content: string): InteractionResponse => ({
-  type: ResponseType.Message,
-  data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] } },
-});
+const reply = (content: string): InteractionResponse => ephemeralReply(content);
 
 const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, string> = {
   'bad-code': 'That code is not right. Copy it again from Neocom Desk.',
@@ -57,7 +60,7 @@ const CONNECT_REPLIES: Record<Exclude<ConnectResult['status'], 'connected'>, str
 };
 
 function codeOf(interaction: Interaction): string | undefined {
-  const sub = interaction.data?.options?.find((o) => o.name === 'connect');
+  const sub = interaction.data?.options?.find((o) => o.name === CONNECT);
   const value = sub?.options?.find((o) => o.name === 'code')?.value;
   return typeof value === 'string' ? value : undefined;
 }
@@ -94,5 +97,15 @@ export function connectCommandHandler(
       return reply('Connected. Finish setting up channels and roles in Neocom Desk.');
     }
     return reply(CONNECT_REPLIES[result.status]);
+  };
+}
+
+export function neocomdeskCommandHandler(
+  subcommands: Record<string, InteractionHandler>
+): InteractionHandler {
+  return async (interaction, app) => {
+    const name = interaction.data?.options?.[0]?.name ?? '';
+    const handler = Object.hasOwn(subcommands, name) ? subcommands[name] : undefined;
+    return handler ? handler(interaction, app) : reply('That is not available yet.');
   };
 }

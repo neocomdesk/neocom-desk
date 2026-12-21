@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Firestore } from 'firebase-admin/firestore';
-import { COMMAND_NAME, DISCORD_COMMANDS, connectCommandHandler } from './discordCommands.js';
+import {
+  COMMAND_NAME,
+  DISCORD_COMMANDS,
+  POST_LINK_BUTTON,
+  connectCommandHandler,
+  neocomdeskCommandHandler,
+} from './discordCommands.js';
 import { InteractionType, type Interaction } from './discordInteractions.js';
 import { canManageGuild } from './discordInstallStore.js';
 
@@ -67,5 +73,30 @@ describe('connect command', () => {
   it('never lets a reply ping anyone', async () => {
     const res = await handler()(interaction({ guild_id: undefined }), APP);
     expect(res.data).toMatchObject({ allowed_mentions: { parse: [] } });
+  });
+});
+
+describe('neocomdesk command', () => {
+  it('registers connect and post-link-button as subcommands', () => {
+    expect(DISCORD_COMMANDS[0].options.map((o) => o.name)).toEqual(['connect', POST_LINK_BUTTON]);
+  });
+
+  it('routes each subcommand to its handler and answers an unknown one', async () => {
+    const seen: string[] = [];
+    const routed = neocomdeskCommandHandler({
+      connect: async () => (seen.push('connect'), { type: 4 }),
+      [POST_LINK_BUTTON]: async () => (seen.push('post'), { type: 4 }),
+    });
+    await routed(interaction(), APP);
+    await routed(
+      interaction({ data: { name: COMMAND_NAME, options: [{ name: POST_LINK_BUTTON }] } }),
+      APP
+    );
+    const unknown = await routed(
+      interaction({ data: { name: COMMAND_NAME, options: [{ name: 'toString' }] } }),
+      APP
+    );
+    expect(seen).toEqual(['connect', 'post']);
+    expect(unknown.data).toMatchObject({ flags: 64 });
   });
 });
