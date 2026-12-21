@@ -7820,8 +7820,6 @@
       "bellNone": "警报，没有待处理",
       "bellDanger_other": "警报，{{count}} 条待处理，其中一条为危险",
       "heading_other": "警报，{{count}} 条新警报",
-      "headingAllRead": "警报，全部已读",
-      "markAllRead": "全部标为已读",
       "close": "关闭",
       "chipsLabel": "警报类型",
       "chip": {
@@ -7840,7 +7838,6 @@
       "eveTime": "EVE 时间 {{time}}",
       "view": "查看",
       "viewLabel": "查看 {{title}}",
-      "snooze": "延后 1 小时",
       "dismissLabel": "忽略 {{title}}",
       "dismissAllLabel": "忽略全部 {{count}} 条 {{title}} 警报",
       "dismissFire": "忽略：{{body}}",
@@ -7848,7 +7845,6 @@
       "undo": "撤销",
       "undoDismissed": "已忽略 {{title}}",
       "undoDismissedMany": "已忽略 {{title}} · {{count}} 条警报",
-      "undoMarkedRead_other": "{{count}} 条警报已标为已读",
       "undoStopped": "已为所有角色关闭 {{title}} 警报",
       "undoStoppedOne": "已关闭 {{title}} 警报",
       "showMore_other": "再显示 {{count}} 条",
@@ -7860,7 +7856,28 @@
       "emptyHint": "默认：技能队列即将结束、训练停止、新邮件。",
       "notifyMe": "管理通知设置",
       "pushOn": "此设备推送：开",
-      "pushOff": "此设备推送：关"
+      "pushOff": "此设备推送：关",
+      "markAllDone": "全部标记为完成",
+      "headingAllDone": "提醒，全部完成",
+      "snoozeHour": "暂停 1 小时",
+      "snoozeTomorrow": "暂停到明天",
+      "undoSnoozed": "已暂停：{{title}}",
+      "tabInbox": "收件箱",
+      "tabDone": "已完成",
+      "viewsLabel": "提醒视图",
+      "doneEmpty": "还没有已完成的提醒。",
+      "doneNote": "仅显示此设备上保留的近期提醒。",
+      "section": {
+        "danger": "危险",
+        "needsYou": "需要处理",
+        "info": "仅供参考"
+      },
+      "day": {
+        "today": "今天",
+        "yesterday": "昨天"
+      },
+      "undoMarkedDone_other": "已将 {{count}} 条提醒标记为完成",
+      "moreCharacters_other": "另外 {{count}} 个"
     }
   },
   "wars": {
@@ -14018,6 +14035,10 @@
             "body": "{{character}}：一张基础设施枢纽账单将于 {{due}} 到期。"
           }
         }
+      },
+      "pushTest": {
+        "title": "测试提醒",
+        "body": "应用关闭时的提醒可以送达此设备。"
       }
     }
   },
@@ -16300,7 +16321,7 @@
     "fontScaleLarge": "大",
     "fontScaleExtraLarge": "特大",
     "notifications": {
-      "hint": "“设备”会弹出通知。“警报”会在警报页面添加一行。",
+      "hint": "“设备”弹出通知；“提醒”在铃铛列表中添加一行。",
       "blockedNotice": "通知已被屏蔽。请在设备设置中开启，然后回到这里。",
       "quietTime": {
         "label": "静默时段",
@@ -16518,7 +16539,7 @@
       "feedChannelLabel": "警报列表",
       "dismissOnViewLabel": "查看时清除",
       "dismissOnViewHint": "点击“查看”也会从警报列表中移除该警报。",
-      "feedChannelHint": "警报页面上可清除的列表。在所有设备上都能使用。",
+      "feedChannelHint": "铃铛下可清除的列表，适用于所有设备。",
       "column": {
         "browser": "设备",
         "feed": "警报"
@@ -16571,7 +16592,7 @@
         "feed": "为所有角色切换{{family}}的全部警报通知"
       },
       "columnEvent": "事件",
-      "eveTypesHint": "EVE 的游戏内通知，按类型分组。默认只显示在警报页面；攻击和损失警报还会发送设备弹窗。",
+      "eveTypesHint": "EVE 的游戏内通知，按类型分组。默认只显示在警报列表中；攻击和损失警报还会发送设备弹窗。",
       "family": {
         "structures": "建筑",
         "war": "战争",
@@ -16583,12 +16604,39 @@
       },
       "columnHint": {
         "browser": "来自手机或电脑的弹窗，显示在应用之外。",
-        "feed": "警报页面上的一行，显示在应用之内。"
+        "feed": "铃铛列表中的一行，显示在应用之内。"
       },
       "walletFoldOption": {
         "contractOnly": "仅在合同提醒中显示",
         "alsoWallet": "同时发送钱包提醒"
-      }
+      },
+      "reach": {
+        "title": "你会收到什么",
+        "on": "开",
+        "off": "关",
+        "failed": "无法为此设备设置应用关闭时的提醒。",
+        "openTitle": "应用打开时",
+        "openDetail": "所有事件，每 5 分钟检查一次。",
+        "timedTitle": "关闭时：时间已知的事件",
+        "timedDetail": "技能队列、任务、提取器、燃料及其他计时。",
+        "coveredUntil": "覆盖到 {{time}}。打开应用可延长。",
+        "loginTitle": "关闭时：攻击、战争、邮件、附近",
+        "serverTitle": "关闭时：价格、社区、理赔",
+        "serverDetail": "价格提醒、社区动态、审查分享和理赔。无需登录。",
+        "openOnlyTitle": "仅在应用打开时",
+        "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击提醒仍会送达。",
+        "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
+        "quietOff": "已关闭。",
+        "quietChange": "更改",
+        "quietChangeFor": "更改免打扰时段",
+        "testTitle": "测试",
+        "testDetail": "向此设备发送一条推送。",
+        "testSent": "已发送，几秒内应会收到。",
+        "testFailed": "发送失败。请稍等一分钟后重试。",
+        "testSend": "发送测试",
+        "openOnlyDetail_other": "{{count}} 类事件：被压价、订单成交、钱包、合同等。"
+      },
+      "closedAppLegend": "即使应用已关闭也会送达。"
     },
     "dataTitle": "数据",
     "dataHint": "如果某个页面看起来已过时，请清除缓存的 EVE 数据。页面会重新从 EVE 加载，需要网络连接。",

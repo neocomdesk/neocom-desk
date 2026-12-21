@@ -8760,8 +8760,6 @@
       "heading_one": "Alertes, {{count}} nouvelle",
       "heading_many": "Alertes, {{count}} nouvelles",
       "heading_other": "Alertes, {{count}} nouvelles",
-      "headingAllRead": "Alertes, toutes lues",
-      "markAllRead": "Tout marquer comme lu",
       "close": "Fermer",
       "chipsLabel": "Types d’alertes",
       "chip": {
@@ -8782,7 +8780,6 @@
       "eveTime": "Heure EVE {{time}}",
       "view": "Voir",
       "viewLabel": "Voir {{title}}",
-      "snooze": "Reporter 1 h",
       "dismissLabel": "Ignorer {{title}}",
       "dismissAllLabel": "Ignorer les {{count}} alertes {{title}}",
       "dismissFire": "Ignorer : {{body}}",
@@ -8790,9 +8787,6 @@
       "undo": "Annuler",
       "undoDismissed": "{{title}} ignoré",
       "undoDismissedMany": "{{title}} ignoré · {{count}} alertes",
-      "undoMarkedRead_one": "{{count}} alerte marquée comme lue",
-      "undoMarkedRead_many": "{{count}} alertes marquées comme lues",
-      "undoMarkedRead_other": "{{count}} alertes marquées comme lues",
       "undoStopped": "Alertes {{title}} désactivées pour tous les personnages",
       "undoStoppedOne": "Alertes {{title}} désactivées",
       "showMore_one": "Afficher {{count}} de plus",
@@ -8806,7 +8800,32 @@
       "emptyHint": "Par défaut : fin de la file de compétences, entraînement arrêté, nouveau courrier.",
       "notifyMe": "Gérer les paramètres de notification",
       "pushOn": "Push sur cet appareil : activé",
-      "pushOff": "Push sur cet appareil : désactivé"
+      "pushOff": "Push sur cet appareil : désactivé",
+      "markAllDone": "Tout marquer comme traité",
+      "headingAllDone": "Alertes, tout est traité",
+      "snoozeHour": "Reporter d’1 heure",
+      "snoozeTomorrow": "Reporter à demain",
+      "undoSnoozed": "{{title}} reporté",
+      "tabInbox": "Boîte de réception",
+      "tabDone": "Traitées",
+      "viewsLabel": "Vues des alertes",
+      "doneEmpty": "Rien n’est encore traité.",
+      "doneNote": "Seules les alertes récentes de cet appareil.",
+      "section": {
+        "danger": "Danger",
+        "needsYou": "À traiter",
+        "info": "Pour information"
+      },
+      "day": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier"
+      },
+      "undoMarkedDone_one": "{{count}} alerte traitée",
+      "undoMarkedDone_many": "{{count}} alertes traitées",
+      "undoMarkedDone_other": "{{count}} alertes traitées",
+      "moreCharacters_one": "+{{count}} autre",
+      "moreCharacters_many": "+{{count}} autres",
+      "moreCharacters_other": "+{{count}} autres"
     }
   },
   "wars": {
@@ -15632,6 +15651,10 @@
             "body": "{{character}} : une facture de hub d'infrastructure est due {{due}}."
           }
         }
+      },
+      "pushTest": {
+        "title": "Alerte de test",
+        "body": "Les alertes application fermée parviennent à cet appareil."
       }
     }
   },
@@ -18072,7 +18095,7 @@
     "fontScaleLarge": "Grand",
     "fontScaleExtraLarge": "Très grand",
     "notifications": {
-      "hint": "Appareil affiche une fenêtre contextuelle. Alertes ajoute une ligne à la page Alertes.",
+      "hint": "Appareil affiche une fenêtre. Alertes ajoute une ligne à la liste sous la cloche.",
       "blockedNotice": "Les notifications sont bloquées. Activez-les dans les réglages de votre appareil, puis revenez ici.",
       "quietTime": {
         "label": "Heures calmes",
@@ -18326,7 +18349,7 @@
       "feedChannelLabel": "Liste d’Alertes",
       "dismissOnViewLabel": "Ignorer après Voir",
       "dismissOnViewHint": "Cliquer sur Voir retire aussi l’alerte de la liste d’Alertes.",
-      "feedChannelHint": "Une liste sur la page Alertes, où chaque alerte peut être ignorée. Fonctionne sur tous les appareils.",
+      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider. Fonctionne sur tous les appareils.",
       "column": {
         "browser": "Appareil",
         "feed": "Alertes"
@@ -18387,7 +18410,7 @@
         "feed": "Basculer toutes les notifications d’Alertes pour {{family}} pour chaque personnage"
       },
       "columnEvent": "Événement",
-      "eveTypesHint": "Les notifications en jeu d’EVE, regroupées par type. Par défaut elles ne s’affichent que sur la page Alertes ; les alertes d’attaque et de perte envoient aussi une fenêtre contextuelle de l’appareil.",
+      "eveTypesHint": "Les notifications en jeu d’EVE, regroupées par type. Par défaut elles ne s’affichent que dans la liste d’Alertes ; les alertes d’attaque et de perte envoient aussi une fenêtre contextuelle de l’appareil.",
       "family": {
         "structures": "Structures",
         "war": "Guerre",
@@ -18399,12 +18422,41 @@
       },
       "columnHint": {
         "browser": "Une fenêtre contextuelle de votre téléphone ou ordinateur, en dehors de l’application.",
-        "feed": "Une ligne sur la page Alertes, dans l’application."
+        "feed": "Une ligne dans la liste sous la cloche, dans l’application."
       },
       "walletFoldOption": {
         "contractOnly": "Afficher seulement dans l'alerte de contrat",
         "alsoWallet": "Envoyer aussi une alerte de portefeuille"
-      }
+      },
+      "reach": {
+        "title": "Ce qui vous parvient",
+        "on": "Activé",
+        "off": "Désactivé",
+        "failed": "Cet appareil n’a pas pu être configuré pour les alertes application fermée.",
+        "openTitle": "Application ouverte",
+        "openDetail": "Tous les événements, vérifiés toutes les 5 minutes.",
+        "timedTitle": "Fermée : événements à heure connue",
+        "timedDetail": "File de compétences, tâches, extracteurs, carburant et autres minuteries.",
+        "coveredUntil": "Couvert jusqu’à {{time}}. Ouvrez l’application pour prolonger.",
+        "loginTitle": "Fermée : attaques, guerre, courrier, alentours",
+        "serverTitle": "Fermée : prix, communautés, demandes",
+        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés et demandes. Sans connexion.",
+        "openOnlyTitle": "Seulement application ouverte",
+        "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
+        "quietAll": "De {{start}} à {{end}}, application fermée.",
+        "quietOff": "Désactivé.",
+        "quietChange": "Modifier",
+        "quietChangeFor": "Modifier les heures calmes",
+        "testTitle": "Tester",
+        "testDetail": "Envoie une notification à cet appareil.",
+        "testSent": "Envoyée. Elle devrait arriver dans quelques secondes.",
+        "testFailed": "Échec de l’envoi. Attendez une minute et réessayez.",
+        "testSend": "Envoyer un test",
+        "openOnlyDetail_one": "{{count}} événement : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
+        "openOnlyDetail_many": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
+        "openOnlyDetail_other": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc."
+      },
+      "closedAppLegend": "Arrive même application fermée."
     },
     "dataTitle": "Données",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",

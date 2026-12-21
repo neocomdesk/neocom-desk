@@ -47,3 +47,11 @@ export function visibleFeedEntries(
 ): NotificationFeedEntry[] {
   return entries.filter((entry) => isEntryVisible(entry, prefs));
 }
+
+export function doneFeedEntries(
+  entries: readonly NotificationFeedEntry[]
+): NotificationFeedEntry[] {
+  return entries
+    .filter((entry) => entry.dismissedAt !== undefined)
+    .sort((a, b) => (b.dismissedAt ?? 0) - (a.dismissedAt ?? 0));
+}

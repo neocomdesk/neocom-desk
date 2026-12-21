@@ -12,13 +12,15 @@ import {
 } from './alertGrant.js';
 import { defineActionGroup } from './callableRouter.js';
 import { firestore } from './firestore.js';
-import { writeDeviceRegistration } from './projectionStore.js';
+import { writeDeviceRegistration, type PushSender } from './projectionStore.js';
 import { buildDeviceRegistration, parseRegisterDeviceInput } from './registerDevice.js';
+import { sendTestPush, TestPushError } from './testPush.js';
 import type { VerifyOptions } from './verifyEveToken.js';
 
 export interface AlertsActionsDeps {
   alertGrantDeps: () => AlertGrantDeps;
   verifyOptions: VerifyOptions;
+  pushSender: () => PushSender;
 }
 
 function alertGrantHttpsError(err: unknown): never {
@@ -27,7 +29,7 @@ function alertGrantHttpsError(err: unknown): never {
   throw new HttpsError('internal', 'Alerts Grant call failed');
 }
 
-export function alertsActions({ alertGrantDeps, verifyOptions }: AlertsActionsDeps) {
+export function alertsActions({ alertGrantDeps, verifyOptions, pushSender }: AlertsActionsDeps) {
   return defineActionGroup('alerts', {
     versioned: true,
     actions: {
@@ -96,8 +98,22 @@ export function alertsActions({ alertGrantDeps, verifyOptions }: AlertsActionsDe
             registered: registration.characterIds,
             rejected,
             seenTypes,
+            testPush: true,
             ...(nearbyGrants ? { nearbyGrants, mailGrants } : {}),
           };
+        },
+      },
+      sendTestPush: {
+        auth: 'signedIn',
+        run: async ({ data, caller }) => {
+          const characterId = signedInCharacter(caller);
+          try {
+            return await sendTestPush(firestore(), pushSender(), characterId, data, Date.now());
+          } catch (err) {
+            if (err instanceof TestPushError) throw new HttpsError(err.code, err.message);
+            logError('Test push failed', { error: err instanceof Error ? err.name : 'unknown' });
+            throw new HttpsError('internal', 'Test push failed');
+          }
         },
       },
       saveAlertGrant: {

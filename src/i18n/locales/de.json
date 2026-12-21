@@ -8290,8 +8290,6 @@
       "bellDanger_other": "Benachrichtigungen, {{count}} ausstehend, davon eine Gefahr",
       "heading_one": "Benachrichtigungen, {{count}} neu",
       "heading_other": "Benachrichtigungen, {{count}} neu",
-      "headingAllRead": "Benachrichtigungen, alle gelesen",
-      "markAllRead": "Alle als gelesen markieren",
       "close": "Schließen",
       "chipsLabel": "Benachrichtigungsarten",
       "chip": {
@@ -8311,7 +8309,6 @@
       "eveTime": "EVE-Zeit {{time}}",
       "view": "Ansehen",
       "viewLabel": "{{title}} ansehen",
-      "snooze": "1 Std. zurückstellen",
       "dismissLabel": "{{title}} verwerfen",
       "dismissAllLabel": "Alle {{count}} {{title}}-Benachrichtigungen verwerfen",
       "dismissFire": "Verwerfen: {{body}}",
@@ -8319,8 +8316,6 @@
       "undo": "Rückgängig",
       "undoDismissed": "{{title}} verworfen",
       "undoDismissedMany": "{{title}} verworfen · {{count}} Benachrichtigungen",
-      "undoMarkedRead_one": "{{count}} Benachrichtigung als gelesen markiert",
-      "undoMarkedRead_other": "{{count}} Benachrichtigungen als gelesen markiert",
       "undoStopped": "{{title}}-Benachrichtigungen für alle Charaktere aus",
       "undoStoppedOne": "{{title}}-Benachrichtigungen aus",
       "showMore_one": "{{count}} weitere anzeigen",
@@ -8333,7 +8328,30 @@
       "emptyHint": "Standardmäßig: Skillwarteschlange endet, Training gestoppt, neue Mail.",
       "notifyMe": "Benachrichtigungseinstellungen verwalten",
       "pushOn": "Push auf diesem Gerät: An",
-      "pushOff": "Push auf diesem Gerät: Aus"
+      "pushOff": "Push auf diesem Gerät: Aus",
+      "markAllDone": "Alle als erledigt markieren",
+      "headingAllDone": "Benachrichtigungen, alles erledigt",
+      "snoozeHour": "1 Stunde zurückstellen",
+      "snoozeTomorrow": "Bis morgen zurückstellen",
+      "undoSnoozed": "{{title}} zurückgestellt",
+      "tabInbox": "Eingang",
+      "tabDone": "Erledigt",
+      "viewsLabel": "Ansichten",
+      "doneEmpty": "Noch nichts erledigt.",
+      "doneNote": "Nur neuere Meldungen auf diesem Gerät.",
+      "section": {
+        "danger": "Gefahr",
+        "needsYou": "Braucht dich",
+        "info": "Zur Info"
+      },
+      "day": {
+        "today": "Heute",
+        "yesterday": "Gestern"
+      },
+      "undoMarkedDone_one": "{{count}} Meldung erledigt",
+      "undoMarkedDone_other": "{{count}} Meldungen erledigt",
+      "moreCharacters_one": "+{{count}} weiterer",
+      "moreCharacters_other": "+{{count}} weitere"
     }
   },
   "wars": {
@@ -14825,6 +14843,10 @@
             "body": "{{character}}: Eine Infrastruktur-Hub-Rechnung ist {{due}} fällig."
           }
         }
+      },
+      "pushTest": {
+        "title": "Testmeldung",
+        "body": "Meldungen bei geschlossener App erreichen dieses Gerät."
       }
     }
   },
@@ -17186,7 +17208,7 @@
     "fontScaleLarge": "Groß",
     "fontScaleExtraLarge": "Sehr groß",
     "notifications": {
-      "hint": "Gerät zeigt ein Pop-up an. Liste fügt der Benachrichtigungen-Seite eine Zeile hinzu.",
+      "hint": "Gerät zeigt ein Pop-up. Meldungen fügt der Liste unter der Glocke eine Zeile hinzu.",
       "blockedNotice": "Benachrichtigungen sind blockiert. Aktivieren Sie sie in den Einstellungen Ihres Geräts und kehren Sie dann hierher zurück.",
       "quietTime": {
         "label": "Ruhezeit",
@@ -17422,7 +17444,7 @@
       "feedChannelLabel": "Benachrichtigungsliste",
       "dismissOnViewLabel": "Beim Ansehen ausblenden",
       "dismissOnViewHint": "Ein Klick auf Ansehen entfernt die Benachrichtigung auch aus der Benachrichtigungsliste.",
-      "feedChannelHint": "Eine ausblendbare Liste auf der Benachrichtigungen-Seite. Funktioniert auf jedem Gerät.",
+      "feedChannelHint": "Eine Liste unter der Glocke, die du abhaken kannst. Funktioniert auf jedem Gerät.",
       "column": {
         "browser": "Gerät",
         "feed": "Liste"
@@ -17479,7 +17501,7 @@
         "feed": "Alle Benachrichtigungen der Liste für {{family}} für jeden Charakter umschalten"
       },
       "columnEvent": "Ereignis",
-      "eveTypesHint": "EVEs Benachrichtigungen im Spiel, nach Art gruppiert. Standardmäßig erscheinen sie nur auf der Benachrichtigungen-Seite; Angriffs- und Verlustbenachrichtigungen senden auch ein Geräte-Pop-up.",
+      "eveTypesHint": "EVEs Benachrichtigungen im Spiel, nach Art gruppiert. Standardmäßig erscheinen sie nur in der Benachrichtigungsliste; Angriffs- und Verlustbenachrichtigungen senden auch ein Geräte-Pop-up.",
       "family": {
         "structures": "Strukturen",
         "war": "Krieg",
@@ -17491,12 +17513,40 @@
       },
       "columnHint": {
         "browser": "Ein Pop-up Ihres Smartphones oder Computers, außerhalb der App.",
-        "feed": "Eine Zeile auf der Benachrichtigungen-Seite, innerhalb der App."
+        "feed": "Eine Zeile in der Liste unter der Glocke, innerhalb der App."
       },
       "walletFoldOption": {
         "contractOnly": "Nur im Vertragsalarm anzeigen",
         "alsoWallet": "Zusätzlich einen Wallet-Alarm senden"
-      }
+      },
+      "reach": {
+        "title": "Was dich erreicht",
+        "on": "An",
+        "off": "Aus",
+        "failed": "Dieses Gerät konnte nicht für Meldungen bei geschlossener App eingerichtet werden.",
+        "openTitle": "Während die App offen ist",
+        "openDetail": "Alle Ereignisse, alle 5 Minuten geprüft.",
+        "timedTitle": "Geschlossen: Ereignisse mit festem Zeitpunkt",
+        "timedDetail": "Skillwarteschlange, Jobs, Extraktoren, Treibstoff und andere Timer.",
+        "coveredUntil": "Abgedeckt bis {{time}}. Zum Verlängern die App öffnen.",
+        "loginTitle": "Geschlossen: Angriffe, Krieg, Mail, Umgebung",
+        "serverTitle": "Geschlossen: Preise, Communities, Anträge",
+        "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte und Anträge. Keine Anmeldung nötig.",
+        "openOnlyTitle": "Nur bei offener App",
+        "quietAttacks": "{{start}} bis {{end}} bei geschlossener App. Angriffe kommen trotzdem durch.",
+        "quietAll": "{{start}} bis {{end}} bei geschlossener App.",
+        "quietOff": "Aus.",
+        "quietChange": "Ändern",
+        "quietChangeFor": "Ruhezeit ändern",
+        "testTitle": "Testen",
+        "testDetail": "Sendet eine Push-Meldung an dieses Gerät.",
+        "testSent": "Gesendet. Sie sollte in wenigen Sekunden ankommen.",
+        "testFailed": "Senden fehlgeschlagen. Warte eine Minute und versuche es erneut.",
+        "testSend": "Test senden",
+        "openOnlyDetail_one": "{{count}} Ereignis: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
+        "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr."
+      },
+      "closedAppLegend": "Kommt auch bei geschlossener App an."
     },
     "dataTitle": "Daten",
     "dataHint": "Leeren Sie zwischengespeicherte EVE-Daten, wenn eine Seite veraltet aussieht. Seiten laden sie erneut von EVE, wofür eine Verbindung nötig ist.",

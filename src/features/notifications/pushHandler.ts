@@ -282,7 +282,23 @@ async function present(env: PushEnv, payload: PushPayload, now: number): Promise
   }
 }
 
+function isTestPush(rawText: string | null): boolean {
+  try {
+    return (JSON.parse(rawText ?? '') as { data?: { test?: unknown } })?.data?.test === '1';
+  } catch {
+    return false;
+  }
+}
+
 export async function handlePush(env: PushEnv, rawText: string | null, now: number): Promise<void> {
+  if (isTestPush(rawText)) {
+    await env.showNotification(
+      i18n.t('notifications.fired.pushTest.title'),
+      fallbackNotificationOptions(i18n.t('notifications.fired.pushTest.body'))
+    );
+    return;
+  }
+
   const payload = parsePushPayload(rawText);
 
   if (payload === null) {

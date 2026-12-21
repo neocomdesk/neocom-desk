@@ -7820,8 +7820,6 @@
       "bellNone": "アラート、待機中なし",
       "bellDanger_other": "アラート、{{count}}件待機中、うち1件は危険",
       "heading_other": "アラート、新着{{count}}件",
-      "headingAllRead": "アラート、すべて既読",
-      "markAllRead": "すべて既読にする",
       "close": "閉じる",
       "chipsLabel": "アラートの種類",
       "chip": {
@@ -7840,7 +7838,6 @@
       "eveTime": "EVE時刻 {{time}}",
       "view": "表示",
       "viewLabel": "{{title}}を表示",
-      "snooze": "1時間スヌーズ",
       "dismissLabel": "{{title}}を閉じる",
       "dismissAllLabel": "{{title}}のアラート{{count}}件をすべて閉じる",
       "dismissFire": "閉じる: {{body}}",
@@ -7848,7 +7845,6 @@
       "undo": "元に戻す",
       "undoDismissed": "{{title}}を閉じました",
       "undoDismissedMany": "{{title}}を閉じました · アラート{{count}}件",
-      "undoMarkedRead_other": "アラート{{count}}件を既読にしました",
       "undoStopped": "全キャラクターの{{title}}アラートをオフにしました",
       "undoStoppedOne": "{{title}}アラートをオフにしました",
       "showMore_other": "さらに{{count}}件を表示",
@@ -7860,7 +7856,28 @@
       "emptyHint": "デフォルト: スキルキューの終了、トレーニング停止、新着メール。",
       "notifyMe": "通知設定を管理",
       "pushOn": "この端末のプッシュ通知: オン",
-      "pushOff": "この端末のプッシュ通知: オフ"
+      "pushOff": "この端末のプッシュ通知: オフ",
+      "markAllDone": "すべて完了にする",
+      "headingAllDone": "アラート、すべて完了",
+      "snoozeHour": "1時間スヌーズ",
+      "snoozeTomorrow": "明日までスヌーズ",
+      "undoSnoozed": "{{title}}をスヌーズしました",
+      "tabInbox": "受信",
+      "tabDone": "完了",
+      "viewsLabel": "アラートの表示",
+      "doneEmpty": "完了したものはまだありません。",
+      "doneNote": "この端末に残っている最近のアラートのみです。",
+      "section": {
+        "danger": "危険",
+        "needsYou": "対応が必要",
+        "info": "お知らせ"
+      },
+      "day": {
+        "today": "今日",
+        "yesterday": "昨日"
+      },
+      "undoMarkedDone_other": "{{count}}件のアラートを完了にしました",
+      "moreCharacters_other": "他{{count}}人"
     }
   },
   "wars": {
@@ -14018,6 +14035,10 @@
             "body": "{{character}}：インフラストラクチャハブの請求書の支払期限は{{due}}です。"
           }
         }
+      },
+      "pushTest": {
+        "title": "テスト通知",
+        "body": "アプリを閉じていてもこの端末に通知が届きます。"
       }
     }
   },
@@ -16300,7 +16321,7 @@
     "fontScaleLarge": "大",
     "fontScaleExtraLarge": "特大",
     "notifications": {
-      "hint": "「デバイス」はポップアップを表示します。「アラート」はアラートページに行を追加します。",
+      "hint": "「端末」はポップアップを表示し、「アラート」はベルの一覧に行を追加します。",
       "blockedNotice": "通知がブロックされています。デバイスの設定でオンにしてから、ここに戻ってください。",
       "quietTime": {
         "label": "静音時間",
@@ -16518,7 +16539,7 @@
       "feedChannelLabel": "アラート一覧",
       "dismissOnViewLabel": "表示時に消去",
       "dismissOnViewHint": "「表示」をクリックすると、アラート一覧からもそのアラートを削除します。",
-      "feedChannelHint": "アラートページの、消去できる一覧です。どのデバイスでも使えます。",
+      "feedChannelHint": "ベルの中の消せる一覧です。どの端末でも使えます。",
       "column": {
         "browser": "デバイス",
         "feed": "アラート"
@@ -16571,7 +16592,7 @@
         "feed": "すべてのキャラクターの{{family}}のアラート通知をまとめて切り替え"
       },
       "columnEvent": "イベント",
-      "eveTypesHint": "EVEのゲーム内通知を種類別にまとめたものです。デフォルトではアラートページにのみ表示され、攻撃と損失のアラートはデバイスのポップアップも送ります。",
+      "eveTypesHint": "EVEのゲーム内通知を種類別にまとめたものです。デフォルトではアラート一覧にのみ表示され、攻撃と損失のアラートはデバイスのポップアップも送ります。",
       "family": {
         "structures": "ストラクチャ",
         "war": "戦争",
@@ -16583,12 +16604,39 @@
       },
       "columnHint": {
         "browser": "アプリの外に表示される、スマートフォンまたはコンピューターからのポップアップです。",
-        "feed": "アプリ内のアラートページにある行です。"
+        "feed": "アプリ内のベルの一覧にある行です。"
       },
       "walletFoldOption": {
         "contractOnly": "コントラクトのアラートにのみ表示",
         "alsoWallet": "ウォレットのアラートも送る"
-      }
+      },
+      "reach": {
+        "title": "届く通知",
+        "on": "オン",
+        "off": "オフ",
+        "failed": "この端末ではアプリを閉じた状態の通知を設定できませんでした。",
+        "openTitle": "アプリを開いている間",
+        "openDetail": "すべてのイベントを5分ごとに確認します。",
+        "timedTitle": "閉じている間：時刻が決まっているもの",
+        "timedDetail": "スキルキュー、ジョブ、抽出機、燃料などのタイマー。",
+        "coveredUntil": "{{time}}まで対象です。延長するにはアプリを開いてください。",
+        "loginTitle": "閉じている間：攻撃、戦争、メール、周辺",
+        "serverTitle": "閉じている間：価格、コミュニティ、申請",
+        "serverDetail": "価格アラート、コミュニティの更新、審査の共有、申請。ログイン不要です。",
+        "openOnlyTitle": "アプリを開いている間のみ",
+        "quietAttacks": "アプリを閉じている間は{{start}}〜{{end}}。攻撃は届きます。",
+        "quietAll": "アプリを閉じている間は{{start}}〜{{end}}。",
+        "quietOff": "オフ。",
+        "quietChange": "変更",
+        "quietChangeFor": "おやすみ時間を変更",
+        "testTitle": "テスト",
+        "testDetail": "この端末にプッシュ通知を1件送ります。",
+        "testSent": "送信しました。数秒で届きます。",
+        "testFailed": "送信できませんでした。1分ほど待ってもう一度お試しください。",
+        "testSend": "テスト送信",
+        "openOnlyDetail_other": "{{count}}件のイベント：値下げ競合、約定、ウォレット、契約など。"
+      },
+      "closedAppLegend": "アプリを閉じていても届きます。"
     },
     "dataTitle": "データ",
     "dataHint": "ページの表示が古く見える場合は、キャッシュしたEVEデータを消去してください。ページはEVEから再読み込みするため、接続が必要です。",

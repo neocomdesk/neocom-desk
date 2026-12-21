@@ -473,7 +473,11 @@ function alertGrantDeps(): AlertGrantDeps {
   };
 }
 
-const alertsGroup = alertsActions({ alertGrantDeps, verifyOptions });
+const alertsGroup = alertsActions({
+  alertGrantDeps,
+  verifyOptions,
+  pushSender: () => getMessaging(),
+});
 export const alertsCall = onCall<unknown>(
   { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY] },
   routed(alertsGroup)
