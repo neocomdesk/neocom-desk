@@ -20,6 +20,7 @@ const HEADER_KEYS = [
   'startedAt',
   'endedAt',
   'reimbursement',
+  'discordSkip',
 ] as const;
 
 export type FleetHeader = Pick<FleetOp, (typeof HEADER_KEYS)[number]>;
@@ -62,6 +63,7 @@ export function headerOf(op: FleetHeader): FleetHeader {
   return {
     ...(Object.fromEntries(HEADER_KEYS.map((key) => [key, op[key]])) as FleetHeader),
     reimbursement: op.reimbursement ?? null,
+    discordSkip: op.discordSkip === true,
   };
 }
 

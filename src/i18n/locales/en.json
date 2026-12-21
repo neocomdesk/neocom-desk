@@ -25872,6 +25872,8 @@
       "takeSignUpsHint": "Before the op: who plans to come.",
       "waitlist": "Open a waitlist",
       "waitlistHint": "While the op is live: pilots x-up for an invite.",
+      "discordPost": "Post to Discord",
+      "discordPostHint": "If your corporation set up a Discord channel for Fleet Ops, this op is posted there once.",
       "limit": "Pilot limit",
       "limitNote": "1 to {{max}}. Sign-ups past this join the waitlist.",
       "trackTitle": "Start tracking",

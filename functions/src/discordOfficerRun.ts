@@ -13,8 +13,12 @@ import {
   planKillFeed,
   type CorpApplication,
 } from './discordOfficerFeed.js';
-import { postOnce, readFeedInstall, type OfficerPostDeps } from './discordOfficerPost.js';
-import { DISCORD_GUILDS } from './discordInstallTypes.js';
+import {
+  installedCorporationIds,
+  postOnce,
+  readFeedInstall,
+  type OfficerPostDeps,
+} from './discordOfficerPost.js';
 import type { OfficerClaimPost } from './srpStore.js';
 
 export const DISCORD_KILL_FEED = 'discordKillFeed';
@@ -162,14 +166,7 @@ export interface KillFeedSummary {
 export async function runKillFeed(deps: OfficerRunDeps): Promise<KillFeedSummary> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const guilds = await deps.db.collection(DISCORD_GUILDS).get();
-  const corporationIds = [
-    ...new Set(
-      guilds.docs
-        .map((doc) => doc.data().corporationId)
-        .filter((id): id is number => isFiniteNumber(id))
-    ),
-  ];
+  const corporationIds = await installedCorporationIds(deps.db);
   const start = corporationIds.length
     ? Math.floor(deps.now() / ROTATION_MS) % corporationIds.length
     : 0;
