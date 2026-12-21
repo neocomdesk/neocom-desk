@@ -4,7 +4,10 @@ import {
   fleetOpStartKey,
   fleetOpStartMessage,
   rsvpComponents,
+  type FleetOpFacts,
 } from './discordPostMessages.js';
+import { esiNames } from './esiNames.js';
+import { srpSettingsRef } from './srpStore.js';
 import { forEachInstall, resolveFeedTarget } from './discordInstallStore.js';
 import { postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
 import type { FleetOpHeader } from './fleetModel.js';
@@ -17,7 +20,8 @@ export const FLEET_START_MIN_LEAD_MS = 5 * MINUTE_MS;
 export type FleetOpDiscordPost = (
   opId: string,
   header: FleetOpHeader,
-  creatorCorporationId: number | null
+  creatorCorporationId: number | null,
+  bossName?: string
 ) => Promise<void>;
 
 export function postableCorporation(
@@ -32,29 +36,53 @@ export function postableCorporation(
   return header.audience.kind === 'alliance' ? creatorCorporationId : null;
 }
 
-const fleetOpFacts = (
+type PostedOp = Pick<FleetOpHeader, 'name' | 'type' | 'startsAt' | 'formUp' | 'fits'>;
+
+async function fleetOpFacts(
+  deps: DiscordFeedDeps,
+  corporationId: number,
   opId: string,
-  op: Pick<FleetOpHeader, 'name' | 'type' | 'startsAt' | 'formUp'>
-) => ({ opId, name: op.name, type: op.type, startsAt: op.startsAt, formUp: op.formUp });
+  op: PostedOp,
+  bossName: string
+): Promise<FleetOpFacts> {
+  const typeIds = [...new Set(op.fits.map((fit) => fit.shipTypeId))];
+  const [names, settings] = await Promise.all([
+    esiNames(typeIds, deps.fetchImpl),
+    srpSettingsRef(deps.db, corporationId).get(),
+  ]);
+  return {
+    opId,
+    name: op.name,
+    type: op.type,
+    startsAt: op.startsAt,
+    formUp: op.formUp,
+    bossName,
+    hulls: typeIds.flatMap((id) => names.get(id) ?? []),
+    hullTypeId: typeIds[0] ?? null,
+    srp: settings.data()?.enabled === true,
+  };
+}
 
 export async function postFleetOpToDiscord(
   deps: DiscordFeedDeps,
   opId: string,
   header: FleetOpHeader,
-  creatorCorporationId: number | null
+  creatorCorporationId: number | null,
+  bossName = ''
 ): Promise<void> {
   const corporationId = postableCorporation(header, creatorCorporationId);
   if (corporationId === null) return;
   const target = await resolveFeedTarget(deps, corporationId, 'fleetOps');
   if (!target) return;
-  await postOnce(
-    deps,
-    target,
-    'fleetOps',
-    fleetOpKey(opId),
-    fleetOpMessage(fleetOpFacts(opId, header), target.appUrl),
-    header.takesSignUps ? { components: rsvpComponents(opId) } : {}
+  if (await wasPosted(deps, corporationId, fleetOpKey(opId))) return;
+  const { content, embeds } = fleetOpMessage(
+    await fleetOpFacts(deps, corporationId, opId, header, bossName),
+    target.appUrl
   );
+  await postOnce(deps, target, 'fleetOps', fleetOpKey(opId), content, {
+    embeds,
+    ...(header.takesSignUps ? { components: rsvpComponents(opId) } : {}),
+  });
 }
 
 export async function runFleetOpReminders(
@@ -75,13 +103,14 @@ export async function runFleetOpReminders(
       );
       for (const op of due) {
         if (!(await wasPosted(deps, corporationId, fleetOpKey(op.id)))) continue;
-        const outcome = await postOnce(
-          deps,
-          target,
-          'fleetOps',
-          fleetOpStartKey(op.id),
-          fleetOpStartMessage(fleetOpFacts(op.id, op), target.appUrl)
+        if (await wasPosted(deps, corporationId, fleetOpStartKey(op.id))) continue;
+        const { content, embeds } = fleetOpStartMessage(
+          await fleetOpFacts(deps, corporationId, op.id, op, op.bossName),
+          target.appUrl
         );
+        const outcome = await postOnce(deps, target, 'fleetOps', fleetOpStartKey(op.id), content, {
+          embeds,
+        });
         if (outcome === 'sent') reminded++;
       }
     }

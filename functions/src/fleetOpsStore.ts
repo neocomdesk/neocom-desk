@@ -147,7 +147,8 @@ async function announceToDiscord(
   deps: FleetDeps,
   characterId: number,
   opId: string,
-  header: FleetOpHeader
+  header: FleetOpHeader,
+  bossName: string
 ): Promise<void> {
   if (!deps.discordPost) return;
   try {
@@ -155,7 +156,7 @@ async function announceToDiscord(
       header.audience.kind === 'alliance'
         ? ((await deps.affiliations([characterId])).get(characterId)?.corporationId ?? null)
         : null;
-    await deps.discordPost(opId, header, creatorCorporationId);
+    await deps.discordPost(opId, header, creatorCorporationId, bossName);
   } catch (err) {
     deps.log?.('Fleet Op Discord post failed', {
       error: err instanceof Error ? err.name : 'unknown',
@@ -243,7 +244,7 @@ export async function publishFleetOp(
     return { updatedAt: stamp, closed: isClosed };
   });
   if (closed) await clearList(deps.db, ref, 'waitlist');
-  await announceToDiscord(deps, viewer.characterId, opId, header);
+  await announceToDiscord(deps, viewer.characterId, opId, header, names(header.bossId));
   return { updatedAt, headerStamp: updatedAt };
 }
 

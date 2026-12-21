@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { FeedTarget } from './discordInstallStore.js';
+import type { DiscordPostExtra } from './discordFormat.js';
 import type { DiscordFeed } from './discordInstallModel.js';
 import { sendMessage, type DiscordBot } from './discordRest.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
@@ -59,7 +60,7 @@ export async function postOnce(
   feed: DiscordFeed,
   key: string,
   content: string,
-  extra: { components?: unknown[] } = {}
+  extra: DiscordPostExtra = {}
 ): Promise<PostOutcome> {
   const corporationId = target.install.corporationId;
   try {

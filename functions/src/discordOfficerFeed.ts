@@ -1,6 +1,13 @@
 import { isFiniteNumber, isPlainRecord } from './guards.js';
 import type { EsiNotification } from './eveNotificationSelection.js';
-import { cleanName, formatIsk } from './discordFormat.js';
+import {
+  cleanName,
+  discordEmbed,
+  EMBED_COLORS,
+  formatIsk,
+  typeImage,
+  type DiscordMessage,
+} from './discordFormat.js';
 
 export const CORP_APPLICATION_TYPE = 'CorpAppNewMsg';
 export const KILL_FEED_PER_RUN = 5;
@@ -20,10 +27,33 @@ export interface ClaimSummary {
   pilot: string;
   ship: string;
   amount: number | null;
+  system: string | null;
+  hullTypeId: number;
 }
 
-export function claimMessage(claim: ClaimSummary, killmailId: number, appUrl: string): string {
-  return `New SRP claim: ${cleanName(claim.pilot) || 'a pilot'} lost ${cleanName(claim.ship)} (${formatIsk(claim.amount)}). Review: ${appUrl}/corp/srp?claim=${killmailId}`;
+export function claimMessage(
+  claim: ClaimSummary,
+  killmailId: number,
+  appUrl: string
+): DiscordMessage {
+  const ship = cleanName(claim.ship) || 'a ship';
+  return {
+    content: 'New SRP claim to review.',
+    embeds: [
+      discordEmbed({
+        title: `SRP claim: ${ship}`,
+        url: `${appUrl}/corp/srp?claim=${killmailId}`,
+        color: EMBED_COLORS.srp,
+        fields: [
+          ['Pilot', cleanName(claim.pilot) || 'a pilot'],
+          ['Ship', ship],
+          ['Amount', formatIsk(claim.amount)],
+          ['System', cleanName(claim.system ?? '')],
+        ],
+        thumbnail: typeImage(claim.hullTypeId, 'render'),
+      }),
+    ],
+  };
 }
 
 export interface LossSummary extends ZkillRef {

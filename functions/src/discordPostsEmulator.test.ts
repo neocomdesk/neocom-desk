@@ -15,7 +15,13 @@ const OPS_CH = '800000000000000004';
 const T0 = Date.parse('2026-12-20T12:00:00Z');
 const iso = (ms: number) => new Date(ms).toISOString();
 
-let sent: { path: string; content: string; mentions: unknown; components?: unknown }[] = [];
+let sent: {
+  path: string;
+  content: string;
+  mentions: unknown;
+  components?: unknown;
+  body: string;
+}[] = [];
 
 const deps = (): DiscordFeedDeps => ({
   db,
@@ -25,7 +31,13 @@ const deps = (): DiscordFeedDeps => ({
   log: () => undefined,
   rest: async (_app, _method, path, body) => {
     const b = body as { content: string; allowed_mentions: unknown; components?: unknown };
-    sent.push({ path, content: b.content, mentions: b.allowed_mentions, components: b.components });
+    sent.push({
+      path,
+      content: b.content,
+      mentions: b.allowed_mentions,
+      components: b.components,
+      body: JSON.stringify(body),
+    });
     return {};
   },
 });
@@ -106,17 +118,18 @@ emulatorSuite('moon pop posts', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${POPS_CH}/messages`);
     expect(sent[0].mentions).toEqual({ parse: [] });
-    expect(sent[0].content).toContain('Efa IV - Moon 2');
-    expect(sent[0].content).not.toContain('Bitumens');
-    expect(sent[0].content).not.toMatch(/ISK|9000000000/i);
+    expect(sent[0].body).toContain('Efa IV - Moon 2');
+    expect(sent[0].body).not.toContain('Bitumens');
+    expect(sent[0].body).not.toMatch(/ISK|9000000000|types\/45490/i);
   });
 
   it('lists ore names and their Jita value when the Install turns popOre on', async () => {
     await install(true, { pops: POPS_CH });
     await extraction('x1');
     await runPopPosts(popDeps());
-    expect(sent[0].content).toContain('Ore: Bitumens');
-    expect(sent[0].content).toContain('Estimated ore value: 500K ISK (Jita sell)');
+    expect(sent[0].body).toContain('"value":"Bitumens"');
+    expect(sent[0].body).toContain('500K ISK (Jita sell)');
+    expect(sent[0].body).toContain('types/45490/icon');
   });
 
   it('leaves the value out, rather than understating it, when one ore has no price', async () => {
@@ -128,8 +141,8 @@ emulatorSuite('moon pop posts', () => {
       ],
     });
     await runPopPosts(popDeps());
-    expect(sent[0].content).toContain('Ore: Bitumens');
-    expect(sent[0].content).not.toMatch(/ISK/);
+    expect(sent[0].body).toContain('"value":"Bitumens, Bitumens"');
+    expect(sent[0].body).not.toMatch(/ISK/);
   });
 
   it('skips pops not yet ready, long past, cancelled or owned by another corporation', async () => {
@@ -180,8 +193,38 @@ emulatorSuite('Fleet Op posts', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${OPS_CH}/messages`);
     expect(sent[0].mentions).toEqual({ parse: [] });
-    expect(sent[0].content).toContain('https://neocomdesk.com/fleets/op1');
+    expect(sent[0].body).toContain('"url":"https://neocomdesk.com/fleets/op1"');
+    expect(sent[0].content).not.toContain('http');
     expect(JSON.stringify(sent[0].components)).toContain('rsvp:op1:coming');
+  });
+
+  it('names the FC, the hulls and whether the corporation runs SRP', async () => {
+    await install(false, { fleetOps: OPS_CH });
+    await db
+      .collection('corps')
+      .doc(String(CORP))
+      .collection('srp')
+      .doc('settings')
+      .set({ enabled: true });
+    const fit = {
+      id: 'f',
+      name: 'F',
+      shipTypeId: 621,
+      role: 'dps' as const,
+      wanted: null,
+      eft: '',
+    };
+    await postFleetOpToDiscord(
+      { ...deps(), fetchImpl },
+      'op4',
+      header({ fits: [fit, { ...fit, id: 'g' }] }),
+      null,
+      'Boss Pilot'
+    );
+    expect(sent[0].body).toContain('"name":"FC","value":"Boss Pilot"');
+    expect(sent[0].body).toContain('"name":"Fits","value":"Bitumens"');
+    expect(sent[0].body).toContain('"name":"SRP","value":"Yes"');
+    expect(sent[0].body).toContain('types/621/render');
   });
 
   it('adds no RSVP buttons to an op that takes no sign-ups', async () => {

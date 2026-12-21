@@ -327,6 +327,7 @@ export interface OfficerClaimPost {
   pilotName: string;
   hullTypeId: number;
   amount: number | null;
+  solarSystemId?: number;
 }
 
 export interface SrpFileDeps extends SrpDeps, Omit<ClaimPushDeps, 'db' | 'now'> {
@@ -582,6 +583,7 @@ export async function fileSrpClaim(
       pilotName: member.characterName,
       hullTypeId,
       amount,
+      solarSystemId: km.solarSystemId,
     })
     .catch((err: unknown) =>
       deps.log?.('officer feed claim post failed', {

@@ -67,7 +67,11 @@ async function popOreFacts(
     ),
     jitaSellValue(oreLines, fetchImpl),
   ]);
-  return { names: listed.flatMap((l) => found.get(l.typeId) ?? []), valueIsk };
+  return {
+    names: listed.flatMap((l) => found.get(l.typeId) ?? []),
+    valueIsk,
+    typeId: listed[0].typeId,
+  };
 }
 
 export async function corporationPops(
@@ -105,7 +109,7 @@ async function postCorporationPops(
     if (moon === null) continue;
     posted++;
     const ore = install.features.popOre ? await popOreFacts(x.oreLines ?? [], fetchImpl) : null;
-    const content = popMessage(
+    const { content, embeds } = popMessage(
       {
         moon,
         autoFractureAt: Date.parse(x.naturalDecayTime),
@@ -113,7 +117,7 @@ async function postCorporationPops(
       },
       target.appUrl
     );
-    await postOnce(deps, target, 'pops', popKey(x.id), content);
+    await postOnce(deps, target, 'pops', popKey(x.id), content, { embeds });
   }
 }
 

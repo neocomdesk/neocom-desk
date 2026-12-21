@@ -25,7 +25,10 @@ const OFFICER_CH = '800000000000000001';
 const KILLS_CH = '800000000000000002';
 const T0 = Date.parse('2026-12-20T12:00:00Z');
 
-let sent: { path: string; body: { content: string; allowed_mentions: unknown } }[] = [];
+let sent: {
+  path: string;
+  body: { content: string; allowed_mentions: unknown; embeds?: unknown };
+}[] = [];
 let failWith: DiscordApiError | Error | null = null;
 const logs: string[] = [];
 
@@ -180,8 +183,9 @@ emulatorSuite('officer feed events', () => {
     await postClaimToOfficers(deps({ fetchImpl }), CORP, claim);
     await postClaimToOfficers(deps({ fetchImpl }), CORP, claim);
     expect(sent).toHaveLength(1);
-    expect(sent[0].body.content).toContain('Rifter');
-    expect(sent[0].body.content).toContain('/corp/srp?claim=77');
+    expect(JSON.stringify(sent[0].body)).toContain('Rifter');
+    expect(JSON.stringify(sent[0].body)).toContain('/corp/srp?claim=77');
+    expect(sent[0].body.content).not.toContain('http');
   });
 
   it('baselines the loss feed, then posts only newer losses of this corporation once', async () => {

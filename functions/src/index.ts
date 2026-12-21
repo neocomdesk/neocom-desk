@@ -1458,8 +1458,8 @@ const releaseFleetGrant = (characterId: number) =>
 const fleetGroup = fleetActions({
   verifyToken: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
   releaseGrant: releaseFleetGrant,
-  discordPost: (opId, header, creatorCorporationId) =>
-    postFleetOpToDiscord(discordFeedDeps(), opId, header, creatorCorporationId),
+  discordPost: (opId, header, creatorCorporationId, bossName) =>
+    postFleetOpToDiscord(discordFeedDeps(), opId, header, creatorCorporationId, bossName),
 });
 export const fleetCall = onCall<unknown>(
   { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS] },

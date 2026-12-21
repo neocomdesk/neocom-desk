@@ -1,6 +1,6 @@
 import { isPlainRecord } from './guards.js';
 import type { DiscordApp } from './discordApps.js';
-import { postBody } from './discordFormat.js';
+import { postBody, type DiscordPostExtra } from './discordFormat.js';
 import { sleep as defaultSleep } from './sleep.js';
 
 export const DISCORD_API = 'https://discord.com/api/v10';
@@ -110,7 +110,7 @@ export async function sendMessage(
   app: DiscordApp,
   channelId: string,
   content: string,
-  extra: { components?: unknown[] } = {}
+  extra: DiscordPostExtra = {}
 ): Promise<SendOutcome> {
   try {
     await deps.rest(app, 'POST', `/channels/${channelId}/messages`, {
