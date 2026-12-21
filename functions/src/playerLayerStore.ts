@@ -65,9 +65,13 @@ export async function playerCharacterIds(
 ): Promise<number[]> {
   const unique = [...new Set(characterIds)];
   if (unique.length === 0) return [];
-  const linkSnaps = await db.getAll(
-    ...unique.map((id) => db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(id)))
-  );
+  const linkSnaps = (
+    await Promise.all(
+      chunk(unique, GET_ALL_BATCH).map((part) =>
+        db.getAll(...part.map((id) => db.collection(PLAYER_CHARACTERS_COLLECTION).doc(String(id))))
+      )
+    )
+  ).flat();
   const playerIds = [
     ...new Set(
       linkSnaps.flatMap((snap) => {
@@ -76,9 +80,13 @@ export async function playerCharacterIds(
       })
     ),
   ];
-  const players = playerIds.length
-    ? await db.getAll(...playerIds.map((id) => db.collection(PLAYERS_COLLECTION).doc(id)))
-    : [];
+  const players = (
+    await Promise.all(
+      chunk(playerIds, GET_ALL_BATCH).map((part) =>
+        db.getAll(...part.map((id) => db.collection(PLAYERS_COLLECTION).doc(id)))
+      )
+    )
+  ).flat();
   return [
     ...new Set([
       ...unique,

@@ -71,6 +71,7 @@ export async function postOnce(
       throw err;
     }
     const sent = await sendMessage(deps, target.app, target.channelId, content, extra);
+    if (sent !== 'sent') deps.log('Discord feed post not sent', { corporationId, feed, sent });
     if (sent === 'channel-gone') {
       await ref.update({ state: 'channel-gone' });
       await countFailure(deps, corporationId, feed);

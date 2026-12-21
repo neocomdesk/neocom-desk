@@ -29,9 +29,16 @@ type ScheduleLog = (message: string, data: Record<string, unknown>) => void;
 
 export async function runDiscordSchedule(
   deps: DiscordFeedDeps,
-  options: { hourly: boolean; info: ScheduleLog; error: ScheduleLog }
+  options: {
+    hourly: boolean;
+    info: ScheduleLog;
+    error: ScheduleLog;
+    jobs?: readonly DiscordJob[];
+    hourlyJobs?: readonly DiscordJob[];
+  }
 ): Promise<void> {
-  const jobs = options.hourly ? [...DISCORD_JOBS, ...HOURLY_DISCORD_JOBS] : DISCORD_JOBS;
+  const every = options.jobs ?? DISCORD_JOBS;
+  const jobs = options.hourly ? [...every, ...(options.hourlyJobs ?? HOURLY_DISCORD_JOBS)] : every;
   for (const job of jobs) {
     try {
       options.info(`${job.name} finished`, { ...(await job.run(deps)) });

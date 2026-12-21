@@ -98,25 +98,19 @@ export interface FeedTarget extends InstallTarget {
 
 type TargetDeps = Pick<DiscordBot, 'apps' | 'log'>;
 
-function installTarget(deps: TargetDeps, install: DiscordInstall): InstallTarget | null {
-  const app = botFor(deps.apps, install);
-  if (!app) {
-    deps.log('Discord: no bot for the Install application', {
-      corporationId: install.corporationId,
-    });
-    return null;
-  }
-  return { install, app, appUrl: appUrlOf(app) };
+function installTarget(apps: readonly DiscordApp[], install: DiscordInstall): InstallTarget | null {
+  const app = botFor(apps, install);
+  return app && { install, app, appUrl: appUrlOf(app) };
 }
 
 function feedTarget(
-  deps: TargetDeps,
+  apps: readonly DiscordApp[],
   install: DiscordInstall,
   feed: DiscordFeed
 ): FeedTarget | null {
   const channelId = install.channels?.[feed];
   if (!channelId) return null;
-  const target = installTarget(deps, install);
+  const target = installTarget(apps, install);
   return target && { ...target, channelId };
 }
 
@@ -127,7 +121,10 @@ export async function resolveFeedTarget(
 ): Promise<FeedTarget | null> {
   try {
     const install = await installOfCorporation(deps.db, corporationId);
-    return install && feedTarget(deps, install, feed);
+    if (!install?.channels?.[feed]) return null;
+    const target = feedTarget(deps.apps, install, feed);
+    if (!target) deps.log('Discord: no bot for the Install application', { corporationId });
+    return target;
   } catch (err) {
     deps.log('Discord: Install could not be read', {
       corporationId,
@@ -160,8 +157,8 @@ export async function forEachInstall(
       const install = await installOfCorporation(deps.db, corporationId);
       if (!install) continue;
       const target = options.feed
-        ? feedTarget(deps, install, options.feed)
-        : installTarget(deps, install);
+        ? feedTarget(deps.apps, install, options.feed)
+        : installTarget(deps.apps, install);
       if (!target) continue;
       installs++;
       await run(target as FeedTarget);

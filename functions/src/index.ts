@@ -29,7 +29,7 @@ import {
 import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
-import { parseDiscordApps } from './discordApps.js';
+import { DEFAULT_APP_URL, parseDiscordApps } from './discordApps.js';
 import { discordInteractionHandlers } from './discordCommands.js';
 import {
   linkDiscordAccount,
@@ -1818,7 +1818,7 @@ export const shortStartLink = onRequest(
           })
         ),
         Date.now(),
-        process.env.APP_URL ?? 'https://neocomdesk.com'
+        process.env.APP_URL ?? DEFAULT_APP_URL
       );
       if (result.headers) response.set(result.headers);
       response.status(result.status).json(result.body);

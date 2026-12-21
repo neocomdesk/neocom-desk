@@ -222,6 +222,25 @@ emulatorSuite('Discord Link (emulator)', () => {
     expect(JSON.stringify(calls[0]!.body)).toContain(`"custom_id":"${LINK_BUTTON_ID}"`);
   });
 
+  it('says it cannot post when Discord refuses the channel, and fails on anything else', async () => {
+    await seed();
+    const post = postLinkButtonHandler(deps());
+    const command: Interaction = {
+      type: InteractionType.Command,
+      application_id: APP.id,
+      guild_id: GUILD,
+      channel_id: CHANNEL,
+      member: { permissions: '32', user: { id: USER } },
+      data: { name: 'neocomdesk', options: [{ name: POST_LINK_BUTTON }] },
+    };
+    failPath = /^POST \/channels\//;
+    failStatus = 403;
+    const refused = await (await post(command, APP)).followUp!();
+    expect(String(refused.data?.content)).toContain('cannot post in this channel');
+    failStatus = 500;
+    await expect((await post(command, APP)).followUp!()).rejects.toThrow();
+  });
+
   it('gives the corp role when a proven alt is in the corporation, and stores no alt', async () => {
     await seed();
     const result = await link(MAIN, await tokenFor());

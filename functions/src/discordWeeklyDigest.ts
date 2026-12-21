@@ -6,7 +6,7 @@ import { forEachInstall, linksOfGuild } from './discordInstallStore.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import { DISCORD_POSTS, postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { digestKey, digestMessage, type DigestFacts } from './discordPostMessages.js';
-import { parseStructureAlertKey } from './discordStructureFeed.js';
+import { parseStructureAlertKey, type StructureAlertKind } from './discordStructureFeed.js';
 import { esiGet, ESI_BASE } from './esiClient.js';
 import { corporationOps, opEndedAt } from './fleetOpsDocs.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
@@ -16,7 +16,7 @@ import { DAY_MS, utcDay } from './timeConstants.js';
 export const DIGEST_UTC_DAY = 1;
 const WEEK_MS = 7 * DAY_MS;
 const ACCOUNT_READS_AT_ONCE = 20;
-const FUEL_KINDS: ReadonlySet<string> = new Set(['fuelLow', 'fuelOut']);
+const FUEL_KINDS: ReadonlySet<StructureAlertKind> = new Set(['fuelLow', 'fuelOut']);
 
 export const weekStartOf = (now: number): string =>
   utcDay(now - ((new Date(now).getUTCDay() + 6) % 7) * DAY_MS);
