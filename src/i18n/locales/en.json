@@ -17938,7 +17938,7 @@
       "loadFailed": "Couldn't load the Discord connection",
       "connect": {
         "title": "Connect a Discord server",
-        "body": "Post officer alerts, structure and moon pop news, fleet ops and kills to your corporation's Discord server, and give pilots their roles when they link their EVE character.",
+        "body": "Post officer alerts, structure and moon pop news, fleet ops and losses to your corporation's Discord server, and give pilots their roles when they link their EVE character.",
         "needs": "You need the Director role here and Manage Server in that Discord server.",
         "start": "Start connecting",
         "startFailed": "Couldn't start connecting. Try again."
@@ -17983,7 +17983,7 @@
         "title": "Getting members linked",
         "intro": "Members don't link automatically.",
         "orderTitle": "Raise the bot's role",
-        "order": "Server Settings › Roles, above your members' roles. It may not rename the owner.",
+        "order": "Server Settings › Roles, above your members' roles. It can never rename the server owner.",
         "postTitle": "Post the link button",
         "post": "Run <cmd>/neocomdesk post-link-button</cmd> in a public channel and pin it. Needs Manage Server.",
         "announceTitle": "Tell your members",
@@ -17995,14 +17995,14 @@
         "structures": "Structures",
         "pops": "Moon pops",
         "fleetOps": "Fleet Ops",
-        "kills": "Kills and losses"
+        "kills": "Losses"
       },
       "feedHints": {
         "officer": "New applications, SRP Claims and leavers. Posts only link into the app; nothing is decided in Discord.",
         "structures": "Fuel and structure alerts relayed from officers' Alerts, and timer reminders.",
         "pops": "The moon pop schedule for your refineries.",
         "fleetOps": "Fleet Ops for the corporation or alliance, when they're published.",
-        "kills": "Kills and losses, with File SRP on losses."
+        "kills": "Your corporation's losses, each linked to its killmail."
       },
       "roleNames": {
         "corpMember": "Corp member",

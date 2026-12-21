@@ -3,8 +3,8 @@ import {
   applicantMessage,
   applicationKey,
   claimMessage,
-  killMessage,
-  killSummary,
+  lossMessage,
+  lossSummary,
   killmailFacts,
   newApplications,
   parseCorpApplication,
@@ -106,7 +106,7 @@ describe('kill feed', () => {
     expect(parseZkillRefs([{ a: 1 }])).toBeNull();
     expect(parseZkillRefs([])).toEqual([]);
   });
-  it('labels losses and offers File SRP only on them', () => {
+  it('names the loss and links the killmail window in the app', () => {
     const facts = killmailFacts({
       victim: { character_id: 1, corporation_id: 98000001, ship_type_id: 587 },
       solar_system_id: 30000142,
@@ -116,11 +116,8 @@ describe('kill feed', () => {
       [587, 'Rifter'],
       [30000142, 'Jita'],
     ]);
-    const loss = killSummary(5, 98000001, facts, 1e6, names);
-    expect(loss.side).toBe('loss');
-    expect(killMessage(loss, APP_URL)).toContain('File SRP: https://neocomdesk.com/corp/srp');
-    const kill = killSummary(5, 98000002, facts, 1e6, names);
-    expect(kill.side).toBe('kill');
-    expect(killMessage(kill, APP_URL)).not.toContain('File SRP');
+    expect(
+      lossMessage(lossSummary({ killmailId: 5, hash: 'ab12', value: 1e6 }, facts, names), APP_URL)
+    ).toBe(`Loss: Pilot lost Rifter in Jita (${formatIsk(1e6)}). ${APP_URL}/?info=killmail-5-ab12`);
   });
 });

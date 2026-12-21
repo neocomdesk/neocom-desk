@@ -146,15 +146,17 @@ emulatorSuite('officer feed events', () => {
   const fetchImpl = (async (url: string | URL | Request) => {
     const u = String(url);
     if (u.includes('universe/names')) return Response.json(NAMES);
-    if (u.includes('zkillboard.com/api/corporationID')) {
+    if (u.includes('zkillboard.com/api/losses/corporationID')) {
       return Response.json([
+        { killmail_id: 40, zkb: { hash: 'd', totalValue: 5e6 } },
         { killmail_id: 30, zkb: { hash: 'c', totalValue: 5e6 } },
         { killmail_id: 20, zkb: { hash: 'b', totalValue: 5e6 } },
       ]);
     }
     if (u.includes('/killmails/')) {
+      const corporationId = u.includes('/killmails/40/') ? CORP + 1 : CORP;
       return Response.json({
-        victim: { character_id: 91000001, corporation_id: CORP, ship_type_id: 587 },
+        victim: { character_id: 91000001, corporation_id: corporationId, ship_type_id: 587 },
         solar_system_id: 1,
       });
     }
@@ -182,13 +184,13 @@ emulatorSuite('officer feed events', () => {
     expect(sent[0].body.content).toContain('/corp/srp?claim=77');
   });
 
-  it('baselines the kill feed, then posts only newer kills once', async () => {
+  it('baselines the loss feed, then posts only newer losses of this corporation once', async () => {
     await install({ kills: KILLS_CH });
     await runKillFeed(deps({ fetchImpl }));
     expect(sent).toHaveLength(0);
     expect(
       (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.lastKillmailId
-    ).toBe(30);
+    ).toBe(40);
     await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).set({ lastKillmailId: 20 });
     await runKillFeed(deps({ fetchImpl }));
     await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).set({ lastKillmailId: 20 });
@@ -196,7 +198,10 @@ emulatorSuite('officer feed events', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${KILLS_CH}/messages`);
     expect(sent[0].body.content).toContain('Loss:');
-    expect(sent[0].body.content).toContain('File SRP');
+    expect(sent[0].body.content).toContain('?info=killmail-30-c');
+    expect(
+      (await db.collection(DISCORD_KILL_FEED).doc(String(CORP)).get()).data()?.lastKillmailId
+    ).toBe(40);
   });
 
   it('keeps going after one corporation breaks', async () => {

@@ -7,8 +7,8 @@ import {
   claimKey,
   claimMessage,
   killKey,
-  killMessage,
-  killSummary,
+  lossMessage,
+  lossSummary,
   killmailFacts,
   parseZkillRefs,
   planKillFeed,
@@ -24,7 +24,7 @@ import { sleep as defaultSleep } from './sleep.js';
 import type { OfficerClaimPost } from './srpStore.js';
 
 export const DISCORD_KILL_FEED = 'discordKillFeed';
-export const ZKILL_CORP_API = 'https://zkillboard.com/api/corporationID';
+export const ZKILL_LOSSES_API = 'https://zkillboard.com/api/losses/corporationID';
 const ZKILL_GAP_MS = 1_100;
 const ZKILL_TIMEOUT_MS = 15_000;
 const KILL_FEED_CORPS_PER_RUN = 25;
@@ -77,7 +77,7 @@ export async function postApplicationsToOfficers(
 
 async function fetchZkillRefs(corporationId: number, fetchImpl: typeof fetch) {
   try {
-    const res = await fetchImpl(`${ZKILL_CORP_API}/${corporationId}/`, {
+    const res = await fetchImpl(`${ZKILL_LOSSES_API}/${corporationId}/`, {
       headers: { 'User-Agent': ESI_USER_AGENT, Accept: 'application/json' },
       signal: AbortSignal.timeout(ZKILL_TIMEOUT_MS),
     });
@@ -121,19 +121,23 @@ async function feedOneCorporation(
       deps.log('Discord kill feed: killmail read failed', { corporationId });
       break;
     }
+    if (facts.victimCorporationId !== corporationId) {
+      advanced = ref.killmailId;
+      continue;
+    }
     const names = await esiNames(
       [facts.victimCharacterId, facts.shipTypeId, facts.systemId].filter(
         (id): id is number => id !== null
       ),
       fetchImpl
     );
-    const summary = killSummary(ref.killmailId, corporationId, facts, ref.value, names);
+    const summary = lossSummary(ref, facts, names);
     const outcome = await postOnce(
       deps,
       target,
       'kills',
       killKey(ref.killmailId),
-      killMessage(summary, target.appUrl)
+      lossMessage(summary, target.appUrl)
     );
     if (outcome === 'failed') break;
     advanced = ref.killmailId;
