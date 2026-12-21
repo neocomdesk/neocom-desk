@@ -15,6 +15,7 @@ import {
   threatVerdict,
   THREAT_WINDOW_DAYS,
 } from '@/engine/pilotList/threatVerdict';
+import { parseStartLink } from '@/engine/survey/startLink';
 import { parseSurveyScan } from '@/engine/survey/parseScan';
 import { parseStopRefs } from '@/engine/route/stopRef';
 import { TRADE_HUBS } from '@/market/hubs';
@@ -96,6 +97,7 @@ const card = (title, lines, extra = {}) => ({
   description: lines.filter(Boolean).join('\n'),
   ...extra,
 });
+const taxLine = (name, pct) => name && typeof pct === 'number' && `Tax: ${clip(name, 40)}, ${pct}%`;
 const hubFor = (id) => TRADE_HUBS.find((hub) => hub.id === id) ?? TRADE_HUBS[0];
 const topNames = (names) => [...new Set(names)].slice(0, 3).join(', ');
 const override = (doc, prefill) => (doc === undefined ? null : doc === null ? prefill : doc);
@@ -327,11 +329,11 @@ async function systemName(src, id) {
 }
 
 async function surveyCard(src, shareId, payload) {
-  const read = (sub, keep) => src.newest(`shares/${shareId}/${sub}`, keep).catch(() => undefined);
+  const base = `shares/${shareId}`;
   const [tax, info, scan] = await Promise.all([
-    read('surveyTax'),
-    read('surveyInfo'),
-    read('surveyScans', (doc) => doc.text),
+    src.newest(`${base}/surveyTax`).catch(() => undefined),
+    src.newest(`${base}/surveyInfo`).catch(() => undefined),
+    src.latest(`${base}/surveyScans`, (doc) => doc.cleared || rocksOf(doc.text)).catch(() => null),
   ]);
   const rate = override(tax, payload?.prefill?.tax);
   const placeId = override(info, { locationId: payload?.prefill?.location?.id })?.locationId;
@@ -351,17 +353,13 @@ async function surveyCard(src, shareId, payload) {
   ]);
 }
 
-const taxLine = (name, pct) => name && typeof pct === 'number' && `Tax: ${clip(name, 40)}, ${pct}%`;
-
-async function surveyStartCard(src, query) {
-  const placeId = parsePositiveInt(query.get('placeId'));
-  const payeeId = parsePositiveInt(query.get('payeeId'));
-  const rate = query.get('rate')?.trim() ? Number(query.get('rate')) : NaN;
+async function surveyStartCard(src, search) {
+  const { place, payee, rate } = parseStartLink(search);
   const [system, names] = await Promise.all([
-    placeId ? systemName(src, placeId).catch(() => null) : null,
-    src.names([payeeId]).catch(() => new Map()),
+    place?.id ? systemName(src, place.id).catch(() => null) : null,
+    src.names([payee?.id]).catch(() => new Map()),
   ]);
-  const tax = rate >= 0 && rate <= 100 && taxLine(names.get(payeeId) ?? query.get('payee'), rate);
+  const tax = rate !== null && taxLine(names.get(payee?.id) ?? payee?.name, rate);
   if (!system && !tax) return null;
   return card('Start a mining survey', [system && `System: ${system}`, tax]);
 }
@@ -391,7 +389,7 @@ async function shareCard(src, shareId) {
   if (type === 'dscan') return dscanCard(payload);
   if (type === 'survey') return surveyCard(src, shareId, payload);
   if (type === 'survey-start') {
-    return surveyStartCard(src, new URLSearchParams(payload?.search ?? ''));
+    return surveyStartCard(src, payload?.search ?? '');
   }
   if (type === 'fitting') {
     const fit = parseFittingSharePayload(payload);
@@ -473,7 +471,7 @@ export function dataCard(url, src, now) {
   const killmail = KILLMAIL.exec(q.get('info') ?? '');
   if (killmail) return () => killmailCard(src, killmail[1], killmail[2]);
 
-  if (path === '/survey' && q.size > 0) return () => surveyStartCard(src, q);
+  if (path === '/survey' && q.size > 0) return () => surveyStartCard(src, url.search);
 
   const fleet = FLEET_PATH.exec(path);
   if (fleet) return () => fleetCard(src, fleet[1]);

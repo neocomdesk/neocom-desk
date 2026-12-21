@@ -268,24 +268,30 @@ describe('data cards', () => {
     expect(meta(html, 'og:description')).toBe('Tax: Sample Industries, 10%');
   });
 
-  it('names the ores of the latest scan without an ordered query', async () => {
-    const scan = (text, at) => ({
-      fields: { text: { stringValue: text }, createdAt: { timestampValue: at } },
-    });
-    const fetchFn = survey({
-      surveyTax: {},
-      surveyInfo: {},
-      surveyScans: {
-        documents: [
-          scan('', '2026-12-21T11:00:00Z'),
-          scan('Scordite\t5,000\t750 m3\t50 km', '2026-12-21T10:00:00Z'),
-          scan('Veldspar\t12,345\t1,234 m3\t45 km', '2026-12-21T09:00:00Z'),
-        ],
-      },
-    });
+  const scan = (fields) => ({
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([k, v]) => [
+        k,
+        typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v },
+      ])
+    ),
+  });
+  const scanned = (documents) =>
+    survey({ surveyTax: {}, surveyInfo: {}, surveyScans: { documents } });
+  const veldspar = scan({ text: 'Veldspar\t12,345\t1,234 m3\t45 km' });
+  const scordite = scan({ text: 'Scordite\t5,000\t750 m3\t50 km' });
+
+  it('names the ores of the last scan, read oldest first', async () => {
+    const fetchFn = scanned([veldspar, scordite, scan({ text: '' })]);
     const html = await (await get('/s/abc234', fetchFn)).text();
     expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
-    expect(fetchFn.mock.calls.map(([url]) => String(url)).join()).not.toContain('orderBy');
+    expect(fetchFn.mock.calls.map(([url]) => String(url)).join()).not.toContain('createdAt,');
+  });
+
+  it('names no ore once the field is cleared', async () => {
+    const fetchFn = scanned([veldspar, scan({ text: '', cleared: true })]);
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey');
   });
 
   it('describes a survey setup link and its short form', async () => {
