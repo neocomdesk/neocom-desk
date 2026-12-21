@@ -3,7 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button, Checkbox, Disclosure, InfoTooltip, NeedsConnection, Panel } from '@/components/ui';
-import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
+import { gripHitAreaClassName, touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
 import { plainTextActionClassName } from '@/components/ui/plainTextActionClassName';
 import { beginEveLogin } from '@/app/loginFlow';
 import { useGrantedScopes } from '@/app/useGrantedScopes';
@@ -28,6 +29,35 @@ const UNLOCKS_TOOLTIP: Partial<Record<ScopeGroup, string>> = {
   militaryCampaigns: 'settings.permissions.unlocks.militaryCampaigns',
   factionWarfare: 'settings.permissions.unlocks.factionWarfare',
 };
+
+const HEADLINE_ROLES = ['Director', 'Accountant', 'Station_Manager', 'Factory_Manager'];
+
+function RolesNote({ roles }: { roles: readonly string[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const headline = HEADLINE_ROLES.filter((role) => roles.includes(role));
+  const rest = roles.filter((role) => !headline.includes(role));
+  const shown = open || headline.length === 0 ? roles : headline;
+  const hidden = open || headline.length === 0 ? 0 : rest.length;
+  return (
+    <div className="text-text-dim">
+      {t('settings.permissions.corpRoles', { roles: shown.map(corpRoleLabel).join(', ') })}
+      {hidden > 0 && (
+        <>
+          {' '}
+          <button
+            type="button"
+            aria-expanded={open}
+            className={cx(plainTextActionClassName(), gripHitAreaClassName)}
+            onClick={() => setOpen(true)}
+          >
+            {t('settings.permissions.corpRolesMore', { count: hidden })}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 
 function useFlaggedGroups(): ReadonlySet<ScopeGroup> {
   const [params] = useSearchParams();
@@ -72,12 +102,12 @@ export function PermissionsPanel() {
     return isPermissionGranted(group, granted) ? 'granted' : 'missing';
   }
 
-  function corpNote(): string | null {
-    if (corp.state === 'not-granted') return t('settings.permissions.corpRolesUnknown');
+  function corpNote() {
+    if (corp.state === 'not-granted') {
+      return <div className="text-text-dim">{t('settings.permissions.corpRolesUnknown')}</div>;
+    }
     if (corp.roles.length === 0) return null;
-    return t('settings.permissions.corpRoles', {
-      roles: corp.roles.map(corpRoleLabel).join(', '),
-    });
+    return <RolesNote roles={corp.roles} />;
   }
 
   const missing = SCOPE_GROUPS.filter((group) => statusOf(group) === 'missing');
@@ -125,7 +155,7 @@ export function PermissionsPanel() {
             )}
           </div>
           <div className="text-text-dim">{t(PERMISSIONS[group].captionKey)}</div>
-          {note && <div className="text-text-dim">{note}</div>}
+          {note}
           {marks.dismissed.includes(group) && (
             <div className="text-text-dim">
               {t('settings.permissions.notAsked')}{' '}
@@ -178,7 +208,7 @@ export function PermissionsPanel() {
         )}
         {writes.length > 0 &&
           (headed ? (
-            <section aria-label={t('permissions.writeSection')} className="space-y-1 pt-2">
+            <section aria-label={t('permissions.writeSection')} className="space-y-1 pt-8">
               <h3 className="text-sm font-semibold text-text">{t('permissions.writeSection')}</h3>
               <p className="text-xs text-text-dim">{t('permissions.writeSectionHint')}</p>
               <ul className="grid text-xs xl:grid-cols-2 xl:gap-x-8">{writes.map(renderRow)}</ul>

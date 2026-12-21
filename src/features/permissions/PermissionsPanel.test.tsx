@@ -296,6 +296,21 @@ describe('PermissionsPanel — the Corporation row', () => {
     expect(within(row('Corporation')).getByText('Granted')).toBeInTheDocument();
   });
 
+  it('lists the headline roles and folds the rest behind "and N more"', async () => {
+    mockedGrantedScopes.mockReturnValue(ALL_CORP_SCOPES);
+    mockedLoadRoles.mockResolvedValue(
+      rolesResolvingTo(['Director', 'Accountant', 'Hangar_Take_1', 'Hangar_Take_2'])
+    );
+    renderPanel();
+    const corpRow = row('Corporation');
+    await waitFor(() =>
+      expect(within(corpRow).getByText(/Roles: Director, Accountant/)).toBeVisible()
+    );
+    expect(within(corpRow).queryByText(/Hangar Take 1/)).not.toBeInTheDocument();
+    await userEvent.click(within(corpRow).getByRole('button', { name: 'and 2 more' }));
+    expect(within(corpRow).getByText(/Hangar Take 1, Hangar Take 2/)).toBeVisible();
+  });
+
   it('roles-without-grant: names the roles held and offers Grant', async () => {
     mockedGrantedScopes.mockReturnValue([ROLES_SCOPE]);
     mockedLoadRoles.mockResolvedValue(rolesResolvingTo(['Junior_Accountant']));

@@ -17794,6 +17794,7 @@
       "selectNone": "Select none",
       "grantSelected": "Grant selected ({{count}})",
       "corpRoles": "Roles: {{roles}}",
+      "corpRolesMore": "and {{count}} more",
       "corpRolesUnknown": "Corporation roles show once granted.",
       "notAsked": "Not asked for on other pages.",
       "askAgain": "Ask again",
