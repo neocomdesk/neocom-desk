@@ -1077,7 +1077,6 @@
       "owned": "Possédé",
       "toBuy": "À acheter",
       "toBuyPartial": "À acheter (objets avec prix uniquement)",
-      "ownedScope": "Stock possédé compté : {{scope}}.",
       "ownedLoading": "Chargement de ce que vous possédez.",
       "ownedUnavailable": "Le stock possédé nécessite un personnage connecté avec l'autorisation Possessions.",
       "copyMultibuy": "Copier le multibuy",

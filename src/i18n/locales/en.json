@@ -1042,7 +1042,6 @@
       "owned": "Owned",
       "toBuy": "To buy",
       "toBuyPartial": "To buy (priced items only)",
-      "ownedScope": "Owned counted at: {{scope}}.",
       "ownedLoading": "Loading what you own.",
       "ownedUnavailable": "Owned stock needs a logged-in character with the Assets permission.",
       "copyMultibuy": "Copy multibuy",
@@ -15760,7 +15759,6 @@
         "selectNone": "None",
         "unknown": "Unknown location",
         "none": "no systems",
-        "prefix": "Systems:",
         "count_one": "{{count}} system",
         "count_other": "{{count}} systems"
       },

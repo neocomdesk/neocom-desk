@@ -14,10 +14,9 @@ interface Props {
   selection: SystemPick;
   onChange: (next: 'all' | number[]) => void;
   disabled?: boolean;
-  prefix?: string;
 }
 
-export function OwnedSystemPicker({ systems, selection, onChange, disabled, prefix }: Props) {
+export function OwnedSystemPicker({ systems, selection, onChange, disabled }: Props) {
   const { t } = useTranslation();
   const groups = useMemo<MultiSelectGroup<number>[]>(() => {
     const byRegion = new Map<string, MultiSelectGroup<number>['options'][number][]>();
@@ -46,12 +45,7 @@ export function OwnedSystemPicker({ systems, selection, onChange, disabled, pref
       size="sm"
       disabled={disabled}
       label={t('market.appraisal.ownedSystems.label')}
-      triggerLabel={prefix ?? scope}
-      summary={prefix === undefined ? undefined : scope}
-      triggerAriaLabel={t('common.checkboxSelect.labelled', {
-        label: t('market.appraisal.ownedSystems.label'),
-        value: scope,
-      })}
+      triggerLabel={scope}
       groups={groups}
       selected={selected}
       onToggle={(id) => toggle([id])}

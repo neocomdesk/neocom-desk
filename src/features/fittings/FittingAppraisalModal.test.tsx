@@ -102,7 +102,7 @@ describe('FittingAppraisalModal owned stock', () => {
     expect(dialog.getByText('To buy').nextSibling).toHaveTextContent('1,000');
     expect(dialog.getByRole('columnheader', { name: 'Owned' })).toBeInTheDocument();
     expect(dialog.queryByRole('columnheader', { name: 'Need' })).not.toBeInTheDocument();
-    expect(dialog.getByText(/Owned counted at: /)).toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: /Systems for owned stock/ })).toBeInTheDocument();
   });
 
   it('shows the reason line and no extra columns without the assets permission', async () => {
@@ -136,7 +136,9 @@ describe('FittingAppraisalModal owned stock', () => {
     );
     const dialog = within(await screen.findByRole('dialog'));
     expect(await dialog.findByText('To buy (priced items only)')).toBeInTheDocument();
-    expect(dialog.getByText(/Owned counted at: any location/)).toBeInTheDocument();
+    expect(
+      dialog.getByRole('button', { name: 'Systems for owned stock: any location' })
+    ).toBeInTheDocument();
   });
 });
 

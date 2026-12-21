@@ -265,7 +265,6 @@ export function FittingAppraisalModal({ open, onClose, price }: Props) {
               </Select>
               {owned && (
                 <OwnedSystemPicker
-                  prefix={t('market.appraisal.ownedSystems.prefix')}
                   systems={systems}
                   selection={selection}
                   onChange={(next) => void setOwnedPref({ ...ownedPref, systems: next })}
@@ -298,17 +297,15 @@ export function FittingAppraisalModal({ open, onClose, price }: Props) {
             <span className="tabular-nums">{isk(toBuy)}</span>
           </div>
         )}
-        {(!canShowOwned || counting) && (
+        {(!canShowOwned || counting) && !owned && (
           <p className="text-xs text-text-dim">
-            {owned
-              ? t('fittings.appraisal.ownedScope', { scope: scopeName })
-              : t(
-                  !canShowOwned
-                    ? 'fittings.appraisal.ownedUnavailable'
-                    : failed
-                      ? 'fittings.appraisal.ownedFailed'
-                      : 'fittings.appraisal.ownedLoading'
-                )}
+            {t(
+              !canShowOwned
+                ? 'fittings.appraisal.ownedUnavailable'
+                : failed
+                  ? 'fittings.appraisal.ownedFailed'
+                  : 'fittings.appraisal.ownedLoading'
+            )}
           </p>
         )}
         {unpriced > 0 && (

@@ -1007,7 +1007,6 @@
       "owned": "所持",
       "toBuy": "購入分",
       "toBuyPartial": "購入分（価格のあるアイテムのみ）",
-      "ownedScope": "所持数の集計範囲：{{scope}}。",
       "ownedLoading": "所持品を読み込み中です。",
       "ownedUnavailable": "所持数の表示には、資産の権限を持つログイン済みのキャラクターが必要です。",
       "copyMultibuy": "マルチバイをコピー",

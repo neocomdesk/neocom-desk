@@ -114,9 +114,15 @@ export function ownedScopeLabel(
   t: Translate
 ): string {
   if (pick === 'all') return t('market.appraisal.minusOwnedEverywhere');
-  if (pick.size === 1) return systemLabel([...pick][0], systems, t);
-  const count =
-    systems.length === 0 ? pick.size : systems.filter((system) => pick.has(system.id)).length;
+  const listed = systems.filter((system) => pick.has(system.id));
+  if (listed.length === 1) return systemLabel(listed[0].id, systems, t);
+  const [only] = pick;
+  if (listed.length === 0 && pick.size === 1) {
+    const hub = TRADE_HUBS.find((candidate) => candidate.systemId === only);
+    if (hub) return hub.systemName;
+    if (systems.length === 0) return systemLabel(only, systems, t);
+  }
+  const count = systems.length === 0 ? pick.size : listed.length;
   return count === 0
     ? t('market.appraisal.ownedSystems.none')
     : t('market.appraisal.ownedSystems.count', { count });

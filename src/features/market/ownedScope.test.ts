@@ -85,6 +85,23 @@ describe('an old pick of a place that holds nothing now', () => {
   });
 });
 
+describe('ownedScopeLabel', () => {
+  const t = (key: string) => key;
+  const systems = [{ id: 2187, name: 'Amarr', regionName: 'Domain' }];
+
+  it('names the one listed system when an emptied one is also picked', () => {
+    expect(ownedScopeLabel(new Set([jita.systemId, 2187]), systems, t)).toBe('Amarr');
+  });
+
+  it('still names a lone hub that holds nothing', () => {
+    expect(ownedScopeLabel(new Set([jita.systemId]), systems, t)).toBe('Jita');
+  });
+
+  it('says none for an old place that holds nothing', () => {
+    expect(ownedScopeLabel(new Set([-1]), systems, t)).toBe('market.appraisal.ownedSystems.none');
+  });
+});
+
 describe('toggleIds', () => {
   const available = [1, 2, 3];
 
