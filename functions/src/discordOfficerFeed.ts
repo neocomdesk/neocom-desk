@@ -60,11 +60,29 @@ export interface LossSummary extends ZkillRef {
   pilot: string;
   ship: string;
   system: string;
+  shipTypeId: number | null;
 }
 
-export function lossMessage(loss: LossSummary, appUrl: string): string {
+export function lossMessage(loss: LossSummary, appUrl: string): DiscordMessage {
   const pilot = cleanName(loss.pilot) || 'Unknown';
-  return `Loss: ${pilot} lost ${cleanName(loss.ship)} in ${cleanName(loss.system)} (${formatIsk(loss.value)}). ${appUrl}/?info=killmail-${loss.killmailId}-${loss.hash}`;
+  const ship = cleanName(loss.ship) || 'a ship';
+  return {
+    content: `Loss: ${pilot} lost ${ship}.`,
+    embeds: [
+      discordEmbed({
+        title: `Loss: ${ship}`,
+        url: `${appUrl}/?info=killmail-${loss.killmailId}-${loss.hash}`,
+        color: EMBED_COLORS.loss,
+        fields: [
+          ['Pilot', pilot],
+          ['Ship', ship],
+          ['System', cleanName(loss.system)],
+          ['Value', formatIsk(loss.value)],
+        ],
+        thumbnail: loss.shipTypeId === null ? null : typeImage(loss.shipTypeId, 'render'),
+      }),
+    ],
+  };
 }
 
 export interface CorpApplication {
@@ -167,6 +185,7 @@ export function lossSummary(
     ...ref,
     pilot: (pilotId !== null ? names.get(pilotId) : undefined) ?? 'Unknown',
     ship: (facts.shipTypeId !== null ? names.get(facts.shipTypeId) : undefined) ?? 'a ship',
-    system: (facts.systemId !== null ? names.get(facts.systemId) : undefined) ?? 'space',
+    system: (facts.systemId !== null ? names.get(facts.systemId) : undefined) ?? '',
+    shipTypeId: facts.shipTypeId,
   };
 }

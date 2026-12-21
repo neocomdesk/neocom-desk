@@ -1,7 +1,7 @@
 export const NO_MENTIONS = { parse: [] as string[] };
 const NAME_MAX = 60;
 
-export const EMBED_COLORS = { fleetOp: 0x57c7f4, srp: 0xe0a84e, pop: 0x7fbf6a };
+export const EMBED_COLORS = { fleetOp: 0x57c7f4, srp: 0xe0a84e, pop: 0x7fbf6a, loss: 0xf0454b };
 const EMBED_TITLE_MAX = 256;
 const EMBED_FIELD_MAX = 1024;
 const EMBED_FIELDS_MAX = 25;

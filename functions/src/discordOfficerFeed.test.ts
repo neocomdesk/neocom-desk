@@ -138,9 +138,19 @@ describe('kill feed', () => {
       [587, 'Rifter'],
       [30000142, 'Jita'],
     ]);
-    expect(
-      lossMessage(lossSummary({ killmailId: 5, hash: 'ab12', value: 1e6 }, facts, names), APP_URL)
-    ).toBe(`Loss: Pilot lost Rifter in Jita (${formatIsk(1e6)}). ${APP_URL}/?info=killmail-5-ab12`);
+    const message = lossMessage(
+      lossSummary({ killmailId: 5, hash: 'ab12', value: 1e6 }, facts, names),
+      APP_URL
+    );
+    expect(message.content).toBe('Loss: Pilot lost Rifter.');
+    expect(message.embeds[0].url).toBe(`${APP_URL}/?info=killmail-5-ab12`);
+    expect(message.embeds[0].fields.map((f) => f.value)).toEqual([
+      'Pilot',
+      'Rifter',
+      'Jita',
+      formatIsk(1e6),
+    ]);
+    expect(message.embeds[0].thumbnail?.url).toContain('types/587/render');
   });
 });
 
