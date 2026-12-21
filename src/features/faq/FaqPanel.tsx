@@ -31,9 +31,12 @@ import {
 } from './whatWeStore';
 
 const LINK = inlineLinkClassName;
-const DISCORD_COMMAND_KEYS = ['tax', 'srp', 'pops', 'ops'].map(
-  (command) => `settings.faq.a.discord.${command}`
-);
+const DISCORD_COMMAND_KEYS = [
+  'settings.faq.a.discord.tax',
+  'settings.faq.a.discord.srp',
+  'settings.faq.a.discord.pops',
+  'settings.faq.a.discord.ops',
+] as const;
 
 const TRAIN_SKILLS_PATHS = [
   'settings.faq.a.trainSkillsQueue',

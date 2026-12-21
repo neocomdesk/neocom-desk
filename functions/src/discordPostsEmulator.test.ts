@@ -30,13 +30,12 @@ const deps = (): DiscordFeedDeps => ({
   },
 });
 
-let jitaSell: number | null = 500;
+const JITA_SELL = 500;
 
 const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
   if (u.includes('fuzzwork')) {
-    if (jitaSell === null) return new Response('no', { status: 503 });
-    return Response.json({ '45490': { sell: { min: jitaSell, orderCount: 3 } } });
+    return Response.json({ '45490': { sell: { min: JITA_SELL, orderCount: 3 } } });
   }
   if (u.endsWith('/latest/')) return Response.json({ release: 'r1' });
   if (u.includes('/mapMoons/')) {
@@ -92,7 +91,6 @@ async function extraction(id: string, over: Record<string, unknown> = {}) {
 beforeEach(async () => {
   await clearEmulator();
   sent = [];
-  jitaSell = 500;
   await db.collection('corps').doc(String(CORP)).set({ active: true });
 });
 afterAll(clearEmulator);
@@ -121,10 +119,14 @@ emulatorSuite('moon pop posts', () => {
     expect(sent[0].content).toContain('Estimated ore value: 500K ISK (Jita sell)');
   });
 
-  it('leaves the value out, rather than understating it, when a price is missing', async () => {
+  it('leaves the value out, rather than understating it, when one ore has no price', async () => {
     await install(true, { pops: POPS_CH });
-    await extraction('x1');
-    jitaSell = null;
+    await extraction('x1', {
+      oreLines: [
+        { typeId: 45490, quantity: 1000 },
+        { typeId: 45491, quantity: 1000 },
+      ],
+    });
     await runPopPosts(popDeps());
     expect(sent[0].content).toContain('Ore: Bitumens');
     expect(sent[0].content).not.toMatch(/ISK/);

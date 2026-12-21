@@ -124,7 +124,7 @@ describe('DiscordSettings', () => {
       get: vi.fn<DiscordBackend['get']>().mockResolvedValue({ install: INSTALL, pending: null }),
     });
     render(<Section />);
-    expect(await screen.findByText(/run \/neocomdesk post-link-button/)).toBeInTheDocument();
+    expect(await screen.findByText(/runs \/neocomdesk post-link-button/)).toBeInTheDocument();
     expect(screen.getByText(/Corp members can also use \/srp/)).toBeInTheDocument();
   });
 

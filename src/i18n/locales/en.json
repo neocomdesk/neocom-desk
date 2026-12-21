@@ -17145,12 +17145,12 @@
         "discord": {
           "change": "To show a different Character, press Link your character again and pick it. Changing your active Character here does not change Discord.",
           "unlink": "To unlink, switch to the linked Character and open <link>Settings › Characters</link>. Unlinking removes the roles the bot gave you and leaves your nickname.",
-          "link": "If your corporation has connected its Discord server, press Link your character there, open the private link it sends you and log in with EVE. The link works for 15 minutes. The bot then sets your server nickname to your Character's name and gives you a role.",
+          "link": "If your corporation has connected its Discord server, press Link your character there. Open the link in the reply only you can see, log in with EVE, pick a Character and press Link. The link works for 15 minutes. The bot then sets your server nickname to that Character's name and gives you a role.",
           "commands": "Type a command in any channel. Only you see the answer.",
           "tax": "/tax: the moon tax you owe.",
           "srp": "/srp: your open SRP claims (corporation members).",
           "pops": "/pops: moon pops in the next 7 days (corporation members).",
-          "ops": "/ops: upcoming Fleet Ops (corporation members)."
+          "ops": "/ops: upcoming corporation Fleet Ops (corporation members)."
         }
       },
       "store": {
@@ -17983,10 +17983,10 @@
       "members": {
         "title": "Getting members linked",
         "intro": "Members are not linked automatically, including those already in the server.",
-        "order": "In Discord's Server Settings › Roles, drag the bot's role above the three roles picked here.",
-        "post": "In a channel everyone can read, run {{command}} and pin the message it posts.",
-        "announce": "Tell members to press Link your character and log in with EVE. The bot then sets their nickname and role.",
-        "commands": "Once linked, members can use {{tax}} (moon tax owed). Corp members can also use {{srp}} (open SRP claims), {{pops}} (moon pops in the next 7 days) and {{ops}} (upcoming Fleet Ops). Only they see the answer."
+        "order": "In Discord's Server Settings › Roles, drag the bot's role above the three roles picked here, and above members' other roles so it can set their nicknames. It may not be able to rename the server owner.",
+        "post": "In a channel everyone can read, someone with Manage Server runs {{command}}. Pin the message it posts.",
+        "announce": "Tell members to press Link your character, log in with EVE, pick a Character and press Link. The bot then sets their nickname and role.",
+        "commands": "Once linked, members can use {{tax}} (moon tax owed). Corp members can also use {{srp}} (open SRP claims), {{pops}} (moon pops in the next 7 days) and {{ops}} (upcoming corporation Fleet Ops). Only they see the answer."
       },
       "feeds": {
         "officer": "Officer channel",

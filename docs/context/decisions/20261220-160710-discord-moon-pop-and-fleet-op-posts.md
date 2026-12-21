@@ -7,3 +7,5 @@ _Recorded 2026-12-20 · issue #7638._
 - **A Fleet Op posts when it is published with a corporation or alliance audience, once per op.** The creator's "Post to Discord" box (on by default) is the header's `discordSkip`; a Private op never reaches the server, a link or Community op never posts, and an ended op does not post.
 - **An alliance op posts to the creator's corporation Install.** An alliance has no single Discord server (one server serves one corporation), and the creator's corporation is the one place we can name without guessing.
 - **The setup note for pops** ("anyone who can see the channel sees the schedule") is not built here: the Install settings page does not exist yet and the note lands with it.
+
+_Superseded in part by "Moon pop Discord posts include the ore's ISK value" (2026-12-21): with `popOre` on, a pop post shows an estimated ISK value._
