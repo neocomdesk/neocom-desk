@@ -22,6 +22,8 @@ export const isSnowflake = (value: unknown): value is string =>
 export const DISCORD_ERROR_REASONS = [
   'already-installed',
   'bot-removed',
+  'bot-lacks-permission',
+  'duplicate-role',
   'no-install',
   'not-in-server',
   'role-required',
@@ -41,6 +43,7 @@ export interface DiscordInstall {
   features: DiscordFeatures;
   startedBy: { characterId: number; name: string };
   guildName?: string;
+  vettingInviteCode?: string;
   connectedByDiscordUserId: string;
   connectedAt: number;
   updatedAt: number;

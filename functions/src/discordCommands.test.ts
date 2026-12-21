@@ -27,13 +27,7 @@ const interaction = (
   ...over,
 });
 
-const handler = () =>
-  connectCommandHandler(
-    {} as Firestore,
-    () => 0,
-    async () => null,
-    () => undefined
-  );
+const handler = () => connectCommandHandler({} as Firestore, () => 0);
 
 describe('canManageGuild', () => {
   it('accepts Manage Server or Administrator and nothing else', () => {

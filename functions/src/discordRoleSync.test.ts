@@ -54,13 +54,18 @@ const deps = (): DiscordRoleSyncDeps => ({
     ),
 });
 
-const link = (characterId: number, role: string) =>
+const link = (
+  characterId: number,
+  role: string,
+  over: Record<string, unknown> = { ownerHash: 'h' }
+) =>
   db.doc(`discordLinks/${GUILD}:${user(characterId)}`).set({
     guildId: GUILD,
     discordUserId: user(characterId),
     characterId,
     role,
     linkedAt: T0,
+    ...over,
   });
 
 const roleOf = async (characterId: number) =>
@@ -102,7 +107,7 @@ emulatorSuite('Discord role sync (emulator)', () => {
 
   it('swaps a leaver to Public, tells officers, and leaves everyone else alone', async () => {
     const summary = await runDiscordRoleSync(deps());
-    expect(summary).toEqual({ guilds: 1, checked: 3, changed: 1, left: 1 });
+    expect(summary).toEqual({ guilds: 1, checked: 3, changed: 1, left: 1, gone: 0, unlinked: 0 });
     expect(await roleOf(LEAVER)).toBe('public');
     expect(roleCalls()).toEqual([
       `PUT ${ROLES.public}`,
@@ -152,7 +157,7 @@ emulatorSuite('Discord role sync (emulator)', () => {
     expect(await roleOf(LEAVER)).toBe('corpMember');
   });
 
-  it('does nothing when ESI knows none of a link, and retries when Discord fails', async () => {
+  it('waits out a link ESI does not know, and retries when Discord fails', async () => {
     affiliations.delete(LEAVER);
     await runDiscordRoleSync(deps());
     expect(await roleOf(LEAVER)).toBe('corpMember');
@@ -163,5 +168,52 @@ emulatorSuite('Discord role sync (emulator)', () => {
     failPath = null;
     await runDiscordRoleSync(deps());
     expect(await roleOf(LEAVER)).toBe('public');
+  });
+
+  it('drops a link ESI misses three runs in a row to Public and tells officers', async () => {
+    affiliations.delete(STAYER);
+    await runDiscordRoleSync(deps());
+    await runDiscordRoleSync(deps());
+    expect(await roleOf(STAYER)).toBe('corpMember');
+    calls.length = 0;
+    await runDiscordRoleSync(deps());
+    expect(await roleOf(STAYER)).toBe('public');
+    const note = calls.find((c) => c.path === `/channels/${OFFICER}/messages`);
+    expect(JSON.stringify(note?.body)).toContain(`could not be found in EVE 3 times in a row`);
+  });
+
+  it('forgets missed runs once ESI finds the Character again', async () => {
+    affiliations.delete(STAYER);
+    await runDiscordRoleSync(deps());
+    await runDiscordRoleSync(deps());
+    affiliations.set(STAYER, { corporationId: CORP, allianceId: null });
+    await runDiscordRoleSync(deps());
+    expect(
+      (await db.doc(`discordLinks/${GUILD}:${user(STAYER)}`).get()).get('missedRuns')
+    ).toBeUndefined();
+  });
+
+  it('keeps a sold Character link to retry when Discord will not take the roles', async () => {
+    await link(STAYER, 'corpMember', { ownerHash: 'h', ownerChanged: true });
+    failPath = new RegExp(`DELETE .*members/${user(STAYER)}/`);
+    const summary = await runDiscordRoleSync(deps());
+    expect(summary.unlinked).toBe(0);
+    expect((await db.doc(`discordLinks/${GUILD}:${user(STAYER)}`).get()).exists).toBe(true);
+    const note = calls.find((c) => c.path === `/channels/${OFFICER}/messages`);
+    expect(JSON.stringify(note?.body)).toContain('could not take the roles');
+  });
+
+  it('removes the roles and the link of a sold Character, or of a link with no owner', async () => {
+    await link(STAYER, 'corpMember', { ownerHash: 'h', ownerChanged: true });
+    await link(OUTSIDER, 'public', {});
+    const summary = await runDiscordRoleSync(deps());
+    expect(summary.unlinked).toBe(2);
+    expect((await db.doc(`discordLinks/${GUILD}:${user(STAYER)}`).get()).exists).toBe(false);
+    expect((await db.doc(`discordLinks/${GUILD}:${user(OUTSIDER)}`).get()).exists).toBe(false);
+    expect(roleCalls()).toEqual(
+      expect.arrayContaining([`DELETE ${ROLES.corpMember}`, `DELETE ${ROLES.public}`])
+    );
+    const notes = calls.filter((c) => c.path === `/channels/${OFFICER}/messages`);
+    expect(JSON.stringify(notes)).toContain(`<@${user(STAYER)}>`);
   });
 });

@@ -6,13 +6,14 @@ import { activeBook, liveRunningAccountFor, loadReaderMiners } from './corpTaxBo
 import type { DiscordApp } from './discordApps.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import {
+  deferReply,
   ephemeralReply,
   type Interaction,
   type InteractionHandler,
   type InteractionResponse,
 } from './discordInteractions.js';
 import { appUrlOf, BUTTON_LABEL, connected, NOT_CONNECTED } from './discordLinkInteractions.js';
-import { provenGroup, readDiscordLink, type DiscordLink } from './discordLinkStore.js';
+import { linkGroup, linkRef, readDiscordLink, type DiscordLink } from './discordLinkStore.js';
 import { cleanName, formatIsk, stamp } from './discordFormat.js';
 import { corporationPops } from './discordPopRun.js';
 import { parseRsvpId, type RsvpAnswer } from './discordPostMessages.js';
@@ -21,9 +22,10 @@ import { answerFleetSignUp, type SignUpAnswerOutcome } from './fleetOpsStore.js'
 import { isFiniteNumber } from './guards.js';
 import { claimsOf, OPEN_SRP_STATES } from './srpStore.js';
 import type { SrpClaimState } from './srpTypes.js';
-import { DAY_MS } from './timeConstants.js';
+import { DAY_MS, MINUTE_MS } from './timeConstants.js';
 
 const LISTED = 10;
+export const TAX_COOLDOWN_MS = MINUTE_MS / 2;
 const POPS_AHEAD_MS = 7 * DAY_MS;
 
 export interface MemberCommandDeps {
@@ -40,6 +42,7 @@ interface Asker {
 
 export const NOT_LINKED = `Link your Character first: use the ${BUTTON_LABEL} button pinned in this server.`;
 export const MEMBERS_ONLY = 'Only corporation members can see this.';
+export const TAX_COOLDOWN = 'You just asked. Try again in half a minute.';
 
 async function askerOf(
   db: Firestore,
@@ -52,8 +55,8 @@ async function askerOf(
   const install = await connected(db, guildId, app);
   if (!install) return ephemeralReply(NOT_CONNECTED);
   const link = await readDiscordLink(db, guildId, userId);
-  if (!link) return ephemeralReply(NOT_LINKED);
-  const characterIds = await provenGroup(db, link.characterId, null);
+  const characterIds = link ? await linkGroup(db, link) : null;
+  if (!link || !characterIds) return ephemeralReply(NOT_LINKED);
   return { install, link, characterIds, appUrl: appUrlOf(app) };
 }
 
@@ -72,8 +75,19 @@ function askerCommand(
     if (audience === 'corpMember' && asker.link.role !== 'corpMember') {
       return ephemeralReply(MEMBERS_ONLY);
     }
-    return answer(asker, interaction);
+    return deferReply(() => answer(asker, interaction));
   };
+}
+
+async function claimTaxSlot(deps: MemberCommandDeps, link: DiscordLink): Promise<boolean> {
+  const ref = linkRef(deps.db, link.guildId, link.discordUserId);
+  return deps.db.runTransaction(async (tx) => {
+    const last = (await tx.get(ref)).get('lastTaxAt') as unknown;
+    const now = deps.now();
+    if (typeof last === 'number' && now - last < TAX_COOLDOWN_MS) return false;
+    tx.update(ref, { lastTaxAt: now });
+    return true;
+  });
 }
 
 export interface TaxStanding {
@@ -199,7 +213,11 @@ async function openClaims(db: Firestore, asker: Asker): Promise<OpenClaim[]> {
 export function memberCommandHandlers(deps: MemberCommandDeps): Record<string, InteractionHandler> {
   return {
     [TAX_COMMAND]: askerCommand(deps, 'anyLink', async (asker) =>
-      ephemeralReply(taxReply(await taxStanding(deps.db, asker), asker.appUrl))
+      ephemeralReply(
+        (await claimTaxSlot(deps, asker.link))
+          ? taxReply(await taxStanding(deps.db, asker), asker.appUrl)
+          : TAX_COOLDOWN
+      )
     ),
     [SRP_COMMAND]: askerCommand(deps, 'corpMember', async (asker) =>
       ephemeralReply(srpReply(await openClaims(deps.db, asker), asker.appUrl))

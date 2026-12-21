@@ -1022,6 +1022,15 @@ export async function revokeVettingInvite(
   return overview(deps, call.corporationId, reviewer);
 }
 
+export async function vettingInviteIsLive(
+  db: Firestore,
+  corporationId: number,
+  code: string
+): Promise<boolean> {
+  const settings = readVettingSettings((await settingsRef(db, corporationId).get()).data());
+  return settings.on && liveVettingInvite(settings, code) !== undefined;
+}
+
 export type LabelledInvite = { status: 'off' } | { status: 'open'; code: string | null };
 
 export async function ensureLabelledVettingInvite(

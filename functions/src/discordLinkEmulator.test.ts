@@ -17,6 +17,8 @@ import {
   linkDiscordAccount,
   listDiscordLinks,
   listMyDiscordLinks,
+  noteDiscordOwner,
+  noteOfficers,
   previewDiscordLink,
   setDiscordDmOff,
   unlinkDiscordAccount,
@@ -212,7 +214,9 @@ emulatorSuite('Discord Link (emulator)', () => {
     expect(String((await post(command('0'), APP)).data?.content)).toContain('Manage Server');
     expect(calls).toEqual([]);
     const res = await post(command('32'), APP);
-    expect(String(res.data?.content)).toContain('Posted');
+    expect(res.type).toBe(5);
+    expect(calls).toEqual([]);
+    expect(String((await res.followUp!()).data?.content)).toContain('Posted');
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ method: 'POST', path: `/channels/${CHANNEL}/messages` });
     expect(JSON.stringify(calls[0]!.body)).toContain(`"custom_id":"${LINK_BUTTON_ID}"`);
@@ -227,6 +231,7 @@ emulatorSuite('Discord Link (emulator)', () => {
       guildId: GUILD,
       discordUserId: USER,
       characterId: MAIN,
+      ownerHash: `h${MAIN}`,
       role: 'corpMember',
       linkedAt: T0,
     });
@@ -265,6 +270,80 @@ emulatorSuite('Discord Link (emulator)', () => {
     const invites = (await db.doc(`corps/${CORP}/vetting/settings`).get()).data()?.invites;
     expect(invites).toHaveLength(1);
     expect(invites[0]).toMatchObject({ label: 'Discord', createdBy: { characterId: DIRECTOR } });
+  });
+
+  it('offers no Vetting invite again once officers revoke the Discord one', async () => {
+    await seed({ roles: {} });
+    await db.doc(`corps/${CORP}/vetting/settings`).set({ on: true });
+    const first = await link(STRANGER, await tokenFor());
+    const code = first.apply?.invite;
+    expect(code).toMatch(/^.{12}$/);
+    expect((await db.doc(`corps/${CORP}/discord/install`).get()).get('vettingInviteCode')).toBe(
+      code
+    );
+    await db.doc(`corps/${CORP}/vetting/settings`).set({ on: true, invites: [] });
+    expect((await link(STRANGER, await tokenFor())).apply).toBeNull();
+    expect((await db.doc(`corps/${CORP}/vetting/settings`).get()).get('invites')).toEqual([]);
+  });
+
+  it('keeps one Discord account per Character in a server, and tells officers', async () => {
+    await seed();
+    const OTHER_USER = '700000000000000002';
+    await link(MAIN, await tokenFor());
+    calls.length = 0;
+    await link(
+      MAIN,
+      await tokenFor({ member: { permissions: '0', user: { id: OTHER_USER, username: 'x' } } })
+    );
+    expect((await db.doc(`discordLinks/${GUILD}:${USER}`).get()).exists).toBe(false);
+    expect((await db.doc(`discordLinks/${GUILD}:${OTHER_USER}`).get()).get('characterId')).toBe(
+      MAIN
+    );
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          method: 'DELETE',
+          path: `/guilds/${GUILD}/members/${USER}/roles/${ROLES.corpMember}`,
+        }),
+      ])
+    );
+    const note = calls.find((c) => c.path === `/channels/${OFFICER_CHANNEL}/messages`);
+    expect(JSON.stringify(note?.body)).toContain(`<@${USER}>`);
+    expect(JSON.stringify(note?.body)).toContain(`<@${OTHER_USER}>`);
+  });
+
+  it('asks officers to take the roles by hand when Discord refuses for a displaced account', async () => {
+    await seed();
+    const OTHER_USER = '700000000000000002';
+    await link(MAIN, await tokenFor());
+    calls.length = 0;
+    failPath = new RegExp(`DELETE .*members/${USER}/`);
+    await link(
+      MAIN,
+      await tokenFor({ member: { permissions: '0', user: { id: OTHER_USER, username: 'x' } } })
+    );
+    const note = calls.find((c) => c.path === `/channels/${OFFICER_CHANNEL}/messages`);
+    expect(JSON.stringify(note?.body)).toContain('could not take the roles');
+  });
+
+  it('marks links of a Character that logged in under a new owner', async () => {
+    await seed();
+    await link(MAIN, await tokenFor());
+    expect(await noteDiscordOwner(db, MAIN, `h${MAIN}`)).toBe(0);
+    expect(await noteDiscordOwner(db, MAIN, 'someone-else')).toBe(1);
+    expect((await db.doc(`discordLinks/${GUILD}:${USER}`).get()).get('ownerChanged')).toBe(true);
+    expect(await noteDiscordOwner(db, MAIN, 'someone-else')).toBe(0);
+    await link(MAIN, await tokenFor());
+    expect(
+      (await db.doc(`discordLinks/${GUILD}:${USER}`).get()).get('ownerChanged')
+    ).toBeUndefined();
+  });
+
+  it('cuts a long officer note to fit one Discord message', async () => {
+    await seed();
+    await noteOfficers(deps(), APP, install(), 'x'.repeat(5000));
+    const note = calls.find((c) => c.path === `/channels/${OFFICER_CHANNEL}/messages`);
+    expect(String((note?.body as { content: string }).content)).toHaveLength(1900);
   });
 
   it('sends no Vetting invite when the Install has it off or vetting is off', async () => {

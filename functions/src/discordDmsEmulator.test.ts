@@ -58,6 +58,7 @@ async function linkMain(dmOff?: Record<string, boolean>) {
     guildId: GUILD,
     discordUserId: USER,
     characterId: MAIN,
+    ownerHash: 'h',
     role: 'corpMember',
     linkedAt: T0,
     ...(dmOff ? { dmOff } : {}),
@@ -98,8 +99,12 @@ emulatorSuite('Discord DMs (emulator)', () => {
     refuse = null;
     await db.doc(`corps/${CORP}/discord/install`).set(install);
     await db.doc(`discordGuilds/${GUILD}`).set({ corporationId: CORP, applicationId: APP.id });
-    await db.doc(`playerCharacters/${MAIN}`).set({ characterId: MAIN, playerId: 'p1' });
-    await db.doc(`playerCharacters/${ALT}`).set({ characterId: ALT, playerId: 'p1' });
+    await db
+      .doc(`playerCharacters/${MAIN}`)
+      .set({ characterId: MAIN, playerId: 'p1', ownerHash: 'h' });
+    await db
+      .doc(`playerCharacters/${ALT}`)
+      .set({ characterId: ALT, playerId: 'p1', ownerHash: 'h' });
     await db.doc('players/p1').set({ id: 'p1', characterIds: [MAIN, ALT] });
   });
 
@@ -134,6 +139,20 @@ emulatorSuite('Discord DMs (emulator)', () => {
     expect(dmTexts()).toEqual([
       'Your SRP claim for killmail 555 was approved for 2.0M ISK. https://dev.neocomdesk.com/corp/srp',
     ]);
+  });
+
+  it('sends nothing to a link whose Character changed owner', async () => {
+    await linkMain();
+    await db.doc(`discordLinks/${GUILD}:${USER}`).update({ ownerChanged: true });
+    await queueNotice('n1');
+    expect(await runDiscordDms(deps())).toMatchObject({ 'not-linked': 1, sent: 0 });
+  });
+
+  it('sends nothing through an alt whose Player-layer owner is not the one who linked it', async () => {
+    await linkMain();
+    await db.doc(`playerCharacters/${MAIN}`).update({ ownerHash: 'seller' });
+    await queueNotice('n1');
+    expect(await runDiscordDms(deps())).toMatchObject({ 'not-linked': 1, sent: 0 });
   });
 
   it('does not retry a DM Discord refused', async () => {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   DISCORD_NICK_MAX,
+  MISSED_RUNS_LIMIT,
   decideDiscordRole,
+  nextLinkStep,
   discordNick,
   roleChanges,
 } from './discordLinkRoles.js';
@@ -42,5 +44,47 @@ describe('roleChanges', () => {
   it('skips roles the server has not mapped, and removes all on unlink', () => {
     expect(roleChanges({ public: '3' }, 'corpMember')).toEqual({ add: [], remove: ['3'] });
     expect(roleChanges(roles, null)).toEqual({ add: [], remove: ['1', '2', '3'] });
+  });
+
+  it('never removes a role id it is also adding', () => {
+    expect(roleChanges({ corpMember: '1', guestMiner: '1', public: '3' }, 'corpMember')).toEqual({
+      add: ['1'],
+      remove: ['3'],
+    });
+  });
+});
+
+describe('nextLinkStep', () => {
+  it('changes the role ESI facts call for, saying when a corp member left', () => {
+    expect(nextLinkStep({ role: 'corpMember' }, 'public')).toEqual({
+      kind: 'change',
+      role: 'public',
+      missedRuns: 0,
+      why: 'left',
+    });
+    expect(nextLinkStep({ role: 'public' }, 'guestMiner')).toEqual({
+      kind: 'change',
+      role: 'guestMiner',
+      missedRuns: 0,
+      why: null,
+    });
+  });
+
+  it('keeps an unchanged role, clearing a missed-run count once found again', () => {
+    expect(nextLinkStep({ role: 'corpMember' }, 'corpMember')).toEqual({ kind: 'skip' });
+    expect(nextLinkStep({ role: 'corpMember', missedRuns: 2 }, 'corpMember')).toEqual({
+      kind: 'clear',
+    });
+  });
+
+  it('counts runs ESI misses, then drops to Public at the limit', () => {
+    expect(nextLinkStep({ role: 'corpMember' }, null)).toEqual({ kind: 'count', missedRuns: 1 });
+    expect(nextLinkStep({ role: 'corpMember', missedRuns: MISSED_RUNS_LIMIT - 1 }, null)).toEqual({
+      kind: 'change',
+      role: 'public',
+      missedRuns: MISSED_RUNS_LIMIT,
+      why: 'gone',
+    });
+    expect(nextLinkStep({ role: 'public', missedRuns: 7 }, null)).toEqual({ kind: 'skip' });
   });
 });

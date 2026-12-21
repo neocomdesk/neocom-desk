@@ -9,6 +9,11 @@ const PATHS = [
   'discordGuilds/900000000000000001',
   'discordInstallClaims/ABCD2345',
   'discordLinks/900000000000000001:700000000000000001',
+  'discordDms/dm1',
+  'discordPosts/98000001_fleetop-op1',
+  'discordKillFeed/98000001',
+  'discordTimers/98000001_t1',
+  'discordFeedStats/98000001',
 ];
 
 beforeAll(async () => {

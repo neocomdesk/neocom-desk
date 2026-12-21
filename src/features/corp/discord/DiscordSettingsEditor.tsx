@@ -33,6 +33,7 @@ import {
   discordErrorKey,
   formFromInstall,
   formIsDirty,
+  hasDuplicateRoles,
   formToPatch,
   pickerItems,
   type DiscordSettingsForm,
@@ -103,6 +104,10 @@ export function DiscordSettingsEditor({
 
   const save = async () => {
     if (saving) return;
+    if (hasDuplicateRoles(form)) {
+      setSaveFailed(t(discordErrorKey('duplicate-role')));
+      return;
+    }
     setSaving(true);
     setSaveFailed(null);
     try {

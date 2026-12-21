@@ -2,13 +2,14 @@ import { afterAll, beforeEach, expect, it } from 'vitest';
 import { installRef } from './discordInstallStore.js';
 import { DISCORD_GUILDS, DISCORD_LINKS } from './discordInstallTypes.js';
 import type { DiscordInstall } from './discordInstallModel.js';
-import type { Interaction } from './discordInteractions.js';
+import type { Interaction, InteractionResponse } from './discordInteractions.js';
 import { runFleetOpReminders } from './discordFleetOpPost.js';
 import {
   memberCommandHandlers,
   MEMBERS_ONLY,
   NOT_LINKED,
   rsvpButtonHandler,
+  TAX_COOLDOWN,
 } from './discordMemberCommands.js';
 import { DISCORD_POSTS } from './discordOfficerPost.js';
 import { runWeeklyDigest } from './discordWeeklyDigest.js';
@@ -60,11 +61,16 @@ async function install(channels: DiscordInstall['channels']) {
   await db.collection(DISCORD_GUILDS).doc(GUILD).set({ corporationId: CORP });
 }
 
-const link = (role: string, user = USER, characterId = PILOT) =>
+const link = (
+  role: string,
+  user = USER,
+  characterId = PILOT,
+  over: Record<string, unknown> = { ownerHash: 'h' }
+) =>
   db
     .collection(DISCORD_LINKS)
     .doc(`${GUILD}:${user}`)
-    .set({ guildId: GUILD, discordUserId: user, characterId, role, linkedAt: MONDAY });
+    .set({ guildId: GUILD, discordUserId: user, characterId, role, linkedAt: MONDAY, ...over });
 
 const corp = () => db.collection('corps').doc(String(CORP));
 
@@ -76,7 +82,11 @@ const ask = (data: Interaction['data'], type = 2): Interaction => ({
   data,
 });
 
-const content = (res: { data?: Record<string, unknown> }) => String(res.data?.content ?? '');
+const settled = async (res: InteractionResponse): Promise<InteractionResponse> =>
+  res.followUp ? settled(await res.followUp()) : res;
+
+const content = async (res: InteractionResponse | Promise<InteractionResponse>) =>
+  String((await settled(await res)).data?.content ?? '');
 
 async function op(id: string, over: Record<string, unknown> = {}) {
   await db
@@ -115,14 +125,31 @@ emulatorSuite('member commands', () => {
 
   it('asks an unlinked member to link first', async () => {
     const res = await handlers().tax(ask({ name: 'tax' }), APP);
-    expect(content(res)).toBe(NOT_LINKED);
+    expect(await content(res)).toBe(NOT_LINKED);
     expect(res.data?.flags).toBe(64);
+  });
+
+  it('treats a link whose Character changed owner, or that has no owner, as not linked', async () => {
+    await link('corpMember', USER, PILOT, { ownerHash: 'h', ownerChanged: true });
+    expect(await content(handlers().srp(ask({ name: 'srp' }), APP))).toBe(NOT_LINKED);
+    await link('corpMember', USER, PILOT, {});
+    expect(await content(handlers().tax(ask({ name: 'tax' }), APP))).toBe(NOT_LINKED);
+  });
+
+  it('answers /tax after acknowledging it, at most once per half minute per member', async () => {
+    await link('corpMember');
+    const first = await handlers().tax(ask({ name: 'tax' }), APP);
+    expect(first.type).toBe(5);
+    expect(await content(first)).toContain('does not keep');
+    expect(await content(handlers().tax(ask({ name: 'tax' }), APP))).toBe(TAX_COOLDOWN);
+    const later = memberCommandHandlers(deps(MONDAY + 31_000));
+    expect(await content(later.tax(ask({ name: 'tax' }), APP))).toContain('does not keep');
   });
 
   it('keeps the corporation schedule from linked outsiders', async () => {
     await link('public');
-    expect(content(await handlers().ops(ask({ name: 'ops' }), APP))).toBe(MEMBERS_ONLY);
-    expect(content(await handlers().pops(ask({ name: 'pops' }), APP))).toBe(MEMBERS_ONLY);
+    expect(await content(handlers().ops(ask({ name: 'ops' }), APP))).toBe(MEMBERS_ONLY);
+    expect(await content(handlers().pops(ask({ name: 'pops' }), APP))).toBe(MEMBERS_ONLY);
   });
 
   it('tells a member what they owe', async () => {
@@ -139,7 +166,7 @@ emulatorSuite('member commands', () => {
         oldest: '2026-12-01',
         at: iso(MONDAY),
       });
-    const text = content(await handlers().tax(ask({ name: 'tax' }), APP));
+    const text = await content(handlers().tax(ask({ name: 'tax' }), APP));
     expect(text).toContain('12.3M ISK');
     expect(text).toContain('2026-12-01');
   });
@@ -164,7 +191,7 @@ emulatorSuite('member commands', () => {
       killedAt: MONDAY,
       amount: null,
     });
-    const text = content(await handlers().srp(ask({ name: 'srp' }), APP));
+    const text = await content(handlers().srp(ask({ name: 'srp' }), APP));
     expect(text).toContain('Me');
     expect(text).toContain('Waiting for review');
     expect(text).not.toContain('Other');
@@ -186,10 +213,10 @@ emulatorSuite('member commands', () => {
       });
     await op('op1');
     await op('old', { endedAt: MONDAY - DAY_MS, visibleUntil: MONDAY + DAY_MS });
-    expect(content(await handlers().pops(ask({ name: 'pops' }), APP))).toContain(
+    expect(await content(handlers().pops(ask({ name: 'pops' }), APP))).toContain(
       `<t:${(MONDAY + DAY_MS) / 1000}:F>`
     );
-    const ops = content(await handlers().ops(ask({ name: 'ops' }), APP));
+    const ops = await content(handlers().ops(ask({ name: 'ops' }), APP));
     expect(ops).toContain('/fleets/op1');
     expect(ops).not.toContain('/fleets/old');
   });
@@ -212,9 +239,9 @@ emulatorSuite('RSVP buttons', () => {
       answer: 'coming',
       at: 1,
     });
-    expect(content(await press('maybe'))).toBe('You are down as maybe.');
+    expect(await content(press('maybe'))).toBe('You are down as maybe.');
     expect((await signup().get()).data()).toMatchObject({ answer: 'maybe', shipTypeId: 587 });
-    expect(content(await press('no'))).toBe('Your sign-up is removed.');
+    expect(await content(press('no'))).toBe('Your sign-up is removed.');
     expect((await signup().get()).exists).toBe(false);
     expect((await db.collection('fleetOps').doc('op1').get()).get('signUpCount')).toBe(0);
   });
@@ -237,7 +264,7 @@ emulatorSuite('RSVP buttons', () => {
         .doc(String(id))
         .set({ characterId: id, name: 'X', role: 'dps', shipTypeId: 587, answer: 'coming', at: 1 });
     }
-    expect(content(await press('no'))).toBe('Your sign-up is removed.');
+    expect(await content(press('no'))).toBe('Your sign-up is removed.');
     expect((await entries.get()).size).toBe(0);
     expect((await db.collection('fleetOps').doc('op1').get()).get('signUpCount')).toBe(0);
   });
@@ -245,7 +272,7 @@ emulatorSuite('RSVP buttons', () => {
   it('sends a pilot without a sign-up to the app to pick a ship', async () => {
     await link('corpMember');
     await op('op1');
-    expect(content(await press('coming'))).toContain('https://neocomdesk.com/fleets/op1');
+    expect(await content(press('coming'))).toContain('https://neocomdesk.com/fleets/op1');
   });
 });
 
@@ -268,8 +295,24 @@ emulatorSuite('Fleet Op start reminders', () => {
   });
 });
 
+emulatorSuite('Fleet Op start reminders, too late', () => {
+  it('sends no start reminder for an op less than five minutes away', async () => {
+    await op('soon', { startsAt: MONDAY + 4 * 60_000 });
+    await db.collection(DISCORD_POSTS).doc(`${CORP}_fleetop-soon`).set({
+      corporationId: CORP,
+      feed: 'fleetOps',
+      key: 'fleetop-soon',
+      state: 'sent',
+      at: MONDAY,
+    });
+    expect((await runFleetOpReminders(deps())).reminded).toBe(0);
+    expect(sent).toHaveLength(0);
+  });
+});
+
 emulatorSuite('weekly officer digest', () => {
   it('posts counts to the officer channel once a week, on Monday only', async () => {
+    await install({ officer: OFFICER_CH, fleetOps: OPS_CH, structures: '800000000000000005' });
     await link('corpMember');
     await link('corpMember', '700000000000000002', 2112000002);
     await db
@@ -287,6 +330,11 @@ emulatorSuite('weekly officer digest', () => {
       visibleUntil: MONDAY + 29 * DAY_MS,
       attendeeIds: [1, 2, 3],
     });
+    await op('closed', {
+      endedAt: MONDAY - 2 * DAY_MS,
+      visibleUntil: MONDAY - DAY_MS,
+      attendeeIds: [4],
+    });
     await runWeeklyDigest(deps(MONDAY + DAY_MS));
     expect(sent).toHaveLength(0);
     await runWeeklyDigest(deps());
@@ -296,7 +344,7 @@ emulatorSuite('weekly officer digest', () => {
     expect(sent[0].path).toBe(`/channels/${OFFICER_CH}/messages`);
     expect(text).toContain('8 corp members have not linked a Character (2 of 10 linked)');
     expect(text).toContain('Fuel: 1 structure');
-    expect(text).toContain('1 op, 3 pilots');
+    expect(text).toContain('2 ops, 4 pilots');
     expect(text).not.toContain('Moon tax');
   });
 
@@ -313,5 +361,6 @@ emulatorSuite('weekly officer digest', () => {
     expect(String(sent[0].body.content)).toContain(
       'Moon tax: 1 corp member owes tax older than 14 days.'
     );
+    expect(String(sent[0].body.content)).toContain('Fuel: not tracked.');
   });
 });

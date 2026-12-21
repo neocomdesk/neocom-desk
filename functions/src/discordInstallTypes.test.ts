@@ -62,6 +62,38 @@ describe('applyDiscordInstallPatch', () => {
     expect(INSTALL.channels).toEqual({ officer: '800000000000000001' });
   });
 
+  it('refuses one Discord role mapped to two keys once merged with what is saved', () => {
+    const saved = { ...INSTALL, roles: { corpMember: '600000000000000001' } };
+    expect(() =>
+      applyDiscordInstallPatch(saved, { roles: { guestMiner: '600000000000000001' } }, 50)
+    ).toThrow(expect.objectContaining({ details: { reason: 'duplicate-role' } }));
+    expect(
+      applyDiscordInstallPatch(
+        saved,
+        { roles: { corpMember: '600000000000000002', guestMiner: '600000000000000001' } },
+        50
+      ).roles
+    ).toEqual({ corpMember: '600000000000000002', guestMiner: '600000000000000001' });
+  });
+
+  it('forgets the remembered Discord invite only when the invite feature is turned back on', () => {
+    const off = {
+      ...INSTALL,
+      vettingInviteCode: 'CODE',
+      features: { vettingInvite: false, popOre: false },
+    };
+    expect(applyDiscordInstallPatch(off, { features: { popOre: true } }, 2).vettingInviteCode).toBe(
+      'CODE'
+    );
+    expect(
+      applyDiscordInstallPatch(off, { features: { vettingInvite: true } }, 2).vettingInviteCode
+    ).toBeUndefined();
+    const on = { ...INSTALL, vettingInviteCode: 'CODE' };
+    expect(
+      applyDiscordInstallPatch(on, { features: { vettingInvite: true } }, 2).vettingInviteCode
+    ).toBe('CODE');
+  });
+
   it('lists the ids a patch sets, never the cleared ones', () => {
     expect(patchedIds({ channels: { pops: '8', officer: null }, roles: { public: '6' } })).toEqual({
       channels: ['8'],

@@ -121,4 +121,10 @@ describe('digestMessage', () => {
     expect(text).not.toContain('Moon tax');
     expect(text).not.toContain('SRP');
   });
+
+  it('says fuel is not tracked rather than zero when no structures channel is set', () => {
+    const text = digestMessage({ ...facts, fuelStructures: null }, URL);
+    expect(text).toContain('Fuel: not tracked. Pick a structures channel to track it.');
+    expect(text).not.toContain('0 structures');
+  });
 });

@@ -16,6 +16,7 @@ import { corporationOps, upcomingOps } from './fleetOpsDocs.js';
 import { MINUTE_MS } from './timeConstants.js';
 
 export const FLEET_START_LEAD_MS = 30 * MINUTE_MS;
+export const FLEET_START_MIN_LEAD_MS = 5 * MINUTE_MS;
 
 export interface FleetOpPostDeps extends OfficerPostDeps {
   appUrl: string;
@@ -73,7 +74,10 @@ export async function runFleetOpReminders(
     'Discord Fleet Op reminder failed for a corporation',
     async (corporationId) => {
       const due = upcomingOps(await corporationOps(deps.db, corporationId, now), now).filter(
-        (op) => op.startsAt <= now + FLEET_START_LEAD_MS && op.discordSkip !== true
+        (op) =>
+          op.startsAt <= now + FLEET_START_LEAD_MS &&
+          op.startsAt >= now + FLEET_START_MIN_LEAD_MS &&
+          op.discordSkip !== true
       );
       for (const op of due) {
         if (!(await wasPosted(deps, corporationId, fleetOpKey(op.id)))) continue;

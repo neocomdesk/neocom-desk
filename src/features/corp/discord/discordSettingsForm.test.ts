@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DiscordInstall } from '../../../../functions/src/discordInstallModel';
 import {
+  hasDuplicateRoles,
   discordErrorKey,
   formFromInstall,
   formIsDirty,
@@ -61,6 +62,16 @@ describe('formIsDirty and formToPatch', () => {
       roles: { public: '400000000000000008' },
       features: { popOre: true },
     });
+  });
+});
+
+describe('hasDuplicateRoles', () => {
+  it('flags one role picked for two settings, ignoring unset ones', () => {
+    const form = formFromInstall(INSTALL);
+    expect(hasDuplicateRoles(form)).toBe(false);
+    expect(
+      hasDuplicateRoles({ ...form, roles: { ...form.roles, guestMiner: '400000000000000005' } })
+    ).toBe(true);
   });
 });
 

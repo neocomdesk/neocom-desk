@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { chunk } from './chunk.js';
+import { isPlainRecord } from './guards.js';
 import { requireLiveRoles, verifyCallerToken, type Caller } from './actorAuth.js';
 import { satisfies, type BookCall } from './corpTaxBook.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
@@ -177,6 +178,27 @@ export async function recordGuildName(
   await installRef(deps.db, corporationId).update({ guildName });
 }
 
+async function withGuildName(
+  deps: DiscordInstallDeps,
+  install: DiscordInstall
+): Promise<DiscordInstall> {
+  const app = findDiscordApp(deps.apps, install.applicationId);
+  if (install.guildName !== undefined || !app) return install;
+  try {
+    const guild = await deps.rest(app, 'GET', `/guilds/${install.guildId}`);
+    const name = isPlainRecord(guild) ? guild.name : undefined;
+    if (typeof name !== 'string') return install;
+    await recordGuildName(deps, install.corporationId, name);
+    return { ...install, guildName: name };
+  } catch (err) {
+    deps.log('Discord server name could not be read', {
+      guildId: install.guildId,
+      status: err instanceof DiscordApiError ? err.status : undefined,
+    });
+    return install;
+  }
+}
+
 export async function getDiscordInstall(
   deps: DiscordInstallDeps,
   caller: Caller,
@@ -184,7 +206,8 @@ export async function getDiscordInstall(
 ): Promise<DiscordInstallView> {
   await authorizeDirector(deps, caller, call);
   const snap = await installRef(deps.db, call.corporationId).get();
-  if (snap.exists) return { install: snap.data() as DiscordInstall, pending: null };
+  if (snap.exists)
+    return { install: await withGuildName(deps, snap.data() as DiscordInstall), pending: null };
   const claims = await deps.db
     .collection(DISCORD_CLAIMS)
     .where('corporationId', '==', call.corporationId)
@@ -228,6 +251,25 @@ export async function installForGuild(
   return data && data.guildId === guildId ? data : null;
 }
 
+export async function botInGuild(
+  deps: Pick<DiscordInstallDeps, 'rest' | 'log'>,
+  app: DiscordApp,
+  guildId: string
+): Promise<boolean | null> {
+  try {
+    const after = (BigInt(guildId) - 1n).toString();
+    const first = await deps.rest(app, 'GET', `/users/@me/guilds?after=${after}&limit=1`);
+    if (!Array.isArray(first)) return null;
+    return first.some((guild) => isPlainRecord(guild) && guild.id === guildId);
+  } catch (err) {
+    deps.log('Discord server membership could not be confirmed', {
+      guildId,
+      status: err instanceof DiscordApiError ? err.status : undefined,
+    });
+    return null;
+  }
+}
+
 async function readGuild(
   deps: DiscordInstallDeps,
   install: DiscordInstall
@@ -248,10 +290,17 @@ async function readGuild(
       .map((r) => ({ id: String(r.id), name: String(r.name) }));
     return { channels, roles };
   } catch (err) {
-    if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
+    if (!(err instanceof DiscordApiError) || (err.status !== 403 && err.status !== 404)) throw err;
+    const present = await botInGuild(deps, app, install.guildId);
+    if (present === false) {
       await dropInstall(deps.db, install);
       throw new HttpsError('failed-precondition', 'The bot is no longer in this server', {
         reason: 'bot-removed',
+      });
+    }
+    if (present === true && err.status === 403) {
+      throw new HttpsError('failed-precondition', 'The bot lacks a permission in this server', {
+        reason: 'bot-lacks-permission',
       });
     }
     throw err;

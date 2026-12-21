@@ -15,6 +15,7 @@ export interface InteractionOption {
 
 export interface Interaction {
   type: number;
+  id?: string;
   application_id: string;
   guild_id?: string;
   channel_id?: string;
@@ -28,7 +29,11 @@ export interface Interaction {
   data?: { name?: string; custom_id?: string; options?: InteractionOption[] };
 }
 
-export type InteractionResponse = { type: number; data?: Record<string, unknown> };
+export type InteractionResponse = {
+  type: number;
+  data?: Record<string, unknown>;
+  followUp?: () => Promise<InteractionResponse>;
+};
 export type InteractionHandler = (
   interaction: Interaction,
   app: DiscordApp
@@ -51,6 +56,19 @@ export interface Answer {
   body: unknown;
 }
 
+export type InteractionRest = (
+  app: DiscordApp,
+  method: string,
+  path: string,
+  body?: unknown
+) => Promise<unknown>;
+
+export interface AnswerOptions {
+  onError?: (err: unknown) => void;
+  nowSeconds?: number;
+  rest?: InteractionRest;
+}
+
 const unauthorized = (): Answer => ({ status: 401, body: { error: 'invalid request signature' } });
 
 export const ephemeralReply = (
@@ -60,6 +78,56 @@ export const ephemeralReply = (
   type: ResponseType.Message,
   data: { content, flags: EPHEMERAL, allowed_mentions: { parse: [] }, ...extra },
 });
+
+export const deferReply = (work: () => Promise<InteractionResponse>): InteractionResponse => ({
+  type: ResponseType.DeferredMessage,
+  data: { flags: EPHEMERAL },
+  followUp: work,
+});
+
+const FAILED_REPLY = 'Something went wrong. Try again in a minute.';
+
+async function settle(
+  response: InteractionResponse,
+  onError: (err: unknown) => void
+): Promise<InteractionResponse> {
+  if (!response.followUp) return response;
+  try {
+    return await settle(await response.followUp(), onError);
+  } catch (err) {
+    onError(err);
+    return ephemeralReply(FAILED_REPLY);
+  }
+}
+
+async function answerLater(
+  response: InteractionResponse,
+  interaction: Interaction,
+  app: DiscordApp,
+  rest: InteractionRest,
+  onError: (err: unknown) => void
+): Promise<Answer> {
+  const { type, data } = response;
+  try {
+    await rest(app, 'POST', `/interactions/${interaction.id}/${interaction.token}/callback`, {
+      type,
+      data,
+    });
+  } catch (err) {
+    onError(err);
+    return { status: 200, body: await settle(response, onError) };
+  }
+  const content = Object.fromEntries(
+    Object.entries((await settle(response, onError)).data ?? {}).filter(([key]) => key !== 'flags')
+  );
+  await rest(
+    app,
+    'PATCH',
+    `/webhooks/${app.id}/${interaction.token}/messages/@original`,
+    content
+  ).catch(onError);
+  return { status: 202, body: null };
+}
 
 function findHandler(
   interaction: Interaction,
@@ -81,9 +149,10 @@ export async function answerInteraction(
   request: SignedRequest,
   apps: readonly DiscordApp[],
   handlers: InteractionHandlers,
-  onError: (err: unknown) => void = () => undefined,
-  nowSeconds: number = Date.now() / 1000
+  options: AnswerOptions = {}
 ): Promise<Answer> {
+  const onError = options.onError ?? (() => undefined);
+  const nowSeconds = options.nowSeconds ?? Date.now() / 1000;
   const { rawBody, signature, timestamp } = request;
   if (!signature || !timestamp) return unauthorized();
   let parsed: unknown;
@@ -107,10 +176,15 @@ export async function answerInteraction(
   }
   const handler = findHandler(interaction, handlers);
   if (!handler) return { status: 200, body: ephemeralReply('That is not available yet.') };
+  let response: InteractionResponse;
   try {
-    return { status: 200, body: await handler(interaction, app) };
+    response = await handler(interaction, app);
   } catch (err) {
     onError(err);
-    return { status: 200, body: ephemeralReply('Something went wrong. Try again in a minute.') };
+    return { status: 200, body: ephemeralReply(FAILED_REPLY) };
   }
+  if (response.followUp && options.rest && interaction.id && interaction.token) {
+    return answerLater(response, interaction, app, options.rest, onError);
+  }
+  return { status: 200, body: await settle(response, onError) };
 }
