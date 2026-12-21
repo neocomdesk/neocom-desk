@@ -88,7 +88,7 @@ function fleetOpEmbed(op: FleetOpFacts, appUrl: string): DiscordEmbed {
   return discordEmbed({
     title: opName(op),
     url: `${appUrl}/fleets/${op.opId}`,
-    color: FLEET_TYPE_COLORS[type] ?? EMBED_COLORS.fleetOp,
+    color: Object.hasOwn(FLEET_TYPE_COLORS, type) ? FLEET_TYPE_COLORS[type] : EMBED_COLORS.fleetOp,
     description: `${kind ? `**${kind} fleet** \u00b7 ` : ''}${fullTime(op.startsAt, 'F')}`,
     fields: [
       ['Form up', cleanName(op.formUp)],
