@@ -1,0 +1,155 @@
+import type { Firestore } from 'firebase-admin/firestore';
+import { fail } from './actorAuth.js';
+import type { Caller } from './actorAuth.js';
+import { boundedString, record } from './communities.js';
+import { intIn } from './inputParse.js';
+import { isAlreadyExists } from './discordOfficerPost.js';
+import { authorizeMember, softZkill, srpSettingsRef, type SrpFileDeps } from './srpStore.js';
+import { withinWindow } from './srpKillmail.js';
+import { takeFetchSlot } from './srpThrottle.js';
+import { CORPS_COLLECTION, SRP_DETECTED_LOSSES } from './srpTypes.js';
+import { DAY_MS } from './timeConstants.js';
+import type { BookCall } from './corpTaxBook.js';
+
+export const DETECTED_WINDOW_DAYS = 30;
+export const DETECTED_WINDOW_MS = DETECTED_WINDOW_DAYS * DAY_MS;
+export const MAX_REPORTED_LOSSES = 20;
+const HASH = /^[0-9a-f]{40}$/;
+
+export interface DetectedLoss {
+  killmailId: number;
+  hash: string;
+  victimCharacterId: number | null;
+  hullTypeId: number;
+  solarSystemId: number;
+  killedAt: number;
+  value: number | null;
+  source: 'zkillboard' | 'member';
+  detectedAt: number;
+  expiresAt: Date;
+}
+
+export const detectedLossRef = (db: Firestore, corporationId: number, killmailId: number) =>
+  db
+    .collection(CORPS_COLLECTION)
+    .doc(String(corporationId))
+    .collection(SRP_DETECTED_LOSSES)
+    .doc(String(killmailId));
+
+export async function recordedIds(
+  db: Firestore,
+  corporationId: number,
+  killmailIds: readonly number[]
+): Promise<Set<number>> {
+  if (killmailIds.length === 0) return new Set();
+  const snaps = await db.getAll(...killmailIds.map((id) => detectedLossRef(db, corporationId, id)));
+  return new Set(snaps.filter((snap) => snap.exists).map((snap) => Number(snap.id)));
+}
+
+export async function recordDetectedLoss(
+  db: Firestore,
+  corporationId: number,
+  loss: Omit<DetectedLoss, 'expiresAt'>
+): Promise<boolean> {
+  try {
+    await detectedLossRef(db, corporationId, loss.killmailId).create({
+      ...loss,
+      expiresAt: new Date(loss.killedAt + DETECTED_WINDOW_MS),
+    });
+    return true;
+  } catch (err) {
+    if (isAlreadyExists(err)) return false;
+    throw err;
+  }
+}
+
+export interface ReportedLoss {
+  killmailId: number;
+  hash: string;
+}
+
+export function parseReportedLosses(data: unknown): ReportedLoss[] {
+  const list = record(data).losses;
+  if (!Array.isArray(list) || list.length > MAX_REPORTED_LOSSES) {
+    fail('invalid-argument', 'losses must be a short list', 'bad-losses');
+  }
+  return list.map((entry) => {
+    const item = record(entry);
+    const hash = boundedString(item.hash, 'hash', 40);
+    if (!HASH.test(hash)) fail('invalid-argument', 'hash is not a killmail hash', 'bad-hash');
+    return { killmailId: intIn(item.killmailId, 'killmailId', 1, Number.MAX_SAFE_INTEGER), hash };
+  });
+}
+
+export interface LossPost {
+  killmailId: number;
+  hash: string;
+  value: number | null;
+  victimCharacterId: number;
+  victimCorporationId: number;
+  shipTypeId: number;
+  systemId: number;
+}
+
+export interface ReportDeps extends SrpFileDeps {
+  lossPost?: (corporationId: number, loss: LossPost) => Promise<void>;
+}
+
+export async function reportLosses(
+  deps: ReportDeps,
+  caller: Caller,
+  call: BookCall,
+  losses: readonly ReportedLoss[]
+): Promise<{ recorded: number }> {
+  const member = await authorizeMember(deps, caller, call);
+  const { corporationId } = member;
+  const settings = (await srpSettingsRef(deps.db, corporationId).get()).data();
+  if (settings?.enabled !== true) return { recorded: 0 };
+  const known = await recordedIds(
+    deps.db,
+    corporationId,
+    losses.map((l) => l.killmailId)
+  );
+  const fresh = losses.filter((l) => !known.has(l.killmailId));
+  if (fresh.length === 0) return { recorded: 0 };
+  await takeFetchSlot(deps, corporationId, member.characterId);
+  const now = deps.now();
+  let recorded = 0;
+  for (const { killmailId, hash } of fresh) {
+    const km = await deps.killmails.killmail(killmailId, hash).catch(() => null);
+    if (
+      !km ||
+      km.victim.characterId !== member.characterId ||
+      km.victim.corporationId !== corporationId ||
+      !withinWindow(km.killedAt, now, DETECTED_WINDOW_DAYS)
+    ) {
+      continue;
+    }
+    const { totalValue } = await softZkill(deps.killmails, killmailId);
+    const created = await recordDetectedLoss(deps.db, corporationId, {
+      killmailId,
+      hash,
+      victimCharacterId: member.characterId,
+      hullTypeId: km.victim.shipTypeId,
+      solarSystemId: km.solarSystemId,
+      killedAt: km.killedAt,
+      value: totalValue,
+      source: 'member',
+      detectedAt: now,
+    });
+    if (!created) continue;
+    recorded += 1;
+    await deps
+      .lossPost?.(corporationId, {
+        killmailId,
+        hash,
+        value: totalValue,
+        victimCharacterId: member.characterId,
+        victimCorporationId: corporationId,
+        shipTypeId: km.victim.shipTypeId,
+        systemId: km.solarSystemId,
+      })
+      .catch(() => deps.log?.('Detected loss Discord post failed', { corporationId }));
+  }
+  return { recorded };
+}

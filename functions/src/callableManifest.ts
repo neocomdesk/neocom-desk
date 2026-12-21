@@ -79,6 +79,7 @@ export const CALLABLE_ACTIONS = {
     'verifySrpOfficerCallable',
     'getSrpStatusCallable',
     'fileSrpClaimCallable',
+    'reportLossesCallable',
     'previewSrpDoctrineCheckCallable',
     'getSrpClaimValuesCallable',
     'saveSrpDoctrineCallable',

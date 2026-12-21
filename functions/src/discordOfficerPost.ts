@@ -29,7 +29,7 @@ const postRef = (db: Firestore, corporationId: number, key: string) =>
 const statsRef = (db: Firestore, corporationId: number) =>
   db.collection(DISCORD_FEED_STATS).doc(String(corporationId));
 
-const isAlreadyExists = (err: unknown): boolean =>
+export const isAlreadyExists = (err: unknown): boolean =>
   typeof err === 'object' && err !== null && (err as { code?: unknown }).code === ALREADY_EXISTS;
 
 async function countFailure(deps: DiscordFeedDeps, corporationId: number, feed: DiscordFeed) {

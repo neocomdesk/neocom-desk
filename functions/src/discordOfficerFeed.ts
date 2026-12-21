@@ -13,6 +13,10 @@ export const CORP_APPLICATION_TYPE = 'CorpAppNewMsg';
 export const KILL_FEED_PER_RUN = 5;
 
 const num = (v: unknown): number | null => (isFiniteNumber(v) && v > 0 ? v : null);
+const timestamp = (v: unknown): number | null => {
+  const ms = typeof v === 'string' ? Date.parse(v) : NaN;
+  return Number.isFinite(ms) ? ms : null;
+};
 
 export const applicationKey = (corporationId: number, applicantId: number): string =>
   `app-${corporationId}-${applicantId}`;
@@ -157,6 +161,7 @@ export interface KillmailFacts {
   victimCorporationId: number | null;
   shipTypeId: number | null;
   systemId: number | null;
+  killedAt: number | null;
 }
 
 export function killmailFacts(body: unknown): KillmailFacts | null {
@@ -166,6 +171,7 @@ export function killmailFacts(body: unknown): KillmailFacts | null {
     victimCorporationId: num(body.victim.corporation_id),
     shipTypeId: num(body.victim.ship_type_id),
     systemId: num(body.solar_system_id),
+    killedAt: timestamp(body.killmail_time),
   };
 }
 
