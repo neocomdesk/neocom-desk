@@ -28,6 +28,7 @@ function backend(over: Partial<DiscordLinkBackend> = {}): DiscordLinkBackend {
     })),
     listMine: vi.fn(async () => []),
     unlink: vi.fn(async () => undefined),
+    setDmOff: vi.fn(),
     ...over,
   };
 }

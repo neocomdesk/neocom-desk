@@ -8,6 +8,8 @@ import {
   type DiscordInstallPatch,
 } from './discordInstallModel.js';
 
+export * from './discordInstallModel.js';
+
 export const DISCORD_INSTALL_COLLECTION = 'discord';
 export const DISCORD_INSTALL_DOC = 'install';
 export const DISCORD_GUILDS = 'discordGuilds';

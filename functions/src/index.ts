@@ -49,8 +49,10 @@ import {
   linkDiscordAccount,
   listDiscordLinks,
   listMyDiscordLinks,
+  parseDiscordDmOffInput,
   parseDiscordLinkInput,
   previewDiscordLink,
+  setDiscordDmOff,
   unlinkDiscordAccount,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
@@ -73,6 +75,7 @@ import {
   type OfficerRunDeps,
 } from './discordOfficerRun.js';
 import { purgeDiscordPosts } from './discordOfficerPost.js';
+import { runDiscordDms } from './discordDms.js';
 import { postFleetOpToDiscord, runFleetOpReminders } from './discordFleetOpPost.js';
 import { runPopPosts } from './discordPopRun.js';
 import { runDiscordRoleSync } from './discordRoleSync.js';
@@ -537,6 +540,12 @@ export const dispatchProjections = onSchedule(
       logInfo('Discord timer reminders finished', { ...reminders });
     } catch (error) {
       logError('Discord timer reminders failed', { error: String(error) });
+    }
+    try {
+      const dms = await runDiscordDms(officerFeedDeps());
+      logInfo('Discord DMs finished', { ...dms });
+    } catch (error) {
+      logError('Discord DMs failed', { error: String(error) });
     }
     try {
       const starts = await runFleetOpReminders(officerFeedDeps());
@@ -1331,6 +1340,10 @@ corpTaxBookAction('listMyDiscordLinksCallable', (request) =>
 
 corpTaxBookAction('unlinkDiscordAccountCallable', (request) =>
   unlinkDiscordAccount(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('setDiscordDmOffCallable', (request) =>
+  setDiscordDmOff(discordLinkDeps(), callerOf(request), parseDiscordDmOffInput(request.data))
 );
 
 corpTaxBookAction('listDiscordLinksCallable', (request) =>

@@ -96,6 +96,7 @@ export const CALLABLE_ACTIONS = {
     'linkDiscordAccountCallable',
     'listMyDiscordLinksCallable',
     'unlinkDiscordAccountCallable',
+    'setDiscordDmOffCallable',
     'listDiscordLinksCallable',
     'approveSrpClaimCallable',
     'approveSrpClaimsCallable',

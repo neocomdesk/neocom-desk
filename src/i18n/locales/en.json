@@ -26227,7 +26227,14 @@
       },
       "unlink": "Unlink",
       "unlinkNamed": "Unlink {{guildName}}",
-      "unlinkFailed": "Could not unlink. Try again."
+      "unlinkFailed": "Could not unlink. Try again.",
+      "dmLegend": "Direct messages from the bot in {{guildName}}",
+      "dm": {
+        "lateNotice": "DM me Late notices",
+        "srp": "DM me SRP claim updates"
+      },
+      "dmFailed": "Could not save that. Try again.",
+      "dmHint": "Turning off Late notice DMs does not stop the EVE mail."
     }
   }
 }

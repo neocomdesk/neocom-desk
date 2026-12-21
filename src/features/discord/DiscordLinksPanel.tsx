@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
+  Checkbox,
   EmptyState,
   LoadFailedState,
   NeedsConnection,
@@ -10,10 +11,19 @@ import {
 } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { InlineError } from '@/components/ui/InlineError';
+import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { discordLinkBackend, guildLabel, type MyDiscordLink } from './discordLinkClient';
+import {
+  DISCORD_DM_KINDS,
+  discordLinkBackend,
+  guildLabel,
+  type DiscordDmKind,
+  type DiscordDmOff,
+  type MyDiscordLink,
+} from './discordLinkClient';
 
 export function DiscordLinksPanel() {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
@@ -30,6 +40,30 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
   const [working, setWorking] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
+  const [dmOffByLink, setDmOffByLink] = useState<Readonly<Record<string, DiscordDmOff>>>({});
+  const [dmFailed, setDmFailed] = useState<string | null>(null);
+
+  const dmKey = (link: MyDiscordLink) => `${characterId}:${link.guildId}`;
+  const currentDmOff = (link: MyDiscordLink): DiscordDmOff =>
+    dmOffByLink[dmKey(link)] ?? link.dmOff;
+
+  async function toggleDm(link: MyDiscordLink, kind: DiscordDmKind) {
+    const key = dmKey(link);
+    const off = !currentDmOff(link)[kind];
+    const put = (value: boolean) =>
+      setDmOffByLink((prev) => ({
+        ...prev,
+        [key]: { ...(prev[key] ?? link.dmOff), [kind]: value },
+      }));
+    setDmFailed(null);
+    put(off);
+    try {
+      await discordLinkBackend().setDmOff(characterId, link.guildId, kind, off);
+    } catch {
+      put(!off);
+      setDmFailed(link.guildId);
+    }
+  }
 
   async function unlink(link: MyDiscordLink) {
     setWorking(link.guildId);
@@ -82,12 +116,38 @@ export function DiscordLinksList({ characterId }: { characterId: number }) {
                   {t('discord.links.unlink')}
                 </Button>
               </NeedsConnection>
+              <fieldset className="flex w-full flex-wrap items-center gap-x-4">
+                <legend className="sr-only">
+                  {t('discord.links.dmLegend', { guildName: guildLabel(link.guildName, t) })}
+                </legend>
+                {DISCORD_DM_KINDS.map((kind) => (
+                  <label
+                    key={kind}
+                    className={cx(
+                      'flex items-center gap-2 text-xs text-text',
+                      tappableRowClassName
+                    )}
+                  >
+                    <Checkbox
+                      checked={!currentDmOff(link)[kind]}
+                      onChange={() => void toggleDm(link, kind)}
+                    />
+                    {t(`discord.links.dm.${kind}`)}
+                  </label>
+                ))}
+              </fieldset>
               {failed === link.guildId && (
                 <InlineError className="w-full">{t('discord.links.unlinkFailed')}</InlineError>
+              )}
+              {dmFailed === link.guildId && (
+                <InlineError className="w-full">{t('discord.links.dmFailed')}</InlineError>
               )}
             </li>
           ))}
         </DividedList>
+      )}
+      {links.length > 0 && (
+        <p className="px-2 pt-1 text-xs text-text-dim">{t('discord.links.dmHint')}</p>
       )}
     </Panel>
   );

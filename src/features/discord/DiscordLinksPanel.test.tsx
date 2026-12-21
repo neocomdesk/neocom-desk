@@ -16,6 +16,7 @@ const LINK = {
   guildName: 'Mining Co',
   role: 'corpMember' as const,
   linkedAt: 1,
+  dmOff: { lateNotice: false, srp: true },
 };
 
 function backend(): DiscordLinkBackend {
@@ -24,6 +25,7 @@ function backend(): DiscordLinkBackend {
     link: vi.fn(),
     listMine: vi.fn(async () => [LINK]),
     unlink: vi.fn(async () => undefined),
+    setDmOff: vi.fn(async () => undefined),
   };
 }
 
@@ -43,6 +45,32 @@ describe('DiscordLinksPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Unlink Mining Co' }));
     expect(api.unlink).toHaveBeenCalledWith(90000001, LINK.guildId);
     expect(await screen.findByText(t.empty)).toBeInTheDocument();
+  });
+
+  it('shows each kind of DM as on unless turned off, and saves a change', async () => {
+    const api = backend();
+    setDiscordLinkBackend(api);
+    render(<DiscordLinksPanel />);
+    const tax = await screen.findByRole('checkbox', { name: t.dm.lateNotice });
+    const srp = screen.getByRole('checkbox', { name: t.dm.srp });
+    expect(tax).toBeChecked();
+    expect(srp).not.toBeChecked();
+    await userEvent.click(tax);
+    expect(api.setDmOff).toHaveBeenCalledWith(90000001, LINK.guildId, 'lateNotice', true);
+    expect(tax).not.toBeChecked();
+  });
+
+  it('puts the checkbox back when the save fails', async () => {
+    const api = backend();
+    api.setDmOff = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    setDiscordLinkBackend(api);
+    render(<DiscordLinksPanel />);
+    const srp = await screen.findByRole('checkbox', { name: t.dm.srp });
+    await userEvent.click(srp);
+    expect(await screen.findByText(t.dmFailed)).toBeInTheDocument();
+    expect(srp).not.toBeChecked();
   });
 
   it('shows nothing when sync is not set up', () => {

@@ -27,15 +27,18 @@ function sample(preview: () => Promise<typeof PREVIEW>): DiscordLinkBackend {
         guildName: 'Halcyon Forge',
         role: 'corpMember',
         linkedAt: 1,
+        dmOff: { lateNotice: false, srp: false },
       },
       {
         guildId: '900000000000000002',
         guildName: 'Lonetrek Miners',
         role: 'guestMiner',
         linkedAt: 2,
+        dmOff: { lateNotice: true, srp: false },
       },
     ],
     unlink: async () => undefined,
+    setDmOff: async () => undefined,
   };
 }
 
