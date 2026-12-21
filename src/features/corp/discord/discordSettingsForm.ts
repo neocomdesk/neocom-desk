@@ -4,6 +4,7 @@ import {
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
   type DiscordFeatures,
+  type DiscordGuildItem,
   type DiscordErrorReason,
   type DiscordFeed,
   type DiscordInstall,
@@ -15,11 +16,6 @@ export interface DiscordSettingsForm {
   channels: Record<DiscordFeed, string | null>;
   roles: Record<DiscordRoleKey, string | null>;
   features: DiscordFeatures;
-}
-
-export interface DiscordGuildItem {
-  id: string;
-  name: string;
 }
 
 const fill = <K extends string>(keys: readonly K[], saved: Partial<Record<K, string>>) =>

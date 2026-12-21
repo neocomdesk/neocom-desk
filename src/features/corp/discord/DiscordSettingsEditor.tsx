@@ -24,17 +24,17 @@ import {
   DISCORD_FEATURES,
   DISCORD_FEEDS,
   DISCORD_ROLE_KEYS,
+  type DiscordGuildItem,
+  type DiscordGuildLists,
   type DiscordInstall,
   type DiscordInstallPatch,
 } from '../../../../functions/src/discordInstallModel';
-import type { DiscordGuild } from './discordBackend';
 import {
   discordErrorKey,
   formFromInstall,
   formIsDirty,
   formToPatch,
   pickerItems,
-  type DiscordGuildItem,
   type DiscordSettingsForm,
 } from './discordSettingsForm';
 
@@ -76,7 +76,7 @@ function Picker({
 export interface DiscordSettingsEditorProps {
   install: DiscordInstall;
   serverName: string;
-  guild: AsyncLoad<DiscordGuild>;
+  guild: AsyncLoad<DiscordGuildLists>;
   onSave: (patch: DiscordInstallPatch) => Promise<void>;
   onRemove: () => Promise<void>;
 }

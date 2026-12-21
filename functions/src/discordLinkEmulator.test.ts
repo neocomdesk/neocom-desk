@@ -5,7 +5,7 @@ import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
 import { POST_LINK_BUTTON } from './discordCommands.js';
 import { removeDiscordInstall } from './discordInstallStore.js';
-import { DEFAULT_DISCORD_FEATURES } from './discordInstallTypes.js';
+import { DEFAULT_DISCORD_FEATURES } from './discordInstallModel.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import { InteractionType, type Interaction } from './discordInteractions.js';
 import {

@@ -2,8 +2,12 @@ import { useCallback, useState } from 'react';
 import { MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
-import type { DiscordInstall } from '../../../../functions/src/discordInstallModel';
-import { discordBackend, type DiscordInstallView, type DiscordStarted } from './discordBackend';
+import type {
+  DiscordInstall,
+  DiscordInstallView,
+  DiscordStarted,
+} from '../../../../functions/src/discordInstallModel';
+import { discordBackend } from './discordBackend';
 import type { DiscordPendingCode } from './DiscordConnect';
 
 export const DISCORD_POLL_MS = 5000;

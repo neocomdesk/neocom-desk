@@ -3,11 +3,8 @@ import { VettingPublicFrame } from '@/features/corp/vetting/VettingPublicFrame';
 import { Panel } from '@/components/ui';
 import { DiscordLinkPage, LinkedPanel } from './DiscordLinkPage';
 import { DiscordLinksList } from './DiscordLinksPanel';
-import {
-  setDiscordLinkBackend,
-  type DiscordLinkBackend,
-  type DiscordLinkResult,
-} from './discordLinkClient';
+import type { DiscordLinkResult } from '../../../functions/src/discordInstallModel';
+import { setDiscordLinkBackend, type DiscordLinkBackend } from './discordLinkClient';
 
 const PREVIEW = { discordName: 'Ripley', guildName: 'Halcyon Forge', expiresAt: 0 };
 const CHARACTERS = [

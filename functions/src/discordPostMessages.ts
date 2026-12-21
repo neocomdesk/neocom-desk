@@ -1,4 +1,4 @@
-import { cleanName } from './discordOfficerFeed.js';
+import { cleanName, stamp } from './discordFormat.js';
 
 const MAX_ORES = 8;
 
@@ -22,9 +22,6 @@ export interface PopFacts {
   autoFractureAt: number;
   ore: readonly string[] | null;
 }
-
-export const stamp = (ms: number, style: 'F' | 'R'): string =>
-  `<t:${Math.floor(ms / 1000)}:${style}>`;
 
 export function popMessage(pop: PopFacts, appUrl: string): string {
   const lines = [

@@ -1,39 +1,11 @@
 import { isFiniteNumber, isPlainRecord } from './guards.js';
 import type { EsiNotification } from './eveNotificationSelection.js';
+import { cleanName, formatIsk } from './discordFormat.js';
 
-export const NO_MENTIONS = { parse: [] as string[] };
 export const CORP_APPLICATION_TYPE = 'CorpAppNewMsg';
 export const KILL_FEED_PER_RUN = 5;
-const NAME_MAX = 60;
 
 const num = (v: unknown): number | null => (isFiniteNumber(v) && v > 0 ? v : null);
-
-export interface DiscordPostBody {
-  content: string;
-  allowed_mentions: { parse: string[] };
-}
-
-export const postBody = (content: string): DiscordPostBody => ({
-  content: content.slice(0, 1900),
-  allowed_mentions: NO_MENTIONS,
-});
-
-export function cleanName(raw: string): string {
-  return raw
-    .replace(/[\\*_~`|>@#<[\]()]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, NAME_MAX);
-}
-
-export function formatIsk(value: number | null): string {
-  if (value === null || !Number.isFinite(value)) return 'unpriced';
-  const abs = Math.abs(value);
-  if (abs >= 1e9) return `${(value / 1e9).toFixed(2)}B ISK`;
-  if (abs >= 1e6) return `${(value / 1e6).toFixed(1)}M ISK`;
-  if (abs >= 1e3) return `${Math.round(value / 1e3)}K ISK`;
-  return `${Math.round(value)} ISK`;
-}
 
 export const applicationKey = (corporationId: number, applicantId: number): string =>
   `app-${corporationId}-${applicantId}`;

@@ -13,9 +13,9 @@ import {
 } from './discordInteractions.js';
 import { appUrlOf, BUTTON_LABEL, connected, NOT_CONNECTED } from './discordLinkInteractions.js';
 import { provenGroup, readDiscordLink, type DiscordLink } from './discordLinkStore.js';
-import { cleanName, formatIsk } from './discordOfficerFeed.js';
+import { cleanName, formatIsk, stamp } from './discordFormat.js';
 import { corporationPops } from './discordPopRun.js';
-import { parseRsvpId, stamp, type RsvpAnswer } from './discordPostMessages.js';
+import { parseRsvpId, type RsvpAnswer } from './discordPostMessages.js';
 import { corporationOps, upcomingOps } from './fleetOpsDocs.js';
 import { answerFleetSignUp, type SignUpAnswerOutcome } from './fleetOpsStore.js';
 import { isFiniteNumber } from './guards.js';

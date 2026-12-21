@@ -10,7 +10,7 @@ import {
   wasPosted,
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
-import { esiNames } from './discordOfficerRun.js';
+import { esiNames } from './fleetOpsEsi.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
 import type { PopExtraction } from './sharedPops.js';

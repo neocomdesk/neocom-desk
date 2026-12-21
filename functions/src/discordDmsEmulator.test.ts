@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
-import { DEFAULT_DISCORD_FEATURES, type DiscordInstall } from './discordInstallTypes.js';
+import { DEFAULT_DISCORD_FEATURES, type DiscordInstall } from './discordInstallModel.js';
 import { DISCORD_DMS, queueLateNoticeDm, queueSrpDm } from './discordDmQueue.js';
 import { DM_GAP_MS, DM_STALE_MS, runDiscordDms, type DmRunDeps } from './discordDms.js';
 import { DiscordApiError } from './discordRest.js';

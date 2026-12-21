@@ -5,7 +5,19 @@ export const DISCORD_ROLE_KEYS = ['corpMember', 'guestMiner', 'public'] as const
 export type DiscordRoleKey = (typeof DISCORD_ROLE_KEYS)[number];
 
 export const DISCORD_FEATURES = ['vettingInvite', 'popOre'] as const;
-export type DiscordFeatures = Record<(typeof DISCORD_FEATURES)[number], boolean>;
+export type DiscordFeature = (typeof DISCORD_FEATURES)[number];
+export type DiscordFeatures = Record<DiscordFeature, boolean>;
+
+export const DEFAULT_DISCORD_FEATURES: DiscordFeatures = { vettingInvite: true, popOre: false };
+
+export const DM_KINDS = ['lateNotice', 'srp'] as const;
+export type DmKind = (typeof DM_KINDS)[number];
+export type DmOff = Record<DmKind, boolean>;
+
+const SNOWFLAKE = /^[0-9]{15,25}$/;
+
+export const isSnowflake = (value: unknown): value is string =>
+  typeof value === 'string' && SNOWFLAKE.test(value);
 
 export const DISCORD_ERROR_REASONS = [
   'already-installed',
@@ -38,4 +50,47 @@ export interface DiscordInstallPatch {
   channels?: Partial<Record<DiscordFeed, string | null>>;
   roles?: Partial<Record<DiscordRoleKey, string | null>>;
   features?: Partial<DiscordFeatures>;
+}
+
+export interface DiscordInstallView {
+  install: DiscordInstall | null;
+  pending: { code: string; expiresAt: number } | null;
+}
+
+export interface DiscordStarted {
+  code: string;
+  expiresAt: number;
+  installUrl: string;
+}
+
+export interface DiscordGuildItem {
+  id: string;
+  name: string;
+}
+
+export interface DiscordGuildLists {
+  channels: DiscordGuildItem[];
+  roles: DiscordGuildItem[];
+}
+
+export interface DiscordLinkPreview {
+  discordName: string;
+  guildName: string;
+  expiresAt: number;
+}
+
+export interface DiscordLinkResult {
+  guildName: string;
+  role: DiscordRoleKey;
+  renamed: boolean;
+  roleSet: boolean;
+  apply: { corporationId: number; invite: string | null } | null;
+}
+
+export interface MyDiscordLink {
+  guildId: string;
+  guildName: string;
+  role: DiscordRoleKey;
+  linkedAt: number;
+  dmOff: DmOff;
 }

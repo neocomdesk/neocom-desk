@@ -11,11 +11,20 @@ import {
   linksOfGuild,
   type DiscordInstallDeps,
 } from './discordInstallStore.js';
-import { DISCORD_LINKS, isSnowflake } from './discordInstallTypes.js';
-import type { DiscordInstall, DiscordRoleKey } from './discordInstallModel.js';
+import { DISCORD_LINKS } from './discordInstallTypes.js';
+import {
+  isSnowflake,
+  type DiscordInstall,
+  type DiscordLinkPreview,
+  type DiscordLinkResult,
+  type DiscordRoleKey,
+  type DmKind,
+  type DmOff,
+  type MyDiscordLink,
+} from './discordInstallModel.js';
 import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
-import { dmOffOf, isDmKind, type DmKind, type DmOff } from './discordDmQueue.js';
+import { dmOffOf, isDmKind } from './discordDmQueue.js';
 import { DiscordApiError } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
 import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
@@ -91,12 +100,6 @@ async function installFor(deps: DiscordLinkDeps, payload: DiscordLinkPayload) {
   const app = install ? findDiscordApp(deps.apps, install.applicationId) : null;
   if (!install || !app || install.applicationId !== payload.applicationId) throw noInstall();
   return { install, app, guildName: install.guildName ?? payload.guildName };
-}
-
-export interface DiscordLinkPreview {
-  discordName: string;
-  guildName: string;
-  expiresAt: number;
 }
 
 export async function previewDiscordLink(
@@ -217,14 +220,6 @@ async function writeLink(deps: DiscordLinkDeps, install: DiscordInstall, link: D
   });
 }
 
-export interface DiscordLinkResult {
-  guildName: string;
-  role: DiscordRoleKey;
-  renamed: boolean;
-  roleSet: boolean;
-  apply: { corporationId: number; invite: string | null } | null;
-}
-
 export async function linkDiscordAccount(
   deps: DiscordLinkDeps,
   caller: Caller,
@@ -276,14 +271,6 @@ export async function linkDiscordAccount(
     }
   }
   return { guildName, role, renamed: renamed === 'done', roleSet: roleSet === 'done', apply };
-}
-
-export interface MyDiscordLink {
-  guildId: string;
-  guildName: string;
-  role: DiscordRoleKey;
-  linkedAt: number;
-  dmOff: DmOff;
 }
 
 async function myLinks(deps: DiscordLinkDeps, characterId: number) {

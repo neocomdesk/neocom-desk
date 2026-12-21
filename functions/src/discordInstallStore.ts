@@ -7,6 +7,13 @@ import { satisfies, type BookCall } from './corpTaxBook.js';
 import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import {
   DEFAULT_DISCORD_FEATURES,
+  type DiscordGuildLists,
+  type DiscordInstall,
+  type DiscordInstallPatch,
+  type DiscordInstallView,
+  type DiscordStarted,
+} from './discordInstallModel.js';
+import {
   DISCORD_CLAIMS,
   DISCORD_GUILDS,
   DISCORD_INSTALL_COLLECTION,
@@ -16,7 +23,6 @@ import {
   patchedIds,
   type DiscordClaim,
 } from './discordInstallTypes.js';
-import type { DiscordInstall, DiscordInstallPatch } from './discordInstallModel.js';
 import { DiscordApiError } from './discordRest.js';
 import type { SrpDeps } from './srpStore.js';
 import { CORPS_COLLECTION } from './srpTypes.js';
@@ -86,18 +92,12 @@ export async function authorizeDirector(
   return { characterId: actor.characterId, name: actor.claims.name };
 }
 
-export interface StartedInstall {
-  code: string;
-  expiresAt: number;
-  installUrl: string;
-}
-
 export async function startDiscordInstall(
   deps: DiscordInstallDeps,
   caller: Caller,
   call: BookCall,
   applicationId: string
-): Promise<StartedInstall> {
+): Promise<DiscordStarted> {
   appOrFail(deps, applicationId);
   const director = await authorizeDirector(deps, caller, call);
   if ((await installRef(deps.db, call.corporationId).get()).exists) {
@@ -177,16 +177,11 @@ export async function recordGuildName(
   await installRef(deps.db, corporationId).update({ guildName });
 }
 
-export interface InstallView {
-  install: DiscordInstall | null;
-  pending: { code: string; expiresAt: number } | null;
-}
-
 export async function getDiscordInstall(
   deps: DiscordInstallDeps,
   caller: Caller,
   call: BookCall
-): Promise<InstallView> {
+): Promise<DiscordInstallView> {
   await authorizeDirector(deps, caller, call);
   const snap = await installRef(deps.db, call.corporationId).get();
   if (snap.exists) return { install: snap.data() as DiscordInstall, pending: null };
@@ -200,11 +195,6 @@ export async function getDiscordInstall(
     install: null,
     pending: live ? { code: live.id, expiresAt: (live.data() as DiscordClaim).expiresAt } : null,
   };
-}
-
-export interface GuildItem {
-  id: string;
-  name: string;
 }
 
 const TEXT_CHANNEL_TYPES = new Set([0, 5]);
@@ -241,7 +231,7 @@ export async function installForGuild(
 async function readGuild(
   deps: DiscordInstallDeps,
   install: DiscordInstall
-): Promise<{ channels: GuildItem[]; roles: GuildItem[] }> {
+): Promise<DiscordGuildLists> {
   const app = appOrFail(deps, install.applicationId);
   try {
     const [rawChannels, rawRoles] = await Promise.all([
@@ -282,7 +272,7 @@ export async function listDiscordGuild(
   deps: DiscordInstallDeps,
   caller: Caller,
   call: BookCall
-): Promise<{ channels: GuildItem[]; roles: GuildItem[] }> {
+): Promise<DiscordGuildLists> {
   await authorizeDirector(deps, caller, call);
   return readGuild(deps, await installOrFail(deps, call));
 }

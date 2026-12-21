@@ -1,12 +1,10 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore';
 import type { LateNotice } from './corpTaxBookLateNotice.js';
+import { DM_KINDS, type DmKind, type DmOff } from './discordInstallModel.js';
 import { isPlainRecord } from './guards.js';
 import type { SrpClaimOutcome } from './srpOfficer.js';
 
 export const DISCORD_DMS = 'discordDms';
-export const DM_KINDS = ['lateNotice', 'srp'] as const;
-export type DmKind = (typeof DM_KINDS)[number];
-export type DmOff = Record<DmKind, boolean>;
 
 export type DmMessage =
   | { kind: 'lateNotice'; final: boolean; corporationName: string | null; path: string }

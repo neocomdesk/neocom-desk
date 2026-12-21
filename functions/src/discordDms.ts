@@ -1,18 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
 import { findDiscordApp } from './discordApps.js';
-import {
-  DISCORD_DMS,
-  dmOffOf,
-  type DmKind,
-  type DmMessage,
-  type DmOff,
-  type QueuedDm,
-  dmRef,
-} from './discordDmQueue.js';
+import { DISCORD_DMS, dmOffOf, type DmMessage, type QueuedDm, dmRef } from './discordDmQueue.js';
 import { installRef } from './discordInstallStore.js';
-import { DISCORD_LINKS, type DiscordInstall } from './discordInstallTypes.js';
-import { cleanName, formatIsk, postBody } from './discordOfficerFeed.js';
+import type { DiscordInstall, DmKind, DmOff } from './discordInstallModel.js';
+import { DISCORD_LINKS } from './discordInstallTypes.js';
+import { cleanName, formatIsk, postBody } from './discordFormat.js';
 import type { OfficerPostDeps } from './discordOfficerPost.js';
 import { DiscordApiError } from './discordRest.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
