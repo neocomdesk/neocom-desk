@@ -185,7 +185,7 @@ export function lossSummary(
     ...ref,
     pilot: (pilotId !== null ? names.get(pilotId) : undefined) ?? 'Unknown',
     ship: (facts.shipTypeId !== null ? names.get(facts.shipTypeId) : undefined) ?? 'a ship',
-    system: (facts.systemId !== null ? names.get(facts.systemId) : undefined) ?? 'space',
+    system: (facts.systemId !== null ? names.get(facts.systemId) : undefined) ?? '',
     shipTypeId: facts.shipTypeId,
   };
 }
