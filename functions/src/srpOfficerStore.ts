@@ -14,7 +14,7 @@ import {
   type RejectItem,
   type SrpClaimOutcome,
 } from './srpOfficer.js';
-import { queueSrpDm } from './discordDms.js';
+import { queueSrpDm } from './discordDmQueue.js';
 import { appendSrpAudit, authorizeSrpOfficer, claimRef, type SrpDeps } from './srpStore.js';
 
 export type SrpBatchResult =

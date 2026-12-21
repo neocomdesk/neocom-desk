@@ -19,7 +19,7 @@ import {
 } from './discordInstallTypes.js';
 import { decideDiscordRole, discordNick, roleChanges } from './discordLinkRoles.js';
 import { readDiscordLinkToken, type DiscordLinkPayload } from './discordLinkToken.js';
-import { dmOffOf, isDmKind, type DmKind, type DmOff } from './discordDms.js';
+import { dmOffOf, isDmKind, type DmKind, type DmOff } from './discordDmQueue.js';
 import { DiscordApiError } from './discordRest.js';
 import { isPlainRecord } from './guards.js';
 import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';

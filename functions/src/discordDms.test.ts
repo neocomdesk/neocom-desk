@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { dmContent, dmOffOf, isDmKind, pickRecipient } from './discordDms.js';
+import { dmOffOf, isDmKind } from './discordDmQueue.js';
+import { dmContent, pickRecipient } from './discordDms.js';
 
 const URL = 'https://neocomdesk.com';
 

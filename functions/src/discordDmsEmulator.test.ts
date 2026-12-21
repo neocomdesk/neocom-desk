@@ -1,14 +1,7 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { DEFAULT_DISCORD_FEATURES, type DiscordInstall } from './discordInstallTypes.js';
-import {
-  DISCORD_DMS,
-  DM_GAP_MS,
-  DM_STALE_MS,
-  queueLateNoticeDm,
-  queueSrpDm,
-  runDiscordDms,
-  type DmRunDeps,
-} from './discordDms.js';
+import { DISCORD_DMS, queueLateNoticeDm, queueSrpDm } from './discordDmQueue.js';
+import { DM_GAP_MS, DM_STALE_MS, runDiscordDms, type DmRunDeps } from './discordDms.js';
 import { DiscordApiError } from './discordRest.js';
 import type { SrpClaimOutcome } from './srpOfficer.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
