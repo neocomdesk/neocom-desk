@@ -4028,7 +4028,7 @@
     "bpAcqJumps_other": "{{count}} Sprünge",
     "bpAcqJumpsUnknown": "Der Standort ist unbekannt, daher lässt sich die Entfernung nicht berechnen.",
     "bpAcqBlocked": {
-      "bundle": "Bündel: Der Preis gilt für den gesamten Kontrakt",
+      "bundle": "Bündel",
       "barter": "Verlangt Waren",
       "unpriced": "Ohne Preis"
     },

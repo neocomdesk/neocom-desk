@@ -4187,7 +4187,7 @@
     "bpAcqJumps_other": "{{count}} saltos",
     "bpAcqJumpsUnknown": "Se desconoce dónde está, así que no se puede contar su distancia.",
     "bpAcqBlocked": {
-      "bundle": "Lote: el precio cubre todo el contrato",
+      "bundle": "Lote",
       "barter": "Pide bienes a cambio",
       "unpriced": "Sin precio"
     },

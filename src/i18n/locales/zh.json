@@ -3868,7 +3868,7 @@
     "bpAcqJumps_other": "{{count}} 跳",
     "bpAcqJumpsUnknown": "不知道它在哪里，因此无法计算距离。",
     "bpAcqBlocked": {
-      "bundle": "打包：价格涵盖整份合同",
+      "bundle": "打包",
       "barter": "要求以物易物",
       "unpriced": "未定价"
     },

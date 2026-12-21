@@ -396,6 +396,47 @@ describe('acquisitionForLookup', () => {
     });
   });
 
+  it('charges a hand-picked listing once when only a different listing shares its tier', () => {
+    const acquisitionFor = acquisitionForLookup({
+      catalog,
+      pi: PI,
+      ownedBlueprints: [],
+      blueprintAcquisition: {
+        offersFor: () => [{ me: 10, te: 20, runs: 1, quantity: 1, price: 1_000_000 }],
+        hubPrices: {},
+        sourcing: {
+          9841: {
+            acquisitionTierOverride: { me: 10, te: 20, original: false },
+            overridePrice: 50_000_000,
+          },
+        },
+      },
+    });
+    expect(acquisitionFor(9840, 50, ctx, { 34: 10 })?.line).toEqual({
+      unitPrice: null,
+      owned: false,
+    });
+  });
+
+  it('still buys as many of the picked listing as the runs need', () => {
+    const acquisitionFor = acquisitionForLookup({
+      catalog,
+      pi: PI,
+      ownedBlueprints: [],
+      blueprintAcquisition: {
+        offersFor: () => [{ me: 10, te: 20, runs: 1, quantity: 1, price: 1_000_000 }],
+        hubPrices: {},
+        sourcing: {
+          9841: {
+            acquisitionTierOverride: { me: 10, te: 20, original: false },
+            overridePrice: 1_000_000,
+          },
+        },
+      },
+    });
+    expect(acquisitionFor(9840, 50, ctx, { 34: 10 })?.line?.quantity).toBeGreaterThan(1);
+  });
+
   it('pools owned copies across two branches needing the same blueprint type (issue #860) — only one branch gets the free/owned line', () => {
     const acquisitionFor = acquisitionForLookup({
       catalog,

@@ -340,30 +340,20 @@ describe('BlueprintAcquisitionModal — one list of every source', () => {
     expect(screen.queryByRole('textbox', { name: 'Reusing it? Split its cost over' })).toBeNull();
   });
 
-  it('shows a bundle but never lets it be picked, and hides it on request', async () => {
+  it('lets a bundle be picked at the contract price, and hides it on request', async () => {
     const user = userEvent.setup();
     mockedLoadContracts.mockResolvedValue(snapshot([contract({ isMultiType: true })]));
     const props = renderModal();
-    const row = await rowWith('Bundle: the price covers the whole contract');
-    await user.click(row);
-    expect(props.onSourcingChange).not.toHaveBeenCalled();
+    await user.click(await rowWith('Bundle'));
+    expect(props.onSourcingChange).toHaveBeenCalledWith(
+      ASTERO_BP,
+      expect.objectContaining({ overridePrice: contract().price })
+    );
     await user.click(screen.getByRole('button', { name: /Filters/ }));
     await user.click(
       screen.getByRole('button', { name: 'Hide bundles, barter and unpriced offers' })
     );
     expect(await screen.findByText('Nothing matches these filters.')).toBeInTheDocument();
-  });
-
-  it('opens a bundle it cannot pick as the contract itself', async () => {
-    const user = userEvent.setup();
-    mockedLoadContracts.mockResolvedValue(
-      snapshot([contract({ contractId: 77, isMultiType: true })])
-    );
-    renderModal();
-    await user.click(await rowWith('Bundle: the price covers the whole contract'));
-    expect(screen.getByRole('dialog', { name: 'Contract detail' })).toHaveTextContent(
-      'contract 77 in The Forge'
-    );
   });
 
   it('offers View contract, Open in EVE and a waypoint on a contract row', async () => {
@@ -410,14 +400,36 @@ describe('BlueprintAcquisitionModal — one list of every source', () => {
     expect(props.onSourcingChange).not.toHaveBeenCalled();
   });
 
-  it('gives a bundle no View contract item, since its row click already opens it', async () => {
+  it('still flags an auction bundle as a starting bid', async () => {
     mockedLoadContracts.mockResolvedValue(
-      snapshot([contract({ contractId: 9, isMultiType: true })])
+      snapshot([contract({ isMultiType: true, isAuction: true })])
     );
     renderModal();
-    fireEvent.contextMenu(await rowWith('Bundle: the price covers the whole contract'));
+    expect(await rowWith('Bundle · Starting bid')).toBeInTheDocument();
+  });
+
+  it('opens a barter contract from its row click, with no View contract item', async () => {
+    const user = userEvent.setup();
+    mockedLoadContracts.mockResolvedValue(snapshot([contract({ contractId: 9, price: 0 })]));
+    renderModal();
+    fireEvent.contextMenu(await rowWith('Asking for goods'));
     expect(screen.queryByRole('menuitem', { name: 'View contract' })).toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'open in EVE 9' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await user.click(await rowWith('Asking for goods'));
+    expect(screen.getByRole('dialog', { name: 'Contract detail' })).toHaveTextContent('contract 9');
+  });
+
+  it('opens a bundle as the contract itself from View contract', async () => {
+    const user = userEvent.setup();
+    mockedLoadContracts.mockResolvedValue(
+      snapshot([contract({ contractId: 77, isMultiType: true })])
+    );
+    renderModal();
+    fireEvent.contextMenu(await rowWith('Bundle'));
+    await user.click(screen.getByRole('menuitem', { name: 'View contract' }));
+    expect(screen.getByRole('dialog', { name: 'Contract detail' })).toHaveTextContent(
+      'contract 77 in The Forge'
+    );
   });
 
   it("reads the plan's own hub region for contracts", async () => {
@@ -805,13 +817,13 @@ describe('BlueprintAcquisitionModal — empty and failed states', () => {
     const user = userEvent.setup();
     mockedLoadContracts.mockResolvedValue(snapshot([contract({ isMultiType: true })]));
     renderModal();
-    await rowWith('Bundle: the price covers the whole contract');
+    await rowWith('Bundle');
     await user.click(screen.getByRole('button', { name: /Filters/ }));
     await user.click(
       screen.getByRole('button', { name: 'Hide bundles, barter and unpriced offers' })
     );
     await user.click(await screen.findByRole('button', { name: 'Reset filters' }));
-    await rowWith('Bundle: the price covers the whole contract');
+    await rowWith('Bundle');
   });
 
   it('shows a failed source as an alert and retries only that source', async () => {
@@ -834,7 +846,7 @@ describe('BlueprintAcquisitionModal — empty and failed states', () => {
     mockedLoadContracts.mockResolvedValue(snapshot([contract({ isMultiType: true })]));
     mockedGetOrderBook.mockRejectedValue(new Error('down'));
     renderModal();
-    await rowWith('Bundle: the price covers the whole contract');
+    await rowWith('Bundle');
     await user.click(screen.getByRole('button', { name: /Filters/ }));
     await user.click(
       screen.getByRole('button', { name: 'Hide bundles, barter and unpriced offers' })
