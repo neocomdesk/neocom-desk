@@ -1,42 +1,18 @@
 import { HttpsError } from 'firebase-functions/v2/https';
 import { isPlainRecord } from './guards.js';
+import {
+  DISCORD_FEEDS,
+  DISCORD_ROLE_KEYS,
+  type DiscordFeatures,
+  type DiscordInstall,
+  type DiscordInstallPatch,
+} from './discordInstallModel.js';
 
 export const DISCORD_INSTALL_COLLECTION = 'discord';
 export const DISCORD_INSTALL_DOC = 'install';
 export const DISCORD_GUILDS = 'discordGuilds';
 export const DISCORD_CLAIMS = 'discordInstallClaims';
 export const DISCORD_LINKS = 'discordLinks';
-
-export const DISCORD_FEEDS = ['officer', 'structures', 'pops', 'fleetOps', 'kills'] as const;
-export type DiscordFeed = (typeof DISCORD_FEEDS)[number];
-
-export const DISCORD_ROLE_KEYS = ['corpMember', 'guestMiner', 'public'] as const;
-export type DiscordRoleKey = (typeof DISCORD_ROLE_KEYS)[number];
-
-export interface DiscordFeatures {
-  vettingInvite: boolean;
-  popOre: boolean;
-}
-
-export interface DiscordInstall {
-  guildId: string;
-  applicationId: string;
-  corporationId: number;
-  channels: Partial<Record<DiscordFeed, string>>;
-  roles: Partial<Record<DiscordRoleKey, string>>;
-  features: DiscordFeatures;
-  startedBy: { characterId: number; name: string };
-  guildName?: string;
-  connectedByDiscordUserId: string;
-  connectedAt: number;
-  updatedAt: number;
-}
-
-export interface DiscordInstallPatch {
-  channels?: Partial<Record<DiscordFeed, string | null>>;
-  roles?: Partial<Record<DiscordRoleKey, string | null>>;
-  features?: Partial<DiscordFeatures>;
-}
 
 export interface DiscordClaim {
   corporationId: number;

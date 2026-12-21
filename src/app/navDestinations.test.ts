@@ -22,6 +22,7 @@ const ALL_CORP_VIEWS = {
   canConfigureSrp: true,
   canVet: true,
   canConfigureVetting: true,
+  canConfigureDiscord: true,
 };
 const NO_CORP_VIEWS = {
   canReadMembers: false,
@@ -34,6 +35,7 @@ const NO_CORP_VIEWS = {
   canConfigureSrp: false,
   canVet: false,
   canConfigureVetting: false,
+  canConfigureDiscord: false,
 };
 
 const MOONS_TAB_PATHS = [
@@ -403,6 +405,18 @@ describe('listNavDestinations', () => {
     });
     expect(hidden.some((entry) => entry.path === '/settings/corporation')).toBe(false);
     expect(hidden.some((entry) => entry.path === '/settings/display')).toBe(true);
+  });
+
+  it("lists Settings' Discord section only for a Director", () => {
+    const listed = (canConfigureDiscord: boolean) =>
+      listNavDestinations({
+        locked: NO_LOCKS,
+        corpVisible: true,
+        corpCapabilities: { ...NO_CORP_VIEWS, canConfigureDiscord },
+        t,
+      }).some((entry) => entry.path === '/settings/discord');
+    expect(listed(true)).toBe(true);
+    expect(listed(false)).toBe(false);
   });
 
   it('lists each path once', () => {

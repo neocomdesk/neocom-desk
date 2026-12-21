@@ -335,6 +335,10 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 - Queue (Accountant or Director): Pending / Owed / History tables, per-row and bulk Approve, Reject (reason required, mailed to the pilot), Change amount (with reason), Mark paid. The desktop Pending table has a Columns picker (Hull, Lost, Fleet or FC); Lost and Fleet or FC start off so it fits at 1024 (issue #5701), and the claim detail shows both. Activity feed from `corps/{id}/srpAudit`. Reads: open claims (`state in [pending, approved]`) with the queue; History loads when its tab opens (newest 100 by `closedAt`, "Load older"). Actions are callables; each sends `expectedAmount` (the amount shown) and the server refuses with `amount-changed` if it moved. Bulk calls go in chunks of 50 (server cap).
 - Settings (Director or CEO, `canConfigureSrp`: a role check on the roles scope alone, not `canReadRoleAudit`, whose titles scope an older grant lacks): turn SRP on or off, Hull Rules, caps, claim window, retention. Saving records the on/off answer in the nav probe so the Queue tab and `/srp` sub-view update at once. A failed probe backs off 5 minutes.
 
+## Discord (issue #7633)
+
+Directors connect the corporation's Discord server in Settings › Discord (`/settings/discord`); see `docs/features/settings.md`. Design: ADR 0037 and decision `20261220-122149-discord-bot-first-version-scope`.
+
 ## Improvement ideas
 
 - Per-division runway selector, or burn computed from all readable division journals when roles allow; show "based on division N" in the Cash flow widget.

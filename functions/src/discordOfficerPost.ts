@@ -3,7 +3,8 @@ import { findDiscordApp, type DiscordApp } from './discordApps.js';
 import { postBody } from './discordOfficerFeed.js';
 import { DiscordApiError } from './discordRest.js';
 import { installRef } from './discordInstallStore.js';
-import { DISCORD_GUILDS, type DiscordFeed, type DiscordInstall } from './discordInstallTypes.js';
+import { DISCORD_GUILDS } from './discordInstallTypes.js';
+import type { DiscordFeed, DiscordInstall } from './discordInstallModel.js';
 import { isFiniteNumber } from './guards.js';
 import { DAY_MS } from './timeConstants.js';
 

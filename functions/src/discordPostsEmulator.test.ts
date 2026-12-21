@@ -1,6 +1,7 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { installRef } from './discordInstallStore.js';
-import { DISCORD_GUILDS, type DiscordInstall } from './discordInstallTypes.js';
+import { DISCORD_GUILDS } from './discordInstallTypes.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 import { postFleetOpToDiscord, type FleetOpPostDeps } from './discordFleetOpPost.js';
 import { runPopPosts } from './discordPopRun.js';
 import type { FleetOpHeader } from './fleetModel.js';
