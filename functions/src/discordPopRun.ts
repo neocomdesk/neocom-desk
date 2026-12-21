@@ -1,3 +1,4 @@
+import type { Firestore } from 'firebase-admin/firestore';
 import { BOOKS_COLLECTION, EXTRACTIONS } from './corpTaxBook.js';
 import { moonName as celestialMoonName } from './celestialNames.js';
 import { popKey, popMessage } from './discordPostMessages.js';
@@ -11,6 +12,7 @@ import {
 import { esiNames } from './discordOfficerRun.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
+import type { PopExtraction } from './sharedPops.js';
 import { extractionOf } from './sharedPopsStore.js';
 import { DAY_MS } from './timeConstants.js';
 
@@ -41,6 +43,25 @@ async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string
   return system ? celestialMoonName(system, moon.celestialIndex, moon.orbitIndex) : null;
 }
 
+export async function corporationPops(
+  db: Firestore,
+  corporationId: number,
+  fromMs: number,
+  toMs: number
+): Promise<PopExtraction[] | null> {
+  const book = db.collection(BOOKS_COLLECTION).doc(String(corporationId));
+  if ((await book.get()).get('active') !== true) return null;
+  const due = await book
+    .collection(EXTRACTIONS)
+    .where('chunkArrivalTime', '>=', new Date(fromMs).toISOString())
+    .where('chunkArrivalTime', '<=', new Date(toMs).toISOString())
+    .get();
+  return due.docs
+    .flatMap((doc) => extractionOf(doc) ?? [])
+    .filter((x) => !x.cancelledAt && (x.sourceCorporationId ?? corporationId) === corporationId)
+    .sort((a, b) => a.chunkArrivalTime.localeCompare(b.chunkArrivalTime));
+}
+
 async function postCorporationPops(
   deps: PopRunDeps,
   corporationId: number,
@@ -48,18 +69,8 @@ async function postCorporationPops(
 ) {
   const target = await readFeedInstall(deps.db, corporationId, 'pops');
   if (!target) return;
-  const book = deps.db.collection(BOOKS_COLLECTION).doc(String(corporationId));
-  if ((await book.get()).get('active') !== true) return;
   const now = deps.now();
-  const due = await book
-    .collection(EXTRACTIONS)
-    .where('chunkArrivalTime', '>=', new Date(now - POP_POST_WINDOW_MS).toISOString())
-    .where('chunkArrivalTime', '<=', new Date(now).toISOString())
-    .get();
-  const pops = due.docs
-    .flatMap((doc) => extractionOf(doc) ?? [])
-    .filter((x) => !x.cancelledAt && (x.sourceCorporationId ?? corporationId) === corporationId)
-    .sort((a, b) => a.chunkArrivalTime.localeCompare(b.chunkArrivalTime));
+  const pops = (await corporationPops(deps.db, corporationId, now - POP_POST_WINDOW_MS, now)) ?? [];
   let posted = 0;
   for (const x of pops) {
     if (posted >= POPS_PER_CORPORATION) break;

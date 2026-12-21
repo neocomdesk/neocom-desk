@@ -16,10 +16,12 @@ const GUILD_NAME_MAX = 100;
 const NOT_CONNECTED = 'This server is not connected to Neocom Desk yet.';
 const BUTTON_LABEL = 'Link your character';
 
-const linkUrl = (app: DiscordApp, token: string): string =>
-  `${app.appUrl ?? DEFAULT_APP_URL}/discord/link/${token}`;
+export const appUrlOf = (app: DiscordApp): string => app.appUrl ?? DEFAULT_APP_URL;
 
-async function connected(db: Firestore, guildId: string, app: DiscordApp) {
+const linkUrl = (app: DiscordApp, token: string): string =>
+  `${appUrlOf(app)}/discord/link/${token}`;
+
+export async function connected(db: Firestore, guildId: string, app: DiscordApp) {
   const install = await installForGuild(db, guildId);
   return install && install.applicationId === app.id ? install : null;
 }

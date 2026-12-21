@@ -247,6 +247,48 @@ export async function publishFleetOp(
   return { updatedAt, headerStamp: updatedAt };
 }
 
+function dropEntry(
+  tx: Transaction,
+  ref: DocumentReference,
+  entryRef: DocumentReference,
+  list: FleetList,
+  count: number,
+  stamp: number
+): void {
+  tx.delete(entryRef);
+  tx.update(ref, { [countField(list)]: Math.max(0, count - 1), updatedAt: stamp });
+}
+
+export type SignUpAnswerOutcome = 'answered' | 'removed' | 'no-sign-up' | 'over' | 'gone';
+
+export async function answerFleetSignUp(
+  deps: Pick<FleetDeps, 'db' | 'now'>,
+  opId: string,
+  characterIds: readonly number[],
+  answer: NonNullable<SharedEntry['answer']> | null
+): Promise<SignUpAnswerOutcome> {
+  const ref = opRef(deps.db, opId);
+  const entryRefs = characterIds
+    .slice(0, IN_QUERY_LIMIT)
+    .map((id) => listCollection(ref, 'signup').doc(String(id)));
+  if (entryRefs.length === 0) return 'no-sign-up';
+  return deps.db.runTransaction(async (tx) => {
+    const op = (await tx.get(ref)).data() as StoredFleetOp | undefined;
+    if (!op || op.deletedAt !== null) return 'gone';
+    if (endedAtOf(op, op.lastReadAt, deps.now()) !== null) return 'over';
+    const entry = (await tx.getAll(...entryRefs)).find((snap) => snap.exists);
+    if (!entry) return 'no-sign-up';
+    const stamp = nextStamp(deps.now(), op.updatedAt);
+    if (answer === null) {
+      dropEntry(tx, ref, entry.ref, 'signup', op.signUpCount, stamp);
+      return 'removed';
+    }
+    tx.update(entry.ref, { answer });
+    tx.update(ref, { updatedAt: stamp });
+    return 'answered';
+  });
+}
+
 export async function setFleetEntry(
   deps: FleetDeps,
   caller: Caller,
@@ -270,9 +312,7 @@ export async function setFleetEntry(
     const count = op[countField(input.list)];
     const stamp = nextStamp(deps.now(), op.updatedAt);
     if (input.entry === null) {
-      if (!existing.exists) return;
-      tx.delete(entryRef);
-      tx.update(ref, { [countField(input.list)]: Math.max(0, count - 1), updatedAt: stamp });
+      if (existing.exists) dropEntry(tx, ref, entryRef, input.list, count, stamp);
       return;
     }
     if (op.audienceKey !== before.audienceKey) throw gone();

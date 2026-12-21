@@ -1,4 +1,4 @@
-import { DISCORD_ROLE_KEYS, type DiscordRoleKey } from './discordInstallTypes.js';
+import { DISCORD_ROLE_KEYS, type DiscordRoleKey } from './discordInstallModel.js';
 
 export const DISCORD_NICK_MAX = 32;
 

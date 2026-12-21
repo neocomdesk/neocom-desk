@@ -84,7 +84,8 @@ export async function postOnce(
   corporationId: number,
   feed: DiscordFeed,
   key: string,
-  content: string
+  content: string,
+  extra: Record<string, unknown> = {}
 ): Promise<PostOutcome> {
   try {
     const target = await readFeedInstall(deps.db, corporationId, feed);
@@ -102,7 +103,10 @@ export async function postOnce(
       throw err;
     }
     try {
-      await deps.rest(app, 'POST', `/channels/${target.channelId}/messages`, postBody(content));
+      await deps.rest(app, 'POST', `/channels/${target.channelId}/messages`, {
+        ...postBody(content),
+        ...extra,
+      });
     } catch (err) {
       if (err instanceof DiscordApiError && (err.status === 403 || err.status === 404)) {
         await ref.update({ state: 'channel-gone' });

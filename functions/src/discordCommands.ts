@@ -18,6 +18,14 @@ export const COMMAND_NAME = 'neocomdesk';
 export const CONNECT = 'connect';
 export const POST_LINK_BUTTON = 'post-link-button';
 
+export const TAX_COMMAND = 'tax';
+export const SRP_COMMAND = 'srp';
+export const POPS_COMMAND = 'pops';
+export const OPS_COMMAND = 'ops';
+
+const memberCommand = (name: string, description: string) =>
+  ({ name, description, type: 1, dm_permission: false }) as const;
+
 export const DISCORD_COMMANDS = [
   {
     name: COMMAND_NAME,
@@ -47,6 +55,10 @@ export const DISCORD_COMMANDS = [
       },
     ],
   },
+  memberCommand(TAX_COMMAND, 'What you owe in moon tax'),
+  memberCommand(SRP_COMMAND, 'Your open SRP claims'),
+  memberCommand(POPS_COMMAND, 'Moon pops in the next 7 days'),
+  memberCommand(OPS_COMMAND, 'Upcoming Fleet Ops'),
 ] as const;
 
 const reply = (content: string): InteractionResponse => ephemeralReply(content);
