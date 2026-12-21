@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -97,7 +97,7 @@ describe('MineralSourcingDialog', () => {
     depth.value = new Map([[28430, { need: 500, filled: 100, avg: 5, covered: false }]]);
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
-    expect(screen.queryByText('Compressed Veldspar')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Compressed Veldspar')).toBeNull());
     expect(screen.queryByText(/lists fewer units/)).toBeNull();
   });
 
