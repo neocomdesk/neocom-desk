@@ -39,13 +39,27 @@ export function OwnedSystemPicker({ systems, selection, onChange, disabled }: Pr
   );
   const toggle = (ids: readonly number[]) => onChange(toggleIds(available, selection, ids));
   const scope = ownedScopeLabel(selection, systems, t);
+  const ticked = available.filter((id) => selected.has(id)).length;
+  const summary =
+    available.length === 0 || ticked === 1
+      ? scope
+      : selection === 'all'
+        ? t('common.checkboxSelect.all')
+        : selection.size === 0
+          ? t('common.checkboxSelect.none')
+          : `${ticked} / ${available.length}`;
 
   return (
     <MultiSelect<number>
       size="sm"
       disabled={disabled}
       label={t('market.appraisal.ownedSystems.label')}
-      triggerLabel={scope}
+      triggerLabel={t('market.appraisal.ownedSystems.short')}
+      summary={summary}
+      triggerAriaLabel={t('common.checkboxSelect.labelled', {
+        label: t('market.appraisal.ownedSystems.label'),
+        value: scope,
+      })}
       groups={groups}
       selected={selected}
       onToggle={(id) => toggle([id])}
