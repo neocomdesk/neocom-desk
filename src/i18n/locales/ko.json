@@ -7861,7 +7861,7 @@
       "headingAllDone": "알림, 모두 완료",
       "snoozeHour": "1시간 동안 숨기기",
       "snoozeTomorrow": "내일까지 숨기기",
-      "undoSnoozed": "{{title}} 숨김",
+      "undoSnoozed": "{{title}}: {{time}}까지 숨김",
       "tabInbox": "받은 알림",
       "tabDone": "완료",
       "viewsLabel": "알림 보기",
@@ -16335,7 +16335,6 @@
         "title": "앱을 닫았을 때 알림",
         "manage": "관리",
         "manageFor": "앱을 닫았을 때 알림 관리",
-        "summary": "캐릭터 {{total}}명 중 {{on}}명",
         "hint": "앱이 닫혀 있어도 알림을 받아요. 이벤트의 기기를 체크한 뒤 각 캐릭터를 EVE에 한 번 로그인시키세요. 로그인은 그 캐릭터가 체크한 이벤트에 필요한 것만 요청해요. 끄면 저장된 로그인이 삭제돼요.",
         "covers": {
           "line": "서버는 {{list}}만 읽을 수 있는 암호화된 로그인을 보관해요.",
@@ -16627,7 +16626,6 @@
         "openOnlyTitle": "앱이 열려 있을 때만",
         "quietAttacks": "앱 종료 시 {{start}}~{{end}}. 공격 알림은 전달됩니다.",
         "quietAll": "앱 종료 시 {{start}}~{{end}}.",
-        "quietOff": "꺼짐.",
         "quietChange": "변경",
         "quietChangeFor": "조용한 시간 변경",
         "testTitle": "테스트",
@@ -16636,9 +16634,21 @@
         "testFailed": "보내지 못했습니다. 1분 후 다시 시도하세요.",
         "testSend": "테스트 보내기",
         "openOnlyDetail_other": "이벤트 {{count}}개: 가격 밀림, 체결된 주문, 지갑, 계약 등.",
-        "testTooSoon": "방금 보냈습니다. 1분 후 다시 보낼 수 있습니다."
+        "testTooSoon": "방금 보냈습니다. 1분 후 다시 보낼 수 있습니다.",
+        "closedOn": "앱 종료 시: 켜짐",
+        "closedOff": "앱 종료 시: 꺼짐",
+        "loggedIn": "캐릭터 {{total}}개 중 {{on}}개 로그인",
+        "quietDetail": "설정된 시간이 없습니다.",
+        "blocked": {
+          "masterOff": "알림이 꺼져 있습니다.",
+          "permissionDenied": "브라우저가 이 사이트의 팝업을 차단합니다. 사이트 설정에서 허용하세요.",
+          "permissionDefault": "아직 팝업을 허용하지 않았습니다.",
+          "permissionUnsupported": "이 브라우저는 팝업을 표시할 수 없습니다.",
+          "installRequired": "먼저 Neocom Desk를 홈 화면에 추가하세요.",
+          "deviceToggleOff": "기기 팝업이 꺼져 있습니다."
+        }
       },
-      "closedAppLegend": "앱을 닫아도 도착합니다."
+      "closedAppLegend": "앱을 닫아도 도착할 수 있습니다."
     },
     "dataTitle": "데이터",
     "dataHint": "페이지가 오래된 것처럼 보이면 캐시된 EVE 데이터를 지우세요. 페이지가 EVE에서 다시 불러오며, 연결이 필요해요.",

@@ -8805,7 +8805,7 @@
       "headingAllDone": "Alertas, todo hecho",
       "snoozeHour": "Posponer 1 hora",
       "snoozeTomorrow": "Posponer hasta mañana",
-      "undoSnoozed": "{{title}} pospuesta",
+      "undoSnoozed": "{{title}} pospuesta hasta {{time}}",
       "tabInbox": "Entrada",
       "tabDone": "Hecho",
       "viewsLabel": "Vistas de alertas",
@@ -18109,7 +18109,6 @@
         "title": "Alertas con la app cerrada",
         "manage": "Gestionar",
         "manageFor": "Gestionar Alertas con la app cerrada",
-        "summary": "{{on}} de {{total}} personajes",
         "hint": "Recibe alertas mientras la app está cerrada. Marca Dispositivo en un evento y luego inicia sesión en EVE con cada personaje una vez. El inicio de sesión pide solo lo que necesitan los eventos marcados de ese personaje. Desactivar borra nuestro inicio de sesión guardado.",
         "covers": {
           "line": "Nuestro servidor guarda un inicio de sesión cifrado que solo puede leer {{list}}.",
@@ -18445,7 +18444,6 @@
         "openOnlyTitle": "Solo con la app abierta",
         "quietAttacks": "De {{start}} a {{end}} con la app cerrada. Los ataques llegan igualmente.",
         "quietAll": "De {{start}} a {{end}} con la app cerrada.",
-        "quietOff": "Desactivado.",
         "quietChange": "Cambiar",
         "quietChangeFor": "Cambiar el tiempo de silencio",
         "testTitle": "Pruébalo",
@@ -18456,9 +18454,21 @@
         "openOnlyDetail_one": "{{count}} evento: ofertas superadas, órdenes completadas, cartera, contratos y más.",
         "openOnlyDetail_many": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
         "openOnlyDetail_other": "{{count}} eventos: ofertas superadas, órdenes completadas, cartera, contratos y más.",
-        "testTooSoon": "Acaba de enviarse. Espera un minuto."
+        "testTooSoon": "Acaba de enviarse. Espera un minuto.",
+        "closedOn": "App cerrada: activado",
+        "closedOff": "App cerrada: desactivado",
+        "loggedIn": "{{on}} de {{total}} personajes con sesión",
+        "quietDetail": "Sin horario definido.",
+        "blocked": {
+          "masterOff": "Las notificaciones están desactivadas.",
+          "permissionDenied": "Tu navegador bloquea las ventanas de este sitio. Permítelas en los ajustes del sitio.",
+          "permissionDefault": "Aún no se han permitido las ventanas emergentes.",
+          "permissionUnsupported": "Este navegador no puede mostrar ventanas emergentes.",
+          "installRequired": "Primero añade Neocom Desk a la pantalla de inicio.",
+          "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas."
+        }
       },
-      "closedAppLegend": "Llega incluso con la app cerrada."
+      "closedAppLegend": "Puede llegar con la app cerrada."
     },
     "dataTitle": "Datos",
     "dataHint": "Borra los datos de EVE en caché si una página se ve desactualizada. Las páginas los cargan de nuevo desde EVE, lo que requiere conexión.",

@@ -36,6 +36,7 @@ import { AlertsSignInConfirm } from './AlertsSignInConfirm';
 import { useNotificationPreferences } from './preferencesStore';
 import { QuietTimeRows } from './QuietTimeRows';
 import { ReachRows } from './ReachRows';
+import { useDevicePushState } from './useDevicePushState';
 import { DividedList } from '@/components/ui/DividedList';
 import { LiveNote } from '@/components/ui/LiveStatus';
 import { useGrantedScopesByCharacter } from '@/app/grantedScopes';
@@ -115,6 +116,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
   const [busyId, setBusyId] = useState<number | null>(null);
   const [confirming, setConfirming] = useState<number[] | null>(null);
   const isDesktop = useMediaQuery(MD_UP_QUERY);
+  const push = useDevicePushState();
   const [expanded, setExpanded] = useState(returned !== undefined);
 
   const handled = useRef<typeof returned>(undefined);
@@ -168,10 +170,6 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
     (character) => alertsRowState(grants[character.characterId]) === 'on'
   );
 
-  const summary = t('settings.notifications.alertsWhenClosed.summary', {
-    on: enabled.length,
-    total: characters.length,
-  });
   const reauthNote =
     walking.length > 0
       ? t('settings.notifications.alertsWhenClosed.needsSignInCount', { count: walking.length })
@@ -185,6 +183,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
     needsLogin: summaryNeeds.characters,
   };
   const open = () => setExpanded(true);
+  const closedOn = push.kind === 'on';
   const rowLinkClassName = cx(inlineLinkClassName, focusRingInsetClassName, 'touch:min-h-9');
 
   return (
@@ -232,7 +231,14 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           <span className="min-w-0 flex-1">
             <span className="block text-text">{reachTitle}</span>
             <span className="block text-[0.6875rem] text-text-dim">
-              {summary}
+              <span className={closedOn ? undefined : 'text-warning'}>
+                {t(`settings.notifications.reach.${closedOn ? 'closedOn' : 'closedOff'}`)}
+              </span>
+              {' · '}
+              {t('settings.notifications.reach.loggedIn', {
+                on: reach.loggedIn,
+                total: reach.total,
+              })}
               {reauthNote !== null && <span className="text-warning"> · {reauthNote}</span>}
             </span>
           </span>
@@ -258,7 +264,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           />
         ) : (
           <div className="space-y-3">
-            {!isDesktop && <ReachRows {...reach} />}
+            {!isDesktop && <ReachRows {...reach} quietTime={false} />}
             <p className="text-[0.6875rem] text-text-dim">
               {t('settings.notifications.alertsWhenClosed.hint')}
             </p>

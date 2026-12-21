@@ -17,6 +17,7 @@ import type { AlertsPanelRenderProps } from '@/components/ui/alertsPanelContext'
 import { SETTINGS_TABS } from '@/app/pageTabs';
 import { cx } from '@/lib/cx';
 import { tabPath } from '@/lib/pageTabs';
+import { formatCalendarTimestamp } from '@/lib/timestamp';
 import { useFocusAfterCommit, type FocusCandidate } from '@/lib/useFocusAfterCommit';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useNow } from '@/lib/useNow';
@@ -229,7 +230,11 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
   function snoozeGroup(group: AlertTypeGroup, label: string, choice: SnoozeChoice) {
     const ids = group.entries.map((entry) => entry.id);
     const until = snoozeUntil(choice);
-    removeWithUndo(group, t('alerts.panel.undoSnoozed', { title: label }), () => {
+    const message = t('alerts.panel.undoSnoozed', {
+      title: label,
+      time: formatCalendarTimestamp(new Date(until)),
+    });
+    removeWithUndo(group, message, () => {
       const { value, setValue } = useSnoozeStore.getState();
       return setValue(snoozeEntries(pruneExpired(value, Date.now()), ids, until));
     });
@@ -244,7 +249,7 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
 
   return (
     <div ref={rootRef} className="text-sm">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
+      <div className="sticky top-0 z-10 flex items-center min-h-12 justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
         <h2 tabIndex={-1} className="text-sm font-semibold focus:outline-none">
           {count > 0 ? t('alerts.panel.heading', { count }) : t('alerts.panel.headingAllDone')}
         </h2>
@@ -288,7 +293,6 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
           { id: 'inbox', label: t('alerts.panel.tabInbox') },
           { id: 'done', label: t('alerts.panel.tabDone') },
         ]}
-        className="px-3.5"
       />
 
       <TabPanel tabsId={TABS_ID} tabId={view}>
@@ -323,7 +327,10 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
                 <section key={section.id}>
                   <Eyebrow
                     as="h3"
-                    className={cx('px-3.5 pt-2.5 pb-1', section.id === 'danger' && 'text-danger!')}
+                    className={cx(
+                      'border-b border-line bg-panel-2 px-3.5 py-1.5',
+                      section.id === 'danger' && 'text-danger!'
+                    )}
                   >
                     {t(`alerts.panel.section.${section.id}`)}
                   </Eyebrow>

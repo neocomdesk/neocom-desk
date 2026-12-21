@@ -7861,7 +7861,7 @@
       "headingAllDone": "提醒，全部完成",
       "snoozeHour": "暂停 1 小时",
       "snoozeTomorrow": "暂停到明天",
-      "undoSnoozed": "已暂停：{{title}}",
+      "undoSnoozed": "{{title}}：暂停到 {{time}}",
       "tabInbox": "收件箱",
       "tabDone": "已完成",
       "viewsLabel": "提醒视图",
@@ -16335,7 +16335,6 @@
         "title": "关闭应用时警报",
         "manage": "管理",
         "manageFor": "管理关闭应用时警报",
-        "summary": "{{on}} / {{total}} 个角色",
         "hint": "应用关闭时也能收到警报。在某个事件上勾选“设备”，然后让每个角色登录一次 EVE。登录只会请求该角色已勾选事件所需的权限。关闭会删除我们保存的登录。",
         "covers": {
           "line": "我们的服务器保存一个加密登录，只能读取{{list}}。",
@@ -16627,7 +16626,6 @@
         "openOnlyTitle": "仅在应用打开时",
         "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击提醒仍会送达。",
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
-        "quietOff": "已关闭。",
         "quietChange": "更改",
         "quietChangeFor": "更改静默时段",
         "testTitle": "测试",
@@ -16636,9 +16634,21 @@
         "testFailed": "发送失败。请稍等一分钟后重试。",
         "testSend": "发送测试",
         "openOnlyDetail_other": "{{count}} 类事件：被压价、订单成交、钱包、合同等。",
-        "testTooSoon": "刚刚已发送，请等一分钟。"
+        "testTooSoon": "刚刚已发送，请等一分钟。",
+        "closedOn": "应用关闭时：开",
+        "closedOff": "应用关闭时：关",
+        "loggedIn": "{{total}} 个角色中已登录 {{on}} 个",
+        "quietDetail": "未设置时段。",
+        "blocked": {
+          "masterOff": "通知已关闭。",
+          "permissionDenied": "浏览器阻止了本站弹窗。请在网站设置中允许。",
+          "permissionDefault": "尚未允许弹窗。",
+          "permissionUnsupported": "此浏览器无法显示弹窗。",
+          "installRequired": "请先将 Neocom Desk 添加到主屏幕。",
+          "deviceToggleOff": "设备弹窗已关闭。"
+        }
       },
-      "closedAppLegend": "即使应用已关闭也会送达。"
+      "closedAppLegend": "应用关闭时也可送达。"
     },
     "dataTitle": "数据",
     "dataHint": "如果某个页面看起来已过时，请清除缓存的 EVE 数据。页面会重新从 EVE 加载，需要网络连接。",

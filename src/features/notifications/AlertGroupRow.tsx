@@ -147,7 +147,7 @@ export function AlertGroupRow({
           {dedupeCharacterName(group.entries[0].body, newestCharacterName ?? null)}
         </p>
         {characterLine !== undefined && (
-          <p className="truncate text-[0.6875rem] font-medium">{characterLine}</p>
+          <p className="line-clamp-2 text-[0.6875rem] font-medium">{characterLine}</p>
         )}
         {danger && (
           <Button

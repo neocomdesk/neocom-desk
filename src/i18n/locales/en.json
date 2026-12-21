@@ -8450,7 +8450,7 @@
       "headingAllDone": "Alerts, all done",
       "snoozeHour": "Snooze 1 hour",
       "snoozeTomorrow": "Snooze until tomorrow",
-      "undoSnoozed": "{{title}} snoozed",
+      "undoSnoozed": "{{title}} snoozed until {{time}}",
       "tabInbox": "Inbox",
       "tabDone": "Done",
       "viewsLabel": "Alert views",
@@ -17361,7 +17361,6 @@
         "title": "Alerts when closed",
         "manage": "Manage",
         "manageFor": "Manage Alerts when closed",
-        "summary": "{{on}} of {{total}} characters",
         "hint": "Get alerts while the app is closed. Tick Device on an event, then log each Character in to EVE once. The login asks only for what that Character's ticked events need. Turn off deletes our saved login.",
         "covers": {
           "line": "Our server keeps an encrypted login that can read only {{list}}.",
@@ -17675,7 +17674,6 @@
         "openOnlyTitle": "Only while the app is open",
         "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
         "quietAll": "{{start}} to {{end}} for the closed app.",
-        "quietOff": "Off.",
         "quietChange": "Change",
         "quietChangeFor": "Change quiet time",
         "testTitle": "Test it",
@@ -17685,9 +17683,21 @@
         "testSend": "Send test",
         "openOnlyDetail_one": "{{count}} event: undercuts, filled orders, wallet, contracts and more.",
         "openOnlyDetail_other": "{{count}} events: undercuts, filled orders, wallet, contracts and more.",
-        "testTooSoon": "Just sent. Wait a minute to send another."
+        "testTooSoon": "Just sent. Wait a minute to send another.",
+        "closedOn": "Closed app: on",
+        "closedOff": "Closed app: off",
+        "loggedIn": "{{on}} of {{total}} characters logged in",
+        "quietDetail": "No hours set.",
+        "blocked": {
+          "masterOff": "Notifications are turned off.",
+          "permissionDenied": "Your browser blocks pop-ups for this site. Allow them in its site settings.",
+          "permissionDefault": "Pop-ups have not been allowed yet.",
+          "permissionUnsupported": "This browser cannot show pop-ups.",
+          "installRequired": "Add Neocom Desk to your home screen first.",
+          "deviceToggleOff": "Device pop-ups are turned off."
+        }
       },
-      "closedAppLegend": "Arrives even with the app closed."
+      "closedAppLegend": "Can arrive with the app closed."
     },
     "dataTitle": "Data",
     "dataHint": "Clear cached EVE data if a page looks out of date. Pages load it again from EVE, which needs a connection.",

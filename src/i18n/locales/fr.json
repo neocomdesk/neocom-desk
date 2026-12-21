@@ -8805,7 +8805,7 @@
       "headingAllDone": "Alertes, tout est traité",
       "snoozeHour": "Reporter d’1 heure",
       "snoozeTomorrow": "Reporter à demain",
-      "undoSnoozed": "{{title}} reporté",
+      "undoSnoozed": "{{title}} reporté jusqu’au {{time}}",
       "tabInbox": "Boîte de réception",
       "tabDone": "Traitées",
       "viewsLabel": "Vues des alertes",
@@ -18109,7 +18109,6 @@
         "title": "Alertes application fermée",
         "manage": "Gérer",
         "manageFor": "Gérer les Alertes application fermée",
-        "summary": "{{on}} personnages sur {{total}}",
         "hint": "Recevez des alertes quand l’application est fermée. Cochez Appareil sur un événement, puis connectez chaque personnage à EVE une fois. La connexion ne demande que ce dont ont besoin les événements cochés de ce personnage. Désactiver supprime notre connexion enregistrée.",
         "covers": {
           "line": "Notre serveur conserve une connexion chiffrée qui ne peut lire que {{list}}.",
@@ -18445,7 +18444,6 @@
         "openOnlyTitle": "Seulement application ouverte",
         "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
         "quietAll": "De {{start}} à {{end}}, application fermée.",
-        "quietOff": "Désactivé.",
         "quietChange": "Modifier",
         "quietChangeFor": "Modifier les heures calmes",
         "testTitle": "Tester",
@@ -18456,9 +18454,21 @@
         "openOnlyDetail_one": "{{count}} événement : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
         "openOnlyDetail_many": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
         "openOnlyDetail_other": "{{count}} événements : sous-enchères, ordres exécutés, portefeuille, contrats, etc.",
-        "testTooSoon": "Déjà envoyé. Attendez une minute."
+        "testTooSoon": "Déjà envoyé. Attendez une minute.",
+        "closedOn": "Appli fermée : activé",
+        "closedOff": "Appli fermée : désactivé",
+        "loggedIn": "{{on}} personnages sur {{total}} connectés",
+        "quietDetail": "Aucune plage définie.",
+        "blocked": {
+          "masterOff": "Les notifications sont désactivées.",
+          "permissionDenied": "Votre navigateur bloque les fenêtres de ce site. Autorisez-les dans les réglages du site.",
+          "permissionDefault": "Les fenêtres contextuelles ne sont pas encore autorisées.",
+          "permissionUnsupported": "Ce navigateur ne peut pas afficher de fenêtres.",
+          "installRequired": "Ajoutez d’abord Neocom Desk à l’écran d’accueil.",
+          "deviceToggleOff": "Les fenêtres de l’appareil sont désactivées."
+        }
       },
-      "closedAppLegend": "Arrive même application fermée."
+      "closedAppLegend": "Peut arriver application fermée."
     },
     "dataTitle": "Données",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",

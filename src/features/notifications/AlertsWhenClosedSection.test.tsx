@@ -70,7 +70,7 @@ beforeEach(async () => {
 describe('AlertsWhenClosedSection', () => {
   it('starts closed with a one-line summary and no rows', async () => {
     await renderSection(undefined, { open: false });
-    expect(await screen.findByText('0 of 2 characters')).toBeInTheDocument();
+    expect(await screen.findByText(/0 of 2 characters logged in/)).toBeInTheDocument();
     expect(screen.queryByTestId('alerts-state-1')).not.toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /What reaches you/ })).toHaveAttribute(

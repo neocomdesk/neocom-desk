@@ -8333,7 +8333,7 @@
       "headingAllDone": "Benachrichtigungen, alles erledigt",
       "snoozeHour": "1 Stunde zurückstellen",
       "snoozeTomorrow": "Bis morgen zurückstellen",
-      "undoSnoozed": "{{title}} zurückgestellt",
+      "undoSnoozed": "{{title}} zurückgestellt bis {{time}}",
       "tabInbox": "Eingang",
       "tabDone": "Erledigt",
       "viewsLabel": "Ansichten",
@@ -17222,7 +17222,6 @@
         "title": "Benachrichtigungen bei geschlossener App",
         "manage": "Verwalten",
         "manageFor": "Benachrichtigungen bei geschlossener App verwalten",
-        "summary": "{{on}} von {{total}} Charakteren",
         "hint": "Erhalten Sie Benachrichtigungen, während die App geschlossen ist. Haken Sie Gerät bei einem Ereignis an und melden Sie dann jeden Charakter einmal bei EVE an. Die Anmeldung fragt nur nach dem, was die angehakten Ereignisse dieses Charakters brauchen. Ausschalten löscht unsere gespeicherte Anmeldung.",
         "covers": {
           "line": "Unser Server hält eine verschlüsselte Anmeldung, die nur {{list}} lesen kann.",
@@ -17536,7 +17535,6 @@
         "openOnlyTitle": "Nur bei offener App",
         "quietAttacks": "{{start}} bis {{end}} bei geschlossener App. Angriffe kommen trotzdem durch.",
         "quietAll": "{{start}} bis {{end}} bei geschlossener App.",
-        "quietOff": "Aus.",
         "quietChange": "Ändern",
         "quietChangeFor": "Ruhezeit ändern",
         "testTitle": "Testen",
@@ -17546,9 +17544,21 @@
         "testSend": "Test senden",
         "openOnlyDetail_one": "{{count}} Ereignis: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
         "openOnlyDetail_other": "{{count}} Ereignisse: Unterbietungen, ausgeführte Orders, Wallet, Verträge und mehr.",
-        "testTooSoon": "Gerade gesendet. Warte eine Minute."
+        "testTooSoon": "Gerade gesendet. Warte eine Minute.",
+        "closedOn": "App geschlossen: an",
+        "closedOff": "App geschlossen: aus",
+        "loggedIn": "{{on}} von {{total}} Charakteren angemeldet",
+        "quietDetail": "Keine Zeiten festgelegt.",
+        "blocked": {
+          "masterOff": "Benachrichtigungen sind ausgeschaltet.",
+          "permissionDenied": "Dein Browser blockiert Pop-ups dieser Seite. Erlaube sie in den Website-Einstellungen.",
+          "permissionDefault": "Pop-ups wurden noch nicht erlaubt.",
+          "permissionUnsupported": "Dieser Browser kann keine Pop-ups anzeigen.",
+          "installRequired": "Füge Neocom Desk zuerst zum Home-Bildschirm hinzu.",
+          "deviceToggleOff": "Geräte-Pop-ups sind ausgeschaltet."
+        }
       },
-      "closedAppLegend": "Kommt auch bei geschlossener App an."
+      "closedAppLegend": "Kann auch bei geschlossener App ankommen."
     },
     "dataTitle": "Daten",
     "dataHint": "Leeren Sie zwischengespeicherte EVE-Daten, wenn eine Seite veraltet aussieht. Seiten laden sie erneut von EVE, wofür eine Verbindung nötig ist.",

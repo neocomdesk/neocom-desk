@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Eyebrow, textActionClassName } from '@/components/ui';
+import { Button, Eyebrow } from '@/components/ui';
+import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
 import { formatAge } from '@/lib/age';
 import { formatDateOnly } from '@/lib/timestamp';
 import { fireUrl } from './fires';
@@ -11,7 +13,7 @@ import { readFeed } from './feed';
 import { doneFeedEntries } from './feedSelection';
 import { dedupeCharacterName } from './notificationBody';
 
-const DONE_PAGE = 20;
+const DONE_PAGE = 10;
 
 export function DoneList({
   now,
@@ -49,23 +51,27 @@ export function DoneList({
               const name = nameOf(entry.characterId);
               const at = entry.dismissedAt ?? entry.firedAt;
               return (
-                <li key={entry.id} className="border-b border-line px-3.5 py-2">
+                <li key={entry.id} className="border-b border-line">
                   <Link
                     to={fireUrl(entry)}
                     onClick={onNavigate}
-                    className="block rounded-xs text-xs hover:underline"
+                    className={cx(
+                      'block px-3.5 py-2 text-xs',
+                      rowInteractiveClassName,
+                      focusRingInsetClassName
+                    )}
                   >
                     <span className="block font-semibold">{entry.title}</span>
                     <span className="block text-text-dim">
                       {dedupeCharacterName(entry.body, name)}
                     </span>
+                    <span className="block text-[0.6875rem] tabular-nums text-text-dim">
+                      {showCharacter && `${name} · `}
+                      <time dateTime={new Date(at).toISOString()}>
+                        {t('alerts.panel.doneAt', { age: formatAge(Math.max(0, now - at), t) })}
+                      </time>
+                    </span>
                   </Link>
-                  <p className="text-[0.6875rem] tabular-nums text-text-dim">
-                    {showCharacter && `${name} · `}
-                    <time dateTime={new Date(at).toISOString()}>
-                      {t('alerts.panel.doneAt', { age: formatAge(Math.max(0, now - at), t) })}
-                    </time>
-                  </p>
                 </li>
               );
             })}
@@ -74,13 +80,14 @@ export function DoneList({
       ))}
       {shown < done.length && (
         <div className="px-3.5 py-2">
-          <button
-            type="button"
-            className={textActionClassName()}
+          <Button
+            size="sm"
+            variant="ghost"
+            className="w-full"
             onClick={() => setShown(shown + DONE_PAGE)}
           >
             {t('alerts.panel.showMore', { count: Math.min(DONE_PAGE, done.length - shown) })}
-          </button>
+          </Button>
         </div>
       )}
       <p className="px-3.5 pt-2 text-xs text-text-dim">{t('alerts.panel.doneNote')}</p>

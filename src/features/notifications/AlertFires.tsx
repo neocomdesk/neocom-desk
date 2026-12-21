@@ -31,7 +31,7 @@ export function AlertFires({
   const split = firesByCharacter(group.entries);
   const ordered = split.flatMap((part) => part.entries);
   const page = ordered.slice(0, shown);
-  const paged = firesByCharacter(page);
+  const onPage = new Set(page);
 
   const rows = (fires: readonly NotificationFeedRecord[]) =>
     fires.map((fire) => {
@@ -73,16 +73,18 @@ export function AlertFires({
   return (
     <div className="mr-3.5 ml-10 border-t border-line">
       {split.length > 1 ? (
-        paged.map((part) => (
+        split.map((part) => (
           <div key={part.characterId}>
-            <p className="pt-1.5 text-xs font-medium">
+            <h4 className="pt-1.5 text-xs font-medium">
               <CharacterLink id={part.characterId}>{nameOf(part.characterId)}</CharacterLink>
               <span className="text-text-dim">
                 {' · '}
-                {split.find((all) => all.characterId === part.characterId)?.entries.length}
+                {part.entries.length}
               </span>
-            </p>
-            <ul>{rows(part.entries)}</ul>
+            </h4>
+            <ul aria-label={nameOf(part.characterId)}>
+              {rows(part.entries.filter((fire) => onPage.has(fire)))}
+            </ul>
           </div>
         ))
       ) : (

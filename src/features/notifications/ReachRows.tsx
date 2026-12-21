@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { LiveNote } from '@/components/ui/LiveStatus';
+import { cx } from '@/lib/cx';
 import { PROJECTION_HORIZON_MS } from '@/engine/projection';
 import { MINUTE_MS } from '@/lib/age';
 import { POLL_INTERVAL_MS } from './pollInterval';
@@ -34,10 +35,12 @@ function Row({
         <span className="block text-text">{title}</span>
         <span className="block text-[0.6875rem] text-text-dim">{detail}</span>
       </span>
-      {status !== undefined && (
-        <span className={warn ? 'text-warning' : 'text-text-dim'}>{status}</span>
-      )}
       {action}
+      {status !== undefined && (
+        <span className={cx('min-w-8 text-right', warn ? 'text-warning' : 'text-text-dim')}>
+          {status}
+        </span>
+      )}
     </li>
   );
 }
@@ -48,12 +51,14 @@ export function ReachRows({
   needsLogin,
   manageAction,
   quietTimeAction,
+  quietTime = true,
 }: {
   loggedIn: number;
   total: number;
   needsLogin: number;
   manageAction?: ReactNode;
   quietTimeAction?: ReactNode;
+  quietTime?: boolean;
 }) {
   const { t } = useTranslation();
   const prefs = useNotificationPreferences((state) => state.value);
@@ -72,7 +77,7 @@ export function ReachRows({
   const closedStatus = pushOn ? on : off;
   const blocked =
     push.kind === 'off'
-      ? t(`settings.notifications.channelOff.${push.reason}`)
+      ? t(key(`blocked.${push.reason}`))
       : push.kind === 'failed'
         ? t(key('failed'))
         : null;
@@ -104,9 +109,7 @@ export function ReachRows({
       />
       <Row
         title={t(key('loginTitle'))}
-        detail={
-          blocked ?? t('settings.notifications.alertsWhenClosed.summary', { on: loggedIn, total })
-        }
+        detail={blocked ?? t(key('loggedIn'), { on: loggedIn, total })}
         status={
           needsLogin > 0
             ? t('settings.notifications.alertsWhenClosed.needsSignInCount', { count: needsLogin })
@@ -127,23 +130,26 @@ export function ReachRows({
         title={t(key('openOnlyTitle'))}
         detail={t(key('openOnlyDetail'), { count: OPEN_ONLY_EVENT_COUNT })}
       />
-      <Row
-        title={t('settings.notifications.quietTime.label')}
-        detail={
-          quiet.enabled
-            ? t(key(quiet.allowAttacks ? 'quietAttacks' : 'quietAll'), {
-                start: quiet.start,
-                end: quiet.end,
-              })
-            : t(key('quietOff'))
-        }
-        action={quietTimeAction}
-      />
+      {quietTime && (
+        <Row
+          title={t('settings.notifications.quietTime.label')}
+          detail={
+            quiet.enabled
+              ? t(key(quiet.allowAttacks ? 'quietAttacks' : 'quietAll'), {
+                  start: quiet.start,
+                  end: quiet.end,
+                })
+              : t(key('quietDetail'))
+          }
+          status={quiet.enabled ? on : off}
+          action={quietTimeAction}
+        />
+      )}
       {testSupported && pushOn && (
         <Row
           title={t(key('testTitle'))}
           detail={
-            <LiveNote>
+            <LiveNote className={test === 'failed' ? 'text-warning' : undefined}>
               {test === 'sent'
                 ? t(key('testSent'))
                 : test === 'failed'
