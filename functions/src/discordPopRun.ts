@@ -1,16 +1,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { EXTRACTIONS } from './corpTaxBook.js';
 import { activeBook, bookRef } from './corpTaxBookStore.js';
-import type { DiscordInstall } from './discordInstallModel.js';
+import { forEachInstall, type FeedTarget } from './discordInstallStore.js';
 import { moonName as celestialMoonName } from './celestialNames.js';
 import { popKey, popMessage } from './discordPostMessages.js';
-import {
-  forEachFeedCorporation,
-  postOnce,
-  wasPosted,
-  type OfficerPostDeps,
-} from './discordOfficerPost.js';
-import { esiNames } from './fleetOpsEsi.js';
+import { postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
+import { esiNames } from './esiNames.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
 import type { PopExtraction } from './sharedPops.js';
@@ -20,11 +15,6 @@ import { DAY_MS } from './timeConstants.js';
 export const POP_POST_WINDOW_MS = DAY_MS;
 const POPS_PER_CORPORATION = 10;
 const ORE_LISTED = 8;
-
-export interface PopRunDeps extends OfficerPostDeps {
-  appUrl: string;
-  fetchImpl?: typeof fetch;
-}
 
 async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string | null> {
   const moon = await sdeRecord<{
@@ -63,11 +53,12 @@ export async function corporationPops(
 }
 
 async function postCorporationPops(
-  deps: PopRunDeps,
-  corporationId: number,
-  install: DiscordInstall,
+  deps: DiscordFeedDeps,
+  target: FeedTarget,
   fetchImpl: typeof fetch
 ) {
+  const { install } = target;
+  const corporationId = install.corporationId;
   const now = deps.now();
   const pops = (await corporationPops(deps.db, corporationId, now - POP_POST_WINDOW_MS, now)) ?? [];
   let posted = 0;
@@ -98,19 +89,18 @@ async function postCorporationPops(
         autoFractureAt: Date.parse(x.naturalDecayTime),
         ore,
       },
-      deps.appUrl
+      target.appUrl
     );
-    await postOnce(deps, corporationId, 'pops', popKey(x.id), content);
+    await postOnce(deps, target, 'pops', popKey(x.id), content);
   }
 }
 
-export async function runPopPosts(deps: PopRunDeps): Promise<{ corporations: number }> {
+export async function runPopPosts(deps: DiscordFeedDeps): Promise<{ corporations: number }> {
   const fetchImpl = deps.fetchImpl ?? fetch;
-  const corporations = await forEachFeedCorporation(
+  const corporations = await forEachInstall(
     deps,
-    'pops',
-    'Discord pop post failed for a corporation',
-    (corporationId, target) => postCorporationPops(deps, corporationId, target.install, fetchImpl)
+    { feed: 'pops', failure: 'Discord pop post failed for a corporation' },
+    (target) => postCorporationPops(deps, target, fetchImpl)
   );
   return { corporations };
 }

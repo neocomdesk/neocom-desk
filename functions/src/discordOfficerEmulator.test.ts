@@ -1,5 +1,5 @@
-import { afterAll, beforeEach, expect, it } from 'vitest';
-import { installRef } from './discordInstallStore.js';
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { installRef, resolveFeedTarget } from './discordInstallStore.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import { DISCORD_GUILDS } from './discordInstallTypes.js';
 import { DiscordApiError } from './discordRest.js';
@@ -9,13 +9,13 @@ import {
   POST_RETENTION_MS,
   postOnce,
   purgeDiscordPosts,
+  type DiscordFeedDeps,
 } from './discordOfficerPost.js';
 import {
   DISCORD_KILL_FEED,
   postApplicationsToOfficers,
   postClaimToOfficers,
   runKillFeed,
-  type OfficerRunDeps,
 } from './discordOfficerRun.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -29,11 +29,11 @@ let sent: { path: string; body: { content: string; allowed_mentions: unknown } }
 let failWith: DiscordApiError | Error | null = null;
 const logs: string[] = [];
 
-const deps = (over: Partial<OfficerRunDeps> = {}): OfficerRunDeps => ({
+const deps = (over: Partial<DiscordFeedDeps> = {}): DiscordFeedDeps => ({
   db,
   now: () => T0,
   apps: [APP],
-  appUrl: 'https://neocomdesk.com',
+  affiliations: async () => new Map(),
   log: (m) => void logs.push(m),
   sleep: async () => undefined,
   rest: async (_app, _method, path, body) => {
@@ -61,21 +61,24 @@ async function install(channels: DiscordInstall['channels'], applicationId = APP
   await db.collection(DISCORD_GUILDS).doc(value.guildId).set({ corporationId: CORP });
 }
 
+async function post(key: string, content = 'x') {
+  const target = await resolveFeedTarget(deps(), CORP, 'officer');
+  return target ? postOnce(deps(), target, 'officer', key, content) : 'skipped';
+}
+
 beforeEach(async () => {
   await clearEmulator();
   sent = [];
   failWith = null;
   logs.length = 0;
 });
+afterEach(() => vi.unstubAllEnvs());
 afterAll(clearEmulator);
 
 emulatorSuite('officer feed posting', () => {
   it('posts once per key, even when two instances race', async () => {
     await install({ officer: OFFICER_CH });
-    const results = await Promise.all([
-      postOnce(deps(), CORP, 'officer', 'k1', 'hello'),
-      postOnce(deps(), CORP, 'officer', 'k1', 'hello'),
-    ]);
+    const results = await Promise.all([post('k1', 'hello'), post('k1', 'hello')]);
     expect(results.sort()).toEqual(['duplicate', 'sent']);
     expect(sent).toHaveLength(1);
     expect(sent[0].path).toBe(`/channels/${OFFICER_CH}/messages`);
@@ -83,17 +86,35 @@ emulatorSuite('officer feed posting', () => {
   });
 
   it('skips a corporation with no install or channel', async () => {
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('skipped');
+    expect(await post('k')).toBe('skipped');
     await install({ kills: KILLS_CH });
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('skipped');
+    expect(await post('k')).toBe('skipped');
+    await install({ officer: OFFICER_CH }, '999');
+    expect(await post('k')).toBe('skipped');
     expect(sent).toHaveLength(0);
+  });
+
+  it('resolves the feed target with the link base of the bot app, then APP_URL', async () => {
+    await install({ officer: OFFICER_CH });
+    const dev = { ...APP, appUrl: 'https://dev.neocomdesk.com' };
+    expect(await resolveFeedTarget(deps({ apps: [dev] }), CORP, 'officer')).toMatchObject({
+      app: dev,
+      channelId: OFFICER_CH,
+      appUrl: 'https://dev.neocomdesk.com',
+      install: { corporationId: CORP },
+    });
+    vi.stubEnv('APP_URL', 'https://staging.neocomdesk.com');
+    expect((await resolveFeedTarget(deps(), CORP, 'officer'))?.appUrl).toBe(
+      'https://staging.neocomdesk.com'
+    );
+    expect(await resolveFeedTarget(deps(), CORP, 'kills')).toBeNull();
   });
 
   it('counts a 403 or 404 and does not throw or retry', async () => {
     await install({ officer: OFFICER_CH });
     failWith = new DiscordApiError(404, 10003, 'Unknown Channel');
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('channel-gone');
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('duplicate');
+    expect(await post('k')).toBe('channel-gone');
+    expect(await post('k')).toBe('duplicate');
     const stats = (await db.collection(DISCORD_FEED_STATS).doc(String(CORP)).get()).data();
     expect(stats?.officerChannelFailures).toBe(1);
   });
@@ -101,9 +122,9 @@ emulatorSuite('officer feed posting', () => {
   it('lets a transient failure retry later', async () => {
     await install({ officer: OFFICER_CH });
     failWith = new DiscordApiError(500, undefined, 'boom');
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('failed');
+    expect(await post('k')).toBe('failed');
     failWith = null;
-    expect(await postOnce(deps(), CORP, 'officer', 'k', 'x')).toBe('sent');
+    expect(await post('k')).toBe('sent');
   });
 
   it('purges old post records only', async () => {

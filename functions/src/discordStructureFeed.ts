@@ -97,6 +97,17 @@ export const structureAlertKey = (alert: StructureAlert): string => {
   return `str-${alert.kind}-${alert.structureId}-${when}`;
 };
 
+const ALERT_KINDS: ReadonlySet<string> = new Set(Object.values(STRUCTURE_ALERT_KINDS));
+const ALERT_KEY = /^str-([A-Za-z]+)-(\d+)-/;
+
+export function parseStructureAlertKey(
+  key: string
+): { kind: StructureAlertKind; structureId: number } | null {
+  const match = ALERT_KEY.exec(key);
+  if (!match || !ALERT_KINDS.has(match[1]!)) return null;
+  return { kind: match[1] as StructureAlertKind, structureId: Number(match[2]) };
+}
+
 export const timerId = (structureId: number, endMs: number): string => `${structureId}_${endMs}`;
 export const timerKey = (structureId: number, endMs: number): string =>
   `timer-${timerId(structureId, endMs)}`;

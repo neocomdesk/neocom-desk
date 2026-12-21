@@ -44,3 +44,8 @@ export function findDiscordApp(
     ? (apps.find((app) => app.id === applicationId) ?? null)
     : null;
 }
+
+export const DEFAULT_APP_URL = 'https://neocomdesk.com';
+
+export const appUrlOf = (app: DiscordApp): string =>
+  app.appUrl ?? process.env.APP_URL ?? DEFAULT_APP_URL;

@@ -29,22 +29,8 @@ import {
 import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
-import { parseDiscordApps } from './discordApps.js';
-import {
-  COMMAND_NAME,
-  CONNECT,
-  POST_LINK_BUTTON,
-  connectCommandHandler,
-  neocomdeskCommandHandler,
-} from './discordCommands.js';
-import {
-  LINK_BUTTON_ID,
-  linkButtonHandler,
-  postLinkButtonHandler,
-} from './discordLinkInteractions.js';
-import { memberCommandHandlers, rsvpButtonHandler } from './discordMemberCommands.js';
-import { RSVP_BUTTON_ID } from './discordPostMessages.js';
-import { runWeeklyDigest } from './discordWeeklyDigest.js';
+import { DEFAULT_APP_URL, parseDiscordApps } from './discordApps.js';
+import { discordInteractionHandlers } from './discordCommands.js';
 import {
   linkDiscordAccount,
   listDiscordLinks,
@@ -68,19 +54,12 @@ import {
 } from './discordInstallStore.js';
 import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
 import { answerInteraction } from './discordInteractions.js';
-import { discordRequest } from './discordRest.js';
-import {
-  postApplicationsToOfficers,
-  postClaimToOfficers,
-  runKillFeed,
-  type OfficerRunDeps,
-} from './discordOfficerRun.js';
-import { purgeDiscordPosts } from './discordOfficerPost.js';
-import { runDiscordDms } from './discordDms.js';
-import { postFleetOpToDiscord, runFleetOpReminders } from './discordFleetOpPost.js';
-import { runPopPosts } from './discordPopRun.js';
-import { runDiscordRoleSync } from './discordRoleSync.js';
-import { postStructureAlertsToOfficers, runTimerReminders } from './discordStructureRun.js';
+import { discordRequest, type DiscordBot } from './discordRest.js';
+import { postApplicationsToOfficers, postClaimToOfficers } from './discordOfficerRun.js';
+import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
+import { postFleetOpToDiscord } from './discordFleetOpPost.js';
+import { runDiscordSchedule } from './discordSchedule.js';
+import { postStructureAlertsToOfficers } from './discordStructureRun.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -468,13 +447,16 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
 
 const ALERTS_TOKEN_KEY = defineSecret('ALERTS_TOKEN_KEY');
 const DISCORD_APPS = defineSecret('DISCORD_APPS');
-const officerFeedDeps = (): OfficerRunDeps => ({
+const discordBot = (): DiscordBot => ({
+  apps: parseDiscordApps(DISCORD_APPS.value()),
+  rest: discordRequest,
+  log: (message, data) => logWarn(message, data),
+});
+const discordFeedDeps = (): DiscordFeedDeps => ({
+  ...discordBot(),
   db: firestore(),
   now: () => Date.now(),
-  apps: parseDiscordApps(DISCORD_APPS.value()),
-  rest: (app, method, path, body) => discordRequest(app, method, path, body),
-  log: (message, data) => logWarn(message, data),
-  appUrl: process.env.APP_URL ?? 'https://neocomdesk.com',
+  affiliations: sharedPopAffiliations,
 });
 const FEEDER_VIEW_SECRETS = [ALERTS_TOKEN_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY];
 
@@ -531,52 +513,9 @@ export const dispatchProjections = onSchedule(
     if (polled.status === 'rejected')
       logError('Server event poll failed', { error: String(polled.reason) });
     else logInfo('Server event poll finished', { ...polled.value, ...serverStats.snapshot() });
-    try {
-      const feed = await runKillFeed(officerFeedDeps());
-      logInfo('Discord kill feed finished', { ...feed });
-    } catch (error) {
-      logError('Discord kill feed failed', { error: String(error) });
-    }
-    try {
-      const pops = await runPopPosts(officerFeedDeps());
-      logInfo('Discord pop posts finished', { ...pops });
-    } catch (error) {
-      logError('Discord pop posts failed', { error: String(error) });
-    }
-    try {
-      const reminders = await runTimerReminders(officerFeedDeps());
-      logInfo('Discord timer reminders finished', { ...reminders });
-    } catch (error) {
-      logError('Discord timer reminders failed', { error: String(error) });
-    }
-    try {
-      const dms = await runDiscordDms(officerFeedDeps());
-      logInfo('Discord DMs finished', { ...dms });
-    } catch (error) {
-      logError('Discord DMs failed', { error: String(error) });
-    }
-    try {
-      const starts = await runFleetOpReminders(officerFeedDeps());
-      logInfo('Discord Fleet Op reminders finished', { ...starts });
-    } catch (error) {
-      logError('Discord Fleet Op reminders failed', { error: String(error) });
-    }
-    try {
-      const digest = await runWeeklyDigest(officerFeedDeps());
-      logInfo('Discord weekly digest finished', { ...digest });
-    } catch (error) {
-      logError('Discord weekly digest failed', { error: String(error) });
-    }
-    if (isHourlyTick(Date.now())) {
-      try {
-        const roles = await runDiscordRoleSync({
-          ...officerFeedDeps(),
-          affiliations: sharedPopAffiliations,
-        });
-        logInfo('Discord role sync finished', { ...roles });
-      } catch (error) {
-        logError('Discord role sync failed', { error: String(error) });
-      }
+    const hourly = isHourlyTick(Date.now());
+    await runDiscordSchedule(discordFeedDeps(), { hourly, info: logInfo, error: logError });
+    if (hourly) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
         logInfo('finalizeCorpTaxBookRemovals finished', { ...summary });
@@ -653,6 +592,7 @@ export const pollEveNotifications = onSchedule(
       });
     };
     const log = (message: string, data?: Record<string, unknown>) => logWarn(message, data);
+    const feedDeps = discordFeedDeps();
     const summary = await pollEveNotificationsRun({
       store: firestorePollerStore(firestore(), {
         key: () => parseAlertsKey(ALERTS_TOKEN_KEY.value()),
@@ -665,10 +605,11 @@ export const pollEveNotifications = onSchedule(
         fetchEsiNotifications(characterId, accessToken, etag),
       send,
       log,
-      onCorpApplications: (applications) =>
-        postApplicationsToOfficers(officerFeedDeps(), applications),
-      onStructureAlerts: (characterId, alerts) =>
-        postStructureAlertsToOfficers(officerFeedDeps(), characterId, alerts),
+      officerFeed: {
+        applications: (applications) => postApplicationsToOfficers(feedDeps, applications),
+        structureAlerts: (characterId, alerts) =>
+          postStructureAlertsToOfficers(feedDeps, characterId, alerts),
+      },
       mail: {
         fetchHeaders: (characterId, accessToken, etag) =>
           fetchMailHeaders(characterId, accessToken, etag),
@@ -1221,7 +1162,7 @@ const srpFileDeps = (): SrpFileDeps => ({
   push: getMessaging(),
   log: logWarn,
   officerPost: (corporationId, claim) =>
-    postClaimToOfficers(officerFeedDeps(), corporationId, claim),
+    postClaimToOfficers(discordFeedDeps(), corporationId, claim),
 });
 
 corpTaxBookAction('verifySrpOfficerCallable', (request) =>
@@ -1291,9 +1232,7 @@ corpTaxBookAction('turnOffSrpCallable', (request) =>
 
 const discordInstallDeps = (): DiscordInstallDeps => ({
   ...srpDeps(),
-  apps: parseDiscordApps(DISCORD_APPS.value()),
-  rest: (app, method, path, body) => discordRequest(app, method, path, body),
-  log: logWarn,
+  ...discordBot(),
 });
 
 corpTaxBookAction('startDiscordInstallCallable', (request) =>
@@ -1520,7 +1459,7 @@ const fleetGroup = fleetActions({
   verifyToken: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
   releaseGrant: releaseFleetGrant,
   discordPost: (opId, header, creatorCorporationId) =>
-    postFleetOpToDiscord(officerFeedDeps(), opId, header, creatorCorporationId),
+    postFleetOpToDiscord(discordFeedDeps(), opId, header, creatorCorporationId),
 });
 export const fleetCall = onCall<unknown>(
   { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS] },
@@ -1840,23 +1779,13 @@ export const discordInteractions = onRequest(
         timestamp: request.get('x-signature-timestamp'),
       },
       apps,
-      {
-        commands: {
-          [COMMAND_NAME]: neocomdeskCommandHandler({
-            [CONNECT]: connectCommandHandler(firestore(), Date.now),
-            [POST_LINK_BUTTON]: postLinkButtonHandler({ db: firestore(), rest: discordRequest }),
-          }),
-          ...memberCommandHandlers({ db: firestore(), now: Date.now }),
-        },
-        components: {
-          [LINK_BUTTON_ID]: linkButtonHandler({
-            db: firestore(),
-            now: Date.now,
-            linkKey: discordLinkKeyOf,
-          }),
-          [RSVP_BUTTON_ID]: rsvpButtonHandler({ db: firestore(), now: Date.now }),
-        },
-      },
+      discordInteractionHandlers({
+        db: firestore(),
+        now: Date.now,
+        linkKey: discordLinkKeyOf,
+        rest: discordRequest,
+        log: (message, data) => logWarn(message, data),
+      }),
       {
         onError: (err) => logError('discord interaction failed', err),
         rest: discordRequest,
@@ -1889,7 +1818,7 @@ export const shortStartLink = onRequest(
           })
         ),
         Date.now(),
-        process.env.APP_URL ?? 'https://neocomdesk.com'
+        process.env.APP_URL ?? DEFAULT_APP_URL
       );
       if (result.headers) response.set(result.headers);
       response.status(result.status).json(result.body);

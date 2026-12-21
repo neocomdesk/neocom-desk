@@ -22,7 +22,8 @@ import {
   parseReadInput,
   parseSetEntryInput,
 } from './fleetOps.js';
-import { esiCharacterNames, liveOfficerCheck } from './fleetOpsEsi.js';
+import { esiCharacterNames } from './esiNames.js';
+import { liveOfficerCheck } from './fleetOpsEsi.js';
 import {
   closeFleetOp,
   listFleetOps,

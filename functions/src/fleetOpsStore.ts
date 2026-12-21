@@ -18,7 +18,7 @@ import {
 } from './fleetOpsDocs.js';
 import { endedAtOf, inFleetNow } from './fleetModel.js';
 import type { LossClaim } from './fleetReimbursement.js';
-import type { NameLookup } from './fleetOpsEsi.js';
+import type { NameLookup } from './esiNames.js';
 import {
   FLEET_OPS_COLLECTION,
   FLEET_OP_LIMITS,

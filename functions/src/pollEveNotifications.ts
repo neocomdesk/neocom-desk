@@ -79,6 +79,11 @@ export interface PollerStore {
   deleteDevice(deviceId: string): Promise<void>;
 }
 
+export interface OfficerFeedHook {
+  applications: (applications: readonly CorpApplication[]) => Promise<void>;
+  structureAlerts: (characterId: number, alerts: readonly StructureAlert[]) => Promise<void>;
+}
+
 export interface PollDeps {
   store: PollerStore;
   fetchNotifications: (
@@ -87,8 +92,7 @@ export interface PollDeps {
     etag: string | null
   ) => Promise<NotificationsResult>;
   send: (token: string, message: PushMessage) => Promise<void>;
-  onCorpApplications?: (applications: readonly CorpApplication[]) => Promise<void>;
-  onStructureAlerts?: (characterId: number, alerts: readonly StructureAlert[]) => Promise<void>;
+  officerFeed?: OfficerFeedHook;
   log: (message: string, data?: Record<string, unknown>) => void;
   concurrency?: number;
   now?: () => number;
@@ -105,6 +109,21 @@ export interface PollDeps {
     hasCandidates?: (wanted: { incursions: boolean; skyhooks: boolean }) => Promise<boolean>;
     runPhase: (locations: ReadonlyMap<number, number>) => Promise<NearbyPhaseResult>;
   };
+}
+
+async function feedOfficers<T>(
+  deps: Pick<PollDeps, 'log'>,
+  characterId: number,
+  failure: string,
+  items: readonly T[],
+  post: (items: readonly T[]) => Promise<void>
+): Promise<void> {
+  if (items.length === 0) return;
+  try {
+    await post(items);
+  } catch (err) {
+    deps.log(failure, { characterId, error: err instanceof Error ? err.name : 'unknown' });
+  }
 }
 
 export interface PollSummary {
@@ -406,32 +425,23 @@ async function pollNotifications(
     devices,
   });
 
-  if (deps.onCorpApplications) {
-    const applications = newApplications(result.notifications, grant.highWaterId, enabledAt);
-    if (applications.length > 0) {
-      try {
-        await deps.onCorpApplications(applications);
-      } catch (err) {
-        deps.log('Officer feed applications failed', {
-          characterId,
-          error: err instanceof Error ? err.name : 'unknown',
-        });
-      }
-    }
-  }
-
-  if (deps.onStructureAlerts) {
-    const alerts = newStructureAlerts(result.notifications, grant.highWaterId, enabledAt);
-    if (alerts.length > 0) {
-      try {
-        await deps.onStructureAlerts(characterId, alerts);
-      } catch (err) {
-        deps.log('Officer feed structure alerts failed', {
-          characterId,
-          error: err instanceof Error ? err.name : 'unknown',
-        });
-      }
-    }
+  const feed = deps.officerFeed;
+  if (feed) {
+    const notifications = result.notifications;
+    await feedOfficers(
+      deps,
+      characterId,
+      'Officer feed applications failed',
+      newApplications(notifications, grant.highWaterId, enabledAt),
+      feed.applications
+    );
+    await feedOfficers(
+      deps,
+      characterId,
+      'Officer feed structure alerts failed',
+      newStructureAlerts(notifications, grant.highWaterId, enabledAt),
+      (alerts) => feed.structureAlerts(characterId, alerts)
+    );
   }
 
   let transientFailure = false;

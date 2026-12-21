@@ -2,16 +2,11 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { chunk } from './chunk.js';
 import { activeBook, bookRef, liveRunningAccountFor, overdueDaysOf } from './corpTaxBookStore.js';
 import { RUNNING_ACCOUNTS } from './corpTaxBookVersionKeys.js';
-import type { FleetOpPostDeps } from './discordFleetOpPost.js';
-import { linksOfGuild } from './discordInstallStore.js';
+import { forEachInstall, linksOfGuild } from './discordInstallStore.js';
 import type { DiscordInstall } from './discordInstallModel.js';
-import {
-  DISCORD_POSTS,
-  forEachFeedCorporation,
-  postOnce,
-  wasPosted,
-} from './discordOfficerPost.js';
+import { DISCORD_POSTS, postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { digestKey, digestMessage, type DigestFacts } from './discordPostMessages.js';
+import { parseStructureAlertKey, type StructureAlertKind } from './discordStructureFeed.js';
 import { esiGet, ESI_BASE } from './esiClient.js';
 import { corporationOps, opEndedAt } from './fleetOpsDocs.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
@@ -21,11 +16,7 @@ import { DAY_MS, utcDay } from './timeConstants.js';
 export const DIGEST_UTC_DAY = 1;
 const WEEK_MS = 7 * DAY_MS;
 const ACCOUNT_READS_AT_ONCE = 20;
-const FUEL_KEY = /^str-(fuelLow|fuelOut)-(\d+)-/;
-
-export interface DigestDeps extends FleetOpPostDeps {
-  fetchImpl?: typeof fetch;
-}
+const FUEL_KINDS: ReadonlySet<StructureAlertKind> = new Set(['fuelLow', 'fuelOut']);
 
 export const weekStartOf = (now: number): string =>
   utcDay(now - ((new Date(now).getUTCDay() + 6) % 7) * DAY_MS);
@@ -82,11 +73,13 @@ async function fuelStructures(db: Firestore, corporationId: number, now: number)
     .where('corporationId', '==', corporationId)
     .where('feed', '==', 'structures')
     .get();
-  const structures = new Set<string>();
+  const structures = new Set<number>();
   for (const doc of posts.docs) {
     const at = doc.get('at') as unknown;
-    const match = FUEL_KEY.exec(String(doc.get('key') ?? ''));
-    if (match && isFiniteNumber(at) && at >= now - WEEK_MS) structures.add(match[2]!);
+    const alert = parseStructureAlertKey(String(doc.get('key') ?? ''));
+    if (alert && FUEL_KINDS.has(alert.kind) && isFiniteNumber(at) && at >= now - WEEK_MS) {
+      structures.add(alert.structureId);
+    }
   }
   return structures.size;
 }
@@ -101,7 +94,7 @@ async function weekOps(db: Firestore, corporationId: number, now: number) {
 }
 
 export async function digestFacts(
-  deps: DigestDeps,
+  deps: DiscordFeedDeps,
   corporationId: number,
   install: Pick<DiscordInstall, 'guildId' | 'channels'>
 ): Promise<DigestFacts> {
@@ -126,25 +119,25 @@ export async function digestFacts(
 }
 
 export async function runWeeklyDigest(
-  deps: DigestDeps
+  deps: DiscordFeedDeps
 ): Promise<{ corporations: number; posted: number }> {
   const now = deps.now();
   if (new Date(now).getUTCDay() !== DIGEST_UTC_DAY) return { corporations: 0, posted: 0 };
   const key = digestKey(weekStartOf(now));
   let posted = 0;
-  const corporations = await forEachFeedCorporation(
+  const corporations = await forEachInstall(
     deps,
-    'officer',
-    'Discord weekly digest failed for a corporation',
-    async (corporationId, target) => {
+    { feed: 'officer', failure: 'Discord weekly digest failed for a corporation' },
+    async (target) => {
+      const corporationId = target.install.corporationId;
       if (await wasPosted(deps, corporationId, key)) return;
       const facts = await digestFacts(deps, corporationId, target.install);
       const outcome = await postOnce(
         deps,
-        corporationId,
+        target,
         'officer',
         key,
-        digestMessage(facts, deps.appUrl)
+        digestMessage(facts, target.appUrl)
       );
       if (outcome === 'sent') posted++;
     }

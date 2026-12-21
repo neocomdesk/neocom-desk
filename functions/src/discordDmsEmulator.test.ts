@@ -1,7 +1,8 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { DEFAULT_DISCORD_FEATURES, type DiscordInstall } from './discordInstallModel.js';
 import { DISCORD_DMS, queueLateNoticeDm, queueSrpDm } from './discordDmQueue.js';
-import { DM_GAP_MS, DM_STALE_MS, runDiscordDms, type DmRunDeps } from './discordDms.js';
+import { DM_GAP_MS, DM_STALE_MS, runDiscordDms } from './discordDms.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
 import { DiscordApiError } from './discordRest.js';
 import type { SrpClaimOutcome } from './srpOfficer.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
@@ -24,11 +25,11 @@ const calls: { method: string; path: string; body?: unknown }[] = [];
 const sleeps: number[] = [];
 let refuse: DiscordApiError | null = null;
 
-const deps = (): DmRunDeps => ({
+const deps = (): DiscordFeedDeps => ({
   db,
   now: () => T0,
   apps: [APP],
-  appUrl: 'https://neocomdesk.com',
+  affiliations: async () => new Map(),
   log: () => undefined,
   sleep: async (ms) => {
     sleeps.push(ms);

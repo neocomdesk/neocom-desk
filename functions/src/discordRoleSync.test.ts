@@ -3,7 +3,8 @@ import { DISCORD_GUILDS } from './discordInstallTypes.js';
 import type { DiscordInstall } from './discordInstallModel.js';
 import { installRef } from './discordInstallStore.js';
 import { DiscordApiError } from './discordRest.js';
-import { runDiscordRoleSync, type DiscordRoleSyncDeps } from './discordRoleSync.js';
+import type { DiscordFeedDeps } from './discordOfficerPost.js';
+import { runDiscordRoleSync } from './discordRoleSync.js';
 import type { Affiliation } from './sharedPopsEsi.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -34,7 +35,7 @@ const fetchImpl = (async (url: string | URL | Request) => {
   return new Response('no', { status: 404 });
 }) as typeof fetch;
 
-const deps = (): DiscordRoleSyncDeps => ({
+const deps = (): DiscordFeedDeps => ({
   db,
   now: () => T0,
   apps: [APP],

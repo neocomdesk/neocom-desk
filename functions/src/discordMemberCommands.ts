@@ -1,10 +1,10 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
-import { OPS_COMMAND, POPS_COMMAND, SRP_COMMAND, TAX_COMMAND } from './discordCommands.js';
 import { minerIdFor } from './corpTaxBookDonationMatch.js';
 import { activeBook, liveRunningAccountFor, loadReaderMiners } from './corpTaxBookStore.js';
-import type { DiscordApp } from './discordApps.js';
+import { appUrlOf, type DiscordApp } from './discordApps.js';
 import type { DiscordInstall } from './discordInstallModel.js';
+import { installOfGuild } from './discordInstallStore.js';
 import {
   deferReply,
   ephemeralReply,
@@ -12,7 +12,7 @@ import {
   type InteractionHandler,
   type InteractionResponse,
 } from './discordInteractions.js';
-import { appUrlOf, BUTTON_LABEL, connected, NOT_CONNECTED } from './discordLinkInteractions.js';
+import { BUTTON_LABEL, NOT_CONNECTED } from './discordLinkInteractions.js';
 import { linkGroup, linkRef, readDiscordLink, type DiscordLink } from './discordLinkStore.js';
 import { cleanName, formatIsk, stamp } from './discordFormat.js';
 import { corporationPops } from './discordPopRun.js';
@@ -23,6 +23,11 @@ import { isFiniteNumber } from './guards.js';
 import { claimsOf, OPEN_SRP_STATES } from './srpStore.js';
 import type { SrpClaimState } from './srpTypes.js';
 import { DAY_MS, MINUTE_MS } from './timeConstants.js';
+
+export const TAX_COMMAND = 'tax';
+export const SRP_COMMAND = 'srp';
+export const POPS_COMMAND = 'pops';
+export const OPS_COMMAND = 'ops';
 
 const LISTED = 10;
 export const TAX_COOLDOWN_MS = MINUTE_MS / 2;
@@ -52,7 +57,7 @@ async function askerOf(
   const guildId = interaction.guild_id;
   const userId = interaction.member?.user?.id;
   if (!guildId || !userId) return ephemeralReply('Use this in the server.');
-  const install = await connected(db, guildId, app);
+  const install = await installOfGuild(db, guildId, app.id);
   if (!install) return ephemeralReply(NOT_CONNECTED);
   const link = await readDiscordLink(db, guildId, userId);
   const characterIds = link ? await linkGroup(db, link) : null;

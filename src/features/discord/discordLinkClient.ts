@@ -1,4 +1,5 @@
 import { getValidAccessToken } from '@/auth/session';
+import { callRouted } from '@/sync/routedCallable';
 import { callSignedIn } from '@/sync/signedInCallable';
 import type { CallableAction } from '../../../functions/src/callableManifest';
 import type {
@@ -25,17 +26,13 @@ async function signedIn<Out>(
   return callSignedIn(characterId, name, { ...data, accessToken });
 }
 
-async function preview(token: string): Promise<DiscordLinkPreview> {
-  const { callRouted } = await import('@/sync/routedCallable');
-  return callRouted<Record<string, unknown>, DiscordLinkPreview>(
-    'previewDiscordLinkCallable',
-    { token },
-    undefined
-  );
-}
-
 const firebaseBackend: DiscordLinkBackend = {
-  preview,
+  preview: (token) =>
+    callRouted<Record<string, unknown>, DiscordLinkPreview>(
+      'previewDiscordLinkCallable',
+      { token },
+      undefined
+    ),
   link: (characterId, token) => signedIn(characterId, 'linkDiscordAccountCallable', { token }),
   listMine: (characterId) => signedIn(characterId, 'listMyDiscordLinksCallable', {}),
   unlink: (characterId, guildId) =>

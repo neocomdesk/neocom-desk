@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { findDiscordApp, parseDiscordApps } from './discordApps.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { appUrlOf, DEFAULT_APP_URL, findDiscordApp, parseDiscordApps } from './discordApps.js';
 
 describe('parseDiscordApps', () => {
   it('reads the apps from the env JSON and skips malformed entries', () => {
@@ -34,5 +34,24 @@ describe('parseDiscordApps', () => {
     expect(findDiscordApp(apps, '1')).toBe(apps[0]);
     expect(findDiscordApp(apps, '2')).toBeNull();
     expect(findDiscordApp(apps, 1)).toBeNull();
+  });
+});
+
+describe('appUrlOf', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const app = { id: '1', publicKey: 'a', botToken: 't' };
+
+  it('prefers the app URL so the dev bot links to the dev app', () => {
+    vi.stubEnv('APP_URL', 'https://neocomdesk.com');
+    expect(appUrlOf({ ...app, appUrl: 'https://dev.neocomdesk.com' })).toBe(
+      'https://dev.neocomdesk.com'
+    );
+  });
+
+  it('falls back to APP_URL, then the production app', () => {
+    vi.stubEnv('APP_URL', 'https://staging.neocomdesk.com');
+    expect(appUrlOf(app)).toBe('https://staging.neocomdesk.com');
+    vi.stubEnv('APP_URL', undefined);
+    expect(appUrlOf(app)).toBe(DEFAULT_APP_URL);
   });
 });

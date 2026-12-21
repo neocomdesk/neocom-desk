@@ -1,8 +1,7 @@
 import { isFiniteNumber } from './guards.js';
-import type { OfficerRunDeps } from './discordOfficerRun.js';
-import { esiNames } from './fleetOpsEsi.js';
-import { esiAffiliations } from './sharedPopsEsi.js';
-import { postOnce, readFeedInstall } from './discordOfficerPost.js';
+import { resolveFeedTarget } from './discordInstallStore.js';
+import { esiNames } from './esiNames.js';
+import { postOnce, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { HOUR_MS } from './timeConstants.js';
 import {
   REMINDER_LEAD_MS,
@@ -18,20 +17,8 @@ import {
 export const DISCORD_TIMERS = 'discordTimers';
 const TIMER_BATCH = 100;
 
-async function characterCorporation(
-  characterId: number,
-  fetchImpl: typeof fetch = fetch
-): Promise<number | null> {
-  try {
-    const found = await esiAffiliations(fetchImpl)([characterId]);
-    return found.get(characterId)?.corporationId ?? null;
-  } catch {
-    return null;
-  }
-}
-
 async function namesFor(
-  deps: OfficerRunDeps,
+  deps: DiscordFeedDeps,
   typeId: number | null,
   systemId: number | null
 ): Promise<StructureNames> {
@@ -46,7 +33,7 @@ async function namesFor(
 }
 
 async function saveTimer(
-  deps: OfficerRunDeps,
+  deps: DiscordFeedDeps,
   corporationId: number,
   alert: StructureAlert
 ): Promise<void> {
@@ -64,23 +51,27 @@ async function saveTimer(
 }
 
 export async function postStructureAlertsToOfficers(
-  deps: OfficerRunDeps,
+  deps: DiscordFeedDeps,
   characterId: number,
   alerts: readonly StructureAlert[]
 ): Promise<void> {
-  const corporationId = await characterCorporation(characterId, deps.fetchImpl);
+  const corporationId = await deps
+    .affiliations([characterId])
+    .then((found) => found.get(characterId)?.corporationId ?? null)
+    .catch(() => null);
   if (corporationId === null) return;
-  if (!(await readFeedInstall(deps.db, corporationId, 'structures'))) return;
+  const target = await resolveFeedTarget(deps, corporationId, 'structures');
+  if (!target) return;
   for (const alert of alerts) {
     try {
       await saveTimer(deps, corporationId, alert);
       const names = await namesFor(deps, alert.structureTypeId, alert.systemId);
       await postOnce(
         deps,
-        corporationId,
+        target,
         'structures',
         structureAlertKey(alert),
-        structureAlertMessage(alert, names, deps.appUrl)
+        structureAlertMessage(alert, names, target.appUrl)
       );
     } catch (err) {
       deps.log('Discord structure alert failed', {
@@ -96,7 +87,7 @@ export interface TimerReminderSummary {
   purged: number;
 }
 
-export async function runTimerReminders(deps: OfficerRunDeps): Promise<TimerReminderSummary> {
+export async function runTimerReminders(deps: DiscordFeedDeps): Promise<TimerReminderSummary> {
   const now = deps.now();
   const timers = deps.db.collection(DISCORD_TIMERS);
   const due = await timers
@@ -110,7 +101,8 @@ export async function runTimerReminders(deps: OfficerRunDeps): Promise<TimerRemi
     if (!isFiniteNumber(t.corporationId) || !isFiniteNumber(t.structureId)) continue;
     if (!isFiniteNumber(t.endMs)) continue;
     try {
-      if (!(await readFeedInstall(deps.db, t.corporationId, 'structures'))) continue;
+      const target = await resolveFeedTarget(deps, t.corporationId, 'structures');
+      if (!target) continue;
       const names = await namesFor(
         deps,
         isFiniteNumber(t.structureTypeId) ? t.structureTypeId : null,
@@ -118,10 +110,10 @@ export async function runTimerReminders(deps: OfficerRunDeps): Promise<TimerRemi
       );
       const outcome = await postOnce(
         deps,
-        t.corporationId,
+        target,
         'structures',
         timerKey(t.structureId, t.endMs),
-        timerReminderMessage(t.endMs, names, deps.appUrl)
+        timerReminderMessage(t.endMs, names, target.appUrl)
       );
       if (outcome === 'sent') reminded++;
       if (outcome === 'sent' || outcome === 'duplicate') await doc.ref.delete();
