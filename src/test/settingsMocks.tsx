@@ -29,4 +29,5 @@ export const bootPrefetchMock = () => ({
   scheduleBootPrefetch: () => () => {},
   scheduleCachePrune: () => () => {},
   scheduleLazySdeWarm: () => () => {},
+  scheduleLossReport: () => () => {},
 });
