@@ -17654,7 +17654,6 @@
       "selectAll": "Alle auswählen",
       "selectNone": "Keine auswählen",
       "grantSelected": "Ausgewählte erteilen ({{count}})",
-      "corpRoles": "Rollen: {{roles}}",
       "corpRolesUnknown": "Corporation-Rollen erscheinen, sobald die Berechtigung erteilt ist.",
       "notAsked": "Auf anderen Seiten nicht abgefragt.",
       "askAgain": "Erneut fragen",

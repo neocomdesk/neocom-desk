@@ -16744,7 +16744,6 @@
       "selectAll": "全选",
       "selectNone": "全不选",
       "grantSelected": "授予所选（{{count}}）",
-      "corpRoles": "职务：{{roles}}",
       "corpRolesUnknown": "授予后会显示军团职务。",
       "notAsked": "其他页面不会请求。",
       "askAgain": "再次询问",

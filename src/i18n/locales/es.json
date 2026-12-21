@@ -18564,7 +18564,6 @@
       "selectAll": "Seleccionar todo",
       "selectNone": "No seleccionar nada",
       "grantSelected": "Conceder seleccionados ({{count}})",
-      "corpRoles": "Roles: {{roles}}",
       "corpRolesUnknown": "Los roles de corporación aparecen una vez concedido el permiso.",
       "notAsked": "No se pide en otras páginas.",
       "askAgain": "Preguntar de nuevo",

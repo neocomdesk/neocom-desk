@@ -16744,7 +16744,6 @@
       "selectAll": "모두 선택",
       "selectNone": "선택 해제",
       "grantSelected": "선택 항목 부여 ({{count}})",
-      "corpRoles": "역할: {{roles}}",
       "corpRolesUnknown": "코퍼레이션 역할은 권한을 부여한 뒤에 표시돼요.",
       "notAsked": "다른 페이지에서는 요청하지 않아요.",
       "askAgain": "다시 묻기",
