@@ -5,7 +5,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
 import { type EsiKillmail, type SrpKillmailSource, type ZkillRecord } from './srpKillmail.js';
-import { turnOnSrp } from './srpStore.js';
+import { installRef } from './discordInstallStore.js';
 import { parseReportedLosses, reportLosses, type ReportDeps } from './detectedLosses.js';
 import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
 
@@ -117,7 +117,7 @@ emulatorSuite('reportLosses (emulator)', () => {
     affiliations.clear();
     killmails.clear();
     for (const id of [DIRECTOR, PILOT, OTHER_PILOT]) affiliations.set(id, CORP);
-    await turnOnSrp(deps(), who(DIRECTOR), call(DIRECTOR));
+    await installRef(db, CORP).set({ guildId: '1', applicationId: '2' });
     loss(1001);
   });
 
@@ -166,8 +166,8 @@ emulatorSuite('reportLosses (emulator)', () => {
     expect(posts).toHaveLength(0);
   });
 
-  it('records nothing for a corporation that has not turned SRP on', async () => {
-    await corp().collection('srp').doc('settings').update({ enabled: false });
+  it('records nothing for a corporation without the Discord bot, and needs no SRP', async () => {
+    await installRef(db, CORP).delete();
     expect(await report([1001])).toEqual({ recorded: 0 });
     expect(await stored(1001)).toBeUndefined();
   });

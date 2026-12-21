@@ -5,7 +5,8 @@ import { boundedString, record } from './communities.js';
 import { intIn } from './inputParse.js';
 import { isAlreadyExists } from './firestoreErrors.js';
 import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
-import { authorizeMember, softZkill, srpSettingsRef, type SrpFileDeps } from './srpStore.js';
+import { installOfCorporation } from './discordInstallStore.js';
+import { authorizeMember, softZkill, type SrpFileDeps } from './srpStore.js';
 import { withinWindow } from './srpKillmail.js';
 import { takeFetchSlot } from './srpThrottle.js';
 import { CORPS_COLLECTION, SRP_DETECTED_LOSSES } from './srpTypes.js';
@@ -96,8 +97,7 @@ export async function reportLosses(
 ): Promise<{ recorded: number }> {
   const member = await authorizeMember(deps, caller, call);
   const { corporationId } = member;
-  const settings = (await srpSettingsRef(deps.db, corporationId).get()).data();
-  if (settings?.enabled !== true) return { recorded: 0 };
+  if (!(await installOfCorporation(deps.db, corporationId))) return { recorded: 0 };
   const known = await recordedIds(
     deps.db,
     corporationId,
