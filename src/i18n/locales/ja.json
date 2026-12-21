@@ -16813,7 +16813,6 @@
       "selectAll": "すべて選択",
       "selectNone": "選択を解除",
       "grantSelected": "選択したものを付与（{{count}}）",
-      "corpRoles": "役職：{{roles}}",
       "corpRolesUnknown": "コーポレーションの役職は、付与されると表示されます。",
       "notAsked": "他のページでは求められません。",
       "askAgain": "再度求める",

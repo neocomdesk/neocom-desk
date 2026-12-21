@@ -296,15 +296,15 @@ describe('PermissionsPanel — the Corporation row', () => {
     expect(within(row('Corporation')).getByText('Granted')).toBeInTheDocument();
   });
 
-  it('roles-without-grant: names the roles held and offers Grant', async () => {
+  it('roles-without-grant: offers Grant and does not list the roles held', async () => {
     mockedGrantedScopes.mockReturnValue([ROLES_SCOPE]);
     mockedLoadRoles.mockResolvedValue(rolesResolvingTo(['Junior_Accountant']));
     renderPanel();
-    await waitFor(() =>
-      expect(within(row('Corporation')).getByText(/Junior Accountant/)).toBeInTheDocument()
-    );
+    const grant = await screen.findByRole('button', { name: 'Grant Corporation' });
+    await waitFor(() => expect(mockedLoadRoles).toHaveBeenCalled());
+    expect(within(row('Corporation')).queryByText(/Junior Accountant/)).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Grant Corporation' }));
+    await userEvent.click(grant);
 
     expect(mockedGrant).toHaveBeenCalledWith({ characterId: CHARACTER_ID, groups: ['corp'] });
   });
