@@ -15,6 +15,7 @@ import {
   threatVerdict,
   THREAT_WINDOW_DAYS,
 } from '@/engine/pilotList/threatVerdict';
+import { parseStartLink } from '@/engine/survey/startLink';
 import { parseSurveyScan } from '@/engine/survey/parseScan';
 import { parseStopRefs } from '@/engine/route/stopRef';
 import { TRADE_HUBS } from '@/market/hubs';
@@ -49,6 +50,10 @@ const PRICE_BATCH = 200;
 const FIRST_PLAYER_CORP = 2_000_000;
 export const CARD_PARAMS = [
   'info',
+  'placeId',
+  'payeeId',
+  'payee',
+  'rate',
   'f',
   'list',
   'hub',
@@ -92,6 +97,7 @@ const card = (title, lines, extra = {}) => ({
   description: lines.filter(Boolean).join('\n'),
   ...extra,
 });
+const taxLine = (name, pct) => name && typeof pct === 'number' && `Tax: ${clip(name, 40)}, ${pct}%`;
 const hubFor = (id) => TRADE_HUBS.find((hub) => hub.id === id) ?? TRADE_HUBS[0];
 const topNames = (names) => [...new Set(names)].slice(0, 3).join(', ');
 const override = (doc, prefill) => (doc === undefined ? null : doc === null ? prefill : doc);
@@ -322,28 +328,42 @@ async function systemName(src, id) {
   return null;
 }
 
-async function surveyCard(src, shareId, payload) {
-  const [tax, info, scan] = await Promise.all(
-    ['surveyTax', 'surveyInfo', 'surveyScans'].map((sub) =>
-      src.newest(`shares/${shareId}/${sub}`).catch(() => undefined)
-    )
+const rocksOf = (text) =>
+  parseSurveyScan(
+    String(text ?? '')
+      .split('\n')
+      .filter((line) => line.length < 200)
+      .join('\n')
   );
+
+async function surveyCard(src, shareId, payload) {
+  const base = `shares/${shareId}`;
+  const [tax, info, scan] = await Promise.all([
+    src.newest(`${base}/surveyTax`).catch(() => undefined),
+    src.newest(`${base}/surveyInfo`).catch(() => undefined),
+    src.latest(`${base}/surveyScans`, (doc) => doc.cleared || rocksOf(doc.text)).catch(() => null),
+  ]);
   const rate = override(tax, payload?.prefill?.tax);
   const placeId = override(info, { locationId: payload?.prefill?.location?.id })?.locationId;
   const system = placeId ? await systemName(src, placeId).catch(() => null) : null;
-  const rocks =
-    parseSurveyScan(
-      String(scan?.text ?? '')
-        .split('\n')
-        .filter((l) => l.length < 200)
-        .join('\n')
-    ) ?? [];
+  const rocks = rocksOf(scan?.text) ?? [];
   const ores = topNames(rocks.map((r) => r.ore));
   return card(ores ? `Mining survey \u00b7 ${ores}` : 'Mining survey', [
     system && `System: ${system}`,
-    rate?.name && typeof rate.pct === 'number' && `Tax: ${clip(rate.name, 40)}, ${rate.pct}%`,
+    taxLine(rate?.name, rate?.pct),
     !system && !rate?.name && 'Live ore survey. Open it to see the rocks.',
   ]);
+}
+
+async function surveyStartCard(src, search) {
+  const { place, payee, rate } = parseStartLink(search);
+  const [system, names] = await Promise.all([
+    place?.id ? systemName(src, place.id).catch(() => null) : null,
+    src.names([payee?.id]).catch(() => new Map()),
+  ]);
+  const tax = rate !== null && taxLine(names.get(payee?.id) ?? payee?.name, rate);
+  if (!system && !tax) return null;
+  return card('Start a mining survey', [system && `System: ${system}`, tax]);
 }
 
 async function fleetCard(src, opId) {
@@ -370,6 +390,9 @@ async function shareCard(src, shareId) {
   if (type === 'appraisal') return sharedAppraisalCard(payload);
   if (type === 'dscan') return dscanCard(payload);
   if (type === 'survey') return surveyCard(src, shareId, payload);
+  if (type === 'survey-start') {
+    return surveyStartCard(src, payload?.search ?? '');
+  }
   if (type === 'fitting') {
     const fit = parseFittingSharePayload(payload);
     return fit ? fittingCard(src, fit.code) : null;
@@ -449,6 +472,8 @@ export function dataCard(url, src, now) {
   const q = url.searchParams;
   const killmail = KILLMAIL.exec(q.get('info') ?? '');
   if (killmail) return () => killmailCard(src, killmail[1], killmail[2]);
+
+  if (path === '/survey' && q.size > 0) return () => surveyStartCard(src, url.search);
 
   const fleet = FLEET_PATH.exec(path);
   if (fleet) return () => fleetCard(src, fleet[1]);

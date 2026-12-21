@@ -268,6 +268,62 @@ describe('data cards', () => {
     expect(meta(html, 'og:description')).toBe('Tax: Sample Industries, 10%');
   });
 
+  const scan = (fields) => ({
+    fields: Object.fromEntries(
+      Object.entries(fields).map(([k, v]) => [
+        k,
+        typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v },
+      ])
+    ),
+  });
+  const scanned = (documents) =>
+    survey({ surveyTax: {}, surveyInfo: {}, surveyScans: { documents } });
+  const veldspar = scan({ text: 'Veldspar\t12,345\t1,234 m3\t45 km' });
+  const scordite = scan({ text: 'Scordite\t5,000\t750 m3\t50 km' });
+
+  it('names the ores of the last scan, read oldest first', async () => {
+    const fetchFn = scanned([veldspar, scordite, scan({ text: '' })]);
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
+    const read = fetchFn.mock.calls
+      .map(([url]) => String(url))
+      .find((u) => u.includes('surveyScans'));
+    expect(read).toContain('orderBy=createdAt');
+    expect(read).not.toContain('desc');
+  });
+
+  it('follows later pages and skips a scan it cannot read', async () => {
+    const fetchFn = survey({
+      surveyTax: {},
+      surveyInfo: {},
+      surveyScans: (url) =>
+        url.includes('pageToken')
+          ? { documents: [scordite, scan({ text: 'not a scan 1' })] }
+          : { documents: [veldspar], nextPageToken: 'n' },
+    });
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
+  });
+
+  it('names no ore once the field is cleared', async () => {
+    const fetchFn = scanned([veldspar, scan({ text: '', cleared: true })]);
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey');
+  });
+
+  it('describes a survey setup link and its short form', async () => {
+    const search = 'placeId=30002187&payeeId=98000001&rate=10';
+    const fetchFn = stub({
+      'universe/systems/30002187': { name: 'Amarr' },
+      'universe/names': names({ 98000001: 'Sample Industries' }),
+      'documents/shares/abc234': doc({ type: 'survey-start', payload: { search } }),
+    });
+    for (const path of [`/survey?${search}`, '/s/abc234']) {
+      const html = await (await get(path, fetchFn)).text();
+      expect(meta(html, 'og:description')).toBe('System: Amarr\nTax: Sample Industries, 10%');
+    }
+  });
+
   it('describes a fitting from its share code', async () => {
     const encoded = await encodeFittingShare({
       hullTypeId: 621,

@@ -8,6 +8,7 @@ const FLEET_CALL = 'https://us-central1-neocom-desk.cloudfunctions.net/fleetCall
 const AGGREGATES = 'https://market.fuzzwork.co.uk/aggregates/';
 const AGENT = 'neocom-desk-link-preview (https://neocomdesk.com)';
 const TIMEOUT_MS = 2500;
+const MAX_PAGES = 3;
 
 const blockedUntil = new Map();
 
@@ -79,6 +80,18 @@ export function sources(fetchFn) {
       const body = await json(`${FIRESTORE}/${path}?pageSize=1&orderBy=createdAt%20desc`);
       const first = body.documents?.[0];
       return first ? decode({ mapValue: first }) : null;
+    },
+    async latest(path, keep) {
+      let found = null;
+      let pageToken = '';
+      for (let page = 0; page < MAX_PAGES; page++) {
+        const body = await json(`${FIRESTORE}/${path}?pageSize=300&orderBy=createdAt${pageToken}`);
+        found =
+          (body.documents ?? []).map((doc) => decode({ mapValue: doc })).findLast(keep) ?? found;
+        if (!body.nextPageToken) return found;
+        pageToken = `&pageToken=${encodeURIComponent(body.nextPageToken)}`;
+      }
+      return null;
     },
     async fleetOp(opId) {
       const body = await post(FLEET_CALL, {
