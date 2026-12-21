@@ -1,0 +1,218 @@
+import { describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { handleRequest } from './linkPreview.mjs';
+import { pageCard } from './pages.mjs';
+import { documentTitleFor } from '@/app/documentTitle';
+import { encodeFittingShare } from '@/engine/fittings/fittingShare';
+import { encodeAppraisalList } from '@/engine/market/appraisalListCode';
+
+const HTML = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const OP = '665032ab-73c6-45f3-9abf-03c49fd18b59';
+const NOW = Date.parse('2026-12-21T12:00:00Z');
+const BOT = 'Mozilla/5.0 (compatible; Discordbot/2.0)';
+
+const page = (status = 404) =>
+  new Response(HTML, {
+    status,
+    headers: { 'content-type': 'text/html; charset=utf-8', etag: 'x' },
+  });
+
+function stub(routes, status = 404) {
+  return vi.fn(async (input, init) => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (url.startsWith('https://neocomdesk.com')) return page(status);
+    const hit = Object.entries(routes).find(([part]) => url.includes(part));
+    if (!hit) return new Response('', { status: 404 });
+    const body = typeof hit[1] === 'function' ? hit[1](url, init) : hit[1];
+    return Response.json(body);
+  });
+}
+
+const get = (path, fetchFn = stub({}), agent = BOT) =>
+  handleRequest(
+    new Request(`https://neocomdesk.com${path}`, { headers: { 'user-agent': agent } }),
+    fetchFn,
+    { now: NOW }
+  );
+
+const meta = (html, key) =>
+  new RegExp(`(?:property|name)="${key}"\\s+content="([^"]*)"`)
+    .exec(html)?.[1]
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+
+const names = (table) => (url, init) =>
+  JSON.parse(init.body).map((id) => ({ id, name: table[id] ?? `Type ${id}` }));
+
+describe('page cards', () => {
+  it('covers every route the app titles', () => {
+    const source = readFileSync(new URL('../../src/app/documentTitle.ts', import.meta.url), 'utf8');
+    const patterns = [...source.matchAll(/^\s+'(\/[^']*)':/gm)].map((m) => m[1]);
+    const skipped = new Set(['/', '/callback', '/error']);
+    const missing = patterns.filter(
+      (p) => !skipped.has(p) && !pageCard(p.replace(/\/\*$/, '/x').replace(/:[A-Za-z]+/g, '1'))
+    );
+    expect(patterns.length).toBeGreaterThan(50);
+    expect(missing).toEqual([]);
+    expect(documentTitleFor('/fleets', (key) => key)).toContain('nav.fleets');
+  });
+
+  it('gives a deep page its own card and a 200', async () => {
+    const res = await get('/corp/srp/queue');
+    const html = await res.text();
+    expect(res.status).toBe(200);
+    expect(meta(html, 'og:title')).toBe('Ship replacement · Neocom Desk');
+    expect(meta(html, 'twitter:card')).toBe('summary');
+    expect(meta(html, 'og:image')).toContain('icon-192');
+  });
+
+  it('leaves the home page and unknown paths alone', async () => {
+    for (const path of ['/', '/nothing-here']) {
+      const res = await get(path);
+      expect(res.status).toBe(404);
+      expect(meta(await res.text(), 'og:title')).toContain('companion app');
+    }
+  });
+
+  it('rewrites a host that already answers 200', async () => {
+    const res = await get('/mail', stub({}, 200));
+    expect(meta(await res.text(), 'og:title')).toBe('Mail · Neocom Desk');
+  });
+
+  it('reads no data for a person', async () => {
+    const fetchFn = stub({});
+    await get('/travel/pilot?pilot=90000001', fetchFn, 'Mozilla/5.0 Firefox');
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the page card when a source fails', async () => {
+    const res = await get(`/fleets/${OP}`);
+    expect(meta(await res.text(), 'og:title')).toBe('Fleet Op · Neocom Desk');
+  });
+});
+
+describe('data cards', () => {
+  it('describes a fleet op open to the link', async () => {
+    const fetchFn = stub({
+      fleetCall: {
+        result: {
+          name: 'Saturday "Roam"',
+          type: 'combat',
+          startsAt: Date.parse('2026-12-26T19:00:00Z'),
+          formUp: 'Amarr',
+          creatorName: 'Sample FC',
+          fits: [{ shipTypeId: 621 }],
+          reimbursement: {},
+        },
+      },
+      'universe/names': names({ 621: 'Caracal' }),
+    });
+    const html = await (await get(`/fleets/${OP}`, fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Saturday "Roam" · Fleet Op');
+    expect(meta(html, 'og:description')).toBe(
+      'Combat · Sat 26 Dec, 19:00 EVE\nForm up: Amarr\nFC: Sample FC\nFits: Caracal\nSRP offered'
+    );
+    expect(meta(html, 'og:image')).toContain('/types/621/render');
+  });
+
+  const killmail = (time) => ({ killmail_time: time });
+  const pilot = (kills) =>
+    stub({
+      '/characters/affiliation': [{ corporation_id: 100 }],
+      '/characters/90000001/': { name: 'Sample Pilot', security_status: -2.14 },
+      '/stats/characterID': { shipsDestroyed: 400, shipsLost: 50, dangerRatio: 80 },
+      '/kills/characterID': Array.from({ length: kills }, (_, i) => ({
+        killmail_id: i + 1,
+        zkb: { hash: 'h' },
+      })),
+      '/losses/characterID': [],
+      '/killmails/': killmail('2026-12-01T00:00:00Z'),
+      'universe/names': names({ 100: 'Sample Corp' }),
+    });
+
+  it('leads a pilot card with the threat level', async () => {
+    const html = await (await get('/travel/pilot?pilot=90000001', pilot(12))).text();
+    expect(meta(html, 'og:description')).toContain('Threat: Dangerous · 12 kills in 90 days');
+    expect(meta(html, 'og:description')).toContain('Security status -2.1');
+    expect(meta(html, 'theme-color')).toBe('#f0454b');
+  });
+
+  it('never guesses a threat level when zKillboard is down', async () => {
+    const fetchFn = stub({
+      '/characters/affiliation': [{ corporation_id: 100 }],
+      '/characters/90000001/': { name: 'Sample Pilot' },
+      'universe/names': names({ 100: 'Sample Corp' }),
+    });
+    const html = await (await get('/travel/pilot?pilot=90000001', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Sample Pilot · pilot lookup');
+    expect(meta(html, 'og:description')).not.toContain('Threat');
+  });
+
+  const field = (value) =>
+    typeof value === 'string'
+      ? { stringValue: value }
+      : typeof value === 'number'
+        ? { integerValue: String(value) }
+        : { mapValue: doc(value) };
+  const doc = (object) => ({
+    fields: Object.fromEntries(Object.entries(object).map(([k, v]) => [k, field(v)])),
+  });
+  const survey = (subcollections) =>
+    stub({
+      ...subcollections,
+      'documents/shares/abc234': doc({
+        type: 'survey',
+        payload: {
+          v: 1,
+          prefill: {
+            location: { id: 30002187, name: 'Secret belt' },
+            tax: { name: 'Sample Industries', pct: 10 },
+          },
+        },
+      }),
+      'universe/systems/30002187': { name: 'Amarr' },
+    });
+
+  it('shows a survey system and tax, never the typed place name', async () => {
+    const fetchFn = survey({ surveyTax: {}, surveyInfo: {}, surveyScans: {} });
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:description')).toBe('System: Amarr\nTax: Sample Industries, 10%');
+  });
+
+  it('keeps a survey location off the card when it resolves to no system', async () => {
+    const fetchFn = survey({
+      surveyTax: {},
+      surveyScans: {},
+      surveyInfo: {
+        documents: [doc({ locationId: 1035466617946, locationName: 'Secret Fortizar' })],
+      },
+    });
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:description')).toBe('Tax: Sample Industries, 10%');
+  });
+
+  it('describes a fitting from its share code', async () => {
+    const encoded = await encodeFittingShare({
+      hullTypeId: 621,
+      modules: { high: [], mid: [], low: [], rig: [], subsystem: [] },
+      drones: [],
+      fighters: [],
+      cargo: [],
+    });
+    const fetchFn = stub({ 'universe/names': names({ 621: 'Caracal' }), aggregates: {} });
+    const html = await (await get(`/ships/fittings/edit?f=${encoded.payload}`, fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Caracal fitting');
+  });
+
+  it('prices a live appraisal list', async () => {
+    const encoded = await encodeAppraisalList('Tritanium 1000');
+    const fetchFn = stub({
+      'universe/ids': { inventory_types: [{ id: 34, name: 'Tritanium' }] },
+      aggregates: { 34: { sell: { min: '5' }, buy: { max: '4' } } },
+    });
+    const html = await (
+      await get(`/market/appraisal?list=${encoded.code}&hub=jita`, fetchFn)
+    ).text();
+    expect(meta(html, 'og:title')).toBe('Appraisal · 5.00k ISK in Jita');
+    expect(meta(html, 'og:description')).toContain('Buy 4.00k ISK');
+  });
+});
