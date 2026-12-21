@@ -1,12 +1,13 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { BOOKS_COLLECTION, EXTRACTIONS } from './corpTaxBook.js';
+import { EXTRACTIONS } from './corpTaxBook.js';
+import { activeBook, bookRef } from './corpTaxBookStore.js';
+import type { DiscordInstall } from './discordInstallModel.js';
 import { moonName as celestialMoonName } from './celestialNames.js';
 import { popKey, popMessage } from './discordPostMessages.js';
 import {
-  installedCorporationIds,
+  forEachFeedCorporation,
   postOnce,
   wasPosted,
-  readFeedInstall,
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
 import { esiNames } from './discordOfficerRun.js';
@@ -49,9 +50,8 @@ export async function corporationPops(
   fromMs: number,
   toMs: number
 ): Promise<PopExtraction[] | null> {
-  const book = db.collection(BOOKS_COLLECTION).doc(String(corporationId));
-  if ((await book.get()).get('active') !== true) return null;
-  const due = await book
+  if (!(await activeBook(db, corporationId))) return null;
+  const due = await bookRef(db, corporationId)
     .collection(EXTRACTIONS)
     .where('chunkArrivalTime', '>=', new Date(fromMs).toISOString())
     .where('chunkArrivalTime', '<=', new Date(toMs).toISOString())
@@ -65,10 +65,9 @@ export async function corporationPops(
 async function postCorporationPops(
   deps: PopRunDeps,
   corporationId: number,
+  install: DiscordInstall,
   fetchImpl: typeof fetch
 ) {
-  const target = await readFeedInstall(deps.db, corporationId, 'pops');
-  if (!target) return;
   const now = deps.now();
   const pops = (await corporationPops(deps.db, corporationId, now - POP_POST_WINDOW_MS, now)) ?? [];
   let posted = 0;
@@ -78,7 +77,7 @@ async function postCorporationPops(
     const moon = await moonName(x.moonId, fetchImpl);
     if (moon === null) continue;
     posted++;
-    const lines = target.install.features.popOre
+    const lines = install.features.popOre
       ? [...(x.oreLines ?? [])].sort((a, b) => b.quantity - a.quantity).slice(0, ORE_LISTED)
       : [];
     const names = lines.length
@@ -107,18 +106,11 @@ async function postCorporationPops(
 
 export async function runPopPosts(deps: PopRunDeps): Promise<{ corporations: number }> {
   const fetchImpl = deps.fetchImpl ?? fetch;
-  let corporations = 0;
-  for (const corporationId of await installedCorporationIds(deps.db)) {
-    try {
-      if (!(await readFeedInstall(deps.db, corporationId, 'pops'))) continue;
-      corporations++;
-      await postCorporationPops(deps, corporationId, fetchImpl);
-    } catch (err) {
-      deps.log('Discord pop post failed for a corporation', {
-        corporationId,
-        error: err instanceof Error ? err.name : 'unknown',
-      });
-    }
-  }
+  const corporations = await forEachFeedCorporation(
+    deps,
+    'pops',
+    'Discord pop post failed for a corporation',
+    (corporationId, target) => postCorporationPops(deps, corporationId, target.install, fetchImpl)
+  );
   return { corporations };
 }

@@ -1,4 +1,3 @@
-import type { Firestore } from 'firebase-admin/firestore';
 import {
   fleetOpKey,
   fleetOpMessage,
@@ -7,14 +6,13 @@ import {
   rsvpComponents,
 } from './discordPostMessages.js';
 import {
-  installedCorporationIds,
+  forEachFeedCorporation,
   postOnce,
-  readFeedInstall,
   wasPosted,
   type OfficerPostDeps,
 } from './discordOfficerPost.js';
 import type { FleetOpHeader } from './fleetModel.js';
-import { FLEET_OPS_COLLECTION, type StoredFleetOp } from './fleetOps.js';
+import { corporationOps, upcomingOps } from './fleetOpsDocs.js';
 import { MINUTE_MS } from './timeConstants.js';
 
 export const FLEET_START_LEAD_MS = 30 * MINUTE_MS;
@@ -41,6 +39,11 @@ export function postableCorporation(
   return header.audience.kind === 'alliance' ? creatorCorporationId : null;
 }
 
+const fleetOpFacts = (
+  opId: string,
+  op: Pick<FleetOpHeader, 'name' | 'type' | 'startsAt' | 'formUp'>
+) => ({ opId, name: op.name, type: op.type, startsAt: op.startsAt, formUp: op.formUp });
+
 export async function postFleetOpToDiscord(
   deps: FleetOpPostDeps,
   opId: string,
@@ -54,48 +57,21 @@ export async function postFleetOpToDiscord(
     corporationId,
     'fleetOps',
     fleetOpKey(opId),
-    fleetOpMessage(
-      {
-        opId,
-        name: header.name,
-        type: header.type,
-        startsAt: header.startsAt,
-        formUp: header.formUp,
-      },
-      deps.appUrl
-    ),
+    fleetOpMessage(fleetOpFacts(opId, header), deps.appUrl),
     header.takesSignUps ? { components: rsvpComponents(opId) } : {}
   );
 }
 
-export async function corporationOps(
-  db: Firestore,
-  corporationId: number,
-  now: number
-): Promise<StoredFleetOp[]> {
-  const snap = await db
-    .collection(FLEET_OPS_COLLECTION)
-    .where('audienceKey', '==', `corp:${corporationId}`)
-    .where('visibleUntil', '>', now)
-    .get();
-  return snap.docs.map((doc) => doc.data() as StoredFleetOp).filter((op) => op.deletedAt === null);
-}
-
-export const upcomingOps = (ops: readonly StoredFleetOp[], now: number): StoredFleetOp[] =>
-  ops
-    .filter((op) => op.endedAt === null && op.startedAt === null && op.startsAt > now)
-    .sort((a, b) => a.startsAt - b.startsAt);
-
 export async function runFleetOpReminders(
   deps: FleetOpPostDeps
 ): Promise<{ corporations: number; reminded: number }> {
-  let corporations = 0;
   let reminded = 0;
   const now = deps.now();
-  for (const corporationId of await installedCorporationIds(deps.db)) {
-    try {
-      if (!(await readFeedInstall(deps.db, corporationId, 'fleetOps'))) continue;
-      corporations++;
+  const corporations = await forEachFeedCorporation(
+    deps,
+    'fleetOps',
+    'Discord Fleet Op reminder failed for a corporation',
+    async (corporationId) => {
       const due = upcomingOps(await corporationOps(deps.db, corporationId, now), now).filter(
         (op) => op.startsAt <= now + FLEET_START_LEAD_MS && op.discordSkip !== true
       );
@@ -106,25 +82,11 @@ export async function runFleetOpReminders(
           corporationId,
           'fleetOps',
           fleetOpStartKey(op.id),
-          fleetOpStartMessage(
-            {
-              opId: op.id,
-              name: op.name,
-              type: op.type,
-              startsAt: op.startsAt,
-              formUp: op.formUp,
-            },
-            deps.appUrl
-          )
+          fleetOpStartMessage(fleetOpFacts(op.id, op), deps.appUrl)
         );
         if (outcome === 'sent') reminded++;
       }
-    } catch (err) {
-      deps.log('Discord Fleet Op reminder failed for a corporation', {
-        corporationId,
-        error: err instanceof Error ? err.name : 'unknown',
-      });
     }
-  }
+  );
   return { corporations, reminded };
 }

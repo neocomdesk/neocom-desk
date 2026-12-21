@@ -90,7 +90,7 @@ export function fleetOpStartMessage(op: FleetOpFacts, appUrl: string): string {
 export interface DigestFacts {
   linkedMembers: number;
   memberCount: number | null;
-  overdueMiners: number | null;
+  lateTax: { members: number; days: number } | null;
   srp: { pending: number; approved: number } | null;
   fuelStructures: number;
   ops: { count: number; pilots: number };
@@ -99,16 +99,18 @@ export interface DigestFacts {
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
 export function digestMessage(facts: DigestFacts, appUrl: string): string {
-  const { linkedMembers, memberCount, overdueMiners, srp, fuelStructures, ops } = facts;
+  const { linkedMembers, memberCount, lateTax, srp, fuelStructures, ops } = facts;
   const unlinked = memberCount === null ? null : Math.max(0, memberCount - linkedMembers);
   return [
     '**Weekly officer digest**',
     unlinked === null
       ? `Discord: ${plural(linkedMembers, 'corp member has', 'corp members have')} linked a Character.`
       : `Discord: ${plural(unlinked, 'corp member has', 'corp members have')} not linked a Character (${linkedMembers} of ${memberCount} linked).`,
-    ...(overdueMiners === null
+    ...(lateTax === null
       ? []
-      : [`Overdue taxes: ${plural(overdueMiners, 'miner', 'miners')}. ${appUrl}/corp/moons`]),
+      : [
+          `Moon tax: ${plural(lateTax.members, 'corp member owes', 'corp members owe')} tax older than ${lateTax.days} days. ${appUrl}/corp/moons`,
+        ]),
     ...(srp === null
       ? []
       : [

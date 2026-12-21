@@ -12,6 +12,7 @@ import {
 } from './discordMemberCommands.js';
 import { DISCORD_POSTS } from './discordOfficerPost.js';
 import { runWeeklyDigest } from './discordWeeklyDigest.js';
+import { DAY_MS } from './timeConstants.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
 const CORP = 98000001;
@@ -22,7 +23,6 @@ const APP = { id: '1584309525375094886', publicKey: 'k', botToken: 't' };
 const OFFICER_CH = '800000000000000001';
 const OPS_CH = '800000000000000004';
 const MONDAY = Date.parse('2026-12-21T12:00:00Z');
-const DAY = 86_400_000;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 let sent: { path: string; body: Record<string, unknown> }[] = [];
@@ -180,14 +180,14 @@ emulatorSuite('member commands', () => {
       .set({
         structureId: 1,
         moonId: 4,
-        extractionStartTime: iso(MONDAY - DAY),
-        chunkArrivalTime: iso(MONDAY + DAY),
-        naturalDecayTime: iso(MONDAY + DAY + 3 * 3_600_000),
+        extractionStartTime: iso(MONDAY - DAY_MS),
+        chunkArrivalTime: iso(MONDAY + DAY_MS),
+        naturalDecayTime: iso(MONDAY + DAY_MS + 3 * 3_600_000),
       });
     await op('op1');
-    await op('old', { endedAt: MONDAY - DAY, visibleUntil: MONDAY + DAY });
+    await op('old', { endedAt: MONDAY - DAY_MS, visibleUntil: MONDAY + DAY_MS });
     expect(content(await handlers().pops(ask({ name: 'pops' }), APP))).toContain(
-      `<t:${(MONDAY + DAY) / 1000}:F>`
+      `<t:${(MONDAY + DAY_MS) / 1000}:F>`
     );
     const ops = content(await handlers().ops(ask({ name: 'ops' }), APP));
     expect(ops).toContain('/fleets/op1');
@@ -216,6 +216,29 @@ emulatorSuite('RSVP buttons', () => {
     expect((await signup().get()).data()).toMatchObject({ answer: 'maybe', shipTypeId: 587 });
     expect(content(await press('no'))).toBe('Your sign-up is removed.');
     expect((await signup().get()).exists).toBe(false);
+    expect((await db.collection('fleetOps').doc('op1').get()).get('signUpCount')).toBe(0);
+  });
+
+  it('answers for every signed-up Character of the player', async () => {
+    const ALT = 2112000009;
+    await link('corpMember');
+    await db
+      .collection('playerCharacters')
+      .doc(String(PILOT))
+      .set({ characterId: PILOT, playerId: 'p1', ownerHash: 'h', provenAt: 1 });
+    await db
+      .collection('players')
+      .doc('p1')
+      .set({ characterIds: [PILOT, ALT] });
+    await op('op1', { signUpCount: 2 });
+    const entries = db.collection('fleetOps').doc('op1').collection('signups');
+    for (const id of [PILOT, ALT]) {
+      await entries
+        .doc(String(id))
+        .set({ characterId: id, name: 'X', role: 'dps', shipTypeId: 587, answer: 'coming', at: 1 });
+    }
+    expect(content(await press('no'))).toBe('Your sign-up is removed.');
+    expect((await entries.get()).size).toBe(0);
     expect((await db.collection('fleetOps').doc('op1').get()).get('signUpCount')).toBe(0);
   });
 
@@ -257,14 +280,14 @@ emulatorSuite('weekly officer digest', () => {
         feed: 'structures',
         key: 'str-fuelLow-55-1',
         state: 'sent',
-        at: MONDAY - DAY,
+        at: MONDAY - DAY_MS,
       });
     await op('done', {
-      endedAt: MONDAY - DAY,
-      visibleUntil: MONDAY + 29 * DAY,
+      endedAt: MONDAY - DAY_MS,
+      visibleUntil: MONDAY + 29 * DAY_MS,
       attendeeIds: [1, 2, 3],
     });
-    await runWeeklyDigest(deps(MONDAY + DAY));
+    await runWeeklyDigest(deps(MONDAY + DAY_MS));
     expect(sent).toHaveLength(0);
     await runWeeklyDigest(deps());
     await runWeeklyDigest(deps(MONDAY + 3_600_000));
@@ -274,6 +297,21 @@ emulatorSuite('weekly officer digest', () => {
     expect(text).toContain('8 corp members have not linked a Character (2 of 10 linked)');
     expect(text).toContain('Fuel: 1 structure');
     expect(text).toContain('1 op, 3 pilots');
-    expect(text).not.toContain('Overdue taxes');
+    expect(text).not.toContain('Moon tax');
+  });
+
+  it('counts corp members whose unpaid tax is older than the book allows', async () => {
+    await corp().set({ active: true, overdueDays: 14 });
+    const account = (id: string, oldest: string) =>
+      corp()
+        .collection('accounts')
+        .doc(id)
+        .set({ minerId: id, owed: 5e6, paid: 0, days: 2, oldest, at: iso(MONDAY) });
+    await account('solo:1', '2026-11-01');
+    await account('solo:2', '2026-12-20');
+    await runWeeklyDigest(deps());
+    expect(String(sent[0].body.content)).toContain(
+      'Moon tax: 1 corp member owes tax older than 14 days.'
+    );
   });
 });

@@ -97,7 +97,7 @@ describe('digestMessage', () => {
   const facts: DigestFacts = {
     linkedMembers: 12,
     memberCount: 40,
-    overdueMiners: 3,
+    lateTax: { members: 3, days: 14 },
     srp: { pending: 2, approved: 1 },
     fuelStructures: 1,
     ops: { count: 4, pilots: 23 },
@@ -106,7 +106,9 @@ describe('digestMessage', () => {
   it('gives counts and links, never names or amounts', () => {
     const text = digestMessage(facts, URL);
     expect(text).toContain('28 corp members have not linked a Character (12 of 40 linked)');
-    expect(text).toContain(`Overdue taxes: 3 miners. ${URL}/corp/moons`);
+    expect(text).toContain(
+      `Moon tax: 3 corp members owe tax older than 14 days. ${URL}/corp/moons`
+    );
     expect(text).toContain('2 to review, 1 approved and unpaid');
     expect(text).toContain('Fuel: 1 structure reported low or out this week');
     expect(text).toContain('4 ops, 23 pilots');
@@ -114,12 +116,9 @@ describe('digestMessage', () => {
   });
 
   it('leaves out what the corporation does not use', () => {
-    const text = digestMessage(
-      { ...facts, memberCount: null, overdueMiners: null, srp: null },
-      URL
-    );
+    const text = digestMessage({ ...facts, memberCount: null, lateTax: null, srp: null }, URL);
     expect(text).toContain('12 corp members have linked a Character.');
-    expect(text).not.toContain('Overdue taxes');
+    expect(text).not.toContain('Moon tax');
     expect(text).not.toContain('SRP');
   });
 });

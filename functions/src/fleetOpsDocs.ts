@@ -11,6 +11,7 @@ import {
   FLEET_OP_LIMITS,
   FLEET_SIGNUPS_COLLECTION,
   FLEET_WAITLIST_COLLECTION,
+  audienceKeyOf,
   type FleetList,
   type StoredFleetOp,
 } from './fleetOps.js';
@@ -60,6 +61,31 @@ export async function deleteFleetOpsOfAudience(db: Firestore, audienceKey: strin
     .get();
   for (const doc of found.docs) await db.recursiveDelete(doc.ref);
 }
+
+export async function corporationOps(
+  db: Firestore,
+  corporationId: number,
+  now: number
+): Promise<StoredFleetOp[]> {
+  const snap = await db
+    .collection(FLEET_OPS_COLLECTION)
+    .where(
+      'audienceKey',
+      '==',
+      audienceKeyOf({ kind: 'corp', id: String(corporationId), name: '' })
+    )
+    .where('visibleUntil', '>', now)
+    .get();
+  return snap.docs.map((doc) => doc.data() as StoredFleetOp).filter((op) => op.deletedAt === null);
+}
+
+export const opEndedAt = (op: StoredFleetOp, now: number): number | null =>
+  endedAtOf(op, op.lastReadAt, now);
+
+export const upcomingOps = (ops: readonly StoredFleetOp[], now: number): StoredFleetOp[] =>
+  ops
+    .filter((op) => opEndedAt(op, now) === null && op.startedAt === null && op.startsAt > now)
+    .sort((a, b) => a.startsAt - b.startsAt);
 
 export const nextStamp = (now: number, previous: number | undefined) =>
   Math.max(now, (previous ?? 0) + 1);

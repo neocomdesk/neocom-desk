@@ -1,26 +1,25 @@
 import type { Firestore } from 'firebase-admin/firestore';
-import { bookRef, readLiveRunningAccount } from './corpTaxBookStore.js';
-import { dbReader } from './corpTaxBookLateNoticeStore.js';
-import { BOOK_DEFAULTS } from './corpTaxBookEngine.js';
+import { chunk } from './chunk.js';
+import { activeBook, bookRef, liveRunningAccountFor, overdueDaysOf } from './corpTaxBookStore.js';
 import { RUNNING_ACCOUNTS } from './corpTaxBookVersionKeys.js';
-import { corporationOps, type FleetOpPostDeps } from './discordFleetOpPost.js';
+import type { FleetOpPostDeps } from './discordFleetOpPost.js';
 import { linksOfGuild } from './discordInstallStore.js';
 import {
   DISCORD_POSTS,
-  installedCorporationIds,
+  forEachFeedCorporation,
   postOnce,
-  readFeedInstall,
   wasPosted,
 } from './discordOfficerPost.js';
 import { digestKey, digestMessage, type DigestFacts } from './discordPostMessages.js';
 import { esiGet, ESI_BASE } from './esiClient.js';
+import { corporationOps, opEndedAt } from './fleetOpsDocs.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
 import { claimsOf, OPEN_SRP_STATES, srpSettingsRef } from './srpStore.js';
 import { DAY_MS, utcDay } from './timeConstants.js';
 
 export const DIGEST_UTC_DAY = 1;
 const WEEK_MS = 7 * DAY_MS;
-const OVERDUE_ACCOUNTS_READ = 200;
+const ACCOUNT_READS_AT_ONCE = 20;
 const FUEL_KEY = /^str-(fuelLow|fuelOut)-(\d+)-/;
 
 export interface DigestDeps extends FleetOpPostDeps {
@@ -40,35 +39,33 @@ export async function corporationMemberCount(
   return isFiniteNumber(count) && count >= 0 ? count : null;
 }
 
-async function overdueMiners(
+async function lateTax(
   db: Firestore,
   corporationId: number,
   now: number
-): Promise<number | null> {
-  const book = (await bookRef(db, corporationId).get()).data();
-  if (book?.active !== true) return null;
-  const overdueDays = isFiniteNumber(book.overdueDays)
-    ? book.overdueDays
-    : BOOK_DEFAULTS.overdueDays;
-  const dueBy = utcDay(now - overdueDays * DAY_MS);
+): Promise<DigestFacts['lateTax']> {
+  const book = await activeBook(db, corporationId);
+  if (!book) return null;
+  const days = overdueDaysOf(book);
+  const dueBefore = utcDay(now - days * DAY_MS);
   const owing = await bookRef(db, corporationId)
     .collection(RUNNING_ACCOUNTS)
     .where('owed', '>', 0)
-    .limit(OVERDUE_ACCOUNTS_READ)
+    .select()
     .get();
-  const reader = dbReader(db);
-  let overdue = 0;
-  for (const doc of owing.docs) {
-    const live = await readLiveRunningAccount(reader, db, corporationId, book, doc.id);
-    if (live && live.owed > 0 && live.oldest !== null && live.oldest <= dueBy) overdue++;
+  let members = 0;
+  for (const part of chunk(owing.docs, ACCOUNT_READS_AT_ONCE)) {
+    const live = await Promise.all(
+      part.map((doc) => liveRunningAccountFor(db, corporationId, book, doc.id))
+    );
+    members += live.filter(
+      (a) => a && a.owed > 0 && a.oldest !== null && a.oldest < dueBefore
+    ).length;
   }
-  return overdue;
+  return { members, days };
 }
 
-async function openSrp(
-  db: Firestore,
-  corporationId: number
-): Promise<{ pending: number; approved: number } | null> {
+async function openSrp(db: Firestore, corporationId: number): Promise<DigestFacts['srp']> {
   if ((await srpSettingsRef(db, corporationId).get()).get('enabled') !== true) return null;
   const open = await claimsOf(db, corporationId)
     .where('state', 'in', [...OPEN_SRP_STATES])
@@ -94,9 +91,10 @@ async function fuelStructures(db: Firestore, corporationId: number, now: number)
 }
 
 async function weekOps(db: Firestore, corporationId: number, now: number) {
-  const ended = (await corporationOps(db, corporationId, now)).filter(
-    (op) => op.endedAt !== null && op.endedAt >= now - WEEK_MS && op.endedAt <= now
-  );
+  const ended = (await corporationOps(db, corporationId, now)).filter((op) => {
+    const endedAt = opEndedAt(op, now);
+    return endedAt !== null && endedAt >= now - WEEK_MS;
+  });
   const pilots = new Set(ended.flatMap((op) => op.attendeeIds ?? []));
   return { count: ended.length, pilots: pilots.size };
 }
@@ -107,10 +105,10 @@ export async function digestFacts(
   guildId: string
 ): Promise<DigestFacts> {
   const now = deps.now();
-  const [links, memberCount, overdue, srp, fuel, ops] = await Promise.all([
+  const [links, memberCount, late, srp, fuel, ops] = await Promise.all([
     linksOfGuild(deps.db, guildId).where('role', '==', 'corpMember').count().get(),
     corporationMemberCount(corporationId, deps.fetchImpl),
-    overdueMiners(deps.db, corporationId, now),
+    lateTax(deps.db, corporationId, now),
     openSrp(deps.db, corporationId),
     fuelStructures(deps.db, corporationId, now),
     weekOps(deps.db, corporationId, now),
@@ -118,7 +116,7 @@ export async function digestFacts(
   return {
     linkedMembers: links.data().count,
     memberCount,
-    overdueMiners: overdue,
+    lateTax: late,
     srp,
     fuelStructures: fuel,
     ops,
@@ -131,14 +129,13 @@ export async function runWeeklyDigest(
   const now = deps.now();
   if (new Date(now).getUTCDay() !== DIGEST_UTC_DAY) return { corporations: 0, posted: 0 };
   const key = digestKey(weekStartOf(now));
-  let corporations = 0;
   let posted = 0;
-  for (const corporationId of await installedCorporationIds(deps.db)) {
-    try {
-      const target = await readFeedInstall(deps.db, corporationId, 'officer');
-      if (!target) continue;
-      corporations++;
-      if (await wasPosted(deps, corporationId, key)) continue;
+  const corporations = await forEachFeedCorporation(
+    deps,
+    'officer',
+    'Discord weekly digest failed for a corporation',
+    async (corporationId, target) => {
+      if (await wasPosted(deps, corporationId, key)) return;
       const facts = await digestFacts(deps, corporationId, target.install.guildId);
       const outcome = await postOnce(
         deps,
@@ -148,12 +145,7 @@ export async function runWeeklyDigest(
         digestMessage(facts, deps.appUrl)
       );
       if (outcome === 'sent') posted++;
-    } catch (err) {
-      deps.log('Discord weekly digest failed for a corporation', {
-        corporationId,
-        error: err instanceof Error ? err.name : 'unknown',
-      });
     }
-  }
+  );
   return { corporations, posted };
 }

@@ -2,22 +2,21 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
 import { OPS_COMMAND, POPS_COMMAND, SRP_COMMAND, TAX_COMMAND } from './discordCommands.js';
 import { minerIdFor } from './corpTaxBookDonationMatch.js';
-import { dbReader } from './corpTaxBookLateNoticeStore.js';
-import { bookRef, loadReaderMiners, readLiveRunningAccount } from './corpTaxBookStore.js';
+import { activeBook, liveRunningAccountFor, loadReaderMiners } from './corpTaxBookStore.js';
 import type { DiscordApp } from './discordApps.js';
 import type { DiscordInstall } from './discordInstallModel.js';
-import { corporationOps, upcomingOps } from './discordFleetOpPost.js';
 import {
   ephemeralReply,
   type Interaction,
   type InteractionHandler,
   type InteractionResponse,
 } from './discordInteractions.js';
-import { appUrlOf, connected } from './discordLinkInteractions.js';
+import { appUrlOf, BUTTON_LABEL, connected, NOT_CONNECTED } from './discordLinkInteractions.js';
 import { provenGroup, readDiscordLink, type DiscordLink } from './discordLinkStore.js';
 import { cleanName, formatIsk } from './discordOfficerFeed.js';
 import { corporationPops } from './discordPopRun.js';
 import { parseRsvpId, stamp, type RsvpAnswer } from './discordPostMessages.js';
+import { corporationOps, upcomingOps } from './fleetOpsDocs.js';
 import { answerFleetSignUp, type SignUpAnswerOutcome } from './fleetOpsStore.js';
 import { isFiniteNumber } from './guards.js';
 import { claimsOf, OPEN_SRP_STATES } from './srpStore.js';
@@ -39,8 +38,7 @@ interface Asker {
   appUrl: string;
 }
 
-export const NOT_LINKED =
-  'Link your Character first: use the Link your character button pinned in this server.';
+export const NOT_LINKED = `Link your Character first: use the ${BUTTON_LABEL} button pinned in this server.`;
 export const MEMBERS_ONLY = 'Only corporation members can see this.';
 
 async function askerOf(
@@ -52,7 +50,7 @@ async function askerOf(
   const userId = interaction.member?.user?.id;
   if (!guildId || !userId) return ephemeralReply('Use this in the server.');
   const install = await connected(db, guildId, app);
-  if (!install) return ephemeralReply('This server is not connected to Neocom Desk yet.');
+  if (!install) return ephemeralReply(NOT_CONNECTED);
   const link = await readDiscordLink(db, guildId, userId);
   if (!link) return ephemeralReply(NOT_LINKED);
   const characterIds = await provenGroup(db, link.characterId, null);
@@ -61,15 +59,19 @@ async function askerOf(
 
 const isAsker = (value: Asker | InteractionResponse): value is Asker => 'link' in value;
 
+type Audience = 'anyLink' | 'corpMember';
+
 function askerCommand(
   deps: MemberCommandDeps,
-  membersOnly: boolean,
+  audience: Audience,
   answer: (asker: Asker, interaction: Interaction) => Promise<InteractionResponse>
 ): InteractionHandler {
   return async (interaction, app) => {
     const asker = await askerOf(deps.db, interaction, app);
     if (!isAsker(asker)) return asker;
-    if (membersOnly && asker.link.role !== 'corpMember') return ephemeralReply(MEMBERS_ONLY);
+    if (audience === 'corpMember' && asker.link.role !== 'corpMember') {
+      return ephemeralReply(MEMBERS_ONLY);
+    }
     return answer(asker, interaction);
   };
 }
@@ -156,13 +158,12 @@ export function rsvpReply(answer: RsvpAnswer, outcome: SignUpAnswerOutcome, opUr
 
 async function taxStanding(db: Firestore, asker: Asker): Promise<TaxStanding> {
   const corporationId = asker.install.corporationId;
-  const book = (await bookRef(db, corporationId).get()).data();
-  if (book?.active !== true) return { keepsBook: false, owed: 0, oldest: null };
+  const book = await activeBook(db, corporationId);
+  if (!book) return { keepsBook: false, owed: 0, oldest: null };
   const miners = await loadReaderMiners(db, corporationId);
   const minerIds = [...new Set(asker.characterIds.map((id) => minerIdFor(id, miners)))];
-  const reader = dbReader(db);
   const accounts = await Promise.all(
-    minerIds.map((id) => readLiveRunningAccount(reader, db, corporationId, book, id))
+    minerIds.map((id) => liveRunningAccountFor(db, corporationId, book, id))
   );
   let owed = 0;
   let oldest: string | null = null;
@@ -197,13 +198,13 @@ async function openClaims(db: Firestore, asker: Asker): Promise<OpenClaim[]> {
 
 export function memberCommandHandlers(deps: MemberCommandDeps): Record<string, InteractionHandler> {
   return {
-    [TAX_COMMAND]: askerCommand(deps, false, async (asker) =>
+    [TAX_COMMAND]: askerCommand(deps, 'anyLink', async (asker) =>
       ephemeralReply(taxReply(await taxStanding(deps.db, asker), asker.appUrl))
     ),
-    [SRP_COMMAND]: askerCommand(deps, true, async (asker) =>
+    [SRP_COMMAND]: askerCommand(deps, 'corpMember', async (asker) =>
       ephemeralReply(srpReply(await openClaims(deps.db, asker), asker.appUrl))
     ),
-    [POPS_COMMAND]: askerCommand(deps, true, async (asker) => {
+    [POPS_COMMAND]: askerCommand(deps, 'corpMember', async (asker) => {
       const now = deps.now();
       const pops = await corporationPops(
         deps.db,
@@ -214,7 +215,7 @@ export function memberCommandHandlers(deps: MemberCommandDeps): Record<string, I
       const arrivals = pops?.map((x) => Date.parse(x.chunkArrivalTime)) ?? null;
       return ephemeralReply(popsReply(arrivals, asker.appUrl));
     }),
-    [OPS_COMMAND]: askerCommand(deps, true, async (asker) => {
+    [OPS_COMMAND]: askerCommand(deps, 'corpMember', async (asker) => {
       const now = deps.now();
       const ops = upcomingOps(await corporationOps(deps.db, asker.install.corporationId, now), now);
       return ephemeralReply(opsReply(ops, asker.appUrl));
@@ -223,7 +224,7 @@ export function memberCommandHandlers(deps: MemberCommandDeps): Record<string, I
 }
 
 export function rsvpButtonHandler(deps: MemberCommandDeps): InteractionHandler {
-  return askerCommand(deps, false, async (asker, interaction) => {
+  return askerCommand(deps, 'anyLink', async (asker, interaction) => {
     const rsvp = parseRsvpId(interaction.data?.custom_id);
     if (!rsvp) return ephemeralReply('That button is not right.');
     const outcome = await answerFleetSignUp(

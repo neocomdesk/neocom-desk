@@ -206,6 +206,14 @@ export const feederRef = (db: Firestore, collector: number, feeder: number) =>
 const sub = (db: Firestore, corporationId: number, name: string) =>
   bookRef(db, corporationId).collection(name);
 
+export async function activeBook(db: Firestore, corporationId: number): Promise<Data | null> {
+  const book = (await bookRef(db, corporationId).get()).data();
+  return book?.active === true ? book : null;
+}
+
+export const overdueDaysOf = (book: Data): number =>
+  typeof book.overdueDays === 'number' ? book.overdueDays : BOOK_DEFAULTS.overdueDays;
+
 export async function liveOfficerIds(
   deps: Pick<BookDeps, 'db' | 'now'>,
   corporationId: number
@@ -1072,7 +1080,7 @@ async function assertAdjustmentReversible(
 const dayTolerancePctOf = (book: Data): number =>
   typeof book.dayTolerancePct === 'number' ? book.dayTolerancePct : DAY_TOLERANCE_PCT_DEFAULT;
 
-export async function readLiveRunningAccount(
+async function readLiveRunningAccount(
   reader: DocReader,
   db: Firestore,
   corporationId: number,
@@ -1091,6 +1099,13 @@ export async function readLiveRunningAccount(
       )
     : undefined;
 }
+
+export const liveRunningAccountFor = (
+  db: Firestore,
+  corporationId: number,
+  book: Data,
+  minerId: string
+) => readLiveRunningAccount(dbReader(db), db, corporationId, book, minerId);
 
 const liveRunningAccountOf = (c: EditCtx, minerId: string) =>
   readLiveRunningAccount(c.tx, c.deps.db, c.corporationId, c.book, minerId);
