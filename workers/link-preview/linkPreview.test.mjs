@@ -268,6 +268,39 @@ describe('data cards', () => {
     expect(meta(html, 'og:description')).toBe('Tax: Sample Industries, 10%');
   });
 
+  it('names the ores of the latest scan without an ordered query', async () => {
+    const scan = (text, at) => ({
+      fields: { text: { stringValue: text }, createdAt: { timestampValue: at } },
+    });
+    const fetchFn = survey({
+      surveyTax: {},
+      surveyInfo: {},
+      surveyScans: {
+        documents: [
+          scan('', '2026-12-21T11:00:00Z'),
+          scan('Scordite\t5,000\t750 m3\t50 km', '2026-12-21T10:00:00Z'),
+          scan('Veldspar\t12,345\t1,234 m3\t45 km', '2026-12-21T09:00:00Z'),
+        ],
+      },
+    });
+    const html = await (await get('/s/abc234', fetchFn)).text();
+    expect(meta(html, 'og:title')).toBe('Mining survey · Scordite');
+    expect(fetchFn.mock.calls.map(([url]) => String(url)).join()).not.toContain('orderBy');
+  });
+
+  it('describes a survey setup link and its short form', async () => {
+    const search = 'placeId=30002187&payeeId=98000001&rate=10';
+    const fetchFn = stub({
+      'universe/systems/30002187': { name: 'Amarr' },
+      'universe/names': names({ 98000001: 'Sample Industries' }),
+      'documents/shares/abc234': doc({ type: 'survey-start', payload: { search } }),
+    });
+    for (const path of [`/survey?${search}`, '/s/abc234']) {
+      const html = await (await get(path, fetchFn)).text();
+      expect(meta(html, 'og:description')).toBe('System: Amarr\nTax: Sample Industries, 10%');
+    }
+  });
+
   it('describes a fitting from its share code', async () => {
     const encoded = await encodeFittingShare({
       hullTypeId: 621,

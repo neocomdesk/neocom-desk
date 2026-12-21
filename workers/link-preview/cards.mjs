@@ -49,6 +49,10 @@ const PRICE_BATCH = 200;
 const FIRST_PLAYER_CORP = 2_000_000;
 export const CARD_PARAMS = [
   'info',
+  'placeId',
+  'payeeId',
+  'payee',
+  'rate',
   'f',
   'list',
   'hub',
@@ -323,11 +327,12 @@ async function systemName(src, id) {
 }
 
 async function surveyCard(src, shareId, payload) {
-  const [tax, info, scan] = await Promise.all(
-    ['surveyTax', 'surveyInfo', 'surveyScans'].map((sub) =>
-      src.newest(`shares/${shareId}/${sub}`).catch(() => undefined)
-    )
-  );
+  const read = (sub, keep) => src.newest(`shares/${shareId}/${sub}`, keep).catch(() => undefined);
+  const [tax, info, scan] = await Promise.all([
+    read('surveyTax'),
+    read('surveyInfo'),
+    read('surveyScans', (doc) => doc.text),
+  ]);
   const rate = override(tax, payload?.prefill?.tax);
   const placeId = override(info, { locationId: payload?.prefill?.location?.id })?.locationId;
   const system = placeId ? await systemName(src, placeId).catch(() => null) : null;
@@ -341,9 +346,24 @@ async function surveyCard(src, shareId, payload) {
   const ores = topNames(rocks.map((r) => r.ore));
   return card(ores ? `Mining survey \u00b7 ${ores}` : 'Mining survey', [
     system && `System: ${system}`,
-    rate?.name && typeof rate.pct === 'number' && `Tax: ${clip(rate.name, 40)}, ${rate.pct}%`,
+    taxLine(rate?.name, rate?.pct),
     !system && !rate?.name && 'Live ore survey. Open it to see the rocks.',
   ]);
+}
+
+const taxLine = (name, pct) => name && typeof pct === 'number' && `Tax: ${clip(name, 40)}, ${pct}%`;
+
+async function surveyStartCard(src, query) {
+  const placeId = parsePositiveInt(query.get('placeId'));
+  const payeeId = parsePositiveInt(query.get('payeeId'));
+  const rate = query.get('rate')?.trim() ? Number(query.get('rate')) : NaN;
+  const [system, names] = await Promise.all([
+    placeId ? systemName(src, placeId).catch(() => null) : null,
+    src.names([payeeId]).catch(() => new Map()),
+  ]);
+  const tax = rate >= 0 && rate <= 100 && taxLine(names.get(payeeId) ?? query.get('payee'), rate);
+  if (!system && !tax) return null;
+  return card('Start a mining survey', [system && `System: ${system}`, tax]);
 }
 
 async function fleetCard(src, opId) {
@@ -370,6 +390,9 @@ async function shareCard(src, shareId) {
   if (type === 'appraisal') return sharedAppraisalCard(payload);
   if (type === 'dscan') return dscanCard(payload);
   if (type === 'survey') return surveyCard(src, shareId, payload);
+  if (type === 'survey-start') {
+    return surveyStartCard(src, new URLSearchParams(payload?.search ?? ''));
+  }
   if (type === 'fitting') {
     const fit = parseFittingSharePayload(payload);
     return fit ? fittingCard(src, fit.code) : null;
@@ -449,6 +472,8 @@ export function dataCard(url, src, now) {
   const q = url.searchParams;
   const killmail = KILLMAIL.exec(q.get('info') ?? '');
   if (killmail) return () => killmailCard(src, killmail[1], killmail[2]);
+
+  if (path === '/survey' && q.size > 0) return () => surveyStartCard(src, q);
 
   const fleet = FLEET_PATH.exec(path);
   if (fleet) return () => fleetCard(src, fleet[1]);

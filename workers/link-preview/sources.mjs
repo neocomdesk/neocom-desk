@@ -75,10 +75,10 @@ export function sources(fetchFn) {
     async doc(path) {
       return decode({ mapValue: await json(`${FIRESTORE}/${path}`) });
     },
-    async newest(path) {
-      const body = await json(`${FIRESTORE}/${path}?pageSize=1&orderBy=createdAt%20desc`);
-      const first = body.documents?.[0];
-      return first ? decode({ mapValue: first }) : null;
+    async newest(path, keep = () => true) {
+      const body = await json(`${FIRESTORE}/${path}?pageSize=300`);
+      const docs = (body.documents ?? []).map((doc) => decode({ mapValue: doc })).filter(keep);
+      return docs.sort((a, b) => b.createdAt - a.createdAt)[0] ?? null;
     },
     async fleetOp(opId) {
       const body = await post(FLEET_CALL, {
