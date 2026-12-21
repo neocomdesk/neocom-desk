@@ -309,6 +309,25 @@ describe('PermissionsPanel — the Corporation row', () => {
     expect(within(corpRow).queryByText(/Hangar Take 1/)).not.toBeInTheDocument();
     await userEvent.click(within(corpRow).getByRole('button', { name: 'and 2 more' }));
     expect(within(corpRow).getByText(/Hangar Take 1, Hangar Take 2/)).toBeVisible();
+    await userEvent.click(within(corpRow).getByRole('button', { name: 'show fewer' }));
+    expect(within(corpRow).queryByText(/Hangar Take 1/)).not.toBeInTheDocument();
+  });
+
+  it('folds to the first four roles when none is a headline role', async () => {
+    mockedGrantedScopes.mockReturnValue(ALL_CORP_SCOPES);
+    mockedLoadRoles.mockResolvedValue(
+      rolesResolvingTo([
+        'Hangar_Take_1',
+        'Hangar_Take_2',
+        'Hangar_Take_3',
+        'Hangar_Take_4',
+        'Trader',
+      ])
+    );
+    renderPanel();
+    const corpRow = row('Corporation');
+    expect(await within(corpRow).findByRole('button', { name: 'and 1 more' })).toBeVisible();
+    expect(within(corpRow).queryByText(/Trader/)).not.toBeInTheDocument();
   });
 
   it('roles-without-grant: names the roles held and offers Grant', async () => {

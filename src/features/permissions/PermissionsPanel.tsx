@@ -35,27 +35,29 @@ const HEADLINE_ROLES = ['Director', 'Accountant', 'Station_Manager', 'Factory_Ma
 function RolesNote({ roles }: { roles: readonly string[] }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const headline = HEADLINE_ROLES.filter((role) => roles.includes(role));
-  const rest = roles.filter((role) => !headline.includes(role));
-  const shown = open || headline.length === 0 ? roles : headline;
-  const hidden = open || headline.length === 0 ? 0 : rest.length;
+  const held = HEADLINE_ROLES.filter((role) => roles.includes(role));
+  const lead = held.length > 0 ? held : roles.slice(0, HEADLINE_ROLES.length);
+  const rest = roles.filter((role) => !lead.includes(role));
+  const shown = open ? [...lead, ...rest] : lead;
   return (
-    <div className="text-text-dim">
+    <>
       {t('settings.permissions.corpRoles', { roles: shown.map(corpRoleLabel).join(', ') })}
-      {hidden > 0 && (
+      {rest.length > 0 && (
         <>
           {' '}
           <button
             type="button"
             aria-expanded={open}
             className={cx(plainTextActionClassName(), gripHitAreaClassName)}
-            onClick={() => setOpen(true)}
+            onClick={() => setOpen((value) => !value)}
           >
-            {t('settings.permissions.corpRolesMore', { count: hidden })}
+            {open
+              ? t('settings.permissions.corpRolesFewer')
+              : t('settings.permissions.corpRolesMore', { count: rest.length })}
           </button>
         </>
       )}
-    </div>
+    </>
   );
 }
 
@@ -103,9 +105,7 @@ export function PermissionsPanel() {
   }
 
   function corpNote() {
-    if (corp.state === 'not-granted') {
-      return <div className="text-text-dim">{t('settings.permissions.corpRolesUnknown')}</div>;
-    }
+    if (corp.state === 'not-granted') return t('settings.permissions.corpRolesUnknown');
     if (corp.roles.length === 0) return null;
     return <RolesNote roles={corp.roles} />;
   }
@@ -155,7 +155,7 @@ export function PermissionsPanel() {
             )}
           </div>
           <div className="text-text-dim">{t(PERMISSIONS[group].captionKey)}</div>
-          {note}
+          {note && <div className="text-text-dim">{note}</div>}
           {marks.dismissed.includes(group) && (
             <div className="text-text-dim">
               {t('settings.permissions.notAsked')}{' '}
