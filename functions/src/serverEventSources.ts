@@ -3,6 +3,7 @@ import { isRecord } from './guards.js';
 import { chunk } from './chunk.js';
 
 const FUZZWORK_AGGREGATES = 'https://market.fuzzwork.co.uk/aggregates/';
+export const JITA_STATION_ID = 60003760;
 const FUZZWORK_MAX_TYPES = 200;
 const TIMEOUT_MS = 15_000;
 

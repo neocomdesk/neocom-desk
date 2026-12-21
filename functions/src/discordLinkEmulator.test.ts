@@ -184,6 +184,14 @@ emulatorSuite('Discord Link (emulator)', () => {
       .set({ id: 'p1', characterIds: [MAIN, ALT], uids: [], updatedAt: 'x' });
   });
 
+  it('tells a member who is already linked how to change or unlink', async () => {
+    await seed();
+    await link(ALT, await tokenFor());
+    const res = await linkButtonHandler(deps())(press(), APP);
+    expect(String(res.data?.content)).toContain('You are linked');
+    expect(String(res.data?.content)).toContain(`${APP.appUrl}/settings/characters`);
+  });
+
   it('answers the button with a short-lived link only in a connected server', async () => {
     const away = await linkButtonHandler(deps())(press(), APP);
     expect(away.data).toMatchObject({ flags: 64 });

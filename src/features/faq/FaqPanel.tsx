@@ -1,3 +1,4 @@
+import { DiscordCommandList } from '@/features/discord/DiscordCommandList';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
@@ -31,6 +32,12 @@ import {
 } from './whatWeStore';
 
 const LINK = inlineLinkClassName;
+const DISCORD_SECTIONS = [
+  { titleKey: 'settings.faq.a.discord.linkTitle', bodyKey: 'settings.faq.a.discord.link' },
+  { titleKey: 'settings.faq.a.discord.changeTitle', bodyKey: 'settings.faq.a.discord.change' },
+  { titleKey: 'settings.faq.a.discord.unlinkTitle', bodyKey: 'settings.faq.a.discord.unlink' },
+] as const;
+
 const TRAIN_SKILLS_PATHS = [
   'settings.faq.a.trainSkillsQueue',
   'settings.faq.a.trainSkillsCertified',
@@ -330,6 +337,34 @@ export function FaqPanel() {
       id: 'communities',
       questionKey: 'settings.faq.q.communities',
       answer: <p>{t('settings.faq.a.communities')}</p>,
+    },
+    {
+      id: 'discord',
+      questionKey: 'settings.faq.q.discord',
+      answer: (
+        <>
+          {DISCORD_SECTIONS.map(({ titleKey, bodyKey }) => (
+            <div key={titleKey}>
+              <p className="font-semibold text-text">{t(titleKey)}</p>
+              <p>
+                <Trans
+                  i18nKey={bodyKey}
+                  components={{
+                    b: <strong />,
+                    link: <Link to={tabPath(SETTINGS_TABS, 'characters')} className={LINK} />,
+                  }}
+                />
+              </p>
+            </div>
+          ))}
+          <div>
+            <p className="mb-2 font-semibold text-text">
+              {t('settings.faq.a.discord.commandsTitle')}
+            </p>
+            <DiscordCommandList />
+          </div>
+        </>
+      ),
     },
   ];
 

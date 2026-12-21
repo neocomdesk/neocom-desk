@@ -1,4 +1,4 @@
-import { cleanName, stamp } from './discordFormat.js';
+import { cleanName, formatIsk, stamp } from './discordFormat.js';
 
 const MAX_ORES = 8;
 
@@ -20,15 +20,19 @@ const OP_ID = /^[A-Za-z0-9-]{1,64}$/;
 export interface PopFacts {
   moon: string;
   autoFractureAt: number;
-  ore: readonly string[] | null;
+  ore: { names: readonly string[]; valueIsk: number | null } | null;
 }
 
 export function popMessage(pop: PopFacts, appUrl: string): string {
   const lines = [
     `Moon pop: ${cleanName(pop.moon) || 'a moon'} is ready to fracture.${Number.isFinite(pop.autoFractureAt) ? ` It breaks up by itself ${stamp(pop.autoFractureAt, 'R')}.` : ''}`,
   ];
-  const ore = (pop.ore ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
-  if (ore.length > 0) lines.push(`Ore: ${ore.join(', ')}`);
+  const ore = (pop.ore?.names ?? []).map(cleanName).filter(Boolean).slice(0, MAX_ORES);
+  if (ore.length > 0) {
+    lines.push(`Ore: ${ore.join(', ')}`);
+    const value = pop.ore?.valueIsk ?? null;
+    if (value !== null) lines.push(`Estimated ore value: ${formatIsk(value)} (Jita sell)`);
+  }
   lines.push(`Schedule: ${appUrl}/corp/moons`);
   return lines.join('\n');
 }

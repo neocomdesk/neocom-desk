@@ -1,3 +1,4 @@
+import { JITA_STATION_ID } from './serverEventSources.js';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ESI_BASE, ESI_USER_AGENT, esiGet } from './esiClient.js';
 import { throwForEsi } from './esiThrow.js';
@@ -8,7 +9,6 @@ import { sdeRecord } from './sdeApi.js';
 
 const ZKILL_API = 'https://zkillboard.com/api/killID';
 const FUZZWORK_AGGREGATES = 'https://market.fuzzwork.co.uk/aggregates/';
-export const JITA_STATION_ID = 60003760;
 const FUZZWORK_BATCH = 200;
 const MAX_APPRAISAL_TYPES = 1000;
 

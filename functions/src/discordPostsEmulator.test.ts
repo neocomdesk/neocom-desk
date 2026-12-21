@@ -30,8 +30,13 @@ const deps = (): DiscordFeedDeps => ({
   },
 });
 
+const JITA_SELL = 500;
+
 const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
+  if (u.includes('fuzzwork')) {
+    return Response.json({ '45490': { sell: { min: JITA_SELL, orderCount: 3 } } });
+  }
   if (u.endsWith('/latest/')) return Response.json({ release: 'r1' });
   if (u.includes('/mapMoons/')) {
     return Response.json({ solarSystemID: 30001, celestialIndex: 4, orbitIndex: 2 });
@@ -106,12 +111,25 @@ emulatorSuite('moon pop posts', () => {
     expect(sent[0].content).not.toMatch(/ISK|9000000000/i);
   });
 
-  it('lists ore names when the Install turns popOre on', async () => {
+  it('lists ore names and their Jita value when the Install turns popOre on', async () => {
     await install(true, { pops: POPS_CH });
     await extraction('x1');
     await runPopPosts(popDeps());
     expect(sent[0].content).toContain('Ore: Bitumens');
-    expect(sent[0].content).not.toMatch(/ISK|9000000000/i);
+    expect(sent[0].content).toContain('Estimated ore value: 500K ISK (Jita sell)');
+  });
+
+  it('leaves the value out, rather than understating it, when one ore has no price', async () => {
+    await install(true, { pops: POPS_CH });
+    await extraction('x1', {
+      oreLines: [
+        { typeId: 45490, quantity: 1000 },
+        { typeId: 45491, quantity: 1000 },
+      ],
+    });
+    await runPopPosts(popDeps());
+    expect(sent[0].content).toContain('Ore: Bitumens');
+    expect(sent[0].content).not.toMatch(/ISK/);
   });
 
   it('skips pops not yet ready, long past, cancelled or owned by another corporation', async () => {

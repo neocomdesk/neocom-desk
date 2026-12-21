@@ -3,13 +3,14 @@ import { EXTRACTIONS } from './corpTaxBook.js';
 import { activeBook, bookRef } from './corpTaxBookStore.js';
 import { forEachInstall, type FeedTarget } from './discordInstallStore.js';
 import { moonName as celestialMoonName } from './celestialNames.js';
-import { popKey, popMessage } from './discordPostMessages.js';
+import { popKey, popMessage, type PopFacts } from './discordPostMessages.js';
 import { postOnce, wasPosted, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { esiNames } from './esiNames.js';
 import { isFiniteNumber } from './guards.js';
 import { sdeRecord } from './sdeApi.js';
-import type { PopExtraction } from './sharedPops.js';
+import type { OreLine, PopExtraction } from './sharedPops.js';
 import { extractionOf } from './sharedPopsStore.js';
+import { fetchFuzzworkPrices, JITA_STATION_ID } from './serverEventSources.js';
 import { DAY_MS } from './timeConstants.js';
 
 export const POP_POST_WINDOW_MS = DAY_MS;
@@ -32,6 +33,41 @@ async function moonName(moonId: number, fetchImpl: typeof fetch): Promise<string
   }
   const system = (await esiNames([moon.solarSystemID], fetchImpl)).get(moon.solarSystemID);
   return system ? celestialMoonName(system, moon.celestialIndex, moon.orbitIndex) : null;
+}
+
+async function jitaSellValue(
+  lines: readonly OreLine[],
+  fetchImpl: typeof fetch
+): Promise<number | null> {
+  if (lines.length === 0) return null;
+  const prices = await fetchFuzzworkPrices(
+    JITA_STATION_ID,
+    lines.map((l) => l.typeId),
+    fetchImpl
+  );
+  let total = 0;
+  for (const line of lines) {
+    const price = prices?.get(line.typeId);
+    if (price === undefined || price === null) return null;
+    total += line.quantity * price;
+  }
+  return total;
+}
+
+async function popOreFacts(
+  oreLines: readonly OreLine[],
+  fetchImpl: typeof fetch
+): Promise<PopFacts['ore']> {
+  if (oreLines.length === 0) return null;
+  const listed = [...oreLines].sort((a, b) => b.quantity - a.quantity).slice(0, ORE_LISTED);
+  const [found, valueIsk] = await Promise.all([
+    esiNames(
+      listed.map((l) => l.typeId),
+      fetchImpl
+    ),
+    jitaSellValue(oreLines, fetchImpl),
+  ]);
+  return { names: listed.flatMap((l) => found.get(l.typeId) ?? []), valueIsk };
 }
 
 export async function corporationPops(
@@ -68,21 +104,7 @@ async function postCorporationPops(
     const moon = await moonName(x.moonId, fetchImpl);
     if (moon === null) continue;
     posted++;
-    const lines = install.features.popOre
-      ? [...(x.oreLines ?? [])].sort((a, b) => b.quantity - a.quantity).slice(0, ORE_LISTED)
-      : [];
-    const names = lines.length
-      ? await esiNames(
-          lines.map((l) => l.typeId),
-          fetchImpl
-        )
-      : null;
-    const ore = names
-      ? lines.flatMap((l) => {
-          const name = names.get(l.typeId);
-          return name ? [name] : [];
-        })
-      : null;
+    const ore = install.features.popOre ? await popOreFacts(x.oreLines ?? [], fetchImpl) : null;
     const content = popMessage(
       {
         moon,

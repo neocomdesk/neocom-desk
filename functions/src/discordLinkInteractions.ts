@@ -1,4 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore';
+import { readDiscordLink } from './discordLinkStore.js';
 import { appUrlOf, type DiscordApp } from './discordApps.js';
 import { canManageGuild, installOfGuild } from './discordInstallStore.js';
 import { deferReply, ephemeralReply, type InteractionHandler } from './discordInteractions.js';
@@ -38,8 +39,11 @@ export function linkButtonHandler(deps: {
       expiresAt: deps.now() + DISCORD_LINK_TTL_MS,
     };
     const url = linkUrl(app, signDiscordLinkToken(deps.linkKey(), payload));
+    const linked = await readDiscordLink(deps.db, guildId, user.id);
     return ephemeralReply(
-      'Open this link and log in with EVE to pick your Character. It works for 15 minutes.',
+      linked
+        ? `You are linked. To change your Character, open this link and log in with EVE. It works for 15 minutes. To unlink, open ${appUrlOf(app)}/settings/characters`
+        : 'Open this link and log in with EVE to pick your Character. It works for 15 minutes.',
       { components: [{ type: 1, components: [{ type: 2, style: 5, label: BUTTON_LABEL, url }] }] }
     );
   };
@@ -61,7 +65,7 @@ export function postLinkButtonHandler(
         deps,
         app,
         channelId,
-        'Link your EVE Character to get your corporation role and your Character name here.',
+        'Link, manage or unlink your EVE Character.',
         {
           components: [
             {

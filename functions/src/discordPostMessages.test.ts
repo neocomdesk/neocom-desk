@@ -22,13 +22,16 @@ describe('popMessage', () => {
     expect(text).not.toContain('Ore:');
   });
 
-  it('lists ore names only when given, and never shows ISK', () => {
-    const text = popMessage(
-      { moon: 'M', autoFractureAt: DECAY, ore: ['Bitumens', 'Coesite'] },
-      URL
-    );
+  it('lists ore names and their value only when given', () => {
+    const facts = (valueIsk: number | null) => ({
+      moon: 'M',
+      autoFractureAt: DECAY,
+      ore: { names: ['Bitumens', 'Coesite'], valueIsk },
+    });
+    const text = popMessage(facts(1_234_000_000), URL);
     expect(text).toContain('Ore: Bitumens, Coesite');
-    expect(text).not.toMatch(/ISK/i);
+    expect(text).toContain('Estimated ore value: 1.23B ISK (Jita sell)');
+    expect(popMessage(facts(null), URL)).not.toMatch(/ISK/);
   });
 
   it('defuses mentions and markdown in names', () => {
