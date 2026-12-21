@@ -3,8 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Trans, useTranslation } from 'react-i18next';
 import { Button, Checkbox, Disclosure, InfoTooltip, NeedsConnection, Panel } from '@/components/ui';
-import { gripHitAreaClassName, touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
-import { cx } from '@/lib/cx';
+import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import { plainTextActionClassName } from '@/components/ui/plainTextActionClassName';
 import { beginEveLogin } from '@/app/loginFlow';
 import { useGrantedScopes } from '@/app/useGrantedScopes';
@@ -13,7 +12,6 @@ import { isPermissionGranted } from '@/esi/scopes';
 import { AUTHORIZED_APPS_URL } from '@/lib/links';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
-import { corpRoleLabel } from '@/features/corp/roles';
 import { SettingsHint } from '@/features/settings/settingsFields';
 import { usePhoneFold } from '@/features/settings/usePhoneFold';
 import { usePermissionMarkDismissals } from './permissionMarkDismissals';
@@ -29,37 +27,6 @@ const UNLOCKS_TOOLTIP: Partial<Record<ScopeGroup, string>> = {
   militaryCampaigns: 'settings.permissions.unlocks.militaryCampaigns',
   factionWarfare: 'settings.permissions.unlocks.factionWarfare',
 };
-
-const HEADLINE_ROLES = ['Director', 'Accountant', 'Station_Manager', 'Factory_Manager'];
-
-function RolesNote({ roles }: { roles: readonly string[] }) {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const held = HEADLINE_ROLES.filter((role) => roles.includes(role));
-  const lead = held.length > 0 ? held : roles.slice(0, HEADLINE_ROLES.length);
-  const rest = roles.filter((role) => !lead.includes(role));
-  const shown = open ? [...lead, ...rest] : lead;
-  return (
-    <>
-      {t('settings.permissions.corpRoles', { roles: shown.map(corpRoleLabel).join(', ') })}
-      {rest.length > 0 && (
-        <>
-          {' '}
-          <button
-            type="button"
-            aria-expanded={open}
-            className={cx(plainTextActionClassName(), gripHitAreaClassName)}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open
-              ? t('settings.permissions.corpRolesFewer')
-              : t('settings.permissions.corpRolesMore', { count: rest.length })}
-          </button>
-        </>
-      )}
-    </>
-  );
-}
 
 function useFlaggedGroups(): ReadonlySet<ScopeGroup> {
   const [params] = useSearchParams();
@@ -104,10 +71,8 @@ export function PermissionsPanel() {
     return isPermissionGranted(group, granted) ? 'granted' : 'missing';
   }
 
-  function corpNote() {
-    if (corp.state === 'not-granted') return t('settings.permissions.corpRolesUnknown');
-    if (corp.roles.length === 0) return null;
-    return <RolesNote roles={corp.roles} />;
+  function corpNote(): string | null {
+    return corp.state === 'not-granted' ? t('settings.permissions.corpRolesUnknown') : null;
   }
 
   const missing = SCOPE_GROUPS.filter((group) => statusOf(group) === 'missing');

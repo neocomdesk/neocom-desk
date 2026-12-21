@@ -357,14 +357,6 @@ export function InteractionGrammar() {
             </button>
           </span>
         </Cue>
-        <Cue rule={k('rules.foldedList')} note={k('notes.foldedList')}>
-          <span>
-            {k('samples.foldedList')}{' '}
-            <button type="button" className={plainTextActionClassName()}>
-              {k('samples.foldedMore')}
-            </button>
-          </span>
-        </Cue>
         <Cue rule={k('rules.externalLink')}>
           <ExternalLink href="https://zkillboard.com">zKillboard</ExternalLink>
           <ExternalLink href="https://evewho.com" variant="quiet">
