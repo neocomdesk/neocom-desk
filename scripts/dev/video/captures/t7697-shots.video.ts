@@ -56,6 +56,10 @@ for (const [state, signedIn] of [
     test(`${state} ${lang} desktop`, async ({ page }) => {
       await open(page, DESKTOP, lang, signedIn);
       await shot(page, `${state}-${lang}-1440`);
+      await page.screenshot({
+        path: `${OUT}/${state}-${lang}-rail.png`,
+        clip: { x: 0, y: 0, width: 240, height: 900 },
+      });
     });
     test(`${state} ${lang} phone`, async ({ page }) => {
       await open(page, PHONE, lang, signedIn);
@@ -72,5 +76,18 @@ for (const lang of ['de', 'ru']) {
   test(`laptop ${lang}`, async ({ page }) => {
     await open(page, { width: 1024, height: 800 }, lang, false);
     await shot(page, `visitor-${lang}-1024`);
+  });
+}
+
+for (const [state, signedIn] of [
+  ['visitor', false],
+  ['scope', true],
+] as const) {
+  test(`${state} customize`, async ({ page }) => {
+    await open(page, PHONE, 'en', signedIn);
+    await page.locator('nav').last().getByRole('button').last().click();
+    await page.getByRole('button', { name: 'Hide or color pages' }).click();
+    await page.waitForTimeout(900);
+    await shot(page, `${state}-en-390-customize`);
   });
 }
