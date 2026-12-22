@@ -25138,7 +25138,7 @@
       "copied": "Discord 通知已复制"
     },
     "readiness": {
-      "column": "舰船",
+      "column": "就绪状态",
       "state": {
         "ready": "已就绪",
         "notReady": "未就绪",

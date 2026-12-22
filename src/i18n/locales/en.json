@@ -26379,7 +26379,7 @@
       "copied": "Discord ping copied"
     },
     "readiness": {
-      "column": "Ship",
+      "column": "Readiness",
       "state": {
         "ready": "Ready",
         "notReady": "Not ready",

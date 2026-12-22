@@ -28852,7 +28852,7 @@
       "copied": "Пинг для Discord скопирован"
     },
     "readiness": {
-      "column": "Корабль",
+      "column": "Готовность",
       "state": {
         "ready": "Готов",
         "notReady": "Не готов",

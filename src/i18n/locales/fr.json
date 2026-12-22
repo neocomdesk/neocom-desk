@@ -27614,7 +27614,7 @@
       "copied": "Ping Discord copié"
     },
     "readiness": {
-      "column": "Vaisseau",
+      "column": "Préparation",
       "state": {
         "ready": "Prêt",
         "notReady": "Pas prêt",

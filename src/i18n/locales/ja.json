@@ -25138,7 +25138,7 @@
       "copied": "Discordのピングをコピーしました"
     },
     "readiness": {
-      "column": "艦船",
+      "column": "準備状況",
       "state": {
         "ready": "準備完了",
         "notReady": "未準備",

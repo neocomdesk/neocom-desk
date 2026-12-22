@@ -26376,7 +26376,7 @@
       "copied": "Discord-Ping kopiert"
     },
     "readiness": {
-      "column": "Schiff",
+      "column": "Bereitschaft",
       "state": {
         "ready": "Bereit",
         "notReady": "Nicht bereit",

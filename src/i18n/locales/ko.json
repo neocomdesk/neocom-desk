@@ -25138,7 +25138,7 @@
       "copied": "Discord 핑을 복사했어요"
     },
     "readiness": {
-      "column": "함선",
+      "column": "준비 상태",
       "state": {
         "ready": "준비 완료",
         "notReady": "준비 안 됨",

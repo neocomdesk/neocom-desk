@@ -27614,7 +27614,7 @@
       "copied": "Aviso de Discord copiado"
     },
     "readiness": {
-      "column": "Nave",
+      "column": "Preparación",
       "state": {
         "ready": "Lista",
         "notReady": "No lista",
