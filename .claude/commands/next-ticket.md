@@ -131,22 +131,6 @@ pick one and say why in the PR. What changes:
   data use the emulators as in `.claude/skills/manual-testing/SKILL.md`. Missing
   mock data goes in the scene, never in app code. Open every PNG: a spinner, a
   blank page or "Something went wrong" is a failed capture.
-- **English only, unless the ticket is about other languages.** Never capture or
-  review other languages for any other ticket, even one that adds or changes
-  strings. When the ticket fixes text or layout in other languages, also check
-  just those, at both widths: reach the state in English, then call
-  ``shootAllLanguages(page, `${OUT}/<state>-<width>`, { languages: ['de'] })``
-  (`scripts/dev/video/kit/languageShots.ts`; `fullPage` and `target` work as in
-  `page.screenshot`). Open each PNG on its own at full size.
-- **Translation check (every diff that adds, changes or removes a UI string,
-  held or not; no screenshots).** CI does not fail on a missing translation, so
-  spawn one read-only sub-agent with `git diff origin/develop...HEAD --
-src/i18n/locales` and the changed UI files. For every new or reworded `en` key
-  it checks each other locale file: the key is there (all plural forms), it is
-  translated rather than left in English, it says what `en` says where it is
-  used, its `{{placeholders}}` match and it uses that file's existing terms. A
-  removed or renamed key is gone from every file. EVE names may stay English.
-  Fix every finding before the PR.
 - **UI/UX review, then revise (mandatory, looped).** This is the pass that
   replaces the "second round to fix the mess" after a UI ticket lands. Spawn one
   read-only reviewer sub-agent with the screenshot paths, the list of changed
@@ -191,6 +175,31 @@ src/i18n/locales` and the changed UI files. For every new or reworded `en` key
   the selector would pick it up again, so also swap `ready-for-agent` for
   `ready-for-human` (the PR is now waiting on a human). A human merges the PR
   and closes the issue.
+
+## Languages
+
+Screenshots and UI review are English only. Never screenshot or visually review
+another language unless the ticket is about other languages, even when it adds or
+changes strings.
+
+**Translation check** (every diff that adds, changes or removes a UI string,
+held or not). CI does not fail on a missing translation, so spawn one sub-agent,
+told it is read-only and runs no tests or scripts, with
+`git diff origin/develop...HEAD -- src/i18n/locales` and the changed UI files.
+For every key added or reworded in any locale file it checks every locale: the
+key is there (all plural forms), translated rather than left in English, saying
+what `en` says where it is used, with matching `{{placeholders}}` and that file's
+existing terms. A removed or renamed key is gone from every file, and no new
+user-visible text bypasses `t()`. EVE names may stay English. Fix every finding,
+and run it again if a later fix changes strings.
+
+**A ticket about other languages** (held or not) also screenshots just those, at
+1440 and 390: reach the state in English, then call
+``shootAllLanguages(page, `${OUT}/<state>-<width>`, { languages: ['de'] })``
+(`scripts/dev/video/kit/languageShots.ts`; `fullPage` and `target` work as in
+`page.screenshot`). Open each PNG on its own at full size and check for clipped or
+overlapping labels, awkward wraps, columns pushed out of line and untranslated
+text. Empty boxes instead of characters is a failed capture.
 
 ## Never wait for a human
 
@@ -383,8 +392,8 @@ isn't from a ticket, `/do-it` is the equivalent of steps 5-7.
 If the diff adds or changes visible UI, step 5 is not finished at the commit:
 run the screenshot capture and the looped UI/UX review from "Hold for review"
 now, fix what it finds, and only then go on to step 6. Do not open the PR and
-leave UI problems for a follow-up. If the diff touches a UI string, the
-"Translation check" there runs too.
+leave UI problems for a follow-up. If the diff touches a UI string or the ticket
+is about other languages, follow "Languages" too.
 
 ## 6. Sync with main
 
