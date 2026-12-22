@@ -6007,7 +6007,8 @@
           "shortest": "Shortest queue",
           "queueEnds": "Queue ends in {{duration}}",
           "idleCount_one": "{{count}} Character not training",
-          "idleCount_other": "{{count}} Characters not training"
+          "idleCount_other": "{{count}} Characters not training",
+          "queuePaused": "Queue is paused"
         }
       },
       "sp": {
@@ -6332,11 +6333,11 @@
           "none": "No storage"
         },
         "smart": {
-          "full": "{{percent}}% full",
+          "full": "Storage {{percent}}%",
           "first": "First to stop",
           "allRunning_one": "{{count}} colony, running",
           "allRunning_other": "All {{count}} colonies running",
-          "legend": "Ring: time left in the extractor program. Full: how much storage is used."
+          "legend": "Ring: time left in the extractor program."
         }
       },
       "militaryCampaigns": {

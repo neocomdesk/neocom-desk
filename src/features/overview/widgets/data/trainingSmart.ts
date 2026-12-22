@@ -1,16 +1,17 @@
 import { spanProgress } from '@/engine/timeline';
 import { formatCountdown } from '@/lib/duration';
 import type { Translate } from '@/lib/translate';
-import { notTrainingTone, queueEndText, type QueueFacts } from './trainingCharts';
+import { activeSpan, notTrainingTone, queueEndText, type QueueFacts } from './trainingCharts';
+import { UNKNOWN } from './builderKit';
 import type { SmartItem, SmartModel } from './types';
 
 const W = 'overview.widgets.training';
 const S = `${W}.smart`;
 
-const activeSpan = (facts: QueueFacts) =>
-  facts.active === null ? undefined : facts.spans.find((span) => span.atMs === facts.activeFinish);
-
 const leftText = (atMs: number, now: number) => formatCountdown(Math.max(0, atMs - now) / 1000);
+
+const idleReason = (t: Translate, facts: QueueFacts) =>
+  t(facts.paused ? `${S}.queuePaused` : `${S}.queueEmpty`);
 
 function pilotItem(t: Translate, facts: QueueFacts, now: number, alert: boolean): SmartItem {
   const picture = { kind: 'pilot' as const, characterId: Number(facts.key) };
@@ -18,7 +19,7 @@ function pilotItem(t: Translate, facts: QueueFacts, now: number, alert: boolean)
   if (facts.state === 'unknown')
     return { ...base, value: t(`${S}.signIn`), detail: t(`${S}.queueUnknown`) };
   if (facts.state === 'notTraining')
-    return { ...base, value: t(`${W}.notTraining`), detail: t(`${S}.queueEmpty`) };
+    return { ...base, value: t(`${W}.notTraining`), detail: idleReason(t, facts) };
   const span = activeSpan(facts);
   const then = facts.spans.filter((s) => span !== undefined && s.atMs > span.atMs);
   return {
@@ -101,12 +102,13 @@ export function queueSmart(
       }
     : undefined;
   if (facts.active === null) {
+    const unknown = facts.state === 'unknown';
     return {
       layout: 'rows',
       lead: {
         pictures: characterId === null ? [] : [{ kind: 'pilot', characterId }],
-        name: t(`${S}.queueEmpty`),
-        state: t(`${W}.notTraining`),
+        name: unknown ? t(`${S}.queueUnknown`) : idleReason(t, facts),
+        state: unknown ? UNKNOWN : t(`${W}.notTraining`),
         tone: notTrainingTone(facts, alert),
       },
       sections: [],
@@ -114,11 +116,11 @@ export function queueSmart(
     };
   }
   const span = activeSpan(facts);
-  const typeOf = (key: string) => Number(key.split(':')[1]);
   const live = facts.spans.filter((s) => s.atMs > now);
   const items = live.map((s): SmartItem => ({
     key: s.key,
-    picture: { kind: 'item', typeId: typeOf(s.key) },
+    picture: { kind: 'item', typeId: s.skillId },
+    info: { typeId: s.skillId },
     name: s.label,
     detail: t(s === span ? `${W}.now` : `${W}.next`),
     value: leftText(s.atMs, now),

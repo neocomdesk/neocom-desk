@@ -68,6 +68,13 @@ const boardOf = (colonies: BoardColony[]): PlanetaryBoardData => ({
 });
 
 const DATA = boardOf(COLONIES);
+const ALL_PILOTS = boardOf(
+  COLONIES.map((c, i) => ({
+    ...c,
+    ownerId: i % 2 === 0 ? 91 : 92,
+    ownerName: i % 2 === 0 ? 'Kestrel Vane' : 'Mira Halcyon',
+  }))
+);
 const BEFORE_STORAGE = boardOf(COLONIES.map((c) => ({ ...c, storage: undefined })));
 
 function Board({
@@ -131,5 +138,14 @@ export const SmartEverySize: Story = {
 };
 export const SmartEverySizePhone: Story = {
   render: () => <Board sizes={['S', 'S', 'M', 'L', 'F']} view="smart" />,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+export const SmartAllCharacters: Story = {
+  render: () => (
+    <Board sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']} view="smart" data={ALL_PILOTS} />
+  ),
+};
+export const SmartAllCharactersPhone: Story = {
+  render: () => <Board sizes={['S', 'S', 'M', 'L', 'F']} view="smart" data={ALL_PILOTS} />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

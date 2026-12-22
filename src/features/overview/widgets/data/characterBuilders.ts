@@ -96,7 +96,14 @@ export const training: Builder = (
       ]
     : [];
 
-  const smart = queueSmart(t, facts, now, notTrainingAlert, activeCharacterId, accelerator);
+  const smart = queueSmart(
+    t,
+    data.queueResult ? facts : { ...facts, state: 'unknown' },
+    now,
+    notTrainingAlert,
+    activeCharacterId,
+    accelerator
+  );
 
   const finishOf = (entry: { finish_date?: string }) => parseInstant(entry.finish_date);
   const liveEntries = sorted.filter((entry) => {

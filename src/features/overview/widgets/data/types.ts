@@ -223,13 +223,13 @@ export interface SmartItem {
   stock?: SmartStock;
   after?: string;
   to?: string;
+  info?: { typeId: number };
 }
 
 export interface SmartSection {
   key: string;
   title?: string;
   characterId?: number;
-  note?: string;
   items: SmartItem[];
 }
 

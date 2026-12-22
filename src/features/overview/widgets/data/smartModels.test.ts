@@ -86,6 +86,32 @@ describe('training', () => {
     });
   });
 
+  it('opens Show info for a skill in one queue', () => {
+    const smart = queueSmart(t, roster[2]!, NOW, true, 1, null);
+    expect(smart.sections[0]!.items[0]!.info).toEqual({ typeId: 1 });
+  });
+
+  it('never calls one unreadable queue idle', () => {
+    const { lead } = queueSmart(t, facts('queue', 'Queue', null), NOW, true, 7, null);
+    expect(lead).toMatchObject({
+      name: 'overview.widgets.training.smart.queueUnknown',
+      state: '—',
+      tone: 'clear',
+    });
+  });
+
+  it('says paused, not empty, when skills wait with no finish date', () => {
+    const paused = facts('5', 'Ivo', [
+      { skill_id: 9, finished_level: 5, queue_position: 0 } as SkillQueueEntry,
+    ]);
+    expect(queueSmart(t, paused, NOW, true, 7, null).lead.name).toBe(
+      'overview.widgets.training.smart.queuePaused'
+    );
+    expect(rosterSmart(t, [paused], NOW, true, [])!.sections[0]!.items[0]!.detail).toBe(
+      'overview.widgets.training.smart.queuePaused'
+    );
+  });
+
   it('says so when one pilot is not training', () => {
     const smart = queueSmart(t, facts('queue', 'Queue', []), NOW, true, 7, null);
     expect(smart.lead).toMatchObject({
@@ -130,6 +156,13 @@ describe('planetary', () => {
     expect(item.facts).toEqual(['pi.planetType.lava']);
   });
 
+  it('rounds storage down like the other views, and warns only from 90%', () => {
+    const near = colony('Efa I', { storage: { usedM3: 896, capacityM3: 1000 } });
+    const item = planetarySmart(t, [near], NOW, false)!.sections[0]!.items[0]!;
+    expect(item.alert).toBeUndefined();
+    expect(item.detail).toBe('overview.widgets.planetary.smart.full{"percent":89}');
+  });
+
   it('still draws a colony saved before its planet type and start were known', () => {
     const old = colony('Efa I', {
       planetType: undefined,
@@ -160,8 +193,9 @@ describe('planetary', () => {
     const two = [colony('Efa I'), colony('Osmon I', { ownerId: 2, ownerName: 'Mira' })];
     const smart = planetarySmart(t, two, NOW, true)!;
     expect(smart.groups?.map((group) => group.title)).toEqual(['Kestrel', 'Mira']);
-    expect(smart.sections[0]!.items[0]!.detail).toBe('Kestrel');
-    expect(smart.groups![0]!.items[0]!.detail).toBeUndefined();
+    expect(smart.sections[0]!.items[0]!.detail).toContain('Kestrel');
+    expect(smart.lead.detail).toContain('Kestrel');
+    expect(smart.groups![0]!.items[0]!.detail).not.toContain('Kestrel');
     expect(planetarySmart(t, [colony('Efa I')], NOW, false)!.groups).toBeUndefined();
   });
 });
@@ -177,7 +211,7 @@ describe('industry', () => {
     when: '5h 0m',
     progress: 0.5,
     activity: 'Manufacturing',
-    location: 'Jita',
+    place: 'Jita',
     ...over,
   });
   const done = { done: true, when: 'Ready', tone: 'warning', progress: 1 } as const;
@@ -227,7 +261,7 @@ describe('industry', () => {
   });
 
   it('puts jobs at a place it cannot name last', () => {
-    const jobs = [job('1', { location: undefined }), job('2'), job('3', { location: 'Amarr' })];
+    const jobs = [job('1', { place: undefined }), job('2'), job('3', { place: 'Amarr' })];
     expect(industrySmart(t, jobs, [])!.groups?.map((group) => group.title)).toEqual([
       'Jita',
       'Amarr',
@@ -266,10 +300,16 @@ describe('stock', () => {
     const smart = stockSmart(t, [
       row('Listed'),
       row('Hangar', { listed: 4, fromHangar: 6 }),
-      row('Drake', { listed: 0, toSource: 10 }),
       row('Depot', { listed: 6, toSource: 4 }),
+      row('Drake', { listed: 0, toSource: 10, status: 'out' }),
     ])!;
     expect(names(smart.sections[0]!.items)).toEqual(['Drake', 'Depot', 'Hangar', 'Listed']);
+    expect(smart.sections[0]!.items.map((item) => item.tone)).toEqual([
+      'critical',
+      'clear',
+      'clear',
+      'clear',
+    ]);
     expect(smart.lead).toMatchObject({
       name: 'Drake',
       state: 'overview.widgets.stock.rowShort{"count":"10"}',
@@ -340,6 +380,15 @@ describe('structures', () => {
     ]);
     expect(items[3]!.alert).toBe('overview.board.serviceOffline{"service":"Market"}');
     expect(smart.groups?.map((group) => group.title)).toEqual(['Stain', 'Efa', 'Kador']);
+  });
+
+  it('still shows the timer of a structure that has no fuel', () => {
+    const smart = smartOf([structure(4, 'Stain - Dry', null, 9), structure(5, 'Efa - B', null)]);
+    expect(smart.sections[0]!.items[0]!.alert).toBe(
+      'overview.widgets.structures.smart.armorTimer 9h 0m'
+    );
+    expect(smart.lead.detail).toContain('armorTimer 9h 0m');
+    expect(smart.lead.next).not.toContain('fuelIn');
   });
 
   it('says no timer runs when nothing is urgent', () => {

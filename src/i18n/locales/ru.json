@@ -6549,7 +6549,8 @@
           "idleCount_one": "{{count}} персонаж не обучается",
           "idleCount_few": "{{count}} персонажа не обучаются",
           "idleCount_many": "{{count}} персонажей не обучаются",
-          "idleCount_other": "{{count}} персонажа не обучаются"
+          "idleCount_other": "{{count}} персонажа не обучаются",
+          "queuePaused": "Очередь приостановлена"
         }
       },
       "sp": {
@@ -6810,7 +6811,7 @@
         },
         "smart": {
           "ready": "Готово к доставке, {{count}}",
-          "finishing": "Следующие к завершению",
+          "finishing": "Скоро завершатся",
           "nextToFinish": "Завершится первым",
           "freeSlots": "Свободные слоты",
           "freeOf": "{{free}} из {{max}}",
@@ -6908,13 +6909,13 @@
           "none": "Нет хранилища"
         },
         "smart": {
-          "full": "заполнено {{percent}}%",
+          "full": "Хранилище {{percent}}%",
           "first": "Остановится первой",
-          "allRunning_one": "{{count}} колония, все работают",
+          "allRunning_one": "{{count}} колония работает",
           "allRunning_few": "{{count}} колонии, все работают",
           "allRunning_many": "{{count}} колоний, все работают",
           "allRunning_other": "{{count}} колонии, все работают",
-          "legend": "Кольцо: оставшееся время программы экстрактора. Заполнено: сколько хранилища занято."
+          "legend": "Кольцо: оставшееся время программы экстрактора."
         }
       },
       "militaryCampaigns": {
@@ -7113,7 +7114,7 @@
         },
         "smart": {
           "fuel": "Топливо",
-          "gas": "Magmatic Gas",
+          "gas": "Магматический газ",
           "fuelIn": "топливо {{duration}}",
           "noTimers": "Таймеры не идут",
           "otherSystems": "Система неизвестна",

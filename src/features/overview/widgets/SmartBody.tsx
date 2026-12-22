@@ -3,13 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
   Button,
+  RowCaret,
   CharacterAvatar,
   ProgressBar,
   SEVERITY_TEXT,
   SeverityIcon,
   TypeIcon,
 } from '@/components/ui';
+import { focusRingInsetClassName } from '@/components/ui/controlStyles';
 import type { DeadlineSeverity } from '@/engine/character/severity';
+import { openItemInfo } from '@/stores/itemInfoModal';
 import { cx } from '@/lib/cx';
 import type {
   SmartItem,
@@ -120,7 +123,7 @@ function Lead({ lead, notes }: { lead: SmartLead; notes: readonly string[] }) {
       <Picture key={i} picture={picture} tone={lead.tone} wide={!several} ring={RING.lead} />
     ));
   const state = (
-    <span className="text-base leading-tight md:text-xl font-semibold">
+    <span className="text-base leading-tight font-semibold md:text-xl">
       <Value tone={lead.tone}>{lead.state}</Value>
     </span>
   );
@@ -144,7 +147,7 @@ function Lead({ lead, notes }: { lead: SmartLead; notes: readonly string[] }) {
       ) : (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1">
           <div className="md:row-span-2">{pictures}</div>
-          <span className="line-clamp-2 text-sm font-semibold break-words md:self-end">
+          <span className="line-clamp-3 text-sm font-semibold break-words md:self-end">
             {lead.name}
           </span>
           <div className="col-span-2 grid min-w-0 md:col-span-1 md:self-start">
@@ -216,8 +219,7 @@ function DetailLine({ item, wide }: { item: SmartItem; wide: boolean }) {
   );
 }
 
-const linkedClassName =
-  'hover:bg-panel-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent';
+const linkedClassName = cx('group hover:bg-panel-2', focusRingInsetClassName);
 
 function ItemShell({
   item,
@@ -228,6 +230,18 @@ function ItemShell({
   className: string;
   children: ReactNode;
 }) {
+  const { info } = item;
+  if (info !== undefined)
+    return (
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => openItemInfo(info.typeId, item.name)}
+        className={cx(className, linkedClassName, 'w-full text-left')}
+      >
+        {children}
+      </button>
+    );
   if (item.to === undefined) return <div className={className}>{children}</div>;
   return (
     <Link to={item.to} className={cx(className, linkedClassName)}>
@@ -252,7 +266,7 @@ function ItemBar({ item, wide }: { item: SmartItem; wide: boolean }) {
 
 function RowItem({ item, wide }: { item: SmartItem; wide: boolean }) {
   return (
-    <ItemShell item={item} className="flex min-h-11 items-center gap-2.5 px-3 py-1.5">
+    <ItemShell item={item} className="flex min-h-9 items-center gap-2.5 px-3 py-1.5">
       {item.picture && (
         <Picture picture={item.picture} tone={item.tone} wide={wide} ring={RING.tile} />
       )}
@@ -268,6 +282,7 @@ function RowItem({ item, wide }: { item: SmartItem; wide: boolean }) {
         <Value tone={item.tone}>{item.value}</Value>
         {item.note && <span className="text-xs text-text-dim">{item.note}</span>}
       </div>
+      {item.to !== undefined && <RowCaret />}
     </ItemShell>
   );
 }
@@ -286,8 +301,11 @@ function TileItem({ item, wide }: { item: SmartItem; wide: boolean }) {
           ring={wide ? RING.wide : RING.tile}
         />
       )}
-      <div className="grid min-w-0">
-        <span className="line-clamp-2 text-sm font-semibold break-words">{item.name}</span>
+      <div className="grid min-w-0 flex-1">
+        <span className="flex items-center justify-between gap-1">
+          <span className="line-clamp-2 text-sm font-semibold break-words">{item.name}</span>
+          {item.to !== undefined && <RowCaret />}
+        </span>
         <span className="text-sm">
           <Value tone={item.tone}>{item.value}</Value>
         </span>
@@ -333,8 +351,13 @@ const TILE_GRID: Record<WidgetSize, string> = {
   F: 'grid-cols-[repeat(auto-fill,minmax(12rem,1fr))]',
 };
 const CARD_GRID = 'grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]';
-const FLOW = ['', '', 'md:columns-2', 'md:columns-3'] as const;
-const SIDE_BY_SIDE = ['', '', 'md:grid-cols-2', 'md:grid-cols-3'] as const;
+const FLOW = ['', '', '@[40rem]:columns-2', '@[40rem]:columns-2 @[60rem]:columns-3'] as const;
+const SIDE_BY_SIDE = [
+  '',
+  '',
+  '@[40rem]:grid @[40rem]:grid-cols-2 @[40rem]:divide-x @[40rem]:divide-line',
+  '@[60rem]:grid @[60rem]:grid-cols-3 @[60rem]:divide-x @[60rem]:divide-line',
+] as const;
 
 function SectionHeading({ section }: { section: SmartSection }) {
   if (section.title === undefined) return null;
@@ -344,7 +367,6 @@ function SectionHeading({ section }: { section: SmartSection }) {
         <CharacterAvatar characterId={section.characterId} size="sm" />
       )}
       <span className="min-w-0 truncate">{section.title}</span>
-      {section.note && <span className="shrink-0 font-normal">{section.note}</span>}
     </h3>
   );
 }
@@ -360,7 +382,7 @@ function Sections({
 }) {
   const wide = size !== 'M';
   const rows = layout === 'rows' || (layout === 'cards' && size !== 'F');
-  const most = size === 'F' ? 3 : size === 'L' ? 2 : 1;
+  const most = size === 'F' ? 3 : 1;
   const lone = sections.length === 1;
   const parts = Math.min(most, lone && size === 'F' ? sections[0]!.items.length : sections.length);
   const sideBySide = !lone && sections.length <= most;
@@ -368,7 +390,7 @@ function Sections({
     !rows || parts < 2
       ? undefined
       : sideBySide
-        ? cx('md:grid md:divide-x md:divide-line', SIDE_BY_SIDE[parts])
+        ? SIDE_BY_SIDE[parts]
         : cx('gap-0 [column-rule:1px_solid_var(--color-line)]', FLOW[parts]);
   return (
     <div className={columns}>
@@ -427,7 +449,7 @@ function Figures({ figures }: { figures: NonNullable<SmartModel['figures']> }) {
 const unlinked = (sections: readonly SmartSection[]): SmartSection[] =>
   sections.map((section) => ({
     ...section,
-    items: section.items.map((item) => ({ ...item, to: undefined })),
+    items: section.items.map((item) => ({ ...item, to: undefined, info: undefined })),
   }));
 
 export function SmartBody({
@@ -444,7 +466,13 @@ export function SmartBody({
   const notes = model.notes ?? [];
   const chosen = size === 'F' && model.groups ? model.groups : model.sections;
   const total = chosen.reduce((sum, section) => sum + section.items.length, 0);
-  if (size === 'S' || total === 0) return <Lead lead={model.lead} notes={notes} />;
+  if (size === 'S' || total === 0)
+    return (
+      <>
+        <Lead lead={model.lead} notes={notes} />
+        {size !== 'S' && model.figures && <Figures figures={model.figures} />}
+      </>
+    );
 
   const limit = (model.layout === 'tiles' ? SMART_TILE_LIMIT : SMART_LIMIT)[size];
   const limited = expanded ? chosen : limitSections(chosen, limit);
@@ -452,7 +480,7 @@ export function SmartBody({
   const stocked = chosen.some((section) => section.items.some((item) => item.stock));
   const legend = size === 'M' ? undefined : model.legend;
   return (
-    <div>
+    <div className="@container">
       <Sections sections={sections} size={size} layout={model.layout} />
       {total > limit && !inert && (
         <div className="border-t border-line px-3 py-1">

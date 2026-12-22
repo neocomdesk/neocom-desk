@@ -77,6 +77,23 @@ describe('SmartBody', () => {
   });
 });
 
+describe('SmartBody figures', () => {
+  it('keeps the figures when there is nothing to list', () => {
+    show('M', { sections: [], figures: { items: [{ label: 'Accelerator', value: '1h 0m' }] } });
+    expect(screen.getByText('Accelerator')).toBeInTheDocument();
+  });
+
+  it('opens Show info for a row with an item', async () => {
+    show('M', {
+      sections: [{ key: 'q', items: [{ ...item(1), to: undefined, info: { typeId: 3300 } }] }],
+    });
+    expect(screen.getByRole('button', { name: /Item 1/ })).toHaveAttribute(
+      'aria-haspopup',
+      'dialog'
+    );
+  });
+});
+
 describe('limitSections', () => {
   const counts = (limit: number, ...sizes: number[]) =>
     limitSections(

@@ -5736,7 +5736,8 @@
           "nothingAfter": "이후 대기 중인 스킬 없음",
           "shortest": "가장 짧은 큐",
           "queueEnds": "큐 종료까지 {{duration}}",
-          "idleCount_other": "캐릭터 {{count}}명 훈련 안 함"
+          "idleCount_other": "캐릭터 {{count}}명 훈련 안 함",
+          "queuePaused": "큐가 일시 정지됐어요"
         }
       },
       "sp": {
@@ -5898,7 +5899,7 @@
         "smart": {
           "listedOf": "{{target}} 중 {{listed}} 등록됨",
           "readyCount": "{{amount}} 등록 가능",
-          "jobsCount": "{{amount}} 작업 중",
+          "jobsCount": "작업 중 {{amount}}",
           "toSource": "구매 또는 제작 필요",
           "covered": "충족",
           "toList": "{{amount}} 등록 필요",
@@ -6044,10 +6045,10 @@
           "none": "저장고 없음"
         },
         "smart": {
-          "full": "{{percent}}% 참",
+          "full": "저장고 {{percent}}%",
           "first": "가장 먼저 중단",
           "allRunning_other": "식민지 {{count}}개 모두 가동 중",
-          "legend": "고리: 추출기 프로그램의 남은 시간. 참: 사용 중인 저장 공간."
+          "legend": "고리: 추출기 프로그램의 남은 시간."
         }
       },
       "militaryCampaigns": {
@@ -6201,7 +6202,7 @@
         },
         "smart": {
           "fuel": "연료",
-          "gas": "Magmatic Gas",
+          "gas": "마그마틱 가스",
           "fuelIn": "연료 {{duration}}",
           "noTimers": "진행 중인 타이머 없음",
           "otherSystems": "성계를 알 수 없음",

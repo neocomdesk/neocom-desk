@@ -1,14 +1,27 @@
+import type { DeadlineSeverity } from '@/engine/character/severity';
 import { formatNumber } from '@/lib/numberLocale';
 import type { Translate } from '@/lib/translate';
 import { STOCK_PATH } from './builderKit';
 import type { StockItemRow } from './stockCharts';
-import type { SmartItem, SmartLead, SmartModel, SmartSection } from './types';
+import { smartGroups } from './smartGroups';
+import type { SmartItem, SmartLead, SmartModel } from './types';
 
 const W = 'overview.widgets.stock';
 const S = `${W}.smart`;
 
+const shortTone = ({ toSource, status }: StockItemRow): DeadlineSeverity =>
+  toSource <= 0 ? 'clear' : status === 'out' ? 'critical' : status === 'low' ? 'warning' : 'clear';
+
+const SHORT_RANK: Partial<Record<DeadlineSeverity, number>> = { critical: 0, warning: 1 };
+
 const work = (row: StockItemRow): number =>
-  row.toSource > 0 ? 0 : row.fromHangar > 0 ? 1 : row.fromJobs > 0 ? 2 : 3;
+  row.toSource > 0
+    ? (SHORT_RANK[shortTone(row)] ?? 2)
+    : row.fromHangar > 0
+      ? 3
+      : row.fromJobs > 0
+        ? 4
+        : 5;
 
 function stockItem(t: Translate, row: StockItemRow, market: string | undefined): SmartItem {
   const short = row.toSource > 0;
@@ -27,7 +40,7 @@ function stockItem(t: Translate, row: StockItemRow, market: string | undefined):
     ].filter((fact): fact is string => fact !== undefined),
     value: short ? formatNumber(row.toSource) : t(`${S}.covered`),
     note: short ? t(`${S}.toSource`) : undefined,
-    tone: short ? 'warning' : 'clear',
+    tone: shortTone(row),
     stock: {
       target: row.target,
       listed: row.listed,
@@ -47,7 +60,7 @@ function stockLead(t: Translate, rows: readonly StockItemRow[]): SmartLead {
     return {
       ...item,
       state: t(`${W}.rowShort`, { count: formatNumber(first.toSource) }),
-      tone: 'warning',
+      tone: shortTone(first),
       detail: t(`${W}.col.toSource`),
       next: short > 1 ? t(`${S}.moreToSource`, { count: short - 1 }) : undefined,
     };
@@ -76,13 +89,13 @@ function stockLead(t: Translate, rows: readonly StockItemRow[]): SmartLead {
 export function stockSmart(t: Translate, items: readonly StockItemRow[]): SmartModel | undefined {
   if (items.length === 0) return undefined;
   const rows = [...items].sort((a, b) => work(a) - work(b));
-  const markets = new Map<string, SmartSection>();
-  for (const row of rows) {
-    const market = markets.get(row.listId) ?? { key: row.listId, title: row.market, items: [] };
-    market.items.push(stockItem(t, row, undefined));
-    markets.set(row.listId, market);
-  }
-  const several = markets.size > 1;
+  const markets = smartGroups(
+    rows,
+    (row) => row.listId,
+    (row) => ({ title: row.market }),
+    (row) => stockItem(t, row, undefined)
+  );
+  const several = markets.length > 1;
   return {
     layout: 'rows',
     lead: stockLead(t, rows),
@@ -92,6 +105,6 @@ export function stockSmart(t: Translate, items: readonly StockItemRow[]): SmartM
         items: rows.map((row) => stockItem(t, row, several ? row.market : undefined)),
       },
     ],
-    ...(several && { groups: [...markets.values()] }),
+    ...(several && { groups: markets }),
   };
 }

@@ -19,11 +19,11 @@ import {
   structuresView,
 } from '../../data/corpCards';
 import { blank, count, statusOf, UNKNOWN, type Builder } from './builderKit';
-import { corpCell, fractionBar } from './cellKit';
+import { corpCell, fuelShare } from './cellKit';
 import { flagPartlyFailed } from './corpAcrossKit';
 import { hbarsFromRows, severityColor } from './chartBuilders';
 import { structureCharts } from './structureCharts';
-import { FUEL_BAR_HORIZON_MS, structuresSmart } from './structuresSmart';
+import { structuresSmart } from './structuresSmart';
 import { chunkCycleTable, moonChunkCharts, type ChunkClock } from './moonChunkCharts';
 import { beltSeverity, beltWindow } from '@/engine/corpTaxBook/extraction';
 import type { NumberModel, TableCell, TableModel } from './types';
@@ -35,8 +35,7 @@ const STRUCTURES_PAGE = '/corp/structures';
 
 function fuelCell(item: CorpBoardItem, t: Translate): TableCell {
   const text = structureWhen(item, t);
-  if (item.timing !== 'timed' || item.withinStaleWindow) return text;
-  const bar = fractionBar(item.remainingMs ?? 0, FUEL_BAR_HORIZON_MS);
+  const bar = fuelShare(item);
   return bar === undefined ? text : { text, bar };
 }
 

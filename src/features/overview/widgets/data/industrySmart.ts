@@ -3,17 +3,12 @@ import { JOB_SLOT_CATEGORIES } from '@/engine/industry/jobSlots';
 import { highlightHref } from '@/lib/highlightParam';
 import type { Translate } from '@/lib/translate';
 import { count } from './builderKit';
-import type { SlotRow } from './industryCharts';
-import type { SmartItem, SmartModel, SmartSection } from './types';
+import { POOL_LABEL, type SlotRow } from './industryCharts';
+import { smartGroups } from './smartGroups';
+import type { SmartItem, SmartModel } from './types';
 
 const W = 'overview.widgets.industry';
 const S = `${W}.smart`;
-
-const SLOT_LABEL = {
-  manufacturing: 'manufacturing',
-  science: 'science',
-  reaction: 'reactions',
-} as const;
 
 export interface SmartJob {
   key: string;
@@ -25,7 +20,7 @@ export interface SmartJob {
   when: string;
   progress: number | null;
   activity: string;
-  location: string | undefined;
+  place: string | undefined;
 }
 
 function jobItem(job: SmartJob): SmartItem {
@@ -40,22 +35,6 @@ function jobItem(job: SmartJob): SmartItem {
     ...(!job.done && job.progress !== null && { bar: { share: job.progress, always: true } }),
     to: highlightHref('/industry', job.key),
   };
-}
-
-function byPlace(t: Translate, jobs: readonly SmartJob[]): SmartSection[] {
-  const places = new Map<string, SmartSection>();
-  for (const job of jobs) {
-    const key = job.location ?? '';
-    const place = places.get(key) ?? {
-      key: `place:${key}`,
-      title: job.location ?? t(`${S}.otherPlaces`),
-      items: [],
-    };
-    place.items.push(jobItem(job));
-    places.set(key, place);
-  }
-  const other = places.get('');
-  return [...places.values()].filter((place) => place !== other).concat(other ? [other] : []);
 }
 
 export function industrySmart(
@@ -77,7 +56,7 @@ export function industrySmart(
           pictures: ready.map((job) => ({ kind: 'item' as const, typeId: job.typeId })),
           state: only?.when ?? t('overview.board.jobsReady', { count: ready.length }),
           tone: 'warning' as const,
-          next: nextLine,
+          next: nextLine ?? (slots.length > 0 ? free : undefined),
         }
       : upNext
         ? {
@@ -94,7 +73,7 @@ export function industrySmart(
               .join(' · '),
           }
         : { pictures: [], state: free, tone: 'clear' as const, next: t(`${W}.empty`) };
-  const named = jobs.some((job) => job.location !== undefined);
+  const named = jobs.some((job) => job.place !== undefined);
   return {
     layout: 'rows',
     lead,
@@ -102,12 +81,19 @@ export function industrySmart(
       { key: 'ready', title: t(`${S}.ready`, { count: ready.length }), items: ready.map(jobItem) },
       { key: 'running', title: t(`${S}.finishing`), items: running.map(jobItem) },
     ].filter((section) => section.items.length > 0),
-    ...(named && { groups: byPlace(t, jobs) }),
+    ...(named && {
+      groups: smartGroups(
+        jobs,
+        (job) => job.place,
+        (job) => ({ title: job.place ?? t(`${S}.otherPlaces`) }),
+        jobItem
+      ),
+    }),
     ...(slots.length > 0 && {
       figures: {
         title: t(`${S}.freeSlots`),
         items: JOB_SLOT_CATEGORIES.map((category) => ({
-          label: t(`${W}.col.${SLOT_LABEL[category]}`),
+          label: t(POOL_LABEL[category]),
           value: t(`${S}.freeOf`, {
             free: count(slots.reduce((sum, row) => sum + row.pools[category].open, 0)),
             max: count(slots.reduce((sum, row) => sum + row.pools[category].max, 0)),

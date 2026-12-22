@@ -6,7 +6,9 @@ import { PLANET_TYPE_ID } from '@/features/pi/planetTypeIcons';
 import { formatCountdown } from '@/lib/duration';
 import type { Translate } from '@/lib/translate';
 import type { ColonyProgramSpan } from '../../data/boardData';
-import type { SmartItem, SmartModel, SmartSection } from './types';
+import { storageFraction } from './planetaryCharts';
+import { smartGroups } from './smartGroups';
+import type { SmartItem, SmartModel } from './types';
 
 const W = 'overview.widgets.planetary';
 const S = `${W}.smart`;
@@ -34,10 +36,11 @@ function programLeft(colony: SmartColony, now: number): number | undefined {
 
 function colonyItem(t: Translate, colony: SmartColony, now: number, owners: boolean): SmartItem {
   const { storage } = colony;
-  const fill = storage && storage.capacityM3 > 0 ? storage.usedM3 / storage.capacityM3 : null;
-  const full = fill === null ? undefined : t(`${S}.full`, { percent: Math.round(fill * 100) });
+  const fill = storage ? storageFraction(storage) : null;
+  const full = fill === null ? undefined : t(`${S}.full`, { percent: Math.floor(fill * 100) });
   const nearlyFull = fill !== null && fill >= STORAGE_NEARLY_FULL;
   const owner = owners ? colony.ownerName : undefined;
+  const calm = nearlyFull ? undefined : full;
   return {
     key: colony.key,
     picture: {
@@ -47,12 +50,10 @@ function colonyItem(t: Translate, colony: SmartColony, now: number, owners: bool
       idle: colony.kind === 'idle',
     },
     name: colony.planet,
-    detail: owner,
-    facts: [
-      owner,
-      colony.planetType && t(`pi.planetType.${colony.planetType}`),
-      nearlyFull ? undefined : full,
-    ].filter((fact): fact is string => fact !== undefined),
+    detail: [owner, calm].filter(Boolean).join(' · ') || undefined,
+    facts: [owner, colony.planetType && t(`pi.planetType.${colony.planetType}`), calm].filter(
+      (fact): fact is string => fact !== undefined
+    ),
     alert: nearlyFull ? full : undefined,
     value:
       colony.kind === 'expired'
@@ -84,20 +85,15 @@ export function planetarySmart(
         ? t(`${S}.allRunning`, { count: running.length })
         : upNext &&
           t('overview.widgets.industry.next', { name: upNext.name, duration: upNext.value });
-  const byOwner = new Map<number, SmartSection>();
-  if (owners) {
-    for (const colony of colonies) {
-      if (colony.ownerId === undefined) continue;
-      const group = byOwner.get(colony.ownerId) ?? {
-        key: String(colony.ownerId),
-        title: colony.ownerName,
-        characterId: colony.ownerId,
-        items: [],
-      };
-      group.items.push(colonyItem(t, colony, now, false));
-      byOwner.set(colony.ownerId, group);
-    }
-  }
+  const byOwner = owners
+    ? smartGroups(
+        colonies,
+        (colony) => (colony.ownerId === undefined ? undefined : String(colony.ownerId)),
+        (colony) => ({ title: colony.ownerName, characterId: colony.ownerId }),
+        (colony) => colonyItem(t, colony, now, false)
+      )
+    : [];
+  const owner = owners ? colonies[0]!.ownerName : undefined;
   return {
     layout: 'tiles',
     lead: {
@@ -105,11 +101,12 @@ export function planetarySmart(
       name: first.name,
       state: first.value,
       tone: first.tone,
-      detail: running[0] === first ? t(`${S}.first`) : undefined,
+      detail:
+        [running[0] === first && t(`${S}.first`), owner].filter(Boolean).join(' · ') || undefined,
       next,
     },
     sections: [{ key: 'colonies', items }],
-    ...(byOwner.size > 0 && { groups: [...byOwner.values()] }),
+    ...(byOwner.length > 0 && { groups: byOwner }),
     legend: t(`${S}.legend`),
   };
 }

@@ -5736,7 +5736,8 @@
           "nothingAfter": "之后队列为空",
           "shortest": "最短队列",
           "queueEnds": "队列将在 {{duration}} 后结束",
-          "idleCount_other": "{{count}} 个角色未在训练"
+          "idleCount_other": "{{count}} 个角色未在训练",
+          "queuePaused": "队列已暂停"
         }
       },
       "sp": {
@@ -5898,7 +5899,7 @@
         "smart": {
           "listedOf": "已挂牌 {{listed}}/{{target}}",
           "readyCount": "{{amount}} 可挂牌",
-          "jobsCount": "{{amount}} 任务中",
+          "jobsCount": "任务中 {{amount}}",
           "toSource": "待购买或制造",
           "covered": "已满足",
           "toList": "待挂牌 {{amount}}",
@@ -6044,10 +6045,10 @@
           "none": "无存储"
         },
         "smart": {
-          "full": "已用 {{percent}}%",
+          "full": "存储 {{percent}}%",
           "first": "最先停止",
           "allRunning_other": "全部 {{count}} 个殖民地运行中",
-          "legend": "圆环：提取程序剩余时间。已用：仓储占用比例。"
+          "legend": "圆环：提取程序剩余时间。"
         }
       },
       "militaryCampaigns": {
@@ -6201,7 +6202,7 @@
         },
         "smart": {
           "fuel": "燃料",
-          "gas": "Magmatic Gas",
+          "gas": "岩浆气体",
           "fuelIn": "燃料 {{duration}}",
           "noTimers": "没有进行中的计时器",
           "otherSystems": "星系未知",

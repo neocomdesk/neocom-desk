@@ -387,7 +387,7 @@ Reset and the Gallery all follow it. A saved layout keeps the view it stored
 | orders | Table | L | Number, Chart (undercut donut S, bullet per order M/L, share per station Full), Table |
 | priceWatch | Table | M | Number, Chart (most urgent bullet S, bullet per watch M/L/Full), Table |
 | marketTrend | Chart | M | Number, Chart (mover's price S, small multiples 4 M / up to 8 L / up to 12 Full), Table |
-| stock | Smart | M | Smart, Number, Chart (most-short Stock Target bullet S, a bullet per Stock Target as a share of it M/L/Full, with a Table of the Shortfall split beside at L/Full; boards cached without items keep the per-market stack), Table |
+| stock | Smart | M | Smart, Number, Chart (most-short Stock Target bullet S, a bullet per Stock Target as a share of it M/L/Full, with a Table of the Shortfall split beside at L/Full; boards cached without items keep the per-market stack, and Smart draws their Number), Table |
 | omega | Chart | M | Number, Chart, Table |
 | lp | Chart | M | Number, Chart, Table |
 | belowMarket | Number | S | Number, Table |

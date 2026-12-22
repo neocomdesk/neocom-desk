@@ -6278,7 +6278,8 @@
           "queueEnds": "La file se termine dans {{duration}}",
           "idleCount_one": "{{count}} personnage à l'arrêt",
           "idleCount_many": "{{count}} personnages à l'arrêt",
-          "idleCount_other": "{{count}} personnages à l'arrêt"
+          "idleCount_other": "{{count}} personnages à l'arrêt",
+          "queuePaused": "La file est en pause"
         }
       },
       "sp": {
@@ -6620,12 +6621,12 @@
           "none": "Aucun stockage"
         },
         "smart": {
-          "full": "{{percent}} % plein",
+          "full": "Stockage {{percent}} %",
           "first": "Première à s'arrêter",
           "allRunning_one": "{{count}} colonie, en cours",
           "allRunning_many": "Les {{count}} colonies sont en cours",
           "allRunning_other": "Les {{count}} colonies sont en cours",
-          "legend": "Anneau : temps restant du programme de l'extracteur. Plein : part du stockage utilisée."
+          "legend": "Anneau : temps restant du programme de l'extracteur."
         }
       },
       "militaryCampaigns": {
@@ -6809,7 +6810,7 @@
         },
         "smart": {
           "fuel": "Carburant",
-          "gas": "Magmatic Gas",
+          "gas": "Gaz magmatique",
           "fuelIn": "carburant {{duration}}",
           "noTimers": "Aucun minuteur en cours",
           "otherSystems": "Système inconnu",

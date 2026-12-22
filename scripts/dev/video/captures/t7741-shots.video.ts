@@ -68,22 +68,31 @@ for (const [suffix, size] of [
   ['desktop', { width: 1440, height: 960 }],
   ['mobile', { width: 390, height: 844 }],
 ] as const) {
-  test(`smart widgets (${suffix})`, async ({ page }) => {
-    await page.setViewportSize(size);
-    await hideSandboxNoise(page);
-    await openWorld(page, './overview', {
-      before: installPlanets,
-      settings: STOCK_SETTINGS,
-      overview: [
-        ...KINDS.map((kind) => ({ kind, size: 'M' as const, view: 'smart' as const })),
-        { kind: 'jumpTimers', size: 'S', view: 'number' },
-      ],
+  for (const widgetSize of ['S', 'M', 'L', 'F'] as const) {
+    test(`smart widgets ${widgetSize} (${suffix})`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await hideSandboxNoise(page);
+      await openWorld(page, './overview', {
+        before: installPlanets,
+        settings: STOCK_SETTINGS,
+        overview: [
+          ...KINDS.map((kind) => ({ kind, size: widgetSize, view: 'smart' as const })),
+          { kind: 'jumpTimers', size: 'S', view: 'number' },
+        ],
+      });
+      await page
+        .getByRole('region', { name: 'Training', exact: true })
+        .waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(3000);
+      await page.screenshot({
+        path: `${OUT}/${suffix}-${widgetSize}.png`,
+        fullPage: true,
+        scale: 'css',
+      });
+      if (widgetSize !== 'M') return;
+      await page.getByRole('button', { name: 'Settings for Training' }).first().click();
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${OUT}/menu-${suffix}.png`, scale: 'css' });
     });
-    await page.getByRole('region', { name: 'Training', exact: true }).waitFor({ timeout: 60_000 });
-    await page.waitForTimeout(4000);
-    await page.screenshot({ path: `${OUT}/overview-${suffix}.png`, fullPage: true, scale: 'css' });
-    await page.getByRole('button', { name: 'Settings for Training' }).first().click();
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `${OUT}/menu-${suffix}.png`, scale: 'css' });
-  });
+  }
 }

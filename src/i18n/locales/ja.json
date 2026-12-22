@@ -5736,7 +5736,8 @@
           "nothingAfter": "その後のキューはなし",
           "shortest": "最短のキュー",
           "queueEnds": "キュー終了まで{{duration}}",
-          "idleCount_other": "{{count}}人がトレーニングなし"
+          "idleCount_other": "{{count}}人がトレーニングなし",
+          "queuePaused": "キューは一時停止中です"
         }
       },
       "sp": {
@@ -5897,8 +5898,8 @@
         },
         "smart": {
           "listedOf": "{{target}}中{{listed}}出品中",
-          "readyCount": "{{amount}}出品可能",
-          "jobsCount": "{{amount}}ジョブ中",
+          "readyCount": "出品可能{{amount}}",
+          "jobsCount": "ジョブ中{{amount}}",
           "toSource": "購入または製造",
           "covered": "充足",
           "toList": "{{amount}}を出品",
@@ -6044,10 +6045,10 @@
           "none": "ストレージなし"
         },
         "smart": {
-          "full": "{{percent}}%使用",
+          "full": "ストレージ{{percent}}%",
           "first": "最初に停止",
           "allRunning_other": "{{count}}件のコロニーすべて稼働中",
-          "legend": "リング: エクストラクタープログラムの残り時間。使用: ストレージの使用量。"
+          "legend": "リング: エクストラクタープログラムの残り時間。"
         }
       },
       "militaryCampaigns": {
@@ -6201,7 +6202,7 @@
         },
         "smart": {
           "fuel": "燃料",
-          "gas": "Magmatic Gas",
+          "gas": "マグマティックガス",
           "fuelIn": "燃料 {{duration}}",
           "noTimers": "進行中のタイマーなし",
           "otherSystems": "星系不明",

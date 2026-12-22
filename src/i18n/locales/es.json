@@ -6278,7 +6278,8 @@
           "queueEnds": "La cola termina en {{duration}}",
           "idleCount_one": "{{count}} personaje sin entrenar",
           "idleCount_many": "{{count}} personajes sin entrenar",
-          "idleCount_other": "{{count}} personajes sin entrenar"
+          "idleCount_other": "{{count}} personajes sin entrenar",
+          "queuePaused": "La cola está en pausa"
         }
       },
       "sp": {
@@ -6620,12 +6621,12 @@
           "none": "Sin almacén"
         },
         "smart": {
-          "full": "{{percent}} % lleno",
+          "full": "Almacén {{percent}} %",
           "first": "La primera en parar",
           "allRunning_one": "{{count}} colonia, en marcha",
           "allRunning_many": "Las {{count}} colonias en marcha",
           "allRunning_other": "Las {{count}} colonias en marcha",
-          "legend": "Anillo: tiempo restante del programa del extractor. Lleno: cuánto almacén está en uso."
+          "legend": "Anillo: tiempo restante del programa del extractor."
         }
       },
       "militaryCampaigns": {
@@ -6809,7 +6810,7 @@
         },
         "smart": {
           "fuel": "Combustible",
-          "gas": "Magmatic Gas",
+          "gas": "Gas magmático",
           "fuelIn": "combustible {{duration}}",
           "noTimers": "No hay temporizadores activos",
           "otherSystems": "Sistema desconocido",

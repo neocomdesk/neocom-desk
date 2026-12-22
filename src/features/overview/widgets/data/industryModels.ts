@@ -48,6 +48,7 @@ interface JobFacts {
   when: string;
   progress: number | null;
   activity: string;
+  place: string | undefined;
   location: string | undefined;
 }
 
@@ -72,6 +73,7 @@ function jobFacts(
   const facts = (job: IndustryBoardData['jobs'][number]): JobFacts => {
     const done = isJobDone(job, now);
     const endMs = Date.parse(job.end_date);
+    const place = data.locationNames?.get(job.station_id);
     const progress = done ? 1 : elapsedShare(Date.parse(job.start_date), endMs, now);
     return {
       key: String(job.job_id),
@@ -85,7 +87,8 @@ function jobFacts(
       when: done ? t('overview.board.ready') : formatCountdown(secondsRemaining(job, now)),
       progress,
       activity: t(activityI18nKey(job.activity_id), { id: job.activity_id }),
-      location: shortLocation(data.locationNames?.get(job.station_id)),
+      place,
+      location: shortLocation(place),
     };
   };
   const done = jobs

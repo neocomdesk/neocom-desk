@@ -5,15 +5,14 @@ import {
   structureWhen,
   type StructureRow,
 } from '@/features/corp/structures/structureRows';
-import { DAY_MS } from '@/lib/age';
 import type { Translate } from '@/lib/translate';
 import { UNKNOWN } from './builderKit';
-import { fractionBar } from './cellKit';
-import type { SmartItem, SmartModel, SmartSection } from './types';
+import { fuelShare } from './cellKit';
+import { smartGroups } from './smartGroups';
+import type { SmartItem, SmartModel } from './types';
 
 const W = 'overview.widgets.structures';
 const S = `${W}.smart`;
-export const FUEL_BAR_HORIZON_MS = 30 * DAY_MS;
 
 export interface SmartStructure {
   row: StructureRow;
@@ -34,6 +33,8 @@ function firstToEnd({ timer, unanchor, fuel, gas }: StructureRow): CorpBoardItem
 const TIMER_LABEL: Readonly<Record<string, string>> = {
   armor_reinforce: `${S}.armorTimer`,
   hull_reinforce: `${S}.hullTimer`,
+  unanchoring: 'corp.structures.col.unanchoring',
+  reinforced: 'overview.widgets.corpStarbases.state.reinforced',
 };
 
 function endLabel(t: Translate, row: StructureRow, item: CorpBoardItem): string {
@@ -50,10 +51,17 @@ function structureItem(
   first: CorpBoardItem | undefined,
   grouped: boolean
 ): SmartItem {
-  const { source, fuel, offline } = row;
+  const { source, fuel, timer, unanchor, offline } = row;
   const place = grouped ? undefined : system;
-  const share =
-    fuel?.timing === 'timed' ? fractionBar(fuel.remainingMs ?? 0, FUEL_BAR_HORIZON_MS) : undefined;
+  const share = fuel && fuelShare(fuel);
+  const laterTimers = [timer, unanchor].filter(
+    (item): item is CorpBoardItem =>
+      item !== undefined && item !== first && item.timing !== 'untimed'
+  );
+  const alerts = [
+    ...laterTimers.map((item) => `${endLabel(t, row, item)} ${structureWhen(item, t)}`),
+    ...offline.map((item) => t('overview.board.serviceOffline', { service: item.detail })),
+  ];
   return {
     key: String(source.structureId),
     picture: source.typeId === undefined ? undefined : { kind: 'item', typeId: source.typeId },
@@ -64,12 +72,7 @@ function structureItem(
       corp,
       fuel && fuel !== first ? t(`${S}.fuelIn`, { duration: structureWhen(fuel, t) }) : undefined,
     ].filter((fact): fact is string => fact !== undefined),
-    alert:
-      offline.length > 0
-        ? offline
-            .map((item) => t('overview.board.serviceOffline', { service: item.detail }))
-            .join(', ')
-        : undefined,
+    alert: alerts.join(', ') || undefined,
     value: first ? structureWhen(first, t) : UNKNOWN,
     note: first && endLabel(t, row, first),
     tone: first?.severity ?? 'clear',
@@ -93,18 +96,16 @@ export function structuresSmart(
   const lead = items[0];
   if (!lead) return undefined;
   const second = items[1];
+  const secondEnd = ordered[1]?.first;
+  const secondIsFuel =
+    secondEnd?.timing === 'timed' && secondEnd === ordered[1]?.structure.row.fuel;
   const calm = lead.tone === 'clear' && !structures.some(({ row }) => row.timer ?? row.unanchor);
-  const systems = new Map<string, SmartSection>();
-  for (const { structure, first } of ordered) {
-    const name = structure.system ?? '';
-    const system = systems.get(name) ?? {
-      key: `system:${name}`,
-      title: structure.system ?? t(`${S}.otherSystems`),
-      items: [],
-    };
-    system.items.push(structureItem(t, structure, first, true));
-    systems.set(name, system);
-  }
+  const systems = smartGroups(
+    ordered,
+    ({ structure }) => structure.system,
+    ({ structure }) => ({ title: structure.system ?? t(`${S}.otherSystems`) }),
+    ({ structure, first }) => structureItem(t, structure, first, true)
+  );
   return {
     layout: 'rows',
     lead: {
@@ -118,14 +119,11 @@ export function structuresSmart(
         : second &&
           t('overview.widgets.industry.next', {
             name: second.name,
-            duration:
-              ordered[1]!.first === ordered[1]!.structure.row.fuel
-                ? t(`${S}.fuelIn`, { duration: second.value })
-                : second.value,
+            duration: secondIsFuel ? t(`${S}.fuelIn`, { duration: second.value }) : second.value,
           }),
     },
     sections: [{ key: 'structures', items }],
-    ...(systems.size > 1 && { groups: [...systems.values()] }),
+    ...(systems.length > 1 && { groups: systems }),
     legend: t(`${S}.legend`),
   };
 }
