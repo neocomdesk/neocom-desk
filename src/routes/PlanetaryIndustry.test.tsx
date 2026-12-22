@@ -1378,6 +1378,79 @@ describe('PlanetaryIndustry', () => {
     expect(empty).toHaveTextContent(/No colonies/i);
   });
 
+  it('shows planets used and the cap per Character, and the used count alone where skills are unknown', async () => {
+    const alts = [
+      { id: 92, name: 'Free Alt', planets: 1, level: 1 },
+      { id: 93, name: 'Full Alt', planets: 1, level: 0 },
+      { id: 94, name: 'Unknown Alt', planets: 1, level: null },
+      { id: 95, name: 'Idle Alt', planets: 0, level: 4 },
+    ];
+    for (const { id, name, planets, level } of alts) {
+      await addAlt(id, name, [PLANETS_SCOPE]);
+      await db.esiCache.put({
+        characterId: id,
+        key: 'planets',
+        value: planetsPayload
+          .slice(0, planets)
+          .map((p) => ({ ...p, planet_id: PLANET_ID + id, owner_id: id })),
+        fetchedAt: Date.now(),
+      });
+      if (level === null) continue;
+      await db.esiCache.put({
+        characterId: id,
+        key: 'skills',
+        value: {
+          total_sp: 0,
+          skills: [
+            {
+              skill_id: 2495,
+              trained_skill_level: level,
+              active_skill_level: level,
+              skillpoints_in_skill: 0,
+            },
+          ],
+        },
+        fetchedAt: Date.now(),
+      });
+    }
+
+    await renderIndustryRoutes();
+    await colonyPanelFor(/Jita IV/);
+    const user = userEvent.setup({ delay: null });
+    await user.click(screen.getByRole('button', { name: /show \d+ alt/i }));
+
+    const header = (name: string) =>
+      within(coloniesPanel())
+        .getByText(name)
+        .closest<HTMLElement>('[data-character-group-header]')!;
+    expect(within(header('Free Alt')).getByText('1 of 2 planets')).toHaveClass('text-warning');
+    expect(within(header('Full Alt')).getByText('1 of 1 planet')).not.toHaveClass('text-warning');
+    expect(within(header('Unknown Alt')).getByText('1 planet')).not.toHaveClass('text-warning');
+    expect(within(header('Idle Alt')).getByText('0 of 5 planets')).toHaveClass('text-warning');
+    expect(await within(header('Pilot One')).findByText('1 of 1 planet')).toBeInTheDocument();
+    expect(screen.queryByText(/^No colonies: /)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Stopped/ }));
+    expect(within(coloniesPanel()).queryByText('Idle Alt')).not.toBeInTheDocument();
+  });
+
+  it("shows the active Character's free planets above its empty list when alts are shown", async () => {
+    server.use(http.get(`${ESI}/characters/${CHAR_ID}/planets`, () => HttpResponse.json([])));
+    await addAlt(92, 'Alt Two', [PLANETS_SCOPE]);
+    await db.esiCache.put({
+      characterId: 92,
+      key: 'planets',
+      value: [{ ...planetsPayload[0], owner_id: 92 }],
+      fetchedAt: Date.now(),
+    });
+
+    await renderIndustryRoutes();
+    const user = userEvent.setup({ delay: null });
+    await user.click(await screen.findByRole('button', { name: /show \d+ alt/i }));
+
+    expect(await within(coloniesPanel()).findByText('0 of 1 planet')).toHaveClass('text-warning');
+  });
+
   it('switches to an alt straight from the not-loaded list, staying on the page', async () => {
     await addAlt(92, 'Unread Alt', [PLANETS_SCOPE]);
     await addAlt(94, 'Other Unread', [PLANETS_SCOPE]);

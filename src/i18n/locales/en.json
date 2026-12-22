@@ -11793,7 +11793,11 @@
       "makes": "Makes ~<isk/>/day",
       "notInPlan": "not in your plan",
       "notInPlanLabel": "Why these figures are separate",
-      "notInPlanTooltip": "A cautious estimate, because this character's skills are not known. For reference only: not counted in Plan's totals or Today's check."
+      "notInPlanTooltip": "A cautious estimate that leaves out this character's skills. For reference only: not counted in Plan's totals or Today's check.",
+      "planetsOf_one": "{{used}} of {{count}} planet",
+      "planetsOf_other": "{{used}} of {{count}} planets",
+      "planetsUsed_one": "{{count}} planet",
+      "planetsUsed_other": "{{count}} planets"
     }
   },
   "piMap": {
@@ -16558,6 +16562,10 @@
       "fillsIn": "Fills in",
       "fillsInHelp": "Units left to buy divided by the item's average daily sales in the region, adjusted for your place in the queue.",
       "sellsOutPastExpiry": "Runs past the day this order expires",
+      "reachedSell": "Region traded at or above your price on {{days}} of the last 30 days",
+      "reachedBuy": "Region traded at or below your price on {{days}} of the last 30 days",
+      "reachedSellHelp": "Days whose highest trade anywhere in the region reached your price. One unusual trade counts. A day with no history does not count. This is not your chance of selling.",
+      "reachedBuyHelp": "Days whose lowest trade anywhere in the region reached your price. One unusual trade counts. A day with no history does not count. This is not your chance of filling.",
       "details": "Details",
       "cheapestSeller": "You are the cheapest seller here",
       "raiseRoom": "The next seller here asks {{nextAsk}} ISK. You could raise to <price/> ISK and make <gain/> ISK more after fees and tax, if the rest sells.",

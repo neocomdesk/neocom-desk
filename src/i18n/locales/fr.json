@@ -12410,7 +12410,13 @@
       "makes": "Produit ~<isk/>/jour",
       "notInPlan": "pas dans votre plan",
       "notInPlanLabel": "Pourquoi ces chiffres sont séparés",
-      "notInPlanTooltip": "Une estimation prudente, car les compétences de ce personnage sont inconnues. À titre indicatif uniquement : non compté dans les totaux du Plan ni dans le bilan du jour."
+      "notInPlanTooltip": "Une estimation prudente, qui ne tient pas compte des compétences de ce personnage. À titre indicatif uniquement : non compté dans les totaux du Plan ni dans le bilan du jour.",
+      "planetsOf_one": "{{used}} sur {{count}} planète",
+      "planetsOf_many": "{{used}} sur {{count}} planètes",
+      "planetsOf_other": "{{used}} sur {{count}} planètes",
+      "planetsUsed_one": "{{count}} planète",
+      "planetsUsed_many": "{{count}} planètes",
+      "planetsUsed_other": "{{count}} planètes"
     }
   },
   "piMap": {
@@ -17428,6 +17434,10 @@
       "fillsIn": "Exécuté en",
       "fillsInHelp": "Unités restant à acheter divisées par les ventes quotidiennes moyennes de l'objet dans la région, ajustées selon votre place dans la file.",
       "sellsOutPastExpiry": "Dépasse le jour d'expiration de cet ordre",
+      "reachedSell": "La région a échangé à votre prix ou plus sur {{days}} des 30 derniers jours",
+      "reachedBuy": "La région a échangé à votre prix ou moins sur {{days}} des 30 derniers jours",
+      "reachedSellHelp": "Jours où la transaction la plus haute, n'importe où dans la région, a atteint votre prix. Une seule transaction inhabituelle compte. Un jour sans historique ne compte pas. Ce n'est pas votre chance de vendre.",
+      "reachedBuyHelp": "Jours où la transaction la plus basse, n'importe où dans la région, a atteint votre prix. Une seule transaction inhabituelle compte. Un jour sans historique ne compte pas. Ce n'est pas votre chance d'être servi.",
       "details": "Détails",
       "cheapestSeller": "Vous êtes le vendeur le moins cher ici",
       "raiseRoom": "Le vendeur suivant ici demande {{nextAsk}} ISK. Vous pourriez monter à <price/> ISK et gagner <gain/> ISK de plus après frais et taxe, si le reste se vend.",

@@ -11792,7 +11792,11 @@
       "makes": "Erzeugt ~<isk/>/Tag",
       "notInPlan": "nicht in Ihrem Plan",
       "notInPlanLabel": "Warum diese Zahlen separat stehen",
-      "notInPlanTooltip": "Eine vorsichtige Schätzung, da die Skills dieses Charakters nicht bekannt sind. Nur zur Orientierung: nicht in den Summen des Plans oder im „Check für heute“ enthalten."
+      "notInPlanTooltip": "Eine vorsichtige Schätzung, die die Skills dieses Charakters nicht berücksichtigt. Nur zur Orientierung: nicht in den Summen des Plans oder im „Check für heute“ enthalten.",
+      "planetsOf_one": "{{used}} von {{count}} Planet",
+      "planetsOf_other": "{{used}} von {{count}} Planeten",
+      "planetsUsed_one": "{{count}} Planet",
+      "planetsUsed_other": "{{count}} Planeten"
     }
   },
   "piMap": {
@@ -16557,6 +16561,10 @@
       "fillsIn": "Erfüllt in",
       "fillsInHelp": "Noch zu kaufende Einheiten geteilt durch die durchschnittlichen Tagesverkäufe des Gegenstands in der Region, angepasst an Ihren Platz in der Warteschlange.",
       "sellsOutPastExpiry": "Läuft über den Tag hinaus, an dem dieser Auftrag abläuft",
+      "reachedSell": "Die Region handelte an {{days}} der letzten 30 Tage zu Ihrem Preis oder höher",
+      "reachedBuy": "Die Region handelte an {{days}} der letzten 30 Tage zu Ihrem Preis oder niedriger",
+      "reachedSellHelp": "Tage, an denen der höchste Handel irgendwo in der Region Ihren Preis erreicht hat. Schon ein einzelner Ausreißer zählt. Ein Tag ohne Verlaufsdaten zählt nicht. Das ist nicht Ihre Verkaufschance.",
+      "reachedBuyHelp": "Tage, an denen der niedrigste Handel irgendwo in der Region Ihren Preis erreicht hat. Schon ein einzelner Ausreißer zählt. Ein Tag ohne Verlaufsdaten zählt nicht. Das ist nicht Ihre Chance, beliefert zu werden.",
       "details": "Details",
       "cheapestSeller": "Sie sind hier der günstigste Verkäufer",
       "raiseRoom": "Der nächste Verkäufer hier verlangt {{nextAsk}} ISK. Sie könnten auf <price/> ISK erhöhen und nach Gebühren und Steuer <gain/> ISK mehr verdienen, falls sich der Rest verkauft.",

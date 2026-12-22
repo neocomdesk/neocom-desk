@@ -148,7 +148,9 @@ describe('loadPiRosterSnapshot', () => {
     const snapshot = await loadPiRosterSnapshot(ACTIVE_ID);
 
     expect(snapshot.notLoaded).toEqual([{ characterId: 91, name: 'Never Read' }]);
-    expect(snapshot.noColonies).toEqual([{ characterId: 92, name: 'Genuinely Empty' }]);
+    expect(snapshot.noColonies).toEqual([
+      { characterId: 92, name: 'Genuinely Empty', fetchedAt: new Date(FETCHED_AT) },
+    ]);
   });
 
   it('lists a colony whose detail is not cached rather than dropping it silently', async () => {

@@ -11,6 +11,10 @@ export interface RosterCharacter {
   name: string;
 }
 
+export interface EmptyRosterCharacter extends RosterCharacter {
+  fetchedAt: Date;
+}
+
 export interface RosterColony {
   characterId: number;
   characterName: string;
@@ -24,7 +28,7 @@ export interface PiRosterSnapshot {
   colonies: RosterColony[];
   skipped: RosterCharacter[];
   notLoaded: RosterCharacter[];
-  noColonies: RosterCharacter[];
+  noColonies: EmptyRosterCharacter[];
 }
 
 const EMPTY_SNAPSHOT: PiRosterSnapshot = {
@@ -59,7 +63,7 @@ export async function loadPiRosterSnapshot(activeCharacterId: number): Promise<P
   );
 
   const notLoaded: RosterCharacter[] = [];
-  const noColonies: RosterCharacter[] = [];
+  const noColonies: EmptyRosterCharacter[] = [];
   const withColonies: {
     character: CharacterRecord;
     planets: CharacterPlanet[];
@@ -68,7 +72,8 @@ export async function loadPiRosterSnapshot(activeCharacterId: number): Promise<P
   for (const character of scoped) {
     const list = lists.get(character.characterId);
     if (list === undefined) notLoaded.push(ref(character));
-    else if (list.data.length === 0) noColonies.push(ref(character));
+    else if (list.data.length === 0)
+      noColonies.push({ ...ref(character), fetchedAt: list.fetchedAt });
     else withColonies.push({ character, planets: list.data, listFetchedAt: list.fetchedAt });
   }
 
