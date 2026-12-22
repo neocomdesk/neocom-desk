@@ -17837,6 +17837,7 @@
     "pickupJumpsColumn": "集荷地まで",
     "pickupJumpsTooltip": "ゲーム内の現在地から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsPickedTooltip": "選択した現在の星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
+    "pickupJumpsDefaultTooltip": "デフォルトの出発星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsFromTooltip": "出発星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsNoOriginTooltip": "現在地がわかりません。各集荷地までのジャンプ数を数えるには、出発星系を設定してください。",
     "pickupJumpsUnavailableHint": "出発星系からこの集荷地へのスターゲートルートがありません。",
@@ -18018,6 +18019,7 @@
     "from": "出発：{{system}}",
     "fromUnknown": "出発：星系を設定してください",
     "pickedSuffix": "（自分で設定）",
+    "defaultSuffix": "（デフォルト）",
     "changeSystem": "現在の星系を変更 — {{current}}",
     "gameHint": "ゲームからの情報です。古い場合は別の星系を選んでください。",
     "pickedHint": "自分で設定しました。移動したとゲームが報告すると、リセットされます。",
@@ -18025,6 +18027,7 @@
     "visitorHint": "開始星系です。ログインすると、代わりにパイロットの現在地を使います。",
     "searchPlaceholder": "星系を検索…",
     "useGameLocation": "ゲームの現在地を使う",
+    "useDefault": "デフォルトの出発地を使う",
     "noOrigin": "距離でフィルターするには、現在の星系を設定してください。",
     "graphUnavailable": "オフラインでは距離を利用できません。すべての距離を表示しています。",
     "distanceUnavailable": "距離を利用できません。スターゲートマップを読み込めませんでした。"
@@ -18610,6 +18613,7 @@
         "hereUnset": "システムを設定",
         "hereChange": "システムを変更(現在は{{system}})",
         "hereSetByYou": "手動設定",
+        "hereDefault": "デフォルト",
         "hereHint": "ゲームが最後に報告したあなたのシステムです。移動中は遅れることがあります。パイロットはキルした場所でグループ分けされます。別のシステムを選ぶと変更できます。",
         "notFoundNames_other": "{{count}}件の名前が見つかりません: {{names}}。綴りを確認してください。名前は完全に一致する必要があります。",
         "overflow": "最初の{{shown}}名を確認しました。残り{{count}}名は検索していません。",
@@ -18976,6 +18980,7 @@
     "pickSystem": "システムを選択",
     "currentSystem": "{{system}}(現在のシステム)",
     "pickedSystem": "{{system}}(手動設定)",
+    "defaultSystem": "{{system}}（デフォルト）",
     "changeFrom": "出発システムを変更 — {{current}}",
     "stops": {
       "title": "経由地",
@@ -19066,7 +19071,9 @@
       "pickDestination": "経由地を追加すると、固定したワームホール経由でそこへ向かえます。"
     },
     "pickTitle": "ルートの出発地と目的地を選択",
+    "pickDestinationTitle": "ルートの終点を選択",
     "pickHint": "ルート上のすべてのシステムを、セキュリティ、リージョン、過去1時間のジャンプ数とキル数とともに表示します。",
+    "pickDestinationHint": "目的地を追加すると、出発地からのルートが表示されます。",
     "options": {
       "label": "ルート設定",
       "sameRoute": "{{preference}}と同じルート"

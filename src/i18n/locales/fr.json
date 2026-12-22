@@ -19739,6 +19739,7 @@
     "pickupJumpsColumn": "Jusqu’au retrait",
     "pickupJumpsTooltip": "Sauts depuis votre position en jeu jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
     "pickupJumpsPickedTooltip": "Sauts depuis le Système actuel que vous avez choisi jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
+    "pickupJumpsDefaultTooltip": "Sauts depuis le système de départ par défaut jusqu’au lieu de retrait de la cargaison, selon la préférence d’itinéraire et vos systèmes évités.",
     "pickupJumpsFromTooltip": "Sauts depuis votre système de départ jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
     "pickupJumpsNoOriginTooltip": "Nous ne savons pas où vous êtes. Définissez le Système de départ pour compter les sauts jusqu’à chaque retrait.",
     "pickupJumpsUnavailableHint": "Aucun itinéraire par portes stellaires du système de départ à ce retrait.",
@@ -19942,6 +19943,7 @@
     "from": "Depuis : {{system}}",
     "fromUnknown": "Depuis : définissez votre système",
     "pickedSuffix": "(défini par vous)",
+    "defaultSuffix": "(par défaut)",
     "changeSystem": "Changer le système actuel — {{current}}",
     "gameHint": "Issu du jeu. Choisissez un autre système si cela n’est plus à jour.",
     "pickedHint": "Défini par vous. Se réinitialise quand le jeu signale que vous avez bougé.",
@@ -19949,6 +19951,7 @@
     "visitorHint": "Votre système de départ. Connectez-vous pour utiliser la position de votre pilote à la place.",
     "searchPlaceholder": "Rechercher des systèmes solaires…",
     "useGameLocation": "Utiliser la position en jeu",
+    "useDefault": "Utiliser le départ par défaut",
     "noOrigin": "Définissez votre système actuel pour filtrer par distance.",
     "graphUnavailable": "Les distances sont indisponibles hors ligne. Affichage de toutes les distances.",
     "distanceUnavailable": "Distance indisponible. Impossible de charger la carte des portes stellaires."
@@ -20614,6 +20617,7 @@
         "hereUnset": "Définir votre système",
         "hereChange": "Changer votre système, actuellement {{system}}",
         "hereSetByYou": "défini par vous",
+        "hereDefault": "par défaut",
         "hereHint": "Le dernier système signalé par le jeu pour vous, qui peut être en retard pendant vos déplacements. Les pilotes sont groupés selon l'endroit où ils ont détruit ; choisissez un autre système pour le changer.",
         "notFoundNames_one": "{{count}} nom introuvable : {{names}}. Vérifiez l'orthographe — les noms doivent correspondre exactement.",
         "notFoundNames_many": "{{count}} noms introuvables : {{names}}. Vérifiez l'orthographe — les noms doivent correspondre exactement.",
@@ -21046,6 +21050,7 @@
     "pickSystem": "Choisir un système",
     "currentSystem": "{{system}} (système actuel)",
     "pickedSystem": "{{system}} (défini par vous)",
+    "defaultSystem": "{{system}} (par défaut)",
     "changeFrom": "Changer le système de départ — {{current}}",
     "stops": {
       "title": "Étapes",
@@ -21144,7 +21149,9 @@
       "pickDestination": "Ajoutez une étape pour y aller par le trou de ver épinglé."
     },
     "pickTitle": "Choisissez où l'itinéraire commence et finit",
+    "pickDestinationTitle": "Choisissez où finit l’itinéraire",
     "pickHint": "Chaque système de l'itinéraire est listé avec sa sécurité, sa région, ainsi que ses sauts et destructions de la dernière heure.",
+    "pickDestinationHint": "Ajoutez une destination pour voir l’itinéraire depuis votre départ.",
     "options": {
       "label": "Préférence d'itinéraire",
       "sameRoute": "Même itinéraire que {{preference}}"

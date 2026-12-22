@@ -19034,6 +19034,7 @@
     "pickupJumpsColumn": "To pickup",
     "pickupJumpsTooltip": "Jumps from where you are in game to where the haul is picked up, under the Route Preference and your Avoided Systems.",
     "pickupJumpsPickedTooltip": "Jumps from the Current System you picked to where the haul is picked up, under the Route Preference and your Avoided Systems.",
+    "pickupJumpsDefaultTooltip": "Jumps from the default start system to where the haul is picked up, under the Route Preference and your Avoided Systems.",
     "pickupJumpsFromTooltip": "Jumps from your From system to where the haul is picked up, under the Route Preference and your Avoided Systems.",
     "pickupJumpsNoOriginTooltip": "We don't know where you are. Set From system to count the jumps to each pickup.",
     "pickupJumpsUnavailableHint": "No stargate route from the From system to this pickup.",
@@ -19226,6 +19227,7 @@
     "from": "From: {{system}}",
     "fromUnknown": "From: set your system",
     "pickedSuffix": "(set by you)",
+    "defaultSuffix": "(default)",
     "changeSystem": "Change current system — {{current}}",
     "gameHint": "From the game. Pick another system if this is out of date.",
     "pickedHint": "Set by you. It resets when the game reports that you moved.",
@@ -19233,6 +19235,7 @@
     "visitorHint": "Your starting system. Log in to use your pilot's location instead.",
     "searchPlaceholder": "Search solar systems…",
     "useGameLocation": "Use game location",
+    "useDefault": "Use the default start",
     "noOrigin": "Set your current system to filter by distance.",
     "graphUnavailable": "Distances are unavailable offline. Showing every distance.",
     "distanceUnavailable": "Distance unavailable. Couldn't load the stargate map."
@@ -19858,6 +19861,7 @@
         "hereUnset": "Set your system",
         "hereChange": "Change your system, now {{system}}",
         "hereSetByYou": "set by you",
+        "hereDefault": "default",
         "hereHint": "The last system the game reported for you, which can lag while you travel. Pilots are grouped by where they have killed; pick another system to change it.",
         "notFoundNames_one": "{{count}} name not found: {{names}}. Check the spelling — names must match exactly.",
         "notFoundNames_other": "{{count}} names not found: {{names}}. Check the spelling — names must match exactly.",
@@ -20257,6 +20261,7 @@
     "pickSystem": "Pick a system",
     "currentSystem": "{{system}} (current system)",
     "pickedSystem": "{{system}} (set by you)",
+    "defaultSystem": "{{system}} (default)",
     "changeFrom": "Change starting system — {{current}}",
     "stops": {
       "title": "Stops",
@@ -20351,7 +20356,9 @@
       "pickDestination": "Add a stop to fly there through the pinned wormhole."
     },
     "pickTitle": "Pick where the route starts and ends",
+    "pickDestinationTitle": "Pick where the route ends",
     "pickHint": "Every system on the route is listed with its security, region, and its jumps and kills in the last hour.",
+    "pickDestinationHint": "Add a destination to see the route from your start.",
     "options": {
       "label": "Route preference",
       "sameRoute": "Same route as {{preference}}"

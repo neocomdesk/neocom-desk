@@ -61,6 +61,14 @@ describe('effectiveCurrentSystem', () => {
     expect(effectiveCurrentSystem(HERE, null)).toEqual({ systemId: HERE, source: 'game' });
   });
 
+  it('tells a fallback system apart from a pick of the same system', () => {
+    expect(effectiveCurrentSystem(null, null, HERE)).toEqual({ systemId: HERE, source: 'default' });
+    expect(effectiveCurrentSystem(null, { systemId: HERE, gameSystemId: null }, HERE)).toEqual({
+      systemId: HERE,
+      source: 'picked',
+    });
+  });
+
   it('is unknown with neither', () => {
     expect(effectiveCurrentSystem(null, null)).toEqual({ systemId: null, source: null });
   });
