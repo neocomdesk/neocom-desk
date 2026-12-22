@@ -233,22 +233,14 @@ test.describe('PI Colonies — alt group data age (issue #2291)', () => {
     const midline = (box: { y: number; height: number }) => box.y + box.height / 2;
     await expect
       .poll(async () => {
-        const [badgeBox, actionBox] = [await badge.boundingBox(), await action.boundingBox()];
-        return badgeBox && actionBox ? Math.abs(midline(badgeBox) - midline(actionBox)) : Infinity;
+        const boxes = await Promise.all([name, badge, action].map((l) => l.boundingBox()));
+        const [n, b, a] = boxes;
+        if (!n || !b || !a) return 'missing';
+        const clear = [b, a].every((box) => box.x >= n.x + n.width || box.y >= n.y + n.height);
+        return clear && Math.abs(midline(b) - midline(a)) < 4 ? 'ok' : JSON.stringify(boxes);
       })
-      .toBeLessThan(4);
-    for (const target of [badge, action]) {
-      await expect
-        .poll(async () => {
-          const [nameBox, box] = [await name.boundingBox(), await target.boundingBox()];
-          return (
-            !!nameBox &&
-            !!box &&
-            (box.x >= nameBox.x + nameBox.width || box.y >= nameBox.y + nameBox.height)
-          );
-        })
-        .toBe(true);
-    }
+      .toBe('ok');
+    expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expectNoPageOverflow(page);
   });
 });
