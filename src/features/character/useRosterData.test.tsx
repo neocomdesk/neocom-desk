@@ -5,7 +5,6 @@ import { writeCached } from '@/esi/cache';
 import { useRosterData } from './useRosterData';
 
 const ID = 91;
-const CHARACTERS = [{ characterId: ID }];
 
 beforeEach(async () => {
   await Promise.all([db.characters.clear(), db.esiCache.clear(), db.esiCacheMeta.clear()]);
@@ -14,7 +13,7 @@ beforeEach(async () => {
 
 describe('useRosterData', () => {
   it('fills a row in when its cache lands after the page opened (a first login still syncing)', async () => {
-    const { result } = renderHook(() => useRosterData(CHARACTERS));
+    const { result } = renderHook(() => useRosterData());
     await waitFor(() => expect(result.current.rosterCore.get(ID)).toBeDefined());
     expect(result.current.rosterCore.get(ID)?.stats.wallet).toBeUndefined();
 

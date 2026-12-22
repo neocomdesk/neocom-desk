@@ -82,7 +82,10 @@ import { characterLastSynced } from '@/features/character/rosterQueueChip';
 import { useCharactersView, activeRosterFilters } from '@/features/character/useCharactersView';
 import { buildColumns, type CharacterRow } from '@/features/character/charactersTableColumns';
 import { useCharacterWhereabouts } from '@/features/character/useCharacterWhereabouts';
-import { useCharacterAchievements } from '@/features/character/useCharacterAchievements';
+import {
+  useCharacterAchievements,
+  type AchievementLookup,
+} from '@/features/character/useCharacterAchievements';
 import { returnPathAfterSwitch } from '@/features/character/characterSwitchReturn';
 import { useCharacterCorpStanding } from '@/features/corp/useCharacterCorpStanding';
 import { useAlertsGrants } from '@/features/notifications/alertsGrant';
@@ -95,6 +98,10 @@ import { useStableItems } from '@/lib/useStableItems';
 import { useTicker } from '@/lib/ticker';
 
 const NO_CHARACTER_IDS: readonly number[] = [];
+const NO_ACHIEVEMENTS: AchievementLookup = {
+  partsOf: () => undefined,
+  scoreOf: () => undefined,
+};
 const rowCharacterId = (row: CharacterRow) => row.character.characterId;
 
 export function Characters() {
@@ -152,7 +159,7 @@ export function Characters() {
     isNotTrainingAlertEnabledFor(notificationPrefs, characterId);
   const timeZone = useTimeZone();
 
-  const { rosterCore, attentionById, refreshingAll, refreshAll } = useRosterData(characters);
+  const { rosterCore, attentionById, refreshingAll, refreshAll } = useRosterData();
 
   const {
     addingGroup,
@@ -298,6 +305,9 @@ export function Characters() {
   const stableRows = useStableItems(tableRows, rowCharacterId);
 
   const now = useTicker(MINUTE_MS);
+  const columnAchievements = visibleColumns.includes('achievement')
+    ? achievements
+    : NO_ACHIEVEMENTS;
   const columnsById = useMemo(
     () =>
       buildColumns(
@@ -309,7 +319,7 @@ export function Characters() {
         timeZone,
         shownGroups,
         onMoveToGroup,
-        achievements,
+        columnAchievements,
         now
       ),
     [
@@ -321,7 +331,7 @@ export function Characters() {
       timeZone,
       shownGroups,
       onMoveToGroup,
-      achievements,
+      columnAchievements,
       now,
     ]
   );

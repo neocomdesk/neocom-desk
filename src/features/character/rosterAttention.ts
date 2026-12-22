@@ -46,14 +46,8 @@ function emptyEntry(characterId: number): AttentionEntry {
 async function grantedScopesByCharacter(
   characters: readonly CharacterRecord[]
 ): Promise<Map<number, readonly string[]>> {
-  const map = new Map<number, readonly string[]>();
-  await Promise.all(
-    characters.map(async (character) => {
-      const token = await db.tokens.get(character.characterId);
-      map.set(character.characterId, token?.scopes ?? []);
-    })
-  );
-  return map;
+  const tokens = await db.tokens.bulkGet(characters.map((c) => c.characterId));
+  return new Map(characters.map((c, i) => [c.characterId, tokens[i]?.scopes ?? []]));
 }
 
 function worstColonyStatus(statuses: readonly ColonyStatus[], nowMs: number): ColonyStatus {
