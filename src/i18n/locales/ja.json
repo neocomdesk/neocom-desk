@@ -12044,6 +12044,24 @@
     "openMap": "マップで惑星を探す"
   },
   "piColonies": {
+    "supply": {
+      "title": "工場への補給便",
+      "window": "補給期間",
+      "windowHint": "この積荷でまかなう期間。回収設定が初期値で、保存されません。",
+      "copy": "Multibuyをコピー",
+      "fullRate": "全期間をフル稼働で計算。保管中の在庫は差し引きません。コロニー内で採取・生産する物は除きます。",
+      "missing": "次のコロニーは詳細がありません。チェックを外すと除いてコピーできます。",
+      "unread": "未集計（未読込またはアクセス不可）: {{names}}",
+      "byPlanet": "キャラクター・惑星別",
+      "units": "{{units}}個",
+      "volumeIncomplete": "{{volume}} + 不明",
+      "volumeUnknown": "体積不明",
+      "stored": "取得時の在庫 {{units}}個",
+      "colonies_other": "コロニー{{count}}件",
+      "copied": "コピーしました",
+      "copyFailed": "コピー失敗",
+      "nothing": "コピーする物がありません。「キャラクター・惑星別」でコロニーを選んでください。"
+    },
     "status": {
       "stopped": "停止中",
       "expiring": "まもなく期限切れ",

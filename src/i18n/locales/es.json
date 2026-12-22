@@ -13452,6 +13452,26 @@
     "openMap": "Encuentra un planeta en el Mapa"
   },
   "piColonies": {
+    "supply": {
+      "title": "Viaje de suministro a fábricas",
+      "window": "Suministro para",
+      "windowHint": "Cuánto debe durar la carga. Parte de tu ajuste de transporte y no se guarda.",
+      "copy": "Copiar Multibuy",
+      "fullRate": "Ritmo completo de las fábricas durante todo el periodo. No se descuenta lo almacenado. Se omite lo que la colonia extrae o fabrica.",
+      "missing": "Sin detalles de estas colonias. Desmarca una para copiar sin ella.",
+      "unread": "No contados (sin cargar o sin acceso): {{names}}",
+      "byPlanet": "Por personaje y planeta",
+      "units": "{{units}} unidades",
+      "volumeIncomplete": "{{volume}} + desconocido",
+      "volumeUnknown": "Volumen desconocido",
+      "stored": "{{units}} almacenadas en la captura",
+      "colonies_one": "{{count}} colonia",
+      "colonies_many": "{{count}} colonias",
+      "colonies_other": "{{count}} colonias",
+      "copied": "Copiado",
+      "copyFailed": "Error al copiar",
+      "nothing": "Nada que copiar. Marca una colonia en «Por personaje y planeta»."
+    },
     "status": {
       "stopped": "Detenida",
       "expiring": "Caduca pronto",

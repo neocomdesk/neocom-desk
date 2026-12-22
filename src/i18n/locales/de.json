@@ -12748,6 +12748,25 @@
     "openMap": "Einen Planeten auf der Karte finden"
   },
   "piColonies": {
+    "supply": {
+      "title": "Versorgungsflug für Fabriken",
+      "window": "Vorrat für",
+      "windowHint": "So lange muss die Ladung reichen. Startwert ist deine Abhol-Einstellung; nicht gespeichert.",
+      "copy": "Multibuy kopieren",
+      "fullRate": "Volle Fabrikrate für den ganzen Zeitraum. Lagerbestand wird nicht abgezogen. Was eine Kolonie selbst abbaut oder herstellt, fehlt hier.",
+      "missing": "Keine Details zu diesen Kolonien. Häkchen entfernen, um ohne sie zu kopieren.",
+      "unread": "Nicht gezählt (nicht geladen oder kein Zugriff): {{names}}",
+      "byPlanet": "Nach Charakter und Planet",
+      "units": "{{units}} Einheiten",
+      "volumeIncomplete": "{{volume}} + unbekannt",
+      "volumeUnknown": "Volumen unbekannt",
+      "stored": "{{units}} im Lager beim letzten Stand",
+      "colonies_one": "{{count}} Kolonie",
+      "colonies_other": "{{count}} Kolonien",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "nothing": "Nichts zu kopieren. Unter „Nach Charakter und Planet“ eine Kolonie anhaken."
+    },
     "status": {
       "stopped": "Gestoppt",
       "expiring": "Läuft bald ab",
