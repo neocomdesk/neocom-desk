@@ -32,7 +32,6 @@ import { ColonyListHeader, ColonyRowView } from './ColonyRowView';
 import { PlanetImage } from '../PlanetImage';
 import { TodayPanel } from './TodayPanel';
 import { ExtractorAlertOffer } from './ExtractorAlertOffer';
-import { charactersWithRunningExtractor } from './extractorAlertModel';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -265,6 +264,7 @@ export function ColoniesTab({
     includeAlts,
     todayRows,
     check,
+    runningExtractorCharacterIds,
   } = model;
 
   const switchTargets = useMemo(
@@ -550,21 +550,7 @@ export function ColoniesTab({
 
           <ExtractorAlertOffer
             ready={!loading && !error && !data?.planetsFetchFailed}
-            characterIds={charactersWithRunningExtractor(
-              [
-                ...ownRows.map((row) => ({
-                  characterId,
-                  detail: details.get(row.planetId)?.cached?.data ?? null,
-                })),
-                ...altGroups.flatMap((group) =>
-                  group.colonies.map(({ detail }) => ({
-                    characterId: group.characterId,
-                    detail,
-                  }))
-                ),
-              ],
-              nowMs
-            )}
+            characterIds={runningExtractorCharacterIds}
           />
         </>
       )}

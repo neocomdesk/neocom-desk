@@ -9,7 +9,6 @@ import { useNotificationPreferences } from '@/features/notifications/preferences
 import { useNotificationAsk } from '@/features/notifications/useNotificationAsk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { reportUsage } from '@/lib/reportUsage';
-import { webPushSupport } from '@/sync/webPushSupport';
 import { extractorAlertOn } from './extractorAlertModel';
 
 let shownReported = false;
@@ -25,14 +24,15 @@ export function ExtractorAlertOffer({
   const prefs = useNotificationPreferences((state) => state.value);
   const prefsHydrated = useHydratedStore(useNotificationPreferences);
   const wanted = ready && prefsHydrated && extractorAlertOn(prefs, characterIds);
-  const { visible, permission, installRequired, dismiss, enable } = useNotificationAsk(wanted);
+  const { visible, permission, installRequired, support, dismiss, enable } =
+    useNotificationAsk(wanted);
   const [granted, setGranted] = useState(false);
   const pushFailed = usePushFailure((state) => state.value !== null);
   useHydratedStore(usePushFailure);
   const linkRef = useRef<HTMLAnchorElement>(null);
 
   const confirmed = granted && permission === 'granted';
-  const offered = visible && (installRequired || webPushSupport() === 'supported');
+  const offered = visible && (installRequired || support === 'supported');
   const askable = offered && !installRequired;
 
   useEffect(() => {

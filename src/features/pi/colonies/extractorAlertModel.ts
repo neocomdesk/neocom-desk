@@ -8,7 +8,7 @@ import {
   type NotificationPreferencesValue,
 } from '@/features/notifications/preferencesStore';
 
-export interface ColonyDetailOwner {
+interface ColonyDetailOwner {
   characterId: number;
   detail: CharacterPlanetDetail | null;
 }

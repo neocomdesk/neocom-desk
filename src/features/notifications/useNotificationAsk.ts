@@ -13,7 +13,8 @@ export function useNotificationAsk(eligible: boolean) {
   const { value, setValue } = useNotificationPromptState();
   const { permission, refresh } = useNotificationPermission();
   const hydrated = useHydratedStore(useNotificationPromptState);
-  const installRequired = webPushSupport() === 'requires-install';
+  const support = webPushSupport();
+  const installRequired = support === 'requires-install';
 
   const visible = shouldShowPermissionExplainer({
     hydrated,
@@ -35,5 +36,5 @@ export function useNotificationAsk(eligible: boolean) {
     });
   };
 
-  return { visible, permission, installRequired, dismiss, enable };
+  return { visible, permission, installRequired, support, dismiss, enable };
 }

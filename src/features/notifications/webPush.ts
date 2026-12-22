@@ -21,7 +21,6 @@ export async function enableWebPush(
 ): Promise<EnableWebPushResult> {
   const support = webPushSupport();
   if (support === 'requires-install') {
-    onAnswered?.('default');
     return { support, permission: 'default' };
   }
 

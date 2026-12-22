@@ -13767,9 +13767,9 @@
   },
   "notifications": {
     "extractorOffer": {
-      "body": "Neocom Desk를 닫아도 추출기가 멈추기 전에 이 기기로 알려 드립니다.",
+      "body": "Neocom Desk를 닫아도 추출기가 멈추기 전에 이 기기로 알려 드려요.",
       "enable": "알림 받기",
-      "confirmed": "추출기 알림이 켜졌습니다. 앱이 닫혀 있으면 마지막으로 열었을 때 확인한 시간을 기준으로 알립니다.",
+      "confirmed": "추출기 알림이 켜졌어요. 앱이 닫혀 있으면 마지막으로 열었을 때 확인한 시간을 기준으로 알려요.",
       "settingsLink": "알림 설정",
       "dismiss": "추출기 알림 안내 닫기"
     },
