@@ -11265,6 +11265,7 @@
     "pickMark": "내 선택 {{rank}}번",
     "unlockedMark": "{{aType}} 행성을 추가하면 해금",
     "unlockedMarkMany": "{{types}} 행성을 추가하면 해금",
+    "madeMark": "{{colonies}}에서 이미 생산 중",
     "tracedMark": "추적 중",
     "announceTrace": "{{name}} 추적 중. {{planets}}이(가) 필요해요. 생산 사슬은 상세 정보에 적혀 있어요.",
     "announceTraceCleared": "추적을 지웠어요.",

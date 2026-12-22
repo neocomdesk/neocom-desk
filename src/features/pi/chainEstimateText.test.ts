@@ -55,6 +55,7 @@ describe('chain estimate wording', () => {
       rank: null,
       unlockedBy: [],
       traced: false,
+      madeOn: [],
     });
     expect(name).toContain('Multi-planet estimate, needs hauling');
     expect(name).toContain('4,262,069 ISK a day across 5 planets');

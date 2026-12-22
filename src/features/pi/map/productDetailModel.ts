@@ -33,6 +33,18 @@ export interface ProductDetailView {
   makingIt: string[];
 }
 
+export function colonyMakers(
+  colonies: ProductDetailInput['colonies']
+): ReadonlyMap<number, string[]> {
+  const makers = new Map<number, string[]>();
+  for (const colony of colonies) {
+    for (const id of new Set(colony.sells)) {
+      makers.set(id, [...(makers.get(id) ?? []), colony.name]);
+    }
+  }
+  return makers;
+}
+
 export function buildProductDetail(input: ProductDetailInput): ProductDetailView {
   const { graph, typeId, trace, figure } = input;
   const product = graph.byId.get(typeId)!;
@@ -40,8 +52,8 @@ export function buildProductDetail(input: ProductDetailInput): ProductDetailView
   const planets = onePlanet ? 1 : trace.planets.length;
   const named = (id: number): NamedItem => ({ typeId: id, name: graph.byId.get(id)!.name });
 
-  const sellers = (id: number) =>
-    input.colonies.filter((colony) => colony.sells.includes(id)).map((colony) => colony.name);
+  const makers = colonyMakers(input.colonies);
+  const sellers = (id: number) => makers.get(id) ?? [];
   const ownInputs = [...trace.ids]
     .filter((id) => id !== typeId)
     .map((id) => graph.byId.get(id)!)

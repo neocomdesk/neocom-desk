@@ -11886,6 +11886,7 @@
     "pickMark": "Your pick number {{rank}}",
     "unlockedMark": "Unlocked by adding {{aType}} planet",
     "unlockedMarkMany": "Unlocked by adding {{types}} planets",
+    "madeMark": "Already made on {{colonies}}",
     "tracedMark": "Traced",
     "announceTrace": "Tracing {{name}}. Needs {{planets}}. The chain is written out in the details.",
     "announceTraceCleared": "Trace cleared.",

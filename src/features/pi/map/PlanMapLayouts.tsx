@@ -61,6 +61,7 @@ export function PhoneMapPanel({ s }: { s: PlanMapState }) {
     newIds,
     traced,
     pickRanks,
+    madeOn,
     figureOf,
     clickPlanet,
     toggleProduct,
@@ -78,6 +79,7 @@ export function PhoneMapPanel({ s }: { s: PlanMapState }) {
         newIds={newIds}
         tracedId={traced?.id ?? null}
         pickRanks={pickRanks}
+        madeOn={madeOn}
         figureOf={figureOf}
         onPlanet={clickPlanet}
         onProduct={toggleProduct}

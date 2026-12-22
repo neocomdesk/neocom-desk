@@ -12505,6 +12505,7 @@
     "pickMark": "Votre choix n° {{rank}}",
     "unlockedMark": "Débloqué en ajoutant une planète {{aType}}",
     "unlockedMarkMany": "Débloqué en ajoutant des planètes {{types}}",
+    "madeMark": "Déjà produit sur {{colonies}}",
     "tracedMark": "Tracé",
     "announceTrace": "Tracé de {{name}}. Nécessite {{planets}}. La chaîne est détaillée dans les informations.",
     "announceTraceCleared": "Tracé effacé.",
