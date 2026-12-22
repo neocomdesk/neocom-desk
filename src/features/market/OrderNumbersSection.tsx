@@ -13,12 +13,14 @@ export function OrderNumbersSection({
   row,
   deep,
   sell,
+  reachedDays,
   expanded,
   onToggle,
 }: {
   row: OpenOrderRow;
   deep: RegionCompetition | null;
   sell: ReturnType<typeof computeSellThrough>;
+  reachedDays: number | null;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -48,6 +50,9 @@ export function OrderNumbersSection({
       : sellValue;
 
   const sellsOutLabel = t(row.isBuyOrder ? 'market.orders.fillsIn' : 'market.orders.sellsOutIn');
+  const reachedLabel = t(
+    row.isBuyOrder ? 'market.orders.reachedBuyLabel' : 'market.orders.reachedSellLabel'
+  );
 
   return (
     <section>
@@ -101,6 +106,27 @@ export function OrderNumbersSection({
                 )}
               </span>
             </Field>
+            {reachedDays !== null && (
+              <Field
+                label={
+                  <span className="inline-flex items-center gap-1">
+                    {reachedLabel}
+                    <InfoTooltip
+                      label={t('common.aboutLabel', { label: reachedLabel })}
+                      content={t(
+                        row.isBuyOrder
+                          ? 'market.orders.reachedBuyHelp'
+                          : 'market.orders.reachedSellHelp'
+                      )}
+                    />
+                  </span>
+                }
+              >
+                <span className="tabular-nums">
+                  {t('market.orders.reachedValue', { days: reachedDays })}
+                </span>
+              </Field>
+            )}
             <Field label={t('market.orders.statVolumeLeft')}>
               {row.volumeTotal > 0 && (
                 <ProgressBar
