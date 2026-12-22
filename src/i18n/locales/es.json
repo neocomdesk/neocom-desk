@@ -16426,7 +16426,6 @@
       "pasteLabel": "Objetos del inventario, de una multicompra o de un fit",
       "pastePlaceholder": "Pulsa {{key}} para pegar aquí tus objetos",
       "pastePlaceholder_touch": "Mantén pulsado aquí y toca Pegar",
-      "useExample": "Usar ejemplo",
       "linesLabel": "Líneas",
       "pasteFolded_one": "{{count}} línea · Editar lista",
       "pasteFolded_many": "{{count}} líneas · Editar lista",

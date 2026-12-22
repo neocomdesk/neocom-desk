@@ -7,6 +7,8 @@ test.setTimeout(900_000);
 const OUT = process.env.VIDEO_OUT ?? 'test-results/t7688-shots';
 mkdirSync(OUT, { recursive: true });
 
+const PASTE = 'Tritanium\t1000\nDamage Control II\t1';
+
 async function signOut(page: Page, language: string): Promise<void> {
   await page.evaluate(async (code) => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -64,8 +66,7 @@ for (const view of VIEWS) {
           : words.pastePlaceholder.replace('{{key}}', apple ? '⌘V' : 'Ctrl V');
         await expect(box).toHaveAttribute('placeholder', hint);
         await shot('empty');
-        await page.getByRole('button', { name: words.useExample, exact: true }).click();
-        await expect(box).toHaveValue(/Damage Control II/);
+        await box.fill(PASTE);
         await shot('filled');
         if (view.name === '390') {
           await page.setViewportSize({ width: view.width, height: 460 });
@@ -74,7 +75,7 @@ for (const view of VIEWS) {
           await box.fill('');
           await shot('keyboard-empty');
           await page.setViewportSize({ width: view.width, height: view.height });
-          await page.getByRole('button', { name: words.useExample, exact: true }).click();
+          await box.fill(PASTE);
         }
         await page.getByRole('button', { name: words.appraise, exact: true }).click();
         await page

@@ -1,7 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import {
   Button,
   Checkbox,
@@ -22,11 +21,7 @@ import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
 import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
 import { MD_UP_QUERY, useMediaQuery, useTouchContext } from '@/lib/useMediaQuery';
-import {
-  APPRAISAL_EXAMPLE_PASTE,
-  countPasteLines,
-  pasteBoxRows,
-} from '@/engine/market/appraisalPaste';
+import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
 import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
 import { ASSETS_ENDPOINTS, type AppraisalOwnedPref } from './appraisalOwnedPref';
@@ -36,8 +31,6 @@ import { recentLabel, type RecentAppraisal } from './appraisalRecent';
 import { formatVolume } from './format';
 import { MAX_PRICE_PERCENT, MIN_PRICE_PERCENT } from './pricePercent';
 import type { AppraisalController } from './useAppraisal';
-import { APPRAISAL_LIST_PARAM } from './useAppraisalListUrl';
-import { SHARE_PARAM } from './sharedAppraisalSeed';
 
 const CLEAR_RECENT = 'clear';
 
@@ -99,12 +92,6 @@ export function AppraisalPasteCard({
   const needsCharacter = characterId === null && !lacksAssets;
   const isDesktop = useMediaQuery(MD_UP_QUERY);
   const touchContext = useTouchContext();
-  const [searchParams] = useSearchParams();
-  const importPending =
-    controller.submitted === '' &&
-    (searchParams.has(APPRAISAL_LIST_PARAM) || searchParams.has(SHARE_PARAM));
-  const textAreaRef = useRef<HTMLTextAreaElement>(null);
-  const appraiseRef = useRef<HTMLButtonElement>(null);
   const recentPicker =
     recent.length > 0 ? (
       <Select
@@ -161,7 +148,6 @@ export function AppraisalPasteCard({
         </label>
         <TextArea
           id="market-appraisal-text"
-          ref={textAreaRef}
           value={text}
           onChange={(event) => setText(event.target.value)}
           onSubmitChord={() => {
@@ -258,10 +244,9 @@ export function AppraisalPasteCard({
 
         <div className="flex flex-wrap gap-2">
           <Button
-            ref={appraiseRef}
             size="md"
             variant="primary"
-            className="max-sm:w-full"
+            className="max-sm:flex-1"
             onClick={() => appraiseFromForm(controller.appraise)}
             loading={loading}
             aria-disabled={!controller.canAppraise || undefined}
@@ -273,17 +258,6 @@ export function AppraisalPasteCard({
               {t('market.appraisal.clear')}
             </Button>
           </Tooltip>
-          {text === '' && !importPending && (
-            <Button
-              size="md"
-              onClick={() => {
-                setText(APPRAISAL_EXAMPLE_PASTE);
-                (touchContext ? appraiseRef : textAreaRef).current?.focus();
-              }}
-            >
-              {t('market.appraisal.useExample')}
-            </Button>
-          )}
         </div>
 
         {unmatchedNote}

@@ -15596,7 +15596,6 @@
       "pasteLabel": "Gegenstände aus Inventar, Multibuy oder einem Fitting",
       "pastePlaceholder": "{{key}} drücken, um Gegenstände hier einzufügen",
       "pastePlaceholder_touch": "Hier gedrückt halten, dann „Einfügen“ antippen",
-      "useExample": "Beispiel verwenden",
       "linesLabel": "Zeilen",
       "pasteFolded_one": "{{count}} Zeile · Liste bearbeiten",
       "pasteFolded_other": "{{count}} Zeilen · Liste bearbeiten",

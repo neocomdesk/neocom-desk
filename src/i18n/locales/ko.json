@@ -14766,7 +14766,6 @@
       "pasteLabel": "인벤토리, 멀티바이 또는 피팅의 아이템",
       "pastePlaceholder": "{{key}}를 눌러 여기에 아이템 붙여넣기",
       "pastePlaceholder_touch": "여기를 길게 누른 다음 붙여넣기를 탭하세요",
-      "useExample": "예시 사용",
       "linesLabel": "줄",
       "pasteFolded_other": "{{count}}줄 · 목록 수정",
       "pasteFoldedMeta": "{{hub}} · {{percent}}%",

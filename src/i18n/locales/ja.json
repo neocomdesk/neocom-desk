@@ -14766,7 +14766,6 @@
       "pasteLabel": "インベントリ、マルチバイ、フィッティングからのアイテム",
       "pastePlaceholder": "{{key}}でここにアイテムを貼り付け",
       "pastePlaceholder_touch": "ここを長押しして「貼り付け」をタップ",
-      "useExample": "例を使う",
       "linesLabel": "行",
       "pasteFolded_other": "{{count}}行 · 一覧を編集",
       "pasteFoldedMeta": "{{hub}} · {{percent}}%",
