@@ -149,6 +149,10 @@ export function AppliedDpsPanel({
     if (unheatedApplied) byInputs.set(unheatedApplied, read(unheatedApplied));
     return byInputs;
   }, [applied, unheatedApplied, target, maxRange, t]);
+  const explainedRange =
+    appliedDps(applied, target, graphs.atRange) > 0
+      ? graphs.atRange
+      : bestRange(appliedDpsVsRange(applied, { ...target, resists: undefined }, maxRange));
   const summary =
     (part: 'raw' | 'applied') =>
     ({ applied: inputs }: AppliedFigures) =>
@@ -176,7 +180,7 @@ export function AppliedDpsPanel({
               },
             ]}
           />
-          <MissileExplainer applied={applied} target={target} distance={graphs.atRange} />
+          <MissileExplainer applied={applied} target={target} distance={explainedRange} />
           <Suspense
             fallback={<Spinner size="sm" showLabel label={t('fittings.appliedDps.loading')} />}
           >

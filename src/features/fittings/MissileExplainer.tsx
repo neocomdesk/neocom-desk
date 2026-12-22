@@ -25,7 +25,7 @@ export function MissileExplainer({
       label={t('fittings.appliedDps.missile.title')}
       expanded={expanded}
       onToggle={() => setExpanded((open) => !open)}
-      className="border border-line"
+      className="rounded-xs border border-line"
     >
       <div className="px-2.5 py-2">
         <StatNote>
@@ -55,7 +55,7 @@ export function MissileExplainer({
               },
               {
                 label: t('fittings.appliedDps.missile.explosionRadius'),
-                value: `${fixed0(group.explosionRadius)} m`,
+                value: t('fittings.stats.unit.metres', { value: fixed0(group.explosionRadius) }),
               },
               {
                 label: t('fittings.appliedDps.missile.explosionVelocity'),

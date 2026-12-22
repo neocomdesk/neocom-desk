@@ -2245,11 +2245,11 @@
       "speed": "{{value}} m/s",
       "missile": {
         "title": "Pourquoi les dégâts de missiles changent",
-        "target": "À {{km}} km. Signature de la cible {{signature}} m, vitesse {{speed}} m/s.",
+        "target": "À la meilleure portée du fit, {{km}} km. Signature de la cible {{signature}} m, vitesse {{speed}} m/s.",
         "limit": {
           "full": "Dégâts complets : l'explosion couvre la cible.",
           "size": "Moins de dégâts : la cible est petite pour le rayon d'explosion.",
-          "speed": "Moins de dégâts : la vitesse et la taille de la cible dépassent l'explosion.",
+          "speed": "Moins de dégâts : la cible va trop vite pour cette explosion vu sa taille.",
           "range": "Aucun dégât : les missiles ne portent qu'à {{km}} km."
         },
         "raw": "DPS brut des lanceurs",

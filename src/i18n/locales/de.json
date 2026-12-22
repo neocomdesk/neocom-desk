@@ -2167,11 +2167,11 @@
       "speed": "{{value}} m/s",
       "missile": {
         "title": "Warum sich der Raketenschaden ändert",
-        "target": "Bei {{km}} km. Zielsignatur {{signature}} m, Tempo {{speed}} m/s.",
+        "target": "Bei der besten Reichweite des Fits, {{km}} km. Zielsignatur {{signature}} m, Tempo {{speed}} m/s.",
         "limit": {
           "full": "Voller Schaden: Die Explosion erfasst das Ziel.",
           "size": "Weniger Schaden: Das Ziel ist klein für den Explosionsradius.",
-          "speed": "Weniger Schaden: Tempo und Größe des Ziels sind zu viel für die Explosion.",
+          "speed": "Weniger Schaden: Für seine Größe ist das Ziel zu schnell für diese Explosion.",
           "range": "Kein Schaden: Die Raketen reichen nur {{km}} km."
         },
         "raw": "Werfer-DPS roh",
