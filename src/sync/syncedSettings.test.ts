@@ -56,6 +56,7 @@ const PINNED_SYNCED_SETTING_KEYS: string[] = [
   'sync.corpOverviewLayout',
   'sync.corpStockTargets',
   'sync.piCustomsRates',
+  'sync.piColonyCustomsRates',
   'sync.piExpiringSoonHours',
   'sync.moonsHiddenCorps',
   'sync.permissionMarkDismissals',

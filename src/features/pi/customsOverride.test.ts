@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   customsRateFor,
+  parseColonyCustoms,
   parseCustomsOverrides,
+  withColonyCustoms,
   withCustomsOverride,
   withoutCustomsOverride,
 } from './customsOverride';
@@ -87,5 +89,37 @@ describe('withoutCustomsOverride', () => {
 
   it('is a no-op on a system that was never overridden', () => {
     expect(withoutCustomsOverride({ [AMARR]: 0.05 }, EFA)).toEqual({ [AMARR]: 0.05 });
+  });
+});
+
+describe('colony customs exceptions', () => {
+  const PILOT = 90_000_001;
+  const ALT = 90_000_002;
+  const PLANET = 40_000_001;
+
+  it('reads rates per Character and planet, keeping zero', () => {
+    expect(parseColonyCustoms({ [PILOT]: { [PLANET]: 0 }, [ALT]: { [PLANET]: 0.05 } })).toEqual({
+      [PILOT]: { [PLANET]: 0 },
+      [ALT]: { [PLANET]: 0.05 },
+    });
+  });
+
+  it('drops anything unusable, and reads a missing setting as none', () => {
+    expect(parseColonyCustoms(undefined)).toEqual({});
+    expect(parseColonyCustoms([])).toEqual({});
+    expect(
+      parseColonyCustoms({ nobody: { [PLANET]: 0.1 }, [PILOT]: { [PLANET]: 2 }, [ALT]: 'x' })
+    ).toEqual({});
+  });
+
+  it('sets and clears one colony without disturbing another Character', () => {
+    const both = withColonyCustoms({ [ALT]: { [PLANET]: 0.2 } }, PILOT, PLANET, 0.05);
+    expect(both).toEqual({ [ALT]: { [PLANET]: 0.2 }, [PILOT]: { [PLANET]: 0.05 } });
+    expect(withColonyCustoms(both, PILOT, PLANET, null)).toEqual({ [ALT]: { [PLANET]: 0.2 } });
+  });
+
+  it('clamps, and refuses a rate that is not a number', () => {
+    expect(withColonyCustoms({}, PILOT, PLANET, 3)).toEqual({ [PILOT]: { [PLANET]: 1 } });
+    expect(withColonyCustoms({}, PILOT, PLANET, Number.NaN)).toEqual({});
   });
 });

@@ -8,6 +8,7 @@ import { planBest, type BestPlan } from '@/engine/pi/planBest';
 import { planDiff } from '@/engine/pi/planDiff';
 import { salesCapPerDay, thinSales } from '@/engine/pi/salesCap';
 import type { Goal, JumpsFn } from '@/engine/pi/goalTypes';
+import { db } from '@/db';
 import { scheduleSync, setSyncedSetting } from '@/sync';
 import { useSharedJumpBasis, jumpsBetween } from '@/features/route/jumpBasis';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -22,10 +23,13 @@ import { useCadence } from './cadencePref';
 import { PI_MAP_HREF, PLAN_CUSTOMS_HASH } from './piPlanLink';
 import { useSellHub } from './sellHub';
 import {
+  SYNCED_PI_COLONY_CUSTOMS_KEY,
   SYNCED_PI_CUSTOMS_KEY,
+  parseColonyCustoms,
+  parseCustomsOverrides,
+  withColonyCustoms,
   withCustomsOverride,
   withoutCustomsOverride,
-  type CustomsOverrides,
 } from './customsOverride';
 import { useGoalPlannerPrefs } from './goalPlannerPrefs';
 import {
@@ -36,7 +40,9 @@ import {
   plannerColonies,
   plannerPolicy,
   priceBooks,
+  type PlannerColonyRow,
 } from './goalPlannerModel';
+import type { CustomsScope } from './GoalPlannerRail';
 import { loadGoalPlannerPrices } from './goalPlannerSnapshot';
 import { usePiSnapshot } from './usePiSnapshot';
 import { usePlanetRichness } from './richnessOverride';
@@ -124,21 +130,30 @@ function GoalPlanner({
   const prices: PlanPrices | null =
     useKeyedLoad(pi && hubHydrated ? hub.id : null, loadPrices).data ?? null;
 
-  const [customsEdits, setCustomsEdits] = useState<CustomsOverrides | null>(null);
-  const customsOverrides = customsEdits ?? snapshot?.customsOverrides ?? null;
+  const customsOverrides = snapshot?.customsOverrides ?? null;
   const writeCustoms = useCallback(
-    (systemId: number, percent: number | null) => {
-      const current = customsEdits ?? snapshot?.customsOverrides ?? {};
-      const next =
-        percent === null
-          ? withoutCustomsOverride(current, systemId)
-          : withCustomsOverride(current, systemId, percent / 100);
-      setCustomsEdits(next);
-      void setSyncedSetting(SYNCED_PI_CUSTOMS_KEY, next)
+    (row: PlannerColonyRow, scope: CustomsScope, percent: number | null) => {
+      const rate = percent === null ? null : percent / 100;
+      const key = scope === 'colony' ? SYNCED_PI_COLONY_CUSTOMS_KEY : SYNCED_PI_CUSTOMS_KEY;
+      void db.settings
+        .get(key)
+        .then((stored) => {
+          if (scope === 'colony') {
+            const all = parseColonyCustoms(stored?.value);
+            return setSyncedSetting(key, withColonyCustoms(all, characterId, row.planetId, rate));
+          }
+          const system = parseCustomsOverrides(stored?.value);
+          return setSyncedSetting(
+            key,
+            rate === null
+              ? withoutCustomsOverride(system, row.systemId)
+              : withCustomsOverride(system, row.systemId, rate)
+          );
+        })
         .then(() => scheduleSync(characterId, { collections: ['settings'] }))
         .catch(() => {});
     },
-    [characterId, customsEdits, snapshot]
+    [characterId]
   );
 
   const restartHours = cadence.restartDays * HOURS_PER_DAY;
