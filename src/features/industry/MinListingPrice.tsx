@@ -36,6 +36,9 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
           ...inputs,
           targetMarginPct: parsePercent(text.replace('%', '')) ?? Number.NaN,
         });
+  const blocked =
+    inputs.totalCost === null ? 'missingCosts' : inputs.quantity > 0 ? null : 'noOutput';
+  const reason = solved?.ok === false ? solved.reason : solved ? null : blocked;
   const answer = solved?.ok
     ? t('industry.listingPrice.perUnit', { price: formatPrice(solved.price) })
     : null;
@@ -53,8 +56,8 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
         <TextInput
           size="sm"
           inputMode="decimal"
-          aria-invalid={solved?.ok === false && solved.reason === 'invalidTarget'}
-          aria-describedby={solved?.ok === false ? errorId : undefined}
+          aria-invalid={reason === 'invalidTarget'}
+          aria-describedby={reason ? errorId : undefined}
           className="w-20 text-right tabular-nums"
           value={text}
           onChange={(event) => setText(event.target.value)}
@@ -63,9 +66,19 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
           %
         </span>
       </label>
-      {solved && !solved.ok && (
-        <FieldError id={errorId}>{t(`industry.listingPrice.${solved.reason}`)}</FieldError>
+      {reason === 'invalidTarget' && (
+        <FieldError id={errorId} className="block">
+          {t('industry.listingPrice.invalidTarget')}
+        </FieldError>
       )}
+      {reason && reason !== 'invalidTarget' && (
+        <p id={errorId} className="text-warning">
+          {t(`industry.listingPrice.${reason}`)}
+        </p>
+      )}
+      <LiveStatus>
+        {reason && reason !== 'invalidTarget' ? t(`industry.listingPrice.${reason}`) : null}
+      </LiveStatus>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-base font-semibold tabular-nums">{answer ?? '—'}</p>
         <LiveStatus>{answer}</LiveStatus>

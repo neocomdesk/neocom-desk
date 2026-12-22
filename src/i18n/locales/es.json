@@ -5307,7 +5307,7 @@
     "craftScopeReactionsExcluded": "sin reacciones",
     "copyShoppingListShort": "Copiar lista de compra",
     "iskPerHourTooltip": "Beneficio dividido por el tiempo del trabajo principal (cuánto ocupa una ranura de trabajo, no cuánto esperas para vender), con la misma base de precios que la cifra de beneficio de arriba. Úsalo para comparar fabricaciones.",
-    "breakEvenPriceTooltip": "El precio más bajo al que puedes poner una unidad en venta y aun así cubrir todo el trabajo tras el impuesto de ventas y la comisión de corretaje. Con valor de reventa, también cubre lo que habrían dado tus propios materiales vendidos. Haz clic para ver el desglose completo.",
+    "breakEvenPriceTooltip": "El precio más bajo al que puedes poner una unidad en venta y aun así cubrir todo el trabajo tras el impuesto de ventas y la comisión de corretaje. Con valor de reventa, también cubre lo que habrían dado tus propios materiales vendidos. Haz clic para ver el desglose completo. El desglose también calcula el precio para un margen objetivo.",
     "costIndexTooltip": "<b>Puede diferir ligeramente:</b> EVE lo redondea a 4 decimales. Es el nivel de actividad de fabricación del sistema de fabricación, que fija la tasa del índice de costes del trabajo. Es el valor en vivo del sistema de fabricación indicado aquí. El centro comercial nunca lo cambia.",
     "invention": {
       "labRig": {

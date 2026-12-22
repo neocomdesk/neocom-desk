@@ -5307,7 +5307,7 @@
     "craftScopeReactionsExcluded": "sans réactions",
     "copyShoppingListShort": "Copier la liste de courses",
     "iskPerHourTooltip": "Profit divisé par la durée de la tâche principale (le temps qu'elle occupe un emplacement de tâche, pas le temps d'attente avant de vendre), selon la même base de prix que le profit ci-dessus. Utilisez-le pour comparer les fabrications.",
-    "breakEvenPriceTooltip": "Le prix le plus bas auquel vous pouvez lister une unité tout en couvrant toute la tâche après la taxe de vente et les frais de courtage. À la valeur de revente, il couvre aussi ce que vos propres matériaux se seraient vendus. Cliquez pour le détail complet.",
+    "breakEvenPriceTooltip": "Le prix le plus bas auquel vous pouvez lister une unité tout en couvrant toute la tâche après la taxe de vente et les frais de courtage. À la valeur de revente, il couvre aussi ce que vos propres matériaux se seraient vendus. Cliquez pour le détail complet. Le détail calcule aussi le prix pour une marge visée.",
     "costIndexTooltip": "<b>Peut être légèrement faussé :</b> EVE l'arrondit à 4 décimales. C'est le niveau d'activité de fabrication du système de fabrication, qui fixe les frais d'indice de coût de la tâche. C'est la valeur en direct du système de fabrication nommé ici. Le hub commercial ne la change jamais.",
     "invention": {
       "labRig": {

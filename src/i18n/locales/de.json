@@ -5098,7 +5098,7 @@
     "craftScopeReactionsExcluded": "keine Reaktionen",
     "copyShoppingListShort": "Einkaufsliste kopieren",
     "iskPerHourTooltip": "Gewinn geteilt durch die Zeit des Hauptjobs (wie lange er einen Job-Slot belegt, nicht wie lange Sie auf den Verkauf warten), mit derselben Preisbasis wie die Gewinnzahl oben. Nutzen Sie es, um Bauvorhaben zu vergleichen.",
-    "breakEvenPriceTooltip": "Der niedrigste Preis, zu dem Sie eine Einheit einstellen und nach Verkaufssteuer und Maklergebühr noch den gesamten Job decken. Beim Wiederverkaufswert deckt er auch ab, wofür sich Ihre eigenen Materialien hätten verkaufen lassen. Klicken Sie für die vollständige Aufschlüsselung.",
+    "breakEvenPriceTooltip": "Der niedrigste Preis, zu dem Sie eine Einheit einstellen und nach Verkaufssteuer und Maklergebühr noch den gesamten Job decken. Beim Wiederverkaufswert deckt er auch ab, wofür sich Ihre eigenen Materialien hätten verkaufen lassen. Klicken Sie für die vollständige Aufschlüsselung. Die Aufschlüsselung berechnet auch den Preis für eine Zielmarge.",
     "costIndexTooltip": "<b>Kann leicht abweichen:</b> EVE rundet auf 4 Nachkommastellen. Dies ist die Herstellungsaktivität des Bausystems, die die Kostenindex-Gebühr des Jobs bestimmt. Es ist der aktuelle Wert für das hier genannte Bausystem. Der Handelshub ändert ihn nie.",
     "invention": {
       "labRig": {

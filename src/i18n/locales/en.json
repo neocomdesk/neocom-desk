@@ -5116,7 +5116,7 @@
     "craftScopeReactionsExcluded": "no reactions",
     "copyShoppingListShort": "Copy shopping list",
     "iskPerHourTooltip": "Profit divided by the main job's time (how long it holds a job slot, not how long you wait to sell), using the same price basis as the profit figure above. Use it to compare builds.",
-    "breakEvenPriceTooltip": "The lowest price you can list one unit at and still cover the whole job after sales tax and broker fee. On resale value, it also covers what your own materials would have sold for. Click for the full breakdown.",
+    "breakEvenPriceTooltip": "The lowest price you can list one unit at and still cover the whole job after sales tax and broker fee. On resale value, it also covers what your own materials would have sold for. Click for the full breakdown. The breakdown also prices a target margin.",
     "costIndexTooltip": "<b>Can be slightly off:</b> EVE rounds it to 4 decimals. This is the build system's manufacturing activity level, which sets the job cost index fee. It is the live value for the build system named here. The trade hub never changes it.",
     "invention": {
       "labRig": {
