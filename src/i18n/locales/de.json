@@ -14876,6 +14876,14 @@
         "title": "Testmeldung",
         "body": "Meldungen bei geschlossener App erreichen dieses Gerät."
       }
+    },
+    "dailyDigest": {
+      "title": "Produktionsübersicht",
+      "allSnoozed": "Alle fertigen Einträge sind zurückgestellt.",
+      "jobs_one": "{{count}} Auftrag fertig",
+      "jobs_other": "{{count}} Aufträge fertig",
+      "planets_one": "Förderung auf {{count}} Planeten beendet",
+      "planets_other": "Förderung auf {{count}} Planeten beendet"
     }
   },
   "pwa": {
@@ -17579,7 +17587,21 @@
         "coverageEnded": "Abdeckung endete {{time}}. Prüfen Sie, ob alle Charaktere angemeldet sind, und öffnen Sie die App.",
         "onThisDevice": "Auf diesem Gerät"
       },
-      "closedAppLegend": "Kann auch bei geschlossener App ankommen."
+      "closedAppLegend": "Kann auch bei geschlossener App ankommen.",
+      "dailyDigest": {
+        "label": "Tagesübersicht",
+        "hint": "Eine Push-Nachricht pro Tag für fertige Aufträge und Förderzyklen.",
+        "sendAt": "Senden um",
+        "localTime": "Ortszeit",
+        "events": {
+          "industryJobComplete": "Industrieaufträge abgeschlossen",
+          "planetaryExtractionDone": "Planetare Förderzyklen beendet"
+        },
+        "next": "Nächste Übersicht {{time}}",
+        "warnings": "Vorwarnungen kommen weiterhin einzeln an.",
+        "scope": "Ändert nur die Zustellung von Ereignissen, die auf diesem Gerät schon aktiv sind.",
+        "needsTimed": "Zuerst „Geschlossen: Ereignisse mit festem Zeitpunkt“ einschalten."
+      }
     },
     "dataTitle": "Daten",
     "dataHint": "Leeren Sie zwischengespeicherte EVE-Daten, wenn eine Seite veraltet aussieht. Seiten laden sie erneut von EVE, wofür eine Verbindung nötig ist.",

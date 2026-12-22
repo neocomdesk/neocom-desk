@@ -4,6 +4,7 @@ import type { ProjectionRowInput } from './projectionRow.js';
 export interface StoredProjectionRow extends ProjectionRowInput {
   characterId: number;
   deviceId?: string;
+  completedAt?: number;
 }
 
 export function isHourlyTick(nowMs: number): boolean {

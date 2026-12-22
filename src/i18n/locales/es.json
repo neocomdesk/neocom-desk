@@ -15684,6 +15684,16 @@
         "title": "Alerta de prueba",
         "body": "Las alertas con la app cerrada llegan a este dispositivo."
       }
+    },
+    "dailyDigest": {
+      "title": "Resumen de producción",
+      "allSnoozed": "Todo lo terminado está pospuesto.",
+      "jobs_one": "{{count}} trabajo terminado",
+      "jobs_many": "{{count}} trabajos terminados",
+      "jobs_other": "{{count}} trabajos terminados",
+      "planets_one": "Extracción terminada en {{count}} planeta",
+      "planets_many": "Extracción terminada en {{count}} planetas",
+      "planets_other": "Extracción terminada en {{count}} planetas"
     }
   },
   "pwa": {
@@ -18488,7 +18498,21 @@
         "coverageEnded": "La cobertura terminó {{time}}. Comprueba que todos los personajes tengan sesión y abre la app.",
         "onThisDevice": "En este dispositivo"
       },
-      "closedAppLegend": "Puede llegar con la app cerrada."
+      "closedAppLegend": "Puede llegar con la app cerrada.",
+      "dailyDigest": {
+        "label": "Resumen diario",
+        "hint": "Un aviso push al día con los trabajos y ciclos de extracción terminados.",
+        "sendAt": "Enviar a las",
+        "localTime": "Hora local",
+        "events": {
+          "industryJobComplete": "Trabajos de industria completados",
+          "planetaryExtractionDone": "Ciclos de extracción planetaria terminados"
+        },
+        "next": "Próximo resumen: {{time}}",
+        "warnings": "Las advertencias previas siguen llegando por separado.",
+        "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo.",
+        "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
+      }
     },
     "dataTitle": "Datos",
     "dataHint": "Borra los datos de EVE en caché si una página se ve desactualizada. Las páginas los cargan de nuevo desde EVE, lo que requiere conexión.",
