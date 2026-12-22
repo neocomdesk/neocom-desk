@@ -209,7 +209,7 @@ export function PlanEditor({
     planEntryCount: plan.entries.length,
     editable,
     trainedSkills,
-    pastedPlanText: visitor ? undefined : pastedPlanText,
+    pastedPlanText,
     onUpdate,
   });
   const exporter = usePlanExport({

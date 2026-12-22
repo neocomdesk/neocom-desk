@@ -127,35 +127,35 @@ export function usePlanTools({
           },
         ]
       : []),
-    {
-      id: 'assumptions',
-      title: t('plans.assumptions.title'),
-      group: {
-        summary: assumptionsSummary(
+    ...(visitor
+      ? []
+      : [
           {
-            alpha: cloneState === 'alpha',
-            whatIf,
-            matchedJumpClone: matchedCloneId !== null,
-            boosterCount: activeBoosters.length,
-          },
-          t
-        ),
-        sections: [
-          {
-            id: 'assumption-controls',
+            id: 'assumptions',
             title: t('plans.assumptions.title'),
-            hideTitle: true,
-            content: (
-              <AssumptionControls
-                assumptions={assumptions}
-                alphaCappedCount={alphaCappedSteps.size}
-                implants={implants}
-              />
-            ),
-          },
-          ...(visitor
-            ? []
-            : [
+            group: {
+              summary: assumptionsSummary(
+                {
+                  alpha: cloneState === 'alpha',
+                  whatIf,
+                  matchedJumpClone: matchedCloneId !== null,
+                  boosterCount: activeBoosters.length,
+                },
+                t
+              ),
+              sections: [
+                {
+                  id: 'assumption-controls',
+                  title: t('plans.assumptions.title'),
+                  hideTitle: true,
+                  content: (
+                    <AssumptionControls
+                      assumptions={assumptions}
+                      alphaCappedCount={alphaCappedSteps.size}
+                      implants={implants}
+                    />
+                  ),
+                },
                 {
                   id: 'injectors',
                   title: t('plans.injectors.title'),
@@ -168,10 +168,10 @@ export function usePlanTools({
                     />
                   ),
                 },
-              ]),
-        ],
-      },
-    },
+              ],
+            },
+          },
+        ]),
     ...(roster.length > 1
       ? [
           {
