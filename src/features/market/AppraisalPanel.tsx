@@ -60,6 +60,7 @@ import { DEFAULT_REFINING_SETUP } from '@/engine/industry/refiningSetup';
 import { basisAvailable, refineEfficiencyRange } from '@/engine/market/refineBreakdown';
 import type { AppraisalItem, RefineBasis } from '@/engine/market/appraisal';
 import type { AppraisalController } from './useAppraisal';
+import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
 import { SoldPerDayFailedNote } from './SoldPerDayFailedNote';
 import { TableScroll } from '@/components/ui/TableScroll';
 
@@ -472,7 +473,16 @@ export function AppraisalPanel({
             ) : result === null || totals === undefined ? (
               <EmptyState
                 title={t('market.appraisal.emptyTitle')}
-                hint={t('market.appraisal.emptyHint')}
+                hint={
+                  <>
+                    {t('market.appraisal.emptyHint')}
+                    <span className="block touch:hidden">
+                      {t('market.appraisal.emptyHintAnywhere', {
+                        key: pasteDisplayKey(isApplePlatform()),
+                      })}
+                    </span>
+                  </>
+                }
                 className="py-8"
               />
             ) : rows.length === 0 ? (
