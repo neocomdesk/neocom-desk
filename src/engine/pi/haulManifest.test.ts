@@ -19,7 +19,7 @@ describe('haulManifest', () => {
       ],
       3
     );
-    expect(result.colonies.map((c) => [c.key, c.lines[0]!.units])).toEqual([
+    expect([...result.colonies].map(([key, lines]) => [key, lines[0]!.units])).toEqual([
       ['a', 14400],
       ['b', 2880],
     ]);

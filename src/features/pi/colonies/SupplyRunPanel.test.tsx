@@ -38,7 +38,7 @@ const colony = (key: string, detail: CharacterPlanetDetail | null): SupplyColony
 function renderPanel(colonies: SupplyColony[]) {
   return render(
     <MemoryRouter>
-      <SupplyRunPanel colonies={colonies} pi={pi} nowMs={3_600_000} haulDays={3} unread={[]} />
+      <SupplyRunPanel colonies={colonies} pi={pi} haulDays={3} unread={[]} />
     </MemoryRouter>
   );
 }
@@ -58,9 +58,9 @@ describe('SupplyRunPanel', () => {
     renderPanel([colony('a', factory), colony('b', factory), colony('c', null)]);
     await user.click(screen.getByRole('button', { name: 'Factory supply run' }));
     const copy = screen.getByRole('button', { name: 'Copy Multibuy' });
-    expect(copy).toBeDisabled();
+    expect(copy).toHaveAttribute('aria-disabled', 'true');
     await user.click(screen.getByRole('checkbox', { name: /Planet c/ }));
-    await user.click(copy);
+    await user.click(screen.getByRole('button', { name: 'Copy Multibuy' }));
     expect(write).toHaveBeenCalledWith('Water 28800');
   });
 });

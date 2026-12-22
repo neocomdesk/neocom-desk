@@ -12761,7 +12761,6 @@
       "windowHint": "How long this load must last. It starts from your haul setting and is not saved.",
       "copy": "Copy Multibuy",
       "fullRate": "Full factory rate for the whole time. Stored stock is not taken off. Items a colony extracts or makes itself are left out.",
-      "snapshot": "Oldest snapshot: {{age}} ago.",
       "missing": "No details for these colonies. Clear a box to copy without it.",
       "unread": "Not counted (not loaded or no access): {{names}}",
       "byPlanet": "By Character and planet",
@@ -12770,7 +12769,10 @@
       "volumeUnknown": "Volume unknown",
       "stored": "{{units}} in storage at snapshot",
       "colonies_one": "{{count}} colony",
-      "colonies_other": "{{count}} colonies"
+      "colonies_other": "{{count}} colonies",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "nothing": "Nothing to copy. Tick a colony under By Character and planet."
     },
     "status": {
       "stopped": "Stopped",

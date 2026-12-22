@@ -313,6 +313,10 @@ export function ColoniesTab({
 
   if (loading && !data) return null;
 
+  const supplyUnread = [
+    ...(planetsResult ? [] : [activeCharacterName]),
+    ...(showAltColonies ? [...roster.notLoaded, ...roster.skipped].map((c) => c.name) : []),
+  ];
   const supplyColonies: SupplyColony[] = [
     ...ownRows.map((row) => {
       const cached = details.get(row.planetId)?.cached;
@@ -386,11 +390,8 @@ export function ColoniesTab({
           <SupplyRunPanel
             colonies={supplyColonies}
             pi={pi}
-            nowMs={nowMs}
             haulDays={cadence.haulDays}
-            unread={
-              showAltColonies ? [...roster.notLoaded, ...roster.skipped].map((c) => c.name) : []
-            }
+            unread={supplyUnread}
           />
 
           <AssumedCustomsNote

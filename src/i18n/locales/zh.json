@@ -12055,7 +12055,6 @@
       "windowHint": "这批货物需要维持的时间。默认取自运输设置，不会保存。",
       "copy": "复制 Multibuy",
       "fullRate": "按工厂满负荷计算整个时段。不扣除现有库存。殖民地自行开采或生产的物品不计入。",
-      "snapshot": "最早快照：{{age}}前。",
       "missing": "以下殖民地没有详细数据。取消勾选即可不含它们进行复制。",
       "unread": "未计入（未加载或无权限）：{{names}}",
       "byPlanet": "按角色和行星",
@@ -12063,7 +12062,10 @@
       "volumeIncomplete": "{{volume}} + 未知",
       "volumeUnknown": "体积未知",
       "stored": "快照时库存 {{units}}",
-      "colonies_other": "{{count}} 个殖民地"
+      "colonies_other": "{{count}} 个殖民地",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "nothing": "没有可复制的内容。请在“按角色和行星”中勾选殖民地。"
     },
     "status": {
       "stopped": "已停止",

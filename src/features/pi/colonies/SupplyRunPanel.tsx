@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, CollapsiblePanel, Disclosure, Eyebrow, TypeIcon } from '@/components/ui';
+import {
+  Button,
+  Checkbox,
+  CollapsiblePanel,
+  DataAgeBadge,
+  Disclosure,
+  Eyebrow,
+  Tooltip,
+  TypeIcon,
+} from '@/components/ui';
+import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
+import { toggleInSet } from '@/lib/sets';
 import { DividedList } from '@/components/ui/DividedList';
 import * as Icon from '@/components/ui/icons';
 import type { CharacterPlanetDetail } from '@/esi/endpoints';
@@ -12,7 +23,6 @@ import { multibuyText } from '@/engine/market/haulingPlan';
 import { writeToClipboard } from '@/lib/clipboard';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { formatCount } from '@/lib/formatCount';
-import { formatDuration } from '@/lib/duration';
 import type { PiCadenceDays } from '../cadencePref';
 import { CadenceRow } from '../piControls';
 import { PiProductLink } from '../PiProductLink';
@@ -28,25 +38,26 @@ export interface SupplyColony {
 interface SupplyRunPanelProps {
   colonies: readonly SupplyColony[];
   pi: PiData | null;
-  nowMs: number;
   haulDays: PiCadenceDays;
   unread: readonly string[];
 }
 
-export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: SupplyRunPanelProps) {
+export function SupplyRunPanel({ colonies, pi, haulDays, unread }: SupplyRunPanelProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [byPlanet, setByPlanet] = useState(false);
   const [chosenDays, setChosenDays] = useState<PiCadenceDays | null>(null);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => new Set());
-  const { copied, flash } = useCopyFeedback<'ok' | 'failed'>(3000);
+  const { copied, flash } = useCopyFeedback<'ok' | 'failed'>(2000);
   if (!pi) return null;
 
   const entries = colonies.map((colony) => ({
     ...colony,
     inputs: colony.detail ? importedInputs(colony.detail.pins, pi) : null,
   }));
-  const eligible = entries.flatMap((e) => (e.inputs?.length ? [{ ...e, inputs: e.inputs }] : []));
+  const eligible = entries.flatMap(({ detail, inputs, ...e }) =>
+    detail && inputs?.length ? [{ ...e, detail, inputs }] : []
+  );
   if (eligible.length === 0) return null;
 
   const missing = entries.filter((e) => e.inputs === null);
@@ -54,7 +65,6 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
   const blocked = missing.some((e) => !excluded.has(e.key));
   const days = chosenDays ?? haulDays;
   const manifest = haulManifest(included, days);
-  const linesByKey = new Map(manifest.colonies.map((c) => [c.key, c.lines]));
   const oldest = Math.min(...included.flatMap((e) => (e.fetchedAt ? [e.fetchedAt.getTime()] : [])));
   const characters = [...new Set(eligible.map((e) => e.characterName))];
   const volume = (m3: number) => t('piColonies.expanded.broughtInM3', { m3: formatCount(m3) });
@@ -62,18 +72,47 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
     ? t('piColonies.supply.volumeIncomplete', { volume: volume(manifest.m3) })
     : volume(manifest.m3);
 
-  const toggle = (key: string) =>
-    setExcluded((current) => {
-      const next = new Set(current);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
+  const toggle = (key: string) => setExcluded((current) => toggleInSet(current, key));
   const include = (key: string, label: string) => (
-    <label className="flex min-h-9 items-center gap-2 text-xs md:min-h-0">
-      <Checkbox checked={!excluded.has(key)} onChange={() => toggle(key)} />
+    <label className="flex items-center gap-2 text-xs touch:min-h-9">
+      <span className={touchCheckboxLabelClassName}>
+        <Checkbox checked={!excluded.has(key)} onChange={() => toggle(key)} />
+      </span>
       <span className="min-w-0">{label}</span>
     </label>
+  );
+
+  const copyBlock = blocked
+    ? t('piColonies.supply.missing')
+    : manifest.lines.length === 0
+      ? t('piColonies.supply.nothing')
+      : null;
+  const copy = () =>
+    writeToClipboard(
+      multibuyText(manifest.lines.map((l) => ({ name: l.name, quantity: l.units })))
+    ).then(
+      () => flash('ok'),
+      () => flash('failed')
+    );
+  const copyButton = (
+    <Button
+      variant="primary"
+      aria-disabled={copyBlock !== null}
+      onClick={() => {
+        if (!copyBlock) void copy();
+      }}
+    >
+      <Icon.CopyToClipboard size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+      <span aria-live="polite">
+        {t(
+          copied === 'ok'
+            ? 'piColonies.supply.copied'
+            : copied === 'failed'
+              ? 'piColonies.supply.copyFailed'
+              : 'piColonies.supply.copy'
+        )}
+      </span>
+    </Button>
   );
 
   return (
@@ -89,6 +128,9 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
             t('piColonies.supply.units', { units: formatCount(manifest.units) }),
             totalVolume,
           ].join(' · ')}
+          {Number.isFinite(oldest) && (
+            <DataAgeBadge date={new Date(oldest)} alwaysVisible className="ml-2 inline-flex" />
+          )}
         </span>
       }
     >
@@ -100,36 +142,16 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
             value={days}
             onChange={setChosenDays}
           />
-          <div className="flex items-center gap-2">
-            <span role="status" className="text-xs text-text-dim">
-              {copied === 'ok' && t('fittings.export.copied.multibuy')}
-              {copied === 'failed' && t('fittings.export.copyFailed')}
-            </span>
-            <Button
-              variant="primary"
-              disabled={blocked || manifest.lines.length === 0}
-              onClick={() =>
-                void writeToClipboard(
-                  multibuyText(manifest.lines.map((l) => ({ name: l.name, quantity: l.units })))
-                ).then(
-                  () => flash('ok'),
-                  () => flash('failed')
-                )
-              }
-            >
-              <Icon.CopyToClipboard size={Icon.ICON_SIZE.sm} aria-hidden="true" />
-              {t('piColonies.supply.copy')}
-            </Button>
-          </div>
+          {copyBlock ? (
+            <Tooltip content={copyBlock} openOnTap>
+              {copyButton}
+            </Tooltip>
+          ) : (
+            copyButton
+          )}
         </div>
 
-        <p className="text-xs text-text-dim">
-          {t('piColonies.supply.fullRate')}
-          {Number.isFinite(oldest) &&
-            ` ${t('piColonies.supply.snapshot', {
-              age: formatDuration(Math.max(0, nowMs - oldest) / 1000),
-            })}`}
-        </p>
+        <p className="text-xs text-text-dim">{t('piColonies.supply.fullRate')}</p>
 
         {missing.length > 0 && (
           <div className="flex flex-col gap-1">
@@ -145,6 +167,9 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
           </p>
         )}
 
+        {manifest.lines.length === 0 && (
+          <p className="text-xs text-text-dim">{t('piColonies.supply.nothing')}</p>
+        )}
         {manifest.lines.length > 0 && (
           <DividedList as="ul">
             {manifest.lines.map((line) => (
@@ -169,7 +194,7 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
           expanded={byPlanet}
           onToggle={() => setByPlanet(!byPlanet)}
         >
-          <div className="flex flex-col gap-3">
+          <div className="flex max-w-xl flex-col gap-3 px-2.5 py-2">
             {characters.map((characterName) => (
               <div key={characterName} className="flex flex-col gap-1">
                 <Eyebrow>{characterName}</Eyebrow>
@@ -177,16 +202,13 @@ export function SupplyRunPanel({ colonies, pi, nowMs, haulDays, unread }: Supply
                   .filter((e) => e.characterName === characterName)
                   .map((e) => {
                     const stored = new Map(
-                      colonyStorageContents(e.detail!.pins, pi, null).map((c) => [
-                        c.typeId,
-                        c.units,
-                      ])
+                      colonyStorageContents(e.detail.pins, pi, null).map((c) => [c.typeId, c.units])
                     );
                     return (
                       <div key={e.key} className="border-t border-line pt-1">
                         {include(e.key, e.planetName)}
                         <ul className="pl-6 text-xs">
-                          {(linesByKey.get(e.key) ?? []).map((line) => (
+                          {(manifest.colonies.get(e.key) ?? []).map((line) => (
                             <li key={line.typeId} className="flex flex-wrap gap-x-2">
                               <span className="min-w-0 flex-1 truncate">{line.name}</span>
                               <span className="tabular-nums">
