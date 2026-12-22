@@ -32,6 +32,7 @@ async function open(page: Page, options: Options = {}) {
   await page.addInitScript((code) => localStorage.setItem('neocom.language', code), language);
   await hideSandboxNoise(page);
   await openWorld(page, './market/appraisal', { warm: false });
+  await page.locator('h2 [role="combobox"]').first().waitFor();
   if (fits) {
     const codes = await page.evaluate(async () => {
       const share = await import('/src/engine/fittings/fittingShare.ts' as string);
@@ -124,7 +125,19 @@ async function shoot(page: Page, name: string) {
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth
   );
-  if (overflow > 0) console.log(`OVERFLOW ${name} ${overflow}px`);
+  if (overflow > 0) {
+    const widest = await page.evaluate(() =>
+      [...document.querySelectorAll('body *')]
+        .filter((element) => element.getBoundingClientRect().right > window.innerWidth + 1)
+        .filter((element) => getComputedStyle(element).position === 'absolute')
+        .slice(0, 6)
+        .map(
+          (element) =>
+            `${element.tagName} ${element.className} | ${element.textContent?.slice(0, 40)}`
+        )
+    );
+    console.log(`OVERFLOW ${name} ${overflow}px\n${widest.join('\n')}`);
+  }
 }
 
 for (const language of LANGUAGES) {
@@ -180,3 +193,13 @@ for (const [language, width] of [
     await shoot(page, `width-${language}-${width}`);
   });
 }
+
+test('paste at 1024 in German for comparison', async ({ page }) => {
+  await open(page, { language: 'de', viewport: { width: 1024, height: 844 } });
+  await page.locator('h2 [role="combobox"]').first().click();
+  await page.getByRole('option').first().click();
+  await page.locator('#market-appraisal-text').fill('Tritanium 1000\nDamage Control II 3');
+  await page.getByRole('button', { name: 'Bewerten' }).click();
+  await page.waitForTimeout(3500);
+  await shoot(page, 'compare-paste-de-1024');
+});

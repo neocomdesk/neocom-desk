@@ -8,7 +8,6 @@ import {
   Panel,
   SearchInput,
   Spinner,
-  StatChip,
   TextInput,
   Tooltip,
 } from '@/components/ui';
@@ -20,7 +19,6 @@ import {
   tappableRowClassName,
 } from '@/components/ui/controlStyles';
 import { filterMyFittings } from '@/engine/fittings/myFittings';
-import { formatCount } from '@/lib/formatCount';
 import { AppraisalBasisControls, type AppraisalBasisControlsProps } from './AppraisalBasisControls';
 import type { FitPickRow, FitShoppingList } from './useFitShoppingList';
 
@@ -56,17 +54,7 @@ export function AppraisalFittingsCard({
     list.ready && !list.blocked && !list.resolving && list.problem === null && list.text === '';
   const empty = list.rows.length === 0 && !appraised;
   return (
-    <Panel
-      title={title}
-      meta={
-        list.fits > 0 ? (
-          <StatChip
-            label={t('market.appraisal.fittings.hullsLabel')}
-            value={formatCount(list.hulls)}
-          />
-        ) : undefined
-      }
-    >
+    <Panel title={title}>
       <div className="flex flex-col gap-2">
         {!list.ready ? (
           <Spinner block="panel" label={t('common.loading')} />
