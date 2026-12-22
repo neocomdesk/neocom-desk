@@ -164,7 +164,7 @@ export function buildColumns(
             loading="lazy"
             alt={t('characters.portraitAlt', { name: row.character.name })}
           />
-          <span className="truncate font-medium">{row.character.name}</span>
+          <span className="min-w-0 font-medium wrap-anywhere">{row.character.name}</span>
           <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
         </span>
       ),

@@ -127,7 +127,7 @@ export const CharacterCard = memo(function CharacterCard({
                     data-character-select={character.characterId}
                     onClick={() => onSelect(character.characterId)}
                     className={cx(
-                      'inline-flex min-h-6 max-w-full items-center truncate rounded-xs text-left text-sm font-semibold',
+                      'inline-flex min-h-6 max-w-full items-center rounded-xs text-left text-sm font-semibold wrap-anywhere',
                       interactiveClassName,
                       focusRingClassName
                     )}

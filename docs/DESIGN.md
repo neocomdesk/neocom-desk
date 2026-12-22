@@ -698,6 +698,8 @@ Three rules hold this together:
   (`items-start sm:items-end`) — Industry's materials table is the worked
   example.
 
+A roster whose rows are told apart by a long name (the Characters table) is not such a matrix: it stacks, the name wraps in full as the card title, and `mobileSort` carries the sort.
+
 Opt out with `responsive="table"` in two cases, and no others. Either the
 columns _are_ the content — a matrix where a card per row would make
 cross-row comparison unscannable; a matrix earns its sideways scroll, a list
