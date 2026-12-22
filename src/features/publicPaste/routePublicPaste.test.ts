@@ -58,9 +58,9 @@ describe('routePublicPaste', () => {
     expect(await routePublicPaste('x')).toEqual({ kind: 'unreadable' });
   });
 
-  it.each(['skillPlan'])('asks for a login on %s', async (destination) => {
-    classified(destination);
-    expect(await routePublicPaste('x')).toEqual({ kind: 'login' });
+  it('hands a skill plan to Skill Plans', async () => {
+    classified('skillPlan');
+    expect(await routePublicPaste('x')).toEqual({ kind: 'skillPlan', text: 'x' });
     expect(loadFittingFromText).not.toHaveBeenCalled();
   });
 

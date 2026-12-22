@@ -6,7 +6,7 @@ export type PublicPaste =
   | { kind: 'survey'; text: string }
   | { kind: 'dscan'; text: string }
   | { kind: 'local'; text: string }
-  | { kind: 'login' }
+  | { kind: 'skillPlan'; text: string }
   | { kind: 'unreadable' };
 
 const UNREADABLE: PublicPaste = { kind: 'unreadable' };
@@ -25,7 +25,7 @@ export async function routePublicPaste(text: string): Promise<PublicPaste> {
       return { kind: destination, text };
     if (destination === 'pilotList') return { kind: 'local', text };
     if (destination === 'fitting') return await fittingCode(text);
-    return { kind: 'login' };
+    return { kind: 'skillPlan', text };
   } catch {
     return UNREADABLE;
   }
