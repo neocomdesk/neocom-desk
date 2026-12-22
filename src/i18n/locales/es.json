@@ -18510,7 +18510,8 @@
         },
         "next": "Próximo resumen: {{time}}",
         "warnings": "Las advertencias previas siguen llegando por separado.",
-        "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo."
+        "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo.",
+        "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
       }
     },
     "dataTitle": "Datos",

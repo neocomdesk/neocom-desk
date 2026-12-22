@@ -18510,7 +18510,8 @@
         },
         "next": "Prochain résumé : {{time}}",
         "warnings": "Les alertes anticipées arrivent toujours séparément.",
-        "scope": "Ne modifie que l’envoi des événements déjà activés sur cet appareil."
+        "scope": "Ne modifie que l’envoi des événements déjà activés sur cet appareil.",
+        "needsTimed": "Activez d’abord « Fermée : événements à heure connue »."
       }
     },
     "dataTitle": "Données",

@@ -17738,7 +17738,8 @@
         },
         "next": "Next summary {{time}}",
         "warnings": "Advance warnings still arrive separately.",
-        "scope": "Only changes delivery for events already on for this device."
+        "scope": "Only changes delivery for events already on for this device.",
+        "needsTimed": "Turn on “Closed: things with a known time” first."
       }
     },
     "dataTitle": "Data",

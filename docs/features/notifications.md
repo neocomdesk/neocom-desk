@@ -165,7 +165,7 @@ Hedged = push wording hedges because an ordinary in-game action while the app is
 
 Settings > Notifications, per device, default off: hour (local), industry jobs, extraction cycles. The app stamps `digestAt` (`nextDigestSlot`, Quiet Time applied) on those rows; `registerDevice` stores it as `fireAt` with `completedAt`, keeps completed rows across refreshes, and `dispatchProjections` sends one `digest` push per device per send time (`digestSentSlot`). The service worker localizes it from copy the app saved in Dexie, drops snoozed items and writes the feed rows.
 
-- **Deploy:** `firebase deploy --only functions` (`dispatchProjections`, `alertsCall`). An older server ignores `digestAt` and sends instantly; the app keeps popups on until `registerDevice` answers `dailyDigest`.
+- **Deploy:** functions first (`firebase deploy --only functions`: `dispatchProjections`, `alertsCall`), then the app. An older server ignores `digestAt` and sends instantly; the app keeps popups on until `registerDevice` answers `dailyDigest`.
 - **Cost:** no new function, query or index; one transaction per device per summary.
 - **Rollback:** redeploying the old functions sends held rows one by one at their send time.
 

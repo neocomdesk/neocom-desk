@@ -17599,7 +17599,8 @@
         },
         "next": "Nächste Übersicht {{time}}",
         "warnings": "Vorwarnungen kommen weiterhin einzeln an.",
-        "scope": "Ändert nur die Zustellung von Ereignissen, die auf diesem Gerät schon aktiv sind."
+        "scope": "Ändert nur die Zustellung von Ereignissen, die auf diesem Gerät schon aktiv sind.",
+        "needsTimed": "Zuerst „Geschlossen: Ereignisse mit festem Zeitpunkt“ einschalten."
       }
     },
     "dataTitle": "Daten",

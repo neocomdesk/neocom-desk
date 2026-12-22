@@ -19,7 +19,7 @@ import { HOLOGRAM_CACHE, HOLOGRAM_INDEX_CACHE } from '@/features/fittings/ring/s
 import { handlePush, type PushEnv } from '@/features/notifications/pushHandler';
 import { recordFeedEntry } from '@/features/notifications/feed';
 import { DIGEST_STATE_KEY, type DigestState } from '@/features/notifications/dailyDigestPush';
-import { parseSnoozeMap } from '@/features/notifications/snooze';
+import { parseSnoozeMap, SNOOZE_SETTING_KEY } from '@/features/notifications/snooze';
 import { resolvePublicNames, resolvePushNames } from '@/features/notifications/pushNames';
 import { db } from '@/db';
 import { readTimeZone } from '@/lib/timeFormat';
@@ -231,7 +231,7 @@ function pushEnv(): PushEnv {
     digestState: async () =>
       (await db.settings.get(DIGEST_STATE_KEY))?.value as DigestState | undefined,
     snoozed: async () =>
-      parseSnoozeMap((await db.settings.get('notifications.snoozedGroups'))?.value) ?? undefined,
+      parseSnoozeMap((await db.settings.get(SNOOZE_SETTING_KEY))?.value) ?? undefined,
   };
 }
 

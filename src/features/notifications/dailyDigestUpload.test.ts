@@ -3,7 +3,7 @@ import { db } from '@/db';
 import type { ProjectionRow } from '@/engine/projection';
 import { DEFAULT_NOTIFICATION_PREFERENCES, useNotificationPreferences } from './preferencesStore';
 import { withDailyDigest } from './dailyDigestPrefs';
-import { planDigestUpload, readSummarizedKeys } from './dailyDigestUpload';
+import { planDigestUpload, readSummarizedKeys, saveDigestState } from './dailyDigestUpload';
 import { DIGEST_STATE_KEY } from './dailyDigestPush';
 
 const NOW = Date.now();
@@ -39,7 +39,8 @@ describe('planDigestUpload', () => {
     const plan = await planDigestUpload(rows, [1, 2], NOW);
     expect(plan.rows.get(1)?.map((r) => r.digestAt !== undefined)).toEqual([true, false]);
     expect(plan.rows.get(2)?.[0].digestAt).toBeUndefined();
-    expect(await db.settings.get(DIGEST_STATE_KEY)).toBeDefined();
+    expect(await db.settings.get(DIGEST_STATE_KEY)).toBeUndefined();
+    await saveDigestState(plan.held);
 
     expect((await readSummarizedKeys(on)).size).toBe(0);
     await db.settings.put({ key: 'notifications.dailyDigestSupported', value: true });

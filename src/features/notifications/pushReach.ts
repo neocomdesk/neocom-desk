@@ -12,8 +12,10 @@ export const useTestPushSupported = createLocalSetting<boolean>({
   internal: true,
 });
 
+export const DIGEST_SUPPORTED_KEY = 'notifications.dailyDigestSupported';
+
 export const useDailyDigestSupported = createLocalSetting<boolean>({
-  key: 'notifications.dailyDigestSupported',
+  key: DIGEST_SUPPORTED_KEY,
   defaultValue: false,
   internal: true,
 });

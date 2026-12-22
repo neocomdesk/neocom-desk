@@ -10,7 +10,7 @@ import { quietHoursPayload } from './quietTime';
 import type { ServerEventRegistration } from './serverEvents';
 import { recordAlertsGrantScopes } from './alertsGrant';
 import { routeRulesForServer } from './nearbyRouteRules';
-import { planDigestUpload } from './dailyDigestUpload';
+import { planDigestUpload, saveDigestState } from './dailyDigestUpload';
 
 export async function uploadProjectionRows(
   rowsByCharacter: ReadonlyMap<number, ProjectionRow[]>,
@@ -24,7 +24,9 @@ export async function uploadProjectionRows(
     const { registerDeviceForWebPush } = await import('@/sync/deviceRegistration');
     const registration = await navigator.serviceWorker.ready;
     const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY ?? '';
-    const { rows, digest } = await planDigestUpload(rowsByCharacter, [...rowsByCharacter.keys()]);
+    const { rows, digest, held } = await planDigestUpload(rowsByCharacter, [
+      ...rowsByCharacter.keys(),
+    ]);
     const result = await registerDeviceForWebPush(vapidKey, registration, rows, {
       digest,
       skipIfUnchanged: true,
@@ -34,6 +36,9 @@ export async function uploadProjectionRows(
       routeRules: await routeRulesForServer(serverEventsByCharacter),
     });
     settlePushRegistration(result);
+    if (digest && result) {
+      await saveDigestState(held.filter((row) => result.registered.includes(row.characterId)));
+    }
     await recordProjectionUpload(result, await db.characters.count());
     await recordServerSupport(result);
     await recordSeenEveTypes(result?.seenTypes);

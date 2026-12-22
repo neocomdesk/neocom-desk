@@ -30,6 +30,7 @@ export const PER_DEVICE_MARKER = 'perDeviceProjections';
 export const PROJECTION_HASHES_FIELD = 'projectionHashes';
 
 const MAX_BATCH_OPS = 500;
+const CLOCK_AHEAD_MS = 5 * 60 * 1000;
 
 export function projectionDocId(deviceId: string, occurrenceKey: string): string {
   return `${deviceId}:${occurrenceKey}`;
@@ -229,7 +230,7 @@ export async function writeDeviceRegistration(
         const held = doc.data() as StoredProjectionRow;
         if (
           held.completedAt === undefined ||
-          held.completedAt > now ||
+          held.completedAt > now + CLOCK_AHEAD_MS ||
           !digestEvents.includes(held.eventId)
         ) {
           ops.push((b) => b.delete(doc.ref));

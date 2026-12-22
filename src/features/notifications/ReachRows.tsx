@@ -18,7 +18,7 @@ import {
   useTestPushSupported,
 } from './pushReach';
 import { QuietTimeFields } from './QuietTimeFields';
-import { DailyDigestFields } from './DailyDigestRow';
+import { DailyDigestFields } from './DailyDigestFields';
 import { dailyDigestView, withDailyDigest } from './dailyDigestPrefs';
 import { setDeviceNotificationPrefs } from './preferences';
 import { quietTimeView, withQuietTime } from './quietTime';
@@ -158,6 +158,8 @@ export function ReachRows({
   const summaryTitle = t('settings.notifications.dailyDigest.label');
   const timedOn = pushOn && !off.has('timed');
   const summaryOn = timedOn && dailyDigestView(prefs).enabled;
+  const summaryNeedsTimed = pushOn && off.has('timed');
+  const summaryLocked = summaryNeedsTimed || (!timedOn && !fixable);
   const toggleSummary = () => {
     void setDeviceNotificationPrefs(withDailyDigest(prefs, { enabled: !summaryOn }));
     if (!summaryOn && !timedOn) toggle('timed', true);
@@ -250,9 +252,12 @@ export function ReachRows({
       {(!pushOn || summarySupported) && (
         <Row
           title={summaryTitle}
-          detail={blocked ?? t('settings.notifications.dailyDigest.hint')}
+          detail={
+            blocked ??
+            t(`settings.notifications.dailyDigest.${summaryNeedsTimed ? 'needsTimed' : 'hint'}`)
+          }
           status={
-            !timedOn && !fixable ? (
+            summaryLocked ? (
               <span className="text-text-dim">{t(key('off'))}</span>
             ) : (
               <TextLink label={summaryTitle} checked={summaryOn} onClick={toggleSummary}>

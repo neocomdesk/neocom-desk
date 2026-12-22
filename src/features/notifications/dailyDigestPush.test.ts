@@ -80,4 +80,20 @@ describe('daily summary push', () => {
     }
     expect(bodies).toEqual(['Завершена 1 работа', 'Завершено 2 работы', 'Завершено 5 работ']);
   });
+
+  it('keeps history for items too many to list in the push', async () => {
+    const row = {
+      characterId: 1,
+      eventId: 'industryJobComplete' as const,
+      title: 't',
+      body: 'b',
+      fireAt: 5,
+      digestAt: NOW,
+    };
+    const { env, feed } = fakeEnv({
+      digestState: async () => ({ language: 'en', rows: { '1:industryJobComplete:99': row } }),
+    });
+    await handlePush(env, push([KEYS[0]]), NOW);
+    expect(feed.map((entry) => entry.id)).toEqual(['1:industryJobComplete:99']);
+  });
 });

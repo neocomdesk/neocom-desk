@@ -7,7 +7,7 @@ import { useNotificationPreferences } from './preferencesStore';
 import { quietHoursPayload } from './quietTime';
 import { recordAlertsGrantScopes } from './alertsGrant';
 import { routeRulesForServer } from './nearbyRouteRules';
-import { planDigestUpload } from './dailyDigestUpload';
+import { planDigestUpload, saveDigestState } from './dailyDigestUpload';
 import { webPushSupport, type WebPushSupport } from '@/sync/webPushSupport';
 
 export interface EnableWebPushResult {
@@ -54,6 +54,7 @@ export async function enableWebPush(): Promise<EnableWebPushResult> {
         routeRules: await routeRulesForServer(serverEventsByCharacter),
       });
       settlePushRegistration(result);
+      if (digest) await saveDigestState([]);
       await recordServerSupport(result);
       await recordSeenEveTypes(result?.seenTypes);
       await recordAlertsGrantScopes(result);

@@ -1,5 +1,6 @@
 import type { i18n as I18n } from 'i18next';
 import { summarizeDigestKeys } from '@/engine/dailyDigest';
+import { DAY_MS } from '@/lib/age';
 import { fallbackNotificationOptions } from './notificationOptions';
 import { withoutSnoozed } from './snooze';
 import type { NotificationEventId } from './events';
@@ -20,6 +21,7 @@ export interface DigestState {
       title: string;
       body: string;
       fireAt: number;
+      digestAt?: number;
     }
   >;
 }
@@ -86,12 +88,22 @@ export async function handleDigestPush(
     tag: DIGEST_TAG,
     ...(empty ? { silent: true, renotify: false } : {}),
   });
-  const feedWrites = push.keys.map((id) => {
+  const truncated = all.jobs < push.jobs || all.planets < push.planets;
+  const unlisted = truncated
+    ? Object.entries(state?.rows ?? {})
+        .filter(([, row]) => row.digestAt !== undefined && row.digestAt <= now)
+        .filter(([, row]) => now - (row.digestAt ?? 0) < DAY_MS)
+        .map(([id]) => id)
+    : [];
+  const feedWrites = [...new Set([...push.keys, ...unlisted])].map((id) => {
     const row = state?.rows[id];
     if (!row) return Promise.resolve();
-    const { fireAt, ...entry } = row;
+    const { characterId, eventId, title, body, fireAt } = row;
     return env.recordFeedEntry({
-      ...entry,
+      characterId,
+      eventId,
+      title,
+      body,
       id,
       firedAt: Math.min(fireAt, now),
       notifiedHereAt: now,

@@ -10,6 +10,7 @@ import {
   type NotificationPreferencesValue,
 } from './preferencesStore';
 import { readNotificationPermission } from './permission';
+import { DIGEST_SUPPORTED_KEY } from './pushReach';
 import { activeDigest } from './dailyDigestPrefs';
 import { quietHoursPayload } from './quietTime';
 import { DIGEST_STATE_KEY, type DigestState } from './dailyDigestPush';
@@ -26,10 +27,11 @@ export async function planDigestUpload(
 ): Promise<{
   rows: ReadonlyMap<number, readonly ProjectionRow[]>;
   digest: DigestUpload | null;
+  held: readonly ProjectionRow[];
 }> {
   const prefs = useNotificationPreferences.getState().value;
   const active = activeDigest(prefs);
-  if (!active) return { rows: rowsByCharacter, digest: null };
+  if (!active) return { rows: rowsByCharacter, digest: null, held: [] };
 
   const quiet = quietHoursPayload(prefs);
   const eventsByCharacter = new Map(
@@ -54,9 +56,9 @@ export async function planDigestUpload(
       }),
     ])
   );
-  await saveDigestState(held, now);
   return {
     rows,
+    held,
     digest: {
       nextSlot: nextDigestSlot(now, active.hour, quiet),
       eventsByCharacter,
@@ -64,14 +66,17 @@ export async function planDigestUpload(
   };
 }
 
-async function saveDigestState(held: readonly ProjectionRow[], now: number): Promise<void> {
+export async function saveDigestState(
+  held: readonly ProjectionRow[],
+  now = Date.now()
+): Promise<void> {
   await db.transaction('rw', db.settings, async () => {
     const previous = (await db.settings.get(DIGEST_STATE_KEY))?.value as DigestState | undefined;
     const rows = Object.fromEntries(
       Object.entries(previous?.rows ?? {}).filter(([, row]) => now - row.fireAt < 7 * DAY_MS)
     );
-    for (const { occurrenceKey, characterId, eventId, title, body, fireAt } of held) {
-      rows[occurrenceKey] = { characterId, eventId, title, body, fireAt };
+    for (const { occurrenceKey, characterId, eventId, title, body, fireAt, digestAt } of held) {
+      rows[occurrenceKey] = { characterId, eventId, title, body, fireAt, digestAt };
     }
     const value: DigestState = {
       language: i18n.language,
@@ -88,7 +93,7 @@ export async function readSummarizedKeys(
 ): Promise<ReadonlySet<string>> {
   const active = activeDigest(prefs);
   if (!active || readNotificationPermission() !== 'granted') return new Set();
-  if ((await db.settings.get('notifications.dailyDigestSupported'))?.value !== true) {
+  if ((await db.settings.get(DIGEST_SUPPORTED_KEY))?.value !== true) {
     return new Set();
   }
   const state = (await db.settings.get(DIGEST_STATE_KEY))?.value as DigestState | undefined;

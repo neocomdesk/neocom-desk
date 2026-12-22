@@ -155,3 +155,14 @@ describe('daily summary row', () => {
     expect(screen.queryByRole('switch', { name: 'Daily summary' })).toBeNull();
   });
 });
+
+describe('daily summary and a turned-off channel', () => {
+  it('never turns the known-time pushes back on', () => {
+    useNotificationPreferences.setState({
+      value: { ...DEFAULT_NOTIFICATION_PREFERENCES, pathsOff: ['timed'] },
+    });
+    show();
+    expect(screen.queryByRole('switch', { name: 'Daily summary' })).toBeNull();
+    expect(screen.getByText(/Turn on .* first/)).toBeInTheDocument();
+  });
+});

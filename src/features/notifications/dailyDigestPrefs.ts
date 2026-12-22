@@ -1,4 +1,5 @@
 import { DIGEST_EVENT_IDS, type DigestEventId } from '@/engine/dailyDigest';
+import { isRecord } from '@/engine/guards';
 import type { NotificationPreferencesValue } from './preferencesStore';
 
 export interface DailyDigestPrefs {
@@ -10,8 +11,8 @@ export interface DailyDigestPrefs {
 export const DEFAULT_DIGEST_HOUR = 8;
 
 export function isDailyDigestPrefs(raw: unknown): raw is DailyDigestPrefs {
-  if (typeof raw !== 'object' || raw === null) return false;
-  const r = raw as Record<string, unknown>;
+  if (!isRecord(raw)) return false;
+  const r = raw;
   return (
     typeof r.enabled === 'boolean' &&
     typeof r.hour === 'number' &&
