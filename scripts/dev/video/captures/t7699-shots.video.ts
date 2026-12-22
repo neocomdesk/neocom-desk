@@ -47,6 +47,12 @@ async function shoot(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );
   if (overflow > 0) problems.push(`${lang} ${size.name} ${route} overflow ${overflow}px`);
+  const pitch = await page.getByRole('main').locator('section p').first().innerText();
+  if (/your own data|Ihre eigenen Daten|自分のデータ/.test(pitch))
+    problems.push(`${lang} ${size.name} ${route} shows the generic line`);
+  const button = await page.getByRole('main').locator('section img').first().boundingBox();
+  if (Math.round(button?.width ?? 0) !== 195)
+    problems.push(`${lang} ${size.name} ${route} button width ${button?.width}`);
   const file = `${OUT}/${route.replace('/', '-')}-${lang}-${size.name}.png`;
   await page.screenshot({ path: file });
   return file;
