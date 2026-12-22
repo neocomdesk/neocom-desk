@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { db } from '@/db';
@@ -46,6 +46,23 @@ describe('AnsiblexGatesDialog', () => {
       }),
     ]);
     expect(await screen.findByText('1 Ansiblex known')).toBeInTheDocument();
+  });
+
+  it('marks the unread line, and follows it when a line above goes', async () => {
+    render(<AnsiblexGatesDialog mode="paste" systems={SYSTEMS} onClose={() => {}} />);
+    const box = screen.getByRole('textbox', { name: 'Ansiblex, one per line' });
+    const marked = () =>
+      [...document.querySelectorAll('li[data-error]')].map((line) => line.textContent);
+
+    await userEvent.click(box);
+    await userEvent.paste('1DQ1-A » J5A-IX\nJ5A-IX » Nowhere');
+    await userEvent.click(screen.getByRole('button', { name: 'Add Ansiblex' }));
+    await screen.findByText('Line 2: no system named Nowhere.');
+    expect(marked()).toEqual(['2']);
+
+    fireEvent.change(box, { target: { value: 'J5A-IX » Nowhere' } });
+    expect(screen.getByText('Line 1: no system named Nowhere.')).toBeInTheDocument();
+    expect(marked()).toEqual(['1']);
   });
 
   it('removes a gate from the list', async () => {

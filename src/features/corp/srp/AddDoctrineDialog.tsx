@@ -5,8 +5,8 @@ import {
   Field,
   FieldError,
   Fields,
+  LineNumberTextArea,
   NativeSelect,
-  TextArea,
   TextInput,
 } from '@/components/ui';
 import { Modal } from '@/components/ui/Modal';
@@ -182,12 +182,11 @@ export function AddDoctrineDialog({ source, characterId, onAdd, onClose }: Props
                 )
               }
             >
-              <TextArea
+              <LineNumberTextArea
+                errorLines={new Set(unresolved.flatMap((warning) => warning.line ?? []))}
                 id={textId}
                 ref={areaRef}
-                mono
                 rows={8}
-                className="w-full"
                 value={text}
                 placeholder={t('srp.settings.doctrines.dialog.eftPlaceholder')}
                 aria-invalid={parsed.failed && text.trim() !== '' ? true : undefined}
