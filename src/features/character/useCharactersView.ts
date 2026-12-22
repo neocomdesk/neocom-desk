@@ -202,8 +202,8 @@ export function useCharactersView(input: CharactersViewInput) {
   }
 
   const sortStatsById = new Map<number, CharacterSortStats>();
-  for (const [characterId, core] of rosterCore) {
-    const base = core.stats;
+  for (const { characterId, name } of characters ?? []) {
+    const base = rosterCore.get(characterId)?.stats ?? { name };
     const groupId = groupIdByCharacterId.get(characterId);
     const groupName = groupId ? groups.find((group) => group.id === groupId)?.name : undefined;
     sortStatsById.set(characterId, {

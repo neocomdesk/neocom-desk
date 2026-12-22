@@ -2,9 +2,13 @@ import { liveQuery } from 'dexie';
 import { useEffect, useState } from 'react';
 import { loadRosterSnapshot, type RosterEntry } from '@/features/character/roster';
 import { rosterCoreMap, mergeRosterCore, type RosterCore } from '@/features/character/rosterView';
+import { keepUnchanged } from '@/lib/keepUnchanged';
 import { loadRosterAttention, type AttentionEntry } from '@/features/character/rosterAttention';
 
-export function useRosterData(characters: readonly { characterId: number }[] | undefined) {
+const byId = (entries: readonly AttentionEntry[]) =>
+  new Map(entries.map((entry) => [entry.characterId, entry]));
+
+export function useRosterData() {
   const [rosterCore, setRosterCore] = useState<Map<number, RosterCore>>(new Map());
   const [attentionById, setAttentionById] = useState<Map<number, AttentionEntry>>(new Map());
   const [refreshingAll, setRefreshingAll] = useState(false);
@@ -18,28 +22,20 @@ export function useRosterData(characters: readonly { characterId: number }[] | u
   }
 
   useEffect(() => {
-    const subscription = liveQuery(() => loadRosterSnapshot()).subscribe({
-      next: (roster) => setRosterCore(rosterCoreMap(roster, Date.now())),
+    const roster = liveQuery(() => loadRosterSnapshot()).subscribe({
+      next: (entries) =>
+        setRosterCore((previous) => keepUnchanged(previous, rosterCoreMap(entries, Date.now()))),
       error: () => undefined,
     });
-    return () => subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      if (!characters || characters.length === 0) {
-        if (!cancelled) setAttentionById(new Map());
-        return;
-      }
-      const attention = await loadRosterAttention();
-      if (cancelled) return;
-      setAttentionById(new Map(attention.map((entry) => [entry.characterId, entry])));
-    })();
+    const attention = liveQuery(() => loadRosterAttention()).subscribe({
+      next: (entries) => setAttentionById((previous) => keepUnchanged(previous, byId(entries))),
+      error: () => undefined,
+    });
     return () => {
-      cancelled = true;
+      roster.unsubscribe();
+      attention.unsubscribe();
     };
-  }, [characters]);
+  }, []);
 
   async function refreshAll() {
     if (refreshingAll) return;
@@ -51,7 +47,7 @@ export function useRosterData(characters: readonly { characterId: number }[] | u
         loadRosterAttention({ live: true }),
       ]);
       applyRoster(roster, now);
-      setAttentionById(new Map(attention.map((entry) => [entry.characterId, entry])));
+      setAttentionById(byId(attention));
     } finally {
       setRefreshingAll(false);
     }
