@@ -4,10 +4,10 @@ import { beginGrant } from '@/app/grantAction';
 import { useCharacterLacksEndpoints } from '@/app/useGrantedScopes';
 import {
   Button,
+  LineNumberTextArea,
   LiveStatus,
   Modal,
   NeedsConnection,
-  TextArea,
   textActionClassName,
   Tooltip,
 } from '@/components/ui';
@@ -15,6 +15,7 @@ import { type CharacterRecord } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
 import { parseGateList, type GateListError, type SystemLookup } from '@/engine/route/ansiblex';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
+import { entriesInDraft } from '@/lib/entriesInDraft';
 import {
   ANSIBLEX_SEARCH_ENDPOINTS,
   findGatesWithCharacter,
@@ -133,8 +134,18 @@ export function AnsiblexGatesDialog({
   const [pasted, setPasted] = useState('');
   const [pasteResult, setPasteResult] = useState<{
     added: number;
+    text: string;
     errors: GateListError[];
   } | null>(null);
+  const pasteErrors = [
+    ...new Map(
+      entriesInDraft(
+        pasted,
+        pasteResult?.text,
+        (pasteResult?.errors ?? []).map((error) => ({ ...error, lines: [error.line] }))
+      ).flatMap(({ lines, ...error }) => lines.map((line) => [line, { ...error, line }]))
+    ).values(),
+  ];
   const [searches, setSearches] = useState<ReadonlyMap<number, SearchStatus>>(new Map());
   const searching = [...searches.values()].includes('running');
   const findReason =
@@ -169,7 +180,7 @@ export function AnsiblexGatesDialog({
     if (lookup === null) return;
     const { gates: read, errors } = parseGateList(pasted, lookup);
     await savePastedGates(read);
-    setPasteResult({ added: read.length, errors });
+    setPasteResult({ added: read.length, text: pasted, errors });
     if (errors.length === 0) setPasted('');
   }
 
@@ -213,7 +224,8 @@ export function AnsiblexGatesDialog({
 
         <section className="space-y-2">
           <h3 className="font-semibold">{t('travel.bridges.pasteTitle')}</h3>
-          <TextArea
+          <LineNumberTextArea
+            errorLines={new Set(pasteErrors.map((error) => error.line))}
             aria-label={t('travel.bridges.pasteLabel')}
             placeholder={t('travel.bridges.pastePlaceholder')}
             rows={4}
@@ -252,9 +264,9 @@ export function AnsiblexGatesDialog({
                 </LiveStatus>
                 {t('travel.bridges.pasteAdded', { count: pasteResult.added })}
               </p>
-              {pasteResult.errors.length > 0 && (
+              {pasteErrors.length > 0 && (
                 <ul className="list-disc space-y-0.5 pl-5 text-danger">
-                  {pasteResult.errors.map((error) => (
+                  {pasteErrors.map((error) => (
                     <li key={error.line}>{pasteErrorText(error, t)}</li>
                   ))}
                 </ul>

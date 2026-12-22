@@ -55,7 +55,7 @@ export function LineNumberTextArea({
         wrap="off"
         onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
         className={cx(
-          'block min-w-0 resize-y p-2 leading-5 text-text placeholder:text-text-dim focus-visible:outline-hidden!',
+          'block min-w-0 resize-y p-2 leading-5 text-text placeholder:whitespace-pre-wrap placeholder:text-text-dim focus-visible:outline-hidden!',
           className
         )}
       />

@@ -150,6 +150,18 @@ function withoutLineNumbers(parts: LoadParts): LoadParts {
   };
 }
 
+function numberedFrom(pasted: string, parsed: string, parts: LoadParts): LoadParts {
+  const start = pasted.indexOf(parsed);
+  if (start === -1) return withoutLineNumbers(parts);
+  const above = pasted.slice(0, start).split(/\r\n|\r|\n/).length - 1;
+  return {
+    ...parts,
+    unresolved: parts.unresolved.map((warning) =>
+      warning.line === undefined ? warning : { ...warning, line: warning.line + above }
+    ),
+  };
+}
+
 async function readEveWorkbench(
   fitId: string,
   sources: TextLoadSources
@@ -182,7 +194,11 @@ export async function loadText(
   const { typeByName, slotByTypeId, mutaplasmids } = await sources.catalog();
   let parts: LoadParts;
   if (input.kind === 'eft') {
-    parts = loadEftFitting(input.text, typeByName, slotByTypeId, mutaplasmids);
+    parts = numberedFrom(
+      text,
+      input.text,
+      loadEftFitting(input.text, typeByName, slotByTypeId, mutaplasmids)
+    );
   } else if (input.kind === 'eveWorkbench') {
     parts = withoutLineNumbers(
       loadEftFitting(workbenchEft, typeByName, slotByTypeId, mutaplasmids)

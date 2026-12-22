@@ -90,21 +90,6 @@ export function countPasteLines(text: string): number {
   return text.split(LINE_BREAK).filter((line) => line.trim() !== '').length;
 }
 
-export function unmatchedInDraft<T extends { lines: number[] }>(
-  draft: string,
-  appraised: string | undefined,
-  unmatched: T[]
-): T[] {
-  if (appraised === undefined) return unmatched;
-  const then = appraised.split(LINE_BREAK);
-  const now = draft.split(LINE_BREAK);
-  return unmatched.flatMap((entry) => {
-    const bad = new Set(entry.lines.map((line) => then[line - 1]));
-    const lines = now.flatMap((text, index) => (bad.has(text) ? [index + 1] : []));
-    return lines.length > 0 ? [{ ...entry, lines }] : [];
-  });
-}
-
 const PASTE_BOX_MIN_ROWS = 4;
 const PASTE_BOX_MAX_ROWS = 14;
 const PASTE_BOX_EMPTY_ROWS = 6;

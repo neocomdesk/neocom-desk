@@ -65,6 +65,11 @@ describe('loadText', () => {
     expect(outcome).toMatchObject({ kind: 'fitting', fitting: { name: 'PvE A' } });
   });
 
+  it('numbers unresolved lines from the top of the paste, blank lines included', async () => {
+    const outcome = await loadText('\n\n[Rifter, A]\nNot A Module', sources());
+    expect(outcome).toMatchObject({ unresolved: [{ line: 4, text: 'Not A Module' }] });
+  });
+
   it.each(['[Rifter]', '[Rifter, ]'])('names %s after the hull', async (header) => {
     const outcome = await loadText(header + '\n125mm Gatling AutoCannon I', sources());
     expect(outcome).toMatchObject({ kind: 'fitting', fitting: { name: 'Rifter' } });

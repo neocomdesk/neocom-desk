@@ -106,6 +106,9 @@ describe('ImportClipboardDialog', () => {
 
     expect(await screen.findByText('Gunnery IV')).toBeInTheDocument();
     expect(screen.getByText(/^Line 2:/)).toBeInTheDocument();
+    expect(
+      [...document.querySelectorAll('li[data-error]')].map((line) => line.textContent)
+    ).toEqual(['2']);
     expect(onApply).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Apply' }));
