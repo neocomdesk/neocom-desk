@@ -200,7 +200,11 @@ describe('PermissionsPanel — every Permission', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Grant Mail' }));
 
-    expect(mockedGrant).toHaveBeenCalledWith({ characterId: CHARACTER_ID, groups: ['mail'] });
+    expect(mockedGrant).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: CHARACTER_ID,
+      groups: ['mail'],
+    });
   });
 
   it('has no Remove action anywhere', () => {
@@ -306,7 +310,11 @@ describe('PermissionsPanel — the Corporation row', () => {
 
     await userEvent.click(grant);
 
-    expect(mockedGrant).toHaveBeenCalledWith({ characterId: CHARACTER_ID, groups: ['corp'] });
+    expect(mockedGrant).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: CHARACTER_ID,
+      groups: ['corp'],
+    });
   });
 
   it('not-granted: offers Grant, since roles are unknowable until then', () => {

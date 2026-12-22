@@ -64,7 +64,10 @@ describe('AuthFailureRedirect', () => {
     useAuthFailure.getState().reportTokenFailure(CHARACTER_ID);
     renderApp();
     await userEvent.click(await screen.findByRole('button', { name: 'Log in' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: CHARACTER_ID });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'login_notice',
+      characterId: CHARACTER_ID,
+    });
   });
 
   it('shows no notice for a character that no longer exists', async () => {
@@ -131,7 +134,11 @@ describe('AuthFailureNotice', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: CHARACTER_ID, groups: ['mailSend'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'login_notice',
+      characterId: CHARACTER_ID,
+      groups: ['mailSend'],
+    });
   });
 
   it('asks for no Permission when the failure names no endpoint', async () => {
@@ -144,7 +151,11 @@ describe('AuthFailureNotice', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: CHARACTER_ID, groups: [] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'login_notice',
+      characterId: CHARACTER_ID,
+      groups: [],
+    });
   });
 
   it('names the active character so the pilot knows which one to re-auth', async () => {

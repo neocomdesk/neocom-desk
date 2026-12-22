@@ -80,7 +80,7 @@ export function FinishSetupHost() {
       onClose={close}
       onAddAnother={() => {
         close();
-        void beginAddCharacterLogin();
+        void beginAddCharacterLogin('finish_setup');
       }}
     />
   );

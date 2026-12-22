@@ -57,7 +57,7 @@ export function CustomizePermissionsDialog({
       try {
         await persist({ groups });
       } catch {}
-      await beginCustomizedAddCharacterLogin(groups);
+      await beginCustomizedAddCharacterLogin(groups, 'permissions_dialog');
       setPending(null);
     } catch {
       setSubmitting(false);

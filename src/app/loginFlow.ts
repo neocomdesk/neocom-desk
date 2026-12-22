@@ -17,8 +17,11 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { assignLocation } from './navigation';
 import { currentRouterPath, isOnRoute } from './routerPath';
 import { loadGrantedScopes } from './grantedScopes';
+import type { LoginSource } from './featureEvents';
+import { reportLoginStarted } from './loginUsage';
 
 export interface EveLoginOptions {
+  source: LoginSource;
   characterId?: number;
   groups?: readonly ScopeGroup[];
 }
@@ -48,7 +51,8 @@ async function defaultOnFill(): Promise<string[]> {
   }
 }
 
-export async function beginEveLogin(options: EveLoginOptions = {}): Promise<void> {
+export async function beginEveLogin(options: EveLoginOptions): Promise<void> {
+  reportLoginStarted(options.source);
   const characterId = options.characterId ?? useActiveCharacter.getState().activeCharacterId;
   rememberThisPage();
   assignLocation(await startLogin(await requestedScopes(characterId, options.groups ?? [])));
@@ -131,22 +135,26 @@ function forgetStrayLanding(): void {
   if (!LANDING_KEEPING_ROUTES.some((route) => isOnRoute(here, route))) clearLoginReturnTo();
 }
 
-export async function beginAddCharacterLogin(): Promise<void> {
+export async function beginAddCharacterLogin(source: LoginSource): Promise<void> {
+  reportLoginStarted(source);
   forgetStrayLanding();
   assignLocation(await startLogin(await requestedScopes(null, [])));
 }
 
 export async function beginCustomizedAddCharacterLogin(
-  groups: readonly ScopeGroup[]
+  groups: readonly ScopeGroup[],
+  source: LoginSource
 ): Promise<void> {
+  reportLoginStarted(source);
   const scopes = [...new Set([...CORE_GRANT, ...groups.flatMap((group) => scopesForGroup(group))])];
   forgetStrayLanding();
   assignLocation(await startLogin(scopes));
 }
 
-export async function retryLastLogin(): Promise<boolean> {
+export async function retryLastLogin(source?: LoginSource): Promise<boolean> {
   const scopes = scopesForRetry();
   if (!scopes) return false;
+  if (source) reportLoginStarted(source);
   const landing = takeLoginReturnTo();
   if (landing !== null) setLoginReturnTo(landing);
   assignLocation(await startLogin(scopes));

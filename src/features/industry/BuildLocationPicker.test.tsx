@@ -71,7 +71,7 @@ describe('BuildLocationPicker', () => {
     expect(screen.queryByLabelText('Build location')).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Log in again' }));
 
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: 91 });
+    expect(beginEveLogin).toHaveBeenCalledWith({ source: 'permission_prompt', characterId: 91 });
   });
 
   it('keeps the summary and the override toggle while the grant is still unknown', () => {

@@ -55,7 +55,10 @@ export function NeedsLoginNotice() {
         title={t('reauth.loginTitle', { character: character.name })}
         hint={t('reauth.refusedHint')}
         actionLabel={t('reauth.loginAction')}
-        onLogin={() => void beginEveLogin({ characterId: character.characterId })}
+        cause="expired_login"
+        onLogin={() =>
+          void beginEveLogin({ source: 'login_notice', characterId: character.characterId })
+        }
         onDismiss={() => setDismissedId(character.characterId)}
       />
     </div>
@@ -140,6 +143,7 @@ function AuthFailureBlock({
             size="sm"
             onClick={() =>
               void beginEveLogin({
+                source: 'login_notice',
                 characterId: failure.characterId,
                 groups: failure.endpointId ? permissionsForEndpoints([failure.endpointId]) : [],
               })

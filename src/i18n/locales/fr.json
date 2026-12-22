@@ -17902,7 +17902,7 @@
     "updatePending": "La mise à jour est encore en cours de déploiement. Réessayez dans quelques minutes.",
     "analyticsTitle": "Statistiques",
     "analyticsLabel": "Envoyer des statistiques d’utilisation",
-    "analyticsHint": "N’envoie à PostHog que le nom de la page, le temps passé dessus et le nom d’une fonction ou d’une commande utilisée. Jamais d’identifiants de personnage, de corporation ou autres, ni rien de ce que vous avez saisi.",
+    "analyticsHint": "N’envoie à PostHog que le nom de la page, le temps passé dessus et le nom d’une fonction ou d’une commande utilisée, ainsi que le déroulement d’une connexion. Jamais d’identifiants de personnage, de corporation ou autres, ni rien de ce que vous avez saisi.",
     "offline": {
       "hint": "Les gros fichiers de référence et les pages de l’application se téléchargent à la première utilisation, ou en arrière-plan en Wi-Fi. Téléchargez tout pour travailler hors ligne.",
       "packsLabel": "Téléchargé sur cet appareil",

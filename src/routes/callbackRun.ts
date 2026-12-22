@@ -37,6 +37,7 @@ import {
   type VettingLoginOutcome,
 } from '@/features/corp/vetting/vettingLoginState';
 import { retryLastLoginOnce } from '@/app/loginFlow';
+import { reportLoginReturned } from '@/app/loginUsage';
 import { isOfflineFailure } from '@/esi/client';
 import { callableErrorReason } from '@/lib/callableError';
 import { reportFailure } from '@/observability/reportFailure';
@@ -186,6 +187,7 @@ function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorK
     })
     .then(async ({ character, firstEver }) => {
       clearLoginRecovery();
+      reportLoginReturned(state ?? '', 'success', firstEver);
       offerFinishSetup(character.characterId);
       try {
         const { activeCharacterId, setActiveCharacter } = useActiveCharacter.getState();
@@ -197,13 +199,17 @@ function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorK
       return null;
     })
     .catch(async (err: unknown): Promise<ErrorKind> => {
+      const failed = (kind: Exclude<ErrorKind, null>) => {
+        if (state) reportLoginReturned(state, kind);
+        return kind;
+      };
       if (err instanceof SsoRejection) {
         clearLoginIntent();
-        return err.code === 'access_denied' ? 'denied' : 'generic';
+        return failed(err.code === 'access_denied' ? 'denied' : 'generic');
       }
-      if (isOfflineFailure(err)) return 'offline';
+      if (isOfflineFailure(err)) return failed('offline');
       if (await retryLastLoginOnce().catch(() => false)) return null;
-      return err instanceof LoginError ? err.reason : 'generic';
+      return failed(err instanceof LoginError ? err.reason : 'generic');
     });
 }
 

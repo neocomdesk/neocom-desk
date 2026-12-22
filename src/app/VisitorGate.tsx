@@ -30,7 +30,7 @@ function VisitorBlankPage({ path }: { path: AppRoutePath }) {
     <div className="mx-auto max-w-page space-y-4">
       <PageHeader title={title} />
       {tabs && <BlankTabs page={tabs} path={path} label={title} />}
-      <VisitorSignInCard>{t('visitor.pageNeedsLogin')}</VisitorSignInCard>
+      <VisitorSignInCard source="locked_page">{t('visitor.pageNeedsLogin')}</VisitorSignInCard>
     </div>
   );
 }

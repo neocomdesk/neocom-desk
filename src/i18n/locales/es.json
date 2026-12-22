@@ -17902,7 +17902,7 @@
     "updatePending": "La actualización aún se está desplegando. Inténtalo de nuevo en unos minutos.",
     "analyticsTitle": "Analíticas",
     "analyticsLabel": "Enviar estadísticas de uso",
-    "analyticsHint": "Envía a PostHog solo el nombre de la página, el tiempo en ella y el nombre de la función o el control que usaste. Nunca IDs de personajes, corporaciones u otros, ni nada de lo que escribiste.",
+    "analyticsHint": "Envía a PostHog solo el nombre de la página, el tiempo en ella y el nombre de la función o el control que usaste, y cómo fue un inicio de sesión. Nunca IDs de personajes, corporaciones u otros, ni nada de lo que escribiste.",
     "offline": {
       "hint": "Los archivos de referencia grandes y las páginas de la app se descargan al necesitarlos por primera vez, o en segundo plano con Wi-Fi. Descarga todo para trabajar sin conexión.",
       "packsLabel": "Descargado en este dispositivo",

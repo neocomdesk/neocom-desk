@@ -76,6 +76,7 @@ function GrantBannerView({
   const hint = title && !slot.shared ? title : missing ? undefined : t('reauth.refusedHint');
   return (
     <ReauthBanner
+      cause={missing ? 'missing_permission' : 'expired_login'}
       title={
         missing
           ? t('reauth.missingTitle', { character, permissions })

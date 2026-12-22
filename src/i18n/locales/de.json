@@ -17009,7 +17009,7 @@
     "updatePending": "Das Update wird noch ausgerollt. Versuchen Sie es in ein paar Minuten erneut.",
     "analyticsTitle": "Analyse",
     "analyticsLabel": "Nutzungsstatistiken senden",
-    "analyticsHint": "Sendet an PostHog nur den Seitennamen, die Verweildauer und den Namen einer genutzten Funktion oder Schaltfläche. Niemals Charakter-, Corporation- oder andere IDs oder etwas, das Sie eingegeben haben.",
+    "analyticsHint": "Sendet an PostHog nur den Seitennamen, die Verweildauer und den Namen einer genutzten Funktion oder Schaltfläche sowie den Verlauf einer Anmeldung. Niemals Charakter-, Corporation- oder andere IDs oder etwas, das Sie eingegeben haben.",
     "offline": {
       "hint": "Große Referenzdateien und App-Seiten werden beim ersten Bedarf geladen oder im Hintergrund per WLAN. Laden Sie alles herunter, um offline zu arbeiten.",
       "packsLabel": "Auf diesem Gerät heruntergeladen",

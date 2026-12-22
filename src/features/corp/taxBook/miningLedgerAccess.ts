@@ -28,7 +28,7 @@ export function useMiningLedgerAccess(): MiningLedgerAccess & { request: () => P
   const resolved = miningLedgerAccess(access);
   const request = useCallback(async () => {
     if (characterId === null) return;
-    await beginEveLogin({ characterId, groups: ['corp'] });
+    await beginEveLogin({ source: 'permission_prompt', characterId, groups: ['corp'] });
   }, [characterId]);
   return { ...resolved, request };
 }

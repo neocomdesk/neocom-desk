@@ -67,6 +67,7 @@ function LockedRouteBanner({
   const character = read.name ?? t('reauth.unknownCharacter');
   return (
     <ReauthBanner
+      cause={missing.length > 0 ? 'missing_permission' : 'expired_login'}
       title={
         missing.length > 0
           ? t('reauth.missingTitle', {
@@ -76,7 +77,9 @@ function LockedRouteBanner({
           : t('reauth.loginTitle', { character })
       }
       actionLabel={missing.length > 0 ? t('reauth.grantAction') : t('reauth.loginAction')}
-      onLogin={() => void beginEveLogin({ groups: permissionsForRoute(path) })}
+      onLogin={() =>
+        void beginEveLogin({ source: 'locked_page', groups: permissionsForRoute(path) })
+      }
       soleAction
     />
   );

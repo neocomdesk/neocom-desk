@@ -7,6 +7,7 @@ const meta = {
   component: ReauthBanner,
   tags: ['autodocs'],
   args: {
+    cause: 'expired_login',
     title: 'Access needed',
     hint: 'Neocom Desk needs your permission to read this Character’s assets.',
     actionLabel: 'Log in with EVE',

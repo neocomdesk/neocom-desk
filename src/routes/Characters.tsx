@@ -376,7 +376,7 @@ export function Characters() {
                   size="md"
                   className="rounded-r-none"
                   aria-label={t('characters.add')}
-                  onClick={() => void beginAddCharacterLogin()}
+                  onClick={() => void beginAddCharacterLogin('characters')}
                 >
                   <Icon.AddCharacter />
                   <span className="hidden sm:inline">{t('characters.addLabel')}</span>

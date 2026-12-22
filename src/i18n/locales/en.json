@@ -17010,7 +17010,7 @@
     "updatePending": "The update is still rolling out. Try again in a few minutes.",
     "analyticsTitle": "Analytics",
     "analyticsLabel": "Send usage statistics",
-    "analyticsHint": "Sends only the page name, the time on it and the name of a feature or control you used to PostHog. Never character, corporation or other IDs, or anything you typed.",
+    "analyticsHint": "Sends only the page name, the time on it and the name of a feature or control you used, and how a login went, to PostHog. Never character, corporation or other IDs, or anything you typed.",
     "offline": {
       "hint": "Large reference files and app pages download when first needed, or in the background on Wi-Fi. Download everything to work offline.",
       "packsLabel": "Downloaded on this device",

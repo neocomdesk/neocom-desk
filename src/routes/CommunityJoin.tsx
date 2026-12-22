@@ -104,7 +104,7 @@ export function CommunityJoin() {
   function logIn() {
     setLoggingIn(true);
     setLoginReturnTo(joinPath);
-    void beginAddCharacterLogin().catch(() => setLoggingIn(false));
+    void beginAddCharacterLogin('invite_page').catch(() => setLoggingIn(false));
   }
 
   function grant(characterId: number) {

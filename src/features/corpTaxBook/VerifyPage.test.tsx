@@ -426,7 +426,7 @@ describe('VerifyPage', () => {
       const signIn = await screen.findByRole('button', { name: 'Log in as Quiet Alt to confirm' });
       expect(screen.queryByRole('button', { name: /^Confirm/ })).not.toBeInTheDocument();
       await userEvent.click(signIn);
-      expect(api.login).toHaveBeenCalledWith([]);
+      expect(api.login).toHaveBeenCalledWith([], 'corp_tax_book');
       expect(api.confirm).not.toHaveBeenCalled();
     });
 

@@ -63,7 +63,11 @@ export function PermissionsPanel() {
   }
 
   function grant(groups: ScopeGroup[]) {
-    void beginEveLogin({ characterId: activeCharacterId ?? undefined, groups });
+    void beginEveLogin({
+      source: 'permission_prompt',
+      characterId: activeCharacterId ?? undefined,
+      groups,
+    });
   }
 
   function statusOf(group: ScopeGroup): RowStatus {
