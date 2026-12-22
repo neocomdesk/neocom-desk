@@ -100,9 +100,8 @@
     "railLabel": "Navigation principale",
     "goTo": "Aller à",
     "goToNew": "Nouveau",
-    "pageViews": "Vues de {{page}}",
     "editRail": "Masquer ou colorer les pages",
-    "editHint": "Masquez les pages et vues que vous n'utilisez jamais, ou donnez une couleur à une page. Les pages masquées restent dans Aller à. Les onglets d'une page ne changent pas.",
+    "editHint": "Masquez les pages que vous n'utilisez jamais, ou donnez une couleur à une page. Les pages masquées restent dans Aller à.",
     "editDone": "Terminé",
     "showInNav": "Afficher {{page}} dans la navigation",
     "colorFor": "Couleur de {{page}}",
@@ -113,9 +112,13 @@
     "communitiesNewRequests_many": "Communautés, {{count}} nouvelles demandes",
     "communitiesNewRequests_other": "Communautés, {{count}} nouvelles demandes",
     "fleets": "Flottes",
-    "fleetOps": "Opérations",
     "fleetStats": "Stats",
-    "fleetPayouts": "Paiements"
+    "fleetPayouts": "Paiements",
+    "side": {
+      "label": "Pages de la barre",
+      "pilot": "Pilote",
+      "corp": "Corp"
+    }
   },
   "offline": {
     "banner": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent. Les modifications se synchronisent à la reconnexion."

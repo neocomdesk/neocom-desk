@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, minerUrl, signInAsOfficer, test } from './support/taxBook/bookTest';
+import { expect, minerUrl, openMoonsTab, signInAsOfficer, test } from './support/taxBook/bookTest';
 import { DAY_TAX, isk } from './support/taxBook/bookSeed';
 import { OFFICER } from './support/taxBook/identities';
 import { PILOT, PILOT_MINER_ID, notesBook } from './support/taxBook/memberSeed';
@@ -23,9 +23,7 @@ async function openTaxTab(page: Page) {
 }
 
 async function openNeedsYou(page: Page) {
-  const moons = page.getByRole('list', { name: 'Moons' });
-  if (!(await moons.isVisible())) await page.getByRole('link', { name: /^Moons/ }).click();
-  await moons.getByRole('link', { name: 'Overview' }).click();
+  await openMoonsTab(page, /^Overview/);
   await expect(page.getByRole('heading', { name: /^Needs you · \d+$/ })).toBeVisible();
 }
 

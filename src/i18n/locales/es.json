@@ -100,9 +100,8 @@
     "railLabel": "Navegación principal",
     "goTo": "Ir a",
     "goToNew": "Nuevo",
-    "pageViews": "Vistas de {{page}}",
     "editRail": "Ocultar o colorear páginas",
-    "editHint": "Oculta las páginas y vistas que nunca usas, o dale un color a una página. Las páginas ocultas siguen en Ir a. Las pestañas de cada página no cambian.",
+    "editHint": "Oculta las páginas que nunca usas, o dale un color a una página. Las páginas ocultas siguen en Ir a.",
     "editDone": "Hecho",
     "showInNav": "Mostrar {{page}} en la navegación",
     "colorFor": "Color de {{page}}",
@@ -113,9 +112,13 @@
     "communitiesNewRequests_many": "Comunidades, {{count}} solicitudes nuevas",
     "communitiesNewRequests_other": "Comunidades, {{count}} solicitudes nuevas",
     "fleets": "Flotas",
-    "fleetOps": "Ops",
     "fleetStats": "Estadísticas",
-    "fleetPayouts": "Pagos"
+    "fleetPayouts": "Pagos",
+    "side": {
+      "label": "Páginas de la barra",
+      "pilot": "Piloto",
+      "corp": "Corp"
+    }
   },
   "offline": {
     "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar."

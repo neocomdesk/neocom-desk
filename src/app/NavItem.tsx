@@ -12,7 +12,7 @@ import { useGrantedScopes } from './useGrantedScopes';
 import { warmRoute } from './routeWarm';
 import { preloadRouteChunk } from './routeChunks';
 import { NAV_ICON_BY_PATH } from './navIcons';
-import { navPlaceFor } from './navRail';
+import { navPageFor } from './navRail';
 import { setNavColor, toggleHiddenNav, useNavColors } from './navPreferences';
 import type { AppRoutePath } from './routeScopes';
 
@@ -88,7 +88,7 @@ export function NavItem({
   const counted = badge !== undefined && badge > 0;
   const Glyph = NAV_ICON_BY_PATH[to];
   const linkClass = tab ? mobileNavClass : tile ? tileClass : bar ? barClass : navClass;
-  const isActive = navPlaceFor(location.pathname).pagePath === to;
+  const isActive = navPageFor(location.pathname) === to;
   const swatch = useNavColors((state) => state.value[to]);
   const link = (
     <Link

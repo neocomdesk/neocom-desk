@@ -99,9 +99,8 @@
     "railLabel": "Hauptnavigation",
     "goTo": "Gehe zu",
     "goToNew": "Neu",
-    "pageViews": "Ansichten von {{page}}",
     "editRail": "Seiten ausblenden oder einfärben",
-    "editHint": "Blenden Sie Seiten und Ansichten aus, die Sie nie nutzen, oder geben Sie einer Seite eine Farbe. Ausgeblendete Seiten bleiben in „Gehe zu“ erreichbar. Die Tabs einer Seite ändern sich nicht.",
+    "editHint": "Blenden Sie Seiten aus, die Sie nie nutzen, oder geben Sie einer Seite eine Farbe. Ausgeblendete Seiten bleiben in „Gehe zu“ erreichbar.",
     "editDone": "Fertig",
     "showInNav": "{{page}} in der Navigation anzeigen",
     "colorFor": "Farbe für {{page}}",
@@ -111,9 +110,13 @@
     "communitiesNewRequests_one": "Communities, {{count}} neue Anfrage",
     "communitiesNewRequests_other": "Communities, {{count}} neue Anfragen",
     "fleets": "Flotten",
-    "fleetOps": "Ops",
     "fleetStats": "Statistik",
-    "fleetPayouts": "Auszahlungen"
+    "fleetPayouts": "Auszahlungen",
+    "side": {
+      "label": "Seiten der Leiste",
+      "pilot": "Pilot",
+      "corp": "Corp"
+    }
   },
   "offline": {
     "banner": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt. Änderungen werden synchronisiert, sobald Sie wieder verbunden sind."

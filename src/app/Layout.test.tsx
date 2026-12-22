@@ -687,7 +687,8 @@ describe('Layout corp nav entry', () => {
       corporationId: 98000001,
     });
     renderLayout();
-    const link = await screen.findByRole('link', { name: 'Corp Board' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Corp' }));
+    const link = screen.getByRole('link', { name: 'Corp Board' });
     expect(link).toHaveAttribute('href', '/corp');
     expect(link).not.toHaveAttribute('data-locked');
   });

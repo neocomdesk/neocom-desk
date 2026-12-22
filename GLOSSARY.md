@@ -385,7 +385,7 @@ here — they go one per file in `docs/context/decisions/`.
   Overview. Replaces the fixed Corp Ops Board (Standing, Deadline Strip, Kind
   Cards, Offline services, Money, People). Each kind is gated on its own Corp
   Capability: hidden, never locked. Formerly **Corp overview**; renamed so its
-  name stands alone in the Corporation rail group (#4675).
+  name stands alone on the rail's Corp side (#4675).
 - **Corp Board layout**: The ordered list of **Widgets** on the **Corp Board**. One per pilot, not per corporation or Character, synced as
   `sync.corpOverviewLayout` (key unchanged). Formerly **Corp overview layout**. Until the pilot edits it the page draws the full
   default and never saves it; each Character sees the widgets its Corp

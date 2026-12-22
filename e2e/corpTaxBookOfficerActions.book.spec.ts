@@ -1,5 +1,12 @@
 import type { Page } from '@playwright/test';
-import { expect, minerUrl, openMiner, signInAsOfficer, test } from './support/taxBook/bookTest';
+import {
+  expect,
+  minerUrl,
+  openMiner,
+  openMoonsTab,
+  signInAsOfficer,
+  test,
+} from './support/taxBook/bookTest';
 import { officerBook } from './support/taxBook/bookScenarios';
 import { DAY_TAX, day, isk, shortDay } from './support/taxBook/bookSeed';
 import { readDoc } from './support/taxBook/emulator';
@@ -22,7 +29,7 @@ const card = (page: Page, title: string | RegExp) =>
     .filter({ hasText: title });
 
 async function openMinerInApp(page: Page, name: string) {
-  await page.getByRole('list', { name: 'Moons' }).getByRole('link', { name: 'Miners' }).click();
+  await openMoonsTab(page, /^Miners/);
   await page
     .getByRole('table', { name: 'Miners' })
     .getByRole('row', { name: new RegExp(name) })

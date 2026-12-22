@@ -172,6 +172,21 @@ export async function signInAsOfficer(page: Page, path: string): Promise<void> {
   await signInAndGoto(page, path, OFFICER_SCOPES, [], token);
 }
 
+export async function openMoonsTab(page: Page, name: string | RegExp): Promise<void> {
+  const tab = page.getByRole('tablist', { name: 'Moons' }).getByRole('tab', { name });
+  if (!(await tab.isVisible())) {
+    await page
+      .getByRole('group', { name: 'Rail pages' })
+      .getByRole('button', { name: /^Corp/ })
+      .click();
+    await page
+      .getByRole('navigation', { name: 'Main navigation' })
+      .getByRole('link', { name: /^Moons/ })
+      .click();
+  }
+  await tab.click();
+}
+
 export const minerUrl = (minerId: string): string =>
   `./corp/moons/miners/${encodeURIComponent(minerId)}`;
 
