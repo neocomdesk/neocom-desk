@@ -164,7 +164,7 @@ export function trackFeature<Name extends FeatureEventName>(
   properties: FeatureEvents[Name]
 ): Promise<void> {
   const page = currentPagePath;
-  const leavingPage = name === 'login_started';
+  const leavingPage = name === 'login_started' || name === 'login_returned';
   return withAnalytics((posthog) => {
     posthog.capture(
       name,

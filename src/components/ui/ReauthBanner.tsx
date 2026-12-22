@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reportUsage } from '@/lib/reportUsage';
 import type { ReauthCause } from '@/app/featureEvents';
@@ -29,7 +29,12 @@ export function ReauthBanner({
   onDismiss,
 }: ReauthBannerProps) {
   const { t } = useTranslation();
-  useEffect(() => reportUsage('reauth_prompted', { cause }), [cause]);
+  const reported = useRef(false);
+  useEffect(() => {
+    if (reported.current) return;
+    reported.current = true;
+    reportUsage('reauth_prompted', { cause });
+  }, [cause]);
   if (compact) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xs border border-line px-3 py-1.5">

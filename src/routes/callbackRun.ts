@@ -200,7 +200,7 @@ function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorK
     })
     .catch(async (err: unknown): Promise<ErrorKind> => {
       const failed = (kind: Exclude<ErrorKind, null>) => {
-        reportLoginReturned(state ?? '', kind);
+        if (state) reportLoginReturned(state, kind);
         return kind;
       };
       if (err instanceof SsoRejection) {
