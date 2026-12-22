@@ -11265,6 +11265,7 @@
     "pickMark": "あなたの選択 {{rank}}位",
     "unlockedMark": "{{aType}}惑星の追加で解放",
     "unlockedMarkMany": "{{types}}惑星の追加で解放",
+    "madeMark": "{{colonies}}で生産中",
     "tracedMark": "追跡中",
     "announceTrace": "{{name}}を追跡中。必要なのは{{planets}}です。連鎖の内容は詳細に記載されています。",
     "announceTraceCleared": "追跡をクリアしました。",

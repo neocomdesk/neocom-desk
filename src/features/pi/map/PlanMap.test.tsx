@@ -282,6 +282,25 @@ describe('PlanMap: the same numbers as Plan', () => {
     }
   });
 
+  it('marks and names the colonies on each product tile they already make', () => {
+    renderMap();
+    const made = advice.colonies.flatMap((c) => c.sells);
+    expect(made.length).toBeGreaterThan(0);
+    for (const tile of screen.getAllByRole('link', { name: /\. / })) {
+      const id = Number(tile.getAttribute('data-map-key')?.slice(2));
+      if (!tile.hasAttribute('data-map-key')) continue;
+      expect(tile.getAttribute('aria-label')!.includes('Already made on')).toBe(made.includes(id));
+      expect(within(tile.parentElement!).queryByTestId('pi-map-made') !== null).toBe(
+        made.includes(id)
+      );
+    }
+  });
+
+  it('marks nothing without colonies', () => {
+    renderMap({ advice: adviceNone, colonies: [], adviceWithWhatIf: withWhatIf('none') });
+    expect(screen.queryAllByTestId('pi-map-made')).toEqual([]);
+  });
+
   it('shows no per-planet figure for a specialized or advanced product', () => {
     renderMap({ advice: adviceNone, colonies: [], adviceWithWhatIf: withWhatIf('none') });
     const p3 = graph.tiers[3][0];

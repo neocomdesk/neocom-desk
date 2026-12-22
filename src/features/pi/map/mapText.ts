@@ -68,7 +68,12 @@ export function productAccessibleName(
   t: TFunction,
   product: MapProduct,
   figure: ProductFigure,
-  marks: { rank: number | null; unlockedBy: readonly PlanetType[]; traced: boolean }
+  marks: {
+    rank: number | null;
+    unlockedBy: readonly PlanetType[];
+    traced: boolean;
+    madeOn: readonly string[];
+  }
 ): string {
   const parts: string[] = [product.name, tierWithCode(t, product.tier)];
   if (product.tier === 0) {
@@ -79,6 +84,9 @@ export function productAccessibleName(
     parts.push(comparisonSentence(t, figure));
     const money = figureSentence(t, figure);
     if (money) parts.push(money);
+  }
+  if (marks.madeOn.length > 0) {
+    parts.push(t('piMap.madeMark', { colonies: marks.madeOn.join(', ') }));
   }
   if (marks.rank !== null) parts.push(t('piMap.pickMark', { rank: marks.rank }));
   if (marks.unlockedBy.length === 1) {

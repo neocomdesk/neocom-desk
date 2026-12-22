@@ -29,6 +29,7 @@ import { tabChevronClassName } from '@/components/ui/tabStyles';
 import { useScrollEdges } from '@/components/ui/useScrollEdges';
 import { PlanetImage } from '../PlanetImage';
 import { ChainTileFigure } from './ChainTileFigure';
+import { MadeMark } from './MadeMark';
 import {
   comparisonSentence,
   figureSentence,
@@ -64,6 +65,7 @@ export interface MapBoardProps {
   pickRanks: ReadonlyMap<number, number>;
   pickPlanets: ReadonlyMap<PlanetType, number[]>;
   colonyNames: ReadonlyMap<PlanetType, string[]>;
+  madeOn: ReadonlyMap<number, string[]>;
   figureOf: (typeId: number) => ProductFigure;
   onPlanet: (type: PlanetType) => void;
   onPreview: (type: PlanetType | null) => void;
@@ -468,6 +470,7 @@ export function MapBoard(props: MapBoardProps) {
                   const goal = trace?.product === product.typeId;
                   const onPath = inTrace(product.typeId);
                   const glyph = verdictGlyph(figure);
+                  const madeOn = props.madeOn.get(product.typeId) ?? [];
                   const tip = [
                     product.tier === 0
                       ? t('piMap.rawYields', {
@@ -482,6 +485,9 @@ export function MapBoard(props: MapBoardProps) {
                         : figure.chain
                           ? t('piMap.chainTip', { context: touchCtx })
                           : null,
+                    madeOn.length > 0
+                      ? t('piMap.detail.makingIt', { colonies: madeOn.join(', ') })
+                      : null,
                   ]
                     .filter(Boolean)
                     .map((line) => `• ${line}`)
@@ -505,6 +511,7 @@ export function MapBoard(props: MapBoardProps) {
                             rank,
                             unlockedBy,
                             traced: goal,
+                            madeOn,
                           })}
                           onFocus={() => setFocusKey(key)}
                           onKeyDown={(e) => clickOnSpace(e) || move(key, e)}
@@ -562,6 +569,9 @@ export function MapBoard(props: MapBoardProps) {
                           )}
                         </Link>
                       </Tooltip>
+                      {madeOn.length > 0 && (
+                        <MadeMark className="pointer-events-none absolute right-0 bottom-0 z-[1] translate-x-1/3 translate-y-1/4" />
+                      )}
                       {rank !== null && (
                         <span
                           aria-hidden="true"
