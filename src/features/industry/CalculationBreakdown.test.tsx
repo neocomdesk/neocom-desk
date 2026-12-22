@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { configureClipboard } from '@/lib/clipboard';
 import '@/i18n';
 import type { BuildResult } from '@/engine/industry/types';
 import { CalculationBreakdown, type BreakdownContext } from './CalculationBreakdown';
@@ -31,7 +30,7 @@ const RESULT: BuildResult = {
   salesTax: 10,
   brokerFee: 5,
   netRevenue: 985,
-  profit: 435,
+  profit: 420,
   marginPct: 77,
   iskPerHour: 435,
   grossProfit: 460,
@@ -55,86 +54,46 @@ function renderBreakdown(context: Partial<BreakdownContext> = {}) {
 }
 
 describe('CalculationBreakdown: the buy-order placement fee (issue #6167)', () => {
-  it('names the broker fee folded into Buy order material prices, at the plan rate', () => {
+  const openMaterials = () =>
+    userEvent.click(screen.getByRole('button', { name: /Material cost/ }));
+
+  it('names the broker fee folded into Buy order material prices, at the plan rate', async () => {
     renderBreakdown();
+    await openMaterials();
     expect(screen.getByText(/Broker fee for placing those buy orders: 1\.5%/)).toBeInTheDocument();
   });
 
-  it('names the Safety Tax too at a hub that charges one', () => {
+  it('names the Safety Tax too at a hub that charges one', async () => {
     renderBreakdown({ standing: { factionStanding: 0, corpStanding: 0, safetyTaxPct: 5 } });
+    await openMaterials();
     expect(
       screen.getByText(/Broker fee and Safety Tax for placing those buy orders: 6\.5%/)
     ).toBeInTheDocument();
   });
 
-  it('says nothing about it on Buy now', () => {
+  it('says nothing about it on Buy now', async () => {
     renderBreakdown({ materialPriceBasis: 'sell' });
+    await openMaterials();
     expect(screen.queryByText(/placing those buy orders/)).not.toBeInTheDocument();
   });
 });
 
-describe('CalculationBreakdown: lowest listing price (issue #7744)', () => {
-  const type = async (text: string) => {
-    await userEvent.type(screen.getByRole('textbox', { name: /Target margin/ }), text);
-  };
-
-  it('solves a unit price, copies only that number and never invents a hub price', async () => {
-    const written: string[] = [];
-    configureClipboard(async (text) => {
-      written.push(text);
-    });
-    renderBreakdown({ hubSellPrice: null });
-    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
-    await type('10');
-    expect(screen.getByText('No Jita price to compare.')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Copy price' }));
-    expect(written).toHaveLength(1);
-    expect(Number(written[0])).toBeGreaterThan(565 / 10);
-    configureClipboard(null);
-  });
-
-  it('gives a reason and disables copy on invalid input', async () => {
+describe('CalculationBreakdown: the receipt', () => {
+  it('adds up from the sale to the profit', () => {
     renderBreakdown();
-    await type('abc');
-    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number from 0');
-    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
-  });
-
-  it('shows a reason for incomplete costs or zero output and disables copy', async () => {
-    renderBreakdown({ costsIncomplete: true });
-    expect(screen.getAllByText('Some costs have no price yet.')).not.toHaveLength(0);
-    await type('10');
-    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
-  });
-
-  it('says so when the job makes no units', async () => {
-    renderBreakdown({ productQuantity: 0 });
-    await type('10');
-    expect(screen.getAllByText('This job makes no units.')).not.toHaveLength(0);
-  });
-
-  it('recalculates on new costs, runs and basis while keeping the typed target', async () => {
-    const view = (context: Partial<BreakdownContext>, totalCost: number) => (
-      <CalculationBreakdown
-        open
-        onClose={() => {}}
-        result={{ ...RESULT, totalCost }}
-        context={{ ...CONTEXT, ...context }}
-      />
+    expect(screen.getByRole('button', { name: /Rifter sale.*1,000/ })).toHaveAttribute(
+      'aria-expanded',
+      'false'
     );
-    const { rerender } = render(view({}, 565_000));
-    await type('10');
-    const solved = () => screen.getAllByText(/ISK per unit/)[0].textContent;
-    const seen = [solved()];
-    rerender(view({}, 900_000));
-    seen.push(solved());
-    rerender(view({ productQuantity: 20 }, 900_000));
-    seen.push(solved());
-    rerender(
-      view({ productQuantity: 20, sellValue: { forgone: 100_000, breakEvenPrice: 1 } }, 900_000)
-    );
-    seen.push(solved());
-    expect(new Set(seen).size).toBe(4);
-    expect(screen.getByRole('textbox', { name: /Target margin/ })).toHaveValue('10');
+    expect(screen.getByRole('button', { name: /Sales tax and broker fee.*-15/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Material cost.*-500/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Total job cost.*-65/ })).toBeTruthy();
+    expect(screen.getByText('Profit').nextElementSibling).toHaveTextContent('420');
+  });
+
+  it('charges your own materials as their own line on resale value', () => {
+    renderBreakdown({ sellValue: { forgone: 100, breakEvenPrice: 110 } });
+    expect(screen.getByRole('button', { name: /Your materials.*-100/ })).toBeTruthy();
+    expect(screen.getByText('Profit').nextElementSibling).toHaveTextContent('320');
   });
 });

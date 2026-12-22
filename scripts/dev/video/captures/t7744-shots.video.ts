@@ -81,13 +81,12 @@ async function open(page: Page, missing: number | null) {
 async function shots(page: Page, state: string, target: string, expected: RegExp) {
   for (const [name, size] of Object.entries(SIZES)) {
     await page.setViewportSize(size);
-    await page.getByRole('button', { name: 'Calculations?' }).click();
+    await page.getByRole('button', { name: 'About Break-even' }).click();
     const dialog = page.getByRole('dialog');
     const field = dialog.getByRole('textbox', { name: /Target margin/ });
     await field.fill(target);
     await dialog.getByText(expected).first().waitFor({ timeout: 10_000 });
     await dialog.getByRole('button', { name: /Copy price/ }).scrollIntoViewIfNeeded();
-    await field.evaluate((el) => el.closest('section')!.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/${state}-${name}.png`, scale: 'css' });
     await page.keyboard.press('Escape');
@@ -102,6 +101,21 @@ test('valid, invalid, unreachable', async ({ page }) => {
   await shots(page, '01-valid', '10', /above the Jita price/);
   await shots(page, '02-invalid', '150', /Enter a number/);
   await shots(page, '03-unreachable', '99', /Fees are too high/);
+});
+
+test('receipt', async ({ page }) => {
+  await open(page, null);
+  for (const [name, size] of Object.entries(SIZES)) {
+    await page.setViewportSize(size);
+    await page.getByRole('button', { name: 'Calculations?' }).click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/00-receipt-${name}.png`, scale: 'css' });
+    const row = page.getByRole('dialog').getByRole('button', { name: /Total job cost/ });
+    await row.click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/00-receipt-open-${name}.png`, scale: 'css' });
+    await page.keyboard.press('Escape');
+  }
 });
 
 test('no hub price', async ({ page }) => {

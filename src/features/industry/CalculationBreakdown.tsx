@@ -1,20 +1,19 @@
-import { formatCount } from '@/lib/formatCount';
-import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal } from '@/components/ui';
-import { brokerFeePct, salesTaxPct } from '@/engine/industry/fees';
-import type { BuildResult, MaterialPriceBasis } from '@/engine/industry/types';
+import { Disclosure, Modal } from '@/components/ui';
+import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
+import type { BuildResult, MaterialPriceBasis, RigKind } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import type { DepthPrice } from '@/engine/industry/depthPrice';
 import type { ProductSellNow } from '@/engine/industry/productSellNow';
 import { formatCompactNumber } from '@/lib/compactNumber';
+import { cx } from '@/lib/cx';
 import { formatDuration } from '@/lib/duration';
+import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { formatCostIndex, formatPercent } from './format';
-import { MinListingPrice } from './MinListingPrice';
+import { planFeeRates } from './planFeeRates';
 import { rigKindLabel } from './rigFitLabels';
-import type { RigKind } from '@/engine/industry/types';
 
 export interface BreakdownContext {
   hubName: string;
@@ -55,12 +54,59 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
-const FORMULA_BOX =
-  'rounded-xs border border-line bg-panel-2 px-2 py-1 font-mono text-[0.6875rem] text-text-dim tabular-nums';
-
-export function Formula({ children }: { children: ReactNode }) {
-  return <p className={`overflow-x-auto whitespace-nowrap ${FORMULA_BOX}`}>{children}</p>;
+function LineLabel({ label, math }: { label: string; math?: string }) {
+  return (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span>{label}</span>
+      {math && (
+        <span className="font-normal tracking-normal text-text-dim normal-case tabular-nums">
+          {math}
+        </span>
+      )}
+    </span>
+  );
 }
+
+function Line({
+  label,
+  math,
+  amount,
+  children,
+}: {
+  label: string;
+  math?: string;
+  amount?: string;
+  children: ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <Disclosure
+      label={<LineLabel label={label} math={math} />}
+      trailing={amount && <span className="whitespace-nowrap">{amount}</span>}
+      expanded={expanded}
+      onToggle={() => setExpanded((open) => !open)}
+    >
+      <div className="space-y-1.5 py-2 pr-2.5 pl-8 text-xs leading-relaxed text-text-dim">
+        {children}
+      </div>
+    </Disclosure>
+  );
+}
+
+function Amounts({ rows }: { rows: readonly (readonly [string, string])[] }) {
+  return (
+    <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
+      {rows.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt>{label}</dt>
+          <dd className="text-right text-text tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+const LINES = '-mx-2.5 divide-y divide-line border-y border-line';
 
 export function CalculationBreakdown({
   open,
@@ -68,195 +114,74 @@ export function CalculationBreakdown({
   result,
   context,
 }: CalculationBreakdownProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { taxPct, brokerPct } = planFeeRates(context);
+  const { hubName: hub, productName: product, productQuantity: quantity, sellNow } = context;
+  const forgone = context.sellValue?.forgone ?? 0;
+  const profit = result.profit === null ? null : result.profit - forgone;
   const rigRows = result.materials.flatMap((material) =>
     material.subBuild?.rigs ? [{ typeID: material.typeID, rigs: material.subBuild.rigs }] : []
   );
-  const taxPct = salesTaxPct(context.accountingLevel, context.standing?.feeDiscountFactor);
-  const brokerPct = brokerFeePct(
-    context.brokerRelationsLevel,
-    context.standing?.factionStanding,
-    context.standing?.corpStanding,
-    context.standing?.safetyTaxPct,
-    context.standing?.feeDiscountFactor
-  );
-  const feePct = formatPercent(taxPct + brokerPct);
+  const depthRows = context.depthRows ?? [];
+  const hasBuilt = result.materials.some((material) => material.subBuild);
+  const incomplete = context.costsIncomplete || result.unpricedMaterials.length > 0;
 
   return (
     <Modal open={open} onClose={onClose} title={t('industry.breakdown.title')}>
-      <div className="space-y-4">
-        <p className="text-xs leading-relaxed text-text-dim">
-          {t('industry.breakdown.intro', { hub: context.hubName })}
-        </p>
-
-        <Section title={t('industry.breakdown.pricesTitle')}>
-          <p>
-            {context.materialPriceBasis === 'buy'
-              ? t('industry.breakdown.pricesMaterialsBuy', { hub: context.hubName })
-              : t('industry.breakdown.pricesMaterialsSell', { hub: context.hubName })}
-          </p>
-          {context.materialPriceBasis === 'buy' && (
-            <p>
-              {t(
-                (context.standing?.safetyTaxPct ?? 0) > 0
-                  ? 'industry.breakdown.pricesMaterialsBuyBrokerSafety'
-                  : 'industry.breakdown.pricesMaterialsBuyBroker',
-                { pct: formatPercent(brokerPct) }
-              )}
-            </p>
-          )}
-          <p>{t('industry.breakdown.pricesOre')}</p>
-          <p>{t('industry.breakdown.pricesOwned')}</p>
-          <p>{t('industry.breakdown.pricesBuilt')}</p>
-          <p>
-            {t(
-              context.productPriceOverridden
-                ? 'industry.breakdown.pricesProductOverride'
-                : 'industry.breakdown.pricesProduct',
-              { product: context.productName, hub: context.hubName }
-            )}
-          </p>
-        </Section>
-
-        <Section title={t('industry.breakdown.materialsTitle')}>
-          <p>
-            {context.isReaction
-              ? t('industry.breakdown.materialsReaction')
-              : t('industry.breakdown.materials', { me: context.me })}
-          </p>
-          <Formula>
-            {t('industry.breakdown.materialsFormula', {
-              value: formatIsk(result.materialCost),
-            })}
-          </Formula>
-        </Section>
-
-        {rigRows.length > 0 && (
-          <Section title={t('industry.breakdown.rigsTitle')}>
-            <p>{t('industry.breakdown.rigsIntro')}</p>
-            <ul className={FORMULA_BOX}>
-              {rigRows.map(({ typeID, rigs }) => (
-                <li key={typeID}>
-                  {t('industry.breakdown.rigsRow', {
-                    material: context.nameOf?.(typeID) ?? String(typeID),
-                    rigs:
-                      rigs.length > 0
-                        ? rigs.map((kind) => rigKindLabel(kind as RigKind, t)).join(', ')
-                        : t('industry.breakdown.rigsNone'),
-                  })}
-                </li>
-              ))}
-            </ul>
-          </Section>
+      <div className="space-y-3">
+        {incomplete && (
+          <p className="text-xs text-warning">{t('industry.listingPrice.missingCosts')}</p>
+        )}
+        {depthRows.map(
+          ({ typeID, name, walk }) =>
+            !walk.covered && (
+              <p key={typeID} className="text-xs text-warning">
+                {t('industry.breakdown.depthShort', {
+                  material: name,
+                  listed: formatCount(walk.listed),
+                  need: formatCount(walk.need),
+                })}
+              </p>
+            )
         )}
 
-        {context.depthRows && context.depthRows.length > 0 && (
-          <Section title={t('industry.breakdown.depthTitle')}>
-            <p>
-              {t('industry.breakdown.depthIntro', {
-                materials: new Intl.ListFormat(i18n.language, {
-                  style: 'long',
-                  type: 'conjunction',
-                }).format(context.depthRows.map((row) => row.name)),
-                count: context.depthRows.length,
-                hub: context.hubName,
-              })}{' '}
-              {t('industry.breakdown.depthProduct', { product: context.productName })}
-            </p>
-            {context.depthRows.map(({ typeID, name, walk }) => (
-              <div key={typeID} className="space-y-1">
-                <p className="font-semibold">
-                  {t('industry.breakdown.depthRow', {
-                    material: name,
-                    need: formatCompactNumber(walk.need),
-                    avg: formatIsk(walk.avg, 2),
-                  })}
-                </p>
-                <ul className={FORMULA_BOX}>
-                  {walk.levels.map((level) => (
-                    <li key={level.price}>
-                      {t(
-                        level.units < level.listed
-                          ? 'industry.breakdown.depthLevelPartial'
-                          : 'industry.breakdown.depthLevel',
-                        {
-                          price: formatIsk(level.price, 2),
-                          units: formatCount(level.units),
-                          listed: formatCount(level.listed),
-                        }
-                      )}
-                    </li>
-                  ))}
-                </ul>
-                {!walk.covered && (
-                  <p className="text-warning">
-                    {t('industry.breakdown.depthShort', {
-                      listed: formatCount(walk.listed),
-                      need: formatCount(walk.need),
-                    })}
-                  </p>
-                )}
-              </div>
-            ))}
-          </Section>
-        )}
-
-        <Section title={t('industry.breakdown.jobFeeTitle')}>
-          <p>
-            {t('industry.breakdown.jobFee', {
-              system: context.costIndexSystemName,
-              index:
-                context.systemCostIndex === null
-                  ? t('common.unknown')
-                  : formatCostIndex(context.systemCostIndex),
-            })}
-          </p>
-          <Formula>
-            {t(
-              (result.jobFee.regionalTax ?? 0) > 0
-                ? 'industry.breakdown.jobFeeFormulaExordium'
-                : 'industry.breakdown.jobFeeFormula',
-              {
-                eiv: formatIsk(result.jobFee.eiv),
-                costIndexFee: formatIsk(result.jobFee.grossCost),
-                scc: formatIsk(result.jobFee.sccSurcharge),
-                facilityTax: formatIsk(result.jobFee.facilityTax),
-                regional: formatIsk(result.jobFee.regionalTax ?? 0),
-                total: formatIsk(result.jobFee.total),
-              }
-            )}
-          </Formula>
-          <Formula>
-            {t('industry.breakdown.totalCostFormula', {
-              materials: formatIsk(result.materialCost),
-              fee: formatIsk(result.jobFee.total),
-              total: formatIsk(result.totalCost),
-            })}
-          </Formula>
-        </Section>
-
-        {result.revenue !== null &&
-          result.salesTax !== null &&
-          result.brokerFee !== null &&
-          context.productQuantity !== null &&
-          context.productUnitPrice !== null && (
-            <Section title={t('industry.breakdown.revenueTitle')}>
+        <div className={LINES}>
+          {result.revenue !== null && quantity !== null && context.productUnitPrice !== null && (
+            <Line
+              label={t('industry.ledger.sale', { name: product })}
+              math={t('industry.ledger.quantityTimesPrice', {
+                quantity: formatCount(quantity),
+                price: formatIsk(context.productUnitPrice),
+              })}
+              amount={formatIsk(result.revenue)}
+            >
               <p>
                 {t(
                   context.productPriceOverridden
-                    ? 'industry.breakdown.revenueOverride'
-                    : 'industry.breakdown.revenue',
-                  { hub: context.hubName }
+                    ? 'industry.breakdown.pricesProductOverride'
+                    : 'industry.breakdown.pricesProduct',
+                  { hub }
                 )}
               </p>
-              <Formula>
-                {t('industry.breakdown.revenueFormula', {
-                  quantity: formatCount(context.productQuantity),
-                  unitPrice: formatIsk(context.productUnitPrice),
-                  revenue: formatIsk(result.revenue),
-                })}
-              </Formula>
               <p>{t('industry.breakdown.revenueAssumption')}</p>
+            </Line>
+          )}
+
+          {result.salesTax !== null && result.brokerFee !== null && (
+            <Line
+              label={t('industry.breakdown.feesLabel')}
+              math={t('industry.breakdown.feesMath', {
+                taxPct: formatPercent(taxPct),
+                brokerPct: formatPercent(brokerPct),
+              })}
+              amount={formatIsk(-(result.salesTax + result.brokerFee))}
+            >
+              <Amounts
+                rows={[
+                  [t('industry.salesTax'), formatIsk(-result.salesTax)],
+                  [t('industry.brokerFee'), formatIsk(-result.brokerFee)],
+                ]}
+              />
               <p>
                 {t('industry.breakdown.fees', {
                   accounting: context.accountingLevel,
@@ -268,118 +193,182 @@ export function CalculationBreakdown({
               {context.standing?.feeDiscountFactor !== undefined && (
                 <p>
                   {t('industry.breakdown.feeDiscount', {
-                    hub: context.hubName,
+                    hub,
                     pct: formatPercent((1 - context.standing.feeDiscountFactor) * 100),
                   })}
                 </p>
               )}
-              <Formula>
-                {t('industry.breakdown.feesFormula', {
-                  taxPct: formatPercent(taxPct),
-                  tax: formatIsk(result.salesTax),
-                  brokerPct: formatPercent(brokerPct),
-                  broker: formatIsk(result.brokerFee),
-                })}
-              </Formula>
-              {context.sellNow === null && (
+              <p>{t('industry.breakdown.brokerMinimum')}</p>
+            </Line>
+          )}
+
+          <Line
+            label={t('industry.materialCost')}
+            math={t(
+              context.materialPriceBasis === 'buy'
+                ? 'industry.breakdown.materialsMathBuy'
+                : 'industry.breakdown.materialsMathSell',
+              { hub }
+            )}
+            amount={formatIsk(-result.materialCost)}
+          >
+            <p>
+              {context.isReaction
+                ? t('industry.breakdown.materialsReaction')
+                : t('industry.breakdown.materials', { me: context.me })}
+            </p>
+            {context.materialPriceBasis === 'buy' && (
+              <p>
+                {t(
+                  (context.standing?.safetyTaxPct ?? 0) > 0
+                    ? 'industry.breakdown.pricesMaterialsBuyBrokerSafety'
+                    : 'industry.breakdown.pricesMaterialsBuyBroker',
+                  { pct: formatPercent(brokerPct) }
+                )}
+              </p>
+            )}
+            {forgone === 0 && <p>{t('industry.breakdown.pricesOwned')}</p>}
+            {hasBuilt && <p>{t('industry.breakdown.pricesBuilt')}</p>}
+            <p>{t('industry.breakdown.pricesOre')}</p>
+            {depthRows.length > 0 && (
+              <div className="space-y-1.5">
+                <h3 className={eyebrowClassName}>{t('industry.breakdown.depthTitle')}</h3>
+                <p>{t('industry.breakdown.depthIntro', { hub })}</p>
+                {depthRows.map(({ typeID, name, walk }) => (
+                  <div key={typeID}>
+                    <p className="font-semibold text-text">
+                      {t('industry.breakdown.depthRow', {
+                        material: name,
+                        need: formatCompactNumber(walk.need),
+                        avg: formatIsk(walk.avg, 2),
+                      })}
+                    </p>
+                    <ul className="tabular-nums">
+                      {walk.levels.map((level) => (
+                        <li key={level.price}>
+                          {t(
+                            level.units < level.listed
+                              ? 'industry.breakdown.depthLevelPartial'
+                              : 'industry.breakdown.depthLevel',
+                            {
+                              price: formatIsk(level.price, 2),
+                              units: formatCount(level.units),
+                              listed: formatCount(level.listed),
+                            }
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+            {rigRows.length > 0 && (
+              <div className="space-y-1.5">
+                <h3 className={eyebrowClassName}>{t('industry.breakdown.rigsTitle')}</h3>
+                <ul>
+                  {rigRows.map(({ typeID, rigs }) => (
+                    <li key={typeID}>
+                      {t('industry.breakdown.rigsRow', {
+                        material: context.nameOf?.(typeID) ?? String(typeID),
+                        rigs:
+                          rigs.length > 0
+                            ? rigs.map((kind) => rigKindLabel(kind as RigKind, t)).join(', ')
+                            : t('industry.breakdown.rigsNone'),
+                      })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Line>
+
+          <Line
+            label={t('industry.jobFee')}
+            math={t('industry.breakdown.jobFeeMath', {
+              system: context.costIndexSystemName,
+              index:
+                context.systemCostIndex === null
+                  ? t('common.unknown')
+                  : formatCostIndex(context.systemCostIndex),
+            })}
+            amount={formatIsk(-result.jobFee.total)}
+          >
+            <Amounts
+              rows={[
+                [t('industry.eiv'), formatIsk(result.jobFee.eiv)],
+                [t('industry.costIndexFee'), formatIsk(result.jobFee.grossCost)],
+                [t('industry.sccSurcharge'), formatIsk(result.jobFee.sccSurcharge)],
+                [t('industry.facilityTaxAmount'), formatIsk(result.jobFee.facilityTax)],
+                ...((result.jobFee.regionalTax ?? 0) > 0
+                  ? [
+                      [
+                        t('industry.exordiumTax'),
+                        formatIsk(result.jobFee.regionalTax ?? 0),
+                      ] as const,
+                    ]
+                  : []),
+              ]}
+            />
+            <p>{t('industry.breakdown.jobFee')}</p>
+          </Line>
+
+          {forgone > 0 && (
+            <Line label={t('industry.ledger.ownedNotSold')} amount={formatIsk(-forgone)}>
+              <p>{t('industry.breakdown.ownedNotSold')}</p>
+            </Line>
+          )}
+
+          <div className="flex items-center justify-between gap-2 bg-panel-2 py-3 pr-2.5 pl-8">
+            <span className={eyebrowClassName}>
+              {profit === null ? t('industry.totalCost') : t('industry.profit')}
+            </span>
+            <span
+              className={cx(
+                'text-sm font-medium tabular-nums',
+                profit === null ? 'text-text' : profit < 0 ? 'text-isk-neg' : 'text-isk-pos'
+              )}
+            >
+              {formatIsk(profit ?? result.totalCost + forgone)}
+            </span>
+          </div>
+          {sellNow === null && (
+            <p className="py-2 pr-2.5 pl-8 text-xs text-text-dim">
+              {t('industry.breakdown.sellNowNone', { hub, product })}
+            </p>
+          )}
+          {sellNow && (
+            <Line
+              label={t('industry.ledger.profitIfSoldNow')}
+              math={t('industry.breakdown.sellNowMath', {
+                quantity: formatCount(sellNow.quantity),
+                price: formatIsk(sellNow.unitPrice),
+              })}
+              amount={formatIsk(sellNow.profit)}
+            >
+              <p>{t('industry.breakdown.sellNow', { hub })}</p>
+              <p>{t('industry.breakdown.sellNowDepth')}</p>
+            </Line>
+          )}
+          {profit !== null && result.seconds > 0 && (
+            <Line
+              label={t('industry.iskPerHour')}
+              math={t('industry.breakdown.iskPerHourMath', {
+                time: formatDuration(result.seconds),
+              })}
+              amount={formatIsk(profit / (result.seconds / 3600))}
+            >
+              <p>{t('industry.breakdown.profitIskPerHour')}</p>
+              {context.planSeconds !== undefined && (
                 <p>
-                  {t('industry.breakdown.sellNowNone', {
-                    hub: context.hubName,
-                    product: context.productName,
+                  {t('industry.breakdown.profitPlanTime', {
+                    time: formatDuration(context.planSeconds),
                   })}
                 </p>
               )}
-              {context.sellNow && (
-                <>
-                  <p>{t('industry.breakdown.sellNow', { hub: context.hubName })}</p>
-                  <Formula>
-                    {t(
-                      context.sellNow.forgone > 0
-                        ? 'industry.breakdown.sellNowFormulaSellValue'
-                        : 'industry.breakdown.sellNowFormula',
-                      {
-                        quantity: formatCount(context.sellNow.quantity),
-                        unitPrice: formatIsk(context.sellNow.unitPrice),
-                        gross: formatIsk(context.sellNow.gross),
-                        tax: formatIsk(context.sellNow.salesTax),
-                        total: formatIsk(result.totalCost),
-                        forgone: formatIsk(context.sellNow.forgone),
-                        profit: formatIsk(context.sellNow.profit),
-                      }
-                    )}
-                  </Formula>
-                  <p>{t('industry.breakdown.sellNowDepth')}</p>
-                </>
-              )}
-            </Section>
+            </Line>
           )}
-
-        <Section title={t('industry.breakdown.profitTitle')}>
-          <p>{t('industry.breakdown.profitNet')}</p>
-          <p>
-            {t('industry.breakdown.profitIskPerHour', {
-              time: formatDuration(result.seconds),
-            })}
-          </p>
-          {context.planSeconds !== undefined && (
-            <p>
-              {t('industry.breakdown.profitPlanTime', {
-                time: formatDuration(context.planSeconds),
-              })}
-            </p>
-          )}
-        </Section>
-
-        {result.breakEvenPrice !== null && context.productQuantity !== null && (
-          <Section title={t('industry.breakdown.breakEvenTitle')}>
-            <p>{t('industry.breakdown.breakEven')}</p>
-            <Formula>
-              {t('industry.breakdown.breakEvenFormula', {
-                total: formatIsk(result.totalCost),
-                quantity: formatCount(context.productQuantity),
-                feePct,
-                breakEven: formatIsk(result.breakEvenPrice),
-              })}
-            </Formula>
-            <p>{t('industry.breakdown.breakEvenFloor')}</p>
-            {context.sellValue && context.sellValue.breakEvenPrice !== null && (
-              <p>
-                {t('industry.breakdown.breakEvenSellValue', {
-                  forgone: formatIsk(context.sellValue.forgone),
-                  breakEven: formatIsk(context.sellValue.breakEvenPrice),
-                })}
-              </p>
-            )}
-          </Section>
-        )}
-
-        <Section title={t('industry.listingPrice.title')}>
-          <MinListingPrice
-            totalCost={
-              context.costsIncomplete || result.unpricedMaterials.length > 0
-                ? null
-                : result.totalCost + (context.sellValue?.forgone ?? 0)
-            }
-            quantity={context.productQuantity ?? 0}
-            accountingLevel={context.accountingLevel}
-            brokerRelationsLevel={context.brokerRelationsLevel}
-            standing={context.standing}
-            hubName={context.hubName}
-            hubSellPrice={context.hubSellPrice ?? null}
-          />
-        </Section>
-
-        <Section title={t('industry.breakdown.useOrSellTitle')}>
-          <p>{t('industry.breakdown.useOrSellBody')}</p>
-          <p>{t('industry.breakdown.useOrSellBases')}</p>
-          <p>{t('industry.breakdown.useOrSellScope')}</p>
-          <p>{t('industry.breakdown.useOrSellUnpriced')}</p>
-        </Section>
-
-        <Section title={t('industry.breakdown.verdictsTitle')}>
-          <p>{t('industry.breakdown.verdictAcquisition', { product: context.productName })}</p>
-          <p>{t('industry.breakdown.verdictSale')}</p>
-        </Section>
+        </div>
       </div>
     </Modal>
   );
