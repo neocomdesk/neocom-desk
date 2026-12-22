@@ -32,6 +32,7 @@ interface AppraisalHeaderStatsProps {
   totals: AppraisalTotals;
   net: AppraisalNetTotals | null;
   itemCount: number;
+  toBuy?: string;
   showRefine: boolean;
   refineValue: number;
   refineBasis: RefineBasis;
@@ -175,6 +176,7 @@ export function AppraisalHeaderStats({
   totals,
   net,
   itemCount,
+  toBuy,
   showRefine,
   refineValue,
   refineBasis,
@@ -189,6 +191,9 @@ export function AppraisalHeaderStats({
   const pricesUnavailableLabel = usePricesUnavailableLabel();
   const facts = (
     <StatChips>
+      {toBuy !== undefined && (
+        <StatChip label={t('market.appraisal.fittings.toBuy')} value={toBuy} tone="accent" />
+      )}
       <AppraisalVolumeChip totals={totals} />
       <StatChip label={t('market.appraisal.items')} value={itemCount} />
       {!pricesUnavailable && showRefine && (

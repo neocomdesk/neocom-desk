@@ -52,6 +52,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
+export const ToBuy: Story = { args: { toBuy: '4,215,142 ISK' } };
+
 export const ThirteenDigits: Story = {
   args: {
     totals: totals({

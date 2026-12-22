@@ -187,7 +187,7 @@ const DEVICES = [
   { size: 'mobile', viewport: PHONE, touch: true },
 ] as const;
 
-const copyButton = (page: Page) => page.getByRole('button', { name: 'Copy multibuy' });
+const toBuy = (page: Page) => page.getByText('To buy', { exact: true });
 
 async function tabTo(page: Page, target: Locator) {
   for (let step = 0; step < 150; step += 1) {
@@ -195,6 +195,16 @@ async function tabTo(page: Page, target: Locator) {
     await page.keyboard.press('Tab');
   }
   throw new Error('not reachable by keyboard');
+}
+
+async function pickByArrows(page: Page, item: Locator) {
+  await expect(item).toBeVisible();
+  for (let step = 0; step < 20; step += 1) {
+    if (await item.evaluate((element) => element === document.activeElement)) break;
+    await page.keyboard.press('ArrowDown');
+  }
+  await expect(item).toBeFocused();
+  await page.keyboard.press('Enter');
 }
 
 for (const { size, viewport, touch } of DEVICES) {
@@ -275,7 +285,7 @@ for (const { size, viewport, touch } of DEVICES) {
       };
       await page.waitForTimeout(1500);
       await activate(page.getByRole('button', { name: 'Appraise', exact: true }));
-      await expect(copyButton(page)).toBeVisible({ timeout: 20_000 });
+      await expect(toBuy(page)).toBeVisible({ timeout: 20_000 });
       if (touch) {
         await page.locator('button[aria-expanded="false"]').filter({ hasText: 'Edit' }).tap();
       }
@@ -284,11 +294,14 @@ for (const { size, viewport, touch } of DEVICES) {
       if (touch) await expect(count).toBeFocused();
       await activate(page.getByRole('button', { name: 'One more Shield DPS' }));
       await expect(count).toHaveValue('3');
-      await expect(copyButton(page)).toHaveCount(0);
+      await expect(toBuy(page)).toHaveCount(0);
       await activate(page.getByRole('button', { name: 'Appraise', exact: true }));
-      await expect(copyButton(page)).toBeVisible({ timeout: 20_000 });
-      await activate(copyButton(page));
-      await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+      await expect(toBuy(page)).toBeVisible({ timeout: 20_000 });
+      await activate(page.getByRole('button', { name: 'Appraisal actions' }));
+      const multibuy = page.getByRole('menuitem', { name: /Multibuy/ });
+      if (touch) await multibuy.tap();
+      else await pickByArrows(page, multibuy);
+      await expect(page.getByText(/Multibuy copied/).first()).toBeVisible();
       await shoot(page, `state-copied-${size}`);
       console.log(
         `CLIPBOARD ${size}\n${await page.evaluate(() => navigator.clipboard.readText())}`

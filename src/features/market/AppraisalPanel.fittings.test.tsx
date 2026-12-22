@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -189,12 +189,17 @@ beforeEach(async () => {
   });
 });
 
-async function toBuy() {
-  const heading = await screen.findByRole('heading', { name: 'To buy' });
-  return within(heading.closest('section')!);
+async function toBuy(figure: string) {
+  const label = await screen.findByText('To buy');
+  await waitFor(() => expect(label.parentElement).toHaveTextContent(figure));
 }
 
-const copy = () => screen.getByRole('button', { name: 'Copy multibuy' });
+async function copyMultibuy() {
+  await userEvent.click(screen.getByRole('button', { name: 'Appraisal actions' }));
+  await userEvent.click(await screen.findByRole('menuitem', { name: /Multibuy/ }));
+}
+
+const toBuyShown = () => screen.queryByText('To buy');
 
 describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
   it('appraises the merged gross list of every picked hull', async () => {
@@ -208,23 +213,22 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
   it('subtracts owned stock once from the estimate and the multibuy', async () => {
     ownDamageControls(5);
     renderPanel();
-    expect(await (await toBuy()).findByText('700 ISK')).toBeInTheDocument();
-    await userEvent.click(copy());
+    await toBuy('700 ISK');
+    await copyMultibuy();
     await waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toContain('Damage Control II\t7');
-    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
   it('prices the full list with Minus owned off', async () => {
     renderPanel();
-    expect(await (await toBuy()).findByText('1,200 ISK')).toBeInTheDocument();
+    await toBuy('1,200 ISK');
   });
 
   it('drops a fully covered module from the multibuy', async () => {
     ownDamageControls(12);
     renderPanel();
-    await (await toBuy()).findByText('0 ISK');
-    await userEvent.click(copy());
+    await toBuy('0 ISK');
+    await copyMultibuy();
     await waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).not.toContain('Damage Control II');
   });
@@ -233,15 +237,15 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     renderPanel();
     await userEvent.click(await screen.findByRole('button', { name: 'One more Fit a' }));
     expect(await screen.findByText(/Appraise again\./)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+    expect(toBuyShown()).not.toBeInTheDocument();
   });
 
   it('holds the copy while an appraised hull count is invalid', async () => {
     renderPanel();
-    await (await toBuy()).findByText('1,200 ISK');
+    await toBuy('1,200 ISK');
     await userEvent.clear(screen.getByRole('textbox', { name: 'Hulls of Fit a' }));
     expect(await screen.findByText(/Appraise again\./)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+    expect(toBuyShown()).not.toBeInTheDocument();
   });
 
   it('never offers the copy when owned stock could not be read', async () => {
@@ -251,10 +255,8 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
       skipped: [{ characterId: 1, name: 'A' }],
     });
     renderPanel();
-    expect(
-      await (await toBuy()).findByRole('button', { name: 'Show the full list' })
-    ).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Show the full list' })).toBeInTheDocument();
+    expect(toBuyShown()).not.toBeInTheDocument();
   });
 
   it('asks for the full list explicitly when assets cannot be read', async () => {
@@ -265,9 +267,8 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
       hydrated: true,
     });
     renderPanel();
-    const list = await toBuy();
-    expect(await list.findByRole('button', { name: 'Show the full list' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Show the full list' })).toBeInTheDocument();
+    expect(toBuyShown()).not.toBeInTheDocument();
   });
 
   it('adds a hull on each repeated pick and leaves out a row at zero', async () => {
@@ -288,7 +289,7 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
 
   it('holds the copy once a picked Fitting is edited in the library', async () => {
     renderPanel();
-    await (await toBuy()).findByText('1,200 ISK');
+    await toBuy('1,200 ISK');
     const encoded = await encodeFittingShare(fittingToShareInput(fit(621, 1)));
     if (!encoded.ok) throw new Error(encoded.reason);
     await db.fittings.update('a', { code: encoded.payload });

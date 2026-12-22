@@ -29,6 +29,7 @@ import { ASSETS_ENDPOINTS, useAppraisalOwnedPref } from './appraisalOwnedPref';
 import { useRecentAppraisals } from './appraisalRecent';
 
 import { useHaulingCargo } from './haulingCargo';
+import { formatIsk } from '@/lib/isk';
 import { ownedScopeLabel } from './ownedScope';
 import { useOwnedStock } from './useOwnedStock';
 import { isValidPricePercent } from './pricePercent';
@@ -37,7 +38,7 @@ import { AppraisalPasteCard } from './AppraisalPasteCard';
 import type { AppraisalBasisControlsProps } from './AppraisalBasisControls';
 import { AppraisalFittingsCard } from './AppraisalFittingsCard';
 import { GrantNote } from '@/app/GrantNote';
-import { AppraisalBuyList } from './AppraisalBuyList';
+import { AppraisalBuyNotice } from './AppraisalBuyNotice';
 import { useFittingsBuyList } from './useFittingsBuyList';
 import { AppraisalSourceSelect, type AppraisalSource } from './AppraisalSourceSelect';
 import { QuantityColumnModal } from './QuantityColumnModal';
@@ -185,7 +186,6 @@ export function AppraisalPanel({
     refineBasis,
   });
   const [turnInOpen, setTurnInOpen] = useState(false);
-  const [copiedFromBuyList, setCopiedFromBuyList] = useState(false);
 
   const lacksAssets = useCharacterLacksEndpoints(characterId, ASSETS_ENDPOINTS);
   const minusOwned = ownedPref.enabled === true && !lacksAssets && characterId !== null;
@@ -258,7 +258,6 @@ export function AppraisalPanel({
     state: buyState,
     stale: fitsStale,
     estimate,
-    basisText,
     multibuyHeld,
   } = useFittingsBuyList({
     active: fromFittings,
@@ -271,10 +270,6 @@ export function AppraisalPanel({
     assetsMissing: ownedPref.enabled === true && lacksAssets && characterId !== null,
     ownedRead: owned !== null,
     ownedFailed,
-    ownedPick,
-    ownedSystems,
-    hubName,
-    pricePercent,
   });
   const { janice, handleOpenInJanice, dismissJanice } = useAppraisalJanice({
     text,
@@ -477,20 +472,11 @@ export function AppraisalPanel({
 
       <div className="flex flex-col gap-4">
         {fromFittings && summaryReady && result !== null && (
-          <AppraisalBuyList
+          <AppraisalBuyNotice
             state={buyState}
             estimate={estimate}
-            hulls={fitList.hulls}
-            fits={fitList.fits}
-            basis={basisText}
             unresolved={unmatched.length + abyssalLines.length}
             unavailable={minusOwned ? ownedUnavailable : []}
-            requestedShown={!pasteFolded}
-            copying={pending !== null}
-            onCopy={() => {
-              setCopiedFromBuyList(true);
-              return handleCopy('multibuy');
-            }}
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
             grantNote={
@@ -517,6 +503,15 @@ export function AppraisalPanel({
             showRefine={hasRefine && visibleColumns.includes('refineTotal')}
             hasLpOption={hasLpOption}
             minusOwnedLabel={minusOwnedLabel}
+            toBuy={
+              fromFittings && buyState === 'ready'
+                ? estimate.types === 0
+                  ? t('market.appraisal.fittings.nothing')
+                  : estimate.unpriced === estimate.types
+                    ? t('market.appraisal.fittings.noPrice')
+                    : `${formatIsk(estimate.total)} ISK`
+                : undefined
+            }
             cargo={cargo}
             onCargoChange={(next) => void setCargo(next)}
             characterId={characterId}
@@ -576,13 +571,10 @@ export function AppraisalPanel({
                   }}
                   share={{ share, handleShare, shareItemCount }}
                   copy={{
-                    copied: copiedFromBuyList && copied?.list === 'multibuy' ? null : copied,
+                    copied,
                     pending,
                     copyLists,
-                    handleCopy: (list, trader) => {
-                      setCopiedFromBuyList(false);
-                      return handleCopy(list, trader);
-                    },
+                    handleCopy,
                   }}
                   janice={{
                     handleOpenInJanice,

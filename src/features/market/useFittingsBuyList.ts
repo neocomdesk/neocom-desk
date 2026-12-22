@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buyEstimate } from '@/engine/market/appraisalFittings';
 import type { OwnedRow } from '@/engine/market/appraisalOwned';
-import { ownedScopeLabel, type OwnedSystem, type SystemPick } from './ownedScope';
 import { useFitShoppingList } from './useFitShoppingList';
 
 export type BuyListState =
@@ -19,10 +18,6 @@ interface FittingsBuyListInput {
   assetsMissing: boolean;
   ownedRead: boolean;
   ownedFailed: boolean;
-  ownedPick: SystemPick;
-  ownedSystems: readonly OwnedSystem[];
-  hubName: string;
-  pricePercent: number;
 }
 
 export function useFittingsBuyList({
@@ -36,10 +31,6 @@ export function useFittingsBuyList({
   assetsMissing,
   ownedRead,
   ownedFailed,
-  ownedPick,
-  ownedSystems,
-  hubName,
-  pricePercent,
 }: FittingsBuyListInput) {
   const { t } = useTranslation();
   const list = useFitShoppingList(active ? characterId : null);
@@ -64,19 +55,11 @@ export function useFittingsBuyList({
     ownedLoading: t('market.appraisal.fittings.readingAssets'),
     ownedFailed: t('market.appraisal.fittings.assetsFailed'),
   };
-  const basisText = minusOwned
-    ? t('market.appraisal.fittings.basisMinusOwned', {
-        hub: hubName,
-        percent: pricePercent,
-        scope: ownedScopeLabel(ownedPick, ownedSystems, t),
-      })
-    : t('market.appraisal.fittings.basisAll', { hub: hubName, percent: pricePercent });
   return {
     list,
     state,
     stale,
     estimate,
-    basisText,
     multibuyHeld: active && state !== 'ready' ? heldReason[state] : undefined,
   };
 }
