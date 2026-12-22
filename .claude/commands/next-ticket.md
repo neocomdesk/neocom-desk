@@ -173,9 +173,11 @@ pick one and say why in the PR. What changes:
   because the first one found only small things: small spacing and state misses
   are exactly what used to need the second pass. If the fixes touched logic
   rather than classes/layout, re-run `/code-review` on them before the PR.
-- Commit the capture spec where it is, and the final `en` PNGs plus those of any
-  language that had a finding (not all eight: they bloat the repo) under
-  `docs/design/mockups/<folder>/implemented/`, push, and put them in the PR body
+- Commit the capture spec where it is, and the final `en` PNGs only, desktop and
+  mobile, under
+  `docs/design/mockups/<folder>/implemented/`. The other languages' shots are for
+  the agent's own checking: never commit them or show them in the PR, even when a
+  ticket asks for them. Push, and put the `en` shots in the PR body
   as a desktop | mobile table per state so they render. Image URL, exactly:
   `https://raw.githubusercontent.com/neocomdesk/neocom-desk/$(git rev-parse HEAD)/docs/design/mockups/<folder>/implemented/<file>.png`
   with the pushed commit SHA. Never `HEAD`, `develop` or a relative path: `HEAD`
@@ -183,7 +185,7 @@ pick one and say why in the PR. What changes:
   images 404. After pushing, `curl -sI <url>` must return 200 before you open
   the PR; fix the URL if not. The PR body also lists
   the design choice, the review findings and what was fixed or declined, and one
-  line per language saying what was found, or "clean".
+  line saying which languages and widths were checked and what was still open.
 - Step 8 still runs (CI green, `/code-review` already done before the PR).
 - The UI/UX review above is not optional and not label-dependent: it runs for
   every ticket whose diff adds or changes something a user sees, a locale string
