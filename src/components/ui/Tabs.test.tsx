@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubAnimate } from '@/test/animate';
 import '@/i18n';
+import { stubViewport } from '@/test/viewport';
 import { TabPanel, Tabs } from './Tabs';
 import { useTabPanelProps } from './tabPanel';
 
@@ -337,15 +338,7 @@ describe('Tabs sections menu', () => {
   afterEach(() => vi.restoreAllMocks());
 
   function setup(listWidth: number, matches: boolean) {
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches,
-          media: query,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-        }) as unknown as MediaQueryList
-    );
+    stubViewport(() => matches);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(listWidth);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390);
     const onChange = vi.fn();
@@ -373,5 +366,14 @@ describe('Tabs sections menu', () => {
   it('stays a plain strip on a wide mouse screen', () => {
     setup(700, false);
     expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Tabs manual activation', () => {
+  it('moves the tab stop to a selection made from outside', () => {
+    const props = { tabsId: 't', label: 'Orders', tabs, onChange: () => undefined };
+    const { rerender } = render(<Tabs {...props} value="open" activation="manual" />);
+    rerender(<Tabs {...props} value="history" activation="manual" />);
+    expect(screen.getByRole('tab', { name: 'History' })).toHaveAttribute('tabindex', '0');
   });
 });

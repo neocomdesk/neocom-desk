@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
-import { useMediaQuery } from '@/lib/useMediaQuery';
+import { NARROW_QUERY } from '@/lib/useIsNarrow';
+import { COARSE_POINTER_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +31,7 @@ export interface TabItem {
   countTone?: 'warning' | 'danger';
 }
 
-const NO_CHEVRONS_QUERY = '(max-width: 47.999rem), (pointer: coarse)';
+const NO_CHEVRONS_QUERY = `${NARROW_QUERY}, ${COARSE_POINTER_QUERY}`;
 
 interface TabPanelProps {
   tabsId: string;
@@ -66,6 +67,47 @@ interface TabsProps {
   sectionsMenu?: boolean;
 }
 
+function SectionsMenu({
+  tabs,
+  value,
+  onSelect,
+}: {
+  tabs: TabItem[];
+  value: string;
+  onSelect: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex shrink-0 items-center border-b border-line pl-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton icon={<Icon.AllSections />} label={t('common.allSections')} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuRadioGroup value={value} onValueChange={onSelect}>
+            {tabs.map((tab) => (
+              <DropdownMenuRadioItem key={tab.id} value={tab.id}>
+                {tab.label}
+                {tab.count !== undefined && (
+                  <span
+                    className={cx(
+                      'ml-auto pl-3 tabular-nums',
+                      tab.countTone === 'danger' && 'text-danger',
+                      tab.countTone === 'warning' && 'text-warning'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 /** @summary Horizontal tab bar for peer views inside one page (Open / History); not for navigation. */
 export function Tabs({
   tabsId,
@@ -90,8 +132,8 @@ export function Tabs({
   const focusedId = activation === 'manual' ? manualFocusId : value;
   const frameRef = useRef<HTMLDivElement>(null);
   const noChevrons = useMediaQuery(NO_CHEVRONS_QUERY);
-  const [overflowing, setOverflowing] = useState(false);
-  const showSections = sectionsMenu && noChevrons && overflowing;
+  const [widths, setWidths] = useState({ list: 0, frame: 0 });
+  const showSections = sectionsMenu && noChevrons && tabsOverflow(widths.list, widths.frame);
   const { edges, pageScroll } = useScrollEdges(scrollerRef, listRef);
 
   useEffect(() => {
@@ -112,22 +154,21 @@ export function Tabs({
     const tab = listRef.current?.querySelector(`[data-tab-id="${focusedId}"]`);
     if (!scroller || !tab) return;
     revealInScroller(scroller, tab);
-  }, [focusedId]);
+  }, [focusedId, showSections, widths]);
 
   useEffect(() => {
     const frame = frameRef.current;
-    const scroller = scrollerRef.current;
     const list = listRef.current;
-    if (!sectionsMenu || !frame || !scroller || !list) return;
+    if (!sectionsMenu || !frame || !list) return;
     const update = () => {
-      setOverflowing(tabsOverflow(list.offsetWidth, frame.clientWidth));
-      const selected = list.querySelector('[aria-selected="true"]');
-      if (selected) revealInScroller(scroller, selected);
+      const next = { list: list.offsetWidth, frame: frame.clientWidth };
+      setWidths((prev) => (prev.list === next.list && prev.frame === next.frame ? prev : next));
     };
     update();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(update);
-    for (const element of [frame, scroller, list]) observer.observe(element);
+    observer.observe(frame);
+    observer.observe(list);
     return () => observer.disconnect();
   }, [sectionsMenu]);
 
@@ -226,35 +267,7 @@ export function Tabs({
           })}
         </div>
       </div>
-      {showSections && (
-        <div className="flex shrink-0 items-center border-b border-line pl-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton icon={<Icon.AllSections />} label={t('common.allSections')} />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuRadioGroup value={value} onValueChange={select}>
-                {tabs.map((tab) => (
-                  <DropdownMenuRadioItem key={tab.id} value={tab.id}>
-                    {tab.label}
-                    {tab.count !== undefined && (
-                      <span
-                        className={cx(
-                          'ml-auto pl-3 tabular-nums',
-                          tab.countTone === 'danger' && 'text-danger',
-                          tab.countTone === 'warning' && 'text-warning'
-                        )}
-                      >
-                        {tab.count}
-                      </span>
-                    )}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      )}
+      {showSections && <SectionsMenu tabs={tabs} value={value} onSelect={select} />}
     </div>
   );
 }

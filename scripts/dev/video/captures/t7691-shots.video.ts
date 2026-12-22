@@ -70,6 +70,12 @@ for (const locale of ['de', 'ru', 'ja']) {
       test(`edge ${locale} ${width}`, async ({ page }) => {
         await open(page, './market/hauling', locale);
         await shot(page, `${locale}-market-${width}`);
+        await move(page, './industry/opportunities');
+        await page
+          .getByRole('tablist')
+          .last()
+          .evaluate((strip) => strip.scrollIntoView({ block: 'center' }));
+        await shot(page, `${locale}-industry-${width}`);
       });
     });
   }

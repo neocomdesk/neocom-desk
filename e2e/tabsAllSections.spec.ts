@@ -45,6 +45,10 @@ test.describe('All sections on touch', () => {
     const tab = page.getByRole('tab', { name: 'Opportunities' });
     await expect(trigger(page)).toBeVisible(COLD_LOAD);
     await expect(tab).toBeInViewport({ ratio: 0.99 });
+    await choose(page, 'Build Plans');
+    await expect(page).toHaveURL(/\/industry\/plans/);
+    await choose(page, 'Opportunities');
+    await expect(page).toHaveURL(/\/industry\/opportunities/);
 
     await page.setViewportSize(WIDE_TABLET);
     await expect(trigger(page)).toHaveCount(0);
