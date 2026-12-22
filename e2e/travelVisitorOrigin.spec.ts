@@ -10,10 +10,15 @@ test('a visitor sees Jita as the default start, picks a system, keeps it on relo
   await expect(start).toHaveText('Jita (default)', COLD_LOAD);
   await expect(page.getByRole('heading', { name: 'Pick where the route ends' })).toBeVisible();
 
-  await start.click();
-  await page.getByRole('dialog').locator('input').fill('Amarr');
-  await page.getByRole('option', { name: /^Amarr/ }).click();
+  await start.focus();
+  await page.keyboard.press('Enter');
+  const search = page.getByRole('dialog').locator('input');
+  await expect(search).toBeFocused();
+  await search.fill('Amarr');
+  await expect(page.getByRole('option', { name: /^Amarr/ })).toBeVisible();
+  await page.keyboard.press('Enter');
   await expect(start).toHaveText('Amarr');
+  await expect(start).toBeFocused();
 
   await page.reload();
   await expect(start).toHaveText('Amarr', COLD_LOAD);
@@ -21,4 +26,10 @@ test('a visitor sees Jita as the default start, picks a system, keeps it on relo
   await start.click();
   await page.getByRole('button', { name: 'Use the default start' }).click();
   await expect(start).toHaveText('Jita (default)');
+});
+
+test('the Market does not call the default start the visitor own system', async ({ page }) => {
+  await page.goto('./market?type=34');
+  await expect(page.getByText('In Jita', { exact: true })).toBeVisible(COLD_LOAD);
+  await expect(page.getByText(/your system/)).toHaveCount(0);
 });

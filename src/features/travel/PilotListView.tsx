@@ -550,9 +550,9 @@ function HereControl({ here }: { here: HereSpace }) {
     <div className="flex flex-wrap items-center gap-2 text-xs text-text-dim">
       <span>
         {t(
-          current.source === 'game'
-            ? 'travel.pilot.list.hereLabel'
-            : 'travel.pilot.list.hereLabelPicked'
+          current.source === 'picked' || current.visitor
+            ? 'travel.pilot.list.hereLabelPicked'
+            : 'travel.pilot.list.hereLabel'
         )}
       </span>
       <SolarSystemPicker

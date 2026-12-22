@@ -47,7 +47,8 @@ export interface CurrentSystemState extends CurrentSystem {
 
 export function useCurrentSystem(): CurrentSystemState {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
-  const characterKnown = useActiveCharacter((state) => state.hydrated) || characterId !== null;
+  const characterHydrated = useActiveCharacter((state) => state.hydrated);
+  const characterKnown = characterHydrated || characterId !== null;
   const picks = usePickedSystems((state) => state.value);
   const picksHydrated = useHydratedStore(usePickedSystems);
   const setPicks = usePickedSystems((state) => state.setValue);
@@ -68,6 +69,10 @@ export function useCurrentSystem(): CurrentSystemState {
     picked,
     characterId === null ? JITA_SYSTEM_ID : null
   );
+
+  useEffect(() => {
+    if (!characterKnown) void useActiveCharacter.getState().hydrate();
+  }, [characterKnown]);
 
   useEffect(() => {
     if (characterId === null) return;

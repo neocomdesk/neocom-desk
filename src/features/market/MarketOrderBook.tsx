@@ -1,3 +1,5 @@
+import { useCurrentSystem } from '@/features/route/currentSystem';
+import { useSystemName } from '@/features/route/useSolarSystems';
 import { fixedFormat, fixed1 } from '@/lib/fixedFormat';
 import { useMemo, useState } from 'react';
 import type { ReactElement, ReactNode, RefObject } from 'react';
@@ -130,11 +132,19 @@ export function HubComparisonLine({
   onView,
 }: HubComparisonLineProps) {
   const { t } = useTranslation();
+  const current = useCurrentSystem();
+  const originName = useSystemName(current.systemId);
   if (summary === undefined) return null;
   const sell = priceComparison(inRangeBestSell, summary.bestSell);
   const buy = priceComparison(inRangeBestBuy, summary.bestBuy);
   if (summary.bestSell === null && summary.bestBuy === null) return null;
 
+  const jumpsLabel =
+    jumps === null
+      ? null
+      : jumps === 0 && current.source === 'default'
+        ? t('market.scope.inSystem', { system: originName ?? '…' })
+        : t('market.hubCompare.jumps', { count: jumps });
   return (
     <section
       aria-label={t('market.hubCompare.label', { place: placeName })}
@@ -173,14 +183,12 @@ export function HubComparisonLine({
           </>
         )}
       </dl>
-      {jumps !== null && (
+      {jumpsLabel !== null && (
         <span className="whitespace-nowrap text-text-dim">
           {stationId === null ? (
-            t('market.hubCompare.jumps', { count: jumps })
+            jumpsLabel
           ) : (
-            <PlaceJumpsLink locationId={stationId}>
-              {t('market.hubCompare.jumps', { count: jumps })}
-            </PlaceJumpsLink>
+            <PlaceJumpsLink locationId={stationId}>{jumpsLabel}</PlaceJumpsLink>
           )}
         </span>
       )}
