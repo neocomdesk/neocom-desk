@@ -34,6 +34,7 @@ export interface BreakdownContext {
   sellValue?: { forgone: number; breakEvenPrice: number | null } | null;
   sellNow?: ProductSellNow | null;
   hubSellPrice?: number | null;
+  costsIncomplete?: boolean;
   nameOf?: (typeID: number) => string;
   depthRows?: readonly { typeID: number; name: string; walk: DepthPrice }[];
 }
@@ -355,7 +356,7 @@ export function CalculationBreakdown({
         <Section title={t('industry.listingPrice.title')}>
           <MinListingPrice
             totalCost={
-              result.unpricedMaterials.length > 0
+              context.costsIncomplete || result.unpricedMaterials.length > 0
                 ? null
                 : result.totalCost + (context.sellValue?.forgone ?? 0)
             }

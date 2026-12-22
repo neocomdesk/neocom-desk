@@ -43,5 +43,8 @@ export function usePlanMarketSnapshots(
     pricePercent
   );
 
-  return { snapshot, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot };
+  const hubSellPrice =
+    productTypeID === null ? null : (esiSnapshot?.hubPrices[productTypeID] ?? null);
+
+  return { snapshot, hubSellPrice, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot };
 }

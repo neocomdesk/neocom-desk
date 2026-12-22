@@ -99,4 +99,42 @@ describe('CalculationBreakdown: lowest listing price (issue #7744)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Enter a number from 0');
     expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
   });
+
+  it('shows a reason for incomplete costs or zero output and disables copy', async () => {
+    renderBreakdown({ costsIncomplete: true });
+    await type('10');
+    expect(screen.getByRole('alert')).toHaveTextContent('Some costs have no price yet.');
+    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
+  });
+
+  it('says so when the job makes no units', async () => {
+    renderBreakdown({ productQuantity: 0 });
+    await type('10');
+    expect(screen.getByRole('alert')).toHaveTextContent('This job makes no units.');
+  });
+
+  it('recalculates on new costs, runs and basis while keeping the typed target', async () => {
+    const view = (context: Partial<BreakdownContext>, totalCost: number) => (
+      <CalculationBreakdown
+        open
+        onClose={() => {}}
+        result={{ ...RESULT, totalCost }}
+        context={{ ...CONTEXT, ...context }}
+      />
+    );
+    const { rerender } = render(view({}, 565_000));
+    await type('10');
+    const solved = () => screen.getByText(/ISK per unit/).textContent;
+    const seen = [solved()];
+    rerender(view({}, 900_000));
+    seen.push(solved());
+    rerender(view({ productQuantity: 20 }, 900_000));
+    seen.push(solved());
+    rerender(
+      view({ productQuantity: 20, sellValue: { forgone: 100_000, breakEvenPrice: 1 } }, 900_000)
+    );
+    seen.push(solved());
+    expect(new Set(seen).size).toBe(4);
+    expect(screen.getByRole('textbox', { name: /Target margin/ })).toHaveValue('10');
+  });
 });

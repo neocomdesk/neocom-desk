@@ -144,6 +144,7 @@ export function BuildPlanDetail({
 
   const {
     snapshot,
+    hubSellPrice,
     costIndexMissing,
     fetchedAt,
     pricesLoading,
@@ -399,10 +400,9 @@ export function BuildPlanDetail({
                 ? { forgone: ownedForSale.net, breakEvenPrice: heroFigures.breakEvenPrice }
                 : null,
             sellNow,
-            hubSellPrice:
-              entry.productTypeID === null
-                ? null
-                : (snapshot?.hubPrices[entry.productTypeID] ?? null),
+            hubSellPrice,
+            costsIncomplete:
+              !pricesReady || (costIndexMissing && plan.costIndexOverridePct === undefined),
           }}
           breakdownOpen={breakdownOpen}
           onBreakdownOpenChange={setBreakdownOpen}

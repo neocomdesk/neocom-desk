@@ -91,7 +91,9 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
               : t(
                   solved.price > hubSellPrice
                     ? 'industry.listingPrice.overHub'
-                    : 'industry.listingPrice.underHub',
+                    : solved.price < hubSellPrice
+                      ? 'industry.listingPrice.underHub'
+                      : 'industry.listingPrice.atHub',
                   {
                     hub: hubName,
                     price: formatPrice(hubSellPrice),

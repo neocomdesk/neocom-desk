@@ -60,7 +60,7 @@ export function usePlanResolution({
     inventionMarket,
     blueprintOffersReady,
   } = pricing;
-  const { snapshot, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot } =
+  const { snapshot, hubSellPrice, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot } =
     usePlanMarketSnapshots(
       hub,
       typeIds,
@@ -128,6 +128,7 @@ export function usePlanResolution({
 
   return {
     snapshot,
+    hubSellPrice,
     costIndexMissing,
     fetchedAt,
     pricesLoading,
