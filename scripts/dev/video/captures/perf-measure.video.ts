@@ -118,15 +118,20 @@ async function seed(page: Page, roster: readonly PerfPilot[]) {
 }
 
 const INIT = () => {
-  const state = { longTasks: [] as number[], changedAt: 0, count: 0 };
+  const state = { longTasks: [] as number[], changedAt: 0, count: 0, rawChangedAt: 0, raw: 0 };
   Object.assign(window, { __perf: state });
   new PerformanceObserver((list) => {
     for (const entry of list.getEntries()) state.longTasks.push(entry.duration);
   }).observe({ type: 'longtask', buffered: true });
   setInterval(() => {
-    const count = document.body
-      ? document.body.querySelectorAll('*:not([role="status"].animate-pulse)').length
-      : 0;
+    const raw = document.getElementsByTagName('*').length;
+    if (raw !== state.raw) {
+      state.raw = raw;
+      state.rawChangedAt = performance.now();
+    }
+    const count =
+      document.body?.querySelectorAll('*:not([role="status"][class~="motion-safe:animate-pulse"])')
+        .length ?? 0;
     if (count !== state.count) {
       state.count = count;
       state.changedAt = performance.now();
@@ -138,6 +143,7 @@ interface PerfState {
   longTasks: number[];
   changedAt: number;
   count: number;
+  rawChangedAt: number;
 }
 
 const read = (page: Page) =>
@@ -232,6 +238,7 @@ test(`perf pages ${LABEL}`, async ({ page }) => {
       const state = await settled(page);
       runs.push({
         usableMs: Math.round(state.changedAt),
+        rawUsableMs: Math.round(state.rawChangedAt),
         longestTaskMs: Math.round(Math.max(0, ...state.longTasks)),
         nodes: state.count,
         heapMb: await heapMb(cdp),
