@@ -6,12 +6,9 @@ export function MadeMark({ className }: { className?: string }) {
     <span
       aria-hidden="true"
       data-testid="pi-map-made"
-      className={cx(
-        'grid size-[0.875rem] place-items-center rounded-xs bg-success p-px text-bg',
-        className
-      )}
+      className={cx('shrink-0 text-success', className)}
     >
-      <Icon.Done size="100%" aria-hidden="true" />
+      <Icon.Done size={Icon.ICON_SIZE.sm} aria-hidden="true" />
     </span>
   );
 }

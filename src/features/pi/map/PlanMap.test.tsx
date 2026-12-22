@@ -282,18 +282,27 @@ describe('PlanMap: the same numbers as Plan', () => {
     }
   });
 
-  it('marks and names the colonies on each product tile they already make', () => {
+  it.each([
+    ['board', false],
+    ['phone list', true],
+  ])('marks and names the colonies on each product they already make: %s', (_, phone) => {
+    stubPhone(phone);
     renderMap();
-    const made = advice.colonies.flatMap((c) => c.sells);
-    expect(made.length).toBeGreaterThan(0);
-    for (const tile of screen.getAllByRole('link', { name: /\. / })) {
-      const id = Number(tile.getAttribute('data-map-key')?.slice(2));
-      if (!tile.hasAttribute('data-map-key')) continue;
-      expect(tile.getAttribute('aria-label')!.includes('Already made on')).toBe(made.includes(id));
-      expect(within(tile.parentElement!).queryByTestId('pi-map-made') !== null).toBe(
-        made.includes(id)
-      );
+    if (phone) fireEvent.click(screen.getByText('P0'));
+    const tiles = [...document.querySelectorAll<HTMLElement>('a[data-map-key]')];
+    let marked = 0;
+    for (const tile of tiles) {
+      const id = Number(tile.dataset.mapKey!.slice(2));
+      const names = advice.colonies.filter((c) => c.sells.includes(id)).map((c) => c.name);
+      const spoken = tile.getAttribute('aria-label') ?? tile.textContent!;
+      expect(within(tile).queryByTestId('pi-map-made') !== null).toBe(names.length > 0);
+      expect(spoken.includes('Already made on')).toBe(names.length > 0);
+      if (names.length > 0) {
+        expect(spoken).toContain(`Already made on ${names.join(', ')}`);
+        marked += 1;
+      }
     }
+    expect(marked).toBeGreaterThan(0);
   });
 
   it('marks nothing without colonies', () => {

@@ -209,7 +209,9 @@ export function MapPhone(props: MapPhoneProps) {
                       )}
                     </span>
                   )}
-                  {madeOn.length > 0 && <MadeMark className="shrink-0" />}
+                  {props.madeOn.size > 0 && (
+                    <span className="flex w-3.5 shrink-0">{madeOn.length > 0 && <MadeMark />}</span>
+                  )}
                 </Link>
               </li>
             );

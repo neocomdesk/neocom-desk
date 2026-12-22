@@ -517,7 +517,7 @@ export function MapBoard(props: MapBoardProps) {
                           onKeyDown={(e) => clickOnSpace(e) || move(key, e)}
                           onClick={onPlanLinkClick(() => props.onProduct(product.typeId))}
                           className={cx(
-                            'grid min-h-9 w-full md:min-h-[2.125rem] touch:min-h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-xs border py-0.5 pr-[0.3125rem] pl-[0.1875rem] text-left text-xs',
+                            'relative grid min-h-9 w-full md:min-h-[2.125rem] touch:min-h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-xs border py-0.5 pr-[0.3125rem] pl-[0.1875rem] text-left text-xs',
                             interactiveClassName,
                             focusRingClassName,
                             goal
@@ -527,6 +527,7 @@ export function MapBoard(props: MapBoardProps) {
                                 : onPath
                                   ? 'border-accent-dim bg-accent/12'
                                   : 'border-line bg-panel-2 [@media(hover:hover)]:hover:border-line-bright',
+                            madeOn.length > 0 && chainIsk !== null && 'pr-4',
                             dimOthers && trace !== null && !onPath && !isNew && 'opacity-40'
                           )}
                         >
@@ -567,11 +568,11 @@ export function MapBoard(props: MapBoardProps) {
                           ) : (
                             <span aria-hidden="true" />
                           )}
+                          {madeOn.length > 0 && (
+                            <MadeMark className="absolute right-0 bottom-0 leading-none" />
+                          )}
                         </Link>
                       </Tooltip>
-                      {madeOn.length > 0 && (
-                        <MadeMark className="pointer-events-none absolute right-0 bottom-0 z-[1] translate-x-1/3 translate-y-1/4" />
-                      )}
                       {rank !== null && (
                         <span
                           aria-hidden="true"
