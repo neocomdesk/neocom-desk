@@ -20,6 +20,7 @@ import {
   useAlertsNearby,
   type AlertsGrantRecord,
 } from './alertsGrant';
+import { reachPathsOff } from './preferencesStore';
 import {
   alertsNeeds,
   planAlertsWalk,
@@ -183,7 +184,9 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
     onManageLogins: () => setExpanded(true),
   };
   const open = () => setExpanded(true);
-  const closedOn = push.kind === 'on';
+  const pathsOff = reachPathsOff(prefs);
+  const closedOn =
+    push.kind === 'on' && !(['timed', 'login', 'server'] as const).every((p) => pathsOff.has(p));
 
   return (
     <section aria-label={reachTitle} className="md:basis-full md:pt-1">
@@ -311,7 +314,10 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
                       )}
                     </span>
                     <span
-                      className={state === 'needs-reauth' ? 'text-warning' : 'text-text-dim'}
+                      className={cx(
+                        state === 'needs-reauth' ? 'text-warning' : 'text-text-dim',
+                        state === 'off' && 'sr-only'
+                      )}
                       data-testid={`alerts-state-${character.characterId}`}
                     >
                       {t(`settings.notifications.alertsWhenClosed.state.${stateKey}`)}

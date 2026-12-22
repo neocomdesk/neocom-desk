@@ -18101,7 +18101,7 @@
       "blockedNotice": "Les notifications sont bloquées. Activez-les dans les réglages de votre appareil, puis revenez ici.",
       "quietTime": {
         "label": "Heures calmes",
-        "hint": "Aucune fenêtre contextuelle de l’application fermée sur cette plage. Les alertes arrivent quand même dans votre liste d’Alertes.",
+        "hint": "Retient les pop-ups de l’application fermée pendant les heures choisies. Les alertes arrivent toujours dans votre liste.",
         "start": "De",
         "end": "À",
         "allowAttacks": "Laisser passer les attaques"
@@ -18190,9 +18190,9 @@
       "installRequiredNotice": "Sur iPhone et iPad, les notifications ne fonctionnent qu’une fois Neocom Desk installé sur votre écran d’accueil — menu Partager de Safari, puis « Sur l’écran d’accueil ». Ouvrez-le depuis là et revenez pour les activer.",
       "installRequiredLink": "Options d’installation dans les Paramètres",
       "missingGrantBadge": {
-        "base": "Nécessite Alertes application fermée. Activez-le dans Gérer les Alertes application fermée.",
-        "mail": "Nécessite Alertes application fermée avec le courrier. Activez-le dans Gérer les Alertes application fermée.",
-        "nearby": "Nécessite Alertes application fermée avec la position. Activez-le dans Gérer les Alertes application fermée."
+        "base": "Nécessite Alertes application fermée. Activez-le dans « Ce qui vous parvient ».",
+        "mail": "Nécessite Alertes application fermée avec le courrier. Activez-le dans « Ce qui vous parvient ».",
+        "nearby": "Nécessite Alertes application fermée avec la position. Activez-le dans « Ce qui vous parvient »."
       },
       "channelOff": {
         "masterOff": "Les notifications sont désactivées. Activez-les ci-dessus.",
@@ -18459,7 +18459,8 @@
           "installRequired": "Installez Neocom Desk sur votre écran d’accueil pour recevoir les notifications de l’appareil.",
           "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées."
         },
-        "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application."
+        "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application.",
+        "onThisDevice": "Sur cet appareil"
       },
       "closedAppLegend": "Peut arriver application fermée."
     },

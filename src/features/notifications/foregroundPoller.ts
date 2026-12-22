@@ -142,9 +142,13 @@ async function runForegroundPollOnce(deps: PollDependencies): Promise<void> {
     deps.feedChannelEnabled(),
   ]);
   const openOff = (await deps.pathsOff?.())?.has('open') ?? false;
-  const browserEnabled = browserAllowed && !openOff && deps.permission() === 'granted';
+  const browserEnabled = browserAllowed && deps.permission() === 'granted';
   if (!browserEnabled && !feedEnabled) return;
-  const channels: LiveChannels = { browser: browserEnabled, feed: feedEnabled };
+  const channels: LiveChannels = {
+    browser: browserEnabled,
+    feed: feedEnabled,
+    popupsOff: openOff,
+  };
 
   const characters = activeFirst(await deps.characters(), deps.activeCharacterId?.() ?? null);
   if (characters.length === 0) return;

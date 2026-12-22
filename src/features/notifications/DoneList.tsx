@@ -55,18 +55,21 @@ export function DoneList({
                     to={fireUrl(entry)}
                     onClick={onNavigate}
                     className={cx(
-                      'flex items-center gap-3 px-3.5 py-2 text-xs',
+                      'flex items-center gap-3 px-3.5 py-2',
                       rowInteractiveClassName,
                       focusRingInsetClassName
                     )}
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{entry.title}</span>
-                      <span className="block text-text-dim">
+                      <span className="block text-xs text-text-dim">
                         {showCharacter && `${name} · `}
                         {dedupeCharacterName(entry.body, name)}
-                        {' · '}
-                        <time dateTime={new Date(at).toISOString()} className="tabular-nums">
+                        {'\u00a0· '}
+                        <time
+                          dateTime={new Date(at).toISOString()}
+                          className="whitespace-nowrap tabular-nums"
+                        >
                           {t('alerts.panel.doneAt', { time: formatTimeOfDay(new Date(at)) })}
                         </time>
                       </span>

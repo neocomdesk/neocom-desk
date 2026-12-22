@@ -57,6 +57,7 @@ export async function dispatchFires(
   for (const fire of browserSourceFires) {
     if (
       !browserEnabled ||
+      channels.popupsOff ||
       !isEventEnabledFor(update.eventPrefs, fire.eventId, 'browser') ||
       !eveTypeAllowsChannel(fire, update.eveTypePrefs, 'browser')
     ) {

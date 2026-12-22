@@ -1,20 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { DAY_MS } from '@/lib/age';
 import { useNotificationPreferences, DEFAULT_NOTIFICATION_PREFERENCES } from './preferencesStore';
 import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
+import type { PushState } from './pushState';
 import { ReachRows } from './ReachRows';
 
-const push = vi.hoisted(() => ({ kind: 'on' as const }));
-vi.mock('./useDevicePushState', () => ({ useDevicePushState: () => push }));
+const push = vi.hoisted(() => ({ value: { kind: 'on' } as PushState }));
+vi.mock('./useDevicePushState', () => ({ useDevicePushState: () => push.value }));
+vi.mock('./webPush', () => ({ enableWebPush: vi.fn(async () => ({ permission: 'granted' })) }));
 
 const LOGIN = 'Closed: attacks, war, mail, nearby';
 const TIMED = 'Closed: things with a known time';
 const SERVER = 'Closed: prices, communities, claims';
 
 beforeEach(async () => {
+  vi.stubGlobal('Notification', { permission: 'granted' });
+  push.value = { kind: 'on' };
   await i18n.changeLanguage('en');
   useNotificationPreferences.setState({ value: DEFAULT_NOTIFICATION_PREFERENCES, hydrated: true });
   useProjectionUploadedAt.setState({ value: 0, hydrated: true });
@@ -48,7 +52,7 @@ describe('ReachRows', () => {
     expect(toggle(SERVER)).toBeChecked();
     expect(toggle(LOGIN)).toBeChecked();
     await userEvent.click(toggle(TIMED));
-    expect(pathsOff()).toEqual([]);
+    await waitFor(() => expect(pathsOff()).toEqual([]));
   });
 
   it('keeps per-event choices when a path is switched off', async () => {
@@ -85,10 +89,24 @@ describe('ReachRows', () => {
     expect(screen.queryByText(/Covered until|Coverage ended/)).not.toBeInTheDocument();
   });
 
-  it('turns the timed row off once the coverage has run out', () => {
+  it('keeps the timed row switchable once the coverage has run out', async () => {
     useProjectionUploadedAt.setState({ value: Date.now() - 4 * DAY_MS, hydrated: true });
     show();
     expect(screen.getByText(/Coverage ended/)).toBeInTheDocument();
-    expect(toggle(TIMED)).not.toBeChecked();
+    await userEvent.click(toggle(TIMED));
+    expect(pathsOff()).toEqual(['timed']);
+  });
+
+  it('turns on only the row clicked when pop-ups were off altogether', async () => {
+    useNotificationPreferences.setState({
+      value: { ...DEFAULT_NOTIFICATION_PREFERENCES, browserEnabled: false },
+      hydrated: true,
+    });
+    push.value = { kind: 'off', reason: 'deviceToggleOff' };
+    show();
+    await userEvent.click(toggle('While the app is open'));
+    const value = useNotificationPreferences.getState().value;
+    expect(value.browserEnabled).toBe(true);
+    expect(pathsOff()).toEqual(['timed', 'login', 'server']);
   });
 });

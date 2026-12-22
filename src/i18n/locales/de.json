@@ -17216,7 +17216,7 @@
       "blockedNotice": "Benachrichtigungen sind blockiert. Aktivieren Sie sie in den Einstellungen Ihres Geräts und kehren Sie dann hierher zurück.",
       "quietTime": {
         "label": "Ruhezeit",
-        "hint": "In diesem Zeitfenster keine Pop-ups der geschlossenen App. Benachrichtigungen erreichen weiterhin Ihre Benachrichtigungsliste.",
+        "hint": "Pop-ups der geschlossenen App in festgelegten Stunden zurückhalten. Meldungen landen weiterhin in Ihrer Meldungsliste.",
         "start": "Von",
         "end": "Bis",
         "allowAttacks": "Angriffe durchlassen"
@@ -17301,9 +17301,9 @@
       "installRequiredNotice": "Auf iPhone und iPad funktionieren Benachrichtigungen erst, wenn Neocom Desk auf Ihrem Home-Bildschirm installiert ist — über das Teilen-Menü von Safari, dann „Zum Home-Bildschirm“. Öffnen Sie die App von dort und kehren Sie zurück, um sie einzuschalten.",
       "installRequiredLink": "Installationsoptionen in den Einstellungen",
       "missingGrantBadge": {
-        "base": "Braucht Benachrichtigungen bei geschlossener App. Schalten Sie sie unter Benachrichtigungen bei geschlossener App verwalten ein.",
-        "mail": "Braucht Benachrichtigungen bei geschlossener App mit Mail. Schalten Sie sie unter Benachrichtigungen bei geschlossener App verwalten ein.",
-        "nearby": "Braucht Benachrichtigungen bei geschlossener App mit Standort. Schalten Sie sie unter Benachrichtigungen bei geschlossener App verwalten ein."
+        "base": "Braucht Benachrichtigungen bei geschlossener App. Schalten Sie es unter „Was dich erreicht“ ein.",
+        "mail": "Braucht Benachrichtigungen bei geschlossener App mit Mail. Schalten Sie es unter „Was dich erreicht“ ein.",
+        "nearby": "Braucht Benachrichtigungen bei geschlossener App mit Standort. Schalten Sie es unter „Was dich erreicht“ ein."
       },
       "channelOff": {
         "masterOff": "Benachrichtigungen sind aus. Schalten Sie sie oben ein.",
@@ -17552,7 +17552,8 @@
           "installRequired": "Installieren Sie Neocom Desk auf Ihrem Home-Bildschirm, um Geräte-Benachrichtigungen zu erhalten.",
           "deviceToggleOff": "Geräte-Pop-ups sind aus."
         },
-        "coverageEnded": "Abdeckung endete {{time}}. Prüfen Sie, ob alle Charaktere angemeldet sind, und öffnen Sie die App."
+        "coverageEnded": "Abdeckung endete {{time}}. Prüfen Sie, ob alle Charaktere angemeldet sind, und öffnen Sie die App.",
+        "onThisDevice": "Auf diesem Gerät"
       },
       "closedAppLegend": "Kann auch bei geschlossener App ankommen."
     },

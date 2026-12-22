@@ -17355,7 +17355,7 @@
       "blockedNotice": "Notifications are blocked. Turn them on in your device's settings, then come back here.",
       "quietTime": {
         "label": "Quiet time",
-        "hint": "No pop-ups from the closed app in this window. Alerts still reach your Alerts list.",
+        "hint": "Hold back closed-app pop-ups during set hours. Alerts still reach your Alerts list.",
         "start": "From",
         "end": "To",
         "allowAttacks": "Let attacks through"
@@ -17440,9 +17440,9 @@
       "installRequiredNotice": "On iPhone and iPad, notifications only work once Neocom Desk is installed to your home screen — Safari's Share menu, then \"Add to Home Screen.\" Open it from there and come back to turn them on.",
       "installRequiredLink": "Install options in Settings",
       "missingGrantBadge": {
-        "base": "Needs Alerts when closed. Turn it on in Manage Alerts when closed.",
-        "mail": "Needs Alerts when closed with mail. Turn it on in Manage Alerts when closed.",
-        "nearby": "Needs Alerts when closed with location. Turn it on in Manage Alerts when closed."
+        "base": "Needs Alerts when closed. Turn it on under What reaches you.",
+        "mail": "Needs Alerts when closed with mail. Turn it on under What reaches you.",
+        "nearby": "Needs Alerts when closed with location. Turn it on under What reaches you."
       },
       "channelOff": {
         "masterOff": "Notifications are off. Turn them on above.",
@@ -17691,7 +17691,8 @@
           "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
           "deviceToggleOff": "Device pop-ups are off."
         },
-        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app."
+        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app.",
+        "onThisDevice": "On this device"
       },
       "closedAppLegend": "Can arrive with the app closed."
     },

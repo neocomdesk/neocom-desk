@@ -4,6 +4,7 @@ import {
   Caret,
   IconButton,
   MenuItem,
+  MenuLabel,
   RowActionsMenu,
   RowMoreActions,
   textActionClassName,
@@ -116,17 +117,19 @@ export function AlertGroupRow({
             </span>
           )}
         </p>
-        <p className="line-clamp-2 text-xs text-text-dim">
-          {detail !== '' && `${detail} · `}
-          <Tooltip content={t('alerts.panel.eveTime', { time: formatTimestamp(fired, 'UTC') })}>
-            <time
-              dateTime={fired.toISOString()}
-              tabIndex={0}
-              className="pointer-events-auto relative rounded-xs tabular-nums"
-            >
-              {formatAge(Math.max(0, now - group.newestFiredAt), t)}
-            </time>
-          </Tooltip>
+        <p className="text-xs text-text-dim">
+          {detail !== '' && `${detail}\u00a0· `}
+          <span className="whitespace-nowrap">
+            <Tooltip content={t('alerts.panel.eveTime', { time: formatTimestamp(fired, 'UTC') })}>
+              <time
+                dateTime={fired.toISOString()}
+                tabIndex={0}
+                className="pointer-events-auto relative rounded-xs tabular-nums"
+              >
+                {formatAge(Math.max(0, now - group.newestFiredAt), t)}
+              </time>
+            </Tooltip>
+          </span>
         </p>
       </div>
       {danger && (
@@ -206,6 +209,7 @@ export function AlertGroupRow({
                 }}
                 items={
                   <>
+                    <MenuLabel>{label}</MenuLabel>
                     <MenuItem onSelect={choose(() => onSnooze('hour'))}>
                       {t('alerts.panel.snoozeHour')}
                     </MenuItem>

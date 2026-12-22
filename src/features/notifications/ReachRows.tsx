@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui';
+import { Button, Eyebrow } from '@/components/ui';
 import { DividedList } from '@/components/ui/DividedList';
 import { focusRingInsetClassName, inlineLinkClassName } from '@/components/ui/controlStyles';
 import { LiveNote } from '@/components/ui/LiveStatus';
@@ -18,6 +18,7 @@ import { setDeviceNotificationPrefs } from './preferences';
 import { quietTimeView, withQuietTime } from './quietTime';
 import type { ReachPath } from './reachPaths';
 import { sendTestPush, type TestPushOutcome } from './testPush';
+import { canTurnOnPush } from './pushState';
 import { useDevicePushState } from './useDevicePushState';
 import { useReachToggle } from './useReachToggle';
 
@@ -44,7 +45,11 @@ function TextLink({
       aria-haspopup={checked === undefined ? 'dialog' : undefined}
       aria-label={label}
       onClick={onClick}
-      className={cx(linkClassName, warn && 'text-warning!')}
+      className={cx(
+        linkClassName,
+        checked !== undefined && 'inline-flex min-h-6 min-w-9 items-center justify-end',
+        warn && 'text-warning!'
+      )}
     >
       {children}
     </button>
@@ -104,9 +109,8 @@ export function ReachRows({
   const key = (name: string) => `settings.notifications.reach.${name}`;
 
   const pushOn = push.kind === 'on';
-  const fixable =
-    push.kind !== 'off' ||
-    !['permissionDenied', 'permissionUnsupported', 'installRequired'].includes(push.reason);
+  const fixable = canTurnOnPush(push);
+  const usable = push.kind !== 'off';
   const blocked =
     push.kind === 'off'
       ? t(key(`blocked.${push.reason}`))
@@ -122,16 +126,11 @@ export function ReachRows({
       })
     : null;
 
-  const switchFor = (path: ReachPath, title: string, available: boolean) => {
-    const checked = available && !off.has(path);
-    if (!checked && !fixable) return <span className="text-warning">{t(key('off'))}</span>;
+  const switchFor = (path: ReachPath, title: string) => {
+    const checked = usable && !off.has(path);
+    if (!checked && !fixable) return <span className="text-text-dim">{t(key('off'))}</span>;
     return (
-      <TextLink
-        label={title}
-        checked={checked}
-        warn={!checked}
-        onClick={() => toggle(path, !checked)}
-      >
+      <TextLink label={title} checked={checked} onClick={() => toggle(path, !checked)}>
         {t(key(checked ? 'on' : 'off'))}
       </TextLink>
     );
@@ -151,6 +150,9 @@ export function ReachRows({
 
   return (
     <DividedList as="ul">
+      <li className="bg-panel-2 px-3 py-1.5">
+        <Eyebrow as="span">{t(key('onThisDevice'))}</Eyebrow>
+      </li>
       <Row
         title={openTitle}
         detail={
@@ -158,21 +160,34 @@ export function ReachRows({
             ? blocked
             : t(key('openDetail'), { count: POLL_INTERVAL_MS / MINUTE_MS })
         }
-        status={switchFor('open', openTitle, push.kind !== 'off')}
+        status={switchFor('open', openTitle)}
       />
       <Row
         title={timedTitle}
-        detail={blocked ?? coverage ?? t(key('timedDetail'))}
-        status={switchFor('timed', timedTitle, pushOn && !lapsed)}
+        detail={
+          blocked ?? (
+            <>
+              {t(key('timedDetail'))}
+              {coverage !== null && (
+                <span className={lapsed ? 'block text-warning' : 'block'}>{coverage}</span>
+              )}
+            </>
+          )
+        }
+        status={switchFor('timed', timedTitle)}
       />
       <Row
         title={loginTitle}
         detail={
           <>
             {blocked !== null && <span className="block">{blocked}</span>}
-            <TextLink onClick={onManageLogins}>
-              {t(key('loggedIn'), { on: loggedIn, total })}
-            </TextLink>
+            {loggedIn > 0 ? (
+              <TextLink onClick={onManageLogins}>
+                {t(key('loggedIn'), { on: loggedIn, total })}
+              </TextLink>
+            ) : (
+              t(key('loggedIn'), { on: loggedIn, total })
+            )}
           </>
         }
         status={
@@ -184,15 +199,14 @@ export function ReachRows({
                 })}
               </TextLink>
             )}
-            {(loggedIn > 0 || waiting.length === 0 || loginOff) &&
-              switchFor('login', loginTitle, pushOn && loggedIn > 0)}
+            {(loggedIn > 0 || waiting.length === 0 || loginOff) && switchFor('login', loginTitle)}
           </>
         }
       />
       <Row
         title={serverTitle}
         detail={blocked ?? t(key('serverDetail'))}
-        status={switchFor('server', serverTitle, pushOn)}
+        status={switchFor('server', serverTitle)}
       />
       <Row
         title={quietLabel}

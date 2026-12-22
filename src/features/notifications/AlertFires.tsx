@@ -42,17 +42,17 @@ export function AlertFires({
           data-fire-id={fire.id}
           className="flex min-h-9 items-start gap-x-2 border-b border-line py-1 pr-3.5 pl-7 last:border-b-0 md:min-h-0"
         >
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5 self-center">
+          <div className="min-w-0 flex-1 self-center">
             <Link
               to={fireUrl(fire)}
               onClick={() => onNavigate(fire)}
-              className="min-w-0 flex-1 basis-48 rounded-xs text-xs text-text-dim hover:text-text hover:underline"
+              className="block rounded-xs font-semibold hover:underline"
             >
               {body}
             </Link>
             <time
               dateTime={fired.toISOString()}
-              className="shrink-0 text-[0.6875rem] tabular-nums text-text-dim"
+              className="block text-xs tabular-nums text-text-dim"
             >
               {formatAge(Math.max(0, now - fire.firedAt), t)}
             </time>

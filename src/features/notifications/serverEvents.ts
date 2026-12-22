@@ -2,7 +2,7 @@ import { mapWithConcurrencyLimit, ESI_FANOUT_CONCURRENCY } from '@/lib/concurren
 import { hasEventScope, type NotificationEventId } from './events';
 import { isEventEnabledFor } from './eventSelection';
 import type { PollDependencies } from './foregroundPoller';
-import { serverEventPath } from './reachPaths';
+import type { ReachPath } from './reachPaths';
 
 export const SERVER_PUSHED_EVENT_IDS = [
   'communityJoinRequest',
@@ -68,6 +68,10 @@ export type ServerRegistrationDependencies = Pick<
   | 'permission'
   | 'serverInputsFor'
 >;
+
+function serverEventPath(eventId: string): ReachPath {
+  return isMailServerEvent(eventId) || isNearbyServerEvent(eventId) ? 'login' : 'server';
+}
 
 export async function serverRegistrationsByCharacter(
   deps: ServerRegistrationDependencies
