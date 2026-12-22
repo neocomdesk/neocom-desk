@@ -65,9 +65,9 @@ async function setLanguage(page: Page, lang: string) {
   await page.waitForFunction((code) => document.documentElement.lang === code, lang);
 }
 
-async function showJobs(page: Page, size: keyof typeof SIZES) {
+async function showJobs(page: Page) {
   const viewport = page.viewportSize()!;
-  if (size === 'desktop' || viewport.width >= 640) {
+  if (viewport.width >= 640) {
     await page.locator('main section button[aria-expanded="false"]').first().click();
   }
   await page.getByRole('progressbar').first().waitFor();
@@ -130,7 +130,7 @@ test('jobs and help in every language', async ({ browser }) => {
       const names: string[] = [];
       for (const lang of LANGS) {
         await setLanguage(page, lang);
-        if (screen === 'jobs') await showJobs(page, size);
+        if (screen === 'jobs') await showJobs(page);
         else await page.locator('dt').first().waitFor();
         await page.waitForTimeout(1_500);
         const name = `${screen}-${size}-${lang}`;
@@ -151,7 +151,7 @@ test('jobs and help in every language', async ({ browser }) => {
           await setSetting(page, 'fontScale', scale);
           await page.evaluate((s) => localStorage.setItem('neocom:font-scale', String(s)), scale);
           await page.reload();
-          if (screen === 'jobs') await showJobs(page, size);
+          if (screen === 'jobs') await showJobs(page);
           else await page.locator('dt').first().waitFor();
           await page.waitForTimeout(1_500);
           const name = `${screen}-${width}-x${scale}`;
