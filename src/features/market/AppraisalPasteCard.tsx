@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Panel, StatChip, TextArea, Tooltip } from '@/components/ui';
+import { Button, LineNumberTextArea, Panel, StatChip, Tooltip } from '@/components/ui';
 import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
 import { useTouchContext } from '@/lib/useMediaQuery';
 import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
@@ -14,6 +14,7 @@ interface AppraisalPasteCardProps {
   controller: AppraisalController;
   appraiseFromForm: (run: () => void) => void;
   unmatchedNote: ReactNode;
+  errorLines?: ReadonlySet<number>;
 }
 
 export function AppraisalPasteCard({
@@ -22,6 +23,7 @@ export function AppraisalPasteCard({
   controller,
   appraiseFromForm,
   unmatchedNote,
+  errorLines,
 }: AppraisalPasteCardProps) {
   const { t } = useTranslation();
   const { text, setText, loading } = controller;
@@ -40,9 +42,10 @@ export function AppraisalPasteCard({
             />
           )}
         </div>
-        <TextArea
+        <LineNumberTextArea
           id="market-appraisal-text"
           value={text}
+          errorLines={errorLines}
           onChange={(event) => setText(event.target.value)}
           onSubmitChord={() => {
             if (controller.canAppraise && !loading) appraiseFromForm(controller.appraise);
@@ -53,7 +56,6 @@ export function AppraisalPasteCard({
             context: touchContext,
             key: pasteDisplayKey(isApplePlatform()),
           })}
-          mono
           className="text-[0.6875rem]"
         />
 

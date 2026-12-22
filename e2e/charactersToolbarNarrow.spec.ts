@@ -80,26 +80,15 @@ test('the table view shows Last synced age text at 390px (#1783)', async ({ page
   await expect(age).not.toHaveText('');
 });
 
-test('the table view keeps the Name column pinned while scrolling right at 390px (#1792)', async ({
-  page,
-}) => {
+test('the table view stacks into cards with the full name at 390px (#7727)', async ({ page }) => {
   await landOnCharactersAtPhoneWidth(page);
   await page.getByRole('button', { name: 'Table' }).click();
 
-  const nameCell = page.locator('table tbody td').first();
-  await expect(nameCell).toBeVisible();
-  const scroller = page.locator('div.overflow-x-auto', { has: page.locator('table') }).last();
-  const scrolled = await scroller.evaluate((el) => {
-    el.scrollLeft = el.scrollWidth;
-    return el.scrollLeft;
-  });
-  expect(scrolled).toBeGreaterThan(0);
-
-  const box = await nameCell.boundingBox();
-  expect(box).not.toBeNull();
-  expect(box!.x).toBeGreaterThanOrEqual(0);
-  expect(box!.x + box!.width).toBeLessThanOrEqual(PHONE.width);
-  expect(box!.width).toBeLessThanOrEqual(130);
+  const name = page.locator('table tbody').getByText(CHARACTER_NAME);
+  await expect(name).toBeVisible();
+  const cut = await name.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+  expect(cut).toBe(false);
+  await expect(page.locator('table thead')).not.toBeInViewport();
 });
 
 test('the active card shows aria-current and an Active label at 390px (#1793)', async ({

@@ -22,6 +22,7 @@ import { useIsDesktop } from '@/lib/useIsDesktop';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { appraisalNet } from '@/engine/market/appraisal';
 import { countPasteLines } from '@/engine/market/appraisalPaste';
+import { entriesInDraft } from '@/lib/entriesInDraft';
 import type { ResolvedStandings } from '@/engine/market/standings';
 
 import { type TradeHub } from '@/market/hubs';
@@ -303,7 +304,7 @@ export function AppraisalPanel({
   const refineSetup = result?.refining ?? DEFAULT_REFINING_SETUP;
 
   const totals = result?.appraisal.totals;
-  const unmatched = result?.unmatched ?? [];
+  const unmatched = entriesInDraft(text, result?.pasteText, result?.unmatched ?? []);
   const abyssalLines = result?.abyssal ?? [];
   const accountingLevel = result?.accountingLevel ?? null;
   const brokerRelationsLevel = result?.brokerRelationsLevel ?? null;
@@ -373,12 +374,13 @@ export function AppraisalPanel({
     setQuantityOfferedFor(controller.submitted);
     setQuantityOpen(true);
   }
+  const unmatchedLines = new Set(unmatched.flatMap((entry) => entry.lines));
   const unmatchedLinesNote = unmatched.length > 0 && (
     <PastedLinesNote
       heading={
         <>
           <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-          {t('market.appraisal.unmatched', { count: unmatched.length })}
+          {t('market.appraisal.unmatched', { count: unmatchedLines.size })}
         </>
       }
       headingClassName="flex items-center gap-1.5 text-warning"
@@ -486,6 +488,7 @@ export function AppraisalPanel({
           controller={controller}
           appraiseFromForm={appraiseFromForm}
           unmatchedNote={unmatchedNote}
+          errorLines={result?.pasteText === undefined ? undefined : unmatchedLines}
         />
       )}
 

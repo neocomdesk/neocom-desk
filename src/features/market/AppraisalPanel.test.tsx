@@ -944,7 +944,7 @@ describe('AppraisalPanel', () => {
         result: outcome({ unmatched: [{ name: 'Nanite Repair Past', lines: [3, 7] }] }),
       }),
     });
-    expect(screen.getByText('1 line not matched')).toBeInTheDocument();
+    expect(screen.getByText('2 lines not matched')).toBeInTheDocument();
     expect(screen.getByText('line 3, 7 · Nanite Repair Past')).toBeInTheDocument();
   });
 
@@ -991,7 +991,9 @@ describe('AppraisalPanel', () => {
 
     it('leaving the picker keeps the report and a link that reopens it', async () => {
       const user = userEvent.setup();
-      renderPanel({ controller: controller({ submitted: PASTE, result: reported() }) });
+      renderPanel({
+        controller: controller({ text: PASTE, submitted: PASTE, result: reported() }),
+      });
       const dialog = await screen.findByRole('dialog', { name: 'Which column is the quantity?' });
       await user.click(within(dialog).getByRole('button', { name: 'Leave them out' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -1005,6 +1007,7 @@ describe('AppraisalPanel', () => {
       const lines = [{ ...textLines[0], columns: [] }];
       renderPanel({
         controller: controller({
+          text: PASTE,
           submitted: PASTE,
           result: outcome({
             unmatched: [{ name: lines[0].name, lines: [1] }],
@@ -1987,6 +1990,36 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
     expect(within(list).getAllByText('Prices unavailable right now')).toHaveLength(
       COMPARED_HUBS.length
     );
+  });
+});
+
+describe('AppraisalPanel — unmatched line numbers', () => {
+  it('marks the number beside each line that did not match', () => {
+    const text = 'Tritanium 125000\nNotARealItem 10';
+    renderPanel({
+      controller: controller({
+        text,
+        result: outcome({ pasteText: text, unmatched: [{ name: 'NotARealItem', lines: [2] }] }),
+      }),
+    });
+    const marked = document.querySelectorAll('li[data-error]');
+    expect([...marked].map((line) => line.textContent)).toEqual(['2']);
+  });
+
+  it('gives the note and the gutter the same number after a line above is deleted', () => {
+    const appraised = 'Tritanium 125000\nPyerite 1\nNotARealItem 10';
+    renderPanel({
+      controller: controller({
+        text: 'Tritanium 125000\nNotARealItem 10',
+        result: outcome({
+          pasteText: appraised,
+          unmatched: [{ name: 'NotARealItem', lines: [3] }],
+        }),
+      }),
+    });
+    expect(screen.getByText('line 2 · NotARealItem')).toBeInTheDocument();
+    const marked = document.querySelectorAll('li[data-error]');
+    expect([...marked].map((line) => line.textContent)).toEqual(['2']);
   });
 });
 

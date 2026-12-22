@@ -55,7 +55,8 @@ export function CharactersTableView({
         rows={rows}
         rowKey={(row) => row.character.characterId}
         label={t('characters.title')}
-        responsive="table"
+        stackColumns={2}
+        mobileSort
         sort={sort}
         onSortChange={onSortChange}
         onRowClick={(row) => onSelect(row.character.characterId)}
