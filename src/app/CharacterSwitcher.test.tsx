@@ -120,4 +120,32 @@ describe('CharacterSwitcher', () => {
     await waitFor(() => expect(db.characters.count()).resolves.toBe(1));
     expect(container).toBeEmptyDOMElement();
   });
+
+  it('has no search box for a small account', async () => {
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    await screen.findByRole('dialog');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('filters a large account by name and picks the first match on Enter', async () => {
+    await seed(4, 'Niko', 1);
+    await seed(5, 'Orla', 1);
+    await seed(6, 'Zed Runner', 1);
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    const box = await screen.findByRole('searchbox', { name: 'Search Characters' });
+    expect(box).toHaveFocus();
+    await userEvent.type(box, '{Enter}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await userEvent.type(box, 'qqq');
+    expect(screen.getAllByText('No Characters match.').length).toBeGreaterThan(0);
+    await userEvent.clear(box);
+    await userEvent.type(box, 'RUNN');
+    expect(screen.queryByRole('button', { name: 'Aria' })).toBeNull();
+    await userEvent.type(box, '{Enter}');
+    await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(6));
+    await userEvent.click(screen.getByRole('button', { name: 'Characters' }));
+    expect(await screen.findByRole('searchbox')).toHaveValue('');
+  });
 });
