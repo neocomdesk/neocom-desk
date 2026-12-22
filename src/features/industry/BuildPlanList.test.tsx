@@ -1036,3 +1036,50 @@ describe('BuildPlanList: "Fix location" figures (#3348)', () => {
     expect(screen.queryByText('Efa')).not.toBeInTheDocument();
   });
 });
+
+describe('BuildPlanList: an Invention Plan in a Build Group', () => {
+  const GROUPS = [{ id: 'g1', name: 'Buzzard fit', order: 0 }];
+  const invention = plan({
+    id: 'i',
+    name: 'Buzzard invention',
+    invention: { copyFirst: true, copiesWanted: 1 },
+  });
+
+  function renderInvention(overrides: Record<string, unknown> = {}) {
+    return render(
+      <BuildPlanList
+        plans={[invention]}
+        catalog={EMPTY_CATALOG}
+        selectedId={null}
+        onSelect={() => {}}
+        onCreate={() => {}}
+        onDuplicate={() => {}}
+        onDelete={() => {}}
+        onRename={() => {}}
+        {...NOOP_COMPARE_PROPS}
+        {...NOOP_GROUP_PROPS}
+        groups={GROUPS}
+        {...overrides}
+      />
+    );
+  }
+
+  it('can be dragged like any other plan', () => {
+    renderInvention();
+    expect(screen.getByTestId('plan-drag-handle')).toBeInTheDocument();
+  });
+
+  it('moves into a group from its row menu', async () => {
+    const onMovePlan = vi.fn();
+    renderInvention({ onMovePlan });
+    fireEvent.contextMenu(screen.getByRole('button', { name: 'Buzzard invention' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Move to group' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Buzzard fit' }));
+    expect(onMovePlan).toHaveBeenCalledWith('i', 'g1');
+  });
+
+  it('still cannot be picked for compare', () => {
+    renderInvention({ compareMode: true });
+    expect(screen.queryByRole('checkbox', { name: /Buzzard invention/ })).not.toBeInTheDocument();
+  });
+});
