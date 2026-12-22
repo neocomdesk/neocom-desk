@@ -256,16 +256,6 @@ const RailNavBody = memo(function RailNavBody({
             className="mt-2"
             onClick={() => {
               setEditing(false);
-              const keepsCorp = RAIL_GROUPS.some(
-                (group) =>
-                  group.id === 'corp' &&
-                  group.pages.some(
-                    (page) =>
-                      isNavPageAvailable(page, corpVisible, capabilities) &&
-                      (!hidden.has(page.path) || page.path === current)
-                  )
-              );
-              if (!keepsCorp) setSide((state) => ({ ...state, value: 'pilot' }));
               focusAfterCommit(editRef);
             }}
           >
@@ -317,7 +307,9 @@ const RailNavBody = memo(function RailNavBody({
             ref={editRef}
             type="button"
             onClick={() => {
+              setSide((state) => ({ ...state, value: shownSide }));
               setEditing(true);
+              navRef.current?.scrollTo?.({ top: 0 });
               focusAfterCommit(doneRef);
             }}
             className={cx(

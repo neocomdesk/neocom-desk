@@ -182,6 +182,18 @@ describe('the rail', () => {
     expect(screen.getByRole('button', { name: 'Show Mining in navigation' })).toBeInTheDocument();
   });
 
+  it('opens Customize on the side shown after leaving a hidden Corp page', async () => {
+    await asOfficer();
+    useHiddenNav.setState({ value: ['/corp', '/corp/wallet', '/corp/moons'] });
+    const user = userEvent.setup();
+    renderAt('/corp/wallet');
+    await waitFor(() => expect(side(/^Corp/)).toHaveAttribute('aria-pressed', 'true'));
+
+    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    expect(screen.getByRole('button', { name: 'Show Mining in navigation' })).toBeInTheDocument();
+  });
+
   it('offers no switch without Corp Access', () => {
     renderAt('/overview');
     expect(screen.queryByRole('group', { name: 'Rail pages' })).not.toBeInTheDocument();
