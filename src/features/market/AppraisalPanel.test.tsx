@@ -2066,6 +2066,35 @@ describe('AppraisalPanel — partial totals', () => {
     expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
   });
 
+  it('drops the warning with the new totals once the line is fixed', () => {
+    const ui = (c: AppraisalController) => (
+      <MemoryRouter initialEntries={['/market/appraisal?hub=jita']}>
+        <FakeItemActions actions={fakeItemActions()}>
+          <AppraisalPanel
+            controller={c}
+            pricePercent={90}
+            onPricePercentChange={vi.fn()}
+            hub={TRADE_HUBS[0]}
+            onHubChange={vi.fn()}
+            onHubPicked={vi.fn()}
+            standing={ZERO_STANDINGS}
+            characterId={1}
+          />
+        </FakeItemActions>
+      </MemoryRouter>
+    );
+    const { rerender } = render(ui(partial()));
+    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
+    expect(screen.queryByText('9,999,000')).not.toBeInTheDocument();
+    const fixed = outcome({
+      pasteText: 'Tritanium 1',
+      appraisal: { ...APPRAISAL, totals: { ...APPRAISAL.totals, sell: 9_999_000 } },
+    });
+    rerender(ui(controller({ text: 'Tritanium 1', result: fixed })));
+    expect(screen.queryByText(/Partial total/)).not.toBeInTheDocument();
+    expect(screen.getByText('9,999,000')).toBeInTheDocument();
+  });
+
   it('shows no partial warning when everything matched', () => {
     renderPanel({ controller: partial({ result: outcome({ pasteText: text }) }) });
     expect(screen.queryByRole('button', { name: 'Review' })).not.toBeInTheDocument();

@@ -20,14 +20,18 @@ export function reviewPasteLine(id: string, line: number | null): void {
 }
 
 function wrappedHeight(field: HTMLTextAreaElement, end: number): number {
-  const { value } = field;
-  const { height, minHeight } = field.style;
-  field.style.height = '0';
-  field.style.minHeight = '0';
-  field.value = value.slice(0, end);
-  const measured = field.scrollHeight;
-  field.value = value;
-  field.style.height = height;
-  field.style.minHeight = minHeight;
+  const probe = field.cloneNode() as HTMLTextAreaElement;
+  probe.removeAttribute('id');
+  probe.value = field.value.slice(0, end);
+  Object.assign(probe.style, {
+    position: 'absolute',
+    visibility: 'hidden',
+    height: '0',
+    minHeight: '0',
+    width: `${field.offsetWidth}px`,
+  });
+  field.after(probe);
+  const measured = probe.scrollHeight;
+  probe.remove();
   return measured;
 }
