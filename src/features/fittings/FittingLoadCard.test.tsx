@@ -168,3 +168,51 @@ describe('FittingLoadCard — a load that throws', () => {
     expect(screen.getByRole('button', { name: 'Load' })).toBeEnabled();
   });
 });
+
+describe('FittingLoadCard — unresolved line numbers', () => {
+  const failed: LoadOutcome = {
+    kind: 'failed',
+    source: 'text',
+    error: null,
+    unresolved: [{ line: 2, text: 'Nope', reason: 'unknown ship', kind: 'unknown-ship' }],
+  };
+
+  it('marks the line in the pasted text until that text changes', async () => {
+    render(
+      <FittingLoadCard
+        onLoad={vi.fn().mockResolvedValue(undefined)}
+        lastLoad={failed}
+        shareError={null}
+        tooLargeToShare={false}
+        onLoadFittingXmlDocument={vi.fn()}
+        onOpenLoaded={vi.fn()}
+      />
+    );
+    const box = screen.getByRole('textbox');
+    const marked = () =>
+      [...document.querySelectorAll('li[data-error]')].map((line) => line.textContent);
+
+    await userEvent.type(box, 'first{Enter}Nope');
+    expect(marked()).toEqual([]);
+    await userEvent.click(screen.getByRole('button', { name: 'Load' }));
+    expect(marked()).toEqual(['2']);
+    await userEvent.type(box, 'x');
+    expect(marked()).toEqual([]);
+  });
+
+  it("does not put the last load's marks on a paste that failed to load", async () => {
+    render(
+      <FittingLoadCard
+        onLoad={vi.fn().mockRejectedValue(new Error('boom'))}
+        lastLoad={failed}
+        shareError={null}
+        tooLargeToShare={false}
+        onLoadFittingXmlDocument={vi.fn()}
+        onOpenLoaded={vi.fn()}
+      />
+    );
+    await userEvent.type(screen.getByRole('textbox'), 'first{Enter}Nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Load' }));
+    expect(document.querySelectorAll('li[data-error]')).toHaveLength(0);
+  });
+});
