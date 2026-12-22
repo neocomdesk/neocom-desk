@@ -105,7 +105,7 @@ describe('ScopeGate', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Grant in EVE' }));
 
-    expect(beginEveLogin).toHaveBeenCalledWith({ groups: ['mail'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({ source: 'locked_page', groups: ['mail'] });
   });
 
   it('never gates an ungated route, even on an empty grant', async () => {

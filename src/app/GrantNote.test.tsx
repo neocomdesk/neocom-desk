@@ -113,6 +113,7 @@ describe('GrantNote', () => {
     expect(screen.getByText(CONTEXT)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Grant in EVE' }));
     expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
       characterId: ALT_ID,
       groups: ['characterDetails'],
     });
@@ -155,7 +156,11 @@ describe('GrantBanner', () => {
     expect(await screen.findByText('Alt: grant Mail')).toBeInTheDocument();
     expect(screen.getByText(CONTEXT)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Grant in EVE' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: ALT_ID, groups: ['mail'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: ALT_ID,
+      groups: ['mail'],
+    });
   });
 
   it('reads the Character name from the device when not given', async () => {
@@ -178,7 +183,11 @@ describe('GrantBanner', () => {
 
     expect(await screen.findByText('Alt: log in again')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: ALT_ID, groups: [] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: ALT_ID,
+      groups: [],
+    });
   });
 
   it('says log in again when the stored grant already holds every scope', async () => {
@@ -213,6 +222,7 @@ describe('GrantBanner', () => {
     expect(screen.getByText('Alt: covered by the login prompt on this page.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Grant in EVE' }));
     expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
       characterId: ALT_ID,
       groups: ['mail', 'characterDetails'],
     });

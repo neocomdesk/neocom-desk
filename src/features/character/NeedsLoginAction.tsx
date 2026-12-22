@@ -25,7 +25,7 @@ export function NeedsLoginAction({
         size="sm"
         variant="warning"
         aria-label={t('characters.logInAgainFor', { name })}
-        onClick={() => void beginEveLogin({ characterId })}
+        onClick={() => void beginEveLogin({ source: 'login_notice', characterId })}
         className={cx('shrink-0', className)}
       >
         <Icon.Warn />

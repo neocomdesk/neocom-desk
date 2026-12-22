@@ -56,7 +56,11 @@ describe('GrantCellMark', () => {
     expect(await screen.findByText('Alt: grant Autopilot waypoints')).toBeInTheDocument();
     expect(screen.getByText('Sets the route')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Grant in EVE' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: ALT_ID, groups: ['autopilot'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: ALT_ID,
+      groups: ['autopilot'],
+    });
   });
 
   it('renders nothing once the Character holds the Permission', async () => {

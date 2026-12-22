@@ -14,6 +14,7 @@ describe('ReauthBanner', () => {
     const onLogin = vi.fn();
     render(
       <ReauthBanner
+        cause="expired_login"
         title="Login needed"
         hint="Log in again to see this."
         actionLabel="Log in"
@@ -30,7 +31,13 @@ describe('ReauthBanner', () => {
 
   it('sizes its action at the compact tier by default', () => {
     render(
-      <ReauthBanner title="Login needed" hint="Hint." actionLabel="Log in" onLogin={vi.fn()} />
+      <ReauthBanner
+        cause="expired_login"
+        title="Login needed"
+        hint="Hint."
+        actionLabel="Log in"
+        onLogin={vi.fn()}
+      />
     );
 
     expect(screen.getByRole('button', { name: 'Log in' })).toHaveClass(...heightClasses('sm'));
@@ -39,6 +46,7 @@ describe('ReauthBanner', () => {
   it('sizes its action at the touch tier when it is the view’s only action', () => {
     render(
       <ReauthBanner
+        cause="expired_login"
         title="Login needed"
         hint="Hint."
         actionLabel="Log in"
@@ -55,6 +63,7 @@ describe('ReauthBanner', () => {
     const onDismiss = vi.fn();
     render(
       <ReauthBanner
+        cause="expired_login"
         title="Login needed"
         actionLabel="Log in"
         onLogin={onLogin}

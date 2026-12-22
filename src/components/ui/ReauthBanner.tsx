@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { reportUsage } from '@/lib/reportUsage';
+import type { ReauthCause } from '@/app/featureEvents';
 import { Button } from './Button';
 import { NeedsConnection } from './NeedsConnection';
 
 interface ReauthBannerProps {
   title: string;
+  cause: ReauthCause;
   hint?: string;
   actionLabel: string;
   onLogin: () => void;
@@ -17,6 +19,7 @@ interface ReauthBannerProps {
 
 export function ReauthBanner({
   title,
+  cause,
   hint,
   actionLabel,
   onLogin,
@@ -26,7 +29,7 @@ export function ReauthBanner({
   onDismiss,
 }: ReauthBannerProps) {
   const { t } = useTranslation();
-  useEffect(() => reportUsage('reauth_prompted', {}), []);
+  useEffect(() => reportUsage('reauth_prompted', { cause }), [cause]);
   if (compact) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 rounded-xs border border-line px-3 py-1.5">

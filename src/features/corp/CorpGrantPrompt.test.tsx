@@ -132,6 +132,7 @@ describe('CorpGrantPrompt — asked at most once', () => {
     await userEvent.click(screen.getByRole('button', { name: /grant access/i }));
 
     expect(mockedBeginLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
       characterId: CHARACTER_ID,
       groups: ['corp'],
     });

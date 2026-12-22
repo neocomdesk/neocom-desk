@@ -96,7 +96,7 @@ export function RemoveNowPage({ code }: { code: string }) {
   function logIn() {
     setLoggingIn(true);
     setLoginReturnTo(`/corp-tax-book/remove-now/${code}`);
-    void beginAddCharacterLogin().catch(() => setLoggingIn(false));
+    void beginAddCharacterLogin('corp_tax_book').catch(() => setLoggingIn(false));
   }
 
   const signedOut = characters !== undefined && characters.length === 0;

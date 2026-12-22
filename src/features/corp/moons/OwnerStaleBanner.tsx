@@ -16,6 +16,7 @@ export function OwnerStaleBanner({
   const { t } = useTranslation();
   return (
     <ReauthBanner
+      cause="expired_login"
       variant="ghost"
       compact
       title={t('corpTaxBook.moons.ownerView.stale.title', {

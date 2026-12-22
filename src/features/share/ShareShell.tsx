@@ -45,7 +45,7 @@ export function ShareShell({
   function logIn() {
     setLoggingIn(true);
     setLoginReturnTo(target.path);
-    void beginAddCharacterLogin().catch(() => setLoggingIn(false));
+    void beginAddCharacterLogin('shared_page').catch(() => setLoggingIn(false));
   }
 
   function choosePermissions() {

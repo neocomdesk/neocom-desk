@@ -12,7 +12,7 @@ export function PaletteLoginPrompt() {
   function onLogin() {
     setPending(true);
     setFailed(false);
-    void beginAddCharacterLogin().catch(() => {
+    void beginAddCharacterLogin('command_palette').catch(() => {
       setPending(false);
       setFailed(true);
     });

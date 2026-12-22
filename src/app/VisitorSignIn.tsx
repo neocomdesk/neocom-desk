@@ -13,7 +13,7 @@ export function VisitorSignIn() {
       label={t('login.button')}
       onClick={() => {
         setPending(true);
-        void beginEveLogin().catch(() => setPending(false));
+        void beginEveLogin({ source: 'navigation' }).catch(() => setPending(false));
       }}
     />
   );

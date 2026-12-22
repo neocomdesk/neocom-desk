@@ -731,6 +731,7 @@ export function FleetOpDetail({
       </p>
       {needsRead && (
         <ReauthBanner
+          cause="missing_permission"
           title="Permission needed to read your fleet"
           hint="Tracking and the waitlist need to see who is in your fleet. We read it only while you are tracking."
           actionLabel="Grant in EVE"

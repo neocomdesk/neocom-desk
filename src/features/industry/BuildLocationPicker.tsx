@@ -235,7 +235,12 @@ export function BuildLocationPicker({
         <NeedsConnection>
           <Button
             size="sm"
-            onClick={() => void beginEveLogin({ characterId: characterId ?? undefined })}
+            onClick={() =>
+              void beginEveLogin({
+                source: 'permission_prompt',
+                characterId: characterId ?? undefined,
+              })
+            }
           >
             {t('industry.buildLocationGrant')}
           </Button>
