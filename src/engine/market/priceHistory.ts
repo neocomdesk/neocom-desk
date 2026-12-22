@@ -32,6 +32,19 @@ export function filterPriceHistoryRange<T extends { date: string }>(
   return points.filter((p) => p.date >= cutoffDate);
 }
 
+export function daysPriceReached(
+  points: readonly MarketHistoryPoint[],
+  price: number,
+  isBuyOrder: boolean,
+  now: Date
+): number | null {
+  if (points.length === 0) return null;
+  const today = utcDay(now.getTime());
+  return filterPriceHistoryRange(points, '30d', now).filter(
+    (p) => p.date < today && (isBuyOrder ? p.lowest <= price : p.highest >= price)
+  ).length;
+}
+
 export interface PriceHistorySummary {
   hi: number;
   lo: number;
