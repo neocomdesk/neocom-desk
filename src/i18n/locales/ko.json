@@ -4142,7 +4142,7 @@
     "renameGroup": "그룹 이름 변경",
     "deleteGroupMenu": "그룹 삭제",
     "deleteGroup": "그룹 삭제",
-    "deleteGroupConfirm_other": "{{group}}을(를) 삭제할까요? 제작 계획 {{count}}개도 함께 삭제돼요.",
+    "deleteGroupConfirm_other": "{{group}}을(를) 삭제할까요? 계획 {{count}}개도 함께 삭제돼요.",
     "deleteGroupAndPlans_other": "그룹과 계획 {{count}}개 삭제",
     "planDeleted": "\"{{name}}\" 삭제됨",
     "toggleGroup": "{{name}}의 계획 표시 또는 숨기기",

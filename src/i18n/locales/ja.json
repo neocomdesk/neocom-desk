@@ -4143,7 +4143,7 @@
     "renameGroup": "グループ名を変更",
     "deleteGroupMenu": "グループを削除",
     "deleteGroup": "グループを削除",
-    "deleteGroupConfirm_other": "{{group}}を削除しますか? 中の製造プラン{{count}}件も削除されます。",
+    "deleteGroupConfirm_other": "{{group}}を削除しますか? 中のプラン{{count}}件も削除されます。",
     "deleteGroupAndPlans_other": "グループとプラン{{count}}件を削除",
     "planDeleted": "「{{name}}」を削除しました",
     "toggleGroup": "{{name}}内のプランを表示/非表示",

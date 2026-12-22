@@ -60,6 +60,14 @@ export function RenameField({
   return <TextInput size="sm" {...inputProps} aria-label={label} className="flex-1" />;
 }
 
+export function CheckboxSpacer() {
+  return (
+    <span aria-hidden="true" className={touchCheckboxLabelClassName}>
+      <span className="size-4" />
+    </span>
+  );
+}
+
 type PlanRowProps = {
   plan: BuildPlanRecord;
   activity: ActivityTag;
@@ -186,6 +194,7 @@ export const PlanRow = memo(function PlanRow({
               <Icon.DragHandle />
             </button>
           )}
+          {compareMode && invention && <CheckboxSpacer />}
           {compareMode && !invention && (
             <label className={touchCheckboxLabelClassName}>
               <Checkbox

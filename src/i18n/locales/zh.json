@@ -4142,7 +4142,7 @@
     "renameGroup": "重命名分组",
     "deleteGroupMenu": "删除分组",
     "deleteGroup": "删除分组",
-    "deleteGroupConfirm_other": "删除{{group}}？其中的 {{count}} 个建造方案也会被删除。",
+    "deleteGroupConfirm_other": "删除{{group}}？其中的 {{count}} 个方案也会被删除。",
     "deleteGroupAndPlans_other": "删除分组及 {{count}} 个方案",
     "planDeleted": "已删除“{{name}}”",
     "toggleGroup": "显示或隐藏{{name}}中的方案",
