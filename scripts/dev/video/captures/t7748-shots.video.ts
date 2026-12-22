@@ -59,7 +59,10 @@ async function openDialog(page: Page, id: string, characterId: number, runs: num
   ]);
   await page.goto(`./industry/plans/${id}`);
   await page.getByRole('button', { name: 'Get minerals from ore' }).click();
-  await page.getByRole('dialog').getByRole('heading', { name: 'Reprocess ore you own' }).waitFor();
+  await page
+    .getByRole('dialog')
+    .getByRole('heading', { name: /^Reprocess/ })
+    .waitFor();
   await page.waitForTimeout(3000);
 }
 
@@ -67,9 +70,8 @@ test('compare hubs', async ({ page }) => {
   await openWorld(page, './industry/plans', { active: 'mira', warm: true, before: books });
   await hideSandboxNoise(page);
   for (const [label, size] of Object.entries(SIZES)) {
-    await page.setViewportSize(SIZES.desktop);
-    await openDialog(page, `hubs-${label}`, 90000011, 40);
     await page.setViewportSize(size);
+    await openDialog(page, `hubs-${label}`, 90000011, 40);
     const dialog = page.getByRole('dialog');
     const ticked = dialog.getByRole('checkbox', { checked: true });
     while ((await ticked.count()) > 0) {
@@ -85,7 +87,11 @@ test('compare hubs', async ({ page }) => {
     const table = dialog
       .getByRole('table', { name: 'Compare hubs' })
       .or(dialog.getByRole('list', { name: 'Compare hubs' }));
-    await table.first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await table.first().evaluate((el) => {
+      let box = el.parentElement;
+      while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+      box?.scrollBy(0, el.getBoundingClientRect().top - box.getBoundingClientRect().top - 48);
+    });
     await page.screenshot({ path: `${OUT}/${label}-results.png` });
     await dialog.getByText('Amarr', { exact: true }).last().click();
     await page.waitForTimeout(500);
