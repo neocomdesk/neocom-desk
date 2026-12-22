@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Spinner } from '@/components/ui';
 import { FilterChip } from '@/components/ui/FilterChip';
 import * as Icon from '@/components/ui/icons';
+import { serviceCounts } from '@/engine/starMap/stationServices';
 import { CorporationLogoGlyph } from '@/features/character/CorporationLogoGlyph';
 import { loadSystemStations, STATION_SERVICES, type SystemStation } from '@/features/places';
 import { cx } from '@/lib/cx';
@@ -48,6 +49,7 @@ export function StationsSection({
       levels.set(agent.stationId, [...(levels.get(agent.stationId) ?? []), agent.level]);
     return levels;
   }, [agents]);
+  const counts = serviceCounts(stations, STATION_SERVICES);
   const shown = stations.filter((s) => picked.every((service) => s.services.includes(service)));
   const toggle = (service: StationServiceKey) =>
     setPicked((current) =>
@@ -93,7 +95,7 @@ export function StationsSection({
             className="flex flex-wrap gap-1.5 lg:contents"
           >
             {STATION_SERVICES.map((service) => {
-              const count = stations.filter((s) => s.services.includes(service)).length;
+              const count = counts.get(service) ?? 0;
               return (
                 <span key={service} className="lg:justify-self-center">
                   <FilterChip

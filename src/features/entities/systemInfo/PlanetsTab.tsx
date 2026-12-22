@@ -79,13 +79,7 @@ function PlanetStrip({
   );
 }
 
-function PlanetTypeCard({
-  group,
-  diametersInStrip,
-}: {
-  group: PlanetGroup;
-  diametersInStrip: boolean;
-}) {
+function PlanetTypeCard({ group, crowded }: { group: PlanetGroup; crowded: boolean }) {
   const { t } = useTranslation();
   return (
     <Well as="li" size="lg">
@@ -101,7 +95,7 @@ function PlanetTypeCard({
               <span key={planet.planetId} className="whitespace-nowrap tabular-nums">
                 <span className="font-semibold text-text">{romanNumeral(planet.index)}</span>
                 {planet.diameterKm !== null && (
-                  <span className={cx('ml-1', diametersInStrip && 'md:hidden')}>
+                  <span className={cx('ml-1', !crowded && 'md:hidden')}>
                     {t('placeInfo.planetDiameter', { value: formatCount(planet.diameterKm) })}
                   </span>
                 )}
@@ -166,7 +160,7 @@ export function PlanetsTab({ systemId, systemName }: { systemId: number; systemN
       <PlanetStrip rows={rows} systemName={systemName} crowded={crowded} />
       <ul className="grid gap-3 md:grid-cols-2">
         {planetGroups(rows).map((group) => (
-          <PlanetTypeCard key={group.type} group={group} diametersInStrip={!crowded} />
+          <PlanetTypeCard key={group.type} group={group} crowded={crowded} />
         ))}
       </ul>
     </div>
