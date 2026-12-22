@@ -490,12 +490,14 @@ export function AppraisalPanel({
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
             grantNote={
-              characterId !== null && (
+              pasteFolded && characterId !== null ? (
                 <GrantNote
                   characterId={characterId}
                   endpoints={ASSETS_ENDPOINTS}
                   title={t('market.appraisal.minusOwnedGrantTitle')}
                 />
+              ) : (
+                <p className="text-xs text-warning">{t('market.appraisal.minusOwnedGrantTitle')}</p>
               )
             }
           />

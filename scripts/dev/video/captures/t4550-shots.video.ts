@@ -1,8 +1,8 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
 import { ARDEN, STATIONS } from '../world/cast';
-import { putRows, setSetting } from '../world/seed';
+import { ALL_SCOPES, putRows, setSetting } from '../world/seed';
 import { openWorld } from '../world/world';
 
 test.setTimeout(120_000);
@@ -18,6 +18,11 @@ interface Options {
   fits?: boolean;
   owned?: 'some' | 'off';
   counts?: [number, number];
+  picks?: { id: string; name: string; count: number }[];
+  includeShips?: boolean;
+  scopes?: readonly string[];
+  unpricedTypeId?: number;
+  assetsFail?: boolean;
 }
 
 async function open(page: Page, options: Options = {}) {
@@ -27,11 +32,57 @@ async function open(page: Page, options: Options = {}) {
     fits = true,
     owned = 'some',
     counts = [2, 3],
+    includeShips = false,
+    scopes,
+    unpricedTypeId,
+    assetsFail = false,
   } = options;
   await page.setViewportSize(viewport);
   await page.addInitScript((code) => localStorage.setItem('neocom.language', code), language);
   await hideSandboxNoise(page);
-  await openWorld(page, './market/appraisal', { warm: false });
+  await openWorld(page, './market/appraisal', {
+    warm: false,
+    ...(scopes ? { scopes } : {}),
+  });
+  if (assetsFail) {
+    await page.route(/\/characters\/\d+\/assets/, (route) =>
+      route.fulfill({
+        status: 403,
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: 'application/json',
+        body: '{"error":"unavailable"}',
+      })
+    );
+  }
+  if (unpricedTypeId !== undefined) {
+    const none = {
+      weightedAverage: '0',
+      max: '0',
+      min: '0',
+      stddev: '0',
+      median: '0',
+      volume: '0',
+      orderCount: '0',
+      percentile: '0',
+    };
+    await page.route('https://market.fuzzwork.co.uk/**', (route) => {
+      const types = new URL(route.request().url()).searchParams.get('types') ?? '';
+      const entry = (typeId: string) =>
+        Number(typeId) === unpricedTypeId
+          ? { buy: none, sell: none }
+          : {
+              buy: { ...none, max: '90', volume: '10', orderCount: '5' },
+              sell: { ...none, min: '100', volume: '10', orderCount: '5' },
+            };
+      return route.fulfill({
+        status: 200,
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: 'application/json',
+        body: JSON.stringify(Object.fromEntries(types.split(',').map((id) => [id, entry(id)]))),
+      });
+    });
+    await page.route(/\/markets\/\d+\/orders/, (route) => route.abort());
+  }
   await page.locator('h2 [role="combobox"]').first().waitFor();
   if (fits) {
     const codes = await page.evaluate(async () => {
@@ -74,6 +125,7 @@ async function open(page: Page, options: Options = {}) {
             ['low', 2048],
           ])
         ),
+        await encode(fit(24698, [['low', 2048]])),
       ];
     });
     const record = (id: string, name: string, code: string) => ({
@@ -86,9 +138,10 @@ async function open(page: Page, options: Options = {}) {
     await putRows(page, 'fittings', [
       record('a', 'Shield DPS', codes[0]!),
       record('b', 'Logistics, long-range fleet doctrine with a very long name', codes[1]!),
+      record('c', 'Drake brick', codes[2]!),
     ]);
     await setSetting(page, 'appraisalFitPicks', {
-      [ARDEN.id]: [
+      [ARDEN.id]: options.picks ?? [
         { id: 'a', name: 'Shield DPS', count: counts[0] },
         { id: 'b', name: 'Logistics', count: counts[1] },
       ],
@@ -96,13 +149,14 @@ async function open(page: Page, options: Options = {}) {
   }
   await setSetting(page, 'appraisalMinusOwned', {
     enabled: owned !== 'off',
-    includeShips: false,
+    includeShips,
     systems: 'all',
     stationId: STATIONS.jita,
   });
   await page.reload();
   await page.locator('h2 [role="combobox"]').first().click();
   await page.getByRole('option').nth(1).click();
+  await page.locator('h2 [role="combobox"]').first().waitFor();
 }
 
 async function appraise(page: Page) {
@@ -128,44 +182,135 @@ async function shoot(page: Page, name: string) {
   if (overflow > 0) console.log(`OVERFLOW ${name} ${overflow}px`);
 }
 
-for (const language of LANGUAGES) {
-  for (const [size, viewport] of Object.entries({ desktop: DESKTOP, mobile: PHONE })) {
-    test(`populated ${language} ${size}`, async ({ page }) => {
-      await open(page, { language, viewport });
-      await appraise(page);
-      await shoot(page, `${language}-${size}`);
-    });
+const DEVICES = [
+  { size: 'desktop', viewport: DESKTOP, touch: false },
+  { size: 'mobile', viewport: PHONE, touch: true },
+] as const;
+
+const copyButton = (page: Page) => page.getByRole('button', { name: 'Copy multibuy' });
+
+async function tabTo(page: Page, target: Locator) {
+  for (let step = 0; step < 150; step += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return;
+    await page.keyboard.press('Tab');
   }
+  throw new Error('not reachable by keyboard');
 }
 
-test('empty selection states', async ({ page }) => {
-  await open(page, { fits: false });
-  await shoot(page, 'state-empty-desktop');
-  await page.setViewportSize(PHONE);
-  await shoot(page, 'state-empty-mobile');
-});
+for (const { size, viewport, touch } of DEVICES) {
+  test.describe(size, () => {
+    test.use(touch ? { hasTouch: true, isMobile: true } : {});
 
-for (const [size, viewport] of Object.entries({ desktop: DESKTOP, mobile: PHONE })) {
-  test(`picked before appraising ${size}`, async ({ page }) => {
-    await open(page, { viewport });
-    await page.waitForTimeout(1500);
-    await shoot(page, `state-picked-${size}`);
-  });
+    for (const language of LANGUAGES) {
+      test(`populated ${language} ${size}`, async ({ page }) => {
+        await open(page, { language, viewport });
+        if (touch) {
+          expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+        }
+        await appraise(page);
+        await shoot(page, `${language}-${size}`);
+      });
+    }
 
-  test(`fully covered ${size}`, async ({ page }) => {
-    await open(page, { viewport, counts: [0, 1] });
-    await appraise(page);
-    await shoot(page, `state-counts-${size}`);
+    test(`picked ${size}`, async ({ page }) => {
+      await open(page, { viewport });
+      await page.waitForTimeout(1500);
+      await shoot(page, `state-picked-${size}`);
+    });
+
+    test(`covered ${size}`, async ({ page }) => {
+      await open(page, {
+        viewport,
+        includeShips: true,
+        picks: [{ id: 'c', name: 'Drake brick', count: 1 }],
+      });
+      await appraise(page);
+      await expect(page.getByText('Nothing to buy')).toBeVisible();
+      await shoot(page, `state-covered-${size}`);
+    });
+
+    test(`partial ${size}`, async ({ page }) => {
+      await open(page, { viewport, owned: 'off', unpricedTypeId: 2456 });
+      await appraise(page);
+      await expect(page.getByText(/no price/i).first()).toBeVisible();
+      await shoot(page, `state-partial-${size}`);
+    });
+
+    test(`invalid and deleted ${size}`, async ({ page }) => {
+      await open(page, {
+        viewport,
+        picks: [
+          { id: 'a', name: 'Shield DPS', count: 2 },
+          { id: 'gone', name: 'Old brawler', count: 1 },
+        ],
+      });
+      await page.getByRole('textbox', { name: 'Hulls of Shield DPS' }).fill('-1');
+      await shoot(page, `state-invalid-${size}`);
+    });
+
+    test(`assets failed ${size}`, async ({ page }) => {
+      await open(page, { viewport, assetsFail: true });
+      await appraise(page);
+      await expect(page.getByRole('button', { name: 'Show the full list' })).toBeVisible();
+      await shoot(page, `state-assets-failed-${size}`);
+    });
+
+    test(`no asset permission ${size}`, async ({ page }) => {
+      await open(page, {
+        viewport,
+        scopes: ALL_SCOPES.filter((scope) => !scope.includes('read_assets')),
+      });
+      await appraise(page);
+      await expect(page.getByRole('button', { name: 'Show the full list' })).toBeVisible();
+      await shoot(page, `state-no-permission-${size}`);
+    });
+
+    test(`flow ${size}`, async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await open(page, { viewport });
+      const activate = async (target: Locator) => {
+        if (touch) return target.tap();
+        await tabTo(page, target);
+        await page.keyboard.press('Enter');
+      };
+      await page.waitForTimeout(1500);
+      await activate(page.getByRole('button', { name: 'Appraise', exact: true }));
+      await expect(copyButton(page)).toBeVisible({ timeout: 20_000 });
+      if (touch) {
+        await page.locator('button[aria-expanded="false"]').filter({ hasText: 'Edit' }).tap();
+      }
+      const count = page.getByRole('textbox', { name: 'Hulls of Shield DPS' });
+      await expect(count).toHaveValue('2');
+      if (touch) await expect(count).toBeFocused();
+      await activate(page.getByRole('button', { name: 'One more Shield DPS' }));
+      await expect(count).toHaveValue('3');
+      await expect(copyButton(page)).toHaveCount(0);
+      await activate(page.getByRole('button', { name: 'Appraise', exact: true }));
+      await expect(copyButton(page)).toBeVisible({ timeout: 20_000 });
+      await activate(copyButton(page));
+      await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
+      await shoot(page, `state-copied-${size}`);
+      console.log(
+        `CLIPBOARD ${size}\n${await page.evaluate(() => navigator.clipboard.readText())}`
+      );
+    });
   });
 }
 
-test('edit after folding on a phone', async ({ page }) => {
+test('stale after editing on a phone', async ({ page }) => {
   await open(page, { viewport: PHONE });
   await appraise(page);
   await page.locator('button[aria-expanded="false"]').filter({ hasText: 'Edit' }).click();
   await shoot(page, 'state-edit-mobile');
   await page.getByRole('button', { name: /^One more Shield DPS/ }).click();
   await shoot(page, 'state-stale-mobile');
+});
+
+test('empty library', async ({ page }) => {
+  await open(page, { fits: false });
+  await shoot(page, 'state-empty-desktop');
+  await page.setViewportSize(PHONE);
+  await shoot(page, 'state-empty-mobile');
 });
 
 for (const [language, width] of [
