@@ -92,7 +92,7 @@ export function ReachRows({
   total: number;
   waiting: readonly number[];
   onLogIn: (characterIds: readonly number[]) => void;
-  onManageLogins: () => void;
+  onManageLogins?: () => void;
 }) {
   const { t } = useTranslation();
   const prefs = useNotificationPreferences((state) => state.value);
@@ -181,7 +181,7 @@ export function ReachRows({
         detail={
           <>
             {blocked !== null && <span className="block">{blocked}</span>}
-            {loggedIn > 0 ? (
+            {loggedIn > 0 && onManageLogins !== undefined ? (
               <TextLink onClick={onManageLogins}>
                 {t(key('loggedIn'), { on: loggedIn, total })}
               </TextLink>

@@ -15,10 +15,7 @@ export function useReachToggle(): (path: ReachPath, on: boolean) => void {
     const prefs = useNotificationPreferences.getState().value;
     const pushWasOff =
       !prefs.masterEnabled || !isBrowserChannelEnabled(prefs) || permission !== 'granted';
-    const pathsOff =
-      on && pushWasOff
-        ? REACH_PATHS.filter((other) => other !== path)
-        : withReachPath(prefs.pathsOff, path, on);
+    const pathsOff = withReachPath(prefs.pathsOff, path, on);
     if (!on) {
       void setDeviceNotificationPrefs({ ...prefs, pathsOff });
       return;
@@ -31,6 +28,12 @@ export function useReachToggle(): (path: ReachPath, on: boolean) => void {
     });
     if (!pushWasOff) return;
     void enableWebPush().then(async ({ permission: outcome }) => {
+      if (outcome === 'granted') {
+        await setDeviceNotificationPrefs({
+          ...useNotificationPreferences.getState().value,
+          pathsOff: REACH_PATHS.filter((other) => other !== path),
+        });
+      }
       await setPromptState(promptStateAfterAsk(outcome));
       refresh();
     });

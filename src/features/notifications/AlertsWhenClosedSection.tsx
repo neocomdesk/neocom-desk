@@ -242,7 +242,7 @@ export function AlertsWhenClosedSection({ characters }: { characters: readonly C
           />
         ) : (
           <div className="space-y-3">
-            {!isDesktop && <ReachRows {...reach} />}
+            {!isDesktop && <ReachRows {...reach} onManageLogins={undefined} />}
             <p className="text-[0.6875rem] text-text-dim">
               {t('settings.notifications.alertsWhenClosed.hint')}
             </p>

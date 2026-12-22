@@ -105,8 +105,7 @@ describe('ReachRows', () => {
     push.value = { kind: 'off', reason: 'deviceToggleOff' };
     show();
     await userEvent.click(toggle('While the app is open'));
-    const value = useNotificationPreferences.getState().value;
-    expect(value.browserEnabled).toBe(true);
-    expect(pathsOff()).toEqual(['timed', 'login', 'server']);
+    await waitFor(() => expect(pathsOff()).toEqual(['timed', 'login', 'server']));
+    expect(useNotificationPreferences.getState().value.browserEnabled).toBe(true);
   });
 });
