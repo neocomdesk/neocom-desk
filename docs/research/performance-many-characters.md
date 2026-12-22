@@ -35,6 +35,20 @@ Measured 2026-12-22. App: production `dist` from CI run 51030058916, commit 5e05
 
 Interactions at 50: longest block while scrolling the Characters table on a phone 263 ms (112 ms at 20); sorting it 120 ms; switching character up to 206 ms. Desktop: no block in any interaction.
 
+Assets was timed with its 4 locations collapsed, so no item rows were drawn. Opening one location on a phone at 50: 71 ms block.
+
+Phone picker at 50: 0.5-1.2 s from tap to open (block up to 100 ms). This includes the More tap and test-driver waits.
+
+### German and Japanese, 50 characters (usable ms / block ms)
+
+| Page             | Desktop de | Desktop ja | Phone de   | Phone ja   |
+| ---------------- | ---------- | ---------- | ---------- | ---------- |
+| Overview         | 612 / 0    | 612 / 0    | 2328 / 136 | 2428 / 138 |
+| Characters cards | 633 / 0    | 638 / 0    | 2899 / 175 | 2819 / 179 |
+| Characters table | 756 / 0    | 746 / 0    | 2624 / 163 | 2819 / 163 |
+
+Phone table scroll block: 264 ms (de), 262 ms (ja).
+
 ## ESI requests
 
 | Characters | Cold start (Overview) | Heavy check (every 10 min) | Light check | One hour, hidden |
@@ -51,16 +65,16 @@ Against the limits (calculated, the mock sends no limit headers):
 - The error limit (100 non-2xx/3xx per minute) is shared. One endpoint failing for all 50 characters uses about half of it in one check; two would reach it.
 - The app sends at most 12 requests at once (`src/esi/budget.ts`) and polls 3 characters at a time.
 
-The mock sends no `Expires` or `ETag`. Real ESI can lengthen some cache times and answer 304, so real traffic may be lower.
+The mock sends no `Expires` or `ETag`. Real traffic may be lower (longer cache times, 304 answers) or higher (contracts, mail and notifications are empty in the mock, so no follow-up reads happen).
 
 ## Languages and layout
 
-All eight languages, 50 long names, both sizes: no sideways page scroll. Names are clipped in every language. Japanese phone table headings break one letter per line. The languages were checked by an overflow script plus a few screenshots, not by reading all 80.
+All eight languages, 50 long names, both sizes: no sideways page scroll (the phone table view does scroll sideways inside the table). Names are clipped in every language. Japanese phone table headings break one letter per line. The languages were checked by an overflow script plus a few screenshots, not by reading all 80.
 
 ## Worst three
 
 1. Background requests: 7,395 per hour at 50 characters. #7725
-2. Phone Characters page: 2.7 s to open the table, 263 ms blocks on scroll. #7726
+2. Phone with 50 characters: Characters table opens in 2.7 s with 263 ms blocks on scroll; Overview opens in 2.3 s. #7726
 3. Long names are cut so characters look the same. #7727
 
 Also: the character picker has no search. #7728

@@ -5,14 +5,15 @@ import { openWorld, DEFAULT_OVERVIEW, entityName } from '../world/world';
 import { accessTokenFor, ALL_SCOPES, putRows } from '../world/seed';
 import { perfAnswer, perfPilots, type PerfPilot } from '../scenes/perf/roster';
 import { EXP_SECONDS } from '../../../../e2e/support/mockSso';
-import { DAY_MS } from '../../../../src/lib/age';
+import { DAY_MS, MINUTE_MS } from '../../../../src/lib/age';
 
 const SIZE = Number(process.env.PERF_SIZE ?? 50);
 const MOBILE = process.env.PERF_PROFILE === 'mobile';
 const LONG = process.env.PERF_LONG_NAMES === '1';
 const REPEATS = Number(process.env.PERF_REPEATS ?? 3);
 const OUT = process.env.VIDEO_OUT ?? '.cache/perf';
-const LABEL = `${SIZE}-${MOBILE ? 'mobile' : 'desktop'}`;
+const LANG = process.env.PERF_LANG;
+const LABEL = `${SIZE}-${MOBILE ? 'mobile' : 'desktop'}${LANG ? `-${LANG}` : ''}`;
 mkdirSync(OUT, { recursive: true });
 
 test.use({
@@ -213,7 +214,9 @@ test(`perf pages ${LABEL}`, async ({ page }) => {
   const cdp = await page.context().newCDPSession(page);
   if (MOBILE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const results: Record<string, unknown> = { unread };
-  for (const entry of PAGES) {
+  if (LANG) await page.evaluate((code) => localStorage.setItem('neocom.language', code), LANG);
+  const measured = LANG ? PAGES.filter((entry) => /overview|characters/.test(entry.name)) : PAGES;
+  for (const entry of measured) {
     if (entry.view)
       await putRows(page, 'settings', [{ key: 'charactersViewMode', value: entry.view }]);
     const runs = [];
@@ -332,7 +335,7 @@ test(`perf requests ${SIZE}`, async ({ page }) => {
   const checks: number[] = [];
   const hour: string[] = [];
   for (let step = 0; step < 12; step += 1) {
-    await page.clock.fastForward(5 * 60_000);
+    await page.clock.fastForward(5 * MINUTE_MS);
     await page.clock.runFor(1_000);
     await quietRequests(page);
     checks.push(requests.length);

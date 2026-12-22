@@ -10,8 +10,6 @@ import { DAY_MS, HOUR_MS } from '../../../../../src/lib/age';
 
 export const PERF_ASSETS_PER_PILOT = 600;
 export const PERF_JOBS_PER_PILOT = 10;
-export const PERF_ORDERS_PER_PILOT = OWN_ORDERS.length;
-export const PERF_COLONIES_PER_PILOT = withVariants({}).length;
 
 const ID_BASE = 90_100_000;
 const TEMPLATES = [ARDEN, MIRA, TOBIN];
