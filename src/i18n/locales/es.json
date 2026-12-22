@@ -5224,7 +5224,7 @@
       "views": {
         "sections": "Secciones",
         "tree": "Árbol",
-        "run": "Orden de ejecución"
+        "run": "Orden"
       },
       "reactionsOff": "Las reacciones están desactivadas, así que se compra",
       "buyingSaves": "comprar ahorra <amount/> ISK",

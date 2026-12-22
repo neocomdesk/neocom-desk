@@ -31,7 +31,7 @@ export function CompareMatrix<T>({
             <th
               key={rowKey(row)}
               scope="col"
-              className="min-w-0 px-2 py-3 text-right text-sm font-semibold break-words"
+              className="min-w-0 px-2 py-3 text-right text-sm font-semibold break-words [&_a]:whitespace-normal"
             >
               {head.render(row)}
             </th>
@@ -48,7 +48,7 @@ export function CompareMatrix<T>({
             >
               <th
                 scope="row"
-                className="py-2.5 pr-1 pl-3 text-left text-[0.6875rem] leading-tight font-normal tracking-widest text-text-dim uppercase"
+                className="py-2.5 pr-1 pl-3 text-left text-[0.6875rem] leading-tight font-normal tracking-widest break-words hyphens-auto text-text-dim uppercase"
               >
                 {metric.header}
                 {metric.headerTooltip && (

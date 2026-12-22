@@ -461,6 +461,7 @@ export function GroupMaterialsPanel({
       <div className="space-y-2">
         <Panel
           title={t('industry.groupMaterials')}
+          metaOwnRow
           padded={false}
           actions={
             <>

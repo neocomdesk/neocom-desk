@@ -116,7 +116,14 @@ export function NavItem({
           size={tile ? Icon.ICON_SIZE.lg : bar ? Icon.ICON_SIZE.md : Icon.ICON_SIZE.sm}
         />
       )}
-      <span className="min-w-0 truncate">{label}</span>
+      <span
+        className={cx(
+          'min-w-0',
+          tab ? 'max-w-full text-center leading-tight break-words hyphens-auto' : 'truncate'
+        )}
+      >
+        {label}
+      </span>
       {attention && (
         <span
           aria-hidden="true"

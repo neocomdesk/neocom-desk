@@ -78,7 +78,7 @@ export const Panel = forwardRef<HTMLElement, PanelProps>(function Panel(
           </div>
           {actions && (
             <div
-              className={`flex shrink-0 items-center gap-1 ${metaOwnRow ? 'max-md:ml-auto' : ''}`}
+              className={`flex items-center gap-1 ${metaOwnRow ? 'min-w-0 max-md:ml-auto max-md:flex-wrap max-md:justify-end md:shrink-0' : 'shrink-0'}`}
             >
               {actions}
             </div>

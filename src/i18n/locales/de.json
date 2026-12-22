@@ -5018,7 +5018,7 @@
       "views": {
         "sections": "Abschnitte",
         "tree": "Baum",
-        "run": "Ausführungsreihenfolge"
+        "run": "Ablauf"
       },
       "reactionsOff": "Reaktionen sind aus, daher wird es gekauft",
       "buyingSaves": "Kaufen spart <amount/> ISK",
