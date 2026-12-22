@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, LiveStatus, SearchInput } from '@/components/ui';
+import { Button, Field, Fields, LiveStatus, SearchInput } from '@/components/ui';
 import {
   focusRingInsetClassName,
   rowInteractiveClassName,
@@ -38,7 +38,6 @@ export function BlueprintPicker({
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
-  const hintId = useId();
   const example = firstPlan ? catalog.byProductTypeID.get(EXAMPLE_PRODUCT_TYPE_ID) : undefined;
   const inventionName = (entry: BlueprintCatalogEntry) =>
     t('industry.invention.planName', { blueprint: entry.blueprint.name });
@@ -58,34 +57,41 @@ export function BlueprintPicker({
     [catalog, query, inventable]
   );
 
+  const search = (
+    <SearchInput
+      ref={inputRef}
+      id={inputId}
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={t('industry.searchPlaceholder')}
+      aria-label={firstPlan ? undefined : t('industry.addPlan')}
+    />
+  );
+
   return (
     <div className={className}>
-      {firstPlan && (
-        <>
-          <label htmlFor={inputId} className="block text-sm font-semibold text-text">
-            {t('industry.firstPlan.label')}
-          </label>
-          <p id={hintId} className="mb-2 text-xs text-text-dim">
-            {t('industry.firstPlan.hint')}
-          </p>
-        </>
+      {firstPlan ? (
+        <Fields variant="stacked">
+          <Field
+            label={t('industry.firstPlan.label')}
+            htmlFor={inputId}
+            note={t('industry.firstPlan.hint')}
+          >
+            {search}
+          </Field>
+        </Fields>
+      ) : (
+        search
       )}
-      <SearchInput
-        ref={inputRef}
-        id={inputId}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={t('industry.searchPlaceholder')}
-        aria-label={firstPlan ? undefined : t('industry.addPlan')}
-        aria-describedby={firstPlan ? hintId : undefined}
-        inputClassName={firstPlan ? 'border-accent-dim!' : undefined}
-      />
-      {example && (
+      {example && query === '' && (
         <Button
           variant="ghost"
           size="sm"
           className="mt-2"
-          onClick={() => setQuery(example.productName)}
+          onClick={() => {
+            setQuery(example.productName);
+            inputRef.current?.focus();
+          }}
         >
           {t('industry.firstPlan.example', { name: example.productName })}
         </Button>

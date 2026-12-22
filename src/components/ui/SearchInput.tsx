@@ -5,6 +5,7 @@ import { reportUsage } from '@/lib/reportUsage';
 import { useSingleKeyShortcuts } from '@/lib/singleKeyShortcuts';
 import * as Icon from './icons';
 import { controlHeightClassName, fieldBaseClassName } from './controlStyles';
+import { useDescribedBy } from './fieldNote';
 import { PrimarySearchContext } from './primarySearch';
 
 interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size' | 'type'> {
@@ -21,6 +22,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
 ) {
   const reported = useRef(false);
   const primary = useContext(PrimarySearchContext) || pageSearch;
+  const describedBy = useDescribedBy(rest['aria-describedby']);
   const shortcutsOn = useSingleKeyShortcuts((s) => s.value);
   const hint = primary && shortcutsOn;
   return (
@@ -55,6 +57,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(functi
           onBlur?.(event);
         }}
         {...rest}
+        aria-describedby={describedBy}
       />
       {hint && (
         <kbd
