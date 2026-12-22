@@ -84,7 +84,7 @@ interface AppraisalPanelProps {
   defaultCompareExpanded?: boolean;
   source?: AppraisalSource;
   onSourceChange?: (next: AppraisalSource) => void;
-  onAppraisePaste?: (text: string) => void;
+  onAppraisePaste: (text: string) => void;
 }
 
 const NO_ITEMS: readonly AppraisalItem[] = [];
@@ -120,7 +120,7 @@ export function AppraisalPanel({
   defaultCompareExpanded = false,
   source = 'paste',
   onSourceChange,
-  onAppraisePaste = controller.appraiseText,
+  onAppraisePaste,
 }: AppraisalPanelProps) {
   const { t } = useTranslation();
   const { text, result, compare, loading, failed } = controller;
@@ -130,13 +130,13 @@ export function AppraisalPanel({
   const isDesktop = useIsDesktop();
   const [editingList, setEditingList] = useState(false);
   const [foldOnResult, setFoldOnResult] = useState(false);
-  const [foldedFor, setFoldedFor] = useState(result);
+  const [foldedFor, setFoldedFor] = useState({ source, result });
   const [focusResultTick, setFocusResultTick] = useState(0);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
-  if (result !== foldedFor) {
-    setFoldedFor(result);
-    if (foldOnResult) {
+  if (result !== foldedFor.result || source !== foldedFor.source) {
+    setFoldedFor({ source, result });
+    if (foldOnResult && source === foldedFor.source) {
       setFoldOnResult(false);
       setEditingList(false);
       if (!isDesktop) setFocusResultTick((n) => n + 1);
@@ -344,7 +344,7 @@ export function AppraisalPanel({
       }}
       onClearRecent={() => void setRecent([])}
       onPickFitting={(row) => {
-        fitList.add(row);
+        if (fromFittings || !fitList.rows.some((pick) => pick.id === row.id)) fitList.add(row);
         changeSource('fittings');
       }}
     />

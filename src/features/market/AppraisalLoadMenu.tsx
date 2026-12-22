@@ -2,18 +2,18 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
-  Button,
   Popover,
   PopoverContent,
   PopoverTrigger,
   SearchInput,
   SegmentedControl,
 } from '@/components/ui';
-import * as Icon from '@/components/ui/icons';
+import { SelectChevron } from '@/components/ui/SelectChevron';
 import {
   focusRingInsetClassName,
   inlineLinkClassName,
   rowInteractiveClassName,
+  selectTriggerClassName,
   tappableRowClassName,
 } from '@/components/ui/controlStyles';
 import { filterMyFittings } from '@/engine/fittings/myFittings';
@@ -66,10 +66,10 @@ export function AppraisalLoadMenu({
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button size="sm">
+        <button type="button" className={selectTriggerClassName('sm')}>
           {label}
-          <Icon.Expanded aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-        </Button>
+          <SelectChevron size="sm" />
+        </button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
@@ -123,7 +123,10 @@ export function AppraisalLoadMenu({
               <button
                 type="button"
                 className={`${rowClassName} border-t border-line text-text-dim`}
-                onClick={onClearRecent}
+                onClick={() => {
+                  setOpen(false);
+                  onClearRecent();
+                }}
               >
                 {t('market.appraisal.clearRecent')}
               </button>

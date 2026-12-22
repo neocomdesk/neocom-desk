@@ -146,9 +146,7 @@ async function open(page: Page, options: Options = {}) {
       record('c', 'Drake brick', codes[2]!),
     ]);
     await setSetting(page, 'appraisalFitPicks', {
-      [ARDEN.id]: picks.map((pick, index) =>
-        index === 0 ? { ...pick, count: pick.count - 1 } : pick
-      ),
+      [ARDEN.id]: picks,
     });
     await setSetting(page, 'appraisalRecent', [
       { text: 'Tritanium 5000\nPyerite 2000\nMexallon 800', savedAt: Date.now() - 3_600_000 },

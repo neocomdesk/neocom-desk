@@ -133,6 +133,7 @@ function renderPanel(
     <MemoryRouter initialEntries={[route]}>
       <FakeItemActions actions={actions}>
         <AppraisalPanel
+          onAppraisePaste={(text) => props.controller?.appraiseText(text)}
           controller={controller()}
           pricePercent={90}
           onPricePercentChange={onPricePercentChange}
@@ -193,6 +194,7 @@ describe('AppraisalPanel — folded paste card on a phone (issue #3135)', () => 
         <FakeItemActions actions={fakeItemActions()}>
           <AppraisalPanel
             controller={c}
+            onAppraisePaste={c.appraiseText}
             pricePercent={90}
             onPricePercentChange={vi.fn()}
             hub={TRADE_HUBS[0]}

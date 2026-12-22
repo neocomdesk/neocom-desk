@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -109,14 +109,16 @@ function controller(overrides: Partial<AppraisalController>): AppraisalControlle
 
 function renderPanel(
   overrides: Partial<AppraisalController> = {},
-  onSourceChange?: (next: string) => void
+  onSourceChange?: (next: string) => void,
+  source: 'paste' | 'fittings' = 'fittings'
 ) {
   const value = controller(overrides);
   render(
     <MemoryRouter>
       <FakeItemActions actions={fakeItemActions()}>
         <AppraisalPanel
-          source="fittings"
+          source={source}
+          onAppraisePaste={value.appraiseText}
           onSourceChange={onSourceChange}
           controller={value}
           pricePercent={100}
@@ -326,6 +328,23 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Recent appraisal' }));
     await userEvent.click(screen.getByRole('button', { name: /^Caracal/ }));
     expect(value.appraiseText).toHaveBeenCalledWith('Caracal');
+  });
+
+  it('does not add a hull when an already picked Fitting is reopened from Paste', async () => {
+    renderPanel({ result: null, submitted: '' }, undefined, 'paste');
+    await pickFit('Add Fit a');
+    expect(useAppraisalFitPicks.getState().value['1']?.[0]?.count).toBe(2);
+  });
+
+  it('does not reopen the menu after clearing the only recent list', async () => {
+    await db.fittings.clear();
+    useRecentAppraisals.setState({ value: [{ text: 'Caracal', savedAt: 1 }], hydrated: true });
+    renderPanel({}, undefined, 'paste');
+    await openMenu();
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear recent lists' }));
+    await act(() => useRecentAppraisals.getState().setValue([{ text: 'Osprey', savedAt: 2 }]));
+    expect(await screen.findByRole('button', { name: 'Recent/Fittings' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('returns to Paste when the last Fitting is removed', async () => {

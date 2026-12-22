@@ -59,7 +59,9 @@ function useHullNames(records: readonly FittingRecord[] | undefined) {
       next.set(record.id, decoded.ok ? typeNameOr(t, type?.name, decoded.value.hullTypeId) : null);
       if (type) groupIds.set(record.id, type.groupID);
     }
-    const groupNames = await loadGroupNames([...groupIds.values()]);
+    const groupNames = await loadGroupNames([...groupIds.values()]).catch(
+      () => new Map<number, string>()
+    );
     const classes = new Map(
       [...groupIds].map(([id, groupId]) => [id, groupNames.get(groupId) ?? null])
     );

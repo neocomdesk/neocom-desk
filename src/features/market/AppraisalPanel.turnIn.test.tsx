@@ -94,6 +94,7 @@ function renderPanel() {
     <MemoryRouter initialEntries={['/market/appraisal?hub=jita']}>
       <FakeItemActions actions={fakeItemActions()}>
         <AppraisalPanel
+          onAppraisePaste={() => {}}
           controller={controller({ result: OUTCOME })}
           pricePercent={100}
           onPricePercentChange={vi.fn()}
