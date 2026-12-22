@@ -7136,11 +7136,11 @@
           "when": "When"
         },
         "unknownPilot": "Unknown pilot",
-        "empty": "No losses detected",
-        "emptyHint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app.",
-        "open": "Open detected losses",
+        "empty": "No losses this week",
+        "emptyHint": "New corporation losses appear here shortly after they happen.",
         "summary_one": "{{count}} corporation loss this week, {{amount}} lost.",
-        "summary_other": "{{count}} corporation losses this week, {{amount}} lost."
+        "summary_other": "{{count}} corporation losses this week, {{amount}} lost.",
+        "latest": "Latest: {{pilot}}, {{ship}}, {{age}}"
       },
       "marketTrend": {
         "title": "Item prices",

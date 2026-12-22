@@ -7019,11 +7019,11 @@
           "when": "Wann"
         },
         "unknownPilot": "Unbekannter Pilot",
-        "empty": "Keine Verluste erkannt",
-        "emptyHint": "Corporation-Verluste erscheinen hier innerhalb von 15 Minuten nach Eingang bei zKillboard oder wenn ein Mitglied die App öffnet.",
-        "open": "Erkannte Verluste öffnen",
+        "empty": "Keine Verluste diese Woche",
+        "emptyHint": "Neue Corporation-Verluste erscheinen hier kurz nach dem Ereignis.",
         "summary_one": "{{count}} Corporation-Verlust diese Woche, {{amount}} verloren.",
-        "summary_other": "{{count}} Corporation-Verluste diese Woche, {{amount}} verloren."
+        "summary_other": "{{count}} Corporation-Verluste diese Woche, {{amount}} verloren.",
+        "latest": "Zuletzt: {{pilot}}, {{ship}}, {{age}}"
       },
       "marketTrend": {
         "title": "Gegenstandspreise",

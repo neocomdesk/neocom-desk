@@ -7364,12 +7364,12 @@
           "when": "Cuándo"
         },
         "unknownPilot": "Piloto desconocido",
-        "empty": "No se detectaron pérdidas",
-        "emptyHint": "Las pérdidas de la corporación aparecen aquí en 15 minutos desde que llegan a zKillboard, o cuando un miembro abre la app.",
-        "open": "Abrir pérdidas detectadas",
+        "empty": "Sin pérdidas esta semana",
+        "emptyHint": "Las nuevas pérdidas de la corporación aparecen aquí poco después de ocurrir.",
         "summary_one": "{{count}} pérdida de la corporación esta semana, {{amount}} perdidos.",
         "summary_many": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
-        "summary_other": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos."
+        "summary_other": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
+        "latest": "Última: {{pilot}}, {{ship}}, {{age}}"
       },
       "marketTrend": {
         "title": "Precios de objetos",

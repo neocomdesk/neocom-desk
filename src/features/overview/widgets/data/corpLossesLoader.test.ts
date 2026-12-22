@@ -2,8 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const resolveCorpReadAccess = vi.fn();
 const readDetectedLosses = vi.fn();
+const verifySrpOfficer = vi.fn();
 vi.mock('@/features/corp/corpReadAccess', () => ({
   resolveCorpReadAccess: (...a: unknown[]) => resolveCorpReadAccess(...a),
+}));
+vi.mock('@/features/corp/srpClient', () => ({
+  verifySrpOfficer: (...a: unknown[]) => verifySrpOfficer(...a),
 }));
 vi.mock('@/features/corp/srpOfficerClient', () => ({
   readDetectedLosses: (...a: unknown[]) => readDetectedLosses(...a),
@@ -36,6 +40,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   resolveCorpReadAccess.mockResolvedValue({ corporationId: CORP, can: () => true });
   readDetectedLosses.mockResolvedValue({ losses: [], capped: false });
+  verifySrpOfficer.mockResolvedValue({ canManage: true, srpEnabled: false });
 });
 
 describe('loadCorpLosses', () => {
@@ -56,6 +61,12 @@ describe('loadCorpLosses', () => {
   it('returns an empty readable feed when nothing was detected', async () => {
     const feed = await loadCorpLosses(7);
     expect(feed).toMatchObject({ readable: true, losses: [] });
+  });
+
+  it('is unreadable, and reads nothing, when the live check says the Character is no officer', async () => {
+    verifySrpOfficer.mockResolvedValue({ canManage: false, srpEnabled: true });
+    expect((await loadCorpLosses(1)).readable).toBe(false);
+    expect(readDetectedLosses).not.toHaveBeenCalled();
   });
 
   it('lets a failed read throw so the widget shows Retry', async () => {

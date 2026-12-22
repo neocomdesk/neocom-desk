@@ -6674,10 +6674,10 @@
           "when": "시기"
         },
         "unknownPilot": "알 수 없는 파일럿",
-        "empty": "감지된 손실이 없어요",
-        "emptyHint": "코퍼레이션 손실은 zKillboard에 올라온 지 15분 안에, 또는 멤버가 앱을 열 때 여기에 표시돼요.",
-        "open": "감지된 손실 열기",
-        "summary_other": "이번 주 코퍼레이션 손실 {{count}}건, 손실액 {{amount}}."
+        "empty": "이번 주 손실이 없어요",
+        "emptyHint": "새 코퍼레이션 손실은 발생 직후 여기에 표시돼요.",
+        "summary_other": "이번 주 코퍼레이션 손실 {{count}}건, 손실액 {{amount}}.",
+        "latest": "최근: {{pilot}}, {{ship}}, {{age}}"
       },
       "marketTrend": {
         "title": "아이템 가격",

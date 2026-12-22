@@ -6674,10 +6674,10 @@
           "when": "時期"
         },
         "unknownPilot": "不明なパイロット",
-        "empty": "検出された損失はありません",
-        "emptyHint": "コーポレーションの損失は、zKillboardに届いてから15分以内、またはメンバーがアプリを開いたときにここに表示されます。",
-        "open": "検出された損失を開く",
-        "summary_other": "今週のコーポレーション損失{{count}}件、損失額{{amount}}。"
+        "empty": "今週の損失はありません",
+        "emptyHint": "新しいコーポレーションの損失は、発生後まもなくここに表示されます。",
+        "summary_other": "今週のコーポレーション損失{{count}}件、損失額{{amount}}。",
+        "latest": "最新: {{pilot}}、{{ship}}、{{age}}"
       },
       "marketTrend": {
         "title": "アイテム価格",

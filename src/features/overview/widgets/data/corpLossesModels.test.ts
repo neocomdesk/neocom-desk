@@ -41,7 +41,7 @@ const feeds = (losses: DetectedLossRow[], over: Partial<CorpLossesFeed> = {}): F
 });
 
 describe('corpLosses builder', () => {
-  it('counts the last 7 days and sums their ISK; older losses stay in the table', () => {
+  it('counts the last 7 days, sums their ISK and lists only those; the latest is a note', () => {
     const v = corpLosses(
       feeds([loss(1, 1), loss(2, 3, { value: 4_000_000 }), loss(3, 20, { value: 9_000_000 })]),
       ctx
@@ -52,7 +52,8 @@ describe('corpLosses builder', () => {
       label: 'overview.widgets.corpLosses.review',
       to: '/corp/srp/detected',
     });
-    expect(v.table!.rows).toHaveLength(3);
+    expect(v.table!.rows).toHaveLength(2);
+    expect(v.number.notes?.[0]).toContain('"pilot":"Pilot 1"');
   });
 
   it('lists newest first, every row opens the detected losses tab, every column sorts', () => {
@@ -73,8 +74,8 @@ describe('corpLosses builder', () => {
     expect(v.table!.rows[0].sort?.[3]).toBe(0);
   });
 
-  it('reports an empty state when nothing was detected', () => {
-    const v = corpLosses(feeds([]), ctx);
+  it('reports an empty state when nothing was detected this week', () => {
+    const v = corpLosses(feeds([loss(1, 20)]), ctx);
     expect(v.number.value).toBe('0');
     expect(v.emptyMessage).toBe('overview.widgets.corpLosses.empty');
   });

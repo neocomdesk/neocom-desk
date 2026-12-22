@@ -7364,12 +7364,12 @@
           "when": "Quand"
         },
         "unknownPilot": "Pilote inconnu",
-        "empty": "Aucune perte détectée",
-        "emptyHint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l'application.",
-        "open": "Ouvrir les pertes détectées",
+        "empty": "Aucune perte cette semaine",
+        "emptyHint": "Les nouvelles pertes de la corporation apparaissent ici peu après leur survenue.",
         "summary_one": "{{count}} perte de la corporation cette semaine, {{amount}} perdus.",
         "summary_many": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
-        "summary_other": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus."
+        "summary_other": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
+        "latest": "Dernière : {{pilot}}, {{ship}}, {{age}}"
       },
       "marketTrend": {
         "title": "Prix des objets",

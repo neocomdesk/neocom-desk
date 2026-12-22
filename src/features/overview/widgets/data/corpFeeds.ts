@@ -146,20 +146,21 @@ export interface CorpKillmailsFeed extends CorpFeedBase {
   failed: ZkillFailureReason | null;
 }
 
-export interface CorpSrpFeed extends CorpFeedBase {
-  enabled: boolean;
-  canSetUp: boolean;
-  claims: SrpClaimRow[];
-  byCorporation?: ReadonlyMap<number, { enabled: boolean; canSetUp: boolean }>;
+export interface HullSystemNames {
   typeNames: ReadonlyMap<number, string>;
   systemNames: ReadonlyMap<number, string>;
 }
 
-export interface CorpLossesFeed extends CorpFeedBase {
+export interface CorpSrpFeed extends CorpFeedBase, HullSystemNames {
+  enabled: boolean;
+  canSetUp: boolean;
+  claims: SrpClaimRow[];
+  byCorporation?: ReadonlyMap<number, { enabled: boolean; canSetUp: boolean }>;
+}
+
+export interface CorpLossesFeed extends CorpFeedBase, HullSystemNames {
   losses: DetectedLossRow[];
   pilotNames: ReadonlyMap<number, string>;
-  typeNames: ReadonlyMap<number, string>;
-  systemNames: ReadonlyMap<number, string>;
 }
 
 export interface SkyhookReagent {

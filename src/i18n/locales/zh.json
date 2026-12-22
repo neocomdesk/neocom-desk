@@ -6674,10 +6674,10 @@
           "when": "时间"
         },
         "unknownPilot": "未知飞行员",
-        "empty": "未发现损失",
-        "emptyHint": "军团损失会在送达 zKillboard 后15分钟内显示在这里，或在成员打开应用时显示。",
-        "open": "打开已发现的损失",
-        "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。"
+        "empty": "本周没有损失",
+        "emptyHint": "军团的新损失会在发生后不久显示在这里。",
+        "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。",
+        "latest": "最近：{{pilot}}，{{ship}}，{{age}}"
       },
       "marketTrend": {
         "title": "物品价格",

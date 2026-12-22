@@ -2,6 +2,7 @@ import { DAY_MS } from '@/lib/age';
 import { formatIsk } from '@/lib/isk';
 import { formatNumber } from '@/lib/numberLocale';
 import { ageText, blank, corpUnreadable, statusOf, UNKNOWN, type Builder } from './builderKit';
+import type { DetectedLossRow } from '@/features/corp/srpClaimTypes';
 import type { TableRowModel } from './types';
 
 const C = 'overview.widgets.corpLosses';
@@ -14,13 +15,19 @@ export const corpLosses: Builder = (feeds, { t, now }) => {
   if (!data) return blank(LOSSES_PATH, statusOf(feed));
   if (!data.readable) return corpUnreadable(null, feed, data.needsReauth, t);
 
-  const losses = [...data.losses].sort((a, b) => b.killedAt - a.killedAt);
-  const week = losses.filter((l) => now - l.killedAt <= WEEK_MS);
+  const week = data.losses
+    .filter((l) => now - l.killedAt <= WEEK_MS)
+    .sort((a, b) => b.killedAt - a.killedAt);
   const lost = week.reduce((sum, l) => sum + (l.value ?? 0), 0);
   const lostText = `${formatIsk(lost)} ${t('overview.isk')}`;
 
+  const pilotOf = (l: DetectedLossRow): string =>
+    l.victimCharacterId === null
+      ? t(`${C}.unknownPilot`)
+      : (data.pilotNames.get(l.victimCharacterId) ?? UNKNOWN);
+
   return {
-    ...blank(LOSSES_PATH, statusOf(feed, { isEmpty: losses.length === 0 })),
+    ...blank(LOSSES_PATH, statusOf(feed, { isEmpty: week.length === 0 })),
     fetchedAt: data.fetchedAt,
     fromCache: data.fromCache,
     number: {
@@ -28,6 +35,15 @@ export const corpLosses: Builder = (feeds, { t, now }) => {
       unit: t(`${C}.unit`, { count: week.length }),
       secondary:
         lost > 0 ? { text: t(`${C}.lost`, { amount: lostText }), tone: 'caution' } : undefined,
+      notes: week[0]
+        ? [
+            t(`${C}.latest`, {
+              pilot: pilotOf(week[0]),
+              ship: data.typeNames.get(week[0].hullTypeId) ?? UNKNOWN,
+              age: ageText(t, now, week[0].killedAt),
+            }),
+          ]
+        : undefined,
       tone: 'clear',
       link: { label: t(`${C}.review`), to: LOSSES_PATH },
     },
@@ -68,11 +84,8 @@ export const corpLosses: Builder = (feeds, { t, now }) => {
         },
       ],
       fitWidth: true,
-      rows: losses.map((l): TableRowModel => {
-        const pilot =
-          l.victimCharacterId === null
-            ? t(`${C}.unknownPilot`)
-            : (data.pilotNames.get(l.victimCharacterId) ?? UNKNOWN);
+      rows: week.map((l): TableRowModel => {
+        const pilot = pilotOf(l);
         const ship = data.typeNames.get(l.hullTypeId) ?? UNKNOWN;
         const system = data.systemNames.get(l.solarSystemId) ?? UNKNOWN;
         return {
@@ -94,6 +107,5 @@ export const corpLosses: Builder = (feeds, { t, now }) => {
     summary: t(`${C}.summary`, { count: week.length, amount: lostText }),
     emptyMessage: t(`${C}.empty`),
     emptyHint: t(`${C}.emptyHint`),
-    emptyLinkLabel: t(`${C}.open`),
   };
 };
