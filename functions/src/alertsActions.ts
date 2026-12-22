@@ -69,6 +69,7 @@ export function alertsActions({ alertGrantDeps, verifyOptions, pushSender }: Ale
             serverInputsByCharacter,
             routeRules: input.routeRules,
             quietHours: input.quietHours,
+            digest: input.digest,
           });
 
           const { store } = alertGrantDeps();
@@ -99,6 +100,7 @@ export function alertsActions({ alertGrantDeps, verifyOptions, pushSender }: Ale
             rejected,
             seenTypes,
             testPush: true,
+            dailyDigest: true,
             ...(nearbyGrants ? { nearbyGrants, mailGrants } : {}),
           };
         },

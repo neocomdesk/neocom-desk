@@ -10,4 +10,10 @@ export interface ProjectionRowInput {
   title: string;
   body: string;
   eveType?: string;
+  digestAt?: number;
+}
+
+export interface DeviceDigest {
+  nextSlot: number;
+  timeZone: string;
 }

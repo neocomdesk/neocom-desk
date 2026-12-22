@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   recordProjectionUpload,
-  recordTestPushSupport,
+  recordServerSupport,
   useProjectionUploadedAt,
   useTestPushSupported,
 } from './pushReach';
@@ -22,12 +22,12 @@ describe('recordProjectionUpload', () => {
   });
 });
 
-describe('recordTestPushSupport', () => {
+describe('recordServerSupport', () => {
   it('follows what the server says, and keeps it when nothing was sent', async () => {
-    await recordTestPushSupport({ testPush: true });
-    await recordTestPushSupport(null);
+    await recordServerSupport({ testPush: true });
+    await recordServerSupport(null);
     expect(useTestPushSupported.getState().value).toBe(true);
-    await recordTestPushSupport({});
+    await recordServerSupport({});
     expect(useTestPushSupported.getState().value).toBe(false);
   });
 });

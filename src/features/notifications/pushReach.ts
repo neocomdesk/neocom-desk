@@ -12,6 +12,12 @@ export const useTestPushSupported = createLocalSetting<boolean>({
   internal: true,
 });
 
+export const useDailyDigestSupported = createLocalSetting<boolean>({
+  key: 'notifications.dailyDigestSupported',
+  defaultValue: false,
+  internal: true,
+});
+
 export function recordProjectionUpload(
   result: { registered: readonly number[]; rejected: readonly number[] } | null,
   characterCount: number,
@@ -22,7 +28,10 @@ export function recordProjectionUpload(
   return useProjectionUploadedAt.getState().setValue(now);
 }
 
-export function recordTestPushSupport(result: { testPush?: boolean } | null): Promise<void> {
-  if (result === null) return Promise.resolve();
-  return useTestPushSupported.getState().setValue(result.testPush === true);
+export async function recordServerSupport(
+  result: { testPush?: boolean; dailyDigest?: boolean } | null
+): Promise<void> {
+  if (result === null) return;
+  await useTestPushSupported.getState().setValue(result.testPush === true);
+  await useDailyDigestSupported.getState().setValue(result.dailyDigest === true);
 }

@@ -2,6 +2,7 @@ import { verifyEveAccessToken, type VerifyOptions } from './verifyEveToken.js';
 import {
   MAX_ROWS_PER_CHARACTER,
   PROJECTION_HORIZON_MS,
+  type DeviceDigest,
   type ProjectionRowInput,
 } from './projectionRow.js';
 import { parseQuietHours, type QuietHours } from './quietHours.js';
@@ -20,6 +21,7 @@ export interface DeviceCharacterInput {
   eveTypes?: string[];
   serverEvents?: string[];
   serverInputs?: ServerEventInputs;
+  digestEvents?: string[];
 }
 
 export const MAX_EVE_TYPES = 200;
@@ -31,6 +33,8 @@ const MAX_FCM_TOKEN_LENGTH = 4096;
 const MAX_ACCESS_TOKEN_LENGTH = 16_384;
 const OCCURRENCE_KEY_PATTERN = /^[A-Za-z0-9_:.-]{1,200}$/;
 const CLOCK_SKEW_MS = 6 * HOUR_MS;
+const MAX_DIGEST_DEFERRAL_MS = 49 * HOUR_MS;
+const DIGEST_EVENTS = ['industryJobComplete', 'planetaryExtractionDone'];
 
 export interface RegisterDeviceInput {
   deviceId: string;
@@ -38,6 +42,7 @@ export interface RegisterDeviceInput {
   characters: DeviceCharacterInput[];
   quietHours?: QuietHours | null;
   routeRules?: NearbyRouteRules;
+  digest?: DeviceDigest;
 }
 
 export interface DeviceRegistrationDoc {
@@ -48,6 +53,7 @@ export interface DeviceRegistrationDoc {
 export interface CharacterProjection {
   characterId: number;
   rows: ProjectionRowInput[];
+  digestEvents?: string[];
 }
 
 export interface RegisterDeviceResult {
@@ -61,7 +67,7 @@ export interface RegisterDeviceResult {
 
 function parseProjectionRow(raw: unknown, path: string, nowMs: number): ProjectionRowInput {
   if (!isRecord(raw)) throw new Error(`${path} must be an object`);
-  const { occurrenceKey, fireAt, body, eveType } = raw;
+  const { occurrenceKey, fireAt, body, eveType, digestAt } = raw;
   const eventId = boundedString(raw.eventId, `${path}.eventId`, MAX_EVENT_ID_LENGTH);
   if (typeof occurrenceKey !== 'string' || !OCCURRENCE_KEY_PATTERN.test(occurrenceKey)) {
     throw new Error(
@@ -86,6 +92,14 @@ function parseProjectionRow(raw: unknown, path: string, nowMs: number): Projecti
       `${path}.eveType, if present, must be a string of up to ${MAX_EVE_TYPE_LENGTH} characters`
     );
   }
+  if (
+    digestAt !== undefined &&
+    (typeof digestAt !== 'number' ||
+      !DIGEST_EVENTS.includes(eventId) ||
+      !(digestAt >= fireAt && digestAt <= fireAt + MAX_DIGEST_DEFERRAL_MS))
+  ) {
+    throw new Error(`${path}.digestAt, if present, must follow fireAt on a summary event`);
+  }
   return {
     eventId,
     occurrenceKey,
@@ -93,7 +107,29 @@ function parseProjectionRow(raw: unknown, path: string, nowMs: number): Projecti
     title,
     body,
     ...(eveType !== undefined ? { eveType } : {}),
+    ...(digestAt !== undefined ? { digestAt } : {}),
   };
+}
+
+function parseDigestEvents(raw: unknown, path: string): string[] | undefined {
+  if (raw === undefined) return undefined;
+  if (!Array.isArray(raw)) throw new Error(`${path}, if present, must be an array`);
+  return DIGEST_EVENTS.filter((event) => raw.includes(event));
+}
+
+function parseDigest(raw: unknown, nowMs: number): DeviceDigest | undefined {
+  if (!isRecord(raw)) return undefined;
+  const { nextSlot, timeZone } = raw;
+  if (typeof nextSlot !== 'number' || !(Math.abs(nextSlot - nowMs) <= MAX_DIGEST_DEFERRAL_MS)) {
+    return undefined;
+  }
+  if (typeof timeZone !== 'string') return undefined;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+  } catch {
+    return undefined;
+  }
+  return { nextSlot, timeZone };
 }
 
 function parseEveTypes(raw: unknown, path: string): string[] | undefined {
@@ -160,7 +196,8 @@ export function parseRegisterDeviceInput(
   const seenCharacterIds = new Set<number>();
   const parsedCharacters = characters.map((entry, i) => {
     if (!isRecord(entry)) throw new Error(`characters[${i}] must be an object`);
-    const { characterId, projectionRows, eveTypes, serverEvents, serverInputs } = entry;
+    const { characterId, projectionRows, eveTypes, serverEvents, serverInputs, digestEvents } =
+      entry;
     if (typeof characterId !== 'number' || !Number.isFinite(characterId)) {
       throw new Error(`characters[${i}].characterId must be a number`);
     }
@@ -186,6 +223,7 @@ export function parseRegisterDeviceInput(
     );
     const parsedServerEvents = parseServerEvents(serverEvents, `characters[${i}].serverEvents`);
     const parsedServerInputs = parseServerInputs(serverInputs, `characters[${i}].serverInputs`);
+    const parsedDigestEvents = parseDigestEvents(digestEvents, `characters[${i}].digestEvents`);
     return {
       characterId,
       accessToken,
@@ -193,16 +231,19 @@ export function parseRegisterDeviceInput(
       eveTypes: parseEveTypes(eveTypes, `characters[${i}].eveTypes`),
       ...(parsedServerEvents !== undefined ? { serverEvents: parsedServerEvents } : {}),
       ...(parsedServerInputs !== undefined ? { serverInputs: parsedServerInputs } : {}),
+      ...(parsedDigestEvents !== undefined ? { digestEvents: parsedDigestEvents } : {}),
     };
   });
 
   const parsedRouteRules = parseRouteRules(routeRules);
+  const digest = parseDigest(data.digest, nowMs);
   return {
     deviceId,
     fcmToken,
     characters: parsedCharacters,
     ...(quietHours !== undefined ? { quietHours: parseQuietHours(quietHours) } : {}),
     ...(parsedRouteRules !== undefined ? { routeRules: parsedRouteRules } : {}),
+    ...(digest !== undefined ? { digest } : {}),
   };
 }
 
@@ -225,7 +266,11 @@ export async function buildDeviceRegistration(
         throw new Error('Access token verified to a different characterId than claimed');
       }
       characterIds.push(character.characterId);
-      projections.push({ characterId: character.characterId, rows: character.projectionRows });
+      projections.push({
+        characterId: character.characterId,
+        rows: character.projectionRows,
+        ...(character.digestEvents !== undefined ? { digestEvents: character.digestEvents } : {}),
+      });
       if (character.eveTypes !== undefined) {
         eveTypesByCharacter[character.characterId] = character.eveTypes;
       }

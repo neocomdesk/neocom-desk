@@ -54,10 +54,12 @@ export async function dispatchFires(
   }
 
   const browserFires: AnyNotificationFire[] = [];
+  const summarized = await deps.summarizedEvents?.();
   for (const fire of browserSourceFires) {
     if (
       !browserEnabled ||
       channels.popupsOff ||
+      summarized?.has(fire.eventId) ||
       !isEventEnabledFor(update.eventPrefs, fire.eventId, 'browser') ||
       !eveTypeAllowsChannel(fire, update.eveTypePrefs, 'browser')
     ) {

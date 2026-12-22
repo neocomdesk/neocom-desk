@@ -14994,6 +14994,14 @@
         "title": "Test alert",
         "body": "Closed-app alerts reach this device."
       }
+    },
+    "dailyDigest": {
+      "title": "Production summary",
+      "allSnoozed": "All finished items are snoozed.",
+      "jobs_one": "{{count}} job finished",
+      "jobs_other": "{{count}} jobs finished",
+      "planets_one": "Extraction ended on {{count}} planet",
+      "planets_other": "Extraction ended on {{count}} planets"
     }
   },
   "pwa": {
@@ -17718,7 +17726,20 @@
         "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app.",
         "onThisDevice": "On this device"
       },
-      "closedAppLegend": "Can arrive with the app closed."
+      "closedAppLegend": "Can arrive with the app closed.",
+      "dailyDigest": {
+        "label": "Daily summary",
+        "hint": "One push a day for finished jobs and extraction cycles.",
+        "sendAt": "Send at",
+        "localTime": "Local time",
+        "events": {
+          "industryJobComplete": "Industry jobs completed",
+          "planetaryExtractionDone": "Planetary extraction cycles ended"
+        },
+        "next": "Next summary {{time}}",
+        "warnings": "Advance warnings still arrive separately.",
+        "scope": "Only changes delivery for events already on for this device."
+      }
     },
     "dataTitle": "Data",
     "dataHint": "Clear cached EVE data if a page looks out of date. Pages load it again from EVE, which needs a connection.",

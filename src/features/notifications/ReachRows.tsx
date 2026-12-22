@@ -14,6 +14,8 @@ import { POLL_INTERVAL_MS } from './pollInterval';
 import { reachPathsOff, useNotificationPreferences } from './preferencesStore';
 import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
 import { QuietTimeFields } from './QuietTimeFields';
+import { DailyDigestFields } from './DailyDigestRow';
+import { dailyDigestView, withDailyDigest } from './dailyDigestPrefs';
 import { setDeviceNotificationPrefs } from './preferences';
 import { quietTimeView, withQuietTime } from './quietTime';
 import type { ReachPath } from './reachPaths';
@@ -147,6 +149,13 @@ export function ReachRows({
   const serverTitle = t(key('serverTitle'));
   const quietLabel = t('settings.notifications.quietTime.label');
   const loginOff = off.has('login');
+  const summaryTitle = t('settings.notifications.dailyDigest.label');
+  const timedOn = pushOn && !off.has('timed');
+  const summaryOn = timedOn && dailyDigestView(prefs).enabled;
+  const toggleSummary = () => {
+    void setDeviceNotificationPrefs(withDailyDigest(prefs, { enabled: !summaryOn }));
+    if (!summaryOn && !timedOn) toggle('timed', true);
+  };
 
   return (
     <DividedList as="ul">
@@ -231,6 +240,21 @@ export function ReachRows({
         }
       >
         {quiet.enabled && <QuietTimeFields />}
+      </Row>
+      <Row
+        title={summaryTitle}
+        detail={blocked ?? t('settings.notifications.dailyDigest.hint')}
+        status={
+          !timedOn && !fixable ? (
+            <span className="text-text-dim">{t(key('off'))}</span>
+          ) : (
+            <TextLink label={summaryTitle} checked={summaryOn} onClick={toggleSummary}>
+              {t(key(summaryOn ? 'on' : 'off'))}
+            </TextLink>
+          )
+        }
+      >
+        {summaryOn && <DailyDigestFields />}
       </Row>
       {testSupported && pushOn && (
         <Row
