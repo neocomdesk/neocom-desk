@@ -126,7 +126,8 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
   const total = sum(hourTotals);
   const busiest = busiestHour(week);
   const here = new Date(now + hourShift(offset) * HOUR_MS);
-  const dayNames = weekdayLabels();
+  const mondayFirstNames = weekdayLabels();
+  const dayName = (day: number) => mondayFirstNames[MONDAY_FIRST.indexOf(day)];
   const binOf = (localHour: number) =>
     wrapHour(localHour - hourShift(localOffset) + hourShift(offset));
   const label = (bin: number) => clock(bin, startMinute, timeZone);
@@ -146,7 +147,7 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
   const busiestText =
     busiest &&
     t('placeInfo.system.busiest', {
-      day: dayNames[MONDAY_FIRST.indexOf(busiest.day)],
+      day: dayName(busiest.day),
       time: label(busiest.hour),
     });
   const chartLabel = t('placeInfo.system.hourOfDayLabel', { count: total, clock: clockName });
@@ -165,9 +166,9 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
         aria-label={[described, busiestText].filter(Boolean).join(' ')}
         className={cx(WEEK_GRID, 'text-[0.6875rem] text-text-dim')}
       >
-        {MONDAY_FIRST.map((day, row) => (
+        {MONDAY_FIRST.map((day) => (
           <Fragment key={day}>
-            <span className="flex items-center pr-1 leading-none">{dayNames[row]}</span>
+            <span className="flex items-center pr-1 leading-none">{dayName(day)}</span>
             {HOURS.map((hour) => (
               <i
                 key={hour}

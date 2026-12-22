@@ -32,8 +32,11 @@ export function StationsSection({
 }) {
   const { t } = useTranslation();
   const load = useAsyncLoad(loadSystemStations);
-  const corporations = useAsyncLoad(loadNpcCorporations).data;
-  const agents = useAsyncLoad(loadAgents).data;
+  const corporationsLoad = useAsyncLoad(loadNpcCorporations);
+  const agentsLoad = useAsyncLoad(loadAgents);
+  const corporations = corporationsLoad.data;
+  const agents = agentsLoad.data;
+  const failedDetails = [corporationsLoad, agentsLoad].filter((l) => l.status === 'failed');
   const [picked, setPicked] = useState<readonly StationServiceKey[]>([]);
   const stations = useMemo(
     () => [...(load.data?.get(systemId) ?? [])].sort(byName),
@@ -167,7 +170,8 @@ export function StationsSection({
                     </span>
                   ))}
                   <span className="hidden text-right text-xs tabular-nums lg:block">
-                    {agentsHere ?? NO_DATA}
+                    {agentsHere && <span className="sr-only">{t('placeInfo.agents')} </span>}
+                    {agentsHere ?? (agents && <span aria-hidden="true">{NO_DATA}</span>)}
                   </span>
                   <div className="mt-1.5 text-xs text-text-dim lg:hidden">
                     <p>{station.services.map(serviceName).join(' · ')}</p>
@@ -188,6 +192,14 @@ export function StationsSection({
   return (
     <InfoSection title={t('placeInfo.system.npcStations')} meta={stations.length || undefined}>
       {body}
+      {failedDetails.length > 0 && stations.length > 0 && (
+        <p role="alert" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-text-dim">
+          {t('placeInfo.stationFailed')}
+          <Button size="sm" onClick={() => failedDetails.forEach((l) => l.retry())}>
+            {t('common.retry')}
+          </Button>
+        </p>
+      )}
     </InfoSection>
   );
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Spinner, TypeIcon } from '@/components/ui';
+import { Button, Spinner, TypeIcon } from '@/components/ui';
 import { Well } from '@/components/ui/Well';
 import type { PlanetType } from '@/esi/endpoints';
 import { PlanetImage } from '@/features/pi/PlanetImage';
@@ -18,22 +18,30 @@ import {
   type PlanetRow,
 } from './planetRows';
 
-const STRIP_DIAMETERS_FIT = 12;
+const ONE_ROW_PLANETS = 12;
 
 function PlanetStrip({
   rows,
   systemName,
-  showDiameters,
+  crowded,
 }: {
   rows: readonly PlanetRow[];
   systemName: string;
-  showDiameters: boolean;
+  crowded: boolean;
 }) {
   const { t } = useTranslation();
   const sizes = drawnPlanetSizes(rows);
   return (
-    <ol className="relative flex rounded-xs border border-line bg-bg px-1 py-2 md:px-3">
-      <i aria-hidden="true" className="absolute inset-x-0 top-9.5 h-px bg-line-bright" />
+    <ol
+      className={cx(
+        'relative flex rounded-xs border border-line bg-bg px-1 py-2 md:px-3',
+        crowded && 'max-md:grid max-md:grid-cols-9 max-md:gap-y-2'
+      )}
+    >
+      <i
+        aria-hidden="true"
+        className={cx('absolute inset-x-0 top-9.5 h-px bg-line-bright', crowded && 'max-md:hidden')}
+      />
       {rows.map((row) => {
         const size = sizes.get(row.planetId)!;
         return (
@@ -59,7 +67,7 @@ function PlanetStrip({
             <span className="sr-only">
               {planetName(systemName, row.index)} {t(`pi.planetType.${row.type}`)}
             </span>
-            {showDiameters && row.diameterKm !== null && (
+            {!crowded && row.diameterKm !== null && (
               <span className="hidden text-[0.6875rem] tabular-nums text-text-dim md:block">
                 {t('placeInfo.planetDiameter', { value: formatCount(row.diameterKm) })}
               </span>
@@ -124,32 +132,41 @@ export function PlanetsTab({ systemId, systemName }: { systemId: number; systemN
   if (loads.some((load) => load.status === 'loading'))
     return <Spinner size="sm" showLabel className="pt-3 text-sm" />;
   const triples = systems.data?.[systemId];
-  const rows = triples && radius.data && pi.data ? planetRows(triples, radius.data, pi.data) : [];
+  const rows = triples && pi.data ? planetRows(triples, radius.data ?? {}, pi.data) : [];
   if (rows.length === 0) {
     const counts = Object.entries(planets.data?.[systemId] ?? {}) as [PlanetType, number][];
+    const failed = loads.filter((load) => load.status === 'failed');
     return (
-      <p className="pt-3 text-sm">
-        {counts.length > 0
-          ? counts
+      <div className="space-y-2 pt-3 text-sm">
+        {counts.length > 0 && (
+          <p>
+            {counts
               .map(([type, count]) =>
                 t('placeInfo.planetCount', { type: t(`pi.planetType.${type}`), count })
               )
-              .join(' · ')
-          : t(
-              planets.status === 'failed'
-                ? 'placeInfo.system.planetsFailed'
-                : 'placeInfo.system.noPlanets'
-            )}
-      </p>
+              .join(' · ')}
+          </p>
+        )}
+        {failed.length > 0 ? (
+          <p role="alert" className="flex flex-wrap items-center gap-2 text-text-dim">
+            {t('placeInfo.system.planetsFailed')}
+            <Button size="sm" onClick={() => failed.forEach((load) => load.retry())}>
+              {t('common.retry')}
+            </Button>
+          </p>
+        ) : (
+          counts.length === 0 && <p>{t('placeInfo.system.noPlanets')}</p>
+        )}
+      </div>
     );
   }
-  const diametersInStrip = rows.length <= STRIP_DIAMETERS_FIT;
+  const crowded = rows.length > ONE_ROW_PLANETS;
   return (
     <div className="space-y-3 pt-3">
-      <PlanetStrip rows={rows} systemName={systemName} showDiameters={diametersInStrip} />
+      <PlanetStrip rows={rows} systemName={systemName} crowded={crowded} />
       <ul className="grid gap-3 md:grid-cols-2">
         {planetGroups(rows).map((group) => (
-          <PlanetTypeCard key={group.type} group={group} diametersInStrip={diametersInStrip} />
+          <PlanetTypeCard key={group.type} group={group} diametersInStrip={!crowded} />
         ))}
       </ul>
     </div>

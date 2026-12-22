@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
 import { useTabsId } from '@/components/ui/tabPanel';
+import { SetDestinationButton } from '@/features/market/SetDestinationButton';
+import { useAvoidSystem } from '@/features/route/useAvoidSystem';
 import { useCurrentSystem, useJumpRangeFilter } from '@/features/route/currentSystem';
 import { YoursHereFold } from '@/features/travel/starMap/panel/yoursHereSection';
 import { parseInfoTab } from '@/lib/entityInfo';
@@ -16,7 +18,6 @@ import { PlanetsTab } from './PlanetsTab';
 import { PvpTab } from './PvpTab';
 import { StationsSection } from './StationsSection';
 import { StructuresSection } from './StructuresSection';
-import { SystemActions } from './SystemActions';
 import { useSystemPlace } from './useSystemPlace';
 
 function JumpsFromYou({ systemId }: { systemId: number }) {
@@ -61,6 +62,7 @@ export function SystemInfoBody({
 }) {
   const { t } = useTranslation();
   const place = useSystemPlace(systemId);
+  const { isAvoided } = useAvoidSystem(systemId);
   const tabsId = useTabsId();
   const { search } = useLocation();
   const [tab, setTab] = useState(() => systemTab(parseInfoTab(search)));
@@ -84,8 +86,14 @@ export function SystemInfoBody({
           {place.sovereignty &&
             ` · ${t('placeInfo.system.heldBy', { alliance: place.sovereignty })}`}
           {signedIn && <JumpsFromYou systemId={systemId} />}
+          {isAvoided && (
+            <>
+              {' · '}
+              <span className="text-danger">{t('travel.starMap.panel.avoided')}</span>
+            </>
+          )}
         </p>
-        <SystemActions systemId={systemId} name={systemName} />
+        <SetDestinationButton locationId={systemId} placeName={systemName} routeLink={null} />
       </div>
       <div>
         <Tabs

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -167,6 +167,7 @@ import { loadSystemActivity } from '@/features/route/routeSafetyData';
 import { HOUR_MS } from '@/lib/age';
 import { seedCharacter } from '@/test/seed';
 import { useTimeFormat } from '@/lib/timeFormat';
+import { useAvoidedSystems } from '@/features/route/avoidedSystems';
 import { usePlayHours } from './systemInfo/playHours';
 import { PlaceInfoDialog } from './PlaceInfoDialog';
 import { registerEntityInfoNavigator } from '@/stores/entityInfoNavigator';
@@ -330,6 +331,27 @@ describe('PlaceInfoDialog', () => {
     unregister();
   });
 
+  it('says the planets failed to load, beside the counts, and tries again', async () => {
+    const { loadPlanetSystems } = await import('@/sde/loadSde');
+    vi.mocked(loadPlanetSystems).mockRejectedValueOnce(new Error('network'));
+    renderPlace(30000142);
+    await openTab('Planets');
+    expect(await screen.findByText("Couldn't load the planets")).toBeInTheDocument();
+    expect(screen.getByText('Barren 2 · Gas 1')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByText("Couldn't load the planets")).toBeNull());
+  });
+
+  it('says the station agents failed to load, never that there are none', async () => {
+    const { loadAgents } = await import('@/sde/agents');
+    vi.mocked(loadAgents).mockRejectedValueOnce(new Error('network'));
+    renderPlace(30000142);
+    await openTab('Stations');
+    expect(await screen.findByText("Couldn't load the station details")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findAllByText('1 · L4')).not.toHaveLength(0);
+  });
+
   it('says so when a system has no stations or planets', async () => {
     const { loadSystemStations } = await import('@/features/places/systemStations');
     const { loadPiSystemPlanets } = await import('@/sde/loadSde');
@@ -453,7 +475,9 @@ describe('PlaceInfoDialog', () => {
     expect(screen.getByText('43%')).toBeInTheDocument();
     expect(screen.getByText('2.1')).toBeInTheDocument();
     expect(
-      await screen.findByRole('img', { name: /276 ships destroyed, by hour of day in local time/ })
+      await screen.findByRole('img', {
+        name: /276 ships destroyed, by weekday and hour in local time/,
+      })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: /8,770 ships destroyed in the last 12 months/ })
@@ -471,7 +495,7 @@ describe('PlaceInfoDialog', () => {
       expect(screen.getByText('4% of kills')).toBeInTheDocument();
       expect(screen.getByText('Busiest Sun 05:00 PM')).toBeInTheDocument();
       expect(
-        screen.getByRole('img', { name: /by hour of day in local time. 4% in your hours/ })
+        screen.getByRole('img', { name: /by weekday and hour in local time. 4% in your hours/ })
       ).toBeInTheDocument();
     } finally {
       process.env.TZ = zone;
@@ -501,7 +525,9 @@ describe('PlaceInfoDialog', () => {
       renderPlace(30000142);
       await openTab('PvP');
       expect(
-        await screen.findByRole('img', { name: /276 ships destroyed, by hour of day in EVE time/ })
+        await screen.findByRole('img', {
+          name: /276 ships destroyed, by weekday and hour in EVE time/,
+        })
       ).toBeInTheDocument();
       expect(screen.getByText('01:00–05:00')).toBeInTheDocument();
     } finally {
@@ -526,12 +552,20 @@ describe('PlaceInfoDialog', () => {
     expect(await screen.findByText(/Held by Test Alliance/)).toBeInTheDocument();
   });
 
-  it('keeps View route, Show on map and Avoid in the menu beside the destination', async () => {
+  it('keeps View route, Show on map and Avoid in the title bar menu, and says when avoided', async () => {
     renderPlace(30000142);
     await userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
     expect(await screen.findByRole('menuitem', { name: 'View route' })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Show on map' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitemcheckbox', { name: 'Avoid' })).not.toBeChecked();
+    const avoid = screen.getByRole('menuitemcheckbox', { name: 'Avoid' });
+    expect(avoid).not.toBeChecked();
+    expect(screen.queryByText('Avoided')).toBeNull();
+    try {
+      await userEvent.click(avoid);
+      expect(await screen.findByText('Avoided')).toBeInTheDocument();
+    } finally {
+      await useAvoidedSystems.getState().setValue([]);
+    }
   });
 
   it('returns to the place it replaced with the Back arrow', async () => {

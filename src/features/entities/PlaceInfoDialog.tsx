@@ -15,6 +15,7 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { OpenInEveButton } from '@/features/openInEve/OpenInEveButton';
 import { StationInfoRows } from './StationInfoRows';
 import { SystemInfoBody } from './systemInfo/SystemInfoBody';
+import { SystemInfoMenu } from './systemInfo/SystemInfoMenu';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { PlaceLink, SystemLink } from './EntityLink';
 import { Link } from 'react-router-dom';
@@ -143,7 +144,10 @@ export function PlaceInfoDialog({
       placement={isSystem && !isPhone ? 'wide' : undefined}
       titleActions={
         name && (isLocation || isSystem) ? (
-          <OpenInEveButton kind="information" id={id} name={name} />
+          <>
+            <OpenInEveButton kind="information" id={id} name={name} />
+            {isSystem && <SystemInfoMenu systemId={id} />}
+          </>
         ) : undefined
       }
     >

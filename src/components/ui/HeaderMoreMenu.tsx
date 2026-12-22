@@ -6,6 +6,8 @@ import { IconButton } from './IconButton';
 import * as Icon from './icons';
 
 interface HeaderMoreMenuProps {
+  /** @summary `sm` matches a row of `sm` Buttons; the default matches a page header's icon buttons. */
+  size?: 'sm' | 'md';
   /** @summary `DropdownMenuItem`s; non-element children (`false`, `0`, strings) are dropped, and with none left nothing renders. */
   children?: ReactNode;
   /** @summary Controlled open state, for a menu whose item must keep it open (a clipboard write) or open a dialog after it closes; omit for an uncontrolled menu. */
@@ -25,6 +27,7 @@ function hasItems(node: ReactNode): boolean {
 }
 
 export function HeaderMoreMenu({
+  size,
   children,
   open,
   onOpenChange,
@@ -35,7 +38,7 @@ export function HeaderMoreMenu({
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
-        <IconButton icon={<Icon.More />} label={t('common.moreActions')} />
+        <IconButton size={size} icon={<Icon.More />} label={t('common.moreActions')} />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" onCloseAutoFocus={onCloseAutoFocus}>
         {children}

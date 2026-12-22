@@ -8,7 +8,8 @@ _Recorded 2026-12-22 · issue #7753, redesigned with the owner in review of PR #
   (`infoTab`), so Back returns to it.
 - **Overview gets no PvP summary lines.** Activity already says how hot the system is; solo
   share and the last loss stay on PvP.
-- **View route, Show on map and Avoid move into ⋮** beside Set destination. This supersedes
+- **View route, Show on map and Avoid move into ⋮** beside Open in EVE, as the Star Map
+  panel keeps its ⋮ beside Close. An avoided system still says so in the header line. This supersedes
   "Show on map and Avoid sit beside Set destination" in
   `20261206-003826-place-info-solar-system-view-reads-live-activity.md`.
 - **Kills are shown by weekday and hour**, not by hour alone. zKillboard sends both. It sends a

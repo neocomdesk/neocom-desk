@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { sum } from '@/engine/math';
 import { formatMonthYear } from '@/lib/formatDateTick';
@@ -42,12 +43,13 @@ function ProfileSection({ stats }: { stats: SystemStats }) {
         />
       </dl>
       {solo !== null && (
-        <div aria-hidden="true" className="mt-2 h-2 rounded-xs bg-line">
-          <div
-            className="h-full rounded-xs bg-accent"
-            style={{ width: `${Math.min(100, Math.max(0, solo))}%` }}
-          />
-        </div>
+        <ProgressBar
+          decorative
+          label={t('placeInfo.system.soloKills')}
+          value={solo}
+          size="md"
+          className="mt-2"
+        />
       )}
     </InfoSection>
   );

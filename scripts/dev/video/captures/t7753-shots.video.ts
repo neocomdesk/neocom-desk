@@ -13,6 +13,7 @@ const SIZES = {
   tablet: { width: 768, height: 1024 },
   mobile: { width: 390, height: 844 },
 } as const;
+const RENS = 30002510;
 const HULLS = [626, 22548, 608, 650, 621];
 const VALUES = [48_200_000, 291_000_000, 3_100_000, 82_700_000, 31_500_000];
 const ACTIVITY = Object.fromEntries(
@@ -57,10 +58,10 @@ const kills = (now: number) =>
     zkb: { hash: `hash${i}`, totalValue: VALUES[i], npc: false },
   }));
 
-async function open(page: Page, tab: string | null, zkillUp = true) {
+async function open(page: Page, tab: string | null, zkillUp = true, systemId = RENS) {
   await hideSandboxNoise(page);
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
-  const address = `./overview?info=place-30002510${tab ? `&infoTab=${tab}` : ''}`;
+  const address = `./overview?info=place-${systemId}${tab ? `&infoTab=${tab}` : ''}`;
   await openWorld(page, address, {
     warm: false,
     before: async (p) => {
@@ -110,11 +111,23 @@ test('pvp with zKillboard down', async ({ page }) => {
 });
 
 test('planet counts fallback', async ({ page }) => {
-  await page.route('**/data/pi-planet-radius.json*', (route) =>
+  await page.route('**/data/planets.json*', (route) =>
     route.fulfill({ status: 500, contentType: 'text/plain', body: 'down' })
   );
   await open(page, 'planets');
   await shoot(page, 'planet-counts');
+});
+
+test('the system with the most planets', async ({ page }) => {
+  await open(page, 'planets', true, 30002741);
+  await shoot(page, 'planets-most');
+});
+
+test('the title bar menu', async ({ page }) => {
+  await open(page, null);
+  await page.getByRole('dialog').getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: 'Show on map' }).waitFor();
+  await page.screenshot({ path: `${OUT}/menu-desktop.png`, scale: 'css' });
 });
 
 test.describe('German', () => {
