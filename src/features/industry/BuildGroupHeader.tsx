@@ -21,7 +21,7 @@ import { groupDropId } from './groupDrop';
 import type { PlanRollupStats } from './BuildPlanList';
 import { ProfitCell, VerdictTag } from './BuildPlanCells';
 import { DROP_INTO_CLASS } from './buildPlanDnd';
-import { RenameField } from './BuildPlanRow';
+import { RenameField, CheckboxSpacer } from './BuildPlanRow';
 
 export function GroupHeader({
   group,
@@ -42,7 +42,7 @@ export function GroupHeader({
   active: boolean;
   dropActive: boolean;
   compareMode: boolean;
-  membersSelected: 'all' | 'some' | 'none';
+  membersSelected: 'all' | 'some' | 'none' | null;
   onToggle: () => void;
   onSelect: () => void;
   onRename: (name: string) => void;
@@ -80,7 +80,8 @@ export function GroupHeader({
         } ${dropActive ? DROP_INTO_CLASS : ''}`}
       >
         <RowTappableContext.Provider value>
-          {compareMode && (
+          {compareMode && membersSelected === null && <CheckboxSpacer />}
+          {compareMode && membersSelected !== null && (
             <label className={touchCheckboxLabelClassName}>
               <Checkbox
                 checked={membersSelected === 'all'}

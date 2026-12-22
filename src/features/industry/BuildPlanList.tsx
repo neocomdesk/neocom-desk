@@ -425,11 +425,13 @@ export function BuildPlanList({
                       dropActive={dropTarget?.groupId === group.id}
                       compareMode={compareMode}
                       membersSelected={
-                        comparable.length > 0 && selectedCount === comparable.length
-                          ? 'all'
-                          : selectedCount > 0
-                            ? 'some'
-                            : 'none'
+                        comparable.length === 0
+                          ? null
+                          : selectedCount === comparable.length
+                            ? 'all'
+                            : selectedCount > 0
+                              ? 'some'
+                              : 'none'
                       }
                       onToggle={() => onToggleGroup(group.id)}
                       onSelect={() => onSelectGroup(group.id)}
