@@ -80,6 +80,7 @@ export const CALLABLE_ACTIONS = {
     'getSrpStatusCallable',
     'fileSrpClaimCallable',
     'reportLossesCallable',
+    'listDetectedLossesCallable',
     'previewSrpDoctrineCheckCallable',
     'getSrpClaimValuesCallable',
     'saveSrpDoctrineCallable',
