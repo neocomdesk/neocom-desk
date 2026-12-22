@@ -246,7 +246,7 @@ export function AppraisalPasteCard({
           <Button
             size="md"
             variant="primary"
-            className="max-sm:flex-1"
+            className="flex-1"
             onClick={() => appraiseFromForm(controller.appraise)}
             loading={loading}
             aria-disabled={!controller.canAppraise || undefined}
