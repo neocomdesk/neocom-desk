@@ -19,8 +19,7 @@ export function PlanetsSection({ systemId, systemName }: { systemId: number; sys
   if (counts.length === 0) return null;
   const triples = systems.data?.[systemId];
   const loading = [systems, radius, pi].some((load) => load.status === 'loading');
-  const rows =
-    triples && radius.data && pi.data ? planetRows(triples, radius.data, pi.data.raw) : [];
+  const rows = triples && radius.data && pi.data ? planetRows(triples, radius.data, pi.data) : [];
   return (
     <InfoSection title={t('placeInfo.planets')}>
       {loading ? (

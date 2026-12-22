@@ -277,6 +277,7 @@ describe('PlaceInfoDialog', () => {
     vi.mocked(loadPiPlanetRadius).mockResolvedValueOnce({ '40000001': 2480 });
     vi.mocked(loadPi).mockResolvedValueOnce({
       raw: [{ typeID: 1, name: 'Base Metals', volume: 0.01, planetTypes: ['barren'] }],
+      planetTypeByTypeId: { '2016': 'barren' },
     } as unknown as Awaited<ReturnType<typeof loadPi>>);
     renderPlace(30000142);
     expect(await screen.findByText('Jita IV')).toBeInTheDocument();
