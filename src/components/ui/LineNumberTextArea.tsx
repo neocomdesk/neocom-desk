@@ -36,9 +36,10 @@ export function LineNumberTextArea({
               <li
                 key={index}
                 data-error={error || undefined}
-                className={
-                  error ? 'bg-danger/20 px-1 font-semibold text-danger' : 'px-1 text-text-dim'
-                }
+                className={cx(
+                  'px-1',
+                  error ? 'bg-danger/20 font-semibold text-danger' : 'text-text-dim'
+                )}
               >
                 {index + 1}
               </li>

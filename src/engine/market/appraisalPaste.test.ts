@@ -437,8 +437,10 @@ describe('flaggedBoxLines', () => {
     ).toEqual(new Set([4]));
   });
 
-  it('marks nothing once the lines have moved', () => {
-    expect(flaggedBoxLines(`Isogen 1\n${submitted}`, submitted, flagged)).toEqual(new Set());
+  it('follows a line that moved', () => {
+    expect(flaggedBoxLines('Tritanium 1\nPyerite 3\nNope 4', submitted, flagged)).toEqual(
+      new Set([3])
+    );
   });
 
   it('marks nothing before a list has been appraised', () => {

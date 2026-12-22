@@ -96,10 +96,10 @@ export function flaggedBoxLines(
   flagged: readonly { lines: readonly number[] }[]
 ): Set<number> {
   if (appraised === undefined) return new Set();
-  const now = draft.split(LINE_BREAK);
   const then = appraised.split(LINE_BREAK);
+  const bad = new Set(flagged.flatMap(({ lines }) => lines).map((line) => then[line - 1]));
   return new Set(
-    flagged.flatMap(({ lines }) => lines).filter((line) => now[line - 1] === then[line - 1])
+    draft.split(LINE_BREAK).flatMap((text, index) => (bad.has(text) ? [index + 1] : []))
   );
 }
 
