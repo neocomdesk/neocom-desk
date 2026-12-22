@@ -16709,6 +16709,12 @@
     "noOrdersInRegion": "Нет ордеров в регионе {{regionName}}",
     "selectPromptTitle": "Выберите предмет",
     "selectPromptHint": "Найдите его или просмотрите дерево, чтобы увидеть актуальную книгу ордеров.",
+    "recent": {
+      "title": "Недавно просмотренные",
+      "clear": "Очистить недавние",
+      "showAll": "Показать все",
+      "showFewer": "Свернуть"
+    },
     "backToFinder": "Назад",
     "loadFailedTitle": "Не удалось загрузить каталог рынка",
     "loadFailedHint": "Нажмите «Обновить», чтобы повторить.",
@@ -16836,7 +16842,7 @@
     "itemTabsLabel": "Вид предмета",
     "sections": {
       "browser": "Рынок",
-      "openOrders": "Открытые",
+      "openOrders": "Ордера",
       "stock": "Запасы",
       "history": "История",
       "transactions": "Транзакции",

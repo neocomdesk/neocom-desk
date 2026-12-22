@@ -15061,6 +15061,12 @@
     "noOrdersInRegion": "Keine Aufträge in {{regionName}}",
     "selectPromptTitle": "Gegenstand auswählen",
     "selectPromptHint": "Suchen oder durchsuchen Sie den Baum, um das Live-Orderbuch zu sehen.",
+    "recent": {
+      "title": "Zuletzt angesehen",
+      "clear": "Zuletzt angesehene löschen",
+      "showAll": "Alle anzeigen",
+      "showFewer": "Weniger anzeigen"
+    },
     "backToFinder": "Zurück",
     "loadFailedTitle": "Der Marktkatalog konnte nicht geladen werden",
     "loadFailedHint": "Drücken Sie „Aktualisieren“, um es erneut zu versuchen.",
@@ -15182,7 +15188,7 @@
     "itemTabsLabel": "Gegenstandsansicht",
     "sections": {
       "browser": "Markt",
-      "openOrders": "Offen",
+      "openOrders": "Aufträge",
       "stock": "Bestand",
       "history": "Verlauf",
       "transactions": "Transaktionen",

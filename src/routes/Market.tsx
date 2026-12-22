@@ -82,6 +82,7 @@ import {
 import { useSharedAppraisalSeed } from '@/features/market/sharedAppraisalSeed';
 import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
 import { useMarketCatalogue } from '@/features/market/useMarketCatalogue';
+import { RecentItemsList } from '@/features/market/RecentItemsList';
 import { useMarketBrowser, type MarketItemTab } from '@/features/market/useMarketBrowser';
 import { BrowserFilterBar, OrderBookScopeBar } from '@/features/market/OrderBookScopeBar';
 import {
@@ -225,7 +226,13 @@ export function Market() {
     setItemTab,
     compareRegionIds,
     setCompareRegionIds,
-  } = useMarketBrowser({ groups, types, marketRegions, groupsById });
+  } = useMarketBrowser({
+    groups,
+    types,
+    marketRegions,
+    groupsById,
+    recordViews: tab === 'browser',
+  });
 
   let browserStatus: string | null = null;
   if (filterResult) {
@@ -262,7 +269,10 @@ export function Market() {
     const treeButton = finderPanelRef.current?.querySelector<HTMLElement>(
       `[data-tree-item-id="${wantedTypeId}"]`
     );
-    if (treeButton) treeButton.focus();
+    const target =
+      treeButton ??
+      finderPanelRef.current?.querySelector<HTMLElement>(`[data-recent-item-id="${wantedTypeId}"]`);
+    if (target) target.focus();
     else searchInputRef.current?.focus();
   }, [selectedTypeId]);
 
@@ -663,6 +673,16 @@ export function Market() {
 
                 <LiveStatus>{browserStatus}</LiveStatus>
 
+                {!isDesktop && query === '' && (
+                  <RecentItemsList
+                    collapsible
+                    types={types}
+                    onSelect={handleSelectItem}
+                    onCleared={() => searchInputRef.current?.focus()}
+                    className="mt-3 shrink-0 border-t border-line pt-2"
+                  />
+                )}
+
                 {query.trim().length > 0 && query.trim().length < MARKET_TREE_MIN_QUERY_LENGTH && (
                   <p className="shrink-0 pt-2 text-[0.6875rem] text-text-dim uppercase">
                     {t('market.searchTooShort', { min: MARKET_TREE_MIN_QUERY_LENGTH })}
@@ -833,11 +853,21 @@ export function Market() {
                 leading={itemPanelLeading}
               >
                 {selectedTypeId === null ? (
-                  <EmptyState
-                    title={t('market.selectPromptTitle')}
-                    hint={t('market.selectPromptHint')}
-                    className="px-3 py-8"
-                  />
+                  <>
+                    <EmptyState
+                      title={t('market.selectPromptTitle')}
+                      hint={t('market.selectPromptHint')}
+                      className="px-3 py-8"
+                    />
+                    {isDesktop && (
+                      <RecentItemsList
+                        types={types}
+                        onSelect={handleSelectItem}
+                        onCleared={() => searchInputRef.current?.focus()}
+                        className="mx-auto max-w-sm px-3 pb-8"
+                      />
+                    )}
+                  </>
                 ) : (
                   <div className="space-y-3 px-3 pt-2 pb-3">
                     <ItemSkillsDisclosure
