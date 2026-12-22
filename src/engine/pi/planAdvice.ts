@@ -43,7 +43,7 @@ export type QuickWinDetail =
       headsToAdd: number | null;
       resourceTypeId: number | null;
     }
-  | { kind: 'storage'; hoursToFull: number; haulHours: number }
+  | { kind: 'storage'; hoursToFull: number; haulHours: number; forecast?: boolean }
   | { kind: 'spare-room'; what: 'extractors'; extraEcus: number; resourceTypeId: number }
   | {
       kind: 'spare-room';

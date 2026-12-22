@@ -11711,7 +11711,8 @@
         "extractors_other": "{{planet}} 还有空间再放 {{count}} 个 {{item}} 提取器。",
         "factories_other": "{{planet}} 还有空间再放 {{count}} 个制造 {{item}} 的工厂。",
         "factoriesFrom": "它使用来自 {{planets}} 的富余产出。",
-        "factoriesRemoveFirst": "请先移除它闲置的工厂以腾出空间。"
+        "factoriesRemoveFirst": "请先移除它闲置的工厂以腾出空间。",
+        "storageForecast_other": "预测：{{planet}} 的发射台将在 {{hours}} 小时后装满，早于你每 {{count}} 天一次的运输。请提前运输或增加仓储设施。"
       },
       "rebuildTitle": "要更改的内容",
       "rebuildTitleThen": "然后，如果你想赚得更多：重建",
@@ -12203,7 +12204,8 @@
       "idleWithHeads_other": "{{count}} 个工厂没有输入。请移除它们，并增加 {{heads}} 个提取钻头来供给其余工厂。",
       "storage": "发射台将在 {{in}}后装满，早于你的运输。请立即运输或增加一个仓储设施。",
       "roomExtractors_other": "再放 {{count}} 个提取器。",
-      "roomFactories_other": "再放 {{count}} 个制造 {{product}} 的工厂。"
+      "roomFactories_other": "再放 {{count}} 个制造 {{product}} 的工厂。",
+      "storageForecast": "预测：发射台将在 {{in}} 后装满，早于您的运输时间。请立即运走或增建仓库。"
     },
     "fixVerb": {
       "restart": "重启",
@@ -12272,6 +12274,24 @@
         "body": "闲置的工厂，以及指挥中心里剩余的空间。",
         "term": "指挥中心"
       }
+    },
+    "forecast": {
+      "intro": "根据您 {{age}} 前最后一次打开殖民地时的状态预测。仅当此后没有移动任何物品时成立。",
+      "quietUntilStop": "采集器停止前（{{left}}）不会装满，也不会断料。",
+      "quietStopped": "采集器停止前没有装满，也没有断料。",
+      "quiet": "未来 14 天内不会装满，也不会断料。",
+      "fullIn": "{{left}} 后装满",
+      "fullNow": "已装满",
+      "dryIn": "{{left}} 后断料",
+      "dryNow": "已断料",
+      "outOf": "缺少 {{input}}",
+      "fedUntilStop": "采集器停止前原料充足",
+      "fed": "未来 14 天原料充足",
+      "rowNote": "预测，{{age}} 前打开",
+      "noFill": "不会装满",
+      "help": "根据您最后一次打开殖民地时的状态，预测发射台或仓库何时装满，并与 {{hours}} 小时的运输周期比较。仅当此后没有移动任何物品时成立。",
+      "factories_one": "{{count}} 座工厂：{{product}}",
+      "factories_other": "{{count}} 座工厂：{{product}}"
     }
   },
   "piShared": {

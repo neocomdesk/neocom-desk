@@ -11711,7 +11711,8 @@
         "extractors_other": "{{planet}}には、{{item}}用の抽出機をあと{{count}}基置く余地があります。",
         "factories_other": "{{planet}}には、{{item}}を作る工場をあと{{count}}基置く余地があります。",
         "factoriesFrom": "{{planets}}の余剰を使用します。",
-        "factoriesRemoveFirst": "先に、使われていない工場を撤去して空きを作ってください。"
+        "factoriesRemoveFirst": "先に、使われていない工場を撤去して空きを作ってください。",
+        "storageForecast_other": "予測：{{planet}}のランチパッドは{{hours}}時間後に満杯になり、{{count}}日ごとの輸送の前に埋まります。輸送を早めるか、貯蔵ユニットを追加してください。"
       },
       "rebuildTitle": "変更内容",
       "rebuildTitleThen": "さらに稼ぎたい場合は、作り直し:",
@@ -12203,7 +12204,8 @@
       "idleWithHeads_other": "入力のない工場が{{count}}基あります。撤去して、残りに供給するため抽出機ヘッドを{{heads}}個追加してください。",
       "storage": "輸送の前に、{{in}}後にランチパッドが満杯になります。今すぐ輸送するか、貯蔵ユニットを追加してください。",
       "roomExtractors_other": "抽出機をあと{{count}}基。",
-      "roomFactories_other": "{{product}}を作る工場をあと{{count}}基。"
+      "roomFactories_other": "{{product}}を作る工場をあと{{count}}基。",
+      "storageForecast": "予測：回収前に、{{in}}でローンチパッドが満杯になります。今すぐ回収するか、貯蔵庫を追加してください。"
     },
     "fixVerb": {
       "restart": "再起動",
@@ -12272,6 +12274,24 @@
         "body": "待機中の工場と、コマンドセンターの空き。",
         "term": "コマンドセンター"
       }
+    },
+    "forecast": {
+      "intro": "{{age}}前にコロニーを最後に開いた時点からの予測です。それ以降に何も移動していない場合にのみ有効です。",
+      "quietUntilStop": "抽出機が停止するまで（{{left}}）、満杯も原料切れも起きません。",
+      "quietStopped": "抽出機が停止するまで、満杯も原料切れも起きませんでした。",
+      "quiet": "今後14日間、満杯も原料切れも起きません。",
+      "fullIn": "{{left}}で満杯",
+      "fullNow": "満杯",
+      "dryIn": "{{left}}で原料切れ",
+      "dryNow": "原料切れ",
+      "outOf": "{{input}}が不足",
+      "fedUntilStop": "抽出機の停止まで供給あり",
+      "fed": "今後14日間は供給あり",
+      "rowNote": "予測（{{age}}前に開いた状態）",
+      "noFill": "満杯なし",
+      "help": "最後にコロニーを開いた時点から、ローンチパッドまたは貯蔵庫が満杯になる時間を予測し、{{hours}}時間の回収間隔と比較します。それ以降に何も移動していない場合にのみ有効です。",
+      "factories_one": "工場{{count}}基：{{product}}",
+      "factories_other": "工場{{count}}基：{{product}}"
     }
   },
   "piShared": {

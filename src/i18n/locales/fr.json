@@ -13071,7 +13071,10 @@
         "factories_many": "{{planet}} a de la place pour {{count}} usines de plus fabriquant {{item}}.",
         "factories_other": "{{planet}} a de la place pour {{count}} usines de plus fabriquant {{item}}.",
         "factoriesFrom": "Elle utilise le surplus de {{planets}}.",
-        "factoriesRemoveFirst": "Retirez d'abord ses usines inactives pour faire de la place."
+        "factoriesRemoveFirst": "Retirez d'abord ses usines inactives pour faire de la place.",
+        "storageForecast_one": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport quotidien. Transportez plus tôt ou ajoutez une installation de stockage.",
+        "storageForecast_many": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage.",
+        "storageForecast_other": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage."
       },
       "rebuildTitle": "Ce qu'il faut changer",
       "rebuildTitleThen": "Ensuite, si vous en voulez plus : reconstruisez",
@@ -13651,7 +13654,8 @@
       "roomExtractors_other": "{{count}} extracteurs de plus.",
       "roomFactories_one": "{{count}} usine de plus fabriquant {{product}}.",
       "roomFactories_many": "{{count}} usines de plus fabriquant {{product}}.",
-      "roomFactories_other": "{{count}} usines de plus fabriquant {{product}}."
+      "roomFactories_other": "{{count}} usines de plus fabriquant {{product}}.",
+      "storageForecast": "Prévision : la rampe de lancement sera pleine dans {{in}}, avant votre collecte. Collectez maintenant ou ajoutez un stockage."
     },
     "fixVerb": {
       "restart": "Redémarrer",
@@ -13728,6 +13732,24 @@
         "body": "Usines inactives et place libre dans votre centre de commandement.",
         "term": "le centre de commandement"
       }
+    },
+    "forecast": {
+      "intro": "Prévision à partir de la colonie telle que vous l'avez ouverte en dernier, il y a {{age}}. Elle ne vaut que si rien n'a été déplacé depuis.",
+      "quietUntilStop": "Rien ne se remplit ni ne s'épuise avant l'arrêt des extracteurs ({{left}}).",
+      "quietStopped": "Rien ne s'est rempli ni épuisé avant l'arrêt des extracteurs.",
+      "quiet": "Rien ne se remplit ni ne s'épuise dans les 14 prochains jours.",
+      "fullIn": "Plein dans {{left}}",
+      "fullNow": "Plein",
+      "dryIn": "À sec dans {{left}}",
+      "dryNow": "À sec",
+      "outOf": "manque de {{input}}",
+      "fedUntilStop": "Alimentées jusqu'à l'arrêt des extracteurs",
+      "fed": "Alimentées pour les 14 prochains jours",
+      "rowNote": "prévision, ouverte il y a {{age}}",
+      "noFill": "Pas plein",
+      "help": "Prévision du remplissage de la rampe ou du stockage, depuis votre dernière ouverture de la colonie, comparée à votre collecte toutes les {{hours}} h. Elle ne vaut que si rien n'a été déplacé depuis.",
+      "factories_one": "{{count}} usine : {{product}}",
+      "factories_other": "{{count}} usines : {{product}}"
     }
   },
   "piShared": {

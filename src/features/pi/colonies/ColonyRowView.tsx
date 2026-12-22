@@ -359,20 +359,31 @@ export const ColonyRowView = memo(function ColonyRowView(props: ColonyRowViewPro
   })();
   const extractorTone = stopped ? 'danger' : row.status === 'expiring' ? 'warning' : 'success';
 
-  const storageRight = storage.extractionStopped
-    ? t('piColonies.notFilling')
-    : storage.hoursToFull === null
-      ? t('piColonies.unknown')
-      : storage.hoursToFull >= 336
-        ? t('piColonies.overTwoWeeks')
-        : hoursLabel(storage.hoursToFull);
-  const storageNote = storage.extractionStopped
-    ? t('piColonies.storageStopped')
-    : storage.hoursToFull === null
-      ? t('piColonies.storageUnknown')
-      : storage.fillsBeforeHaul
-        ? t('piColonies.stalls', { span: hoursLabel(storage.stallHours) })
-        : t('piColonies.afterHaul', { haul: props.haulLabel });
+  const forecastNote = storage.forecast
+    ? t('piColonies.forecast.rowNote', {
+        age: hoursLabel((nowMs - storage.forecast.snapshotMs) / HOUR_MS),
+      })
+    : null;
+  const forecastFills = storage.forecast !== null && storage.hoursToFull !== null;
+  const storageRight =
+    storage.extractionStopped && !forecastFills
+      ? t('piColonies.notFilling')
+      : storage.hoursToFull === null
+        ? t(storage.forecast ? 'piColonies.forecast.noFill' : 'piColonies.unknown')
+        : storage.hoursToFull >= 336
+          ? t('piColonies.overTwoWeeks')
+          : hoursLabel(storage.hoursToFull);
+  const fillNote =
+    storage.extractionStopped && !forecastFills
+      ? t('piColonies.storageStopped')
+      : storage.hoursToFull === null
+        ? storage.forecast
+          ? null
+          : t('piColonies.storageUnknown')
+        : storage.fillsBeforeHaul
+          ? t('piColonies.stalls', { span: hoursLabel(storage.stallHours) })
+          : t('piColonies.afterHaul', { haul: props.haulLabel });
+  const storageNote = [fillNote, forecastNote].filter(Boolean).join(' · ');
   const storageFraction =
     storage.fillsBeforeHaul && storage.hoursToFull !== null
       ? Math.max(0, storage.hoursToFull) / storage.haulHours
@@ -548,7 +559,10 @@ export const ColonyRowView = memo(function ColonyRowView(props: ColonyRowViewPro
                 <ColumnLabel
                   inRow
                   label={t('piColonies.storageFull')}
-                  help={t('piColonies.help.storage', { hours: Math.round(storage.haulHours) })}
+                  help={t(
+                    storage.forecast ? 'piColonies.forecast.help' : 'piColonies.help.storage',
+                    { hours: Math.round(storage.haulHours) }
+                  )}
                 />
                 <span
                   className={`text-xs font-semibold tabular-nums ${storage.fillsBeforeHaul ? (storage.hoursToFull !== null && storage.hoursToFull < 24 ? 'text-danger' : 'text-warning') : 'text-text'}`}
@@ -566,7 +580,7 @@ export const ColonyRowView = memo(function ColonyRowView(props: ColonyRowViewPro
                 />
               )}
               <p
-                className={`text-[0.6875rem] ${storage.fillsBeforeHaul ? 'text-warning' : 'text-text-dim max-lg:sr-only'}`}
+                className={`text-[0.6875rem] ${storage.fillsBeforeHaul ? 'text-warning' : forecastNote ? 'text-text-dim' : 'text-text-dim max-lg:sr-only'}`}
               >
                 {storageNote}
               </p>
