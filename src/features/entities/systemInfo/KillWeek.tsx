@@ -1,23 +1,26 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IconButton, NativeSelect } from '@/components/ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
 import * as Icon from '@/components/ui/icons';
 import {
+  busiestHour,
   DAY_HOURS,
   hourShift,
   hoursInRange,
-  peakHour,
-  rotateHours,
+  rotateWeek,
   shareInHours,
   wrapHour,
   type PlayHours,
 } from '@/engine/activityHours';
 import { sum } from '@/engine/math';
+import { HOUR_MS } from '@/lib/age';
+import { weekdayLabels } from '@/lib/calendarGrid';
+import { cx } from '@/lib/cx';
 import { useTimeFormat, timeZoneFor } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
 import { useNow } from '@/lib/useNow';
-import { BarChart } from './BarChart';
+import { InfoSection } from './InfoSection';
 import { usePlayHours } from './playHours';
 
 function clock(hour: number, minute: number, timeZone: 'UTC' | undefined): string {
@@ -97,7 +100,17 @@ function PlayHoursEditor({
   );
 }
 
-export function ActivityByHour({ hourOfDay }: { hourOfDay: readonly number[] }) {
+const WEEK_GRID = 'grid grid-cols-[auto_repeat(24,minmax(0,1fr))] gap-0.5';
+const AXIS_HOURS = [0, 6, 12, 18];
+const LEGEND_SHARES = [0.1, 0.4, 0.7, 1];
+const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
+
+function heat(share: number): string {
+  if (share === 0) return 'var(--color-panel-2)';
+  return `color-mix(in oklab, var(--color-danger) ${Math.round(12 + share * 88)}%, var(--color-panel-2))`;
+}
+
+export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[])[] }) {
   const { t } = useTranslation();
   const now = useNow();
   const format = useTimeFormat((state) => state.value);
@@ -107,55 +120,87 @@ export function ActivityByHour({ hourOfDay }: { hourOfDay: readonly number[] }) 
 
   const localOffset = -new Date(now).getTimezoneOffset();
   const offset = format === 'eve' ? 0 : localOffset;
-  const { counts, startMinute } = rotateHours(hourOfDay, offset);
+  const startMinute = offset - hourShift(offset) * 60;
+  const week = rotateWeek(weekHours, offset);
+  const hourTotals = HOURS.map((hour) => sum(week.map((day) => day[hour]!)));
+  const total = sum(hourTotals);
+  const busiest = busiestHour(week);
+  const here = new Date(now + hourShift(offset) * HOUR_MS);
+  const dayNames = weekdayLabels();
   const binOf = (localHour: number) =>
     wrapHour(localHour - hourShift(localOffset) + hourShift(offset));
   const label = (bin: number) => clock(bin, startMinute, timeZone);
-  const total = sum(counts);
-  const marked =
-    playHours && total > 0
-      ? hoursInRange({ start: binOf(playHours.start), end: binOf(playHours.end) })
-      : undefined;
+  const marked = playHours
+    ? hoursInRange({ start: binOf(playHours.start), end: binOf(playHours.end) })
+    : null;
   const clockName = t(
     format === 'eve' ? 'placeInfo.system.clockEve' : 'placeInfo.system.clockLocal'
   );
-  const share = marked ? shareInHours(counts, marked) : null;
+  const share = marked && total > 0 ? shareInHours(hourTotals, marked).share : null;
   const range = playHours
     ? t('placeInfo.system.playHoursRange', {
         start: label(binOf(playHours.start)),
         end: label(binOf(playHours.end)),
       })
     : '';
+  const busiestText =
+    busiest &&
+    t('placeInfo.system.busiest', {
+      day: dayNames[MONDAY_FIRST.indexOf(busiest.day)],
+      time: label(busiest.hour),
+    });
   const chartLabel = t('placeInfo.system.hourOfDayLabel', { count: total, clock: clockName });
+  const described =
+    share === null
+      ? chartLabel
+      : t('placeInfo.system.hourOfDayLabelShare', { label: chartLabel, share, range });
 
   return (
-    <div>
+    <InfoSection title={t('placeInfo.system.pattern')} meta={busiestText}>
       <p className="mb-1.5 text-[0.6875rem] text-text-dim">
         {t('placeInfo.system.hourOfDayTitle', { clock: clockName })}
       </p>
-      <BarChart
-        counts={counts}
-        label={
-          share && total > 0
-            ? t('placeInfo.system.hourOfDayLabelShare', {
-                label: chartLabel,
-                share: share.share,
-                range,
-              })
-            : chartLabel
-        }
-        startLabel={label(0)}
-        endLabel={label(DAY_HOURS - 1)}
-        current={wrapHour(new Date(now).getUTCHours() + hourShift(offset))}
-        marked={marked}
-      />
-      <div className="mt-2 space-y-1 text-xs text-text-dim">
-        {total === 0 && <p>{t('placeInfo.system.noKills')}</p>}
+      <div
+        role="img"
+        aria-label={[described, busiestText].filter(Boolean).join(' ')}
+        className={cx(WEEK_GRID, 'text-[0.6875rem] text-text-dim')}
+      >
+        {MONDAY_FIRST.map((day, row) => (
+          <Fragment key={day}>
+            <span className="flex items-center pr-1 leading-none">{dayNames[row]}</span>
+            {HOURS.map((hour) => (
+              <i
+                key={hour}
+                className={cx(
+                  'block h-4 rounded-[0.125rem] md:h-5',
+                  day === here.getUTCDay() && hour === here.getUTCHours() && 'ring-2 ring-accent'
+                )}
+                style={{ backgroundColor: heat(busiest ? week[day]![hour]! / busiest.count : 0) }}
+              />
+            ))}
+          </Fragment>
+        ))}
+        <span />
+        {HOURS.map((hour) => (
+          <i key={hour} className={cx('block h-0.5', marked?.has(hour) && 'bg-accent')} />
+        ))}
+        <span />
+        {AXIS_HOURS.map((hour) => (
+          <span key={hour} className="col-span-6 whitespace-nowrap leading-none">
+            {label(hour)}
+          </span>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-text-dim">
+        {total === 0 && <p className="w-full">{t('placeInfo.system.noKills')}</p>}
         <p className="flex flex-wrap items-center gap-x-1.5">
           <span>{t('placeInfo.system.playHours')}</span>
           <span className={playHours ? 'text-text' : undefined}>
             {playHours ? range : t('placeInfo.system.playHoursNotSet')}
           </span>
+          {share !== null && (
+            <span className="text-text">{t('placeInfo.system.playHoursShare', { share })}</span>
+          )}
           <Popover open={editing} onOpenChange={setEditing}>
             <PopoverTrigger asChild>
               <IconButton
@@ -182,15 +227,18 @@ export function ActivityByHour({ hourOfDay }: { hourOfDay: readonly number[] }) 
             </PopoverContent>
           </Popover>
         </p>
-        {share && total > 0 && (
-          <p className="text-text">
-            {t('placeInfo.system.playHoursShare', {
-              share: share.share,
-              peak: label(peakHour(counts)),
-            })}
-          </p>
-        )}
+        <span className="flex items-center gap-1" aria-hidden="true">
+          {t('placeInfo.system.fewerKills')}
+          {LEGEND_SHARES.map((step) => (
+            <i
+              key={step}
+              className="size-2.5 rounded-[0.125rem]"
+              style={{ backgroundColor: heat(step) }}
+            />
+          ))}
+          {t('placeInfo.system.moreKills')}
+        </span>
       </div>
-    </div>
+    </InfoSection>
   );
 }
