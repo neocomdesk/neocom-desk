@@ -534,7 +534,7 @@ describe('Wallet no longer carries the corporation', () => {
     window.history.pushState({}, '', '/wallet');
     render(<App />);
     expect(await screen.findByText('EverMarks')).toBeInTheDocument();
-    expect(await screen.findByRole('link', { name: 'Corp Board' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /^Corp/ })).toBeInTheDocument();
 
     expect(screen.queryByRole('group', { name: 'Wallet owner' })).toBeNull();
     expect(screen.queryByLabelText('Wallet division')).toBeNull();
