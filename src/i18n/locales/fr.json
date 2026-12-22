@@ -3699,6 +3699,7 @@
       "title": "Nouveau plan certifié",
       "pickLabel": "Plans certifiés",
       "intro": "Ce sont les plans de carrière de CCP, tirés de Plans de compétences › Plans certifiés dans le jeu. Le nouveau plan garde l'ordre et les jalons de CCP, moins les niveaux que vous avez déjà entraînés.",
+      "introVisitor": "Ce sont les plans de carrière de CCP, tirés de Plans de compétences › Plans certifiés dans le jeu. Le nouveau plan garde l'ordre, les jalons et tous les niveaux de CCP.",
       "careerPaths": "Voie de carrière",
       "career": {
         "4": "Explorateur",
@@ -16476,7 +16477,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "Connectez un personnage pour soustraire ce qu'il possède.",
       "janiceNeedsText": "Collez une liste pour l'ouvrir dans Janice",
       "copyBusy": "Une autre copie est encore en cours",
       "copyNothing": "Rien à copier",
@@ -16597,7 +16597,8 @@
         "popup-blocked": "Votre navigateur a bloqué le nouvel onglet. Autorisez les pop-ups pour ce site et réessayez."
       },
       "pasteLabel": "Objets d'un inventaire, d'un multibuy ou d'un fitting",
-      "pastePlaceholder": "Tritanium\t124,500\nDamage Control II\t3\nNocxium 220",
+      "pastePlaceholder": "Appuyez sur {{key}} pour coller vos objets ici",
+      "pastePlaceholder_touch": "Appuyez longuement ici, puis touchez Coller",
       "linesLabel": "Lignes",
       "pasteFolded_one": "{{count}} ligne · Modifier la liste",
       "pasteFolded_many": "{{count}} lignes · Modifier la liste",
@@ -16838,7 +16839,8 @@
       "spread": "Écart",
       "items": "Objets",
       "emptyTitle": "Rien d'évalué pour l'instant",
-      "emptyHint": "Collez une pile d'objets pour les évaluer au hub commercial de votre choix. Un objet par ligne, avec une quantité facultative. Un fitting de vaisseau collé évalue ensemble sa coque, ses modules et ses munitions chargées. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application.",
+      "emptyHint": "Collez une pile d'objets pour les évaluer au hub commercial de votre choix. Un objet par ligne, avec une quantité facultative. Un fitting de vaisseau collé évalue ensemble sa coque, ses modules et ses munitions chargées.",
+      "emptyHintAnywhere": "Vous pouvez aussi appuyer sur {{key}} n'importe où dans l'application.",
       "noMatchesTitle": "Aucun objet reconnu",
       "noMatchesHint": "Aucune de ces lignes ne nomme un objet commercialisé sur le marché. Vérifiez l'orthographe par rapport au nom de l'objet en jeu.",
       "unmatched_one": "{{count}} ligne sans correspondance",
@@ -17645,7 +17647,6 @@
     "discordHint": "Cela continue ? Demandez sur Discord"
   },
   "publicPaste": {
-    "needsLogin": "Ce type de collage nécessite une connexion. Connectez-vous pour l'utiliser.",
     "unreadable": "Impossible de lire ce collage. Essayez un fitting EFT ou une liste d'objets avec des quantités."
   },
   "publicScan": {

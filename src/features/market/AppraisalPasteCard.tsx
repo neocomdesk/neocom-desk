@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Panel, StatChip, TextArea, Tooltip } from '@/components/ui';
+import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
+import { useTouchContext } from '@/lib/useMediaQuery';
 import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
 import { formatVolume } from './format';
 import { AppraisalBasisControls, type AppraisalBasisControlsProps } from './AppraisalBasisControls';
@@ -23,6 +25,7 @@ export function AppraisalPasteCard({
 }: AppraisalPasteCardProps) {
   const { t } = useTranslation();
   const { text, setText, loading } = controller;
+  const touchContext = useTouchContext();
   return (
     <Panel title={t('market.appraisal.pasteTitle')} actions={actions}>
       <div className="flex flex-col gap-2">
@@ -46,7 +49,10 @@ export function AppraisalPasteCard({
           }}
           rows={pasteBoxRows(text)}
           spellCheck={false}
-          placeholder={t('market.appraisal.pastePlaceholder')}
+          placeholder={t('market.appraisal.pastePlaceholder', {
+            context: touchContext,
+            key: pasteDisplayKey(isApplePlatform()),
+          })}
           mono
           className="text-[0.6875rem]"
         />
@@ -57,7 +63,7 @@ export function AppraisalPasteCard({
           <Button
             size="md"
             variant="primary"
-            className="max-sm:w-full"
+            className="flex-1"
             onClick={() => appraiseFromForm(controller.appraise)}
             loading={loading}
             aria-disabled={!controller.canAppraise || undefined}

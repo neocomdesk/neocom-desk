@@ -70,7 +70,7 @@ export function AppraisalFittingsCard({
             size="md"
             variant={current ? 'ghost' : 'primary'}
             aria-describedby={needsHull ? reasonId : undefined}
-            className="max-sm:flex-1"
+            className="flex-1"
             onClick={() => {
               if (canAppraise) onAppraise();
             }}

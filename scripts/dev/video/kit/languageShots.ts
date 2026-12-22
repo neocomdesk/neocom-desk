@@ -19,10 +19,14 @@ export async function switchLanguage(page: Page, code: LanguageCode): Promise<vo
 export async function shootAllLanguages(
   page: Page,
   pathPrefix: string,
-  { fullPage, target }: { fullPage?: boolean; target?: Locator } = {}
+  {
+    languages = LANGUAGES.map((l) => l.code),
+    fullPage,
+    target,
+  }: { languages?: LanguageCode[]; fullPage?: boolean; target?: Locator } = {}
 ): Promise<void> {
   const overflowing: LanguageCode[] = [];
-  for (const { code } of LANGUAGES) {
+  for (const code of languages) {
     await switchLanguage(page, code);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);

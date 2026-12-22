@@ -354,7 +354,7 @@ export function PlanEditor({
           container={headerActionsContainer}
           imports={imports}
           exporter={exporter}
-          canImport={!visitor}
+          canImportQueue={!visitor}
         />
       )}
 

@@ -24,6 +24,7 @@ import { fakeItemActions, FakeItemActions } from './__fixtures__/itemActions';
 import type { AppraisalController } from './useAppraisal';
 import type { AppraisalOutcome, HubComparisonRow } from './appraisalData';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/app/syncStatus', async (importOriginal) => ({
@@ -1783,20 +1784,22 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
     expect(written).toEqual(['Civilian Gatling Railgun\t4']);
   });
 
-  it('disables Minus owned with a grant note without the assets permission', async () => {
+  it('hides the owned stock controls without the assets permission', async () => {
     useActiveCharacter.setState({ activeCharacterId: 1, hydrated: true });
     await seedGrant(1, []);
     renderPanel({
       controller: controller({ result: LIST_OUTCOME }),
       ownedControlsRequested: true,
     });
-    expect(await screen.findByText('This character: grant Assets')).toBeInTheDocument();
-    expect(screen.getByText('Owned stock needs the Assets permission')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Grant in EVE' })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: 'Minus what I own at' })).toHaveAttribute(
-      'aria-disabled',
-      'true'
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('checkbox', { name: 'Minus what I own at' })
+      ).not.toBeInTheDocument()
     );
+    expect(
+      screen.queryByRole('checkbox', { name: 'Include items on ships' })
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Grant in EVE' })).not.toBeInTheDocument();
   });
 
   it('shows Need with owned beneath, dims covered lines, and copies net quantities', async () => {
@@ -1982,5 +1985,21 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
     expect(within(list).getAllByText('Prices unavailable right now')).toHaveLength(
       COMPARED_HUBS.length
     );
+  });
+});
+
+describe('AppraisalPanel — first paste (issue #7688)', () => {
+  const box = () => screen.getByLabelText(/Items from inventory/);
+
+  it('gives keyboard users the shortcut', () => {
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press Ctrl V to paste your items here');
+    expect(screen.getByText('You can also press Ctrl V anywhere in the app.')).toBeInTheDocument();
+  });
+
+  it('tells a touch user to press and hold', () => {
+    stubViewport((query) => query === COARSE_POINTER_QUERY);
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press and hold here, then tap Paste');
   });
 });

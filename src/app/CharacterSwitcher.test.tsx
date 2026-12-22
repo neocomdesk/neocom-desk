@@ -6,6 +6,7 @@ import '@/i18n';
 import { db } from '@/db';
 import { SCOPE_GROUPS } from '@/esi/registry';
 import { scopesForGroup } from '@/esi/scopes';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { seedCharacter, seedGrant } from '@/test/seed';
 import { CharacterSwitcher } from './CharacterSwitcher';
@@ -119,5 +120,52 @@ describe('CharacterSwitcher', () => {
     );
     await waitFor(() => expect(db.characters.count()).resolves.toBe(1));
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('has no search box for a small account', async () => {
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    await screen.findByRole('dialog');
+    expect(screen.queryByRole('searchbox')).toBeNull();
+  });
+
+  it('filters a large account by name and picks the first match on Enter', async () => {
+    await seed(4, 'Niko', 1);
+    await seed(5, 'Orla', 1);
+    await seed(6, 'Zed Runner', 1);
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    const box = await screen.findByRole('searchbox', { name: 'Search Characters' });
+    expect(box).toHaveFocus();
+    await userEvent.type(box, '{Enter}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await userEvent.type(box, 'qqq');
+    expect(screen.getAllByText('No Characters match.').length).toBeGreaterThan(0);
+    await userEvent.clear(box);
+    await userEvent.type(box, 'RUNN');
+    expect(screen.queryByRole('button', { name: 'Aria' })).toBeNull();
+    await userEvent.type(box, '{Enter}');
+    await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(6));
+    await userEvent.click(screen.getByRole('button', { name: 'Characters' }));
+    expect(await screen.findByRole('searchbox')).toHaveValue('');
+  });
+
+  it('leaves the search box unfocused on a touch screen, so no keyboard opens', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query === COARSE_POINTER_QUERY,
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList
+    );
+    await seed(4, 'Niko', 1);
+    await seed(5, 'Orla', 1);
+    await seed(6, 'Zed Runner', 1);
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    expect(await screen.findByRole('searchbox')).not.toHaveFocus();
+    vi.restoreAllMocks();
   });
 });

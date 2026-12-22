@@ -3699,6 +3699,7 @@
       "title": "Nuevo plan certificado",
       "pickLabel": "Planes certificados",
       "intro": "Estos son los planes de carrera de CCP, de Planes de habilidades › Planes certificados en el juego. El nuevo plan conserva el orden y los hitos de CCP, menos los niveles que ya has entrenado.",
+      "introVisitor": "Estos son los planes de carrera de CCP, de Planes de habilidades › Planes certificados en el juego. El nuevo plan conserva el orden, los hitos y todos los niveles de CCP.",
       "careerPaths": "Camino profesional",
       "career": {
         "4": "Explorador",
@@ -16476,7 +16477,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "Inicia sesión con un personaje para restar lo que posee.",
       "janiceNeedsText": "Pega una lista para abrirla en Janice",
       "copyBusy": "Otra copia sigue en curso",
       "copyNothing": "Nada que copiar",
@@ -16597,7 +16597,8 @@
         "popup-blocked": "Tu navegador bloqueó la pestaña nueva. Permite las ventanas emergentes en este sitio e inténtalo de nuevo."
       },
       "pasteLabel": "Objetos del inventario, de una multicompra o de un fit",
-      "pastePlaceholder": "Tritanium\t124,500\nDamage Control II\t3\nNocxium 220",
+      "pastePlaceholder": "Pulsa {{key}} para pegar aquí tus objetos",
+      "pastePlaceholder_touch": "Mantén pulsado aquí y toca Pegar",
       "linesLabel": "Líneas",
       "pasteFolded_one": "{{count}} línea · Editar lista",
       "pasteFolded_many": "{{count}} líneas · Editar lista",
@@ -16838,7 +16839,8 @@
       "spread": "Diferencial",
       "items": "Objetos",
       "emptyTitle": "Nada tasado aún",
-      "emptyHint": "Pega un montón de objetos para valorarlos en el centro comercial que elijas. Un objeto por línea, con una cantidad opcional. Un fit de nave pegado valora su casco, módulos y cargas instaladas juntos. También puedes pulsar Ctrl+V en cualquier parte de la app.",
+      "emptyHint": "Pega un montón de objetos para valorarlos en el centro comercial que elijas. Un objeto por línea, con una cantidad opcional. Un fit de nave pegado valora su casco, módulos y cargas instaladas juntos.",
+      "emptyHintAnywhere": "También puedes pulsar {{key}} en cualquier parte de la app.",
       "noMatchesTitle": "No se reconoció ningún objeto",
       "noMatchesHint": "Ninguna de estas líneas nombra un objeto que se comercie en el mercado. Comprueba la ortografía con el nombre del objeto en el juego.",
       "unmatched_one": "{{count}} línea sin coincidencia",
@@ -17645,7 +17647,6 @@
     "discordHint": "¿Sigue pasando? Pregunta en Discord"
   },
   "publicPaste": {
-    "needsLogin": "Este tipo de texto pegado necesita iniciar sesión. Inicia sesión para usarlo.",
     "unreadable": "No se pudo leer este texto. Prueba con un fit EFT o una lista de objetos con cantidades."
   },
   "publicScan": {

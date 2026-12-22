@@ -1,12 +1,11 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { Checkbox, TextInput } from '@/components/ui';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
-import { GrantNote } from '@/app/GrantNote';
 import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
-import { ASSETS_ENDPOINTS, type AppraisalOwnedPref } from './appraisalOwnedPref';
+import type { AppraisalOwnedPref } from './appraisalOwnedPref';
 import { OwnedSystemPicker } from './OwnedSystemPicker';
 import type { OwnedSystem, SystemPick } from './ownedScope';
 import { MAX_PRICE_PERCENT, MIN_PRICE_PERCENT } from './pricePercent';
@@ -45,15 +44,15 @@ export function AppraisalBasisControls({
   ownedReady,
 }: AppraisalBasisControlsProps) {
   const { t } = useTranslation();
-  const ownedReasonId = useId();
   const [ownedControlsLatched, setOwnedControlsLatched] = useState(false);
   const ownedChecked = ownedPref.enabled === true;
   if ((ownedControlsRequested || ownedChecked) && !ownedControlsLatched) {
     setOwnedControlsLatched(true);
   }
-  const ownedControlsShown = ownedControlsLatched || ownedControlsRequested || ownedChecked;
-  const checkboxBlocked = lacksAssets || characterId === null;
-  const needsCharacter = characterId === null && !lacksAssets;
+  const ownedControlsShown =
+    characterId !== null &&
+    !lacksAssets &&
+    (ownedControlsLatched || ownedControlsRequested || ownedChecked);
   return (
     <>
       <div className="flex items-center gap-2">
@@ -87,12 +86,9 @@ export function AppraisalBasisControls({
             <label className={`flex items-center gap-2 text-xs ${tappableRowClassName}`}>
               <Checkbox
                 checked={minusOwned}
-                aria-disabled={checkboxBlocked || undefined}
-                aria-describedby={needsCharacter ? ownedReasonId : undefined}
-                onChange={(event) => {
-                  if (checkboxBlocked) return;
-                  void setOwnedPref({ ...ownedPref, enabled: event.target.checked });
-                }}
+                onChange={(event) =>
+                  void setOwnedPref({ ...ownedPref, enabled: event.target.checked })
+                }
               />
               {t('market.appraisal.minusOwned')}
             </label>
@@ -120,18 +116,6 @@ export function AppraisalBasisControls({
               </p>
             )}
           </div>
-          {needsCharacter && (
-            <p id={ownedReasonId} className="text-[0.6875rem] text-text-dim">
-              {t('market.appraisal.minusOwnedNeedsCharacter')}
-            </p>
-          )}
-          {lacksAssets && (
-            <GrantNote
-              {...(characterId !== null ? { characterId } : {})}
-              endpoints={ASSETS_ENDPOINTS}
-              title={t('market.appraisal.minusOwnedGrantTitle')}
-            />
-          )}
         </div>
       )}
     </>
