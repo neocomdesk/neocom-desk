@@ -17429,7 +17429,7 @@
       "sellsOutPastExpiry": "Dépasse le jour d'expiration de cet ordre",
       "reachedSellLabel": "La région a échangé à votre prix ou plus",
       "reachedBuyLabel": "La région a échangé à votre prix ou moins",
-      "reachedValue": "{{days}} jours sur les 30 derniers",
+      "reachedValue": "sur {{days}} des 30 derniers jours",
       "reachedSellHelp": "Jours où la transaction la plus haute, n'importe où dans la région, a atteint votre prix. Une seule transaction inhabituelle compte. Un jour sans historique ne compte pas. Ce n'est pas votre chance de vendre.",
       "reachedBuyHelp": "Jours où la transaction la plus basse, n'importe où dans la région, a atteint votre prix. Une seule transaction inhabituelle compte. Un jour sans historique ne compte pas. Ce n'est pas votre chance d'être servi.",
       "details": "Détails",
