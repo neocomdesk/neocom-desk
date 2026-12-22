@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { test, expect } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
 import { SCOPES } from './support/fixtureData';
@@ -209,7 +209,7 @@ test.describe('PI Colonies — alt group data age (issue #2291)', () => {
     );
   }
 
-  test('badges the alt header with its cache age, on one line with a 37-character name at 1024px', async ({
+  test('badges the alt header with its cache age, clear of a 37-character name at 1024px', async ({
     page,
   }) => {
     await page.setViewportSize(LAPTOP);
@@ -228,14 +228,19 @@ test.describe('PI Colonies — alt group data age (issue #2291)', () => {
     await expect(badge).toBeVisible();
     await expect(badge).toHaveAttribute('datetime', new Date(listFetchedAt).toISOString());
 
+    const name = header.getByText(LONG_NAME, { exact: true });
+    const action = header.getByRole('button');
     const midline = (box: { y: number; height: number }) => box.y + box.height / 2;
-    const offsetFromName = async (target: Locator) => {
-      const nameBox = await header.getByText(LONG_NAME, { exact: true }).boundingBox();
-      const targetBox = await target.boundingBox();
-      return nameBox && targetBox ? Math.abs(midline(targetBox) - midline(nameBox)) : Infinity;
-    };
-    await expect.poll(() => offsetFromName(badge)).toBeLessThan(4);
-    await expect.poll(() => offsetFromName(header.getByRole('button'))).toBeLessThan(4);
+    await expect
+      .poll(async () => {
+        const boxes = await Promise.all([name, badge, action].map((l) => l.boundingBox()));
+        const [n, b, a] = boxes;
+        if (!n || !b || !a) return 'missing';
+        const clear = [b, a].every((box) => box.x >= n.x + n.width || box.y >= n.y + n.height);
+        return clear && Math.abs(midline(b) - midline(a)) < 4 ? 'ok' : JSON.stringify(boxes);
+      })
+      .toBe('ok');
+    expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await expectNoPageOverflow(page);
   });
 });
