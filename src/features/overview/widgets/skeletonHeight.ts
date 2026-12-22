@@ -49,6 +49,7 @@ const KIND_SHAPES = {
   corpWallet: { linkedRows: true },
   corpAssets: { linkedRows: true },
   corpSrp: { linkedRows: true },
+  corpLosses: { linkedRows: true },
   mail: { overflows: true },
   lp: { chart: 'hbars', hbars: 3, caption: true },
   netWorth: { chart: 'stack', caption: true },

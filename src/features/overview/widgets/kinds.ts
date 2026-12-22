@@ -540,6 +540,14 @@ const SPECS = {
     size: 'M',
     endpoints: [],
   },
+  corpLosses: {
+    corp: 'corpOps',
+    capabilities: ['canManageSrp'],
+    views: NT,
+    view: 'table',
+    size: 'M',
+    endpoints: [],
+  },
 } satisfies Record<string, Spec>;
 
 export type DefinedKindId = keyof typeof SPECS;

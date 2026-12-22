@@ -11,7 +11,11 @@ import type { FixtureRoute } from '@/storybook/fixtureFetch';
 import { SAMPLE_CHARACTERS } from '@/storybook/sampleData';
 import { createSrpFixture, type SrpFixtureRole } from '@/storybook/srpFixture';
 import { srpPublicInfoRoutes } from '@/storybook/srpMemberFixture';
-import { createSrpOfficerFixture, type SrpOfficerScenario } from '@/storybook/srpOfficerFixture';
+import {
+  createSrpOfficerFixture,
+  DETECTED_PILOTS,
+  type SrpOfficerScenario,
+} from '@/storybook/srpOfficerFixture';
 import { CorpSrp } from './CorpSrp';
 
 const ROLES: Record<SrpFixtureRole, string[]> = {
@@ -26,6 +30,15 @@ const routes = (): FixtureRoute[] => [
     (id) => SAMPLE_CHARACTERS.find((c) => c.characterId === id)?.corporationId ?? 1
   ),
   { path: /^\/characters\/\d+\/roles$/, respond: () => ({ body: { roles: ROLES[role] } }) },
+  {
+    method: 'POST',
+    path: /^\/universe\/names\/?$/,
+    respond: ({ body }) => ({
+      body: (body as number[])
+        .filter((id) => DETECTED_PILOTS[id])
+        .map((id) => ({ id, name: DETECTED_PILOTS[id], category: 'character' })),
+    }),
+  },
 ];
 
 const mailRoutes = (): FixtureRoute[] => [
@@ -230,3 +243,18 @@ export const BulkApprovedMailed: Story = { ...ApprovedMailed, play: approveTwo }
 export const ApprovedNoMailPermission: Story = { ...Queue, play: approveFirst };
 
 export const ApprovedNoMailPermissionPhone: Story = { ...ApprovedNoMailPermission, globals: phone };
+
+export const DetectedLosses: Story = {
+  ...Queue,
+  parameters: {
+    ...meta.parameters,
+    shell: { ...meta.parameters.shell, path: '/corp/srp/detected' },
+  },
+};
+
+export const DetectedLossesPhone: Story = { ...DetectedLosses, globals: phone };
+
+export const DetectedLossesEmpty: Story = {
+  ...DetectedLosses,
+  decorators: [withQueue('director', 'empty')],
+};

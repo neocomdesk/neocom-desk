@@ -6660,6 +6660,25 @@
         "setUp": "SRP 설정",
         "summary_other": "진행 중인 SRP 청구 {{count}}건, 지급 예정 {{owed}}."
       },
+      "corpLosses": {
+        "title": "코프 손실",
+        "description": "신청이 들어오기 전에 감지한, 이번 주 코퍼레이션이 잃은 함선",
+        "unit_other": "이번 주 손실",
+        "lost": "손실 {{amount}}",
+        "review": "손실 검토",
+        "col": {
+          "pilot": "파일럿",
+          "ship": "함선",
+          "system": "성계",
+          "value": "가치",
+          "when": "시기"
+        },
+        "unknownPilot": "알 수 없는 파일럿",
+        "empty": "이번 주 손실이 없어요",
+        "emptyHint": "새 코퍼레이션 손실은 발생 직후 여기에 표시돼요.",
+        "summary_other": "이번 주 코퍼레이션 손실 {{count}}건, 손실액 {{amount}}.",
+        "latest": "최근: {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "아이템 가격",
         "description": "선택한 아이템의 가격이 선택한 거래 허브에서 어떻게 움직이는지",
@@ -22366,6 +22385,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "대기열",
+      "detected": "감지된 손실",
       "settings": "설정"
     },
     "officer": {
@@ -22875,6 +22895,25 @@
         "not-covered": "보상 대상 아님",
         "officer-decides": "임원이 결정"
       }
+    },
+    "detected": {
+      "title": "감지된 손실",
+      "meta": "최근 30일",
+      "columns": {
+        "pilot": "파일럿",
+        "ship": "함선",
+        "system": "성계",
+        "value": "가치",
+        "lost": "손실 시각"
+      },
+      "pilotFallback": "파일럿 {{id}}",
+      "empty": {
+        "title": "감지된 손실이 없어요",
+        "hint": "코퍼레이션의 손실은 zKillboard에 올라온 지 15분 안에, 또는 멤버가 앱을 열 때 여기에 나타나요."
+      },
+      "loadFailed": "감지된 손실을 불러오지 못했어요",
+      "pilotUnknown": "알 수 없는 파일럿",
+      "capped": "최신 손실 {{shown}}건을 표시하고 있어요."
     }
   },
   "vetting": {

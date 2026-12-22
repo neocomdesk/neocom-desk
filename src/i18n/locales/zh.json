@@ -6660,6 +6660,25 @@
         "setUp": "设置 SRP",
         "summary_other": "{{count}} 个未完成的 SRP 申请，应付 {{owed}}。"
       },
+      "corpLosses": {
+        "title": "军团损失",
+        "description": "本周军团损失的舰船，在有人提交申请前就已发现",
+        "unit_other": "本周损失",
+        "lost": "损失 {{amount}}",
+        "review": "查看损失",
+        "col": {
+          "pilot": "飞行员",
+          "ship": "舰船",
+          "system": "星系",
+          "value": "价值",
+          "when": "时间"
+        },
+        "unknownPilot": "未知飞行员",
+        "empty": "本周没有损失",
+        "emptyHint": "军团的新损失会在发生后不久显示在这里。",
+        "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。",
+        "latest": "最近：{{pilot}}，{{ship}}，{{age}}"
+      },
       "marketTrend": {
         "title": "物品价格",
         "description": "你所选物品的价格在你所选贸易中心的走势",
@@ -22366,6 +22385,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "队列",
+      "detected": "已检测到的损失",
       "settings": "设置"
     },
     "officer": {
@@ -22875,6 +22895,25 @@
         "not-covered": "不赔付",
         "officer-decides": "由管理人员决定"
       }
+    },
+    "detected": {
+      "title": "已检测到的损失",
+      "meta": "最近 30 天",
+      "columns": {
+        "pilot": "飞行员",
+        "ship": "舰船",
+        "system": "星系",
+        "value": "价值",
+        "lost": "损失时间"
+      },
+      "pilotFallback": "飞行员 {{id}}",
+      "empty": {
+        "title": "未检测到损失",
+        "hint": "军团的损失会在到达 zKillboard 后 15 分钟内，或有成员打开应用时显示在这里。"
+      },
+      "loadFailed": "无法加载已检测到的损失",
+      "pilotUnknown": "未知飞行员",
+      "capped": "显示最新的 {{shown}} 条损失。"
     }
   },
   "vetting": {

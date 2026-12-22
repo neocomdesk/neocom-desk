@@ -7004,6 +7004,27 @@
         "summary_one": "{{count}} offener SRP-Antrag, {{owed}} geschuldet.",
         "summary_other": "{{count}} offene SRP-Anträge, {{owed}} geschuldet."
       },
+      "corpLosses": {
+        "title": "Korpsverluste",
+        "description": "Schiffe, die die Corporation diese Woche verloren hat, erkannt bevor jemand einen Antrag stellt",
+        "unit_one": "Verlust diese Woche",
+        "unit_other": "Verluste diese Woche",
+        "lost": "{{amount}} verloren",
+        "review": "Verluste prüfen",
+        "col": {
+          "pilot": "Pilot",
+          "ship": "Schiff",
+          "system": "System",
+          "value": "Wert",
+          "when": "Wann"
+        },
+        "unknownPilot": "Unbekannter Pilot",
+        "empty": "Keine Verluste diese Woche",
+        "emptyHint": "Neue Corporation-Verluste erscheinen hier kurz nach dem Ereignis.",
+        "summary_one": "{{count}} Corporation-Verlust diese Woche, {{amount}} verloren.",
+        "summary_other": "{{count}} Corporation-Verluste diese Woche, {{amount}} verloren.",
+        "latest": "Zuletzt: {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "Gegenstandspreise",
         "description": "Wie sich die Preise der gewählten Gegenstände an den gewählten Handelshubs entwickeln",
@@ -23509,6 +23530,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "Warteschlange",
+      "detected": "Erkannte Verluste",
       "settings": "Einstellungen"
     },
     "officer": {
@@ -24034,6 +24056,25 @@
         "not-covered": "Nicht abgedeckt",
         "officer-decides": "Ein Offizier entscheidet"
       }
+    },
+    "detected": {
+      "title": "Erkannte Verluste",
+      "meta": "Letzte 30 Tage",
+      "columns": {
+        "pilot": "Pilot",
+        "ship": "Schiff",
+        "system": "System",
+        "value": "Wert",
+        "lost": "Verloren"
+      },
+      "pilotFallback": "Pilot {{id}}",
+      "empty": {
+        "title": "Keine Verluste erkannt",
+        "hint": "Verluste der Corporation erscheinen hier innerhalb von 15 Minuten, nachdem sie bei zKillboard eingehen, oder wenn ein Mitglied die App öffnet."
+      },
+      "loadFailed": "Erkannte Verluste konnten nicht geladen werden",
+      "pilotUnknown": "Unbekannter Pilot",
+      "capped": "Es werden die neuesten {{shown}} Verluste angezeigt."
     }
   },
   "vetting": {

@@ -6660,6 +6660,25 @@
         "setUp": "SRPを設定",
         "summary_other": "未処理のSRP申請{{count}}件、未払い{{owed}}。"
       },
+      "corpLosses": {
+        "title": "コーポの損失",
+        "description": "申請が出る前に検出した、今週コーポレーションが失った艦船",
+        "unit_other": "今週の損失",
+        "lost": "損失 {{amount}}",
+        "review": "損失を確認",
+        "col": {
+          "pilot": "パイロット",
+          "ship": "艦船",
+          "system": "星系",
+          "value": "価値",
+          "when": "時期"
+        },
+        "unknownPilot": "不明なパイロット",
+        "empty": "今週の損失はありません",
+        "emptyHint": "新しいコーポレーションの損失は、発生後まもなくここに表示されます。",
+        "summary_other": "今週のコーポレーション損失{{count}}件、損失額{{amount}}。",
+        "latest": "最新: {{pilot}}、{{ship}}、{{age}}"
+      },
       "marketTrend": {
         "title": "アイテム価格",
         "description": "選んだアイテムの価格が、選んだトレードハブでどう動いているか",
@@ -22366,6 +22385,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "キュー",
+      "detected": "検出された損失",
       "settings": "設定"
     },
     "officer": {
@@ -22875,6 +22895,25 @@
         "not-covered": "補償対象外",
         "officer-decides": "担当者が決定"
       }
+    },
+    "detected": {
+      "title": "検出された損失",
+      "meta": "過去30日間",
+      "columns": {
+        "pilot": "パイロット",
+        "ship": "艦船",
+        "system": "星系",
+        "value": "価値",
+        "lost": "損失日時"
+      },
+      "pilotFallback": "パイロット {{id}}",
+      "empty": {
+        "title": "検出された損失はありません",
+        "hint": "コーポレーションの損失は、zKillboardに届いてから15分以内、またはメンバーがアプリを開いたときに、ここに表示されます。"
+      },
+      "loadFailed": "検出された損失を読み込めませんでした",
+      "pilotUnknown": "不明なパイロット",
+      "capped": "最新の{{shown}}件の損失を表示しています。"
     }
   },
   "vetting": {

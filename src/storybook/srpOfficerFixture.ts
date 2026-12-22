@@ -1,4 +1,5 @@
 import type {
+  DetectedLossRow,
   SrpApproveItem,
   SrpAuditEntry,
   SrpBatchOutcome,
@@ -35,6 +36,54 @@ const base = (killmailId: number, over: Partial<SrpClaim>): SrpClaim => ({
 });
 
 export type SrpOfficerScenario = 'queue' | 'empty';
+
+export const DETECTED_PILOTS: Record<number, string> = {
+  90000001: 'Varro Kestane',
+  90000002: 'Lysa Kestane',
+  90000003: 'Bex Hallow',
+  90000004: 'Joss Ferrin',
+};
+
+const lossAt = (hoursAgo: number) => OFFICER_NOW - hoursAgo * 3_600_000;
+
+const detectedLosses = (): DetectedLossRow[] => [
+  {
+    killmailId: 131300004,
+    hash: 'd'.repeat(40),
+    victimCharacterId: 90000004,
+    hullTypeId: 17715,
+    solarSystemId: 30002813,
+    killedAt: lossAt(2),
+    value: 412_000_000,
+  },
+  {
+    killmailId: 131300003,
+    hash: 'd'.repeat(40),
+    victimCharacterId: 90000001,
+    hullTypeId: 17715,
+    solarSystemId: 30002813,
+    killedAt: lossAt(9),
+    value: 188_500_000,
+  },
+  {
+    killmailId: 131300002,
+    hash: 'd'.repeat(40),
+    victimCharacterId: 90000003,
+    hullTypeId: 17715,
+    solarSystemId: 30002813,
+    killedAt: lossAt(31),
+    value: 6_400,
+  },
+  {
+    killmailId: 131300001,
+    hash: 'd'.repeat(40),
+    victimCharacterId: 90000002,
+    hullTypeId: 17715,
+    solarSystemId: 30002813,
+    killedAt: lossAt(70),
+    value: 96_200_000,
+  },
+];
 
 function sampleClaims(): SrpClaim[] {
   return [
@@ -281,6 +330,7 @@ export function createSrpOfficerFixture(scenario: SrpOfficerScenario): SrpOffice
   return {
     claims: () => claims.map((c) => ({ ...c })),
     activity: () => [...audit].sort((a, b) => b.at - a.at),
+    detectedLosses: () => ({ losses: scenario === 'queue' ? detectedLosses() : [], capped: false }),
     claimValues: () => ({
       hullValue: 71_000_000,
       fitValue: 116_000_000,

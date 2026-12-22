@@ -18,6 +18,7 @@ vi.mock('./corpFeedLoaders', () => {
     loadCorpContracts: vi.fn(),
     loadCorpOrders: vi.fn(),
     loadCorpSrp: vi.fn(),
+    loadCorpLosses: vi.fn(),
     loadCorpSovereignty: vi.fn(),
     loadCorpDeadlinesAll: vi.fn(),
     loadCorpWalletAll: vi.fn(),
@@ -80,6 +81,7 @@ const PER_CHARACTER: readonly (readonly [FeedId, string, LoaderModule, string])[
   ['corpKills', 'corp:kills', 'corpKillsLoaders', 'loadCorpKills'],
   ['corpKillmails', 'corp:killmails', 'corpKillsLoaders', 'loadCorpKillmails'],
   ['corpSrp', 'corp:srp', 'corpFeedLoaders', 'loadCorpSrp'],
+  ['corpLosses', 'corp:losses', 'corpFeedLoaders', 'loadCorpLosses'],
 ];
 
 const ACCOUNT_WIDE: readonly (readonly [FeedId, string, LoaderModule, string])[] = [

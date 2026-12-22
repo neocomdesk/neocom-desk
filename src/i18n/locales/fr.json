@@ -7348,6 +7348,29 @@
         "summary_many": "{{count}} demandes SRP ouvertes, {{owed}} dus.",
         "summary_other": "{{count}} demandes SRP ouvertes, {{owed}} dus."
       },
+      "corpLosses": {
+        "title": "Pertes de la corpo",
+        "description": "Vaisseaux perdus par la corporation cette semaine, détectés avant toute demande",
+        "unit_one": "perte cette semaine",
+        "unit_many": "pertes cette semaine",
+        "unit_other": "pertes cette semaine",
+        "lost": "{{amount}} perdus",
+        "review": "Examiner les pertes",
+        "col": {
+          "pilot": "Pilote",
+          "ship": "Vaisseau",
+          "system": "Système",
+          "value": "Valeur",
+          "when": "Quand"
+        },
+        "unknownPilot": "Pilote inconnu",
+        "empty": "Aucune perte cette semaine",
+        "emptyHint": "Les nouvelles pertes de la corporation apparaissent ici peu après leur survenue.",
+        "summary_one": "{{count}} perte de la corporation cette semaine, {{amount}} perdus.",
+        "summary_many": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
+        "summary_other": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
+        "latest": "Dernière : {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "Prix des objets",
         "description": "L'évolution des prix des objets que vous choisissez, aux hubs commerciaux que vous choisissez",
@@ -24652,6 +24675,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "File",
+      "detected": "Pertes détectées",
       "settings": "Paramètres"
     },
     "officer": {
@@ -25193,6 +25217,25 @@
         "not-covered": "Non couvert",
         "officer-decides": "Un officier décide"
       }
+    },
+    "detected": {
+      "title": "Pertes détectées",
+      "meta": "30 derniers jours",
+      "columns": {
+        "pilot": "Pilote",
+        "ship": "Vaisseau",
+        "system": "Système",
+        "value": "Valeur",
+        "lost": "Perdu"
+      },
+      "pilotFallback": "Pilote {{id}}",
+      "empty": {
+        "title": "Aucune perte détectée",
+        "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app."
+      },
+      "loadFailed": "Impossible de charger les pertes détectées",
+      "pilotUnknown": "Pilote inconnu",
+      "capped": "Les {{shown}} pertes les plus récentes sont affichées."
     }
   },
   "vetting": {
