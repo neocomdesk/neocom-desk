@@ -11174,7 +11174,9 @@
       "makes": "每天产出约 <isk/>",
       "notInPlan": "不在你的计划中",
       "notInPlanLabel": "为何这些数字是分开的",
-      "notInPlanTooltip": "这是保守估算，因为不知道该角色的技能。仅供参考：不计入计划的总额或今日检查。"
+      "notInPlanTooltip": "这是保守估算，未计入该角色的技能。仅供参考：不计入计划的总额或今日检查。",
+      "planetsOf_other": "{{used}} / {{count}} 颗行星",
+      "planetsUsed_other": "{{count}} 颗行星"
     }
   },
   "piMap": {

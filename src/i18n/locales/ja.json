@@ -11174,7 +11174,9 @@
       "makes": "約<isk/>/日を生産",
       "notInPlan": "計画に含まれません",
       "notInPlanLabel": "これらの数値が別扱いの理由",
-      "notInPlanTooltip": "このキャラクターのスキルが不明なため、控えめな推定です。参考値であり、計画の合計や今日のチェックには含まれません。"
+      "notInPlanTooltip": "このキャラクターのスキルを考慮しない、控えめな推定です。参考値であり、計画の合計や今日のチェックには含まれません。",
+      "planetsOf_other": "惑星{{count}}個中{{used}}個",
+      "planetsUsed_other": "惑星{{count}}個"
     }
   },
   "piMap": {

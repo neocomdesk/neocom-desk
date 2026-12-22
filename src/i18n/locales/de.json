@@ -11792,7 +11792,11 @@
       "makes": "Erzeugt ~<isk/>/Tag",
       "notInPlan": "nicht in Ihrem Plan",
       "notInPlanLabel": "Warum diese Zahlen separat stehen",
-      "notInPlanTooltip": "Eine vorsichtige Schätzung, da die Skills dieses Charakters nicht bekannt sind. Nur zur Orientierung: nicht in den Summen des Plans oder im „Check für heute“ enthalten."
+      "notInPlanTooltip": "Eine vorsichtige Schätzung, die die Skills dieses Charakters nicht berücksichtigt. Nur zur Orientierung: nicht in den Summen des Plans oder im „Check für heute“ enthalten.",
+      "planetsOf_one": "{{used}} von {{count}} Planet",
+      "planetsOf_other": "{{used}} von {{count}} Planeten",
+      "planetsUsed_one": "{{count}} Planet",
+      "planetsUsed_other": "{{count}} Planeten"
     }
   },
   "piMap": {
