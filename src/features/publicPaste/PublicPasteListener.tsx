@@ -3,7 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Toast } from '@/components/ui';
 import { isTypingTarget } from '@/lib/shortcuts';
-import type { MarketAppraiseState, PilotListState, SurveyScanState } from '@/lib/shortcuts';
+import { SKILL_PLANS_PATH } from '@/app/pasteRouting';
+import type {
+  MarketAppraiseState,
+  PilotListState,
+  SkillPlanImportState,
+  SurveyScanState,
+} from '@/lib/shortcuts';
 
 const MAX_PASTE_CHARS = 20_000;
 
@@ -42,8 +48,12 @@ export function PublicPasteListener() {
         void navigate(`/share/${result.kind}`, {
           state: { pilotListText: result.text } satisfies PilotListState,
         });
+      } else if (result.kind === 'skillPlan') {
+        void navigate(SKILL_PLANS_PATH, {
+          state: { skillPlanImportText: result.text } satisfies SkillPlanImportState,
+        });
       } else {
-        setNotice(t(result.kind === 'login' ? 'publicPaste.needsLogin' : 'publicPaste.unreadable'));
+        setNotice(t('publicPaste.unreadable'));
       }
     }
     const listener = (event: ClipboardEvent) => void onPaste(event);

@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -84,7 +85,13 @@ export function CertifiedPlanDialog({ characterId, onPick, onClose }: CertifiedP
   return (
     <Modal open onClose={onClose} title={t('plans.certified.title')}>
       <div className="space-y-3 text-xs">
-        <p className="text-text-dim">{t('plans.certified.intro')}</p>
+        <p className="text-text-dim">
+          {t(
+            characterId === VISITOR_OWNER_ID
+              ? 'plans.certified.introVisitor'
+              : 'plans.certified.intro'
+          )}
+        </p>
 
         {(state.status === 'loading' || (state.status === 'ready' && !loaded)) && (
           <div className="flex justify-center py-6">

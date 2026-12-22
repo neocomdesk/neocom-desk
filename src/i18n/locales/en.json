@@ -3558,6 +3558,7 @@
       "title": "New certified plan",
       "pickLabel": "Certified plans",
       "intro": "These are CCP’s career plans, from Skill Plans › Certified Plans in the game. The new plan keeps CCP’s order and milestones, minus levels you’ve already trained.",
+      "introVisitor": "These are CCP’s career plans, from Skill Plans › Certified Plans in the game. The new plan keeps CCP’s order, milestones and every level.",
       "careerPaths": "Career path",
       "career": {
         "4": "Explorer",
@@ -16714,7 +16715,6 @@
     "discordHint": "Keeps happening? Ask on Discord"
   },
   "publicPaste": {
-    "needsLogin": "This kind of paste needs a login. Log in to use it.",
     "unreadable": "Could not read this paste. Try an EFT fit or a list of items with amounts."
   },
   "publicScan": {
