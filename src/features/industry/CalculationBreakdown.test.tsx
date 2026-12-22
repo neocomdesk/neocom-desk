@@ -42,12 +42,16 @@ const RESULT: BuildResult = {
   recommendation: 'build',
 };
 
-function renderBreakdown(context: Partial<BreakdownContext> = {}) {
+function renderBreakdown(context: Partial<BreakdownContext> = {}, result = RESULT) {
   render(
     <CalculationBreakdown
       open
       onClose={() => {}}
-      result={RESULT}
+      result={result}
+      figures={{
+        profit: result.profit === null ? null : result.profit - (context.forgone ?? 0),
+        iskPerHour: result.iskPerHour,
+      }}
       context={{ ...CONTEXT, ...context }}
     />
   );
@@ -92,8 +96,15 @@ describe('CalculationBreakdown: the receipt', () => {
   });
 
   it('charges your own materials as their own line on resale value', () => {
-    renderBreakdown({ sellValue: { forgone: 100, breakEvenPrice: 110 } });
+    renderBreakdown({ forgone: 100 });
     expect(screen.getByRole('button', { name: /Your materials.*-100/ })).toBeTruthy();
     expect(screen.getByText('Profit').nextElementSibling).toHaveTextContent('320');
+  });
+
+  it('shows only costs, which add up, when there is no profit', () => {
+    renderBreakdown({}, { ...RESULT, profit: null, revenue: null });
+    expect(screen.queryByRole('button', { name: /Sales tax|Rifter sale/ })).toBeNull();
+    expect(screen.getByText('Total cost').nextElementSibling).toHaveTextContent('565');
+    expect(screen.getByText(/Rifter has no buy-now price/)).toBeInTheDocument();
   });
 });

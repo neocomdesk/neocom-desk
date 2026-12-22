@@ -45,7 +45,13 @@ const RESULT: BuildResult = {
 };
 
 async function renderPopover(context: Partial<BreakdownContext> = {}) {
-  render(<BreakEvenPopover result={RESULT} context={{ ...CONTEXT, ...context }} />);
+  render(
+    <BreakEvenPopover
+      result={RESULT}
+      breakEvenPrice={RESULT.breakEvenPrice}
+      context={{ ...CONTEXT, ...context }}
+    />
+  );
   await userEvent.click(screen.getByRole('button', { name: 'About Break-even' }));
 }
 
@@ -91,7 +97,11 @@ describe('BreakEvenPopover: lowest listing price (issue #7744)', () => {
 
   it('recalculates on new costs, runs and basis while keeping the typed target', async () => {
     const view = (context: Partial<BreakdownContext>, totalCost: number) => (
-      <BreakEvenPopover result={{ ...RESULT, totalCost }} context={{ ...CONTEXT, ...context }} />
+      <BreakEvenPopover
+        result={{ ...RESULT, totalCost }}
+        breakEvenPrice={RESULT.breakEvenPrice}
+        context={{ ...CONTEXT, ...context }}
+      />
     );
     const { rerender } = render(view({}, 565_000));
     await userEvent.click(screen.getByRole('button', { name: 'About Break-even' }));
@@ -102,11 +112,14 @@ describe('BreakEvenPopover: lowest listing price (issue #7744)', () => {
     seen.push(solved());
     rerender(view({ productQuantity: 20 }, 900_000));
     seen.push(solved());
-    rerender(
-      view({ productQuantity: 20, sellValue: { forgone: 100_000, breakEvenPrice: 1 } }, 900_000)
-    );
+    rerender(view({ productQuantity: 20, forgone: 100_000 }, 900_000));
     seen.push(solved());
     expect(new Set(seen).size).toBe(4);
     expect(screen.getByRole('textbox', { name: /Target margin/ })).toHaveValue('10');
+  });
+
+  it('prints the break-even sum with your own materials in the cost', async () => {
+    await renderPopover({ forgone: 100 });
+    expect(screen.getByText(/665 cost ÷ \(10 units/)).toBeInTheDocument();
   });
 });

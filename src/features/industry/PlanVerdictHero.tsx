@@ -156,6 +156,8 @@ export function PlanVerdictHero({
 
   const profit = pricesReady ? figures.profit : null;
   const costsIncomplete = breakdown.costsIncomplete || result.unpricedMaterials.length > 0;
+  const context = { ...breakdown, costsIncomplete };
+  const breakEvenPrice = profit === null && costsIncomplete ? null : figures.breakEvenPrice;
   const hasItemActions = itemActionsFor !== undefined && productTypeID != null;
 
   const verdict = locationBlock ? (
@@ -337,9 +339,15 @@ export function PlanVerdictHero({
               </HeroStat>
               <HeroStat
                 label={t('industry.hero.breakEven')}
-                accessory={<BreakEvenPopover result={result} context={breakdown} />}
+                accessory={
+                  <BreakEvenPopover
+                    result={result}
+                    breakEvenPrice={breakEvenPrice}
+                    context={context}
+                  />
+                }
                 note={
-                  figures.headroomPct === null || costsIncomplete ? null : (
+                  figures.headroomPct === null || breakEvenPrice === null ? null : (
                     <span
                       className={
                         figures.verdict === 'closeCall' || figures.headroomPct < 0
@@ -358,11 +366,7 @@ export function PlanVerdictHero({
                   )
                 }
               >
-                {figures.breakEvenPrice === null || costsIncomplete ? (
-                  '—'
-                ) : (
-                  <IskAmount value={figures.breakEvenPrice} />
-                )}
+                {breakEvenPrice === null ? '—' : <IskAmount value={breakEvenPrice} />}
               </HeroStat>
             </dl>
           )}
@@ -375,7 +379,8 @@ export function PlanVerdictHero({
         open={breakdownOpen}
         onClose={() => onBreakdownOpenChange(false)}
         result={result}
-        context={breakdown}
+        figures={{ profit, iskPerHour: figures.iskPerHour }}
+        context={context}
       />
     </Panel>
   );

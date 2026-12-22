@@ -4525,7 +4525,7 @@
       "feesMath": "{{taxPct}} Steuer · {{brokerPct}} Makler",
       "brokerMinimum": "Die Maklergebühr beträgt mindestens 100 ISK pro Auftrag.",
       "materialsMathBuy": "Kaufauftragspreise in {{hub}}",
-      "materialsMathSell": "Sofortkaufpreise in {{hub}}",
+      "materialsMathSell": "„Sofort kaufen“-Preise in {{hub}}",
       "materials": "Menge nach ME {{me}} × Stückpreis, einmal pro Job gerundet. Vorhandene Einheiten werden zuerst abgezogen.",
       "materialsReaction": "Menge × Stückpreis. Reaktionen haben keine ME. Vorhandene Einheiten werden zuerst abgezogen.",
       "pricesOwned": "Vorhandene Einheiten kosten 0 ISK.",
@@ -4539,7 +4539,7 @@
       "sellNowMath": "{{quantity}} × {{price}} Kaufauftrag",
       "sellNow": "Direkt in den höchsten Kaufauftrag in {{hub}} verkauft: nur Verkaufssteuer, keine Maklergebühr.",
       "iskPerHourMath": "Gewinn ÷ {{time}} Jobzeit",
-      "profitIskPerHour": "Was ein Jobplatz verdient. Die Verkaufszeit zählt nicht.",
+      "profitIskPerHour": "Was ein Job-Slot verdient. Die Verkaufszeit zählt nicht.",
       "profitPlanTime": "Der ganze Plan mit parallelen Teiljobs dauert {{time}}."
     },
     "useOrSell": {
@@ -20269,7 +20269,7 @@
         "lossSummary": {
           "title": "Verlustübersicht",
           "heading": "Was es gekostet hat, zu Sofortkaufpreisen in {{hub}}",
-          "headingPercent": "Was es gekostet hat, zu {{percent}}% der Sofortkaufpreise in {{hub}}",
+          "headingPercent": "Was es gekostet hat, zu {{percent}}% der „Sofort kaufen“-Preise in {{hub}}",
           "loading": "Verlust wird bepreist…",
           "pricesFailed": "Marktpreise konnten nicht geladen werden, daher kann dieser Verlust gerade nicht bepreist werden.",
           "hull": "Rumpf",

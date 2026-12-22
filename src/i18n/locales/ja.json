@@ -4361,7 +4361,7 @@
       "sellNowMath": "{{quantity}} × 買い注文{{price}}",
       "sellNow": "{{hub}}の最高の買い注文にそのまま売ります。売上税のみで、ブローカー手数料はありません。",
       "iskPerHourMath": "利益 ÷ ジョブ時間{{time}}",
-      "profitIskPerHour": "ジョブ枠1つが稼ぐ額です。売れるまでの時間は含みません。",
+      "profitIskPerHour": "ジョブスロット1つが稼ぐ額です。売れるまでの時間は含みません。",
       "profitPlanTime": "サブジョブを並行させたプラン全体の時間は{{time}}です。"
     },
     "useOrSell": {

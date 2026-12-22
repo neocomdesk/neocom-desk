@@ -4703,7 +4703,7 @@
       "feesMath": "{{taxPct}} impuesto · {{brokerPct}} corretaje",
       "brokerMinimum": "La comisión de corretaje es de al menos 100 ISK por orden.",
       "materialsMathBuy": "Precios de orden de compra en {{hub}}",
-      "materialsMathSell": "Precios de compra inmediata en {{hub}}",
+      "materialsMathSell": "Precios «Comprar ya» en {{hub}}",
       "materials": "Cantidad tras ME {{me}} × precio unitario, redondeada una vez por trabajo. Primero se descuentan las unidades propias.",
       "materialsReaction": "Cantidad × precio unitario. Las reacciones no tienen ME. Primero se descuentan las unidades propias.",
       "pricesOwned": "Las unidades propias cuestan 0 ISK.",

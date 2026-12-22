@@ -397,10 +397,7 @@ export function BuildPlanDetail({
           onSetRuns={(runs) => update({ runs })}
           breakdown={{
             ...breakdownContext,
-            sellValue:
-              heroBasis === 'sellValue' && ownedForSale
-                ? { forgone: ownedForSale.net, breakEvenPrice: heroFigures.breakEvenPrice }
-                : null,
+            forgone: heroBasis === 'sellValue' ? ownedForSale?.net : undefined,
             sellNow,
             hubSellPrice,
             costsIncomplete:

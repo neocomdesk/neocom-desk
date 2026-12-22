@@ -455,7 +455,12 @@ describe('PlanVerdictHero: break-even without a profit figure', () => {
     expect(screen.getByRole('textbox', { name: /Target margin/ })).toBeInTheDocument();
   });
 
-  it('shows no break-even figure while costs are incomplete', () => {
+  it('keeps break-even beside a profit figure when only the resale basis is unpriced', () => {
+    renderHero({ breakdown: { ...BREAKDOWN, costsIncomplete: true } });
+    expect(screen.getByText('Break-even').closest('div')!.parentElement).not.toHaveTextContent('—');
+  });
+
+  it('shows no break-even figure while costs are incomplete and profit unknown', () => {
     renderHero({
       result: unknown,
       figures: figuresFor(unknown, null),

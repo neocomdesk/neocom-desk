@@ -12,16 +12,16 @@ import { planFeeRates } from './planFeeRates';
 
 export function BreakEvenPopover({
   result,
+  breakEvenPrice,
   context,
 }: {
   result: BuildResult;
+  breakEvenPrice: number | null;
   context: BreakdownContext;
 }) {
   const { t } = useTranslation();
   const label = t('common.aboutLabel', { label: t('industry.hero.breakEven') });
-  const forgone = context.sellValue?.forgone ?? 0;
-  const incomplete = context.costsIncomplete || result.unpricedMaterials.length > 0;
-  const breakEven = context.sellValue?.breakEvenPrice ?? result.breakEvenPrice;
+  const forgone = context.forgone ?? 0;
 
   return (
     <Popover>
@@ -39,7 +39,7 @@ export function BreakEvenPopover({
         aria-label={label}
         className="flex w-[min(22rem,calc(100vw-1rem))] flex-col gap-3 p-3 text-xs"
       >
-        {!incomplete && breakEven !== null && context.productQuantity !== null && (
+        {breakEvenPrice !== null && context.productQuantity !== null && (
           <div className="space-y-1">
             <h3 className={eyebrowClassName}>{t('industry.hero.breakEven')}</h3>
             <p className="text-text-dim tabular-nums">
@@ -47,20 +47,25 @@ export function BreakEvenPopover({
                 total: formatIsk(result.totalCost + forgone),
                 quantity: formatCount(context.productQuantity),
                 feePct: formatPercent(planFeeRates(context).totalPct),
-                breakEven: formatIsk(breakEven),
+                breakEven: formatIsk(breakEvenPrice),
               })}
             </p>
-            {forgone > 0 && (
+            {forgone !== 0 && (
               <p className="text-text-dim">
                 {t('industry.breakdown.breakEvenSellValue', { forgone: formatIsk(forgone) })}
               </p>
             )}
+            <p className="text-text-dim">{t('industry.breakdown.brokerMinimum')}</p>
           </div>
         )}
         <section className="space-y-2 border-t border-line pt-3">
           <h3 className={eyebrowClassName}>{t('industry.listingPrice.title')}</h3>
           <MinListingPrice
-            totalCost={incomplete ? null : result.totalCost + forgone}
+            totalCost={
+              context.costsIncomplete || result.unpricedMaterials.length > 0
+                ? null
+                : result.totalCost + forgone
+            }
             quantity={context.productQuantity ?? 0}
             accountingLevel={context.accountingLevel}
             brokerRelationsLevel={context.brokerRelationsLevel}

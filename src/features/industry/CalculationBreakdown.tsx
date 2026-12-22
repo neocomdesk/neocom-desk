@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Disclosure, Modal } from '@/components/ui';
+import { Disclosure, Modal, ValueList, ValueRow } from '@/components/ui';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import type { BuildResult, MaterialPriceBasis, RigKind } from '@/engine/industry/types';
 import type { ResolvedStandings } from '@/engine/market/standings';
@@ -30,7 +30,7 @@ export interface BreakdownContext {
   productQuantity: number | null;
   productUnitPrice: number | null;
   planSeconds?: number;
-  sellValue?: { forgone: number; breakEvenPrice: number | null } | null;
+  forgone?: number;
   sellNow?: ProductSellNow | null;
   hubSellPrice?: number | null;
   costsIncomplete?: boolean;
@@ -38,20 +38,17 @@ export interface BreakdownContext {
   depthRows?: readonly { typeID: number; name: string; walk: DepthPrice }[];
 }
 
+export interface BreakdownFigures {
+  profit: number | null;
+  iskPerHour: number | null;
+}
+
 interface CalculationBreakdownProps {
   open: boolean;
   onClose: () => void;
   result: BuildResult;
+  figures: BreakdownFigures;
   context: BreakdownContext;
-}
-
-export function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-1.5">
-      <h3 className={eyebrowClassName}>{title}</h3>
-      <div className="space-y-1.5 text-xs leading-relaxed text-text">{children}</div>
-    </section>
-  );
 }
 
 function LineLabel({ label, math }: { label: string; math?: string }) {
@@ -95,14 +92,11 @@ function Line({
 
 function Amounts({ rows }: { rows: readonly (readonly [string, string])[] }) {
   return (
-    <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
+    <ValueList variant="plain" className="text-xs">
       {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt>{label}</dt>
-          <dd className="text-right text-text tabular-nums">{value}</dd>
-        </div>
+        <ValueRow key={label} label={label} value={value} />
       ))}
-    </dl>
+    </ValueList>
   );
 }
 
@@ -112,25 +106,29 @@ export function CalculationBreakdown({
   open,
   onClose,
   result,
+  figures,
   context,
 }: CalculationBreakdownProps) {
   const { t } = useTranslation();
   const { taxPct, brokerPct } = planFeeRates(context);
   const { hubName: hub, productName: product, productQuantity: quantity, sellNow } = context;
-  const forgone = context.sellValue?.forgone ?? 0;
-  const profit = result.profit === null ? null : result.profit - forgone;
+  const { profit, iskPerHour } = figures;
+  const known = profit !== null;
+  const forgone = known ? (context.forgone ?? 0) : 0;
   const rigRows = result.materials.flatMap((material) =>
     material.subBuild?.rigs ? [{ typeID: material.typeID, rigs: material.subBuild.rigs }] : []
   );
   const depthRows = context.depthRows ?? [];
   const hasBuilt = result.materials.some((material) => material.subBuild);
-  const incomplete = context.costsIncomplete || result.unpricedMaterials.length > 0;
 
   return (
     <Modal open={open} onClose={onClose} title={t('industry.breakdown.title')}>
       <div className="space-y-3">
-        {incomplete && (
+        {context.costsIncomplete && (
           <p className="text-xs text-warning">{t('industry.listingPrice.missingCosts')}</p>
+        )}
+        {!known && result.revenue === null && (
+          <p className="text-xs text-warning">{t('industry.productUnpriced', { name: product })}</p>
         )}
         {depthRows.map(
           ({ typeID, name, walk }) =>
@@ -146,28 +144,31 @@ export function CalculationBreakdown({
         )}
 
         <div className={LINES}>
-          {result.revenue !== null && quantity !== null && context.productUnitPrice !== null && (
-            <Line
-              label={t('industry.ledger.sale', { name: product })}
-              math={t('industry.ledger.quantityTimesPrice', {
-                quantity: formatCount(quantity),
-                price: formatIsk(context.productUnitPrice),
-              })}
-              amount={formatIsk(result.revenue)}
-            >
-              <p>
-                {t(
-                  context.productPriceOverridden
-                    ? 'industry.breakdown.pricesProductOverride'
-                    : 'industry.breakdown.pricesProduct',
-                  { hub }
-                )}
-              </p>
-              <p>{t('industry.breakdown.revenueAssumption')}</p>
-            </Line>
-          )}
+          {known &&
+            result.revenue !== null &&
+            quantity !== null &&
+            context.productUnitPrice !== null && (
+              <Line
+                label={t('industry.ledger.sale', { name: product })}
+                math={t('industry.ledger.quantityTimesPrice', {
+                  quantity: formatCount(quantity),
+                  price: formatIsk(context.productUnitPrice),
+                })}
+                amount={formatIsk(result.revenue)}
+              >
+                <p>
+                  {t(
+                    context.productPriceOverridden
+                      ? 'industry.breakdown.pricesProductOverride'
+                      : 'industry.breakdown.pricesProduct',
+                    { hub }
+                  )}
+                </p>
+                <p>{t('industry.breakdown.revenueAssumption')}</p>
+              </Line>
+            )}
 
-          {result.salesTax !== null && result.brokerFee !== null && (
+          {known && result.salesTax !== null && result.brokerFee !== null && (
             <Line
               label={t('industry.breakdown.feesLabel')}
               math={t('industry.breakdown.feesMath', {
@@ -313,7 +314,7 @@ export function CalculationBreakdown({
             <p>{t('industry.breakdown.jobFee')}</p>
           </Line>
 
-          {forgone > 0 && (
+          {forgone !== 0 && (
             <Line label={t('industry.ledger.ownedNotSold')} amount={formatIsk(-forgone)}>
               <p>{t('industry.breakdown.ownedNotSold')}</p>
             </Line>
@@ -321,7 +322,7 @@ export function CalculationBreakdown({
 
           <div className="flex items-center justify-between gap-2 bg-panel-2 py-3 pr-2.5 pl-8">
             <span className={eyebrowClassName}>
-              {profit === null ? t('industry.totalCost') : t('industry.profit')}
+              {known ? t('industry.profit') : t('industry.totalCost')}
             </span>
             <span
               className={cx(
@@ -329,15 +330,15 @@ export function CalculationBreakdown({
                 profit === null ? 'text-text' : profit < 0 ? 'text-isk-neg' : 'text-isk-pos'
               )}
             >
-              {formatIsk(profit ?? result.totalCost + forgone)}
+              {formatIsk(profit ?? result.totalCost)}
             </span>
           </div>
-          {sellNow === null && (
+          {known && sellNow === null && (
             <p className="py-2 pr-2.5 pl-8 text-xs text-text-dim">
               {t('industry.breakdown.sellNowNone', { hub, product })}
             </p>
           )}
-          {sellNow && (
+          {known && sellNow && (
             <Line
               label={t('industry.ledger.profitIfSoldNow')}
               math={t('industry.breakdown.sellNowMath', {
@@ -346,17 +347,27 @@ export function CalculationBreakdown({
               })}
               amount={formatIsk(sellNow.profit)}
             >
+              <Amounts
+                rows={[
+                  [t('industry.ledger.sale', { name: product }), formatIsk(sellNow.gross)],
+                  [t('industry.salesTax'), formatIsk(-sellNow.salesTax)],
+                  [t('industry.totalCost'), formatIsk(-result.totalCost)],
+                  ...(sellNow.forgone !== 0
+                    ? [[t('industry.ledger.ownedNotSold'), formatIsk(-sellNow.forgone)] as const]
+                    : []),
+                ]}
+              />
               <p>{t('industry.breakdown.sellNow', { hub })}</p>
               <p>{t('industry.breakdown.sellNowDepth')}</p>
             </Line>
           )}
-          {profit !== null && result.seconds > 0 && (
+          {known && iskPerHour !== null && (
             <Line
               label={t('industry.iskPerHour')}
               math={t('industry.breakdown.iskPerHourMath', {
                 time: formatDuration(result.seconds),
               })}
-              amount={formatIsk(profit / (result.seconds / 3600))}
+              amount={formatIsk(iskPerHour)}
             >
               <p>{t('industry.breakdown.profitIskPerHour')}</p>
               {context.planSeconds !== undefined && (
