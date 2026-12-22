@@ -2024,6 +2024,14 @@ describe('AppraisalPanel — first paste (issue #7688)', () => {
     expect(screen.getByText('You can also press Ctrl V anywhere in the app.')).toBeInTheDocument();
   });
 
+  it('never reads the clipboard to fill the example', async () => {
+    const user = userEvent.setup();
+    const readText = vi.spyOn(navigator.clipboard, 'readText').mockRejectedValue(new Error('no'));
+    renderPanel();
+    await user.click(screen.getByRole('button', { name: 'Use example' }));
+    expect(readText).not.toHaveBeenCalled();
+  });
+
   it('tells a touch user to press and hold', () => {
     stubViewport((query) => query === COARSE_POINTER_QUERY);
     renderPanel();

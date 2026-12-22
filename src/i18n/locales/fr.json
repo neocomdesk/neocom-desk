@@ -16425,7 +16425,7 @@
       "pasteTitle": "Coller",
       "pasteLabel": "Objets d'un inventaire, d'un multibuy ou d'un fitting",
       "pastePlaceholder": "Appuyez sur {{key}} pour coller vos objets ici",
-      "pastePlaceholderTouch": "Appuyez longuement ici, puis touchez Coller",
+      "pastePlaceholder_touch": "Appuyez longuement ici, puis touchez Coller",
       "useExample": "Utiliser un exemple",
       "linesLabel": "Lignes",
       "pasteFolded_one": "{{count}} ligne · Modifier la liste",

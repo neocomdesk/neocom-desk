@@ -15713,7 +15713,7 @@
       "pasteTitle": "Paste",
       "pasteLabel": "Items from inventory, multibuy or a fitting",
       "pastePlaceholder": "Press {{key}} to paste your items here",
-      "pastePlaceholderTouch": "Press and hold here, then tap Paste",
+      "pastePlaceholder_touch": "Press and hold here, then tap Paste",
       "useExample": "Use example",
       "linesLabel": "Lines",
       "pasteFolded_one": "{{count}} line · Edit list",

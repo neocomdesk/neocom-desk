@@ -14765,7 +14765,7 @@
       "pasteTitle": "粘贴",
       "pasteLabel": "来自库存、批量购买或装配的物品",
       "pastePlaceholder": "按 {{key}} 在此粘贴物品",
-      "pastePlaceholderTouch": "长按此处，然后点按“粘贴”",
+      "pastePlaceholder_touch": "长按此处，然后点按“粘贴”",
       "useExample": "使用示例",
       "linesLabel": "行数",
       "pasteFolded_other": "{{count}} 行 · 编辑清单",

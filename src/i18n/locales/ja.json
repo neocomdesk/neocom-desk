@@ -14765,7 +14765,7 @@
       "pasteTitle": "貼り付け",
       "pasteLabel": "インベントリ、マルチバイ、フィッティングからのアイテム",
       "pastePlaceholder": "{{key}}でここにアイテムを貼り付け",
-      "pastePlaceholderTouch": "ここを長押しして「貼り付け」をタップ",
+      "pastePlaceholder_touch": "ここを長押しして「貼り付け」をタップ",
       "useExample": "例を使う",
       "linesLabel": "行",
       "pasteFolded_other": "{{count}}行 · 一覧を編集",

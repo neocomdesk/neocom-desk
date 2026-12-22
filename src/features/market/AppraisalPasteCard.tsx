@@ -21,7 +21,7 @@ import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
 import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
-import { COARSE_POINTER_QUERY, MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
+import { MD_UP_QUERY, useMediaQuery, useTouchContext } from '@/lib/useMediaQuery';
 import {
   APPRAISAL_EXAMPLE_PASTE,
   countPasteLines,
@@ -98,7 +98,7 @@ export function AppraisalPasteCard({
   const checkboxBlocked = lacksAssets || characterId === null;
   const needsCharacter = characterId === null && !lacksAssets;
   const isDesktop = useMediaQuery(MD_UP_QUERY);
-  const isTouch = useMediaQuery(COARSE_POINTER_QUERY);
+  const touchContext = useTouchContext();
   const [searchParams] = useSearchParams();
   const importPending =
     controller.submitted === '' &&
@@ -168,13 +168,10 @@ export function AppraisalPasteCard({
           }}
           rows={pasteBoxRows(text)}
           spellCheck={false}
-          placeholder={
-            isTouch
-              ? t('market.appraisal.pastePlaceholderTouch')
-              : t('market.appraisal.pastePlaceholder', {
-                  key: pasteDisplayKey(isApplePlatform()),
-                })
-          }
+          placeholder={t('market.appraisal.pastePlaceholder', {
+            context: touchContext,
+            key: pasteDisplayKey(isApplePlatform()),
+          })}
           mono
           className="text-[0.6875rem]"
         />
@@ -279,7 +276,7 @@ export function AppraisalPasteCard({
               size="md"
               onClick={() => {
                 setText(APPRAISAL_EXAMPLE_PASTE);
-                textAreaRef.current?.focus();
+                if (!touchContext) textAreaRef.current?.focus();
               }}
             >
               {t('market.appraisal.useExample')}
