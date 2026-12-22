@@ -15,4 +15,22 @@ describe('NavItem locked', () => {
     expect(link.className).toContain('uppercase');
     expect(link.className).not.toContain('=>');
   });
+
+  it.each([
+    ['rail', undefined],
+    ['tab', 3],
+    ['tile', undefined],
+    ['bar', 3],
+  ] as const)('marks a %s entry with a lock and describes why', (presentation, badge) => {
+    render(
+      <MemoryRouter>
+        <NavItem to="/mining" label="Mining" locked badge={badge} presentation={presentation} />
+      </MemoryRouter>
+    );
+    const link = screen.getByRole('link');
+    expect(link.querySelector('[data-locked-mark]')).toHaveAttribute('aria-hidden', 'true');
+    expect(link.querySelector('.bg-warning')).toBeNull();
+    expect(link).toHaveAccessibleName(badge ? 'Alerts, 3 waiting' : 'Mining');
+    expect(link).toHaveAccessibleDescription('Needs a new login');
+  });
 });
