@@ -26,7 +26,7 @@ async function capture(page: Page, file: string, ready: RegExp) {
 test('planet rows', async ({ page }) => {
   await hideSandboxNoise(page);
   await openWorld(page, RENS, { warm: false });
-  await capture(page, 'planet-rows', /km wide/);
+  await capture(page, 'planet-rows', /\d km$/);
 });
 
 test('planet counts fallback', async ({ page }) => {

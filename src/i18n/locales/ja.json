@@ -18496,7 +18496,7 @@
     "agent": "{{name}} · レベル{{level}} {{division}}",
     "planets": "惑星",
     "planetCount": "{{type}} {{count}}",
-    "planetDiameter": "直径 {{value}} km",
+    "planetDiameter": "{{value}} km",
     "stations": "ステーション",
     "contentsFailed": "惑星とステーションを読み込めませんでした",
     "notLoaded": "未読み込み",

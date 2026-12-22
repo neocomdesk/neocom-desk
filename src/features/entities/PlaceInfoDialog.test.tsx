@@ -280,7 +280,7 @@ describe('PlaceInfoDialog', () => {
     } as unknown as Awaited<ReturnType<typeof loadPi>>);
     renderPlace(30000142);
     expect(await screen.findByText('Jita IV')).toBeInTheDocument();
-    expect(screen.getByText('4,960 km wide')).toBeInTheDocument();
+    expect(screen.getByText('4,960 km')).toBeInTheDocument();
     expect(screen.getByText('Base Metals')).toBeInTheDocument();
   });
 

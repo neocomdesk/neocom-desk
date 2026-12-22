@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Pill } from '@/components/ui/Pill';
+import { Spinner } from '@/components/ui/Spinner';
 import type { PlanetType } from '@/esi/endpoints';
 import { formatCount } from '@/lib/formatCount';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
@@ -11,15 +12,20 @@ import { planetRows } from './planetRows';
 export function PlanetsSection({ systemId, systemName }: { systemId: number; systemName: string }) {
   const { t } = useTranslation();
   const planets = useAsyncLoad(loadPiSystemPlanets).data?.[systemId];
-  const triples = useAsyncLoad(loadPlanetSystems).data?.[systemId];
-  const radius = useAsyncLoad(loadPiPlanetRadius).data;
-  const pi = useAsyncLoad(loadPi).data;
+  const systems = useAsyncLoad(loadPlanetSystems);
+  const radius = useAsyncLoad(loadPiPlanetRadius);
+  const pi = useAsyncLoad(loadPi);
   const counts = Object.entries(planets ?? {}) as [PlanetType, number][];
   if (counts.length === 0) return null;
-  const rows = triples && radius && pi ? planetRows(triples, radius, pi.raw) : [];
+  const triples = systems.data?.[systemId];
+  const loading = [systems, radius, pi].some((load) => load.status === 'loading');
+  const rows =
+    triples && radius.data && pi.data ? planetRows(triples, radius.data, pi.data.raw) : [];
   return (
     <InfoSection title={t('placeInfo.planets')}>
-      {rows.length === 0 ? (
+      {loading ? (
+        <Spinner size="sm" showLabel className="text-sm" />
+      ) : rows.length === 0 ? (
         <p className="text-sm">
           {counts
             .map(([type, count]) =>
@@ -34,10 +40,10 @@ export function PlanetsSection({ systemId, systemName }: { systemId: number; sys
               key={row.planetId}
               className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line py-1.5 text-xs last:border-b-0"
             >
-              <span className="w-24 font-semibold text-text">
+              <span className="w-28 font-semibold text-text">
                 {planetName(systemName, row.index)}
               </span>
-              <span className="w-24">
+              <span className="w-28">
                 <Pill>{t(`pi.planetType.${row.type}`)}</Pill>
               </span>
               <span className="w-24 text-right tabular-nums">
