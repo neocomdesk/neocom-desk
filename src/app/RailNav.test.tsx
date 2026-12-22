@@ -7,12 +7,12 @@ import { db } from '@/db';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { NO_CORP_CAPABILITIES } from '@/engine/corpRoles';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
+import { useMoonsNavAttention } from '@/features/corp/moons/moonsNavAttention';
 import { useCommandPalette } from '@/features/commandPalette/store';
 import { DEFAULT_MOBILE_TABS, useMobileTabs } from '@/lib/mobileTabs';
 import { claimSessionHint, hintSeenCount, resetSessionHints, useHintCounts } from '@/lib/hintFlags';
 import { useHiddenNav, useNavColors, useRecentNav } from './navPreferences';
 import { Layout } from './Layout';
-import { useSrpNavVisible } from '@/features/corp/srp/useSrpNavVisible';
 
 vi.mock('@/features/corp/useCorpAccess', () => ({ useCorpAccess: vi.fn() }));
 vi.mocked(useCorpAccess).mockReturnValue({
@@ -24,13 +24,15 @@ vi.mocked(useCorpAccess).mockReturnValue({
   retry: () => {},
 });
 
-vi.mock('@/features/corp/srp/useSrpNavVisible', () => ({ useSrpNavVisible: vi.fn() }));
-
 import { IDLE_SYNC_STATUS } from '@/sync/statusFixtures';
 import { stubViewport } from '@/test/viewport';
 vi.mock('@/sync', () => ({
   getSyncStatus: () => IDLE_SYNC_STATUS,
   subscribeSyncStatus: () => () => {},
+}));
+vi.mock('@/features/corp/moons/moonsNavAttention', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/corp/moons/moonsNavAttention')>()),
+  useMoonsNavAttention: vi.fn(),
 }));
 vi.mock('./routeWarm', () => ({ warmRoute: vi.fn() }));
 vi.mock('./syncStatus', async (importOriginal) => ({
@@ -68,7 +70,7 @@ beforeEach(async () => {
     readFailed: false,
     retry: () => {},
   });
-  vi.mocked(useSrpNavVisible).mockReturnValue(false);
+  vi.mocked(useMoonsNavAttention).mockReturnValue(false);
   setPhone(false);
   useActiveCharacter.setState({ activeCharacterId: null, hydrated: true });
   useMobileTabs.setState({ value: DEFAULT_MOBILE_TABS, hydrated: true });
@@ -151,6 +153,33 @@ describe('the rail', () => {
     await user.click(side(/^Pilot/));
     await user.click(within(rail()).getByRole('link', { name: 'Skills' }));
     expect(side(/^Pilot/)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('dots the side not shown when one of its pages needs attention', async () => {
+    await asOfficer();
+    vi.mocked(useMoonsNavAttention).mockReturnValue(true);
+    const user = userEvent.setup();
+    renderAt('/overview');
+
+    const corp = await screen.findByRole('button', { name: 'Corp, needs attention' });
+    await user.click(corp);
+    expect(screen.queryByRole('button', { name: 'Corp, needs attention' })).not.toBeInTheDocument();
+    expect(side(/^Pilot/)).toHaveAccessibleName('Pilot');
+  });
+
+  it('stays on the side shown after Done, rather than jumping back on the next Customize', async () => {
+    await asOfficer();
+    useHiddenNav.setState({ value: ['/corp', '/corp/moons'] });
+    const user = userEvent.setup();
+    renderAt('/overview');
+    await waitFor(() => expect(side(/^Corp/)).toBeInTheDocument());
+
+    await user.click(side(/^Corp/));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    await user.click(screen.getByRole('button', { name: 'Show Corp Wallet in navigation' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    expect(screen.getByRole('button', { name: 'Show Mining in navigation' })).toBeInTheDocument();
   });
 
   it('offers no switch without Corp Access', () => {
@@ -354,7 +383,7 @@ describe('the rail', () => {
       screen.queryByRole('button', { name: 'Show Settings in navigation' })
     ).not.toBeInTheDocument();
 
-    await user.click(within(rail()).getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(
       within(rail()).queryByRole('button', { name: 'Show Overview in navigation' })
     ).not.toBeInTheDocument();
@@ -391,8 +420,8 @@ describe('the rail', () => {
     renderAt('/overview');
 
     await user.click(within(rail()).getByRole('button', { name: 'Customize' }));
-    await waitFor(() => expect(within(rail()).getByRole('button', { name: 'Done' })).toHaveFocus());
-    await user.click(within(rail()).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Done' })).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
       expect(within(rail()).getByRole('button', { name: 'Customize' })).toHaveFocus()
     );

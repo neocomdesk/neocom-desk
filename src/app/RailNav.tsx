@@ -34,7 +34,7 @@ import {
   type NavPage,
   type NavPagePath,
 } from './navDestinations';
-import { canHide, navPlaceFor, railSide, type RailSide } from './navRail';
+import { canHide, navPageFor, railSide, sideOf, type RailSide } from './navRail';
 import { useHiddenNav } from './navPreferences';
 import { NavColorPicker, NavHideToggle, NavItem } from './NavItem';
 
@@ -147,10 +147,16 @@ const RailPage = memo(function RailPage({
 
 export function RailNav() {
   const { pathname } = useLocation();
-  return <RailNavBody current={navPlaceFor(pathname).pagePath} />;
+  return <RailNavBody current={navPageFor(pathname)} pathname={pathname} />;
 }
 
-const RailNavBody = memo(function RailNavBody({ current }: { current: NavPagePath | null }) {
+const RailNavBody = memo(function RailNavBody({
+  current,
+  pathname,
+}: {
+  current: NavPagePath | null;
+  pathname: string;
+}) {
   const { t } = useTranslation();
   const locked = useLockedRoutes(NAV_LOCK_PATHS);
   const visitor = useVisitorMode();
@@ -162,15 +168,25 @@ const RailNavBody = memo(function RailNavBody({ current }: { current: NavPagePat
   const hiddenList = useHiddenNav((state) => state.value);
   const hidden = useMemo(() => new Set(hiddenList), [hiddenList]);
   const [editing, setEditing] = useState(false);
-  const [{ for: sidePage, value: side }, setSide] = useState(() => ({
-    for: current,
+  const [{ for: sidePath, value: side }, setSide] = useState(() => ({
+    for: pathname,
     value: railSide('pilot', current),
   }));
-  if (sidePage !== current) setSide({ for: current, value: railSide(side, current) });
+  if (sidePath !== pathname) setSide({ for: pathname, value: railSide(side, current) });
   const focusAfterCommit = useFocusAfterCommit();
   const doneRef = useRef<HTMLButtonElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const groupId = useId();
+  const railPages = (groupPages: readonly NavPage[]) =>
+    groupPages.filter(
+      (page) =>
+        isNavPageAvailable(page, corpVisible, capabilities) &&
+        (editing || !hidden.has(page.path) || page.path === current)
+    );
+  const groups = RAIL_GROUPS.map((group) => ({ ...group, pages: railPages(group.pages) }));
+  const hasCorpSide = groups.some((group) => group.id === 'corp' && group.pages.length > 0);
+  const shownSide = hasCorpSide ? side : 'pilot';
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -198,70 +214,72 @@ const RailNavBody = memo(function RailNavBody({ current }: { current: NavPagePat
       settle();
       for (const type of userEvents) nav.removeEventListener(type, settle);
     };
-  }, [current, side]);
+  }, [current, shownSide]);
 
-  const groupId = useId();
-  const railPages = (groupPages: readonly NavPage[]) =>
-    groupPages.filter(
-      (page) =>
-        isNavPageAvailable(page, corpVisible, capabilities) &&
-        (editing || !hidden.has(page.path) || page.path === current)
-    );
-  const groups = RAIL_GROUPS.map((group) => ({ ...group, pages: railPages(group.pages) }));
-  const hasCorpSide = groups.some((group) => group.id === 'corp' && group.pages.length > 0);
-  const shownSide = hasCorpSide ? side : 'pilot';
   const sideOption = (value: RailSide) => {
     const label = t(`nav.side.${value}`);
     const flagged =
       value !== shownSide &&
       groups.some(
         (group) =>
-          (group.id === 'corp') === (value === 'corp') &&
+          sideOf(group.id) === value &&
           group.pages.some((page) => {
             const { attention, badge } = navBadge(page.path);
             return attention || (badge ?? 0) > 0;
           })
       );
-    return { value, label, attention: flagged ? t('nav.needsAttention', { label }) : undefined };
+    const attentionLabel = flagged ? t('nav.needsAttention', { label }) : undefined;
+    return { value, label, attentionLabel };
   };
 
   return (
     <>
       <GoToButton />
       {hasCorpSide && (
-        <SegmentedControl
-          label={t('nav.side.label')}
-          options={[sideOption('pilot'), sideOption('corp')]}
-          value={shownSide}
-          onChange={(value) => setSide((state) => ({ ...state, value }))}
-          fill
-          size="sm"
-          className="mx-2 mt-2 w-auto! shrink-0"
-        />
+        <div className="mx-2 mt-2 shrink-0">
+          <SegmentedControl
+            label={t('nav.side.label')}
+            options={[sideOption('pilot'), sideOption('corp')]}
+            value={shownSide}
+            onChange={(value) => setSide((state) => ({ ...state, value }))}
+            fill
+            size="sm"
+          />
+        </div>
+      )}
+      {editing && (
+        <div className="mx-2 mt-2 shrink-0 rounded-xs border border-accent-dim bg-panel-2 p-2 text-xs text-text">
+          <p>{t('nav.editHint')}</p>
+          <Button
+            ref={doneRef}
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              setEditing(false);
+              const keepsCorp = RAIL_GROUPS.some(
+                (group) =>
+                  group.id === 'corp' &&
+                  group.pages.some(
+                    (page) =>
+                      isNavPageAvailable(page, corpVisible, capabilities) &&
+                      (!hidden.has(page.path) || page.path === current)
+                  )
+              );
+              if (!keepsCorp) setSide((state) => ({ ...state, value: 'pilot' }));
+              focusAfterCommit(editRef);
+            }}
+          >
+            {t('nav.editDone')}
+          </Button>
+        </div>
       )}
       <nav
         ref={navRef}
         aria-label={t('nav.railLabel')}
         className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2"
       >
-        {editing && (
-          <div className="mb-1 rounded-xs border border-accent-dim bg-panel-2 p-2 text-xs text-text">
-            <p>{t('nav.editHint')}</p>
-            <Button
-              ref={doneRef}
-              size="sm"
-              className="mt-2"
-              onClick={() => {
-                setEditing(false);
-                focusAfterCommit(editRef);
-              }}
-            >
-              {t('nav.editDone')}
-            </Button>
-          </div>
-        )}
         {groups.map((group) => {
-          if ((group.id === 'corp') !== (shownSide === 'corp') || group.pages.length === 0) {
+          if (sideOf(group.id) !== shownSide || group.pages.length === 0) {
             return null;
           }
           const headed = group.labelKey !== null && group.id !== 'corp';

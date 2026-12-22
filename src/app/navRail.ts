@@ -1,4 +1,10 @@
-import { NAV_PAGES, navTabs, type NavPage, type NavPagePath } from './navDestinations';
+import {
+  NAV_PAGES,
+  navTabs,
+  type NavGroupId,
+  type NavPage,
+  type NavPagePath,
+} from './navDestinations';
 import { parseSwatch, type Swatch } from '@/components/ui/swatches';
 import { isPlainRecord } from '@/engine/guards';
 
@@ -44,20 +50,20 @@ export function viewPathFor(pathname: string): string | null {
   return deepestOwner(pathname)?.viewPath ?? null;
 }
 
-export function navPlaceFor(pathname: string): {
-  pagePath: NavPagePath | null;
-  viewPath: string | null;
-} {
-  const owner = deepestOwner(pathname);
-  return { pagePath: owner?.pagePath ?? null, viewPath: owner?.viewPath ?? null };
+export function navPageFor(pathname: string): NavPagePath | null {
+  return deepestOwner(pathname)?.pagePath ?? null;
 }
 
 export type RailSide = 'pilot' | 'corp';
 
+export function sideOf(group: NavGroupId): RailSide {
+  return group === 'corp' ? 'corp' : 'pilot';
+}
+
 export function railSide(previous: RailSide, pagePath: NavPagePath | null): RailSide {
   const page = (NAV_PAGES as readonly NavPage[]).find((entry) => entry.path === pagePath);
   if (!page || page.group === 'footer' || page.inRail === false) return previous;
-  return page.group === 'corp' ? 'corp' : 'pilot';
+  return sideOf(page.group);
 }
 
 export const FOOTER_PAGES: readonly NavPage[] = (NAV_PAGES as readonly NavPage[]).filter(

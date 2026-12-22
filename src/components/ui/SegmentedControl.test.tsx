@@ -32,7 +32,7 @@ describe('SegmentedControl', () => {
     render(
       <SegmentedControl
         label="Pick"
-        options={[options[0], { ...options[1], attention: 'Beta, needs attention' }]}
+        options={[options[0], { ...options[1], attentionLabel: 'Beta, needs attention' }]}
         value="a"
         onChange={noop}
       />
