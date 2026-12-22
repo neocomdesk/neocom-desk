@@ -8,7 +8,7 @@ import { EsiError } from '@/esi/client';
 import {
   conditionalFetch,
   loadWithCacheStatus,
-  readCachedRows,
+  readCachedPairs,
   STALE_AFTER,
   type CachedResult,
   type StatusResult,
@@ -70,20 +70,34 @@ export function loadPlanetDetail(
   });
 }
 
+export async function readColonyDetailsByCharacter(
+  planetIdsByCharacter: ReadonlyMap<number, readonly number[]>
+): Promise<Map<number, Map<number, CachedResult<CharacterPlanetDetail>>>> {
+  const wanted = [...planetIdsByCharacter].flatMap(([characterId, planetIds]) =>
+    planetIds.map((planetId) => ({ characterId, planetId }))
+  );
+  const rows = await readCachedPairs<CharacterPlanetDetail>(
+    wanted.map(({ characterId, planetId }) => [characterId, detailKey(planetId)])
+  );
+  const found = new Map(
+    [...planetIdsByCharacter.keys()].map(
+      (characterId) =>
+        [characterId, new Map<number, CachedResult<CharacterPlanetDetail>>()] as const
+    )
+  );
+  wanted.forEach(({ characterId, planetId }, i) => {
+    const row = rows[i];
+    if (row) found.get(characterId)!.set(planetId, row);
+  });
+  return found;
+}
+
 export async function readCachedColonyDetails(
   characterId: number,
   planetIds: readonly number[]
 ): Promise<Map<number, CachedResult<CharacterPlanetDetail>>> {
-  const found = new Map<number, CachedResult<CharacterPlanetDetail>>();
-  await Promise.all(
-    planetIds.map(async (planetId) => {
-      const row = (
-        await readCachedRows<CharacterPlanetDetail>([characterId], detailKey(planetId))
-      ).get(characterId);
-      if (row) found.set(planetId, row);
-    })
-  );
-  return found;
+  const found = await readColonyDetailsByCharacter(new Map([[characterId, planetIds]]));
+  return found.get(characterId)!;
 }
 
 export async function loadAllColonyDetails(
