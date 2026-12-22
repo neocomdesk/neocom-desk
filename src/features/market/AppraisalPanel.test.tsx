@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import type { Appraisal } from '@/engine/market/appraisal';
@@ -24,6 +25,8 @@ import { fakeItemActions, FakeItemActions } from './__fixtures__/itemActions';
 import type { AppraisalController } from './useAppraisal';
 import type { AppraisalOutcome, HubComparisonRow } from './appraisalData';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
+import { APPRAISAL_EXAMPLE_PASTE } from '@/engine/market/appraisalPaste';
 
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/app/syncStatus', async (importOriginal) => ({
@@ -1986,5 +1989,78 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
     expect(within(list).getAllByText('Prices unavailable right now')).toHaveLength(
       COMPARED_HUBS.length
     );
+  });
+});
+
+describe('AppraisalPanel — first paste (issue #7688)', () => {
+  const appraiseSpy = vi.fn();
+  function Stateful() {
+    const [text, setText] = useState('');
+    return (
+      <AppraisalPanel
+        controller={controller({
+          text,
+          setText,
+          canAppraise: text.trim() !== '',
+          appraise: () => appraiseSpy(text),
+          clear: () => setText(''),
+        })}
+        pricePercent={90}
+        onPricePercentChange={vi.fn()}
+        hub={TRADE_HUBS[0]}
+        onHubChange={vi.fn()}
+        onHubPicked={vi.fn()}
+        standing={ZERO_STANDINGS}
+        characterId={1}
+      />
+    );
+  }
+
+  const box = () => screen.getByLabelText(/Items from inventory/);
+
+  it('gives keyboard users the shortcut', () => {
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press Ctrl V to paste your items here');
+    expect(screen.getByText('You can also press Ctrl V anywhere in the app.')).toBeInTheDocument();
+  });
+
+  it('tells a touch user to press and hold', () => {
+    stubViewport((query) => query === COARSE_POINTER_QUERY);
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press and hold here, then tap Paste');
+  });
+
+  it('fills an editable example from the keyboard without submitting, then clears', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <FakeItemActions actions={fakeItemActions()}>
+          <Stateful />
+        </FakeItemActions>
+      </MemoryRouter>
+    );
+    screen.getByRole('button', { name: 'Use example' }).focus();
+    await user.keyboard('{Enter}');
+    expect(box()).toHaveValue(APPRAISAL_EXAMPLE_PASTE);
+    expect(box()).toHaveFocus();
+    expect(appraiseSpy).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Use example' })).not.toBeInTheDocument();
+    await user.type(box(), '0');
+    await user.click(screen.getByRole('button', { name: 'Appraise' }));
+    expect(appraiseSpy).toHaveBeenCalledWith(`${APPRAISAL_EXAMPLE_PASTE}0`);
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(box()).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Use example' })).toBeInTheDocument();
+  });
+
+  it.each(['list=abc', 'share=abc'])('hides the example while %s is still loading', (param) => {
+    renderPanel({}, { route: `/market/appraisal?${param}` });
+    expect(screen.queryByRole('button', { name: 'Use example' })).not.toBeInTheDocument();
+  });
+
+  it('does not offer the example over an incoming list', () => {
+    renderPanel({ controller: controller({ text: 'Pyerite 2' }) });
+    expect(box()).toHaveValue('Pyerite 2');
+    expect(screen.queryByRole('button', { name: 'Use example' })).not.toBeInTheDocument();
   });
 });

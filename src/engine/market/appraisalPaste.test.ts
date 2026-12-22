@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   countPasteLines,
   removeItemFromPaste,
+  APPRAISAL_EXAMPLE_PASTE,
   parseAppraisalPaste,
   parseAppraisalPasteDetailed,
   pasteBoxRows,
@@ -417,5 +418,14 @@ describe('quantityColumnChoices', () => {
     expect(
       quantityColumnChoices(parseAppraisalPasteDetailed('Tritanium\t12.5').unreadable)
     ).toEqual([]);
+  });
+});
+
+describe('APPRAISAL_EXAMPLE_PASTE', () => {
+  it('parses to two items with whole quantities', () => {
+    expect(parseAppraisalPaste(APPRAISAL_EXAMPLE_PASTE)).toMatchObject([
+      { name: 'Tritanium', quantity: 1000 },
+      { name: 'Damage Control II', quantity: 1 },
+    ]);
   });
 });

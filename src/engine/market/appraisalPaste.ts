@@ -94,6 +94,8 @@ const PASTE_BOX_MIN_ROWS = 4;
 const PASTE_BOX_MAX_ROWS = 14;
 const PASTE_BOX_EMPTY_ROWS = 6;
 
+export const APPRAISAL_EXAMPLE_PASTE = 'Tritanium\t1000\nDamage Control II\t1';
+
 export function pasteBoxRows(text: string): number {
   const lines = countPasteLines(text);
   if (lines === 0) return PASTE_BOX_EMPTY_ROWS;
