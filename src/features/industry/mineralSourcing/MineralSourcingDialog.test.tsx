@@ -92,7 +92,7 @@ beforeEach(() => {
 describe('MineralSourcingDialog', () => {
   it('prices the five hubs only when asked', async () => {
     renderDialog();
-    const ask = await screen.findByRole('button', { name: 'Compare hubs' });
+    const ask = await screen.findByRole('button', { name: 'Check prices' });
     expect(hubQuotes.calls).toBe(0);
     fireEvent.click(ask);
     expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();

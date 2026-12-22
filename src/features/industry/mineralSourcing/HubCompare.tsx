@@ -110,7 +110,7 @@ export function HubCompare({
           disabled={disabled || status === 'loading'}
           onClick={() => comparison.ask(input)}
         >
-          {t(quotes ? 'industry.minerals.compareAgain' : 'industry.minerals.compareTitle')}
+          {t(quotes ? 'industry.minerals.compareAgain' : 'industry.minerals.compareButton')}
         </Button>
       </div>
       {status === 'loading' && (
@@ -120,13 +120,18 @@ export function HubCompare({
         <>
           <DataTable
             stickyHeader={false}
+            mobileSort
+            defaultSort={{ columnId: 'total', direction: 'asc' }}
             columns={columns.filter((c) => baselineCompared || c.id !== 'delta')}
             rows={rows}
             rowKey={(r) => r.hubId}
             label={t('industry.minerals.compareTitle')}
             expandableRow={{
               renderDetail: (r) => (
-                <ValueList variant="plain" className="px-3 py-2">
+                <ValueList variant="plain" className="px-3 py-2 text-xs">
+                  {r.lines.length === 0 && (
+                    <ValueRow label={hubName(r.hubId)} value={t(PROBLEM_KEY[r.problem!])} />
+                  )}
                   {r.lines.map((line) => (
                     <ValueRow
                       key={line.typeId}

@@ -4740,7 +4740,8 @@
       "compareFailed": "无法加载价格",
       "compareNoOrders": "没有卖单",
       "compareShort": "供应不足",
-      "compareStale": "数据过旧"
+      "compareStale": "数据过旧",
+      "compareButton": "查询价格"
     },
     "errands": {
       "toBuy": "待购买",

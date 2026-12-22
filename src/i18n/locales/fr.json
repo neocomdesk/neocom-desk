@@ -5133,7 +5133,8 @@
       "compareFailed": "Impossible de charger les prix",
       "compareNoOrders": "Aucun ordre de vente",
       "compareShort": "Offre insuffisante",
-      "compareStale": "Données trop anciennes"
+      "compareStale": "Données trop anciennes",
+      "compareButton": "Vérifier les prix"
     },
     "errands": {
       "toBuy": "À acheter",

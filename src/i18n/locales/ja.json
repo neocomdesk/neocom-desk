@@ -4741,7 +4741,8 @@
       "compareFailed": "価格を読み込めませんでした",
       "compareNoOrders": "売り注文なし",
       "compareShort": "供給不足",
-      "compareStale": "データが古すぎます"
+      "compareStale": "データが古すぎます",
+      "compareButton": "価格を確認"
     },
     "errands": {
       "toBuy": "購入するもの",

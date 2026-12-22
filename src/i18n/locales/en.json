@@ -4955,7 +4955,8 @@
       "compareFailed": "Couldn't load prices",
       "compareNoOrders": "No sell orders",
       "compareShort": "Not enough supply",
-      "compareStale": "Data too old"
+      "compareStale": "Data too old",
+      "compareButton": "Check prices"
     },
     "errands": {
       "toBuy": "To buy",

@@ -4937,7 +4937,8 @@
       "compareFailed": "Preise konnten nicht geladen werden",
       "compareNoOrders": "Keine Verkaufsorders",
       "compareShort": "Angebot reicht nicht",
-      "compareStale": "Daten zu alt"
+      "compareStale": "Daten zu alt",
+      "compareButton": "Preise prüfen"
     },
     "errands": {
       "toBuy": "Zu kaufen",

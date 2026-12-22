@@ -5329,7 +5329,8 @@
       "compareFailed": "Не удалось загрузить цены",
       "compareNoOrders": "Нет ордеров на продажу",
       "compareShort": "Недостаточно товара",
-      "compareStale": "Данные устарели"
+      "compareStale": "Данные устарели",
+      "compareButton": "Проверить цены"
     },
     "errands": {
       "toBuy": "Купить",

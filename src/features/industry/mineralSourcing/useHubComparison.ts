@@ -3,7 +3,7 @@ import { hubBasket, quoteBasket, type HubBook, type HubQuote } from '@/engine/in
 import type { BuyableOre, OreOrdering } from '@/engine/industry/oreBuyPlan';
 import { getOrderBook, ORDER_BOOK_FANOUT_CONCURRENCY } from '@/features/market/orderBook';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
 import { getHubPricesWithStatus } from '@/market/prices';
 
@@ -81,11 +81,12 @@ export function useHubComparison(open: boolean) {
   if (!open && asked) setAsked(null);
   const loader = useCallback(() => loadHubQuotes(asked!.input), [asked]);
   const load = useKeyedLoad(asked ? `${asked.key}#${asked.at}` : null, loader);
+  const kept = useKeptLoad(load, asked?.key ?? '');
   return {
     ask: (input: HubCompareInput) => setAsked({ key: signatureOf(input), at: Date.now(), input }),
     status: (input: HubCompareInput) =>
       asked?.key === signatureOf(input) ? load.status : ('idle' as const),
-    quotes: (input: HubCompareInput) => (asked?.key === signatureOf(input) ? load.data : undefined),
+    quotes: (input: HubCompareInput) => (asked?.key === signatureOf(input) ? kept.data : undefined),
   };
 }
 

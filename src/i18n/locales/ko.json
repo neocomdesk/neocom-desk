@@ -4740,7 +4740,8 @@
       "compareFailed": "가격을 불러오지 못했습니다",
       "compareNoOrders": "판매 주문 없음",
       "compareShort": "공급 부족",
-      "compareStale": "데이터가 너무 오래됨"
+      "compareStale": "데이터가 너무 오래됨",
+      "compareButton": "가격 확인"
     },
     "errands": {
       "toBuy": "구매 필요",
