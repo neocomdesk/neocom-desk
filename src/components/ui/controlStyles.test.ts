@@ -29,7 +29,7 @@ describe('pointer-height scale', () => {
   it('has no off-scale md:min-h-8 / md:min-w-8 outside the shared control styles', () => {
     const offenders = ['src/features', 'src/routes']
       .flatMap((dir) => sourceFiles(dir))
-      .filter((file) => /\bmd:min-(h|w)-8\b/.test(readFileSync(file, 'utf8')));
+      .filter((file) => /(?<![\w-])md:min-(h|w)-8\b/.test(readFileSync(file, 'utf8')));
     expect(offenders).toEqual([]);
   });
 });
