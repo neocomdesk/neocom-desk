@@ -6,6 +6,7 @@ import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useNow } from '@/lib/useNow';
+import { daysPriceReached } from '@/engine/market/priceHistory';
 import type { OpenOrderRow } from './openOrdersModel';
 import { doThisPrice, rowFixCall } from './orderDoThis';
 import { useOpenOrderDetail, type OrderDetail } from './useOrderDetail';
@@ -231,6 +232,12 @@ export function OrderDetailContent({
             row={row}
             deep={deep}
             sell={sell}
+            reachedDays={daysPriceReached(
+              history?.points ?? [],
+              row.price,
+              row.isBuyOrder,
+              new Date(nowTick)
+            )}
             expanded={isExpanded('numbers')}
             onToggle={() => toggleSection('numbers')}
           />
