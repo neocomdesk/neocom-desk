@@ -3637,10 +3637,12 @@
     "delete": "Löschen",
     "deleteMenu": "Löschen",
     "rename": "Umbenennen",
-    "emptyTitle": "Noch keine Baupläne",
-    "emptyHint": "Erstellen Sie einen Plan, um einen Herstellungsjob durchzurechnen. Oder drücken Sie an beliebiger Stelle in der App Strg+V, um eine Blaupausenliste als Baugruppe einzufügen.",
-    "emptyHint_touch": "Erstellen Sie einen Plan, um einen Herstellungsjob durchzurechnen.",
     "newToIndustry": "Neu in der Industrie?",
+    "firstPlan": {
+      "label": "Zu bauendes Produkt",
+      "hint": "Gib einen Gegenstandsnamen ein und wähle ihn dann aus der Liste.",
+      "example": "Beispiel ausprobieren: {{name}}"
+    },
     "explainer": {
       "title": "Neu in der Industrie?",
       "intro": "Bei der Herstellung wird aus einer Blaupause und Materialien ein Gegenstand. Sie starten den Job in einer Station oder Struktur mit Fabrik, und der Gegenstand ist fertig, wenn der Job-Timer abläuft. Das kann auch ein brandneuer Pilot.",

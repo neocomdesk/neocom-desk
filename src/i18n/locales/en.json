@@ -3637,10 +3637,12 @@
     "delete": "Delete",
     "deleteMenu": "Delete",
     "rename": "Rename",
-    "emptyTitle": "No Build Plans yet",
-    "emptyHint": "Create a plan to price out a manufacturing job. Or press Ctrl+V anywhere in the app to paste a blueprint list as a Build Group.",
-    "emptyHint_touch": "Create a plan to price out a manufacturing job.",
     "newToIndustry": "New to Industry?",
+    "firstPlan": {
+      "label": "Product to build",
+      "hint": "Type an item name, then pick it from the list.",
+      "example": "Try an example: {{name}}"
+    },
     "explainer": {
       "title": "New to Industry?",
       "intro": "Manufacturing turns a blueprint and materials into an item. You start the job at a station or structure with a factory, and the item is ready when the job's timer ends. A brand-new pilot can do it.",

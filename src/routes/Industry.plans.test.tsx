@@ -204,7 +204,7 @@ describe('Industry: owned-blueprint reauth', () => {
     await renderIndustryRoutes();
 
     expect(await screen.findByText(/: grant Industry$/)).toBeInTheDocument();
-    expect(await screen.findByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Product to build' })).toBeInTheDocument();
     expect(screen.getByText('Jobs')).toBeInTheDocument();
   });
 });

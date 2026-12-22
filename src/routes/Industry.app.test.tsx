@@ -19,7 +19,7 @@ describe('Industry routes in App', () => {
   it('opens bare /industry on the Build Plans tab, inside the shell', async () => {
     render(<App />);
 
-    expect(await screen.findByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Product to build' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/industry/plans');
     expect(screen.getByRole('tab', { name: 'Build Plans' })).toHaveAttribute(
       'aria-selected',

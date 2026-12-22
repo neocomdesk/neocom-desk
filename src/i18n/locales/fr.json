@@ -3783,10 +3783,12 @@
     "delete": "Supprimer",
     "deleteMenu": "Supprimer",
     "rename": "Renommer",
-    "emptyTitle": "Aucun plan de production pour l'instant",
-    "emptyHint": "Créez un plan pour chiffrer une tâche de fabrication. Ou appuyez sur Ctrl+V n'importe où dans l'application pour coller une liste de blueprints sous forme de groupe de production.",
-    "emptyHint_touch": "Créez un plan pour chiffrer une tâche de fabrication.",
     "newToIndustry": "Nouveau dans l'industrie ?",
+    "firstPlan": {
+      "label": "Produit à fabriquer",
+      "hint": "Saisissez le nom d’un objet, puis choisissez-le dans la liste.",
+      "example": "Essayer un exemple : {{name}}"
+    },
     "explainer": {
       "title": "Nouveau dans l'industrie ?",
       "intro": "La fabrication transforme un blueprint et des matériaux en objet. Vous lancez la tâche dans une station ou une structure dotée d'une usine, et l'objet est prêt à la fin du minuteur de la tâche. Un tout nouveau pilote peut le faire.",

@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LiveStatus, SearchInput } from '@/components/ui';
+import { Button, LiveStatus, SearchInput } from '@/components/ui';
 import {
   focusRingInsetClassName,
   rowInteractiveClassName,
@@ -15,6 +15,7 @@ import { IndustryActivityPill } from './IndustryActivityPill';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 
 const MAX_RESULTS = 20;
+const EXAMPLE_PRODUCT_TYPE_ID = 587;
 
 interface BlueprintPickerProps {
   catalog: BlueprintCatalog;
@@ -22,6 +23,7 @@ interface BlueprintPickerProps {
   onPickInvention?: (entry: BlueprintCatalogEntry) => void;
   ownedBlueprints?: readonly CharacterBlueprint[];
   className?: string;
+  firstPlan?: boolean;
 }
 
 export function BlueprintPicker({
@@ -30,10 +32,14 @@ export function BlueprintPicker({
   onPickInvention,
   ownedBlueprints = [],
   className = '',
+  firstPlan = false,
 }: BlueprintPickerProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const hintId = useId();
+  const example = firstPlan ? catalog.byProductTypeID.get(EXAMPLE_PRODUCT_TYPE_ID) : undefined;
   const inventionName = (entry: BlueprintCatalogEntry) =>
     t('industry.invention.planName', { blueprint: entry.blueprint.name });
 
@@ -54,13 +60,36 @@ export function BlueprintPicker({
 
   return (
     <div className={className}>
+      {firstPlan && (
+        <>
+          <label htmlFor={inputId} className="block text-sm font-semibold text-text">
+            {t('industry.firstPlan.label')}
+          </label>
+          <p id={hintId} className="mb-2 text-xs text-text-dim">
+            {t('industry.firstPlan.hint')}
+          </p>
+        </>
+      )}
       <SearchInput
         ref={inputRef}
+        id={inputId}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('industry.searchPlaceholder')}
-        aria-label={t('industry.addPlan')}
+        aria-label={firstPlan ? undefined : t('industry.addPlan')}
+        aria-describedby={firstPlan ? hintId : undefined}
+        inputClassName={firstPlan ? 'border-accent-dim!' : undefined}
       />
+      {example && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="mt-2"
+          onClick={() => setQuery(example.productName)}
+        >
+          {t('industry.firstPlan.example', { name: example.productName })}
+        </Button>
+      )}
       <LiveStatus>
         {query.trim() !== '' && t('industry.addPlanResults', { count: results.length })}
       </LiveStatus>

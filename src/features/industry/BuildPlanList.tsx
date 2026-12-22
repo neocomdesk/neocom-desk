@@ -16,7 +16,7 @@ import { Button, EmptyState, IconButton, Panel, Tooltip } from '@/components/ui'
 import * as Icon from '@/components/ui/icons';
 import { useStableCallback } from './useStableCallback';
 import { useUrlFilter } from '@/lib/useUrlState';
-import { usePrefersReducedMotion, useTouchContext } from '@/lib/useMediaQuery';
+import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { BuildPlanFilterBar } from './BuildPlanFilterBar';
 import {
   BUILD_PLAN_FILTER,
@@ -118,7 +118,6 @@ export function BuildPlanList({
   ownedBlueprints,
 }: BuildPlanListProps) {
   const { t } = useTranslation();
-  const touchContext = useTouchContext();
   const reduced = usePrefersReducedMotion();
   const onSelect = useStableCallback(onSelectProp);
   const onDuplicate = useStableCallback(onDuplicateProp);
@@ -274,6 +273,7 @@ export function BuildPlanList({
       onPickInvention={onCreateInvention}
       ownedBlueprints={ownedBlueprints}
       className="min-w-0 flex-1 basis-48"
+      firstPlan={plans.length === 0 && groups.length === 0}
     />
   );
 
@@ -343,13 +343,8 @@ export function BuildPlanList({
           </p>
         )}
 
-        {plans.length === 0 && groups.length === 0 ? (
-          <EmptyState
-            title={t('industry.emptyTitle')}
-            hint={t('industry.emptyHint', { context: touchContext })}
-            className="py-6"
-          />
-        ) : filtering && visiblePlans.length === 0 ? (
+        {plans.length === 0 && groups.length === 0 ? null : filtering &&
+          visiblePlans.length === 0 ? (
           <EmptyState
             title={t('industry.planFilters.noMatchTitle')}
             hint={t('industry.planFilters.noMatchHint')}

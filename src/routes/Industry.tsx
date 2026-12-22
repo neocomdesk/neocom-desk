@@ -799,7 +799,11 @@ export function Industry() {
                       catalog={catalog}
                       selectedId={null}
                       onSelect={(id) => navigate(`/industry/plans/${id}`)}
-                      onCreate={(entry) => void createPlan(entry)}
+                      onCreate={(entry) =>
+                        void (plans.length === 0 && groups.length === 0
+                          ? handleStartPlan(entry)
+                          : createPlan(entry))
+                      }
                       onCreateInvention={(entry) => void handleCreateInventionPlan(entry)}
                       onDuplicate={(id) => void handleDuplicate(id)}
                       onDelete={handleDelete}
@@ -831,6 +835,10 @@ export function Industry() {
             </DataGate>
           )}
         </TabPanel>
+
+        {visitor && tab === 'plans' && (
+          <VisitorSignInCard>{t('industry.visitorJobs')}</VisitorSignInCard>
+        )}
 
         <ConfirmDialog
           open={deletingGroupId !== null}
