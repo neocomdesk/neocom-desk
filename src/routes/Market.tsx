@@ -256,6 +256,7 @@ export function Market() {
   const selectedPinned = quickbarItems.some((item) => item.typeId === selectedTypeId);
 
   const finderPanelRef = useRef<HTMLElement>(null);
+  const treeRef = useRef<HTMLDivElement>(null);
   const backToFinderTypeIdRef = useRef<number | null>(null);
   function handleBackToFinderAndRestoreFocus() {
     backToFinderTypeIdRef.current = selectedTypeId;
@@ -678,7 +679,7 @@ export function Market() {
                     collapsible
                     types={types}
                     onSelect={handleSelectItem}
-                    onCleared={() => searchInputRef.current?.focus()}
+                    onCleared={() => treeRef.current?.querySelector('button')?.focus()}
                     className="mt-3 shrink-0 border-t border-line pt-2"
                   />
                 )}
@@ -717,7 +718,10 @@ export function Market() {
                   !filterResult.bestMatch ? (
                   <EmptyState title={t('market.noResults')} className="py-8" />
                 ) : (
-                  <div className="mt-3 flex min-h-0 flex-col border-t border-line pt-2 lg:flex-1">
+                  <div
+                    ref={treeRef}
+                    className="mt-3 flex min-h-0 flex-col border-t border-line pt-2 lg:flex-1"
+                  >
                     <MarketGroupTree
                       groups={groups ?? []}
                       childrenByParent={childrenByParent}

@@ -14241,7 +14241,7 @@
       "title": "最近見たアイテム",
       "clear": "最近の履歴を消去",
       "showAll": "すべて表示",
-      "showFewer": "一部のみ表示"
+      "showFewer": "表示を減らす"
     },
     "backToFinder": "戻る",
     "loadFailedTitle": "マーケットカタログを読み込めませんでした",

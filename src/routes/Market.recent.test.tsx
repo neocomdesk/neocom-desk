@@ -59,7 +59,7 @@ describe('Market recently viewed items', () => {
     await user.clear(screen.getByRole('searchbox'));
 
     await user.click(await screen.findByRole('button', { name: 'Clear recent items' }));
-    expect(screen.getByRole('searchbox')).toHaveFocus();
+    expect((document.activeElement as HTMLElement).getAttribute('aria-expanded')).toBe('false');
     await waitFor(async () => expect(await stored()).toEqual([]));
   });
 });

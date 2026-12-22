@@ -41,21 +41,9 @@ export function RecentItemsList({
 
   return (
     <section aria-labelledby={`${listId}-title`} className={className}>
-      <div className="flex flex-wrap items-center justify-between gap-x-2">
-        <h2 id={`${listId}-title`} className={eyebrowClassName}>
-          {t('market.recent.title')}
-        </h2>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            void setIds([]);
-            onCleared();
-          }}
-        >
-          {t('market.recent.clear')}
-        </Button>
-      </div>
+      <h2 id={`${listId}-title`} className={eyebrowClassName}>
+        {t('market.recent.title')}
+      </h2>
       <ul id={listId}>
         {shown.map((item) => (
           <li key={item.typeId}>
@@ -76,17 +64,29 @@ export function RecentItemsList({
           </li>
         ))}
       </ul>
-      {canExpand && (
+      <div className="flex flex-wrap gap-2 pt-1">
+        {canExpand && (
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {t(expanded ? 'market.recent.showFewer' : 'market.recent.showAll')}
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"
-          aria-expanded={expanded}
-          aria-controls={listId}
-          onClick={() => setExpanded((open) => !open)}
+          onClick={() => {
+            void setIds([]);
+            onCleared();
+          }}
         >
-          {t(expanded ? 'market.recent.showFewer' : 'market.recent.showAll')}
+          {t('market.recent.clear')}
         </Button>
-      )}
+      </div>
     </section>
   );
 }
