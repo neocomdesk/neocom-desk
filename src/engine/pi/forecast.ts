@@ -62,6 +62,7 @@ export interface ForecastInput {
   routes: readonly PlanetRoute[];
   pi: PiData;
   snapshotMs: number | null;
+  detailFetchedMs?: number;
   nowMs: number;
 }
 
@@ -69,6 +70,7 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
   const { pins, routes, pi, snapshotMs, nowMs } = input;
   if (snapshotMs === null || !(nowMs - snapshotMs <= FORECAST_MAX_AGE_MS)) return null;
   if (pins.length === 0) return null;
+  if (input.detailFetchedMs !== undefined && input.detailFetchedMs < snapshotMs) return null;
 
   const pinIds = new Set(pins.map((pin) => pin.pin_id));
   if (routes.some((r) => !pinIds.has(r.source_pin_id) || !pinIds.has(r.destination_pin_id))) {
@@ -97,8 +99,20 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
   const deliveries: Delivery[] = [];
   const expiries: number[] = [];
   const programs = new Map(extractorProgramsFromPins(pins).map((p) => [p.pinId, p]));
-  const routed = (pinId: number, typeId: number) =>
-    routes.some((r) => r.source_pin_id === pinId && r.content_type_id === typeId);
+  const routesFrom = new Map<number, PlanetRoute[]>();
+  const routesTo = new Map<number, PlanetRoute[]>();
+  const index = (map: Map<number, PlanetRoute[]>, key: number, route: PlanetRoute) => {
+    const list = map.get(key);
+    if (list) list.push(route);
+    else map.set(key, [route]);
+  };
+  for (const r of routes) {
+    index(routesFrom, r.source_pin_id, r);
+    index(routesTo, r.destination_pin_id, r);
+  }
+  const routesOf = (pinId: number, typeId: number) =>
+    (routesFrom.get(pinId) ?? []).filter((r) => r.content_type_id === typeId);
+  const routed = (pinId: number, typeId: number) => routesOf(pinId, typeId).length > 0;
 
   try {
     for (const pin of pins) {
@@ -154,7 +168,9 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
       }
     }
 
-    const horizonMs = expiries.length > 0 ? Math.max(...expiries) : nowMs + FORECAST_MAX_AGE_MS;
+    const lastExpiryMs = Math.max(0, ...expiries);
+    const extracting = lastExpiryMs > snapshotMs;
+    const horizonMs = extracting ? lastExpiryMs : nowMs + FORECAST_MAX_AGE_MS;
     deliveries.sort((a, b) => a.atMs - b.atMs);
 
     const needOf = (factory: Factory, typeId: number) =>
@@ -179,7 +195,7 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
     };
 
     const send = (pinId: number, typeId: number, units: number, atMs: number) => {
-      const out = routes.filter((r) => r.source_pin_id === pinId && r.content_type_id === typeId);
+      const out = routesOf(pinId, typeId);
       let left = units;
       for (const r of out) {
         const factory = factories.get(r.destination_pin_id);
@@ -194,8 +210,7 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
     };
 
     const pull = (factory: Factory) => {
-      for (const r of routes) {
-        if (r.destination_pin_id !== factory.pinId) continue;
+      for (const r of routesTo.get(factory.pinId) ?? []) {
         const store = stores.get(r.source_pin_id);
         if (!store) continue;
         const held = store.units.get(r.content_type_id) ?? 0;
@@ -222,6 +237,13 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
         }
       }
     };
+
+    for (const r of routes) {
+      const store = stores.get(r.destination_pin_id);
+      if (store && store.capacityM3 - store.usedM3 < volume(r.content_type_id)) {
+        store.fullAtMs = snapshotMs;
+      }
+    }
 
     step(snapshotMs);
     const idleAtStart = [...factories.values()]
@@ -277,7 +299,7 @@ export function forecastColony(input: ForecastInput): ColonyForecast | null {
     return {
       snapshotMs,
       horizonMs,
-      hasExtractors: expiries.length > 0,
+      hasExtractors: extracting,
       fills: [...stores.values()]
         .flatMap((s) =>
           s.fullAtMs === null ? [] : [{ pinId: s.pinId, typeId: s.typeId, atMs: s.fullAtMs }]

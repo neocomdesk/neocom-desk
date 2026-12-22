@@ -369,7 +369,13 @@ export const ColonyRowView = memo(function ColonyRowView(props: ColonyRowViewPro
     storage.extractionStopped && !forecastFills
       ? t('piColonies.notFilling')
       : storage.hoursToFull === null
-        ? t(storage.forecast ? 'piColonies.forecast.noFill' : 'piColonies.unknown')
+        ? t(
+            !storage.forecast
+              ? 'piColonies.unknown'
+              : storage.forecast.hasExtractors
+                ? 'piColonies.forecast.noFill'
+                : 'piColonies.forecast.noFillIdle'
+          )
         : forecastNote && storage.hoursToFull <= 0
           ? t('piColonies.forecast.fullNow')
           : storage.hoursToFull >= 336

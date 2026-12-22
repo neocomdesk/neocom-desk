@@ -11712,7 +11712,8 @@
         "factories_other": "{{planet}}에 {{item}}을(를) 만드는 공장 {{count}}개를 더 둘 공간이 있어요.",
         "factoriesFrom": "{{planets}}의 잉여분을 사용해요.",
         "factoriesRemoveFirst": "먼저 놀고 있는 공장을 제거해서 공간을 만드세요.",
-        "storageForecast_other": "예측: {{planet}}의 런치패드가 {{hours}}시간 안에 가득 차요. {{count}}일마다 하는 수송보다 빨라요. 더 일찍 수송하거나 저장 장치를 추가하세요."
+        "storageForecast_other": "예측: {{planet}}의 런치패드가 {{hours}}시간 안에 가득 차요. {{count}}일마다 하는 수송보다 빨라요. 더 일찍 수송하거나 저장 장치를 추가하세요.",
+        "storageForecastNow_other": "예측: {{planet}}의 발사대가 가득 찼습니다. 지금 수거하거나 저장고를 추가하세요."
       },
       "rebuildTitle": "바꿀 것",
       "rebuildTitleThen": "그다음 더 벌고 싶다면: 재건",
@@ -12282,18 +12283,19 @@
       "quietStopped": "추출기가 멈출 때까지 가득 차거나 원료가 떨어지지 않았습니다.",
       "quiet": "앞으로 14일 동안 가득 차거나 원료가 떨어지지 않습니다.",
       "fullIn": "{{left}} 후 가득 참",
-      "fullNow": "가득 참",
+      "fullNow": "가득 찼음",
       "dryIn": "{{left}} 후 원료 소진",
-      "dryNow": "원료 소진",
+      "dryNow": "소진됐음",
       "outOf": "{{input}} 부족",
       "fedUntilStop": "추출기가 멈출 때까지 공급됨",
       "fed": "앞으로 14일간 공급됨",
       "rowNote": "예측, {{age}} 전에 열람",
-      "noFill": "가득 안 참",
+      "noFill": "정지 전에는 안 참",
       "help": "식민지를 마지막으로 연 상태를 기준으로 발사대나 저장고가 가득 차는 시점을 예측하고 {{hours}}시간 수거 주기와 비교합니다. 그 후 아무것도 옮기지 않았을 때만 맞습니다.",
       "factories_one": "공장 {{count}}개: {{product}}",
       "factories_other": "공장 {{count}}개: {{product}}",
-      "storage": "저장고"
+      "storage": "저장고",
+      "noFillIdle": "14일간 안 참"
     }
   },
   "piShared": {

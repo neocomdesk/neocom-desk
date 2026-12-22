@@ -118,4 +118,21 @@ describe('forecastColony', () => {
     expect(run([pad(), noBaseline], [route(9, 1, RAW, 500)])).toBeNull();
     expect(run([pad(), factory(2, 10)], [route(2, 1, MID, 20)])).toBeNull();
   });
+
+  it('reports an already full pad and ignores a detail older than the colony', () => {
+    const pins = [pad([[RAW, 1000]]), extractor(T0 + HOUR_MS / 2)];
+    const routes = [route(9, 1, RAW, 500)];
+    expect(run(pins, routes)?.fills[0]?.atMs).toBe(T0);
+    expect(
+      forecastColony({ pins, routes, pi, snapshotMs: T0, nowMs: T0, detailFetchedMs: T0 - 1 })
+    ).toBeNull();
+  });
+
+  it('keeps draining stock when every extractor stopped before the snapshot', () => {
+    const result = run(
+      [pad([[RAW, 100]]), extractor(T0), factory(2, 10)],
+      [route(9, 1, RAW, 500), route(1, 2, RAW, 100), route(2, 1, MID, 20)]
+    );
+    expect(result?.factories[0]?.dryAtMs).toBe(T0 + HOUR_MS);
+  });
 });

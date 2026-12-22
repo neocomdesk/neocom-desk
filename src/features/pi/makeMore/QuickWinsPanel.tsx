@@ -40,11 +40,18 @@ function QuickWinSentence({ win, names }: { win: QuickWinRow; names: Map<number,
     case 'storage':
       return (
         <Sentence
-          text={t(detail.forecast ? 'piPlan.make.win.storageForecast' : 'piPlan.make.win.storage', {
-            hours: Math.max(1, Math.round(detail.hoursToFull)),
-            count: Math.max(1, Math.round(detail.haulHours / 24)),
-            planet: '{planet}',
-          })}
+          text={t(
+            !detail.forecast
+              ? 'piPlan.make.win.storage'
+              : detail.hoursToFull > 0
+                ? 'piPlan.make.win.storageForecast'
+                : 'piPlan.make.win.storageForecastNow',
+            {
+              hours: Math.max(1, Math.round(detail.hoursToFull)),
+              count: Math.max(1, Math.round(detail.haulHours / 24)),
+              planet: '{planet}',
+            }
+          )}
           slots={{ planet }}
         />
       );

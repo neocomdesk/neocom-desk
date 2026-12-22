@@ -12393,7 +12393,9 @@
         "factoriesFrom": "Sie nutzt den Überschuss von {{planets}}.",
         "factoriesRemoveFirst": "Entfernen Sie zuerst die ungenutzten Fabriken, um Platz zu schaffen.",
         "storageForecast_one": "Prognose: Die Startrampe auf {{planet}} ist in {{hours}} Std. voll, vor Ihrem täglichen Transport. Transportieren Sie früher oder fügen Sie eine Lagereinheit hinzu.",
-        "storageForecast_other": "Prognose: Die Startrampe auf {{planet}} ist in {{hours}} Std. voll, vor Ihrem Transport alle {{count}} Tage. Transportieren Sie früher oder fügen Sie eine Lagereinheit hinzu."
+        "storageForecast_other": "Prognose: Die Startrampe auf {{planet}} ist in {{hours}} Std. voll, vor Ihrem Transport alle {{count}} Tage. Transportieren Sie früher oder fügen Sie eine Lagereinheit hinzu.",
+        "storageForecastNow_one": "Prognose: Die Startrampe von {{planet}} ist voll gelaufen. Hole jetzt ab oder baue ein Lager dazu.",
+        "storageForecastNow_other": "Prognose: Die Startrampe von {{planet}} ist voll gelaufen. Hole jetzt ab oder baue ein Lager dazu."
       },
       "rebuildTitle": "Was zu ändern ist",
       "rebuildTitleThen": "Danach, wenn Sie mehr wollen: umbauen",
@@ -12931,7 +12933,7 @@
       "roomFactories_one": "{{count}} weitere Fabrik, die {{product}} herstellt.",
       "roomFactories_other": "{{count}} weitere Fabriken, die {{product}} herstellen.",
       "storageForecast": "Prognose: Die Startrampe ist in {{in}} voll, vor deiner Abholung. Hole jetzt ab oder baue ein Lager dazu.",
-      "storageForecastNow": "Prognose: Die Startrampe ist jetzt voll. Hole jetzt ab oder baue ein Lager dazu."
+      "storageForecastNow": "Prognose: Die Startrampe ist voll gelaufen. Hole jetzt ab oder baue ein Lager dazu."
     },
     "fixVerb": {
       "restart": "Neustart",
@@ -13011,18 +13013,19 @@
       "quietStopped": "Nichts ist voll oder leer gelaufen, bevor die Extraktoren gestoppt haben.",
       "quiet": "In den nächsten 14 Tagen läuft nichts voll oder leer.",
       "fullIn": "Voll in {{left}}",
-      "fullNow": "Jetzt voll",
+      "fullNow": "Voll gelaufen",
       "dryIn": "Leer in {{left}}",
-      "dryNow": "Jetzt leer",
+      "dryNow": "Leer gelaufen",
       "outOf": "{{input}} fehlt",
       "fedUntilStop": "Versorgt, bis die Extraktoren stoppen",
       "fed": "Für die nächsten 14 Tage versorgt",
       "rowNote": "Prognose, geöffnet vor {{age}}",
-      "noFill": "Nicht voll",
+      "noFill": "Nicht vor Stopp",
       "help": "Prognose, wann Startrampe oder Lager voll sind, ab dem Stand beim letzten Öffnen, verglichen mit deinem Abholintervall von {{hours}} h. Sie gilt nur, wenn seitdem nichts bewegt wurde.",
       "factories_one": "{{count}} Fabrik: {{product}}",
       "factories_other": "{{count}} Fabriken: {{product}}",
-      "storage": "Lager"
+      "storage": "Lager",
+      "noFillIdle": "Nicht in 14 Tagen"
     }
   },
   "piShared": {

@@ -19,7 +19,7 @@ function Line({
   return (
     <li className="flex items-start gap-x-3 py-1.5 text-xs">
       <TypeIcon typeId={typeId} size={32} width={20} height={20} />
-      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1 leading-5">
         <span className="min-w-0 flex-1 max-md:basis-full">{name}</span>
         {children}
       </div>
@@ -66,9 +66,11 @@ export function ColonyForecastSection({
     );
   }
 
-  const when = (atMs: number, soon: string, now: string) => (
+  const when = (atMs: number, soon: string, now: string, urgentHours = 0) => (
     <>
-      <span className="text-warning tabular-nums">
+      <span
+        className={`tabular-nums ${atMs - nowMs < urgentHours * HOUR_MS ? 'text-danger' : 'text-warning'}`}
+      >
         {atMs > nowMs ? t(soon, { left: left(atMs) }) : t(now)}
       </span>
       <span className="text-text-dim tabular-nums">{eveWhen(atMs, nowMs)}</span>
@@ -81,7 +83,7 @@ export function ColonyForecastSection({
       <ul className="divide-y divide-line">
         {fills.map((fill) => (
           <Line key={fill.pinId} typeId={fill.typeId} name={storeName(fill.typeId)}>
-            {when(fill.atMs, 'piColonies.forecast.fullIn', 'piColonies.forecast.fullNow')}
+            {when(fill.atMs, 'piColonies.forecast.fullIn', 'piColonies.forecast.fullNow', 24)}
           </Line>
         ))}
         {factories.map((group) => (

@@ -243,6 +243,7 @@ export interface RowInput {
   haulHours: number;
   advice: RowAdvice | null;
   dataAgeHours?: number | null;
+  detailFetchedAt?: Date;
   expectedIdle?: number | null;
 }
 
@@ -305,6 +306,7 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
           routes: detail.routes,
           pi,
           snapshotMs: parseInstant(planet.last_update),
+          detailFetchedMs: input.detailFetchedAt?.getTime(),
           nowMs,
         })
       : null;

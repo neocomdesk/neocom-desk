@@ -13074,7 +13074,10 @@
         "factoriesRemoveFirst": "Retirez d'abord ses usines inactives pour faire de la place.",
         "storageForecast_one": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport quotidien. Transportez plus tôt ou ajoutez une installation de stockage.",
         "storageForecast_many": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage.",
-        "storageForecast_other": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage."
+        "storageForecast_other": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage.",
+        "storageForecastNow_one": "Prévision : la rampe de lancement de {{planet}} s’est remplie. Collectez maintenant ou ajoutez un stockage.",
+        "storageForecastNow_many": "Prévision : la rampe de lancement de {{planet}} s’est remplie. Collectez maintenant ou ajoutez un stockage.",
+        "storageForecastNow_other": "Prévision : la rampe de lancement de {{planet}} s’est remplie. Collectez maintenant ou ajoutez un stockage."
       },
       "rebuildTitle": "Ce qu'il faut changer",
       "rebuildTitleThen": "Ensuite, si vous en voulez plus : reconstruisez",
@@ -13656,7 +13659,7 @@
       "roomFactories_many": "{{count}} usines de plus fabriquant {{product}}.",
       "roomFactories_other": "{{count}} usines de plus fabriquant {{product}}.",
       "storageForecast": "Prévision : la rampe de lancement sera pleine dans {{in}}, avant votre collecte. Collectez maintenant ou ajoutez un stockage.",
-      "storageForecastNow": "Prévision : la rampe de lancement est pleine. Collectez maintenant ou ajoutez un stockage."
+      "storageForecastNow": "Prévision : la rampe de lancement s’est remplie. Collectez maintenant ou ajoutez un stockage."
     },
     "fixVerb": {
       "restart": "Redémarrer",
@@ -13740,18 +13743,19 @@
       "quietStopped": "Rien ne s'est rempli ni épuisé avant l'arrêt des extracteurs.",
       "quiet": "Rien ne se remplit ni ne s'épuise dans les 14 prochains jours.",
       "fullIn": "Plein dans {{left}}",
-      "fullNow": "Plein",
+      "fullNow": "Rempli",
       "dryIn": "À sec dans {{left}}",
-      "dryNow": "À sec",
+      "dryNow": "Épuisé",
       "outOf": "manque de {{input}}",
       "fedUntilStop": "Alimentées jusqu'à l'arrêt des extracteurs",
       "fed": "Alimentées pour les 14 prochains jours",
-      "rowNote": "prévision, ouverte il y a {{age}}",
-      "noFill": "Pas plein",
+      "rowNote": "Prévision, ouverte il y a {{age}}",
+      "noFill": "Pas avant l’arrêt",
       "help": "Prévision du remplissage de la rampe ou du stockage, depuis votre dernière ouverture de la colonie, comparée à votre collecte toutes les {{hours}} h. Elle ne vaut que si rien n'a été déplacé depuis.",
       "factories_one": "{{count}} usine : {{product}}",
       "factories_other": "{{count}} usines : {{product}}",
-      "storage": "Stockage"
+      "storage": "Stockage",
+      "noFillIdle": "Pas en 14 jours"
     }
   },
   "piShared": {
