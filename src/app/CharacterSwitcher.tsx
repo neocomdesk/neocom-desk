@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
   SearchInput,
 } from '@/components/ui';
-import { LiveStatus } from '@/components/ui/LiveStatus';
+import { LiveNote } from '@/components/ui/LiveStatus';
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar';
 import { Pill } from '@/components/ui/Pill';
 import * as Icon from '@/components/ui/icons';
@@ -79,10 +79,12 @@ export function CharacterSwitcher({
         align="start"
         aria-label={t('nav.characterSwitcher')}
         className={cx(
-          'flex max-h-[min(28rem,var(--radix-popover-content-available-height))] max-w-[90vw] flex-col p-0',
-          searchable ? 'w-80' : 'w-max min-w-56'
+          'flex max-w-[90vw] flex-col p-0',
+          searchable
+            ? 'h-[min(28rem,var(--radix-popover-content-available-height))] w-80'
+            : 'max-h-[min(28rem,var(--radix-popover-content-available-height))] w-max min-w-56'
         )}
-        onOpenAutoFocus={coarse ? (event) => event.preventDefault() : undefined}
+        onOpenAutoFocus={coarse && searchable ? (event) => event.preventDefault() : undefined}
       >
         {searchable && (
           <div className="border-b border-line p-1">
@@ -99,8 +101,7 @@ export function CharacterSwitcher({
             />
           </div>
         )}
-        {noMatches && <p className="px-3 py-2 text-sm text-text-dim">{noMatches}</p>}
-        {searchable && <LiveStatus>{noMatches}</LiveStatus>}
+        {noMatches && <LiveNote className="px-3 py-2 text-sm text-text-dim">{noMatches}</LiveNote>}
         <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
           {matches.map((row) => {
             const active = row.characterId === activeId;

@@ -6,6 +6,7 @@ import '@/i18n';
 import { db } from '@/db';
 import { SCOPE_GROUPS } from '@/esi/registry';
 import { scopesForGroup } from '@/esi/scopes';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { seedCharacter, seedGrant } from '@/test/seed';
 import { CharacterSwitcher } from './CharacterSwitcher';
@@ -147,5 +148,24 @@ describe('CharacterSwitcher', () => {
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(6));
     await userEvent.click(screen.getByRole('button', { name: 'Characters' }));
     expect(await screen.findByRole('searchbox')).toHaveValue('');
+  });
+
+  it('leaves the search box unfocused on a touch screen, so no keyboard opens', async () => {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query === COARSE_POINTER_QUERY,
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList
+    );
+    await seed(4, 'Niko', 1);
+    await seed(5, 'Orla', 1);
+    await seed(6, 'Zed Runner', 1);
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+    expect(await screen.findByRole('searchbox')).not.toHaveFocus();
+    vi.restoreAllMocks();
   });
 });
