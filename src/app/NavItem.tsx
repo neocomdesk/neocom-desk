@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { IconButton, Tooltip } from '@/components/ui';
@@ -76,6 +77,7 @@ export function NavItem({
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const granted = useGrantedScopes();
   const location = useLocation();
+  const lockedReasonId = useId();
   const originState =
     to === '/characters' ? { from: location.pathname + location.search } : undefined;
   const warm = () => {
@@ -90,6 +92,7 @@ export function NavItem({
   const linkClass = tab ? mobileNavClass : tile ? tileClass : bar ? barClass : navClass;
   const isActive = navPageFor(location.pathname) === to;
   const swatch = useNavColors((state) => state.value[to]);
+  const cornerTaken = counted || attention;
   const link = (
     <Link
       to={to}
@@ -101,6 +104,7 @@ export function NavItem({
       onPointerDown={warm}
       className={cx(linkClass({ isActive }), className)}
       data-locked={locked ? 'true' : undefined}
+      aria-describedby={locked ? lockedReasonId : undefined}
       aria-label={
         counted
           ? t(badgeLabelKey ?? 'nav.alertsWithCount', { count: badge })
@@ -148,13 +152,23 @@ export function NavItem({
         </span>
       )}
       {locked && (
-        <span
-          aria-hidden="true"
-          className={cx(
-            'size-1.5 shrink-0 rounded-full bg-warning',
-            tab || tile ? 'absolute top-1.5 right-1.5' : 'ml-auto'
-          )}
-        />
+        <>
+          <span
+            aria-hidden="true"
+            data-locked-mark
+            className={cx(
+              'flex shrink-0 text-text-dim',
+              tab || tile
+                ? cx('absolute top-1', cornerTaken ? 'left-1' : 'right-1')
+                : !counted && 'ml-auto'
+            )}
+          >
+            <Icon.Locked className="size-3" />
+          </span>
+          <span id={lockedReasonId} hidden>
+            {t(lockedTipKey)}
+          </span>
+        </>
       )}
     </Link>
   );
