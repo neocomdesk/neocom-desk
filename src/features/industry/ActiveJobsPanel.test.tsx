@@ -355,7 +355,11 @@ describe('ActiveJobsPanel: 403 (missing scope) surfaces a distinct re-login stat
     const loginButton = await screen.findByRole('button', { name: 'Grant in EVE' });
     await user.click(loginButton);
     expect(beginEveLogin).toHaveBeenCalledTimes(1);
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: CHAR_ID, groups: ['industry'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: CHAR_ID,
+      groups: ['industry'],
+    });
   });
 
   it('REFRESH while scope is missing re-fetches and re-shows the re-login state, not a silent no-op', async () => {
@@ -1325,7 +1329,11 @@ describe('ActiveJobsPanel: cross-character view (issue #607)', () => {
 
     expect(await screen.findByText('Pilot Two: log in again')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Log in' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: CHAR_B, groups: ['industry'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: CHAR_B,
+      groups: ['industry'],
+    });
   });
 
   it('clears the spinner when the cross-character fan-out itself fails, rather than spinning forever', async () => {

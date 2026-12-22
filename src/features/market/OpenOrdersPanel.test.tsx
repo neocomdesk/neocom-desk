@@ -252,7 +252,11 @@ describe('OpenOrdersPanel', () => {
 
     expect(await screen.findByText('Bravo: grant Market orders')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Grant in EVE' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: 2, groups: ['marketOrders'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: 2,
+      groups: ['marketOrders'],
+    });
   });
 
   it('says what fills the list when the character really has no open orders', async () => {
