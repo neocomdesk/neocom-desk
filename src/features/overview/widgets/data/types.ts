@@ -20,7 +20,7 @@ import type {
   StructuresBoardData,
 } from '../../data/boardData';
 import type { IncursionsBoardData } from '../../data/incursionsBoard';
-import type { CorpContractsFeed, CorpOrdersFeed, CorpSrpFeed } from './corpFeeds';
+import type { CorpContractsFeed, CorpLossesFeed, CorpOrdersFeed, CorpSrpFeed } from './corpFeeds';
 import type {
   CorpAssetsFeed,
   CorpCustomsFeed,
