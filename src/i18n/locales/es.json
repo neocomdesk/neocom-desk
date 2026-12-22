@@ -3805,10 +3805,11 @@
     "delete": "Eliminar",
     "deleteMenu": "Eliminar",
     "rename": "Renombrar",
-    "emptyTitle": "Aún no hay planes de fabricación",
-    "emptyHint": "Crea un plan para calcular el coste de un trabajo de fabricación. O pulsa Ctrl+V en cualquier parte de la app para pegar una lista de planos como Grupo de fabricación.",
-    "emptyHint_touch": "Crea un plan para calcular el coste de un trabajo de fabricación.",
     "newToIndustry": "¿Nuevo en la industria?",
+    "firstPlan": {
+      "label": "Producto a fabricar",
+      "hint": "Escribe el nombre de un objeto y elígelo en la lista."
+    },
     "explainer": {
       "title": "¿Nuevo en la industria?",
       "intro": "La fabricación convierte un plano y materiales en un objeto. Inicias el trabajo en una estación o estructura con fábrica, y el objeto está listo cuando termina el temporizador del trabajo. Hasta un piloto recién llegado puede hacerlo.",
