@@ -120,6 +120,7 @@ export interface LoadWithCacheStatusOptions {
   expiresCapture?: ExpiresCapture;
   staleAfterMs?: number;
   allowStaleServe?: boolean;
+  longGrace?: boolean;
 }
 
 export interface LoadSingleWithCacheOptions extends LoadWithCacheStatusOptions {
@@ -442,7 +443,9 @@ export async function loadWithCacheStatus<T>(
       lane,
       reason,
       () => loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane),
-      options.notBefore === undefined ? STALE_GRACE_MS : NOT_BEFORE_GRACE_MS
+      options.notBefore === undefined && options.longGrace !== true
+        ? STALE_GRACE_MS
+        : NOT_BEFORE_GRACE_MS
     );
   });
 }
