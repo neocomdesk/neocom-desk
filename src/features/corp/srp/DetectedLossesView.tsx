@@ -89,7 +89,7 @@ export function DetectedLossesView() {
   if (load.status === 'failed') {
     body = <LoadFailedState title={t('srp.detected.loadFailed')} onRetry={load.retry} />;
   } else if (load.status !== 'ready') {
-    body = <Spinner label={t('common.loading')} />;
+    body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (rows.length === 0) {
     body = <EmptyState title={t('srp.detected.empty.title')} hint={t('srp.detected.empty.hint')} />;
   } else {

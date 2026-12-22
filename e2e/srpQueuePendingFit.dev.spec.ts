@@ -9,6 +9,7 @@ import type { setSrpOfficerBackendOverride } from '../src/features/corp/srpBacke
 import type { createSrpFixture } from '../src/storybook/srpFixture';
 import type { createSrpOfficerFixture } from '../src/storybook/srpOfficerFixture';
 import type { db } from '../src/db';
+import type { recordSrpProbe } from '../src/features/corp/srp/srpNavProbe';
 
 async function openQueue(page: Page): Promise<void> {
   await page.route('https://esi.evetech.net/**', async (route) => {
@@ -31,6 +32,7 @@ async function openQueue(page: Page): Promise<void> {
         officer: '/src/features/corp/srpBackendOverride.ts',
         srpFixture: '/src/storybook/srpFixture.ts',
         officerFixture: '/src/storybook/srpOfficerFixture.ts',
+        probe: '/src/features/corp/srp/srpNavProbe.ts',
       };
       const srp = (await import(urls.srp)) as {
         setSrpBackendOverride: typeof setSrpBackendOverride;
@@ -45,6 +47,8 @@ async function openQueue(page: Page): Promise<void> {
         createSrpOfficerFixture: typeof createSrpOfficerFixture;
       };
       const store = (await import(urls.db)) as { db: typeof db };
+      const probe = (await import(urls.probe)) as { recordSrpProbe: typeof recordSrpProbe };
+      probe.recordSrpProbe(characterId, corporationId, true);
       const updated = await store.db.characters.update(characterId, { corporationId });
       const backend = srpFixture.createSrpFixture('director', 'configured');
       const verify = backend.verify;
