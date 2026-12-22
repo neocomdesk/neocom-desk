@@ -85,7 +85,7 @@ async function shots(page: Page, state: string, target: string, expected: RegExp
     const dialog = page.getByRole('dialog');
     const field = dialog.getByRole('textbox', { name: /Target margin/ });
     await field.fill(target);
-    await dialog.getByText(expected).waitFor({ timeout: 10_000 });
+    await dialog.getByText(expected).first().waitFor({ timeout: 10_000 });
     await dialog.getByRole('button', { name: /Copy price/ }).scrollIntoViewIfNeeded();
     await field.evaluate((el) => el.closest('section')!.scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(800);

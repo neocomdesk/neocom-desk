@@ -49,7 +49,7 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
     );
 
   return (
-    <div className="space-y-2">
+    <div className="relative space-y-2">
       <p>{t('industry.listingPrice.intro')}</p>
       <label className="flex flex-wrap items-center gap-2">
         <span className="text-text-dim">{t('industry.listingPrice.target')}</span>
