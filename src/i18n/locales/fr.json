@@ -3249,6 +3249,8 @@
     "editBonus": "Modifier le bonus"
   },
   "plans": {
+    "visitorEmptyHint": "Créez un plan, puis ajoutez les compétences à entraîner.",
+    "visitorNote": "Les temps d'entraînement supposent des attributs par défaut et aucune compétence apprise. Connectez-vous pour utiliser les vôtres et voir votre file et vos réaffectations.",
     "closest": {
       "title": "Qui est le plus proche",
       "titleCount_one": "Qui est le plus proche · {{count}} personnage",

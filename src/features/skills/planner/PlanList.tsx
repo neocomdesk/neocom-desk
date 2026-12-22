@@ -37,6 +37,7 @@ interface PlanListProps {
   onRename: (id: string, name: string) => void;
   otherCharacters?: readonly Pick<CharacterRecord, 'characterId' | 'name'>[];
   onCopyToCharacter?: (id: string, characterId: number) => void;
+  emptyHintKey?: 'plans.emptyHint' | 'plans.visitorEmptyHint';
   stats?: ReadonlyMap<string, PlanRowStats>;
   activePlanId?: string;
   autoRenamePlanId?: string | null;
@@ -191,6 +192,7 @@ export function PlanList({
   onDelete,
   onRename,
   otherCharacters = [],
+  emptyHintKey = 'plans.emptyHint',
   onCopyToCharacter,
   stats,
   activePlanId,
@@ -221,7 +223,7 @@ export function PlanList({
   return (
     <div className="space-y-2">
       {plans.length === 0 ? (
-        <EmptyState title={t('plans.emptyTitle')} hint={t('plans.emptyHint')} className="py-6" />
+        <EmptyState title={t('plans.emptyTitle')} hint={t(emptyHintKey)} className="py-6" />
       ) : (
         <ul className="rounded-xs border border-line">
           {plans.map((plan) => (

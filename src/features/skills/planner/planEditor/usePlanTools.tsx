@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { DataAgeBadge } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
 import type { SkillPlanRecord } from '@/db';
@@ -65,6 +66,7 @@ export function usePlanTools({
 }) {
   const { t } = useTranslation();
   const roster = useCharacters();
+  const visitor = characterId === VISITOR_OWNER_ID;
   const { scheduled, alphaCappedSteps } = schedule;
   const { cloneState, whatIf, matchedCloneId, activeBoosters } = assumptions;
   const skillsToBuy = (collapsible: boolean) => (
@@ -91,23 +93,31 @@ export function usePlanTools({
           markersVerdict={markersVerdict}
           trainedSkillsKnown={trainedSkillsKnown}
           onAddFitGoal={onAddFitGoal}
+          visitor={visitor}
         />
       ),
     },
-    {
-      id: 'attributes',
-      title: t('plans.toolsAttributes'),
-      actions: attributesResult?.fetchedAt && (
-        <DataAgeBadge date={attributesResult.fetchedAt} expiresAt={attributesResult.expiresAt} />
-      ),
-      content: (
-        <AttributesToolSection
-          attributesResult={attributesResult}
-          implants={implants}
-          attributeBaseline={attributeBaseline}
-        />
-      ),
-    },
+    ...(visitor
+      ? []
+      : [
+          {
+            id: 'attributes',
+            title: t('plans.toolsAttributes'),
+            actions: attributesResult?.fetchedAt && (
+              <DataAgeBadge
+                date={attributesResult.fetchedAt}
+                expiresAt={attributesResult.expiresAt}
+              />
+            ),
+            content: (
+              <AttributesToolSection
+                attributesResult={attributesResult}
+                implants={implants}
+                attributeBaseline={attributeBaseline}
+              />
+            ),
+          },
+        ]),
     ...(isDesktop
       ? [
           {
@@ -143,18 +153,22 @@ export function usePlanTools({
               />
             ),
           },
-          {
-            id: 'injectors',
-            title: t('plans.injectors.title'),
-            content: (
-              <InjectorFactsPanel
-                scheduled={scheduled}
-                totalSp={totalSp}
-                unallocatedSp={unallocatedSp}
-                cloneState={cloneState}
-              />
-            ),
-          },
+          ...(visitor
+            ? []
+            : [
+                {
+                  id: 'injectors',
+                  title: t('plans.injectors.title'),
+                  content: (
+                    <InjectorFactsPanel
+                      scheduled={scheduled}
+                      totalSp={totalSp}
+                      unallocatedSp={unallocatedSp}
+                      cloneState={cloneState}
+                    />
+                  ),
+                },
+              ]),
         ],
       },
     },

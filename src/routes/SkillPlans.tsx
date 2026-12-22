@@ -8,6 +8,10 @@ import { acceleratorId, injectedAccelerator } from '@/features/accelerator/chara
 import { DataAgeBadge, Spinner, CachedNotice, Toast } from '@/components/ui';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { useActiveCharacter } from '@/stores/activeCharacter';
+import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
+import { PlanListPane } from '@/features/skills/planner/PlanListPane';
+import { SkillPlanVisitorNote } from '@/features/skills/planner/SkillPlanVisitorNote';
 import { scheduleSync } from '@/sync';
 import type { OptimizeQueueToastState, SkillPlanImportState } from '@/lib/shortcuts';
 import { parseSkillQueue } from '@/engine/skills/queueImport';
@@ -39,6 +43,50 @@ import { useTicker } from '@/lib/ticker';
 const TICK_MS = 30_000;
 
 export function SkillPlans() {
+  const { t } = useTranslation();
+  const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
+  const hydrated = useActiveCharacter((state) => state.hydrated);
+  const characterCount = useCharacterCountOrLoading();
+  if (!hydrated || (activeCharacterId === null && characterCount === undefined)) {
+    return <Spinner block="page" label={t('common.loading')} />;
+  }
+  if (activeCharacterId !== null) return <CharacterSkillPlans />;
+  if (characterCount === 0) return <VisitorSkillPlans />;
+  return <Navigate to="/characters" replace />;
+}
+
+function VisitorSkillPlans() {
+  const { catalog, attributes, trainedSkills } = usePlanEditorData(VISITOR_OWNER_ID);
+  const scheduleInputs = useMemo(
+    () =>
+      catalog
+        ? {
+            catalog,
+            trained: trainedSkills,
+            trainedSkillsKnown: true,
+            queueEntries: [],
+            attributes,
+            attributeBaseline: null,
+            implants: {},
+          }
+        : undefined,
+    [catalog, trainedSkills, attributes]
+  );
+  return (
+    <div className="mx-auto max-w-page space-y-4">
+      <SkillsPageHeader />
+      <SkillsSubNav />
+      <SkillPlanVisitorNote />
+      <PlanListPane
+        activeCharacterId={VISITOR_OWNER_ID}
+        remapInfo={null}
+        scheduleInputs={scheduleInputs}
+      />
+    </div>
+  );
+}
+
+function CharacterSkillPlans() {
   const { t } = useTranslation();
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const hydrated = useActiveCharacter((state) => state.hydrated);

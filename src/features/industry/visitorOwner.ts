@@ -4,6 +4,7 @@ import { buildGroupsFor, useBuildGroups, withBuildGroups } from './buildGroups';
 import { useExpandedGroups } from './expandedGroups';
 
 export async function adoptVisitorBuilds(characterId: number): Promise<boolean> {
+  const movedSkillPlans = await adoptVisitorSkillPlans(characterId).catch(() => 0);
   const moved = await db.buildPlans
     .where('characterId')
     .equals(VISITOR_OWNER_ID)
@@ -23,7 +24,11 @@ export async function adoptVisitorBuilds(characterId: number): Promise<boolean> 
       );
   }
   const movedExpanded = await adoptVisitorExpandedGroups(characterId).catch(() => false);
-  return moved > 0 || visitorGroups.length > 0 || movedExpanded;
+  return movedSkillPlans > 0 || moved > 0 || visitorGroups.length > 0 || movedExpanded;
+}
+
+async function adoptVisitorSkillPlans(characterId: number): Promise<number> {
+  return db.skillPlans.where('characterId').equals(VISITOR_OWNER_ID).modify({ characterId });
 }
 
 async function adoptVisitorExpandedGroups(characterId: number): Promise<boolean> {
