@@ -53,6 +53,7 @@ export interface FeatureEvents {
   render_error: Record<never, never>;
   app_installed: Record<never, never>;
   notification_permission: { outcome: string };
+  extractor_alert_offer: { step: 'shown' | 'accepted' | 'dismissed' };
 }
 
 export type FeatureEventName = keyof FeatureEvents;

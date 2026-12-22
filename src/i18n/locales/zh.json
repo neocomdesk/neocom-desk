@@ -13768,6 +13768,13 @@
     "running": "正在加载角色数据…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "在提取器停止前向本设备发送提醒，即使 Neocom Desk 已关闭。",
+      "enable": "提醒我",
+      "confirmed": "提取器提醒已开启。应用关闭时，按你上次打开应用时获知的时间发送。",
+      "settingsLink": "通知设置",
+      "dismiss": "关闭提取器提醒推荐"
+    },
     "prompt": {
       "title": "开启通知？",
       "body": "Neocom Desk 可以就技能训练、邮件、工业任务等通知你。你可以在设置中按角色精确选择通知内容。",

@@ -26,12 +26,18 @@ import { loadPlanPrices } from '@/features/pi/planPrices';
 import type { PiData } from '@/sde/types';
 import { DAY_MS } from '@/lib/age';
 import { configureClipboard } from '@/lib/clipboard';
+import { webPushSupport } from '@/sync/webPushSupport';
+import {
+  DEFAULT_NOTIFICATION_PROMPT_STATE,
+  useNotificationPromptState,
+} from '@/features/notifications/permission';
 
 const WATER = 3645;
 const WATER_NAME = 'Water';
 const TRANSMITTER = 9840;
 const TRANSMITTER_NAME = 'Transmitter';
 
+vi.mock('@/sync/webPushSupport', () => ({ webPushSupport: vi.fn(() => 'unsupported') }));
 vi.mock('virtual:pwa-register/react', () => ({
   useRegisterSW: () => ({
     needRefresh: [false, vi.fn()],
@@ -1154,6 +1160,66 @@ describe('PlanetaryIndustry', () => {
       await renderIndustryRoutes();
       expect(await screen.findByText('No colonies yet')).toBeInTheDocument();
       expect(screen.queryByText(NOTICE)).toBeNull();
+    });
+  });
+
+  describe('the extractor alert offer', () => {
+    const offer = () => screen.queryByRole('button', { name: 'Alert me' });
+
+    beforeEach(() => {
+      vi.mocked(webPushSupport).mockReturnValue('supported');
+      vi.stubGlobal('Notification', { permission: 'default', requestPermission: vi.fn() });
+      useNotificationPromptState.setState({
+        value: DEFAULT_NOTIFICATION_PROMPT_STATE,
+        hydrated: false,
+      });
+      server.use(
+        http.get(`${ESI}/characters/${CHAR_ID}/planets/${PLANET_ID}`, () =>
+          HttpResponse.json(agedDetailPayload)
+        )
+      );
+    });
+    afterEach(() => {
+      vi.mocked(webPushSupport).mockReturnValue('unsupported');
+      vi.unstubAllGlobals();
+    });
+
+    it('sits after the colony list on Colonies', async () => {
+      await renderIndustryRoutes();
+      const button = await screen.findByRole('button', { name: 'Alert me' });
+      expect(
+        coloniesPanel().compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it.each(['plan', 'map'])('is absent on the %s tab', async (tab) => {
+      window.history.pushState({}, '', `/planetary-industry/${tab}`);
+      await renderIndustryRoutes();
+      await screen.findByRole('tab', { selected: true });
+      expect(offer()).toBeNull();
+    });
+
+    it('is absent for a visitor', async () => {
+      await db.characters.clear();
+      await db.tokens.clear();
+      await db.settings.clear();
+      await renderIndustryRoutes();
+      await screen.findByRole('tab', { name: 'Colonies' });
+      expect(offer()).toBeNull();
+    });
+
+    it('is absent when the planets read failed', async () => {
+      server.use(
+        http.get(`${ESI}/characters/${CHAR_ID}/planets`, () =>
+          HttpResponse.json({}, { status: 500 })
+        )
+      );
+      await renderIndustryRoutes();
+      await screen.findByRole('tab', { name: 'Colonies' });
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Refresh' })).not.toHaveAttribute('aria-disabled')
+      );
+      expect(offer()).toBeNull();
     });
   });
 

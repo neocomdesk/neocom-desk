@@ -31,6 +31,7 @@ import { statusFilterView, type CheckStatus, type ColonyCheckRow } from './colon
 import { ColonyListHeader, ColonyRowView } from './ColonyRowView';
 import { PlanetImage } from '../PlanetImage';
 import { TodayPanel } from './TodayPanel';
+import { ExtractorAlertOffer } from './ExtractorAlertOffer';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -263,6 +264,7 @@ export function ColoniesTab({
     includeAlts,
     todayRows,
     check,
+    runningExtractorCharacterIds,
   } = model;
 
   const switchTargets = useMemo(
@@ -545,6 +547,11 @@ export function ColoniesTab({
               />
             </p>
           </Panel>
+
+          <ExtractorAlertOffer
+            ready={!loading && !error && !data?.planetsFetchFailed}
+            characterIds={runningExtractorCharacterIds}
+          />
         </>
       )}
     </>
