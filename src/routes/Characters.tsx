@@ -88,8 +88,11 @@ import { useCharacterCorpStanding } from '@/features/corp/useCharacterCorpStandi
 import { useAlertsGrants } from '@/features/notifications/alertsGrant';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { FONT_SCALE_LABEL_KEYS } from '@/features/settings/fontScaleLabelKeys';
+import { MINUTE_MS } from '@/lib/age';
 import { isEnterCommit } from '@/lib/isEnterCommit';
-import { useStableCallback, useStableItems } from '@/lib/stableIdentity';
+import { useStableCallback } from '@/lib/useStableCallback';
+import { useStableItems } from '@/lib/useStableItems';
+import { useTicker } from '@/lib/ticker';
 
 const NO_CHARACTER_IDS: readonly number[] = [];
 const rowCharacterId = (row: CharacterRow) => row.character.characterId;
@@ -294,6 +297,7 @@ export function Characters() {
   const onRemove = useStableCallback(requestRemoveCharacter);
   const stableRows = useStableItems(tableRows, rowCharacterId);
 
+  const now = useTicker(MINUTE_MS);
   const columnsById = useMemo(
     () =>
       buildColumns(
@@ -307,6 +311,7 @@ export function Characters() {
         onMoveToGroup,
         achievements
       ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       t,
       spExtractionThreshold,
@@ -317,11 +322,12 @@ export function Characters() {
       shownGroups,
       onMoveToGroup,
       achievements,
+      now,
     ]
   );
   const columnKey = activeColumnIds.join();
   const tableColumns = useMemo(
-    () => columnKey.split(',').map((id) => columnsById[id as CharacterColumnId]),
+    () => (columnKey ? columnKey.split(',').map((id) => columnsById[id as CharacterColumnId]) : []),
     [columnKey, columnsById]
   );
 

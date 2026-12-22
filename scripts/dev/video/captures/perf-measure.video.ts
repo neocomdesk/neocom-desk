@@ -125,9 +125,7 @@ const INIT = () => {
   }).observe({ type: 'longtask', buffered: true });
   setInterval(() => {
     const count = document.body
-      ? document.body.querySelectorAll(
-          '*:not([role="status"].animate-pulse, [role="status"][class*="animate-pulse"])'
-        ).length
+      ? document.body.querySelectorAll('*:not([role="status"].animate-pulse)').length
       : 0;
     if (count !== state.count) {
       state.count = count;

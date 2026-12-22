@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import { Button, EmptyState, IconButton, Panel, Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { useStableCallback } from './useStableCallback';
+import { useStableCallback } from '@/lib/useStableCallback';
 import { useUrlFilter } from '@/lib/useUrlState';
 import { usePrefersReducedMotion, useTouchContext } from '@/lib/useMediaQuery';
 import { BuildPlanFilterBar } from './BuildPlanFilterBar';
