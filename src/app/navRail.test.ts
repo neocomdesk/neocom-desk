@@ -7,6 +7,7 @@ import {
   pushRecentNav,
   recentNavFor,
   viewPathFor,
+  railSide,
 } from './navRail';
 
 describe('viewPathFor', () => {
@@ -127,5 +128,19 @@ describe('parseNavColors', () => {
     expect(parseNavColors(null)).toBeNull();
     expect(parseNavColors(['/market'])).toBeNull();
     expect(parseNavColors('teal')).toBeNull();
+  });
+});
+
+describe('railSide', () => {
+  it('follows the page into its side', () => {
+    expect(railSide('pilot', '/corp/wallet')).toBe('corp');
+    expect(railSide('corp', '/skills')).toBe('pilot');
+  });
+
+  it('stays put on a page that is on neither side of the rail', () => {
+    for (const path of ['/settings', '/characters', '/alerts', null] as const) {
+      expect(railSide('corp', path)).toBe('corp');
+      expect(railSide('pilot', path)).toBe('pilot');
+    }
   });
 });

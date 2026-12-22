@@ -1,10 +1,4 @@
-import {
-  NAV_PAGES,
-  navTabs,
-  type NavDestination,
-  type NavPage,
-  type NavPagePath,
-} from './navDestinations';
+import { NAV_PAGES, navTabs, type NavPage, type NavPagePath } from './navDestinations';
 import { parseSwatch, type Swatch } from '@/components/ui/swatches';
 import { isPlainRecord } from '@/engine/guards';
 
@@ -56,6 +50,14 @@ export function navPlaceFor(pathname: string): {
 } {
   const owner = deepestOwner(pathname);
   return { pagePath: owner?.pagePath ?? null, viewPath: owner?.viewPath ?? null };
+}
+
+export type RailSide = 'pilot' | 'corp';
+
+export function railSide(previous: RailSide, pagePath: NavPagePath | null): RailSide {
+  const page = (NAV_PAGES as readonly NavPage[]).find((entry) => entry.path === pagePath);
+  if (!page || page.group === 'footer' || page.inRail === false) return previous;
+  return page.group === 'corp' ? 'corp' : 'pilot';
 }
 
 export const FOOTER_PAGES: readonly NavPage[] = (NAV_PAGES as readonly NavPage[]).filter(
@@ -110,17 +112,4 @@ export function recentNavFor(recent: readonly string[], currentViewPath: string 
 export function parseRecentNav(raw: unknown): string[] | null {
   const kept = knownPaths(raw, (path) => NAV_ORDER.has(path));
   return kept && kept.slice(0, RECENT_KEPT);
-}
-
-export function viewsByPage(
-  destinations: readonly NavDestination[]
-): Map<string, NavDestination[]> {
-  const byPage = new Map<string, NavDestination[]>();
-  for (const destination of destinations) {
-    if (destination.kind !== 'tab') continue;
-    const views = byPage.get(destination.pagePath) ?? [];
-    views.push(destination);
-    byPage.set(destination.pagePath, views);
-  }
-  return byPage;
 }

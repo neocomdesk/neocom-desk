@@ -98,9 +98,8 @@
     "railLabel": "メインナビゲーション",
     "goTo": "ページ移動",
     "goToNew": "新規",
-    "pageViews": "{{page}}のビュー",
     "editRail": "ページの非表示・色設定",
-    "editHint": "使わないページやビューを非表示にしたり、ページに色を付けたりできます。非表示にしたページも「ページ移動」から開けます。ページ内のタブは変わりません。",
+    "editHint": "使わないページを非表示にしたり、ページに色を付けたりできます。非表示にしたページも「ページ移動」から開けます。",
     "editDone": "完了",
     "showInNav": "ナビゲーションに{{page}}を表示",
     "colorFor": "{{page}}の色",
@@ -109,9 +108,13 @@
     "customize": "カスタマイズ",
     "communitiesNewRequests_other": "コミュニティ、新しいリクエスト{{count}}件",
     "fleets": "艦隊",
-    "fleetOps": "作戦",
     "fleetStats": "統計",
-    "fleetPayouts": "分配"
+    "fleetPayouts": "分配",
+    "side": {
+      "label": "レールのページ",
+      "pilot": "パイロット",
+      "corp": "コープ"
+    }
   },
   "offline": {
     "banner": "オフラインです。この端末に保存されたデータを表示しています。変更は再接続時に同期されます。"

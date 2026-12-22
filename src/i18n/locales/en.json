@@ -99,9 +99,8 @@
     "railLabel": "Main navigation",
     "goTo": "Go to",
     "goToNew": "New",
-    "pageViews": "{{page}} views",
     "editRail": "Hide or color pages",
-    "editHint": "Hide pages and views you never use, or give a page a color. Hidden pages stay in Go to. A page's own tabs don't change.",
+    "editHint": "Hide pages you never use, or give a page a color. Hidden pages stay in Go to.",
     "editDone": "Done",
     "showInNav": "Show {{page}} in navigation",
     "colorFor": "Color for {{page}}",
@@ -111,9 +110,13 @@
     "communitiesNewRequests_one": "Communities, {{count}} new Request",
     "communitiesNewRequests_other": "Communities, {{count}} new Requests",
     "fleets": "Fleets",
-    "fleetOps": "Ops",
     "fleetStats": "Stats",
-    "fleetPayouts": "Payouts"
+    "fleetPayouts": "Payouts",
+    "side": {
+      "label": "Rail pages",
+      "pilot": "Pilot",
+      "corp": "Corp"
+    }
   },
   "offline": {
     "banner": "You're offline — showing data saved on this device. Changes sync when you reconnect."

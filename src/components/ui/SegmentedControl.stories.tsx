@@ -41,3 +41,11 @@ export const DisabledSegment: Story = {
     ],
   },
 };
+
+/** @summary A segment the user is not on carries something to look at. */
+export const Attention: Story = {
+  args: {
+    options: [options[0], { ...options[1], attention: 'Week, needs attention' }, options[2]],
+    value: 'day',
+  },
+};

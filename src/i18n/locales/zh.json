@@ -98,9 +98,8 @@
     "railLabel": "主导航",
     "goTo": "前往",
     "goToNew": "新",
-    "pageViews": "{{page}}视图",
     "editRail": "隐藏页面或设置颜色",
-    "editHint": "隐藏你从不使用的页面和视图，或为页面设置颜色。隐藏的页面仍可在“前往”中找到。页面自带的标签页不会改变。",
+    "editHint": "隐藏你从不使用的页面，或为页面设置颜色。隐藏的页面仍可在“前往”中找到。",
     "editDone": "完成",
     "showInNav": "在导航中显示{{page}}",
     "colorFor": "{{page}}的颜色",
@@ -109,9 +108,13 @@
     "customize": "自定义",
     "communitiesNewRequests_other": "社群，{{count}} 条新请求",
     "fleets": "舰队",
-    "fleetOps": "行动",
     "fleetStats": "统计",
-    "fleetPayouts": "分成"
+    "fleetPayouts": "分成",
+    "side": {
+      "label": "导航栏页面",
+      "pilot": "飞行员",
+      "corp": "军团"
+    }
   },
   "offline": {
     "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。"

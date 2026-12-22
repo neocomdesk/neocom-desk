@@ -35,7 +35,6 @@ export interface NavPage {
   readonly corpTabCapabilities?: Readonly<Record<string, CorpViewCapability>>;
   readonly conditionalTabs?: Readonly<Record<string, 'srp'>>;
   readonly subViews?: readonly NavSubView[];
-  readonly selfViewLabelKey?: string;
 }
 
 export type CorpViewCapability =
@@ -228,7 +227,6 @@ export const NAV_PAGES = [
     group: 'social',
     gating: 'ungated',
     mobileTab: true,
-    selfViewLabelKey: 'nav.fleetOps',
     subViews: [
       { path: '/fleets/stats', labelKey: 'nav.fleetStats' },
       { path: '/fleets/payouts', labelKey: 'nav.fleetPayouts' },

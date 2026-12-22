@@ -14,6 +14,7 @@ interface SegmentedControlOption<T extends string> {
   label: string;
   disabled?: boolean;
   disabledReason?: string;
+  attention?: string;
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -63,6 +64,7 @@ export function SegmentedControl<T extends string>({
             key={explained ? undefined : option.value}
             type="button"
             aria-pressed={selected}
+            aria-label={option.attention}
             disabled={option.disabled && !explained}
             aria-disabled={explained || undefined}
             onClick={explained ? undefined : () => onChange(option.value)}
@@ -85,6 +87,13 @@ export function SegmentedControl<T extends string>({
             )}
           >
             {option.label}
+            {option.attention !== undefined && (
+              <span
+                aria-hidden="true"
+                data-attention-dot
+                className="ml-1 size-1.5 shrink-0 rounded-full bg-accent"
+              />
+            )}
           </button>
         );
         return explained ? (
