@@ -3686,6 +3686,9 @@
       "profitNotReal": "修正建造地点之前，利润并不真实"
     },
     "reactionLocationNotSet": "未设置反应地点",
+    "detectedFromOre": "再处理你的矿石还可得 {{quantity}}",
+    "countOwnedOre": "计入我会再处理的矿石",
+    "countOwnedOreHint": "矿物行会计入你自有矿石再处理可得的数量，与“获取矿物”中一致。之后“使用资产”会填入这些数量。",
     "ownedStockScopeLabel": "自有材料来源",
     "groupOwnedDiffers": "{{group}} 对你的{{material}}有自己的计数：{{groupQty}}，而此方案计为 {{planQty}}。其下方案共用该库存。",
     "openTheGroup": "打开分组",
@@ -3722,6 +3725,7 @@
     "groupClaimedInPlans_other": "{{count}} 个分组方案占用 {{quantity}}",
     "jobReducedOffer": "{{jobs}} 已占用 {{quantity}}，该任务在你的资产上次加载之后开始",
     "groupOverClaim": "分组方案占用的数量比你拥有的多 {{quantity}}",
+    "jobBreakdown": "资产中 {{assets}}，\n任务中 {{jobs}}",
     "useAllOwned": "全部使用",
     "useNoneOwned": "全不使用",
     "autoBuildLabel": "自动建造",
@@ -3944,6 +3948,7 @@
     "totalCost": "总成本",
     "time": "时间",
     "jobTime": "主任务时间",
+    "unknownFacilityTax": "设施税未知。转移前请在游戏中查看。",
     "costIndexTrend": {
       "open": "{{system}}的成本指数走势（当前 {{value}}）",
       "title": "{{system}}成本指数，最近 {{days}} 天",
@@ -4125,6 +4130,10 @@
     "compareSelectFor": "选择{{name}}进行比较",
     "compareTitle": "比较建造方案",
     "compareBuyCost": "购买成本",
+    "compareSavesVsBuying": "比购买节省",
+    "compareSavesVsBuyingHint": "购买成本减去总成本。正数表示制造更便宜。由于不出售任何物品，不计销售税和经纪人费用。",
+    "compareBelowBuyPrice": "比购买价低 {{percent}}",
+    "compareAboveBuyPrice": "比购买价高 {{percent}}",
     "compareHubOrdersPerDay": "每日订单数",
     "compareHubBuyOrders": "买单",
     "compareHubSellOrders": "卖单",
@@ -4376,6 +4385,7 @@
     "setupChipTe": "TE",
     "setupChipRig": "改装件",
     "setupChipTax": "税",
+    "setupChipTaxUnknown": "未知，按 0% 计",
     "profitAfterFees": "扣费后利润",
     "planSchedule": {
       "line_other": "占用 {{count}} 个槽位 · {{time}}前完成",
@@ -4641,6 +4651,7 @@
       "fromMineral": "{{quantity}} 以矿物购买",
       "ownTitle": "再处理你拥有的矿石",
       "notNeeded": "不需要",
+      "otherOres_other": "另有 {{count}} 种矿石用不到",
       "savesLine": "比购买矿物节省 {{amount}}",
       "costsLine": "比矿物多花 {{amount}}",
       "haulIfMinerals": "若以矿物购买则需运输",
@@ -4680,6 +4691,7 @@
       "volumeColumn": "体积",
       "costColumn": "ISK",
       "pricing": "正在为订单簿定价…",
+      "hubShortage": "{{hub}} 在售 {{listed}} 个，需要 {{need}} 个，因此缺少 {{missing}} 个。所示成本为估算值。",
       "allCovered": "你的矿石已满足全部需求。无需购买。",
       "noRoute": "此中心没有能再处理出这些矿物的压缩矿石。",
       "uncovered": "没有压缩矿石能再处理出{{minerals}}。购买清单中将它们列为矿物。",
@@ -4689,6 +4701,7 @@
       "howRoute": "矿石按整份购买。矿石清单是找到的最佳组合，但不保证是最优解。",
       "howStock": "你的矿石取自此方案的库存位置。舰船货舱中的矿石不计入。",
       "copyBuy": "复制购买清单",
+      "addToHave": "添加到“已有”",
       "copyReprocess": "复制再处理清单",
       "copied": "已复制",
       "copyFailed": "复制失败"
@@ -4741,6 +4754,7 @@
       "buyQuantity": "购买 <b>{{quantity}}</b>",
       "needQuantity": "需要 {{quantity}}"
     },
+    "oreHaveDone_other": "已根据你的矿石设置 {{count}} 种矿物的已有数量",
     "useAllDone_other": "已根据你的资产为 {{count}} 种材料填写已有数量",
     "useAllNothing": "没有可填写的。每种材料都已有数量，或所选位置中你一种都没有。",
     "useNoneDone_other": "已清除 {{count}} 种材料的已有数量",
@@ -4777,6 +4791,7 @@
       "ownedSellVia": "你的材料出售方式",
       "ownedSellViaHint": "在立即出售和卖单之间切换",
       "cheaperNearby_other": "{{system}}（{{count}} 跳）为 {{index}}：大约少花 {{amount}} ISK。",
+      "cheaperNearbyStructure_other": "{{system}}（{{count}} 跳）为 {{index}}：在 {{structure}}，指数费用大约少花 {{amount}} ISK",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
       "productSellsAt": "{{name}}的定价",
       "hubLowestSell": "{{hub}}卖单价",
@@ -5007,6 +5022,89 @@
         "failed": "加载失败"
       }
     },
+    "autoBuildPickStrategy": "请先选择建造策略。",
+    "groupAsPickedShort": "按当前选择",
+    "groupMixTitle": "最省组合",
+    "groupMixPicks": "购买 {{buy}} · 制造 {{build}}",
+    "groupMixBuyAll": "全部购买",
+    "groupMixBuildAll": "全部制造",
+    "groupMixCheaper": "更便宜",
+    "groupMixApply": "应用",
+    "groupMixApplied_other": "已更改 {{count}} 个产品",
+    "groupBeforeTitle": "开始之前",
+    "groupBeforePlans_other": "{{count}} 个方案",
+    "groupBeforeBlueprints_other": "{{count}} 个蓝图需要来源",
+    "groupBiggestLoss": "最大亏损",
+    "groupNoLoss": "没有任何物品的制造成本高于购买价。",
+    "groupCostTitle": "自制部分成本",
+    "groupCostBlueprints": "蓝图",
+    "groupCostMinerals": "矿物",
+    "groupCostComponents": "购买的组件",
+    "groupCostPlanetary": "行星产品",
+    "groupCostOther": "打捞及其他",
+    "groupCostMaterials": "材料",
+    "groupCostJobFees": "任务费用",
+    "groupCostTotal": "制造总成本",
+    "groupCostBuy": "购买 <amount/>",
+    "groupCostDifference": "差额",
+    "groupCostTime": "任务时间",
+    "groupCostVolume": "材料体积",
+    "groupSetup": "设置",
+    "groupBuyAt": "购买地点",
+    "groupBuildAt": "制造地点",
+    "groupMixed": "混合",
+    "groupPlansTitle": "此分组中的方案",
+    "groupPlanProduct": "产品",
+    "groupPlanRuns": "运行次数",
+    "groupPlanBlueprint": "蓝图",
+    "groupPlanBuildIt": "自己制造",
+    "groupPlanBuyIt": "直接购买",
+    "groupPlanChoice": "制造或购买{{name}}",
+    "groupPlanBuild": "制造",
+    "groupPlanBuy": "购买",
+    "groupPlanNoPrice": "没有可用的购买价格。",
+    "groupPlanCheaper": "更便宜",
+    "groupPlansHint": "绿色标记更便宜的方式。没有绿色的行需两个价格都已知后才能判断。",
+    "groupPlansMore": "再显示 {{count}} 个",
+    "groupBlueprintCopy": "拷贝 · <amount/>",
+    "groupBlueprintInvent": "发明 · <amount/>",
+    "groupBlueprintNoSource": "无来源",
+    "groupBlueprintOwned": "已拥有",
+    "groupBreakdown": "明细",
+    "groupCopyList": "复制清单",
+    "groupPlanRunsCount_other": "{{count}} 次运行",
+    "groupLossRow": "{{name}} × {{runs}}",
+    "groupCostBought": "购买的产品",
+    "groupCostPartJobs": "部件任务（扣除富余）",
+    "groupCostBuyProducts": "直接购买产品",
+    "groupCostBuyAt": "在 {{hub}} 购买产品",
+    "groupCopied": "已复制",
+    "groupCopyFailed": "复制失败",
+    "groupUpdating": "更新中…",
+    "groupBuildHereApplied_other": "已更改 {{count}} 个方案。",
+    "groupUsedByColumn": "用于",
+    "groupCostColumn": "成本",
+    "groupFilterAll": "全部",
+    "groupFilterShort": "缺口",
+    "groupFilterUnpriced": "无价格",
+    "groupFilterShared": "共用",
+    "groupSectionComponents": "组件",
+    "groupGetMinerals": "获取矿物",
+    "groupMineralsMixedHubs": "这些方案在不同的贸易中心购买。",
+    "groupVerdictBuild": "制造：便宜 <amount/> ISK",
+    "groupVerdictBuy": "购买：便宜 <amount/> ISK",
+    "groupCostBuild": "制造 <amount/>",
+    "groupCostPicked": "所选 <amount/>",
+    "groupFilterEmpty": "没有匹配的材料",
+    "groupViews": {
+      "sections": "采购",
+      "tree": "按产品",
+      "run": "运行顺序"
+    },
+    "groupBeforeOwned": "未扣除自有库存",
+    "groupStage": "阶段 {{stage}} · {{time}}",
+    "groupForProducts_other": "用于 {{count}} 个产品",
+    "groupNothingToBuild": "没有需要制造的",
     "addPlanResults_zero": "未找到蓝图",
     "bpAcqSourceNpc": "NPC 商人",
     "bpAcqOriginalsHint": "所有星域市场与合同中在售的原版蓝图。",
@@ -5019,7 +5117,15 @@
       "location": "位置",
       "quantity": "数量",
       "incomplete": "部分角色的资产未完全加载，此列表可能不完整。"
-    }
+    },
+    "inJobs": "任务中 {{quantity}}",
+    "jobsElsewhere_other": "{{count}} 个任务交付到别处，未计入",
+    "useJobsFor": "使用 {{quantity}} 个{{material}}。{{detected}}",
+    "useWithJobs": "使用 {{quantity}}\n（任务中 {{jobs}}）",
+    "useAllWithJobs": "全部使用（含任务中）",
+    "jobOfferTitle": "计入待交付产出？",
+    "jobOfferBody_other": "仍有 {{quantity}} 个单位在任务中。如果取消任务，请手动更新“已有”。其他分组和无关方案可能重复计入同一产出。",
+    "jobOfferAccept": "计入任务产出"
   },
   "login": {
     "button": "使用 EVE Online 登录",
@@ -14801,7 +14907,6 @@
       "columnNeed": "需要",
       "ownedBeneath": "已拥有 {{qty}}",
       "minusOwned": "减去我在以下位置拥有的",
-      "minusOwnedStation": "已拥有库存所在空间站",
       "minusOwnedIncludeShips": "包含舰船上的物品",
       "minusOwnedFailed": "无法读取你的资产，因此不会减去任何内容。",
       "minusOwnedChip": "减去已拥有 · {{station}}",
@@ -14857,8 +14962,18 @@
       "columnPriceState": "价格来源",
       "removeRow": "移除",
       "minusOwnedEverywhere": "任何位置",
-      "minusOwnedUnknownStation": "空间站 #{{id}}",
-      "minusOwnedUnknownStructure": "未知建筑 #{{id}}",
+      "ownedSystems": {
+        "label": "已拥有库存所在星系",
+        "search": "搜索星系或星域",
+        "noResults": "没有匹配的星系",
+        "noAssets": "未找到资产",
+        "short": "星系",
+        "selectAll": "全选",
+        "selectNone": "全不选",
+        "unknown": "未知位置",
+        "none": "无星系",
+        "count_other": "{{count}} 个星系"
+      },
       "minusOwnedChipEverywhere": "减去已拥有 · 所有位置",
       "volumeUnit": "m³",
       "totalVolume": "体积",
@@ -15912,6 +16027,7 @@
       "fleets": "舰队",
       "characters": "角色",
       "corporation": "军团",
+      "discord": "Discord",
       "travel": "旅行",
       "notifications": "通知",
       "data": "缓存数据",
@@ -16100,6 +16216,7 @@
         "crashes": "你们会收集崩溃报告或使用统计吗？",
         "shareLinks": "分享链接会存储什么？",
         "fleetOps": "共享的舰队行动会存储什么？",
+        "discord": "如何使用军团的 Discord 机器人？",
         "backups": "备份如何运作？"
       },
       "a": {
@@ -16190,7 +16307,16 @@
         "trainSkillsFit": "改进装配：装配中的“缺少技能”标签和“该训练什么”面板。",
         "trainSkillsSearch": "知道名称：在计划编辑器中搜索，或浏览技能 › 已训练，并添加下一级。",
         "trainSkillsPaste": "带入别处的计划：导入 › 从文本或文件（技能列表、.emp、.xml、EFT 装配）。",
-        "communities": "社群是由同一位管理员管理的一组角色的命名群组：最多 100 名成员，每个角色最多加入 10 个社群。可创建社群，或通过邀请链接加入；管理员可以要求审批。每个角色单独加入，且只共享你选择的内容：蓝图、装配、技能计划。成员可以发布物品请求，并通过承诺来满足。每位成员都能看到角色名称名册、每位成员共享的内容，以及请求和承诺（见“社群会共享什么？”）。管理员还能看到谁在等待加入，可以移除成员、请求和承诺，也可以删除社群。退出时会立即删除你共享的内容。"
+        "communities": "社群是由同一位管理员管理的一组角色的命名群组：最多 100 名成员，每个角色最多加入 10 个社群。可创建社群，或通过邀请链接加入；管理员可以要求审批。每个角色单独加入，且只共享你选择的内容：蓝图、装配、技能计划。成员可以发布物品请求，并通过承诺来满足。每位成员都能看到角色名称名册、每位成员共享的内容，以及请求和承诺（见“社群会共享什么？”）。管理员还能看到谁在等待加入，可以移除成员、请求和承诺，也可以删除社群。退出时会立即删除你共享的内容。",
+        "discord": {
+          "linkTitle": "关联",
+          "link": "在你军团的服务器中点击 <b>Link your character</b>，打开私密回复中的链接并使用 EVE 登录。链接有效期 15 分钟。",
+          "changeTitle": "更换角色",
+          "change": "再次点击该按钮并选择另一个角色。",
+          "unlinkTitle": "解除关联",
+          "unlink": "在<link>设置 › 角色</link>中切换到该角色。身份组会被移除，昵称保留。",
+          "commandsTitle": "命令"
+        }
       },
       "store": {
         "synced": {
@@ -16990,6 +17116,113 @@
     "emptyHint": "应用从 EVE 加载数据后，时效会显示在这里。"
   },
   "corp": {
+    "discord": {
+      "deniedTitle": "仅董事可连接 Discord",
+      "deniedHint": "连接军团的 Discord 服务器需要董事职务。",
+      "roleLine": "连接 Discord 需要董事职务。",
+      "unavailable": "此版本的 Neocom Desk 不支持 Discord。",
+      "loadFailed": "无法加载 Discord 连接",
+      "connect": {
+        "title": "连接 Discord 服务器",
+        "body": "将官员提醒、建筑和月矿爆破消息、舰队行动及损失发布到军团的 Discord 服务器，并在飞行员关联 EVE 角色时分配身份组。",
+        "needs": "你需要在本军团拥有董事职务，并在该 Discord 服务器拥有“管理服务器”权限。",
+        "start": "开始连接",
+        "startFailed": "无法开始连接。请重试。"
+      },
+      "pending": {
+        "expiresIn": "代码将在 {{time}} 后过期",
+        "expired": "服务器连接完成前，此代码已过期。",
+        "newCode": "新代码",
+        "waiting": "正在等待服务器…",
+        "addBotTitle": "将机器人添加到你的服务器",
+        "addBotHint": "Discord 会询问要添加到哪个服务器。选择你军团的服务器并批准。",
+        "addBot": "添加机器人",
+        "addBotResume": "获取新代码后会显示机器人链接。",
+        "runTitle": "在服务器中运行此命令",
+        "runHint": "由拥有“管理服务器”权限的人在任意频道运行。连接成功后会自动进入下一步。",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "复制命令",
+        "copied": "已复制",
+        "copyFailed": "复制失败"
+      },
+      "connected": {
+        "unnamedServer": "Discord 服务器",
+        "since": "由 {{name}} 于 {{date}} 连接",
+        "remove": "断开连接",
+        "channels": "频道",
+        "roles": "身份组",
+        "features": "功能",
+        "none": "无",
+        "missingChannel": "已删除的频道",
+        "missingRole": "已删除的身份组",
+        "guildFailed": "无法读取服务器的频道和身份组。",
+        "unsaved": "有未保存的更改",
+        "discard": "放弃",
+        "save": "保存",
+        "saved": "Discord 设置已保存",
+        "removeTitle": "断开与 {{server}} 的连接？",
+        "removeBody": "机器人将离开服务器，这些设置会被删除。它已分配的身份组保持不变。以后可以重新连接。",
+        "removed": "已断开 Discord 服务器",
+        "botLeft": "机器人已不在 {{server}} 中，因此其设置已移除。重新连接即可恢复。"
+      },
+      "members": {
+        "title": "让成员完成关联",
+        "intro": "成员不会自动关联。",
+        "orderTitle": "提高机器人身份组的位置",
+        "order": "在“服务器设置 › 身份组”中将其置于成员身份组之上。机器人永远无法修改服务器所有者的昵称。",
+        "postTitle": "发布关联按钮",
+        "post": "在公开频道运行 <cmd>/neocomdesk post-link-button</cmd> 并置顶。需要“管理服务器”权限。",
+        "announceTitle": "通知你的成员",
+        "announce": "点击 <b>Link your character</b> 并使用 EVE 登录。",
+        "commandsTitle": "成员命令"
+      },
+      "feeds": {
+        "officer": "官员频道",
+        "structures": "建筑",
+        "pops": "月矿爆破",
+        "fleetOps": "舰队行动",
+        "kills": "损失"
+      },
+      "feedHints": {
+        "officer": "新申请、SRP 申请和退团成员。消息仅链接到应用内；不在 Discord 中做任何决定。",
+        "structures": "从官员提醒转发的燃料和建筑警报，以及增强计时提醒。",
+        "pops": "你精炼厂的月矿爆破时间表。",
+        "fleetOps": "军团或联盟的舰队行动，发布时推送。",
+        "kills": "你军团的损失，每条附带击毁报告链接。"
+      },
+      "roleNames": {
+        "corpMember": "军团成员",
+        "guestMiner": "访客矿工",
+        "public": "公众"
+      },
+      "roleHints": {
+        "corpMember": "授予本军团中已关联的飞行员，离开军团后约一小时内更换。",
+        "guestMiner": "在你精炼厂采过矿的已关联外部飞行员。",
+        "public": "其他所有已关联的军团外飞行员。"
+      },
+      "featureNames": {
+        "vettingInvite": "审查邀请",
+        "popOre": "月矿爆破 Discord 消息同时包含矿石和 ISK 价值"
+      },
+      "featureHints": {
+        "vettingInvite": "军团外飞行员完成关联时，向其发送审查邀请。他们仍需在游戏中申请。",
+        "popOre": "能看到月矿爆破频道的人都能看到时间表。开启后，还能看到每次爆破的矿石及按 Jita 卖价估算的价值。"
+      },
+      "errors": {
+        "already-installed": "已连接了一个 Discord 服务器。刷新页面即可查看。",
+        "bot-removed": "机器人已不在服务器中，因此其设置已移除。",
+        "bot-lacks-permission": "机器人无法查看服务器的频道和身份组。请为其身份组授予“查看频道”和“管理身份组”权限，然后重试。",
+        "duplicate-role": "每个身份组只能用于一项设置。请选择其他身份组。",
+        "no-install": "已没有连接任何 Discord 服务器。刷新页面重新开始。",
+        "not-in-server": "该频道或身份组已不在服务器中。请另选一个。",
+        "role-required": "此操作需要董事职务。",
+        "missing-scope": "此角色尚未授予军团职务权限。请在设置 › 权限中授予，然后重试。",
+        "wrong-corp": "此角色已不在该军团。",
+        "token-mismatch": "你的 EVE 登录属于另一个角色。请切换回来后重试。",
+        "token-required": "请重新使用 EVE 登录，然后重试。",
+        "generic": "出错了。请重试。"
+      }
+    },
     "structures": {
       "title": "建筑",
       "refresh": "刷新建筑",
@@ -24573,6 +24806,8 @@
       "takeSignUpsHint": "行动开始前：谁打算参加。",
       "waitlist": "开启候补名单",
       "waitlistHint": "行动进行期间：飞行员 x-up 申请邀请。",
+      "discordPost": "发布到 Discord",
+      "discordPostHint": "如果你的军团为舰队行动设置了 Discord 频道，此行动会在那里发布一次。",
       "limit": "飞行员上限",
       "limitNote": "1 到 {{max}}。超出的报名会进入候补名单。",
       "trackTitle": "开始追踪",
@@ -24864,6 +25099,72 @@
       "link": "报名：{{link}}",
       "copy": "复制 Discord 通知",
       "copied": "Discord 通知已复制"
+    }
+  },
+  "discord": {
+    "link": {
+      "title": "关联 Discord",
+      "loading": "正在读取链接",
+      "unavailable": "无法检查该链接。请检查网络连接后重试。",
+      "panelTitle": "关联 {{discordName}}",
+      "intro": "机器人会将你的服务器昵称设为所选角色，并给你一个身份组。不保存 Discord 的其他任何信息。",
+      "unnamedServer": "你的 Discord 服务器",
+      "signIn": "使用 EVE 登录",
+      "signInHint": "请使用你正在游玩的角色登录。登录后会返回此页。",
+      "pick": "角色",
+      "confirm": "将 {{guildName}} 中的 {{discordName}} 关联到 {{character}}？",
+      "action": "关联",
+      "another": "登录其他角色",
+      "failed": "关联未成功。请稍后重试。",
+      "dead": {
+        "bad": "此链接不正确",
+        "expired": "此链接已过期",
+        "gone": "该 Discord 服务器已断开连接",
+        "hint": "请在 Discord 服务器中再次点击 Link your character 获取新链接。"
+      }
+    },
+    "linked": {
+      "title": "已关联",
+      "summary": "{{discordName}} 已在 {{guildName}} 中关联到 {{character}}。",
+      "role": {
+        "corpMember": "你已获得军团成员身份组。",
+        "guestMiner": "你已获得访客矿工身份组，面向在军团精炼厂采矿的飞行员。",
+        "public": "你已获得公众身份组。"
+      },
+      "renameFailed": "机器人无法更改你的昵称。关联已保留；官员可将机器人的身份组移到你的身份组之上。",
+      "roleFailed": "机器人无法设置你的身份组。关联已保留；官员可将机器人的身份组移到你的身份组之上。",
+      "applyHint": "想加入该军团吗？",
+      "apply": "立即申请",
+      "unlinkHint": "你可以随时解除关联，位置：",
+      "settings": "设置 › 角色"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "正在加载 Discord 关联",
+      "unavailable": "无法加载你的 Discord 关联。",
+      "empty": "此角色未关联任何 Discord 服务器。在军团的 Discord 中点击 Link your character 即可关联。",
+      "role": {
+        "corpMember": "军团成员",
+        "guestMiner": "访客矿工",
+        "public": "公众"
+      },
+      "unlink": "解除关联",
+      "unlinkNamed": "解除与 {{guildName}} 的关联",
+      "unlinkFailed": "无法解除关联。请重试。",
+      "dmLegend": "{{guildName}} 中机器人发送的私信",
+      "dm": {
+        "lateNotice": "通过私信接收逾期通知",
+        "srp": "通过私信接收 SRP 申请进展"
+      },
+      "dmFailed": "无法保存。请重试。",
+      "dmHint": "关闭逾期通知私信不会停止 EVE 邮件。"
+    },
+    "commands": {
+      "tax": "你应缴的卫星税",
+      "srp": "未完成的 SRP 申请",
+      "pops": "未来 7 天的月矿爆破",
+      "ops": "军团舰队行动",
+      "corpOnly": "限军团成员"
     }
   }
 }
