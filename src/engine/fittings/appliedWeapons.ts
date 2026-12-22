@@ -172,6 +172,7 @@ function moduleWeapon(result: ItemResultLike): AppliedWeapon | null {
   if (isMissile(result.attributes) && read(result.attributes, APPLIED_DPS_ATTRIBUTE.optimal) > 0) {
     return {
       kind: 'missile',
+      projector: true,
       dps,
       range: read(result.attributes, APPLIED_DPS_ATTRIBUTE.optimal),
       explosionRadius: read(result.attributes, APPLIED_DPS_ATTRIBUTE.explosionRadius),

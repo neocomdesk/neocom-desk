@@ -119,8 +119,13 @@ export function AppliedDpsPanel({
     const overlaySpeed = overlayResult
       ? appliedDpsVsSpeed(overlayResult.applied, target, atRange, maxSpeed)
       : null;
+    const explainedRange =
+      appliedDps(applied, target, atRange) > 0
+        ? atRange
+        : bestRange(appliedDpsVsRange(applied, { ...target, resists: undefined }, maxRange));
     return {
       atRange,
+      explainedRange,
       range: rows(primaryRange, overlayRange),
       speed: rows(appliedDpsVsSpeed(applied, target, atRange, maxSpeed), overlaySpeed),
     };
@@ -149,10 +154,6 @@ export function AppliedDpsPanel({
     if (unheatedApplied) byInputs.set(unheatedApplied, read(unheatedApplied));
     return byInputs;
   }, [applied, unheatedApplied, target, maxRange, t]);
-  const explainedRange =
-    appliedDps(applied, target, graphs.atRange) > 0
-      ? graphs.atRange
-      : bestRange(appliedDpsVsRange(applied, { ...target, resists: undefined }, maxRange));
   const summary =
     (part: 'raw' | 'applied') =>
     ({ applied: inputs }: AppliedFigures) =>
@@ -180,7 +181,7 @@ export function AppliedDpsPanel({
               },
             ]}
           />
-          <MissileExplainer applied={applied} target={target} distance={explainedRange} />
+          <MissileExplainer applied={applied} target={target} distance={graphs.explainedRange} />
           <Suspense
             fallback={<Spinner size="sm" showLabel label={t('fittings.appliedDps.loading')} />}
           >

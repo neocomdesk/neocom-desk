@@ -275,6 +275,7 @@ describe('area weapons: smartbombs, Vorton projectors, breacher pods', () => {
       },
       {
         kind: 'missile',
+        projector: true,
         dps: 152.5,
         range: 49500,
         explosionRadius: 400,

@@ -23,6 +23,7 @@ export type AppliedWeapon = DamageTyped &
     | ({ kind: 'turret' } & TrackingWeapon)
     | {
         kind: 'missile';
+        projector?: boolean;
         dps: number;
         range: number;
         explosionRadius: number;
@@ -257,7 +258,7 @@ export function missileBreakdown(
   const resists = targetResists(target);
   const groups = new Map<string, MissileGroup>();
   for (const weapon of inputs.weapons) {
-    if (weapon.kind !== 'missile') continue;
+    if (weapon.kind !== 'missile' || weapon.projector) continue;
     const { range, explosionRadius, explosionVelocity, damageReductionFactor } = weapon;
     const key = [range, explosionRadius, explosionVelocity, damageReductionFactor].join(':');
     const group = groups.get(key) ?? {

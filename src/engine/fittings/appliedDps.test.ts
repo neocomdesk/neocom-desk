@@ -334,6 +334,8 @@ describe('missileBreakdown', () => {
   });
 
   it('is empty without launchers', () => {
+    const vorton: AppliedWeapon = { ...missile, projector: true };
+    expect(missileBreakdown({ weapons: [vorton], droneControlRange: 0 }, still, 0)).toEqual([]);
     expect(missileBreakdown({ weapons: [turret], droneControlRange: 0 }, still, 0)).toEqual([]);
   });
 });
