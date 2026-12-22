@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ownedAnywhere,
-  ownedAtPlace,
+  ownedAtPlaces,
   ownedPlaces,
   subtractOwned,
   subtractOwnedNeedFirst,
@@ -17,27 +17,30 @@ const asset = (
   item_id = nextItemId++
 ) => ({ item_id, type_id, quantity, location_id, location_type, location_flag });
 
-describe('ownedAtPlace', () => {
+describe('ownedAtPlaces', () => {
   it('sums quantities per type across Characters at one station', () => {
-    const owned = ownedAtPlace([[asset(34, 100, 1), asset(35, 5, 1)], [asset(34, 50, 1)]], 1);
+    const owned = ownedAtPlaces(
+      [[asset(34, 100, 1), asset(35, 5, 1)], [asset(34, 50, 1)]],
+      new Set([1])
+    );
     expect(owned.get(34)).toBe(150);
     expect(owned.get(35)).toBe(5);
   });
 
   it('ignores other stations', () => {
-    expect(ownedAtPlace([[asset(34, 100, 2)]], 1).size).toBe(0);
+    expect(ownedAtPlaces([[asset(34, 100, 2)]], new Set([1])).size).toBe(0);
   });
 
   it('counts an item in a container in a station hangar', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [[asset(1, 1, 1, 'station', 'Hangar', 10), asset(34, 7, 10, 'item', 'Unlocked')]],
-      1
+      new Set([1])
     );
     expect(owned.get(34)).toBe(7);
   });
 
   it('counts an item in a container inside a container', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [
         [
           asset(1, 1, 1, 'station', 'Hangar', 10),
@@ -45,13 +48,13 @@ describe('ownedAtPlace', () => {
           asset(34, 3, 11, 'item', 'Unlocked'),
         ],
       ],
-      1
+      new Set([1])
     );
     expect(owned.get(34)).toBe(3);
   });
 
   it('does not count a fitted module or ship cargo', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [
         [
           asset(600, 1, 1, 'station', 'Hangar', 20),
@@ -60,7 +63,7 @@ describe('ownedAtPlace', () => {
           asset(36, 2, 20, 'item', 'DroneBay'),
         ],
       ],
-      1
+      new Set([1])
     );
     expect(owned.get(600)).toBe(1);
     expect(owned.has(34)).toBe(false);
@@ -69,7 +72,7 @@ describe('ownedAtPlace', () => {
   });
 
   it('does not count a container held in ship cargo', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [
         [
           asset(600, 1, 1, 'station', 'Hangar', 20),
@@ -77,21 +80,21 @@ describe('ownedAtPlace', () => {
           asset(34, 4, 21, 'item', 'Unlocked'),
         ],
       ],
-      1
+      new Set([1])
     );
     expect(owned.has(34)).toBe(false);
   });
 
   it('counts structure stock for a structure pick', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [[asset(34, 8, 1_000_000_000_001, 'other'), asset(34, 5, 1)]],
-      1_000_000_000_001
+      new Set([1_000_000_000_001])
     );
     expect(owned.get(34)).toBe(8);
   });
 
   it('survives a parent loop and a missing parent', () => {
-    const owned = ownedAtPlace(
+    const owned = ownedAtPlaces(
       [
         [
           asset(1, 1, 31, 'item', 'Unlocked', 30),
@@ -99,7 +102,7 @@ describe('ownedAtPlace', () => {
           asset(34, 1, 999, 'item', 'Unlocked'),
         ],
       ],
-      1
+      new Set([1])
     );
     expect(owned.size).toBe(0);
   });
@@ -199,7 +202,7 @@ describe('counting what ships hold', () => {
 
   it('adds fitted modules, cargo and drones when asked', () => {
     for (const owned of [
-      ownedAtPlace(lists, 1, { includeShips: true }),
+      ownedAtPlaces(lists, new Set([1]), { includeShips: true }),
       ownedAnywhere(lists, { includeShips: true }),
     ]) {
       expect([...owned]).toEqual([
@@ -212,7 +215,7 @@ describe('counting what ships hold', () => {
   });
 
   it('leaves them out otherwise, keeping the hull', () => {
-    expect([...ownedAtPlace(lists, 1)]).toEqual([[587, 1]]);
+    expect([...ownedAtPlaces(lists, new Set([1]))]).toEqual([[587, 1]]);
     expect([...ownedAnywhere(lists)]).toEqual([[587, 1]]);
   });
 });

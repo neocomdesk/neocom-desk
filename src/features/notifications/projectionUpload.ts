@@ -1,8 +1,10 @@
+import { db } from '@/db';
 import type { ProjectionRow } from '@/engine/projection';
 import { webPushSupport } from '@/sync/webPushSupport';
 import { readNotificationPermission } from './permission';
 import { recordPushFailure, settlePushRegistration } from './pushFailure';
 import { recordSeenEveTypes } from './seenEveTypes';
+import { recordProjectionUpload, recordTestPushSupport } from './pushReach';
 import { useNotificationPreferences } from './preferencesStore';
 import { quietHoursPayload } from './quietTime';
 import type { ServerEventRegistration } from './serverEvents';
@@ -29,6 +31,8 @@ export async function uploadProjectionRows(
       routeRules: await routeRulesForServer(serverEventsByCharacter),
     });
     settlePushRegistration(result);
+    await recordProjectionUpload(result, await db.characters.count());
+    await recordTestPushSupport(result);
     await recordSeenEveTypes(result?.seenTypes);
     await recordAlertsGrantScopes(result);
   } catch (err) {

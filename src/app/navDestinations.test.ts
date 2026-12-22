@@ -22,6 +22,7 @@ const ALL_CORP_VIEWS = {
   canConfigureSrp: true,
   canVet: true,
   canConfigureVetting: true,
+  canConfigureDiscord: true,
 };
 const NO_CORP_VIEWS = {
   canReadMembers: false,
@@ -34,6 +35,7 @@ const NO_CORP_VIEWS = {
   canConfigureSrp: false,
   canVet: false,
   canConfigureVetting: false,
+  canConfigureDiscord: false,
 };
 
 const MOONS_TAB_PATHS = [
@@ -298,10 +300,14 @@ describe('listNavDestinations', () => {
       })
         .filter((entry) => entry.pagePath === '/corp/srp' && entry.kind === 'tab')
         .map((entry) => entry.path);
-    expect(tabs(true, true)).toEqual(['/corp/srp/queue', '/corp/srp/settings']);
-    expect(tabs(false, true)).toEqual([]);
+    expect(tabs(true, true)).toEqual([
+      '/corp/srp/queue',
+      '/corp/srp/detected',
+      '/corp/srp/settings',
+    ]);
+    expect(tabs(false, true)).toEqual(['/corp/srp/detected', '/corp/srp/settings']);
     expect(tabs(true, false)).toEqual([]);
-    expect(tabs(true, true, false)).toEqual([]);
+    expect(tabs(true, true, false)).toEqual(['/corp/srp/queue', '/corp/srp/detected']);
   });
 
   it('lists SRP Settings for a Director whose grant lacks the role-audit scope', () => {
@@ -314,7 +320,7 @@ describe('listNavDestinations', () => {
     })
       .filter((entry) => entry.pagePath === '/corp/srp' && entry.kind === 'tab')
       .map((entry) => entry.path);
-    expect(tabs).toEqual(['/corp/srp/queue', '/corp/srp/settings']);
+    expect(tabs).toEqual(['/corp/srp/queue', '/corp/srp/detected', '/corp/srp/settings']);
   });
 
   it('lists the SRP sub-view of Overview only while the corporation has SRP on, never locked', () => {
@@ -403,6 +409,18 @@ describe('listNavDestinations', () => {
     });
     expect(hidden.some((entry) => entry.path === '/settings/corporation')).toBe(false);
     expect(hidden.some((entry) => entry.path === '/settings/display')).toBe(true);
+  });
+
+  it("lists Settings' Discord section only for a Director", () => {
+    const listed = (canConfigureDiscord: boolean) =>
+      listNavDestinations({
+        locked: NO_LOCKS,
+        corpVisible: true,
+        corpCapabilities: { ...NO_CORP_VIEWS, canConfigureDiscord },
+        t,
+      }).some((entry) => entry.path === '/settings/discord');
+    expect(listed(true)).toBe(true);
+    expect(listed(false)).toBe(false);
   });
 
   it('lists each path once', () => {

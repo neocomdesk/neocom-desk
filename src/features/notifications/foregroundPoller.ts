@@ -1,4 +1,6 @@
 import { db } from '@/db';
+import type { ReachPath } from './reachPaths';
+import { POLL_INTERVAL_MS } from './pollInterval';
 import type { ContractNotificationFire } from '@/engine/notificationDiffs';
 import type { ProjectionRow } from '@/engine/projection';
 import { MINUTE_MS } from '@/lib/age';
@@ -16,6 +18,7 @@ import {
   isBrowserChannelEnabled,
   isFeedChannelEnabled,
 } from './preferences';
+import { reachPathsOff } from './preferencesStore';
 import { feedSuppressesToast, markFeedNotifiedHere } from './feed';
 import { dismissFeedKeysAndSync } from './feedSync';
 import { settleFillTimes } from './fillTimeSettle';
@@ -47,7 +50,7 @@ import { loadGrantedScopes } from '@/app/grantedScopes';
 export type { AnyNotificationFire } from './pollDomains';
 export { reviseContractFeedRow };
 
-export const POLL_INTERVAL_MS = 5 * 60 * 1000;
+export { POLL_INTERVAL_MS };
 
 export const POLL_FANOUT_CONCURRENCY = 3;
 
@@ -88,6 +91,7 @@ export interface PollDependencies {
   domainState: (domain: PollDomain) => DomainPollState;
   masterEnabled: () => Promise<boolean>;
   browserChannelEnabled: () => Promise<boolean>;
+  pathsOff?: () => Promise<ReadonlySet<ReachPath>>;
   feedChannelEnabled: () => Promise<boolean>;
   eventPrefsFor: (characterId: number) => Promise<EventEnabledMap>;
   eveTypePrefsFor: (characterId: number) => Promise<EveTypeEnabledMap>;
@@ -137,9 +141,14 @@ async function runForegroundPollOnce(deps: PollDependencies): Promise<void> {
     deps.browserChannelEnabled(),
     deps.feedChannelEnabled(),
   ]);
+  const openOff = (await deps.pathsOff?.())?.has('open') ?? false;
   const browserEnabled = browserAllowed && deps.permission() === 'granted';
   if (!browserEnabled && !feedEnabled) return;
-  const channels: LiveChannels = { browser: browserEnabled, feed: feedEnabled };
+  const channels: LiveChannels = {
+    browser: browserEnabled,
+    feed: feedEnabled,
+    popupsOff: openOff,
+  };
 
   const characters = activeFirst(await deps.characters(), deps.activeCharacterId?.() ?? null);
   if (characters.length === 0) return;
@@ -213,6 +222,7 @@ export function liveDependencies(): PollDependencies {
     masterEnabled: async () => (await currentNotificationPreferences()).masterEnabled,
     browserChannelEnabled: async () =>
       isBrowserChannelEnabled(await currentNotificationPreferences()),
+    pathsOff: async () => reachPathsOff(await currentNotificationPreferences()),
     feedChannelEnabled: async () => isFeedChannelEnabled(await currentNotificationPreferences()),
     eventPrefsFor: async (characterId) =>
       characterEventPrefs(await currentNotificationPreferences(), characterId),

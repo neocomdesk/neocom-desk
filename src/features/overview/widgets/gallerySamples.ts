@@ -984,6 +984,16 @@ function buildSamples(t: TFunction): Record<string, Sample> {
         ],
       ],
     },
+    corpLosses: {
+      value: '5',
+      unit: t('overview.widgets.corpLosses.unit', { count: 5 }),
+      note: t('overview.widgets.corpLosses.lost', { amount: '1,204,600,000 ISK' }),
+      rows: [
+        ['Tamsin Varro', 'Drake, Tama', '38.4M'],
+        ['Dax Orlen', 'Megathron, Jita', '212M'],
+        ['Mira Venn', 'Rifter, Old Man Star', '1.9M'],
+      ],
+    },
     corpSrp: {
       value: '7',
       unit: t('overview.widgets.corpSrp.unit', { count: 7 }),

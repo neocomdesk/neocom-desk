@@ -4,6 +4,7 @@ import { signedInCharacter, type Caller } from './actorAuth.js';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
 import { CHARACTER_COMMUNITIES_COLLECTION, MAX_COMMUNITIES_PER_CHARACTER } from './communities.js';
 import { isCurrentMember } from './communitiesStore.js';
+import type { FleetOpDiscordPost } from './discordFleetOpPost.js';
 import { claimsFor } from './fleetClaims.js';
 import {
   attendanceRef,
@@ -17,7 +18,7 @@ import {
 } from './fleetOpsDocs.js';
 import { endedAtOf, inFleetNow } from './fleetModel.js';
 import type { LossClaim } from './fleetReimbursement.js';
-import type { NameLookup } from './fleetOpsEsi.js';
+import type { NameLookup } from './esiNames.js';
 import {
   FLEET_OPS_COLLECTION,
   FLEET_OP_LIMITS,
@@ -62,6 +63,8 @@ export interface FleetDeps {
   affiliations: AffiliationLookup;
   characterNames: NameLookup;
   isOfficer: OfficerCheck;
+  discordPost?: FleetOpDiscordPost;
+  log?: (message: string, data?: Record<string, unknown>) => void;
 }
 
 export interface FleetListResult {
@@ -137,6 +140,27 @@ async function assertUnderQuota(deps: FleetDeps, uid: string): Promise<void> {
     mine.docs.filter((d) => d.get('deletedAt') === null).length >= FLEET_OP_LIMITS.openOpsPerCreator
   ) {
     throw full('Too many open Fleet Ops', 'too-many-ops');
+  }
+}
+
+async function announceToDiscord(
+  deps: FleetDeps,
+  characterId: number,
+  opId: string,
+  header: FleetOpHeader,
+  bossName: string
+): Promise<void> {
+  if (!deps.discordPost) return;
+  try {
+    const creatorCorporationId =
+      header.audience.kind === 'alliance'
+        ? ((await deps.affiliations([characterId])).get(characterId)?.corporationId ?? null)
+        : null;
+    await deps.discordPost(opId, header, creatorCorporationId, bossName);
+  } catch (err) {
+    deps.log?.('Fleet Op Discord post failed', {
+      error: err instanceof Error ? err.name : 'unknown',
+    });
   }
 }
 
@@ -220,7 +244,38 @@ export async function publishFleetOp(
     return { updatedAt: stamp, closed: isClosed };
   });
   if (closed) await clearList(deps.db, ref, 'waitlist');
+  await announceToDiscord(deps, viewer.characterId, opId, header, names(header.bossId));
   return { updatedAt, headerStamp: updatedAt };
+}
+
+export type SignUpAnswerOutcome = 'answered' | 'removed' | 'no-sign-up' | 'over' | 'gone';
+
+export async function answerFleetSignUp(
+  deps: Pick<FleetDeps, 'db' | 'now'>,
+  opId: string,
+  characterIds: readonly number[],
+  answer: NonNullable<SharedEntry['answer']> | null
+): Promise<SignUpAnswerOutcome> {
+  const ref = opRef(deps.db, opId);
+  const entryRefs = characterIds.map((id) => listCollection(ref, 'signup').doc(String(id)));
+  if (entryRefs.length === 0) return 'no-sign-up';
+  return deps.db.runTransaction(async (tx) => {
+    const op = (await tx.get(ref)).data() as StoredFleetOp | undefined;
+    if (!op || op.deletedAt !== null) return 'gone';
+    if (endedAtOf(op, op.lastReadAt, deps.now()) !== null) return 'over';
+    const entries = (await tx.getAll(...entryRefs)).filter((snap) => snap.exists);
+    if (entries.length === 0) return 'no-sign-up';
+    const stamp = nextStamp(deps.now(), op.updatedAt);
+    for (const entry of entries) {
+      if (answer === null) tx.delete(entry.ref);
+      else tx.update(entry.ref, { answer });
+    }
+    tx.update(ref, {
+      ...(answer === null ? { signUpCount: Math.max(0, op.signUpCount - entries.length) } : {}),
+      updatedAt: stamp,
+    });
+    return answer === null ? 'removed' : 'answered';
+  });
 }
 
 export async function setFleetEntry(

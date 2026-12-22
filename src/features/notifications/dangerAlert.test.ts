@@ -6,7 +6,6 @@ import {
   bellBadge,
   filterByChip,
   isDangerEntry,
-  isSnoozable,
   markAllReadTargets,
   alertViewPath,
   selectDangerBanner,
@@ -169,15 +168,6 @@ describe('usefulChips', () => {
     expect(
       chips(mail('m', 1), entry('o', 'eveNotification', 2, { eveType: 'CorpAllBillMsg' }))
     ).toEqual(['all', 'mail']);
-  });
-});
-
-describe('isSnoozable', () => {
-  it('is true for price alerts only', () => {
-    const groups = groupAlertsByType([entry('p', 'priceAlertTriggered', 1), mail('m', 2)]);
-    const byKey = new Map(groups.map((g) => [g.key, g]));
-    expect(isSnoozable(byKey.get('event:priceAlertTriggered')!)).toBe(true);
-    expect(isSnoozable(byKey.get('event:newMail')!)).toBe(false);
   });
 });
 

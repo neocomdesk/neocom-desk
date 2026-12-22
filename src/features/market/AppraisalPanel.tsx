@@ -24,12 +24,13 @@ import { appraisalNet } from '@/engine/market/appraisal';
 import { countPasteLines } from '@/engine/market/appraisalPaste';
 import type { ResolvedStandings } from '@/engine/market/standings';
 
-import { TRADE_HUBS, type TradeHub } from '@/market/hubs';
-import { ASSETS_ENDPOINTS, OWNED_EVERYWHERE, useAppraisalOwnedPref } from './appraisalOwnedPref';
+import { type TradeHub } from '@/market/hubs';
+import { ASSETS_ENDPOINTS, useAppraisalOwnedPref } from './appraisalOwnedPref';
 import { useRecentAppraisals } from './appraisalRecent';
 
 import { useHaulingCargo } from './haulingCargo';
-import { useOwnedAtStation } from './useOwnedAtStation';
+import { ownedScopeLabel } from './ownedScope';
+import { useOwnedStock } from './useOwnedStock';
 import { isValidPricePercent } from './pricePercent';
 import { PastedLinesNote } from './PastedLinesNote';
 import { AppraisalPasteCard } from './AppraisalPasteCard';
@@ -151,31 +152,12 @@ export function AppraisalPanel({
 
   const lacksAssets = useCharacterLacksEndpoints(characterId, ASSETS_ENDPOINTS);
   const minusOwned = ownedPref.enabled === true && !lacksAssets && characterId !== null;
-  const ownedStationId = ownedPref.stationId ?? hub.stationId;
   const {
     owned,
     failed: ownedFailed,
-    places,
-    placeNames,
-  } = useOwnedAtStation(
-    minusOwned,
-    ownedPref.everywhere ? OWNED_EVERYWHERE : ownedStationId,
-    ownedPref.includeShips
-  );
-  const placeLabel = (id: number) =>
-    TRADE_HUBS.find((h) => h.stationId === id)?.systemName ??
-    placeNames.get(id) ??
-    t(
-      places.find((place) => place.id === id)?.kind === 'station'
-        ? 'market.appraisal.minusOwnedUnknownStation'
-        : 'market.appraisal.minusOwnedUnknownStructure',
-      { id }
-    );
-  const otherPlaceIds = [
-    ...places.map((place) => place.id),
-    ...(places.some((place) => place.id === ownedStationId) ? [] : [ownedStationId]),
-  ].filter((id, i, ids) => ids.indexOf(id) === i && !TRADE_HUBS.some((h) => h.stationId === id));
-  const otherPlaces = otherPlaceIds.map((id) => ({ id, label: placeLabel(id) }));
+    selection: ownedPick,
+    systems: ownedSystems,
+  } = useOwnedStock(minusOwned, ownedPref, hub.stationId);
 
   const {
     columns,
@@ -338,9 +320,11 @@ export function AppraisalPanel({
   const minusOwnedLabel =
     !minusOwned || ownedFailed
       ? null
-      : ownedPref.everywhere
+      : ownedPick === 'all'
         ? t('market.appraisal.minusOwnedChipEverywhere')
-        : t('market.appraisal.minusOwnedChip', { station: placeLabel(ownedStationId) });
+        : t('market.appraisal.minusOwnedChip', {
+            station: ownedScopeLabel(ownedPick, ownedSystems, t),
+          });
 
   const resultReady = !failed && result !== null && rows.length > 0;
   const summaryReady =
@@ -387,8 +371,9 @@ export function AppraisalPanel({
           lacksAssets={lacksAssets}
           ownedPref={ownedPref}
           setOwnedPref={setOwnedPref}
-          ownedStationId={ownedStationId}
-          otherPlaces={otherPlaces}
+          ownedSelection={ownedPick}
+          ownedSystems={ownedSystems}
+          ownedReady={owned !== null}
           recent={recent}
           setRecent={setRecent}
           openedAt={openedAt}

@@ -19,6 +19,7 @@ type Posture = ActionSpec['auth'];
 
 const ALERTS: Record<CallableAction<'alerts'>, Posture> = {
   registerDevice: 'public',
+  sendTestPush: 'signedIn',
   saveAlertGrant: 'public',
   deleteAlertGrant: 'signedIn',
 };

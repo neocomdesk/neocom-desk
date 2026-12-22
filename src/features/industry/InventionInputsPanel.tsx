@@ -18,6 +18,7 @@ import type {
 import { IskOrDash } from './IskOrDash';
 import { NotApplicable } from './NotApplicable';
 import { OwnedStockHint } from './OwnedStockHint';
+import { StockWhere } from './StockWhere';
 import type { OwnedStockDetection } from './ownedStockDetection';
 import { PlanMaterialsActions } from './PlanMaterialsActions';
 import { PlanOwnedStockControl } from './PlanOwnedStockControl';
@@ -73,16 +74,23 @@ export function InventionInputsPanel({
     const scopedQuantity = detection.scopedQuantityFor(line.typeID);
     const offer = ownedStockOffer(line, scopedQuantity, ownedFor(line.typeID));
     return (
-      offer !== null && (
-        <OwnedStockHint
-          scopedQuantity={scopedQuantity}
+      <>
+        <StockWhere
           detection={detection}
+          typeID={line.typeID}
           materialName={nameFor(line.typeID)}
-          suggestion={offer}
-          reduction={detection.reducedFor?.(line.typeID) ?? null}
-          onApply={() => onSourcingChange(line.typeID, { ownedQuantity: offer })}
         />
-      )
+        {offer !== null && (
+          <OwnedStockHint
+            scopedQuantity={scopedQuantity}
+            detection={detection}
+            materialName={nameFor(line.typeID)}
+            suggestion={offer}
+            reduction={detection.reducedFor?.(line.typeID) ?? null}
+            onApply={() => onSourcingChange(line.typeID, { ownedQuantity: offer })}
+          />
+        )}
+      </>
     );
   };
   const rows: InputRow[] = [

@@ -107,6 +107,7 @@ describe('every route must declare its scope requirement', () => {
       '/communities/join/:code',
       '/corp-tax-book/remove-now/:code',
       '/corp-tax-book/verify/:token',
+      '/discord/link/:token',
       '/error',
       '/login',
       '/s/:shareId',

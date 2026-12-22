@@ -1803,7 +1803,7 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
   it('shows Need with owned beneath, dims covered lines, and copies net quantities', async () => {
     await seedAssetsGrant();
     useAppraisalOwnedPref.setState({
-      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true, everywhere: false },
+      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true },
       hydrated: true,
     });
     loadAllCharactersAssets.mockResolvedValue({
@@ -1852,7 +1852,7 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
   it('counts stock held anywhere, containers included, under All locations', async () => {
     await seedAssetsGrant();
     useAppraisalOwnedPref.setState({
-      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true, everywhere: true },
+      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true, systems: 'all' },
       hydrated: true,
     });
     loadAllCharactersAssets.mockResolvedValue({

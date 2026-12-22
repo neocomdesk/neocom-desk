@@ -220,7 +220,7 @@ describe('FittingExportMenu', () => {
     useActiveCharacter.setState({ activeCharacterId: 1, hydrated: true });
     await seedGrant(1, [ESI_REGISTRY.getCharacterAssets.scope]);
     useAppraisalOwnedPref.setState({
-      value: { enabled: true, includeShips: true, stationId: null, everywhere: false },
+      value: { enabled: true, includeShips: true, systems: null, stationId: null },
       hydrated: true,
     });
     const station = {

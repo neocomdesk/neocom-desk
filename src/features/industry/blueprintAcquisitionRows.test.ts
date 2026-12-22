@@ -271,20 +271,35 @@ describe('acquisitionRows', () => {
     expect(rows[1]).toMatchObject({ original: true, systemId: 30001234 });
   });
 
-  it('blocks a bundle and a barter contract and hides their price', () => {
+  it('keeps a bundle usable at the contract price, and blocks a barter contract', () => {
     const rows = acquisitionRows(
       input({
         contracts: [
-          { row: contract({ isMultiType: true, pickable: false }), count: 1 },
+          { row: contract({ isMultiType: true, pickable: false, iskPerRun: null }), count: 1 },
           { row: contract({ price: 0, pickable: false, iskPerRun: null }), count: 1 },
         ],
       }),
       twoRuns
     );
     expect(rows.map((r) => [r.blocked, r.price, r.planCost, r.pickable])).toEqual([
-      ['bundle', null, null, false],
+      ['bundle', 1_390_000, 1_390_000, true],
       ['barter', null, null, false],
     ]);
+    expect(rows[0].perRun).toBeNull();
+  });
+
+  it('never chooses a bundle on its own', () => {
+    const rows = acquisitionRows(
+      input({ contracts: [{ row: contract({ isMultiType: true, pickable: false }), count: 1 }] }),
+      twoRuns
+    );
+    expect(autoPickRow(rows, { me: 10, te: 20 })).toBeNull();
+    expect(quickPicks(rows, () => 1)).toEqual({
+      yours: null,
+      cheapest: null,
+      closest: null,
+      original: null,
+    });
   });
 
   it('keeps an auction usable, flagged as a starting bid', () => {

@@ -1,3 +1,4 @@
+import { MAX_LOCATION_NAME, MAX_SURVEY_NOTES, MAX_TAX_NAME } from '@/engine/survey/startLink';
 import {
   addDoc,
   collection,
@@ -25,6 +26,7 @@ import { MINUTE_MS } from '@/lib/age';
 
 export { MAX_SCAN_TEXT };
 
+export { MAX_LOCATION_NAME, MAX_SURVEY_NOTES, MAX_TAX_NAME };
 export const SURVEY_SCANS_COLLECTION = 'surveyScans';
 export const SURVEY_TAX_COLLECTION = 'surveyTax';
 export const SURVEY_IGNORES_COLLECTION = 'surveyIgnores';
@@ -35,15 +37,10 @@ export interface SurveyTaxShare {
   pct: number;
 }
 
-export const MAX_TAX_NAME = 100;
-
 export interface SurveyInfoShare {
   location: { id: number | null; name: string } | null;
   notes: string;
 }
-
-export const MAX_LOCATION_NAME = 120;
-export const MAX_SURVEY_NOTES = 1000;
 
 export const MAX_SCAN_BY = 100;
 

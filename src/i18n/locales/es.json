@@ -1077,7 +1077,6 @@
       "owned": "Tuyo",
       "toBuy": "Por comprar",
       "toBuyPartial": "Por comprar (solo objetos con precio)",
-      "ownedScope": "Lo que tienes se cuenta en: {{scope}}. Cámbialo en la página Tasación.",
       "ownedLoading": "Cargando lo que tienes.",
       "ownedUnavailable": "Las existencias propias requieren un personaje con sesión iniciada y el permiso de Activos.",
       "copyMultibuy": "Copiar multibuy",
@@ -4187,7 +4186,7 @@
     "bpAcqJumps_other": "{{count}} saltos",
     "bpAcqJumpsUnknown": "Se desconoce dónde está, así que no se puede contar su distancia.",
     "bpAcqBlocked": {
-      "bundle": "Lote: el precio cubre todo el contrato",
+      "bundle": "Lote",
       "barter": "Pide bienes a cambio",
       "unpriced": "Sin precio"
     },
@@ -5451,7 +5450,15 @@
     "bpAcqSourceNpc": "Vendedor PNJ",
     "bpAcqOriginalsHint": "Originales en venta en todas las regiones, en el mercado y en contratos.",
     "bpAcqOriginalsTitle": "Original: {{name}}",
-    "bpAcqNoOriginals": "No hay originales en venta en ninguna región."
+    "bpAcqNoOriginals": "No hay originales en venta en ninguna región.",
+    "stockWhere": {
+      "title": "Dónde está {{material}}",
+      "jumps": "Saltos",
+      "security": "Seg.",
+      "location": "Ubicación",
+      "quantity": "Cant.",
+      "incomplete": "Los activos de algunos personajes no se cargaron por completo, así que esta lista puede estar incompleta."
+    }
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",
@@ -7341,6 +7348,29 @@
         "summary_many": "{{count}} reclamaciones de SRP abiertas, {{owed}} adeudados.",
         "summary_other": "{{count}} reclamaciones de SRP abiertas, {{owed}} adeudados."
       },
+      "corpLosses": {
+        "title": "Pérdidas de la corp",
+        "description": "Naves que la corporación perdió esta semana, detectadas antes de que nadie presente una reclamación",
+        "unit_one": "pérdida esta semana",
+        "unit_many": "pérdidas esta semana",
+        "unit_other": "pérdidas esta semana",
+        "lost": "{{amount}} perdidos",
+        "review": "Revisar pérdidas",
+        "col": {
+          "pilot": "Piloto",
+          "ship": "Nave",
+          "system": "Sistema",
+          "value": "Valor",
+          "when": "Cuándo"
+        },
+        "unknownPilot": "Piloto desconocido",
+        "empty": "Sin pérdidas esta semana",
+        "emptyHint": "Las nuevas pérdidas de la corporación aparecen aquí poco después de ocurrir.",
+        "summary_one": "{{count}} pérdida de la corporación esta semana, {{amount}} perdidos.",
+        "summary_many": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
+        "summary_other": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
+        "latest": "Última: {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "Precios de objetos",
         "description": "Cómo se mueven los precios de los objetos que elijas, en los centros comerciales que elijas",
@@ -8758,11 +8788,6 @@
       "bellDanger_one": "Alertas, {{count}} pendiente, una es de peligro",
       "bellDanger_many": "Alertas, {{count}} pendientes, una es de peligro",
       "bellDanger_other": "Alertas, {{count}} pendientes, una es de peligro",
-      "heading_one": "Alertas, {{count}} nueva",
-      "heading_many": "Alertas, {{count}} nuevas",
-      "heading_other": "Alertas, {{count}} nuevas",
-      "headingAllRead": "Alertas, todas leídas",
-      "markAllRead": "Marcar todas como leídas",
       "close": "Cerrar",
       "chipsLabel": "Tipos de alerta",
       "chip": {
@@ -8775,15 +8800,10 @@
         "structures": "Estructuras",
         "skills": "Habilidades"
       },
-      "groupCount_one": "{{count}} alerta",
-      "groupCount_many": "{{count}} alertas",
-      "groupCount_other": "{{count}} alertas",
       "expandLabel": "{{title}}, {{count}} alertas",
-      "topicOther": "Alertas",
       "eveTime": "Hora EVE {{time}}",
       "view": "Ver",
       "viewLabel": "Ver {{title}}",
-      "snooze": "Posponer 1 h",
       "dismissLabel": "Descartar {{title}}",
       "dismissAllLabel": "Descartar las {{count}} alertas de {{title}}",
       "dismissFire": "Descartar: {{body}}",
@@ -8791,9 +8811,6 @@
       "undo": "Deshacer",
       "undoDismissed": "{{title}} descartada",
       "undoDismissedMany": "{{title}} descartada · {{count}} alertas",
-      "undoMarkedRead_one": "{{count}} alerta marcada como leída",
-      "undoMarkedRead_many": "{{count}} alertas marcadas como leídas",
-      "undoMarkedRead_other": "{{count}} alertas marcadas como leídas",
       "undoStopped": "Alertas de {{title}} desactivadas para todos los personajes",
       "undoStoppedOne": "Alertas de {{title}} desactivadas",
       "showMore_one": "Mostrar {{count}} más",
@@ -8807,7 +8824,33 @@
       "emptyHint": "Por defecto: fin de la cola de habilidades, entrenamiento detenido, correo nuevo.",
       "notifyMe": "Gestionar ajustes de notificaciones",
       "pushOn": "Push en este dispositivo: activado",
-      "pushOff": "Push en este dispositivo: desactivado"
+      "pushOff": "Push en este dispositivo: desactivado",
+      "markAllDone": "Marcar todo como hecho",
+      "snoozeHour": "Posponer 1 hora",
+      "snoozeTomorrow": "Posponer hasta mañana",
+      "undoSnoozed": "{{title}} pospuesta hasta {{time}}",
+      "tabInbox": "Entrada",
+      "tabDone": "Hecho",
+      "viewsLabel": "Vistas de alertas",
+      "doneEmpty": "Todavía no hay nada hecho.",
+      "doneNote": "Solo alertas recientes guardadas en este dispositivo.",
+      "section": {
+        "danger": "Peligro",
+        "needsYou": "Requiere tu atención",
+        "info": "Para tu información"
+      },
+      "day": {
+        "today": "Hoy",
+        "yesterday": "Ayer"
+      },
+      "undoMarkedDone_one": "{{count}} alerta marcada como hecha",
+      "undoMarkedDone_many": "{{count}} alertas marcadas como hechas",
+      "undoMarkedDone_other": "{{count}} alertas marcadas como hechas",
+      "moreCharacters_one": "+{{count}} más",
+      "moreCharacters_many": "+{{count}} más",
+      "moreCharacters_other": "+{{count}} más",
+      "doneAt": "hecho {{time}}",
+      "open": "Abrir"
     }
   },
   "wars": {
@@ -15633,6 +15676,10 @@
             "body": "{{character}}: una factura del centro de infraestructura vence {{due}}."
           }
         }
+      },
+      "pushTest": {
+        "title": "Alerta de prueba",
+        "body": "Las alertas con la app cerrada llegan a este dispositivo."
       }
     }
   },
@@ -17970,7 +18017,7 @@
         "corp": {
           "title": "Guardado para tu corporación",
           "description": "Solo si tu corporación usa SRP o un Libro de impuestos de la corp, o compartiste un informe de verificación con una corporación. Son registros de la corporación, no tuyos: están en nuestro servidor (Google Firebase) bajo el ID de la corporación, y Borrar todos los datos los deja con ella. Un informe de verificación es la excepción: el piloto puede borrar el suyo desde su página de estado.",
-          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones.",
+          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones. También Pérdidas detectadas: una pérdida que el servidor encontró antes de que alguien presentara una reclamación (el killmail, el ID del piloto, el casco, el sistema y el valor), que se conserva 30 días y solo leen los oficiales.",
           "corpTaxBook": "El Libro de impuestos de la corp: lo que cada personaje minó en las refinerías que cubre (miembros de la corp, invitados y mineros en refinerías de un propietario de luna para el que cobra), los avisos de retraso enviados, los pagos que cubren los días más antiguos de cada minero, las condonaciones y correcciones (un oficial puede revertir una, y queda registrada como revertida), el día hasta el que cada minero consta como pagado, el límite de un oficial sobre cuánto de un día corto se perdona, las declaraciones propias de un minero de «lo pagué de otra forma» y las disputas de una línea con las respuestas de los oficiales, un registro de quién hizo cada cosa, y qué libros facturan a cada personaje (guardado bajo el ID de ese personaje), los grupos de personajes que un oficial creó o quitó (los personajes de un minero, y los que un oficial añadió por nombre desde fuera de la corporación, que no ven nada del grupo hasta que su dueño inicia sesión con ellos). Iniciar sesión con varios personajes también permite a la app demostrar que son un solo jugador: de cada uno se guardan un hash de propietario unidireccional y el momento en que se demostró (nunca un token), que solo lee nuestro servidor, y una corporación ve un enlace solo para un personaje de su propio libro. El CEO, los directores, los contables y los contables júnior leen el libro entero; un miembro de la corp lee solo sus propias líneas; un propietario de luna lee solo su propio volumen minado, tasa, importe adeudado y pagos, nunca lo que debe cada minero. El enlace de un aviso de retraso, enviado por correo, muestra ese aviso y lo que el minero debe ahora a quien tenga el enlace. Con Compartir pops activado, el pop de cada luna compartida (refinería, luna, hora del pop, composición del mineral si se comparte, notas y tasa, nunca ISK) se guarda para los pilotos de las audiencias que eligieron los oficiales, hasta que expire el cinturón; el bloqueo de una corporación que comparte, hecho por un administrador de Comunidad, se guarda en la Comunidad.",
           "vetting": "Verificación: de un piloto que solicitó entrar en una corporación o compartió una revisión con ella, un informe de lo que encontró una lectura de sus personajes. Contiene el nombre, la corporación, la edad y los puntos de habilidad de cada personaje, las banderas alzadas con hasta 10 filas detrás de cada una (con quién fue una fila de cartera, contrato, contacto o correo, cuándo, y los ISK), y todas las filas que devolvió la lectura, guardadas como se leyeron: los últimos 30 días de diario de cartera y contratos, todos los contactos, cabeceras de correo (quién escribió a quién, nunca un asunto ni un texto), todas las habilidades entrenadas, historial de corporaciones e historial de bajas de zKillboard (los últimos 12 meses de bajas y pérdidas, quién participó), que los oficiales de la corporación pueden explorar, la nota del piloto y sus respuestas a las preguntas de la corporación, el enlace de invitación del que partió, y quién lo abrió o decidió. No se guarda ningún asunto ni texto de correo, ni ningún inicio de sesión. El CEO, los directores y los gestores de personal de la corporación lo leen; el piloto ve quién lo abrió y puede borrarlo. También la lista de vigilancia, las preguntas, los enlaces de invitación y los ajustes de la corporación, y cuáles de sus revisores abrieron la página de verificación en los últimos 30 días, usado solo para enviar la alerta de un informe nuevo."
         },
@@ -18073,20 +18120,17 @@
     "fontScaleLarge": "Grande",
     "fontScaleExtraLarge": "Muy grande",
     "notifications": {
-      "hint": "Dispositivo muestra una ventana emergente. Alertas añade una fila a la página Alertas.",
+      "hint": "Dispositivo muestra una ventana emergente. Alertas añade una fila a la lista de la campana.",
       "blockedNotice": "Las notificaciones están bloqueadas. Actívalas en los ajustes de tu dispositivo y vuelve aquí.",
       "quietTime": {
         "label": "Tiempo de silencio",
-        "hint": "Sin ventanas emergentes de la app cerrada en esta franja. Las alertas siguen llegando a tu lista de Alertas.",
+        "hint": "Retiene las ventanas emergentes de la app cerrada en las horas fijadas. Las alertas siguen llegando a tu lista.",
         "start": "Desde",
         "end": "Hasta",
         "allowAttacks": "Dejar pasar los ataques"
       },
       "alertsWhenClosed": {
         "title": "Alertas con la app cerrada",
-        "manage": "Gestionar",
-        "manageFor": "Gestionar Alertas con la app cerrada",
-        "summary": "{{on}} de {{total}} personajes",
         "hint": "Recibe alertas mientras la app está cerrada. Marca Dispositivo en un evento y luego inicia sesión en EVE con cada personaje una vez. El inicio de sesión pide solo lo que necesitan los eventos marcados de ese personaje. Desactivar borra nuestro inicio de sesión guardado.",
         "covers": {
           "line": "Nuestro servidor guarda un inicio de sesión cifrado que solo puede leer {{list}}.",
@@ -18169,17 +18213,17 @@
       "installRequiredNotice": "En iPhone y iPad, las notificaciones solo funcionan cuando Neocom Desk está instalado en tu pantalla de inicio: menú Compartir de Safari y luego «Añadir a pantalla de inicio». Ábrelo desde ahí y vuelve para activarlas.",
       "installRequiredLink": "Opciones de instalación en Ajustes",
       "missingGrantBadge": {
-        "base": "Necesita Alertas con la app cerrada. Actívalo en Gestionar Alertas con la app cerrada.",
-        "mail": "Necesita Alertas con la app cerrada con correo. Actívalo en Gestionar Alertas con la app cerrada.",
-        "nearby": "Necesita Alertas con la app cerrada con ubicación. Actívalo en Gestionar Alertas con la app cerrada."
+        "base": "Necesita Alertas con la app cerrada. Actívalo en «Qué te llega».",
+        "mail": "Necesita Alertas con la app cerrada con correo. Actívalo en «Qué te llega».",
+        "nearby": "Necesita Alertas con la app cerrada con ubicación. Actívalo en «Qué te llega»."
       },
       "channelOff": {
-        "masterOff": "Las notificaciones están desactivadas. Marca Activar notificaciones arriba.",
+        "masterOff": "Las notificaciones están desactivadas. Actívalas arriba.",
         "permissionDenied": "Tu navegador bloquea las ventanas emergentes del dispositivo para este sitio. Permítelas en los ajustes del sitio.",
-        "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones. Marca Ventanas emergentes del dispositivo arriba para solicitarlo.",
+        "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones. Activa una fila arriba para pedirlo.",
         "permissionUnsupported": "Este navegador no puede mostrar notificaciones del dispositivo.",
         "installRequired": "Instala Neocom Desk en tu pantalla de inicio para recibir notificaciones del dispositivo.",
-        "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas. Marca Ventanas emergentes del dispositivo arriba.",
+        "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas. Actívalas arriba.",
         "alertsToggleOff": "La lista de Alertas está desactivada. Marca Lista de alertas arriba."
       },
       "masterSwitchLabel": "Activar notificaciones",
@@ -18327,7 +18371,7 @@
       "feedChannelLabel": "Lista de alertas",
       "dismissOnViewLabel": "Descartar al Ver",
       "dismissOnViewHint": "Hacer clic en Ver también quita la alerta de la lista de Alertas.",
-      "feedChannelHint": "Una lista descartable en la página Alertas. Funciona en todos los dispositivos.",
+      "feedChannelHint": "Una lista descartable en la campana. Funciona en todos los dispositivos.",
       "column": {
         "browser": "Dispositivo",
         "feed": "Alertas"
@@ -18388,7 +18432,7 @@
         "feed": "Alternar todas las notificaciones de Alertas de {{family}} para todos los personajes"
       },
       "columnEvent": "Evento",
-      "eveTypesHint": "Las notificaciones del juego de EVE, agrupadas por tipo. Por defecto solo aparecen en la página Alertas; las alertas de ataque y de pérdida también envían una ventana emergente del dispositivo.",
+      "eveTypesHint": "Las notificaciones del juego de EVE, agrupadas por tipo. Por defecto solo aparecen en la lista de alertas; las alertas de ataque y de pérdida también envían una ventana emergente del dispositivo.",
       "family": {
         "structures": "Estructuras",
         "war": "Guerra",
@@ -18400,12 +18444,48 @@
       },
       "columnHint": {
         "browser": "Una ventana emergente de tu móvil u ordenador, fuera de la app.",
-        "feed": "Una fila en la página Alertas, dentro de la app."
+        "feed": "Una fila en la lista de la campana, dentro de la app."
       },
       "walletFoldOption": {
         "contractOnly": "Mostrar solo en la alerta del contrato",
         "alsoWallet": "Enviar también una alerta de cartera"
-      }
+      },
+      "reach": {
+        "title": "Qué te llega",
+        "on": "Activado",
+        "off": "Desactivado",
+        "failed": "No se pudo configurar este dispositivo para alertas con la app cerrada.",
+        "openTitle": "Con la app abierta",
+        "openDetail": "Todos los eventos, revisados cada {{count}} minutos.",
+        "timedTitle": "Cerrada: cosas con hora conocida",
+        "timedDetail": "Cola de habilidades, trabajos, extractores, combustible y otros temporizadores.",
+        "coveredUntil": "Cubierto hasta {{time}}. Abre la app para ampliarlo.",
+        "loginTitle": "Cerrada: ataques, guerra, correo, cercanías",
+        "serverTitle": "Cerrada: precios, comunidades, reclamaciones",
+        "serverDetail": "Alertas de precio, novedades de comunidades, informes compartidos y reclamaciones. Sin iniciar sesión.",
+        "quietAttacks": "De {{start}} a {{end}} con la app cerrada. Los ataques llegan igualmente.",
+        "quietAll": "De {{start}} a {{end}} con la app cerrada.",
+        "testTitle": "Pruébalo",
+        "testDetail": "Envía una notificación a este dispositivo.",
+        "testSent": "Enviada. Debería llegar en unos segundos.",
+        "testFailed": "No se pudo enviar. Espera un minuto e inténtalo de nuevo.",
+        "testSend": "Enviar prueba",
+        "testTooSoon": "Acaba de enviarse. Espera un minuto.",
+        "closedOn": "App cerrada: activado",
+        "closedOff": "App cerrada: desactivado",
+        "loggedIn": "{{on}} de {{total}} personajes con sesión",
+        "blocked": {
+          "masterOff": "Las notificaciones están desactivadas.",
+          "permissionDenied": "Tu navegador bloquea las ventanas emergentes del dispositivo para este sitio. Permítelas en los ajustes del sitio.",
+          "permissionDefault": "Este dispositivo aún no ha concedido permiso de notificaciones.",
+          "permissionUnsupported": "Este navegador no puede mostrar notificaciones del dispositivo.",
+          "installRequired": "Instala Neocom Desk en tu pantalla de inicio para recibir notificaciones del dispositivo.",
+          "deviceToggleOff": "Las ventanas emergentes del dispositivo están desactivadas."
+        },
+        "coverageEnded": "La cobertura terminó {{time}}. Comprueba que todos los personajes tengan sesión y abre la app.",
+        "onThisDevice": "En este dispositivo"
+      },
+      "closedAppLegend": "Puede llegar con la app cerrada."
     },
     "dataTitle": "Datos",
     "dataHint": "Borra los datos de EVE en caché si una página se ve desactualizada. Las páginas los cargan de nuevo desde EVE, lo que requiere conexión.",
@@ -18565,7 +18645,6 @@
       "selectAll": "Seleccionar todo",
       "selectNone": "No seleccionar nada",
       "grantSelected": "Conceder seleccionados ({{count}})",
-      "corpRoles": "Roles: {{roles}}",
       "corpRolesUnknown": "Los roles de corporación aparecen una vez concedido el permiso.",
       "notAsked": "No se pide en otras páginas.",
       "askAgain": "Preguntar de nuevo",
@@ -24596,6 +24675,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "Cola",
+      "detected": "Pérdidas detectadas",
       "settings": "Ajustes"
     },
     "officer": {
@@ -25137,6 +25217,25 @@
         "not-covered": "No cubierto",
         "officer-decides": "Decide un oficial"
       }
+    },
+    "detected": {
+      "title": "Pérdidas detectadas",
+      "meta": "Últimos 30 días",
+      "columns": {
+        "pilot": "Piloto",
+        "ship": "Nave",
+        "system": "Sistema",
+        "value": "Valor",
+        "lost": "Perdida"
+      },
+      "pilotFallback": "Piloto {{id}}",
+      "empty": {
+        "title": "No se han detectado pérdidas",
+        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app."
+      },
+      "loadFailed": "No se pudieron cargar las pérdidas detectadas",
+      "pilotUnknown": "Piloto desconocido",
+      "capped": "Se muestran las {{shown}} pérdidas más recientes."
     }
   },
   "vetting": {

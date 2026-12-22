@@ -29,6 +29,42 @@ import {
 import { defineSecret } from 'firebase-functions/params';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { DEFAULT_APP_URL, parseDiscordApps } from './discordApps.js';
+import { discordInteractionHandlers } from './discordCommands.js';
+import {
+  linkDiscordAccount,
+  listDiscordLinks,
+  listMyDiscordLinks,
+  noteDiscordOwner,
+  parseDiscordDmOffInput,
+  parseDiscordLinkInput,
+  previewDiscordLink,
+  setDiscordDmOff,
+  unlinkDiscordAccount,
+  type DiscordLinkDeps,
+} from './discordLinkStore.js';
+import { discordLinkKey } from './discordLinkToken.js';
+import {
+  getDiscordInstall,
+  listDiscordGuild,
+  removeDiscordInstall,
+  saveDiscordInstall,
+  startDiscordInstall,
+  type DiscordInstallDeps,
+} from './discordInstallStore.js';
+import { parseApplicationId, parseDiscordInstallPatch } from './discordInstallTypes.js';
+import { answerInteraction } from './discordInteractions.js';
+import { discordRequest, type DiscordBot } from './discordRest.js';
+import {
+  postApplicationsToOfficers,
+  postClaimToOfficers,
+  postDetectedLoss,
+} from './discordOfficerRun.js';
+import { listDetectedLosses, parseReportedLosses, reportLosses } from './detectedLosses.js';
+import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
+import { postFleetOpToDiscord } from './discordFleetOpPost.js';
+import { runDiscordSchedule } from './discordSchedule.js';
+import { postStructureAlertsToOfficers } from './discordStructureRun.js';
 import { error as logError, info as logInfo, warn as logWarn } from 'firebase-functions/logger';
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -396,11 +432,18 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
       }
     );
 
-    await noteCharacterOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
-      logError('Corp Tax Book owner check failed', {
-        error: err instanceof Error ? err.message : err,
-      })
-    );
+    await Promise.all([
+      noteCharacterOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
+        logError('Corp Tax Book owner check failed', {
+          error: err instanceof Error ? err.message : err,
+        })
+      ),
+      noteDiscordOwner(firestore(), claims.characterId, claims.ownerHash).catch((err) =>
+        logError('Discord Link owner check failed', {
+          error: err instanceof Error ? err.message : err,
+        })
+      ),
+    ]);
     const uid = uidForCharacter(claims.characterId);
     const token = await getAuth().createCustomToken(uid, { ownerHash: claims.ownerHash });
     return { token, uid, ownerHash: claims.ownerHash };
@@ -408,6 +451,18 @@ export const mintFirebaseToken = onCall<{ accessToken?: unknown }>(
 );
 
 const ALERTS_TOKEN_KEY = defineSecret('ALERTS_TOKEN_KEY');
+const DISCORD_APPS = defineSecret('DISCORD_APPS');
+const discordBot = (): DiscordBot => ({
+  apps: parseDiscordApps(DISCORD_APPS.value()),
+  rest: discordRequest,
+  log: (message, data) => logWarn(message, data),
+});
+const discordFeedDeps = (): DiscordFeedDeps => ({
+  ...discordBot(),
+  db: firestore(),
+  now: () => Date.now(),
+  affiliations: sharedPopAffiliations,
+});
 const FEEDER_VIEW_SECRETS = [ALERTS_TOKEN_KEY, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY];
 
 function alertGrantDeps(): AlertGrantDeps {
@@ -423,7 +478,11 @@ function alertGrantDeps(): AlertGrantDeps {
   };
 }
 
-const alertsGroup = alertsActions({ alertGrantDeps, verifyOptions });
+const alertsGroup = alertsActions({
+  alertGrantDeps,
+  verifyOptions,
+  pushSender: () => getMessaging(),
+});
 export const alertsCall = onCall<unknown>(
   { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY] },
   routed(alertsGroup)
@@ -434,7 +493,7 @@ export const dispatchProjections = onSchedule(
     schedule: 'every 15 minutes',
     timeoutSeconds: 540,
     maxInstances: 1,
-    secrets: FEEDER_VIEW_SECRETS,
+    secrets: [...FEEDER_VIEW_SECRETS, DISCORD_APPS],
   },
   async () => {
     const db = firestore();
@@ -463,7 +522,9 @@ export const dispatchProjections = onSchedule(
     if (polled.status === 'rejected')
       logError('Server event poll failed', { error: String(polled.reason) });
     else logInfo('Server event poll finished', { ...polled.value, ...serverStats.snapshot() });
-    if (isHourlyTick(Date.now())) {
+    const hourly = isHourlyTick(Date.now());
+    await runDiscordSchedule(discordFeedDeps(), { hourly, info: logInfo, error: logError });
+    if (hourly) {
       try {
         const summary = await bookVersioned(() => finalizeDueRemovals(corpSyncDeps()));
         logInfo('finalizeCorpTaxBookRemovals finished', { ...summary });
@@ -511,7 +572,7 @@ export const pushCommunityPledge = onDocumentCreated(
 export const pollEveNotifications = onSchedule(
   {
     schedule: 'every 15 minutes',
-    secrets: [ALERTS_TOKEN_KEY],
+    secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS],
     timeoutSeconds: 540,
     maxInstances: 1,
   },
@@ -540,6 +601,7 @@ export const pollEveNotifications = onSchedule(
       });
     };
     const log = (message: string, data?: Record<string, unknown>) => logWarn(message, data);
+    const feedDeps = discordFeedDeps();
     const summary = await pollEveNotificationsRun({
       store: firestorePollerStore(firestore(), {
         key: () => parseAlertsKey(ALERTS_TOKEN_KEY.value()),
@@ -552,6 +614,11 @@ export const pollEveNotifications = onSchedule(
         fetchEsiNotifications(characterId, accessToken, etag),
       send,
       log,
+      officerFeed: {
+        applications: (applications) => postApplicationsToOfficers(feedDeps, applications),
+        structureAlerts: (characterId, alerts) =>
+          postStructureAlertsToOfficers(feedDeps, characterId, alerts),
+      },
       mail: {
         fetchHeaders: (characterId, accessToken, etag) =>
           fetchMailHeaders(characterId, accessToken, etag),
@@ -1103,6 +1170,8 @@ const srpFileDeps = (): SrpFileDeps => ({
   killmails: srpKillmailSource(),
   push: getMessaging(),
   log: logWarn,
+  officerPost: (corporationId, claim) =>
+    postClaimToOfficers(discordFeedDeps(), corporationId, claim),
 });
 
 corpTaxBookAction('verifySrpOfficerCallable', (request) =>
@@ -1119,6 +1188,23 @@ corpTaxBookAction('fileSrpClaimCallable', (request) =>
     callerOf(request),
     parseBookCall(request.data),
     parseFileClaimInput(request.data)
+  )
+);
+
+corpTaxBookAction('listDetectedLossesCallable', (request) =>
+  listDetectedLosses(srpDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+corpTaxBookAction('reportLossesCallable', (request) =>
+  reportLosses(
+    {
+      ...srpFileDeps(),
+      lossPost: (corporationId, ref, facts) =>
+        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
+    },
+    callerOf(request),
+    parseBookCall(request.data),
+    parseReportedLosses(request.data)
   )
 );
 
@@ -1168,6 +1254,73 @@ corpTaxBookAction('turnOnSrpCallable', (request) =>
 
 corpTaxBookAction('turnOffSrpCallable', (request) =>
   turnOffSrp(srpDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+const discordInstallDeps = (): DiscordInstallDeps => ({
+  ...srpDeps(),
+  ...discordBot(),
+});
+
+corpTaxBookAction('startDiscordInstallCallable', (request) =>
+  startDiscordInstall(
+    discordInstallDeps(),
+    callerOf(request),
+    parseBookCall(request.data),
+    parseApplicationId(request.data)
+  )
+);
+
+corpTaxBookAction('getDiscordInstallCallable', (request) =>
+  getDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+corpTaxBookAction('listDiscordGuildCallable', (request) =>
+  listDiscordGuild(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+corpTaxBookAction('saveDiscordInstallCallable', (request) =>
+  saveDiscordInstall(
+    discordInstallDeps(),
+    callerOf(request),
+    parseBookCall(request.data),
+    parseDiscordInstallPatch((request.data as { patch?: unknown } | null)?.patch)
+  )
+);
+
+corpTaxBookAction('removeDiscordInstallCallable', (request) =>
+  removeDiscordInstall(discordInstallDeps(), callerOf(request), parseBookCall(request.data))
+);
+
+const discordLinkKeyOf = () => discordLinkKey(parseAlertsKey(ALERTS_TOKEN_KEY.value()));
+
+const discordLinkDeps = (): DiscordLinkDeps => ({
+  ...discordInstallDeps(),
+  linkKey: discordLinkKeyOf,
+  affiliations: sharedPopAffiliations,
+});
+
+corpTaxBookAction('previewDiscordLinkCallable', (request) =>
+  previewDiscordLink(discordLinkDeps(), parseDiscordLinkInput(request.data).token)
+);
+
+corpTaxBookAction('linkDiscordAccountCallable', (request) =>
+  linkDiscordAccount(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('listMyDiscordLinksCallable', (request) =>
+  listMyDiscordLinks(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('unlinkDiscordAccountCallable', (request) =>
+  unlinkDiscordAccount(discordLinkDeps(), callerOf(request), parseDiscordLinkInput(request.data))
+);
+
+corpTaxBookAction('setDiscordDmOffCallable', (request) =>
+  setDiscordDmOff(discordLinkDeps(), callerOf(request), parseDiscordDmOffInput(request.data))
+);
+
+corpTaxBookAction('listDiscordLinksCallable', (request) =>
+  listDiscordLinks(discordLinkDeps(), callerOf(request), parseBookCall(request.data))
 );
 
 corpTaxBookAction('saveSrpSettingsCallable', (request) =>
@@ -1306,7 +1459,7 @@ corpTaxBookAction('stopCorpTaxBookRemindersCallable', (request) => {
 });
 
 export const corpTaxBookCall = onCall<unknown>(
-  { maxInstances: 10, secrets: FEEDER_VIEW_SECRETS, timeoutSeconds: 120 },
+  { maxInstances: 10, secrets: [...FEEDER_VIEW_SECRETS, DISCORD_APPS], timeoutSeconds: 120 },
   (request) => bookVersioned(() => corpTaxBookActions.route(request))
 );
 
@@ -1331,9 +1484,11 @@ const releaseFleetGrant = (characterId: number) =>
 const fleetGroup = fleetActions({
   verifyToken: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
   releaseGrant: releaseFleetGrant,
+  discordPost: (opId, header, creatorCorporationId, bossName) =>
+    postFleetOpToDiscord(discordFeedDeps(), opId, header, creatorCorporationId, bossName),
 });
 export const fleetCall = onCall<unknown>(
-  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY] },
+  { maxInstances: 10, secrets: [ALERTS_TOKEN_KEY, DISCORD_APPS] },
   routed(fleetGroup)
 );
 
@@ -1464,6 +1619,7 @@ export const dailyHousekeeping = onSchedule(
     runDailyHousekeeping(
       [
         { name: 'purgeNotificationFeed', run: runPurgeNotificationFeed },
+        { name: 'purgeDiscordPosts', run: () => purgeDiscordPosts(firestore(), Date.now()) },
         {
           name: 'purgeFiredProjections',
           run: async () => {
@@ -1632,6 +1788,40 @@ const shortLinkStore: ShortLinkStore = {
   },
 };
 
+export const discordInteractions = onRequest(
+  { maxInstances: 10, secrets: [DISCORD_APPS, ALERTS_TOKEN_KEY] },
+  async (request, response) => {
+    if (request.method !== 'POST') {
+      response.set('Allow', 'POST').status(405).json({ error: 'use POST' });
+      return;
+    }
+    const raw = DISCORD_APPS.value();
+    const apps = parseDiscordApps(raw);
+    if (apps.length === 0) logWarn('DISCORD_APPS holds no usable Discord application');
+    const answer = await answerInteraction(
+      {
+        rawBody: request.rawBody.toString('utf8'),
+        signature: request.get('x-signature-ed25519'),
+        timestamp: request.get('x-signature-timestamp'),
+      },
+      apps,
+      discordInteractionHandlers({
+        db: firestore(),
+        now: Date.now,
+        linkKey: discordLinkKeyOf,
+        rest: discordRequest,
+        log: (message, data) => logWarn(message, data),
+      }),
+      {
+        onError: (err) => logError('discord interaction failed', err),
+        rest: discordRequest,
+      }
+    );
+    if (answer.body === null) response.status(answer.status).end();
+    else response.status(answer.status).json(answer.body);
+  }
+);
+
 export const shortStartLink = onRequest(
   { cors: true, maxInstances: 5 },
   async (request, response) => {
@@ -1654,7 +1844,7 @@ export const shortStartLink = onRequest(
           })
         ),
         Date.now(),
-        process.env.APP_URL ?? 'https://neocomdesk.com'
+        process.env.APP_URL ?? DEFAULT_APP_URL
       );
       if (result.headers) response.set(result.headers);
       response.status(result.status).json(result.body);

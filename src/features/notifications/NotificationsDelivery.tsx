@@ -141,47 +141,54 @@ export function NotificationsDelivery({
   }
 
   const masterOff = !prefsValue.masterEnabled;
+  const hasReach = alertsWhenClosedCharacters !== null;
   const rowClassName = cx('flex items-center gap-2 text-xs text-text', tappableRowClassName);
 
   return (
     <div className="space-y-2">
       {isDesktop && <div className="space-y-2 empty:hidden">{notices}</div>}
       <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:gap-x-4 md:gap-y-0.5">
-        <label className={cx(rowClassName, 'font-medium')}>
-          <Checkbox
-            checked={prefsValue.masterEnabled}
-            onChange={() =>
-              void setDeviceNotificationPrefs(
-                withMasterEnabled(prefsValue, !prefsValue.masterEnabled)
-              )
-            }
-          />
-          {t('settings.notifications.masterSwitchLabel')}
-        </label>
+        {(!hasReach || masterOff) && (
+          <label className={cx(rowClassName, 'font-medium')}>
+            <Checkbox
+              checked={prefsValue.masterEnabled}
+              onChange={() =>
+                void setDeviceNotificationPrefs(
+                  withMasterEnabled(prefsValue, !prefsValue.masterEnabled)
+                )
+              }
+            />
+            {t('settings.notifications.masterSwitchLabel')}
+          </label>
+        )}
         <fieldset className="contents">
           <legend className="sr-only">{t('settings.notifications.channelsLegend')}</legend>
-          <span className="flex items-center gap-1.5 pl-6 md:pl-0">
-            <label className={rowClassName}>
-              <Checkbox
-                aria-describedby="notifications-browser-channel-hint"
-                checked={isBrowserChannelEnabled(prefsValue) && !browserBlocked && !needsGrant}
-                disabled={masterOff || browserBlocked}
-                onChange={() => void toggleBrowserChannel()}
+          {!hasReach && (
+            <span className="flex items-center gap-1.5 pl-6 md:pl-0">
+              <label className={rowClassName}>
+                <Checkbox
+                  aria-describedby="notifications-browser-channel-hint"
+                  checked={isBrowserChannelEnabled(prefsValue) && !browserBlocked && !needsGrant}
+                  disabled={masterOff || browserBlocked}
+                  onChange={() => void toggleBrowserChannel()}
+                />
+                {t('settings.notifications.browserChannelLabel')}
+              </label>
+              <InfoTooltip
+                label={t('settings.notifications.channelInfoLabel', {
+                  channel: t('settings.notifications.browserChannelLabel'),
+                })}
+                content={t('settings.notifications.browserChannelHint')}
               />
-              {t('settings.notifications.browserChannelLabel')}
-            </label>
-            <InfoTooltip
-              label={t('settings.notifications.channelInfoLabel', {
-                channel: t('settings.notifications.browserChannelLabel'),
-              })}
-              content={t('settings.notifications.browserChannelHint')}
-            />
-            <span id="notifications-browser-channel-hint" className="sr-only">
-              {t('settings.notifications.browserChannelHint')}
+              <span id="notifications-browser-channel-hint" className="sr-only">
+                {t('settings.notifications.browserChannelHint')}
+              </span>
             </span>
-          </span>
-          {!isDesktop && <div className="space-y-2 pb-1 pl-6 empty:hidden">{notices}</div>}
-          <span className="flex items-center gap-1.5 pl-6 md:pl-0">
+          )}
+          {!isDesktop && (
+            <div className={cx('space-y-2 pb-1 empty:hidden', !hasReach && 'pl-6')}>{notices}</div>
+          )}
+          <span className={cx('flex items-center gap-1.5 md:pl-0', !hasReach && 'pl-6')}>
             <label className={rowClassName}>
               <Checkbox
                 aria-describedby="notifications-feed-channel-hint"

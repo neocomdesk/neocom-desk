@@ -58,16 +58,16 @@ function eachPlacedAsset(
   }
 }
 
-export function ownedAtPlace(
+export function ownedAtPlaces(
   assetLists: readonly (readonly OwnedAsset[])[],
-  placeId: number,
+  placeIds: ReadonlySet<number>,
   options?: OwnedOptions
 ): Map<number, number> {
   const owned = new Map<number, number>();
   eachPlacedAsset(
     assetLists,
     (asset, place) => {
-      if (place.id !== placeId) return;
+      if (!placeIds.has(place.id)) return;
       owned.set(asset.type_id, (owned.get(asset.type_id) ?? 0) + asset.quantity);
     },
     options

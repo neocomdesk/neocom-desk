@@ -1077,7 +1077,6 @@
       "owned": "Possédé",
       "toBuy": "À acheter",
       "toBuyPartial": "À acheter (objets avec prix uniquement)",
-      "ownedScope": "Stock possédé compté : {{scope}}. Modifiez-le sur la page Évaluation.",
       "ownedLoading": "Chargement de ce que vous possédez.",
       "ownedUnavailable": "Le stock possédé nécessite un personnage connecté avec l'autorisation Possessions.",
       "copyMultibuy": "Copier le multibuy",
@@ -4186,7 +4185,7 @@
     "bpAcqJumps_other": "{{count}} sauts",
     "bpAcqJumpsUnknown": "L'emplacement n'est pas connu, la distance ne peut donc pas être calculée.",
     "bpAcqBlocked": {
-      "bundle": "Lot : le prix couvre tout le contrat",
+      "bundle": "Lot",
       "barter": "Demande des biens en échange",
       "unpriced": "Sans prix"
     },
@@ -5451,7 +5450,15 @@
     "bpAcqSourceNpc": "Vendeur PNJ",
     "bpAcqOriginalsHint": "Originaux en vente dans toutes les régions, au marché et en contrats.",
     "bpAcqOriginalsTitle": "Original : {{name}}",
-    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région."
+    "bpAcqNoOriginals": "Aucun original en vente, dans aucune région.",
+    "stockWhere": {
+      "title": "Où se trouve {{material}}",
+      "jumps": "Sauts",
+      "security": "Sécu.",
+      "location": "Lieu",
+      "quantity": "Qté",
+      "incomplete": "Les biens de certains personnages ne se sont pas chargés entièrement, cette liste peut donc être incomplète."
+    }
   },
   "login": {
     "button": "Se connecter avec EVE Online",
@@ -7341,6 +7348,29 @@
         "summary_many": "{{count}} demandes SRP ouvertes, {{owed}} dus.",
         "summary_other": "{{count}} demandes SRP ouvertes, {{owed}} dus."
       },
+      "corpLosses": {
+        "title": "Pertes de la corpo",
+        "description": "Vaisseaux perdus par la corporation cette semaine, détectés avant toute demande",
+        "unit_one": "perte cette semaine",
+        "unit_many": "pertes cette semaine",
+        "unit_other": "pertes cette semaine",
+        "lost": "{{amount}} perdus",
+        "review": "Examiner les pertes",
+        "col": {
+          "pilot": "Pilote",
+          "ship": "Vaisseau",
+          "system": "Système",
+          "value": "Valeur",
+          "when": "Quand"
+        },
+        "unknownPilot": "Pilote inconnu",
+        "empty": "Aucune perte cette semaine",
+        "emptyHint": "Les nouvelles pertes de la corporation apparaissent ici peu après leur survenue.",
+        "summary_one": "{{count}} perte de la corporation cette semaine, {{amount}} perdus.",
+        "summary_many": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
+        "summary_other": "{{count}} pertes de la corporation cette semaine, {{amount}} perdus.",
+        "latest": "Dernière : {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "Prix des objets",
         "description": "L'évolution des prix des objets que vous choisissez, aux hubs commerciaux que vous choisissez",
@@ -8758,11 +8788,6 @@
       "bellDanger_one": "Alertes, {{count}} en attente, dont une de type danger",
       "bellDanger_many": "Alertes, {{count}} en attente, dont au moins une de type danger",
       "bellDanger_other": "Alertes, {{count}} en attente, dont au moins une de type danger",
-      "heading_one": "Alertes, {{count}} nouvelle",
-      "heading_many": "Alertes, {{count}} nouvelles",
-      "heading_other": "Alertes, {{count}} nouvelles",
-      "headingAllRead": "Alertes, toutes lues",
-      "markAllRead": "Tout marquer comme lu",
       "close": "Fermer",
       "chipsLabel": "Types d’alertes",
       "chip": {
@@ -8775,15 +8800,10 @@
         "structures": "Structures",
         "skills": "Compétences"
       },
-      "groupCount_one": "{{count}} alerte",
-      "groupCount_many": "{{count}} alertes",
-      "groupCount_other": "{{count}} alertes",
       "expandLabel": "{{title}}, {{count}} alertes",
-      "topicOther": "Alertes",
       "eveTime": "Heure EVE {{time}}",
       "view": "Voir",
       "viewLabel": "Voir {{title}}",
-      "snooze": "Reporter 1 h",
       "dismissLabel": "Ignorer {{title}}",
       "dismissAllLabel": "Ignorer les {{count}} alertes {{title}}",
       "dismissFire": "Ignorer : {{body}}",
@@ -8791,9 +8811,6 @@
       "undo": "Annuler",
       "undoDismissed": "{{title}} ignoré",
       "undoDismissedMany": "{{title}} ignoré · {{count}} alertes",
-      "undoMarkedRead_one": "{{count}} alerte marquée comme lue",
-      "undoMarkedRead_many": "{{count}} alertes marquées comme lues",
-      "undoMarkedRead_other": "{{count}} alertes marquées comme lues",
       "undoStopped": "Alertes {{title}} désactivées pour tous les personnages",
       "undoStoppedOne": "Alertes {{title}} désactivées",
       "showMore_one": "Afficher {{count}} de plus",
@@ -8807,7 +8824,33 @@
       "emptyHint": "Par défaut : fin de la file de compétences, entraînement arrêté, nouveau courrier.",
       "notifyMe": "Gérer les paramètres de notification",
       "pushOn": "Push sur cet appareil : activé",
-      "pushOff": "Push sur cet appareil : désactivé"
+      "pushOff": "Push sur cet appareil : désactivé",
+      "markAllDone": "Tout marquer comme traité",
+      "snoozeHour": "Reporter d’1 heure",
+      "snoozeTomorrow": "Reporter à demain",
+      "undoSnoozed": "{{title}} reporté jusqu’au {{time}}",
+      "tabInbox": "Boîte de réception",
+      "tabDone": "Traitées",
+      "viewsLabel": "Vues des alertes",
+      "doneEmpty": "Rien n’est encore traité.",
+      "doneNote": "Seules les alertes récentes de cet appareil.",
+      "section": {
+        "danger": "Danger",
+        "needsYou": "À traiter",
+        "info": "Pour information"
+      },
+      "day": {
+        "today": "Aujourd’hui",
+        "yesterday": "Hier"
+      },
+      "undoMarkedDone_one": "{{count}} alerte traitée",
+      "undoMarkedDone_many": "{{count}} alertes traitées",
+      "undoMarkedDone_other": "{{count}} alertes traitées",
+      "moreCharacters_one": "+{{count}} autre",
+      "moreCharacters_many": "+{{count}} autres",
+      "moreCharacters_other": "+{{count}} autres",
+      "doneAt": "traitée {{time}}",
+      "open": "Ouvrir"
     }
   },
   "wars": {
@@ -15633,6 +15676,10 @@
             "body": "{{character}} : une facture de hub d'infrastructure est due {{due}}."
           }
         }
+      },
+      "pushTest": {
+        "title": "Alerte de test",
+        "body": "Les alertes application fermée parviennent à cet appareil."
       }
     }
   },
@@ -17970,7 +18017,7 @@
         "corp": {
           "title": "Conservé pour votre corporation",
           "description": "Uniquement si votre corporation utilise SRP ou un Livre des taxes de corp, ou si vous avez partagé un rapport de vérification avec une corporation. Ce sont les registres de la corporation, pas les vôtres : ils se trouvent sur notre serveur (Google Firebase) sous l’ID de la corporation, et Supprimer toutes les données les laisse avec elle. Un rapport de vérification fait exception : le pilote peut supprimer le sien depuis sa page d’état.",
-          "srp": "Demandes SRP : le killmail, le nom et l’ID du personnage, la coque, le système et la valeur de la perte, la flotte ou le FC et la note que vous avez indiqués, le Remboursement et l’état de la demande. Aussi les paramètres SRP de la corporation, ses Fits de doctrine et son journal SRP : chaque dépôt (avec le nom du pilote, le killmail, la coque et le montant) et chaque action d’officier. Le PDG, les Directeurs et les Comptables lisent tout ; un pilote ne lit que ses propres demandes.",
+          "srp": "Demandes SRP : le killmail, le nom et l’ID du personnage, la coque, le système et la valeur de la perte, la flotte ou le FC et la note que vous avez indiqués, le Remboursement et l’état de la demande. Aussi les paramètres SRP de la corporation, ses Fits de doctrine et son journal SRP : chaque dépôt (avec le nom du pilote, le killmail, la coque et le montant) et chaque action d’officier. Le PDG, les Directeurs et les Comptables lisent tout ; un pilote ne lit que ses propres demandes. Aussi les Pertes détectées : une perte que le serveur a trouvée avant que quiconque dépose une demande (le killmail, l’ID du pilote, la coque, le système et la valeur), conservée 30 jours et lue uniquement par les officiers.",
           "corpTaxBook": "Le Livre des taxes de corp : ce que chaque personnage a miné aux raffineries qu’il couvre (membres de la corp, Invités, et mineurs aux raffineries d’un propriétaire de lune pour lequel il collecte), les avis de retard envoyés, les paiements qui règlent les plus anciens jours de chaque Mineur, les passages en perte et corrections (un officier peut en annuler un, qui reste alors enregistré comme annulé), le jour jusqu’auquel chaque Mineur est enregistré comme payé, la limite fixée par un officier sur la part d’une journée courte qui est pardonnée, les déclarations « j’ai payé autrement » d’un mineur et ses contestations d’une ligne avec les réponses des officiers, un journal de qui a fait chacune, et quels livres facturent chaque personnage (conservés sous l’ID de ce personnage), les groupes de personnages qu’un officier a créés ou supprimés (les personnages d’un Mineur, et ceux qu’un officier a ajoutés par leur nom depuis l’extérieur de la corporation, qui ne voient rien du groupe tant que leur propriétaire ne se connecte pas avec eux). Se connecter avec plusieurs personnages permet aussi à l’application de prouver qu’ils sont un seul Joueur : pour chacun, un hachage de propriétaire à sens unique et l’heure de la preuve sont conservés (jamais un jeton), lus uniquement par notre serveur, et une corporation ne voit un lien que pour un personnage de son propre livre. Le PDG, les Directeurs, les Comptables et les Comptables juniors lisent tout le livre ; un membre de corp ne lit que ses propres lignes ; un propriétaire de lune ne lit que son propre volume miné, son taux, son montant dû et ses versements, jamais ce que doit chaque mineur. Le lien d’un avis de retard, envoyé par courrier, montre cet avis et ce que le Mineur doit maintenant à quiconque a le lien. Avec le Partage de pops activé, le pop de chaque lune partagée (raffinerie, lune, heure du pop, composition du minerai si partagée, notes et taux, jamais d’ISK) est conservé pour les pilotes des audiences choisies par les officiers, jusqu’à l’expiration de la ceinture ; le blocage par un admin de Communauté d’une corporation qui partage est conservé dans la Communauté.",
           "vetting": "Vérification : pour un pilote qui a postulé dans une corporation ou partagé une revue avec elle, un rapport de ce qu’une lecture de ses personnages a trouvé. Il contient le nom, la corporation, l’âge et les points de compétence de chaque personnage, les signalements levés avec jusqu’à 10 lignes derrière chacun (avec qui était une ligne de portefeuille, de contrat, de contact ou de courrier, quand, et les ISK), et chaque ligne renvoyée par la lecture, conservée telle que lue : les 30 derniers jours de journal de portefeuille et de contrats, chaque contact, les en-têtes de courrier (qui a écrit à qui, jamais un objet ni un texte), chaque compétence entraînée, l’historique de corporation et l’historique de kills de zKillboard (les 12 derniers mois de kills et de pertes, qui y participait), que les officiers de la corporation peuvent parcourir, la note du pilote et ses réponses aux questions de la corporation, le lien d’invitation d’où il est parti, et qui l’a ouvert ou en a décidé. Aucun objet ni texte de courrier n’est conservé, et aucune connexion n’est conservée. Le PDG, les Directeurs et les Gestionnaires du personnel de la corporation le lisent ; le pilote voit qui l’a ouvert et peut le supprimer. Aussi la liste de surveillance de la corporation, ses questions, ses liens d’invitation et ses paramètres, et lesquels de ses examinateurs ont ouvert la page de vérification dans les 30 derniers jours, utilisé uniquement pour envoyer l’alerte d’un nouveau rapport."
         },
@@ -18073,20 +18120,17 @@
     "fontScaleLarge": "Grand",
     "fontScaleExtraLarge": "Très grand",
     "notifications": {
-      "hint": "Appareil affiche une fenêtre contextuelle. Alertes ajoute une ligne à la page Alertes.",
+      "hint": "Appareil affiche une fenêtre. Alertes ajoute une ligne à la liste sous la cloche.",
       "blockedNotice": "Les notifications sont bloquées. Activez-les dans les réglages de votre appareil, puis revenez ici.",
       "quietTime": {
         "label": "Heures calmes",
-        "hint": "Aucune fenêtre contextuelle de l’application fermée sur cette plage. Les alertes arrivent quand même dans votre liste d’Alertes.",
+        "hint": "Retient les pop-ups de l’application fermée pendant les heures choisies. Les alertes arrivent toujours dans votre liste.",
         "start": "De",
         "end": "À",
         "allowAttacks": "Laisser passer les attaques"
       },
       "alertsWhenClosed": {
         "title": "Alertes application fermée",
-        "manage": "Gérer",
-        "manageFor": "Gérer les Alertes application fermée",
-        "summary": "{{on}} personnages sur {{total}}",
         "hint": "Recevez des alertes quand l’application est fermée. Cochez Appareil sur un événement, puis connectez chaque personnage à EVE une fois. La connexion ne demande que ce dont ont besoin les événements cochés de ce personnage. Désactiver supprime notre connexion enregistrée.",
         "covers": {
           "line": "Notre serveur conserve une connexion chiffrée qui ne peut lire que {{list}}.",
@@ -18169,17 +18213,17 @@
       "installRequiredNotice": "Sur iPhone et iPad, les notifications ne fonctionnent qu’une fois Neocom Desk installé sur votre écran d’accueil — menu Partager de Safari, puis « Sur l’écran d’accueil ». Ouvrez-le depuis là et revenez pour les activer.",
       "installRequiredLink": "Options d’installation dans les Paramètres",
       "missingGrantBadge": {
-        "base": "Nécessite Alertes application fermée. Activez-le dans Gérer les Alertes application fermée.",
-        "mail": "Nécessite Alertes application fermée avec le courrier. Activez-le dans Gérer les Alertes application fermée.",
-        "nearby": "Nécessite Alertes application fermée avec la position. Activez-le dans Gérer les Alertes application fermée."
+        "base": "Nécessite Alertes application fermée. Activez-le dans « Ce qui vous parvient ».",
+        "mail": "Nécessite Alertes application fermée avec le courrier. Activez-le dans « Ce qui vous parvient ».",
+        "nearby": "Nécessite Alertes application fermée avec la position. Activez-le dans « Ce qui vous parvient »."
       },
       "channelOff": {
-        "masterOff": "Les notifications sont désactivées. Cochez Activer les notifications ci-dessus.",
+        "masterOff": "Les notifications sont désactivées. Activez-les ci-dessus.",
         "permissionDenied": "Votre navigateur bloque les fenêtres contextuelles de l’appareil pour ce site. Autorisez-les dans les réglages du site.",
-        "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification. Cochez Fenêtres contextuelles de l’appareil ci-dessus pour la demander.",
+        "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification. Activez une ligne ci-dessus pour la demander.",
         "permissionUnsupported": "Ce navigateur ne peut pas afficher de notifications d’appareil.",
         "installRequired": "Installez Neocom Desk sur votre écran d’accueil pour recevoir les notifications de l’appareil.",
-        "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées. Cochez Fenêtres contextuelles de l’appareil ci-dessus.",
+        "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées. Activez-les ci-dessus.",
         "alertsToggleOff": "La liste d’Alertes est désactivée. Cochez Liste d’Alertes ci-dessus."
       },
       "masterSwitchLabel": "Activer les notifications",
@@ -18327,7 +18371,7 @@
       "feedChannelLabel": "Liste d’Alertes",
       "dismissOnViewLabel": "Ignorer après Voir",
       "dismissOnViewHint": "Cliquer sur Voir retire aussi l’alerte de la liste d’Alertes.",
-      "feedChannelHint": "Une liste sur la page Alertes, où chaque alerte peut être ignorée. Fonctionne sur tous les appareils.",
+      "feedChannelHint": "Une liste sous la cloche, que l’on peut vider. Fonctionne sur tous les appareils.",
       "column": {
         "browser": "Appareil",
         "feed": "Alertes"
@@ -18388,7 +18432,7 @@
         "feed": "Basculer toutes les notifications d’Alertes pour {{family}} pour chaque personnage"
       },
       "columnEvent": "Événement",
-      "eveTypesHint": "Les notifications en jeu d’EVE, regroupées par type. Par défaut elles ne s’affichent que sur la page Alertes ; les alertes d’attaque et de perte envoient aussi une fenêtre contextuelle de l’appareil.",
+      "eveTypesHint": "Les notifications en jeu d’EVE, regroupées par type. Par défaut elles ne s’affichent que dans la liste d’Alertes ; les alertes d’attaque et de perte envoient aussi une fenêtre contextuelle de l’appareil.",
       "family": {
         "structures": "Structures",
         "war": "Guerre",
@@ -18400,12 +18444,48 @@
       },
       "columnHint": {
         "browser": "Une fenêtre contextuelle de votre téléphone ou ordinateur, en dehors de l’application.",
-        "feed": "Une ligne sur la page Alertes, dans l’application."
+        "feed": "Une ligne dans la liste sous la cloche, dans l’application."
       },
       "walletFoldOption": {
         "contractOnly": "Afficher seulement dans l'alerte de contrat",
         "alsoWallet": "Envoyer aussi une alerte de portefeuille"
-      }
+      },
+      "reach": {
+        "title": "Ce qui vous parvient",
+        "on": "Activé",
+        "off": "Désactivé",
+        "failed": "Cet appareil n’a pas pu être configuré pour les alertes application fermée.",
+        "openTitle": "Application ouverte",
+        "openDetail": "Tous les événements, vérifiés toutes les {{count}} minutes.",
+        "timedTitle": "Fermée : événements à heure connue",
+        "timedDetail": "File de compétences, tâches, extracteurs, carburant et autres minuteries.",
+        "coveredUntil": "Couvert jusqu’à {{time}}. Ouvrez l’application pour prolonger.",
+        "loginTitle": "Fermée : attaques, guerre, courrier, alentours",
+        "serverTitle": "Fermée : prix, communautés, demandes",
+        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés et demandes. Sans connexion.",
+        "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
+        "quietAll": "De {{start}} à {{end}}, application fermée.",
+        "testTitle": "Tester",
+        "testDetail": "Envoie une notification à cet appareil.",
+        "testSent": "Envoyée. Elle devrait arriver dans quelques secondes.",
+        "testFailed": "Échec de l’envoi. Attendez une minute et réessayez.",
+        "testSend": "Envoyer un test",
+        "testTooSoon": "Déjà envoyé. Attendez une minute.",
+        "closedOn": "Appli fermée : activé",
+        "closedOff": "Appli fermée : désactivé",
+        "loggedIn": "{{on}} personnages sur {{total}} connectés",
+        "blocked": {
+          "masterOff": "Les notifications sont désactivées.",
+          "permissionDenied": "Votre navigateur bloque les fenêtres contextuelles de l’appareil pour ce site. Autorisez-les dans les réglages du site.",
+          "permissionDefault": "Cet appareil n’a pas encore accordé l’autorisation de notification.",
+          "permissionUnsupported": "Ce navigateur ne peut pas afficher de notifications d’appareil.",
+          "installRequired": "Installez Neocom Desk sur votre écran d’accueil pour recevoir les notifications de l’appareil.",
+          "deviceToggleOff": "Les fenêtres contextuelles de l’appareil sont désactivées."
+        },
+        "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application.",
+        "onThisDevice": "Sur cet appareil"
+      },
+      "closedAppLegend": "Peut arriver application fermée."
     },
     "dataTitle": "Données",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",
@@ -18565,7 +18645,6 @@
       "selectAll": "Tout sélectionner",
       "selectNone": "Ne rien sélectionner",
       "grantSelected": "Accorder la sélection ({{count}})",
-      "corpRoles": "Rôles : {{roles}}",
       "corpRolesUnknown": "Les rôles de corporation s’affichent une fois accordés.",
       "notAsked": "Non demandée sur les autres pages.",
       "askAgain": "Redemander",
@@ -24596,6 +24675,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "File",
+      "detected": "Pertes détectées",
       "settings": "Paramètres"
     },
     "officer": {
@@ -25137,6 +25217,25 @@
         "not-covered": "Non couvert",
         "officer-decides": "Un officier décide"
       }
+    },
+    "detected": {
+      "title": "Pertes détectées",
+      "meta": "30 derniers jours",
+      "columns": {
+        "pilot": "Pilote",
+        "ship": "Vaisseau",
+        "system": "Système",
+        "value": "Valeur",
+        "lost": "Perdu"
+      },
+      "pilotFallback": "Pilote {{id}}",
+      "empty": {
+        "title": "Aucune perte détectée",
+        "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app."
+      },
+      "loadFailed": "Impossible de charger les pertes détectées",
+      "pilotUnknown": "Pilote inconnu",
+      "capped": "Les {{shown}} pertes les plus récentes sont affichées."
     }
   },
   "vetting": {

@@ -1042,7 +1042,6 @@
       "owned": "Owned",
       "toBuy": "To buy",
       "toBuyPartial": "To buy (priced items only)",
-      "ownedScope": "Owned counted at: {{scope}}. Change it on the Appraisal page.",
       "ownedLoading": "Loading what you own.",
       "ownedUnavailable": "Owned stock needs a logged-in character with the Assets permission.",
       "copyMultibuy": "Copy multibuy",
@@ -3876,6 +3875,14 @@
     "jobReducedOffer": "{{quantity}} already used by {{jobs}}, started after your assets were last loaded",
     "groupOverClaim": "Group plans claim {{quantity}} more than you own",
     "jobBreakdown": "{{assets}} in assets,\n{{jobs}} in jobs",
+    "stockWhere": {
+      "title": "Where {{material}} is held",
+      "jumps": "Jumps",
+      "security": "Sec",
+      "location": "Location",
+      "quantity": "Qty",
+      "incomplete": "Some characters' assets did not fully load, so this list may be incomplete."
+    },
     "inJobs": "{{quantity}} in jobs",
     "jobsElsewhere_one": "{{count}} job delivers elsewhere and is not counted",
     "jobsElsewhere_other": "{{count}} jobs deliver elsewhere and are not counted",
@@ -4042,7 +4049,7 @@
     "bpAcqJumps_other": "{{count}} jumps",
     "bpAcqJumpsUnknown": "Where this is isn't known, so its distance can't be counted.",
     "bpAcqBlocked": {
-      "bundle": "Bundle: the price covers the whole contract",
+      "bundle": "Bundle",
       "barter": "Asking for goods",
       "unpriced": "Not priced"
     },
@@ -7114,6 +7121,27 @@
         "summary_one": "{{count}} open SRP claim, {{owed}} owed.",
         "summary_other": "{{count}} open SRP claims, {{owed}} owed."
       },
+      "corpLosses": {
+        "title": "Corp losses",
+        "description": "Ships the corporation lost this week, found before anyone filed a claim",
+        "unit_one": "loss this week",
+        "unit_other": "losses this week",
+        "lost": "{{amount}} lost",
+        "review": "Review losses",
+        "col": {
+          "pilot": "Pilot",
+          "ship": "Ship",
+          "system": "System",
+          "value": "Value",
+          "when": "When"
+        },
+        "unknownPilot": "Unknown pilot",
+        "empty": "No losses this week",
+        "emptyHint": "New corporation losses appear here shortly after they happen.",
+        "summary_one": "{{count}} corporation loss this week, {{amount}} lost.",
+        "summary_other": "{{count}} corporation losses this week, {{amount}} lost.",
+        "latest": "Latest: {{pilot}}, {{ship}}, {{age}}"
+      },
       "marketTrend": {
         "title": "Item prices",
         "description": "How the prices of the items you pick are moving, at the trade hubs you pick",
@@ -8406,10 +8434,6 @@
       "bellNone": "Alerts, none waiting",
       "bellDanger_one": "Alerts, {{count}} waiting, one is danger",
       "bellDanger_other": "Alerts, {{count}} waiting, one is danger",
-      "heading_one": "Alerts, {{count}} new",
-      "heading_other": "Alerts, {{count}} new",
-      "headingAllRead": "Alerts, all read",
-      "markAllRead": "Mark all read",
       "close": "Close",
       "chipsLabel": "Alert types",
       "chip": {
@@ -8422,14 +8446,10 @@
         "structures": "Structures",
         "skills": "Skills"
       },
-      "groupCount_one": "{{count}} alert",
-      "groupCount_other": "{{count}} alerts",
       "expandLabel": "{{title}}, {{count}} alerts",
-      "topicOther": "Alerts",
       "eveTime": "EVE time {{time}}",
       "view": "View",
       "viewLabel": "View {{title}}",
-      "snooze": "Snooze 1h",
       "dismissLabel": "Dismiss {{title}}",
       "dismissAllLabel": "Dismiss all {{count}} {{title}} alerts",
       "dismissFire": "Dismiss: {{body}}",
@@ -8437,8 +8457,6 @@
       "undo": "Undo",
       "undoDismissed": "{{title}} dismissed",
       "undoDismissedMany": "{{title}} dismissed · {{count}} alerts",
-      "undoMarkedRead_one": "{{count}} alert marked read",
-      "undoMarkedRead_other": "{{count}} alerts marked read",
       "undoStopped": "{{title}} alerts off for all characters",
       "undoStoppedOne": "{{title}} alerts off",
       "showMore_one": "Show {{count}} more",
@@ -8451,7 +8469,31 @@
       "emptyHint": "By default: skill queue ending, training stopped, new mail.",
       "notifyMe": "Manage notification settings",
       "pushOn": "Push on this device: On",
-      "pushOff": "Push on this device: Off"
+      "pushOff": "Push on this device: Off",
+      "markAllDone": "Mark all done",
+      "snoozeHour": "Snooze 1 hour",
+      "snoozeTomorrow": "Snooze until tomorrow",
+      "undoSnoozed": "{{title}} snoozed until {{time}}",
+      "tabInbox": "Inbox",
+      "tabDone": "Done",
+      "viewsLabel": "Alert views",
+      "doneEmpty": "Nothing marked done yet.",
+      "doneNote": "Only recent alerts kept on this device.",
+      "section": {
+        "danger": "Danger",
+        "needsYou": "Needs you",
+        "info": "For your information"
+      },
+      "day": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
+      "undoMarkedDone_one": "{{count}} alert marked done",
+      "undoMarkedDone_other": "{{count}} alerts marked done",
+      "moreCharacters_one": "+{{count}} more",
+      "moreCharacters_other": "+{{count}} more",
+      "doneAt": "done {{time}}",
+      "open": "Open"
     }
   },
   "wars": {
@@ -14944,6 +14986,10 @@
             "body": "{{character}}: an infrastructure hub bill is due {{due}}."
           }
         }
+      },
+      "pushTest": {
+        "title": "Test alert",
+        "body": "Closed-app alerts reach this device."
       }
     }
   },
@@ -15694,7 +15740,6 @@
       "columnNeed": "Need",
       "ownedBeneath": "{{qty}} owned",
       "minusOwned": "Minus what I own at",
-      "minusOwnedStation": "Station for owned stock",
       "minusOwnedIncludeShips": "Include items on ships",
       "minusOwnedFailed": "Couldn't read your assets, so nothing is subtracted.",
       "minusOwnedChip": "Minus owned · {{station}}",
@@ -15752,8 +15797,19 @@
       "columnPriceState": "Price source",
       "removeRow": "Remove",
       "minusOwnedEverywhere": "any location",
-      "minusOwnedUnknownStation": "Station #{{id}}",
-      "minusOwnedUnknownStructure": "Unknown structure #{{id}}",
+      "ownedSystems": {
+        "label": "Systems for owned stock",
+        "search": "Search systems or regions",
+        "noResults": "No systems match",
+        "noAssets": "No assets found",
+        "short": "Systems",
+        "selectAll": "Select all",
+        "selectNone": "Select none",
+        "unknown": "Unknown location",
+        "none": "no systems",
+        "count_one": "{{count}} system",
+        "count_other": "{{count}} systems"
+      },
       "minusOwnedChipEverywhere": "Minus owned · all locations",
       "volumeUnit": "m³",
       "totalVolume": "Volume",
@@ -16845,6 +16901,7 @@
       "fleets": "Fleets",
       "characters": "Characters",
       "corporation": "Corporation",
+      "discord": "Discord",
       "travel": "Travel",
       "notifications": "Notifications",
       "data": "Cached data",
@@ -17049,6 +17106,7 @@
         "crashes": "Do you collect crash reports or usage statistics?",
         "shareLinks": "What does a Share Link store?",
         "fleetOps": "What do shared fleet ops store?",
+        "discord": "How do I use my corporation's Discord bot?",
         "backups": "How do backups work?"
       },
       "a": {
@@ -17139,7 +17197,16 @@
         "trainSkillsFit": "Improve a fit: the Missing skills chip and What to train panel in Fittings.",
         "trainSkillsSearch": "Know the name: search in the plan editor, or browse Skills › Trained and add the next level.",
         "trainSkillsPaste": "Bring a plan from elsewhere: Import › From text or file (skill lists, .emp, .xml, EFT fits).",
-        "communities": "A Community is a named group of Characters under one admin: up to 100 Members, and each Character in up to 10 Communities. Create one or join by invite link; the admin can require approval. Each Character joins separately and shares only what you pick: blueprints, Fittings, Skill Plans. Members can post Requests for items and Pledge to fill them. Every Member sees the roster of Character names, what each Member shared, and Requests and Pledges (see What do Communities share?). The admin also sees who is waiting to join, can remove Members, Requests and Pledges, and can delete the Community. Leaving deletes what you shared right away."
+        "communities": "A Community is a named group of Characters under one admin: up to 100 Members, and each Character in up to 10 Communities. Create one or join by invite link; the admin can require approval. Each Character joins separately and shares only what you pick: blueprints, Fittings, Skill Plans. Members can post Requests for items and Pledge to fill them. Every Member sees the roster of Character names, what each Member shared, and Requests and Pledges (see What do Communities share?). The admin also sees who is waiting to join, can remove Members, Requests and Pledges, and can delete the Community. Leaving deletes what you shared right away.",
+        "discord": {
+          "linkTitle": "Link",
+          "link": "Press <b>Link your character</b> in your corp's server, open the private reply's link and log in with EVE. It lasts 15 minutes.",
+          "changeTitle": "Change Character",
+          "change": "Press the button again and pick another.",
+          "unlinkTitle": "Unlink",
+          "unlink": "Switch to that Character in <link>Settings › Characters</link>. Roles are removed, your nickname stays.",
+          "commandsTitle": "Commands"
+        }
       },
       "store": {
         "synced": {
@@ -17202,7 +17269,7 @@
         "corp": {
           "title": "Kept for your corporation",
           "description": "Only if your corporation uses SRP or a Corp Tax Book, or you shared a Vetting report with a corporation. These are the corporation's records, not yours: they sit on our server (Google Firebase) under the corporation's ID, and Delete all data leaves them with it. A Vetting report is the exception: the pilot can delete their own from its status page.",
-          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims.",
+          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims. Also Detected Losses: a loss the server found before anyone filed a claim (the killmail, the pilot's ID, hull, system and value), kept 30 days and read only by officers.",
           "corpTaxBook": "The Corp Tax Book: what each Character mined at the refineries it covers (corp members, Guests, and miners at a moon owner's refineries it collects for), the late notices sent, the payments that pay each Miner's oldest days, write-offs and corrections (an officer can reverse one, and it stays on record marked reversed), the day each Miner is recorded paid through, an officer's limit on how much of a short day is forgiven, a miner's own \"I paid this another way\" declarations and disputes of a line with the officers' answers, a log of who did each, and which books bill each Character (kept under that Character's ID), the groups of Characters an officer set up or removed (a Miner's characters, and any an officer added from outside the corporation by name, which see nothing of the group until their owner logs in as them). Logging in with several Characters also lets the app prove they are one Player: for each, a one-way owner hash and the time it was proven are kept (never a token), read only by our server, and a corporation sees a link only for a Character in its own book. The CEO, Directors, Accountants and Junior Accountants read the whole book; a corp member reads only their own lines; a moon owner reads only its own mined volume, rate, amount due and payouts, never what each miner owes. A late notice's link, sent by mail, shows that notice and what the Miner owes now to whoever has the link. With Pop Sharing on, each shared moon's pop (refinery, moon, Pop Time, ore make-up if shared, notes and rate, never ISK) is kept for the pilots in the audiences the officers chose, until the belt expires; a Community admin's block of a sharing corporation is kept in the Community.",
           "vetting": "Vetting: for a pilot who applied to a corporation or shared a review with it, a report of what one read of their Characters found. It holds each Character's name, corporation, age and skill points, the flags raised with up to 10 rows behind each (who a wallet, contract, contact or mail row was with, when, and the ISK), and every row the read returned, kept as it was read: the last 30 days of wallet journal and contracts, every contact, mail headers (who wrote to whom, never a subject or text), every trained skill, corporation history and kill history from zKillboard (the last 12 months of kills and losses, who was on them), which the corporation's officers can browse, the pilot's note and their answers to the corporation's questions, the invite link it started from, and who opened or decided it. No mail subject or text is kept, and no login is kept. The corporation's CEO, Directors and Personnel Managers read it; the pilot sees who opened it and can delete it. Also the corporation's watchlist, questions, invite links and settings, and which of its reviewers opened the vetting page in the last 30 days, used only to send the alert for a new report."
         },
@@ -17305,20 +17372,17 @@
     "fontScaleLarge": "Large",
     "fontScaleExtraLarge": "Extra large",
     "notifications": {
-      "hint": "Device raises a pop-up. Alerts adds a row to the Alerts page.",
+      "hint": "Device raises a pop-up. Alerts adds a row to the list under the bell.",
       "blockedNotice": "Notifications are blocked. Turn them on in your device's settings, then come back here.",
       "quietTime": {
         "label": "Quiet time",
-        "hint": "No pop-ups from the closed app in this window. Alerts still reach your Alerts list.",
+        "hint": "Hold back closed-app pop-ups during set hours. Alerts still reach your Alerts list.",
         "start": "From",
         "end": "To",
         "allowAttacks": "Let attacks through"
       },
       "alertsWhenClosed": {
         "title": "Alerts when closed",
-        "manage": "Manage",
-        "manageFor": "Manage Alerts when closed",
-        "summary": "{{on}} of {{total}} characters",
         "hint": "Get alerts while the app is closed. Tick Device on an event, then log each Character in to EVE once. The login asks only for what that Character's ticked events need. Turn off deletes our saved login.",
         "covers": {
           "line": "Our server keeps an encrypted login that can read only {{list}}.",
@@ -17397,17 +17461,17 @@
       "installRequiredNotice": "On iPhone and iPad, notifications only work once Neocom Desk is installed to your home screen — Safari's Share menu, then \"Add to Home Screen.\" Open it from there and come back to turn them on.",
       "installRequiredLink": "Install options in Settings",
       "missingGrantBadge": {
-        "base": "Needs Alerts when closed. Turn it on in Manage Alerts when closed.",
-        "mail": "Needs Alerts when closed with mail. Turn it on in Manage Alerts when closed.",
-        "nearby": "Needs Alerts when closed with location. Turn it on in Manage Alerts when closed."
+        "base": "Needs Alerts when closed. Turn it on under What reaches you.",
+        "mail": "Needs Alerts when closed with mail. Turn it on under What reaches you.",
+        "nearby": "Needs Alerts when closed with location. Turn it on under What reaches you."
       },
       "channelOff": {
-        "masterOff": "Notifications are off. Tick Enable notifications above.",
+        "masterOff": "Notifications are off. Turn them on above.",
         "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
-        "permissionDefault": "This device hasn't granted notification permission yet. Tick Device pop-ups above to ask.",
+        "permissionDefault": "This device hasn't granted notification permission yet. Turn a row on above to ask.",
         "permissionUnsupported": "This browser can't show device notifications.",
         "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
-        "deviceToggleOff": "Device pop-ups are off. Tick Device pop-ups above.",
+        "deviceToggleOff": "Device pop-ups are off. Turn them on above.",
         "alertsToggleOff": "The Alerts list is off. Tick Alerts list above."
       },
       "masterSwitchLabel": "Enable notifications",
@@ -17545,7 +17609,7 @@
       "feedChannelLabel": "Alerts list",
       "dismissOnViewLabel": "Dismiss on View",
       "dismissOnViewHint": "Clicking View also removes the alert from the Alerts list.",
-      "feedChannelHint": "A dismissible list on the Alerts page. Works on every device.",
+      "feedChannelHint": "A dismissible list under the bell. Works on every device.",
       "column": {
         "browser": "Device",
         "feed": "Alerts"
@@ -17602,7 +17666,7 @@
         "feed": "Toggle all Alerts notifications for {{family}} for every character"
       },
       "columnEvent": "Event",
-      "eveTypesHint": "EVE’s in-game notifications, grouped by kind. By default they show on the Alerts page only; attack and loss alerts also send a device pop-up.",
+      "eveTypesHint": "EVE’s in-game notifications, grouped by kind. By default they show in the Alerts list only; attack and loss alerts also send a device pop-up.",
       "family": {
         "structures": "Structures",
         "war": "War",
@@ -17614,8 +17678,44 @@
       },
       "columnHint": {
         "browser": "A pop-up from your phone or computer, outside the app.",
-        "feed": "A row on the Alerts page, inside the app."
-      }
+        "feed": "A row in the list under the bell, inside the app."
+      },
+      "reach": {
+        "title": "What reaches you",
+        "on": "On",
+        "off": "Off",
+        "failed": "This device could not be set up for closed-app alerts.",
+        "openTitle": "While the app is open",
+        "openDetail": "All events, checked every {{count}} minutes.",
+        "timedTitle": "Closed: things with a known time",
+        "timedDetail": "Skill queue, jobs, extractors, fuel and other timers.",
+        "coveredUntil": "Covered until {{time}}. Open the app to extend.",
+        "loginTitle": "Closed: attacks, war, mail, nearby",
+        "serverTitle": "Closed: prices, communities, claims",
+        "serverDetail": "Price alerts, community news, vetting shares and claims. No login needed.",
+        "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
+        "quietAll": "{{start}} to {{end}} for the closed app.",
+        "testTitle": "Test it",
+        "testDetail": "Sends one push to this device.",
+        "testSent": "Sent. It should arrive in a few seconds.",
+        "testFailed": "Could not send. Wait a minute and try again.",
+        "testSend": "Send test",
+        "testTooSoon": "Just sent. Wait a minute to send another.",
+        "closedOn": "Closed app: on",
+        "closedOff": "Closed app: off",
+        "loggedIn": "{{on}} of {{total}} characters logged in",
+        "blocked": {
+          "masterOff": "Notifications are off.",
+          "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
+          "permissionDefault": "This device hasn't granted notification permission yet.",
+          "permissionUnsupported": "This browser can't show device notifications.",
+          "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
+          "deviceToggleOff": "Device pop-ups are off."
+        },
+        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app.",
+        "onThisDevice": "On this device"
+      },
+      "closedAppLegend": "Can arrive with the app closed."
     },
     "dataTitle": "Data",
     "dataHint": "Clear cached EVE data if a page looks out of date. Pages load it again from EVE, which needs a connection.",
@@ -17773,7 +17873,6 @@
       "selectAll": "Select all",
       "selectNone": "Select none",
       "grantSelected": "Grant selected ({{count}})",
-      "corpRoles": "Roles: {{roles}}",
       "corpRolesUnknown": "Corporation roles show once granted.",
       "notAsked": "Not asked for on other pages.",
       "askAgain": "Ask again",
@@ -17919,6 +18018,113 @@
     "emptyHint": "Ages show up here once the app loads data from EVE."
   },
   "corp": {
+    "discord": {
+      "deniedTitle": "Only Directors connect Discord",
+      "deniedHint": "Connecting your corporation's Discord server needs the Director role.",
+      "roleLine": "Connecting Discord needs Director.",
+      "unavailable": "Discord isn't available in this build of Neocom Desk.",
+      "loadFailed": "Couldn't load the Discord connection",
+      "connect": {
+        "title": "Connect a Discord server",
+        "body": "Post officer alerts, structure and moon pop news, fleet ops and losses to your corporation's Discord server, and give pilots their roles when they link their EVE character.",
+        "needs": "You need the Director role here and Manage Server in that Discord server.",
+        "start": "Start connecting",
+        "startFailed": "Couldn't start connecting. Try again."
+      },
+      "pending": {
+        "expiresIn": "Code expires in {{time}}",
+        "expired": "This code expired before the server was connected.",
+        "newCode": "New code",
+        "waiting": "Waiting for the server…",
+        "addBotTitle": "Add the bot to your server",
+        "addBotHint": "Discord asks which server to add it to. Pick your corporation's server and approve.",
+        "addBot": "Add the bot",
+        "addBotResume": "The bot link shows with a new code.",
+        "runTitle": "Run this command in the server",
+        "runHint": "Someone with Manage Server runs it in any channel. This moves on by itself once it's connected.",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "Copy command",
+        "copied": "Copied",
+        "copyFailed": "Copy failed"
+      },
+      "connected": {
+        "unnamedServer": "Discord server",
+        "since": "Connected {{date}} by {{name}}",
+        "remove": "Disconnect",
+        "channels": "Channels",
+        "roles": "Roles",
+        "features": "Features",
+        "none": "None",
+        "missingChannel": "Deleted channel",
+        "missingRole": "Deleted role",
+        "guildFailed": "Couldn't read the server's channels and roles.",
+        "unsaved": "Unsaved changes",
+        "discard": "Discard",
+        "save": "Save",
+        "saved": "Discord settings saved",
+        "removeTitle": "Disconnect {{server}}?",
+        "removeBody": "The bot leaves the server and these settings are deleted. Roles it already gave stay as they are. You can connect again later.",
+        "removed": "Discord server disconnected",
+        "botLeft": "The bot is no longer in {{server}}, so its settings were removed. Connect again to bring it back."
+      },
+      "members": {
+        "title": "Getting members linked",
+        "intro": "Members don't link automatically.",
+        "orderTitle": "Raise the bot's role",
+        "order": "Server Settings › Roles, above your members' roles. It can never rename the server owner.",
+        "postTitle": "Post the link button",
+        "post": "Run <cmd>/neocomdesk post-link-button</cmd> in a public channel and pin it. Needs Manage Server.",
+        "announceTitle": "Tell your members",
+        "announce": "Press <b>Link your character</b> and log in with EVE.",
+        "commandsTitle": "Member commands"
+      },
+      "feeds": {
+        "officer": "Officer channel",
+        "structures": "Structures",
+        "pops": "Moon pops",
+        "fleetOps": "Fleet Ops",
+        "kills": "Losses"
+      },
+      "feedHints": {
+        "officer": "New applications, SRP Claims and leavers. Posts only link into the app; nothing is decided in Discord.",
+        "structures": "Fuel and structure alerts relayed from officers' Alerts, and timer reminders.",
+        "pops": "The moon pop schedule for your refineries.",
+        "fleetOps": "Fleet Ops for the corporation or alliance, when they're published.",
+        "kills": "Your corporation's losses, each linked to its killmail."
+      },
+      "roleNames": {
+        "corpMember": "Corp member",
+        "guestMiner": "Guest Miner",
+        "public": "Public"
+      },
+      "roleHints": {
+        "corpMember": "Given to linked pilots in your corporation, and swapped out within about an hour of leaving it.",
+        "guestMiner": "Linked pilots from outside who have mined at your refineries.",
+        "public": "Every other linked pilot from outside the corporation."
+      },
+      "featureNames": {
+        "vettingInvite": "Vetting invite",
+        "popOre": "Moon pop Discord posts also include ore and ISK values"
+      },
+      "featureHints": {
+        "vettingInvite": "When a pilot from outside links, send them a Vetting invite. They still apply in game.",
+        "popOre": "Anyone who can see the moon pops channel sees the schedule. With this on they also see each pop's ore and its estimated value at Jita sell prices."
+      },
+      "errors": {
+        "already-installed": "A Discord server is already connected. Reload to see it.",
+        "bot-removed": "The bot is no longer in the server, so its settings were removed.",
+        "bot-lacks-permission": "The bot cannot see the server's channels and roles. Give its role the View Channels and Manage Roles permissions, then try again.",
+        "duplicate-role": "Each role can be picked for one setting only. Pick a different role.",
+        "no-install": "No Discord server is connected any more. Reload to start again.",
+        "not-in-server": "That channel or role is no longer in the server. Pick another.",
+        "role-required": "This needs the Director role.",
+        "missing-scope": "This Character hasn't granted the corporation roles Permission. Grant it in Settings › Permissions, then try again.",
+        "wrong-corp": "This Character is no longer in this corporation.",
+        "token-mismatch": "Your EVE login is for a different Character. Switch back and try again.",
+        "token-required": "Log in with EVE again, then try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "structures": {
       "title": "Structures",
       "refresh": "Refresh structures",
@@ -23570,6 +23776,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "Queue",
+      "detected": "Detected losses",
       "settings": "Settings"
     },
     "officer": {
@@ -24095,6 +24302,25 @@
         "not-covered": "Not covered",
         "officer-decides": "An officer decides"
       }
+    },
+    "detected": {
+      "title": "Detected losses",
+      "meta": "Last 30 days",
+      "columns": {
+        "pilot": "Pilot",
+        "ship": "Ship",
+        "system": "System",
+        "value": "Value",
+        "lost": "Lost"
+      },
+      "pilotFallback": "Pilot {{id}}",
+      "empty": {
+        "title": "No losses detected",
+        "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app."
+      },
+      "loadFailed": "Could not load detected losses",
+      "pilotUnknown": "Unknown pilot",
+      "capped": "Showing the newest {{shown}} losses."
     }
   },
   "vetting": {
@@ -25777,6 +26003,8 @@
       "takeSignUpsHint": "Before the op: who plans to come.",
       "waitlist": "Open a waitlist",
       "waitlistHint": "While the op is live: pilots x-up for an invite.",
+      "discordPost": "Post to Discord",
+      "discordPostHint": "If your corporation set up a Discord channel for Fleet Ops, this op is posted there once.",
       "limit": "Pilot limit",
       "limitNote": "1 to {{max}}. Sign-ups past this join the waitlist.",
       "trackTitle": "Start tracking",
@@ -26079,6 +26307,72 @@
       "link": "Sign up: {{link}}",
       "copy": "Copy Discord ping",
       "copied": "Discord ping copied"
+    }
+  },
+  "discord": {
+    "link": {
+      "title": "Link Discord",
+      "loading": "Reading the link",
+      "unavailable": "The link could not be checked. Check your connection and try again.",
+      "panelTitle": "Link {{discordName}}",
+      "intro": "The bot sets your server nickname to the Character you pick and gives you a role. Nothing else from Discord is kept.",
+      "unnamedServer": "your Discord server",
+      "signIn": "Log in with EVE",
+      "signInHint": "Log in as the Character you fly. You come back here after.",
+      "pick": "Character",
+      "confirm": "Link {{discordName}} in {{guildName}} to {{character}}?",
+      "action": "Link",
+      "another": "Log in another Character",
+      "failed": "The link did not go through. Try again in a minute.",
+      "dead": {
+        "bad": "This link is not right",
+        "expired": "This link has expired",
+        "gone": "That Discord server is no longer connected",
+        "hint": "Press Link your character in the Discord server again for a new link."
+      }
+    },
+    "linked": {
+      "title": "Linked",
+      "summary": "{{discordName}} is linked to {{character}} in {{guildName}}.",
+      "role": {
+        "corpMember": "You have the corp member role.",
+        "guestMiner": "You have the Guest Miner role, for pilots who mine at the corporation's refineries.",
+        "public": "You have the Public role."
+      },
+      "renameFailed": "The bot could not change your nickname. Your link is kept; an officer can move the bot's role above yours.",
+      "roleFailed": "The bot could not set your role. Your link is kept; an officer can move the bot's role above yours.",
+      "applyHint": "Want to join the corporation?",
+      "apply": "Apply now",
+      "unlinkHint": "You can unlink at any time in",
+      "settings": "Settings, Characters"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "Loading Discord links",
+      "unavailable": "Your Discord links could not be loaded.",
+      "empty": "No Discord server is linked to this Character. Press Link your character in your corporation's Discord to link one.",
+      "role": {
+        "corpMember": "Corp member",
+        "guestMiner": "Guest Miner",
+        "public": "Public"
+      },
+      "unlink": "Unlink",
+      "unlinkNamed": "Unlink {{guildName}}",
+      "unlinkFailed": "Could not unlink. Try again.",
+      "dmLegend": "Direct messages from the bot in {{guildName}}",
+      "dm": {
+        "lateNotice": "DM me Late notices",
+        "srp": "DM me SRP claim updates"
+      },
+      "dmFailed": "Could not save that. Try again.",
+      "dmHint": "Turning off Late notice DMs does not stop the EVE mail."
+    },
+    "commands": {
+      "tax": "Moon tax you owe",
+      "srp": "Open SRP claims",
+      "pops": "Moon pops, next 7 days",
+      "ops": "Corporation Fleet Ops",
+      "corpOnly": "Corp members"
     }
   }
 }

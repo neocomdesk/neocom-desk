@@ -13,7 +13,12 @@ import { db } from '@/db';
 import { isSyncConfigured } from './syncStatus';
 import { useBackgroundSync } from './backgroundSync';
 import { usePlayerClaim } from './usePlayerClaim';
-import { scheduleBootPrefetch, scheduleCachePrune, scheduleLazySdeWarm } from './bootPrefetch';
+import {
+  scheduleBootPrefetch,
+  scheduleCachePrune,
+  scheduleLazySdeWarm,
+  scheduleLossReport,
+} from './bootPrefetch';
 import { scheduleBootSync } from './bootSync';
 import { startReconnectRecovery } from './reconnectRecovery';
 import { Login } from '@/routes/Login';
@@ -104,6 +109,7 @@ const PublicDscan = lazy(routeChunks.loadPublicDscan);
 const PublicLocal = lazy(routeChunks.loadPublicLocal);
 const SurveyStart = lazy(routeChunks.loadSurveyStart);
 const CorpTaxBookVerify = lazy(routeChunks.loadCorpTaxBookVerify);
+const DiscordLink = lazy(routeChunks.loadDiscordLink);
 const CorpTaxBookRemoveNow = lazy(routeChunks.loadCorpTaxBookRemoveNow);
 const ErrorProbe = lazy(routeChunks.loadErrorProbe);
 
@@ -246,6 +252,11 @@ function AppEffects() {
     return scheduleBootPrefetch(activeCharacterId);
   }, [activeCharacterId]);
 
+  useEffect(() => {
+    if (activeCharacterId === null) return;
+    return scheduleLossReport(activeCharacterId);
+  }, [activeCharacterId]);
+
   return null;
 }
 
@@ -292,6 +303,7 @@ export function App() {
               <Route path="/share/:shareId" element={<SharedLink />} />
               <Route path="/corp-tax-book/verify/:token" element={<CorpTaxBookVerify />} />
               <Route path="/corp-tax-book/remove-now/:code" element={<CorpTaxBookRemoveNow />} />
+              <Route path="/discord/link/:token" element={<DiscordLink />} />
               <Route path="/error" element={<ErrorProbe />} />
             </SentryRoutes>
           </Suspense>

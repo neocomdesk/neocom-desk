@@ -104,6 +104,50 @@ describe('pollEveNotifications', () => {
     expect(summary).toMatchObject({ polled: 1, pushesSent: 2 });
   });
 
+  it('hands new corp applications to the officer feed, though no device wants that type', async () => {
+    const seen: unknown[] = [];
+    const { deps } = setup({
+      esi: () => ({
+        kind: 'ok',
+        etag: null,
+        budgetLow: false,
+        notifications: [
+          { ...note(9, 'CorpAppNewMsg'), text: 'charID: 5\ncorpID: 6\n' },
+          { ...note(11, 'CorpAppNewMsg'), text: 'charID: 7\ncorpID: 8\napplicationText: secret' },
+        ],
+      }),
+    });
+    await pollEveNotifications({
+      ...deps,
+      officerFeed: {
+        applications: async (apps) => void seen.push(...apps),
+        structureAlerts: async () => undefined,
+      },
+    });
+    expect(seen).toEqual([{ corporationId: 8, applicantId: 7, atMs: Date.parse(AFTER) }]);
+  });
+
+  it('a failing officer feed never stops the poll', async () => {
+    const { deps, store } = setup({
+      esi: () => ({
+        kind: 'ok',
+        etag: null,
+        budgetLow: false,
+        notifications: [{ ...note(11, 'CorpAppNewMsg'), text: 'charID: 7\ncorpID: 8\n' }],
+      }),
+    });
+    await pollEveNotifications({
+      ...deps,
+      officerFeed: {
+        applications: async () => {
+          throw new Error('down');
+        },
+        structureAlerts: async () => undefined,
+      },
+    });
+    expect(store.patch).toHaveBeenCalled();
+  });
+
   it('first poll after enabling replays no history', async () => {
     const { deps, sent, store } = setup({
       grants: { 1: grant({ highWaterId: null, seenTypes: [] }) },

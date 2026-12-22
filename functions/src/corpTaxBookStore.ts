@@ -206,6 +206,14 @@ export const feederRef = (db: Firestore, collector: number, feeder: number) =>
 const sub = (db: Firestore, corporationId: number, name: string) =>
   bookRef(db, corporationId).collection(name);
 
+export async function activeBook(db: Firestore, corporationId: number): Promise<Data | null> {
+  const book = (await bookRef(db, corporationId).get()).data();
+  return book?.active === true ? book : null;
+}
+
+export const overdueDaysOf = (book: Data): number =>
+  typeof book.overdueDays === 'number' ? book.overdueDays : BOOK_DEFAULTS.overdueDays;
+
 export async function liveOfficerIds(
   deps: Pick<BookDeps, 'db' | 'now'>,
   corporationId: number
@@ -679,7 +687,10 @@ export const readerMinerOf = (id: string, d: Data): ReaderMiner => ({
   ...(Array.isArray(d.aliases) ? { aliases: d.aliases as string[] } : {}),
 });
 
-async function loadReaderMiners(db: Firestore, corporationId: number): Promise<ReaderMiner[]> {
+export async function loadReaderMiners(
+  db: Firestore,
+  corporationId: number
+): Promise<ReaderMiner[]> {
   const snap = await sub(db, corporationId, MINERS).get();
   return snap.docs.map((d) => readerMinerOf(d.id, d.data()));
 }
@@ -1069,19 +1080,35 @@ async function assertAdjustmentReversible(
 const dayTolerancePctOf = (book: Data): number =>
   typeof book.dayTolerancePct === 'number' ? book.dayTolerancePct : DAY_TOLERANCE_PCT_DEFAULT;
 
-async function liveRunningAccountOf(c: EditCtx, minerId: string) {
-  const [account, payments] = await Promise.all([
-    c.tx.get(col(c, RUNNING_ACCOUNTS).doc(minerId)),
-    c.tx.get(col(c, PAYMENTS).where('minerId', '==', minerId)),
+async function readLiveRunningAccount(
+  reader: DocReader,
+  db: Firestore,
+  corporationId: number,
+  book: Data,
+  minerId: string
+) {
+  const [[account], payments] = await Promise.all([
+    reader.getAll(sub(db, corporationId, RUNNING_ACCOUNTS).doc(minerId)),
+    reader.get(sub(db, corporationId, PAYMENTS).where('minerId', '==', minerId)),
   ]);
   return account.exists
     ? liveRunningAccount(
         account.data() as Data,
         payments.docs.map((d) => d.data()),
-        dayTolerancePctOf(c.book)
+        dayTolerancePctOf(book)
       )
     : undefined;
 }
+
+export const liveRunningAccountFor = (
+  db: Firestore,
+  corporationId: number,
+  book: Data,
+  minerId: string
+) => readLiveRunningAccount(dbReader(db), db, corporationId, book, minerId);
+
+const liveRunningAccountOf = (c: EditCtx, minerId: string) =>
+  readLiveRunningAccount(c.tx, c.deps.db, c.corporationId, c.book, minerId);
 
 async function knownMiner(c: EditCtx, minerId: string): Promise<boolean> {
   const [miner, account] = await c.tx.getAll(

@@ -51,6 +51,7 @@ import { useRequestBadgePoll } from '@/features/communities/requestBadge';
 import { useMoonsAttentionPoll } from '@/features/corp/moons/moonsNavAttention';
 import { VisitorSignIn } from './VisitorSignIn';
 import { lockedTipKey, useHasCharacter, useVisitorMode, visitorLocked } from './visitorMode';
+import { refreshAppBadge } from '@/features/notifications/appBadge';
 import { useAlertBadge } from '@/features/notifications/useUnreadAlertCount';
 import { barTabs, NAV_LABEL_KEYS, useMobileTabs } from '@/lib/mobileTabs';
 import { CorpGrantPrompt } from '@/features/corp/CorpGrantPrompt';
@@ -245,6 +246,9 @@ export const Layout = memo(function Layout() {
 
   const [moreOpen, setMoreOpen] = useState(false);
   const alertBadge = useAlertBadge();
+  useEffect(() => {
+    void refreshAppBadge();
+  }, [alertBadge.count]);
   const visitor = useVisitorMode();
   const hasCharacter = useHasCharacter();
   const navBadge = useNavBadges();

@@ -11,11 +11,13 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.singleKeyShortcutsLabel',
   ],
   notifications: [
-    `${NOTIFICATIONS}.masterSwitchLabel`,
+    `${NOTIFICATIONS}.reach.openTitle`,
+    `${NOTIFICATIONS}.reach.timedTitle`,
     `${NOTIFICATIONS}.quietTime.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.notifications.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.location.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.mail.label`,
+    `${NOTIFICATIONS}.masterSwitchLabel`,
     `${NOTIFICATIONS}.browserChannelLabel`,
     `${NOTIFICATIONS}.feedChannelLabel`,
     `${NOTIFICATIONS}.dismissOnViewLabel`,
@@ -77,6 +79,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.spExtractionThresholdLabel',
   ],
   corporation: ['settings.darkThresholdLabel'],
+  discord: [],
   travel: [
     'settings.travel.preferenceLabel',
     'settings.travel.penaltyLabel',

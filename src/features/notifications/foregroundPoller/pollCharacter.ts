@@ -12,6 +12,7 @@ export const SLOW_DOMAIN_GAP_MS = 14 * MINUTE_MS;
 export interface LiveChannels {
   browser: boolean;
   feed: boolean;
+  popupsOff?: boolean;
 }
 
 export function reachesAnyChannel(

@@ -76,6 +76,7 @@ const ALLOWED = new Set<string>([
   'src/features/industry/BuildGroupPanel.tsx',
   'src/features/industry/BuildLocationPicker.tsx',
   'src/features/industry/BuildSystemInput.tsx',
+  'src/features/industry/InventionOriginalPanel.tsx',
   'src/features/industry/PlanVerdictHero.tsx',
   'src/features/industry/ResultsSummary.tsx',
   'src/features/industry/SaleLinkingControls.tsx',

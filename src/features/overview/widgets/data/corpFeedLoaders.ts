@@ -19,7 +19,7 @@ import { loadCorporationOrders } from '@/features/corp/orders';
 import { loadStationBestPrices } from '@/features/market/orderCompetition';
 import { loadNpcStations } from '@/sde/loadMarketSde';
 import { CorpReadFailed } from '@/features/corp/corpRead';
-import { readSrpClaims } from '@/features/corp/srpOfficerClient';
+import { readDetectedLosses, readSrpClaims } from '@/features/corp/srpOfficerClient';
 import { verifySrpOfficer } from '@/features/corp/srpClient';
 import { readCorpFeed, UNREADABLE, unlanded } from './corpFeedRead';
 import { useDarkThreshold } from '@/features/corp/darkThreshold';
@@ -89,6 +89,8 @@ import type {
   CorpJobsFeed,
   CorpJournalLine,
   CorpSrpFeed,
+  CorpLossesFeed,
+  HullSystemNames,
   CorpMembersFeed,
   CorpMiningFeed,
   CorpSovereigntyFeed,
@@ -425,6 +427,24 @@ export function loadCorpOrders(characterId: number): Promise<CorpOrdersFeed> {
   });
 }
 
+async function nameHullsAndSystems(
+  rows: readonly { hullTypeId: number; solarSystemId: number }[]
+): Promise<HullSystemNames> {
+  const hullIds = [...new Set(rows.map((r) => r.hullTypeId))];
+  const [typeNames, systems] = await Promise.all([
+    hullIds.length === 0
+      ? new Map<number, string>()
+      : loadTypeNames(hullIds).catch(() => new Map<number, string>()),
+    import('@/sde/solarSystems').then((m) => m.loadSolarSystemsById()).catch(() => null),
+  ]);
+  const systemNames = new Map<number, string>();
+  for (const r of rows) {
+    const name = systems?.get(r.solarSystemId)?.name;
+    if (name !== undefined) systemNames.set(r.solarSystemId, name);
+  }
+  return { typeNames, systemNames };
+}
+
 export function loadCorpSrp(characterId: number): Promise<CorpSrpFeed> {
   const empty = {
     enabled: false,
@@ -437,28 +457,44 @@ export function loadCorpSrp(characterId: number): Promise<CorpSrpFeed> {
     capability: 'canManageSrp',
     empty,
     read: async ({ corporationId }) => {
-      const systemsLoad = import('@/sde/solarSystems')
-        .then((m) => m.loadSolarSystemsById())
-        .catch(() => null);
       const verdict = await verifySrpOfficer(characterId, corporationId);
       if (!verdict.canManage) return { unreadable: true };
       const age = { fetchedAt: new Date(), fromCache: false };
       const base = { ...empty, canSetUp: verdict.isDirector };
       if (!verdict.srpEnabled) return { age, body: base };
       const claims = await readSrpClaims(characterId, corporationId);
-      const hullIds = [...new Set(claims.map((c) => c.hullTypeId))];
-      const [typeNames, systems] = await Promise.all([
-        hullIds.length === 0
-          ? new Map<number, string>()
-          : loadTypeNames(hullIds).catch(() => new Map<number, string>()),
-        systemsLoad,
+      return {
+        age,
+        body: { ...base, enabled: true, claims, ...(await nameHullsAndSystems(claims)) },
+      };
+    },
+  });
+}
+
+export function loadCorpLosses(characterId: number): Promise<CorpLossesFeed> {
+  return readCorpFeed<CorpLossesFeed>(characterId, {
+    capability: 'canManageSrp',
+    empty: {
+      losses: [],
+      pilotNames: new Map<number, string>(),
+      typeNames: new Map<number, string>(),
+      systemNames: new Map<number, string>(),
+    },
+    read: async ({ corporationId }) => {
+      const verdict = await verifySrpOfficer(characterId, corporationId);
+      if (!verdict.canManage) return { unreadable: true };
+      const { losses } = await readDetectedLosses(characterId, corporationId);
+      const pilotIds = losses.flatMap((l) =>
+        l.victimCharacterId === null ? [] : [l.victimCharacterId]
+      );
+      const [names, pilotNames] = await Promise.all([
+        nameHullsAndSystems(losses),
+        resolveNames(pilotIds).catch(() => new Map<number, string>()),
       ]);
-      const systemNames = new Map<number, string>();
-      for (const c of claims) {
-        const name = systems?.get(c.solarSystemId)?.name;
-        if (name !== undefined) systemNames.set(c.solarSystemId, name);
-      }
-      return { age, body: { ...base, enabled: true, claims, typeNames, systemNames } };
+      return {
+        age: { fetchedAt: new Date(), fromCache: false },
+        body: { losses, pilotNames, ...names },
+      };
     },
   });
 }

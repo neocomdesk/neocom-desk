@@ -33,6 +33,7 @@ const PUBLIC_ROUTES = [
   '/communities/join',
   '/corp-tax-book/verify',
   '/corp-tax-book/remove-now',
+  '/discord/link',
 ] as const;
 
 export function isPublicRoute(path: string): boolean {

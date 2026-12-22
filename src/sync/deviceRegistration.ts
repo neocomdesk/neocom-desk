@@ -18,6 +18,7 @@ interface RegisterDeviceResponse {
   seenTypes?: Record<string, string[]>;
   nearbyGrants?: number[];
   mailGrants?: number[];
+  testPush?: boolean;
 }
 
 const NO_PROJECTION_ROWS: readonly ProjectionRow[] = [];

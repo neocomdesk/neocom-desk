@@ -296,6 +296,8 @@ here — they go one per file in `docs/context/decisions/`.
 - **Pledge**: A **Member**'s note on a **Request** line that they can provide a quantity of it. Non-exclusive: it reserves nothing and Pledges may add up to more than the need. It carries the delivered quantity, marked from the Member's own finished contracts, and an optional typed manual amount; the larger of the two is shown, never the sum. With nothing delivered, a Pledge not written for 14 days is stale: greyed, never released. The admin may remove a Pledge. Not a claim, which would imply a hold.
 - **Fleet Op**: One planned or run fleet, planned, live or done. Its audience is Private, a Community, a corp, an alliance or anyone with the link.
 - **Discord ping**: The text a **Fleet Op**'s creator copies from the op menu to post in Discord: name, type, start as Discord timestamps (each reader sees their own time and a countdown) plus EVE time, form-up, doctrine ships and the op's link. Mentions and markdown in names are defused.
+- **Discord Link**: The proven pairing of one Discord account with one **Character**, made by logging in with EVE from the Discord server. One Discord account per Character per server; it counts only while the owner who linked still holds the Character. It sets the member's Discord display name to that Character's name, and the membership role.
+- **Discord Install**: One Discord server connected to one corporation, with the channels its officers chose for each kind of post.
 - **Attendance**: The time each pilot was seen in a **Fleet Op**'s fleet while tracking ran, with their ship and system. It covers every pilot in the fleet, whether or not they use the app, and is kept 1 year.
 - **Fleet boss**: The Character who holds fleet boss in game. Only the boss can read who is in the fleet, so tracking needs the boss.
 - **Server tracking**: The fleet boss letting our server read a **Fleet Op**'s fleet once a minute so the app can be closed. It needs the fleet-read permission, added to the Character's Alerts Grant, and stops by itself after 12 hours or when the op ends.
@@ -355,6 +357,11 @@ here — they go one per file in `docs/context/decisions/`.
   who must have been in the corporation at the time. States: Pending,
   Approved, Paid, Rejected. Distinct from a **Pledge**, which holds nothing,
   and from a **Group Stock Claim**, which is a hold on stock.
+- **Detected Loss**: A corporation member's ship loss the server recorded
+  before anyone filed an **SRP Claim** for it, from the corporation's public
+  losses on zKillboard or reported by a member's app. One per killmail,
+  kept 30 days, readable by officers only. Not a claim: nothing is owed until a
+  pilot files one.
 - **Reimbursement**: The ISK a corporation repays on an approved **SRP Claim**,
   worked out from the corp's **Hull Rule** and **Price Percent**s, which an
   officer may override with a reason. The corporation sends it in game. Distinct

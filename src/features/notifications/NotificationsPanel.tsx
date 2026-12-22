@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useTranslation } from 'react-i18next';
 import { Panel, EmptyState, SearchInput } from '@/components/ui';
 import { NotificationsDelivery } from './NotificationsDelivery';
@@ -21,6 +22,7 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { loadCharacterRoles, corpWideRoles } from '@/features/corp/roles';
 import { corpCapabilities, type CorpCapabilities } from '@/engine/corpRoles';
+import { ScheduledPush, ICON_SIZE } from '@/components/ui/icons';
 import { useUrlParam } from '@/lib/useUrlState';
 import { textParam } from '@/lib/urlState';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -29,6 +31,20 @@ import { useGrantedScopesByCharacter } from '@/app/grantedScopes';
 const SEARCH_PARAM = textParam();
 
 const NO_SCOPES: ReadonlyMap<number, ReadonlySet<string>> = new Map();
+
+const NO_CAPABILITIES: ReadonlyMap<number, CorpCapabilities> = new Map();
+
+async function loadCapabilities(ids: readonly number[]) {
+  const entries = await Promise.all(
+    ids.map(async (characterId) => {
+      const result = await loadCharacterRoles(characterId);
+      if (result.needsReauth || result.cached === null) return [];
+      const capabilities = corpCapabilities(corpWideRoles(result.cached.data));
+      return [[characterId, capabilities] as const];
+    })
+  );
+  return new Map(entries.flat());
+}
 
 export function NotificationsPanel() {
   const { t } = useTranslation();
@@ -67,32 +83,12 @@ export function NotificationsPanel() {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const isDesktop = useIsDesktop();
 
-  const [capabilitiesByCharacterId, setCapabilitiesByCharacterId] = useState<
-    ReadonlyMap<number, CorpCapabilities>
-  >(new Map());
-
-  useEffect(() => {
-    let cancelled = false;
-    const ids = characters.map((c) => c.characterId);
-    if (ids.length === 0) return;
-    void (async () => {
-      const entries = await Promise.all(
-        ids.map(async (characterId) => {
-          const result = await loadCharacterRoles(characterId);
-          if (result.needsReauth || result.cached === null) return null;
-          return [characterId, corpCapabilities(corpWideRoles(result.cached.data))] as const;
-        })
-      );
-      if (cancelled) return;
-      const resolved = entries.filter(
-        (entry): entry is readonly [number, CorpCapabilities] => entry !== null
-      );
-      setCapabilitiesByCharacterId(new Map(resolved));
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [characters]);
+  const capabilitiesLoad = useKeyedLoad(
+    characters.length === 0 ? null : characters.map((c) => c.characterId).join(),
+    useCallback(() => loadCapabilities(characters.map((c) => c.characterId)), [characters])
+  );
+  const capabilitiesByCharacterId =
+    capabilitiesLoad.status === 'ready' ? capabilitiesLoad.data : NO_CAPABILITIES;
 
   const eventLabels = useMemo(
     () => NOTIFICATION_EVENT_IDS.map((id) => ({ id, label: t(eventLabelKey(id)) })),
@@ -188,6 +184,12 @@ export function NotificationsPanel() {
               placeholder={t('settings.notifications.searchPlaceholder')}
               aria-label={t('settings.notifications.searchPlaceholder')}
             />
+            {isDesktop && (
+              <p className="flex items-center gap-1.5 text-[0.6875rem] text-text-dim">
+                <ScheduledPush aria-hidden="true" size={ICON_SIZE.sm} className="text-accent" />
+                {t('settings.notifications.closedAppLegend')}
+              </p>
+            )}
             {filterResult !== null && visibleEventIds.length === 0 ? (
               <EmptyState title={t('settings.notifications.noResults')} className="py-8" />
             ) : (

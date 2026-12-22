@@ -21,9 +21,11 @@ import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
-import { TRADE_HUBS, type TradeHub } from '@/market/hubs';
+import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
-import { ASSETS_ENDPOINTS, OWNED_EVERYWHERE, type AppraisalOwnedPref } from './appraisalOwnedPref';
+import { ASSETS_ENDPOINTS, type AppraisalOwnedPref } from './appraisalOwnedPref';
+import { OwnedSystemPicker } from './OwnedSystemPicker';
+import type { OwnedSystem, SystemPick } from './ownedScope';
 import { recentLabel, type RecentAppraisal } from './appraisalRecent';
 import { formatVolume } from './format';
 import { MAX_PRICE_PERCENT, MIN_PRICE_PERCENT } from './pricePercent';
@@ -44,8 +46,9 @@ interface AppraisalPasteCardProps {
   lacksAssets: boolean;
   ownedPref: AppraisalOwnedPref;
   setOwnedPref: (next: AppraisalOwnedPref) => Promise<void>;
-  ownedStationId: number;
-  otherPlaces: readonly { id: number; label: string }[];
+  ownedSelection: SystemPick;
+  ownedSystems: readonly OwnedSystem[];
+  ownedReady: boolean;
   recent: readonly RecentAppraisal[];
   setRecent: (next: readonly RecentAppraisal[]) => Promise<void>;
   openedAt: number;
@@ -66,8 +69,9 @@ export function AppraisalPasteCard({
   lacksAssets,
   ownedPref,
   setOwnedPref,
-  ownedStationId,
-  otherPlaces,
+  ownedSelection,
+  ownedSystems,
+  ownedReady,
   recent,
   setRecent,
   openedAt,
@@ -194,42 +198,12 @@ export function AppraisalPasteCard({
                 />
                 {t('market.appraisal.minusOwned')}
               </label>
-              <Select
-                disabled={!minusOwned}
-                value={ownedPref.everywhere ? OWNED_EVERYWHERE : String(ownedStationId)}
-                onValueChange={(value) =>
-                  void setOwnedPref(
-                    value === OWNED_EVERYWHERE
-                      ? { ...ownedPref, everywhere: true }
-                      : { ...ownedPref, everywhere: false, stationId: Number(value) }
-                  )
-                }
-              >
-                <SelectTrigger
-                  size="sm"
-                  className="w-auto"
-                  aria-label={t('market.appraisal.minusOwnedStation')}
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={OWNED_EVERYWHERE}>
-                    {t('market.appraisal.minusOwnedEverywhere')}
-                  </SelectItem>
-                  <SelectSeparator />
-                  {TRADE_HUBS.map((h) => (
-                    <SelectItem key={h.id} value={String(h.stationId)}>
-                      {h.systemName}
-                    </SelectItem>
-                  ))}
-                  {otherPlaces.length > 0 && <SelectSeparator />}
-                  {otherPlaces.map((place) => (
-                    <SelectItem key={place.id} value={String(place.id)}>
-                      {place.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <OwnedSystemPicker
+                disabled={!minusOwned || !ownedReady}
+                systems={ownedSystems}
+                selection={ownedSelection}
+                onChange={(next) => void setOwnedPref({ ...ownedPref, systems: next })}
+              />
               <label
                 className={`flex w-full items-center gap-2 pl-6 text-xs ${tappableRowClassName}`}
               >

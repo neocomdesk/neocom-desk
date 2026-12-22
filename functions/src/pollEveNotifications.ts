@@ -19,6 +19,8 @@ import { ALERTS_POLL_STATS_KEYS, createRunStats, type RunStats } from './runStat
 import type { LocationResult } from './esiNearby.js';
 import type { MailHeadersResult } from './esiMail.js';
 import type { NotificationsResult } from './esiNotifications.js';
+import { newApplications, type CorpApplication } from './discordOfficerFeed.js';
+import { newStructureAlerts, type StructureAlert } from './discordStructureFeed.js';
 import { buildPushes, type PushMessage } from './eveNotificationPush.js';
 import { selectPushable } from './eveNotificationSelection.js';
 import { MAX_MAIL_PUSHES, buildMailPush, mailPushedEntry, selectNewMail } from './mailPush.js';
@@ -77,6 +79,11 @@ export interface PollerStore {
   deleteDevice(deviceId: string): Promise<void>;
 }
 
+export interface OfficerFeedHook {
+  applications: (applications: readonly CorpApplication[]) => Promise<void>;
+  structureAlerts: (characterId: number, alerts: readonly StructureAlert[]) => Promise<void>;
+}
+
 export interface PollDeps {
   store: PollerStore;
   fetchNotifications: (
@@ -85,6 +92,7 @@ export interface PollDeps {
     etag: string | null
   ) => Promise<NotificationsResult>;
   send: (token: string, message: PushMessage) => Promise<void>;
+  officerFeed?: OfficerFeedHook;
   log: (message: string, data?: Record<string, unknown>) => void;
   concurrency?: number;
   now?: () => number;
@@ -101,6 +109,21 @@ export interface PollDeps {
     hasCandidates?: (wanted: { incursions: boolean; skyhooks: boolean }) => Promise<boolean>;
     runPhase: (locations: ReadonlyMap<number, number>) => Promise<NearbyPhaseResult>;
   };
+}
+
+async function feedOfficers<T>(
+  deps: Pick<PollDeps, 'log'>,
+  characterId: number,
+  failure: string,
+  items: readonly T[],
+  post: (items: readonly T[]) => Promise<void>
+): Promise<void> {
+  if (items.length === 0) return;
+  try {
+    await post(items);
+  } catch (err) {
+    deps.log(failure, { characterId, error: err instanceof Error ? err.name : 'unknown' });
+  }
 }
 
 export interface PollSummary {
@@ -401,6 +424,25 @@ async function pollNotifications(
     seenTypes: grant.seenTypes,
     devices,
   });
+
+  const feed = deps.officerFeed;
+  if (feed) {
+    const notifications = result.notifications;
+    await feedOfficers(
+      deps,
+      characterId,
+      'Officer feed applications failed',
+      newApplications(notifications, grant.highWaterId, enabledAt),
+      feed.applications
+    );
+    await feedOfficers(
+      deps,
+      characterId,
+      'Officer feed structure alerts failed',
+      newStructureAlerts(notifications, grant.highWaterId, enabledAt),
+      (alerts) => feed.structureAlerts(characterId, alerts)
+    );
+  }
 
   let transientFailure = false;
   for (const device of devices) {

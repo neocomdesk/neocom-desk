@@ -815,6 +815,12 @@
       "indexes": []
     },
     {
+      "collectionGroup": "detectedLosses",
+      "fieldPath": "expiresAt",
+      "ttl": true,
+      "indexes": []
+    },
+    {
       "collectionGroup": "shortLinkLimits",
       "fieldPath": "expiresAt",
       "ttl": true,

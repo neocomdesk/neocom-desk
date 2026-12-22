@@ -1600,6 +1600,9 @@ emulatorSuite('Corp Tax Book callables (emulator)', () => {
       await turnOn();
       const issued = await edit(ACCOUNTANT, { action: 'issueLateNotice', notice: notice('s1') });
       expect(issued.verifyToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+      expect((await db.doc(`discordDms/${CORP}_notice_s1`).get()).data()).toMatchObject({
+        message: { kind: 'lateNotice', path: `/corp-tax-book/verify/${issued.verifyToken}` },
+      });
       expect(
         await reason(
           edit(ACCOUNTANT, { action: 'issueLateNotice', notice: notice('s1', { names: {} }) })

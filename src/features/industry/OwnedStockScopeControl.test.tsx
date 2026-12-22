@@ -24,6 +24,7 @@ function placement(overrides: Partial<OwnedStockPlacement> = {}): OwnedStockPlac
 function detectionOf(overrides: Partial<OwnedStockDetection> = {}): OwnedStockDetection {
   return {
     scopedQuantityFor: () => 0,
+    scopedPlacementsFor: () => [],
     lowerBound: false,
     incompleteCharacters: [],
     characterNameFor: (characterId) => CHARACTER_NAMES[characterId] ?? 'Unknown',

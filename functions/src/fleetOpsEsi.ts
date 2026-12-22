@@ -1,30 +1,10 @@
 import { requireLiveRoles } from './actorAuth.js';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { ROLES_SCOPE, type IdentityReader } from './corpTaxBookEsi.js';
-import { ESI_BASE, esiGet } from './esiClient.js';
-import { throwForEsi } from './esiThrow.js';
 import type { FleetViewer, OfficerCheck } from './fleetOpsStore.js';
 import { MINUTE_MS } from './timeConstants.js';
 
 const OFFICER_CACHE_MS = 5 * MINUTE_MS;
-
-export type NameLookup = (characterIds: readonly number[]) => Promise<Map<number, string>>;
-
-export function esiCharacterNames(fetchImpl: typeof fetch = fetch): NameLookup {
-  return async (characterIds) => {
-    const { body } = throwForEsi(
-      await esiGet(`${ESI_BASE}/universe/names/`, { body: [...new Set(characterIds)], fetchImpl })
-    );
-    const rows = Array.isArray(body) ? (body as Record<string, unknown>[]) : [];
-    return new Map(
-      rows.flatMap((row) =>
-        row.category === 'character' && typeof row.id === 'number' && typeof row.name === 'string'
-          ? [[row.id, row.name] as const]
-          : []
-      )
-    );
-  };
-}
 
 export function liveOfficerCheck(
   readIdentity: IdentityReader,

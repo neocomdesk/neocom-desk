@@ -159,6 +159,7 @@ function projectionInputs(value: NotificationPreferencesValue): string {
     characters,
     quietHoursPayload(value),
     [...mutedSharedPopCorporations(value)].sort((a, b) => a - b),
+    [...(value.pathsOff ?? [])].sort(),
   ]);
 }
 

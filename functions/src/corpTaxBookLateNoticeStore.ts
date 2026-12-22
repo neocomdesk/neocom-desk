@@ -10,6 +10,7 @@ import {
   type Transaction,
 } from 'firebase-admin/firestore';
 import { LATE_NOTICES, LATE_NOTICE_LINKS, TOKENS_COLLECTION } from './corpTaxBook.js';
+import { queueLateNoticeDm } from './discordDmQueue.js';
 import { NOTICE_ID_FIELD, noticesOfDocs, type LateNotice } from './corpTaxBookLateNotice.js';
 import { VERIFY_TOKEN_BYTES } from './verifyToken.js';
 
@@ -88,6 +89,7 @@ export function issueLateNoticeDocs(
     remindersStopped: false,
     createdAt: now,
   });
+  queueLateNoticeDm(tx, db, corporationId, notice, `/corp-tax-book/verify/${token}`, now);
   return token;
 }
 

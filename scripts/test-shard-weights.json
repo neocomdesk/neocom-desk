@@ -3129,7 +3129,7 @@
   "src/test/teardown.dom.test.ts": 2.1,
   "src/test/teardownOrder.test.ts": 0.01,
   "src/testEnvironmentSplit.test.ts": 0.1,
-  "workers/fitting-preview/fittingPreview.test.mjs": 0.1,
+  "workers/link-preview/linkPreview.test.mjs": 0.1,
   "workers/janice-proxy/janiceProxy.test.mjs": 0.1,
   "workers/posthog-proxy/posthogProxy.test.mjs": 0.1,
   "workers/short-link-proxy/shortLinkProxy.test.mjs": 0.1

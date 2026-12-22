@@ -476,6 +476,7 @@ describe('MaterialsTable on a phone', () => {
   it('puts the price with what to buy, and Use assets on the line under it', () => {
     const detection: OwnedStockDetection = {
       scopedQuantityFor: (typeID) => (typeID === 34 ? 9000 : 0),
+      scopedPlacementsFor: () => [],
       lowerBound: false,
       incompleteCharacters: [],
       characterNameFor: () => 'Main Pilot',
@@ -761,6 +762,7 @@ describe('MaterialsTable detected owned stock (issue #181)', () => {
   ): OwnedStockDetection {
     return {
       scopedQuantityFor: (typeID) => stock[typeID]?.quantity ?? 0,
+      scopedPlacementsFor: (typeID) => stock[typeID]?.placements ?? [],
       lowerBound: false,
       incompleteCharacters: [],
       characterNameFor: (characterId) => CHARACTER_NAMES[characterId] ?? 'Unknown',

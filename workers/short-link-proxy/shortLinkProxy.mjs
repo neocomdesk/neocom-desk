@@ -19,7 +19,7 @@ const json = (status, body, extra = {}) =>
     headers: { 'content-type': 'application/json', ...CORS, ...extra },
   });
 
-async function readCapped(request, limit) {
+export async function readCapped(request, limit) {
   if (Number(request.headers.get('content-length')) > limit) return null;
   if (!request.body) return '';
   const reader = request.body.getReader();

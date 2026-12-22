@@ -1964,6 +1964,16 @@ describe('runForegroundPoll delivery channels', () => {
     expect(deps.notify).not.toHaveBeenCalled();
   });
 
+  it('raises no pop-up but keeps polling and uploading when "open" is off', async () => {
+    const deps = firingDeps({
+      feedChannelEnabled: async () => false,
+      pathsOff: async () => new Set(['open'] as const),
+    });
+    await runForegroundPoll(deps);
+    expect(deps.notify).not.toHaveBeenCalled();
+    expect(deps.uploadProjection).toHaveBeenCalled();
+  });
+
   it('notifies without recording when only the browser channel is on', async () => {
     const deps = firingDeps({ feedChannelEnabled: async () => false });
     await runForegroundPoll(deps);

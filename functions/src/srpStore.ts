@@ -36,6 +36,7 @@ import {
   defaultSrpSettings,
   type DoctrineCheckRecord,
   type HullRule,
+  type SrpClaimState,
   type SrpSettings,
   type SrpSettingsPatch,
 } from './srpTypes.js';
@@ -57,8 +58,11 @@ export const srpSettingsRef = (db: Firestore, corporationId: number) =>
   corpRef(db, corporationId).collection(SRP_SETTINGS_COLLECTION).doc(SRP_SETTINGS_DOC);
 const officersOf = (db: Firestore, corporationId: number) =>
   corpRef(db, corporationId).collection(SRP_OFFICERS);
+export const claimsOf = (db: Firestore, corporationId: number) =>
+  corpRef(db, corporationId).collection(SRP_CLAIMS);
 export const claimRef = (db: Firestore, corporationId: number, killmailId: number) =>
-  corpRef(db, corporationId).collection(SRP_CLAIMS).doc(String(killmailId));
+  claimsOf(db, corporationId).doc(String(killmailId));
+export const OPEN_SRP_STATES: readonly SrpClaimState[] = ['pending', 'approved'];
 
 const rand = () => randomBytes(6).toString('base64url');
 
@@ -318,8 +322,17 @@ export async function reclaimSrp(deps: SrpDeps, caller: Caller, call: BookCall) 
   return { officersRevoked: revoked };
 }
 
+export interface OfficerClaimPost {
+  killmailId: number;
+  pilotName: string;
+  hullTypeId: number;
+  amount: number | null;
+  solarSystemId?: number;
+}
+
 export interface SrpFileDeps extends SrpDeps, Omit<ClaimPushDeps, 'db' | 'now'> {
   killmails: SrpKillmailSource;
+  officerPost?: (corporationId: number, claim: OfficerClaimPost) => Promise<void>;
 }
 
 export interface FiledSrpClaim {
@@ -564,5 +577,20 @@ export async function fileSrpClaim(
     },
     { corporationId, killmailId }
   );
+  await deps
+    .officerPost?.(corporationId, {
+      killmailId,
+      pilotName: member.characterName,
+      hullTypeId,
+      amount,
+      solarSystemId: km.solarSystemId,
+    })
+    .catch((err: unknown) =>
+      deps.log?.('officer feed claim post failed', {
+        corporationId,
+        killmailId,
+        error: err instanceof Error ? err.name : 'unknown',
+      })
+    );
   return { killmailId, state: 'pending', amount, basis, doctrineCheck };
 }
