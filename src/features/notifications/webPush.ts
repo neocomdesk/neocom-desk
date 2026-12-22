@@ -1,3 +1,4 @@
+import { db } from '@/db';
 import { requestNotificationPermission, type NotificationPermissionState } from './permission';
 import { recordPushFailure, settlePushRegistration } from './pushFailure';
 import { recordSeenEveTypes } from './seenEveTypes';
@@ -44,7 +45,7 @@ export async function enableWebPush(): Promise<EnableWebPushResult> {
       const serverEventsByCharacter = await serverRegistrationsByCharacter(live);
       const { digest } = await planDigestUpload(
         new Map(),
-        (await live.characters()).map((character) => character.characterId)
+        (await db.characters.toArray()).map((character) => character.characterId)
       );
       const result = await registerDeviceForWebPush(vapidKey, registration, new Map(), {
         digest,
