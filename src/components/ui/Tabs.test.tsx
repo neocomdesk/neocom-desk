@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubAnimate } from '@/test/animate';
 import '@/i18n';
+import { MD_UP_QUERY } from '@/lib/useMediaQuery';
 import { stubViewport } from '@/test/viewport';
 import { TabPanel, Tabs } from './Tabs';
 import { useTabPanelProps } from './tabPanel';
@@ -337,8 +338,8 @@ describe('Tabs', () => {
 describe('Tabs sections menu', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  function setup(listWidth: number, matches: boolean) {
-    stubViewport(() => matches);
+  function setup(listWidth: number, mouseDesktop = false) {
+    stubViewport(mouseDesktop ? (query) => query === MD_UP_QUERY : () => true);
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(listWidth);
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390);
     const onChange = vi.fn();
@@ -349,7 +350,7 @@ describe('Tabs sections menu', () => {
   }
 
   it('offers every tab, the current one checked, when the strip overflows', async () => {
-    const onChange = setup(700, true);
+    const onChange = setup(700);
     const trigger = screen.getByRole('button', { name: 'All sections' });
     await userEvent.click(trigger);
     expect(screen.getByRole('menuitemradio', { name: 'Open' })).toBeChecked();
@@ -359,12 +360,12 @@ describe('Tabs sections menu', () => {
   });
 
   it('stays a plain strip when the tabs fit', () => {
-    setup(390, true);
+    setup(390);
     expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
   });
 
   it('stays a plain strip on a wide mouse screen', () => {
-    setup(700, false);
+    setup(700, true);
     expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
   });
 });

@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
-import { NARROW_QUERY } from '@/lib/useIsNarrow';
-import { COARSE_POINTER_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
+import { MD_UP_QUERY, useMediaQuery, useTouchContext } from '@/lib/useMediaQuery';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,8 +29,6 @@ export interface TabItem {
   count?: number;
   countTone?: 'warning' | 'danger';
 }
-
-const NO_CHEVRONS_QUERY = `${NARROW_QUERY}, ${COARSE_POINTER_QUERY}`;
 
 interface TabPanelProps {
   tabsId: string;
@@ -131,7 +128,9 @@ export function Tabs({
   }
   const focusedId = activation === 'manual' ? manualFocusId : value;
   const frameRef = useRef<HTMLDivElement>(null);
-  const noChevrons = useMediaQuery(NO_CHEVRONS_QUERY);
+  const mdUp = useMediaQuery(MD_UP_QUERY);
+  const touch = useTouchContext();
+  const noChevrons = !mdUp || touch !== undefined;
   const [widths, setWidths] = useState({ list: 0, frame: 0 });
   const showSections = sectionsMenu && noChevrons && tabsOverflow(widths.list, widths.frame);
   const { edges, pageScroll } = useScrollEdges(scrollerRef, listRef);
