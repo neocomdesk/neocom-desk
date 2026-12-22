@@ -35,7 +35,7 @@ export function ActivitySection({ systemId }: { systemId: number }) {
       title={t('placeInfo.system.activity')}
       meta={<LastHourMeta fetchedAt={esi?.fetchedAt} />}
     >
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         <StatTile
           label={t('placeInfo.system.shipsDestroyed')}
           value={show(ships)}

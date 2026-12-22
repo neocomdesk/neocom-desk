@@ -1,10 +1,5 @@
 export const DAY_HOURS = 24;
 
-export interface RotatedHours {
-  counts: number[];
-  startMinute: number;
-}
-
 export interface PlayHours {
   start: number;
   end: number;
@@ -18,13 +13,28 @@ export function hourShift(offsetMinutes: number): number {
   return Math.floor(offsetMinutes / 60);
 }
 
-export function rotateHours(utcCounts: readonly number[], offsetMinutes: number): RotatedHours {
+export function rotateWeek(
+  utcWeek: readonly (readonly number[])[],
+  offsetMinutes: number
+): number[][] {
+  const flat = utcWeek.flat();
   const shift = hourShift(offsetMinutes);
-  const counts = Array<number>(DAY_HOURS).fill(0);
-  utcCounts.forEach((count, utcHour) => {
-    counts[wrapHour(utcHour + shift)] = count;
-  });
-  return { counts, startMinute: offsetMinutes - shift * 60 };
+  return utcWeek.map((_, day) =>
+    Array.from({ length: DAY_HOURS }, (_, hour) => {
+      const utcIndex = day * DAY_HOURS + hour - shift + flat.length;
+      return flat[utcIndex % flat.length]!;
+    })
+  );
+}
+
+export function busiestHour(
+  week: readonly (readonly number[])[]
+): { day: number; hour: number; count: number } | null {
+  const flat = week.flat();
+  const count = Math.max(0, ...flat);
+  if (count === 0) return null;
+  const index = flat.indexOf(count);
+  return { day: Math.floor(index / DAY_HOURS), hour: index % DAY_HOURS, count };
 }
 
 export function hoursInRange({ start, end }: PlayHours): Set<number> {
@@ -44,8 +54,4 @@ export function shareInHours(
     if (hours.has(hour)) inRange += count;
   });
   return { inRange, total, share: total === 0 ? 0 : Math.round((inRange / total) * 100) };
-}
-
-export function peakHour(counts: readonly number[]): number {
-  return counts.indexOf(Math.max(...counts));
 }

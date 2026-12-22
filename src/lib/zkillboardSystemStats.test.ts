@@ -36,10 +36,19 @@ describe('parseSystemStats', () => {
     });
   });
 
-  it('adds the weekdays up into 24 hours of the day', () => {
+  it('keeps every weekday apart, Sunday first, with a missing day as zeros', () => {
     const stats = parseSystemStats(body());
-    expect(stats?.hourOfDay).toHaveLength(24);
-    expect(stats?.hourOfDay?.[5]).toBe(15);
+    expect(stats?.weekHours).toHaveLength(7);
+    expect(stats?.weekHours?.[0]).toEqual(DAY);
+    expect(stats?.weekHours?.[2]).toEqual(Array(24).fill(0));
+    expect(stats?.weekHours?.[6]?.[5]).toBe(5);
+  });
+
+  it('reads a day sent as an object because it has quiet hours', () => {
+    const stats = parseSystemStats(body({ activity: { '1': { '0': 8, '13': 5 }, max: 8 } }));
+    expect(stats?.weekHours?.[1]?.[0]).toBe(8);
+    expect(stats?.weekHours?.[1]?.[13]).toBe(5);
+    expect(stats?.weekHours?.[1]?.[1]).toBe(0);
   });
 
   it('lists the months oldest first and keeps the last twelve', () => {
@@ -63,7 +72,7 @@ describe('parseSystemStats', () => {
       week: null,
       soloRatio: null,
       avgGangSize: null,
-      hourOfDay: null,
+      weekHours: null,
       months: [],
     });
   });

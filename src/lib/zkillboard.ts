@@ -870,7 +870,7 @@ export interface SystemStats {
   week: SystemWeek | null;
   soloRatio: number | null;
   avgGangSize: number | null;
-  hourOfDay: number[] | null;
+  weekHours: number[][] | null;
   months: SystemMonth[];
 }
 
@@ -880,6 +880,7 @@ export type SystemStatsResult = ZkillRead<SystemStats>;
 
 const STAT_MONTHS = 12;
 const HOURS_PER_DAY = 24;
+const DAYS_PER_WEEK = 7;
 
 function countOf(value: unknown): number | null {
   return isRecord(value) ? finiteOrNull(value.count) : null;
@@ -901,17 +902,20 @@ function parseWeek(value: unknown): SystemWeek | null {
     : { kills, pilots, corporations, alliances, ships };
 }
 
-function parseHourOfDay(value: unknown): number[] | null {
+function parseWeekHours(value: unknown): number[][] | null {
   if (!isRecord(value)) return null;
-  const hours = new Array<number>(HOURS_PER_DAY).fill(0);
   let found = false;
-  for (const [key, row] of Object.entries(value)) {
-    if (!/^[0-6]$/.test(key) || !Array.isArray(row)) continue;
-    found = true;
-    for (let hour = 0; hour < HOURS_PER_DAY; hour += 1)
-      hours[hour]! += finiteOrNull(row[hour]) ?? 0;
-  }
-  return found ? hours : null;
+  const week = Array.from({ length: DAYS_PER_WEEK }, (_, day) => {
+    const row = value[String(day)];
+    const hours: Record<string, unknown> | null = Array.isArray(row)
+      ? { ...row }
+      : isRecord(row)
+        ? row
+        : null;
+    if (hours) found = true;
+    return Array.from({ length: HOURS_PER_DAY }, (_, hour) => finiteOrNull(hours?.[hour]) ?? 0);
+  });
+  return found ? week : null;
 }
 
 function parseMonths(value: unknown): SystemMonth[] {
@@ -933,7 +937,7 @@ export function parseSystemStats(body: unknown): SystemStats | null {
     week: parseWeek(body.activepvp),
     soloRatio: finiteOrNull(body.soloRatio),
     avgGangSize: finiteOrNull(body.avgGangSize),
-    hourOfDay: parseHourOfDay(body.activity),
+    weekHours: parseWeekHours(body.activity),
     months: parseMonths(body.months),
   };
 }
