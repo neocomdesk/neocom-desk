@@ -2,7 +2,12 @@ import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
 
 export const COMMAND_CENTER_UPGRADES_SKILL_ID = 2505;
 
-export { colonyBudget, maxColonyBudget, type MaxColonyBudget } from './colonyBudgetModel';
+export {
+  colonyBudget,
+  commandCenterHeadroom,
+  maxColonyBudget,
+  type MaxColonyBudget,
+} from './colonyBudgetModel';
 
 export async function loadCommandCenterUpgrades(
   characterId: number,

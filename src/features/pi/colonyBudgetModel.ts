@@ -22,3 +22,26 @@ export interface MaxColonyBudget {
 export function maxColonyBudget(skillLevel: number | null, pi: PiData): MaxColonyBudget {
   return { ...budgetAt(skillLevel ?? 0, pi), assumed: skillLevel == null };
 }
+
+export function commandCenterHeadroom(
+  load: { ccLevel: number; cpu: number | null; power: number | null },
+  skillLevel: number | null,
+  pi: PiData
+): { limit: 'cpu' | 'power' | null; next: (PinLoad & { level: number }) | null } {
+  const limit =
+    load.cpu === null || load.power === null ? null : load.cpu > load.power ? 'cpu' : 'power';
+  const current = budgetAt(load.ccLevel, pi);
+  const upgrade = budgetAt(load.ccLevel + 1, pi);
+  const allowed =
+    skillLevel !== null && upgrade.level > current.level && skillLevel >= upgrade.level;
+  return {
+    limit,
+    next: allowed
+      ? {
+          level: upgrade.level,
+          cpu: upgrade.budget.cpu - current.budget.cpu,
+          powergrid: upgrade.budget.powergrid - current.budget.powergrid,
+        }
+      : null,
+  };
+}

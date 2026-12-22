@@ -176,6 +176,15 @@ export interface StorageContentLine {
   typeId: number;
   units: number;
   iskValue: number | null;
+  m3: number | null;
+}
+
+function lineM3(typeId: number, units: number, pi: PiData): number | null {
+  try {
+    return units * volumeOf(typeId, pi);
+  } catch {
+    return null;
+  }
 }
 
 export function colonyStorageContents(
@@ -194,7 +203,12 @@ export function colonyStorageContents(
   return [...units]
     .map(([typeId, amount]) => {
       const price = prices?.[typeId];
-      return { typeId, units: amount, iskValue: price === undefined ? null : amount * price };
+      return {
+        typeId,
+        units: amount,
+        iskValue: price === undefined ? null : amount * price,
+        m3: lineM3(typeId, amount, pi),
+      };
     })
     .sort(
       (a, b) => (b.iskValue ?? -1) - (a.iskValue ?? -1) || b.units - a.units || a.typeId - b.typeId

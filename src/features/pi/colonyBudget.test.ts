@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { piFixture } from '@/sde/__fixtures__/pi';
-import { colonyBudget, maxColonyBudget } from './colonyBudget';
+import { colonyBudget, maxColonyBudget, commandCenterHeadroom } from './colonyBudget';
 
 const pi = piFixture();
 
@@ -49,5 +49,29 @@ describe('maxColonyBudget', () => {
 
   it('keeps a confident zero distinct from no data', () => {
     expect(maxColonyBudget(0, pi).assumed).toBe(false);
+  });
+});
+
+describe('commandCenterHeadroom', () => {
+  const pi = piFixture({});
+  const load = { ccLevel: 3, cpu: 0.4, power: 0.8 };
+
+  it('names the fuller resource and what the next level adds', () => {
+    const [from, to] = [colonyBudget(3, pi).budget, colonyBudget(4, pi).budget];
+    expect(commandCenterHeadroom(load, 4, pi)).toEqual({
+      limit: 'power',
+      next: { level: 4, cpu: to.cpu - from.cpu, powergrid: to.powergrid - from.powergrid },
+    });
+    expect(commandCenterHeadroom({ ...load, cpu: 0.9 }, 4, pi).limit).toBe('cpu');
+  });
+
+  it('offers no next level past the skill, past 5, or with no skill', () => {
+    expect(commandCenterHeadroom(load, 3, pi).next).toBeNull();
+    expect(commandCenterHeadroom({ ...load, ccLevel: 5 }, 5, pi).next).toBeNull();
+    expect(commandCenterHeadroom(load, null, pi).next).toBeNull();
+  });
+
+  it('names no limit when the load is unknown', () => {
+    expect(commandCenterHeadroom({ ...load, cpu: null }, 4, pi).limit).toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import type { PiData } from '@/sde/types';
 import { describe, it, expect } from 'vitest';
 import {
   pinRole,
@@ -477,8 +478,8 @@ describe('colonyStorageContents', () => {
       { 2268: 2, 2389: 1000 }
     );
     expect(lines).toEqual([
-      { typeId: 2389, units: 10, iskValue: 10_000 },
-      { typeId: 2268, units: 600, iskValue: 1_200 },
+      { typeId: 2389, units: 10, iskValue: 10_000, m3: null },
+      { typeId: 2268, units: 600, iskValue: 1_200, m3: null },
     ]);
   });
 
@@ -507,13 +508,30 @@ describe('colonyStorageContents', () => {
       { 2268: 2 }
     );
     expect(lines).toEqual([
-      { typeId: 2268, units: 5, iskValue: 10 },
-      { typeId: 2389, units: 7, iskValue: null },
+      { typeId: 2268, units: 5, iskValue: 10, m3: null },
+      { typeId: 2389, units: 7, iskValue: null, m3: null },
     ]);
   });
 
   it('carries no values at all when there are no prices', () => {
     const lines = colonyStorageContents([pin(1, 2256, [{ type_id: 2268, amount: 5 }])], pi, null);
-    expect(lines).toEqual([{ typeId: 2268, units: 5, iskValue: null }]);
+    expect(lines).toEqual([{ typeId: 2268, units: 5, iskValue: null, m3: null }]);
+  });
+
+  it('gives each line an m3 that sums to the storage fill', () => {
+    const pins = [
+      pin(1, 2256, [
+        { type_id: 2268, amount: 500 },
+        { type_id: 2389, amount: 10 },
+      ]),
+    ];
+    const sized = piFixture({
+      raw: [{ typeID: 2268, volume: 0.01 }] as PiData['raw'],
+      schematics: { '2389': { volume: 0.38 } } as unknown as PiData['schematics'],
+    });
+    const lines = colonyStorageContents(pins, sized, null);
+    expect(lines.reduce((sum, line) => sum + (line.m3 ?? 0), 0)).toBeCloseTo(
+      colonyStorageFill(pins, sized)!.usedM3
+    );
   });
 });

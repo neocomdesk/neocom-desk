@@ -1,5 +1,6 @@
 import { Pill } from '@/components/ui/Pill';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
+import { useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
@@ -39,6 +40,8 @@ import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { formatCount } from '@/lib/formatCount';
 import { formatNumber } from '@/lib/numberLocale';
 import { typeNameOr } from '@/lib/typeNameOr';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { commandCenterHeadroom, loadCommandCenterUpgrades } from '../colonyBudget';
 
 const MICRO = eyebrowClassName;
 
@@ -123,6 +126,11 @@ export function ColonyExpanded({
 }: ColonyExpandedProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
+  const loadSkill = useCallback(
+    () => loadCommandCenterUpgrades(row.characterId, nowMs),
+    [row.characterId, nowMs]
+  );
+  const ccSkill = useKeyedLoad(String(row.characterId), loadSkill).data ?? null;
   const pins: readonly PlanetPin[] = detail?.pins ?? [];
   const typeNames = new Map([...pinTypeNames, ...productNames]);
   const programs = new Map<number, ExtractorYieldProgram>();
@@ -138,6 +146,7 @@ export function ColonyExpanded({
       : null;
   const imported = pi ? importedInputs(pins, pi) : [];
   const { storage, load } = row;
+  const headroom = pi ? commandCenterHeadroom(load, ccSkill, pi) : null;
   const fullIn =
     storage.hoursToFull === null
       ? null
@@ -366,6 +375,19 @@ export function ColonyExpanded({
                   power: formatNumber(Math.max(0, Math.round(load.powerBudget - load.powerUsed))),
                 })}
               </p>
+              {headroom?.limit && (
+                <p className="text-text-dim">
+                  {headroom.limit === 'cpu'
+                    ? t('piColonies.expanded.limitCpu')
+                    : t('piColonies.expanded.limitPower')}
+                  {headroom.next &&
+                    ` ${t('piColonies.expanded.nextLevel', {
+                      level: headroom.next.level,
+                      cpu: formatNumber(headroom.next.cpu),
+                      power: formatNumber(headroom.next.powergrid),
+                    })}`}
+                </p>
+              )}
             </div>
           ) : (
             <p className="text-xs text-text-dim">{t('piColonies.expanded.loadUnknown')}</p>
@@ -424,6 +446,11 @@ export function ColonyExpanded({
                       <span className="tabular-nums">
                         {t('piColonies.expanded.storedUnits', { count: line.units })}
                       </span>
+                      {line.m3 !== null && (
+                        <span className="text-text-dim tabular-nums">
+                          {t('piColonies.expanded.broughtInM3', { m3: formatCount(line.m3) })}
+                        </span>
+                      )}
                       {line.iskValue !== null && (
                         <span className="text-text-dim tabular-nums">
                           <IskAmount value={line.iskValue} />
