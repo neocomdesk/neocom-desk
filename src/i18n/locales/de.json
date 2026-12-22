@@ -14569,6 +14569,13 @@
     "running": "Charakterdaten werden geladen…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Lass dich auf diesem Gerät warnen, bevor ein Extraktor stoppt, auch wenn Neocom Desk geschlossen ist.",
+      "enable": "Benachrichtige mich",
+      "confirmed": "Extraktor-Benachrichtigungen sind aktiv. Bei geschlossener App gelten die Zeiten vom letzten Öffnen.",
+      "settingsLink": "Benachrichtigungseinstellungen",
+      "dismiss": "Angebot für Extraktor-Benachrichtigungen ausblenden"
+    },
     "prompt": {
       "title": "Benachrichtigungen aktivieren?",
       "body": "Neocom Desk kann Sie über Skill-Training, Mails, Industrieaufträge und mehr benachrichtigen. Was genau, wählen Sie pro Charakter in den Einstellungen.",

@@ -31,6 +31,8 @@ import { statusFilterView, type CheckStatus, type ColonyCheckRow } from './colon
 import { ColonyListHeader, ColonyRowView } from './ColonyRowView';
 import { PlanetImage } from '../PlanetImage';
 import { TodayPanel } from './TodayPanel';
+import { ExtractorAlertOffer } from './ExtractorAlertOffer';
+import { charactersWithRunningExtractor } from './extractorAlertModel';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -545,6 +547,26 @@ export function ColoniesTab({
               />
             </p>
           </Panel>
+
+          {!loading && !error && !data?.planetsFetchFailed && (
+            <ExtractorAlertOffer
+              characterIds={charactersWithRunningExtractor(
+                [
+                  ...ownRows.map((row) => ({
+                    characterId,
+                    detail: details.get(row.planetId)?.cached?.data ?? null,
+                  })),
+                  ...altGroups.flatMap((group) =>
+                    group.colonies.map(({ detail }) => ({
+                      characterId: group.characterId,
+                      detail,
+                    }))
+                  ),
+                ],
+                nowMs
+              )}
+            />
+          )}
         </>
       )}
     </>

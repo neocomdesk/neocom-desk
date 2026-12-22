@@ -15372,6 +15372,13 @@
     "running": "Cargando datos del personaje…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Recibe un aviso en este dispositivo antes de que se detenga un extractor, incluso con Neocom Desk cerrado.",
+      "enable": "Avisarme",
+      "confirmed": "Los avisos de extractores están activados. Con la app cerrada, se basan en los horarios conocidos la última vez que la abriste.",
+      "settingsLink": "Ajustes de notificaciones",
+      "dismiss": "Descartar la oferta de avisos de extractores"
+    },
     "prompt": {
       "title": "¿Activar notificaciones?",
       "body": "Neocom Desk puede avisarte del entrenamiento de habilidades, el correo, los trabajos de industria y más. Tú eliges exactamente qué, por personaje, en Ajustes.",

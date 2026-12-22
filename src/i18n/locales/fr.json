@@ -15372,6 +15372,13 @@
     "running": "Chargement des données du personnage…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Recevez une alerte sur cet appareil avant l'arrêt d'un extracteur, même quand Neocom Desk est fermé.",
+      "enable": "M'alerter",
+      "confirmed": "Les alertes d'extracteur sont activées. Application fermée, elles suivent les horaires connus à votre dernière ouverture.",
+      "settingsLink": "Réglages des notifications",
+      "dismiss": "Ignorer la proposition d'alertes d'extracteur"
+    },
     "prompt": {
       "title": "Activer les notifications ?",
       "body": "Neocom Desk peut vous notifier de l'entraînement des compétences, des courriers, des tâches industrielles et plus encore. Vous choisissez précisément quoi, par personnage, dans les Paramètres.",

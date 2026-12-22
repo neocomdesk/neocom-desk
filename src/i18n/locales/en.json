@@ -14570,6 +14570,13 @@
     "running": "Loading character data…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Get an alert on this device before an extractor stops, even when Neocom Desk is closed.",
+      "enable": "Alert me",
+      "confirmed": "Extractor alerts are on. With the app closed, they cover the times known when you last opened it.",
+      "settingsLink": "Notification settings",
+      "dismiss": "Dismiss extractor alert offer"
+    },
     "prompt": {
       "title": "Turn on notifications?",
       "body": "Neocom Desk can notify you about skill training, mail, industry jobs, and more. You choose exactly what, per character, in Settings.",
