@@ -1,14 +1,23 @@
-# Planetary Industry · three starting points
+# Planetary Industry · desktop revision
 
-Design proposal for review. Run `npm run storybook` and open **mockups → PiClarity**. Each tab has a desktop and phone story. Use the tabs inside a story to carry the goal across views.
+[First mockups and original comparison](https://github.com/neocomdesk/neocom-desk/blob/b902f4b3eef8625f8ce86a6cc2ba92a350bbfb51/docs/design/mockups/pi-clarity/README.md)
 
-Try **Plan → View chain → Review plan → Set goal to 54 → Colonies**. At 72 Robotics per day the factory needs 240 of each input. Only 180 Consumer Electronics are available, enough for 18 batches of three. At 54 the extra delivery disappears. Expand a planet for the in-game action.
+Run `npm run storybook` and open **mockups → PiClarity**. Use the tabs inside a story to keep your changes. Start a fresh story to reset the sample.
 
-The left column uses the app's test fixtures, which replace item art with black placeholders. The right uses an illustrative five-colony scenario. Compare the order of information, not the figures. The dashed outline marks a proposed component for review.
+The first draft made it easy to spot the next task but hid the evidence behind it. This version keeps related decisions side by side on wide screens, using the same controls in a single column below 1280px.
+
+## Try a supply change
+
+1. In **Colonies**, select Akiainavas IV. Inspect the next reset and available powergrid. Choose **Trace product**.
+2. In **Map**, select Heavy Metals, Toxic Metals and Consumer Electronics to see the recipe at each step. Toggle **Supply extra inputs to IV**.
+3. In **Plan**, compare 54 with 72 Robotics per day. At the sample Jita prices the extra output adds 1,011,900 ISK per day after estimated sales fees and purchased inputs. Try a lower goal or another market.
+4. Open **Supply run**. With the extra inputs and a target of 72, a daily run includes 480 each of Toxic Metals and Chiral Structures. Change the haul interval to see the trip quantities.
+
+The current app uses test fixtures with black image placeholders. The proposed screens use five sample colonies. The dashed outline is a Storybook review marker.
 
 ## Plan
 
-The mode picker, goals, colony controls and assumptions separate the target from the answer. Put attainable output directly under the target. Give the pilot two choices when supply falls short, inspect the chain or lower the goal. The other two planning modes remain in the selector.
+Keep both product targets and colony assignments beside the daily comparison. Improve ranks changes to existing colonies. Find setups compares alternative one-planet products. Fees, prices and haul frequency stay one level down.
 
 | Current | Proposed |
 | --- | --- |
@@ -17,7 +26,7 @@ The mode picker, goals, colony controls and assumptions separate the target from
 
 ## Map
 
-The full network asks pilots to read prices, planet types and five tiers together. Start with the selected product and the two inputs that determine output. Stack them on a phone. Keep upstream recipes and exploration by planet type one level deeper.
+Trace two related branches from raw materials to the final product. Inspect any stage without losing the chain. The planet explorer switches recipes and the what-if control shares its state with Plan.
 
 | Current | Proposed |
 | --- | --- |
@@ -26,17 +35,15 @@ The full network asks pilots to read prices, planet types and five tiers togethe
 
 ## Colonies
 
-Today’s check and the colony rows repeat timers. Show the next resets in deadline order once, with the action and planet together. Keep healthy colonies and hauling separate. On an all-clear day, show the next Reset Run and its time in place of the urgent list.
+Keep the entire roster visible beside the Reset Run and the selected planet. Sort by launchpad use or filter to upcoming resets. The supply list reflects the proposed plan while extractor status and the current roster stay fixed.
 
 | Current | Proposed |
 | --- | --- |
 | ![Current Colonies at 1440px](before-colonies-1440.png) | ![Proposed Colonies at 1440px](colonies-1440.png) |
 | ![Current Colonies at 390px](before-colonies-390.png) | ![Proposed Colonies at 390px](colonies-390.png) |
 
-## Questions for review
+## Scope for review
 
-- Would pilots without an active goal prefer to start Map in the full planet explorer? Keep the existing network and what-if tools accessible there.
-- Is the next reset enough on a quiet day, or should estimated daily ISK stay visible?
-- Should the last-used planning mode open by default?
+These are interactive examples with sample prices, recipes, pin budgets, timings and storage. Only the Robotics and Coolant chains are modeled. The comparison excludes customs, fuel and the value of self-produced materials. No data is saved or sent to EVE.
 
-The stories cover the main decision on each populated tab. They use local sample data, fixed Robotics targets and illustrative rankings. Production work would retain the existing planner, multi-goal editing, full map, character filters, freshness and settings controls. No live calculations, saved preferences or EVE actions change here.
+For a production design, retain the existing planners, the full PI network and what-if exploration, arbitrary products, character filters, alerts, freshness and settings. The review question is which of those tools need to remain visible alongside the current task.
