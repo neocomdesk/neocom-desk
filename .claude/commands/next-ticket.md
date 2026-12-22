@@ -105,7 +105,8 @@ control, text, layout, state or page), add the label yourself
 (`gh issue edit <n> --add-label hold-for-review`) and follow this section. A new
 string in an existing message slot, or a pure engine change, is not "visible UI":
 it is not held, but a change to any `src/i18n/locales` file still gets the
-eight-language capture and review below.
+eight-language capture and review below. When the PR is not held, the shots stay
+in `.cache` and the PR body lists only the per-language findings.
 
 A ticket carrying the `hold-for-review` label ends with an **open, unmerged PR
 with screenshots, after a UI/UX review in all eight languages**, never a merge. Check the label right
@@ -136,7 +137,7 @@ pick one and say why in the PR. What changes:
 - **Every language.** Every state above, at both widths, is shot in every entry
   of `LANGUAGES` (`src/i18n/languages.ts`); the Overview widget matrix is not an
   exception. Reach the state in English, then call
-  `shootAllLanguages(page, `${OUT}/<state>-<width>`)`
+  ``shootAllLanguages(page, `${OUT}/<state>-<width>`)``
   (`scripts/dev/video/kit/languageShots.ts`) where you would have called
   `page.screenshot`, passing `{ fullPage: true }` for a page taller than the
   screen and `{ target: locator }` for an element shot. It switches the language in place, so selectors stay
@@ -172,8 +173,8 @@ pick one and say why in the PR. What changes:
   because the first one found only small things: small spacing and state misses
   are exactly what used to need the second pass. If the fixes touched logic
   rather than classes/layout, re-run `/code-review` on them before the PR.
-- Commit the capture spec, the final `en` PNGs, and the PNGs of any language that
-  had a finding (not all eight: they bloat the repo) under
+- Commit the capture spec where it is, and the final `en` PNGs plus those of any
+  language that had a finding (not all eight: they bloat the repo) under
   `docs/design/mockups/<folder>/implemented/`, push, and put them in the PR body
   as a desktop | mobile table per state so they render. Image URL, exactly:
   `https://raw.githubusercontent.com/neocomdesk/neocom-desk/$(git rev-parse HEAD)/docs/design/mockups/<folder>/implemented/<file>.png`
@@ -386,7 +387,7 @@ batch the exploration reads, and make one edit per file rather than a stream of
 small ones. `/code-review` runs its axes as parallel sub-agents — do not run them inline. For work that
 isn't from a ticket, `/do-it` is the equivalent of steps 5-7.
 
-If the diff adds or changes visible UI, step 5 is not finished at the commit:
+If the diff adds or changes visible UI or a `src/i18n/locales` file, step 5 is not finished at the commit:
 run the screenshot capture (both widths, all eight languages) and the looped
 UI/UX review from "Hold for review" now, fix what it finds, and only then go on to step 6. Do not open the PR and
 leave UI problems for a follow-up.
