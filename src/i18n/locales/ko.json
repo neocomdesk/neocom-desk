@@ -3686,6 +3686,9 @@
       "profitNotReal": "제작 위치를 고치기 전까지 이익은 실제가 아니에요"
     },
     "reactionLocationNotSet": "반응 위치가 설정되지 않았어요",
+    "detectedFromOre": "광석 정제 시 {{quantity}}개 추가",
+    "countOwnedOre": "정제할 내 광석 포함",
+    "countOwnedOreHint": "'광물 확보'처럼 광물 행에 내 광석을 정제해 나올 양을 더해요. 그러면 '자산 사용'으로 채워져요.",
     "ownedStockScopeLabel": "보유 재료 출처",
     "groupOwnedDiffers": "{{group}}은(는) {{material}} 보유량을 따로 세요: 그룹은 {{groupQty}}, 이 계획은 {{planQty}}로 계산해요. 그룹의 계획들이 그 재고를 함께 써요.",
     "openTheGroup": "그룹 열기",
@@ -3722,6 +3725,7 @@
     "groupClaimedInPlans_other": "그룹 계획 {{count}}개에서 {{quantity}}개",
     "jobReducedOffer": "자산을 마지막으로 불러온 뒤 시작된 {{jobs}}에서 이미 {{quantity}}개를 사용했어요",
     "groupOverClaim": "그룹 계획들이 보유량보다 {{quantity}}개 더 요구해요",
+    "jobBreakdown": "자산 {{assets}}개,\n작업 중 {{jobs}}개",
     "useAllOwned": "모두 사용",
     "useNoneOwned": "사용 안 함",
     "autoBuildLabel": "자동 제작",
@@ -3944,6 +3948,7 @@
     "totalCost": "총비용",
     "time": "시간",
     "jobTime": "주 작업 시간",
+    "unknownFacilityTax": "시설 세금을 알 수 없어요. 옮기기 전에 게임에서 확인하세요.",
     "costIndexTrend": {
       "open": "{{system}} 비용 지수 추이 (현재 {{value}})",
       "title": "{{system}} 비용 지수, 최근 {{days}}일",
@@ -4125,6 +4130,10 @@
     "compareSelectFor": "비교할 {{name}} 선택",
     "compareTitle": "제작 계획 비교",
     "compareBuyCost": "구매 비용",
+    "compareSavesVsBuying": "구매 대비 절약",
+    "compareSavesVsBuyingHint": "구매 비용에서 총비용을 뺀 값이에요. 양수면 제작이 더 저렴해요. 판매하는 것이 없어 판매세와 중개 수수료는 빠져요.",
+    "compareBelowBuyPrice": "구매가보다 {{percent}} 낮음",
+    "compareAboveBuyPrice": "구매가보다 {{percent}} 높음",
     "compareHubOrdersPerDay": "일일 주문 수",
     "compareHubBuyOrders": "구매 주문",
     "compareHubSellOrders": "판매 주문",
@@ -4376,6 +4385,7 @@
     "setupChipTe": "TE",
     "setupChipRig": "리그",
     "setupChipTax": "세금",
+    "setupChipTaxUnknown": "알 수 없음, 0%로 계산",
     "profitAfterFees": "수수료 후 이익",
     "planSchedule": {
       "line_other": "슬롯 {{count}}개 사용 · {{time}}까지 완료",
@@ -4641,6 +4651,7 @@
       "fromMineral": "광물로 구매 {{quantity}}",
       "ownTitle": "보유 광석 정제",
       "notNeeded": "필요 없음",
+      "otherOres_other": "필요 없는 다른 광석 {{count}}개",
       "savesLine": "광물 구매 대비 {{amount}} 절약",
       "costsLine": "광물보다 {{amount}} 더 들어요",
       "haulIfMinerals": "광물로 구매 시 운반량",
@@ -4680,6 +4691,7 @@
       "volumeColumn": "부피",
       "costColumn": "ISK",
       "pricing": "주문 장부 가격 계산 중…",
+      "hubShortage": "{{hub}}에는 필요한 {{need}}개 중 {{listed}}개만 매물이 있어 {{missing}}개가 부족해요. 표시된 비용은 추정치예요.",
       "allCovered": "보유한 광석으로 전부 충당돼요. 살 것이 없어요.",
       "noRoute": "이 허브의 압축 광석 중 이 광물로 정제되는 것이 없어요.",
       "uncovered": "{{minerals}}(으)로 정제되는 압축 광석이 없어요. 구매 목록에는 광물로 들어 있어요.",
@@ -4689,6 +4701,7 @@
       "howRoute": "광석은 정수 단위로 구매해요. 광석 목록은 찾아낸 최선이며 최적임이 증명된 것은 아니에요.",
       "howStock": "내 광석은 이 계획의 재고 위치에서 읽어요. 함선 화물창의 광석은 포함하지 않아요.",
       "copyBuy": "구매 목록 복사",
+      "addToHave": "'보유'에 추가",
       "copyReprocess": "정제 목록 복사",
       "copied": "복사됨",
       "copyFailed": "복사 실패"
@@ -4741,6 +4754,7 @@
       "buyQuantity": "<b>{{quantity}}</b>개 구매",
       "needQuantity": "{{quantity}}개 필요"
     },
+    "oreHaveDone_other": "내 광석으로 광물 {{count}}개의 '보유'를 설정했어요",
     "useAllDone_other": "내 자산에서 재료 {{count}}개의 보유량을 채웠어요",
     "useAllNothing": "채울 것이 없어요. 모든 재료에 이미 수량이 있거나, 선택한 위치에 보유한 재료가 없어요.",
     "useNoneDone_other": "재료 {{count}}개의 보유량을 비웠어요",
@@ -4777,6 +4791,7 @@
       "ownedSellVia": "내 재료 판매 방식",
       "ownedSellViaHint": "즉시 판매와 판매 주문 중에서 전환해요",
       "cheaperNearby_other": "{{system}}({{count}}점프)은(는) {{index}}: 약 {{amount}} ISK 덜 들어요.",
+      "cheaperNearbyStructure_other": "{{system}}({{count}}점프)은(는) {{index}}: {{structure}}에서 지수 수수료가 약 {{amount}} ISK 적어요",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
       "productSellsAt": "{{name}} 가격 기준",
       "hubLowestSell": "{{hub}} 판매 주문 가격",
@@ -5007,6 +5022,89 @@
         "failed": "불러오지 못했습니다"
       }
     },
+    "autoBuildPickStrategy": "먼저 제작 전략을 선택하세요.",
+    "groupAsPickedShort": "현재 선택",
+    "groupMixTitle": "최저가 조합",
+    "groupMixPicks": "구매 {{buy}} · 제작 {{build}}",
+    "groupMixBuyAll": "모두 구매",
+    "groupMixBuildAll": "모두 제작",
+    "groupMixCheaper": "더 저렴",
+    "groupMixApply": "적용",
+    "groupMixApplied_other": "제품 {{count}}개 변경됨",
+    "groupBeforeTitle": "시작하기 전에",
+    "groupBeforePlans_other": "계획 {{count}}개",
+    "groupBeforeBlueprints_other": "블루프린트 {{count}}개의 입수처 필요",
+    "groupBiggestLoss": "최대 손해",
+    "groupNoLoss": "구매보다 제작이 더 비싼 항목이 없어요.",
+    "groupCostTitle": "제작 품목 비용",
+    "groupCostBlueprints": "블루프린트",
+    "groupCostMinerals": "광물",
+    "groupCostComponents": "구매 부품",
+    "groupCostPlanetary": "행성 산물",
+    "groupCostOther": "인양품 및 기타",
+    "groupCostMaterials": "재료",
+    "groupCostJobFees": "작업 비용",
+    "groupCostTotal": "총 제작 비용",
+    "groupCostBuy": "구매 <amount/>",
+    "groupCostDifference": "차액",
+    "groupCostTime": "작업 시간",
+    "groupCostVolume": "재료 부피",
+    "groupSetup": "설정",
+    "groupBuyAt": "구매처",
+    "groupBuildAt": "제작 위치",
+    "groupMixed": "혼합",
+    "groupPlansTitle": "이 그룹의 계획",
+    "groupPlanProduct": "제품",
+    "groupPlanRuns": "횟수",
+    "groupPlanBlueprint": "블루프린트",
+    "groupPlanBuildIt": "제작 시",
+    "groupPlanBuyIt": "구매 시",
+    "groupPlanChoice": "{{name}} 제작 또는 구매",
+    "groupPlanBuild": "제작",
+    "groupPlanBuy": "구매",
+    "groupPlanNoPrice": "구매할 가격이 없어요.",
+    "groupPlanCheaper": "더 저렴",
+    "groupPlansHint": "초록색은 더 저렴한 쪽이에요. 초록색이 없는 행은 두 가격을 모두 알아야 판단할 수 있어요.",
+    "groupPlansMore": "{{count}}개 더 보기",
+    "groupBlueprintCopy": "사본 · <amount/>",
+    "groupBlueprintInvent": "발명 · <amount/>",
+    "groupBlueprintNoSource": "입수처 없음",
+    "groupBlueprintOwned": "보유 중",
+    "groupBreakdown": "상세 내역",
+    "groupCopyList": "목록 복사",
+    "groupPlanRunsCount_other": "{{count}}회",
+    "groupLossRow": "{{name}} × {{runs}}",
+    "groupCostBought": "구매하는 제품",
+    "groupCostPartJobs": "부품 작업(여분 제외)",
+    "groupCostBuyProducts": "제품 구매",
+    "groupCostBuyAt": "{{hub}}에서 제품 구매",
+    "groupCopied": "복사됨",
+    "groupCopyFailed": "복사 실패",
+    "groupUpdating": "업데이트 중…",
+    "groupBuildHereApplied_other": "계획 {{count}}개를 변경했어요.",
+    "groupUsedByColumn": "사용처",
+    "groupCostColumn": "비용",
+    "groupFilterAll": "전체",
+    "groupFilterShort": "부족",
+    "groupFilterUnpriced": "가격 없음",
+    "groupFilterShared": "공용",
+    "groupSectionComponents": "부품",
+    "groupGetMinerals": "광물 확보",
+    "groupMineralsMixedHubs": "이 계획들은 서로 다른 거래 허브에서 구매해요.",
+    "groupVerdictBuild": "제작: <amount/> ISK 저렴",
+    "groupVerdictBuy": "구매: <amount/> ISK 저렴",
+    "groupCostBuild": "제작 <amount/>",
+    "groupCostPicked": "선택 <amount/>",
+    "groupFilterEmpty": "일치하는 재료 없음",
+    "groupViews": {
+      "sections": "쇼핑",
+      "tree": "제품별",
+      "run": "실행 순서"
+    },
+    "groupBeforeOwned": "보유 재고 반영 전",
+    "groupStage": "{{stage}}단계 · {{time}}",
+    "groupForProducts_other": "제품 {{count}}개용",
+    "groupNothingToBuild": "제작할 것 없음",
     "addPlanResults_zero": "블루프린트를 찾지 못했어요",
     "bpAcqSourceNpc": "NPC 판매",
     "bpAcqOriginalsHint": "모든 리전의 거래소와 계약에서 판매 중인 원본입니다.",
@@ -5019,7 +5117,15 @@
       "location": "위치",
       "quantity": "수량",
       "incomplete": "일부 캐릭터의 자산을 모두 불러오지 못해 이 목록이 불완전할 수 있습니다."
-    }
+    },
+    "inJobs": "작업 중 {{quantity}}개",
+    "jobsElsewhere_other": "작업 {{count}}개는 다른 곳으로 납품되어 계산에서 빠져요",
+    "useJobsFor": "{{material}} {{quantity}}개 사용. {{detected}}",
+    "useWithJobs": "{{quantity}}개 사용\n(작업 중 {{jobs}}개)",
+    "useAllWithJobs": "작업 포함 모두 사용",
+    "jobOfferTitle": "생산 중인 결과물도 셀까요?",
+    "jobOfferBody_other": "{{quantity}}개가 아직 작업 중이에요. 작업을 취소하면 '보유'를 직접 수정하세요. 다른 그룹이나 관련 없는 계획도 같은 결과물을 셀 수 있어요.",
+    "jobOfferAccept": "작업 결과물 포함"
   },
   "login": {
     "button": "EVE Online으로 로그인",
@@ -14801,7 +14907,6 @@
       "columnNeed": "필요",
       "ownedBeneath": "{{qty}} 보유",
       "minusOwned": "다음 위치의 보유분 제외",
-      "minusOwnedStation": "보유 재고 기준 정거장",
       "minusOwnedIncludeShips": "함선 안의 아이템 포함",
       "minusOwnedFailed": "자산을 읽지 못해서 아무것도 빼지 않았어요.",
       "minusOwnedChip": "보유분 제외 · {{station}}",
@@ -14857,8 +14962,18 @@
       "columnPriceState": "가격 출처",
       "removeRow": "삭제",
       "minusOwnedEverywhere": "모든 위치",
-      "minusOwnedUnknownStation": "정거장 #{{id}}",
-      "minusOwnedUnknownStructure": "알 수 없는 구조물 #{{id}}",
+      "ownedSystems": {
+        "label": "보유 재고를 볼 성계",
+        "search": "성계 또는 지역 검색",
+        "noResults": "일치하는 성계 없음",
+        "noAssets": "자산 없음",
+        "short": "성계",
+        "selectAll": "모두 선택",
+        "selectNone": "모두 해제",
+        "unknown": "알 수 없는 위치",
+        "none": "성계 없음",
+        "count_other": "성계 {{count}}개"
+      },
       "minusOwnedChipEverywhere": "보유분 제외 · 모든 위치",
       "volumeUnit": "m³",
       "totalVolume": "부피",
@@ -15912,6 +16027,7 @@
       "fleets": "함대",
       "characters": "캐릭터",
       "corporation": "코퍼레이션",
+      "discord": "Discord",
       "travel": "이동",
       "notifications": "알림",
       "data": "캐시된 데이터",
@@ -16100,6 +16216,7 @@
         "crashes": "충돌 보고서나 사용 통계를 수집하나요?",
         "shareLinks": "공유 링크는 무엇을 저장하나요?",
         "fleetOps": "공유된 함대 작전은 무엇을 저장하나요?",
+        "discord": "코퍼레이션의 Discord 봇은 어떻게 사용하나요?",
         "backups": "백업은 어떻게 작동하나요?"
       },
       "a": {
@@ -16190,7 +16307,16 @@
         "trainSkillsFit": "피팅 개선: 피팅의 부족한 스킬 칩과 훈련할 스킬 패널.",
         "trainSkillsSearch": "이름을 알 때: 계획 편집기에서 검색하거나, 스킬 › 훈련 완료에서 찾아 다음 레벨을 추가하세요.",
         "trainSkillsPaste": "다른 곳의 계획 가져오기: 가져오기 › 텍스트 또는 파일에서(스킬 목록, .emp, .xml, EFT 피팅).",
-        "communities": "커뮤니티는 관리자 한 명 아래 모인 이름 있는 캐릭터 그룹이에요. 멤버는 최대 100명, 캐릭터 하나는 최대 10개 커뮤니티에 들어갈 수 있어요. 직접 만들거나 초대 링크로 참여할 수 있고, 관리자는 승인을 요구할 수 있어요. 각 캐릭터는 따로 참여하고 직접 고른 것만 공유해요. 블루프린트, 피팅, 스킬 계획이 해당돼요. 멤버는 아이템 요청을 올리고, 그 요청을 채우겠다고 약속할 수 있어요. 모든 멤버는 캐릭터 이름 명단, 각 멤버가 공유한 것, 요청과 약속을 볼 수 있어요(“커뮤니티는 무엇을 공유하나요?” 참고). 관리자는 가입 대기자도 보고, 멤버, 요청, 약속을 제거하며, 커뮤니티를 삭제할 수 있어요. 탈퇴하면 공유한 것이 바로 삭제돼요."
+        "communities": "커뮤니티는 관리자 한 명 아래 모인 이름 있는 캐릭터 그룹이에요. 멤버는 최대 100명, 캐릭터 하나는 최대 10개 커뮤니티에 들어갈 수 있어요. 직접 만들거나 초대 링크로 참여할 수 있고, 관리자는 승인을 요구할 수 있어요. 각 캐릭터는 따로 참여하고 직접 고른 것만 공유해요. 블루프린트, 피팅, 스킬 계획이 해당돼요. 멤버는 아이템 요청을 올리고, 그 요청을 채우겠다고 약속할 수 있어요. 모든 멤버는 캐릭터 이름 명단, 각 멤버가 공유한 것, 요청과 약속을 볼 수 있어요(“커뮤니티는 무엇을 공유하나요?” 참고). 관리자는 가입 대기자도 보고, 멤버, 요청, 약속을 제거하며, 커뮤니티를 삭제할 수 있어요. 탈퇴하면 공유한 것이 바로 삭제돼요.",
+        "discord": {
+          "linkTitle": "연결",
+          "link": "코퍼레이션 서버에서 <b>Link your character</b>를 누르고, 비공개 답장의 링크를 열어 EVE로 로그인하세요. 링크는 15분간 유효해요.",
+          "changeTitle": "캐릭터 변경",
+          "change": "버튼을 다시 눌러 다른 캐릭터를 선택하세요.",
+          "unlinkTitle": "연결 해제",
+          "unlink": "<link>설정 › 캐릭터</link>에서 해당 캐릭터로 전환하세요. 역할은 제거되고 별명은 그대로 남아요.",
+          "commandsTitle": "명령어"
+        }
       },
       "store": {
         "synced": {
@@ -16990,6 +17116,113 @@
     "emptyHint": "앱이 EVE에서 데이터를 불러오면 경과 시간이 여기에 나타나요."
   },
   "corp": {
+    "discord": {
+      "deniedTitle": "Discord는 이사만 연결할 수 있어요",
+      "deniedHint": "코퍼레이션의 Discord 서버를 연결하려면 이사 역할이 필요해요.",
+      "roleLine": "Discord 연결에는 이사 역할이 필요해요.",
+      "unavailable": "이 Neocom Desk 빌드에서는 Discord를 사용할 수 없어요.",
+      "loadFailed": "Discord 연결을 불러올 수 없었어요",
+      "connect": {
+        "title": "Discord 서버 연결",
+        "body": "임원 알림, 구조물 및 위성 팝 소식, 함대 작전, 손실을 코퍼레이션의 Discord 서버에 게시하고, 파일럿이 EVE 캐릭터를 연결하면 역할을 부여해요.",
+        "needs": "여기에서는 이사 역할이, 해당 Discord 서버에서는 '서버 관리하기' 권한이 필요해요.",
+        "start": "연결 시작",
+        "startFailed": "연결을 시작할 수 없었어요. 다시 시도하세요."
+      },
+      "pending": {
+        "expiresIn": "코드 만료까지 {{time}}",
+        "expired": "서버가 연결되기 전에 코드가 만료됐어요.",
+        "newCode": "새 코드",
+        "waiting": "서버를 기다리는 중…",
+        "addBotTitle": "서버에 봇 추가",
+        "addBotHint": "Discord에서 어느 서버에 추가할지 물어봐요. 코퍼레이션 서버를 고르고 승인하세요.",
+        "addBot": "봇 추가",
+        "addBotResume": "봇 링크는 새 코드와 함께 표시돼요.",
+        "runTitle": "서버에서 이 명령어 실행",
+        "runHint": "'서버 관리하기' 권한이 있는 사람이 아무 채널에서나 실행하면 돼요. 연결되면 자동으로 넘어가요.",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "명령어 복사",
+        "copied": "복사됨",
+        "copyFailed": "복사 실패"
+      },
+      "connected": {
+        "unnamedServer": "Discord 서버",
+        "since": "{{date}}에 {{name}} 님이 연결",
+        "remove": "연결 해제",
+        "channels": "채널",
+        "roles": "역할",
+        "features": "기능",
+        "none": "없음",
+        "missingChannel": "삭제된 채널",
+        "missingRole": "삭제된 역할",
+        "guildFailed": "서버의 채널과 역할을 읽을 수 없었어요.",
+        "unsaved": "저장되지 않은 변경 사항",
+        "discard": "버리기",
+        "save": "저장",
+        "saved": "Discord 설정 저장됨",
+        "removeTitle": "{{server}} 연결을 해제할까요?",
+        "removeBody": "봇이 서버에서 나가고 이 설정은 삭제돼요. 이미 부여한 역할은 그대로 남아요. 나중에 다시 연결할 수 있어요.",
+        "removed": "Discord 서버 연결 해제됨",
+        "botLeft": "봇이 더 이상 {{server}}에 없어 설정이 삭제됐어요. 다시 연결하면 봇이 돌아와요."
+      },
+      "members": {
+        "title": "멤버 연결하기",
+        "intro": "멤버는 자동으로 연결되지 않아요.",
+        "orderTitle": "봇 역할 올리기",
+        "order": "서버 설정 › 역할에서 멤버 역할보다 위로 올리세요. 봇은 서버 소유자의 이름을 절대 바꿀 수 없어요.",
+        "postTitle": "연결 버튼 게시",
+        "post": "공개 채널에서 <cmd>/neocomdesk post-link-button</cmd>을 실행하고 고정하세요. '서버 관리하기' 권한이 필요해요.",
+        "announceTitle": "멤버에게 알리기",
+        "announce": "<b>Link your character</b>를 누르고 EVE로 로그인하세요.",
+        "commandsTitle": "멤버 명령어"
+      },
+      "feeds": {
+        "officer": "임원 채널",
+        "structures": "구조물",
+        "pops": "위성 팝",
+        "fleetOps": "함대 작전",
+        "kills": "손실"
+      },
+      "feedHints": {
+        "officer": "새 지원, SRP 청구, 탈퇴자를 알려요. 게시물은 앱으로 연결만 하며 Discord에서는 아무것도 결정되지 않아요.",
+        "structures": "임원의 알림에서 전달되는 연료 및 구조물 경보와 타이머 알림이에요.",
+        "pops": "정제소의 위성 팝 일정이에요.",
+        "fleetOps": "코퍼레이션 또는 얼라이언스의 함대 작전이 게시되면 알려요.",
+        "kills": "코퍼레이션의 손실을 각 킬메일 링크와 함께 알려요."
+      },
+      "roleNames": {
+        "corpMember": "코퍼레이션 멤버",
+        "guestMiner": "게스트 채굴자",
+        "public": "일반"
+      },
+      "roleHints": {
+        "corpMember": "코퍼레이션의 연결된 파일럿에게 부여되며, 탈퇴하면 약 1시간 안에 다른 역할로 바뀌어요.",
+        "guestMiner": "내 정제소에서 채굴한 적이 있는 외부의 연결된 파일럿이에요.",
+        "public": "그 밖의 코퍼레이션 외부 연결 파일럿 모두예요."
+      },
+      "featureNames": {
+        "vettingInvite": "심사 초대",
+        "popOre": "위성 팝 Discord 게시물에 광석과 ISK 가치도 포함"
+      },
+      "featureHints": {
+        "vettingInvite": "외부 파일럿이 연결하면 심사 초대를 보내요. 지원은 여전히 게임에서 해야 해요.",
+        "popOre": "위성 팝 채널을 볼 수 있는 사람은 누구나 일정을 봐요. 켜면 각 팝의 광석과 Jita 판매가 기준 추정 가치도 보여요."
+      },
+      "errors": {
+        "already-installed": "이미 연결된 Discord 서버가 있어요. 새로고침해서 확인하세요.",
+        "bot-removed": "봇이 더 이상 서버에 없어 설정이 삭제됐어요.",
+        "bot-lacks-permission": "봇이 서버의 채널과 역할을 볼 수 없어요. 봇 역할에 '채널 보기'와 '역할 관리하기' 권한을 준 뒤 다시 시도하세요.",
+        "duplicate-role": "각 역할은 한 설정에만 선택할 수 있어요. 다른 역할을 선택하세요.",
+        "no-install": "더 이상 연결된 Discord 서버가 없어요. 새로고침해서 다시 시작하세요.",
+        "not-in-server": "해당 채널이나 역할이 더 이상 서버에 없어요. 다른 것을 선택하세요.",
+        "role-required": "이 작업에는 이사 역할이 필요해요.",
+        "missing-scope": "이 캐릭터는 코퍼레이션 역할 권한을 허용하지 않았어요. 설정 › 권한에서 허용한 뒤 다시 시도하세요.",
+        "wrong-corp": "이 캐릭터는 더 이상 이 코퍼레이션 소속이 아니에요.",
+        "token-mismatch": "EVE 로그인이 다른 캐릭터의 것이에요. 다시 전환한 뒤 시도하세요.",
+        "token-required": "EVE로 다시 로그인한 뒤 다시 시도하세요.",
+        "generic": "문제가 발생했어요. 다시 시도하세요."
+      }
+    },
     "structures": {
       "title": "구조물",
       "refresh": "구조물 새로고침",
@@ -24573,6 +24806,8 @@
       "takeSignUpsHint": "작전 전: 누가 올 계획인지 확인해요.",
       "waitlist": "대기자 명단 열기",
       "waitlistHint": "작전이 진행 중일 때: 파일럿이 초대를 위해 x-up해요.",
+      "discordPost": "Discord에 게시",
+      "discordPostHint": "코퍼레이션에서 함대 작전용 Discord 채널을 설정했다면 이 작전은 그곳에 한 번 게시돼요.",
       "limit": "파일럿 제한",
       "limitNote": "1~{{max}}. 이를 넘는 참가 신청은 대기자 명단에 올라가요.",
       "trackTitle": "추적 시작",
@@ -24864,6 +25099,72 @@
       "link": "참가 신청: {{link}}",
       "copy": "Discord 핑 복사",
       "copied": "Discord 핑을 복사했어요"
+    }
+  },
+  "discord": {
+    "link": {
+      "title": "Discord 연결",
+      "loading": "링크 확인 중",
+      "unavailable": "링크를 확인할 수 없었어요. 연결 상태를 확인하고 다시 시도하세요.",
+      "panelTitle": "{{discordName}} 연결",
+      "intro": "봇이 서버 별명을 선택한 캐릭터로 설정하고 역할을 부여해요. Discord의 다른 정보는 저장하지 않아요.",
+      "unnamedServer": "내 Discord 서버",
+      "signIn": "EVE로 로그인",
+      "signInHint": "사용하는 캐릭터로 로그인하세요. 로그인 후 여기로 돌아와요.",
+      "pick": "캐릭터",
+      "confirm": "{{guildName}}의 {{discordName}}을(를) {{character}}에 연결할까요?",
+      "action": "연결",
+      "another": "다른 캐릭터로 로그인",
+      "failed": "연결하지 못했어요. 잠시 후 다시 시도하세요.",
+      "dead": {
+        "bad": "올바르지 않은 링크예요",
+        "expired": "만료된 링크예요",
+        "gone": "해당 Discord 서버는 더 이상 연결되어 있지 않아요",
+        "hint": "Discord 서버에서 Link your character를 다시 눌러 새 링크를 받으세요."
+      }
+    },
+    "linked": {
+      "title": "연결됨",
+      "summary": "{{guildName}}의 {{discordName}}이(가) {{character}}에 연결됐어요.",
+      "role": {
+        "corpMember": "코퍼레이션 멤버 역할을 받았어요.",
+        "guestMiner": "코퍼레이션 정제소에서 채굴하는 파일럿용 게스트 채굴자 역할을 받았어요.",
+        "public": "일반 역할을 받았어요."
+      },
+      "renameFailed": "봇이 별명을 바꾸지 못했어요. 연결은 유지돼요. 임원이 봇 역할을 내 역할보다 위로 옮기면 돼요.",
+      "roleFailed": "봇이 역할을 설정하지 못했어요. 연결은 유지돼요. 임원이 봇 역할을 내 역할보다 위로 옮기면 돼요.",
+      "applyHint": "코퍼레이션에 가입하고 싶나요?",
+      "apply": "지금 지원",
+      "unlinkHint": "연결은 언제든 여기에서 해제할 수 있어요:",
+      "settings": "설정 › 캐릭터"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "Discord 연결 불러오는 중",
+      "unavailable": "Discord 연결을 불러올 수 없었어요.",
+      "empty": "이 캐릭터에 연결된 Discord 서버가 없어요. 코퍼레이션 Discord에서 Link your character를 눌러 연결하세요.",
+      "role": {
+        "corpMember": "코퍼레이션 멤버",
+        "guestMiner": "게스트 채굴자",
+        "public": "일반"
+      },
+      "unlink": "연결 해제",
+      "unlinkNamed": "{{guildName}} 연결 해제",
+      "unlinkFailed": "연결을 해제할 수 없었어요. 다시 시도하세요.",
+      "dmLegend": "{{guildName}}에서 봇이 보내는 다이렉트 메시지",
+      "dm": {
+        "lateNotice": "연체 통지 DM 받기",
+        "srp": "SRP 청구 업데이트 DM 받기"
+      },
+      "dmFailed": "저장할 수 없었어요. 다시 시도하세요.",
+      "dmHint": "연체 통지 DM을 꺼도 EVE 메일은 계속 와요."
+    },
+    "commands": {
+      "tax": "내야 할 위성 세금",
+      "srp": "진행 중인 SRP 청구",
+      "pops": "향후 7일 위성 팝",
+      "ops": "코퍼레이션 함대 작전",
+      "corpOnly": "멤버 전용"
     }
   }
 }
