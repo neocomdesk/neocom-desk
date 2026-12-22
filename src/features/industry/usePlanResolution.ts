@@ -60,18 +60,25 @@ export function usePlanResolution({
     inventionMarket,
     blueprintOffersReady,
   } = pricing;
-  const { snapshot, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot } =
-    usePlanMarketSnapshots(
-      hub,
-      typeIds,
-      buildSystemId,
-      reactionBuildSystemId,
-      activity,
-      plan.costIndexOverridePct,
-      productTypeID,
-      plan.productSalePrice,
-      refreshTick
-    );
+  const {
+    snapshot,
+    hubSellPrice,
+    costIndexMissing,
+    fetchedAt,
+    pricesLoading,
+    reactionSnapshot,
+    reactionIndexUnknown,
+  } = usePlanMarketSnapshots(
+    hub,
+    typeIds,
+    buildSystemId,
+    reactionBuildSystemId,
+    activity,
+    plan.costIndexOverridePct,
+    productTypeID,
+    plan.productSalePrice,
+    refreshTick
+  );
 
   const { effectiveOwnedBlueprints, recipeFor, canBuildHere } = usePlanRecipes(
     plan,
@@ -128,6 +135,8 @@ export function usePlanResolution({
 
   return {
     snapshot,
+    hubSellPrice,
+    reactionIndexUnknown,
     costIndexMissing,
     fetchedAt,
     pricesLoading,

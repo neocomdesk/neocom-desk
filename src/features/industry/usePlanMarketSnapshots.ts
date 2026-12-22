@@ -34,7 +34,7 @@ export function usePlanMarketSnapshots(
   );
   const costIndexMissing = esiSnapshot?.systemCostIndexMissing === true;
 
-  const { snapshot: reactionSnapshot } = useMarketSnapshot(
+  const { snapshot: reactionSnapshot, loading: reactionLoading } = useMarketSnapshot(
     hub,
     typeIds,
     reactionBuildSystemId,
@@ -43,5 +43,20 @@ export function usePlanMarketSnapshots(
     pricePercent
   );
 
-  return { snapshot, costIndexMissing, fetchedAt, pricesLoading, reactionSnapshot };
+  const hubSellPrice =
+    productTypeID === null ? null : (esiSnapshot?.hubSellMin?.[productTypeID] ?? null);
+
+  return {
+    snapshot,
+    hubSellPrice,
+    costIndexMissing,
+    fetchedAt,
+    pricesLoading,
+    reactionSnapshot,
+    reactionIndexUnknown:
+      reactionLoading ||
+      reactionSnapshot === null ||
+      reactionSnapshot.systemCostIndex === null ||
+      reactionSnapshot.systemCostIndexMissing === true,
+  };
 }

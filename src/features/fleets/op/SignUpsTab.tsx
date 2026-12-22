@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   DataTable,
@@ -15,8 +16,12 @@ import type { FleetOp, FleetSignUp } from '@/engine/fleets/types';
 import { formatAge, MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { useIsXlUp } from '@/lib/useIsXlUp';
 import { removeSignUp } from '../fleetStore';
 import { FitMarks } from '../FitMarks';
+import { ReadinessMark } from '../readiness/ReadinessMark';
+import { ShoppingListDialog } from '../readiness/ShoppingListDialog';
+import type { OwnReadiness } from '../readiness/useOwnReadiness';
 import { PilotName, ShipName, SkillCheck } from './parts';
 import { skillRank } from './skillRank';
 import { usePilotDialogs } from './PilotDialogs';
@@ -30,13 +35,16 @@ export function SignUpsTab({
   op,
   mine,
   viewer,
+  readiness,
 }: {
   op: FleetOp;
   mine: ReadonlySet<number>;
   viewer: FleetViewer;
+  readiness?: ReadonlyMap<number, OwnReadiness>;
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
+  const xl = useIsXlUp();
   const now = useTicker(MINUTE_MS);
   const state = opState(op);
   const shipName = useHullNames(op);
@@ -72,6 +80,20 @@ export function SignUpsTab({
   const ship = (s: FleetSignUp) => (
     <ShipName typeId={s.shipTypeId} name={shipName(s.shipTypeId)} eft={pilotEft(op, s)} />
   );
+  const [shopping, setShopping] = useState<number | null>(null);
+  const shoppingFor = op.signUps.find((s) => s.characterId === shopping && mine.has(shopping));
+  const seesReadiness = (s: FleetSignUp) =>
+    mine.has(s.characterId)
+      ? pilotEft(op, s) !== null
+      : viewer.creator || viewer.boss || s.readiness !== undefined;
+  const ready = (s: FleetSignUp) =>
+    seesReadiness(s) && (
+      <ReadinessMark
+        signUp={s}
+        own={readiness?.get(s.characterId)}
+        checking={mine.has(s.characterId) && !readiness?.has(s.characterId)}
+      />
+    );
   const columns: DataTableColumn<FleetSignUp>[] = [
     {
       id: 'pilot',
@@ -92,6 +114,7 @@ export function SignUpsTab({
                 </span>
                 <FitMarks op={op} pilot={s} />
                 <SkillCheck op={op} pilot={s} own={mine.has(s.characterId)} />
+                {ready(s)}
               </>
             ) : undefined
           }
@@ -135,6 +158,18 @@ export function SignUpsTab({
       sortValue: skillRank,
       render: (s) => <SkillCheck op={op} pilot={s} own={mine.has(s.characterId)} />,
     },
+    ...(op.signUps.some(seesReadiness)
+      ? [
+          {
+            id: 'ready',
+            header: t('fleets.readiness.column'),
+            phoneHidden: true,
+            sortValue: (s: FleetSignUp) =>
+              readiness?.get(s.characterId)?.state ?? String(s.readiness?.ready),
+            render: ready,
+          },
+        ]
+      : []),
     {
       id: 'answer',
       header: t('fleets.signups.answer'),
@@ -160,7 +195,9 @@ export function SignUpsTab({
     (s) => s.name,
     (s) => s.role
   );
-  const { table, picker } = usePhoneTable(columns, shown, {
+  const roomy = xl || !op.signUps.some(seesReadiness);
+  const fitted = roomy ? columns : columns.filter((column) => column.id !== 'when');
+  const { table, picker } = usePhoneTable(phone ? columns : fitted, shown, {
     columnId: 'when',
     direction: 'asc',
   });
@@ -211,12 +248,22 @@ export function SignUpsTab({
                   checks: viewer.creator || viewer.boss,
                   role: viewer.creator || mine.has(s.characterId) ? s.role : null,
                   extra: (viewer.creator || mine.has(s.characterId)) && (
-                    <MenuItem
-                      className="text-danger"
-                      onSelect={() => void removeSignUp(op.id, s.characterId)}
-                    >
-                      {t('fleets.signups.menu.remove')}
-                    </MenuItem>
+                    <>
+                      {mine.has(s.characterId) &&
+                        ['notReady', 'unknown'].includes(
+                          readiness?.get(s.characterId)?.state ?? ''
+                        ) && (
+                          <MenuItem onSelect={() => setShopping(s.characterId)}>
+                            {t('fleets.readiness.menu')}
+                          </MenuItem>
+                        )}
+                      <MenuItem
+                        className="text-danger"
+                        onSelect={() => void removeSignUp(op.id, s.characterId)}
+                      >
+                        {t('fleets.signups.menu.remove')}
+                      </MenuItem>
+                    </>
                   ),
                 })}
               >
@@ -228,6 +275,9 @@ export function SignUpsTab({
       </Panel>
       {!started && waitlist}
       {dialogs}
+      {shoppingFor && pilotEft(op, shoppingFor) !== null && (
+        <ShoppingListDialog op={op} signUp={shoppingFor} onClose={() => setShopping(null)} />
+      )}
     </div>
   );
 }

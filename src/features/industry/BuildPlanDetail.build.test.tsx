@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { db, type BuildPlanRecord } from '@/db';
 import { DEFAULT_FACILITY_DEFAULTS, useFacilityDefaults } from './facilityDefaults';
@@ -589,6 +589,9 @@ describe('BuildPlanDetail profit if sold now (issue #5007)', () => {
 
     expect(await screen.findByText('Profit if sold now')).toBeInTheDocument();
     await user.click(screen.getAllByRole('button', { name: 'Calculations?' })[0]!);
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: /Profit if sold now/ })
+    );
     expect(
       await screen.findByText(
         'Priced at the highest buy order. A large quantity may sell for less.'

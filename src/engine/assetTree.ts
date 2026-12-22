@@ -79,7 +79,7 @@ export function compareStations(
   }
 }
 
-const FITTING_SLOT_PATTERN = /^(Hi|Med|Lo|Rig|SubSystem|Service)Slot\d+$/;
+export const FITTING_SLOT_PATTERN = /^(Hi|Med|Lo|Rig|SubSystem|Service)Slot\d+$/;
 const FIGHTER_TUBE_PATTERN = /^FighterTube\d+$/;
 const SHIP_HOLD_PATTERN =
   /^(FleetHangar|ShipHangar|SubSystemBay|FighterBay|FrigateEscapeBay|MobileDepotHold|BoosterBay|CorpseBay|QuafeBay|Specialized\w+(Hold|Bay))$/;

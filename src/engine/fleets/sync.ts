@@ -81,7 +81,13 @@ function canonical(value: unknown): unknown {
 const same = (a: unknown, b: unknown) =>
   JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 
-const contentOf = (entry: FleetWaiter) => ({ ...entry, at: 0, name: '' });
+const unchecked = <T extends FleetWaiter>(entry: T): T => {
+  const rest: T & Pick<FleetSignUp, 'readiness'> = { ...entry };
+  delete rest.readiness;
+  return rest;
+};
+
+const contentOf = (entry: FleetWaiter) => ({ ...unchecked(entry), at: 0, name: '' });
 
 const byPilot = <T extends { characterId: number }>(rows: readonly T[]) =>
   new Map(rows.map((row) => [row.characterId, row]));
@@ -235,7 +241,8 @@ function mergeEntries<T extends FleetWaiter>(
   const mineNow = byPilot(local);
   const held = byPilot(base);
   const theirs = byPilot(remote);
-  const view = (row: T | undefined) => row && (manages ? { ...row, name: '' } : contentOf(row));
+  const view = (row: T | undefined) =>
+    row && (manages ? { ...unchecked(row), name: '' } : contentOf(row));
   const ids = new Set([...mineNow.keys(), ...theirs.keys()]);
   return [...ids].flatMap((id) => {
     const next = mineNow.get(id);

@@ -3,15 +3,7 @@ import { usePricesUnavailableLabel } from '@/features/market/usePricesUnavailabl
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useVisitorMode } from '@/app/visitorMode';
-import {
-  Button,
-  IconButton,
-  InfoTooltip,
-  IskAmount,
-  Panel,
-  Spinner,
-  Tooltip,
-} from '@/components/ui';
+import { Button, InfoTooltip, IskAmount, Panel, Spinner, Tooltip } from '@/components/ui';
 import { textActionClassName } from '@/components/ui/textActionClassName';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
@@ -22,6 +14,7 @@ import { cx } from '@/lib/cx';
 import { iskToneClass } from '@/features/character/format';
 import { formatPercent } from './format';
 import { isPriceSpike } from '@/engine/market/priceVsMedian';
+import { BreakEvenPopover } from './BreakEvenPopover';
 import { CalculationBreakdown, type BreakdownContext } from './CalculationBreakdown';
 import type { ItemMenuFor } from '@/features/market/ItemContextMenu';
 import { Well } from '@/components/ui/Well';
@@ -162,6 +155,9 @@ export function PlanVerdictHero({
   const pricesUnavailableLabel = usePricesUnavailableLabel();
 
   const profit = pricesReady ? figures.profit : null;
+  const costsIncomplete = breakdown.costsIncomplete || result.unpricedMaterials.length > 0;
+  const context = { ...breakdown, costsIncomplete };
+  const breakEvenPrice = profit === null && costsIncomplete ? null : figures.breakEvenPrice;
   const hasItemActions = itemActionsFor !== undefined && productTypeID != null;
 
   const verdict = locationBlock ? (
@@ -325,7 +321,7 @@ export function PlanVerdictHero({
             )}
           </div>
 
-          {!pricesLoading && pricesReady && profit !== null && (
+          {!pricesLoading && pricesReady && (
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex-1">
               <HeroStat label={t('industry.margin')}>
                 {figures.marginPct === null ? '—' : formatPercent(figures.marginPct)}
@@ -344,18 +340,14 @@ export function PlanVerdictHero({
               <HeroStat
                 label={t('industry.hero.breakEven')}
                 accessory={
-                  <IconButton
-                    size="sm"
-                    variant="plain"
-                    icon={<Icon.Info size={Icon.ICON_SIZE.sm} />}
-                    label={t('common.aboutLabel', { label: t('industry.hero.breakEven') })}
-                    tooltip={t('industry.breakEvenPriceTooltip')}
-                    onClick={() => onBreakdownOpenChange(true)}
-                    aria-haspopup="dialog"
+                  <BreakEvenPopover
+                    result={result}
+                    breakEvenPrice={breakEvenPrice}
+                    context={context}
                   />
                 }
                 note={
-                  figures.headroomPct === null ? null : (
+                  figures.headroomPct === null || breakEvenPrice === null ? null : (
                     <span
                       className={
                         figures.verdict === 'closeCall' || figures.headroomPct < 0
@@ -374,11 +366,7 @@ export function PlanVerdictHero({
                   )
                 }
               >
-                {figures.breakEvenPrice === null ? (
-                  '—'
-                ) : (
-                  <IskAmount value={figures.breakEvenPrice} />
-                )}
+                {breakEvenPrice === null ? '—' : <IskAmount value={breakEvenPrice} />}
               </HeroStat>
             </dl>
           )}
@@ -391,7 +379,8 @@ export function PlanVerdictHero({
         open={breakdownOpen}
         onClose={() => onBreakdownOpenChange(false)}
         result={result}
-        context={breakdown}
+        figures={{ profit, iskPerHour: figures.iskPerHour }}
+        context={context}
       />
     </Panel>
   );
