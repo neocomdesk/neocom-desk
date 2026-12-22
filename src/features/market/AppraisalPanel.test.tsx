@@ -24,6 +24,7 @@ import { fakeItemActions, FakeItemActions } from './__fixtures__/itemActions';
 import type { AppraisalController } from './useAppraisal';
 import type { AppraisalOutcome, HubComparisonRow } from './appraisalData';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/app/syncStatus', async (importOriginal) => ({
@@ -2019,5 +2020,21 @@ describe('AppraisalPanel — unmatched line numbers', () => {
     expect(screen.getByText('line 2 · NotARealItem')).toBeInTheDocument();
     const marked = document.querySelectorAll('li[data-error]');
     expect([...marked].map((line) => line.textContent)).toEqual(['2']);
+  });
+});
+
+describe('AppraisalPanel — first paste (issue #7688)', () => {
+  const box = () => screen.getByLabelText(/Items from inventory/);
+
+  it('gives keyboard users the shortcut', () => {
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press Ctrl V to paste your items here');
+    expect(screen.getByText('You can also press Ctrl V anywhere in the app.')).toBeInTheDocument();
+  });
+
+  it('tells a touch user to press and hold', () => {
+    stubViewport((query) => query === COARSE_POINTER_QUERY);
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press and hold here, then tap Paste');
   });
 });

@@ -19,7 +19,8 @@ import {
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
-import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
+import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
+import { MD_UP_QUERY, useMediaQuery, useTouchContext } from '@/lib/useMediaQuery';
 import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
 import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
@@ -92,6 +93,7 @@ export function AppraisalPasteCard({
   const checkboxBlocked = lacksAssets || characterId === null;
   const needsCharacter = characterId === null && !lacksAssets;
   const isDesktop = useMediaQuery(MD_UP_QUERY);
+  const touchContext = useTouchContext();
   const recentPicker =
     recent.length > 0 ? (
       <Select
@@ -156,7 +158,10 @@ export function AppraisalPasteCard({
           }}
           rows={pasteBoxRows(text)}
           spellCheck={false}
-          placeholder={t('market.appraisal.pastePlaceholder')}
+          placeholder={t('market.appraisal.pastePlaceholder', {
+            context: touchContext,
+            key: pasteDisplayKey(isApplePlatform()),
+          })}
           className="text-[0.6875rem]"
         />
 
@@ -243,7 +248,7 @@ export function AppraisalPasteCard({
           <Button
             size="md"
             variant="primary"
-            className="max-sm:w-full"
+            className="flex-1"
             onClick={() => appraiseFromForm(controller.appraise)}
             loading={loading}
             aria-disabled={!controller.canAppraise || undefined}
