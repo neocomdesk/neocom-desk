@@ -7310,7 +7310,6 @@
         "trading": "取引",
         "both": "両方"
       },
-      "factionCurrent": "派閥: {{faction}}",
       "factionChoice": {
         "all": "すべて",
         "amarr": "アマー",
@@ -7343,7 +7342,9 @@
       "columnsFirst": "最初の列",
       "columnsDefault": "初期の列",
       "columnsAlreadyDefault": "これらが初期の列です",
-      "columnsBudget_other": "このサイズでは、チェックした最初の{{count}}列を表示します"
+      "columnsBudget_other": "このサイズでは、チェックした最初の{{count}}列を表示します",
+      "current": "{{label}}: {{value}}",
+      "faction": "派閥"
     }
   },
   "widgetCharts": {

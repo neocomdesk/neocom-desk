@@ -121,6 +121,9 @@ column and the "Everything else" phone fold are gone.
 View (Smart/Number/Chart/Table, only the ones the kind has) · Character (Header / All)
 · Range (7d/30d/90d, only for kinds with a range) · Name (rename) · Duplicate ·
 Move to top · Move to bottom · Remove from Overview.
+Each setting is one line that names its current choice ("View: Smart") and opens
+a submenu with the choices; on a phone they open in place under the line. New
+settings use `ChoiceSub` (`WidgetMenu.tsx`), never a flat radio group.
 Esc / outside click closes.
 
 ## 5. Customize

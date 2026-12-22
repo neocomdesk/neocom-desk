@@ -7677,7 +7677,6 @@
         "trading": "Handel",
         "both": "Beides"
       },
-      "factionCurrent": "Fraktion: {{faction}}",
       "factionChoice": {
         "all": "Alle",
         "amarr": "Amarr",
@@ -7711,7 +7710,9 @@
       "columnsDefault": "Standardspalten",
       "columnsAlreadyDefault": "Dies sind die Standardspalten",
       "columnsBudget_one": "Diese Größe zeigt die ersten {{count}} angehakten",
-      "columnsBudget_other": "Diese Größe zeigt die ersten {{count}} angehakten"
+      "columnsBudget_other": "Diese Größe zeigt die ersten {{count}} angehakten",
+      "current": "{{label}}: {{value}}",
+      "faction": "Fraktion"
     }
   },
   "widgetCharts": {

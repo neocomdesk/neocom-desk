@@ -7310,7 +7310,6 @@
         "trading": "交易",
         "both": "两者"
       },
-      "factionCurrent": "势力：{{faction}}",
       "factionChoice": {
         "all": "全部",
         "amarr": "Amarr",
@@ -7343,7 +7342,9 @@
       "columnsFirst": "第一列",
       "columnsDefault": "默认列",
       "columnsAlreadyDefault": "这些就是默认列",
-      "columnsBudget_other": "此大小显示前 {{count}} 个勾选项"
+      "columnsBudget_other": "此大小显示前 {{count}} 个勾选项",
+      "current": "{{label}}：{{value}}",
+      "faction": "势力"
     }
   },
   "widgetCharts": {

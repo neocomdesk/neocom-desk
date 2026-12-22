@@ -8044,7 +8044,6 @@
         "trading": "Commerce",
         "both": "Les deux"
       },
-      "factionCurrent": "Faction : {{faction}}",
       "factionChoice": {
         "all": "Toutes",
         "amarr": "Amarr",
@@ -8079,7 +8078,9 @@
       "columnsAlreadyDefault": "Ce sont les colonnes par défaut",
       "columnsBudget_one": "Cette taille affiche la première colonne cochée ({{count}})",
       "columnsBudget_many": "Cette taille affiche les {{count}} premières colonnes cochées",
-      "columnsBudget_other": "Cette taille affiche les {{count}} premières colonnes cochées"
+      "columnsBudget_other": "Cette taille affiche les {{count}} premières colonnes cochées",
+      "current": "{{label}} : {{value}}",
+      "faction": "Faction"
     }
   },
   "widgetCharts": {

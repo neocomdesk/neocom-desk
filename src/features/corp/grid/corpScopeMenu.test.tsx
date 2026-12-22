@@ -69,6 +69,7 @@ describe('Corp Board scope choice', () => {
   it.each(ACROSS)('offers %s every corporation, chosen, when two can be read', async (kind) => {
     setup(kind, 2);
     await userEvent.click(screen.getByRole('button', { name: /^Settings for / }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Corporations: / }));
     expect(screen.getByRole('menuitemradio', { name: ALL })).toHaveAttribute(
       'aria-checked',
       'true'
@@ -78,12 +79,13 @@ describe('Corp Board scope choice', () => {
   it.each(ACROSS)('offers %s no choice with one corporation', async (kind) => {
     setup(kind, 1);
     await userEvent.click(screen.getByRole('button', { name: /^Settings for / }));
-    expect(screen.queryByRole('menuitemradio', { name: ALL })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: /^Corporations: / })).toBeNull();
   });
 
   it('offers the corp wallet Divisions only on All, and says why', async () => {
     setup('corpWallet', 2);
     await userEvent.click(screen.getByRole('button', { name: /^Settings for / }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Show: / }));
     expect(screen.getByRole('menuitemradio', { name: 'Divisions' })).not.toHaveAttribute(
       'aria-disabled',
       'true'
@@ -101,6 +103,7 @@ describe('Corp Board scope choice', () => {
   it('offers the corp wallet every Show on its own corporation', async () => {
     setup('corpWallet', 2, 'header');
     await userEvent.click(screen.getByRole('button', { name: /^Settings for / }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Show: / }));
     for (const name of ['Flow', 'Sources']) {
       expect(screen.getByRole('menuitemradio', { name })).not.toHaveAttribute(
         'aria-disabled',

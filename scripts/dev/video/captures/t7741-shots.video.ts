@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
 import { STOCK_SETTINGS } from '../scenes/b18-stock/data';
@@ -93,6 +93,12 @@ for (const [suffix, size] of [
       await page.getByRole('button', { name: 'Settings for Training' }).first().click();
       await page.waitForTimeout(500);
       await page.screenshot({ path: `${OUT}/menu-${suffix}.png`, scale: 'css' });
+      await page.getByRole('menuitem', { name: 'View: Smart' }).click();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/menu-view-${suffix}.png`, scale: 'css' });
+      await page.getByRole('menuitemradio', { name: 'Table' }).click();
+      await page.getByRole('button', { name: 'Settings for Training' }).first().click();
+      await expect(page.getByRole('menuitem', { name: 'View: Table' })).toBeVisible();
     });
   }
 }

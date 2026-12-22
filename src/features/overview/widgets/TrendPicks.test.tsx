@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { DropdownMenu, DropdownMenuContent } from '@/components/ui';
 import { MenuKindContext } from '@/components/ui/rowActionsContext';
-import { TrendHubsMenuGroup, TrendItemsDialog } from './TrendPicks';
+import { TrendHubsSub, TrendItemsDialog } from './TrendPicks';
 import type { Widget } from './layout';
 
 const setTrendItems = vi.fn();
@@ -218,20 +218,22 @@ describe('TrendItemsDialog', () => {
   });
 });
 
-describe('TrendHubsMenuGroup', () => {
-  const open = (w = widget()) =>
+describe('TrendHubsSub', () => {
+  const open = async (w = widget()) => {
     render(
       <DropdownMenu open>
         <DropdownMenuContent>
           <MenuKindContext.Provider value="dropdown">
-            <TrendHubsMenuGroup widget={w} />
+            <TrendHubsSub widget={w} />
           </MenuKindContext.Provider>
         </DropdownMenuContent>
       </DropdownMenu>
     );
+    await userEvent.click(screen.getByRole('menuitem', { name: /^Trade hubs: / }));
+  };
 
-  it('ticks the pilot hub by default and cannot untick the last hub', () => {
-    open();
+  it('ticks the pilot hub by default and cannot untick the last hub', async () => {
+    await open();
     expect(screen.getByRole('menuitemcheckbox', { name: 'Jita' })).toBeChecked();
     expect(screen.getByRole('menuitemcheckbox', { name: 'Jita' })).toHaveAttribute(
       'aria-disabled',
@@ -241,20 +243,20 @@ describe('TrendHubsMenuGroup', () => {
 
   it('adds a hub', async () => {
     const user = userEvent.setup();
-    open();
+    await open();
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Amarr' }));
     await waitFor(() => expect(setTrendHubs).toHaveBeenCalledWith('a', ['jita', 'amarr']));
   });
 
   it('stores nothing when the pick is back to the pilot hub alone', async () => {
     const user = userEvent.setup();
-    open(widget({ trendHubs: ['jita', 'amarr'] }));
+    await open(widget({ trendHubs: ['jita', 'amarr'] }));
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Amarr' }));
     await waitFor(() => expect(setTrendHubs).toHaveBeenCalledWith('a', []));
   });
 
-  it('offers no fourth hub', () => {
-    open(widget({ trendHubs: ['jita', 'amarr', 'rens'] }));
+  it('offers no fourth hub', async () => {
+    await open(widget({ trendHubs: ['jita', 'amarr', 'rens'] }));
     expect(screen.getByRole('menuitemcheckbox', { name: 'Dodixie' })).toHaveAttribute(
       'aria-disabled',
       'true'

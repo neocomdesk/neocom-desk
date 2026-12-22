@@ -8411,7 +8411,6 @@
         "trading": "Торговля",
         "both": "Оба источника"
       },
-      "factionCurrent": "Фракция: {{faction}}",
       "factionChoice": {
         "all": "Все",
         "amarr": "Amarr",
@@ -8447,7 +8446,9 @@
       "columnsBudget_one": "При этом размере показаны первые отмеченные: {{count}}",
       "columnsBudget_few": "При этом размере показаны первые отмеченные: {{count}}",
       "columnsBudget_many": "При этом размере показаны первые отмеченные: {{count}}",
-      "columnsBudget_other": "При этом размере показаны первые отмеченные: {{count}}"
+      "columnsBudget_other": "При этом размере показаны первые отмеченные: {{count}}",
+      "current": "{{label}}: {{value}}",
+      "faction": "Фракция"
     }
   },
   "widgetCharts": {
