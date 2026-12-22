@@ -12,36 +12,36 @@ export const SWATCHES = [
 export type Swatch = (typeof SWATCHES)[number];
 
 export const SWATCH_TEXT_CLASS: Record<Swatch, string> = {
-  blue: 'text-kind-calendar-event',
-  violet: 'text-kind-mercenary-den',
-  pink: 'text-kind-contract-expiry',
-  orange: 'text-kind-industry-job',
-  gold: 'text-kind-structure-fuel',
-  lime: 'text-kind-order-expiry',
-  green: 'text-kind-structure-timer',
-  teal: 'text-kind-planet-extraction',
+  blue: 'text-swatch-blue',
+  violet: 'text-swatch-violet',
+  pink: 'text-swatch-pink',
+  orange: 'text-swatch-orange',
+  gold: 'text-swatch-gold',
+  lime: 'text-swatch-lime',
+  green: 'text-swatch-green',
+  teal: 'text-swatch-teal',
 };
 
 export const SWATCH_BG_CLASS: Record<Swatch, string> = {
-  blue: 'bg-kind-calendar-event',
-  violet: 'bg-kind-mercenary-den',
-  pink: 'bg-kind-contract-expiry',
-  orange: 'bg-kind-industry-job',
-  gold: 'bg-kind-structure-fuel',
-  lime: 'bg-kind-order-expiry',
-  green: 'bg-kind-structure-timer',
-  teal: 'bg-kind-planet-extraction',
+  blue: 'bg-swatch-blue',
+  violet: 'bg-swatch-violet',
+  pink: 'bg-swatch-pink',
+  orange: 'bg-swatch-orange',
+  gold: 'bg-swatch-gold',
+  lime: 'bg-swatch-lime',
+  green: 'bg-swatch-green',
+  teal: 'bg-swatch-teal',
 };
 
 export const SWATCH_HEX: Record<Swatch, string> = {
-  blue: '#7e9cfd',
-  violet: '#c88be9',
-  pink: '#f2879f',
-  orange: '#e59a55',
-  gold: '#b8a858',
-  lime: '#c9d96a',
-  green: '#88b078',
-  teal: '#6fdecd',
+  blue: '#709cff',
+  violet: '#db82ff',
+  pink: '#ff7c9f',
+  orange: '#ff9531',
+  gold: '#c0a935',
+  lime: '#c7de3d',
+  green: '#7cb664',
+  teal: '#48e9d1',
 };
 
 export function parseSwatch(raw: unknown): Swatch | null {
