@@ -399,8 +399,8 @@ for (const size of ['S', 'M'] as const) {
 
     await trigger.click();
     const menu = page.getByRole('menu');
-    await expect(menu.getByText('View', { exact: true })).toBeVisible();
-    await expect(menu.getByText('Characters', { exact: true })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: /^View: / })).toBeVisible();
+    await expect(menu.getByRole('menuitem', { name: /^Characters: / })).toBeVisible();
   });
 }
 

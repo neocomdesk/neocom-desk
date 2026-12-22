@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { test, expect } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
 import { SCOPES } from './support/fixtureData';
@@ -209,7 +209,7 @@ test.describe('PI Colonies — alt group data age (issue #2291)', () => {
     );
   }
 
-  test('badges the alt header with its cache age, on one line with a 37-character name at 1024px', async ({
+  test('badges the alt header with its cache age, clear of a 37-character name at 1024px', async ({
     page,
   }) => {
     await page.setViewportSize(LAPTOP);
@@ -228,14 +228,27 @@ test.describe('PI Colonies — alt group data age (issue #2291)', () => {
     await expect(badge).toBeVisible();
     await expect(badge).toHaveAttribute('datetime', new Date(listFetchedAt).toISOString());
 
+    const name = header.getByText(LONG_NAME, { exact: true });
+    const action = header.getByRole('button');
     const midline = (box: { y: number; height: number }) => box.y + box.height / 2;
-    const offsetFromName = async (target: Locator) => {
-      const nameBox = await header.getByText(LONG_NAME, { exact: true }).boundingBox();
-      const targetBox = await target.boundingBox();
-      return nameBox && targetBox ? Math.abs(midline(targetBox) - midline(nameBox)) : Infinity;
-    };
-    await expect.poll(() => offsetFromName(badge)).toBeLessThan(4);
-    await expect.poll(() => offsetFromName(header.getByRole('button'))).toBeLessThan(4);
+    await expect
+      .poll(async () => {
+        const [badgeBox, actionBox] = [await badge.boundingBox(), await action.boundingBox()];
+        return badgeBox && actionBox ? Math.abs(midline(badgeBox) - midline(actionBox)) : Infinity;
+      })
+      .toBeLessThan(4);
+    for (const target of [badge, action]) {
+      await expect
+        .poll(async () => {
+          const [nameBox, box] = [await name.boundingBox(), await target.boundingBox()];
+          return (
+            !!nameBox &&
+            !!box &&
+            (box.x >= nameBox.x + nameBox.width || box.y >= nameBox.y + nameBox.height)
+          );
+        })
+        .toBe(true);
+    }
     await expectNoPageOverflow(page);
   });
 });
