@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useTranslation } from 'react-i18next';
 import type { SkillPlanRecord } from '@/db';
 import { PlanHeader } from '../PlanHeader';
@@ -42,7 +43,7 @@ export function PlanEditorHeader({
       projectedFinish={planFinish}
       badge={headerBadge}
       nextMilestone={nextMilestone}
-      progress={headerProgress}
+      progress={plan.characterId === VISITOR_OWNER_ID ? undefined : headerProgress}
       whatIf={
         currentLensTotalSeconds !== null && !error
           ? {
