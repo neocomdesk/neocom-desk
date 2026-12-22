@@ -3699,7 +3699,7 @@
       "title": "Nuevo plan certificado",
       "pickLabel": "Planes certificados",
       "intro": "Estos son los planes de carrera de CCP, de Planes de habilidades › Planes certificados en el juego. El nuevo plan conserva el orden y los hitos de CCP, menos los niveles que ya has entrenado.",
-      "introVisitor": "Estos son los planes de carrera de CCP, de Planes de habilidades › Planes certificados en el juego. El plan nuevo conserva el orden, los hitos y todos los niveles de CCP.",
+      "introVisitor": "Estos son los planes de carrera de CCP, de Planes de habilidades › Planes certificados en el juego. El nuevo plan conserva el orden, los hitos y todos los niveles de CCP.",
       "careerPaths": "Camino profesional",
       "career": {
         "4": "Explorador",

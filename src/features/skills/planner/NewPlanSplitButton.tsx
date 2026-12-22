@@ -54,6 +54,7 @@ export function NewPlanSplitButton({
   );
   const [importOpen, setImportOpen] = useState(false);
   const copyingFromCommunity = useRef(false);
+  const creatingCertified = useRef(false);
   const queueEmptyId = useId();
   const visitor = activeCharacterId === VISITOR_OWNER_ID;
 
@@ -80,6 +81,8 @@ export function NewPlanSplitButton({
     skillNameFor: (skillTypeID: number) => string,
     trained: TrainedLevels | null
   ) {
+    if (creatingCertified.current) return;
+    creatingCertified.current = true;
     const plan = certifiedPlanRecord(
       activeCharacterId,
       certified,
@@ -87,7 +90,11 @@ export function NewPlanSplitButton({
       remapInfo?.available ?? 0,
       trained
     );
-    await db.skillPlans.add(plan);
+    try {
+      await db.skillPlans.add(plan);
+    } finally {
+      creatingCertified.current = false;
+    }
     syncAfterEdit();
     setCertifiedOpen(false);
     navigate(`/skills/plans/${plan.id}`);
@@ -100,6 +107,7 @@ export function NewPlanSplitButton({
     };
     await db.skillPlans.add(plan);
     syncAfterEdit();
+    setImportOpen(false);
     navigate(`/skills/plans/${plan.id}`);
   }
 
@@ -181,7 +189,7 @@ export function NewPlanSplitButton({
       {visitor && importOpen && (
         <ImportPlanDialog
           characterId={activeCharacterId}
-          onImport={(entries) => void handleCreateFromImport(entries)}
+          onImport={handleCreateFromImport}
           onClose={() => setImportOpen(false)}
         />
       )}

@@ -3558,7 +3558,7 @@
       "title": "Neuer zertifizierter Plan",
       "pickLabel": "Zertifizierte Pläne",
       "intro": "Das sind die Karrierepläne von CCP, aus Skillpläne › Zertifizierte Pläne im Spiel. Der neue Plan behält die Reihenfolge und Meilensteine von CCP, abzüglich der Stufen, die Sie bereits trainiert haben.",
-      "introVisitor": "Das sind die Karrierepläne von CCP, im Spiel unter Fertigkeitspläne › Zertifizierte Pläne. Der neue Plan übernimmt Reihenfolge, Meilensteine und alle Stufen von CCP.",
+      "introVisitor": "Das sind die Karrierepläne von CCP, aus Skillpläne › Zertifizierte Pläne im Spiel. Der neue Plan behält die Reihenfolge, die Meilensteine und alle Stufen von CCP.",
       "careerPaths": "Karrierepfad",
       "career": {
         "4": "Entdecker",

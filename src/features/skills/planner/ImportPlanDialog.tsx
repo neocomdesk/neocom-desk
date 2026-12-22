@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PlanEntry } from '@/engine/types';
 import { ImportClipboardDialog } from './ImportClipboardDialog';
-import { appendImport } from './skillPlanEdit';
+import { appendImportedEntries } from './reorder';
 import { usePlanEditorData } from './usePlanEditorData';
 
 export function ImportPlanDialog({
@@ -11,20 +11,26 @@ export function ImportPlanDialog({
   onClose,
 }: {
   characterId: number;
-  onImport: (entries: PlanEntry[]) => void;
+  onImport: (entries: PlanEntry[]) => Promise<void>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { catalog, trainedSkills } = usePlanEditorData(characterId);
   const applied = useRef(false);
+  const closed = useRef(false);
   return (
     <ImportClipboardDialog
       onApply={(entries) => {
-        if (applied.current) return;
+        if (applied.current || closed.current) return;
         applied.current = true;
-        onImport(appendImport({ entries: [] }, entries).entries ?? []);
+        void onImport(appendImportedEntries([], entries)).catch(() => {
+          applied.current = false;
+        });
       }}
-      onClose={onClose}
+      onClose={() => {
+        closed.current = true;
+        onClose();
+      }}
       nameFor={(typeID) =>
         catalog?.engineSkills.get(typeID)?.name ?? t('common.unknownType', { id: typeID })
       }

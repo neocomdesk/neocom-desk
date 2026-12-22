@@ -8,7 +8,7 @@ const OUT = process.env.VIDEO_OUT ?? 'test-results/t7701-shots';
 mkdirSync(OUT, { recursive: true });
 
 const LANGUAGES = ['en', 'de', 'es', 'fr', 'ja', 'ko', 'ru', 'zh'];
-const STATES = ['menu', 'empty', 'filled', 'error', 'certified'];
+const STATES = ['menu', 'empty', 'filled', 'error', 'editor', 'certified'];
 const SIZES = [
   { width: 390, height: 844, langs: LANGUAGES },
   { width: 1440, height: 900, langs: LANGUAGES },
@@ -52,7 +52,10 @@ for (const { width, height, langs } of SIZES) {
         await run();
         await dialog.locator('li').first().waitFor();
         await shot(page, `error-${lang}-${width}`);
-        await page.reload();
+        await dialog.getByRole('button', { name: plans.importApply, exact: true }).click();
+        await dialog.waitFor({ state: 'hidden' });
+        await shot(page, `editor-${lang}-${width}`);
+        await page.goto('./skills/plans');
         await openMenu();
         await page.getByRole('menuitem', { name: plans.fromCertifiedItem }).click();
         await dialog.getByRole('radio').first().check();
