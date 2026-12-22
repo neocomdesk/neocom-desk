@@ -624,4 +624,21 @@ describe('AlertsPanel', () => {
     expect(screen.getByRole('heading', { name: 'Today' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mark all done' })).not.toBeInTheDocument();
   });
+
+  it('groups repeats on the Done tab and splits an opened group by character', async () => {
+    const done = { ...MAIL, dismissedAt: Date.now() };
+    await db.notificationFeed.bulkPut([
+      done,
+      { ...done, id: 'mail-b', characterId: 92 },
+      { ...done, id: 'mail-c' },
+    ]);
+    renderPanel();
+
+    await userEvent.click(await screen.findByRole('tab', { name: 'Done' }));
+    const group = await screen.findByRole('button', { name: /New mail.*3/ });
+    expect(screen.queryByRole('link', { name: /New Mail body/ })).not.toBeInTheDocument();
+    await userEvent.click(group);
+    expect(screen.getAllByRole('link', { name: /New Mail body/ })).toHaveLength(3);
+    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(2);
+  });
 });

@@ -123,6 +123,33 @@ function feed() {
       { dismissedAt: now - 0.5 * HOUR }
     ),
     row(
+      'dj1',
+      ARDEN.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${ARDEN.name}: Rifter manufacturing is ready to deliver.`,
+      5,
+      { dismissedAt: now - 0.2 * HOUR }
+    ),
+    row(
+      'dj2',
+      ARDEN.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${ARDEN.name}: Drake manufacturing is ready to deliver.`,
+      6,
+      { dismissedAt: now - 0.2 * HOUR }
+    ),
+    row(
+      'dj3',
+      MIRA.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${MIRA.name}: Vexor manufacturing is ready to deliver.`,
+      7,
+      { dismissedAt: now - 0.2 * HOUR }
+    ),
+    row(
       'd2',
       MIRA.id,
       'walletBalanceChanged',
@@ -160,6 +187,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     await shoot(page, `${size}-snooze-menu`);
     await page.keyboard.press('Escape');
     await panel.getByRole('tab', { name: 'Done' }).click();
+    await panel.getByRole('button', { name: /Industry job complete.*3/ }).click();
     await shoot(page, `${size}-done`);
 
     await setSetting(page, 'notifications.testPushSupported', true);

@@ -17,6 +17,8 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.notifications.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.location.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.mail.label`,
+    `${NOTIFICATIONS}.masterSwitchLabel`,
+    `${NOTIFICATIONS}.browserChannelLabel`,
     `${NOTIFICATIONS}.feedChannelLabel`,
     `${NOTIFICATIONS}.dismissOnViewLabel`,
     `${NOTIFICATIONS}.topicsLabel`,

@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Eyebrow, IconButton, textActionClassName } from '@/components/ui';
+import { IconButton, textActionClassName } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { type NotificationFeedRecord } from '@/db';
 import { formatAge } from '@/lib/age';
+import { CharacterBand } from './CharacterBand';
 import { firesByCharacter } from './alertSections';
 import type { AlertTypeGroup } from './alertGroups';
 import { dedupeCharacterName } from './notificationBody';
@@ -74,11 +75,7 @@ export function AlertFires({
       {split.length > 1 ? (
         split.map((part) => (
           <div key={part.characterId}>
-            <Eyebrow as="h4" className="border-b border-line bg-panel-2 px-3.5 py-1.5">
-              {nameOf(part.characterId)}
-              {' · '}
-              {part.entries.length}
-            </Eyebrow>
+            <CharacterBand name={nameOf(part.characterId)} count={part.entries.length} />
             <ul aria-label={nameOf(part.characterId)}>
               {rows(part.entries.filter((fire) => onPage.has(fire)))}
             </ul>
