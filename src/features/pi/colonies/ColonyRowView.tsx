@@ -370,9 +370,11 @@ export const ColonyRowView = memo(function ColonyRowView(props: ColonyRowViewPro
       ? t('piColonies.notFilling')
       : storage.hoursToFull === null
         ? t(storage.forecast ? 'piColonies.forecast.noFill' : 'piColonies.unknown')
-        : storage.hoursToFull >= 336
-          ? t('piColonies.overTwoWeeks')
-          : hoursLabel(storage.hoursToFull);
+        : forecastNote && storage.hoursToFull <= 0
+          ? t('piColonies.forecast.fullNow')
+          : storage.hoursToFull >= 336
+            ? t('piColonies.overTwoWeeks')
+            : hoursLabel(storage.hoursToFull);
   const fillNote =
     storage.extractionStopped && !forecastFills
       ? t('piColonies.storageStopped')

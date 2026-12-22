@@ -12931,7 +12931,8 @@
       "roomExtractors_other": "{{count}} more extractors.",
       "roomFactories_one": "{{count}} more factory making {{product}}.",
       "roomFactories_other": "{{count}} more factories making {{product}}.",
-      "storageForecast": "Forecast: the launchpad is full in {{in}}, before your haul. Haul now or add a storage unit."
+      "storageForecast": "Forecast: the launchpad is full in {{in}}, before your haul. Haul now or add a storage unit.",
+      "storageForecastNow": "Forecast: the launchpad is full now. Haul now or add a storage unit."
     },
     "fixVerb": {
       "restart": "Restart",
@@ -13021,7 +13022,8 @@
       "noFill": "Not full",
       "help": "Forecast of when the launchpad or storage fills, from the colony as you last opened it, compared with your {{hours}} h haul. It holds only if nothing was moved since.",
       "factories_one": "{{count}} factory: {{product}}",
-      "factories_other": "{{count}} factories: {{product}}"
+      "factories_other": "{{count}} factories: {{product}}",
+      "storage": "Storage"
     }
   },
   "piShared": {

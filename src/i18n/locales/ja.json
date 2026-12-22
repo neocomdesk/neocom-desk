@@ -12205,7 +12205,8 @@
       "storage": "輸送の前に、{{in}}後にランチパッドが満杯になります。今すぐ輸送するか、貯蔵ユニットを追加してください。",
       "roomExtractors_other": "抽出機をあと{{count}}基。",
       "roomFactories_other": "{{product}}を作る工場をあと{{count}}基。",
-      "storageForecast": "予測：回収前に、{{in}}でローンチパッドが満杯になります。今すぐ回収するか、貯蔵庫を追加してください。"
+      "storageForecast": "予測：回収前に、{{in}}でローンチパッドが満杯になります。今すぐ回収するか、貯蔵庫を追加してください。",
+      "storageForecastNow": "予測：ローンチパッドは満杯です。今すぐ回収するか、貯蔵庫を追加してください。"
     },
     "fixVerb": {
       "restart": "再起動",
@@ -12291,7 +12292,8 @@
       "noFill": "満杯なし",
       "help": "最後にコロニーを開いた時点から、ローンチパッドまたは貯蔵庫が満杯になる時間を予測し、{{hours}}時間の回収間隔と比較します。それ以降に何も移動していない場合にのみ有効です。",
       "factories_one": "工場{{count}}基：{{product}}",
-      "factories_other": "工場{{count}}基：{{product}}"
+      "factories_other": "工場{{count}}基：{{product}}",
+      "storage": "貯蔵庫"
     }
   },
   "piShared": {

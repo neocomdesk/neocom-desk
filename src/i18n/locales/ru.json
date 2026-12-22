@@ -14380,7 +14380,8 @@
       "roomFactories_few": "Ещё {{count}} фабрики, производящие {{product}}.",
       "roomFactories_many": "Ещё {{count}} фабрик, производящих {{product}}.",
       "roomFactories_other": "Ещё {{count}} фабрики, производящие {{product}}.",
-      "storageForecast": "Прогноз: пусковая площадка заполнится через {{in}}, до вывоза. Вывезите сейчас или добавьте склад."
+      "storageForecast": "Прогноз: пусковая площадка заполнится через {{in}}, до вывоза. Вывезите сейчас или добавьте склад.",
+      "storageForecastNow": "Прогноз: пусковая площадка уже заполнена. Вывезите сейчас или добавьте склад."
     },
     "fixVerb": {
       "restart": "Перезапустить",
@@ -14480,7 +14481,8 @@
       "factories_one": "{{count}} фабрика: {{product}}",
       "factories_few": "{{count}} фабрики: {{product}}",
       "factories_many": "{{count}} фабрик: {{product}}",
-      "factories_other": "{{count}} фабрики: {{product}}"
+      "factories_other": "{{count}} фабрики: {{product}}",
+      "storage": "Склад"
     }
   },
   "piShared": {

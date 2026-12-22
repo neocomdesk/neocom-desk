@@ -12205,7 +12205,8 @@
       "storage": "发射台将在 {{in}}后装满，早于你的运输。请立即运输或增加一个仓储设施。",
       "roomExtractors_other": "再放 {{count}} 个提取器。",
       "roomFactories_other": "再放 {{count}} 个制造 {{product}} 的工厂。",
-      "storageForecast": "预测：发射台将在 {{in}} 后装满，早于您的运输时间。请立即运走或增建仓库。"
+      "storageForecast": "预测：发射台将在 {{in}} 后装满，早于您的运输时间。请立即运走或增建仓库。",
+      "storageForecastNow": "预测：发射台已装满。请立即运走或增建仓库。"
     },
     "fixVerb": {
       "restart": "重启",
@@ -12291,7 +12292,8 @@
       "noFill": "不会装满",
       "help": "根据您最后一次打开殖民地时的状态，预测发射台或仓库何时装满，并与 {{hours}} 小时的运输周期比较。仅当此后没有移动任何物品时成立。",
       "factories_one": "{{count}} 座工厂：{{product}}",
-      "factories_other": "{{count}} 座工厂：{{product}}"
+      "factories_other": "{{count}} 座工厂：{{product}}",
+      "storage": "仓库"
     }
   },
   "piShared": {

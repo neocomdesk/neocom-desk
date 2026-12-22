@@ -12930,7 +12930,8 @@
       "roomExtractors_other": "{{count}} weitere Extraktoren.",
       "roomFactories_one": "{{count}} weitere Fabrik, die {{product}} herstellt.",
       "roomFactories_other": "{{count}} weitere Fabriken, die {{product}} herstellen.",
-      "storageForecast": "Prognose: Die Startrampe ist in {{in}} voll, vor deiner Abholung. Hole jetzt ab oder baue ein Lager dazu."
+      "storageForecast": "Prognose: Die Startrampe ist in {{in}} voll, vor deiner Abholung. Hole jetzt ab oder baue ein Lager dazu.",
+      "storageForecastNow": "Prognose: Die Startrampe ist jetzt voll. Hole jetzt ab oder baue ein Lager dazu."
     },
     "fixVerb": {
       "restart": "Neustart",
@@ -13020,7 +13021,8 @@
       "noFill": "Nicht voll",
       "help": "Prognose, wann Startrampe oder Lager voll sind, ab dem Stand beim letzten Öffnen, verglichen mit deinem Abholintervall von {{hours}} h. Sie gilt nur, wenn seitdem nichts bewegt wurde.",
       "factories_one": "{{count}} Fabrik: {{product}}",
-      "factories_other": "{{count}} Fabriken: {{product}}"
+      "factories_other": "{{count}} Fabriken: {{product}}",
+      "storage": "Lager"
     }
   },
   "piShared": {

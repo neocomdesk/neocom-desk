@@ -13655,7 +13655,8 @@
       "roomFactories_one": "{{count}} fábrica más que haga {{product}}.",
       "roomFactories_many": "{{count}} fábricas más que hagan {{product}}.",
       "roomFactories_other": "{{count}} fábricas más que hagan {{product}}.",
-      "storageForecast": "Previsión: la plataforma se llena en {{in}}, antes de tu recogida. Recoge ahora o añade un almacén."
+      "storageForecast": "Previsión: la plataforma se llena en {{in}}, antes de tu recogida. Recoge ahora o añade un almacén.",
+      "storageForecastNow": "Previsión: la plataforma ya está llena. Recoge ahora o añade un almacén."
     },
     "fixVerb": {
       "restart": "Reiniciar",
@@ -13749,7 +13750,8 @@
       "noFill": "Sin llenarse",
       "help": "Previsión de cuándo se llena la plataforma o el almacén, desde la última vez que abriste la colonia, comparada con tu recogida cada {{hours}} h. Solo vale si no se ha movido nada desde entonces.",
       "factories_one": "{{count}} fábrica: {{product}}",
-      "factories_other": "{{count}} fábricas: {{product}}"
+      "factories_other": "{{count}} fábricas: {{product}}",
+      "storage": "Almacén"
     }
   },
   "piShared": {

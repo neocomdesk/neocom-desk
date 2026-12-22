@@ -12205,7 +12205,8 @@
       "storage": "수송 전에 런치패드가 {{in}} 후에 가득 차요. 지금 수송하거나 저장 장치를 추가하세요.",
       "roomExtractors_other": "추출기 {{count}}개 추가.",
       "roomFactories_other": "{{product}}을(를) 만드는 공장 {{count}}개 추가.",
-      "storageForecast": "예측: 수거 전인 {{in}} 후에 발사대가 가득 찹니다. 지금 수거하거나 저장고를 추가하세요."
+      "storageForecast": "예측: 수거 전인 {{in}} 후에 발사대가 가득 찹니다. 지금 수거하거나 저장고를 추가하세요.",
+      "storageForecastNow": "예측: 발사대가 가득 찼습니다. 지금 수거하거나 저장고를 추가하세요."
     },
     "fixVerb": {
       "restart": "재시작",
@@ -12291,7 +12292,8 @@
       "noFill": "가득 안 참",
       "help": "식민지를 마지막으로 연 상태를 기준으로 발사대나 저장고가 가득 차는 시점을 예측하고 {{hours}}시간 수거 주기와 비교합니다. 그 후 아무것도 옮기지 않았을 때만 맞습니다.",
       "factories_one": "공장 {{count}}개: {{product}}",
-      "factories_other": "공장 {{count}}개: {{product}}"
+      "factories_other": "공장 {{count}}개: {{product}}",
+      "storage": "저장고"
     }
   },
   "piShared": {

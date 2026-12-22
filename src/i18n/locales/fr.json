@@ -13655,7 +13655,8 @@
       "roomFactories_one": "{{count}} usine de plus fabriquant {{product}}.",
       "roomFactories_many": "{{count}} usines de plus fabriquant {{product}}.",
       "roomFactories_other": "{{count}} usines de plus fabriquant {{product}}.",
-      "storageForecast": "Prévision : la rampe de lancement sera pleine dans {{in}}, avant votre collecte. Collectez maintenant ou ajoutez un stockage."
+      "storageForecast": "Prévision : la rampe de lancement sera pleine dans {{in}}, avant votre collecte. Collectez maintenant ou ajoutez un stockage.",
+      "storageForecastNow": "Prévision : la rampe de lancement est pleine. Collectez maintenant ou ajoutez un stockage."
     },
     "fixVerb": {
       "restart": "Redémarrer",
@@ -13749,7 +13750,8 @@
       "noFill": "Pas plein",
       "help": "Prévision du remplissage de la rampe ou du stockage, depuis votre dernière ouverture de la colonie, comparée à votre collecte toutes les {{hours}} h. Elle ne vaut que si rien n'a été déplacé depuis.",
       "factories_one": "{{count}} usine : {{product}}",
-      "factories_other": "{{count}} usines : {{product}}"
+      "factories_other": "{{count}} usines : {{product}}",
+      "storage": "Stockage"
     }
   },
   "piShared": {
