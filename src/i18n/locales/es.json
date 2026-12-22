@@ -15913,6 +15913,12 @@
     "noOrdersInRegion": "No hay órdenes en {{regionName}}",
     "selectPromptTitle": "Selecciona un objeto",
     "selectPromptHint": "Busca o explora el árbol para ver su libro de órdenes en vivo.",
+    "recent": {
+      "title": "Vistos recientemente",
+      "clear": "Borrar recientes",
+      "showAll": "Mostrar todos",
+      "showFewer": "Mostrar menos"
+    },
     "backToFinder": "Atrás",
     "loadFailedTitle": "No se pudo cargar el catálogo del mercado",
     "loadFailedHint": "Pulsa Actualizar para reintentar.",
@@ -16037,7 +16043,7 @@
     "itemTabsLabel": "Vista del objeto",
     "sections": {
       "browser": "Mercado",
-      "openOrders": "Abiertas",
+      "openOrders": "Órdenes",
       "stock": "Existencias",
       "history": "Historial",
       "transactions": "Transacciones",

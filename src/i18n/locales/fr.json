@@ -15913,6 +15913,12 @@
     "noOrdersInRegion": "Aucun ordre dans {{regionName}}",
     "selectPromptTitle": "Sélectionnez un objet",
     "selectPromptHint": "Recherchez ou parcourez l'arborescence pour voir son carnet d'ordres en direct.",
+    "recent": {
+      "title": "Consultés récemment",
+      "clear": "Effacer les récents",
+      "showAll": "Tout afficher",
+      "showFewer": "Afficher moins"
+    },
     "backToFinder": "Retour",
     "loadFailedTitle": "Impossible de charger le catalogue du marché",
     "loadFailedHint": "Appuyez sur Actualiser pour réessayer.",
@@ -16037,7 +16043,7 @@
     "itemTabsLabel": "Vue de l'objet",
     "sections": {
       "browser": "Marché",
-      "openOrders": "Ouverts",
+      "openOrders": "Ordres",
       "stock": "Stock",
       "history": "Historique",
       "transactions": "Transactions",

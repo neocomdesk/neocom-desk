@@ -30,6 +30,7 @@ import {
 } from '@/engine/market/urlState';
 import type { MarketGroupNode, MarketTypeEntry, MarketRegionEntry } from '@/sde/marketTypes';
 import { useHydratedStore } from '@/lib/useHydratedStore';
+import { addRecentItem, useRecentMarketItems } from '@/features/market/recentItems';
 
 const BROWSER_SEARCH_KEY = 'browser.q';
 
@@ -67,6 +68,7 @@ export interface UseMarketBrowserArgs {
   types: MarketTypeEntry[] | null;
   marketRegions: MarketRegionEntry[] | null;
   groupsById: ReadonlyMap<number, MarketGroupNode>;
+  recordViews: boolean;
 }
 
 export interface MarketBrowserController {
@@ -111,6 +113,7 @@ export function useMarketBrowser({
   types,
   marketRegions,
   groupsById,
+  recordViews,
 }: UseMarketBrowserArgs): MarketBrowserController {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -182,6 +185,14 @@ export function useMarketBrowser({
   );
   const selectedTypeId = parsedParams.typeId !== null && typeIsValid ? parsedParams.typeId : null;
   const selectedItem = types?.find((ty) => ty.typeId === selectedTypeId) ?? null;
+
+  const recentHydrated = useHydratedStore(useRecentMarketItems);
+  const viewedTypeId = recordViews && recentHydrated ? (selectedItem?.typeId ?? null) : null;
+  useEffect(() => {
+    if (viewedTypeId === null) return;
+    const { value, setValue } = useRecentMarketItems.getState();
+    if (value[0] !== viewedTypeId) void setValue(addRecentItem(value, viewedTypeId));
+  }, [viewedTypeId]);
 
   const groupIdIsValid =
     parsedParams.groupId === null

@@ -14265,6 +14265,12 @@
     "noOrdersInRegion": "{{regionName}} 没有订单",
     "selectPromptTitle": "选择一个物品",
     "selectPromptHint": "搜索或浏览分类树以查看其实时订单簿。",
+    "recent": {
+      "title": "最近浏览",
+      "clear": "清除最近浏览",
+      "showAll": "全部显示",
+      "showFewer": "显示更少"
+    },
     "backToFinder": "返回",
     "loadFailedTitle": "无法加载市场目录",
     "loadFailedHint": "点击“刷新”重试。",
@@ -14383,7 +14389,7 @@
     "itemTabsLabel": "物品视图",
     "sections": {
       "browser": "市场",
-      "openOrders": "未完成",
+      "openOrders": "订单",
       "stock": "库存",
       "history": "历史",
       "transactions": "交易",

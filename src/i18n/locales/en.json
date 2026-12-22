@@ -15090,6 +15090,12 @@
     "noOrdersInRegion": "No orders in {{regionName}}",
     "selectPromptTitle": "Select an item",
     "selectPromptHint": "Search or browse the tree to see its live order book.",
+    "recent": {
+      "title": "Recently viewed",
+      "clear": "Clear recent items",
+      "showAll": "Show all",
+      "showFewer": "Show fewer"
+    },
     "backToFinder": "Back",
     "loadFailedTitle": "Couldn't load the market catalogue",
     "loadFailedHint": "Press Refresh to try again.",
@@ -15211,7 +15217,7 @@
     "itemTabsLabel": "Item view",
     "sections": {
       "browser": "Market",
-      "openOrders": "Open",
+      "openOrders": "Orders",
       "stock": "Stock",
       "history": "History",
       "transactions": "Transactions",

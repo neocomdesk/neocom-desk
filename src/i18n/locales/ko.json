@@ -14265,6 +14265,12 @@
     "noOrdersInRegion": "{{regionName}}에 주문 없음",
     "selectPromptTitle": "아이템 선택",
     "selectPromptHint": "검색하거나 트리를 둘러보면 실시간 주문장을 볼 수 있어요.",
+    "recent": {
+      "title": "최근 본 아이템",
+      "clear": "최근 항목 지우기",
+      "showAll": "모두 보기",
+      "showFewer": "줄여서 보기"
+    },
     "backToFinder": "뒤로",
     "loadFailedTitle": "시장 카탈로그를 불러오지 못했어요",
     "loadFailedHint": "새로고침을 눌러 다시 시도하세요.",
@@ -14383,7 +14389,7 @@
     "itemTabsLabel": "아이템 보기",
     "sections": {
       "browser": "시장",
-      "openOrders": "열린 주문",
+      "openOrders": "주문",
       "stock": "재고",
       "history": "내역",
       "transactions": "거래",

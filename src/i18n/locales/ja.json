@@ -14265,6 +14265,12 @@
     "noOrdersInRegion": "{{regionName}}に注文はありません",
     "selectPromptTitle": "アイテムを選択",
     "selectPromptHint": "検索するか、ツリーを参照して、リアルタイムの注文一覧を表示します。",
+    "recent": {
+      "title": "最近見たアイテム",
+      "clear": "最近の履歴を消去",
+      "showAll": "すべて表示",
+      "showFewer": "表示を減らす"
+    },
     "backToFinder": "戻る",
     "loadFailedTitle": "マーケットカタログを読み込めませんでした",
     "loadFailedHint": "「更新」を押して再試行してください。",
@@ -14383,7 +14389,7 @@
     "itemTabsLabel": "アイテムの表示",
     "sections": {
       "browser": "マーケット",
-      "openOrders": "進行中",
+      "openOrders": "注文",
       "stock": "在庫",
       "history": "履歴",
       "transactions": "取引",
