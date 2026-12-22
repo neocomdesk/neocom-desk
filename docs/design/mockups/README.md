@@ -32,6 +32,7 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 | [invention-planning](invention-planning/README.md) | Owner request (no issue yet) | Not chosen yet: a single-page Invention Plan (inputs, costs, decryptor ranked for building or selling, who invents, contract asks, Invention Runs log), a "Your Invention Plan" row in the Build Plan's Blueprint picker, a Plan column on Industry Jobs |
 | [fleet-ops](fleet-ops/README.md) | Owner request (no issue yet) | Not chosen yet: a Fleets section (ops, sign-ups, waitlist, attendance, stats, public link) and how Calendar, Ctrl+K, Show Info, Community, Payouts, SRP, alerts and Settings change |
 | [tabs-all-sections](tabs-all-sections/README.md) | #7691 | Built: All sections icon menu beside an overflowing Market or Industry tab strip on phones and touch; screenshots in `implemented/` |
+| [character-picker-search](character-picker-search/README.md) | #7728 | Built: search box in the character picker for 6+ Characters; screenshots in `implemented/` |
 | [get-the-minerals](get-the-minerals/README.md) | Owner request (no issue) | Built: Get the minerals dialog (own ore, then buy the rest); screenshots in `implemented/` |
 | [materials-layouts](materials-layouts/README.md) | Owner request (no issue) | Built: Sections, Tree and Run order views of the Build Plan Materials panel, with a Custom Build Strategy marker for hand picks; screenshots in `implemented/` |
 
