@@ -5,7 +5,8 @@ import type { OwnedRow } from '@/engine/market/appraisalOwned';
 import { ownedScopeLabel, type OwnedSystem, type SystemPick } from './ownedScope';
 import { useFitShoppingList } from './useFitShoppingList';
 
-export type BuyListState = 'ready' | 'loading' | 'stale' | 'ownedLoading' | 'ownedFailed';
+export type BuyListState =
+  'ready' | 'loading' | 'stale' | 'noAssets' | 'ownedLoading' | 'ownedFailed';
 
 interface FittingsBuyListInput {
   active: boolean;
@@ -15,6 +16,7 @@ interface FittingsBuyListInput {
   appraised: boolean;
   rows: readonly OwnedRow[];
   minusOwned: boolean;
+  assetsMissing: boolean;
   ownedRead: boolean;
   ownedFailed: boolean;
   ownedPick: SystemPick;
@@ -31,6 +33,7 @@ export function useFittingsBuyList({
   appraised,
   rows,
   minusOwned,
+  assetsMissing,
   ownedRead,
   ownedFailed,
   ownedPick,
@@ -46,15 +49,18 @@ export function useFittingsBuyList({
       ? 'loading'
       : stale
         ? 'stale'
-        : minusOwned && ownedFailed
-          ? 'ownedFailed'
-          : minusOwned && !ownedRead
-            ? 'ownedLoading'
-            : 'ready';
+        : assetsMissing
+          ? 'noAssets'
+          : minusOwned && ownedFailed
+            ? 'ownedFailed'
+            : minusOwned && !ownedRead
+              ? 'ownedLoading'
+              : 'ready';
   const estimate = useMemo(() => buyEstimate(rows), [rows]);
   const heldReason: Record<Exclude<BuyListState, 'ready'>, string> = {
     loading: t('common.loading'),
     stale: t('market.appraisal.fittings.copyHeld'),
+    noAssets: t('market.appraisal.minusOwnedGrantTitle'),
     ownedLoading: t('market.appraisal.fittings.readingAssets'),
     ownedFailed: t('market.appraisal.fittings.assetsFailed'),
   };

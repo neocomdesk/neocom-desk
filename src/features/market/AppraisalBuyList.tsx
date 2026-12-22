@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Panel, Spinner } from '@/components/ui';
 import type { BuyEstimate } from '@/engine/market/appraisalFittings';
@@ -21,6 +22,7 @@ interface AppraisalBuyListProps {
   onCopy: () => Promise<boolean>;
   onRetry: () => void;
   onFullList: () => void;
+  grantNote?: ReactNode;
 }
 
 export function AppraisalBuyList({
@@ -36,6 +38,7 @@ export function AppraisalBuyList({
   onCopy,
   onRetry,
   onFullList,
+  grantNote,
 }: AppraisalBuyListProps) {
   const { t } = useTranslation();
   const { copied, flash } = useCopyFeedback<'done' | 'failed'>(COPIED_FEEDBACK_MS);
@@ -49,6 +52,13 @@ export function AppraisalBuyList({
         <p role="status" className="text-xs text-warning">
           {t('market.appraisal.fittings.stale')}
         </p>
+      ) : state === 'noAssets' ? (
+        <div className="flex flex-col items-start gap-2">
+          {grantNote}
+          <Button size="sm" onClick={onFullList}>
+            {t('market.appraisal.fittings.fullList')}
+          </Button>
+        </div>
       ) : state === 'ownedLoading' ? (
         <Spinner label={t('market.appraisal.fittings.readingAssets')} size="sm" showLabel />
       ) : state === 'ownedFailed' ? (

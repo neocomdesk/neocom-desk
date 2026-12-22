@@ -145,7 +145,9 @@ for (const width of [390, 1024, 1280, 1440]) {
     if (width < 1024) await page.getByRole('button', { name: /Edit list/ }).click();
     const select = page.getByRole('combobox', { name: 'Load a recent list' });
     await expect(select).toBeVisible();
-    const title = page.getByRole('heading', { name: 'Paste', exact: true });
+    const title = page
+      .getByRole('heading')
+      .filter({ has: page.getByRole('combobox', { name: 'List source' }) });
     await expect(title).toHaveText('Paste');
     const clipped = await title.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(clipped, 'the card title is clipped').toBeLessThanOrEqual(0);

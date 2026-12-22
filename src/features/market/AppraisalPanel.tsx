@@ -36,6 +36,7 @@ import { PastedLinesNote } from './PastedLinesNote';
 import { AppraisalPasteCard } from './AppraisalPasteCard';
 import type { AppraisalBasisControlsProps } from './AppraisalBasisControls';
 import { AppraisalFittingsCard } from './AppraisalFittingsCard';
+import { GrantNote } from '@/app/GrantNote';
 import { AppraisalBuyList } from './AppraisalBuyList';
 import { useFittingsBuyList } from './useFittingsBuyList';
 import { AppraisalSourceSelect, type AppraisalSource } from './AppraisalSourceSelect';
@@ -266,6 +267,7 @@ export function AppraisalPanel({
     appraised: result !== null,
     rows: tableRows,
     minusOwned,
+    assetsMissing: ownedPref.enabled === true && lacksAssets && characterId !== null,
     ownedRead: owned !== null,
     ownedFailed,
     ownedPick,
@@ -487,6 +489,15 @@ export function AppraisalPanel({
             onCopy={() => handleCopy('multibuy')}
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
+            grantNote={
+              characterId !== null && (
+                <GrantNote
+                  characterId={characterId}
+                  endpoints={ASSETS_ENDPOINTS}
+                  title={t('market.appraisal.minusOwnedGrantTitle')}
+                />
+              )
+            }
           />
         )}
         {summaryReady && result !== null && totals !== undefined && (
@@ -622,7 +633,7 @@ export function AppraisalPanel({
                 {demandFailed && visibleColumns.includes('soldPerDay') && (
                   <SoldPerDayFailedNote onRetry={retryDemand} />
                 )}
-                <TableScroll className="min-w-0">
+                <TableScroll className="relative min-w-0">
                   <DataTable
                     {...tableExport.tableProps}
                     columns={columns}

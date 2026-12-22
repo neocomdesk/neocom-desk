@@ -48,10 +48,7 @@ export function useFitShoppingList(characterId: number | null): FitShoppingList 
   const hydrated = useHydratedStore(useAppraisalFitPicks);
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   const picks = (characterId !== null && stored[characterId]) || NO_PICKS;
-  const ready =
-    hydrated &&
-    records !== undefined &&
-    records.every((record) => record.characterId === characterId);
+  const ready = hydrated && records !== undefined;
 
   const byId = new Map(records?.map((record) => [record.id, record]));
   const rows: FitPickRow[] = picks.map((pick) => {

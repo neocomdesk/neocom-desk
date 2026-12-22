@@ -256,6 +256,44 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
   });
 
+  it('asks for the full list explicitly when assets cannot be read', async () => {
+    await db.tokens.clear();
+    await seedGrant(1, []);
+    useAppraisalOwnedPref.setState({
+      value: { ...DEFAULT_APPRAISAL_OWNED_PREF, enabled: true },
+      hydrated: true,
+    });
+    renderPanel();
+    const list = await toBuy();
+    expect(await list.findByRole('button', { name: 'Show the full list' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+  });
+
+  it('adds a hull on each repeated pick and leaves out a row at zero', async () => {
+    const value = renderPanel({ result: null, submitted: '' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Add Fit a' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Fit a' }));
+    expect(screen.getByRole('textbox', { name: 'Hulls of Fit a' })).toHaveValue('4');
+    const other = screen.getByRole('textbox', { name: 'Hulls of Fit b' });
+    await userEvent.clear(other);
+    await userEvent.type(other, '0');
+    const appraise = screen.getByRole('button', { name: 'Appraise' });
+    await waitFor(() => expect(appraise).not.toHaveAttribute('aria-disabled'));
+    await userEvent.click(appraise);
+    const sent = vi.mocked(value.appraiseText).mock.calls[0]![0];
+    expect(sent).toContain('Damage Control II\t12');
+    expect(useAppraisalFitPicks.getState().value['1']?.[1]?.count).toBe(0);
+  });
+
+  it('holds the copy once a picked Fitting is edited in the library', async () => {
+    renderPanel();
+    await (await toBuy()).findByText('1,200 ISK');
+    const encoded = await encodeFittingShare(fittingToShareInput(fit(621, 1)));
+    if (!encoded.ok) throw new Error(encoded.reason);
+    await db.fittings.update('a', { code: encoded.payload });
+    expect(await screen.findByText(/Appraise again\./)).toBeInTheDocument();
+  });
+
   it('refuses to appraise a negative count or a deleted Fitting', async () => {
     renderPanel({ result: null, submitted: '' });
     const count = await screen.findByRole('textbox', { name: 'Hulls of Fit a' });

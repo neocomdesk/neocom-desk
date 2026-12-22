@@ -184,3 +184,22 @@ describe('Market Appraisal tab navigation', () => {
     expect(screen.queryByLabelText(/Items from inventory/)).not.toBeInTheDocument();
   });
 });
+
+describe('Appraisal list source (issue #4550)', () => {
+  async function pickSource(user: ReturnType<typeof userEvent.setup>, name: string) {
+    await user.click(screen.getByRole('combobox', { name: 'List source' }));
+    await user.click(await screen.findByRole('option', { name }));
+  }
+
+  it('keeps the pasted draft while From my Fittings is open', async () => {
+    const user = userEvent.setup({ delay: null });
+    renderAt('/market/appraisal');
+    await user.type(await screen.findByLabelText(/Items from inventory/), 'Tritanium 5');
+
+    await pickSource(user, 'From my Fittings');
+    expect(screen.queryByLabelText(/Items from inventory/)).not.toBeInTheDocument();
+    await pickSource(user, 'Paste');
+
+    expect(screen.getByLabelText(/Items from inventory/)).toHaveValue('Tritanium 5');
+  });
+});
