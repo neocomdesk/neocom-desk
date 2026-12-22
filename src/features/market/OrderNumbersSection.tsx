@@ -13,12 +13,14 @@ export function OrderNumbersSection({
   row,
   deep,
   sell,
+  reachedDays,
   expanded,
   onToggle,
 }: {
   row: OpenOrderRow;
   deep: RegionCompetition | null;
   sell: ReturnType<typeof computeSellThrough>;
+  reachedDays: number | null;
   expanded: boolean;
   onToggle: () => void;
 }) {
@@ -48,6 +50,12 @@ export function OrderNumbersSection({
       : sellValue;
 
   const sellsOutLabel = t(row.isBuyOrder ? 'market.orders.fillsIn' : 'market.orders.sellsOutIn');
+  const reachedLine =
+    reachedDays === null
+      ? null
+      : t(row.isBuyOrder ? 'market.orders.reachedBuy' : 'market.orders.reachedSell', {
+          days: reachedDays,
+        });
 
   return (
     <section>
@@ -150,6 +158,17 @@ export function OrderNumbersSection({
               )}
             </Field>
           </Fields>
+          {reachedLine !== null && (
+            <p className="mt-2 text-xs">
+              <span className="tabular-nums">{reachedLine}</span>{' '}
+              <InfoTooltip
+                label={t('common.aboutLabel', { label: reachedLine })}
+                content={t(
+                  row.isBuyOrder ? 'market.orders.reachedBuyHelp' : 'market.orders.reachedSellHelp'
+                )}
+              />
+            </p>
+          )}
         </div>
       </Disclosure>
     </section>
