@@ -13459,6 +13459,24 @@
     "openMap": "Trouver une planète sur la Carte"
   },
   "piColonies": {
+    "supply": {
+      "title": "Ravitaillement des usines",
+      "window": "Ravitailler pour",
+      "windowHint": "Durée que doit couvrir le chargement. Reprend votre réglage de transport, sans l'enregistrer.",
+      "copy": "Copier en Multibuy",
+      "fullRate": "Plein régime des usines sur toute la durée. Le stock n'est pas déduit. Ce que la colonie extrait ou produit est exclu.",
+      "snapshot": "Relevé le plus ancien : il y a {{age}}.",
+      "missing": "Pas de détails pour ces colonies. Décochez-en une pour copier sans elle.",
+      "unread": "Non comptés (non chargés ou sans accès) : {{names}}",
+      "byPlanet": "Par personnage et planète",
+      "units": "{{units}} unités",
+      "volumeIncomplete": "{{volume}} + inconnu",
+      "volumeUnknown": "Volume inconnu",
+      "stored": "{{units}} en stock au relevé",
+      "colonies_one": "{{count}} colonie",
+      "colonies_many": "{{count}} colonies",
+      "colonies_other": "{{count}} colonies"
+    },
     "status": {
       "stopped": "Arrêtée",
       "expiring": "Expire bientôt",

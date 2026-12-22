@@ -31,6 +31,7 @@ import { statusFilterView, type CheckStatus, type ColonyCheckRow } from './colon
 import { ColonyListHeader, ColonyRowView } from './ColonyRowView';
 import { PlanetImage } from '../PlanetImage';
 import { TodayPanel } from './TodayPanel';
+import { SupplyRunPanel, type SupplyColony } from './SupplyRunPanel';
 import { ExtractorAlertOffer } from './ExtractorAlertOffer';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
@@ -312,6 +313,28 @@ export function ColoniesTab({
 
   if (loading && !data) return null;
 
+  const supplyColonies: SupplyColony[] = [
+    ...ownRows.map((row) => {
+      const cached = details.get(row.planetId)?.cached;
+      return {
+        key: row.key,
+        characterName: activeCharacterName,
+        planetName: nameOf(row),
+        detail: cached?.data ?? null,
+        fetchedAt: cached?.fetchedAt ?? null,
+      };
+    }),
+    ...(includeAlts ? altGroups : []).flatMap((group) =>
+      group.colonies.map(({ row, detail }) => ({
+        key: row.key,
+        characterName: group.characterName,
+        planetName: nameOf(row),
+        detail,
+        fetchedAt: group.fetchedAt,
+      }))
+    ),
+  ];
+
   return (
     <>
       {!!error && (
@@ -359,6 +382,16 @@ export function ColoniesTab({
               planHref={PLAN_HREF}
             />
           ) : null}
+
+          <SupplyRunPanel
+            colonies={supplyColonies}
+            pi={pi}
+            nowMs={nowMs}
+            haulDays={cadence.haulDays}
+            unread={
+              showAltColonies ? [...roster.notLoaded, ...roster.skipped].map((c) => c.name) : []
+            }
+          />
 
           <AssumedCustomsNote
             names={assumedCustomsNames(advice?.colonies ?? [], (id) => t('pi.planetLabel', { id }))}

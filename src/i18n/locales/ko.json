@@ -12049,6 +12049,22 @@
     "openMap": "지도에서 행성 찾기"
   },
   "piColonies": {
+    "supply": {
+      "title": "공장 보급 운송",
+      "window": "보급 기간",
+      "windowHint": "이 화물로 버틸 기간입니다. 수거 설정에서 시작하며 저장되지 않습니다.",
+      "copy": "Multibuy 복사",
+      "fullRate": "전체 기간을 최대 가동률로 계산합니다. 보관 재고는 빼지 않습니다. 행성에서 직접 채취하거나 생산하는 품목은 제외합니다.",
+      "snapshot": "가장 오래된 조회: {{age}} 전.",
+      "missing": "다음 식민지는 상세 정보가 없습니다. 체크를 해제하면 제외하고 복사합니다.",
+      "unread": "미포함(미로드 또는 권한 없음): {{names}}",
+      "byPlanet": "캐릭터 및 행성별",
+      "units": "{{units}}개",
+      "volumeIncomplete": "{{volume}} + 알 수 없음",
+      "volumeUnknown": "부피 알 수 없음",
+      "stored": "조회 시점 재고 {{units}}개",
+      "colonies_other": "식민지 {{count}}곳"
+    },
     "status": {
       "stopped": "중지됨",
       "expiring": "곧 만료",
