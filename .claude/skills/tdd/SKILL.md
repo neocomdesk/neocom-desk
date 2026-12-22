@@ -19,11 +19,11 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Pick the seams first.** Before writing any test, write down the seams under test, then proceed; they need no confirmation from the user. You can't test everything, so choosing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-Ask: "What's the public interface, and which seams should we test?"
+Ask yourself: what's the public interface, and which seams should be tested?
 
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "mattpocock-skills:codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
 ## Anti-patterns
 
@@ -39,7 +39,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## This repo
 
-- Unit/integration tests run under Vitest (`npm run test:run`, or `npm test` for watch). Test files live beside the code as `*.test.ts` / `*.test.tsx` under `src/`.
+- Unit/integration tests run under Vitest. Run only the files you touch (`npx vitest run <file>`); CI runs the full suite. Test files live beside the code as `*.test.ts` / `*.test.tsx` under `src/`.
 - jsdom environment, `@testing-library/react` + `@testing-library/user-event` for component seams, `fake-indexeddb` for Dexie, `msw` for network boundaries.
 - Pure engines under `src/engine` must stay pure: no fetch/DOM/Dexie imports. Test them as plain functions.
 - Per `CLAUDE.md`, calculation/logic modules (`src/engine`, `src/auth`, industry math) are TDD-mandatory: failing test first, then code.

@@ -62,7 +62,7 @@ the baseline, then `git switch -`.
    you touched (`npx vitest run <file>`, plus `npm run typecheck`).
 6. **Open the PR.** If the branch already has one (`gh pr list --head <branch>
 --json url,number`), just `git push` and run `gh pr merge --merge --auto`
-   instead of the script. Otherwise write the body to a scratch file: what changed and why,
+   instead of the script (never for a visible-UI change: that PR waits for review). Otherwise write the body to a scratch file: what changed and why,
    `Closes #<n>` when there is one, and a **Review notes** section for the
    unaddressed judgement calls and suggestions. Then:
    `node scripts/next-ticket/open-pr.mjs "<type>: <summary>" <body-file>`

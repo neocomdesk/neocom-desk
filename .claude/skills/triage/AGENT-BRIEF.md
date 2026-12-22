@@ -54,7 +54,7 @@ What should happen after the work is complete. Be specific about edge cases and 
 
 - [ ] Specific, testable criterion 1
 - [ ] Specific, testable criterion 2
-- [ ] `npm run format:check && npm run lint && npm run typecheck && npm run test:run && npm run build` pass
+- [ ] `npm run typecheck` and the touched test files (`npx vitest run <file>`) pass locally; CI is green
 
 **Out of scope:**
 

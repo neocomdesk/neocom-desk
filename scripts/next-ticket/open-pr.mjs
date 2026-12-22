@@ -40,13 +40,6 @@ if (hold) {
   process.exit(0);
 }
 
-const autoMerge = tryRun('gh', [
-  'pr',
-  'merge',
-  String(number),
-  '--merge',
-  '--auto',
-  '--delete-branch',
-]);
+const autoMerge = tryRun('gh', ['pr', 'merge', String(number), '--merge', '--auto']);
 
 printResult({ status: 'open', number, url, autoMergeArmed: autoMerge.ok });

@@ -207,8 +207,8 @@ anyway.
 whose meaning contradicts another's, a link to the wrong place). Every issue
 carries one category role and one state role (`docs/agents/triage-labels.md`).
 
-`ready-for-agent` means `/next-ticket` builds it and squash-merges it with no
-human in between. The acceptance criteria are what keeps that safe.
+`ready-for-agent` means `/next-ticket` builds it and merges it into `develop` (merge commit; visible UI is held for review) with no
+other human step. The acceptance criteria are what keeps that safe.
 
 Ship only survivors, in the shape the review left them. Never backfill to hit a
 count.
