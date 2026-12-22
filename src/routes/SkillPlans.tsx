@@ -50,7 +50,8 @@ export function SkillPlans() {
   if (!hydrated || (activeCharacterId === null && characterCount === undefined)) {
     return <Spinner block="page" label={t('common.loading')} />;
   }
-  if (activeCharacterId !== null) return <CharacterSkillPlans />;
+  if (activeCharacterId !== null)
+    return <CharacterSkillPlans activeCharacterId={activeCharacterId} />;
   if (characterCount === 0) return <VisitorSkillPlans />;
   return <Navigate to="/characters" replace />;
 }
@@ -86,10 +87,8 @@ function VisitorSkillPlans() {
   );
 }
 
-function CharacterSkillPlans() {
+function CharacterSkillPlans({ activeCharacterId }: { activeCharacterId: number }) {
   const { t } = useTranslation();
-  const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
-  const hydrated = useActiveCharacter((state) => state.hydrated);
   const {
     catalog,
     attributesResult,
@@ -105,10 +104,7 @@ function CharacterSkillPlans() {
     fromCache,
   } = usePlanEditorData(activeCharacterId);
   const accelerator = useLiveQuery(
-    () =>
-      activeCharacterId === null
-        ? undefined
-        : db.characterAccelerators.get(acceleratorId(activeCharacterId)),
+    () => db.characterAccelerators.get(acceleratorId(activeCharacterId)),
     [activeCharacterId]
   );
   const scheduleInputs = useMemo(
@@ -136,7 +132,7 @@ function CharacterSkillPlans() {
       accelerator,
     ]
   );
-  const queueResult = useSkillQueue(activeCharacterId ?? 0);
+  const queueResult = useSkillQueue(activeCharacterId);
   const nowMs = useTicker(TICK_MS);
   const timeZone = useTimeZone();
   const isDesktop = useIsDesktop();
@@ -168,7 +164,7 @@ function CharacterSkillPlans() {
   const importedText = useRef<string | null>(null);
   const remapCount = remapInfo?.available ?? 0;
   useEffect(() => {
-    if (!hydrated || activeCharacterId === null || !importText) return;
+    if (!importText) return;
     if (importedText.current === importText) return;
     importedText.current = importText;
     const plan = newPlan(activeCharacterId, t('plans.newPlanName'), remapCount);
@@ -182,14 +178,14 @@ function CharacterSkillPlans() {
         });
       })
       .catch(() => undefined);
-  }, [hydrated, activeCharacterId, importText, remapCount, navigate, t]);
+  }, [activeCharacterId, importText, remapCount, navigate, t]);
 
   const cloneStates = useCloneStates((state) => state.value);
   useHydratedStore(useCloneStates);
   const optimizing = useRef(false);
   const [notice, setNotice] = useState<string | null>(null);
   const optimizeQueue = useCallback(async () => {
-    if (optimizing.current || activeCharacterId === null || !scheduleInputs) return;
+    if (optimizing.current || !scheduleInputs) return;
     optimizing.current = true;
     setNotice(null);
     try {
@@ -237,11 +233,6 @@ function CharacterSkillPlans() {
 
   const onOptimizeQueue = scheduleInputs && remapInfo ? () => void optimizeQueue() : undefined;
   const queueEmpty = queueResult != null && queueResult.data.length === 0;
-
-  if (!hydrated) {
-    return <Spinner block="page" label={t('common.loading')} />;
-  }
-  if (activeCharacterId === null) return <Navigate to="/characters" replace />;
 
   return (
     <div className="mx-auto max-w-page space-y-4">

@@ -69,6 +69,33 @@ async function states(page: Page, suffix: string) {
   await page.locator('main h1').waitFor();
   await page.waitForTimeout(2500);
   await snap(page, `empty-${suffix}`);
+  await page.evaluate(async () => {
+    const database = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open('neocom');
+      request.onsuccess = () => resolve(request.result);
+    });
+    await new Promise<void>((resolve) => {
+      const tx = database.transaction('skillPlans', 'readwrite');
+      tx.objectStore('skillPlans').put({
+        id: 'blank-plan',
+        characterId: -1,
+        name: 'New plan',
+        entries: [],
+        remapCount: 0,
+        updatedAt: 1,
+      });
+      tx.oncomplete = () => resolve();
+    });
+    database.close();
+  });
+  await page.goto('./skills/plans/blank-plan');
+  await page.waitForTimeout(4000);
+  await snap(page, `newplan-${suffix}`);
+  for (const tab of ['trained', 'certificates']) {
+    await page.goto(`./skills/${tab}`);
+    await page.waitForTimeout(2000);
+    await snap(page, `${tab}-${suffix}`);
+  }
   await seedPlan(page);
   await page.goto('./skills/plans/shot-plan');
   await page.waitForTimeout(5000);

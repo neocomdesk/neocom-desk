@@ -6,7 +6,6 @@ import { db } from '@/db';
 import { Button, buttonClassName, EmptyState, Spinner, Toast } from '@/components/ui';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { useVisitorMode } from '@/app/visitorMode';
 import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
 import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { SkillPlanVisitorNote } from '@/features/skills/planner/SkillPlanVisitorNote';
@@ -26,7 +25,8 @@ export function SkillPlanEditor() {
   const { t } = useTranslation();
   const { planId } = useParams<{ planId: string }>();
   const realCharacterId = useActiveCharacter((state) => state.activeCharacterId);
-  const visitor = useVisitorMode() && realCharacterId === null;
+  const characterCount = useCharacterCountOrLoading();
+  const visitor = characterCount === 0 && realCharacterId === null;
   const activeCharacterId = visitor ? VISITOR_OWNER_ID : realCharacterId;
   const hydrated = useActiveCharacter((state) => state.hydrated);
   const {
@@ -102,8 +102,6 @@ export function SkillPlanEditor() {
     },
     [loadedPlan]
   );
-
-  const characterCount = useCharacterCountOrLoading();
 
   if (!hydrated || planQuery === undefined || characterCount === undefined) {
     return <Spinner block="page" label={t('common.loading')} />;
