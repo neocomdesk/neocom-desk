@@ -114,6 +114,13 @@ test('receipt', async ({ page }) => {
     await row.click();
     await page.waitForTimeout(800);
     await page.screenshot({ path: `${OUT}/00-receipt-open-${name}.png`, scale: 'css' });
+    await row.click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /Material cost/ })
+      .click();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${OUT}/00-receipt-materials-${name}.png`, scale: 'css' });
     await page.keyboard.press('Escape');
   }
 });

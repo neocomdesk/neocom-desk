@@ -247,15 +247,15 @@ describe('PlanVerdictHero: calculation breakdown', () => {
     renderHero({ openBreakdown: true });
     const rows = within(screen.getByRole('dialog')).getAllByRole('button', { expanded: false });
     expect(rows.length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Ore, ice and gas/)).toBeNull();
+    expect(screen.queryByText(/Owned units come off first/)).toBeNull();
   });
 
   it('says where material and product prices come from', async () => {
     renderHero({ openBreakdown: true });
     expect(screen.getByText('Jita Buy now prices')).toBeTruthy();
     const dialog = await open(/Material cost/);
-    expect(dialog.getByText(/Ore, ice and gas/)).toBeTruthy();
-    expect(dialog.getByText('Owned units cost 0 ISK.')).toBeTruthy();
+    expect(dialog.getByText(/Owned units come off first/)).toBeTruthy();
+    expect(dialog.queryByText('Owned units cost 0 ISK.')).toBeNull();
     await open(/Rifter sale/);
     expect(dialog.getByText('The Jita sell order price.')).toBeTruthy();
   });

@@ -122,4 +122,15 @@ describe('BreakEvenPopover: lowest listing price (issue #7744)', () => {
     await renderPopover({ forgone: 100 });
     expect(screen.getByText(/665 cost ÷ \(10 units/)).toBeInTheDocument();
   });
+
+  it('names the 100 ISK broker minimum only when the order is small enough for it', async () => {
+    await renderPopover();
+    expect(screen.getByText(/at least 100 ISK/)).toBeInTheDocument();
+  });
+
+  it('leaves the minimum out of a large order', async () => {
+    render(<BreakEvenPopover result={RESULT} breakEvenPrice={1_000_000} context={CONTEXT} />);
+    await userEvent.click(screen.getByRole('button', { name: 'About Break-even' }));
+    expect(screen.queryByText(/at least 100 ISK/)).toBeNull();
+  });
 });

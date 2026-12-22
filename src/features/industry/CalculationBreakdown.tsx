@@ -12,7 +12,7 @@ import { formatDuration } from '@/lib/duration';
 import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { formatCostIndex, formatPercent } from './format';
-import { planFeeRates } from './planFeeRates';
+import { brokerMinimumApplies, planFeeRates } from './planFeeRates';
 import { rigKindLabel } from './rigFitLabels';
 
 export interface BreakdownContext {
@@ -199,7 +199,9 @@ export function CalculationBreakdown({
                   })}
                 </p>
               )}
-              <p>{t('industry.breakdown.brokerMinimum')}</p>
+              {brokerMinimumApplies(result.revenue ?? 0, context) && (
+                <p>{t('industry.breakdown.brokerMinimum')}</p>
+              )}
             </Line>
           )}
 
@@ -228,9 +230,10 @@ export function CalculationBreakdown({
                 )}
               </p>
             )}
-            {forgone === 0 && <p>{t('industry.breakdown.pricesOwned')}</p>}
+            {forgone === 0 && result.materials.some((material) => material.ownedQuantity > 0) && (
+              <p>{t('industry.breakdown.pricesOwned')}</p>
+            )}
             {hasBuilt && <p>{t('industry.breakdown.pricesBuilt')}</p>}
-            <p>{t('industry.breakdown.pricesOre')}</p>
             {depthRows.length > 0 && (
               <div className="space-y-1.5">
                 <h3 className={eyebrowClassName}>{t('industry.breakdown.depthTitle')}</h3>
@@ -244,22 +247,24 @@ export function CalculationBreakdown({
                         avg: formatIsk(walk.avg, 2),
                       })}
                     </p>
-                    <ul className="tabular-nums">
-                      {walk.levels.map((level) => (
-                        <li key={level.price}>
-                          {t(
-                            level.units < level.listed
-                              ? 'industry.breakdown.depthLevelPartial'
-                              : 'industry.breakdown.depthLevel',
-                            {
-                              price: formatIsk(level.price, 2),
-                              units: formatCount(level.units),
-                              listed: formatCount(level.listed),
-                            }
-                          )}
-                        </li>
-                      ))}
-                    </ul>
+                    {walk.levels.length > 1 && (
+                      <ul className="tabular-nums">
+                        {walk.levels.map((level) => (
+                          <li key={level.price}>
+                            {t(
+                              level.units < level.listed
+                                ? 'industry.breakdown.depthLevelPartial'
+                                : 'industry.breakdown.depthLevel',
+                              {
+                                price: formatIsk(level.price, 2),
+                                units: formatCount(level.units),
+                                listed: formatCount(level.listed),
+                              }
+                            )}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 ))}
               </div>

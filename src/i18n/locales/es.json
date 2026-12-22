@@ -4707,7 +4707,6 @@
       "materials": "Cantidad tras ME {{me}} × precio unitario, redondeada una vez por trabajo. Primero se descuentan las unidades propias.",
       "materialsReaction": "Cantidad × precio unitario. Las reacciones no tienen ME. Primero se descuentan las unidades propias.",
       "pricesOwned": "Las unidades propias cuestan 0 ISK.",
-      "pricesOre": "Mena, hielo y gas se valoran tal cual. No se cuenta el refinado.",
       "pricesBuilt": "Los materiales fabricados cuestan sus entradas más el coste del trabajo.",
       "depthIntro": "Son una parte grande de lo que hay a la venta en {{hub}}, así que se valoran recorriendo las órdenes de venta, de la más barata en adelante.",
       "depthShort": "{{material}}: solo hay {{listed}} a la venta de {{need}} necesarias, así que el coste real es mayor.",

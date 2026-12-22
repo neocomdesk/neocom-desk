@@ -4547,7 +4547,6 @@
       "materials": "Quantity after ME {{me}} × unit price, rounded once per job. Owned units come off first.",
       "materialsReaction": "Quantity × unit price. Reactions have no ME. Owned units come off first.",
       "pricesOwned": "Owned units cost 0 ISK.",
-      "pricesOre": "Ore, ice and gas are priced as themselves. Refining isn't counted.",
       "pricesBuilt": "Built materials cost their inputs plus job cost.",
       "depthIntro": "These are a large share of what {{hub}} lists, so they're priced down the sell orders, cheapest first.",
       "depthShort": "{{material}}: only {{listed}} listed of {{need}} needed, so the real cost is higher.",

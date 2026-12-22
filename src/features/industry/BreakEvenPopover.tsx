@@ -8,7 +8,7 @@ import { formatIsk } from '@/lib/isk';
 import type { BreakdownContext } from './CalculationBreakdown';
 import { formatPercent } from './format';
 import { MinListingPrice } from './MinListingPrice';
-import { planFeeRates } from './planFeeRates';
+import { brokerMinimumApplies, planFeeRates } from './planFeeRates';
 
 export function BreakEvenPopover({
   result,
@@ -55,7 +55,9 @@ export function BreakEvenPopover({
                 {t('industry.breakdown.breakEvenSellValue', { forgone: formatIsk(forgone) })}
               </p>
             )}
-            <p className="text-text-dim">{t('industry.breakdown.brokerMinimum')}</p>
+            {brokerMinimumApplies(breakEvenPrice * context.productQuantity, context) && (
+              <p className="text-text-dim">{t('industry.breakdown.brokerMinimum')}</p>
+            )}
           </div>
         )}
         <section className="space-y-2 border-t border-line pt-3">

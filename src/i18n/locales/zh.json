@@ -4350,7 +4350,6 @@
       "materials": "ME {{me}} 后的数量 × 单价，每个任务取整一次。已拥有的单位先扣除。",
       "materialsReaction": "数量 × 单价。反应没有 ME。已拥有的单位先扣除。",
       "pricesOwned": "已拥有的单位按 0 ISK 计。",
-      "pricesOre": "矿石、冰和气云按其本身定价。不计精炼。",
       "pricesBuilt": "自行制造的材料按输入加任务成本计。",
       "depthIntro": "这些材料占{{hub}}挂单的比例较大，因此从最低价卖单起逐级定价。",
       "depthShort": "{{material}}：需要 {{need}}，仅挂单 {{listed}}，实际成本更高。",

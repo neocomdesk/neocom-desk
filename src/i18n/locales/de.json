@@ -4529,7 +4529,6 @@
       "materials": "Menge nach ME {{me}} × Stückpreis, einmal pro Job gerundet. Vorhandene Einheiten werden zuerst abgezogen.",
       "materialsReaction": "Menge × Stückpreis. Reaktionen haben keine ME. Vorhandene Einheiten werden zuerst abgezogen.",
       "pricesOwned": "Vorhandene Einheiten kosten 0 ISK.",
-      "pricesOre": "Erz, Eis und Gas werden als solche bepreist. Raffinieren zählt nicht.",
       "pricesBuilt": "Gebaute Materialien kosten ihre Einsatzstoffe plus Jobkosten.",
       "depthIntro": "Diese sind ein großer Teil des Angebots in {{hub}}, daher werden sie über die Verkaufsaufträge bepreist, günstigste zuerst.",
       "depthShort": "{{material}}: nur {{listed}} von {{need}} benötigten angeboten, die echten Kosten sind also höher.",

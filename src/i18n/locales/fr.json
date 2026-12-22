@@ -4706,7 +4706,6 @@
       "materials": "Quantité après ME {{me}} × prix unitaire, arrondie une fois par tâche. Les unités possédées sont déduites en premier.",
       "materialsReaction": "Quantité × prix unitaire. Les réactions n'ont pas de ME. Les unités possédées sont déduites en premier.",
       "pricesOwned": "Les unités possédées coûtent 0 ISK.",
-      "pricesOre": "Minerai, glace et gaz sont chiffrés tels quels. Le raffinage n'est pas compté.",
       "pricesBuilt": "Les matériaux fabriqués coûtent leurs intrants plus le coût des tâches.",
       "depthIntro": "Ils représentent une grande part de l'offre à {{hub}}, leur prix suit donc les ordres de vente, du moins cher au plus cher.",
       "depthShort": "{{material}} : seulement {{listed}} en vente sur {{need}} nécessaires, le coût réel est donc plus élevé.",
