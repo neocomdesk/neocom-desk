@@ -46,12 +46,13 @@ export interface PickedSystem {
 
 export interface CurrentSystem {
   systemId: number | null;
-  source: 'game' | 'picked' | null;
+  source: 'game' | 'picked' | 'default' | null;
 }
 
 export function effectiveCurrentSystem(
   gameSystemId: number | null,
-  picked: PickedSystem | null
+  picked: PickedSystem | null,
+  fallbackSystemId: number | null = null
 ): CurrentSystem {
   if (
     picked &&
@@ -60,6 +61,7 @@ export function effectiveCurrentSystem(
     return { systemId: picked.systemId, source: 'picked' };
   }
   if (gameSystemId !== null) return { systemId: gameSystemId, source: 'game' };
+  if (fallbackSystemId !== null) return { systemId: fallbackSystemId, source: 'default' };
   return { systemId: null, source: null };
 }
 

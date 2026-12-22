@@ -104,6 +104,7 @@ export interface ProjectionRow {
   readonly title: string;
   readonly body: string;
   readonly eveType?: string;
+  readonly digestAt?: number;
 }
 
 function inHorizon(fireAt: number, nowMs: number, horizonMs: number): boolean {

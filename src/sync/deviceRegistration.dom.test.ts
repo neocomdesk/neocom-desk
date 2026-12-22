@@ -161,6 +161,28 @@ describe('registerDeviceForWebPush', () => {
     expect(call.mock.calls[0][0].data.routeRules).toEqual(rules(50));
   });
 
+  it('sends the daily summary choice, and a change to it is never skipped', async () => {
+    vi.mocked(getToken).mockResolvedValue('fcm-token');
+    vi.spyOn(db.characters, 'toArray').mockResolvedValue([
+      { characterId: 1, name: 'A', ownerHash: 'h', addedAt: 0 },
+    ] as never);
+    vi.mocked(getValidAccessToken).mockResolvedValue('token-1');
+    call.mockResolvedValue({ data: { deviceId: 'device-1', registered: [1], rejected: [] } });
+    const summary = (nextSlot: number) => ({
+      skipIfUnchanged: true,
+      digest: {
+        nextSlot,
+        eventsByCharacter: new Map([[1, ['industryJobComplete' as const]]]),
+      },
+    });
+
+    await registerDeviceForWebPush('vapid-key', registration, new Map(), summary(1));
+    await registerDeviceForWebPush('vapid-key', registration, new Map(), summary(1));
+    await registerDeviceForWebPush('vapid-key', registration, new Map(), summary(2));
+
+    expect(call).toHaveBeenCalledTimes(2);
+  });
+
   it('includes each Character’s Projection rows from the passed-in map, keyed by characterId', async () => {
     vi.mocked(getToken).mockResolvedValue('fcm-token');
     vi.spyOn(db.characters, 'toArray').mockResolvedValue([

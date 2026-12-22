@@ -134,6 +134,14 @@ class FakeFirestore {
     };
   }
 
+  async runTransaction<T>(run: (tx: unknown) => Promise<T>): Promise<T> {
+    return run({
+      get: async (ref: { id: string; data?: unknown }) =>
+        this.snapshotOf('deviceRegistrations', ref.id),
+      update: (ref: { update: (d: Data) => Promise<void> }, data: Data) => void ref.update(data),
+    });
+  }
+
   batch() {
     const ops: (() => Promise<void>)[] = [];
     const batch = {
@@ -887,5 +895,124 @@ describe('quiet time (issue #4566)', () => {
     await dispatchDueProjections(asFirestore(db), messaging, NOW);
 
     expect(messaging.sent.map((m) => m.token)).toEqual(['token-A']);
+  });
+});
+
+describe('daily summary', () => {
+  const SLOT = NOW + 7_200_000;
+  const DONE = NOW + 3_600_000;
+  const job = (jobId: number): ProjectionRowInput => ({
+    eventId: 'industryJobComplete',
+    occurrenceKey: `${CHAR}:industryJobComplete:${jobId}`,
+    fireAt: DONE,
+    digestAt: SLOT,
+    title: 't',
+    body: 'b',
+  });
+
+  async function register(
+    db: FakeFirestore,
+    rows: ProjectionRowInput[],
+    now = NOW,
+    nextSlot = SLOT,
+    digestEvents = ['industryJobComplete']
+  ): Promise<void> {
+    await writeDeviceRegistration(asFirestore(db), {
+      deviceId: 'A',
+      fcmToken: 'token-A',
+      characterIds: [CHAR],
+      projections: [{ characterId: CHAR, rows, digestEvents }],
+      eveTypesByCharacter: {},
+      digest: { nextSlot },
+      now,
+    });
+  }
+
+  it('sends one summary at the slot and nothing on a retry', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1), job(2)]);
+    await dispatchDueProjections(asFirestore(db), messaging, DONE);
+    expect(messaging.sent).toHaveLength(0);
+
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT, undefined, { pageSize: 1 });
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT + 900_000);
+
+    expect(messaging.sent).toHaveLength(1);
+    expect(messaging.sent[0].data).toMatchObject({ digest: '1', jobs: '2', planets: '0' });
+  });
+
+  it('keeps completed rows across a refresh and restamps them on a changed hour', async () => {
+    const db = new FakeFirestore();
+    await register(db, [job(1)]);
+    await register(db, [], DONE + 1, SLOT + 3_600_000);
+    expect(db.get('projections', `A:${CHAR}:industryJobComplete:1`)).toMatchObject({
+      fireAt: SLOT + 3_600_000,
+    });
+  });
+
+  it('drops cancelled rows, and held rows on opt-out', async () => {
+    const db = new FakeFirestore();
+    await register(db, [job(1)]);
+    await register(db, []);
+    expect(db.ids('projections')).toHaveLength(0);
+
+    await register(db, [job(1)]);
+    await register(db, [], DONE + 1, SLOT, []);
+    expect(db.ids('projections')).toHaveLength(0);
+  });
+
+  it('keeps the day open when the send fails', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1)]);
+    messaging.failures.set('token-A', 'messaging/internal-error');
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT);
+    messaging.failures.clear();
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT + 900_000);
+    expect(messaging.sent).toHaveLength(1);
+  });
+
+  it('sends a later slot the same day, and never resends a claimed one', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1)]);
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT);
+
+    const later = SLOT + 3_600_000;
+    await register(db, [{ ...job(2), digestAt: later }], NOW, later);
+    await dispatchDueProjections(asFirestore(db), messaging, later);
+    expect(messaging.sent).toHaveLength(2);
+
+    await asFirestore(db)
+      .collection('projections')
+      .doc(`A:${CHAR}:industryJobComplete:2`)
+      .update({ fired: false });
+    await dispatchDueProjections(asFirestore(db), messaging, later + 900_000);
+    expect(messaging.sent).toHaveLength(2);
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(0);
+  });
+
+  it('leaves rows unfired during Quiet Time and drops a removed character', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1)]);
+    await asFirestore(db)
+      .collection('deviceRegistrations')
+      .doc('A')
+      .update({ quietHours: { start: '00:00', end: '23:59', timeZone: 'UTC' } });
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT);
+    expect(messaging.sent).toHaveLength(0);
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(1);
+
+    await writeDeviceRegistration(asFirestore(db), {
+      deviceId: 'A',
+      fcmToken: 'token-A',
+      characterIds: [2],
+      projections: [{ characterId: 2, rows: [] }],
+      eveTypesByCharacter: {},
+      now: DONE + 1,
+    });
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(0);
   });
 });

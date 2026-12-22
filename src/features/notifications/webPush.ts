@@ -1,12 +1,14 @@
+import { db } from '@/db';
 import { requestNotificationPermission, type NotificationPermissionState } from './permission';
 import { recordPushFailure, settlePushRegistration } from './pushFailure';
 import { recordSeenEveTypes } from './seenEveTypes';
-import { recordTestPushSupport } from './pushReach';
+import { recordServerSupport } from './pushReach';
 import { scheduleProjectionRebuild } from './projectionRebuildScheduler';
 import { useNotificationPreferences } from './preferencesStore';
 import { quietHoursPayload } from './quietTime';
 import { recordAlertsGrantScopes } from './alertsGrant';
 import { routeRulesForServer } from './nearbyRouteRules';
+import { planDigestUpload, saveDigestState } from './dailyDigestUpload';
 import { webPushSupport, type WebPushSupport } from '@/sync/webPushSupport';
 
 export interface EnableWebPushResult {
@@ -41,14 +43,20 @@ export async function enableWebPush(): Promise<EnableWebPushResult> {
       ]);
       const live = liveDependencies();
       const serverEventsByCharacter = await serverRegistrationsByCharacter(live);
+      const { digest } = await planDigestUpload(
+        new Map(),
+        (await db.characters.toArray()).map((character) => character.characterId)
+      );
       const result = await registerDeviceForWebPush(vapidKey, registration, new Map(), {
+        digest,
         eveTypesByCharacter: await enabledEveTypesByCharacter(live),
         serverEventsByCharacter,
         quietHours: quietHoursPayload(useNotificationPreferences.getState().value),
         routeRules: await routeRulesForServer(serverEventsByCharacter),
       });
       settlePushRegistration(result);
-      await recordTestPushSupport(result);
+      if (digest) await saveDigestState([]);
+      await recordServerSupport(result);
       await recordSeenEveTypes(result?.seenTypes);
       await recordAlertsGrantScopes(result);
       scheduleProjectionRebuild(Promise.resolve());

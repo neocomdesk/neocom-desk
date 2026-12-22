@@ -44,6 +44,7 @@ import {
   type LiveChannels,
 } from './foregroundPoller/pollCharacter';
 import { dispatchFires } from './foregroundPoller/dispatchFire';
+import { readSummarizedKeys } from './dailyDigestUpload';
 import { keepOneSharedFire } from './foregroundPoller/sharedWorldFires';
 import { loadGrantedScopes } from '@/app/grantedScopes';
 
@@ -102,6 +103,7 @@ export interface PollDependencies {
     override?: { title: string; body: string }
   ) => Promise<void>;
   recordToFeed: (fire: AnyNotificationFire, character: CharacterRef) => Promise<void>;
+  summarizedKeys?: () => Promise<ReadonlySet<string>>;
   alreadyDelivered: (occurrenceKey: string) => Promise<boolean>;
   walletFoldEnabled: (characterId: number) => Promise<boolean>;
   feedRowExists: (occurrenceKey: string) => Promise<boolean>;
@@ -240,6 +242,7 @@ export function liveDependencies(): PollDependencies {
     },
     reviseContractFeedRow: reviseContractFeedRow,
     alreadyDelivered: (key) => feedSuppressesToast(key, Date.now()),
+    summarizedKeys: async () => readSummarizedKeys(await currentNotificationPreferences()),
     markDelivered: (keys) => markFeedNotifiedHere(keys, Date.now()),
     retractFromFeed: dismissFeedKeysAndSync,
     settleFillTimes: (characterId, scopes) => settleFillTimes(characterId, scopes, Date.now()),
