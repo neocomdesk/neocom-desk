@@ -5,6 +5,7 @@ import type {
   SrpClaim,
   SrpClaimOutcome,
   SrpMarkPaidItem,
+  DetectedLossList,
 } from './srpClaimTypes';
 import type {
   DoctrineFit,
@@ -30,6 +31,7 @@ export interface SrpBackendOverride {
 export interface SrpOfficerBackendOverride {
   claims: () => SrpClaim[];
   activity: () => SrpAuditEntry[];
+  detectedLosses: () => DetectedLossList;
   claimAudit: (killmailId: number) => SrpAuditEntry[];
   claimValues: (killmailId: number) => SrpClaimValues;
   approve: (item: SrpApproveItem) => SrpClaimOutcome;

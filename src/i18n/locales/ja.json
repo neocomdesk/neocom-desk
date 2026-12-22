@@ -22375,6 +22375,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "キュー",
+      "detected": "検出された損失",
       "settings": "設定"
     },
     "officer": {
@@ -22884,6 +22885,25 @@
         "not-covered": "補償対象外",
         "officer-decides": "担当者が決定"
       }
+    },
+    "detected": {
+      "title": "検出された損失",
+      "meta": "過去30日間",
+      "columns": {
+        "pilot": "パイロット",
+        "ship": "艦船",
+        "system": "星系",
+        "value": "価値",
+        "lost": "損失日時"
+      },
+      "pilotFallback": "パイロット {{id}}",
+      "empty": {
+        "title": "検出された損失はありません",
+        "hint": "コーポレーションの損失は、zKillboardに届いてから15分以内、またはメンバーがアプリを開いたときに、ここに表示されます。"
+      },
+      "loadFailed": "検出された損失を読み込めませんでした",
+      "pilotUnknown": "不明なパイロット",
+      "capped": "最新の{{shown}}件の損失を表示しています。"
     }
   },
   "vetting": {
