@@ -22,16 +22,19 @@ export function useRosterData() {
   }
 
   useEffect(() => {
-    const subscription = liveQuery(() =>
-      Promise.all([loadRosterSnapshot(), loadRosterAttention().catch(() => null)])
-    ).subscribe({
-      next: ([roster, attention]) => {
-        setRosterCore((previous) => keepUnchanged(previous, rosterCoreMap(roster, Date.now())));
-        if (attention) setAttentionById((previous) => keepUnchanged(previous, byId(attention)));
-      },
+    const roster = liveQuery(() => loadRosterSnapshot()).subscribe({
+      next: (entries) =>
+        setRosterCore((previous) => keepUnchanged(previous, rosterCoreMap(entries, Date.now()))),
       error: () => undefined,
     });
-    return () => subscription.unsubscribe();
+    const attention = liveQuery(() => loadRosterAttention()).subscribe({
+      next: (entries) => setAttentionById((previous) => keepUnchanged(previous, byId(entries))),
+      error: () => undefined,
+    });
+    return () => {
+      roster.unsubscribe();
+      attention.unsubscribe();
+    };
   }, []);
 
   async function refreshAll() {

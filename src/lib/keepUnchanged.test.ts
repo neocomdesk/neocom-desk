@@ -20,4 +20,9 @@ describe('keepUnchanged', () => {
     expect(merged.get(2)).toBe(next.get(2));
     expect(merged.get(3)).toBe(next.get(3));
   });
+
+  it('returns the previous map when nothing changed', () => {
+    const previous = new Map([[1, { a: 1 }]]);
+    expect(keepUnchanged(previous, new Map([[1, { a: 1 }]]))).toBe(previous);
+  });
 });
