@@ -2031,6 +2031,41 @@ describe('AppraisalPanel — partial totals', () => {
     expect(screen.getByText('Partial total · 1 unmatched entry')).toBeInTheDocument();
   });
 
+  it('selects the fit line that holds an unmatched module and charge', async () => {
+    const fit = '[Rifter, Test]\nNope Gun, Nope Ammo';
+    renderPanel({
+      controller: controller({
+        text: fit,
+        result: outcome({
+          pasteText: fit,
+          unmatched: [
+            { name: 'Nope Gun', lines: [2] },
+            { name: 'Nope Ammo', lines: [2] },
+          ],
+        }),
+      }),
+    });
+    expect(screen.getByText('Partial total · 1 unmatched line')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(box().value.slice(box().selectionStart, box().selectionEnd)).toBe('Nope Gun, Nope Ammo');
+  });
+
+  it('keeps a missing price apart from an unmatched line', () => {
+    renderPanel({ controller: partial() });
+    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
+    expect(screen.getByText(/no orders on one side at this hub/)).toBeInTheDocument();
+  });
+
+  it('claims no total when prices are unreachable', () => {
+    renderPanel({
+      controller: partial({
+        result: outcome({ pricesUnreachable: true, unmatched: [{ name: 'Nope', lines: [1] }] }),
+      }),
+    });
+    expect(screen.queryByText(/Partial total/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
+  });
+
   it('shows no partial warning when everything matched', () => {
     renderPanel({ controller: partial({ result: outcome({ pasteText: text }) }) });
     expect(screen.queryByRole('button', { name: 'Review' })).not.toBeInTheDocument();

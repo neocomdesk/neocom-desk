@@ -1,7 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { useTranslation } from 'react-i18next';
-import { Button, Spinner } from '@/components/ui';
+import { Button, LiveNote, Spinner } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import type { UnmatchedTally } from '@/engine/market/appraisalMatch';
 import { AssumesBaseStandingsNote } from '@/features/character/AssumesBaseStandingsNote';
@@ -78,6 +78,22 @@ export function AppraisalSummary({
   const refinesOreOrIce = result.refinesOreOrIce ?? false;
   return (
     <div className="flex flex-col gap-2">
+      {tally !== null && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-warning">
+          <div className="flex items-center gap-1.5">
+            <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} className="shrink-0" />
+            <LiveNote>
+              {draftChanged && !loading
+                ? t('market.appraisal.previousResults')
+                : t(partialKey(tally, result.pricesUnreachable), { count: tally.count })}
+            </LiveNote>
+          </div>
+          <Button size="sm" onClick={onReview}>
+            {t('market.appraisal.reviewUnmatched')}
+          </Button>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         {minusOwnedLabel !== null && (
           <span className={cx(eyebrowClassName, 'w-full')}>{minusOwnedLabel}</span>
@@ -98,20 +114,6 @@ export function AppraisalSummary({
         />
         {loading && <Spinner label={t('common.loading')} size="sm" />}
       </div>
-
-      {tally !== null && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-warning">
-          <p role="status" className="flex items-center gap-1.5">
-            <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} className="shrink-0" />
-            {draftChanged && !loading
-              ? t('market.appraisal.previousResults')
-              : t(partialKey(tally, result.pricesUnreachable), { count: tally.count })}
-          </p>
-          <Button size="sm" onClick={onReview}>
-            {t('market.appraisal.reviewUnmatched')}
-          </Button>
-        </div>
-      )}
 
       {cargo !== null && (
         <AppraisalHoldBar

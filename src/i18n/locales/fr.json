@@ -16662,7 +16662,7 @@
       "unmatched_many": "{{count}} lignes sans correspondance",
       "unmatched_other": "{{count}} lignes sans correspondance",
       "unmatchedLine": "ligne {{lines}} · {{name}}",
-      "previousResults": "Résultats précédents · votre liste a changé. Relancez l’estimation.",
+      "previousResults": "Résultats précédents · votre liste a changé. Relancez l’évaluation.",
       "reviewUnmatched": "Vérifier",
       "unmatchedEntries_one": "{{count}} entrée sans correspondance",
       "unmatchedEntries_other": "{{count}} entrées sans correspondance",

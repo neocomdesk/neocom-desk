@@ -15821,7 +15821,7 @@
       "unmatched_one": "{{count}} Zeile nicht zugeordnet",
       "unmatched_other": "{{count}} Zeilen nicht zugeordnet",
       "unmatchedLine": "Zeile {{lines}} · {{name}}",
-      "previousResults": "Frühere Ergebnisse · deine Liste wurde geändert. Erneut bewerten.",
+      "previousResults": "Frühere Ergebnisse · Ihre Liste wurde geändert. Erneut bewerten.",
       "reviewUnmatched": "Prüfen",
       "unmatchedEntries_one": "{{count}} Eintrag nicht zugeordnet",
       "unmatchedEntries_other": "{{count}} Einträge nicht zugeordnet",

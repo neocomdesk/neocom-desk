@@ -13,7 +13,21 @@ export function reviewPasteLine(id: string, line: number | null): void {
   const lines = field.value.split('\n');
   if (line > lines.length) return;
   const start = lines.slice(0, line - 1).reduce((total, text) => total + text.length + 1, 0);
-  field.setSelectionRange(start, start + lines[line - 1]!.length);
   const lineHeight = Number.parseFloat(getComputedStyle(field).lineHeight) || 0;
-  field.scrollTop = Math.max(0, (line - 2) * lineHeight);
+  const above = wrappedHeight(field, start);
+  field.setSelectionRange(start, start + lines[line - 1]!.length);
+  field.scrollTop = Math.max(0, above - 3 * lineHeight);
+}
+
+function wrappedHeight(field: HTMLTextAreaElement, end: number): number {
+  const { value } = field;
+  const { height, minHeight } = field.style;
+  field.style.height = '0';
+  field.style.minHeight = '0';
+  field.value = value.slice(0, end);
+  const measured = field.scrollHeight;
+  field.value = value;
+  field.style.height = height;
+  field.style.minHeight = minHeight;
+  return measured;
 }
