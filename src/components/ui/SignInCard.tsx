@@ -22,7 +22,9 @@ export function SignInCard({ children, pending = false, onSignIn, className }: S
       )}
     >
       <p className="min-w-0 text-sm text-text-dim">{children}</p>
-      <EveSsoButton size="small" pending={pending} onClick={onSignIn} label={t('login.button')} />
+      <div className="shrink-0">
+        <EveSsoButton size="small" pending={pending} onClick={onSignIn} label={t('login.button')} />
+      </div>
     </section>
   );
 }

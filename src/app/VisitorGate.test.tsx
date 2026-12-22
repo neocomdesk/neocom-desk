@@ -31,7 +31,11 @@ describe('VisitorGate', () => {
   it('shows a titled blank page with a login card in place of a pilot page', async () => {
     renderAt('/mail', '/mail');
     expect(await screen.findByRole('heading', { name: 'Mail' })).toBeInTheDocument();
-    expect(screen.getByText('Log in to see your own data on this page.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Log in to read your EVE mail from players, your corporation and your alliance.'
+      )
+    ).toBeInTheDocument();
     expect(screen.queryByText('real page')).not.toBeInTheDocument();
   });
 

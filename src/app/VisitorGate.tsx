@@ -12,6 +12,7 @@ import { PAGE_TABS } from './pageTabs';
 import type { AppRoutePath } from './routeScopes';
 import { VisitorSignInCard } from './VisitorSignInCard';
 import { isVisitorPath } from './visitorMode';
+import { visitorPitchKey } from './visitorPitch';
 
 export function VisitorGate({ path, children }: { path: AppRoutePath; children: ReactNode }) {
   const { t } = useTranslation();
@@ -32,7 +33,7 @@ function VisitorBlankPage({ path }: { path: AppRoutePath }) {
       <PageHeader title={title} />
       {path.startsWith('/skills/') && <SkillsSubNav />}
       {tabs && <BlankTabs page={tabs} path={path} label={title} />}
-      <VisitorSignInCard source="locked_page">{t('visitor.pageNeedsLogin')}</VisitorSignInCard>
+      <VisitorSignInCard source="locked_page">{t(visitorPitchKey(path))}</VisitorSignInCard>
     </div>
   );
 }

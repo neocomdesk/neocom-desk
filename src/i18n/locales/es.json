@@ -40,7 +40,26 @@
     "teal": "Turquesa"
   },
   "visitor": {
-    "pageNeedsLogin": "Inicia sesión para ver tus propios datos en esta página."
+    "pageNeedsLogin": "Inicia sesión para ver tus propios datos en esta página.",
+    "pitch": {
+      "overview": "Inicia sesión para ver tu entrenamiento, tu cartera y tu correo en un solo lugar.",
+      "skills": "Inicia sesión para ver tus habilidades entrenadas, tu cola de habilidades y tus Planes de habilidades.",
+      "characters": "Inicia sesión para ver lado a lado el entrenamiento, los puntos de habilidad y la cartera de cada personaje.",
+      "assets": "Inicia sesión para ver tus objetos y naves, dónde están y cuánto valen.",
+      "mail": "Inicia sesión para leer tu correo de EVE de jugadores, tu corporación y tu alianza.",
+      "calendar": "Inicia sesión para ver por fecha tus eventos, tu cola de habilidades y tus trabajos de industria.",
+      "clones": "Inicia sesión para ver tus clones de salto, sus implantes y tu enfriamiento de salto.",
+      "contacts": "Inicia sesión para ver tus contactos, las reputaciones que les diste y tus reputaciones NPC.",
+      "mining": "Inicia sesión para ver lo que has minado y calcular el impuesto de luna que debas.",
+      "wallet": "Inicia sesión para ver tu saldo, tu diario de cartera y tu patrimonio neto.",
+      "employment": "Inicia sesión para ver en qué corporaciones has estado y cuánto tiempo.",
+      "alerts": "Inicia sesión para recibir alertas cuando tu cola de habilidades se acabe, el entrenamiento pare o llegue correo.",
+      "communities": "Inicia sesión para compartir planos, Fits y Planes de habilidades con la gente con la que juegas.",
+      "fleets": "Inicia sesión para organizar operaciones de flota, registrar como jefe de flota quién participó y repartir los pagos.",
+      "srp": "Inicia sesión para reclamar tus naves perdidas y seguir cada reclamación, si tu corporación usa SRP aquí.",
+      "corporation": "Inicia sesión para ver los miembros, la cartera, los activos y las estructuras de tu corporación de jugadores, según tus roles en el juego.",
+      "vetting": "Inicia sesión para ver la revisión que te pidió un oficial y compartir tus personajes para ella."
+    }
   },
   "nav": {
     "visitorLocked": "Inicia sesión para usar esta página",
