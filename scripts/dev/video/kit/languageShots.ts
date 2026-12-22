@@ -3,7 +3,7 @@ import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from '../../../../src/
 
 const LANGUAGE_MODULE = '/src/i18n/language.ts';
 
-async function switchLanguage(page: Page, code: LanguageCode): Promise<void> {
+export async function switchLanguage(page: Page, code: LanguageCode): Promise<void> {
   await page.evaluate(
     async ([module, next]) => {
       const { chooseLanguage } = (await import(module)) as {
