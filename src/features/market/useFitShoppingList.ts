@@ -1,10 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  fittingDemand,
-  fittingShoppingText,
-  parseHullCount,
-} from '@/engine/market/appraisalFittings';
+import { fittingDemand, parseHullCount } from '@/engine/market/appraisalFittings';
+import { appraisalMultibuyText } from '@/engine/market/appraisalMultibuyText';
 import { decodeFittingShare } from '@/engine/fittings/fittingShare';
 import { shareToFitting } from '@/engine/fittings/shareMapper';
 import type { Fitting } from '@/engine/fittings/types';
@@ -22,6 +19,8 @@ export interface FitPickRow extends AppraisalFitPick {
   missing: boolean;
 }
 
+export type FitListProblem = 'unreadable' | 'tooMany' | 'loadFailed';
+
 export interface FitShoppingList {
   ready: boolean;
   library: readonly SavedRow[];
@@ -29,8 +28,10 @@ export interface FitShoppingList {
   hulls: number;
   fits: number;
   text: string;
-  unreadable: boolean;
-  tooMany: boolean;
+  resolving: boolean;
+  problem: FitListProblem | null;
+  blocked: boolean;
+  retry: () => void;
   add: (row: SavedRow) => void;
   setCount: (id: string, text: string) => void;
   remove: (id: string) => void;
@@ -47,7 +48,10 @@ export function useFitShoppingList(characterId: number | null): FitShoppingList 
   const hydrated = useHydratedStore(useAppraisalFitPicks);
   const [drafts, setDrafts] = useState<Readonly<Record<string, string>>>({});
   const picks = (characterId !== null && stored[characterId]) || NO_PICKS;
-  const ready = hydrated && records !== undefined;
+  const ready =
+    hydrated &&
+    records !== undefined &&
+    records.every((record) => record.characterId === characterId);
 
   const byId = new Map(records?.map((record) => [record.id, record]));
   const rows: FitPickRow[] = picks.map((pick) => {
@@ -69,18 +73,21 @@ export function useFitShoppingList(characterId: number | null): FitShoppingList 
     return record && pick.count > 0 ? [{ code: record.code, name: record.name, pick }] : [];
   });
   const key = selected.map(({ code, pick }) => `${code}*${pick.count}`).join('|');
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<{ text: string; problem: FitListProblem | null }> => {
     const types = await loadTypes();
     const fits: { fitting: Fitting; hulls: number }[] = [];
     for (const { code, name, pick } of selected) {
       const decoded = await decodeFittingShare(code);
-      if (!decoded.ok) return { text: '', unreadable: true, tooMany: false };
+      if (!decoded.ok) return { text: '', problem: 'unreadable' };
       fits.push({ fitting: shareToFitting(decoded.value, name), hulls: pick.count });
     }
     const demand = fittingDemand(fits);
-    if (demand === null) return { text: '', unreadable: false, tooMany: true };
-    const nameFor = (typeId: number) => typeNameOr(t, types[String(typeId)]?.name, typeId);
-    return { text: fittingShoppingText(demand, nameFor), unreadable: false, tooMany: false };
+    if (demand === null) return { text: '', problem: 'tooMany' };
+    const items = [...demand].map(([typeId, quantity]) => ({
+      name: typeNameOr(t, types[String(typeId)]?.name, typeId),
+      quantity,
+    }));
+    return { text: appraisalMultibuyText(items), problem: null };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers everything `selected` holds
   }, [key, t]);
   const resolved = useKeyedLoad(ready && selected.length > 0 ? key : null, load);
@@ -98,16 +105,22 @@ export function useFitShoppingList(characterId: number | null): FitShoppingList 
       Object.fromEntries(Object.entries(current).filter(([key]) => key !== id))
     );
 
-  const counted = rows.filter((row) => !row.missing && !row.invalid && row.count > 0);
+  const counted = selected.filter(({ pick }) => drafts[pick.id] === undefined);
+  const blocked = rows.some((row) => row.invalid || row.missing);
   return {
     ready,
-    library: savedRows(records, hullNames),
+    library: savedRows(
+      records,
+      new Map(records?.map((record) => [record.id, hullNames.get(record.id) ?? null]))
+    ),
     rows,
-    hulls: counted.reduce((sum, row) => sum + row.count, 0),
+    hulls: counted.reduce((sum, { pick }) => sum + pick.count, 0),
     fits: counted.length,
     text: resolved.data?.text ?? '',
-    unreadable: resolved.data?.unreadable ?? false,
-    tooMany: resolved.data?.tooMany ?? false,
+    resolving: !ready || resolved.status === 'loading',
+    problem: resolved.status === 'failed' ? 'loadFailed' : (resolved.data?.problem ?? null),
+    blocked,
+    retry: resolved.retry,
     add: (row) => {
       dropDraft(row.id);
       write((current) =>

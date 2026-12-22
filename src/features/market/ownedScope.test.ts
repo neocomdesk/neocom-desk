@@ -69,6 +69,7 @@ describe('countOwned', () => {
       lists: [[at(1, jita.stationId), at(2, 99)]],
       placeSystems,
       systems: [],
+      unavailable: [],
     };
     expect(countOwned(locations, new Set([UNKNOWN_SYSTEM_ID]), false).get(34)).toBe(2);
     expect(countOwned(locations, 'all', false).get(34)).toBe(3);

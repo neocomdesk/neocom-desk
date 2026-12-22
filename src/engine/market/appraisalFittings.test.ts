@@ -4,12 +4,8 @@ import { fittingToEft } from '@/engine/fittings/fittingExport';
 import type { Fitting } from '@/engine/fittings/types';
 import { subtractOwned } from './appraisalOwned';
 import { parseAppraisalPaste } from './appraisalPaste';
-import {
-  buyEstimate,
-  fittingDemand,
-  fittingShoppingText,
-  parseHullCount,
-} from './appraisalFittings';
+import { buyEstimate, fittingDemand, parseHullCount } from './appraisalFittings';
+import { appraisalMultibuyText } from './appraisalMultibuyText';
 
 const names: Record<number, string> = {
   1: 'Caracal',
@@ -88,7 +84,9 @@ describe('fittingDemand', () => {
     };
     const demand = fittingDemand([{ fitting: full, hulls: 1 }])!;
     const eft = parseAppraisalPaste(fittingToEft(full, nameFor));
-    const list = parseAppraisalPaste(fittingShoppingText(demand, nameFor));
+    const list = parseAppraisalPaste(
+      appraisalMultibuyText([...demand].map(([id, quantity]) => ({ name: nameFor(id), quantity })))
+    );
     const byName = (entries: typeof eft) =>
       Object.fromEntries(entries.map((e) => [e.name, e.quantity]));
     expect(byName(list)).toEqual(byName(eft));

@@ -6,7 +6,7 @@ import type { TurnInOffer } from '@/engine/market/turnIn';
 import type { TurnInTraderGroup } from '@/engine/market/turnInPile';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import { createNumberFormat } from '@/lib/numberLocale';
-import { appraisalMultibuyText } from '@/features/market/appraisalMultibuyText';
+import { appraisalMultibuyText } from '@/engine/market/appraisalMultibuyText';
 
 const lpFormat = createNumberFormat({ maximumFractionDigits: 2 });
 

@@ -32,13 +32,20 @@ export interface AppraisalController {
 }
 
 export function useAppraisal(
-  hub: TradeHub,
-  pricePercent: number,
+  requestedHub: TradeHub,
+  requestedPercent: number,
   characterId: number | null,
   refining: RefiningSetup = DEFAULT_REFINING_SETUP,
   refiningReady = true,
-  { remember = true }: { remember?: boolean } = {}
+  { remember = true, active = true }: { remember?: boolean; active?: boolean } = {}
 ): AppraisalController {
+  const [held, setHeld] = useState({ hub: requestedHub, pricePercent: requestedPercent });
+  if (active && (held.hub !== requestedHub || held.pricePercent !== requestedPercent)) {
+    setHeld({ hub: requestedHub, pricePercent: requestedPercent });
+  }
+  const { hub, pricePercent } = active
+    ? { hub: requestedHub, pricePercent: requestedPercent }
+    : held;
   const { stationRate, taxRate } = refining;
   const [text, setText] = useState('');
   const [submitted, setSubmitted] = useState('');

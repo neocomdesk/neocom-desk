@@ -48,7 +48,7 @@ export function useOwnedStock(
     spare: counts?.spare ?? null,
     failed:
       load.status === 'failed' ||
-      (locations?.lists.length === 0 && (locations.unavailable?.length ?? 0) > 0),
+      (locations?.lists.length === 0 && locations.unavailable.length > 0),
     selection,
     systems: locations?.systems ?? NO_SYSTEMS,
     unavailable: locations?.unavailable ?? NO_NAMES,

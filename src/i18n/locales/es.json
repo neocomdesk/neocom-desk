@@ -16701,9 +16701,6 @@
         "openLibrary": "Abrir Fittings",
         "search": "Buscar Fittings guardados",
         "noMatches": "Ningún Fitting coincide.",
-        "tooMany": "Esas cantidades son demasiado grandes para sumarlas.",
-        "unreadable": "No se puede leer un Fitting seleccionado. Quítalo para tasar.",
-        "clearEmpty": "Nada que borrar",
         "deleted": "Este Fitting se ha eliminado. Quítalo para tasar.",
         "decrease": "Uno menos de {{name}}",
         "count": "Cascos de {{name}}",
@@ -16738,7 +16735,14 @@
         "partial_other": "Estimación parcial: {{count}} tipos de objeto no tienen precio.",
         "unresolved_one": "{{count}} requisito no se pudo identificar y no está en la lista.",
         "unresolved_many": "{{count}} requisitos no se pudieron identificar y no están en la lista.",
-        "unresolved_other": "{{count}} requisitos no se pudieron identificar y no están en la lista."
+        "unresolved_other": "{{count}} requisitos no se pudieron identificar y no están en la lista.",
+        "problem": {
+          "unreadable": "No se puede leer un Fitting seleccionado. Quítalo para tasar.",
+          "tooMany": "Esas cantidades son demasiado grandes para sumarlas.",
+          "loadFailed": "No se pudieron cargar los datos de objetos de estos equipamientos."
+        },
+        "needsHull": "Elige al menos un equipamiento con un número de cascos mayor que cero.",
+        "emptyHint": "Elige equipamientos guardados y el número de cascos, y tásalos para ver qué comprar."
       }
     },
     "priceHistory": {

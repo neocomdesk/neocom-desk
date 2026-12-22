@@ -30,6 +30,7 @@ interface AppraisalFittingsCardProps {
   list: FitShoppingList;
   loading: boolean;
   appraised: boolean;
+  current: boolean;
   onAppraise: () => void;
   onClear: () => void;
   unmatchedNote: ReactNode;
@@ -41,6 +42,7 @@ export function AppraisalFittingsCard({
   list,
   loading,
   appraised,
+  current,
   onAppraise,
   onClear,
   unmatchedNote,
@@ -48,8 +50,10 @@ export function AppraisalFittingsCard({
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const library = filterMyFittings(list.library, query);
-  const blocked = list.rows.some((row) => row.invalid || row.missing);
-  const canAppraise = list.text !== '' && !blocked;
+  const reasonId = useId();
+  const canAppraise = list.text !== '' && !list.blocked;
+  const needsHull =
+    list.ready && !list.blocked && !list.resolving && list.problem === null && list.text === '';
   const empty = list.rows.length === 0 && !appraised;
   return (
     <Panel
@@ -113,15 +117,17 @@ export function AppraisalFittingsCard({
             )}
           </>
         )}
-        {list.tooMany && (
-          <p role="alert" className="text-xs text-danger">
-            {t('market.appraisal.fittings.tooMany')}
-          </p>
-        )}
-        {list.unreadable && (
-          <p role="alert" className="text-xs text-danger">
-            {t('market.appraisal.fittings.unreadable')}
-          </p>
+        {list.problem !== null && (
+          <div className="flex flex-col items-start gap-1">
+            <p role="alert" className="text-xs text-danger">
+              {t(`market.appraisal.fittings.problem.${list.problem}`)}
+            </p>
+            {list.problem === 'loadFailed' && (
+              <Button size="sm" onClick={list.retry}>
+                {t('common.retry')}
+              </Button>
+            )}
+          </div>
         )}
 
         <AppraisalBasisControls {...basis} />
@@ -129,7 +135,8 @@ export function AppraisalFittingsCard({
         <div className="flex flex-wrap gap-2">
           <Button
             size="md"
-            variant="primary"
+            variant={current ? 'ghost' : 'primary'}
+            aria-describedby={needsHull ? reasonId : undefined}
             className="max-sm:flex-1"
             onClick={() => {
               if (canAppraise) onAppraise();
@@ -139,12 +146,18 @@ export function AppraisalFittingsCard({
           >
             {t('market.appraisal.appraise')}
           </Button>
-          <Tooltip content={empty ? t('market.appraisal.fittings.clearEmpty') : null}>
+          <Tooltip content={empty ? t('market.appraisal.clearEmpty') : null}>
             <Button size="md" onClick={onClear} aria-disabled={empty || undefined}>
               {t('market.appraisal.clear')}
             </Button>
           </Tooltip>
         </div>
+
+        {needsHull && (
+          <p id={reasonId} className="text-[0.6875rem] text-text-dim">
+            {t('market.appraisal.fittings.needsHull')}
+          </p>
+        )}
 
         {unmatchedNote}
       </div>

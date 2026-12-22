@@ -290,7 +290,8 @@ export function Market() {
     pricePercent,
     activeCharacterId,
     refiningSetup,
-    refiningHydrated
+    refiningHydrated,
+    { active: appraisalSource === 'paste' }
   );
   const fitAppraisal = useAppraisal(
     appraisalHub,
@@ -298,7 +299,7 @@ export function Market() {
     activeCharacterId,
     refiningSetup,
     refiningHydrated,
-    { remember: false }
+    { remember: false, active: appraisalSource === 'fittings' }
   );
   const shownAppraisal = appraisalSource === 'fittings' ? fitAppraisal : appraisal;
   const handledAppraiseKey = useRef<string | null>(null);

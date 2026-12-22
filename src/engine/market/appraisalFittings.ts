@@ -22,13 +22,6 @@ export function fittingDemand(
   return demand;
 }
 
-export function fittingShoppingText(
-  demand: ReadonlyMap<number, number>,
-  nameFor: (typeId: number) => string
-): string {
-  return [...demand].map(([typeId, quantity]) => `${nameFor(typeId)}\t${quantity}`).join('\n');
-}
-
 export interface BuyEstimate {
   types: number;
   total: number;

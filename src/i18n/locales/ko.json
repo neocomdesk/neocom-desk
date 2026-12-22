@@ -15015,9 +15015,6 @@
         "openLibrary": "피팅 열기",
         "search": "저장한 피팅 검색",
         "noMatches": "일치하는 피팅이 없어요.",
-        "tooMany": "수량이 너무 커서 합칠 수 없어요.",
-        "unreadable": "선택한 피팅을 읽을 수 없어요. 제거해야 감정할 수 있어요.",
-        "clearEmpty": "지울 항목이 없어요",
         "deleted": "이 피팅은 삭제됐어요. 제거해야 감정할 수 있어요.",
         "decrease": "{{name}} 하나 줄이기",
         "count": "{{name}} 함선 수",
@@ -15042,7 +15039,14 @@
         "hulls_other": "함선 {{count}}척",
         "fits_other": "피팅 {{count}}개",
         "partial_other": "일부 견적: 아이템 종류 {{count}}개에 가격이 없어요.",
-        "unresolved_other": "필요 항목 {{count}}개가 일치하지 않아 목록에 없어요."
+        "unresolved_other": "필요 항목 {{count}}개가 일치하지 않아 목록에 없어요.",
+        "problem": {
+          "unreadable": "선택한 피팅을 읽을 수 없어요. 제거해야 감정할 수 있어요.",
+          "tooMany": "수량이 너무 커서 합칠 수 없어요.",
+          "loadFailed": "이 피팅의 아이템 데이터를 불러오지 못했습니다."
+        },
+        "needsHull": "선체 수가 1 이상인 피팅을 하나 이상 선택하세요.",
+        "emptyHint": "저장한 피팅과 선체 수를 선택한 뒤 감정하면 구매할 항목이 표시됩니다."
       }
     },
     "priceHistory": {

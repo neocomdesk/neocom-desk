@@ -235,6 +235,27 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
   });
 
+  it('holds the copy while an appraised hull count is invalid', async () => {
+    renderPanel();
+    await (await toBuy()).findByText('1,200 ISK');
+    await userEvent.clear(screen.getByRole('textbox', { name: 'Hulls of Fit a' }));
+    expect(await screen.findByText(/Appraise again\./)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+  });
+
+  it('never offers the copy when owned stock could not be read', async () => {
+    ownDamageControls(5);
+    loadAllCharactersAssets.mockResolvedValue({
+      entries: [],
+      skipped: [{ characterId: 1, name: 'A' }],
+    });
+    renderPanel();
+    expect(
+      await (await toBuy()).findByRole('button', { name: 'Show the full list' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy multibuy' })).not.toBeInTheDocument();
+  });
+
   it('refuses to appraise a negative count or a deleted Fitting', async () => {
     renderPanel({ result: null, submitted: '' });
     const count = await screen.findByRole('textbox', { name: 'Hulls of Fit a' });

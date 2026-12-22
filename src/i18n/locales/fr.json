@@ -16701,9 +16701,6 @@
         "openLibrary": "Ouvrir les Fittings",
         "search": "Rechercher dans les Fittings enregistrés",
         "noMatches": "Aucun Fitting correspondant.",
-        "tooMany": "Ces quantités sont trop grandes pour être additionnées.",
-        "unreadable": "Un Fitting sélectionné est illisible. Retirez-le pour évaluer.",
-        "clearEmpty": "Rien à effacer",
         "deleted": "Ce Fitting a été supprimé. Retirez-le pour évaluer.",
         "decrease": "Un {{name}} de moins",
         "count": "Coques pour {{name}}",
@@ -16738,7 +16735,14 @@
         "partial_other": "Estimation partielle : {{count}} types d’objet n’ont pas de prix.",
         "unresolved_one": "{{count}} besoin n’a pas pu être identifié et ne figure pas dans la liste.",
         "unresolved_many": "{{count}} besoins n’ont pas pu être identifiés et ne figurent pas dans la liste.",
-        "unresolved_other": "{{count}} besoins n’ont pas pu être identifiés et ne figurent pas dans la liste."
+        "unresolved_other": "{{count}} besoins n’ont pas pu être identifiés et ne figurent pas dans la liste.",
+        "problem": {
+          "unreadable": "Un Fitting sélectionné est illisible. Retirez-le pour évaluer.",
+          "tooMany": "Ces quantités sont trop grandes pour être additionnées.",
+          "loadFailed": "Impossible de charger les données d'objets de ces montages."
+        },
+        "needsHull": "Choisissez au moins un montage avec un nombre de coques supérieur à zéro.",
+        "emptyHint": "Choisissez des montages enregistrés et un nombre de coques, puis évaluez-les pour voir quoi acheter."
       }
     },
     "priceHistory": {

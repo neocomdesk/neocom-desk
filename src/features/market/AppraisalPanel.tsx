@@ -36,11 +36,9 @@ import { PastedLinesNote } from './PastedLinesNote';
 import { AppraisalPasteCard } from './AppraisalPasteCard';
 import type { AppraisalBasisControlsProps } from './AppraisalBasisControls';
 import { AppraisalFittingsCard } from './AppraisalFittingsCard';
-import { AppraisalBuyList, type BuyListState } from './AppraisalBuyList';
+import { AppraisalBuyList } from './AppraisalBuyList';
+import { useFittingsBuyList } from './useFittingsBuyList';
 import { AppraisalSourceSelect, type AppraisalSource } from './AppraisalSourceSelect';
-import { useFitShoppingList } from './useFitShoppingList';
-import { buyEstimate } from '@/engine/market/appraisalFittings';
-import { subtractOwned } from '@/engine/market/appraisalOwned';
 import { QuantityColumnModal } from './QuantityColumnModal';
 import { quantityColumnChoices } from '@/engine/market/appraisalPaste';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
@@ -87,6 +85,24 @@ interface AppraisalPanelProps {
 
 const NO_ITEMS: readonly AppraisalItem[] = [];
 
+function FoldedSummary({
+  main,
+  detail,
+  action,
+}: {
+  main: string;
+  detail: string;
+  action?: string;
+}) {
+  return (
+    <>
+      <span className="font-medium">{main}</span>
+      <span className="text-text-dim">{detail}</span>
+      {action !== undefined && <span className="ml-auto text-accent">{action}</span>}
+    </>
+  );
+}
+
 export function AppraisalPanel({
   controller,
   pricePercent,
@@ -129,7 +145,6 @@ export function AppraisalPanel({
     run();
   }
   const fromFittings = source === 'fittings';
-  const fitList = useFitShoppingList(fromFittings ? characterId : null);
   const focusListOnOpen = useRef(false);
   useEffect(() => {
     if (!editingList || !focusListOnOpen.current) return;
@@ -139,6 +154,7 @@ export function AppraisalPanel({
       ?.focus();
   }, [editingList, fromFittings]);
   function changeSource(next: AppraisalSource) {
+    setFoldOnResult(false);
     setEditingList(true);
     onSourceChange?.(next);
   }
@@ -235,34 +251,34 @@ export function AppraisalPanel({
     turnIn: turnIns.lookup,
     settings: sellPlanSettings,
   });
-  const fitsStale = fromFittings && result !== null && controller.submitted !== fitList.text;
-  const buyState: BuyListState =
-    fitsStale || loading
-      ? 'stale'
-      : minusOwned && ownedFailed
-        ? 'ownedFailed'
-        : minusOwned && owned === null
-          ? 'ownedLoading'
-          : 'ready';
-  const estimate = useMemo(() => {
-    const priced = result?.appraisal.rows ?? [];
-    return buyEstimate(minusOwned && owned ? subtractOwned(priced, owned) : priced);
-  }, [result, minusOwned, owned]);
-  const multibuyHeld =
-    fromFittings && buyState !== 'ready' ? t('market.appraisal.fittings.copyHeld') : undefined;
-  const basisText = !minusOwned
-    ? t('market.appraisal.fittings.basisAll', { hub: hubName, percent: pricePercent })
-    : t('market.appraisal.fittings.basisMinusOwned', {
-        hub: hubName,
-        percent: pricePercent,
-        scope: ownedScopeLabel(ownedPick, ownedSystems, t),
-      });
+  const {
+    list: fitList,
+    state: buyState,
+    stale: fitsStale,
+    estimate,
+    basisText,
+    multibuyHeld,
+  } = useFittingsBuyList({
+    active: fromFittings,
+    characterId,
+    submitted: controller.submitted,
+    loading,
+    appraised: result !== null,
+    rows: tableRows,
+    minusOwned,
+    ownedRead: owned !== null,
+    ownedFailed,
+    ownedPick,
+    ownedSystems,
+    hubName,
+    pricePercent,
+  });
   const { janice, handleOpenInJanice, dismissJanice } = useAppraisalJanice({
     text,
     hub,
     pricePercent,
   });
-  const canOpenInJanice = text.trim() !== '' && janice.status !== 'fetching';
+  const canOpenInJanice = text.trim() !== '' && janice.status !== 'fetching' && !fitsStale;
   useAltChord('KeyJ', () => void handleOpenInJanice(), canOpenInJanice);
 
   const [percentText, setPercentText] = useState(String(pricePercent));
@@ -409,24 +425,19 @@ export function AppraisalPanel({
           >
             <Caret expanded={false} />
             {fromFittings ? (
-              <>
-                <span className="font-medium">
-                  {t('market.appraisal.fittings.fits', { count: fitList.fits })}
-                </span>
-                <span className="text-text-dim">
-                  {t('market.appraisal.fittings.hulls', { count: fitList.hulls })}
-                </span>
-                <span className="ml-auto text-accent">{t('market.appraisal.fittings.edit')}</span>
-              </>
+              <FoldedSummary
+                main={t('market.appraisal.fittings.fits', { count: fitList.fits })}
+                detail={t('market.appraisal.fittings.hulls', { count: fitList.hulls })}
+                action={t('market.appraisal.fittings.edit')}
+              />
             ) : (
-              <>
-                <span className="font-medium">
-                  {t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
-                </span>
-                <span className="text-text-dim">
-                  {t('market.appraisal.pasteFoldedMeta', { hub: hubName, percent: pricePercent })}
-                </span>
-              </>
+              <FoldedSummary
+                main={t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
+                detail={t('market.appraisal.pasteFoldedMeta', {
+                  hub: hubName,
+                  percent: pricePercent,
+                })}
+              />
             )}
           </button>
           {unmatchedNote && <div className="px-3 pb-3">{unmatchedNote}</div>}
@@ -438,6 +449,7 @@ export function AppraisalPanel({
           list={fitList}
           loading={loading}
           appraised={result !== null}
+          current={result !== null && buyState === 'ready'}
           onAppraise={() => appraiseFromForm(() => controller.appraiseText(fitList.text))}
           onClear={() => {
             fitList.clear();
@@ -543,7 +555,12 @@ export function AppraisalPanel({
                     tableExport,
                   }}
                   share={{ share, handleShare, shareItemCount }}
-                  copy={{ copied, pending, copyLists, handleCopy }}
+                  copy={{
+                    copied: fromFittings && copied?.list === 'multibuy' ? null : copied,
+                    pending,
+                    copyLists,
+                    handleCopy,
+                  }}
                   janice={{ handleOpenInJanice, canOpen: canOpenInJanice }}
                   characterId={characterId}
                   multibuyHeld={multibuyHeld}
@@ -564,7 +581,11 @@ export function AppraisalPanel({
             ) : result === null || totals === undefined ? (
               <EmptyState
                 title={t('market.appraisal.emptyTitle')}
-                hint={t('market.appraisal.emptyHint')}
+                hint={t(
+                  fromFittings
+                    ? 'market.appraisal.fittings.emptyHint'
+                    : 'market.appraisal.emptyHint'
+                )}
                 className="py-8"
               />
             ) : rows.length === 0 ? (

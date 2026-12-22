@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, LiveNote, Panel, Spinner } from '@/components/ui';
 import type { BuyEstimate } from '@/engine/market/appraisalFittings';
 import { formatIsk } from '@/lib/isk';
-
-export type BuyListState = 'ready' | 'stale' | 'ownedLoading' | 'ownedFailed';
+import type { BuyListState } from './useFittingsBuyList';
 
 interface AppraisalBuyListProps {
   state: BuyListState;
@@ -37,7 +36,9 @@ export function AppraisalBuyList({
   const noPrices = estimate.types > 0 && estimate.unpriced === estimate.types;
   return (
     <Panel title={t('market.appraisal.fittings.toBuy')}>
-      {state === 'stale' ? (
+      {state === 'loading' ? (
+        <Spinner label={t('common.loading')} size="sm" showLabel />
+      ) : state === 'stale' ? (
         <p role="status" className="text-xs text-warning">
           {t('market.appraisal.fittings.stale')}
         </p>

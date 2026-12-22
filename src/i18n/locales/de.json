@@ -15858,9 +15858,6 @@
         "openLibrary": "Fittings öffnen",
         "search": "Gespeicherte Fittings suchen",
         "noMatches": "Kein passendes Fitting.",
-        "tooMany": "Diese Anzahlen sind zu groß zum Addieren.",
-        "unreadable": "Ein ausgewähltes Fitting kann nicht gelesen werden. Entfernen Sie es, um zu bewerten.",
-        "clearEmpty": "Nichts zu leeren",
         "deleted": "Dieses Fitting wurde gelöscht. Entfernen Sie es, um zu bewerten.",
         "decrease": "{{name}}: eins weniger",
         "count": "Anzahl Rümpfe für {{name}}",
@@ -15890,7 +15887,14 @@
         "partial_one": "Teilschätzung: {{count}} Gegenstandstyp hat keinen Preis.",
         "partial_other": "Teilschätzung: {{count}} Gegenstandstypen haben keinen Preis.",
         "unresolved_one": "{{count}} Position konnte nicht zugeordnet werden und fehlt in der Liste.",
-        "unresolved_other": "{{count}} Positionen konnten nicht zugeordnet werden und fehlen in der Liste."
+        "unresolved_other": "{{count}} Positionen konnten nicht zugeordnet werden und fehlen in der Liste.",
+        "problem": {
+          "unreadable": "Ein ausgewähltes Fitting kann nicht gelesen werden. Entfernen Sie es, um zu bewerten.",
+          "tooMany": "Diese Anzahlen sind zu groß zum Addieren.",
+          "loadFailed": "Die Gegenstandsdaten für diese Fittings konnten nicht geladen werden."
+        },
+        "needsHull": "Wähle mindestens ein Fitting mit einer Rumpfanzahl über null.",
+        "emptyHint": "Wähle gespeicherte Fittings und Rumpfanzahlen und bewerte sie, um zu sehen, was du kaufen musst."
       }
     },
     "priceHistory": {

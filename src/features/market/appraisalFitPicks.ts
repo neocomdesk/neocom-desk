@@ -1,3 +1,4 @@
+import { isPlainRecord, isRecord } from '@/engine/guards';
 import { createLocalSetting } from '@/lib/useLocalSetting';
 
 export interface AppraisalFitPick {
@@ -9,8 +10,8 @@ export interface AppraisalFitPick {
 export type AppraisalFitPicks = Readonly<Record<string, readonly AppraisalFitPick[]>>;
 
 function isPick(value: unknown): value is AppraisalFitPick {
-  if (value === null || typeof value !== 'object') return false;
-  const { id, name, count } = value as Record<string, unknown>;
+  if (!isRecord(value)) return false;
+  const { id, name, count } = value;
   return (
     typeof id === 'string' &&
     typeof name === 'string' &&
@@ -21,7 +22,7 @@ function isPick(value: unknown): value is AppraisalFitPick {
 }
 
 export function parseAppraisalFitPicks(raw: unknown): AppraisalFitPicks | null {
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!isPlainRecord(raw)) return null;
   return Object.fromEntries(
     Object.entries(raw).map(([characterId, picks]) => [
       characterId,

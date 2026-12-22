@@ -22,7 +22,7 @@ export interface OwnedLocations {
   lists: Awaited<ReturnType<typeof loadAllCharactersAssets>>['entries'][number]['assets'][];
   placeSystems: ReadonlyMap<number, number>;
   systems: readonly OwnedSystem[];
-  unavailable?: readonly string[];
+  unavailable: readonly string[];
 }
 
 function hubSystemId(stationId: number): number | undefined {

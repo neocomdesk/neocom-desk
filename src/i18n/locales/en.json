@@ -15986,9 +15986,6 @@
         "openLibrary": "Open Fittings",
         "search": "Search saved Fittings",
         "noMatches": "No Fitting matches.",
-        "tooMany": "Those counts are too large to add up.",
-        "unreadable": "A selected Fitting can’t be read. Remove it to appraise.",
-        "clearEmpty": "Nothing to clear",
         "deleted": "This Fitting was deleted. Remove it to appraise.",
         "decrease": "One fewer {{name}}",
         "count": "Hulls of {{name}}",
@@ -16018,7 +16015,14 @@
         "partial_one": "Partial estimate: {{count}} item type has no price.",
         "partial_other": "Partial estimate: {{count}} item types have no price.",
         "unresolved_one": "{{count}} requirement couldn’t be matched and isn’t in the list.",
-        "unresolved_other": "{{count}} requirements couldn’t be matched and aren’t in the list."
+        "unresolved_other": "{{count}} requirements couldn’t be matched and aren’t in the list.",
+        "problem": {
+          "unreadable": "A selected Fitting can’t be read. Remove it to appraise.",
+          "tooMany": "Those counts are too large to add up.",
+          "loadFailed": "Couldn't load the item data for these Fittings."
+        },
+        "needsHull": "Pick at least one Fitting with a hull count above zero.",
+        "emptyHint": "Pick saved Fittings and hull counts, then appraise them to see what to buy."
       }
     },
     "priceHistory": {

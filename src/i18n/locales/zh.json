@@ -15015,9 +15015,6 @@
         "openLibrary": "打开装配",
         "search": "搜索已保存的装配",
         "noMatches": "没有匹配的装配。",
-        "tooMany": "数量过大，无法相加。",
-        "unreadable": "有一个所选装配无法读取。移除后才能估价。",
-        "clearEmpty": "没有可清除的内容",
         "deleted": "该装配已被删除。移除后才能估价。",
         "decrease": "{{name}} 减一",
         "count": "{{name}} 的舰船数",
@@ -15042,7 +15039,14 @@
         "hulls_other": "{{count}} 艘",
         "fits_other": "{{count}} 个装配",
         "partial_other": "部分估价：{{count}} 种物品没有价格。",
-        "unresolved_other": "有 {{count}} 项需求无法匹配，未列入清单。"
+        "unresolved_other": "有 {{count}} 项需求无法匹配，未列入清单。",
+        "problem": {
+          "unreadable": "有一个所选装配无法读取。移除后才能估价。",
+          "tooMany": "数量过大，无法相加。",
+          "loadFailed": "无法加载这些装配的物品数据。"
+        },
+        "needsHull": "请至少选择一个船体数量大于零的装配。",
+        "emptyHint": "选择已保存的装配和船体数量后进行估价，即可查看需要购买的物品。"
       }
     },
     "priceHistory": {
