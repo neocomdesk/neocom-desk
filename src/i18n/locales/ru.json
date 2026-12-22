@@ -13028,7 +13028,15 @@
       "makes": "Приносит ~<isk/>/день",
       "notInPlan": "не в вашем плане",
       "notInPlanLabel": "Почему эти цифры отдельно",
-      "notInPlanTooltip": "Осторожная оценка, потому что навыки этого персонажа неизвестны. Только для справки: не входит в итоги плана и проверку «Сегодня»."
+      "notInPlanTooltip": "Осторожная оценка без учёта навыков этого персонажа. Только для справки: не входит в итоги плана и проверку «Сегодня».",
+      "planetsOf_one": "{{used}} из {{count}} планеты",
+      "planetsOf_few": "{{used}} из {{count}} планет",
+      "planetsOf_many": "{{used}} из {{count}} планет",
+      "planetsOf_other": "{{used}} из {{count}} планеты",
+      "planetsUsed_one": "{{count}} планета",
+      "planetsUsed_few": "{{count}} планеты",
+      "planetsUsed_many": "{{count}} планет",
+      "planetsUsed_other": "{{count}} планеты"
     }
   },
   "piMap": {

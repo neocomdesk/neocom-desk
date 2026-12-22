@@ -12410,7 +12410,13 @@
       "makes": "Produit ~<isk/>/jour",
       "notInPlan": "pas dans votre plan",
       "notInPlanLabel": "Pourquoi ces chiffres sont séparés",
-      "notInPlanTooltip": "Une estimation prudente, car les compétences de ce personnage sont inconnues. À titre indicatif uniquement : non compté dans les totaux du Plan ni dans le bilan du jour."
+      "notInPlanTooltip": "Une estimation prudente, qui ne tient pas compte des compétences de ce personnage. À titre indicatif uniquement : non compté dans les totaux du Plan ni dans le bilan du jour.",
+      "planetsOf_one": "{{used}} sur {{count}} planète",
+      "planetsOf_many": "{{used}} sur {{count}} planètes",
+      "planetsOf_other": "{{used}} sur {{count}} planètes",
+      "planetsUsed_one": "{{count}} planète",
+      "planetsUsed_many": "{{count}} planètes",
+      "planetsUsed_other": "{{count}} planètes"
     }
   },
   "piMap": {

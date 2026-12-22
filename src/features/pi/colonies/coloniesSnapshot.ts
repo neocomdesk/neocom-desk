@@ -2,6 +2,7 @@ import { db } from '@/db';
 import { loadCharacterPlanets, loadAllColonyDetails } from '@/features/pi/data';
 import { factorySchematicId } from '@/engine/pi/colonyPins';
 import { loadPiRosterSnapshot, type PiRosterSnapshot } from '@/features/pi/roster';
+import { readCachedPlanetCaps } from '@/features/pi/planetSlots';
 import {
   loadPlanetName,
   loadSchematicName,
@@ -46,6 +47,7 @@ export interface ActiveColonies {
 export interface Snapshot extends ActiveColonies {
   activeCharacterName: string | null;
   roster: PiRosterSnapshot;
+  altPlanetCaps: ReadonlyMap<number, number>;
   pi: PiData | null;
 }
 
@@ -139,6 +141,11 @@ export async function loadPiSnapshot(
   ]);
   const activeCharacterName = activeCharacterRecord?.name ?? null;
 
+  const altPlanetCaps = await readCachedPlanetCaps(
+    [...new Set([...roster.colonies, ...roster.noColonies].map((entry) => entry.characterId))],
+    active.loadedAt
+  );
+
   const rosterPins = roster.colonies.flatMap((colony) => colony.detail?.pins ?? []);
   const rosterPinTypeIds = [...new Set(rosterPins.map((pin) => pin.type_id))];
   const rosterProductTypeIds = [
@@ -169,6 +176,7 @@ export async function loadPiSnapshot(
     schematicNames: new Map([...rosterSchematicNames, ...active.schematicNames]),
     planetNames: new Map([...rosterPlanetNames, ...active.planetNames]),
     roster,
+    altPlanetCaps,
     pi,
   };
 }

@@ -12410,7 +12410,13 @@
       "makes": "Produce ~<isk/>/día",
       "notInPlan": "no está en tu plan",
       "notInPlanLabel": "Por qué estas cifras van aparte",
-      "notInPlanTooltip": "Una estimación prudente, porque no se conocen las habilidades de este personaje. Solo como referencia: no cuenta en los totales del plan ni en la comprobación de hoy."
+      "notInPlanTooltip": "Una estimación prudente que no tiene en cuenta las habilidades de este personaje. Solo como referencia: no cuenta en los totales del plan ni en la comprobación de hoy.",
+      "planetsOf_one": "{{used}} de {{count}} planeta",
+      "planetsOf_many": "{{used}} de {{count}} planetas",
+      "planetsOf_other": "{{used}} de {{count}} planetas",
+      "planetsUsed_one": "{{count}} planeta",
+      "planetsUsed_many": "{{count}} planetas",
+      "planetsUsed_other": "{{count}} planetas"
     }
   },
   "piMap": {

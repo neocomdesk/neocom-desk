@@ -24,7 +24,7 @@ import type { RosterCharacter } from '../roster';
 import { PricesUnavailable } from '../PricesUnavailable';
 import { EsiDidntAnswer } from '../EsiDidntAnswer';
 import type { Snapshot } from './coloniesSnapshot';
-import type { ColoniesModel } from './useColoniesModel';
+import type { ColoniesModel, PlanetUse } from './useColoniesModel';
 import { AssumedCustomsNote } from '../AssumedCustomsNote';
 import { assumedCustomsNames } from '../colonyCustoms';
 import { statusFilterView, type CheckStatus, type ColonyCheckRow } from './coloniesModel';
@@ -54,14 +54,32 @@ function characterNames(characters: readonly RosterCharacter[]): string {
   return characters.map((character) => character.name).join(', ');
 }
 
+function PlanetUseText({ used, allowed }: PlanetUse) {
+  const { t } = useTranslation();
+  return (
+    <span
+      className={cx(
+        'font-normal tracking-normal whitespace-nowrap tabular-nums normal-case',
+        allowed !== null && used < allowed && 'text-warning'
+      )}
+    >
+      {allowed === null
+        ? t('pi.altColonies.planetsUsed', { count: used })
+        : t('pi.altColonies.planetsOf', { used, count: allowed })}
+    </span>
+  );
+}
+
 function CharacterGroupHeader({
   name,
+  planetUse,
   summary,
   makesPerDay,
   fetchedAt,
   onSwitch,
 }: {
   name: string;
+  planetUse: PlanetUse | null;
   summary?: string;
   makesPerDay?: number | null;
   fetchedAt?: Date;
@@ -96,8 +114,9 @@ function CharacterGroupHeader({
           </span>
         )}
       </div>
-      {(fetchedAt || onSwitch) && (
-        <div className="flex shrink-0 items-center gap-2">
+      {(planetUse || fetchedAt || onSwitch) && (
+        <div className="flex max-w-full min-w-0 items-center gap-3 max-md:flex-wrap md:shrink-0">
+          {planetUse && <PlanetUseText {...planetUse} />}
           {fetchedAt && (
             <DataAgeBadge
               date={fetchedAt}
@@ -114,8 +133,8 @@ function CharacterGroupHeader({
 function SwitchToButton({ name, onSwitch }: { name: string; onSwitch: () => void }) {
   const { t } = useTranslation();
   return (
-    <Button size="sm" className="min-h-9 shrink-0 md:min-h-0" onClick={onSwitch}>
-      {t('pi.altColonies.switchTo', { name })}
+    <Button size="sm" className="min-h-9 max-w-full min-w-0 md:min-h-0" onClick={onSwitch}>
+      <span className="truncate">{t('pi.altColonies.switchTo', { name })}</span>
     </Button>
   );
 }
@@ -260,6 +279,8 @@ export function ColoniesTab({
     advice,
     nowMs,
     planets,
+    ownPlanetUse,
+    altPlanetCaps,
     ownRows,
     altGroups,
     includeAlts,
@@ -299,6 +320,9 @@ export function ColoniesTab({
     ownRows: visibleOwnRows,
     altGroups: visibleAltGroups,
   } = statusFilterView(ownRows, showAltColonies ? altGroups : [], statusFilter);
+
+  const emptyAlts = roster.noColonies.filter((c) => altPlanetCaps.has(c.characterId));
+  const unknownEmptyAlts = roster.noColonies.filter((c) => !altPlanetCaps.has(c.characterId));
 
   const characterNameOf = (id: number) =>
     id === characterId
@@ -437,16 +461,21 @@ export function ColoniesTab({
             {visibleOwnRows.length > 0 && <ColonyListHeader haulHours={haulHours} />}
             {ownRows.length === 0 ? (
               !filtering && (
-                <EmptyState
-                  title={t('pi.noOwnColoniesTitle')}
-                  hint={showAltColonies ? undefined : t('pi.noOwnColoniesHint')}
-                  className="py-6"
-                />
+                <>
+                  {showAltColonies && ownPlanetUse && (
+                    <CharacterGroupHeader name={activeCharacterName} planetUse={ownPlanetUse} />
+                  )}
+                  <EmptyState
+                    title={t('pi.noOwnColoniesTitle')}
+                    hint={showAltColonies ? undefined : t('pi.noOwnColoniesHint')}
+                    className="py-6"
+                  />
+                </>
               )
             ) : (
               <div ref={ownListRef}>
                 {showAltColonies && visibleOwnRows.length > 0 && (
-                  <CharacterGroupHeader name={activeCharacterName} />
+                  <CharacterGroupHeader name={activeCharacterName} planetUse={ownPlanetUse} />
                 )}
                 {visibleOwnRows.map((row, index) => {
                   const planet = planets.find((p) => p.planet_id === row.planetId)!;
@@ -499,6 +528,7 @@ export function ColoniesTab({
                 <div key={group.characterId}>
                   <CharacterGroupHeader
                     name={group.characterName}
+                    planetUse={group.planetUse}
                     summary={summaryParts.length > 0 ? summaryParts.join(' · ') : undefined}
                     makesPerDay={group.makesPerDay}
                     fetchedAt={group.fetchedAt}
@@ -531,6 +561,18 @@ export function ColoniesTab({
               );
             })}
 
+            {showAltColonies &&
+              !filtering &&
+              emptyAlts.map((character) => (
+                <CharacterGroupHeader
+                  key={character.characterId}
+                  name={character.name}
+                  planetUse={{ used: 0, allowed: altPlanetCaps.get(character.characterId) ?? null }}
+                  fetchedAt={character.fetchedAt}
+                  onSwitch={() => switchCharacter(character.characterId)}
+                />
+              ))}
+
             {filtering && visibleOwnRows.length === 0 && visibleAltGroups.length === 0 && (
               <EmptyState
                 title={t('piColonies.statusFilter.noMatchTitle')}
@@ -546,7 +588,7 @@ export function ColoniesTab({
 
             {showAltColonies &&
               (roster.notLoaded.length > 0 ||
-                roster.noColonies.length > 0 ||
+                unknownEmptyAlts.length > 0 ||
                 roster.skipped.length > 0) && (
                 <ul className="space-y-1 border-t border-line px-3 py-2 text-[0.6875rem] text-text-dim">
                   {roster.notLoaded.map((character) => (
@@ -561,9 +603,9 @@ export function ColoniesTab({
                       />
                     </li>
                   ))}
-                  {roster.noColonies.length > 0 && (
+                  {unknownEmptyAlts.length > 0 && (
                     <li>
-                      {t('pi.altColonies.noColonies', { names: characterNames(roster.noColonies) })}
+                      {t('pi.altColonies.noColonies', { names: characterNames(unknownEmptyAlts) })}
                     </li>
                   )}
                   {roster.skipped.length > 0 && (

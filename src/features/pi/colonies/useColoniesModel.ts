@@ -6,6 +6,7 @@ import { NO_NAMES } from '@/lib/emptyCollections';
 import { useExpiringWindowMs } from '../expiringWindow';
 import { cadenceHours, useCadence } from '../cadencePref';
 import { loadPlanetName } from '../names';
+import { planetSlots } from '../planetSlotsModel';
 import { useShowAltColonies } from '../showAltColoniesPref';
 import { setIdleExpected, useIdleExpected } from './idleExpectedPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -22,6 +23,13 @@ import {
   todayCheck,
   type ColonyCheckRow,
 } from './coloniesModel';
+
+export interface PlanetUse {
+  used: number;
+  allowed: number | null;
+}
+
+const NO_PLANET_CAPS: ReadonlyMap<number, number> = new Map();
 
 export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const { t } = useTranslation();
@@ -40,6 +48,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const cachedProductNames = data?.productNames ?? NO_NAMES;
   const schematicNames = data?.schematicNames ?? NO_NAMES;
   const roster = data?.roster ?? EMPTY_ROSTER;
+  const altPlanetCaps = data?.altPlanetCaps ?? NO_PLANET_CAPS;
   const pi = data?.pi ?? null;
   const activeCharacterName =
     data?.activeCharacterName ?? t('pi.characterLabel', { id: characterId });
@@ -113,6 +122,11 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const nowMs = planAdvice.snapshot?.nowMs ?? data?.loadedAt ?? 0;
 
   const planets = useMemo(() => planetsResult?.data ?? [], [planetsResult]);
+  const consolidation = planAdvice.skills?.interplanetaryConsolidation ?? null;
+  const ownPlanetUse: PlanetUse | null = planetsResult && {
+    used: planets.length,
+    allowed: consolidation === null ? null : planetSlots(consolidation).slots,
+  };
   const ownRows = useMemo(
     () =>
       sortRows(
@@ -242,11 +256,13 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
         characterName: group.characterName,
         fetchedAt: group.fetchedAt,
         makesPerDay: altAdvice?.get(altId)?.makesPerDay ?? null,
+        planetUse: { used: group.colonies.length, allowed: altPlanetCaps.get(altId) ?? null },
         colonies: sorted.map((row) => ({ ...byKey.get(row.key)!, row })),
       };
     });
   }, [
     roster,
+    altPlanetCaps,
     pi,
     planAdvice.snapshot,
     altAdvice,
@@ -297,6 +313,8 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     advice,
     nowMs,
     planets,
+    ownPlanetUse,
+    altPlanetCaps,
     ownRows,
     altGroups,
     includeAlts,
