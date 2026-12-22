@@ -20,6 +20,7 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 
 | Folder | Issue | Chosen |
 |---|---|---|
+| [pi-pim-batch](pi-pim-batch/README.md) | /add-missing-features (PIM) | Not chosen yet: colony forecast, planet rows in Place Info, customs office link |
 | [fitting-apply-skill-plan](fitting-apply-skill-plan/README.md) | Owner request (no issue yet) | Built: Skill Plans listed in the Fitting's Skills menu; stats assume the plan is trained |
 | [wallet-balance-trend](wallet-balance-trend/README.md) | worked example | story `mockups-wallet--proposed`, today vs proposed |
 | fitting-price-breakdown-owned | PR #7444 | Built: Owned select (Spare only / Include items on ships / Hide), Open in Appraisal, split Copy multibuy; screenshots in `implemented/` |
