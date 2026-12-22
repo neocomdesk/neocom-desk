@@ -423,7 +423,7 @@ export function BuildPlanList({
                       expanded={expandedGroupIds.has(group.id)}
                       active={group.id === selectedGroupId}
                       dropActive={dropTarget?.groupId === group.id}
-                      compareMode={compareMode}
+                      compareMode={compareMode && comparable.length > 0}
                       membersSelected={
                         comparable.length > 0 && selectedCount === comparable.length
                           ? 'all'

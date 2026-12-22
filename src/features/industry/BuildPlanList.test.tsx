@@ -1082,4 +1082,9 @@ describe('BuildPlanList: an Invention Plan in a Build Group', () => {
     renderInvention({ compareMode: true });
     expect(screen.queryByRole('checkbox', { name: /Buzzard invention/ })).not.toBeInTheDocument();
   });
+
+  it('offers no select-all on a group holding only Invention Plans', () => {
+    renderInvention({ compareMode: true, plans: [{ ...invention, buildGroupId: 'g1' }] });
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
 });
