@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Fields, Modal, NativeSelect, Spinner } from '@/components/ui';
+import { Button, EmptyState, Field, Fields, Modal, NativeSelect, Spinner } from '@/components/ui';
 import { InlineError } from '@/components/ui/InlineError';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
@@ -50,11 +50,11 @@ export function LinkCustomsOfficeDialog({
     <Modal
       open
       onClose={onClose}
-      title={t('assets.customsOffice.title')}
+      title={t(linkedPlanet ? 'assets.customsOffice.change' : 'assets.customsOffice.title')}
       footer={
         <DialogFooter>
           {linkedPlanet && (
-            <Button className="mr-auto" onClick={() => save(null)}>
+            <Button variant="danger" className="mr-auto" onClick={() => save(null)}>
               {t('assets.customsOffice.unlink')}
             </Button>
           )}
@@ -67,12 +67,12 @@ export function LinkCustomsOfficeDialog({
         </DialogFooter>
       }
     >
-      <div className="space-y-4 p-4">
+      <div className="space-y-4">
         <p className="text-xs text-text-dim">{t('assets.customsOffice.intro')}</p>
-        {loading && <Spinner block="panel" />}
+        {loading && <Spinner size="sm" showLabel label={t('assets.customsOffice.loading')} />}
         {unread && <InlineError>{t('assets.customsOffice.unread')}</InlineError>}
         {!loading && !unread && planets.length === 0 && (
-          <p className="text-sm">{t('assets.customsOffice.noColonies')}</p>
+          <EmptyState variant="inline" title={t('assets.customsOffice.noColonies')} />
         )}
         {planets.length > 0 && (
           <Fields variant="stacked">
@@ -85,8 +85,7 @@ export function LinkCustomsOfficeDialog({
                 {gone && <option value={linkedPlanet.planetId}>{linkedPlanet.name}</option>}
                 {planets.map((planet) => (
                   <option key={planet.planetId} value={planet.planetId}>
-                    {planet.name ?? `#${planet.planetId}`} ·{' '}
-                    {t(`pi.planetType.${planet.planetType}`)}
+                    {planet.name} · {t(`pi.planetType.${planet.planetType}`)}
                   </option>
                 ))}
               </NativeSelect>

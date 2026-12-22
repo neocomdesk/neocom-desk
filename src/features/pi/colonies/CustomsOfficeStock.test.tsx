@@ -60,6 +60,12 @@ describe('CustomsOfficeStock', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('says the read is partial instead of calling the office empty', async () => {
+    loadAssets.mockResolvedValue({ cached: { data: [], truncated: true } } as never);
+    show(PLANET);
+    expect(await screen.findByText(/some stock may be missing/)).toBeInTheDocument();
+  });
+
   it('says so when the assets could not be read', async () => {
     answer(null);
     show(PLANET);

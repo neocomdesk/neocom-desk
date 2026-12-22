@@ -11176,7 +11176,8 @@
       "holds": "What it holds",
       "noColonies": "The pilots with items here have no colonies.",
       "unread": "Some colonies could not be read, so a planet may be missing. Try again later.",
-      "placeName": "Customs office, {{planet}}"
+      "placeName": "Customs office, {{planet}}",
+      "loading": "Loading colonies"
     }
   },
   "mail": {
@@ -13095,7 +13096,8 @@
     "customsOffice": {
       "title": "In the customs office",
       "help": "What this pilot holds in the customs office you linked to this planet on the Assets page. EVE refreshes it about once an hour.",
-      "unread": "This pilot's assets could not be read, so the stock is not known."
+      "unread": "This pilot's assets could not be read, so the stock is not known.",
+      "partial": "some stock may be missing"
     }
   },
   "piShared": {

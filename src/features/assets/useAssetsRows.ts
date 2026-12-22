@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { nextDataTableSort } from '@/components/ui';
 import type { DataTableSort } from '@/components/ui';
 import { buildLevelSections, sortLevelNodes, type LevelSortColumn } from './assetLevelSort';
@@ -82,7 +82,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     assetNames,
     pinStateFor,
     customsOfficeLinks,
-    planetLabel,
+    labelNames,
   } = assetsData;
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -168,25 +168,18 @@ export function useAssetsRows(assetsData: AssetsData) {
         : fullTree,
     [fullTree, kindFilter, minValueThreshold, priceByTypeId, itemValueByItemId]
   );
-  const rootLabel = useCallback(
-    (locationId: number, locationType: CharacterAsset['location_type']) => {
-      const planetId = customsOfficeLinks[locationId];
-      if (planetId !== undefined && !mergedLocationNames.has(locationId))
-        return t('assets.customsOffice.placeName', { planet: planetLabel(planetId) });
-      return locationLabel(
-        locationId,
-        locationType,
-        mergedLocationNames,
+  const stationLabelFor = useMemo(
+    () => (station: AssetTreeStation) =>
+      locationLabel(
+        station.locationId,
+        station.locationType,
+        labelNames,
         assetsByItemId,
         mergedTypeNames,
         t
-      );
-    },
-    [customsOfficeLinks, planetLabel, mergedLocationNames, assetsByItemId, mergedTypeNames, t]
-  );
-  const stationLabelFor = useCallback(
-    (station: AssetTreeStation) => rootLabel(station.locationId, station.locationType),
-    [rootLabel]
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is stable from i18next
+    [labelNames, assetsByItemId, mergedTypeNames]
   );
   const sortedTree = useMemo(
     () =>
@@ -237,7 +230,14 @@ export function useAssetsRows(assetsData: AssetsData) {
   function trailFor(asset: CharacterAsset): string[] {
     const { chain, rootLocationId, rootLocationType } = assetHolderChain(asset, assetsByItemId);
     return [
-      rootLabel(rootLocationId, rootLocationType),
+      locationLabel(
+        rootLocationId,
+        rootLocationType,
+        labelNames,
+        assetsByItemId,
+        mergedTypeNames,
+        t
+      ),
       ...chain.map((parent) => mergedTypeNames.get(parent.type_id) ?? `Type #${parent.type_id}`),
     ];
   }

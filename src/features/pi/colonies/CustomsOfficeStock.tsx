@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { InfoTooltip } from '@/components/ui';
+import { IncompleteNotice, InfoTooltip } from '@/components/ui';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { linkedOfficeIds, officeStock } from '@/engine/pi/customsOfficeStock';
 import { loadCharacterAssets } from '@/features/assets/assets';
@@ -18,7 +18,7 @@ async function loadOfficeStock(characterId: number, officeIds: readonly number[]
     loadTypeNames(typeIds),
     loadTypeVolumes(typeIds),
   ]);
-  return { stock, typeNames, volumes };
+  return { stock, typeNames, volumes, truncated: cached.truncated };
 }
 
 export function CustomsOfficeStock({
@@ -36,7 +36,7 @@ export function CustomsOfficeStock({
   );
   const { status, data } = useKeyedLoad(offices === '' ? null : `${characterId}|${offices}`, load);
   const failed = status === 'failed' || data === null;
-  if (!failed && !data?.stock.length) return null;
+  if (!failed && !data?.truncated && !data?.stock.length) return null;
   const title = t('piColonies.customsOffice.title');
   return (
     <section className="space-y-2 border-t border-line p-3">
@@ -48,7 +48,15 @@ export function CustomsOfficeStock({
         />
       </h4>
       {data ? (
-        <OfficeStockList {...data} linked />
+        <div className="space-y-2 md:max-w-md">
+          {data.truncated && <IncompleteNotice hint={t('piColonies.customsOffice.partial')} />}
+          <OfficeStockList
+            stock={data.stock}
+            typeNames={data.typeNames}
+            volumes={data.volumes}
+            linked
+          />
+        </div>
       ) : (
         <p className="text-xs text-text-dim">{t('piColonies.customsOffice.unread')}</p>
       )}

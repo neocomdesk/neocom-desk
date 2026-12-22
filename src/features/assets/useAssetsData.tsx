@@ -406,6 +406,20 @@ export function useAssetsData() {
   );
   const systemNames = useExportSystemNames(exportArmed, systemRefs);
 
+  const customsOfficeLinks = useCustomsOfficeLinkMap();
+  const planetLabel = useLinkedPlanetLabel(customsOfficeLinks);
+  const labelNames = useMemo(
+    () =>
+      new Map([
+        ...Object.entries(customsOfficeLinks).map(([locationId, planetId]): [number, string] => [
+          Number(locationId),
+          t('assets.customsOffice.placeName', { planet: planetLabel(planetId) }),
+        ]),
+        ...mergedLocationNames,
+      ]),
+    [customsOfficeLinks, planetLabel, mergedLocationNames, t]
+  );
+
   function buildCsvGroups() {
     const searched = matchAssets(mergedAssets, mergedTypeNames, debouncedSearch, assetNames);
     const matches =
@@ -429,7 +443,7 @@ export function useAssetsData() {
         label: locationLabel(
           locationId,
           locationEntries[0].asset.location_type,
-          mergedLocationNames,
+          labelNames,
           assetsByItemId,
           mergedTypeNames,
           t
@@ -440,8 +454,6 @@ export function useAssetsData() {
   }
 
   const placeNicknames = usePlaceNicknameMap();
-  const customsOfficeLinks = useCustomsOfficeLinkMap();
-  const planetLabel = useLinkedPlanetLabel(customsOfficeLinks);
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
   const assetsExport: TableExport<AssetCsvRow> = {
     surface: 'assets',
@@ -456,7 +468,7 @@ export function useAssetsData() {
         assetsByItemId,
         typeNames: mergedTypeNames,
         gameNames: assetNames,
-        locationNames: mergedLocationNames,
+        locationNames: labelNames,
         systemNameByLocationId: systemNames.names,
         priceByTypeId,
         itemValueByItemId,
@@ -516,6 +528,7 @@ export function useAssetsData() {
     placeNicknames,
     customsOfficeLinks,
     planetLabel,
+    labelNames,
     view,
     setView,
     debouncedSearch,

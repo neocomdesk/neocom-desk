@@ -21,6 +21,7 @@ import {
   rowInteractiveClassName,
   tappableRowClassName,
 } from '@/components/ui/controlStyles';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 import { ItemInfoLink } from '@/features/entities';
 import { formatUnitVolume } from '@/lib/volume';
@@ -185,6 +186,7 @@ export function LocationRow({
     resolved: !unresolvedParent,
   });
   const navigate = useNavigate();
+  const afterMenu = useOpenAfterMenu();
   const pinned = pinState !== 'unpinned';
   const row = (
     <div
@@ -223,8 +225,8 @@ export function LocationRow({
             truncate
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
-            {linked ? null : unresolvedParent ? (
-              <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
+            {unresolvedParent ? (
+              !linked && <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
             ) : (
               <JumpsAwayText
                 result={jumpsAway}
@@ -233,7 +235,7 @@ export function LocationRow({
                 linkClassName="pointer-events-auto relative z-10 -my-1.5 py-1.5"
               />
             )}
-            {!linked && <span aria-hidden="true">·</span>}
+            {!(unresolvedParent && linked) && <span aria-hidden="true">·</span>}
             <span className="tabular-nums">{t('assets.itemCount', { count: itemCount })}</span>
             <span aria-hidden="true">·</span>
             <span
@@ -267,6 +269,7 @@ export function LocationRow({
   return (
     <RowActionsMenu
       name={label}
+      onCloseAutoFocus={afterMenu.onCloseAutoFocus}
       items={
         <PlaceRowMenuItems
           actions={actions}
@@ -276,7 +279,7 @@ export function LocationRow({
           onTogglePin={onTogglePin}
           onRename={() => void navigate(href, { state: RENAME_PLACE_STATE })}
           linked={linked}
-          onLinkPlanet={onLinkPlanet}
+          onLinkPlanet={onLinkPlanet && (() => afterMenu.run(onLinkPlanet))}
           t={t}
         />
       }

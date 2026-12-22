@@ -11768,7 +11768,8 @@
       "holds": "Contenu",
       "noColonies": "Les pilotes qui ont des objets ici n'ont aucune colonie.",
       "unread": "Certaines colonies n'ont pas pu être lues, une planète peut donc manquer. Réessayez plus tard.",
-      "placeName": "Bureau des douanes, {{planet}}"
+      "placeName": "Bureau des douanes, {{planet}}",
+      "loading": "Chargement des colonies"
     }
   },
   "mail": {
@@ -13824,7 +13825,8 @@
     "customsOffice": {
       "title": "Au bureau des douanes",
       "help": "Ce que ce pilote stocke dans le bureau des douanes que vous avez associé à cette planète sur la page Possessions. EVE l'actualise environ une fois par heure.",
-      "unread": "Les possessions de ce pilote n'ont pas pu être lues, le stock est donc inconnu."
+      "unread": "Les possessions de ce pilote n'ont pas pu être lues, le stock est donc inconnu.",
+      "partial": "une partie du stock peut manquer"
     }
   },
   "piShared": {

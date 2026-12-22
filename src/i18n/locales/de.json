@@ -11175,7 +11175,8 @@
       "holds": "Inhalt",
       "noColonies": "Die Piloten mit Gegenständen hier haben keine Kolonien.",
       "unread": "Einige Kolonien konnten nicht gelesen werden, daher fehlt vielleicht ein Planet. Versuchen Sie es später erneut.",
-      "placeName": "Zollamt, {{planet}}"
+      "placeName": "Zollamt, {{planet}}",
+      "loading": "Kolonien werden geladen"
     }
   },
   "mail": {
@@ -13094,7 +13095,8 @@
     "customsOffice": {
       "title": "Im Zollamt",
       "help": "Was dieser Pilot in dem Zollamt lagert, das Sie auf der Seite Assets mit diesem Planeten verknüpft haben. EVE aktualisiert es etwa einmal pro Stunde.",
-      "unread": "Die Assets dieses Piloten konnten nicht gelesen werden, der Bestand ist daher unbekannt."
+      "unread": "Die Assets dieses Piloten konnten nicht gelesen werden, der Bestand ist daher unbekannt.",
+      "partial": "ein Teil des Bestands fehlt vielleicht"
     }
   },
   "piShared": {

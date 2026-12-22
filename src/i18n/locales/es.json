@@ -11768,7 +11768,8 @@
       "holds": "Contenido",
       "noColonies": "Los pilotos con objetos aquí no tienen colonias.",
       "unread": "No se pudieron leer algunas colonias, así que puede faltar un planeta. Inténtalo más tarde.",
-      "placeName": "Oficina de aduanas, {{planet}}"
+      "placeName": "Oficina de aduanas, {{planet}}",
+      "loading": "Cargando colonias"
     }
   },
   "mail": {
@@ -13824,7 +13825,8 @@
     "customsOffice": {
       "title": "En la oficina de aduanas",
       "help": "Lo que este piloto guarda en la oficina de aduanas que vinculaste a este planeta en la página Activos. EVE lo actualiza más o menos una vez por hora.",
-      "unread": "No se pudieron leer los activos de este piloto, así que no se conoce el contenido."
+      "unread": "No se pudieron leer los activos de este piloto, así que no se conoce el contenido.",
+      "partial": "puede faltar parte del contenido"
     }
   },
   "piShared": {
