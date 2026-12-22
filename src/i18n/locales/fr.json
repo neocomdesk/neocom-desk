@@ -18622,7 +18622,6 @@
       "selectAll": "Tout sélectionner",
       "selectNone": "Ne rien sélectionner",
       "grantSelected": "Accorder la sélection ({{count}})",
-      "corpRoles": "Rôles : {{roles}}",
       "corpRolesUnknown": "Les rôles de corporation s’affichent une fois accordés.",
       "notAsked": "Non demandée sur les autres pages.",
       "askAgain": "Redemander",

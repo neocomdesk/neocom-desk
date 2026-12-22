@@ -5,8 +5,13 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
 import { type EsiKillmail, type SrpKillmailSource, type ZkillRecord } from './srpKillmail.js';
-import { turnOnSrp } from './srpStore.js';
-import { parseReportedLosses, reportLosses, type ReportDeps } from './detectedLosses.js';
+import { installRef } from './discordInstallStore.js';
+import {
+  listDetectedLosses,
+  parseReportedLosses,
+  reportLosses,
+  type ReportDeps,
+} from './detectedLosses.js';
 import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
 
 const CORP = 98000001;
@@ -117,7 +122,7 @@ emulatorSuite('reportLosses (emulator)', () => {
     affiliations.clear();
     killmails.clear();
     for (const id of [DIRECTOR, PILOT, OTHER_PILOT]) affiliations.set(id, CORP);
-    await turnOnSrp(deps(), who(DIRECTOR), call(DIRECTOR));
+    await installRef(db, CORP).set({ guildId: '1', applicationId: '2' });
     loss(1001);
   });
 
@@ -166,8 +171,8 @@ emulatorSuite('reportLosses (emulator)', () => {
     expect(posts).toHaveLength(0);
   });
 
-  it('records nothing for a corporation that has not turned SRP on', async () => {
-    await corp().collection('srp').doc('settings').update({ enabled: false });
+  it('records nothing for a corporation without the Discord bot, and needs no SRP', async () => {
+    await installRef(db, CORP).delete();
     expect(await report([1001])).toEqual({ recorded: 0 });
     expect(await stored(1001)).toBeUndefined();
   });
@@ -193,5 +198,35 @@ emulatorSuite('reportLosses (emulator)', () => {
     );
     expect(result).toEqual({ recorded: 1 });
     expect(await stored(1001)).toBeDefined();
+  });
+
+  it('lists the recorded losses newest first for an officer, with or without SRP, inside the window', async () => {
+    loss(1010, { killedAt: T0 - 5 * HOUR });
+    loss(1011, { killedAt: T0 - 29 * DAY });
+    await report([1001, 1010, 1011]);
+    await corp()
+      .collection('detectedLosses')
+      .doc('1012')
+      .set({
+        killmailId: 1012,
+        hash: HASH,
+        victimCharacterId: null,
+        hullTypeId: HULL,
+        solarSystemId: 1,
+        killedAt: T0 - 35 * DAY,
+        value: null,
+      });
+    const { losses, capped } = await listDetectedLosses(deps(), who(DIRECTOR), call(DIRECTOR));
+    expect(losses.map((l) => l.killmailId)).toEqual([1001, 1010, 1011]);
+    expect(losses[0]).toEqual({
+      killmailId: 1001,
+      hash: HASH,
+      victimCharacterId: PILOT,
+      hullTypeId: HULL,
+      solarSystemId: 30000142,
+      killedAt: T0 - 2 * HOUR,
+      value: 20_000_000,
+    });
+    expect(capped).toBe(false);
   });
 });

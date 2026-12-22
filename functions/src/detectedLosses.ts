@@ -5,7 +5,14 @@ import { boundedString, record } from './communities.js';
 import { intIn } from './inputParse.js';
 import { isAlreadyExists } from './firestoreErrors.js';
 import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
-import { authorizeMember, softZkill, srpSettingsRef, type SrpFileDeps } from './srpStore.js';
+import { installOfCorporation } from './discordInstallStore.js';
+import {
+  authorizeMember,
+  authorizeSrpOfficer,
+  softZkill,
+  type SrpDeps,
+  type SrpFileDeps,
+} from './srpStore.js';
 import { withinWindow } from './srpKillmail.js';
 import { takeFetchSlot } from './srpThrottle.js';
 import { CORPS_COLLECTION, SRP_DETECTED_LOSSES } from './srpTypes.js';
@@ -96,8 +103,7 @@ export async function reportLosses(
 ): Promise<{ recorded: number }> {
   const member = await authorizeMember(deps, caller, call);
   const { corporationId } = member;
-  const settings = (await srpSettingsRef(deps.db, corporationId).get()).data();
-  if (settings?.enabled !== true) return { recorded: 0 };
+  if (!(await installOfCorporation(deps.db, corporationId))) return { recorded: 0 };
   const known = await recordedIds(
     deps.db,
     corporationId,
@@ -148,4 +154,47 @@ export async function reportLosses(
       .catch(() => deps.log?.('Detected loss Discord post failed', { corporationId }));
   }
   return { recorded };
+}
+
+export const DETECTED_LIST_LIMIT = 100;
+
+export interface DetectedLossRow {
+  killmailId: number;
+  hash: string;
+  victimCharacterId: number | null;
+  hullTypeId: number;
+  solarSystemId: number;
+  killedAt: number;
+  value: number | null;
+}
+
+export async function listDetectedLosses(
+  deps: SrpDeps,
+  caller: Caller,
+  call: BookCall
+): Promise<{ losses: DetectedLossRow[]; capped: boolean }> {
+  await authorizeSrpOfficer(deps, caller, call, 'edit');
+  const snap = await deps.db
+    .collection(CORPS_COLLECTION)
+    .doc(String(call.corporationId))
+    .collection(SRP_DETECTED_LOSSES)
+    .where('killedAt', '>=', deps.now() - DETECTED_WINDOW_MS)
+    .orderBy('killedAt', 'desc')
+    .limit(DETECTED_LIST_LIMIT)
+    .get();
+  return {
+    losses: snap.docs.map((doc) => {
+      const data = doc.data() as DetectedLoss;
+      return {
+        killmailId: Number(doc.id),
+        hash: data.hash,
+        victimCharacterId: data.victimCharacterId,
+        hullTypeId: data.hullTypeId,
+        solarSystemId: data.solarSystemId,
+        killedAt: data.killedAt,
+        value: data.value,
+      };
+    }),
+    capped: snap.size === DETECTED_LIST_LIMIT,
+  };
 }

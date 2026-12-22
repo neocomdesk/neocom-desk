@@ -12,7 +12,6 @@ import { isPermissionGranted } from '@/esi/scopes';
 import { AUTHORIZED_APPS_URL } from '@/lib/links';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
-import { corpRoleLabel } from '@/features/corp/roles';
 import { SettingsHint } from '@/features/settings/settingsFields';
 import { usePhoneFold } from '@/features/settings/usePhoneFold';
 import { usePermissionMarkDismissals } from './permissionMarkDismissals';
@@ -73,11 +72,7 @@ export function PermissionsPanel() {
   }
 
   function corpNote(): string | null {
-    if (corp.state === 'not-granted') return t('settings.permissions.corpRolesUnknown');
-    if (corp.roles.length === 0) return null;
-    return t('settings.permissions.corpRoles', {
-      roles: corp.roles.map(corpRoleLabel).join(', '),
-    });
+    return corp.state === 'not-granted' ? t('settings.permissions.corpRolesUnknown') : null;
   }
 
   const missing = SCOPE_GROUPS.filter((group) => statusOf(group) === 'missing');
@@ -178,7 +173,7 @@ export function PermissionsPanel() {
         )}
         {writes.length > 0 &&
           (headed ? (
-            <section aria-label={t('permissions.writeSection')} className="space-y-1 pt-2">
+            <section aria-label={t('permissions.writeSection')} className="space-y-1 pt-8">
               <h3 className="text-sm font-semibold text-text">{t('permissions.writeSection')}</h3>
               <p className="text-xs text-text-dim">{t('permissions.writeSectionHint')}</p>
               <ul className="grid text-xs xl:grid-cols-2 xl:gap-x-8">{writes.map(renderRow)}</ul>
