@@ -33,4 +33,17 @@ describe('NavItem locked', () => {
     expect(link).toHaveAccessibleName(badge ? 'Alerts, 3 waiting' : 'Mining');
     expect(link).toHaveAccessibleDescription('Needs a new login');
   });
+
+  it('moves the lock left of an attention dot, which keeps its accent', () => {
+    render(
+      <MemoryRouter>
+        <NavItem to="/mining" label="Mining" locked attention presentation="tab" />
+      </MemoryRouter>
+    );
+    const link = screen.getByRole('link');
+    expect(link.querySelector('[data-locked-mark]')).toHaveClass('left-1');
+    expect(link.querySelector('[data-attention-dot]')).toHaveClass('bg-accent');
+    expect(link).toHaveAccessibleName('Mining, needs attention');
+    expect(link).toHaveAccessibleDescription('Needs a new login');
+  });
 });
