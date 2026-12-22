@@ -3,11 +3,11 @@ import { entriesInDraft } from '@/lib/entriesInDraft';
 
 describe('entriesInDraft', () => {
   const unmatched = [{ name: 'Nope', lines: [2, 4] }];
-  const appraised = 'Tritanium 1\r\nNope 2\r\nPyerite 3\r\nNope 4';
-  const linesIn = (draft: string) => entriesInDraft(draft, appraised, unmatched);
+  const submitted = 'Tritanium 1\r\nNope 2\r\nPyerite 3\r\nNope 4';
+  const linesIn = (draft: string) => entriesInDraft(draft, submitted, unmatched);
 
   it('keeps the numbers whatever the line breaks', () => {
-    expect(linesIn(appraised.replaceAll('\r\n', '\n'))).toEqual(unmatched);
+    expect(linesIn(submitted.replaceAll('\r\n', '\n'))).toEqual(unmatched);
   });
 
   it('drops only the line that was edited', () => {
@@ -24,7 +24,7 @@ describe('entriesInDraft', () => {
     expect(linesIn('Tritanium 1')).toEqual([]);
   });
 
-  it('leaves the entries alone when the appraised text is unknown', () => {
+  it('leaves the entries alone when the submitted text is unknown', () => {
     expect(entriesInDraft('Tritanium 1', undefined, unmatched)).toBe(unmatched);
   });
 });

@@ -186,7 +186,6 @@ export function ImportClipboardDialog({
             if (!needsReview) handleImport();
           }}
           rows={8}
-          className="text-xs"
           aria-describedby={empty ? 'clipboard-import-empty' : undefined}
         />
         {empty && <FieldError id="clipboard-import-empty">{t('plans.importEmpty')}</FieldError>}

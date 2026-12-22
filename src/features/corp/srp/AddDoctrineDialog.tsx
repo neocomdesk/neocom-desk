@@ -187,7 +187,6 @@ export function AddDoctrineDialog({ source, characterId, onAdd, onClose }: Props
                 id={textId}
                 ref={areaRef}
                 rows={8}
-                className="w-full"
                 value={text}
                 placeholder={t('srp.settings.doctrines.dialog.eftPlaceholder')}
                 aria-invalid={parsed.failed && text.trim() !== '' ? true : undefined}

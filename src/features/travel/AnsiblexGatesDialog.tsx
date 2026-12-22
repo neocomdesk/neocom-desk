@@ -145,7 +145,7 @@ export function AnsiblexGatesDialog({
         (pasteResult?.errors ?? []).map((error) => ({ ...error, lines: [error.line] }))
       ).flatMap(({ lines, ...error }) => lines.map((line) => [line, { ...error, line }]))
     ).values(),
-  ];
+  ].sort((a, b) => a.line - b.line);
   const [searches, setSearches] = useState<ReadonlyMap<number, SearchStatus>>(new Map());
   const searching = [...searches.values()].includes('running');
   const findReason =

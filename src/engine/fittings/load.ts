@@ -204,7 +204,7 @@ export async function loadText(
       loadEftFitting(workbenchEft, typeByName, slotByTypeId, mutaplasmids)
     );
   } else if (input.kind === 'dna') {
-    parts = loadDnaFitting(input.dna, slotByTypeId);
+    parts = numberedFrom(text, input.dna, loadDnaFitting(input.dna, slotByTypeId));
   } else {
     const read = await readKillmail(input.killmailId, input.hash, slotByTypeId, sources);
     if (typeof read === 'string') return failed(read);

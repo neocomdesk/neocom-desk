@@ -199,4 +199,20 @@ describe('FittingLoadCard — unresolved line numbers', () => {
     await userEvent.type(box, 'x');
     expect(marked()).toEqual([]);
   });
+
+  it("does not put the last load's marks on a paste that failed to load", async () => {
+    render(
+      <FittingLoadCard
+        onLoad={vi.fn().mockRejectedValue(new Error('boom'))}
+        lastLoad={failed}
+        shareError={null}
+        tooLargeToShare={false}
+        onLoadFittingXmlDocument={vi.fn()}
+        onOpenLoaded={vi.fn()}
+      />
+    );
+    await userEvent.type(screen.getByRole('textbox'), 'first{Enter}Nope');
+    await userEvent.click(screen.getByRole('button', { name: 'Load' }));
+    expect(document.querySelectorAll('li[data-error]')).toHaveLength(0);
+  });
 });

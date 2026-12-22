@@ -101,9 +101,10 @@ export function FittingLoadCard({
   async function handleLoad() {
     setLoading(true);
     setThrown(null);
-    setLoadedText(text);
+    setLoadedText(null);
     try {
       await onLoad(text);
+      setLoadedText(text);
     } catch (err) {
       setThrown(classifyThrown(err));
     } finally {
