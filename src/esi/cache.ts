@@ -963,6 +963,7 @@ async function dropOrphanMeta(characterId: number, key: string): Promise<void> {
 export {
   readCached,
   readCachedEntries,
+  readCachedPairs,
   readCachedRows,
   writeCached,
   writeCachedMany,
