@@ -82,6 +82,5 @@ describe('Industry in Visitor mode', () => {
     window.history.pushState({}, '', '/industry/plans');
     await renderIndustryRoutes();
     expect(await screen.findByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Try an example/ })).not.toBeInTheDocument();
   });
 });

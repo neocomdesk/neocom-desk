@@ -3640,8 +3640,7 @@
     "newToIndustry": "New to Industry?",
     "firstPlan": {
       "label": "Product to build",
-      "hint": "Type an item name, then pick it from the list.",
-      "example": "Try an example: {{name}}"
+      "hint": "Type an item name, then pick it from the list."
     },
     "explainer": {
       "title": "New to Industry?",

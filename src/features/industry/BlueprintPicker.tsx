@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Fields, LiveStatus, SearchInput } from '@/components/ui';
+import { Field, Fields, LiveStatus, SearchInput } from '@/components/ui';
 import {
   focusRingInsetClassName,
   rowInteractiveClassName,
@@ -15,7 +15,6 @@ import { IndustryActivityPill } from './IndustryActivityPill';
 import type { CharacterBlueprint } from '@/esi/endpoints';
 
 const MAX_RESULTS = 20;
-const EXAMPLE_PRODUCT_TYPE_ID = 587;
 
 interface BlueprintPickerProps {
   catalog: BlueprintCatalog;
@@ -38,7 +37,6 @@ export function BlueprintPicker({
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
-  const example = firstPlan ? catalog.byProductTypeID.get(EXAMPLE_PRODUCT_TYPE_ID) : undefined;
   const inventionName = (entry: BlueprintCatalogEntry) =>
     t('industry.invention.planName', { blueprint: entry.blueprint.name });
 
@@ -82,19 +80,6 @@ export function BlueprintPicker({
         </Fields>
       ) : (
         search
-      )}
-      {example && query === '' && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="mt-2"
-          onClick={() => {
-            setQuery(example.productName);
-            inputRef.current?.focus();
-          }}
-        >
-          {t('industry.firstPlan.example', { name: example.productName })}
-        </Button>
       )}
       <LiveStatus>
         {query.trim() !== '' && t('industry.addPlanResults', { count: results.length })}

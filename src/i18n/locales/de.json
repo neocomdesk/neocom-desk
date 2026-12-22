@@ -3640,8 +3640,7 @@
     "newToIndustry": "Neu in der Industrie?",
     "firstPlan": {
       "label": "Zu bauendes Produkt",
-      "hint": "Geben Sie einen Gegenstandsnamen ein und wählen Sie ihn dann aus der Liste.",
-      "example": "Beispiel ausprobieren: {{name}}"
+      "hint": "Geben Sie einen Gegenstandsnamen ein und wählen Sie ihn dann aus der Liste."
     },
     "explainer": {
       "title": "Neu in der Industrie?",

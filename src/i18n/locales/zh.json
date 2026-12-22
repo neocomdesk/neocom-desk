@@ -3494,8 +3494,7 @@
     "newToIndustry": "刚接触工业？",
     "firstPlan": {
       "label": "要制造的产品",
-      "hint": "输入物品名称，然后从列表中选择。",
-      "example": "试试示例：{{name}}"
+      "hint": "输入物品名称，然后从列表中选择。"
     },
     "explainer": {
       "title": "刚接触工业？",

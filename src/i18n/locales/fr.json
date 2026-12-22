@@ -3786,8 +3786,7 @@
     "newToIndustry": "Nouveau dans l'industrie ?",
     "firstPlan": {
       "label": "Produit à fabriquer",
-      "hint": "Saisissez le nom d’un objet, puis choisissez-le dans la liste.",
-      "example": "Essayer un exemple : {{name}}"
+      "hint": "Saisissez le nom d’un objet, puis choisissez-le dans la liste."
     },
     "explainer": {
       "title": "Nouveau dans l'industrie ?",

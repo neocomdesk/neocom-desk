@@ -1072,17 +1072,12 @@ describe('BuildPlanList: first plan (issue #7689)', () => {
     return onCreate;
   }
 
-  it('labels the search, and the example fills it without creating a plan', async () => {
+  it('labels the search and creates a plan from a pick', async () => {
     const onCreate = renderEmpty();
     const search = screen.getByRole('searchbox', { name: 'Product to build' });
     expect(search).toHaveAccessibleDescription('Type an item name, then pick it from the list.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Try an example: Rifter' }));
-    expect(search).toHaveValue('Rifter');
-    await userEvent.clear(search);
-    expect(onCreate).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Try an example: Rifter' }));
+    await userEvent.type(search, 'Rift');
     await userEvent.click(screen.getByRole('button', { name: /^Rifter/ }));
     expect(onCreate).toHaveBeenCalledExactlyOnceWith(RIFTER_ENTRY);
   });
@@ -1090,6 +1085,5 @@ describe('BuildPlanList: first plan (issue #7689)', () => {
   it('shows no onboarding once a Build Group exists', () => {
     renderEmpty([{ id: 'g', name: 'Group' }]);
     expect(screen.getByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Try an example/ })).not.toBeInTheDocument();
   });
 });
