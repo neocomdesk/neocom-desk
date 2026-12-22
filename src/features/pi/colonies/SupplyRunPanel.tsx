@@ -96,7 +96,7 @@ export function SupplyRunPanel({ colonies, pi, haulDays, unread }: SupplyRunPane
     );
   const copyButton = (
     <Button
-      variant="primary"
+      variant="accent"
       aria-disabled={copyBlock !== null}
       onClick={() => {
         if (!copyBlock) void copy();
@@ -210,7 +210,9 @@ export function SupplyRunPanel({ colonies, pi, haulDays, unread }: SupplyRunPane
                         <ul className="pl-6 text-xs">
                           {(manifest.colonies.get(e.key) ?? []).map((line) => (
                             <li key={line.typeId} className="flex flex-wrap gap-x-2">
-                              <span className="min-w-0 flex-1 truncate">{line.name}</span>
+                              <span className="min-w-0 flex-1 truncate">
+                                <PiProductLink typeId={line.typeId}>{line.name}</PiProductLink>
+                              </span>
                               <span className="tabular-nums">
                                 {t('piColonies.supply.units', { units: formatCount(line.units) })}
                               </span>
