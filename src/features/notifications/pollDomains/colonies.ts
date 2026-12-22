@@ -39,12 +39,13 @@ export const colonyDomain = defineDomain<
   entriesKey: 'colonies',
   isEntry: isColonySnapshotEntry,
   load: async (characterId) => {
-    const planetsResult = await loadCharacterPlanets(characterId);
+    const planetsResult = await loadCharacterPlanets(characterId, { awaitLive: true });
     if (planetsResult.needsReauth || planetsResult.cached === null) return null;
     const planets = planetsResult.cached.data;
     const details = await loadAllColonyDetails(
       characterId,
-      planets.map((p) => p.planet_id)
+      planets.map((p) => p.planet_id),
+      new Map(planets.map((p) => [p.planet_id, p.last_update]))
     );
     const thresholds = await currentThresholds(characterId);
     const thresholdMs = thresholds.extractorExpiringLeadHours * HOUR_MS;
