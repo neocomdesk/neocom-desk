@@ -73,6 +73,7 @@ import { AppraisalSettingsForm } from '@/features/market/AppraisalSettingsForm';
 import { usePageHeaderSlots } from '@/features/market/pageHeaderSlots';
 import { useAppraisalListUrl } from '@/features/market/useAppraisalListUrl';
 import { useAppraisal } from '@/features/market/useAppraisal';
+import type { AppraisalSource } from '@/features/market/AppraisalSourceSelect';
 import { tradeHubStanding, useTradeHubStandings } from '@/features/market/useTradeHubStandings';
 import {
   PRICE_PERCENT_PARAM,
@@ -178,7 +179,9 @@ export function Market() {
     pinWithTarget: handlePinWithTarget,
   } = itemActions.quickbar;
 
+  const [appraisalSource, setAppraisalSource] = useState<AppraisalSource>('paste');
   function handleViewQuickbarInAppraisal() {
+    setAppraisalSource('paste');
     appraisal.appraiseText(quickbarToPasteText(quickbarItems));
     changeTab('appraisal', true);
   }
@@ -289,6 +292,15 @@ export function Market() {
     refiningSetup,
     refiningHydrated
   );
+  const fitAppraisal = useAppraisal(
+    appraisalHub,
+    pricePercent,
+    activeCharacterId,
+    refiningSetup,
+    refiningHydrated,
+    { remember: false }
+  );
+  const shownAppraisal = appraisalSource === 'fittings' ? fitAppraisal : appraisal;
   const handledAppraiseKey = useRef<string | null>(null);
   const ownedControlsRequested =
     (location.state as Partial<MarketAppraiseState> | null)?.showOwnedControls === true;
@@ -296,10 +308,14 @@ export function Market() {
     const text = (location.state as Partial<MarketAppraiseState> | null)?.appraiseText;
     if (!text || handledAppraiseKey.current === location.key) return;
     handledAppraiseKey.current = location.key;
+    setAppraisalSource('paste');
     appraisal.appraiseText(text);
   }, [location.key, location.state, appraisal]);
-  const sharedSeed = useSharedAppraisalSeed((text) => appraisal.appraiseText(text));
-  useAppraisalListUrl(appraisal, tab === 'appraisal');
+  const sharedSeed = useSharedAppraisalSeed((text) => {
+    setAppraisalSource('paste');
+    appraisal.appraiseText(text);
+  });
+  useAppraisalListUrl(appraisal, tab === 'appraisal' && appraisalSource === 'paste');
   const tradeHubStandings = useTradeHubStandings(activeCharacterId);
 
   const {
@@ -448,7 +464,7 @@ export function Market() {
     t,
     onBrowserTab: tab === 'browser',
     onAppraisalTab: tab === 'appraisal',
-    refreshAppraisal: appraisal.refresh,
+    refreshAppraisal: shownAppraisal.refresh,
     catalogueError,
     retryCatalogue,
     refreshOrderBook,
@@ -578,7 +594,9 @@ export function Market() {
                   onClick={handleRefresh}
                   busy={
                     tab === 'appraisal'
-                      ? appraisal.result === null || appraisal.loading || appraisal.live.checking
+                      ? shownAppraisal.result === null ||
+                        shownAppraisal.loading ||
+                        shownAppraisal.live.checking
                       : !catalogueError && (selectedTypeId === null || orderBookLoading)
                   }
                 />
@@ -617,7 +635,9 @@ export function Market() {
 
             {tab === 'appraisal' && (
               <AppraisalPanel
-                controller={appraisal}
+                controller={shownAppraisal}
+                source={appraisalSource}
+                onSourceChange={setAppraisalSource}
                 pricePercent={pricePercent}
                 onPricePercentChange={handlePricePercentChange}
                 hub={appraisalHub}

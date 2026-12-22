@@ -44,6 +44,7 @@ interface AppraisalResultActionsProps {
   copy: Pick<CopyLists, 'copied' | 'pending' | 'copyLists' | 'handleCopy'>;
   janice: Pick<Janice, 'handleOpenInJanice'> & { canOpen: boolean };
   characterId: number | null;
+  multibuyHeld?: string;
   rowCount: number;
   tableRows: readonly OwnedRow[];
 }
@@ -58,6 +59,7 @@ export function AppraisalResultActions({
   copy: { copied, pending, copyLists, handleCopy },
   janice: { handleOpenInJanice, canOpen },
   characterId,
+  multibuyHeld,
   rowCount,
   tableRows,
 }: AppraisalResultActionsProps) {
@@ -175,6 +177,10 @@ export function AppraisalResultActions({
                 )}
               </MenuSubContent>
             </MenuSub>
+          ) : list === 'multibuy' && multibuyHeld !== undefined ? (
+            <DisabledMenuItem key={list} reason={multibuyHeld}>
+              {t(`market.appraisal.copyList.${list}`)}
+            </DisabledMenuItem>
           ) : copyLists[list].count === 0 || pending !== null ? (
             <DisabledMenuItem
               key={list}

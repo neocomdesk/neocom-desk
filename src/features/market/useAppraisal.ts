@@ -36,7 +36,8 @@ export function useAppraisal(
   pricePercent: number,
   characterId: number | null,
   refining: RefiningSetup = DEFAULT_REFINING_SETUP,
-  refiningReady = true
+  refiningReady = true,
+  { remember = true }: { remember?: boolean } = {}
 ): AppraisalController {
   const { stationRate, taxRate } = refining;
   const [text, setText] = useState('');
@@ -98,20 +99,25 @@ export function useAppraisal(
     quantityColumn,
   ]);
 
-  const appraiseText = useCallback((next: string) => {
-    setText(next);
-    setPick((current) => (current?.text === next ? current : null));
-    if (next.trim() === '') return;
-    void useRecentAppraisals
-      .getState()
-      .hydrate()
-      .then(() => {
-        const { value, setValue } = useRecentAppraisals.getState();
-        return setValue(addRecent(value, next, Date.now()));
-      });
-    setSubmitted(next);
-    setForceTick((tick) => tick + 1);
-  }, []);
+  const appraiseText = useCallback(
+    (next: string) => {
+      setText(next);
+      setPick((current) => (current?.text === next ? current : null));
+      if (next.trim() === '') return;
+      if (remember) {
+        void useRecentAppraisals
+          .getState()
+          .hydrate()
+          .then(() => {
+            const { value, setValue } = useRecentAppraisals.getState();
+            return setValue(addRecent(value, next, Date.now()));
+          });
+      }
+      setSubmitted(next);
+      setForceTick((tick) => tick + 1);
+    },
+    [remember]
+  );
 
   const appraise = useCallback(() => appraiseText(text), [text, appraiseText]);
 

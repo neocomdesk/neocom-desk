@@ -27,10 +27,16 @@ vi.mock('@/features/assets/assets', () => ({
         ],
       },
     ],
+    skipped: [{ characterId: 8, name: 'Mira' }],
   }),
 }));
 
 describe('loadOwnedLocations', () => {
+  it('names the Characters whose assets could not be read', async () => {
+    resolvePlace.mockResolvedValue({ name: null, systemId: 30000007 });
+    expect((await loadOwnedLocations()).unavailable).toEqual(['Mira']);
+  });
+
   it('asks for a structure as the Character that holds assets there', async () => {
     resolvePlace.mockResolvedValue({ name: null, systemId: 30000007 });
     const locations = await loadOwnedLocations();
