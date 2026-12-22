@@ -39,8 +39,9 @@ export function daysPriceReached(
   now: Date
 ): number | null {
   if (points.length === 0) return null;
-  return filterPriceHistoryRange(points, '30d', now).filter((p) =>
-    isBuyOrder ? p.lowest <= price : p.highest >= price
+  const today = utcDay(now.getTime());
+  return filterPriceHistoryRange(points, '30d', now).filter(
+    (p) => p.date < today && (isBuyOrder ? p.lowest <= price : p.highest >= price)
   ).length;
 }
 

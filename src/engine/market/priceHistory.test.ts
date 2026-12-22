@@ -270,7 +270,11 @@ describe('daysPriceReached', () => {
   });
 
   it('keeps the day 30 days back and drops the one before it', () => {
-    const edge = [reachedDay('2026-11-21', 1, 999), reachedDay('2026-11-22', 1, 999)];
+    const edge = [
+      reachedDay('2026-11-21', 1, 999),
+      reachedDay('2026-11-22', 1, 999),
+      reachedDay('2026-12-22', 1, 999),
+    ];
     expect(daysPriceReached(edge, 100, false, reachedNow)).toBe(1);
   });
 
