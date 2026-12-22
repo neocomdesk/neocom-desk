@@ -396,11 +396,13 @@ export function AppraisalPanel({
   const minusOwnedLabel =
     !minusOwned || ownedFailed
       ? null
-      : ownedPick === 'all'
-        ? t('market.appraisal.minusOwnedChipEverywhere')
-        : t('market.appraisal.minusOwnedChip', {
-            station: ownedScopeLabel(ownedPick, ownedSystems, t),
-          });
+      : fromFittings
+        ? t('market.appraisal.fittings.grossTotals')
+        : ownedPick === 'all'
+          ? t('market.appraisal.minusOwnedChipEverywhere')
+          : t('market.appraisal.minusOwnedChip', {
+              station: ownedScopeLabel(ownedPick, ownedSystems, t),
+            });
 
   const resultReady = !failed && result !== null && rows.length > 0;
   const summaryReady =
@@ -480,8 +482,9 @@ export function AppraisalPanel({
             basis={basisText}
             unresolved={unmatched.length + abyssalLines.length}
             unavailable={minusOwned ? ownedUnavailable : []}
-            copiedCount={copied?.list === 'multibuy' ? copied.count : null}
-            onCopy={() => void handleCopy('multibuy')}
+            requestedShown={!pasteFolded}
+            copying={pending === 'multibuy'}
+            onCopy={() => handleCopy('multibuy')}
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
           />
@@ -582,9 +585,11 @@ export function AppraisalPanel({
               <EmptyState
                 title={t('market.appraisal.emptyTitle')}
                 hint={t(
-                  fromFittings
-                    ? 'market.appraisal.fittings.emptyHint'
-                    : 'market.appraisal.emptyHint'
+                  !fromFittings
+                    ? 'market.appraisal.emptyHint'
+                    : fitList.ready && fitList.library.length === 0
+                      ? 'market.appraisal.fittings.noneSaved'
+                      : 'market.appraisal.fittings.emptyHint'
                 )}
                 className="py-8"
               />

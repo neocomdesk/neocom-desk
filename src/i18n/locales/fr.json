@@ -16742,7 +16742,10 @@
           "loadFailed": "Impossible de charger les données d'objets de ces montages."
         },
         "needsHull": "Choisissez au moins un montage avec un nombre de coques supérieur à zéro.",
-        "emptyHint": "Choisissez des montages enregistrés et un nombre de coques, puis évaluez-les pour voir quoi acheter."
+        "emptyHint": "Choisissez des montages enregistrés et un nombre de coques, puis évaluez-les pour voir quoi acheter.",
+        "grossTotals": "Liste complète, avant déduction du stock",
+        "searchPlaceholder": "Rechercher…",
+        "add": "Ajouter {{name}}"
       }
     },
     "priceHistory": {

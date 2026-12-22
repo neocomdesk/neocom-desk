@@ -16022,7 +16022,10 @@
           "loadFailed": "Couldn't load the item data for these Fittings."
         },
         "needsHull": "Pick at least one Fitting with a hull count above zero.",
-        "emptyHint": "Pick saved Fittings and hull counts, then appraise them to see what to buy."
+        "emptyHint": "Pick saved Fittings and hull counts, then appraise them to see what to buy.",
+        "grossTotals": "Full list, before owned stock",
+        "searchPlaceholder": "Search Fittings…",
+        "add": "Add {{name}}"
       }
     },
     "priceHistory": {

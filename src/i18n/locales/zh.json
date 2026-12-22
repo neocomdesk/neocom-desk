@@ -15046,7 +15046,10 @@
           "loadFailed": "无法加载这些装配的物品数据。"
         },
         "needsHull": "请至少选择一个船体数量大于零的装配。",
-        "emptyHint": "选择已保存的装配和船体数量后进行估价，即可查看需要购买的物品。"
+        "emptyHint": "选择已保存的装配和船体数量后进行估价，即可查看需要购买的物品。",
+        "grossTotals": "完整清单（未扣除库存）",
+        "searchPlaceholder": "搜索装配…",
+        "add": "添加 {{name}}"
       }
     },
     "priceHistory": {

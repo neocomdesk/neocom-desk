@@ -1,8 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { Button, LiveNote, Panel, Spinner } from '@/components/ui';
+import { Button, Panel, Spinner } from '@/components/ui';
 import type { BuyEstimate } from '@/engine/market/appraisalFittings';
 import { formatIsk } from '@/lib/isk';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
+
 import type { BuyListState } from './useFittingsBuyList';
+
+const COPIED_FEEDBACK_MS = 2000;
 
 interface AppraisalBuyListProps {
   state: BuyListState;
@@ -12,8 +16,9 @@ interface AppraisalBuyListProps {
   basis: string;
   unresolved: number;
   unavailable: readonly string[];
-  copiedCount: number | null;
-  onCopy: () => void;
+  requestedShown?: boolean;
+  copying: boolean;
+  onCopy: () => Promise<boolean>;
   onRetry: () => void;
   onFullList: () => void;
 }
@@ -26,12 +31,14 @@ export function AppraisalBuyList({
   basis,
   unresolved,
   unavailable,
-  copiedCount,
+  requestedShown = true,
+  copying,
   onCopy,
   onRetry,
   onFullList,
 }: AppraisalBuyListProps) {
   const { t } = useTranslation();
+  const { copied, flash } = useCopyFeedback<'done' | 'failed'>(COPIED_FEEDBACK_MS);
   const covered = estimate.types === 0 && unresolved === 0;
   const noPrices = estimate.types > 0 && estimate.unpriced === estimate.types;
   return (
@@ -62,23 +69,27 @@ export function AppraisalBuyList({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="flex flex-wrap items-baseline gap-x-3">
-              <span className="text-base font-semibold tabular-nums">
+              <span className="text-xl font-semibold tabular-nums">
                 {covered
                   ? t('market.appraisal.fittings.nothing')
                   : noPrices
                     ? t('market.appraisal.fittings.noPrice')
                     : `${formatIsk(estimate.total)} ISK`}
               </span>
-              <span className="text-xs text-text-dim">
-                {t('market.appraisal.fittings.types', { count: estimate.types })}
-              </span>
+              {!covered && (
+                <span className="text-xs text-text-dim">
+                  {t('market.appraisal.fittings.types', { count: estimate.types })}
+                </span>
+              )}
             </p>
-            <p className="text-[0.6875rem] text-text-dim">
-              {t('market.appraisal.fittings.requested', {
-                hulls: t('market.appraisal.fittings.hulls', { count: hulls }),
-                fits: t('market.appraisal.fittings.fits', { count: fits }),
-              })}
-            </p>
+            {requestedShown && (
+              <p className="text-[0.6875rem] text-text-dim">
+                {t('market.appraisal.fittings.requested', {
+                  hulls: t('market.appraisal.fittings.hulls', { count: hulls }),
+                  fits: t('market.appraisal.fittings.fits', { count: fits }),
+                })}
+              </p>
+            )}
             <p className="text-[0.6875rem] text-text-dim">{basis}</p>
             {estimate.unpriced > 0 && (
               <p className="text-[0.6875rem] text-warning">
@@ -96,25 +107,23 @@ export function AppraisalBuyList({
               </p>
             )}
           </div>
-          <div className="flex flex-col items-end gap-1 max-sm:w-full max-sm:items-stretch">
-            <Button
-              variant="primary"
-              onClick={() => {
-                if (estimate.types > 0) onCopy();
-              }}
-              aria-disabled={estimate.types === 0 || undefined}
-            >
-              {t('market.appraisal.fittings.copy')}
-            </Button>
-            {copiedCount !== null && (
-              <LiveNote as="span" className="text-[0.6875rem] text-text-dim">
-                {t('market.appraisal.copied', {
-                  list: t('market.appraisal.copyList.multibuy'),
-                  count: copiedCount,
-                })}
-              </LiveNote>
-            )}
-          </div>
+          <Button
+            variant="primary"
+            className="max-sm:w-full"
+            loading={copying}
+            onClick={() => {
+              if (estimate.types > 0) void onCopy().then((ok) => flash(ok ? 'done' : 'failed'));
+            }}
+            aria-disabled={estimate.types === 0 || undefined}
+          >
+            <span aria-live="polite">
+              {copied === 'done'
+                ? t('market.appraisal.sellPlan.copied')
+                : copied === 'failed'
+                  ? t('market.appraisal.sellPlan.copyFailed')
+                  : t('market.appraisal.fittings.copy')}
+            </span>
+          </Button>
         </div>
       )}
     </Panel>

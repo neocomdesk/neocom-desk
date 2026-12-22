@@ -15894,7 +15894,10 @@
           "loadFailed": "Die Gegenstandsdaten für diese Fittings konnten nicht geladen werden."
         },
         "needsHull": "Wähle mindestens ein Fitting mit einer Rumpfanzahl über null.",
-        "emptyHint": "Wähle gespeicherte Fittings und Rumpfanzahlen und bewerte sie, um zu sehen, was du kaufen musst."
+        "emptyHint": "Wähle gespeicherte Fittings und Rumpfanzahlen und bewerte sie, um zu sehen, was du kaufen musst.",
+        "grossTotals": "Vollständige Liste, ohne Abzug des Besitzes",
+        "searchPlaceholder": "Fittings suchen…",
+        "add": "{{name}} hinzufügen"
       }
     },
     "priceHistory": {

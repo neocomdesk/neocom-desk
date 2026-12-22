@@ -16742,7 +16742,10 @@
           "loadFailed": "No se pudieron cargar los datos de objetos de estos equipamientos."
         },
         "needsHull": "Elige al menos un equipamiento con un número de cascos mayor que cero.",
-        "emptyHint": "Elige equipamientos guardados y el número de cascos, y tásalos para ver qué comprar."
+        "emptyHint": "Elige equipamientos guardados y el número de cascos, y tásalos para ver qué comprar.",
+        "grossTotals": "Lista completa, sin descontar lo que tienes",
+        "searchPlaceholder": "Buscar…",
+        "add": "Añadir {{name}}"
       }
     },
     "priceHistory": {

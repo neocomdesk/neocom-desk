@@ -50,8 +50,14 @@ export function AppraisalFittingsCard({
   const library = filterMyFittings(list.library, query);
   const reasonId = useId();
   const canAppraise = list.text !== '' && !list.blocked;
+  const noneSaved = list.ready && list.library.length === 0;
   const needsHull =
-    list.ready && !list.blocked && !list.resolving && list.problem === null && list.text === '';
+    !noneSaved &&
+    list.ready &&
+    !list.blocked &&
+    !list.resolving &&
+    list.problem === null &&
+    list.text === '';
   const empty = list.rows.length === 0 && !appraised;
   return (
     <Panel title={title}>
@@ -61,7 +67,7 @@ export function AppraisalFittingsCard({
         ) : (
           <>
             {list.library.length === 0 ? (
-              <p className="text-xs text-text-dim">
+              <p id={reasonId} className="text-xs text-text-dim">
                 {t('market.appraisal.fittings.noneSaved')}{' '}
                 <Link to="/fittings" className={inlineLinkClassName}>
                   {t('market.appraisal.fittings.openLibrary')}
@@ -72,7 +78,7 @@ export function AppraisalFittingsCard({
                 <SearchInput
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t('market.appraisal.fittings.search')}
+                  placeholder={t('market.appraisal.fittings.searchPlaceholder')}
                   aria-label={t('market.appraisal.fittings.search')}
                 />
                 <ul className="flex max-h-40 flex-col overflow-y-auto">
@@ -81,10 +87,14 @@ export function AppraisalFittingsCard({
                       <button
                         type="button"
                         onClick={() => list.add(row)}
-                        className={`flex w-full items-baseline justify-between gap-2 rounded-xs px-2 py-1 text-left text-xs ${tappableRowClassName} ${rowInteractiveClassName} ${focusRingInsetClassName}`}
+                        aria-label={t('market.appraisal.fittings.add', { name: row.name })}
+                        className={`flex w-full items-center gap-2 rounded-xs px-2 py-1 text-left text-xs ${tappableRowClassName} ${rowInteractiveClassName} ${focusRingInsetClassName}`}
                       >
-                        <span className="min-w-0 break-words">{row.name}</span>
-                        <span className="shrink-0 text-[0.6875rem] text-text-dim">{row.hull}</span>
+                        <Icon.Increase className="shrink-0 text-accent" aria-hidden />
+                        <span className="min-w-0 break-words text-accent">{row.name}</span>
+                        <span className="ml-auto shrink-0 text-[0.6875rem] text-text-dim">
+                          {row.hull}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -124,7 +134,7 @@ export function AppraisalFittingsCard({
           <Button
             size="md"
             variant={current ? 'ghost' : 'primary'}
-            aria-describedby={needsHull ? reasonId : undefined}
+            aria-describedby={needsHull || noneSaved ? reasonId : undefined}
             className="max-sm:flex-1"
             onClick={() => {
               if (canAppraise) onAppraise();
