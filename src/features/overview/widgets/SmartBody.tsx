@@ -9,6 +9,7 @@ import {
   SEVERITY_TEXT,
   SeverityIcon,
   TypeIcon,
+  entityLinkClassName,
 } from '@/components/ui';
 import { focusRingInsetClassName } from '@/components/ui/controlStyles';
 import type { DeadlineSeverity } from '@/engine/character/severity';
@@ -271,7 +272,14 @@ function RowItem({ item, wide }: { item: SmartItem; wide: boolean }) {
         <Picture picture={item.picture} tone={item.tone} wide={wide} ring={RING.tile} />
       )}
       <div className="grid min-w-0 flex-1 gap-0.5">
-        <span className="line-clamp-2 text-sm font-semibold break-words">{item.name}</span>
+        <span
+          className={cx(
+            'line-clamp-3 text-sm font-semibold break-words',
+            item.info && entityLinkClassName()
+          )}
+        >
+          {item.name}
+        </span>
         <DetailLine item={item} wide={wide} />
         <ItemBar item={item} wide={wide} />
         {!wide && item.stock && item.facts && (
