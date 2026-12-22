@@ -13,7 +13,7 @@ async function open(page: Page, width: number, height: number) {
   await hideSandboxNoise(page);
   await openWorld(page, './overview', {
     warm: false,
-    settings: [{ key: 'sync.navColors', value: { '/market': 'teal', '/skills': 'violet' } }],
+    settings: [{ key: 'sync.navColors', value: { '/market': 'teal', '/skills': 'violet', '/corp/wallet': 'teal' } }],
     before: async (p) => {
       await p.route(/esi\.evetech\.net\/.*\/characters\/\d+\/roles/, (route) =>
         route.fulfill({
@@ -42,6 +42,7 @@ async function desktop(page: Page, width: number, height: number, suffix: string
   await rail.getByRole('button', { name: 'Customize' }).click();
   await shot(page, `pilot-customize-${suffix}`);
   await sides.getByRole('button', { name: /^Corp/ }).click();
+  await page.getByRole('button', { name: 'Show SRP in navigation' }).click();
   await shot(page, `corp-customize-${suffix}`);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await shot(page, `corp-${suffix}`);
