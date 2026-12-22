@@ -52,6 +52,7 @@ async function open(page: Page) {
 for (const [size, use] of [
   ['1440', { viewport: { width: 1440, height: 1100 }, hasTouch: false }],
   ['390', { viewport: { width: 390, height: 844 }, hasTouch: true }],
+  ['1024', { viewport: { width: 1024, height: 900 }, hasTouch: false }],
 ] as const) {
   test.describe(size, () => {
     test.use(use);

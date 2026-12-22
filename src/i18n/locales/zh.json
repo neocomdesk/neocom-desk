@@ -12284,7 +12284,7 @@
       "commandCenter": "指挥中心",
       "free": "剩余：{{cpu}} tf CPU，{{power}} MW 电力。建筑之间的连接还会多占用一点。",
       "limitCpu": "CPU 是瓶颈。",
-      "limitPower": "能量栅格是瓶颈。",
+      "limitPower": "电力是瓶颈。",
       "nextLevel": "{{level}} 级增加 {{cpu}} tf、{{power}} MW。",
       "loadUnknown": "暂时无法读取这个殖民地的负载。",
       "linkLoadUnknown": "连接的 CPU 和电力尚未知晓，因为行星数据尚未加载。上面的数字未包含连接，所以偏低。",

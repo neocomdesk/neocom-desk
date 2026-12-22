@@ -375,7 +375,7 @@ export function ColonyExpanded({
                   power: formatNumber(Math.max(0, Math.round(load.powerBudget - load.powerUsed))),
                 })}
               </p>
-              {headroom?.limit && (
+              {headroom?.limit && !load.linkLoadUnknown && (
                 <p className="text-text-dim">
                   {headroom.limit === 'cpu'
                     ? t('piColonies.expanded.limitCpu')
@@ -438,7 +438,7 @@ export function ColonyExpanded({
                   {contents.map((line) => (
                     <div key={line.typeId} className="flex flex-wrap items-center gap-x-2 text-xs">
                       <TypeIcon typeId={line.typeId} size={32} width={20} height={20} />
-                      <span className="min-w-0 flex-1 truncate">
+                      <span className="min-w-24 flex-1 truncate">
                         <PiProductLink typeId={line.typeId}>
                           {typeNameOr(t, typeNames.get(line.typeId), line.typeId)}
                         </PiProductLink>

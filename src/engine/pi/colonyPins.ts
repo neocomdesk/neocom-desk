@@ -162,11 +162,9 @@ export function colonyStorageFill(
     if (!kind || !STORAGE_KINDS.has(kind)) continue;
     capacityM3 += pi.infrastructure.pins[kind]?.capacity ?? 0;
     for (const item of pin.contents ?? []) {
-      try {
-        usedM3 += item.amount * volumeOf(item.type_id, pi);
-      } catch {
-        return null;
-      }
+      const m3 = lineM3(item.type_id, item.amount, pi);
+      if (m3 === null) return null;
+      usedM3 += m3;
     }
   }
   return { usedM3, capacityM3 };

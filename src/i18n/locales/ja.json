@@ -12284,7 +12284,7 @@
       "commandCenter": "コマンドセンター",
       "free": "空き: CPU {{cpu}} tf、電力 {{power}} MW。建造物間のリンクでさらに少し消費します。",
       "limitCpu": "CPUが上限です。",
-      "limitPower": "パワーグリッドが上限です。",
+      "limitPower": "電力が上限です。",
       "nextLevel": "レベル{{level}}で{{cpu}} tf、{{power}} MW増えます。",
       "loadUnknown": "このコロニーの負荷をまだ読み取れません。",
       "linkLoadUnknown": "惑星データが読み込まれていないため、リンクのCPUと電力がまだ不明です。上の数値にはリンクが含まれていないため、実際より低く表示されます。",
