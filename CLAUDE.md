@@ -124,7 +124,8 @@ Single-context: root `GLOSSARY.md` (glossary) + `docs/context/decisions/`
 `/next-ticket` (`.claude/commands/next-ticket.md`) picks the next unblocked
 `ready-for-agent` issue, claims it (`in-progress` label + assignee), does the
 work in its own `git worktree`, opens a PR, waits for CI to go green (fixing
-failures), then merges with a merge commit, closes the issue, and removes the worktree.
+failures), then merges with a merge commit, closes the issue, and removes the worktree
+(a visible-UI PR stops at open, for review).
 Selection is lock-serialized so multiple `/next-ticket` runs are safe to fire
 concurrently on one machine — see `docs/agents/issue-tracker.md`
 "Concurrency claim". Run it headless in a loop, e.g.

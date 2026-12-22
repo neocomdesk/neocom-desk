@@ -562,8 +562,7 @@ A `hold-for-review` ticket skips this step (see "Hold for review").
 script removes it), then:
 
 `node scripts/next-ticket/finish.mjs <pr> <n> "$WORKTREE_PATH"` —
-merges (merge commit, not squash — see step 7; GitHub deletes the remote
-branch) (a
+merges (merge commit, not squash — see step 7; a
 no-op if auto-merge, armed in step 7, already merged it — the script detects
 `state == MERGED` and treats that as success rather than a failure), polls
 the issue for auto-close (the PR body carries `Closes #<n>`; closes it

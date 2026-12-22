@@ -17,7 +17,7 @@ if (!merge.ok) {
   }
 }
 
-const pr = ghJson(['pr', 'view', prArg, '--json', 'body,headRefName']);
+const pr = ghJson(['pr', 'view', prArg, '--json', 'body,headRefName,headRefOid']);
 const prBody = pr.body ?? '';
 const closesIssue = new RegExp(
   `\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s*:?\\s+#${issueArg}\\b`,
@@ -51,6 +51,8 @@ tryRun('gh', ['issue', 'edit', issueArg, '--remove-label', 'in-progress']);
 
 tryRun('git', ['worktree', 'remove', worktreePath, '--force']);
 run('git', ['worktree', 'prune']);
-tryRun('git', ['branch', '-D', pr.headRefName]);
+if (tryRun('git', ['merge-base', '--is-ancestor', pr.headRefName, pr.headRefOid]).ok) {
+  tryRun('git', ['branch', '-D', pr.headRefName]);
+}
 
 printResult({ status: 'merged', issueClosed });

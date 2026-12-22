@@ -39,7 +39,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 ## This repo
 
-- Unit/integration tests run under Vitest (`npm run test:run`, or `npm test` for watch). Test files live beside the code as `*.test.ts` / `*.test.tsx` under `src/`.
+- Unit/integration tests run under Vitest. Run only the files you touch (`npx vitest run <file>`); CI runs the full suite. Test files live beside the code as `*.test.ts` / `*.test.tsx` under `src/`.
 - jsdom environment, `@testing-library/react` + `@testing-library/user-event` for component seams, `fake-indexeddb` for Dexie, `msw` for network boundaries.
 - Pure engines under `src/engine` must stay pure: no fetch/DOM/Dexie imports. Test them as plain functions.
 - Per `CLAUDE.md`, calculation/logic modules (`src/engine`, `src/auth`, industry math) are TDD-mandatory: failing test first, then code.
