@@ -20,6 +20,7 @@ import { loadFittingSlots, loadTypes } from '@/sde/loadSde';
 
 export interface FleetCatalog {
   fromEft: (text: string) => Fitting | null;
+  readWhole: (text: string) => Fitting | null;
   toEft: (fitting: Fitting) => string;
   typeName: (typeId: number) => string;
   hullOf: (typeId: number) => HullRef | undefined;
@@ -42,6 +43,10 @@ export function useFleetCatalog(): FleetCatalog | undefined {
     };
     return {
       fromEft,
+      readWhole: (text) => {
+        const loaded = doctrineFitFromEft(text, typeByName, slots, mutaplasmids);
+        return loaded.ok && loaded.unresolved.length === 0 ? loaded.fitting : null;
+      },
       typeName,
       hullOf: (typeId) => {
         const type = types[String(typeId)];

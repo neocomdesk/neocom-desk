@@ -10,6 +10,7 @@ import {
   purgeOwnFleetOps,
   readLinkFleetOp,
   setFleetEntry,
+  setFleetReadiness,
   uploadFleetAttendance,
   type FleetDeps,
   type FleetViewer,
@@ -322,5 +323,41 @@ emulatorSuite('fleet ops store', () => {
     expect(await purgeOwnFleetOps(db, 'char:1', now, 'sold')).toBe(0);
     expect(await purgeOwnFleetOps(db, 'char:1', now, 'h1')).toBe(1);
     expect((await list(1)).deleted).toEqual([OP]);
+  });
+});
+
+emulatorSuite('fleet readiness', () => {
+  beforeEach(async () => {
+    await clearEmulator();
+    now = T0;
+    await publish();
+  });
+
+  const report = (id: number, shipTypeId = ship.shipTypeId) =>
+    setFleetReadiness(deps(), caller(id), {
+      opId: OP,
+      shipTypeId,
+      fitId: ship.fitId,
+      eft: ship.eft,
+      readiness: { ready: true, assetsAt: T0 },
+    });
+  const entry = async (id: number) => (await db.doc(`fleetOps/${OP}/signups/${id}`).get()).data();
+
+  it('never creates a sign-up', async () => {
+    await report(2);
+    expect(await entry(2)).toBeUndefined();
+  });
+
+  it('changes only the readiness of an existing sign-up', async () => {
+    await signUp(2);
+    const before = await entry(2);
+    await report(2);
+    expect(await entry(2)).toEqual({ ...before, readiness: { ready: true, assetsAt: T0 } });
+  });
+
+  it('drops a status for a ship that is no longer signed up', async () => {
+    await signUp(2);
+    await report(2, ship.shipTypeId + 1);
+    expect(await entry(2)).not.toHaveProperty('readiness');
   });
 });

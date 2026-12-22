@@ -27319,7 +27319,7 @@
         "pilot": "Connectez d'abord un personnage."
       },
       "sharesFit": "Ceci partage votre vaisseau et votre fit avec les personnes qui peuvent voir cette op.",
-      "sharesFitAndSkills": "Ceci partage votre vaisseau et votre fit avec les personnes qui peuvent voir cette op, et votre vérification de compétences avec celles qui la dirigent.",
+      "sharesFitAndSkills": "Ceci partage votre vaisseau et votre fit avec les personnes qui peuvent voir cette op, et votre vérification de compétences et l’état de votre vaisseau avec celles qui la dirigent.",
       "addCorpFit": "Ajouter depuis la doctrine de la corp",
       "addSavedFit": "Ajouter mon fitting",
       "pasteFit": "Coller un fit",
@@ -27363,8 +27363,8 @@
       "coming": "Je viens",
       "maybe": "Peut-être",
       "role": "Rôle",
-      "shareSkills": "Partager ma vérification de compétences avec le FC",
-      "shareSkillsHint": "Si vous pouvez le piloter (compétences et implants), ce qui manque, et quels vaisseaux de doctrine vous pouvez piloter.",
+      "shareSkills": "Partager avec le FC mes compétences et l’état de mon vaisseau",
+      "shareSkillsHint": "Si vous pouvez le piloter (compétences et implants), ce qui manque, quels vaisseaux de doctrine vous pouvez piloter et si vous avez le vaisseau équipé.",
       "trackedNotice": "La présence est suivie pour chaque pilote de la flotte.",
       "refused": {
         "fleet-gone": "{{name}} n'est pas dans une flotte. Formez la flotte en jeu, puis démarrez le suivi.",
@@ -27655,6 +27655,47 @@
       "link": "S'inscrire : {{link}}",
       "copy": "Copier le ping Discord",
       "copied": "Ping Discord copié"
+    },
+    "readiness": {
+      "column": "Préparation",
+      "state": {
+        "ready": "Prêt",
+        "notReady": "Pas prêt",
+        "unknown": "Inconnu",
+        "notShared": "Non partagé"
+      },
+      "disclaimerLabel": "À propos de l’état du vaisseau",
+      "disclaimer": "L’API d’EVE peut mettre jusqu’à une heure à refléter les changements en jeu.",
+      "menu": "Liste d’achats",
+      "listTitle": "Liste d’achats",
+      "station": "Station ou structure",
+      "stationPlaceholder": "Rechercher par nom…",
+      "stationOptions": "Lieux correspondants",
+      "counts": "Compte les objets en vrac à cet endroit, y compris dans les conteneurs de station. Les objets équipés ou dans un vaisseau ne comptent pas. Implants et boosters non inclus.",
+      "item": "Objet",
+      "required": "Requis",
+      "available": "Disponible",
+      "missing": "Manquant",
+      "context": "{{pilot}} · {{place}} · Inventaire du {{time}}",
+      "shipElsewhere": "Votre vaisseau le plus proche du fit est à {{place}}.",
+      "noShortfall": "Rien à acheter",
+      "copyShort": "Copier les manquants",
+      "copyFit": "Copier le fit complet",
+      "aboard_one": "{{count}} à bord, non équipé",
+      "aboard_other": "{{count}} à bord, non équipé",
+      "problem": {
+        "scope": "Ce personnage n’a pas autorisé l’accès à ses biens.",
+        "missing": "Impossible de charger les biens.",
+        "truncated": "La liste des biens est incomplète.",
+        "stale": "La liste des biens est périmée et n’a pas pu être actualisée.",
+        "fit": "Ce fit contient des lignes illisibles."
+      },
+      "aboard_many": "{{count}} à bord, non équipé",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "grant": "Autoriser l’accès",
+      "searching": "Recherche de structures…",
+      "noPlaces": "Aucun lieu correspondant"
     }
   },
   "discord": {

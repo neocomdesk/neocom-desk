@@ -353,3 +353,38 @@ describe('closeAt', () => {
     expect(closeAt(0, NOW + DAY_MS, NOW)).toBe(NOW);
   });
 });
+
+describe('readiness', () => {
+  const entry = {
+    characterId: 7,
+    name: 'A',
+    role: 'dps' as const,
+    shipTypeId: 587,
+    fitId: null,
+    eft: null,
+    skills: { missing: [], canFlyFitIds: [] },
+    at: 1,
+    answer: 'coming' as const,
+    readiness: { ready: true, assetsAt: 5 },
+  };
+
+  it('is withheld from a viewer without access', () => {
+    expect(entryForViewer(entry, 'audience', new Set([2]))).not.toHaveProperty('readiness');
+  });
+
+  it('is null for a commander when absent or not shared', () => {
+    const old = { ...entry, readiness: undefined };
+    expect(entryForViewer(old, 'full', new Set([2])).readiness).toBeNull();
+    expect(entryForViewer({ ...entry, skills: null }, 'full', new Set([2])).readiness).toBeNull();
+    expect(entryForViewer(entry, 'full', new Set([2])).readiness).toEqual(entry.readiness);
+  });
+
+  it('survives the sign-up parser', () => {
+    const parsed = parseSetEntryInput({
+      opId: OP_ID,
+      list: 'signup',
+      entry: { ...entry, skills: null },
+    });
+    expect((parsed.entry as { readiness?: unknown } | null)?.readiness).toEqual(entry.readiness);
+  });
+});

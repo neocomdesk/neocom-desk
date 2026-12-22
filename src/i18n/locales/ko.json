@@ -24855,7 +24855,7 @@
         "pilot": "먼저 캐릭터로 로그인하세요."
       },
       "sharesFit": "내 함선과 피팅이 이 작전을 볼 수 있는 사람들에게 공유돼요.",
-      "sharesFitAndSkills": "내 함선과 피팅이 이 작전을 볼 수 있는 사람들에게, 내 스킬 확인은 진행자에게 공유돼요.",
+      "sharesFitAndSkills": "내 함선과 피팅이 이 작전을 볼 수 있는 사람들에게, 내 스킬 확인과 함선 준비 상태는 진행자에게 공유돼요.",
       "addCorpFit": "코퍼레이션 독트린에서 추가",
       "addSavedFit": "내 피팅 추가",
       "pasteFit": "피팅 붙여넣기",
@@ -24899,8 +24899,8 @@
       "coming": "참석",
       "maybe": "미정",
       "role": "역할",
-      "shareSkills": "내 스킬 확인을 FC와 공유",
-      "shareSkillsHint": "조종할 수 있는지(스킬과 임플란트), 부족한 것, 조종할 수 있는 독트린 함선을 공유해요.",
+      "shareSkills": "내 스킬 확인과 함선 준비 상태를 FC와 공유",
+      "shareSkillsHint": "조종할 수 있는지(스킬과 임플란트), 부족한 것, 조종할 수 있는 독트린 함선, 피팅된 함선을 가졌는지를 공유해요.",
       "trackedNotice": "플릿의 모든 파일럿의 출석이 추적돼요.",
       "refused": {
         "fleet-gone": "{{name}}은(는) 플릿에 속해 있지 않아요. 게임에서 플릿을 구성한 뒤 추적을 시작하세요.",
@@ -25173,6 +25173,45 @@
       "link": "참가 신청: {{link}}",
       "copy": "Discord 핑 복사",
       "copied": "Discord 핑을 복사했어요"
+    },
+    "readiness": {
+      "column": "준비 상태",
+      "state": {
+        "ready": "준비 완료",
+        "notReady": "준비 안 됨",
+        "unknown": "알 수 없음",
+        "notShared": "공유 안 함"
+      },
+      "disclaimerLabel": "함선 준비 상태 안내",
+      "disclaimer": "게임 내 변경 사항이 EVE API에 반영되기까지 최대 한 시간이 걸릴 수 있어요.",
+      "menu": "장보기 목록",
+      "listTitle": "장보기 목록",
+      "station": "스테이션 또는 구조물",
+      "stationPlaceholder": "이름으로 검색…",
+      "stationOptions": "일치하는 장소",
+      "counts": "이 장소에 있는 장착되지 않은 아이템을 세요(스테이션 컨테이너 포함). 함선에 장착했거나 함선 안에 있는 아이템은 세지 않아요. 임플란트와 부스터는 제외돼요.",
+      "item": "아이템",
+      "required": "필요",
+      "available": "보유",
+      "missing": "부족",
+      "context": "{{pilot}} · {{place}} · 자산 기준 {{time}}",
+      "shipElsewhere": "가장 비슷한 함선은 {{place}}에 있어요.",
+      "noShortfall": "더 살 것이 없어요",
+      "copyShort": "부족한 아이템 복사",
+      "copyFit": "전체 피팅 복사",
+      "aboard_other": "함선에 {{count}}개 실림, 미장착",
+      "problem": {
+        "scope": "이 캐릭터는 자산 접근 권한을 허용하지 않았어요.",
+        "missing": "자산을 불러오지 못했어요.",
+        "truncated": "자산 목록이 불완전해요.",
+        "stale": "자산 목록이 오래됐고 새로 고치지 못했어요.",
+        "fit": "이 피팅에는 읽을 수 없는 줄이 있어요."
+      },
+      "copied": "복사됨",
+      "copyFailed": "복사 실패",
+      "grant": "접근 허용",
+      "searching": "구조물 검색 중…",
+      "noPlaces": "일치하는 장소가 없어요"
     }
   },
   "discord": {

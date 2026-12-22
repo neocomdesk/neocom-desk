@@ -46,7 +46,10 @@ const ROLES = FLEET_ROLES.other;
 
 export type SharedAudience = FleetAudience<SharedAudienceKind>;
 
-export type SharedEntry = FleetPilotShip & { answer?: FleetSignUp['answer'] };
+export type SharedEntry = FleetPilotShip & {
+  answer?: FleetSignUp['answer'];
+  readiness?: FleetSignUp['readiness'];
+};
 
 export type SharedShip = Omit<SharedEntry, 'characterId' | 'name' | 'at'>;
 
@@ -197,6 +200,11 @@ function parseSkills(value: unknown): SharedShip['skills'] {
   };
 }
 
+function parseReadiness(value: unknown): NonNullable<SharedShip['readiness']> {
+  const d = record(value);
+  return { ready: flag(d.ready, 'ready'), assetsAt: time(d.assetsAt, 'assetsAt') };
+}
+
 const parseList = (value: unknown): FleetList =>
   oneOf(value, 'list', ['signup', 'waitlist'] as const);
 
@@ -211,6 +219,7 @@ function parseShip(value: unknown, which: FleetList): SharedShip {
     ...(which === 'signup'
       ? { answer: oneOf(d.answer, 'answer', ['coming', 'maybe'] as const) }
       : {}),
+    ...(which === 'signup' && d.readiness ? { readiness: parseReadiness(d.readiness) } : {}),
   };
 }
 
@@ -221,6 +230,17 @@ export function parseSetEntryInput(data: unknown) {
     opId: parseOpId(d.opId),
     list: which,
     entry: orNull(d.entry, (v) => parseShip(v, which)),
+  };
+}
+
+export function parseSetReadinessInput(data: unknown) {
+  const d = record(data);
+  return {
+    opId: parseOpId(d.opId),
+    shipTypeId: positive(d.shipTypeId, 'shipTypeId'),
+    fitId: orNull(d.fitId, (v) => boundedString(v, 'fitId', 128)),
+    eft: orNull(d.eft, (v) => text(v, 'eft', FLEET_OP_LIMITS.eft)),
+    readiness: orNull(d.readiness, parseReadiness),
   };
 }
 
@@ -363,7 +383,13 @@ export function entryForViewer<T extends SharedEntry>(
   access: FleetAccess,
   mine: ReadonlySet<number>
 ): T {
-  return access === 'full' || mine.has(entry.characterId) ? entry : { ...entry, skills: null };
+  if (access === 'full' || mine.has(entry.characterId)) {
+    if (entry.answer === undefined) return entry;
+    return { ...entry, readiness: entry.skills === null ? null : (entry.readiness ?? null) };
+  }
+  const shown = { ...entry, skills: null };
+  delete shown.readiness;
+  return shown;
 }
 
 export function opAttendanceFor(
