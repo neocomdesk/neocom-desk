@@ -4933,7 +4933,21 @@
       "addToHave": "Zu „Vorhanden“ addieren",
       "copyReprocess": "Wiederaufbereitungsliste kopieren",
       "copied": "Kopiert",
-      "copyFailed": "Kopieren fehlgeschlagen"
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "compareTitle": "Handelszentren vergleichen",
+      "compareAgain": "Erneut prüfen",
+      "comparing": "Preise der Handelszentren werden geprüft…",
+      "compareTotal": "Ohne Fracht",
+      "compareDiff": "ggü. {{hub}}",
+      "compareAge": "Datenalter",
+      "compareBest": "Niedrigstes geprüftes vollständiges Angebot",
+      "compareNone": "Kein Handelszentrum hat ein vollständiges Angebot.",
+      "compareNoBaseline": "Das Angebot für {{hub}} ist unvollständig, daher werden keine Differenzen angezeigt.",
+      "compareFailed": "Preise konnten nicht geladen werden",
+      "compareNoOrders": "Keine Verkaufsorders",
+      "compareShort": "Angebot reicht nicht",
+      "compareStale": "Daten zu alt",
+      "compareButton": "Preise prüfen"
     },
     "errands": {
       "toBuy": "Zu kaufen",

@@ -5128,7 +5128,21 @@
       "addToHave": "Ajouter à Possédé",
       "copyReprocess": "Copier la liste de retraitement",
       "copied": "Copié",
-      "copyFailed": "Échec de la copie"
+      "copyFailed": "Échec de la copie",
+      "compareTitle": "Comparer les hubs",
+      "compareAgain": "Vérifier à nouveau",
+      "comparing": "Vérification des prix des hubs…",
+      "compareTotal": "Hors transport",
+      "compareDiff": "vs {{hub}}",
+      "compareAge": "Âge des données",
+      "compareBest": "Devis complet le moins cher vérifié",
+      "compareNone": "Aucun hub n'a de devis complet.",
+      "compareNoBaseline": "Le devis de {{hub}} est incomplet, aucun écart n'est affiché.",
+      "compareFailed": "Impossible de charger les prix",
+      "compareNoOrders": "Aucun ordre de vente",
+      "compareShort": "Offre insuffisante",
+      "compareStale": "Données trop anciennes",
+      "compareButton": "Vérifier les prix"
     },
     "errands": {
       "toBuy": "À acheter",

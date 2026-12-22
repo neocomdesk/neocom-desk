@@ -35,7 +35,9 @@ import { PhoneCoverage } from './PhoneCoverage';
 import { PhoneOwnOre } from './PhoneOwnOre';
 import { PhoneSummary } from './PhoneSummary';
 import { CoverageTable } from './CoverageTable';
+import { HubCompare } from './HubCompare';
 import { OwnOreTable } from './OwnOreTable';
+import { useHubComparison } from './useHubComparison';
 import { useMineralSourcing } from './useMineralSourcing';
 
 type BuyAs = 'ore' | 'minerals';
@@ -138,6 +140,7 @@ export function MineralSourcingDialog({
     claimsFor,
   });
   const { sourcing, summary, name, pricing } = model;
+  const comparison = useHubComparison(open);
   const OwnOreList = isPhone ? PhoneOwnOre : OwnOreTable;
   const BuyList = isPhone ? PhoneBuy : BuyTable;
   const usedOres = model.ownedOres.filter((o) => o.unitsUsed > 0);
@@ -429,6 +432,16 @@ export function MineralSourcingDialog({
                   </p>
                 )}
               </Step>
+
+              {short && model.compareInput && (
+                <HubCompare
+                  comparison={comparison}
+                  input={{ ...model.compareInput, ordering, buyAs }}
+                  baseline={hub}
+                  name={name}
+                  disabled={pricing}
+                />
+              )}
 
               <Disclosure
                 label={t('industry.minerals.how')}
