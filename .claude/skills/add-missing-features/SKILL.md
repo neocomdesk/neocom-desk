@@ -155,8 +155,11 @@ vocabulary rather than your own phrasing:
    and what was already considered.
 3. `gh issue list --state all --search "<terms>"` — already filed, open or closed.
 
-A hit **drops the candidate**, or narrows it to the shape the decision leaves
-open. Record every drop with where you looked and what you found; a drop is a
+An open or shipped issue **drops the candidate**. An earlier rejection or scope
+decision does not by itself: judge the idea on player value and check whether the
+decision's technical reason still applies. If it does, drop or narrow the
+candidate; if not, keep it and name in the ticket the decision it would overturn,
+so Shawn can rule. Record every drop with where you looked and what you found; a drop is a
 useful result, not a failure.
 
 Also run `gh issue list --state all --search "created:<since-TOOLS.md-was-
@@ -213,8 +216,8 @@ Give it this kill-bar:
   Dexie per device and never syncs through the backend. Anything needing a
   server crawling ESI across all players is dead on arrival here, however good.
 - **Settled scope**: does a `docs/context/decisions/` file or `.out-of-scope/`
-  entry constrain this? Hand it the step 3 hits; a decision outranks the
-  reviewer's own reasoning.
+  entry constrain this? Hand it the step 3 hits. An old rejection is not a kill
+  on its own; it is one only where its technical reason still applies.
 - **Overlap**: does an existing route or module already answer the candidate's
   player question, even under another name or shape? Judge the question, not
   the feature.

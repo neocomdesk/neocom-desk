@@ -8,7 +8,7 @@ if (!prArg || !issueArg || !worktreePath) {
   process.exit(2);
 }
 
-const merge = tryRun('gh', ['pr', 'merge', prArg, '--merge', '--delete-branch']);
+const merge = tryRun('gh', ['pr', 'merge', prArg, '--merge']);
 if (!merge.ok) {
   const state = ghJson(['pr', 'view', prArg, '--json', 'state']).state;
   if (state !== 'MERGED') {
@@ -17,7 +17,8 @@ if (!merge.ok) {
   }
 }
 
-const prBody = ghJson(['pr', 'view', prArg, '--json', 'body']).body ?? '';
+const pr = ghJson(['pr', 'view', prArg, '--json', 'body,headRefName']);
+const prBody = pr.body ?? '';
 const closesIssue = new RegExp(
   `\\b(close[sd]?|fix(e[sd])?|resolve[sd]?)\\s*:?\\s+#${issueArg}\\b`,
   'i'
@@ -50,5 +51,6 @@ tryRun('gh', ['issue', 'edit', issueArg, '--remove-label', 'in-progress']);
 
 tryRun('git', ['worktree', 'remove', worktreePath, '--force']);
 run('git', ['worktree', 'prune']);
+tryRun('git', ['branch', '-D', pr.headRefName]);
 
 printResult({ status: 'merged', issueClosed });

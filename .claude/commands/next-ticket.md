@@ -27,8 +27,8 @@ in step 2 (still run every check against it — unblocked, unassigned, no
 
 A run costs roughly **turns x context size**: the whole conversation is re-sent
 on every turn, so a call made late in a long run costs far more than the same
-call made early. A recent 315-turn run spent 58M tokens to produce 75k tokens
-of actual tool output. Context, not reading, is the expense.
+call made early.
+Context, not reading, is the expense.
 
 - **Use the scripts in `scripts/next-ticket/` for every mechanical step below**
   (selection, worktree setup, sync-with-main, PR creation, CI
@@ -46,7 +46,7 @@ of actual tool output. Context, not reading, is the expense.
   same work done inline sits in this context for every remaining turn.
   Delegate anything over ~10 turns of reading — below that the sub-agent's own
   startup costs more than it saves.
-- **Do not narrate.** Short status lines only; your own output accumulates
+- **Keep updates short.** One line when a step starts or a result changes the plan; your own output accumulates
   into the context too.
 
 Measured on real runs (2026-09-01, 51 post-batching-fix runs): the mechanical
@@ -249,8 +249,8 @@ reports `mergeStateStatus: CONFLICTING`/`DIRTY`. Up to **3 attempts**:
    `{"status":"merged"}`, or `{"status":"conflict","files":[...]}`.
 2. On `already-up-to-date`: nothing changed — this procedure is done; return
    to whichever step called it.
-3. On `conflict`: invoke the `resolving-merge-conflicts` skill to resolve
-   the listed files in place — it resolves and commits; never
+3. On `conflict`: resolve
+   the listed files in place and commit; never
    `git merge --abort`.
 4. If the merge (or the conflict resolution's commit) left anything
    uncommitted, commit it now. Every commit made here runs through the
@@ -466,7 +466,7 @@ that one spec: `npx playwright test e2e/plans.spec.ts -g "<test name>"`.
   unaddressed judgement-call findings from `/code-review`).
 - `node scripts/next-ticket/open-pr.mjs "<type>: <summary> (#<n>)" <body-file>` (add `--hold` for a `hold-for-review` ticket, see above)
   — pushes the branch (`-u origin HEAD`), creates the PR against `develop`, and
-  arms auto-merge (`gh pr merge --merge --auto --delete-branch`) so GitHub
+  arms auto-merge (`gh pr merge --merge --auto`) so GitHub
   merges it itself the instant it's mergeable and green — no need to
   win a manual race in step 9, and a check-watch hiccup in step 8 can't
   strand an otherwise-green PR. It is a **merge commit, not a squash**:
@@ -562,7 +562,8 @@ A `hold-for-review` ticket skips this step (see "Hold for review").
 script removes it), then:
 
 `node scripts/next-ticket/finish.mjs <pr> <n> "$WORKTREE_PATH"` —
-merges (merge commit, not squash — see step 7) and deletes the branch (a
+merges (merge commit, not squash — see step 7; GitHub deletes the remote
+branch) (a
 no-op if auto-merge, armed in step 7, already merged it — the script detects
 `state == MERGED` and treats that as success rather than a failure), polls
 the issue for auto-close (the PR body carries `Closes #<n>`; closes it
