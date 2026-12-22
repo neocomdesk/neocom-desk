@@ -24807,7 +24807,7 @@
       "waitlist": "대기자 명단 열기",
       "waitlistHint": "작전이 진행 중일 때: 파일럿이 초대를 위해 x-up해요.",
       "discordPost": "Discord에 게시",
-      "discordPostHint": "코퍼레이션에서 플릿 작전용 Discord 채널을 설정했다면 이 작전은 그곳에 한 번 게시돼요.",
+      "discordPostHint": "코퍼레이션에서 함대 작전용 Discord 채널을 설정했다면 이 작전은 그곳에 한 번 게시돼요.",
       "limit": "파일럿 제한",
       "limitNote": "1~{{max}}. 이를 넘는 참가 신청은 대기자 명단에 올라가요.",
       "trackTitle": "추적 시작",

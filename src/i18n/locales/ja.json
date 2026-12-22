@@ -24807,7 +24807,7 @@
       "waitlist": "待機リストを開く",
       "waitlistHint": "オペの進行中: パイロットが招待を求めてx-upします。",
       "discordPost": "Discordに投稿",
-      "discordPostHint": "コーポレーションがフリートオペ用のDiscordチャンネルを設定している場合、このオペはそこに一度だけ投稿されます。",
+      "discordPostHint": "コーポレーションが艦隊オペレーション用のDiscordチャンネルを設定している場合、このオペはそこに一度だけ投稿されます。",
       "limit": "パイロット数の上限",
       "limitNote": "1〜{{max}}。これを超えた参加登録は待機リストに入ります。",
       "trackTitle": "追跡を開始",
