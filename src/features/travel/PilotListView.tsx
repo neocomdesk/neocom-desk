@@ -575,7 +575,7 @@ function HereControl({ here }: { here: HereSpace }) {
             </>
           )
         }
-        hint={t('travel.pilot.list.hereHint')}
+        hint={t(current.visitor ? 'jumpRange.visitorHint' : 'travel.pilot.list.hereHint')}
         footer={(close) =>
           current.source === 'picked' && (
             <UseGameLocationButton

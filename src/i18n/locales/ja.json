@@ -17817,7 +17817,7 @@
     "pickupJumpsColumn": "集荷地まで",
     "pickupJumpsTooltip": "ゲーム内の現在地から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsPickedTooltip": "選択した現在の星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
-    "pickupJumpsDefaultTooltip": "デフォルトの出発星系から荷物の受取場所までのジャンプ数です。ルート設定と回避星系が反映されます。",
+    "pickupJumpsDefaultTooltip": "デフォルトの出発星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsFromTooltip": "出発星系から荷物の集荷地までのジャンプ数です。ルート設定と回避システムを適用します。",
     "pickupJumpsNoOriginTooltip": "現在地がわかりません。各集荷地までのジャンプ数を数えるには、出発星系を設定してください。",
     "pickupJumpsUnavailableHint": "出発星系からこの集荷地へのスターゲートルートがありません。",

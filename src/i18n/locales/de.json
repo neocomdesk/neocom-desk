@@ -18766,7 +18766,7 @@
     "pickupJumpsColumn": "Zur Abholung",
     "pickupJumpsTooltip": "Sprünge von Ihrem Standort im Spiel zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
     "pickupJumpsPickedTooltip": "Sprünge vom gewählten aktuellen System zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
-    "pickupJumpsDefaultTooltip": "Sprünge vom Standard-Startsystem bis zum Abholort der Fracht, gemäß Routenpräferenz und deinen gemiedenen Systemen.",
+    "pickupJumpsDefaultTooltip": "Sprünge vom Standard-Startsystem zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
     "pickupJumpsFromTooltip": "Sprünge von Ihrem Von-System zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
     "pickupJumpsNoOriginTooltip": "Wir wissen nicht, wo Sie sind. Legen Sie das Von-System fest, um die Sprünge zu jeder Abholung zu zählen.",
     "pickupJumpsUnavailableHint": "Keine Sternentor-Route vom Von-System zu dieser Abholung.",
@@ -20088,9 +20088,9 @@
       "pickDestination": "Fügen Sie einen Stopp hinzu, um durch das angeheftete Wurmloch dorthin zu fliegen."
     },
     "pickTitle": "Wählen Sie, wo die Route beginnt und endet",
-    "pickDestinationTitle": "Wähle, wo die Route endet",
+    "pickDestinationTitle": "Wählen Sie, wo die Route endet",
     "pickHint": "Jedes System auf der Route wird mit Sicherheitsstufe, Region sowie Sprüngen und Kills der letzten Stunde aufgelistet.",
-    "pickDestinationHint": "Füge ein Ziel hinzu, um die Route von deinem Start zu sehen.",
+    "pickDestinationHint": "Fügen Sie ein Ziel hinzu, um die Route von Ihrem Start zu sehen.",
     "options": {
       "label": "Routenpräferenz",
       "sameRoute": "Dieselbe Route wie {{preference}}"

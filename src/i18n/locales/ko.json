@@ -17817,7 +17817,7 @@
     "pickupJumpsColumn": "수령지까지",
     "pickupJumpsTooltip": "게임에서 현재 위치부터 화물을 수령하는 곳까지의 점프 수예요. 경로 선호와 회피 성계를 따라요.",
     "pickupJumpsPickedTooltip": "선택한 현재 성계부터 화물을 수령하는 곳까지의 점프 수예요. 경로 선호와 회피 성계를 따라요.",
-    "pickupJumpsDefaultTooltip": "기본 출발 성계에서 화물 수령지까지의 점프 수입니다. 경로 선호와 회피 성계가 적용됩니다.",
+    "pickupJumpsDefaultTooltip": "기본 출발 성계부터 화물을 수령하는 곳까지의 점프 수예요. 경로 선호와 회피 성계를 따라요.",
     "pickupJumpsFromTooltip": "출발 성계부터 화물을 수령하는 곳까지의 점프 수예요. 경로 선호와 회피 성계를 따라요.",
     "pickupJumpsNoOriginTooltip": "현재 위치를 알 수 없어요. 각 수령지까지의 점프 수를 세려면 출발 성계를 설정하세요.",
     "pickupJumpsUnavailableHint": "출발 성계에서 이 수령지까지 스타게이트 경로가 없어요.",
@@ -19053,7 +19053,7 @@
     "pickTitle": "경로의 출발지와 도착지 선택",
     "pickDestinationTitle": "경로의 도착지 선택",
     "pickHint": "경로상의 모든 항성계를 보안 등급, 지역, 최근 1시간의 점프와 킬과 함께 보여줘요.",
-    "pickDestinationHint": "목적지를 추가하면 출발지에서의 경로가 표시됩니다.",
+    "pickDestinationHint": "목적지를 추가하면 출발지에서의 경로를 보여줘요.",
     "options": {
       "label": "경로 선호도",
       "sameRoute": "{{preference}}와(과) 같은 경로"

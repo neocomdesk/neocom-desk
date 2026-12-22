@@ -47,6 +47,7 @@ export interface CurrentSystemState extends CurrentSystem {
 
 export function useCurrentSystem(): CurrentSystemState {
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
+  const characterKnown = useActiveCharacter((state) => state.hydrated) || characterId !== null;
   const picks = usePickedSystems((state) => state.value);
   const picksHydrated = useHydratedStore(usePickedSystems);
   const setPicks = usePickedSystems((state) => state.setValue);
@@ -76,9 +77,10 @@ export function useCurrentSystem(): CurrentSystemState {
 
   return {
     ...current,
-    source: current.source === 'default' && !picksHydrated ? null : current.source,
+    source:
+      current.source === 'default' && !(picksHydrated && characterKnown) ? null : current.source,
     visitor: characterId === null,
-    loaded: picksHydrated && (characterId === null || game.status === 'ready'),
+    loaded: picksHydrated && characterKnown && (characterId === null || game.status === 'ready'),
     pick: (systemId) => {
       void setPicks({ ...picks, [pickKey]: { systemId, gameSystemId } });
     },

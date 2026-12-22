@@ -17817,7 +17817,7 @@
     "pickupJumpsColumn": "到取货点",
     "pickupJumpsTooltip": "按路线偏好和你的规避星系，从你在游戏中的位置到运输货物取货点的跳数。",
     "pickupJumpsPickedTooltip": "按路线偏好和你的规避星系，从你选择的当前星系到运输货物取货点的跳数。",
-    "pickupJumpsDefaultTooltip": "从默认起点星系到货物取件地点的跳数，按路线偏好和你的回避星系计算。",
+    "pickupJumpsDefaultTooltip": "按路线偏好和你的规避星系，从默认起点星系到运输货物取货点的跳数。",
     "pickupJumpsFromTooltip": "按路线偏好和你的规避星系，从你的起始星系到运输货物取货点的跳数。",
     "pickupJumpsNoOriginTooltip": "我们不知道你在哪里。请设置起始星系，以计算到每个取货点的跳数。",
     "pickupJumpsUnavailableHint": "从起始星系到此取货点没有星门路线。",
