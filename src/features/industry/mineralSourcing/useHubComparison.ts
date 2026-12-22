@@ -4,10 +4,8 @@ import type { BuyableOre, OreOrdering } from '@/engine/industry/oreBuyPlan';
 import { getOrderBook, ORDER_BOOK_FANOUT_CONCURRENCY } from '@/features/market/orderBook';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
-import { TRADE_HUBS, type TradeHub } from '@/market/hubs';
-import { getStationPricesWithStatus } from '@/market/prices';
-
-export const COMPARED_HUBS = TRADE_HUBS.filter((hub) => hub.compared);
+import { COMPARED_HUBS, type TradeHub } from '@/market/hubs';
+import { getHubPricesWithStatus } from '@/market/prices';
 
 const HUB_CONCURRENCY = 2;
 
@@ -20,13 +18,21 @@ export interface HubCompareInput {
   buyAs: 'ore' | 'minerals';
 }
 
+function failedQuote(hub: TradeHub): HubQuote {
+  return quoteBasket({
+    hubId: hub.id,
+    stationId: hub.stationId,
+    basket: [],
+    books: new Map(),
+    pricesFailed: true,
+  });
+}
+
 async function quoteHub(hub: TradeHub, input: HubCompareInput): Promise<HubQuote> {
-  const { prices, unreachable, stale } = await getStationPricesWithStatus(
-    hub.stationId,
-    input.ids,
-    Date.now,
-    { allowStale: false }
-  );
+  const { prices, unreachable, stale } = await getHubPricesWithStatus(hub, input.ids, Date.now, {
+    allowStale: false,
+  });
+  if (unreachable) return failedQuote(hub);
   const sellNow: Record<number, number> = {};
   for (const [id, price] of prices) if (price.buyMax) sellNow[id] = price.buyMax;
   const basket = hubBasket({
@@ -48,7 +54,6 @@ async function quoteHub(hub: TradeHub, input: HubCompareInput): Promise<HubQuote
     stationId: hub.stationId,
     basket,
     books,
-    pricesFailed: unreachable,
     pricesStale: stale,
   });
 }
@@ -59,15 +64,7 @@ async function loadHubQuotes(input: HubCompareInput): Promise<HubQuote[]> {
     COMPARED_HUBS.map((hub, index) => ({ hub, index })),
     HUB_CONCURRENCY,
     async ({ hub, index }) => {
-      quotes[index] = await quoteHub(hub, input).catch(() =>
-        quoteBasket({
-          hubId: hub.id,
-          stationId: hub.stationId,
-          basket: [],
-          books: new Map(),
-          pricesFailed: true,
-        })
-      );
+      quotes[index] = await quoteHub(hub, input).catch(() => failedQuote(hub));
     }
   );
   return quotes;
@@ -78,16 +75,14 @@ function signatureOf({ needs, ores, ordering, buyAs }: HubCompareInput): string 
 }
 
 export function useHubComparison(open: boolean) {
-  const [asked, setAsked] = useState<{ key: string; input: HubCompareInput } | null>(null);
+  const [asked, setAsked] = useState<{ key: string; at: number; input: HubCompareInput } | null>(
+    null
+  );
   if (!open && asked) setAsked(null);
   const loader = useCallback(() => loadHubQuotes(asked!.input), [asked]);
-  const load = useKeyedLoad(asked?.key ?? null, loader);
+  const load = useKeyedLoad(asked ? `${asked.key}#${asked.at}` : null, loader);
   return {
-    ask: (input: HubCompareInput) => {
-      const key = signatureOf(input);
-      if (asked?.key === key) load.retry();
-      else setAsked({ key, input });
-    },
+    ask: (input: HubCompareInput) => setAsked({ key: signatureOf(input), at: Date.now(), input }),
     status: (input: HubCompareInput) =>
       asked?.key === signatureOf(input) ? load.status : ('idle' as const),
     quotes: (input: HubCompareInput) => (asked?.key === signatureOf(input) ? load.data : undefined),

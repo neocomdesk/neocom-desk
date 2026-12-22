@@ -439,6 +439,7 @@ export function MineralSourcingDialog({
                   input={{ ...model.compareInput, ordering, buyAs }}
                   baseline={hub}
                   name={name}
+                  disabled={pricing}
                 />
               )}
 

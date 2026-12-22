@@ -18,7 +18,7 @@ vi.mock('@/sde/loadSde', () => ({
 const hubQuotes = vi.hoisted(() => ({ calls: 0 }));
 vi.mock('@/market/prices', () => ({
   getHubPrices: async () => prices,
-  getStationPricesWithStatus: async () => {
+  getHubPricesWithStatus: async () => {
     hubQuotes.calls += 1;
     return { prices, unreachable: false, stale: false };
   },
@@ -79,6 +79,7 @@ const renderDialog = () =>
   );
 
 beforeEach(() => {
+  hubQuotes.calls = 0;
   phone.value = false;
   stock.units = 0;
   onApplyHave.mockClear();
@@ -96,6 +97,9 @@ describe('MineralSourcingDialog', () => {
     fireEvent.click(ask);
     expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();
     expect(hubQuotes.calls).toBe(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();
+    expect(hubQuotes.calls).toBe(10);
   });
 
   it('lists the ore to buy when ore is cheaper', async () => {

@@ -1,15 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Button, DataTable, IskAmount, Spinner, type DataTableColumn } from '@/components/ui';
-import { InlineError } from '@/components/ui/InlineError';
 import { ValueList, ValueRow } from '@/components/ui/ValueList';
 import { compareQuotes, type HubQuoteRow, type QuoteProblem } from '@/engine/industry/hubCompare';
 import { ORDER_BOOK_TTL_MS } from '@/features/market/orderBook';
 import { formatAge } from '@/lib/age';
 import { formatCount } from '@/lib/formatCount';
 import { useNow } from '@/lib/useNow';
-import type { TradeHub } from '@/market/hubs';
+import { COMPARED_HUBS, getTradeHub, type TradeHub } from '@/market/hubs';
 import { formatVolume } from '../format';
-import { COMPARED_HUBS, type HubCompareInput, type HubComparison } from './useHubComparison';
+import type { HubCompareInput, HubComparison } from './useHubComparison';
 
 const PROBLEM_KEY = {
   failed: 'industry.minerals.compareFailed',
@@ -18,18 +17,20 @@ const PROBLEM_KEY = {
   stale: 'industry.minerals.compareStale',
 } as const satisfies Record<QuoteProblem, string>;
 
-const hubName = (id: string) => COMPARED_HUBS.find((h) => h.id === id)?.systemName ?? id;
+const hubName = (id: string) => getTradeHub(id)?.systemName ?? id;
 
 export function HubCompare({
   comparison,
   input,
   baseline,
   name,
+  disabled,
 }: {
   comparison: HubComparison;
   input: HubCompareInput;
   baseline: TradeHub;
   name: (typeId: number) => string;
+  disabled: boolean;
 }) {
   const { t } = useTranslation();
   const now = useNow();
@@ -37,6 +38,7 @@ export function HubCompare({
   const quotes = comparison.quotes(input);
   const rows = quotes ? compareQuotes(quotes, baseline.id, now, ORDER_BOOK_TTL_MS) : [];
   const baselineRow = rows.find((r) => r.hubId === baseline.id);
+  const baselineCompared = COMPARED_HUBS.some((h) => h.id === baseline.id);
 
   const columns: DataTableColumn<HubQuoteRow>[] = [
     {
@@ -70,8 +72,8 @@ export function HubCompare({
       header: t('industry.minerals.volumeColumn'),
       align: 'right',
       className: 'whitespace-nowrap tabular-nums',
-      render: (r) => formatVolume(r.volume),
-      sortValue: (r) => r.volume,
+      render: (r) => (r.lines.length === 0 ? '—' : formatVolume(r.volume)),
+      sortValue: (r) => (r.lines.length === 0 ? undefined : r.volume),
     },
     {
       id: 'delta',
@@ -103,19 +105,22 @@ export function HubCompare({
     <section className="space-y-2 border-t border-line pt-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-semibold">{t('industry.minerals.compareTitle')}</h3>
-        <Button size="sm" disabled={status === 'loading'} onClick={() => comparison.ask(input)}>
+        <Button
+          size="sm"
+          disabled={disabled || status === 'loading'}
+          onClick={() => comparison.ask(input)}
+        >
           {t(quotes ? 'industry.minerals.compareAgain' : 'industry.minerals.compareTitle')}
         </Button>
       </div>
       {status === 'loading' && (
         <Spinner size="sm" showLabel label={t('industry.minerals.comparing')} />
       )}
-      {status === 'failed' && <InlineError>{t('industry.minerals.compareFailed')}</InlineError>}
       {quotes && (
         <>
           <DataTable
             stickyHeader={false}
-            columns={columns}
+            columns={columns.filter((c) => baselineCompared || c.id !== 'delta')}
             rows={rows}
             rowKey={(r) => r.hubId}
             label={t('industry.minerals.compareTitle')}
