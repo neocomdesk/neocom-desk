@@ -19,7 +19,14 @@ export function SwatchPicker({ label, value, onChange, className }: SwatchPicker
   const name = useId();
   const options: readonly (Swatch | null)[] = [null, ...SWATCHES];
   return (
-    <div role="radiogroup" aria-label={label} className={cx('flex flex-wrap gap-2', className)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      className={cx(
+        'flex flex-wrap gap-2 max-md:grid max-md:grid-cols-5 max-md:gap-3 touch:grid touch:grid-cols-5 touch:gap-3',
+        className
+      )}
+    >
       {options.map((option) => {
         const optionLabel = t(`swatch.${option ?? 'none'}`);
         return (
