@@ -67,6 +67,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
   const { params, setParams, current, fromId, stopRefs, stopsKey, stops } = tripParams;
   const fromIsGame = params.from === null && current.source === 'game';
   const fromIsPicked = params.from === null && current.source === 'picked';
+  const fromIsDefault = params.from === null && current.source === 'default';
   const fromName = useSystemName(fromId);
   const systems = useSolarSystemIndex();
   const stationIds = useMemo(
@@ -181,7 +182,9 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
         ? t('travel.currentSystem', { system: fromName ?? '…' })
         : fromIsPicked
           ? t('travel.pickedSystem', { system: fromName ?? '…' })
-          : (fromName ?? '…');
+          : fromIsDefault
+            ? t('travel.defaultSystem', { system: fromName ?? '…' })
+            : (fromName ?? '…');
   const stationOf = new Map(stopRefs.map((stop) => [stop.systemId, stop.stationId]));
   const nameOf = (systemId: number, stationId = stationOf.get(systemId)) => {
     const station = stationId == null ? undefined : stationLabels.get(stationId);
@@ -224,6 +227,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
                   }
                 : undefined
             }
+            resetLabel={current.visitor ? t('jumpRange.useDefault') : undefined}
             stops={stopRefs}
             onStopsChange={(next, picked) => {
               if (picked) rememberStation(picked.id, picked.name);
@@ -281,6 +285,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
           <div className="min-w-0 space-y-4">
             <RouteBody
               state={state}
+              hasOrigin={fromId !== null}
               multiStop={stops.length > 1}
               nameOf={nameOf}
               killsOf={killsOf}
@@ -371,6 +376,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
 
 function RouteBody({
   state,
+  hasOrigin,
   multiStop,
   nameOf,
   killsOf,
@@ -387,6 +393,7 @@ function RouteBody({
   arriveBy,
 }: {
   state: RouteSafetyState;
+  hasOrigin: boolean;
   arriveBy: Omit<ArriveByInput, 'hops'> | null;
   fuelTypeId: number | null;
   jumpUnavailable: boolean;
@@ -408,7 +415,16 @@ function RouteBody({
   switch (state.kind) {
     case 'incomplete':
       return (
-        <RouteSkeleton hint={pinned ? t('travel.ways.pickDestination') : t('travel.pickHint')} />
+        <RouteSkeleton
+          title={hasOrigin ? t('travel.pickDestinationTitle') : t('travel.pickTitle')}
+          hint={
+            pinned
+              ? t('travel.ways.pickDestination')
+              : hasOrigin
+                ? t('travel.pickDestinationHint')
+                : t('travel.pickHint')
+          }
+        />
       );
     case 'same-system':
       return <EmptyState title={t('travel.sameSystemTitle')} hint={t('travel.sameSystemHint')} />;

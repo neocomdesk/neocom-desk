@@ -18766,6 +18766,7 @@
     "pickupJumpsColumn": "Zur Abholung",
     "pickupJumpsTooltip": "Sprünge von Ihrem Standort im Spiel zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
     "pickupJumpsPickedTooltip": "Sprünge vom gewählten aktuellen System zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
+    "pickupJumpsDefaultTooltip": "Sprünge vom Standard-Startsystem bis zum Abholort der Fracht, gemäß Routenpräferenz und deinen gemiedenen Systemen.",
     "pickupJumpsFromTooltip": "Sprünge von Ihrem Von-System zum Abholort der Fracht, gemäß der Routenpräferenz und Ihren gemiedenen Systemen.",
     "pickupJumpsNoOriginTooltip": "Wir wissen nicht, wo Sie sind. Legen Sie das Von-System fest, um die Sprünge zu jeder Abholung zu zählen.",
     "pickupJumpsUnavailableHint": "Keine Sternentor-Route vom Von-System zu dieser Abholung.",
@@ -18958,6 +18959,7 @@
     "from": "Von: {{system}}",
     "fromUnknown": "Von: System festlegen",
     "pickedSuffix": "(von Ihnen festgelegt)",
+    "defaultSuffix": "(Standard)",
     "changeSystem": "Aktuelles System ändern — {{current}}",
     "gameHint": "Aus dem Spiel. Wählen Sie ein anderes System, falls dies veraltet ist.",
     "pickedHint": "Von Ihnen festgelegt. Wird zurückgesetzt, wenn das Spiel meldet, dass Sie sich bewegt haben.",
@@ -18965,6 +18967,7 @@
     "visitorHint": "Ihr Startsystem. Melden Sie sich an, um stattdessen den Standort Ihres Piloten zu nutzen.",
     "searchPlaceholder": "Sonnensysteme suchen…",
     "useGameLocation": "Spielstandort verwenden",
+    "useDefault": "Standard-Startsystem verwenden",
     "noOrigin": "Legen Sie Ihr aktuelles System fest, um nach Entfernung zu filtern.",
     "graphUnavailable": "Entfernungen sind offline nicht verfügbar. Es wird jede Entfernung gezeigt.",
     "distanceUnavailable": "Entfernung nicht verfügbar. Die Sternentor-Karte konnte nicht geladen werden."
@@ -19590,6 +19593,7 @@
         "hereUnset": "System festlegen",
         "hereChange": "Ihr System ändern, jetzt {{system}}",
         "hereSetByYou": "von Ihnen festgelegt",
+        "hereDefault": "Standard",
         "hereHint": "Das letzte System, das das Spiel für Sie gemeldet hat; es kann beim Reisen hinterherhinken. Piloten werden danach gruppiert, wo sie getötet haben; wählen Sie ein anderes System, um das zu ändern.",
         "notFoundNames_one": "{{count}} Name nicht gefunden: {{names}}. Prüfen Sie die Schreibweise — Namen müssen genau übereinstimmen.",
         "notFoundNames_other": "{{count}} Namen nicht gefunden: {{names}}. Prüfen Sie die Schreibweise — Namen müssen genau übereinstimmen.",
@@ -19989,6 +19993,7 @@
     "pickSystem": "System wählen",
     "currentSystem": "{{system}} (aktuelles System)",
     "pickedSystem": "{{system}} (von Ihnen festgelegt)",
+    "defaultSystem": "{{system}} (Standard)",
     "changeFrom": "Startsystem ändern — {{current}}",
     "stops": {
       "title": "Stopps",
@@ -20083,7 +20088,9 @@
       "pickDestination": "Fügen Sie einen Stopp hinzu, um durch das angeheftete Wurmloch dorthin zu fliegen."
     },
     "pickTitle": "Wählen Sie, wo die Route beginnt und endet",
+    "pickDestinationTitle": "Wähle, wo die Route endet",
     "pickHint": "Jedes System auf der Route wird mit Sicherheitsstufe, Region sowie Sprüngen und Kills der letzten Stunde aufgelistet.",
+    "pickDestinationHint": "Füge ein Ziel hinzu, um die Route von deinem Start zu sehen.",
     "options": {
       "label": "Routenpräferenz",
       "sameRoute": "Dieselbe Route wie {{preference}}"

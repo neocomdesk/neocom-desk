@@ -217,6 +217,7 @@ export function StopsPanel({
   fromTrigger,
   onFromChange,
   onFromReset,
+  resetLabel,
   stops,
   onStopsChange,
   settings,
@@ -233,6 +234,7 @@ export function StopsPanel({
   fromTrigger: string;
   onFromChange: (systemId: number) => void;
   onFromReset?: () => void;
+  resetLabel?: string;
   stops: readonly StopRef[];
   onStopsChange: (next: StopRef[], picked?: PickedStation) => void;
   settings: StopOrderSettings;
@@ -326,7 +328,9 @@ export function StopsPanel({
                 value={fromId}
                 onChange={onFromChange}
                 footer={(close) =>
-                  onFromReset && <UseGameLocationButton onReset={onFromReset} close={close} />
+                  onFromReset && (
+                    <UseGameLocationButton onReset={onFromReset} close={close} label={resetLabel} />
+                  )
                 }
                 ariaLabel={t('travel.changeFrom', { current: fromTrigger })}
                 triggerLabel={fromTrigger}

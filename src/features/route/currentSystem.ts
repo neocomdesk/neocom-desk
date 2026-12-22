@@ -19,7 +19,6 @@ type PickedSystems = Record<string, PickedSystem>;
 
 const VISITOR_PICK_KEY = 'visitor';
 const JITA_SYSTEM_ID = 30000142;
-const VISITOR_DEFAULT_PICK: PickedSystem = { systemId: JITA_SYSTEM_ID, gameSystemId: null };
 
 function isPickedSystem(raw: unknown): raw is PickedSystem {
   if (typeof raw !== 'object' || raw === null) return false;
@@ -65,7 +64,8 @@ export function useCurrentSystem(): CurrentSystemState {
   const picked = picks[pickKey] ?? null;
   const current = effectiveCurrentSystem(
     gameSystemId,
-    picked ?? (characterId === null ? VISITOR_DEFAULT_PICK : null)
+    picked,
+    characterId === null ? JITA_SYSTEM_ID : null
   );
 
   useEffect(() => {
@@ -76,6 +76,7 @@ export function useCurrentSystem(): CurrentSystemState {
 
   return {
     ...current,
+    source: current.source === 'default' && !picksHydrated ? null : current.source,
     visitor: characterId === null,
     loaded: picksHydrated && (characterId === null || game.status === 'ready'),
     pick: (systemId) => {

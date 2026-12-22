@@ -17817,6 +17817,7 @@
     "pickupJumpsColumn": "到取货点",
     "pickupJumpsTooltip": "按路线偏好和你的规避星系，从你在游戏中的位置到运输货物取货点的跳数。",
     "pickupJumpsPickedTooltip": "按路线偏好和你的规避星系，从你选择的当前星系到运输货物取货点的跳数。",
+    "pickupJumpsDefaultTooltip": "从默认起点星系到货物取件地点的跳数，按路线偏好和你的回避星系计算。",
     "pickupJumpsFromTooltip": "按路线偏好和你的规避星系，从你的起始星系到运输货物取货点的跳数。",
     "pickupJumpsNoOriginTooltip": "我们不知道你在哪里。请设置起始星系，以计算到每个取货点的跳数。",
     "pickupJumpsUnavailableHint": "从起始星系到此取货点没有星门路线。",
@@ -17998,6 +17999,7 @@
     "from": "起点：{{system}}",
     "fromUnknown": "起点：请设置你的星系",
     "pickedSuffix": "（由你设置）",
+    "defaultSuffix": "（默认）",
     "changeSystem": "更改当前星系，目前为 {{current}}",
     "gameHint": "来自游戏。如果已过时，请选择其他星系。",
     "pickedHint": "由你设置。当游戏报告你移动后会重置。",
@@ -18005,6 +18007,7 @@
     "visitorHint": "你的起始星系。登录后可改用你飞行员的位置。",
     "searchPlaceholder": "搜索星系…",
     "useGameLocation": "使用游戏位置",
+    "useDefault": "使用默认起点",
     "noOrigin": "请设置你的当前星系以按距离筛选。",
     "graphUnavailable": "离线时无法获取距离。显示所有距离。",
     "distanceUnavailable": "距离不可用。无法加载星门地图。"
@@ -18590,6 +18593,7 @@
         "hereUnset": "设置你的星系",
         "hereChange": "更改你的星系，当前为 {{system}}",
         "hereSetByYou": "由你设置",
+        "hereDefault": "默认",
         "hereHint": "游戏为你报告的最后一个星系，旅行途中可能会滞后。飞行员按其击杀所在位置分组；选择另一个星系即可更改。",
         "notFoundNames_other": "有 {{count}} 个名称未找到：{{names}}。请检查拼写，名称必须完全一致。",
         "overflow": "已检查前 {{shown}} 个。另有 {{count}} 个未查找。",
@@ -18956,6 +18960,7 @@
     "pickSystem": "选择星系",
     "currentSystem": "{{system}}（当前星系）",
     "pickedSystem": "{{system}}（由你设置）",
+    "defaultSystem": "{{system}}（默认）",
     "changeFrom": "更改起始星系 — {{current}}",
     "stops": {
       "title": "停靠点",
@@ -19046,7 +19051,9 @@
       "pickDestination": "添加一个停靠点，即可通过固定的虫洞飞往那里。"
     },
     "pickTitle": "选择路线的起点和终点",
+    "pickDestinationTitle": "选择路线终点",
     "pickHint": "路线上的每个星系都会列出其安全等级、星域，以及最近一小时的跳跃和击杀。",
+    "pickDestinationHint": "添加目的地即可查看从起点出发的路线。",
     "options": {
       "label": "路线偏好",
       "sameRoute": "与{{preference}}路线相同"

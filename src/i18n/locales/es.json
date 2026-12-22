@@ -19715,6 +19715,7 @@
     "pickupJumpsColumn": "Hasta la recogida",
     "pickupJumpsTooltip": "Saltos desde donde estás en el juego hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsPickedTooltip": "Saltos desde el Sistema actual que elegiste hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
+    "pickupJumpsDefaultTooltip": "Saltos desde el sistema de inicio predeterminado hasta donde se recoge la carga, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsFromTooltip": "Saltos desde tu sistema de origen hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsNoOriginTooltip": "No sabemos dónde estás. Fija el sistema de origen para contar los saltos hasta cada recogida.",
     "pickupJumpsUnavailableHint": "No hay ruta de puertas estelares desde el sistema de origen hasta esta recogida.",
@@ -19918,6 +19919,7 @@
     "from": "Desde: {{system}}",
     "fromUnknown": "Desde: fija tu sistema",
     "pickedSuffix": "(fijado por ti)",
+    "defaultSuffix": "(predeterminado)",
     "changeSystem": "Cambiar sistema actual — {{current}}",
     "gameHint": "Del juego. Elige otro sistema si está desactualizado.",
     "pickedHint": "Fijado por ti. Se restablece cuando el juego informa de que te moviste.",
@@ -19925,6 +19927,7 @@
     "visitorHint": "Tu sistema de partida. Inicia sesión para usar la ubicación de tu piloto.",
     "searchPlaceholder": "Buscar sistemas solares…",
     "useGameLocation": "Usar ubicación del juego",
+    "useDefault": "Usar el inicio predeterminado",
     "noOrigin": "Fija tu sistema actual para filtrar por distancia.",
     "graphUnavailable": "Las distancias no están disponibles sin conexión. Se muestran todas las distancias.",
     "distanceUnavailable": "Distancia no disponible. No se pudo cargar el mapa de puertas estelares."
@@ -20590,6 +20593,7 @@
         "hereUnset": "Indica tu sistema",
         "hereChange": "Cambiar tu sistema, ahora {{system}}",
         "hereSetByYou": "fijado por ti",
+        "hereDefault": "predeterminado",
         "hereHint": "El último sistema que el juego informó para ti, que puede ir con retraso mientras viajas. Los pilotos se agrupan por dónde han matado; elige otro sistema para cambiarlo.",
         "notFoundNames_one": "{{count}} nombre no encontrado: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
         "notFoundNames_many": "{{count}} nombres no encontrados: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
@@ -21022,6 +21026,7 @@
     "pickSystem": "Elige un sistema",
     "currentSystem": "{{system}} (sistema actual)",
     "pickedSystem": "{{system}} (fijado por ti)",
+    "defaultSystem": "{{system}} (predeterminado)",
     "changeFrom": "Cambiar sistema de inicio — {{current}}",
     "stops": {
       "title": "Paradas",
@@ -21120,7 +21125,9 @@
       "pickDestination": "Añade una parada para volar allí por el agujero de gusano fijado."
     },
     "pickTitle": "Elige dónde empieza y termina la ruta",
+    "pickDestinationTitle": "Elige dónde termina la ruta",
     "pickHint": "Se listan todos los sistemas de la ruta con su seguridad, región, y sus saltos y bajas en la última hora.",
+    "pickDestinationHint": "Añade un destino para ver la ruta desde tu inicio.",
     "options": {
       "label": "Preferencia de ruta",
       "sameRoute": "Misma ruta que {{preference}}"
