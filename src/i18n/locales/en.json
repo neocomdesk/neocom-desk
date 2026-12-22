@@ -2164,7 +2164,23 @@
       "rangeHeader": "Range",
       "speedHeader": "Target speed",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "Why missile damage changes",
+        "target": "At the fit's best range, {{km}} km. Target signature {{signature}} m, speed {{speed}} m/s.",
+        "limit": {
+          "full": "Full damage: the explosion covers the target.",
+          "size": "Less damage: the target is small for the explosion radius.",
+          "speed": "Less damage: the target is too fast for this explosion at its size.",
+          "range": "No damage: the missiles only reach {{km}} km."
+        },
+        "raw": "Launcher raw DPS",
+        "applied": "Applied, before resists",
+        "afterResists": "Applied, after resists",
+        "range": "Missile range",
+        "explosionRadius": "Explosion radius",
+        "explosionVelocity": "Explosion velocity"
+      }
     },
     "implants": {
       "basis": {

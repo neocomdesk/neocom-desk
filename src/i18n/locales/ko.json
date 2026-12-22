@@ -2086,7 +2086,23 @@
       "rangeHeader": "사거리",
       "speedHeader": "타깃 속도",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "미사일 피해가 달라지는 이유",
+        "target": "이 피팅의 최적 거리 {{km}} km 기준. 대상 시그니처 {{signature}} m, 속도 {{speed}} m/s.",
+        "limit": {
+          "full": "전체 피해: 폭발이 대상을 덮습니다.",
+          "size": "피해 감소: 폭발 반경에 비해 대상이 작습니다.",
+          "speed": "피해 감소: 이 크기의 대상은 폭발에 비해 너무 빠릅니다.",
+          "range": "피해 없음: 미사일 사거리는 {{km}} km입니다."
+        },
+        "raw": "발사기 원본 DPS",
+        "applied": "적용(저항 전)",
+        "afterResists": "적용(저항 후)",
+        "range": "미사일 사거리",
+        "explosionRadius": "폭발 반경",
+        "explosionVelocity": "폭발 속도"
+      }
     },
     "implants": {
       "basis": {

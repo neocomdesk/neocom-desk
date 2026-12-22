@@ -8,6 +8,7 @@ import {
   graphMaxSpeed,
   isMobileDrone,
   missileApplication,
+  missileBreakdown,
   rawDps,
   sustainedInputs,
   turretDamageMultiplier,
@@ -279,5 +280,62 @@ describe('sustainedInputs', () => {
     const { weapons } = sustainedInputs(inputs);
     expect(weapons.map((w) => w.dps)).toEqual([50, 100]);
     expect(inputs.weapons[0].dps).toBe(100);
+  });
+});
+
+describe('missileBreakdown', () => {
+  const still = { signatureRadius: 70, velocity: 0 };
+  const limitFor = (signatureRadius: number, velocity: number, distance = 1000) =>
+    missileBreakdown(
+      { weapons: [missile], droneControlRange: 0 },
+      { signatureRadius, velocity },
+      distance
+    )[0]?.limit;
+
+  it('names what limits each target', () => {
+    expect(limitFor(70, 0)).toBe('size');
+    expect(limitFor(70, 10)).toBe('size');
+    expect(limitFor(140, 2000)).toBe('speed');
+    expect(limitFor(400, 0)).toBe('full');
+    expect(limitFor(400, 50)).toBe('full');
+    expect(limitFor(400, 0, missile.range + 1)).toBe('range');
+  });
+
+  it('reconciles with appliedDps and leaves turrets and drones out', () => {
+    const em: AppliedWeapon = {
+      ...missile,
+      damage: { em: 1, thermal: 0, kinetic: 0, explosive: 0 },
+    };
+    const target = {
+      ...still,
+      velocity: 900,
+      resists: { em: 0.5, thermal: 0, kinetic: 0, explosive: 0 },
+    };
+    const inputs = { weapons: [missile, em, turret, drone], droneControlRange: 60000 };
+    const groups = missileBreakdown(inputs, target, 1000);
+    const only = { weapons: [missile, em], droneControlRange: 0 };
+    expect(groups).toHaveLength(1);
+    expect(groups[0].raw).toBe(200);
+    expect(groups[0].applied).toBeCloseTo(
+      appliedDps(only, { ...target, resists: undefined }, 1000)
+    );
+    expect(groups[0].afterResists).toBeCloseTo(appliedDps(only, target, 1000));
+  });
+
+  it('keeps unlike launcher profiles apart', () => {
+    const rocket: AppliedWeapon = { ...missile, range: 500, explosionRadius: 20 };
+    const groups = missileBreakdown(
+      { weapons: [missile, rocket], droneControlRange: 0 },
+      still,
+      1000
+    );
+    expect(groups.map((g) => g.limit)).toEqual(['size', 'range']);
+    expect(groups[1].applied).toBe(0);
+  });
+
+  it('is empty without launchers', () => {
+    const vorton: AppliedWeapon = { ...missile, projector: true };
+    expect(missileBreakdown({ weapons: [vorton], droneControlRange: 0 }, still, 0)).toEqual([]);
+    expect(missileBreakdown({ weapons: [turret], droneControlRange: 0 }, still, 0)).toEqual([]);
   });
 });
