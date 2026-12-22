@@ -4,14 +4,18 @@ import type { ProjectionRow } from '@/engine/projection';
 import i18n from '@/i18n';
 import { DAY_MS } from '@/lib/age';
 import { isEventEnabledFor } from './eventSelection';
-import { characterEventPrefs, useNotificationPreferences } from './preferencesStore';
+import {
+  characterEventPrefs,
+  useNotificationPreferences,
+  type NotificationPreferencesValue,
+} from './preferencesStore';
+import { readNotificationPermission } from './permission';
 import { activeDigest } from './dailyDigestPrefs';
 import { quietHoursPayload } from './quietTime';
 import { DIGEST_STATE_KEY, type DigestState } from './dailyDigestPush';
 
 export interface DigestUpload {
   nextSlot: number;
-  timeZone: string;
   eventsByCharacter: ReadonlyMap<number, readonly DigestEventId[]>;
 }
 
@@ -55,7 +59,6 @@ export async function planDigestUpload(
     rows,
     digest: {
       nextSlot: nextDigestSlot(now, active.hour, quiet),
-      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       eventsByCharacter,
     },
   };
@@ -78,4 +81,20 @@ async function saveDigestState(held: readonly ProjectionRow[], now: number): Pro
     };
     await db.settings.put({ key: DIGEST_STATE_KEY, value });
   });
+}
+
+export async function readSummarizedKeys(
+  prefs: NotificationPreferencesValue
+): Promise<ReadonlySet<string>> {
+  const active = activeDigest(prefs);
+  if (!active || readNotificationPermission() !== 'granted') return new Set();
+  if ((await db.settings.get('notifications.dailyDigestSupported'))?.value !== true) {
+    return new Set();
+  }
+  const state = (await db.settings.get(DIGEST_STATE_KEY))?.value as DigestState | undefined;
+  return new Set(
+    Object.entries(state?.rows ?? {})
+      .filter(([, row]) => (active.events as readonly string[]).includes(row.eventId))
+      .map(([key]) => key)
+  );
 }

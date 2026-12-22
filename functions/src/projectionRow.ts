@@ -15,5 +15,4 @@ export interface ProjectionRowInput {
 
 export interface DeviceDigest {
   nextSlot: number;
-  timeZone: string;
 }

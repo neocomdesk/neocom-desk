@@ -44,7 +44,7 @@ import {
   type LiveChannels,
 } from './foregroundPoller/pollCharacter';
 import { dispatchFires } from './foregroundPoller/dispatchFire';
-import { activeDigest } from './dailyDigestPrefs';
+import { readSummarizedKeys } from './dailyDigestUpload';
 import { keepOneSharedFire } from './foregroundPoller/sharedWorldFires';
 import { loadGrantedScopes } from '@/app/grantedScopes';
 
@@ -103,7 +103,7 @@ export interface PollDependencies {
     override?: { title: string; body: string }
   ) => Promise<void>;
   recordToFeed: (fire: AnyNotificationFire, character: CharacterRef) => Promise<void>;
-  summarizedEvents?: () => Promise<ReadonlySet<string> | undefined>;
+  summarizedKeys?: () => Promise<ReadonlySet<string>>;
   alreadyDelivered: (occurrenceKey: string) => Promise<boolean>;
   walletFoldEnabled: (characterId: number) => Promise<boolean>;
   feedRowExists: (occurrenceKey: string) => Promise<boolean>;
@@ -242,12 +242,7 @@ export function liveDependencies(): PollDependencies {
     },
     reviseContractFeedRow: reviseContractFeedRow,
     alreadyDelivered: (key) => feedSuppressesToast(key, Date.now()),
-    summarizedEvents: async () => {
-      const summary = activeDigest(await currentNotificationPreferences());
-      if (!summary || readNotificationPermission() !== 'granted') return undefined;
-      const supported = (await db.settings.get('notifications.dailyDigestSupported'))?.value;
-      return supported === true ? new Set(summary.events) : undefined;
-    },
+    summarizedKeys: async () => readSummarizedKeys(await currentNotificationPreferences()),
     markDelivered: (keys) => markFeedNotifiedHere(keys, Date.now()),
     retractFromFeed: dismissFeedKeysAndSync,
     settleFillTimes: (characterId, scopes) => settleFillTimes(characterId, scopes, Date.now()),

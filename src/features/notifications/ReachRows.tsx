@@ -12,7 +12,11 @@ import { useNow } from '@/lib/useNow';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { POLL_INTERVAL_MS } from './pollInterval';
 import { reachPathsOff, useNotificationPreferences } from './preferencesStore';
-import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
+import {
+  useDailyDigestSupported,
+  useProjectionUploadedAt,
+  useTestPushSupported,
+} from './pushReach';
 import { QuietTimeFields } from './QuietTimeFields';
 import { DailyDigestFields } from './DailyDigestRow';
 import { dailyDigestView, withDailyDigest } from './dailyDigestPrefs';
@@ -102,6 +106,8 @@ export function ReachRows({
   const testSupported = useTestPushSupported((state) => state.value);
   useHydratedStore(useProjectionUploadedAt);
   useHydratedStore(useTestPushSupported);
+  const summarySupported = useDailyDigestSupported((state) => state.value);
+  useHydratedStore(useDailyDigestSupported);
   const push = useDevicePushState();
   const toggle = useReachToggle();
   const now = useNow();
@@ -241,21 +247,23 @@ export function ReachRows({
       >
         {quiet.enabled && <QuietTimeFields />}
       </Row>
-      <Row
-        title={summaryTitle}
-        detail={blocked ?? t('settings.notifications.dailyDigest.hint')}
-        status={
-          !timedOn && !fixable ? (
-            <span className="text-text-dim">{t(key('off'))}</span>
-          ) : (
-            <TextLink label={summaryTitle} checked={summaryOn} onClick={toggleSummary}>
-              {t(key(summaryOn ? 'on' : 'off'))}
-            </TextLink>
-          )
-        }
-      >
-        {summaryOn && <DailyDigestFields />}
-      </Row>
+      {(!pushOn || summarySupported) && (
+        <Row
+          title={summaryTitle}
+          detail={blocked ?? t('settings.notifications.dailyDigest.hint')}
+          status={
+            !timedOn && !fixable ? (
+              <span className="text-text-dim">{t(key('off'))}</span>
+            ) : (
+              <TextLink label={summaryTitle} checked={summaryOn} onClick={toggleSummary}>
+                {t(key(summaryOn ? 'on' : 'off'))}
+              </TextLink>
+            )
+          }
+        >
+          {summaryOn && <DailyDigestFields />}
+        </Row>
+      )}
       {testSupported && pushOn && (
         <Row
           title={t(key('testTitle'))}

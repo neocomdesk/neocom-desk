@@ -4,7 +4,11 @@ import userEvent from '@testing-library/user-event';
 import i18n from '@/i18n';
 import { DAY_MS } from '@/lib/age';
 import { useNotificationPreferences, DEFAULT_NOTIFICATION_PREFERENCES } from './preferencesStore';
-import { useProjectionUploadedAt, useTestPushSupported } from './pushReach';
+import {
+  useDailyDigestSupported,
+  useProjectionUploadedAt,
+  useTestPushSupported,
+} from './pushReach';
 import type { PushState } from './pushState';
 import { ReachRows } from './ReachRows';
 
@@ -23,6 +27,7 @@ beforeEach(async () => {
   useNotificationPreferences.setState({ value: DEFAULT_NOTIFICATION_PREFERENCES, hydrated: true });
   useProjectionUploadedAt.setState({ value: 0, hydrated: true });
   useTestPushSupported.setState({ value: false, hydrated: true });
+  useDailyDigestSupported.setState({ value: true, hydrated: true });
 });
 
 function show(loggedIn = 3, waiting: number[] = []) {
@@ -107,5 +112,46 @@ describe('ReachRows', () => {
     await userEvent.click(toggle('While the app is open'));
     await waitFor(() => expect(pathsOff()).toEqual(['timed', 'login', 'server']));
     expect(useNotificationPreferences.getState().value.browserEnabled).toBe(true);
+  });
+});
+
+describe('daily summary row', () => {
+  it('turns on, shows its fields, and turns off with the last category', async () => {
+    show();
+    expect(toggle('Daily summary')).not.toBeChecked();
+    expect(screen.queryByText('Industry jobs completed')).toBeNull();
+
+    await userEvent.click(toggle('Daily summary'));
+    expect(await screen.findByText(/Next summary/)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Industry jobs completed' }));
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Planetary extraction cycles ended' })
+    );
+    await waitFor(() => expect(toggle('Daily summary')).not.toBeChecked());
+  });
+
+  it('shows the deferred time after Quiet Time', () => {
+    useNotificationPreferences.setState({
+      value: {
+        ...DEFAULT_NOTIFICATION_PREFERENCES,
+        dailyDigest: { enabled: true, hour: 8, events: ['industryJobComplete'] },
+        quietTime: {
+          enabled: true,
+          start: '07:00',
+          end: '09:00',
+          allowAttacks: false,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        },
+      },
+    });
+    show();
+    expect(screen.getByText(/Next summary .*9:00/)).toBeInTheDocument();
+  });
+
+  it('is hidden while push is on and the server cannot summarize', () => {
+    useDailyDigestSupported.setState({ value: false });
+    show();
+    expect(screen.queryByRole('switch', { name: 'Daily summary' })).toBeNull();
   });
 });

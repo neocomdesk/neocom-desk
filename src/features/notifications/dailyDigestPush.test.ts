@@ -63,4 +63,21 @@ describe('daily summary push', () => {
     expect(activeDigest(withDailyDigest(on, { events: [] }))).toBeNull();
     expect(activeDigest({ ...on, pathsOff: ['timed'] })).toBeNull();
   });
+
+  it('uses the saved language and its plural forms', async () => {
+    const { default: ru } = await import('@/i18n/locales/ru.json');
+    const bodies: string[] = [];
+    for (const count of [1, 2, 5]) {
+      const { env, shown } = fakeEnv({
+        digestState: async () => ({ language: 'ru', copy: ru.notifications.dailyDigest, rows: {} }),
+      });
+      await handlePush(
+        env,
+        JSON.stringify({ data: { digest: '1', keys: '[]', jobs: String(count), planets: '0' } }),
+        NOW
+      );
+      bodies.push(shown[0].options.body ?? '');
+    }
+    expect(bodies).toEqual(['Завершена 1 работа', 'Завершено 2 работы', 'Завершено 5 работ']);
+  });
 });

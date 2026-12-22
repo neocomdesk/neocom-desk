@@ -104,11 +104,7 @@ function registrationFingerprint(
       [...(eveTypesByCharacter.get(characterId) ?? NO_EVE_TYPES)].sort(),
       serverEventsByCharacter.get(characterId) ?? NO_SERVER_EVENTS,
     ]);
-  const summaryKey = summary && [
-    summary.nextSlot,
-    summary.timeZone,
-    [...summary.eventsByCharacter],
-  ];
+  const summaryKey = summary && [summary.nextSlot, [...summary.eventsByCharacter]];
   return digest(
     JSON.stringify([getDeviceId(), fcmToken, characters, quietHours, routeRules, summaryKey])
   );
@@ -193,7 +189,7 @@ export async function registerDeviceForWebPush(
       serverInputs: ServerEventRegistration['serverInputs'];
       digestEvents?: readonly string[];
     }[];
-    digest?: { nextSlot: number; timeZone: string };
+    digest?: { nextSlot: number };
     quietHours: QuietHoursPayload | null;
     routeRules?: RouteRules;
   };
@@ -209,7 +205,7 @@ export async function registerDeviceForWebPush(
         fcmToken,
         quietHours,
         ...(routeRules ? { routeRules } : {}),
-        ...(summary ? { digest: { nextSlot: summary.nextSlot, timeZone: summary.timeZone } } : {}),
+        ...(summary ? { digest: { nextSlot: summary.nextSlot } } : {}),
         characters: withAccessTokens.map((character) => ({
           ...character,
           projectionRows: soonestRows(

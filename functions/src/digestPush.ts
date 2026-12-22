@@ -1,16 +1,11 @@
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 
 export const DIGEST_KEYS_BUDGET = 3000;
-export const DIGEST_SENT_DAY_FIELD = 'digestSentDay';
+export const DIGEST_SENT_SLOT_FIELD = 'digestSentSlot';
 
 export interface DigestBatch<TDevice> {
   device: TDevice;
-  rows: { ref: DocumentReference; occurrenceKey: string }[];
-}
-
-function localDay(nowMs: number, timeZone: unknown): string {
-  const zone = typeof timeZone === 'string' ? timeZone : 'UTC';
-  return new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(nowMs);
+  rows: { ref: DocumentReference; occurrenceKey: string; fireAt: number }[];
 }
 
 export function buildDigestData(occurrenceKeys: readonly string[]): Record<string, string> {
@@ -41,21 +36,25 @@ export async function sendDigest<TDevice extends { ref: DocumentReference }>(
   now: number,
   sendTo: (device: TDevice, data: Record<string, string>) => Promise<boolean>
 ): Promise<void> {
-  let previous: unknown = null;
+  const slot = Math.max(...rows.map((row) => row.fireAt));
+  let previous = 0;
   const claimed = await db.runTransaction(async (tx) => {
     const data = (await tx.get(device.ref)).data();
     if (!data) return false;
-    const today = localDay(now, data.digestTimeZone);
-    if (data[DIGEST_SENT_DAY_FIELD] === today) return false;
-    previous = data[DIGEST_SENT_DAY_FIELD] ?? null;
-    tx.update(device.ref, { [DIGEST_SENT_DAY_FIELD]: today });
+    previous = Number(data[DIGEST_SENT_SLOT_FIELD]) || 0;
+    if (slot <= previous) return true;
+    tx.update(device.ref, { [DIGEST_SENT_SLOT_FIELD]: slot });
     return true;
   });
   if (!claimed) return;
 
-  if (await sendTo(device, buildDigestData(rows.map((row) => row.occurrenceKey)))) {
-    await Promise.all(rows.map((row) => row.ref.update({ fired: true, firedAt: now })));
+  const unsent = rows.filter((row) => row.fireAt > previous);
+  if (
+    unsent.length > 0 &&
+    !(await sendTo(device, buildDigestData(unsent.map((row) => row.occurrenceKey))))
+  ) {
+    await device.ref.update({ [DIGEST_SENT_SLOT_FIELD]: previous }).catch(() => {});
     return;
   }
-  await device.ref.update({ [DIGEST_SENT_DAY_FIELD]: previous }).catch(() => {});
+  await Promise.all(rows.map((row) => row.ref.update({ fired: true, firedAt: now })));
 }

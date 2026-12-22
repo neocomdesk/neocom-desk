@@ -69,7 +69,6 @@ const REGISTRATION_FIELDS = [
   SERVER_BASELINES_FIELD,
   POLLED_EVENTS_FIELD,
   ROUTE_RULES_FIELD,
-  'digestTimeZone',
   'updatedAt',
   PER_DEVICE_MARKER,
 ];
@@ -183,7 +182,6 @@ export async function writeDeviceRegistration(
     ),
     [POLLED_EVENTS_FIELD]: polledEventsOf(serverEventsByCharacter),
     ...(routeRules ? { [ROUTE_RULES_FIELD]: routeRules } : {}),
-    ...(write.digest ? { digestTimeZone: write.digest.timeZone } : {}),
     updatedAt: FieldValue.serverTimestamp(),
   };
   for (const field of REGISTRATION_FIELDS) {
@@ -378,7 +376,7 @@ export async function dispatchDueProjections(
       if (row.completedAt !== undefined) {
         if (suppressPush(now, device.quietHours, undefined)) return;
         const batch = digests.get(device.id) ?? { device, rows: [] };
-        batch.rows.push({ ref: doc.ref, occurrenceKey: row.occurrenceKey });
+        batch.rows.push({ ref: doc.ref, occurrenceKey: row.occurrenceKey, fireAt: row.fireAt });
         digests.set(device.id, batch);
         return;
       }

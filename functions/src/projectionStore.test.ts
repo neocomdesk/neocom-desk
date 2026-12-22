@@ -923,7 +923,7 @@ describe('daily summary', () => {
       characterIds: [CHAR],
       projections: [{ characterId: CHAR, rows, digestEvents }],
       eveTypesByCharacter: {},
-      digest: { nextSlot, timeZone: 'UTC' },
+      digest: { nextSlot },
       now,
     });
   }
@@ -971,5 +971,48 @@ describe('daily summary', () => {
     messaging.failures.clear();
     await dispatchDueProjections(asFirestore(db), messaging, SLOT + 900_000);
     expect(messaging.sent).toHaveLength(1);
+  });
+
+  it('sends a later slot the same day, and never resends a claimed one', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1)]);
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT);
+
+    const later = SLOT + 3_600_000;
+    await register(db, [{ ...job(2), digestAt: later }], NOW, later);
+    await dispatchDueProjections(asFirestore(db), messaging, later);
+    expect(messaging.sent).toHaveLength(2);
+
+    await asFirestore(db)
+      .collection('projections')
+      .doc(`A:${CHAR}:industryJobComplete:2`)
+      .update({ fired: false });
+    await dispatchDueProjections(asFirestore(db), messaging, later + 900_000);
+    expect(messaging.sent).toHaveLength(2);
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(0);
+  });
+
+  it('leaves rows unfired during Quiet Time and drops a removed character', async () => {
+    const db = new FakeFirestore();
+    const messaging = new FakeMessaging();
+    await register(db, [job(1)]);
+    await asFirestore(db)
+      .collection('deviceRegistrations')
+      .doc('A')
+      .update({ quietHours: { start: '00:00', end: '23:59', timeZone: 'UTC' } });
+    await dispatchDueProjections(asFirestore(db), messaging, SLOT);
+    expect(messaging.sent).toHaveLength(0);
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(1);
+
+    await writeDeviceRegistration(asFirestore(db), {
+      deviceId: 'A',
+      fcmToken: 'token-A',
+      characterIds: [2],
+      projections: [{ characterId: 2, rows: [] }],
+      eveTypesByCharacter: {},
+      now: DONE + 1,
+    });
+    expect(unfiredRowsOf(db, 'A')).toHaveLength(0);
   });
 });

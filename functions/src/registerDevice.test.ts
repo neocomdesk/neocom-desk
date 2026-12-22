@@ -616,7 +616,7 @@ describe('daily summary input', () => {
             digestEvents: ['industryJobComplete', 'newMail'],
           },
         ],
-        digest: { nextSlot: NOW_MS, timeZone: 'Europe/Berlin' },
+        digest: { nextSlot: NOW_MS },
       },
       NOW_MS
     );

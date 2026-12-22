@@ -119,17 +119,11 @@ function parseDigestEvents(raw: unknown, path: string): string[] | undefined {
 
 function parseDigest(raw: unknown, nowMs: number): DeviceDigest | undefined {
   if (!isRecord(raw)) return undefined;
-  const { nextSlot, timeZone } = raw;
+  const { nextSlot } = raw;
   if (typeof nextSlot !== 'number' || !(Math.abs(nextSlot - nowMs) <= MAX_DIGEST_DEFERRAL_MS)) {
     return undefined;
   }
-  if (typeof timeZone !== 'string') return undefined;
-  try {
-    new Intl.DateTimeFormat('en-US', { timeZone });
-  } catch {
-    return undefined;
-  }
-  return { nextSlot, timeZone };
+  return { nextSlot };
 }
 
 function parseEveTypes(raw: unknown, path: string): string[] | undefined {
