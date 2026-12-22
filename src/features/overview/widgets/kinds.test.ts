@@ -74,6 +74,7 @@ const CORP_IDS = [
   'corpContracts',
   'corpAssets',
   'corpSrp',
+  'corpLosses',
 ];
 
 const overviewKinds = () => boardKinds('overview');

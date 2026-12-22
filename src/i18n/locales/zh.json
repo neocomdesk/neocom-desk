@@ -6660,6 +6660,25 @@
         "setUp": "设置 SRP",
         "summary_other": "{{count}} 个未完成的 SRP 申请，应付 {{owed}}。"
       },
+      "corpLosses": {
+        "title": "军团损失",
+        "description": "本周军团损失的舰船，在有人提交申请前就已发现",
+        "unit_other": "本周损失",
+        "lost": "损失 {{amount}}",
+        "review": "查看损失",
+        "col": {
+          "pilot": "飞行员",
+          "ship": "舰船",
+          "system": "星系",
+          "value": "价值",
+          "when": "时间"
+        },
+        "unknownPilot": "未知飞行员",
+        "empty": "本周没有损失",
+        "emptyHint": "军团的新损失会在发生后不久显示在这里。",
+        "summary_other": "本周军团损失 {{count}} 件，损失 {{amount}}。",
+        "latest": "最近：{{pilot}}，{{ship}}，{{age}}"
+      },
       "marketTrend": {
         "title": "物品价格",
         "description": "你所选物品的价格在你所选贸易中心的走势",

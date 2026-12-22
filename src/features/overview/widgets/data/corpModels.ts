@@ -12,6 +12,7 @@ import { corpRoleAudit } from './corpRoleAuditModels';
 import { corpCashFlow, corpIncome, corpWallet } from './corpMoneyModels';
 import { corpSpending } from './corpSpendingModels';
 import { corpKills } from './corpOpsModels';
+import { corpLosses } from './corpLossesModels';
 import { corpSrp } from './corpSrpModels';
 import { corpInactive, corpMembers, corpMining } from './corpPeopleModels';
 
@@ -122,5 +123,10 @@ export const CORP_DEFS: Readonly<Record<string, KindDef>> = {
     allFeeds: ['corpSrpAll'],
     scope: 'account',
     build: acrossFeed(corpSrp, 'corpSrp', 'corpSrpAll'),
+  },
+  corpLosses: {
+    feeds: ['corpLosses'],
+    scope: 'account',
+    build: corpLosses,
   },
 };
