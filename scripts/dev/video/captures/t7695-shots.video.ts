@@ -17,6 +17,9 @@ const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
 };
 
+const pasteLabel = (lang: string): string =>
+  JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, 'utf8')).shortcuts.paste;
+
 async function installJobs(page: Page) {
   const job = (id: number, done: number, product: number) => ({
     job_id: id,
@@ -106,9 +109,10 @@ function sheet(names: string[], columns: number, width: number) {
 }
 
 const spills = (page: Page) =>
-  page.evaluate(
-    () =>
-      [...document.querySelectorAll('dt, dd')].filter((e) => e.scrollWidth > e.clientWidth).length
+  page.evaluate(() =>
+    [...document.querySelectorAll('dt, dd')]
+      .filter((e) => e.scrollWidth > e.clientWidth)
+      .map((e) => `${e.tagName} ${e.textContent} ${e.scrollWidth}>${e.clientWidth}`)
   );
 
 async function contactSheet(browser: Browser, name: string, names: string[], width: number) {
@@ -134,7 +138,13 @@ test('jobs and help in every language', async ({ browser }) => {
         else await page.locator('dt').first().waitFor();
         await page.waitForTimeout(1_500);
         const name = `${screen}-${size}-${lang}`;
-        await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: screen === 'help' });
+        if (screen === 'help' && size === 'phone') {
+          await expect(page.locator('main dt').first()).toHaveText(pasteLabel(lang));
+        }
+        await page.screenshot({
+          path: `${OUT}/${name}.png`,
+          fullPage: screen === 'help' && size === 'desktop',
+        });
         names.push(name);
         report.push({
           name,
@@ -144,6 +154,21 @@ test('jobs and help in every language', async ({ browser }) => {
         });
       }
       await contactSheet(browser, `sheet-${screen}-${size}`, names, size === 'phone' ? 320 : 640);
+      if (screen === 'help' && size === 'phone') {
+        await page.setViewportSize({ width: 320, height: 844 });
+        for (const lang of LANGS) {
+          await setLanguage(page, lang);
+          await page.locator('dt').first().waitFor();
+          await expect(page.locator('main dt').first()).toHaveText(pasteLabel(lang));
+          report.push({
+            name: `help-320-${lang}`,
+            sideways: await sideways(page),
+            figures: [],
+            spills: await spills(page),
+          });
+        }
+        await page.setViewportSize(SIZES.phone.viewport);
+      }
       await setLanguage(page, 'en');
       for (const width of size === 'phone' ? [320, 390] : [1024, 1440]) {
         for (const scale of [0.875, 1, 1.125, 1.25]) {

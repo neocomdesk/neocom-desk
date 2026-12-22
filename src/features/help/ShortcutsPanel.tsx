@@ -39,7 +39,7 @@ function Row({
     <div
       className={`flex items-center justify-between gap-4 border-b border-line py-2${dimmed ? ' opacity-50' : ''}`}
     >
-      <dt className="min-w-0 text-text-dim">{label}</dt>
+      <dt className="min-w-0 break-words hyphens-auto text-text-dim">{label}</dt>
       <dd className={wrap ? 'min-w-0 text-right' : 'shrink-0 text-right whitespace-nowrap'}>
         {children}
       </dd>
