@@ -420,13 +420,16 @@ export function BuildPlanCompare({
     CompareColumnId,
     DataTableColumn<ComparedBuildRow>
   >;
-  const shownColumns = columns.filter((c) => c.id === 'plan' || isVisible(c.id as CompareColumnId));
+  const shownColumns = columns
+    .filter((c) => c.id === 'plan' || isVisible(c.id as CompareColumnId))
+    .map((c) => ({ ...c, headerClassName: 'hyphens-auto' }));
 
   return (
     <Panel
       title={t('industry.compareTitle')}
+      metaOwnRow
       actions={
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center justify-end gap-2">
           <Select
             value={hubChoice}
             onValueChange={(value) => void setHubChoice(value as CompareHubChoice)}
@@ -476,6 +479,7 @@ export function BuildPlanCompare({
             columns={shownColumns}
             rows={rows}
             rowKey={(row) => row.planId}
+            density="compact"
             label={t('industry.compareTableLabel')}
             defaultSort={{ columnId: 'plan', direction: 'asc' }}
           />

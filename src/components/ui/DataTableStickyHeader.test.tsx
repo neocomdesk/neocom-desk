@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
@@ -63,6 +63,25 @@ describe('DataTable sticky header on a phone', () => {
     expect(copy).toHaveAttribute('aria-hidden', 'true');
     expect(copy).toHaveTextContent('Item');
     expect(copy.querySelector('button')).toHaveAttribute('tabindex', '-1');
+  });
+
+  it('keeps the same rows mounted when the copy appears', async () => {
+    phone(true);
+    HTMLElement.prototype.getBoundingClientRect = realRect;
+    render(
+      <DataTable
+        label="Items"
+        columns={columns}
+        rows={rows}
+        rowKey={(r) => r.id}
+        responsive="table"
+      />
+    );
+    const row = screen.getByRole('row', { name: /Tritanium/ });
+    headerScrolledAway();
+    fireEvent.scroll(document);
+    await screen.findByTestId('dt-sticky-header');
+    expect(screen.getByRole('row', { name: /Tritanium/ })).toBe(row);
   });
 
   it('reserves the header height so a focused row clears the copy', () => {

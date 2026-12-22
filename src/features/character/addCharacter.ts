@@ -25,7 +25,7 @@ export async function addCharacter(params: {
 
   try {
     if (await adoptVisitorBuilds(character.characterId)) {
-      scheduleSync(character.characterId, { collections: ['buildPlans', 'settings'] });
+      scheduleSync(character.characterId, { collections: ['plans', 'buildPlans', 'settings'] });
     }
   } catch {}
   try {

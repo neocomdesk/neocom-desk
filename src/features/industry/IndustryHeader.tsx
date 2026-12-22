@@ -101,6 +101,7 @@ export function IndustryHeader({
         onChange={onChange}
         tabs={tabs}
         activation={tabsActivation}
+        sectionsMenu
       />
     </>
   );

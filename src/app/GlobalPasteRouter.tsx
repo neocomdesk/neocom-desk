@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Toast } from '@/components/ui';
 import { isTypingTarget } from '@/lib/shortcuts';
-import { routePaste } from './pasteRouting';
+import { routePaste, SKILL_PLANS_PATH } from './pasteRouting';
+import { useVisitorMode } from './visitorMode';
 
 export function GlobalPasteRouter() {
   const { t } = useTranslation();
@@ -11,8 +12,11 @@ export function GlobalPasteRouter() {
   const location = useLocation();
   const [notice, setNotice] = useState<string | null>(null);
   const locationRef = useRef(location);
+  const visitor = useVisitorMode();
+  const visitorRef = useRef(visitor);
   useEffect(() => {
     locationRef.current = location;
+    visitorRef.current = visitor;
   });
   const latestPaste = useRef(0);
 
@@ -26,6 +30,7 @@ export function GlobalPasteRouter() {
       const id = ++latestPaste.current;
       void routePaste(text, locationRef.current).then(({ route, unreadable }) => {
         if (id !== latestPaste.current) return;
+        if (route?.[0] === SKILL_PLANS_PATH && visitorRef.current) return;
         if (route !== null) void navigate(...route);
         else if (unreadable) setNotice(t('shortcuts.pasteOffline'));
       });

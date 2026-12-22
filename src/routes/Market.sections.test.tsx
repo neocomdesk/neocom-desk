@@ -168,7 +168,7 @@ describe('Market top-level tabs', () => {
     renderMarketRoute();
     await screen.findByRole('tab', { name: 'Market' });
 
-    await user.click(screen.getByRole('tab', { name: 'Open' }));
+    await user.click(screen.getByRole('tab', { name: 'Orders' }));
     await user.click(await screen.findByRole('button', { name: 'Show' }));
     expect(
       within(screen.getByRole('table', { name: 'All orders' })).getByText('Tritanium')
@@ -191,11 +191,11 @@ describe('Market top-level tabs', () => {
     renderMarketRoute();
     await screen.findByRole('tab', { name: 'Market' });
 
-    await user.click(screen.getByRole('tab', { name: 'Open' }));
+    await user.click(screen.getByRole('tab', { name: 'Orders' }));
     await user.click(await screen.findByRole('button', { name: 'Show' }));
 
     expect(await screen.findByText('Tritanium')).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Open' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Orders' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('an Open Orders item name opens the order details, whose Market link lands on the Market Browser tab', async () => {
@@ -214,7 +214,7 @@ describe('Market top-level tabs', () => {
       'aria-selected',
       'true'
     );
-    expect(screen.queryByRole('tab', { name: 'Open' })).toHaveAttribute('aria-selected', 'false');
+    expect(screen.queryByRole('tab', { name: 'Orders' })).toHaveAttribute('aria-selected', 'false');
   });
 
   it('moves an old /market/history/transactions link to History, keeping its query', async () => {

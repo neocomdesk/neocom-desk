@@ -8,7 +8,8 @@ import { EsiError } from '@/esi/client';
 import {
   conditionalFetch,
   loadWithCacheStatus,
-  readCachedRows,
+  readCachedPairs,
+  STALE_AFTER,
   type CachedResult,
   type StatusResult,
 } from '@/esi/cache';
@@ -16,6 +17,18 @@ import { mapWithConcurrencyLimit } from '@/lib/concurrency';
 
 const LIST_KEY = 'planets';
 const DETAIL_CONCURRENCY = 3;
+const SETTLE_MS = 2 * STALE_AFTER.default;
+
+function readSettled(
+  row: CachedResult<CharacterPlanetDetail>,
+  changedAt: string | undefined
+): boolean {
+  return (
+    row.expiresAt !== undefined &&
+    row.expiresAt.getTime() - Date.parse(changedAt ?? '') >= SETTLE_MS &&
+    Date.now() - row.fetchedAt.getTime() < STALE_AFTER.static
+  );
+}
 
 function detailKey(planetId: number): string {
   return `planet:${planetId}`;
@@ -29,7 +42,8 @@ const PLANETS_AUTH_POLICY = {
 };
 
 export function loadCharacterPlanets(
-  characterId: number
+  characterId: number,
+  { longGrace }: { longGrace?: boolean } = {}
 ): Promise<StatusResult<CharacterPlanet[]>> {
   const { fetchLive, conditional } = conditionalFetch((options) =>
     getCharacterPlanets(characterId, options)
@@ -38,6 +52,7 @@ export function loadCharacterPlanets(
     ...PLANETS_AUTH_POLICY,
     conditional,
     reportFetchFailure: true,
+    longGrace,
     authFailureEndpoint: 'getCharacterPlanets',
   });
 }
@@ -55,29 +70,53 @@ export function loadPlanetDetail(
   });
 }
 
+export async function readColonyDetailsByCharacter(
+  planetIdsByCharacter: ReadonlyMap<number, readonly number[]>
+): Promise<Map<number, Map<number, CachedResult<CharacterPlanetDetail>>>> {
+  const wanted = [...planetIdsByCharacter].flatMap(([characterId, planetIds]) =>
+    planetIds.map((planetId) => ({ characterId, planetId }))
+  );
+  const rows = await readCachedPairs<CharacterPlanetDetail>(
+    wanted.map(({ characterId, planetId }) => [characterId, detailKey(planetId)])
+  );
+  const found = new Map(
+    [...planetIdsByCharacter.keys()].map(
+      (characterId) =>
+        [characterId, new Map<number, CachedResult<CharacterPlanetDetail>>()] as const
+    )
+  );
+  wanted.forEach(({ characterId, planetId }, i) => {
+    const row = rows[i];
+    if (row) found.get(characterId)!.set(planetId, row);
+  });
+  return found;
+}
+
 export async function readCachedColonyDetails(
   characterId: number,
   planetIds: readonly number[]
 ): Promise<Map<number, CachedResult<CharacterPlanetDetail>>> {
-  const found = new Map<number, CachedResult<CharacterPlanetDetail>>();
-  await Promise.all(
-    planetIds.map(async (planetId) => {
-      const row = (
-        await readCachedRows<CharacterPlanetDetail>([characterId], detailKey(planetId))
-      ).get(characterId);
-      if (row) found.set(planetId, row);
-    })
-  );
-  return found;
+  const found = await readColonyDetailsByCharacter(new Map([[characterId, planetIds]]));
+  return found.get(characterId)!;
 }
 
 export async function loadAllColonyDetails(
   characterId: number,
-  planetIds: readonly number[]
+  planetIds: readonly number[],
+  unchangedSince?: ReadonlyMap<number, string>
 ): Promise<Map<number, StatusResult<CharacterPlanetDetail>>> {
+  const settled = unchangedSince
+    ? await readCachedColonyDetails(characterId, planetIds)
+    : undefined;
   const results = new Map<number, StatusResult<CharacterPlanetDetail>>();
   await mapWithConcurrencyLimit(planetIds, DETAIL_CONCURRENCY, async (planetId) => {
-    results.set(planetId, await loadPlanetDetail(characterId, planetId));
+    const row = settled?.get(planetId);
+    results.set(
+      planetId,
+      row && readSettled(row, unchangedSince?.get(planetId))
+        ? { cached: row, needsReauth: false }
+        : await loadPlanetDetail(characterId, planetId)
+    );
   });
   return results;
 }

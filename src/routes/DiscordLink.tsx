@@ -21,7 +21,7 @@ export function DiscordLink() {
   function signIn() {
     setSigningIn(true);
     setLoginReturnTo(`/discord/link/${token}`);
-    void beginAddCharacterLogin().catch(() => setSigningIn(false));
+    void beginAddCharacterLogin('invite_page').catch(() => setSigningIn(false));
   }
 
   return (

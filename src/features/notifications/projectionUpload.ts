@@ -4,12 +4,13 @@ import { webPushSupport } from '@/sync/webPushSupport';
 import { readNotificationPermission } from './permission';
 import { recordPushFailure, settlePushRegistration } from './pushFailure';
 import { recordSeenEveTypes } from './seenEveTypes';
-import { recordProjectionUpload, recordTestPushSupport } from './pushReach';
+import { recordProjectionUpload, recordServerSupport } from './pushReach';
 import { useNotificationPreferences } from './preferencesStore';
 import { quietHoursPayload } from './quietTime';
 import type { ServerEventRegistration } from './serverEvents';
 import { recordAlertsGrantScopes } from './alertsGrant';
 import { routeRulesForServer } from './nearbyRouteRules';
+import { planDigestUpload, saveDigestState } from './dailyDigestUpload';
 
 export async function uploadProjectionRows(
   rowsByCharacter: ReadonlyMap<number, ProjectionRow[]>,
@@ -23,7 +24,11 @@ export async function uploadProjectionRows(
     const { registerDeviceForWebPush } = await import('@/sync/deviceRegistration');
     const registration = await navigator.serviceWorker.ready;
     const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY ?? '';
-    const result = await registerDeviceForWebPush(vapidKey, registration, rowsByCharacter, {
+    const { rows, digest, held } = await planDigestUpload(rowsByCharacter, [
+      ...rowsByCharacter.keys(),
+    ]);
+    const result = await registerDeviceForWebPush(vapidKey, registration, rows, {
+      digest,
       skipIfUnchanged: true,
       eveTypesByCharacter,
       serverEventsByCharacter,
@@ -31,8 +36,11 @@ export async function uploadProjectionRows(
       routeRules: await routeRulesForServer(serverEventsByCharacter),
     });
     settlePushRegistration(result);
+    if (digest && result) {
+      await saveDigestState(held.filter((row) => result.registered.includes(row.characterId)));
+    }
     await recordProjectionUpload(result, await db.characters.count());
-    await recordTestPushSupport(result);
+    await recordServerSupport(result);
     await recordSeenEveTypes(result?.seenTypes);
     await recordAlertsGrantScopes(result);
   } catch (err) {

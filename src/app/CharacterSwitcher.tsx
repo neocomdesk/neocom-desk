@@ -130,7 +130,7 @@ export function CharacterSwitcher({
           <NeedsConnection>
             <button
               type="button"
-              onClick={() => void beginAddCharacterLogin()}
+              onClick={() => void beginAddCharacterLogin('navigation')}
               className={cx(
                 'rounded-xs text-accent underline aria-disabled:cursor-default aria-disabled:opacity-40',
                 focusRingClassName

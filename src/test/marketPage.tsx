@@ -18,6 +18,7 @@ import {
 import { clearOrderBookCache } from '@/features/market/orderBook';
 import { resetEsiBudget } from '@/esi/budget';
 import { useCompareSet } from '@/features/market/compareSet';
+import { useRecentMarketItems } from '@/features/market/recentItems';
 import { ESI_BASE_URL } from '@/esi/client';
 import * as routeChunks from '@/app/routeChunks';
 import { Market } from '@/routes/Market';
@@ -225,6 +226,7 @@ async function resetMarketSession(): Promise<void> {
   useLocationMode.setState({ value: DEFAULT_LOCATION_MODE, hydrated: false });
   useBrowserFilterSetting.setState({ value: DEFAULT_BROWSER_FILTER_SETTING, hydrated: false });
   useCompareSet.setState({ items: [] });
+  useRecentMarketItems.setState({ value: [], hydrated: false });
   clearOrderBookCache();
   resetEsiBudget();
   window.history.pushState({}, '', '/market');

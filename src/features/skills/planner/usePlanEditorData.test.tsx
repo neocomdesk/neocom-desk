@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { CorrectedSkills } from '@/features/skills/correctedSkills';
 import { loadCharacterAttributes } from '@/features/skills/data';
 import { usePlanEditorData } from './usePlanEditorData';
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 
 const loadCorrectedSkills = vi.fn();
 const invalidateFreshness = vi.fn();
@@ -54,6 +55,16 @@ beforeEach(() => {
 });
 
 describe('usePlanEditorData', () => {
+  it('loads only the catalog for a Visitor', async () => {
+    vi.mocked(loadCharacterAttributes).mockClear();
+    const { result } = renderHook(() => usePlanEditorData(VISITOR_OWNER_ID));
+    await waitFor(() => expect(result.current.loaded).toBe(true));
+    expect(result.current.catalog).not.toBeNull();
+    expect(result.current.trainedSkillsKnown).toBe(true);
+    expect(loadCorrectedSkills).not.toHaveBeenCalled();
+    expect(loadCharacterAttributes).not.toHaveBeenCalled();
+  });
+
   it("passes on the corrected-skills read's fetchedAt", async () => {
     const at = new Date('2026-10-04T10:00:00Z');
     loadCorrectedSkills.mockResolvedValue(corrected(at, 3));

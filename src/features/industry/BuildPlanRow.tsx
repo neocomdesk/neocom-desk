@@ -257,7 +257,7 @@ export const PlanRow = memo(function PlanRow({
             <span className="sr-only">{t('industry.marginColumn')}: </span>
             {stats?.marginPct == null ? '—' : `${fixed1(stats.marginPct)}%`}
           </span>
-          <span className="hidden w-14 shrink-0 justify-end sm:flex">
+          <span className="hidden w-24 shrink-0 justify-end sm:flex">
             <span className="sr-only">{t('industry.verdictColumn')}: </span>
             {!invention && (
               <VerdictTag
@@ -267,7 +267,7 @@ export const PlanRow = memo(function PlanRow({
               />
             )}
           </span>
-          <span className="hidden w-8 shrink-0 text-right sm:block">
+          <span className="hidden w-20 shrink-0 text-right sm:block">
             <span className="sr-only">{t('industry.runsColumn')}: </span>
             <RunsCell runs={plan.invention?.copiesWanted ?? stats?.runs ?? 0} />
           </span>

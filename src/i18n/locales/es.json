@@ -40,7 +40,26 @@
     "teal": "Turquesa"
   },
   "visitor": {
-    "pageNeedsLogin": "Inicia sesión para ver tus propios datos en esta página."
+    "pageNeedsLogin": "Inicia sesión para ver tus propios datos en esta página.",
+    "pitch": {
+      "overview": "Inicia sesión para ver tu entrenamiento, tu cartera y tu correo en un solo lugar.",
+      "skills": "Inicia sesión para ver tus habilidades entrenadas, tu cola de habilidades y tus Planes de habilidades.",
+      "characters": "Inicia sesión para ver lado a lado el entrenamiento, los puntos de habilidad y la cartera de cada personaje.",
+      "assets": "Inicia sesión para ver tus objetos y naves, dónde están y cuánto valen.",
+      "mail": "Inicia sesión para leer tu correo de EVE de jugadores, tu corporación y tu alianza.",
+      "calendar": "Inicia sesión para ver por fecha tus eventos, tu cola de habilidades y tus trabajos de industria.",
+      "clones": "Inicia sesión para ver tus clones de salto, sus implantes y tu enfriamiento de salto.",
+      "contacts": "Inicia sesión para ver tus contactos, las reputaciones que les diste y tus reputaciones NPC.",
+      "mining": "Inicia sesión para ver lo que has minado y calcular el impuesto de luna que debas.",
+      "wallet": "Inicia sesión para ver tu saldo, tu diario de cartera y tu patrimonio neto.",
+      "employment": "Inicia sesión para ver en qué corporaciones has estado y cuánto tiempo.",
+      "alerts": "Inicia sesión para recibir alertas cuando tu cola de habilidades se acabe, el entrenamiento pare o llegue correo.",
+      "communities": "Inicia sesión para compartir planos, Fits y Planes de habilidades con la gente con la que juegas.",
+      "fleets": "Inicia sesión para organizar operaciones de flota, registrar como jefe de flota quién participó y repartir los pagos.",
+      "srp": "Inicia sesión para reclamar tus naves perdidas y seguir cada reclamación, si tu corporación usa SRP aquí.",
+      "corporation": "Inicia sesión para ver los miembros, la cartera, los activos y las estructuras de tu corporación de jugadores, según tus roles en el juego.",
+      "vetting": "Inicia sesión para ver la revisión que te pidió un oficial y compartir tus personajes para ella."
+    }
   },
   "nav": {
     "visitorLocked": "Inicia sesión para usar esta página",
@@ -3249,6 +3268,8 @@
     "editBonus": "Editar bonificación"
   },
   "plans": {
+    "visitorEmptyHint": "Crea un plan y añade las habilidades que quieres entrenar.",
+    "visitorNote": "Los tiempos de entrenamiento suponen atributos por defecto y ninguna habilidad entrenada. Inicia sesión para usar los tuyos y ver tu cola y tus reasignaciones.",
     "closest": {
       "title": "Quién está más cerca",
       "titleCount_one": "Quién está más cerca · {{count}} personaje",
@@ -3987,6 +4008,9 @@
       "profitNotReal": "El beneficio no es real hasta que se corrija la ubicación de fabricación"
     },
     "reactionLocationNotSet": "Sin ubicación de reacciones definida",
+    "detectedFromOre": "{{quantity}} más al reprocesar tu mena",
+    "countOwnedOre": "Contar mena que reprocesaría",
+    "countOwnedOreHint": "Las filas de minerales suman lo que daría reprocesar tu propia mena, como en «Obtener los minerales». Luego «Usar activos» las rellena.",
     "ownedStockScopeLabel": "Origen de materiales propios",
     "groupOwnedDiffers": "{{group}} lleva su propio recuento de tu {{material}}: {{groupQty}}, mientras que este plan cuenta {{planQty}}. Sus planes comparten ese stock.",
     "openTheGroup": "Abrir el grupo",
@@ -4025,6 +4049,7 @@
     "groupClaimedInPlans_other": "{{quantity}} en {{count}} planes del grupo",
     "jobReducedOffer": "{{quantity}} ya usados por {{jobs}}, iniciado después de la última carga de tus activos",
     "groupOverClaim": "Los planes del grupo reservan {{quantity}} más de lo que tienes",
+    "jobBreakdown": "{{assets}} en activos,\n{{jobs}} en trabajos",
     "useAllOwned": "Usar todo",
     "useNoneOwned": "No usar nada",
     "autoBuildLabel": "Fabricación automática",
@@ -4271,6 +4296,7 @@
     "totalCost": "Coste total",
     "time": "Tiempo",
     "jobTime": "Tiempo del trabajo principal",
+    "unknownFacilityTax": "Impuesto de instalación desconocido. Compruébalo en el juego antes de mudarte.",
     "costIndexTrend": {
       "open": "Tendencia del índice de costes de {{system}} (ahora {{value}})",
       "title": "Índice de costes de {{system}}, últimos {{days}} días",
@@ -4458,6 +4484,10 @@
     "compareSelectFor": "Seleccionar {{name}} para comparar",
     "compareTitle": "Comparar planes de fabricación",
     "compareBuyCost": "Coste de compra",
+    "compareSavesVsBuying": "Ahorro",
+    "compareSavesVsBuyingHint": "Coste de compra menos coste total. Positivo significa que fabricar es más barato. Sin impuesto de ventas ni comisión de corretaje, porque no se vende nada.",
+    "compareBelowBuyPrice": "{{percent}} por debajo del precio de compra",
+    "compareAboveBuyPrice": "{{percent}} por encima del precio de compra",
     "compareHubOrdersPerDay": "Órdenes por día",
     "compareHubBuyOrders": "Órdenes de compra",
     "compareHubSellOrders": "Órdenes de venta",
@@ -4737,6 +4767,7 @@
     "setupChipTe": "TE",
     "setupChipRig": "Rig",
     "setupChipTax": "Imp.",
+    "setupChipTaxUnknown": "desconocido, cuenta como 0%",
     "profitAfterFees": "Beneficio tras tasas",
     "planSchedule": {
       "line_one": "Usa {{count}} ranura · listo para {{time}}",
@@ -5030,6 +5061,9 @@
       "fromMineral": "{{quantity}} comprados como minerales",
       "ownTitle": "Reprocesar la mena que tienes",
       "notNeeded": "No necesario",
+      "otherOres_many": "{{count}} otras menas no necesarias",
+      "otherOres_one": "{{count}} otra mena no necesaria",
+      "otherOres_other": "{{count}} otras menas no necesarias",
       "savesLine": "Ahorra {{amount}} frente a comprar minerales",
       "costsLine": "Cuesta {{amount}} más que los minerales",
       "haulIfMinerals": "Transportar si se compran como minerales",
@@ -5071,6 +5105,7 @@
       "volumeColumn": "Volumen",
       "costColumn": "ISK",
       "pricing": "Valorando el libro de órdenes…",
+      "hubShortage": "{{hub}} ofrece {{listed}} de las {{need}} unidades necesarias, así que faltan {{missing}}. El coste mostrado es una estimación.",
       "allCovered": "Tu mena lo cubre todo. No hay nada que comprar.",
       "noRoute": "Ninguna mena comprimida de este centro se reprocesa en estos minerales.",
       "uncovered": "Ninguna mena comprimida se reprocesa en {{minerals}}. La lista de compra los incluye como minerales.",
@@ -5080,6 +5115,7 @@
       "howRoute": "La mena se compra en porciones completas. La lista de mena es la mejor encontrada, no demostrada como la mejor.",
       "howStock": "Tu mena se lee de las ubicaciones de stock de este plan. La mena en la bodega de una nave no se cuenta.",
       "copyBuy": "Copiar lista de compra",
+      "addToHave": "Añadir a «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
       "copyFailed": "Error al copiar"
@@ -5136,6 +5172,9 @@
       "buyQuantity": "Comprar <b>{{quantity}}</b>",
       "needQuantity": "Necesarios {{quantity}}"
     },
+    "oreHaveDone_many": "«Tienes» actualizado en {{count}} minerales a partir de tu mena",
+    "oreHaveDone_one": "«Tienes» actualizado en {{count}} mineral a partir de tu mena",
+    "oreHaveDone_other": "«Tienes» actualizado en {{count}} minerales a partir de tu mena",
     "useAllDone_one": "Se rellenó Tienes en {{count}} material a partir de tus activos",
     "useAllDone_many": "Se rellenó Tienes en {{count}} materiales a partir de tus activos",
     "useAllDone_other": "Se rellenó Tienes en {{count}} materiales a partir de tus activos",
@@ -5182,6 +5221,9 @@
       "cheaperNearby_one": "{{system}} ({{count}} salto) tiene {{index}}: unos {{amount}} ISK menos.",
       "cheaperNearby_many": "{{system}} ({{count}} saltos) tiene {{index}}: unos {{amount}} ISK menos.",
       "cheaperNearby_other": "{{system}} ({{count}} saltos) tiene {{index}}: unos {{amount}} ISK menos.",
+      "cheaperNearbyStructure_many": "{{system}} ({{count}} saltos) está en {{index}}: unos {{amount}} ISK menos en la tasa del índice, en {{structure}}",
+      "cheaperNearbyStructure_one": "{{system}} ({{count}} salto) está en {{index}}: unos {{amount}} ISK menos en la tasa del índice, en {{structure}}",
+      "cheaperNearbyStructure_other": "{{system}} ({{count}} saltos) está en {{index}}: unos {{amount}} ISK menos en la tasa del índice, en {{structure}}",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
       "productSellsAt": "{{name}} valorado a",
       "hubLowestSell": "Precio de la orden de venta de {{hub}}",
@@ -5203,7 +5245,7 @@
       "views": {
         "sections": "Secciones",
         "tree": "Árbol",
-        "run": "Orden de ejecución"
+        "run": "Orden"
       },
       "reactionsOff": "Las reacciones están desactivadas, así que se compra",
       "buyingSaves": "comprar ahorra <amount/> ISK",
@@ -5450,6 +5492,101 @@
         "failed": "No se pudo cargar"
       }
     },
+    "autoBuildPickStrategy": "Elige primero una Estrategia de fabricación.",
+    "groupAsPickedShort": "Según lo elegido",
+    "groupMixTitle": "Mezcla más barata",
+    "groupMixPicks": "Comprar {{buy}} · fabricar {{build}}",
+    "groupMixBuyAll": "Comprar todo",
+    "groupMixBuildAll": "Fabricar todo",
+    "groupMixCheaper": "más barato",
+    "groupMixApply": "Aplicar",
+    "groupMixApplied_many": "{{count}} productos cambiados",
+    "groupMixApplied_one": "{{count}} producto cambiado",
+    "groupMixApplied_other": "{{count}} productos cambiados",
+    "groupBeforeTitle": "Antes de empezar",
+    "groupBeforePlans_many": "{{count}} planes",
+    "groupBeforePlans_one": "{{count}} plan",
+    "groupBeforePlans_other": "{{count}} planes",
+    "groupBeforeBlueprints_many": "{{count}} planos necesitan una fuente",
+    "groupBeforeBlueprints_one": "{{count}} plano necesita una fuente",
+    "groupBeforeBlueprints_other": "{{count}} planos necesitan una fuente",
+    "groupBiggestLoss": "Mayor pérdida",
+    "groupNoLoss": "Nada cuesta más fabricarlo que comprarlo.",
+    "groupCostTitle": "Coste de lo que fabricas",
+    "groupCostBlueprints": "Planos",
+    "groupCostMinerals": "Minerales",
+    "groupCostComponents": "Componentes comprados",
+    "groupCostPlanetary": "Materiales planetarios",
+    "groupCostOther": "Salvamento y otros",
+    "groupCostMaterials": "Materiales",
+    "groupCostJobFees": "Tasas de trabajo",
+    "groupCostTotal": "Total de fabricación",
+    "groupCostBuy": "Comprar <amount/>",
+    "groupCostDifference": "Diferencia",
+    "groupCostTime": "Tiempo de trabajo",
+    "groupCostVolume": "Volumen de materiales",
+    "groupSetup": "Configuración",
+    "groupBuyAt": "Comprar en",
+    "groupBuildAt": "Fabricar en",
+    "groupMixed": "Varios",
+    "groupPlansTitle": "Planes de este grupo",
+    "groupPlanProduct": "Producto",
+    "groupPlanRuns": "Ejecuciones",
+    "groupPlanBlueprint": "Plano",
+    "groupPlanBuildIt": "Fabricarlo",
+    "groupPlanBuyIt": "Comprarlo",
+    "groupPlanChoice": "Fabricar o comprar {{name}}",
+    "groupPlanBuild": "Fabricar",
+    "groupPlanBuy": "Comprar",
+    "groupPlanNoPrice": "No hay precio de compra.",
+    "groupPlanCheaper": "más barato",
+    "groupPlansHint": "El verde marca la opción más barata. Una fila sin verde no se puede decidir hasta conocer ambos precios.",
+    "groupPlansMore": "Mostrar {{count}} más",
+    "groupBlueprintCopy": "Copia · <amount/>",
+    "groupBlueprintInvent": "Inventar · <amount/>",
+    "groupBlueprintNoSource": "Sin fuente",
+    "groupBlueprintOwned": "Propio",
+    "groupBreakdown": "Desglose",
+    "groupCopyList": "Copiar lista",
+    "groupPlanRunsCount_many": "{{count}} ejecuciones",
+    "groupPlanRunsCount_one": "{{count}} ejecución",
+    "groupPlanRunsCount_other": "{{count}} ejecuciones",
+    "groupLossRow": "{{name}} × {{runs}}",
+    "groupCostBought": "Productos que compras",
+    "groupCostPartJobs": "Trabajos de piezas, menos sobrantes",
+    "groupCostBuyProducts": "Comprar los productos",
+    "groupCostBuyAt": "Comprar los productos en {{hub}}",
+    "groupCopied": "Copiado",
+    "groupCopyFailed": "Error al copiar",
+    "groupUpdating": "Actualizando…",
+    "groupBuildHereApplied_many": "{{count}} planes cambiados.",
+    "groupBuildHereApplied_one": "{{count}} plan cambiado.",
+    "groupBuildHereApplied_other": "{{count}} planes cambiados.",
+    "groupUsedByColumn": "Usos",
+    "groupCostColumn": "Coste",
+    "groupFilterAll": "Todos",
+    "groupFilterShort": "Faltan",
+    "groupFilterUnpriced": "Sin precio",
+    "groupFilterShared": "Compartidos",
+    "groupSectionComponents": "Componentes",
+    "groupGetMinerals": "Obtener los minerales",
+    "groupMineralsMixedHubs": "Estos planes compran en centros comerciales distintos.",
+    "groupVerdictBuild": "Fabricar: <amount/> ISK más barato",
+    "groupVerdictBuy": "Comprar: <amount/> ISK más barato",
+    "groupCostBuild": "Fabricar <amount/>",
+    "groupCostPicked": "Elegido <amount/>",
+    "groupFilterEmpty": "Ningún material coincide",
+    "groupViews": {
+      "sections": "Compras",
+      "tree": "Por producto",
+      "run": "Orden"
+    },
+    "groupBeforeOwned": "Sin descontar existencias",
+    "groupStage": "Etapa {{stage}} · {{time}}",
+    "groupForProducts_many": "para {{count}} productos",
+    "groupForProducts_one": "para {{count}} producto",
+    "groupForProducts_other": "para {{count}} productos",
+    "groupNothingToBuild": "Nada que fabricar",
     "bpAcqSourceNpc": "Vendedor PNJ",
     "bpAcqOriginalsHint": "Originales en venta en todas las regiones, en el mercado y en contratos.",
     "bpAcqOriginalsTitle": "Original: {{name}}",
@@ -5461,7 +5598,19 @@
       "location": "Ubicación",
       "quantity": "Cant.",
       "incomplete": "Los activos de algunos personajes no se cargaron por completo, así que esta lista puede estar incompleta."
-    }
+    },
+    "inJobs": "{{quantity}} en trabajos",
+    "jobsElsewhere_many": "{{count}} trabajos entregan en otro lugar y no se cuentan",
+    "jobsElsewhere_one": "{{count}} trabajo entrega en otro lugar y no se cuenta",
+    "jobsElsewhere_other": "{{count}} trabajos entregan en otro lugar y no se cuentan",
+    "useJobsFor": "Usar {{quantity}} de {{material}}. {{detected}}",
+    "useWithJobs": "Usar {{quantity}}\n({{jobs}} en trabajos)",
+    "useAllWithJobs": "Usar todo, incl. trabajos",
+    "jobOfferTitle": "¿Contar producción pendiente?",
+    "jobOfferBody_many": "{{quantity}} unidades siguen en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
+    "jobOfferBody_one": "{{quantity}} unidad sigue en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
+    "jobOfferBody_other": "{{quantity}} unidades siguen en trabajos. Si cancelas un trabajo, actualiza «Tienes» manualmente. Otros grupos y planes no relacionados pueden contar la misma producción.",
+    "jobOfferAccept": "Incluir producción"
   },
   "login": {
     "button": "Iniciar sesión con EVE Online",
@@ -7793,6 +7942,7 @@
         "flow": "Flujo",
         "divisions": "Divisiones",
         "sources": "Orígenes",
+        "spending": "Gastos",
         "all": "Todas las estructuras",
         "problems": "Solo problemas",
         "withAccelerator": "Habilidades y acelerador",
@@ -8961,6 +9111,7 @@
     "unknown": "—",
     "aboutLabel": "Acerca de {{label}}",
     "scrollTabsBefore": "Desplazar pestañas a la izquierda",
+    "allSections": "Todas las secciones",
     "scrollTabsAfter": "Desplazar pestañas a la derecha",
     "openInNewTab": "Abrir en pestaña nueva",
     "moreActionsLabel": "Más acciones para {{name}}",
@@ -15243,6 +15394,13 @@
     "running": "Cargando datos del personaje…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Recibe un aviso en este dispositivo antes de que se detenga un extractor, incluso con Neocom Desk cerrado.",
+      "enable": "Avisarme",
+      "confirmed": "Los avisos de extractores están activados. Con la app cerrada, se basan en los horarios conocidos la última vez que la abriste.",
+      "settingsLink": "Ajustes de notificaciones",
+      "dismiss": "Descartar la oferta de avisos de extractores"
+    },
     "prompt": {
       "title": "¿Activar notificaciones?",
       "body": "Neocom Desk puede avisarte del entrenamiento de habilidades, el correo, los trabajos de industria y más. Tú eliges exactamente qué, por personaje, en Ajustes.",
@@ -15684,6 +15842,16 @@
         "title": "Alerta de prueba",
         "body": "Las alertas con la app cerrada llegan a este dispositivo."
       }
+    },
+    "dailyDigest": {
+      "title": "Resumen de producción",
+      "allSnoozed": "Todo lo terminado está pospuesto.",
+      "jobs_one": "{{count}} trabajo terminado",
+      "jobs_many": "{{count}} trabajos terminados",
+      "jobs_other": "{{count}} trabajos terminados",
+      "planets_one": "Extracción terminada en {{count}} planeta",
+      "planets_many": "Extracción terminada en {{count}} planetas",
+      "planets_other": "Extracción terminada en {{count}} planetas"
     }
   },
   "pwa": {
@@ -15746,6 +15914,12 @@
     "noOrdersInRegion": "No hay órdenes en {{regionName}}",
     "selectPromptTitle": "Selecciona un objeto",
     "selectPromptHint": "Busca o explora el árbol para ver su libro de órdenes en vivo.",
+    "recent": {
+      "title": "Vistos recientemente",
+      "clear": "Borrar recientes",
+      "showAll": "Mostrar todos",
+      "showFewer": "Mostrar menos"
+    },
     "backToFinder": "Atrás",
     "loadFailedTitle": "No se pudo cargar el catálogo del mercado",
     "loadFailedHint": "Pulsa Actualizar para reintentar.",
@@ -15870,7 +16044,7 @@
     "itemTabsLabel": "Vista del objeto",
     "sections": {
       "browser": "Mercado",
-      "openOrders": "Abiertas",
+      "openOrders": "Órdenes",
       "stock": "Existencias",
       "history": "Historial",
       "transactions": "Transacciones",
@@ -16457,7 +16631,6 @@
       "columnNeed": "Necesario",
       "ownedBeneath": "{{qty}} en posesión",
       "minusOwned": "Restar lo que tengo en",
-      "minusOwnedStation": "Estación para existencias propias",
       "minusOwnedIncludeShips": "Incluir objetos en naves",
       "minusOwnedFailed": "No se pudieron leer tus activos, así que no se resta nada.",
       "minusOwnedChip": "Menos lo que tengo · {{station}}",
@@ -16517,8 +16690,20 @@
       "columnPriceState": "Origen del precio",
       "removeRow": "Quitar",
       "minusOwnedEverywhere": "cualquier ubicación",
-      "minusOwnedUnknownStation": "Estación #{{id}}",
-      "minusOwnedUnknownStructure": "Estructura desconocida #{{id}}",
+      "ownedSystems": {
+        "label": "Sistemas de tus existencias",
+        "search": "Sistema o región",
+        "noResults": "Ningún sistema coincide",
+        "noAssets": "No se encontraron activos",
+        "short": "Sistemas",
+        "selectAll": "Todos",
+        "selectNone": "Ninguno",
+        "unknown": "Ubicación desconocida",
+        "none": "ningún sistema",
+        "count_many": "{{count}} sistemas",
+        "count_one": "{{count}} sistema",
+        "count_other": "{{count}} sistemas"
+      },
       "minusOwnedChipEverywhere": "Menos lo que tengo · todas las ubicaciones",
       "volumeUnit": "m³",
       "totalVolume": "Volumen",
@@ -17649,6 +17834,7 @@
       "fleets": "Flotas",
       "characters": "Personajes",
       "corporation": "Corporación",
+      "discord": "Discord",
       "travel": "Viajes",
       "notifications": "Notificaciones",
       "data": "Datos en caché",
@@ -17753,7 +17939,7 @@
     "updatePending": "La actualización aún se está desplegando. Inténtalo de nuevo en unos minutos.",
     "analyticsTitle": "Analíticas",
     "analyticsLabel": "Enviar estadísticas de uso",
-    "analyticsHint": "Envía a PostHog solo el nombre de la página, el tiempo en ella y el nombre de la función o el control que usaste. Nunca IDs de personajes, corporaciones u otros, ni nada de lo que escribiste.",
+    "analyticsHint": "Envía a PostHog solo el nombre de la página, el tiempo en ella y el nombre de la función o el control que usaste, y cómo fue un inicio de sesión. Nunca IDs de personajes, corporaciones u otros, ni nada de lo que escribiste.",
     "offline": {
       "hint": "Los archivos de referencia grandes y las páginas de la app se descargan al necesitarlos por primera vez, o en segundo plano con Wi-Fi. Descarga todo para trabajar sin conexión.",
       "packsLabel": "Descargado en este dispositivo",
@@ -17869,6 +18055,7 @@
         "crashes": "¿Se recopilan informes de fallos o estadísticas de uso?",
         "shareLinks": "¿Qué guarda un enlace compartido?",
         "fleetOps": "¿Qué guardan las operaciones de flota compartidas?",
+        "discord": "¿Cómo uso el bot de Discord de mi corporación?",
         "backups": "¿Cómo funcionan las copias de seguridad?"
       },
       "a": {
@@ -17959,7 +18146,16 @@
         "trainSkillsFit": "Mejora un fitting: el chip Habilidades que faltan y el panel Qué entrenar en Fittings.",
         "trainSkillsSearch": "Si sabes el nombre: busca en el editor de planes, o explora Habilidades › Entrenadas y añade el siguiente nivel.",
         "trainSkillsPaste": "Trae un plan de otro sitio: Importar › Desde texto o archivo (listas de habilidades, .emp, .xml, fittings EFT).",
-        "communities": "Una Comunidad es un grupo con nombre de personajes bajo un administrador: hasta 100 miembros, y cada personaje en hasta 10 Comunidades. Crea una o únete con un enlace de invitación; el administrador puede exigir aprobación. Cada personaje se une por separado y comparte solo lo que elijas: planos, fittings, planes de habilidades. Los miembros pueden publicar Solicitudes de objetos y Comprometerse a cubrirlas. Todos los miembros ven la lista de nombres de personajes, lo que compartió cada miembro, y las Solicitudes y Compromisos (consulta ¿Qué comparten las Comunidades?). El administrador también ve quién espera para unirse, puede quitar miembros, Solicitudes y Compromisos, y puede borrar la Comunidad. Salir borra de inmediato lo que compartiste."
+        "communities": "Una Comunidad es un grupo con nombre de personajes bajo un administrador: hasta 100 miembros, y cada personaje en hasta 10 Comunidades. Crea una o únete con un enlace de invitación; el administrador puede exigir aprobación. Cada personaje se une por separado y comparte solo lo que elijas: planos, fittings, planes de habilidades. Los miembros pueden publicar Solicitudes de objetos y Comprometerse a cubrirlas. Todos los miembros ven la lista de nombres de personajes, lo que compartió cada miembro, y las Solicitudes y Compromisos (consulta ¿Qué comparten las Comunidades?). El administrador también ve quién espera para unirse, puede quitar miembros, Solicitudes y Compromisos, y puede borrar la Comunidad. Salir borra de inmediato lo que compartiste.",
+        "discord": {
+          "linkTitle": "Vincular",
+          "link": "Pulsa <b>Link your character</b> en el servidor de tu corp, abre el enlace de la respuesta privada e inicia sesión con EVE. Dura 15 minutos.",
+          "changeTitle": "Cambiar personaje",
+          "change": "Vuelve a pulsar el botón y elige otro.",
+          "unlinkTitle": "Desvincular",
+          "unlink": "Cambia a ese personaje en <link>Ajustes › Personajes</link>. Se quitan los roles; tu apodo se mantiene.",
+          "commandsTitle": "Comandos"
+        }
       },
       "store": {
         "synced": {
@@ -18490,7 +18686,21 @@
         "coverageEnded": "La cobertura terminó {{time}}. Comprueba que todos los personajes tengan sesión y abre la app.",
         "onThisDevice": "En este dispositivo"
       },
-      "closedAppLegend": "Puede llegar con la app cerrada."
+      "closedAppLegend": "Puede llegar con la app cerrada.",
+      "dailyDigest": {
+        "label": "Resumen diario",
+        "hint": "Un aviso push al día con los trabajos y ciclos de extracción terminados.",
+        "sendAt": "Enviar a las",
+        "localTime": "Hora local",
+        "events": {
+          "industryJobComplete": "Trabajos de industria completados",
+          "planetaryExtractionDone": "Ciclos de extracción planetaria terminados"
+        },
+        "next": "Próximo resumen: {{time}}",
+        "warnings": "Las advertencias previas siguen llegando por separado.",
+        "scope": "Solo cambia la entrega de eventos ya activados en este dispositivo.",
+        "needsTimed": "Activa primero «Cerrada: cosas con hora conocida»."
+      }
     },
     "dataTitle": "Datos",
     "dataHint": "Borra los datos de EVE en caché si una página se ve desactualizada. Las páginas los cargan de nuevo desde EVE, lo que requiere conexión.",
@@ -18797,6 +19007,113 @@
     "emptyHint": "Las antigüedades aparecen aquí cuando la app carga datos de EVE."
   },
   "corp": {
+    "discord": {
+      "deniedTitle": "Solo los directores conectan Discord",
+      "deniedHint": "Conectar el servidor de Discord de tu corporación requiere el rol de director.",
+      "roleLine": "Conectar Discord requiere el rol de director.",
+      "unavailable": "Discord no está disponible en esta compilación de Neocom Desk.",
+      "loadFailed": "No se pudo cargar la conexión con Discord",
+      "connect": {
+        "title": "Conectar Discord",
+        "body": "Publica alertas de oficiales, noticias de estructuras y explosiones lunares, operaciones de flota y pérdidas en el servidor de Discord de tu corporación, y da roles a los pilotos cuando vinculen su personaje de EVE.",
+        "needs": "Necesitas el rol de director aquí y el permiso «Gestionar servidor» en ese servidor de Discord.",
+        "start": "Empezar a conectar",
+        "startFailed": "No se pudo empezar a conectar. Inténtalo de nuevo."
+      },
+      "pending": {
+        "expiresIn": "El código caduca en {{time}}",
+        "expired": "Este código caducó antes de conectar el servidor.",
+        "newCode": "Nuevo código",
+        "waiting": "Esperando al servidor…",
+        "addBotTitle": "Añade el bot a tu servidor",
+        "addBotHint": "Discord pregunta a qué servidor añadirlo. Elige el de tu corporación y aprueba.",
+        "addBot": "Añadir el bot",
+        "addBotResume": "El enlace del bot aparece con un código nuevo.",
+        "runTitle": "Ejecuta este comando en el servidor",
+        "runHint": "Alguien con el permiso «Gestionar servidor» lo ejecuta en cualquier canal. Al conectarse, se avanza automáticamente.",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "Copiar comando",
+        "copied": "Copiado",
+        "copyFailed": "Error al copiar"
+      },
+      "connected": {
+        "unnamedServer": "Servidor de Discord",
+        "since": "Conectado el {{date}} por {{name}}",
+        "remove": "Desconectar",
+        "channels": "Canales",
+        "roles": "Roles",
+        "features": "Funciones",
+        "none": "Ninguno",
+        "missingChannel": "Canal eliminado",
+        "missingRole": "Rol eliminado",
+        "guildFailed": "No se pudieron leer los canales y roles del servidor.",
+        "unsaved": "Cambios sin guardar",
+        "discard": "Descartar",
+        "save": "Guardar",
+        "saved": "Ajustes de Discord guardados",
+        "removeTitle": "¿Desconectar {{server}}?",
+        "removeBody": "El bot sale del servidor y estos ajustes se eliminan. Los roles que ya dio se quedan como están. Puedes volver a conectarlo más tarde.",
+        "removed": "Servidor de Discord desconectado",
+        "botLeft": "{{server}}: el bot ya no está ahí, así que se eliminaron sus ajustes. Vuelve a conectar para recuperarlo."
+      },
+      "members": {
+        "title": "Vincular a los miembros",
+        "intro": "Los miembros no se vinculan automáticamente.",
+        "orderTitle": "Sube el rol del bot",
+        "order": "Ajustes del servidor › Roles, por encima de los roles de tus miembros. El bot nunca puede cambiar el apodo del propietario del servidor.",
+        "postTitle": "Publica el botón de vinculación",
+        "post": "Ejecuta <cmd>/neocomdesk post-link-button</cmd> en un canal público y fíjalo. Requiere el permiso «Gestionar servidor».",
+        "announceTitle": "Avisa a tus miembros",
+        "announce": "Pulsa <b>Link your character</b> e inicia sesión con EVE.",
+        "commandsTitle": "Comandos para miembros"
+      },
+      "feeds": {
+        "officer": "Canal de oficiales",
+        "structures": "Estructuras",
+        "pops": "Explosiones lunares",
+        "fleetOps": "Operaciones de flota",
+        "kills": "Pérdidas"
+      },
+      "feedHints": {
+        "officer": "Nuevas solicitudes, reclamaciones de SRP y bajas. Las publicaciones solo enlazan a la app; nada se decide en Discord.",
+        "structures": "Alertas de combustible y estructuras reenviadas desde las Alertas de los oficiales, y recordatorios de temporizadores.",
+        "pops": "El calendario de explosiones lunares de tus refinerías.",
+        "fleetOps": "Operaciones de flota de la corporación o alianza, cuando se publican.",
+        "kills": "Las pérdidas de tu corporación, cada una con enlace a su killmail."
+      },
+      "roleNames": {
+        "corpMember": "Miembro de la corp",
+        "guestMiner": "Minero invitado",
+        "public": "Público"
+      },
+      "roleHints": {
+        "corpMember": "Se da a los pilotos vinculados de tu corporación y, si la abandonan, se sustituye en el plazo de aproximadamente una hora.",
+        "guestMiner": "Pilotos vinculados de fuera que han minado en tus refinerías.",
+        "public": "Cualquier otro piloto vinculado de fuera de la corporación."
+      },
+      "featureNames": {
+        "vettingInvite": "Invitación a verificación",
+        "popOre": "Las publicaciones de explosiones lunares en Discord incluyen mena y valores en ISK"
+      },
+      "featureHints": {
+        "vettingInvite": "Cuando un piloto de fuera se vincula, se le envía una invitación a verificación. Aun así debe solicitar el ingreso en el juego.",
+        "popOre": "Cualquiera que vea el canal de explosiones lunares ve el calendario. Con esto activado, también ve la mena de cada explosión y su valor estimado a precios de venta de Jita."
+      },
+      "errors": {
+        "already-installed": "Ya hay un servidor de Discord conectado. Recarga para verlo.",
+        "bot-removed": "El bot ya no está en el servidor, así que se eliminaron sus ajustes.",
+        "bot-lacks-permission": "El bot no puede ver los canales y roles del servidor. Da a su rol los permisos «Ver canales» y «Gestionar roles» e inténtalo de nuevo.",
+        "duplicate-role": "Cada rol solo se puede elegir para un ajuste. Elige un rol distinto.",
+        "no-install": "Ya no hay ningún servidor de Discord conectado. Recarga para empezar de nuevo.",
+        "not-in-server": "Ese canal o rol ya no está en el servidor. Elige otro.",
+        "role-required": "Esto requiere el rol de director.",
+        "missing-scope": "Este personaje no ha concedido el permiso «Corporación» (roles de corporación). Concédelo en Ajustes › Permisos e inténtalo de nuevo.",
+        "wrong-corp": "Este personaje ya no está en esta corporación.",
+        "token-mismatch": "Tu inicio de sesión de EVE es de otro personaje. Vuelve a cambiar e inténtalo de nuevo.",
+        "token-required": "Vuelve a iniciar sesión con EVE e inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
+      }
+    },
     "structures": {
       "title": "Estructuras",
       "refresh": "Actualizar estructuras",
@@ -19717,6 +20034,7 @@
     "pickupJumpsColumn": "Hasta la recogida",
     "pickupJumpsTooltip": "Saltos desde donde estás en el juego hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsPickedTooltip": "Saltos desde el Sistema actual que elegiste hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
+    "pickupJumpsDefaultTooltip": "Saltos desde el sistema de inicio predeterminado hasta donde se recoge la carga, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsFromTooltip": "Saltos desde tu sistema de origen hasta donde se recoge el transporte, según la preferencia de ruta y tus sistemas evitados.",
     "pickupJumpsNoOriginTooltip": "No sabemos dónde estás. Fija el sistema de origen para contar los saltos hasta cada recogida.",
     "pickupJumpsUnavailableHint": "No hay ruta de puertas estelares desde el sistema de origen hasta esta recogida.",
@@ -19920,6 +20238,7 @@
     "from": "Desde: {{system}}",
     "fromUnknown": "Desde: fija tu sistema",
     "pickedSuffix": "(fijado por ti)",
+    "defaultSuffix": "(predeterminado)",
     "changeSystem": "Cambiar sistema actual — {{current}}",
     "gameHint": "Del juego. Elige otro sistema si está desactualizado.",
     "pickedHint": "Fijado por ti. Se restablece cuando el juego informa de que te moviste.",
@@ -19927,6 +20246,7 @@
     "visitorHint": "Tu sistema de partida. Inicia sesión para usar la ubicación de tu piloto.",
     "searchPlaceholder": "Buscar sistemas solares…",
     "useGameLocation": "Usar ubicación del juego",
+    "useDefault": "Usar el inicio predeterminado",
     "noOrigin": "Fija tu sistema actual para filtrar por distancia.",
     "graphUnavailable": "Las distancias no están disponibles sin conexión. Se muestran todas las distancias.",
     "distanceUnavailable": "Distancia no disponible. No se pudo cargar el mapa de puertas estelares."
@@ -20592,6 +20912,7 @@
         "hereUnset": "Indica tu sistema",
         "hereChange": "Cambiar tu sistema, ahora {{system}}",
         "hereSetByYou": "fijado por ti",
+        "hereDefault": "predeterminado",
         "hereHint": "El último sistema que el juego informó para ti, que puede ir con retraso mientras viajas. Los pilotos se agrupan por dónde han matado; elige otro sistema para cambiarlo.",
         "notFoundNames_one": "{{count}} nombre no encontrado: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
         "notFoundNames_many": "{{count}} nombres no encontrados: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
@@ -21024,6 +21345,7 @@
     "pickSystem": "Elige un sistema",
     "currentSystem": "{{system}} (sistema actual)",
     "pickedSystem": "{{system}} (fijado por ti)",
+    "defaultSystem": "{{system}} (predeterminado)",
     "changeFrom": "Cambiar sistema de inicio — {{current}}",
     "stops": {
       "title": "Paradas",
@@ -21122,7 +21444,9 @@
       "pickDestination": "Añade una parada para volar allí por el agujero de gusano fijado."
     },
     "pickTitle": "Elige dónde empieza y termina la ruta",
+    "pickDestinationTitle": "Elige dónde termina la ruta",
     "pickHint": "Se listan todos los sistemas de la ruta con su seguridad, región, y sus saltos y bajas en la última hora.",
+    "pickDestinationHint": "Añade un destino para ver la ruta desde tu inicio.",
     "options": {
       "label": "Preferencia de ruta",
       "sameRoute": "Misma ruta que {{preference}}"
@@ -26977,6 +27301,8 @@
       "takeSignUpsHint": "Antes de la operación: quién piensa venir.",
       "waitlist": "Abrir una lista de espera",
       "waitlistHint": "Mientras la operación está en vivo: los pilotos hacen x-up para una invitación.",
+      "discordPost": "Publicar en Discord",
+      "discordPostHint": "Si tu corporación configuró un canal de Discord para operaciones de flota, esta operación se publica allí una vez.",
       "limit": "Límite de pilotos",
       "limitNote": "De 1 a {{max}}. Las inscripciones por encima pasan a la lista de espera.",
       "trackTitle": "Iniciar seguimiento",
@@ -27286,6 +27612,72 @@
       "link": "Inscripción: {{link}}",
       "copy": "Copiar aviso de Discord",
       "copied": "Aviso de Discord copiado"
+    }
+  },
+  "discord": {
+    "link": {
+      "title": "Vincular Discord",
+      "loading": "Leyendo el enlace",
+      "unavailable": "No se pudo comprobar el enlace. Revisa tu conexión e inténtalo de nuevo.",
+      "panelTitle": "Vincular a {{discordName}}",
+      "intro": "El bot pone como apodo en el servidor el nombre del personaje que elijas y te da un rol. No se guarda nada más de Discord.",
+      "unnamedServer": "tu servidor de Discord",
+      "signIn": "Iniciar sesión con EVE",
+      "signInHint": "Inicia sesión con el personaje con el que vuelas. Después vuelves aquí.",
+      "pick": "Personaje",
+      "confirm": "¿Vincular a {{discordName}} en {{guildName}} con {{character}}?",
+      "action": "Vincular",
+      "another": "Iniciar sesión con otro personaje",
+      "failed": "No se pudo vincular. Inténtalo de nuevo en un minuto.",
+      "dead": {
+        "bad": "Este enlace no es correcto",
+        "expired": "Este enlace ha caducado",
+        "gone": "Ese servidor de Discord ya no está conectado",
+        "hint": "Vuelve a pulsar «Link your character» en el servidor de Discord para obtener un enlace nuevo."
+      }
+    },
+    "linked": {
+      "title": "Vinculado",
+      "summary": "{{discordName}} está vinculado con {{character}} en {{guildName}}.",
+      "role": {
+        "corpMember": "Tienes el rol de miembro de la corp.",
+        "guestMiner": "Tienes el rol de Minero invitado, para pilotos que minan en las refinerías de la corporación.",
+        "public": "Tienes el rol Público."
+      },
+      "renameFailed": "El bot no pudo cambiar tu apodo. Tu vínculo se conserva; un oficial puede subir el rol del bot por encima del tuyo.",
+      "roleFailed": "El bot no pudo asignarte el rol. Tu vínculo se conserva; un oficial puede subir el rol del bot por encima del tuyo.",
+      "applyHint": "¿Quieres unirte a la corporación?",
+      "apply": "Solicitar ingreso",
+      "unlinkHint": "Puedes desvincular cuando quieras en",
+      "settings": "Ajustes, Personajes"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "Cargando vínculos de Discord",
+      "unavailable": "No se pudieron cargar tus vínculos de Discord.",
+      "empty": "No hay ningún servidor de Discord vinculado a este personaje. Pulsa «Link your character» en el Discord de tu corporación para vincular uno.",
+      "role": {
+        "corpMember": "Miembro de la corp",
+        "guestMiner": "Minero invitado",
+        "public": "Público"
+      },
+      "unlink": "Desvincular",
+      "unlinkNamed": "Desvincular {{guildName}}",
+      "unlinkFailed": "No se pudo desvincular. Inténtalo de nuevo.",
+      "dmLegend": "Mensajes directos del bot en {{guildName}}",
+      "dm": {
+        "lateNotice": "Enviarme avisos de retraso por MD",
+        "srp": "Enviarme novedades de SRP por MD"
+      },
+      "dmFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "dmHint": "Desactivar los MD de avisos de retraso no detiene el correo de EVE."
+    },
+    "commands": {
+      "tax": "Impuesto de luna que debes",
+      "srp": "Reclamaciones de SRP abiertas",
+      "pops": "Explosiones lunares, próximos 7 días",
+      "ops": "Operaciones de flota de la corp",
+      "corpOnly": "Miembros de la corp"
     }
   }
 }

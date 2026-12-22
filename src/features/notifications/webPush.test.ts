@@ -70,6 +70,7 @@ describe('enableWebPush', () => {
         ]),
         quietHours: null,
         routeRules: null,
+        digest: null,
       }
     );
   });

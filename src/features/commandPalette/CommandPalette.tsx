@@ -234,7 +234,7 @@ function useShippedProviders(): {
       createCommandsProvider({
         t,
         navigate: (path) => void navigate(path),
-        addCharacter: () => void beginAddCharacterLogin(),
+        addCharacter: () => void beginAddCharacterLogin('command_palette'),
         newFleetOp: () => useFleetCommand.getState().run({ kind: 'new' }),
         trackFleet: () => useFleetCommand.getState().run({ kind: 'track' }),
         activeName,

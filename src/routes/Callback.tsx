@@ -48,8 +48,10 @@ export function Callback() {
                   size="sm"
                   onClick={() => {
                     clearRetryBudget();
-                    void retryLastLogin()
-                      .then((restarted) => (restarted ? undefined : beginAddCharacterLogin()))
+                    void retryLastLogin('callback_retry')
+                      .then((restarted) =>
+                        restarted ? undefined : beginAddCharacterLogin('callback_retry')
+                      )
                       .catch(() => setErrorKind('generic'));
                   }}
                 >

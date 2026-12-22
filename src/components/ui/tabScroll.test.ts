@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { pageScrollDelta, revealScrollDelta, scrollEdges, wheelScrollDelta } from './tabScroll';
+import {
+  pageScrollDelta,
+  revealScrollDelta,
+  scrollEdges,
+  tabsOverflow,
+  wheelScrollDelta,
+} from './tabScroll';
 
 describe('scrollEdges', () => {
   it('has nothing beyond either edge when the bar fits', () => {
@@ -83,5 +89,16 @@ describe('revealScrollDelta', () => {
 
   it('moves back by the part cut off before the start', () => {
     expect(revealScrollDelta(bar, { left: -40, right: 100 })).toBe(-50);
+  });
+});
+
+describe('tabsOverflow', () => {
+  it('is false when the list fits the frame, within a pixel of rounding', () => {
+    expect(tabsOverflow(390, 390)).toBe(false);
+    expect(tabsOverflow(390.6, 390)).toBe(false);
+  });
+
+  it('is true when the list is wider than the whole frame', () => {
+    expect(tabsOverflow(612, 390)).toBe(true);
   });
 });

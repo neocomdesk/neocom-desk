@@ -11,6 +11,7 @@ import { setIdleExpected, useIdleExpected } from './idleExpectedPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { piTypeNames } from './coloniesNames';
 import { useColoniesAdvice } from './useColoniesAdvice';
+import { charactersWithRunningExtractor } from './extractorAlertModel';
 import { askOneAltAdvice, groupAltColonies, type AltCharacterAdvice } from './altAdvice';
 import { loadSystemNameAndSecurity } from '@/features/character/systemSecurity';
 import { EMPTY_ROSTER, NO_DETAILS, mergeNames, type Snapshot } from './coloniesSnapshot';
@@ -267,6 +268,18 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     [ownRows, altGroups, includeAlts]
   );
   const check = useMemo(() => todayCheck(todayRows, nowMs), [todayRows, nowMs]);
+  const runningExtractorCharacterIds = charactersWithRunningExtractor(
+    [
+      ...ownRows.map((row) => ({
+        characterId,
+        detail: details.get(row.planetId)?.cached?.data ?? null,
+      })),
+      ...altGroups.flatMap((group) =>
+        group.colonies.map(({ detail }) => ({ characterId: group.characterId, detail }))
+      ),
+    ],
+    nowMs
+  );
 
   return {
     planetsResult,
@@ -287,6 +300,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     includeAlts,
     todayRows,
     check,
+    runningExtractorCharacterIds,
   };
 }
 

@@ -45,7 +45,7 @@ export function Login() {
   function onLogin() {
     setPending(true);
     setLoginFailed(false);
-    void beginAddCharacterLogin().catch(() => {
+    void beginAddCharacterLogin('landing').catch(() => {
       setPending(false);
       setLoginFailed(true);
     });

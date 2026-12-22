@@ -23,6 +23,7 @@ export function ActionsToolSection({
   markersVerdict,
   trainedSkillsKnown,
   onAddFitGoal,
+  visitor,
 }: {
   remapInfo: RemapAvailability | null;
   remapCount: number;
@@ -33,6 +34,7 @@ export function ActionsToolSection({
   markersVerdict: OptimizeVerdict | null;
   trainedSkillsKnown: boolean;
   onAddFitGoal: () => void;
+  visitor: boolean;
 }) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
@@ -94,25 +96,30 @@ export function ActionsToolSection({
       onSelect: handleOptimizeAtMarkers,
     },
   ];
+  const menuItems = visitor
+    ? optimizeMenuItems.filter((item) => item.key === 'reorder' || item.key === 'shortest')
+    : optimizeMenuItems;
 
   return (
     <div className="space-y-2">
-      <p className="text-[0.6875rem] text-text-dim">
-        {remapInfo
-          ? `${t('plans.remapBudget', { bonus: remapInfo.bonus })} ${
-              remapInfo.yearlyReady
-                ? t('plans.remapBudgetYearlyReady')
-                : t('plans.remapBudgetYearlyFrom', {
-                    date: remapInfo.cooldownUntil
-                      ? formatLocalDate(remapInfo.cooldownUntil, timeZone)
-                      : '',
-                  })
-            }`
-          : t('plans.remapBudgetFallback', { count: remapCount })}
-      </p>
+      {!visitor && (
+        <p className="text-[0.6875rem] text-text-dim">
+          {remapInfo
+            ? `${t('plans.remapBudget', { bonus: remapInfo.bonus })} ${
+                remapInfo.yearlyReady
+                  ? t('plans.remapBudgetYearlyReady')
+                  : t('plans.remapBudgetYearlyFrom', {
+                      date: remapInfo.cooldownUntil
+                        ? formatLocalDate(remapInfo.cooldownUntil, timeZone)
+                        : '',
+                    })
+              }`
+            : t('plans.remapBudgetFallback', { count: remapCount })}
+        </p>
+      )}
 
       <div className="space-y-1.5">
-        <OptimizeMenu items={optimizeMenuItems} disabled={scheduledCount === 0} />
+        <OptimizeMenu items={menuItems} disabled={scheduledCount === 0} />
         {reorderConfirm && (
           <PlanConfirmation
             message={t(
@@ -123,16 +130,20 @@ export function ActionsToolSection({
           />
         )}
         {optimizeConfirm && <PlanConfirmation message={optimizeConfirm} />}
-        <PlanToolAction
-          icon={<Icon.AddMarker size={Icon.ICON_SIZE.sm} />}
-          label={t('plans.addMarker')}
-          onClick={handleAddMarker}
-        />
-        <PlanToolAction
-          icon={<Icon.Ships size={Icon.ICON_SIZE.sm} />}
-          label={t('plans.fitGoal.add')}
-          onClick={onAddFitGoal}
-        />
+        {!visitor && (
+          <>
+            <PlanToolAction
+              icon={<Icon.AddMarker size={Icon.ICON_SIZE.sm} />}
+              label={t('plans.addMarker')}
+              onClick={handleAddMarker}
+            />
+            <PlanToolAction
+              icon={<Icon.Ships size={Icon.ICON_SIZE.sm} />}
+              label={t('plans.fitGoal.add')}
+              onClick={onAddFitGoal}
+            />
+          </>
+        )}
         {trainedSkillsKnown && hasTrainedEntries && (
           <PlanToolAction
             icon={<Icon.Done size={Icon.ICON_SIZE.sm} />}

@@ -24,6 +24,8 @@ import {
   priceAlertText,
 } from './serverEventCopy';
 import type { Translate } from '@/lib/translate';
+import { handleDigestPush, parseDigestPush, type DigestState } from './dailyDigestPush';
+import type { SnoozeMap } from './snooze';
 import {
   incursionNearbyWording,
   skyhookRaidableNearbyWording,
@@ -48,6 +50,8 @@ export interface PushEnv {
   timeZone?: () => Promise<string | undefined>;
   resolveIds?: (ids: readonly number[]) => Promise<ReadonlyMap<number, string>>;
   alreadyNotified?: (occurrenceKey: string) => Promise<boolean>;
+  digestState?: () => Promise<DigestState | undefined>;
+  snoozed?: () => Promise<SnoozeMap | undefined>;
 }
 
 export interface RawEveNotification {
@@ -296,6 +300,12 @@ export async function handlePush(env: PushEnv, rawText: string | null, now: numb
       i18n.t('notifications.fired.pushTest.title'),
       fallbackNotificationOptions(i18n.t('notifications.fired.pushTest.body'))
     );
+    return;
+  }
+
+  const summary = parseDigestPush(rawText);
+  if (summary !== null) {
+    await handleDigestPush(env, i18n, summary, now);
     return;
   }
 
