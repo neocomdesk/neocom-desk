@@ -1,4 +1,3 @@
-import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useEffect, useLayoutEffect, useRef, useState, type DragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { parseSkillQueue } from '@/engine/skills/queueImport';
@@ -142,7 +141,6 @@ export function usePlanImport({
     const file = e.dataTransfer.files?.[0];
     if (!file) return;
     e.preventDefault();
-    if (characterId === VISITOR_OWNER_ID) return;
     void importWithoutDialog(previewImportFile(file));
   }
 

@@ -3417,6 +3417,7 @@
       "title": "新建认证计划",
       "pickLabel": "认证计划",
       "intro": "这些是 CCP 的职业计划，来自游戏中的 技能计划 › 认证计划。新计划保留 CCP 的顺序和里程碑，并去掉你已训练的等级。",
+      "introVisitor": "这些是 CCP 的职业计划，来自游戏中的 技能计划 › 认证计划。新计划保留 CCP 的顺序、里程碑和全部等级。",
       "careerPaths": "职业路线",
       "career": {
         "4": "探索者",
@@ -14912,7 +14913,8 @@
       },
       "pasteTitle": "粘贴",
       "pasteLabel": "来自库存、批量购买或装配的物品",
-      "pastePlaceholder": "Tritanium\t124,500\nDamage Control II\t3\nNocxium 220",
+      "pastePlaceholder": "按 {{key}} 在此粘贴物品",
+      "pastePlaceholder_touch": "长按此处，然后点按“粘贴”",
       "linesLabel": "行数",
       "pasteFolded_other": "{{count}} 行 · 编辑清单",
       "pasteFoldedMeta": "{{hub}} · {{percent}}%",
@@ -15132,7 +15134,8 @@
       "spread": "价差",
       "items": "物品",
       "emptyTitle": "尚未估价",
-      "emptyHint": "粘贴一堆物品，按你选择的贸易中心为其定价。每行一个物品，数量可选。粘贴的舰船装配会一并为其舰体、装备和已装载弹药定价。你也可以在应用内任意位置按 Ctrl+V。",
+      "emptyHint": "粘贴一堆物品，按你选择的贸易中心为其定价。每行一个物品，数量可选。粘贴的舰船装配会一并为其舰体、装备和已装载弹药定价。",
+      "emptyHintAnywhere": "你也可以在应用内任意位置按 {{key}}。",
       "noMatchesTitle": "未识别到任何物品",
       "noMatchesHint": "这些行中没有任何一行指向在市场上交易的物品。请对照游戏中的物品名称检查拼写。",
       "unmatched_other": "有 {{count}} 行未匹配",
@@ -15828,7 +15831,6 @@
     "discordHint": "问题持续出现？到 Discord 提问"
   },
   "publicPaste": {
-    "needsLogin": "这类粘贴内容需要登录。请登录后使用。",
     "unreadable": "无法读取此粘贴内容。请尝试 EFT 装配或带数量的物品清单。"
   },
   "publicScan": {

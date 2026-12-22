@@ -3558,6 +3558,7 @@
       "title": "New certified plan",
       "pickLabel": "Certified plans",
       "intro": "These are CCP’s career plans, from Skill Plans › Certified Plans in the game. The new plan keeps CCP’s order and milestones, minus levels you’ve already trained.",
+      "introVisitor": "These are CCP’s career plans, from Skill Plans › Certified Plans in the game. The new plan keeps CCP’s order, milestones and every level.",
       "careerPaths": "Career path",
       "career": {
         "4": "Explorer",
@@ -15756,7 +15757,8 @@
       },
       "pasteTitle": "Paste",
       "pasteLabel": "Items from inventory, multibuy or a fitting",
-      "pastePlaceholder": "Tritanium\t124,500\nDamage Control II\t3\nNocxium 220",
+      "pastePlaceholder": "Press {{key}} to paste your items here",
+      "pastePlaceholder_touch": "Press and hold here, then tap Paste",
       "linesLabel": "Lines",
       "pasteFolded_one": "{{count}} line · Edit list",
       "pasteFolded_other": "{{count}} lines · Edit list",
@@ -15987,7 +15989,8 @@
       "spread": "Spread",
       "items": "Items",
       "emptyTitle": "Nothing appraised yet",
-      "emptyHint": "Paste a stack of items to price them at your chosen trade hub. One item per line, with an optional quantity. A pasted ship fit prices its hull, modules and loaded charges together. You can also press Ctrl+V anywhere in the app.",
+      "emptyHint": "Paste a stack of items to price them at your chosen trade hub. One item per line, with an optional quantity. A pasted ship fit prices its hull, modules and loaded charges together.",
+      "emptyHintAnywhere": "You can also press {{key}} anywhere in the app.",
       "noMatchesTitle": "No items recognised",
       "noMatchesHint": "None of these lines name an item that trades on the market. Check the spelling against the item's name in game.",
       "unmatched_one": "{{count}} line not matched",
@@ -16712,7 +16715,6 @@
     "discordHint": "Keeps happening? Ask on Discord"
   },
   "publicPaste": {
-    "needsLogin": "This kind of paste needs a login. Log in to use it.",
     "unreadable": "Could not read this paste. Try an EFT fit or a list of items with amounts."
   },
   "publicScan": {

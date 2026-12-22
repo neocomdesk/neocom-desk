@@ -3558,6 +3558,7 @@
       "title": "Neuer zertifizierter Plan",
       "pickLabel": "Zertifizierte Pläne",
       "intro": "Das sind die Karrierepläne von CCP, aus Skillpläne › Zertifizierte Pläne im Spiel. Der neue Plan behält die Reihenfolge und Meilensteine von CCP, abzüglich der Stufen, die Sie bereits trainiert haben.",
+      "introVisitor": "Das sind die Karrierepläne von CCP, aus Skillpläne › Zertifizierte Pläne im Spiel. Der neue Plan behält die Reihenfolge, die Meilensteine und alle Stufen von CCP.",
       "careerPaths": "Karrierepfad",
       "career": {
         "4": "Entdecker",
@@ -15755,7 +15756,8 @@
       },
       "pasteTitle": "Einfügen",
       "pasteLabel": "Gegenstände aus Inventar, Multibuy oder einem Fitting",
-      "pastePlaceholder": "Tritanium\t124,500\nDamage Control II\t3\nNocxium 220",
+      "pastePlaceholder": "{{key}} drücken, um Gegenstände hier einzufügen",
+      "pastePlaceholder_touch": "Hier gedrückt halten, dann „Einfügen“ antippen",
       "linesLabel": "Zeilen",
       "pasteFolded_one": "{{count}} Zeile · Liste bearbeiten",
       "pasteFolded_other": "{{count}} Zeilen · Liste bearbeiten",
@@ -15986,7 +15988,8 @@
       "spread": "Spanne",
       "items": "Gegenstände",
       "emptyTitle": "Noch nichts bewertet",
-      "emptyHint": "Fügen Sie einen Stapel Gegenstände ein, um sie im gewählten Handelshub zu bepreisen. Ein Gegenstand pro Zeile, mit optionaler Menge. Ein eingefügtes Schiffsfitting bepreist Rumpf, Module und geladene Munition zusammen. Sie können auch überall in der App Strg+V drücken.",
+      "emptyHint": "Fügen Sie einen Stapel Gegenstände ein, um sie im gewählten Handelshub zu bepreisen. Ein Gegenstand pro Zeile, mit optionaler Menge. Ein eingefügtes Schiffsfitting bepreist Rumpf, Module und geladene Munition zusammen.",
+      "emptyHintAnywhere": "Sie können auch überall in der App {{key}} drücken.",
       "noMatchesTitle": "Keine Gegenstände erkannt",
       "noMatchesHint": "Keine dieser Zeilen nennt einen Gegenstand, der auf dem Markt gehandelt wird. Prüfen Sie die Schreibweise anhand des Gegenstandsnamens im Spiel.",
       "unmatched_one": "{{count}} Zeile nicht zugeordnet",
@@ -16711,7 +16714,6 @@
     "discordHint": "Passiert das immer wieder? Fragen Sie auf Discord"
   },
   "publicPaste": {
-    "needsLogin": "Diese Art von Einfügung erfordert eine Anmeldung. Melden Sie sich an, um sie zu nutzen.",
     "unreadable": "Diese Einfügung konnte nicht gelesen werden. Versuchen Sie ein EFT-Fitting oder eine Liste von Gegenständen mit Mengen."
   },
   "publicScan": {

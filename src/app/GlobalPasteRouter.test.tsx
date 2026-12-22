@@ -116,13 +116,13 @@ describe('GlobalPasteRouter', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('"surveyScanText"');
   });
 
-  it('leaves a Visitor where they are on a pasted skill plan', async () => {
+  it('takes a Visitor to Skill Plans on a pasted skill plan', async () => {
     await db.characters.clear();
     renderRouter(<CharacterCount />);
     await screen.findByText('characters: 0');
     paste(document.body, 'Gunnery V');
     await routed();
-    expect(screen.getByTestId('where')).toHaveTextContent('/overview');
+    expect(screen.getByTestId('where')).toHaveTextContent('/skills/plans');
   });
 
   it('opens a pasted skill plan in the Skills planner', async () => {
