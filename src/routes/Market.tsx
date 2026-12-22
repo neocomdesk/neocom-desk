@@ -862,7 +862,10 @@ export function Market() {
                     {isDesktop && (
                       <RecentItemsList
                         types={types}
-                        onSelect={handleSelectItem}
+                        onSelect={(typeId) => {
+                          focusAfterCommit(itemHeadingRef);
+                          handleSelectItem(typeId);
+                        }}
                         onCleared={() => searchInputRef.current?.focus()}
                         className="mx-auto max-w-sm px-3 pb-8"
                       />

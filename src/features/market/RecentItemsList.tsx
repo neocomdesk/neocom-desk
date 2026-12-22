@@ -2,7 +2,11 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, TypeIcon } from '@/components/ui';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
+import {
+  focusRingClassName,
+  interactiveClassName,
+  tappableRowClassName,
+} from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import type { MarketTypeEntry } from '@/sde/marketTypes';
 import { useRecentMarketItems } from './recentItems';
@@ -60,7 +64,8 @@ export function RecentItemsList({
               data-recent-item-id={item.typeId}
               onClick={() => onSelect(item.typeId)}
               className={cx(
-                'flex min-h-9 w-full items-center gap-1.5 py-1 text-left text-xs text-accent hover:underline md:min-h-0',
+                'flex w-full items-center gap-1.5 py-1 text-left text-xs hover:text-accent',
+                tappableRowClassName,
                 interactiveClassName,
                 focusRingClassName
               )}

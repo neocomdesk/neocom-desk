@@ -44,19 +44,15 @@ describe('Market recently viewed items', () => {
 
   it('lists three, expands, hides while searching and clears', async () => {
     const user = userEvent.setup({ delay: null });
-    await db.settings.put({ key: KEY, value: [587, 603, 602, 34] });
+    await db.settings.put({ key: KEY, value: [587, 608, 609, 34] });
     renderMarketRoute();
 
     const clear = await screen.findByRole('button', { name: 'Clear recent items' });
     const section = screen.getByRole('region', { name: 'Recently viewed' });
     const rows = () => within(section).getAllByRole('listitem').length;
-    const collapsed = rows();
-    expect(collapsed).toBeLessThanOrEqual(3);
-    const toggle = within(section).queryByRole('button', { name: 'Show all' });
-    if (toggle) {
-      await user.click(toggle);
-      expect(rows()).toBeGreaterThan(collapsed);
-    }
+    expect(rows()).toBe(3);
+    await user.click(within(section).getByRole('button', { name: 'Show all' }));
+    expect(rows()).toBe(4);
 
     await user.type(screen.getByRole('searchbox'), 'ri');
     expect(clear).not.toBeInTheDocument();
