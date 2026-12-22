@@ -1,3 +1,4 @@
+import { worldNow } from '../world/clock';
 import { test, type CDPSession, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { overviewLayoutSetting } from '../../../../e2e/support/authSeed';
@@ -43,7 +44,11 @@ const failed = new Set<string>();
 const reply = (body: unknown) => ({
   status: 200,
   contentType: 'application/json',
-  headers: { 'access-control-allow-origin': '*', 'x-pages': '1' },
+  headers: {
+    'access-control-allow-origin': '*',
+    'x-pages': '1',
+    expires: new Date(worldNow() + 600_000).toUTCString(),
+  },
   body: JSON.stringify(body),
 });
 
