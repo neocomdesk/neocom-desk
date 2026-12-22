@@ -14068,6 +14068,12 @@
         "title": "テスト通知",
         "body": "アプリを閉じていてもこの端末に通知が届きます。"
       }
+    },
+    "dailyDigest": {
+      "title": "生産まとめ",
+      "allSnoozed": "完了した項目はすべてスヌーズ中です。",
+      "jobs_other": "ジョブ{{count}}件が完了",
+      "planets_other": "{{count}}個の惑星で抽出が終了"
     }
   },
   "pwa": {
@@ -16675,7 +16681,21 @@
         "coverageEnded": "対応期間は{{time}}に終了しました。全キャラクターのログインを確認してアプリを開いてください。",
         "onThisDevice": "この端末"
       },
-      "closedAppLegend": "アプリを閉じていても届く通知です。"
+      "closedAppLegend": "アプリを閉じていても届く通知です。",
+      "dailyDigest": {
+        "label": "デイリーまとめ",
+        "hint": "完了したジョブと抽出サイクルを1日1回プッシュ通知します。",
+        "sendAt": "送信時刻",
+        "localTime": "現地時間",
+        "events": {
+          "industryJobComplete": "産業ジョブの完了",
+          "planetaryExtractionDone": "惑星抽出サイクルの終了"
+        },
+        "next": "次回のまとめ: {{time}}",
+        "warnings": "事前の警告はこれまでどおり個別に届きます。",
+        "scope": "この端末ですでに有効なイベントの届き方だけが変わります。",
+        "needsTimed": "先に「閉じている間：時刻が決まっているもの」をオンにしてください。"
+      }
     },
     "dataTitle": "データ",
     "dataHint": "ページの表示が古く見える場合は、キャッシュしたEVEデータを消去してください。ページはEVEから再読み込みするため、接続が必要です。",

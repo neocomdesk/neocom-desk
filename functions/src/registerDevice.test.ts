@@ -598,3 +598,34 @@ describe('nearby alert inputs and Travel Settings (issue #5122)', () => {
     expect(parseRegisterDeviceInput({ ...base, routeRules }).routeRules).toBeUndefined();
   });
 });
+
+describe('daily summary input', () => {
+  const NOW_MS = 1_700_000_000_000;
+  const parse = (digestAt: number, eventId = 'industryJobComplete') =>
+    parseRegisterDeviceInput(
+      {
+        deviceId: 'd',
+        fcmToken: 't',
+        characters: [
+          {
+            characterId: 1,
+            accessToken: 'a',
+            projectionRows: [
+              { eventId, occurrenceKey: 'k', fireAt: NOW_MS, title: 't', body: 'b', digestAt },
+            ],
+            digestEvents: ['industryJobComplete', 'newMail'],
+          },
+        ],
+        digest: { nextSlot: NOW_MS },
+      },
+      NOW_MS
+    );
+
+  it('keeps a bounded send time on summary events only', () => {
+    expect(parse(NOW_MS + 1).characters[0].projectionRows[0].digestAt).toBe(NOW_MS + 1);
+    expect(parse(NOW_MS).characters[0].digestEvents).toEqual(['industryJobComplete']);
+    expect(() => parse(NOW_MS - 1)).toThrow('digestAt');
+    expect(() => parse(NOW_MS + 3 * 86_400_000)).toThrow('digestAt');
+    expect(() => parse(NOW_MS, 'newMail')).toThrow('digestAt');
+  });
+});

@@ -14068,6 +14068,12 @@
         "title": "테스트 알림",
         "body": "앱을 닫아도 이 기기에 알림이 도착합니다."
       }
+    },
+    "dailyDigest": {
+      "title": "생산 요약",
+      "allSnoozed": "완료된 항목이 모두 다시 알림 대기 중입니다.",
+      "jobs_other": "작업 {{count}}건 완료",
+      "planets_other": "행성 {{count}}곳에서 추출 종료"
     }
   },
   "pwa": {
@@ -16675,7 +16681,21 @@
         "coverageEnded": "보장 기간이 {{time}}에 끝났습니다. 모든 캐릭터가 로그인되어 있는지 확인한 뒤 앱을 여세요.",
         "onThisDevice": "이 기기에서"
       },
-      "closedAppLegend": "앱을 닫아도 도착할 수 있습니다."
+      "closedAppLegend": "앱을 닫아도 도착할 수 있습니다.",
+      "dailyDigest": {
+        "label": "일일 요약",
+        "hint": "완료된 작업과 추출 주기를 하루에 한 번 푸시로 알립니다.",
+        "sendAt": "전송 시각",
+        "localTime": "현지 시간",
+        "events": {
+          "industryJobComplete": "산업 작업 완료",
+          "planetaryExtractionDone": "행성 추출 주기 종료"
+        },
+        "next": "다음 요약: {{time}}",
+        "warnings": "사전 경고는 지금처럼 따로 도착합니다.",
+        "scope": "이 기기에서 이미 켜진 이벤트의 전달 방식만 바뀝니다.",
+        "needsTimed": "먼저 “종료 시: 시각이 정해진 일” 항목을 켜세요."
+      }
     },
     "dataTitle": "데이터",
     "dataHint": "페이지가 오래된 것처럼 보이면 캐시된 EVE 데이터를 지우세요. 페이지가 EVE에서 다시 불러오며, 연결이 필요해요.",

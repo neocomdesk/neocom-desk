@@ -15684,6 +15684,16 @@
         "title": "Alerte de test",
         "body": "Les alertes application fermée parviennent à cet appareil."
       }
+    },
+    "dailyDigest": {
+      "title": "Résumé de production",
+      "allSnoozed": "Tous les éléments terminés sont mis en veille.",
+      "jobs_one": "{{count}} travail terminé",
+      "jobs_many": "{{count}} travaux terminés",
+      "jobs_other": "{{count}} travaux terminés",
+      "planets_one": "Extraction terminée sur {{count}} planète",
+      "planets_many": "Extraction terminée sur {{count}} planètes",
+      "planets_other": "Extraction terminée sur {{count}} planètes"
     }
   },
   "pwa": {
@@ -18499,7 +18509,21 @@
         "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application.",
         "onThisDevice": "Sur cet appareil"
       },
-      "closedAppLegend": "Peut arriver application fermée."
+      "closedAppLegend": "Peut arriver application fermée.",
+      "dailyDigest": {
+        "label": "Résumé quotidien",
+        "hint": "Une notification par jour pour les travaux et cycles d’extraction terminés.",
+        "sendAt": "Envoyer à",
+        "localTime": "Heure locale",
+        "events": {
+          "industryJobComplete": "Travaux industriels terminés",
+          "planetaryExtractionDone": "Cycles d’extraction planétaire terminés"
+        },
+        "next": "Prochain résumé : {{time}}",
+        "warnings": "Les alertes anticipées arrivent toujours séparément.",
+        "scope": "Ne modifie que l’envoi des événements déjà activés sur cet appareil.",
+        "needsTimed": "Activez d’abord « Fermée : événements à heure connue »."
+      }
     },
     "dataTitle": "Données",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",

@@ -15,6 +15,8 @@ import {
   type StoredProjectionRow,
 } from './dispatchProjections.js';
 import type { CharacterProjection } from './registerDevice.js';
+import type { DeviceDigest } from './projectionRow.js';
+import { sendDigest, type DigestBatch } from './digestPush.js';
 import { suppressPush, type QuietHours } from './quietHours.js';
 import { polledEventsOf, trimBaseline, type ServerEventInputs } from './serverEvents.js';
 import type { NearbyRouteRules } from './nearbyAlerts.js';
@@ -28,6 +30,7 @@ export const PER_DEVICE_MARKER = 'perDeviceProjections';
 export const PROJECTION_HASHES_FIELD = 'projectionHashes';
 
 const MAX_BATCH_OPS = 500;
+const CLOCK_AHEAD_MS = 5 * 60 * 1000;
 
 export function projectionDocId(deviceId: string, occurrenceKey: string): string {
   return `${deviceId}:${occurrenceKey}`;
@@ -47,6 +50,8 @@ export interface DeviceRegistrationWrite {
   serverEventsByCharacter?: Record<number, string[]>;
   serverInputsByCharacter?: Record<number, ServerEventInputs>;
   routeRules?: NearbyRouteRules;
+  digest?: DeviceDigest;
+  now?: number;
 }
 
 export const SERVER_EVENTS_FIELD = 'serverEventsByCharacter';
@@ -83,13 +88,22 @@ function sameRow(a: object, b: object): boolean {
   return Object.keys(left).length === keys.length && keys.every((k) => left[k] === right[k]);
 }
 
-function hashRows(rows: CharacterProjection['rows']): string {
+function hashRows(rows: CharacterProjection['rows'], digestKey?: unknown): string {
   const canonical = [...rows]
     .sort((a, b) =>
       a.occurrenceKey < b.occurrenceKey ? -1 : a.occurrenceKey > b.occurrenceKey ? 1 : 0
     )
-    .map((r) => [r.eventId, r.occurrenceKey, r.fireAt, r.title, r.body, r.eveType ?? null]);
-  return createHash('sha256').update(JSON.stringify(canonical)).digest('hex');
+    .map((r) => [
+      r.eventId,
+      r.occurrenceKey,
+      r.fireAt,
+      r.title,
+      r.body,
+      r.eveType ?? null,
+      ...(r.digestAt === undefined ? [] : [r.digestAt]),
+    ]);
+  const hashed = digestKey === undefined ? canonical : [canonical, digestKey];
+  return createHash('sha256').update(JSON.stringify(hashed)).digest('hex');
 }
 
 export async function writeDeviceRegistration(
@@ -177,8 +191,11 @@ export async function writeDeviceRegistration(
   await registrationRef.set(registration, { mergeFields: REGISTRATION_FIELDS });
 
   await Promise.all([
-    ...write.projections.map(async ({ characterId, rows }) => {
-      const hash = hashRows(rows);
+    ...write.projections.map(async ({ characterId, rows, digestEvents = [] }) => {
+      const hash = hashRows(
+        rows,
+        digestEvents.length > 0 ? [digestEvents, write.digest?.nextSlot] : undefined
+      );
       hashes[String(characterId)] = hash;
       if (!sweepLegacy(characterId) && previousHashes[String(characterId)] === hash) return;
       const own = await ownUnfired(characterId);
@@ -192,7 +209,8 @@ export async function writeDeviceRegistration(
           characterId,
           eventId: row.eventId,
           occurrenceKey: row.occurrenceKey,
-          fireAt: row.fireAt,
+          fireAt: row.digestAt ?? row.fireAt,
+          ...(row.digestAt !== undefined ? { completedAt: row.fireAt } : {}),
           title: row.title,
           body: row.body,
           ...(row.eveType !== undefined ? { eveType: row.eveType } : {}),
@@ -206,8 +224,22 @@ export async function writeDeviceRegistration(
         const ref = projections.doc(id);
         ops.push((b) => b.set(ref, stored));
       }
+      const now = write.now ?? Date.now();
       for (const doc of own) {
-        if (!kept.has(doc.id)) ops.push((b) => b.delete(doc.ref));
+        if (kept.has(doc.id)) continue;
+        const held = doc.data() as StoredProjectionRow;
+        if (
+          held.completedAt === undefined ||
+          held.completedAt > now + CLOCK_AHEAD_MS ||
+          !digestEvents.includes(held.eventId)
+        ) {
+          ops.push((b) => b.delete(doc.ref));
+          continue;
+        }
+        const nextSlot = write.digest?.nextSlot;
+        if (nextSlot !== undefined && held.fireAt > now && held.fireAt !== nextSlot) {
+          ops.push((b) => b.set(doc.ref, { ...held, fireAt: nextSlot }));
+        }
       }
       await commitInBatches(db, ops, MAX_BATCH_OPS);
     }),
@@ -322,6 +354,8 @@ export async function dispatchDueProjections(
     }
   };
 
+  const digests = new Map<string, DigestBatch<Registration>>();
+
   const dispatchRow = async (doc: QueryDocumentSnapshot): Promise<void> => {
     const row = doc.data() as StoredProjectionRow;
 
@@ -340,6 +374,13 @@ export async function dispatchDueProjections(
         return;
       }
       targets = [device];
+      if (row.completedAt !== undefined) {
+        if (suppressPush(now, device.quietHours, undefined)) return;
+        const batch = digests.get(device.id) ?? { device, rows: [] };
+        batch.rows.push({ ref: doc.ref, occurrenceKey: row.occurrenceKey, fireAt: row.fireAt });
+        digests.set(device.id, batch);
+        return;
+      }
     }
 
     const awake = targets.filter((device) => !suppressPush(now, device.quietHours, row.eveType));
@@ -360,9 +401,10 @@ export async function dispatchDueProjections(
   for (let pass = 0; pass < maxPasses; pass += 1) {
     const page = await (cursor ? dueQuery.startAfter(cursor) : dueQuery).get();
     await Promise.all(page.docs.map(dispatchRow));
-    if (page.docs.length < pageSize) return;
+    if (page.docs.length < pageSize) break;
     cursor = page.docs[page.docs.length - 1];
   }
+  await Promise.all([...digests.values()].map((batch) => sendDigest(db, batch, now, sendTo)));
 }
 
 export const DISPATCH_PAGE_SIZE = 500;

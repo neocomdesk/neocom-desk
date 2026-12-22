@@ -9,6 +9,7 @@ import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
 import type { QuietHoursPayload } from '@/features/notifications/quietTime';
 import type { ServerEventRegistration } from '@/features/notifications/serverEvents';
 import type { RouteRules } from '@/features/route/routeRules';
+import type { DigestUpload } from '@/features/notifications/dailyDigestUpload';
 import { HOUR_MS } from '@/lib/age';
 
 interface RegisterDeviceResponse {
@@ -19,6 +20,7 @@ interface RegisterDeviceResponse {
   nearbyGrants?: number[];
   mailGrants?: number[];
   testPush?: boolean;
+  dailyDigest?: boolean;
 }
 
 const NO_PROJECTION_ROWS: readonly ProjectionRow[] = [];
@@ -79,7 +81,8 @@ function registrationFingerprint(
   eveTypesByCharacter: ReadonlyMap<number, readonly string[]>,
   serverEventsByCharacter: ReadonlyMap<number, ServerEventRegistration>,
   quietHours: QuietHoursPayload | null,
-  routeRules: RouteRules | null
+  routeRules: RouteRules | null,
+  summary: DigestUpload | null
 ): string {
   const characters = [...characterIds]
     .sort((a, b) => a - b)
@@ -96,11 +99,15 @@ function registrationFingerprint(
           row.title,
           row.body,
           row.eveType ?? null,
+          row.digestAt ?? null,
         ]),
       [...(eveTypesByCharacter.get(characterId) ?? NO_EVE_TYPES)].sort(),
       serverEventsByCharacter.get(characterId) ?? NO_SERVER_EVENTS,
     ]);
-  return digest(JSON.stringify([getDeviceId(), fcmToken, characters, quietHours, routeRules]));
+  const summaryKey = summary && [summary.nextSlot, [...summary.eventsByCharacter]];
+  return digest(
+    JSON.stringify([getDeviceId(), fcmToken, characters, quietHours, routeRules, summaryKey])
+  );
 }
 
 let inFlight = 0;
@@ -112,6 +119,7 @@ export interface RegisterDeviceOptions {
   quietHours?: QuietHoursPayload | null;
   serverEventsByCharacter?: ReadonlyMap<number, ServerEventRegistration>;
   routeRules?: RouteRules | null;
+  digest?: DigestUpload | null;
 }
 
 export async function registerDeviceForWebPush(
@@ -124,6 +132,7 @@ export async function registerDeviceForWebPush(
     serverEventsByCharacter = new Map(),
     quietHours = null,
     routeRules = null,
+    digest: summary = null,
   }: RegisterDeviceOptions = {}
 ): Promise<RegisterDeviceResponse | null> {
   const characters = await db.characters.toArray();
@@ -145,7 +154,8 @@ export async function registerDeviceForWebPush(
     eveTypesByCharacter,
     serverEventsByCharacter,
     quietHours,
-    routeRules
+    routeRules,
+    summary
   );
   const now = Date.now();
   if (skipIfUnchanged) {
@@ -177,7 +187,9 @@ export async function registerDeviceForWebPush(
       eveTypes: readonly string[];
       serverEvents: readonly string[];
       serverInputs: ServerEventRegistration['serverInputs'];
+      digestEvents?: readonly string[];
     }[];
+    digest?: { nextSlot: number };
     quietHours: QuietHoursPayload | null;
     routeRules?: RouteRules;
   };
@@ -193,6 +205,7 @@ export async function registerDeviceForWebPush(
         fcmToken,
         quietHours,
         ...(routeRules ? { routeRules } : {}),
+        ...(summary ? { digest: { nextSlot: summary.nextSlot } } : {}),
         characters: withAccessTokens.map((character) => ({
           ...character,
           projectionRows: soonestRows(
@@ -200,6 +213,9 @@ export async function registerDeviceForWebPush(
           ),
           eveTypes: eveTypesByCharacter.get(character.characterId) ?? NO_EVE_TYPES,
           ...(serverEventsByCharacter.get(character.characterId) ?? NO_SERVER_EVENTS),
+          ...(summary
+            ? { digestEvents: summary.eventsByCharacter.get(character.characterId) ?? [] }
+            : {}),
         })),
       },
       undefined
