@@ -15641,7 +15641,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "Log in a character to subtract what they own.",
       "janiceNeedsText": "Paste a list to open it in Janice",
       "copyBusy": "Another copy is still running",
       "copyNothing": "Nothing to copy",
@@ -15755,7 +15754,6 @@
         "rate-limited": "Too many Janice requests. Wait a minute and try again.",
         "popup-blocked": "Your browser blocked the new tab. Allow pop-ups for this site and try again."
       },
-      "pasteTitle": "Paste",
       "pasteLabel": "Items from inventory, multibuy or a fitting",
       "pastePlaceholder": "Press {{key}} to paste your items here",
       "pastePlaceholder_touch": "Press and hold here, then tap Paste",
@@ -15793,7 +15791,6 @@
       "minusOwnedFailed": "Couldn't read your assets, so nothing is subtracted.",
       "minusOwnedChip": "Minus owned · {{station}}",
       "minusOwnedGrantTitle": "Owned stock needs the Assets permission",
-      "recentPlaceholder": "Load a recent list",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} more · {{age}}",
       "clearRecent": "Clear recent lists",
@@ -16022,7 +16019,56 @@
       "copiedAmount": "Copied {{amount}}",
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "Copied to clipboard",
-      "clearEmpty": "Nothing to clear"
+      "clearEmpty": "Nothing to clear",
+      "pasteTitle": "Paste",
+      "load": {
+        "trigger": "Recent/Fittings",
+        "recent": "Recent appraisal",
+        "fittings": "Fittings",
+        "noRecent": "No recent appraisals.",
+        "group": "Load from"
+      },
+      "fittings": {
+        "hullsLabel": "Hulls",
+        "noneSaved": "You have no saved Fittings.",
+        "openLibrary": "Open Fittings",
+        "search": "Search saved Fittings",
+        "noMatches": "No Fitting matches.",
+        "deleted": "This Fitting was deleted. Remove it to appraise.",
+        "decrease": "One fewer {{name}}",
+        "count": "Hulls of {{name}}",
+        "increase": "One more {{name}}",
+        "remove": "Remove {{name}}",
+        "badCount": "Enter a whole number, 0 or more.",
+        "toBuy": "To buy",
+        "stale": "The selection or price basis changed. Appraise again.",
+        "readingAssets": "Reading your assets…",
+        "assetsFailed": "Couldn’t read your assets, so the missing items are unknown.",
+        "fullList": "Show the full list",
+        "nothing": "Nothing to buy",
+        "noPrice": "No price",
+        "partialAssets": "Assets not fully read for {{names}}.",
+        "copyHeld": "Appraise again first",
+        "edit": "Edit",
+        "hulls_one": "{{count}} hull",
+        "hulls_other": "{{count}} hulls",
+        "fits_one": "{{count}} Fitting",
+        "fits_other": "{{count}} Fittings",
+        "partial_one": "Partial estimate: {{count}} item type has no price.",
+        "partial_other": "Partial estimate: {{count}} item types have no price.",
+        "unresolved_one": "{{count}} requirement couldn’t be matched and isn’t in the list.",
+        "unresolved_other": "{{count}} requirements couldn’t be matched and aren’t in the list.",
+        "problem": {
+          "unreadable": "A selected Fitting can’t be read. Remove it to appraise.",
+          "tooMany": "Those counts are too large to add up.",
+          "loadFailed": "Couldn't load the item data for these Fittings."
+        },
+        "needsHull": "Pick at least one Fitting with a hull count above zero.",
+        "emptyHint": "Pick saved Fittings and hull counts, then appraise them to see what to buy.",
+        "grossTotals": "Full list, before owned stock",
+        "searchPlaceholder": "Search Fittings…",
+        "add": "Add {{name}}"
+      }
     },
     "priceHistory": {
       "chartLabel": "Daily price range, average, traded volume and order count for {{item}}",

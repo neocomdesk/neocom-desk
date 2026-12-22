@@ -12,7 +12,7 @@ import { groupTurnInPile } from '@/engine/market/turnInPile';
 import { traderPlace, turnInGroupMultibuy } from '@/features/campaigns/turnInContent';
 import type { TurnInOfferDetail } from '@/features/campaigns/useTurnIns';
 import { writeToClipboardLater } from '@/lib/clipboard';
-import { appraisalMultibuyText } from './appraisalMultibuyText';
+import { appraisalMultibuyText } from '@/engine/market/appraisalMultibuyText';
 import { appraisalSellListText } from './appraisalSellListText';
 import type { AppraisalController } from './useAppraisal';
 

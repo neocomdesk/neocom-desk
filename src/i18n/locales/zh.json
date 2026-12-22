@@ -14803,7 +14803,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "登录一个角色以减去其拥有的物品。",
       "janiceNeedsText": "粘贴一份清单以在 Janice 中打开",
       "copyBusy": "另一项复制仍在进行",
       "copyNothing": "没有可复制的内容",
@@ -14911,7 +14910,6 @@
         "rate-limited": "Janice 请求过多。请等待一分钟后重试。",
         "popup-blocked": "你的浏览器拦截了新标签页。请允许此网站的弹出窗口后重试。"
       },
-      "pasteTitle": "粘贴",
       "pasteLabel": "来自库存、批量购买或装配的物品",
       "pastePlaceholder": "按 {{key}} 在此粘贴物品",
       "pastePlaceholder_touch": "长按此处，然后点按“粘贴”",
@@ -14948,7 +14946,6 @@
       "minusOwnedFailed": "无法读取你的资产，因此不会减去任何内容。",
       "minusOwnedChip": "减去已拥有 · {{station}}",
       "minusOwnedGrantTitle": "已拥有库存需要“资产”权限",
-      "recentPlaceholder": "加载最近的清单",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} 及另外 {{count}} 项 · {{age}}",
       "clearRecent": "清除最近的清单",
@@ -15164,7 +15161,52 @@
       "copiedAmount": "已复制 {{amount}}",
       "totalFull": "{{full}} ISK（{{short}}）",
       "copiedToClipboard": "已复制到剪贴板",
-      "clearEmpty": "没有可清除的内容"
+      "clearEmpty": "没有可清除的内容",
+      "pasteTitle": "粘贴",
+      "load": {
+        "trigger": "最近/装配",
+        "recent": "最近估价",
+        "fittings": "装配",
+        "noRecent": "没有最近的估价。",
+        "group": "加载来源"
+      },
+      "fittings": {
+        "hullsLabel": "舰船数",
+        "noneSaved": "你没有已保存的装配。",
+        "openLibrary": "打开装配",
+        "search": "搜索已保存的装配",
+        "noMatches": "没有匹配的装配。",
+        "deleted": "该装配已被删除。移除后才能估价。",
+        "decrease": "{{name}} 减一",
+        "count": "{{name}} 的舰船数",
+        "increase": "{{name}} 加一",
+        "remove": "移除 {{name}}",
+        "badCount": "请输入 0 或以上的整数。",
+        "toBuy": "待购买",
+        "stale": "所选内容或价格依据已更改。请重新估价。",
+        "readingAssets": "正在读取你的资产…",
+        "assetsFailed": "无法读取你的资产，因此缺少哪些物品未知。",
+        "fullList": "显示完整清单",
+        "nothing": "没有需要购买的物品",
+        "noPrice": "无价格",
+        "partialAssets": "{{names}} 的资产未能完整读取。",
+        "copyHeld": "请先重新估价",
+        "edit": "编辑",
+        "hulls_other": "{{count}} 艘",
+        "fits_other": "{{count}} 个装配",
+        "partial_other": "部分估价：{{count}} 种物品没有价格。",
+        "unresolved_other": "有 {{count}} 项需求无法匹配，未列入清单。",
+        "problem": {
+          "unreadable": "有一个所选装配无法读取。移除后才能估价。",
+          "tooMany": "数量过大，无法相加。",
+          "loadFailed": "无法加载这些装配的物品数据。"
+        },
+        "needsHull": "请至少选择一个船体数量大于零的装配。",
+        "emptyHint": "选择已保存的装配和船体数量后进行估价，即可查看需要购买的物品。",
+        "grossTotals": "完整清单（未扣除库存）",
+        "searchPlaceholder": "搜索装配…",
+        "add": "添加 {{name}}"
+      }
     },
     "priceHistory": {
       "chartLabel": "{{item}} 的每日价格区间、均价、成交量和订单数",

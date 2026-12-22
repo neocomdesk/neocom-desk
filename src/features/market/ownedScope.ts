@@ -22,6 +22,7 @@ export interface OwnedLocations {
   lists: Awaited<ReturnType<typeof loadAllCharactersAssets>>['entries'][number]['assets'][];
   placeSystems: ReadonlyMap<number, number>;
   systems: readonly OwnedSystem[];
+  unavailable: readonly string[];
 }
 
 function hubSystemId(stationId: number): number | undefined {
@@ -35,7 +36,7 @@ async function describeSystem(id: number): Promise<OwnedSystem> {
 }
 
 export async function loadOwnedLocations(): Promise<OwnedLocations> {
-  const { entries } = await loadAllCharactersAssets();
+  const { entries, skipped } = await loadAllCharactersAssets();
   const lists = entries.map((entry) => entry.assets);
   const placeSystems = new Map<number, number>();
   await Promise.all(
@@ -52,7 +53,10 @@ export async function loadOwnedLocations(): Promise<OwnedLocations> {
     })
   );
   const systems = await Promise.all([...new Set(placeSystems.values())].map(describeSystem));
-  return { lists, placeSystems, systems };
+  const unavailable = [...skipped, ...entries.filter((entry) => entry.truncated)].map(
+    (character) => character.name
+  );
+  return { lists, placeSystems, systems, unavailable };
 }
 
 export function ownedSelection(

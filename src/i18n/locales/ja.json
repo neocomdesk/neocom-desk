@@ -14803,7 +14803,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "所有分を差し引くには、キャラクターでログインしてください。",
       "janiceNeedsText": "一覧を貼り付けると、Janiceで開けます",
       "copyBusy": "ほかのコピーが実行中です",
       "copyNothing": "コピーするものがありません",
@@ -14911,7 +14910,6 @@
         "rate-limited": "Janiceへのリクエストが多すぎます。1分待ってから、もう一度お試しください。",
         "popup-blocked": "ブラウザが新しいタブをブロックしました。このサイトのポップアップを許可して、もう一度お試しください。"
       },
-      "pasteTitle": "貼り付け",
       "pasteLabel": "インベントリ、マルチバイ、フィッティングからのアイテム",
       "pastePlaceholder": "{{key}}でここにアイテムを貼り付け",
       "pastePlaceholder_touch": "ここを長押しして「貼り付け」をタップ",
@@ -14948,7 +14946,6 @@
       "minusOwnedFailed": "アセットを読み取れなかったため、何も差し引かれません。",
       "minusOwnedChip": "所有分を差し引き · {{station}}",
       "minusOwnedGrantTitle": "所有在庫の取得には、アセットの権限が必要です",
-      "recentPlaceholder": "最近の一覧を読み込む",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}}ほか{{count}}件 · {{age}}",
       "clearRecent": "最近の一覧をクリア",
@@ -15164,7 +15161,52 @@
       "copiedAmount": "{{amount}}をコピーしました",
       "totalFull": "{{full}} ISK（{{short}}）",
       "copiedToClipboard": "クリップボードにコピーしました",
-      "clearEmpty": "クリアするものがありません"
+      "clearEmpty": "クリアするものがありません",
+      "pasteTitle": "貼り付け",
+      "load": {
+        "trigger": "最近/フィッティング",
+        "recent": "最近の鑑定",
+        "fittings": "フィッティング",
+        "noRecent": "最近の鑑定はありません。",
+        "group": "読み込み元"
+      },
+      "fittings": {
+        "hullsLabel": "艦数",
+        "noneSaved": "保存したフィッティングはありません。",
+        "openLibrary": "フィッティングを開く",
+        "search": "保存したフィッティングを検索",
+        "noMatches": "一致するフィッティングはありません。",
+        "deleted": "このフィッティングは削除されました。一覧から外すと鑑定できます。",
+        "decrease": "{{name}}を1減らす",
+        "count": "{{name}}の艦数",
+        "increase": "{{name}}を1増やす",
+        "remove": "{{name}}を外す",
+        "badCount": "0以上の整数を入力してください。",
+        "toBuy": "購入するもの",
+        "stale": "選択内容か価格の基準が変わりました。もう一度鑑定してください。",
+        "readingAssets": "アセットを読み込み中…",
+        "assetsFailed": "アセットを読み取れなかったため、不足分は分かりません。",
+        "fullList": "すべての一覧を表示",
+        "nothing": "購入するものはありません",
+        "noPrice": "価格なし",
+        "partialAssets": "{{names}}のアセットは一部しか読み込めていません。",
+        "copyHeld": "先にもう一度鑑定してください",
+        "edit": "編集",
+        "hulls_other": "{{count}}隻",
+        "fits_other": "フィッティング{{count}}件",
+        "partial_other": "一部の見積もりです: {{count}}種類に価格がありません。",
+        "unresolved_other": "{{count}}件の必要品が一致せず、一覧に含まれていません。",
+        "problem": {
+          "unreadable": "選択したフィッティングを読み取れません。削除すると鑑定できます。",
+          "tooMany": "数量が大きすぎて合計できません。",
+          "loadFailed": "これらのフィッティングのアイテムデータを読み込めませんでした。"
+        },
+        "needsHull": "船体数が1以上のフィッティングを少なくとも1つ選んでください。",
+        "emptyHint": "保存済みフィッティングと船体数を選んで鑑定すると、購入が必要なものが表示されます。",
+        "grossTotals": "全リスト（所有分を引く前）",
+        "searchPlaceholder": "フィッティングを検索…",
+        "add": "{{name}}を追加"
+      }
     },
     "priceHistory": {
       "chartLabel": "{{item}}の日次価格帯、平均、取引量、注文数",

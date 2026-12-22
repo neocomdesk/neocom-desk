@@ -15640,7 +15640,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "Melden Sie einen Charakter an, um dessen Besitz abzuziehen.",
       "janiceNeedsText": "Fügen Sie eine Liste ein, um sie in Janice zu öffnen",
       "copyBusy": "Ein anderer Kopiervorgang läuft noch",
       "copyNothing": "Nichts zu kopieren",
@@ -15754,7 +15753,6 @@
         "rate-limited": "Zu viele Janice-Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
         "popup-blocked": "Ihr Browser hat den neuen Tab blockiert. Erlauben Sie Pop-ups für diese Seite und versuchen Sie es erneut."
       },
-      "pasteTitle": "Einfügen",
       "pasteLabel": "Gegenstände aus Inventar, Multibuy oder einem Fitting",
       "pastePlaceholder": "{{key}} drücken, um Gegenstände hier einzufügen",
       "pastePlaceholder_touch": "Hier gedrückt halten, dann „Einfügen“ antippen",
@@ -15792,7 +15790,6 @@
       "minusOwnedFailed": "Ihre Assets konnten nicht gelesen werden, daher wird nichts abgezogen.",
       "minusOwnedChip": "Abzüglich Besitz · {{station}}",
       "minusOwnedGrantTitle": "Für vorhandenen Bestand ist die Assets-Berechtigung nötig",
-      "recentPlaceholder": "Eine zuletzt verwendete Liste laden",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} weitere · {{age}}",
       "clearRecent": "Zuletzt verwendete Listen löschen",
@@ -16021,7 +16018,56 @@
       "copiedAmount": "{{amount}} kopiert",
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "In die Zwischenablage kopiert",
-      "clearEmpty": "Nichts zu leeren"
+      "clearEmpty": "Nichts zu leeren",
+      "pasteTitle": "Einfügen",
+      "load": {
+        "trigger": "Zuletzt/Fittings",
+        "recent": "Letztes Appraisal",
+        "fittings": "Fittings",
+        "noRecent": "Keine letzten Appraisals.",
+        "group": "Laden aus"
+      },
+      "fittings": {
+        "hullsLabel": "Rümpfe",
+        "noneSaved": "Sie haben keine gespeicherten Fittings.",
+        "openLibrary": "Fittings öffnen",
+        "search": "Gespeicherte Fittings suchen",
+        "noMatches": "Kein passendes Fitting.",
+        "deleted": "Dieses Fitting wurde gelöscht. Entfernen Sie es, um zu bewerten.",
+        "decrease": "{{name}}: eins weniger",
+        "count": "Anzahl Rümpfe für {{name}}",
+        "increase": "{{name}}: eins mehr",
+        "remove": "{{name}} entfernen",
+        "badCount": "Geben Sie eine ganze Zahl ab 0 ein.",
+        "toBuy": "Zu kaufen",
+        "stale": "Auswahl oder Preisbasis wurde geändert. Bewerten Sie erneut.",
+        "readingAssets": "Ihre Assets werden gelesen…",
+        "assetsFailed": "Ihre Assets konnten nicht gelesen werden, daher sind die fehlenden Gegenstände unbekannt.",
+        "fullList": "Vollständige Liste anzeigen",
+        "nothing": "Nichts zu kaufen",
+        "noPrice": "Kein Preis",
+        "partialAssets": "Assets nicht vollständig gelesen für {{names}}.",
+        "copyHeld": "Zuerst erneut bewerten",
+        "edit": "Bearbeiten",
+        "hulls_one": "{{count}} Rumpf",
+        "hulls_other": "{{count}} Rümpfe",
+        "fits_one": "{{count}} Fitting",
+        "fits_other": "{{count}} Fittings",
+        "partial_one": "Teilschätzung: {{count}} Gegenstandstyp hat keinen Preis.",
+        "partial_other": "Teilschätzung: {{count}} Gegenstandstypen haben keinen Preis.",
+        "unresolved_one": "{{count}} Position konnte nicht zugeordnet werden und fehlt in der Liste.",
+        "unresolved_other": "{{count}} Positionen konnten nicht zugeordnet werden und fehlen in der Liste.",
+        "problem": {
+          "unreadable": "Ein ausgewähltes Fitting kann nicht gelesen werden. Entfernen Sie es, um zu bewerten.",
+          "tooMany": "Diese Anzahlen sind zu groß zum Addieren.",
+          "loadFailed": "Die Gegenstandsdaten für diese Fittings konnten nicht geladen werden."
+        },
+        "needsHull": "Wähle mindestens ein Fitting mit einer Rumpfanzahl über null.",
+        "emptyHint": "Wähle gespeicherte Fittings und Rumpfanzahlen und bewerte sie, um zu sehen, was du kaufen musst.",
+        "grossTotals": "Vollständige Liste, ohne Abzug des Besitzes",
+        "searchPlaceholder": "Fittings suchen…",
+        "add": "{{name}} hinzufügen"
+      }
     },
     "priceHistory": {
       "chartLabel": "Tägliche Preisspanne, Durchschnitt, gehandeltes Volumen und Auftragsanzahl für {{item}}",

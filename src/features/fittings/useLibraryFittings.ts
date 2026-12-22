@@ -19,6 +19,7 @@ import { decodeFittingShare } from '@/engine/fittings/fittingShare';
 import type { MyFittingRow } from '@/engine/fittings/myFittings';
 import type { CachedResult } from '@/esi/cache';
 import type { CharacterFitting } from '@/esi/endpoints';
+import { loadGroupNames } from '@/features/market/groupNames';
 import { loadTypes } from '@/sde/loadSde';
 import { loadInGameFittings } from './inGameFittings';
 import { activeShipItems, isCapsuleGroup } from '@/engine/fittings/activeShip';
@@ -46,34 +47,39 @@ export type SavedRow = Extract<LibraryRow, { source: 'saved' }>;
 
 const NO_HULLS: Map<string, string | null> = new Map();
 
-function useHullNames(records: readonly FittingRecord[] | undefined): Map<string, string | null> {
+function useHullNames(records: readonly FittingRecord[] | undefined) {
   const { t } = useTranslation();
   const load = useCallback(async () => {
     const types = await loadTypes();
     const next = new Map<string, string | null>();
+    const groupIds = new Map<string, number>();
     for (const record of records ?? []) {
       const decoded = await decodeFittingShare(record.code);
-      next.set(
-        record.id,
-        decoded.ok
-          ? typeNameOr(t, types[String(decoded.value.hullTypeId)]?.name, decoded.value.hullTypeId)
-          : null
-      );
+      const type = decoded.ok ? types[String(decoded.value.hullTypeId)] : undefined;
+      next.set(record.id, decoded.ok ? typeNameOr(t, type?.name, decoded.value.hullTypeId) : null);
+      if (type) groupIds.set(record.id, type.groupID);
     }
-    return next;
+    const groupNames = await loadGroupNames([...groupIds.values()]).catch(
+      () => new Map<number, string>()
+    );
+    const classes = new Map(
+      [...groupIds].map(([id, groupId]) => [id, groupNames.get(groupId) ?? null])
+    );
+    return { names: next, classes };
   }, [records, t]);
-  return useKeyedLoad(records ? 'hulls' : null, load).data ?? NO_HULLS;
+  return useKeyedLoad(records ? 'hulls' : null, load).data;
 }
 
 export function useSavedFittings(characterId: number | null) {
   const records = useSavedFittingRecords(characterId);
-  const hulls = useHullNames(records);
-  return { records, hulls };
+  const loaded = useHullNames(records);
+  return { records, hulls: loaded?.names ?? NO_HULLS, classes: loaded?.classes ?? NO_HULLS };
 }
 
 export function savedRows(
   records: readonly FittingRecord[] | undefined,
-  hulls: ReadonlyMap<string, string | null>
+  hulls: ReadonlyMap<string, string | null>,
+  classes?: ReadonlyMap<string, string | null>
 ): SavedRow[] {
   return (records ?? [])
     .filter((record) => hulls.has(record.id))
@@ -81,6 +87,7 @@ export function savedRows(
       id: record.id,
       name: record.name,
       hull: hulls.get(record.id) ?? null,
+      shipClass: classes?.get(record.id) ?? null,
       source: 'saved' as const,
       record,
     }));

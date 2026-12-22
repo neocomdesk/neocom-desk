@@ -14803,7 +14803,6 @@
       }
     },
     "appraisal": {
-      "minusOwnedNeedsCharacter": "캐릭터로 로그인하면 보유 수량을 뺄 수 있어요.",
       "janiceNeedsText": "목록을 붙여넣으면 Janice에서 열 수 있어요",
       "copyBusy": "다른 복사가 아직 진행 중이에요",
       "copyNothing": "복사할 항목이 없어요",
@@ -14911,7 +14910,6 @@
         "rate-limited": "Janice 요청이 너무 많아요. 1분 기다렸다가 다시 시도하세요.",
         "popup-blocked": "브라우저가 새 탭을 차단했어요. 이 사이트의 팝업을 허용하고 다시 시도하세요."
       },
-      "pasteTitle": "붙여넣기",
       "pasteLabel": "인벤토리, 멀티바이 또는 피팅의 아이템",
       "pastePlaceholder": "{{key}}를 눌러 여기에 아이템 붙여넣기",
       "pastePlaceholder_touch": "여기를 길게 누른 다음 붙여넣기를 탭하세요",
@@ -14948,7 +14946,6 @@
       "minusOwnedFailed": "자산을 읽지 못해서 아무것도 빼지 않았어요.",
       "minusOwnedChip": "보유분 제외 · {{station}}",
       "minusOwnedGrantTitle": "보유 재고에는 자산 권한이 필요해요",
-      "recentPlaceholder": "최근 목록 불러오기",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} 외 {{count}}개 · {{age}}",
       "clearRecent": "최근 목록 지우기",
@@ -15164,7 +15161,52 @@
       "copiedAmount": "{{amount}} 복사됨",
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "클립보드에 복사됨",
-      "clearEmpty": "지울 항목이 없어요"
+      "clearEmpty": "지울 항목이 없어요",
+      "pasteTitle": "붙여넣기",
+      "load": {
+        "trigger": "최근/피팅",
+        "recent": "최근 감정",
+        "fittings": "피팅",
+        "noRecent": "최근 감정이 없습니다.",
+        "group": "불러올 위치"
+      },
+      "fittings": {
+        "hullsLabel": "함선 수",
+        "noneSaved": "저장한 피팅이 없어요.",
+        "openLibrary": "피팅 열기",
+        "search": "저장한 피팅 검색",
+        "noMatches": "일치하는 피팅이 없어요.",
+        "deleted": "이 피팅은 삭제됐어요. 제거해야 감정할 수 있어요.",
+        "decrease": "{{name}} 하나 줄이기",
+        "count": "{{name}} 함선 수",
+        "increase": "{{name}} 하나 늘리기",
+        "remove": "{{name}} 제거",
+        "badCount": "0 이상의 정수를 입력하세요.",
+        "toBuy": "구매할 것",
+        "stale": "선택 항목이나 가격 기준이 바뀌었어요. 다시 감정하세요.",
+        "readingAssets": "자산을 읽는 중…",
+        "assetsFailed": "자산을 읽지 못해서 부족한 아이템을 알 수 없어요.",
+        "fullList": "전체 목록 보기",
+        "nothing": "살 것이 없어요",
+        "noPrice": "가격 없음",
+        "partialAssets": "{{names}}의 자산을 전부 읽지 못했어요.",
+        "copyHeld": "먼저 다시 감정하세요",
+        "edit": "수정",
+        "hulls_other": "함선 {{count}}척",
+        "fits_other": "피팅 {{count}}개",
+        "partial_other": "일부 견적: 아이템 종류 {{count}}개에 가격이 없어요.",
+        "unresolved_other": "필요 항목 {{count}}개가 일치하지 않아 목록에 없어요.",
+        "problem": {
+          "unreadable": "선택한 피팅을 읽을 수 없어요. 제거해야 감정할 수 있어요.",
+          "tooMany": "수량이 너무 커서 합칠 수 없어요.",
+          "loadFailed": "이 피팅의 아이템 데이터를 불러오지 못했습니다."
+        },
+        "needsHull": "선체 수가 1 이상인 피팅을 하나 이상 선택하세요.",
+        "emptyHint": "저장한 피팅과 선체 수를 선택한 뒤 감정하면 구매할 항목이 표시됩니다.",
+        "grossTotals": "전체 목록 (보유분 차감 전)",
+        "searchPlaceholder": "피팅 검색…",
+        "add": "{{name}} 추가"
+      }
     },
     "priceHistory": {
       "chartLabel": "{{item}}의 일일 가격 범위, 평균, 거래량, 주문 수",

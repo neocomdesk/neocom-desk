@@ -42,8 +42,9 @@ interface AppraisalResultActionsProps {
   >;
   share: Pick<Share, 'share' | 'handleShare' | 'shareItemCount'>;
   copy: Pick<CopyLists, 'copied' | 'pending' | 'copyLists' | 'handleCopy'>;
-  janice: Pick<Janice, 'handleOpenInJanice'> & { canOpen: boolean };
+  janice: Pick<Janice, 'handleOpenInJanice'> & { canOpen: boolean; heldReason?: string };
   characterId: number | null;
+  multibuyHeld?: string;
   rowCount: number;
   tableRows: readonly OwnedRow[];
 }
@@ -56,8 +57,9 @@ export function AppraisalResultActions({
   columns: { availableColumns, visibleColumns, optionalColumnsById, toggleColumn, tableExport },
   share: { share, handleShare, shareItemCount },
   copy: { copied, pending, copyLists, handleCopy },
-  janice: { handleOpenInJanice, canOpen },
+  janice: { handleOpenInJanice, canOpen, heldReason },
   characterId,
+  multibuyHeld,
   rowCount,
   tableRows,
 }: AppraisalResultActionsProps) {
@@ -175,6 +177,10 @@ export function AppraisalResultActions({
                 )}
               </MenuSubContent>
             </MenuSub>
+          ) : list === 'multibuy' && multibuyHeld !== undefined ? (
+            <DisabledMenuItem key={list} reason={multibuyHeld}>
+              {t(`market.appraisal.copyList.${list}`)}
+            </DisabledMenuItem>
           ) : copyLists[list].count === 0 || pending !== null ? (
             <DisabledMenuItem
               key={list}
@@ -202,7 +208,7 @@ export function AppraisalResultActions({
             </span>
           </MenuItem>
         ) : (
-          <DisabledMenuItem reason={t('market.appraisal.janiceNeedsText')}>
+          <DisabledMenuItem reason={heldReason ?? t('market.appraisal.janiceNeedsText')}>
             {t('market.appraisal.openInJanice')}
             <ExternalMark />
           </DisabledMenuItem>
