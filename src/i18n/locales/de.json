@@ -11885,6 +11885,7 @@
     "pickMark": "Ihre Auswahl Nummer {{rank}}",
     "unlockedMark": "Freigeschaltet durch Hinzufügen eines Planeten {{aType}}",
     "unlockedMarkMany": "Freigeschaltet durch Hinzufügen der Planeten {{types}}",
+    "madeMark": "Wird bereits auf {{colonies}} hergestellt",
     "tracedMark": "Verfolgt",
     "announceTrace": "{{name}} wird verfolgt. Benötigt {{planets}}. Die Kette steht ausgeschrieben in den Details.",
     "announceTraceCleared": "Verfolgung gelöscht.",

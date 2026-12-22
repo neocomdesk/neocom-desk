@@ -29,6 +29,7 @@ import { tabChevronClassName } from '@/components/ui/tabStyles';
 import { useScrollEdges } from '@/components/ui/useScrollEdges';
 import { PlanetImage } from '../PlanetImage';
 import { ChainTileFigure } from './ChainTileFigure';
+import { MadeMark } from './MadeMark';
 import {
   comparisonSentence,
   figureSentence,
@@ -64,6 +65,7 @@ export interface MapBoardProps {
   pickRanks: ReadonlyMap<number, number>;
   pickPlanets: ReadonlyMap<PlanetType, number[]>;
   colonyNames: ReadonlyMap<PlanetType, string[]>;
+  madeOn: ReadonlyMap<number, string[]>;
   figureOf: (typeId: number) => ProductFigure;
   onPlanet: (type: PlanetType) => void;
   onPreview: (type: PlanetType | null) => void;
@@ -468,6 +470,7 @@ export function MapBoard(props: MapBoardProps) {
                   const goal = trace?.product === product.typeId;
                   const onPath = inTrace(product.typeId);
                   const glyph = verdictGlyph(figure);
+                  const madeOn = props.madeOn.get(product.typeId) ?? [];
                   const tip = [
                     product.tier === 0
                       ? t('piMap.rawYields', {
@@ -482,6 +485,9 @@ export function MapBoard(props: MapBoardProps) {
                         : figure.chain
                           ? t('piMap.chainTip', { context: touchCtx })
                           : null,
+                    madeOn.length > 0
+                      ? t('piMap.detail.makingIt', { colonies: madeOn.join(', ') })
+                      : null,
                   ]
                     .filter(Boolean)
                     .map((line) => `• ${line}`)
@@ -505,12 +511,13 @@ export function MapBoard(props: MapBoardProps) {
                             rank,
                             unlockedBy,
                             traced: goal,
+                            madeOn,
                           })}
                           onFocus={() => setFocusKey(key)}
                           onKeyDown={(e) => clickOnSpace(e) || move(key, e)}
                           onClick={onPlanLinkClick(() => props.onProduct(product.typeId))}
                           className={cx(
-                            'grid min-h-9 w-full md:min-h-[2.125rem] touch:min-h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-xs border py-0.5 pr-[0.3125rem] pl-[0.1875rem] text-left text-xs',
+                            'relative grid min-h-9 w-full md:min-h-[2.125rem] touch:min-h-9 grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-1.5 rounded-xs border py-0.5 pr-[0.3125rem] pl-[0.1875rem] text-left text-xs',
                             interactiveClassName,
                             focusRingClassName,
                             goal
@@ -520,6 +527,7 @@ export function MapBoard(props: MapBoardProps) {
                                 : onPath
                                   ? 'border-accent-dim bg-accent/12'
                                   : 'border-line bg-panel-2 [@media(hover:hover)]:hover:border-line-bright',
+                            madeOn.length > 0 && chainIsk !== null && 'pr-4',
                             dimOthers && trace !== null && !onPath && !isNew && 'opacity-40'
                           )}
                         >
@@ -559,6 +567,9 @@ export function MapBoard(props: MapBoardProps) {
                             <ChainTileFigure iskPerDay={chainIsk} stacked />
                           ) : (
                             <span aria-hidden="true" />
+                          )}
+                          {madeOn.length > 0 && (
+                            <MadeMark className="absolute right-0 bottom-0 leading-none" />
                           )}
                         </Link>
                       </Tooltip>
