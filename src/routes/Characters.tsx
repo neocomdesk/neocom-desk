@@ -309,9 +309,9 @@ export function Characters() {
         timeZone,
         shownGroups,
         onMoveToGroup,
-        achievements
+        achievements,
+        now
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       t,
       spExtractionThreshold,
