@@ -31,9 +31,9 @@ test.describe('All sections on touch', () => {
     await expect(marketTab(page, 'Hauling')).toBeInViewport({ ratio: 0.99 });
     await expect(page.getByRole('tabpanel')).toBeVisible();
 
-    await choose(page, 'Open');
+    await choose(page, 'Orders');
     await expect(page).toHaveURL(/\/market\/orders/);
-    await expect(marketTab(page, 'Open')).toBeInViewport({ ratio: 0.99 });
+    await expect(marketTab(page, 'Orders')).toBeInViewport({ ratio: 0.99 });
 
     await page.goBack();
     await expect(marketTab(page, 'Hauling')).toBeInViewport({ ratio: 0.99 });
