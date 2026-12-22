@@ -638,7 +638,9 @@ export function CourierResults({
               ? 'contractSearch.pickupJumpsFromTooltip'
               : currentSystem.source === 'picked'
                 ? 'contractSearch.pickupJumpsPickedTooltip'
-                : 'contractSearch.pickupJumpsTooltip'
+                : currentSystem.source === 'default'
+                  ? 'contractSearch.pickupJumpsDefaultTooltip'
+                  : 'contractSearch.pickupJumpsTooltip'
         ),
         width: '11ch',
         align: 'right',

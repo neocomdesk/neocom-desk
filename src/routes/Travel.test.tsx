@@ -55,7 +55,7 @@ describe('Travel › Route Safety', () => {
       expect(await screen.findByRole('combobox', { name: /^destination/i })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /^add stop/i })).toBeNull();
       expect(
-        screen.getByRole('heading', { name: 'Pick where the route starts and ends' })
+        screen.getByRole('heading', { name: 'Pick where the route ends' })
       ).toBeInTheDocument();
     });
 

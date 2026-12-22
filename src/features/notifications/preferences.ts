@@ -1,6 +1,7 @@
 import { setSyncedSetting, scheduleSync } from '@/sync';
 import { quietHoursPayload } from './quietTime';
 import { scheduleProjectionRebuild } from './projectionRebuildScheduler';
+import { activeDigest } from './dailyDigestPrefs';
 import {
   isEventEnabledFor,
   toggleEventChannel,
@@ -158,6 +159,7 @@ function projectionInputs(value: NotificationPreferencesValue): string {
     isBrowserChannelEnabled(value),
     characters,
     quietHoursPayload(value),
+    activeDigest(value),
     [...mutedSharedPopCorporations(value)].sort((a, b) => a - b),
     [...(value.pathsOff ?? [])].sort(),
   ]);

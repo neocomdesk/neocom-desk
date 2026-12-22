@@ -15684,6 +15684,16 @@
         "title": "Alerte de test",
         "body": "Les alertes application fermée parviennent à cet appareil."
       }
+    },
+    "dailyDigest": {
+      "title": "Résumé de production",
+      "allSnoozed": "Tous les éléments terminés sont mis en veille.",
+      "jobs_one": "{{count}} travail terminé",
+      "jobs_many": "{{count}} travaux terminés",
+      "jobs_other": "{{count}} travaux terminés",
+      "planets_one": "Extraction terminée sur {{count}} planète",
+      "planets_many": "Extraction terminée sur {{count}} planètes",
+      "planets_other": "Extraction terminée sur {{count}} planètes"
     }
   },
   "pwa": {
@@ -18544,7 +18554,21 @@
         "coverageEnded": "La couverture a pris fin {{time}}. Vérifiez que chaque personnage est connecté, puis ouvrez l’application.",
         "onThisDevice": "Sur cet appareil"
       },
-      "closedAppLegend": "Peut arriver application fermée."
+      "closedAppLegend": "Peut arriver application fermée.",
+      "dailyDigest": {
+        "label": "Résumé quotidien",
+        "hint": "Une notification par jour pour les travaux et cycles d’extraction terminés.",
+        "sendAt": "Envoyer à",
+        "localTime": "Heure locale",
+        "events": {
+          "industryJobComplete": "Travaux industriels terminés",
+          "planetaryExtractionDone": "Cycles d’extraction planétaire terminés"
+        },
+        "next": "Prochain résumé : {{time}}",
+        "warnings": "Les alertes anticipées arrivent toujours séparément.",
+        "scope": "Ne modifie que l’envoi des événements déjà activés sur cet appareil.",
+        "needsTimed": "Activez d’abord « Fermée : événements à heure connue »."
+      }
     },
     "dataTitle": "Données",
     "dataHint": "Videz les données EVE en cache si une page semble périmée. Les pages les rechargent depuis EVE, ce qui demande une connexion.",
@@ -19771,6 +19795,7 @@
     "pickupJumpsColumn": "Jusqu’au retrait",
     "pickupJumpsTooltip": "Sauts depuis votre position en jeu jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
     "pickupJumpsPickedTooltip": "Sauts depuis le Système actuel que vous avez choisi jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
+    "pickupJumpsDefaultTooltip": "Sauts depuis le système de départ par défaut jusqu’au lieu de retrait de la cargaison, selon la préférence d’itinéraire et vos systèmes évités.",
     "pickupJumpsFromTooltip": "Sauts depuis votre système de départ jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
     "pickupJumpsNoOriginTooltip": "Nous ne savons pas où vous êtes. Définissez le Système de départ pour compter les sauts jusqu’à chaque retrait.",
     "pickupJumpsUnavailableHint": "Aucun itinéraire par portes stellaires du système de départ à ce retrait.",
@@ -19974,6 +19999,7 @@
     "from": "Depuis : {{system}}",
     "fromUnknown": "Depuis : définissez votre système",
     "pickedSuffix": "(défini par vous)",
+    "defaultSuffix": "(par défaut)",
     "changeSystem": "Changer le système actuel — {{current}}",
     "gameHint": "Issu du jeu. Choisissez un autre système si cela n’est plus à jour.",
     "pickedHint": "Défini par vous. Se réinitialise quand le jeu signale que vous avez bougé.",
@@ -19981,6 +20007,7 @@
     "visitorHint": "Votre système de départ. Connectez-vous pour utiliser la position de votre pilote à la place.",
     "searchPlaceholder": "Rechercher des systèmes solaires…",
     "useGameLocation": "Utiliser la position en jeu",
+    "useDefault": "Utiliser le départ par défaut",
     "noOrigin": "Définissez votre système actuel pour filtrer par distance.",
     "graphUnavailable": "Les distances sont indisponibles hors ligne. Affichage de toutes les distances.",
     "distanceUnavailable": "Distance indisponible. Impossible de charger la carte des portes stellaires."
@@ -20646,6 +20673,7 @@
         "hereUnset": "Définir votre système",
         "hereChange": "Changer votre système, actuellement {{system}}",
         "hereSetByYou": "défini par vous",
+        "hereDefault": "par défaut",
         "hereHint": "Le dernier système signalé par le jeu pour vous, qui peut être en retard pendant vos déplacements. Les pilotes sont groupés selon l'endroit où ils ont détruit ; choisissez un autre système pour le changer.",
         "notFoundNames_one": "{{count}} nom introuvable : {{names}}. Vérifiez l'orthographe — les noms doivent correspondre exactement.",
         "notFoundNames_many": "{{count}} noms introuvables : {{names}}. Vérifiez l'orthographe — les noms doivent correspondre exactement.",
@@ -21078,6 +21106,7 @@
     "pickSystem": "Choisir un système",
     "currentSystem": "{{system}} (système actuel)",
     "pickedSystem": "{{system}} (défini par vous)",
+    "defaultSystem": "{{system}} (par défaut)",
     "changeFrom": "Changer le système de départ — {{current}}",
     "stops": {
       "title": "Étapes",
@@ -21176,7 +21205,9 @@
       "pickDestination": "Ajoutez une étape pour y aller par le trou de ver épinglé."
     },
     "pickTitle": "Choisissez où l'itinéraire commence et finit",
+    "pickDestinationTitle": "Choisissez où finit l’itinéraire",
     "pickHint": "Chaque système de l'itinéraire est listé avec sa sécurité, sa région, ainsi que ses sauts et destructions de la dernière heure.",
+    "pickDestinationHint": "Ajoutez une destination pour voir l’itinéraire depuis votre départ.",
     "options": {
       "label": "Préférence d'itinéraire",
       "sameRoute": "Même itinéraire que {{preference}}"

@@ -1,12 +1,10 @@
-import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 
 const GHOST_ROWS = [11, 8, 13, 9, 12, 7];
 
-export function RouteSkeleton({ hint }: { hint: string }) {
-  const { t } = useTranslation();
+export function RouteSkeleton({ title, hint }: { title: string; hint: string }) {
   return (
-    <Panel title={t('travel.pickTitle')}>
+    <Panel title={title}>
       <p className="mb-3 text-sm text-text-dim">{hint}</p>
       <ol aria-hidden="true" className="flex flex-col opacity-60">
         {GHOST_ROWS.map((width, index) => (

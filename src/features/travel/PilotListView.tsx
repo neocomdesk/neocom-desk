@@ -540,12 +540,17 @@ function HereControl({ here }: { here: HereSpace }) {
   const { t } = useTranslation();
   const { current, space } = here;
   const name = useSystemName(current.systemId);
-  const source = current.source === 'picked' ? t('travel.pilot.list.hereSetByYou') : null;
+  const source =
+    current.source === 'picked'
+      ? t('travel.pilot.list.hereSetByYou')
+      : current.source === 'default'
+        ? t('travel.pilot.list.hereDefault')
+        : null;
   return (
     <div className="flex flex-wrap items-center gap-2 text-xs text-text-dim">
       <span>
         {t(
-          current.source === 'picked'
+          current.source === 'picked' || current.visitor
             ? 'travel.pilot.list.hereLabelPicked'
             : 'travel.pilot.list.hereLabel'
         )}
@@ -570,10 +575,14 @@ function HereControl({ here }: { here: HereSpace }) {
             </>
           )
         }
-        hint={t('travel.pilot.list.hereHint')}
+        hint={t(current.visitor ? 'jumpRange.visitorHint' : 'travel.pilot.list.hereHint')}
         footer={(close) =>
           current.source === 'picked' && (
-            <UseGameLocationButton onReset={current.clearPick} close={close} />
+            <UseGameLocationButton
+              onReset={current.clearPick}
+              close={close}
+              label={current.visitor ? t('jumpRange.useDefault') : undefined}
+            />
           )
         }
       />

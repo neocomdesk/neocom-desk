@@ -51,8 +51,10 @@ export function parseSnoozeMap(raw: unknown): SnoozeMap | null {
   );
 }
 
+export const SNOOZE_SETTING_KEY = 'notifications.snoozedGroups';
+
 export const useSnoozeStore = createLocalSetting<SnoozeMap>({
-  key: 'notifications.snoozedGroups',
+  key: SNOOZE_SETTING_KEY,
   defaultValue: {},
   parse: parseSnoozeMap,
 });

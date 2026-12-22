@@ -263,7 +263,9 @@ export function OrderBookScopeBar({
             {scope.jumpsAway !== null && originName !== null && (
               <span className="whitespace-nowrap text-text-dim">
                 <JumpsLink systemId={scope.systemId}>
-                  {t('market.scope.jumpsAway', { count: scope.jumpsAway, system: originName })}
+                  {scope.jumpsAway === 0 && currentSystem.source === 'default'
+                    ? t('market.scope.inSystem', { system: originName })
+                    : t('market.scope.jumpsAway', { count: scope.jumpsAway, system: originName })}
                 </JumpsLink>
               </span>
             )}
