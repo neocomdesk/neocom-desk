@@ -26,6 +26,6 @@ describe('NeedsLoginAction', () => {
     const button = screen.getByRole('button', { name: 'Log in again as Ada Vance' });
     expect(button).toHaveTextContent('Log in again');
     await userEvent.click(button);
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: 7 });
+    expect(beginEveLogin).toHaveBeenCalledWith({ source: 'login_notice', characterId: 7 });
   });
 });

@@ -47,7 +47,11 @@ export function CorpGrantPrompt() {
 
   const grant = async () => {
     await remember();
-    await beginEveLogin({ characterId: activeCharacterId, groups: ['corp'] });
+    await beginEveLogin({
+      source: 'permission_prompt',
+      characterId: activeCharacterId,
+      groups: ['corp'],
+    });
   };
 
   return (

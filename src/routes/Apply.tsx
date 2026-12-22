@@ -22,7 +22,7 @@ export function Apply() {
         onSignIn={(reviewId) => {
           if (corporationId !== null) void beginVettingLogin(corporationId, reviewId);
         }}
-        onOpenApp={characters === 0 ? () => void beginAddCharacterLogin() : undefined}
+        onOpenApp={characters === 0 ? () => void beginAddCharacterLogin('shared_page') : undefined}
       />
     </VettingPublicFrame>
   );

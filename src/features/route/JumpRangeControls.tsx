@@ -82,8 +82,12 @@ export function CurrentSystemPicker({ current }: CurrentSystemPickerProps) {
       triggerLabel={
         <>
           {label}
-          {current.source === 'picked' && (
-            <span className="text-text-dim">{t('jumpRange.pickedSuffix')}</span>
+          {(current.source === 'picked' || current.source === 'default') && (
+            <span className="text-text-dim">
+              {t(
+                current.source === 'picked' ? 'jumpRange.pickedSuffix' : 'jumpRange.defaultSuffix'
+              )}
+            </span>
           )}
         </>
       }
@@ -97,8 +101,13 @@ export function CurrentSystemPicker({ current }: CurrentSystemPickerProps) {
               : t('jumpRange.noGameHint')
       }
       footer={(close) =>
-        current.source === 'picked' &&
-        !current.visitor && <UseGameLocationButton onReset={current.clearPick} close={close} />
+        current.source === 'picked' && (
+          <UseGameLocationButton
+            onReset={current.clearPick}
+            close={close}
+            label={current.visitor ? t('jumpRange.useDefault') : undefined}
+          />
+        )
       }
     />
   );

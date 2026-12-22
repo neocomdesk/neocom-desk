@@ -1076,6 +1076,17 @@ describe('grace period past the freshness window', () => {
     expect(result.cached?.fromCache).toBe(false);
   });
 
+  it('waits past the short grace period when the caller asks for a long one', async () => {
+    await seedStaleRow('two-days-old');
+    const { fetchLive, settle } = deferredFetch('fresh');
+
+    const pending = loadWithCacheStatus<string>(CHAR_ID, KEY, fetchLive, { longGrace: true });
+    await expireGrace();
+    settle(true);
+
+    expect((await pending).cached?.data).toBe('fresh');
+  });
+
   it('writes the late result and signals, so a mounted view can silently re-read it', async () => {
     await seedStaleRow('two-days-old');
     const { fetchLive, settle } = deferredFetch('fresh');

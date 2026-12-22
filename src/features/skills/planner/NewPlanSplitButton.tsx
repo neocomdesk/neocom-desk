@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { Suspense, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -52,6 +53,7 @@ export function NewPlanSplitButton({
   );
   const copyingFromCommunity = useRef(false);
   const queueEmptyId = useId();
+  const visitor = activeCharacterId === VISITOR_OWNER_ID;
 
   function syncAfterEdit() {
     if (isSyncConfigured()) scheduleSync(activeCharacterId, { collections: ['plans'] });
@@ -112,44 +114,46 @@ export function NewPlanSplitButton({
         <Button variant="primary" size="sm" onClick={() => void handleCreate()}>
           {t('plans.create')}
         </Button>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <IconButton
-              size="sm"
-              icon={<Icon.Expanded size={Icon.ICON_SIZE.sm} />}
-              label={t('plans.newPlanOptions')}
-            />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onCloseAutoFocus={newPlanMenu.onCloseAutoFocus}>
-            <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCertifiedOpen(true))}>
-              {t('plans.fromCertifiedItem')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCommunityOpen(true))}>
-              {t('plans.fromCommunityItem')}
-            </DropdownMenuItem>
-            {onOptimizeQueue && (
-              <DropdownMenuItem
-                aria-label={t('plans.fromQueueOptimizedItem')}
-                aria-disabled={queueEmpty || undefined}
-                onSelect={(event) => {
-                  if (queueEmpty) event.preventDefault();
-                  else newPlanMenu.run(onOptimizeQueue);
-                }}
-                aria-describedby={queueEmpty ? queueEmptyId : undefined}
-                className={queueEmpty ? 'flex-col items-start opacity-50' : undefined}
-              >
-                <span className="block">{t('plans.fromQueueOptimizedItem')}</span>
-                {queueEmpty && (
-                  <span id={queueEmptyId} className="block text-[0.6875rem] text-text-dim">
-                    {t('plans.optimizeQueueEmptyTip')}
-                  </span>
-                )}
+        {!visitor && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton
+                size="sm"
+                icon={<Icon.Expanded size={Icon.ICON_SIZE.sm} />}
+                label={t('plans.newPlanOptions')}
+              />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" onCloseAutoFocus={newPlanMenu.onCloseAutoFocus}>
+              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCertifiedOpen(true))}>
+                {t('plans.fromCertifiedItem')}
               </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
+              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCommunityOpen(true))}>
+                {t('plans.fromCommunityItem')}
+              </DropdownMenuItem>
+              {onOptimizeQueue && (
+                <DropdownMenuItem
+                  aria-label={t('plans.fromQueueOptimizedItem')}
+                  aria-disabled={queueEmpty || undefined}
+                  onSelect={(event) => {
+                    if (queueEmpty) event.preventDefault();
+                    else newPlanMenu.run(onOptimizeQueue);
+                  }}
+                  aria-describedby={queueEmpty ? queueEmptyId : undefined}
+                  className={queueEmpty ? 'flex-col items-start opacity-50' : undefined}
+                >
+                  <span className="block">{t('plans.fromQueueOptimizedItem')}</span>
+                  {queueEmpty && (
+                    <span id={queueEmptyId} className="block text-[0.6875rem] text-text-dim">
+                      {t('plans.optimizeQueueEmptyTip')}
+                    </span>
+                  )}
+                </DropdownMenuItem>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
-      {certifiedOpen && (
+      {!visitor && certifiedOpen && (
         <CertifiedPlanDialog
           characterId={activeCharacterId}
           onPick={(plan, skillNameFor, trained) =>
@@ -158,7 +162,7 @@ export function NewPlanSplitButton({
           onClose={() => setCertifiedOpen(false)}
         />
       )}
-      {communityOpen && (
+      {!visitor && communityOpen && (
         <Suspense fallback={null}>
           <CommunityPlansDialog
             characterId={activeCharacterId}

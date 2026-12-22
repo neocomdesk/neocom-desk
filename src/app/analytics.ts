@@ -96,11 +96,14 @@ export function pageLocationFor(location: Pick<Location, 'origin'>, pagePath: st
   return location.origin + pagePath;
 }
 
-async function withAnalytics(send: (posthog: PostHog) => void | Promise<void>): Promise<void> {
+async function withAnalytics(
+  send: (posthog: PostHog) => void | Promise<void>,
+  leavingPage = false
+): Promise<void> {
   if (!isAnalyticsConfigured()) return;
   await useAnalyticsEnabled.getState().hydrate();
   if (!useAnalyticsEnabled.getState().value) return;
-  await whenPageIdle();
+  if (!leavingPage) await whenPageIdle();
   if (!useAnalyticsEnabled.getState().value) return;
   try {
     const posthog = await getAnalyticsInstance();
@@ -161,9 +164,14 @@ export function trackFeature<Name extends FeatureEventName>(
   properties: FeatureEvents[Name]
 ): Promise<void> {
   const page = currentPagePath;
+  const leavingPage = name === 'login_started' || name === 'login_returned';
   return withAnalytics((posthog) => {
-    posthog.capture(name, { page, ...properties });
-  });
+    posthog.capture(
+      name,
+      { page, ...properties },
+      ...(leavingPage ? [{ send_instantly: true, transport: 'sendBeacon' as const }] : [])
+    );
+  }, leavingPage);
 }
 
 setUsageSink((name, properties) => void trackFeature(name, properties));

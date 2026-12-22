@@ -141,7 +141,8 @@ export function buildColumns(
   timeZone: 'UTC' | undefined,
   groups: readonly CharacterGroup[],
   onMoveToGroup: (characterId: number, groupId: string | null) => void,
-  achievements: AchievementLookup
+  achievements: AchievementLookup,
+  now: number
 ): Record<CharacterColumnId, DataTableColumn<CharacterRow>> {
   const corpPermissionsLink = (row: CharacterRow, label: string) => (
     <GrantMissingLink groups={['corp']} asCharacter={row.character.characterId}>
@@ -326,7 +327,7 @@ export function buildColumns(
             content={formatTimestamp(new Date(row.queue.trainingFinishMs), timeZone)}
             className={tone}
           >
-            {formatCountdown((row.queue.trainingFinishMs - Date.now()) / 1000)}
+            {formatCountdown((row.queue.trainingFinishMs - now) / 1000)}
           </HintText>
         );
       },
@@ -345,7 +346,7 @@ export function buildColumns(
         const attention = row.attention?.piAttention;
         if (attention === undefined) return '—';
         const expiryMs = row.attention?.piSoonestExpiryMs;
-        if (expiryMs != null && isPiExpired(expiryMs, Date.now())) {
+        if (expiryMs != null && isPiExpired(expiryMs, now)) {
           const stoppedTone = STAT_CHIP_TONE_TEXT_CLASS[PI_ATTENTION_TONE.idle];
           return (
             <HintText
@@ -360,7 +361,7 @@ export function buildColumns(
         if (expiryMs == null) {
           return <span className={tone}>{t(`pi.attention.${attention}`)}</span>;
         }
-        const label = formatDuration((expiryMs - Date.now()) / 1000);
+        const label = formatDuration((expiryMs - now) / 1000);
         return (
           <HintText content={formatTimestamp(new Date(expiryMs), timeZone)} className={tone}>
             {t(`pi.attention.${attention}`)} · {label}

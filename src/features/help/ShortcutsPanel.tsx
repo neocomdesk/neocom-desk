@@ -22,21 +22,27 @@ const LIST =
 
 const SINGLE_LIST = 'text-sm [&>*:last-child]:border-b-0';
 
+const PASTE_IDS = [...new Set(PASTE_DETECTORS.map(({ id }) => id))];
+
 function Row({
   label,
   children,
   dimmed = false,
+  wrap = false,
 }: {
   label: string;
   children: ReactNode;
   dimmed?: boolean;
+  wrap?: boolean;
 }) {
   return (
     <div
       className={`flex items-center justify-between gap-4 border-b border-line py-2${dimmed ? ' opacity-50' : ''}`}
     >
-      <dt className="min-w-0 text-text-dim">{label}</dt>
-      <dd className="shrink-0 text-right whitespace-nowrap">{children}</dd>
+      <dt className="min-w-0 break-words hyphens-auto text-text-dim">{label}</dt>
+      <dd className={wrap ? 'min-w-0 text-right' : 'shrink-0 text-right whitespace-nowrap'}>
+        {children}
+      </dd>
     </div>
   );
 }
@@ -53,8 +59,8 @@ export function ShortcutsPanel() {
         <Row label={t('shortcuts.paste')}>
           <kbd className={KBD}>{pasteDisplayKey(apple)}</kbd>
         </Row>
-        {PASTE_DETECTORS.map(({ id }) => (
-          <Row key={id} label={t(`shortcuts.pasteDestinations.${id}.label`)}>
+        {PASTE_IDS.map((id) => (
+          <Row key={id} wrap label={t(`shortcuts.pasteDestinations.${id}.label`)}>
             <span className="text-text">{t(`shortcuts.pasteDestinations.${id}.opens`)}</span>
           </Row>
         ))}

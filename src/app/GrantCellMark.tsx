@@ -39,7 +39,9 @@ export function GrantCellMark({
       title={title?.(labels.join(', '))}
       grantLabel={grantLabel}
       why={why ?? (first ? t(PERMISSIONS[first].captionKey) : '')}
-      onGrant={() => void beginEveLogin({ characterId, groups: [...asking] })}
+      onGrant={() =>
+        void beginEveLogin({ source: 'permission_prompt', characterId, groups: [...asking] })
+      }
       onDismiss={() => void dismiss(asking)}
       settingsLink={<GrantMissingLink groups={asking} asCharacter={characterId} />}
       defaultOpen={defaultOpen ?? false}

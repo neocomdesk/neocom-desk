@@ -4,6 +4,8 @@ import { mswServer } from '@/test/msw';
 import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
 import { AuthError } from '@/auth/sso';
+import { settleEsiCacheLoads } from '@/esi/cache';
+import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { loadCharacterPlanets, loadPlanetDetail, loadAllColonyDetails } from './data';
 
 const CHAR_ID = 91;
@@ -104,5 +106,58 @@ describe('loadAllColonyDetails', () => {
     const results = await loadAllColonyDetails(CHAR_ID, planetIds);
     expect(results.size).toBe(5);
     expect(maxInFlight).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('loadAllColonyDetails with unchangedSince', () => {
+  const planetId = PLANET.planet_id;
+  const DETAIL = { links: [], pins: [], routes: [] };
+
+  async function fetchCount(cachedAgeMs: number, updatedAgoMs: number | null): Promise<number> {
+    const now = Date.now();
+    await db.esiCache.put({
+      characterId: CHAR_ID,
+      key: `planet:${planetId}`,
+      value: DETAIL,
+      fetchedAt: now - cachedAgeMs,
+      expiresAt: now - cachedAgeMs + 10 * MINUTE_MS,
+    });
+    let calls = 0;
+    server.use(
+      http.get(`${ESI_BASE_URL}/characters/${CHAR_ID}/planets/${planetId}`, () => {
+        calls += 1;
+        return HttpResponse.json(DETAIL);
+      })
+    );
+    const results = await loadAllColonyDetails(
+      CHAR_ID,
+      [planetId],
+      updatedAgoMs === null
+        ? undefined
+        : new Map([[planetId, new Date(now - updatedAgoMs).toISOString()]])
+    );
+    expect(results.get(planetId)?.cached?.data).toEqual(DETAIL);
+    await settleEsiCacheLoads();
+    return calls;
+  }
+
+  it('keeps a detail read well after the colony last changed', async () => {
+    expect(await fetchCount(HOUR_MS, 3 * HOUR_MS)).toBe(0);
+  });
+
+  it('refetches when the colony changed after the read', async () => {
+    expect(await fetchCount(HOUR_MS, 30 * MINUTE_MS)).toBe(1);
+  });
+
+  it('refetches when the read was too close to the change to trust', async () => {
+    expect(await fetchCount(HOUR_MS, HOUR_MS + 5 * MINUTE_MS)).toBe(1);
+  });
+
+  it('refetches a detail older than a day', async () => {
+    expect(await fetchCount(25 * HOUR_MS, 48 * HOUR_MS)).toBe(1);
+  });
+
+  it('refetches past the normal window when no change times are passed', async () => {
+    expect(await fetchCount(HOUR_MS, null)).toBe(1);
   });
 });

@@ -16,7 +16,9 @@ export interface EnableWebPushResult {
   permission: NotificationPermissionState;
 }
 
-export async function enableWebPush(): Promise<EnableWebPushResult> {
+export async function enableWebPush(
+  onAnswered?: (permission: NotificationPermissionState) => void
+): Promise<EnableWebPushResult> {
   const support = webPushSupport();
   if (support === 'requires-install') {
     return { support, permission: 'default' };
@@ -27,6 +29,7 @@ export async function enableWebPush(): Promise<EnableWebPushResult> {
   deviceRegistration?.catch(() => {});
 
   const permission = await requestNotificationPermission();
+  onAnswered?.(permission);
   if (permission === 'granted' && deviceRegistration) {
     try {
       const { registerDeviceForWebPush } = await deviceRegistration;

@@ -39,7 +39,7 @@ export function EveSsoButton({
         onClick={pending ? undefined : onClick}
         aria-disabled={pending || undefined}
         className={cx(
-          'relative inline-block rounded-xs',
+          'relative inline-block shrink-0 rounded-xs',
           size === 'small' && 'touch:inline-flex touch:min-h-9 touch:items-center',
           interactiveClassName,
           focusRingClassName,

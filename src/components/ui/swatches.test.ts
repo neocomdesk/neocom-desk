@@ -9,11 +9,11 @@ describe('swatches', () => {
     expect(SWATCHES).toHaveLength(8);
   });
 
-  it('draws each from a Clock kind token with the same hex', () => {
+  it('draws each from its own swatch token with the same hex', () => {
     for (const swatch of SWATCHES) {
-      const token = SWATCH_TEXT_CLASS[swatch].replace('text-kind-', '');
-      expect(SWATCH_BG_CLASS[swatch]).toBe(`bg-kind-${token}`);
-      expect(css).toContain(`--color-kind-${token}: ${SWATCH_HEX[swatch]};`);
+      expect(SWATCH_TEXT_CLASS[swatch]).toBe(`text-swatch-${swatch}`);
+      expect(SWATCH_BG_CLASS[swatch]).toBe(`bg-swatch-${swatch}`);
+      expect(css).toContain(`--color-swatch-${swatch}: ${SWATCH_HEX[swatch]};`);
     }
   });
 

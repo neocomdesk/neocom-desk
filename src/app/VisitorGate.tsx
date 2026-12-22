@@ -5,12 +5,14 @@ import { PageHeader, Spinner, Tabs, useTabsId } from '@/components/ui';
 import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
 import { usePageTab } from '@/lib/usePageTab';
 import type { PageTabs } from '@/lib/pageTabs';
+import { SkillsSubNav } from '@/features/skills/SkillsSubNav';
 import { pageTitleFor } from './documentTitle';
 import { NAV_PAGES, navTabs } from './navDestinations';
 import { PAGE_TABS } from './pageTabs';
 import type { AppRoutePath } from './routeScopes';
 import { VisitorSignInCard } from './VisitorSignInCard';
 import { isVisitorPath } from './visitorMode';
+import { visitorPitchKey } from './visitorPitch';
 
 export function VisitorGate({ path, children }: { path: AppRoutePath; children: ReactNode }) {
   const { t } = useTranslation();
@@ -29,8 +31,9 @@ function VisitorBlankPage({ path }: { path: AppRoutePath }) {
   return (
     <div className="mx-auto max-w-page space-y-4">
       <PageHeader title={title} />
+      {path.startsWith('/skills/') && <SkillsSubNav />}
       {tabs && <BlankTabs page={tabs} path={path} label={title} />}
-      <VisitorSignInCard>{t('visitor.pageNeedsLogin')}</VisitorSignInCard>
+      <VisitorSignInCard source="locked_page">{t(visitorPitchKey(path))}</VisitorSignInCard>
     </div>
   );
 }

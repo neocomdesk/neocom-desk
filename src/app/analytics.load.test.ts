@@ -236,6 +236,16 @@ describe('analytics privacy', () => {
     );
   });
 
+  it('sends login_started by beacon at once, so it survives the redirect to EVE', async () => {
+    const { trackFeature } = await import('./analytics');
+    await trackFeature('login_started', { source: 'landing', first: true });
+    expect(posthog.capture).toHaveBeenCalledWith(
+      'login_started',
+      { page: undefined, source: 'landing', first: true },
+      { send_instantly: true, transport: 'sendBeacon' }
+    );
+  });
+
   it('sends a feature event with only its typed properties', async () => {
     const { trackFeature } = await import('./analytics');
     await trackFeature('widget_added', { widget: 'wallet' });

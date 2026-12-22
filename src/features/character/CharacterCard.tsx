@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { cx } from '@/lib/cx';
 import { useTranslation } from 'react-i18next';
 import {
@@ -59,7 +59,7 @@ export function AffiliationName({ name }: { name: string | null | undefined }) {
   return <>{name || t('common.unknown')}</>;
 }
 
-export function CharacterCard({
+export const CharacterCard = memo(function CharacterCard({
   character,
   stats,
   queue,
@@ -224,4 +224,4 @@ export function CharacterCard({
       </li>
     </CharacterRowContextMenu>
   );
-}
+});

@@ -23,7 +23,9 @@ export function JobProgressCell({
         tone={tone}
         className="w-16 shrink-0 max-sm:w-auto max-sm:flex-1 sm:w-24"
       />
-      <span className="w-8 shrink-0 tabular-nums text-text-dim sm:text-right">{progress}%</span>
+      <span className="w-[5ch] shrink-0 whitespace-nowrap tabular-nums text-text-dim sm:w-8 sm:text-right">
+        {progress}%
+      </span>
     </span>
   );
 }

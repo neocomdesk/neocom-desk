@@ -32,7 +32,13 @@ export function CorpDenied({ reason, title, hint, roleLine }: CorpDeniedProps) {
         <NeedsConnection>
           <Button
             variant="primary"
-            onClick={() => void beginEveLogin({ characterId: activeCharacterId, groups: ['corp'] })}
+            onClick={() =>
+              void beginEveLogin({
+                source: 'permission_prompt',
+                characterId: activeCharacterId,
+                groups: ['corp'],
+              })
+            }
           >
             {t('corp.notGrantedAction')}
           </Button>

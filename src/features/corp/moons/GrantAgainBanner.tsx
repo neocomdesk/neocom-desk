@@ -7,6 +7,7 @@ export function GrantAgainBanner({ lacks, onGrant }: { lacks: GrantLack; onGrant
   const k = (key: string) => `corpTaxBook.moons.ownerView.grantAgain.${lacks}.${key}`;
   return (
     <ReauthBanner
+      cause="missing_permission"
       variant="ghost"
       compact
       title={t(k('title'))}
