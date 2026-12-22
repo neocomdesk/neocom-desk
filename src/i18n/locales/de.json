@@ -23542,6 +23542,7 @@
     "title": "SRP",
     "tabs": {
       "queue": "Warteschlange",
+      "detected": "Erkannte Verluste",
       "settings": "Einstellungen"
     },
     "officer": {
@@ -24067,6 +24068,25 @@
         "not-covered": "Nicht abgedeckt",
         "officer-decides": "Ein Offizier entscheidet"
       }
+    },
+    "detected": {
+      "title": "Erkannte Verluste",
+      "meta": "Letzte 30 Tage",
+      "columns": {
+        "pilot": "Pilot",
+        "ship": "Schiff",
+        "system": "System",
+        "value": "Wert",
+        "lost": "Verloren"
+      },
+      "pilotFallback": "Pilot {{id}}",
+      "empty": {
+        "title": "Keine Verluste erkannt",
+        "hint": "Verluste der Corporation erscheinen hier innerhalb von 15 Minuten, nachdem sie bei zKillboard eingehen, oder wenn ein Mitglied die App öffnet."
+      },
+      "loadFailed": "Erkannte Verluste konnten nicht geladen werden",
+      "pilotUnknown": "Unbekannter Pilot",
+      "capped": "Es werden die neuesten {{shown}} Verluste angezeigt."
     }
   },
   "vetting": {

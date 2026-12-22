@@ -7,18 +7,24 @@ const idsFor = (who: { canManageSrp: boolean; srpOn: boolean; isDirector?: boole
 
 describe('SRP_VIEWS (officer /corp/srp)', () => {
   it('has a tab for every view, and no player view', () => {
-    expect(SRP_TABS.tabs.map((tab) => tab.id)).toEqual(['queue', 'settings']);
-    expect(SRP_VIEWS.map((view) => view.id)).toEqual(['queue', 'settings']);
+    expect(SRP_TABS.tabs.map((tab) => tab.id)).toEqual(['queue', 'detected', 'settings']);
+    expect(SRP_VIEWS.map((view) => view.id)).toEqual(['queue', 'detected', 'settings']);
   });
 
-  it('shows an officer the Queue and Settings, or Settings alone where SRP is off', () => {
-    expect(idsFor({ canManageSrp: true, srpOn: true })).toEqual(['queue', 'settings']);
-    expect(idsFor({ canManageSrp: true, srpOn: false })).toEqual(['settings']);
+  it('shows an officer Detected losses with or without SRP, and the Queue only where SRP is on', () => {
+    expect(idsFor({ canManageSrp: true, srpOn: true })).toEqual(['queue', 'detected', 'settings']);
+    expect(idsFor({ canManageSrp: true, srpOn: false })).toEqual(['detected', 'settings']);
   });
 
   it('hides Settings from an Accountant once the Queue exists, but not where SRP is off', () => {
-    expect(idsFor({ canManageSrp: true, srpOn: true, isDirector: false })).toEqual(['queue']);
-    expect(idsFor({ canManageSrp: true, srpOn: false, isDirector: false })).toEqual(['settings']);
+    expect(idsFor({ canManageSrp: true, srpOn: true, isDirector: false })).toEqual([
+      'queue',
+      'detected',
+    ]);
+    expect(idsFor({ canManageSrp: true, srpOn: false, isDirector: false })).toEqual([
+      'detected',
+      'settings',
+    ]);
   });
 
   it('shows a pilot who is no officer nothing', () => {
