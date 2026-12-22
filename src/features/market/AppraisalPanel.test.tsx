@@ -2038,6 +2038,14 @@ describe('AppraisalPanel — first paste (issue #7688)', () => {
     expect(box()).toHaveAttribute('placeholder', 'Press and hold here, then tap Paste');
   });
 
+  it('moves focus to Appraise on touch, so no keyboard opens', async () => {
+    stubViewport((query) => query === COARSE_POINTER_QUERY);
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(screen.getByRole('button', { name: 'Use example' }));
+    expect(screen.getByRole('button', { name: 'Appraise' })).toHaveFocus();
+  });
+
   it('fills an editable example from the keyboard without submitting, then clears', async () => {
     const user = userEvent.setup();
     render(

@@ -104,6 +104,7 @@ export function AppraisalPasteCard({
     controller.submitted === '' &&
     (searchParams.has(APPRAISAL_LIST_PARAM) || searchParams.has(SHARE_PARAM));
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+  const appraiseRef = useRef<HTMLButtonElement>(null);
   const recentPicker =
     recent.length > 0 ? (
       <Select
@@ -257,6 +258,7 @@ export function AppraisalPasteCard({
 
         <div className="flex flex-wrap gap-2">
           <Button
+            ref={appraiseRef}
             size="md"
             variant="primary"
             className="max-sm:w-full"
@@ -276,7 +278,7 @@ export function AppraisalPasteCard({
               size="md"
               onClick={() => {
                 setText(APPRAISAL_EXAMPLE_PASTE);
-                if (!touchContext) textAreaRef.current?.focus();
+                (touchContext ? appraiseRef : textAreaRef).current?.focus();
               }}
             >
               {t('market.appraisal.useExample')}
