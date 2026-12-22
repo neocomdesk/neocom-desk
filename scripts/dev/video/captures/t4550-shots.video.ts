@@ -23,6 +23,7 @@ interface Options {
   scopes?: readonly string[];
   unpricedTypeId?: number;
   assetsFail?: boolean;
+  stay?: 'paste';
 }
 
 async function open(page: Page, options: Options = {}) {
@@ -83,7 +84,11 @@ async function open(page: Page, options: Options = {}) {
     });
     await page.route(/\/markets\/\d+\/orders/, (route) => route.abort());
   }
-  await page.locator('h2 [role="combobox"]').first().waitFor();
+  await page.locator('#market-appraisal-text').waitFor();
+  const picks = options.picks ?? [
+    { id: 'a', name: 'Shield DPS', count: counts[0] },
+    { id: 'b', name: 'Logistics', count: counts[1] },
+  ];
   if (fits) {
     const codes = await page.evaluate(async () => {
       const share = await import('/src/engine/fittings/fittingShare.ts' as string);
@@ -141,11 +146,14 @@ async function open(page: Page, options: Options = {}) {
       record('c', 'Drake brick', codes[2]!),
     ]);
     await setSetting(page, 'appraisalFitPicks', {
-      [ARDEN.id]: options.picks ?? [
-        { id: 'a', name: 'Shield DPS', count: counts[0] },
-        { id: 'b', name: 'Logistics', count: counts[1] },
-      ],
+      [ARDEN.id]: picks.map((pick, index) =>
+        index === 0 ? { ...pick, count: pick.count - 1 } : pick
+      ),
     });
+    await setSetting(page, 'appraisalRecent', [
+      { text: 'Tritanium 5000\nPyerite 2000\nMexallon 800', savedAt: Date.now() - 3_600_000 },
+      { text: 'Damage Control II 4', savedAt: Date.now() - 86_400_000 },
+    ]);
   }
   await setSetting(page, 'appraisalMinusOwned', {
     enabled: owned !== 'off',
@@ -154,9 +162,21 @@ async function open(page: Page, options: Options = {}) {
     stationId: STATIONS.jita,
   });
   await page.reload();
-  await page.locator('h2 [role="combobox"]').first().click();
-  await page.getByRole('option').nth(1).click();
-  await page.locator('h2 [role="combobox"]').first().waitFor();
+  await page.locator('#market-appraisal-text').waitFor();
+  if (fits && options.stay !== 'paste') {
+    await openMenu(page);
+    await page
+      .locator('[role="dialog"] li button')
+      .filter({ hasText: picks[0]!.id === 'c' ? 'Drake brick' : 'Shield DPS' })
+      .click();
+  }
+}
+
+async function openMenu(page: Page) {
+  await page.locator('section header button[aria-haspopup="dialog"]').first().click();
+  const dialog = page.locator('[role="dialog"]');
+  await dialog.waitFor();
+  await dialog.locator('[role="group"] button').nth(1).click();
 }
 
 async function appraise(page: Page) {
@@ -319,12 +339,18 @@ test('stale after editing on a phone', async ({ page }) => {
   await shoot(page, 'state-stale-mobile');
 });
 
-test('empty library', async ({ page }) => {
-  await open(page, { fits: false });
-  await shoot(page, 'state-empty-desktop');
-  await page.setViewportSize(PHONE);
-  await shoot(page, 'state-empty-mobile');
-});
+for (const { size, viewport } of DEVICES) {
+  test(`menu ${size}`, async ({ page }) => {
+    await open(page, { viewport, stay: 'paste' });
+    await shoot(page, `menu-closed-${size}`);
+    await openMenu(page);
+    await shoot(page, `menu-fittings-${size}`);
+    await page.getByRole('searchbox', { name: 'Search saved Fittings' }).fill('battlecruiser');
+    await shoot(page, `menu-search-${size}`);
+    await page.locator('[role="dialog"] [role="group"] button').first().click();
+    await shoot(page, `menu-recent-${size}`);
+  });
+}
 
 for (const [language, width] of [
   ['de', 320],

@@ -42,7 +42,7 @@ const NO_PICKS: readonly AppraisalFitPick[] = [];
 
 export function useFitShoppingList(characterId: number | null): FitShoppingList {
   const { t } = useTranslation();
-  const { records, hulls: hullNames } = useSavedFittings(characterId);
+  const { records, hulls: hullNames, classes } = useSavedFittings(characterId);
   const stored = useAppraisalFitPicks((state) => state.value);
   const setStored = useAppraisalFitPicks((state) => state.setValue);
   const hydrated = useHydratedStore(useAppraisalFitPicks);
@@ -108,7 +108,8 @@ export function useFitShoppingList(characterId: number | null): FitShoppingList 
     ready,
     library: savedRows(
       records,
-      new Map(records?.map((record) => [record.id, hullNames.get(record.id) ?? null]))
+      new Map(records?.map((record) => [record.id, hullNames.get(record.id) ?? null])),
+      classes
     ),
     rows,
     hulls: counted.reduce((sum, { pick }) => sum + pick.count, 0),

@@ -15789,7 +15789,6 @@
       "minusOwnedFailed": "Ihre Assets konnten nicht gelesen werden, daher wird nichts abgezogen.",
       "minusOwnedChip": "Abzüglich Besitz · {{station}}",
       "minusOwnedGrantTitle": "Für vorhandenen Bestand ist die Assets-Berechtigung nötig",
-      "recentPlaceholder": "Eine zuletzt verwendete Liste laden",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} weitere · {{age}}",
       "clearRecent": "Zuletzt verwendete Listen löschen",
@@ -16018,10 +16017,13 @@
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "In die Zwischenablage kopiert",
       "clearEmpty": "Nichts zu leeren",
-      "source": {
-        "label": "Quelle der Liste",
-        "paste": "Einfügen",
-        "fittings": "Aus meinen Fittings"
+      "pasteTitle": "Einfügen",
+      "load": {
+        "trigger": "Zuletzt/Fittings",
+        "recent": "Letztes Appraisal",
+        "fittings": "Fittings",
+        "noRecent": "Keine letzten Appraisals.",
+        "group": "Laden aus"
       },
       "fittings": {
         "hullsLabel": "Rümpfe",

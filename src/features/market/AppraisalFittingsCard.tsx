@@ -1,33 +1,15 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
-import {
-  Button,
-  FieldError,
-  IconButton,
-  Panel,
-  SearchInput,
-  Spinner,
-  TextInput,
-  Tooltip,
-} from '@/components/ui';
+import { Button, FieldError, IconButton, Panel, Spinner, TextInput } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import {
-  focusRingInsetClassName,
-  inlineLinkClassName,
-  rowInteractiveClassName,
-  tappableRowClassName,
-} from '@/components/ui/controlStyles';
-import { filterMyFittings } from '@/engine/fittings/myFittings';
 import { AppraisalBasisControls, type AppraisalBasisControlsProps } from './AppraisalBasisControls';
 import type { FitPickRow, FitShoppingList } from './useFitShoppingList';
 
 interface AppraisalFittingsCardProps {
-  title: ReactNode;
+  actions: ReactNode;
   basis: AppraisalBasisControlsProps;
   list: FitShoppingList;
   loading: boolean;
-  appraised: boolean;
   current: boolean;
   onAppraise: () => void;
   onClear: () => void;
@@ -35,85 +17,38 @@ interface AppraisalFittingsCardProps {
 }
 
 export function AppraisalFittingsCard({
-  title,
+  actions,
   basis,
   list,
   loading,
-  appraised,
   current,
   onAppraise,
   onClear,
   unmatchedNote,
 }: AppraisalFittingsCardProps) {
   const { t } = useTranslation();
-  const [query, setQuery] = useState('');
-  const library = filterMyFittings(list.library, query);
   const reasonId = useId();
   const canAppraise = list.text !== '' && !list.blocked;
-  const noneSaved = list.ready && list.library.length === 0;
   const needsHull =
-    !noneSaved &&
-    list.ready &&
-    !list.blocked &&
-    !list.resolving &&
-    list.problem === null &&
-    list.text === '';
-  const empty = list.rows.length === 0 && !appraised;
+    list.ready && !list.blocked && !list.resolving && list.problem === null && list.text === '';
   return (
-    <Panel title={title}>
+    <Panel title={t('market.appraisal.load.fittings')} actions={actions}>
       <div className="flex flex-col gap-2">
         {!list.ready ? (
           <Spinner block="panel" label={t('common.loading')} />
         ) : (
-          <>
-            {list.library.length === 0 ? (
-              <p id={reasonId} className="text-xs text-text-dim">
-                {t('market.appraisal.fittings.noneSaved')}{' '}
-                <Link to="/fittings" className={inlineLinkClassName}>
-                  {t('market.appraisal.fittings.openLibrary')}
-                </Link>
-              </p>
-            ) : (
-              <>
-                <SearchInput
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t('market.appraisal.fittings.searchPlaceholder')}
-                  aria-label={t('market.appraisal.fittings.search')}
+          list.rows.length > 0 && (
+            <ul className="flex flex-col divide-y divide-line border-y border-line">
+              {list.rows.map((row) => (
+                <FitRow
+                  key={row.id}
+                  row={row}
+                  list={list}
+                  onRemove={() => (list.rows.length === 1 ? onClear() : list.remove(row.id))}
                 />
-                <ul className="flex max-h-40 flex-col overflow-y-auto">
-                  {library.map((row) => (
-                    <li key={row.id}>
-                      <button
-                        type="button"
-                        onClick={() => list.add(row)}
-                        aria-label={t('market.appraisal.fittings.add', { name: row.name })}
-                        className={`flex w-full items-center gap-2 rounded-xs px-2 py-1 text-left text-xs ${tappableRowClassName} ${rowInteractiveClassName} ${focusRingInsetClassName}`}
-                      >
-                        <Icon.Increase className="shrink-0 text-accent" aria-hidden />
-                        <span className="min-w-0 break-words text-accent">{row.name}</span>
-                        <span className="ml-auto shrink-0 text-[0.6875rem] text-text-dim">
-                          {row.hull}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                  {library.length === 0 && (
-                    <li className="px-2 py-1 text-xs text-text-dim">
-                      {t('market.appraisal.fittings.noMatches')}
-                    </li>
-                  )}
-                </ul>
-              </>
-            )}
-            {list.rows.length > 0 && (
-              <ul className="flex flex-col divide-y divide-line border-y border-line">
-                {list.rows.map((row) => (
-                  <FitRow key={row.id} row={row} list={list} />
-                ))}
-              </ul>
-            )}
-          </>
+              ))}
+            </ul>
+          )
         )}
         {list.problem !== null && (
           <div className="flex flex-col items-start gap-1">
@@ -134,7 +69,7 @@ export function AppraisalFittingsCard({
           <Button
             size="md"
             variant={current ? 'ghost' : 'primary'}
-            aria-describedby={needsHull || noneSaved ? reasonId : undefined}
+            aria-describedby={needsHull ? reasonId : undefined}
             className="max-sm:flex-1"
             onClick={() => {
               if (canAppraise) onAppraise();
@@ -144,11 +79,9 @@ export function AppraisalFittingsCard({
           >
             {t('market.appraisal.appraise')}
           </Button>
-          <Tooltip content={empty ? t('market.appraisal.clearEmpty') : null}>
-            <Button size="md" onClick={onClear} aria-disabled={empty || undefined}>
-              {t('market.appraisal.clear')}
-            </Button>
-          </Tooltip>
+          <Button size="md" onClick={onClear}>
+            {t('market.appraisal.clear')}
+          </Button>
         </div>
 
         {needsHull && (
@@ -163,7 +96,15 @@ export function AppraisalFittingsCard({
   );
 }
 
-function FitRow({ row, list }: { row: FitPickRow; list: FitShoppingList }) {
+function FitRow({
+  row,
+  list,
+  onRemove,
+}: {
+  row: FitPickRow;
+  list: FitShoppingList;
+  onRemove: () => void;
+}) {
   const { t } = useTranslation();
   const errorId = useId();
   const named = { name: row.name };
@@ -215,7 +156,7 @@ function FitRow({ row, list }: { row: FitPickRow; list: FitShoppingList }) {
           className="ml-auto"
           icon={<Icon.Close />}
           label={t('market.appraisal.fittings.remove', named)}
-          onClick={() => list.remove(row.id)}
+          onClick={onRemove}
         />
       </div>
       {row.invalid && (

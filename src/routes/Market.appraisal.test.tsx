@@ -4,6 +4,10 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import '@/i18n';
+import { encodeFittingShare } from '@/engine/fittings/fittingShare';
+import { fittingToShareInput } from '@/engine/fittings/shareMapper';
+import { useRecentAppraisals } from '@/features/market/appraisalRecent';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { db } from '@/db';
 import { useGlobalClosest, useMarketHub } from '@/features/market/hub';
 import { resetHubStores } from '@/test/hubStores';
@@ -19,6 +23,7 @@ const TYPES: MarketTypeEntry[] = [{ typeId: 34, name: 'Tritanium', marketGroupId
 vi.mock('@/sde/loadSde', () => ({
   loadBlueprints: vi.fn(async () => ({})),
   loadTypes: vi.fn(async () => ({})),
+  loadGroupNamesFile: vi.fn(async () => ({})),
   loadSkills: vi.fn(async () => []),
   loadPi: vi.fn(async () => ({ schematics: {}, raw: [] })),
 }));
@@ -185,20 +190,33 @@ describe('Market Appraisal tab navigation', () => {
   });
 });
 
-describe('Appraisal list source (issue #4550)', () => {
-  async function pickSource(user: ReturnType<typeof userEvent.setup>, name: string) {
-    await user.click(screen.getByRole('combobox', { name: 'List source' }));
-    await user.click(await screen.findByRole('option', { name }));
-  }
+describe('Appraisal Recent/Fittings menu (issue #4550)', () => {
+  beforeEach(() => {
+    useRecentAppraisals.setState({ value: [{ text: 'Pyerite', savedAt: 1 }], hydrated: true });
+  });
 
-  it('keeps the pasted draft while From my Fittings is open', async () => {
+  it('keeps the pasted draft while a Fitting is open, and Clear returns to it', async () => {
+    const encoded = await encodeFittingShare(
+      fittingToShareInput({ name: 'x', shipTypeId: 621, modules: [], drones: [], cargo: [] })
+    );
+    if (!encoded.ok) throw new Error(encoded.reason);
+    await db.fittings.put({
+      id: 'a',
+      characterId: 1,
+      name: 'Fit a',
+      code: encoded.payload,
+      updatedAt: 1,
+    });
+    await useActiveCharacter.getState().setActiveCharacter(1);
     const user = userEvent.setup({ delay: null });
     renderAt('/market/appraisal');
     await user.type(await screen.findByLabelText(/Items from inventory/), 'Tritanium 5');
 
-    await pickSource(user, 'From my Fittings');
+    await user.click(await screen.findByRole('button', { name: 'Recent/Fittings' }));
+    await user.click(screen.getByRole('button', { name: 'Fittings', pressed: false }));
+    await user.click(await screen.findByRole('button', { name: 'Add Fit a' }));
     expect(screen.queryByLabelText(/Items from inventory/)).not.toBeInTheDocument();
-    await pickSource(user, 'Paste');
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
 
     expect(screen.getByLabelText(/Items from inventory/)).toHaveValue('Tritanium 5');
   });

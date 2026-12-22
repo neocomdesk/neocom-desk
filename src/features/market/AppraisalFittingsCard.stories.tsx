@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DEFAULT_APPRAISAL_OWNED_PREF } from './appraisalOwnedPref';
 import { AppraisalFittingsCard } from './AppraisalFittingsCard';
-import { AppraisalSourceSelect } from './AppraisalSourceSelect';
+import { AppraisalLoadMenu } from './AppraisalLoadMenu';
 import type { FitPickRow, FitShoppingList } from './useFitShoppingList';
 
 const row = (id: string, name: string, hull: string, count: number): FitPickRow => ({
@@ -36,7 +36,17 @@ const meta = {
   title: 'market/AppraisalFittingsCard',
   component: AppraisalFittingsCard,
   args: {
-    title: <AppraisalSourceSelect source="fittings" onChange={() => {}} />,
+    actions: (
+      <AppraisalLoadMenu
+        source="fittings"
+        recent={[{ text: 'Caracal', savedAt: 0 }]}
+        fittings={[]}
+        openedAt={0}
+        onPickRecent={() => {}}
+        onClearRecent={() => {}}
+        onPickFitting={() => {}}
+      />
+    ),
     basis: {
       characterId: 1,
       percentText: '100',
@@ -53,7 +63,6 @@ const meta = {
     },
     list: list(),
     loading: false,
-    appraised: false,
     current: false,
     onAppraise: () => {},
     onClear: () => {},
@@ -71,7 +80,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const NoSavedFittings: Story = {};
+export const NothingPicked: Story = {};
 
 export const Populated: Story = {
   args: {

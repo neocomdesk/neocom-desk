@@ -15790,7 +15790,6 @@
       "minusOwnedFailed": "Couldn't read your assets, so nothing is subtracted.",
       "minusOwnedChip": "Minus owned · {{station}}",
       "minusOwnedGrantTitle": "Owned stock needs the Assets permission",
-      "recentPlaceholder": "Load a recent list",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} more · {{age}}",
       "clearRecent": "Clear recent lists",
@@ -16019,10 +16018,13 @@
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "Copied to clipboard",
       "clearEmpty": "Nothing to clear",
-      "source": {
-        "label": "List source",
-        "paste": "Paste",
-        "fittings": "From my Fittings"
+      "pasteTitle": "Paste",
+      "load": {
+        "trigger": "Recent/Fittings",
+        "recent": "Recent appraisal",
+        "fittings": "Fittings",
+        "noRecent": "No recent appraisals.",
+        "group": "Load from"
       },
       "fittings": {
         "hullsLabel": "Hulls",

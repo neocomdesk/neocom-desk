@@ -34,10 +34,11 @@ vi.mock('./haulingDemand', async (importOriginal) => ({
 vi.mock('@/sde/loadSde', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/sde/loadSde')>()),
   loadTypes: async () => ({
-    '621': { name: 'Caracal' },
-    '620': { name: 'Osprey' },
+    '621': { name: 'Caracal', groupID: 26 },
+    '620': { name: 'Osprey', groupID: 26 },
     '2048': { name: 'Damage Control II' },
   }),
+  loadGroupNamesFile: async () => ({ '26': 'Cruiser' }),
 }));
 
 const TEXT = 'Caracal\t2\nDamage Control II\t12\nOsprey\t3';
@@ -106,13 +107,17 @@ function controller(overrides: Partial<AppraisalController>): AppraisalControlle
   };
 }
 
-function renderPanel(overrides: Partial<AppraisalController> = {}) {
+function renderPanel(
+  overrides: Partial<AppraisalController> = {},
+  onSourceChange?: (next: string) => void
+) {
   const value = controller(overrides);
   render(
     <MemoryRouter>
       <FakeItemActions actions={fakeItemActions()}>
         <AppraisalPanel
           source="fittings"
+          onSourceChange={onSourceChange}
           controller={value}
           pricePercent={100}
           onPricePercentChange={vi.fn()}
@@ -126,6 +131,12 @@ function renderPanel(overrides: Partial<AppraisalController> = {}) {
     </MemoryRouter>
   );
   return value;
+}
+
+function renderPanelWithSource() {
+  const onSourceChange = vi.fn();
+  renderPanel({}, onSourceChange);
+  return onSourceChange;
 }
 
 function ownDamageControls(quantity: number) {
@@ -197,6 +208,15 @@ async function toBuy(figure: string) {
 async function copyMultibuy() {
   await userEvent.click(screen.getByRole('button', { name: 'Appraisal actions' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: /Multibuy/ }));
+}
+
+async function openMenu() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Recent/Fittings' }));
+}
+
+async function pickFit(name: string) {
+  await openMenu();
+  await userEvent.click(await screen.findByRole('button', { name }));
 }
 
 const toBuyShown = () => screen.queryByText('To buy');
@@ -273,8 +293,8 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
 
   it('adds a hull on each repeated pick and leaves out a row at zero', async () => {
     const value = renderPanel({ result: null, submitted: '' });
-    await userEvent.click(await screen.findByRole('button', { name: 'Add Fit a' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add Fit a' }));
+    await pickFit('Add Fit a');
+    await pickFit('Add Fit a');
     expect(screen.getByRole('textbox', { name: 'Hulls of Fit a' })).toHaveValue('4');
     const other = screen.getByRole('textbox', { name: 'Hulls of Fit b' });
     await userEvent.clear(other);
@@ -285,6 +305,35 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     const sent = vi.mocked(value.appraiseText).mock.calls[0]![0];
     expect(sent).toContain('Damage Control II\t12');
     expect(useAppraisalFitPicks.getState().value['1']?.[1]?.count).toBe(0);
+  });
+
+  it('shows the fit list first and finds a Fitting by its ship class', async () => {
+    useRecentAppraisals.setState({ value: [{ text: 'Caracal', savedAt: 1 }], hydrated: true });
+    renderPanel();
+    await openMenu();
+    const search = await screen.findByRole('searchbox', { name: 'Search saved Fittings' });
+    await userEvent.type(search, 'cruiser');
+    expect(await screen.findByRole('button', { name: 'Add Fit a' })).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'exhumer');
+    expect(screen.getByText('No Fitting matches.')).toBeInTheDocument();
+  });
+
+  it('sends a picked recent appraisal to the paste tool', async () => {
+    useRecentAppraisals.setState({ value: [{ text: 'Caracal', savedAt: 1 }], hydrated: true });
+    const value = renderPanel();
+    await openMenu();
+    await userEvent.click(await screen.findByRole('button', { name: 'Recent appraisal' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Caracal/ }));
+    expect(value.appraiseText).toHaveBeenCalledWith('Caracal');
+  });
+
+  it('returns to Paste when the last Fitting is removed', async () => {
+    const onSourceChange = renderPanelWithSource();
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Fit a' }));
+    expect(onSourceChange).not.toHaveBeenCalled();
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Fit b' }));
+    expect(onSourceChange).toHaveBeenCalledWith('paste');
   });
 
   it('holds the copy once a picked Fitting is edited in the library', async () => {

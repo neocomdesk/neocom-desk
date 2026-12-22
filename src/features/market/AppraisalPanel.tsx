@@ -40,7 +40,7 @@ import { AppraisalFittingsCard } from './AppraisalFittingsCard';
 import { GrantNote } from '@/app/GrantNote';
 import { AppraisalBuyNotice } from './AppraisalBuyNotice';
 import { useFittingsBuyList } from './useFittingsBuyList';
-import { AppraisalSourceSelect, type AppraisalSource } from './AppraisalSourceSelect';
+import { AppraisalLoadMenu, type AppraisalSource } from './AppraisalLoadMenu';
 import { QuantityColumnModal } from './QuantityColumnModal';
 import { quantityColumnChoices } from '@/engine/market/appraisalPaste';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
@@ -83,6 +83,7 @@ interface AppraisalPanelProps {
   defaultCompareExpanded?: boolean;
   source?: AppraisalSource;
   onSourceChange?: (next: AppraisalSource) => void;
+  onAppraisePaste?: (text: string) => void;
 }
 
 const NO_ITEMS: readonly AppraisalItem[] = [];
@@ -118,6 +119,7 @@ export function AppraisalPanel({
   defaultCompareExpanded = false,
   source = 'paste',
   onSourceChange,
+  onAppraisePaste = controller.appraiseText,
 }: AppraisalPanelProps) {
   const { t } = useTranslation();
   const { text, result, compare, loading, failed } = controller;
@@ -329,7 +331,23 @@ export function AppraisalPanel({
     ownedSystems,
     ownedReady: owned !== null,
   };
-  const sourceSelect = <AppraisalSourceSelect source={source} onChange={changeSource} />;
+  const loadMenu = (
+    <AppraisalLoadMenu
+      source={source}
+      recent={recent}
+      fittings={fitList.library}
+      openedAt={openedAt}
+      onPickRecent={(text) => {
+        changeSource('paste');
+        appraiseFromForm(() => onAppraisePaste(text));
+      }}
+      onClearRecent={() => void setRecent([])}
+      onPickFitting={(row) => {
+        fitList.add(row);
+        changeSource('fittings');
+      }}
+    />
+  );
   const abyssalNote = abyssalLines.length > 0 && (
     <PastedLinesNote
       heading={t('market.appraisal.abyssal', { count: abyssalLines.length })}
@@ -414,57 +432,57 @@ export function AppraisalPanel({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[18rem_minmax(0,1fr)]">
       {pasteFolded ? (
         <div className="flex flex-col gap-2 rounded-xs border border-line bg-panel/85">
-          <button
-            type="button"
-            aria-expanded={false}
-            onClick={() => {
-              focusListOnOpen.current = true;
-              setEditingList(true);
-            }}
-            className={`flex min-h-9 w-full items-center gap-1.5 px-3 py-1.5 text-left text-xs ${rowInteractiveClassName} ${focusRingInsetClassName}`}
-          >
-            <Caret expanded={false} />
-            {fromFittings ? (
-              <FoldedSummary
-                main={t('market.appraisal.fittings.fits', { count: fitList.fits })}
-                detail={t('market.appraisal.fittings.hulls', { count: fitList.hulls })}
-                action={t('market.appraisal.fittings.edit')}
-              />
-            ) : (
-              <FoldedSummary
-                main={t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
-                detail={t('market.appraisal.pasteFoldedMeta', {
-                  hub: hubName,
-                  percent: pricePercent,
-                })}
-              />
-            )}
-          </button>
+          <div className="flex items-center gap-2 pr-3">
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={() => {
+                focusListOnOpen.current = true;
+                setEditingList(true);
+              }}
+              className={`flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 px-3 py-1.5 text-left text-xs ${rowInteractiveClassName} ${focusRingInsetClassName}`}
+            >
+              <Caret expanded={false} />
+              {fromFittings ? (
+                <FoldedSummary
+                  main={t('market.appraisal.fittings.fits', { count: fitList.fits })}
+                  detail={t('market.appraisal.fittings.hulls', { count: fitList.hulls })}
+                  action={t('market.appraisal.fittings.edit')}
+                />
+              ) : (
+                <FoldedSummary
+                  main={t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
+                  detail={t('market.appraisal.pasteFoldedMeta', {
+                    hub: hubName,
+                    percent: pricePercent,
+                  })}
+                />
+              )}
+            </button>
+            {loadMenu}
+          </div>
           {unmatchedNote && <div className="px-3 pb-3">{unmatchedNote}</div>}
         </div>
       ) : fromFittings ? (
         <AppraisalFittingsCard
-          title={sourceSelect}
+          actions={loadMenu}
           basis={basis}
           list={fitList}
           loading={loading}
-          appraised={result !== null}
           current={result !== null && buyState === 'ready'}
           onAppraise={() => appraiseFromForm(() => controller.appraiseText(fitList.text))}
           onClear={() => {
             fitList.clear();
             controller.clear();
+            changeSource('paste');
           }}
           unmatchedNote={unmatchedNote}
         />
       ) : (
         <AppraisalPasteCard
-          title={sourceSelect}
+          actions={loadMenu}
           basis={basis}
           controller={controller}
-          recent={recent}
-          setRecent={setRecent}
-          openedAt={openedAt}
           appraiseFromForm={appraiseFromForm}
           unmatchedNote={unmatchedNote}
         />
@@ -601,11 +619,9 @@ export function AppraisalPanel({
               <EmptyState
                 title={t('market.appraisal.emptyTitle')}
                 hint={t(
-                  !fromFittings
-                    ? 'market.appraisal.emptyHint'
-                    : fitList.ready && fitList.library.length === 0
-                      ? 'market.appraisal.fittings.noneSaved'
-                      : 'market.appraisal.fittings.emptyHint'
+                  fromFittings
+                    ? 'market.appraisal.fittings.emptyHint'
+                    : 'market.appraisal.emptyHint'
                 )}
                 className="py-8"
               />

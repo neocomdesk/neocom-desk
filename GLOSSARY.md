@@ -49,8 +49,9 @@ here — they go one per file in `docs/context/decisions/`.
   a haul, a shopping list, or a whole EFT ship fit — at a **Trade Hub**, on
   both sides of the book at once: what it fetches sold into buy orders, and
   what it costs bought off sell orders. Scaled by a **Price Percent**. Its
-  **From my Fittings** source prices saved **Fittings** times a hull count and
-  copies what is still to buy as a multibuy list.
+  **Fittings** view, opened by picking a saved **Fitting** from its
+  Recent/Fittings menu, prices them times a hull count and copies what is still
+  to buy as a multibuy list.
   Distinct from **Compare**, which puts the items in the **Compare Set** side
   by side on their own prices: an Appraisal answers "what is this pile
   worth", Compare answers "which of these is cheaper". Its "Compare hubs"

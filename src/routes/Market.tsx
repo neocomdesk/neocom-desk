@@ -73,7 +73,7 @@ import { AppraisalSettingsForm } from '@/features/market/AppraisalSettingsForm';
 import { usePageHeaderSlots } from '@/features/market/pageHeaderSlots';
 import { useAppraisalListUrl } from '@/features/market/useAppraisalListUrl';
 import { useAppraisal } from '@/features/market/useAppraisal';
-import type { AppraisalSource } from '@/features/market/AppraisalSourceSelect';
+import type { AppraisalSource } from '@/features/market/AppraisalLoadMenu';
 import { tradeHubStanding, useTradeHubStandings } from '@/features/market/useTradeHubStandings';
 import {
   PRICE_PERCENT_PARAM,
@@ -651,6 +651,7 @@ export function Market() {
                 controller={shownAppraisal}
                 source={appraisalSource}
                 onSourceChange={setAppraisalSource}
+                onAppraisePaste={appraisal.appraiseText}
                 pricePercent={pricePercent}
                 onPricePercentChange={handlePricePercentChange}
                 hub={appraisalHub}

@@ -14945,7 +14945,6 @@
       "minusOwnedFailed": "无法读取你的资产，因此不会减去任何内容。",
       "minusOwnedChip": "减去已拥有 · {{station}}",
       "minusOwnedGrantTitle": "已拥有库存需要“资产”权限",
-      "recentPlaceholder": "加载最近的清单",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} 及另外 {{count}} 项 · {{age}}",
       "clearRecent": "清除最近的清单",
@@ -15161,10 +15160,13 @@
       "totalFull": "{{full}} ISK（{{short}}）",
       "copiedToClipboard": "已复制到剪贴板",
       "clearEmpty": "没有可清除的内容",
-      "source": {
-        "label": "清单来源",
-        "paste": "粘贴",
-        "fittings": "来自我的装配"
+      "pasteTitle": "粘贴",
+      "load": {
+        "trigger": "最近/装配",
+        "recent": "最近估价",
+        "fittings": "装配",
+        "noRecent": "没有最近的估价。",
+        "group": "加载来源"
       },
       "fittings": {
         "hullsLabel": "舰船数",

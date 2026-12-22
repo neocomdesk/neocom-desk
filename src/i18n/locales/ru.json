@@ -17477,7 +17477,6 @@
       "minusOwnedFailed": "Не удалось прочитать ваши активы, поэтому ничего не вычитается.",
       "minusOwnedChip": "Минус имеющееся · {{station}}",
       "minusOwnedGrantTitle": "Для учёта имеющегося запаса нужно разрешение «Активы»",
-      "recentPlaceholder": "Загрузить недавний список",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} и ещё {{count}} · {{age}}",
       "clearRecent": "Очистить недавние списки",
@@ -17732,10 +17731,13 @@
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "Скопировано в буфер обмена",
       "clearEmpty": "Нечего очищать",
-      "source": {
-        "label": "Источник списка",
-        "paste": "Вставка",
-        "fittings": "Из моих фиттингов"
+      "pasteTitle": "Вставка",
+      "load": {
+        "trigger": "Недавние/Фиттинги",
+        "recent": "Недавняя оценка",
+        "fittings": "Фиттинги",
+        "noRecent": "Нет недавних оценок.",
+        "group": "Загрузить из"
       },
       "fittings": {
         "hullsLabel": "Корпуса",

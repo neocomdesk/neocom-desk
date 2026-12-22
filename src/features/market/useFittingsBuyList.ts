@@ -33,7 +33,7 @@ export function useFittingsBuyList({
   ownedFailed,
 }: FittingsBuyListInput) {
   const { t } = useTranslation();
-  const list = useFitShoppingList(active ? characterId : null);
+  const list = useFitShoppingList(characterId);
   const stale = active && appraised && !list.resolving && (list.blocked || submitted !== list.text);
   const state: BuyListState =
     loading || list.resolving

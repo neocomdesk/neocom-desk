@@ -132,22 +132,20 @@ for (const width of [1024, 1100, 1280, 1440]) {
 }
 
 for (const width of [390, 1024, 1280, 1440]) {
-  test(`recent-list select keeps the paste card title whole at ${width}px`, async ({ page }) => {
+  test(`Recent/Fittings menu keeps the paste card title whole at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await signInAndGoto(page);
     await mockHubPrices(page);
     await page.goto('./market/appraisal?hub=jita');
-    await expect(page.getByRole('combobox', { name: 'Load a recent list' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Recent/Fittings' })).toHaveCount(0);
     await page.getByLabel(/items from inventory/i).fill(PASTE);
     await page.getByRole('button', { name: 'Appraise', exact: true }).click();
     await expect(page.getByRole('table', { name: 'Appraisal' })).toBeVisible({ timeout: 15_000 });
 
     if (width < 1024) await page.getByRole('button', { name: /Edit list/ }).click();
-    const select = page.getByRole('combobox', { name: 'Load a recent list' });
+    const select = page.getByRole('button', { name: 'Recent/Fittings' });
     await expect(select).toBeVisible();
-    const title = page
-      .getByRole('heading')
-      .filter({ has: page.getByRole('combobox', { name: 'List source' }) });
+    const title = page.getByRole('heading', { name: 'Paste', exact: true });
     await expect(title).toHaveText('Paste');
     const clipped = await title.evaluate((el) => el.scrollWidth - el.clientWidth);
     expect(clipped, 'the card title is clipped').toBeLessThanOrEqual(0);
@@ -155,22 +153,15 @@ for (const width of [390, 1024, 1280, 1440]) {
       const header = el.closest('section')!.querySelector('header')!;
       const h = header.getBoundingClientRect();
       const s = el.getBoundingClientRect();
-      const text = document.getElementById('market-appraisal-text')!.getBoundingClientRect();
       return {
         header: h.toJSON(),
         select: s.toJSON(),
-        text: text.toJSON(),
         inHeader: header.contains(el),
         headerOverflow: header.scrollWidth - header.clientWidth,
       };
     });
-    if (width < 768) {
-      expect(g.inHeader).toBe(true);
-      expect(g.select.bottom).toBeLessThanOrEqual(g.header.bottom + 1);
-    } else {
-      expect(g.inHeader).toBe(false);
-      expect(g.select.bottom).toBeLessThanOrEqual(g.text.top);
-    }
+    expect(g.inHeader).toBe(true);
+    expect(g.select.bottom).toBeLessThanOrEqual(g.header.bottom + 1);
     expect(g.headerOverflow).toBeLessThanOrEqual(1);
     await expectNoPageOverflow(page);
     await page.screenshot({

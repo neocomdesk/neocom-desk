@@ -1691,20 +1691,19 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
     }
   });
 
-  it('puts the Recent select above the paste box', () => {
+  it('puts the Recent/Fittings menu in the card title row', () => {
     useRecentAppraisals.setState({
       value: [{ text: 'Tritanium 5', savedAt: Date.now() }],
       hydrated: true,
     });
     renderPanel({ controller: controller() });
-    const recent = screen.getByRole('combobox', { name: 'Load a recent list' });
-    const box = screen.getByRole('textbox');
-    expect(recent.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const menu = screen.getByRole('button', { name: 'Recent/Fittings' });
+    expect(menu.closest('header')).toHaveTextContent('Paste');
   });
 
   it('hides Recent when nothing was saved', () => {
     renderPanel({ controller: controller() });
-    expect(screen.queryByRole('combobox', { name: 'Load a recent list' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Recent/Fittings' })).not.toBeInTheDocument();
   });
 
   it('copies the full multibuy when nothing is subtracted', async () => {
@@ -1896,8 +1895,8 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
     });
     const appraiseText = vi.fn();
     renderPanel({ controller: controller({ appraiseText }) });
-    await userEvent.click(screen.getByRole('combobox', { name: 'Load a recent list' }));
-    await userEvent.click(await screen.findByRole('option', { name: /Tritanium, Pyerite/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Recent/Fittings' }));
+    await userEvent.click(await screen.findByRole('button', { name: /Tritanium, Pyerite/ }));
     expect(appraiseText).toHaveBeenCalledWith('Tritanium 5\nPyerite 3');
   });
 
@@ -1909,14 +1908,11 @@ describe('AppraisalPanel — shopping list (#2868)', () => {
     const appraiseText = vi.fn();
     renderPanel({ controller: controller({ appraiseText }) });
     expect(screen.queryByRole('button', { name: /clear recent/i })).not.toBeInTheDocument();
-    const select = screen.getByRole('combobox', { name: 'Load a recent list' });
-    await userEvent.click(select);
-    const options = await screen.findAllByRole('option');
-    expect(options[options.length - 1]).toHaveTextContent('Clear recent lists');
-    await userEvent.click(options[options.length - 1]);
+    await userEvent.click(screen.getByRole('button', { name: 'Recent/Fittings' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Clear recent lists' }));
     expect(appraiseText).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.queryByRole('combobox', { name: 'Load a recent list' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Recent/Fittings' })).not.toBeInTheDocument()
     );
     expect(useRecentAppraisals.getState().value).toEqual([]);
   });

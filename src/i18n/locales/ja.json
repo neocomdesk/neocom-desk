@@ -14945,7 +14945,6 @@
       "minusOwnedFailed": "アセットを読み取れなかったため、何も差し引かれません。",
       "minusOwnedChip": "所有分を差し引き · {{station}}",
       "minusOwnedGrantTitle": "所有在庫の取得には、アセットの権限が必要です",
-      "recentPlaceholder": "最近の一覧を読み込む",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}}ほか{{count}}件 · {{age}}",
       "clearRecent": "最近の一覧をクリア",
@@ -15161,10 +15160,13 @@
       "totalFull": "{{full}} ISK（{{short}}）",
       "copiedToClipboard": "クリップボードにコピーしました",
       "clearEmpty": "クリアするものがありません",
-      "source": {
-        "label": "リストの元",
-        "paste": "貼り付け",
-        "fittings": "保存したフィッティングから"
+      "pasteTitle": "貼り付け",
+      "load": {
+        "trigger": "最近/フィッティング",
+        "recent": "最近の鑑定",
+        "fittings": "フィッティング",
+        "noRecent": "最近の鑑定はありません。",
+        "group": "読み込み元"
       },
       "fittings": {
         "hullsLabel": "艦数",

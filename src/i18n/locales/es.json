@@ -16633,7 +16633,6 @@
       "minusOwnedFailed": "No se pudieron leer tus activos, así que no se resta nada.",
       "minusOwnedChip": "Menos lo que tengo · {{station}}",
       "minusOwnedGrantTitle": "Las existencias propias necesitan el permiso de Activos",
-      "recentPlaceholder": "Cargar una lista reciente",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} más · {{age}}",
       "clearRecent": "Borrar listas recientes",
@@ -16875,10 +16874,13 @@
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "Copiado al portapapeles",
       "clearEmpty": "Nada que borrar",
-      "source": {
-        "label": "Origen de la lista",
-        "paste": "Pegar",
-        "fittings": "De mis Fittings"
+      "pasteTitle": "Pegar",
+      "load": {
+        "trigger": "Recientes/Fittings",
+        "recent": "Tasación reciente",
+        "fittings": "Fittings",
+        "noRecent": "No hay tasaciones recientes.",
+        "group": "Cargar desde"
       },
       "fittings": {
         "hullsLabel": "Cascos",

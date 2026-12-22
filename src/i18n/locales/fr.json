@@ -16633,7 +16633,6 @@
       "minusOwnedFailed": "Impossible de lire vos actifs : rien n'est soustrait.",
       "minusOwnedChip": "Moins possédé · {{station}}",
       "minusOwnedGrantTitle": "Le stock possédé nécessite l'autorisation Actifs",
-      "recentPlaceholder": "Charger une liste récente",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} autres · {{age}}",
       "clearRecent": "Effacer les listes récentes",
@@ -16875,10 +16874,13 @@
       "totalFull": "{{full}} ISK ({{short}})",
       "copiedToClipboard": "Copié dans le presse-papiers",
       "clearEmpty": "Rien à effacer",
-      "source": {
-        "label": "Source de la liste",
-        "paste": "Coller",
-        "fittings": "Depuis mes Fittings"
+      "pasteTitle": "Coller",
+      "load": {
+        "trigger": "Récents/Fittings",
+        "recent": "Évaluation récente",
+        "fittings": "Fittings",
+        "noRecent": "Aucune évaluation récente.",
+        "group": "Charger depuis"
       },
       "fittings": {
         "hullsLabel": "Coques",
