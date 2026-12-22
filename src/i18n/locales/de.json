@@ -3752,6 +3752,23 @@
     "refresh": "Aktualisieren",
     "runs": "Durchläufe",
     "breakEvenRuns": "Min. Durchläufe",
+    "listingPrice": {
+      "title": "Niedrigster Angebotspreis",
+      "intro": "Gib die gewünschte Marge nach Verkaufssteuer und Maklergebühr ein. Auch zu diesem Preis kann das Angebot unverkauft bleiben.",
+      "target": "Zielmarge",
+      "perUnit": "{{price}} ISK pro Einheit",
+      "copy": "Preis kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "achieved": "Marge bei diesem Preis: {{value}}",
+      "overHub": "{{value}} über dem Preis in {{hub}} ({{price}} ISK).",
+      "underHub": "{{value}} höchstens beim Preis in {{hub}} ({{price}} ISK).",
+      "noHubPrice": "Kein Preis in {{hub}} zum Vergleichen.",
+      "missingCosts": "Für einige Kosten gibt es noch keinen Preis.",
+      "noOutput": "Dieser Auftrag erzeugt keine Einheiten.",
+      "invalidTarget": "Gib eine Zahl von 0 bis unter 100 ein.",
+      "unreachable": "Die Gebühren sind zu hoch für diese Marge."
+    },
     "breakEvenRunsNone": "Bis {{max}} Durchläufe wurde kein Break-even gefunden.",
     "stockRuns": {
       "covers_one": "Der Bestand deckt {{runs}} Durchlauf.",

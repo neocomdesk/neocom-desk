@@ -3604,6 +3604,23 @@
     "refresh": "새로고침",
     "runs": "횟수",
     "breakEvenRuns": "최소 횟수",
+    "listingPrice": {
+      "title": "최저 판매 등록가",
+      "intro": "판매세와 중개 수수료를 뺀 뒤 원하는 마진을 입력하세요. 이 가격에 등록해도 팔리지 않을 수 있습니다.",
+      "target": "목표 마진",
+      "perUnit": "개당 {{price}} ISK",
+      "copy": "가격 복사",
+      "copied": "복사됨",
+      "copyFailed": "복사 실패",
+      "achieved": "이 가격의 마진: {{value}}",
+      "overHub": "{{hub}} 가격({{price}} ISK)보다 {{value}} 높음.",
+      "underHub": "{{hub}} 가격({{price}} ISK) 이하 (차이 {{value}}).",
+      "noHubPrice": "비교할 {{hub}} 가격이 없습니다.",
+      "missingCosts": "아직 가격이 없는 비용이 있습니다.",
+      "noOutput": "이 작업은 생산 수량이 없습니다.",
+      "invalidTarget": "0 이상 100 미만의 숫자를 입력하세요.",
+      "unreachable": "수수료가 높아 이 마진에 도달할 수 없습니다."
+    },
     "breakEvenRunsNone": "{{max}}회까지 손익분기점을 찾지 못했어요.",
     "stockRuns": {
       "covers_other": "재고로 {{runs}}회분을 충당해요.",

@@ -3605,6 +3605,23 @@
     "refresh": "更新",
     "runs": "ラン",
     "breakEvenRuns": "最小ラン数",
+    "listingPrice": {
+      "title": "最低出品価格",
+      "intro": "販売税と仲介手数料を引いた後の希望利益率を入力します。この価格で出品しても売れるとは限りません。",
+      "target": "目標利益率",
+      "perUnit": "1個あたり {{price}} ISK",
+      "copy": "価格をコピー",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした",
+      "achieved": "この価格の利益率：{{value}}",
+      "overHub": "{{hub}}の価格（{{price}} ISK）より{{value}}高い。",
+      "underHub": "{{hub}}の価格（{{price}} ISK）以下（差 {{value}}）。",
+      "noHubPrice": "比較できる{{hub}}の価格がありません。",
+      "missingCosts": "価格が未取得のコストがあります。",
+      "noOutput": "このジョブの生産数は0です。",
+      "invalidTarget": "0以上100未満の数値を入力してください。",
+      "unreachable": "手数料が高く、この利益率には届きません。"
+    },
     "breakEvenRunsNone": "{{max}}ランまでに損益分岐点は見つかりませんでした。",
     "stockRuns": {
       "covers_other": "在庫で{{runs}}ランまかなえます。",

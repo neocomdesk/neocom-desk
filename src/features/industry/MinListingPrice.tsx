@@ -1,0 +1,108 @@
+import { useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button, FieldError, TextInput } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
+import { minListingPrice } from '@/engine/industry/minListingPrice';
+import type { ResolvedStandings } from '@/engine/market/standings';
+import { writeToClipboard } from '@/lib/clipboard';
+import { formatIsk } from '@/lib/isk';
+import { parsePercent } from '@/lib/parsePercent';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
+import { formatPercent } from './format';
+
+interface MinListingPriceProps {
+  totalCost: number | null;
+  quantity: number;
+  accountingLevel: number;
+  brokerRelationsLevel: number;
+  standing?: ResolvedStandings;
+  hubName: string;
+  hubSellPrice: number | null;
+}
+
+const formatPrice = (price: number) => formatIsk(price, Number.isInteger(price) ? 0 : 2);
+
+export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListingPriceProps) {
+  const { t } = useTranslation();
+  const [text, setText] = useState('');
+  const errorId = useId();
+  const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
+  const solved =
+    text.trim() === ''
+      ? null
+      : minListingPrice({
+          ...inputs,
+          targetMarginPct: parsePercent(text.replace('%', '')) ?? Number.NaN,
+        });
+  const copy = (price: number) =>
+    writeToClipboard(String(price)).then(
+      () => flash('copied'),
+      () => flash('failed')
+    );
+
+  return (
+    <div className="space-y-2">
+      <p>{t('industry.listingPrice.intro')}</p>
+      <label className="flex flex-wrap items-center gap-2">
+        <span className="text-text-dim">{t('industry.listingPrice.target')}</span>
+        <TextInput
+          size="sm"
+          inputMode="decimal"
+          aria-invalid={solved?.ok === false && solved.reason === 'invalidTarget'}
+          aria-describedby={solved?.ok === false ? errorId : undefined}
+          className="w-20 text-right tabular-nums"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <span aria-hidden="true" className="text-text-dim">
+          %
+        </span>
+      </label>
+      {solved && !solved.ok && (
+        <FieldError id={errorId}>{t(`industry.listingPrice.${solved.reason}`)}</FieldError>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="text-base font-semibold tabular-nums">
+          {solved?.ok
+            ? t('industry.listingPrice.perUnit', { price: formatPrice(solved.price) })
+            : '—'}
+        </p>
+        <Button
+          size="sm"
+          disabled={!solved?.ok}
+          onClick={solved?.ok ? () => void copy(solved.price) : undefined}
+        >
+          <Icon.CopyToClipboard size={Icon.ICON_SIZE.sm} aria-hidden="true" />
+          {copied === 'copied'
+            ? t('industry.listingPrice.copied')
+            : copied === 'failed'
+              ? t('industry.listingPrice.copyFailed')
+              : t('industry.listingPrice.copy')}
+        </Button>
+      </div>
+      {solved?.ok && (
+        <>
+          <p className="text-text-dim">
+            {t('industry.listingPrice.achieved', { value: formatPercent(solved.marginPct) })}
+          </p>
+          <p className="text-text-dim">
+            {hubSellPrice === null
+              ? t('industry.listingPrice.noHubPrice', { hub: hubName })
+              : t(
+                  solved.price > hubSellPrice
+                    ? 'industry.listingPrice.overHub'
+                    : 'industry.listingPrice.underHub',
+                  {
+                    hub: hubName,
+                    price: formatPrice(hubSellPrice),
+                    value: formatPercent(
+                      (Math.abs(solved.price - hubSellPrice) / hubSellPrice) * 100
+                    ),
+                  }
+                )}
+          </p>
+        </>
+      )}
+    </div>
+  );
+}

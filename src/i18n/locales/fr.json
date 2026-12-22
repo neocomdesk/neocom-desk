@@ -3898,6 +3898,23 @@
     "refresh": "Actualiser",
     "runs": "Cycles",
     "breakEvenRuns": "Cycles min.",
+    "listingPrice": {
+      "title": "Prix de mise en vente minimal",
+      "intro": "Saisissez la marge voulue après la taxe de vente et les frais de courtage. Une annonce à ce prix peut rester invendue.",
+      "target": "Marge visée",
+      "perUnit": "{{price}} ISK par unité",
+      "copy": "Copier le prix",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "achieved": "Marge à ce prix : {{value}}",
+      "overHub": "{{value}} au-dessus du prix de {{hub}} ({{price}} ISK).",
+      "underHub": "{{value}} au niveau ou en dessous du prix de {{hub}} ({{price}} ISK).",
+      "noHubPrice": "Aucun prix de {{hub}} à comparer.",
+      "missingCosts": "Certains coûts n’ont pas encore de prix.",
+      "noOutput": "Ce travail ne produit aucune unité.",
+      "invalidTarget": "Saisissez un nombre de 0 à moins de 100.",
+      "unreachable": "Les frais sont trop élevés pour atteindre cette marge."
+    },
     "breakEvenRunsNone": "Aucun seuil de rentabilité trouvé jusqu'à {{max}} cycles.",
     "stockRuns": {
       "covers_one": "Le stock couvre {{runs}} cycle.",

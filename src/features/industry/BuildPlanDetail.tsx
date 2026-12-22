@@ -399,6 +399,10 @@ export function BuildPlanDetail({
                 ? { forgone: ownedForSale.net, breakEvenPrice: heroFigures.breakEvenPrice }
                 : null,
             sellNow,
+            hubSellPrice:
+              entry.productTypeID === null
+                ? null
+                : (snapshot?.hubPrices[entry.productTypeID] ?? null),
           }}
           breakdownOpen={breakdownOpen}
           onBreakdownOpenChange={setBreakdownOpen}

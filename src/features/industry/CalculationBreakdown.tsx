@@ -12,6 +12,7 @@ import { formatCompactNumber } from '@/lib/compactNumber';
 import { formatDuration } from '@/lib/duration';
 import { formatIsk } from '@/lib/isk';
 import { formatCostIndex, formatPercent } from './format';
+import { MinListingPrice } from './MinListingPrice';
 import { rigKindLabel } from './rigFitLabels';
 import type { RigKind } from '@/engine/industry/types';
 
@@ -32,6 +33,7 @@ export interface BreakdownContext {
   planSeconds?: number;
   sellValue?: { forgone: number; breakEvenPrice: number | null } | null;
   sellNow?: ProductSellNow | null;
+  hubSellPrice?: number | null;
   nameOf?: (typeID: number) => string;
   depthRows?: readonly { typeID: number; name: string; walk: DepthPrice }[];
 }
@@ -349,6 +351,22 @@ export function CalculationBreakdown({
             )}
           </Section>
         )}
+
+        <Section title={t('industry.listingPrice.title')}>
+          <MinListingPrice
+            totalCost={
+              result.unpricedMaterials.length > 0
+                ? null
+                : result.totalCost + (context.sellValue?.forgone ?? 0)
+            }
+            quantity={context.productQuantity ?? 0}
+            accountingLevel={context.accountingLevel}
+            brokerRelationsLevel={context.brokerRelationsLevel}
+            standing={context.standing}
+            hubName={context.hubName}
+            hubSellPrice={context.hubSellPrice ?? null}
+          />
+        </Section>
 
         <Section title={t('industry.breakdown.useOrSellTitle')}>
           <p>{t('industry.breakdown.useOrSellBody')}</p>

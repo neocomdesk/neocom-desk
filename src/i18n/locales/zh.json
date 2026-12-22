@@ -3604,6 +3604,23 @@
     "refresh": "刷新",
     "runs": "运行次数",
     "breakEvenRuns": "最少次数",
+    "listingPrice": {
+      "title": "最低挂单价",
+      "intro": "输入扣除销售税和中介费后想要的利润率。按此价格挂单也不保证能卖出。",
+      "target": "目标利润率",
+      "perUnit": "每件 {{price}} ISK",
+      "copy": "复制价格",
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "achieved": "此价格的利润率：{{value}}",
+      "overHub": "比 {{hub}} 价格（{{price}} ISK）高 {{value}}。",
+      "underHub": "不高于 {{hub}} 价格（{{price}} ISK），相差 {{value}}。",
+      "noHubPrice": "没有可比较的 {{hub}} 价格。",
+      "missingCosts": "部分成本还没有价格。",
+      "noOutput": "此作业没有产出。",
+      "invalidTarget": "请输入 0 到 100（不含）之间的数字。",
+      "unreachable": "费用过高，无法达到此利润率。"
+    },
     "breakEvenRunsNone": "在 {{max}} 次运行以内找不到盈亏平衡点。",
     "stockRuns": {
       "covers_other": "库存可支持 {{runs}} 次运行。",

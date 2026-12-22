@@ -3899,6 +3899,23 @@
     "refresh": "Actualizar",
     "runs": "Ejecuciones",
     "breakEvenRuns": "Ejec. mín.",
+    "listingPrice": {
+      "title": "Precio de venta mínimo",
+      "intro": "Indica el margen que quieres tras el impuesto de venta y la comisión del corredor. Un anuncio a este precio puede no venderse.",
+      "target": "Margen objetivo",
+      "perUnit": "{{price}} ISK por unidad",
+      "copy": "Copiar precio",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "achieved": "Margen a este precio: {{value}}",
+      "overHub": "{{value}} por encima del precio de {{hub}} ({{price}} ISK).",
+      "underHub": "{{value}} igual o por debajo del precio de {{hub}} ({{price}} ISK).",
+      "noHubPrice": "No hay precio de {{hub}} para comparar.",
+      "missingCosts": "Algunos costes aún no tienen precio.",
+      "noOutput": "Este trabajo no produce unidades.",
+      "invalidTarget": "Introduce un número de 0 a menos de 100.",
+      "unreachable": "Las comisiones son demasiado altas para este margen."
+    },
     "breakEvenRunsNone": "No se encontró punto de equilibrio hasta {{max}} ejecuciones.",
     "stockRuns": {
       "covers_one": "El stock cubre {{runs}} ejecución.",

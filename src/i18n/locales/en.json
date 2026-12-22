@@ -3752,6 +3752,23 @@
     "refresh": "Refresh",
     "runs": "Runs",
     "breakEvenRuns": "Min. runs",
+    "listingPrice": {
+      "title": "Lowest listing price",
+      "intro": "Enter the margin you want after sales tax and broker fee. A listing at this price can still go unsold.",
+      "target": "Target margin",
+      "perUnit": "{{price}} ISK per unit",
+      "copy": "Copy price",
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "achieved": "Margin at this price: {{value}}",
+      "overHub": "{{value}} above the {{hub}} price ({{price}} ISK).",
+      "underHub": "{{value}} at or below the {{hub}} price ({{price}} ISK).",
+      "noHubPrice": "No {{hub}} price to compare.",
+      "missingCosts": "Some costs have no price yet.",
+      "noOutput": "This job makes no units.",
+      "invalidTarget": "Enter a number from 0 to less than 100.",
+      "unreachable": "Fees are too high to reach this margin."
+    },
     "breakEvenRunsNone": "No break even found up to {{max}} runs.",
     "stockRuns": {
       "covers_one": "Stock covers {{runs}} run.",

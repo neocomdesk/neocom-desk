@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { configureClipboard } from '@/lib/clipboard';
 import '@/i18n';
 import type { BuildResult } from '@/engine/industry/types';
 import { CalculationBreakdown, type BreakdownContext } from './CalculationBreakdown';
@@ -68,5 +70,33 @@ describe('CalculationBreakdown: the buy-order placement fee (issue #6167)', () =
   it('says nothing about it on Buy now', () => {
     renderBreakdown({ materialPriceBasis: 'sell' });
     expect(screen.queryByText(/placing those buy orders/)).not.toBeInTheDocument();
+  });
+});
+
+describe('CalculationBreakdown: lowest listing price (issue #7744)', () => {
+  const type = async (text: string) => {
+    await userEvent.type(screen.getByRole('textbox', { name: /Target margin/ }), text);
+  };
+
+  it('solves a unit price, copies only that number and never invents a hub price', async () => {
+    const written: string[] = [];
+    configureClipboard(async (text) => {
+      written.push(text);
+    });
+    renderBreakdown({ hubSellPrice: null });
+    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
+    await type('10');
+    expect(screen.getByText('No Jita price to compare.')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Copy price' }));
+    expect(written).toHaveLength(1);
+    expect(Number(written[0])).toBeGreaterThan(565 / 10);
+    configureClipboard(null);
+  });
+
+  it('gives a reason and disables copy on invalid input', async () => {
+    renderBreakdown();
+    await type('abc');
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a number from 0');
+    expect(screen.getByRole('button', { name: 'Copy price' })).toBeDisabled();
   });
 });
