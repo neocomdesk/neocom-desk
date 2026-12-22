@@ -124,7 +124,11 @@ const INIT = () => {
     for (const entry of list.getEntries()) state.longTasks.push(entry.duration);
   }).observe({ type: 'longtask', buffered: true });
   setInterval(() => {
-    const count = document.getElementsByTagName('*').length;
+    const count = document.body
+      ? document.body.querySelectorAll(
+          '*:not([role="status"].animate-pulse, [role="status"][class*="animate-pulse"])'
+        ).length
+      : 0;
     if (count !== state.count) {
       state.count = count;
       state.changedAt = performance.now();

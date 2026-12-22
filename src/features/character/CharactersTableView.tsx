@@ -1,3 +1,4 @@
+import { useCallback, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/components/ui';
 import type { DataTableColumn, DataTableSort } from '@/components/ui/DataTable';
@@ -29,6 +30,20 @@ export function CharactersTableView({
   onToggleSpFarm: (characterId: number) => void;
 }) {
   const { t } = useTranslation();
+  const rowContextMenu = useCallback(
+    (row: CharacterRow, tr: ReactElement) => (
+      <CharacterRowContextMenu
+        characterId={row.character.characterId}
+        name={row.character.name}
+        spFarm={spExtractionEnabled ? row.spFarm : undefined}
+        onToggleSpFarm={() => onToggleSpFarm(row.character.characterId)}
+        onRemove={() => onRemove(row.character.characterId, row.character.name)}
+      >
+        {tr}
+      </CharacterRowContextMenu>
+    ),
+    [spExtractionEnabled, onToggleSpFarm, onRemove]
+  );
   return (
     <div className="overflow-x-auto">
       {extractionSummary && (
@@ -45,17 +60,7 @@ export function CharactersTableView({
         onSortChange={onSortChange}
         onRowClick={(row) => onSelect(row.character.characterId)}
         rowMoreActions
-        rowContextMenu={(row, tr) => (
-          <CharacterRowContextMenu
-            characterId={row.character.characterId}
-            name={row.character.name}
-            spFarm={spExtractionEnabled ? row.spFarm : undefined}
-            onToggleSpFarm={() => onToggleSpFarm(row.character.characterId)}
-            onRemove={() => onRemove(row.character.characterId, row.character.name)}
-          >
-            {tr}
-          </CharacterRowContextMenu>
-        )}
+        rowContextMenu={rowContextMenu}
       />
     </div>
   );
