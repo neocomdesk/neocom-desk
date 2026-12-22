@@ -103,7 +103,9 @@ after CI and `/code-review`. Triage puts `hold-for-review` on UI tickets; if a
 ticket without it turns out to add or change something a user sees (a new
 control, text, layout, state or page), add the label yourself
 (`gh issue edit <n> --add-label hold-for-review`) and follow this section. A new
-string in an existing message slot, or a pure engine change, is not "visible UI".
+string in an existing message slot, or a pure engine change, is not "visible UI":
+it is not held, but a change to any `src/i18n/locales` file still gets the
+eight-language capture and review below.
 
 A ticket carrying the `hold-for-review` label ends with an **open, unmerged PR
 with screenshots, after a UI/UX review in all eight languages**, never a merge. Check the label right
@@ -136,7 +138,8 @@ pick one and say why in the PR. What changes:
   exception. Reach the state in English, then call
   `shootAllLanguages(page, `${OUT}/<state>-<width>`)`
   (`scripts/dev/video/kit/languageShots.ts`) where you would have called
-  `page.screenshot`. It switches the language in place, so selectors stay
+  `page.screenshot`, passing `{ fullPage: true }` for a page taller than the
+  screen and `{ target: locator }` for an element shot. It switches the language in place, so selectors stay
   English and open dialogs stay open, writes `<state>-<width>-<code>.png`, and
   logs which languages make the page scroll sideways. That log does not see
   clipping inside a panel or dialog: only looking does. Japanese, Korean or
@@ -151,12 +154,13 @@ pick one and say why in the PR. What changes:
   `.claude/skills/improve-ui/RUBRIC.md` and the ticket's brief, and the line
   "Read-only review. Read only the screenshots and the files named. Run no
   tests, lint, typecheck, build or scripts. Edit no files. No `gh` writes." Tell
-  each to open every one of its screenshots and check, at 1440 and 390: hierarchy and grouping, spacing and alignment,
+  each to open every one of its screenshots. The `en`+`de` reviewer alone checks
+  design and code, at 1440 and 390: hierarchy and grouping, spacing and alignment,
   overflow/clipping/tap size, empty/loading/error/long-text states, reuse of
   `src/components/ui` primitives over hand-rolled markup (`npm run ui:catalog`
   names), §6c cues for every link/menu/row/gesture, restraint (any control the
   row click or detail view already covers), and token use (no raw colours, sizes
-  or one-off classes). In each language also check: labels clipped, truncated or
+  or one-off classes). All four check their languages for: labels clipped, truncated or
   overlapping, awkward wraps, columns pushed out of line, untranslated UI text,
   broken plurals or `{{placeholders}}`, and wording that is wrong in its context.
   EVE names (items, systems, ships) and mock data may be English. Each returns findings, each `FIX`, `NARROW` or `KILL` with
@@ -181,7 +185,8 @@ pick one and say why in the PR. What changes:
   line per language saying what was found, or "clean".
 - Step 8 still runs (CI green, `/code-review` already done before the PR).
 - The UI/UX review above is not optional and not label-dependent: it runs for
-  every ticket whose diff adds or changes something a user sees, before the PR is
+  every ticket whose diff adds or changes something a user sees, a locale string
+  included, before the PR is
   opened. If you are unsure whether a diff is visible UI, run it.
 - Skip step 9: never run `finish.mjs` and never merge. Instead: release the
   claim (`gh issue edit <n> --remove-assignee @me --remove-label in-progress`),

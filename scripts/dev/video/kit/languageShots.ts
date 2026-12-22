@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { DEFAULT_LANGUAGE, LANGUAGES, type LanguageCode } from '../../../../src/i18n/languages';
 
 const LANGUAGE_MODULE = '/src/i18n/language.ts';
@@ -16,13 +16,18 @@ async function switchLanguage(page: Page, code: LanguageCode): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('lang', code);
 }
 
-export async function shootAllLanguages(page: Page, pathPrefix: string): Promise<LanguageCode[]> {
+export async function shootAllLanguages(
+  page: Page,
+  pathPrefix: string,
+  { fullPage, target }: { fullPage?: boolean; target?: Locator } = {}
+): Promise<void> {
   const overflowing: LanguageCode[] = [];
   for (const { code } of LANGUAGES) {
     await switchLanguage(page, code);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
-    await page.screenshot({ path: `${pathPrefix}-${code}.png`, scale: 'css' });
+    const shot = { path: `${pathPrefix}-${code}.png`, scale: 'css' } as const;
+    await (target ? target.screenshot(shot) : page.screenshot({ ...shot, fullPage }));
     const overflows = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
     );
@@ -30,5 +35,4 @@ export async function shootAllLanguages(page: Page, pathPrefix: string): Promise
   }
   await switchLanguage(page, DEFAULT_LANGUAGE);
   console.log(`${pathPrefix}: page overflows sideways in [${overflowing.join(', ')}]`);
-  return overflowing;
 }
