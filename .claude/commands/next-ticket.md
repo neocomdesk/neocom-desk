@@ -103,13 +103,10 @@ after CI and `/code-review`. Triage puts `hold-for-review` on UI tickets; if a
 ticket without it turns out to add or change something a user sees (a new
 control, text, layout, state or page), add the label yourself
 (`gh issue edit <n> --add-label hold-for-review`) and follow this section. A new
-string in an existing message slot, or a pure engine change, is not "visible UI":
-it is not held, but a change to any `src/i18n/locales` file still gets the
-eight-language capture and review below. When the PR is not held, the shots stay
-in `.cache` and the PR body lists only the per-language findings.
+string in an existing message slot, or a pure engine change, is not "visible UI".
 
 A ticket carrying the `hold-for-review` label ends with an **open, unmerged PR
-with screenshots, after a UI/UX review in all eight languages**, never a merge. Check the label right
+with screenshots, after a UI/UX review**, never a merge. Check the label right
 after step 2's claim (`gh issue view <n> --json labels`) and again before step 7.
 When the ticket names mockups to design, build the stories first (per
 `docs/design/mockups/README.md`, 1440 and 390, in the folder the ticket names),
@@ -118,7 +115,7 @@ pick one and say why in the PR. What changes:
 - Step 7: pass `--hold` to `open-pr.mjs`. It does not arm auto-merge. Use
   `Part of #<n>` in the commit and PR body, never `Closes`, so the issue stays
   open.
-- **Screenshots (required: desktop and mobile, all eight languages).** Before opening the PR, capture
+- **Screenshots (required, desktop and mobile).** Before opening the PR, capture
   every state the ticket names in the real app at **1440** wide and at **390**
   wide (`page.setViewportSize({ width: 390, height: 844 })`). Use the committed
   video harness, which mocks EVE login, ESI and prices with no real account:
@@ -132,64 +129,49 @@ pick one and say why in the PR. What changes:
   and sortable columns (`docs/design/overview-widgets.md`, "Standing rule for a
   new or changed Widget Kind"). Pages that need Firebase
   data use the emulators as in `.claude/skills/manual-testing/SKILL.md`. Missing
-  mock data goes in the scene, never in app code. A spinner, a blank page or
-  "Something went wrong" is a failed capture.
-- **Every language.** Every state above, at both widths, is shot in every entry
-  of `LANGUAGES` (`src/i18n/languages.ts`); the Overview widget matrix is not an
-  exception. Reach the state in English, then call
-  ``shootAllLanguages(page, `${OUT}/<state>-<width>`)``
-  (`scripts/dev/video/kit/languageShots.ts`) where you would have called
-  `page.screenshot`, passing `{ fullPage: true }` for a page taller than the
-  screen and `{ target: locator }` for an element shot. It switches the language in place, so selectors stay
-  English and open dialogs stay open, writes `<state>-<width>-<code>.png`, and
-  logs which languages make the page scroll sideways. That log does not see
-  clipping inside a panel or dialog: only looking does. Japanese, Korean or
-  Chinese drawn as empty boxes is a failed capture.
+  mock data goes in the scene, never in app code. Open every PNG: a spinner, a
+  blank page or "Something went wrong" is a failed capture.
+- **English only, unless the ticket is about other languages.** Never capture or
+  review other languages for any other ticket, even one that adds or changes
+  strings. When the ticket fixes text or layout in other languages, also check
+  just those, at both widths: reach the state in English, then call
+  ``shootAllLanguages(page, `${OUT}/<state>-<width>`, { languages: ['de'] })``
+  (`scripts/dev/video/kit/languageShots.ts`; `fullPage` and `target` work as in
+  `page.screenshot`). Open each PNG on its own at full size.
 - **UI/UX review, then revise (mandatory, looped).** This is the pass that
-  replaces the "second round to fix the mess" after a UI ticket lands. Spawn four
-  read-only reviewer sub-agents in parallel, one per language pair (`en`+`de`,
-  `fr`+`es`, `ru`+`ja`, `ko`+`zh`), each with its languages' screenshot paths at
-  both widths, the list of changed
+  replaces the "second round to fix the mess" after a UI ticket lands. Spawn one
+  read-only reviewer sub-agent with the screenshot paths, the list of changed
   UI files (`git diff --name-only origin/develop...HEAD -- src`), `docs/DESIGN.md`
   (esp. §6c interaction grammar), `PRODUCT.md`,
   `.claude/skills/improve-ui/RUBRIC.md` and the ticket's brief, and the line
   "Read-only review. Read only the screenshots and the files named. Run no
   tests, lint, typecheck, build or scripts. Edit no files. No `gh` writes." Tell
-  each to open every one of its screenshots. The `en`+`de` reviewer alone checks
-  design and code, at 1440 and 390: hierarchy and grouping, spacing and alignment,
+  it to check, at 1440 and 390: hierarchy and grouping, spacing and alignment,
   overflow/clipping/tap size, empty/loading/error/long-text states, reuse of
   `src/components/ui` primitives over hand-rolled markup (`npm run ui:catalog`
   names), §6c cues for every link/menu/row/gesture, restraint (any control the
   row click or detail view already covers), and token use (no raw colours, sizes
-  or one-off classes). All four check their languages for: labels clipped, truncated or
-  overlapping, awkward wraps, columns pushed out of line, untranslated UI text,
-  broken plurals or `{{placeholders}}`, and wording that is wrong in its context.
-  EVE names (items, systems, ships) and mock data may be English. Each returns findings, each `FIX`, `NARROW` or `KILL` with
+  or one-off classes). It returns findings, each `FIX`, `NARROW` or `KILL` with
   the rule it rests on. Fix every `FIX`/`KILL` you do not have a written reason to
-  decline (in the layout or in the locale file, whichever is at fault), in one
-  pass per file, **re-capture every screenshot**, and run the
+  decline, in one pass per file, **re-capture every screenshot**, and run the
   review again on the new shots. Repeat until a round returns no `FIX`/`KILL`,
   at most 3 rounds; list anything still open in the PR body. Do not skip a round
   because the first one found only small things: small spacing and state misses
   are exactly what used to need the second pass. If the fixes touched logic
   rather than classes/layout, re-run `/code-review` on them before the PR.
 - Commit the capture spec where it is, and the final `en` PNGs only, desktop and
-  mobile, under
-  `docs/design/mockups/<folder>/implemented/`. The other languages' shots are for
-  the agent's own checking: never commit them or show them in the PR, even when a
-  ticket asks for them. Push, and put the `en` shots in the PR body
+  mobile, under `docs/design/mockups/<folder>/implemented/`. Other languages'
+  shots are never committed or shown in the PR. Push, and put the `en` shots in the PR body
   as a desktop | mobile table per state so they render. Image URL, exactly:
   `https://raw.githubusercontent.com/neocomdesk/neocom-desk/$(git rev-parse HEAD)/docs/design/mockups/<folder>/implemented/<file>.png`
   with the pushed commit SHA. Never `HEAD`, `develop` or a relative path: `HEAD`
   is the default branch (`develop`), which lacks the PNGs until merge, so the
   images 404. After pushing, `curl -sI <url>` must return 200 before you open
   the PR; fix the URL if not. The PR body also lists
-  the design choice, the review findings and what was fixed or declined, and one
-  line saying which languages and widths were checked and what was still open.
+  the design choice, the review findings and what was fixed or declined.
 - Step 8 still runs (CI green, `/code-review` already done before the PR).
 - The UI/UX review above is not optional and not label-dependent: it runs for
-  every ticket whose diff adds or changes something a user sees, a locale string
-  included, before the PR is
+  every ticket whose diff adds or changes something a user sees, before the PR is
   opened. If you are unsure whether a diff is visible UI, run it.
 - Skip step 9: never run `finish.mjs` and never merge. Instead: release the
   claim (`gh issue edit <n> --remove-assignee @me --remove-label in-progress`),
@@ -389,9 +371,9 @@ batch the exploration reads, and make one edit per file rather than a stream of
 small ones. `/code-review` runs its axes as parallel sub-agents — do not run them inline. For work that
 isn't from a ticket, `/do-it` is the equivalent of steps 5-7.
 
-If the diff adds or changes visible UI or a `src/i18n/locales` file, step 5 is not finished at the commit:
-run the screenshot capture (both widths, all eight languages) and the looped
-UI/UX review from "Hold for review" now, fix what it finds, and only then go on to step 6. Do not open the PR and
+If the diff adds or changes visible UI, step 5 is not finished at the commit:
+run the screenshot capture and the looped UI/UX review from "Hold for review"
+now, fix what it finds, and only then go on to step 6. Do not open the PR and
 leave UI problems for a follow-up.
 
 ## 6. Sync with main
