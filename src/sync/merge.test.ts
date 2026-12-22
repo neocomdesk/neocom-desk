@@ -836,3 +836,11 @@ describe('mergeFeed: incremental pull', () => {
     expect(result.pullCreate).toEqual([remote]);
   });
 });
+
+describe('adopted visitor plans', () => {
+  it('are pushed alongside newer cloud plans on the first sync', () => {
+    const adopted = localPlan({ id: 'adopted', updatedAt: 1 });
+    const result = mergeRecords([adopted], [], [remotePlan({ id: 'cloud' })], NOW);
+    expect(result.pushUpserts.map((plan) => plan.id)).toEqual(['adopted']);
+  });
+});

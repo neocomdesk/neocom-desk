@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { db, type BuildPlanRecord } from '@/db';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { db, type BuildPlanRecord, type SkillPlanRecord } from '@/db';
 import { useBuildGroups } from './buildGroups';
 import { useExpandedGroups } from './expandedGroups';
 import { ownerIdFor, VISITOR_OWNER_ID } from '@/lib/visitorOwner';
@@ -22,15 +22,55 @@ function plan(id: string, characterId: number): BuildPlanRecord {
   };
 }
 
+function skillPlan(id: string, characterId: number): SkillPlanRecord {
+  return {
+    id,
+    characterId,
+    name: id,
+    entries: [{ skillTypeID: 3300, targetLevel: 3 }],
+    remapCount: 0,
+    updatedAt: 5,
+  };
+}
+
 describe('visitor owner', () => {
   beforeEach(async () => {
     await db.buildPlans.clear();
+    await db.skillPlans.clear();
     await db.settings.clear();
   });
 
   it('uses the visitor id only when there is no Character', () => {
     expect(ownerIdFor(null)).toBe(VISITOR_OWNER_ID);
     expect(ownerIdFor(42)).toBe(42);
+  });
+
+  it.each([0, 1, 3])('moves %i visitor Skill Plans once, unchanged', async (count) => {
+    const visitorPlans = Array.from({ length: count }, (_, i) =>
+      skillPlan(`v${i}`, VISITOR_OWNER_ID)
+    );
+    await db.skillPlans.bulkPut([...visitorPlans, skillPlan('cloud', 42)]);
+
+    expect(await adoptVisitorBuilds(42)).toBe(count > 0);
+    expect(await adoptVisitorBuilds(42)).toBe(false);
+
+    expect(await db.skillPlans.where('characterId').equals(42).sortBy('id')).toEqual(
+      [skillPlan('cloud', 42), ...visitorPlans.map((p) => ({ ...p, characterId: 42 }))].sort(
+        (a, b) => a.id.localeCompare(b.id)
+      )
+    );
+  });
+
+  it('still adopts Build Plans when adopting Skill Plans fails', async () => {
+    await db.buildPlans.put(plan('a', VISITOR_OWNER_ID));
+    const where = vi.spyOn(db.skillPlans, 'where').mockImplementation(() => {
+      throw new Error('broken');
+    });
+
+    await expect(adoptVisitorBuilds(42)).resolves.toBe(true);
+
+    expect((await db.buildPlans.get('a'))?.characterId).toBe(42);
+    where.mockRestore();
   });
 
   it('moves visitor plans and groups to the new Character', async () => {

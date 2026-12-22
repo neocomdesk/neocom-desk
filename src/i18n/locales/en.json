@@ -3126,6 +3126,8 @@
     "editBonus": "Edit bonus"
   },
   "plans": {
+    "visitorEmptyHint": "Create a plan, then add the skills you want to train.",
+    "visitorNote": "Training times assume default attributes and no trained skills. Log in to use your own, and to see your queue and remaps.",
     "closest": {
       "title": "Who's closest",
       "titleCount_one": "Who's closest · {{count}} Character",

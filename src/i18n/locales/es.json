@@ -3249,6 +3249,8 @@
     "editBonus": "Editar bonificación"
   },
   "plans": {
+    "visitorEmptyHint": "Crea un plan y añade las habilidades que quieres entrenar.",
+    "visitorNote": "Los tiempos de entrenamiento suponen atributos por defecto y ninguna habilidad entrenada. Inicia sesión para usar los tuyos y ver tu cola y tus reasignaciones.",
     "closest": {
       "title": "Quién está más cerca",
       "titleCount_one": "Quién está más cerca · {{count}} personaje",

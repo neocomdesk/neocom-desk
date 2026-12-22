@@ -3126,6 +3126,8 @@
     "editBonus": "Bonus bearbeiten"
   },
   "plans": {
+    "visitorEmptyHint": "Erstellen Sie einen Plan und fügen Sie dann die Skills hinzu, die Sie trainieren wollen.",
+    "visitorNote": "Die Trainingszeiten gehen von Standardattributen und keinen trainierten Skills aus. Melden Sie sich an, um Ihre eigenen Werte zu verwenden und Ihre Warteschlange und Neuverteilungen zu sehen.",
     "closest": {
       "title": "Wer ist am nächsten",
       "titleCount_one": "Wer ist am nächsten · {{count}} Charakter",

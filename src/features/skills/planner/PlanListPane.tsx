@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -65,6 +66,7 @@ export function PlanListPane({
 
   const showImplantsNote =
     height !== 'sidebar' &&
+    activeCharacterId !== VISITOR_OWNER_ID &&
     stats !== undefined &&
     (plans ?? []).some((plan) => readsLoadedImplants(plan.whatIfImplants));
 
@@ -113,7 +115,10 @@ export function PlanListPane({
     pendingDeletes.defer({
       id,
       message: t('plans.deleted', { name: allPlans?.find((p) => p.id === id)?.name ?? '' }),
-      commit: () => markPlanDeleted(characterId, id),
+      commit: async () => {
+        const owner = (await db.skillPlans.get(id))?.characterId ?? characterId;
+        await markPlanDeleted(owner, id);
+      },
     });
   }
 
@@ -148,6 +153,9 @@ export function PlanListPane({
             headingRef={headingRef}
             plans={plans}
             stats={stats}
+            emptyHintKey={
+              activeCharacterId === VISITOR_OWNER_ID ? 'plans.visitorEmptyHint' : undefined
+            }
             activePlanId={activePlanId}
             autoRenamePlanId={autoRenamePlanId}
             onAutoRenameStarted={spendFocusName}

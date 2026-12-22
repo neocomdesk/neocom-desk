@@ -13,7 +13,7 @@ import type {
 } from '@/lib/shortcuts';
 import { MARKET_TABS, MINING_TABS } from './pageTabs';
 
-const SKILL_PLANS_PATH = '/skills/plans';
+export const SKILL_PLANS_PATH = '/skills/plans';
 
 export type RouteTarget = [string, { state: unknown }];
 

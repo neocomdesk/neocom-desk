@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   loadSkillCatalog,
@@ -89,6 +90,14 @@ export function usePlanEditorData(characterId: number | null): PlanEditorData {
         },
         () => false
       );
+      if (characterId === VISITOR_OWNER_ID) {
+        const ok = await catalogDone;
+        if (cancelled) return;
+        if (!ok) setCatalogFailed(true);
+        setTrainedSkillsKnown(true);
+        setLoadedFor(characterId);
+        return;
+      }
       const [skillsResult, attrsResult, implantsResult] = await Promise.allSettled([
         loadCorrectedSkills(characterId, Date.now()),
         loadCharacterAttributes(characterId),

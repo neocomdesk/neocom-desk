@@ -3003,6 +3003,8 @@
     "editBonus": "编辑加成"
   },
   "plans": {
+    "visitorEmptyHint": "新建一个计划，然后添加想要训练的技能。",
+    "visitorNote": "训练时间按默认属性和未训练任何技能计算。登录后即可使用你自己的数据，并查看训练队列和属性重置。",
     "closest": {
       "title": "谁最接近",
       "titleCount_other": "谁最接近 · {{count}} 个角色",

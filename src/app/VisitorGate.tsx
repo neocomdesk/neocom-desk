@@ -5,6 +5,7 @@ import { PageHeader, Spinner, Tabs, useTabsId } from '@/components/ui';
 import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
 import { usePageTab } from '@/lib/usePageTab';
 import type { PageTabs } from '@/lib/pageTabs';
+import { SkillsSubNav } from '@/features/skills/SkillsSubNav';
 import { pageTitleFor } from './documentTitle';
 import { NAV_PAGES, navTabs } from './navDestinations';
 import { PAGE_TABS } from './pageTabs';
@@ -29,6 +30,7 @@ function VisitorBlankPage({ path }: { path: AppRoutePath }) {
   return (
     <div className="mx-auto max-w-page space-y-4">
       <PageHeader title={title} />
+      {path.startsWith('/skills/') && <SkillsSubNav />}
       {tabs && <BlankTabs page={tabs} path={path} label={title} />}
       <VisitorSignInCard source="locked_page">{t('visitor.pageNeedsLogin')}</VisitorSignInCard>
     </div>
