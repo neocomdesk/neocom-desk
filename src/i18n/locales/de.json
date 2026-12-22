@@ -14570,8 +14570,8 @@
   },
   "notifications": {
     "extractorOffer": {
-      "body": "Lass dich auf diesem Gerät warnen, bevor ein Extraktor stoppt, auch wenn Neocom Desk geschlossen ist.",
-      "enable": "Benachrichtige mich",
+      "body": "Lassen Sie sich auf diesem Gerät warnen, bevor ein Extraktor stoppt, auch wenn Neocom Desk geschlossen ist.",
+      "enable": "Benachrichtigen",
       "confirmed": "Extraktor-Benachrichtigungen sind aktiv. Bei geschlossener App gelten die Zeiten vom letzten Öffnen.",
       "settingsLink": "Benachrichtigungseinstellungen",
       "dismiss": "Angebot für Extraktor-Benachrichtigungen ausblenden"

@@ -9,7 +9,7 @@ import {
 } from './permission';
 import { enableWebPush } from './webPush';
 
-export function useNotificationAsk(hasCharacter: boolean) {
+export function useNotificationAsk(eligible: boolean) {
   const { value, setValue } = useNotificationPromptState();
   const { permission, refresh } = useNotificationPermission();
   const hydrated = useHydratedStore(useNotificationPromptState);
@@ -18,7 +18,7 @@ export function useNotificationAsk(hasCharacter: boolean) {
   const visible = shouldShowPermissionExplainer({
     hydrated,
     seen: value.seen,
-    hasCharacter,
+    hasCharacter: eligible,
     permission,
     installRequired,
   });

@@ -29,10 +29,10 @@ function stubNotification(permission: NotificationPermission, answer: Notificati
   return stub.requestPermission;
 }
 
-function renderOffer(characterIds = [7]) {
+function renderOffer(characterIds = [7], ready = true) {
   return render(
     <MemoryRouter>
-      <ExtractorAlertOffer characterIds={characterIds} />
+      <ExtractorAlertOffer characterIds={characterIds} ready={ready} />
     </MemoryRouter>
   );
 }
@@ -86,6 +86,24 @@ describe('ExtractorAlertOffer', () => {
     await user.click(screen.getByRole('button', { name: /dismiss extractor/i }));
     await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
     expect(events).toHaveBeenCalledWith('extractor_alert_offer', { step: 'dismissed' });
+  });
+
+  it('stays away while colonies are loading or failed', async () => {
+    stubNotification('default', 'granted');
+    await useNotificationPromptState.getState().hydrate();
+    const { container } = renderOffer([7], false);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('goes away when the bell explainer is answered', async () => {
+    stubNotification('default', 'granted');
+    await db.characters.put({ characterId: 7, name: 'Pilot', ownerHash: 'oh', addedAt: 1 });
+    const user = userEvent.setup();
+    renderOffer();
+    await offer();
+    render(<NotificationExplainer />);
+    await user.click(await screen.findByRole('button', { name: /not now/i }));
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
   });
 
   it('goes away when another tab answers', async () => {

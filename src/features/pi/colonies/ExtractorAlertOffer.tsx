@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Button, IconButton, Panel } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
+import { usePushFailure } from '@/features/notifications/pushFailure';
 import { useNotificationPreferences } from '@/features/notifications/preferencesStore';
 import { useNotificationAsk } from '@/features/notifications/useNotificationAsk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -13,24 +14,32 @@ import { extractorAlertOn } from './extractorAlertModel';
 
 let shownReported = false;
 
-export function ExtractorAlertOffer({ characterIds }: { characterIds: readonly number[] }) {
+export function ExtractorAlertOffer({
+  characterIds,
+  ready,
+}: {
+  characterIds: readonly number[];
+  ready: boolean;
+}) {
   const { t } = useTranslation();
   const prefs = useNotificationPreferences((state) => state.value);
   const prefsHydrated = useHydratedStore(useNotificationPreferences);
-  const wanted = prefsHydrated && extractorAlertOn(prefs, characterIds);
+  const wanted = ready && prefsHydrated && extractorAlertOn(prefs, characterIds);
   const { visible, permission, installRequired, dismiss, enable } = useNotificationAsk(wanted);
-  const [asked, setAsked] = useState(false);
+  const [granted, setGranted] = useState(false);
+  const pushFailed = usePushFailure((state) => state.value !== null);
+  useHydratedStore(usePushFailure);
   const linkRef = useRef<HTMLAnchorElement>(null);
 
-  const confirmed = asked && permission === 'granted';
-  const offering = !asked || permission === 'default';
-  const offered = visible && offering && (installRequired || webPushSupport() === 'supported');
+  const confirmed = granted && permission === 'granted';
+  const offered = visible && (installRequired || webPushSupport() === 'supported');
+  const askable = offered && !installRequired;
 
   useEffect(() => {
-    if (!offered || shownReported) return;
+    if (!askable || shownReported) return;
     shownReported = true;
     reportUsage('extractor_alert_offer', { step: 'shown' });
-  }, [offered]);
+  }, [askable]);
 
   useEffect(() => {
     if (confirmed) linkRef.current?.focus({ preventScroll: true });
@@ -39,8 +48,10 @@ export function ExtractorAlertOffer({ characterIds }: { characterIds: readonly n
   if (!offered && !confirmed) return null;
 
   const accept = () => {
-    setAsked(true);
-    void enable(() => reportUsage('extractor_alert_offer', { step: 'accepted' }));
+    void enable(() => {
+      setGranted(true);
+      reportUsage('extractor_alert_offer', { step: 'accepted' });
+    });
   };
   const decline = () => {
     reportUsage('extractor_alert_offer', { step: 'dismissed' });
@@ -52,7 +63,11 @@ export function ExtractorAlertOffer({ characterIds }: { characterIds: readonly n
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 text-xs text-text-dim">
         <p role="status" className="min-w-0 flex-1 basis-64">
           {confirmed
-            ? t('notifications.extractorOffer.confirmed')
+            ? t(
+                pushFailed
+                  ? 'settings.notifications.reach.failed'
+                  : 'notifications.extractorOffer.confirmed'
+              )
             : t(
                 installRequired
                   ? 'notifications.prompt.installRequiredBody'
@@ -71,6 +86,7 @@ export function ExtractorAlertOffer({ characterIds }: { characterIds: readonly n
               </Button>
             )}
             <IconButton
+              size="sm"
               icon={<Icon.Close />}
               label={t('notifications.extractorOffer.dismiss')}
               onClick={decline}

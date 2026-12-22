@@ -548,25 +548,24 @@ export function ColoniesTab({
             </p>
           </Panel>
 
-          {!loading && !error && !data?.planetsFetchFailed && (
-            <ExtractorAlertOffer
-              characterIds={charactersWithRunningExtractor(
-                [
-                  ...ownRows.map((row) => ({
-                    characterId,
-                    detail: details.get(row.planetId)?.cached?.data ?? null,
-                  })),
-                  ...altGroups.flatMap((group) =>
-                    group.colonies.map(({ detail }) => ({
-                      characterId: group.characterId,
-                      detail,
-                    }))
-                  ),
-                ],
-                nowMs
-              )}
-            />
-          )}
+          <ExtractorAlertOffer
+            ready={!loading && !error && !data?.planetsFetchFailed}
+            characterIds={charactersWithRunningExtractor(
+              [
+                ...ownRows.map((row) => ({
+                  characterId,
+                  detail: details.get(row.planetId)?.cached?.data ?? null,
+                })),
+                ...altGroups.flatMap((group) =>
+                  group.colonies.map(({ detail }) => ({
+                    characterId: group.characterId,
+                    detail,
+                  }))
+                ),
+              ],
+              nowMs
+            )}
+          />
         </>
       )}
     </>

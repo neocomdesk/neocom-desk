@@ -10,5 +10,5 @@ _Recorded 2026-12-22 · issue #7702._
   is a timed push built from the uploaded projection and needs no EVE login. This departs from
   issue #7702, which said alerts arrive only while the app is open. The row therefore offers no
   EVE login; the bell's existing closed-app offer still follows a grant.
-- **Usage:** `extractor_alert_offer` counts `shown` (once per page load), `accepted` (permission
+- **Usage:** `extractor_alert_offer` counts `shown` (once per page load, not for the iPhone install row, which cannot be accepted), `accepted` (permission
   granted) and `dismissed`.
