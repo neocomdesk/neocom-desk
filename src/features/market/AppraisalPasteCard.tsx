@@ -20,7 +20,7 @@ import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
-import { countPasteLines, flaggedBoxLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
+import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
 import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
 import { ASSETS_ENDPOINTS, type AppraisalOwnedPref } from './appraisalOwnedPref';
@@ -54,6 +54,7 @@ interface AppraisalPasteCardProps {
   openedAt: number;
   appraiseFromForm: (run: () => void) => void;
   unmatchedNote: ReactNode;
+  errorLines?: ReadonlySet<number>;
 }
 
 export function AppraisalPasteCard({
@@ -77,6 +78,7 @@ export function AppraisalPasteCard({
   openedAt,
   appraiseFromForm,
   unmatchedNote,
+  errorLines,
 }: AppraisalPasteCardProps) {
   const { t } = useTranslation();
   const { text, setText, loading } = controller;
@@ -147,11 +149,7 @@ export function AppraisalPasteCard({
         <LineNumberTextArea
           id="market-appraisal-text"
           value={text}
-          errorLines={flaggedBoxLines(
-            text,
-            controller.result?.pasteText,
-            controller.result?.unmatched ?? []
-          )}
+          errorLines={errorLines}
           onChange={(event) => setText(event.target.value)}
           onSubmitChord={() => {
             if (controller.canAppraise && !loading) appraiseFromForm(controller.appraise);

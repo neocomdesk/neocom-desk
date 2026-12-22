@@ -90,17 +90,19 @@ export function countPasteLines(text: string): number {
   return text.split(LINE_BREAK).filter((line) => line.trim() !== '').length;
 }
 
-export function flaggedBoxLines(
+export function unmatchedInDraft<T extends { lines: number[] }>(
   draft: string,
   appraised: string | undefined,
-  flagged: readonly { lines: readonly number[] }[]
-): Set<number> {
-  if (appraised === undefined) return new Set();
+  unmatched: T[]
+): T[] {
+  if (appraised === undefined) return unmatched;
   const then = appraised.split(LINE_BREAK);
-  const bad = new Set(flagged.flatMap(({ lines }) => lines).map((line) => then[line - 1]));
-  return new Set(
-    draft.split(LINE_BREAK).flatMap((text, index) => (bad.has(text) ? [index + 1] : []))
-  );
+  const now = draft.split(LINE_BREAK);
+  return unmatched.flatMap((entry) => {
+    const bad = new Set(entry.lines.map((line) => then[line - 1]));
+    const lines = now.flatMap((text, index) => (bad.has(text) ? [index + 1] : []));
+    return lines.length > 0 ? [{ ...entry, lines }] : [];
+  });
 }
 
 const PASTE_BOX_MIN_ROWS = 4;

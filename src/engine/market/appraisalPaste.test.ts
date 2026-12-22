@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   countPasteLines,
-  flaggedBoxLines,
+  unmatchedInDraft,
   removeItemFromPaste,
   parseAppraisalPaste,
   parseAppraisalPasteDetailed,
@@ -421,29 +421,30 @@ describe('quantityColumnChoices', () => {
   });
 });
 
-describe('flaggedBoxLines', () => {
-  const flagged = [{ lines: [2, 4] }];
-  const submitted = 'Tritanium 1\r\nNope 2\r\nPyerite 3\r\nNope 4';
+describe('unmatchedInDraft', () => {
+  const unmatched = [{ name: 'Nope', lines: [2, 4] }];
+  const appraised = 'Tritanium 1\r\nNope 2\r\nPyerite 3\r\nNope 4';
+  const linesIn = (draft: string) => unmatchedInDraft(draft, appraised, unmatched);
 
-  it('marks the lines that did not match, whatever the line breaks', () => {
-    expect(flaggedBoxLines(submitted.replaceAll('\r\n', '\n'), submitted, flagged)).toEqual(
-      new Set([2, 4])
-    );
+  it('keeps the numbers whatever the line breaks', () => {
+    expect(linesIn(appraised.replaceAll('\r\n', '\n'))).toEqual(unmatched);
   });
 
-  it('unmarks only the line that was edited', () => {
-    expect(
-      flaggedBoxLines('Tritanium 1\nMexallon 2\nPyerite 3\nNope 4', submitted, flagged)
-    ).toEqual(new Set([4]));
+  it('drops only the line that was edited', () => {
+    expect(linesIn('Tritanium 1\nMexallon 2\nPyerite 3\nNope 4')).toEqual([
+      { name: 'Nope', lines: [4] },
+    ]);
   });
 
   it('follows a line that moved', () => {
-    expect(flaggedBoxLines('Tritanium 1\nPyerite 3\nNope 4', submitted, flagged)).toEqual(
-      new Set([3])
-    );
+    expect(linesIn('Tritanium 1\nPyerite 3\nNope 4')).toEqual([{ name: 'Nope', lines: [3] }]);
   });
 
-  it('marks nothing before a list has been appraised', () => {
-    expect(flaggedBoxLines(submitted, undefined, flagged)).toEqual(new Set());
+  it('drops an entry with no lines left', () => {
+    expect(linesIn('Tritanium 1')).toEqual([]);
+  });
+
+  it('leaves the entries alone when the appraised text is unknown', () => {
+    expect(unmatchedInDraft('Tritanium 1', undefined, unmatched)).toBe(unmatched);
   });
 });
