@@ -22,10 +22,11 @@ import { useCadence } from './cadencePref';
 import { PI_MAP_HREF, PLAN_CUSTOMS_HASH } from './piPlanLink';
 import { useSellHub } from './sellHub';
 import {
+  SYNCED_PI_COLONY_CUSTOMS_KEY,
   SYNCED_PI_CUSTOMS_KEY,
+  withColonyCustoms,
   withCustomsOverride,
   withoutCustomsOverride,
-  type CustomsOverrides,
 } from './customsOverride';
 import { useGoalPlannerPrefs } from './goalPlannerPrefs';
 import {
@@ -36,7 +37,9 @@ import {
   plannerColonies,
   plannerPolicy,
   priceBooks,
+  type PlannerColonyRow,
 } from './goalPlannerModel';
+import type { CustomsScope } from './GoalPlannerRail';
 import { loadGoalPlannerPrices } from './goalPlannerSnapshot';
 import { usePiSnapshot } from './usePiSnapshot';
 import { usePlanetRichness } from './richnessOverride';
@@ -124,21 +127,29 @@ function GoalPlanner({
   const prices: PlanPrices | null =
     useKeyedLoad(pi && hubHydrated ? hub.id : null, loadPrices).data ?? null;
 
-  const [customsEdits, setCustomsEdits] = useState<CustomsOverrides | null>(null);
-  const customsOverrides = customsEdits ?? snapshot?.customsOverrides ?? null;
+  const customsOverrides = snapshot?.customsOverrides ?? null;
   const writeCustoms = useCallback(
-    (systemId: number, percent: number | null) => {
-      const current = customsEdits ?? snapshot?.customsOverrides ?? {};
-      const next =
-        percent === null
-          ? withoutCustomsOverride(current, systemId)
-          : withCustomsOverride(current, systemId, percent / 100);
-      setCustomsEdits(next);
-      void setSyncedSetting(SYNCED_PI_CUSTOMS_KEY, next)
+    (row: PlannerColonyRow, scope: CustomsScope, percent: number | null) => {
+      if (!snapshot) return;
+      const rate = percent === null ? null : percent / 100;
+      const system = snapshot.customsOverrides;
+      const [key, next] =
+        scope === 'colony'
+          ? [
+              SYNCED_PI_COLONY_CUSTOMS_KEY,
+              withColonyCustoms(snapshot.colonyCustoms ?? {}, characterId, row.planetId, rate),
+            ]
+          : [
+              SYNCED_PI_CUSTOMS_KEY,
+              rate === null
+                ? withoutCustomsOverride(system, row.systemId)
+                : withCustomsOverride(system, row.systemId, rate),
+            ];
+      void setSyncedSetting(key, next)
         .then(() => scheduleSync(characterId, { collections: ['settings'] }))
         .catch(() => {});
     },
-    [characterId, customsEdits, snapshot]
+    [characterId, snapshot]
   );
 
   const restartHours = cadence.restartDays * HOURS_PER_DAY;

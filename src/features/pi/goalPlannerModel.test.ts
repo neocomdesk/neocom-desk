@@ -268,6 +268,12 @@ describe('plannerColonies', () => {
     expect(overridden.taxAssumed).toBe(false);
   });
 
+  it("charges a colony its own exception, not its neighbour's", () => {
+    const rows = plannerColonies({ ...snapshot(), colonyRates: { [OCEANIC_ID]: 0.05 } }, PREFS);
+    expect(rows.find((row) => row.planetId === OCEANIC_ID)!.colony!.taxRate).toBe(0.05);
+    expect(rows.find((row) => row.planetId === TEMPERATE_ID)!.colony!.taxRate).toBeCloseTo(0.06, 9);
+  });
+
   it('marks a colony the pilot switched off as not enabled, and goalPlannerInput leaves it out', () => {
     const rows = plannerColonies(snapshot(), { ...PREFS, disabled: new Set([OCEANIC_ID]) });
     expect(rows.find((row) => row.planetId === OCEANIC_ID)!.enabled).toBe(false);

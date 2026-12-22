@@ -35,6 +35,8 @@ import { isEnterCommit } from '@/lib/isEnterCommit';
 
 const COMMIT_DEBOUNCE_MS = 300;
 
+export type CustomsScope = 'system' | 'colony';
+
 function UnitsBox({
   value,
   onCommit,
@@ -230,18 +232,35 @@ function ColonyRow({
   size: ControlSize;
   focusCustoms: boolean;
   onToggle: (enabled: boolean) => void;
-  onCustomsChange: (percent: number | null) => void;
+  onCustomsChange: (scope: CustomsScope, percent: number | null) => void;
 }) {
   const { t } = useTranslation();
   const excluded = excludedText(row, t);
   const inputId = useId();
   const noteId = useId();
+  const [scope, setScope] = useState<CustomsScope>(row.colonyOverridden ? 'colony' : 'system');
   const assumedPercent = customsRatePercent(ASSUMED_UNKNOWN_CUSTOMS);
-  const customsLabel = t('piPlan.colonyCustomsLabel', {
+  const effectivePercent = customsRatePercent(row.taxRate);
+  const inheritedPercent = customsRatePercent(row.inherited.taxRate);
+  const own = scope === 'colony';
+  const overridden = own ? row.colonyOverridden : row.systemOverridden;
+  const fieldPercent = own
+    ? row.colonyOverridden
+      ? effectivePercent
+      : null
+    : row.inherited.taxAssumed
+      ? null
+      : inheritedPercent;
+  const customsLabel = t(own ? 'piPlan.colonyCustomsOwnLabel' : 'piPlan.colonyCustomsLabel', {
     label: t('piPlan.colonyCustoms'),
     name,
     system: systemName,
   });
+  const source = row.colonyOverridden
+    ? t('piPlan.colonyCustomsFromColony', { percent: effectivePercent })
+    : row.systemOverridden
+      ? t('piPlan.colonyCustomsFromSystem', { percent: effectivePercent, system: systemName })
+      : t('piPlan.colonyCustomsFromDefault', { percent: effectivePercent });
   return (
     <li className="space-y-1 border-b border-line pb-2 last:border-b-0 last:pb-0">
       <label className={`flex items-center gap-2 ${tappableRowClassName}`}>
@@ -268,37 +287,62 @@ function ColonyRow({
         </p>
       ) : (
         <div className="space-y-1 pl-6">
+          <SegmentedControl
+            label={t('piPlan.colonyCustomsScope', { name })}
+            options={[
+              { value: 'system', label: t('piPlan.colonyCustomsScopeSystem') },
+              { value: 'colony', label: t('piPlan.colonyCustomsScopeColony') },
+            ]}
+            value={scope}
+            onChange={setScope}
+            size={size}
+            uppercase={false}
+            fill
+          />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <label htmlFor={inputId} className="text-xs text-text-dim">
               {t('piPlan.colonyCustoms')}
             </label>
             <PercentInput
+              key={scope}
               id={inputId}
               autoFocus={focusCustoms}
               commitOn="blur"
               size={size}
-              value={row.taxAssumed ? null : customsRatePercent(row.taxRate)}
-              placeholder={row.taxAssumed ? String(assumedPercent) : undefined}
+              value={fieldPercent}
+              placeholder={
+                fieldPercent === null ? String(own ? inheritedPercent : assumedPercent) : undefined
+              }
               aria-label={customsLabel}
               aria-describedby={noteId}
-              onCommit={(percent) => onCustomsChange(percent)}
+              onCommit={(percent) => onCustomsChange(scope, percent)}
             />
             <span className="text-[0.6875rem] text-text-dim">%</span>
             <InfoTooltip
               label={t('common.aboutLabel', { label: customsLabel })}
               content={
-                row.taxOverridden
+                overridden
                   ? t('piPlan.colonyCustomsOverridden')
                   : customsSourceText(row.taxSource, t)
               }
             />
-            {row.taxOverridden && (
-              <Button variant="ghost" size="sm" onClick={() => onCustomsChange(null)}>
+            {!own && row.systemOverridden && (
+              <Button variant="ghost" size="sm" onClick={() => onCustomsChange('system', null)}>
                 {t('piPlan.colonyCustomsReset')}
+              </Button>
+            )}
+            {row.colonyOverridden && (
+              <Button variant="ghost" size="sm" onClick={() => onCustomsChange('colony', null)}>
+                {t('piPlan.colonyCustomsUseSystem')}
               </Button>
             )}
           </div>
           <p id={noteId} className="text-[0.6875rem] text-text-dim">
+            <span className="block">
+              {own
+                ? t('piPlan.colonyCustomsColonyOnly')
+                : t('piPlan.colonyCustomsSystemWide', { system: systemName })}
+            </span>
             {row.taxAssumed ? (
               <span className="inline-flex flex-wrap items-center gap-1 text-warning">
                 <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} />
@@ -312,7 +356,7 @@ function ColonyRow({
                 </button>
               </span>
             ) : (
-              t('piPlan.colonyCustomsSystemWide', { system: systemName })
+              <span className="block">{source}</span>
             )}
           </p>
         </div>
@@ -340,7 +384,7 @@ export function ColoniesSection({
   expanded: boolean;
   onToggleExpanded: () => void;
   onToggle: (planetId: number, enabled: boolean) => void;
-  onCustomsChange: (systemId: number, percent: number | null) => void;
+  onCustomsChange: (row: PlannerColonyRow, scope: CustomsScope, percent: number | null) => void;
 }) {
   const { t } = useTranslation();
   const enabled = rows.filter((row) => row.enabled).length;
@@ -375,7 +419,7 @@ export function ColoniesSection({
               systemName={systemName(row.systemId)}
               size={size}
               onToggle={(next) => onToggle(row.planetId, next)}
-              onCustomsChange={(percent) => onCustomsChange(row.systemId, percent)}
+              onCustomsChange={(scope, percent) => onCustomsChange(row, scope, percent)}
             />
           ))}
         </ul>

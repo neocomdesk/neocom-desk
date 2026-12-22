@@ -23,13 +23,15 @@ import {
   type TotalColonyEarnings,
 } from './colonyEarningsModel';
 import type { CustomsRateSource } from './customsRate';
-import { type CustomsOverrides } from './customsOverride';
+import { type ColonyCustoms, type CustomsOverrides } from './customsOverride';
 import { resolveColonyCustoms } from './colonyCustoms';
 import { effectiveLocalResources, type RichnessByPlanet } from './effectiveResources';
 
 export const DEFAULT_PLANNER_HEADS = 10;
 
 export interface PlannerSnapshot {
+  colonyRates?: CustomsOverrides;
+  colonyCustoms?: ColonyCustoms;
   pi: PiData;
   nowMs: number;
   colonies: readonly CharacterPlanet[];
@@ -61,6 +63,9 @@ export interface PlannerColonyRow {
   taxRate: number;
   taxSource: CustomsRateSource;
   taxOverridden: boolean;
+  systemOverridden: boolean;
+  colonyOverridden: boolean;
+  inherited: { taxRate: number; taxAssumed: boolean };
   rateUnknown: boolean;
   taxAssumed: boolean;
   headsAssumed: boolean;
@@ -125,10 +130,12 @@ export function plannerColonies(
     const planetId = planet.planet_id;
     const systemId = planet.solar_system_id;
     const customs = resolveColonyCustoms({
+      planetId,
       systemId,
       security: snapshot.securityBySystem.get(systemId) ?? null,
       skill: snapshot.customsSkill,
       overrides: prefs.customsOverrides,
+      colonyRates: snapshot.colonyRates,
     });
     const { taxRate } = customs;
     const own = advice.get(planetId) ?? null;
