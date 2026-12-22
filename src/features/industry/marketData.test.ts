@@ -111,6 +111,7 @@ describe('loadMarketSnapshot', () => {
     );
 
     expect(snapshot!.hubPrices[34]).toBeCloseTo(4.95);
+    expect(snapshot!.hubSellMin?.[34]).toBe(5.5);
     expect(snapshot!.hubBuyPrices[34]).toBeCloseTo(4.32);
     expect(snapshot!.averagePrices?.[34]).toBeCloseTo(4.05);
     expect(snapshot!.hubSellVolumes).toEqual({ 34: 100 });

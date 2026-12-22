@@ -24,7 +24,6 @@ const ALLOWED_LONG = [
   'industry.vs90dTooltip',
   'industry.marketOpportunitiesLiquidityTooltip',
   'industry.iskPerHourTooltip',
-  'industry.breakEvenPriceTooltip',
   'industry.costIndexTooltip',
   'industry.costIndexOverrideTooltip',
   'wallet.marginTooltip',

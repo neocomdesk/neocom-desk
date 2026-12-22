@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { Modal, ValueList, ValueRow } from '@/components/ui';
-import { brokerFeePct, salesTaxPct } from '@/engine/industry/fees';
+import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import type { RealizedProfitResult } from '@/engine/industry/realizedProfit';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import { formatIsk } from '@/lib/isk';
-import { Section } from './CalculationBreakdown';
 import { formatPercent } from './format';
+import { planFeeRates } from './planFeeRates';
 
 interface RealizedProfitBreakdownProps {
   open: boolean;
@@ -29,14 +29,11 @@ export function RealizedProfitBreakdown({
   lostCost = 0,
 }: RealizedProfitBreakdownProps) {
   const { t } = useTranslation();
-  const taxPct = salesTaxPct(accountingLevel, standing?.feeDiscountFactor);
-  const brokerPct = brokerFeePct(
+  const { taxPct, brokerPct } = planFeeRates({
+    accountingLevel,
     brokerRelationsLevel,
-    standing?.factionStanding,
-    standing?.corpStanding,
-    standing?.safetyTaxPct,
-    standing?.feeDiscountFactor
-  );
+    standing,
+  });
 
   const margin = profit.marginPct;
 
@@ -89,8 +86,9 @@ export function RealizedProfitBreakdown({
           )}
         </ValueList>
 
-        <Section title={t('industry.realizedBreakdown.notesTitle')}>
-          <div className="space-y-1.5 text-text-dim">
+        <section className="space-y-1.5">
+          <h3 className={eyebrowClassName}>{t('industry.realizedBreakdown.notesTitle')}</h3>
+          <div className="space-y-1.5 text-xs leading-relaxed text-text-dim">
             <p>{t('industry.realizedBreakdown.revenue')}</p>
             <p>
               {t('industry.realizedBreakdown.salesTax', {
@@ -114,7 +112,7 @@ export function RealizedProfitBreakdown({
               </p>
             )}
           </div>
-        </Section>
+        </section>
       </div>
     </Modal>
   );

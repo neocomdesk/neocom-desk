@@ -21,6 +21,7 @@ import { hubPricesAtPercent } from '@/features/market/hubPricesAtPercent';
 
 export interface MarketSnapshot {
   hubPrices: HubPrices;
+  hubSellMin?: HubPrices;
   hubBuyPrices: HubPrices;
   hubSellVolumes: HubPrices;
   adjustedPrices: AdjustedPrices | null;
@@ -188,13 +189,17 @@ export function loadMarketSnapshots(
   return requests.map(async (request) => {
     const { prices: hubAggregates, unreachable } = await hubBatches.get(request.hub.stationId)!;
     const hubPrices: HubPrices = {};
+    const hubSellMin: HubPrices = {};
     const hubBuyPrices: HubPrices = {};
     const hubSellVolumes: HubPrices = {};
     const percent = request.pricePercent ?? DEFAULT_PRICE_PERCENT;
     for (const typeId of request.typeIds) {
       const aggregate = hubAggregates.get(typeId);
       if (!aggregate) continue;
-      if (aggregate.sellMin !== null) hubPrices[typeId] = atPercent(aggregate.sellMin, percent);
+      if (aggregate.sellMin !== null) {
+        hubSellMin[typeId] = aggregate.sellMin;
+        hubPrices[typeId] = atPercent(aggregate.sellMin, percent);
+      }
       if (aggregate.buyMax !== null) hubBuyPrices[typeId] = atPercent(aggregate.buyMax, percent);
       hubSellVolumes[typeId] = aggregate.sellVolume;
     }
@@ -218,6 +223,7 @@ export function loadMarketSnapshots(
     const regionId = (await lookupSolarSystem(systemId))?.regionId;
     return {
       hubPrices,
+      hubSellMin,
       hubBuyPrices,
       hubSellVolumes,
       adjustedPrices: global?.adjusted ?? null,

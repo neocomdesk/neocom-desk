@@ -183,10 +183,10 @@ describe('PlanVerdictHero: how owned materials are counted', () => {
     expect(screen.getByText('Loses money')).toBeInTheDocument();
   });
 
-  it('opens the calculation breakdown from the break-even ⓘ', async () => {
+  it('opens the lowest listing price popover from the break-even ⓘ', async () => {
     renderHero();
     await userEvent.click(screen.getByRole('button', { name: 'About Break-even' }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Target margin/ })).toBeInTheDocument();
   });
 
   it('says only "profit after fees" when the plan uses no owned materials', () => {
@@ -237,17 +237,30 @@ describe('PlanVerdictHero: Log Production', () => {
 });
 
 describe('PlanVerdictHero: calculation breakdown', () => {
-  it('opens a modal from the results and explains where material and product prices come from', async () => {
-    renderHero({ openBreakdown: true });
-
+  const open = async (row: RegExp) => {
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Materials: Jita buy now/i)).toBeTruthy();
-    expect(within(dialog).getByText(/Ore, ice and gas: priced as themselves/i)).toBeTruthy();
-    expect(within(dialog).getByText(/Owned units: 0 ISK/i)).toBeTruthy();
-    expect(within(dialog).getByText(/Rifter: always the Jita sell order price/i)).toBeTruthy();
+    await userEvent.click(within(dialog).getByRole('button', { name: row }));
+    return within(dialog);
+  };
+
+  it('keeps every explanation folded until its row is opened', () => {
+    renderHero({ openBreakdown: true });
+    const rows = within(screen.getByRole('dialog')).getAllByRole('button', { expanded: false });
+    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Owned units come off first/)).toBeNull();
   });
 
-  it('lists the order book levels each Depth Price walked, and keeps the product on the sell order price (issue #3993)', () => {
+  it('says where material and product prices come from', async () => {
+    renderHero({ openBreakdown: true });
+    expect(screen.getByText('Jita Buy now prices')).toBeTruthy();
+    const dialog = await open(/Material cost/);
+    expect(dialog.getByText(/Owned units come off first/)).toBeTruthy();
+    expect(dialog.queryByText('Owned units cost 0 ISK.')).toBeNull();
+    await open(/Rifter sale/);
+    expect(dialog.getByText('The Jita sell order price.')).toBeTruthy();
+  });
+
+  it('lists the order book levels each Depth Price walked (issue #3993)', async () => {
     const walk = {
       best: 4,
       avg: 4.5,
@@ -265,56 +278,53 @@ describe('PlanVerdictHero: calculation breakdown', () => {
       openBreakdown: true,
     });
 
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Order book depth')).toBeTruthy();
-    expect(within(dialog).getByText(/Tritanium needs at least 1% .* Jita/)).toBeTruthy();
-    expect(
-      within(dialog).getByText(/Rifter's own sale price is still the lowest sell order/)
-    ).toBeTruthy();
-    expect(within(dialog).getByText('Tritanium: 300 needed · 4.50 avg')).toBeTruthy();
-    expect(within(dialog).getByText('4.00 ISK × 150')).toBeTruthy();
-    expect(within(dialog).getByText('5.00 ISK × 150 (of 850 listed)')).toBeTruthy();
+    const dialog = await open(/Material cost/);
+    expect(dialog.getByText('Order book depth')).toBeTruthy();
+    expect(dialog.getByText('Tritanium: 300 needed · 4.50 avg')).toBeTruthy();
+    expect(dialog.getByText('4.00 ISK × 150')).toBeTruthy();
+    expect(dialog.getByText('5.00 ISK × 150 (of 850 listed)')).toBeTruthy();
   });
 
-  it('has no order book section when nothing walked the book', () => {
+  it('warns about a book too thin to fill without opening anything', () => {
+    const walk = {
+      best: 4,
+      avg: 4,
+      need: 300,
+      filled: 100,
+      listed: 100,
+      covered: false,
+      levels: [{ price: 4, units: 100, listed: 100 }],
+    };
+    renderHero({
+      breakdown: { ...BREAKDOWN, depthRows: [{ typeID: 34, name: 'Tritanium', walk }] },
+      openBreakdown: true,
+    });
+    expect(screen.getByText(/Tritanium: only 100 listed of 300 needed/)).toBeTruthy();
+  });
+
+  it('has no order book section when nothing walked the book', async () => {
     renderHero({ openBreakdown: true });
-    expect(within(screen.getByRole('dialog')).queryByText('Order book depth')).toBeNull();
+    const dialog = await open(/Material cost/);
+    expect(dialog.queryByText('Order book depth')).toBeNull();
   });
 
-  it("names the buy-order basis when that is the plan's basis", async () => {
+  it("names the buy-order basis when that is the plan's basis", () => {
     renderHero({ breakdown: { ...BREAKDOWN, materialPriceBasis: 'buy' }, openBreakdown: true });
-
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Materials: Jita buy order/i)).toBeTruthy();
-    expect(within(dialog).getByText(/Rifter: always the Jita sell order price/i)).toBeTruthy();
+    expect(screen.getByText('Jita Buy order prices')).toBeTruthy();
   });
 
-  it("quotes the plan's own figures rather than a generic formula", async () => {
+  it("quotes the plan's own figures", async () => {
     renderHero({ openBreakdown: true });
-
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Total cost = materials .*500.*65.*565/)).toBeTruthy();
-    expect(within(dialog).getByText(/10\.5%/)).toBeTruthy();
-    expect(within(dialog).getByText(/10 units × .*100,000/)).toBeTruthy();
-    expect(within(dialog).getByText(/Total cost .*565.* ÷ \(10 units/)).toBeTruthy();
-  });
-
-  it('explains the use-or-sell comparison and its two selling bases', async () => {
-    renderHero({ openBreakdown: true });
-
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Sell now: fills standing buy orders/i)).toBeTruthy();
-    expect(
-      within(dialog).getByText(/the chosen side has no order, you get no verdict/i)
-    ).toBeTruthy();
+    expect(within(dialog).getByText(/10 × .*100,000/)).toBeTruthy();
+    expect(within(dialog).getByText(/Jita cost index 2\.30%/)).toBeTruthy();
   });
 
   it('drops the material-efficiency wording for a reaction, which has none', async () => {
     renderHero({ breakdown: { ...BREAKDOWN, isReaction: true }, openBreakdown: true });
-
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText(/Reactions have no ME/i)).toBeTruthy();
-    expect(within(dialog).queryByText(/after ME 10/i)).toBeNull();
+    const dialog = await open(/Material cost/);
+    expect(dialog.getByText(/Reactions have no ME/i)).toBeTruthy();
+    expect(dialog.queryByText(/after ME 10/i)).toBeNull();
   });
 });
 
@@ -431,5 +441,31 @@ describe('PlanVerdictHero 90-day median note', () => {
     unmount();
     renderHero({ vs90dPct: null });
     expect(screen.queryByText(/90-day median/)).not.toBeInTheDocument();
+  });
+});
+
+describe('PlanVerdictHero: break-even without a profit figure', () => {
+  const unknown = { ...RESULT, profit: null };
+  const breakEvenStat = () => screen.getByText('Break-even').closest('div')!.parentElement!;
+
+  it('keeps the listing price calculator when only the product has no price', async () => {
+    renderHero({ result: unknown, figures: figuresFor(unknown, null) });
+    expect(breakEvenStat()).not.toHaveTextContent('—');
+    await userEvent.click(screen.getByRole('button', { name: 'About Break-even' }));
+    expect(screen.getByRole('textbox', { name: /Target margin/ })).toBeInTheDocument();
+  });
+
+  it('keeps break-even beside a profit figure when only the resale basis is unpriced', () => {
+    renderHero({ breakdown: { ...BREAKDOWN, costsIncomplete: true } });
+    expect(screen.getByText('Break-even').closest('div')!.parentElement).not.toHaveTextContent('—');
+  });
+
+  it('shows no break-even figure while costs are incomplete and profit unknown', () => {
+    renderHero({
+      result: unknown,
+      figures: figuresFor(unknown, null),
+      breakdown: { ...BREAKDOWN, costsIncomplete: true },
+    });
+    expect(breakEvenStat()).toHaveTextContent('—');
   });
 });
