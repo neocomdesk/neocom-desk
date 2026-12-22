@@ -136,10 +136,14 @@ pick one and say why in the PR. What changes:
   read-only reviewer sub-agent with the screenshot paths, the list of changed
   UI files (`git diff --name-only origin/develop...HEAD -- src`), `docs/DESIGN.md`
   (esp. §6c interaction grammar), `PRODUCT.md`,
-  `.claude/skills/improve-ui/RUBRIC.md` and the ticket's brief, and the line
+  `.claude/skills/improve-ui/RUBRIC.md`, the ticket's brief, the baseline shots
+  and design note from step 4a, and the line
   "Read-only review. Read only the screenshots and the files named. Run no
   tests, lint, typecheck, build or scripts. Edit no files. No `gh` writes." Tell
-  it to check, at 1440 and 390: hierarchy and grouping, spacing and alignment,
+  it to answer first: is the page better than before, does it meet the goal, and
+  would the change be bad or look bad anywhere? A clearly better solution is a
+  `KILL` that names it, within the limits in step 4a. Then check, at 1440 and
+  390: hierarchy and grouping, spacing and alignment,
   overflow/clipping/tap size, empty/loading/error/long-text states, reuse of
   `src/components/ui` primitives over hand-rolled markup (`npm run ui:catalog`
   names), §6c cues for every link/menu/row/gesture, restraint (any control the
@@ -376,6 +380,31 @@ report back a single line: `PROCEED`, or the outcome it applied
   and **STOP**.
 - Otherwise continue.
 
+## 4a. UI pass before building
+
+Run this when the ticket will add or change something a user sees, visible bug
+fixes included; if unsure, run it. Skip it for engine-only and string-only work.
+
+1. **Baseline.** Write the capture spec now (see "Hold for review",
+   "Screenshots") and shoot today's page, English, at 1440 and 390, into
+   `.cache/t<n>-before`. The after shots reuse the spec. A new page has no
+   baseline.
+2. **Critique.** Spawn one sub-agent, told "Read-only review. Run no tests or
+   scripts, edit no files, no `gh` writes", with the baseline shots, the ticket,
+   `docs/DESIGN.md`, `PRODUCT.md` and `.claude/skills/improve-ui/RUBRIC.md`. It
+   answers: what is the user trying to do; would the change as written make the
+   page worse or look bad at either width; does something on screen already do
+   this; is there a better way to reach the goal, and which way wins.
+3. **Decide.** Note the chosen design, what you rejected and why. Build from
+   that note, give it to the after review, and put it in the PR body.
+
+"The ticket's design is fine" is a valid answer; do not invent a redesign. A
+better design must still meet the ticket's goal without widening its scope or
+overriding a mockup or decision Shawn already chose: build the chosen one and
+put the concern in the PR body. If the goal itself would make the app worse and
+no design avoids that, hand the ticket back as `ready-for-human` with the reason,
+as step 4 does.
+
 ## 5. Implement — `/implement <n>`
 
 Invoke the `implement` skill against issue `<n>`. It drives `/tdd` at the
@@ -391,8 +420,8 @@ isn't from a ticket, `/do-it` is the equivalent of steps 5-7.
 
 If the diff adds or changes visible UI, step 5 is not finished at the commit:
 run the screenshot capture and the looped UI/UX review from "Hold for review"
-now, fix what it finds, and only then go on to step 6. Do not open the PR and
-leave UI problems for a follow-up. If the diff touches a UI string or the ticket
+(the after half of step 4a) now, fix what it finds, and only then go on to
+step 6. Do not open the PR and leave UI problems for a follow-up. If the diff touches a UI string or the ticket
 is about other languages, follow "Languages" too.
 
 ## 6. Sync with main
