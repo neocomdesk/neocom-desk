@@ -26048,7 +26048,7 @@
         "pilot": "Log in a Character first."
       },
       "sharesFit": "This shares your ship and fit with people who can see this op.",
-      "sharesFitAndSkills": "This shares your ship and fit with people who can see this op, and your skill check with those who run it.",
+      "sharesFitAndSkills": "This shares your ship and fit with people who can see this op, and your skill check and ship readiness with those who run it.",
       "addCorpFit": "Add from corp doctrine",
       "addSavedFit": "Add my fitting",
       "pasteFit": "Paste a fit",
@@ -26092,8 +26092,8 @@
       "coming": "Coming",
       "maybe": "Maybe",
       "role": "Role",
-      "shareSkills": "Share my skill check with the FC",
-      "shareSkillsHint": "Whether you can fly it (skills and implants), what is missing, and which doctrine ships you can fly.",
+      "shareSkills": "Share my skill check and ship readiness with the FC",
+      "shareSkillsHint": "Whether you can fly it (skills and implants), what is missing, which doctrine ships you can fly, and whether you have the fitted ship.",
       "trackedNotice": "Attendance is tracked for every pilot in the fleet.",
       "refused": {
         "fleet-gone": "{{name}} is not in a fleet. Form the fleet in game, then start tracking.",
@@ -26377,6 +26377,43 @@
       "link": "Sign up: {{link}}",
       "copy": "Copy Discord ping",
       "copied": "Discord ping copied"
+    },
+    "readiness": {
+      "column": "Ship",
+      "state": {
+        "ready": "Ready",
+        "notReady": "Not ready",
+        "unknown": "Unknown",
+        "notShared": "Not shared"
+      },
+      "disclaimerLabel": "About ship readiness",
+      "disclaimer": "EVE’s API can take up to an hour to report in-game changes.",
+      "menu": "Shopping list",
+      "listTitle": "Shopping list",
+      "station": "Station or structure",
+      "stationPlaceholder": "Search by name…",
+      "stationOptions": "Matching places",
+      "counts": "Counts loose items at this place, including station containers. Items fitted to or inside a ship do not count. Implants and boosters are not included.",
+      "item": "Item",
+      "required": "Required",
+      "available": "Available",
+      "missing": "Missing",
+      "context": "{{pilot}} · {{place}} · Inventory from {{time}}",
+      "shipElsewhere": "Your closest matching ship is at {{place}}.",
+      "noShortfall": "No shopping shortfall",
+      "copyShort": "Copy missing items",
+      "copyFit": "Copy full fit",
+      "copiedShort": "Missing items copied for multibuy.",
+      "copiedFit": "Full fit copied for multibuy.",
+      "aboard_one": "{{count}} aboard, not fitted",
+      "aboard_other": "{{count}} aboard, not fitted",
+      "problem": {
+        "scope": "This character has not granted access to assets.",
+        "missing": "Assets could not be loaded.",
+        "truncated": "The asset list is incomplete.",
+        "stale": "The asset list is out of date and could not be refreshed.",
+        "fit": "This fit has lines that could not be read."
+      }
     }
   },
   "discord": {

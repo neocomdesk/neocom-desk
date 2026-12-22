@@ -11,6 +11,7 @@ import {
   type FleetOpRecord,
   type RemoteFleetOp,
 } from '@/engine/fleets/sync';
+import type { FleetSignUp } from '@/engine/fleets/types';
 import { MINUTE_MS } from '@/lib/age';
 import { callableErrorCode, callableErrorReason } from '@/lib/callableError';
 import { useActiveCharacter } from '@/stores/activeCharacter';
@@ -279,5 +280,41 @@ export async function fetchLinkOp(opId: string): Promise<void> {
     await db.fleetOps.put(
       mergeRemote(held, view, mine, new Set(signer === undefined ? [] : [signer]))
     );
+  });
+}
+
+const reported = new Set<string>();
+
+export function reportReadiness(
+  opId: string,
+  entry: FleetSignUp,
+  readiness: FleetSignUp['readiness']
+): Promise<void> {
+  const { characterId, shipTypeId, fitId, eft } = entry;
+  const key = JSON.stringify([opId, characterId, shipTypeId, fitId, eft, readiness?.ready ?? null]);
+  if (!fleetSyncEnabled() || reported.has(key)) return Promise.resolve();
+  reported.add(key);
+  return enqueue(async () => {
+    await call(characterId, 'setFleetReadinessCallable', {
+      opId,
+      shipTypeId,
+      fitId,
+      eft,
+      readiness,
+    });
+    reported.delete(key);
+    const patch = (rows: FleetSignUp[]) =>
+      rows.map((row) =>
+        row.characterId === characterId &&
+        row.shipTypeId === shipTypeId &&
+        row.fitId === fitId &&
+        row.eft === eft
+          ? { ...row, readiness }
+          : row
+      );
+    await change(opId, ({ signUps, server }) => ({
+      signUps: patch(signUps),
+      ...(server ? { server: { ...server, signUps: patch(server.signUps) } } : {}),
+    }));
   });
 }

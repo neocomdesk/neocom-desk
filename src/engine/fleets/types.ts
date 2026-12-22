@@ -21,6 +21,7 @@ export {
   type FleetPilotShip,
   type FleetRole,
   type FleetSignUp,
+  type FleetReadiness,
   type FleetSkillReport,
   type FleetWaiter,
 } from '../../../functions/src/fleetModel';

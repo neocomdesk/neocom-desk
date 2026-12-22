@@ -24818,7 +24818,7 @@
         "pilot": "请先登录一个角色。"
       },
       "sharesFit": "这会把你的舰船和配装分享给能看到本行动的人。",
-      "sharesFitAndSkills": "这会把你的舰船和配装分享给能看到本行动的人，并把你的技能检查结果分享给主持人。",
+      "sharesFitAndSkills": "这会把你的舰船和配装分享给能看到本行动的人，并把技能检查和舰船就绪状态分享给主持人。",
       "addCorpFit": "从军团标准配装添加",
       "addSavedFit": "添加我的装配",
       "pasteFit": "粘贴配装",
@@ -24862,8 +24862,8 @@
       "coming": "会来",
       "maybe": "可能",
       "role": "职责",
-      "shareSkills": "将我的技能检查结果分享给 FC",
-      "shareSkillsHint": "你能否驾驶（技能和植入体）、缺少什么，以及你能驾驶哪些标准配装舰船。",
+      "shareSkills": "将我的技能检查和舰船就绪状态分享给 FC",
+      "shareSkillsHint": "你能否驾驶（技能和植入体）、缺少什么、能驾驶哪些标准配装舰船，以及是否拥有装配好的舰船。",
       "trackedNotice": "舰队中的每位飞行员都会被追踪出勤。",
       "refused": {
         "fleet-gone": "{{name}} 不在舰队中。请在游戏中组建舰队，然后开始追踪。",
@@ -25136,6 +25136,42 @@
       "link": "报名：{{link}}",
       "copy": "复制 Discord 通知",
       "copied": "Discord 通知已复制"
+    },
+    "readiness": {
+      "column": "舰船",
+      "state": {
+        "ready": "已就绪",
+        "notReady": "未就绪",
+        "unknown": "未知",
+        "notShared": "未分享"
+      },
+      "disclaimerLabel": "关于舰船就绪状态",
+      "disclaimer": "游戏内的变化最长可能需要一小时才会反映到 EVE API。",
+      "menu": "购物清单",
+      "listTitle": "购物清单",
+      "station": "空间站或建筑",
+      "stationPlaceholder": "按名称搜索…",
+      "stationOptions": "匹配的地点",
+      "counts": "统计此地点的散装物品，包括空间站容器内的物品。已装配在舰船上或存放在舰船内的物品不计入。不包含植入体和增效剂。",
+      "item": "物品",
+      "required": "需要",
+      "available": "现有",
+      "missing": "缺少",
+      "context": "{{pilot}} · {{place}} · 资产时间 {{time}}",
+      "shipElsewhere": "最接近此配装的舰船位于{{place}}。",
+      "noShortfall": "没有需要购买的物品",
+      "copyShort": "复制缺少的物品",
+      "copyFit": "复制完整配装",
+      "copiedShort": "已复制缺少的物品，可用于批量购买。",
+      "copiedFit": "已复制完整配装，可用于批量购买。",
+      "aboard_other": "舰内有 {{count}} 个，未装配",
+      "problem": {
+        "scope": "该角色未授权访问资产。",
+        "missing": "无法加载资产。",
+        "truncated": "资产列表不完整。",
+        "stale": "资产列表已过期且无法刷新。",
+        "fit": "此配装中有无法读取的行。"
+      }
     }
   },
   "discord": {

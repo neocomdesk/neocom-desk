@@ -26047,7 +26047,7 @@
         "pilot": "Melden Sie zuerst einen Charakter an."
       },
       "sharesFit": "Dies teilt Ihr Schiff und Fitting mit Personen, die diese Operation sehen können.",
-      "sharesFitAndSkills": "Dies teilt Ihr Schiff und Fitting mit Personen, die diese Operation sehen können, und Ihre Skill-Prüfung mit denen, die sie leiten.",
+      "sharesFitAndSkills": "Dies teilt Ihr Schiff und Fitting mit Personen, die diese Operation sehen können, und Ihre Skill-Prüfung und Schiffsbereitschaft mit denen, die sie leiten.",
       "addCorpFit": "Aus Corp-Doktrin hinzufügen",
       "addSavedFit": "Mein Fitting hinzufügen",
       "pasteFit": "Fitting einfügen",
@@ -26091,8 +26091,8 @@
       "coming": "Ich komme",
       "maybe": "Vielleicht",
       "role": "Rolle",
-      "shareSkills": "Meine Skill-Prüfung mit dem FC teilen",
-      "shareSkillsHint": "Ob Sie es fliegen können (Skills und Implantate), was fehlt und welche Doktrin-Schiffe Sie fliegen können.",
+      "shareSkills": "Skill-Prüfung und Schiffsbereitschaft mit dem FC teilen",
+      "shareSkillsHint": "Ob Sie es fliegen können (Skills und Implantate), was fehlt, welche Doktrin-Schiffe Sie fliegen können und ob Sie das gefittete Schiff haben.",
       "trackedNotice": "Die Anwesenheit wird für jeden Piloten in der Flotte getrackt.",
       "refused": {
         "fleet-gone": "{{name}} ist in keiner Flotte. Bilden Sie die Flotte im Spiel und starten Sie dann das Tracking.",
@@ -26374,6 +26374,43 @@
       "link": "Anmelden: {{link}}",
       "copy": "Discord-Ping kopieren",
       "copied": "Discord-Ping kopiert"
+    },
+    "readiness": {
+      "column": "Schiff",
+      "state": {
+        "ready": "Bereit",
+        "notReady": "Nicht bereit",
+        "unknown": "Unbekannt",
+        "notShared": "Nicht geteilt"
+      },
+      "disclaimerLabel": "Zur Schiffsbereitschaft",
+      "disclaimer": "Die EVE-API kann bis zu einer Stunde brauchen, um Änderungen im Spiel zu melden.",
+      "menu": "Einkaufsliste",
+      "listTitle": "Einkaufsliste",
+      "station": "Station oder Struktur",
+      "stationPlaceholder": "Nach Namen suchen…",
+      "stationOptions": "Passende Orte",
+      "counts": "Zählt lose Gegenstände an diesem Ort, auch in Stationscontainern. Gegenstände in oder an einem Schiff zählen nicht. Implantate und Booster sind nicht enthalten.",
+      "item": "Gegenstand",
+      "required": "Benötigt",
+      "available": "Vorhanden",
+      "missing": "Fehlt",
+      "context": "{{pilot}} · {{place}} · Inventar von {{time}}",
+      "shipElsewhere": "Dein am besten passendes Schiff ist in {{place}}.",
+      "noShortfall": "Nichts nachzukaufen",
+      "copyShort": "Fehlende kopieren",
+      "copyFit": "Ganzes Fitting kopieren",
+      "copiedShort": "Fehlende Gegenstände für Multibuy kopiert.",
+      "copiedFit": "Ganzes Fitting für Multibuy kopiert.",
+      "aboard_one": "{{count}} an Bord, nicht eingebaut",
+      "aboard_other": "{{count}} an Bord, nicht eingebaut",
+      "problem": {
+        "scope": "Dieser Charakter hat keinen Zugriff auf Besitz erteilt.",
+        "missing": "Der Besitz konnte nicht geladen werden.",
+        "truncated": "Die Besitzliste ist unvollständig.",
+        "stale": "Die Besitzliste ist veraltet und konnte nicht aktualisiert werden.",
+        "fit": "Dieses Fitting enthält unlesbare Zeilen."
+      }
     }
   },
   "discord": {

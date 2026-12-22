@@ -21,6 +21,7 @@ import {
   parsePublishInput,
   parseReadInput,
   parseSetEntryInput,
+  parseSetReadinessInput,
 } from './fleetOps.js';
 import { esiCharacterNames } from './esiNames.js';
 import { liveOfficerCheck } from './fleetOpsEsi.js';
@@ -32,6 +33,7 @@ import {
   purgeOwnFleetOps,
   readLinkFleetOp,
   setFleetEntry,
+  setFleetReadiness,
   uploadFleetAttendance,
   type FleetDeps,
   type FleetViewer,
@@ -124,6 +126,11 @@ export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetAc
       setFleetEntryCallable: {
         auth: 'signedIn',
         run: ({ caller, data }) => setFleetEntry(fleetDeps(), caller, parseSetEntryInput(data)),
+      },
+      setFleetReadinessCallable: {
+        auth: 'signedIn',
+        run: ({ caller, data }) =>
+          setFleetReadiness(fleetDeps(), caller, parseSetReadinessInput(data)),
       },
       manageFleetEntryCallable: {
         auth: 'signedIn',

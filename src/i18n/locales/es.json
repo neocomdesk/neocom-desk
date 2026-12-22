@@ -27276,7 +27276,7 @@
         "pilot": "Inicia sesión primero con un personaje."
       },
       "sharesFit": "Esto comparte tu nave y su fit con quienes pueden ver esta operación.",
-      "sharesFitAndSkills": "Esto comparte tu nave y su fit con quienes pueden ver esta operación, y tu comprobación de habilidades con quienes la dirigen.",
+      "sharesFitAndSkills": "Esto comparte tu nave y su fit con quienes pueden ver esta operación, y tu comprobación de habilidades y el estado de tu nave con quienes la dirigen.",
       "addCorpFit": "Añadir de la doctrina de la corp",
       "addSavedFit": "Añadir mi fitting",
       "pasteFit": "Pegar un fit",
@@ -27320,8 +27320,8 @@
       "coming": "Voy",
       "maybe": "Quizá",
       "role": "Rol",
-      "shareSkills": "Compartir mi comprobación de habilidades con el FC",
-      "shareSkillsHint": "Si puedes pilotarla (habilidades e implantes), qué falta y qué naves de doctrina puedes pilotar.",
+      "shareSkills": "Compartir con el FC mi comprobación de habilidades y el estado de mi nave",
+      "shareSkillsHint": "Si puedes pilotarla (habilidades e implantes), qué falta, qué naves de doctrina puedes pilotar y si tienes la nave equipada.",
       "trackedNotice": "Se registra la asistencia de cada piloto de la flota.",
       "refused": {
         "fleet-gone": "{{name}} no está en una flota. Forma la flota en el juego y luego inicia el seguimiento.",
@@ -27612,6 +27612,44 @@
       "link": "Inscripción: {{link}}",
       "copy": "Copiar aviso de Discord",
       "copied": "Aviso de Discord copiado"
+    },
+    "readiness": {
+      "column": "Nave",
+      "state": {
+        "ready": "Lista",
+        "notReady": "No lista",
+        "unknown": "Desconocido",
+        "notShared": "No compartido"
+      },
+      "disclaimerLabel": "Sobre el estado de la nave",
+      "disclaimer": "La API de EVE puede tardar hasta una hora en reflejar los cambios del juego.",
+      "menu": "Lista de la compra",
+      "listTitle": "Lista de la compra",
+      "station": "Estación o estructura",
+      "stationPlaceholder": "Buscar por nombre…",
+      "stationOptions": "Lugares coincidentes",
+      "counts": "Cuenta los objetos sueltos en este lugar, incluidos los contenedores de estación. No cuentan los objetos equipados o dentro de una nave. No incluye implantes ni potenciadores.",
+      "item": "Objeto",
+      "required": "Necesario",
+      "available": "Disponible",
+      "missing": "Falta",
+      "context": "{{pilot}} · {{place}} · Inventario de {{time}}",
+      "shipElsewhere": "Tu nave más parecida está en {{place}}.",
+      "noShortfall": "No hace falta comprar nada",
+      "copyShort": "Copiar lo que falta",
+      "copyFit": "Copiar el fit completo",
+      "copiedShort": "Objetos que faltan copiados para compra múltiple.",
+      "copiedFit": "Fit completo copiado para compra múltiple.",
+      "aboard_one": "{{count}} a bordo, sin equipar",
+      "aboard_other": "{{count}} a bordo, sin equipar",
+      "problem": {
+        "scope": "Este personaje no ha concedido acceso a sus activos.",
+        "missing": "No se han podido cargar los activos.",
+        "truncated": "La lista de activos está incompleta.",
+        "stale": "La lista de activos está desactualizada y no se ha podido actualizar.",
+        "fit": "Este fit tiene líneas que no se han podido leer."
+      },
+      "aboard_many": "{{count}} a bordo, sin equipar"
     }
   },
   "discord": {
