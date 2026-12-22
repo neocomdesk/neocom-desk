@@ -11027,7 +11027,7 @@
     "unresolved": {
       "heading_one": "Unbekannter Ort · {{count}}",
       "heading_other": "Unbekannter Ort · {{count}}",
-      "rowHint": "Nicht in den eigenen Assets dieses Charakters. Wahrscheinlich in einem Container, der Ihnen nicht gehört, etwa einem Corp-Hangar."
+      "rowHint": "Nicht in den eigenen Assets dieses Charakters. Wahrscheinlich in einem Zollamt oder in einem Container, der Ihnen nicht gehört, etwa einem Corp-Hangar."
     },
     "search": {
       "menu": {
@@ -11163,6 +11163,19 @@
       "pricingBasis": "Bewertet zum Sofortverkaufspreis in {{hub}}, abzüglich {{tax}} % Verkaufssteuer (aus Ihrem Skill Buchhaltung). Rohverkauf und Verkauf raffinierter Mineralien zahlen dieselbe Steuer.",
       "yieldAssumption": "Die Raffinerie-Ausbeute beträgt {{efficiency}} %, abhängig von Ihrer Anlage und den Skills Ihres Charakters. Danach wird die Wiederaufbereitungssteuer abgezogen.",
       "partialPricing": "Einige Preise fehlen, daher sind die Summen hier möglicherweise zu niedrig."
+    },
+    "customsOffice": {
+      "action": "Mit Planet verknüpfen",
+      "change": "Verknüpften Planeten ändern",
+      "title": "Mit einem Planeten verknüpfen",
+      "intro": "Wenn dieser Ort ein Zollamt ist, wählen Sie seinen Planeten. Der Bestand erscheint dann bei dieser Kolonie. EVE verrät nicht, zu welchem Planeten ein Zollamt gehört.",
+      "planet": "Planet",
+      "link": "Verknüpfen",
+      "unlink": "Verknüpfung aufheben",
+      "holds": "Inhalt",
+      "noColonies": "Die Piloten mit Gegenständen hier haben keine Kolonien.",
+      "unread": "Einige Kolonien konnten nicht gelesen werden, daher fehlt vielleicht ein Planet. Versuchen Sie es später erneut.",
+      "placeName": "Zollamt, {{planet}}"
     }
   },
   "mail": {
@@ -13077,6 +13090,11 @@
       "factories_other": "{{count}} Fabriken: {{product}}",
       "storage": "Lager",
       "noFillIdle": "Nicht in 14 Tagen"
+    },
+    "customsOffice": {
+      "title": "Im Zollamt",
+      "help": "Was dieser Pilot in dem Zollamt lagert, das Sie auf der Seite Assets mit diesem Planeten verknüpft haben. EVE aktualisiert es etwa einmal pro Stunde.",
+      "unread": "Die Assets dieses Piloten konnten nicht gelesen werden, der Bestand ist daher unbekannt."
     }
   },
   "piShared": {
@@ -17405,7 +17423,7 @@
             "market": "Markt: Schätzungs-Preisprozentsatz, ISK-pro-LP-Wert, Warnung zur Kuriersicherheit, Markierungsfaktor für Gegenstandskontrakte und die von Ihnen eingegebenen Maklergebühren für Strukturen.",
             "skills": "Skills: Alpha/Omega pro Charakter, der Ziel-Skillplan, die SP-Extraktionsüberwachung samt Schwelle und welche Charaktere Sie als SP-Farm markiert haben. Klone: die Namen, die Sie Ihren Sprungklonen gegeben haben.",
             "fittings": "Fittings: Ihre Schadens- und Zielprofile und welche davon aktiv sind.",
-            "pi": "PI und Mondabbau-Steuer: Überschreibungen des Zollsatzes (für ein ganzes System oder eine einzelne Kolonie), von Ihnen markierte Erztypen, ob Erz als komprimiertes Erz bewertet wird, wie das Zuweisungsformular Erzwerte bearbeitet, die Mondvermessungen, die Sie mit Steuern zuweisen einem Empfänger zugeordnet haben, und die Hauptbuchtage, deren Zuweisung Sie aufgehoben haben, damit die Standardsysteme eines Empfängers sie in Ruhe lassen. Assets: der Raffinierungssatz, den Sie für Ihre eigene Struktur eingeben, und deren Wiederaufbereitungssteuer sowie die Spitznamen, die Sie Ihren Stationen und Strukturen gegeben haben (nur auf der Assets-Seite angezeigt). Markt: die Märkte, die Sie bevorraten, mit ihren Lagerzielen. Bergbau-Vermessung: die Vermessungslinks, die Sie erstellt oder geöffnet haben, die Namen, die Sie ihnen gegeben haben, Ihre Vorlagen für Vermessungsinfos und die Corporations, die Sie bei Meine anderen Corps hinzufügen ausgeblendet haben.",
+            "pi": "PI und Mondabbau-Steuer: Überschreibungen des Zollsatzes (für ein ganzes System oder eine einzelne Kolonie), von Ihnen markierte Erztypen, ob Erz als komprimiertes Erz bewertet wird, wie das Zuweisungsformular Erzwerte bearbeitet, die Mondvermessungen, die Sie mit Steuern zuweisen einem Empfänger zugeordnet haben, und die Hauptbuchtage, deren Zuweisung Sie aufgehoben haben, damit die Standardsysteme eines Empfängers sie in Ruhe lassen. Assets: der Raffinierungssatz, den Sie für Ihre eigene Struktur eingeben, und deren Wiederaufbereitungssteuer sowie die Spitznamen, die Sie Ihren Stationen und Strukturen gegeben haben (nur auf der Assets-Seite angezeigt) und die Zollämter, die Sie mit einem Planeten verknüpft haben. Markt: die Märkte, die Sie bevorraten, mit ihren Lagerzielen. Bergbau-Vermessung: die Vermessungslinks, die Sie erstellt oder geöffnet haben, die Namen, die Sie ihnen gegeben haben, Ihre Vorlagen für Vermessungsinfos und die Corporations, die Sie bei Meine anderen Corps hinzufügen ausgeblendet haben.",
             "layout": "Layout: Ihr Corp-Board-Layout, eine alte Kopie Ihres Übersichtslayouts (nur aufbewahrt, damit ein neues Gerät damit starten kann; jedes Gerät behält nun sein eigenes), die Lagerziele, die Sie für Corporation-Assets festgelegt haben, ausgeblendete und neu geordnete Übersichtskarten aus der Zeit vor dem Widget-Raster, aus der Navigation ausgeblendete Seiten und die Farben, die Sie Seiten gegeben haben. Berechtigungen: die Berechtigungen, nach denen Sie nicht mehr gefragt werden wollten.",
             "travel": "Reisen: Routenpräferenz, Sicherheitsstrafe, gemiedene Systeme (und ob die Liste aktiv ist) sowie das Meiden von EDENCOM- und Triglavia-Systemen, Systemen mit kürzlichen Kapselabschüssen (mit Ihrer Schwelle) und gesetzlosen Systemen. Routensicherheit: ob über Thera / Turnur geroutet wird, Ihre Schiffsgröße, die minimale Lebensdauer des Lochs und welche Hubs. Die Notizen, die Sie zu Sonnensystemen geschrieben haben (bis zu 500 Zeichen je Notiz, schreiben Sie also nichts Privates hinein). Ortsinfo: Ihre Spielzeiten.",
             "fleets": "Flotten: Ihre Standardwerte für Flottenauszahlungen (Aufteilungsregel, Einbehalt, Hub und Preisbasis für die Beutebewertung) und Ihre Regelsätze für Erstattungen."

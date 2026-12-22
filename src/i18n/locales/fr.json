@@ -11618,7 +11618,7 @@
       "heading_one": "Lieu inconnu · {{count}}",
       "heading_many": "Lieu inconnu · {{count}}",
       "heading_other": "Lieu inconnu · {{count}}",
-      "rowHint": "Ne fait pas partie des possessions propres de ce personnage. Probablement dans un conteneur qui n'est pas à vous, comme un hangar de corporation."
+      "rowHint": "Ne fait pas partie des possessions propres de ce personnage. Probablement dans un bureau des douanes ou dans un conteneur qui n'est pas à vous, comme un hangar de corporation."
     },
     "search": {
       "menu": {
@@ -11756,6 +11756,19 @@
       "pricingBasis": "Prix de vente immédiate à {{hub}}, moins {{tax}} % de taxe de vente (d'après votre compétence Comptabilité). Vendre le minerai brut ou les minéraux retraités est soumis à la même taxe.",
       "yieldAssumption": "Le rendement de retraitement est de {{efficiency}} %, d'après votre installation et les compétences de votre personnage. La taxe de retraitement est ensuite déduite.",
       "partialPricing": "Certains prix sont manquants ; les totaux ici peuvent être trop bas."
+    },
+    "customsOffice": {
+      "action": "Associer à une planète",
+      "change": "Changer la planète associée",
+      "title": "Associer à une planète",
+      "intro": "Si ce lieu est un bureau des douanes, choisissez sa planète. Son stock s'affiche alors sur cette colonie. EVE n'indique pas à quelle planète appartient un bureau des douanes.",
+      "planet": "Planète",
+      "link": "Associer",
+      "unlink": "Dissocier",
+      "holds": "Contenu",
+      "noColonies": "Les pilotes qui ont des objets ici n'ont aucune colonie.",
+      "unread": "Certaines colonies n'ont pas pu être lues, une planète peut donc manquer. Réessayez plus tard.",
+      "placeName": "Bureau des douanes, {{planet}}"
     }
   },
   "mail": {
@@ -13807,6 +13820,11 @@
       "factories_other": "{{count}} usines : {{product}}",
       "storage": "Stockage",
       "noFillIdle": "Pas en 14 jours"
+    },
+    "customsOffice": {
+      "title": "Au bureau des douanes",
+      "help": "Ce que ce pilote stocke dans le bureau des douanes que vous avez associé à cette planète sur la page Possessions. EVE l'actualise environ une fois par heure.",
+      "unread": "Les possessions de ce pilote n'ont pas pu être lues, le stock est donc inconnu."
     }
   },
   "piShared": {
@@ -18312,7 +18330,7 @@
             "market": "Marché : % de prix de l’évaluation, valeur ISK par LP, avertissement de caution de transport, multiple de signalement des contrats d’objets, et les frais de courtage de structure que vous avez saisis.",
             "skills": "Compétences : Alpha/Omega par personnage, le plan de compétences cible, le suivi de l’extraction de SP et son seuil, et les personnages que vous avez marqués comme Ferme à SP. Clones : les noms que vous avez donnés à vos clones de saut.",
             "fittings": "Fits : vos profils de dégâts et de cibles, et lesquels sont actifs.",
-            "pi": "PI et taxe de minage : taux de douane personnalisés (pour un système entier ou une seule colonie), types de minerai étiquetés, valorisation ou non du minerai compressé, façon dont le formulaire Attribuer modifie les valeurs de minerai, relevés de lunes reliés à un bénéficiaire par Attribuer les taxes, et jours du registre dont vous avez retiré l’attribution pour que les systèmes par défaut d’un bénéficiaire ne les reprennent pas. Actifs : le taux de raffinage saisi pour votre propre structure, sa taxe de retraitement, et les surnoms donnés à vos stations et structures (affichés uniquement sur la page Actifs). Marché : les marchés que vous approvisionnez, avec leurs objectifs de stock. Relevé de minage : les liens de relevé créés ou ouverts, les noms donnés, vos modèles d’infos de relevé, et les corporations masquées dans Ajouter mes autres corps.",
+            "pi": "PI et taxe de minage : taux de douane personnalisés (pour un système entier ou une seule colonie), types de minerai étiquetés, valorisation ou non du minerai compressé, façon dont le formulaire Attribuer modifie les valeurs de minerai, relevés de lunes reliés à un bénéficiaire par Attribuer les taxes, et jours du registre dont vous avez retiré l’attribution pour que les systèmes par défaut d’un bénéficiaire ne les reprennent pas. Actifs : le taux de raffinage saisi pour votre propre structure, sa taxe de retraitement, et les surnoms donnés à vos stations et structures (affichés uniquement sur la page Actifs), et les bureaux des douanes associés à une planète. Marché : les marchés que vous approvisionnez, avec leurs objectifs de stock. Relevé de minage : les liens de relevé créés ou ouverts, les noms donnés, vos modèles d’infos de relevé, et les corporations masquées dans Ajouter mes autres corps.",
             "layout": "Disposition : la disposition de votre Tableau de corp, une ancienne copie de la disposition de votre Aperçu (conservée uniquement pour qu’un nouvel appareil puisse en partir ; chaque appareil garde désormais la sienne), les objectifs de stock définis sur les actifs de corporation, les cartes de l’Aperçu masquées et réordonnées d’avant la grille de widgets, les pages masquées de la navigation, et les couleurs données aux pages. Autorisations : les Autorisations pour lesquelles vous avez dit de ne plus demander.",
             "travel": "Voyage : préférence d’itinéraire, pénalité de sécurité, systèmes évités (et si la liste est active), et évitement des systèmes EDENCOM, triglavian, avec destructions de capsules récentes (avec votre seuil) et sans loi. Sécurité de l’itinéraire : passage ou non par Thera / Turnur, la taille de votre vaisseau, la durée de vie minimale du trou et quels hubs. Les notes écrites sur les systèmes solaires (500 caractères au plus chacune, n’y mettez donc rien de privé). Infos de lieu : vos heures de jeu.",
             "fleets": "Flottes : vos valeurs par défaut de paiement de flotte (règle de partage, retenue, hub de valorisation du butin et base de prix) et vos jeux de règles de remboursement."

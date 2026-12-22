@@ -40,6 +40,7 @@ import { rootPlaceRefs, useExportSystemNames } from '@/features/assets/assetSyst
 import type { PlaceRef } from '@/features/places/types';
 import { useBlueprintTypeIds } from '@/features/character/useBlueprintTypeIds';
 import type { TableExport } from '@/components/ui/useTableExport';
+import { useCustomsOfficeLinkMap, useLinkedPlanetLabel } from '@/features/pi/customsOfficeLinks';
 import { usePlaceNicknameMap } from '@/features/assets/placeNicknames';
 import { assetCsvRows, assetsCsvColumns, type AssetCsvRow } from '@/features/assets/assetsCsv';
 import { withoutAbyssalTypePrices } from '@/engine/market/abyssalValuation';
@@ -439,6 +440,8 @@ export function useAssetsData() {
   }
 
   const placeNicknames = usePlaceNicknameMap();
+  const customsOfficeLinks = useCustomsOfficeLinkMap();
+  const planetLabel = useLinkedPlanetLabel(customsOfficeLinks);
   const assetsCsvColumnList = useMemo(() => assetsCsvColumns(t), [t]);
   const assetsExport: TableExport<AssetCsvRow> = {
     surface: 'assets',
@@ -511,6 +514,8 @@ export function useAssetsData() {
     activeCharacterId,
     refresh,
     placeNicknames,
+    customsOfficeLinks,
+    planetLabel,
     view,
     setView,
     debouncedSearch,

@@ -147,6 +147,8 @@ interface LocationRowProps {
   estimatedValue: number;
   pinState: PinState;
   onTogglePin: () => void;
+  onLinkPlanet?: () => void;
+  linked?: boolean;
   unresolvedParent?: boolean;
   showPin?: boolean;
   selectMode: boolean;
@@ -166,6 +168,8 @@ export function LocationRow({
   estimatedValue,
   pinState,
   onTogglePin,
+  onLinkPlanet,
+  linked = false,
   unresolvedParent = false,
   showPin = true,
   selectMode,
@@ -177,6 +181,7 @@ export function LocationRow({
     kind: 'station',
     pinnable: showPin,
     renamable: showPin,
+    linkable: onLinkPlanet !== undefined,
     resolved: !unresolvedParent,
   });
   const navigate = useNavigate();
@@ -218,7 +223,7 @@ export function LocationRow({
             truncate
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
-            {unresolvedParent ? (
+            {linked ? null : unresolvedParent ? (
               <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
             ) : (
               <JumpsAwayText
@@ -228,7 +233,7 @@ export function LocationRow({
                 linkClassName="pointer-events-auto relative z-10 -my-1.5 py-1.5"
               />
             )}
-            <span aria-hidden="true">·</span>
+            {!linked && <span aria-hidden="true">·</span>}
             <span className="tabular-nums">{t('assets.itemCount', { count: itemCount })}</span>
             <span aria-hidden="true">·</span>
             <span
@@ -270,6 +275,8 @@ export function LocationRow({
           pinState={pinState}
           onTogglePin={onTogglePin}
           onRename={() => void navigate(href, { state: RENAME_PLACE_STATE })}
+          linked={linked}
+          onLinkPlanet={onLinkPlanet}
           t={t}
         />
       }

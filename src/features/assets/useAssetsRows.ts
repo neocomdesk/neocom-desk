@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { nextDataTableSort } from '@/components/ui';
 import type { DataTableSort } from '@/components/ui';
 import { buildLevelSections, sortLevelNodes, type LevelSortColumn } from './assetLevelSort';
@@ -81,6 +81,8 @@ export function useAssetsRows(assetsData: AssetsData) {
     assetsByItemId,
     assetNames,
     pinStateFor,
+    customsOfficeLinks,
+    planetLabel,
   } = assetsData;
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -166,18 +168,25 @@ export function useAssetsRows(assetsData: AssetsData) {
         : fullTree,
     [fullTree, kindFilter, minValueThreshold, priceByTypeId, itemValueByItemId]
   );
-  const stationLabelFor = useMemo(
-    () => (station: AssetTreeStation) =>
-      locationLabel(
-        station.locationId,
-        station.locationType,
+  const rootLabel = useCallback(
+    (locationId: number, locationType: CharacterAsset['location_type']) => {
+      const planetId = customsOfficeLinks[locationId];
+      if (planetId !== undefined && !mergedLocationNames.has(locationId))
+        return t('assets.customsOffice.placeName', { planet: planetLabel(planetId) });
+      return locationLabel(
+        locationId,
+        locationType,
         mergedLocationNames,
         assetsByItemId,
         mergedTypeNames,
         t
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- t is stable from i18next
-    [mergedLocationNames, assetsByItemId, mergedTypeNames]
+      );
+    },
+    [customsOfficeLinks, planetLabel, mergedLocationNames, assetsByItemId, mergedTypeNames, t]
+  );
+  const stationLabelFor = useCallback(
+    (station: AssetTreeStation) => rootLabel(station.locationId, station.locationType),
+    [rootLabel]
   );
   const sortedTree = useMemo(
     () =>
@@ -228,14 +237,7 @@ export function useAssetsRows(assetsData: AssetsData) {
   function trailFor(asset: CharacterAsset): string[] {
     const { chain, rootLocationId, rootLocationType } = assetHolderChain(asset, assetsByItemId);
     return [
-      locationLabel(
-        rootLocationId,
-        rootLocationType,
-        mergedLocationNames,
-        assetsByItemId,
-        mergedTypeNames,
-        t
-      ),
+      rootLabel(rootLocationId, rootLocationType),
       ...chain.map((parent) => mergedTypeNames.get(parent.type_id) ?? `Type #${parent.type_id}`),
     ];
   }
@@ -337,7 +339,11 @@ export function useAssetsRows(assetsData: AssetsData) {
         key: `l:${station.locationId}`,
         station,
       };
-      if (isUnresolvedParent(station, mergedLocationNames)) orphans.push(row);
+      if (
+        isUnresolvedParent(station, mergedLocationNames) &&
+        customsOfficeLinks[station.locationId] === undefined
+      )
+        orphans.push(row);
       else if (pinStateFor(station.locationId) !== 'unpinned') pinned.push(row);
       else rest.push(row);
     }
@@ -389,6 +395,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     pins,
     activeCharacterId,
     mergedLocationNames,
+    customsOfficeLinks,
     t,
   ]);
 
