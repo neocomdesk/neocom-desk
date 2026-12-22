@@ -21,6 +21,7 @@ import {
   rowInteractiveClassName,
   tappableRowClassName,
 } from '@/components/ui/controlStyles';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 import { ItemInfoLink } from '@/features/entities';
 import { formatUnitVolume } from '@/lib/volume';
@@ -147,6 +148,8 @@ interface LocationRowProps {
   estimatedValue: number;
   pinState: PinState;
   onTogglePin: () => void;
+  onLinkPlanet?: () => void;
+  linked?: boolean;
   unresolvedParent?: boolean;
   showPin?: boolean;
   selectMode: boolean;
@@ -166,6 +169,8 @@ export function LocationRow({
   estimatedValue,
   pinState,
   onTogglePin,
+  onLinkPlanet,
+  linked = false,
   unresolvedParent = false,
   showPin = true,
   selectMode,
@@ -177,9 +182,11 @@ export function LocationRow({
     kind: 'station',
     pinnable: showPin,
     renamable: showPin,
+    linkable: onLinkPlanet !== undefined,
     resolved: !unresolvedParent,
   });
   const navigate = useNavigate();
+  const afterMenu = useOpenAfterMenu();
   const pinned = pinState !== 'unpinned';
   const row = (
     <div
@@ -219,7 +226,7 @@ export function LocationRow({
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
             {unresolvedParent ? (
-              <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
+              !linked && <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
             ) : (
               <JumpsAwayText
                 result={jumpsAway}
@@ -228,7 +235,7 @@ export function LocationRow({
                 linkClassName="pointer-events-auto relative z-10 -my-1.5 py-1.5"
               />
             )}
-            <span aria-hidden="true">·</span>
+            {!(unresolvedParent && linked) && <span aria-hidden="true">·</span>}
             <span className="tabular-nums">{t('assets.itemCount', { count: itemCount })}</span>
             <span aria-hidden="true">·</span>
             <span
@@ -262,6 +269,7 @@ export function LocationRow({
   return (
     <RowActionsMenu
       name={label}
+      onCloseAutoFocus={afterMenu.onCloseAutoFocus}
       items={
         <PlaceRowMenuItems
           actions={actions}
@@ -270,6 +278,8 @@ export function LocationRow({
           pinState={pinState}
           onTogglePin={onTogglePin}
           onRename={() => void navigate(href, { state: RENAME_PLACE_STATE })}
+          linked={linked}
+          onLinkPlanet={onLinkPlanet && (() => afterMenu.run(onLinkPlanet))}
           t={t}
         />
       }

@@ -1,6 +1,6 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -40,6 +40,8 @@ import { collectItemIds, collectStationItemIds, type StationSortField } from '@/
 import { assetNodeSegment } from '@/engine/assetPath';
 import { ItemColumnLabels, JumpsAwayText, SecurityValue } from '@/features/assets/assetBrowserRows';
 import { BrowseRowView } from '@/features/assets/AssetBrowseRows';
+import { officeStock } from '@/engine/pi/customsOfficeStock';
+import { LinkCustomsOfficeDialog } from '@/features/assets/LinkCustomsOfficeDialog';
 import { StationHeading } from '@/features/assets/StationHeading';
 import {
   AssetItemActionsContext,
@@ -88,6 +90,8 @@ export function AssetsList({
     assetsByItemId,
     assetNames,
     placeNicknames,
+    customsOfficeLinks,
+    planetLabel,
     assetItemActions,
     pinStateFor,
     handleTogglePin,
@@ -129,6 +133,16 @@ export function AssetsList({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openInFittings = useOpenInFittings();
+  const [linkingPlaceId, setLinkingPlaceId] = useState<number | null>(null);
+  const linkedPlanetId = linkingPlaceId === null ? undefined : customsOfficeLinks[linkingPlaceId];
+  const ownersAt = (locationId: number) => [
+    ...new Set(
+      mergedAssets
+        .filter((asset) => asset.location_id === locationId)
+        .map((asset) => characterBadges.idByItemId.get(asset.item_id) ?? activeCharacterId)
+        .filter((id) => id !== null)
+    ),
+  ];
   const deepest = resolved.trail[resolved.trail.length - 1] ?? resolved.station;
   const scope: readonly CharacterAsset[] = useMemo(() => {
     if (flatModeActive) return flatMatches.map((match) => match.asset);
@@ -581,6 +595,8 @@ export function AssetsList({
                         onToggleSelection={toggleNodeSelection}
                         stationLabelFor={stationLabelFor}
                         placeNicknames={placeNicknames}
+                        customsOfficeLinks={customsOfficeLinks}
+                        onLinkPlanet={setLinkingPlaceId}
                         nodeLabel={nodeLabel}
                         locationNames={mergedLocationNames}
                         securityForStation={securityForStation}
@@ -602,6 +618,21 @@ export function AssetsList({
           )}
         </Panel>
       </AssetItemActionsContext.Provider>
+      {linkingPlaceId !== null && (
+        <LinkCustomsOfficeDialog
+          locationId={linkingPlaceId}
+          linkedPlanet={
+            linkedPlanetId === undefined
+              ? null
+              : { planetId: linkedPlanetId, name: planetLabel(linkedPlanetId) }
+          }
+          ownerIds={ownersAt(linkingPlaceId)}
+          stock={officeStock(mergedAssets, [linkingPlaceId])}
+          typeNames={mergedTypeNames}
+          volumes={volumeByTypeId}
+          onClose={() => setLinkingPlaceId(null)}
+        />
+      )}
     </div>
   );
 }

@@ -13,6 +13,8 @@ export function PlaceRowMenuItems({
   pinState,
   onTogglePin,
   onRename,
+  linked = false,
+  onLinkPlanet,
   t,
 }: {
   actions: readonly PlaceMenuAction[];
@@ -21,6 +23,8 @@ export function PlaceRowMenuItems({
   pinState?: PinState;
   onTogglePin?: () => void;
   onRename?: () => void;
+  linked?: boolean;
+  onLinkPlanet?: () => void;
   t: Translate;
 }) {
   return (
@@ -54,6 +58,12 @@ export function PlaceRowMenuItems({
             return onRename === undefined ? null : (
               <MenuItem key={action} onSelect={onRename}>
                 {t('assets.placeNickname.menuRename')}
+              </MenuItem>
+            );
+          case 'linkPlanet':
+            return onLinkPlanet === undefined ? null : (
+              <MenuItem key={action} onSelect={onLinkPlanet}>
+                {t(linked ? 'assets.customsOffice.change' : 'assets.customsOffice.action')}
               </MenuItem>
             );
           case 'togglePin':
