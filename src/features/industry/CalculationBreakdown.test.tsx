@@ -124,7 +124,7 @@ describe('CalculationBreakdown: lowest listing price (issue #7744)', () => {
     );
     const { rerender } = render(view({}, 565_000));
     await type('10');
-    const solved = () => screen.getByText(/ISK per unit/).textContent;
+    const solved = () => screen.getAllByText(/ISK per unit/)[0].textContent;
     const seen = [solved()];
     rerender(view({}, 900_000));
     seen.push(solved());

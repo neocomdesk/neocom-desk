@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, FieldError, TextInput } from '@/components/ui';
+import { LiveStatus } from '@/components/ui/LiveStatus';
 import * as Icon from '@/components/ui/icons';
 import { minListingPrice } from '@/engine/industry/minListingPrice';
+import { priceClipboardText } from '@/features/market/priceClipboardText';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatIsk } from '@/lib/isk';
@@ -34,8 +36,11 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
           ...inputs,
           targetMarginPct: parsePercent(text.replace('%', '')) ?? Number.NaN,
         });
+  const answer = solved?.ok
+    ? t('industry.listingPrice.perUnit', { price: formatPrice(solved.price) })
+    : null;
   const copy = (price: number) =>
-    writeToClipboard(String(price)).then(
+    writeToClipboard(priceClipboardText(price)).then(
       () => flash('copied'),
       () => flash('failed')
     );
@@ -62,11 +67,8 @@ export function MinListingPrice({ hubName, hubSellPrice, ...inputs }: MinListing
         <FieldError id={errorId}>{t(`industry.listingPrice.${solved.reason}`)}</FieldError>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p role="status" className="text-base font-semibold tabular-nums">
-          {solved?.ok
-            ? t('industry.listingPrice.perUnit', { price: formatPrice(solved.price) })
-            : '—'}
-        </p>
+        <p className="text-base font-semibold tabular-nums">{answer ?? '—'}</p>
+        <LiveStatus>{answer}</LiveStatus>
         <Button
           size="sm"
           disabled={!solved?.ok}

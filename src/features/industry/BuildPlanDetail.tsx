@@ -402,7 +402,10 @@ export function BuildPlanDetail({
             sellNow,
             hubSellPrice,
             costsIncomplete:
-              !pricesReady || (costIndexMissing && plan.costIndexOverridePct === undefined),
+              !pricesReady ||
+              pricesLoading ||
+              (costIndexMissing && plan.costIndexOverridePct === undefined) ||
+              (profitBasis === 'sellValue' && (ownedForSale?.unpriced.length ?? 0) > 0),
           }}
           breakdownOpen={breakdownOpen}
           onBreakdownOpenChange={setBreakdownOpen}
