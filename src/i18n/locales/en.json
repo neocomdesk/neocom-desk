@@ -26403,8 +26403,6 @@
       "noShortfall": "No shopping shortfall",
       "copyShort": "Copy missing items",
       "copyFit": "Copy full fit",
-      "copiedShort": "Missing items copied for multibuy.",
-      "copiedFit": "Full fit copied for multibuy.",
       "aboard_one": "{{count}} aboard, not fitted",
       "aboard_other": "{{count}} aboard, not fitted",
       "problem": {
@@ -26413,7 +26411,12 @@
         "truncated": "The asset list is incomplete.",
         "stale": "The asset list is out of date and could not be refreshed.",
         "fit": "This fit has lines that could not be read."
-      }
+      },
+      "copied": "Copied",
+      "copyFailed": "Copy failed",
+      "grant": "Grant access",
+      "searching": "Searching structures…",
+      "noPlaces": "No matching places"
     }
   },
   "discord": {

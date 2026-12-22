@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { opState } from '@/engine/fleets/ops';
 import { pilotEft } from '@/engine/fleets/pilotFit';
 import { matchReadiness } from '@/engine/fleets/readiness';
@@ -23,6 +24,7 @@ export function useOwnReadiness(
   op: FleetOp,
   mine: ReadonlySet<number>
 ): ReadonlyMap<number, OwnReadiness> | undefined {
+  const { t } = useTranslation();
   const catalog = useFleetCatalog();
   const own = op.signUps.filter((s) => mine.has(s.characterId) && pilotEft(op, s) !== null);
   const key =
@@ -43,7 +45,7 @@ export function useOwnReadiness(
         if (!read?.ok) return unknown(read?.problem ?? 'missing');
         const { ready, ship } = matchReadiness(fitting, read.assets);
         const placeName = ship
-          ? await placeNameOf(signUp.characterId, ship.placeId, ship.placeType)
+          ? await placeNameOf(signUp.characterId, ship.placeId, ship.placeType, t)
           : null;
         return [
           signUp.characterId,
@@ -67,13 +69,10 @@ export function useOwnReadiness(
     for (const signUp of (op as FleetOpRecord).server?.signUps ?? []) {
       const found = data.get(signUp.characterId);
       const local = op.signUps.find((s) => s.characterId === signUp.characterId);
-      if (!found || !local || signUp.skills === null) continue;
+      if (!found || !local || signUp.skills === null || found.state === 'unknown') continue;
       if (found.ship !== shipKey(signUp) || found.ship !== shipKey(local)) continue;
-      const next =
-        found.state === 'unknown'
-          ? null
-          : { ready: found.state === 'ready', assetsAt: found.assetsAt! };
-      if ((signUp.readiness?.ready ?? null) === (next?.ready ?? null)) continue;
+      const next = { ready: found.state === 'ready', assetsAt: found.assetsAt! };
+      if (signUp.readiness?.ready === next.ready) continue;
       void reportReadiness(op.id, signUp, next);
     }
   }, [data, op]);

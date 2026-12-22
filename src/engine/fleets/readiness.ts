@@ -1,6 +1,6 @@
 import { fittingItemCounts } from '@/engine/fittings/fittingExport';
 import type { Fitting } from '@/engine/fittings/types';
-import { isShipBayFlag } from '@/engine/assetTree';
+import { FITTING_SLOT_PATTERN, isShipBayFlag } from '@/engine/assetTree';
 
 export interface ReadinessAsset {
   item_id: number;
@@ -38,9 +38,8 @@ export interface ShoppingList {
   shipPlaceType: string | null;
 }
 
-const SLOT_FLAG = /^(Lo|Med|Hi|Rig|SubSystem|Service)Slot\d+$/;
 const FIGHTER_FLAG = /^Fighter(Bay|Tube\d*)$/;
-const SHIP_HOLD_FLAG = /(Hold|Bay|Hangar)$/;
+const CARRIED_SHIP_FLAG = /^(Ship|Fleet)Hangar$/;
 
 type Counts = Map<number, number>;
 
@@ -86,7 +85,7 @@ function compare(
   };
   for (const item of contents) {
     const flag = item.location_flag;
-    if (SLOT_FLAG.test(flag)) slots.set(flag, [...(slots.get(flag) ?? []), item]);
+    if (FITTING_SLOT_PATTERN.test(flag)) slots.set(flag, [...(slots.get(flag) ?? []), item]);
     else if (flag === 'DroneBay') add(drones, item.type_id, item.quantity);
     else if (FIGHTER_FLAG.test(flag)) add(fighters, item.type_id, item.quantity);
     else stow(item);
@@ -115,7 +114,11 @@ function compare(
     const charged = fitted.filter((held) => held.length > 1).length;
     uncharged.push(...charges.slice(charged));
   }
-  for (const typeId of uncharged) add(missing, typeId, 1);
+  for (const typeId of uncharged) {
+    const stowed = (spare.get(typeId) ?? 0) > 0;
+    if (stowed) spare.set(typeId, spare.get(typeId)! - 1);
+    add(stowed ? aboard : missing, typeId, 1);
+  }
 
   const bays: [{ typeId: number; quantity: number }[], Counts][] = [
     [fitting.drones, drones],
@@ -135,7 +138,11 @@ function compare(
 
 const total = (counts: Counts) => [...counts.values()].reduce((sum, n) => sum + n, 0);
 
-export function matchReadiness(fitting: Fitting, assets: readonly ReadinessAsset[]): Readiness {
+export function matchReadiness(
+  fitting: Fitting,
+  assets: readonly ReadinessAsset[],
+  preferredPlaceId?: number
+): Readiness {
   const children = childrenOf(assets);
   const byItemId = new Map(assets.map((a) => [a.item_id, a]));
   let best: (MatchedShip & { short: number }) | null = null;
@@ -143,8 +150,12 @@ export function matchReadiness(fitting: Fitting, assets: readonly ReadinessAsset
     if (hull.type_id !== fitting.shipTypeId || !hull.is_singleton) continue;
     const { missing, aboard } = compare(fitting, children.get(hull.item_id) ?? [], children);
     const short = total(missing) + total(aboard);
-    if (best && best.short <= short) continue;
     const root = rootOf(hull, byItemId);
+    const better =
+      !best ||
+      short < best.short ||
+      (short === best.short && root.location_id === preferredPlaceId);
+    if (!better) continue;
     best = {
       placeId: root.location_id,
       placeType: root.location_type,
@@ -161,7 +172,7 @@ export function matchReadiness(fitting: Fitting, assets: readonly ReadinessAsset
 function looseAt(assets: readonly ReadinessAsset[], placeId: number, hullTypeId: number): Counts {
   const byItemId = new Map(assets.map((a) => [a.item_id, a]));
   const children = childrenOf(assets);
-  const inShip = (flag: string) => isShipBayFlag(flag) || SHIP_HOLD_FLAG.test(flag);
+  const inShip = (flag: string) => isShipBayFlag(flag) || CARRIED_SHIP_FLAG.test(flag);
   const assembled = (item: ReadinessAsset) =>
     item.is_singleton &&
     (item.type_id === hullTypeId ||
@@ -192,7 +203,7 @@ export function shoppingList(
   assets: readonly ReadinessAsset[],
   placeId: number
 ): ShoppingList {
-  const { ship } = matchReadiness(fitting, assets);
+  const { ship } = matchReadiness(fitting, assets, placeId);
   const need = ship?.missing ?? fittingItemCounts({ ...fitting, implantSet: undefined });
   const loose = looseAt(assets, placeId, fitting.shipTypeId);
   const rows: ShoppingRow[] = [...need].map(([typeId, required]) => {

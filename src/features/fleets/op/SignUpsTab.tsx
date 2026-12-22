@@ -85,7 +85,13 @@ export function SignUpsTab({
       ? pilotEft(op, s) !== null
       : viewer.creator || viewer.boss || s.readiness !== undefined;
   const ready = (s: FleetSignUp) =>
-    seesReadiness(s) && <ReadinessMark signUp={s} own={readiness?.get(s.characterId)} />;
+    seesReadiness(s) && (
+      <ReadinessMark
+        signUp={s}
+        own={readiness?.get(s.characterId)}
+        checking={mine.has(s.characterId) && !readiness?.has(s.characterId)}
+      />
+    );
   const columns: DataTableColumn<FleetSignUp>[] = [
     {
       id: 'pilot',
@@ -240,8 +246,9 @@ export function SignUpsTab({
                   extra: (viewer.creator || mine.has(s.characterId)) && (
                     <>
                       {mine.has(s.characterId) &&
-                        pilotEft(op, s) !== null &&
-                        readiness?.get(s.characterId)?.state !== 'ready' && (
+                        ['notReady', 'unknown'].includes(
+                          readiness?.get(s.characterId)?.state ?? ''
+                        ) && (
                           <MenuItem onSelect={() => setShopping(s.characterId)}>
                             {t('fleets.readiness.menu')}
                           </MenuItem>

@@ -100,6 +100,21 @@ describe('matchReadiness', () => {
     ]);
   });
 
+  it('reads ammo in cargo as aboard, not as something to buy', () => {
+    const ship = hull();
+    const ammo = asset(MISSILE, ship.item_id, 'Cargo', { quantity: 100 });
+    const result = matchReadiness(fit(1), [ship, ...loaded(ship, 1, 0), ammo]);
+    expect(result.ready).toBe(false);
+    expect(result.ship?.missing.size).toBe(0);
+    expect(result.ship?.aboard.get(MISSILE)).toBe(1);
+  });
+
+  it('prefers the hull at the chosen place on a tie', () => {
+    const a = hull();
+    const b = hull(THERE);
+    expect(matchReadiness(fit(1), [a, b], THERE).ship?.placeId).toBe(THERE);
+  });
+
   it('ignores a packaged hull', () => {
     expect(matchReadiness(fit(0), [asset(HULL, HERE)])).toEqual({ ready: false, ship: null });
   });

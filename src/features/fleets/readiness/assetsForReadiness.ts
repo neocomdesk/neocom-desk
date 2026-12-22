@@ -1,6 +1,8 @@
 import { loadGrantedScopes } from '@/app/grantedScopes';
 import type { ReadinessAsset } from '@/engine/fleets/readiness';
 import { loadCharacterAssets } from '@/features/assets/assets';
+import { placeLabel } from '@/features/assets/placeLabel';
+import type { Translate } from '@/lib/translate';
 import { resolvePlace } from '@/features/places/resolve';
 import { requiredScopesForEndpoints } from '@/esi/registry';
 import { lookupSolarSystem } from '@/sde/solarSystems';
@@ -27,13 +29,17 @@ export async function readAssets(characterId: number): Promise<AssetRead> {
 export async function placeNameOf(
   characterId: number,
   placeId: number,
-  placeType: string
-): Promise<string | null> {
-  if (placeType === 'solar_system') return (await lookupSolarSystem(placeId))?.name ?? null;
-  const { name } = await resolvePlace(
-    { locationId: placeId, kind: placeType === 'station' ? 'station' : 'structure', characterId },
-    undefined,
-    { systemId: false, settle: true }
-  );
-  return name;
+  placeType: string,
+  t: Translate
+): Promise<string> {
+  if (placeType === 'solar_system') {
+    const system = await lookupSolarSystem(placeId);
+    return placeLabel('solar_system', placeId, system?.name, t);
+  }
+  const kind = placeType === 'station' ? 'station' : 'structure';
+  const { name } = await resolvePlace({ locationId: placeId, kind, characterId }, undefined, {
+    systemId: false,
+    settle: true,
+  });
+  return placeLabel(kind === 'station' ? 'station' : 'other', placeId, name, t);
 }

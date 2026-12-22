@@ -1,9 +1,16 @@
 import { useCallback, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, DataTable, Modal, Spinner, type DataTableColumn } from '@/components/ui';
+import {
+  Button,
+  DataTable,
+  LiveStatus,
+  Modal,
+  NeedsConnection,
+  Spinner,
+  type DataTableColumn,
+} from '@/components/ui';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 import { InlineError } from '@/components/ui/InlineError';
-import { useTimedToast, NOTICE_MS } from '@/components/ui/useTimedToast';
 import { fittingItemCounts } from '@/engine/fittings/fittingExport';
 import { pilotEft } from '@/engine/fleets/pilotFit';
 import { shoppingList, type ShoppingRow } from '@/engine/fleets/readiness';
@@ -11,6 +18,8 @@ import type { FleetOp, FleetSignUp } from '@/engine/fleets/types';
 import { exportFitting } from '@/features/fittings/fittingExportText';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatCount } from '@/lib/formatCount';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
+import { beginEveLogin } from '@/app/loginFlow';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useFleetCatalog } from '../fleetFits';
 import { useFleetClock } from '../op/useFleetClock';
@@ -34,8 +43,7 @@ export function ShoppingListDialog({
   const { characterId } = signUp;
   const fitting = catalog?.readWhole(eft) ?? null;
   const [place, setPlace] = useState<PickedPlace | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  useTimedToast(notice, () => setNotice(null), NOTICE_MS);
+  const { copied, flash } = useCopyFeedback<'short' | 'fit' | 'shortFailed' | 'fitFailed'>(2000);
 
   const load = useCallback(async () => {
     const read = await readAssets(characterId);
@@ -43,10 +51,10 @@ export function ShoppingListDialog({
     const list = shoppingList(catalog!.readWhole(eft)!, read.assets, place!.id);
     const shipElsewhere =
       list.shipPlaceId !== null && list.shipPlaceId !== place!.id
-        ? await placeNameOf(characterId, list.shipPlaceId, list.shipPlaceType!)
+        ? await placeNameOf(characterId, list.shipPlaceId, list.shipPlaceType!, t)
         : null;
     return { ...read, list, shipElsewhere };
-  }, [catalog, characterId, eft, place]);
+  }, [catalog, characterId, eft, place, t]);
   const result = useKeyedLoad(
     place && fitting ? JSON.stringify([characterId, place.id, eft]) : null,
     load
@@ -83,10 +91,16 @@ export function ShoppingListDialog({
       const text = await exportFitting('multibuy', only ? bare : source, [], owned);
       if (text === null) return;
       await writeToClipboard(text);
-      setNotice(t(only ? 'fleets.readiness.copiedShort' : 'fleets.readiness.copiedFit'));
+      flash(only ? 'short' : 'fit');
     } catch {
-      setNotice(t('fittings.export.copyFailed'));
+      flash(only ? 'shortFailed' : 'fitFailed');
     }
+  };
+
+  const copyLabel = (which: 'short' | 'fit') => {
+    if (copied === which) return t('fleets.readiness.copied');
+    if (copied === `${which}Failed`) return t('fleets.readiness.copyFailed');
+    return t(which === 'short' ? 'fleets.readiness.copyShort' : 'fleets.readiness.copyFit');
   };
 
   const columns: DataTableColumn<ShoppingRow>[] = [
@@ -96,7 +110,7 @@ export function ShoppingListDialog({
       primary: true,
       sortValue: (r) => catalog!.typeName(r.typeId),
       render: (r) => (
-        <span className="[overflow-wrap:anywhere]">
+        <span className="break-words">
           {catalog!.typeName(r.typeId)}
           {r.aboard > 0 && (
             <span className="block text-xs text-warning">
@@ -111,7 +125,12 @@ export function ShoppingListDialog({
       header: t(`fleets.readiness.${key}`),
       align: 'right' as const,
       sortValue: (r: ShoppingRow) => r[key],
-      render: (r: ShoppingRow) => formatCount(r[key]),
+      render: (r: ShoppingRow) =>
+        key === 'missing' && r.missing > 0 ? (
+          <span className="font-semibold text-warning">{formatCount(r.missing)}</span>
+        ) : (
+          formatCount(r[key])
+        ),
     })),
   ];
 
@@ -122,7 +141,7 @@ export function ShoppingListDialog({
       title={t('fleets.readiness.listTitle')}
       footer={
         <DialogFooter>
-          <Button onClick={() => void copy(null)}>{t('fleets.readiness.copyFit')}</Button>
+          <Button onClick={() => void copy(null)}>{copyLabel('fit')}</Button>
           <Button
             variant="primary"
             aria-disabled={short.length === 0 || undefined}
@@ -130,7 +149,7 @@ export function ShoppingListDialog({
               if (short.length > 0) void copy(short);
             }}
           >
-            {t('fleets.readiness.copyShort')}
+            {copyLabel('short')}
           </Button>
         </DialogFooter>
       }
@@ -146,7 +165,17 @@ export function ShoppingListDialog({
         {problem && (
           <div className="flex flex-wrap items-center gap-2">
             <InlineError>{t(`fleets.readiness.problem.${problem}`)}</InlineError>
-            {problem !== 'fit' && (
+            {problem === 'scope' && (
+              <NeedsConnection>
+                <Button
+                  size="sm"
+                  onClick={() => void beginEveLogin({ source: 'permission_prompt', characterId })}
+                >
+                  {t('fleets.readiness.grant')}
+                </Button>
+              </NeedsConnection>
+            )}
+            {problem !== 'fit' && problem !== 'scope' && (
               <Button size="sm" onClick={result.retry}>
                 {t('common.retry')}
               </Button>
@@ -177,15 +206,19 @@ export function ShoppingListDialog({
               <DataTable
                 label={t('fleets.readiness.listTitle')}
                 columns={columns}
+                defaultSort={{ columnId: 'missing', direction: 'desc' }}
                 rows={rows}
                 rowKey={(r) => r.typeId}
               />
             )}
           </>
         )}
-        <p role="status" className="text-xs text-text-dim">
-          {notice}
-        </p>
+        <LiveStatus>
+          {copied &&
+            t(
+              copied.endsWith('Failed') ? 'fleets.readiness.copyFailed' : 'fleets.readiness.copied'
+            )}
+        </LiveStatus>
       </div>
     </Modal>
   );

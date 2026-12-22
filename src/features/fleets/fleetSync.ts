@@ -295,13 +295,18 @@ export function reportReadiness(
   if (!fleetSyncEnabled() || reported.has(key)) return Promise.resolve();
   reported.add(key);
   return enqueue(async () => {
-    await call(characterId, 'setFleetReadinessCallable', {
-      opId,
-      shipTypeId,
-      fitId,
-      eft,
-      readiness,
-    });
+    try {
+      await call(characterId, 'setFleetReadinessCallable', {
+        opId,
+        shipTypeId,
+        fitId,
+        eft,
+        readiness,
+      });
+    } catch (error) {
+      if (!isFinal(error)) reported.delete(key);
+      return;
+    }
     reported.delete(key);
     const patch = (rows: FleetSignUp[]) =>
       rows.map((row) =>

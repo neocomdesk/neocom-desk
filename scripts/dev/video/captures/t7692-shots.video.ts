@@ -126,6 +126,8 @@ async function open(page: Page, state: State) {
 const SIZES = [
   ['desktop', 1440, 900],
   ['phone', 390, 844],
+  ['narrow', 320, 700],
+  ['laptop', 1024, 768],
 ] as const;
 
 const shot = async (page: Page, name: string) => {

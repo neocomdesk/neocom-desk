@@ -27638,8 +27638,6 @@
       "noShortfall": "Rien à acheter",
       "copyShort": "Copier les manquants",
       "copyFit": "Copier le fit complet",
-      "copiedShort": "Objets manquants copiés pour l’achat groupé.",
-      "copiedFit": "Fit complet copié pour l’achat groupé.",
       "aboard_one": "{{count}} à bord, non équipé",
       "aboard_other": "{{count}} à bord, non équipé",
       "problem": {
@@ -27649,7 +27647,12 @@
         "stale": "La liste des biens est périmée et n’a pas pu être actualisée.",
         "fit": "Ce fit contient des lignes illisibles."
       },
-      "aboard_many": "{{count}} à bord, non équipé"
+      "aboard_many": "{{count}} à bord, non équipé",
+      "copied": "Copié",
+      "copyFailed": "Échec de la copie",
+      "grant": "Autoriser l’accès",
+      "searching": "Recherche de structures…",
+      "noPlaces": "Aucun lieu correspondant"
     }
   },
   "discord": {

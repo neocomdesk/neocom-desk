@@ -26400,8 +26400,6 @@
       "noShortfall": "Nichts nachzukaufen",
       "copyShort": "Fehlende kopieren",
       "copyFit": "Ganzes Fitting kopieren",
-      "copiedShort": "Fehlende Gegenstände für Multibuy kopiert.",
-      "copiedFit": "Ganzes Fitting für Multibuy kopiert.",
       "aboard_one": "{{count}} an Bord, nicht eingebaut",
       "aboard_other": "{{count}} an Bord, nicht eingebaut",
       "problem": {
@@ -26410,7 +26408,12 @@
         "truncated": "Die Besitzliste ist unvollständig.",
         "stale": "Die Besitzliste ist veraltet und konnte nicht aktualisiert werden.",
         "fit": "Dieses Fitting enthält unlesbare Zeilen."
-      }
+      },
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren fehlgeschlagen",
+      "grant": "Zugriff erteilen",
+      "searching": "Strukturen werden gesucht…",
+      "noPlaces": "Keine passenden Orte"
     }
   },
   "discord": {

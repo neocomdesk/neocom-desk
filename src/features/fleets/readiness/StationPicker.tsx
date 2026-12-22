@@ -1,7 +1,7 @@
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useCallback, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGrantedScopesByCharacter } from '@/app/grantedScopes';
-import { TextInput } from '@/components/ui';
+import { Spinner, TextInput } from '@/components/ui';
 import { suggestionListClassName, suggestionOptionClassName } from '@/components/ui/controlStyles';
 import { ESI_REGISTRY } from '@/esi/registry';
 import { MIN_STRUCTURE_SEARCH_LENGTH, searchStructures } from '@/features/survey/surveyPlaces';
@@ -38,27 +38,20 @@ export function StationPicker({
   const [settled] = useDebouncedValue(typed, LOOKUP_DEBOUNCE_MS);
   const canSearch = useGrantedScopesByCharacter()?.get(characterId)?.has(SEARCH_SCOPE) === true;
   const stations = useKeyedLoad('npcStations', loadNpcStations).data ?? [];
-  const [structures, setStructures] = useState<{ key: string; places: PickedPlace[] } | null>(null);
-
-  const searchKey = canSearch && settled.length >= MIN_STRUCTURE_SEARCH_LENGTH ? settled : '';
-  useEffect(() => {
-    if (searchKey === '') return;
-    const controller = new AbortController();
-    void searchStructures(characterId, searchKey, controller.signal)
-      .catch(() => [])
-      .then((found) => {
-        if (controller.signal.aborted) return;
-        const places = found.flatMap((p) => (p.id === null ? [] : [{ id: p.id, name: p.name }]));
-        setStructures({ key: searchKey, places });
-      });
-    return () => controller.abort();
-  }, [searchKey, characterId]);
+  const searchKey =
+    canSearch && typed.length >= MIN_STRUCTURE_SEARCH_LENGTH ? `${characterId}|${typed}` : null;
+  const search = useCallback(async () => {
+    const found = await searchStructures(characterId, settled).catch(() => []);
+    return found.flatMap((p) => (p.id === null ? [] : [{ id: p.id, name: p.name }]));
+  }, [characterId, settled]);
+  const structures = useKeyedLoad(searchKey && settled === typed ? searchKey : null, search);
+  const searching = searchKey !== null && (settled !== typed || structures.status === 'loading');
 
   const options: PickedPlace[] =
     typed === ''
       ? []
       : [
-          ...(structures?.key === typed ? structures.places : []),
+          ...(searchKey && settled === typed ? (structures.data ?? []) : []),
           ...rankedSearch(stations, typed, { primary: (s) => s.name, limit: LIMIT }),
         ];
   const combo = useCombobox({ count: options.length, open: options.length > 0, fallback: 0 });
@@ -71,6 +64,7 @@ export function StationPicker({
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (combo.handleNavKey(event)) return;
+    if (searching && isEnterCommit(event)) return event.preventDefault();
     if (isEnterCommit(event) && combo.activeIndex !== null && options[combo.activeIndex]) {
       event.preventDefault();
       choose(options[combo.activeIndex]!);
@@ -119,6 +113,10 @@ export function StationPicker({
             </li>
           ))}
         </ul>
+      )}
+      {searching && <Spinner size="sm" label={t('fleets.readiness.searching')} showLabel />}
+      {!searching && typed !== '' && options.length === 0 && (
+        <p className="text-xs text-text-dim">{t('fleets.readiness.noPlaces')}</p>
       )}
     </div>
   );

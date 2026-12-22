@@ -25162,8 +25162,6 @@
       "noShortfall": "没有需要购买的物品",
       "copyShort": "复制缺少的物品",
       "copyFit": "复制完整配装",
-      "copiedShort": "已复制缺少的物品，可用于批量购买。",
-      "copiedFit": "已复制完整配装，可用于批量购买。",
       "aboard_other": "舰内有 {{count}} 个，未装配",
       "problem": {
         "scope": "该角色未授权访问资产。",
@@ -25171,7 +25169,12 @@
         "truncated": "资产列表不完整。",
         "stale": "资产列表已过期且无法刷新。",
         "fit": "此配装中有无法读取的行。"
-      }
+      },
+      "copied": "已复制",
+      "copyFailed": "复制失败",
+      "grant": "授予访问权限",
+      "searching": "正在搜索建筑…",
+      "noPlaces": "没有匹配的地点"
     }
   },
   "discord": {

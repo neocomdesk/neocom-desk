@@ -27638,8 +27638,6 @@
       "noShortfall": "No hace falta comprar nada",
       "copyShort": "Copiar lo que falta",
       "copyFit": "Copiar el fit completo",
-      "copiedShort": "Objetos que faltan copiados para compra múltiple.",
-      "copiedFit": "Fit completo copiado para compra múltiple.",
       "aboard_one": "{{count}} a bordo, sin equipar",
       "aboard_other": "{{count}} a bordo, sin equipar",
       "problem": {
@@ -27649,7 +27647,12 @@
         "stale": "La lista de activos está desactualizada y no se ha podido actualizar.",
         "fit": "Este fit tiene líneas que no se han podido leer."
       },
-      "aboard_many": "{{count}} a bordo, sin equipar"
+      "aboard_many": "{{count}} a bordo, sin equipar",
+      "copied": "Copiado",
+      "copyFailed": "Error al copiar",
+      "grant": "Conceder acceso",
+      "searching": "Buscando estructuras…",
+      "noPlaces": "Ningún lugar coincide"
     }
   },
   "discord": {
