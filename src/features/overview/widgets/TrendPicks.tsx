@@ -5,7 +5,9 @@ import {
   IconButton,
   LiveStatus,
   MenuCheckboxItem,
-  MenuLabel,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
   Modal,
   NativeSelect,
   SearchInput,
@@ -41,7 +43,7 @@ function useTrendHubs(widget: Widget): { pilot: string; current: string[] } {
   return { pilot, current: widget.trendHubs ?? [pilot] };
 }
 
-export function TrendHubsMenuGroup({ widget }: { widget: Widget }) {
+export function TrendHubsSub({ widget }: { widget: Widget }) {
   const { t } = useTranslation();
   const { setTrendHubs } = useOverviewEdit();
   const { pilot, current } = useTrendHubs(widget);
@@ -50,23 +52,32 @@ export function TrendHubsMenuGroup({ widget }: { widget: Widget }) {
     setTrendHubs(widget.id, next.length === 1 && next[0] === pilot ? [] : next);
   };
   return (
-    <>
-      <MenuLabel>{t('overview.menu.trendHubs')}</MenuLabel>
-      {TRADE_HUBS.map((hub) => {
-        const on = current.includes(hub.id);
-        return (
-          <MenuCheckboxItem
-            key={hub.id}
-            checked={on}
-            disabled={on ? current.length === 1 : current.length >= MAX_TREND_HUBS}
-            onSelect={(event) => event.preventDefault()}
-            onCheckedChange={(next) => toggle(hub.id, next)}
-          >
-            {hub.systemName}
-          </MenuCheckboxItem>
-        );
-      })}
-    </>
+    <MenuSub>
+      <MenuSubTrigger>
+        {t('overview.menu.current', {
+          label: t('overview.menu.trendHubs'),
+          value: TRADE_HUBS.filter((hub) => current.includes(hub.id))
+            .map((hub) => hub.systemName)
+            .join(', '),
+        })}
+      </MenuSubTrigger>
+      <MenuSubContent>
+        {TRADE_HUBS.map((hub) => {
+          const on = current.includes(hub.id);
+          return (
+            <MenuCheckboxItem
+              key={hub.id}
+              checked={on}
+              disabled={on ? current.length === 1 : current.length >= MAX_TREND_HUBS}
+              onSelect={(event) => event.preventDefault()}
+              onCheckedChange={(next) => toggle(hub.id, next)}
+            >
+              {hub.systemName}
+            </MenuCheckboxItem>
+          );
+        })}
+      </MenuSubContent>
+    </MenuSub>
   );
 }
 

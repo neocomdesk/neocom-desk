@@ -5725,7 +5725,20 @@
           "reauth_other": "{{count}} 个角色需要登录",
           "skipped_other": "无法读取 {{count}} 个角色的队列"
         },
-        "notTraining": "未在训练"
+        "notTraining": "未在训练",
+        "smart": {
+          "queueEmpty": "队列为空",
+          "queueUnknown": "队列未知",
+          "signIn": "请重新登录",
+          "wholeQueue": "整个队列",
+          "left": "剩余 {{duration}}",
+          "then": "然后 {{skills}}",
+          "nothingAfter": "之后队列为空",
+          "shortest": "最短队列",
+          "queueEnds": "队列将在 {{duration}} 后结束",
+          "idleCount_other": "{{count}} 个角色未在训练",
+          "queuePaused": "队列已暂停"
+        }
       },
       "sp": {
         "title": "技能点",
@@ -5882,6 +5895,17 @@
           "target": "库存目标",
           "inJobs": "任务中",
           "toSource": "待购买或制造"
+        },
+        "smart": {
+          "listedOf": "已挂牌 {{listed}}/{{target}}",
+          "readyCount": "{{amount}} 可挂牌",
+          "jobsCount": "任务中 {{amount}}",
+          "toSource": "待购买或制造",
+          "covered": "已满足",
+          "toList": "待挂牌 {{amount}}",
+          "inHangar": "机库中已备好",
+          "moreToSource_other": "另有 {{count}} 件物品待购买或制造",
+          "nothingToSource": "无需购买或制造"
         }
       },
       "lp": {
@@ -5929,6 +5953,14 @@
           "manufacturing": "制造",
           "science": "科研",
           "reactions": "反应"
+        },
+        "smart": {
+          "ready": "可交付，{{count}}",
+          "finishing": "即将完成",
+          "nextToFinish": "下一个完成",
+          "freeSlots": "空闲槽位",
+          "freeOf": "{{free}}/{{max}}",
+          "otherPlaces": "其他地点"
         }
       },
       "profit": {
@@ -6011,6 +6043,12 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "无存储"
+        },
+        "smart": {
+          "full": "存储 {{percent}}%",
+          "first": "最先停止",
+          "allRunning_other": "全部 {{count}} 个殖民地运行中",
+          "legend": "圆环：提取程序剩余时间。"
         }
       },
       "militaryCampaigns": {
@@ -6161,6 +6199,16 @@
           "fuel": "剩余燃料",
           "state": "状态",
           "timer": "计时器"
+        },
+        "smart": {
+          "fuel": "燃料",
+          "gas": "岩浆气体",
+          "fuelIn": "燃料 {{duration}}",
+          "noTimers": "没有进行中的计时器",
+          "otherSystems": "星系未知",
+          "legend": "条形显示燃料天数，最多 30 天。",
+          "armorTimer": "装甲计时器",
+          "hullTimer": "结构计时器"
         }
       },
       "moonChunks": {
@@ -6263,7 +6311,8 @@
           "quiet": "平静",
           "some": "有些击杀",
           "busy": "繁忙"
-        }
+        },
+        "nextBusy_other": "首个繁忙星系：{{name}}，距起点 {{count}} 跳"
       },
       "hauling": {
         "title": "运输",
@@ -7177,6 +7226,7 @@
       "openPage": "打开{{title}}页面",
       "view": "视图",
       "views": {
+        "smart": "智能",
         "number": "数字",
         "chart": "图表",
         "table": "表格"
@@ -7260,7 +7310,6 @@
         "trading": "交易",
         "both": "两者"
       },
-      "factionCurrent": "势力：{{faction}}",
       "factionChoice": {
         "all": "全部",
         "amarr": "Amarr",
@@ -7293,7 +7342,9 @@
       "columnsFirst": "第一列",
       "columnsDefault": "默认列",
       "columnsAlreadyDefault": "这些就是默认列",
-      "columnsBudget_other": "此大小显示前 {{count}} 个勾选项"
+      "columnsBudget_other": "此大小显示前 {{count}} 个勾选项",
+      "current": "{{label}}：{{value}}",
+      "faction": "势力"
     }
   },
   "widgetCharts": {
@@ -10436,7 +10487,7 @@
     },
     "unresolved": {
       "heading_other": "未知位置 · {{count}}",
-      "rowHint": "不在该角色自己的资产中。很可能在你并不拥有的容器内，例如军团机库。"
+      "rowHint": "不在该角色自己的资产中。很可能在海关办公室，或在你并不拥有的容器内，例如军团机库。"
     },
     "search": {
       "menu": {
@@ -10570,6 +10621,20 @@
       "pricingBasis": "按 {{hub}} 即时卖出价定价，扣除 {{tax}}% 销售税（来自你的会计学技能）。直接出售和出售精炼矿物缴纳的税相同。",
       "yieldAssumption": "精炼产出率为 {{efficiency}}%，由你的设施和角色技能决定。随后还要扣除精炼税。",
       "partialPricing": "部分价格缺失，因此这里的总额可能偏低。"
+    },
+    "customsOffice": {
+      "action": "关联到行星",
+      "change": "更改关联的行星",
+      "title": "关联到行星",
+      "intro": "如果这里是海关办公室，请选择它所在的行星，其库存就会显示在该殖民地上。EVE 不会说明海关办公室属于哪颗行星。",
+      "planet": "行星",
+      "link": "关联",
+      "unlink": "取消关联",
+      "holds": "存放的物品",
+      "noColonies": "在这里存放物品的飞行员没有殖民地。",
+      "unread": "部分殖民地无法读取，因此可能缺少某颗行星。请稍后再试。",
+      "placeName": "海关办公室，{{planet}}",
+      "loading": "正在加载殖民地"
     }
   },
   "mail": {
@@ -12349,6 +12414,12 @@
       "factories_other": "{{count}} 座工厂：{{product}}",
       "storage": "仓库",
       "noFillIdle": "14 天内不会满"
+    },
+    "customsOffice": {
+      "title": "海关办公室内",
+      "help": "该飞行员存放在你于资产页面关联到此行星的海关办公室中的物品。EVE 大约每小时更新一次。",
+      "unread": "无法读取该飞行员的资产，因此库存未知。",
+      "partial": "可能缺少部分库存"
     }
   },
   "piShared": {
@@ -16504,7 +16575,7 @@
             "market": "市场：估价价格百分比、每 LP 的 ISK 价值、快递抵押警告、物品合同标记倍数，以及你输入的建筑中介费。",
             "skills": "技能：每个角色的阿尔法/欧米伽、目标技能计划、SP 提取监控及其阈值，以及你标记为 SP 农场的角色。克隆体：你给跳跃克隆体起的名字。",
             "fittings": "装配：你的伤害和目标配置，以及哪些处于启用状态。",
-            "pi": "行星开发和月矿税：关税率覆盖（整个星系或单个殖民地）、你标记的矿石类型、矿石是否按压缩矿石估价、分配表单如何编辑矿石价值、你通过分配税款与收款人关联的月球勘测，以及你取消分配的账本日期（让收款人的默认星系不再处理它们）。资产：你为自己的建筑输入的精炼率及其精炼税，以及你给空间站和建筑起的昵称（仅在资产页面显示）。市场：你备货的市场及其库存目标。采矿勘测：你创建或打开的勘测链接、你给它们起的名字、你的勘测信息模板，以及你在“添加我的其他军团”中隐藏的军团。",
+            "pi": "行星开发和月矿税：关税率覆盖（整个星系或单个殖民地）、你标记的矿石类型、矿石是否按压缩矿石估价、分配表单如何编辑矿石价值、你通过分配税款与收款人关联的月球勘测，以及你取消分配的账本日期（让收款人的默认星系不再处理它们）。资产：你为自己的建筑输入的精炼率及其精炼税，以及你给空间站和建筑起的昵称（仅在资产页面显示），以及你关联到行星的海关办公室。市场：你备货的市场及其库存目标。采矿勘测：你创建或打开的勘测链接、你给它们起的名字、你的勘测信息模板，以及你在“添加我的其他军团”中隐藏的军团。",
             "layout": "布局：你的军团看板布局、你的总览布局的旧副本（仅用于让新设备以此为起点；现在每台设备各自保留自己的布局）、你在军团资产上设置的库存目标、小组件网格之前的已隐藏和重新排序的总览卡片、导航中隐藏的页面，以及你给页面设置的颜色。权限：你表示不再询问的权限。",
             "travel": "旅行：路线偏好、安全等级惩罚、规避星系（以及该列表是否开启），以及规避伊甸联合防御阵线、三神裔、近期太空舱击毁（含你的阈值）和无法无天星系。路线安全：是否经过 Thera / Turnur、你的舰船体型、虫洞最短剩余寿命和哪些中心。你在星系上写的备注（每条最多 500 个字符，所以不要写任何私密内容）。地点信息：你的游戏时间。",
             "fleets": "舰队：你的舰队分成默认值（分配规则、留存、战利品估价中心和价格基准）以及你的补偿规则集。"

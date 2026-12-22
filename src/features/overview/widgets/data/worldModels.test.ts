@@ -12,7 +12,7 @@ import {
   ensureBuilders,
 } from './models';
 import { elapsedShare } from './industryModels';
-import { FUEL_BAR_HORIZON_MS } from './structureModels';
+import { FUEL_BAR_HORIZON_MS } from './cellKit';
 import { shortStructureName } from '@/features/corp/structures/structureRows';
 import type { BuildContext, FeedState, Feeds, KindView, TableCell } from './types';
 

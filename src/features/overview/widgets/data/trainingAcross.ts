@@ -1,6 +1,7 @@
 import { formatCountdown } from '@/lib/duration';
 import type { SkillQueueEntry } from '@/esi/endpoints';
 import type { TrainingAllData } from './loaders';
+import { rosterSmart } from './trainingSmart';
 import type { KindView } from './types';
 import type { FrameClock } from './timelineFrame';
 import { blank, count, statusOf, UNKNOWN, type Builder } from './builderKit';
@@ -121,6 +122,7 @@ export const trainingAcross: Builder = (feeds, { t, now, zone, notTrainingAlert 
       soonest === undefined
         ? []
         : [{ at: soonest, note: t('overview.board.nextSkill'), severity: 'clear', to }],
+    smart: rosterSmart(t, all, now, notTrainingAlert, notes),
     summary: t(`${A}.summary`, { count: training.length, total: all.length }),
   };
 };

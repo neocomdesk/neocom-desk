@@ -196,6 +196,62 @@ export interface TableModel {
   emptyLine?: string;
 }
 
+export type SmartPicture =
+  | { kind: 'pilot'; characterId: number }
+  | { kind: 'item'; typeId: number }
+  | { kind: 'planet'; typeId?: number; left?: number; idle?: boolean };
+
+export interface SmartStock {
+  target: number;
+  listed: number;
+  ready: number;
+  jobs: number;
+  source: number;
+}
+
+export interface SmartItem {
+  key: string;
+  picture?: SmartPicture;
+  name: string;
+  detail?: string;
+  facts?: string[];
+  alert?: string;
+  value: string;
+  note?: string;
+  tone: DeadlineSeverity;
+  bar?: { share: number; low?: boolean; always?: boolean };
+  stock?: SmartStock;
+  after?: string;
+  to?: string;
+  info?: { typeId: number };
+}
+
+export interface SmartSection {
+  key: string;
+  title?: string;
+  characterId?: number;
+  items: SmartItem[];
+}
+
+export interface SmartLead {
+  pictures: SmartPicture[];
+  name?: string;
+  state: string;
+  tone: DeadlineSeverity;
+  detail?: string;
+  next?: string;
+}
+
+export interface SmartModel {
+  layout: 'rows' | 'tiles' | 'cards';
+  lead: SmartLead;
+  sections: SmartSection[];
+  groups?: SmartSection[];
+  figures?: { title?: string; items: { label: string; value: string; tone?: DeadlineSeverity }[] };
+  notes?: string[];
+  legend?: string;
+}
+
 export interface KindView {
   status: WidgetStateInput;
   fetchedAt: Date | null;
@@ -226,6 +282,7 @@ export interface KindView {
   chart?: ChartModel;
   charts?: Partial<Record<WidgetSize, ChartModel>>;
   settling?: boolean;
+  smart?: SmartModel;
 }
 
 export interface FeedState<T> {

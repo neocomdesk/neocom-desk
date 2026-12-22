@@ -31,6 +31,7 @@ import {
 } from '@/engine/pi/colonyPins';
 import type { ColonyCheckRow } from './coloniesModel';
 import { eveClock, hoursLabel, schematicOutputTypeId } from './coloniesFormat';
+import { CustomsOfficeStock } from './CustomsOfficeStock';
 import { ColonyForecastSection } from './ColonyForecastSection';
 import { quickWinLine } from './coloniesText';
 import { setIdleExpected } from './idleExpectedPref';
@@ -145,11 +146,16 @@ export function ColonyExpanded({
         ? t('piColonies.overTwoWeeks')
         : hoursLabel(storage.hoursToFull);
 
+  const officeStock = <CustomsOfficeStock characterId={row.characterId} planetId={row.planetId} />;
+
   if (!detail || pins.length === 0) {
     return (
-      <div className="border-t border-line bg-panel-2 p-3 text-xs text-text-dim">
-        <p className="font-semibold text-text">{t('pi.noPinsTitle')}</p>
-        <p>{t('pi.noPinsHint')}</p>
+      <div className="border-t border-line bg-panel-2">
+        <div className="p-3 text-xs text-text-dim">
+          <p className="font-semibold text-text">{t('pi.noPinsTitle')}</p>
+          <p>{t('pi.noPinsHint')}</p>
+        </div>
+        {officeStock}
       </div>
     );
   }
@@ -454,6 +460,8 @@ export function ColonyExpanded({
           </p>
         </Section>
       </div>
+
+      {officeStock}
 
       {row.quickWins.length > 0 && (
         <section className="space-y-1.5 border-t border-line p-3">

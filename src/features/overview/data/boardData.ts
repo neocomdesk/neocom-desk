@@ -1,5 +1,6 @@
 import { colonyStatus } from '@/engine/pi/colonyStatus';
 import { groupColoniesIntoBatches, type ColonyBatch } from '@/engine/pi/colonyBatches';
+import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { ColonyStatus } from '@/engine/pi/types';
 import { loadAllCharactersIndustryJobs, loadCharacterIndustryJobs } from '@/features/industry/jobs';
 import type { JobSlotJob, JobSlotSkills } from '@/engine/industry/jobSlots';
@@ -55,6 +56,7 @@ export interface ColonyProgramSpan {
 export interface BoardColony {
   planetId: number;
   name: string | null;
+  planetType?: PlanetType;
   status: ColonyStatus;
   programCount?: number;
   programs?: ColonyProgramSpan[];
@@ -117,6 +119,7 @@ export async function loadPlanetaryBoard(
     return {
       planetId: planet.planet_id,
       name: names[i],
+      planetType: planet.planet_type,
       status: colonyStatus(programs, loadedAt),
       programCount: programs.length,
       programs: programs.map((program) => ({
@@ -268,14 +271,18 @@ export async function loadIndustryBoard(characterId: number): Promise<IndustryBo
     if (name !== undefined) productNames.set(job.job_id, name);
   }
 
-  const locationIds = [...new Set(jobs.map((job) => job.station_id))]
-    .filter((id) => id > 0)
-    .slice(0, MAX_JOB_LOCATIONS);
+  const visitors = new Map(jobs.map((job) => [job.station_id, characterId]));
+  for (const entry of known) {
+    for (const job of entry.jobs) {
+      if (!visitors.has(job.station_id)) visitors.set(job.station_id, entry.characterId);
+    }
+  }
+  const locations = [...visitors].filter(([id]) => id > 0).slice(0, MAX_JOB_LOCATIONS);
   const located = await Promise.all(
-    locationIds.map((id) => loadContractLocationName(characterId, id).catch(() => null))
+    locations.map(([id, visitor]) => loadContractLocationName(visitor, id).catch(() => null))
   );
   const locationNames = new Map<number, string>();
-  locationIds.forEach((id, i) => {
+  locations.forEach(([id], i) => {
     const name = located[i];
     if (name) locationNames.set(id, name);
   });

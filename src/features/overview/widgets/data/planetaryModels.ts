@@ -7,6 +7,7 @@ import { planetarySummary } from '../../data/boardSummary';
 import type { BoardColony, ColonyProgramSpan, PlanetaryBoardData } from '../../data/boardData';
 import { blank, count, statusOf, UNKNOWN, type Builder } from './builderKit';
 import { hbarsFromRows, severityColor } from './chartBuilders';
+import { planetarySmart } from './planetarySmart';
 import { planetaryCharts, storageText } from './planetaryCharts';
 import type { ColonyStorageFill } from '@/engine/pi/colonyPins';
 import type { NumberModel, NumberSecondary, TableModel } from './types';
@@ -18,6 +19,7 @@ interface ColonyFacts {
   key: string;
   planetId: number;
   name: string;
+  colony: BoardColony;
   kind: 'running' | 'expired' | 'idle';
   expiryMs: number | null;
   severity: DeadlineSeverity;
@@ -47,6 +49,7 @@ function colonyFacts(data: PlanetaryBoardData, t: Translate, owners: boolean): C
             : `${colony.ownerId}:${colony.planetId}`,
         planetId: colony.planetId,
         name: colonyLabel(t, colony, owners),
+        colony,
         kind: batch.kind,
         expiryMs: colony.status.soonestExpiryMs,
         severity: batch.severity,
@@ -70,6 +73,9 @@ function colonyState(t: Translate, colony: ColonyFacts): string {
     ? t('overview.widgets.planetary.state.soon')
     : t('overview.widgets.planetary.state.running');
 }
+
+const colonyHref = (planetId: number) =>
+  highlightHref('/planetary-industry/colonies', String(planetId));
 
 export const planetary: Builder = (feeds, { t, now, zone }) => {
   const feed = feeds.planetary;
@@ -150,7 +156,7 @@ export const planetary: Builder = (feeds, { t, now, zone }) => {
         ...(withStorage ? [storageText(t, colony.storage)] : []),
       ],
       tone: colony.severity,
-      to: highlightHref(`${to}/colonies`, String(colony.planetId)),
+      to: colonyHref(colony.planetId),
     })),
   };
 
@@ -191,6 +197,19 @@ export const planetary: Builder = (feeds, { t, now, zone }) => {
         ]
       : [],
     summary: planetarySummary(t, data),
+    smart: planetarySmart(
+      t,
+      colonies.map(({ colony, ...facts }) => ({
+        ...facts,
+        planet: colonyLabel(t, colony, false),
+        planetType: colony.planetType,
+        ownerId: colony.ownerId,
+        ownerName: colony.ownerName,
+        to: colonyHref(colony.planetId),
+      })),
+      now,
+      owners
+    ),
     charts: planetaryCharts({
       t,
       now,

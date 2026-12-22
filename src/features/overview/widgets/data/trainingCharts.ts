@@ -45,6 +45,10 @@ export function queueSplit(
 
 export type QueueState = 'notTraining' | 'training' | 'unknown';
 
+export interface QueueSpan extends TimelineSpan {
+  skillId: number;
+}
+
 export interface QueueFacts {
   key: string;
   name: string;
@@ -52,7 +56,8 @@ export interface QueueFacts {
   active: SkillQueueEntry | null;
   activeFinish: number | null;
   queueEnd: number | null;
-  spans: TimelineSpan[];
+  paused: boolean;
+  spans: QueueSpan[];
 }
 
 export interface QueueSource {
@@ -68,13 +73,14 @@ export function queueFacts(
 ): QueueFacts {
   const sorted = sortQueueEntries(queue ?? []);
   const active = selectActiveEntryFromSorted(sorted, now);
-  const spans = sorted.flatMap((entry): TimelineSpan[] => {
+  const spans = sorted.flatMap((entry): QueueSpan[] => {
     const finish = parseInstant(entry.finish_date);
     if (finish === null) return [];
     const start = parseInstant(entry.start_date);
     return [
       {
         key: `${key}:${entry.skill_id}:${entry.queue_position}`,
+        skillId: entry.skill_id,
         label: label(entry),
         atMs: finish,
         ...(start === null ? {} : { startMs: start }),
@@ -88,6 +94,7 @@ export function queueFacts(
     state: queue === null ? 'unknown' : active ? 'training' : 'notTraining',
     active,
     activeFinish: active ? parseInstant(active.finish_date) : null,
+    paused: !active && sorted.some((entry) => parseInstant(entry.finish_date) === null),
     queueEnd: active && live.length > 0 ? Math.max(...live) : null,
     spans,
   };
@@ -108,8 +115,11 @@ export function queueEndText(t: Translate, facts: QueueFacts, now: number): stri
   return formatCountdown(Math.max(0, facts.queueEnd - now) / 1000);
 }
 
+export const activeSpan = (facts: QueueFacts): QueueSpan | undefined =>
+  facts.active === null ? undefined : facts.spans.find((s) => s.atMs === facts.activeFinish);
+
 function levelRing(t: Translate, facts: QueueFacts, now: number): RingChartModel | undefined {
-  const span = facts.spans.find((s) => s.atMs === facts.activeFinish);
+  const span = activeSpan(facts);
   if (!span || span.startMs === undefined || facts.activeFinish === null) return undefined;
   const { fraction } = spanProgress(span, now);
   return {

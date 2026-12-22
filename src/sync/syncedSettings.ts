@@ -15,6 +15,7 @@ export const SYNCED_SETTING_KEYS: readonly string[] = [
   'sync.cloneNicknames',
   'sync.corpDarkAfterDays',
   'sync.courierHighCollateralRatio',
+  'sync.customsOfficeLinks',
   'sync.defaultCharacterFilter',
   'sync.fleetPayoutDefaults',
   'sync.fleetReimbursement',

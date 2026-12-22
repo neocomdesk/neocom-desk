@@ -6265,7 +6265,22 @@
           "skipped_many": "No se pudo leer la cola de {{count}} personajes",
           "skipped_other": "No se pudo leer la cola de {{count}} personajes"
         },
-        "notTraining": "Sin entrenar"
+        "notTraining": "Sin entrenar",
+        "smart": {
+          "queueEmpty": "La cola está vacía",
+          "queueUnknown": "Cola desconocida",
+          "signIn": "Inicia sesión de nuevo",
+          "wholeQueue": "cola completa",
+          "left": "quedan {{duration}}",
+          "then": "Después {{skills}}",
+          "nothingAfter": "Nada en cola después",
+          "shortest": "Cola más corta",
+          "queueEnds": "La cola termina en {{duration}}",
+          "idleCount_one": "{{count}} personaje sin entrenar",
+          "idleCount_many": "{{count}} personajes sin entrenar",
+          "idleCount_other": "{{count}} personajes sin entrenar",
+          "queuePaused": "La cola está en pausa"
+        }
       },
       "sp": {
         "title": "Puntos de habilidad",
@@ -6444,6 +6459,19 @@
           "target": "Objetivo de stock",
           "inJobs": "En trabajos",
           "toSource": "A comprar o fabricar"
+        },
+        "smart": {
+          "listedOf": "{{listed}} de {{target}} en venta",
+          "readyCount": "{{amount}} por publicar",
+          "jobsCount": "{{amount}} en trabajos",
+          "toSource": "a comprar o fabricar",
+          "covered": "Cubierto",
+          "toList": "{{amount}} por publicar",
+          "inHangar": "Listo en el hangar",
+          "moreToSource_one": "{{count}} objeto más a comprar o fabricar",
+          "moreToSource_many": "{{count}} objetos más a comprar o fabricar",
+          "moreToSource_other": "{{count}} objetos más a comprar o fabricar",
+          "nothingToSource": "Nada que comprar ni fabricar"
         }
       },
       "lp": {
@@ -6495,6 +6523,14 @@
           "manufacturing": "Fabricación",
           "science": "Ciencia",
           "reactions": "Reacciones"
+        },
+        "smart": {
+          "ready": "Listos para entregar, {{count}}",
+          "finishing": "Próximos en terminar",
+          "nextToFinish": "El próximo en terminar",
+          "freeSlots": "Ranuras libres",
+          "freeOf": "{{free}} de {{max}}",
+          "otherPlaces": "Otros lugares"
         }
       },
       "profit": {
@@ -6583,6 +6619,14 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "Sin almacén"
+        },
+        "smart": {
+          "full": "Almacén {{percent}} %",
+          "first": "La primera en parar",
+          "allRunning_one": "{{count}} colonia, en marcha",
+          "allRunning_many": "Las {{count}} colonias en marcha",
+          "allRunning_other": "Las {{count}} colonias en marcha",
+          "legend": "Anillo: tiempo restante del programa del extractor."
         }
       },
       "militaryCampaigns": {
@@ -6763,6 +6807,16 @@
           "fuel": "Combustible restante",
           "state": "Estado",
           "timer": "Temporizador"
+        },
+        "smart": {
+          "fuel": "Combustible",
+          "gas": "Gas magmático",
+          "fuelIn": "combustible {{duration}}",
+          "noTimers": "No hay temporizadores activos",
+          "otherSystems": "Sistema desconocido",
+          "legend": "Las barras muestran días de combustible, hasta 30.",
+          "armorTimer": "Temporizador de blindaje",
+          "hullTimer": "Temporizador de casco"
         }
       },
       "moonChunks": {
@@ -6883,7 +6937,10 @@
           "quiet": "Tranquilo",
           "some": "Algunas bajas",
           "busy": "Concurrido"
-        }
+        },
+        "nextBusy_one": "Primer sistema concurrido: {{name}}, a {{count}} salto del inicio",
+        "nextBusy_many": "Primer sistema concurrido: {{name}}, a {{count}} saltos del inicio",
+        "nextBusy_other": "Primer sistema concurrido: {{name}}, a {{count}} saltos del inicio"
       },
       "hauling": {
         "title": "Transporte",
@@ -7901,6 +7958,7 @@
       "openPage": "Abrir página {{title}}",
       "view": "Vista",
       "views": {
+        "smart": "Inteligente",
         "number": "Número",
         "chart": "Gráfico",
         "table": "Tabla"
@@ -7986,7 +8044,6 @@
         "trading": "Comercio",
         "both": "Ambos"
       },
-      "factionCurrent": "Facción: {{faction}}",
       "factionChoice": {
         "all": "Todas",
         "amarr": "Amarr",
@@ -8021,7 +8078,9 @@
       "columnsAlreadyDefault": "Estas son las columnas por defecto",
       "columnsBudget_one": "Este tamaño muestra la primera marcada ({{count}})",
       "columnsBudget_many": "Este tamaño muestra las primeras {{count}} marcadas",
-      "columnsBudget_other": "Este tamaño muestra las primeras {{count}} marcadas"
+      "columnsBudget_other": "Este tamaño muestra las primeras {{count}} marcadas",
+      "current": "{{label}}: {{value}}",
+      "faction": "Facción"
     }
   },
   "widgetCharts": {
@@ -11618,7 +11677,7 @@
       "heading_one": "Ubicación desconocida · {{count}}",
       "heading_many": "Ubicación desconocida · {{count}}",
       "heading_other": "Ubicación desconocida · {{count}}",
-      "rowHint": "No está en los activos propios de este personaje. Probablemente esté dentro de un contenedor que no es tuyo, como un hangar de corporación."
+      "rowHint": "No está en los activos propios de este personaje. Probablemente esté en una oficina de aduanas o dentro de un contenedor que no es tuyo, como un hangar de corporación."
     },
     "search": {
       "menu": {
@@ -11756,6 +11815,20 @@
       "pricingBasis": "Valorado al precio de venta inmediata de {{hub}}, menos un {{tax}}% de impuesto de ventas (según tu habilidad Contabilidad). Vender sin refinar y vender minerales refinados pagan el mismo impuesto.",
       "yieldAssumption": "El rendimiento de refinado es del {{efficiency}}%, según tu instalación y las habilidades de tu personaje. Después se descuenta el impuesto de reprocesamiento.",
       "partialPricing": "Faltan algunos precios, así que los totales de aquí pueden ser demasiado bajos."
+    },
+    "customsOffice": {
+      "action": "Vincular a un planeta",
+      "change": "Cambiar el planeta vinculado",
+      "title": "Vincular a un planeta",
+      "intro": "Si este lugar es una oficina de aduanas, elige su planeta. Su contenido aparecerá en esa colonia. EVE no indica a qué planeta pertenece una oficina de aduanas.",
+      "planet": "Planeta",
+      "link": "Vincular",
+      "unlink": "Desvincular",
+      "holds": "Contenido",
+      "noColonies": "Los pilotos con objetos aquí no tienen colonias.",
+      "unread": "No se pudieron leer algunas colonias, así que puede faltar un planeta. Inténtalo más tarde.",
+      "placeName": "Oficina de aduanas, {{planet}}",
+      "loading": "Cargando colonias"
     }
   },
   "mail": {
@@ -13813,6 +13886,12 @@
       "factories_other": "{{count}} fábricas: {{product}}",
       "storage": "Almacén",
       "noFillIdle": "No en 14 días"
+    },
+    "customsOffice": {
+      "title": "En la oficina de aduanas",
+      "help": "Lo que este piloto guarda en la oficina de aduanas que vinculaste a este planeta en la página Activos. EVE lo actualiza más o menos una vez por hora.",
+      "unread": "No se pudieron leer los activos de este piloto, así que no se conoce el contenido.",
+      "partial": "puede faltar parte del contenido"
     }
   },
   "piShared": {
@@ -18322,7 +18401,7 @@
             "market": "Mercado: % de precio de tasación, valor de ISK por LP, aviso de fianza de mensajería, múltiplo de marca de contrato de objeto y las comisiones de corredor de estructuras que escribiste.",
             "skills": "Habilidades: Alpha/Omega por personaje, el plan de habilidades objetivo, la monitorización de extracción de SP y su umbral, y qué personajes marcaste como granja de SP. Clones: los nombres que diste a tus clones de salto.",
             "fittings": "Fittings: tus perfiles de daño y de objetivo, y cuáles están activos.",
-            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos). Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps.",
+            "pi": "PI e impuesto de minería: sustituciones de tasa de aduanas (para un sistema entero o una sola colonia), tipos de mineral que etiquetaste, si el mineral se valora como comprimido, cómo edita el formulario Asignar los valores de mineral, las prospecciones lunares que conectaste a un beneficiario con Asignar impuestos y los días del registro que desasignaste para que los sistemas por defecto de un beneficiario los dejen en paz. Activos: la tasa de refinado que escribes para tu propia estructura y su impuesto de reprocesado, y los apodos que diste a tus estaciones y estructuras (solo se muestran en la página Activos), y las oficinas de aduanas que vinculaste a un planeta. Mercado: los mercados que abasteces, con sus objetivos de stock. Prospección minera: los enlaces de prospección que creaste o abriste, los nombres que les diste, tus plantillas de información de prospección y las corporaciones que ocultaste de Añadir mis otras corps.",
             "layout": "Diseño: la disposición de tu Tablero de corp, una copia antigua de la disposición de tu Resumen (se conserva solo para que un dispositivo nuevo pueda partir de ella; ahora cada dispositivo guarda la suya), los objetivos de stock que fijaste en activos de la corporación, las tarjetas del Resumen ocultas y reordenadas de antes de la cuadrícula de widgets, las páginas ocultas de la navegación y los colores que diste a las páginas. Permisos: los permisos que dijiste que no se volvieran a pedir.",
             "travel": "Viajes: preferencia de ruta, penalización de seguridad, sistemas evitados (y si la lista está activada), y evitar sistemas EDENCOM, Triglavian, con muertes de cápsula recientes (con tu umbral) y sin ley. Seguridad de ruta: si enruta por Thera / Turnur, el tamaño de tu nave, la vida mínima del agujero y qué centros. Las notas que escribiste sobre sistemas solares (hasta 500 caracteres cada una, así que no pongas nada privado). Información del lugar: tus horas de juego.",
             "fleets": "Flotas: tus valores por defecto de reparto de flota (regla de reparto, retención, centro de precios del botín y base de precio) y tus conjuntos de reglas de reembolso."

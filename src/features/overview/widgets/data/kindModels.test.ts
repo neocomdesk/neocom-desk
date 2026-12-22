@@ -1418,6 +1418,13 @@ describe('routeSafety', () => {
     ...over,
   });
 
+  it('names the first busy system and how far along the route it is', () => {
+    const notes = (over: Partial<RouteSafetyWidgetData> = {}) =>
+      buildView('routeSafety', { routeSafety: ok(data(over)) }, ctx()).number.notes;
+    expect(notes()).toEqual(['overview.widgets.routeSafety.nextBusy{"name":"Niarja","count":1}']);
+    expect(notes({ systems: [{ systemId: 1, name: 'Efa', kills: [] }] })).toBeUndefined();
+  });
+
   it('adds a condition row per live raidable skyhook on the route, after the kill rows', () => {
     const raidable = [
       {
@@ -1744,6 +1751,7 @@ describe('jumpTimers', () => {
     const view = buildView('jumpTimers', { jumpTimers: ok(data()) }, ctx());
     expect(stateOf(view)).toBe('ok');
     expect(view.number.value).toBe('5h 0m');
+    expect(view.number.unit).toBe('overview.widgets.jumpTimers.fatigue');
     expect(view.table?.rows.map((r) => r.cells.slice(0, 2))).toEqual([
       ['overview.widgets.jumpTimers.clone', '3h 0m'],
       ['overview.widgets.jumpTimers.fatigue', '5h 0m'],

@@ -78,6 +78,7 @@ const SETTING_KEY_TO_PHRASE: Readonly<Record<string, RegExp>> = {
   'sync.fittingTargetProfileId': /which ones are active/i,
   'sync.skillCloneStates': /Alpha\/Omega/i,
   'sync.cloneNicknames': /names you gave your jump clones/i,
+  'sync.customsOfficeLinks': /customs offices you linked to a planet/i,
   'sync.placeNicknames': /nicknames you gave your stations and structures/i,
   'sync.miningTaxManualMoonOreTypeIds': /ore types you tagged/i,
   'sync.miningTaxManualIgnoredTypeIds': /ore types you tagged/i,

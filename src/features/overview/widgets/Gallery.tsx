@@ -54,7 +54,7 @@ const noop = () => undefined;
 function previewView(kind: WidgetKindDef, t: TFunction): WidgetView {
   const hasChart = sampleHasChart(kind.id, t);
   if (kind.defaultView === 'chart' && hasChart) return 'chart';
-  if (kind.defaultView === 'table') return 'table';
+  if (kind.defaultView === 'table' || kind.defaultView === 'smart') return kind.defaultView;
   return kind.views.includes('chart') && hasChart ? 'chart' : 'number';
 }
 

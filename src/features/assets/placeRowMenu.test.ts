@@ -44,6 +44,15 @@ describe('placeMenuActions', () => {
     ]);
   });
 
+  it('offers Link to planet only where the place has no name', () => {
+    expect(
+      placeMenuActions({ kind: 'station', pinnable: true, linkable: true, resolved: false })
+    ).toEqual(['linkPlanet', 'copyName']);
+    expect(placeMenuActions({ kind: 'station', pinnable: true, resolved: true })).not.toContain(
+      'linkPlanet'
+    );
+  });
+
   it('never offers a place action for an unresolved place', () => {
     expect(placeMenuActions({ kind: 'station', pinnable: true, resolved: false })).toEqual([
       'copyName',

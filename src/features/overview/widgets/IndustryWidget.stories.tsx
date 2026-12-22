@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui';
 import { HOUR_MS } from '@/lib/age';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { IndustryJob } from '@/esi/endpoints';
 import type { IndustryBoardData } from '../data/boardData';
 import { Widget } from './Widget';
@@ -22,12 +23,15 @@ type Story = StoryObj<typeof meta>;
 const NOW = Date.UTC(2026, 10, 29, 8, 0);
 const at = (hours: number) => new Date(NOW + hours * HOUR_MS).toISOString();
 
+const PRODUCTS = [2454, 4247, 29985, 639, 209, 2183, 12006, 16679, 2488];
+
 const job = (id: number, activity: number, startHours: number, endHours: number): IndustryJob => ({
   job_id: id,
   activity_id: activity,
   blueprint_type_id: id,
+  product_type_id: PRODUCTS[id - 1],
   facility_id: 1,
-  station_id: 60003760,
+  station_id: id % 3 === 0 ? 60008494 : 60003760,
   runs: 10,
   start_date: at(startHours),
   end_date: at(endHours),
@@ -85,6 +89,10 @@ const DATA: IndustryBoardData = {
     slotsOf(95, 'Tova Rennick', TOVA, 1, 0),
   ],
   productNames: NAMES,
+  locationNames: new Map([
+    [60003760, 'Jita IV - Moon 4 - Caldari Navy Assembly Plant'],
+    [60008494, 'Amarr VIII (Oris) - Emperor Family Academy'],
+  ]),
   needsReauth: false,
   fetchedAt: new Date(NOW),
 };
@@ -106,6 +114,7 @@ function Board({
   scopeAll?: boolean;
 }): ReactNode {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const data = scopeAll ? DATA : HEADER;
   const built = industry({ industry: { data, error: false, loading: false } }, {
     t,
@@ -120,8 +129,8 @@ function Board({
     <div className="mx-auto grid max-w-page gap-3 px-4 pt-3 pb-8">
       <PageHeader title="Overview" meta={scopeAll ? 'All characters' : 'Kestrel Vane'} />
       <div className="flex flex-wrap items-start" style={{ gap: GRID_GAP }}>
-        {sizes.map((size) => (
-          <div key={size} style={flexRule(size, false)}>
+        {sizes.map((size, i) => (
+          <div key={`${size}-${i}`} style={flexRule(size, isPhone)}>
             <Widget
               widget={{
                 id: size,
@@ -149,4 +158,15 @@ export const AllCharactersPhone: Story = {
 };
 export const HeaderCharacterEverySize: Story = {
   render: () => <Board sizes={['S', 'M', 'L', 'F']} view="chart" scopeAll={false} />,
+};
+
+export const SmartEverySize: Story = {
+  render: () => <Board sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']} view="smart" />,
+};
+export const SmartEverySizePhone: Story = {
+  render: () => <Board sizes={['S', 'S', 'M', 'L', 'F']} view="smart" />,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+export const SmartHeaderCharacter: Story = {
+  render: () => <Board sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']} view="smart" scopeAll={false} />,
 };

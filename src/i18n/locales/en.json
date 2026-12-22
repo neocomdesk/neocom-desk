@@ -5995,7 +5995,21 @@
           "skipped_one": "{{count}} Character’s queue could not be read",
           "skipped_other": "{{count}} Characters’ queues could not be read"
         },
-        "notTraining": "Not training"
+        "notTraining": "Not training",
+        "smart": {
+          "queueEmpty": "Queue is empty",
+          "queueUnknown": "Queue not known",
+          "signIn": "Log in again",
+          "wholeQueue": "whole queue",
+          "left": "{{duration}} left",
+          "then": "Then {{skills}}",
+          "nothingAfter": "Nothing queued after",
+          "shortest": "Shortest queue",
+          "queueEnds": "Queue ends in {{duration}}",
+          "idleCount_one": "{{count}} Character not training",
+          "idleCount_other": "{{count}} Characters not training",
+          "queuePaused": "Queue is paused"
+        }
       },
       "sp": {
         "title": "Skill points",
@@ -6163,6 +6177,18 @@
           "target": "Stock Target",
           "inJobs": "In jobs",
           "toSource": "To buy or build"
+        },
+        "smart": {
+          "listedOf": "{{listed}} of {{target}} listed",
+          "readyCount": "{{amount}} ready to list",
+          "jobsCount": "{{amount}} in jobs",
+          "toSource": "to buy or build",
+          "covered": "Covered",
+          "toList": "{{amount}} to list",
+          "inHangar": "Ready in hangar",
+          "moreToSource_one": "{{count}} more item to buy or build",
+          "moreToSource_other": "{{count}} more items to buy or build",
+          "nothingToSource": "Nothing to buy or build"
         }
       },
       "lp": {
@@ -6212,6 +6238,14 @@
           "manufacturing": "Manufacturing",
           "science": "Science",
           "reactions": "Reactions"
+        },
+        "smart": {
+          "ready": "Ready to deliver, {{count}}",
+          "finishing": "Finishing next",
+          "nextToFinish": "Next to finish",
+          "freeSlots": "Free slots",
+          "freeOf": "{{free}} of {{max}}",
+          "otherPlaces": "Other places"
         }
       },
       "profit": {
@@ -6297,6 +6331,13 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "No storage"
+        },
+        "smart": {
+          "full": "Storage {{percent}}%",
+          "first": "First to stop",
+          "allRunning_one": "{{count}} colony, running",
+          "allRunning_other": "All {{count}} colonies running",
+          "legend": "Ring: time left in the extractor program."
         }
       },
       "militaryCampaigns": {
@@ -6462,6 +6503,16 @@
           "fuel": "Fuel left",
           "state": "State",
           "timer": "Timer"
+        },
+        "smart": {
+          "fuel": "Fuel",
+          "gas": "Magmatic Gas",
+          "fuelIn": "fuel {{duration}}",
+          "noTimers": "No timers running",
+          "otherSystems": "System not known",
+          "legend": "Bars show days of fuel, up to 30.",
+          "armorTimer": "Armor timer",
+          "hullTimer": "Hull timer"
         }
       },
       "moonChunks": {
@@ -6573,7 +6624,9 @@
           "quiet": "Quiet",
           "some": "Some kills",
           "busy": "Busy"
-        }
+        },
+        "nextBusy_one": "First busy system: {{name}}, {{count}} jump from the start",
+        "nextBusy_other": "First busy system: {{name}}, {{count}} jumps from the start"
       },
       "hauling": {
         "title": "Hauling",
@@ -7539,6 +7592,7 @@
       "openPage": "Open {{title}} page",
       "view": "View",
       "views": {
+        "smart": "Smart",
         "number": "Number",
         "chart": "Chart",
         "table": "Table"
@@ -7623,7 +7677,6 @@
         "trading": "Trading",
         "both": "Both"
       },
-      "factionCurrent": "Faction: {{faction}}",
       "factionChoice": {
         "all": "All",
         "amarr": "Amarr",
@@ -7657,7 +7710,9 @@
       "columnsDefault": "Default columns",
       "columnsAlreadyDefault": "These are the default columns",
       "columnsBudget_one": "This size shows the first {{count}} ticked",
-      "columnsBudget_other": "This size shows the first {{count}} ticked"
+      "columnsBudget_other": "This size shows the first {{count}} ticked",
+      "current": "{{label}}: {{value}}",
+      "faction": "Faction"
     }
   },
   "widgetCharts": {
@@ -11028,7 +11083,7 @@
     "unresolved": {
       "heading_one": "Unknown location · {{count}}",
       "heading_other": "Unknown location · {{count}}",
-      "rowHint": "Not in this character's own assets. Likely inside a container you don't own, such as a corp hangar."
+      "rowHint": "Not in this character's own assets. Likely in a customs office, or inside a container you don't own, such as a corp hangar."
     },
     "search": {
       "menu": {
@@ -11164,6 +11219,20 @@
       "pricingBasis": "Priced at the {{hub}} sell-now price, less {{tax}}% sales tax (from your Accounting skill). Selling raw and selling refined minerals pay the same tax.",
       "yieldAssumption": "Refining yield is {{efficiency}}%, from your facility and your Character's skills. The reprocessing tax is then taken off.",
       "partialPricing": "Some prices are missing, so totals here may be too low."
+    },
+    "customsOffice": {
+      "action": "Link to planet",
+      "change": "Change linked planet",
+      "title": "Link to a planet",
+      "intro": "If this place is a customs office, pick its planet. Its stock then shows on that colony. EVE does not say which planet a customs office belongs to.",
+      "planet": "Planet",
+      "link": "Link",
+      "unlink": "Unlink",
+      "holds": "What it holds",
+      "noColonies": "The pilots with items here have no colonies.",
+      "unread": "Some colonies could not be read, so a planet may be missing. Try again later.",
+      "placeName": "Customs office, {{planet}}",
+      "loading": "Loading colonies"
     }
   },
   "mail": {
@@ -13082,6 +13151,12 @@
       "factories_other": "{{count}} factories: {{product}}",
       "storage": "Storage",
       "noFillIdle": "Not in 14 days"
+    },
+    "customsOffice": {
+      "title": "In the customs office",
+      "help": "What this pilot holds in the customs office you linked to this planet on the Assets page. EVE refreshes it about once an hour.",
+      "unread": "This pilot's assets could not be read, so the stock is not known.",
+      "partial": "some stock may be missing"
     }
   },
   "piShared": {
@@ -17414,7 +17489,7 @@
             "market": "Market: appraisal price %, ISK-per-LP value, courier collateral warning, item contract flag multiple, and the structure broker fees you typed.",
             "skills": "Skills: Alpha/Omega per character, the target skill plan, SP Extraction monitoring and its threshold, and which characters you marked as SP Farm. Clones: the names you gave your jump clones.",
             "fittings": "Fittings: your damage and target profiles, and which ones are active.",
-            "pi": "PI and mining tax: customs rate overrides (for a whole system or a single colony), ore types you tagged, whether ore is valued as compressed ore, how the Assign form edits ore values, the moon surveys you connected to a payee with Assign Taxes, and the ledger days you unassigned so a payee's default systems leave them alone. Assets: the refining rate you type for your own structure, and its reprocessing tax, and the nicknames you gave your stations and structures (shown on the Assets page only). Market: the markets you stock, with their stock targets. Mining Survey: the survey links you created or opened, the names you gave them, and your survey info templates, and the corporations you hid from Add my other corps.",
+            "pi": "PI and mining tax: customs rate overrides (for a whole system or a single colony), ore types you tagged, whether ore is valued as compressed ore, how the Assign form edits ore values, the moon surveys you connected to a payee with Assign Taxes, and the ledger days you unassigned so a payee's default systems leave them alone. Assets: the refining rate you type for your own structure, and its reprocessing tax, and the nicknames you gave your stations and structures (shown on the Assets page only), and the customs offices you linked to a planet. Market: the markets you stock, with their stock targets. Mining Survey: the survey links you created or opened, the names you gave them, and your survey info templates, and the corporations you hid from Add my other corps.",
             "layout": "Layout: your Corp Board layout, an old copy of your Overview layout (kept only so a new device can start from it; each device now keeps its own), the stock targets you set on corporation assets, hidden and reordered Overview cards from before the widget grid, pages hidden from the navigation, and the colors you gave pages. Permissions: the Permissions you said not to ask for again.",
             "travel": "Travel: route preference, security penalty, avoided systems (and whether the list is on), and avoiding EDENCOM, Triglavian, recent pod-kill (with your threshold) and lawless systems. Route Safety: whether it routes through Thera / Turnur, your ship size, minimum hole life and which hubs. The notes you wrote on solar systems (up to 500 characters each, so don't put anything private in them). Place info: your play hours.",
             "fleets": "Fleets: your fleet payout defaults (split rule, hold-back, loot pricing hub and price basis) and your reimbursement rule sets."
