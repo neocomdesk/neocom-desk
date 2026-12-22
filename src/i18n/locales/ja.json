@@ -40,7 +40,26 @@
     "teal": "ティール"
   },
   "visitor": {
-    "pageNeedsLogin": "このページで自分のデータを見るにはログインしてください。"
+    "pageNeedsLogin": "このページで自分のデータを見るにはログインしてください。",
+    "pitch": {
+      "overview": "ログインすると、スキルトレーニング、ウォレット、メールをまとめて確認できます。",
+      "skills": "ログインすると、習得済みスキル、スキルキュー、スキルプランを確認できます。",
+      "characters": "ログインすると、各キャラクターのトレーニング、SP、ウォレットを並べて確認できます。",
+      "assets": "ログインすると、アイテムや艦船の場所と価値を確認できます。",
+      "mail": "ログインすると、プレイヤー、コーポレーション、アライアンスからのEVEメールを読めます。",
+      "calendar": "ログインすると、カレンダーの予定、スキルキュー、産業ジョブを日付順に確認できます。",
+      "clones": "ログインすると、ジャンプクローン、インプラント、ジャンプクールダウンを確認できます。",
+      "contacts": "ログインすると、コンタクト、自分が設定したスタンディング、NPCスタンディングを確認できます。",
+      "mining": "ログインすると、採掘した量を確認し、支払うムーン税があれば計算できます。",
+      "wallet": "ログインすると、ウォレット残高、ジャーナル、純資産を確認できます。",
+      "employment": "ログインすると、これまで所属したコーポレーションと在籍期間を確認できます。",
+      "alerts": "ログインすると、スキルキューの終了間近、トレーニング停止、新着メールの通知を受け取れます。",
+      "communities": "ログインすると、ブループリント、フィッティング、スキルプランを仲間と共有できます。",
+      "fleets": "ログインすると、フリートオペを実施し、フリートボスとして参加者を記録して、報酬を分配できます。",
+      "srp": "コーポレーションがここでSRPを運用していれば、ログインして艦船ロスを申請し、状況を追えます。",
+      "corporation": "ログインすると、ゲーム内ロールで許可された範囲で、プレイヤーコーポレーションのメンバー、ウォレット、アセット、ストラクチャを確認できます。",
+      "vetting": "ログインすると、担当者から依頼された審査を確認し、そのためにキャラクターを共有できます。"
+    }
   },
   "nav": {
     "visitorLocked": "このページを使うにはログインしてください",
@@ -3003,6 +3022,8 @@
     "editBonus": "ボーナスを編集"
   },
   "plans": {
+    "visitorEmptyHint": "プランを作成して、訓練したいスキルを追加してください。",
+    "visitorNote": "訓練時間は、初期能力値で習得済みスキルがない前提です。ログインすると、自分のデータで計算でき、キューと能力値の再配分も確認できます。",
     "closest": {
       "title": "最も近いキャラクター",
       "titleCount_other": "最も近いキャラクター · {{count}}人",
@@ -3687,6 +3708,9 @@
       "profitNotReal": "製造場所を修正するまで、利益は実際のものではありません"
     },
     "reactionLocationNotSet": "リアクション場所が未設定です",
+    "detectedFromOre": "鉱石のリプロセスでさらに{{quantity}}個",
+    "countOwnedOre": "リプロセスする鉱石も数える",
+    "countOwnedOreHint": "ミネラルの行に、「ミネラルを入手する」と同じく、所有する鉱石をリプロセスして得られる量を加算します。その後「アセットを使う」で入力できます。",
     "ownedStockScopeLabel": "所有材料の取得元",
     "groupOwnedDiffers": "{{group}}は、{{material}}の所有数を独自に数えています。グループでは{{groupQty}}、このプランでは{{planQty}}です。グループ内のプランはその在庫を共有します。",
     "openTheGroup": "グループを開く",
@@ -3723,6 +3747,7 @@
     "groupClaimedInPlans_other": "{{count}}件のグループプランで{{quantity}}個",
     "jobReducedOffer": "{{quantity}}個は、アセットを最後に読み込んだ後に開始された{{jobs}}で使用済みです",
     "groupOverClaim": "グループのプランが所有数より{{quantity}}個多く必要としています",
+    "jobBreakdown": "アセット内 {{assets}}個、\nジョブ中 {{jobs}}個",
     "useAllOwned": "すべて使う",
     "useNoneOwned": "使わない",
     "autoBuildLabel": "自動製造",
@@ -3945,6 +3970,7 @@
     "totalCost": "総コスト",
     "time": "時間",
     "jobTime": "メインジョブ時間",
+    "unknownFacilityTax": "施設税は不明です。移動する前にゲーム内で確認してください。",
     "costIndexTrend": {
       "open": "{{system}}のコストインデックス推移(現在{{value}})",
       "title": "{{system}}のコストインデックス、過去{{days}}日",
@@ -4126,6 +4152,10 @@
     "compareSelectFor": "{{name}}を比較対象に選択",
     "compareTitle": "製造プランを比較",
     "compareBuyCost": "購入コスト",
+    "compareSavesVsBuying": "購入比の節約額",
+    "compareSavesVsBuyingHint": "購入コストから合計コストを引いた額です。プラスなら製造のほうが安くなります。何も売らないため、売上税とブローカー手数料は含みません。",
+    "compareBelowBuyPrice": "購入価格より{{percent}}安い",
+    "compareAboveBuyPrice": "購入価格より{{percent}}高い",
     "compareHubOrdersPerDay": "1日の注文数",
     "compareHubBuyOrders": "買い注文",
     "compareHubSellOrders": "売り注文",
@@ -4377,6 +4407,7 @@
     "setupChipTe": "TE",
     "setupChipRig": "リグ",
     "setupChipTax": "税",
+    "setupChipTaxUnknown": "不明、0%で計算",
     "profitAfterFees": "手数料後の利益",
     "planSchedule": {
       "line_other": "{{count}}スロット使用 · {{time}}までに完了",
@@ -4642,6 +4673,7 @@
       "fromMineral": "ミネラルとして購入{{quantity}}",
       "ownTitle": "所有鉱石をリプロセス",
       "notNeeded": "不要",
+      "otherOres_other": "他の{{count}}種類の鉱石は不要",
       "savesLine": "ミネラル購入より{{amount}}節約",
       "costsLine": "ミネラル購入より{{amount}}高い",
       "haulIfMinerals": "ミネラルとして購入した場合の運搬量",
@@ -4681,6 +4713,7 @@
       "volumeColumn": "容積",
       "costColumn": "ISK",
       "pricing": "オーダーブックの価格を取得中…",
+      "hubShortage": "{{hub}}の出品は必要な{{need}}個のうち{{listed}}個のみで、{{missing}}個不足しています。表示コストは推定値です。",
       "allCovered": "所有鉱石ですべてまかなえます。購入するものはありません。",
       "noRoute": "このハブの圧縮鉱石には、これらのミネラルにリプロセスできるものがありません。",
       "uncovered": "{{minerals}}にリプロセスできる圧縮鉱石はありません。購入リストではミネラルとして扱います。",
@@ -4690,6 +4723,7 @@
       "howRoute": "鉱石は1ロット単位で購入します。鉱石リストは見つかった中での最良のものであり、最適であることは証明されていません。",
       "howStock": "所有鉱石は、このプランの在庫場所から読み取ります。艦船の貨物にある鉱石は数えません。",
       "copyBuy": "購入リストをコピー",
+      "addToHave": "「所有」に追加",
       "copyReprocess": "リプロセスリストをコピー",
       "copied": "コピーしました",
       "copyFailed": "コピーに失敗しました"
@@ -4742,6 +4776,7 @@
       "buyQuantity": "<b>{{quantity}}</b>個を購入",
       "needQuantity": "{{quantity}}個必要"
     },
+    "oreHaveDone_other": "鉱石から{{count}}種類のミネラルの「所有」を設定しました",
     "useAllDone_other": "アセットから{{count}}個の材料の所有数を入力しました",
     "useAllNothing": "入力するものはありません。すべての材料にすでに数量が入っているか、選択した場所にどれも所有していません。",
     "useNoneDone_other": "{{count}}個の材料の所有数をクリアしました",
@@ -4778,6 +4813,7 @@
       "ownedSellVia": "自分の材料の売却方法",
       "ownedSellViaHint": "即時売却と売り注文を切り替えます",
       "cheaperNearby_other": "{{system}}({{count}}ジャンプ)は{{index}}: 約{{amount}} ISK安くなります。",
+      "cheaperNearbyStructure_other": "{{system}}({{count}}ジャンプ)は{{index}}: {{structure}}ならインデックス費用が約{{amount}} ISK安くなります",
       "quantityTimesPrice": "{{quantity}} × {{price}}",
       "productSellsAt": "{{name}}の価格基準",
       "hubLowestSell": "{{hub}}の売り注文価格",
@@ -5008,6 +5044,89 @@
         "failed": "読み込めませんでした"
       }
     },
+    "autoBuildPickStrategy": "先に製造方針を選んでください。",
+    "groupAsPickedShort": "現在の選択",
+    "groupMixTitle": "最安の組み合わせ",
+    "groupMixPicks": "購入 {{buy}} · 製造 {{build}}",
+    "groupMixBuyAll": "すべて購入",
+    "groupMixBuildAll": "すべて製造",
+    "groupMixCheaper": "お得",
+    "groupMixApply": "適用",
+    "groupMixApplied_other": "{{count}}件の製品を変更しました",
+    "groupBeforeTitle": "始める前に",
+    "groupBeforePlans_other": "プラン{{count}}件",
+    "groupBeforeBlueprints_other": "{{count}}件のブループリントに入手元が必要です",
+    "groupBiggestLoss": "最大の損失",
+    "groupNoLoss": "購入より製造のほうが高くつくものはありません。",
+    "groupCostTitle": "製造分のコスト",
+    "groupCostBlueprints": "ブループリント",
+    "groupCostMinerals": "ミネラル",
+    "groupCostComponents": "購入コンポーネント",
+    "groupCostPlanetary": "惑星産物",
+    "groupCostOther": "サルベージ品ほか",
+    "groupCostMaterials": "材料",
+    "groupCostJobFees": "ジョブ費用",
+    "groupCostTotal": "製造の合計",
+    "groupCostBuy": "購入 <amount/>",
+    "groupCostDifference": "差額",
+    "groupCostTime": "ジョブ時間",
+    "groupCostVolume": "材料の体積",
+    "groupSetup": "セットアップ",
+    "groupBuyAt": "購入場所",
+    "groupBuildAt": "製造場所",
+    "groupMixed": "混在",
+    "groupPlansTitle": "このグループのプラン",
+    "groupPlanProduct": "製品",
+    "groupPlanRuns": "ラン",
+    "groupPlanBlueprint": "ブループリント",
+    "groupPlanBuildIt": "製造する",
+    "groupPlanBuyIt": "購入する",
+    "groupPlanChoice": "{{name}}を製造するか購入するか",
+    "groupPlanBuild": "製造",
+    "groupPlanBuy": "購入",
+    "groupPlanNoPrice": "購入できる価格がありません。",
+    "groupPlanCheaper": "お得",
+    "groupPlansHint": "緑は安いほうを示します。緑がない行は、両方の価格がわかるまで判定できません。",
+    "groupPlansMore": "さらに{{count}}件を表示",
+    "groupBlueprintCopy": "コピー · <amount/>",
+    "groupBlueprintInvent": "インベンション · <amount/>",
+    "groupBlueprintNoSource": "入手元なし",
+    "groupBlueprintOwned": "所有",
+    "groupBreakdown": "内訳",
+    "groupCopyList": "リストをコピー",
+    "groupPlanRunsCount_other": "{{count}}ラン",
+    "groupLossRow": "{{name}} × {{runs}}",
+    "groupCostBought": "購入する製品",
+    "groupCostPartJobs": "部品ジョブ(余り分を控除)",
+    "groupCostBuyProducts": "製品を購入する場合",
+    "groupCostBuyAt": "{{hub}}で製品を購入する場合",
+    "groupCopied": "コピーしました",
+    "groupCopyFailed": "コピーに失敗しました",
+    "groupUpdating": "更新中…",
+    "groupBuildHereApplied_other": "{{count}}件のプランを変更しました。",
+    "groupUsedByColumn": "使用先",
+    "groupCostColumn": "コスト",
+    "groupFilterAll": "すべて",
+    "groupFilterShort": "不足",
+    "groupFilterUnpriced": "価格なし",
+    "groupFilterShared": "共有",
+    "groupSectionComponents": "コンポーネント",
+    "groupGetMinerals": "ミネラルを入手する",
+    "groupMineralsMixedHubs": "これらのプランは購入するトレードハブが異なります。",
+    "groupVerdictBuild": "製造: <amount/> ISKお得",
+    "groupVerdictBuy": "購入: <amount/> ISKお得",
+    "groupCostBuild": "製造 <amount/>",
+    "groupCostPicked": "選択中 <amount/>",
+    "groupFilterEmpty": "該当する材料がありません",
+    "groupViews": {
+      "sections": "買い物",
+      "tree": "製品別",
+      "run": "実行順"
+    },
+    "groupBeforeOwned": "所有在庫を引く前",
+    "groupStage": "ステージ{{stage}} · {{time}}",
+    "groupForProducts_other": "{{count}}件の製品向け",
+    "groupNothingToBuild": "製造するものはありません",
     "bpAcqSourceNpc": "NPC販売",
     "bpAcqOriginalsHint": "全リージョンのマーケットとコントラクトで販売中のオリジナル。",
     "bpAcqOriginalsTitle": "オリジナル：{{name}}",
@@ -5019,7 +5138,15 @@
       "location": "場所",
       "quantity": "数量",
       "incomplete": "一部のキャラクターの資産が完全に読み込まれなかったため、この一覧は不完全な可能性があります。"
-    }
+    },
+    "inJobs": "ジョブ中 {{quantity}}個",
+    "jobsElsewhere_other": "{{count}}件のジョブは他の場所に納品されるため、数に含めていません",
+    "useJobsFor": "{{material}}を{{quantity}}個使う。{{detected}}",
+    "useWithJobs": "{{quantity}}個を使う\n(ジョブ中 {{jobs}}個)",
+    "useAllWithJobs": "ジョブ分も含めてすべて使う",
+    "jobOfferTitle": "納品前の産出物も数えますか?",
+    "jobOfferBody_other": "{{quantity}}個はまだジョブ中です。ジョブをキャンセルした場合は、「所有」を手動で更新してください。他のグループや無関係のプランも同じ産出物を数えることがあります。",
+    "jobOfferAccept": "ジョブの産出物を含める"
   },
   "login": {
     "button": "EVE Onlineでログイン",
@@ -7087,6 +7214,7 @@
         "flow": "流れ",
         "divisions": "部門",
         "sources": "収入源",
+        "spending": "支出",
         "all": "すべてのストラクチャ",
         "problems": "問題のあるもののみ",
         "withAccelerator": "スキルとアクセラレーター",
@@ -7999,6 +8127,7 @@
     "unknown": "—",
     "aboutLabel": "{{label}}について",
     "scrollTabsBefore": "タブを左へスクロール",
+    "allSections": "すべてのセクション",
     "scrollTabsAfter": "タブを右へスクロール",
     "openInNewTab": "新しいタブで開く",
     "moreActionsLabel": "{{name}}のその他の操作",
@@ -13659,6 +13788,13 @@
     "running": "キャラクターのデータを読み込み中…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Neocom Desk を閉じていても、抽出機が停止する前にこの端末へ通知します。",
+      "enable": "通知する",
+      "confirmed": "抽出機の通知をオンにしました。アプリを閉じている間は、最後に開いた時点の予定に基づいて通知します。",
+      "settingsLink": "通知設定",
+      "dismiss": "抽出機の通知の案内を閉じる"
+    },
     "prompt": {
       "title": "通知をオンにしますか？",
       "body": "Neocom Deskは、スキルトレーニング、メール、インダストリージョブなどについて通知できます。通知する内容は、設定でキャラクターごとに選べます。",
@@ -14130,6 +14266,12 @@
     "noOrdersInRegion": "{{regionName}}に注文はありません",
     "selectPromptTitle": "アイテムを選択",
     "selectPromptHint": "検索するか、ツリーを参照して、リアルタイムの注文一覧を表示します。",
+    "recent": {
+      "title": "最近見たアイテム",
+      "clear": "最近の履歴を消去",
+      "showAll": "すべて表示",
+      "showFewer": "表示を減らす"
+    },
     "backToFinder": "戻る",
     "loadFailedTitle": "マーケットカタログを読み込めませんでした",
     "loadFailedHint": "「更新」を押して再試行してください。",
@@ -14248,7 +14390,7 @@
     "itemTabsLabel": "アイテムの表示",
     "sections": {
       "browser": "マーケット",
-      "openOrders": "進行中",
+      "openOrders": "注文",
       "stock": "在庫",
       "history": "履歴",
       "transactions": "取引",
@@ -14799,7 +14941,6 @@
       "columnNeed": "必要数",
       "ownedBeneath": "所有{{qty}}",
       "minusOwned": "所有分を差し引く場所",
-      "minusOwnedStation": "所有在庫のステーション",
       "minusOwnedIncludeShips": "艦船内のアイテムを含める",
       "minusOwnedFailed": "アセットを読み取れなかったため、何も差し引かれません。",
       "minusOwnedChip": "所有分を差し引き · {{station}}",
@@ -14855,8 +14996,18 @@
       "columnPriceState": "価格の出典",
       "removeRow": "削除",
       "minusOwnedEverywhere": "すべての場所",
-      "minusOwnedUnknownStation": "ステーション #{{id}}",
-      "minusOwnedUnknownStructure": "不明なストラクチャ #{{id}}",
+      "ownedSystems": {
+        "label": "所有在庫の対象星系",
+        "search": "星系・リージョン",
+        "noResults": "該当する星系がありません",
+        "noAssets": "アセットが見つかりません",
+        "short": "星系",
+        "selectAll": "すべて選択",
+        "selectNone": "すべて解除",
+        "unknown": "不明な場所",
+        "none": "星系なし",
+        "count_other": "{{count}}星系"
+      },
       "minusOwnedChipEverywhere": "所有分を差し引き · すべての場所",
       "volumeUnit": "m³",
       "totalVolume": "体積",
@@ -15952,6 +16103,7 @@
       "fleets": "艦隊",
       "characters": "キャラクター",
       "corporation": "コーポレーション",
+      "discord": "Discord",
       "travel": "移動",
       "notifications": "通知",
       "data": "キャッシュデータ",
@@ -16040,7 +16192,7 @@
     "updatePending": "更新はまだ展開中です。数分後にもう一度お試しください。",
     "analyticsTitle": "アナリティクス",
     "analyticsLabel": "利用統計を送信",
-    "analyticsHint": "ページ名、滞在時間、使った機能やコントロールの名前だけをPostHogに送ります。キャラクターやコーポレーションなどのID、入力した内容は送りません。",
+    "analyticsHint": "ページ名、滞在時間、使った機能やコントロールの名前、ログインの結果だけをPostHogに送ります。キャラクターやコーポレーションなどのID、入力した内容は送りません。",
     "offline": {
       "hint": "大きな参照ファイルとアプリのページは、初めて必要になったときか、Wi-Fi接続中にバックグラウンドでダウンロードされます。すべてダウンロードすると、オフラインで使えます。",
       "packsLabel": "このデバイスにダウンロード済み",
@@ -16140,6 +16292,7 @@
         "crashes": "クラッシュレポートや利用統計を収集していますか？",
         "shareLinks": "共有リンクは何を保存しますか？",
         "fleetOps": "共有された艦隊オペレーションは何を保存しますか？",
+        "discord": "コーポレーションのDiscordボットはどう使いますか?",
         "backups": "バックアップはどのように機能しますか？"
       },
       "a": {
@@ -16230,7 +16383,16 @@
         "trainSkillsFit": "フィッティングを改善：フィッティングの「不足スキル」チップと「訓練すべきスキル」パネル。",
         "trainSkillsSearch": "名前がわかっている：プランエディターで検索するか、スキル › 習得済みを開いて次のレベルを追加。",
         "trainSkillsPaste": "他で作ったプランを取り込む：インポート › テキストまたはファイルから（スキルリスト、.emp、.xml、EFTフィット）。",
-        "communities": "コミュニティは、1人の管理者のもとにある、名前付きのキャラクターのグループです。メンバーは最大100人で、各キャラクターは最大10のコミュニティに参加できます。作成するか、招待リンクから参加します。管理者は承認制にできます。各キャラクターは個別に参加し、選んだものだけ（ブループリント、フィッティング、スキルプラン）を共有します。メンバーはアイテムのリクエストを投稿し、それに提供を申し出ることができます。メンバー全員が、キャラクター名の名簿、各メンバーが共有したもの、リクエストと申し出を見られます（「コミュニティは何を共有しますか？」を参照）。管理者は参加待ちの人も見られ、メンバー、リクエスト、申し出を削除したり、コミュニティを削除したりできます。脱退すると、共有したものはすぐに削除されます。"
+        "communities": "コミュニティは、1人の管理者のもとにある、名前付きのキャラクターのグループです。メンバーは最大100人で、各キャラクターは最大10のコミュニティに参加できます。作成するか、招待リンクから参加します。管理者は承認制にできます。各キャラクターは個別に参加し、選んだものだけ（ブループリント、フィッティング、スキルプラン）を共有します。メンバーはアイテムのリクエストを投稿し、それに提供を申し出ることができます。メンバー全員が、キャラクター名の名簿、各メンバーが共有したもの、リクエストと申し出を見られます（「コミュニティは何を共有しますか？」を参照）。管理者は参加待ちの人も見られ、メンバー、リクエスト、申し出を削除したり、コミュニティを削除したりできます。脱退すると、共有したものはすぐに削除されます。",
+        "discord": {
+          "linkTitle": "紐付け",
+          "link": "コーポレーションのサーバーで<b>Link your character</b>を押し、非公開の返信にあるリンクを開いてEVEでログインします。リンクの有効期間は15分です。",
+          "changeTitle": "キャラクターの変更",
+          "change": "もう一度ボタンを押して、別のキャラクターを選びます。",
+          "unlinkTitle": "紐付け解除",
+          "unlink": "<link>設定 › キャラクター</link>でそのキャラクターに切り替えます。ロールは削除され、ニックネームは残ります。",
+          "commandsTitle": "コマンド"
+        }
       },
       "store": {
         "synced": {
@@ -17030,6 +17192,113 @@
     "emptyHint": "アプリがEVEからデータを読み込むと、ここに経過時間が表示されます。"
   },
   "corp": {
+    "discord": {
+      "deniedTitle": "Discordを接続できるのはディレクターのみです",
+      "deniedHint": "コーポレーションのDiscordサーバーを接続するには、ディレクターのロールが必要です。",
+      "roleLine": "Discordの接続にはディレクターが必要です。",
+      "unavailable": "このビルドのNeocom DeskではDiscordを利用できません。",
+      "loadFailed": "Discordの接続情報を読み込めませんでした",
+      "connect": {
+        "title": "Discordサーバーを接続",
+        "body": "役員向けアラート、ストラクチャとムーンのポップのお知らせ、艦隊オペレーション、損失をコーポレーションのDiscordサーバーに投稿し、パイロットがEVEキャラクターを紐付けるとロールを付与します。",
+        "needs": "ここではディレクターのロールが、そのDiscordサーバーでは「サーバー管理」権限が必要です。",
+        "start": "接続を開始",
+        "startFailed": "接続を開始できませんでした。もう一度お試しください。"
+      },
+      "pending": {
+        "expiresIn": "コードの期限まで{{time}}",
+        "expired": "サーバーが接続される前に、このコードの期限が切れました。",
+        "newCode": "新しいコード",
+        "waiting": "サーバーを待っています…",
+        "addBotTitle": "サーバーにボットを追加",
+        "addBotHint": "追加先のサーバーをDiscordで聞かれます。コーポレーションのサーバーを選んで承認してください。",
+        "addBot": "ボットを追加",
+        "addBotResume": "ボットのリンクは新しいコードと一緒に表示されます。",
+        "runTitle": "サーバーでこのコマンドを実行",
+        "runHint": "「サーバー管理」権限を持つ人が、任意のチャンネルで実行してください。接続されると自動で次に進みます。",
+        "command": "/neocomdesk connect code:{{code}}",
+        "copy": "コマンドをコピー",
+        "copied": "コピーしました",
+        "copyFailed": "コピーに失敗しました"
+      },
+      "connected": {
+        "unnamedServer": "Discordサーバー",
+        "since": "{{date}}に{{name}}が接続",
+        "remove": "接続を解除",
+        "channels": "チャンネル",
+        "roles": "ロール",
+        "features": "機能",
+        "none": "なし",
+        "missingChannel": "削除されたチャンネル",
+        "missingRole": "削除されたロール",
+        "guildFailed": "サーバーのチャンネルとロールを読み込めませんでした。",
+        "unsaved": "未保存の変更",
+        "discard": "破棄",
+        "save": "保存",
+        "saved": "Discordの設定を保存しました",
+        "removeTitle": "{{server}}の接続を解除しますか?",
+        "removeBody": "ボットはサーバーから退出し、この設定は削除されます。付与済みのロールはそのまま残ります。後でまた接続できます。",
+        "removed": "Discordサーバーの接続を解除しました",
+        "botLeft": "ボットが{{server}}にいないため、設定は削除されました。戻すにはもう一度接続してください。"
+      },
+      "members": {
+        "title": "メンバーに紐付けてもらう",
+        "intro": "メンバーは自動では紐付けられません。",
+        "orderTitle": "ボットのロールを上げる",
+        "order": "サーバー設定 › ロールで、メンバーのロールより上にします。ボットはサーバー所有者の名前を変更できません。",
+        "postTitle": "紐付けボタンを投稿",
+        "post": "公開チャンネルで<cmd>/neocomdesk post-link-button</cmd>を実行してピン留めします。「サーバー管理」権限が必要です。",
+        "announceTitle": "メンバーに知らせる",
+        "announce": "<b>Link your character</b>を押して、EVEでログインしてください。",
+        "commandsTitle": "メンバー用コマンド"
+      },
+      "feeds": {
+        "officer": "役員チャンネル",
+        "structures": "ストラクチャ",
+        "pops": "ムーンのポップ",
+        "fleetOps": "艦隊オペレーション",
+        "kills": "損失"
+      },
+      "feedHints": {
+        "officer": "新しい応募、SRP申請、脱退者。投稿はアプリへのリンクのみで、Discord上では何も決定されません。",
+        "structures": "役員のアラートから中継される燃料とストラクチャの通知、タイマーのリマインダー。",
+        "pops": "精製所のムーンのポップ予定。",
+        "fleetOps": "コーポレーションまたはアライアンス向けの艦隊オペレーション(公開時)。",
+        "kills": "コーポレーションの損失。それぞれキルメールへのリンク付きです。"
+      },
+      "roleNames": {
+        "corpMember": "コーポレーションメンバー",
+        "guestMiner": "ゲストマイナー",
+        "public": "一般"
+      },
+      "roleHints": {
+        "corpMember": "紐付け済みのコーポレーション所属パイロットに付与し、脱退すると約1時間以内に切り替えます。",
+        "guestMiner": "精製所で採掘したことのある、紐付け済みの外部パイロット。",
+        "public": "コーポレーション外の、その他の紐付け済みパイロット全員。"
+      },
+      "featureNames": {
+        "vettingInvite": "審査への招待",
+        "popOre": "ムーンのポップのDiscord投稿に鉱石とISK価値も含める"
+      },
+      "featureHints": {
+        "vettingInvite": "外部のパイロットが紐付けると、審査への招待を送ります。コーポレーションへの応募は、これまでどおりゲーム内で行います。",
+        "popOre": "ムーンのポップのチャンネルを閲覧できる人は全員、予定を見られます。オンにすると、各ポップの鉱石とJita売値での推定価値も表示されます。"
+      },
+      "errors": {
+        "already-installed": "Discordサーバーはすでに接続されています。再読み込みして確認してください。",
+        "bot-removed": "ボットがサーバーにいないため、設定は削除されました。",
+        "bot-lacks-permission": "ボットがサーバーのチャンネルとロールを閲覧できません。ボットのロールに「チャンネルを見る」と「ロールの管理」の権限を付与して、もう一度お試しください。",
+        "duplicate-role": "各ロールは1つの設定にしか選べません。別のロールを選んでください。",
+        "no-install": "接続されているDiscordサーバーはもうありません。再読み込みしてやり直してください。",
+        "not-in-server": "そのチャンネルまたはロールはサーバーにもうありません。別のものを選んでください。",
+        "role-required": "これにはディレクターのロールが必要です。",
+        "missing-scope": "このキャラクターはコーポレーションロールの権限を付与していません。設定 › 権限で付与してから、もう一度お試しください。",
+        "wrong-corp": "このキャラクターはもうこのコーポレーションに所属していません。",
+        "token-mismatch": "EVEのログインが別のキャラクターのものです。元のキャラクターに切り替えて、もう一度お試しください。",
+        "token-required": "もう一度EVEでログインしてから、お試しください。",
+        "generic": "問題が発生しました。もう一度お試しください。"
+      }
+    },
     "structures": {
       "title": "ストラクチャ",
       "refresh": "ストラクチャを更新",
@@ -24613,6 +24882,8 @@
       "takeSignUpsHint": "オペの前: 誰が来る予定かを確認します。",
       "waitlist": "待機リストを開く",
       "waitlistHint": "オペの進行中: パイロットが招待を求めてx-upします。",
+      "discordPost": "Discordに投稿",
+      "discordPostHint": "コーポレーションが艦隊オペレーション用のDiscordチャンネルを設定している場合、このオペはそこに一度だけ投稿されます。",
       "limit": "パイロット数の上限",
       "limitNote": "1〜{{max}}。これを超えた参加登録は待機リストに入ります。",
       "trackTitle": "追跡を開始",
@@ -24904,6 +25175,72 @@
       "link": "参加登録: {{link}}",
       "copy": "Discordのピングをコピー",
       "copied": "Discordのピングをコピーしました"
+    }
+  },
+  "discord": {
+    "link": {
+      "title": "Discordを紐付け",
+      "loading": "リンクを確認中",
+      "unavailable": "リンクを確認できませんでした。接続を確認して、もう一度お試しください。",
+      "panelTitle": "{{discordName}}を紐付け",
+      "intro": "ボットは選んだキャラクターの名前をサーバーのニックネームに設定し、ロールを付与します。Discordのその他の情報は保存しません。",
+      "unnamedServer": "あなたのDiscordサーバー",
+      "signIn": "EVEでログイン",
+      "signInHint": "使っているキャラクターでログインしてください。ログイン後はここに戻ります。",
+      "pick": "キャラクター",
+      "confirm": "{{guildName}}の{{discordName}}を{{character}}に紐付けますか?",
+      "action": "紐付ける",
+      "another": "別のキャラクターでログイン",
+      "failed": "紐付けできませんでした。1分ほどしてからもう一度お試しください。",
+      "dead": {
+        "bad": "このリンクは正しくありません",
+        "expired": "このリンクは期限切れです",
+        "gone": "そのDiscordサーバーは接続が解除されています",
+        "hint": "新しいリンクを取得するには、Discordサーバーでもう一度Link your characterを押してください。"
+      }
+    },
+    "linked": {
+      "title": "紐付け完了",
+      "summary": "{{guildName}}で{{discordName}}を{{character}}に紐付けました。",
+      "role": {
+        "corpMember": "コーポレーションメンバーのロールが付与されています。",
+        "guestMiner": "コーポレーションの精製所で採掘するパイロット向けの、ゲストマイナーのロールが付与されています。",
+        "public": "一般ロールが付与されています。"
+      },
+      "renameFailed": "ボットがニックネームを変更できませんでした。紐付けは保持されています。役員がボットのロールをあなたのロールより上に移動すると解決します。",
+      "roleFailed": "ボットがロールを設定できませんでした。紐付けは保持されています。役員がボットのロールをあなたのロールより上に移動すると解決します。",
+      "applyHint": "このコーポレーションに参加しませんか?",
+      "apply": "今すぐ応募",
+      "unlinkHint": "紐付けはいつでも次の場所で解除できます:",
+      "settings": "設定 › キャラクター"
+    },
+    "links": {
+      "title": "Discord",
+      "loading": "Discordの紐付けを読み込み中",
+      "unavailable": "Discordの紐付けを読み込めませんでした。",
+      "empty": "このキャラクターに紐付けられたDiscordサーバーはありません。紐付けるには、コーポレーションのDiscordでLink your characterを押してください。",
+      "role": {
+        "corpMember": "メンバー",
+        "guestMiner": "ゲストマイナー",
+        "public": "一般"
+      },
+      "unlink": "紐付け解除",
+      "unlinkNamed": "{{guildName}}の紐付けを解除",
+      "unlinkFailed": "紐付けを解除できませんでした。もう一度お試しください。",
+      "dmLegend": "{{guildName}}のボットからのダイレクトメッセージ",
+      "dm": {
+        "lateNotice": "延滞通知をDMで受け取る",
+        "srp": "SRP申請の更新をDMで受け取る"
+      },
+      "dmFailed": "保存できませんでした。もう一度お試しください。",
+      "dmHint": "延滞通知のDMをオフにしても、EVEメールは届きます。"
+    },
+    "commands": {
+      "tax": "未払いのムーン税",
+      "srp": "未処理のSRP申請",
+      "pops": "今後7日間のムーンのポップ",
+      "ops": "コーポレーションの艦隊オペレーション",
+      "corpOnly": "メンバー限定"
     }
   }
 }

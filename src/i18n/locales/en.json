@@ -40,7 +40,26 @@
     "teal": "Teal"
   },
   "visitor": {
-    "pageNeedsLogin": "Log in to see your own data on this page."
+    "pageNeedsLogin": "Log in to see your own data on this page.",
+    "pitch": {
+      "overview": "Log in to see your skill training, wallet and mail in one place.",
+      "skills": "Log in to see your trained skills, your skill queue and your Skill Plans.",
+      "characters": "Log in to see each character's training, skill points and wallet side by side.",
+      "assets": "Log in to see your items and ships, where they are and what they are worth.",
+      "mail": "Log in to read your EVE mail from players, your corporation and your alliance.",
+      "calendar": "Log in to see your calendar events, skill queue and industry jobs by date.",
+      "clones": "Log in to see your jump clones, their implants and your jump cooldown.",
+      "contacts": "Log in to see your contacts, the standings you set and your NPC standings.",
+      "mining": "Log in to see what you have mined and work out any moon tax you owe.",
+      "wallet": "Log in to see your wallet balance, your journal and your net worth.",
+      "employment": "Log in to see the corporations you have been in and how long you stayed.",
+      "alerts": "Log in to get alerts for an ending skill queue, stopped training and new mail.",
+      "communities": "Log in to share blueprints, Fittings and Skill Plans with the people you play with.",
+      "fleets": "Log in to run fleet ops, record who took part as fleet boss and split the payouts.",
+      "srp": "Log in to claim your ship losses and follow each claim, if your corporation runs SRP here.",
+      "corporation": "Log in to see your player corporation's members, wallet, assets and structures, as far as your in-game roles allow.",
+      "vetting": "Log in to see a review an officer asked you for and share your characters for it."
+    }
   },
   "nav": {
     "visitorLocked": "Log in to use this page",
@@ -3126,6 +3145,8 @@
     "editBonus": "Edit bonus"
   },
   "plans": {
+    "visitorEmptyHint": "Create a plan, then add the skills you want to train.",
+    "visitorNote": "Training times assume default attributes and no trained skills. Log in to use your own, and to see your queue and remaps.",
     "closest": {
       "title": "Who's closest",
       "titleCount_one": "Who's closest · {{count}} Character",
@@ -7557,6 +7578,7 @@
         "flow": "Flow",
         "divisions": "Divisions",
         "sources": "Sources",
+        "spending": "Spending",
         "all": "All structures",
         "problems": "Problems only",
         "withAccelerator": "Skills and accelerator",
@@ -8597,6 +8619,7 @@
     "unknown": "—",
     "aboutLabel": "About {{label}}",
     "scrollTabsBefore": "Scroll tabs left",
+    "allSections": "All sections",
     "scrollTabsAfter": "Scroll tabs right",
     "openInNewTab": "Open in new tab",
     "moreActionsLabel": "More actions for {{name}}",
@@ -14569,6 +14592,13 @@
     "running": "Loading character data…"
   },
   "notifications": {
+    "extractorOffer": {
+      "body": "Get an alert on this device before an extractor stops, even when Neocom Desk is closed.",
+      "enable": "Alert me",
+      "confirmed": "Extractor alerts are on. With the app closed, they cover the times known when you last opened it.",
+      "settingsLink": "Notification settings",
+      "dismiss": "Dismiss extractor alert offer"
+    },
     "prompt": {
       "title": "Turn on notifications?",
       "body": "Neocom Desk can notify you about skill training, mail, industry jobs, and more. You choose exactly what, per character, in Settings.",
@@ -15061,6 +15091,12 @@
     "noOrdersInRegion": "No orders in {{regionName}}",
     "selectPromptTitle": "Select an item",
     "selectPromptHint": "Search or browse the tree to see its live order book.",
+    "recent": {
+      "title": "Recently viewed",
+      "clear": "Clear recent items",
+      "showAll": "Show all",
+      "showFewer": "Show fewer"
+    },
     "backToFinder": "Back",
     "loadFailedTitle": "Couldn't load the market catalogue",
     "loadFailedHint": "Press Refresh to try again.",
@@ -15182,7 +15218,7 @@
     "itemTabsLabel": "Item view",
     "sections": {
       "browser": "Market",
-      "openOrders": "Open",
+      "openOrders": "Orders",
       "stock": "Stock",
       "history": "History",
       "transactions": "Transactions",
@@ -17054,7 +17090,7 @@
     "updatePending": "The update is still rolling out. Try again in a few minutes.",
     "analyticsTitle": "Analytics",
     "analyticsLabel": "Send usage statistics",
-    "analyticsHint": "Sends only the page name, the time on it and the name of a feature or control you used to PostHog. Never character, corporation or other IDs, or anything you typed.",
+    "analyticsHint": "Sends only the page name, the time on it and the name of a feature or control you used, and how a login went, to PostHog. Never character, corporation or other IDs, or anything you typed.",
     "offline": {
       "hint": "Large reference files and app pages download when first needed, or in the background on Wi-Fi. Download everything to work offline.",
       "packsLabel": "Downloaded on this device",

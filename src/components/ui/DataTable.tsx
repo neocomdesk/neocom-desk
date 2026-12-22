@@ -514,13 +514,11 @@ export function DataTable<T>({
       </ContextMenu>
     );
 
-  return sortBar || stickyCopy ? (
+  return (
     <>
       {sortBar}
       {body}
       {stickyCopy}
     </>
-  ) : (
-    body
   );
 }

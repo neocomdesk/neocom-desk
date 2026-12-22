@@ -132,7 +132,7 @@ const NPC_NAMES = new Map<number, string>([
   [NPC.caldariNavy.id, NPC.caldariNavy.name],
 ]);
 
-function entityName(id: number): { name: string; category: string } {
+export function entityName(id: number): { name: string; category: string } {
   const cast = CAST.find((member) => member.id === id);
   if (cast) return { name: cast.name, category: 'character' };
   if (id === CORPORATION.id) return { name: CORPORATION.name, category: 'corporation' };

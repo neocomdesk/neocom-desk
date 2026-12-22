@@ -27,25 +27,38 @@ async function readCachedRow(
   return db.esiCache.get([characterId, key]);
 }
 
+export async function readCachedPairs<T>(
+  pairs: ReadonlyArray<[characterId: number, key: string]>
+): Promise<(CachedResult<T> | undefined)[]> {
+  if (pairs.length === 0) return [];
+  const ids = [...pairs];
+  const [rows, metas] = await Promise.all([db.esiCache.bulkGet(ids), db.esiCacheMeta.bulkGet(ids)]);
+  const characterIds = [...new Set(pairs.map(([characterId]) => characterId))];
+  const pending = await Promise.all(characterIds.map((id) => isCachePurgePending(id)));
+  const suppressed = new Set(characterIds.filter((_, i) => pending[i]));
+
+  return pairs.map(([characterId], i) => {
+    const row = rows[i];
+    if (!row || suppressed.has(characterId)) return undefined;
+    const expiresAt = (metas[i] ?? row).expiresAt;
+    return {
+      data: row.value as T,
+      fetchedAt: new Date(effectiveFetchedAt(metas[i], row)),
+      ...(expiresAt !== undefined ? { expiresAt: new Date(expiresAt) } : {}),
+      fromCache: true,
+      truncated: row.truncated === true,
+    };
+  });
+}
+
 export async function readCachedRows<T>(
   characterIds: readonly number[],
   key: string
 ): Promise<Map<number, CachedResult<T>>> {
+  const results = await readCachedPairs<T>(characterIds.map((id) => [id, key]));
   const found = new Map<number, CachedResult<T>>();
-  if (characterIds.length === 0) return found;
-
-  const ids = characterIds.map((id): [number, string] => [id, key]);
-  const [rows, metas] = await Promise.all([db.esiCache.bulkGet(ids), db.esiCacheMeta.bulkGet(ids)]);
-  const suppressed = await Promise.all(characterIds.map((id) => isCachePurgePending(id)));
-
-  rows.forEach((row, i) => {
-    if (!row || suppressed[i]) return;
-    found.set(characterIds[i], {
-      data: row.value as T,
-      fetchedAt: new Date(effectiveFetchedAt(metas[i], row)),
-      fromCache: true,
-      truncated: row.truncated === true,
-    });
+  results.forEach((result, i) => {
+    if (result) found.set(characterIds[i], result);
   });
   return found;
 }

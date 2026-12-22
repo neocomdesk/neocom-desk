@@ -1,3 +1,4 @@
+import { liveQuery } from 'dexie';
 import { db } from '@/db';
 import { reportUsage } from './reportUsage';
 import { createSettingStore, type SettingStore } from './settingStore';
@@ -10,6 +11,7 @@ export interface LocalSettingOptions<T> {
   parse?: (raw: unknown) => T | null;
   onApply?: (value: T) => void;
   internal?: boolean;
+  live?: boolean;
 }
 
 export type LocalSettingStore<T> = SettingStore<T>;
@@ -25,7 +27,7 @@ export function settingCoercer<T>(
 }
 
 export function createLocalSetting<T>(options: LocalSettingOptions<T>): LocalSettingStore<T> {
-  const { key, defaultValue, parse, onApply, internal = false } = options;
+  const { key, defaultValue, parse, onApply, internal = false, live = false } = options;
 
   if (key.startsWith(SYNCED_PREFIX)) {
     throw new Error(
@@ -38,6 +40,9 @@ export function createLocalSetting<T>(options: LocalSettingOptions<T>): LocalSet
     onApply,
     coerce: settingCoercer(defaultValue, parse),
     read: () => db.settings.get(key),
+    subscribeExternal: live
+      ? (reread) => void liveQuery(() => db.settings.get(key)).subscribe(reread)
+      : undefined,
     write: async (value) => {
       await db.settings.put({ key, value });
       if (internal) return;

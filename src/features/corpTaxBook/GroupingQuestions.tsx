@@ -54,7 +54,7 @@ export function GroupingQuestions({
     try {
       if (answer === 'login') {
         setLoginReturnTo(currentRouterPath());
-        await beginCustomizedAddCharacterLogin([]);
+        await beginCustomizedAddCharacterLogin([], 'corp_tax_book');
         return;
       }
       if (answer === 'confirmed') await confirmPendingInCorporation(characterId, corporationId);

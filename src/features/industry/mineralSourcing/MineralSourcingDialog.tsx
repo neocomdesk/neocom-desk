@@ -348,7 +348,7 @@ export function MineralSourcingDialog({
                 title={t('industry.minerals.buyTitle')}
                 controls={
                   isPhone ? (
-                    <div className="grid w-full grid-cols-[1fr_1fr_1.4fr] gap-2">
+                    <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
                       <PhoneField label={t('industry.minerals.hubField')}>
                         <PhoneSelect<TradeHub['id']>
                           label={t('industry.minerals.hubField')}

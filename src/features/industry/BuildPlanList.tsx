@@ -14,7 +14,7 @@ import {
 } from '@dnd-kit/core';
 import { Button, EmptyState, IconButton, Panel, Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { useStableCallback } from './useStableCallback';
+import { useStableCallback } from '@/lib/useStableCallback';
 import { useUrlFilter } from '@/lib/useUrlState';
 import { usePrefersReducedMotion, useTouchContext } from '@/lib/useMediaQuery';
 import { BuildPlanFilterBar } from './BuildPlanFilterBar';
@@ -403,10 +403,10 @@ export function BuildPlanList({
                 onSort={cycleSort}
                 className="hidden w-16 shrink-0 text-right lg:block"
               />
-              <span className="hidden w-14 shrink-0 justify-end sm:flex">
+              <span className="hidden w-24 shrink-0 justify-end sm:flex">
                 {t('industry.verdictColumn')}
               </span>
-              <span className="hidden w-8 shrink-0 text-right sm:block">
+              <span className="hidden w-20 shrink-0 text-right sm:block">
                 {t('industry.runsColumn')}
               </span>
               <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />

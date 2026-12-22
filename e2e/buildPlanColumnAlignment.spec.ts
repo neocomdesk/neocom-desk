@@ -43,8 +43,8 @@ async function seed(page: Page): Promise<void> {
   );
 }
 
-async function rightEdge(scope: ReturnType<Page['locator']>, widthClass: string) {
-  const box = await scope.locator(`span.${widthClass}`).first().boundingBox();
+async function rightEdge(scope: ReturnType<Page['locator']>, widthClass: string, index = 0) {
+  const box = await scope.locator(`span.${widthClass}`).nth(index).boundingBox();
   expect(box).not.toBeNull();
   return box!.x + box!.width;
 }
@@ -65,15 +65,14 @@ for (const width of [1440, 1024]) {
     await expect(planRow).toBeVisible();
     await expect(groupRow).toBeVisible();
 
-    const classes = ['w-24', 'w-14', 'w-8'];
-    for (const cls of classes) {
-      const label = await rightEdge(strip, cls);
-      expect(Math.abs(label - (await rightEdge(planRow, cls)))).toBeLessThanOrEqual(1);
+    for (const index of [0, 1, 2]) {
+      const label = await rightEdge(strip, 'w-24', index);
+      for (const row of [planRow, groupRow]) {
+        expect(Math.abs(label - (await rightEdge(row, 'w-24', index)))).toBeLessThanOrEqual(1);
+      }
     }
-    for (const cls of ['w-24', 'w-14']) {
-      const label = await rightEdge(strip, cls);
-      expect(Math.abs(label - (await rightEdge(groupRow, cls)))).toBeLessThanOrEqual(1);
-    }
+    const runs = await rightEdge(strip, 'w-20');
+    expect(Math.abs(runs - (await rightEdge(planRow, 'w-20')))).toBeLessThanOrEqual(1);
     if (width >= 1024) {
       const label = await rightEdge(strip, 'w-16');
       expect(Math.abs(label - (await rightEdge(planRow, 'w-16')))).toBeLessThanOrEqual(1);

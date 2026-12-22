@@ -83,3 +83,21 @@ export const OverflowWithPointer: Story = {
 
 /** @summary Manual activation: arrows move focus only, Enter or Space selects. Use when `onChange` navigates. */
 export const ManualActivation: Story = { args: { activation: 'manual' } };
+
+/** @summary A page-level strip too long for a phone adds an "All sections" menu beside it; compare with the plain strip. */
+export const SectionsMenu: Story = {
+  args: {
+    sectionsMenu: true,
+    label: 'Market',
+    value: 'browser',
+    tabs: [
+      { id: 'browser', label: 'Market' },
+      { id: 'orders', label: 'Open' },
+      { id: 'stock', label: 'Stock' },
+      { id: 'history', label: 'History' },
+      { id: 'appraisal', label: 'Appraisal' },
+      { id: 'hauling', label: 'Hauling' },
+    ],
+  },
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};

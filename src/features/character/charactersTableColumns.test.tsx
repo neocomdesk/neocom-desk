@@ -9,8 +9,8 @@ vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn(async () => {}) }));
 
 const t = (key: string, options?: Record<string, unknown>) => i18n.t(key, options);
 
-function nameCell(characterId: number, name: string) {
-  const columns = buildColumns(
+function columnsAt(now: number) {
+  return buildColumns(
     t,
     0,
     null,
@@ -19,8 +19,13 @@ function nameCell(characterId: number, name: string) {
     undefined,
     [],
     () => {},
-    {} as AchievementLookup
+    {} as AchievementLookup,
+    now
   );
+}
+
+function nameCell(characterId: number, name: string) {
+  const columns = columnsAt(0);
   const row = { character: { characterId, name, ownerHash: 'oh', addedAt: 0 } } as CharacterRow;
   return columns.name.render(row);
 }
@@ -38,5 +43,20 @@ describe('Characters table name cell', () => {
   it('shows nothing extra on a character whose login works', () => {
     render(<>{nameCell(3, 'Bo Rask')}</>);
     expect(screen.queryByRole('button', { name: /log in again/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('Characters table training cell', () => {
+  it('counts down from the time the columns were built for', () => {
+    const row = {
+      queue: { state: 'training', trainingFinishMs: 3 * 3_600_000 },
+    } as unknown as CharacterRow;
+    const text = (now: number) => {
+      const view = render(<>{columnsAt(now).training.render(row)}</>);
+      const content = view.container.textContent;
+      view.unmount();
+      return content;
+    };
+    expect(text(0)).not.toBe(text(3_600_000));
   });
 });

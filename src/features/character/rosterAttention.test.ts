@@ -122,6 +122,28 @@ describe('loadRosterAttention (cache-only)', () => {
     expect(entry.piFetchedAt).toEqual(new Date(200));
   });
 
+  it('keeps two characters apart on the same planet, with one colony read for the roster', async () => {
+    await addCharacter(CHAR_A, 'Pilot A', [PLANETS_SCOPE]);
+    await addCharacter(CHAR_B, 'Pilot B', [PLANETS_SCOPE]);
+    for (const [id, expiry] of [
+      [CHAR_A, EXPIRY_SOON],
+      [CHAR_B, EXPIRY_FAR],
+    ] as const) {
+      await writeCached(id, 'planets', [planet(40000001), planet(40000002)], 200);
+      await writeCached(id, 'planet:40000001', extractorDetail(1, expiry), 200);
+    }
+    const bulkGet = vi.spyOn(db.esiCache, 'bulkGet');
+
+    const entries = await loadRosterAttention({ now: NOW });
+
+    expect(entries.map((e) => e.piSoonestExpiryMs)).toEqual([
+      Date.parse(EXPIRY_SOON),
+      Date.parse(EXPIRY_FAR),
+    ]);
+    expect(bulkGet).toHaveBeenCalledTimes(3);
+    bulkGet.mockRestore();
+  });
+
   it('is undefined for a character lacking the scope, without reading its cache', async () => {
     await addCharacter(CHAR_A, 'Scopeless', []);
     await writeCached(CHAR_A, 'industryJobs', [job(1, '2026-09-10T00:00:00Z')], 100);

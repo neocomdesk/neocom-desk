@@ -4,16 +4,12 @@ import { Button, NeedsConnection } from '@/components/ui';
 import type { CharacterRecord } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
 import {
-  useNotificationPromptState,
   useNotificationPermission,
-  promptStateAfterAsk,
-  shouldShowPermissionExplainer,
   shouldShowAlertsOffer,
   useAlertsOfferSeen,
   useGrantedHere,
 } from './permission';
-import { webPushSupport } from '@/sync/webPushSupport';
-import { enableWebPush } from './webPush';
+import { useNotificationAsk } from './useNotificationAsk';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { beginAlertsLogin } from '@/app/loginFlow';
 import { useAlertsNearby } from './alertsGrant';
@@ -21,8 +17,7 @@ import { DialogFooter } from '@/components/ui/DialogFooter';
 
 export function NotificationExplainer() {
   const { t } = useTranslation();
-  const { value, setValue } = useNotificationPromptState();
-  const { permission, refresh } = useNotificationPermission();
+  const { permission } = useNotificationPermission();
   const characters = useCharacters();
   const characterCount = characters.length;
   const newestCharacter = useMemo(
@@ -37,18 +32,9 @@ export function NotificationExplainer() {
   const nearbySupported = useAlertsNearby().supported;
   const grantedHere = useGrantedHere((state) => state.granted);
 
-  const hydrated = useHydratedStore(useNotificationPromptState);
   const offerHydrated = useHydratedStore(useAlertsOfferSeen);
 
-  const installRequired = webPushSupport() === 'requires-install';
-
-  const visible = shouldShowPermissionExplainer({
-    hydrated,
-    seen: value.seen,
-    hasCharacter: characterCount > 0,
-    permission,
-    installRequired,
-  });
+  const { visible, installRequired, dismiss, enable } = useNotificationAsk(characterCount > 0);
   const offering = shouldShowAlertsOffer({
     hydrated: offerHydrated,
     alertsOfferSeen,
@@ -60,15 +46,6 @@ export function NotificationExplainer() {
   const shown = visible || offering;
   if (!shown) return null;
 
-  const dismiss = () => void setValue({ seen: true, outcome: value.outcome });
-  const enable = async () => {
-    const { permission: outcome } = await enableWebPush();
-    if (outcome === 'granted') {
-      refresh();
-      useGrantedHere.setState({ granted: true });
-    }
-    await setValue(promptStateAfterAsk(outcome));
-  };
   const declineAlerts = () => void setAlertsOfferSeen(true);
   const acceptAlerts = async () => {
     const characterId = newestCharacter?.characterId;

@@ -22,7 +22,7 @@ export function CompareMatrix<T>({
   const metrics = columns.filter((c) => c !== head);
   if (!head) return null;
   return (
-    <table className="w-full table-fixed text-sm tabular-nums">
+    <table className="w-full table-fixed text-sm tabular-nums max-[400px]:text-xs">
       <caption className="sr-only">{label}</caption>
       <thead>
         <tr className="border-b border-line align-bottom">
@@ -31,7 +31,7 @@ export function CompareMatrix<T>({
             <th
               key={rowKey(row)}
               scope="col"
-              className="min-w-0 px-2 py-3 text-right text-sm font-semibold break-words"
+              className="min-w-0 px-2 py-3 text-right text-sm font-semibold break-words max-[400px]:px-1 max-[400px]:text-xs [&_a]:whitespace-normal"
             >
               {head.render(row)}
             </th>
@@ -48,7 +48,7 @@ export function CompareMatrix<T>({
             >
               <th
                 scope="row"
-                className="py-2.5 pr-1 pl-3 text-left text-[0.6875rem] leading-tight font-normal tracking-widest text-text-dim uppercase"
+                className="py-2.5 pr-1 pl-3 text-left text-[0.6875rem] leading-tight font-normal tracking-widest break-words hyphens-auto text-text-dim uppercase"
               >
                 {metric.header}
                 {metric.headerTooltip && (
@@ -63,8 +63,8 @@ export function CompareMatrix<T>({
                 <td
                   key={rowKey(row)}
                   className={cx(
-                    'px-2 py-2.5 text-right',
-                    emphasis && 'text-base font-semibold',
+                    'px-2 py-2.5 text-right max-[400px]:px-1',
+                    emphasis && 'text-base font-semibold max-[400px]:text-xs',
                     metric.cellClassName?.(row)
                   )}
                 >

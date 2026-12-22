@@ -81,6 +81,7 @@ describe('Layout in Visitor mode', () => {
     expect(within(rail).queryByRole('link', { name: 'Switch character' })).not.toBeInTheDocument();
     const wallet = within(rail).getByRole('link', { name: /assets/i });
     expect(wallet).toHaveAttribute('data-locked', 'true');
+    expect(wallet).toHaveAccessibleDescription('Log in to use this page');
   });
 
   it('starts no per-Character loop', async () => {

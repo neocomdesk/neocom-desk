@@ -120,7 +120,7 @@ export function MobileMoreSheet({
         locked={visitorLocked(visitor, page.path, page.gating === 'scope' && locked.has(page.path))}
         lockedTipKey={lockedTipKey(visitor)}
         presentation={presentation}
-        className={editing ? (bar ? 'pr-24' : 'pt-9') : undefined}
+        className={editing ? (bar ? 'pr-24' : 'pt-9 [&_[data-locked-mark]]:top-10') : undefined}
         onClick={onClose}
         {...navBadge(page.path)}
       />

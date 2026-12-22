@@ -61,6 +61,7 @@ describe('CorpDenied', () => {
       expect(screen.queryByText('Route hint')).not.toBeInTheDocument();
       await userEvent.click(screen.getByRole('button', { name: /grant corporation access/i }));
       expect(mockedBeginLogin).toHaveBeenCalledWith({
+        source: 'permission_prompt',
         characterId: CHARACTER_ID,
         groups: ['corp'],
       });

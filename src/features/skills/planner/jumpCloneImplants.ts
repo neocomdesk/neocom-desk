@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useEffect, useState } from 'react';
 import { loadCharacterClones } from '@/features/character/clones';
 import { cloneOwnName, readCloneNicknames } from '@/features/character/cloneNicknames';
@@ -7,6 +8,7 @@ import type { JumpCloneImplantSet } from './whatIfImplants';
 export async function loadJumpCloneImplantSets(
   characterId: number
 ): Promise<JumpCloneImplantSet[]> {
+  if (characterId === VISITOR_OWNER_ID) return [];
   const [{ cached }, nicknames] = await Promise.all([
     loadCharacterClones(characterId),
     readCloneNicknames(),

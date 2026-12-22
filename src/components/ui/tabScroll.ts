@@ -50,3 +50,7 @@ export function revealInScroller(scroller: HTMLElement, item: Element): void {
   const end = rect.right - (parseFloat(style.scrollPaddingRight) || 0);
   scroller.scrollLeft += revealScrollDelta({ start, end }, item.getBoundingClientRect());
 }
+
+export function tabsOverflow(listWidth: number, frameWidth: number): boolean {
+  return listWidth > frameWidth + EDGE_SLACK_PX;
+}

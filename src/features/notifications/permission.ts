@@ -31,6 +31,7 @@ export const useNotificationPromptState = createLocalSetting<NotificationPromptS
   key: NOTIFICATION_PERMISSION_PROMPT_KEY,
   defaultValue: DEFAULT_NOTIFICATION_PROMPT_STATE,
   parse: parsePromptState,
+  live: true,
 });
 
 export function readNotificationPermission(): NotificationPermissionState {
