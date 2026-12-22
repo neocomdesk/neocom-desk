@@ -18496,6 +18496,7 @@
     "agent": "{{name}} · 레벨 {{level}} {{division}}",
     "planets": "행성",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "지름 {{value}} km",
     "stations": "정거장",
     "contentsFailed": "행성과 정거장을 불러오지 못했어요",
     "notLoaded": "불러오지 않음",

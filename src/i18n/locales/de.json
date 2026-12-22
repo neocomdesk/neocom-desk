@@ -19480,6 +19480,7 @@
     "agent": "{{name}} · Stufe {{level}} {{division}}",
     "planets": "Planeten",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "{{value}} km Durchmesser",
     "stations": "Stationen",
     "contentsFailed": "Die Planeten und Stationen konnten nicht geladen werden",
     "notLoaded": "Nicht geladen",

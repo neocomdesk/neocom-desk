@@ -19481,6 +19481,7 @@
     "agent": "{{name}} · Level {{level}} {{division}}",
     "planets": "Planets",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "{{value}} km wide",
     "stations": "Stations",
     "contentsFailed": "Couldn't load the planets and stations",
     "notLoaded": "Not loaded",

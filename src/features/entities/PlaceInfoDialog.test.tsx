@@ -72,6 +72,9 @@ vi.mock('@/sde/agents', () => ({
 vi.mock('@/sde/loadSde', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/sde/loadSde')>()),
   loadPiSystemPlanets: vi.fn(async () => ({ 30000142: { barren: 2, gas: 1 } })),
+  loadPlanetSystems: vi.fn(async () => ({})),
+  loadPiPlanetRadius: vi.fn(async () => ({})),
+  loadPi: vi.fn(async () => ({ raw: [] })),
   loadTypes: vi.fn(async () => ({ '603': { name: 'Merlin', groupID: 25, volume: 1 } })),
 }));
 vi.mock('@/features/route/routeSafetyData', () => ({
@@ -266,6 +269,19 @@ describe('PlaceInfoDialog', () => {
       await screen.findByRole('link', { name: 'IV - Moon 4 - Caldari Navy Assembly Plant' })
     ).toHaveAttribute('href', '/?info=place-60003760');
     expect(screen.getByRole('button', { name: /Set destination/ })).toBeInTheDocument();
+  });
+
+  it('lists one row per planet with its type, diameter and raw resources', async () => {
+    const { loadPlanetSystems, loadPiPlanetRadius, loadPi } = await import('@/sde/loadSde');
+    vi.mocked(loadPlanetSystems).mockResolvedValueOnce({ '30000142': [40000001, 2016, 4] });
+    vi.mocked(loadPiPlanetRadius).mockResolvedValueOnce({ '40000001': 2480 });
+    vi.mocked(loadPi).mockResolvedValueOnce({
+      raw: [{ typeID: 1, name: 'Base Metals', volume: 0.01, planetTypes: ['barren'] }],
+    } as unknown as Awaited<ReturnType<typeof loadPi>>);
+    renderPlace(30000142);
+    expect(await screen.findByText('Jita IV')).toBeInTheDocument();
+    expect(screen.getByText('4,960 km wide')).toBeInTheDocument();
+    expect(screen.getByText('Base Metals')).toBeInTheDocument();
   });
 
   it('shows the last hour from ESI and the last day from zKillboard', async () => {

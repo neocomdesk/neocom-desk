@@ -20464,6 +20464,7 @@
     "agent": "{{name}} · Niveau {{level}} {{division}}",
     "planets": "Planètes",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "{{value}} km de diamètre",
     "stations": "Stations",
     "contentsFailed": "Impossible de charger les planètes et les stations",
     "notLoaded": "Non chargé",

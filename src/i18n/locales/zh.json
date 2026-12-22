@@ -18496,6 +18496,7 @@
     "agent": "{{name}} · {{level}} 级 {{division}}",
     "planets": "行星",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "直径 {{value}} 公里",
     "stations": "空间站",
     "contentsFailed": "无法加载行星和空间站",
     "notLoaded": "未加载",

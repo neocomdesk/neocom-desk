@@ -21450,6 +21450,7 @@
     "agent": "{{name}} · Уровень {{level}}, {{division}}",
     "planets": "Планеты",
     "planetCount": "{{type}} {{count}}",
+    "planetDiameter": "диаметр {{value}} км",
     "stations": "Станции",
     "contentsFailed": "Не удалось загрузить планеты и станции",
     "notLoaded": "Не загружено",

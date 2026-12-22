@@ -68,11 +68,11 @@ export function SystemInfoBody({
         </p>
         <SystemActions systemId={systemId} name={systemName} />
       </div>
+      <PlanetsSection systemId={systemId} systemName={systemName} />
       <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
         <div className="space-y-4">
           <ActivitySection systemId={systemId} />
           <NeighboursSection systemId={systemId} />
-          <PlanetsSection systemId={systemId} />
         </div>
         <div className="space-y-4">
           <StationsSection systemId={systemId} systemName={systemName} />
