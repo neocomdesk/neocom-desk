@@ -42,7 +42,7 @@ export function useFittingsBuyList({
   pricePercent,
 }: FittingsBuyListInput) {
   const { t } = useTranslation();
-  const list = useFitShoppingList(characterId);
+  const list = useFitShoppingList(active ? characterId : null);
   const stale = active && appraised && !list.resolving && (list.blocked || submitted !== list.text);
   const state: BuyListState =
     loading || list.resolving

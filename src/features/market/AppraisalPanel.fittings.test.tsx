@@ -212,6 +212,7 @@ describe('AppraisalPanel — From my Fittings (issue #4550)', () => {
     await userEvent.click(copy());
     await waitFor(() => expect(written).toHaveLength(1));
     expect(written[0]).toContain('Damage Control II\t7');
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
   });
 
   it('prices the full list with Minus owned off', async () => {

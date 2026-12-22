@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Panel, Spinner } from '@/components/ui';
+import { Button, LiveNote, Panel, Spinner } from '@/components/ui';
 import type { BuyEstimate } from '@/engine/market/appraisalFittings';
 import { formatIsk } from '@/lib/isk';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
@@ -42,6 +42,12 @@ export function AppraisalBuyList({
 }: AppraisalBuyListProps) {
   const { t } = useTranslation();
   const { copied, flash } = useCopyFeedback<'done' | 'failed'>(COPIED_FEEDBACK_MS);
+  const feedback =
+    copied === 'done'
+      ? t('market.appraisal.sellPlan.copied')
+      : copied === 'failed'
+        ? t('market.appraisal.sellPlan.copyFailed')
+        : null;
   const covered = estimate.types === 0 && unresolved === 0;
   const noPrices = estimate.types > 0 && estimate.unpriced === estimate.types;
   return (
@@ -126,14 +132,11 @@ export function AppraisalBuyList({
             }}
             aria-disabled={estimate.types === 0 || undefined}
           >
-            <span aria-live="polite">
-              {copied === 'done'
-                ? t('market.appraisal.sellPlan.copied')
-                : copied === 'failed'
-                  ? t('market.appraisal.sellPlan.copyFailed')
-                  : t('market.appraisal.fittings.copy')}
-            </span>
+            {feedback ?? t('market.appraisal.fittings.copy')}
           </Button>
+          <LiveNote as="span" className="sr-only">
+            {feedback}
+          </LiveNote>
         </div>
       )}
     </Panel>

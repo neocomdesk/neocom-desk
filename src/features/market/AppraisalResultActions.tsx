@@ -42,7 +42,7 @@ interface AppraisalResultActionsProps {
   >;
   share: Pick<Share, 'share' | 'handleShare' | 'shareItemCount'>;
   copy: Pick<CopyLists, 'copied' | 'pending' | 'copyLists' | 'handleCopy'>;
-  janice: Pick<Janice, 'handleOpenInJanice'> & { canOpen: boolean };
+  janice: Pick<Janice, 'handleOpenInJanice'> & { canOpen: boolean; heldReason?: string };
   characterId: number | null;
   multibuyHeld?: string;
   rowCount: number;
@@ -57,7 +57,7 @@ export function AppraisalResultActions({
   columns: { availableColumns, visibleColumns, optionalColumnsById, toggleColumn, tableExport },
   share: { share, handleShare, shareItemCount },
   copy: { copied, pending, copyLists, handleCopy },
-  janice: { handleOpenInJanice, canOpen },
+  janice: { handleOpenInJanice, canOpen, heldReason },
   characterId,
   multibuyHeld,
   rowCount,
@@ -208,7 +208,7 @@ export function AppraisalResultActions({
             </span>
           </MenuItem>
         ) : (
-          <DisabledMenuItem reason={t('market.appraisal.janiceNeedsText')}>
+          <DisabledMenuItem reason={heldReason ?? t('market.appraisal.janiceNeedsText')}>
             {t('market.appraisal.openInJanice')}
             <ExternalMark />
           </DisabledMenuItem>

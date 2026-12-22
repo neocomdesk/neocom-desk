@@ -185,6 +185,7 @@ export function AppraisalPanel({
     refineBasis,
   });
   const [turnInOpen, setTurnInOpen] = useState(false);
+  const [copiedFromBuyList, setCopiedFromBuyList] = useState(false);
 
   const lacksAssets = useCharacterLacksEndpoints(characterId, ASSETS_ENDPOINTS);
   const minusOwned = ownedPref.enabled === true && !lacksAssets && characterId !== null;
@@ -485,8 +486,11 @@ export function AppraisalPanel({
             unresolved={unmatched.length + abyssalLines.length}
             unavailable={minusOwned ? ownedUnavailable : []}
             requestedShown={!pasteFolded}
-            copying={pending === 'multibuy'}
-            onCopy={() => handleCopy('multibuy')}
+            copying={pending !== null}
+            onCopy={() => {
+              setCopiedFromBuyList(true);
+              return handleCopy('multibuy');
+            }}
             onRetry={retryOwned}
             onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
             grantNote={
@@ -572,12 +576,19 @@ export function AppraisalPanel({
                   }}
                   share={{ share, handleShare, shareItemCount }}
                   copy={{
-                    copied: fromFittings && copied?.list === 'multibuy' ? null : copied,
+                    copied: copiedFromBuyList && copied?.list === 'multibuy' ? null : copied,
                     pending,
                     copyLists,
-                    handleCopy,
+                    handleCopy: (list, trader) => {
+                      setCopiedFromBuyList(false);
+                      return handleCopy(list, trader);
+                    },
                   }}
-                  janice={{ handleOpenInJanice, canOpen: canOpenInJanice }}
+                  janice={{
+                    handleOpenInJanice,
+                    canOpen: canOpenInJanice,
+                    heldReason: fitsStale ? t('market.appraisal.fittings.copyHeld') : undefined,
+                  }}
                   characterId={characterId}
                   multibuyHeld={multibuyHeld}
                   rowCount={rows.length}
