@@ -131,43 +131,6 @@ describe('BuildPlanList', () => {
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
   });
 
-  function renderEmpty() {
-    return render(
-      <BuildPlanList
-        plans={[]}
-        catalog={CATALOG}
-        selectedId={null}
-        onSelect={() => {}}
-        onCreate={() => {}}
-        onDuplicate={() => {}}
-        onDelete={() => {}}
-        onRename={() => {}}
-        {...NOOP_COMPARE_PROPS}
-        {...NOOP_GROUP_PROPS}
-      />
-    );
-  }
-
-  it('offers the Ctrl+V paste in the empty hint with a mouse', () => {
-    renderEmpty();
-    expect(screen.getByText(/press Ctrl\+V anywhere/)).toBeInTheDocument();
-  });
-
-  it('drops the Ctrl+V line from the empty hint under a finger (#6002)', () => {
-    const matchMedia = window.matchMedia;
-    window.matchMedia = (query: string) =>
-      ({ ...matchMedia(query), matches: query === '(pointer: coarse)' }) as MediaQueryList;
-    try {
-      renderEmpty();
-      expect(
-        screen.getByText('Create a plan to price out a manufacturing job.')
-      ).toBeInTheDocument();
-      expect(screen.queryByText(/Ctrl\+V/)).not.toBeInTheDocument();
-    } finally {
-      window.matchMedia = matchMedia;
-    }
-  });
-
   it('explains the verdict on hover with the build and buy totals it compared', async () => {
     render(
       <BuildPlanList
@@ -1086,5 +1049,41 @@ describe('BuildPlanList: an Invention Plan in a Build Group', () => {
   it('offers no select-all on a group holding only Invention Plans', () => {
     renderInvention({ compareMode: true, plans: [{ ...invention, buildGroupId: 'g1' }] });
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('BuildPlanList: first plan (issue #7689)', () => {
+  function renderEmpty(groups: { id: string; name: string }[] = [], onCreate = vi.fn()) {
+    render(
+      <BuildPlanList
+        plans={[]}
+        catalog={CATALOG}
+        selectedId={null}
+        onSelect={() => {}}
+        onCreate={onCreate}
+        onDuplicate={() => {}}
+        onDelete={() => {}}
+        onRename={() => {}}
+        {...NOOP_COMPARE_PROPS}
+        {...NOOP_GROUP_PROPS}
+        groups={groups as never}
+      />
+    );
+    return onCreate;
+  }
+
+  it('labels the search and creates a plan from a pick', async () => {
+    const onCreate = renderEmpty();
+    const search = screen.getByRole('searchbox', { name: 'Product to build' });
+    expect(search).toHaveAccessibleDescription('Type an item name, then pick it from the list.');
+
+    await userEvent.type(search, 'Rift');
+    await userEvent.click(screen.getByRole('button', { name: /^Rifter/ }));
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith(RIFTER_ENTRY);
+  });
+
+  it('shows no onboarding once a Build Group exists', () => {
+    renderEmpty([{ id: 'g', name: 'Group' }]);
+    expect(screen.getByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
   });
 });

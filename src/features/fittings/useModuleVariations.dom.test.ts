@@ -131,7 +131,10 @@ describe('useModuleVariations', () => {
 
     expect(result.current.rows.map((row) => row.typeId)).toEqual([101]);
 
-    await waitFor(() => expect(result.current.rows[0].delta).not.toBeNull());
+    await waitFor(() => {
+      expect(result.current.rows[0].delta).not.toBeNull();
+      expect(result.current.rows[0].price).not.toBeNull();
+    });
     expect(result.current.rows[0].delta).toEqual([
       { kind: 'stat', change: { key: 'ehp', before: 20000, after: 24000 } },
     ]);

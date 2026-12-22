@@ -156,7 +156,7 @@ export function installIndustryHarness(
     server.listen({ onUnhandledRequest: 'error' });
     await resetSession();
     const { unmount } = await warmUp();
-    await screen.findByRole('searchbox', { name: 'Add Build Plan' }, { timeout: 25_000 });
+    await screen.findByRole('searchbox', { name: 'Product to build' }, { timeout: 25_000 });
     unmount();
     server.resetHandlers();
     clearCostIndexCache();

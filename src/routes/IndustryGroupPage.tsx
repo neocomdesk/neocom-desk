@@ -1,3 +1,4 @@
+import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -224,6 +225,7 @@ export function IndustryGroupPage() {
             )}
           </DataGate>
         </TabPanel>
+        {visitor && <VisitorSignInCard>{t('industry.visitorJobs')}</VisitorSignInCard>}
       </div>
     </ItemActionsProvider>
   );
