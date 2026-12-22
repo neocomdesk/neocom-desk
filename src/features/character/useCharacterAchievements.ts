@@ -31,18 +31,23 @@ export function useCharacterAchievements(
   const titleNames = useTitleNames(
     useMemo(() => [...values.values()].some((achievement) => achievement?.titleId), [values])
   );
-  return useMemo(
-    () => ({
+  return useMemo(() => {
+    const parts = new Map<number, AchievementParts | null>();
+    return {
       partsOf: (characterId) => {
         const entry = String(characterId);
         if (!values.has(entry)) return undefined;
-        const achievement = values.get(entry);
-        return achievement ? achievementParts(achievement, titleNames) : null;
+        let known = parts.get(characterId);
+        if (known === undefined) {
+          const achievement = values.get(entry);
+          known = achievement ? achievementParts(achievement, titleNames) : null;
+          parts.set(characterId, known);
+        }
+        return known;
       },
       scoreOf: (characterId) => values.get(String(characterId))?.score,
-    }),
-    [values, titleNames]
-  );
+    };
+  }, [values, titleNames]);
 }
 
 export function useAchievementParts(achievement: CharacterAchievement): AchievementParts | null {

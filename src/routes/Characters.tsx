@@ -80,7 +80,7 @@ import { useCharacterGroupActions } from '@/features/character/useCharacterGroup
 import { useCharactersHousekeeping } from '@/features/character/useCharactersHousekeeping';
 import { characterLastSynced } from '@/features/character/rosterQueueChip';
 import { useCharactersView, activeRosterFilters } from '@/features/character/useCharactersView';
-import { buildColumns } from '@/features/character/charactersTableColumns';
+import { buildColumns, type CharacterRow } from '@/features/character/charactersTableColumns';
 import { useCharacterWhereabouts } from '@/features/character/useCharacterWhereabouts';
 import { useCharacterAchievements } from '@/features/character/useCharacterAchievements';
 import { returnPathAfterSwitch } from '@/features/character/characterSwitchReturn';
@@ -88,9 +88,14 @@ import { useCharacterCorpStanding } from '@/features/corp/useCharacterCorpStandi
 import { useAlertsGrants } from '@/features/notifications/alertsGrant';
 import { isSyncConfigured } from '@/app/syncStatus';
 import { FONT_SCALE_LABEL_KEYS } from '@/features/settings/fontScaleLabelKeys';
+import { MINUTE_MS } from '@/lib/age';
 import { isEnterCommit } from '@/lib/isEnterCommit';
+import { useStableCallback } from '@/lib/useStableCallback';
+import { useStableItems } from '@/lib/useStableItems';
+import { useTicker } from '@/lib/ticker';
 
 const NO_CHARACTER_IDS: readonly number[] = [];
+const rowCharacterId = (row: CharacterRow) => row.character.characterId;
 
 export function Characters() {
   const { t } = useTranslation();
@@ -236,18 +241,6 @@ export function Characters() {
     useMemo(() => (characters ?? []).map((character) => character.characterId), [characters])
   );
 
-  const columnsById = buildColumns(
-    t,
-    spExtractionThreshold,
-    extractionPrices.net,
-    (id) => void handleToggleStar(id),
-    (id) => void handleToggleSpFarm(id),
-    timeZone,
-    shownGroups,
-    (id, groupId) => void handleMoveToGroup(id, groupId),
-    achievements
-  );
-
   useCharactersHousekeeping({
     characters,
     groupsValue,
@@ -294,6 +287,49 @@ export function Characters() {
   function requestRemoveCharacter(characterId: number, name: string) {
     setRemovingCharacter({ id: characterId, name });
   }
+
+  const onSelect = useStableCallback((id: number) => void select(id));
+  const onToggleStar = useStableCallback((id: number) => void handleToggleStar(id));
+  const onToggleSpFarm = useStableCallback((id: number) => void handleToggleSpFarm(id));
+  const onMoveToGroup = useStableCallback(
+    (id: number, groupId: string | null) => void handleMoveToGroup(id, groupId)
+  );
+  const onRemove = useStableCallback(requestRemoveCharacter);
+  const stableRows = useStableItems(tableRows, rowCharacterId);
+
+  const now = useTicker(MINUTE_MS);
+  const columnsById = useMemo(
+    () =>
+      buildColumns(
+        t,
+        spExtractionThreshold,
+        extractionPrices.net,
+        onToggleStar,
+        onToggleSpFarm,
+        timeZone,
+        shownGroups,
+        onMoveToGroup,
+        achievements,
+        now
+      ),
+    [
+      t,
+      spExtractionThreshold,
+      extractionPrices.net,
+      onToggleStar,
+      onToggleSpFarm,
+      timeZone,
+      shownGroups,
+      onMoveToGroup,
+      achievements,
+      now,
+    ]
+  );
+  const columnKey = activeColumnIds.join();
+  const tableColumns = useMemo(
+    () => (columnKey ? columnKey.split(',').map((id) => columnsById[id as CharacterColumnId]) : []),
+    [columnKey, columnsById]
+  );
 
   const groupList = shownGroups;
   const csvColumns = useMemo(
@@ -521,16 +557,16 @@ export function Characters() {
             <EmptyState title={t('characters.noSearchMatches')} />
           ) : viewMode === 'table' ? (
             <CharactersTableView
-              rows={tableRows}
-              columns={activeColumnIds.map((id) => columnsById[id])}
+              rows={stableRows}
+              columns={tableColumns}
               extractionSummary={extractionSummary}
               spExtractionEnabled={spExtractionEnabled}
-              onToggleSpFarm={(id) => void handleToggleSpFarm(id)}
+              onToggleSpFarm={onToggleSpFarm}
               tableProps={charactersExport.tableProps}
               sort={tableSort}
               onSortChange={setTableSort}
-              onSelect={(id) => void select(id)}
-              onRemove={requestRemoveCharacter}
+              onSelect={onSelect}
+              onRemove={onRemove}
             />
           ) : (
             <CharactersCardView
@@ -548,10 +584,10 @@ export function Characters() {
               sortStatsById={sortStatsById}
               matchesFilters={matchesFilters}
               notTrainingAlertEnabledFor={notTrainingAlertEnabledFor}
-              onSelect={(id) => void select(id)}
-              onToggleStar={(id) => void handleToggleStar(id)}
-              onMoveToGroup={(id, groupId) => void handleMoveToGroup(id, groupId)}
-              onRemove={requestRemoveCharacter}
+              onSelect={onSelect}
+              onToggleStar={onToggleStar}
+              onMoveToGroup={onMoveToGroup}
+              onRemove={onRemove}
               onRenameGroup={(id, name) => void handleRenameGroup(id, name)}
               onRemoveGroup={handleRemoveGroup}
               onMoveGroup={(index, direction) => void handleMoveGroup(index, direction)}
