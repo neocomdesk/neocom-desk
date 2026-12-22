@@ -24300,6 +24300,7 @@
       "columns": {
         "pilot": "Pilot",
         "ship": "Ship",
+        "system": "System",
         "value": "Value",
         "lost": "Lost"
       },
@@ -24308,7 +24309,9 @@
         "title": "No losses detected",
         "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app."
       },
-      "loadFailed": "Could not load detected losses"
+      "loadFailed": "Could not load detected losses",
+      "pilotUnknown": "Unknown pilot",
+      "capped": "Showing the newest {{shown}} losses."
     }
   },
   "vetting": {

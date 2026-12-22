@@ -330,7 +330,7 @@ export function createSrpOfficerFixture(scenario: SrpOfficerScenario): SrpOffice
   return {
     claims: () => claims.map((c) => ({ ...c })),
     activity: () => [...audit].sort((a, b) => b.at - a.at),
-    detectedLosses: () => (scenario === 'queue' ? detectedLosses() : []),
+    detectedLosses: () => ({ losses: scenario === 'queue' ? detectedLosses() : [], capped: false }),
     claimValues: () => ({
       hullValue: 71_000_000,
       fitValue: 116_000_000,

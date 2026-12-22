@@ -25216,6 +25216,7 @@
       "columns": {
         "pilot": "Piloto",
         "ship": "Nave",
+        "system": "Sistema",
         "value": "Valor",
         "lost": "Perdida"
       },
@@ -25224,7 +25225,9 @@
         "title": "No se han detectado pérdidas",
         "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app."
       },
-      "loadFailed": "No se pudieron cargar las pérdidas detectadas"
+      "loadFailed": "No se pudieron cargar las pérdidas detectadas",
+      "pilotUnknown": "Piloto desconocido",
+      "capped": "Se muestran las {{shown}} pérdidas más recientes."
     }
   },
   "vetting": {

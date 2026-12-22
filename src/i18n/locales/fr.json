@@ -25216,6 +25216,7 @@
       "columns": {
         "pilot": "Pilote",
         "ship": "Vaisseau",
+        "system": "Système",
         "value": "Valeur",
         "lost": "Perdu"
       },
@@ -25224,7 +25225,9 @@
         "title": "Aucune perte détectée",
         "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app."
       },
-      "loadFailed": "Impossible de charger les pertes détectées"
+      "loadFailed": "Impossible de charger les pertes détectées",
+      "pilotUnknown": "Pilote inconnu",
+      "capped": "Les {{shown}} pertes les plus récentes sont affichées."
     }
   },
   "vetting": {

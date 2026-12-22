@@ -20,7 +20,7 @@ import type {
   SrpClaim,
   SrpClaimOutcome,
   SrpMarkPaidItem,
-  DetectedLossRow,
+  DetectedLossList,
 } from './srpClaimTypes';
 import { delegate } from './srpBackendDelegate';
 import { invalidateSrpOfficer } from './srpClient';
@@ -95,17 +95,8 @@ const real = {
       await getDocs(query(log, orderBy('at', 'desc'), limitTo(count ?? SRP_READ_CAP)))
     );
   },
-  detectedLosses: async (characterId: number, corporationId: number, count = 100) => {
-    await ensureSignedIn(characterId);
-    const snap = await getDocs(
-      query(
-        corpDoc(characterId, corporationId, 'detectedLosses'),
-        orderBy('killedAt', 'desc'),
-        limitTo(count)
-      )
-    );
-    return snap.docs.map((d) => ({ killmailId: Number(d.id), ...d.data() }) as DetectedLossRow);
-  },
+  detectedLosses: (characterId: number, corporationId: number): Promise<DetectedLossList> =>
+    officerCall(characterId, corporationId, 'listDetectedLossesCallable', {}),
   claimAudit: async (characterId: number, corporationId: number, killmailId: number) => {
     await ensureSignedIn(characterId);
     const snap = await getDocs(
@@ -179,7 +170,7 @@ const fromStandIn = (s: SrpOfficerBackendOverride): SrpOfficerBackend => ({
       .slice(0, count),
   allClaims: async () => s.claims(),
   activity: async () => s.activity(),
-  detectedLosses: async () => s.detectedLosses?.() ?? [],
+  detectedLosses: async () => s.detectedLosses(),
   claimAudit: async (_character, _corp, killmailId) => s.claimAudit(killmailId),
   claimValues: async (_character, _corp, killmailId) => s.claimValues(killmailId),
   approve: async (_character, _corp, item) => s.approve(item),

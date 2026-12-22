@@ -77,9 +77,14 @@ export interface SrpMarkPaidItem {
 export interface DetectedLossRow {
   killmailId: number;
   hash: string;
-  victimCharacterId: number;
+  victimCharacterId: number | null;
   hullTypeId: number;
   solarSystemId: number;
   killedAt: number;
-  value: number;
+  value: number | null;
+}
+
+export interface DetectedLossList {
+  losses: DetectedLossRow[];
+  capped: boolean;
 }

@@ -22892,6 +22892,7 @@
       "columns": {
         "pilot": "飞行员",
         "ship": "舰船",
+        "system": "星系",
         "value": "价值",
         "lost": "损失时间"
       },
@@ -22900,7 +22901,9 @@
         "title": "未检测到损失",
         "hint": "军团的损失会在到达 zKillboard 后 15 分钟内，或有成员打开应用时显示在这里。"
       },
-      "loadFailed": "无法加载已检测到的损失"
+      "loadFailed": "无法加载已检测到的损失",
+      "pilotUnknown": "未知飞行员",
+      "capped": "显示最新的 {{shown}} 条损失。"
     }
   },
   "vetting": {
