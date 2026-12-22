@@ -19,10 +19,14 @@ const LIST_KEY = 'planets';
 const DETAIL_CONCURRENCY = 3;
 const SETTLE_MS = 2 * STALE_AFTER.default;
 
-function readSettled(fetchedAt: number, changedAt: string | undefined): boolean {
+function readSettled(
+  row: CachedResult<CharacterPlanetDetail>,
+  changedAt: string | undefined
+): boolean {
   return (
-    fetchedAt - Date.parse(changedAt ?? '') >= SETTLE_MS &&
-    Date.now() - fetchedAt < STALE_AFTER.static
+    row.expiresAt !== undefined &&
+    row.expiresAt.getTime() - Date.parse(changedAt ?? '') >= SETTLE_MS &&
+    Date.now() - row.fetchedAt.getTime() < STALE_AFTER.static
   );
 }
 
@@ -39,7 +43,7 @@ const PLANETS_AUTH_POLICY = {
 
 export function loadCharacterPlanets(
   characterId: number,
-  { awaitLive }: { awaitLive?: boolean } = {}
+  { longGrace }: { longGrace?: boolean } = {}
 ): Promise<StatusResult<CharacterPlanet[]>> {
   const { fetchLive, conditional } = conditionalFetch((options) =>
     getCharacterPlanets(characterId, options)
@@ -48,7 +52,7 @@ export function loadCharacterPlanets(
     ...PLANETS_AUTH_POLICY,
     conditional,
     reportFetchFailure: true,
-    awaitLive,
+    longGrace,
     authFailureEndpoint: 'getCharacterPlanets',
   });
 }
@@ -95,7 +99,7 @@ export async function loadAllColonyDetails(
     const row = settled?.get(planetId);
     results.set(
       planetId,
-      row && readSettled(row.fetchedAt.getTime(), unchangedSince?.get(planetId))
+      row && readSettled(row, unchangedSince?.get(planetId))
         ? { cached: row, needsReauth: false }
         : await loadPlanetDetail(characterId, planetId)
     );

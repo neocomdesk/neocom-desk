@@ -73,7 +73,7 @@ All eight languages, 50 long names, both sizes: no sideways page scroll (the pho
 
 ## Worst three
 
-1. Background requests: 7,395 per hour at 50 characters. #7725 (re-counted 2026-12-22 on the dev server after the change: 5,389; colony detail 0, location 300.)
+1. Background requests: 7,395 per hour at 50 characters. #7725 (re-counted 2026-12-22 on the dev server after the change: 5,643; colony detail 0, location 300.)
 2. Phone with 50 characters: Characters table opens in 2.7 s with 263 ms blocks on scroll; Overview opens in 2.3 s. #7726
 3. Long names are cut so characters look the same. #7727
 

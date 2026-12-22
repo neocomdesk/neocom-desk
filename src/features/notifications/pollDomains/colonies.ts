@@ -1,4 +1,5 @@
 import { loadCharacterPlanets, loadAllColonyDetails } from '@/features/pi/data';
+import { STALE_AFTER } from '@/esi/cache';
 import { loadPlanetName } from '@/features/pi/names';
 import { extractorProgramsFromPins } from '@/engine/pi/colonyPins';
 import { projectColonies } from '@/engine/projection';
@@ -39,13 +40,14 @@ export const colonyDomain = defineDomain<
   entriesKey: 'colonies',
   isEntry: isColonySnapshotEntry,
   load: async (characterId) => {
-    const planetsResult = await loadCharacterPlanets(characterId, { awaitLive: true });
+    const planetsResult = await loadCharacterPlanets(characterId, { longGrace: true });
     if (planetsResult.needsReauth || planetsResult.cached === null) return null;
-    const planets = planetsResult.cached.data;
+    const { data: planets, fetchedAt, fromCache } = planetsResult.cached;
+    const listIsCurrent = !fromCache && Date.now() - fetchedAt.getTime() < STALE_AFTER.default;
     const details = await loadAllColonyDetails(
       characterId,
       planets.map((p) => p.planet_id),
-      new Map(planets.map((p) => [p.planet_id, p.last_update]))
+      listIsCurrent ? new Map(planets.map((p) => [p.planet_id, p.last_update])) : undefined
     );
     const thresholds = await currentThresholds(characterId);
     const thresholdMs = thresholds.extractorExpiringLeadHours * HOUR_MS;

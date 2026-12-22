@@ -120,7 +120,7 @@ export interface LoadWithCacheStatusOptions {
   expiresCapture?: ExpiresCapture;
   staleAfterMs?: number;
   allowStaleServe?: boolean;
-  awaitLive?: boolean;
+  longGrace?: boolean;
 }
 
 export interface LoadSingleWithCacheOptions extends LoadWithCacheStatusOptions {
@@ -298,7 +298,6 @@ async function loadPastWindow<T>(
   if (held) return held;
 
   const live = withDedupe(characterId, key, lane, reason, runLive);
-  if (options.awaitLive === true) return live;
   let graceTimer: ReturnType<typeof setTimeout> | undefined;
   const grace = new Promise<typeof GRACE>((resolve) => {
     graceTimer = setTimeout(() => resolve(GRACE), graceMs);
@@ -444,7 +443,9 @@ export async function loadWithCacheStatus<T>(
       lane,
       reason,
       () => loadWithCacheStatusLive(characterId, key, fetchLive, options, read, lane),
-      options.notBefore === undefined ? STALE_GRACE_MS : NOT_BEFORE_GRACE_MS
+      options.notBefore === undefined && options.longGrace !== true
+        ? STALE_GRACE_MS
+        : NOT_BEFORE_GRACE_MS
     );
   });
 }

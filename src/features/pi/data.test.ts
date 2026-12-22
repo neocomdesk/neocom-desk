@@ -5,6 +5,7 @@ import { configureEsi, ESI_BASE_URL } from '@/esi/client';
 import { db } from '@/db';
 import { AuthError } from '@/auth/sso';
 import { settleEsiCacheLoads } from '@/esi/cache';
+import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { loadCharacterPlanets, loadPlanetDetail, loadAllColonyDetails } from './data';
 
 const CHAR_ID = 91;
@@ -109,8 +110,6 @@ describe('loadAllColonyDetails', () => {
 });
 
 describe('loadAllColonyDetails with unchangedSince', () => {
-  const MINUTE = 60_000;
-  const HOUR = 60 * MINUTE;
   const planetId = PLANET.planet_id;
   const DETAIL = { links: [], pins: [], routes: [] };
 
@@ -121,6 +120,7 @@ describe('loadAllColonyDetails with unchangedSince', () => {
       key: `planet:${planetId}`,
       value: DETAIL,
       fetchedAt: now - cachedAgeMs,
+      expiresAt: now - cachedAgeMs + 10 * MINUTE_MS,
     });
     let calls = 0;
     server.use(
@@ -142,22 +142,22 @@ describe('loadAllColonyDetails with unchangedSince', () => {
   }
 
   it('keeps a detail read well after the colony last changed', async () => {
-    expect(await fetchCount(HOUR, 3 * HOUR)).toBe(0);
+    expect(await fetchCount(HOUR_MS, 3 * HOUR_MS)).toBe(0);
   });
 
   it('refetches when the colony changed after the read', async () => {
-    expect(await fetchCount(HOUR, 30 * MINUTE)).toBe(1);
+    expect(await fetchCount(HOUR_MS, 30 * MINUTE_MS)).toBe(1);
   });
 
   it('refetches when the read was too close to the change to trust', async () => {
-    expect(await fetchCount(HOUR, HOUR + 5 * MINUTE)).toBe(1);
+    expect(await fetchCount(HOUR_MS, HOUR_MS + 5 * MINUTE_MS)).toBe(1);
   });
 
   it('refetches a detail older than a day', async () => {
-    expect(await fetchCount(25 * HOUR, 48 * HOUR)).toBe(1);
+    expect(await fetchCount(25 * HOUR_MS, 48 * HOUR_MS)).toBe(1);
   });
 
   it('refetches past the normal window when no change times are passed', async () => {
-    expect(await fetchCount(HOUR, null)).toBe(1);
+    expect(await fetchCount(HOUR_MS, null)).toBe(1);
   });
 });

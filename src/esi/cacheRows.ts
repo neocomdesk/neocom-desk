@@ -40,9 +40,11 @@ export async function readCachedRows<T>(
 
   rows.forEach((row, i) => {
     if (!row || suppressed[i]) return;
+    const expiresAt = (metas[i] ?? row).expiresAt;
     found.set(characterIds[i], {
       data: row.value as T,
       fetchedAt: new Date(effectiveFetchedAt(metas[i], row)),
+      ...(expiresAt !== undefined ? { expiresAt: new Date(expiresAt) } : {}),
       fromCache: true,
       truncated: row.truncated === true,
     });
