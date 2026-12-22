@@ -20,6 +20,7 @@ import type { CertifiedPlan } from '@/sde/types';
 import { newPlan } from './newPlan';
 import { certifiedPlanRecord, type TrainedLevels } from './certifiedPlan';
 import { CertifiedPlanDialog } from './CertifiedPlanDialog';
+import { ImportPlanDialog } from './ImportPlanDialog';
 import type { RemapAvailability } from './remapAvailability';
 import { lazyNamed } from '@/app/lazyNamed';
 
@@ -51,6 +52,7 @@ export function NewPlanSplitButton({
   const [communityOpen, setCommunityOpen] = useState(
     () => new URLSearchParams(location.search).get('browse') === 'community'
   );
+  const [importOpen, setImportOpen] = useState(false);
   const copyingFromCommunity = useRef(false);
   const queueEmptyId = useId();
   const visitor = activeCharacterId === VISITOR_OWNER_ID;
@@ -91,6 +93,16 @@ export function NewPlanSplitButton({
     navigate(`/skills/plans/${plan.id}`);
   }
 
+  async function handleCreateFromImport(entries: PlanEntry[]) {
+    const plan = {
+      ...newPlan(activeCharacterId, t('plans.newPlanName'), remapInfo?.available ?? 0),
+      entries,
+    };
+    await db.skillPlans.add(plan);
+    syncAfterEdit();
+    navigate(`/skills/plans/${plan.id}`);
+  }
+
   async function handleCreateFromCommunity(shared: { name: string; entries: PlanEntry[] }) {
     if (copyingFromCommunity.current) return;
     copyingFromCommunity.current = true;
@@ -114,52 +126,63 @@ export function NewPlanSplitButton({
         <Button variant="primary" size="sm" onClick={() => void handleCreate()}>
           {t('plans.create')}
         </Button>
-        {!visitor && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <IconButton
-                size="sm"
-                icon={<Icon.Expanded size={Icon.ICON_SIZE.sm} />}
-                label={t('plans.newPlanOptions')}
-              />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" onCloseAutoFocus={newPlanMenu.onCloseAutoFocus}>
-              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCertifiedOpen(true))}>
-                {t('plans.fromCertifiedItem')}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <IconButton
+              size="sm"
+              icon={<Icon.Expanded size={Icon.ICON_SIZE.sm} />}
+              label={t('plans.newPlanOptions')}
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onCloseAutoFocus={newPlanMenu.onCloseAutoFocus}>
+            <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCertifiedOpen(true))}>
+              {t('plans.fromCertifiedItem')}
+            </DropdownMenuItem>
+            {visitor ? (
+              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setImportOpen(true))}>
+                {t('plans.importFromTextOrFileItem')}
               </DropdownMenuItem>
+            ) : (
               <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCommunityOpen(true))}>
                 {t('plans.fromCommunityItem')}
               </DropdownMenuItem>
-              {onOptimizeQueue && (
-                <DropdownMenuItem
-                  aria-label={t('plans.fromQueueOptimizedItem')}
-                  aria-disabled={queueEmpty || undefined}
-                  onSelect={(event) => {
-                    if (queueEmpty) event.preventDefault();
-                    else newPlanMenu.run(onOptimizeQueue);
-                  }}
-                  aria-describedby={queueEmpty ? queueEmptyId : undefined}
-                  className={queueEmpty ? 'flex-col items-start opacity-50' : undefined}
-                >
-                  <span className="block">{t('plans.fromQueueOptimizedItem')}</span>
-                  {queueEmpty && (
-                    <span id={queueEmptyId} className="block text-[0.6875rem] text-text-dim">
-                      {t('plans.optimizeQueueEmptyTip')}
-                    </span>
-                  )}
-                </DropdownMenuItem>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+            )}
+            {!visitor && onOptimizeQueue && (
+              <DropdownMenuItem
+                aria-label={t('plans.fromQueueOptimizedItem')}
+                aria-disabled={queueEmpty || undefined}
+                onSelect={(event) => {
+                  if (queueEmpty) event.preventDefault();
+                  else newPlanMenu.run(onOptimizeQueue);
+                }}
+                aria-describedby={queueEmpty ? queueEmptyId : undefined}
+                className={queueEmpty ? 'flex-col items-start opacity-50' : undefined}
+              >
+                <span className="block">{t('plans.fromQueueOptimizedItem')}</span>
+                {queueEmpty && (
+                  <span id={queueEmptyId} className="block text-[0.6875rem] text-text-dim">
+                    {t('plans.optimizeQueueEmptyTip')}
+                  </span>
+                )}
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      {!visitor && certifiedOpen && (
+      {certifiedOpen && (
         <CertifiedPlanDialog
           characterId={activeCharacterId}
           onPick={(plan, skillNameFor, trained) =>
             void handleCreateFromCertified(plan, skillNameFor, trained)
           }
           onClose={() => setCertifiedOpen(false)}
+        />
+      )}
+      {visitor && importOpen && (
+        <ImportPlanDialog
+          characterId={activeCharacterId}
+          onImport={(entries) => void handleCreateFromImport(entries)}
+          onClose={() => setImportOpen(false)}
         />
       )}
       {!visitor && communityOpen && (

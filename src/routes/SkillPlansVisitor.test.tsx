@@ -1,5 +1,9 @@
+import { StrictMode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { SkillPlans } from '@/routes/SkillPlans';
+import { SkillPlanEditor } from '@/routes/SkillPlanEditor';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { db } from '@/db';
@@ -37,7 +41,7 @@ describe('Skill Plans for a visitor', () => {
     await screen.findByText('Your entries');
     const plans = await db.skillPlans.toArray();
     expect(plans.map((p) => p.characterId)).toEqual([VISITOR_OWNER_ID]);
-    expect(screen.queryByRole('button', { name: /^import/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^import/i })).toBeVisible();
     expect(screen.queryByText(/log in again/i)).not.toBeInTheDocument();
     expect(characterRequests).toEqual([]);
     expect(tokenRead).not.toHaveBeenCalled();
@@ -81,5 +85,47 @@ describe('Skill Plans for a visitor', () => {
 
     await waitFor(async () => expect((await db.skillPlans.get('plan-1'))?.name).toBe('Renamed'));
     expect((await db.skillPlans.toArray()).map((p) => p.characterId)).toEqual([42]);
+  });
+
+  it('turns a pasted plan into one plan under strict mode', async () => {
+    window.history.pushState(
+      { usr: { skillPlanImportText: 'Nonsense line' } },
+      '',
+      '/skills/plans'
+    );
+    render(
+      <StrictMode>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/skills/plans" element={<SkillPlans />} />
+            <Route path="/skills/plans/:planId" element={<SkillPlanEditor />} />
+          </Routes>
+        </BrowserRouter>
+      </StrictMode>
+    );
+
+    expect(await screen.findByRole('dialog', { name: 'Import plan' })).toBeVisible();
+    expect(await db.skillPlans.toArray()).toHaveLength(1);
+    expect(window.history.state?.usr ?? null).toBeNull();
+    expect(characterRequests).toEqual([]);
+  });
+
+  it('offers Certified Plans and text or file import, and cancel leaves no plan', async () => {
+    window.history.pushState({}, '', '/skills/plans');
+    renderSkillsRoutes();
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'More ways to start a plan' }));
+    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
+      'From a Certified Plan',
+      'From text or file',
+    ]);
+
+    await user.click(screen.getByRole('menuitem', { name: 'From text or file' }));
+    await screen.findByRole('dialog', { name: 'Import plan' });
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(await db.skillPlans.count()).toBe(0);
+    expect(characterRequests).toEqual([]);
   });
 });

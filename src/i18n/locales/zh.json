@@ -3417,6 +3417,7 @@
       "title": "新建认证计划",
       "pickLabel": "认证计划",
       "intro": "这些是 CCP 的职业计划，来自游戏中的 技能计划 › 认证计划。新计划保留 CCP 的顺序和里程碑，并去掉你已训练的等级。",
+      "introVisitor": "这些是 CCP 的职业计划，来自游戏中的技能计划 › 认证计划。新计划保留 CCP 的顺序、里程碑和全部等级。",
       "careerPaths": "职业路线",
       "career": {
         "4": "探索者",
@@ -15828,7 +15829,6 @@
     "discordHint": "问题持续出现？到 Discord 提问"
   },
   "publicPaste": {
-    "needsLogin": "这类粘贴内容需要登录。请登录后使用。",
     "unreadable": "无法读取此粘贴内容。请尝试 EFT 装配或带数量的物品清单。"
   },
   "publicScan": {

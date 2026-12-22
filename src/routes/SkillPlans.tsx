@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useTranslation } from 'react-i18next';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
 import { acceleratorId, injectedAccelerator } from '@/features/accelerator/characterAccelerators';
@@ -13,7 +13,7 @@ import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { PlanListPane } from '@/features/skills/planner/PlanListPane';
 import { SkillPlanVisitorNote } from '@/features/skills/planner/SkillPlanVisitorNote';
 import { scheduleSync } from '@/sync';
-import type { OptimizeQueueToastState, SkillPlanImportState } from '@/lib/shortcuts';
+import type { OptimizeQueueToastState } from '@/lib/shortcuts';
 import { parseSkillQueue } from '@/engine/skills/queueImport';
 import { romanLevel } from '@/engine/projection';
 import { formatLocalDate } from '@/lib/localDate';
@@ -23,7 +23,7 @@ import { optimizeQueueMadeMessage } from '@/features/skills/planner/optimizeHelp
 import { optimizeQueuePlan } from '@/features/skills/planner/optimizeQueuePlan';
 import { dedupeEntries } from '@/features/skills/planner/reorder';
 import { useCloneStates, cloneStateFor } from '@/features/skills/cloneState';
-import { newPlan } from '@/features/skills/planner/newPlan';
+import { useImportPastedPlan } from '@/features/skills/planner/useImportPastedPlan';
 import { SkillsPageHeader } from '@/features/skills/SkillsPageHeader';
 import { SkillsSubNav } from '@/features/skills/SkillsSubNav';
 import { AttributesPane, PlanAttributeChips } from '@/features/skills/planner/AttributesPane';
@@ -58,6 +58,7 @@ export function SkillPlans() {
 
 function VisitorSkillPlans() {
   const { catalog, attributes, trainedSkills } = usePlanEditorData(VISITOR_OWNER_ID);
+  useImportPastedPlan(VISITOR_OWNER_ID, 0);
   const scheduleInputs = useMemo(
     () =>
       catalog
@@ -159,26 +160,7 @@ function CharacterSkillPlans({ activeCharacterId }: { activeCharacterId: number 
   }, [queueResult, fromCache, fetchedAt]);
 
   const navigate = useNavigate();
-  const location = useLocation();
-  const importText = (location.state as Partial<SkillPlanImportState> | null)?.skillPlanImportText;
-  const importedText = useRef<string | null>(null);
-  const remapCount = remapInfo?.available ?? 0;
-  useEffect(() => {
-    if (!importText) return;
-    if (importedText.current === importText) return;
-    importedText.current = importText;
-    const plan = newPlan(activeCharacterId, t('plans.newPlanName'), remapCount);
-    void db.skillPlans
-      .add(plan)
-      .then(() => {
-        if (isSyncConfigured()) scheduleSync(activeCharacterId, { collections: ['plans'] });
-        void navigate(`/skills/plans/${plan.id}`, {
-          replace: true,
-          state: { skillPlanImportText: importText } satisfies SkillPlanImportState,
-        });
-      })
-      .catch(() => undefined);
-  }, [activeCharacterId, importText, remapCount, navigate, t]);
+  useImportPastedPlan(activeCharacterId, remapInfo?.available ?? 0);
 
   const cloneStates = useCloneStates((state) => state.value);
   useHydratedStore(useCloneStates);

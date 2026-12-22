@@ -3558,6 +3558,7 @@
       "title": "Neuer zertifizierter Plan",
       "pickLabel": "Zertifizierte Pläne",
       "intro": "Das sind die Karrierepläne von CCP, aus Skillpläne › Zertifizierte Pläne im Spiel. Der neue Plan behält die Reihenfolge und Meilensteine von CCP, abzüglich der Stufen, die Sie bereits trainiert haben.",
+      "introVisitor": "Das sind die Karrierepläne von CCP, im Spiel unter Fertigkeitspläne › Zertifizierte Pläne. Der neue Plan übernimmt Reihenfolge, Meilensteine und alle Stufen von CCP.",
       "careerPaths": "Karrierepfad",
       "career": {
         "4": "Entdecker",
@@ -16711,7 +16712,6 @@
     "discordHint": "Passiert das immer wieder? Fragen Sie auf Discord"
   },
   "publicPaste": {
-    "needsLogin": "Diese Art von Einfügung erfordert eine Anmeldung. Melden Sie sich an, um sie zu nutzen.",
     "unreadable": "Diese Einfügung konnte nicht gelesen werden. Versuchen Sie ein EFT-Fitting oder eine Liste von Gegenständen mit Mengen."
   },
   "publicScan": {

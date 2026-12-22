@@ -21,12 +21,12 @@ export function PlanImportExportActions({
   container,
   imports,
   exporter,
-  canImport,
+  canImportQueue,
 }: {
   container: HTMLElement;
   imports: ReturnType<typeof usePlanImport>;
   exporter: ReturnType<typeof usePlanExport>;
-  canImport: boolean;
+  canImportQueue: boolean;
 }) {
   const { t } = useTranslation();
   const {
@@ -86,20 +86,18 @@ export function PlanImportExportActions({
             }
           }}
         >
-          {canImport && (
-            <>
-              <DropdownMenuItem disabled={queueImporting} onSelect={() => void handleImport()}>
-                {t('plans.importFromQueueItem')}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onSelect={() => {
-                  openImportDialogAfterMenuRef.current = true;
-                }}
-              >
-                {t('plans.importFromTextOrFileItem')}
-              </DropdownMenuItem>
-            </>
+          {canImportQueue && (
+            <DropdownMenuItem disabled={queueImporting} onSelect={() => void handleImport()}>
+              {t('plans.importFromQueueItem')}
+            </DropdownMenuItem>
           )}
+          <DropdownMenuItem
+            onSelect={() => {
+              openImportDialogAfterMenuRef.current = true;
+            }}
+          >
+            {t('plans.importFromTextOrFileItem')}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={exportClipboard}>
             {t('plans.exportClipboard')}
           </DropdownMenuItem>
@@ -113,7 +111,7 @@ export function PlanImportExportActions({
   }
   return createPortal(
     <>
-      {canImport && (
+      {canImportQueue ? (
         <DropdownMenu
           open={importMenuOpen}
           onOpenChange={(next) => setImportMenuOpen(next && !queueImporting)}
@@ -146,6 +144,11 @@ export function PlanImportExportActions({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      ) : (
+        <Button size="md" onClick={() => setImportOpen(true)}>
+          <Icon.ImportClipboard aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+          {t('plans.import')}
+        </Button>
       )}
       <DropdownMenu open={exportMenuOpen} onOpenChange={setExportMenuOpen}>
         <DropdownMenuTrigger asChild>

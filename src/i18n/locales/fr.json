@@ -3699,6 +3699,7 @@
       "title": "Nouveau plan certifié",
       "pickLabel": "Plans certifiés",
       "intro": "Ce sont les plans de carrière de CCP, tirés de Plans de compétences › Plans certifiés dans le jeu. Le nouveau plan garde l'ordre et les jalons de CCP, moins les niveaux que vous avez déjà entraînés.",
+      "introVisitor": "Voici les plans de carrière de CCP, dans Plans de compétences › Plans certifiés en jeu. Le nouveau plan conserve l’ordre, les jalons et tous les niveaux de CCP.",
       "careerPaths": "Voie de carrière",
       "career": {
         "4": "Explorateur",
@@ -17594,7 +17595,6 @@
     "discordHint": "Cela continue ? Demandez sur Discord"
   },
   "publicPaste": {
-    "needsLogin": "Ce type de collage nécessite une connexion. Connectez-vous pour l'utiliser.",
     "unreadable": "Impossible de lire ce collage. Essayez un fitting EFT ou une liste d'objets avec des quantités."
   },
   "publicScan": {
