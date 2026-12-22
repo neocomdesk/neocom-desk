@@ -1,0 +1,47 @@
+import { useTranslation } from 'react-i18next';
+import { Checkbox, TextInput } from '@/components/ui';
+import { tappableRowClassName } from '@/components/ui/controlStyles';
+import { cx } from '@/lib/cx';
+import { setDeviceNotificationPrefs, useNotificationPreferences } from './preferences';
+import { quietTimeView, withQuietTime } from './quietTime';
+
+export function QuietTimeFields() {
+  const { t } = useTranslation();
+  const prefs = useNotificationPreferences((state) => state.value);
+  const quiet = quietTimeView(prefs);
+  const save = (patch: Parameters<typeof withQuietTime>[1]) =>
+    void setDeviceNotificationPrefs(withQuietTime(prefs, patch));
+  const rowClassName = cx('flex items-center gap-2 text-xs text-text', tappableRowClassName);
+
+  return (
+    <div className="space-y-1 pt-1">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text">
+        <label className="flex items-center gap-2">
+          {t('settings.notifications.quietTime.start')}
+          <TextInput
+            size="sm"
+            type="time"
+            value={quiet.start}
+            onChange={(event) => save({ start: event.target.value })}
+          />
+        </label>
+        <label className="flex items-center gap-2">
+          {t('settings.notifications.quietTime.end')}
+          <TextInput
+            size="sm"
+            type="time"
+            value={quiet.end}
+            onChange={(event) => save({ end: event.target.value })}
+          />
+        </label>
+      </div>
+      <label className={rowClassName}>
+        <Checkbox
+          checked={quiet.allowAttacks}
+          onChange={() => save({ allowAttacks: !quiet.allowAttacks })}
+        />
+        {t('settings.notifications.quietTime.allowAttacks')}
+      </label>
+    </div>
+  );
+}

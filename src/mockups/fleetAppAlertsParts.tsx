@@ -128,7 +128,6 @@ function feedGroup(item: (typeof FEED)[number], now: number): AlertTypeGroup {
 
 export function FleetAlertFeed() {
   const [now] = useState(() => Date.now());
-  const isPhone = useIsPhone();
   const noop = () => undefined;
   return (
     <div className="mx-auto max-w-2xl p-4">
@@ -143,7 +142,6 @@ export function FleetAlertFeed() {
                 now={now}
                 shown={undefined}
                 leaving={false}
-                buttonSize={isPhone ? 'md' : 'sm'}
                 onOpen={noop}
                 onToggle={noop}
                 onDismiss={noop}

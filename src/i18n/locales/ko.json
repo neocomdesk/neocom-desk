@@ -7846,7 +7846,6 @@
       "title": "알림",
       "bellNone": "알림, 대기 중인 알림 없음",
       "bellDanger_other": "알림, {{count}}건 대기 중, 그중 하나는 위험",
-      "heading_other": "알림, 새 알림 {{count}}건",
       "close": "닫기",
       "chipsLabel": "알림 유형",
       "chip": {
@@ -7859,9 +7858,7 @@
         "structures": "구조물",
         "skills": "스킬"
       },
-      "groupCount_other": "알림 {{count}}건",
       "expandLabel": "{{title}}, 알림 {{count}}건",
-      "topicOther": "알림",
       "eveTime": "EVE 시간 {{time}}",
       "view": "보기",
       "viewLabel": "{{title}} 보기",
@@ -7885,7 +7882,6 @@
       "pushOn": "이 기기의 푸시: 켜짐",
       "pushOff": "이 기기의 푸시: 꺼짐",
       "markAllDone": "모두 완료 처리",
-      "headingAllDone": "알림, 모두 완료",
       "snoozeHour": "1시간 동안 숨기기",
       "snoozeTomorrow": "내일까지 숨기기",
       "undoSnoozed": "{{title}}: {{time}}까지 숨김",
@@ -7905,7 +7901,8 @@
       },
       "undoMarkedDone_other": "알림 {{count}}개를 완료 처리했습니다",
       "moreCharacters_other": "외 {{count}}명",
-      "doneAt": "완료 {{age}}"
+      "doneAt": "완료 {{time}}",
+      "open": "열기"
     }
   },
   "wars": {
@@ -16353,15 +16350,13 @@
       "blockedNotice": "알림이 차단되어 있어요. 기기 설정에서 켠 뒤 여기로 돌아오세요.",
       "quietTime": {
         "label": "조용한 시간",
-        "hint": "이 시간대에는 닫힌 앱에서 팝업이 오지 않아요. 알림은 계속 알림 목록에 도착해요.",
+        "hint": "설정한 시간에는 앱이 닫혀 있을 때의 팝업을 보류합니다. 알림은 계속 목록에 쌓입니다.",
         "start": "시작",
         "end": "종료",
         "allowAttacks": "공격 알림은 허용"
       },
       "alertsWhenClosed": {
         "title": "앱을 닫았을 때 알림",
-        "manage": "관리",
-        "manageFor": "앱을 닫았을 때 알림 관리",
         "hint": "앱이 닫혀 있어도 알림을 받아요. 이벤트의 기기를 체크한 뒤 각 캐릭터를 EVE에 한 번 로그인시키세요. 로그인은 그 캐릭터가 체크한 이벤트에 필요한 것만 요청해요. 끄면 저장된 로그인이 삭제돼요.",
         "covers": {
           "line": "서버는 {{list}}만 읽을 수 있는 암호화된 로그인을 보관해요.",
@@ -16436,17 +16431,17 @@
       "installRequiredNotice": "iPhone과 iPad에서는 Neocom Desk를 홈 화면에 설치해야만 알림이 작동해요. Safari의 공유 메뉴에서 \"홈 화면에 추가\"를 누르세요. 거기서 열고 돌아와 알림을 켜세요.",
       "installRequiredLink": "설정의 설치 옵션",
       "missingGrantBadge": {
-        "base": "“앱을 닫았을 때 알림”이 필요해요. “앱을 닫았을 때 알림” 관리에서 켜세요.",
-        "mail": "메일을 포함한 “앱을 닫았을 때 알림”이 필요해요. “앱을 닫았을 때 알림” 관리에서 켜세요.",
-        "nearby": "위치를 포함한 “앱을 닫았을 때 알림”이 필요해요. “앱을 닫았을 때 알림” 관리에서 켜세요."
+        "base": "“앱을 닫았을 때 알림”이 필요해요. ‘받게 되는 알림’에서 켜세요.",
+        "mail": "메일을 포함한 “앱을 닫았을 때 알림”이 필요해요. ‘받게 되는 알림’에서 켜세요.",
+        "nearby": "위치를 포함한 “앱을 닫았을 때 알림”이 필요해요. ‘받게 되는 알림’에서 켜세요."
       },
       "channelOff": {
-        "masterOff": "알림이 꺼져 있어요. 위의 알림 사용을 체크하세요.",
+        "masterOff": "알림이 꺼져 있어요. 위에서 켜세요.",
         "permissionDenied": "브라우저가 이 사이트의 기기 팝업을 차단하고 있어요. 사이트 설정에서 허용하세요.",
-        "permissionDefault": "이 기기는 아직 알림 권한을 허용하지 않았어요. 위의 기기 팝업을 체크하면 요청해요.",
+        "permissionDefault": "이 기기는 아직 알림 권한을 허용하지 않았어요. 위에서 항목을 켜면 권한을 요청합니다.",
         "permissionUnsupported": "이 브라우저는 기기 알림을 표시할 수 없어요.",
         "installRequired": "기기 알림을 받으려면 Neocom Desk를 홈 화면에 설치하세요.",
-        "deviceToggleOff": "기기 팝업이 꺼져 있어요. 위의 기기 팝업을 체크하세요.",
+        "deviceToggleOff": "기기 팝업이 꺼져 있어요. 위에서 켜세요.",
         "alertsToggleOff": "알림 목록이 꺼져 있어요. 위의 알림 목록을 체크하세요."
       },
       "masterSwitchLabel": "알림 사용",
@@ -16650,22 +16645,17 @@
         "loginTitle": "종료 시: 공격, 전쟁, 메일, 주변",
         "serverTitle": "종료 시: 가격, 커뮤니티, 청구",
         "serverDetail": "가격 알림, 커뮤니티 소식, 심사 공유, 청구. 로그인이 필요 없습니다.",
-        "openOnlyTitle": "앱이 열려 있을 때만",
         "quietAttacks": "앱 종료 시 {{start}}~{{end}}. 공격 알림은 전달됩니다.",
         "quietAll": "앱 종료 시 {{start}}~{{end}}.",
-        "quietChange": "변경",
-        "quietChangeFor": "조용한 시간 변경",
         "testTitle": "테스트",
         "testDetail": "이 기기로 푸시 알림 1건을 보냅니다.",
         "testSent": "보냈습니다. 몇 초 안에 도착합니다.",
         "testFailed": "보내지 못했습니다. 1분 후 다시 시도하세요.",
         "testSend": "테스트 보내기",
-        "openOnlyDetail_other": "이벤트 {{count}}개: 가격 밀림, 체결된 주문, 지갑, 계약 등.",
         "testTooSoon": "방금 보냈습니다. 1분 후 다시 보낼 수 있습니다.",
         "closedOn": "앱 종료 시: 켜짐",
         "closedOff": "앱 종료 시: 꺼짐",
         "loggedIn": "캐릭터 {{total}}개 중 {{on}}개 로그인",
-        "quietDetail": "설정된 시간이 없습니다.",
         "blocked": {
           "masterOff": "알림이 꺼져 있어요.",
           "permissionDenied": "브라우저가 이 사이트의 기기 팝업을 차단하고 있어요. 사이트 설정에서 허용하세요.",
@@ -16674,7 +16664,8 @@
           "installRequired": "기기 알림을 받으려면 Neocom Desk를 홈 화면에 설치하세요.",
           "deviceToggleOff": "기기 팝업이 꺼져 있어요."
         },
-        "coverageEnded": "보장 기간이 {{time}}에 끝났습니다. 모든 캐릭터가 로그인되어 있는지 확인한 뒤 앱을 여세요."
+        "coverageEnded": "보장 기간이 {{time}}에 끝났습니다. 모든 캐릭터가 로그인되어 있는지 확인한 뒤 앱을 여세요.",
+        "onThisDevice": "이 기기에서"
       },
       "closedAppLegend": "앱을 닫아도 도착할 수 있습니다."
     },

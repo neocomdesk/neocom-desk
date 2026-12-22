@@ -245,35 +245,19 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
     deferred.undo(id);
   }
 
-  const buttonSize = sheet ? 'md' : 'sm';
-
   return (
     <div ref={rootRef} className="text-sm">
-      <div className="sticky top-0 z-10 flex items-center min-h-14 justify-between gap-2 border-b border-line bg-panel px-3.5 py-2">
+      <div
+        className={
+          sheet
+            ? 'sr-only'
+            : 'sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-panel px-3.5 py-2'
+        }
+      >
         <h2 tabIndex={-1} className="text-sm font-semibold focus:outline-none">
-          {count > 0 ? t('alerts.panel.heading', { count }) : t('alerts.panel.headingAllDone')}
+          {t('alerts.panel.title')}
         </h2>
         <span className="flex items-center gap-3">
-          {view === 'inbox' && readable.length > 0 && (
-            <button
-              type="button"
-              className={textActionClassName()}
-              aria-disabled={hiddenIds.has(MARK_ALL_DONE_ID) || undefined}
-              onClick={() => {
-                if (hiddenIds.has(MARK_ALL_DONE_ID)) return;
-                focusAfterCommit(heading);
-                const swept = readable;
-                setSweptIds(new Set(swept.map((entry) => entry.id)));
-                deferred.defer({
-                  id: MARK_ALL_DONE_ID,
-                  message: t('alerts.panel.undoMarkedDone', { count: swept.length }),
-                  commit: () => dismissFeedEntriesAndSync(swept),
-                });
-              }}
-            >
-              {t('alerts.panel.markAllDone')}
-            </button>
-          )}
           {!sheet && (
             <button type="button" className={textActionClassName()} onClick={onClose}>
               {t('alerts.panel.close')}
@@ -284,16 +268,43 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
 
       <NotificationExplainer />
 
-      <Tabs
-        tabsId={TABS_ID}
-        label={t('alerts.panel.viewsLabel')}
-        value={view}
-        onChange={setView}
-        tabs={[
-          { id: 'inbox', label: t('alerts.panel.tabInbox') },
-          { id: 'done', label: t('alerts.panel.tabDone') },
-        ]}
-      />
+      <div className="flex min-h-10 items-center gap-2 border-b border-line pr-3.5">
+        <Tabs
+          tabsId={TABS_ID}
+          className="min-w-0 flex-1 [&_[role=tablist]]:border-b-0!"
+          label={t('alerts.panel.viewsLabel')}
+          value={view}
+          onChange={setView}
+          tabs={[
+            {
+              id: 'inbox',
+              label: t('alerts.panel.tabInbox'),
+              count: count > 0 ? count : undefined,
+            },
+            { id: 'done', label: t('alerts.panel.tabDone') },
+          ]}
+        />
+        {view === 'inbox' && readable.length > 0 && (
+          <button
+            type="button"
+            className={textActionClassName()}
+            aria-disabled={hiddenIds.has(MARK_ALL_DONE_ID) || undefined}
+            onClick={() => {
+              if (hiddenIds.has(MARK_ALL_DONE_ID)) return;
+              focusAfterCommit(heading);
+              const swept = readable;
+              setSweptIds(new Set(swept.map((entry) => entry.id)));
+              deferred.defer({
+                id: MARK_ALL_DONE_ID,
+                message: t('alerts.panel.undoMarkedDone', { count: swept.length }),
+                commit: () => dismissFeedEntriesAndSync(swept),
+              });
+            }}
+          >
+            {t('alerts.panel.markAllDone')}
+          </button>
+        )}
+      </div>
 
       <TabPanel tabsId={TABS_ID} tabId={view}>
         {view === 'done' ? (
@@ -347,7 +358,6 @@ export function AlertsPanel({ variant, onClose }: AlertsPanelRenderProps) {
                           now={now}
                           shown={shown}
                           leaving={leaving.has(group.key)}
-                          buttonSize={buttonSize}
                           onOpen={() => {
                             if (dismissOnView) void dismissFeedEntriesAndSync(group.entries);
                             navigate(alertViewPath(group.key));

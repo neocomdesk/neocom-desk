@@ -80,6 +80,38 @@ function feed() {
       `${TOBIN.name}: Badger manufacturing is ready to deliver.`,
       5
     ),
+    row(
+      'j5',
+      MIRA.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${MIRA.name}: Vexor manufacturing is ready to deliver.`,
+      6
+    ),
+    row(
+      'j6',
+      ARDEN.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${ARDEN.name}: Hornet II manufacturing is ready to deliver.`,
+      20
+    ),
+    row(
+      'u1',
+      MIRA.id,
+      'marketOrderUndercut',
+      'Market order undercut',
+      `${MIRA.name}'s Tritanium sell order was undercut.`,
+      3
+    ),
+    row(
+      'u2',
+      TOBIN.id,
+      'marketOrderUndercut',
+      'Market order undercut',
+      `${TOBIN.name}'s Pyerite sell order was undercut.`,
+      8
+    ),
     row('m1', TOBIN.id, 'newMail', 'New mail', `${TOBIN.name} has new mail from Aria Vance.`, 7),
     row(
       'd1',
@@ -89,6 +121,33 @@ function feed() {
       `${ARDEN.name}'s Drake order filled.`,
       3,
       { dismissedAt: now - 0.5 * HOUR }
+    ),
+    row(
+      'dj1',
+      ARDEN.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${ARDEN.name}: Rifter manufacturing is ready to deliver.`,
+      5,
+      { dismissedAt: now - 0.2 * HOUR }
+    ),
+    row(
+      'dj2',
+      ARDEN.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${ARDEN.name}: Drake manufacturing is ready to deliver.`,
+      6,
+      { dismissedAt: now - 0.2 * HOUR }
+    ),
+    row(
+      'dj3',
+      MIRA.id,
+      'industryJobComplete',
+      'Industry job complete',
+      `${MIRA.name}: Vexor manufacturing is ready to deliver.`,
+      7,
+      { dismissedAt: now - 0.2 * HOUR }
     ),
     row(
       'd2',
@@ -120,33 +179,37 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       .first()
       .click();
     const panel = page.getByRole('dialog').last();
-    await panel.getByRole('tab', { name: 'Inbox' }).waitFor();
+    await panel.getByRole('tab', { name: /^Inbox/ }).waitFor();
     await shoot(page, `${size}-inbox`);
-    await panel.getByRole('button', { name: /Industry job complete, 4 alerts/ }).click();
+    await panel.getByRole('button', { name: /Industry job complete, 6 alerts/ }).click();
     await shoot(page, `${size}-group-open`);
     await panel.getByRole('button', { name: /^More actions for Skill queue/ }).click();
     await shoot(page, `${size}-snooze-menu`);
     await page.keyboard.press('Escape');
     await panel.getByRole('tab', { name: 'Done' }).click();
+    await panel.getByRole('button', { name: /Industry job complete.*3/ }).click();
     await shoot(page, `${size}-done`);
 
     await setSetting(page, 'notifications.testPushSupported', true);
     await setSetting(page, 'notifications.projectionUploadedAt', Date.now() - 2 * HOUR);
-    await page.goto('./settings/notifications');
-    await page.getByText('What reaches you').first().waitFor();
-    await shoot(page, `${size}-settings`);
-    if (size === 'mobile') {
-      await page.getByRole('button', { name: /What reaches you/ }).click();
-      await shoot(page, `${size}-reach-sheet`);
-      await page.keyboard.press('Escape');
+    for (const permission of ['default', 'granted']) {
+      await page.addInitScript((value) => {
+        Object.defineProperty(Notification, 'permission', { get: () => value });
+      }, permission);
+      await page.waitForTimeout(500);
+      await page.goto('./settings/notifications');
+      await page.getByText('What reaches you').first().waitFor();
+      if (size === 'mobile') {
+        await shoot(page, `${size}-settings-${permission}`);
+        await page.getByRole('button', { name: /What reaches you/ }).click();
+      }
+      await shoot(page, `${size}-reach-${permission}`);
+      if (size === 'mobile') await page.keyboard.press('Escape');
     }
-    await page.addInitScript(() => {
-      Object.defineProperty(Notification, 'permission', { get: () => 'granted' });
-    });
-    await page.waitForTimeout(500);
-    await page.goto('./settings/notifications');
     await page.getByText('What reaches you').first().waitFor();
     if (size === 'mobile') await page.getByRole('button', { name: /What reaches you/ }).click();
-    await shoot(page, `${size}-reach-allowed`);
+    await page.getByRole('switch', { name: 'Quiet time' }).click();
+    await page.getByRole('switch', { name: 'Closed: things with a known time' }).click();
+    await shoot(page, `${size}-reach-toggled`);
   });
 }

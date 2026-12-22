@@ -5,6 +5,7 @@ import {
   characterEveTypePrefs,
   characterEventPrefs,
   isBrowserChannelEnabled,
+  reachPathsOff,
   type NotificationPreferencesValue,
 } from './preferencesStore';
 import { SERVER_PUSHED_EVENT_IDS } from './serverEvents';
@@ -49,7 +50,7 @@ export function alertsNeeds(input: AlertsNeedsInput): CharacterAlertsNeed[] {
       if (mail.characterIds.includes(characterId)) held.add('mail');
     }
     const wanted = new Set(held);
-    if (deviceChannelOn) {
+    if (deviceChannelOn && !reachPathsOff(prefs).has('login')) {
       const eventPrefs = characterEventPrefs(prefs, characterId);
       const typePrefs = characterEveTypePrefs(prefs, characterId);
       const scopes = input.deviceScopes.get(characterId) ?? new Set<string>();

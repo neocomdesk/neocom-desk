@@ -8434,8 +8434,6 @@
       "bellNone": "Alerts, none waiting",
       "bellDanger_one": "Alerts, {{count}} waiting, one is danger",
       "bellDanger_other": "Alerts, {{count}} waiting, one is danger",
-      "heading_one": "Alerts, {{count}} new",
-      "heading_other": "Alerts, {{count}} new",
       "close": "Close",
       "chipsLabel": "Alert types",
       "chip": {
@@ -8448,10 +8446,7 @@
         "structures": "Structures",
         "skills": "Skills"
       },
-      "groupCount_one": "{{count}} alert",
-      "groupCount_other": "{{count}} alerts",
       "expandLabel": "{{title}}, {{count}} alerts",
-      "topicOther": "Alerts",
       "eveTime": "EVE time {{time}}",
       "view": "View",
       "viewLabel": "View {{title}}",
@@ -8476,7 +8471,6 @@
       "pushOn": "Push on this device: On",
       "pushOff": "Push on this device: Off",
       "markAllDone": "Mark all done",
-      "headingAllDone": "Alerts, all done",
       "snoozeHour": "Snooze 1 hour",
       "snoozeTomorrow": "Snooze until tomorrow",
       "undoSnoozed": "{{title}} snoozed until {{time}}",
@@ -8498,7 +8492,8 @@
       "undoMarkedDone_other": "{{count}} alerts marked done",
       "moreCharacters_one": "+{{count}} more",
       "moreCharacters_other": "+{{count}} more",
-      "doneAt": "Done {{age}}"
+      "doneAt": "done {{time}}",
+      "open": "Open"
     }
   },
   "wars": {
@@ -17381,15 +17376,13 @@
       "blockedNotice": "Notifications are blocked. Turn them on in your device's settings, then come back here.",
       "quietTime": {
         "label": "Quiet time",
-        "hint": "No pop-ups from the closed app in this window. Alerts still reach your Alerts list.",
+        "hint": "Hold back closed-app pop-ups during set hours. Alerts still reach your Alerts list.",
         "start": "From",
         "end": "To",
         "allowAttacks": "Let attacks through"
       },
       "alertsWhenClosed": {
         "title": "Alerts when closed",
-        "manage": "Manage",
-        "manageFor": "Manage Alerts when closed",
         "hint": "Get alerts while the app is closed. Tick Device on an event, then log each Character in to EVE once. The login asks only for what that Character's ticked events need. Turn off deletes our saved login.",
         "covers": {
           "line": "Our server keeps an encrypted login that can read only {{list}}.",
@@ -17468,17 +17461,17 @@
       "installRequiredNotice": "On iPhone and iPad, notifications only work once Neocom Desk is installed to your home screen — Safari's Share menu, then \"Add to Home Screen.\" Open it from there and come back to turn them on.",
       "installRequiredLink": "Install options in Settings",
       "missingGrantBadge": {
-        "base": "Needs Alerts when closed. Turn it on in Manage Alerts when closed.",
-        "mail": "Needs Alerts when closed with mail. Turn it on in Manage Alerts when closed.",
-        "nearby": "Needs Alerts when closed with location. Turn it on in Manage Alerts when closed."
+        "base": "Needs Alerts when closed. Turn it on under What reaches you.",
+        "mail": "Needs Alerts when closed with mail. Turn it on under What reaches you.",
+        "nearby": "Needs Alerts when closed with location. Turn it on under What reaches you."
       },
       "channelOff": {
-        "masterOff": "Notifications are off. Tick Enable notifications above.",
+        "masterOff": "Notifications are off. Turn them on above.",
         "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
-        "permissionDefault": "This device hasn't granted notification permission yet. Tick Device pop-ups above to ask.",
+        "permissionDefault": "This device hasn't granted notification permission yet. Turn a row on above to ask.",
         "permissionUnsupported": "This browser can't show device notifications.",
         "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
-        "deviceToggleOff": "Device pop-ups are off. Tick Device pop-ups above.",
+        "deviceToggleOff": "Device pop-ups are off. Turn them on above.",
         "alertsToggleOff": "The Alerts list is off. Tick Alerts list above."
       },
       "masterSwitchLabel": "Enable notifications",
@@ -17700,23 +17693,17 @@
         "loginTitle": "Closed: attacks, war, mail, nearby",
         "serverTitle": "Closed: prices, communities, claims",
         "serverDetail": "Price alerts, community news, vetting shares and claims. No login needed.",
-        "openOnlyTitle": "Only while the app is open",
         "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
         "quietAll": "{{start}} to {{end}} for the closed app.",
-        "quietChange": "Change",
-        "quietChangeFor": "Change quiet time",
         "testTitle": "Test it",
         "testDetail": "Sends one push to this device.",
         "testSent": "Sent. It should arrive in a few seconds.",
         "testFailed": "Could not send. Wait a minute and try again.",
         "testSend": "Send test",
-        "openOnlyDetail_one": "{{count}} event: undercuts, filled orders, wallet, contracts and more.",
-        "openOnlyDetail_other": "{{count}} events: undercuts, filled orders, wallet, contracts and more.",
         "testTooSoon": "Just sent. Wait a minute to send another.",
         "closedOn": "Closed app: on",
         "closedOff": "Closed app: off",
         "loggedIn": "{{on}} of {{total}} characters logged in",
-        "quietDetail": "No hours set.",
         "blocked": {
           "masterOff": "Notifications are off.",
           "permissionDenied": "Your browser blocks device pop-ups for this site. Allow them in its site settings.",
@@ -17725,7 +17712,8 @@
           "installRequired": "Install Neocom Desk to your home screen to get device notifications.",
           "deviceToggleOff": "Device pop-ups are off."
         },
-        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app."
+        "coverageEnded": "Coverage ended {{time}}. Check every character is logged in, then open the app.",
+        "onThisDevice": "On this device"
       },
       "closedAppLegend": "Can arrive with the app closed."
     },

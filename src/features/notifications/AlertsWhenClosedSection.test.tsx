@@ -327,28 +327,3 @@ describe('AlertsWhenClosedSection', () => {
     expect(screen.queryByText(/Location, for nearby/)).not.toBeInTheDocument();
   });
 });
-
-describe('Quiet time (issue #4566)', () => {
-  it('shows the switch and its help; the times appear only when on', async () => {
-    await renderSection();
-    const quiet = screen.getByTestId('quiet-time');
-    expect(within(quiet).getByText(/No pop-ups from the closed app/)).toBeInTheDocument();
-    expect(within(quiet).queryByLabelText('From')).not.toBeInTheDocument();
-
-    await userEvent.click(within(quiet).getByRole('checkbox', { name: 'Quiet time' }));
-
-    expect(await within(quiet).findByLabelText('From')).toHaveValue('22:00');
-    expect(within(quiet).getByLabelText('To')).toHaveValue('07:00');
-    expect(within(quiet).getByRole('checkbox', { name: 'Let attacks through' })).not.toBeChecked();
-  });
-
-  it('turning it off hides the times again', async () => {
-    await renderSection();
-    const quiet = screen.getByTestId('quiet-time');
-    const toggle = within(quiet).getByRole('checkbox', { name: 'Quiet time' });
-    await userEvent.click(toggle);
-    await within(quiet).findByLabelText('From');
-    await userEvent.click(toggle);
-    await waitFor(() => expect(within(quiet).queryByLabelText('From')).not.toBeInTheDocument());
-  });
-});

@@ -2,6 +2,7 @@ import { mapWithConcurrencyLimit, ESI_FANOUT_CONCURRENCY } from '@/lib/concurren
 import { hasEventScope, type NotificationEventId } from './events';
 import { isEventEnabledFor } from './eventSelection';
 import type { PollDependencies } from './foregroundPoller';
+import type { ReachPath } from './reachPaths';
 
 export const SERVER_PUSHED_EVENT_IDS = [
   'communityJoinRequest',
@@ -63,9 +64,14 @@ export type ServerRegistrationDependencies = Pick<
   | 'eventPrefsFor'
   | 'masterEnabled'
   | 'browserChannelEnabled'
+  | 'pathsOff'
   | 'permission'
   | 'serverInputsFor'
 >;
+
+function serverEventPath(eventId: string): ReachPath {
+  return isMailServerEvent(eventId) || isNearbyServerEvent(eventId) ? 'login' : 'server';
+}
 
 export async function serverRegistrationsByCharacter(
   deps: ServerRegistrationDependencies
@@ -76,6 +82,7 @@ export async function serverRegistrationsByCharacter(
     deps.characters(),
   ]);
   const browserEnabled = masterEnabled && browserAllowed && deps.permission() === 'granted';
+  const off = (await deps.pathsOff?.()) ?? new Set();
 
   const byCharacter = new Map<number, ServerEventRegistration>();
   await mapWithConcurrencyLimit(characters, ESI_FANOUT_CONCURRENCY, async ({ characterId }) => {
@@ -86,7 +93,10 @@ export async function serverRegistrationsByCharacter(
       deps.eventPrefsFor(characterId),
     ]);
     const serverEvents = SERVER_PUSHED_EVENT_IDS.filter(
-      (eventId) => hasEventScope(eventId, scopes) && isEventEnabledFor(prefs, eventId, 'browser')
+      (eventId) =>
+        !off.has(serverEventPath(eventId)) &&
+        hasEventScope(eventId, scopes) &&
+        isEventEnabledFor(prefs, eventId, 'browser')
     ).sort();
     if (serverEvents.length === 0) return;
     const serverInputs = (await deps.serverInputsFor?.(characterId, serverEvents)) ?? {};
