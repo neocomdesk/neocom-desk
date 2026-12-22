@@ -16,6 +16,7 @@ import type { FleetOp, FleetSignUp } from '@/engine/fleets/types';
 import { formatAge, MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { useIsXlUp } from '@/lib/useIsXlUp';
 import { removeSignUp } from '../fleetStore';
 import { FitMarks } from '../FitMarks';
 import { ReadinessMark } from '../readiness/ReadinessMark';
@@ -43,6 +44,7 @@ export function SignUpsTab({
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
+  const xl = useIsXlUp();
   const now = useTicker(MINUTE_MS);
   const state = opState(op);
   const shipName = useHullNames(op);
@@ -193,7 +195,9 @@ export function SignUpsTab({
     (s) => s.name,
     (s) => s.role
   );
-  const { table, picker } = usePhoneTable(columns, shown, {
+  const roomy = xl || !op.signUps.some(seesReadiness);
+  const fitted = roomy ? columns : columns.filter((column) => column.id !== 'when');
+  const { table, picker } = usePhoneTable(phone ? columns : fitted, shown, {
     columnId: 'when',
     direction: 'asc',
   });

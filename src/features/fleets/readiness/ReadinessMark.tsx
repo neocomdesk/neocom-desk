@@ -29,17 +29,19 @@ export function ReadinessMark({
   const state = own?.state ?? (shared ? (shared.ready ? 'ready' : 'notReady') : 'unknown');
   return (
     <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
-      <Pill tone={TONE[state]}>{t(`fleets.readiness.state.${state}`)}</Pill>
-      <InfoTooltip
-        glyph="info"
-        label={t('fleets.readiness.disclaimerLabel')}
-        content={[
-          own?.problem && t(`fleets.readiness.problem.${own.problem}`),
-          t('fleets.readiness.disclaimer'),
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      />
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+        <Pill tone={TONE[state]}>{t(`fleets.readiness.state.${state}`)}</Pill>
+        <InfoTooltip
+          glyph="info"
+          label={t('fleets.readiness.disclaimerLabel')}
+          content={[
+            own?.problem && t(`fleets.readiness.problem.${own.problem}`),
+            t('fleets.readiness.disclaimer'),
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        />
+      </span>
       {own?.placeName && (
         <span className="text-xs text-text-dim [overflow-wrap:anywhere]">{own.placeName}</span>
       )}

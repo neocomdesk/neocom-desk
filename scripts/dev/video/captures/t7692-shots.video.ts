@@ -154,7 +154,9 @@ for (const [size, width, height] of SIZES) {
       await open(page, state);
       if (state === 'ready') {
         await shot(page, `${size}-signups-ready`);
-        await page.getByRole('button', { name: 'About ship readiness' }).first().click();
+        const info = page.getByRole('button', { name: 'About ship readiness' }).first();
+        if (width < 600) await info.click();
+        else await info.focus();
         await shot(page, `${size}-tooltip`);
         return;
       }
