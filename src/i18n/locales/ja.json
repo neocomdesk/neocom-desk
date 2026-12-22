@@ -8127,6 +8127,7 @@
     "unknown": "—",
     "aboutLabel": "{{label}}について",
     "scrollTabsBefore": "タブを左へスクロール",
+    "allSections": "すべてのセクション",
     "scrollTabsAfter": "タブを右へスクロール",
     "openInNewTab": "新しいタブで開く",
     "moreActionsLabel": "{{name}}のその他の操作",

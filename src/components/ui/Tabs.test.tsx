@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubAnimate } from '@/test/animate';
+import '@/i18n';
+import { MD_UP_QUERY } from '@/lib/useMediaQuery';
+import { stubViewport } from '@/test/viewport';
 import { TabPanel, Tabs } from './Tabs';
 import { useTabPanelProps } from './tabPanel';
 
@@ -329,5 +332,49 @@ describe('Tabs', () => {
       expect(notPrevented).toBe(true);
       expect(scroller.scrollLeft).toBe(0);
     });
+  });
+});
+
+describe('Tabs sections menu', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function setup(listWidth: number, mouseDesktop = false) {
+    stubViewport(mouseDesktop ? (query) => query === MD_UP_QUERY : () => true);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(listWidth);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    const onChange = vi.fn();
+    render(
+      <Tabs tabsId="t" label="Orders" tabs={tabs} value="open" onChange={onChange} sectionsMenu />
+    );
+    return onChange;
+  }
+
+  it('offers every tab, the current one checked, when the strip overflows', async () => {
+    const onChange = setup(700);
+    const trigger = screen.getByRole('button', { name: 'All sections' });
+    await userEvent.click(trigger);
+    expect(screen.getByRole('menuitemradio', { name: 'Open' })).toBeChecked();
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'History' }));
+    expect(onChange).toHaveBeenCalledWith('history');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('stays a plain strip when the tabs fit', () => {
+    setup(390);
+    expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
+  });
+
+  it('stays a plain strip on a wide mouse screen', () => {
+    setup(700, true);
+    expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Tabs manual activation', () => {
+  it('moves the tab stop to a selection made from outside', () => {
+    const props = { tabsId: 't', label: 'Orders', tabs, onChange: () => undefined };
+    const { rerender } = render(<Tabs {...props} value="open" activation="manual" />);
+    rerender(<Tabs {...props} value="history" activation="manual" />);
+    expect(screen.getByRole('tab', { name: 'History' })).toHaveAttribute('tabindex', '0');
   });
 });

@@ -9111,6 +9111,7 @@
     "unknown": "—",
     "aboutLabel": "Acerca de {{label}}",
     "scrollTabsBefore": "Desplazar pestañas a la izquierda",
+    "allSections": "Todas las secciones",
     "scrollTabsAfter": "Desplazar pestañas a la derecha",
     "openInNewTab": "Abrir en pestaña nueva",
     "moreActionsLabel": "Más acciones para {{name}}",

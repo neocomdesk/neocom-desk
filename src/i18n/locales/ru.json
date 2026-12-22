@@ -9603,6 +9603,7 @@
     "unknown": "—",
     "aboutLabel": "О разделе «{{label}}»",
     "scrollTabsBefore": "Прокрутить вкладки влево",
+    "allSections": "Все разделы",
     "scrollTabsAfter": "Прокрутить вкладки вправо",
     "openInNewTab": "Открыть в новой вкладке",
     "moreActionsLabel": "Ещё действия: {{name}}",

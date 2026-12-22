@@ -8127,6 +8127,7 @@
     "unknown": "—",
     "aboutLabel": "{{label}} 정보",
     "scrollTabsBefore": "탭을 왼쪽으로 스크롤",
+    "allSections": "전체 섹션",
     "scrollTabsAfter": "탭을 오른쪽으로 스크롤",
     "openInNewTab": "새 탭에서 열기",
     "moreActionsLabel": "{{name}}의 추가 작업",

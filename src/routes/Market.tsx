@@ -614,6 +614,7 @@ export function Market() {
           onChange={(id) => changeTab(id as MarketTab)}
           onPreload={preloadTab}
           tabs={marketTabs}
+          sectionsMenu
         />
 
         <TabPanel tabsId={viewsTabsId} tabId={tab}>

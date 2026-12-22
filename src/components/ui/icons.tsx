@@ -281,6 +281,7 @@ export const MailReply = withWeight(ArrowBendUpLeft);
 export const MailForward = withWeight(ArrowBendUpRight);
 export const MailCompose = withWeight(PencilSimple);
 export const MailingList = withWeight(ListBullets);
+export const AllSections = withWeight(ListBullets);
 export const MailCharacter = withWeight(User);
 export const Clones = withWeight(Stack);
 export const CalendarEvent = withWeight(CalendarBlank);

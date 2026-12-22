@@ -8127,6 +8127,7 @@
     "unknown": "—",
     "aboutLabel": "关于 {{label}}",
     "scrollTabsBefore": "向左滚动标签页",
+    "allSections": "全部栏目",
     "scrollTabsAfter": "向右滚动标签页",
     "openInNewTab": "在新标签页中打开",
     "moreActionsLabel": "{{name}} 的更多操作",
