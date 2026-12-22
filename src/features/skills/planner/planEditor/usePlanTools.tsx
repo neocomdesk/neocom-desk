@@ -118,7 +118,7 @@ export function usePlanTools({
             ),
           },
         ]),
-    ...(isDesktop
+    ...(isDesktop && !(visitor && plan.entries.length === 0)
       ? [
           {
             id: 'skills-to-buy',

@@ -290,7 +290,9 @@ export function PlanEditor({
             />
           )}
 
-          {!isDesktop && <Panel padded={false}>{skillsToBuy(true)}</Panel>}
+          {!isDesktop && !(visitor && plan.entries.length === 0) && (
+            <Panel padded={false}>{skillsToBuy(true)}</Panel>
+          )}
 
           {!isDesktop && toolsPane}
 
