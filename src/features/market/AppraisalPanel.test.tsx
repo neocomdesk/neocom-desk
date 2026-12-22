@@ -1989,114 +1989,16 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
   });
 });
 
-describe('AppraisalPanel — partial totals', () => {
-  const text = 'Tritanium 125000\r\n\r\nDamage Control II 3\r\nNotARealItem 10\r\nNotARealItem 1';
-  const partial = (overrides: Partial<AppraisalController> = {}) =>
-    controller({
-      text,
-      result: outcome({ pasteText: text, unmatched: [{ name: 'NotARealItem', lines: [4, 5] }] }),
-      ...overrides,
-    });
-  const box = () => screen.getByLabelText(/Items from inventory/) as HTMLTextAreaElement;
-
-  it('counts source lines and opens the folded editor on the first one', async () => {
-    stubNoViewportMatch();
-    renderPanel({ controller: partial() });
-    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(box()).toHaveFocus();
-    expect(box().value.slice(box().selectionStart, box().selectionEnd)).toBe('NotARealItem 10');
-  });
-
-  it('reviews again when the editor is already open', async () => {
-    renderPanel({ controller: partial() });
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    box().setSelectionRange(0, 0);
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(box().selectionEnd).toBeGreaterThan(box().selectionStart);
-  });
-
-  it('calls the figures previous on a changed draft and selects nothing stale', async () => {
-    renderPanel({ controller: partial({ text: `Pyerite 1\n${text}` }) });
-    expect(screen.getByText(/^Previous results/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(box()).toHaveFocus();
-    expect(box().selectionStart).toBe(box().selectionEnd);
-  });
-
-  it('says entries when there are no source lines', () => {
-    renderPanel({
-      controller: partial({ result: outcome({ unmatched: [{ name: 'Nope', lines: [] }] }) }),
-    });
-    expect(screen.getByText('Partial total · 1 unmatched entry')).toBeInTheDocument();
-  });
-
-  it('selects the fit line that holds an unmatched module and charge', async () => {
-    const fit = '[Rifter, Test]\nNope Gun, Nope Ammo';
+describe('AppraisalPanel — unmatched line numbers', () => {
+  it('marks the number beside each line that did not match', () => {
+    const text = 'Tritanium 125000\nNotARealItem 10';
     renderPanel({
       controller: controller({
-        text: fit,
-        result: outcome({
-          pasteText: fit,
-          unmatched: [
-            { name: 'Nope Gun', lines: [2] },
-            { name: 'Nope Ammo', lines: [2] },
-          ],
-        }),
+        text,
+        result: outcome({ pasteText: text, unmatched: [{ name: 'NotARealItem', lines: [2] }] }),
       }),
     });
-    expect(screen.getByText('Partial total · 1 unmatched line')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
-    expect(box().value.slice(box().selectionStart, box().selectionEnd)).toBe('Nope Gun, Nope Ammo');
-  });
-
-  it('keeps a missing price apart from an unmatched line', () => {
-    renderPanel({ controller: partial() });
-    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
-    expect(screen.getByText(/no orders on one side at this hub/)).toBeInTheDocument();
-  });
-
-  it('claims no total when prices are unreachable', () => {
-    renderPanel({
-      controller: partial({
-        result: outcome({ pricesUnreachable: true, unmatched: [{ name: 'Nope', lines: [1] }] }),
-      }),
-    });
-    expect(screen.queryByText(/Partial total/)).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Review' })).toBeInTheDocument();
-  });
-
-  it('drops the warning with the new totals once the line is fixed', () => {
-    const ui = (c: AppraisalController) => (
-      <MemoryRouter initialEntries={['/market/appraisal?hub=jita']}>
-        <FakeItemActions actions={fakeItemActions()}>
-          <AppraisalPanel
-            controller={c}
-            pricePercent={90}
-            onPricePercentChange={vi.fn()}
-            hub={TRADE_HUBS[0]}
-            onHubChange={vi.fn()}
-            onHubPicked={vi.fn()}
-            standing={ZERO_STANDINGS}
-            characterId={1}
-          />
-        </FakeItemActions>
-      </MemoryRouter>
-    );
-    const { rerender } = render(ui(partial()));
-    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
-    expect(screen.queryByText('9,999,000')).not.toBeInTheDocument();
-    const fixed = outcome({
-      pasteText: 'Tritanium 1',
-      appraisal: { ...APPRAISAL, totals: { ...APPRAISAL.totals, sell: 9_999_000 } },
-    });
-    rerender(ui(controller({ text: 'Tritanium 1', result: fixed })));
-    expect(screen.queryByText(/Partial total/)).not.toBeInTheDocument();
-    expect(screen.getByText('9,999,000')).toBeInTheDocument();
-  });
-
-  it('shows no partial warning when everything matched', () => {
-    renderPanel({ controller: partial({ result: outcome({ pasteText: text }) }) });
-    expect(screen.queryByRole('button', { name: 'Review' })).not.toBeInTheDocument();
+    const marked = document.querySelectorAll('li[data-error]');
+    expect([...marked].map((line) => line.textContent)).toEqual(['2']);
   });
 });

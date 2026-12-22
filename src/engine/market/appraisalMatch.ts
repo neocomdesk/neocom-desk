@@ -37,17 +37,3 @@ export function matchAppraisalEntries(
 
   return { matched, unmatched };
 }
-
-export interface UnmatchedTally {
-  count: number;
-  firstLine: number | null;
-}
-
-export function unmatchedTally(unmatched: readonly AppraisalUnmatched[]): UnmatchedTally | null {
-  if (unmatched.length === 0) return null;
-  if (unmatched.some((entry) => entry.lines.length === 0)) {
-    return { count: unmatched.length, firstLine: null };
-  }
-  const lines = new Set(unmatched.flatMap((entry) => entry.lines));
-  return { count: lines.size, firstLine: Math.min(...lines) };
-}

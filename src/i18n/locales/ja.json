@@ -15137,11 +15137,6 @@
       "noMatchesHint": "これらの行には、マーケットで取引されるアイテム名がありません。ゲーム内のアイテム名と綴りを照らして確認してください。",
       "unmatched_other": "{{count}}行が一致しませんでした",
       "unmatchedLine": "{{lines}}行目 · {{name}}",
-      "previousResults": "以前の結果です · 一覧が変更されました。もう一度鑑定してください。",
-      "reviewUnmatched": "確認",
-      "unmatchedEntries_other": "{{count}}件が一致しませんでした",
-      "partialLines_other": "一部の合計 · {{count}}行が不一致",
-      "partialEntries_other": "一部の合計 · {{count}}件が不一致",
       "quantityTextHint": "タブ区切りの行に数量が見つかりません。数量は2列目にする必要があります。インベントリの詳細表示で名前の隣にドラッグして戻し、もう一度コピーしてください。",
       "quantityColumn": {
         "link": "数量の列を選択",

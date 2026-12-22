@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matchAppraisalEntries, unmatchedTally } from '@/engine/market/appraisalMatch';
+import { matchAppraisalEntries } from '@/engine/market/appraisalMatch';
 import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
 
 const catalogue = new Map([
@@ -61,39 +61,5 @@ describe('matchAppraisalEntries', () => {
 
   it('returns two empty lists for an empty paste', () => {
     expect(matchAppraisalEntries([], catalogue)).toEqual({ matched: [], unmatched: [] });
-  });
-});
-
-describe('unmatchedTally', () => {
-  const tally = (text: string) =>
-    unmatchedTally(matchAppraisalEntries(parseAppraisalPaste(text), catalogue).unmatched);
-
-  it('counts distinct source lines, not merged entries', () => {
-    expect(tally('Tritanium 1\r\n\r\nNope 2\r\nNope 3\r\nTritanium 4')).toEqual({
-      count: 2,
-      firstLine: 3,
-    });
-  });
-
-  it('takes the lowest line however the entries are ordered', () => {
-    expect(
-      unmatchedTally([
-        { name: 'b', lines: [9] },
-        { name: 'a', lines: [2] },
-      ])
-    ).toEqual({ count: 2, firstLine: 2 });
-  });
-
-  it('counts entries when a line number is missing', () => {
-    expect(
-      unmatchedTally([
-        { name: 'a', lines: [] },
-        { name: 'b', lines: [2] },
-      ])
-    ).toEqual({ count: 2, firstLine: null });
-  });
-
-  it('is null when everything matched', () => {
-    expect(unmatchedTally([])).toBeNull();
   });
 });

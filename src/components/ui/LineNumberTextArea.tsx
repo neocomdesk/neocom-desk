@@ -21,10 +21,13 @@ export function LineNumberTextArea({
 
   return (
     <div className="flex gap-1 text-xs leading-5">
-      <div aria-hidden="true" className="relative min-w-6 shrink-0 overflow-hidden font-mono">
+      <div
+        aria-hidden="true"
+        className="relative min-w-6 shrink-0 select-none overflow-hidden rounded-xs bg-line/50 px-1 font-mono"
+      >
         <span className="invisible">{lineCount}</span>
         <ol
-          className="absolute top-0 right-0 pt-[calc(0.5rem_+_1px)] text-right tabular-nums"
+          className="absolute top-0 right-0 left-0 pt-[calc(0.5rem_+_1px)] text-right tabular-nums"
           style={{ transform: `translateY(-${scrollTop}px)` }}
         >
           {Array.from({ length: lineCount }, (_, index) => {
@@ -33,7 +36,9 @@ export function LineNumberTextArea({
               <li
                 key={index}
                 data-error={error || undefined}
-                className={error ? 'font-semibold text-danger' : 'text-text-dim'}
+                className={
+                  error ? 'bg-danger/20 px-1 font-semibold text-danger' : 'px-1 text-text-dim'
+                }
               >
                 {index + 1}
               </li>

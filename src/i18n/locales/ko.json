@@ -15137,11 +15137,6 @@
       "noMatchesHint": "이 줄들 중 시장에서 거래되는 아이템 이름이 없어요. 게임 내 아이템 이름과 철자를 확인하세요.",
       "unmatched_other": "일치하지 않는 줄 {{count}}개",
       "unmatchedLine": "{{lines}}번째 줄 · {{name}}",
-      "previousResults": "이전 결과 · 목록이 변경되었습니다. 다시 감정하세요.",
-      "reviewUnmatched": "확인",
-      "unmatchedEntries_other": "일치하지 않는 항목 {{count}}개",
-      "partialLines_other": "부분 합계 · 일치하지 않는 줄 {{count}}개",
-      "partialEntries_other": "부분 합계 · 일치하지 않는 항목 {{count}}개",
       "quantityTextHint": "탭으로 구분된 줄에서 수량을 찾지 못했어요. 수량은 두 번째 열이어야 해요. 인벤토리 상세 보기에서 이름 옆으로 끌어다 놓고 다시 복사하세요.",
       "quantityColumn": {
         "link": "수량 열 선택",

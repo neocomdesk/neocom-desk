@@ -11,8 +11,8 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  LineNumberTextArea,
   StatChip,
-  TextArea,
   TextInput,
   Tooltip,
 } from '@/components/ui';
@@ -20,7 +20,7 @@ import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { GrantNote } from '@/app/GrantNote';
 import { formatAge } from '@/lib/age';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
-import { countPasteLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
+import { countPasteLines, flaggedBoxLines, pasteBoxRows } from '@/engine/market/appraisalPaste';
 import { type TradeHub } from '@/market/hubs';
 import { HubField } from './HubMenu';
 import { ASSETS_ENDPOINTS, type AppraisalOwnedPref } from './appraisalOwnedPref';
@@ -144,9 +144,14 @@ export function AppraisalPasteCard({
         <label className="block text-xs text-text-dim" htmlFor="market-appraisal-text">
           {t('market.appraisal.pasteLabel')}
         </label>
-        <TextArea
+        <LineNumberTextArea
           id="market-appraisal-text"
           value={text}
+          errorLines={flaggedBoxLines(
+            text,
+            controller.result?.pasteText,
+            controller.result?.unmatched ?? []
+          )}
           onChange={(event) => setText(event.target.value)}
           onSubmitChord={() => {
             if (controller.canAppraise && !loading) appraiseFromForm(controller.appraise);
@@ -154,7 +159,6 @@ export function AppraisalPasteCard({
           rows={pasteBoxRows(text)}
           spellCheck={false}
           placeholder={t('market.appraisal.pastePlaceholder')}
-          mono
           className="text-[0.6875rem]"
         />
 

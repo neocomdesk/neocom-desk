@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   countPasteLines,
+  flaggedBoxLines,
   removeItemFromPaste,
   parseAppraisalPaste,
   parseAppraisalPasteDetailed,
@@ -417,5 +418,30 @@ describe('quantityColumnChoices', () => {
     expect(
       quantityColumnChoices(parseAppraisalPasteDetailed('Tritanium\t12.5').unreadable)
     ).toEqual([]);
+  });
+});
+
+describe('flaggedBoxLines', () => {
+  const flagged = [{ lines: [2, 4] }];
+  const submitted = 'Tritanium 1\r\nNope 2\r\nPyerite 3\r\nNope 4';
+
+  it('marks the lines that did not match, whatever the line breaks', () => {
+    expect(flaggedBoxLines(submitted.replaceAll('\r\n', '\n'), submitted, flagged)).toEqual(
+      new Set([2, 4])
+    );
+  });
+
+  it('unmarks only the line that was edited', () => {
+    expect(
+      flaggedBoxLines('Tritanium 1\nMexallon 2\nPyerite 3\nNope 4', submitted, flagged)
+    ).toEqual(new Set([4]));
+  });
+
+  it('marks nothing once the lines have moved', () => {
+    expect(flaggedBoxLines(`Isogen 1\n${submitted}`, submitted, flagged)).toEqual(new Set());
+  });
+
+  it('marks nothing before a list has been appraised', () => {
+    expect(flaggedBoxLines(submitted, undefined, flagged)).toEqual(new Set());
   });
 });

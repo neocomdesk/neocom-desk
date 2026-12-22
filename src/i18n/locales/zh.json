@@ -15137,11 +15137,6 @@
       "noMatchesHint": "这些行中没有任何一行指向在市场上交易的物品。请对照游戏中的物品名称检查拼写。",
       "unmatched_other": "有 {{count}} 行未匹配",
       "unmatchedLine": "第 {{lines}} 行 · {{name}}",
-      "previousResults": "这是之前的结果 · 清单已更改。请重新估价。",
-      "reviewUnmatched": "查看",
-      "unmatchedEntries_other": "有 {{count}} 项未匹配",
-      "partialLines_other": "部分合计 · {{count}} 行未匹配",
-      "partialEntries_other": "部分合计 · {{count}} 项未匹配",
       "quantityTextHint": "在以制表符分隔的行中没有找到数量。数量必须在第二列：请在库存的详细信息视图中将其拖回名称旁边，然后重新复制。",
       "quantityColumn": {
         "link": "选择数量列",

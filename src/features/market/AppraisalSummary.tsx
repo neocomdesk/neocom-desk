@@ -1,9 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { useTranslation } from 'react-i18next';
-import { Button, LiveNote, Spinner } from '@/components/ui';
-import * as Icon from '@/components/ui/icons';
-import type { UnmatchedTally } from '@/engine/market/appraisalMatch';
+import { Spinner } from '@/components/ui';
 import { AssumesBaseStandingsNote } from '@/features/character/AssumesBaseStandingsNote';
 import { ImplantsAssumedNote } from '@/features/character/ImplantsAssumedNote';
 import { type RefineBasis, type appraisalNet } from '@/engine/market/appraisal';
@@ -20,9 +18,6 @@ interface AppraisalSummaryProps {
   compare: AppraisalController['compare'];
   compareExpanded: boolean;
   loading: boolean;
-  tally: UnmatchedTally | null;
-  draftChanged: boolean;
-  onReview: () => void;
   net: ReturnType<typeof appraisalNet> | null;
   itemCount: number;
   showRefine: boolean;
@@ -40,22 +35,11 @@ interface AppraisalSummaryProps {
   turnIn?: AppraisalTurnInTotal | null;
 }
 
-function partialKey(tally: UnmatchedTally, pricesUnreachable: boolean | undefined) {
-  const byLine = tally.firstLine !== null;
-  if (pricesUnreachable) {
-    return byLine ? 'market.appraisal.unmatched' : 'market.appraisal.unmatchedEntries';
-  }
-  return byLine ? 'market.appraisal.partialLines' : 'market.appraisal.partialEntries';
-}
-
 export function AppraisalSummary({
   result,
   compare,
   compareExpanded,
   loading,
-  tally,
-  draftChanged,
-  onReview,
   net,
   itemCount,
   showRefine,
@@ -78,22 +62,6 @@ export function AppraisalSummary({
   const refinesOreOrIce = result.refinesOreOrIce ?? false;
   return (
     <div className="flex flex-col gap-2">
-      {tally !== null && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-warning">
-          <div className="flex items-center gap-1.5">
-            <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} className="shrink-0" />
-            <LiveNote>
-              {draftChanged && !loading
-                ? t('market.appraisal.previousResults')
-                : t(partialKey(tally, result.pricesUnreachable), { count: tally.count })}
-            </LiveNote>
-          </div>
-          <Button size="sm" onClick={onReview}>
-            {t('market.appraisal.reviewUnmatched')}
-          </Button>
-        </div>
-      )}
-
       <div className="flex flex-wrap items-center gap-2">
         {minusOwnedLabel !== null && (
           <span className={cx(eyebrowClassName, 'w-full')}>{minusOwnedLabel}</span>
