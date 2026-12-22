@@ -57,6 +57,17 @@ describe('rankGroups', () => {
     expect(ids(rankGroups([market, pages], 'opp'))).toEqual(['pages', 'market']);
   });
 
+  it('keeps pilots below every other group even on an exact name match', () => {
+    const pilots = group('pilots', 9, ['Hurricane']);
+    const market = group('market', 8, ['Hurricane Fleet Issue']);
+    const pages = group('pages', 0, ['Xhurricane']);
+    expect(ids(rankGroups([pilots, market, pages], 'hurricane'))).toEqual([
+      'market',
+      'pages',
+      'pilots',
+    ]);
+  });
+
   it('uses the best result in a group', () => {
     const a = group('a', 0, ['xx caldari', 'Caldari']);
     const b = group('b', 1, ['Caldari Navy']);
