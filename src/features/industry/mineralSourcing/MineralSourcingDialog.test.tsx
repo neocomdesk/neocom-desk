@@ -93,13 +93,14 @@ describe('MineralSourcingDialog', () => {
   it('prices the five hubs only when asked', async () => {
     renderDialog();
     const ask = await screen.findByRole('button', { name: 'Check prices' });
+    await waitFor(() => expect(ask).toHaveProperty('disabled', false));
     expect(hubQuotes.calls).toBe(0);
     fireEvent.click(ask);
     expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();
     expect(hubQuotes.calls).toBe(5);
     fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
-    expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();
-    expect(hubQuotes.calls).toBe(10);
+    await waitFor(() => expect(hubQuotes.calls).toBe(10));
+    expect(screen.getByText('No hub has a complete quote.')).toBeTruthy();
   });
 
   it('lists the ore to buy when ore is cheaper', async () => {
