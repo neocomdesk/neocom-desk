@@ -282,6 +282,34 @@ describe('PlanMap: the same numbers as Plan', () => {
     }
   });
 
+  it.each([
+    ['board', false],
+    ['phone list', true],
+  ])('marks and names the colonies on each product they already make: %s', (_, phone) => {
+    stubPhone(phone);
+    renderMap();
+    if (phone) fireEvent.click(screen.getByText('P0'));
+    const tiles = [...document.querySelectorAll<HTMLElement>('a[data-map-key]')];
+    let marked = 0;
+    for (const tile of tiles) {
+      const id = Number(tile.dataset.mapKey!.slice(2));
+      const names = advice.colonies.filter((c) => c.sells.includes(id)).map((c) => c.name);
+      const spoken = tile.getAttribute('aria-label') ?? tile.textContent!;
+      expect(within(tile).queryByTestId('pi-map-made') !== null).toBe(names.length > 0);
+      expect(spoken.includes('Already made on')).toBe(names.length > 0);
+      if (names.length > 0) {
+        expect(spoken).toContain(`Already made on ${names.join(', ')}`);
+        marked += 1;
+      }
+    }
+    expect(marked).toBeGreaterThan(0);
+  });
+
+  it('marks nothing without colonies', () => {
+    renderMap({ advice: adviceNone, colonies: [], adviceWithWhatIf: withWhatIf('none') });
+    expect(screen.queryAllByTestId('pi-map-made')).toEqual([]);
+  });
+
   it('shows no per-planet figure for a specialized or advanced product', () => {
     renderMap({ advice: adviceNone, colonies: [], adviceWithWhatIf: withWhatIf('none') });
     const p3 = graph.tiers[3][0];

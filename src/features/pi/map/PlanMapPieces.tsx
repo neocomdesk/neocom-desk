@@ -364,6 +364,7 @@ export function PlanMapBoard({ s }: { s: PlanMapState }) {
     pickRanks,
     pickPlanets,
     colonyNames,
+    madeOn,
     figureOf,
     clickPlanet,
     setPreview,
@@ -386,6 +387,7 @@ export function PlanMapBoard({ s }: { s: PlanMapState }) {
       pickRanks={pickRanks}
       pickPlanets={pickPlanets}
       colonyNames={colonyNames}
+      madeOn={madeOn}
       figureOf={figureOf}
       onPlanet={clickPlanet}
       onPreview={setPreview}

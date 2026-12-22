@@ -11265,6 +11265,7 @@
     "pickMark": "你的第 {{rank}} 个推荐",
     "unlockedMark": "添加{{aType}}行星后解锁",
     "unlockedMarkMany": "添加{{types}}行星后解锁",
+    "madeMark": "已在{{colonies}}生产",
     "tracedMark": "已追踪",
     "announceTrace": "正在追踪 {{name}}。需要 {{planets}}。生产链已写在详情中。",
     "announceTraceCleared": "追踪已清除。",

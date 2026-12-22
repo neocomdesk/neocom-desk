@@ -32,6 +32,7 @@ import {
   unlockedRecipe,
   type ProductFigure,
 } from './mapModel';
+import { colonyMakers } from './productDetailModel';
 import { planetName, verdictGlyph } from './mapText';
 import type { PlanMapProps } from './PlanMap';
 
@@ -326,6 +327,8 @@ export function usePlanMapState({
     [advice, t]
   );
 
+  const madeOn = useMemo(() => colonyMakers(colonySales), [colonySales]);
+
   const [whatIfBuilt, setWhatIfBuilt] = useState<{
     types: ReadonlySet<PlanetType>;
     build: typeof adviceWithWhatIf;
@@ -514,6 +517,7 @@ export function usePlanMapState({
     figureOf,
     marks,
     colonySales,
+    madeOn,
     richnessColony,
     productHref,
     clickPlanet,

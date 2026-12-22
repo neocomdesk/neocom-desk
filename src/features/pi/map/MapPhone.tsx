@@ -25,6 +25,7 @@ import {
   VERDICT_TONE,
 } from './mapText';
 import { ChainTileFigure } from './ChainTileFigure';
+import { MadeMark } from './MadeMark';
 import { tileChainIsk, type MapGraph, type MapTier, type ProductFigure } from './mapModel';
 
 const TIERS: readonly MapTier[] = [0, 1, 2, 3, 4];
@@ -39,6 +40,7 @@ export interface MapPhoneProps {
   newIds: ReadonlySet<number>;
   tracedId: number | null;
   pickRanks: ReadonlyMap<number, number>;
+  madeOn: ReadonlyMap<number, string[]>;
   figureOf: (typeId: number) => ProductFigure;
   onPlanet: (type: PlanetType) => void;
   onProduct: (typeId: number) => void;
@@ -131,6 +133,7 @@ export function MapPhone(props: MapPhoneProps) {
             const rank = props.pickRanks.get(product.typeId);
             const traced = props.tracedId === product.typeId;
             const isNew = newIds.has(product.typeId);
+            const madeOn = props.madeOn.get(product.typeId) ?? [];
             const versusName =
               figure.kind === 'ranked' && !figure.isReference && figure.verdict !== null
                 ? figure.versus?.name
@@ -183,6 +186,11 @@ export function MapPhone(props: MapPhoneProps) {
                     </span>
                     <span className="block text-xs text-text-dim">{sentence.join(' · ')}</span>
                     {exact && <span className="sr-only">{exact}</span>}
+                    {madeOn.length > 0 && (
+                      <span className="sr-only">
+                        {t('piMap.madeMark', { colonies: madeOn.join(', ') })}
+                      </span>
+                    )}
                   </span>
                   {chainIsk !== null && (
                     <ChainTileFigure iskPerDay={chainIsk} className="shrink-0 text-xs" />
@@ -200,6 +208,9 @@ export function MapPhone(props: MapPhoneProps) {
                         </span>
                       )}
                     </span>
+                  )}
+                  {props.madeOn.size > 0 && (
+                    <span className="flex w-3.5 shrink-0">{madeOn.length > 0 && <MadeMark />}</span>
                   )}
                 </Link>
               </li>

@@ -13125,6 +13125,7 @@
     "pickMark": "Ваш выбор №{{rank}}",
     "unlockedMark": "Открывается при добавлении планеты типа «{{aType}}»",
     "unlockedMarkMany": "Открывается при добавлении планет: {{types}}",
+    "madeMark": "Уже производится: {{colonies}}",
     "tracedMark": "Отслеживается",
     "announceTrace": "Отслеживается {{name}}. Нужно: {{planets}}. Цепочка описана в подробностях.",
     "announceTraceCleared": "Трассировка сброшена.",
