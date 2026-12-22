@@ -40,7 +40,26 @@
     "teal": "Turquoise"
   },
   "visitor": {
-    "pageNeedsLogin": "Connectez-vous pour voir vos propres données sur cette page."
+    "pageNeedsLogin": "Connectez-vous pour voir vos propres données sur cette page.",
+    "pitch": {
+      "overview": "Connectez-vous pour voir au même endroit votre entraînement, vos points de compétence et votre portefeuille.",
+      "skills": "Connectez-vous pour voir vos compétences apprises, votre file de compétences et vos Plans de compétences.",
+      "characters": "Connectez-vous pour comparer l’entraînement, les points de compétence et le portefeuille de chaque personnage.",
+      "assets": "Connectez-vous pour voir vos objets et vaisseaux, où ils sont et ce qu’ils valent.",
+      "mail": "Connectez-vous pour lire votre courrier EVE des joueurs, de votre corporation et de votre alliance.",
+      "calendar": "Connectez-vous pour voir par date vos événements, votre file de compétences et vos tâches industrielles.",
+      "clones": "Connectez-vous pour voir vos clones de saut, leurs implants et votre délai de saut.",
+      "contacts": "Connectez-vous pour voir vos contacts, les relations que vous leur avez données et vos relations PNJ.",
+      "mining": "Connectez-vous pour voir ce que vous avez miné et calculer la taxe que vous devez.",
+      "wallet": "Connectez-vous pour voir votre solde, votre journal et votre valeur nette.",
+      "employment": "Connectez-vous pour voir les corporations où vous avez été et pendant combien de temps.",
+      "alerts": "Connectez-vous pour être alerté quand votre file se termine, l’entraînement s’arrête ou un courrier arrive.",
+      "communities": "Connectez-vous pour partager blueprints, fittings et Plans de compétences avec les gens avec qui vous jouez.",
+      "fleets": "Connectez-vous pour mener des opérations de flotte, voir qui a participé et répartir les paiements.",
+      "srp": "Connectez-vous pour déclarer vos pertes de vaisseaux et suivre chaque demande, si votre corporation utilise le SRP ici.",
+      "corporation": "Connectez-vous pour voir les membres, le portefeuille, les actifs et les structures de votre corporation, selon vos rôles en jeu.",
+      "vetting": "Connectez-vous pour voir l’examen qu’un officier vous a demandé et partager vos personnages pour celui-ci."
+    }
   },
   "nav": {
     "visitorLocked": "Connectez-vous pour utiliser cette page",

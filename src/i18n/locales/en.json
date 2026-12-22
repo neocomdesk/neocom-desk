@@ -40,7 +40,26 @@
     "teal": "Teal"
   },
   "visitor": {
-    "pageNeedsLogin": "Log in to see your own data on this page."
+    "pageNeedsLogin": "Log in to see your own data on this page.",
+    "pitch": {
+      "overview": "Log in to see your skill training, skill points and wallet in one place.",
+      "skills": "Log in to see your trained skills, your skill queue and your Skill Plans.",
+      "characters": "Log in to see each character's training, skill points and wallet side by side.",
+      "assets": "Log in to see your items and ships, where they are and what they are worth.",
+      "mail": "Log in to read your EVE mail from players, your corporation and your alliance.",
+      "calendar": "Log in to see your calendar events, skill queue and industry jobs by date.",
+      "clones": "Log in to see your jump clones, their implants and your jump cooldown.",
+      "contacts": "Log in to see your contacts, the standings you set and your NPC standings.",
+      "mining": "Log in to see what you have mined and work out the tax you owe on it.",
+      "wallet": "Log in to see your wallet balance, your journal and your net worth.",
+      "employment": "Log in to see the corporations you have been in and how long you stayed.",
+      "alerts": "Log in to get alerts for an ending skill queue, stopped training and new mail.",
+      "communities": "Log in to share blueprints, Fittings and Skill Plans with the people you play with.",
+      "fleets": "Log in to run fleet ops, see who took part and split the payouts.",
+      "srp": "Log in to claim your ship losses and follow each claim, if your corporation runs SRP here.",
+      "corporation": "Log in to see your corporation's members, wallet, assets and structures, as far as your in-game roles allow.",
+      "vetting": "Log in to see a review an officer asked you for and share your characters for it."
+    }
   },
   "nav": {
     "visitorLocked": "Log in to use this page",
