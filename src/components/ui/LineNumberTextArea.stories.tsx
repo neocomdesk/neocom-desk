@@ -17,5 +17,5 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-/** @summary A line the caller could not use has a red number. */
+/** @summary A line the caller could not use has a red number on a red tint. */
 export const WithErrorLine: Story = { args: { errorLines: new Set([2]) } };

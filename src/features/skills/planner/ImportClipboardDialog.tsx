@@ -1,7 +1,14 @@
 import { romanLevel } from '@/engine/projection';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, FieldError, LiveStatus, Modal, TextArea, Tooltip } from '@/components/ui';
+import {
+  Button,
+  FieldError,
+  LineNumberTextArea,
+  LiveStatus,
+  Modal,
+  Tooltip,
+} from '@/components/ui';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import type { PlanEntry, TrainedSkill } from '@/engine/types';
 import type { PlanXmlDocumentErrorCode } from './planXmlDocument';
@@ -162,7 +169,12 @@ export function ImportClipboardDialog({
         <label className="block text-xs text-text-dim" htmlFor="clipboard-import-text">
           {t('plans.importPaste')}
         </label>
-        <TextArea
+        <LineNumberTextArea
+          errorLines={
+            preview?.mode === 'planXml'
+              ? undefined
+              : new Set(preview?.errors.map((error) => error.line))
+          }
           ref={textRef}
           id="clipboard-import-text"
           value={text}
@@ -174,7 +186,6 @@ export function ImportClipboardDialog({
             if (!needsReview) handleImport();
           }}
           rows={8}
-          className="text-xs"
           aria-describedby={empty ? 'clipboard-import-empty' : undefined}
         />
         {empty && <FieldError id="clipboard-import-empty">{t('plans.importEmpty')}</FieldError>}
