@@ -48,7 +48,7 @@ commit, and CI covers the rest.
 - Pure engines stay pure: no `fetch`/DOM/Dexie imports in `src/engine`.
 - ESI calls send `X-Compatibility-Date` and a descriptive `X-User-Agent`; respect `X-Ratelimit-*` and `Retry-After`.
 - Refresh tokens live in Dexie only — never to Firebase or logs.
-- All UI strings through i18next (`src/i18n/locales/en.json`), English only for now.
+- All UI strings through i18next, added to every file in `src/i18n/locales`.
 - One ticket per run. Each ticket is a vertical slice sized for one fresh context.
 
 ## What this skill does NOT do
