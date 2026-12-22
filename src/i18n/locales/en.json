@@ -4942,7 +4942,20 @@
       "addToHave": "Add to Have",
       "copyReprocess": "Copy reprocess list",
       "copied": "Copied",
-      "copyFailed": "Copy failed"
+      "copyFailed": "Copy failed",
+      "compareTitle": "Compare hubs",
+      "compareAgain": "Check again",
+      "comparing": "Checking hub prices…",
+      "compareTotal": "Before freight",
+      "compareDiff": "vs {{hub}}",
+      "compareAge": "Data age",
+      "compareBest": "Lowest complete quote checked",
+      "compareNone": "No hub has a complete quote.",
+      "compareNoBaseline": "The {{hub}} quote is incomplete, so no differences are shown.",
+      "compareFailed": "Couldn't load prices",
+      "compareNoOrders": "No sell orders",
+      "compareShort": "Not enough supply",
+      "compareStale": "Data too old"
     },
     "errands": {
       "toBuy": "To buy",

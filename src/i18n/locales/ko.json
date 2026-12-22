@@ -4727,7 +4727,20 @@
       "addToHave": "'보유'에 추가",
       "copyReprocess": "정제 목록 복사",
       "copied": "복사됨",
-      "copyFailed": "복사 실패"
+      "copyFailed": "복사 실패",
+      "compareTitle": "허브 비교",
+      "compareAgain": "다시 확인",
+      "comparing": "허브 가격 확인 중…",
+      "compareTotal": "운송비 제외",
+      "compareDiff": "{{hub}} 대비",
+      "compareAge": "데이터 경과 시간",
+      "compareBest": "확인한 완전한 견적 중 최저가",
+      "compareNone": "완전한 견적이 있는 허브가 없습니다.",
+      "compareNoBaseline": "{{hub}} 견적이 불완전하여 차액을 표시하지 않습니다.",
+      "compareFailed": "가격을 불러오지 못했습니다",
+      "compareNoOrders": "판매 주문 없음",
+      "compareShort": "공급 부족",
+      "compareStale": "데이터가 너무 오래됨"
     },
     "errands": {
       "toBuy": "구매 필요",

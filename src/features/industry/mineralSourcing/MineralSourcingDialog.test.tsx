@@ -15,7 +15,19 @@ vi.mock('@/sde/loadSde', () => ({
   loadCompressedOreTypeIds: async () => ({ '1230': 28430 }),
   loadTypes: async () => ({ '28430': { volume: 0.15 }, '34': { volume: 0.01 } }),
 }));
-vi.mock('@/market/prices', () => ({ getHubPrices: async () => prices }));
+const hubQuotes = vi.hoisted(() => ({ calls: 0 }));
+vi.mock('@/market/prices', () => ({
+  getHubPrices: async () => prices,
+  getStationPricesWithStatus: async () => {
+    hubQuotes.calls += 1;
+    return { prices, unreachable: false, stale: false };
+  },
+}));
+vi.mock('@/features/market/orderBook', () => ({
+  ORDER_BOOK_TTL_MS: 300000,
+  ORDER_BOOK_FANOUT_CONCURRENCY: 4,
+  getOrderBook: async () => ({ orders: [], truncated: false, fetchedAt: Date.now() }),
+}));
 vi.mock('@/features/character/typeNames', () => ({
   loadTypeNames: async () =>
     new Map([
@@ -77,6 +89,15 @@ beforeEach(() => {
 });
 
 describe('MineralSourcingDialog', () => {
+  it('prices the five hubs only when asked', async () => {
+    renderDialog();
+    const ask = await screen.findByRole('button', { name: 'Compare hubs' });
+    expect(hubQuotes.calls).toBe(0);
+    fireEvent.click(ask);
+    expect(await screen.findByText('No hub has a complete quote.')).toBeTruthy();
+    expect(hubQuotes.calls).toBe(5);
+  });
+
   it('lists the ore to buy when ore is cheaper', async () => {
     renderDialog();
     expect((await screen.findAllByText('Compressed Veldspar')).length).toBeGreaterThan(0);

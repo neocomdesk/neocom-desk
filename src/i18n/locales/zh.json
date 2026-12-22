@@ -4727,7 +4727,20 @@
       "addToHave": "添加到“已有”",
       "copyReprocess": "复制再处理清单",
       "copied": "已复制",
-      "copyFailed": "复制失败"
+      "copyFailed": "复制失败",
+      "compareTitle": "比较贸易中心",
+      "compareAgain": "重新查询",
+      "comparing": "正在查询各中心价格…",
+      "compareTotal": "不含运费",
+      "compareDiff": "对比 {{hub}}",
+      "compareAge": "数据时间",
+      "compareBest": "已查询中最低的完整报价",
+      "compareNone": "没有任何贸易中心有完整报价。",
+      "compareNoBaseline": "{{hub}} 的报价不完整，因此不显示差额。",
+      "compareFailed": "无法加载价格",
+      "compareNoOrders": "没有卖单",
+      "compareShort": "供应不足",
+      "compareStale": "数据过旧"
     },
     "errands": {
       "toBuy": "待购买",

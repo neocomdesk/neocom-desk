@@ -5120,7 +5120,20 @@
       "addToHave": "Añadir a «Tienes»",
       "copyReprocess": "Copiar lista de reprocesado",
       "copied": "Copiado",
-      "copyFailed": "Error al copiar"
+      "copyFailed": "Error al copiar",
+      "compareTitle": "Comparar centros",
+      "compareAgain": "Comprobar de nuevo",
+      "comparing": "Consultando precios de los centros…",
+      "compareTotal": "Sin transporte",
+      "compareDiff": "vs. {{hub}}",
+      "compareAge": "Antigüedad",
+      "compareBest": "Cotización completa más baja consultada",
+      "compareNone": "Ningún centro tiene una cotización completa.",
+      "compareNoBaseline": "La cotización de {{hub}} está incompleta, así que no se muestran diferencias.",
+      "compareFailed": "No se pudieron cargar los precios",
+      "compareNoOrders": "Sin órdenes de venta",
+      "compareShort": "Oferta insuficiente",
+      "compareStale": "Datos demasiado antiguos"
     },
     "errands": {
       "toBuy": "Por comprar",

@@ -4728,7 +4728,20 @@
       "addToHave": "「所有」に追加",
       "copyReprocess": "リプロセスリストをコピー",
       "copied": "コピーしました",
-      "copyFailed": "コピーに失敗しました"
+      "copyFailed": "コピーに失敗しました",
+      "compareTitle": "ハブを比較",
+      "compareAgain": "再チェック",
+      "comparing": "ハブの価格を確認中…",
+      "compareTotal": "輸送費を除く",
+      "compareDiff": "{{hub}}との差",
+      "compareAge": "データの経過時間",
+      "compareBest": "確認した中で最安の完全な見積もり",
+      "compareNone": "完全な見積もりがあるハブはありません。",
+      "compareNoBaseline": "{{hub}}の見積もりが不完全なため、差額は表示されません。",
+      "compareFailed": "価格を読み込めませんでした",
+      "compareNoOrders": "売り注文なし",
+      "compareShort": "供給不足",
+      "compareStale": "データが古すぎます"
     },
     "errands": {
       "toBuy": "購入するもの",
