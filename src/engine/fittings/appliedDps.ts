@@ -225,3 +225,55 @@ const SPEED_ROUNDING = 500;
 export function graphMaxSpeed(target: TargetProfile): number {
   return Math.max(1000, Math.ceil((target.velocity * 2) / SPEED_ROUNDING) * SPEED_ROUNDING);
 }
+
+export type MissileLimit = 'full' | 'size' | 'speed' | 'range';
+
+export interface MissileGroup {
+  limit: MissileLimit;
+  raw: number;
+  applied: number;
+  afterResists: number;
+  range: number;
+  explosionRadius: number;
+  explosionVelocity: number;
+}
+
+function missileLimit(
+  weapon: Extract<AppliedWeapon, { kind: 'missile' }>,
+  target: TargetProfile,
+  distance: number
+): MissileLimit {
+  if (distance > weapon.range) return 'range';
+  const application = missileApplication(weapon, target);
+  if (application >= 1) return 'full';
+  return application < target.signatureRadius / weapon.explosionRadius ? 'speed' : 'size';
+}
+
+export function missileBreakdown(
+  inputs: AppliedDpsInputs,
+  target: TargetProfile,
+  distance: number
+): MissileGroup[] {
+  const resists = targetResists(target);
+  const groups = new Map<string, MissileGroup>();
+  for (const weapon of inputs.weapons) {
+    if (weapon.kind !== 'missile') continue;
+    const { range, explosionRadius, explosionVelocity, damageReductionFactor } = weapon;
+    const key = [range, explosionRadius, explosionVelocity, damageReductionFactor].join(':');
+    const group = groups.get(key) ?? {
+      limit: missileLimit(weapon, target, distance),
+      raw: 0,
+      applied: 0,
+      afterResists: 0,
+      range,
+      explosionRadius,
+      explosionVelocity,
+    };
+    const applied = weaponAppliedDps(weapon, target, distance, inputs.droneControlRange);
+    group.raw += weapon.dps;
+    group.applied += applied;
+    group.afterResists += applied * throughResists(weapon.damage ?? EVEN_SPLIT, resists);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}

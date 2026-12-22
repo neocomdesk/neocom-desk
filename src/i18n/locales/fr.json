@@ -2242,7 +2242,23 @@
       "rangeHeader": "Portée",
       "speedHeader": "Vitesse de la cible",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "Pourquoi les dégâts de missiles changent",
+        "target": "À {{km}} km. Signature de la cible {{signature}} m, vitesse {{speed}} m/s.",
+        "limit": {
+          "full": "Dégâts complets : l'explosion couvre la cible.",
+          "size": "Moins de dégâts : la cible est petite pour le rayon d'explosion.",
+          "speed": "Moins de dégâts : la vitesse et la taille de la cible dépassent l'explosion.",
+          "range": "Aucun dégât : les missiles ne portent qu'à {{km}} km."
+        },
+        "raw": "DPS brut des lanceurs",
+        "applied": "Appliqué, avant résistances",
+        "afterResists": "Appliqué, après résistances",
+        "range": "Portée des missiles",
+        "explosionRadius": "Rayon d'explosion",
+        "explosionVelocity": "Vitesse d'explosion"
+      }
     },
     "implants": {
       "basis": {

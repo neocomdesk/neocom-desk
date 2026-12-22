@@ -2164,7 +2164,23 @@
       "rangeHeader": "Reichweite",
       "speedHeader": "Zielgeschwindigkeit",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "Warum sich der Raketenschaden ändert",
+        "target": "Bei {{km}} km. Zielsignatur {{signature}} m, Tempo {{speed}} m/s.",
+        "limit": {
+          "full": "Voller Schaden: Die Explosion erfasst das Ziel.",
+          "size": "Weniger Schaden: Das Ziel ist klein für den Explosionsradius.",
+          "speed": "Weniger Schaden: Tempo und Größe des Ziels sind zu viel für die Explosion.",
+          "range": "Kein Schaden: Die Raketen reichen nur {{km}} km."
+        },
+        "raw": "Werfer-DPS roh",
+        "applied": "Angebracht, vor Resistenzen",
+        "afterResists": "Angebracht, nach Resistenzen",
+        "range": "Raketenreichweite",
+        "explosionRadius": "Explosionsradius",
+        "explosionVelocity": "Explosionsgeschwindigkeit"
+      }
     },
     "implants": {
       "basis": {

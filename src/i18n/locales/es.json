@@ -2242,7 +2242,23 @@
       "rangeHeader": "Alcance",
       "speedHeader": "Velocidad del objetivo",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "Por qué cambia el daño de misiles",
+        "target": "A {{km}} km. Firma del objetivo {{signature}} m, velocidad {{speed}} m/s.",
+        "limit": {
+          "full": "Daño completo: la explosión cubre al objetivo.",
+          "size": "Menos daño: el objetivo es pequeño para el radio de explosión.",
+          "speed": "Menos daño: la velocidad y el tamaño del objetivo superan a la explosión.",
+          "range": "Sin daño: los misiles solo llegan a {{km}} km."
+        },
+        "raw": "DPS base de lanzadores",
+        "applied": "Aplicado, sin resistencias",
+        "afterResists": "Aplicado, con resistencias",
+        "range": "Alcance de misil",
+        "explosionRadius": "Radio de explosión",
+        "explosionVelocity": "Velocidad de explosión"
+      }
     },
     "implants": {
       "basis": {

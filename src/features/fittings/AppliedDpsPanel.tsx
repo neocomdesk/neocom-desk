@@ -24,6 +24,7 @@ import {
   type AppliedDpsPoint,
 } from '@/engine/fittings/appliedDps';
 import type { AppliedDpsRow } from './AppliedDpsChart';
+import { MissileExplainer } from './MissileExplainer';
 import { kmValue } from './rangeText';
 import { Facts, HeatFigure, StatField, StatFields, StatNote } from './StatFacts';
 import { STAT_FIELD_WIDTH } from './statKit';
@@ -175,6 +176,7 @@ export function AppliedDpsPanel({
               },
             ]}
           />
+          <MissileExplainer applied={applied} target={target} distance={graphs.atRange} />
           <Suspense
             fallback={<Spinner size="sm" showLabel label={t('fittings.appliedDps.loading')} />}
           >

@@ -2086,7 +2086,23 @@
       "rangeHeader": "距離",
       "speedHeader": "ターゲット速度",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "ミサイルダメージが変わる理由",
+        "target": "{{km}} km時点。目標シグネチャ {{signature}} m、速度 {{speed}} m/s。",
+        "limit": {
+          "full": "フルダメージ：爆発が目標を覆います。",
+          "size": "ダメージ減少：爆発半径に対して目標が小さいです。",
+          "speed": "ダメージ減少：目標の速度と大きさが爆発を上回ります。",
+          "range": "ダメージなし：ミサイルの射程は{{km}} kmまでです。"
+        },
+        "raw": "ランチャー素DPS",
+        "applied": "適用値（レジスト前）",
+        "afterResists": "適用値（レジスト後）",
+        "range": "ミサイル射程",
+        "explosionRadius": "爆発半径",
+        "explosionVelocity": "爆発速度"
+      }
     },
     "implants": {
       "basis": {

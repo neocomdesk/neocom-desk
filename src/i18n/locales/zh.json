@@ -2086,7 +2086,23 @@
       "rangeHeader": "射程",
       "speedHeader": "目标速度",
       "km": "{{value}} km",
-      "speed": "{{value}} m/s"
+      "speed": "{{value}} m/s",
+      "missile": {
+        "title": "导弹伤害变化的原因",
+        "target": "距离 {{km}} km。目标信号半径 {{signature}} m，速度 {{speed}} m/s。",
+        "limit": {
+          "full": "全额伤害：爆炸覆盖目标。",
+          "size": "伤害降低：目标相对爆炸半径较小。",
+          "speed": "伤害降低：目标的速度和大小超过了爆炸。",
+          "range": "无伤害：导弹射程仅 {{km}} km。"
+        },
+        "raw": "发射器原始 DPS",
+        "applied": "应用伤害（抗性前）",
+        "afterResists": "应用伤害（抗性后）",
+        "range": "导弹射程",
+        "explosionRadius": "爆炸半径",
+        "explosionVelocity": "爆炸速度"
+      }
     },
     "implants": {
       "basis": {
