@@ -412,8 +412,8 @@ describe('the rail', () => {
     await user.keyboard('{Escape}');
 
     const icon = (name: string) => within(rail()).getByRole('link', { name }).querySelector('svg');
-    expect(icon('Mining')).toHaveClass('text-kind-planet-extraction');
-    expect(icon('Skills')).not.toHaveClass('text-kind-planet-extraction');
+    expect(icon('Mining')).toHaveClass('text-swatch-teal');
+    expect(icon('Skills')).not.toHaveClass('text-swatch-teal');
 
     await user.click(within(rail()).getByRole('button', { name: 'Color for Mining' }));
     await user.click(await screen.findByRole('radio', { name: 'No color' }));
@@ -424,7 +424,7 @@ describe('the rail', () => {
     useNavColors.setState({ value: { '/overview': 'pink' }, hydrated: true });
     renderAt('/overview');
     const link = within(rail()).getByRole('link', { name: 'Overview' });
-    expect(link.querySelector('svg')).not.toHaveClass('text-kind-contract-expiry');
+    expect(link.querySelector('svg')).not.toHaveClass('text-swatch-pink');
   });
 
   it('hands focus to Done after Customize and back after Done, rather than dropping it to the page', async () => {

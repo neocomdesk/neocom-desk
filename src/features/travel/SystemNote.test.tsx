@@ -111,7 +111,7 @@ describe('SystemNote', () => {
       .setValue({ 30002813: { text: 'camp', updatedAt: 1, color: 'teal' } });
     render(<Row />);
     const open = screen.getByRole('button', { name: 'Open your note on Tama' });
-    expect(open).toHaveClass('text-kind-planet-extraction');
+    expect(open).toHaveClass('text-swatch-teal');
 
     await user.click(open);
     expect(screen.getByRole('radio', { name: 'Teal' })).toBeChecked();
