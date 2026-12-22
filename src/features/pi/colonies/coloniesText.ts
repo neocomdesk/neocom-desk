@@ -40,7 +40,14 @@ export function quickWinLine(
     case 'storage':
       return {
         verb: 'haul',
-        text: t('piColonies.fix.storage', { in: hoursLabel(detail.hoursToFull) }),
+        text: t(
+          !detail.forecast
+            ? 'piColonies.fix.storage'
+            : detail.hoursToFull > 0
+              ? 'piColonies.fix.storageForecast'
+              : 'piColonies.fix.storageForecastNow',
+          { in: hoursLabel(detail.hoursToFull) }
+        ),
         products: [],
       };
     case 'spare-room':

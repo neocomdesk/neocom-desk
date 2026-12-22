@@ -13093,7 +13093,13 @@
         "factories_many": "{{planet}} tiene sitio para {{count}} fábricas más que produzcan {{item}}.",
         "factories_other": "{{planet}} tiene sitio para {{count}} fábricas más que produzcan {{item}}.",
         "factoriesFrom": "Usa el excedente de {{planets}}.",
-        "factoriesRemoveFirst": "Quita antes sus fábricas inactivas para hacer sitio."
+        "factoriesRemoveFirst": "Quita antes sus fábricas inactivas para hacer sitio.",
+        "storageForecast_one": "Previsión: La plataforma de lanzamiento de {{planet}} se llena en {{hours}} h, antes de tu transporte diario. Transporta antes o añade una unidad de almacenamiento.",
+        "storageForecast_many": "Previsión: La plataforma de lanzamiento de {{planet}} se llena en {{hours}} h, antes de tu transporte cada {{count}} días. Transporta antes o añade una unidad de almacenamiento.",
+        "storageForecast_other": "Previsión: La plataforma de lanzamiento de {{planet}} se llena en {{hours}} h, antes de tu transporte cada {{count}} días. Transporta antes o añade una unidad de almacenamiento.",
+        "storageForecastNow_one": "Previsión: la plataforma de {{planet}} ya se ha llenado. Recoge ahora o añade un almacén.",
+        "storageForecastNow_many": "Previsión: la plataforma de {{planet}} ya se ha llenado. Recoge ahora o añade un almacén.",
+        "storageForecastNow_other": "Previsión: la plataforma de {{planet}} ya se ha llenado. Recoge ahora o añade un almacén."
       },
       "rebuildTitle": "Qué cambiar",
       "rebuildTitleThen": "Después, si quieres más: reconstruir",
@@ -13701,7 +13707,9 @@
       "roomExtractors_other": "{{count}} extractores más.",
       "roomFactories_one": "{{count}} fábrica más que haga {{product}}.",
       "roomFactories_many": "{{count}} fábricas más que hagan {{product}}.",
-      "roomFactories_other": "{{count}} fábricas más que hagan {{product}}."
+      "roomFactories_other": "{{count}} fábricas más que hagan {{product}}.",
+      "storageForecast": "Previsión: la plataforma se llena en {{in}}, antes de tu recogida. Recoge ahora o añade un almacén.",
+      "storageForecastNow": "Previsión: la plataforma ya se ha llenado. Recoge ahora o añade un almacén."
     },
     "fixVerb": {
       "restart": "Reiniciar",
@@ -13778,6 +13786,26 @@
         "body": "Fábricas inactivas y espacio libre en tu centro de mando.",
         "term": "el centro de mando"
       }
+    },
+    "forecast": {
+      "intro": "Previsión a partir de la colonia tal como la abriste por última vez, hace {{age}}. Solo vale si no se ha movido nada desde entonces.",
+      "quietUntilStop": "Nada se llena ni se agota antes de que paren los extractores ({{left}}).",
+      "quietStopped": "Nada se llenó ni se agotó antes de que pararan los extractores.",
+      "quiet": "Nada se llena ni se agota en los próximos 14 días.",
+      "fullIn": "Lleno en {{left}}",
+      "fullNow": "Se llenó",
+      "dryIn": "Se agota en {{left}}",
+      "dryNow": "Se agotó",
+      "outOf": "sin {{input}}",
+      "fedUntilStop": "Abastecidas hasta que paren los extractores",
+      "fed": "Abastecidas los próximos 14 días",
+      "rowNote": "Previsión, abierta hace {{age}}",
+      "noFill": "No antes de parar",
+      "help": "Previsión de cuándo se llena la plataforma o el almacén, desde la última vez que abriste la colonia, comparada con tu recogida cada {{hours}} h. Solo vale si no se ha movido nada desde entonces.",
+      "factories_one": "{{count}} fábrica: {{product}}",
+      "factories_other": "{{count}} fábricas: {{product}}",
+      "storage": "Almacén",
+      "noFillIdle": "No en 14 días"
     }
   },
   "piShared": {

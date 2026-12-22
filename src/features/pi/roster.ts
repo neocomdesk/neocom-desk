@@ -16,6 +16,7 @@ export interface RosterColony {
   characterName: string;
   planet: CharacterPlanet;
   detail: CharacterPlanetDetail | null;
+  detailFetchedAt?: Date;
   oldestFetchedAt: Date;
 }
 
@@ -90,6 +91,7 @@ export async function loadPiRosterSnapshot(activeCharacterId: number): Promise<P
           characterName: character.name,
           planet,
           detail: details.get(planet.planet_id)?.data ?? null,
+          detailFetchedAt: details.get(planet.planet_id)?.fetchedAt,
           oldestFetchedAt,
         });
       }

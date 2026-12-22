@@ -12415,7 +12415,11 @@
         "factories_one": "{{planet}} has room for {{count}} more factory making {{item}}.",
         "factories_other": "{{planet}} has room for {{count}} more factories making {{item}}.",
         "factoriesFrom": "It uses the surplus from {{planets}}.",
-        "factoriesRemoveFirst": "Remove its idle factories first to make room."
+        "factoriesRemoveFirst": "Remove its idle factories first to make room.",
+        "storageForecast_one": "Forecast: {{planet}}'s launchpad is full in {{hours}} h, before your daily haul. Haul sooner or add a storage unit.",
+        "storageForecast_other": "Forecast: {{planet}}'s launchpad is full in {{hours}} h, before your haul every {{count}} days. Haul sooner or add a storage unit.",
+        "storageForecastNow_one": "Forecast: {{planet}}'s launchpad has filled. Haul now or add a storage unit.",
+        "storageForecastNow_other": "Forecast: {{planet}}'s launchpad has filled. Haul now or add a storage unit."
       },
       "rebuildTitle": "What to change",
       "rebuildTitleThen": "Then, if you want more: rebuild",
@@ -12978,7 +12982,9 @@
       "roomExtractors_one": "{{count}} more extractor.",
       "roomExtractors_other": "{{count}} more extractors.",
       "roomFactories_one": "{{count}} more factory making {{product}}.",
-      "roomFactories_other": "{{count}} more factories making {{product}}."
+      "roomFactories_other": "{{count}} more factories making {{product}}.",
+      "storageForecast": "Forecast: the launchpad is full in {{in}}, before your haul. Haul now or add a storage unit.",
+      "storageForecastNow": "Forecast: the launchpad has filled. Haul now or add a storage unit."
     },
     "fixVerb": {
       "restart": "Restart",
@@ -13051,6 +13057,26 @@
         "body": "Idle factories and spare room in your Command Center.",
         "term": "the Command Center"
       }
+    },
+    "forecast": {
+      "intro": "Forecast from the colony as you last opened it, {{age}} ago. It holds only if nothing was moved since.",
+      "quietUntilStop": "Nothing fills or runs dry before the extractors stop ({{left}}).",
+      "quietStopped": "Nothing filled or ran dry before the extractors stopped.",
+      "quiet": "Nothing fills or runs dry in the next 14 days.",
+      "fullIn": "Full in {{left}}",
+      "fullNow": "Filled",
+      "dryIn": "Runs dry in {{left}}",
+      "dryNow": "Ran dry",
+      "outOf": "out of {{input}}",
+      "fedUntilStop": "Fed until the extractors stop",
+      "fed": "Fed for the next 14 days",
+      "rowNote": "Forecast, opened {{age}} ago",
+      "noFill": "Not before stop",
+      "help": "Forecast of when the launchpad or storage fills, from the colony as you last opened it, compared with your {{hours}} h haul. It holds only if nothing was moved since.",
+      "factories_one": "{{count}} factory: {{product}}",
+      "factories_other": "{{count}} factories: {{product}}",
+      "storage": "Storage",
+      "noFillIdle": "Not in 14 days"
     }
   },
   "piShared": {

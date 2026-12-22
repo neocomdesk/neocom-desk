@@ -1,4 +1,4 @@
-import type { PlanetPin } from '@/esi/endpoints';
+import type { PlanetPin, PlanetRoute } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
 import { extractorState, EFFICIENT_WINDOW_FRACTION } from '@/engine/pi/colonyStatus';
 import { hasYieldBaseline, pastEfficientWindow } from '@/engine/pi/extraction';
@@ -13,6 +13,8 @@ import {
 } from '@/engine/pi/planAdvice';
 import { restartCadenceYield } from '@/engine/pi/restartCadence';
 import { extractorProgramsFromPins } from '@/engine/pi/colonyPins';
+import { forecastColony, forecastHoursToFull } from '@/engine/pi/forecast';
+import { parseInstant } from '@/engine/esiInstant';
 import { colonyPlan } from '../colonyPlan';
 import { allExtractionStopped, type BuiltColonyAdvice } from '../systemPlanetModel';
 import { builtColonyEarnings, saleableOutputPerHour } from '../colonyEarningsModel';
@@ -30,6 +32,7 @@ function sellsOf(colony: BuiltColonyAdvice, pi: PiData): number[] {
 export function analyseColony(args: {
   row: PlannerColonyRow & { advice: BuiltColonyAdvice };
   pins: readonly PlanetPin[];
+  routes?: readonly PlanetRoute[];
   books: SellBooks;
   pi: PiData;
   nowMs: number;
@@ -145,13 +148,28 @@ export function analyseColony(args: {
     }
   }
 
-  const hoursToFull = colonyHoursToFull(colony, pins, pi, haulHours);
+  const forecast = forecastColony({
+    pins,
+    routes: args.routes ?? [],
+    pi,
+    snapshotMs: parseInstant(colony.lastUpdate),
+    nowMs,
+  });
+  const hoursToFull = forecast
+    ? forecastHoursToFull(forecast, nowMs)
+    : colonyHoursToFull(colony, pins, pi, haulHours);
   const stall =
     hoursToFull !== null && hoursToFull < haulHours ? 1 - Math.max(0, hoursToFull) / haulHours : 0;
   if (hoursToFull !== null && stall > 0) {
     const gain = nominal === null ? null : nominal * stall * HOURS_PER_DAY;
     if (real(gain)) {
-      wins.push(quickWin(planetId, { kind: 'storage', hoursToFull, haulHours }, gain));
+      wins.push(
+        quickWin(
+          planetId,
+          { kind: 'storage', hoursToFull, haulHours, forecast: forecast !== null },
+          gain
+        )
+      );
     }
   }
 

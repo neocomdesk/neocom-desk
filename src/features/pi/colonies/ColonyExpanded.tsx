@@ -31,6 +31,7 @@ import {
 } from '@/engine/pi/colonyPins';
 import type { ColonyCheckRow } from './coloniesModel';
 import { eveClock, hoursLabel, schematicOutputTypeId } from './coloniesFormat';
+import { ColonyForecastSection } from './ColonyForecastSection';
 import { quickWinLine } from './coloniesText';
 import { setIdleExpected } from './idleExpectedPref';
 import { Sentence } from '../sentence';
@@ -155,6 +156,15 @@ export function ColonyExpanded({
 
   return (
     <div className="border-t border-line bg-panel-2">
+      {storage.forecast && pi && (
+        <ColonyForecastSection
+          forecast={storage.forecast}
+          nowMs={nowMs}
+          pi={pi}
+          typeNames={typeNames}
+          schematicNames={schematicNames}
+        />
+      )}
       <div className="grid divide-line md:grid-cols-3 md:divide-x max-md:divide-y">
         <Section
           icon={<Icon.PiExtractor size={Icon.ICON_SIZE.sm} aria-hidden="true" />}
@@ -392,11 +402,13 @@ export function ColonyExpanded({
                 {t('piColonies.expanded.usedLine', {
                   m3: formatCount(storage.usedM3),
                 })}{' '}
-                {storage.extractionStopped
-                  ? t('piColonies.expanded.notFilling')
-                  : fullIn === null
-                    ? t('piColonies.expanded.fullUnknown')
-                    : t('piColonies.expanded.fullIn', { in: fullIn, haul: haulLabel })}
+                {storage.forecast
+                  ? null
+                  : storage.extractionStopped
+                    ? t('piColonies.expanded.notFilling')
+                    : fullIn === null
+                      ? t('piColonies.expanded.fullUnknown')
+                      : t('piColonies.expanded.fullIn', { in: fullIn, haul: haulLabel })}
               </p>
               {contents.length > 0 && (
                 <div className="flex flex-col gap-1 pt-1">

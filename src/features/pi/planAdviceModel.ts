@@ -74,6 +74,7 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
     const result = analyseColony({
       row,
       pins: snapshot.details.get(row.planetId)?.pins ?? [],
+      routes: snapshot.details.get(row.planetId)?.routes ?? [],
       books,
       pi,
       nowMs,

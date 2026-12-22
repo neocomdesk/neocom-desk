@@ -1,5 +1,7 @@
 import type { CharacterPlanet, CharacterPlanetDetail, PlanetPin } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
+import { forecastColony, forecastHoursToFull, type ColonyForecast } from '@/engine/pi/forecast';
+import { parseInstant } from '@/engine/esiInstant';
 import { colonyAttention } from '@/engine/pi/colonyStatus';
 import { fractionOfFirstDayRate, hasYieldBaseline } from '@/engine/pi/extraction';
 import { quickWinMinutes, type QuickWin } from '@/engine/pi/planAdvice';
@@ -190,6 +192,7 @@ export interface StorageFacts {
   stallHours: number;
   capacityM3: number | null;
   usedM3: number | null;
+  forecast: ColonyForecast | null;
 }
 
 export interface LoadFacts {
@@ -240,6 +243,7 @@ export interface RowInput {
   haulHours: number;
   advice: RowAdvice | null;
   dataAgeHours?: number | null;
+  detailFetchedAt?: Date;
   expectedIdle?: number | null;
 }
 
@@ -295,7 +299,20 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
   const idleFactories = idle
     ? idle.lines.reduce((sum, entry) => sum + entry.line.surplusPins, 0)
     : 0;
-  const hoursToFull = storage?.hoursToFull ?? null;
+  const forecast =
+    detail && pi
+      ? forecastColony({
+          pins,
+          routes: detail.routes,
+          pi,
+          snapshotMs: parseInstant(planet.last_update),
+          detailFetchedMs: input.detailFetchedAt?.getTime(),
+          nowMs,
+        })
+      : null;
+  const hoursToFull = forecast
+    ? forecastHoursToFull(forecast, nowMs)
+    : (storage?.hoursToFull ?? null);
   const fill = pi ? colonyStorageFill(pins, pi) : null;
 
   const { facts: extractor } = extractorFacts(pins, nowMs);
@@ -377,6 +394,7 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
       stallHours: fills && hoursToFull !== null ? haulHours - Math.max(0, hoursToFull) : 0,
       capacityM3: fill?.capacityM3 ?? null,
       usedM3: fill?.usedM3 ?? null,
+      forecast,
     },
     load: {
       cpu: built ? fraction(built.pinLoad.load.cpu, built.budget.cpu) : null,

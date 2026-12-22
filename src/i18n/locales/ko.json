@@ -11735,7 +11735,9 @@
         "extractors_other": "{{planet}}에 {{item}} 추출기 {{count}}개를 더 둘 공간이 있어요.",
         "factories_other": "{{planet}}에 {{item}}을(를) 만드는 공장 {{count}}개를 더 둘 공간이 있어요.",
         "factoriesFrom": "{{planets}}의 잉여분을 사용해요.",
-        "factoriesRemoveFirst": "먼저 놀고 있는 공장을 제거해서 공간을 만드세요."
+        "factoriesRemoveFirst": "먼저 놀고 있는 공장을 제거해서 공간을 만드세요.",
+        "storageForecast_other": "예측: {{planet}}의 런치패드가 {{hours}}시간 안에 가득 차요. {{count}}일마다 하는 수송보다 빨라요. 더 일찍 수송하거나 저장 장치를 추가하세요.",
+        "storageForecastNow_other": "예측: {{planet}}의 발사대가 가득 찼습니다. 지금 수거하거나 저장고를 추가하세요."
       },
       "rebuildTitle": "바꿀 것",
       "rebuildTitleThen": "그다음 더 벌고 싶다면: 재건",
@@ -12253,7 +12255,9 @@
       "idleWithHeads_other": "공장 {{count}}개에 입력이 없어요. 제거하고 추출기 헤드 {{heads}}개를 추가해 나머지를 공급하세요.",
       "storage": "수송 전에 런치패드가 {{in}} 후에 가득 차요. 지금 수송하거나 저장 장치를 추가하세요.",
       "roomExtractors_other": "추출기 {{count}}개 추가.",
-      "roomFactories_other": "{{product}}을(를) 만드는 공장 {{count}}개 추가."
+      "roomFactories_other": "{{product}}을(를) 만드는 공장 {{count}}개 추가.",
+      "storageForecast": "예측: 수거 전인 {{in}} 후에 발사대가 가득 찹니다. 지금 수거하거나 저장고를 추가하세요.",
+      "storageForecastNow": "예측: 발사대가 가득 찼습니다. 지금 수거하거나 저장고를 추가하세요."
     },
     "fixVerb": {
       "restart": "재시작",
@@ -12322,6 +12326,26 @@
         "body": "유휴 공장과 커맨드 센터의 남은 공간을 확인해요.",
         "term": "커맨드 센터"
       }
+    },
+    "forecast": {
+      "intro": "{{age}} 전 식민지를 마지막으로 연 상태를 기준으로 한 예측입니다. 그 후 아무것도 옮기지 않았을 때만 맞습니다.",
+      "quietUntilStop": "추출기가 멈출 때까지({{left}}) 가득 차거나 원료가 떨어지지 않습니다.",
+      "quietStopped": "추출기가 멈출 때까지 가득 차거나 원료가 떨어지지 않았습니다.",
+      "quiet": "앞으로 14일 동안 가득 차거나 원료가 떨어지지 않습니다.",
+      "fullIn": "{{left}} 후 가득 참",
+      "fullNow": "가득 찼음",
+      "dryIn": "{{left}} 후 원료 소진",
+      "dryNow": "소진됐음",
+      "outOf": "{{input}} 부족",
+      "fedUntilStop": "추출기가 멈출 때까지 공급됨",
+      "fed": "앞으로 14일간 공급됨",
+      "rowNote": "예측, {{age}} 전에 열람",
+      "noFill": "정지 전에는 안 참",
+      "help": "식민지를 마지막으로 연 상태를 기준으로 발사대나 저장고가 가득 차는 시점을 예측하고 {{hours}}시간 수거 주기와 비교합니다. 그 후 아무것도 옮기지 않았을 때만 맞습니다.",
+      "factories_one": "공장 {{count}}개: {{product}}",
+      "factories_other": "공장 {{count}}개: {{product}}",
+      "storage": "저장고",
+      "noFillIdle": "14일간 안 참"
     }
   },
   "piShared": {
