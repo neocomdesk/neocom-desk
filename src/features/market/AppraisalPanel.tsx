@@ -38,6 +38,8 @@ import { QuantityColumnModal } from './QuantityColumnModal';
 import { quantityColumnChoices } from '@/engine/market/appraisalPaste';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { AppraisalResultActions } from './AppraisalResultActions';
+import { unmatchedTally } from '@/engine/market/appraisalMatch';
+import { reviewPasteLine, sameList } from './reviewPasteLine';
 import { AppraisalSummary } from './AppraisalSummary';
 import { LivePriceBar, LivePriceStatus } from './LivePriceStatus';
 import { useAppraisalColumns } from './useAppraisalColumns';
@@ -123,6 +125,11 @@ export function AppraisalPanel({
     focusListOnOpen.current = false;
     document.getElementById('market-appraisal-text')?.focus();
   }, [editingList]);
+  const [reviewTick, setReviewTick] = useState(0);
+  const reviewLine = useRef<number | null>(null);
+  useEffect(() => {
+    if (reviewTick > 0) reviewPasteLine('market-appraisal-text', reviewLine.current);
+  }, [reviewTick]);
   const hubName = hub.systemName;
 
   const [openedAt] = useState(Date.now);
@@ -245,6 +252,13 @@ export function AppraisalPanel({
   const totals = result?.appraisal.totals;
   const unmatched = result?.unmatched ?? [];
   const abyssalLines = result?.abyssal ?? [];
+  const tally = unmatchedTally(unmatched);
+  const draftChanged = result?.pasteText !== undefined && !sameList(text, result.pasteText);
+  function reviewUnmatched() {
+    reviewLine.current = draftChanged ? null : (tally?.firstLine ?? null);
+    setEditingList(true);
+    setReviewTick((n) => n + 1);
+  }
   const accountingLevel = result?.accountingLevel ?? null;
   const brokerRelationsLevel = result?.brokerRelationsLevel ?? null;
   const net = useMemo(() => {
@@ -280,12 +294,17 @@ export function AppraisalPanel({
     setQuantityOfferedFor(controller.submitted);
     setQuantityOpen(true);
   }
-  const unmatchedLinesNote = unmatched.length > 0 && (
+  const unmatchedLinesNote = tally !== null && (
     <PastedLinesNote
       heading={
         <>
           <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-          {t('market.appraisal.unmatched', { count: unmatched.length })}
+          {t(
+            tally.firstLine === null
+              ? 'market.appraisal.unmatchedEntries'
+              : 'market.appraisal.unmatched',
+            { count: tally.count }
+          )}
         </>
       }
       headingClassName="flex items-center gap-1.5 text-warning"
@@ -389,6 +408,9 @@ export function AppraisalPanel({
             compare={compare}
             compareExpanded={compareExpanded}
             loading={loading}
+            tally={tally}
+            draftChanged={draftChanged}
+            onReview={reviewUnmatched}
             net={net}
             itemCount={rows.length}
             showRefine={hasRefine && visibleColumns.includes('refineTotal')}

@@ -26,10 +26,12 @@ export function PastedLinesNote({
       <ul className="pt-1">
         {entries.map((entry) => (
           <li key={entry.name} className="font-mono text-[0.6875rem] text-text-dim">
-            {t('market.appraisal.unmatchedLine', {
-              lines: entry.lines.join(', '),
-              name: entry.name,
-            })}
+            {entry.lines.length === 0
+              ? entry.name
+              : t('market.appraisal.unmatchedLine', {
+                  lines: entry.lines.join(', '),
+                  name: entry.name,
+                })}
           </li>
         ))}
       </ul>

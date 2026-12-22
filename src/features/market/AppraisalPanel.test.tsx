@@ -941,7 +941,7 @@ describe('AppraisalPanel', () => {
         result: outcome({ unmatched: [{ name: 'Nanite Repair Past', lines: [3, 7] }] }),
       }),
     });
-    expect(screen.getByText('1 line not matched')).toBeInTheDocument();
+    expect(screen.getByText('2 lines not matched')).toBeInTheDocument();
     expect(screen.getByText('line 3, 7 · Nanite Repair Past')).toBeInTheDocument();
   });
 
@@ -1986,5 +1986,53 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
     expect(within(list).getAllByText('Prices unavailable right now')).toHaveLength(
       COMPARED_HUBS.length
     );
+  });
+});
+
+describe('AppraisalPanel — partial totals', () => {
+  const text = 'Tritanium 125000\r\n\r\nDamage Control II 3\r\nNotARealItem 10\r\nNotARealItem 1';
+  const partial = (overrides: Partial<AppraisalController> = {}) =>
+    controller({
+      text,
+      result: outcome({ pasteText: text, unmatched: [{ name: 'NotARealItem', lines: [4, 5] }] }),
+      ...overrides,
+    });
+  const box = () => screen.getByLabelText(/Items from inventory/) as HTMLTextAreaElement;
+
+  it('counts source lines and opens the folded editor on the first one', async () => {
+    stubNoViewportMatch();
+    renderPanel({ controller: partial() });
+    expect(screen.getByText('Partial total · 2 unmatched lines')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(box()).toHaveFocus();
+    expect(box().value.slice(box().selectionStart, box().selectionEnd)).toBe('NotARealItem 10');
+  });
+
+  it('reviews again when the editor is already open', async () => {
+    renderPanel({ controller: partial() });
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    box().setSelectionRange(0, 0);
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(box().selectionEnd).toBeGreaterThan(box().selectionStart);
+  });
+
+  it('calls the figures previous on a changed draft and selects nothing stale', async () => {
+    renderPanel({ controller: partial({ text: `Pyerite 1\n${text}` }) });
+    expect(screen.getByText(/^Previous results/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Review' }));
+    expect(box()).toHaveFocus();
+    expect(box().selectionStart).toBe(box().selectionEnd);
+  });
+
+  it('says entries when there are no source lines', () => {
+    renderPanel({
+      controller: partial({ result: outcome({ unmatched: [{ name: 'Nope', lines: [] }] }) }),
+    });
+    expect(screen.getByText('Partial total · 1 unmatched entry')).toBeInTheDocument();
+  });
+
+  it('shows no partial warning when everything matched', () => {
+    renderPanel({ controller: partial({ result: outcome({ pasteText: text }) }) });
+    expect(screen.queryByRole('button', { name: 'Review' })).not.toBeInTheDocument();
   });
 });
