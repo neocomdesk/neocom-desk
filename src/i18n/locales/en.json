@@ -11847,7 +11847,11 @@
       "makes": "Makes ~<isk/>/day",
       "notInPlan": "not in your plan",
       "notInPlanLabel": "Why these figures are separate",
-      "notInPlanTooltip": "A cautious estimate, because this character's skills are not known. For reference only: not counted in Plan's totals or Today's check."
+      "notInPlanTooltip": "A cautious estimate that leaves out this character's skills. For reference only: not counted in Plan's totals or Today's check.",
+      "planetsOf_one": "{{used}} of {{count}} planet",
+      "planetsOf_other": "{{used}} of {{count}} planets",
+      "planetsUsed_one": "{{count}} planet",
+      "planetsUsed_other": "{{count}} planets"
     }
   },
   "piMap": {
