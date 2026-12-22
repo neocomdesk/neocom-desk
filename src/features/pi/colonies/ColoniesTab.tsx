@@ -91,10 +91,10 @@ function CharacterGroupHeader({
       data-character-group-header
       className={cx(
         eyebrowClassName,
-        'flex items-center justify-between gap-x-2 gap-y-1 border-b max-md:flex-wrap border-line bg-panel-2 px-3 py-1.5'
+        'flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line bg-panel-2 px-3 py-1.5'
       )}
     >
-      <div className="flex min-w-0 items-baseline gap-x-2 gap-y-0.5 max-md:flex-wrap">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span className="max-w-full truncate">{name}</span>
         {summary && (
           <span className="shrink-0 font-normal tracking-normal normal-case">{summary}</span>
@@ -115,7 +115,12 @@ function CharacterGroupHeader({
         )}
       </div>
       {(planetUse || fetchedAt || onSwitch) && (
-        <div className="flex max-w-full min-w-0 items-center gap-3 max-md:flex-wrap md:shrink-0">
+        <div
+          className={cx(
+            'flex max-w-full min-w-0 items-center gap-3 max-md:flex-wrap md:ml-auto',
+            onSwitch && 'max-md:w-full max-md:flex-row-reverse max-md:justify-between'
+          )}
+        >
           {planetUse && <PlanetUseText {...planetUse} />}
           {fetchedAt && (
             <DataAgeBadge
@@ -280,7 +285,8 @@ export function ColoniesTab({
     nowMs,
     planets,
     ownPlanetUse,
-    altPlanetCaps,
+    emptyAlts,
+    unknownEmptyAlts,
     ownRows,
     altGroups,
     includeAlts,
@@ -320,9 +326,6 @@ export function ColoniesTab({
     ownRows: visibleOwnRows,
     altGroups: visibleAltGroups,
   } = statusFilterView(ownRows, showAltColonies ? altGroups : [], statusFilter);
-
-  const emptyAlts = roster.noColonies.filter((c) => altPlanetCaps.has(c.characterId));
-  const unknownEmptyAlts = roster.noColonies.filter((c) => !altPlanetCaps.has(c.characterId));
 
   const characterNameOf = (id: number) =>
     id === characterId
@@ -567,7 +570,7 @@ export function ColoniesTab({
                 <CharacterGroupHeader
                   key={character.characterId}
                   name={character.name}
-                  planetUse={{ used: 0, allowed: altPlanetCaps.get(character.characterId) ?? null }}
+                  planetUse={character.planetUse}
                   fetchedAt={character.fetchedAt}
                   onSwitch={() => switchCharacter(character.characterId)}
                 />

@@ -141,11 +141,9 @@ export async function loadPiSnapshot(
   ]);
   const activeCharacterName = activeCharacterRecord?.name ?? null;
 
-  const altPlanetCaps = await readCachedPlanetCaps(
-    [...new Set([...roster.colonies, ...roster.noColonies].map((entry) => entry.characterId))],
-    active.loadedAt
-  );
-
+  const altIds = [
+    ...new Set([...roster.colonies, ...roster.noColonies].map((entry) => entry.characterId)),
+  ];
   const rosterPins = roster.colonies.flatMap((colony) => colony.detail?.pins ?? []);
   const rosterPinTypeIds = [...new Set(rosterPins.map((pin) => pin.type_id))];
   const rosterProductTypeIds = [
@@ -160,13 +158,19 @@ export async function loadPiSnapshot(
   ];
   const rosterPlanetIds = roster.colonies.map((colony) => colony.planet.planet_id);
 
-  const [rosterPinTypeNames, rosterProductNames, rosterSchematicNames, rosterPlanetNames] =
-    await Promise.all([
-      readCachedTypeNames(rosterPinTypeIds),
-      readCachedTypeNames(rosterProductTypeIds),
-      readCachedSchematicNames(rosterSchematicIds),
-      readCachedPlanetNames(rosterPlanetIds),
-    ]);
+  const [
+    altPlanetCaps,
+    rosterPinTypeNames,
+    rosterProductNames,
+    rosterSchematicNames,
+    rosterPlanetNames,
+  ] = await Promise.all([
+    readCachedPlanetCaps(altIds, active.loadedAt),
+    readCachedTypeNames(rosterPinTypeIds),
+    readCachedTypeNames(rosterProductTypeIds),
+    readCachedSchematicNames(rosterSchematicIds),
+    readCachedPlanetNames(rosterPlanetIds),
+  ]);
 
   return {
     ...active,

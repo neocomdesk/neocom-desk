@@ -1434,6 +1434,23 @@ describe('PlanetaryIndustry', () => {
     expect(within(coloniesPanel()).queryByText('Idle Alt')).not.toBeInTheDocument();
   });
 
+  it("shows the active Character's free planets above its empty list when alts are shown", async () => {
+    server.use(http.get(`${ESI}/characters/${CHAR_ID}/planets`, () => HttpResponse.json([])));
+    await addAlt(92, 'Alt Two', [PLANETS_SCOPE]);
+    await db.esiCache.put({
+      characterId: 92,
+      key: 'planets',
+      value: [{ ...planetsPayload[0], owner_id: 92 }],
+      fetchedAt: Date.now(),
+    });
+
+    await renderIndustryRoutes();
+    const user = userEvent.setup({ delay: null });
+    await user.click(await screen.findByRole('button', { name: /show \d+ alt/i }));
+
+    expect(await within(coloniesPanel()).findByText('0 of 1 planet')).toHaveClass('text-warning');
+  });
+
   it('switches to an alt straight from the not-loaded list, staying on the page', async () => {
     await addAlt(92, 'Unread Alt', [PLANETS_SCOPE]);
     await addAlt(94, 'Other Unread', [PLANETS_SCOPE]);

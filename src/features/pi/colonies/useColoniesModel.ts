@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadTypeNames } from '@/features/character/typeNames';
-import { NO_NAMES } from '@/lib/emptyCollections';
+import { NO_NAMES, NO_NUMBERS } from '@/lib/emptyCollections';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useExpiringWindowMs } from '../expiringWindow';
 import { cadenceHours, useCadence } from '../cadencePref';
 import { loadPlanetName } from '../names';
-import { planetSlots } from '../planetSlotsModel';
+import { loadInterplanetaryConsolidation, planetSlots } from '../planetSlots';
 import { useShowAltColonies } from '../showAltColoniesPref';
 import { setIdleExpected, useIdleExpected } from './idleExpectedPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
@@ -29,8 +30,6 @@ export interface PlanetUse {
   allowed: number | null;
 }
 
-const NO_PLANET_CAPS: ReadonlyMap<number, number> = new Map();
-
 export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const { t } = useTranslation();
   const expiringWindowMs = useExpiringWindowMs();
@@ -48,7 +47,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const cachedProductNames = data?.productNames ?? NO_NAMES;
   const schematicNames = data?.schematicNames ?? NO_NAMES;
   const roster = data?.roster ?? EMPTY_ROSTER;
-  const altPlanetCaps = data?.altPlanetCaps ?? NO_PLANET_CAPS;
+  const altPlanetCaps = data?.altPlanetCaps ?? NO_NUMBERS;
   const pi = data?.pi ?? null;
   const activeCharacterName =
     data?.activeCharacterName ?? t('pi.characterLabel', { id: characterId });
@@ -122,7 +121,13 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const nowMs = planAdvice.snapshot?.nowMs ?? data?.loadedAt ?? 0;
 
   const planets = useMemo(() => planetsResult?.data ?? [], [planetsResult]);
-  const consolidation = planAdvice.skills?.interplanetaryConsolidation ?? null;
+  const loadedAt = data?.loadedAt ?? 0;
+  const loadConsolidation = useCallback(
+    () => loadInterplanetaryConsolidation(characterId, loadedAt),
+    [characterId, loadedAt]
+  );
+  const consolidation =
+    useKeyedLoad(data ? `${characterId}:${loadedAt}` : null, loadConsolidation).data ?? null;
   const ownPlanetUse: PlanetUse | null = planetsResult && {
     used: planets.length,
     allowed: consolidation === null ? null : planetSlots(consolidation).slots,
@@ -277,6 +282,12 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     for (const row of rows) if (row.idleMark === 'stale') setIdleExpected(row.key, null);
   }, [ownRows, altGroups]);
 
+  const emptyAlts = roster.noColonies.flatMap((character) => {
+    const allowed = altPlanetCaps.get(character.characterId);
+    return allowed === undefined ? [] : [{ ...character, planetUse: { used: 0, allowed } }];
+  });
+  const unknownEmptyAlts = roster.noColonies.filter((c) => !altPlanetCaps.has(c.characterId));
+
   const includeAlts = showAltColonies && altGroups.length > 0;
   const todayRows = useMemo(
     () => [
@@ -314,7 +325,8 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     nowMs,
     planets,
     ownPlanetUse,
-    altPlanetCaps,
+    emptyAlts,
+    unknownEmptyAlts,
     ownRows,
     altGroups,
     includeAlts,

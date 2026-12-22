@@ -8,7 +8,6 @@ export interface ColoniesAdviceState {
   snapshot: GoalPlannerSnapshot | null;
   advice: PlanAdvice | null;
   input: PlanAdviceInput | null;
-  skills: PlanAdviceInput['skills'] | null;
   failed: boolean;
   pricesFailed: boolean;
 }
@@ -27,7 +26,6 @@ export function useColoniesAdvice(
     snapshot,
     advice,
     input: inputs.status === 'ready' ? inputs.input : null,
-    skills: inputs.status === 'loading' ? null : (inputs.input?.skills ?? null),
     failed,
     pricesFailed: inputs.status === 'prices-failed',
   };
