@@ -592,19 +592,6 @@
      its own (desktop-oriented) size prop, and centred on the title line
      (card padding + half a title line, minus half the button) so the first
      row reads as one row rather than a title beside a 36px block. */
-  .dt-stacked:not(.dt-stack-dense)
-    tr:has(> td.dt-corner:not(.dt-corner-start)):has(> td.dt-actions)
-    td.dt-corner {
-    top: 0.25rem;
-    right: 3.25rem;
-  }
-
-  .dt-stacked:not(.dt-stack-dense)
-    tr:has(> td.dt-corner:not(.dt-corner-start)):has(> td.dt-actions)
-    td.dt-primary {
-    padding-right: 5.75rem;
-  }
-
   .dt-stacked:not(.dt-stack-dense) td.dt-actions {
     position: absolute;
     top: 0;

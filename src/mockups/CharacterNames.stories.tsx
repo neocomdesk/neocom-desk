@@ -48,7 +48,9 @@ const meta = {
             id: 'name',
             header: 'Name',
             primary: true,
-            render: (row) => <span className="font-medium wrap-anywhere">{row.name}</span>,
+            render: (row) => (
+              <span className="font-medium whitespace-normal wrap-break-word">{row.name}</span>
+            ),
           },
           { id: 'sp', header: 'SP', align: 'right', render: () => '5.2M' },
           { id: 'wallet', header: 'Wallet', align: 'right', render: () => '1.2B ISK' },

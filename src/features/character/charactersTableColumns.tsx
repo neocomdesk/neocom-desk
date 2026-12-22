@@ -164,10 +164,12 @@ export function buildColumns(
             loading="lazy"
             alt={t('characters.portraitAlt', { name: row.character.name })}
           />
-          <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
-            {row.character.name}
+          <span className="flex min-w-0 flex-wrap items-center gap-x-2">
+            <span className="min-w-0 font-medium whitespace-normal wrap-break-word">
+              {row.character.name}
+            </span>
+            <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
           </span>
-          <NeedsLoginAction characterId={row.character.characterId} name={row.character.name} />
         </span>
       ),
     },
@@ -482,7 +484,6 @@ export function buildColumns(
       id: 'starred',
       header: t('characters.column.starred'),
       align: 'right',
-      cardCorner: true,
       sortValue: (row) => Number(row.starred),
       render: (row) => (
         <IconButton
