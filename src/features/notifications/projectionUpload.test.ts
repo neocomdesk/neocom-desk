@@ -62,6 +62,7 @@ describe('uploadProjectionRows', () => {
         serverEventsByCharacter: new Map(),
         quietHours: null,
         routeRules: null,
+        digest: null,
       }
     );
   });
