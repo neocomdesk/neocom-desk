@@ -42,22 +42,22 @@
   "visitor": {
     "pageNeedsLogin": "Melden Sie sich an, um Ihre eigenen Daten auf dieser Seite zu sehen.",
     "pitch": {
-      "overview": "Melden Sie sich an, um Skilltraining, Skillpunkte und Wallet an einem Ort zu sehen.",
+      "overview": "Melden Sie sich an, um Skilltraining, Wallet und Mail an einem Ort zu sehen.",
       "skills": "Melden Sie sich an, um Ihre trainierten Skills, Ihre Skill-Warteschlange und Ihre Skillpläne zu sehen.",
       "characters": "Melden Sie sich an, um Training, Skillpunkte und Wallet jedes Charakters nebeneinander zu sehen.",
       "assets": "Melden Sie sich an, um Ihre Gegenstände und Schiffe, deren Standort und Wert zu sehen.",
       "mail": "Melden Sie sich an, um Ihre EVE-Mail von Spielern, Ihrer Corporation und Ihrer Allianz zu lesen.",
       "calendar": "Melden Sie sich an, um Kalendertermine, Skill-Warteschlange und Industrieaufträge nach Datum zu sehen.",
       "clones": "Melden Sie sich an, um Ihre Sprungklone, deren Implantate und Ihren Sprung-Cooldown zu sehen.",
-      "contacts": "Melden Sie sich an, um Ihre Kontakte, deren Ansehen und Ihr NPC-Ansehen zu sehen.",
-      "mining": "Melden Sie sich an, um Ihre Bergbau-Erträge zu sehen und die fällige Steuer zu berechnen.",
-      "wallet": "Melden Sie sich an, um Ihren Kontostand, Ihr Journal und Ihr Gesamtvermögen zu sehen.",
+      "contacts": "Melden Sie sich an, um Ihre Kontakte, das von Ihnen vergebene Ansehen und Ihr NPC-Ansehen zu sehen.",
+      "mining": "Melden Sie sich an, um Ihre Bergbau-Erträge zu sehen und eine fällige Mondsteuer zu berechnen.",
+      "wallet": "Melden Sie sich an, um Ihren Kontostand, Ihr Journal und Ihr Nettovermögen zu sehen.",
       "employment": "Melden Sie sich an, um zu sehen, in welchen Corporations Sie waren und wie lange.",
       "alerts": "Melden Sie sich an, um bei endender Skill-Warteschlange, gestopptem Training und neuer Mail gewarnt zu werden.",
       "communities": "Melden Sie sich an, um Blaupausen, Fittings und Skillpläne mit Ihren Mitspielern zu teilen.",
-      "fleets": "Melden Sie sich an, um Flotteneinsätze zu leiten, Teilnehmer zu sehen und Auszahlungen aufzuteilen.",
+      "fleets": "Melden Sie sich an, um Flotteneinsätze zu leiten, als Flottenchef die Teilnehmer zu erfassen und Auszahlungen aufzuteilen.",
       "srp": "Melden Sie sich an, um Schiffsverluste einzureichen und jeden Antrag zu verfolgen, falls Ihre Corporation SRP hier nutzt.",
-      "corporation": "Melden Sie sich an, um Mitglieder, Wallet, Assets und Strukturen Ihrer Corporation zu sehen, soweit Ihre Rollen im Spiel es erlauben.",
+      "corporation": "Melden Sie sich an, um Mitglieder, Wallet, Assets und Strukturen Ihrer Spieler-Corporation zu sehen, soweit Ihre Rollen im Spiel es erlauben.",
       "vetting": "Melden Sie sich an, um eine von einem Offizier angefragte Prüfung zu sehen und dafür Ihre Charaktere zu teilen."
     }
   },
