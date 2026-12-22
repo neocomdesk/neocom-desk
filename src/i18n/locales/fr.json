@@ -3986,7 +3986,7 @@
       "profitNotReal": "Le profit n'est pas réel tant que le lieu de fabrication n'est pas corrigé"
     },
     "reactionLocationNotSet": "Aucun lieu de réaction défini",
-    "detectedFromOre": "{{quantity}} de plus en retraitant votre minerai",
+    "detectedFromOre": "+{{quantity}} via minerai",
     "countOwnedOre": "Compter le minerai à retraiter",
     "countOwnedOreHint": "Les lignes de minéraux ajoutent ce que donnerait le retraitement de votre propre minerai, comme dans Obtenir les minéraux. Utiliser les actifs les remplit ensuite.",
     "ownedStockScopeLabel": "Source des matériaux possédés",
@@ -5541,7 +5541,7 @@
     "groupBuildHereApplied_many": "{{count}} plans modifiés.",
     "groupBuildHereApplied_one": "{{count}} plan modifié.",
     "groupBuildHereApplied_other": "{{count}} plans modifiés.",
-    "groupUsedByColumn": "Utilisé par",
+    "groupUsedByColumn": "Usages",
     "groupCostColumn": "Coût",
     "groupFilterAll": "Tous",
     "groupFilterShort": "Manquants",
@@ -5558,7 +5558,7 @@
     "groupViews": {
       "sections": "Courses",
       "tree": "Par produit",
-      "run": "Ordre d'exécution"
+      "run": "Ordre"
     },
     "groupBeforeOwned": "Avant le stock possédé",
     "groupStage": "Étape {{stage}} · {{time}}",
@@ -16655,12 +16655,12 @@
       "minusOwnedEverywhere": "n'importe où",
       "ownedSystems": {
         "label": "Systèmes pour le stock possédé",
-        "search": "Rechercher des systèmes ou régions",
+        "search": "Système ou région",
         "noResults": "Aucun système correspondant",
         "noAssets": "Aucun actif trouvé",
         "short": "Systèmes",
-        "selectAll": "Tout sélectionner",
-        "selectNone": "Ne rien sélectionner",
+        "selectAll": "Tous",
+        "selectNone": "Aucun",
         "unknown": "Lieu inconnu",
         "none": "aucun système",
         "count_many": "{{count}} systèmes",
@@ -18976,7 +18976,7 @@
       "unavailable": "Discord n'est pas disponible dans cette version de Neocom Desk.",
       "loadFailed": "Impossible de charger la connexion Discord",
       "connect": {
-        "title": "Connecter un serveur Discord",
+        "title": "Connecter Discord",
         "body": "Publiez les alertes des officiers, les nouvelles des structures et des pops de lune, les ops de flotte et les pertes sur le serveur Discord de votre corporation, et donnez leurs rôles aux pilotes lorsqu'ils lient leur personnage EVE.",
         "needs": "Il vous faut le rôle Directeur ici et la permission Gérer le serveur sur ce serveur Discord.",
         "start": "Commencer",

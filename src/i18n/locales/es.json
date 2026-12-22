@@ -4463,7 +4463,7 @@
     "compareSelectFor": "Seleccionar {{name}} para comparar",
     "compareTitle": "Comparar planes de fabricación",
     "compareBuyCost": "Coste de compra",
-    "compareSavesVsBuying": "Ahorro vs. comprar",
+    "compareSavesVsBuying": "Ahorro",
     "compareSavesVsBuyingHint": "Coste de compra menos coste total. Positivo significa que fabricar es más barato. Sin impuesto de ventas ni comisión de corretaje, porque no se vende nada.",
     "compareBelowBuyPrice": "{{percent}} por debajo del precio de compra",
     "compareAboveBuyPrice": "{{percent}} por encima del precio de compra",
@@ -5541,7 +5541,7 @@
     "groupBuildHereApplied_many": "{{count}} planes cambiados.",
     "groupBuildHereApplied_one": "{{count}} plan cambiado.",
     "groupBuildHereApplied_other": "{{count}} planes cambiados.",
-    "groupUsedByColumn": "Usado por",
+    "groupUsedByColumn": "Usos",
     "groupCostColumn": "Coste",
     "groupFilterAll": "Todos",
     "groupFilterShort": "Faltan",
@@ -5558,7 +5558,7 @@
     "groupViews": {
       "sections": "Compras",
       "tree": "Por producto",
-      "run": "Orden de ejecución"
+      "run": "Orden"
     },
     "groupBeforeOwned": "Sin descontar existencias",
     "groupStage": "Etapa {{stage}} · {{time}}",
@@ -16655,12 +16655,12 @@
       "minusOwnedEverywhere": "cualquier ubicación",
       "ownedSystems": {
         "label": "Sistemas de tus existencias",
-        "search": "Buscar sistemas o regiones",
+        "search": "Sistema o región",
         "noResults": "Ningún sistema coincide",
         "noAssets": "No se encontraron activos",
         "short": "Sistemas",
-        "selectAll": "Seleccionar todo",
-        "selectNone": "No seleccionar nada",
+        "selectAll": "Todos",
+        "selectNone": "Ninguno",
         "unknown": "Ubicación desconocida",
         "none": "ningún sistema",
         "count_many": "{{count}} sistemas",
@@ -18976,7 +18976,7 @@
       "unavailable": "Discord no está disponible en esta compilación de Neocom Desk.",
       "loadFailed": "No se pudo cargar la conexión con Discord",
       "connect": {
-        "title": "Conectar un servidor de Discord",
+        "title": "Conectar Discord",
         "body": "Publica alertas de oficiales, noticias de estructuras y explosiones lunares, operaciones de flota y pérdidas en el servidor de Discord de tu corporación, y da roles a los pilotos cuando vinculen su personaje de EVE.",
         "needs": "Necesitas el rol de director aquí y el permiso «Gestionar servidor» en ese servidor de Discord.",
         "start": "Empezar a conectar",

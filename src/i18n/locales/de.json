@@ -3837,7 +3837,7 @@
       "profitNotReal": "Der Gewinn ist nicht real, bis der Bauort korrigiert ist"
     },
     "reactionLocationNotSet": "Kein Reaktionsort festgelegt",
-    "detectedFromOre": "{{quantity}} mehr durch Wiederaufbereiten Ihres Erzes",
+    "detectedFromOre": "+{{quantity}} aus Ihrem Erz",
     "countOwnedOre": "Erz mitzählen, das ich wiederaufbereiten würde",
     "countOwnedOreHint": "Mineralzeilen rechnen hinzu, was Ihr eigenes Erz bei der Wiederaufbereitung ergäbe, wie in „Die Mineralien beschaffen“. „Assets verwenden“ füllt sie dann.",
     "ownedStockScopeLabel": "Quelle eigener Materialien",
@@ -5248,7 +5248,7 @@
       }
     },
     "autoBuildPickStrategy": "Wählen Sie zuerst eine Bau-Strategie.",
-    "groupAsPickedShort": "Aktuelle Wahl",
+    "groupAsPickedShort": "Gewählt",
     "groupMixTitle": "Günstigster Mix",
     "groupMixPicks": "{{buy}} kaufen · {{build}} bauen",
     "groupMixBuyAll": "Alles kaufen",
@@ -5300,8 +5300,8 @@
     "groupBlueprintInvent": "Erfinden · <amount/>",
     "groupBlueprintNoSource": "Keine Quelle",
     "groupBlueprintOwned": "Im Besitz",
-    "groupBreakdown": "Aufschlüsselung",
-    "groupCopyList": "Liste kopieren",
+    "groupBreakdown": "Details",
+    "groupCopyList": "Kopieren",
     "groupLossRow": "{{name}} × {{runs}}",
     "groupCostBought": "Gekaufte Produkte",
     "groupCostPartJobs": "Teile-Jobs, abzgl. Überschuss",
@@ -5312,7 +5312,7 @@
     "groupUpdating": "Wird aktualisiert …",
     "groupBuildHereApplied_one": "{{count}} Plan geändert.",
     "groupBuildHereApplied_other": "{{count}} Pläne geändert.",
-    "groupUsedByColumn": "Verwendet von",
+    "groupUsedByColumn": "Für",
     "groupCostColumn": "Kosten",
     "groupFilterAll": "Alle",
     "groupFilterShort": "Fehlt",
@@ -5329,7 +5329,7 @@
     "groupViews": {
       "sections": "Einkauf",
       "tree": "Nach Produkt",
-      "run": "Ausführungsreihenfolge"
+      "run": "Ablauf"
     },
     "groupBeforeOwned": "Vor Abzug des Bestands",
     "groupStage": "Stufe {{stage}} · {{time}}",
@@ -15809,12 +15809,12 @@
       "minusOwnedEverywhere": "jeder Standort",
       "ownedSystems": {
         "label": "Systeme für vorhandenen Bestand",
-        "search": "Systeme oder Regionen suchen",
+        "search": "System oder Region",
         "noResults": "Keine passenden Systeme",
         "noAssets": "Keine Assets gefunden",
         "short": "Systeme",
-        "selectAll": "Alle auswählen",
-        "selectNone": "Keine auswählen",
+        "selectAll": "Alle",
+        "selectNone": "Keine",
         "unknown": "Unbekannter Ort",
         "none": "keine Systeme",
         "count_one": "{{count}} System",

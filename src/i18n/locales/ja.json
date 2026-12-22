@@ -14963,7 +14963,7 @@
       "minusOwnedEverywhere": "すべての場所",
       "ownedSystems": {
         "label": "所有在庫の対象星系",
-        "search": "星系またはリージョンを検索",
+        "search": "星系・リージョン",
         "noResults": "該当する星系がありません",
         "noAssets": "アセットが見つかりません",
         "short": "星系",
@@ -25143,7 +25143,7 @@
       "unavailable": "Discordの紐付けを読み込めませんでした。",
       "empty": "このキャラクターに紐付けられたDiscordサーバーはありません。紐付けるには、コーポレーションのDiscordでLink your characterを押してください。",
       "role": {
-        "corpMember": "コーポレーションメンバー",
+        "corpMember": "メンバー",
         "guestMiner": "ゲストマイナー",
         "public": "一般"
       },
