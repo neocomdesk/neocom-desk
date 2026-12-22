@@ -3724,7 +3724,7 @@
     "addPlanResults_zero": "Keine Blaupausen gefunden",
     "addPlanResults_one": "{{count}} Blaupause gefunden",
     "addPlanResults_other": "{{count}} Blaupausen gefunden",
-    "searchPlaceholder": "Suchen und hinzufügen…",
+    "searchPlaceholder": "Suchen, hinzufügen…",
     "blueprintMissing": "Die Blaupause dieses Plans existiert in den Spieldaten nicht mehr.",
     "computeError": "Dieser Plan konnte nicht berechnet werden: {{message}}",
     "refresh": "Aktualisieren",
