@@ -305,9 +305,9 @@ describe('listNavDestinations', () => {
       '/corp/srp/detected',
       '/corp/srp/settings',
     ]);
-    expect(tabs(false, true)).toEqual([]);
-    expect(tabs(true, false)).toEqual(['/corp/srp/detected', '/corp/srp/settings']);
-    expect(tabs(true, true, false)).toEqual([]);
+    expect(tabs(false, true)).toEqual(['/corp/srp/detected', '/corp/srp/settings']);
+    expect(tabs(true, false)).toEqual([]);
+    expect(tabs(true, true, false)).toEqual(['/corp/srp/queue', '/corp/srp/detected']);
   });
 
   it('lists SRP Settings for a Director whose grant lacks the role-audit scope', () => {
