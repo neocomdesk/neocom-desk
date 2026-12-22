@@ -26,6 +26,7 @@ import { ProductionRunsPanel } from './ProductionRunsPanel';
 import type { MaterialsTableHandle } from './MaterialsTable';
 import { productionLogDefaults } from './productionLogDefaults';
 import { planBreakEvenRuns } from './planBreakEven';
+import { reactionCostsUnknown } from './reactionCostsUnknown';
 import { planBreakdownContext } from './planBreakdownContext';
 import { planVerdictOf } from './planPricing';
 import { priceVsMedianFor, usePriceVsMedian } from './usePriceVsMedian';
@@ -145,6 +146,7 @@ export function BuildPlanDetail({
   const {
     snapshot,
     hubSellPrice,
+    reactionIndexUnknown,
     costIndexMissing,
     fetchedAt,
     pricesLoading,
@@ -404,6 +406,12 @@ export function BuildPlanDetail({
             costsIncomplete:
               !pricesReady ||
               pricesLoading ||
+              reactionCostsUnknown({
+                materials: result?.materials ?? [],
+                methodFor,
+                hasReactionFacility: plan.reactionFacility !== undefined,
+                reactionIndexUnknown,
+              }) ||
               (costIndexMissing && plan.costIndexOverridePct === undefined) ||
               (profitBasis === 'sellValue' && (ownedForSale?.unpriced.length ?? 0) > 0),
           }}

@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { TRADE_HUBS } from '@/market/hubs';
 import { usePlanMarketSnapshots } from './usePlanMarketSnapshots';
 
-const esi = { hubPrices: { 587: 420_000 }, systemCostIndex: 0.02, adjustedPrices: {} };
+const esi = {
+  hubPrices: { 587: 378_000 },
+  hubSellMin: { 587: 420_000 },
+  systemCostIndex: 0.02,
+  adjustedPrices: {},
+};
 
 vi.mock('./useMarketSnapshot', () => ({
   useMarketSnapshot: () => ({ snapshot: esi, fetchedAt: undefined, loading: false }),
