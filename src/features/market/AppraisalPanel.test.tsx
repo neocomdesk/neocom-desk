@@ -24,6 +24,7 @@ import { fakeItemActions, FakeItemActions } from './__fixtures__/itemActions';
 import type { AppraisalController } from './useAppraisal';
 import type { AppraisalOutcome, HubComparisonRow } from './appraisalData';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 
 vi.mock('@/app/loginFlow', () => ({ beginEveLogin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('@/app/syncStatus', async (importOriginal) => ({
@@ -1986,5 +1987,21 @@ describe('AppraisalPanel: unreachable price source (offline)', () => {
     expect(within(list).getAllByText('Prices unavailable right now')).toHaveLength(
       COMPARED_HUBS.length
     );
+  });
+});
+
+describe('AppraisalPanel — first paste (issue #7688)', () => {
+  const box = () => screen.getByLabelText(/Items from inventory/);
+
+  it('gives keyboard users the shortcut', () => {
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press Ctrl V to paste your items here');
+    expect(screen.getByText('You can also press Ctrl V anywhere in the app.')).toBeInTheDocument();
+  });
+
+  it('tells a touch user to press and hold', () => {
+    stubViewport((query) => query === COARSE_POINTER_QUERY);
+    renderPanel();
+    expect(box()).toHaveAttribute('placeholder', 'Press and hold here, then tap Paste');
   });
 });
