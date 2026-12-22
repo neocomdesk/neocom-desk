@@ -300,9 +300,13 @@ describe('listNavDestinations', () => {
       })
         .filter((entry) => entry.pagePath === '/corp/srp' && entry.kind === 'tab')
         .map((entry) => entry.path);
-    expect(tabs(true, true)).toEqual(['/corp/srp/queue', '/corp/srp/settings']);
+    expect(tabs(true, true)).toEqual([
+      '/corp/srp/queue',
+      '/corp/srp/detected',
+      '/corp/srp/settings',
+    ]);
     expect(tabs(false, true)).toEqual([]);
-    expect(tabs(true, false)).toEqual([]);
+    expect(tabs(true, false)).toEqual(['/corp/srp/detected', '/corp/srp/settings']);
     expect(tabs(true, true, false)).toEqual([]);
   });
 
@@ -316,7 +320,7 @@ describe('listNavDestinations', () => {
     })
       .filter((entry) => entry.pagePath === '/corp/srp' && entry.kind === 'tab')
       .map((entry) => entry.path);
-    expect(tabs).toEqual(['/corp/srp/queue', '/corp/srp/settings']);
+    expect(tabs).toEqual(['/corp/srp/queue', '/corp/srp/detected', '/corp/srp/settings']);
   });
 
   it('lists the SRP sub-view of Overview only while the corporation has SRP on, never locked', () => {

@@ -277,7 +277,7 @@ describe('the rail', () => {
       within(views)
         .getAllByRole('link')
         .map((link) => link.textContent)
-    ).toEqual(['Queue', 'Settings']);
+    ).toEqual(['Queue', 'Detected losses', 'Settings']);
   });
 
   it('opens a sub-view’s page even where its path does not nest under it', () => {
