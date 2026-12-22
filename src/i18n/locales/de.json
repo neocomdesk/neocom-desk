@@ -8480,6 +8480,7 @@
     "unknown": "—",
     "aboutLabel": "Über {{label}}",
     "scrollTabsBefore": "Tabs nach links scrollen",
+    "allSections": "Alle Abschnitte",
     "scrollTabsAfter": "Tabs nach rechts scrollen",
     "openInNewTab": "In neuem Tab öffnen",
     "moreActionsLabel": "Weitere Aktionen für {{name}}",

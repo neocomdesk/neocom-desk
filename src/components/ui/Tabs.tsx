@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
+import { useMediaQuery } from '@/lib/useMediaQuery';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from './DropdownMenu';
+import { IconButton } from './IconButton';
 import * as Icon from './icons';
 import { panelDomId, tabDomId, useTabPanelProps } from './tabPanel';
-import { revealInScroller, scrollEdges, wheelScrollDelta } from './tabScroll';
+import { revealInScroller, scrollEdges, tabsOverflow, wheelScrollDelta } from './tabScroll';
 import { useScrollEdges } from './useScrollEdges';
 import {
   tabItemActiveClassName,
@@ -20,6 +29,8 @@ export interface TabItem {
   count?: number;
   countTone?: 'warning' | 'danger';
 }
+
+const NO_CHEVRONS_QUERY = '(max-width: 47.999rem), (pointer: coarse)';
 
 interface TabPanelProps {
   tabsId: string;
@@ -51,6 +62,8 @@ interface TabsProps {
   className?: string;
   activation?: 'automatic' | 'manual';
   onPreload?: (id: string) => void;
+  /** @summary Where the strip has no chevrons and overflows, add an "All sections" menu beside it. */
+  sectionsMenu?: boolean;
 }
 
 /** @summary Horizontal tab bar for peer views inside one page (Open / History); not for navigation. */
@@ -63,12 +76,22 @@ export function Tabs({
   className = '',
   activation = 'automatic',
   onPreload,
+  sectionsMenu = false,
 }: TabsProps) {
   const { t } = useTranslation();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [manualFocusId, setManualFocusId] = useState(value);
+  const [seenValue, setSeenValue] = useState(value);
+  if (seenValue !== value) {
+    setSeenValue(value);
+    setManualFocusId(value);
+  }
   const focusedId = activation === 'manual' ? manualFocusId : value;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const noChevrons = useMediaQuery(NO_CHEVRONS_QUERY);
+  const [overflowing, setOverflowing] = useState(false);
+  const showSections = sectionsMenu && noChevrons && overflowing;
   const { edges, pageScroll } = useScrollEdges(scrollerRef, listRef);
 
   useEffect(() => {
@@ -91,6 +114,28 @@ export function Tabs({
     revealInScroller(scroller, tab);
   }, [focusedId]);
 
+  useEffect(() => {
+    const frame = frameRef.current;
+    const scroller = scrollerRef.current;
+    const list = listRef.current;
+    if (!sectionsMenu || !frame || !scroller || !list) return;
+    const update = () => {
+      setOverflowing(tabsOverflow(list.offsetWidth, frame.clientWidth));
+      const selected = list.querySelector('[aria-selected="true"]');
+      if (selected) revealInScroller(scroller, selected);
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    for (const element of [frame, scroller, list]) observer.observe(element);
+    return () => observer.disconnect();
+  }, [sectionsMenu]);
+
+  function select(id: string) {
+    if (activation === 'manual') setManualFocusId(id);
+    onChange(id);
+  }
+
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const { key } = event;
     if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'Home' && key !== 'End') return;
@@ -111,7 +156,7 @@ export function Tabs({
   }
 
   return (
-    <div className={cx('relative', className)}>
+    <div ref={frameRef} className={cx('relative', showSections && 'flex', className)}>
       {(['before', 'after'] as const).map((side) =>
         edges[side] ? (
           <button
@@ -131,7 +176,7 @@ export function Tabs({
           </button>
         ) : null
       )}
-      <div ref={scrollerRef} className={tabScrollerClassName}>
+      <div ref={scrollerRef} className={cx(tabScrollerClassName, showSections && 'min-w-0 flex-1')}>
         <div
           ref={listRef}
           role="tablist"
@@ -151,10 +196,7 @@ export function Tabs({
                 aria-selected={active}
                 aria-controls={active ? panelDomId(tabsId, tab.id) : undefined}
                 tabIndex={tab.id === focusedId ? 0 : -1}
-                onClick={() => {
-                  if (activation === 'manual') setManualFocusId(tab.id);
-                  onChange(tab.id);
-                }}
+                onClick={() => select(tab.id)}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== 'touch') onPreload?.(tab.id);
                 }}
@@ -184,6 +226,35 @@ export function Tabs({
           })}
         </div>
       </div>
+      {showSections && (
+        <div className="flex shrink-0 items-center border-b border-line pl-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <IconButton icon={<Icon.AllSections />} label={t('common.allSections')} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuRadioGroup value={value} onValueChange={select}>
+                {tabs.map((tab) => (
+                  <DropdownMenuRadioItem key={tab.id} value={tab.id}>
+                    {tab.label}
+                    {tab.count !== undefined && (
+                      <span
+                        className={cx(
+                          'ml-auto pl-3 tabular-nums',
+                          tab.countTone === 'danger' && 'text-danger',
+                          tab.countTone === 'warning' && 'text-warning'
+                        )}
+                      >
+                        {tab.count}
+                      </span>
+                    )}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      )}
     </div>
   );
 }

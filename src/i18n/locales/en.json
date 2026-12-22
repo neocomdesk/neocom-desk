@@ -8597,6 +8597,7 @@
     "unknown": "—",
     "aboutLabel": "About {{label}}",
     "scrollTabsBefore": "Scroll tabs left",
+    "allSections": "All sections",
     "scrollTabsAfter": "Scroll tabs right",
     "openInNewTab": "Open in new tab",
     "moreActionsLabel": "More actions for {{name}}",

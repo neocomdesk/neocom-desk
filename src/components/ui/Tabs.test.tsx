@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stubAnimate } from '@/test/animate';
+import '@/i18n';
 import { TabPanel, Tabs } from './Tabs';
 import { useTabPanelProps } from './tabPanel';
 
@@ -329,5 +330,48 @@ describe('Tabs', () => {
       expect(notPrevented).toBe(true);
       expect(scroller.scrollLeft).toBe(0);
     });
+  });
+});
+
+describe('Tabs sections menu', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function setup(listWidth: number, matches: boolean) {
+    vi.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches,
+          media: query,
+          addEventListener: () => undefined,
+          removeEventListener: () => undefined,
+        }) as unknown as MediaQueryList
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(listWidth);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(390);
+    const onChange = vi.fn();
+    render(
+      <Tabs tabsId="t" label="Orders" tabs={tabs} value="open" onChange={onChange} sectionsMenu />
+    );
+    return onChange;
+  }
+
+  it('offers every tab, the current one checked, when the strip overflows', async () => {
+    const onChange = setup(700, true);
+    const trigger = screen.getByRole('button', { name: 'All sections' });
+    await userEvent.click(trigger);
+    expect(screen.getByRole('menuitemradio', { name: 'Open' })).toBeChecked();
+    await userEvent.click(screen.getByRole('menuitemradio', { name: 'History' }));
+    expect(onChange).toHaveBeenCalledWith('history');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('stays a plain strip when the tabs fit', () => {
+    setup(390, true);
+    expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
+  });
+
+  it('stays a plain strip on a wide mouse screen', () => {
+    setup(700, false);
+    expect(screen.queryByRole('button', { name: 'All sections' })).not.toBeInTheDocument();
   });
 });

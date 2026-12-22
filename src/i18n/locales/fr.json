@@ -8961,6 +8961,7 @@
     "unknown": "—",
     "aboutLabel": "À propos de {{label}}",
     "scrollTabsBefore": "Faire défiler les onglets vers la gauche",
+    "allSections": "Toutes les sections",
     "scrollTabsAfter": "Faire défiler les onglets vers la droite",
     "openInNewTab": "Ouvrir dans un nouvel onglet",
     "moreActionsLabel": "Plus d’actions pour {{name}}",
