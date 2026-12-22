@@ -16,7 +16,7 @@ import type { WalletDivision } from '@/features/corp/divisions';
 import type { CorpAssetsSummary } from './corpAssetsSummary';
 import type { NamedAssetLocation } from './assetLocationNames';
 import type { PilotStats, ZkillFailureReason } from '@/lib/zkillboard';
-import type { SrpClaim } from '@/features/corp/srpClaimTypes';
+import type { DetectedLossRow, SrpClaim } from '@/features/corp/srpClaimTypes';
 import type { CorpLabel } from '@/features/corp/corpTicker';
 import type { MoonChunksBoardData, StructuresBoardData } from '../../data/boardData';
 
@@ -151,6 +151,13 @@ export interface CorpSrpFeed extends CorpFeedBase {
   canSetUp: boolean;
   claims: SrpClaimRow[];
   byCorporation?: ReadonlyMap<number, { enabled: boolean; canSetUp: boolean }>;
+  typeNames: ReadonlyMap<number, string>;
+  systemNames: ReadonlyMap<number, string>;
+}
+
+export interface CorpLossesFeed extends CorpFeedBase {
+  losses: DetectedLossRow[];
+  pilotNames: ReadonlyMap<number, string>;
   typeNames: ReadonlyMap<number, string>;
   systemNames: ReadonlyMap<number, string>;
 }

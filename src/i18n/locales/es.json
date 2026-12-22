@@ -7348,6 +7348,29 @@
         "summary_many": "{{count}} reclamaciones de SRP abiertas, {{owed}} adeudados.",
         "summary_other": "{{count}} reclamaciones de SRP abiertas, {{owed}} adeudados."
       },
+      "corpLosses": {
+        "title": "Pérdidas de la corp",
+        "description": "Naves que la corporación perdió esta semana, detectadas antes de que nadie presente una reclamación",
+        "unit_one": "pérdida esta semana",
+        "unit_many": "pérdidas esta semana",
+        "unit_other": "pérdidas esta semana",
+        "lost": "{{amount}} perdidos",
+        "review": "Revisar pérdidas",
+        "col": {
+          "pilot": "Piloto",
+          "ship": "Nave",
+          "system": "Sistema",
+          "value": "Valor",
+          "when": "Cuándo"
+        },
+        "unknownPilot": "Piloto desconocido",
+        "empty": "No se detectaron pérdidas",
+        "emptyHint": "Las pérdidas de la corporación aparecen aquí en 15 minutos desde que llegan a zKillboard, o cuando un miembro abre la app.",
+        "open": "Abrir pérdidas detectadas",
+        "summary_one": "{{count}} pérdida de la corporación esta semana, {{amount}} perdidos.",
+        "summary_many": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos.",
+        "summary_other": "{{count}} pérdidas de la corporación esta semana, {{amount}} perdidos."
+      },
       "marketTrend": {
         "title": "Precios de objetos",
         "description": "Cómo se mueven los precios de los objetos que elijas, en los centros comerciales que elijas",

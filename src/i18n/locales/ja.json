@@ -6660,6 +6660,25 @@
         "setUp": "SRPを設定",
         "summary_other": "未処理のSRP申請{{count}}件、未払い{{owed}}。"
       },
+      "corpLosses": {
+        "title": "コーポの損失",
+        "description": "申請が出る前に検出した、今週コーポレーションが失った艦船",
+        "unit_other": "今週の損失",
+        "lost": "損失 {{amount}}",
+        "review": "損失を確認",
+        "col": {
+          "pilot": "パイロット",
+          "ship": "艦船",
+          "system": "星系",
+          "value": "価値",
+          "when": "時期"
+        },
+        "unknownPilot": "不明なパイロット",
+        "empty": "検出された損失はありません",
+        "emptyHint": "コーポレーションの損失は、zKillboardに届いてから15分以内、またはメンバーがアプリを開いたときにここに表示されます。",
+        "open": "検出された損失を開く",
+        "summary_other": "今週のコーポレーション損失{{count}}件、損失額{{amount}}。"
+      },
       "marketTrend": {
         "title": "アイテム価格",
         "description": "選んだアイテムの価格が、選んだトレードハブでどう動いているか",

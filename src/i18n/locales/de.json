@@ -7004,6 +7004,27 @@
         "summary_one": "{{count}} offener SRP-Antrag, {{owed}} geschuldet.",
         "summary_other": "{{count}} offene SRP-Anträge, {{owed}} geschuldet."
       },
+      "corpLosses": {
+        "title": "Korpsverluste",
+        "description": "Schiffe, die die Corporation diese Woche verloren hat, erkannt bevor jemand einen Antrag stellt",
+        "unit_one": "Verlust diese Woche",
+        "unit_other": "Verluste diese Woche",
+        "lost": "{{amount}} verloren",
+        "review": "Verluste prüfen",
+        "col": {
+          "pilot": "Pilot",
+          "ship": "Schiff",
+          "system": "System",
+          "value": "Wert",
+          "when": "Wann"
+        },
+        "unknownPilot": "Unbekannter Pilot",
+        "empty": "Keine Verluste erkannt",
+        "emptyHint": "Corporation-Verluste erscheinen hier innerhalb von 15 Minuten nach Eingang bei zKillboard oder wenn ein Mitglied die App öffnet.",
+        "open": "Erkannte Verluste öffnen",
+        "summary_one": "{{count}} Corporation-Verlust diese Woche, {{amount}} verloren.",
+        "summary_other": "{{count}} Corporation-Verluste diese Woche, {{amount}} verloren."
+      },
       "marketTrend": {
         "title": "Gegenstandspreise",
         "description": "Wie sich die Preise der gewählten Gegenstände an den gewählten Handelshubs entwickeln",

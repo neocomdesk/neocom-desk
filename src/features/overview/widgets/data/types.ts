@@ -327,6 +327,7 @@ export interface FeedMap {
   corpKills: CorpKillsFeed;
   corpKillmails: CorpKillmailsFeed;
   corpSrp: CorpSrpFeed;
+  corpLosses: CorpLossesFeed;
 }
 
 export type FeedId = keyof FeedMap;

@@ -56,6 +56,7 @@ export const CORP_FEED_SOURCES = {
   corpKills: corpSource(killsLoaders, (m) => m.loadCorpKills, 'corp:kills'),
   corpKillmails: corpSource(killsLoaders, (m) => m.loadCorpKillmails, 'corp:killmails'),
   corpSrp: corpSource(feedLoaders, (m) => m.loadCorpSrp, 'corp:srp'),
+  corpLosses: corpSource(feedLoaders, (m) => m.loadCorpLosses, 'corp:losses'),
   corpDeadlinesAll: corpSource(feedLoaders, (m) => m.loadCorpDeadlinesAll, 'corp:deadlines-all', {
     accountWide: true,
   }),

@@ -7121,6 +7121,27 @@
         "summary_one": "{{count}} open SRP claim, {{owed}} owed.",
         "summary_other": "{{count}} open SRP claims, {{owed}} owed."
       },
+      "corpLosses": {
+        "title": "Corp losses",
+        "description": "Ships the corporation lost this week, found before anyone filed a claim",
+        "unit_one": "loss this week",
+        "unit_other": "losses this week",
+        "lost": "{{amount}} lost",
+        "review": "Review losses",
+        "col": {
+          "pilot": "Pilot",
+          "ship": "Ship",
+          "system": "System",
+          "value": "Value",
+          "when": "When"
+        },
+        "unknownPilot": "Unknown pilot",
+        "empty": "No losses detected",
+        "emptyHint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app.",
+        "open": "Open detected losses",
+        "summary_one": "{{count}} corporation loss this week, {{amount}} lost.",
+        "summary_other": "{{count}} corporation losses this week, {{amount}} lost."
+      },
       "marketTrend": {
         "title": "Item prices",
         "description": "How the prices of the items you pick are moving, at the trade hubs you pick",

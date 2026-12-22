@@ -19,7 +19,7 @@ import { loadCorporationOrders } from '@/features/corp/orders';
 import { loadStationBestPrices } from '@/features/market/orderCompetition';
 import { loadNpcStations } from '@/sde/loadMarketSde';
 import { CorpReadFailed } from '@/features/corp/corpRead';
-import { readSrpClaims } from '@/features/corp/srpOfficerClient';
+import { readDetectedLosses, readSrpClaims } from '@/features/corp/srpOfficerClient';
 import { verifySrpOfficer } from '@/features/corp/srpClient';
 import { readCorpFeed, UNREADABLE, unlanded } from './corpFeedRead';
 import { useDarkThreshold } from '@/features/corp/darkThreshold';
@@ -89,6 +89,7 @@ import type {
   CorpJobsFeed,
   CorpJournalLine,
   CorpSrpFeed,
+  CorpLossesFeed,
   CorpMembersFeed,
   CorpMiningFeed,
   CorpSovereigntyFeed,
@@ -459,6 +460,46 @@ export function loadCorpSrp(characterId: number): Promise<CorpSrpFeed> {
         if (name !== undefined) systemNames.set(c.solarSystemId, name);
       }
       return { age, body: { ...base, enabled: true, claims, typeNames, systemNames } };
+    },
+  });
+}
+
+export function loadCorpLosses(characterId: number): Promise<CorpLossesFeed> {
+  return readCorpFeed<CorpLossesFeed>(characterId, {
+    capability: 'canManageSrp',
+    empty: {
+      losses: [],
+      pilotNames: new Map<number, string>(),
+      typeNames: new Map<number, string>(),
+      systemNames: new Map<number, string>(),
+    },
+    read: async ({ corporationId }) => {
+      const systemsLoad = import('@/sde/solarSystems')
+        .then((m) => m.loadSolarSystemsById())
+        .catch(() => null);
+      const { losses } = await readDetectedLosses(characterId, corporationId);
+      const hullIds = [...new Set(losses.map((l) => l.hullTypeId))];
+      const pilotIds = [
+        ...new Set(
+          losses.flatMap((l) => (l.victimCharacterId === null ? [] : [l.victimCharacterId]))
+        ),
+      ];
+      const [typeNames, pilotNames, systems] = await Promise.all([
+        hullIds.length === 0
+          ? new Map<number, string>()
+          : loadTypeNames(hullIds).catch(() => new Map<number, string>()),
+        resolveNames(pilotIds).catch(() => new Map<number, string>()),
+        systemsLoad,
+      ]);
+      const systemNames = new Map<number, string>();
+      for (const l of losses) {
+        const name = systems?.get(l.solarSystemId)?.name;
+        if (name !== undefined) systemNames.set(l.solarSystemId, name);
+      }
+      return {
+        age: { fetchedAt: new Date(), fromCache: false },
+        body: { losses, pilotNames, typeNames, systemNames },
+      };
     },
   });
 }
