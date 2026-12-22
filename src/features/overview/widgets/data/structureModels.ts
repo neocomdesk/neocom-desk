@@ -1,5 +1,4 @@
 import { besideTable } from '../tableModel';
-import { DAY_MS } from '@/lib/age';
 import { worstSeverity, type DeadlineSeverity } from '@/engine/character/severity';
 import type { BoardExtractionSource, CorpBoardItem } from '@/engine/corp/board';
 import { structureStateLabel } from '@/features/corp/boardSources';
@@ -7,6 +6,7 @@ import { toBoardStarbases, toStructureSources } from './towerSources';
 import {
   shortStructureName,
   structureRows,
+  structureSystem,
   structureWhen,
 } from '@/features/corp/structures/structureRows';
 import { formatCountdown } from '@/lib/duration';
@@ -23,6 +23,7 @@ import { corpCell, fractionBar } from './cellKit';
 import { flagPartlyFailed } from './corpAcrossKit';
 import { hbarsFromRows, severityColor } from './chartBuilders';
 import { structureCharts } from './structureCharts';
+import { FUEL_BAR_HORIZON_MS, structuresSmart } from './structuresSmart';
 import { chunkCycleTable, moonChunkCharts, type ChunkClock } from './moonChunkCharts';
 import { beltSeverity, beltWindow } from '@/engine/corpTaxBook/extraction';
 import type { NumberModel, TableCell, TableModel } from './types';
@@ -31,8 +32,6 @@ import { popShareMarkLabel } from '@/features/corp/taxBook/popShareMarkLabel';
 
 const C = 'widgetCharts.common';
 const STRUCTURES_PAGE = '/corp/structures';
-
-export const FUEL_BAR_HORIZON_MS = 30 * DAY_MS;
 
 function fuelCell(item: CorpBoardItem, t: Translate): TableCell {
   const text = structureWhen(item, t);
@@ -120,6 +119,14 @@ export const structures: Builder = (feeds, { t, now, zone, show, scopeAll }) => 
       ...row,
       id: source.structureId,
       name: shortStructureName(source.name),
+      smart: {
+        row,
+        system: source.tower
+          ? towerData?.systemNames.get(source.systemId ?? 0)
+          : structureSystem(source.name),
+        corp: corp?.ticker,
+        to: `${to}?structure=${source.structureId}`,
+      },
       cells: [
         shortStructureName(source.name),
         ...(labels ? [corp ? corpCell(corp) : UNKNOWN] : []),
@@ -209,6 +216,10 @@ export const structures: Builder = (feeds, { t, now, zone, show, scopeAll }) => 
       : [],
     summary: structuresSummary(t, { ...view, structureCount, items: shown }),
     charts: structureCharts({ t, now, zone, rows }),
+    smart: structuresSmart(
+      t,
+      rows.map((row) => row.smart)
+    ),
     chart:
       hbarsFromRows(
         t,

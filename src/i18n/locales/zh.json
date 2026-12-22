@@ -5725,7 +5725,19 @@
           "reauth_other": "{{count}} 个角色需要登录",
           "skipped_other": "无法读取 {{count}} 个角色的队列"
         },
-        "notTraining": "未在训练"
+        "notTraining": "未在训练",
+        "smart": {
+          "queueEmpty": "队列为空",
+          "queueUnknown": "队列未知",
+          "signIn": "请重新登录",
+          "wholeQueue": "整个队列",
+          "left": "剩余 {{duration}}",
+          "then": "然后 {{skills}}",
+          "nothingAfter": "之后队列为空",
+          "shortest": "最短队列",
+          "queueEnds": "队列将在 {{duration}} 后结束",
+          "idleCount_other": "{{count}} 个角色未在训练"
+        }
       },
       "sp": {
         "title": "技能点",
@@ -5882,6 +5894,17 @@
           "target": "库存目标",
           "inJobs": "任务中",
           "toSource": "待购买或制造"
+        },
+        "smart": {
+          "listedOf": "已挂牌 {{listed}}/{{target}}",
+          "readyCount": "{{amount}} 可挂牌",
+          "jobsCount": "{{amount}} 任务中",
+          "toSource": "待购买或制造",
+          "covered": "已满足",
+          "toList": "待挂牌 {{amount}}",
+          "inHangar": "机库中已备好",
+          "moreToSource_other": "另有 {{count}} 件物品待购买或制造",
+          "nothingToSource": "无需购买或制造"
         }
       },
       "lp": {
@@ -5929,6 +5952,14 @@
           "manufacturing": "制造",
           "science": "科研",
           "reactions": "反应"
+        },
+        "smart": {
+          "ready": "可交付，{{count}}",
+          "finishing": "即将完成",
+          "nextToFinish": "下一个完成",
+          "freeSlots": "空闲槽位",
+          "freeOf": "{{free}}/{{max}}",
+          "otherPlaces": "其他地点"
         }
       },
       "profit": {
@@ -6011,6 +6042,12 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "无存储"
+        },
+        "smart": {
+          "full": "已用 {{percent}}%",
+          "first": "最先停止",
+          "allRunning_other": "全部 {{count}} 个殖民地运行中",
+          "legend": "圆环：提取程序剩余时间。已用：仓储占用比例。"
         }
       },
       "militaryCampaigns": {
@@ -6161,6 +6198,16 @@
           "fuel": "剩余燃料",
           "state": "状态",
           "timer": "计时器"
+        },
+        "smart": {
+          "fuel": "燃料",
+          "gas": "Magmatic Gas",
+          "fuelIn": "燃料 {{duration}}",
+          "noTimers": "没有进行中的计时器",
+          "otherSystems": "星系未知",
+          "legend": "条形显示燃料天数，最多 30 天。",
+          "armorTimer": "装甲计时器",
+          "hullTimer": "结构计时器"
         }
       },
       "moonChunks": {
@@ -6263,7 +6310,8 @@
           "quiet": "平静",
           "some": "有些击杀",
           "busy": "繁忙"
-        }
+        },
+        "nextBusy_other": "首个繁忙星系：{{name}}，距起点 {{count}} 跳"
       },
       "hauling": {
         "title": "运输",
@@ -7177,6 +7225,7 @@
       "openPage": "打开{{title}}页面",
       "view": "视图",
       "views": {
+        "smart": "智能",
         "number": "数字",
         "chart": "图表",
         "table": "表格"

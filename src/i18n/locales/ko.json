@@ -5725,7 +5725,19 @@
           "reauth_other": "캐릭터 {{count}}명이 로그인해야 해요",
           "skipped_other": "캐릭터 {{count}}명의 큐를 읽지 못했어요"
         },
-        "notTraining": "훈련 안 함"
+        "notTraining": "훈련 안 함",
+        "smart": {
+          "queueEmpty": "큐가 비었어요",
+          "queueUnknown": "큐를 알 수 없음",
+          "signIn": "다시 로그인 필요",
+          "wholeQueue": "전체 큐",
+          "left": "{{duration}} 남음",
+          "then": "이후 {{skills}}",
+          "nothingAfter": "이후 대기 중인 스킬 없음",
+          "shortest": "가장 짧은 큐",
+          "queueEnds": "큐 종료까지 {{duration}}",
+          "idleCount_other": "캐릭터 {{count}}명 훈련 안 함"
+        }
       },
       "sp": {
         "title": "스킬 포인트",
@@ -5882,6 +5894,17 @@
           "target": "재고 목표",
           "inJobs": "작업 중",
           "toSource": "구매 또는 제작 필요"
+        },
+        "smart": {
+          "listedOf": "{{target}} 중 {{listed}} 등록됨",
+          "readyCount": "{{amount}} 등록 가능",
+          "jobsCount": "{{amount}} 작업 중",
+          "toSource": "구매 또는 제작 필요",
+          "covered": "충족",
+          "toList": "{{amount}} 등록 필요",
+          "inHangar": "격납고에 준비됨",
+          "moreToSource_other": "구매 또는 제작할 아이템 {{count}}개 더",
+          "nothingToSource": "구매하거나 제작할 것이 없어요"
         }
       },
       "lp": {
@@ -5929,6 +5952,14 @@
           "manufacturing": "제조",
           "science": "과학",
           "reactions": "반응"
+        },
+        "smart": {
+          "ready": "전달 가능, {{count}}",
+          "finishing": "다음 완료",
+          "nextToFinish": "다음에 끝날 작업",
+          "freeSlots": "남은 슬롯",
+          "freeOf": "{{free}}/{{max}}",
+          "otherPlaces": "기타 장소"
         }
       },
       "profit": {
@@ -6011,6 +6042,12 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "저장고 없음"
+        },
+        "smart": {
+          "full": "{{percent}}% 참",
+          "first": "가장 먼저 중단",
+          "allRunning_other": "식민지 {{count}}개 모두 가동 중",
+          "legend": "고리: 추출기 프로그램의 남은 시간. 참: 사용 중인 저장 공간."
         }
       },
       "militaryCampaigns": {
@@ -6161,6 +6198,16 @@
           "fuel": "남은 연료",
           "state": "상태",
           "timer": "타이머"
+        },
+        "smart": {
+          "fuel": "연료",
+          "gas": "Magmatic Gas",
+          "fuelIn": "연료 {{duration}}",
+          "noTimers": "진행 중인 타이머 없음",
+          "otherSystems": "성계를 알 수 없음",
+          "legend": "막대는 연료 일수를 최대 30일까지 보여줘요.",
+          "armorTimer": "장갑 타이머",
+          "hullTimer": "선체 타이머"
         }
       },
       "moonChunks": {
@@ -6263,7 +6310,8 @@
           "quiet": "조용함",
           "some": "격침 있음",
           "busy": "붐빔"
-        }
+        },
+        "nextBusy_other": "첫 번째 붐비는 성계: {{name}}, 출발지에서 {{count}}점프"
       },
       "hauling": {
         "title": "운송",
@@ -7177,6 +7225,7 @@
       "openPage": "{{title}} 페이지 열기",
       "view": "보기",
       "views": {
+        "smart": "스마트",
         "number": "숫자",
         "chart": "차트",
         "table": "표"

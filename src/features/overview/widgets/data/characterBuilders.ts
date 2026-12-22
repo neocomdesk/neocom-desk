@@ -26,6 +26,7 @@ import type { BoardDeadline } from '../nextDeadline';
 import type { ListRow } from './types';
 import { createNumberFormat, formatNumber } from '@/lib/numberLocale';
 import { comingUpCharts } from './comingUpCharts';
+import { queueSmart } from './trainingSmart';
 import { queueCharts, queueFacts, queueSplit, skillLabeler } from './trainingCharts';
 
 const formatSp = createNumberFormat({ maximumFractionDigits: 3 });
@@ -95,6 +96,8 @@ export const training: Builder = (
       ]
     : [];
 
+  const smart = queueSmart(t, facts, now, notTrainingAlert, activeCharacterId, accelerator);
+
   const finishOf = (entry: { finish_date?: string }) => parseInstant(entry.finish_date);
   const liveEntries = sorted.filter((entry) => {
     const finish = finishOf(entry);
@@ -135,6 +138,7 @@ export const training: Builder = (
       rows,
       deadlines: acceleratorDeadlines,
       summary: t('overview.board.notTraining'),
+      smart,
     };
   }
   const finish = facts.activeFinish;
@@ -156,6 +160,7 @@ export const training: Builder = (
       ...acceleratorDeadlines,
     ],
     summary: nameOf(active.skill_id),
+    smart,
   };
 };
 

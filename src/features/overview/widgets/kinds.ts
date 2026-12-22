@@ -2,7 +2,7 @@ import type { CorpCapability } from '@/engine/corpRoles';
 import type { EsiEndpointId } from '@/esi/registry';
 
 export type WidgetSize = 'S' | 'M' | 'L' | 'F';
-export type WidgetView = 'number' | 'chart' | 'table';
+export type WidgetView = 'smart' | 'number' | 'chart' | 'table';
 export type WidgetKindId = string;
 export type WidgetShow =
   | 'balance'
@@ -89,6 +89,7 @@ export const WALLET_TRADE_ENDPOINTS: readonly EsiEndpointId[] = [
   'getCharacterWalletTransactions',
 ];
 
+const SNCT: readonly WidgetView[] = ['smart', 'number', 'chart', 'table'];
 const NCT: readonly WidgetView[] = ['number', 'chart', 'table'];
 const NT: readonly WidgetView[] = ['number', 'table'];
 const N: readonly WidgetView[] = ['number'];
@@ -117,8 +118,8 @@ interface Spec {
 const SPECS = {
   training: {
     category: 'character',
-    views: NCT,
-    view: 'number',
+    views: SNCT,
+    view: 'smart',
     size: 'S',
     endpoints: ['getCharacterSkillQueue', 'getCharacterSkills'],
     shows: ['withAccelerator', 'skillsOnly'],
@@ -208,8 +209,8 @@ const SPECS = {
   },
   stock: {
     category: 'trade',
-    views: NCT,
-    view: 'table',
+    views: SNCT,
+    view: 'smart',
     size: 'M',
     endpoints: ['getCharacterOrders'],
   },
@@ -245,8 +246,8 @@ const SPECS = {
   },
   industry: {
     category: 'industry',
-    views: NCT,
-    view: 'table',
+    views: SNCT,
+    view: 'smart',
     size: 'M',
     endpoints: ['getCharacterIndustryJobs'],
   },
@@ -276,8 +277,8 @@ const SPECS = {
   },
   planetary: {
     category: 'planets',
-    views: NCT,
-    view: 'table',
+    views: SNCT,
+    view: 'smart',
     size: 'M',
     endpoints: ['getCharacterPlanets'],
   },
@@ -297,8 +298,8 @@ const SPECS = {
     category: 'planets',
     corp: 'corpStructures',
     capabilities: ['canReadStructures', 'canReadStarbases'],
-    views: NCT,
-    view: 'table',
+    views: SNCT,
+    view: 'smart',
     size: 'M',
     shows: ['all', 'problems'],
     endpoints: ['getCorporationStructures', 'getCorporationStarbases'],

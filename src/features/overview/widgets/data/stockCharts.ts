@@ -6,15 +6,17 @@ import { BULLET_ROWS } from '../charts/sizing';
 import { joinNotes, sizeLadder, STOCK_PATH } from './builderKit';
 import { ratioBullets } from './chartBuilders';
 import { marketName } from './moneyModels';
+import { stockSmart } from './stockSmart';
 import type { KindView, TableModel } from './types';
 
 const C = 'widgetCharts.common.stock';
 const W = 'overview.widgets.stock';
 
-interface StockItemRow extends StockBoardItem {
+export interface StockItemRow extends StockBoardItem {
   key: string;
   listId: string;
   label: string;
+  market: string;
   fill: number;
   shortfall: number;
 }
@@ -29,6 +31,7 @@ function itemRows(markets: readonly StockBoardMarket[]): StockItemRow[] {
         key: `${market.listId}:${item.typeId}`,
         listId: market.listId,
         label: named ? `${item.name} · ${marketName(market.name)}` : item.name,
+        market: marketName(market.name),
         fill: item.listed / item.target,
         shortfall: Math.max(0, item.target - item.listed),
       }))
@@ -105,12 +108,13 @@ function itemTable(t: Translate, rows: readonly StockItemRow[]): TableModel {
 export function stockCharts(
   t: Translate,
   markets: readonly StockBoardMarket[]
-): Pick<KindView, 'charts' | 'besideTables'> {
+): Pick<KindView, 'charts' | 'besideTables' | 'smart'> {
   const rows = itemRows(markets);
   if (rows.length === 0) return {};
   const every = bullets(t, rows.slice(0, BULLET_ROWS), rows.length);
   const table = itemTable(t, rows);
   return {
+    smart: stockSmart(t, rows),
     charts: sizeLadder({
       S: bullets(t, rows.slice(0, 1), rows.length, true),
       M: every,

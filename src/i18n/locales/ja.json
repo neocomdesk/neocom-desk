@@ -5725,7 +5725,19 @@
           "reauth_other": "{{count}}人のキャラクターがログインを必要としています",
           "skipped_other": "{{count}}人のキャラクターのキューを読み取れませんでした"
         },
-        "notTraining": "トレーニングなし"
+        "notTraining": "トレーニングなし",
+        "smart": {
+          "queueEmpty": "キューは空です",
+          "queueUnknown": "キュー不明",
+          "signIn": "再ログインが必要",
+          "wholeQueue": "キュー全体",
+          "left": "残り{{duration}}",
+          "then": "その後 {{skills}}",
+          "nothingAfter": "その後のキューはなし",
+          "shortest": "最短のキュー",
+          "queueEnds": "キュー終了まで{{duration}}",
+          "idleCount_other": "{{count}}人がトレーニングなし"
+        }
       },
       "sp": {
         "title": "スキルポイント",
@@ -5882,6 +5894,17 @@
           "target": "在庫目標",
           "inJobs": "ジョブ中",
           "toSource": "購入または製造"
+        },
+        "smart": {
+          "listedOf": "{{target}}中{{listed}}出品中",
+          "readyCount": "{{amount}}出品可能",
+          "jobsCount": "{{amount}}ジョブ中",
+          "toSource": "購入または製造",
+          "covered": "充足",
+          "toList": "{{amount}}を出品",
+          "inHangar": "ハンガーに準備済み",
+          "moreToSource_other": "ほか{{count}}件を購入または製造",
+          "nothingToSource": "購入・製造するものはありません"
         }
       },
       "lp": {
@@ -5929,6 +5952,14 @@
           "manufacturing": "製造",
           "science": "サイエンス",
           "reactions": "リアクション"
+        },
+        "smart": {
+          "ready": "納品可能、{{count}}",
+          "finishing": "次に完了",
+          "nextToFinish": "次に完了",
+          "freeSlots": "空きスロット",
+          "freeOf": "{{free}}/{{max}}",
+          "otherPlaces": "その他の場所"
         }
       },
       "profit": {
@@ -6011,6 +6042,12 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "ストレージなし"
+        },
+        "smart": {
+          "full": "{{percent}}%使用",
+          "first": "最初に停止",
+          "allRunning_other": "{{count}}件のコロニーすべて稼働中",
+          "legend": "リング: エクストラクタープログラムの残り時間。使用: ストレージの使用量。"
         }
       },
       "militaryCampaigns": {
@@ -6161,6 +6198,16 @@
           "fuel": "残り燃料",
           "state": "状態",
           "timer": "タイマー"
+        },
+        "smart": {
+          "fuel": "燃料",
+          "gas": "Magmatic Gas",
+          "fuelIn": "燃料 {{duration}}",
+          "noTimers": "進行中のタイマーなし",
+          "otherSystems": "星系不明",
+          "legend": "バーは燃料の日数を示します（最大30日）。",
+          "armorTimer": "アーマータイマー",
+          "hullTimer": "船体タイマー"
         }
       },
       "moonChunks": {
@@ -6263,7 +6310,8 @@
           "quiet": "静か",
           "some": "キルあり",
           "busy": "混雑"
-        }
+        },
+        "nextBusy_other": "最初の混雑星系: {{name}}、出発地から{{count}}ジャンプ"
       },
       "hauling": {
         "title": "運搬",
@@ -7177,6 +7225,7 @@
       "openPage": "{{title}}のページを開く",
       "view": "表示形式",
       "views": {
+        "smart": "スマート",
         "number": "数値",
         "chart": "グラフ",
         "table": "テーブル"

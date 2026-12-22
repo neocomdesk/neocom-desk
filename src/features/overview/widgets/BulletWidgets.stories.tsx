@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui';
 import { HOUR_MS } from '@/lib/age';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { StockBoardItem } from '@/features/stockTargets/stockBoard';
 import type { PayeeOwed } from '../data/miningTaxPayees';
 import { Widget } from './Widget';
@@ -11,7 +12,7 @@ import { corpStarbases } from './data/corpStarbaseModels';
 import type { CorpStarbaseRow } from './data/corpFeeds';
 import type { BuildContext, Feeds, KindView } from './data/types';
 import { GRID_GAP, flexRule } from './gridStyle';
-import type { WidgetSize } from './kinds';
+import type { WidgetSize, WidgetView } from './kinds';
 
 const meta = {
   title: 'overview/BulletWidgets',
@@ -58,20 +59,20 @@ const stockFeeds = (): Feeds => ({
             name: 'Efa VI - Moon 2 - Home',
             summary: { ...SUMMARY, out: 1, low: 2, ok: 3, over: 1, costToFill: 84_000_000 },
             items: [
-              item(1, 'Drake', 0, 4),
-              item(2, 'Nanite Repair Paste', 1_400, 5_000, 600),
-              item(3, 'Hornet EC-300', 30, 120, 0, 40),
-              item(4, 'Helium Fuel Block', 9_000, 12_000),
-              item(5, 'Mobile Depot', 6, 8),
-              item(6, 'Scourge Heavy Missile', 48_000, 50_000),
-              item(7, 'Hobgoblin II', 260, 200),
+              item(24698, 'Drake', 0, 4),
+              item(28668, 'Nanite Repair Paste', 1_400, 5_000, 600),
+              item(23707, 'Hornet EC-300', 30, 120, 0, 40),
+              item(4247, 'Helium Fuel Block', 9_000, 12_000),
+              item(33474, 'Mobile Depot', 6, 8),
+              item(209, 'Scourge Heavy Missile', 48_000, 50_000),
+              item(2456, 'Hobgoblin II', 260, 200),
             ],
           },
           {
             listId: 'amarr',
             name: 'Amarr VIII (Oris) - Emperor Family Academy',
             summary: { ...SUMMARY, low: 1, ok: 1 },
-            items: [item(8, 'Large Skill Injector', 1, 3), item(9, 'Tengu', 2, 2)],
+            items: [item(40520, 'Large Skill Injector', 1, 3), item(29984, 'Tengu', 2, 2)],
           },
         ],
         totals: { out: 1, low: 3 },
@@ -169,13 +170,16 @@ function Board({
   feeds,
   build = (feeds, ctx) => buildView(kind, feeds, ctx),
   sizes = ['S', 'M', 'L', 'F'],
+  view = 'chart',
 }: {
   kind: string;
   feeds: () => Feeds;
   build?: (feeds: Feeds, ctx: BuildContext) => KindView;
   sizes?: WidgetSize[];
+  view?: WidgetView;
 }): ReactNode {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const built = build(feeds(), {
     t,
     now: NOW,
@@ -189,12 +193,9 @@ function Board({
     <div className="mx-auto grid max-w-page gap-3 px-4 pt-3 pb-8">
       <PageHeader title="Overview" />
       <div className="flex flex-wrap items-start" style={{ gap: GRID_GAP }}>
-        {sizes.map((size) => (
-          <div key={size} style={flexRule(size, false)}>
-            <Widget
-              widget={{ id: size, kind, size, view: 'chart', scope: 'header' }}
-              previewView={built}
-            />
+        {sizes.map((size, i) => (
+          <div key={`${size}-${i}`} style={flexRule(size, isPhone)}>
+            <Widget widget={{ id: size, kind, size, view, scope: 'header' }} previewView={built} />
           </div>
         ))}
       </div>
@@ -215,4 +216,21 @@ export const MiningTaxOnePayee: Story = {
 };
 export const StarbasesEverySize: Story = {
   render: () => <Board kind="corpStarbases" feeds={starbaseFeeds} build={corpStarbases} />,
+};
+
+export const StockSmart: Story = {
+  render: () => (
+    <Board
+      kind="stock"
+      feeds={stockFeeds}
+      sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']}
+      view="smart"
+    />
+  ),
+};
+export const StockSmartPhone: Story = {
+  render: () => (
+    <Board kind="stock" feeds={stockFeeds} sizes={['S', 'S', 'M', 'L', 'F']} view="smart" />
+  ),
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

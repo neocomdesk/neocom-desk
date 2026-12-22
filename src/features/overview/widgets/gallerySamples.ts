@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { ChartModel } from './charts/types';
-import type { KindView, ListRow } from './data/types';
+import type { KindView, ListRow, SmartItem, SmartModel, SmartPicture } from './data/types';
 import { swing } from '@/features/overview/samplePilot';
 
 type Row = readonly [title: string, detail: string, value: string];
@@ -12,6 +12,7 @@ interface Sample {
   note?: string;
   rows: readonly Row[];
   chart?: ChartModel;
+  smart?: { layout: SmartModel['layout']; pictures: readonly SmartPicture[] };
 }
 
 function series(count: number, from: number, to: number, wobble = 0.06): number[] {
@@ -28,10 +29,42 @@ const hbars = (rows: [label: string, share: number, text: string][]): ChartModel
   rows: rows.map(([label, share, text], i) => ({ key: `r${i}`, label, share, text })),
 });
 
+const item = (typeId: number): SmartPicture => ({ kind: 'item', typeId });
+
+function sampleSmart(sample: Sample, rows: readonly ListRow[]): SmartModel | undefined {
+  if (!sample.smart) return undefined;
+  const { layout, pictures } = sample.smart;
+  const items = rows.map((row, i): SmartItem => ({
+    key: row.key,
+    picture: pictures[i],
+    name: row.title,
+    detail: row.detail,
+    value: row.value ?? '',
+    tone: 'clear',
+  }));
+  const first = items[0];
+  if (!first) return undefined;
+  return {
+    layout,
+    lead: {
+      pictures: pictures.slice(0, 1),
+      name: first.name,
+      state: first.value,
+      tone: 'clear',
+      detail: first.detail,
+    },
+    sections: [{ key: 'sample', items }],
+  };
+}
+
 function buildSamples(t: TFunction): Record<string, Sample> {
   const vol = (amount: string) => t('overview.widgets.data.survey.volume', { amount });
   return {
     training: {
+      smart: {
+        layout: 'rows',
+        pictures: [item(3388), item(3327), item(3300)],
+      },
       value: '4h 12m',
       note: t('overview.gallery.samples.training.note'),
       rows: [
@@ -242,6 +275,10 @@ function buildSamples(t: TFunction): Record<string, Sample> {
       },
     },
     stock: {
+      smart: {
+        layout: 'rows',
+        pictures: [item(28668), item(34), item(62516)],
+      },
       value: t('overview.gallery.samples.stock.value'),
       unit: t('overview.gallery.samples.stock.unit'),
       note: t('overview.gallery.samples.stock.note'),
@@ -287,6 +324,10 @@ function buildSamples(t: TFunction): Record<string, Sample> {
       ],
     },
     industry: {
+      smart: {
+        layout: 'rows',
+        pictures: [item(587), item(17715), item(24702)],
+      },
       value: '3',
       unit: t('overview.gallery.samples.industry.unit'),
       note: t('overview.gallery.samples.industry.note'),
@@ -604,6 +645,14 @@ function buildSamples(t: TFunction): Record<string, Sample> {
       ],
     },
     planetary: {
+      smart: {
+        layout: 'tiles',
+        pictures: [
+          { kind: 'planet', typeId: 2015, left: 0.1 },
+          { kind: 'planet', typeId: 2017, left: 0.45 },
+          { kind: 'planet', typeId: 11, left: 0.9 },
+        ],
+      },
       value: '4',
       unit: t('overview.gallery.samples.planetary.unit'),
       note: t('overview.gallery.samples.planetary.note'),
@@ -619,6 +668,10 @@ function buildSamples(t: TFunction): Record<string, Sample> {
       ]),
     },
     structures: {
+      smart: {
+        layout: 'rows',
+        pictures: [item(35835), item(35832)],
+      },
       value: '1',
       unit: t('overview.gallery.samples.structures.unit'),
       note: t('overview.gallery.samples.structures.note'),
@@ -1189,5 +1242,6 @@ export function sampleView(kind: string, t: TFunction): KindView | undefined {
     summary: '',
     to: null,
     chart: sample.chart,
+    smart: sampleSmart(sample, rows),
   };
 }

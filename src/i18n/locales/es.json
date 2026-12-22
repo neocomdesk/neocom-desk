@@ -6265,7 +6265,21 @@
           "skipped_many": "No se pudo leer la cola de {{count}} personajes",
           "skipped_other": "No se pudo leer la cola de {{count}} personajes"
         },
-        "notTraining": "Sin entrenar"
+        "notTraining": "Sin entrenar",
+        "smart": {
+          "queueEmpty": "La cola está vacía",
+          "queueUnknown": "Cola desconocida",
+          "signIn": "Inicia sesión de nuevo",
+          "wholeQueue": "cola completa",
+          "left": "quedan {{duration}}",
+          "then": "Después {{skills}}",
+          "nothingAfter": "Nada en cola después",
+          "shortest": "Cola más corta",
+          "queueEnds": "La cola termina en {{duration}}",
+          "idleCount_one": "{{count}} personaje sin entrenar",
+          "idleCount_many": "{{count}} personajes sin entrenar",
+          "idleCount_other": "{{count}} personajes sin entrenar"
+        }
       },
       "sp": {
         "title": "Puntos de habilidad",
@@ -6444,6 +6458,19 @@
           "target": "Objetivo de stock",
           "inJobs": "En trabajos",
           "toSource": "A comprar o fabricar"
+        },
+        "smart": {
+          "listedOf": "{{listed}} de {{target}} en venta",
+          "readyCount": "{{amount}} por publicar",
+          "jobsCount": "{{amount}} en trabajos",
+          "toSource": "a comprar o fabricar",
+          "covered": "Cubierto",
+          "toList": "{{amount}} por publicar",
+          "inHangar": "Listo en el hangar",
+          "moreToSource_one": "{{count}} objeto más a comprar o fabricar",
+          "moreToSource_many": "{{count}} objetos más a comprar o fabricar",
+          "moreToSource_other": "{{count}} objetos más a comprar o fabricar",
+          "nothingToSource": "Nada que comprar ni fabricar"
         }
       },
       "lp": {
@@ -6495,6 +6522,14 @@
           "manufacturing": "Fabricación",
           "science": "Ciencia",
           "reactions": "Reacciones"
+        },
+        "smart": {
+          "ready": "Listos para entregar, {{count}}",
+          "finishing": "Próximos en terminar",
+          "nextToFinish": "El próximo en terminar",
+          "freeSlots": "Ranuras libres",
+          "freeOf": "{{free}} de {{max}}",
+          "otherPlaces": "Otros lugares"
         }
       },
       "profit": {
@@ -6583,6 +6618,14 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "Sin almacén"
+        },
+        "smart": {
+          "full": "{{percent}} % lleno",
+          "first": "La primera en parar",
+          "allRunning_one": "{{count}} colonia, en marcha",
+          "allRunning_many": "Las {{count}} colonias en marcha",
+          "allRunning_other": "Las {{count}} colonias en marcha",
+          "legend": "Anillo: tiempo restante del programa del extractor. Lleno: cuánto almacén está en uso."
         }
       },
       "militaryCampaigns": {
@@ -6763,6 +6806,16 @@
           "fuel": "Combustible restante",
           "state": "Estado",
           "timer": "Temporizador"
+        },
+        "smart": {
+          "fuel": "Combustible",
+          "gas": "Magmatic Gas",
+          "fuelIn": "combustible {{duration}}",
+          "noTimers": "No hay temporizadores activos",
+          "otherSystems": "Sistema desconocido",
+          "legend": "Las barras muestran días de combustible, hasta 30.",
+          "armorTimer": "Temporizador de blindaje",
+          "hullTimer": "Temporizador de casco"
         }
       },
       "moonChunks": {
@@ -6883,7 +6936,10 @@
           "quiet": "Tranquilo",
           "some": "Algunas bajas",
           "busy": "Concurrido"
-        }
+        },
+        "nextBusy_one": "Primer sistema concurrido: {{name}}, a {{count}} salto del inicio",
+        "nextBusy_many": "Primer sistema concurrido: {{name}}, a {{count}} saltos del inicio",
+        "nextBusy_other": "Primer sistema concurrido: {{name}}, a {{count}} saltos del inicio"
       },
       "hauling": {
         "title": "Transporte",
@@ -7901,6 +7957,7 @@
       "openPage": "Abrir página {{title}}",
       "view": "Vista",
       "views": {
+        "smart": "Inteligente",
         "number": "Número",
         "chart": "Gráfico",
         "table": "Tabla"

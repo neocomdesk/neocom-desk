@@ -457,6 +457,9 @@ const belowMarket: Builder = (feeds, { t }) => {
   };
 };
 
+const lastToEnd = (clocks: readonly JumpClock[]): JumpClock =>
+  clocks.reduce((last, clock) => (clock.endsAt > last.endsAt ? clock : last));
+
 const jumpTimers: Builder = (feeds, { t, now, zone }) => {
   const feed = feeds.jumpTimers;
   const data = feed?.data ?? null;
@@ -514,6 +517,7 @@ const jumpTimers: Builder = (feeds, { t, now, zone }) => {
     fetchedAt: data.fetchedAt,
     number: {
       value: longest > 0 ? formatCountdown(longest) : t(`${W}.jumpTimers.ready`),
+      unit: running.length > 0 ? lastToEnd(running).label : undefined,
       secondary: firstMissing
         ? {
             text: t(`${W}.jumpTimers.missing`, { timer: t(`${W}.jumpTimers.${firstMissing.key}`) }),
@@ -722,6 +726,9 @@ const routeSafety: Builder = (feeds, { t, now }) => {
     busy: trend.busy,
   });
   const counts = new Map(trend.rows.map((row) => [row.systemId, row.count]));
+  const levels = new Map(trend.rows.map((row) => [row.systemId, row.level]));
+  const busyAt = data.systems.findIndex((system) => levels.get(system.systemId) === 'busy');
+  const nextBusy = data.systems[busyAt];
   const securityOf = new Map(data.systems.map((system) => [system.systemId, system.security]));
   const chokepoint = t('travel.chokepoint');
   return {
@@ -730,6 +737,7 @@ const routeSafety: Builder = (feeds, { t, now }) => {
       value: count(trend.busy),
       unit: t(`${D}.routeSafety.unit`, { count: trend.busy }),
       secondary,
+      notes: nextBusy && [t(`${W}.routeSafety.nextBusy`, { name: nextBusy.name, count: busyAt })],
       tone: 'clear',
     },
     rows: [],

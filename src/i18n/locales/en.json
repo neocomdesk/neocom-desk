@@ -5995,7 +5995,20 @@
           "skipped_one": "{{count}} Character’s queue could not be read",
           "skipped_other": "{{count}} Characters’ queues could not be read"
         },
-        "notTraining": "Not training"
+        "notTraining": "Not training",
+        "smart": {
+          "queueEmpty": "Queue is empty",
+          "queueUnknown": "Queue not known",
+          "signIn": "Log in again",
+          "wholeQueue": "whole queue",
+          "left": "{{duration}} left",
+          "then": "Then {{skills}}",
+          "nothingAfter": "Nothing queued after",
+          "shortest": "Shortest queue",
+          "queueEnds": "Queue ends in {{duration}}",
+          "idleCount_one": "{{count}} Character not training",
+          "idleCount_other": "{{count}} Characters not training"
+        }
       },
       "sp": {
         "title": "Skill points",
@@ -6163,6 +6176,18 @@
           "target": "Stock Target",
           "inJobs": "In jobs",
           "toSource": "To buy or build"
+        },
+        "smart": {
+          "listedOf": "{{listed}} of {{target}} listed",
+          "readyCount": "{{amount}} ready to list",
+          "jobsCount": "{{amount}} in jobs",
+          "toSource": "to buy or build",
+          "covered": "Covered",
+          "toList": "{{amount}} to list",
+          "inHangar": "Ready in hangar",
+          "moreToSource_one": "{{count}} more item to buy or build",
+          "moreToSource_other": "{{count}} more items to buy or build",
+          "nothingToSource": "Nothing to buy or build"
         }
       },
       "lp": {
@@ -6212,6 +6237,14 @@
           "manufacturing": "Manufacturing",
           "science": "Science",
           "reactions": "Reactions"
+        },
+        "smart": {
+          "ready": "Ready to deliver, {{count}}",
+          "finishing": "Finishing next",
+          "nextToFinish": "Next to finish",
+          "freeSlots": "Free slots",
+          "freeOf": "{{free}} of {{max}}",
+          "otherPlaces": "Other places"
         }
       },
       "profit": {
@@ -6297,6 +6330,13 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "No storage"
+        },
+        "smart": {
+          "full": "{{percent}}% full",
+          "first": "First to stop",
+          "allRunning_one": "{{count}} colony, running",
+          "allRunning_other": "All {{count}} colonies running",
+          "legend": "Ring: time left in the extractor program. Full: how much storage is used."
         }
       },
       "militaryCampaigns": {
@@ -6462,6 +6502,16 @@
           "fuel": "Fuel left",
           "state": "State",
           "timer": "Timer"
+        },
+        "smart": {
+          "fuel": "Fuel",
+          "gas": "Magmatic Gas",
+          "fuelIn": "fuel {{duration}}",
+          "noTimers": "No timers running",
+          "otherSystems": "System not known",
+          "legend": "Bars show days of fuel, up to 30.",
+          "armorTimer": "Armor timer",
+          "hullTimer": "Hull timer"
         }
       },
       "moonChunks": {
@@ -6573,7 +6623,9 @@
           "quiet": "Quiet",
           "some": "Some kills",
           "busy": "Busy"
-        }
+        },
+        "nextBusy_one": "First busy system: {{name}}, {{count}} jump from the start",
+        "nextBusy_other": "First busy system: {{name}}, {{count}} jumps from the start"
       },
       "hauling": {
         "title": "Hauling",
@@ -7539,6 +7591,7 @@
       "openPage": "Open {{title}} page",
       "view": "View",
       "views": {
+        "smart": "Smart",
         "number": "Number",
         "chart": "Chart",
         "table": "Table"
