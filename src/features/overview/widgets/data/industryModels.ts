@@ -20,6 +20,7 @@ import { shareCell } from './cellKit';
 import { hbarsFromRows } from './chartBuilders';
 import type { NumberSecondary, TableCell, TableColumn, TableModel, TableRowModel } from './types';
 import type { Translate } from '@/lib/translate';
+import { industrySmart } from './industrySmart';
 import {
   industryJobCharts,
   industryLaneCharts,
@@ -37,6 +38,8 @@ export function elapsedShare(startMs: number, endMs: number, now: number): numbe
 
 interface JobFacts {
   key: string;
+  jobId: number;
+  typeId: number;
   label: string;
   done: boolean;
   startMs: number;
@@ -45,6 +48,7 @@ interface JobFacts {
   when: string;
   progress: number | null;
   activity: string;
+  place: string | undefined;
   location: string | undefined;
 }
 
@@ -69,9 +73,12 @@ function jobFacts(
   const facts = (job: IndustryBoardData['jobs'][number]): JobFacts => {
     const done = isJobDone(job, now);
     const endMs = Date.parse(job.end_date);
+    const place = data.locationNames?.get(job.station_id);
     const progress = done ? 1 : elapsedShare(Date.parse(job.start_date), endMs, now);
     return {
       key: String(job.job_id),
+      jobId: job.job_id,
+      typeId: job.product_type_id ?? job.blueprint_type_id,
       label: label(job),
       done,
       startMs: Date.parse(job.start_date),
@@ -80,7 +87,8 @@ function jobFacts(
       when: done ? t('overview.board.ready') : formatCountdown(secondsRemaining(job, now)),
       progress,
       activity: t(activityI18nKey(job.activity_id), { id: job.activity_id }),
-      location: shortLocation(data.locationNames?.get(job.station_id)),
+      place,
+      location: shortLocation(place),
     };
   };
   const done = jobs
@@ -146,6 +154,15 @@ function slotsChart(t: Translate, rows: readonly SlotRow[]): ChartModel | undefi
   );
 }
 
+function pilotNames(slots: readonly SlotRow[]): Map<number, string> {
+  const names = new Map<number, string>();
+  if (slots.length < 2) return names;
+  for (const { row } of slots) {
+    for (const jobId of row.jobIds ?? []) names.set(jobId, row.characterName);
+  }
+  return names;
+}
+
 export const industry: Builder = (feeds, { t, now, zone, activeCharacterId, scopeAll }) => {
   const feed = feeds.industry;
   const data = feed?.data ?? null;
@@ -178,6 +195,7 @@ export const industry: Builder = (feeds, { t, now, zone, activeCharacterId, scop
   const running = sortJobsBySoonest(jobs.filter((job) => !isJobDone(job, now)));
   const facts = jobFacts(data, jobs, t, now);
   const bars = jobBars(t, facts);
+  const pilots = pilotNames(slotRows);
   const jobLabel = jobSubject(data, t);
   const showLocation = facts.some((job) => job.location !== undefined);
 
@@ -253,6 +271,11 @@ export const industry: Builder = (feeds, { t, now, zone, activeCharacterId, scop
       ? []
       : [{ at: nextJobMs, note: t('overview.board.nextJob'), severity: 'watch', to }],
     summary: industrySummary(t, { ...data, jobs }, now),
+    smart: industrySmart(
+      t,
+      facts.map((job) => ({ ...job, pilot: pilots.get(job.jobId) })),
+      slotRows
+    ),
     chart: slotView ? slotsChart(t, slotRows) : industryChart(t, facts, now, bars),
     charts: slotView
       ? industryLaneCharts({ t, now, zone, rows: slotRows, jobs, jobLabel })

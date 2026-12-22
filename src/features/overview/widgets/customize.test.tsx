@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -226,15 +226,32 @@ describe('Customize', () => {
   });
 });
 
+const openChoices = (user: ReturnType<typeof userEvent.setup>, label: string) =>
+  user.click(screen.getByRole('menuitem', { name: new RegExp(`^${label}: `) }));
+const noChoices = (label: string) =>
+  expect(screen.queryByRole('menuitem', { name: new RegExp(`^${label}: `) })).toBeNull();
+
+const choose = (name: string) => fireEvent.click(screen.getByRole('menuitemradio', { name }));
+
 describe('Widget menu', () => {
+  it('says each current choice on its line, with the choices one level down', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Settings for Training' }));
+    expect(screen.queryByRole('menuitemradio')).toBeNull();
+    await openChoices(user, 'View');
+    expect(screen.getAllByRole('menuitemradio', { checked: true })).toHaveLength(1);
+  });
+
   it('switches the view among only the views the kind has', async () => {
     const { user, seen } = setup();
     await user.click(screen.getByRole('button', { name: 'Settings for Wallet' }));
+    await openChoices(user, 'View');
     expect(screen.getByRole('menuitemradio', { name: 'Chart' })).toBeInTheDocument();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Table' }));
+    choose('Table');
     expect(seen.current.widgets[0].view).toBe('table');
 
     await user.click(screen.getByRole('button', { name: 'Settings for Mail' }));
+    await openChoices(user, 'View');
     expect(screen.queryByRole('menuitemradio', { name: 'Chart' })).toBeNull();
     await user.keyboard('{Escape}');
   });
@@ -242,10 +259,11 @@ describe('Widget menu', () => {
   it('offers Range only to kinds with a time window', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: 'Settings for Wallet' }));
+    await openChoices(user, 'Range');
     expect(screen.getByRole('menuitemradio', { name: '90d' })).toBeInTheDocument();
-    await user.keyboard('{Escape}');
+    await user.keyboard('{Escape}{Escape}');
     await user.click(screen.getByRole('button', { name: 'Settings for Mail' }));
-    expect(screen.queryByRole('menuitemradio', { name: '90d' })).toBeNull();
+    noChoices('Range');
   });
 
   it('offers the Calendar a Range of 7d, 30d or All, on 7d for a widget stored without one', async () => {
@@ -255,10 +273,11 @@ describe('Widget menu', () => {
     };
     const { user, seen } = setup({ initial: board });
     await user.click(screen.getByRole('button', { name: /^Settings for / }));
+    await openChoices(user, 'Range');
     expect(screen.getByRole('menuitemradio', { name: '7d' })).toBeChecked();
     expect(screen.getByRole('menuitemradio', { name: '30d' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitemradio', { name: '90d' })).toBeNull();
-    await user.click(screen.getByRole('menuitemradio', { name: 'All' }));
+    choose('All');
     expect(seen.current.widgets[0].range).toBe('all');
   });
 
@@ -269,10 +288,12 @@ describe('Widget menu', () => {
     };
     const { user } = setup({ initial: board });
     await user.click(screen.getByRole('button', { name: /^Settings for / }));
-    expect(screen.queryByRole('menuitemradio', { name: '7d' })).toBeNull();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Chart' }));
+    noChoices('Range');
+    await openChoices(user, 'View');
+    choose('Chart');
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: /^Settings for / }));
+    await openChoices(user, 'Range');
     expect(screen.getByRole('menuitemradio', { name: '7d' })).toBeChecked();
   });
 
@@ -283,8 +304,9 @@ describe('Widget menu', () => {
     };
     const { user, seen } = setup({ initial: fleet });
     await user.click(screen.getByRole('button', { name: 'Settings for Structures' }));
+    await openChoices(user, 'Show');
     expect(screen.getByRole('menuitemradio', { name: 'All structures' })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Problems only' }));
+    choose('Problems only');
     expect(seen.current.widgets[0].show).toBe('problems');
   });
 
@@ -295,15 +317,18 @@ describe('Widget menu', () => {
     };
     const { user, seen } = setup({ initial: profit });
     await user.click(screen.getByRole('button', { name: 'Settings for Profit' }));
-    expect(screen.getByRole('menuitemradio', { name: 'Both' })).toBeChecked();
+    await openChoices(user, 'Characters');
     expect(screen.getByRole('menuitemradio', { name: 'All characters' })).not.toHaveAttribute(
       'aria-disabled',
       'true'
     );
-    await user.click(screen.getByRole('menuitemradio', { name: 'Trading' }));
+    await openChoices(user, 'Source');
+    expect(screen.getByRole('menuitemradio', { name: 'Both' })).toBeChecked();
+    choose('Trading');
     expect(seen.current.widgets[0].profitSource).toBe('trading');
 
     await user.click(screen.getByRole('button', { name: 'Settings for Profit' }));
+    await openChoices(user, 'Characters');
     expect(screen.getByRole('menuitemradio', { name: 'All characters' })).not.toHaveAttribute(
       'aria-disabled',
       'true'
@@ -315,14 +340,16 @@ describe('Widget menu', () => {
     const raids: OverviewLayout = { version: 1, widgets: [w('r', 'sovRaids', { view: 'table' })] };
     const { user, seen } = setup({ initial: raids });
     await user.click(screen.getByRole('button', { name: 'Settings for Skyhook raids' }));
+    await openChoices(user, 'Where');
     expect(screen.getByRole('menuitemradio', { name: 'My alliance' })).toBeChecked();
-    expect(screen.queryByRole('menuitemradio', { name: '15 jumps' })).toBeNull();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Near me' }));
+    noChoices('Radius');
+    choose('Near me');
     expect(seen.current.widgets[0].raidsWhere).toBe('near');
 
     await user.click(screen.getByRole('button', { name: 'Settings for Skyhook raids' }));
+    await openChoices(user, 'Radius');
     expect(screen.getByRole('menuitemradio', { name: '8 jumps' })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: '15 jumps' }));
+    choose('15 jumps');
     expect(seen.current.widgets[0].raidsRadius).toBe(15);
   });
 
@@ -333,31 +360,34 @@ describe('Widget menu', () => {
     };
     const { user, seen } = setup({ initial: wallet });
     await user.click(screen.getByRole('button', { name: 'Settings for Wallet' }));
+    await openChoices(user, 'Show');
     expect(screen.getByRole('menuitemradio', { name: 'Balance' })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Flow' }));
+    choose('Flow');
     expect(seen.current.widgets[0]).toMatchObject({ show: 'flow', view: 'table', range: 90 });
 
     await user.click(screen.getByRole('button', { name: 'Settings for Wallet flow' }));
+    await openChoices(user, 'Show');
     expect(screen.getByRole('menuitemradio', { name: 'Flow' })).toBeChecked();
-    await user.click(screen.getByRole('menuitemradio', { name: 'Balance' }));
+    choose('Balance');
     expect('show' in seen.current.widgets[0]).toBe(false);
   });
 
   it('gives a kind with no Show setting no Show group', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: 'Settings for Mail' }));
-    expect(screen.queryByRole('menuitemradio', { name: 'Flow' })).toBeNull();
+    noChoices('Show');
   });
 
   it('gives a kind with no Where setting no Where group', async () => {
     const { user } = setup();
     await user.click(screen.getByRole('button', { name: 'Settings for Mail' }));
-    expect(screen.queryByRole('menuitemradio', { name: 'Near me' })).toBeNull();
+    noChoices('Where');
   });
 
   it('disables All characters for a kind that reads the header Character only, with the reason', async () => {
     const { user } = setup({ initial: { version: 1, widgets: [w('a', 'sp')] } });
     await user.click(screen.getByRole('button', { name: 'Settings for Skill points' }));
+    await openChoices(user, 'Characters');
     expect(screen.getByRole('menuitemradio', { name: 'All characters' })).toHaveAttribute(
       'aria-disabled',
       'true'

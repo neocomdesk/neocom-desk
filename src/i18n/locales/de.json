@@ -5995,7 +5995,21 @@
           "skipped_one": "Die Warteschlange von {{count}} Charakter konnte nicht gelesen werden",
           "skipped_other": "Die Warteschlangen von {{count}} Charakteren konnten nicht gelesen werden"
         },
-        "notTraining": "Kein Training"
+        "notTraining": "Kein Training",
+        "smart": {
+          "queueEmpty": "Warteschlange ist leer",
+          "queueUnknown": "Warteschlange unbekannt",
+          "signIn": "Erneut anmelden",
+          "wholeQueue": "ganze Warteschlange",
+          "left": "noch {{duration}}",
+          "then": "Danach {{skills}}",
+          "nothingAfter": "Danach nichts in der Warteschlange",
+          "shortest": "Kürzeste Warteschlange",
+          "queueEnds": "Warteschlange endet in {{duration}}",
+          "idleCount_one": "{{count}} Charakter ohne Training",
+          "idleCount_other": "{{count}} Charaktere ohne Training",
+          "queuePaused": "Warteschlange ist pausiert"
+        }
       },
       "sp": {
         "title": "Skillpunkte",
@@ -6163,6 +6177,18 @@
           "target": "Bestandsziel",
           "inJobs": "In Jobs",
           "toSource": "Zu kaufen oder bauen"
+        },
+        "smart": {
+          "listedOf": "{{listed}} von {{target}} eingestellt",
+          "readyCount": "{{amount}} bereit zum Einstellen",
+          "jobsCount": "{{amount}} in Jobs",
+          "toSource": "zu kaufen oder bauen",
+          "covered": "Gedeckt",
+          "toList": "{{amount}} einzustellen",
+          "inHangar": "Bereit im Hangar",
+          "moreToSource_one": "{{count}} weiterer Gegenstand zu kaufen oder bauen",
+          "moreToSource_other": "{{count}} weitere Gegenstände zu kaufen oder bauen",
+          "nothingToSource": "Nichts zu kaufen oder bauen"
         }
       },
       "lp": {
@@ -6212,6 +6238,14 @@
           "manufacturing": "Herstellung",
           "science": "Forschung",
           "reactions": "Reaktionen"
+        },
+        "smart": {
+          "ready": "Zur Lieferung bereit, {{count}}",
+          "finishing": "Als Nächstes fertig",
+          "nextToFinish": "Als Nächstes fertig",
+          "freeSlots": "Freie Slots",
+          "freeOf": "{{free}} von {{max}}",
+          "otherPlaces": "Andere Orte"
         }
       },
       "profit": {
@@ -6297,6 +6331,13 @@
         "storage": {
           "percent": "{{percent}} %",
           "none": "Kein Lager"
+        },
+        "smart": {
+          "full": "Lager {{percent}} %",
+          "first": "Stoppt als Erste",
+          "allRunning_one": "{{count}} Kolonie, läuft",
+          "allRunning_other": "Alle {{count}} Kolonien laufen",
+          "legend": "Ring: Restzeit des Extraktorprogramms."
         }
       },
       "militaryCampaigns": {
@@ -6462,6 +6503,16 @@
           "fuel": "Treibstoff übrig",
           "state": "Status",
           "timer": "Timer"
+        },
+        "smart": {
+          "fuel": "Treibstoff",
+          "gas": "Magmatisches Gas",
+          "fuelIn": "Treibstoff {{duration}}",
+          "noTimers": "Keine Timer laufen",
+          "otherSystems": "System unbekannt",
+          "legend": "Balken zeigen Tage an Treibstoff, bis zu 30.",
+          "armorTimer": "Panzerungs-Timer",
+          "hullTimer": "Hüllen-Timer"
         }
       },
       "moonChunks": {
@@ -6573,7 +6624,9 @@
           "quiet": "Ruhig",
           "some": "Einige Abschüsse",
           "busy": "Belebt"
-        }
+        },
+        "nextBusy_one": "Erstes belebtes System: {{name}}, {{count}} Sprung vom Start",
+        "nextBusy_other": "Erstes belebtes System: {{name}}, {{count}} Sprünge vom Start"
       },
       "hauling": {
         "title": "Transport",
@@ -7539,6 +7592,7 @@
       "openPage": "Seite „{{title}}“ öffnen",
       "view": "Ansicht",
       "views": {
+        "smart": "Smart",
         "number": "Zahl",
         "chart": "Diagramm",
         "table": "Tabelle"
@@ -7623,7 +7677,6 @@
         "trading": "Handel",
         "both": "Beides"
       },
-      "factionCurrent": "Fraktion: {{faction}}",
       "factionChoice": {
         "all": "Alle",
         "amarr": "Amarr",
@@ -7657,7 +7710,9 @@
       "columnsDefault": "Standardspalten",
       "columnsAlreadyDefault": "Dies sind die Standardspalten",
       "columnsBudget_one": "Diese Größe zeigt die ersten {{count}} angehakten",
-      "columnsBudget_other": "Diese Größe zeigt die ersten {{count}} angehakten"
+      "columnsBudget_other": "Diese Größe zeigt die ersten {{count}} angehakten",
+      "current": "{{label}}: {{value}}",
+      "faction": "Fraktion"
     }
   },
   "widgetCharts": {

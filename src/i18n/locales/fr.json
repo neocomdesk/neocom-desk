@@ -6265,7 +6265,22 @@
           "skipped_many": "Les files de {{count}} personnages n'ont pas pu être lues",
           "skipped_other": "Les files de {{count}} personnages n'ont pas pu être lues"
         },
-        "notTraining": "Pas d'entraînement"
+        "notTraining": "Pas d'entraînement",
+        "smart": {
+          "queueEmpty": "La file est vide",
+          "queueUnknown": "File inconnue",
+          "signIn": "Reconnexion requise",
+          "wholeQueue": "file entière",
+          "left": "{{duration}} restant",
+          "then": "Ensuite {{skills}}",
+          "nothingAfter": "Rien ensuite dans la file",
+          "shortest": "File la plus courte",
+          "queueEnds": "La file se termine dans {{duration}}",
+          "idleCount_one": "{{count}} personnage à l'arrêt",
+          "idleCount_many": "{{count}} personnages à l'arrêt",
+          "idleCount_other": "{{count}} personnages à l'arrêt",
+          "queuePaused": "La file est en pause"
+        }
       },
       "sp": {
         "title": "Points de compétence",
@@ -6444,6 +6459,19 @@
           "target": "Cible de stock",
           "inJobs": "En tâches",
           "toSource": "À acheter ou fabriquer"
+        },
+        "smart": {
+          "listedOf": "{{listed}} listés sur {{target}}",
+          "readyCount": "{{amount}} à lister",
+          "jobsCount": "{{amount}} en tâches",
+          "toSource": "à acheter ou fabriquer",
+          "covered": "Couvert",
+          "toList": "{{amount}} à lister",
+          "inHangar": "Prêt dans le hangar",
+          "moreToSource_one": "{{count}} autre objet à acheter ou fabriquer",
+          "moreToSource_many": "{{count}} autres objets à acheter ou fabriquer",
+          "moreToSource_other": "{{count}} autres objets à acheter ou fabriquer",
+          "nothingToSource": "Rien à acheter ni à fabriquer"
         }
       },
       "lp": {
@@ -6495,6 +6523,14 @@
           "manufacturing": "Fabrication",
           "science": "Science",
           "reactions": "Réactions"
+        },
+        "smart": {
+          "ready": "Prêtes à livrer, {{count}}",
+          "finishing": "Prochaines à se terminer",
+          "nextToFinish": "La prochaine à se terminer",
+          "freeSlots": "Emplacements libres",
+          "freeOf": "{{free}} sur {{max}}",
+          "otherPlaces": "Autres lieux"
         }
       },
       "profit": {
@@ -6583,6 +6619,14 @@
         "storage": {
           "percent": "{{percent}} %",
           "none": "Aucun stockage"
+        },
+        "smart": {
+          "full": "Stockage {{percent}} %",
+          "first": "Première à s'arrêter",
+          "allRunning_one": "{{count}} colonie, en cours",
+          "allRunning_many": "Les {{count}} colonies sont en cours",
+          "allRunning_other": "Les {{count}} colonies sont en cours",
+          "legend": "Anneau : temps restant du programme de l'extracteur."
         }
       },
       "militaryCampaigns": {
@@ -6763,6 +6807,16 @@
           "fuel": "Carburant restant",
           "state": "État",
           "timer": "Minuteur"
+        },
+        "smart": {
+          "fuel": "Carburant",
+          "gas": "Gaz magmatique",
+          "fuelIn": "carburant {{duration}}",
+          "noTimers": "Aucun minuteur en cours",
+          "otherSystems": "Système inconnu",
+          "legend": "Les barres montrent les jours de carburant, jusqu'à 30.",
+          "armorTimer": "Minuteur de blindage",
+          "hullTimer": "Minuteur de coque"
         }
       },
       "moonChunks": {
@@ -6883,7 +6937,10 @@
           "quiet": "Calme",
           "some": "Quelques kills",
           "busy": "Fréquenté"
-        }
+        },
+        "nextBusy_one": "Premier système fréquenté : {{name}}, à {{count}} saut du départ",
+        "nextBusy_many": "Premier système fréquenté : {{name}}, à {{count}} sauts du départ",
+        "nextBusy_other": "Premier système fréquenté : {{name}}, à {{count}} sauts du départ"
       },
       "hauling": {
         "title": "Transport",
@@ -7901,6 +7958,7 @@
       "openPage": "Ouvrir la page {{title}}",
       "view": "Vue",
       "views": {
+        "smart": "Intelligent",
         "number": "Nombre",
         "chart": "Graphique",
         "table": "Tableau"
@@ -7986,7 +8044,6 @@
         "trading": "Commerce",
         "both": "Les deux"
       },
-      "factionCurrent": "Faction : {{faction}}",
       "factionChoice": {
         "all": "Toutes",
         "amarr": "Amarr",
@@ -8021,7 +8078,9 @@
       "columnsAlreadyDefault": "Ce sont les colonnes par défaut",
       "columnsBudget_one": "Cette taille affiche la première colonne cochée ({{count}})",
       "columnsBudget_many": "Cette taille affiche les {{count}} premières colonnes cochées",
-      "columnsBudget_other": "Cette taille affiche les {{count}} premières colonnes cochées"
+      "columnsBudget_other": "Cette taille affiche les {{count}} premières colonnes cochées",
+      "current": "{{label}} : {{value}}",
+      "faction": "Faction"
     }
   },
   "widgetCharts": {

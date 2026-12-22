@@ -1,8 +1,17 @@
+import type { CorpBoardItem } from '@/engine/corp/board';
 import type { CorpLabel } from '@/features/corp/corpTicker';
+import { DAY_MS } from '@/lib/age';
 import { fractionBar, shareText, signTone } from '@/lib/share';
 import type { TableCell } from './types';
 
 export { fractionBar };
+
+export const FUEL_BAR_HORIZON_MS = 30 * DAY_MS;
+
+export const fuelShare = (item: CorpBoardItem): number | undefined =>
+  item.timing !== 'timed' || item.withinStaleWindow
+    ? undefined
+    : fractionBar(item.remainingMs ?? 0, FUEL_BAR_HORIZON_MS);
 
 export type CellTone = 'good' | 'caution' | 'bad';
 

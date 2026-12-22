@@ -6535,7 +6535,23 @@
           "skipped_many": "Не удалось прочитать очереди {{count}} персонажей",
           "skipped_other": "Не удалось прочитать очереди {{count}} персонажа"
         },
-        "notTraining": "Не обучается"
+        "notTraining": "Не обучается",
+        "smart": {
+          "queueEmpty": "Очередь пуста",
+          "queueUnknown": "Очередь неизвестна",
+          "signIn": "Войдите снова",
+          "wholeQueue": "вся очередь",
+          "left": "осталось {{duration}}",
+          "then": "Затем {{skills}}",
+          "nothingAfter": "Дальше в очереди ничего нет",
+          "shortest": "Самая короткая очередь",
+          "queueEnds": "Очередь закончится через {{duration}}",
+          "idleCount_one": "{{count}} персонаж не обучается",
+          "idleCount_few": "{{count}} персонажа не обучаются",
+          "idleCount_many": "{{count}} персонажей не обучаются",
+          "idleCount_other": "{{count}} персонажа не обучаются",
+          "queuePaused": "Очередь приостановлена"
+        }
       },
       "sp": {
         "title": "Очки навыков",
@@ -6725,6 +6741,20 @@
           "target": "Целевой запас",
           "inJobs": "В заданиях",
           "toSource": "Купить или произвести"
+        },
+        "smart": {
+          "listedOf": "выставлено {{listed}} из {{target}}",
+          "readyCount": "{{amount}} к выставлению",
+          "jobsCount": "{{amount}} в заданиях",
+          "toSource": "купить или произвести",
+          "covered": "Обеспечено",
+          "toList": "выставить {{amount}}",
+          "inHangar": "Готово в ангаре",
+          "moreToSource_one": "ещё {{count}} предмет купить или произвести",
+          "moreToSource_few": "ещё {{count}} предмета купить или произвести",
+          "moreToSource_many": "ещё {{count}} предметов купить или произвести",
+          "moreToSource_other": "ещё {{count}} предмета купить или произвести",
+          "nothingToSource": "Покупать и производить ничего не нужно"
         }
       },
       "lp": {
@@ -6778,6 +6808,14 @@
           "manufacturing": "Производство",
           "science": "Наука",
           "reactions": "Реакции"
+        },
+        "smart": {
+          "ready": "Готово к доставке, {{count}}",
+          "finishing": "Скоро завершатся",
+          "nextToFinish": "Завершится первым",
+          "freeSlots": "Свободные слоты",
+          "freeOf": "{{free}} из {{max}}",
+          "otherPlaces": "Другие места"
         }
       },
       "profit": {
@@ -6869,6 +6907,15 @@
         "storage": {
           "percent": "{{percent}}%",
           "none": "Нет хранилища"
+        },
+        "smart": {
+          "full": "Хранилище {{percent}}%",
+          "first": "Остановится первой",
+          "allRunning_one": "{{count}} колония работает",
+          "allRunning_few": "{{count}} колонии, все работают",
+          "allRunning_many": "{{count}} колоний, все работают",
+          "allRunning_other": "{{count}} колонии, все работают",
+          "legend": "Кольцо: оставшееся время программы экстрактора."
         }
       },
       "militaryCampaigns": {
@@ -7064,6 +7111,16 @@
           "fuel": "Осталось топлива",
           "state": "Состояние",
           "timer": "Таймер"
+        },
+        "smart": {
+          "fuel": "Топливо",
+          "gas": "Магматический газ",
+          "fuelIn": "топливо {{duration}}",
+          "noTimers": "Таймеры не идут",
+          "otherSystems": "Система неизвестна",
+          "legend": "Полосы показывают запас топлива в днях, до 30.",
+          "armorTimer": "Таймер брони",
+          "hullTimer": "Таймер корпуса"
         }
       },
       "moonChunks": {
@@ -7193,7 +7250,11 @@
           "quiet": "Тихо",
           "some": "Есть убийства",
           "busy": "Оживлённо"
-        }
+        },
+        "nextBusy_one": "Первая оживлённая система: {{name}}, {{count}} прыжок от старта",
+        "nextBusy_few": "Первая оживлённая система: {{name}}, {{count}} прыжка от старта",
+        "nextBusy_many": "Первая оживлённая система: {{name}}, {{count}} прыжков от старта",
+        "nextBusy_other": "Первая оживлённая система: {{name}}, {{count}} прыжка от старта"
       },
       "hauling": {
         "title": "Перевозки",
@@ -8263,6 +8324,7 @@
       "openPage": "Открыть страницу «{{title}}»",
       "view": "Вид",
       "views": {
+        "smart": "Умный",
         "number": "Число",
         "chart": "График",
         "table": "Таблица"
@@ -8349,7 +8411,6 @@
         "trading": "Торговля",
         "both": "Оба источника"
       },
-      "factionCurrent": "Фракция: {{faction}}",
       "factionChoice": {
         "all": "Все",
         "amarr": "Amarr",
@@ -8385,7 +8446,9 @@
       "columnsBudget_one": "При этом размере показаны первые отмеченные: {{count}}",
       "columnsBudget_few": "При этом размере показаны первые отмеченные: {{count}}",
       "columnsBudget_many": "При этом размере показаны первые отмеченные: {{count}}",
-      "columnsBudget_other": "При этом размере показаны первые отмеченные: {{count}}"
+      "columnsBudget_other": "При этом размере показаны первые отмеченные: {{count}}",
+      "current": "{{label}}: {{value}}",
+      "faction": "Фракция"
     }
   },
   "widgetCharts": {

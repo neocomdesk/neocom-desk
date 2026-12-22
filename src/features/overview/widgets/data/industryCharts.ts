@@ -208,7 +208,7 @@ const POOL_COLOR: Record<JobSlotCategory, ChartTone> = {
   reaction: 's3',
 };
 
-const POOL_LABEL: Record<JobSlotCategory, string> = {
+export const POOL_LABEL: Record<JobSlotCategory, string> = {
   manufacturing: 'overview.widgets.industry.col.manufacturing',
   science: 'overview.widgets.industry.col.science',
   reaction: 'overview.widgets.industry.col.reactions',

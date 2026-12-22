@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui';
 import { HOUR_MS } from '@/lib/age';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { BoardStructureSource } from '@/engine/corp/board';
 import type { StructuresBoardData } from '../data/boardData';
 import { Widget } from './Widget';
@@ -26,24 +27,30 @@ const structure = (
   structureId: number,
   name: string,
   fuelDays: number,
-  timer?: { state: string; hours: number }
+  typeId: number,
+  timer?: { state: string; hours: number },
+  offline?: string
 ): BoardStructureSource => ({
   structureId,
   name,
+  typeId,
   fuelExpiresMs: at(fuelDays * 24),
   state: timer?.state ?? 'shield_vulnerable',
   stateTimerEndMs: timer ? at(timer.hours) : null,
   unanchorsAtMs: null,
-  services: [{ name: 'Manufacturing (Standard)', state: 'online' }],
+  services: [
+    { name: 'Manufacturing (Standard)', state: 'online' },
+    ...(offline ? [{ name: offline, state: 'offline' as const }] : []),
+  ],
 });
 
 const DATA: StructuresBoardData = {
   structures: [
-    structure(1, 'Efa - Sotiyo Forge', 4.2),
-    structure(2, 'Efa - Athanor Moon Drill', 1.7),
-    structure(3, 'Kador - Raitaru Yard', 18),
-    structure(4, 'Efa - Astrahus Home', 26, { state: 'armor_reinforce', hours: 9 }),
-    structure(5, 'Stain - Fortizar Keep', 45, { state: 'hull_reinforce', hours: 70 }),
+    structure(1, 'Efa - Sotiyo Forge', 4.2, 35827, undefined, 'Reprocessing'),
+    structure(2, 'Efa - Athanor Moon Drill', 1.7, 35835),
+    structure(3, 'Kador - Raitaru Yard', 18, 35825),
+    structure(4, 'Efa - Astrahus Home', 26, 35832, { state: 'armor_reinforce', hours: 9 }),
+    structure(5, 'Stain - Fortizar Keep', 45, 35833, { state: 'hull_reinforce', hours: 70 }),
   ],
   structureCount: 5,
   needsReauth: false,
@@ -52,6 +59,7 @@ const DATA: StructuresBoardData = {
 
 function Board({ sizes, view }: { sizes: WidgetSize[]; view: WidgetView }): ReactNode {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const built = structures({ structures: { data: DATA, error: false, loading: false } }, {
     t,
     now: NOW,
@@ -66,8 +74,8 @@ function Board({ sizes, view }: { sizes: WidgetSize[]; view: WidgetView }): Reac
     <div className="mx-auto grid max-w-page gap-3 px-4 pt-3 pb-8">
       <PageHeader title="Overview" />
       <div className="flex flex-wrap items-start" style={{ gap: GRID_GAP }}>
-        {sizes.map((size) => (
-          <div key={size} style={flexRule(size, false)}>
+        {sizes.map((size, i) => (
+          <div key={`${size}-${i}`} style={flexRule(size, isPhone)}>
             <Widget
               widget={{
                 id: size,
@@ -91,5 +99,13 @@ export const EverySize: Story = {
 export const Full: Story = { render: () => <Board sizes={['F']} view="chart" /> };
 export const Phone: Story = {
   render: () => <Board sizes={['S', 'M', 'L']} view="chart" />,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+
+export const SmartEverySize: Story = {
+  render: () => <Board sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']} view="smart" />,
+};
+export const SmartEverySizePhone: Story = {
+  render: () => <Board sizes={['S', 'S', 'M', 'L', 'F']} view="smart" />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };
