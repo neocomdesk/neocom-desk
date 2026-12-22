@@ -2,8 +2,6 @@
 
 _Recorded 2026-12-22 · issue #7746._
 
-- **<Decision>.** <Why, and what it rules out.>
-
 - **A colony exception sits above the system rate.** Order: Character + planet
   exception, then the system override, then the derived or assumed rate. 0% is a
   real value.

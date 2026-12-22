@@ -239,6 +239,7 @@ function ColonyRow({
   const inputId = useId();
   const noteId = useId();
   const [scope, setScope] = useState<CustomsScope>(row.colonyOverridden ? 'colony' : 'system');
+  const [switched, setSwitched] = useState(false);
   const assumedPercent = customsRatePercent(ASSUMED_UNKNOWN_CUSTOMS);
   const effectivePercent = customsRatePercent(row.taxRate);
   const inheritedPercent = customsRatePercent(row.inherited.taxRate);
@@ -294,7 +295,10 @@ function ColonyRow({
               { value: 'colony', label: t('piPlan.colonyCustomsScopeColony') },
             ]}
             value={scope}
-            onChange={setScope}
+            onChange={(next) => {
+              setSwitched(true);
+              setScope(next);
+            }}
             size={size}
             uppercase={false}
             fill
@@ -303,46 +307,50 @@ function ColonyRow({
             <label htmlFor={inputId} className="text-xs text-text-dim">
               {t('piPlan.colonyCustoms')}
             </label>
-            <PercentInput
-              key={scope}
-              id={inputId}
-              autoFocus={focusCustoms}
-              commitOn="blur"
-              size={size}
-              value={fieldPercent}
-              placeholder={
-                fieldPercent === null ? String(own ? inheritedPercent : assumedPercent) : undefined
-              }
-              aria-label={customsLabel}
-              aria-describedby={noteId}
-              onCommit={(percent) => onCustomsChange(scope, percent)}
-            />
-            <span className="text-[0.6875rem] text-text-dim">%</span>
-            <InfoTooltip
-              label={t('common.aboutLabel', { label: customsLabel })}
-              content={
-                overridden
-                  ? t('piPlan.colonyCustomsOverridden')
-                  : customsSourceText(row.taxSource, t)
-              }
-            />
+            <span className="inline-flex items-center gap-x-2 whitespace-nowrap">
+              <PercentInput
+                key={scope}
+                id={inputId}
+                autoFocus={focusCustoms && !switched}
+                commitOn="blur"
+                size={size}
+                value={fieldPercent}
+                placeholder={
+                  fieldPercent === null
+                    ? String(own ? inheritedPercent : assumedPercent)
+                    : undefined
+                }
+                aria-label={customsLabel}
+                aria-describedby={noteId}
+                onCommit={(percent) => onCustomsChange(scope, percent)}
+              />
+              <span className="text-[0.6875rem] text-text-dim">%</span>
+              <InfoTooltip
+                label={t('common.aboutLabel', { label: customsLabel })}
+                content={
+                  overridden
+                    ? t('piPlan.colonyCustomsOverridden')
+                    : customsSourceText(row.taxSource, t)
+                }
+              />
+            </span>
             {!own && row.systemOverridden && (
               <Button variant="ghost" size="sm" onClick={() => onCustomsChange('system', null)}>
                 {t('piPlan.colonyCustomsReset')}
               </Button>
             )}
-            {row.colonyOverridden && (
+            {own && row.colonyOverridden && (
               <Button variant="ghost" size="sm" onClick={() => onCustomsChange('colony', null)}>
                 {t('piPlan.colonyCustomsUseSystem')}
               </Button>
             )}
           </div>
           <p id={noteId} className="text-[0.6875rem] text-text-dim">
-            <span className="block">
-              {own
-                ? t('piPlan.colonyCustomsColonyOnly')
-                : t('piPlan.colonyCustomsSystemWide', { system: systemName })}
-            </span>
+            {!own && (
+              <span className="block">
+                {t('piPlan.colonyCustomsSystemWide', { system: systemName })}
+              </span>
+            )}
             {row.taxAssumed ? (
               <span className="inline-flex flex-wrap items-center gap-1 text-warning">
                 <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} />

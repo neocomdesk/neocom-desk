@@ -8,6 +8,7 @@ import { planBest, type BestPlan } from '@/engine/pi/planBest';
 import { planDiff } from '@/engine/pi/planDiff';
 import { salesCapPerDay, thinSales } from '@/engine/pi/salesCap';
 import type { Goal, JumpsFn } from '@/engine/pi/goalTypes';
+import { db } from '@/db';
 import { scheduleSync, setSyncedSetting } from '@/sync';
 import { useSharedJumpBasis, jumpsBetween } from '@/features/route/jumpBasis';
 import { useMediaQuery } from '@/lib/useMediaQuery';
@@ -24,6 +25,8 @@ import { useSellHub } from './sellHub';
 import {
   SYNCED_PI_COLONY_CUSTOMS_KEY,
   SYNCED_PI_CUSTOMS_KEY,
+  parseColonyCustoms,
+  parseCustomsOverrides,
   withColonyCustoms,
   withCustomsOverride,
   withoutCustomsOverride,
@@ -130,26 +133,27 @@ function GoalPlanner({
   const customsOverrides = snapshot?.customsOverrides ?? null;
   const writeCustoms = useCallback(
     (row: PlannerColonyRow, scope: CustomsScope, percent: number | null) => {
-      if (!snapshot) return;
       const rate = percent === null ? null : percent / 100;
-      const system = snapshot.customsOverrides;
-      const [key, next] =
-        scope === 'colony'
-          ? [
-              SYNCED_PI_COLONY_CUSTOMS_KEY,
-              withColonyCustoms(snapshot.colonyCustoms ?? {}, characterId, row.planetId, rate),
-            ]
-          : [
-              SYNCED_PI_CUSTOMS_KEY,
-              rate === null
-                ? withoutCustomsOverride(system, row.systemId)
-                : withCustomsOverride(system, row.systemId, rate),
-            ];
-      void setSyncedSetting(key, next)
+      const key = scope === 'colony' ? SYNCED_PI_COLONY_CUSTOMS_KEY : SYNCED_PI_CUSTOMS_KEY;
+      void db.settings
+        .get(key)
+        .then((stored) => {
+          if (scope === 'colony') {
+            const all = parseColonyCustoms(stored?.value);
+            return setSyncedSetting(key, withColonyCustoms(all, characterId, row.planetId, rate));
+          }
+          const system = parseCustomsOverrides(stored?.value);
+          return setSyncedSetting(
+            key,
+            rate === null
+              ? withoutCustomsOverride(system, row.systemId)
+              : withCustomsOverride(system, row.systemId, rate)
+          );
+        })
         .then(() => scheduleSync(characterId, { collections: ['settings'] }))
         .catch(() => {});
     },
-    [characterId, snapshot]
+    [characterId]
   );
 
   const restartHours = cadence.restartDays * HOURS_PER_DAY;
