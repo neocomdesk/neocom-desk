@@ -18,6 +18,7 @@ import {
   dateTimeAt,
   isk,
   iskOrDash,
+  dayWithYear,
   shortDate,
 } from './moonsFormat';
 import { DueWord } from './moonsParts';
@@ -148,7 +149,7 @@ export function LateNoticePanel({
           <Fact label={t(k('covers'))}>
             {t(k('coversRange'), {
               from: shortDate(first),
-              through: `${shortDate(last)} ${last.slice(0, 4)}`,
+              through: dayWithYear(last),
               count: notice.lines.length,
             })}
           </Fact>

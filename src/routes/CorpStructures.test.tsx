@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import '@/i18n';
+import i18n from '@/i18n';
 import { db } from '@/db';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import type { BoardStructureSource } from '@/engine/corp/board';
@@ -17,6 +17,7 @@ import {
 } from '@/features/corp/structures/structureColumns';
 import { configureClipboard } from '@/lib/clipboard';
 import { formatCount } from '@/lib/formatCount';
+import { formatEveDateTime } from '@/lib/eveTime';
 import { LocationProbe } from '@/test/LocationProbe';
 import { useFuelRates } from '@/features/corp/structures/fuelRatePref';
 import { CorpStructures } from './CorpStructures';
@@ -189,6 +190,21 @@ describe('CorpStructures', () => {
     expect(within(el).getByText('HOLD1')).toBeInTheDocument();
     expect(within(el).getByText('MAIN')).toBeInTheDocument();
   });
+
+  it.each(['en', 'de', 'ja', 'ru'])(
+    'names EVE time as the clock of the fuel date in %s',
+    async (language) => {
+      await i18n.changeLanguage(language);
+      try {
+        feed([ALPHA], [[10, 'HOLD1', 'Holding One']]);
+        renderPage();
+        const time = formatEveDateTime(new Date(ALPHA.fuelExpiresMs!));
+        expect(await screen.findByText(`${time} EVE`)).toBeInTheDocument();
+      } finally {
+        await i18n.changeLanguage('en');
+      }
+    }
+  );
 
   it('shows no Corporation column for one corporation, and a system for every row', async () => {
     feed([ALPHA, { ...GAMMA, corporationId: 10 }], [[10, 'HOLD1', 'Holding One']]);
