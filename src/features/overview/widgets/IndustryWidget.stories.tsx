@@ -151,7 +151,6 @@ function Board({
 export const AllCharactersEverySize: Story = {
   render: () => <Board sizes={['S', 'M', 'L', 'F']} view="chart" />,
 };
-export const AllCharactersFull: Story = { render: () => <Board sizes={['F']} view="chart" /> };
 export const AllCharactersPhone: Story = {
   render: () => <Board sizes={['S', 'L']} view="chart" />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

@@ -9,6 +9,7 @@ import { Modal } from './Modal';
 import { Popover, PopoverContent, PopoverTrigger } from './Popover';
 import { UnreadAlertsContext } from './unreadAlertsContext';
 
+/** @summary The header bell: an unread count, red when something is urgent, that opens the Alerts panel. */
 export function AlertsBell({ showWhenEmpty }: { showWhenEmpty?: boolean }) {
   const { t } = useTranslation();
   const { count, danger } = useContext(UnreadAlertsContext);

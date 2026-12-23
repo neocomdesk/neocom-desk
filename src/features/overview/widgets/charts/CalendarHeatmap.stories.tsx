@@ -34,11 +34,6 @@ const walletNet = (date: Date, i: number): number | null => {
   return Math.round((40 + wobble * 110) * 1e6);
 };
 
-const miningM3 = (date: Date, i: number): number => {
-  if (isWeekend(date)) return ((i * 29) % 11) * 4_000;
-  return i % 4 === 0 ? 0 : 20_000 + ((i * 31) % 13) * 6_000;
-};
-
 const monthLabels = (days: CalendarHeatmapChartModel['days']) => {
   const { cells } = calendarLayout(days, WEEK_STARTS_ON);
   const seen = new Set<number>();
@@ -55,12 +50,12 @@ const weekdayLabels = [0, 2, 4].map((row) => ({
   label: formatWeekday(new Date(2026, 10, 2 + row)),
 }));
 
-function useModel(kind: 'wallet' | 'mining'): CalendarHeatmapChartModel {
+function useModel(): CalendarHeatmapChartModel {
   const { t } = useTranslation();
   const days = dates.map((date, i) => ({
     key: date.toISOString(),
     dayMs: date.getTime(),
-    value: kind === 'wallet' ? walletNet(date, i) : miningM3(date, i),
+    value: walletNet(date, i),
   }));
   return {
     kind: 'calendar',
@@ -68,28 +63,22 @@ function useModel(kind: 'wallet' | 'mining'): CalendarHeatmapChartModel {
     weekStartsOn: WEEK_STARTS_ON,
     weekdayLabels,
     monthLabels: monthLabels(days),
-    scale:
-      kind === 'wallet'
-        ? {
-            kind: 'diverging',
-            gain: t('widgetCharts.common.calendar.gain'),
-            loss: t('widgetCharts.common.calendar.loss'),
-          }
-        : { kind: 'single', color: 's3' },
+    scale: {
+      kind: 'diverging',
+      gain: t('widgetCharts.common.calendar.gain'),
+      loss: t('widgetCharts.common.calendar.loss'),
+    },
     legend: {
       less: t('widgetCharts.common.calendar.less'),
       more: t('widgetCharts.common.calendar.more'),
     },
-    note: kind === 'wallet' ? 'Daily net, last 90 days' : 'Mined m³ per day, last 90 days',
-    summary:
-      kind === 'wallet'
-        ? 'Net positive on most weekdays; four large purchase days.'
-        : 'Mining most weekdays, little on weekends.',
+    note: 'Daily net, last 90 days',
+    summary: 'Net positive on most weekdays; four large purchase days.',
   };
 }
 
-function Card({ width, kind }: { width?: string; kind: 'wallet' | 'mining' }) {
-  const model = useModel(kind);
+function Card({ width }: { width?: string }) {
+  const model = useModel();
   return (
     <div
       className="rounded-md border border-line bg-panel p-3"
@@ -103,10 +92,8 @@ function Card({ width, kind }: { width?: string; kind: 'wallet' | 'mining' }) {
 export const Widths: Story = {
   render: () => (
     <div className="grid max-w-full gap-4 p-4">
-      <Card kind="wallet" width="min(100%, 440px)" />
-      <Card kind="wallet" />
-      <Card kind="mining" width="min(100%, 440px)" />
-      <Card kind="mining" />
+      <Card width="min(100%, 440px)" />
+      <Card />
     </div>
   ),
 };

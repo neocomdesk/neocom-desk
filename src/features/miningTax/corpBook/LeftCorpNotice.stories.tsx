@@ -10,7 +10,7 @@ const ashfall = {
 };
 
 const meta = {
-  title: 'Mining Tax/LeftCorpNotice',
+  title: 'miningTax/LeftCorpNotice',
   component: LeftCorpNotice,
   args: { book: ashfall, onPay: noop, onStopShowing: noop },
 } satisfies Meta<typeof LeftCorpNotice>;

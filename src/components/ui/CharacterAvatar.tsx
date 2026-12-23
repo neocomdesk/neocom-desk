@@ -17,6 +17,7 @@ interface CharacterAvatarProps {
   className?: string;
 }
 
+/** @summary A Character portrait in one of three sizes; decorative unless given `alt`. */
 export function CharacterAvatar({
   characterId,
   size = 'md',

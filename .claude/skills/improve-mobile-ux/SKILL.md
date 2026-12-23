@@ -267,7 +267,7 @@ placement)
 **Hostile review:** verdict, the objections raised, and how the finding answers
 them — including any objection overruled by evidence
 
-**Mockups:** link to the PNG README in `docs/design/mockups/`, plus the layout described in words
+**Mockups:** link to the PNG README on the `shots/<name>` branch, plus the layout described in words
 ```
 
 ## 9. Update the ledger — curate, don't append

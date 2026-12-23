@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Panel } from './Panel';
 import { IconButton } from './IconButton';
 import * as Icon from './icons';
+import { Button } from './Button';
 
 const meta = {
   title: 'ui/Panel',
@@ -38,6 +39,23 @@ export const WithActions: Story = {
     actions: <IconButton label="Refresh" icon={<Icon.Refresh />} />,
     children: 'Body content sits here.',
   },
+};
+
+/** @summary `metaOwnRow` at 390 wide: a cluster too wide to sit beside the title wraps onto its own row. */
+export const MetaOwnRowPhone: Story = {
+  args: {
+    title: 'Open orders',
+    metaOwnRow: true,
+    meta: <span className="text-xs text-text-dim">12 selling, 4 buying</span>,
+    actions: (
+      <>
+        <Button size="sm">Copy multibuy</Button>
+        <Button size="sm">Compare hubs</Button>
+      </>
+    ),
+    children: 'Body content sits here.',
+  },
+  globals: { viewport: { value: 'phone390', isRotated: false } },
 };
 
 /** @summary Anti-pattern: a Panel nested in a Panel. */

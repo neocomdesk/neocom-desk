@@ -4,6 +4,7 @@ import { GlyphSlash } from './GlyphSlash';
 import { ICON_SIZE, type IconProps } from './icons';
 import { Tooltip } from './Tooltip';
 
+/** @summary Small icon-only mark on a row; its tooltip explains it, slashed when it says "none". */
 export function GlyphMark({
   icon: Glyph,
   label,

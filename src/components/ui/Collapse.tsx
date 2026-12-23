@@ -14,6 +14,7 @@ interface CollapseProps {
   closeInstantly?: boolean;
 }
 
+/** @summary A body that slides open and shut under its toggle; it is not mounted while shut. */
 export function Collapse({ open, id, children, className, closeInstantly }: CollapseProps) {
   const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
   const [prevOpen, setPrevOpen] = useState(open);

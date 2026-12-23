@@ -307,7 +307,7 @@ industry-focused players can use it
 **Hostile review:** verdict, the objections raised, and how the proposal answers
 them — including any objection overruled by repo evidence
 
-**Mockups:** link to the PNG README in `docs/design/mockups/`, plus the layout described in words
+**Mockups:** link to the PNG README on the `shots/<name>` branch, plus the layout described in words
 ```
 
 ## 7. Update the ledger — curate, don't append

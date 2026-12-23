@@ -1,6 +1,6 @@
 # Fleets
 
-`/fleets` (nav: Social group). Plan a Fleet Op, take sign-ups, track Attendance while the boss is in fleet, and split a payout. Plan and mockups: `docs/design/mockups/fleet-ops/README.md`.
+`/fleets` (nav: Social group). Plan a Fleet Op, take sign-ups, track Attendance while the boss is in fleet, and split a payout. Plan: `docs/design/fleet-ops.md`.
 
 Code: `src/routes/{Fleets,FleetOpPage,FleetStats,FleetPayouts,SharedFleetOp}.tsx`, `src/features/fleets`, pure rules in `src/engine/fleets`.
 

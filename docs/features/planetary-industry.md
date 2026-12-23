@@ -2,7 +2,7 @@
 
 Route `/planetary-industry` (`src/routes/PlanetaryIndustry.tsx`). Nav group Progression, scope-gated entry, mobile tab (`src/app/navDestinations.ts`). Keyboard `P` goes here (`src/lib/shortcuts.ts`). Three peer tabs as path segments (`PI_TABS`, `src/app/pageTabs.ts:63`): `/colonies`, `/plan`, `/map`. A pilot with colonies lands on Colonies; others land on Plan. Each tab answers one question: what do I do when I log in, what should my planets make, how is it made (decision `20261222-202333`). Tab = path; all per-tab state is scoped query params on top.
 
-Sources read: `GLOSSARY.md` (Goal Plan, Baseline, Lift, Quick win, Bigger chain, Haul between planets, Sell market, Reset Run, Stopped, Throughput, Exportable Rate, Local Draw), `docs/ARCHITECTURE.md` (§ features/pi, route row), `docs/design/pi-tabs/{README,GRAMMAR,DESIGN-RULES,HANDOFF}.md`, `docs/research/pi-cpu-power-mechanics.md`, ADRs 0005 / 0011 / 0012, ~45 decision files in `docs/context/decisions/` (PI-named). The Advisor tab is retired (decision `20261005-183720-retire-the-pi-advisor-accepted-feature-drops`); ADRs 0011/0012 survive as the engine (`pinBudget`, `network`, `stopTier`) behind Plan/Map/Colonies figures.
+Sources read: `GLOSSARY.md` (Goal Plan, Baseline, Lift, Quick win, Bigger chain, Haul between planets, Sell market, Reset Run, Stopped, Throughput, Exportable Rate, Local Draw), `docs/ARCHITECTURE.md` (§ features/pi, route row), `docs/design/pi-tabs/` (deleted 2026-12-23, in git history), `docs/research/pi-cpu-power-mechanics.md`, ADRs 0005 / 0011 / 0012, ~45 decision files in `docs/context/decisions/` (PI-named). The Advisor tab is retired (decision `20261005-183720-retire-the-pi-advisor-accepted-feature-drops`); ADRs 0011/0012 survive as the engine (`pinBudget`, `network`, `stopTier`) behind Plan/Map/Colonies figures.
 
 ## Summary table
 
@@ -228,7 +228,7 @@ Two rules apply before any figure:
 
 ## 8. Cross-cutting UI rules
 
-- Design screens: `docs/design/mockups/pi-redesign/README.md`. Interaction grammar: `docs/DESIGN.md` §6c.
+- Design: `docs/design/pi-redesign.md`. Interaction grammar: `docs/DESIGN.md` §6c.
 - A colony row is one button. Product names that are links open the Map's product; system names that stand on their own open Place Info (`PlaceLink`).
 - Item actions not drawn as buttons (market, Show info, Open in EVE) sit in the row menu.
 - One side panel or dialog at a time, except Place Info, which opens over a panel.

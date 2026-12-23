@@ -1,6 +1,6 @@
 # Scope decisions — An Invention Plan is its own single-page plan
 
-_Recorded 2026-12-05, with the owner's approval the same day. Reverses the job-planning exclusion in `20261016-193712-invention-is-a-blueprint-acquisition-source-priced-at.md` and narrows `.out-of-scope/blueprint-job-planning.md` to research and standalone copying. Mockups: `docs/design/mockups/invention-planning/`._
+_Recorded 2026-12-05, with the owner's approval the same day. Reverses the job-planning exclusion in `20261016-193712-invention-is-a-blueprint-acquisition-source-priced-at.md` and narrows `.out-of-scope/blueprint-job-planning.md` to research and standalone copying. Mockups: `docs/design/mockups/invention-planning/`, in git history._
 
 - **Invention is its own plan, not a stage inside a Build Plan.** Invented copies are traded and contracted, and a pilot inventing is rarely building the same item at the same time (separate science slots, often separate alts). Picking "Ishtar Blueprint copy" in new-plan search makes an Invention Plan; picking "Ishtar" makes a Build Plan. Invent-to-sell is in scope.
 - **One page, like a Build Plan, no step wizard.** Inputs and outputs, costs, decryptor, who invents, the sale read and the record of what happened all sit on the plan page at once. There is no Copy → Hand over → Invent stepper.

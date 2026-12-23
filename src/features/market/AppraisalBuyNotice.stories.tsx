@@ -30,3 +30,12 @@ export const ReadingAssets: Story = { args: { state: 'ownedLoading' } };
 export const AssetsFailed: Story = { args: { state: 'ownedFailed' } };
 
 export const Stale: Story = { args: { state: 'stale' } };
+
+export const NoAssetsPermission: Story = {
+  args: {
+    state: 'noAssets',
+    grantNote: (
+      <p className="text-xs text-text-dim">Mira Voskane has not shared assets with this app.</p>
+    ),
+  },
+};

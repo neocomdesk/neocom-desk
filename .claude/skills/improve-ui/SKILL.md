@@ -285,7 +285,7 @@ fully specified
 answers them, including any objection overruled by evidence. On `ESCALATE`,
 the DESIGN.md rule at stake and both sides of the trade.
 
-**Mockups:** link to the PNG README in `docs/design/mockups/`, plus the layout described in words
+**Mockups:** link to the PNG README on the `shots/<name>` branch, plus the layout described in words
 ```
 
 ## 10. Curate the ledger

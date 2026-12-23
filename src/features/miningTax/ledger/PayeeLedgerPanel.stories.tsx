@@ -42,3 +42,5 @@ export const Empty: Story = {
 };
 
 export const Loading: Story = { args: { source: null } };
+
+export const History: Story = { args: { history: true } };
