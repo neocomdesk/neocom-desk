@@ -8,6 +8,7 @@ import {
   groupByDay,
   localMidnight,
   relativeDayFor,
+  splitDueIndustryJobs,
   splitOverdueBeforeToday,
   calendarDaysBefore,
 } from './deadlines';
@@ -268,6 +269,44 @@ describe('splitOverdueBeforeToday', () => {
       beforeToday: [],
       rest: board,
     });
+  });
+});
+
+describe('splitDueIndustryJobs', () => {
+  const dueJobs = (count: number) =>
+    Array.from({ length: count }, (_, i) => clock(`due-${i + 1}`, NOW - (count - i) * 60_000));
+
+  it('keeps three due jobs in place', () => {
+    const board = buildCharacterBoard({ nowMs: NOW, industryJobs: dueJobs(3) });
+    expect(splitDueIndustryJobs(board)).toEqual({ dueJobs: [], rest: board });
+  });
+
+  it('takes every due job out once there are more than three, in board order', () => {
+    const board = buildCharacterBoard({ nowMs: NOW, industryJobs: dueJobs(4) });
+    const { dueJobs: folded, rest } = splitDueIndustryJobs(board);
+    expect(folded.map((i) => i.subject)).toEqual(['due-1', 'due-2', 'due-3', 'due-4']);
+    expect(rest).toEqual([]);
+  });
+
+  it('leaves running jobs and every other kind in deadline order', () => {
+    const board = buildCharacterBoard({
+      nowMs: NOW,
+      industryJobs: [...dueJobs(4), clock('running', NOW + 2 * 60_000)],
+      corpJobs: [clock('corp-due', NOW - 60_000)],
+      contractExpiries: [clock('contract-due', NOW - 10 * 60_000)],
+      skillTraining: [clock('skill', NOW + 60_000)],
+    });
+    const { dueJobs: folded, rest } = splitDueIndustryJobs(board);
+    expect(folded).toHaveLength(4);
+    expect(rest.map((i) => i.subject)).toEqual(['contract-due', 'corp-due', 'skill', 'running']);
+  });
+
+  it('does not count running jobs towards the fold', () => {
+    const board = buildCharacterBoard({
+      nowMs: NOW,
+      industryJobs: [...dueJobs(3), clock('running', NOW + 60_000)],
+    });
+    expect(splitDueIndustryJobs(board)).toEqual({ dueJobs: [], rest: board });
   });
 });
 
