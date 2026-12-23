@@ -181,11 +181,27 @@ describe('MyShipsView packaged ships', () => {
 });
 
 describe('MyShipsView with unreadable assets', () => {
-  it('says "No ships found" only for assets that were actually read', async () => {
+  it('says what shows here, with no search box, when the assets read hold no ships', async () => {
     read.entries = [{ characterId: 1, name: 'Alice', assets: [] }];
     renderShips([1]);
-    expect(await screen.findByText('No ships found')).toBeInTheDocument();
+    expect(await screen.findByText('No ships')).toBeInTheDocument();
+    expect(screen.getByText(/^Ships you own in any station/)).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
     expect(screen.queryByText(/missing here/)).not.toBeInTheDocument();
+  });
+
+  it('brings the search box in only once ships have loaded', async () => {
+    read.entries = [{ characterId: 1, name: 'Alice', assets: [shipAsset({ item_id: 1 })] }];
+    renderShips([1]);
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Search ships' })).toBeInTheDocument();
+  });
+
+  it('says "No ships found" and keeps the search box when a search misses', async () => {
+    read.entries = [{ characterId: 1, name: 'Alice', assets: [shipAsset({ item_id: 1 })] }];
+    renderShips([1], undefined, '/assets/ships?ships.q=zzz');
+    expect(await screen.findByText('No ships found')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search ships' })).toHaveValue('zzz');
   });
 
   it('hands a skipped Character up to the header picker instead of naming it in the body', async () => {
@@ -197,16 +213,16 @@ describe('MyShipsView with unreadable assets', () => {
     expect(screen.queryByText(/missing here/)).not.toBeInTheDocument();
   });
 
-  it('shows "couldn\'t load" with Retry, not "No ships found", when every Character was skipped', async () => {
+  it('shows "couldn\'t load" with Retry, not "No ships", when every Character was skipped', async () => {
     read.skipped = [{ characterId: 1, name: 'Alice' }];
     renderShips([1]);
     expect(await screen.findAllByText("Couldn't load")).not.toHaveLength(0);
-    expect(screen.queryByText('No ships found')).not.toBeInTheDocument();
+    expect(screen.queryByText('No ships')).not.toBeInTheDocument();
 
     read.entries = [{ characterId: 1, name: 'Alice', assets: [] }];
     read.skipped = [];
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('No ships found')).toBeInTheDocument();
+    expect(await screen.findByText('No ships')).toBeInTheDocument();
   });
 });
 
@@ -222,7 +238,7 @@ describe('MyShipsView with saved-copy assets', () => {
   it('says nothing when every list came from ESI', async () => {
     read.entries = [{ characterId: 1, name: 'Alice', assets: [] }];
     renderShips([1]);
-    expect(await screen.findByText('No ships found')).toBeInTheDocument();
+    expect(await screen.findByText('No ships')).toBeInTheDocument();
     expect(screen.queryByText('Showing cached data')).not.toBeInTheDocument();
   });
 });

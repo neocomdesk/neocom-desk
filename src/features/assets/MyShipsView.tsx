@@ -413,6 +413,7 @@ export function MyShipsView({
     onSkippedChange
   );
   const rows = useMemo(() => (state.status === 'ready' ? state.data.rows : []), [state]);
+  const noShips = state.status === 'ready' && rows.length === 0;
   const places = usePlaces(rows, activeCharacterId, route);
   const groupIds = useMemo(
     () =>
@@ -533,39 +534,41 @@ export function MyShipsView({
       className="min-h-0 flex-1 overflow-y-auto rounded-xs border border-line bg-panel"
     >
       <div className="flex flex-col gap-3 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <SearchInput
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('assets.myShips.searchPlaceholder')}
-            aria-label={t('assets.myShips.searchLabel')}
-            className="min-w-0 flex-1"
-            pageSearch
-          />
-          {state.status === 'ready' && sorted.length > 0 && (
-            <DataTableSortPicker
-              className="sm:hidden"
-              iconOnly
-              size="md"
-              rows={sorted}
-              columns={columns.map((column) => ({
-                id: column,
-                header: t(`assets.myShips.columns.${column}`),
-                render: () => null,
-                sortValue: () => 0,
-              }))}
-              sort={{ columnId: sort.column, direction: sort.direction }}
-              onSortChange={onSortChange}
+        {rows.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <SearchInput
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('assets.myShips.searchPlaceholder')}
+              aria-label={t('assets.myShips.searchLabel')}
+              className="min-w-0 flex-1"
+              pageSearch
             />
-          )}
-          {state.status === 'ready' && sorted.length > 0 && (
-            <TableActionsMenu
-              name={t('assets.myShips.title')}
-              tableExport={shipsExport}
-              size="md"
-            />
-          )}
-        </div>
+            {state.status === 'ready' && sorted.length > 0 && (
+              <DataTableSortPicker
+                className="sm:hidden"
+                iconOnly
+                size="md"
+                rows={sorted}
+                columns={columns.map((column) => ({
+                  id: column,
+                  header: t(`assets.myShips.columns.${column}`),
+                  render: () => null,
+                  sortValue: () => 0,
+                }))}
+                sort={{ columnId: sort.column, direction: sort.direction }}
+                onSortChange={onSortChange}
+              />
+            )}
+            {state.status === 'ready' && sorted.length > 0 && (
+              <TableActionsMenu
+                name={t('assets.myShips.title')}
+                tableExport={shipsExport}
+                size="md"
+              />
+            )}
+          </div>
+        )}
         <DataGate
           status={
             state.status === 'loading'
@@ -590,10 +593,10 @@ export function MyShipsView({
           )}
           {state.status === 'ready' && sorted.length === 0 && !allSkipped && (
             <EmptyState
-              title={t('assets.myShips.emptyTitle')}
-              hint={query.trim() ? t('assets.myShips.noMatches') : undefined}
+              title={t(noShips ? 'assets.myShips.noneTitle' : 'assets.myShips.emptyTitle')}
+              hint={t(noShips ? 'assets.myShips.noneHint' : 'assets.myShips.noMatches')}
               action={
-                !query.trim() &&
+                noShips &&
                 onShowAllCharacters && (
                   <Button size="sm" onClick={onShowAllCharacters}>
                     {t('assets.myShips.showAllCharacters')}
