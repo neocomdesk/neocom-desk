@@ -22,26 +22,29 @@ export function ColonySteps({
       {row.steps.map((step) => {
         const { text, detail } = stepText(step, nowMs, names, t);
         return (
-          <li key={step.id} className="flex flex-wrap items-start gap-x-3 py-1">
-            <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 text-sm leading-5 touch:min-h-9">
+          <li key={step.id} className="py-1">
+            <label className="flex cursor-pointer items-start gap-2 text-sm leading-5 touch:min-h-9">
               <Checkbox
                 className="mt-0.5"
                 checked={step.done}
                 onChange={() => onToggleStep(step)}
               />
               <span className={cx('min-w-0 flex-1', step.done && 'text-text-dim')}>
-                {text} {detail && <span className="block text-xs text-text-dim">{detail}</span>}
+                <span className="flex items-start justify-between gap-2">
+                  <span className="min-w-0">{text}</span>{' '}
+                  {step.worth && (
+                    <span className="shrink-0 text-xs leading-5 text-success tabular-nums">
+                      {worthText(step.worth, t)}
+                    </span>
+                  )}
+                </span>{' '}
+                {detail && <span className="block text-xs text-text-dim">{detail}</span>}
               </span>
-              {step.worth && (
-                <span className="shrink-0 text-xs leading-5 text-success tabular-nums">
-                  {worthText(step.worth, t)}
-                </span>
-              )}
             </label>
             {step.idleMark && (
               <button
                 type="button"
-                className={textActionClassName()}
+                className={cx(textActionClassName(), 'ml-6')}
                 onClick={() =>
                   setIdleExpected(row.key, step.idleMark === 'markable' ? row.idleFactories : null)
                 }

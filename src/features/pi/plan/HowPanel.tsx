@@ -38,7 +38,10 @@ function pinLines(how: HowTo, { names }: PlanPage, t: Translate) {
       key: `raw-${typeId}`,
       icon: <Art typeId={typeId} size={20} />,
       text: t('piPlan.page.how.extractor', { count, item: names.type(typeId) }),
-      detail: heads === null ? undefined : t('piShared.headsEach', { count: heads }),
+      detail:
+        heads === null
+          ? undefined
+          : t(count === 1 ? 'piShared.heads' : 'piShared.headsEach', { count: heads }),
     })),
     ...factoryGroups(how.factories).map(({ kind, count, typeIds }) => ({
       key: `${kind}-${typeIds[0]}`,

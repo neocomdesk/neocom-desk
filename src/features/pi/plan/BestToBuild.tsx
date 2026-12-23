@@ -106,7 +106,10 @@ function IdeaDetail({ row, page }: { row: BuildRow; page: PlanPage }) {
                   icon={<Art typeId={raw.typeId} size={20} />}
                   text={names.type(raw.typeId)}
                   detail={t('piPlan.find.setupExtractors', { count: raw.count })}
-                  figure={heads !== null && t('piShared.headsEach', { count: heads })}
+                  figure={
+                    heads !== null &&
+                    t(raw.count === 1 ? 'piShared.heads' : 'piShared.headsEach', { count: heads })
+                  }
                 />
               ))}
             </ul>

@@ -105,7 +105,7 @@ for (const [label, viewport] of VIEWPORTS) {
 
       await page.goto('./planetary-industry/map?product=9832&goals=9832:240');
       await expect(
-        page.getByRole('checkbox', { name: /second Coolant factory on Tanoo I/ })
+        page.getByRole('checkbox', { name: /second Coolant factory on Tanoo I/i })
       ).toBeChecked({ timeout: 20_000 });
     });
   });

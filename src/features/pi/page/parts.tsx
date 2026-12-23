@@ -138,12 +138,15 @@ export function DetailItem({
           {icon}
         </span>
       )}
-      <span className="min-w-0 flex-1 text-sm leading-5">
-        {text} {detail && <span className="block text-xs text-text-dim">{detail}</span>}
-      </span>
-      {figure && (
-        <span className="shrink-0 text-right text-xs leading-5 tabular-nums">{figure}</span>
-      )}
+      <div className="min-w-0 flex-1 text-sm leading-5">
+        <div className="flex items-start justify-between gap-2">
+          <span className="min-w-0">{text}</span>
+          {figure && (
+            <span className="shrink-0 text-right text-xs leading-5 tabular-nums">{figure}</span>
+          )}
+        </div>
+        {detail && <div className="text-xs leading-4 text-text-dim">{detail}</div>}
+      </div>
     </li>
   );
 }
