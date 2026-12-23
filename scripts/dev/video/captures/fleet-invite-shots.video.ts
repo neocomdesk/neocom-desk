@@ -1,4 +1,4 @@
-import { test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
 import { SCENE_AT, openV22, v22Ops } from '../scenes/v22-fleets/world';
@@ -251,5 +251,12 @@ test.describe('1024', () => {
     }));
     await open(page, op);
     await shot(page, 'boss-signups-1024');
+    const over = await page.getByRole('table').evaluateAll((tables) =>
+      tables.map((table) => {
+        const panel = table.closest('section') ?? table.parentElement!;
+        return table.getBoundingClientRect().right - panel.getBoundingClientRect().right;
+      })
+    );
+    expect(Math.max(...over)).toBeLessThanOrEqual(0);
   });
 });

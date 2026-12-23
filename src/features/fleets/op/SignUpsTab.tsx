@@ -126,13 +126,7 @@ export function SignUpsTab({
           characterId={s.characterId}
           name={s.name}
           standing={standings?.get(s.characterId)}
-          mark={
-            <>
-              {queueMark(s.characterId)}
-              {tight && s.answer !== 'coming' && answerPill(s)}
-              {tight && isNotReady(s) && ready(s)}
-            </>
-          }
+          mark={queueMark(s.characterId)}
           detail={
             phone ? (
               <>
@@ -142,6 +136,11 @@ export function SignUpsTab({
                 <FitMarks op={op} pilot={s} />
                 <SkillCheck op={op} pilot={s} own={mine.has(s.characterId)} />
                 {ready(s)}
+              </>
+            ) : tight && (s.answer !== 'coming' || isNotReady(s)) ? (
+              <>
+                {s.answer !== 'coming' && answerPill(s)}
+                {isNotReady(s) && ready(s)}
               </>
             ) : undefined
           }
