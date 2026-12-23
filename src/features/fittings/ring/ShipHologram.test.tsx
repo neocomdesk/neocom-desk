@@ -8,6 +8,7 @@ import { fakeMediaQueryList, stubViewport } from '@/test/viewport';
 const show = vi.fn();
 const setStance = vi.fn();
 const setExpanded = vi.fn();
+const setPadding = vi.fn();
 const setWarp = vi.fn();
 const setHighSlots = vi.fn();
 const setSubsystems = vi.fn();
@@ -39,6 +40,7 @@ afterEach(() => {
   show.mockReset();
   setStance.mockReset();
   setExpanded.mockReset();
+  setPadding.mockReset();
   setWarp.mockReset();
   setHighSlots.mockReset();
   setSubsystems.mockReset();
@@ -60,6 +62,7 @@ function shows() {
   show.mockResolvedValue({
     setStance,
     setExpanded,
+    setPadding,
     setWarp,
     setHighSlots,
     setSubsystems,
@@ -481,6 +484,17 @@ describe('ShipHologram', () => {
         compact: false,
         animate: true,
       });
+    });
+
+    it('keeps the hull inside the ring by padding the picture, and drops the padding when expanded', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      render(<ShipHologram typeId={587} name="Rifter" padding={0.2} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'fittings.ring.expandShip' }));
+      expect((show.mock.calls[0] as ShowCall)[2]).toMatchObject({ padding: 0.2 });
+      expect(setPadding).toHaveBeenLastCalledWith(0);
+      fireEvent.click(screen.getByRole('button', { name: 'common.close' }));
+      await waitFor(() => expect(setPadding).toHaveBeenLastCalledWith(0.2));
     });
 
     it('moves the one canvas into a full-page view and back, telling the ship each time', async () => {

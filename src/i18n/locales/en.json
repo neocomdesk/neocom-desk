@@ -555,7 +555,32 @@
       "droneCount": "{{inSpace}} of {{carried}} launched",
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} can’t use",
-      "rackCantUse_other": "{{count}} can’t use"
+      "rackCantUse_other": "{{count}} can’t use",
+      "rackMenu": {
+        "open": "Open radial menu for {{rack}}",
+        "label": "{{rack}} actions",
+        "online": "Online all",
+        "overload": "Overload all",
+        "offline": "Offline all",
+        "unfit": "Unfit all",
+        "unload": "Unload charges",
+        "browse": "Browse modules"
+      },
+      "card": {
+        "optimal": "Optimal range {{value}}",
+        "falloff": "Falloff range {{value}}",
+        "dps": "Damage per second {{value}}",
+        "tracking": "Tracking {{value}} rad/s",
+        "hotkey": "Hotkey {{key}}",
+        "emptySlot": "Empty {{rack}} slot",
+        "browseHint": "Click to browse modules",
+        "dragHint": "Or drag one here",
+        "addModule": "Add module"
+      },
+      "hover": {
+        "info": "Show info for {{name}}"
+      },
+      "hoverButtons": "Module shortcuts"
     },
     "edit": {
       "stateLabel": "State of {{name}}",

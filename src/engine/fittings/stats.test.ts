@@ -273,6 +273,24 @@ describe('extractModuleResult', () => {
     });
   });
 
+  it("reads a turret module's optimal, falloff, tracking and damage per second", () => {
+    const attributes = new Map([
+      [-12, { value: 41.5 }],
+      [54, { value: 15000 }],
+      [158, { value: 12000 }],
+      [160, { value: 0.0125 }],
+    ]);
+    expect(
+      extractModuleResult({ attributes, state: 'active', max_state: 'overload' }).weapon
+    ).toEqual({ optimal: 15000, falloff: 12000, tracking: 0.0125, dps: 41.5 });
+  });
+
+  it('leaves a module that deals no damage and has no range without weapon figures', () => {
+    expect(
+      extractModuleResult({ attributes: new Map(), state: 'online', max_state: 'active' })
+    ).not.toHaveProperty('weapon');
+  });
+
   it("reads a Reactive Armor Hardener's own adapted resonances", () => {
     const attributes = new Map([
       [ITEM_DOGMA_ATTRIBUTE.resistanceShiftAmount, { value: 6 }],

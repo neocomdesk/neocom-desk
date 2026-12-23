@@ -579,7 +579,32 @@
       "rackCantUse_one": "{{count}} нельзя использовать",
       "rackCantUse_few": "{{count}} нельзя использовать",
       "rackCantUse_many": "{{count}} нельзя использовать",
-      "rackCantUse_other": "{{count}} нельзя использовать"
+      "rackCantUse_other": "{{count}} нельзя использовать",
+      "rackMenu": {
+        "open": "Открыть радиальное меню: {{rack}}",
+        "label": "Действия: {{rack}}",
+        "online": "Включить все",
+        "overload": "Перегрузить все",
+        "offline": "Выключить все",
+        "unfit": "Снять все",
+        "unload": "Выгрузить заряды",
+        "browse": "Обзор модулей"
+      },
+      "card": {
+        "optimal": "Оптимальная дальность {{value}}",
+        "falloff": "Дальность спада {{value}}",
+        "dps": "Урон в секунду {{value}}",
+        "tracking": "Наведение {{value}} рад/с",
+        "hotkey": "Горячая клавиша {{key}}",
+        "emptySlot": "Пустой слот ({{rack}})",
+        "browseHint": "Нажмите, чтобы выбрать модуль",
+        "dragHint": "Или перетащите его сюда",
+        "addModule": "Добавить модуль"
+      },
+      "hover": {
+        "info": "Показать информацию: {{name}}"
+      },
+      "hoverButtons": "Быстрые действия модуля"
     },
     "edit": {
       "stateLabel": "Состояние: {{name}}",

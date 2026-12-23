@@ -1257,6 +1257,8 @@ link goes and _what_ a view shows is Neocom Desk's own. When this section is
 silent, follow the platform convention (WCAG 2.2, WAI-ARIA APG, Apple HIG,
 Material, Windows).
 
+**Rack radial menu (Fitting ring).** The small dashed-ring button beside a rack on the Fitting ring opens a six-wedge radial menu of whole-rack actions (Unfit all, Online all, Overload all, Offline all, Unload charges, Browse modules). It opens on a click or tap and stays open until a wedge, an outside click or Escape; hover alone never opens it. A wedge is a `menuitem` (arrow keys move between wedges, Enter or Space chooses), disabled wedges dim and do nothing. A click on a module still steps its state and the module's right-click menu is unchanged. The ring's gauge scales follow the in-game ring: CPU in `accent`, powergrid in a soft `danger` red (the game's colour, so on this ring a healthy powergrid is not an error), calibration a short dim scale. Over budget a scale turns full `danger` and pulses, and an overloaded module's tile reads `danger` red here, as in the game.
+
 **Tooltip timing.** A hover waits 400ms before a bubble opens, so a pointer
 crossing a toolbar or table doesn't drop one in its path. Once a bubble is up,
 the next trigger opens at once, and that holds for 300ms after it closes, so

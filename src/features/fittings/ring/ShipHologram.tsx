@@ -43,12 +43,14 @@ export function ShipHologram({
   typeId,
   name,
   compact = false,
+  padding = 0,
   stance,
   modules = [],
 }: {
   typeId: number;
   name: string;
   compact?: boolean;
+  padding?: number;
   stance?: TacticalModeKind;
   modules?: readonly FittingModule[];
 }) {
@@ -159,6 +161,7 @@ export function ShipHologram({
             animate: animate.current,
             glide: false,
             compact,
+            padding,
             background: sentBackground,
             onLost: () => setStatus('failed'),
             skin: pickedNow.current?.typeId === typeId ? pickedNow.current.skin : readSkin(typeId),
@@ -189,16 +192,17 @@ export function ShipHologram({
       drawn.remove();
       setCanvas(null);
     };
-  }, [typeId, unavailable, compact, backgroundReady]);
+  }, [typeId, unavailable, compact, backgroundReady, padding]);
 
   useEffect(() => {
     expandedNow.current = open;
     shownShip.current?.setExpanded(open);
+    shownShip.current?.setPadding(open ? 0 : padding);
     const home = holder.current;
     if (!canvas || !home) return;
     if (open && fullHost) fullHost.append(canvas);
     else home.append(canvas);
-  }, [canvas, open, fullHost]);
+  }, [canvas, open, fullHost, padding]);
 
   const held = useRef<Animation[]>([]);
   const sweep = (reverse: boolean, done?: () => void) => {

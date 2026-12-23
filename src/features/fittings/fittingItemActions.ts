@@ -39,6 +39,7 @@ export interface FittingItemActions {
   chargesFor: (module: FittingModule) => number[];
   chargePickerInput?: () => ChargePickerInput | null;
   unloadGroup: (at: readonly ModuleAt[]) => void;
+  removeGroup: (at: readonly ModuleAt[]) => void;
   copyToAllOfType: (rack: FittingSlotKind, index: number) => void;
   hasVariants: (typeId: number) => boolean;
   openVariations: (rack: FittingSlotKind, index: number) => void;

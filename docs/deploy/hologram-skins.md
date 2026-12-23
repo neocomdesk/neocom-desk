@@ -5,7 +5,7 @@ The Fitting Ring's centre ship is drawn by
 (`package.json`). Its files (hulls, normal maps, skins and the two indexes, `ships.json` and `skins.json`) are
 built by that repository's pipeline and hosted by us in the `neocom-snapshots` R2 bucket under
 `hologram-skins/v5/`, served from `data.neocomdesk.com` (`src/features/fittings/ring/skinsUrl.ts`). The nebula
-and grid behind the ship are the seven files in `public/hologram/`. A new ship or a CCP retexture needs a
+and grid behind the ship are the seven files in `public/hologram/v2/`. A new ship or a CCP retexture needs a
 rebuild, by hand, a few times a year at most; CI never does it.
 
 ## Rebuild and upload
@@ -14,12 +14,12 @@ Needs: what the package's [building guide](https://github.com/neocomdesk/eve-shi
 lists (Node 22.18+, `uv`, about 6 GB of disk), and a logged-in wrangler (`npx wrangler@4 whoami` prints your
 email; if not, `npx wrangler@4 login`).
 
-1. Build every hull in a clone of the package at the tag `package.json` names (`v1.2.0` today). Its pipeline keeps converted textures and hull
+1. Build every hull in a clone of the package at the tag `package.json` names (`v1.3.0` today). Its pipeline keeps converted textures and hull
    shading between runs, and writes the same format as the viewer `package.json` names:
 
    ```sh
    git clone https://github.com/neocomdesk/eve-ship-hologram.git ../eve-ship-hologram
-   cd ../eve-ship-hologram && git checkout v1.2.0 && npm ci
+   cd ../eve-ship-hologram && git checkout v1.3.0 && npm ci
    node pipeline/build.mjs --out ../neocom-desk/.cache/hologram-skins
    ```
 
@@ -34,7 +34,7 @@ email; if not, `npx wrangler@4 login`).
 
    It writes the content-hashed folders (`hulls/`, `normals/`, `sets/`, `decals/`, `planes/`, `effects/`,
    `occlusion/`, `stances/`, `warps/`, `turrets/`, `paints/`) as immutable, skipping files already there, then `ships.json` and `skins.json`
-   (cached five minutes). The build's `backdrop/` folder is not uploaded: the app serves `public/hologram/`.
+   (cached five minutes). The build's `backdrop/` folder is not uploaded: the app serves `public/hologram/v2/`.
 
 3. Open a ship in the ring on `dev.neocomdesk.com`. The service worker caches the content-hashed folders
    cache-first by name and always fetches the two indexes, so a reload shows the new build.
