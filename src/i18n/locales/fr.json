@@ -5854,7 +5854,7 @@
     "acceleratorEnds": "Fin {{at}}",
     "acceleratorDetectedHint": "Deviné d'après les attributs de ce personnage. EVE ne nous dit pas quand il se termine. Cliquez sur le crayon pour définir la date de fin.",
     "acceleratorEdit": "Modifier l'accélérateur de {{name}}",
-    "netWorthTooltip": "Au {{day}} : ISK {{isk}} · actifs {{assets}} · ordres d'achat {{escrow}} · ordres de vente {{sellOrders}} · contrats {{contracts}}",
+    "netWorthTooltip": "Au {{day}} : ISK {{isk}} · possessions {{assets}} · ordres d'achat {{escrow}} · ordres de vente {{sellOrders}} · contrats {{contracts}}",
     "queueState": "File",
     "queueStates": {
       "training": "En entraînement",
@@ -7807,7 +7807,7 @@
         "netWorth": {
           "note": "+0,8 Md ce mois-ci",
           "wallet": "Portefeuille",
-          "assets": "Actifs",
+          "assets": "Possessions",
           "orders": "Ordres de vente"
         },
         "orders": {
@@ -8109,12 +8109,12 @@
       "listSummary": "{{note}} : {{items}}. Passez au Tableau pour les chiffres.",
       "moreInTable": "{{shown}} affichés sur {{count}} ; le Tableau les liste tous.",
       "places": {
-        "note": "Valeur des actifs par station.",
+        "note": "Valeur des possessions par station.",
         "elsewhere": "Dans l’espace / autre",
-        "summary": "Valeur des actifs par station : {{stations}}.",
+        "summary": "Valeur des possessions par station : {{stations}}.",
         "topShare": "{{place}} détient {{share}} % de la valeur.",
         "onePlace": "Toute la valeur se trouve à {{place}} : {{value}}.",
-        "partial": "Ne couvre que les actifs qui ont été lus.",
+        "partial": "Ne couvre que les possessions qui ont été lues.",
         "rest_one": "Reste ({{count}})",
         "rest_many": "Reste ({{count}})",
         "rest_other": "Reste ({{count}})",
@@ -9311,7 +9311,7 @@
       "walletCrumb": "Portefeuille",
       "layers": {
         "isk": "ISK",
-        "assets": "Actifs",
+        "assets": "Possessions",
         "escrow": "Séquestre des ordres",
         "sellOrders": "Ordres de vente",
         "contracts": "Dans des contrats"
@@ -18388,7 +18388,7 @@
           "piPicks": "Les ressources choisies par planète dans l’onglet PI.",
           "miningTax": "Les bénéficiaires du minage lunaire, les attributions, les liens de paiement et l’historique des modifications que l’application y a apportées pour vous.",
           "fittings": "Les fits enregistrés dans Mes fittings : nom et code de partage.",
-          "netWorthSnapshots": "L’historique quotidien de votre valeur nette : portefeuille, valeur des actifs, PLEX et ordres sous séquestre par jour, en simples nombres.",
+          "netWorthSnapshots": "L’historique quotidien de votre valeur nette : portefeuille, valeur des possessions, PLEX et ordres sous séquestre par jour, en simples nombres.",
           "characterAccelerators": "Quel accélérateur cérébral, d’après vous, est actif sur chaque personnage : son bonus et sa fin.",
           "miningTaxNote": "Inclut les totaux de minerai et d’ISK tels qu’enregistrés, car cet enregistrement fait office de facture.",
           "notificationFeed": "Les alertes que vous avez déjà vues.",
