@@ -23,9 +23,9 @@ const posted = (patch: Partial<PostedOp> = {}): PostedOp => ({
   wanted: true,
   ...patch,
 });
-const seen = (ops: PostedOp[], pulledAt = PULLED): FleetPostedSnapshot => ({
-  lists: [{ pulledAt, ops }],
-  nowMs: pulledAt,
+const seen = (ops: PostedOp[], listedAt = PULLED): FleetPostedSnapshot => ({
+  lists: [{ listedAt, ops }],
+  nowMs: listedAt,
 });
 const later = (...ops: PostedOp[]) => seen(ops, PULLED + 5 * MINUTE_MS);
 
@@ -54,6 +54,7 @@ describe('diffFleetOpPosted', () => {
         title: 'Roam',
         type: 'combat',
         startsAt: 500 * MINUTE_MS,
+        rank: 0,
       },
     ]);
     expect(diffFleetOpPosted(1, later(posted()), later(posted()))).toEqual([]);
@@ -66,6 +67,19 @@ describe('diffFleetOpPosted', () => {
   it('says nothing about older ops a pilot can see since joining a corp', () => {
     const old = posted({ postedAt: PULLED - 60 * MINUTE_MS });
     expect(diffFleetOpPosted(1, seen([]), later(old))).toEqual([]);
+  });
+
+  it('says nothing about an op whose posting time the server does not know', () => {
+    expect(diffFleetOpPosted(1, seen([]), later(posted({ postedAt: null })))).toEqual([]);
+  });
+
+  it('puts the op that starts soonest first', () => {
+    const late = posted({ opId: 'late', startsAt: 900 * MINUTE_MS });
+    const fires = diffFleetOpPosted(1, seen([]), later(late, posted({ opId: 'soon' })));
+    expect(fires.map(({ opId, rank }) => [opId, rank])).toEqual([
+      ['soon', 0],
+      ['late', 1],
+    ]);
   });
 
   it('still fires for an op posted while the app was closed', () => {

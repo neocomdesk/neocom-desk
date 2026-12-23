@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { acrossCharactersKey, occurrenceKey, occurrenceFiredAt } from './occurrenceKey';
+import {
+  acrossCharactersKey,
+  fleetOpPathOfKey,
+  occurrenceKey,
+  occurrenceFiredAt,
+} from './occurrenceKey';
 import type {
   NotificationFire,
   SpExtractionFire,
@@ -190,9 +195,30 @@ describe('occurrenceKey', () => {
       acrossCharactersKey('calendarEventStarting', 7, mine)
     );
     expect(acrossCharactersKey('newMail', 7, '7:newMail:5')).toBeUndefined();
+    expect(fleetOpPathOfKey('fleetOpPosted', '7:fleetOpPosted:op-1')).toBe('/fleets/op-1');
+    expect(fleetOpPathOfKey('fleetOpStarting', '7:fleetOpStarting:op-1:9')).toBe('/fleets/op-1');
+    expect(fleetOpPathOfKey('newMail', '7:newMail:5')).toBeUndefined();
     expect(acrossCharactersKey('fleetOpPosted', 7, '7:fleetOpPosted:op-1')).toBe(
       'fleetOpPosted:op-1'
     );
+  });
+
+  it('dates posted Fleet ops so the one starting soonest sorts first', () => {
+    const at = (rank: number, now: number) =>
+      occurrenceFiredAt(
+        {
+          eventId: 'fleetOpPosted',
+          characterId: 7,
+          opId: `op-${rank}`,
+          title: 'Roam',
+          type: 'combat',
+          startsAt: 1,
+          rank,
+        },
+        now
+      );
+    expect(at(0, 10_000)).toBe(10_000);
+    expect(at(1, 10_050)).toBeLessThan(at(0, 10_000));
   });
 
   it('keys calendar events on identity alone — the name and start time do not move them', () => {

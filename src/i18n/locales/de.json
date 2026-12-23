@@ -8549,6 +8549,7 @@
         "industry": "Industrie",
         "mail": "Mail",
         "calendar": "Ingame-Kalender",
+        "fleet": "Flotten-Ops",
         "structures": "Strukturen",
         "skills": "Skills"
       },
@@ -14435,7 +14436,7 @@
       },
       "fleetOpPosted": {
         "title": "Flotten-Op veröffentlicht",
-        "body": "{{op}} · {{type}} · {{when}}"
+        "body": "{{op}}\n{{type}} · {{when}}"
       },
       "communityJoinRequest": {
         "title": "Beitrittsanfrage für {{community}}",
@@ -17275,11 +17276,12 @@
       },
       "vettingSharedHint": "Wird gesendet, wenn ein Pilot einen Bericht mit Ihrer Corporation teilt. Erreicht Prüfer, die die Prüfung in den letzten 30 Tagen geöffnet haben.",
       "claimFiledHint": "Wird gesendet, wenn ein Pilot einen SRP-Antrag oder einen Verlustantrag zu einer von Ihnen erstellten Flotten-Op einreicht. SRP-Anträge erreichen SRP-Offiziere, die SRP in den letzten 30 Tagen geöffnet haben.",
-      "fleetInviteSentHint": "Wird gesendet, wenn der Flottenboss Sie aus einer Flotten-Op einlädt, für die Sie angemeldet sind oder auf deren Warteliste Sie stehen. Kommt auch während der Ruhezeit.",
+      "fleetInviteSentHint": "Wird gesendet, wenn der Flottenboss Sie aus einer Flotten-Op einlädt, für die Sie angemeldet sind oder auf deren Warteliste Sie stehen. Die erste kommt auch während der Ruhezeit.",
       "fleetOpPosted": {
         "whichOps": "Welche Ops",
         "postedTo": "Sichtbar für",
-        "flyableOnly": "Nur Ops mit einem Schiff, das ich fliegen kann"
+        "flyableOnly": "Nur Ops mit einem Schiff, das ich fliegen kann",
+        "nothingPicked": "Keine Alarme, bis Sie jeweils mindestens eine Option wählen."
       },
       "corpTaxBookSyncStoppedHint": "Wird gesendet, wenn unser Server die automatische Synchronisierung Ihrer Corporation stoppt. Erreicht die Bearbeiter des Buchs, die das Corp-Steuerbuch in den letzten 30 Tagen geöffnet haben.",
       "extractorExpiringHint": "Kommt bis zu 72 Stunden im Voraus an, auch bei geschlossener App. Öffnen Sie die App mindestens so oft, um es aktuell zu halten. Planetare Industrie zeigt immer den tatsächlichen Ablauf.",
@@ -25900,6 +25902,8 @@
       "sent": "Eingeladen",
       "sentAgo": "Eingeladen vor {{ago}}",
       "failed": "Einladung fehlgeschlagen",
+      "failedFor": "{{name}}: {{reason}}",
+      "unrecorded": "{{name}} wurde in EVE eingeladen, hat aber kein Pop-up von der App bekommen.",
       "accept": "Nehmen Sie sie in EVE als {{name}} an.",
       "grantTitle": "In die Flotte einladen",
       "grantHint": "EVE fragt Sie einmal. Kopieren Sie bis dahin den Namen des Piloten und fügen Sie ihn in das Einladungsfeld Ihres Flottenfensters ein.",

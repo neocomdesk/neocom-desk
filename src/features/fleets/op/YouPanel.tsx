@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 import { openInvites } from '@/engine/fleets/invites';
 import { attendanceRows, fleetLength } from '@/engine/fleets/opView';
-import { opState, waitlistOf, type FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, opState, waitlistOf, type FleetViewer } from '@/engine/fleets/ops';
 import type { FleetOp } from '@/engine/fleets/types';
 import { MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
@@ -31,7 +31,7 @@ export function YouPanel({
   const flew = Math.max(0, ...rows.map((row) => row.ms));
   const queue = waitlistOf(op);
   const position = queue.findIndex((w) => mine.has(w.characterId)) + 1;
-  const manages = viewer.creator || viewer.boss;
+  const manages = managesOp(viewer);
 
   return (
     <Panel title={t('fleets.op.you.title')}>

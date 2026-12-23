@@ -50,7 +50,7 @@ Sign in with EVE SSO (first Character, or add an alt), choose how much to grant,
 - `SCOPE_GROUPS` (`registry.ts`) has 29 groups: every read one is default-on (#6102; `20261112-075549`) — wallet, marketOrders, contracts, assets, industry, mining, planets, mail, calendar, notifications, characterDetails, fittings, currentShip, corp, structureMarkets, jumpFatigue, corpProjects, killmails, mercenaryDens — and the seven Write to EVE ones (mailSend, mailOrganize, calendarRespond, fittingsWrite, autopilot, openWindow, fleetInvite; `section: 'write'`) are opt-in. Holding a corp scope calls nothing: Corp Role gates decide every corp read.
 - Plain login/Add: whole Base Grant, never unioned with other Characters' grants (#295; revocation judged requested-vs-granted).
 - Re-auth/Grant for a known Character: Core + named groups + that Character's stored scopes (never narrows) + every default-on Permission it lacks, minus any unticked in the stored Customize choice (one trip fills every gap, #6102; Customize unreadable -> no fill); remembers current page (`rememberThisPage`; refuses `/callback` and `//host`).
-- `CustomizePermissionsDialog` (#1522): Core rows locked (skills and queue, structure lookup, tagged Required); iterates all `SCOPE_GROUPS` (`CustomizePermissionsDialog.tsx:146`, count `:140`) in two columns (one on phone), every read Permission checked by default, the six Write to EVE ones tagged Opt-in and unchecked; Select all / Select none; counter "Optional . N of 26"; submit "Log in with selected permissions" -> `beginCustomizedAddCharacterLogin`. Selection persists device-locally only on submit (`customizeSelection.ts`, stored `{ groups }`; a bare list saved before #6102 reads with the six formerly opt-in read Permissions ticked); controls disabled until hydrated; persist failure still logs in.
+- `CustomizePermissionsDialog` (#1522): Core rows locked (skills and queue, structure lookup, tagged Required); iterates all `SCOPE_GROUPS` (`CustomizePermissionsDialog.tsx:146`, count `:140`) in two columns (one on phone), every read Permission checked by default, the seven Write to EVE ones tagged Opt-in and unchecked; Select all / Select none; counter "Optional . N of 29"; submit "Log in with selected permissions" -> `beginCustomizedAddCharacterLogin`. Selection persists device-locally only on submit (`customizeSelection.ts`, stored `{ groups }`; a bare list saved before #6102 reads with the six formerly opt-in read Permissions ticked); controls disabled until hydrated; persist failure still logs in.
 - Settings > Permissions (`PermissionsPanel.tsx`) changes the grant later.
 
 ## Callback flow
@@ -104,7 +104,6 @@ Dexie `characters`, `tokens` (refresh token never leaves device). `sessionStorag
 ## Observed gaps
 
 - Dead-grant redirect to `/login` is bounced by `Login` to `/characters` (`Login.tsx:Login()`) with no message; `state.from` unused. `useAuthFailure` is read only by `AuthFailureNotice`, `tokenProvider`, `PlanetaryIndustry`.
-- Stale "13" text: `src/app/loginFlow.ts:146` ("Customize offers all 13 either way") and `CustomizePermissionsDialog.tsx:11` ("all 13 Permissions") vs `SCOPE_GROUPS` = 15 (`registry.ts:53`); the dialog renders all 15 (`:146`, test "every one of the 15"); `loginFlow.test.ts:359` also says "all 13".
 - No logout control here (Settings > Log out & delete).
 
 ## Improvement ideas

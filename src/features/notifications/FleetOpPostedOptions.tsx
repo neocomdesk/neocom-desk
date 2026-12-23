@@ -5,7 +5,8 @@ import { FilterChip } from '@/components/ui/FilterChip';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { POSTED_AUDIENCE_KINDS } from '@/engine/fleets/postedAlert';
 import type { CharacterRef } from './CharacterChipGrid';
-import { FLEET_OP_TYPES, fleetOpPostedChoice } from './fleetOpPostedPrefs';
+import { FLEET_OP_TYPES } from '@/engine/fleets/types';
+import { fleetOpPostedChoice } from './fleetOpPostedPrefs';
 import { setFleetOpPostedChoice, type NotificationPreferencesValue } from './preferences';
 
 function ChipRow({ label, children }: { label: string; children: ReactNode }) {
@@ -37,6 +38,7 @@ export function FleetOpPostedOptions({
       characters.map((character) => character.characterId),
       patch
     );
+  const nothingAlerts = choice.audiences.length === 0 || choice.types.length === 0;
   return (
     <div className="space-y-2">
       <ChipRow label={t('settings.notifications.fleetOpPosted.postedTo')}>
@@ -66,6 +68,11 @@ export function FleetOpPostedOptions({
         />
         {t('settings.notifications.fleetOpPosted.flyableOnly')}
       </label>
+      {nothingAlerts && (
+        <p role="status" className="text-xs text-warning">
+          {t('settings.notifications.fleetOpPosted.nothingPicked')}
+        </p>
+      )}
     </div>
   );
 }

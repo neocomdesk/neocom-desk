@@ -224,6 +224,16 @@ export function occurrenceKey(fire: OccurrenceFire, nowMs: number): string {
   }
 }
 
+const FLEET_OP_EVENT_IDS: readonly string[] = [
+  'fleetOpStarting',
+  'fleetOpPosted',
+  'fleetInviteSent',
+] satisfies OccurrenceFire['eventId'][];
+
+export function fleetOpPathOfKey(eventId: string, key: string): string | undefined {
+  return FLEET_OP_EVENT_IDS.includes(eventId) ? `/fleets/${key.split(':')[2]}` : undefined;
+}
+
 export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
   const pastOrNow = (ms: number | undefined): number =>
     ms === undefined || !Number.isFinite(ms) ? nowMs : Math.min(ms, nowMs);
@@ -240,6 +250,8 @@ export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
       return pastOrNow(fire.filedAt);
     case 'fleetInviteSent':
       return pastOrNow(fire.invitedAt);
+    case 'fleetOpPosted':
+      return nowMs - fire.rank * 1000;
     case 'skillLevelComplete':
       return fire.finishMs ?? nowMs;
     case 'cloneJumpReady':
@@ -267,7 +279,6 @@ export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
     case 'newCalendarEvent':
     case 'calendarEventStarting':
     case 'fleetOpStarting':
-    case 'fleetOpPosted':
     case 'contractFailed':
     case 'courierDeliveryDue':
     case 'contractExpiring':

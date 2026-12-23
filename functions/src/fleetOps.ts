@@ -2,6 +2,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { boundedString, docId, record } from './communities.js';
 import {
   FLEET_OP_LIMITS,
+  FLEET_OP_TYPES,
   FLEET_ROLES,
   FLEET_UNREAD_END_MS,
   inFleetNow,
@@ -12,7 +13,6 @@ import {
   type FleetClock,
   type FleetFit,
   type FleetOpHeader,
-  type FleetOpType,
   type FleetOpView,
   type FleetPilotShip,
   type FleetRole,
@@ -34,6 +34,7 @@ export const FLEET_ATTENDANCE_COLLECTION = 'attendance';
 export const FLEET_ATTENDANCE_DOC = 'record';
 export const FLEET_CLAIMS_COLLECTION = 'claims';
 export const FLEET_CLAIM_THROTTLE_COLLECTION = 'claimThrottle';
+export const FLEET_INVITES_COLLECTION = 'invites';
 
 export const FLEET_SERVER_KEEP_MS = 30 * DAY_MS;
 
@@ -41,7 +42,6 @@ const MAX_TIME = 4_102_444_800_000;
 const CLOSE_BACKDATE_MS = 7 * DAY_MS;
 
 const AUDIENCE_KINDS = ['community', 'corp', 'alliance', 'link'] as const;
-const OP_TYPES = Object.keys(FLEET_ROLES) as FleetOpType[];
 const ROLES = FLEET_ROLES.other;
 
 export type SharedAudience = FleetAudience<SharedAudienceKind>;
@@ -73,6 +73,7 @@ export interface StoredFleetOp extends FleetOpHeader {
   deletedAt: number | null;
   updatedAt: number;
   headerStamp: number;
+  postedAt?: number;
 }
 
 export type SharedOpView = FleetOpView<SharedAudienceKind, SharedEntry> & {
@@ -156,7 +157,7 @@ function parseHeader(value: unknown): FleetOpHeader {
   return {
     reimbursement: reimbursesAudience(audience) ? orNull(d.reimbursement, parseTerms) : null,
     name: boundedString(d.name, 'name', FLEET_OP_LIMITS.name),
-    type: oneOf(d.type, 'type', OP_TYPES),
+    type: oneOf(d.type, 'type', FLEET_OP_TYPES),
     audience,
     startsAt: time(d.startsAt, 'startsAt'),
     formUp: text(d.formUp, 'formUp', FLEET_OP_LIMITS.formUp),
@@ -367,6 +368,17 @@ export function bossRights(
   return op.bossId !== op.creatorId && characterIds.includes(op.bossId);
 }
 
+export function runsAsBoss(
+  op: Pick<StoredFleetOp, 'bossId' | 'creatorId' | 'creatorUid' | 'creatorOwnerHash' | 'audience'>,
+  caller: Owner & { characterId: number },
+  member: boolean
+): boolean {
+  return (
+    op.bossId === caller.characterId &&
+    (creatorRights(op, [caller], member) || bossRights(op, [caller.characterId]))
+  );
+}
+
 export function accessFor(op: StoredFleetOp, viewer: ViewerFacts): FleetAccess | null {
   if (op.deletedAt !== null) return null;
   const mine = new Set(viewer.characterIds);
@@ -457,6 +469,7 @@ export function opView(
     endedAt: op.endedAt,
     updatedAt: hidden && !onRoster(op, mine) ? op.headerStamp : op.updatedAt,
     headerStamp: op.headerStamp,
+    ...(op.postedAt === undefined ? {} : { postedAt: op.postedAt }),
     guest: hidden,
     ...(op.reopenedAt ? { reopenedAt: op.reopenedAt } : {}),
     signUps: entries(signUps),

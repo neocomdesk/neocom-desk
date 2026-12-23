@@ -10,6 +10,7 @@ import type { Attendance, FleetReading } from './attendance';
 export {
   FLEET_CAP,
   FLEET_OP_LIMITS,
+  FLEET_OP_TYPES,
   FLEET_ROLES,
   ownedByCorpOrCommunity,
   reimbursesAudience,

@@ -16,6 +16,12 @@ vi.mock('../sendFleetInvite', async (importOriginal) => ({
   sendFleetInvite: send,
 }));
 
+const report = vi.hoisted(() => vi.fn());
+vi.mock('../fleetSync', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../fleetSync')>()),
+  reportInvite: report,
+}));
+
 const LIVE = Date.now() - 3_600_000;
 
 const show = async (patch: Partial<FleetOp> = {}, tab = 'signups') => {
@@ -43,6 +49,7 @@ const row = async (list: string, pilot: string) =>
 describe('fleet invites', () => {
   beforeEach(async () => {
     send.mockReset();
+    report.mockReset().mockResolvedValue(true);
     await db.fleetOps.clear();
     await db.tokens.clear();
     await seedCharacter(1, 'Creator');
@@ -68,6 +75,49 @@ describe('fleet invites', () => {
     );
     expect((await row(list, pilot)).getByText('Invited')).toBeVisible();
     expect((await row(list, pilot)).queryByRole('button', { name: 'Copy name' })).toBeNull();
+  });
+
+  it('says why at the press when EVE refuses, and keeps Invite last', async () => {
+    send.mockResolvedValue({ ok: false, failure: { kind: 'refused', message: 'Not online' } });
+    await show();
+    await userEvent.click(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Invite' })
+    );
+    expect(await screen.findByText(/^Pilot 3: .*Not online/)).toBeVisible();
+    const buttons = (await row('Waitlist', 'Pilot 3')).getAllByRole('button');
+    const names = buttons.map((button) => button.textContent);
+    expect(names.indexOf('Copy name')).toBe(names.indexOf('Invite') - 1);
+  });
+
+  it('tells the boss when the pilot got no pop-up', async () => {
+    send.mockResolvedValue({ ok: true });
+    report.mockResolvedValue(false);
+    await show();
+    await userEvent.click(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Invite' })
+    );
+    expect(
+      await screen.findByText('Pilot 3 was invited in EVE but got no pop-up from the app.')
+    ).toBeVisible();
+    expect(await (await row('Waitlist', 'Pilot 3')).findByText('Invited')).toBeVisible();
+  });
+
+  it('puts sign-ups who are not in fleet first once the op goes live', async () => {
+    const spans = [{ from: LIVE, to: Date.now(), shipTypeId: 1, systemId: 1 }];
+    const attendance = {
+      ...EMPTY_ATTENDANCE,
+      lastReadAt: Date.now(),
+      pilots: [{ characterId: 2, spans }],
+    };
+    const signUps = [signUpFixture(2, { at: 1 }), signUpFixture(4, { at: 2 })];
+    await show({ startedAt: null, signUps, waiting: [] });
+    const pilots = () =>
+      within(screen.getByRole('table', { name: 'Sign-ups' }))
+        .getAllByText(/^Pilot \d$/)
+        .map((cell) => cell.textContent);
+    await waitFor(() => expect(pilots()).toEqual(['Pilot 2', 'Pilot 4']));
+    await db.fleetOps.update('op-1', { startedAt: LIVE, attendance });
+    await waitFor(() => expect(pilots()).toEqual(['Pilot 4', 'Pilot 2']));
   });
 
   it('offers the name to copy when EVE refuses', async () => {

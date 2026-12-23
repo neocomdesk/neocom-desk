@@ -219,7 +219,7 @@ const CASES: Case[] = [
     name: 'posted fleet ops',
     domain: fleetOpsPostedDomain,
     key: 'lists',
-    base: { pulledAt: 1000, ops: [] },
+    base: { listedAt: 1000, ops: [] },
   },
   {
     name: 'kills',

@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogFooter } from '@/components/ui/DialogFooter';
-import { opState, type FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, opState, type FleetViewer } from '@/engine/fleets/ops';
 import type { FleetAudience, FleetOp } from '@/engine/fleets/types';
 import { discordPing } from '@/engine/fleets/discordPing';
 import { writeToClipboardLater } from '@/lib/clipboard';
@@ -106,7 +106,7 @@ export function OpHeader({
   const { primary, dialog } = useShipActions(op, mine);
   const state = opState(op);
   const open = state === 'planned' || state === 'live';
-  const reopens = state === 'done' && (viewer.creator || viewer.boss);
+  const reopens = state === 'done' && managesOp(viewer);
   const close = () => setAsk(null);
   const choose = (next: Ask) => () => afterMenu.run(() => setAsk(next), { keepFocus: true });
   const copyLink = () =>

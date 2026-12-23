@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { notifyClaimFiled, type ClaimPushDeps } from './claimFiledPush.js';
+import { notifyServerEvent, type ServerEventNotifyDeps } from './serverEventNotify.js';
+import type { ClaimFiledFire } from './serverEvents.js';
 
-const deps = (over: Partial<ClaimPushDeps> = {}): ClaimPushDeps => ({
-  db: {} as ClaimPushDeps['db'],
+const deps = (over: Partial<ServerEventNotifyDeps> = {}): ServerEventNotifyDeps => ({
+  db: {} as ServerEventNotifyDeps['db'],
   now: () => 1000,
   push: { send: async () => 'sent' },
   log: vi.fn(),
@@ -10,10 +11,11 @@ const deps = (over: Partial<ClaimPushDeps> = {}): ClaimPushDeps => ({
   ...over,
 });
 
-describe('notifyClaimFiled', () => {
+describe('notifyServerEvent', () => {
   it('logs and returns when the recipients cannot be read', async () => {
     const d = deps();
-    await notifyClaimFiled(
+    await notifyServerEvent(
+      'claimFiled',
       d,
       async () => {
         throw new Error('firestore down');
@@ -28,13 +30,13 @@ describe('notifyClaimFiled', () => {
 
   it('stops waiting once the budget runs out and logs it', async () => {
     const d = deps();
-    await notifyClaimFiled(d, () => new Promise(() => {}), { opId: 'op-1' });
+    await notifyServerEvent('claimFiled', d, () => new Promise<never>(() => {}), { opId: 'op-1' });
     expect(d.log).toHaveBeenCalledWith('claimFiled push timed out', { opId: 'op-1' });
   });
 
   it('does nothing without a push sender', async () => {
-    const firesOf = vi.fn(async () => []);
-    await notifyClaimFiled(deps({ push: undefined }), firesOf, {});
+    const firesOf = vi.fn(async (): Promise<ClaimFiledFire[]> => []);
+    await notifyServerEvent('claimFiled', deps({ push: undefined }), firesOf, {});
     expect(firesOf).not.toHaveBeenCalled();
   });
 });

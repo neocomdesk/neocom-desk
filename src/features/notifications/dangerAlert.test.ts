@@ -102,6 +102,7 @@ describe('chips', () => {
       'industry',
       'mail',
       'calendar',
+      'fleet',
       'structures',
       'skills',
     ]);
@@ -119,6 +120,12 @@ describe('chips', () => {
     expect(typeChipOfGroupKey('eveType:StructureUnderAttack')).toBe('structures');
     expect(typeChipOfGroupKey('eveType:CorpAllBillMsg')).toBeNull();
     expect(typeChipOfGroupKey('event:somethingNew')).toBeNull();
+  });
+
+  it('files every fleet alert under Fleet ops', () => {
+    for (const eventId of ['fleetOpStarting', 'fleetOpPosted', 'fleetInviteSent', 'claimFiled']) {
+      expect(typeChipOfGroupKey(`event:${eventId}`)).toBe('fleet');
+    }
   });
 
   it('filters groups by chip', () => {

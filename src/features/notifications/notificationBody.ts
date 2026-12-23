@@ -15,3 +15,10 @@ export function dedupeCharacterName(body: string, name: string | null): string {
 
   return body;
 }
+
+export function bodyLines(body: string): { head: string; rest: string } {
+  const [head = '', ...rest] = body.split('\n');
+  return { head, rest: rest.join(' · ') };
+}
+
+export const bodyOnOneLine = (body: string): string => body.replaceAll('\n', ' · ');

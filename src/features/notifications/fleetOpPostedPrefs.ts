@@ -1,28 +1,43 @@
-import { POSTED_AUDIENCE_KINDS, type FleetOpPostedChoice } from '@/engine/fleets/postedAlert';
-import { FLEET_ROLES, type FleetOpType } from '@/engine/fleets/types';
-import { isRecord } from '@/engine/guards';
+import {
+  POSTED_AUDIENCE_KINDS,
+  type FleetOpPostedChoice,
+  type PostedAudienceKind,
+} from '@/engine/fleets/postedAlert';
+import { FLEET_OP_TYPES } from '@/engine/fleets/types';
 import type { NotificationPreferencesValue } from './preferencesStore';
+import { is, shapeGuard } from './snapshotShape';
 
-export const FLEET_OP_TYPES = Object.keys(FLEET_ROLES) as FleetOpType[];
+const DEFAULT_AUDIENCES: readonly PostedAudienceKind[] = ['corp', 'community'];
 
-const DEFAULT_CHOICE: FleetOpPostedChoice = {
-  audiences: ['corp', 'community'],
-  types: FLEET_OP_TYPES,
-  flyableOnly: true,
-};
+const isStoredChoice = shapeGuard<{
+  audiences: readonly string[];
+  types: readonly string[];
+  flyableOnly: boolean;
+}>({
+  audiences: is.arrayOf(is.string),
+  types: is.arrayOf(is.string),
+  flyableOnly: is.boolean,
+});
 
-const isListOf = (raw: unknown, allowed: readonly string[]) =>
-  Array.isArray(raw) && raw.every((entry) => allowed.includes(entry as string));
-
-export function isFleetOpPostedChoice(raw: unknown): raw is FleetOpPostedChoice {
-  return (
-    isRecord(raw) &&
-    isListOf(raw.audiences, POSTED_AUDIENCE_KINDS) &&
-    isListOf(raw.types, FLEET_OP_TYPES) &&
-    typeof raw.flyableOnly === 'boolean'
-  );
+function knownOf<T extends string>(
+  stored: readonly string[],
+  known: readonly T[],
+  fallback: readonly T[]
+): readonly T[] {
+  const kept = known.filter((entry) => stored.includes(entry));
+  return kept.length === 0 && stored.length > 0 ? fallback : kept;
 }
 
-export function fleetOpPostedChoice(value: NotificationPreferencesValue): FleetOpPostedChoice {
-  return value.fleetOpPosted ?? DEFAULT_CHOICE;
+export function fleetOpPostedChoice(
+  value: Pick<NotificationPreferencesValue, 'fleetOpPosted'>
+): FleetOpPostedChoice {
+  const stored = value.fleetOpPosted;
+  if (!isStoredChoice(stored)) {
+    return { audiences: DEFAULT_AUDIENCES, types: FLEET_OP_TYPES, flyableOnly: true };
+  }
+  return {
+    audiences: knownOf(stored.audiences, POSTED_AUDIENCE_KINDS, DEFAULT_AUDIENCES),
+    types: knownOf(stored.types, FLEET_OP_TYPES, FLEET_OP_TYPES),
+    flyableOnly: stored.flyableOnly,
+  };
 }

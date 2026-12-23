@@ -7,6 +7,9 @@ type Entries = Pick<FleetOp, 'signUps' | 'waiting'>;
 
 const FLEET_INVITE_LASTS_MS = 10 * MINUTE_MS;
 
+export const inviteIsOpen = (invitedAt: number, now: number): boolean =>
+  now - invitedAt < FLEET_INVITE_LASTS_MS;
+
 export function withInvite<T extends Entries>(
   op: T,
   characterId: number,
@@ -17,11 +20,17 @@ export function withInvite<T extends Entries>(
   return { signUps: mark(op.signUps), waiting: mark(op.waiting) };
 }
 
-export function invitedAtOf(op: Entries, characterId: number): number | null {
+export function invitedAtOf(
+  op: Entries & Pick<FleetOp, 'attendance'>,
+  characterId: number
+): number | null {
   const times = [...op.waiting, ...op.signUps]
     .filter((row) => row.characterId === characterId)
     .map((row) => row.invitedAt ?? 0);
-  return Math.max(0, ...times) || null;
+  const invitedAt = Math.max(0, ...times);
+  const spans = op.attendance.pilots.find((p) => p.characterId === characterId)?.spans ?? [];
+  const cameSince = spans.some((span) => span.to > invitedAt);
+  return invitedAt === 0 || cameSince ? null : invitedAt;
 }
 
 export interface OpenInvite {
@@ -40,7 +49,7 @@ export function openInvites(op: FleetOp, mine: ReadonlySet<number>, now: number)
       mine.has(characterId) &&
       !inFleet.has(characterId) &&
       invitedAt !== null &&
-      now - invitedAt < FLEET_INVITE_LASTS_MS;
+      inviteIsOpen(invitedAt, now);
     return open ? [{ characterId, name, invitedAt }] : [];
   });
 }

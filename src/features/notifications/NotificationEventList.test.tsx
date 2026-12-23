@@ -442,6 +442,19 @@ describe('NotificationEventList Topics', () => {
     );
   });
 
+  it('says so when nothing is picked for posted Fleet ops', async () => {
+    const user = userEvent.setup();
+    await useNotificationPreferences.getState().setValue({
+      ...useNotificationPreferences.getState().value,
+      fleetOpPosted: { audiences: ['corp'], types: ['combat'], flyableOnly: true },
+    });
+    render(<Harness ids={['fleetOpPosted']} />);
+    await user.click(screen.getByRole('button', { name: 'Which ops' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'My corp' }));
+    expect(await screen.findByText(/No alerts until/)).toBeInTheDocument();
+  });
+
   it('lists every matching topic in one stack while searching', () => {
     render(<Harness ids={['newMail', 'skillLevelComplete']} searching />);
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();

@@ -56,6 +56,7 @@ describe('keepOneSharedFire', () => {
       characterId,
       opId: 'op-1',
       title: 'Roam',
+      rank: 0,
       type: 'combat',
       startsAt: 1000,
     });

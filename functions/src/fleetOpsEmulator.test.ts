@@ -15,7 +15,12 @@ import {
   type FleetDeps,
   type FleetViewer,
 } from './fleetOpsStore.js';
-import { INVITE_PUSH_GAP_MS, recordFleetInvite } from './fleetInvite.js';
+import {
+  INVITE_PENDING_MS,
+  INVITE_PUSH_CAP,
+  INVITE_PUSH_GAP_MS,
+  recordFleetInvite,
+} from './fleetInvite.js';
 import { DAY_MS } from './timeConstants.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -365,8 +370,10 @@ emulatorSuite('fleet readiness', () => {
 
 emulatorSuite('fleet invites', () => {
   const sent: Record<string, string>[] = [];
+  let failing = false;
   const push = {
     send: async ({ data }: { data: Record<string, string> }) => {
+      if (failing) throw new Error('fcm down');
       sent.push(data);
       return 'id';
     },
@@ -380,21 +387,25 @@ emulatorSuite('fleet invites', () => {
   };
   const invitedAt = async (listName: string, id: number) =>
     (await db.doc(`fleetOps/${OP}/${listName}/${id}`).get()).get('invitedAt');
+  const quiet = (start: string, end: string) =>
+    db
+      .doc('deviceRegistrations/d1')
+      .update({ quietHours: { start, end, timeZone: 'UTC', allowAttacks: false } });
 
   beforeEach(async () => {
     await clearEmulator();
     now = T0;
     sent.length = 0;
+    failing = false;
     await publish(1, { startedAt: T0 });
     await db.doc('deviceRegistrations/d1').set({
       characterIds: [2, 4],
       fcmToken: 'tok',
       serverEventsByCharacter: { 2: ['fleetInviteSent'], 4: ['fleetInviteSent'] },
-      quietHours: { start: '00:00', end: '23:59', timeZone: 'UTC', allowAttacks: false },
     });
   });
 
-  it('records the invite and pushes it to the waitlisted pilot, through Quiet time', async () => {
+  it('records the invite and pushes it to the waitlisted pilot', async () => {
     await queue(2);
     await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
     expect(await invitedAt('waitlist', 2)).toBe(T0);
@@ -417,20 +428,81 @@ emulatorSuite('fleet invites', () => {
     expect(sent).toEqual([]);
   });
 
-  it('refuses an op that is not under way', async () => {
-    await publish(1, { startedAt: T0, endedAt: T0 }, false);
-    await expect(invite(1, 2)).rejects.toThrow('not under way');
+  it('takes the boss, not a creator who handed the fleet over', async () => {
+    await signUp(2);
+    await publish(1, { startedAt: T0, bossId: 3 }, false);
+    await expect(invite(1, 2)).rejects.toThrow('not yours');
+    await expect(invite(3, 2)).resolves.toEqual({ invitedAt: T0 });
   });
 
-  it('pushes again only once the gap has passed', async () => {
+  it('takes a boss whose start has not reached the server, but no finished op', async () => {
+    await signUp(2);
+    await publish(1, { startedAt: null }, false);
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
+    await publish(1, { startedAt: T0, endedAt: T0 }, false);
+    await expect(invite(1, 2)).rejects.toThrow('is over');
+  });
+
+  it('pushes again only once the gap has passed, and never more than the cap', async () => {
     await signUp(2);
     await invite(1, 2);
     now = T0 + INVITE_PUSH_GAP_MS - 1;
-    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: now });
+    expect(sent).toHaveLength(1);
+    for (let i = 1; i <= INVITE_PUSH_CAP + 1; i += 1) {
+      now = T0 + i * INVITE_PUSH_GAP_MS;
+      await invite(1, 2);
+    }
+    expect(sent).toHaveLength(INVITE_PUSH_CAP);
+    await setFleetEntry(deps(), caller(2), { opId: OP, list: 'signup', entry: null });
+    await signUp(2);
+    now += INVITE_PUSH_GAP_MS;
+    await invite(1, 2);
+    expect(sent).toHaveLength(INVITE_PUSH_CAP);
+  });
+
+  it('comes through Quiet time only the first time', async () => {
+    await quiet('00:00', '23:59');
+    await signUp(2);
+    await invite(1, 2);
     expect(sent).toHaveLength(1);
     now = T0 + INVITE_PUSH_GAP_MS;
-    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: now });
+    await invite(1, 2);
+    expect(sent).toHaveLength(1);
+    await quiet('01:00', '02:00');
+    now = T0 + 2 * INVITE_PUSH_GAP_MS;
+    await invite(1, 2);
     expect(sent).toHaveLength(2);
+  });
+
+  it('does not push a pilot who is already in the fleet', async () => {
+    await signUp(2);
+    await db.doc(`fleetOps/${OP}`).update({ rosterIds: [2] });
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
+    expect(sent).toEqual([]);
+  });
+
+  it('says a push failed, and lets the next press send it, still through Quiet time', async () => {
+    await quiet('00:00', '23:59');
+    await signUp(2);
+    failing = true;
+    await expect(invite(1, 2)).rejects.toMatchObject({ details: { reason: 'push-failed' } });
+    expect(await invitedAt('signups', 2)).toBe(T0);
+    failing = false;
+    now = T0 + 1000;
+    await invite(1, 2);
+    expect(sent).toHaveLength(1);
+  });
+
+  it('pushes on a retry when the first call died before its push', async () => {
+    await signUp(2);
+    await db.doc(`fleetOps/${OP}/invites/2`).set({ at: T0, pushes: 1, pending: true });
+    now = T0 + 1000;
+    await expect(invite(1, 2)).rejects.toMatchObject({ details: { reason: 'push-pending' } });
+    expect(sent).toEqual([]);
+    now = T0 + INVITE_PENDING_MS;
+    await invite(1, 2);
+    expect(sent).toHaveLength(1);
   });
 
   it('survives the pilot changing ship, and only they and the managers see it', async () => {
@@ -443,5 +515,37 @@ emulatorSuite('fleet invites', () => {
     expect(await seenBy(2)).toBe(T0);
     expect(await seenBy(4)).toBeUndefined();
     officers.add(4);
+  });
+});
+
+emulatorSuite('when an op was posted', () => {
+  const view = async () => (await list(2)).ops[0]!;
+
+  beforeEach(async () => {
+    await clearEmulator();
+    now = T0;
+    await publish(1);
+  });
+
+  it('is its first publish, whatever is edited or started later', async () => {
+    now = T0 + DAY_MS;
+    await publish(1, { name: 'Renamed', startedAt: now }, false);
+    const seen = await view();
+    expect(seen.headerStamp).toBe(now);
+    expect(seen.postedAt).toBe(T0);
+  });
+
+  it('stays unknown for an op stored before the field existed', async () => {
+    const stored = (await db.doc(`fleetOps/${OP}`).get()).data()!;
+    delete stored.postedAt;
+    await db.doc(`fleetOps/${OP}`).set(stored);
+    now = T0 + DAY_MS;
+    await publish(1, { name: 'Renamed' }, false);
+    expect((await view()).postedAt).toBeUndefined();
+  });
+
+  it('is told apart from the time of the list itself', async () => {
+    now = T0 + 5;
+    expect((await list(2)).listedAt).toBe(T0 + 5);
   });
 });

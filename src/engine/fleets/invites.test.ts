@@ -28,6 +28,19 @@ describe('invitedAtOf', () => {
     expect(invitedAtOf(op, 3)).toBeNull();
     expect(invitedAtOf(op, 4)).toBeNull();
   });
+
+  it('is spent once the pilot has been in fleet since', () => {
+    const seenUntil = (to: number) => ({
+      lastReadAt: NOW,
+      gaps: [],
+      pilots: [{ characterId: 2, spans: [{ from: 1, to, shipTypeId: 1, systemId: 1 }] }],
+    });
+    const op = { ...live, signUps: [signUpFixture(2, { invitedAt: minutesAgo(5) })] };
+    expect(invitedAtOf(opFixture({ ...op, attendance: seenUntil(minutesAgo(2)) }), 2)).toBeNull();
+    expect(invitedAtOf(opFixture({ ...op, attendance: seenUntil(minutesAgo(8)) }), 2)).toBe(
+      minutesAgo(5)
+    );
+  });
 });
 
 describe('openInvites', () => {
@@ -40,6 +53,19 @@ describe('openInvites', () => {
       { characterId: 2, name: 'Pilot 2', invitedAt: minutesAgo(1) },
     ]);
     expect(openInvites(op, new Set([3]), NOW)).toEqual([]);
+  });
+
+  it('goes for good once the pilot came and left', () => {
+    const attendance = {
+      lastReadAt: NOW,
+      gaps: [],
+      pilots: [
+        { characterId: 2, spans: [{ from: 1, to: NOW - 1000, shipTypeId: 1, systemId: 1 }] },
+      ],
+    };
+    expect(openInvites(opFixture({ ...live, signUps: [invited], attendance }), mine, NOW)).toEqual(
+      []
+    );
   });
 
   it('goes once the pilot is in fleet, the invite is old or the op is over', () => {

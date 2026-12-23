@@ -115,10 +115,6 @@ describe('suppressPush', () => {
       suppressPush(night, { ...quiet, allowAttacks: true }, undefined, 'priceAlertTriggered')
     ).toBe(true);
   });
-
-  it('a fleet invite always gets through: it is only good for a moment', () => {
-    expect(suppressPush(night, quiet, undefined, 'fleetInviteSent')).toBe(false);
-  });
 });
 
 describe('isAttackType', () => {

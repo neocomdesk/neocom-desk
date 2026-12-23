@@ -63,8 +63,6 @@ export function isAttackType(eveType: string | undefined): boolean {
   return eveType !== undefined && ATTACK_TYPES.has(eveType);
 }
 
-const ALWAYS_SENT_EVENTS: ReadonlySet<string> = new Set(['fleetInviteSent']);
-
 const LOSS_EVENTS: ReadonlySet<string> = new Set(['shipLost']);
 
 export function suppressPush(
@@ -73,7 +71,6 @@ export function suppressPush(
   eveType: string | undefined,
   eventId?: string
 ): boolean {
-  if (eventId !== undefined && ALWAYS_SENT_EVENTS.has(eventId)) return false;
   if (!quietHours || !isQuiet(nowMs, quietHours)) return false;
   const lossOrAttack = isAttackType(eveType) || (eventId !== undefined && LOSS_EVENTS.has(eventId));
   return !(quietHours.allowAttacks && lossOrAttack);

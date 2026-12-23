@@ -15,7 +15,7 @@ import {
   trackingView,
   type AttendanceRow,
 } from '@/engine/fleets/opView';
-import type { FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, type FleetViewer } from '@/engine/fleets/ops';
 import { attendanceEft } from '@/engine/fleets/pilotFit';
 import type { FleetOp, FleetRole } from '@/engine/fleets/types';
 import { MINUTE_MS } from '@/lib/age';
@@ -129,12 +129,10 @@ export function AttendanceTab({ op, viewer }: { op: FleetOp; viewer: FleetViewer
           seen: rows.length,
           time: clock.when(lastRead),
         })
-      : t(
-          viewer.creator || viewer.boss
-            ? 'fleets.attendance.metaLive'
-            : 'fleets.attendance.metaMember',
-          { count: inFleet, seen: rows.length }
-        );
+      : t(managesOp(viewer) ? 'fleets.attendance.metaLive' : 'fleets.attendance.metaMember', {
+          count: inFleet,
+          seen: rows.length,
+        });
 
   return (
     <Panel
@@ -169,7 +167,7 @@ export function AttendanceTab({ op, viewer }: { op: FleetOp; viewer: FleetViewer
                   name: nameOf(row),
                   eft: attendanceEft(op, row.characterId, row.shipTypeId),
                 },
-                { checks: viewer.creator || viewer.boss }
+                { checks: managesOp(viewer) }
               )}
             >
               {tr}

@@ -6,19 +6,19 @@ Code: `src/routes/{Fleets,FleetOpPage,FleetStats,FleetPayouts,SharedFleetOp}.tsx
 
 ## Summary
 
-| Feature                 | What                                                                                        | Where                                                        |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Ops list and op page    | Plan, sign up, waitlist, track, summarise                                                   | `Fleets.tsx`, `FleetOpPage.tsx`                              |
-| Tracking                | The boss's open tab reads the fleet                                                         | `FleetTracker.tsx`                                           |
-| Ctrl+K                  | Live and upcoming ops, New op, Start tracking                                               | `commandPalette/fleetOpsProvider.ts`, `FleetCommandHost.tsx` |
-| Calendar                | Ops as their own kind; make or link one from an in-game event                               | `fleetBoardSources.ts`, `CalendarEventFleetOp.tsx`           |
-| Overview and Corp Board | Fleet ops, corp fleet ops and roles widgets                                                 | `overview/widgets/data/fleetModels.ts`                       |
-| Invite                  | The boss invites a waitlisted or signed-up pilot into the EVE fleet                         | `op/useFleetInvites.tsx`, `sendFleetInvite.ts`               |
-| Community               | Fleet ops tab                                                                               | `CommunityFleetOpsTab.tsx`                                   |
-| SRP                     | Pilot picks an op; officer sees an untracked flag                                           | `useSrpFleetOps.ts`, `engine/fleets/lossOp.ts`               |
-| Show Info               | Ops flown together, in Interactions                                                         | `interactions/fleetSource.ts`                                |
-| Discord ping            | Op menu, Copy Discord ping: Discord timestamps show each reader the start in their own time | `engine/fleets/discordPing.ts`, `op/OpHeader.tsx`            |
-| Alerts                  | "Fleet op starting", 30 minutes ahead, and "Fleet op posted", while the app is open         | `engine/fleets/{fleetAlert,postedAlert}.ts`                  |
+| Feature                 | What                                                                                        | Where                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Ops list and op page    | Plan, sign up, waitlist, track, summarise                                                   | `Fleets.tsx`, `FleetOpPage.tsx`                                        |
+| Tracking                | The boss's open tab reads the fleet                                                         | `FleetTracker.tsx`                                                     |
+| Ctrl+K                  | Live and upcoming ops, New op, Start tracking                                               | `commandPalette/fleetOpsProvider.ts`, `FleetCommandHost.tsx`           |
+| Calendar                | Ops as their own kind; make or link one from an in-game event                               | `fleetBoardSources.ts`, `CalendarEventFleetOp.tsx`                     |
+| Overview and Corp Board | Fleet ops, corp fleet ops and roles widgets                                                 | `overview/widgets/data/fleetModels.ts`                                 |
+| Invite                  | The boss invites a waitlisted or signed-up pilot into the EVE fleet                         | `op/useFleetInvites.ts`, `op/InviteControls.tsx`, `sendFleetInvite.ts` |
+| Community               | Fleet ops tab                                                                               | `CommunityFleetOpsTab.tsx`                                             |
+| SRP                     | Pilot picks an op; officer sees an untracked flag                                           | `useSrpFleetOps.ts`, `engine/fleets/lossOp.ts`                         |
+| Show Info               | Ops flown together, in Interactions                                                         | `interactions/fleetSource.ts`                                          |
+| Discord ping            | Op menu, Copy Discord ping: Discord timestamps show each reader the start in their own time | `engine/fleets/discordPing.ts`, `op/OpHeader.tsx`                      |
+| Alerts                  | "Fleet op starting", 30 minutes ahead, and "Fleet op posted", while the app is open         | `engine/fleets/{fleetAlert,postedAlert}.ts`                            |
 
 ## Persistence
 
@@ -28,7 +28,7 @@ A Private op never leaves the device. Every other audience is mirrored to Firest
 
 ## Posted alert
 
-"Fleet op posted" (`fleetOpPosted`, Alerts list on, device pop-up off) compares the ops this device last downloaded with the ones before (`pollDomains/fleetOpsPosted.ts`, `engine/fleets/postedAlert.ts`). An op alerts once when it was posted after the previous download, someone else created it, it is not over, and it matches the choice in Settings, Notifications, Fleet ops, "Which ops": corp, Community or alliance, op type, and only ops with a ship the pilot can fly. The choice is account-wide and synced (`fleetOpPosted` in `sync.notificationFeedPrefs`). Corp and Community start on, alliance off. An op with no doctrine ships, or whose skills can't be checked, counts as flyable. The first download never alerts.
+"Fleet op posted" (`fleetOpPosted`, Alerts list on, device pop-up off) compares the ops this device last downloaded with the ones before (`pollDomains/fleetOpsPosted.ts`, `engine/fleets/postedAlert.ts`). An op alerts once when the server's `postedAt` is later than the previous download's `listedAt`, someone else created it, it is not over, and it matches the choice in Settings, Notifications, Fleet ops, "Which ops": corp, Community or alliance, op type, and only ops with a ship the pilot can fly. The choice is account-wide and synced (`fleetOpPosted` in `sync.notificationFeedPrefs`). Corp and Community start on, alliance off. An op with no doctrine ships, or whose skills can't be checked, counts as flyable. The first download never alerts.
 
 ## Settings
 
@@ -53,7 +53,7 @@ Pure rules: `functions/src/fleetReimbursement.ts`, re-exported and extended by `
 
 ## Invites
 
-The boss of a live op presses Invite on a waitlist or sign-up row for a pilot who is not in fleet. `sendFleetInvite.ts` posts to ESI with the boss's own token, then `recordInvite` marks the pilot on this device and `reportInvite` tells the server (`recordFleetInviteCallable`, `functions/src/fleetInvite.ts`), which stamps `invitedAt` on the entry and pushes `fleetInviteSent` to the pilot, at most once per 2 minutes. The push ignores Quiet time (`ALWAYS_SENT_EVENTS`). A Private op sends EVE's invite only. When EVE refuses, the row shows Invite failed with EVE's reason and Copy name. The invited pilot's You panel says to accept it in EVE for 10 minutes.
+The boss of a live op presses Invite on a waitlist or sign-up row for a pilot who is not in fleet. `sendFleetInvite.ts` posts to ESI with the boss's own token, then `recordInvite` marks the pilot on this device and `reportInvite` tells the server (`recordFleetInviteCallable`, `functions/src/fleetInvite.ts`), which stamps `invitedAt` on the entry and pushes `fleetInviteSent` to the pilot, at most once per 2 minutes and 5 times per op (`fleetOps/{op}/invites/{pilot}`). Only the first push ignores Quiet time, and none goes to a pilot already in fleet. A failed push is retried, then the boss gets an error toast. A Private op sends EVE's invite only. When EVE refuses, the row shows Invite failed with EVE's reason and Copy name. The invited pilot's You panel says to accept it in EVE for 10 minutes.
 
 ## Server tracking
 

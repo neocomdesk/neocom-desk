@@ -154,9 +154,9 @@ export async function recordInvite(
   op: Pick<FleetOp, 'id' | 'bossId'>,
   characterId: number,
   now: number
-): Promise<void> {
+): Promise<boolean> {
   await changeOp(op.id, (fresh) => withInvite(fresh, characterId, now));
-  void reportInvite(op.id, op.bossId, characterId);
+  return reportInvite(op.id, op.bossId, characterId);
 }
 
 export function leaveWaitlist(id: string, characterId: number): Promise<void> {

@@ -16,7 +16,7 @@ const SIZES = [
   ['390', 390, 844],
 ] as const;
 
-function feed() {
+function feed(kind: 'many' | 'single') {
   const now = Date.now();
   const row = (
     id: string,
@@ -38,9 +38,25 @@ function feed() {
   return [
     ...(AFTER
       ? [
-          posted('op-a', 'Sunday Tama roam · Combat · Sun Dec 27, 19:00 (01:00 EVE)', 4),
-          posted('op-b', 'Ice in Nourvukaiken · Mining · Mon Dec 28, 20:00 (02:00 EVE)', 4),
-          posted('op-c', 'Structure bash · Combat · Tue Dec 29, 18:30 (00:30 EVE)', 4),
+          ...(kind === 'many'
+            ? [
+                posted('op-a', 'Sunday Tama roam\nCombat · Sun Dec 27, 19:00 (01:00 EVE)', 4),
+                posted('op-b', 'Ice in Nourvukaiken\nMining · Mon Dec 28, 20:00 (02:00 EVE)', 4.02),
+              ]
+            : []),
+          posted(
+            'op-c',
+            'Structure bash with a very long name for the whole coalition\nCombat · Tue Dec 29, 18:30 (00:30 EVE)',
+            4.04
+          ),
+          row(
+            `${MIRA.id}:fleetInviteSent:op-a:1`,
+            MIRA.id,
+            'fleetInviteSent',
+            'Waitlist invite sent',
+            'Sunday Tama roam. Accept it in EVE.',
+            1
+          ),
         ]
       : []),
     row(
@@ -65,7 +81,7 @@ for (const [size, width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await hideSandboxNoise(page);
     await openWorld(page, './overview');
-    await putRows(page, 'notificationFeed', feed(), { clear: true });
+    await putRows(page, 'notificationFeed', feed('many'), { clear: true });
     await page.reload();
     await page
       .getByRole('button', { name: /^Alerts/ })
@@ -77,6 +93,14 @@ for (const [size, width, height] of SIZES) {
     if (AFTER) {
       await panel.getByRole('button', { name: /Fleet op posted, 3 alerts/ }).click();
       await shot(page, `bell-open-${size}`);
+      await putRows(page, 'notificationFeed', feed('single'), { clear: true });
+      await page.reload();
+      await page
+        .getByRole('button', { name: /^Alerts/ })
+        .first()
+        .click();
+      await panel.getByRole('tab', { name: /^Inbox/ }).waitFor();
+      await shot(page, `bell-single-${size}`);
     }
     await page.goto('./settings/notifications?topic=fleet');
     await page.getByText('Fleet op starting').first().waitFor();
@@ -87,5 +111,11 @@ for (const [size, width, height] of SIZES) {
         .evaluate((box) => box.scrollIntoView({ block: 'center' }));
     }
     await shot(page, `settings-${size}`);
+    if (!AFTER) return;
+    for (const name of ['My corp', 'A community']) {
+      await page.getByRole('button', { name }).click();
+    }
+    await page.getByText(/^No alerts until/).waitFor();
+    await shot(page, `settings-none-${size}`);
   });
 }

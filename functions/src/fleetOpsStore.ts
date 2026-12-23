@@ -14,7 +14,7 @@ import { claimsFor } from './fleetClaims.js';
 import {
   attendanceRef,
   claimsCollection,
-  clearClaims,
+  clearClaimsAndInvites,
   clearList,
   listCollection,
   nextStamp,
@@ -74,6 +74,7 @@ export interface FleetDeps {
 }
 
 export interface FleetListResult {
+  listedAt: number;
   ops: SharedOpView[];
   unchanged: string[];
   deleted: string[];
@@ -220,6 +221,7 @@ export async function publishFleetOp(
     const startedAt = header.startedAt ?? (tracked ? live.startedAt : null);
     const reopened = !isClosed && (live?.endedAt ?? null) !== null;
     const reopenedAt = reopened ? deps.now() : (live?.reopenedAt ?? null);
+    const postedAt = live?.audienceKey === audienceKey ? live.postedAt : deps.now();
     const next: StoredFleetOp = {
       ...header,
       startedAt,
@@ -245,6 +247,7 @@ export async function publishFleetOp(
       deletedAt: null,
       updatedAt: stamp,
       headerStamp: stamp,
+      ...(postedAt === undefined ? {} : { postedAt }),
     };
     tx.set(ref, next);
     return { updatedAt: stamp, closed: isClosed };
@@ -531,7 +534,7 @@ async function tombstone(db: Firestore, opId: string, now: number): Promise<void
   });
   await clearList(db, ref, 'signup');
   await clearList(db, ref, 'waitlist');
-  await clearClaims(db, ref);
+  await clearClaimsAndInvites(db, ref);
   await attendanceRef(ref).delete();
 }
 
@@ -663,6 +666,7 @@ export async function listFleetOps(
   viewers: readonly FleetViewer[],
   have: ReadonlyMap<string, number>
 ): Promise<FleetListResult> {
+  const listedAt = deps.now();
   const keys = await viewerKeys(deps, viewers);
   const affiliations = await deps.affiliations(viewers.map((v) => v.characterId));
   const mine = new Set(viewers.map((v) => v.characterId));
@@ -694,7 +698,7 @@ export async function listFleetOps(
     return held;
   };
 
-  const result: FleetListResult = { ops: [], unchanged: [], deleted: [] };
+  const result: FleetListResult = { listedAt, ops: [], unchanged: [], deleted: [] };
   let size = 0;
   for (const op of await visibleOps(deps, viewers, keys)) {
     if (op.deletedAt !== null) {

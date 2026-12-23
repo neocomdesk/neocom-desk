@@ -17,12 +17,12 @@ export interface PostedOp {
   title: string;
   type: FleetOpType;
   startsAt: number;
-  postedAt: number;
+  postedAt: number | null;
   wanted: boolean;
 }
 
 export interface PostedList {
-  pulledAt: number;
+  listedAt: number;
   ops: readonly PostedOp[];
 }
 
@@ -38,9 +38,10 @@ export interface FleetOpPostedFire {
   title: string;
   type: FleetOpType;
   startsAt: number;
+  rank: number;
 }
 
-const CLOCK_SKEW_MS = 2 * MINUTE_MS;
+const PUBLISH_RACE_MS = MINUTE_MS;
 
 export function postedByOthers(
   ops: readonly FleetOpRecord[],
@@ -74,14 +75,20 @@ export function diffFleetOpPosted(
   return next.lists
     .flatMap((list) => list.ops)
     .filter(
-      (op) => op.wanted && !known.has(op.opId) && op.postedAt > before.pulledAt - CLOCK_SKEW_MS
+      (op) =>
+        op.wanted &&
+        !known.has(op.opId) &&
+        op.postedAt !== null &&
+        op.postedAt > before.listedAt - PUBLISH_RACE_MS
     )
-    .map(({ opId, title, type, startsAt }) => ({
+    .sort((a, b) => a.startsAt - b.startsAt)
+    .map(({ opId, title, type, startsAt }, rank) => ({
       eventId: 'fleetOpPosted',
       characterId,
       opId,
       title,
       type,
       startsAt,
+      rank,
     }));
 }

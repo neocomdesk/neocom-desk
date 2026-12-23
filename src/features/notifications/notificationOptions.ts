@@ -5,6 +5,7 @@ import {
   sharedPopIdOfOccurrenceKey,
 } from '@/engine/notificationDiffs/sharedMoonPop';
 import { piColonyHref } from '@/features/pi/piPlanLink';
+import { fleetOpPathOfKey } from '@/engine/occurrenceKey';
 import { claimFiledPathOfKey } from '@/engine/claimFiledAlert';
 import type { NotificationEventId } from './events';
 
@@ -80,10 +81,8 @@ export function notificationUrlFor(eventId: string): string {
 }
 
 export function occurrencePath(eventId: string, occurrenceKey: string): string | undefined {
-  if (eventId === 'fleetOpStarting' || eventId === 'fleetInviteSent') {
-    return `/fleets/${occurrenceKey.split(':').slice(2, -1).join(':')}`;
-  }
-  if (eventId === 'fleetOpPosted') return `/fleets/${occurrenceKey.split(':').slice(2).join(':')}`;
+  const fleetOpPath = fleetOpPathOfKey(eventId, occurrenceKey);
+  if (fleetOpPath !== undefined) return fleetOpPath;
   if (eventId === 'claimFiled') return claimFiledPathOfKey(occurrenceKey);
   if (eventId !== 'sharedMoonPop') return undefined;
   const popId = sharedPopIdOfOccurrenceKey(occurrenceKey);

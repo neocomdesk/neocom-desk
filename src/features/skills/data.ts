@@ -1,3 +1,4 @@
+import { sleep } from '@/lib/sleep';
 import {
   getCharacterAttributes,
   getCharacterImplants,
@@ -88,10 +89,6 @@ export function loadCharacterSkillQueueWithStatus(
 }
 
 const TYPE_LOOKUP_RETRY_DELAY_MS = 750;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 const UNIVERSE_TYPE_PREFIX = 'universeType';
 

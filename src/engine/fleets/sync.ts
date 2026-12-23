@@ -28,6 +28,7 @@ export type FleetHeader = Pick<FleetOp, (typeof HEADER_KEYS)[number]>;
 export interface FleetServerBase {
   updatedAt: number;
   headerStamp: number;
+  postedAt?: number;
   header: FleetHeader;
   signUps: FleetSignUp[];
   waiting: FleetWaiter[];
@@ -302,6 +303,7 @@ export function mergeRemote(
   const server: FleetServerBase = {
     updatedAt: remote.guest ? (base?.updatedAt ?? 0) : remote.updatedAt,
     headerStamp: remote.headerStamp,
+    ...(remote.postedAt === undefined ? {} : { postedAt: remote.postedAt }),
     header,
     signUps: rows(base?.signUps ?? [], remote.signUps),
     waiting: rows(base?.waiting ?? [], remote.waiting),

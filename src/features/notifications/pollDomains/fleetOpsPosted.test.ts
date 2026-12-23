@@ -20,7 +20,7 @@ import { fleetOpsPostedDomain } from './fleetOpsPosted';
 
 const PULLED = Date.now() - 60_000;
 const audience = (kind: 'corp' | 'alliance' | 'community', id: string) => ({ kind, id, name: id });
-let stamp = PULLED;
+let stamp = PULLED + 1000;
 
 const op = (id: string, patch: Partial<FleetOpRecord> = {}): FleetOpRecord => {
   const made = opFixture({
@@ -37,6 +37,7 @@ const op = (id: string, patch: Partial<FleetOpRecord> = {}): FleetOpRecord => {
     server: {
       updatedAt: 1,
       headerStamp: ++stamp,
+      postedAt: stamp,
       header: headerOf(made),
       signUps: [],
       waiting: [],
@@ -46,7 +47,7 @@ const op = (id: string, patch: Partial<FleetOpRecord> = {}): FleetOpRecord => {
 };
 
 const pulledBy = (...characterIds: number[]) =>
-  db.settings.put({ key: 'fleetSync.pulled', value: { at: PULLED, characterIds } });
+  db.settings.put({ key: 'fleetSync.pulled', value: { listedAt: PULLED, characterIds } });
 const load = async () => (await fleetOpsPostedDomain.load(1)) as PostedList[] | null;
 const wanted = async () =>
   (await load())?.[0]?.ops.filter((entry) => entry.wanted).map((entry) => entry.opId);
@@ -100,6 +101,16 @@ describe('the posted Fleet op list', () => {
     expect(await wanted()).toEqual(['hard']);
   });
 
+  it('still wants an op whose skills can’t be read, and asks again next time', async () => {
+    canFlyAny.mockResolvedValueOnce(null).mockResolvedValueOnce(false).mockResolvedValue(true);
+    await db.fleetOps.bulkPut([op('unsure')]);
+    expect(await wanted()).toEqual(['unsure']);
+    expect(await wanted()).toEqual([]);
+    expect(await wanted()).toEqual(['unsure']);
+    expect(await wanted()).toEqual(['unsure']);
+    expect(canFlyAny).toHaveBeenCalledTimes(3);
+  });
+
   it('alerts with the op’s name, type and start', async () => {
     const empty = fleetOpsPostedDomain.toSnapshot((await load())!, 1) as FleetPostedSnapshot;
     await db.fleetOps.bulkPut([op('Tama roam')]);
@@ -107,6 +118,6 @@ describe('the posted Fleet op list', () => {
     const [fire] = fleetOpsPostedDomain.diff(1, empty, next, new Set(['fleetOpPosted'] as const));
     const copy = await fleetOpsPostedDomain.render(fire!, 'Pilot 1');
     expect(copy.title).toBe('Fleet op posted');
-    expect(copy.body).toMatch(/^Tama roam · Combat · .*\d/);
+    expect(copy.body).toMatch(/^Tama roam\nCombat · .*\d/);
   });
 });

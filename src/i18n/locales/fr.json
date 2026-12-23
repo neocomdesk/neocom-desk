@@ -9036,6 +9036,7 @@
         "industry": "Industrie",
         "mail": "Courrier",
         "calendar": "Calendrier du jeu",
+        "fleet": "Ops de flotte",
         "structures": "Structures",
         "skills": "Compétences"
       },
@@ -15159,7 +15160,7 @@
       },
       "fleetOpPosted": {
         "title": "Op de flotte publiée",
-        "body": "{{op}} · {{type}} · {{when}}"
+        "body": "{{op}}\n{{type}} · {{when}}"
       },
       "communityJoinRequest": {
         "title": "Demande d'adhésion à {{community}}",
@@ -18094,11 +18095,12 @@
       },
       "vettingSharedHint": "Envoyée quand un pilote partage un rapport avec votre corporation. Atteint les examinateurs qui ont ouvert Vérification dans les 30 derniers jours.",
       "claimFiledHint": "Envoyée quand un pilote dépose une demande SRP, ou une demande de perte sur une op de flotte que vous avez créée. Les demandes SRP atteignent les officiers SRP qui ont ouvert SRP dans les 30 derniers jours.",
-      "fleetInviteSentHint": "Envoyée quand le chef de flotte vous invite depuis une op de flotte où vous êtes inscrit ou en liste d’attente. Passe aussi pendant les heures calmes.",
+      "fleetInviteSentHint": "Envoyée quand le chef de flotte vous invite depuis une op de flotte où vous êtes inscrit ou en liste d’attente. La première passe aussi pendant les heures calmes.",
       "fleetOpPosted": {
         "whichOps": "Quelles ops",
         "postedTo": "Publiée pour",
-        "flyableOnly": "Seulement les ops avec un vaisseau que je peux piloter"
+        "flyableOnly": "Seulement les ops avec un vaisseau que je peux piloter",
+        "nothingPicked": "Aucune alerte tant que vous n’avez pas choisi au moins une option de chaque."
       },
       "corpTaxBookSyncStoppedHint": "Envoyée quand notre serveur arrête la synchronisation automatique de votre corporation. Atteint les éditeurs du livre qui ont ouvert le Livre des taxes de corp dans les 30 derniers jours.",
       "extractorExpiringHint": "Arrive jusqu’à 72 heures à l’avance, même application fermée. Ouvrez l’application au moins aussi souvent pour la tenir à jour. Industrie planétaire montre toujours la vraie expiration.",
@@ -27047,6 +27049,8 @@
       "sent": "Invité",
       "sentAgo": "Invité il y a {{ago}}",
       "failed": "Échec de l’invitation",
+      "failedFor": "{{name}} : {{reason}}",
+      "unrecorded": "{{name}} a été invité dans EVE, mais n’a pas reçu de notification de l’application.",
       "accept": "Acceptez-la dans EVE avec {{name}}.",
       "grantTitle": "Inviter dans la flotte",
       "grantHint": "EVE vous le demande une seule fois. En attendant, copiez le nom du pilote et collez-le dans la zone d’invitation de votre fenêtre de flotte.",

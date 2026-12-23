@@ -108,7 +108,10 @@ export async function checkFitSkills(
   );
 }
 
-export async function canFlyAny(characterId: number, fits: readonly FleetFit[]): Promise<boolean> {
+export async function canFlyAny(
+  characterId: number,
+  fits: readonly FleetFit[]
+): Promise<boolean | null> {
   if (fits.length === 0) return true;
   try {
     const read = await loadEftReader();
@@ -117,9 +120,10 @@ export async function canFlyAny(characterId: number, fits: readonly FleetFit[]):
       return loaded.ok ? [{ id, fitting: loaded.fitting }] : [];
     });
     const missing = await checkFitSkills(characterId, readable);
-    return fits.some(({ id }) => (missing.get(id)?.length ?? 0) === 0);
+    if ([...missing.values()].some((skills) => skills.length === 0)) return true;
+    return missing.size === fits.length ? false : null;
   } catch {
-    return true;
+    return null;
   }
 }
 

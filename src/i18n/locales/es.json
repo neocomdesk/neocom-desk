@@ -9036,6 +9036,7 @@
         "industry": "Industria",
         "mail": "Correo",
         "calendar": "Calendario del juego",
+        "fleet": "Operaciones de flota",
         "structures": "Estructuras",
         "skills": "Habilidades"
       },
@@ -15159,7 +15160,7 @@
       },
       "fleetOpPosted": {
         "title": "Operación de flota publicada",
-        "body": "{{op}} · {{type}} · {{when}}"
+        "body": "{{op}}\n{{type}} · {{when}}"
       },
       "communityJoinRequest": {
         "title": "Solicitud de unión a {{community}}",
@@ -18094,11 +18095,12 @@
       },
       "vettingSharedHint": "Se envía cuando un piloto comparte un informe con tu corporación. Llega a los revisores que abrieron Verificación en los últimos 30 días.",
       "claimFiledHint": "Se envía cuando un piloto presenta una Reclamación de SRP, o una Reclamación de pérdida en una operación de flota que creaste. Las Reclamaciones de SRP llegan a los oficiales de SRP que abrieron SRP en los últimos 30 días.",
-      "fleetInviteSentHint": "Se envía cuando el jefe de flota te invita desde una operación de flota en la que te inscribiste o cuya lista de espera ocupas. Llega también durante el Tiempo de silencio.",
+      "fleetInviteSentHint": "Se envía cuando el jefe de flota te invita desde una operación de flota en la que te inscribiste o cuya lista de espera ocupas. La primera llega también durante el Tiempo de silencio.",
       "fleetOpPosted": {
         "whichOps": "Qué operaciones",
         "postedTo": "Publicada para",
-        "flyableOnly": "Solo operaciones con una nave que puedo pilotar"
+        "flyableOnly": "Solo operaciones con una nave que puedo pilotar",
+        "nothingPicked": "No habrá alertas hasta que elijas al menos una opción de cada tipo."
       },
       "corpTaxBookSyncStoppedHint": "Se envía cuando nuestro servidor detiene la sincronización automática de tu corporación. Llega a los editores del libro que abrieron el Libro de impuestos de la corp en los últimos 30 días.",
       "extractorExpiringHint": "Llega hasta con 72 horas de antelación, incluso con la app cerrada. Abre la app al menos con esa frecuencia para mantenerlo al día. Industria planetaria siempre muestra la caducidad real.",
@@ -27047,6 +27049,8 @@
       "sent": "Invitado",
       "sentAgo": "Invitado hace {{ago}}",
       "failed": "Invitación fallida",
+      "failedFor": "{{name}}: {{reason}}",
+      "unrecorded": "{{name}} recibió la invitación en EVE, pero no el aviso de la aplicación.",
       "accept": "Acéptala en EVE con {{name}}.",
       "grantTitle": "Invitar a la flota",
       "grantHint": "EVE te lo pide una sola vez. Mientras tanto, copia el nombre del piloto y pégalo en el cuadro de invitación de tu ventana de flota.",

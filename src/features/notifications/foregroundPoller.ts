@@ -136,8 +136,15 @@ export function runForegroundPoll(deps: PollDependencies): Promise<void> {
   return run;
 }
 
+async function forgetWhileOff(deps: PollDependencies): Promise<void> {
+  for (const domain of POLL_DOMAINS.filter((entry) => entry.forgetWhenOff)) {
+    const state = deps.domainState(domain);
+    if (Object.keys(await state.prev()).length > 0) await state.save({});
+  }
+}
+
 async function runForegroundPollOnce(deps: PollDependencies): Promise<void> {
-  if (!(await deps.masterEnabled())) return;
+  if (!(await deps.masterEnabled())) return forgetWhileOff(deps);
 
   const [browserAllowed, feedEnabled] = await Promise.all([
     deps.browserChannelEnabled(),
@@ -145,7 +152,7 @@ async function runForegroundPollOnce(deps: PollDependencies): Promise<void> {
   ]);
   const openOff = (await deps.pathsOff?.())?.has('open') ?? false;
   const browserEnabled = browserAllowed && deps.permission() === 'granted';
-  if (!browserEnabled && !feedEnabled) return;
+  if (!browserEnabled && !feedEnabled) return forgetWhileOff(deps);
   const channels: LiveChannels = {
     browser: browserEnabled,
     feed: feedEnabled,
