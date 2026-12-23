@@ -534,7 +534,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}: {{value}} ({{percent}}%)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}}%), excede en {{amount}}",
       "gaugeLoading": "{{label}}: calculando…",
@@ -25607,7 +25606,8 @@
       "noReport": {
         "waiting": "Aún no hay informe",
         "declined": "El piloto declinó",
-        "hint": "No hay nada que leer hasta que el piloto comparta."
+        "hint": "No hay nada que leer hasta que el piloto comparta.",
+        "withdrawn": "La solicitud se retiró"
       },
       "characters": {
         "title": "Personajes declarados",
@@ -25641,7 +25641,7 @@
       "requested": "pidió la revisión",
       "decided": "registró un visto bueno",
       "declined": "declinó",
-      "withdrew": "se retiró"
+      "withdrew": "retiró la solicitud"
     },
     "decision": {
       "title": "Decisión",
@@ -26134,9 +26134,12 @@
       "mail": "Correo",
       "mailNone": "No enviado",
       "nothingShared": "Aún no se compartió nada",
-      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar."
+      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar.",
+      "leftHint": "{{name}} dejó la corp y ya no puede compartir nada.",
+      "leftTitle": "No se compartió nada"
     },
     "requestRow": {
+      "waiting": "Esperando",
       "waitingFor": "Esperando a {{name}}",
       "asked": "Pedida {{age}}",
       "askedBy": "Pedida {{age}} por {{name}}",
@@ -26185,7 +26188,8 @@
       "mail-cooldown": "Al miembro se le envió un correo hace menos de un día.",
       "esi-backoff": "Los servidores de EVE están ocupados. Inténtalo de nuevo en unos minutos.",
       "esi-error": "Los servidores de EVE no respondieron. Inténtalo de nuevo en unos minutos.",
-      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo."
+      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo.",
+      "request-withdrawn": "La corporación retiró esta solicitud. Ya no hay nada que compartir."
     },
     "copyFailed": "No se pudo copiar",
     "kills": {
@@ -26206,6 +26210,13 @@
       "cleanHint": "zKillboard no tiene nada de estos personajes en los últimos 12 meses. Es un resultado, no una absolución: solo muestra lo que se ha publicado en él.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Retirar",
+      "rowLabel": "Retirar la solicitud a {{name}}",
+      "done": "Solicitud a {{name}} retirada",
+      "failed": "La solicitud a {{name}} no se retiró. {{reason}}",
+      "leftCorp": "Dejó la corp"
     }
   },
   "videos": {

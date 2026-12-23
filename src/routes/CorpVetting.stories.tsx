@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { userEvent, within } from 'storybook/test';
 import {
   seedVettingCorporation,
+  vettingLeaverRoutes,
   vettingRosterRoutes,
   VETTING_SHELL_SCOPES,
   vettingShellRoutes,
@@ -164,4 +165,28 @@ export const RequestedMailed: Story = {
 
 export const AboutYou: Story = {
   parameters: { ...requests, ...report(VETTING_FIXTURE_REVIEWS.aboutYou) },
+};
+
+const leavers = () => [...directorRoutes(), ...vettingLeaverRoutes()];
+export const QueueLeftCorp: Story = {
+  parameters: { ...requests, shell: shell('/corp/vetting/open', leavers) },
+};
+export const QueueLeftCorpPhone: Story = { ...QueueLeftCorp, globals: phone };
+
+export const QueueWithdrawn: Story = {
+  ...QueueLeftCorp,
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Withdraw the request to Dorn Kessel' })
+    );
+    await body.findAllByText('Withdrew the request to Dorn Kessel');
+  },
+};
+
+export const RequestedLeftCorp: Story = {
+  parameters: {
+    ...requests,
+    shell: shell(`/corp/vetting/open/${VETTING_FIXTURE_REVIEWS.mailed}`, leavers),
+  },
 };

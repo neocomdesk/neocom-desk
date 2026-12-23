@@ -514,7 +514,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}: {{value}} ({{percent}}%)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}}%), {{amount}} 초과",
       "gaugeLoading": "{{label}}: 계산 중…",
@@ -23319,7 +23318,8 @@
       "noReport": {
         "waiting": "아직 보고서 없음",
         "declined": "파일럿이 거절함",
-        "hint": "파일럿이 공유하기 전에는 읽을 것이 없어요."
+        "hint": "파일럿이 공유하기 전에는 읽을 것이 없어요.",
+        "withdrawn": "요청이 철회됨"
       },
       "characters": {
         "title": "신고된 캐릭터",
@@ -23351,7 +23351,7 @@
       "requested": "검토를 요청했어요",
       "decided": "승인을 기록했어요",
       "declined": "거절했어요",
-      "withdrew": "철회했어요"
+      "withdrew": "요청을 철회했어요"
     },
     "decision": {
       "title": "결정",
@@ -23808,9 +23808,12 @@
       "mail": "메일",
       "mailNone": "보내지 않음",
       "nothingShared": "아직 공유된 것 없음",
-      "nothingSharedHint": "{{name}}님이 캐릭터를 공유하면 보고서가 여기에 표시돼요. 거절할 수도 있어요."
+      "nothingSharedHint": "{{name}}님이 캐릭터를 공유하면 보고서가 여기에 표시돼요. 거절할 수도 있어요.",
+      "leftHint": "{{name}}님은 코퍼레이션을 떠나 더 이상 공유할 수 없어요.",
+      "leftTitle": "공유된 것 없음"
     },
     "requestRow": {
+      "waiting": "대기 중",
       "waitingFor": "{{name}} 대기 중",
       "asked": "{{age}} 요청",
       "askedBy": "{{name}}이(가) {{age}} 요청",
@@ -23859,7 +23862,8 @@
       "mail-cooldown": "하루 안에 이미 이 멤버에게 메일을 보냈어요.",
       "esi-backoff": "EVE 서버가 혼잡해요. 몇 분 뒤에 다시 시도하세요.",
       "esi-error": "EVE 서버가 응답하지 않았어요. 몇 분 뒤에 다시 시도하세요.",
-      "esi-forbidden": "EVE가 그 로그인을 거부했어요. 다시 로그인하세요."
+      "esi-forbidden": "EVE가 그 로그인을 거부했어요. 다시 로그인하세요.",
+      "request-withdrawn": "코퍼레이션이 이 요청을 철회했어요. 더 공유할 것이 없어요."
     },
     "copyFailed": "복사하지 못했어요",
     "kills": {
@@ -23878,6 +23882,13 @@
       "cleanHint": "zKillboard에 최근 12개월간 이 캐릭터들의 기록이 없어요. 이는 결과일 뿐 결백의 증명이 아니에요. zKillboard에 게시된 것만 보여줘요.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "철회",
+      "rowLabel": "철회: {{name}}님에게 보낸 요청",
+      "done": "{{name}}님에게 보낸 요청을 철회했어요",
+      "failed": "{{name}}님에게 보낸 요청을 철회하지 못했어요. {{reason}}",
+      "leftCorp": "코퍼레이션 탈퇴"
     }
   },
   "videos": {

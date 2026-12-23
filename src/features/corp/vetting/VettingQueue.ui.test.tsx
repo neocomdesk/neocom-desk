@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@/i18n';
@@ -24,7 +24,26 @@ vi.mock('@/features/miningTax/payeeEntitySearch', async (original) => ({
   searchPayeeEntitiesPublic: vi.fn(async () => []),
 }));
 
+const affiliations = vi.hoisted(() => vi.fn());
+vi.mock('@/features/character/affiliations', async (original) => ({
+  ...(await original<typeof import('@/features/character/affiliations')>()),
+  resolveCurrentAffiliations: affiliations,
+}));
+vi.mock('@/features/character/names', async (original) => ({
+  ...(await original<typeof import('@/features/character/names')>()),
+  resolveNames: async () => new Map([[98700001, 'Tallow Reach Freight']]),
+}));
+
 const CHARACTER = 2119876543;
+const DORN = 2118000060;
+const JOSS = 2118000004;
+const leftCorp = (...ids: number[]) =>
+  affiliations.mockResolvedValue(
+    new Map(ids.map((id) => [id, { character_id: id, corporation_id: 98700001 }]))
+  );
+beforeEach(() => {
+  affiliations.mockReset().mockResolvedValue(new Map());
+});
 let fixture: VettingFixture;
 
 async function setup(
@@ -585,5 +604,128 @@ describe('VettingPage invites', () => {
     const dialog = within(await screen.findByRole('dialog', { name: 'Invite links' }));
     expect(dialog.getByText('No invite links')).toBeInTheDocument();
     expect(dialog.getByText(/Invite-only is off/)).toBeInTheDocument();
+  });
+});
+
+describe('withdrawing a review request', () => {
+  const requests: VettingFixtureOptions = { extra: 'requests' };
+  const sent = () => fixture.calls.filter((call) => call.method === 'withdrawRequest');
+  const endToast = async () =>
+    userEvent.click(await screen.findByRole('button', { name: 'Close' }));
+  const pickWithdraw = async (name: string) => {
+    const row = within(await rowOf(name));
+    await userEvent.click(row.getByRole('button', { name: /more actions/i }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Withdraw' }));
+  };
+
+  it('is in the menu of a request another officer made, and Undo sends nothing', async () => {
+    await setup(undefined, requests);
+    await pickWithdraw('Renna Tavik');
+    expect(
+      (await screen.findAllByText('Withdrew the request to Renna Tavik')).length
+    ).toBeGreaterThan(0);
+    expect(screen.queryByText('Renna Tavik')).toBeNull();
+    expect(screen.getByText('6 open')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Renna Tavik')).toBeInTheDocument();
+    expect(sent()).toHaveLength(0);
+  });
+
+  it('leaves mailing to the officer who asked', async () => {
+    await setup(undefined, requests);
+    const row = within(await rowOf('Renna Tavik'));
+    await userEvent.click(row.getByRole('button', { name: /more actions/i }));
+    await screen.findByRole('menuitem', { name: 'Withdraw' });
+    expect(screen.getByRole('menuitem', { name: 'Copy link' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /mail/i })).toBeNull();
+  });
+
+  it('tells the server when the toast ends, then lists it in Decided as Withdrawn', async () => {
+    await setup(undefined, requests);
+    await pickWithdraw('Ren Halvard');
+    expect(sent()).toHaveLength(0);
+    await endToast();
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(sent()[0].args).toEqual([
+      CHARACTER,
+      VETTING_FIXTURE_CORPORATION.corporationId,
+      VETTING_FIXTURE_REVIEWS.waiting,
+    ]);
+    await userEvent.click(screen.getByRole('tab', { name: 'Decided' }));
+    const ren = within(await rowOf('Ren Halvard'));
+    expect(ren.getAllByText('Withdrawn')).toHaveLength(1);
+    await userEvent.click(ren.getByText('Ren Halvard'));
+    expect(await screen.findByText('The request was withdrawn')).toBeInTheDocument();
+    expect(screen.getByText('withdrew the request')).toBeInTheDocument();
+  });
+
+  it('commits at once when the page goes away', async () => {
+    await setup(undefined, requests);
+    await pickWithdraw('Ren Halvard');
+    fireEvent(window, new Event('pagehide'));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+  });
+
+  it('puts Withdraw on the row of a member who left, and moves focus to the next row', async () => {
+    leftCorp(DORN, JOSS);
+    await setup(undefined, requests);
+    expect(await screen.findAllByText('Left the corp')).toHaveLength(2);
+    const dorn = await rowOf('Dorn Kessel');
+    expect(within(dorn).getByText('Left the corp')).toBeInTheDocument();
+    expect(within(dorn).getByText('Tallow Reach Freight')).toBeInTheDocument();
+    expect(within(dorn).queryByText('Waiting for Dorn')).toBeNull();
+    expect(within(dorn).queryByRole('button', { name: /more actions/i })).toBeNull();
+    const joss = within(await rowOf('Joss Arden'));
+    expect(joss.getByText('Left the corp')).toBeInTheDocument();
+    expect(joss.queryByRole('button', { name: /Withdraw/ })).toBeNull();
+
+    await userEvent.click(
+      within(dorn).getByRole('button', { name: 'Withdraw the request to Dorn Kessel' })
+    );
+    expect(
+      (await screen.findAllByText('Withdrew the request to Dorn Kessel')).length
+    ).toBeGreaterThan(0);
+    expect(await rowOf('Renna Tavik')).toHaveFocus();
+    expect(screen.queryByRole('heading', { level: 1, name: 'Dorn Kessel' })).toBeNull();
+  });
+
+  it('withdraws from the request page and keeps Undo on the queue', async () => {
+    await setup(`/corp/vetting/open/${VETTING_FIXTURE_REVIEWS.askedByOther}`, requests);
+    await userEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
+    expect(await screen.findByText('Open reviews')).toBeInTheDocument();
+    expect(screen.queryByText('Renna Tavik')).toBeNull();
+    expect(sent()).toHaveLength(0);
+    await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Renna Tavik')).toBeInTheDocument();
+  });
+
+  it('offers only Withdraw on the request page once the member left', async () => {
+    leftCorp(DORN);
+    await setup(`/corp/vetting/open/${VETTING_FIXTURE_REVIEWS.mailed}`, requests);
+    expect(await screen.findByText('Left the corp')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Withdraw' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /mail|Copy link/i })).toBeNull();
+  });
+
+  it('has no Withdraw on a shared review', async () => {
+    await setup(`/corp/vetting/open/${VETTING_FIXTURE_REVIEWS.promotion}`, requests);
+    await screen.findByRole('heading', { level: 1, name: 'Joss Arden' });
+    expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+  });
+
+  it('brings the row back and says why when the member shared first', async () => {
+    await setup(undefined, requests);
+    fixture.withdrawRequest = async () => {
+      throw Object.assign(new Error('x'), { details: { reason: 'not-requested' } });
+    };
+    await pickWithdraw('Ren Halvard');
+    await endToast();
+    const reason =
+      'The request to Ren Halvard was not withdrawn. This review is no longer waiting for the member.';
+    expect((await screen.findAllByText(reason)).length).toBeGreaterThan(0);
+    expect(await screen.findByText('Ren Halvard')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Tamsin Vell'));
+    await screen.findByRole('heading', { level: 1, name: 'Tamsin Vell' });
+    expect(screen.queryByText(reason)).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,6 +13,8 @@ import {
   SegmentedControl,
   Spinner,
   Tabs,
+  Toast,
+  ToastStack,
   Tooltip,
   useTabPanelProps,
   useTabsId,
@@ -50,17 +52,38 @@ import {
   type VettingTabId,
 } from './vettingTabs';
 import { applyLink, requestLink } from './vettingText';
-import { isDecided, needsYours, visibleReviews } from './vettingView';
-import { useVettingOverview } from './useVettingOverview';
+import { isDecided, isLive, needsYours, visibleReviews } from './vettingView';
+import { useLeftCorp } from './leftCorp';
+import { useVettingOverview, type VettingOverviewData } from './useVettingOverview';
+import { useVettingWithdrawals, type VettingWithdrawals } from './useVettingWithdrawals';
 
 export function VettingPage() {
+  const data = useVettingOverview();
+  const withdrawals = useVettingWithdrawals(data.characterId, data.corporationId, data.replace);
+  return (
+    <>
+      <VettingPageBody data={data} withdrawals={withdrawals} />
+      <ToastStack {...withdrawals.toast} />
+      {withdrawals.failure !== null && withdrawals.toast.items.length === 0 && (
+        <Toast tone="danger" message={withdrawals.failure} onClose={withdrawals.clearFailure} />
+      )}
+    </>
+  );
+}
+
+function VettingPageBody({
+  data: { state, characterId, corporationId, reload, replace },
+  withdrawals,
+}: {
+  data: VettingOverviewData;
+  withdrawals: VettingWithdrawals;
+}) {
   const { t } = useTranslation();
   const tabsId = useTabsId();
   const phone = useIsPhone();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [tab, selectTab] = usePageTab(VETTING_TABS);
-  const { state, characterId, corporationId, reload, replace } = useVettingOverview();
   const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
   const [requesting, setRequesting] = useState(false);
   const roster = useReviewRoster(requesting ? characterId : null, corporationId);
@@ -70,6 +93,8 @@ export function VettingPage() {
   const names = useCharacterNames();
   const requestMail = useVettingRequestMail(characterId ?? 0, corporationId ?? 0, replace);
   useEffect(() => clearVettingSession, [characterId, corporationId]);
+  const known = withdrawals.shown(state.status === 'ready' ? state.overview.reviews : []);
+  const left = useLeftCorp(known, corporationId);
   const reviewId = reviewIdFromPathname(pathname);
   const data = dataFromPathname(pathname);
   const canConfigure = state.status === 'ready' && state.overview.canConfigure;
@@ -104,6 +129,12 @@ export function VettingPage() {
               : null
         }
         onDecided={reload}
+        onWithdraw={(review) =>
+          startTransition(() => {
+            navigate(tabPath(VETTING_TABS, 'open'));
+            withdrawals.withdraw(review);
+          })
+        }
       />
     );
   }
@@ -133,7 +164,7 @@ export function VettingPage() {
   }
 
   const { overview } = state;
-  const reviews = visibleReviews(overview.reviews, characterId);
+  const reviews = visibleReviews(known, characterId);
   const open = reviews.filter((review) => !isDecided(review.state));
   const decided = reviews.filter((review) => isDecided(review.state));
   const yours = open.filter(needsYours).length;
@@ -273,6 +304,8 @@ export function VettingPage() {
           reviewerId={characterId}
           onRequestMail={(review) => void mailRow(review)}
           onCopyRequestLink={() => void copyRequestLink()}
+          onWithdraw={withdrawals.withdraw}
+          left={left}
         />
       </div>
       {settingsOpen && (
@@ -320,8 +353,8 @@ export function VettingPage() {
             markMembers(members, {
               selfId: characterId,
               waiting: new Map(
-                overview.reviews
-                  .filter((review) => review.state === 'requested' || review.state === 'open')
+                known
+                  .filter((review) => isLive(review.state))
                   .map((review) => [
                     review.pilot.characterId,
                     {
@@ -340,6 +373,7 @@ export function VettingPage() {
             preview: requestMail.preview,
           }}
           onRequest={async (memberName, role) => {
+            await withdrawals.settle();
             const next = await vettingBackend().request(
               characterId,
               corporationId,

@@ -30,7 +30,6 @@ import {
 import { cargoGroups, nextModuleState, shownModuleState } from '@/engine/fittings/fittingEdit';
 import type { HardpointKindOf } from '@/engine/fittings/hardpoints';
 import { moduleKey } from '@/engine/fittings/skillGaps';
-import { showsDrones } from '@/engine/fittings/stats';
 import { activeTacticalMode, tacticalModeKind } from '@/engine/fittings/tacticalModes';
 import {
   FITTING_SLOT_KINDS,
@@ -141,12 +140,9 @@ export function FittingRing({
   const pgTotal = stats?.powergridTotal ?? null;
   const calUsed = stats?.calibrationUsed ?? null;
   const calTotal = stats?.calibrationTotal ?? null;
-  const bwUsed = stats?.droneBandwidthUsed ?? null;
-  const bwTotal = stats?.droneBandwidthTotal ?? null;
   const cpuFlash = useOverBudgetFlash(cpuUsed, cpuTotal);
   const pgFlash = useOverBudgetFlash(pgUsed, pgTotal);
   const calFlash = useOverBudgetFlash(calUsed, calTotal);
-  const bwFlash = useOverBudgetFlash(bwUsed, bwTotal);
   const budgets: Record<RingGauge, Budget> = {
     cpu: {
       label: t('fittings.list.cpu'),
@@ -169,15 +165,7 @@ export function FittingRing({
       valueKey: 'fittings.ring.readoutCalibration',
       flash: calFlash,
     },
-    droneBandwidth: {
-      label: t('fittings.list.droneBandwidth'),
-      used: bwUsed,
-      total: bwTotal,
-      valueKey: 'fittings.ring.readoutDroneBandwidth',
-      flash: bwFlash,
-    },
   };
-  const dronesShown = showsDrones(stats, fitting.drones.length);
   const gauges: RingGauge[] = ['calibration', 'cpu', 'powergrid'];
 
   const cantUse = (slot: RingSlot) =>
@@ -482,11 +470,7 @@ export function FittingRing({
             style={{ maxWidth: RING_MAX_WIDTH }}
           >
             <Readout gauge="calibration" budget={budgets.calibration} align="start" />
-            {dronesShown ? (
-              <Readout gauge="droneBandwidth" budget={budgets.droneBandwidth} align="end" />
-            ) : (
-              <span />
-            )}
+            <span />
             <Readout gauge="powergrid" budget={budgets.powergrid} align="start" />
             <Readout gauge="cpu" budget={budgets.cpu} align="end" />
             <SustainedTankReadout stats={stats ?? null} className="col-span-2 text-center" />

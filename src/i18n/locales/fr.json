@@ -534,7 +534,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}} : {{value}} ({{percent}} %)",
       "gaugeOver": "{{label}} : {{value}} ({{percent}} %), dépassement de {{amount}}",
       "gaugeLoading": "{{label}} : calcul en cours…",
@@ -25607,7 +25606,8 @@
       "noReport": {
         "waiting": "Pas encore de rapport",
         "declined": "Le pilote a refusé",
-        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé."
+        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé.",
+        "withdrawn": "La demande a été retirée"
       },
       "characters": {
         "title": "Personnages déclarés",
@@ -25641,7 +25641,7 @@
       "requested": "a demandé l'examen",
       "decided": "a enregistré une validation",
       "declined": "a refusé",
-      "withdrew": "s'est retiré"
+      "withdrew": "a retiré la demande"
     },
     "decision": {
       "title": "Décision",
@@ -26134,9 +26134,12 @@
       "mail": "Mail",
       "mailNone": "Non envoyé",
       "nothingShared": "Rien de partagé pour l'instant",
-      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser."
+      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser.",
+      "leftHint": "{{name}} a quitté la corp et ne peut plus rien partager.",
+      "leftTitle": "Rien de partagé"
     },
     "requestRow": {
+      "waiting": "En attente",
       "waitingFor": "En attente de {{name}}",
       "asked": "Demandé {{age}}",
       "askedBy": "Demandé {{age}} par {{name}}",
@@ -26185,7 +26188,8 @@
       "mail-cooldown": "Le membre a reçu un mail il y a moins d'un jour.",
       "esi-backoff": "Les serveurs d'EVE sont occupés. Réessayez dans quelques minutes.",
       "esi-error": "Les serveurs d'EVE n'ont pas répondu. Réessayez dans quelques minutes.",
-      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous."
+      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous.",
+      "request-withdrawn": "La corporation a retiré cette demande. Il n'y a plus rien à partager."
     },
     "copyFailed": "Copie impossible",
     "kills": {
@@ -26206,6 +26210,13 @@
       "cleanHint": "zKillboard n'a rien sur ces personnages au cours des 12 derniers mois. C'est un résultat, pas un blanc-seing : il ne montre que ce qui y a été publié.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}} %"
+    },
+    "withdraw": {
+      "action": "Retirer",
+      "rowLabel": "Retirer la demande à {{name}}",
+      "done": "Demande à {{name}} retirée",
+      "failed": "La demande à {{name}} n'a pas été retirée. {{reason}}",
+      "leftCorp": "A quitté la corp"
     }
   },
   "videos": {

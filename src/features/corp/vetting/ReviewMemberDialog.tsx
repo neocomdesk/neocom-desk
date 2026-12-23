@@ -14,7 +14,7 @@ import { pickable, type RosterMember } from './reviewRoster';
 import { TellMemberStep } from './TellMemberStep';
 import type { ReviewRosterState } from './useReviewRoster';
 import type { RequestMailPreview } from './useVettingRequestMail';
-import { reviewKindLabel } from './vettingText';
+import { firstName, reviewKindLabel } from './vettingText';
 import { vettingErrorKey } from './vettingView';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 
@@ -89,7 +89,7 @@ export function ReviewMemberDialog({
                 {reviewKindLabel(asked, t)}
               </span>
             </span>
-            <Pill>{t('vetting.tell.waitingFor', { name: asked.pilot.name.split(' ')[0] })}</Pill>
+            <Pill>{t('vetting.tell.waitingFor', { name: firstName(asked.pilot.name) })}</Pill>
           </div>
           <TellMemberStep
             name={asked.pilot.name}

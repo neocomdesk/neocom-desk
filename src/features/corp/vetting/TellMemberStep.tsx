@@ -9,7 +9,7 @@ import { writeToClipboard } from '@/lib/clipboard';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { ReviewMailPreview } from './ReviewMailPreview';
 import type { RequestMailPreview } from './useVettingRequestMail';
-import { requestLink } from './vettingText';
+import { firstName, requestLink } from './vettingText';
 
 interface TellMemberStepProps {
   name: string;
@@ -31,7 +31,7 @@ export function TellMemberStep({
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<MailRun | null>(null);
   const [shown, setShown] = useState<RequestMailPreview | null>(null);
-  const first = name.split(' ')[0] ?? name;
+  const first = firstName(name);
   const queued = run !== null && run.queued.length > 0;
   const already =
     run !== null && !run.missingScope && run.queued.length === 0 && run.failed.length === 0;

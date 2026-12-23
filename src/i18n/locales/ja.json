@@ -514,7 +514,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}：{{value}}（{{percent}}%）",
       "gaugeOver": "{{label}}：{{value}}（{{percent}}%）、{{amount}}超過",
       "gaugeLoading": "{{label}}：計算中…",
@@ -23319,7 +23318,8 @@
       "noReport": {
         "waiting": "レポートはまだありません",
         "declined": "パイロットが辞退しました",
-        "hint": "パイロットが共有するまで、読むものはありません。"
+        "hint": "パイロットが共有するまで、読むものはありません。",
+        "withdrawn": "依頼は取り下げられました"
       },
       "characters": {
         "title": "申告済みキャラクター",
@@ -23351,7 +23351,7 @@
       "requested": "レビューを依頼しました",
       "decided": "承認を記録しました",
       "declined": "辞退しました",
-      "withdrew": "取り下げました"
+      "withdrew": "依頼を取り下げました"
     },
     "decision": {
       "title": "決定",
@@ -23808,9 +23808,12 @@
       "mail": "メール",
       "mailNone": "未送信",
       "nothingShared": "まだ何も共有されていません",
-      "nothingSharedHint": "{{name}}がキャラクターを共有すると、ここにレポートが表示されます。辞退することもできます。"
+      "nothingSharedHint": "{{name}}がキャラクターを共有すると、ここにレポートが表示されます。辞退することもできます。",
+      "leftHint": "{{name}}はコーポレーションを脱退したため、もう共有できません。",
+      "leftTitle": "共有なし"
     },
     "requestRow": {
+      "waiting": "待機中",
       "waitingFor": "{{name}}を待っています",
       "asked": "{{age}}に依頼",
       "askedBy": "{{name}}が{{age}}に依頼",
@@ -23859,7 +23862,8 @@
       "mail-cooldown": "そのメンバーには1日以内にメールを送っています。",
       "esi-backoff": "EVEのサーバーが混み合っています。数分後にもう一度お試しください。",
       "esi-error": "EVEのサーバーが応答しませんでした。数分後にもう一度お試しください。",
-      "esi-forbidden": "EVEがそのログインを拒否しました。再ログインしてください。"
+      "esi-forbidden": "EVEがそのログインを拒否しました。再ログインしてください。",
+      "request-withdrawn": "コーポレーションがこの依頼を取り下げました。共有するものはありません。"
     },
     "copyFailed": "コピーできませんでした",
     "kills": {
@@ -23878,6 +23882,13 @@
       "cleanHint": "過去12か月について、これらのキャラクターのzKillboardの記録はありません。これは結果であって潔白の証明ではありません。投稿されたものしか分かりません。",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "取り下げ",
+      "rowLabel": "取り下げ: {{name}}への依頼",
+      "done": "{{name}}への依頼を取り下げました",
+      "failed": "{{name}}への依頼を取り下げられませんでした。{{reason}}",
+      "leftCorp": "コーポレーションを脱退"
     }
   },
   "videos": {
