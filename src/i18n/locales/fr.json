@@ -649,7 +649,6 @@
       "noResources": "Trop de CPU, de grille d'alimentation ou de calibrage pour cette coque",
       "cantAdd": "Ajout impossible : {{reasons}}",
       "preview": {
-        "hint": "Survolez un objet pour l’aperçu",
         "title": "Ajout de {{name}}",
         "more_one": "et {{count}} autre changement",
         "more_many": "et {{count}} autres changements",
@@ -24465,7 +24464,7 @@
       "hubMenu": "Hub dans une ligne de résultat, accent avec soulignement en tirets : ouvre Paramètre de l'app · <page>, la grille des hubs et le pourcentage de la page",
       "infoTooltip": "Cercle ? : explique un terme (InfoTooltip)",
       "chartPoint": "Colonne ou point mis en évidence sur un graphique : survolez ou touchez pour lire ce point (ChartHover)",
-      "addPreview": "Aperçu sous la liste du panneau Ajouter : survolez une ligne de module ou mettez-la au focus clavier pour voir ce que l'ajout change (jamais au tactile)",
+      "addPreview": "Carte à côté de la ligne dans le panneau Ajouter : survolez une ligne de module ou mettez-la au focus clavier pour voir ce que l'ajout change (jamais au tactile)",
       "infoButton": "IconButton ⓘ : ouvre Afficher les infos ou une fenêtre d'explication",
       "pencil": "Crayon discret après une valeur : modifier sur place",
       "editGenerated": "Modifier sous un texte écrit par l'app (aperçu d'un mail) : Enregistrer fait du vôtre celui qui est envoyé ; une étiquette Modifié et Utiliser le mail standard permettent de revenir en arrière",

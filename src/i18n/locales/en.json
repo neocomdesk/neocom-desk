@@ -636,7 +636,6 @@
       "noResources": "Too much CPU, powergrid or calibration for this hull",
       "cantAdd": "Can't add: {{reasons}}",
       "preview": {
-        "hint": "Hover an item to preview it",
         "title": "Adding {{name}}",
         "more_one": "and {{count}} more change",
         "more_other": "and {{count}} more changes"
@@ -23393,7 +23392,7 @@
       "hubMenu": "Hub in a readout, accent with a dashed underline: opens App setting · <page>, the hub grid and the page's percent",
       "infoTooltip": "? circle: explains a term (InfoTooltip)",
       "chartPoint": "Highlighted column or dot on a chart: hover or tap reads that point (ChartHover)",
-      "addPreview": "Readout under the Add panel list: hover or keyboard-focus a module row to see what adding it changes (never on touch)",
+      "addPreview": "Card beside the hovered row in the Add panel: hover or keyboard-focus a module row to see what adding it changes (never on touch)",
       "infoButton": "ⓘ IconButton: opens Show Info or an explanation modal",
       "pencil": "Faint pencil after a value: edit in place",
       "editGenerated": "Edit under text the app wrote (a mail preview): Save makes yours the one sent; an Edited tag and Use the standard mail go back",

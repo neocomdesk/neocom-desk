@@ -636,7 +636,6 @@
       "noResources": "Zu viel CPU, Powergrid oder Kalibrierung für diesen Rumpf",
       "cantAdd": "Hinzufügen nicht möglich: {{reasons}}",
       "preview": {
-        "hint": "Fahre über einen Eintrag, um eine Vorschau zu sehen",
         "title": "{{name}} wird hinzugefügt",
         "more_one": "und {{count}} weitere Änderung",
         "more_other": "und {{count}} weitere Änderungen"
@@ -23392,7 +23391,7 @@
       "hubMenu": "Handelshub in einer Anzeige, Akzent mit gestrichelter Unterstreichung: öffnet App-Einstellung · <page>, das Hub-Raster und den Prozentwert der Seite",
       "infoTooltip": "?-Kreis: erklärt einen Begriff (InfoTooltip)",
       "chartPoint": "Hervorgehobene Säule oder Punkt in einem Diagramm: Darüberfahren oder Tippen zeigt diesen Punkt (ChartHover)",
-      "addPreview": "Anzeige unter der Liste des Hinzufügen-Panels: Mit der Maus oder Tastatur auf eine Modulzeile gehen, um zu sehen, was das Hinzufügen ändert (nie auf Touchgeräten)",
+      "addPreview": "Karte rechts neben der Zeile im Hinzufügen-Panel: Mit der Maus oder Tastatur auf eine Modulzeile gehen, um zu sehen, was das Hinzufügen ändert (nie auf Touchgeräten)",
       "infoButton": "ⓘ IconButton: öffnet Info anzeigen oder einen Erklärungsdialog",
       "pencil": "Blasser Stift nach einem Wert: direkt bearbeiten",
       "editGenerated": "Bearbeiten unter von der App geschriebenem Text (einer Mail-Vorschau): Speichern macht Ihren Text zum gesendeten; ein Tag Bearbeitet und Standard-Mail verwenden führen zurück",
