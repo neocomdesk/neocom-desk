@@ -557,13 +557,16 @@ describe('useFittingWorkspace — an oversized Fitting survives a reload (#2954)
     unresolved: [],
   };
 
-  function renderAtPath(path: string) {
+  function renderAtPath(path: string, onTooLarge?: () => void) {
     const wrapper = ({ children }: { children: ReactNode }) => (
       <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
     );
-    return renderHook(() => ({ workspace: useFittingWorkspace(), location: useLocation() }), {
-      wrapper,
-    });
+    return renderHook(
+      () => ({ workspace: useFittingWorkspace(onTooLarge), location: useLocation() }),
+      {
+        wrapper,
+      }
+    );
   }
 
   beforeEach(async () => {
@@ -580,6 +583,31 @@ describe('useFittingWorkspace — an oversized Fitting survives a reload (#2954)
     const reloaded = renderAtPath('/ships/fittings');
     await waitFor(() => expect(reloaded.result.current.workspace.fitting).toEqual(OVERSIZED));
     expect(reloaded.result.current.workspace.tooLargeToShare).toBe(true);
+  });
+
+  it('reports each oversized Fitting opened or restored, but not every edit to one', async () => {
+    const onTooLarge = vi.fn();
+    const first = renderAtPath('/ships/fittings', onTooLarge);
+    await act(() => first.result.current.workspace.openLoaded(oversizedLoad));
+    expect(onTooLarge).toHaveBeenCalledTimes(1);
+    await act(() => first.result.current.workspace.openLoaded(oversizedLoad));
+    expect(onTooLarge).toHaveBeenCalledTimes(2);
+
+    act(() => first.result.current.workspace.edit((f) => ({ ...f, name: 'Renamed' })));
+    await waitFor(async () =>
+      expect(JSON.stringify(await db.settings.get('fittingDraft'))).toContain('Renamed')
+    );
+    expect(onTooLarge).toHaveBeenCalledTimes(2);
+
+    act(() => first.result.current.workspace.edit((f) => ({ ...f, cargo: [] })));
+    await waitFor(() => expect(first.result.current.workspace.tooLargeToShare).toBe(false));
+    act(() => first.result.current.workspace.edit(() => OVERSIZED));
+    await waitFor(() => expect(onTooLarge).toHaveBeenCalledTimes(3));
+    first.unmount();
+
+    const restored = vi.fn();
+    renderAtPath('/ships/fittings', restored);
+    await waitFor(() => expect(restored).toHaveBeenCalledTimes(1));
   });
 
   it('an edit past the link limit leaves the stale ?f= behind, so a reload restores the edit', async () => {

@@ -62,11 +62,12 @@ export function useEditorShare(
       { name: record.name, code: record.code },
       status.sharedIn.has(community.id)
     );
+    const changed = outcome === 'shared' || outcome === 'unshared';
     notify(
       t(`fittings.share.${outcome}`, { community: community.name }),
-      outcome === 'shared' || outcome === 'unshared' ? undefined : { tone: 'danger' }
+      changed ? undefined : { tone: 'danger' }
     );
-    if (outcome === 'shared' || outcome === 'unshared') await load();
+    if (changed) await load();
   }
   const label = (community: CommunitySummary) =>
     status.sharedIn.has(community.id)

@@ -122,11 +122,12 @@ export function useLibraryRowActions({
         { name: row.name, code },
         already
       );
+      const changed = outcome === 'shared' || outcome === 'unshared';
       notify(
         t(`fittings.share.${outcome}`, { community: community.name }),
-        outcome === 'shared' || outcome === 'unshared' ? undefined : { tone: 'danger' }
+        changed ? undefined : { tone: 'danger' }
       );
-      if (outcome === 'shared' || outcome === 'unshared') sharing.onChanged();
+      if (changed) sharing.onChanged();
     });
   }
 

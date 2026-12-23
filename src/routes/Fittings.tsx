@@ -89,7 +89,13 @@ function FittingsPage() {
       .then(({ warmFittingAssets }) => warmFittingAssets())
       .catch(() => {});
   }, []);
-  const workspace = useFittingWorkspace();
+  const { notify, toast: noticeToast } = useFittingNotice();
+  const workspace = useFittingWorkspace(() =>
+    notify(`${t('fittings.load.tooLargeToShare')} ${t('fittings.load.tooLargeToShareDraft')}`, {
+      tone: 'danger',
+      durationMs: MESSAGE_MS,
+    })
+  );
   const catalogue = useFittingCatalogue();
   const context = useFittingContext(workspace.profile, catalogue, workspace.chargeBasis);
   const isDesktop = useIsDesktop();
@@ -136,16 +142,6 @@ function FittingsPage() {
   const saved = useSavedFittingRecord(workspace.savedId);
   const { savedRecord } = saved;
   useFittingPasteLoad(workspace.loadFromInput);
-  const { notify, toast: noticeToast } = useFittingNotice();
-  const [seenTooLarge, setSeenTooLarge] = useState(false);
-  if (workspace.tooLargeToShare !== seenTooLarge) {
-    setSeenTooLarge(workspace.tooLargeToShare);
-    if (workspace.tooLargeToShare) {
-      notify(`${t('fittings.load.tooLargeToShare')} ${t('fittings.load.tooLargeToShareDraft')}`, {
-        durationMs: MESSAGE_MS,
-      });
-    }
-  }
   const editorShare = useEditorShare(
     activeCharacterId,
     workspace.savedId !== null && savedRecord?.id === workspace.savedId ? savedRecord : null,
