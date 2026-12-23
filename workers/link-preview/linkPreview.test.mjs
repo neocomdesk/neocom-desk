@@ -158,6 +158,17 @@ describe('search pages', () => {
     expect(canonical(html)).toBe(`${SITE}/market/appraisal`);
   });
 
+  it('leaves the canonical off a live card, so the link keeps its own preview', async () => {
+    const fetchFn = stub({
+      '/characters/affiliation': [{ corporation_id: 100 }],
+      '/characters/90000001/': { name: 'Sample Pilot' },
+      'universe/names': names({ 100: 'Sample Corp' }),
+    });
+    const html = await (await get('/travel/pilot?pilot=90000001', fetchFn)).text();
+    expect(meta(html, 'og:title')).toContain('Sample Pilot');
+    expect(canonical(html)).toBeUndefined();
+  });
+
   it('points short addresses at the page they open', async () => {
     expect(canonical(await (await get('/market')).text())).toBe(`${SITE}/market/browser`);
     expect(canonical(await (await get('/login')).text())).toBe(`${SITE}/`);

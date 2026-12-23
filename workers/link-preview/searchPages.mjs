@@ -61,6 +61,12 @@ export const SEARCH_PAGES = {
     description:
       'Plan EVE Online planetary industry: pick a product and see what to extract, what to make and which planets you need. No login needed.',
   },
+  '/planetary-industry/map': {
+    title: 'EVE Online planet map for planetary industry',
+    headline: ['See the planets', 'in a system.'],
+    description:
+      'Pick an EVE Online system and see its planets and their types before you set up planetary industry. No login needed.',
+  },
   '/travel/route': {
     title: 'EVE Online route planner with gate kills',
     headline: ['Plan the route.', 'Check the gates.'],
@@ -118,7 +124,7 @@ const ALIASES = {
 
 export const cardImagePath = (path) => `/social/pages/${path.slice(1).replaceAll('/', '-')}.jpg`;
 
-export function searchCard(path) {
+export function searchEntry(path) {
   const target = ALIASES[path] ?? path;
   const canonical = target === '/' || SEARCH_PAGES[target] ? SITE + target : null;
   const page = SEARCH_PAGES[target];

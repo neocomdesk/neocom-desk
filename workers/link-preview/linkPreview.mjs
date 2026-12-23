@@ -1,6 +1,6 @@
 import { CARD_PARAMS, dataCard } from './cards.mjs';
 import { pageCard, trimPath } from './pages.mjs';
-import { searchCard } from './searchPages.mjs';
+import { searchEntry } from './searchPages.mjs';
 import { sources } from './sources.mjs';
 
 const ICON = 'https://neocomdesk.com/icons/icon-192.png';
@@ -64,7 +64,7 @@ export async function handleRequest(request, fetchFn = fetch, { cache, now = Dat
     if (PRERENDERED.includes(url.pathname) && !url.search) return origin;
     const known = pageCard(url.pathname);
     if (!known) return origin;
-    const search = searchCard(trimPath(url.pathname));
+    const search = searchEntry(trimPath(url.pathname));
     const page = search.card ?? known;
 
     const headers = new Headers(origin.headers);
@@ -74,8 +74,8 @@ export async function handleRequest(request, fetchFn = fetch, { cache, now = Dat
 
     const isBot = PREVIEW_BOT.test(request.headers.get('user-agent') ?? '');
     const html = await origin.clone().text();
-    const card = (isBot && (await liveCard(url, fetchFn, cache, now).catch(() => null))) || page;
-    return respond(rewrite(html, card, search.canonical));
+    const live = isBot && (await liveCard(url, fetchFn, cache, now).catch(() => null));
+    return respond(live ? rewrite(html, live) : rewrite(html, page, search.canonical));
   } catch {
     return origin;
   }
