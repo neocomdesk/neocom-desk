@@ -100,6 +100,7 @@ export function IndustryPlanPage() {
           activeTab="plans"
           onTabChange={(id) => navigate(industryTabHref(id as IndustryTab))}
           tabsActivation="manual"
+          jobsOpenOnPhone={false}
           blueprintsNeedsReauth={blueprintsNeedsReauth}
         />
 

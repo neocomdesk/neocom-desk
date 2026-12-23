@@ -1,4 +1,5 @@
-import { ProgressBar } from '@/components/ui';
+import { ProgressBar, Tooltip } from '@/components/ui';
+import { CharacterLink } from '@/features/entities';
 import { useTicker } from '@/lib/ticker';
 import { formatDuration } from '@/lib/duration';
 import type { IndustryJob } from '@/esi/endpoints';
@@ -39,4 +40,16 @@ export function JobEndsInCell({
 }) {
   const now = useTicker(JOBS_TICK_MS);
   return isJobDone(job, now) ? doneLabel : formatDuration(secondsRemaining(job, now));
+}
+
+export function JobCharacterChip({ id, name }: { id: number; name: string }) {
+  return (
+    <span className="ml-1.5 max-w-[calc(100%-0.375rem)] min-w-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem]">
+      <Tooltip content={name}>
+        <CharacterLink id={id} className="block truncate">
+          {name}
+        </CharacterLink>
+      </Tooltip>
+    </span>
+  );
 }

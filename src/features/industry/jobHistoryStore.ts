@@ -25,9 +25,9 @@ async function writeHistory(
   }
 }
 
-export function setJobDismissed(
+function writeDismissals(
   characterId: number,
-  jobId: number,
+  jobIds: readonly number[],
   dismissed: boolean
 ): Promise<boolean> {
   let ok = true;
@@ -38,8 +38,10 @@ export function setJobDismissed(
         .equals(characterId)
         .modify((row) => {
           const ids = new Set(row.dismissedJobIds ?? []);
-          if (dismissed) ids.add(jobId);
-          else ids.delete(jobId);
+          for (const jobId of jobIds) {
+            if (dismissed) ids.add(jobId);
+            else ids.delete(jobId);
+          }
           row.dismissedJobIds = [...ids];
         });
     } catch (error) {
@@ -49,6 +51,25 @@ export function setJobDismissed(
   });
   writeChains.set(characterId, next);
   return next.then(() => ok);
+}
+
+export async function setJobsDismissed<T extends { characterId: number; job_id: number }>(
+  jobs: readonly T[],
+  dismissed: boolean
+): Promise<T[]> {
+  const byCharacter = new Map<number, T[]>();
+  for (const job of jobs) {
+    const group = byCharacter.get(job.characterId);
+    if (group) group.push(job);
+    else byCharacter.set(job.characterId, [job]);
+  }
+  const saved = await Promise.all(
+    [...byCharacter].map(async ([characterId, group]) => {
+      const ids = group.map((job) => job.job_id);
+      return (await writeDismissals(characterId, ids, dismissed)) ? group : [];
+    })
+  );
+  return saved.flat();
 }
 
 export function recordJobHistory(
