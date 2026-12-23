@@ -238,22 +238,23 @@ function afterNextPaint(run: () => void): void {
   requestAnimationFrame(() => setTimeout(run));
 }
 
+function preloadPage(route: AppRoutePath, pathname: string): void {
+  preloadRouteChunk(route);
+  if (pathname.replace(/\/$/, '') !== FITTING_EDITOR_PATH) return;
+  preloadChunk(() =>
+    import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
+  );
+}
+
 export function preloadSignedInShell(pathname: string): void {
   const route = routePathFor(pathname) ?? '/overview';
-  if (route === '/overview') {
+  if (PRELOADERS[route] === loadOverview) {
     preloadChunk(loadLayout);
-    preloadRouteChunk(route);
+    preloadPage(route, pathname);
     return;
   }
   preloadChunk(async () => {
     await loadLayout();
-    afterNextPaint(() => {
-      preloadRouteChunk(route);
-      if (pathname.replace(/\/$/, '') === FITTING_EDITOR_PATH) {
-        preloadChunk(() =>
-          import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
-        );
-      }
-    });
+    afterNextPaint(() => preloadPage(route, pathname));
   });
 }

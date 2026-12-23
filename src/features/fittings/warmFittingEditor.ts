@@ -1,10 +1,10 @@
 import { loadFittingSlots, loadMutaplasmids, loadTypeEffects, loadTypes } from '@/sde/loadSde';
 import { loadMarketGroups, loadMarketTypes, loadVariations } from '@/sde/loadMarketSde';
-import { downloadDogmaEngine } from './dogmaEngineLoader';
+import { prefetchDogmaEngine } from './dogmaEngineLoader';
 
 export async function warmFittingEditor(): Promise<void> {
   await Promise.all([
-    downloadDogmaEngine(),
+    prefetchDogmaEngine(),
     loadTypes(),
     loadFittingSlots(),
     loadTypeEffects(),

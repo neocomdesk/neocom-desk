@@ -7,7 +7,7 @@ import {
   cachedEngineAsset,
   isEngineAsset,
 } from './dogmaEngineAssets';
-import { setDogmaEngineDownloadPct } from './dogmaEngineStatus';
+import { dogmaEngineStatus, setDogmaEngineDownloadPct } from './dogmaEngineStatus';
 import { createIdleGuard, drainBodyWithGuard, readBodyWithGuard } from '@/lib/idleTimeout';
 
 export async function deleteStaleAssetCaches(): Promise<void> {
@@ -60,12 +60,16 @@ export interface DogmaEngineBytes {
 
 let downloading: Promise<DogmaEngineBytes> | null = null;
 
-export function downloadDogmaEngine(): Promise<DogmaEngineBytes> {
+function downloadDogmaEngine(): Promise<DogmaEngineBytes> {
   downloading ??= fetchEngineBytes().catch((error: unknown) => {
     downloading = null;
     throw error;
   });
   return downloading;
+}
+
+export async function prefetchDogmaEngine(): Promise<void> {
+  if (dogmaEngineStatus() === 'idle') await downloadDogmaEngine();
 }
 
 export async function takeDogmaEngineBytes(): Promise<DogmaEngineBytes> {
@@ -75,6 +79,7 @@ export async function takeDogmaEngineBytes(): Promise<DogmaEngineBytes> {
 }
 
 async function fetchEngineBytes(): Promise<DogmaEngineBytes> {
+  await warming;
   let wasmLoaded = 0;
   let sdeLoaded = 0;
   const report = () =>

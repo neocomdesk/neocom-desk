@@ -395,6 +395,13 @@ describe('warmDogmaEngineAssets overlap', () => {
 describe('warmDogmaEngineAssets beside an engine load', () => {
   afterEach(() => vi.unstubAllGlobals());
 
+  it('is waited for by a load that starts while it runs', async () => {
+    const { fetchMock } = stubNetwork();
+    const { loadDogmaEngine, warmDogmaEngineAssets } = await freshModule();
+    await Promise.all([warmDogmaEngineAssets(), loadDogmaEngine()]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('waits for the running load instead of downloading the same files again', async () => {
     const { fetchMock } = stubNetwork();
     const { loadDogmaEngine, warmDogmaEngineAssets } = await freshModule();
@@ -403,16 +410,16 @@ describe('warmDogmaEngineAssets beside an engine load', () => {
   });
 });
 
-describe('downloadDogmaEngine ahead of the engine', () => {
+describe('prefetchDogmaEngine ahead of the engine', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('hands its bytes to the load that follows, which downloads nothing again', async () => {
     const { fetchMock, cache } = stubNetwork();
     const { loadDogmaEngine } = await freshModule();
-    const { downloadDogmaEngine } = await import('./dogmaEngineLoader');
+    const { prefetchDogmaEngine } = await import('./dogmaEngineLoader');
     loadSdeMock.mockClear();
 
-    await downloadDogmaEngine();
+    await prefetchDogmaEngine();
     const reads = vi.mocked(cache.match!).mock.calls.length;
     await loadDogmaEngine();
 
@@ -421,13 +428,28 @@ describe('downloadDogmaEngine ahead of the engine', () => {
     expect(loadSdeMock.mock.calls[0][0]).toEqual(SDE_BYTES);
   });
 
+  it('reads nothing when the engine is already loading or loaded', async () => {
+    const { fetchMock, cache } = stubNetwork();
+    const { loadDogmaEngine } = await freshModule();
+    const { prefetchDogmaEngine } = await import('./dogmaEngineLoader');
+
+    const load = loadDogmaEngine();
+    await prefetchDogmaEngine();
+    await load;
+    const reads = vi.mocked(cache.match!).mock.calls.length;
+    await prefetchDogmaEngine();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(cache.match).toHaveBeenCalledTimes(reads);
+  });
+
   it('forgets a failed download, so the load tries again', async () => {
     const { fetchMock } = stubNetwork();
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     const { loadDogmaEngine } = await freshModule();
-    const { downloadDogmaEngine } = await import('./dogmaEngineLoader');
+    const { prefetchDogmaEngine } = await import('./dogmaEngineLoader');
 
-    await expect(downloadDogmaEngine()).rejects.toThrow('offline');
+    await expect(prefetchDogmaEngine()).rejects.toThrow('offline');
     await expect(loadDogmaEngine()).resolves.toBeDefined();
   });
 });
