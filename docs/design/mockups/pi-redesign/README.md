@@ -78,7 +78,7 @@ The second Coolant factory is one choice shared by all three pages. Ticking it o
 
 Only one opens at a time, except Place Info, which opens over a side panel and returns to it. The Jita in the price line keeps its dashed underline because it changes the hub, not because it opens a place. Colony names such as Tanoo I still open their row.
 
-Escape closes Place Info first, then the side panel. That needs the shared `SlideOver` fix, which ships in its own PR (#7779).
+Escape closes Place Info first, then the side panel. That relies on the shared `SlideOver` fix in #7779, now merged.
 
 To fix before building: on a phone, the shared side panel can hide a dialog opened over it from screen readers. It marks the page behind it `aria-hidden`, and the dialog sits in that page.
 
