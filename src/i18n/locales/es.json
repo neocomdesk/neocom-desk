@@ -650,6 +650,7 @@
       "noResources": "Demasiada CPU, red de energía o calibración para este casco",
       "cantAdd": "No se puede añadir: {{reasons}}",
       "preview": {
+        "hint": "Pasa el cursor sobre un objeto para ver una vista previa",
         "title": "Añadiendo {{name}}",
         "more_one": "y {{count}} cambio más",
         "more_many": "y {{count}} cambios más",

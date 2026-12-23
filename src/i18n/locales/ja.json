@@ -624,6 +624,7 @@
       "noResources": "この船体ではCPU、パワーグリッド、キャリブレーションが足りません",
       "cantAdd": "追加できません：{{reasons}}",
       "preview": {
+        "hint": "アイテムにカーソルを重ねるとプレビューを表示します",
         "title": "{{name}}を追加中",
         "more_other": "ほか{{count}}件の変更"
       },

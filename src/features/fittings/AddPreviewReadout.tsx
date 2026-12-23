@@ -6,20 +6,27 @@ import { fixed1 } from '@/lib/fixedFormat';
 const MAX_LISTED = 6;
 
 interface AddPreviewReadoutProps {
-  preview: AddPreview;
+  preview: AddPreview | null;
   name: string;
 }
 
+const BOX_CLASS =
+  'sticky bottom-0 z-10 h-44 overflow-y-auto rounded-xs border border-line bg-panel-2 px-2 py-1.5 text-xs';
+
 export function AddPreviewReadout({ preview, name }: AddPreviewReadoutProps) {
   const { t } = useTranslation();
+  if (!preview) {
+    return (
+      <div role="status" className={`${BOX_CLASS} text-text-dim`}>
+        {t('fittings.add.preview.hint')}
+      </div>
+    );
+  }
   const { delta, fits, overage, canFly } = preview;
   const listed = delta.changes.slice(0, MAX_LISTED);
   const hidden = delta.count - listed.length;
   return (
-    <div
-      role="status"
-      className="sticky bottom-0 z-10 space-y-1 rounded-xs border border-line bg-panel-2 px-2 py-1.5 text-xs"
-    >
+    <div role="status" className={`${BOX_CLASS} space-y-1`}>
       <p className="font-semibold">{t('fittings.add.preview.title', { name })}</p>
       {listed.length === 0 ? (
         <p className="text-text-dim">{t('fittings.variations.noChanges')}</p>

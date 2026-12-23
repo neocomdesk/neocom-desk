@@ -650,6 +650,7 @@
       "noResources": "Trop de CPU, de grille d'alimentation ou de calibrage pour cette coque",
       "cantAdd": "Ajout impossible : {{reasons}}",
       "preview": {
+        "hint": "Survolez un objet pour l’aperçu",
         "title": "Ajout de {{name}}",
         "more_one": "et {{count}} autre changement",
         "more_many": "et {{count}} autres changements",

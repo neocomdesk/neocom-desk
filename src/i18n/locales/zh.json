@@ -624,6 +624,7 @@
       "noResources": "对此舰体而言 CPU、能量栅格或校准值占用过高",
       "cantAdd": "无法添加：{{reasons}}",
       "preview": {
+        "hint": "将鼠标悬停在物品上即可预览",
         "title": "添加 {{name}}",
         "more_other": "以及另外 {{count}} 项变化"
       },
