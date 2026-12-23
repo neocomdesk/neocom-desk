@@ -82,19 +82,15 @@ describe('What to train on a railgun Rokh (real WASM + real pinned SDE)', () => 
     const allV = buildPilotProfile(new Map(ids.map((id): [number, number] => [id, 5])), []);
     const sources = await fittingSkillSources(fitting, allV);
     const candidates = skillGainCandidates(sources, pilot.skillLevels);
-    const before = await computeFittingStats(fitting, pilot, undefined, undefined, {
+    const before = await computeFittingStats(fitting, pilot, undefined, {
       overheated: false,
     });
     const evaluated = await evaluateSkillGains(candidates, async (skillTypeId, level) => {
       const skillLevels = new Map(pilot.skillLevels);
       skillLevels.set(skillTypeId, level);
-      const after = await computeFittingStats(
-        fitting,
-        { ...pilot, skillLevels },
-        undefined,
-        undefined,
-        { overheated: false }
-      );
+      const after = await computeFittingStats(fitting, { ...pilot, skillLevels }, undefined, {
+        overheated: false,
+      });
       return { before, after };
     });
     if (evaluated === null) throw new Error('evaluation was cancelled');
@@ -153,7 +149,7 @@ describe('Tech II upgrades on that Rokh (real WASM + real pinned SDE)', () => {
     ]);
     const index = buildVariationIndex(variations.types, variations.metaGroups);
     const statsOf = (fit: Fitting, profile: PilotProfile) =>
-      computeFittingStats(fit, profile, undefined, undefined, { overheated: false });
+      computeFittingStats(fit, profile, undefined, { overheated: false });
     const before = await statsOf(fitting, pilot);
     const evaluated = await evaluateModuleUpgrades(
       moduleUpgradeCandidates(fitting.modules, index, rackOf),
@@ -210,7 +206,7 @@ describe('An Orca over CPU on its drone rigs (real WASM + real pinned SDE)', () 
   let candidates: ReturnType<typeof skillGainCandidates>;
 
   const statsWith = (levels: Map<number, number>) =>
-    computeFittingStats(fitting, { ...pilot, skillLevels: levels }, undefined, undefined, {
+    computeFittingStats(fitting, { ...pilot, skillLevels: levels }, undefined, {
       overheated: false,
     });
 

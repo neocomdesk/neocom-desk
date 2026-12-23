@@ -4,12 +4,12 @@ import type { DamageProfile, Fitting, FittingStats, PilotProfile } from '@/engin
 import { useCompareStats } from './useCompareStats';
 
 const computeFittingStats = vi.fn(
-  async (_f: Fitting, _p: PilotProfile, _progress: unknown, damage?: DamageProfile) =>
+  async (_f: Fitting, _p: PilotProfile, damage?: DamageProfile) =>
     ({ tag: damage?.em }) as unknown as FittingStats
 );
 vi.mock('./dogmaFittingEngine', () => ({
-  computeFittingStats: (f: Fitting, p: PilotProfile, progress: unknown, damage?: DamageProfile) =>
-    computeFittingStats(f, p, progress, damage),
+  computeFittingStats: (f: Fitting, p: PilotProfile, damage?: DamageProfile) =>
+    computeFittingStats(f, p, damage),
 }));
 const damage = vi.hoisted(() => ({ hydrated: false, selected: null as unknown }));
 vi.mock('./damageProfiles', () => ({

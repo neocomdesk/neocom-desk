@@ -57,7 +57,7 @@ export async function loadImproveSearchWorld() {
     }) as unknown as Fitting;
 
   const stats = (fitting: Fitting): Promise<FittingStats> =>
-    computeFittingStats(fitting, pilot, undefined, undefined, { overheated: false });
+    computeFittingStats(fitting, pilot, undefined, { overheated: false });
 
   const ports = (fitting: Fitting): ImproveSearchPorts => {
     let own: Promise<FittingStats> | undefined;

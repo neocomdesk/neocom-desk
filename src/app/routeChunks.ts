@@ -219,7 +219,27 @@ export function preloadFrom(loaders: Record<string, () => Promise<unknown>>): (i
   };
 }
 
-export function preloadSignedInShell(): void {
-  void loadLayout().catch(() => {});
-  preloadRouteChunk('/overview');
+export function routePathFor(pathname: string): AppRoutePath | null {
+  const segments = pathname.split('/').filter(Boolean);
+  let best: { path: AppRoutePath; score: number } | null = null;
+  for (const path of Object.keys(PRELOADERS) as AppRoutePath[]) {
+    const pattern = path.split('/').filter((part) => part !== '' && part !== '*');
+    if (!pattern.every((part, i) => (part.startsWith(':') ? i in segments : part === segments[i])))
+      continue;
+    const score = pattern.reduce((sum, part) => sum + (part.startsWith(':') ? 2 : 3), 0);
+    if (best === null || score > best.score) best = { path, score };
+  }
+  return best?.path ?? null;
+}
+
+export const FITTING_EDITOR_PATH = '/ships/fittings/edit';
+
+export function preloadSignedInShell(pathname: string): void {
+  preloadChunk(loadLayout);
+  preloadRouteChunk(routePathFor(pathname) ?? '/overview');
+  if (pathname.replace(/\/$/, '') === FITTING_EDITOR_PATH) {
+    preloadChunk(() =>
+      import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
+    );
+  }
 }

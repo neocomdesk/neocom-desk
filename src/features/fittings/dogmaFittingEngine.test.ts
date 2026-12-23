@@ -145,17 +145,24 @@ describe('loadDogmaEngine', () => {
     expect(new Uint8Array(wasmInitMock.mock.calls[0][0].module_or_path)).toEqual(WASM_BYTES);
   });
 
-  it('reports combined progress across both downloads as bytes stream in', async () => {
-    stubNetwork();
+  it('publishes the share of the real file sizes downloaded, whatever Content-Length says', async () => {
+    const { fetchMock } = stubNetwork();
+    fetchMock.mockImplementation(async (input) =>
+      String(input).includes('sde.dat')
+        ? fakeResponse(new Uint8Array(__DOGMA_ASSET_BYTES__ - WASM_BYTES.byteLength), 1)
+        : fakeResponse(WASM_BYTES, 1)
+    );
     const { loadDogmaEngine } = await freshModule();
-    const reports: Array<{ loadedBytes: number; totalBytes: number | null }> = [];
+    const { dogmaEngineDownloadPct, subscribeDogmaEngineStatus } =
+      await import('./dogmaEngineStatus');
+    const seen: (number | null)[] = [];
+    subscribeDogmaEngineStatus(() => seen.push(dogmaEngineDownloadPct()));
 
-    await loadDogmaEngine((progress) => reports.push({ ...progress }));
+    await loadDogmaEngine();
 
-    expect(reports.length).toBeGreaterThan(0);
-    const last = reports[reports.length - 1];
-    expect(last.totalBytes).toBe(WASM_BYTES.byteLength + SDE_BYTES.byteLength);
-    expect(last.loadedBytes).toBe(WASM_BYTES.byteLength + SDE_BYTES.byteLength);
+    expect(seen).toContain(100);
+    expect(seen.every((pct) => pct === null || (pct >= 0 && pct <= 100))).toBe(true);
+    expect(dogmaEngineDownloadPct()).toBeNull();
   });
 
   it('loads only once: a second call reuses the first, already-resolved load', async () => {
@@ -246,17 +253,6 @@ describe('loadDogmaEngine status', () => {
     await loading;
 
     expect(dogmaEngineStatus()).toBe('ready');
-  });
-
-  it('tells a progress callback that joined a load someone else started', async () => {
-    stubNetwork();
-    const { loadDogmaEngine, warmDogmaEngine } = await freshModule();
-    warmDogmaEngine();
-    const reports: number[] = [];
-
-    await loadDogmaEngine((progress) => reports.push(progress.loadedBytes));
-
-    expect(reports.length).toBeGreaterThan(0);
   });
 
   it('publishes failed after a refused download, then loading again on a retry', async () => {
@@ -396,6 +392,17 @@ describe('warmDogmaEngineAssets overlap', () => {
   });
 });
 
+describe('warmDogmaEngineAssets beside an engine load', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('waits for the running load instead of downloading the same files again', async () => {
+    const { fetchMock } = stubNetwork();
+    const { loadDogmaEngine, warmDogmaEngineAssets } = await freshModule();
+    await Promise.all([loadDogmaEngine(), warmDogmaEngineAssets()]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('dogmaEngineAssetsCached', () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -470,7 +477,7 @@ describe('computeFittingStats', () => {
     });
     const { computeFittingStats } = await freshModule();
 
-    await computeFittingStats(fitting, profile, undefined, undefined, { weatherTypeId: 47390 });
+    await computeFittingStats(fitting, profile, undefined, { weatherTypeId: 47390 });
     await computeFittingStats(fitting, profile);
 
     const [[inWeather], [clear]] = calculateMock.mock.calls.slice(-2) as unknown as [
@@ -656,7 +663,6 @@ describe('computeFittingStats overheated values', () => {
       { ...fitting, modules: [{ slot: 'high', slotIndex: 0, typeId: 3186, state: 'active' }] },
       profile,
       undefined,
-      undefined,
       { overheatAll: true }
     );
 
@@ -690,7 +696,6 @@ describe('computeFittingStats overheated values', () => {
       { ...fitting, modules: [{ slot: 'low', slotIndex: 0, typeId: 2048, state: 'online' }] },
       profile,
       undefined,
-      undefined,
       { overheatAll: true }
     );
     expect(stats.allOverheated).toBe(false);
@@ -710,7 +715,6 @@ describe('computeFittingStats overheated values', () => {
     const stats = await computeFittingStats(
       { ...fitting, modules: [{ slot: 'high', slotIndex: 0, typeId: 3186, state: 'active' }] },
       profile,
-      undefined,
       undefined,
       { overheated: false }
     );

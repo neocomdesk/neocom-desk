@@ -66,7 +66,6 @@ export function FittingStatsColumn({
     <MakeItFitContext.Provider value={onOpenMakeItFit}>
       <FittingStatsSections
         stats={stats}
-        statsProgress={workspace.statsProgress}
         statsError={workspace.statsError}
         statsErrorReason={workspace.statsErrorReason}
         skillsKnown={workspace.skillsKnown}

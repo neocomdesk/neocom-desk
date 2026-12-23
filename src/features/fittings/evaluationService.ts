@@ -42,9 +42,7 @@ export async function computeStatsOffThread(
     )
   );
   if (reply && 'stats' in reply) return reply.stats;
-  return onPage(signal, () =>
-    computeFittingStats(fitting, pilot, undefined, damageProfile, options)
-  );
+  return onPage(signal, () => computeFittingStats(fitting, pilot, damageProfile, options));
 }
 
 export async function skillSourcesOffThread(

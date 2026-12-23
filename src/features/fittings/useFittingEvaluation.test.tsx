@@ -8,7 +8,6 @@ import type { Appraisal } from '@/engine/market/appraisal';
 type EngineCall = [
   Fitting,
   PilotProfile,
-  unknown,
   DamageProfile | undefined,
   { overheated?: boolean; weatherTypeId?: number; overheatAll?: boolean }?,
 ];
@@ -34,6 +33,7 @@ vi.mock('./damageProfiles', () => ({
 }));
 
 const { useFittingEvaluation, evaluateFitting } = await import('./useFittingEvaluation');
+const { setDogmaEngineDownloadPct } = await import('./dogmaEngineStatus');
 const { fakeDogmaEngine } = await import('./__fixtures__/fakeDogmaEngine');
 readyEngine.value = fakeDogmaEngine();
 const { useAbyssalWeather } = await import('./abyssalWeatherSelection');
@@ -85,6 +85,21 @@ beforeEach(() => {
 const NORMAL = { weatherTypeId: null, overheatAll: false };
 
 describe('useFittingEvaluation', () => {
+  it('does not re-render the page for each step of the ship data download', async () => {
+    let renders = 0;
+    engine.computeFittingStats.mockImplementation(() => new Promise(() => {}));
+    renderHook(() => {
+      renders += 1;
+      return useFittingEvaluation({ fitting: RIFTER, profile: CLONE, implantBasis: 'fitting' });
+    });
+    await waitFor(() => expect(engine.computeFittingStats).toHaveBeenCalled());
+    await waitFor(() => expect(engine.loadFittingPrice).toHaveBeenCalled());
+    await act(() => Promise.resolve());
+    const settled = renders;
+    for (const pct of [10, 50, 90]) act(() => setDogmaEngineDownloadPct(pct));
+    expect(renders).toBe(settled);
+  });
+
   it("runs the main stats and every variant under the Fitting's own set on that basis", async () => {
     const { result } = render({ fitting: RIFTER, implantBasis: 'fitting' });
     await waitFor(() => expect(result.current.variants).not.toBeNull());
@@ -115,8 +130,8 @@ describe('useFittingEvaluation', () => {
     await waitFor(() => expect(result.current.variants).not.toBeNull());
     await result.current.variants!.compare(addModule(RIFTER, 'medium', 0, 438));
 
-    expect(calls().map((call) => call[3])).toEqual([GURISTAS, GURISTAS, GURISTAS]);
-    expect(calls().map((call) => call[4]?.overheated)).toEqual([undefined, false, false]);
+    expect(calls().map((call) => call[2])).toEqual([GURISTAS, GURISTAS, GURISTAS]);
+    expect(calls().map((call) => call[3]?.overheated)).toEqual([undefined, false, false]);
   });
 
   it("works out the open Fitting's own baseline once, however many variants are compared", async () => {
@@ -129,7 +144,7 @@ describe('useFittingEvaluation', () => {
     await variants.compare(addModule(RIFTER, 'medium', 0, 438));
     await variants.compare(addModule(RIFTER, 'medium', 0, 439));
     const baselines = calls().filter(
-      ([f, , , , options]) => f === RIFTER && options?.overheated === false
+      ([f, , , options]) => f === RIFTER && options?.overheated === false
     );
     expect(baselines).toHaveLength(1);
   });
@@ -140,12 +155,12 @@ describe('useFittingEvaluation', () => {
     await waitFor(() => expect(result.current.stats).not.toBeNull());
     await result.current.variants!.compare(addModule(RIFTER, 'medium', 0, 438));
     await evaluateFitting(SLASHER, CLONE, GURISTAS, { weatherTypeId: 47390, overheatAll: false });
-    expect(calls().map((call) => call[4]?.weatherTypeId)).toEqual([47390, 47390, 47390, 47390]);
+    expect(calls().map((call) => call[3]?.weatherTypeId)).toEqual([47390, 47390, 47390, 47390]);
     expect(result.current.statsWeatherTypeId).toBe(47390);
 
     engine.computeFittingStats.mockClear();
     await evaluateFitting(SLASHER, CLONE, GURISTAS, NORMAL);
-    expect(calls()[0][4]?.weatherTypeId).toBeUndefined();
+    expect(calls()[0][3]?.weatherTypeId).toBeUndefined();
   });
 
   it('overheats every evaluation while Overheat all is on', async () => {
@@ -153,7 +168,7 @@ describe('useFittingEvaluation', () => {
     const { result } = render({ fitting: RIFTER });
     await waitFor(() => expect(result.current.variants).not.toBeNull());
     await result.current.variants!.compare(addModule(RIFTER, 'medium', 0, 438));
-    expect(calls().map((call) => call[4]?.overheatAll)).toEqual([true, true, true]);
+    expect(calls().map((call) => call[3]?.overheatAll)).toEqual([true, true, true]);
     useOverheatAll.setState({ overheatAll: false });
   });
 
@@ -229,12 +244,12 @@ describe('useFittingEvaluation', () => {
 describe('evaluateFitting', () => {
   it('overheats everything when asked to', async () => {
     await evaluateFitting(RIFTER, CLONE, GURISTAS, { weatherTypeId: null, overheatAll: true });
-    expect(calls()[0][4]).toEqual({ overheatAll: true });
+    expect(calls()[0][3]).toEqual({ overheatAll: true });
   });
 
   it('works out another Fitting on the set it carries, under the given Damage Profile', async () => {
     await evaluateFitting(RIFTER, CLONE, GURISTAS, NORMAL);
-    const [[fitting, pilot, , damageProfile]] = calls();
+    const [[fitting, pilot, damageProfile]] = calls();
     expect(fitting).toBe(RIFTER);
     expect(pilot.implantTypeIds).toEqual([19540]);
     expect(damageProfile).toBe(GURISTAS);

@@ -98,7 +98,7 @@ let cache: {
   value: FittingCatalogue | null;
 } | null = null;
 
-function getCatalogue(): Promise<FittingCatalogue> {
+export function loadFittingCatalogue(): Promise<FittingCatalogue> {
   if (cache && cache.epoch === loadEpoch) return cache.promise;
   const entry: NonNullable<typeof cache> = {
     epoch: loadEpoch,
@@ -163,7 +163,7 @@ export function useFittingCatalogue(): FittingCatalogue | null {
   useResolvedTypeNames();
   useEffect(() => {
     let cancelled = false;
-    getCatalogue().then(
+    loadFittingCatalogue().then(
       (built) => {
         if (!cancelled) setCatalogue(built);
       },

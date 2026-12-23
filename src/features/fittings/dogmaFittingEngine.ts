@@ -8,13 +8,12 @@ import wasmInit, {
   type Projection,
   type Violation,
 } from '@eveshipfit/dogma-engine';
-import { setDogmaEngineStatus } from './dogmaEngineStatus';
+import { setDogmaEngineDownloadPct, setDogmaEngineStatus } from './dogmaEngineStatus';
 import { SDE_URL, WASM_URL } from './dogmaEngineAssets';
 import {
   deleteStaleAssetCaches,
   fetchWithProgress,
-  warmDogmaEngineAssets,
-  type DogmaAssetProgress,
+  warmDogmaEngineAssets as fillDogmaEngineAssetCache,
 } from './dogmaEngineLoader';
 import { classifyRuleBreaks, type CandidateRack } from '@/engine/fittings/candidates';
 import type { PlanEntry } from '@/engine/types';
@@ -63,8 +62,6 @@ import {
   type ProjectedEffects,
 } from '@/engine/fittings/types';
 
-export { warmDogmaEngineAssets, type DogmaAssetProgress };
-
 let enginePromise: Promise<DogmaEngine> | null = null;
 let readyMutaplasmids: MutaplasmidLookup | null = null;
 let readySlotOf: SlotOf | null = null;
@@ -76,8 +73,6 @@ function toDogmaFit(fitting: Fitting, profile: PilotProfile, damageProfile?: Dam
 
 let readyEngine: DogmaEngine | null = null;
 const readyListeners = new Set<() => void>();
-const progressListeners = new Set<(progress: DogmaAssetProgress) => void>();
-let lastProgress: DogmaAssetProgress | null = null;
 
 export function readyDogmaEngine(): DogmaEngine | null {
   return readyEngine;
@@ -90,37 +85,25 @@ export function subscribeDogmaEngine(listener: () => void): () => void {
   };
 }
 
-export function loadDogmaEngine(
-  onProgress?: (progress: DogmaAssetProgress) => void
-): Promise<DogmaEngine> {
-  if (onProgress && !readyEngine) {
-    progressListeners.add(onProgress);
-    if (lastProgress) onProgress(lastProgress);
-  }
+export function loadDogmaEngine(): Promise<DogmaEngine> {
   if (!enginePromise) {
-    lastProgress = null;
     void deleteStaleAssetCaches();
     setDogmaEngineStatus('loading');
     enginePromise = (async () => {
       let wasmLoaded = 0;
       let sdeLoaded = 0;
-      let wasmTotal: number | null = null;
-      let sdeTotal: number | null = null;
-      const report = () => {
-        const totalBytes = wasmTotal === null || sdeTotal === null ? null : wasmTotal + sdeTotal;
-        lastProgress = { loadedBytes: wasmLoaded + sdeLoaded, totalBytes };
-        for (const listener of [...progressListeners]) listener(lastProgress);
-      };
+      const report = () =>
+        setDogmaEngineDownloadPct(
+          Math.round(((wasmLoaded + sdeLoaded) / __DOGMA_ASSET_BYTES__) * 100)
+        );
 
       const [wasmBytes, sdeBytes, mutaplasmids, slotOf, typeEffects] = await Promise.all([
-        fetchWithProgress(WASM_URL, (loaded, total) => {
+        fetchWithProgress(WASM_URL, (loaded) => {
           wasmLoaded = loaded;
-          wasmTotal = total;
           report();
         }),
-        fetchWithProgress(SDE_URL, (loaded, total) => {
+        fetchWithProgress(SDE_URL, (loaded) => {
           sdeLoaded = loaded;
-          sdeTotal = total;
           report();
         }),
         loadMutaplasmidLookup().catch(() => null),
@@ -136,13 +119,11 @@ export function loadDogmaEngine(
       readySlotOf = slotOf;
       readyCovertCloaks = new Set(typeEffects?.[COVERT_CLOAK_EFFECT] ?? []);
       readyEngine = dogmaEngine;
-      progressListeners.clear();
       setDogmaEngineStatus('ready');
       for (const listener of readyListeners) listener();
       return dogmaEngine;
     })().catch((error: unknown) => {
       enginePromise = null;
-      progressListeners.clear();
       setDogmaEngineStatus('failed');
       throw error;
     });
@@ -152,6 +133,11 @@ export function loadDogmaEngine(
 
 export function warmDogmaEngine(): void {
   void loadDogmaEngine().catch(() => {});
+}
+
+export async function warmDogmaEngineAssets(): Promise<void> {
+  if (enginePromise && readyEngine === null) await enginePromise.catch(() => {});
+  await fillDogmaEngineAssetCache();
 }
 
 export function withWeather(fit: Fit, weatherTypeId?: number): Fit {
@@ -359,7 +345,6 @@ export function ruleBreaksOf(
 export async function computeFittingStats(
   fitting: Fitting,
   profile: PilotProfile,
-  onProgress?: (progress: DogmaAssetProgress) => void,
   damageProfile?: DamageProfile,
   {
     overheated: withOverheated = true,
@@ -368,7 +353,7 @@ export async function computeFittingStats(
     incoming,
   }: StatsOptions = {}
 ): Promise<FittingStats> {
-  await loadDogmaEngine(onProgress);
+  await loadDogmaEngine();
   const dogmaFit = withIncoming(
     withWeather(toDogmaFit(fitting, profile, damageProfile), weatherTypeId),
     incoming

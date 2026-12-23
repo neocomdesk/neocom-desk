@@ -81,7 +81,7 @@ describe('Improve and a rolled Abyssal Damage Control (real engine, #5800)', () 
         cargo: [],
       }) as unknown as Fitting;
     const stats = (f: Fitting): Promise<FittingStats> =>
-      computeFittingStats(f, pilot, undefined, undefined, { overheated: false });
+      computeFittingStats(f, pilot, undefined, { overheated: false });
     const fitting = fit(true);
     const before = await stats(fitting);
     expect((await stats(fit(false))).cpuUsed - before.cpuUsed).toBe(10);

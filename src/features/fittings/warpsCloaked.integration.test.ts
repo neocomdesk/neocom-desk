@@ -54,7 +54,7 @@ describe('Warps cloaked on a cloak swap (real engine)', () => {
         cargo: [],
       }) as unknown as Fitting;
     const stats = (f: Fitting): Promise<FittingStats> =>
-      computeFittingStats(f, pilot, undefined, undefined, { overheated: false });
+      computeFittingStats(f, pilot, undefined, { overheated: false });
 
     const covert = await stats(withCloak('Covert Ops Cloaking Device II'));
     const prototype = await stats(withCloak('Prototype Cloaking Device I'));

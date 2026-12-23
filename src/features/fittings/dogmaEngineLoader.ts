@@ -18,38 +18,32 @@ export async function deleteStaleAssetCaches(): Promise<void> {
   } catch {}
 }
 
-export interface DogmaAssetProgress {
-  loadedBytes: number;
-  totalBytes: number | null;
-}
-
 export async function fetchWithProgress(
   url: string,
-  onProgress: (loadedBytes: number, totalBytes: number | null) => void
+  onProgress: (loadedBytes: number) => void
 ): Promise<ArrayBuffer> {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(url);
-  const usable = cached && isEngineAsset(cached) ? cached : undefined;
+  if (cached && isEngineAsset(cached)) {
+    const bytes = await cached.arrayBuffer();
+    onProgress(bytes.byteLength);
+    return bytes;
+  }
 
   const guard = createIdleGuard();
   try {
-    if (!usable) guard.arm();
-    const response = usable ?? (await fetch(url, { signal: guard.signal }));
+    guard.arm();
+    const response = await fetch(url, { signal: guard.signal });
     if (!isEngineAsset(response)) {
       throw new Error(
         `${url}: not the engine asset (${response.status}, ${response.headers.get('content-type') ?? 'no type'})`
       );
     }
-    const stored = usable ? undefined : cache.put(url, response.clone());
-    stored?.catch(() => undefined);
+    const stored = cache.put(url, response.clone());
+    stored.catch(() => undefined);
 
-    const totalHeader = response.headers.get('content-length');
-    const totalBytes = totalHeader ? Number(totalHeader) : null;
-    const bytes = await readBodyWithGuard(response, guard, (loaded) =>
-      onProgress(loaded, totalBytes)
-    );
+    const bytes = await readBodyWithGuard(response, guard, onProgress);
     await stored;
-    if (!response.body) onProgress(bytes.byteLength, totalBytes ?? bytes.byteLength);
     return bytes.buffer as ArrayBuffer;
   } finally {
     guard.clear();
