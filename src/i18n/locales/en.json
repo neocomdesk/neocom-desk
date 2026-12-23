@@ -10943,6 +10943,7 @@
       "hint": "Only you see this, and only on the Assets page. Leave it empty to show the real name."
     },
     "fetchTruncatedNotice": "Only the first {{shown}} assets loaded. This character has more.",
+    "fetchTruncatedOthers": "Some assets are missing for {{names}}, so totals are too low.",
     "fetchTruncatedRetry": "Try again",
     "unknownValue": "-",
     "noEstimate": "No estimate",

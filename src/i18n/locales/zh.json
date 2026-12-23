@@ -10359,6 +10359,7 @@
       "hint": "只有你能看到，且仅显示在资产页面。留空则显示真实名称。"
     },
     "fetchTruncatedNotice": "仅加载了前 {{shown}} 件资产。该角色还有更多。",
+    "fetchTruncatedOthers": "{{names}} 的部分资产未加载，因此总计偏低。",
     "fetchTruncatedRetry": "重试",
     "unknownValue": "-",
     "noEstimate": "无估价",

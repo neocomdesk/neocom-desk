@@ -11525,6 +11525,7 @@
       "hint": "Solo tú lo ves, y solo en la página de Activos. Déjalo vacío para mostrar el nombre real."
     },
     "fetchTruncatedNotice": "Solo se cargaron los primeros {{shown}} activos. Este personaje tiene más.",
+    "fetchTruncatedOthers": "Faltan algunos activos de {{names}}, así que los totales son demasiado bajos.",
     "fetchTruncatedRetry": "Reintentar",
     "unknownValue": "-",
     "noEstimate": "Sin estimación",

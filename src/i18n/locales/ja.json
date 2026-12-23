@@ -10359,6 +10359,7 @@
       "hint": "自分にだけ、アセットページでのみ表示されます。空欄にすると本来の名前を表示します。"
     },
     "fetchTruncatedNotice": "最初の{{shown}}件のアセットのみ読み込まれました。このキャラクターにはさらにあります。",
+    "fetchTruncatedOthers": "{{names}}のアセットが一部読み込まれていないため、合計は実際より少なくなっています。",
     "fetchTruncatedRetry": "もう一度試す",
     "unknownValue": "-",
     "noEstimate": "推定値なし",

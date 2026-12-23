@@ -480,7 +480,11 @@ export function useAssetsData() {
   const assetsExport: TableExport<AssetCsvRow> = {
     surface: 'assets',
     columns: assetsCsvColumnList,
-    truncated: assetsTruncated || systemNames.pending || crossCharacterPending,
+    truncated:
+      assetsTruncated ||
+      (activeCrossCharacterData?.truncatedNames.length ?? 0) > 0 ||
+      systemNames.pending ||
+      crossCharacterPending,
     onExportIntent: () => setExportArmed(true),
     getRows: () => {
       const characterNames = new Map(

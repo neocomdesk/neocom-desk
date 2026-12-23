@@ -15,6 +15,7 @@ vi.mock('./assets', () => ({
   loadOtherCharactersAssetsDetailed: vi.fn(async () => ({
     entries: read.entries,
     skipped: read.skipped,
+    truncatedNames: [],
     cachedAt: read.cachedAt,
   })),
 }));

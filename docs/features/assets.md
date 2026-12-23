@@ -194,10 +194,9 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 - CSV export covers the picked Characters' items matching the search and filters; it ignores the current drill level and sort.
 - Search rows have no item menu or Show info (row is one link); only drill-down item rows do.
-- The truncation notice speaks for the active Character only; another Character past the page cap is not called out.
 - No filter by item group/category, ship vs module, or by location type; no column sorts on drill-down levels (name-sorted only, bays first).
 - Value is average price only, 0 for an item with no price entry; no buy/sell basis choice. Volume is SDE-only, shows "-" for types outside the slim snapshot.
-- Assets fetch capped at 25 pages (`MAX_ASSET_PAGES`); beyond that the list is partial with a retry notice.
+- Assets fetch capped at 25 pages (`MAX_ASSET_PAGES`); beyond that the list is partial with a retry notice, which also names any other picked Character that was cut short; the export is marked partial too.
 - Asset total value chip only on the root location list.
 - Jumps away resolved only for pinned, visible and open locations (bounded fan-out), so off-screen rows have none until scrolled in; unresolved without the location scope.
 - No page-specific keyboard shortcuts documented in Help › Shortcuts; select mode is click/tap only.

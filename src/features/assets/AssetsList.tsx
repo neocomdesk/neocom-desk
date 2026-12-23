@@ -50,6 +50,7 @@ import {
 } from '@/features/assets/assetBrowseModel';
 import { assetShipEditLocation } from '@/features/fittings/assetShipLocation';
 import { useOpenInFittings } from '@/features/fittings/useOpenInFittings';
+import { formatList } from '@/lib/listFormat';
 import { LOCATION_ENDPOINTS } from './useAssetsData';
 import type { AssetsData } from './useAssetsData';
 import type { AssetsRows } from './useAssetsRows';
@@ -218,11 +219,20 @@ export function AssetsList({
     !isUnresolvedParent(resolved.station, mergedLocationNames)
       ? { locationId: resolved.station.locationId, name: stationLabelFor(resolved.station) }
       : null;
+  const truncatedNames = activeCrossCharacterData?.truncatedNames ?? [];
+  const truncatedHints = [
+    ...(assetsTruncated && assetsResult
+      ? [t('assets.fetchTruncatedNotice', { shown: assetsResult.data.length })]
+      : []),
+    ...(truncatedNames.length > 0
+      ? [t('assets.fetchTruncatedOthers', { names: formatList(truncatedNames) })]
+      : []),
+  ];
   const nothingOwned =
     resolved.station === null &&
     activeFilterCount === 0 &&
     !assetsResult?.fromCache &&
-    !assetsTruncated;
+    truncatedHints.length === 0;
   const emptyCopy = flatModeActive
     ? { title: t('assets.noResults') }
     : nothingOwned
@@ -300,9 +310,9 @@ export function AssetsList({
         <ReauthCachedNote characterId={activeCharacterId} endpoints={['getCharacterAssets']} />
       )}
       {cachedAt.length > 0 && <CachedNotice fetchedAt={Math.min(...cachedAt)} />}
-      {assetsTruncated && (
+      {truncatedHints.length > 0 && (
         <IncompleteNotice
-          hint={t('assets.fetchTruncatedNotice', { shown: assetsResult.data.length })}
+          hint={truncatedHints.join(' ')}
           action={
             <Button size="sm" loading={loading} onClick={refresh}>
               {t('assets.fetchTruncatedRetry')}

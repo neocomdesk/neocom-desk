@@ -171,6 +171,26 @@ describe('cross-character assets (issue #85)', () => {
       await expectTotal(/5,300/);
     });
 
+    it('says whose list was cut short, since the total then runs low', async () => {
+      const user = userEvent.setup({ delay: null });
+      server.use(
+        http.get(`https://esi.evetech.net/characters/${CHAR_ID_2}/assets`, ({ request }) =>
+          (new URL(request.url).searchParams.get('page') ?? '1') === '1'
+            ? HttpResponse.json([pyerite()], { headers: { 'X-Pages': '2' } })
+            : HttpResponse.json({ error: 'gone' }, { status: 404 })
+        )
+      );
+      renderAssetsRoute();
+      await screen.findByText(JITA);
+      expect(screen.queryByText(/some assets are missing/i)).not.toBeInTheDocument();
+
+      await selectAllCharacters(user);
+
+      expect(
+        await screen.findByText(/some assets are missing for Pilot Two, so totals are too low/i)
+      ).toBeInTheDocument();
+    });
+
     it('covers only the active Character once "This character" is picked', async () => {
       const user = userEvent.setup({ delay: null });
       open('/assets/items?chars=all');

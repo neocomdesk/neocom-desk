@@ -11525,6 +11525,7 @@
       "hint": "Vous seul le voyez, et uniquement sur la page Possessions. Laissez vide pour afficher le vrai nom."
     },
     "fetchTruncatedNotice": "Seules les {{shown}} premières possessions ont été chargées. Ce personnage en a davantage.",
+    "fetchTruncatedOthers": "Il manque des possessions pour {{names}} : les totaux sont donc trop bas.",
     "fetchTruncatedRetry": "Réessayer",
     "unknownValue": "-",
     "noEstimate": "Pas d'estimation",

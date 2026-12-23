@@ -10942,6 +10942,7 @@
       "hint": "Nur Sie sehen ihn, und nur auf der Seite Assets. Leer lassen, um den echten Namen anzuzeigen."
     },
     "fetchTruncatedNotice": "Nur die ersten {{shown}} Assets wurden geladen. Dieser Charakter hat mehr.",
+    "fetchTruncatedOthers": "Für {{names}} fehlen einige Assets, daher sind die Summen zu niedrig.",
     "fetchTruncatedRetry": "Erneut versuchen",
     "unknownValue": "-",
     "noEstimate": "Keine Schätzung",

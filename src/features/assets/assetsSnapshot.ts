@@ -170,6 +170,7 @@ export interface CrossCharacterData {
   characterNameById: Map<number, string>;
   copyValueByItemId: Map<number, number>;
   skipped: SkippedCharacterAssets[];
+  truncatedNames: string[];
   cachedAt: number | null;
 }
 
@@ -233,7 +234,8 @@ async function loadCrossCharacterNames(
 export async function loadCrossCharacterData(
   otherCharacterIds: readonly number[]
 ): Promise<CrossCharacterData> {
-  const { entries, skipped, cachedAt } = await loadOtherCharactersAssetsDetailed(otherCharacterIds);
+  const { entries, skipped, truncatedNames, cachedAt } =
+    await loadOtherCharactersAssetsDetailed(otherCharacterIds);
   const copyValueByItemId = new Map<number, number>();
   const assetNames: Record<number, string> = {};
   const typeIds = new Set(entries.flatMap((entry) => entry.assets.map((a) => a.type_id)));
@@ -260,6 +262,7 @@ export async function loadCrossCharacterData(
     characterNameById,
     copyValueByItemId,
     skipped,
+    truncatedNames,
     cachedAt,
   };
 }
