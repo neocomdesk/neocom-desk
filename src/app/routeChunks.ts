@@ -234,12 +234,26 @@ export function routePathFor(pathname: string): AppRoutePath | null {
 
 export const FITTING_EDITOR_PATH = '/ships/fittings/edit';
 
+function afterNextPaint(run: () => void): void {
+  requestAnimationFrame(() => setTimeout(run));
+}
+
 export function preloadSignedInShell(pathname: string): void {
-  preloadChunk(loadLayout);
-  preloadRouteChunk(routePathFor(pathname) ?? '/overview');
-  if (pathname.replace(/\/$/, '') === FITTING_EDITOR_PATH) {
-    preloadChunk(() =>
-      import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
-    );
+  const route = routePathFor(pathname) ?? '/overview';
+  if (route === '/overview') {
+    preloadChunk(loadLayout);
+    preloadRouteChunk(route);
+    return;
   }
+  preloadChunk(async () => {
+    await loadLayout();
+    afterNextPaint(() => {
+      preloadRouteChunk(route);
+      if (pathname.replace(/\/$/, '') === FITTING_EDITOR_PATH) {
+        preloadChunk(() =>
+          import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
+        );
+      }
+    });
+  });
 }
