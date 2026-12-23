@@ -68,7 +68,9 @@ the baseline, then `git switch -`.
    `node scripts/next-ticket/open-pr.mjs "<type>: <summary>" <body-file>`
    It pushes, opens the PR against `develop`, and arms auto-merge (a merge
    commit, per the script). Report the
-   PR URL and whether `autoMergeArmed` is true.
+   PR URL and whether `autoMergeArmed` is true. If it prints `brokenImages` with
+   anything in it, follow "Then check the opened PR" in
+   `.claude/commands/next-ticket.md`.
 
 ## Rules
 
