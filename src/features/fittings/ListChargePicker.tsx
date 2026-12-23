@@ -17,6 +17,7 @@ import {
 import * as Icon from '@/components/ui/icons';
 import { setModuleCharge } from '@/engine/fittings/fittingEdit';
 import type { Fitting, FittingModule, FittingModuleResult } from '@/engine/fittings/types';
+import { cancelDialog } from '@/lib/cancelDialog';
 import { cx } from '@/lib/cx';
 import { useIsNarrow } from '@/lib/useIsNarrow';
 import { CapBoosterGuide } from './CapBoosterGuide';
@@ -128,7 +129,7 @@ export function ListChargePicker({
               : null;
           if (!dialog) return;
           event.preventDefault();
-          if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close();
+          cancelDialog(dialog);
         }}
       >
         {panel}

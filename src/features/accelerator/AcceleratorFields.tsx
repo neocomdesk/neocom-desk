@@ -122,6 +122,7 @@ export function AcceleratorFields({
     if (!isSet || formOpen || editing === null) return;
     if (!isEnterCommit(event) && event.key !== 'Escape') return;
     event.preventDefault();
+    event.stopPropagation();
     if (event.key === 'Escape' && snapshot !== null) {
       if (editing === 'bonus') onBonusChange(snapshot.bonus);
       else if (snapshot.expiresAt !== expiresAt) onExpiresChange(snapshot.expiresAt);
