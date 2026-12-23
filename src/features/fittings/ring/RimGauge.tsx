@@ -20,7 +20,6 @@ const GAUGE_STYLE: Readonly<Record<RingGauge, { width: number; tone: 'accent' | 
     cpu: { width: 10, tone: 'accent' },
     powergrid: { width: 10, tone: 'red' },
     calibration: { width: 6, tone: 'dim' },
-    droneBandwidth: { width: 6, tone: 'dim' },
   };
 
 const TONE_STROKE = {

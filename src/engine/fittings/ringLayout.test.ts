@@ -300,11 +300,11 @@ describe('hardpointPipAngles', () => {
     expect(launchers[0]).toBeLessThan(launchers[1]);
   });
 
-  it('fits eight of each in the top gap, clear of the calibration and bandwidth bands', () => {
+  it('fits eight of each in the top gap, clear of the calibration and CPU scales', () => {
     const all = [...hardpointPipAngles('turret', 8), ...hardpointPipAngles('launcher', 8)];
     for (const angle of all) {
       expect(angle).toBeGreaterThan(RING_GAUGES.calibration.to);
-      expect(angle).toBeLessThan(RING_GAUGES.droneBandwidth.from);
+      expect(angle).toBeLessThan(RING_GAUGES.cpu.to);
     }
   });
 });
