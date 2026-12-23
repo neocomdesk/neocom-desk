@@ -8,4 +8,5 @@ _Recorded 2026-12-23._
 - **Planet slots add up across characters.** A new planet is planned for the character with a free slot and the highest Command Center skill.
 - **Two characters on one planet are two colonies.** The second gets an id of its own inside the plan; anything saved (ticks, planned factories, customs) uses the real character and planet, so This character and All characters share it.
 - **Another character's planet is named with its owner**, "Tanoo V (Name)". The rows of Improve my planets and Planets and customs name every owner.
-- **The plan waits for every character**, then stays on screen during a refresh. A character that can't be read is left out and marks the picker, as on Colonies.
+- **The plan waits for every character**, then stays on screen during a refresh. An alt that can't be read is left out and marks the picker, as on Colonies. When the active character's own planets do not answer, Plan says so and offers Retry, as before.
+- **"I will haul between my planets" still decides whether Best use of all your planets combines planets** (20261006-194428), also across characters. It stays off until the pilot turns it on.

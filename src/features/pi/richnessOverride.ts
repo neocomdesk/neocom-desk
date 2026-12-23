@@ -14,11 +14,15 @@ export function usePlanetRichness(
     () => (characterId === null ? [] : [...colonyScope(owners, characterId).characterIds]),
     [characterId, owners]
   );
-  const rows = useLiveQuery(
-    (): Promise<PlanetRichnessRecord[]> =>
-      db.planetRichness.where('characterId').anyOf(pilots).toArray(),
-    [pilots.join(',')]
+  const wanted = pilots.join(',');
+  const read = useLiveQuery(
+    async (): Promise<{ of: string; rows: PlanetRichnessRecord[] }> => ({
+      of: wanted,
+      rows: await db.planetRichness.where('characterId').anyOf(pilots).toArray(),
+    }),
+    [wanted]
   );
+  const rows = read?.of === wanted ? read.rows : undefined;
   return useMemo(() => {
     if (rows === undefined) return null;
     if (!owners) return new Map(rows.map((row) => [row.planetId, row.order]));

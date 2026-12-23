@@ -92,13 +92,13 @@ function ColoniesModelHost({
 function PlannerScope({
   characterId,
   data,
-  loading,
+  failed,
   allCharacters,
   children,
 }: {
   characterId: number;
   data: Snapshot | null;
-  loading: boolean;
+  failed: boolean;
   allCharacters: boolean;
   children: React.ReactNode;
 }) {
@@ -108,7 +108,7 @@ function PlannerScope({
       key={characterId}
       characterId={characterId}
       data={data}
-      loading={loading}
+      failed={failed}
       reloadKey={data?.loadedAt ?? 0}
     >
       {children}
@@ -329,7 +329,7 @@ export function PlanetaryIndustry() {
                         <PlannerScope
                           characterId={activeCharacterId}
                           data={data}
-                          loading={loading}
+                          failed={error !== null}
                           allCharacters={allCharacters}
                         >
                           {tab === 'map' ? (

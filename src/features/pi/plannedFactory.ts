@@ -171,17 +171,20 @@ function moreOfTheSame(
   return null;
 }
 
+const factoryId = (colony: string, productTypeId: number, existing: number): string =>
+  `${colony}:${productTypeId}:${existing}`;
+
 export function plannedFactoryId(
   characterId: number,
   planetId: number,
   productTypeId: number,
   existing: number
 ): string {
-  return `${colonyKey(characterId, planetId)}:${productTypeId}:${existing}`;
+  return factoryId(colonyKey(characterId, planetId), productTypeId, existing);
 }
 
 export const offerId = (scope: ColonyScope, offer: FactoryOffer): string =>
-  `${scope.keyOf(offer.planetId)}:${offer.productTypeId}:${offer.existing}`;
+  factoryId(scope.keyOf(offer.planetId), offer.productTypeId, offer.existing);
 
 export function plannedOffers(
   offers: readonly FactoryOffer[],

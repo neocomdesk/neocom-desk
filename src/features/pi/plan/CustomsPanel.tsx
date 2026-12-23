@@ -4,6 +4,7 @@ import { Checkbox, Spinner } from '@/components/ui';
 import { PlaceLink } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { ASSUMED_UNKNOWN_CUSTOMS } from '../colonyCustoms';
+import { colonyScope } from '../colonyOwners';
 import { customsRatePercent } from '../customsRate';
 import { plannerColonies, type PlannerColonyRow } from '../goalPlannerModel';
 import { PercentInput } from '../piControls';
@@ -78,6 +79,7 @@ export function CustomsPanel({
 }) {
   const { t } = useTranslation();
   const { characterId, names } = page;
+  const scope = colonyScope(input?.snapshot.owners, characterId);
   const rows = useMemo(
     () =>
       input
@@ -107,7 +109,7 @@ export function CustomsPanel({
             const { planetId, excluded } = row;
             const off = disabled.includes(planetId);
             const { planet, character } = names.colony(planetId);
-            const owner = input?.snapshot.owners?.get(planetId) ?? { characterId, planetId };
+            const owner = scope.refOf(planetId);
             const write = (percent: number | null) =>
               void writeColonyCustoms(owner.characterId, owner.planetId, percent);
             return (

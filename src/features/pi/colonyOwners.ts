@@ -8,8 +8,11 @@ export interface ColonyOwner {
 
 export type ColonyOwners = ReadonlyMap<number, ColonyOwner>;
 
+export type ColonyRef = Pick<ColonyOwner, 'characterId' | 'planetId'>;
+
 export interface ColonyScope {
   characterIds: ReadonlySet<number>;
+  refOf: (colonyId: number) => ColonyRef;
   keyOf: (colonyId: number) => string;
 }
 
@@ -23,14 +26,15 @@ export const colonyKey = (characterId: number, planetId: number): string =>
   `${characterId}:${planetId}`;
 
 export function colonyScope(owners: ColonyOwners | undefined, characterId: number): ColonyScope {
-  const pilots = [...(owners?.values() ?? [])].map((owner) => owner.characterId);
+  const others = [...(owners?.values() ?? [])].map((owner) => owner.characterId);
+  const refOf = (colonyId: number): ColonyRef =>
+    owners?.get(colonyId) ?? { characterId, planetId: colonyId };
   return {
-    characterIds: new Set([characterId, ...pilots]),
+    characterIds: new Set([characterId, ...others]),
+    refOf,
     keyOf: (colonyId) => {
-      const owner = owners?.get(colonyId);
-      return owner
-        ? colonyKey(owner.characterId, owner.planetId)
-        : colonyKey(characterId, colonyId);
+      const ref = refOf(colonyId);
+      return colonyKey(ref.characterId, ref.planetId);
     },
   };
 }

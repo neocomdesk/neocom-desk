@@ -51,7 +51,7 @@ const read: AllColonies = {
   activeCharacterName: 'Me',
 };
 
-let props: { data: AllColonies | null; loading: boolean };
+let props: { data: AllColonies | null; failed: boolean };
 const wrapper = ({ children }: { children: ReactNode }) => (
   <AllCharactersProvider characterId={ME} reloadKey={0} {...props}>
     {children}
@@ -82,11 +82,11 @@ beforeEach(async () => {
 
 describe('AllCharactersProvider', () => {
   it('waits for every character, then serves all their planets and slots', async () => {
-    props = { data: { ...read, rosterRefresh: null }, loading: true };
+    props = { data: { ...read, rosterRefresh: null }, failed: false };
     const { result, rerender } = mount();
     await waitFor(() => expect(loadOwn).toHaveResolved());
     expect(result.current.snapshot).toBeNull();
-    props = { data: read, loading: false };
+    props = { data: read, failed: false };
     rerender();
     await waitFor(() => expect(result.current.snapshot?.colonies).toHaveLength(3));
     expect(result.current.snapshot?.crew?.slots).toEqual({ allowed: 18, max: 18, assumed: false });
@@ -94,27 +94,27 @@ describe('AllCharactersProvider', () => {
   });
 
   it('keeps the planets shown while a refresh runs, on one lineage', async () => {
-    props = { data: read, loading: false };
+    props = { data: read, failed: false };
     const { result, rerender } = mount();
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
     const first = result.current.snapshot!;
-    props = { data: { ...read, rosterRefresh: null }, loading: true };
+    props = { data: { ...read, rosterRefresh: null }, failed: false };
     rerender();
     expect(result.current.snapshot).toBe(first);
-    props = { data: { ...read }, loading: false };
+    props = { data: { ...read }, failed: false };
     rerender();
     await waitFor(() => expect(result.current.snapshot).not.toBe(first));
     expect(lineageOf(result.current.snapshot!)).toBe(lineageOf(first));
   });
 
   it('falls back to this character when the others could not be read', async () => {
-    props = { data: null, loading: false };
+    props = { data: null, failed: true };
     const { result } = mount();
     await waitFor(() => expect(result.current.snapshot?.colonies).toHaveLength(1));
   });
 
   it('uses each owner’s saved resource order on a planet they share', async () => {
-    props = { data: read, loading: false };
+    props = { data: read, failed: false };
     const { result } = mount();
     await waitFor(() => expect(result.current.snapshot).not.toBeNull());
     await act(() =>

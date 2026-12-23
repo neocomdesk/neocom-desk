@@ -1,6 +1,6 @@
 import type { RebuildPick } from '@/engine/pi/planAdvice';
 import type { PiFactoryKind, PiData, PiPinKind } from '@/sde/types';
-import type { ColonyScope } from '../colonyOwners';
+import { colonyKey, type ColonyScope } from '../colonyOwners';
 import type { ColonySetup } from '../planAdvice/types';
 
 export type RebuildStageId = 'make-room' | 'extract' | 'build' | 'connect';
@@ -51,7 +51,7 @@ export function pruneRebuildTicks(
     if (liveIds.has(id)) return true;
     const [kind, pilot, planet, target] = id.split(':');
     if (kind !== TICK_PREFIX || !scope.characterIds.has(Number(pilot))) return true;
-    const key = `${pilot}:${planet}`;
+    const key = colonyKey(Number(pilot), Number(planet));
     if (notReadKeys.has(key)) return true;
     const products = makes.get(key);
     return products !== undefined && !products.has(Number(target));

@@ -1,11 +1,11 @@
 import { createElement, useCallback, useMemo, useState, type ReactNode } from 'react';
-import { loadSystemNameAndSecurity } from '@/features/character/systemSecurity';
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { EMPTY_ROSTER, type Snapshot } from './colonies/coloniesSnapshot';
 import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
 import { mergeCharacters, type PlannerPilot } from './mergeCharacters';
 import { loadPilotPiSkills, UNKNOWN_PI_SKILLS } from './pilotPiSkills';
 import type { PiRosterSnapshot, RosterRefresh } from './roster';
+import { loadSystemFacts } from './systemFacts';
 import { markReRead } from './snapshotLineage';
 import { SharedPiSnapshot, usePiSnapshot } from './usePiSnapshot';
 import { PiAdviceInputsProvider } from './usePiAdviceInputs';
@@ -42,18 +42,8 @@ const NOTHING_READ: AllColonies = {
   activeCharacterName: null,
 };
 
-async function loadSystems(ids: readonly number[]) {
-  const systems = await Promise.all(
-    ids.map((id) => loadSystemNameAndSecurity(id).catch(() => ({ name: null, security: null })))
-  );
-  return {
-    systemNames: new Map(ids.flatMap((id, i) => (systems[i].name ? [[id, systems[i].name]] : []))),
-    securityBySystem: new Map(ids.map((id, i) => [id, systems[i].security])),
-  };
-}
-
-function useSettled(data: AllColonies | null, loading: boolean): AllColonies | null {
-  const ready = data?.rosterRefresh || !loading ? (data ?? NOTHING_READ) : null;
+function useSettled(data: AllColonies | null, failed: boolean): AllColonies | null {
+  const ready = data?.rosterRefresh || failed ? (data ?? NOTHING_READ) : null;
   const [last, setLast] = useState(ready);
   if (ready && ready !== last) setLast(ready);
   return ready ?? last;
@@ -63,9 +53,9 @@ function useMergedSnapshot(
   characterId: number,
   own: GoalPlannerSnapshot | null,
   data: AllColonies | null,
-  loading: boolean
+  failed: boolean
 ): GoalPlannerSnapshot | null {
-  const all = useSettled(data, loading);
+  const all = useSettled(data, failed);
   const [lineage] = useState(() => ({}));
   const nowMs = own?.nowMs ?? 0;
   const loadSkills = useCallback(
@@ -82,7 +72,7 @@ function useMergedSnapshot(
     return [...new Set(ids)].sort((a, b) => a - b).join(',');
   }, [others]);
   const loadPlaces = useCallback(
-    () => loadSystems(systemKey === '' ? [] : systemKey.split(',').map(Number)),
+    () => loadSystemFacts(systemKey === '' ? [] : systemKey.split(',').map(Number)),
     [systemKey]
   );
   const places = useKeptLoad(useKeyedLoad(others ? `systems:${systemKey}` : null, loadPlaces)).data;
@@ -110,25 +100,21 @@ function useMergedSnapshot(
 export function AllCharactersProvider({
   characterId,
   data,
-  loading,
+  failed,
   reloadKey,
   children,
 }: {
   characterId: number;
   data: AllColonies | null;
-  loading: boolean;
+  failed: boolean;
   reloadKey: number;
   children: ReactNode;
 }) {
   const own = usePiSnapshot(characterId, reloadKey);
-  const snapshot = useMergedSnapshot(characterId, own.snapshot, data, loading);
-  const value = useMemo(
-    () => ({ characterId, state: { ...own, snapshot } }),
-    [characterId, own, snapshot]
-  );
+  const snapshot = useMergedSnapshot(characterId, own.snapshot, data, failed);
   return createElement(
     SharedPiSnapshot.Provider,
-    { value },
+    { value: { characterId, state: { ...own, snapshot } } },
     createElement(PiAdviceInputsProvider, { characterId, reloadKey, children })
   );
 }

@@ -64,8 +64,7 @@ export function* estimateChainSteps(
     const plan = planFor(unitsPerDay);
     const hosts = hostCandidates(plan, pi);
     if (hosts.length <= 1) return reachesInFull(planGoals(plan, pi));
-    const order = hosts.filter((id) => id !== lastHost);
-    if (lastHost !== undefined && order.length < hosts.length) order.unshift(lastHost);
+    const order = [...hosts].sort((a, b) => Number(b === lastHost) - Number(a === lastHost));
     for (const hostPlanetId of order) {
       yield;
       if (!reachesInFull(planGoals({ ...plan, hostPlanetId }, pi))) continue;

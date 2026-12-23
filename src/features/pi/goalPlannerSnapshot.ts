@@ -3,10 +3,10 @@ import { loadPi, loadPiPlanetRadius } from '@/sde/loadSde';
 import { db } from '@/db';
 import type { TradeHub } from '@/market/hubs';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
-import { loadSystemNameAndSecurity } from '@/features/character/systemSecurity';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadAllColonyDetails, loadCharacterPlanets } from './data';
 import { loadPlanetName } from './names';
+import { loadSystemFacts } from './systemFacts';
 import { loadCustomsCodeExpertise } from './customsSkill';
 import { loadAccountingLevel } from './salesTaxRate';
 import {
@@ -55,11 +55,7 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
       characterId,
       colonies.map((colony) => colony.planet_id)
     ),
-    Promise.all(
-      systemIds.map((systemId) =>
-        loadSystemNameAndSecurity(systemId).catch(() => ({ name: null, security: null }))
-      )
-    ),
+    loadSystemFacts(systemIds),
     mapWithConcurrencyLimit(colonies, ESI_FANOUT_CONCURRENCY, async (colony) => {
       const name = await loadPlanetName(colony.planet_id).catch(() => null);
       if (name) planetNames.set(colony.planet_id, name);
@@ -71,13 +67,6 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
     const data = result.cached?.data;
     if (data) details.set(planetId, data);
   }
-  const securityBySystem = new Map<number, number | null>();
-  const systemNames = new Map<number, string>();
-  systemIds.forEach((systemId, i) => {
-    securityBySystem.set(systemId, systems[i].security);
-    const name = systems[i].name;
-    if (name) systemNames.set(systemId, name);
-  });
 
   const colonyCustoms = parseColonyCustoms(colonyRow?.value);
 
@@ -87,13 +76,12 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
     colonies,
     details,
     planetRadiusKm: new Map(Object.entries(radiusRaw).map(([id, km]) => [Number(id), km])),
-    securityBySystem,
+    ...systems,
     customsSkill,
     needsReauth: planets.needsReauth,
     fetchFailed: planets.fetchFailed === true,
     fetchedAt: planets.cached ? new Date(planets.cached.fetchedAt) : null,
     planetNames,
-    systemNames,
     customsOverrides: parseCustomsOverrides(overridesRow?.value),
     colonyCustoms,
     colonyRates: colonyCustoms[characterId],

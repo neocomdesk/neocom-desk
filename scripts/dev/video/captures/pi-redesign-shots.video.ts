@@ -221,11 +221,8 @@ const SHOTS: Record<string, Shot> = {
     alts: true,
     act: async (page) => {
       await showAlts(page);
-      await page
-        .getByText(/Orsa Tellemar/)
-        .first()
-        .waitFor();
       await press(page, /^Everything Microfiber/);
+      await press(page, /^Hauling for/);
       await press(page, /^Planets and customs/);
     },
   },

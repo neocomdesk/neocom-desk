@@ -295,16 +295,14 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
                   id={colony.anchor}
                   tabIndex={-1}
                   className={cx(
-                    'flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-xs lg:grid lg:grid-cols-[1.25rem_12rem_18rem_1fr]',
+                    'grid grid-cols-[1.25rem_7rem_1fr] items-center gap-x-3 px-3 py-1.5 text-xs lg:grid-cols-[1.25rem_12rem_18rem_1fr]',
                     focusRingClassName
                   )}
                 >
-                  {colony.planetType ? (
-                    <PlanetImage type={colony.planetType} size={20} />
-                  ) : (
-                    <span />
-                  )}
-                  <span className="min-w-24 font-semibold">
+                  <span className="row-span-2 lg:row-span-1">
+                    {colony.planetType && <PlanetImage type={colony.planetType} size={20} />}
+                  </span>
+                  <span className="row-span-2 font-semibold lg:row-span-1">
                     <ColonyName names={names} planetId={colony.planetId} />
                   </span>
                   <span className="text-text-dim">{typeList(names, colony.typeIds)}</span>
