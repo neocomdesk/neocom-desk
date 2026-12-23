@@ -3,9 +3,17 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
-import { Button, Panel, Popover, PopoverContent, PopoverTrigger } from '@/components/ui';
+import {
+  Button,
+  Panel,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  ProgressBar,
+} from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
+import { planProgress } from '@/engine/skills/planProgress';
 import { formatCountdown } from '@/lib/duration';
 import { formatLocalDate } from '@/lib/localDate';
 import { useTimeZone } from '@/lib/timeFormat';
@@ -56,6 +64,16 @@ export function SkillPlanCard({
           date: formatLocalDate(currentStats.finish, timeZone),
         })
       : t('plans.listRowNothingToTrain');
+
+  const trainedFraction = useMemo(
+    () =>
+      current && scheduleInputs && currentStats?.finish
+        ? planProgress(current.entries, scheduleInputs.catalog.engineSkills, scheduleInputs.trained)
+            .fraction
+        : null,
+    [current, scheduleInputs, currentStats]
+  );
+  const trainedPercent = trainedFraction === null ? null : Math.floor(trainedFraction * 100);
 
   const allPlans = (
     <Popover>
@@ -128,8 +146,22 @@ export function SkillPlanCard({
             to={`/skills/plans/${current.id}`}
             className="block rounded-xs border border-accent-dim bg-panel-2 px-3 py-2 hover:border-accent"
           >
-            <span className="block truncate text-sm text-accent">{current.name}</span>
+            <span className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="truncate text-accent">{current.name}</span>
+              {trainedPercent !== null && (
+                <span className="shrink-0 text-text tabular-nums">{trainedPercent}%</span>
+              )}
+            </span>
             {meta && <span className="block text-xs text-text-dim">{meta}</span>}
+            {trainedPercent !== null && (
+              <ProgressBar
+                label={t('plans.headerTrained')}
+                value={trainedPercent}
+                size="xs"
+                surface="panel-2"
+                className="mt-2"
+              />
+            )}
           </Link>
         ) : (
           empty
@@ -147,6 +179,9 @@ export function SkillPlanCard({
         >
           <span className="truncate text-sm text-accent">{current.name}</span>
           <span className="flex shrink-0 items-center gap-1 text-xs text-text-dim">
+            {trainedPercent !== null && (
+              <span className="mr-1 text-text tabular-nums">{trainedPercent}%</span>
+            )}
             {currentStats?.finish && formatLocalDate(currentStats.finish, timeZone)}
             <Icon.Descend size={Icon.ICON_SIZE.sm} />
           </span>
