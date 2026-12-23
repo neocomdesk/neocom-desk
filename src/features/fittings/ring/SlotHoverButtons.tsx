@@ -5,9 +5,9 @@ import { focusRingClassName } from '@/components/ui/controlStyles';
 import { RING_INNER_RADIUS, ringPoint } from '@/engine/fittings/ringLayout';
 import { pct } from './ringFormat';
 
-const BUTTON_SIZE = 26;
-const BUTTON_SPACING_DEG = 5.2;
-const BUTTON_INSET = 4;
+const BUTTON_SIZE = 28;
+const BUTTON_SPACING_DEG = 9.5;
+const BUTTON_INSET = 20;
 
 export interface SlotHoverAction {
   key: 'info' | 'power' | 'unfit';

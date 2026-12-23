@@ -68,7 +68,7 @@ interface TooltipProps {
   children: ReactElement<{ className?: string }>;
   openOnTap?: boolean;
   className?: string;
-  side?: 'top' | 'bottom';
+  side?: 'top' | 'bottom' | 'left' | 'right';
 }
 
 export function Tooltip({

@@ -201,3 +201,11 @@ export function sectorPath(
   const hi = angle + width / 2;
   return `M${at(lo, outer)}A${outer} ${outer} 0 0 1 ${at(hi, outer)}L${at(hi, inner)}A${inner} ${inner} 0 0 0 ${at(lo, inner)}Z`;
 }
+
+export function cardSideFor(angle: number): 'top' | 'right' | 'bottom' | 'left' {
+  const turn = ((angle % 360) + 360) % 360;
+  if (turn >= 315 || turn < 45) return 'top';
+  if (turn < 135) return 'right';
+  if (turn < 225) return 'bottom';
+  return 'left';
+}

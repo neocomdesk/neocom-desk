@@ -6,6 +6,7 @@ import {
   RING_OUTER_RADIUS,
   RING_VIEWER_CONTROLS_SIZE,
   ringViewerControlsBottom,
+  cardSideFor,
   RING_POSITIONS,
   RING_SLOT_RADIUS,
   RING_TILE,
@@ -332,5 +333,16 @@ describe('sectorPath', () => {
     expect(sectorPath(0, 0, 45, 5, 10, 90)).toBe(
       'M0.0 -10.0A10 10 0 0 1 10.0 0.0L5.0 0.0A5 5 0 0 0 0.0 -5.0Z'
     );
+  });
+});
+
+describe('cardSideFor', () => {
+  it('puts a slot card on the outer side of the ring', () => {
+    expect(cardSideFor(0)).toBe('top');
+    expect(cardSideFor(-15)).toBe('top');
+    expect(cardSideFor(90)).toBe('right');
+    expect(cardSideFor(180)).toBe('bottom');
+    expect(cardSideFor(-90)).toBe('left');
+    expect(cardSideFor(-135)).toBe('left');
   });
 });

@@ -9,6 +9,7 @@ import { cx } from '@/lib/cx';
 import {
   RING_INNER_RADIUS,
   ringViewerControlsBottom,
+  cardSideFor,
   RING_OUTER_RADIUS,
   RING_RACKS,
   RING_SLOT_RADIUS,
@@ -177,9 +178,7 @@ export function FittingRing({
     },
   };
   const dronesShown = showsDrones(stats, fitting.drones.length);
-  const gauges: RingGauge[] = dronesShown
-    ? ['calibration', 'droneBandwidth', 'cpu', 'powergrid']
-    : ['calibration', 'cpu', 'powergrid'];
+  const gauges: RingGauge[] = ['calibration', 'cpu', 'powergrid'];
 
   const cantUse = (slot: RingSlot) =>
     slot.module !== undefined && (unusableModuleKeys?.has(moduleKey(slot.module)) ?? false);
@@ -455,6 +454,7 @@ export function FittingRing({
                 maxState={maxStateOf(slot)}
                 takesCharges={takesChargesOf(slot)}
                 weapon={weaponOf(slot)}
+                cardSide={cardSideFor(angle)}
                 onHoverChange={(hovered) => holdHover(`${slot.rack}-${slot.index}`, hovered)}
                 selected={isSelected(slot)}
                 {...roving(slot)}
