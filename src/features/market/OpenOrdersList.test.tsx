@@ -25,6 +25,19 @@ describe('OpenOrdersList — whose order it is', () => {
     expect(screen.getByRole('button', { name: /^Mexallon/ })).toHaveTextContent('Bravo');
   });
 
+  it('adds no empty line when the issuer is unknown', () => {
+    const { container } = render(
+      <OpenOrdersList
+        rows={[openOrderRow({ characterName: '' })]}
+        label="Orders"
+        highlightId={null}
+        showCharacter
+        onOpen={vi.fn()}
+      />
+    );
+    expect(container.querySelector('span:empty.text-text-dim')).toBeNull();
+  });
+
   it('leaves the Character off by default', () => {
     render(<OpenOrdersList rows={rows} label="Orders" highlightId={null} onOpen={vi.fn()} />);
     expect(screen.queryByText('Alpha')).not.toBeInTheDocument();

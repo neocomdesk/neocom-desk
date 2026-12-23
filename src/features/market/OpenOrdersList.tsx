@@ -75,7 +75,7 @@ export function OpenOrdersList({
                     />
                   )}
                 </span>
-                {showCharacter && (
+                {showCharacter && row.characterName && (
                   <span className="max-w-full truncate text-xs text-text-dim">
                     {row.characterName}
                   </span>
