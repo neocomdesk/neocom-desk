@@ -18,7 +18,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui';
 import type { MilestoneStatus } from '@/engine/skills/skillPlanMilestones';
-import type { Attributes, Implants, PlanPriority } from '@/engine/types';
+import type { Attributes, Implants, PlanPriority, TrainedSkill } from '@/engine/types';
 import type { AttributePair } from './attributePairBands';
 import type { ColumnVisibility } from './columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from './queueRows';
@@ -36,6 +36,7 @@ interface EntryListProps {
   bandsAt: ReadonlyMap<string, BandInfo>;
   nameFor: (skillTypeID: number) => string;
   attributesFor: (skillTypeID: number) => AttributePair | undefined;
+  trainedSkills: ReadonlyMap<number, TrainedSkill>;
   columns: ColumnVisibility;
   boostedSteps?: ReadonlySet<number>;
   alphaCappedSteps?: ReadonlySet<number>;
@@ -62,6 +63,7 @@ export function EntryList({
   bandsAt,
   nameFor,
   attributesFor,
+  trainedSkills,
   columns,
   boostedSteps,
   alphaCappedSteps,
@@ -152,6 +154,10 @@ export function EntryList({
                       row={row}
                       name={nameFor(row.entry.skillTypeID)}
                       attributes={attributesFor(row.entry.skillTypeID)}
+                      trained={
+                        (trainedSkills.get(row.entry.skillTypeID)?.level ?? 0) >=
+                        row.entry.targetLevel
+                      }
                       boostedSteps={boostedSteps}
                       alphaCappedSteps={alphaCappedSteps}
                       startDate={startDate}

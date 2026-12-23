@@ -323,6 +323,7 @@ export function PlanEditor({
                   bandsAt={bandsAt}
                   nameFor={nameFor}
                   attributesFor={attributesFor}
+                  trainedSkills={trainedSkills}
                   columns={viewPrefs.columnVisibility}
                   boostedSteps={boostedSteps}
                   alphaCappedSteps={alphaCappedSteps}
