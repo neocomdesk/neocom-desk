@@ -45,6 +45,8 @@ export function HaulingTable({
         id: 'route',
         header: t('piPlan.page.tables.route'),
         primary: true,
+        stickyStart: true,
+        stickyStartOnPanel: 'panel-2',
         sortValue: route,
         render: (leg) => (
           <>
@@ -161,6 +163,8 @@ export function NeedsTable({
         id: 'item',
         header: t('piPlan.legItem'),
         primary: true,
+        stickyStart: true,
+        stickyStartOnPanel: 'panel-2',
         sortValue: (row) => names.type(row.typeId),
         render: (row) => <span className="text-accent">{names.type(row.typeId)}</span>,
       },

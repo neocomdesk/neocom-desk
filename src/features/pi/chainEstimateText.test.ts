@@ -24,7 +24,7 @@ const view: ChainEstimateView = {
 describe('chain estimate wording', () => {
   it('says every assumption: planets, factory planet, CC level, rate, market and hauling cadence', () => {
     const text = chainAssumptions(t, view);
-    expect(text).toContain('5 new planets (2× Barren, Temperate, Gas, Lava)');
+    expect(text).toContain('Assumes 5 planets (2× Barren, Temperate, Gas, Lava)');
     expect(text).toContain('factories on the Barren one');
     expect(text).toContain('level 4 Command Center (assumed');
     expect(text).toContain('8 heads pull about 4,800 units an hour');

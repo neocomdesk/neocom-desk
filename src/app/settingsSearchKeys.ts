@@ -56,6 +56,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.piRestartLabel',
     'settings.piHaulLabel',
     'settings.piExpiringLabel',
+    'settings.piAssumedRateLabel',
   ],
   market: [
     'settings.tradeHubLabel',
