@@ -553,7 +553,22 @@
         "unfit": "すべて取り外す",
         "unload": "チャージを外す",
         "browse": "モジュールを探す"
-      }
+      },
+      "card": {
+        "optimal": "最適射程 {{value}}",
+        "falloff": "フォールオフ射程 {{value}}",
+        "dps": "毎秒ダメージ {{value}}",
+        "tracking": "トラッキング {{value}} rad/s",
+        "hotkey": "ショートカット {{key}}",
+        "emptySlot": "空きスロット（{{rack}}）",
+        "browseHint": "クリックしてモジュールを探す",
+        "dragHint": "またはここにドラッグ",
+        "addModule": "モジュールを追加"
+      },
+      "hover": {
+        "info": "{{name}}の情報を表示"
+      },
+      "hoverButtons": "モジュールのショートカット"
     },
     "edit": {
       "stateLabel": "{{name}}の状態",

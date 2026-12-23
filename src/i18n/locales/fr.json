@@ -577,7 +577,22 @@
         "unfit": "Tout retirer",
         "unload": "Décharger les munitions",
         "browse": "Parcourir les modules"
-      }
+      },
+      "card": {
+        "optimal": "Portée optimale {{value}}",
+        "falloff": "Portée de déclin {{value}}",
+        "dps": "Dégâts par seconde {{value}}",
+        "tracking": "Poursuite {{value}} rad/s",
+        "hotkey": "Raccourci {{key}}",
+        "emptySlot": "Emplacement vide ({{rack}})",
+        "browseHint": "Cliquez pour parcourir les modules",
+        "dragHint": "Ou faites-en glisser un ici",
+        "addModule": "Ajouter un module"
+      },
+      "hover": {
+        "info": "Afficher les infos de {{name}}"
+      },
+      "hoverButtons": "Raccourcis du module"
     },
     "edit": {
       "stateLabel": "État de {{name}}",

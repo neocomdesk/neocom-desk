@@ -565,7 +565,22 @@
         "unfit": "Unfit all",
         "unload": "Unload charges",
         "browse": "Browse modules"
-      }
+      },
+      "card": {
+        "optimal": "Optimal range {{value}}",
+        "falloff": "Falloff range {{value}}",
+        "dps": "Damage per second {{value}}",
+        "tracking": "Tracking {{value}} rad/s",
+        "hotkey": "Hotkey {{key}}",
+        "emptySlot": "Empty {{rack}} slot",
+        "browseHint": "Click to browse modules",
+        "dragHint": "Or drag one here",
+        "addModule": "Add module"
+      },
+      "hover": {
+        "info": "Show info for {{name}}"
+      },
+      "hoverButtons": "Module shortcuts"
     },
     "edit": {
       "stateLabel": "State of {{name}}",

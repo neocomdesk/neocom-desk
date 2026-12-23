@@ -308,7 +308,7 @@ describe('FittingRing', () => {
     const borderOf = (state: string) =>
       tiles.find((el) => el.getAttribute('data-module-state') === state)?.className;
     expect(borderOf('overload')).toContain('border-danger');
-    expect(borderOf('online')).toContain('border-accent');
+    expect(borderOf('online')).toContain('border-line-bright');
   });
 
   it('marks the slot the Add panel is filling', () => {
@@ -523,9 +523,43 @@ describe('FittingRing with the editor’s item actions', () => {
       pointerType: 'mouse',
     });
     const tooltip = await screen.findByRole('tooltip');
-    expect(tooltip).toHaveTextContent('Autocannon (active)');
+    expect(tooltip).toHaveTextContent('Autocannon');
+    expect(tooltip).toHaveTextContent('F1');
+    expect(tooltip).toHaveTextContent('Active');
     expect(tooltip).toHaveTextContent('Click to set Overheated');
     expect(screen.getAllByRole('tooltip')).toHaveLength(1);
+  });
+
+  it('shows range, damage and tracking in the hover card when the module has them', async () => {
+    renderRing(fakeItemActions({ names }), {
+      moduleResults: [
+        {
+          ...results[0]!,
+          weapon: { optimal: 15000, falloff: 12000, tracking: 0.0125, dps: 41.5 },
+        },
+        results[1]!,
+      ],
+    });
+    fireEvent.pointerMove(screen.getByLabelText(/^High slots 1: .*, active/), {
+      pointerType: 'mouse',
+    });
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Optimal range 15 km');
+    expect(tooltip).toHaveTextContent('Falloff range 12 km');
+    expect(tooltip).toHaveTextContent('Damage per second 41.5');
+    expect(tooltip).toHaveTextContent('Tracking 0.0125 rad/s');
+  });
+
+  it('offers info, power and unfit buttons on a hovered module', () => {
+    const actions = fakeItemActions({ names });
+    const { container } = renderRing(actions);
+    expect(container.querySelector('[data-slot-action]')).toBeNull();
+    fireEvent.pointerEnter(screen.getByLabelText(/^High slots 1: .*, active/));
+    expect(container.querySelectorAll('[data-slot-action]')).toHaveLength(3);
+    fireEvent.click(container.querySelector('[data-slot-action="power"]')!);
+    expect(actions.setState).toHaveBeenCalledWith('high', 0, 'overload');
+    fireEvent.click(container.querySelector('[data-slot-action="unfit"]')!);
+    expect(actions.remove).toHaveBeenCalledWith('high', 0);
   });
 
   it('opens a fitted tile’s menu: its reachable states, unload, remove', async () => {

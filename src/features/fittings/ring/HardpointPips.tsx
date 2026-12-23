@@ -13,7 +13,7 @@ import type { HardpointKind } from '@/engine/fittings/hardpoints';
 
 const PIP_RADIUS = 5;
 const PIP_HIT_WIDTH = 22;
-const GLYPH_SIZE = 18;
+const GLYPH_SIZE = 16;
 
 const HARDPOINT_ICON: Readonly<Record<HardpointKind, string>> = {
   turret: '/images/fitting/hardpoint-turret.png',

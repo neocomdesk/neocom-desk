@@ -30,7 +30,8 @@ export const RING_OUTER_RADIUS = 300;
 export const RING_INNER_RADIUS = 240;
 export const RING_SLOT_RADIUS = (RING_OUTER_RADIUS + RING_INNER_RADIUS) / 2;
 export const RING_TILE = 48;
-export const RING_GAUGE_RADIUS = 312;
+export const RING_GAUGE_RADIUS = 315;
+export const RING_TICK_BASE_RADIUS = 308;
 
 const PITCH_DEG = 12;
 
@@ -194,5 +195,3 @@ export function sectorPath(
   const hi = angle + width / 2;
   return `M${at(lo, outer)}A${outer} ${outer} 0 0 1 ${at(hi, outer)}L${at(hi, inner)}A${inner} ${inner} 0 0 0 ${at(lo, inner)}Z`;
 }
-
-export const RACK_MENU_SIDE = { high: 'bottom', medium: 'left', low: 'top' } as const;

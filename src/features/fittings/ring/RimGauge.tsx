@@ -5,6 +5,7 @@ import { PointTooltip } from '@/components/ui/PointTooltip';
 import {
   RING_GAUGES,
   RING_GAUGE_RADIUS,
+  RING_TICK_BASE_RADIUS,
   RING_VIEW,
   arcPath,
   ringPoint,
@@ -30,8 +31,8 @@ const TONE_STROKE = {
 
 const TICK_STEP_DEG = 1.5;
 const TICK_EVERY = 5;
-const TICK_LENGTH = 7;
-const MAJOR_TICK_LENGTH = 13;
+const TICK_LENGTH = 6;
+const MAJOR_TICK_LENGTH = 11;
 
 const GAUGE_HIT_WIDTH = 22;
 
@@ -95,11 +96,11 @@ export function RimGauge({
       {Array.from({ length: count + 1 }, (_, index) => {
         const angle = from + ((to - from) * index) / count;
         const major = index % TICK_EVERY === 0;
-        const inner = ringPoint(
+        const inner = ringPoint(angle, RING_TICK_BASE_RADIUS);
+        const outer = ringPoint(
           angle,
-          RING_GAUGE_RADIUS - (major ? MAJOR_TICK_LENGTH : TICK_LENGTH)
+          RING_TICK_BASE_RADIUS + (major ? MAJOR_TICK_LENGTH : TICK_LENGTH)
         );
-        const outer = ringPoint(angle, RING_GAUGE_RADIUS);
         const lit = index / count <= fraction && fraction > 0;
         return (
           <line

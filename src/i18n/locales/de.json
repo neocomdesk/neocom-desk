@@ -565,7 +565,22 @@
         "unfit": "Alle entfernen",
         "unload": "Ladungen entladen",
         "browse": "Module durchsuchen"
-      }
+      },
+      "card": {
+        "optimal": "Optimale Reichweite {{value}}",
+        "falloff": "Falloff-Reichweite {{value}}",
+        "dps": "Schaden pro Sekunde {{value}}",
+        "tracking": "Zielverfolgung {{value}} rad/s",
+        "hotkey": "Kurztaste {{key}}",
+        "emptySlot": "Leerer Slot ({{rack}})",
+        "browseHint": "Klicken, um Module zu durchsuchen",
+        "dragHint": "Oder eines hierher ziehen",
+        "addModule": "Modul hinzufügen"
+      },
+      "hover": {
+        "info": "Infos zu {{name}} anzeigen"
+      },
+      "hoverButtons": "Modul-Kurzbefehle"
     },
     "edit": {
       "stateLabel": "Zustand von {{name}}",

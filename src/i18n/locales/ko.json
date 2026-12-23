@@ -553,7 +553,22 @@
         "unfit": "모두 장착 해제",
         "unload": "탄약 해제",
         "browse": "모듈 찾아보기"
-      }
+      },
+      "card": {
+        "optimal": "최적 사거리 {{value}}",
+        "falloff": "감쇠 사거리 {{value}}",
+        "dps": "초당 피해 {{value}}",
+        "tracking": "추적 {{value}} rad/s",
+        "hotkey": "단축키 {{key}}",
+        "emptySlot": "빈 슬롯({{rack}})",
+        "browseHint": "클릭해서 모듈 찾아보기",
+        "dragHint": "또는 여기로 끌어다 놓기",
+        "addModule": "모듈 추가"
+      },
+      "hover": {
+        "info": "{{name}} 정보 보기"
+      },
+      "hoverButtons": "모듈 바로가기"
     },
     "edit": {
       "stateLabel": "{{name}}의 상태",

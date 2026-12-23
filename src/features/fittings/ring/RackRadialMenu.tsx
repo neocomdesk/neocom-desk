@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover
 import { Tooltip } from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
-import { RACK_MENU_SIDE, ringPoint, sectorPath } from '@/engine/fittings/ringLayout';
+import { ringPoint, sectorPath } from '@/engine/fittings/ringLayout';
 import type { ModuleAt } from '@/engine/fittings/fittingEdit';
 import { useFittingItemActions } from '../fittingItemActions';
 
@@ -59,13 +59,15 @@ const ACTIONS: readonly { key: ActionKey; angle: number; icon: ReactNode }[] = [
 
 export function RackRadialMenu({
   rack,
+  angle,
   modules,
   anyCharged,
   rackFull,
   style,
   onBrowse,
 }: {
-  rack: keyof typeof RACK_MENU_SIDE;
+  rack: 'high' | 'medium' | 'low';
+  angle: number;
   modules: readonly ModuleAt[];
   anyCharged: boolean;
   rackFull: boolean;
@@ -76,8 +78,10 @@ export function RackRadialMenu({
   const actions = useFittingItemActions();
   const [open, setOpen] = useState(false);
   const [hot, setHot] = useState<ActionKey | null>(null);
+  const [buttonHeight, setButtonHeight] = useState(0);
   if (actions === null) return null;
   const rackLabel = t(`fittings.list.rack.${rack}`);
+  const toward = ringPoint(angle, 1);
 
   const disabled: Record<ActionKey, boolean> = {
     unfit: modules.length === 0,
@@ -114,6 +118,9 @@ export function RackRadialMenu({
           <button
             type="button"
             data-rack-menu={rack}
+            ref={(node) => {
+              if (node) setButtonHeight(node.offsetHeight);
+            }}
             aria-label={t('fittings.ring.rackMenu.open', { rack: rackLabel })}
             className={cx(
               'absolute flex cursor-pointer items-center justify-center rounded-full text-text-dim hover:text-text',
@@ -136,8 +143,11 @@ export function RackRadialMenu({
       </Tooltip>
       <PopoverContent
         aria-label={t('fittings.ring.rackMenu.label', { rack: rackLabel })}
-        side={RACK_MENU_SIDE[rack]}
-        sideOffset={-6}
+        side="bottom"
+        align="start"
+        sideOffset={-toward.y * WEDGE_OUTER_RADIUS - SIZE / 2 - buttonHeight / 2}
+        alignOffset={buttonHeight / 2 - SIZE / 2 - toward.x * WEDGE_OUTER_RADIUS}
+        avoidCollisions={false}
         className="w-auto overflow-visible border-0 bg-transparent p-0 shadow-none"
       >
         <svg
