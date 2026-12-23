@@ -1711,6 +1711,64 @@ describe('ActiveJobsPanel: Job History (#2866)', () => {
     expect(await screen.findByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
   });
 
+  it('opens History from the unlogged phrase in the folded header, without toggling the header', async () => {
+    server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob(), RUNNING])));
+    renderPanel();
+
+    fireEvent.click(await screen.findByRole('button', { name: '1 delivered, not logged' }));
+
+    expect(await screen.findByRole('table', { name: 'Delivered industry jobs' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'History' })).toHaveFocus();
+    expect(screen.getByText('1 delivered, not logged').tagName).toBe('SPAN');
+  });
+
+  it('opens History from the unlogged phrase when no job is active', async () => {
+    server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob()])));
+    renderPanel();
+
+    expect(await screen.findByText('None')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: '1 delivered, not logged' }));
+
+    expect(await screen.findByRole('table', { name: 'Delivered industry jobs' })).toBeVisible();
+  });
+
+  it('dismisses every unlogged delivery of the filtered characters, and Undo restores only those', async () => {
+    server.use(
+      http.get(jobsUrl(), () =>
+        HttpResponse.json([esiJob(), esiJob({ job_id: 3 }), esiJob({ job_id: 4 }), RUNNING])
+      )
+    );
+    const other = { characterId: 92, jobs: [esiJob({ job_id: 50 }) as never], fetchedAt: 1 };
+    await db.industryJobHistory.put(other);
+    await db.industryJobHistory.put({
+      characterId: CHAR_ID,
+      jobs: [esiJob({ job_id: 4 }) as never],
+      fetchedAt: 1,
+      dismissedJobIds: [4],
+    });
+    renderPanel();
+    fireEvent.click(await screen.findByRole('button', { name: '2 delivered, not logged' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss all (2)' }));
+
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    expect(
+      screen.getAllByText('Dismissed 2 jobs. They no longer count as not logged.')
+    ).not.toHaveLength(0);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Dismiss all/ })).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: 'History' })).toHaveFocus();
+    expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds?.sort()).toEqual([1, 3, 4]);
+    expect(await db.industryJobHistory.get(92)).toEqual(other);
+
+    fireEvent.click(undo);
+
+    expect(await screen.findByRole('button', { name: 'Dismiss all (2)' })).toBeInTheDocument();
+    expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toEqual([4]);
+  });
+
   it('tints an unlogged row and offers Log production', async () => {
     server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob()])));
     renderPanel();

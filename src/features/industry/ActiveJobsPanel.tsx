@@ -1,11 +1,12 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { HintText } from '@/components/ui/HintText';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { useNavigate } from 'react-router-dom';
 import { captureException } from '@sentry/react';
+import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useTicker } from '@/lib/ticker';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -28,6 +29,7 @@ import {
   Spinner,
   Toast,
   CachedNotice,
+  plainTextActionClassName,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { GrantBanner } from '@/app/GrantNote';
@@ -59,9 +61,9 @@ import {
   jobProductionSeed,
 } from './logProductionFromJob';
 import { LogProductionFromJobDialog } from './LogProductionFromJobDialog';
-import { countUnloggedDeliveries, isLoggableHistoryJob } from './jobHistory';
+import { isLoggableHistoryJob, unloggedDeliveries } from './jobHistory';
 import { useHistoryStates, useJobHistoryData } from './useJobHistory';
-import { setJobDismissed } from './jobHistoryStore';
+import { setJobsDismissed } from './jobHistoryStore';
 import { formatDuration } from '@/lib/duration';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
@@ -311,33 +313,57 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
   }, [historyData.jobs, needsJobSlotFanOut, resolvedJobsFilter, characterId, characterNameById]);
   const historyStates = useHistoryStates(historyRows, historyData.runs);
   const dismissedJobIds = historyData.dismissedJobIds;
-  const unloggedCount = countUnloggedDeliveries(historyRows, historyStates, { dismissedJobIds });
+  const unloggedJobs = useMemo(
+    () => unloggedDeliveries(historyRows, historyStates, { dismissedJobIds }),
+    [historyRows, historyStates, dismissedJobIds]
+  );
+  const unloggedCount = unloggedJobs.length;
+  const jobsMetaRef = useRef<HTMLSpanElement>(null);
+  const focusAfterCommit = useFocusAfterCommit();
+  const focusCurrentView = () =>
+    focusAfterCommit(() =>
+      jobsMetaRef.current?.querySelector<HTMLElement>('button[aria-pressed="true"]')
+    );
   const [historyToast, setHistoryToast] = useState<{ message: string; onUndo?: () => void } | null>(
     null
   );
-  const setDismissed = useCallback(
-    async (job: JobRow, dismissed: boolean) => {
-      const ok = await setJobDismissed(job.characterId, job.job_id, dismissed);
-      if (!ok) {
-        setHistoryToast({ message: t('industry.historyDismissFailed') });
+  const dismissJobs = useCallback(
+    async (targets: readonly JobRow[], message: (count: number) => string) => {
+      const failed = { message: t('industry.historyDismissFailed') };
+      const saved = await setJobsDismissed(targets, true);
+      if (saved.length === 0) {
+        setHistoryToast(failed);
         return;
       }
-      setHistoryToast(
-        dismissed
-          ? {
-              message: t('industry.historyDismissedToast'),
-              onUndo: () => {
-                setHistoryToast(null);
-                void setJobDismissed(job.characterId, job.job_id, false).then((restored) => {
-                  if (!restored) setHistoryToast({ message: t('industry.historyDismissFailed') });
-                });
-              },
-            }
-          : null
-      );
+      setHistoryToast({
+        message: message(saved.length),
+        onUndo: () => {
+          setHistoryToast(null);
+          void setJobsDismissed(saved, false).then((restored) => {
+            if (restored.length < saved.length) setHistoryToast(failed);
+          });
+        },
+      });
     },
     [t, setHistoryToast]
   );
+  const setDismissed = useCallback(
+    async (job: JobRow, dismissed: boolean) => {
+      if (dismissed) {
+        await dismissJobs([job], () => t('industry.historyDismissedToast'));
+        return;
+      }
+      const restored = await setJobsDismissed([job], false);
+      setHistoryToast(
+        restored.length === 0 ? { message: t('industry.historyDismissFailed') } : null
+      );
+    },
+    [t, dismissJobs, setHistoryToast]
+  );
+  async function dismissAllUnlogged() {
+    await dismissJobs(unloggedJobs, (count) => t('industry.historyDismissedAllToast', { count }));
+    focusCurrentView();
+  }
   const plans = useLiveQuery(() => db.buildPlans.toArray(), []);
   const sourceBlueprints = useAsyncLoad(loadInventionSourceBlueprints).data;
   const showHistorySegment = historyRows.length > 0 || historyView;
@@ -577,8 +603,35 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
     </HintText>
   );
 
+  function changeView(view: 'active' | 'history') {
+    setJobFilters({ 'jobs.view': view });
+    if (view === 'history') setExpanded(true);
+  }
+
+  const unloggedLabel = t('industry.jobsUnloggedPhrase', { count: unloggedCount });
+  const unloggedPhrase =
+    unloggedCount === 0 ? null : historyView ? (
+      <span className="font-semibold text-warning">{unloggedLabel}</span>
+    ) : (
+      <button
+        type="button"
+        className={plainTextActionClassName(
+          'min-h-9 text-left font-semibold text-warning md:min-h-6'
+        )}
+        onClick={() => {
+          changeView('history');
+          focusCurrentView();
+        }}
+      >
+        {unloggedLabel}
+      </button>
+    );
+
   const jobsMeta = (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 md:flex-1 md:basis-0">
+    <span
+      ref={jobsMetaRef}
+      className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 md:flex-1 md:basis-0"
+    >
       {showHistorySegment && (
         <SegmentedControl
           label={t('industry.jobsViewLabel')}
@@ -588,30 +641,19 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
             { value: 'active', label: t('industry.jobsViewActive') },
             { value: 'history', label: t('industry.jobsViewHistory') },
           ]}
-          onChange={(view) => {
-            setJobFilters({ 'jobs.view': view });
-            if (view === 'history') setExpanded(true);
-          }}
+          onChange={changeView}
         />
       )}
       {historyView ? (
         collapsible && (
           <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums">
-            {unloggedCount > 0 && (
-              <span className="font-semibold text-warning">
-                {t('industry.jobsUnloggedPhrase', { count: unloggedCount })}
-              </span>
-            )}
+            {unloggedPhrase}
           </span>
         )
       ) : noneActive ? (
         <span className="flex flex-wrap items-center gap-x-3 text-xs">
           <span className="text-text-dim">{t('industry.jobsNoneMeta')}</span>
-          {unloggedCount > 0 && (
-            <span className="font-semibold text-warning">
-              {t('industry.jobsUnloggedPhrase', { count: unloggedCount })}
-            </span>
-          )}
+          {unloggedPhrase}
         </span>
       ) : (
         collapsible && (
@@ -629,11 +671,7 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
                 })}
               </span>
             )}
-            {!listExpanded && unloggedCount > 0 && (
-              <span className="font-semibold text-warning">
-                {t('industry.jobsUnloggedPhrase', { count: unloggedCount })}
-              </span>
-            )}
+            {!listExpanded && unloggedPhrase}
           </span>
         )
       )}
@@ -704,7 +742,16 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
       )}
       {!showBody ? null : historyView ? (
         <div className="space-y-2">
-          {collapsible && <div className="flex justify-end">{listActions}</div>}
+          {collapsible && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {unloggedCount > 0 && historyData.runs !== undefined && (
+                <Button size="sm" onClick={() => void dismissAllUnlogged()}>
+                  {t('industry.historyDismissAll', { count: unloggedCount })}
+                </Button>
+              )}
+              <span className="ml-auto">{listActions}</span>
+            </div>
+          )}
           {historyRows.length === 0 ? (
             <EmptyState
               title={t('industry.historyEmptyTitle')}

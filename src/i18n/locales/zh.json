@@ -4392,6 +4392,8 @@
     "historyUndo": "撤销",
     "historyDismissed": "已忽略",
     "historyDismissedToast": "已忽略。它不再被算作未记录。",
+    "historyDismissAll": "全部忽略（{{count}}）",
+    "historyDismissedAllToast_other": "已忽略 {{count}} 个任务。它们不再被算作未记录。",
     "historyDismissFailed": "无法保存。请重试。",
     "jobsUnloggedPhrase": "已交付 {{count}} 个，未记录",
     "historyLogged": "已记录",
