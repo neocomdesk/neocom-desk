@@ -624,6 +624,7 @@
       "noResources": "이 선체에 비해 CPU, 파워그리드 또는 캘리브레이션 요구량이 너무 커요",
       "cantAdd": "추가할 수 없어요: {{reasons}}",
       "preview": {
+        "hint": "아이템에 마우스를 올리면 미리 볼 수 있어요",
         "title": "{{name}} 추가",
         "more_other": "외 변경 {{count}}건"
       },

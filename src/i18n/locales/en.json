@@ -637,6 +637,7 @@
       "noResources": "Too much CPU, powergrid or calibration for this hull",
       "cantAdd": "Can't add: {{reasons}}",
       "preview": {
+        "hint": "Hover an item to preview it",
         "title": "Adding {{name}}",
         "more_one": "and {{count}} more change",
         "more_other": "and {{count}} more changes"

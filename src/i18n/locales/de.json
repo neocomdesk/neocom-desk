@@ -637,6 +637,7 @@
       "noResources": "Zu viel CPU, Powergrid oder Kalibrierung für diesen Rumpf",
       "cantAdd": "Hinzufügen nicht möglich: {{reasons}}",
       "preview": {
+        "hint": "Fahre über einen Eintrag, um eine Vorschau zu sehen",
         "title": "{{name}} wird hinzugefügt",
         "more_one": "und {{count}} weitere Änderung",
         "more_other": "und {{count}} weitere Änderungen"

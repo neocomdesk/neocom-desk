@@ -245,7 +245,7 @@ export function FittingAddPanel({
 
   const hullFit = useHullFit(context, fitting.shipTypeId);
   const [previewTypeId, setPreviewTypeId] = useState<number | null>(null);
-  const addPreview = useModuleAddPreview({
+  const livePreview = useModuleAddPreview({
     variants: preview?.variants ?? null,
     typeId: tab === 'modules' ? previewTypeId : null,
     build: (f, typeId) => {
@@ -254,6 +254,15 @@ export function FittingAddPanel({
     },
     checkFor: (typeId) => hullFit?.get(typeId) ?? null,
   });
+  const [lastShown, setLastShown] = useState<{
+    variants: unknown;
+    preview: NonNullable<typeof livePreview>;
+  } | null>(null);
+  if (livePreview && lastShown?.preview !== livePreview) {
+    setLastShown({ variants: preview?.variants, preview: livePreview });
+  }
+  const addPreview =
+    livePreview ?? (lastShown?.variants === preview?.variants ? lastShown?.preview : null) ?? null;
   const slotRack = target?.kind === 'slot' && fitsSlot ? target.slot : null;
   const slotIcon = target?.kind === 'slot' ? SLOT_ICONS[target.slot] : undefined;
   const toggleFitsSlot = () => setFitsSlot((on) => !on);
@@ -358,7 +367,11 @@ export function FittingAddPanel({
         blocked={noRoom}
         draggable={fitsHull && dragToRing && context !== null}
         onAdd={onAdd}
-        onPreview={preview && tab === 'modules' ? setPreviewTypeId : undefined}
+        onPreview={
+          preview && tab === 'modules'
+            ? (typeId) => typeId !== null && setPreviewTypeId(typeId)
+            : undefined
+        }
       />
     );
   }
@@ -502,10 +515,14 @@ export function FittingAddPanel({
                 {hiddenNote}
               </>
             )}
-            {addPreview && (
+            {preview && tab === 'modules' && (
               <AddPreviewReadout
                 preview={addPreview}
-                name={catalogue?.types[String(addPreview.typeId)]?.name ?? `#${addPreview.typeId}`}
+                name={
+                  addPreview
+                    ? (catalogue?.types[String(addPreview.typeId)]?.name ?? `#${addPreview.typeId}`)
+                    : ''
+                }
               />
             )}
           </>
