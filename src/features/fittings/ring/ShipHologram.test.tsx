@@ -497,6 +497,14 @@ describe('ShipHologram', () => {
       await waitFor(() => expect(setPadding).toHaveBeenLastCalledWith(0.2));
     });
 
+    it('puts the buttons where the caller says, so a ring can lift them clear of its slot band', async () => {
+      vi.stubGlobal('WebGL2RenderingContext', class {});
+      shows();
+      render(<ShipHologram typeId={587} name="Rifter" controlsBottom="13%" />);
+      const expand = await screen.findByRole('button', { name: 'fittings.ring.expandShip' });
+      expect(expand.closest('[style*="bottom"]')).toHaveStyle({ bottom: '13%' });
+    });
+
     it('moves the one canvas into a full-page view and back, telling the ship each time', async () => {
       vi.stubGlobal('WebGL2RenderingContext', class {});
       shows();

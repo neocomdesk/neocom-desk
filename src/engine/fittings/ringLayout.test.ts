@@ -4,6 +4,8 @@ import {
   RING_GAUGE_RADIUS,
   RING_INNER_RADIUS,
   RING_OUTER_RADIUS,
+  RING_VIEWER_CONTROLS_SIZE,
+  ringViewerControlsBottom,
   RING_POSITIONS,
   RING_SLOT_RADIUS,
   RING_TILE,
@@ -257,6 +259,19 @@ describe('ringRackButtonAngle', () => {
       const before = last(racks[i - 1]);
       const first = ringSlotAngle(racks[i], 0);
       expect(ringRackButtonAngle(first)).toBeCloseTo((before + first) / 2, 5);
+    }
+  });
+});
+
+describe('ringViewerControlsBottom', () => {
+  it('keeps the 3D viewer buttons inside the clear circle, clear of the slot band', () => {
+    const disc = RING_OUTER_RADIUS + 6;
+    const bottom = ringViewerControlsBottom(disc);
+    const { width, height } = RING_VIEWER_CONTROLS_SIZE;
+    for (const x of [-width / 2, width / 2]) {
+      for (const up of [bottom, bottom + height]) {
+        expect(Math.hypot(x, disc - up)).toBeLessThan(RING_INNER_RADIUS);
+      }
     }
   });
 });

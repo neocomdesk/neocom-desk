@@ -8,6 +8,7 @@ import { AddRow } from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import {
   RING_INNER_RADIUS,
+  ringViewerControlsBottom,
   RING_OUTER_RADIUS,
   RING_RACKS,
   RING_SLOT_RADIUS,
@@ -339,6 +340,7 @@ export function FittingRing({
               name={nameOf(fitting.shipTypeId)}
               compact={compact}
               padding={1 - RING_INNER_RADIUS / disc}
+              controlsBottom={`${((ringViewerControlsBottom(disc) / (disc * 2)) * 100).toFixed(2)}%`}
               stance={tacticalModeKind(activeTacticalMode(fitting.shipTypeId, fitting.mode))}
               modules={fitting.modules}
             />

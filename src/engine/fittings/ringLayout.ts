@@ -31,6 +31,12 @@ export const RING_INNER_RADIUS = 240;
 export const RING_SLOT_RADIUS = (RING_OUTER_RADIUS + RING_INNER_RADIUS) / 2;
 export const RING_TILE = 48;
 export const RING_GAUGE_RADIUS = 315;
+export const RING_VIEWER_CONTROLS_GAP = 14;
+export const RING_VIEWER_CONTROLS_SIZE = { width: 112, height: 34 };
+
+export function ringViewerControlsBottom(discRadius: number): number {
+  return discRadius - RING_INNER_RADIUS + RING_VIEWER_CONTROLS_GAP;
+}
 export const RING_TICK_BASE_RADIUS = 308;
 
 const PITCH_DEG = 12;
