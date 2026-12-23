@@ -366,23 +366,6 @@ function ProposedRing({
         <GaugeTicks from={250} to={296} fill={0} tone="plain" pulse={over === 'calibration'} />
         <GaugeTicks from={134} to={74} fill={0.84} tone="accent" pulse={over === 'cpu'} />
         <GaugeTicks from={136} to={192} fill={0.61} tone="danger" pulse={over === 'powergrid'} />
-        {gaugeHover && (
-          <g
-            transform={`translate(${C + ringPoint(GAUGE_AT[gaugeHover], RING_OUTER_RADIUS - 20).x} ${C + ringPoint(GAUGE_AT[gaugeHover], RING_OUTER_RADIUS - 20).y})`}
-          >
-            <rect
-              x="-96"
-              y="-14"
-              width="192"
-              height="26"
-              rx="2"
-              className="fill-panel stroke-line-bright"
-            />
-            <text y="4" textAnchor="middle" className="fill-text text-[12px]">
-              {GAUGE_TEXT[gaugeHover]}
-            </text>
-          </g>
-        )}
         <g>
           <image
             href="/images/fitting/hardpoint-turret.png"
@@ -523,7 +506,11 @@ function ProposedRing({
         )}
         {radial && (
           <g>
-            <RadialMenu x={C + 170} y={C - 30} hot={radial.hot} />
+            <RadialMenu
+              x={C + ringPoint(ringSlotAngle(radial.rack, 0) - 12, mid - 95).x}
+              y={C + ringPoint(ringSlotAngle(radial.rack, 0) - 12, mid - 95).y}
+              hot={radial.hot}
+            />
             <g transform={`translate(${C + 40} ${C + 150})`}>
               <rect
                 x="-120"
@@ -537,6 +524,23 @@ function ProposedRing({
                 Open Radial Menu for {rackName[radial.rack]} Slots
               </text>
             </g>
+          </g>
+        )}
+        {gaugeHover && (
+          <g
+            transform={`translate(${C + ringPoint(GAUGE_AT[gaugeHover], RING_OUTER_RADIUS + 30).x} ${C + ringPoint(GAUGE_AT[gaugeHover], RING_OUTER_RADIUS + 30).y + 24})`}
+          >
+            <rect
+              x="-192"
+              y="-14"
+              width="192"
+              height="26"
+              rx="2"
+              className="fill-panel stroke-line-bright"
+            />
+            <text x="-96" y="4" textAnchor="middle" className="fill-text text-[12px]">
+              {GAUGE_TEXT[gaugeHover]}
+            </text>
           </g>
         )}
       </svg>
