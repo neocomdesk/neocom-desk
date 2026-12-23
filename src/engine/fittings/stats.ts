@@ -8,6 +8,7 @@ import {
   type DamageFigures,
   type FittingItemState,
   type FittingModuleResult,
+  type ModuleWeaponFigures,
   type FittingStats,
   type LayerDefense,
   type LocalRepair,
@@ -40,7 +41,7 @@ import {
   type Repairer,
 } from './tank';
 import { isMobileDrone } from './appliedDps';
-import { droneSpeed, weaponRange } from './appliedWeapons';
+import { APPLIED_DPS_ATTRIBUTE, droneSpeed, weaponRange } from './appliedWeapons';
 import type { CapBoosterFigures } from './capBoosterChoice';
 
 const REPAIR_LAYERS: readonly RepairLayer[] = ['shield', 'armor', 'hull'];
@@ -349,14 +350,28 @@ function adaptedHardener(attributes: AttributeMap): AdaptedHardener {
   return { layer, resonances: resonances(attributes, layer) };
 }
 
+function moduleWeaponFigures(result: ModuleCalculationResult): ModuleWeaponFigures | null {
+  const dps = readAttribute(result.attributes, APPLIED_DPS_ATTRIBUTE.dps);
+  const range = weaponRange(result.attributes, result.charge?.attributes);
+  if (dps <= 0 && range === null) return null;
+  return {
+    optimal: range?.optimal ?? 0,
+    falloff: range?.falloff ?? 0,
+    tracking: readAttribute(result.attributes, APPLIED_DPS_ATTRIBUTE.tracking),
+    dps: Math.max(dps, 0),
+  };
+}
+
 export function extractModuleResult(result: ModuleCalculationResult): FittingModuleResult {
   const isAdaptingHardener =
     (result.state === 'active' || result.state === 'overload') &&
     readAttribute(result.attributes, ITEM_DOGMA_ATTRIBUTE.resistanceShiftAmount) > 0;
+  const weapon = moduleWeaponFigures(result);
   return {
     state: result.state,
     maxState: result.max_state,
     chargeGroupIds: chargeGroupIds(result.attributes),
+    ...(weapon ? { weapon } : {}),
     ...(isAdaptingHardener ? { adaptedHardener: adaptedHardener(result.attributes) } : {}),
   };
 }
