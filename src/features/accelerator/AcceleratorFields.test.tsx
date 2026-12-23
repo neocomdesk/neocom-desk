@@ -1,5 +1,5 @@
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -65,13 +65,18 @@ describe('AcceleratorFields once a time is set', () => {
 
   it('Escape restores the value the field opened with and hands focus back', async () => {
     const user = userEvent.setup();
+    const outerKeyDown = vi.fn();
+    window.addEventListener('keydown', outerKeyDown);
     render(<Harness initial={Date.now() + DAY_MS + 30_000} />);
 
     await user.click(screen.getByRole('button', { name: /^Edit bonus/ }));
     const field = screen.getByRole('spinbutton');
     await user.clear(field);
     await user.type(field, '8');
+    outerKeyDown.mockClear();
     await user.keyboard('{Escape}');
+    window.removeEventListener('keydown', outerKeyDown);
+    expect(outerKeyDown).not.toHaveBeenCalled();
 
     const bonus = screen.getByRole('button', { name: /^Edit bonus/ });
     expect(bonus).toHaveTextContent('12');

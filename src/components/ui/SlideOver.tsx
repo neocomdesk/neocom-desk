@@ -93,11 +93,14 @@ export function SlideOver({
         <DialogPrimitive.Content
           onInteractOutside={(event) => event.preventDefault()}
           onEscapeKeyDown={(event) => {
+            if (escapeBelongsToField(event.target)) {
+              event.preventDefault();
+              return;
+            }
             const top = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
-            const covered = top !== undefined && !top.contains(container);
-            const inField = escapeBelongsToField(event.target);
-            if (covered || inField) event.preventDefault();
-            if (covered && !inField) passEscapeTo(top, event);
+            if (!top || top.contains(container)) return;
+            event.preventDefault();
+            passEscapeTo(top, event);
           }}
           aria-describedby={undefined}
           data-slide-over={side}
