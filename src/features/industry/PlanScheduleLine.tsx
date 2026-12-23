@@ -3,7 +3,8 @@ import { Button } from '@/components/ui';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover';
 import * as Icon from '@/components/ui/icons';
 import { useCharacterNames } from '@/features/character/useCharacters';
-import { eveWhen } from '@/lib/eveTime';
+import { useTimeZone } from '@/lib/timeFormat';
+import { formatCalendarTimestamp } from '@/lib/timestamp';
 import type { PlanJobKind, PlanScheduleResult, PlanStage } from './planJobSlots';
 
 const KIND_ORDER: readonly PlanJobKind[] = ['reaction', 'part', 'final'];
@@ -11,13 +12,16 @@ const KIND_ORDER: readonly PlanJobKind[] = ['reaction', 'part', 'final'];
 export function PlanScheduleLine({ plan }: { plan: PlanScheduleResult }) {
   const { t } = useTranslation();
   const names = useCharacterNames();
+  const timeZone = useTimeZone();
   const { schedule, stages, lanes, nowMs, hasSubJobs } = plan;
   const stageText = (laneStages: readonly PlanStage[]) =>
     laneStages
       .map((stage) =>
         t('industry.planSchedule.stage', {
           time:
-            stage.startMs <= nowMs ? t('industry.planSchedule.now') : eveWhen(stage.startMs, nowMs),
+            stage.startMs <= nowMs
+              ? t('industry.planSchedule.now')
+              : formatCalendarTimestamp(new Date(stage.startMs), timeZone),
           jobs: KIND_ORDER.filter((kind) => stage.counts[kind] > 0)
             .map((kind) => t(`industry.planSchedule.${kind}`, { count: stage.counts[kind] }))
             .join(' + '),
@@ -29,7 +33,7 @@ export function PlanScheduleLine({ plan }: { plan: PlanScheduleResult }) {
       <span>
         {t('industry.planSchedule.line', {
           count: schedule.peakSlots,
-          time: eveWhen(schedule.finishMs, nowMs),
+          time: formatCalendarTimestamp(new Date(schedule.finishMs), timeZone),
         })}
       </span>
       <Popover>

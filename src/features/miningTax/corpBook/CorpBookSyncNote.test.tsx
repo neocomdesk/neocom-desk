@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import '@/i18n';
+import i18n from '@/i18n';
 import { CorpBookSyncNote } from './CorpBookSyncNote';
 import type { CorpBookViewBook } from './corpBookView';
 
@@ -219,5 +219,27 @@ describe('CorpBookSyncNote', () => {
       <CorpBookSyncNote book={book({}, { left: true })} owedNow={0} now={NOW} />
     );
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('ends a German sentence with one full stop after the date', async () => {
+    await i18n.changeLanguage('de');
+    try {
+      const { container } = render(
+        <CorpBookSyncNote
+          book={book({
+            account: {
+              paidThrough: '2026-10-14',
+              owes: { amount: 5_000_000, days: 2, oldest: '2026-10-15' },
+            },
+          })}
+          owedNow={5}
+          now={NOW}
+        />
+      );
+      expect(container.textContent).toMatch(/15\. Okt\./);
+      expect(container.textContent).not.toContain('..');
+    } finally {
+      await i18n.changeLanguage('en');
+    }
   });
 });

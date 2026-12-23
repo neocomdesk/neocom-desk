@@ -22,7 +22,6 @@ const ALLOWED = [
   'src/features/corpTaxBook/noticeFormat.ts',
   'src/features/interactions/InteractionsList.tsx',
   'src/features/interactions/InteractionsTab.tsx',
-  'src/features/miningTax/corpBook/CorpBookSyncNote.tsx',
   'src/features/miningTax/HistoryMonthHeader.tsx',
   'src/features/overview/widgets/data/corpPeopleModels.ts',
   'src/features/skills/planner/QueuePeriodGroup.tsx',
