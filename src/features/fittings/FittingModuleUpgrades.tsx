@@ -1,6 +1,6 @@
-import { TypeIconLabel } from '@/components/TypeIconLabel';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TypeIconLabel } from '@/components/TypeIconLabel';
 import { Button, Spinner } from '@/components/ui';
 import { scheduleTimeFor } from '@/engine/fittings/moduleUpgrades';
 import { scheduledSkillTargets } from '@/engine/fittings/skillGains';
