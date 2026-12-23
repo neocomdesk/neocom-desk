@@ -179,7 +179,7 @@ function ItemRow({
           if (placeable && !blocked) onAdd(entry.typeId, rack);
         }}
         className={cx(
-          'flex min-h-9 w-full items-center gap-2 px-2 text-left text-xs',
+          'flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs',
           rowInteractiveClassName,
           focusRingInsetClassName,
           disabledClassName
