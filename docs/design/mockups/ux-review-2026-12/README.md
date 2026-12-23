@@ -12,3 +12,5 @@ One page per pull request. Tap a page, then scroll.
 - [#7798: Industry: act on delivered, unlogged jobs and shorten the phone Jobs list](industry-unlogged/README.md)
 - [#7799: Market orders: name the character on phone cards](orders-phone-owner/README.md)
 - [Calendar: "Today" label on a phone](calendar-today-label/README.md)
+- [Wallet: range and average](wallet-range/README.md)
+- [Market History: Character on a phone](history-character/README.md)
