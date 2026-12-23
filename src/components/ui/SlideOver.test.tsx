@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { PHONE_QUERY } from '@/lib/useIsPhone';
 import { stubAnimate } from '@/test/animate';
+import { stubViewport } from '@/test/viewport';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
@@ -130,6 +132,40 @@ describe('SlideOver', () => {
     expect(closePanel).not.toHaveBeenCalled();
     fireEvent.keyDown(inPanel, { key: 'Escape' });
     expect(closePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('on a phone, keeps a Modal over it readable, and hides the page again after', async () => {
+    const restorePhone = stubViewport(PHONE_QUERY);
+    function Stack() {
+      const [placeOpen, setPlaceOpen] = useState(false);
+      return (
+        <>
+          <p>Page behind</p>
+          <SlideOver open onClose={() => {}} title="Add a planet">
+            <button type="button" onClick={() => setPlaceOpen(true)}>
+              Open place
+            </button>
+          </SlideOver>
+          <Modal open={placeOpen} onClose={() => setPlaceOpen(false)} title="Place">
+            <p>Place body</p>
+          </Modal>
+        </>
+      );
+    }
+    try {
+      render(<Stack />);
+      const opener = await screen.findByRole('button', { name: 'Open place' });
+      const page = screen.getByText('Page behind').parentElement!;
+      expect(page).toHaveAttribute('aria-hidden', 'true');
+      fireEvent.click(opener);
+      expect(await screen.findByRole('dialog', { name: 'Place' })).toBeInTheDocument();
+      expect(page).not.toHaveAttribute('aria-hidden');
+      fireEvent.keyDown(screen.getByText('Place body'), { key: 'Escape' });
+      await waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
+      expect(page).toHaveAttribute('aria-hidden', 'true');
+    } finally {
+      restorePhone();
+    }
   });
 
   it('leaves an Escape a field in that Modal used to the field', async () => {
