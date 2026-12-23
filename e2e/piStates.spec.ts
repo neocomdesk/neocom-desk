@@ -89,6 +89,7 @@ for (const [label, viewport] of VIEWPORTS) {
     test('the price line offers the nearest hub, and picking it re-prices', async ({ page }) => {
       const colonies = TANOO_COLONIES.map((colony) => ({ ...colony, systemId: 30000484 }));
       await openTanoo(page, './planetary-industry/colonies', { colonies });
+      await expect(page.getByText('Quick wins', { exact: true })).toBeVisible({ timeout: 20_000 });
       const line = page.getByText(/^Est\. at/);
       await line.getByRole('button', { name: /Jita/ }).click({ timeout: 20_000 });
       await expect(page.getByText('Nearest to your colonies: Hek, 34 jumps')).toBeVisible({
