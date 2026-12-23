@@ -67,6 +67,7 @@ export function ExportTableSub<T>(props: ExportItemsProps<T>) {
   );
 }
 
+/** @summary A table's export menu: CSV, Excel or clipboard, under any extra actions passed as children. */
 export function TableActionsMenu<T>({
   name,
   tableExport,

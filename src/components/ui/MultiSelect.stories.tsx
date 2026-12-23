@@ -37,7 +37,7 @@ const openPopover: Story['play'] = async ({ canvasElement }) => {
 /** @summary Searchable many-of-many picker in a popover, with a type-to-filter box and keyboard highlight. §6c cue: `CaretDown` inside field chrome opens a list to pick from. */
 const meta = {
   title: 'ui/MultiSelect',
-  component: MultiSelect<Id>,
+  component: MultiSelect,
   tags: ['autodocs'],
   args: {
     summary: '1 / 4',
@@ -58,9 +58,10 @@ type Story = StoryObj<typeof meta>;
 /** @summary Closed: the standard select-shaped trigger, the field name and a dim count of the picks, with `SelectTrigger`'s border, height, text case and chevron. */
 export const Closed: Story = {};
 
-/** @summary Open with one option ticked; the ticked options carry a check, not colour alone (§6c States, Selected). */
+/** @summary A filter set away from its default: `active` draws the accent border (§6c). */
 export const Active: Story = { args: { active: true } };
 
+/** @summary Open with one option ticked; the ticked options carry a check, not colour alone (§6c States, Selected). */
 export const Open: Story = { play: openPopover };
 
 /** @summary `sm` trigger whose visible text names itself ("All hubs"), for a dense filter row. */
@@ -94,6 +95,7 @@ export const NoResults: Story = {
   },
 };
 
+/** @summary `onToggleGroup`: a heading is itself a tick that picks its whole group, and `groupState` says whether it is on, off or mixed. */
 export const TickableHeadings: Story = {
   args: {
     summary: undefined,
@@ -110,7 +112,7 @@ export const TickableHeadings: Story = {
         options: [{ id: 'amarr', label: 'Amarr' }],
       },
     ],
-    groupState: () => false,
+    groupState: (group) => group.label === 'The Forge',
     onToggleGroup: () => {},
   },
   play: openPopover,

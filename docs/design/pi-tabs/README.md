@@ -54,33 +54,4 @@ The full rules are in [DESIGN-RULES.md](DESIGN-RULES.md); its `app-ref/` screens
 
 **Interaction cues: see `GRAMMAR.md` (DESIGN.md §6c overrides the mockups).**
 
-## Reference shots (`ref/`)
-
-JPEG q75, full page; desk 1440 wide, phone 390 touch; † = viewport only. Name, then state:
-
-- `plan-6-colonies-desk` + `-phone`: Default, 6 colonies, quick wins
-- `plan-2-colonies-desk` + `-phone`: 2 highsec colonies
-- `plan-no-colonies-desk` + `-phone`: No colonies, question 2
-- `plan-nullsec-buyback-desk` + `-phone`: Nullsec, corp buyback
-- `plan-q2-show-me-how-desk` + `-phone`: Question 2, "Show me how" open
-- `plan-all-products-desk` + `-phone`: "All products" grid
-- `plan-q2-make-p2-desk` + `-phone`: Question 2, Make = Factory goods (P2)
-- `plan-explainer-desk` + `-phone`†: 60-second explainer drawer
-- `plan-least-hauling-desk` + `-phone`: "Least hauling" preference
-- `plan-alternative-open-desk` + `-phone`: A rebuild's "1 alternative" open
-- `map-desk-1440`: Default, 6 colonies
-- `map-desk-1440-product-drawer`: #1 pick clicked, details drawer
-- `map-desk-1920-docked`: 1920 wide, details panel docked
-- `map-desk-1280`: 1280 wide
-- `map-desk-2-colonies-whatif-lava`: 2 colonies, what-if Lava
-- `map-desk-traced-product`: "Best thing to make", Coolant traced
-- `map-desk-no-colonies`: No colonies
-- `map-desk-6-whatif`: 6 of 6, what-if Ice
-- `map-desk-help`: "How to use the map" drawer
-- `map-phone`: Phone default
-- `map-phone-sheet`†: Phone bottom sheet
-- `colonies-6-desk` + `-phone`: Default, 6 colonies
-- `colonies-expanded-row-desk` + `-phone`: First row expanded
-- `colonies-alts-desk` + `-phone`: Other characters' colonies on
-- `colonies-2-desk` + `-phone`: 2 colonies
-- `colonies-none-desk` + `-phone`: No colonies
+The reference shots (`ref/`) these files mention were deleted on 2026-12-23; git history keeps them.

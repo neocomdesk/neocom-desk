@@ -30,6 +30,7 @@ export function Caret({ expanded, opensUp = false }: { expanded: boolean; opensU
   );
 }
 
+/** @summary A bare caret button that folds something away, for a row that has other controls. */
 export function CaretToggle({
   expanded,
   label,
@@ -61,6 +62,7 @@ export function CaretToggle({
   );
 }
 
+/** @summary A labelled row that folds its body away: the whole row toggles, with an optional figure at the right. */
 export function Disclosure({
   label,
   labelAccessory,

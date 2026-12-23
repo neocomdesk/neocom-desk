@@ -42,6 +42,7 @@ interface Row<Id> {
   group?: string;
 }
 
+/** @summary Pick one from a long list by typing to filter it. */
 export function SearchSelect<Id extends string | number = number>({
   options,
   value,

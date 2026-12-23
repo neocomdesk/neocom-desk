@@ -19,6 +19,7 @@ const SIZES = {
   },
 } as const;
 
+/** @summary The official EVE sign-in button image, with a spinner while the sign-in opens. */
 export function EveSsoButton({
   size,
   label,

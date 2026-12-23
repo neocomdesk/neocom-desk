@@ -26,6 +26,7 @@ function hasItems(node: ReactNode): boolean {
   );
 }
 
+/** @summary The ⋮ menu that ends a header, for its less used actions. */
 export function HeaderMoreMenu({
   size,
   children,

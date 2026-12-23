@@ -226,7 +226,7 @@ Two rules apply before any figure:
 
 ## 8. Cross-cutting UI rules
 
-- Design screens: `docs/design/mockups/pi-redesign/README.md`. Interaction grammar: `docs/DESIGN.md` §6c.
+- Design: `docs/design/pi-redesign.md`. Interaction grammar: `docs/DESIGN.md` §6c.
 - A colony row is one button. Product names that are links open the Map's product; system names that stand on their own open Place Info (`PlaceLink`).
 - Item actions not drawn as buttons (market, Show info, Open in EVE) sit in the row menu.
 - One side panel or dialog at a time, except Place Info, which opens over a panel.

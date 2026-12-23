@@ -23,6 +23,7 @@ export const Danger: Story = { args: { variant: 'danger', children: 'Delete plan
 /** @summary An action is running: the label keeps its width and a spinner shows. */
 export const Loading: Story = { args: { variant: 'primary', loading: true } };
 
+/** @summary `wrap`: a long label breaks onto more lines instead of widening the button. */
 export const WrappingLabel: Story = {
   args: {
     variant: 'warning',

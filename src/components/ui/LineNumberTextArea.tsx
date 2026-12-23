@@ -10,6 +10,7 @@ type LineNumberTextAreaProps = Omit<
   errorLines?: ReadonlySet<number>;
 };
 
+/** @summary A paste box with line numbers, for input whose problems are reported by line. */
 export function LineNumberTextArea({
   value,
   errorLines,

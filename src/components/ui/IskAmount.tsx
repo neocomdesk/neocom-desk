@@ -13,6 +13,7 @@ interface IskAmountProps {
   note?: string;
 }
 
+/** @summary A shortened ISK amount (B/M/K) with the exact figure in a tooltip. */
 export function IskAmount({ value, decimals = 2, className = '', note }: IskAmountProps) {
   const { t } = useTranslation();
   const rowTappable = useContext(RowTappableContext);

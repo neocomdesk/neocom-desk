@@ -41,3 +41,8 @@ export const WithActions: Story = {
     ),
   },
 };
+
+/** @summary `subtitle`: a second, dimmer line under the title. */
+export const WithSubtitle: Story = {
+  args: { title: 'Jita', subtitle: 'The Forge, 0.9 security' },
+};

@@ -1,6 +1,6 @@
 # Scope decisions — Resolving a mining-tax problem inside the app
 
-_Recorded 2026-11-16._ Mockups: `docs/design/mockups/mining-tax-resolve/`.
+_Recorded 2026-11-16._ Mockups: `docs/design/mockups/mining-tax-resolve/`, in git history.
 
 - **Every problem the Tax tab reports has five possible outcomes, split by who has to
   agree.** Settle it yourself: pay it, fix my records, not paying. Ask the corporation: I
