@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
@@ -213,7 +213,7 @@ describe('FittingAddPanel', () => {
       });
     });
 
-    it('shows the whole-Fitting change on hover, keeps it on leave, and click still adds', async () => {
+    it('shows the whole-Fitting change on hover, clears on leave, and click still adds', async () => {
       const user = userEvent.setup();
       const { preview, compare } = previewProps(24000);
       const named = {
@@ -222,34 +222,31 @@ describe('FittingAddPanel', () => {
       };
       const { onAdd } = renderPanel({ preview, catalogue: named });
 
-      expect(await screen.findByRole('status')).toHaveTextContent('Hover an item to preview it');
       const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
       await user.hover(dc1);
-      const readout = screen.getByRole('status');
-      await waitFor(() => expect(readout).toHaveTextContent('Adding Damage Control I'));
+      const readout = await screen.findByRole('tooltip');
+      expect(readout).toHaveTextContent('Adding Damage Control I');
       expect(readout).toHaveTextContent('EHP 20,000 → 24,000');
       expect(readout).toHaveTextContent('Fits · Can fly');
       expect(compare).toHaveBeenCalledTimes(1);
 
       await user.unhover(dc1);
-      expect(screen.getByRole('status')).toHaveTextContent('Adding Damage Control I');
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
       await user.click(dc1);
       expect(onAdd).toHaveBeenCalledWith(1, 'low');
     });
 
-    it('shows the same readout on keyboard focus and keeps it on blur', async () => {
+    it('shows the same readout on keyboard focus and clears on blur', async () => {
       const { preview } = previewProps(24000);
       renderPanel({ preview });
 
       const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
       act(() => dc1.focus());
-      await waitFor(() =>
-        expect(screen.getByRole('status')).toHaveTextContent('EHP 20,000 → 24,000')
-      );
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('EHP 20,000 → 24,000');
 
       act(() => dc1.blur());
-      expect(screen.getByRole('status')).toHaveTextContent('EHP 20,000 → 24,000');
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
 
     it('stays off without a preview prop (touch)', async () => {
@@ -257,7 +254,7 @@ describe('FittingAddPanel', () => {
       renderPanel();
 
       await user.hover(await screen.findByRole('button', { name: /Damage Control I$/ }));
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
   });
 
