@@ -29,3 +29,7 @@ https://github.com/neocomdesk/neocom-desk/pull/7799
 ## After 390 one character
 
 ![After 390 one character](after-390-one-character.png)
+
+## After 1024
+
+![After 1024](after-1024.png)

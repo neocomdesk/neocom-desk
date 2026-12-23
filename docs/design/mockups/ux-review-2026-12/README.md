@@ -11,3 +11,4 @@ One page per pull request. Tap a page, then scroll.
 - [#7797: Wallet: readable Worth chart with many Characters, plus a 1y range](wallet-worth-many/README.md)
 - [#7798: Industry: act on delivered, unlogged jobs and shorten the phone Jobs list](industry-unlogged/README.md)
 - [#7799: Market orders: name the character on phone cards](orders-phone-owner/README.md)
+- [Calendar: "Today" label on a phone](calendar-today-label/README.md)
