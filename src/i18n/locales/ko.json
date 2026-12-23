@@ -10142,6 +10142,7 @@
       "ships": "함선",
       "move": "이동"
     },
+    "loadingOthers": "다른 캐릭터를 불러오는 중…",
     "skippedAllHint": "아직 자산을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.",
     "movePlan": {
       "title": "이동 계획",
@@ -10358,6 +10359,7 @@
       "hint": "나만 볼 수 있고, 자산 페이지에서만 보여요. 비워 두면 실제 이름이 표시돼요."
     },
     "fetchTruncatedNotice": "자산 {{shown}}개만 불러왔어요. 이 캐릭터는 더 많이 가지고 있어요.",
+    "fetchTruncatedOthers": "{{names}}의 자산 일부를 불러오지 못해 합계가 실제보다 적어요.",
     "fetchTruncatedRetry": "다시 시도",
     "unknownValue": "-",
     "noEstimate": "추정 불가",
@@ -10494,7 +10496,7 @@
         "open_location": "위치 열기",
         "open_station": "정거장 열기"
       },
-      "resultCount_other": "일치 {{count}}건",
+      "resultCount_other": "일치 {{count, number}}건",
       "clear": "검색 지우기"
     },
     "allItemsToggle": "모든 아이템",

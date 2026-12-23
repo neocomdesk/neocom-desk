@@ -10702,6 +10702,7 @@
       "ships": "Ships",
       "move": "Move"
     },
+    "loadingOthers": "Loading your other Characters…",
     "skippedAllHint": "Their assets haven't loaded yet. Check back in a moment.",
     "movePlan": {
       "title": "Plan a move",
@@ -10942,6 +10943,7 @@
       "hint": "Only you see this, and only on the Assets page. Leave it empty to show the real name."
     },
     "fetchTruncatedNotice": "Only the first {{shown}} assets loaded. This character has more.",
+    "fetchTruncatedOthers": "Some assets are missing for {{names}}, so totals are too low.",
     "fetchTruncatedRetry": "Try again",
     "unknownValue": "-",
     "noEstimate": "No estimate",
@@ -11090,8 +11092,8 @@
         "open_location": "Open location",
         "open_station": "Open station"
       },
-      "resultCount_one": "{{count}} match",
-      "resultCount_other": "{{count}} matches",
+      "resultCount_one": "{{count, number}} match",
+      "resultCount_other": "{{count, number}} matches",
       "clear": "Clear search"
     },
     "allItemsToggle": "All items",
