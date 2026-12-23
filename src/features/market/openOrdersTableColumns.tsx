@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IskAmount, TypeIcon, type DataTableColumn } from '@/components/ui';
 import { COL_ISK } from '@/components/ui/dataTableWidths';
+import { HintText } from '@/components/ui/HintText';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { DEFAULT_PROBLEM_THRESHOLDS } from '@/engine/market/orderProblems';
 import { formatMarketIsk } from '@/lib/isk';
@@ -77,11 +78,20 @@ export function useOpenOrderTableColumns({
             {
               id: 'character',
               header: t('wallet.character'),
-              width: '22ch',
-              className: 'truncate',
+              width: '18ch',
+              className: 'whitespace-nowrap',
               phoneHidden: true,
               sortValue: (row) => row.characterName || undefined,
-              render: (row) => row.characterName || dash,
+              render: (row) =>
+                row.characterName ? (
+                  <span className="block max-w-[14ch] truncate xl:max-w-none">
+                    <HintText content={row.characterName} desktopOnly onlyWhenTruncated>
+                      {row.characterName}
+                    </HintText>
+                  </span>
+                ) : (
+                  dash
+                ),
             } satisfies DataTableColumn<OpenOrderRow>,
           ]
         : []),
