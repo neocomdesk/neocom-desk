@@ -112,9 +112,9 @@ function Glyph({ rack, x, y }: { rack: RingRack; x: number; y: number }) {
     medium: <path d="M-5 7L5 -7" />,
     low: <path d="M0 -7V7" />,
     rig: (
-      <>
+      <g transform="rotate(45)">
         <path d="M-3 -9A9.5 9.5 0 0 1 3 -9M9 -3A9.5 9.5 0 0 1 9 3M3 9A9.5 9.5 0 0 1 -3 9M-9 3A9.5 9.5 0 0 1 -9 -3" />
-      </>
+      </g>
     ),
   };
   return (
@@ -579,30 +579,6 @@ function StateKey() {
   );
 }
 
-function SlotKey() {
-  const rows: [RingRack, string][] = [
-    ['high', 'High slot: three arms'],
-    ['medium', 'Mid slot: slanted tick'],
-    ['low', 'Low slot: upright tick'],
-    ['rig', 'Rig slot: dashed circle'],
-  ];
-  return (
-    <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-text-dim">
-      {rows.map(([rack, label]) => (
-        <li key={rack} className="flex items-center gap-2">
-          <svg
-            viewBox="-16 -16 32 32"
-            className="h-7 w-7 rounded-xs border border-dashed border-line"
-          >
-            <Glyph rack={rack} x={0} y={0} />
-          </svg>
-          {label}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Board({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-page space-y-4 p-4">
@@ -634,7 +610,6 @@ export const Proposed: Story = {
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title="At rest">
           <ProposedRing />
-          <SlotKey />
         </Panel>
         <Panel title="Hover a fitted slot: info, power, stats card">
           <ProposedRing hover={['high', 0]} />
