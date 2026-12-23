@@ -3,9 +3,8 @@ import { loadPi, loadPiPlanetRadius } from '@/sde/loadSde';
 import { db } from '@/db';
 import type { TradeHub } from '@/market/hubs';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
-import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadAllColonyDetails, loadCharacterPlanets } from './data';
-import { loadPlanetName } from './names';
+import { loadPlanetNames } from './names';
 import { loadSystemFacts } from './systemFacts';
 import { loadCustomsCodeExpertise } from './customsSkill';
 import { loadAccountingLevel } from './salesTaxRate';
@@ -49,17 +48,13 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
   const colonies: CharacterPlanet[] = planets.cached?.data ?? [];
   const systemIds = [...new Set(colonies.map((colony) => colony.solar_system_id))];
 
-  const planetNames = new Map<number, string>();
-  const [detailResults, systems] = await Promise.all([
+  const [detailResults, systems, planetNames] = await Promise.all([
     loadAllColonyDetails(
       characterId,
       colonies.map((colony) => colony.planet_id)
     ),
     loadSystemFacts(systemIds),
-    mapWithConcurrencyLimit(colonies, ESI_FANOUT_CONCURRENCY, async (colony) => {
-      const name = await loadPlanetName(colony.planet_id).catch(() => null);
-      if (name) planetNames.set(colony.planet_id, name);
-    }),
+    loadPlanetNames(colonies.map((colony) => colony.planet_id)),
   ]);
 
   const details = new Map<number, CharacterPlanetDetail>();

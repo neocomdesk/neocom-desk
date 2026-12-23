@@ -27,6 +27,10 @@ vi.mock('@/features/character/systemSecurity', () => ({
   loadSystemNameAndSecurity: async () => ({ name: 'Tanoo', security: 0.9 }),
 }));
 
+vi.mock('./names', () => ({
+  loadPlanetNames: async (ids: number[]) => new Map(ids.map((id) => [id, `Planet of ${id}`])),
+}));
+
 const { AllCharactersProvider } = await import('./allCharactersSnapshot');
 const { usePiSnapshot } = await import('./usePiSnapshot');
 const { usePlanetRichness } = await import('./richnessOverride');
@@ -47,7 +51,6 @@ const read: AllColonies = {
     noColonies: [{ characterId: 9, name: 'Idle', fetchedAt: new Date(0) }],
   },
   rosterRefresh: { skills: new Map([[ALT, FULL]]), live: new Set([ALT]) },
-  planetNames: new Map([[gas().id, 'Tanoo V']]),
   activeCharacterName: 'Me',
 };
 
@@ -91,6 +94,7 @@ describe('AllCharactersProvider', () => {
     await waitFor(() => expect(result.current.snapshot?.colonies).toHaveLength(3));
     expect(result.current.snapshot?.crew?.slots).toEqual({ allowed: 18, max: 18, assumed: false });
     expect(result.current.snapshot?.systemNames.size).toBe(1);
+    expect(result.current.snapshot?.planetNames.get(gas().id)).toBe(`Planet of ${gas().id}`);
   });
 
   it('keeps the planets shown while a refresh runs, on one lineage', async () => {

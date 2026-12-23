@@ -1,3 +1,4 @@
+import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadStaticEntity, readCached, GLOBAL_CACHE_CHARACTER_ID } from '@/esi/cache';
 import { lookupPlanet } from '@/sde/celestials';
 import { lookupSolarSystem } from '@/sde/solarSystems';
@@ -31,6 +32,16 @@ export async function loadPlanetInfoRow(planetId: number): Promise<UniversePlane
 
 export async function loadPlanetName(planetId: number): Promise<string | null> {
   return (await loadPlanetInfoRow(planetId))?.name ?? null;
+}
+
+export async function loadPlanetNames(planetIds: readonly number[]): Promise<Map<number, string>> {
+  const unique = [...new Set(planetIds)];
+  const names = new Map<number, string>();
+  await mapWithConcurrencyLimit(unique, ESI_FANOUT_CONCURRENCY, async (planetId) => {
+    const name = await loadPlanetName(planetId).catch(() => null);
+    if (name) names.set(planetId, name);
+  });
+  return names;
 }
 
 export async function readCachedPlanetNames(

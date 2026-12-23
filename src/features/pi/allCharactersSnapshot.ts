@@ -2,7 +2,8 @@ import { createElement, useCallback, useMemo, useState, type ReactNode } from 'r
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { EMPTY_ROSTER, type Snapshot } from './colonies/coloniesSnapshot';
 import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
-import { mergeCharacters, type PlannerPilot } from './mergeCharacters';
+import { mergeCharacters, type PlaceFacts, type PlannerPilot } from './mergeCharacters';
+import { loadPlanetNames } from './names';
 import { loadPilotPiSkills, UNKNOWN_PI_SKILLS } from './pilotPiSkills';
 import type { PiRosterSnapshot, RosterRefresh } from './roster';
 import { loadSystemFacts } from './systemFacts';
@@ -10,10 +11,7 @@ import { markReRead } from './snapshotLineage';
 import { SharedPiSnapshot, usePiSnapshot } from './usePiSnapshot';
 import { PiAdviceInputsProvider } from './usePiAdviceInputs';
 
-export type AllColonies = Pick<
-  Snapshot,
-  'roster' | 'rosterRefresh' | 'planetNames' | 'activeCharacterName'
->;
+export type AllColonies = Pick<Snapshot, 'roster' | 'rosterRefresh' | 'activeCharacterName'>;
 
 export function otherPilots(
   roster: PiRosterSnapshot,
@@ -35,12 +33,24 @@ export function otherPilots(
   return [...pilots.values()].sort((a, b) => a.characterId - b.characterId);
 }
 
+const NO_PLACES = '[[],[]]';
+
 const NOTHING_READ: AllColonies = {
   roster: EMPTY_ROSTER,
   rosterRefresh: null,
-  planetNames: new Map(),
   activeCharacterName: null,
 };
+
+const uniqueIds = (ids: number[]) => [...new Set(ids)].sort((a, b) => a - b);
+
+async function loadPlaces(key: string): Promise<PlaceFacts> {
+  const [systemIds, planetIds] = JSON.parse(key) as [number[], number[]];
+  const [systems, planetNames] = await Promise.all([
+    loadSystemFacts(systemIds),
+    loadPlanetNames(planetIds),
+  ]);
+  return { ...systems, planetNames };
+}
 
 function useSettled(data: AllColonies | null, failed: boolean): AllColonies | null {
   const ready = data?.rosterRefresh || failed ? (data ?? NOTHING_READ) : null;
@@ -65,17 +75,16 @@ function useMergedSnapshot(
   const skills = useKeyedLoad(own ? String(characterId) : null, loadSkills).data;
 
   const others = useMemo(() => (all ? otherPilots(all.roster, all.rosterRefresh) : null), [all]);
-  const systemKey = useMemo(() => {
-    const ids = (others ?? []).flatMap(({ colonies }) =>
-      colonies.map(({ planet }) => planet.solar_system_id)
-    );
-    return [...new Set(ids)].sort((a, b) => a - b).join(',');
+  const placesKey = useMemo(() => {
+    if (!others) return null;
+    const planets = others.flatMap(({ colonies }) => colonies.map(({ planet }) => planet));
+    return JSON.stringify([
+      uniqueIds(planets.map((planet) => planet.solar_system_id)),
+      uniqueIds(planets.map((planet) => planet.planet_id)),
+    ]);
   }, [others]);
-  const loadPlaces = useCallback(
-    () => loadSystemFacts(systemKey === '' ? [] : systemKey.split(',').map(Number)),
-    [systemKey]
-  );
-  const places = useKeptLoad(useKeyedLoad(others ? `systems:${systemKey}` : null, loadPlaces)).data;
+  const load = useCallback(() => loadPlaces(placesKey ?? NO_PLACES), [placesKey]);
+  const places = useKeptLoad(useKeyedLoad(placesKey, load)).data;
 
   return useMemo(() => {
     if (!own || !all || !others || !skills || !places) return null;
@@ -88,10 +97,7 @@ function useMergedSnapshot(
         detail: own.details.get(planet.planet_id) ?? null,
       })),
     };
-    const merged = mergeCharacters(own, [active, ...others], {
-      ...places,
-      planetNames: all.planetNames,
-    });
+    const merged = mergeCharacters(own, [active, ...others], places);
     markReRead(merged, lineage);
     return merged;
   }, [own, all, others, skills, places, characterId, lineage]);
