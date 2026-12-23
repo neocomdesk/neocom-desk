@@ -65,6 +65,8 @@ import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { ItemActionsProvider } from '@/features/market/ItemActionsProvider';
+import { OpenInEveItemMenuItems } from '@/features/market/ItemContextMenu';
+import { MenuKindContext } from '@/components/ui/rowActionsContext';
 import { ALL_REGIONS } from '@/engine/market/locationMode';
 import type { MarketAppraiseState } from '@/lib/shortcuts';
 import { buttonClassName } from '@/components/ui/buttonClassName';
@@ -871,6 +873,9 @@ export function Market() {
                               {t('market.itemDetail.findInAssets')}
                             </DropdownMenuItem>
                           )}
+                          <MenuKindContext.Provider value="dropdown">
+                            <OpenInEveItemMenuItems typeId={selectedTypeId} />
+                          </MenuKindContext.Provider>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </span>
