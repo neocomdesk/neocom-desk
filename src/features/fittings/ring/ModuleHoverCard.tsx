@@ -14,7 +14,7 @@ export function ModuleHoverCard({
 }) {
   const { t } = useTranslation();
   return (
-    <div data-module-card className="w-64 space-y-1.5 text-left">
+    <div data-module-card className="w-full min-w-48 space-y-1.5 text-left">
       <div className="flex items-start justify-between gap-3">
         <span className="font-semibold text-text">{title}</span>
         {fKey && (

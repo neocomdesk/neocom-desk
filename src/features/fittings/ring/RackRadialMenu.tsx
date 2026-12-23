@@ -224,6 +224,12 @@ export function RackRadialMenu({
               </g>
             );
           })}
+          <circle
+            cx={MID}
+            cy={MID}
+            r={WEDGE_INNER_RADIUS - 2}
+            className="pointer-events-none fill-bg/90 stroke-line-bright"
+          />
           <text
             x={MID}
             y={MID + 4}
