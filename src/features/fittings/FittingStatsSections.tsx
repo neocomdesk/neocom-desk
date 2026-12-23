@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { Button } from '@/components/ui';
-import { useShipDataNeedsConnection } from './useDogmaEngineStatus';
+import { useDogmaEngineDownloadPct, useShipDataNeedsConnection } from './useDogmaEngineStatus';
 import type {
   Fitting,
   FittingCargoItem,
@@ -15,7 +15,6 @@ import { makeFigure } from './stats/statFigures';
 import { PanelSection, YourCharactersSection } from './stats/StatSection';
 import { useSectionBuilder } from './stats/useSectionBuilder';
 import type { Appraisal } from '@/engine/market/appraisal';
-import type { DogmaAssetProgress } from './dogmaFittingEngine';
 import { useDamageProfileName, type DamageProfiles } from './damageProfiles';
 import { StatNote, StatFields } from './StatFacts';
 import { SkillOverridesControl } from './SkillOverridesControl';
@@ -36,7 +35,6 @@ import { StatsScopePanel, StatsScopeTrigger } from './StatsScopePanels';
 
 interface FittingStatsSectionsProps {
   stats: FittingStats | null;
-  statsProgress: DogmaAssetProgress | null;
   statsError: boolean;
   statsErrorReason?: StatsErrorReason;
   skillsKnown?: boolean;
@@ -74,9 +72,20 @@ interface FittingStatsSectionsProps {
   onWhatToTrainShown?: () => void;
 }
 
+function ShipDataDownloadNote() {
+  const { t } = useTranslation();
+  const pct = useDogmaEngineDownloadPct();
+  return (
+    <StatNote>
+      {pct === null
+        ? t('fittings.stats.loadingIndeterminate')
+        : t('fittings.stats.loading', { pct })}
+    </StatNote>
+  );
+}
+
 export function FittingStatsSections({
   stats,
-  statsProgress,
   statsError,
   statsErrorReason = 'shipData',
   skillsKnown = true,
@@ -175,19 +184,10 @@ export function FittingStatsSections({
     </>
   );
 
-  const downloadPct =
-    statsProgress?.totalBytes && statsProgress.totalBytes > 0
-      ? Math.round((statsProgress.loadedBytes / statsProgress.totalBytes) * 100)
-      : null;
-
   const placeholder = statsError ? (
     <StatNote>{t('fittings.stats.unavailable')}</StatNote>
   ) : (
-    <StatNote>
-      {downloadPct === null
-        ? t('fittings.stats.loadingIndeterminate')
-        : t('fittings.stats.loading', { pct: downloadPct })}
-    </StatNote>
+    <ShipDataDownloadNote />
   );
 
   const figure = makeFigure(stats);

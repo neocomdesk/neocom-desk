@@ -7,12 +7,7 @@ import type {
   PilotProfile,
 } from '@/engine/fittings/types';
 import { pilotUnder, statsOptions, type StatsConditions } from './statsConditions';
-import {
-  computeFittingStats,
-  type DogmaAssetProgress,
-  type DogmaEngine,
-  type StatsOptions,
-} from './dogmaFittingEngine';
+import { computeFittingStats, type DogmaEngine, type StatsOptions } from './dogmaFittingEngine';
 import { NO_SKILL_OVERRIDES, withSkillLevel } from '@/engine/fittings/skillOverrides';
 import { allVSkillLevels } from '@/engine/fittings/pilotProfile';
 import { raisedSkillLevels } from '@/engine/fittings/moduleUpgrades';
@@ -65,10 +60,10 @@ export async function underBasis<T>(
 export function statsUnder(
   fitting: Fitting,
   basis: EvaluationBasis,
-  extra: { overheated?: boolean; onProgress?: (progress: DogmaAssetProgress) => void } = {}
+  extra: { overheated?: boolean } = {}
 ): Promise<FittingStats> {
   return underBasis(basis, (pilot, options) =>
-    computeFittingStats(fitting, pilot, extra.onProgress, basis.damageProfile, {
+    computeFittingStats(fitting, pilot, basis.damageProfile, {
       ...(extra.overheated === undefined ? {} : { overheated: extra.overheated }),
       ...options,
     })

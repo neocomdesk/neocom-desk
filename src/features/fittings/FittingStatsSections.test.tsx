@@ -11,7 +11,7 @@ import type { DamageProfiles } from './damageProfiles';
 import type { TargetProfiles } from './targetProfiles';
 import type { OverlayFitting } from './useOverlayFitting';
 import { FittingStatsSections } from './FittingStatsSections';
-import { setDogmaEngineStatus } from './dogmaEngineStatus';
+import { setDogmaEngineDownloadPct, setDogmaEngineStatus } from './dogmaEngineStatus';
 import { db } from '@/db';
 import { useStatsSectionsPreference } from './statsSectionsPreference';
 import { useOverheatAll, useSkillOverrides } from './statsConditions';
@@ -182,7 +182,6 @@ function renderSections(
   return render(
     <FittingStatsSections
       stats={fittingStats}
-      statsProgress={null}
       statsError={false}
       price={null}
       damageProfiles={profiles}
@@ -203,6 +202,26 @@ async function openPanel(name: 'Pilot' | 'Situation'): Promise<HTMLElement> {
   return screen.findByRole('dialog', { name });
 }
 
+describe('FittingStatsSections download progress', () => {
+  afterEach(() => act(() => setDogmaEngineDownloadPct(null)));
+
+  it('shows how much of the ship data has arrived while the stats wait for it', () => {
+    render(
+      <FittingStatsSections
+        stats={null}
+        statsError={false}
+        price={null}
+        damageProfiles={damageProfiles()}
+        targetProfiles={targetProfiles()}
+        typeName={typeName}
+      />
+    );
+    expect(screen.getAllByText('Downloading ship data…').length).toBeGreaterThan(0);
+    act(() => setDogmaEngineDownloadPct(42));
+    expect(screen.getAllByText('Downloading ship data… 42%').length).toBeGreaterThan(0);
+  });
+});
+
 describe('FittingStatsSections rule breaks', () => {
   it('lists each break above the sections with the stats caveat; nothing for a legal fit', () => {
     const line = 'Only 1 Damage Control can be fitted (2 are).';
@@ -220,7 +239,6 @@ describe('FittingStatsSections implants & skills group', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}
@@ -262,7 +280,6 @@ describe('FittingStatsSections offense weapon menu', () => {
           <FittingItemActionsProvider value={actions}>
             <FittingStatsSections
               stats={heatedStats()}
-              statsProgress={null}
               statsError={false}
               price={null}
               damageProfiles={damageProfiles()}
@@ -649,7 +666,6 @@ describe('FittingStatsSections — Applied DPS', () => {
     rerender(
       <FittingStatsSections
         stats={armed()}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}
@@ -812,7 +828,6 @@ describe('FittingStatsSections — a failed calculation', () => {
     render(
       <FittingStatsSections
         stats={null}
-        statsProgress={null}
         statsError
         statsErrorReason={reason}
         onRetry={onRetry}
@@ -861,7 +876,6 @@ describe('FittingStatsSections — pilot skills unknown', () => {
     return render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         skillsKnown={skillsKnown}
         price={null}
@@ -1299,7 +1313,6 @@ describe('FittingStatsSections price', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={price}
         damageProfiles={damageProfiles()}
@@ -1324,7 +1337,6 @@ describe('FittingStatsSections price', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={price}
         damageProfiles={damageProfiles()}
@@ -1355,7 +1367,6 @@ describe('FittingStatsSections price', () => {
       <MemoryRouter>
         <FittingStatsSections
           stats={stats()}
-          statsProgress={null}
           statsError={false}
           price={price}
           damageProfiles={damageProfiles()}
@@ -1402,7 +1413,6 @@ describe('FittingStatsSections — Abyssal', () => {
       <MemoryRouter>
         <FittingStatsSections
           stats={stats()}
-          statsProgress={null}
           statsError={false}
           price={null}
           damageProfiles={damageProfiles()}
@@ -1474,7 +1484,6 @@ describe('FittingStatsSections — column and side panels', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}
@@ -1497,7 +1506,6 @@ describe('FittingStatsSections — column and side panels', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}
@@ -1579,7 +1587,6 @@ describe('FittingStatsSections — column and side panels', () => {
     render(
       <FittingStatsSections
         stats={null}
-        statsProgress={null}
         statsError
         price={null}
         damageProfiles={damageProfiles()}
@@ -1606,7 +1613,6 @@ describe('FittingStatsSections — column and side panels', () => {
       <MemoryRouter>
         <FittingStatsSections
           stats={stats()}
-          statsProgress={null}
           statsError={false}
           price={null}
           damageProfiles={damageProfiles()}
@@ -1632,7 +1638,6 @@ describe('FittingStatsSections Fitting section over budget', () => {
       <MakeItFitContext.Provider value={open}>
         <FittingStatsSections
           stats={fittingStats}
-          statsProgress={null}
           statsError={false}
           price={null}
           damageProfiles={damageProfiles()}
@@ -1692,7 +1697,6 @@ describe('FittingStatsSections previewed change', () => {
     render(
       <FittingStatsSections
         stats={current}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}
@@ -1722,7 +1726,6 @@ describe('FittingStatsSections previewed change', () => {
     const { rerender } = render(
       <FittingStatsSections
         stats={current}
-        statsProgress={null}
         statsError={false}
         price={price}
         damageProfiles={damageProfiles()}
@@ -1735,7 +1738,6 @@ describe('FittingStatsSections previewed change', () => {
     rerender(
       <FittingStatsSections
         stats={current}
-        statsProgress={null}
         statsError={false}
         price={price}
         damageProfiles={damageProfiles()}
@@ -1772,7 +1774,6 @@ describe('FittingStatsSections with a Skill Plan applied', () => {
     render(
       <FittingStatsSections
         stats={stats()}
-        statsProgress={null}
         statsError={false}
         price={null}
         damageProfiles={damageProfiles()}

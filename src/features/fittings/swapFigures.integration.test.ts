@@ -51,7 +51,7 @@ async function stats(ship: string, rack: Rack, drones: string[] = []): Promise<F
     drones: drones.map((name) => ({ typeId: id(name), quantity: 3, state: 'active' })),
     cargo: [],
   } as unknown as Fitting;
-  return computeFittingStats(fitting, pilot, undefined, undefined, { overheated: false });
+  return computeFittingStats(fitting, pilot, undefined, { overheated: false });
 }
 
 function named(before: FittingStats, after: FittingStats) {

@@ -57,7 +57,7 @@ Everything around the feature pages: router and route table, the signed-in `Layo
 
 - `/` -> `Root` (`:229`): Character count unresolved or active-store not hydrated -> `BootScreen gate="root"`; 0 Characters -> `/login`; Characters but none active -> `/characters`; else `/overview`. Waits on the active-character store as well as the count, so a returning user is not bounced to `/characters`.
 - `/login`, `/callback`: eager, outside the shell (`docs/features/auth-login.md`).
-- Under `RequireCharacter` -> `SignedInShell` (lazy `Layout`, preloaded at boot by `signedInShellHint`/`bootShellPreload`) -> every entry of `ROUTE_ELEMENTS` (`:151`) wrapped in `ScopeGate`, and `TabRoute` when the page is tabbed (`PAGE_TABS`, ADR 0015).
+- Under `RequireCharacter` -> `SignedInShell` (lazy `Layout`, preloaded at boot by `signedInShellHint`/`bootShellPreload`, followed by the page the URL names once the frame has painted) -> every entry of `ROUTE_ELEMENTS` (`:151`) wrapped in `ScopeGate`, and `TabRoute` when the page is tabbed (`PAGE_TABS`, ADR 0015).
 - Outside the shell: `/share/fitting`, `/share/:shareId` (`:370`, no session needed), `/error` (`:372`), `*` -> `NotFound` (`:373`).
 - Mounted once beside the router: `ReloadPrompt`, `EntityInfoRoute`, `PublicInfoModal`, `SkillDetailModal`, `ItemInfoModal`, `InstallPrompt`; trackers `AuthFailureRedirect`, `AnalyticsPageViewTracker`, `DocumentTitleTracker`.
 - `ROUTE_ELEMENTS` is `satisfies Record<AppRoutePath, ...>`: a route without a scope declaration is a compile error; `routeScopes.test.ts` scans `App.tsx` so hand-written feature routes cannot slip through.

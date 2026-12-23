@@ -99,10 +99,16 @@ const UI_PRIMITIVE_MODULE = new RegExp(
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 
 const require = createRequire(import.meta.url);
+const DOGMA_WASM = '@eveshipfit/dogma-engine/esf_dogma_engine_bg.wasm';
+const DOGMA_SDE = '@eveshipfit/sde/dist/sde.dat';
+const dogmaAssetBytes = [DOGMA_WASM, DOGMA_SDE].reduce(
+  (sum, asset) => sum + statSync(require.resolve(asset)).size,
+  0
+);
 function copyDogmaEngineAssets() {
   const copies: ReadonlyArray<readonly [string, string]> = [
-    ['@eveshipfit/dogma-engine/esf_dogma_engine_bg.wasm', 'esf_dogma_engine_bg.wasm'],
-    ['@eveshipfit/sde/dist/sde.dat', 'sde.dat'],
+    [DOGMA_WASM, 'esf_dogma_engine_bg.wasm'],
+    [DOGMA_SDE, 'sde.dat'],
     ['@eveshipfit/sde/LICENSE.EVE', 'LICENSE.EVE'],
   ];
   return {
@@ -388,6 +394,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(version),
     __APP_RELEASE__: JSON.stringify(release),
     __DOGMA_PINS__: JSON.stringify(dogmaPins),
+    __DOGMA_ASSET_BYTES__: JSON.stringify(dogmaAssetBytes),
     __SDE_DATA_VERSIONS__: JSON.stringify(sdeDataVersions()),
   },
   worker: { format: 'es' },

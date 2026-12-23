@@ -146,20 +146,12 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
   const readyFitting = state.status === 'ready' ? state.fitting : null;
   const readyProfile = state.status === 'ready' ? state.profile : null;
 
-  const {
-    stats,
-    statsProgress,
-    statsError,
-    retry,
-    price,
-    damageProfiles,
-    compareWeather,
-    statsWeatherTypeId,
-  } = useFittingEvaluation({
-    fitting: readyFitting,
-    profile: readyProfile,
-    implantBasis: 'fitting',
-  });
+  const { stats, statsError, retry, price, damageProfiles, compareWeather, statsWeatherTypeId } =
+    useFittingEvaluation({
+      fitting: readyFitting,
+      profile: readyProfile,
+      implantBasis: 'fitting',
+    });
   const hardpoints = useFittingHardpoints(readyFitting);
 
   const typesLoad = useKeyedLoad(readyFitting === null ? null : 'types', loadTypes);
@@ -311,7 +303,6 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
                 }}
                 statsWeatherTypeId={statsWeatherTypeId}
                 stats={stats}
-                statsProgress={statsProgress}
                 statsError={statsError}
                 onRetry={retry}
                 price={price}

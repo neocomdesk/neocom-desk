@@ -96,7 +96,7 @@ export async function runEvaluation(
   }
   return {
     id,
-    stats: await computeFittingStats(fitting, pilot, undefined, damageProfile, options),
+    stats: await computeFittingStats(fitting, pilot, damageProfile, options),
   };
 }
 

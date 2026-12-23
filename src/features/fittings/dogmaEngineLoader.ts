@@ -2,9 +2,12 @@ import {
   CACHE_NAME,
   CACHE_PREFIX,
   ENGINE_ASSET_URLS,
+  SDE_URL,
+  WASM_URL,
   cachedEngineAsset,
   isEngineAsset,
 } from './dogmaEngineAssets';
+import { dogmaEngineStatus, setDogmaEngineDownloadPct } from './dogmaEngineStatus';
 import { createIdleGuard, drainBodyWithGuard, readBodyWithGuard } from '@/lib/idleTimeout';
 
 export async function deleteStaleAssetCaches(): Promise<void> {
@@ -18,42 +21,80 @@ export async function deleteStaleAssetCaches(): Promise<void> {
   } catch {}
 }
 
-export interface DogmaAssetProgress {
-  loadedBytes: number;
-  totalBytes: number | null;
-}
-
-export async function fetchWithProgress(
+async function fetchWithProgress(
   url: string,
-  onProgress: (loadedBytes: number, totalBytes: number | null) => void
+  onProgress: (loadedBytes: number) => void
 ): Promise<ArrayBuffer> {
   const cache = await caches.open(CACHE_NAME);
   const cached = await cache.match(url);
-  const usable = cached && isEngineAsset(cached) ? cached : undefined;
+  if (cached && isEngineAsset(cached)) {
+    const bytes = await cached.arrayBuffer();
+    onProgress(bytes.byteLength);
+    return bytes;
+  }
 
   const guard = createIdleGuard();
   try {
-    if (!usable) guard.arm();
-    const response = usable ?? (await fetch(url, { signal: guard.signal }));
+    guard.arm();
+    const response = await fetch(url, { signal: guard.signal });
     if (!isEngineAsset(response)) {
       throw new Error(
         `${url}: not the engine asset (${response.status}, ${response.headers.get('content-type') ?? 'no type'})`
       );
     }
-    const stored = usable ? undefined : cache.put(url, response.clone());
-    stored?.catch(() => undefined);
+    const stored = cache.put(url, response.clone());
+    stored.catch(() => undefined);
 
-    const totalHeader = response.headers.get('content-length');
-    const totalBytes = totalHeader ? Number(totalHeader) : null;
-    const bytes = await readBodyWithGuard(response, guard, (loaded) =>
-      onProgress(loaded, totalBytes)
-    );
+    const bytes = await readBodyWithGuard(response, guard, onProgress);
     await stored;
-    if (!response.body) onProgress(bytes.byteLength, totalBytes ?? bytes.byteLength);
     return bytes.buffer as ArrayBuffer;
   } finally {
     guard.clear();
   }
+}
+
+export interface DogmaEngineBytes {
+  wasm: ArrayBuffer;
+  sde: ArrayBuffer;
+}
+
+let downloading: Promise<DogmaEngineBytes> | null = null;
+
+function downloadDogmaEngine(): Promise<DogmaEngineBytes> {
+  downloading ??= fetchEngineBytes().catch((error: unknown) => {
+    downloading = null;
+    throw error;
+  });
+  return downloading;
+}
+
+export async function prefetchDogmaEngine(): Promise<void> {
+  if (dogmaEngineStatus() === 'idle') await downloadDogmaEngine();
+}
+
+export async function takeDogmaEngineBytes(): Promise<DogmaEngineBytes> {
+  const bytes = await downloadDogmaEngine();
+  downloading = null;
+  return bytes;
+}
+
+async function fetchEngineBytes(): Promise<DogmaEngineBytes> {
+  await warming;
+  let wasmLoaded = 0;
+  let sdeLoaded = 0;
+  const report = () =>
+    setDogmaEngineDownloadPct(Math.round(((wasmLoaded + sdeLoaded) / __DOGMA_ASSET_BYTES__) * 100));
+  const [wasm, sde] = await Promise.all([
+    fetchWithProgress(WASM_URL, (loaded) => {
+      wasmLoaded = loaded;
+      report();
+    }),
+    fetchWithProgress(SDE_URL, (loaded) => {
+      sdeLoaded = loaded;
+      report();
+    }),
+  ]);
+  return { wasm, sde };
 }
 
 export function warmDogmaEngineAssets(): Promise<void> {
@@ -67,6 +108,7 @@ let warming: Promise<void> | null = null;
 
 async function fillEngineAssetCache(): Promise<void> {
   try {
+    await downloading?.catch(() => {});
     const cache = await caches.open(CACHE_NAME);
     for (const url of ENGINE_ASSET_URLS) {
       if (await cachedEngineAsset(cache, url)) continue;

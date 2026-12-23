@@ -80,7 +80,7 @@ async function loadWorld() {
   const listed = new Set(marketTypes.map((entry) => entry.typeId));
   const index = buildVariationIndex(variations.types, variations.metaGroups);
   const stats = (fitting: Fitting): Promise<FittingStats> =>
-    computeFittingStats(fitting, pilot, undefined, undefined, { overheated: false });
+    computeFittingStats(fitting, pilot, undefined, { overheated: false });
   const search = async (
     fitting: Fitting,
     job?: { job: ImproveJob; space?: ExploreSpace; noPropulsion?: boolean },
