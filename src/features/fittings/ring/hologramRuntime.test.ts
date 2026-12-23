@@ -12,7 +12,7 @@ describe('loadHologram', () => {
     expect(createHologram).toHaveBeenCalledTimes(1);
     expect(createHologram).toHaveBeenCalledWith({
       baseUrl: HOLOGRAM_SKINS_URL,
-      backdropUrl: '/hologram/',
+      backdropUrl: '/hologram/v2/',
     });
   });
 });
