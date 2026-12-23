@@ -1913,6 +1913,65 @@ describe('ActiveJobsPanel: phone preview', () => {
     expect(rowKeys()).toHaveLength(8);
   });
 
+  describe('History', () => {
+    const delivered = (id: number) => ({ ...jobAt(-id), job_id: id, status: 'delivered' });
+
+    async function renderHistory(query = '') {
+      stubViewport(PHONE_QUERY);
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(NOW);
+      const jobs = Array.from({ length: 8 }, (_, index) => delivered(index + 1));
+      server.use(http.get(jobsUrl(), () => HttpResponse.json(jobs)));
+      render(
+        <MemoryRouter initialEntries={[`/industry?jobs.view=history${query}`]}>
+          <FakeItemActions>
+            <ActiveJobsPanel characterId={CHAR_ID} />
+          </FakeItemActions>
+        </MemoryRouter>
+      );
+      return screen.findByRole('button', { name: 'Show all 8 jobs' });
+    }
+
+    it('shows the first five until Show all, even after the caret', async () => {
+      await renderHistory();
+      expect(rowKeys()).toEqual(['1', '2', '3', '4', '5']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hide job list' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Show job list' }));
+      expect(rowKeys()).toHaveLength(5);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show all 8 jobs' }));
+      expect(rowKeys()).toHaveLength(8);
+      expect(document.querySelectorAll('tbody tr')[5]).toHaveFocus();
+    });
+
+    it('re-sorts all of History before taking the first five', async () => {
+      await renderHistory();
+      fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+        target: { value: 'delivered:asc' },
+      });
+      expect(rowKeys()).toEqual(['8', '7', '6', '5', '4']);
+    });
+
+    it('also shows a highlighted job from beyond the first five', async () => {
+      await renderHistory('&highlight=7');
+      expect(rowKeys()).toEqual(['1', '2', '3', '4', '5', '7']);
+    });
+
+    it('dismisses and restores every job, not only the five shown', async () => {
+      await renderHistory();
+      fireEvent.click(await screen.findByRole('button', { name: 'Dismiss all (8)' }));
+
+      const undo = await screen.findByRole('button', { name: 'Undo' });
+      expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toHaveLength(8);
+
+      fireEvent.click(undo);
+      expect(await screen.findByRole('button', { name: 'Dismiss all (8)' })).toBeInTheDocument();
+      expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toEqual([]);
+      expect(rowKeys()).toHaveLength(5);
+    });
+  });
+
   it('stays folded where the page asks for it, and one tap opens it', async () => {
     renderPhone(8, { opensOnPhone: false });
 

@@ -1,7 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { HintText } from '@/components/ui/HintText';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantMissingLink } from '@/app/GrantMissingLink';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +30,8 @@ import {
   Toast,
   CachedNotice,
   plainTextActionClassName,
+  type DataTableColumn,
+  type DataTableSort,
 } from '@/components/ui';
 import { sortRows } from '@/components/ui/dataTableSort';
 import * as Icon from '@/components/ui/icons';
@@ -105,6 +107,7 @@ const JOB_FILTER_PARAMS = {
   'jobs.view': enumParam(['active', 'history'] as const, 'active'),
 };
 const PHONE_PREVIEW_ROWS = 5;
+const HISTORY_DEFAULT_SORT: DataTableSort = { columnId: 'delivered', direction: 'desc' };
 const JOBS_DEFAULT_SORT = { columnId: 'endsIn', direction: 'asc' } as const;
 
 function JobFilterMenu<T extends string | number>({
@@ -136,6 +139,56 @@ function JobFilterMenu<T extends string | number>({
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function phonePreviewRows(
+  rows: readonly JobRow[],
+  columns: readonly DataTableColumn<JobRow>[],
+  sort: DataTableSort,
+  highlightedJobId: number | null
+): JobRow[] {
+  const sortColumn = columns.find((column) => column.id === sort.columnId);
+  const sorted = sortColumn ? sortRows(rows, sortColumn, sort.direction) : rows;
+  return sorted.filter(
+    (job, index) => index < PHONE_PREVIEW_ROWS || job.job_id === highlightedJobId
+  );
+}
+
+function PreviewedJobs({
+  shown,
+  total,
+  onShowAll,
+  children,
+}: {
+  shown: number;
+  total: number;
+  onShowAll: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusAfterCommit = useFocusAfterCommit();
+  return (
+    <div ref={listRef} className="space-y-2">
+      <TableScroll>{children}</TableScroll>
+      {shown < total && (
+        <Button
+          size="sm"
+          className="w-full"
+          onClick={() => {
+            onShowAll();
+            focusAfterCommit(() =>
+              listRef.current
+                ?.querySelectorAll<HTMLElement>('tr[data-row-key]')
+                .item(PHONE_PREVIEW_ROWS)
+            );
+          }}
+        >
+          {t('industry.jobsShowAll', { count: total })}
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -192,6 +245,8 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
   const isPhone = useIsPhone();
   const [expanded, setExpanded] = useState<boolean | null>(null);
   const [showAllJobs, setShowAllJobs] = useState(false);
+  const [showAllHistory, setShowAllHistory] = useState(false);
+  const [historySort, setHistorySort] = useState(HISTORY_DEFAULT_SORT);
   const highlightedJobId = useHighlightParam();
   const { data, loading, refreshCount, refresh } = useRouteSnapshot(
     loadActiveJobsSnapshot,
@@ -555,15 +610,25 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
   );
 
   const { columnId: sortColumnId, direction: sortDirection } = sortProps.sort;
-  const listedJobs = useMemo(() => {
-    if (!isPhone || showAllJobs) return filteredJobs;
-    const sortColumn = columns.find((column) => column.id === sortColumnId);
-    const sorted = sortColumn ? sortRows(filteredJobs, sortColumn, sortDirection) : filteredJobs;
-    return sorted.filter(
-      (job, index) => index < PHONE_PREVIEW_ROWS || job.job_id === highlightedJobId
-    );
-  }, [isPhone, showAllJobs, filteredJobs, columns, sortColumnId, sortDirection, highlightedJobId]);
-  const jobListRef = useRef<HTMLDivElement>(null);
+  const listedJobs = useMemo(
+    () =>
+      isPhone && !showAllJobs
+        ? phonePreviewRows(
+            filteredJobs,
+            columns,
+            { columnId: sortColumnId, direction: sortDirection },
+            highlightedJobId
+          )
+        : filteredJobs,
+    [isPhone, showAllJobs, filteredJobs, columns, sortColumnId, sortDirection, highlightedJobId]
+  );
+  const listedHistory = useMemo(
+    () =>
+      isPhone && !showAllHistory
+        ? phonePreviewRows(historyRows, historyColumnDefs, historySort, highlightedJobId)
+        : historyRows,
+    [isPhone, showAllHistory, historyRows, historyColumnDefs, historySort, highlightedJobId]
+  );
 
   const jobsCsv = useMemo(() => jobsCsvColumns(t, nameForBlueprint), [t, nameForBlueprint]);
   const jobsExport = useTableExport({
@@ -580,6 +645,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
     surface: 'industry-job-history',
     rows: historyRows,
     columns: historyCsv,
+    source: 'sorted-rows',
   });
 
   const jobSlotSummaryElement = (
@@ -621,7 +687,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
 
   function toggleList() {
     setExpanded(!listExpanded);
-    setShowAllJobs(true);
+    if (!historyView) setShowAllJobs(true);
   }
 
   function changeView(view: 'active' | 'history') {
@@ -780,15 +846,21 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
               className="py-4"
             />
           ) : (
-            <TableScroll>
+            <PreviewedJobs
+              shown={listedHistory.length}
+              total={historyRows.length}
+              onShowAll={() => setShowAllHistory(true)}
+            >
               <DataTable
                 columns={historyColumnDefs}
                 {...historyExport.tableProps}
-                rows={historyRows}
+                rows={listedHistory}
                 rowKey={(job) => job.job_id}
                 virtualize="auto"
                 label={t('industry.historyTableLabel')}
-                defaultSort={{ columnId: 'delivered', direction: 'desc' }}
+                sort={historySort}
+                onSortChange={setHistorySort}
+                highlightRowKey={highlightedJobId}
                 density="compact"
                 mobileSort
                 rowClassName={(job) =>
@@ -799,7 +871,7 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
                     : undefined
                 }
               />
-            </TableScroll>
+            </PreviewedJobs>
           )}
         </div>
       ) : listLoading ? (
@@ -890,41 +962,27 @@ export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobs
               }
             />
           ) : (
-            <div ref={jobListRef} className="space-y-2">
-              <TableScroll>
-                <DataTable
-                  {...jobsExport.tableProps}
-                  columns={columns}
-                  rows={listedJobs}
-                  rowKey={(job) => job.job_id}
-                  highlightRowKey={highlightedJobId}
-                  label={t('industry.jobsTitle')}
-                  {...sortProps}
-                  density="compact"
-                  stackLayout="dense"
-                  mobileSort
-                  rowClassName={(job) =>
-                    toneClass(jobTone(job), { warning: 'bg-warning/10', success: 'bg-success/10' })
-                  }
-                />
-              </TableScroll>
-              {listedJobs.length < filteredJobs.length && (
-                <Button
-                  size="sm"
-                  className="w-full"
-                  onClick={() => {
-                    setShowAllJobs(true);
-                    focusAfterCommit(() =>
-                      jobListRef.current
-                        ?.querySelectorAll<HTMLElement>('tbody tr')
-                        .item(PHONE_PREVIEW_ROWS)
-                    );
-                  }}
-                >
-                  {t('industry.jobsShowAll', { count: filteredJobs.length })}
-                </Button>
-              )}
-            </div>
+            <PreviewedJobs
+              shown={listedJobs.length}
+              total={filteredJobs.length}
+              onShowAll={() => setShowAllJobs(true)}
+            >
+              <DataTable
+                {...jobsExport.tableProps}
+                columns={columns}
+                rows={listedJobs}
+                rowKey={(job) => job.job_id}
+                highlightRowKey={highlightedJobId}
+                label={t('industry.jobsTitle')}
+                {...sortProps}
+                density="compact"
+                stackLayout="dense"
+                mobileSort
+                rowClassName={(job) =>
+                  toneClass(jobTone(job), { warning: 'bg-warning/10', success: 'bg-success/10' })
+                }
+              />
+            </PreviewedJobs>
           )}
         </div>
       )}

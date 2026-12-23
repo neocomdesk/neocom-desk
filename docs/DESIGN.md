@@ -1787,7 +1787,7 @@ Rows:
 
 A list that pages shows its newest ten rows, then a full-width ghost `Button size="sm"` in the foot of its panel: "Load older {noun} ({n} more)". Each press adds ten more. Once everything is on screen after the reader asked for more, the foot becomes one quiet end line ("That is every {noun} there is.") and the button is gone; a list that fits its first page has neither. It is a button, not a link: it changes this page, it goes nowhere. Mail's "Load more" is the older precedent. The Corp Tax Book's `BookSection` is the shared shape.
 
-A list that opens by itself above the page's own content (Industry's Jobs on a phone) shows its first five rows and one full-width ghost "Show all N jobs". One press shows the rest. Five rows or fewer have no button, and a row a deep link names is always shown.
+A list that opens by itself above the page's own content (Industry's Jobs on a phone, Active and History) shows its first five rows and one full-width ghost "Show all N jobs". One press shows the rest. Five rows or fewer have no button, and a row a deep link names is always shown.
 
 ### Transient messages
 
