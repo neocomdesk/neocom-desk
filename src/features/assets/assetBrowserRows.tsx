@@ -1,6 +1,7 @@
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { type ReactElement, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { RENAME_PLACE_STATE } from './renamePlaceState';
 import { NicknamedName } from '@/features/assets/PlaceName';
@@ -94,13 +95,36 @@ export function JumpsAwayText({
 
 interface CharacterBadgeProps {
   characterName: string;
+  inline?: boolean;
 }
 
-export function CharacterBadge({ characterName }: CharacterBadgeProps) {
+export function CharacterBadge({ characterName, inline = false }: CharacterBadgeProps) {
   return (
-    <span className="ml-1.5 shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem] text-text-dim">
+    <span
+      className={cx(
+        'shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem] text-text-dim',
+        !inline && 'ml-1.5'
+      )}
+    >
       {characterName}
     </span>
+  );
+}
+
+function OwnersBadge({ names, t }: { names: readonly string[]; t: Translate }) {
+  const { i18n } = useTranslation();
+  if (names.length === 1) return <CharacterBadge inline characterName={names[0]} />;
+  const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(names);
+  return (
+    <Tooltip content={list}>
+      <span className="pointer-events-auto relative z-10 inline-flex">
+        <CharacterBadge
+          inline
+          characterName={t('stockTargets.holders.characters', { count: names.length })}
+        />
+        <span className="sr-only">{list}</span>
+      </span>
+    </Tooltip>
   );
 }
 
@@ -146,6 +170,7 @@ interface LocationRowProps {
   jumpsAway: JumpsAwayResult | undefined;
   itemCount: number;
   estimatedValue: number;
+  ownerNames?: readonly string[];
   pinState: PinState;
   onTogglePin: () => void;
   onLinkPlanet?: () => void;
@@ -167,6 +192,7 @@ export function LocationRow({
   jumpsAway,
   itemCount,
   estimatedValue,
+  ownerNames = [],
   pinState,
   onTogglePin,
   onLinkPlanet,
@@ -246,6 +272,7 @@ export function LocationRow({
             >
               <IskAmount value={estimatedValue} decimals={0} />
             </span>
+            {ownerNames.length > 0 && <OwnersBadge names={ownerNames} t={t} />}
           </span>
         </span>
         {pinned && !unresolvedParent && showPin && (

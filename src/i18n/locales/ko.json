@@ -55,7 +55,7 @@
       "employment": "로그인하면 지금까지 몸담은 코퍼레이션과 재적 기간을 볼 수 있어요.",
       "alerts": "로그인하면 스킬 대기열 종료 임박, 훈련 중단, 새 메일 알림을 받을 수 있어요.",
       "communities": "로그인하면 함께 플레이하는 사람들과 블루프린트, 피팅, 스킬 계획을 공유할 수 있어요.",
-      "fleets": "로그인하면 플릿 작전을 진행하고, 플릿 보스로서 참여자를 기록하고, 보상을 분배할 수 있어요.",
+      "fleets": "로그인하면 함대 작전을 진행하고, 함대 보스로서 참여자를 기록하고, 보상을 분배할 수 있어요.",
       "srp": "코퍼레이션이 여기서 SRP를 운영한다면, 로그인해 함선 손실을 청구하고 진행 상황을 확인하세요.",
       "corporation": "로그인하면 게임 내 역할이 허용하는 범위에서 플레이어 코퍼레이션의 멤버, 지갑, 자산, 구조물을 볼 수 있어요.",
       "vetting": "로그인하면 임원이 요청한 검토를 확인하고 그에 필요한 캐릭터를 공유할 수 있어요."
@@ -4392,6 +4392,8 @@
     "historyUndo": "실행 취소",
     "historyDismissed": "숨김",
     "historyDismissedToast": "숨겼어요. 더 이상 미기록으로 세지 않아요.",
+    "historyDismissAll": "모두 숨기기 ({{count}})",
+    "historyDismissedAllToast_other": "작업 {{count}}건을 숨겼어요. 더 이상 미기록으로 세지 않아요.",
     "historyDismissFailed": "저장하지 못했어요. 다시 시도하세요.",
     "jobsUnloggedPhrase": "전달 {{count}}건, 미기록",
     "historyLogged": "기록됨",
@@ -4406,6 +4408,7 @@
     "jobSlotBreakdown": "{{category}} {{used}}/{{max}}",
     "jobSlotBreakdownUnknown": "{{category}} —",
     "jobsShowList": "작업 목록 표시",
+    "jobsShowAll_other": "작업 {{count}}건 모두 표시",
     "jobsHideList": "작업 목록 숨기기",
     "setup": "설정",
     "setupEdit": "설정 편집",
@@ -8318,6 +8321,8 @@
       "emptyHint": "앱을 연 날마다 순자산을 기록해요. 지갑 기록은 저널에서 가져와요.",
       "firstDays": "{{date}}부터 기록을 시작했어요. 그 이전 날짜는 첫날 기준으로 추정해요. 날짜가 기록될수록 차트가 채워져요.",
       "gapNote": "줄무늬 부분: 앱을 열지 않은 날이라 추정한 값이에요. ISK 잔액은 여전히 실제 수치예요.",
+      "largestDrawn": "{{total}}명 중 상위 {{drawn}}명만 그려요.",
+      "countsAll": "순자산에는 {{total}}명 모두 포함돼요.",
       "walletCrumb": "지갑",
       "layers": {
         "isk": "ISK",
@@ -8508,6 +8513,10 @@
       "period": "기간",
       "periodDays_other": "{{count}}일",
       "clickHint": "날짜를 클릭하면 저널에서 열려요",
+      "clickHintWeek": "주를 클릭하면 저널에서 열려요",
+      "weekBars": "막대 하나가 1주예요",
+      "week": "주 (EVE 시간)",
+      "weeklyChartLabel": "주별 ISK 수입 및 지출",
       "earned": "수입",
       "spent": "지출",
       "net": "순수익",
@@ -10142,13 +10151,14 @@
       "ships": "함선",
       "move": "이동"
     },
+    "loadingOthers": "다른 캐릭터를 불러오는 중…",
     "skippedAllHint": "아직 자산을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.",
     "movePlan": {
       "title": "이동 계획",
       "loading": "자산을 읽는 중…",
       "failed": "자산을 읽지 못했어요.",
       "planFailed": "계획을 세우지 못했어요. 다시 시도해 주세요.",
-      "noItems": "옮길 낱개 물품이나 함선이 없어요.",
+      "noItemsHint": "정거장이나 구조물에 있는 내 낱개 물품과 함선이 여기에 표시되고, 옮길 계획을 세울 수 있어요. 컨테이너 안의 물품은 제외돼요.",
       "corpNoItems": "코퍼레이션 사무실 격납고에 옮길 낱개 물품이 없어요. 배송 중인 물품, 압수된 물품, 컨테이너 안의 물품은 제외돼요.",
       "whatToMove": "옮길 대상",
       "selectAllAt": "{{character}}의 {{place}} 전체 선택",
@@ -10358,6 +10368,7 @@
       "hint": "나만 볼 수 있고, 자산 페이지에서만 보여요. 비워 두면 실제 이름이 표시돼요."
     },
     "fetchTruncatedNotice": "자산 {{shown}}개만 불러왔어요. 이 캐릭터는 더 많이 가지고 있어요.",
+    "fetchTruncatedOthers": "{{names}}의 자산 일부를 불러오지 못해 합계가 실제보다 적어요.",
     "fetchTruncatedRetry": "다시 시도",
     "unknownValue": "-",
     "noEstimate": "추정 불가",
@@ -10494,7 +10505,7 @@
         "open_location": "위치 열기",
         "open_station": "정거장 열기"
       },
-      "resultCount_other": "일치 {{count}}건",
+      "resultCount_other": "일치 {{count, number}}건",
       "clear": "검색 지우기"
     },
     "allItemsToggle": "모든 아이템",
@@ -10507,6 +10518,8 @@
       "loading": "함선을 불러오는 중…",
       "error": "내 함선을 읽지 못했어요.",
       "emptyTitle": "함선을 찾지 못함",
+      "noneTitle": "함선 없음",
+      "noneHint": "정거장이나 구조물에 있는 내 함선이 점프 거리와 함께 여기에 표시돼요.",
       "showAllCharacters": "모든 캐릭터 보기",
       "packaged": "포장됨",
       "csvClass": "분류",
@@ -13599,7 +13612,8 @@
     "filterGood": "좋음",
     "filterNeutral": "중립",
     "filterBad": "나쁨",
-    "searchPlaceholder": "이름",
+    "searchPlaceholder": "이름으로 검색…",
+    "searchLabel": "이름으로 검색",
     "typeFilterLabel": "유형",
     "standingFilterLabel": "평판",
     "affiliation": "코퍼레이션 / 얼라이언스",
@@ -22589,8 +22603,8 @@
       "link": "킬메일 링크",
       "linkNote": "{{days}}일 이내에 본인이 잃은 함선의 zKillboard 또는 ESI 킬메일 링크예요.",
       "linkPlaceholder": "https://zkillboard.com/kill/…",
-      "fleet": "플릿 또는 FC",
-      "fleetOptional": "플릿 또는 FC (선택)",
+      "fleet": "함대 또는 FC",
+      "fleetOptional": "함대 또는 FC (선택)",
       "fleetNoteRequired": "코퍼레이션에서 모든 청구에 이 항목을 요구해요.",
       "fleetPlaceholder": "예: Kestrel Vane",
       "submit": "청구하기",
@@ -22679,7 +22693,7 @@
       "outsideWindow": "그 손실은 코퍼레이션의 청구 기간보다 오래됐어요.",
       "alreadyClaimed": "그 킬메일에는 이미 청구가 있어요.",
       "notCovered": "코퍼레이션에서 해당 선체를 보상하지 않아요.",
-      "fleetOrFcRequired": "코퍼레이션에서 플릿 또는 FC를 요구해요.",
+      "fleetOrFcRequired": "코퍼레이션에서 함대 또는 FC를 요구해요.",
       "noteRequired": "임원에게 남길 메모를 추가하세요.",
       "hashUnavailable": "그 킬메일을 찾지 못했어요. ESI 링크를 붙여넣거나 잠시 후 다시 시도하세요.",
       "killmailNotFound": "그 킬메일을 찾을 수 없어요.",
@@ -22835,7 +22849,7 @@
       "infoContent": "1회당 절약되는 재료의 비율이에요.",
       "showInfo": "정보 보기",
       "addPreviewName": "Damage Control II",
-      "editableValue": "플릿 이름",
+      "editableValue": "함대 이름",
       "edited": "편집됨",
       "editMail": "메일 편집",
       "standardMail": "기본 메일 사용",
@@ -22928,7 +22942,7 @@
         "pilot": "파일럿",
         "hull": "선체",
         "lost": "손실",
-        "fleetOrFc": "플릿 또는 FC",
+        "fleetOrFc": "함대 또는 FC",
         "amount": "금액",
         "approved": "승인",
         "state": "상태",
@@ -23013,7 +23027,7 @@
         "killmailLink": "zKillboard의 {{id}}",
         "lost": "손실",
         "filed": "청구일",
-        "fleetOrFc": "플릿 또는 FC",
+        "fleetOrFc": "함대 또는 FC",
         "note": "메모",
         "amount": "금액",
         "computed": "계산값 {{isk}} ISK. {{name}}이(가) 변경: {{reason}}",
@@ -23160,10 +23174,10 @@
         "saving": "현재 규칙은 모든 함선을 보상하는 것보다 한 달에 {{isk}} ISK 더 적게 들어요.",
         "officerNote": "손실 {{count}}건이 더 임원의 결정을 기다리고 있으며 합계에 포함되지 않아요.",
         "ofTotal": "{{covered}}/{{total}}",
-        "fleetNote": "플릿 또는 FC 필수 여부는 미리 볼 수 없어요. 킬메일에는 파일럿이 어느 플릿에 있었는지 나오지 않아요."
+        "fleetNote": "함대 또는 FC 필수 여부는 미리 볼 수 없어요. 킬메일에는 파일럿이 어느 함대에 있었는지 나오지 않아요."
       },
       "windowInvalid": "1~365일 사이로 입력하세요.",
-      "fleetLabel": "플릿 또는 FC",
+      "fleetLabel": "함대 또는 FC",
       "fleetValue": "모든 청구에 필수",
       "unsaved": "저장되지 않은 변경 사항",
       "saved": "저장됨",
@@ -23291,7 +23305,7 @@
         "extraRigs": "추가된 리그",
         "line": "{{count}}× {{name}}"
       },
-      "pilotNote": "그래도 청구할 수 있어요. 임원이 결정하며, 플릿 또는 FC 아래에 메모를 남기면 도움이 돼요.",
+      "pilotNote": "그래도 청구할 수 있어요. 임원이 결정하며, 함대 또는 FC 아래에 메모를 남기면 도움이 돼요.",
       "queueFlag": "독트린 외",
       "detailLabel": "독트린"
     },
@@ -23327,8 +23341,8 @@
         "basis": "가격 산정 기준",
         "computedAmount": "계산된 금액 (ISK)",
         "suggested": "제안 (ISK)",
-        "fleetOp": "플릿 작전",
-        "fleetOrFc": "플릿 또는 FC",
+        "fleetOp": "함대 작전",
+        "fleetOrFc": "함대 또는 FC",
         "note": "메모",
         "refiled": "재청구 횟수",
         "doctrineCheck": "독트린 확인",
@@ -23385,7 +23399,7 @@
         "killmailPct": "킬메일 가치 (%)",
         "appraisalPct": "Jita 감정 (%)",
         "windowDays": "청구 기간 (일)",
-        "requireFleetOrFc": "플릿 또는 FC 필수",
+        "requireFleetOrFc": "함대 또는 FC 필수",
         "ownerId": "소유자 ID",
         "createdById": "켠 사람 ID",
         "createdAt": "켠 시각",
@@ -24373,7 +24387,7 @@
       },
       "moons": {
         "name": "위성 채굴",
-        "summary": "위성 팝 알림부터 스캔, 플릿의 수확물, 판매, 코퍼레이션 세금 납부까지."
+        "summary": "위성 팝 알림부터 스캔, 함대의 수확물, 판매, 코퍼레이션 세금 납부까지."
       },
       "undock": {
         "name": "함선 피팅하고 언도킹",
@@ -24397,7 +24411,7 @@
       },
       "communities": {
         "name": "친구와 함께 플레이",
-        "summary": "그룹과 피팅, 계획, 블루프린트를 공유하고, 바이백에 판매하고, 플릿의 전리품을 나눠요."
+        "summary": "그룹과 피팅, 계획, 블루프린트를 공유하고, 바이백에 판매하고, 함대의 전리품을 나눠요."
       },
       "traderRun": {
         "name": "상인의 하루",
@@ -24497,7 +24511,7 @@
       },
       "srpClaim": {
         "name": "함선 보상 청구하기",
-        "summary": "코퍼레이션 플릿에서 함선을 잃었나요? 청구하고, 피팅이 독트린 피팅과 일치하는지 확인하고, 내 청구에서 진행 상황을 따라가요."
+        "summary": "코퍼레이션 함대에서 함선을 잃었나요? 청구하고, 피팅이 독트린 피팅과 일치하는지 확인하고, 내 청구에서 진행 상황을 따라가요."
       },
       "corpTaxBook": {
         "name": "코퍼레이션 위성 채굴자에게 청구",
@@ -24688,9 +24702,9 @@
       "useSet": "이 작전에 사용"
     },
     "op": {
-      "title": "플릿 작전",
-      "back": "‹ 플릿",
-      "missing": "플릿 작전을 찾을 수 없어요",
+      "title": "함대 작전",
+      "back": "‹ 함대",
+      "missing": "함대 작전을 찾을 수 없어요",
       "missingHint": "삭제되었거나 다른 기기에 있을 수 있어요.",
       "unnamedPilot": "이름 없는 파일럿",
       "save": "저장",
@@ -24717,7 +24731,7 @@
         "other": "기타"
       },
       "tabs": {
-        "label": "플릿 작전 보기",
+        "label": "함대 작전 보기",
         "overview": "개요",
         "signUps": "참가 신청 ({{count}})",
         "signUpsWaiting": "참가 신청 ({{count}}) · 대기 {{waiting}}",
@@ -24768,7 +24782,7 @@
         "server": {
           "use": "서버 추적 사용",
           "whatLabel": "서버 추적이 하는 일",
-          "what": "서버가 1분에 한 번 플릿을 읽어서 앱을 닫아도 돼요. {{hours}}시간 뒤나 작전이 끝나면, 그 전에 직접 중지하지 않는 한 저절로 멈춰요. EVE 권한(플릿 읽기)을 하나 더 요청하며, 이미 허용한 권한에 추가돼요.",
+          "what": "서버가 1분에 한 번 함대를 읽어서 앱을 닫아도 돼요. {{hours}}시간 뒤나 작전이 끝나면, 그 전에 직접 중지하지 않는 한 저절로 멈춰요. EVE 권한(함대 읽기)을 하나 더 요청하며, 이미 허용한 권한에 추가돼요.",
           "label": "서버에서 추적 중",
           "detail": "이 탭을 닫아도 돼요. {{left}} 뒤, {{hours}}시간이 되면, 또는 작전이 끝나면 저절로 멈춰요. 언제든 직접 중지할 수 있어요.",
           "failed": "서버 추적이 바뀌지 않았어요. 다시 시도하세요."
@@ -24781,25 +24795,25 @@
           "by-other": "진행 중",
           "live": "진행 중",
           "boss-changed": "추적 일시 중지",
-          "not-boss": "플릿 보스 아님",
+          "not-boss": "함대 보스 아님",
           "unreachable": "EVE에 연결 불가",
           "no-access": "접근 불가",
           "off": "추적 안 함"
         },
         "detail": {
           "running": "이 탭을 열어 두세요. 숨겨져 있는 동안은 읽기가 느려지거나 멈출 수 있어요.",
-          "by-other": "{{boss}}이(가) 이 플릿을 추적하고 있어요.",
-          "live": "플릿이 진행 중이에요. {{boss}}이(가) 플릿 보스로서 출석을 기록해요.",
-          "waitingBoss": "{{boss}}이(가) 플릿 보스로서 출석을 기록해요.",
-          "fleet-gone": "EVE에서 플릿을 찾지 못했어요. 다음 읽기에서도 찾지 못하면 작전이 종료돼요.",
+          "by-other": "{{boss}}이(가) 이 함대를 추적하고 있어요.",
+          "live": "함대가 진행 중이에요. {{boss}}이(가) 함대 보스로서 출석을 기록해요.",
+          "waitingBoss": "{{boss}}이(가) 함대 보스로서 출석을 기록해요.",
+          "fleet-gone": "EVE에서 함대를 찾지 못했어요. 다음 읽기에서도 찾지 못하면 작전이 종료돼요.",
           "stopped": "{{time}}까지의 출석이 기록되었어요. 재개하기 전에는 더 이상 기록되지 않아요.",
           "offLive": "재개하기 전에는 아무것도 기록되지 않아요.",
           "paused": "{{time}} 이후 읽지 못했어요. 그때부터 출석에 공백이 있어요.",
           "noReads": "아직 읽은 것이 없어요.",
-          "boss-changed": "플릿 보스가 바뀌었어요. 새 보스가 추적을 시작해야 이어갈 수 있어요.",
-          "not-boss": "플릿 보스만 플릿을 읽을 수 있어요. {{boss}}은(는) 게임에서 보스가 아니에요.",
+          "boss-changed": "함대 보스가 바뀌었어요. 새 보스가 추적을 시작해야 이어갈 수 있어요.",
+          "not-boss": "함대 보스만 함대를 읽을 수 있어요. {{boss}}은(는) 게임에서 보스가 아니에요.",
           "unreachable": "마지막 읽기가 실패했어요. 1분마다 다시 시도해요.",
-          "no-access": "EVE가 읽기를 거부했어요. 플릿 권한을 부여한 뒤 재개하세요."
+          "no-access": "EVE가 읽기를 거부했어요. 함대 권한을 부여한 뒤 재개하세요."
         }
       },
       "briefing": "브리핑",
@@ -24808,9 +24822,9 @@
         "starts": "시작",
         "formUp": "집결",
         "type": "유형",
-        "runByBoss": "진행자 (플릿 보스)",
+        "runByBoss": "진행자 (함대 보스)",
         "runBy": "진행자",
-        "boss": "플릿 보스",
+        "boss": "함대 보스",
         "audience": "볼 수 있는 사람",
         "pilotLimit": "파일럿 제한",
         "calendar": "게임 내 캘린더",
@@ -24829,7 +24843,7 @@
       },
       "you": {
         "title": "나",
-        "boss": "내가 플릿 보스예요.",
+        "boss": "내가 함대 보스예요.",
         "signedUp": {
           "coming": "<ship>{{ship}}</ship>을(를) 타고 {{role}}(으)로 참가 신청했어요.",
           "maybe": "미정으로 참가 신청했어요: <ship>{{ship}}</ship>, {{role}}."
@@ -24841,8 +24855,8 @@
         "fullNoWaitlist": "이 작전은 가득 찼어요 (파일럿 {{limit}}명).",
         "fullTitle": "이 작전은 가득 찼어요",
         "signUpAnyway": "그래도 참가 신청",
-        "flew": "이 플릿에 {{length}} 동안 있었어요.",
-        "notSeen": "이 플릿에서 확인되지 않았어요.",
+        "flew": "이 함대에 {{length}} 동안 있었어요.",
+        "notSeen": "이 함대에서 확인되지 않았어요.",
         "signUp": "참가 신청",
         "changeSignUp": "참가 신청 변경",
         "withdraw": "참가 신청 철회",
@@ -24852,8 +24866,8 @@
       }
     },
     "stats": {
-      "title": "플릿 통계",
-      "back": "‹ 플릿",
+      "title": "함대 통계",
+      "back": "‹ 함대",
       "whose": "누구의 작전",
       "scope": {
         "mine": "내 작전",
@@ -24864,7 +24878,7 @@
       "opsRun": "진행한 작전",
       "last30": "최근 30일",
       "pilotsSeen": "확인된 파일럿",
-      "averageFleet": "평균 플릿",
+      "averageFleet": "평균 함대",
       "goneQuiet": "활동 뜸함",
       "goneQuietMeta": "최근 90일 내에는 확인됐지만 최근 30일에는 없음",
       "regulars": "단골",
@@ -24900,21 +24914,21 @@
       "fcsMeta": "최근 90일"
     },
     "payouts": {
-      "title": "플릿 분배",
+      "title": "함대 분배",
       "column": {
         "payout": "분배",
-        "op": "플릿 작전",
+        "op": "함대 작전",
         "amount": "금액",
         "status": "상태"
       },
       "noOp": "작전 없음",
       "toSplit": "나눌 금액 {{isk}} ISK",
       "yourShare": "내 몫 {{isk}} ISK",
-      "fromOp": "플릿 작전에서",
+      "fromOp": "함대 작전에서",
       "remove": "분배 삭제",
       "removeTitle": "{{name}}을(를) 삭제할까요?",
       "removeBody": "분배 내역과 지급 표시가 이 기기에서 삭제돼요.",
-      "empty": "플릿 분배 없음",
+      "empty": "함대 분배 없음",
       "emptyHint": "끝난 작전의 전리품을 나누면 여기에 표시돼요.",
       "split": {
         "title": "분배하기",
@@ -24936,11 +24950,11 @@
       "copied": "복사됨"
     },
     "list": {
-      "new": "새 플릿 작전",
+      "new": "새 함대 작전",
       "newShort": "새로 만들기",
       "payouts": "분배",
-      "stats": "플릿 통계",
-      "tabsLabel": "시간별 플릿 작전",
+      "stats": "함대 통계",
+      "tabsLabel": "시간별 함대 작전",
       "tab": {
         "upcoming": "예정",
         "live": "진행 중",
@@ -24954,7 +24968,7 @@
         "link": "공개 링크"
       },
       "column": {
-        "op": "플릿 작전",
+        "op": "함대 작전",
         "starts": "시작",
         "audience": "공개 대상",
         "runBy": "진행자",
@@ -24963,12 +24977,12 @@
       },
       "count": {
         "upcoming": "참가 신청",
-        "live": "플릿 내",
+        "live": "함대 내",
         "past": "참석"
       },
       "countAfter": {
         "upcoming": "명 참가 신청",
-        "live": "명 플릿 내",
+        "live": "명 함대 내",
         "past": "명 참석",
         "waiting": "명 대기"
       },
@@ -24977,8 +24991,8 @@
       "eveTime": "{{time}} EVE",
       "localTime": "{{time}} 현지",
       "bothTimes": "{{first}} ({{second}})",
-      "tableLabel": "플릿 작전",
-      "empty": "아직 플릿 작전이 없어요",
+      "tableLabel": "함대 작전",
+      "empty": "아직 함대 작전이 없어요",
       "emptyHint": "나 자신, 코퍼레이션, 얼라이언스, 커뮤니티 또는 링크가 있는 누구든 대상으로 작전을 계획하세요. 공유받은 작전도 여기에 표시돼요.",
       "nothingMatches": "이 공개 대상에 맞는 항목이 없어요",
       "clearFilter": "필터 지우기",
@@ -24986,11 +25000,11 @@
       "duplicate": "복제",
       "copyLink": "링크 복사",
       "splitPayout": "분배하기",
-      "trackMine": "내 플릿 추적"
+      "trackMine": "내 함대 추적"
     },
     "dialog": {
-      "newTitle": "새 플릿 작전",
-      "editTitle": "플릿 작전 편집",
+      "newTitle": "새 함대 작전",
+      "editTitle": "함대 작전 편집",
       "create": "작전 만들기",
       "save": "저장",
       "saveFailed": "저장하지 못했어요. 다시 시도하세요.",
@@ -25058,9 +25072,9 @@
       "trackTitle": "추적 시작",
       "startTracking": "추적 시작",
       "unplanned": "계획된 작전이 없어서 비공개 작전으로 시작해요. 나만 볼 수 있어요.",
-      "unplannedName": "계획 없는 플릿",
+      "unplannedName": "계획 없는 함대",
       "trackHint": "앱을 열어 두세요. 창이 숨겨져 있거나 컴퓨터가 절전 상태면 출석에 공백이 생길 수 있어요.",
-      "readHint": "추적과 대기자 명단은 내 플릿에 누가 있는지 볼 수 있어야 해요. 추적 중일 때만 읽어요.",
+      "readHint": "추적과 대기자 명단은 내 함대에 누가 있는지 볼 수 있어야 해요. 추적 중일 때만 읽어요.",
       "signUpTitle": "참가 신청: {{name}}",
       "xUpTitle": "x-up: {{name}}",
       "signUp": "참가 신청",
@@ -25072,11 +25086,11 @@
       "role": "역할",
       "shareSkills": "내 스킬 확인과 함선 준비 상태를 FC와 공유",
       "shareSkillsHint": "조종할 수 있는지(스킬과 임플란트), 부족한 것, 조종할 수 있는 독트린 함선, 피팅된 함선을 가졌는지를 공유해요.",
-      "trackedNotice": "플릿의 모든 파일럿의 출석이 추적돼요.",
+      "trackedNotice": "함대의 모든 파일럿의 출석이 추적돼요.",
       "refused": {
-        "fleet-gone": "{{name}}은(는) 플릿에 속해 있지 않아요. 게임에서 플릿을 구성한 뒤 추적을 시작하세요.",
-        "not-boss": "{{name}}은(는) 플릿 보스가 아니에요. 보스만 플릿을 읽을 수 있어요.",
-        "no-access": "EVE가 읽기를 거부했어요. 플릿 권한을 부여한 뒤 다시 시도하세요.",
+        "fleet-gone": "{{name}}은(는) 함대에 속해 있지 않아요. 게임에서 함대를 구성한 뒤 추적을 시작하세요.",
+        "not-boss": "{{name}}은(는) 함대 보스가 아니에요. 보스만 함대를 읽을 수 있어요.",
+        "no-access": "EVE가 읽기를 거부했어요. 함대 권한을 부여한 뒤 다시 시도하세요.",
         "unreachable": "EVE가 응답하지 않았어요. 1분 뒤에 다시 시도하세요."
       }
     },
@@ -25087,7 +25101,7 @@
       "role": "역할",
       "anyRole": "모든 역할",
       "ship": "함선",
-      "inFleet": "플릿 내",
+      "inFleet": "함대 내",
       "notYet": "아직 아님",
       "left": "{{time}} 퇴장",
       "waitlisted": "대기자 #{{position}}",
@@ -25105,7 +25119,7 @@
       "off": "이 작전은 참가 신청을 받지 않아요.",
       "meta": {
         "planned_other": "파일럿 {{count}}명",
-        "inFleet_other": "파일럿 {{count}}명, 플릿 내 {{present}}명"
+        "inFleet_other": "파일럿 {{count}}명, 함대 내 {{present}}명"
       },
       "menu": {
         "viewFit": "피팅 보기",
@@ -25154,20 +25168,20 @@
       "waiting": "대기 중",
       "actions": "동작",
       "meta_other": "대기 {{count}}명, 최장 {{longest}}",
-      "inviteHint": "파일럿을 초대하려면 이름을 복사해서 플릿 창의 초대 입력란에 붙여넣으세요.",
+      "inviteHint": "파일럿을 초대하려면 이름을 복사해서 함대 창의 초대 입력란에 붙여넣으세요.",
       "moveToTop": "맨 위로 이동",
       "remove": "대기자 명단에서 삭제"
     },
     "attendance": {
       "title": "출석",
-      "titleLive": "현재 플릿 내",
-      "titleLast": "마지막 읽기 시점의 플릿 내",
+      "titleLive": "현재 함대 내",
+      "titleLast": "마지막 읽기 시점의 함대 내",
       "metaLast_other": "{{time}}에 파일럿 {{count}}명, 확인된 {{seen}}명",
       "system": "성계",
       "lastSystem": "마지막 성계",
       "time": "시간",
       "range": "{{from}} ~ {{to}}",
-      "inFleetTimes": "플릿 내 {{times}}",
+      "inFleetTimes": "함대 내 {{times}}",
       "gapTimes": "추적 안 됨 {{times}}",
       "gapNote": "{{times}} 동안 읽지 못했어요. 그 시간에는 아무도 집계되지 않으며, 떠났다는 뜻은 아니에요.",
       "doctrine": "독트린",
@@ -25175,9 +25189,9 @@
       "noSignUp": "참가 신청 없음",
       "kept": "{{date}}까지 이 기기에 저장돼요.",
       "empty": "아직 확인된 사람이 없어요",
-      "emptyHint": "플릿을 읽고 나면 파일럿이 나타나요.",
-      "metaLive_other": "플릿 내 파일럿 {{count}}명, 확인된 {{seen}}명",
-      "metaMember_other": "파일럿 {{count}}명, 이 플릿의 모든 사람이 목록을 볼 수 있어요"
+      "emptyHint": "함대를 읽고 나면 파일럿이 나타나요.",
+      "metaLive_other": "함대 내 파일럿 {{count}}명, 확인된 {{seen}}명",
+      "metaMember_other": "파일럿 {{count}}명, 이 함대의 모든 사람이 목록을 볼 수 있어요"
     },
     "roster": {
       "title": "파일럿",
@@ -25247,7 +25261,7 @@
       "short_other": "스킬 {{count}}개 부족",
       "toTrain": "훈련할 스킬",
       "skillLevel": "{{name}} {{level}}",
-      "planName": "플릿 스킬",
+      "planName": "함대 스킬",
       "addToPlan": "스킬 계획에 추가",
       "youAreMissing": "부족한 스킬: {{skills}}",
       "openInFittings": "피팅에서 열기",
@@ -25268,14 +25282,14 @@
       "skillsUnknown": "스킬 알 수 없음"
     },
     "share": {
-      "runBy": "{{name}}이(가) 진행하는 플릿 작전이에요.",
+      "runBy": "{{name}}이(가) 진행하는 함대 작전이에요.",
       "signUp": "참가 신청",
       "logIn": "참가 신청하거나 대기자 명단에 참여하려면 위에서 EVE로 로그인하세요.",
       "privacy": "참가 신청하면 캐릭터 이름, 코퍼레이션, 고른 역할과 함선, 그 피팅, 그리고 체크 상태로 두면 스킬 확인이 공유돼요.",
       "fits": "독트린 함선",
       "done": "이 작전은 끝났어요.",
-      "missing": "플릿 작전을 사용할 수 없어요",
-      "missingHint": "이 링크는 이 기기에서 공개 플릿 작전을 열지 못해요."
+      "missing": "함대 작전을 사용할 수 없어요",
+      "missingHint": "이 링크는 이 기기에서 공개 함대 작전을 열지 못해요."
     },
     "integrations": {
       "state": {
@@ -25285,18 +25299,18 @@
       },
       "audiencePrivate": "비공개",
       "audienceLink": "링크가 있는 누구나",
-      "opsGroup": "플릿 작전",
-      "opKeywords": "플릿 작전",
-      "newOp": "새 플릿 작전",
-      "startTracking": "내 플릿 추적 시작",
-      "startTrackingDetail": "{{name}}이(가) 보스인 플릿을 읽어요",
-      "kind": "플릿 작전",
+      "opsGroup": "함대 작전",
+      "opKeywords": "함대 작전",
+      "newOp": "새 함대 작전",
+      "startTracking": "내 함대 추적 시작",
+      "startTrackingDetail": "{{name}}이(가) 보스인 함대를 읽어요",
+      "kind": "함대 작전",
       "liveNow": "지금 진행 중",
       "inGameEvent": "게임 내 이벤트",
-      "eventHeading": "플릿 작전",
-      "makeFromEvent": "이 이벤트로 플릿 작전 만들기",
-      "linkToOp": "플릿 작전에 연결",
-      "linkPick": "연결할 플릿 작전",
+      "eventHeading": "함대 작전",
+      "makeFromEvent": "이 이벤트로 함대 작전 만들기",
+      "linkToOp": "함대 작전에 연결",
+      "linkPick": "연결할 함대 작전",
       "link": "연결",
       "openOp": "{{name}} 열기",
       "community": {
@@ -25308,19 +25322,19 @@
           "pilots": "파일럿"
         },
         "newOp": "새 작전",
-        "empty": "아직 플릿 작전이 없어요",
+        "empty": "아직 함대 작전이 없어요",
         "emptyHint": "이 커뮤니티와 공유된 작전이 여기에 표시돼요.",
         "allPayouts": "모든 분배",
         "attended": "{{count}}명 참석",
         "signedUp": "{{count}}명 참가 신청"
       },
       "srp": {
-        "fleetOp": "플릿 작전",
+        "fleetOp": "함대 작전",
         "untracked": "추적된 작전에 없음",
         "untrackedNote": "그래도 청구할 수 있어요. 일치하는 추적 작전이 없다는 것을 임원이 확인해요.",
         "pickedNote": "임원이 청구에서 이 작전을 확인해요.",
-        "onOp": "플릿 내 {{from}} ~ {{to}} · {{hull}}",
-        "noneAt": "{{when}}에 이 파일럿이 플릿에 있던 추적 작전이 없어요.",
+        "onOp": "함대 내 {{from}} ~ {{to}} · {{hull}}",
+        "noneAt": "{{when}}에 이 파일럿이 함대에 있던 추적 작전이 없어요.",
         "flag": {
           "not-seen": "손실 시점에 {{op}}에서 확인되지 않음",
           "other-hull": "{{op}}에서 다른 선체로 비행함"
@@ -25328,11 +25342,11 @@
       },
       "noteTitle": "평판과 메모: {{name}}",
       "noteColumn": "메모",
-      "deleteTitle": "내 플릿 작전",
+      "deleteTitle": "내 함대 작전",
       "deleteBody": "나 자신, 얼라이언스 또는 공개 링크를 대상으로 진행한 작전을 삭제해요.",
       "watchlist": {
         "title": "감시 목록",
-        "hint": "코퍼레이션용 목록 하나예요. 심사와 플릿 공개 확인이 모두 이 목록을 읽어요.",
+        "hint": "코퍼레이션용 목록 하나예요. 심사와 함대 공개 확인이 모두 이 목록을 읽어요.",
         "placeholder": "파일럿, 코퍼레이션 또는 얼라이언스"
       }
     },

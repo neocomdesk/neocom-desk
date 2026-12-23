@@ -1,9 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect } from 'vitest';
+import i18n from '@/i18n';
 import {
   atDate,
   clockAt,
   dateTimeAt,
   dateWithYear,
+  dayWithYear,
+  monthLabel,
   shortDate,
   shortDateTime,
   signedIsk,
@@ -54,6 +57,45 @@ describe('instants follow the Time format clock', () => {
   it('leaves a ledger day an EVE day whatever the clock', () => {
     inHostZone('Pacific/Auckland', () => expect(shortDate('2026-10-18')).toBe('18 Oct'));
   });
+});
+
+describe('dates speak the app language', () => {
+  const now = new Date('2026-10-26T12:00:00Z');
+  afterEach(async () => {
+    await i18n.changeLanguage('en');
+  });
+
+  it.each([
+    ['en', '18 Oct', '18 Oct 2025', 'Oct 2026', '18 Oct 14:00\u00a0UTC'],
+    ['de', '18. Okt', '18. Okt. 2025', 'Okt. 2026', '18. Okt 14:00\u00a0UTC'],
+    ['ja', '10月18日', '2025年10月18日', '2026年10月', '10月18日 14:00\u00a0UTC'],
+    ['ru', '18 окт', '18 окт. 2025', 'окт. 2026 г.', '18 окт 14:00\u00a0UTC'],
+  ])('in %s', async (language, day, withYear, month, instant) => {
+    await i18n.changeLanguage(language);
+    expect(shortDate('2026-10-18')).toBe(day);
+    expect(dayWithYear('2025-10-18')).toBe(withYear);
+    expect(dateWithYear('2025-10-18', now)).toBe(withYear);
+    expect(monthLabel('2026-10')).toBe(month);
+    expect(dateTimeAt('2026-10-18T14:00:00Z', 'UTC', now)).toBe(instant);
+  });
+
+  it('keeps a ledger day an EVE day in every host zone', async () => {
+    await i18n.changeLanguage('de');
+    for (const zone of ['Pacific/Auckland', 'America/Los_Angeles'])
+      inHostZone(zone, () => expect(shortDate('2026-10-18')).toBe('18. Okt'));
+  });
+
+  it.each(['de', 'es', 'fr', 'ja', 'ko', 'ru', 'zh'])(
+    'never ends a date in a full stop that would double at the end of a sentence in %s',
+    async (language) => {
+      await i18n.changeLanguage(language);
+      for (let month = 1; month <= 12; month += 1) {
+        const day = `2025-${String(month).padStart(2, '0')}-18`;
+        expect(shortDate(day)).not.toMatch(/\.$/);
+        expect(dayWithYear(day)).not.toMatch(/\.$/);
+      }
+    }
+  );
 });
 
 describe('signedIsk', () => {

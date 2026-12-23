@@ -413,8 +413,10 @@ export function CorpStructures() {
                 {structureWhen(row.fuel, t)}
               </span>
               {row.fuel.deadlineMs !== null && (
-                <span className="text-xs text-text-dim max-sm:hidden">
-                  {formatEveDateTime(new Date(row.fuel.deadlineMs))}
+                <span className="whitespace-nowrap text-xs text-text-dim max-sm:hidden">
+                  {t('corp.structures.detail.eveTime', {
+                    time: formatEveDateTime(new Date(row.fuel.deadlineMs)),
+                  })}
                 </span>
               )}
             </span>

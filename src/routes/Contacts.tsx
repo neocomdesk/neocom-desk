@@ -183,6 +183,11 @@ export function Contacts() {
   const view =
     tab === 'across' && (data === undefined || acrossLists.length > 1) ? 'across' : 'character';
 
+  const hasContacts =
+    view === 'across'
+      ? data === undefined || acrossLists.some((list) => list.contacts.length > 0)
+      : lastGoodCounts !== null && Object.values(lastGoodCounts.type).some((n) => n > 0);
+
   const acrossColumnsById: Record<ContactsAcrossColumnId, DataTableColumn<AcrossCharactersRow>> = {
     type: { id: 'type', header: t('contacts.type'), render: () => null },
     held: { id: 'held', header: t('contacts.acrossCharacters'), render: () => null },
@@ -315,7 +320,7 @@ export function Contacts() {
           standings.content
         ) : (
           <>
-            {lastGoodCounts && (
+            {lastGoodCounts && hasContacts && (
               <ContactsFilterBar
                 filter={filter}
                 onChange={setFilter}

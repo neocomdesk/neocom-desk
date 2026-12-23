@@ -10,6 +10,7 @@ import {
   dateColumnWidthClass,
   MAX_ORE_ICONS,
   oreColumnWidthClass,
+  systemColumnWidthClass,
   type TaxColumnWidths,
 } from '@/features/miningTax/taxColumnWidths';
 import { expandCombinedRows } from '@/features/miningTax/groupRows';
@@ -59,6 +60,10 @@ export function useTaxTables({
     () => ({
       character: characterColumnWidthClass(visibleRows.map((dr) => dr.row.characterName)),
       date: dateColumnWidthClass(visibleRows.some((dr) => dr.groupMembers)),
+      system: systemColumnWidthClass(
+        visibleRows.map(systemName),
+        showCharacterColumn && !columnInput.showValueColumn
+      ),
       ore: oreColumnWidthClass(
         visibleRows.map((dr) => (dr.groupMembers ? MAX_ORE_ICONS : oreTypeIdsOf(dr).length))
       ),
@@ -69,7 +74,7 @@ export function useTaxTables({
         }))
       ),
     }),
-    [visibleRows, corpStateLabel, t]
+    [visibleRows, corpStateLabel, systemName, showCharacterColumn, columnInput.showValueColumn, t]
   );
 
   const { visible: visibleColumns } = useColumnVisibility(useVisibleTaxColumns, TAX_COLUMN_IDS);

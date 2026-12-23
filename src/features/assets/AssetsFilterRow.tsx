@@ -40,6 +40,7 @@ export function AssetsFilterRow({
     showBlueprintSelect,
     filterValue,
     activeFilters,
+    crossCharacterPending,
   } = assetsData;
   const { searchRef, sortField, setSortField, rows, pathStationId, levelSort, toggleLevelSort } =
     assetsRows;
@@ -140,7 +141,7 @@ export function AssetsFilterRow({
       )}
       actions={!isNarrow && sort}
       active={activeFilters}
-      resultCount={flatModeActive ? rows.length : undefined}
+      resultCount={flatModeActive && !crossCharacterPending ? rows.length : undefined}
       title={t('assets.filters.title')}
     >
       {(_value, _onChange, surface) => (

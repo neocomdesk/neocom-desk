@@ -27,6 +27,7 @@ const AMARR = 60008494;
 const skippedCharacters = vi.hoisted(() => ({
   list: [] as { characterId: number; name: string }[],
   noEntries: false,
+  noAssets: false,
   fail: false,
 }));
 vi.mock('@/features/assets/assets', () => ({
@@ -40,7 +41,9 @@ vi.mock('@/features/assets/assets', () => ({
                 {
                   characterId: 1,
                   name: 'Alice',
-                  assets: [asset(1, 34, JITA), asset(2, 34, AMARR), asset(3, 35, AMARR, 5)],
+                  assets: skippedCharacters.noAssets
+                    ? []
+                    : [asset(1, 34, JITA), asset(2, 34, AMARR), asset(3, 35, AMARR, 5)],
                 },
               ],
           skipped: skippedCharacters.list,
@@ -226,6 +229,7 @@ describe('MovePlanTab', () => {
     hullData.skillsKnown = true;
     skippedCharacters.list = [];
     skippedCharacters.noEntries = false;
+    skippedCharacters.noAssets = false;
     skippedCharacters.fail = false;
     lawlessNow.ids = new Set();
     sde.down = false;
@@ -296,6 +300,19 @@ describe('MovePlanTab', () => {
     expect(screen.queryByText(/missing here/)).not.toBeInTheDocument();
   });
 
+  it('shows one empty state instead of the planner when there is nothing to move', async () => {
+    skippedCharacters.noAssets = true;
+    render(
+      <MemoryRouter>
+        <MovePlanTab characterIds={[1]} activeCharacterId={1} />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('Nothing to move')).toBeInTheDocument();
+    expect(screen.getByText(/^Loose stock and ships you own/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pick a system' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show plan' })).not.toBeInTheDocument();
+  });
+
   it("does not say there is nothing to move when no Character's assets loaded", async () => {
     skippedCharacters.list = [{ characterId: 1, name: 'Alice' }];
     skippedCharacters.noEntries = true;
@@ -305,7 +322,7 @@ describe('MovePlanTab', () => {
       </MemoryRouter>
     );
     expect(await screen.findByText(/assets haven't loaded yet/)).toBeInTheDocument();
-    expect(screen.queryByText('No loose stock or ships to move.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Nothing to move')).not.toBeInTheDocument();
   });
 
   it('plans without a per-pickup Route Safety link when the name read fails', async () => {

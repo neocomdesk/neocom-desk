@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 import { test, expect, PHONE, DESKTOP } from './support/testBase';
 import { signInAndGoto } from './support/authSeed';
-import { CHARACTER_ID, SKILL } from './support/fixtureData';
+import { CHARACTER_ATTRIBUTES, CHARACTER_ID, SKILL } from './support/fixtureData';
+import { expectNoPageOverflow } from './support/overflow';
 
 const PLAN_ID = 'e2e-skill-plan-1';
 const PLAN_NAME = 'Narrow viewport plan';
@@ -285,6 +286,28 @@ test('a non-Current what-if lens shows a chip in the header strip at 390px', asy
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test('a long remap note wraps in the header strip instead of widening the page at 390px', async ({
+  page,
+}) => {
+  await page.route(`**/characters/${CHARACTER_ID}/attributes`, (route) =>
+    route.fulfill({ json: { ...CHARACTER_ATTRIBUTES, bonus_remaps: 3 } })
+  );
+  await signInAndGoto(page);
+  await putRecord(page, 'skillPlans', {
+    id: PLAN_ID,
+    characterId: CHARACTER_ID,
+    name: PLAN_NAME,
+    entries: [{ skillTypeID: SKILL.spaceshipCommand, targetLevel: 5 }],
+    remapCount: 0,
+    updatedAt: Date.now(),
+  });
+  await page.setViewportSize(PHONE);
+  await page.goto(`./skills/plans/${PLAN_ID}`);
+
+  await expect(page.getByText(/^Worked out with \d+ remaps?\./)).toBeVisible();
+  await expectNoPageOverflow(page);
 });
 
 test('Skills to buy has its own visible row at 390px, without opening Plan tools', async ({

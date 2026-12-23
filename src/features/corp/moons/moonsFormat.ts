@@ -3,6 +3,8 @@ import { MONTHS } from '@/engine/corpTaxBook/monthNames';
 import { extractionWindowDays } from '@/engine/corpTaxBook/extractionWindow';
 import type { TFunction } from 'i18next';
 import { utcDay } from '@/engine/localDay';
+import { activeLocale } from '@/i18n/activeLocale';
+import { formatDateTick, formatDateWithYear, formatIsoMonthYear } from '@/lib/formatDateTick';
 
 export const isk = (value: number) => formatIsk(Math.round(value));
 
@@ -15,18 +17,27 @@ export const refineryUnreadable = (id: number | string) => `Unknown/Undockable (
 export const isRefineryPlaceholder = (name: string, id: number | string) =>
   name === refineryPlaceholder(id) || name === refineryUnreadable(id);
 
+const withoutFinalDot = (date: string) => date.replace(/(\sг)?\.$/u, '');
+
 export function shortDate(value: string): string {
+  if (activeLocale()) return withoutFinalDot(formatDateTick(value.slice(0, 10)));
   const [, m, d] = value.slice(0, 10).split('-').map(Number);
   return `${d} ${MONTHS[m - 1]}`;
 }
 
+export function dayWithYear(value: string): string {
+  if (activeLocale()) return withoutFinalDot(formatDateWithYear(value.slice(0, 10)));
+  return `${shortDate(value)} ${value.slice(0, 4)}`;
+}
+
 export function monthLabel(month: string): string {
+  if (activeLocale()) return formatIsoMonthYear(month);
   return `${MONTHS[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`;
 }
 
 export function dateWithYear(value: string, now: Date = new Date()): string {
   const year = Number(value.slice(0, 4));
-  return year === now.getUTCFullYear() ? shortDate(value) : `${shortDate(value)} ${year}`;
+  return year === now.getUTCFullYear() ? shortDate(value) : dayWithYear(value);
 }
 
 export type ClockZone = 'UTC' | undefined;
@@ -48,10 +59,9 @@ export function atDateWithYear(
   now: Date = new Date()
 ): string {
   const at = wallClock(value, zone);
-  const year = at.slice(0, 4);
-  return year === wallClock(now.getTime(), zone).slice(0, 4)
+  return at.slice(0, 4) === wallClock(now.getTime(), zone).slice(0, 4)
     ? shortDate(at)
-    : `${shortDate(at)} ${year}`;
+    : dayWithYear(at);
 }
 
 export const atTime = (value: string | number, zone: ClockZone) =>

@@ -380,7 +380,7 @@ describe('ContactsStandings table', () => {
       const user = userEvent.setup();
       renderTab();
       await screen.findByText('Hanna Kurosawa');
-      await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'security');
+      await user.type(screen.getByRole('searchbox', { name: 'Search by name' }), 'security');
       await waitFor(() => expect(screen.queryByText('Caldari Navy Corp')).toBeNull());
       expect(screen.getByText('Hanna Kurosawa')).toBeInTheDocument();
     });

@@ -8,7 +8,7 @@ import type { CachedResult } from '@/esi/cache';
 import { loadStationName } from '@/features/character/stations';
 import { loadStructureName } from '@/features/character/structures';
 import { loadSystemName } from '@/features/character/systemSecurity';
-import { loadTypeNames } from '@/features/character/typeNames';
+import { loadTypeNames, loadTypeVolumes } from '@/features/character/typeNames';
 import { type RouteSnapshotSignal } from '@/lib/useRouteSnapshot';
 import type { CharacterAsset } from '@/esi/endpoints';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
@@ -165,10 +165,13 @@ export interface CrossCharacterData {
   entries: OtherCharacterAssets[];
   typeNames: Map<number, string>;
   locationNames: Map<number, string>;
-  characterIdByItemId: Map<number, number>;
+  volumeByTypeId: Map<number, number>;
+  assetNames: AssetNameMap;
   characterNameById: Map<number, string>;
   copyValueByItemId: Map<number, number>;
   skipped: SkippedCharacterAssets[];
+  truncatedNames: string[];
+  cachedAt: number | null;
 }
 
 async function loadCrossCharacterNames(
@@ -231,30 +234,35 @@ async function loadCrossCharacterNames(
 export async function loadCrossCharacterData(
   otherCharacterIds: readonly number[]
 ): Promise<CrossCharacterData> {
-  const { entries, skipped } = await loadOtherCharactersAssetsDetailed(otherCharacterIds);
+  const { entries, skipped, truncatedNames, cachedAt } =
+    await loadOtherCharactersAssetsDetailed(otherCharacterIds);
   const copyValueByItemId = new Map<number, number>();
-  const [{ typeNames, locationNames }] = await Promise.all([
+  const assetNames: Record<number, string> = {};
+  const typeIds = new Set(entries.flatMap((entry) => entry.assets.map((a) => a.type_id)));
+  const [{ typeNames, locationNames }, volumeByTypeId] = await Promise.all([
     loadCrossCharacterNames(entries),
+    loadTypeVolumes([...typeIds]),
+    mapWithConcurrencyLimit(entries, ESI_FANOUT_CONCURRENCY, async (entry) => {
+      Object.assign(assetNames, await loadCharacterAssetNames(entry.characterId, entry.assets));
+    }),
     mapWithConcurrencyLimit(entries, ESI_FANOUT_CONCURRENCY, async (entry) => {
       for (const [itemId, value] of await loadOwnCopyValues(entry.characterId, entry.assets))
         copyValueByItemId.set(itemId, value);
     }),
   ]);
 
-  const characterIdByItemId = new Map<number, number>();
-  const characterNameById = new Map<number, string>();
-  for (const entry of entries) {
-    characterNameById.set(entry.characterId, entry.name);
-    for (const asset of entry.assets) characterIdByItemId.set(asset.item_id, entry.characterId);
-  }
+  const characterNameById = new Map(entries.map((entry) => [entry.characterId, entry.name]));
 
   return {
     entries,
     typeNames,
     locationNames,
-    characterIdByItemId,
+    volumeByTypeId,
+    assetNames,
     characterNameById,
     copyValueByItemId,
     skipped,
+    truncatedNames,
+    cachedAt,
   };
 }

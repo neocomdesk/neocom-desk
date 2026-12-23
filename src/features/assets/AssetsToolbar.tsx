@@ -16,7 +16,8 @@ export function AssetsToolbar({
   assetsData: AssetsData;
   assetsRows: AssetsRows;
 }) {
-  const { activeCharacterId, debouncedSearch, searchActive, assetsResult } = assetsData;
+  const { activeCharacterId, debouncedSearch, searchActive, assetsResult, crossCharacterPending } =
+    assetsData;
   const {
     selectMode,
     selectedIds,
@@ -69,7 +70,7 @@ export function AssetsToolbar({
         <LiveStatus>
           {selectMode && selectedIds.size > 0
             ? selectionParts.map((part) => part.text).join(' · ')
-            : searchActive && debouncedSearch.trim().length > 0
+            : searchActive && !crossCharacterPending && debouncedSearch.trim().length > 0
               ? t('assets.search.resultCount', { count: flatMatches.length })
               : null}
         </LiveStatus>

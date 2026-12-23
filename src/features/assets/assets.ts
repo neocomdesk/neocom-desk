@@ -61,6 +61,7 @@ async function loadFannedOutAssets(character: {
 export interface OtherCharactersAssetsRead {
   entries: OtherCharacterAssets[];
   skipped: SkippedCharacterAssets[];
+  truncatedNames: string[];
   cachedAt: number | null;
 }
 
@@ -80,6 +81,7 @@ export async function loadOtherCharactersAssetsDetailed(
   return {
     entries: entries.map(({ characterId, name, assets }) => ({ characterId, name, assets })),
     skipped,
+    truncatedNames: entries.filter((e) => e.truncated).map((e) => e.name),
     cachedAt: cachedTimes.length > 0 ? Math.min(...cachedTimes) : null,
   };
 }

@@ -18,6 +18,14 @@ export function formatIsoMonth(date: string): string {
   return new Date(year, month - 1, 1).toLocaleDateString(activeLocale(), { month: 'short' });
 }
 
+export function formatIsoMonthYear(date: string): string {
+  const [year, month] = date.split('-').map(Number);
+  return new Date(year, month - 1, 1).toLocaleDateString(activeLocale(), {
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
 export function formatMonthYear(year: number, month: number): string {
   return new Date(year, month - 1, 1).toLocaleDateString(activeLocale(), {
     month: 'short',

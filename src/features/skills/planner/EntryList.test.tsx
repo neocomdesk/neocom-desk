@@ -8,7 +8,7 @@ import { entryId } from './reorder';
 import { markerRowId } from './markers';
 import { DEFAULT_COLUMN_VISIBILITY, type ColumnVisibility } from './columnPreference';
 import type { MergedRow } from './queueRows';
-import type { PlanEntry } from '@/engine/types';
+import type { PlanEntry, TrainedSkill } from '@/engine/types';
 import { formatLocalDate } from '@/lib/localDate';
 import { renderInRouter } from '@/test/render';
 
@@ -42,6 +42,7 @@ const noop = () => {};
 const defaultProps = {
   nameFor,
   attributesFor,
+  trainedSkills: new Map<number, TrainedSkill>(),
   columns: DEFAULT_COLUMN_VISIBILITY,
   onReorder: noop,
   onRemove: noop,
@@ -916,5 +917,64 @@ describe('EntryList groups consecutive levels of one skill on the phone (#6562)'
     );
     expect(skillLinks('Skill 1')).toHaveLength(2);
     restore();
+  });
+});
+
+describe('EntryList Done by on trained entries', () => {
+  const startDate = new Date('2027-01-15T12:00:00Z');
+  const rows = [entryRow(1, [], [4]), entryRow(2, [0], [5]), entryRow(3, [1], [3])];
+  const trainedSkills = new Map<number, TrainedSkill>([
+    [1, { level: 4, sp: 0 }],
+    [2, { level: 4, sp: 0 }],
+  ]);
+  const rowOf = (id: number) => screen.getByText(`Skill ${id}`).closest('li') as HTMLElement;
+
+  it.each([true, false])('says Trained instead of a date (desktop: %s)', (desktop) => {
+    const restore = mockDesktop(desktop);
+    try {
+      renderInRouter(
+        <EntryList
+          {...defaultProps}
+          rows={rows}
+          bandsAt={new Map()}
+          startDate={startDate}
+          trainedSkills={trainedSkills}
+        />
+      );
+      expect(within(rowOf(1)).getByText('Trained')).toBeInTheDocument();
+      expect(within(rowOf(1)).queryByText(/2027-01-15/)).not.toBeInTheDocument();
+      for (const id of [2, 3]) {
+        expect(within(rowOf(id)).getByText(/2027-01-15/)).toBeInTheDocument();
+        expect(within(rowOf(id)).queryByText('Trained')).not.toBeInTheDocument();
+      }
+    } finally {
+      restore();
+    }
+  });
+
+  it('does not call a stepless entry trained when its skill is unknown', () => {
+    renderInRouter(
+      <EntryList
+        {...defaultProps}
+        rows={[entryRow(99, [], [1])]}
+        bandsAt={new Map()}
+        startDate={startDate}
+        trainedSkills={trainedSkills}
+      />
+    );
+    expect(screen.queryByText('Trained')).not.toBeInTheDocument();
+  });
+
+  it('leaves the trained word out when the Done by column is hidden', () => {
+    renderInRouter(
+      <EntryList
+        {...defaultProps}
+        rows={rows}
+        bandsAt={new Map()}
+        trainedSkills={trainedSkills}
+        columns={{ ...DEFAULT_COLUMN_VISIBILITY, cumulativeTime: false }}
+      />
+    );
+    expect(screen.queryByText('Trained')).not.toBeInTheDocument();
   });
 });

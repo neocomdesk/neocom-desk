@@ -1711,6 +1711,64 @@ describe('ActiveJobsPanel: Job History (#2866)', () => {
     expect(await screen.findByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
   });
 
+  it('opens History from the unlogged phrase in the folded header, without toggling the header', async () => {
+    server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob(), RUNNING])));
+    renderPanel();
+
+    fireEvent.click(await screen.findByRole('button', { name: '1 delivered, not logged' }));
+
+    expect(await screen.findByRole('table', { name: 'Delivered industry jobs' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'History' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'History' })).toHaveFocus();
+    expect(screen.getByText('1 delivered, not logged').tagName).toBe('SPAN');
+  });
+
+  it('opens History from the unlogged phrase when no job is active', async () => {
+    server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob()])));
+    renderPanel();
+
+    expect(await screen.findByText('None')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: '1 delivered, not logged' }));
+
+    expect(await screen.findByRole('table', { name: 'Delivered industry jobs' })).toBeVisible();
+  });
+
+  it('dismisses every unlogged delivery of the filtered characters, and Undo restores only those', async () => {
+    server.use(
+      http.get(jobsUrl(), () =>
+        HttpResponse.json([esiJob(), esiJob({ job_id: 3 }), esiJob({ job_id: 4 }), RUNNING])
+      )
+    );
+    const other = { characterId: 92, jobs: [esiJob({ job_id: 50 }) as never], fetchedAt: 1 };
+    await db.industryJobHistory.put(other);
+    await db.industryJobHistory.put({
+      characterId: CHAR_ID,
+      jobs: [esiJob({ job_id: 4 }) as never],
+      fetchedAt: 1,
+      dismissedJobIds: [4],
+    });
+    renderPanel();
+    fireEvent.click(await screen.findByRole('button', { name: '2 delivered, not logged' }));
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Dismiss all (2)' }));
+
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    expect(
+      screen.getAllByText('Dismissed 2 jobs. They no longer count as not logged.')
+    ).not.toHaveLength(0);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Dismiss all/ })).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: 'History' })).toHaveFocus();
+    expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds?.sort()).toEqual([1, 3, 4]);
+    expect(await db.industryJobHistory.get(92)).toEqual(other);
+
+    fireEvent.click(undo);
+
+    expect(await screen.findByRole('button', { name: 'Dismiss all (2)' })).toBeInTheDocument();
+    expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toEqual([4]);
+  });
+
   it('tints an unlogged row and offers Log production', async () => {
     server.use(http.get(jobsUrl(), () => HttpResponse.json([esiJob()])));
     renderPanel();
@@ -1774,5 +1832,153 @@ describe('ActiveJobsPanel: Job History (#2866)', () => {
     expect(await screen.findByText('Widget Alpha')).toBeInTheDocument();
 
     expect((await db.industryJobHistory.get(CHAR_ID))?.jobs.map((j) => j.job_id)).toEqual([1]);
+  });
+});
+
+describe('ActiveJobsPanel: phone preview', () => {
+  function jobAt(id: number) {
+    return {
+      job_id: id,
+      activity_id: 1,
+      blueprint_type_id: 100,
+      product_type_id: 200,
+      facility_id: 60003760,
+      station_id: 60003760,
+      runs: 100 - id,
+      start_date: new Date(NOW.getTime() - 60 * 60_000).toISOString(),
+      end_date: new Date(NOW.getTime() + id * 60 * 60_000).toISOString(),
+      status: 'active',
+    };
+  }
+
+  function renderPhone(count: number, { url = '/industry', opensOnPhone = true } = {}) {
+    stubViewport(PHONE_QUERY);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(NOW);
+    const jobs = Array.from({ length: count }, (_, index) => jobAt(index + 1));
+    server.use(http.get(jobsUrl(), () => HttpResponse.json(jobs)));
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <FakeItemActions>
+          <ActiveJobsPanel characterId={CHAR_ID} opensOnPhone={opensOnPhone} />
+        </FakeItemActions>
+      </MemoryRouter>
+    );
+  }
+
+  const rowKeys = () =>
+    [...document.querySelectorAll('tbody tr')].map((row) => row.getAttribute('data-row-key'));
+
+  it('opens with the first five jobs, and Show all lists the rest', async () => {
+    renderPhone(8);
+
+    const showAll = await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['1', '2', '3', '4', '5']);
+
+    fireEvent.click(showAll);
+
+    expect(rowKeys()).toHaveLength(8);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument();
+    expect(document.querySelectorAll('tbody tr')[5]).toHaveFocus();
+  });
+
+  it('previews the first five in the current sort', async () => {
+    renderPhone(8, { url: '/industry?jobs.sort=runs:asc' });
+
+    await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['8', '7', '6', '5', '4']);
+  });
+
+  it('has no Show all with five jobs', async () => {
+    renderPhone(5);
+
+    await screen.findByRole('table');
+    expect(rowKeys()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument();
+  });
+
+  it('also shows a highlighted job from beyond the first five', async () => {
+    renderPhone(8, { url: '/industry?highlight=7' });
+
+    await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['1', '2', '3', '4', '5', '7']);
+  });
+
+  it('lists every job once the pilot has used the caret', async () => {
+    renderPhone(8);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide job list' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show job list' }));
+
+    expect(rowKeys()).toHaveLength(8);
+  });
+
+  describe('History', () => {
+    const delivered = (id: number) => ({ ...jobAt(-id), job_id: id, status: 'delivered' });
+
+    async function renderHistory(query = '') {
+      stubViewport(PHONE_QUERY);
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      vi.setSystemTime(NOW);
+      const jobs = Array.from({ length: 8 }, (_, index) => delivered(index + 1));
+      server.use(http.get(jobsUrl(), () => HttpResponse.json(jobs)));
+      render(
+        <MemoryRouter initialEntries={[`/industry?jobs.view=history${query}`]}>
+          <FakeItemActions>
+            <ActiveJobsPanel characterId={CHAR_ID} />
+          </FakeItemActions>
+        </MemoryRouter>
+      );
+      return screen.findByRole('button', { name: 'Show all 8 jobs' });
+    }
+
+    it('shows the first five until Show all, even after the caret', async () => {
+      await renderHistory();
+      expect(rowKeys()).toEqual(['1', '2', '3', '4', '5']);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hide job list' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Show job list' }));
+      expect(rowKeys()).toHaveLength(5);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Show all 8 jobs' }));
+      expect(rowKeys()).toHaveLength(8);
+      expect(document.querySelectorAll('tbody tr')[5]).toHaveFocus();
+    });
+
+    it('re-sorts all of History before taking the first five', async () => {
+      await renderHistory();
+      fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), {
+        target: { value: 'delivered:asc' },
+      });
+      expect(rowKeys()).toEqual(['8', '7', '6', '5', '4']);
+    });
+
+    it('also shows a highlighted job from beyond the first five', async () => {
+      await renderHistory('&highlight=7');
+      expect(rowKeys()).toEqual(['1', '2', '3', '4', '5', '7']);
+    });
+
+    it('dismisses and restores every job, not only the five shown', async () => {
+      await renderHistory();
+      fireEvent.click(await screen.findByRole('button', { name: 'Dismiss all (8)' }));
+
+      const undo = await screen.findByRole('button', { name: 'Undo' });
+      expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toHaveLength(8);
+
+      fireEvent.click(undo);
+      expect(await screen.findByRole('button', { name: 'Dismiss all (8)' })).toBeInTheDocument();
+      expect((await db.industryJobHistory.get(CHAR_ID))?.dismissedJobIds).toEqual([]);
+      expect(rowKeys()).toHaveLength(5);
+    });
+  });
+
+  it('stays folded where the page asks for it, and one tap opens it', async () => {
+    renderPhone(8, { opensOnPhone: false });
+
+    const caret = await screen.findByRole('button', { name: 'Show job list' });
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    fireEvent.click(caret);
+    expect(rowKeys()).toHaveLength(8);
   });
 });

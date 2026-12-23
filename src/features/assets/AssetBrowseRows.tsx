@@ -169,6 +169,7 @@ interface BrowseRowViewProps {
   stationLabelFor: (station: AssetTreeStation) => string;
   placeNicknames: PlaceNicknamesValue;
   nodeLabel: (node: AssetTreeNode) => string;
+  ownerNamesByLocation: ReadonlyMap<number, readonly string[]>;
   locationNames: ReadonlyMap<number, string>;
   securityForStation: (locationId: number) => number | null | undefined;
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
@@ -205,6 +206,7 @@ export function BrowseRowView(props: BrowseRowViewProps) {
         jumpsAway={orphan ? undefined : props.jumpsAwayFor(station.locationId)}
         itemCount={station.itemCount}
         estimatedValue={station.estimatedValue}
+        ownerNames={props.ownerNamesByLocation.get(station.locationId)}
         pinState={props.pinStateFor(station.locationId)}
         onTogglePin={() => props.onTogglePin(station.locationId)}
         unresolvedParent={orphan}

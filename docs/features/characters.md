@@ -10,7 +10,7 @@ Route `/characters` (`src/routes/Characters.tsx`). The roster of every Character
 | Sort: name, SP, wallet, group, alerts + direction                     | `SORT_KEYS`, `groups.ts sortCharacterIds`                            |
 | Starred-first layer                                                   | `starredCharacters.ts`                                               |
 | SP Farm mark (table column + row menu; scopes SP-ready and its alert) | `spExtractionSettings.ts` (`sync.spFarmCharacters`)                  |
-| Groups (create, rename, reorder, delete, assign)                      | `GroupSectionHeader`, `overviewGroups.ts`, `groups.ts`               |
+| Groups (create, rename, reorder, delete, assign), headed "Name · 3"   | `GroupSectionHeader`, `overviewGroups.ts`, `groups.ts`               |
 | Columns picker (table)                                                | `ColumnPickerMenu`, `characterColumns.ts`                            |
 | Export CSV / XLSX / copy                                              | `charactersCsv.ts`, `TableActionsMenu`                               |
 | Row menu (context menu / more actions)                                | `CharacterRowContextMenu.tsx`                                        |

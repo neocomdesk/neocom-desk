@@ -506,7 +506,7 @@ describe('Characters', () => {
     await user.click(screen.getByRole('button', { name: 'New group' }));
     await user.type(screen.getByRole('textbox', { name: 'New group name' }), 'Miners{Enter}');
 
-    expect(await screen.findByRole('heading', { name: 'Miners' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Miners · \d+$/ })).toBeInTheDocument();
 
     const groupSelect = screen.getByRole('combobox', { name: 'Group for Pilot One' });
     await user.click(groupSelect);
@@ -535,7 +535,7 @@ describe('Characters', () => {
     const input = screen.getByRole('textbox', { name: 'Rename group' });
     await user.clear(input);
     await user.type(input, 'Scouts{Enter}');
-    expect(await screen.findByRole('heading', { name: 'Scouts' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Scouts · \d+$/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Move Mains up' }));
     await waitForSettingsValue(OVERVIEW_GROUPS_SETTING_KEY, (value) => {
@@ -568,13 +568,32 @@ describe('Characters', () => {
 
     await user.click(screen.getByRole('button', { name: 'New group' }));
     await user.type(screen.getByRole('textbox', { name: 'New group name' }), 'Scouts{Enter}');
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Scouts' })).toHaveFocus());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /^Scouts · \d+$/ })).toHaveFocus()
+    );
     await user.click(screen.getByRole('button', { name: 'New group' }));
     await user.type(screen.getByRole('textbox', { name: 'New group name' }), '{Escape}');
     await waitFor(() => expect(screen.getByRole('button', { name: 'New group' })).toHaveFocus());
 
     await user.click(screen.getByRole('button', { name: 'Delete group Mains' }));
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Alts' })).toHaveFocus());
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { name: /^Alts · \d+$/ })).toHaveFocus()
+    );
+  });
+
+  it('counts the cards a group heading shows, following the search', async () => {
+    await useOverviewGroups.getState().setValue({
+      groups: [{ id: 'a', name: 'Alts', characterIds: [91, 999] }],
+      updatedAt: 1,
+    });
+    const user = userEvent.setup();
+    renderCharacters();
+    expect(await screen.findByRole('heading', { name: 'Alts · 1' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ungrouped · 1' })).toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox'), 'Pilot One');
+    expect(await screen.findByRole('heading', { name: 'Ungrouped · 0' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Alts · 1' })).toBeInTheDocument();
   });
 
   it('names the sort direction button after the current direction', async () => {
@@ -597,7 +616,7 @@ describe('Characters', () => {
     renderCharacters();
 
     await user.click(await screen.findByRole('button', { name: 'Delete group Alts' }));
-    expect(screen.queryByRole('heading', { name: 'Alts' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Alts · \d+$/ })).not.toBeInTheDocument();
     expect(useOverviewGroups.getState().value.groups).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Close' }));
 
@@ -618,7 +637,7 @@ describe('Characters', () => {
     await user.click(await screen.findByRole('button', { name: 'Delete group Alts' }));
     await user.click(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(await screen.findByRole('heading', { name: 'Alts' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Alts · \d+$/ })).toBeInTheDocument();
     expect(useOverviewGroups.getState().value.groups).toHaveLength(1);
   });
 
@@ -691,11 +710,11 @@ describe('Characters', () => {
     await useStarredCharacters.getState().setValue([93]);
     renderCharacters();
 
-    const altsSection = (await screen.findByRole('heading', { name: 'Alts' })).closest(
+    const altsSection = (await screen.findByRole('heading', { name: /^Alts · \d+$/ })).closest(
       'section'
     ) as HTMLElement;
     const ungroupedSection = screen
-      .getByRole('heading', { name: 'Ungrouped' })
+      .getByRole('heading', { name: /^Ungrouped · \d+$/ })
       .closest('section') as HTMLElement;
 
     await waitFor(() => {
@@ -1529,8 +1548,8 @@ describe('Characters table view', () => {
     await user.click(await screen.findByRole('button', { name: 'Table' }));
 
     const table = await screen.findByRole('table');
-    expect(screen.queryByRole('heading', { name: 'Alts' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Ungrouped' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Alts · \d+$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /^Ungrouped · \d+$/ })).not.toBeInTheDocument();
     expect(within(table).getByText('Pilot One')).toBeInTheDocument();
     expect(within(table).getByText('Pilot Two')).toBeInTheDocument();
 

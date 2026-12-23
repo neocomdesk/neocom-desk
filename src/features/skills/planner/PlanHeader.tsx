@@ -142,6 +142,7 @@ export function PlanHeader({
         {badge && (
           <StatChip
             label={t('plans.headerSavingsLabel')}
+            className="max-sm:h-auto max-sm:min-w-0 max-sm:shrink max-sm:items-baseline max-sm:whitespace-normal"
             tooltipGlyph="info"
             tooltip={
               savingsShrankWithImplants ? t('plans.headerSavingsShrankWithImplants') : undefined

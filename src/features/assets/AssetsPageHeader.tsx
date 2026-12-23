@@ -40,8 +40,7 @@ export function AssetsPageHeader({
     crossCharacterFilter,
     shipsFilterIsAll,
     crossCharacterCandidates,
-    otherCharacterIds,
-    activeCrossCharacterData,
+    crossCharacterMissingNames,
     assetsResult,
     assetsExport,
   } = assetsData;
@@ -57,12 +56,12 @@ export function AssetsPageHeader({
         characterCount={crossCharacterCandidates.length}
         missingNames={
           tab === 'items'
-            ? activeCrossCharacterData?.skipped.map((c) => c.name)
+            ? crossCharacterMissingNames
             : shipsFilterIsAll
               ? tabMissingNames
               : undefined
         }
-        loading={otherCharacterIds.length > 0 && crossCharacterLoading}
+        loading={crossCharacterLoading}
       />
     ) : undefined;
   return (
