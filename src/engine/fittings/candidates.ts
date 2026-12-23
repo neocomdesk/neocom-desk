@@ -21,6 +21,7 @@ export interface BrowserNode<T extends CandidateEntry> {
   id: number;
   label: string;
   count: number;
+  iconTypeId: number;
   children: BrowserNode<T>[];
   items: T[];
 }
@@ -37,7 +38,14 @@ export function browserTree<T extends CandidateEntry>(
     if (existing) return existing;
     const group = groupsById.get(id);
     if (!group) return null;
-    const node: BrowserNode<T> = { id, label: group.name, count: 0, children: [], items: [] };
+    const node: BrowserNode<T> = {
+      id,
+      label: group.name,
+      count: 0,
+      iconTypeId: Number.POSITIVE_INFINITY,
+      children: [],
+      items: [],
+    };
     nodes.set(id, node);
     const parent = group.parentId === null ? null : nodeFor(group.parentId);
     if (parent) parent.children.push(node);
@@ -50,7 +58,9 @@ export function browserTree<T extends CandidateEntry>(
     nodeFor(entry.marketGroupId)!.items.push(entry);
     let id: number | null = entry.marketGroupId;
     while (id !== null) {
-      nodes.get(id)!.count += 1;
+      const node = nodes.get(id)!;
+      node.count += 1;
+      node.iconTypeId = Math.min(node.iconTypeId, entry.typeId);
       id = groupsById.get(id)?.parentId ?? null;
     }
   }

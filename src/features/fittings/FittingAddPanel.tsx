@@ -315,6 +315,7 @@ export function FittingAddPanel({
           )}
         >
           <Caret expanded={open} />
+          <TypeIcon typeId={node.iconTypeId} size={32} width={20} height={20} />
           <span className="min-w-0 flex-1 truncate">{node.label}</span>
           <span className="shrink-0 font-normal text-text-dim tabular-nums">{node.count}</span>
         </button>
