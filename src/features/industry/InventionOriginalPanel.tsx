@@ -119,7 +119,7 @@ export function InventionOriginalPanel({
 
 function CheapestValue({ cheapest }: { cheapest: AsyncLoad<number | null> }) {
   const { t } = useTranslation();
-  if (cheapest.status === 'loading') return <Spinner label={t('common.loading')} />;
+  if (cheapest.status === 'loading') return <Spinner size="sm" showLabel />;
   if (cheapest.status === 'failed')
     return (
       <span className="inline-flex flex-wrap items-center justify-end gap-x-2">
