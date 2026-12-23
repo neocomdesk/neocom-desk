@@ -44,6 +44,7 @@ export function ShipHologram({
   name,
   compact = false,
   padding = 0,
+  controlsBottom = '6%',
   stance,
   modules = [],
 }: {
@@ -51,6 +52,7 @@ export function ShipHologram({
   name: string;
   compact?: boolean;
   padding?: number;
+  controlsBottom?: string;
   stance?: TacticalModeKind;
   modules?: readonly FittingModule[];
 }) {
@@ -314,9 +316,10 @@ export function ShipHologram({
       {status === 'shown' && (
         <div
           className={cx(
-            'absolute bottom-[6%] left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
+            'absolute left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
             controlsClass
           )}
+          style={{ bottom: controlsBottom }}
         >
           {appearanceButton('sm')}
           {canWarp && warpButton('sm')}

@@ -4,6 +4,9 @@ import {
   RING_GAUGE_RADIUS,
   RING_INNER_RADIUS,
   RING_OUTER_RADIUS,
+  RING_VIEWER_CONTROLS_SIZE,
+  ringViewerControlsBottom,
+  cardSideFor,
   RING_POSITIONS,
   RING_SLOT_RADIUS,
   RING_TILE,
@@ -261,6 +264,19 @@ describe('ringRackButtonAngle', () => {
   });
 });
 
+describe('ringViewerControlsBottom', () => {
+  it('keeps the 3D viewer buttons inside the clear circle, clear of the slot band', () => {
+    const disc = RING_OUTER_RADIUS + 6;
+    const bottom = ringViewerControlsBottom(disc);
+    const { width, height } = RING_VIEWER_CONTROLS_SIZE;
+    for (const x of [-width / 2, width / 2]) {
+      for (const up of [bottom, bottom + height]) {
+        expect(Math.hypot(x, disc - up)).toBeLessThan(RING_INNER_RADIUS);
+      }
+    }
+  });
+});
+
 describe('arcPath', () => {
   it('draws clockwise when the angle grows, counter-clockwise when it shrinks', () => {
     expect(arcPath(0, 90, 10, 0, 0)).toBe('M0.0 -10.0A10 10 0 0 1 10.0 0.0');
@@ -317,5 +333,16 @@ describe('sectorPath', () => {
     expect(sectorPath(0, 0, 45, 5, 10, 90)).toBe(
       'M0.0 -10.0A10 10 0 0 1 10.0 0.0L5.0 0.0A5 5 0 0 0 0.0 -5.0Z'
     );
+  });
+});
+
+describe('cardSideFor', () => {
+  it('puts a slot card on the outer side of the ring', () => {
+    expect(cardSideFor(0)).toBe('top');
+    expect(cardSideFor(-15)).toBe('top');
+    expect(cardSideFor(90)).toBe('right');
+    expect(cardSideFor(180)).toBe('bottom');
+    expect(cardSideFor(-90)).toBe('left');
+    expect(cardSideFor(-135)).toBe('left');
   });
 });

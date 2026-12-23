@@ -524,7 +524,7 @@ describe('FittingRing with the editor’s item actions', () => {
     });
     const tooltip = await screen.findByRole('tooltip');
     expect(tooltip).toHaveTextContent('Autocannon');
-    expect(tooltip).toHaveTextContent('F1');
+    expect(tooltip).not.toHaveTextContent('F1');
     expect(tooltip).toHaveTextContent('Active');
     expect(tooltip).toHaveTextContent('Click to set Overheated');
     expect(screen.getAllByRole('tooltip')).toHaveLength(1);
@@ -535,7 +535,7 @@ describe('FittingRing with the editor’s item actions', () => {
       moduleResults: [
         {
           ...results[0]!,
-          weapon: { optimal: 15000, falloff: 12000, tracking: 0.0125, dps: 41.5 },
+          weapon: { optimal: 15000, falloff: 12000, tracking: 52.5, dps: 41.5 },
         },
         results[1]!,
       ],
@@ -547,7 +547,7 @@ describe('FittingRing with the editor’s item actions', () => {
     expect(tooltip).toHaveTextContent('Optimal range 15 km');
     expect(tooltip).toHaveTextContent('Falloff range 12 km');
     expect(tooltip).toHaveTextContent('Damage per second 41.5');
-    expect(tooltip).toHaveTextContent('Tracking 0.0125 rad/s');
+    expect(tooltip).toHaveTextContent('Tracking 52.50');
   });
 
   it('offers info, power and unfit buttons on a hovered module', () => {
@@ -555,7 +555,22 @@ describe('FittingRing with the editor’s item actions', () => {
     const { container } = renderRing(actions);
     expect(container.querySelector('[data-slot-action]')).toBeNull();
     fireEvent.pointerEnter(screen.getByLabelText(/^High slots 1: .*, active/));
-    expect(container.querySelectorAll('[data-slot-action]')).toHaveLength(3);
+    const buttons = [...container.querySelectorAll<HTMLElement>('[data-slot-action]')];
+    expect(buttons).toHaveLength(3);
+    const centres = buttons.map((button) => [
+      parseFloat(button.style.left) + parseFloat(button.style.width) / 2,
+      parseFloat(button.style.top) + parseFloat(button.style.height) / 2,
+    ]);
+    const size = parseFloat(buttons[0]!.style.width);
+    for (const [a, b] of [
+      [0, 1],
+      [1, 2],
+      [0, 2],
+    ] as const) {
+      expect(
+        Math.hypot(centres[a]![0]! - centres[b]![0]!, centres[a]![1]! - centres[b]![1]!)
+      ).toBeGreaterThan(size);
+    }
     fireEvent.click(container.querySelector('[data-slot-action="power"]')!);
     expect(actions.setState).toHaveBeenCalledWith('high', 0, 'overload');
     fireEvent.click(container.querySelector('[data-slot-action="unfit"]')!);
