@@ -4607,6 +4607,8 @@
     "jobSlotBreakdown": "{{category}} {{used}}/{{max}}",
     "jobSlotBreakdownUnknown": "{{category}} —",
     "jobsShowList": "Show job list",
+    "jobsShowAll_one": "Show {{count}} job",
+    "jobsShowAll_other": "Show all {{count}} jobs",
     "jobsHideList": "Hide job list",
     "setup": "Setup",
     "setupEdit": "Edit setup",

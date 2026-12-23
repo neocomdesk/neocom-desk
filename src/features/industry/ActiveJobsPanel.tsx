@@ -31,6 +31,7 @@ import {
   CachedNotice,
   plainTextActionClassName,
 } from '@/components/ui';
+import { sortRows } from '@/components/ui/dataTableSort';
 import * as Icon from '@/components/ui/icons';
 import { GrantBanner } from '@/app/GrantNote';
 import { db, type BuildPlanRecord } from '@/db';
@@ -103,6 +104,7 @@ const JOB_FILTER_PARAMS = {
   'jobs.status': enumSetParam<JobStatusFilter>(['completingSoon', 'done'], []),
   'jobs.view': enumParam(['active', 'history'] as const, 'active'),
 };
+const PHONE_PREVIEW_ROWS = 5;
 const JOBS_DEFAULT_SORT = { columnId: 'endsIn', direction: 'asc' } as const;
 
 function JobFilterMenu<T extends string | number>({
@@ -139,6 +141,7 @@ function JobFilterMenu<T extends string | number>({
 
 interface ActiveJobsPanelProps {
   characterId: number;
+  opensOnPhone?: boolean;
 }
 
 interface Snapshot {
@@ -179,7 +182,7 @@ async function loadActiveJobsSnapshot(characterId: number): Promise<Snapshot> {
   }
 }
 
-export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
+export function ActiveJobsPanel({ characterId, opensOnPhone = true }: ActiveJobsPanelProps) {
   const { t } = useTranslation();
   const now = useTicker(JOBS_TICK_MS);
   const [jobFilters, setJobFilters] = useUrlParams(JOB_FILTER_PARAMS);
@@ -188,6 +191,7 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
   const statusFilter = jobFilters['jobs.status'];
   const isPhone = useIsPhone();
   const [expanded, setExpanded] = useState<boolean | null>(null);
+  const [showAllJobs, setShowAllJobs] = useState(false);
   const highlightedJobId = useHighlightParam();
   const { data, loading, refreshCount, refresh } = useRouteSnapshot(
     loadActiveJobsSnapshot,
@@ -374,7 +378,7 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
   const listExpanded =
     expanded ??
     (historyView ||
-      isPhone ||
+      (isPhone && opensOnPhone) ||
       (highlightedJobId !== null && jobs.some((job) => job.job_id === highlightedJobId)));
   const showList = !collapsible || listExpanded;
   const showCharacterColumn = new Set(jobs.map((job) => job.characterId)).size > 1;
@@ -550,11 +554,23 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
     columns.map((column) => column.id)
   );
 
+  const { columnId: sortColumnId, direction: sortDirection } = sortProps.sort;
+  const listedJobs = useMemo(() => {
+    if (!isPhone || showAllJobs) return filteredJobs;
+    const sortColumn = columns.find((column) => column.id === sortColumnId);
+    const sorted = sortColumn ? sortRows(filteredJobs, sortColumn, sortDirection) : filteredJobs;
+    return sorted.filter(
+      (job, index) => index < PHONE_PREVIEW_ROWS || job.job_id === highlightedJobId
+    );
+  }, [isPhone, showAllJobs, filteredJobs, columns, sortColumnId, sortDirection, highlightedJobId]);
+  const jobListRef = useRef<HTMLDivElement>(null);
+
   const jobsCsv = useMemo(() => jobsCsvColumns(t, nameForBlueprint), [t, nameForBlueprint]);
   const jobsExport = useTableExport({
     surface: 'industry-jobs',
     rows: filteredJobs,
     columns: jobsCsv,
+    source: 'sorted-rows',
   });
   const historyCsv = useMemo(
     () => jobHistoryCsvColumns(t, nameForBlueprint, historyStates, dismissedJobIds),
@@ -602,6 +618,11 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
       })}
     </HintText>
   );
+
+  function toggleList() {
+    setExpanded(!listExpanded);
+    setShowAllJobs(true);
+  }
 
   function changeView(view: 'active' | 'history') {
     setJobFilters({ 'jobs.view': view });
@@ -708,13 +729,13 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
           {!collapsible && listActions}
         </span>
       }
-      onHeaderToggle={collapsible ? () => setExpanded(!listExpanded) : undefined}
+      onHeaderToggle={collapsible ? toggleList : undefined}
       leading={
         collapsible && (
           <CaretToggle
             expanded={listExpanded}
             label={listExpanded ? t('industry.jobsHideList') : t('industry.jobsShowList')}
-            onClick={() => setExpanded(!listExpanded)}
+            onClick={toggleList}
           />
         )
       }
@@ -869,23 +890,41 @@ export function ActiveJobsPanel({ characterId }: ActiveJobsPanelProps) {
               }
             />
           ) : (
-            <TableScroll>
-              <DataTable
-                {...jobsExport.tableProps}
-                columns={columns}
-                rows={filteredJobs}
-                rowKey={(job) => job.job_id}
-                highlightRowKey={highlightedJobId}
-                label={t('industry.jobsTitle')}
-                {...sortProps}
-                density="compact"
-                stackLayout="dense"
-                mobileSort
-                rowClassName={(job) =>
-                  toneClass(jobTone(job), { warning: 'bg-warning/10', success: 'bg-success/10' })
-                }
-              />
-            </TableScroll>
+            <div ref={jobListRef} className="space-y-2">
+              <TableScroll>
+                <DataTable
+                  {...jobsExport.tableProps}
+                  columns={columns}
+                  rows={listedJobs}
+                  rowKey={(job) => job.job_id}
+                  highlightRowKey={highlightedJobId}
+                  label={t('industry.jobsTitle')}
+                  {...sortProps}
+                  density="compact"
+                  stackLayout="dense"
+                  mobileSort
+                  rowClassName={(job) =>
+                    toneClass(jobTone(job), { warning: 'bg-warning/10', success: 'bg-success/10' })
+                  }
+                />
+              </TableScroll>
+              {listedJobs.length < filteredJobs.length && (
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    setShowAllJobs(true);
+                    focusAfterCommit(() =>
+                      jobListRef.current
+                        ?.querySelectorAll<HTMLElement>('tbody tr')
+                        .item(PHONE_PREVIEW_ROWS)
+                    );
+                  }}
+                >
+                  {t('industry.jobsShowAll', { count: filteredJobs.length })}
+                </Button>
+              )}
+            </div>
           )}
         </div>
       )}

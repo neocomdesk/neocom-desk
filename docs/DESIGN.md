@@ -1787,6 +1787,8 @@ Rows:
 
 A list that pages shows its newest ten rows, then a full-width ghost `Button size="sm"` in the foot of its panel: "Load older {noun} ({n} more)". Each press adds ten more. Once everything is on screen after the reader asked for more, the foot becomes one quiet end line ("That is every {noun} there is.") and the button is gone; a list that fits its first page has neither. It is a button, not a link: it changes this page, it goes nowhere. Mail's "Load more" is the older precedent. The Corp Tax Book's `BookSection` is the shared shape.
 
+A list that opens by itself above the page's own content (Industry's Jobs on a phone) shows its first five rows and one full-width ghost "Show all N jobs". One press shows the rest. Five rows or fewer have no button, and a row a deep link names is always shown.
+
 ### Transient messages
 
 A write the app makes on the pilot's behalf (Continue the session's automatic mode, a Survey connection assigning moon ore) announces itself with the same Undo `Toast`, naming what it did. A confirmation that offers Undo is a `Toast` with `onClose` that expires after 8 s; one that offers only another action stays until dismissed — close button, Escape, the next toast, or a route change — because a timer can remove the button while it has focus (WCAG 2.2.1). A plain note ("Copied") or an Undo toast pauses its clock while hovered or focused. The toast is portalled to the end of the page, so **Alt+Z** (`aria-keyshortcuts` on the Undo button) moves focus onto the newest Undo from anywhere; focus holds the clock, Enter or Space undoes, Escape closes and returns focus.

@@ -1834,3 +1834,92 @@ describe('ActiveJobsPanel: Job History (#2866)', () => {
     expect((await db.industryJobHistory.get(CHAR_ID))?.jobs.map((j) => j.job_id)).toEqual([1]);
   });
 });
+
+describe('ActiveJobsPanel: phone preview', () => {
+  function jobAt(id: number) {
+    return {
+      job_id: id,
+      activity_id: 1,
+      blueprint_type_id: 100,
+      product_type_id: 200,
+      facility_id: 60003760,
+      station_id: 60003760,
+      runs: 100 - id,
+      start_date: new Date(NOW.getTime() - 60 * 60_000).toISOString(),
+      end_date: new Date(NOW.getTime() + id * 60 * 60_000).toISOString(),
+      status: 'active',
+    };
+  }
+
+  function renderPhone(count: number, { url = '/industry', opensOnPhone = true } = {}) {
+    stubViewport(PHONE_QUERY);
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    vi.setSystemTime(NOW);
+    const jobs = Array.from({ length: count }, (_, index) => jobAt(index + 1));
+    server.use(http.get(jobsUrl(), () => HttpResponse.json(jobs)));
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <FakeItemActions>
+          <ActiveJobsPanel characterId={CHAR_ID} opensOnPhone={opensOnPhone} />
+        </FakeItemActions>
+      </MemoryRouter>
+    );
+  }
+
+  const rowKeys = () =>
+    [...document.querySelectorAll('tbody tr')].map((row) => row.getAttribute('data-row-key'));
+
+  it('opens with the first five jobs, and Show all lists the rest', async () => {
+    renderPhone(8);
+
+    const showAll = await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['1', '2', '3', '4', '5']);
+
+    fireEvent.click(showAll);
+
+    expect(rowKeys()).toHaveLength(8);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument();
+    expect(document.querySelectorAll('tbody tr')[5]).toHaveFocus();
+  });
+
+  it('previews the first five in the current sort', async () => {
+    renderPhone(8, { url: '/industry?jobs.sort=runs:asc' });
+
+    await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['8', '7', '6', '5', '4']);
+  });
+
+  it('has no Show all with five jobs', async () => {
+    renderPhone(5);
+
+    await screen.findByRole('table');
+    expect(rowKeys()).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).not.toBeInTheDocument();
+  });
+
+  it('also shows a highlighted job from beyond the first five', async () => {
+    renderPhone(8, { url: '/industry?highlight=7' });
+
+    await screen.findByRole('button', { name: 'Show all 8 jobs' });
+    expect(rowKeys()).toEqual(['1', '2', '3', '4', '5', '7']);
+  });
+
+  it('lists every job once the pilot has used the caret', async () => {
+    renderPhone(8);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide job list' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show job list' }));
+
+    expect(rowKeys()).toHaveLength(8);
+  });
+
+  it('stays folded where the page asks for it, and one tap opens it', async () => {
+    renderPhone(8, { opensOnPhone: false });
+
+    const caret = await screen.findByRole('button', { name: 'Show job list' });
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+
+    fireEvent.click(caret);
+    expect(rowKeys()).toHaveLength(8);
+  });
+});

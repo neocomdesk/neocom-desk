@@ -20,6 +20,7 @@ export interface IndustryHeaderProps {
   onTabChange: (tab: IndustryTab) => void;
   blueprintsNeedsReauth: boolean;
   tabsActivation?: 'automatic' | 'manual';
+  jobsOpenOnPhone?: boolean;
   meta?: ReactNode;
   actions?: ReactNode;
 }
@@ -56,6 +57,7 @@ export function IndustryHeader({
   onTabChange,
   blueprintsNeedsReauth,
   tabsActivation = 'automatic',
+  jobsOpenOnPhone = true,
   meta,
   actions,
 }: IndustryHeaderProps) {
@@ -81,7 +83,9 @@ export function IndustryHeader({
           </>
         }
       />
-      {!visitor && <ActiveJobsPanel characterId={activeCharacterId} />}
+      {!visitor && (
+        <ActiveJobsPanel characterId={activeCharacterId} opensOnPhone={jobsOpenOnPhone} />
+      )}
 
       {blueprintsNeedsReauth && (
         <Panel title={t('industry.blueprintsTitle')}>

@@ -4409,6 +4409,7 @@
     "jobSlotBreakdown": "{{category}} {{used}}/{{max}}",
     "jobSlotBreakdownUnknown": "{{category}} —",
     "jobsShowList": "ジョブ一覧を表示",
+    "jobsShowAll_other": "ジョブを{{count}}件すべて表示",
     "jobsHideList": "ジョブ一覧を非表示",
     "setup": "セットアップ",
     "setupEdit": "セットアップを編集",

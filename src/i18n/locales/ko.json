@@ -4408,6 +4408,7 @@
     "jobSlotBreakdown": "{{category}} {{used}}/{{max}}",
     "jobSlotBreakdownUnknown": "{{category}} —",
     "jobsShowList": "작업 목록 표시",
+    "jobsShowAll_other": "작업 {{count}}건 모두 표시",
     "jobsHideList": "작업 목록 숨기기",
     "setup": "설정",
     "setupEdit": "설정 편집",

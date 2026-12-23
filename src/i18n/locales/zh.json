@@ -4408,6 +4408,7 @@
     "jobSlotBreakdown": "{{category}} {{used}}/{{max}}",
     "jobSlotBreakdownUnknown": "{{category}} —",
     "jobsShowList": "显示任务列表",
+    "jobsShowAll_other": "显示全部 {{count}} 个任务",
     "jobsHideList": "隐藏任务列表",
     "setup": "设置",
     "setupEdit": "编辑设置",
