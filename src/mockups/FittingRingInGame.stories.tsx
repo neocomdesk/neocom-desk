@@ -463,8 +463,9 @@ function ProposedRing({
             const open = radial?.rack === rack;
             return (
               <g key={`btn-${rack}`} transform={`translate(${C + p.x} ${C + p.y})`}>
-                <circle r="15" className={open ? 'fill-accent/25' : 'fill-bg/60'} />
+                <circle r="11" className={open ? 'fill-accent/25' : 'fill-bg/60'} />
                 <path
+                  transform="scale(0.68)"
                   d="M-4 -12A12.5 12.5 0 0 1 4 -12M12 -4A12.5 12.5 0 0 1 12 4M4 12A12.5 12.5 0 0 1 -4 12M-12 4A12.5 12.5 0 0 1 -12 -4"
                   fill="none"
                   strokeWidth="2.2"
@@ -507,8 +508,8 @@ function ProposedRing({
         {radial && (
           <g>
             <RadialMenu
-              x={C + ringPoint(ringSlotAngle(radial.rack, 0) - 12, mid - 95).x}
-              y={C + ringPoint(ringSlotAngle(radial.rack, 0) - 12, mid - 95).y}
+              x={C + ringPoint(ringSlotAngle(radial.rack, 0) - 14, mid - 95).x}
+              y={C + ringPoint(ringSlotAngle(radial.rack, 0) - 14, mid - 95).y}
               hot={radial.hot}
             />
             <g transform={`translate(${C + 40} ${C + 150})`}>
