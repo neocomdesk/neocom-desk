@@ -330,13 +330,21 @@ async function colonyPanelFor(planet: string): Promise<HTMLElement> {
 function groupOf(element: HTMLElement): string {
   const section = element.closest('section');
   if (!section) throw new Error('no colony group');
-  return within(section).getByRole('heading').textContent ?? '';
+  return within(section).getAllByRole('heading')[0].textContent ?? '';
 }
 
 function rowStatuses(): (string | null)[] {
   return [...document.querySelectorAll('[data-colony-status]')].map((row) =>
     row.getAttribute('data-colony-status')
   );
+}
+
+function detailItem(panel: HTMLElement, name: string): HTMLElement {
+  const item = within(panel)
+    .getAllByRole('listitem')
+    .find((each) => each.textContent?.startsWith(name));
+  if (!item) throw new Error(`no ${name} in the opened row`);
+  return item;
 }
 
 const altsChip = () => screen.getByRole('button', { name: /^Show alts' colonies/ });
@@ -351,7 +359,7 @@ describe('PlanetaryIndustry', () => {
         name: /^Jita IV.*Stopped .+ ago.*Restart the extractor/,
       })
     ).toHaveAttribute('aria-expanded', 'true');
-    expect(within(panel).getByText('Unknown product, 1 head, stopped')).toBeInTheDocument();
+    expect(detailItem(panel, 'Unknown product')).toHaveTextContent(/Stopped.*1 head/);
     expect(
       within(panel).getByRole('checkbox', { name: /Restart the extractor/ })
     ).toBeInTheDocument();
@@ -393,9 +401,8 @@ describe('PlanetaryIndustry', () => {
     expect(
       within(panel).getByRole('button', { name: /^Jita IV.*Stopped .+ ago/ })
     ).toBeInTheDocument();
-    expect(
-      within(panel).getByText('Nothing filled or ran dry before the extractors stopped.')
-    ).toBeInTheDocument();
+    expect(within(panel).getByText('Stopped')).toBeInTheDocument();
+    expect(within(panel).queryByText(/^(Fed|Room until)/)).not.toBeInTheDocument();
     expect(within(panel).queryByText(/No details yet/)).not.toBeInTheDocument();
   });
 
@@ -403,7 +410,7 @@ describe('PlanetaryIndustry', () => {
     await renderIndustryRoutes();
     await settled();
     expect(screen.getByRole('heading', { name: '1 colony needs you now' })).toBeInTheDocument();
-    expect(screen.getByText(/^About \d+ minutes?, in one login$/)).toBeInTheDocument();
+    expect(screen.getByText(/^About \d+ minutes?$/)).toBeInTheDocument();
     const row = screen.getByRole('button', { name: /^Jita IV.*Restart the extractor/ });
     expect(groupOf(row)).toMatch(/^Do now/);
   });
@@ -549,7 +556,7 @@ describe('PlanetaryIndustry', () => {
     );
     await renderIndustryRoutes();
     const panel = await colonyPanelFor('Jita IV');
-    expect(within(panel).getByText(/^Felsic Magma, 1 head, stops /)).toBeInTheDocument();
+    expect(detailItem(panel, 'Felsic Magma')).toHaveTextContent(/Stops in .*1 head/);
     expect(within(panel).getByRole('link', { name: 'How is it made?' })).toHaveAttribute(
       'href',
       `/planetary-industry/map?product=${PRODUCT_ID}`
@@ -565,7 +572,7 @@ describe('PlanetaryIndustry', () => {
     );
     await renderIndustryRoutes();
     const panel = await colonyPanelFor('Jita IV');
-    expect(within(panel).getByText('2 making Bacteria')).toBeInTheDocument();
+    expect(within(panel).getByText('2× Bacteria')).toBeInTheDocument();
   });
 
   it('shows an unknown status rather than a confident Healthy when a colony detail failed to load', async () => {
@@ -792,9 +799,7 @@ describe('PlanetaryIndustry', () => {
 
     const user = userEvent.setup({ delay: null });
     await user.click(await screen.findByRole('button', { name: /^Planets and customs.*0 of 1/ }));
-    expect(
-      screen.getByText(/Left out: we couldn't measure the building links/)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Left out: links not measured/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Change planets or customs' }));
     const dialog = await screen.findByRole('dialog', { name: 'Planets and customs' });
     expect(within(dialog).getByRole('checkbox', { name: /^Jita IV/ })).toBeDisabled();
@@ -975,7 +980,7 @@ describe('PlanetaryIndustry', () => {
       window.history.pushState({}, '', '/planetary-industry/plan');
       await renderIndustryRoutes();
       expect(await screen.findByText(NOTICE)).toBeInTheDocument();
-      expect(await screen.findByText(/^This ranks by ISK, so it needs prices/)).toBeInTheDocument();
+      expect(await screen.findByText(/^Ranks by ISK, so it needs prices/)).toBeInTheDocument();
       expect(document.body).not.toHaveTextContent(/\d[KMB]?\/day/);
     });
 
@@ -1230,7 +1235,7 @@ describe('PlanetaryIndustry', () => {
       window.history.pushState({}, '', `/planetary-industry/${tab}`);
       await renderIndustryRoutes();
       const line = await screen.findByTestId('pi-price-line');
-      expect(line).toHaveTextContent(/ISK figures are estimates at .+ prices/);
+      expect(line).toHaveTextContent(/Est\. at .+ prices/);
       expect(
         within(line).getByRole('button', { name: /, Where do you sell\?$/ })
       ).toBeInTheDocument();
@@ -1247,7 +1252,7 @@ describe('PlanetaryIndustry', () => {
     const user = userEvent.setup({ delay: null });
     await user.click(altsChip());
 
-    expect(screen.getByText(/^Unread Alt's planets aren't loaded yet/)).toBeInTheDocument();
+    expect(screen.getByText(/^Unread Alt: planets not loaded/)).toBeInTheDocument();
     expect(screen.getByText('No colonies: Empty Alt.')).toBeInTheDocument();
   });
 
