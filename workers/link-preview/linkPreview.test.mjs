@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { handleRequest } from './linkPreview.mjs';
 import { PAGE_PATTERNS, pageCard } from './pages.mjs';
+import { SEARCH_PAGES, SITE, cardImagePath, sitemapXml } from './searchPages.mjs';
+import { isVisitorPath } from '@/app/visitorMode';
+import { tabbedPageFor } from '@/app/pageTabs';
+import { tabFromPathname } from '@/lib/pageTabs';
 import { documentTitleFor } from '@/app/documentTitle';
 import { encodeFittingShare } from '@/engine/fittings/fittingShare';
 import { encodeAppraisalList } from '@/engine/market/appraisalListCode';
@@ -122,6 +126,48 @@ describe('page cards', () => {
   it('falls back to the page card when a source fails', async () => {
     const res = await get(`/fleets/${OP}`);
     expect(meta(await res.text(), 'og:title')).toBe('Fleet Op · Neocom Desk');
+  });
+});
+
+describe('search pages', () => {
+  const paths = Object.keys(SEARCH_PAGES);
+  const canonical = (html) => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+
+  it.each(paths)('%s opens without a login on a real tab, and has its card image', (path) => {
+    const tabbed = tabbedPageFor(path);
+    expect(isVisitorPath(path)).toBe(true);
+    if (tabbed) expect(tabFromPathname(tabbed, path)).not.toBeNull();
+    expect(pageCard(path)).not.toBeNull();
+    expect(existsSync(new URL(`../../public${cardImagePath(path)}`, import.meta.url))).toBe(true);
+  });
+
+  it('gives each page its own title and description', () => {
+    const pages = Object.values(SEARCH_PAGES);
+    for (const key of ['title', 'description'])
+      expect(new Set(pages.map((p) => p[key])).size).toBe(pages.length);
+    expect(pages.filter((p) => p.title.length > 60 || p.description.length > 160)).toEqual([]);
+  });
+
+  it('serves a crawler the title, big image and canonical address', async () => {
+    const html = await (
+      await get('/market/appraisal?x=1', stub({}), 'Mozilla/5.0 (compatible; Googlebot/2.1)')
+    ).text();
+    expect(html).toContain(`<title>${SEARCH_PAGES['/market/appraisal'].title}`);
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image');
+    expect(meta(html, 'og:image:width')).toBe('1200');
+    expect(canonical(html)).toBe(`${SITE}/market/appraisal`);
+  });
+
+  it('points short addresses at the page they open', async () => {
+    expect(canonical(await (await get('/market')).text())).toBe(`${SITE}/market/browser`);
+    expect(canonical(await (await get('/login')).text())).toBe(`${SITE}/`);
+    expect(canonical(await (await get('/mail')).text())).toBeUndefined();
+  });
+
+  it('lists every search page once in the sitemap', () => {
+    const locs = [...sitemapXml().matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(new Set(locs).size).toBe(locs.length);
+    expect(locs).toEqual(expect.arrayContaining(['/', ...paths].map((p) => SITE + p)));
   });
 });
 

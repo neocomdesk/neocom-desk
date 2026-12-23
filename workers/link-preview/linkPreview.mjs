@@ -1,5 +1,6 @@
 import { CARD_PARAMS, dataCard } from './cards.mjs';
-import { pageCard } from './pages.mjs';
+import { pageCard, trimPath } from './pages.mjs';
+import { searchCard } from './searchPages.mjs';
 import { sources } from './sources.mjs';
 
 const ICON = 'https://neocomdesk.com/icons/icon-192.png';
@@ -17,16 +18,18 @@ function swap(html, attr, key, value) {
   return html.replace(tag, (_, open, close) => open + escapeAttr(value) + close);
 }
 
-export function rewrite(html, card) {
+export function rewrite(html, card, canonical) {
   let out = html.replace(/<title>[^<]*<\/title>/, () => `<title>${escapeAttr(card.title)}</title>`);
   out = swap(out, 'property', 'og:title', card.title);
   out = swap(out, 'property', 'og:description', card.description);
   out = swap(out, 'name', 'description', card.description);
   out = swap(out, 'property', 'og:image', card.image ?? ICON);
   const size = card.image ? '128' : '192';
-  out = swap(out, 'property', 'og:image:width', size);
-  out = swap(out, 'property', 'og:image:height', size);
-  out = swap(out, 'name', 'twitter:card', 'summary');
+  out = swap(out, 'property', 'og:image:width', card.large ? '1200' : size);
+  out = swap(out, 'property', 'og:image:height', card.large ? '630' : size);
+  out = swap(out, 'name', 'twitter:card', card.large ? 'summary_large_image' : 'summary');
+  if (canonical)
+    out = out.replace('</head>', () => `<link rel="canonical" href="${canonical}" /></head>`);
   return card.color ? swap(out, 'name', 'theme-color', card.color) : out;
 }
 
@@ -59,8 +62,10 @@ export async function handleRequest(request, fetchFn = fetch, { cache, now = Dat
     if (!['GET', 'HEAD'].includes(request.method) || !type.includes('text/html')) return origin;
     if (![200, 404].includes(origin.status)) return origin;
     if (PRERENDERED.includes(url.pathname) && !url.search) return origin;
-    const page = pageCard(url.pathname);
-    if (!page) return origin;
+    const known = pageCard(url.pathname);
+    if (!known) return origin;
+    const search = searchCard(trimPath(url.pathname));
+    const page = search.card ?? known;
 
     const headers = new Headers(origin.headers);
     ['content-length', 'content-encoding', 'etag'].forEach((h) => headers.delete(h));
@@ -70,7 +75,7 @@ export async function handleRequest(request, fetchFn = fetch, { cache, now = Dat
     const isBot = PREVIEW_BOT.test(request.headers.get('user-agent') ?? '');
     const html = await origin.clone().text();
     const card = (isBot && (await liveCard(url, fetchFn, cache, now).catch(() => null))) || page;
-    return respond(rewrite(html, card));
+    return respond(rewrite(html, card, search.canonical));
   } catch {
     return origin;
   }
