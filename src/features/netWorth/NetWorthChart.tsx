@@ -28,6 +28,7 @@ import { CharacterSwatch } from './CharacterSwatch';
 import { LAYER_COLOR, LAYER_LABEL_KEYS, characterStroke } from './layerMeta';
 
 const MAX_X_TICKS = 5;
+const MAX_DOTTED_DAYS = 90;
 const HATCH_ID = 'net-worth-hatch';
 
 export interface NetWorthChartLine {
@@ -242,7 +243,7 @@ export default function NetWorthChart(props: NetWorthChartProps) {
                     stroke={color}
                     strokeDasharray={dash}
                     strokeWidth={2}
-                    dot={{ r: 2 }}
+                    dot={rows.length > MAX_DOTTED_DAYS ? false : { r: 2 }}
                     activeDot={{ r: 4, onClick: () => props.onSelect(line.characterId) }}
                     connectNulls={false}
                     style={{ cursor: 'pointer' }}

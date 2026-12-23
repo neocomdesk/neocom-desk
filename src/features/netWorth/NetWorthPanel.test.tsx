@@ -9,11 +9,20 @@ import type { NetWorthSnapshotRow } from '@/engine/netWorth/snapshot';
 import { NetWorthPanel, type NetWorthPanelProps } from './NetWorthPanel';
 import { useNetWorthHiddenCharacters, useNetWorthHiddenLayers } from './netWorthSettings';
 import { REQUIRED_SCOPES } from './recordSnapshots';
+import { useWalletRange } from './walletRange';
 
 vi.mock('@/features/character/wallet', () => ({
   loadWalletJournal: vi.fn(async () => null),
 }));
-vi.mock('./NetWorthChart', () => ({ default: () => <div data-testid="chart" /> }));
+vi.mock('./NetWorthChart', () => ({
+  default: ({ rows, lines = [] }: { rows: { day: string }[]; lines?: { name: string }[] }) => (
+    <div
+      data-testid="chart"
+      data-days={rows.length}
+      data-lines={lines.map((line) => line.name).join(',')}
+    />
+  ),
+}));
 
 const A = { characterId: 1, name: 'Ava' };
 const B = { characterId: 2, name: 'Bo' };
@@ -75,6 +84,7 @@ beforeEach(async () => {
   await db.open();
   useNetWorthHiddenLayers.setState({ value: [], hydrated: false });
   useNetWorthHiddenCharacters.setState({ value: [], hydrated: false });
+  useWalletRange.setState({ value: '30', hydrated: true });
 });
 
 describe('NetWorthPanel, several Characters', () => {
@@ -201,6 +211,65 @@ describe('NetWorthPanel, several Characters', () => {
     await vi.waitFor(async () =>
       expect((await db.settings.get('netWorthHiddenLayers'))?.value).toEqual(['assets'])
     );
+  });
+});
+
+describe('NetWorthPanel, more Characters than the chart can draw', () => {
+  const crowd = Array.from({ length: 8 }, (_, i) => ({
+    characterId: i + 1,
+    name: `Pilot ${i + 1}`,
+  }));
+
+  async function seedCrowd() {
+    const ids = crowd.map((c) => c.characterId);
+    await seed({ covered: ids, ids });
+    await db.netWorthSnapshots.bulkPut(ids.map((id) => snap(id, id * 1000)));
+  }
+  const drawnNames = () => screen.getByTestId('chart').getAttribute('data-lines');
+
+  it('draws the six largest, keys only those rows, and says the total counts everyone', async () => {
+    await seedCrowd();
+    renderPanel({ characters: crowd });
+    expect(
+      await screen.findByText('Largest 6 of 8 drawn. Net worth counts all 8.')
+    ).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(drawnNames()).toBe('Pilot 3,Pilot 4,Pilot 5,Pilot 6,Pilot 7,Pilot 8')
+    );
+    expect(netWorthFigure()).toHaveTextContent(/^44,272$/);
+    expect(screen.getAllByTestId('character-swatch')).toHaveLength(6);
+    expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(8);
+  });
+
+  it('brings the next largest in when a large one is unticked, then drops the caption', async () => {
+    const user = userEvent.setup();
+    await seedCrowd();
+    renderPanel({ characters: crowd });
+    await screen.findByText(/^Largest 6 of 8 drawn/);
+    await user.click(screen.getByRole('checkbox', { name: 'Show Pilot 8 on the chart' }));
+    expect(await screen.findByText(/^Largest 6 of 7 drawn/)).toBeInTheDocument();
+    expect(drawnNames()).toBe('Pilot 2,Pilot 3,Pilot 4,Pilot 5,Pilot 6,Pilot 7');
+    await user.click(screen.getByRole('checkbox', { name: 'Show Pilot 7 on the chart' }));
+    await vi.waitFor(() => expect(screen.queryByText(/^Largest/)).toBeNull());
+  });
+
+  it('does not claim to count everyone when a Character must log in again', async () => {
+    await seedCrowd();
+    renderPanel({
+      characters: crowd,
+      liveWallet: new Map([[8, { balance: null, needsReauth: true }]]),
+    });
+    expect(await screen.findByText('Largest 6 of 8 drawn.')).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(drawnNames()).toBe('Pilot 2,Pilot 3,Pilot 4,Pilot 5,Pilot 6,Pilot 7')
+    );
+  });
+
+  it('invents no days before a history shorter than the range', async () => {
+    await seed({ covered: [1, 2] });
+    useWalletRange.setState({ value: '365', hydrated: true });
+    renderPanel({ characters: [A, B] });
+    expect(await screen.findByTestId('chart')).toHaveAttribute('data-days', '1');
   });
 });
 
