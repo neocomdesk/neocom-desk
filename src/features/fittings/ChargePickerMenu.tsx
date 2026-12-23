@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next';
-import { MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui';
+import {
+  MenuItem,
+  MenuSeparator,
+  MenuSub,
+  MenuSubContent,
+  MenuSubTrigger,
+  TypeIcon,
+} from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { formatCompactNumber } from '@/lib/compactNumber';
@@ -67,8 +74,15 @@ export function ChargePickerMenuItems({
             <MenuItem key={key} onSelect={() => load(choice)}>
               <span className="flex w-full min-w-0 items-baseline justify-between gap-4">
                 <span>{t(`fittings.chargePicker.${key}`)}</span>
-                <span className="truncate text-[0.6875rem] text-text-dim">
-                  {chargeShortName(choice)}
+                <span className="flex min-w-0 items-center gap-1.5 text-[0.6875rem] text-text-dim">
+                  <TypeIcon
+                    typeId={choice.typeId}
+                    size={32}
+                    width={16}
+                    height={16}
+                    className="shrink-0"
+                  />
+                  <span className="truncate">{chargeShortName(choice)}</span>
                 </span>
               </span>
             </MenuItem>
@@ -94,7 +108,14 @@ export function ChargePickerMenuItems({
                   holds && 'font-semibold'
                 )}
               >
-                <span className="truncate">
+                <span className="flex min-w-0 items-center gap-1.5 truncate">
+                  <TypeIcon
+                    typeId={rep.typeId}
+                    size={32}
+                    width={16}
+                    height={16}
+                    className="shrink-0"
+                  />
                   {holds && (
                     <Icon.ChargeLoaded
                       size={Icon.ICON_SIZE.sm}
@@ -132,7 +153,19 @@ export function ChargePickerMenuItems({
                     )}
                   >
                     <span className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-3">
-                      <span className={cx('truncate', c.typeId === loaded && 'font-semibold')}>
+                      <span
+                        className={cx(
+                          'flex min-w-0 items-center gap-1.5 truncate',
+                          c.typeId === loaded && 'font-semibold'
+                        )}
+                      >
+                        <TypeIcon
+                          typeId={c.typeId}
+                          size={32}
+                          width={16}
+                          height={16}
+                          className="shrink-0"
+                        />
                         {c.typeId === loaded && (
                           <Icon.ChargeLoaded
                             size={Icon.ICON_SIZE.sm}
