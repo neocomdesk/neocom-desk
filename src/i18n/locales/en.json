@@ -12312,7 +12312,8 @@
         "raws": "Where each raw material comes from",
         "needsType": "needs {{types}}",
         "have": "You have this",
-        "onMap": "See it on the Map"
+        "onMap": "See it on the Map",
+        "noEstimate": "No estimate"
       },
       "goal": {
         "title": "Can my planets make this?",

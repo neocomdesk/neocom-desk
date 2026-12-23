@@ -45,7 +45,6 @@ export interface SupplyRun {
   units: number;
   m3: number;
   volumeIncomplete: boolean;
-  oldestFetchedAtMs: number | null;
   planned: { key: string; productTypeId: number; count: number; existing: number }[];
 }
 
@@ -170,7 +169,6 @@ export function supplyRun(input: {
   const included = eligible.filter(({ key }) => !excluded.has(key));
   const everyHost = haulManifest(eligible, days);
   const manifest = haulManifest(included, days);
-  const fetched = included.flatMap(({ entry }) => entry.fetchedAtMs ?? []);
   return {
     days,
     hosts: eligible.map(({ entry }) => hostOf(entry)),
@@ -197,7 +195,6 @@ export function supplyRun(input: {
     units: manifest.units,
     m3: manifest.m3,
     volumeIncomplete: manifest.volumeIncomplete,
-    oldestFetchedAtMs: fetched.length > 0 ? Math.min(...fetched) : null,
     planned: eligible.flatMap(({ key }) =>
       (input.planned.get(key) ?? []).map((factories) => ({ key, ...factories }))
     ),

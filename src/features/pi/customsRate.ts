@@ -47,11 +47,3 @@ export function colonySpaceFor(security: number | null): ColonySpace {
 export function customsRatePercent(rate: number): number {
   return Math.round(rate * 10_000) / 100;
 }
-
-export function hostRateFor(
-  planetId: number,
-  taxRateByPlanet: ReadonlyMap<number, number> | undefined,
-  taxRate: number
-): number {
-  return taxRateByPlanet?.get(planetId) ?? taxRate;
-}

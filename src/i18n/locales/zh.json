@@ -11259,9 +11259,9 @@
     "legend": {},
     "page": {
       "heading": "如何生产？",
-      "viewLabel": "图谱视图",
+      "viewLabel": "地图视图",
       "viewOne": "单个产品",
-      "viewAll": "完整图谱",
+      "viewAll": "完整地图",
       "find": "查找产品",
       "noMatch": "没有匹配的产品。",
       "filterLabel": "按可生产条件显示",
@@ -11307,7 +11307,7 @@
       "offerSecond": "在{{planet}}增加第二座{{name}}工厂，最多可增加{{units}}。",
       "offerMore_other": "在{{planet}}再增加{{count}}座{{name}}工厂，最多可增加{{units}}。",
       "noRoom": "{{planet}}没有空间再建工厂。",
-      "halted": "没有产出：{{planets}}上有采集器已停止。",
+      "halted": "没有产出：{{planets}}上有提取器已停止。",
       "usedIn": "用于生产",
       "plan": "规划此产品"
     }
@@ -11567,7 +11567,7 @@
           "basic_other": "移除 {{count}} 个基础工厂",
           "advanced_other": "移除 {{count}} 个高级工厂",
           "highTech_other": "移除 {{count}} 个高科技工厂",
-          "storage_other": "移除 {{count}} 个存储设施",
+          "storage_other": "移除 {{count}} 个仓储设施",
           "launchpad_other": "移除 {{count}} 个发射台"
         },
         "place": {
@@ -11575,7 +11575,7 @@
           "basic_other": "放置 {{count}} 个基础工厂",
           "advanced_other": "放置 {{count}} 个高级工厂",
           "highTech_other": "放置 {{count}} 个高科技工厂",
-          "storage_other": "放置 {{count}} 个存储设施",
+          "storage_other": "放置 {{count}} 个仓储设施",
           "launchpad_other": "放置 {{count}} 个发射台"
         },
         "onlyMaking_other": "用于{{products}}的那些",
@@ -11625,15 +11625,15 @@
       "add": {
         "intro": "你尚未拥有的行星类型能让你制造什么。",
         "givesUp": "你需要放弃 {{planet}}，它收益最低，每天 {{isk}}。",
-        "freeSlots_other": "你有 {{count}} 个空闲行星位。",
+        "freeSlots_other": "你有 {{count}} 个空闲行星名额。",
         "nothingNew": "没有新产品",
         "newProducts_other": "{{count}} 种新产品，最佳为{{product}}",
         "newUnpriced_other": "{{count}} 种新产品",
         "title": "添加一颗{{aType}}行星",
         "have": "你有{{types}}",
-        "panelFree_other": "你有 {{count}} 个空闲行星位，可以添加这颗行星。",
-        "panelFull_other": "你的 {{count}} 个行星位都已占用，请先放弃 {{planet}}。它收益最低，每天 {{isk}}。",
-        "panelFullUnknown_other": "你的 {{count}} 个行星位都已占用，请先放弃一颗行星。",
+        "panelFree_other": "你有 {{count}} 个空闲行星名额，可以添加这颗行星。",
+        "panelFull_other": "你的 {{count}} 个行星名额都已占用，请先放弃 {{planet}}。它收益最低，每天 {{isk}}。",
+        "panelFullUnknown_other": "你的 {{count}} 个行星名额都已占用，请先放弃一颗行星。",
         "nearest": "距离 <place>{{system}}</place> 最近",
         "looking": "正在附近查找",
         "noneNear": "{{count}} 跳内没有。",
@@ -11645,7 +11645,8 @@
         "raws": "每种原料的来源",
         "needsType": "需要{{types}}",
         "have": "你已拥有",
-        "onMap": "在地图上查看"
+        "onMap": "在地图上查看",
+        "noEstimate": "无估价"
       },
       "goal": {
         "title": "我的行星能制造它吗？",
@@ -11718,7 +11719,7 @@
         "onMixed": "<place>{{system}}</place> 的税率各不相同",
         "assumedNote": "在你设定之前为假设值。",
         "load": "最高负载",
-        "loadValue": "{{planet}}：能量 {{power}}%，CPU {{cpu}}%",
+        "loadValue": "{{planet}}：电力 {{power}}%，CPU {{cpu}}%",
         "leftOut": "未纳入",
         "change": "更改行星或海关税",
         "system": "<place>{{system}}</place> 全星系的海关税",
@@ -11739,7 +11740,7 @@
         "basic_other": "{{count}} 个生产{{items}}的基础工厂",
         "advanced_other": "{{count}} 个生产{{items}}的高级工厂",
         "highTech_other": "{{count}} 个生产{{items}}的高科技工厂",
-        "heads_other": "每个提取器安装 {{count}} 个采集头。",
+        "heads_other": "每个提取器安装 {{count}} 个钻头。",
         "fits": "适合 {{level}} 级指挥中心",
         "every_other": "每 {{count}} 天",
         "haulTo": "每周 {{m3}} m³ 运往 <place>{{hub}}</place>",
@@ -11903,7 +11904,7 @@
         "restartBoth": "重启两个{{product}}提取器",
         "storageFull": "运走货物或增加仓储设施：仓库已满",
         "storageFills": "在 {{span}} 后仓库装满之前运走货物或增加仓储设施",
-        "removeIdle_other": "拆除 {{count}} 座没有输入的工厂",
+        "removeIdle_other": "拆除 {{count}} 座没有原料的工厂",
         "optionalIdle_other": "可选：拆除 {{count}} 座闲置工厂以腾出空间",
         "addHeads_other": "在{{product}}上增加 {{count}} 个提取钻头",
         "secondFrom": "利用{{planets}}的盈余再建一座{{product}}工厂",
@@ -11928,8 +11929,8 @@
         "stopped": "{{what}}，已停止",
         "someStopped": "{{what}}，{{total}} 个中 {{stopped}} 个已停止",
         "making": "{{count}} 座制造{{product}}",
-        "load": "等级 {{level}} · CPU {{cpu}}%，能量 {{power}}%",
-        "loadUnknown": "等级 {{level}} · 暂时无法读取 CPU 和能量"
+        "load": "等级 {{level}} · CPU {{cpu}}%，电力 {{power}}%",
+        "loadUnknown": "等级 {{level}} · 暂时无法读取 CPU 和电力"
       },
       "opened": "数据来自你上次在游戏中打开它时，即 {{age}}前。如果之后没有移动过东西，则仍然准确。",
       "loadedAgo": "其建筑数据上次加载于 {{age}}前，因此缺少之后的变化。",
@@ -11983,10 +11984,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 关税。",
-      "rateAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 关税（假定）。",
-      "mixed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除关税。",
-      "mixedAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除关税（部分税率为假定）。",
+      "rate": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税。",
+      "rateAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税（假定）。",
+      "mixed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除海关税。",
+      "mixedAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除海关税（部分税率为假定）。",
       "nearest_other": "{{hub}}离你的殖民地最近，{{count}} 跳。"
     }
   },
@@ -16688,7 +16689,7 @@
     "piHaulLabel": "运输间隔",
     "piHaulHint": "殖民地在你清空之前累积多长时间。发射台满了会停止采集。",
     "piExpiringLabel": "采集器即将到期时提醒我",
-    "piExpiringHint": "提取器停止前多久，殖民地页面会把它移到“立即处理”。",
+    "piExpiringHint": "采集器停止前多久，殖民地页面会把它移到“立即处理”。",
     "defaultCharacterFilterLabel": "默认显示的角色",
     "defaultCharacterFilterHint": "“此角色 / 所有角色”筛选的初始选择。之后每个页面会记住自己上一次的选择。",
     "spExtractionEnabledLabel": "SP 提取监控",
@@ -16739,7 +16740,7 @@
         "factionWarfare": "解锁势力战争总览小组件"
       }
     },
-    "piAssumedRateLabel": "假定的提取器速率"
+    "piAssumedRateLabel": "假定的采集器速率"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",

@@ -72,21 +72,39 @@ export const QUICK_WIN_MINUTES = {
   factories: { base: 2, each: 1 },
 } as const;
 
-export function quickWinMinutes(detail: QuickWinDetail): number {
+type StepKind =
+  'restart' | 'storage' | 'remove-idle' | 'idle-swap' | 'add-extractors' | 'add-factories';
+
+export function stepMinutes(step: StepKind, count = 1): number {
   const t = QUICK_WIN_MINUTES;
-  switch (detail.kind) {
+  switch (step) {
     case 'restart':
-      return Math.ceil(t.restart.base + t.restart.each * detail.extractors);
-    case 'idle-factories':
-      return Math.ceil(
-        t.idle.base + t.idle.perPin * detail.pinCount + (detail.headsToAdd ? t.idle.heads : 0)
-      );
+      return Math.ceil(t.restart.base + t.restart.each * count);
     case 'storage':
       return t.storage.base;
+    case 'remove-idle':
+      return Math.ceil(t.idle.base + t.idle.perPin * count);
+    case 'idle-swap':
+      return Math.ceil(t.idle.base + t.idle.perPin * count + t.idle.heads);
+    case 'add-extractors':
+      return Math.ceil(t.extractors.base + t.extractors.each * count);
+    case 'add-factories':
+      return Math.ceil(t.factories.base + t.factories.each * count);
+  }
+}
+
+export function quickWinMinutes(detail: QuickWinDetail): number {
+  switch (detail.kind) {
+    case 'restart':
+      return stepMinutes('restart', detail.extractors);
+    case 'idle-factories':
+      return stepMinutes(detail.headsToAdd ? 'idle-swap' : 'remove-idle', detail.pinCount);
+    case 'storage':
+      return stepMinutes('storage');
     case 'spare-room':
       return detail.what === 'extractors'
-        ? Math.ceil(t.extractors.base + t.extractors.each * detail.extraEcus)
-        : Math.ceil(t.factories.base + t.factories.each * detail.factories);
+        ? stepMinutes('add-extractors', detail.extraEcus)
+        : stepMinutes('add-factories', detail.factories);
   }
 }
 

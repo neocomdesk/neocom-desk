@@ -16,12 +16,11 @@ import type {
   Tone,
   Worth,
 } from './coloniesView';
+import type { PiNames } from '../piText';
 import { hoursLabel } from './coloniesFormat';
 import type { SupplyLine, SupplyRun } from './supplyRunModel';
 
-export interface ColonyNames {
-  planet: (planetId: number) => string;
-  type: (typeId: number) => string;
+export interface ColonyNames extends PiNames {
   pilot: (characterId: number) => string;
 }
 

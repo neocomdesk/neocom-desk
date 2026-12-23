@@ -143,6 +143,7 @@ const goal = `?product=9832&goals=9832%3A240`;
 const offer: FactoryOffer = {
   planetId: 1,
   productTypeId: 9832,
+  existing: 1,
   factories: 1,
   gainPerDay: 10,
   unitsPerDay: 120,
@@ -241,7 +242,7 @@ describe('PiMapTab selected product', () => {
       name: /120 a day short of your goal\. A second Coolant factory on Tanoo I adds up to 120\./,
     });
     await userEvent.click(box);
-    expect(usePlannedFactories.getState().value).toEqual(['9:1:9832']);
+    expect(usePlannedFactories.getState().value).toEqual(['9:1:9832:1']);
     await waitFor(() => expect(screen.queryByText(/short of your goal/)).not.toBeInTheDocument());
     expect(screen.getByRole('checkbox', { name: /A second Coolant factory/ })).toBeChecked();
   });

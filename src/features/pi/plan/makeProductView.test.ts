@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { HOUR_MS } from '@/lib/age';
 import { volumeOf } from '@/engine/pi/haulEffort';
 import { hubBooks } from '../planAdviceModel';
-import { plannedFactoryId } from '../plannedFactory';
+import { supplyRun } from '../colonies/supplyRunModel';
+import { mapOwnership, mapPageColonies, offerChoices } from '../map/mapPageView';
+import { factoryOffers, plannedFactoryId } from '../plannedFactory';
 import { buildMakeProductView, type MakeProductInput } from './makeProductView';
 import {
   AQUEOUS,
@@ -23,7 +26,7 @@ import {
 } from './planFixture.testutil';
 
 const PILOT = 7;
-const ID = plannedFactoryId(PILOT, HOST, COOLANT);
+const ID = plannedFactoryId(PILOT, HOST, COOLANT, 1);
 
 const view = (over: Partial<MakeProductInput> & { perDay?: number } = {}) =>
   buildMakeProductView({
@@ -95,12 +98,44 @@ describe('a goal one more factory reaches', () => {
     expect(row.blockers).toEqual([]);
   });
 
-  it('sizes the fix and its gain to the goal', () => {
-    const full = view().goals[0].fixes[0];
-    const half = view({ perDay: 180 }).goals[0].fixes[0];
-    expect(half.unitsPerDay).toBeCloseTo(60, 6);
-    expect(half.gainPerDay).toBeCloseTo(full.gainPerDay! / 2, 6);
-    expect(half.sends[0].newPerDay).toBeCloseTo(1_440, 6);
+  it('offers the whole factory, whatever part of it the goal needs', () => {
+    const [offer] = factoryOffers(planInput());
+    const [row] = view({ perDay: 180 }).goals;
+    const [fix] = row.fixes;
+    expect(fix.factories).toBe(offer.factories);
+    expect(fix.unitsPerDay).toBeCloseTo(offer.unitsPerDay, 6);
+    expect(fix.gainPerDay).toBeCloseTo(offer.gainPerDay!, 6);
+    expect(fix.sends[0].newPerDay).toBeCloseTo(1_920, 6);
+    expect(view({ perDay: 180, planned: [ID] }).goals[0].madePerDay).toBeCloseTo(240, 6);
+  });
+
+  it('keeps showing a planned factory the goal no longer needs', () => {
+    const [row] = view({ perDay: 100, planned: [ID] }).goals;
+    expect(row.fixes).toMatchObject([{ id: ID, planned: true }]);
+    expect(view({ perDay: 0, planned: [ID] }).goals[0].fixes).toEqual([]);
+  });
+
+  it('counts the planned one of two offers first', () => {
+    const tight = planInput(
+      [
+        host({
+          level: 4,
+          makes: [
+            [WATER, 3],
+            [COOLANT, 1],
+          ],
+        }),
+        gas({ makes: [[ELECTROLYTES, 5]], qty: 6_600 }),
+        host({ id: 40000007 }),
+      ],
+      { books: hubBooks(NO_PRICES, 5) }
+    );
+    const offers = factoryOffers(tight).filter((offer) => offer.productTypeId === COOLANT);
+    expect(offers).toHaveLength(2);
+    const later = plannedFactoryId(PILOT, offers[1].planetId, COOLANT, 1);
+    const [row] = view({ advice: tight, perDay: 300, planned: [later] }).goals;
+    expect(row.fixes.map((fix) => [fix.id, fix.planned])).toEqual([[later, true]]);
+    expect(row.status).toBe('covered');
   });
 
   it('covers the goal once the factory is planned, and its tables follow', () => {
@@ -304,5 +339,47 @@ describe('price and sales warnings', () => {
     }).goals;
     expect(row.vsMedianPct).toBe(34);
     expect(row.thin).toMatchObject({ planPerDay: 240, tradesPerDay: 310, counted: false });
+  });
+});
+
+describe('one planned factory on every page', () => {
+  it('is the same factory count and the same units to send on Plan, Colonies and the Map', () => {
+    const advice = planInput();
+    const goals = [{ typeId: COOLANT, unitsPerDay: 180 }];
+    const [offer] = factoryOffers(advice);
+    const [fix] = view({ perDay: 180, planned: [ID] }).goals[0].fixes;
+    const [choice] = offerChoices({
+      typeId: COOLANT,
+      goals,
+      ownership: mapOwnership(mapPageColonies(advice.snapshot), pi, advice.snapshot.nowMs),
+      offers: factoryOffers(advice),
+      characterId: PILOT,
+      plannedIds: [ID],
+    });
+    const { snapshot } = advice;
+    const colonies = snapshot.colonies.map((planet) => {
+      const key = `${PILOT}:${planet.planet_id}`;
+      const row = {
+        key,
+        characterId: PILOT,
+        planetId: planet.planet_id,
+        radiusKm: 3_000,
+        extractor: { expiryMs: snapshot.nowMs + HOUR_MS },
+        storage: {},
+      };
+      return { row, planet, detail: snapshot.details.get(planet.planet_id)!, fetchedAtMs: null };
+    });
+    const supply = supplyRun({
+      colonies: colonies as unknown as Parameters<typeof supplyRun>[0]['colonies'],
+      pi,
+      days: 1,
+      excluded: new Set(),
+      planned: new Map([
+        [`${PILOT}:${HOST}`, [{ productTypeId: COOLANT, count: offer.factories, existing: 1 }]],
+      ]),
+    })!;
+    expect(choice).toMatchObject({ id: fix.id, planned: true });
+    expect(choice.offer.factories).toBe(fix.factories);
+    expect(supply.units).toBeCloseTo(fix.sends[0].newPerDay, 6);
   });
 });

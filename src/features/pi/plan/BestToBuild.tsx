@@ -13,26 +13,24 @@ import type { RecipeFilter } from '@/engine/pi/planRecipes';
 import { enumParam } from '@/lib/urlState';
 import { useUrlParams } from '@/lib/useUrlState';
 import { Facts, Headline, HeadlineTitle, OpenRow, Tier } from '../page/parts';
+import type { Translate } from '@/lib/translate';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
 import { useChainEstimates } from '../useChainEstimates';
 import { useHubTradesPerDay } from '../useHubTradesPerDay';
 import { usePiPriceVsMedian } from '../usePiPriceVsMedian';
+import { eitherType, planetList, planetTypeName, units } from '../piText';
 import { buildBestToBuildView, type AddPlanetView, type BuildRow } from './bestToBuildView';
 import type { PlanPage } from './planPage';
 import {
   addPlanetIntro,
   addPlanetNote,
-  eitherType,
   gainText,
   isk,
   perDayText,
-  planetList,
-  planetTypeName,
   priceSpikeText,
   setupText,
   thinSalesText,
-  units,
 } from './planPageText';
 import { Art, PickRow, ProductMenu } from './planParts';
 
@@ -41,7 +39,7 @@ const PARAMS = {
   'fb.mode': enumParam<'picks' | 'all'>(['picks', 'all'], 'picks'),
 };
 
-function planetFact(row: BuildRow, page: PlanPage, t: ReturnType<typeof useTranslation>['t']) {
+function planetFact(row: BuildRow, page: PlanPage, t: Translate) {
   if (row.ownPlanetIds.length === 0) return eitherType(t, row.hostTypes);
   const own = new Set<PlanetType>(
     page.snapshot.colonies

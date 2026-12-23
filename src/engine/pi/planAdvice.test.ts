@@ -8,6 +8,7 @@ import {
   planTotals,
   quickWin,
   quickWinMinutes,
+  stepMinutes,
   sellBooks,
   slotNudge,
   spendRoomOnce,
@@ -83,6 +84,15 @@ describe('quick wins', () => {
       quickWinMinutes({ kind: 'restart', reason: 'stopped', extractors: 3, resourceTypeIds: [] })
     ).toBe(4);
     expect(quickWinMinutes({ kind: 'storage', hoursToFull: 5, haulHours: 24 })).toBe(3);
+  });
+
+  it('times a step the same as the quick win it belongs to', () => {
+    expect(stepMinutes('restart', 3)).toBe(4);
+    expect(stepMinutes('storage')).toBe(3);
+    expect(stepMinutes('remove-idle', 3)).toBe(4);
+    expect(stepMinutes('idle-swap', 3)).toBe(5);
+    expect(stepMinutes('add-extractors', 2)).toBe(6);
+    expect(stepMinutes('add-factories', 2)).toBe(4);
   });
 
   it('is worth its gain per minute of work', () => {

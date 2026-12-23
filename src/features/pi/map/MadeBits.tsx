@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
+import { type PiNames, planetList } from '../piText';
 import { MadeMark } from './MadeMark';
-import { planetList, type MapNames } from './mapPageText';
 
-export function Made({ planetIds, names }: { planetIds: readonly number[]; names: MapNames }) {
+export function Made({ planetIds, names }: { planetIds: readonly number[]; names: PiNames }) {
   const { t } = useTranslation();
   if (planetIds.length === 0) return null;
   return (

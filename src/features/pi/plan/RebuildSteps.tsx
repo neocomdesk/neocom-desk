@@ -3,12 +3,12 @@ import { Checkbox } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cx } from '@/lib/cx';
+import { toggleInSet } from '@/lib/sets';
 import type { PiPinKind } from '@/sde/types';
 import { LoadMeter } from '../DirectiveRow';
-import { togglePlanned as toggleId } from '../plannedFactory';
+import type { PiNames } from '../piText';
 import { usePlanTicks } from '../planTicksPref';
 import type { ImproveChange } from './improveView';
-import type { PlanNames } from './planPage';
 import { stepText } from './planPageText';
 import { Art } from './planParts';
 import type { RebuildItem } from './rebuildChecklist';
@@ -29,7 +29,7 @@ function StepIcon({ item, typeId }: { item: RebuildItem; typeId: number | null }
   return <Glyph className="size-5" aria-hidden="true" />;
 }
 
-export function RebuildSteps({ change, names }: { change: ImproveChange; names: PlanNames }) {
+export function RebuildSteps({ change, names }: { change: ImproveChange; names: PiNames }) {
   const { t } = useTranslation();
   const ticked = usePlanTicks((state) => state.value);
   const setTicked = usePlanTicks((state) => state.setValue);
@@ -97,7 +97,7 @@ export function RebuildSteps({ change, names }: { change: ImproveChange; names: 
                     <label className="flex min-h-9 cursor-pointer items-center gap-2 py-1 touch:min-h-11">
                       <Checkbox
                         checked={isDone}
-                        onChange={() => void setTicked(toggleId(ticked, item.id))}
+                        onChange={() => void setTicked([...toggleInSet(new Set(ticked), item.id)])}
                       />
                       <span className="flex size-5 shrink-0 items-center justify-center text-text-dim">
                         <StepIcon item={item} typeId={iconTypeId} />

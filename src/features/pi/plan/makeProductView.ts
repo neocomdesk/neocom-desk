@@ -15,6 +15,7 @@ import { thinSales, type ThinSales } from '@/engine/pi/salesCap';
 import type { PiTier } from '@/engine/pi/types';
 import type { PiData, PiFactoryKind } from '@/sde/types';
 import { chainHostTypes } from '../chainEstimateModel';
+import { meetsGoal } from '../goalMet';
 import {
   goalPlannerInput,
   plannerColonies,
@@ -25,12 +26,20 @@ import {
 import { customsSummary, type CustomsSummary } from '../page/customsSummary';
 import { adviceBase, type BuiltRow } from '../planAdvice/base';
 import type { PlanAdviceInput } from '../planAdvice/types';
-import { factoryOffers, offerLimit, plannedFactoryId, type FactoryOffer } from '../plannedFactory';
+import { madePerDay } from '../ownSupply';
+import {
+  factoryOffers,
+  offerId,
+  offerLimit,
+  plannedOffers,
+  waitingOn,
+  type FactoryOffer,
+} from '../plannedFactory';
 import { loadPercent } from '../planView';
 import { hostsOf, planetTypesOf, rawInputsOf } from '../productPlanets';
 import { allExtractionStopped } from '../systemPlanetModel';
 import { needsLedger, planLedger, runningLedger, type GoalTables, type Source } from './goalTables';
-import { madePerDay, runningSetup, type RunningSetup } from './runningSetup';
+import { runningSetup, type RunningSetup } from './runningSetup';
 
 export interface MakeProductInput {
   advice: PlanAdviceInput;
@@ -64,15 +73,9 @@ export interface FixInput {
   newPerDay: number;
 }
 
-export interface GoalFix {
+export interface GoalFix extends FactoryOffer {
   id: string;
-  planetId: number;
-  productTypeId: number;
-  existing: number;
-  factories: number;
   planned: boolean;
-  gainPerDay: number | null;
-  unitsPerDay: number;
   sends: FixInput[];
   leavesShort: { typeId: number; perDay: number }[];
 }
@@ -141,10 +144,6 @@ export interface MakeProductView {
   failed: boolean;
 }
 
-const MET = 0.999;
-
-const reaches = (made: number, goal: number) => made >= goal * MET;
-
 interface Ctx {
   input: MakeProductInput;
   pi: PiData;
@@ -158,13 +157,14 @@ interface Ctx {
 
 export function buildMakeProductView(input: MakeProductInput): MakeProductView {
   const { advice, disabled } = input;
-  const { pi, details } = advice.snapshot;
+  const { pi, details, nowMs } = advice.snapshot;
   const rows = plannerColonies(advice.snapshot, { ...advice.prefs, disabled });
   const on = rows.filter((row) => !disabled.has(row.planetId));
   const setup = runningSetup(
     on.filter((row): row is BuiltRow => row.advice !== null),
     details,
-    pi
+    pi,
+    nowMs
   );
   const { books } = adviceBase(advice);
   const colonies = goalPlannerInput(rows);
@@ -202,7 +202,7 @@ export function buildMakeProductView(input: MakeProductInput): MakeProductView {
   const fixesOf = new Map(input.goals.map((goal) => [goal.typeId, goalFixes(goal, ctx)]));
   const plannedDraw = new Map<number, number>();
   for (const fix of [...fixesOf.values()].flat().filter((each) => each.planned)) {
-    for (const line of fixInputs(fix, ctx)) {
+    for (const line of fix.inputs) {
       plannedDraw.set(line.typeId, (plannedDraw.get(line.typeId) ?? 0) + line.unitsPerDay);
     }
   }
@@ -210,88 +210,63 @@ export function buildMakeProductView(input: MakeProductInput): MakeProductView {
   const goals = input.goals.map((goal) =>
     goalRow(goal, fixesOf.get(goal.typeId)!, plannedDraw.get(goal.typeId) ?? 0, joint, ctx)
   );
-  for (const fix of goals.flatMap((row) => row.fixes)) fix.leavesShort = leftShort(fix, goals, ctx);
+  for (const fix of goals.flatMap((row) => row.fixes)) fix.leavesShort = leftShort(fix, goals);
 
   return {
     goals,
-    planets: planetsSummary(rows),
+    planets: planetsSummary(rows, advice.snapshot.customsSkill),
     haulDays: advice.cadence.haulDays,
     tripsPerWeek: 7 / advice.cadence.haulDays,
     failed: active.length > 0 && joint === null,
   };
 }
 
-function leftShort(fix: GoalFix, goals: readonly GoalRowView[], ctx: Ctx): GoalFix['leavesShort'] {
-  const inputs = fixInputs(fix, ctx);
+function leftShort(fix: GoalFix, goals: readonly GoalRowView[]): GoalFix['leavesShort'] {
   return goals.flatMap((row) => {
-    const draw = inputs
+    const draw = fix.inputs
       .filter((line) => line.typeId === row.typeId)
       .reduce((sum, line) => sum + line.unitsPerDay, 0);
     if (draw <= 0 || row.goalPerDay <= 0) return [];
     const without = fix.planned ? row.runningPerDay + draw : row.runningPerDay;
     const perDay = Math.max(0, without - draw);
-    return reaches(without, row.goalPerDay) && !reaches(perDay, row.goalPerDay)
+    return meetsGoal(without, row.goalPerDay) && !meetsGoal(perDay, row.goalPerDay)
       ? [{ typeId: row.typeId, perDay }]
       : [];
   });
 }
 
-const offerOf = (fix: GoalFix, ctx: Ctx) =>
-  ctx.offers.find(
-    (offer) => offer.planetId === fix.planetId && offer.productTypeId === fix.productTypeId
-  )!;
-
-function fixInputs(fix: GoalFix, ctx: Ctx): FactoryOffer['inputs'] {
-  const offer = offerOf(fix, ctx);
-  const share = fix.unitsPerDay / offer.unitsPerDay;
-  return offer.inputs.map((line) => ({ ...line, unitsPerDay: line.unitsPerDay * share }));
-}
-
-function factoriesNow(planetId: number, typeId: number, ctx: Ctx): number {
-  const { schematicId } = ctx.pi.schematics[String(typeId)];
-  const production = ctx.rows.find((row) => row.planetId === planetId)?.advice?.production ?? [];
-  return production.find((line) => line.schematicId === schematicId)?.count ?? 0;
-}
-
 function goalFixes(goal: Goal, ctx: Ctx): GoalFix[] {
   const { input, setup } = ctx;
-  let need = goal.unitsPerDay - madePerDay(setup.restartedPerDay, goal.typeId);
-  const fixes: GoalFix[] = [];
-  for (const offer of ctx.offers) {
-    if (offer.productTypeId !== goal.typeId || need <= goal.unitsPerDay * (1 - MET)) continue;
-    const unitsPerDay = Math.min(need, offer.unitsPerDay);
-    const share = unitsPerDay / offer.unitsPerDay;
-    need -= unitsPerDay;
-    const id = plannedFactoryId(input.characterId, offer.planetId, offer.productTypeId);
+  if (goal.unitsPerDay <= 0) return [];
+  const offers = ctx.offers.filter((offer) => offer.productTypeId === goal.typeId);
+  const planned = plannedOffers(offers, input.characterId, input.planned);
+  const shown = [...planned];
+  let have = shown.reduce(
+    (sum, offer) => sum + offer.unitsPerDay,
+    madePerDay(setup.restartedPerDay, goal.typeId)
+  );
+  for (const offer of offers) {
+    if (planned.includes(offer) || meetsGoal(have, goal.unitsPerDay)) continue;
+    shown.push(offer);
+    have += offer.unitsPerDay;
+  }
+  return shown.map((offer): GoalFix => {
     const todayFrom = (from: number, typeId: number) =>
       setup.transfers
         .filter((t) => t.from === from && t.to === offer.planetId && t.typeId === typeId)
         .reduce((sum, t) => sum + t.unitsPerHour * HOURS_PER_DAY, 0);
-    fixes.push({
-      id,
-      planetId: offer.planetId,
-      productTypeId: offer.productTypeId,
-      existing: factoriesNow(offer.planetId, offer.productTypeId, ctx),
-      factories: Math.max(1, Math.ceil(offer.factories * share - 1e-9)),
-      planned: input.planned.includes(id),
-      gainPerDay: offer.gainPerDay === null ? null : offer.gainPerDay * share,
-      unitsPerDay,
+    return {
+      ...offer,
+      id: offerId(input.characterId, offer),
+      planned: planned.includes(offer),
       leavesShort: [],
-      sends: offer.inputs.flatMap((line): FixInput[] => {
-        if (line.fromPlanetId === null || line.fromPlanetId === offer.planetId) return [];
-        const todayPerDay = todayFrom(line.fromPlanetId, line.typeId);
-        return [
-          {
-            typeId: line.typeId,
-            fromPlanetId: line.fromPlanetId,
-            todayPerDay,
-            newPerDay: todayPerDay + line.unitsPerDay * share,
-          },
-        ];
+      sends: offer.inputs.flatMap(({ typeId, fromPlanetId, unitsPerDay }): FixInput[] => {
+        if (fromPlanetId === null || fromPlanetId === offer.planetId) return [];
+        const todayPerDay = todayFrom(fromPlanetId, typeId);
+        return [{ typeId, fromPlanetId, todayPerDay, newPerDay: todayPerDay + unitsPerDay }];
       }),
-    });
-  }
-  return fixes;
+    };
+  });
 }
 
 function goalRow(
@@ -305,17 +280,13 @@ function goalRow(
   const { typeId, unitsPerDay: goalPerDay } = goal;
   const tier = piTier(typeId, pi);
   const plannedFixes = fixes.filter((fix) => fix.planned);
-  const waitingOn = (fix: GoalFix) =>
-    [fix.planetId, ...fix.sends.map((line) => line.fromPlanetId)].filter((id) =>
-      ctx.stopped.has(id)
-    );
   const after = (units: number, added: readonly GoalFix[]) =>
     Math.max(0, units + added.reduce((sum, fix) => sum + fix.unitsPerDay, 0) - plannedDraw);
   const todayPerDay = madePerDay(setup.todayPerDay, typeId);
   const runningPerDay = madePerDay(setup.restartedPerDay, typeId);
   const made = after(
     todayPerDay,
-    plannedFixes.filter((fix) => waitingOn(fix).length === 0)
+    plannedFixes.filter((fix) => waitingOn(fix, ctx.stopped).length === 0)
   );
   const running = after(runningPerDay, plannedFixes);
 
@@ -351,11 +322,11 @@ function goalRow(
     stoppedPlanetIds: [
       ...new Set([
         ...[...setup.restartedPerDay].flatMap(([planetId, units]) =>
-          (units.get(typeId) ?? 0) > (setup.todayPerDay.get(planetId)?.get(typeId) ?? 0) * (2 - MET)
-            ? [planetId]
-            : []
+          meetsGoal(setup.todayPerDay.get(planetId)?.get(typeId) ?? 0, units.get(typeId) ?? 0)
+            ? []
+            : [planetId]
         ),
-        ...plannedFixes.flatMap(waitingOn),
+        ...plannedFixes.flatMap((fix) => waitingOn(fix, ctx.stopped)),
       ]),
     ],
     fixes,
@@ -399,15 +370,15 @@ function statusOf(args: {
   const { typeId, unitsPerDay } = goal;
   const only = (status: GoalStatus) => ({ status, soloPerDay: null });
   if (unitsPerDay <= 0) return only('no-goal');
-  if (reaches(made, unitsPerDay)) return only('covered');
-  if (reaches(running, unitsPerDay)) return only('restart');
+  if (meetsGoal(made, unitsPerDay)) return only('covered');
+  if (meetsGoal(running, unitsPerDay)) return only('restart');
   if (most && fixes.length > 0)
-    return only(reaches(most.perDay, unitsPerDay) ? 'fix' : 'fix-short');
+    return only(meetsGoal(most.perDay, unitsPerDay) ? 'fix' : 'fix-short');
   const sources = new Set(
     joint?.demand.filter((line) => line.typeId === typeId).map((line) => line.source)
   );
   if (sources.has('bought')) return only('bought');
-  if (reaches(fractionOf(joint, typeId), 1)) return only('rebuild');
+  if (meetsGoal(fractionOf(joint, typeId), 1)) return only('rebuild');
   if (sources.has('blocked') || !hasHost(typeId, ctx)) {
     return only(running > 0 ? 'too-many' : 'cannot-make');
   }
@@ -415,13 +386,13 @@ function statusOf(args: {
   const solo = alone ? joint : ctx.solve([goal]);
   const fraction = fractionOf(solo, typeId);
   return {
-    status: reaches(fraction, 1) ? 'crowded' : 'too-many',
+    status: meetsGoal(fraction, 1) ? 'crowded' : 'too-many',
     soloPerDay: fraction > 0 ? fraction * unitsPerDay : null,
   };
 }
 
 function blockersOf(goal: Goal, plan: GoalPlan, ctx: Ctx): GoalBlocker[] {
-  if (reaches(fractionOf(plan, goal.typeId), 1)) return [];
+  if (meetsGoal(fractionOf(plan, goal.typeId), 1)) return [];
   const { pi, rows } = ctx;
   const raws = new Set(rawInputsOf(goal.typeId, pi));
   const high = piTier(goal.typeId, pi) >= 2;
@@ -519,7 +490,7 @@ function tablesOf(
         if (t.to === to && t.typeId === typeId) add(t.from, t.unitsPerHour * HOURS_PER_DAY);
       }
       for (const fix of plannedFixes.filter((each) => each.planetId === to)) {
-        for (const line of fixInputs(fix, ctx)) {
+        for (const line of fix.inputs) {
           if (line.typeId === typeId && line.fromPlanetId !== null && line.fromPlanetId !== to) {
             add(line.fromPlanetId, line.unitsPerDay);
           }
@@ -555,7 +526,10 @@ function tablesOf(
   return finish(needsLedger(goal, pi), 'none', goal.unitsPerDay);
 }
 
-function planetsSummary(rows: readonly PlannerColonyRow[]): PlanetsSummary {
+function planetsSummary(
+  rows: readonly PlannerColonyRow[],
+  customsSkill: number | null
+): PlanetsSummary {
   const counted = rows.filter((row) => row.enabled && row.colony !== null);
   const bySystem = new Map<number, PlannerColonyRow[]>();
   for (const row of rows) {
@@ -584,11 +558,11 @@ function planetsSummary(rows: readonly PlannerColonyRow[]): PlanetsSummary {
     excluded: rows.flatMap((row) =>
       row.excluded === null ? [] : [{ planetId: row.planetId, reason: row.excluded }]
     ),
-    customs: customsSummary(rows),
+    customs: customsSummary(rows, customsSkill),
     systems: [...bySystem].map(([systemId, own]) => ({
       systemId,
       planetIds: own.map((row) => row.planetId),
-      ...customsSummary(own),
+      ...customsSummary(own, customsSkill),
     })),
     highestLoad: [...loads].sort((a, b) => peak(b) - peak(a) || a.planetId - b.planetId)[0] ?? null,
   };

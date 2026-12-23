@@ -7,6 +7,7 @@ import { Facts, OpenRow, type Fact } from '../page/parts';
 import type { PlanAdvice } from '../planAdviceModel';
 import { usePiSettings } from '../piSettings';
 import { useAccountPlan } from '../useAccountPlan';
+import { planetList, typeList, units } from '../piText';
 import { buildMixView, type MixChange } from './improveView';
 import type { PlanPage } from './planPage';
 import {
@@ -16,11 +17,8 @@ import {
   mixIntro,
   mixMakeOn,
   morePerDayText,
-  planetList,
   thinSalesText,
-  typeList,
   uniqueTypes,
-  units,
 } from './planPageText';
 import { Art, ProductMenu } from './planParts';
 

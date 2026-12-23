@@ -1,8 +1,9 @@
+import type { CommittedSupply } from '@/engine/pi/committedSupply';
 import { sellBooks, type SellBooks } from '@/engine/pi/planAdvice';
 import { cadenceHours } from '../cadenceHours';
 import { plannerColonies, type PlannerColonyRow } from '../goalPlannerModel';
+import { ownSupply, supplyColony, type SupplyColony } from '../ownSupply';
 import type { BuiltColonyAdvice } from '../systemPlanetModel';
-import type { ColonyWinsInput } from './analyseColony';
 import type { PlanAdviceInput } from './types';
 
 export type BuiltRow = PlannerColonyRow & { advice: BuiltColonyAdvice };
@@ -13,33 +14,37 @@ export interface AdviceBase {
   books: SellBooks;
   restartHours: number;
   haulHours: number;
+  supply: SupplyColony[];
+  restartedSupply: CommittedSupply;
 }
 
-export function adviceBase(input: PlanAdviceInput): AdviceBase {
-  const rows = plannerColonies(input.snapshot, { ...input.prefs, disabled: new Set() });
+export function oncePerInput<T>(
+  work: (input: PlanAdviceInput) => T
+): (input: PlanAdviceInput) => T {
+  const known = new WeakMap<PlanAdviceInput, { value: T }>();
+  return (input) => {
+    let hit = known.get(input);
+    if (!hit) {
+      hit = { value: work(input) };
+      known.set(input, hit);
+    }
+    return hit.value;
+  };
+}
+
+export const adviceBase = oncePerInput((input): AdviceBase => {
+  const { snapshot } = input;
+  const rows = plannerColonies(snapshot, { ...input.prefs, disabled: new Set() });
+  const built = rows.filter((row): row is BuiltRow => row.advice !== null);
+  const supply = built.map((row) =>
+    supplyColony(row, snapshot.details.get(row.planetId), snapshot.pi)
+  );
   return {
     rows,
-    built: rows.filter((row): row is BuiltRow => row.advice !== null),
+    built,
     books: sellBooks(input.books, input.market),
     ...cadenceHours(input.cadence),
+    supply,
+    restartedSupply: ownSupply(supply, 'restarted', snapshot.pi, snapshot.nowMs),
   };
-}
-
-export function winsInput(
-  input: PlanAdviceInput,
-  base: AdviceBase,
-  row: BuiltRow
-): Omit<ColonyWinsInput, 'factoryWins'> {
-  const { snapshot } = input;
-  const detail = snapshot.details.get(row.planetId);
-  return {
-    row,
-    pins: detail?.pins ?? [],
-    routes: detail?.routes ?? [],
-    books: base.books,
-    pi: snapshot.pi,
-    nowMs: snapshot.nowMs,
-    restartHours: base.restartHours,
-    haulHours: base.haulHours,
-  };
-}
+});

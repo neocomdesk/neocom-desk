@@ -9,9 +9,10 @@ import { chainAssumptions } from '../chainEstimateText';
 import { piProductHref } from '../piPlanLink';
 import type { PlanAdvice } from '../planAdviceModel';
 import { useChainEstimates } from '../useChainEstimates';
+import { eitherType, typeList } from '../piText';
 import { chainSources } from './bestToBuildView';
 import type { PlanPage } from './planPage';
-import { eitherType, isk, typeList } from './planPageText';
+import { isk } from './planPageText';
 import { Art, Part } from './planParts';
 
 export function ChainPanel({
@@ -35,15 +36,13 @@ export function ChainPanel({
       <div className="flex items-center gap-3">
         <Art typeId={typeId} size={48} />
         <p className="text-base font-semibold tabular-nums">
-          {estimate ? isk(estimate.iskPerDay) : names.type(typeId)}
+          {estimate ? isk(estimate.iskPerDay) : t('piPlan.page.chain.noEstimate')}
           {estimate && (
             <span className="text-sm font-normal text-text-dim">{t('piPlan.page.aDay')}</span>
           )}{' '}
-          {estimate && (
-            <span className="block text-xs font-normal text-text-dim">
-              {t('piPlan.page.build.chainsMeta')}
-            </span>
-          )}
+          <span className="block text-xs font-normal text-text-dim">
+            {t('piPlan.page.build.chainsMeta')}
+          </span>
         </p>
       </div>
       <p className="text-sm">

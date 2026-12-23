@@ -4,7 +4,7 @@ import { extractorExpiryMs, extractorProgramsFromPins, pinRole } from '@/engine/
 import { EFFICIENT_WINDOW_FRACTION } from '@/engine/pi/colonyStatus';
 import { hasYieldBaseline, pastEfficientWindow } from '@/engine/pi/extraction';
 import { FORECAST_MAX_AGE_MS } from '@/engine/pi/forecast';
-import { quickWinMinutes, roomClaim, type QuickWin } from '@/engine/pi/planAdvice';
+import { roomClaim, stepMinutes, type QuickWin } from '@/engine/pi/planAdvice';
 import { parseInstant } from '@/engine/esiInstant';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { plannedFactoryId, type FactoryOffer } from '../plannedFactory';
@@ -176,7 +176,6 @@ export interface ColoniesView {
     excludes: {
       unknownColonies: number;
       unpricedSteps: number;
-      storageSavingsPerDay: number;
       altColonies: number;
     };
   };
@@ -306,12 +305,7 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
           ? keepsWorth(row.todayPerDay)
           : null
     );
-    minutes += quickWinMinutes({
-      kind: 'restart',
-      reason: 'stopped',
-      extractors: restart.part.extractors,
-      resourceTypeIds: [],
-    });
+    minutes += stepMinutes('restart', restart.part.extractors);
   }
 
   const fillMs = storageAtMs(row, nowMs);
@@ -322,11 +316,15 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
       { kind: 'storage', atMs: fillMs, full: fillMs <= nowMs },
       keepsWorth(win?.gainPerDay ?? null)
     );
-    minutes += quickWinMinutes({ kind: 'storage', hoursToFull: 0, haulHours: 0 });
+    minutes += stepMinutes('storage');
   }
 
-  const offerId = (productTypeId: number) =>
-    plannedFactoryId(row.characterId, row.planetId, productTypeId);
+  const made = context.pi
+    ? new Map(runningProducts(entry.detail?.pins ?? [], context.pi).map((p) => [p.typeId, p.count]))
+    : new Map<number, number>();
+  const existing = (productTypeId: number) => made.get(productTypeId) ?? 0;
+  const plannedId = (productTypeId: number) =>
+    plannedFactoryId(row.characterId, row.planetId, productTypeId, existing(productTypeId));
   const listedProducts = new Set(
     row.quickWins.flatMap(({ detail }) =>
       detail.kind === 'spare-room' && detail.what === 'factories' && detail.source === 'network'
@@ -337,7 +335,7 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
   const extraOffers = context.offers.filter(
     (offer) =>
       !listedProducts.has(offer.productTypeId) &&
-      (context.pricesFailed || planned.has(offerId(offer.productTypeId)))
+      (context.pricesFailed || planned.has(plannedId(offer.productTypeId)))
   );
   const competes = (win: QuickWin) => {
     const claim = roomClaim(win.detail);
@@ -375,22 +373,10 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
         optional: !needsRemoval,
         idleMark: swapped > 0 ? null : mark,
       });
-      if (needsRemoval) {
-        minutes += quickWinMinutes({
-          kind: 'idle-factories',
-          pinCount: rest,
-          freed: { cpu: 0, powergrid: 0 },
-          wouldFeed: 0,
-          headsToAdd: null,
-          resourceTypeId: null,
-        });
-      }
+      if (needsRemoval) minutes += stepMinutes('remove-idle', rest);
     }
   }
 
-  const made = context.pi
-    ? new Map(runningProducts(entry.detail?.pins ?? [], context.pi).map((p) => [p.typeId, p.count]))
-    : new Map<number, number>();
   const addFactories = (
     productTypeId: number,
     count: number,
@@ -400,7 +386,7 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
     gain: number | null
   ) => {
     const id = network
-      ? offerId(productTypeId)
+      ? plannedId(productTypeId)
       : colonyTickId(row.key, `factories:${productTypeId}`);
     if (gain === null) unpriced += 1;
     add(
@@ -409,7 +395,7 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
         kind: 'add-factories',
         productTypeId,
         count,
-        existing: made.get(productTypeId) ?? 0,
+        existing: existing(productTypeId),
         fromPlanetIds,
         needsRemoval: removal,
         planned: network && planned.has(id),
@@ -460,15 +446,7 @@ function colonySteps(entry: ColonyEntry, context: StepContext): StepsResult {
       true,
       offer.gainPerDay
     );
-    minutes += quickWinMinutes({
-      kind: 'spare-room',
-      what: 'factories',
-      productTypeId: offer.productTypeId,
-      factories: offer.factories,
-      source: 'network',
-      routedFrom: fromPlanetIds,
-      needsRemoval: row.idleFactories > 0,
-    });
+    minutes += stepMinutes('add-factories', offer.factories);
   }
 
   return { steps, minutes, unpriced };
@@ -728,16 +706,9 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
     priced && known.length > 0
       ? known.reduce((sum, { row }) => sum + (row.todayPerDay ?? 0), 0)
       : null;
-  const worthOf = (rows: readonly BuiltRow[], matches: (step: ColonyStep) => boolean) =>
-    rows.reduce(
-      (sum, { model }) =>
-        sum +
-        model.steps.reduce(
-          (total, step) => total + (matches(step) ? (step.worth?.perDay ?? 0) : 0),
-          0
-        ),
-      0
-    );
+  const listedPerDay = known
+    .flatMap(({ model }) => model.steps)
+    .reduce((sum, { worth }) => sum + (worth?.kind === 'adds' ? worth.perDay : 0), 0);
   const minutesOf = (own: boolean) =>
     built.reduce((sum, { model }) => sum + (model.own === own ? model.minutes : 0), 0);
 
@@ -771,12 +742,10 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
     priced,
     isk: {
       todayPerDay: today,
-      withListedPerDay:
-        today === null ? null : today + worthOf(known, (step) => step.worth?.kind === 'adds'),
+      withListedPerDay: today === null ? null : today + listedPerDay,
       excludes: {
         unknownColonies: priced ? ownBuilt.length - known.length : 0,
         unpricedSteps: priced ? ownBuilt.reduce((sum, { unpriced }) => sum + unpriced, 0) : 0,
-        storageSavingsPerDay: worthOf(known, (step) => step.part.kind === 'storage'),
         altColonies: built.length - ownBuilt.length,
       },
     },

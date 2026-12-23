@@ -6,6 +6,7 @@ import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
 import { OpenInEveItemMenuItems, ShowInfoMenuItem } from '@/features/market/ItemContextMenu';
 import { ViewInMarketMenuItem } from '@/features/market/ViewInMarketMenuItem';
 import { cx } from '@/lib/cx';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
 import type { PiData } from '@/sde/types';
 import { OpenRow } from '../page/parts';
 import { PlanetImage } from '../PlanetImage';
@@ -51,6 +52,7 @@ export const ColonyRow = memo(function ColonyRow({
   onRichness: (planetId: number) => void;
 }) {
   const { t } = useTranslation();
+  const afterMenu = useOpenAfterMenu();
   const name = names.planet(row.planetId);
   const quiet = row.group === 'running';
   const lead = row.leadProductTypeId;
@@ -69,7 +71,7 @@ export const ColonyRow = memo(function ColonyRow({
     <>
       <MenuGroup id="primary">
         {row.own && (
-          <MenuItem onSelect={() => onRichness(row.planetId)}>
+          <MenuItem onSelect={() => afterMenu.run(() => onRichness(row.planetId))}>
             {t('piColonies.page.setRich')}
           </MenuItem>
         )}
@@ -91,7 +93,12 @@ export const ColonyRow = memo(function ColonyRow({
 
   return (
     <>
-      <RowActionsMenu name={name} items={menu} linksKeepBrowserMenu>
+      <RowActionsMenu
+        name={name}
+        items={menu}
+        linksKeepBrowserMenu
+        onCloseAutoFocus={afterMenu.onCloseAutoFocus}
+      >
         <div
           className={cx('border-t border-line first:border-t-0', highlighted && 'row-pulse')}
           data-row-key={row.own ? String(row.planetId) : undefined}

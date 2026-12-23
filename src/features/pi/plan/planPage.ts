@@ -2,6 +2,7 @@ import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { RecipeRank } from '@/engine/pi/planRecipes';
 import type { TradeHub } from '@/market/hubs';
 import type { GoalPlannerSnapshot } from '../goalPlannerSnapshot';
+import type { PiNames } from '../piText';
 
 export type PlanOverlay =
   | { kind: 'chain'; typeId: number }
@@ -10,9 +11,7 @@ export type PlanOverlay =
   | { kind: 'customs' }
   | { kind: 'product' };
 
-export interface PlanNames {
-  type: (typeId: number) => string;
-  planet: (planetId: number) => string;
+export interface PlanNames extends PiNames {
   system: (systemId: number) => string;
 }
 

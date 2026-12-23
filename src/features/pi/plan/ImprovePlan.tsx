@@ -11,13 +11,14 @@ import {
   buttonClassName,
 } from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
-import { PI_COLONIES_PATH } from '@/features/character/boardItemHref';
 import { cx } from '@/lib/cx';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { Facts, Headline, HeadlineTitle, OpenRow } from '../page/parts';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
 import { usePlanPreference, usePlanTicks } from '../planTicksPref';
+import { piColoniesHref } from '../piPlanLink';
+import { typeList, units } from '../piText';
 import { BestMix } from './BestMix';
 import { buildImproveView, type ImproveChange, type ImproveView } from './improveView';
 import type { PlanPage } from './planPage';
@@ -30,8 +31,6 @@ import {
   keptReason,
   quickWinsText,
   tripsText,
-  typeList,
-  units,
 } from './planPageText';
 import { Art, ProductMenu, Section } from './planParts';
 import { RebuildSteps } from './RebuildSteps';
@@ -202,7 +201,7 @@ function usePrunedTicks(view: ImproveView, advice: PlanAdvice, characterId: numb
 export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPage }) {
   const { t } = useTranslation();
   const { snapshot, characterId, names } = page;
-  const { hash, key: locationKey } = useLocation();
+  const { hash, search, key: locationKey } = useLocation();
   const view = useMemo(
     () =>
       buildImproveView({
@@ -210,7 +209,6 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
         pi: snapshot.pi,
         characterId,
         colonies: snapshot.colonies,
-        accountPlan: null,
       }),
     [advice, snapshot, characterId]
   );
@@ -317,7 +315,7 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
       {quickWins.count > 0 && (
         <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           {quickWinsText(t, quickWins.gainPerDay)}
-          <Link to={PI_COLONIES_PATH} className={buttonClassName({ size: 'sm' })}>
+          <Link to={piColoniesHref(search)} className={buttonClassName({ size: 'sm' })}>
             {t('piPlan.page.toColonies')}
           </Link>
         </p>

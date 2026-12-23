@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import { runningProducts } from './colonies/colonyProducts';
 import { buildPlanAdvice, hubBooks } from './planAdviceModel';
-import { factoryOffers, offerLimit, plannedFactoryId, togglePlanned } from './plannedFactory';
+import {
+  factoryOffers,
+  offerId,
+  offerLimit,
+  plannedFactoryId,
+  plannedOffers,
+  togglePlanned,
+} from './plannedFactory';
 import {
   COOLANT,
   ELECTROLYTES,
@@ -8,6 +16,7 @@ import {
   HOST,
   NO_PRICES,
   NULLSEC_SYSTEM,
+  PRICES,
   WATER,
   barren,
   gas,
@@ -18,6 +27,64 @@ import {
 
 const coolantOf = (input: ReturnType<typeof planInput>) =>
   factoryOffers(input).find((offer) => offer.productTypeId === COOLANT);
+
+const todayOf = (input: ReturnType<typeof planInput>) => buildPlanAdvice(input).totals.todayPerDay!;
+
+describe('what a factory planet earns', () => {
+  const importer = (rate: number, colonies = [host(), gas()]) => {
+    const input = planInput(colonies);
+    const snapshot = { ...input.snapshot, colonyRates: { [HOST]: rate } };
+    return buildPlanAdvice({ ...input, snapshot }).colonies.find((c) => c.planetId === HOST)!
+      .todayPerDay!;
+  };
+
+  it('never rises with its customs rate, whether the input is its own or bought', () => {
+    const maker = host({ extracts: [], makes: [[COOLANT, 2]] });
+    for (const colonies of [
+      [host(), gas()],
+      [maker, gas()],
+      [maker, barren()],
+    ]) {
+      expect(importer(0.4, colonies)).toBeLessThan(importer(0.1, colonies));
+    }
+  });
+
+  it('buys an input none of the planets make at the ask', () => {
+    const books = hubBooks(PRICES, 5);
+    const dearer = {
+      ...books,
+      prices: { ...books.prices, [ELECTROLYTES]: books.prices[ELECTROLYTES] + 100 },
+    };
+    const drop = (colonies: Parameters<typeof planInput>[0]) =>
+      todayOf(planInput(colonies)) - todayOf(planInput(colonies, { books: dearer }));
+    expect(drop([host(), barren()])).toBeCloseTo(960 * 100, 3);
+    expect(drop([host(), gas()])).toBeCloseTo(0, 3);
+  });
+
+  it('rises across the planets by exactly the gain offered for a new factory', () => {
+    const before = planInput();
+    const after = planInput([
+      host({
+        makes: [
+          [WATER, 2],
+          [COOLANT, 2],
+        ],
+      }),
+      gas(),
+    ]);
+    expect(todayOf(after) - todayOf(before)).toBeCloseTo(coolantOf(before)!.gainPerDay!, 2);
+  });
+
+  it('rises by the restart gain once a stopped planet runs again', () => {
+    const stopped = planInput([host({ expiresInHours: -3 }), gas()]);
+    const advice = buildPlanAdvice(stopped);
+    const restart = advice.quickWins.find((win) => win.detail.kind === 'restart')!;
+    const running = todayOf(planInput());
+    expect(Math.abs(advice.totals.todayPerDay! + restart.gainPerDay! - running)).toBeLessThan(
+      running * 0.02
+    );
+  });
+});
 
 describe('factoryOffers', () => {
   it('offers the one Coolant factory the unhauled Electrolytes still feed, with every input named', () => {
@@ -120,8 +187,50 @@ describe('factoryOffers', () => {
 });
 
 describe('planned ids', () => {
-  it('names the pilot, the planet and the product', () => {
-    expect(plannedFactoryId(7, HOST, COOLANT)).toBe(`7:${HOST}:${COOLANT}`);
+  it('names the pilot, the planet, the product and how many it has', () => {
+    expect(plannedFactoryId(7, HOST, COOLANT, 1)).toBe(`7:${HOST}:${COOLANT}:1`);
+  });
+
+  it('retires once the factory is built: the next offer has a new id', () => {
+    const feed = gas({ makes: [[ELECTROLYTES, 5]], qty: 6_600 });
+    const offerAt = (count: number) =>
+      coolantOf(
+        planInput([
+          host({
+            qty: 6_600,
+            makes: [
+              [WATER, count + 1],
+              [COOLANT, count],
+            ],
+          }),
+          feed,
+        ])
+      )!;
+    const [before, after] = [offerAt(1), offerAt(2)];
+    expect([before.existing, after.existing]).toEqual([1, 2]);
+    const planned = [offerId(7, before)];
+    expect(plannedOffers([before], 7, planned)).toEqual([before]);
+    expect(plannedOffers([after], 7, planned)).toEqual([]);
+  });
+
+  it('is the same id from the pins Colonies counts', () => {
+    const starved = host({
+      makes: [
+        [WATER, 2],
+        [COOLANT, 1],
+        [ELECTROLYTES, 2],
+      ],
+    });
+    const unmade = host({ makes: [[WATER, 2]] });
+    const counts = [host(), starved, unmade].map((colony) => {
+      const input = planInput([colony, gas()]);
+      const offer = coolantOf(input)!;
+      const { pins } = input.snapshot.details.get(HOST)!;
+      const made = runningProducts(pins, pi).find(({ typeId }) => typeId === COOLANT)?.count ?? 0;
+      expect(offerId(7, offer)).toBe(plannedFactoryId(7, HOST, COOLANT, made));
+      return made;
+    });
+    expect(counts).toEqual([1, 1, 0]);
   });
 
   it('toggles an id and keeps the rest', () => {

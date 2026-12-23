@@ -9,18 +9,15 @@ import { LoadMeter } from '../DirectiveRow';
 import { buildHowTo, type HowTo } from '../findBestHowTo';
 import { OwnTemplate } from '../OwnTemplate';
 import { Facts } from '../page/parts';
+import type { Translate } from '@/lib/translate';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
+import { eitherType, planetList, planetTypeName, typeList, units } from '../piText';
 import type { PlanPage } from './planPage';
-import { eitherType, isk, planetList, planetTypeName, typeList, units } from './planPageText';
+import { isk } from './planPageText';
 import { Art, Part } from './planParts';
 
-function pinLines(
-  how: HowTo,
-  recipe: RecipeRank,
-  page: PlanPage,
-  t: ReturnType<typeof useTranslation>['t']
-) {
+function pinLines(how: HowTo, recipe: RecipeRank, page: PlanPage, t: Translate) {
   const { names } = page;
   const extractors = recipe.layout?.pins.extractorControlUnit ?? how.extractors.length;
   const lines: { key: string; icon: ReactNode; text: string }[] = [

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PiData } from '@/sde/types';
-import { colonyEarnings, type ColonyEarningsOptions } from './colonyEarnings';
+import { colonyEarnings, inputCosts, type ColonyEarningsOptions } from './colonyEarnings';
 
 const pi = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
@@ -151,5 +151,47 @@ describe('colonyEarnings', () => {
       pi
     );
     expect(result.iskPerHour).toBeCloseTo(40 * 885);
+  });
+});
+
+describe('inputCosts', () => {
+  const books = { prices: { [BACTERIA]: 1_000 }, revenuePrices: { [BACTERIA]: 900 } };
+  const cost = (own: number, taxRate = 0.1) =>
+    inputCosts(
+      {
+        drawPerHour: new Map([[BACTERIA, 40]]),
+        ownPerHour: new Map([[BACTERIA, own]]),
+        ...books,
+        taxRate,
+        salesTaxPct: 10,
+      },
+      pi
+    ).iskPerHour;
+
+  it('costs an own input what selling it would earn, plus import customs', () => {
+    expect(cost(40)).toBeCloseTo(40 * (900 * 0.9 + 0.1 * 400 * 0.5), 6);
+  });
+
+  it('buys the units no own planet supplies at the ask, plus import customs', () => {
+    expect(cost(0)).toBeCloseTo(40 * (1_000 + 0.1 * 400 * 0.5), 6);
+    expect(cost(10)).toBeCloseTo(cost(40) / 4 + (cost(0) * 3) / 4, 6);
+  });
+
+  it('never gets cheaper as customs rise', () => {
+    for (const own of [0, 10, 40]) expect(cost(own, 0.3)).toBeGreaterThan(cost(own, 0.1));
+  });
+
+  it('names an input it has no price for', () => {
+    const result = inputCosts(
+      {
+        drawPerHour: new Map([[TEST_CULTURES, 10]]),
+        ownPerHour: new Map(),
+        ...books,
+        taxRate: 0,
+        salesTaxPct: 0,
+      },
+      pi
+    );
+    expect(result).toEqual({ iskPerHour: 0, unpriced: [TEST_CULTURES] });
   });
 });

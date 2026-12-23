@@ -47,10 +47,12 @@ const pin = (pinId: number, typeId: number): PlanetPin => ({
 const FACTORY_PIN = { basic: 2469, advanced: 2470, highTech: 2475 } as const;
 
 export function detailOf(colony: SampleColony): CharacterPlanetDetail {
+  const expiresInHours = colony.expiresInHours ?? 70;
+  const startedHoursAgo = expiresInHours > 0 ? 2 : 72 - expiresInHours;
   const extractors = colony.extracts.map((product, i): PlanetPin => ({
     ...pin(10 + i, 2848),
-    install_time: new Date(NOW - 2 * HOUR_MS).toISOString(),
-    expiry_time: new Date(NOW + (colony.expiresInHours ?? 70) * HOUR_MS).toISOString(),
+    install_time: new Date(NOW - startedHoursAgo * HOUR_MS).toISOString(),
+    expiry_time: new Date(NOW + expiresInHours * HOUR_MS).toISOString(),
     extractor_details: {
       heads: Array.from({ length: colony.heads ?? 5 }, (_, h) => ({
         head_id: h,

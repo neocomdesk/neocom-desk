@@ -1,23 +1,22 @@
-import type { TFunction } from 'i18next';
-import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { ThinSales } from '@/engine/pi/salesCap';
 import { formatVsMedianPct } from '@/features/market/format';
 import { fixed1 } from '@/lib/fixedFormat';
 import { formatCount } from '@/lib/formatCount';
 import { formatIskCompact, formatIskCompactSigned } from '@/lib/isk';
 import { formatList } from '@/lib/listFormat';
+import type { Translate } from '@/lib/translate';
 import { customsRatePercent } from '../customsRate';
 import type { setupParts } from '../findBestHowTo';
+import { meetsGoal } from '../goalMet';
 import type { ExcludedReason } from '../goalPlannerModel';
 import type { CustomsSummary } from '../page/customsSummary';
+import { eitherType, planetList, typeList, units, type PiNames } from '../piText';
 import type { AddPlanetRow, AddPlanetView } from './bestToBuildView';
 import type { GoalBlocker, GoalFix, GoalRowView } from './makeProductView';
 import type { GoalTables, NeedRow } from './goalTables';
 import type { ImproveChange, ImproveView, KeptColony, MixChange, MixView } from './improveView';
-import type { PlanNames } from './planPage';
 import type { RebuildItem } from './rebuildChecklist';
 
-export const units = (value: number): string => formatCount(Math.round(value));
 export const isk = (value: number): string => formatIskCompact(value);
 
 const signedUnits = (value: number): string => {
@@ -25,31 +24,16 @@ const signedUnits = (value: number): string => {
   return `${rounded > 0 ? '+' : rounded < 0 ? '\u2212' : ''}${formatCount(Math.abs(rounded))}`;
 };
 
-export const planetTypeName = (t: TFunction, type: PlanetType): string =>
-  t(`pi.planetType.${type}`);
-
-export const eitherType = (t: TFunction, types: readonly PlanetType[]): string =>
-  formatList(
-    types.map((type) => planetTypeName(t, type)),
-    'disjunction'
-  );
-
-export const planetList = (names: PlanNames, planetIds: readonly number[]): string =>
-  formatList(planetIds.map(names.planet));
-
-export const typeList = (names: PlanNames, typeIds: readonly number[]): string =>
-  formatList(typeIds.map(names.type));
-
-export const perDayText = (t: TFunction, value: number): string =>
+export const perDayText = (t: Translate, value: number): string =>
   t('piPlan.page.perDay', { isk: isk(value) });
 
-export const gainText = (t: TFunction, value: number): string =>
+export const gainText = (t: Translate, value: number): string =>
   t('piPlan.page.perDay', { isk: formatIskCompactSigned(value) });
 
-export const morePerDayText = (t: TFunction, value: number): string =>
+export const morePerDayText = (t: Translate, value: number): string =>
   t('piPlan.page.mix.more', { isk: formatIskCompactSigned(value) });
 
-export function savedText(t: TFunction, m3PerWeek: number): string {
+export function savedText(t: Translate, m3PerWeek: number): string {
   return t('piPlan.page.improve.haulChange', { m3: signedUnits(-m3PerWeek) });
 }
 
@@ -63,14 +47,14 @@ export function headlineKey({
   return quickWins.gainPerDay >= 1 ? 'withBoth' : 'withChanges';
 }
 
-export function changeFigure(t: TFunction, change: ImproveChange, byHaul: boolean): string {
+export function changeFigure(t: Translate, change: ImproveChange, byHaul: boolean): string {
   return byHaul && change.savesM3PerWeek !== null
     ? savedText(t, change.savesM3PerWeek)
     : gainText(t, change.gainPerDay);
 }
 
 export function alternativeText(
-  t: TFunction,
+  t: Translate,
   alternative: NonNullable<ImproveChange['alternative']>,
   byHaul: boolean
 ): string {
@@ -80,17 +64,17 @@ export function alternativeText(
   return sameBuildings ? t('piPlan.page.improve.altSame', { figure }) : figure;
 }
 
-export function iskEffectText(t: TFunction, change: ImproveChange): string {
+export function iskEffectText(t: Translate, change: ImproveChange): string {
   return t('piPlan.page.improve.iskEffect', { isk: formatIskCompactSigned(change.gainPerDay) });
 }
 
-export function keptReason(t: TFunction, colony: KeptColony): string {
+export function keptReason(t: Translate, colony: KeptColony): string {
   return colony.measured
     ? t(`piPlan.make.rebuild.keepReason.${colony.reason}`)
     : t(`piPlan.page.improve.unmeasured.${colony.reason}`);
 }
 
-export function tripsText(t: TFunction, m3: number, tripsPerWeek: number): string {
+export function tripsText(t: Translate, m3: number, tripsPerWeek: number): string {
   return t('piPlan.page.improve.tripValue', {
     m3: units(m3),
     count: tripsPerWeek,
@@ -98,12 +82,12 @@ export function tripsText(t: TFunction, m3: number, tripsPerWeek: number): strin
   });
 }
 
-export const haulRhythm = (t: TFunction, days: number): string =>
+export const haulRhythm = (t: Translate, days: number): string =>
   days === 1
     ? t('piPlan.page.improve.haulDaily')
     : t('piPlan.page.improve.haulEvery', { count: days });
 
-export const quickWinsText = (t: TFunction, gainPerDay: number): string =>
+export const quickWinsText = (t: Translate, gainPerDay: number): string =>
   gainPerDay >= 1
     ? t('piPlan.page.improve.quickWins', { isk: formatIskCompactSigned(gainPerDay) })
     : t('piPlan.page.improve.quickWinsPlain');
@@ -115,9 +99,9 @@ export interface StepText {
 }
 
 export function stepText(
-  t: TFunction,
+  t: Translate,
   item: RebuildItem,
-  names: PlanNames,
+  names: PiNames,
   extractors: { today: number; movedBefore: number }
 ): StepText {
   switch (item.kind) {
@@ -181,7 +165,7 @@ export function stepText(
 }
 
 function moveText(
-  t: TFunction,
+  t: Translate,
   count: number,
   { today, movedBefore }: { today: number; movedBefore: number }
 ): string {
@@ -197,7 +181,7 @@ const FACTORY_COUNT = {
   highTech: 'piPlan.find.setupHighTech',
 } as const;
 
-export function setupText(t: TFunction, parts: ReturnType<typeof setupParts>): string {
+export function setupText(t: Translate, parts: ReturnType<typeof setupParts>): string {
   const lines = [
     { key: 'piPlan.find.setupExtractors', count: parts.extractors },
     { key: FACTORY_COUNT.basic, count: parts.basic },
@@ -209,14 +193,14 @@ export function setupText(t: TFunction, parts: ReturnType<typeof setupParts>): s
   );
 }
 
-export function mixIntro(t: TFunction, mix: MixView): string {
+export function mixIntro(t: Translate, mix: MixView): string {
   const hauls = mix.changes.some((change) => change.hauls.length > 0);
   const buys = mix.changes.some((change) => change.buys.length > 0);
   const key = hauls && buys ? 'introBoth' : hauls ? 'introHaul' : buys ? 'introBuy' : 'intro';
   return t(`piPlan.page.mix.${key}`, { isk: isk(mix.totalPerDay) });
 }
 
-export function mixHow(t: TFunction, change: MixChange): string {
+export function mixHow(t: Translate, change: MixChange): string {
   const hauls = change.hauls.length > 0;
   const buys = change.buys.length > 0;
   return t(
@@ -224,7 +208,7 @@ export function mixHow(t: TFunction, change: MixChange): string {
   );
 }
 
-export function mixMakeOn(t: TFunction, change: MixChange, names: PlanNames): string {
+export function mixMakeOn(t: Translate, change: MixChange, names: PiNames): string {
   const planet = names.planet(change.hostId);
   const inputs = change.hauls.flatMap((move) =>
     move.from !== 'hub' && move.to === change.hostId
@@ -246,10 +230,10 @@ export const uniqueTypes = (moves: readonly { typeId: number }[]): number[] => [
 ];
 
 export function insteadOfText(
-  t: TFunction,
+  t: Translate,
   change: MixChange,
   replaced: MixChange['insteadOf'][number],
-  names: PlanNames
+  names: PiNames
 ): string {
   const planet = names.planet(replaced.planetId);
   const skips = change.skipsQuickWinsOf.includes(replaced.planetId);
@@ -260,7 +244,7 @@ export function insteadOfText(
 }
 
 export function thinSalesText(
-  t: TFunction,
+  t: Translate,
   thin: ThinSales & { counted: boolean },
   regionName: string
 ): string {
@@ -273,11 +257,11 @@ export function thinSalesText(
   });
 }
 
-export function priceSpikeText(t: TFunction, pct: number): string {
+export function priceSpikeText(t: Translate, pct: number): string {
   return t('piPlan.page.spike', { pct: formatVsMedianPct(pct) });
 }
 
-export function addPlanetIntro(t: TFunction, view: AddPlanetView, names: PlanNames): string {
+export function addPlanetIntro(t: Translate, view: AddPlanetView, names: PiNames): string {
   const { givesUp, slots } = view;
   return [
     t('piPlan.page.add.intro'),
@@ -295,7 +279,7 @@ export function addPlanetIntro(t: TFunction, view: AddPlanetView, names: PlanNam
     .join(' ');
 }
 
-export function addPlanetNote(t: TFunction, row: AddPlanetRow, names: PlanNames): string {
+export function addPlanetNote(t: Translate, row: AddPlanetRow, names: PiNames): string {
   if (row.unlocks.length === 0) return t('piPlan.page.add.nothingNew');
   return row.best
     ? t('piPlan.page.add.newProducts', {
@@ -306,9 +290,9 @@ export function addPlanetNote(t: TFunction, row: AddPlanetRow, names: PlanNames)
 }
 
 export function slotsText(
-  t: TFunction,
+  t: Translate,
   view: AddPlanetView,
-  names: PlanNames,
+  names: PiNames,
   priced: boolean
 ): string {
   const { slots, givesUp } = view;
@@ -322,12 +306,12 @@ export function slotsText(
     : t('piPlan.page.add.panelFullUnknown', { count: slots.allowed });
 }
 
-export const amountText = (t: TFunction, row: GoalRowView): string =>
+export const amountText = (t: Translate, row: GoalRowView): string =>
   row.goalPerDay > 0
     ? t('piPlan.page.goal.amount', { made: units(row.madePerDay), goal: units(row.goalPerDay) })
     : t('piPlan.page.goal.setAmount');
 
-export function fixText(t: TFunction, fix: GoalFix, names: PlanNames): string {
+export function fixText(t: Translate, fix: GoalFix, names: PiNames): string {
   const values = { product: names.type(fix.productTypeId), planet: names.planet(fix.planetId) };
   return fix.existing === 1 && fix.factories === 1
     ? t('piPlan.page.goal.second', values)
@@ -337,7 +321,7 @@ export function fixText(t: TFunction, fix: GoalFix, names: PlanNames): string {
       });
 }
 
-export function fixDetail(t: TFunction, fix: GoalFix, names: PlanNames): string {
+export function fixDetail(t: Translate, fix: GoalFix, names: PiNames): string {
   return [
     t('piPlan.page.goal.hasRoom', { planet: names.planet(fix.planetId) }),
     ...fix.sends.map((send) =>
@@ -352,9 +336,9 @@ export function fixDetail(t: TFunction, fix: GoalFix, names: PlanNames): string 
 }
 
 export const leavesShortText = (
-  t: TFunction,
+  t: Translate,
   short: GoalFix['leavesShort'][number],
-  names: PlanNames
+  names: PiNames
 ): string =>
   t('piPlan.page.goal.leavesShort', {
     product: names.type(short.typeId),
@@ -362,9 +346,9 @@ export const leavesShortText = (
   });
 
 export function goalLines(
-  t: TFunction,
+  t: Translate,
   row: GoalRowView,
-  names: PlanNames,
+  names: PiNames,
   hubName: string
 ): string[] {
   const lines: string[] = [];
@@ -380,7 +364,7 @@ export function goalLines(
   switch (row.status) {
     case 'covered':
       lines.push(
-        row.fixes.some((fix) => fix.planned)
+        !meetsGoal(row.todayPerDay, row.goalPerDay) && row.fixes.some((fix) => fix.planned)
           ? t('piPlan.page.goal.coveredPlanned')
           : t('piPlan.page.goal.covered', { planets: planetList(names, row.makerPlanetIds) })
       );
@@ -421,7 +405,7 @@ export function goalLines(
   return [...lines, ...new Set(blockers)];
 }
 
-function blockerLines(t: TFunction, blocker: GoalBlocker, names: PlanNames): string[] {
+function blockerLines(t: Translate, blocker: GoalBlocker, names: PiNames): string[] {
   switch (blocker.kind) {
     case 'missing-raw': {
       const { rawTypeIds, planetTypes, perRaw, switchedOffPlanetIds, unmeasuredPlanetIds } =
@@ -476,7 +460,7 @@ function blockerLines(t: TFunction, blocker: GoalBlocker, names: PlanNames): str
   }
 }
 
-export function customsText(t: TFunction, customs: CustomsSummary): string {
+export function customsText(t: Translate, customs: CustomsSummary): string {
   if (customs.rate === null) {
     return t(customs.assumed ? 'piPlan.page.customs.mixedAssumed' : 'piPlan.page.customs.mixed');
   }
@@ -485,14 +469,14 @@ export function customsText(t: TFunction, customs: CustomsSummary): string {
   });
 }
 
-export function needSource(t: TFunction, row: NeedRow, names: PlanNames, hubName: string): string {
+export function needSource(t: Translate, row: NeedRow, names: PiNames, hubName: string): string {
   if (row.bought) return t('piPlan.page.tables.bought', { hub: hubName });
   if (row.planetIds.length === 0) return t('piPlan.page.tables.notMade');
   const planets = planetList(names, row.planetIds);
   return row.tier === 0 ? t('piPlan.page.tables.extracted', { planets }) : planets;
 }
 
-export function basisText(t: TFunction, tables: Pick<GoalTables, 'basis' | 'perDay'>): string {
+export function basisText(t: Translate, tables: Pick<GoalTables, 'basis' | 'perDay'>): string {
   return t(`piPlan.page.tables.basisText.${tables.basis}`, { units: units(tables.perDay) });
 }
 
@@ -510,5 +494,5 @@ const EXCLUDED_KEY = {
   'no-link-cost': 'piPlan.colonyExcludedNoLinkCost',
 } as const satisfies Record<ExcludedReason, string>;
 
-export const excludedText = (t: TFunction, reason: ExcludedReason): string =>
+export const excludedText = (t: Translate, reason: ExcludedReason): string =>
   t(EXCLUDED_KEY[reason]);

@@ -19,13 +19,39 @@ export function piPlanHref(typeId: number, pathname: string, search: string): st
 
 const KEPT_FOR_PLAN = ['goals', 'off'] as const;
 
-export function piPlanProductHref(typeId: number, search: string): string {
+function planParams(search: string): URLSearchParams {
   const current = new URLSearchParams(search);
   const params = new URLSearchParams();
   for (const key of KEPT_FOR_PLAN) {
     const value = current.get(key);
     if (value !== null) params.set(key, value);
   }
+  return params;
+}
+
+function withParams(path: string, params: URLSearchParams): string {
+  const query = params.toString();
+  return query === '' ? path : `${path}?${query}`;
+}
+
+export function piColoniesHref(search: string): string {
+  return withParams(COLONIES_PATH, planParams(search));
+}
+
+export function planColonyAnchor(name: string | null, planetId: number): string {
+  const slug = (name ?? '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return `plan-${slug || `planet-${planetId}`}`;
+}
+
+export function piPlanColonyHref(name: string | null, planetId: number, search: string): string {
+  return `${withParams(PLAN_PATH, planParams(search))}#${planColonyAnchor(name, planetId)}`;
+}
+
+export function piPlanProductHref(typeId: number, search: string): string {
+  const params = planParams(search);
   params.set('type', String(typeId));
   return `${PLAN_PATH}?${params.toString()}`;
 }

@@ -74,25 +74,24 @@ export function ExtractorAlertOffer({
                   : 'notifications.extractorOffer.body'
               )}
         </p>
-        {confirmed ? (
+        {confirmed && (
           <Link ref={linkRef} to="/settings/notifications" className={inlineLinkClassName}>
             {t('notifications.extractorOffer.settingsLink')}
           </Link>
-        ) : (
-          <div className="flex items-center gap-2">
-            {!installRequired && (
-              <Button size="sm" onClick={accept}>
-                {t('notifications.extractorOffer.enable')}
-              </Button>
-            )}
-            <IconButton
-              size="sm"
-              icon={<Icon.Close />}
-              label={t('notifications.extractorOffer.dismiss')}
-              onClick={decline}
-            />
-          </div>
         )}
+        <div className="flex items-center gap-2">
+          {askable && !confirmed && (
+            <Button size="sm" onClick={accept}>
+              {t('notifications.extractorOffer.enable')}
+            </Button>
+          )}
+          <IconButton
+            size="sm"
+            icon={<Icon.Close />}
+            label={t('notifications.extractorOffer.dismiss')}
+            onClick={confirmed ? () => setGranted(false) : decline}
+          />
+        </div>
       </div>
     </Panel>
   );

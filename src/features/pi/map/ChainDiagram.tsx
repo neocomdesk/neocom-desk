@@ -5,8 +5,8 @@ import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/u
 import { ItemContextMenu } from '@/features/market/ItemContextMenu';
 import { cx } from '@/lib/cx';
 import { formatList } from '@/lib/listFormat';
+import { type PiNames, eitherType, units } from '../piText';
 import { MadeMark } from './MadeMark';
-import { typeList, units, type MapNames } from './mapPageText';
 import {
   CHAIN_COLUMN_STEP,
   CHAIN_NODE_HEIGHT,
@@ -18,11 +18,13 @@ import { tierName } from './mapText';
 
 const NAMED_PLANETS = 2;
 
+const rem = (px: number) => `${px / 16}rem`;
+
 interface ChainProps {
   tree: ChainTreeNode;
   wanted: boolean;
   partial: boolean;
-  names: MapNames;
+  names: PiNames;
   onSelect: (typeId: number) => void;
 }
 
@@ -43,7 +45,7 @@ function NodeNote({
         )}
       >
         {t(source.missing ? 'piMap.page.needs' : 'piMap.page.from', {
-          types: typeList(t, source.types),
+          types: eitherType(t, source.types),
         })}
       </span>
     ) : null;
@@ -96,7 +98,7 @@ function ChainItem({
   children,
 }: {
   node: ChainTreeNode;
-  names: MapNames;
+  names: PiNames;
   onSelect?: (typeId: number) => void;
   className: string;
   style?: CSSProperties;
@@ -127,20 +129,24 @@ export function ChainDiagram({ tree, wanted, partial, names, onSelect }: ChainPr
   const { nodes, wires, width, height } = useMemo(() => layoutChain(tree), [tree]);
   return (
     <div data-testid="pi-chain-diagram" className="overflow-x-auto max-xl:hidden">
-      <div style={{ width }}>
+      <div style={{ width: rem(width) }}>
         <div className="flex pb-2">
           {([0, 1, 2, 3, 4] as const).slice(0, tree.tier + 1).map((tier) => (
             <span
               key={tier}
               className="shrink-0 text-[0.6875rem] text-text-dim"
-              style={{ width: CHAIN_COLUMN_STEP }}
+              style={{ width: rem(CHAIN_COLUMN_STEP) }}
             >
               {tierName(t, tier)}
             </span>
           ))}
         </div>
-        <div className="relative" style={{ height }}>
-          <svg aria-hidden="true" className="absolute inset-0" width={width} height={height}>
+        <div className="relative" style={{ height: rem(height) }}>
+          <svg
+            aria-hidden="true"
+            className="absolute inset-0 size-full"
+            viewBox={`0 0 ${width} ${height}`}
+          >
             {wires.map(({ from, to }) => {
               const x1 = from.x + CHAIN_NODE_WIDTH;
               const x2 = to.x;
@@ -167,7 +173,12 @@ export function ChainDiagram({ tree, wanted, partial, names, onSelect }: ChainPr
                 names={names}
                 onSelect={link ? onSelect : undefined}
                 className="absolute flex items-center gap-2 bg-panel text-left text-xs"
-                style={{ left: x, top: y, width: CHAIN_NODE_WIDTH, height: CHAIN_NODE_HEIGHT }}
+                style={{
+                  left: rem(x),
+                  top: rem(y),
+                  width: rem(CHAIN_NODE_WIDTH),
+                  height: rem(CHAIN_NODE_HEIGHT),
+                }}
               >
                 <TypeIcon typeId={node.typeId} size={64} width={32} height={32} />
                 <span className="min-w-0 flex-1 leading-tight">

@@ -1,11 +1,11 @@
 import type { Page } from '@playwright/test';
-import { test, expect } from './support/testBase';
+import { PHONE, test, expect } from './support/testBase';
 import { openTanoo, TANOO_COLONIES } from './support/piTanoo';
 import { expectNoPageOverflow } from './support/overflow';
 import { CHARACTER_ID } from './support/fixtureData';
 
 const VIEWPORTS = [
-  ['phone', { width: 390, height: 844 }],
+  ['phone', PHONE],
   ['desktop', { width: 1440, height: 900 }],
 ] as const;
 const TABS = ['colonies', 'plan', 'map'] as const;

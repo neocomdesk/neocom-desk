@@ -1,4 +1,4 @@
-import { Fragment, useMemo } from 'react';
+import { useMemo, type RefObject } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Checkbox, Spinner } from '@/components/ui';
 import { PlaceLink } from '@/features/entities';
@@ -9,12 +9,21 @@ import { plannerColonies, type PlannerColonyRow } from '../goalPlannerModel';
 import { PercentInput } from '../piControls';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdviceInput } from '../planAdvice/types';
+import { typeList } from '../piText';
 import { writeColonyCustoms, writeSystemCustoms } from './customsWrite';
 import type { PlanPage } from './planPage';
-import { excludedText, typeList } from './planPageText';
+import { excludedText } from './planPageText';
 import { Part } from './planParts';
 
-function SystemRate({ row, page }: { row: PlannerColonyRow; page: PlanPage }) {
+function SystemRate({
+  row,
+  page,
+  inputRef,
+}: {
+  row: PlannerColonyRow;
+  page: PlanPage;
+  inputRef?: RefObject<HTMLInputElement | null>;
+}) {
   const { t } = useTranslation();
   const { characterId, names } = page;
   const { inherited, systemId } = row;
@@ -33,6 +42,7 @@ function SystemRate({ row, page }: { row: PlannerColonyRow; page: PlanPage }) {
           />
         </span>
         <PercentInput
+          inputRef={inputRef}
           commitOn="blur"
           value={inherited.taxAssumed ? null : customsRatePercent(inherited.taxRate)}
           placeholder={inherited.taxAssumed ? String(assumed) : undefined}
@@ -56,11 +66,13 @@ export function CustomsPanel({
   disabled,
   onDisabledChange,
   page,
+  firstRateRef,
 }: {
   input: PlanAdviceInput | null;
   disabled: number[];
   onDisabledChange: (ids: number[]) => void;
   page: PlanPage;
+  firstRateRef: RefObject<HTMLInputElement | null>;
 }) {
   const { t } = useTranslation();
   const { characterId, names } = page;
@@ -78,10 +90,13 @@ export function CustomsPanel({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        {systems.map((row) => (
-          <Fragment key={row.systemId}>
-            <SystemRate row={row} page={page} />
-          </Fragment>
+        {systems.map((row, index) => (
+          <SystemRate
+            key={row.systemId}
+            row={row}
+            page={page}
+            inputRef={index === 0 ? firstRateRef : undefined}
+          />
         ))}
       </div>
       <Part heading={t('piPlan.page.customs.planets')}>

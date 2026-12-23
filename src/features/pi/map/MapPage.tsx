@@ -6,8 +6,6 @@ import { SegmentedControl } from '@/components/ui';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useUrlParams } from '@/lib/useUrlState';
 import { goalsParam } from '../goalsParam';
-import { madePerDay, runningSetup } from '../plan/runningSetup';
-import { adviceBase } from '../planAdvice/base';
 import {
   hrefWithout,
   parsePiProduct,
@@ -17,12 +15,12 @@ import {
 } from '../piPlanLink';
 import {
   factoryOffers,
-  plannedFactoryId,
+  plannedOffers,
   togglePlanned,
   usePlannedFactories,
 } from '../plannedFactory';
-import type { OfferChoice } from './GoalShortLine';
-import { whereSentence, type MapNames } from './mapPageText';
+import { type PiNames } from '../piText';
+import { whereSentence } from './mapPageText';
 import {
   defaultMapFilter,
   figureTypes,
@@ -31,6 +29,7 @@ import {
   mapOwnership,
   mapPageColonies,
   mapProductList,
+  offerChoices,
   productChain,
   productRecipe,
   usedToMake,
@@ -59,7 +58,7 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
     () => mapOwnership(colonies, pi, snapshot.nowMs),
     [colonies, pi, snapshot.nowMs]
   );
-  const names = useMemo<MapNames>(
+  const names = useMemo<PiNames>(
     () => ({
       type: (typeId) => graph.byId.get(typeId)?.name ?? String(typeId),
       planet: (planetId) =>
@@ -120,50 +119,17 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
   const plannedIds = usePlannedFactories((store) => store.value);
   const setPlannedIds = usePlannedFactories((store) => store.setValue);
   useHydratedStore(usePlannedFactories);
-  const hasGoal = goals.some((goal) => goal.typeId === selected);
-  const offers = useMemo(
-    () => (hasGoal ? factoryOffers(input).filter((o) => o.productTypeId === selected) : []),
-    [hasGoal, input, selected]
-  );
-  const tree = useMemo(
-    () => productChain({ typeId: selected, pi, graph, ownership, goals }),
-    [selected, pi, graph, ownership, goals]
-  );
-  const shortfall = goalShortfall({
-    typeId: selected,
-    pi,
-    goals,
-    ownership,
-    offers,
-    characterId,
-    plannedIds,
-  });
-  const goalRate = goals.find((goal) => goal.typeId === selected)?.unitsPerDay ?? 0;
-  const schematicId = pi.schematics[String(selected)]?.schematicId;
-  const restartedPerDay = useMemo(
-    () =>
-      hasGoal
-        ? madePerDay(
-            runningSetup(adviceBase(input).built, snapshot.details, pi).restartedPerDay,
-            selected
-          )
-        : 0,
-    [hasGoal, input, snapshot.details, pi, selected]
-  );
-  const room = goalRate - restartedPerDay;
-  const choices: OfferChoice[] = offers.map((offer) => {
-    const id = plannedFactoryId(characterId, offer.planetId, offer.productTypeId);
-    const built = colonies.find((colony) => colony.planetId === offer.planetId)?.built;
-    const existing = built?.production.find((line) => line.schematicId === schematicId)?.count;
-    return {
-      offer,
-      planned: plannedIds.includes(id),
-      second: existing === 1 && offer.factories === 1,
-      units: room > 0 ? Math.min(offer.unitsPerDay, room) : offer.unitsPerDay,
-      onToggle: () => void setPlannedIds(togglePlanned(plannedIds, id)),
-    };
-  });
-  const offered = choices.filter((choice) => choice.planned || room > goalRate * 0.001);
+  const offers = useMemo(() => (goals.length > 0 ? factoryOffers(input) : []), [goals, input]);
+  const tree = useMemo(() => {
+    const planned = plannedOffers(offers, characterId, plannedIds);
+    return productChain({ typeId: selected, pi, graph, ownership, goals, planned });
+  }, [selected, pi, graph, ownership, goals, offers, characterId, plannedIds]);
+  const goalInput = { typeId: selected, goals, ownership, offers, characterId, plannedIds };
+  const shortfall = goalShortfall({ ...goalInput, pi });
+  const choices = offerChoices(goalInput).map((choice) => ({
+    ...choice,
+    onToggle: () => void setPlannedIds(togglePlanned(plannedIds, choice.id)),
+  }));
 
   return (
     <>
@@ -221,7 +187,7 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
             partial={ownership.unknownPlanetIds.length > 0}
             recipe={productRecipe(selected, pi)}
             shortfall={shortfall}
-            choices={offered}
+            choices={choices}
             usedIn={usedToMake(selected, graph, names.type)}
             names={names}
             onSelect={select}

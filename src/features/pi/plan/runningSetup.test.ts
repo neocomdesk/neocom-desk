@@ -29,7 +29,7 @@ const idle = (expiresInHours = 70) =>
   });
 
 const setupOf = (input: ReturnType<typeof planInput>) =>
-  runningSetup(adviceBase(input).built, input.snapshot.details, pi);
+  runningSetup(adviceBase(input).built, input.snapshot.details, pi, input.snapshot.nowMs);
 
 describe('a factory whose raw material is not extracted on its planet', () => {
   it('makes nothing, today or after a restart, and sends nothing', () => {

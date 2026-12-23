@@ -5,7 +5,6 @@ import type { PiData } from '@/sde/types';
 import type { PlanetAdvice } from './systemPlanetModel';
 import { networkColonies, type NetworkModelInput } from './networkModel';
 import { planNetwork } from '@/engine/pi/network';
-import { CUSTOMS_TAXABLE_VALUE, piTier } from '@/engine/pi/chain';
 
 const pi = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
@@ -20,8 +19,6 @@ const BACTERIA_SCHEMATIC = 131;
 const WATER_SCHEMATIC = 121;
 const NANITES = 2463;
 const NANITES_SCHEMATIC = 78;
-const PLASMOIDS = 2389;
-const SUPERCONDUCTORS = 9838;
 
 const PRICES: Record<number, number> = {
   [MICROORGANISMS]: 12,
@@ -73,17 +70,16 @@ const PAIR: PlanetAdvice[] = [
   built(2, WATER_SCHEMATIC, AQUEOUS_LIQUIDS, 30_000, 5),
 ];
 
-const input = { advice: PAIR, pi, prices: PRICES, taxRate: 0, salesTaxPct: 0 };
+const input = { advice: PAIR, pi };
 
 function plan(from: NetworkModelInput) {
   return planNetwork(
     {
       colonies: networkColonies(from),
       infrastructure: from.pi.infrastructure,
-      prices: from.prices,
-      allowMarketSourcing: from.allowMarketSourcing ?? false,
-      taxRate: from.taxRate,
-      salesTaxPct: from.salesTaxPct,
+      prices: PRICES,
+      taxRate: 0,
+      salesTaxPct: 0,
     },
     from.pi
   );
@@ -152,89 +148,6 @@ describe('networkColonies', () => {
   });
 });
 
-describe('conversions', () => {
-  const WITH_PLASMOIDS = { ...PRICES, [PLASMOIDS]: 600.2, [SUPERCONDUCTORS]: 11_280 };
-  const input = {
-    advice: PAIR,
-    pi,
-    prices: WITH_PLASMOIDS,
-    taxRate: 0,
-    salesTaxPct: 0,
-    allowMarketSourcing: true,
-  };
-
-  const cramped: PlanetAdvice[] = [
-    built(1, BACTERIA_SCHEMATIC, MICROORGANISMS, 6_000, 1, {
-      load: { cpu: 20_400, powergrid: 16_200 },
-    }),
-    built(2, WATER_SCHEMATIC, AQUEOUS_LIQUIDS, 48_000, 8, {
-      load: { cpu: 20_500, powergrid: 14_500 },
-    }),
-  ];
-  const crampedInput = { ...input, advice: cramped };
-
-  it('prices what a fed factory earns, so taking one down has a cost', () => {
-    const colonies = networkColonies(crampedInput);
-    const water = colonies.find((colony) => colony.planetId === 2);
-    expect(water?.convertible).toHaveLength(1);
-    expect(water?.convertible?.[0].count).toBe(8);
-    expect(water?.convertible?.[0].outputTypeId).toBe(WATER);
-    expect(water?.convertible?.[0].marginPerHour).toBeCloseTo(40 * 513.9 - 6_000 * 12, 6);
-  });
-
-  it('offers an exchange against output the allocation could not place', () => {
-    const network = plan(crampedInput);
-    const conversion = network.conversions.find((entry) => entry.planetId === 2);
-    expect(conversion).toBeDefined();
-    expect(conversion?.removeName).toBe('Water');
-    expect(conversion?.add.name).toBe('Superconductors');
-    expect(conversion?.netPerHour).toBeCloseTo(
-      (conversion?.add.marginPerHour ?? 0) - (conversion?.removeMarginPerHour ?? 0),
-      6
-    );
-  });
-
-  it('counts only fed pins as convertible, never starved ones', () => {
-    const starved: PlanetAdvice[] = [
-      cramped[0],
-      built(2, WATER_SCHEMATIC, AQUEOUS_LIQUIDS, 12_000, 8, {
-        load: { cpu: 20_500, powergrid: 14_500 },
-      }),
-    ];
-    const colonies = networkColonies({ ...input, advice: starved });
-    const water = colonies.find((colony) => colony.planetId === 2);
-    expect(water?.convertible?.[0].count).toBe(2);
-  });
-
-  it('prices a fed factory’s margin at its own colony’s customs rate, not the on-screen fallback', () => {
-    const colonies = networkColonies({
-      ...crampedInput,
-      taxRate: 0,
-      taxRateByPlanet: new Map([[2, 0.1]]),
-    });
-    const water = colonies.find((colony) => colony.planetId === 2);
-    const outputPerHour = 40;
-    const inputPerHour = 6_000;
-    const taxDelta =
-      0.1 *
-      (outputPerHour * CUSTOMS_TAXABLE_VALUE[piTier(WATER, pi)] -
-        inputPerHour * CUSTOMS_TAXABLE_VALUE[piTier(AQUEOUS_LIQUIDS, pi)]);
-    expect(water?.convertible?.[0].marginPerHour).toBeCloseTo(
-      outputPerHour * 513.9 - inputPerHour * 12 - taxDelta,
-      6
-    );
-    expect(water?.convertible?.[0].marginPerHour).not.toBeCloseTo(40 * 513.9 - 6_000 * 12, 0);
-  });
-
-  it('says nothing about a colony with room to spare', () => {
-    const roomy: PlanetAdvice[] = [
-      built(1, BACTERIA_SCHEMATIC, MICROORGANISMS, 6_000, 1),
-      built(2, WATER_SCHEMATIC, AQUEOUS_LIQUIDS, 48_000, 8),
-    ];
-    expect(plan({ ...input, advice: roomy }).conversions).toEqual([]);
-  });
-});
-
 describe('a colony whose own factories eat what it makes', () => {
   function nanitesOverBacteria(): PlanetAdvice {
     const base = built(1, BACTERIA_SCHEMATIC, MICROORGANISMS, 6_865, 4);
@@ -261,12 +174,12 @@ describe('a colony whose own factories eat what it makes', () => {
   });
 
   it('is never offered a Test Cultures facility on Bacteria it cannot spare', () => {
-    const { opportunities } = plan({ ...input, advice: withWater });
+    const opportunities = plan({ ...input, advice: withWater });
     expect(opportunities.some((line) => line.name === 'Test Cultures')).toBe(false);
   });
 
   it('still places a facility when the Bacteria really is spare', () => {
-    const { opportunities } = plan({ ...input, advice: PAIR });
+    const opportunities = plan({ ...input, advice: PAIR });
     expect(opportunities.some((line) => line.name === 'Test Cultures')).toBe(true);
   });
 });

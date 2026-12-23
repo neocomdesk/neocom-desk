@@ -1,9 +1,9 @@
-import { test, expect } from './support/testBase';
+import { PHONE, test, expect } from './support/testBase';
 import { openTanoo } from './support/piTanoo';
 import { expectNoPageOverflow } from './support/overflow';
 
 const VIEWPORTS = [
-  ['phone', { width: 390, height: 844 }],
+  ['phone', PHONE],
   ['desktop', { width: 1440, height: 900 }],
 ] as const;
 const COOLANT = 9832;

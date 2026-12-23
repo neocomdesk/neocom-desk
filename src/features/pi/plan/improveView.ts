@@ -6,7 +6,8 @@ import type { ThinSales } from '@/engine/pi/salesCap';
 import type { PinLoad } from '@/engine/pi/types';
 import type { PiData } from '@/sde/types';
 import { accountView } from '../accountPlanModel';
-import { planColonyAnchor, type PlanAdvice, type PlanColonyAdvice } from '../planAdviceModel';
+import { planColonyAnchor } from '../piPlanLink';
+import type { PlanAdvice, PlanColonyAdvice } from '../planAdviceModel';
 import { DAYS_PER_WEEK } from '../findBestHowTo';
 import { loadPercent } from '../planView';
 import { rebuildStages, type ChangePick, type RebuildStage } from './rebuildChecklist';
@@ -37,7 +38,6 @@ export interface ImproveChange {
   extractorsToday: number;
   stages: RebuildStage[];
   tickIds: string[];
-  loadNow: LoadView | null;
   loadAfter: LoadView | null;
   alternative: AlternativeToday | null;
 }
@@ -106,7 +106,6 @@ export interface ImproveView {
     fit: PlanAdvice['haul']['fit'];
   };
   quickWins: { count: number; gainPerDay: number; unpriced: number };
-  mix: MixView | null;
 }
 
 export interface ImproveInput {
@@ -114,7 +113,6 @@ export interface ImproveInput {
   pi: PiData;
   characterId: number;
   colonies: readonly Pick<CharacterPlanet, 'planet_id' | 'planet_type'>[];
-  accountPlan: AccountPlan | null;
 }
 
 function loadView(level: number, used: PinLoad, budget: PinLoad): LoadView | null {
@@ -178,7 +176,6 @@ function changeOf(
     extractorsToday: setup.extractors.reduce((sum, line) => sum + line.count, 0),
     stages,
     tickIds: stages.flatMap((stage) => stage.items.map((item) => item.id)),
-    loadNow: loadView(setup.level, setup.used, setup.budget),
     loadAfter: rebuildFit ? loadView(rebuildFit.level, rebuildFit.used, rebuildFit.budget) : null,
     alternative: alternativeOf(rebuild, colony.todayM3PerDay, input.advice.preference),
   };
@@ -259,7 +256,7 @@ export function buildMixView(advice: PlanAdvice, plan: AccountPlan | null): MixV
 }
 
 export function buildImproveView(input: ImproveInput): ImproveView {
-  const { advice, accountPlan } = input;
+  const { advice } = input;
   const { totals, haul, preference } = advice;
   const weekly = (perTrip: number | null) =>
     perTrip === null ? null : perTrip * haul.tripsPerWeek;
@@ -300,6 +297,5 @@ export function buildImproveView(input: ImproveInput): ImproveView {
       gainPerDay: advice.colonies.reduce((sum, colony) => sum + colony.quickWinGainPerDay, 0),
       unpriced: totals.unpricedQuickWins,
     },
-    mix: buildMixView(advice, accountPlan),
   };
 }

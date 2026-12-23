@@ -5,7 +5,7 @@ import { STEP_MINUTES } from '@/engine/pi/planAdvice';
 import { chainPricing } from '../chainEstimateModel';
 import { plannerPolicy } from '../goalPlannerModel';
 import { buildPlanAdvice, type PlanAdviceInput } from '../planAdviceModel';
-import { buildImproveView, type ImproveInput } from './improveView';
+import { buildImproveView, buildMixView, type ImproveInput } from './improveView';
 import { pruneRebuildTicks, rebuildTickPrefix } from './rebuildChecklist';
 import {
   AQUEOUS,
@@ -33,7 +33,6 @@ const viewOf = (input: PlanAdviceInput, over: Partial<ImproveInput> = {}) => {
       pi,
       characterId: PILOT,
       colonies: input.snapshot.colonies,
-      accountPlan: null,
       ...over,
     }),
   };
@@ -70,9 +69,7 @@ describe('what to change', () => {
     );
   });
 
-  it('shows the Command Center load now and after, each as a share of its own budget', () => {
-    expect(change.loadNow).toMatchObject({ level: 4 });
-    expect(change.loadNow!.powerPercent).toBeGreaterThan(0);
+  it('shows the Command Center load after, as a share of its own budget', () => {
     expect(change.loadAfter!.level).toBeGreaterThanOrEqual(4);
     expect(change.loadAfter!.powerPercent).toBeLessThanOrEqual(100);
   });
@@ -221,13 +218,7 @@ describe('best use of all your planets', () => {
     unknownPlanetIds: [],
   });
   const mixOf = (accountPlan: AccountPlan | null, over: Partial<typeof advice> = {}) =>
-    buildImproveView({
-      advice: { ...advice, ...over },
-      pi,
-      characterId: PILOT,
-      colonies: input.snapshot.colonies,
-      accountPlan,
-    }).mix;
+    buildMixView({ ...advice, ...over }, accountPlan);
 
   it('stays hidden until a mix beats each planet on its own, and under least hauling', () => {
     const better = plan([group({})], 9e9, 1);

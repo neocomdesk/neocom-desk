@@ -235,9 +235,13 @@ export function PlanetaryIndustry() {
               <ColoniesModelHost characterId={activeCharacterId} data={data}>
                 {(model) => {
                   const due = model.view.badgeCount;
-                  const priceLine = model.advice && (
+                  const pricedColonies = visitor ? [] : model.advice?.colonies;
+                  const priceLine = pricedColonies && (
                     <PriceLine
-                      customs={customsSummary(model.advice.colonies)}
+                      customs={customsSummary(
+                        pricedColonies,
+                        model.planAdvice.snapshot?.customsSkill ?? null
+                      )}
                       colonySystemIds={model.planets.map((planet) => planet.solar_system_id)}
                     />
                   );

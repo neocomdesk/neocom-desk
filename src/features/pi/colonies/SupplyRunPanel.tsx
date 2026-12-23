@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Checkbox, IconButton, Panel, TypeIcon } from '@/components/ui';
+import { LiveStatus } from '@/components/ui/LiveStatus';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
@@ -53,9 +54,7 @@ function CopyMultibuy({ run }: { run: SupplyRun }) {
           )
         }
       />
-      <span role="status" className="sr-only">
-        {copied && t(COPY_LABEL[copied])}
-      </span>
+      <LiveStatus>{copied && t(COPY_LABEL[copied])}</LiveStatus>
     </>
   );
 }

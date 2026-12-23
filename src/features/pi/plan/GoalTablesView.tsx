@@ -12,9 +12,10 @@ import { ItemContextMenu } from '@/features/market/ItemContextMenu';
 import { formatCount } from '@/lib/formatCount';
 import type { CsvColumn } from '@/lib/csv';
 import { piProductHref } from '../piPlanLink';
+import { units } from '../piText';
 import type { HaulLeg, NeedRow } from './goalTables';
 import type { PlanPage } from './planPage';
-import { legRouteState, needSource, units } from './planPageText';
+import { legRouteState, needSource } from './planPageText';
 
 const legKey = (leg: HaulLeg) => `${leg.from}>${leg.to}:${leg.typeId}`;
 

@@ -1205,6 +1205,14 @@ describe('PlanetaryIndustry', () => {
       expect(window.location.pathname).toBe('/planetary-industry/colonies');
       expect(window.location.search).toBe(`?planet=${PLANET_ID}`);
     });
+
+    it("drops a ?planet= that is not one of the pilot's planets, so Map stays reachable", async () => {
+      window.history.pushState({}, '', '/planetary-industry/map?planet=99');
+      await renderIndustryRoutes();
+      await waitFor(() => expect(window.location.pathname).toBe('/planetary-industry/colonies'));
+      await waitFor(() => expect(window.location.search).toBe(''));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
   });
 
   it('redirects the retired Advisor URL to Colonies, with no Advisor left on the page', async () => {
@@ -1392,6 +1400,7 @@ describe('PlanetaryIndustry in Visitor mode', () => {
     expect(
       await screen.findByRole('heading', { name: 'Best to build on one planet' })
     ).toBeVisible();
+    expect(await screen.findByTestId('pi-price-line')).toHaveTextContent(/% customs \(assumed\)/);
     server.events.removeAllListeners();
     expect(authed).toEqual([]);
   });

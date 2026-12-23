@@ -207,7 +207,7 @@ function PlanBody({
       ) : (
         <BestToBuild advice={advice} page={page} />
       )}
-      {!blocked && priceLine}
+      {!blocked && priced && priceLine}
       <PlanOverlays
         overlay={overlay}
         onClose={close}

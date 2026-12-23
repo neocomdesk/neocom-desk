@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlideOver } from '@/components/ui';
 import type { PlanetType } from '@/engine/pi/goalTypes';
@@ -7,6 +7,7 @@ import { withArticle } from '../article';
 import { seedGoal } from '../goalsParam';
 import type { PlanAdviceInput } from '../planAdvice/types';
 import type { PlanAdvice } from '../planAdviceModel';
+import { planetTypeName } from '../piText';
 import { AddPlanetPanel } from './AddPlanetPanel';
 import { AddProductDialog } from './AddProductDialog';
 import { ChainPanel } from './ChainPanel';
@@ -14,7 +15,6 @@ import { CustomsPanel } from './CustomsPanel';
 import { HowPanel } from './HowPanel';
 import type { GoalEdits } from './MakeProduct';
 import type { PlanOverlay, PlanPage } from './planPage';
-import { planetTypeName } from './planPageText';
 
 export function PlanOverlays({
   overlay,
@@ -33,6 +33,7 @@ export function PlanOverlays({
 }) {
   const { t } = useTranslation();
   const { names, snapshot } = page;
+  const firstRate = useRef<HTMLInputElement>(null);
   if (overlay === null) return null;
   if (overlay.kind === 'product') {
     return (
@@ -86,6 +87,7 @@ export function PlanOverlays({
           title: t('piPlan.page.customs.title'),
           body: (
             <CustomsPanel
+              firstRateRef={firstRate}
               input={input}
               disabled={edits.disabled}
               onDisabledChange={edits.onDisabledChange}
@@ -102,6 +104,7 @@ export function PlanOverlays({
       title={panel.title}
       subtitle={panel.subtitle}
       contentKey={panel.key}
+      initialFocusRef={overlay.kind === 'customs' ? firstRate : undefined}
     >
       {panel.body}
     </SlideOver>

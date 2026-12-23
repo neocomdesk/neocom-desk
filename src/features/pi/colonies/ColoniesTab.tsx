@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, Panel } from '@/components/ui';
+import { Panel } from '@/components/ui';
 import { InlineError } from '@/components/ui/InlineError';
+import { LoadFailedState } from '@/components/ui/LoadFailedState';
 import { typeNameOr } from '@/lib/typeNameOr';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
@@ -119,11 +120,15 @@ function useFocusLinkedColony(rowId: string | null, groups: unknown) {
   }, [rowId, groups]);
 }
 
-function useRichnessPlanet() {
+function useRichnessPlanet(ownPlanetIds: readonly number[] | null) {
   const location = useLocation();
   const navigate = useNavigate();
   const [chosen, setChosen] = useState<number | null>(null);
   const linked = parsePiPlanet(location.search);
+  const unknown = linked !== null && ownPlanetIds !== null && !ownPlanetIds.includes(linked);
+  useEffect(() => {
+    if (unknown) navigate(hrefWithoutPiPlanet(location), { replace: true, state: location.state });
+  }, [unknown, location, navigate]);
   return {
     planetId: chosen ?? linked,
     open: setChosen,
@@ -168,7 +173,12 @@ export function ColoniesTab({
     view.groups
   );
   const switchTo = useCallback((id: number) => void setActiveCharacter(id), [setActiveCharacter]);
-  const richness = useRichnessPlanet();
+  const richness = useRichnessPlanet(
+    useMemo(
+      () => (loading || !data ? null : model.planets.map((planet) => planet.planet_id)),
+      [loading, data, model.planets]
+    )
+  );
   const richPlanet = model.planets.find((planet) => planet.planet_id === richness.planetId);
 
   if (loading && !data) return null;
@@ -182,7 +192,7 @@ export function ColoniesTab({
   const failed = !!error || data?.planetsFetchFailed === true;
   if (model.ownRows.length === 0 && !hasAlts) {
     if (error) {
-      return <EmptyState title={t('common.loadFailedTitle')} hint={t('common.loadFailedHint')} />;
+      return <LoadFailedState onRetry={onRetry} />;
     }
     return failed ? <EsiDidntAnswer onRetry={onRetry} /> : <ColoniesEmpty snapshot={data} />;
   }
@@ -219,9 +229,7 @@ export function ColoniesTab({
 
   return (
     <div ref={listRef} className="space-y-3">
-      {!!error && (
-        <EmptyState title={t('common.loadFailedTitle')} hint={t('common.loadFailedHint')} />
-      )}
+      {!!error && <LoadFailedState onRetry={onRetry} />}
       {data?.planetsFetchFailed && <EsiDidntAnswer onRetry={onRetry} />}
       {planAdvice.pricesFailed && <PricesUnavailable />}
       <ColoniesHeadline

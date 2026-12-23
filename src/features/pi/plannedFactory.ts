@@ -4,9 +4,9 @@ import type { NetworkColony } from '@/engine/pi/network';
 import { spareCapacity } from '@/engine/pi/pinBudget';
 import type { PinLoad } from '@/engine/pi/types';
 import { createLocalSetting } from '@/lib/useLocalSetting';
-import { colonyWins } from './planAdvice/analyseColony';
-import { adviceBase, winsInput, type AdviceBase, type BuiltRow } from './planAdvice/base';
-import { factoryRoom, roomOpportunities, uncommittedColonies } from './planAdvice/factoryRoom';
+import { planWins } from './planAdvice/analyseColony';
+import { adviceBase, oncePerInput, type BuiltRow } from './planAdvice/base';
+import { factoryRoom } from './planAdvice/factoryRoom';
 import type { PlanAdviceInput } from './planAdvice/types';
 import { parsePlanTicks } from './planTicksPref';
 import { currentProductTypeIds } from './stopTierModel';
@@ -14,6 +14,7 @@ import { currentProductTypeIds } from './stopTierModel';
 export interface FactoryOffer {
   planetId: number;
   productTypeId: number;
+  existing: number;
   factories: number;
   gainPerDay: number | null;
   unitsPerDay: number;
@@ -22,27 +23,15 @@ export interface FactoryOffer {
 
 const EPSILON = 1e-9;
 
-const known = new WeakMap<PlanAdviceInput, FactoryOffer[]>();
-
-export function factoryOffers(input: PlanAdviceInput): FactoryOffer[] {
-  let offers = known.get(input);
-  if (!offers) {
-    const base = adviceBase(input);
-    offers =
-      Object.keys(base.books.prices).length === 0
-        ? unpricedOffers(input, base)
-        : pricedOffers(input, base);
-    known.set(input, offers);
-  }
-  return offers;
-}
+export const factoryOffers = oncePerInput((input): FactoryOffer[] =>
+  Object.keys(adviceBase(input).books.prices).length === 0
+    ? unpricedOffers(input)
+    : pricedOffers(input)
+);
 
 export function offerLimit(input: PlanAdviceInput, offer: FactoryOffer): 'room' | 'supply' {
-  const { pi, details } = input.snapshot;
-  const { built, books } = adviceBase(input);
-  const colony = uncommittedColonies(built, details, books, pi).find(
-    (each) => each.planetId === offer.planetId
-  );
+  const { pi } = input.snapshot;
+  const colony = factoryRoom(input).colonies.find((each) => each.planetId === offer.planetId);
   if (!colony) return 'room';
   const facilityOf = (typeId: number) => pi.schematics[String(typeId)].facility;
   const taken = { cpu: 0, powergrid: 0 };
@@ -57,35 +46,37 @@ export function offerLimit(input: PlanAdviceInput, offer: FactoryOffer): 'room' 
   return room > offer.factories ? 'supply' : 'room';
 }
 
+function factoriesNow({ advice }: BuiltRow, typeId: number, pi: PiData): number {
+  const { schematicId } = pi.schematics[String(typeId)];
+  return advice.production.find((line) => line.schematicId === schematicId)?.count ?? 0;
+}
+
 function roomFor(colony: NetworkColony, pi: PiData, taken: PinLoad = { cpu: 0, powergrid: 0 }) {
   return spareCapacity(taken, colony.spare, pi.infrastructure, {
     ...(colony.newLinkCost ? { newLinkCost: colony.newLinkCost } : {}),
   });
 }
 
-function pricedOffers(input: PlanAdviceInput, base: AdviceBase): FactoryOffer[] {
-  const { pi, details } = input.snapshot;
-  const { built, books } = base;
-  const opportunities = roomOpportunities(built, details, books, pi);
-  const wins = factoryRoom(built, details, books, pi);
-  return built.flatMap((row) => {
-    const factoryWins = wins.get(row.planetId);
-    if (!factoryWins) return [];
-    const { quickWins } = colonyWins({ ...winsInput(input, base, row), factoryWins });
-    const kept = new Set(quickWins.map((win) => win.id));
-    const products = new Set(
-      factoryWins.flatMap((win) =>
-        kept.has(win.id) && win.detail.kind === 'spare-room' && win.detail.what === 'factories'
-          ? [win.detail.productTypeId]
-          : []
-      )
+function pricedOffers(input: PlanAdviceInput): FactoryOffer[] {
+  const { opportunities } = factoryRoom(input);
+  const wins = planWins(input);
+  return adviceBase(input).built.flatMap((row) => {
+    const kept = new Set(
+      wins
+        .get(row.planetId)!
+        .quickWins.flatMap(({ detail }) =>
+          detail.kind === 'spare-room' && detail.what === 'factories' && detail.source === 'network'
+            ? [detail.productTypeId]
+            : []
+        )
     );
-    return opportunities.get(row.planetId)!.flatMap((opportunity): FactoryOffer[] =>
-      products.has(opportunity.typeId)
+    return (opportunities.get(row.planetId) ?? []).flatMap((opportunity): FactoryOffer[] =>
+      kept.has(opportunity.typeId)
         ? [
             {
               planetId: row.planetId,
               productTypeId: opportunity.typeId,
+              existing: factoriesNow(row, opportunity.typeId, input.snapshot.pi),
               factories: opportunity.factories,
               gainPerDay: opportunity.marginPerHour * HOURS_PER_DAY,
               unitsPerDay: opportunity.unitsPerHour * HOURS_PER_DAY,
@@ -101,18 +92,19 @@ function pricedOffers(input: PlanAdviceInput, base: AdviceBase): FactoryOffer[] 
   });
 }
 
-function unpricedOffers(input: PlanAdviceInput, base: AdviceBase): FactoryOffer[] {
-  const { pi, details } = input.snapshot;
-  const colonies = uncommittedColonies(base.built, details, base.books, pi);
+function unpricedOffers(input: PlanAdviceInput): FactoryOffer[] {
+  const { pi } = input.snapshot;
+  const { built } = adviceBase(input);
+  const { colonies } = factoryRoom(input);
   const colonyOf = new Map(colonies.map((colony) => [colony.planetId, colony]));
   const left = new Map(
     colonies.map((colony) => [colony.planetId, new Map(colony.exportablePerHour)])
   );
   const offers: FactoryOffer[] = [];
-  for (const row of base.built) {
+  for (const row of built) {
     const colony = colonyOf.get(row.planetId);
     if (!colony) continue;
-    const near = base.built
+    const near = built
       .filter((other) => other.systemId === row.systemId && left.has(other.planetId))
       .map((other) => other.planetId)
       .sort((a, b) => Number(b === row.planetId) - Number(a === row.planetId) || a - b);
@@ -168,6 +160,7 @@ function moreOfTheSame(
     return {
       planetId: row.planetId,
       productTypeId,
+      existing: factoriesNow(row, productTypeId, pi),
       factories,
       gainPerDay: null,
       unitsPerDay: schematic.quantity * perHour * factories * HOURS_PER_DAY,
@@ -180,9 +173,29 @@ function moreOfTheSame(
 export function plannedFactoryId(
   characterId: number,
   planetId: number,
-  productTypeId: number
+  productTypeId: number,
+  existing: number
 ): string {
-  return `${characterId}:${planetId}:${productTypeId}`;
+  return `${characterId}:${planetId}:${productTypeId}:${existing}`;
+}
+
+export const offerId = (characterId: number, offer: FactoryOffer): string =>
+  plannedFactoryId(characterId, offer.planetId, offer.productTypeId, offer.existing);
+
+export function plannedOffers(
+  offers: readonly FactoryOffer[],
+  characterId: number,
+  plannedIds: readonly string[]
+): FactoryOffer[] {
+  return offers.filter((offer) => plannedIds.includes(offerId(characterId, offer)));
+}
+
+export function waitingOn(
+  { planetId, inputs }: Pick<FactoryOffer, 'planetId' | 'inputs'>,
+  stopped: ReadonlySet<number>
+): number[] {
+  const needed = new Set([planetId, ...inputs.flatMap((line) => line.fromPlanetId ?? [])]);
+  return [...needed].filter((id) => stopped.has(id));
 }
 
 export const PI_PLANNED_FACTORIES_KEY = 'piPlannedFactories';

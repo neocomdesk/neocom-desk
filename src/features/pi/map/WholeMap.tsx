@@ -3,8 +3,9 @@ import { Panel, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { ItemContextMenu } from '@/features/market/ItemContextMenu';
 import { cx } from '@/lib/cx';
+import { type PiNames } from '../piText';
 import { Made, MadeLegend } from './MadeBits';
-import { columnLabel, figureValue, type MapNames } from './mapPageText';
+import { columnLabel, figureValue } from './mapPageText';
 import type { WholeMapCell, WholeMapColumn } from './mapPageView';
 import { tierWithCode } from './mapText';
 
@@ -17,7 +18,7 @@ function Cell({
 }: {
   cell: WholeMapCell;
   priced: boolean;
-  names: MapNames;
+  names: PiNames;
   onSelect: (typeId: number) => void;
   selected: boolean;
 }) {
@@ -69,7 +70,7 @@ export function WholeMap({
   selected: number;
   owns: boolean;
   priced: boolean;
-  names: MapNames;
+  names: PiNames;
   onSelect: (typeId: number) => void;
 }) {
   const { t } = useTranslation();

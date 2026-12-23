@@ -353,6 +353,7 @@ describe('planets and customs', () => {
   it('opens from #customs, and leaving a planet out survives the close', async () => {
     renderPlan('/plan#customs', coolant());
     const panel = await screen.findByRole('dialog', { name: 'Planets and customs' });
+    expect(within(panel).getAllByRole('textbox')[0]).toHaveFocus();
     await userEvent.click(within(panel).getByRole('checkbox', { name: /^Tanoo V/ }));
     expect(seen.off).toEqual([GAS]);
     expect(within(panel).getByText('Left out of the plan')).toBeInTheDocument();

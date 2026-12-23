@@ -1,10 +1,10 @@
 import { orderQuickWins, planTotals, slotNudge } from '@/engine/pi/planAdvice';
 import { haulSummary, type HaulColony } from '@/engine/pi/planHaul';
+import { planColonyAnchor } from './piPlanLink';
 import { goalPlannerInput } from './goalPlannerModel';
 import { planetSlots } from './planetSlotsModel';
 import { analyseColony } from './planAdvice/analyseColony';
-import { adviceBase, winsInput } from './planAdvice/base';
-import { factoryRoom } from './planAdvice/factoryRoom';
+import { adviceBase } from './planAdvice/base';
 import { rankingFor } from './planAdvice/ranking';
 import { colonySetup, rebuildFitOf } from './planAdvice/rebuild';
 import type { ColonyWork, PlanAdvice, PlanAdviceInput, PlanColonyAdvice } from './planAdvice/types';
@@ -22,14 +22,6 @@ export type {
 } from './planAdvice/types';
 
 const MAX_PLANET_SLOTS = 6;
-
-export function planColonyAnchor(name: string | null, planetId: number): string {
-  const slug = (name ?? '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return `plan-${slug || `planet-${planetId}`}`;
-}
 
 const sharedAdvice = new WeakMap<PlanAdviceInput, { advice: PlanAdvice } | { error: unknown }>();
 
@@ -50,10 +42,7 @@ export function buildSharedPlanAdvice(input: PlanAdviceInput): PlanAdvice {
 export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
   const { snapshot, preference } = input;
   const { pi } = snapshot;
-  const base = adviceBase(input);
-  const { rows, built, books, haulHours } = base;
-
-  const factoryOpportunities = factoryRoom(built, snapshot.details, books, pi);
+  const { rows, built, books, haulHours } = adviceBase(input);
 
   const excluded: PlanAdvice['excluded'] = rows
     .filter((row) => row.advice === null)
@@ -66,13 +55,7 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
   const work = new Map<number, ColonyWork>();
   const colonies: PlanColonyAdvice[] = built.map((row) => {
     const name = input.planetNames?.get(row.planetId) ?? null;
-    const result = analyseColony({
-      ...winsInput(input, base, row),
-      preference,
-      ccSkill: input.skills.commandCenterUpgrades,
-      picked: input.prefs.richness?.get(row.planetId),
-      factoryWins: factoryOpportunities.get(row.planetId) ?? [],
-    });
+    const result = analyseColony(input, row);
     work.set(row.planetId, result);
     return {
       ...result.advice,

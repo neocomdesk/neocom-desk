@@ -5,13 +5,14 @@ import type { RecipeRow } from '@/engine/pi/planRecipes';
 import { HOUR_MS } from '@/lib/age';
 import type { ChainEstimateView } from '../chainEstimateModel';
 import type { FactoryOffer } from '../plannedFactory';
-import { plannedFactoryId } from '../plannedFactory';
+import { offerId } from '../plannedFactory';
 import { buildMapGraph } from './mapModel';
 import { pi } from './mapFixtures.testutil';
 import {
   defaultMapFilter,
   figureTypes,
   goalShortfall,
+  offerChoices,
   layoutChain,
   mapFigure,
   mapOwnership,
@@ -384,15 +385,100 @@ describe('layoutChain', () => {
   });
 });
 
+const offer: FactoryOffer = {
+  planetId: STORM,
+  productTypeId: COOLANT,
+  existing: 1,
+  factories: 1,
+  gainPerDay: 10,
+  unitsPerDay: 120,
+  inputs: [
+    { typeId: WATER, unitsPerDay: 960, fromPlanetId: STORM },
+    { typeId: ELECTROLYTES, unitsPerDay: 960, fromPlanetId: GAS },
+  ],
+};
+const PLANNED = [offerId(9, offer)];
+
+describe('a planned factory on the map', () => {
+  const goals = [{ typeId: COOLANT, unitsPerDay: 240 }];
+  const coolantHave = (over: Partial<Parameters<typeof productChain>[0]> = {}) =>
+    find(
+      productChain({
+        typeId: COOLANT,
+        pi,
+        graph,
+        ownership: own,
+        goals,
+        planned: [offer],
+        ...over,
+      }),
+      COOLANT
+    )!.supply!.have;
+
+  it('counts in what the product has, for a goal and for an input of one', () => {
+    expect(coolantHave({ planned: [] })).toBeCloseTo(120, 6);
+    expect(coolantHave()).toBeCloseTo(240, 6);
+    const parent = [...graph.byId.values()].find((p) => p.inputs.includes(COOLANT))!.typeId;
+    const inputOf = { typeId: parent, goals: [{ typeId: parent, unitsPerDay: 10 }] };
+    expect(coolantHave(inputOf)).toBeCloseTo(240, 6);
+  });
+
+  it('counts on a planet that does not make the product yet', () => {
+    const parent = [...graph.byId.values()].find((p) => p.inputs.includes(COOLANT))!.typeId;
+    const inputOf = { typeId: parent, goals: [{ typeId: parent, unitsPerDay: 10 }] };
+    const planned = [{ ...offer, planetId: GAS, existing: 0 }];
+    expect(coolantHave({ ...inputOf, planned })).toBeCloseTo(240, 6);
+  });
+
+  it('waits while a planet it needs is stopped', () => {
+    const ownership = { ...own, stoppedPlanets: new Set([GAS]) };
+    expect(coolantHave({ ownership })).toBeCloseTo(120, 6);
+    expect(
+      goalShortfall({
+        typeId: COOLANT,
+        goals,
+        pi,
+        ownership,
+        offers: [offer],
+        characterId: 9,
+        plannedIds: PLANNED,
+      })
+    ).toMatchObject({
+      short: 120,
+      planned: 0,
+      stoppedPlanetIds: [STORM, GAS],
+      reason: { kind: 'stopped' },
+    });
+  });
+});
+
+describe('offerChoices', () => {
+  const choices = (perDay: number, plannedIds: string[] = [], offers = [offer]) =>
+    offerChoices({
+      typeId: COOLANT,
+      goals: [{ typeId: COOLANT, unitsPerDay: perDay }],
+      ownership: own,
+      offers,
+      characterId: 9,
+      plannedIds,
+    });
+
+  it('offers a factory while the goal is short, whole', () => {
+    expect(choices(180)).toEqual([{ id: PLANNED[0], offer, planned: false, second: true }]);
+    expect(choices(100)).toEqual([]);
+  });
+
+  it('keeps a planned one, and offers no other once it covers the goal', () => {
+    const other = { ...offer, planetId: GAS };
+    expect(choices(240, PLANNED, [other, offer]).map((each) => each.offer.planetId)).toEqual([
+      STORM,
+    ]);
+    expect(choices(400, PLANNED, [other, offer])).toHaveLength(2);
+    expect(choices(100, PLANNED)).toHaveLength(1);
+  });
+});
+
 describe('goalShortfall', () => {
-  const offer: FactoryOffer = {
-    planetId: STORM,
-    productTypeId: COOLANT,
-    factories: 1,
-    gainPerDay: 10,
-    unitsPerDay: 120,
-    inputs: [],
-  };
   const short = (over: Partial<Parameters<typeof goalShortfall>[0]> = {}) =>
     goalShortfall({
       typeId: COOLANT,
@@ -416,12 +502,18 @@ describe('goalShortfall', () => {
   });
 
   it('counts a planned factory, and says there is no room for another', () => {
-    const plannedIds = [plannedFactoryId(9, STORM, COOLANT)];
+    const plannedIds = PLANNED;
     expect(short({ plannedIds })).toBeNull();
     expect(short({ plannedIds, goals: [{ typeId: COOLANT, unitsPerDay: 400 }] })).toMatchObject({
       short: 160,
       planned: 120,
       reason: { kind: 'no-room', planetId: STORM },
+    });
+  });
+
+  it('quotes the whole offer when the goal needs only part of it', () => {
+    expect(short({ goals: [{ typeId: COOLANT, unitsPerDay: 180 }] })!.reason).toMatchObject({
+      unitsPerDay: 120,
     });
   });
 

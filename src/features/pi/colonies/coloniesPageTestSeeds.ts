@@ -1,8 +1,9 @@
+import { HOUR_MS } from '@/lib/age';
 import type { ColoniesView, ColonyRowModel, ColonyStep } from './coloniesView';
 import type { SupplyLine, SupplyRun } from './supplyRunModel';
 
 export const SEED_NOW = Date.parse('2026-12-22T22:42:00Z');
-export const seedHours = (hours: number) => SEED_NOW + hours * 3_600_000;
+export const seedHours = (hours: number) => SEED_NOW + hours * HOUR_MS;
 
 export function colonyRowSeed(overrides: Partial<ColonyRowModel> = {}): ColonyRowModel {
   return {
@@ -83,7 +84,7 @@ export function coloniesViewSeed(
     isk: {
       todayPerDay: 5_700_000,
       withListedPerDay: 7_300_000,
-      excludes: { unknownColonies: 0, unpricedSteps: 0, storageSavingsPerDay: 0, altColonies: 0 },
+      excludes: { unknownColonies: 0, unpricedSteps: 0, altColonies: 0 },
     },
     supply: null,
     ...overrides,
@@ -119,7 +120,6 @@ export function supplyRunSeed(overrides: Partial<SupplyRun> = {}): SupplyRun {
     units: 960,
     m3: 182.4,
     volumeIncomplete: false,
-    oldestFetchedAtMs: SEED_NOW,
     planned: [],
     ...overrides,
   };

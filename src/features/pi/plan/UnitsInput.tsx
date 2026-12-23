@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '@/components/ui';
+import { FieldError } from '@/components/ui/FieldError';
 import { isEnterCommit } from '@/lib/isEnterCommit';
 import { parseDecimal } from '../goalPlannerFormat';
 
@@ -56,9 +57,9 @@ export function UnitsInput({
         }}
       />
       {invalid && (
-        <span id={errorId} className="mt-0.5 text-[0.6875rem] text-danger">
+        <FieldError id={errorId} className="mt-0.5 text-[0.6875rem]">
           {t('piPlan.numberInvalid')}
-        </span>
+        </FieldError>
       )}
     </span>
   );

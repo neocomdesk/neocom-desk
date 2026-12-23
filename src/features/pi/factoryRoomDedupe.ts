@@ -9,9 +9,7 @@ export function dropSharedSurplus(
   const keep = new Set<NetworkOpportunity>();
   for (const opportunity of byGain) {
     if (products.has(opportunity.typeId)) continue;
-    const keys = opportunity.inputs
-      .filter((input) => input.source !== 'bought')
-      .map((input) => `${input.fromPlanetId ?? 'host'}:${input.typeId}`);
+    const keys = opportunity.inputs.map((input) => `${input.fromPlanetId}:${input.typeId}`);
     if (keys.some((key) => claimed.has(key))) continue;
     products.add(opportunity.typeId);
     for (const key of keys) claimed.add(key);
@@ -29,7 +27,6 @@ export function dropOtherSystemSurplus(
     return opportunity.inputs.every(
       (input) =>
         input.source !== 'routed' ||
-        input.fromPlanetId === null ||
         (host !== undefined && systemOf.get(input.fromPlanetId) === host)
     );
   });

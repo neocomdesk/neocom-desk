@@ -1,56 +1,57 @@
 import type { PlanetType, Goal } from '@/engine/pi/goalTypes';
-import { committedSupply } from '@/engine/pi/committedSupply';
-import { extractorState } from '@/engine/pi/colonyStatus';
 import { HOURS_PER_DAY } from '@/engine/pi/planAdvice';
 import type { RecipeRow } from '@/engine/pi/planRecipes';
 import type { PiData } from '@/sde/types';
-import { saleableOutputPerHour } from '../colonyEarningsModel';
 import { colonyFactoryBalance, colonyOutputPerHour } from '../factoryBalanceModel';
-import { workingPins } from '../feedableColony';
+import { meetsGoal } from '../goalMet';
 import type { PlannerSnapshot } from '../goalPlannerModel';
-import { importDrawPerHour } from '../planAdvice/factoryRoom';
-import { plannedFactoryId, type FactoryOffer } from '../plannedFactory';
+import {
+  haltedTypes,
+  madePerDay,
+  ownSupply,
+  perDay,
+  stoppedRaws,
+  supplyColony,
+  type SupplyColony,
+} from '../ownSupply';
+import { offerId, plannedOffers, waitingOn, type FactoryOffer } from '../plannedFactory';
 import { hostsOf, rawInputsOf } from '../productPlanets';
 import { currentProductTypeIds } from '../stopTierModel';
-import { allExtractionStopped, builtAdvice, type BuiltColonyAdvice } from '../systemPlanetModel';
+import { allExtractionStopped, builtAdvice } from '../systemPlanetModel';
 import type { ChainEstimateOf } from '../useChainEstimates';
 import { canMake, type MapGraph, type MapTier } from './mapModel';
 
 const LIST_TIERS: readonly MapTier[] = [2, 1, 3, 4];
 const MAP_TIERS: readonly MapTier[] = [0, 1, 2, 3, 4];
 const MOST_PLANETS_NAMED = 3;
-const GOAL_MET = 0.999;
 const UNITS_EPSILON = 1e-6;
 
 export interface MapPageColony {
   planetId: number;
   systemId: number;
   planetType: PlanetType;
-  built: BuiltColonyAdvice | null;
-  importDrawPerHour: ReadonlyMap<number, number>;
+  supply: SupplyColony | null;
 }
 
 export function mapPageColonies(
   snapshot: Pick<PlannerSnapshot, 'pi' | 'nowMs' | 'colonies' | 'details' | 'planetRadiusKm'>
 ): MapPageColony[] {
+  const { pi, nowMs, planetRadiusKm } = snapshot;
   return snapshot.colonies.map((planet) => {
-    const detail = snapshot.details.get(planet.planet_id);
+    const { planet_id: planetId, solar_system_id: systemId } = planet;
+    const detail = snapshot.details.get(planetId);
+    const radiusKm = planetRadiusKm.get(planetId) ?? null;
     return {
-      planetId: planet.planet_id,
-      systemId: planet.solar_system_id,
+      planetId,
+      systemId,
       planetType: planet.planet_type as PlanetType,
-      built: detail
-        ? builtAdvice(
-            planet,
-            { ...detail, pins: workingPins(detail.pins, snapshot.pi) },
-            snapshot.pi,
-            snapshot.planetRadiusKm.get(planet.planet_id) ?? null,
-            snapshot.nowMs
+      supply: detail
+        ? supplyColony(
+            { planetId, systemId, advice: builtAdvice(planet, detail, pi, radiusKm, nowMs) },
+            detail,
+            pi
           )
         : null,
-      importDrawPerHour: importDrawPerHour([planet.planet_id], snapshot.details, snapshot.pi).get(
-        planet.planet_id
-      )!,
     };
   });
 }
@@ -60,23 +61,13 @@ export interface MapOwnership {
   types: ReadonlySet<PlanetType>;
   colonies: readonly { planetId: number; planetType: PlanetType }[];
   unknownPlanetIds: number[];
+  stoppedPlanets: ReadonlySet<number>;
   makersOf: (typeId: number) => number[];
   sellersOf: (typeId: number) => number[];
   stoppedOn: (typeId: number) => number[];
   producedPerDay: (typeId: number, planetIds: readonly number[]) => number;
   saleablePerDay: (typeId: number) => number;
-}
-
-function stoppedRaws(built: BuiltColonyAdvice, nowMs: number): number[] {
-  const running = new Set(built.extractedPerHour.map((line) => line.typeId));
-  return built.extractors.flatMap(({ productTypeId, expiryMs }) =>
-    productTypeId !== null &&
-    !running.has(productTypeId) &&
-    expiryMs !== null &&
-    extractorState(expiryMs, nowMs) === 'expired'
-      ? [productTypeId]
-      : []
-  );
+  restartedPerDay: (typeId: number) => number;
 }
 
 export function mapOwnership(
@@ -88,13 +79,12 @@ export function mapOwnership(
   const sellers = new Map<number, number[]>();
   const stopped = new Map<number, number[]>();
   const produced = new Map<string, number>();
-  const exportable = new Map<number, Map<number, number>>();
   const push = (map: Map<number, number[]>, typeId: number, planetId: number) =>
     map.set(typeId, [...(map.get(typeId) ?? []), planetId]);
 
-  for (const { planetId, built } of colonies) {
-    if (!built) continue;
-    const idle = new Set(stoppedRaws(built, nowMs));
+  const supply = colonies.flatMap((colony) => colony.supply ?? []);
+  for (const { planetId, advice: built } of supply) {
+    const idle = stoppedRaws(built, nowMs);
     const products = currentProductTypeIds(built, pi);
     const extracted = built.extractedPerHour.map((line) => line.typeId);
     for (const typeId of new Set([...extracted, ...idle, ...products])) {
@@ -102,12 +92,7 @@ export function mapOwnership(
     }
     const sold = products.length > 0 ? products : [...extracted, ...idle];
     for (const typeId of new Set(sold)) push(sellers, typeId, planetId);
-    const halted = new Set(
-      [...idle, ...products].filter((typeId) => {
-        const inputs = pi.schematics[String(typeId)]?.inputs;
-        return inputs ? inputs.length === 1 && idle.has(inputs[0].typeID) : idle.has(typeId);
-      })
-    );
+    const halted = haltedTypes(built, pi, nowMs);
     for (const typeId of halted) push(stopped, typeId, planetId);
     const made = (typeId: number, perHour: number) =>
       produced.set(
@@ -121,36 +106,25 @@ export function mapOwnership(
     for (const [typeId, perHour] of output) {
       if (!halted.has(typeId)) made(typeId, perHour);
     }
-    exportable.set(
-      planetId,
-      new Map([...saleableOutputPerHour(built, pi)].filter(([typeId]) => !halted.has(typeId)))
-    );
   }
-
-  const working = colonies.filter((colony) => (exportable.get(colony.planetId)?.size ?? 0) > 0);
-  const { left } = committedSupply({
-    exportablePerHour: exportable,
-    drawPerHour: new Map(working.map((colony) => [colony.planetId, colony.importDrawPerHour])),
-    systemOf: new Map(colonies.map((colony) => [colony.planetId, colony.systemId])),
-  });
-  const saleable = new Map<number, number>();
-  for (const units of left.values()) {
-    for (const [typeId, perHour] of units) {
-      saleable.set(typeId, (saleable.get(typeId) ?? 0) + perHour * HOURS_PER_DAY);
-    }
-  }
+  const saleable = perDay(ownSupply(supply, 'today', pi, nowMs).left);
+  const restarted = perDay(ownSupply(supply, 'restarted', pi, nowMs).left);
 
   return {
     any: colonies.length > 0,
     types: new Set(colonies.map((colony) => colony.planetType)),
     colonies: colonies.map(({ planetId, planetType }) => ({ planetId, planetType })),
-    unknownPlanetIds: colonies.filter((c) => !c.built?.detailLoaded).map((c) => c.planetId),
+    unknownPlanetIds: colonies.filter((c) => !c.supply).map((c) => c.planetId),
+    stoppedPlanets: new Set(
+      supply.flatMap((each) => (allExtractionStopped(each.advice) ? [each.planetId] : []))
+    ),
     makersOf: (typeId) => makers.get(typeId) ?? [],
     sellersOf: (typeId) => sellers.get(typeId) ?? [],
     stoppedOn: (typeId) => stopped.get(typeId) ?? [],
     producedPerDay: (typeId, planetIds) =>
       planetIds.reduce((sum, id) => sum + (produced.get(`${id}:${typeId}`) ?? 0), 0),
-    saleablePerDay: (typeId) => saleable.get(typeId) ?? 0,
+    saleablePerDay: (typeId) => madePerDay(saleable, typeId),
+    restartedPerDay: (typeId) => madePerDay(restarted, typeId),
   };
 }
 
@@ -329,6 +303,9 @@ function demandPerDay(goals: readonly Goal[], pi: PiData): Map<number, number> {
   return need;
 }
 
+const unitsOf = (offers: readonly FactoryOffer[]) =>
+  offers.reduce((sum, offer) => sum + offer.unitsPerDay, 0);
+
 function commonHosts(typeId: number, graph: MapGraph): PlanetType[] {
   return graph.planetTypes.filter((type) => hostsAlone(graph, typeId, type));
 }
@@ -339,8 +316,18 @@ export function productChain(input: {
   graph: MapGraph;
   ownership: MapOwnership;
   goals: readonly Goal[];
+  planned?: readonly FactoryOffer[];
 }): ChainTreeNode {
   const { typeId: productId, pi, graph, ownership, goals } = input;
+  const running = (input.planned ?? []).filter(
+    (offer) => waitingOn(offer, ownership.stoppedPlanets).length === 0
+  );
+  const added = (typeId: number, planetIds: readonly number[] | null) =>
+    unitsOf(
+      running.filter(
+        (offer) => offer.productTypeId === typeId && (planetIds?.includes(offer.planetId) ?? true)
+      )
+    );
   const need = demandPerDay(goals, pi);
   const ownNeed = demandPerDay(
     goals.filter((goal) => goal.typeId === productId),
@@ -375,8 +362,9 @@ export function productChain(input: {
         wanted && tier > 0 && required !== undefined && planetIds.length > 0
           ? {
               have: goalIds.has(typeId)
-                ? ownership.saleablePerDay(typeId)
-                : ownership.producedPerDay(typeId, planetIds),
+                ? ownership.saleablePerDay(typeId) + added(typeId, null)
+                : ownership.producedPerDay(typeId, planetIds) +
+                  added(typeId, local ? planetIds : null),
               need: required,
             }
           : null,
@@ -459,43 +447,69 @@ function haltedPlanets(productId: number, pi: PiData, ownership: MapOwnership): 
   return [...halted];
 }
 
-export function goalShortfall(input: {
+interface GoalOffersInput {
   typeId: number;
   goals: readonly Goal[];
-  pi: PiData;
   ownership: MapOwnership;
   offers: readonly FactoryOffer[];
   characterId: number;
   plannedIds: readonly string[];
-}): GoalShortfall | null {
-  const goal = input.goals.find((g) => g.typeId === input.typeId)?.unitsPerDay;
-  if (goal === undefined) return null;
-  const offers = input.offers.filter((offer) => offer.productTypeId === input.typeId);
-  const isPlanned = (offer: FactoryOffer) =>
-    input.plannedIds.includes(
-      plannedFactoryId(input.characterId, offer.planetId, offer.productTypeId)
-    );
-  const chosen = offers.filter(isPlanned);
-  const made = input.ownership.saleablePerDay(input.typeId);
-  const planned = chosen.reduce((sum, offer) => sum + offer.unitsPerDay, 0);
-  const short = goal - made - planned;
-  if (short <= goal * (1 - GOAL_MET)) return null;
-  const stoppedPlanetIds = haltedPlanets(input.typeId, input.pi, input.ownership);
-  const next = offers.find((offer) => !isPlanned(offer));
+}
+
+function goalOffers({ typeId, goals, offers, characterId, plannedIds }: GoalOffersInput) {
+  const own = offers.filter((offer) => offer.productTypeId === typeId);
+  const planned = plannedOffers(own, characterId, plannedIds);
+  return {
+    goal: goals.find((each) => each.typeId === typeId)?.unitsPerDay ?? 0,
+    planned,
+    rest: own.filter((offer) => !planned.includes(offer)),
+  };
+}
+
+export interface GoalOffer {
+  id: string;
+  offer: FactoryOffer;
+  planned: boolean;
+  second: boolean;
+}
+
+export function offerChoices(input: GoalOffersInput): GoalOffer[] {
+  const { goal, planned, rest } = goalOffers(input);
+  if (goal <= 0) return [];
+  const have = input.ownership.restartedPerDay(input.typeId) + unitsOf(planned);
+  const choice = (offer: FactoryOffer): GoalOffer => ({
+    id: offerId(input.characterId, offer),
+    offer,
+    planned: planned.includes(offer),
+    second: offer.existing === 1 && offer.factories === 1,
+  });
+  return [...planned, ...(meetsGoal(have, goal) ? [] : rest)].map(choice);
+}
+
+export function goalShortfall(input: GoalOffersInput & { pi: PiData }): GoalShortfall | null {
+  const { typeId, pi, ownership } = input;
+  const { goal, planned: chosen, rest } = goalOffers(input);
+  const waits = (offer: FactoryOffer) => waitingOn(offer, ownership.stoppedPlanets);
+  const made = ownership.saleablePerDay(typeId);
+  const planned = unitsOf(chosen.filter((offer) => waits(offer).length === 0));
+  if (meetsGoal(made + planned, goal)) return null;
+  const waitedOn = chosen.flatMap(waits);
+  const stoppedPlanetIds = [...new Set([...haltedPlanets(typeId, pi, ownership), ...waitedOn])];
+  const next = rest.at(0);
   const reason: GoalShortfall['reason'] =
-    made <= UNITS_EPSILON && stoppedPlanetIds.length > 0
+    waitedOn.length > 0 || (made <= UNITS_EPSILON && stoppedPlanetIds.length > 0)
       ? { kind: 'stopped' }
       : next
         ? {
             kind: 'add-factory',
             planetId: next.planetId,
             factories: next.factories,
-            unitsPerDay: Math.min(next.unitsPerDay, short),
+            unitsPerDay: next.unitsPerDay,
           }
         : chosen.length > 0
           ? { kind: 'no-room', planetId: chosen[0].planetId }
           : { kind: 'none' };
-  return { goal, made, planned, short, stoppedPlanetIds, reason };
+  return { goal, made, planned, short: goal - made - planned, stoppedPlanetIds, reason };
 }
 
 export interface ProductRecipe {

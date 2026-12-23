@@ -1,11 +1,10 @@
 import { useDeferredValue, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, EmptyState, Panel, Spinner, buttonClassName } from '@/components/ui';
 import { piTier } from '@/engine/pi/chain';
 import type { Goal } from '@/engine/pi/goalTypes';
 import { PlaceLink } from '@/features/entities';
-import { PI_COLONIES_PATH } from '@/features/character/boardItemHref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { customsRatePercent } from '../customsRate';
 import { useGoalPlannerPrefs } from '../goalPlannerPrefs';
@@ -16,11 +15,13 @@ import { togglePlanned, usePlannedFactories } from '../plannedFactory';
 import { useSellHub } from '../sellHub';
 import { useHubTradesPerDay } from '../useHubTradesPerDay';
 import { usePiPriceVsMedian } from '../usePiPriceVsMedian';
+import { piColoniesHref } from '../piPlanLink';
+import { planetList, units } from '../piText';
 import { GoalRow } from './GoalRow';
 import { HaulingTable, NeedsTable } from './GoalTablesView';
 import { buildMakeProductView, type PlanetsSummary, type SystemCustoms } from './makeProductView';
 import type { PlanPage } from './planPage';
-import { basisText, customsText, excludedText, planetList, units } from './planPageText';
+import { basisText, customsText, excludedText } from './planPageText';
 import { Section } from './planParts';
 import { useGoalJumps } from './useGoalJumps';
 
@@ -135,6 +136,7 @@ export function MakeProduct({
   onGoalsChange,
   disabled,
 }: Omit<GoalEdits, 'onDisabledChange'> & { input: PlanAdviceInput | null; page: PlanPage }) {
+  const { search } = useLocation();
   const { t } = useTranslation();
   const { snapshot, names, hub, characterId, show } = page;
   const { buyTiers } = useSellHub();
@@ -254,9 +256,12 @@ export function MakeProduct({
                       pending={jumps === undefined}
                       page={page}
                     />
-                    {tables.basis === 'running' && (
+                    {tables.basis === 'running' && tables.legs.some((leg) => leg.to !== 'hub') && (
                       <div className="pt-3">
-                        <Link to={PI_COLONIES_PATH} className={buttonClassName({ size: 'sm' })}>
+                        <Link
+                          to={piColoniesHref(search)}
+                          className={buttonClassName({ size: 'sm' })}
+                        >
                           {t('piPlan.page.tables.supplyRun')}
                         </Link>
                       </div>

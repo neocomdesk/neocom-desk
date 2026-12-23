@@ -12435,22 +12435,11 @@
     "characterLabel": "Personaje n.º {{id}}",
     "noOwnColoniesTitle": "Este personaje no tiene colonias",
     "noPinsHint": "Actualiza para cargar los edificios de esta colonia.",
-    "state": {},
     "unknownProduct": "Producto desconocido",
-    "production": {},
-    "infrastructure": {},
-    "colonies": {
-      "panelTitle_many": "{{count}} colonias"
-    },
-    "summary": {},
-    "yield": {},
     "altColonies": {
-      "toggleLabel_many": "Mostrar las colonias de {{count}} alts",
       "switchTo": "Cambiar a {{name}}",
       "noColonies": "Sin colonias: {{names}}.",
-      "skipped": "Omitidos, sin acceso planetario: {{names}}.",
-      "planetsOf_many": "{{used}} de {{count}} planetas",
-      "planetsUsed_many": "{{count}} planetas"
+      "skipped": "Omitidos, sin acceso planetario: {{names}}."
     }
   },
   "piMap": {
@@ -12480,43 +12469,9 @@
       }
     },
     "tierWithCode": "{{name}} (P{{tier}})",
-    "whatIfUnlocks_many": "Desbloquea {{count}} productos en el mapa.",
-    "planetHave_many": "Planeta {{name}}. Tienes {{count}} colonias en él: {{names}}. Púlsalo para mostrarlo u ocultarlo en el mapa.",
-    "cmp": {},
-    "unranked": {},
     "detail": {
-      "needOne_many": "Basta con un planeta, cualquiera de {{types}}.",
-      "needMany_many": "{{count}} planetas: {{types}}.",
-      "facility": {},
-      "madeFrom": "Hecho con",
-      "multiPlanet_many": "Multiplaneta: necesita {{count}} planetas entre todos, así que no hay cifra de ISK de un solo planeta."
+      "madeFrom": "Hecho con"
     },
-    "add": {
-      "panelTitleFor_many": "Dónde poner colonias {{type}} nuevas",
-      "unlocks_many": "Desbloquea {{count}} productos (rosa en el mapa)",
-      "asOnePlanet_many": "{{count}} como recetas de un solo planeta",
-      "chainsNoSlot_many": "Estos planetas necesitan {{count}} ranuras de planeta libres y tienes {{free}}. Abandona antes una colonia para usar sus cadenas más grandes."
-    },
-    "slots": {
-      "room_many": "Usas {{used}} de {{allowed}} planetas: hay sitio para {{count}} más."
-    },
-    "finder": {
-      "jumps_many": "{{count}} saltos",
-      "band": {}
-    },
-    "phone": {
-      "hidden_many": "{{count}} más necesitan tipos de planeta que están ocultos."
-    },
-    "help": {
-      "steps": {
-        "tick": {},
-        "read": {},
-        "trace": {},
-        "try": {}
-      },
-      "legend": {}
-    },
-    "legend": {},
     "page": {
       "heading": "¿Cómo se fabrica?",
       "viewLabel": "Vista del mapa",
@@ -12528,7 +12483,7 @@
       "filterMine": "Lo que pueden fabricar mis planetas",
       "filterNow": "Lo que fabrico ahora",
       "filterAll": "Todo",
-      "filterType": "Lo que puede fabricar un planeta de tipo {{type}}",
+      "filterType": "Lo que puede fabricar un planeta {{type}}",
       "madeLegend": "Lo fabricas ahora",
       "madeSr": "Lo fabricas en {{planets}}",
       "stoppedMark": "parado",
@@ -12567,7 +12522,7 @@
       "couldUse": "Funciona en un planeta. Podrías usar {{planets}}.",
       "couldUseAny": "Funciona en un planeta. Podrías usar cualquiera de tus planetas que sirva.",
       "noneYet": "Funciona en un solo planeta {{types}}. Aún no tienes ninguno.",
-      "rawTypes": "Se extrae en planetas {{types}}.",
+      "rawTypes": "Se extrae en un planeta {{types}}.",
       "short": "Te faltan {{short}} al día para tu objetivo.",
       "shortUpTo": "Te faltan hasta {{short}} al día para tu objetivo.",
       "offerSecond": "Una segunda fábrica de {{name}} en {{planet}} añade hasta {{units}}.",
@@ -12586,8 +12541,7 @@
       "failed": "No se pudieron planificar tus planetas. Recarga para intentarlo de nuevo.",
       "unknown_one": "{{count}} planeta aún no tiene cifra, así que queda fuera de este plan.",
       "unknown_many": "{{count}} planetas aún no tienen cifra, así que quedan fuera de este plan.",
-      "unknown_other": "{{count}} planetas aún no tienen cifra, así que quedan fuera de este plan.",
-      "stays_many": "{{count}} planetas más se quedan en su mejor opción."
+      "unknown_other": "{{count}} planetas aún no tienen cifra, así que quedan fuera de este plan."
     },
     "chains": {
       "optIn": "Transportaré entre mis planetas",
@@ -12595,41 +12549,20 @@
       "title": "Cadenas más grandes",
       "pricing": "Valorando las cadenas que pueden fabricar tus planetas…",
       "noneBuildable": "Tus tipos de planeta no pueden fabricar entre todos un P3 o P4. Una cadena necesita todos sus recursos en bruto de tus planetas, además de un planeta que pueda alojar sus fábricas.",
-      "noneFits_many": "Ninguna de las {{count}} cadenas que podrían fabricar tus tipos de planeta tiene cifra. Tus colonias no pueden fabricar ninguna entera, ninguna cabe en tus ranuras de planeta libres, o tu mercado de venta no tiene precio para uno de sus pasos.",
-      "noneBeat_many": "Ninguna de las {{count}} cadenas que pueden fabricar tus planetas supera sus opciones de un solo planeta, así que no se recomienda ninguna.",
-      "others_many": "{{count}} cadenas que no superan las opciones de un solo planeta",
-      "onNewPlanets_many": "Fabrica {item} en {{count}} planetas nuevos ({{types}}), con las fábricas en el de tipo {{host}}. Usa {{count}} de tus {{free}} ranuras de planeta libres.",
-      "beatsColonies_many": "{gain} más de lo que ganan estos {{count}} planetas con sus mejores opciones de un solo planeta ({versus}).",
-      "shortColonies_many": "{gain} menos de lo que ganan estos {{count}} planetas con sus mejores opciones de un solo planeta ({versus}).",
-      "beatsNew_many": "{gain} más que tu mejor opción de un solo planeta en {{count}} ranuras libres ({versus}).",
-      "shortNew_many": "{gain} menos que tu mejor opción de un solo planeta en {{count}} ranuras libres ({versus}).",
-      "assumesColonies_many": "Usa tus colonias tal como están ahora: sus tasas de extracción, centros de mando y aduanas. Se vende en tu mercado de venta tras aduanas e impuesto de ventas. No se compra nada. Las cifras por viaje suponen que transportas cada {{count}} días.",
-      "assumesWhatIf_many": "Supone que cada nuevo planeta {{type}} tiene un centro de mando de nivel {{level}}, extractores con {{heads}} cabezales que sacan unas {{rate}} unidades por hora cada uno, y tu tasa de aduanas.",
-      "whatIfTitle": "¿Y si añado un planeta?",
-      "whatIfRow_many": "Si añades {{aType}} planeta, estas {{count}} cadenas más grandes se hacen posibles"
+      "whatIfTitle": "¿Y si añado un planeta?"
     },
-    "priceSource": {},
     "tabsLabel": "Vistas de Interacción planetaria",
     "coloniesTab": "Colonias",
     "planTab": "Plan",
     "mapTab": "Mapa",
     "strip": {
-      "jumps_many": "{{count}} saltos a {{hub}}",
-      "lowsecJumps_many": "{{count}} saltos por baja seguridad",
-      "nullsecJumps_many": "{{count}} saltos por seguridad nula",
-      "sellAt": "¿Dónde vendes?",
-      "nearestHub_many": "Hub más cercano: {{hub}}, {{count}} saltos"
+      "sellAt": "¿Dónde vendes?"
     },
     "newToPi": "¿Nuevo en PI?",
     "picker": {
-      "title": "¿Qué quieres hacer?",
-      "makeMoreHint_many": "{{count}} colonias encontradas · qué arreglar y cambiar",
-      "opened": {
-        "colonies_many": "Se abrió «Sacar más de mis planetas» porque encontramos {{count}} colonias en tu personaje."
-      }
+      "title": "¿Qué quieres hacer?"
     },
     "find": {
-      "typesFrom_many": "de {{count}} colonias",
       "make": "Fabricar",
       "noneFit": "Ninguna configuración de un solo planeta cabe en un centro de mando con nivel de mejora {{level}}.",
       "noneFitPrices": "No se pudo valorar nada en {{hub}} ahora mismo, así que no se ordena ninguna configuración. Inténtalo de nuevo en breve.",
@@ -12648,9 +12581,6 @@
       "setupHighTech_one": "{{count}} fábrica de alta tecnología",
       "setupHighTech_many": "{{count}} fábricas de alta tecnología",
       "setupHighTech_other": "{{count}} fábricas de alta tecnología",
-      "youNeed_many": "Necesitas uno de",
-      "state": {},
-      "cmp": {},
       "howLabel": "Cómo fabricar {{item}}",
       "copied": "Copiado",
       "copyFailed": "Error al copiar",
@@ -12672,12 +12602,6 @@
       "pinLaunchpad_one": "{{count}} plataforma de lanzamiento",
       "pinLaunchpad_many": "{{count}} plataformas de lanzamiento",
       "pinLaunchpad_other": "{{count}} plataformas de lanzamiento",
-      "pinExtractorHeads_many": "Extractor con {{count}} cabezales:",
-      "pinFactory": {
-        "basic_many": "{{count}} fábricas básicas:",
-        "advanced_many": "{{count}} fábricas avanzadas:",
-        "highTech_many": "{{count}} fábricas de alta tecnología:"
-      },
       "pinStorage_one": "{{count}} instalación de almacenamiento",
       "pinStorage_many": "{{count}} instalaciones de almacenamiento",
       "pinStorage_other": "{{count}} instalaciones de almacenamiento",
@@ -12685,10 +12609,7 @@
       "cpu": "CPU",
       "power": "Energía",
       "noLayout": "No hay un plan de fabricación disponible para esta receta.",
-      "runReset_many": "Reinicia los extractores cada {{count}} días.",
       "runBuyback": "Vende a la recompra de tu corporación al {{pct}}% del precio del hub.",
-      "tier": {},
-      "allNeedsPlanets_many": "necesita {{count}} planetas",
       "failedTitle": "No se pudo generar la clasificación",
       "failedHint": "Actualiza la página o elige un producto concreto."
     },
@@ -12696,28 +12617,10 @@
       "matters": "¿Qué importa más?",
       "mostIsk": "Más ISK",
       "leastHauling": "Menos transporte",
-      "heroQuickWins_many": "ISK/día de mejoras rápidas · ~{{count}} min",
-      "heroRebuild_many": "ISK/día más si reconstruyes {{count}} planetas",
-      "heroRebuildHaul_many": "ISK/día si reconstruyes {{count}} planetas para transportar menos",
-      "excluded_many": "Excluidos: {{names}}. Sus detalles no se han cargado. Actualiza para intentarlo de nuevo.",
       "slotsLabel_one": "{{used}} de {{count}} ranura de planeta usada",
       "slotsLabel_many": "{{used}} de {{count}} ranuras de planeta usadas",
       "slotsLabel_other": "{{used}} de {{count}} ranuras de planeta usadas",
-      "slots_many": "Puedes gestionar hasta {{count}} planetas y estás usando {{used}}. Un planeta nuevo podría sumar unos {{gain}} (la mejor configuración de un solo planeta). Cada nivel de {{skill}} añade un planeta más.",
-      "slots_nogain_many": "Puedes gestionar hasta {{count}} planetas y estás usando {{used}}. Cada nivel de {{skill}} añade un planeta más.",
       "slotsAssumed": "Tus habilidades no se han cargado, así que se supone que no tienes ninguna entrenada.",
-      "win": {
-        "restart_stopped_many": "Reinicia {{count}} extractores en {{planet}} ({{item}}): se han detenido.",
-        "restart_decayed_many": "Reinicia {{count}} extractores en {{planet}} ({{item}}): se han ralentizado demasiado para que merezca la pena esperar.",
-        "storage_many": "La plataforma de lanzamiento de {{planet}} se llena en {{hours}} h, antes de tu transporte cada {{count}} días. Transporta antes o añade una unidad de almacenamiento.",
-        "idle_many": "{{planet}} tiene {{count}} fábricas sin entrada. Quítalas para liberar espacio.",
-        "idleFeed_many": "{{planet}} tiene {{count}} fábricas sin entrada. Quítalas y añade {{heads}} cabezales de extractor en {{item}}.",
-        "extractors_many": "{{planet}} tiene sitio para {{count}} extractores más en {{item}}.",
-        "factories_many": "{{planet}} tiene sitio para {{count}} fábricas más que produzcan {{item}}.",
-        "storageForecast_many": "Previsión: La plataforma de lanzamiento de {{planet}} se llena en {{hours}} h, antes de tu transporte cada {{count}} días. Transporta antes o añade una unidad de almacenamiento.",
-        "storageForecastNow_many": "Previsión: la plataforma de {{planet}} ya se ha llenado. Recoge ahora o añade un almacén."
-      },
-      "keptGroup_many": "{{count}} planetas sin reconstruir",
       "rebuild": {
         "keepReason": {
           "already-best": "Ya es lo que más gana ahí.",
@@ -12726,28 +12629,7 @@
           "no-haul-saving": "Una reconstrucción no reduciría tu transporte."
         }
       },
-      "alternative_many": "{{count}} alternativas",
-      "jumps_many": "{{count}} saltos",
-      "resetEvery_many": "cada {{count}} días",
-      "haulPartial": "Algunas colonias quedan fuera de esta cifra.",
-      "ship": {},
-      "steps": {
-        "count_many": "{{count}} pasos"
-      },
-      "verb": {},
-      "pin": {
-        "extractor_many": "extractores",
-        "basic_many": "Fábricas básicas",
-        "advanced_many": "Fábricas avanzadas",
-        "highTech_many": "Fábricas de alta tecnología",
-        "storage_many": "unidades de almacenamiento",
-        "launchpad_many": "plataformas de lanzamiento"
-      },
-      "step": {},
-      "fitNeedsUpgrade_many": "Mejora antes el centro de mando a nivel {{level}} (+{{steps}} pasos)",
-      "liveUnknown_many": "{{count}} colonias no se pudieron medir y quedan excluidas.",
-      "liveRebuild_many": "Reconstruir {{count}} planetas suma además {{gain}} ISK al día.",
-      "liveRebuildCost_many": "Reconstruir {{count}} planetas cuesta {{gain}} ISK al día."
+      "haulPartial": "Algunas colonias quedan fuera de esta cifra."
     },
     "explainer": {
       "title": "¿Nuevo en PI? La explicación de 60 segundos",
@@ -12793,11 +12675,7 @@
     "maxP0TypesOne": "Uno",
     "maxP0TypesTwo": "Hasta dos",
     "maxP0TypesHint": "Una colonia gestiona hasta dos extractores, de un recurso o de dos.",
-    "shortfallsTitle_many": "{{count}} carencias",
-    "slotLine_many": "{{p0}} → {{p1}} · {{count}} extractores · {{rate}} {{p1}}/h",
-    "rateEcusChanged_many": "Estimación: medida con los {{count}} extractores que esta colonia usa hoy. Un número distinto de extractores cambia el rendimiento por extractor.",
     "haulTitle": "Transporte",
-    "haulPerTrip_many": "por viaje, cada {{count}} días",
     "noColoniesUnknownTitle": "Colonias aún sin leer",
     "noColoniesUnknownHint": "El planificador planifica sobre tus propias colonias y no se pudieron leer. Inicia sesión de nuevo arriba o encuentra planetas en el Mapa.",
     "esiFailedTitle": "ESI no respondió",
@@ -12813,8 +12691,6 @@
     "customsAssumedNote": "Las cifras de ISK suponen un {{percent}}% de aduanas en {{names}}: el juego no nos dice lo que cobra una oficina de un jugador.",
     "customsSetOnPlan": "Fija la tasa en Plan",
     "customsSetInPlanner": "Fija la tasa en «Fabricar un producto concreto»",
-    "earnsNowLeftOut_many": "«Gana ahora» excluye {{names}}: no hay extracción medida que valorar.",
-    "stepExtract_many": "{{count}} extractores en {{p0}}, {{basics}}× instalación de industria básica en {{p1}}",
     "flowPerDay": "Unidades/día",
     "flowTier": "Nivel",
     "percentInvalid": "Introduce de 0 a 100.",
@@ -12832,10 +12708,6 @@
     },
     "legFromCsv": "Desde",
     "legToCsv": "Hasta",
-    "haulDistancesUnknown_many": "{{count}} tramos no tienen ruta, así que no se compara el esfuerzo.",
-    "flowBlockedGroup_many": "Objetivos bloqueados — necesitan {{needs}} ({{count}} líneas)",
-    "flowBlockedGroupPlain_many": "Objetivos bloqueados ({{count}} líneas)",
-    "stepRemove_many": "quitar {{count}} extractores en {{p0}}",
     "numberInvalid": "Introduce un número, como 200 o 12,5.",
     "page": {
       "aDay": "/día",
@@ -13034,9 +12906,9 @@
       "add": {
         "intro": "Lo que podrías fabricar con un tipo de planeta que no tienes.",
         "givesUp": "Renunciarías a {{planet}}, el que menos gana, con {{isk}} al día.",
-        "freeSlots_one": "Tienes {{count}} espacio de planeta libre.",
-        "freeSlots_many": "Tienes {{count}} espacios de planeta libres.",
-        "freeSlots_other": "Tienes {{count}} espacios de planeta libres.",
+        "freeSlots_one": "Tienes {{count}} ranura de planeta libre.",
+        "freeSlots_many": "Tienes {{count}} ranuras de planeta libres.",
+        "freeSlots_other": "Tienes {{count}} ranuras de planeta libres.",
         "nothingNew": "Nada nuevo",
         "newProducts_one": "{{count}} producto nuevo, el mejor es {{product}}",
         "newProducts_many": "{{count}} productos nuevos, el mejor es {{product}}",
@@ -13046,15 +12918,15 @@
         "newUnpriced_other": "{{count}} productos nuevos",
         "title": "Añadir un planeta {{aType}}",
         "have": "Tienes {{types}}",
-        "panelFree_one": "Tienes {{count}} espacio de planeta libre, así que puedes añadirlo.",
-        "panelFree_many": "Tienes {{count}} espacios de planeta libres, así que puedes añadirlo.",
-        "panelFree_other": "Tienes {{count}} espacios de planeta libres, así que puedes añadirlo.",
-        "panelFull_one": "Tu {{count}} espacio de planeta está ocupado, así que renuncia primero a {{planet}}. Gana {{isk}} al día.",
-        "panelFull_many": "Tus {{count}} espacios de planeta están ocupados, así que renuncia primero a {{planet}}. Es el que menos gana, {{isk}} al día.",
-        "panelFull_other": "Tus {{count}} espacios de planeta están ocupados, así que renuncia primero a {{planet}}. Es el que menos gana, {{isk}} al día.",
-        "panelFullUnknown_one": "Tu {{count}} espacio de planeta está ocupado, así que renuncia primero a un planeta.",
-        "panelFullUnknown_many": "Tus {{count}} espacios de planeta están ocupados, así que renuncia primero a un planeta.",
-        "panelFullUnknown_other": "Tus {{count}} espacios de planeta están ocupados, así que renuncia primero a un planeta.",
+        "panelFree_one": "Tienes {{count}} ranura de planeta libre, así que puedes añadirlo.",
+        "panelFree_many": "Tienes {{count}} ranuras de planeta libres, así que puedes añadirlo.",
+        "panelFree_other": "Tienes {{count}} ranuras de planeta libres, así que puedes añadirlo.",
+        "panelFull_one": "Tu {{count}} ranura de planeta está ocupada, así que renuncia primero a {{planet}}. Gana {{isk}} al día.",
+        "panelFull_many": "Tus {{count}} ranuras de planeta están ocupadas, así que renuncia primero a {{planet}}. Es el que menos gana, {{isk}} al día.",
+        "panelFull_other": "Tus {{count}} ranuras de planeta están ocupadas, así que renuncia primero a {{planet}}. Es el que menos gana, {{isk}} al día.",
+        "panelFullUnknown_one": "Tu {{count}} ranura de planeta está ocupada, así que renuncia primero a un planeta.",
+        "panelFullUnknown_many": "Tus {{count}} ranuras de planeta están ocupadas, así que renuncia primero a un planeta.",
+        "panelFullUnknown_other": "Tus {{count}} ranuras de planeta están ocupadas, así que renuncia primero a un planeta.",
         "nearest": "Más cerca de <place>{{system}}</place>",
         "looking": "Buscando cerca",
         "noneNear": "Ninguno a {{count}} saltos o menos.",
@@ -13068,7 +12940,8 @@
         "raws": "De dónde sale cada materia prima",
         "needsType": "necesita {{types}}",
         "have": "Lo tienes",
-        "onMap": "Ver en el Mapa"
+        "onMap": "Ver en el Mapa",
+        "noEstimate": "Sin estimación"
       },
       "goal": {
         "title": "¿Pueden mis planetas fabricar esto?",
@@ -13092,7 +12965,7 @@
         "covered": "Lo que tienes en {{planets}} lo cubre.",
         "coveredPlanned": "La fábrica planificada lo cubre.",
         "mostRoom": "No hay espacio para más fábricas, así que {{units}} al día es el máximo.",
-        "mostSupply": "Tus planetas no envían materiales para más, así que {{units}} al día es el máximo.",
+        "mostSupply": "Tus planetas no envían suficientes materiales para más, así que {{units}} al día es el máximo.",
         "rebuild": "Ninguno de tus planetas fabrica suficiente todavía, pero podrían tras reconstruir.",
         "crowded": "Tus planetas podrían fabricarlo, pero tus otros objetivos ya los usan.",
         "tooMany": "Es más de lo que tus planetas pueden fabricar. El máximo es {{units}} al día, tras reconstruir.",
@@ -13103,7 +12976,7 @@
         "missing_many": "Faltan {{items}}.",
         "missing_other": "Faltan {{items}}.",
         "hasBoth": "Un planeta {{types}} tiene ambos.",
-        "hasAll_one": "Lo hay en planetas {{types}}.",
+        "hasAll_one": "Lo hay en un planeta {{types}}.",
         "hasAll_many": "Un planeta {{types}} los tiene todos.",
         "hasAll_other": "Un planeta {{types}} los tiene todos.",
         "rawNeeds": "{{item}} necesita un planeta {{types}}.",
@@ -13212,42 +13085,15 @@
       "unread": "No contados (sin cargar o sin acceso): {{names}}",
       "volumeIncomplete": "{{volume}} + desconocido",
       "volumeUnknown": "Volumen desconocido",
-      "colonies_many": "{{count}} colonias",
       "copied": "Copiado",
       "copyFailed": "Error al copiar"
     },
-    "status": {},
     "statusFilter": {
       "count_one": "{{count}} colonia",
       "count_many": "{{count}} colonias",
       "count_other": "{{count}} colonias"
     },
     "noExtractors": "Sin extractores",
-    "haulWord": {},
-    "today": {},
-    "chip": {},
-    "login": {
-      "kind": {},
-      "restartEvery_many": "reiniciar cada {{count}} días"
-    },
-    "cantSee": {},
-    "action": {
-      "fixFactories_many": "Arreglar {{count}} fábricas",
-      "fixFactoriesGain_many": "Arreglar {{count}} fábricas: +{{gain}}{{perDay}}",
-      "addExtractors_many": "Añadir {{count}} extractores",
-      "addExtractorsGain_many": "Añadir {{count}} extractores: +{{gain}}{{perDay}}",
-      "addFactories_many": "Añadir {{count}} fábricas",
-      "addFactoriesGain_many": "Añadir {{count}} fábricas: +{{gain}}{{perDay}}"
-    },
-    "tag": {
-      "idle_many": "{{count}} fábricas inactivas",
-      "idleExpected_many": "Fábricas inactivas esperadas ({{count}})",
-      "roomExtractors_many": "Sitio para {{count}} extractores más",
-      "roomExtractorsGain_many": "Sitio para {{count}} extractores más · +<isk/>{{perDay}}",
-      "roomFactories_many": "Sitio para {{count}} fábricas más"
-    },
-    "help": {},
-    "menu": {},
     "template": {
       "copy": "Copiar plantilla",
       "download": "Descargar plantilla",
@@ -13256,20 +13102,8 @@
       "copied": "Plantilla copiada",
       "copyFailed": "No se pudo copiar la plantilla"
     },
-    "fix": {
-      "restartStopped_many": "Reinicia {{product}}: {{count}} extractores se han detenido.",
-      "restartDecayed_many": "Reinicia los {{count}} extractores de {{product}}: se han ralentizado más allá del punto en que compensa reiniciar.",
-      "idle_many": "{{count}} fábricas no tienen entrada. Quítalas.",
-      "idleWithHeads_many": "{{count}} fábricas no tienen entrada. Quítalas y añade {{heads}} cabezales de extractor para alimentar al resto.",
-      "roomExtractors_many": "{{count}} extractores más.",
-      "roomFactories_many": "{{count}} fábricas más que hagan {{product}}."
-    },
-    "fixVerb": {},
     "expanded": {
-      "heads_many": "{{count}} cabezales",
       "broughtInM3": "{{m3}} m³",
-      "broughtInCaption_many": "para mantener en marcha las {{count}} fábricas",
-      "idle_many": "{{count}} fábricas inactivas: sin entrada.",
       "markExpected": "Marcar como esperado",
       "unmarkExpected": "Desmarcar",
       "commandCenter": "Centro de mando",
@@ -13283,11 +13117,6 @@
     "unknownHint": "Inicia sesión de nuevo arriba para verlas. Plan y Mapa siguen funcionando sin ellas.",
     "emptyTitle": "Aún no hay colonias",
     "emptyAction": "Encontrar lo mejor que construir",
-    "blurb": {
-      "restart": {},
-      "storage": {},
-      "health": {}
-    },
     "forecast": {
       "quietUntilStop": "Nada se llena ni se agota antes de que paren los extractores ({{left}}).",
       "quietStopped": "Nada se llenó ni se agotó antes de que pararan los extractores.",
@@ -13441,9 +13270,9 @@
         "restartBoth": "Reinicia los dos extractores de {{product}}",
         "storageFull": "Llévate la mercancía o añade una unidad de almacenamiento: el almacén está lleno",
         "storageFills": "Llévate la mercancía o añade una unidad de almacenamiento antes de que el almacén se llene en {{span}}",
-        "removeIdle_one": "Quita {{count}} fábrica sin entrada",
-        "removeIdle_many": "Quita {{count}} fábricas sin entrada",
-        "removeIdle_other": "Quita {{count}} fábricas sin entrada",
+        "removeIdle_one": "Quita {{count}} fábrica sin materiales",
+        "removeIdle_many": "Quita {{count}} fábricas sin materiales",
+        "removeIdle_other": "Quita {{count}} fábricas sin materiales",
         "optionalIdle_one": "Opcional: quita {{count}} fábrica inactiva para liberar espacio",
         "optionalIdle_many": "Opcional: quita {{count}} fábricas inactivas para liberar espacio",
         "optionalIdle_other": "Opcional: quita {{count}} fábricas inactivas para liberar espacio",
@@ -13504,8 +13333,8 @@
         "days_other": "Para {{count}} días",
         "copyLabel": "Copiar Multibuy, para comprarlos en su lugar",
         "toHost": "A {{host}}",
-        "lasts": "La entrada dura {{span}}",
-        "ranOut": "La entrada se agotó hace {{span}}",
+        "lasts": "Los materiales duran {{span}}",
+        "ranOut": "Los materiales se agotaron hace {{span}}",
         "move": "Lleva {{units}} de {{product}}",
         "bring": "Trae {{units}} de {{product}}",
         "include": "Incluir {{planet}}",
@@ -13522,9 +13351,6 @@
     "roomForItem": "{{count}}x {{pin}}",
     "chain": {
       "typeCount": "{{count}}× {{type}}",
-      "tileLabel_many": "estimación multiplaneta entre {{count}} planetas, requiere transporte",
-      "figure_many": "Estimación multiplaneta, requiere transporte: unos {{isk}} ISK al día entre {{count}} planetas",
-      "perDayAcross_many": "ISK/día entre {{count}} planetas",
       "assumesPlanets_one": "Supone {{count}} planeta nuevo ({{types}}), con las fábricas en el de tipo {{host}}.",
       "assumesPlanets_many": "Supone {{count}} planetas nuevos ({{types}}), con las fábricas en el de tipo {{host}}.",
       "assumesPlanets_other": "Supone {{count}} planetas nuevos ({{types}}), con las fábricas en el de tipo {{host}}.",
@@ -13535,9 +13361,7 @@
       "assumesSale": "Se vende en tu mercado de venta tras aduanas e impuesto de ventas; no se compra nada.",
       "assumesHaul_one": "Transportando unos {{m3}} m³ por semana: {{perHaul}} m³ por viaje con tu transporte diario. No se cuentan los saltos entre los planetas.",
       "assumesHaul_many": "Transportando unos {{m3}} m³ por semana: {{perHaul}} m³ por viaje con tu transporte cada {{count}} días. No se cuentan los saltos entre los planetas.",
-      "assumesHaul_other": "Transportando unos {{m3}} m³ por semana: {{perHaul}} m³ por viaje con tu transporte cada {{count}} días. No se cuentan los saltos entre los planetas.",
-      "whatIfFigure_many": "Con {{aType}} planeta añadido, una cadena más grande en tus planetas (estimación multiplaneta, requiere transporte): unos {{isk}} ISK al día entre {{count}} planetas",
-      "whatIfFigureMany_many": "Con los planetas {{types}} añadidos, una cadena más grande en tus planetas (estimación multiplaneta, requiere transporte): unos {{isk}} ISK al día entre {{count}} planetas"
+      "assumesHaul_other": "Transportando unos {{m3}} m³ por semana: {{perHaul}} m³ por viaje con tu transporte cada {{count}} días. No se cuentan los saltos entre los planetas."
     },
     "pinKind": {
       "extractorControlUnit": "Unidad de control de extractor",
@@ -13550,8 +13374,6 @@
     "cadenceDays_one": "{{count}} día",
     "cadenceDays_many": "{{count}} días",
     "cadenceDays_other": "{{count}} días",
-    "customsRateSource": {},
-    "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
       "rate": "Las cifras de ISK son estimaciones a precios de <hub>{{hub}}</hub>, tras un {{percent}} % de aduana.",

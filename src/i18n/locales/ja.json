@@ -11307,7 +11307,7 @@
       "offerSecond": "{{planet}}に{{name}}の工場を2つ目に置くと最大{{units}}増えます。",
       "offerMore_other": "{{planet}}に{{name}}の工場をあと{{count}}つ置くと最大{{units}}増えます。",
       "noRoom": "{{planet}}には工場を追加する余裕がありません。",
-      "halted": "何も生産されていません。{{planets}}の採掘装置が停止しています。",
+      "halted": "何も生産されていません。{{planets}}の抽出機が停止しています。",
       "usedIn": "使い道",
       "plan": "この製品を計画"
     }
@@ -11500,7 +11500,7 @@
         "haul": "輸送",
         "price": "価格",
         "sales": "販売",
-        "restart": "再開",
+        "restart": "再起動",
         "earns": "収益"
       },
       "question": {
@@ -11625,15 +11625,15 @@
       "add": {
         "intro": "持っていない惑星タイプで作れるようになるもの。",
         "givesUp": "代わりに、1日{{isk}}で最も収益の低い{{planet}}を手放します。",
-        "freeSlots_other": "惑星枠が{{count}}つ空いています。",
+        "freeSlots_other": "惑星スロットが{{count}}個空いています。",
         "nothingNew": "新しいものはありません",
         "newProducts_other": "新製品{{count}}件、最良は{{product}}",
         "newUnpriced_other": "新製品{{count}}件",
         "title": "{{aType}}惑星を追加",
         "have": "保有: {{types}}",
-        "panelFree_other": "惑星枠が{{count}}つ空いているので、追加できます。",
-        "panelFull_other": "{{count}}つの惑星枠はすべて使用中なので、まず{{planet}}を手放してください。収益が最も低く、1日{{isk}}です。",
-        "panelFullUnknown_other": "{{count}}つの惑星枠はすべて使用中なので、まず惑星を1つ手放してください。",
+        "panelFree_other": "惑星スロットが{{count}}個空いているので、追加できます。",
+        "panelFull_other": "{{count}}個の惑星スロットはすべて使用中なので、まず{{planet}}を手放してください。収益が最も低く、1日{{isk}}です。",
+        "panelFullUnknown_other": "{{count}}個の惑星スロットはすべて使用中なので、まず惑星を1つ手放してください。",
         "nearest": "<place>{{system}}</place>から最寄り",
         "looking": "近くを検索中",
         "noneNear": "{{count}}ジャンプ以内にはありません。",
@@ -11645,12 +11645,13 @@
         "raws": "各原料の入手先",
         "needsType": "{{types}}が必要",
         "have": "保有しています",
-        "onMap": "マップで見る"
+        "onMap": "マップで見る",
+        "noEstimate": "推定値なし"
       },
       "goal": {
         "title": "自分の惑星で作れる?",
         "sub": "1日に欲しい数を設定してください。各製品に、妨げになっているものが表示されます。",
-        "subEmpty": "製品を追加し、1日に欲しい数を設定してください。最初のP2にはCoolantがよく選ばれます。",
+        "subEmpty": "製品を追加し、1日に欲しい数を設定してください。最初のP2には冷却材がよく選ばれます。",
         "setAmount": "欲しい数を設定してください",
         "amount": "1日{{goal}}個中{{made}}個",
         "find": "製品を検索",
@@ -11661,7 +11662,7 @@
         "sendMore": "{{planet}}から{{item}}を1日{{units}}個送ってください(現在{{today}}個)。",
         "send": "{{planet}}から{{item}}を1日{{units}}個送ってください。",
         "leavesShort": "その場合、{{product}}は1日{{units}}個になり、目標を下回ります。",
-        "restart": "{{planets}}の抽出機を再開すると、1日{{units}}個作れます。",
+        "restart": "{{planets}}の抽出機を再起動すると、1日{{units}}個作れます。",
         "covered": "{{planets}}の今の設備で足ります。",
         "coveredPlanned": "計画した工場で足ります。",
         "mostRoom": "これ以上工場を置く空きがないため、1日{{units}}個が上限です。",
@@ -11703,7 +11704,7 @@
         "bought": "{{hub}}で購入",
         "notMade": "まだ作っていません",
         "extracted": "{{planets}}(抽出)",
-        "supplyRun": "補給ルートを見る"
+        "supplyRun": "補給便を見る"
       },
       "customs": {
         "title": "惑星と関税",
@@ -11842,8 +11843,8 @@
         "all_other": "約{{count}}分、1回のログインで完了",
         "own_other": "自分のコロニーは約{{count}}分、1回のログインで完了"
       },
-      "making": "1日<today/> ISKを生産中",
-      "makingWith": "1日<today/> ISKを生産中、ここをすべて終えると<all/>",
+      "making": "現在の収益は1日<today/> ISK",
+      "makingWith": "現在の収益は1日<today/> ISK、ここをすべて終えると<all/>",
       "notCounted": {
         "colonies_other": "まだ測定できないコロニー{{count}}つは含まれていません。",
         "steps_other": "ISKの見積もりがない手順{{count}}件は含まれていません。",
@@ -11901,9 +11902,9 @@
       "step": {
         "restart_other": "抽出機{{count}}基を再起動：{{product}}",
         "restartBoth": "{{product}}の抽出機を2基とも再起動",
-        "storageFull": "品物を運び出すか貯蔵ユニットを追加：貯蔵庫が満杯です",
-        "storageFills": "{{span}}後に貯蔵庫が満杯になる前に、品物を運び出すか貯蔵ユニットを追加",
-        "removeIdle_other": "入力のない工場を{{count}}基撤去",
+        "storageFull": "品物を運び出すか貯蔵施設を追加：貯蔵庫が満杯です",
+        "storageFills": "{{span}}後に貯蔵庫が満杯になる前に、品物を運び出すか貯蔵施設を追加",
+        "removeIdle_other": "原料のない工場を{{count}}基撤去",
         "optionalIdle_other": "任意：遊休工場を{{count}}基撤去して空きを作る",
         "addHeads_other": "{{product}}に抽出機ヘッドを{{count}}個追加",
         "secondFrom": "{{planets}}の余剰を使って{{product}}の工場をもう1基追加",
@@ -16688,7 +16689,7 @@
     "piHaulLabel": "運び出す間隔",
     "piHaulHint": "コロニーを空にするまでに、どれだけ貯めるかです。ランチパッドが満杯になると抽出が止まります。",
     "piExpiringLabel": "抽出機の期限切れ間近を警告",
-    "piExpiringHint": "停止が近いエクストラクターを、コロニー画面で何時間前から「今すぐやること」に移すか。",
+    "piExpiringHint": "停止が近い抽出機を、コロニー画面で何時間前から「今すぐやること」に移すか。",
     "defaultCharacterFilterLabel": "デフォルトで表示するキャラクター",
     "defaultCharacterFilterHint": "「このキャラクター / すべてのキャラクター」フィルターの初期選択です。その後は、各ページが最後の選択を記憶します。",
     "spExtractionEnabledLabel": "SP抽出の監視",
@@ -16739,7 +16740,7 @@
         "factionWarfare": "概要のファクショナルウォーフェアウィジェットが使えるようになります"
       }
     },
-    "piAssumedRateLabel": "想定するエクストラクターの採取量"
+    "piAssumedRateLabel": "想定する抽出機の抽出量"
   },
   "commandPalette": {
     "setWaypoint": "ウェイポイントを設定",

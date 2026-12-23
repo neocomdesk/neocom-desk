@@ -5,6 +5,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { isPriceSpike } from '@/engine/market/priceVsMedian';
 import type { Goal, PlanetType } from '@/engine/pi/goalTypes';
 import { withArticle } from '../article';
+import { planetTypeName } from '../piText';
 import type { GoalFix, GoalRowView } from './makeProductView';
 import type { PlanPage } from './planPage';
 import {
@@ -14,7 +15,6 @@ import {
   gainText,
   goalLines,
   leavesShortText,
-  planetTypeName,
   priceSpikeText,
   thinSalesText,
 } from './planPageText';

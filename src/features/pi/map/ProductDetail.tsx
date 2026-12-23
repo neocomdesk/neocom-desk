@@ -9,9 +9,9 @@ import { cx } from '@/lib/cx';
 import { formatCount } from '@/lib/formatCount';
 import { Tier } from '../page/parts';
 import { piPlanProductHref } from '../piPlanLink';
+import { type PiNames } from '../piText';
 import { ChainDiagram, ChainList } from './ChainDiagram';
 import { GoalShortLine, type OfferChoice } from './GoalShortLine';
-import type { MapNames } from './mapPageText';
 import type { ChainTreeNode, GoalShortfall, MapFigure, ProductRecipe } from './mapPageView';
 import type { MapTier } from './mapModel';
 
@@ -28,7 +28,7 @@ export interface ProductDetailProps {
   shortfall: GoalShortfall | null;
   choices: readonly OfferChoice[];
   usedIn: readonly number[];
-  names: MapNames;
+  names: PiNames;
   onSelect: (typeId: number) => void;
   focusOnMount: boolean;
 }

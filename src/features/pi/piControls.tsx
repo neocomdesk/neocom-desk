@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '@/components/ui';
 import type { ControlSize } from '@/components/ui';
@@ -22,6 +22,7 @@ export interface PercentInputProps {
   id?: string;
   size?: ControlSize;
   className?: string;
+  inputRef?: RefObject<HTMLInputElement | null>;
 }
 
 export function PercentInput({
@@ -34,6 +35,7 @@ export function PercentInput({
   id,
   size = 'sm',
   className = 'w-16',
+  inputRef,
   ...aria
 }: PercentInputProps) {
   const { t } = useTranslation();
@@ -60,6 +62,7 @@ export function PercentInput({
   return (
     <span className="inline-flex flex-col">
       <TextInput
+        ref={inputRef}
         id={id}
         size={size}
         type="text"

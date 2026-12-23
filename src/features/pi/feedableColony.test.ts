@@ -88,7 +88,7 @@ function adviceFor(
     recipeFilter: 'any',
     skills: { commandCenterUpgrades: 5, interplanetaryConsolidation: 5 },
   };
-  return { colony: buildPlanAdvice(input).colonies[0], salesTaxPct: input.books.salesTaxPct };
+  return { colony: buildPlanAdvice(input).colonies[0] };
 }
 
 const restartGain = (result: ReturnType<typeof adviceFor>) =>
@@ -107,7 +107,7 @@ describe('what a colony earns', () => {
     expect(withIdle).toBeCloseTo(plain, 4);
   });
 
-  it('takes hauled-in inputs off the restart gain, at what they would have sold for', () => {
+  it('takes hauled-in inputs off the restart gain, at the ask when no planet of yours makes them', () => {
     const coolant = [
       [WATER, 2],
       [COOLANT, 1],
@@ -115,9 +115,6 @@ describe('what a colony earns', () => {
     const cheap = adviceFor(coolant, -3, 500);
     const dear = adviceFor(coolant, -3, 700);
     const perDay = 40 * 24;
-    expect(restartGain(cheap) - restartGain(dear)).toBeCloseTo(
-      perDay * 200 * (1 - cheap.salesTaxPct / 100),
-      2
-    );
+    expect(restartGain(cheap) - restartGain(dear)).toBeCloseTo(perDay * 200, 2);
   });
 });

@@ -6,10 +6,11 @@ import { NativeSelect } from '@/components/ui/NativeSelect';
 import type { PlanetType } from '@/engine/pi/goalTypes';
 import { ItemContextMenu } from '@/features/market/ItemContextMenu';
 import { cx } from '@/lib/cx';
+import { type PiNames, planetTypeName } from '../piText';
 import { Made, MadeLegend } from './MadeBits';
-import { columnLabel, listFigure, type MapNames } from './mapPageText';
+import { columnLabel, listFigure } from './mapPageText';
 import type { MapFilter, MapListGroup } from './mapPageView';
-import { planetName, tierWithCode } from './mapText';
+import { tierWithCode } from './mapText';
 
 export function ProductPicker({
   groups,
@@ -34,7 +35,7 @@ export function ProductPicker({
   owns: boolean;
   priced: boolean;
   planetTypes: readonly PlanetType[];
-  names: MapNames;
+  names: PiNames;
 }) {
   const { t } = useTranslation();
   const list = useRef<HTMLDivElement>(null);
@@ -68,7 +69,7 @@ export function ProductPicker({
           <option value="any">{t('piMap.page.filterAll')}</option>
           {planetTypes.map((type) => (
             <option key={type} value={type}>
-              {t('piMap.page.filterType', { type: planetName(t, type) })}
+              {t('piMap.page.filterType', { type: planetTypeName(t, type) })}
             </option>
           ))}
         </NativeSelect>

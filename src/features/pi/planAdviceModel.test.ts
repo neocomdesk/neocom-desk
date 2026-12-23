@@ -7,18 +7,14 @@ import type { QuickWin } from '@/engine/pi/planAdvice';
 import type { CharacterPlanet, CharacterPlanetDetail, PlanetPin } from '@/esi/endpoints';
 import { piTier } from '@/engine/pi/chain';
 import { rankRecipes } from '@/engine/pi/planRecipes';
+import { planColonyAnchor } from './piPlanLink';
 import { builtColonyEarnings } from './colonyEarningsModel';
 import { builtAdvice } from './systemPlanetModel';
 import type { PiCadence } from './cadencePref';
 import { plannerColonies, type PlannerSnapshot } from './goalPlannerModel';
 import { ASSUMED_UNKNOWN_CUSTOMS } from './colonyCustoms';
 import { isSaving } from '@/engine/pi/planAdvice';
-import {
-  buildPlanAdvice,
-  hubBooks,
-  planColonyAnchor,
-  type PlanAdviceInput,
-} from './planAdviceModel';
+import { buildPlanAdvice, hubBooks, type PlanAdviceInput } from './planAdviceModel';
 
 const pi = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')

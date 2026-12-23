@@ -504,13 +504,13 @@ describe('steps', () => {
     expect(view.isk).toEqual({
       todayPerDay: 1_500,
       withListedPerDay: 1_700,
-      excludes: { unknownColonies: 1, unpricedSteps: 1, storageSavingsPerDay: 0, altColonies: 1 },
+      excludes: { unknownColonies: 1, unpricedSteps: 1, altColonies: 1 },
     });
   });
 });
 
 describe('the planned extra factory', () => {
-  const id = plannedFactoryId(ME, 1, COOLANT);
+  const id = plannedFactoryId(ME, 1, COOLANT, 1);
   const colonies = [
     entryOf({ ...TANOO_1, stops: 40 }, { advice: advised(1, [[coolantRoom, 178]]) }),
     entryOf(TANOO_5),
@@ -535,10 +535,28 @@ describe('the planned extra factory', () => {
     ]);
   });
 
+  it('is not ticked again once the factory is built', () => {
+    const built = {
+      ...TANOO_1,
+      stops: 40,
+      factories: TANOO_1.factories!.map(([typeId, count]): [number, number] => [
+        typeId,
+        typeId === COOLANT ? count + 1 : count,
+      ]),
+    };
+    const view = viewOf(
+      [entryOf(built, { advice: advised(1, [[coolantRoom, 178]]) }), entryOf(TANOO_5)],
+      { plannedIds: [id] }
+    );
+    const step = rowOf(view, 1).steps.find(({ part }) => part.kind === 'add-factories')!;
+    expect(step).toMatchObject({ done: false, part: { existing: 2, planned: false } });
+  });
+
   it('shows the offer when prices failed', () => {
     const offer: FactoryOffer = {
       planetId: 1,
       productTypeId: COOLANT,
+      existing: 1,
       factories: 1,
       gainPerDay: null,
       unitsPerDay: 120,

@@ -128,12 +128,6 @@ describe('adding a planet', () => {
       if (row.best) expect(row.unlocks).toContain(row.best.typeId);
     }
   });
-
-  it('says when a colony could not be measured', () => {
-    expect(viewOf().view.addPlanet!.someUnmeasured).toBe(false);
-    const input = planInput([host(), { ...gas(), noDetail: true }]);
-    expect(viewOf(input).view.addPlanet!.someUnmeasured).toBe(true);
-  });
 });
 
 describe('bigger chains', () => {

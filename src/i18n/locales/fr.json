@@ -12435,22 +12435,11 @@
     "characterLabel": "Personnage n° {{id}}",
     "noOwnColoniesTitle": "Ce personnage n'a aucune colonie",
     "noPinsHint": "Actualisez pour charger les bâtiments de cette colonie.",
-    "state": {},
     "unknownProduct": "Produit inconnu",
-    "production": {},
-    "infrastructure": {},
-    "colonies": {
-      "panelTitle_many": "{{count}} colonies"
-    },
-    "summary": {},
-    "yield": {},
     "altColonies": {
-      "toggleLabel_many": "Afficher les colonies de {{count}} alts",
       "switchTo": "Passer à {{name}}",
       "noColonies": "Aucune colonie : {{names}}.",
-      "skipped": "Ignorés, pas d'accès planétaire : {{names}}.",
-      "planetsOf_many": "{{used}} sur {{count}} planètes",
-      "planetsUsed_many": "{{count}} planètes"
+      "skipped": "Ignorés, pas d'accès planétaire : {{names}}."
     }
   },
   "piMap": {
@@ -12480,43 +12469,9 @@
       }
     },
     "tierWithCode": "{{name}} (P{{tier}})",
-    "whatIfUnlocks_many": "Débloque {{count}} produits sur la carte.",
-    "planetHave_many": "Planète {{name}}. Vous avez {{count}} colonies dessus : {{names}}. Basculez pour l'afficher ou la masquer sur la carte.",
-    "cmp": {},
-    "unranked": {},
     "detail": {
-      "needOne_many": "Une planète suffit, parmi {{types}}.",
-      "needMany_many": "{{count}} planètes : {{types}}.",
-      "facility": {},
-      "madeFrom": "Fabriqué à partir de",
-      "multiPlanet_many": "Multi-planètes : nécessite {{count}} planètes en tout ; il n'y a donc pas de chiffre ISK pour une seule planète."
+      "madeFrom": "Fabriqué à partir de"
     },
-    "add": {
-      "panelTitleFor_many": "Où placer de nouvelles colonies {{type}}",
-      "unlocks_many": "Débloque {{count}} produits (en rose sur la carte)",
-      "asOnePlanet_many": "{{count}} comme recettes sur une planète",
-      "chainsNoSlot_many": "Ces planètes nécessitent {{count}} emplacements de planète libres et vous en avez {{free}}. Abandonnez d'abord une colonie pour utiliser leurs chaînes plus grandes."
-    },
-    "slots": {
-      "room_many": "Vous utilisez {{used}} planètes sur {{allowed}} : place pour {{count}} de plus."
-    },
-    "finder": {
-      "jumps_many": "{{count}} sauts",
-      "band": {}
-    },
-    "phone": {
-      "hidden_many": "{{count}} autres nécessitent des types de planète masqués."
-    },
-    "help": {
-      "steps": {
-        "tick": {},
-        "read": {},
-        "trace": {},
-        "try": {}
-      },
-      "legend": {}
-    },
-    "legend": {},
     "page": {
       "heading": "Comment le fabrique-t-on ?",
       "viewLabel": "Vue de la carte",
@@ -12567,7 +12522,7 @@
       "couldUse": "Tourne sur une seule planète. Vous pourriez utiliser {{planets}}.",
       "couldUseAny": "Tourne sur une seule planète. N’importe laquelle de vos planètes compatibles convient.",
       "noneYet": "Tourne sur une seule planète {{types}}. Vous n’en avez pas encore.",
-      "rawTypes": "S’extrait sur les planètes {{types}}.",
+      "rawTypes": "S’extrait sur une planète {{types}}.",
       "short": "Il manque {{short}} par jour pour votre objectif.",
       "shortUpTo": "Il manque jusqu’à {{short}} par jour pour votre objectif.",
       "offerSecond": "Une deuxième usine de {{name}} sur {{planet}} ajoute jusqu’à {{units}}.",
@@ -12586,8 +12541,7 @@
       "failed": "Impossible de planifier vos planètes. Rechargez pour réessayer.",
       "unknown_one": "{{count}} planète n'a pas encore de chiffre ; elle est donc exclue de ce plan.",
       "unknown_many": "{{count}} planètes n'ont pas encore de chiffre ; elles sont donc exclues de ce plan.",
-      "unknown_other": "{{count}} planètes n'ont pas encore de chiffre ; elles sont donc exclues de ce plan.",
-      "stays_many": "{{count}} autres planètes restent sur leur meilleur choix."
+      "unknown_other": "{{count}} planètes n'ont pas encore de chiffre ; elles sont donc exclues de ce plan."
     },
     "chains": {
       "optIn": "Je transporterai entre mes planètes",
@@ -12595,41 +12549,20 @@
       "title": "Chaînes plus grandes",
       "pricing": "Évaluation des chaînes que vos planètes peuvent fabriquer…",
       "noneBuildable": "Vos types de planètes ne peuvent pas fabriquer de P3 ou P4 à eux seuls. Une chaîne a besoin de toutes ses ressources brutes provenant de vos planètes, plus d'une planète pouvant héberger ses usines.",
-      "noneFits_many": "Aucune des {{count}} chaînes que vos types de planètes pourraient fabriquer n'a de chiffre. Vos colonies ne peuvent pas en fabriquer une en entier, aucune ne rentre dans vos emplacements de planète libres, ou votre marché de vente n'a pas de prix pour l'une de leurs étapes.",
-      "noneBeat_many": "Aucune des {{count}} chaînes que vos planètes peuvent fabriquer ne bat leurs choix à une planète ; aucune n'est donc recommandée.",
-      "others_many": "{{count}} chaînes qui ne battent pas les choix à une planète",
-      "onNewPlanets_many": "Fabriquez {item} sur {{count}} nouvelles planètes ({{types}}), avec les usines sur la planète {{host}}. Utilise {{count}} de vos {{free}} emplacements de planète libres.",
-      "beatsColonies_many": "{gain} de plus que ce que ces {{count}} planètes rapportent avec leurs meilleurs choix à une planète ({versus}).",
-      "shortColonies_many": "{gain} de moins que ce que ces {{count}} planètes rapportent avec leurs meilleurs choix à une planète ({versus}).",
-      "beatsNew_many": "{gain} de plus que votre meilleur choix à une planète sur {{count}} emplacements libres ({versus}).",
-      "shortNew_many": "{gain} de moins que votre meilleur choix à une planète sur {{count}} emplacements libres ({versus}).",
-      "assumesColonies_many": "Utilise vos colonies telles qu'elles sont : leurs taux d'extraction, centres de commandement et douanes. Vendu sur votre marché de vente après douane et taxe de vente. Rien n'est acheté. Les chiffres par trajet supposent que vous transportez tous les {{count}} jours.",
-      "assumesWhatIf_many": "Suppose que chaque nouvelle planète {{type}} a un centre de commandement de niveau {{level}}, des extracteurs à {{heads}} têtes produisant environ {{rate}} unités par heure chacun, et votre taux de douane.",
-      "whatIfTitle": "Et si j'ajoute une planète ?",
-      "whatIfRow_many": "Si vous ajoutez une planète {{aType}}, ces {{count}} chaînes plus grandes deviennent possibles"
+      "whatIfTitle": "Et si j'ajoute une planète ?"
     },
-    "priceSource": {},
     "tabsLabel": "Vues de l'industrie planétaire",
     "coloniesTab": "Colonies",
     "planTab": "Plan",
     "mapTab": "Carte",
     "strip": {
-      "jumps_many": "{{count}} sauts jusqu'à {{hub}}",
-      "lowsecJumps_many": "{{count}} sauts en basse sécurité",
-      "nullsecJumps_many": "{{count}} sauts en sécurité nulle",
-      "sellAt": "Où vendez-vous ?",
-      "nearestHub_many": "Hub le plus proche : {{hub}}, {{count}} sauts"
+      "sellAt": "Où vendez-vous ?"
     },
     "newToPi": "Nouveau dans la PI ?",
     "picker": {
-      "title": "Que voulez-vous faire ?",
-      "makeMoreHint_many": "{{count}} colonies trouvées · ce qu'il faut corriger et changer",
-      "opened": {
-        "colonies_many": "« Gagner plus avec mes planètes » a été ouvert car nous avons trouvé {{count}} colonies sur votre personnage."
-      }
+      "title": "Que voulez-vous faire ?"
     },
     "find": {
-      "typesFrom_many": "de {{count}} colonies",
       "make": "Fabriquer",
       "noneFit": "Aucune configuration à une planète ne tient dans un centre de commandement au niveau d'amélioration {{level}}.",
       "noneFitPrices": "Rien n'a pu être évalué à {{hub}} pour le moment ; aucune configuration n'est donc classée. Réessayez sous peu.",
@@ -12648,9 +12581,6 @@
       "setupHighTech_one": "{{count}} usine de haute technologie",
       "setupHighTech_many": "{{count}} usines de haute technologie",
       "setupHighTech_other": "{{count}} usines de haute technologie",
-      "youNeed_many": "Il vous faut l'une de ces planètes",
-      "state": {},
-      "cmp": {},
       "howLabel": "Comment fabriquer {{item}}",
       "copied": "Copié",
       "copyFailed": "Échec de la copie",
@@ -12672,12 +12602,6 @@
       "pinLaunchpad_one": "{{count}} rampe de lancement",
       "pinLaunchpad_many": "{{count}} rampes de lancement",
       "pinLaunchpad_other": "{{count}} rampes de lancement",
-      "pinExtractorHeads_many": "Extracteur à {{count}} têtes :",
-      "pinFactory": {
-        "basic_many": "{{count}} usines basiques :",
-        "advanced_many": "{{count}} usines avancées :",
-        "highTech_many": "{{count}} usines de haute technologie :"
-      },
       "pinStorage_one": "{{count}} installation de stockage",
       "pinStorage_many": "{{count}} installations de stockage",
       "pinStorage_other": "{{count}} installations de stockage",
@@ -12685,10 +12609,7 @@
       "cpu": "CPU",
       "power": "Puissance",
       "noLayout": "Aucun plan de production n'est disponible pour cette recette.",
-      "runReset_many": "Réinitialisez les extracteurs tous les {{count}} jours.",
       "runBuyback": "Vendez au rachat de votre corp à {{pct}} % du prix du hub.",
-      "tier": {},
-      "allNeedsPlanets_many": "nécessite {{count}} planètes",
       "failedTitle": "Impossible de construire le classement",
       "failedHint": "Actualisez la page, ou choisissez plutôt un produit précis."
     },
@@ -12696,28 +12617,10 @@
       "matters": "Qu'est-ce qui compte le plus ?",
       "mostIsk": "Plus d'ISK",
       "leastHauling": "Moins de transport",
-      "heroQuickWins_many": "ISK/jour grâce aux gains rapides · ~{{count}} min",
-      "heroRebuild_many": "ISK/jour en plus si vous reconstruisez {{count}} planètes",
-      "heroRebuildHaul_many": "ISK/jour si vous reconstruisez {{count}} planètes pour moins de transport",
-      "excluded_many": "Exclus : {{names}}. Leurs détails ne sont pas chargés. Actualisez pour réessayer.",
       "slotsLabel_one": "{{used}} sur {{count}} emplacement de planète utilisé",
       "slotsLabel_many": "{{used}} sur {{count}} emplacements de planète utilisés",
       "slotsLabel_other": "{{used}} sur {{count}} emplacements de planète utilisés",
-      "slots_many": "Vous pouvez gérer jusqu'à {{count}} planètes et vous en utilisez {{used}}. Une nouvelle planète pourrait rapporter environ {{gain}} de plus (la meilleure configuration à une planète). Chaque niveau de {{skill}} ajoute une planète de plus.",
-      "slots_nogain_many": "Vous pouvez gérer jusqu'à {{count}} planètes et vous en utilisez {{used}}. Chaque niveau de {{skill}} ajoute une planète de plus.",
       "slotsAssumed": "Vos compétences ne sont pas chargées ; cela suppose donc qu'aucune n'est entraînée.",
-      "win": {
-        "restart_stopped_many": "Redémarrez {{count}} extracteurs sur {{planet}} ({{item}}) : ils se sont arrêtés.",
-        "restart_decayed_many": "Redémarrez {{count}} extracteurs sur {{planet}} ({{item}}) : ils ont trop ralenti pour valoir la peine d'attendre.",
-        "storage_many": "La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage.",
-        "idle_many": "{{planet}} a {{count}} usines sans intrant. Retirez-les pour libérer de la place.",
-        "idleFeed_many": "{{planet}} a {{count}} usines sans intrant. Retirez-les et ajoutez {{heads}} têtes d'extracteur sur {{item}}.",
-        "extractors_many": "{{planet}} a de la place pour {{count}} extracteurs de plus sur {{item}}.",
-        "factories_many": "{{planet}} a de la place pour {{count}} usines de plus fabriquant {{item}}.",
-        "storageForecast_many": "Prévision : La rampe de lancement de {{planet}} est pleine dans {{hours}} h, avant votre transport tous les {{count}} jours. Transportez plus tôt ou ajoutez une installation de stockage.",
-        "storageForecastNow_many": "Prévision : la rampe de lancement de {{planet}} s’est remplie. Collectez maintenant ou ajoutez un stockage."
-      },
-      "keptGroup_many": "{{count}} planètes sans reconstruction",
       "rebuild": {
         "keepReason": {
           "already-best": "C'est déjà ce qui rapporte le plus ici.",
@@ -12726,28 +12629,7 @@
           "no-haul-saving": "Une reconstruction ne réduirait pas votre transport."
         }
       },
-      "alternative_many": "{{count}} alternatives",
-      "jumps_many": "{{count}} sauts",
-      "resetEvery_many": "tous les {{count}} jours",
-      "haulPartial": "Certaines colonies sont exclues de ce chiffre.",
-      "ship": {},
-      "steps": {
-        "count_many": "{{count}} étapes"
-      },
-      "verb": {},
-      "pin": {
-        "extractor_many": "extracteurs",
-        "basic_many": "Usines basiques",
-        "advanced_many": "Usines avancées",
-        "highTech_many": "Usines de haute technologie",
-        "storage_many": "installations de stockage",
-        "launchpad_many": "rampes de lancement"
-      },
-      "step": {},
-      "fitNeedsUpgrade_many": "Améliorez d'abord le centre de commandement au niveau {{level}} (+{{steps}} étapes)",
-      "liveUnknown_many": "{{count}} colonies n'ont pas pu être mesurées et sont exclues.",
-      "liveRebuild_many": "Reconstruire {{count}} planètes ajoute {{gain}} ISK par jour en plus.",
-      "liveRebuildCost_many": "Reconstruire {{count}} planètes coûte {{gain}} ISK par jour."
+      "haulPartial": "Certaines colonies sont exclues de ce chiffre."
     },
     "explainer": {
       "title": "Nouveau dans la PI ? L'explication en 60 secondes",
@@ -12793,11 +12675,7 @@
     "maxP0TypesOne": "Un",
     "maxP0TypesTwo": "Jusqu'à deux",
     "maxP0TypesHint": "Une colonie gère jusqu'à deux extracteurs, sur une ressource ou deux.",
-    "shortfallsTitle_many": "{{count}} manques",
-    "slotLine_many": "{{p0}} → {{p1}} · {{count}} extracteurs · {{rate}} {{p1}}/h",
-    "rateEcusChanged_many": "Estimation : mesurée sur les {{count}} extracteurs que cette colonie gère aujourd'hui. Un autre nombre d'extracteurs change le rendement par extracteur.",
     "haulTitle": "Transport",
-    "haulPerTrip_many": "par trajet, tous les {{count}} jours",
     "noColoniesUnknownTitle": "Colonies pas encore lues",
     "noColoniesUnknownHint": "Le planificateur planifie sur vos propres colonies, et elles n'ont pas pu être lues. Reconnectez-vous ci-dessus, ou trouvez des planètes sur la Carte.",
     "esiFailedTitle": "ESI n'a pas répondu",
@@ -12813,8 +12691,6 @@
     "customsAssumedNote": "Les chiffres en ISK supposent {{percent}} % de douane sur {{names}} : le jeu ne nous dit pas ce que facture un bureau appartenant à un joueur.",
     "customsSetOnPlan": "Définir le taux sur Plan",
     "customsSetInPlanner": "Définir le taux dans « Fabriquer un produit précis »",
-    "earnsNowLeftOut_many": "« Rapporte maintenant » exclut {{names}} : aucune extraction mesurée à évaluer.",
-    "stepExtract_many": "{{count}} extracteurs sur {{p0}}, {{basics}}× Installation industrielle basique sur {{p1}}",
     "flowPerDay": "Unités/jour",
     "flowTier": "Niveau",
     "percentInvalid": "Saisissez de 0 à 100.",
@@ -12832,10 +12708,6 @@
     },
     "legFromCsv": "De",
     "legToCsv": "À",
-    "haulDistancesUnknown_many": "{{count}} étapes n'ont pas d'itinéraire ; l'effort n'est donc pas comparé.",
-    "flowBlockedGroup_many": "Objectifs bloqués — nécessitent {{needs}} ({{count}} lignes)",
-    "flowBlockedGroupPlain_many": "Objectifs bloqués ({{count}} lignes)",
-    "stepRemove_many": "retirer {{count}} extracteurs sur {{p0}}",
     "numberInvalid": "Saisissez un nombre, comme 200 ou 12,5.",
     "page": {
       "aDay": "/jour",
@@ -13068,7 +12940,8 @@
         "raws": "D'où vient chaque matière première",
         "needsType": "nécessite {{types}}",
         "have": "Vous l'avez",
-        "onMap": "Voir sur la Carte"
+        "onMap": "Voir sur la Carte",
+        "noEstimate": "Pas d'estimation"
       },
       "goal": {
         "title": "Mes planètes peuvent-elles fabriquer ceci ?",
@@ -13103,7 +12976,7 @@
         "missing_many": "Il manque {{items}}.",
         "missing_other": "Il manque {{items}}.",
         "hasBoth": "Une planète {{types}} a les deux.",
-        "hasAll_one": "Les planètes {{types}} en ont.",
+        "hasAll_one": "Une planète {{types}} en a.",
         "hasAll_many": "Une planète {{types}} les a tous.",
         "hasAll_other": "Une planète {{types}} les a tous.",
         "rawNeeds": "{{item}} nécessite une planète {{types}}.",
@@ -13140,7 +13013,7 @@
         "bought": "Acheté à {{hub}}",
         "notMade": "Pas encore fabriqué",
         "extracted": "{{planets}}, extrait",
-        "supplyRun": "Voir la tournée"
+        "supplyRun": "Voir le ravitaillement"
       },
       "customs": {
         "title": "Planètes et douane",
@@ -13159,7 +13032,7 @@
         "onMixed": "Taux différents dans <place>{{system}}</place>",
         "assumedNote": "Supposé jusqu'à ce que vous le définissiez.",
         "load": "Charge la plus élevée",
-        "loadValue": "{{planet}} : énergie {{power}} %, CPU {{cpu}} %",
+        "loadValue": "{{planet}} : puissance {{power}} %, CPU {{cpu}} %",
         "leftOut": "Exclues",
         "change": "Changer les planètes ou la douane",
         "system": "Douane pour tout <place>{{system}}</place>",
@@ -13212,42 +13085,15 @@
       "unread": "Non comptés (non chargés ou sans accès) : {{names}}",
       "volumeIncomplete": "{{volume}} + inconnu",
       "volumeUnknown": "Volume inconnu",
-      "colonies_many": "{{count}} colonies",
       "copied": "Copié",
       "copyFailed": "Échec de la copie"
     },
-    "status": {},
     "statusFilter": {
       "count_one": "{{count}} colonie",
       "count_many": "{{count}} colonies",
       "count_other": "{{count}} colonies"
     },
     "noExtractors": "Aucun extracteur",
-    "haulWord": {},
-    "today": {},
-    "chip": {},
-    "login": {
-      "kind": {},
-      "restartEvery_many": "redémarrage tous les {{count}} jours"
-    },
-    "cantSee": {},
-    "action": {
-      "fixFactories_many": "Corriger {{count}} usines",
-      "fixFactoriesGain_many": "Corriger {{count}} usines : +{{gain}}{{perDay}}",
-      "addExtractors_many": "Ajouter {{count}} extracteurs",
-      "addExtractorsGain_many": "Ajouter {{count}} extracteurs : +{{gain}}{{perDay}}",
-      "addFactories_many": "Ajouter {{count}} usines",
-      "addFactoriesGain_many": "Ajouter {{count}} usines : +{{gain}}{{perDay}}"
-    },
-    "tag": {
-      "idle_many": "{{count}} usines inactives",
-      "idleExpected_many": "Usines inactives attendues ({{count}})",
-      "roomExtractors_many": "De la place pour {{count}} extracteurs de plus",
-      "roomExtractorsGain_many": "De la place pour {{count}} extracteurs de plus · +<isk/>{{perDay}}",
-      "roomFactories_many": "De la place pour {{count}} usines de plus"
-    },
-    "help": {},
-    "menu": {},
     "template": {
       "copy": "Copier le modèle",
       "download": "Télécharger le modèle",
@@ -13256,20 +13102,8 @@
       "copied": "Modèle copié",
       "copyFailed": "Impossible de copier le modèle"
     },
-    "fix": {
-      "restartStopped_many": "Redémarrez {{product}} : {{count}} extracteurs se sont arrêtés.",
-      "restartDecayed_many": "Redémarrez les {{count}} extracteurs de {{product}} : ils ont ralenti au-delà du point où un redémarrage rapporte.",
-      "idle_many": "{{count}} usines n'ont aucun intrant. Retirez-les.",
-      "idleWithHeads_many": "{{count}} usines n'ont aucun intrant. Retirez-les et ajoutez {{heads}} têtes d'extracteur pour alimenter les autres.",
-      "roomExtractors_many": "{{count}} extracteurs de plus.",
-      "roomFactories_many": "{{count}} usines de plus fabriquant {{product}}."
-    },
-    "fixVerb": {},
     "expanded": {
-      "heads_many": "{{count}} têtes",
       "broughtInM3": "{{m3}} m³",
-      "broughtInCaption_many": "pour faire tourner les {{count}} usines",
-      "idle_many": "{{count}} usines inactives : aucun intrant.",
       "markExpected": "Marquer comme attendu",
       "unmarkExpected": "Démarquer",
       "commandCenter": "Centre de commandement",
@@ -13283,11 +13117,6 @@
     "unknownHint": "Reconnectez-vous ci-dessus pour les voir. Plan et Carte fonctionnent quand même sans elles.",
     "emptyTitle": "Aucune colonie pour l'instant",
     "emptyAction": "Trouver la meilleure chose à construire",
-    "blurb": {
-      "restart": {},
-      "storage": {},
-      "health": {}
-    },
     "forecast": {
       "quietUntilStop": "Rien ne se remplit ni ne s'épuise avant l'arrêt des extracteurs ({{left}}).",
       "quietStopped": "Rien ne s'est rempli ni épuisé avant l'arrêt des extracteurs.",
@@ -13484,8 +13313,8 @@
         "stopped": "{{what}}, à l'arrêt",
         "someStopped": "{{what}}, {{stopped}} sur {{total}} à l'arrêt",
         "making": "{{count}} pour {{product}}",
-        "load": "Niveau {{level}} · CPU {{cpu}} %, énergie {{power}} %",
-        "loadUnknown": "Niveau {{level}} · CPU et énergie pas encore lisibles"
+        "load": "Niveau {{level}} · CPU {{cpu}} %, puissance {{power}} %",
+        "loadUnknown": "Niveau {{level}} · CPU et puissance pas encore lisibles"
       },
       "opened": "D'après votre dernière ouverture en jeu, il y a {{age}}. Valable si rien n'a été déplacé depuis.",
       "loadedAgo": "Ses bâtiments ont été chargés ici il y a {{age}} : les changements plus récents manquent.",
@@ -13502,7 +13331,7 @@
         "days_one": "Pour {{count}} jour",
         "days_many": "Pour {{count}} jours",
         "days_other": "Pour {{count}} jours",
-        "copyLabel": "Copier le Multibuy, pour les acheter à la place",
+        "copyLabel": "Copier en Multibuy, pour les acheter à la place",
         "toHost": "Vers {{host}}",
         "lasts": "Intrants pour {{span}}",
         "ranOut": "Intrants épuisés depuis {{span}}",
@@ -13522,9 +13351,6 @@
     "roomForItem": "{{count}}x {{pin}}",
     "chain": {
       "typeCount": "{{count}}× {{type}}",
-      "tileLabel_many": "estimation multi-planètes sur {{count}} planètes, nécessite du transport",
-      "figure_many": "Estimation multi-planètes, nécessite du transport : environ {{isk}} ISK par jour sur {{count}} planètes",
-      "perDayAcross_many": "ISK/jour sur {{count}} planètes",
       "assumesPlanets_one": "Suppose {{count}} nouvelle planète ({{types}}), avec les usines sur la planète {{host}}.",
       "assumesPlanets_many": "Suppose {{count}} nouvelles planètes ({{types}}), avec les usines sur la planète {{host}}.",
       "assumesPlanets_other": "Suppose {{count}} nouvelles planètes ({{types}}), avec les usines sur la planète {{host}}.",
@@ -13535,9 +13361,7 @@
       "assumesSale": "Vendu sur votre marché de vente après douane et taxe de vente ; rien n'est acheté.",
       "assumesHaul_one": "Transport d'environ {{m3}} m³ par semaine : {{perHaul}} m³ par trajet avec votre transport quotidien. Les sauts entre les planètes ne sont pas comptés.",
       "assumesHaul_many": "Transport d'environ {{m3}} m³ par semaine : {{perHaul}} m³ par trajet avec votre transport tous les {{count}} jours. Les sauts entre les planètes ne sont pas comptés.",
-      "assumesHaul_other": "Transport d'environ {{m3}} m³ par semaine : {{perHaul}} m³ par trajet avec votre transport tous les {{count}} jours. Les sauts entre les planètes ne sont pas comptés.",
-      "whatIfFigure_many": "Avec une planète {{aType}} ajoutée, une chaîne plus grande sur vos planètes (estimation multi-planètes, nécessite du transport) : environ {{isk}} ISK par jour sur {{count}} planètes",
-      "whatIfFigureMany_many": "Avec des planètes {{types}} ajoutées, une chaîne plus grande sur vos planètes (estimation multi-planètes, nécessite du transport) : environ {{isk}} ISK par jour sur {{count}} planètes"
+      "assumesHaul_other": "Transport d'environ {{m3}} m³ par semaine : {{perHaul}} m³ par trajet avec votre transport tous les {{count}} jours. Les sauts entre les planètes ne sont pas comptés."
     },
     "pinKind": {
       "extractorControlUnit": "Unité de contrôle d'extracteur",
@@ -13550,8 +13374,6 @@
     "cadenceDays_one": "{{count}} jour",
     "cadenceDays_many": "{{count}} jours",
     "cadenceDays_other": "{{count}} jours",
-    "customsRateSource": {},
-    "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
       "rate": "Les montants en ISK sont des estimations aux prix de <hub>{{hub}}</hub>, après {{percent}} % de douane.",

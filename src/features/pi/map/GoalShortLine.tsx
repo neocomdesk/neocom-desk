@@ -1,14 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui';
-import type { FactoryOffer } from '../plannedFactory';
-import { planetList, units, type MapNames } from './mapPageText';
-import type { GoalShortfall } from './mapPageView';
+import { type PiNames, planetList, units } from '../piText';
+import type { GoalOffer, GoalShortfall } from './mapPageView';
 
-export interface OfferChoice {
-  offer: FactoryOffer;
-  planned: boolean;
-  second: boolean;
-  units: number;
+export interface OfferChoice extends GoalOffer {
   onToggle: () => void;
 }
 
@@ -21,7 +16,7 @@ export function GoalShortLine({
   shortfall: GoalShortfall | null;
   choices: readonly OfferChoice[];
   partial: boolean;
-  names: MapNames;
+  names: PiNames;
 }) {
   const { t } = useTranslation();
   const short = shortfall
@@ -36,11 +31,11 @@ export function GoalShortLine({
       : reason?.kind === 'no-room'
         ? t('piMap.page.noRoom', { planet: names.planet(reason.planetId) })
         : null;
-  const offerText = ({ offer, second, units: added }: OfferChoice) => {
+  const offerText = ({ offer, second }: OfferChoice) => {
     const values = {
       name: names.type(offer.productTypeId),
       planet: names.planet(offer.planetId),
-      units: units(added),
+      units: units(offer.unitsPerDay),
     };
     return second
       ? t('piMap.page.offerSecond', values)

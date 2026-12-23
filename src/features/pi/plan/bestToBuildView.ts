@@ -55,7 +55,6 @@ export interface AddPlanetRow {
 export interface AddPlanetView {
   slots: { used: number; allowed: number; free: number; assumed: boolean };
   givesUp: { planetId: number; name: string | null; perDay: number } | null;
-  someUnmeasured: boolean;
   rows: AddPlanetRow[];
 }
 
@@ -205,7 +204,6 @@ export function addPlanetView(
   return {
     slots: { used, allowed, free, assumed },
     givesUp,
-    someUnmeasured: measured.length < colonies.length,
     rows,
   };
 }

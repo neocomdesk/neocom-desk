@@ -3,6 +3,8 @@ import {
   parsePiProduct,
   piColonyHref,
   piColoniesPlanetHref,
+  piColoniesHref,
+  piPlanColonyHref,
   piPlanHref,
   piPlanProductHref,
   hrefWithout,
@@ -28,6 +30,21 @@ describe('piPlanHref', () => {
     expect(piPlanHref(9848, '/planetary-industry/plan', '?goals=9832%3A200&off=4')).toBe(
       '/planetary-industry/plan?goals=9832%3A200&off=4&type=9848'
     );
+  });
+});
+
+describe('links between Plan and Colonies', () => {
+  it('keep the goals and unticked colonies', () => {
+    const search = '?goals=9832%3A200&off=4&q=x&product=3';
+    expect(piColoniesHref(search)).toBe('/planetary-industry/colonies?goals=9832%3A200&off=4');
+    expect(piPlanColonyHref('Hek VIII', 1, search)).toBe(
+      '/planetary-industry/plan?goals=9832%3A200&off=4#plan-hek-viii'
+    );
+  });
+
+  it('carry no query when there is none to keep', () => {
+    expect(piColoniesHref('')).toBe('/planetary-industry/colonies');
+    expect(piPlanColonyHref(null, 7, '')).toBe('/planetary-industry/plan#plan-planet-7');
   });
 });
 

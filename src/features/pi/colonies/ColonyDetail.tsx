@@ -2,11 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { Button, RowMoreActions, buttonClassName } from '@/components/ui';
 import { Facts } from '../page/parts';
-import { piProductHref } from '../piPlanLink';
+import { piPlanColonyHref, piProductHref } from '../piPlanLink';
 import { ColonyForecast } from './ColonyForecast';
 import { ColonySteps } from './ColonySteps';
 import type { ColonyRowModel, ColonyStep } from './coloniesView';
-import { planColonyHref } from './coloniesText';
 import {
   ageLines,
   commandCenterFact,
@@ -78,7 +77,7 @@ export function ColonyDetail({
         {row.own ? (
           <>
             <Link
-              to={planColonyHref(names.planet(row.planetId), row.planetId)}
+              to={piPlanColonyHref(names.planet(row.planetId), row.planetId, search)}
               className={buttonClassName({ size: 'sm' })}
             >
               {t('piColonies.page.whatElse')}
