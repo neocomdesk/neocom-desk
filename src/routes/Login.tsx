@@ -162,7 +162,7 @@ function LanguageLinks() {
               lang={code}
               aria-current={i18n.language === code ? 'true' : undefined}
               onClick={() => saveLanguage(code)}
-              className={cx(FOOTER_LINK, 'aria-[current]:text-text aria-[current]:underline')}
+              className={cx(FOOTER_LINK, 'aria-[current]:text-text aria-[current]:font-semibold')}
             >
               {native}
             </a>
