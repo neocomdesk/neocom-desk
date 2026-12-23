@@ -46,10 +46,33 @@ export function stackRows(series: CharacterSeries, shown: readonly LayerId[]): S
   });
 }
 
+export function recentRows<R extends { x: number }>(rows: readonly R[], days: number): R[] {
+  const newest = rows[rows.length - 1]?.x;
+  if (newest === undefined) return [];
+  const from = newest - (days - 1) * DAY_MS;
+  return rows.filter((row) => row.x >= from);
+}
+
+export function largestIds(
+  ids: readonly number[],
+  worth: ReadonlyMap<number, number>,
+  max: number
+): number[] {
+  if (ids.length <= max) return [...ids];
+  const worthOf = (id: number) => worth.get(id) ?? Number.NEGATIVE_INFINITY;
+  const ranked = [...ids].sort((a, b) => {
+    const left = worthOf(a);
+    const right = worthOf(b);
+    return left === right ? 0 : right - left;
+  });
+  const largest = new Set(ranked.slice(0, max));
+  return ids.filter((id) => largest.has(id));
+}
+
 export function lastDays<R extends { day: string; x: number }>(
   rows: readonly R[],
   days: number,
-  guess: (first: R) => R = (first) => first
+  guess: (first: R) => R
 ): R[] {
   const first = rows[0];
   const newest = rows[rows.length - 1]?.x;
@@ -59,7 +82,7 @@ export function lastDays<R extends { day: string; x: number }>(
   for (let x = from; x < first.x; x += DAY_MS) {
     padding.push({ ...guess(first), day: utcDay(x), x });
   }
-  return [...padding, ...rows.filter((row) => row.x >= from)];
+  return [...padding, ...recentRows(rows, days)];
 }
 
 export type LineRow = { day: string; x: number } & Record<string, number | string | null>;

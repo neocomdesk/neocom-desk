@@ -29,6 +29,11 @@ interface IskFlowChartBarsProps {
   onSelectDay: (day: string) => void;
 }
 
+function periodLabel({ day, to }: JournalDayFlow): string {
+  const from = formatDateWithYear(day);
+  return to && to !== day ? `${from} – ${formatDateWithYear(to)}` : from;
+}
+
 interface BarPoint extends JournalDayFlow {
   below: number;
 }
@@ -45,7 +50,7 @@ function FlowTooltip({ active, payload }: TooltipContentProps) {
   if (!point) return null;
   return (
     <ChartTooltipShell>
-      <p className="font-semibold text-text">{formatDateWithYear(point.day)}</p>
+      <p className="font-semibold text-text">{periodLabel(point)}</p>
       <p>
         {t('wallet.journalBreakdownIn')}: {formatIsk(point.in)}
       </p>
@@ -67,9 +72,14 @@ export default function IskFlowChartBars({
 }: IskFlowChartBarsProps) {
   const { t } = useTranslation();
   const data = useMemo<BarPoint[]>(() => days.map((d) => ({ ...d, below: -d.out })), [days]);
+  const weekly = days.some((d) => d.to !== undefined);
   const columns = useMemo<DataTableColumn<JournalDayFlow>[]>(
     () => [
-      { id: 'day', header: t('wallet.journalFlowDay'), render: (d) => formatDateWithYear(d.day) },
+      {
+        id: 'day',
+        header: t(weekly ? 'wallet.cashFlow.week' : 'wallet.journalFlowDay'),
+        render: periodLabel,
+      },
       { id: 'in', header: t('wallet.journalBreakdownIn'), render: (d) => formatIsk(d.in) },
       { id: 'out', header: t('wallet.journalBreakdownOut'), render: (d) => formatIsk(d.out) },
       {
@@ -79,7 +89,7 @@ export default function IskFlowChartBars({
         render: (d) => signedIsk(d.net, 0),
       },
     ],
-    [t]
+    [t, weekly]
   );
   const tableDays = useMemo(() => {
     const first = days.findIndex((d) => d.in > 0 || d.out > 0);
@@ -146,7 +156,7 @@ export default function IskFlowChartBars({
           columns={columns}
           rows={tableDays}
           rowKey={(d) => d.day}
-          label={t('wallet.journalFlowChartLabel')}
+          label={t(weekly ? 'wallet.cashFlow.weeklyChartLabel' : 'wallet.journalFlowChartLabel')}
         />
       </div>
     </div>
