@@ -18,6 +18,7 @@ import { buildPwaShortcuts, type PwaShortcutStrings } from './src/app/pwaShortcu
 import { deferEntryHtml, importMapProblem } from './src/app/deferredEntry.ts';
 import { lazySdeGlobIgnores } from './src/sde/lazySdeFiles.ts';
 import { publicPageHtml, type PublicPage } from './src/app/publicPageHtml.ts';
+import { sitemapXml } from './workers/link-preview/searchPages.mjs';
 import {
   bootClosure,
   chunkImportMapping,
@@ -174,6 +175,7 @@ function spaFallbackHtml() {
     apply: 'build' as const,
     closeBundle() {
       copyFileSync('dist/index.html', 'dist/404.html');
+      writeFileSync('dist/sitemap.xml', sitemapXml());
       const html = readFileSync('dist/index.html', 'utf-8');
       for (const page of PUBLIC_PAGES) {
         mkdirSync(dirname(`dist/${page.path}`), { recursive: true });
