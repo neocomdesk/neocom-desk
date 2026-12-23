@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import { cancelDialog } from '@/lib/cancelDialog';
 import { cx } from '@/lib/cx';
 import { useFadeOnChange } from '@/lib/useFadeOnChange';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -37,6 +38,16 @@ const SIDE_CLASS = {
 function escapeBelongsToField(target: EventTarget | null): boolean {
   return (
     target instanceof Element && target.closest('[role=combobox][aria-expanded=true]') !== null
+  );
+}
+
+function passEscapeTo(dialog: HTMLDialogElement, escape: KeyboardEvent) {
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event === escape) cancelDialog(dialog);
+    },
+    { once: true }
   );
 }
 
@@ -82,10 +93,14 @@ export function SlideOver({
         <DialogPrimitive.Content
           onInteractOutside={(event) => event.preventDefault()}
           onEscapeKeyDown={(event) => {
-            const top = [...document.querySelectorAll('dialog[open]')].at(-1);
-            if ((top && !top.contains(container)) || escapeBelongsToField(event.target)) {
+            if (escapeBelongsToField(event.target)) {
               event.preventDefault();
+              return;
             }
+            const top = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1);
+            if (!top || top.contains(container)) return;
+            event.preventDefault();
+            passEscapeTo(top, event);
           }}
           aria-describedby={undefined}
           data-slide-over={side}

@@ -108,6 +108,58 @@ describe('SlideOver', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('hands an Escape to a Modal over it, and closes on the next one', async () => {
+    const closePanel = vi.fn();
+    function Stack() {
+      const [placeOpen, setPlaceOpen] = useState(true);
+      return (
+        <>
+          <SlideOver open onClose={closePanel} title="Add a planet">
+            <button type="button">In the panel</button>
+          </SlideOver>
+          <Modal open={placeOpen} onClose={() => setPlaceOpen(false)} title="Place">
+            <button type="button">Inside</button>
+          </Modal>
+        </>
+      );
+    }
+    render(<Stack />);
+    const inPanel = await screen.findByText('In the panel');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
+    await waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
+    expect(closePanel).not.toHaveBeenCalled();
+    fireEvent.keyDown(inPanel, { key: 'Escape' });
+    expect(closePanel).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an Escape a field in that Modal used to the field', async () => {
+    const closeModal = vi.fn();
+    render(
+      <>
+        <SlideOver open onClose={() => {}} title="Add a planet">
+          <p>Panel body</p>
+        </SlideOver>
+        <Modal open onClose={closeModal} title="Targets">
+          <input
+            aria-label="Target"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') event.stopPropagation();
+            }}
+          />
+          <input role="combobox" aria-label="Item" aria-expanded />
+          <button type="button">Inside</button>
+        </Modal>
+      </>
+    );
+    expect(await screen.findByText('Panel body')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Target' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Item' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'a' });
+    expect(closeModal).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
+    expect(closeModal).toHaveBeenCalledTimes(1);
+  });
+
   it('opened inside a Modal, renders in it and takes the first Escape', async () => {
     const closePanel = vi.fn();
     const closeModal = vi.fn();
