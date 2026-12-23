@@ -24,6 +24,7 @@ import {
   type RingRack,
   type RingSlot,
   type SlotLayout,
+  RACK_MENU_SIDE,
 } from '@/engine/fittings/ringLayout';
 import { cargoGroups } from '@/engine/fittings/fittingEdit';
 import type { HardpointKindOf } from '@/engine/fittings/hardpoints';
@@ -348,7 +349,7 @@ export function FittingRing({
           })}
           {!compact &&
             itemActions !== null &&
-            (['high', 'medium', 'low'] as const).map((rack) => {
+            (Object.keys(RACK_MENU_SIDE) as (keyof typeof RACK_MENU_SIDE)[]).map((rack) => {
               const first = angles[rack][0];
               if (first === undefined) return null;
               const inRack = slots.filter((slot) => slot.rack === rack);
@@ -365,14 +366,14 @@ export function FittingRing({
                   rack={rack}
                   modules={at}
                   anyCharged={inRack.some((slot) => slot.module?.chargeTypeId !== undefined)}
-                  side={rack === 'high' ? 'bottom' : rack === 'medium' ? 'left' : 'top'}
+                  rackFull={free === undefined}
                   style={{
                     left: pct(centre + p.x - size / 2),
                     top: pct(centre + p.y - size / 2),
                     width: pct(size),
                     height: pct(size),
                   }}
-                  onBrowse={() => itemActions.browseFor(rack, free?.index ?? 0)}
+                  onBrowse={() => free && itemActions.browseFor(rack, free.index)}
                 />
               );
             })}

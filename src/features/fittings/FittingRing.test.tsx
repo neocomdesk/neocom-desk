@@ -814,6 +814,19 @@ describe('FittingRing rack radial menu and slot look', () => {
     expect(actions.removeGroup).toHaveBeenCalledWith([{ slot: 'low', slotIndex: 0 }]);
   });
 
+  it('moves between enabled wedges with the arrow keys and skips disabled ones', async () => {
+    const { container } = renderWithActions(fakeItemActions());
+    fireEvent.click(container.querySelector('[data-rack-menu="low"]')!);
+    const online = await screen.findByRole('menuitem', { name: 'Online all' });
+    online.focus();
+    fireEvent.keyDown(online, { key: 'ArrowRight' });
+    expect(screen.getByRole('menuitem', { name: 'Overload all' })).toHaveFocus();
+    const offline = screen.getByRole('menuitem', { name: 'Offline all' });
+    offline.focus();
+    fireEvent.keyDown(offline, { key: 'ArrowRight' });
+    expect(screen.getByRole('menuitem', { name: 'Browse modules' })).toHaveFocus();
+  });
+
   it('tints an active module green and leaves an online one untinted', () => {
     const { container } = render(<FittingRing fitting={fitting} stats={ringStats} />);
     expect(container.querySelector('[data-state-tint="active"]')).not.toBeNull();

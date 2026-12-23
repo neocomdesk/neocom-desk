@@ -166,19 +166,6 @@ export function ringPoint(angle: number, radius: number): { x: number; y: number
   return { x: radius * Math.sin(rad), y: -radius * Math.cos(rad) };
 }
 
-export function gaugeArc(
-  from: number,
-  to: number,
-  fraction: number
-): { filled: [number, number] | null; empty: [number, number] | null } {
-  const share = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
-  const split = from + (to - from) * share;
-  return {
-    filled: share > 0 ? [from, split] : null,
-    empty: share < 1 ? [split, to] : null,
-  };
-}
-
 function coordinate(value: number): string {
   return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1);
 }
@@ -207,3 +194,5 @@ export function sectorPath(
   const hi = angle + width / 2;
   return `M${at(lo, outer)}A${outer} ${outer} 0 0 1 ${at(hi, outer)}L${at(hi, inner)}A${inner} ${inner} 0 0 0 ${at(lo, inner)}Z`;
 }
+
+export const RACK_MENU_SIDE = { high: 'bottom', medium: 'left', low: 'top' } as const;

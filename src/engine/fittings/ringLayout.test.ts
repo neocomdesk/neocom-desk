@@ -10,7 +10,6 @@ import {
   RING_VIEW,
   arcPath,
   buildRingSlots,
-  gaugeArc,
   hardpointGlyphAngle,
   hardpointPipAngles,
   ringGhostIndices,
@@ -259,19 +258,6 @@ describe('ringRackButtonAngle', () => {
       const first = ringSlotAngle(racks[i], 0);
       expect(ringRackButtonAngle(first)).toBeCloseTo((before + first) / 2, 5);
     }
-  });
-});
-
-describe('gaugeArc', () => {
-  it('splits the arc at the share used, from its first end', () => {
-    expect(gaugeArc(100, 140, 0.25)).toEqual({ filled: [100, 110], empty: [110, 140] });
-    expect(gaugeArc(172, 100, 0.5)).toEqual({ filled: [172, 136], empty: [136, 100] });
-  });
-
-  it('fills it all when over budget, and none for an unknown or zero share', () => {
-    expect(gaugeArc(0, 40, 1.4)).toEqual({ filled: [0, 40], empty: null });
-    expect(gaugeArc(0, 40, Number.NaN)).toEqual({ filled: null, empty: [0, 40] });
-    expect(gaugeArc(0, 40, 0)).toEqual({ filled: null, empty: [0, 40] });
   });
 });
 

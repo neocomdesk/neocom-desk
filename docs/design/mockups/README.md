@@ -41,5 +41,6 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 | [get-the-minerals](get-the-minerals/README.md) | Owner request (no issue) | Built: Get the minerals dialog (own ore, then buy the rest); screenshots in `implemented/` |
 | [materials-layouts](materials-layouts/README.md) | Owner request (no issue) | Built: Sections, Tree and Run order views of the Build Plan Materials panel, with a Custom Build Strategy marker for hand picks; screenshots in `implemented/` |
 | appraisal-line-numbers | #7690 | Built: line-number column inside the Appraisal paste box and the other paste boxes that report by line; screenshots in `implemented/` |
+| [fitting-ring-in-game](fitting-ring-in-game/README.md) | Owner request (no issue) | Built: slots as the game draws them (glyphs, states, blank positions), rack radial menus, tick-scale gauges with a pulse when over, see-through band; screenshots in `implemented/` |
 
 First draft mockup; sample data. The ticket's Agent Brief text wins over the picture where they differ.

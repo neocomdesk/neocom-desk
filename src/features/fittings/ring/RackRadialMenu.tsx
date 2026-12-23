@@ -4,63 +4,71 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover
 import { Tooltip } from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
-import { sectorPath } from '@/engine/fittings/ringLayout';
+import { RACK_MENU_SIDE, ringPoint, sectorPath } from '@/engine/fittings/ringLayout';
 import type { ModuleAt } from '@/engine/fittings/fittingEdit';
-import type { FittingSlotKind } from '@/engine/fittings/types';
 import { useFittingItemActions } from '../fittingItemActions';
 
 const SIZE = 220;
 const MID = SIZE / 2;
-const ACTION_ANGLES = [-60, 0, 60, 120, 180, 240] as const;
+const WEDGE_INNER_RADIUS = 38;
+const WEDGE_OUTER_RADIUS = 96;
+const WEDGE_WIDTH_DEG = 56;
 const ICON_RADIUS = 66;
 
 type ActionKey = 'unfit' | 'online' | 'overload' | 'offline' | 'unload' | 'browse';
 
-const ACTION_ORDER: readonly ActionKey[] = [
-  'unfit',
-  'online',
-  'overload',
-  'offline',
-  'unload',
-  'browse',
+const ACTIONS: readonly { key: ActionKey; angle: number; icon: ReactNode }[] = [
+  { key: 'unfit', angle: -60, icon: <path d="M-7 0H5M1 -5L6 0L1 5M-8 -7V7" /> },
+  {
+    key: 'online',
+    angle: 0,
+    icon: (
+      <>
+        <circle r="8" />
+        <path d="M-4 0L-1 3L4 -3" />
+      </>
+    ),
+  },
+  {
+    key: 'overload',
+    angle: 60,
+    icon: <path d="M-7 -4Q-3 -8 0 -4T7 -4M-7 1Q-3 -3 0 1T7 1M-7 6Q-3 2 0 6T7 6" />,
+  },
+  {
+    key: 'offline',
+    angle: 120,
+    icon: (
+      <>
+        <circle r="8" />
+        <circle r="2.5" />
+      </>
+    ),
+  },
+  { key: 'unload', angle: 180, icon: <path d="M7 0H-5M-1 -5L-6 0L-1 5M8 -7V7M-9 -7V-3" /> },
+  {
+    key: 'browse',
+    angle: 240,
+    icon: (
+      <>
+        <circle r="6" cx="-1" cy="-1" />
+        <path d="M3.5 3.5L8 8" />
+      </>
+    ),
+  },
 ];
-
-const ICONS: Record<ActionKey, ReactNode> = {
-  unfit: <path d="M-7 0H5M1 -5L6 0L1 5M-8 -7V7" />,
-  online: (
-    <>
-      <circle r="8" />
-      <path d="M-4 0L-1 3L4 -3" />
-    </>
-  ),
-  overload: <path d="M-7 -4Q-3 -8 0 -4T7 -4M-7 1Q-3 -3 0 1T7 1M-7 6Q-3 2 0 6T7 6" />,
-  offline: (
-    <>
-      <circle r="8" />
-      <circle r="2.5" />
-    </>
-  ),
-  unload: <path d="M7 0H-5M-1 -5L-6 0L-1 5M8 -7V7M-9 -7V-3" />,
-  browse: (
-    <>
-      <circle r="6" cx="-1" cy="-1" />
-      <path d="M3.5 3.5L8 8" />
-    </>
-  ),
-};
 
 export function RackRadialMenu({
   rack,
   modules,
   anyCharged,
-  side,
+  rackFull,
   style,
   onBrowse,
 }: {
-  rack: FittingSlotKind;
+  rack: keyof typeof RACK_MENU_SIDE;
   modules: readonly ModuleAt[];
   anyCharged: boolean;
-  side: 'top' | 'bottom' | 'left' | 'right';
+  rackFull: boolean;
   style: React.CSSProperties;
   onBrowse: () => void;
 }) {
@@ -77,7 +85,7 @@ export function RackRadialMenu({
     overload: modules.length === 0,
     offline: modules.length === 0,
     unload: !anyCharged,
-    browse: false,
+    browse: rackFull,
   };
   const run: Record<ActionKey, () => void> = {
     unfit: () => actions.removeGroup(modules),
@@ -128,7 +136,7 @@ export function RackRadialMenu({
       </Tooltip>
       <PopoverContent
         aria-label={t('fittings.ring.rackMenu.label', { rack: rackLabel })}
-        side={side}
+        side={RACK_MENU_SIDE[rack]}
         sideOffset={-6}
         className="w-auto overflow-visible border-0 bg-transparent p-0 shadow-none"
       >
@@ -139,13 +147,9 @@ export function RackRadialMenu({
           role="menu"
           aria-label={t('fittings.ring.rackMenu.label', { rack: rackLabel })}
         >
-          {ACTION_ORDER.map((key, index) => {
-            const angle = ACTION_ANGLES[index];
+          {ACTIONS.map(({ key, angle, icon }) => {
             const on = hot === key;
-            const icon = {
-              x: MID + ICON_RADIUS * Math.sin((angle * Math.PI) / 180),
-              y: MID - ICON_RADIUS * Math.cos((angle * Math.PI) / 180),
-            };
+            const at = ringPoint(angle, ICON_RADIUS);
             return (
               <g
                 key={key}
@@ -166,23 +170,46 @@ export function RackRadialMenu({
                   if (event.key === 'Enter' || event.key === ' ') {
                     event.preventDefault();
                     choose(key);
+                    return;
                   }
+                  const step =
+                    event.key === 'ArrowRight' || event.key === 'ArrowDown'
+                      ? 1
+                      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+                        ? -1
+                        : 0;
+                  if (step === 0) return;
+                  event.preventDefault();
+                  const items = Array.from(
+                    event.currentTarget.ownerSVGElement?.querySelectorAll<SVGGElement>(
+                      '[role="menuitem"]:not([aria-disabled])'
+                    ) ?? []
+                  );
+                  const next = items.indexOf(event.currentTarget) + step;
+                  items[(next + items.length) % items.length]?.focus();
                 }}
               >
                 <path
-                  d={sectorPath(MID, MID, angle, 38, 96, 56)}
+                  d={sectorPath(
+                    MID,
+                    MID,
+                    angle,
+                    WEDGE_INNER_RADIUS,
+                    WEDGE_OUTER_RADIUS,
+                    WEDGE_WIDTH_DEG
+                  )}
                   className={on ? 'fill-accent stroke-accent-dim' : 'fill-accent-dim/70 stroke-bg'}
                   strokeWidth="2"
                 />
                 <g
-                  transform={`translate(${icon.x} ${icon.y})`}
+                  transform={`translate(${MID + at.x} ${MID + at.y})`}
                   fill="none"
                   strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   className={on ? 'stroke-bg' : 'stroke-text'}
                 >
-                  {ICONS[key]}
+                  {icon}
                 </g>
               </g>
             );

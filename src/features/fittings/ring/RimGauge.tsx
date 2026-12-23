@@ -14,17 +14,17 @@ import { budgetValue } from './ringFormat';
 import { useOverBudgetFlash } from '../useOverBudgetFlash';
 import { fmt1 } from '../stats/fixedFormat';
 
-const GAUGE_STYLE: Readonly<Record<RingGauge, { width: number; tone: 'accent' | 'warn' | 'dim' }>> =
+const GAUGE_STYLE: Readonly<Record<RingGauge, { width: number; tone: 'accent' | 'red' | 'dim' }>> =
   {
     cpu: { width: 10, tone: 'accent' },
-    powergrid: { width: 10, tone: 'warn' },
+    powergrid: { width: 10, tone: 'red' },
     calibration: { width: 6, tone: 'dim' },
     droneBandwidth: { width: 6, tone: 'dim' },
   };
 
 const TONE_STROKE = {
   accent: 'stroke-accent',
-  warn: 'stroke-danger/70',
+  red: 'stroke-danger/70',
   dim: 'stroke-text-dim',
 } as const;
 
