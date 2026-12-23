@@ -5,7 +5,6 @@ import { ItemActionsProvider } from '@/features/market/ItemActionsProvider';
 import { JumpBasisProvider } from '@/features/route/jumpBasis';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { hrefWithout, MAP_ONLY_PARAMS } from '@/features/pi/piPlanLink';
-import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
 import { useVisitorMode } from '@/app/visitorMode';
 import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { ownerIdFor } from '@/lib/visitorOwner';
@@ -36,10 +35,13 @@ import { CustomsHost } from '@/features/pi/page/CustomsHost';
 import { PriceLine } from '@/features/pi/page/PriceLine';
 import { customsSummary } from '@/features/pi/page/customsSummary';
 import { ColoniesTab } from '@/features/pi/colonies/ColoniesTab';
-import { useShowAltColonies } from '@/features/pi/showAltColoniesPref';
+import { usePiScope } from '@/features/pi/usePiScope';
+import { CharacterFilterControl } from '@/features/character/CharacterFilterControl';
+import { useIsDesktop } from '@/lib/useIsDesktop';
+import { useIsPhone } from '@/lib/useIsPhone';
 import { useColoniesModel, type ColoniesModel } from '@/features/pi/colonies/useColoniesModel';
 import type { Snapshot } from '@/features/pi/colonies/coloniesSnapshot';
-import { loadPiSnapshot } from '@/features/pi/colonies/coloniesSnapshot';
+import { loadAllPiSnapshot, loadPiSnapshot } from '@/features/pi/colonies/coloniesSnapshot';
 import { PiMapTab } from '@/features/pi/map/PiMapTab';
 import { useAuthFailure } from '@/stores/authFailure';
 import { useRouteSnapshot } from '@/lib/useRouteSnapshot';
@@ -68,30 +70,43 @@ const PI_URL_PARAMS = {
   colony: positiveIntParam(),
 };
 
+function oldestFetch(own: Date, roster: Snapshot['roster'] | undefined): Date {
+  const others = (roster?.colonies ?? []).map((colony) => colony.oldestFetchedAt.getTime());
+  return new Date(Math.min(own.getTime(), ...others));
+}
+
 function ColoniesModelHost({
   characterId,
   data,
+  allCharacters,
   children,
 }: {
   characterId: number;
   data: Snapshot | null;
+  allCharacters: boolean;
   children: (model: ColoniesModel) => React.ReactNode;
 }) {
-  return <>{children(useColoniesModel(characterId, data))}</>;
+  return <>{children(useColoniesModel(characterId, data, allCharacters))}</>;
 }
 
 export function PlanetaryIndustry() {
   const { t } = useTranslation();
   useHydratedStore(useExpiringWindowHours);
-  const altPrefHydrated = useHydratedStore(useShowAltColonies);
-  const showAltColonies = useShowAltColonies((state) => state.value);
+  const {
+    allCharacters,
+    hydrated: scopeHydrated,
+    offered,
+    characterCount,
+    changeScope,
+  } = usePiScope();
+  const isPhone = useIsPhone();
+  const isDesktop = useIsDesktop();
   const [tab, setTab] = usePageTab(PI_TABS);
   const tabsId = useTabsId();
   const [explainerOpen, setExplainerOpen] = useState(false);
   const [{ type: seedTypeId, goals, off: disabledColonies, colony: linkedColonyId }, setPiParams] =
     useUrlParams(PI_URL_PARAMS);
   const visitor = useVisitorMode();
-  const characterCount = useCharacterCountOrLoading();
   const {
     data,
     error,
@@ -100,9 +115,9 @@ export function PlanetaryIndustry() {
     activeCharacterId: realCharacterId,
     refresh,
     refreshCount,
-  } = useRouteSnapshot(loadPiSnapshot, undefined, {
-    cacheKey: 'planetary-industry',
-    skip: visitor,
+  } = useRouteSnapshot(allCharacters ? loadAllPiSnapshot : loadPiSnapshot, undefined, {
+    cacheKey: allCharacters ? 'planetary-industry-all' : 'planetary-industry',
+    skip: visitor || !scopeHydrated,
   });
   const activeCharacterId = ownerIdFor(realCharacterId);
   const itemActions = usePageItemActions({
@@ -111,9 +126,12 @@ export function PlanetaryIndustry() {
   });
   const hasColonies =
     (data?.planetsResult?.data.length ?? 0) > 0 ||
-    (showAltColonies && (data?.roster.colonies.length ?? 0) > 0);
+    (allCharacters && (data?.roster.colonies.length ?? 0) > 0);
   const choosingDefaultTab = useDataDrivenDefaultTab(PI_TABS, {
-    ready: hydrated && altPrefHydrated && (visitor || data !== null || !loading),
+    ready:
+      hydrated &&
+      scopeHydrated &&
+      (visitor || !loading || (data !== null && (hasColonies || !allCharacters))),
     tab: hasColonies && !visitor ? 'colonies' : 'plan',
   });
 
@@ -181,6 +199,19 @@ export function PlanetaryIndustry() {
     );
   }
 
+  const roster = data?.roster;
+  const picker =
+    tab === 'colonies' && offered && !visitor ? (
+      <CharacterFilterControl
+        activeCharacterId={activeCharacterId}
+        value={allCharacters ? 'all' : 'current'}
+        onChange={changeScope}
+        characterCount={characterCount}
+        loading={allCharacters && !data?.rosterRefresh && !error}
+        missingNames={roster && [...roster.notLoaded, ...roster.skipped].map(({ name }) => name)}
+      />
+    ) : undefined;
+
   return (
     <JumpBasisProvider>
       <PiSnapshotProvider characterId={activeCharacterId} reloadKey={data?.loadedAt ?? 0}>
@@ -189,10 +220,16 @@ export function PlanetaryIndustry() {
             <div className="mx-auto max-w-page space-y-3">
               <PageHeader
                 title={t('pi.title')}
+                actionsOwnRow={picker !== undefined && isPhone}
+                scope={picker}
                 meta={
-                  planetsResult && (
+                  planetsResult &&
+                  (isDesktop || !picker) && (
                     <DataAgeBadge
-                      date={planetsResult.fetchedAt}
+                      date={oldestFetch(
+                        planetsResult.fetchedAt,
+                        allCharacters ? data?.roster : undefined
+                      )}
                       expiresAt={planetsResult.expiresAt}
                     />
                   )
@@ -233,7 +270,11 @@ export function PlanetaryIndustry() {
                 />
               )}
 
-              <ColoniesModelHost characterId={activeCharacterId} data={data}>
+              <ColoniesModelHost
+                characterId={activeCharacterId}
+                data={data}
+                allCharacters={allCharacters}
+              >
                 {(model) => {
                   const due = model.view.badgeCount;
                   const pricedColonies = visitor ? [] : model.advice?.colonies;
@@ -291,6 +332,7 @@ export function PlanetaryIndustry() {
                             characterId={activeCharacterId}
                             snapshot={data}
                             model={model}
+                            allCharacters={allCharacters}
                             loading={loading}
                             error={error}
                             linkedColonyId={linkedColonyId}

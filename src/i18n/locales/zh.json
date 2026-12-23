@@ -11214,6 +11214,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "无法刷新，正在显示已保存的数据：{{names}}。",
       "switchTo": "切换到 {{name}}",
       "noColonies": "没有殖民地：{{names}}。",
       "skipped": "已跳过，无行星权限：{{names}}。"
@@ -11764,9 +11765,6 @@
       "copyFailed": "复制失败"
     },
     "status": {},
-    "statusFilter": {
-      "count_other": "{{count}} 个殖民地"
-    },
     "noExtractors": "没有提取器",
     "haulWord": {},
     "today": {},
@@ -11833,16 +11831,13 @@
         "unmeasured": "目前看不到待办事项，但部分殖民地尚无详情"
       },
       "minutes": {
-        "all_other": "约 {{count}} 分钟",
-        "own_other": "你自己的约 {{count}} 分钟"
+        "all_other": "约 {{count}} 分钟"
       },
       "notCounted": {
-        "alts": "小号的殖民地",
         "line": "未计入：{{items}}",
         "colonies_other": "{{count}} 个无详情的殖民地",
         "steps_other": "{{count}} 个没有 ISK 估算的步骤"
       },
-      "showAlts": "显示小号的殖民地",
       "adviceFailed": "暂无快速改进和 ISK 数值。时间仍然准确。",
       "group": {
         "now": "立即处理",

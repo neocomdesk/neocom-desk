@@ -11214,6 +11214,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "새로고침하지 못해 저장된 데이터를 표시합니다: {{names}}",
       "switchTo": "{{name}}(으)로 전환",
       "noColonies": "식민지 없음: {{names}}.",
       "skipped": "행성 접근 권한이 없어 건너뜀: {{names}}."
@@ -11764,9 +11765,6 @@
       "copyFailed": "복사 실패"
     },
     "status": {},
-    "statusFilter": {
-      "count_other": "식민지 {{count}}곳"
-    },
     "noExtractors": "추출기 없음",
     "haulWord": {},
     "today": {},
@@ -11833,16 +11831,13 @@
         "unmeasured": "보이는 할 일은 없지만, 아직 세부 정보가 없는 식민지가 있어요"
       },
       "minutes": {
-        "all_other": "약 {{count}}분",
-        "own_other": "내 식민지는 약 {{count}}분"
+        "all_other": "약 {{count}}분"
       },
       "notCounted": {
-        "alts": "부캐의 식민지",
         "line": "제외: {{items}}",
         "colonies_other": "세부 정보 없는 식민지 {{count}}개",
         "steps_other": "ISK 추정이 없는 작업 {{count}}개"
       },
-      "showAlts": "부캐 식민지 보기",
       "adviceFailed": "지금은 빠른 개선과 ISK 수치를 볼 수 없어요. 시간은 맞아요.",
       "group": {
         "now": "지금 할 일",

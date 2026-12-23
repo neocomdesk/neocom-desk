@@ -9,11 +9,13 @@ export function AltNotes({
   notLoaded,
   noColonies,
   skipped,
+  notRefreshed,
   onSwitch,
 }: {
   notLoaded: readonly RosterCharacter[];
   noColonies: readonly RosterCharacter[];
   skipped: readonly RosterCharacter[];
+  notRefreshed: readonly RosterCharacter[];
   onSwitch: (characterId: number) => void;
 }) {
   const { t } = useTranslation();
@@ -30,6 +32,11 @@ export function AltNotes({
           </Button>
         </div>
       ))}
+      {notRefreshed.length > 0 && (
+        <p className="text-xs text-warning">
+          {t('pi.altColonies.notRefreshed', { names: namesOf(notRefreshed) })}
+        </p>
+      )}
       {noColonies.length > 0 && (
         <p className="text-xs text-text-dim">
           {t('pi.altColonies.noColonies', { names: namesOf(noColonies) })}

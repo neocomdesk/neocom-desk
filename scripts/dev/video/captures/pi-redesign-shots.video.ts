@@ -30,8 +30,10 @@ const more = async (page: Page, planet: string) => {
   await press(page, new RegExp(`More actions for ${planet}$`));
 };
 const showAlts = async (page: Page) => {
-  await press(page, /^Show alts' colonies/);
+  await press(page, /^This character$/);
+  await page.getByRole('menuitemradio', { name: /^All characters/ }).click();
   await page.getByText('Orsa Tellemar').first().waitFor();
+  await page.getByText(/^About \d+ minutes$/).waitFor();
 };
 
 const twoElectrolytesMakers = () => {
@@ -69,6 +71,12 @@ const SHOTS: Record<string, Shot> = {
       await more(page, 'Tanoo I');
       await page.getByRole('menuitem', { name: 'Set what is rich here' }).click();
     },
+  },
+  'colonies-scope-menu': {
+    path: 'colonies',
+    ready: /ISK\/day/,
+    alts: true,
+    act: (page) => press(page, /^This character$/),
   },
   'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAlts },
   'colonies-customs': { path: 'colonies', ready: /ISK\/day/, act: openCustoms },

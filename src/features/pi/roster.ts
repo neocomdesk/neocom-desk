@@ -2,7 +2,9 @@ import { db, type CharacterRecord } from '@/db';
 import { ESI_REGISTRY } from '@/esi/registry';
 import { readCachedRows } from '@/esi/cache';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
-import { KEYS, readCachedColonyDetails } from './data';
+import { fanOutAllCharacters } from '@/features/character/allCharactersFanOut';
+import { KEYS, loadAllColonyDetails, loadCharacterPlanets, readCachedColonyDetails } from './data';
+import { loadPilotPiSkills, UNKNOWN_PI_SKILLS, type PilotPiSkills } from './pilotPiSkills';
 
 const PLANETS_SCOPE = ESI_REGISTRY.getCharacterPlanets.scope;
 
@@ -40,6 +42,41 @@ const EMPTY_SNAPSHOT: PiRosterSnapshot = {
 
 function ref({ characterId, name }: CharacterRecord): RosterCharacter {
   return { characterId, name };
+}
+
+export type RosterSkills = ReadonlyMap<number, PilotPiSkills>;
+
+export interface RosterRefresh {
+  skills: RosterSkills;
+  notRefreshed: RosterCharacter[];
+}
+
+export async function refreshPiRoster(activeCharacterId: number): Promise<RosterRefresh> {
+  const others = (await db.characters.toArray()).filter(
+    (character) => character.characterId !== activeCharacterId
+  );
+  const { entries } = await fanOutAllCharacters({
+    scope: PLANETS_SCOPE,
+    characters: others,
+    load: async (character) => {
+      const { characterId } = character;
+      const list = await loadCharacterPlanets(characterId);
+      const planets = list.cached?.data ?? [];
+      const [skills] = await Promise.all([
+        loadPilotPiSkills(characterId, Date.now()).catch(() => UNKNOWN_PI_SKILLS),
+        loadAllColonyDetails(
+          characterId,
+          planets.map((planet) => planet.planet_id),
+          new Map(planets.map((planet) => [planet.planet_id, planet.last_update]))
+        ),
+      ]);
+      return { character, skills, failed: list.cached?.fromCache === true };
+    },
+  });
+  return {
+    skills: new Map(entries.map(({ character, skills }) => [character.characterId, skills])),
+    notRefreshed: entries.filter(({ failed }) => failed).map(({ character }) => character),
+  };
 }
 
 export async function loadPiRosterSnapshot(activeCharacterId: number): Promise<PiRosterSnapshot> {
