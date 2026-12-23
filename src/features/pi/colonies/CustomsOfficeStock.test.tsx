@@ -1,8 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import { loadCharacterAssets } from '@/features/assets/assets';
+import type { PiData } from '@/sde/types';
 import {
   parseCustomsOfficeLinks,
   saveCustomsOfficeLink,
@@ -16,6 +19,9 @@ vi.mock('@/features/character/typeNames', () => ({
   loadTypeVolumes: async () => new Map([[9848, 3]]),
 }));
 
+const pi = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
+) as PiData;
 const OFFICE = 1_090_000_000_103;
 const PLANET = 40009077;
 const loadAssets = vi.mocked(loadCharacterAssets);
@@ -27,7 +33,7 @@ function answer(rows: { location_id: number; type_id: number; quantity: number }
 const show = (planetId: number) =>
   render(
     <MemoryRouter>
-      <CustomsOfficeStock characterId={1} planetId={planetId} />
+      <CustomsOfficeStock characterId={1} planetId={planetId} pi={pi} />
     </MemoryRouter>
   );
 
@@ -43,6 +49,12 @@ describe('CustomsOfficeStock', () => {
     expect(await screen.findByText('Robotics')).toBeInTheDocument();
     expect(screen.getByText('1,200 units, 3,600 m³')).toBeInTheDocument();
     expect(loadAssets).toHaveBeenCalledTimes(1);
+  });
+
+  it('sizes a planetary good the item list leaves out', async () => {
+    answer([{ location_id: OFFICE, type_id: 2390, quantity: 5400 }]);
+    show(PLANET);
+    expect(await screen.findByText('5,400 units, 1,026 m³')).toBeInTheDocument();
   });
 
   it('shows nothing and reads no assets on another colony', () => {

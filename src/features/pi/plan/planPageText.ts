@@ -345,6 +345,14 @@ export const leavesShortText = (
     units: units(short.perDay),
   });
 
+export function restartLine(t: Translate, row: GoalRowView, names: PiNames): string | null {
+  if (row.stoppedPlanetIds.length === 0 || row.status === 'no-goal') return null;
+  return t('piPlan.page.goal.restart', {
+    planets: planetList(names, row.stoppedPlanetIds),
+    units: units(row.runningPerDay),
+  });
+}
+
 export function goalLines(
   t: Translate,
   row: GoalRowView,
@@ -352,15 +360,6 @@ export function goalLines(
   hubName: string
 ): string[] {
   const lines: string[] = [];
-  if (row.stoppedPlanetIds.length > 0 && row.status !== 'no-goal') {
-    lines.push(
-      t('piPlan.page.goal.restart', {
-        count: row.stoppedPlanetIds.length,
-        planets: planetList(names, row.stoppedPlanetIds),
-        units: units(row.runningPerDay),
-      })
-    );
-  }
   switch (row.status) {
     case 'covered':
       lines.push(

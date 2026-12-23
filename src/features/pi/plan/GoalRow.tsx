@@ -16,6 +16,7 @@ import {
   goalLines,
   leavesShortText,
   priceSpikeText,
+  restartLine,
   thinSalesText,
 } from './planPageText';
 import { Art, ProductMenu } from './planParts';
@@ -83,6 +84,7 @@ function GoalAnswer({
   const { t } = useTranslation();
   const { names, hub, show, priced } = page;
   const addType = newPlanetType(row);
+  const restart = restartLine(t, row, names);
   return (
     <div className="max-w-xl min-w-0 space-y-2 text-sm">
       <p className="flex items-center gap-2 lg:min-h-7" aria-live="polite">
@@ -101,6 +103,7 @@ function GoalAnswer({
           className="max-w-60 flex-1"
         />
       </p>
+      {restart && <p>{restart}</p>}
       {row.fixes.map((fix) => (
         <Fix key={fix.id} fix={fix} page={page} onToggle={onToggleFix} />
       ))}

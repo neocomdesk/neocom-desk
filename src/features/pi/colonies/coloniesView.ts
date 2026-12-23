@@ -1,12 +1,18 @@
 import type { CharacterPlanet } from '@/esi/endpoints';
 import type { PiData, PiPinKind } from '@/sde/types';
-import { extractorExpiryMs, extractorProgramsFromPins, pinRole } from '@/engine/pi/colonyPins';
+import {
+  extractorExpiryMs,
+  extractorProgramsFromPins,
+  factorySchematicId,
+  pinRole,
+} from '@/engine/pi/colonyPins';
 import { EFFICIENT_WINDOW_FRACTION } from '@/engine/pi/colonyStatus';
 import { hasYieldBaseline, pastEfficientWindow } from '@/engine/pi/extraction';
 import { FORECAST_MAX_AGE_MS } from '@/engine/pi/forecast';
 import { roomClaim, stepMinutes, type QuickWin } from '@/engine/pi/planAdvice';
 import { parseInstant } from '@/engine/esiInstant';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
+import { workingPins } from '../feedableColony';
 import { plannedFactoryId, type FactoryOffer } from '../plannedFactory';
 import {
   compareRows,
@@ -168,7 +174,7 @@ export interface ColoniesView {
   due: { own: number; alts: number; altCharacters: number };
   next: NextDue | null;
   nextBlockedBy: 'unmeasured' | null;
-  minutes: { own: number; alts: number };
+  minutes: { own: number; alts: number } | null;
   priced: boolean;
   isk: {
     todayPerDay: number | null;
@@ -534,6 +540,11 @@ function forecastView(entry: ColonyEntry, pi: PiData | null, nowMs: number): For
     return { kind: 'none', reason: 'unreadable' };
   }
   const { fills, factories, hasExtractors, horizonMs } = forecast;
+  const fed = new Set(
+    (pi ? workingPins(entry.detail?.pins ?? [], pi) : []).flatMap(
+      (pin) => factorySchematicId(pin) ?? []
+    )
+  );
   if (fills.length === 0 && factories.every((group) => group.dryAtMs === null)) {
     if (!hasExtractors) {
       return { kind: 'quiet', reason: 'no-extractors', stopMs: null };
@@ -563,7 +574,12 @@ function forecastView(entry: ColonyEntry, pi: PiData | null, nowMs: number): For
         atMs: group.dryAtMs,
         missingTypeId: group.missingTypeId,
         untilStop: hasExtractors,
-        tone: group.dryAtMs === null ? 'dim' : group.dryAtMs <= nowMs ? 'danger' : 'warning',
+        tone:
+          group.dryAtMs === null || (pi !== null && !fed.has(group.schematicId))
+            ? 'dim'
+            : group.dryAtMs <= nowMs
+              ? 'danger'
+              : 'warning',
       })),
     ],
   };
@@ -738,7 +754,8 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
     },
     next: unmeasured ? null : (upcoming[0] ?? null),
     nextBlockedBy: unmeasured ? 'unmeasured' : null,
-    minutes: { own: minutesOf(true), alts: minutesOf(false) },
+    minutes:
+      input.adviceState === 'pending' ? null : { own: minutesOf(true), alts: minutesOf(false) },
     priced,
     isk: {
       todayPerDay: today,

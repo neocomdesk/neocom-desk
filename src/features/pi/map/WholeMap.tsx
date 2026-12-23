@@ -22,6 +22,7 @@ function Cell({
   onSelect: (typeId: number) => void;
   selected: boolean;
 }) {
+  const { t } = useTranslation();
   const className = cx(
     'flex min-h-8 w-full items-center gap-2 border-l-2 px-1.5 py-0.5 text-left text-xs',
     focusRingInsetClassName,
@@ -36,7 +37,8 @@ function Cell({
         <Made planetIds={cell.makerPlanetIds} names={names} />
       </span>
       <span className="shrink-0 font-normal text-text-dim tabular-nums">
-        {priced && figureValue(cell.figure)}
+        {priced &&
+          (cell.figure.kind === 'pending' ? t('piMap.page.pending') : figureValue(cell.figure))}
       </span>
     </>
   );

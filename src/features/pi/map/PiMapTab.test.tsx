@@ -275,7 +275,7 @@ describe('PiMapTab offer while stopped', () => {
     offers = [offer];
     show('?product=9832&goals=9832%3A120');
     expect(screen.getByText(/120 a day short of your goal/)).toBeInTheDocument();
-    expect(screen.getByText(/has stopped/)).toBeInTheDocument();
+    expect(screen.getByText(/Counted as 0 while/)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 

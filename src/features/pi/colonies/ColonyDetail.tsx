@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Button, RowMoreActions, buttonClassName } from '@/components/ui';
 import { Facts } from '../page/parts';
 import { piPlanColonyHref, piProductHref } from '../piPlanLink';
+import type { PiData } from '@/sde/types';
 import { ColonyForecast } from './ColonyForecast';
 import { ColonySteps } from './ColonySteps';
 import type { ColonyRowModel, ColonyStep } from './coloniesView';
@@ -17,12 +18,14 @@ import { CustomsOfficeStock } from './CustomsOfficeStock';
 
 export function ColonyDetail({
   row,
+  pi,
   nowMs,
   names,
   onToggleStep,
   onSwitch,
 }: {
   row: ColonyRowModel;
+  pi: PiData | null;
   nowMs: number;
   names: ColonyNames;
   onToggleStep: (step: ColonyStep) => void;
@@ -72,7 +75,7 @@ export function ColonyDetail({
             {line}
           </p>
         ))}
-      <CustomsOfficeStock characterId={row.characterId} planetId={row.planetId} />
+      <CustomsOfficeStock characterId={row.characterId} planetId={row.planetId} pi={pi} />
       <span className="flex flex-wrap items-center gap-2">
         {row.own ? (
           <>

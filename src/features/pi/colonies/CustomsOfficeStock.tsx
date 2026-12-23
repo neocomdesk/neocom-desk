@@ -7,6 +7,7 @@ import { loadTypeNames, loadTypeVolumes } from '@/features/character/typeNames';
 import { formatCount } from '@/lib/formatCount';
 import { typeNameOr } from '@/lib/typeNameOr';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import type { PiData } from '@/sde/types';
 import { useCustomsOfficeLinkMap } from '../customsOfficeLinks';
 
 async function loadOfficeStock(characterId: number, officeIds: readonly number[]) {
@@ -24,9 +25,11 @@ async function loadOfficeStock(characterId: number, officeIds: readonly number[]
 export function CustomsOfficeStock({
   characterId,
   planetId,
+  pi,
 }: {
   characterId: number;
   planetId: number;
+  pi: PiData | null;
 }) {
   const { t } = useTranslation();
   const offices = linkedOfficeIds(useCustomsOfficeLinkMap(), planetId).join(',');
@@ -44,7 +47,7 @@ export function CustomsOfficeStock({
         <>
           {data.truncated && <IncompleteNotice hint={t('piColonies.customsOffice.partial')} />}
           {data.stock.map(({ typeId, units }) => {
-            const volume = data.volumes.get(typeId);
+            const volume = pi?.schematics[String(typeId)]?.volume ?? data.volumes.get(typeId);
             return (
               <p key={typeId} className="flex items-center gap-2 text-xs">
                 <TypeIcon typeId={typeId} size={32} width={20} height={20} />

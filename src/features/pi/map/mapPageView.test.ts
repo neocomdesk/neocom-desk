@@ -585,6 +585,13 @@ describe('usedToMake and wholeMap', () => {
     expect(bare.flatMap((c) => c.rows).some((r) => r.dimmed)).toBe(false);
   });
 
+  it('stays in name order while a figure is still pricing', () => {
+    const pending = { ...source(), chainOf: () => undefined };
+    const [, , , p3] = wholeMap({ ...pending, selected: COOLANT, ownership: own, nameOf });
+    const shown = p3.rows.map((row) => nameOf(row.typeId));
+    expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)));
+  });
+
   it('lists the raws in type id order', () => {
     const [raw] = wholeMap({ ...source(), selected: COOLANT, ownership: own, nameOf });
     const ids = raw.rows.map((r) => r.typeId);

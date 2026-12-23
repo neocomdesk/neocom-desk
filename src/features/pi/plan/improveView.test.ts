@@ -232,7 +232,13 @@ describe('best use of all your planets', () => {
   it('says what to haul, what to buy, what stops and whose Quick wins to skip', () => {
     const haul = { from: GAS, to: HOST, typeId: ELECTROLYTES, unitsPerDay: 5, m3PerWeek: 7 };
     const buy = { from: 'hub' as const, to: HOST, typeId: WATER, unitsPerDay: 5, m3PerWeek: 7 };
-    const [change] = mixOf(plan([group({ moves: [haul, buy], buys: true })], 9e9, 1))!.changes;
+    const asBuilt = advice.colonies.map((colony) => ({
+      ...colony,
+      rebuild: { status: 'keep', reason: 'already-best' } as never,
+    }));
+    const [change] = mixOf(plan([group({ moves: [haul, buy], buys: true })], 9e9, 1), {
+      colonies: asBuilt,
+    })!.changes;
     expect(change).toMatchObject({ hostId: HOST, hauls: [haul], buys: [buy] });
     expect(change.insteadOf).toEqual([
       { planetId: HOST, typeIds: [MICRO] },
@@ -240,6 +246,16 @@ describe('best use of all your planets', () => {
     ]);
     const won = advice.colonies.filter((c) => c.quickWins.length > 0).map((c) => c.planetId);
     expect(change.skipsQuickWinsOf).toEqual(won);
+  });
+
+  it('says it replaces the rebuild, not today’s product, on a planet with one', () => {
+    const { advice: rebuilt } = viewOf(planInput([waterOnly(4), gas()]));
+    const colony = rebuilt.colonies.find((each) => each.planetId === HOST)!;
+    if (colony.rebuild.status !== 'change') throw new Error('expected a change');
+    const [change] = buildMixView(rebuilt, plan([group({})], 9e9, 1))!.changes;
+    expect(change.insteadOf.find((each) => each.planetId === HOST)!.typeIds).toEqual([
+      colony.rebuild.pick.typeId,
+    ]);
   });
 
   it('gets each item and its volume from the account search itself', () => {

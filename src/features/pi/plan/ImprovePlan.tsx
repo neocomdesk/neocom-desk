@@ -6,7 +6,6 @@ import {
   Disclosure,
   IskAmount,
   Panel,
-  RowMoreActions,
   SegmentedControl,
   buttonClassName,
 } from '@/components/ui';
@@ -65,23 +64,22 @@ function ChangeRow({
             <div className="space-y-4 pt-2">
               <RebuildSteps change={change} names={names} />
               {byHaul && <p className="text-xs text-text-dim">{iskEffectText(t, change)}</p>}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                {alternative && (
+              {alternative && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                   <Button size="sm" aria-expanded={other} onClick={() => setOther(!other)}>
                     {t(other ? 'piPlan.page.improve.altHide' : 'piPlan.page.improve.altShow')}
                   </Button>
-                )}
-                <RowMoreActions variant="ghost" size="sm" />
-                {alternative && other && (
-                  <span className="flex items-center gap-2">
-                    <Art typeId={alternative.typeId} size={20} />
-                    {names.type(alternative.typeId)}{' '}
-                    <span className="text-xs text-text-dim">
-                      {alternativeText(t, alternative, byHaul)}
+                  {other && (
+                    <span className="flex items-center gap-2">
+                      <Art typeId={alternative.typeId} size={20} />
+                      {names.type(alternative.typeId)}{' '}
+                      <span className="text-xs text-text-dim">
+                        {alternativeText(t, alternative, byHaul)}
+                      </span>
                     </span>
-                  </span>
-                )}
-              </div>
+                  )}
+                </div>
+              )}
             </div>
           }
         >

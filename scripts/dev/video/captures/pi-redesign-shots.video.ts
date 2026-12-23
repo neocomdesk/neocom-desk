@@ -55,7 +55,7 @@ const SHOTS: Record<string, Shot> = {
   },
   'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAlts },
   'colonies-none': { path: 'colonies', ready: /No colonies yet/, planets: 'none' },
-  'colonies-no-prices': { path: 'colonies', ready: /Prices unavailable/, pricesDown: true },
+  'colonies-no-prices': { path: 'colonies', ready: /Swap an idle factory/, pricesDown: true },
   'colonies-not-read': { path: 'colonies', ready: /ESI didn't answer/, planets: 'unread' },
   'plan-improve': { path: 'plan?q=make-more', ready: /worth changing/ },
   'plan-improve-steps': {
@@ -213,6 +213,7 @@ for (const [name, shot] of Object.entries(SHOTS)) {
       );
       await installSsoMock(page);
       await installEsiMock(page);
+      await page.route('https://images.evetech.net/**', (route) => route.continue());
       await openTanoo(page, './planetary-industry/map', { alts: shot.alts });
       if (shot.pricesDown) {
         await page.route('https://market.fuzzwork.co.uk/**', (route) =>
@@ -232,11 +233,17 @@ for (const [name, shot] of Object.entries(SHOTS)) {
       await page.getByText(shot.ready).first().waitFor({ timeout: 45_000 });
       await shot.act?.(page);
       await page.mouse.move(0, 0);
+      await expect(page.getByText(/pricing/i)).toHaveCount(0, { timeout: 30_000 });
+      const layered = await page.locator('[role=dialog], [role=menu]').count();
+      if (!layered) {
+        const full = await page.evaluate(() => document.documentElement.scrollHeight);
+        await page.setViewportSize({ width, height: Math.max(height, full) });
+      }
       await page.waitForTimeout(1500);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false
       );
-      await page.screenshot({ path: `${OUT}/${name}-${width}.png`, fullPage: true, scale: 'css' });
+      await page.screenshot({ path: `${OUT}/${name}-${width}.png`, scale: 'css' });
     });
   }
 }

@@ -1,13 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Button,
-  EmptyState,
-  Panel,
-  RowMoreActions,
-  SegmentedControl,
-  Spinner,
-} from '@/components/ui';
+import { Button, EmptyState, Panel, SegmentedControl, Spinner } from '@/components/ui';
 import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { RecipeFilter } from '@/engine/pi/planRecipes';
 import { enumParam } from '@/lib/urlState';
@@ -20,7 +13,12 @@ import { useChainEstimates } from '../useChainEstimates';
 import { useHubTradesPerDay } from '../useHubTradesPerDay';
 import { usePiPriceVsMedian } from '../usePiPriceVsMedian';
 import { eitherType, planetList, planetTypeName, units } from '../piText';
-import { buildBestToBuildView, type AddPlanetView, type BuildRow } from './bestToBuildView';
+import {
+  buildBestToBuildView,
+  type AddPlanetView,
+  type BestToBuildView,
+  type BuildRow,
+} from './bestToBuildView';
 import type { PlanPage } from './planPage';
 import {
   addPlanetIntro,
@@ -114,12 +112,9 @@ function IdeaRow({ row, page }: { row: BuildRow; page: PlanPage }) {
                     : []),
                 ]}
               />
-              <span className="flex flex-wrap items-center gap-2">
-                <Button size="sm" onClick={() => page.show({ kind: 'how', recipe: row.recipe })}>
-                  {t('piPlan.page.build.showHow')}
-                </Button>
-                <RowMoreActions variant="ghost" size="sm" />
-              </span>
+              <Button size="sm" onClick={() => page.show({ kind: 'how', recipe: row.recipe })}>
+                {t('piPlan.page.build.showHow')}
+              </Button>
             </div>
           }
         >
@@ -177,9 +172,54 @@ function AddPlanet({ view, page }: { view: AddPlanetView; page: PlanPage }) {
   );
 }
 
+const CHAINS_SHOWN = 3;
+
+function BiggerChains({
+  chains: { rows, pending },
+  page,
+}: {
+  chains: NonNullable<BestToBuildView['biggerChains']>;
+  page: PlanPage;
+}) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  return (
+    <Panel title={t('piPlan.chains.title')} meta={t('piPlan.page.build.chainsMeta')} padded={false}>
+      {(all ? rows : rows.slice(0, CHAINS_SHOWN)).map((chain) => (
+        <PickRow
+          key={chain.typeId}
+          name={page.names.type(chain.typeId)}
+          onClick={() => page.show({ kind: 'chain', typeId: chain.typeId })}
+          art={<Art typeId={chain.typeId} />}
+          note={t('piPlan.page.build.chainNote')}
+          figure={perDayText(t, chain.estimate.iskPerDay)}
+        />
+      ))}
+      {pending && (
+        <Spinner
+          size="sm"
+          showLabel
+          label={t('piPlan.chains.pricing')}
+          className="border-t border-line px-3 py-2 text-xs first:border-t-0"
+        />
+      )}
+      {!pending && rows.length === 0 && (
+        <p className="px-3 py-2 text-xs text-text-dim">{t('piPlan.chains.noneBuildable')}</p>
+      )}
+      {!pending && rows.length > CHAINS_SHOWN && (
+        <div className="border-t border-line p-2">
+          <Button size="sm" aria-expanded={all} onClick={() => setAll(!all)}>
+            {t(all ? 'piPlan.page.build.fewer' : 'piPlan.page.build.more')}
+          </Button>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 export function BestToBuild({ advice, page }: { advice: PlanAdvice; page: PlanPage }) {
   const { t } = useTranslation();
-  const { snapshot, hub, names } = page;
+  const { snapshot, hub } = page;
   const { pi, colonies } = snapshot;
   const [{ 'fb.filter': filter, 'fb.mode': mode }, setParams] = useUrlParams(PARAMS);
   const more = mode === 'all';
@@ -256,36 +296,7 @@ export function BestToBuild({ advice, page }: { advice: PlanAdvice; page: PlanPa
         )}
       </Panel>
       {view.addPlanet && <AddPlanet view={view.addPlanet} page={page} />}
-      {view.biggerChains && (
-        <Panel
-          title={t('piPlan.chains.title')}
-          meta={t('piPlan.page.build.chainsMeta')}
-          padded={false}
-        >
-          {view.biggerChains.rows.map((chain) => (
-            <PickRow
-              key={chain.typeId}
-              name={names.type(chain.typeId)}
-              onClick={() => page.show({ kind: 'chain', typeId: chain.typeId })}
-              art={<Art typeId={chain.typeId} />}
-              note={t('piPlan.page.build.chainNote')}
-              figure={perDayText(t, chain.estimate.iskPerDay)}
-            />
-          ))}
-          {view.biggerChains.pending ? (
-            <Spinner
-              size="sm"
-              showLabel
-              label={t('piPlan.chains.pricing')}
-              className="border-t border-line px-3 py-2 text-xs first:border-t-0"
-            />
-          ) : (
-            view.biggerChains.rows.length === 0 && (
-              <p className="px-3 py-2 text-xs text-text-dim">{t('piPlan.chains.noneBuildable')}</p>
-            )
-          )}
-        </Panel>
-      )}
+      {view.biggerChains && <BiggerChains chains={view.biggerChains} page={page} />}
     </>
   );
 }

@@ -79,11 +79,12 @@ export function ColoniesHeadline({
       <HeadlineTitle>
         {alone ? t('pi.noOwnColoniesTitle') : headlineText(view, nowMs, t)}
       </HeadlineTitle>
-      {view.minutes.own > 0 && (
-        <p className="text-xs text-text-dim">
-          {t(altsShown ? 'piColonies.page.minutes.own' : 'piColonies.page.minutes.all', {
-            count: view.minutes.own,
-          })}
+      {(!view.minutes || view.minutes.own > 0) && (
+        <p className="min-h-4 text-xs text-text-dim">
+          {view.minutes &&
+            t(altsShown ? 'piColonies.page.minutes.own' : 'piColonies.page.minutes.all', {
+              count: view.minutes.own,
+            })}
         </p>
       )}
     </Headline>

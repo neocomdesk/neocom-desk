@@ -229,6 +229,11 @@ export function buildMixView(advice: PlanAdvice, plan: AccountPlan | null): MixV
   if (changes.length === 0 || !(morePerDay > 0)) return null;
   const colonyOf = new Map(advice.colonies.map((colony) => [colony.planetId, colony]));
   const own = (planetId: number) => colonyOf.get(planetId)?.afterRebuildPerDay ?? 0;
+  const replacedOn = (planetId: number) => {
+    const colony = colonyOf.get(planetId);
+    if (!colony) return [];
+    return colony.rebuild.status === 'change' ? [colony.rebuild.pick.typeId] : colony.sells;
+  };
   return {
     morePerDay,
     totalPerDay,
@@ -244,7 +249,7 @@ export function buildMixView(advice: PlanAdvice, plan: AccountPlan | null): MixV
         m3PerWeek: group.m3PerWeek,
         insteadOf: group.planetIds.map((planetId) => ({
           planetId,
-          typeIds: colonyOf.get(planetId)?.sells ?? [],
+          typeIds: replacedOn(planetId),
         })),
         skipsQuickWinsOf: group.planetIds.filter(
           (planetId) => (colonyOf.get(planetId)?.quickWins.length ?? 0) > 0

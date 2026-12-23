@@ -112,6 +112,7 @@ export const ColonyRow = memo(function ColonyRow({
             detail={
               <ColonyDetail
                 row={row}
+                pi={pi}
                 nowMs={nowMs}
                 names={names}
                 onToggleStep={onToggleStep}

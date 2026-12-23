@@ -294,8 +294,11 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   }, [ownRows, altGroups]);
 
   const includeAlts = showAltColonies && altGroups.length > 0;
+  const built = planAdvice.advice !== null || planAdvice.adviceFailed || planAdvice.failed;
   const adviceState: AdviceState = pricesFailed
-    ? 'prices-failed'
+    ? built
+      ? 'prices-failed'
+      : 'pending'
     : advice
       ? 'ready'
       : planAdvice.adviceFailed || planAdvice.failed

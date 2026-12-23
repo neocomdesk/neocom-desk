@@ -329,6 +329,23 @@ describe('the Tanoo account', () => {
     expect(view.badgeCount).toBe(2);
   });
 
+  it('marks a dry factory red, and quiet only where the planet never pulls its raw', () => {
+    const short: Colony = { ...TANOO_1, stops: 60, stored: [] };
+    const routed = viewOf([short, TANOO_5].map((each) => entryOf({ ...each, routed: true })));
+    const toneOf = (id: number, typeId: number) => {
+      const { forecast } = rowOf(routed, id);
+      if (forecast.kind !== 'lines') throw new Error('expected lines');
+      return forecast.lines.find((line) => line.kind === 'factories' && line.typeId === typeId)
+        ?.tone;
+    };
+    expect(toneOf(1, COOLANT)).toBe('danger');
+    expect(toneOf(5, REACTIVE_METALS)).toBe('dim');
+  });
+
+  it('gives no minutes until the advice is in', () => {
+    expect(viewOf(entries, { adviceState: 'pending' }).minutes).toBeNull();
+  });
+
   it('lists every final product and leaves out factories that can never run', () => {
     expect(rowOf(view, 1)).toMatchObject({
       productTypeIds: [WATER, COOLANT],

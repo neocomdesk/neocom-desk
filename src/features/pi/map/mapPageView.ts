@@ -219,6 +219,13 @@ const byFigureThenName =
   (a: MapListRow, b: MapListRow): number =>
     valueOf(b.figure) - valueOf(a.figure) || nameOf(a.typeId).localeCompare(nameOf(b.typeId));
 
+function inOrder(rows: readonly MapListRow[], nameOf: NameOf): MapListRow[] {
+  const pricing = rows.some((row) => row.figure.kind === 'pending');
+  return [...rows].sort(
+    pricing ? (a, b) => nameOf(a.typeId).localeCompare(nameOf(b.typeId)) : byFigureThenName(nameOf)
+  );
+}
+
 function listRow(
   typeId: number,
   usable: ReadonlySet<PlanetType>,
@@ -256,10 +263,12 @@ export function mapProductList(
     (filter === 'now' ? ownership.sellersOf(typeId).length > 0 : canMake(graph, typeId, usable));
   return LIST_TIERS.map((tier) => ({
     tier,
-    rows: graph.tiers[tier]
-      .filter((product) => shown(product.typeId))
-      .map((product) => listRow(product.typeId, usable, ownership, input))
-      .sort(byFigureThenName(nameOf)),
+    rows: inOrder(
+      graph.tiers[tier]
+        .filter((product) => shown(product.typeId))
+        .map((product) => listRow(product.typeId, usable, ownership, input)),
+      nameOf
+    ),
   })).filter((group) => group.rows.length > 0);
 }
 
@@ -618,9 +627,10 @@ export function wholeMap(
   };
   walk(selected);
   const rowsOf = (tier: MapTier) =>
-    graph.tiers[tier]
-      .map((product) => listRow(product.typeId, usable, ownership, input))
-      .sort(byFigureThenName(nameOf));
+    inOrder(
+      graph.tiers[tier].map((product) => listRow(product.typeId, usable, ownership, input)),
+      nameOf
+    );
   const rawRows = rowsOf(0).sort((a, b) => a.typeId - b.typeId);
   return MAP_TIERS.map((tier) => ({
     tier,

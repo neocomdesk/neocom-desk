@@ -56,7 +56,7 @@ export function HaulingTable({
         id: 'item',
         header: t('piPlan.legItem'),
         sortValue: (leg) => names.type(leg.typeId),
-        render: (leg) => names.type(leg.typeId),
+        render: (leg) => <span className="text-accent">{names.type(leg.typeId)}</span>,
       },
       {
         id: 'm3',
@@ -162,7 +162,7 @@ export function NeedsTable({
         header: t('piPlan.legItem'),
         primary: true,
         sortValue: (row) => names.type(row.typeId),
-        render: (row) => names.type(row.typeId),
+        render: (row) => <span className="text-accent">{names.type(row.typeId)}</span>,
       },
       {
         id: 'day',
