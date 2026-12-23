@@ -29,14 +29,15 @@ describe('languageHomeHtml', () => {
 
   it.each(LANGUAGE_HOMES)('gives $code its own language, text, hero and address', ({ code }) => {
     const { app } = locales[`../i18n/locales/${code}.json`].default;
+    const url = `https://neocomdesk.com/${code}/`;
     const html = languageHomeHtml(indexHtml, {
       code,
+      url,
       title: app.landingTitle,
       description: app.landingDescription,
       shell: '<div>hero</div>',
     });
     const page = new DOMParser().parseFromString(html, 'text/html');
-    const url = `https://neocomdesk.com/${code}/`;
     expect(app.landingDescription).not.toBe(en.app.landingDescription);
     expect(page.documentElement.lang).toBe(code);
     expect(page.title).toBe(app.landingTitle);

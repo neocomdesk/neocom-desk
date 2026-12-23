@@ -1,9 +1,12 @@
-import { homePath, type LanguageCode } from '../i18n/languages.ts';
+import type { LanguageCode } from '../i18n/languages.ts';
 
-export interface PublicPage {
-  path: string;
+interface PageText {
   title: string;
   description: string;
+}
+
+export interface PublicPage extends PageText {
+  path: string;
 }
 
 const escapeHtml = (value: string) =>
@@ -14,7 +17,7 @@ function replaceOnce(html: string, pattern: RegExp, value: string): string {
   return html.replace(pattern, (_, open: string, close: string) => open + value + close);
 }
 
-export function publicPageHtml(html: string, page: PublicPage): string {
+export function publicPageHtml(html: string, page: PageText): string {
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   let out = replaceOnce(html, /(<title>)[^<]*(<\/title>)/, title);
@@ -25,21 +28,24 @@ export function publicPageHtml(html: string, page: PublicPage): string {
 
 export function languageHomeHtml(
   html: string,
-  home: { code: LanguageCode; title: string; description: string; shell: string }
+  home: PageText & { code: LanguageCode; url: string; shell: string }
 ): string {
-  const url = `https://neocomdesk.com${homePath(home.code)}`;
-  let out = publicPageHtml(html, { path: home.code, ...home });
+  let out = publicPageHtml(html, home);
   out = replaceOnce(out, /(<html lang=")[^"]*(")/, home.code);
   out = replaceOnce(
     out,
     /(<template id="landing-shell-template">)[\s\S]*?(<\/template>)/,
     home.shell
   );
-  out = replaceOnce(out, /("url": )"[^"]*"(,)/, JSON.stringify(url));
-  out = replaceOnce(
-    out,
-    /("description": )"[^"]*"(,)/,
-    JSON.stringify(home.description).replace(/</g, '\\u003c')
+  const jsonLd = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
+  const data = {
+    ...JSON.parse(jsonLd.exec(out)![2]),
+    url: home.url,
+    description: home.description,
+  };
+  out = out.replace(
+    jsonLd,
+    (_, open, _body, close) => open + JSON.stringify(data).replace(/</g, '\\u003c') + close
   );
-  return replaceOnce(out, /()(<\/head>)/, `<link rel="canonical" href="${url}" />`);
+  return out.replace('</head>', () => `<link rel="canonical" href="${home.url}" /></head>`);
 }

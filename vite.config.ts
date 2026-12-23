@@ -19,7 +19,7 @@ import { deferEntryHtml, importMapProblem } from './src/app/deferredEntry.ts';
 import { lazySdeGlobIgnores } from './src/sde/lazySdeFiles.ts';
 import { languageHomeHtml, publicPageHtml, type PublicPage } from './src/app/publicPageHtml.ts';
 import { LANGUAGE_HOMES, homePath, LANGUAGES } from './src/i18n/languages.ts';
-import { sitemapXml } from './workers/link-preview/searchPages.mjs';
+import { SITE, sitemapXml } from './workers/link-preview/searchPages.mjs';
 import {
   bootClosure,
   chunkImportMapping,
@@ -194,6 +194,7 @@ function spaFallbackHtml() {
           `dist/${code}/index.html`,
           languageHomeHtml(html, {
             code,
+            url: SITE + homePath(code),
             title: `${app.landingTitle} — ${app.name}`,
             description: app.landingDescription,
             shell: readFileSync(

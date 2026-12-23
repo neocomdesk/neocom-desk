@@ -15,6 +15,7 @@ import type { AlertsExtraState } from '@/features/notifications/alertsGrant';
 import { readCustomizeSelection } from '@/features/permissions/customizeSelection';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { assignLocation } from './navigation';
+import { LANGUAGE_HOMES } from '@/i18n/languages';
 import { currentRouterPath, isOnRoute } from './routerPath';
 import { loadGrantedScopes } from './grantedScopes';
 import type { LoginSource } from './featureEvents';
@@ -121,6 +122,7 @@ function rememberThisPage(): void {
 
 const LANDING_KEEPING_ROUTES = [
   '/login',
+  ...LANGUAGE_HOMES.map(({ route }) => route),
   '/callback',
   '/s',
   '/share',
