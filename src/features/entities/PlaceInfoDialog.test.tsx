@@ -503,6 +503,19 @@ describe('PlaceInfoDialog', () => {
     }
   });
 
+  it('remembers the play hours picked last time', async () => {
+    await db.settings.put({ key: 'sync.playHours', value: { start: 19, end: 23 } });
+    usePlayHours.setState({ value: null, hydrated: false });
+    try {
+      renderPlace(30000142);
+      await openTab('PvP');
+      expect(await screen.findByText(/% of kills/)).toBeInTheDocument();
+      expect(screen.queryByText('not set')).not.toBeInTheDocument();
+    } finally {
+      await usePlayHours.getState().setValue(null);
+    }
+  });
+
   it('sets and clears play hours from the chart', async () => {
     renderPlace(30000142);
     await openTab('PvP');

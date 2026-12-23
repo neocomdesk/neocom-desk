@@ -19,6 +19,7 @@ import { weekdayLabels } from '@/lib/calendarGrid';
 import { cx } from '@/lib/cx';
 import { useTimeFormat, timeZoneFor } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useNow } from '@/lib/useNow';
 import { InfoSection } from './InfoSection';
 import { usePlayHours } from './playHours';
@@ -114,6 +115,7 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
   const { t } = useTranslation();
   const now = useNow();
   const format = useTimeFormat((state) => state.value);
+  useHydratedStore(usePlayHours);
   const playHours = usePlayHours((state) => state.value);
   const [editing, setEditing] = useState(false);
   const timeZone = timeZoneFor(format);
