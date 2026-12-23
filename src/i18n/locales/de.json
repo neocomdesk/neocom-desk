@@ -14195,7 +14195,7 @@
         "location": "Lieferung an (optional)",
         "terms": "Hinweis an Mitglieder (optional)",
         "termsPlaceholder": "Budget, Preisbasis, Bezahlung verhandelbar…",
-        "paste": "Liste einfügen (Appraisal oder Inventarkopie)",
+        "paste": "Liste einfügen (Schätzung oder Inventarkopie)",
         "pasteOpen": "Liste einfügen",
         "modeLabel": "Was posten Sie",
         "modeItems": "Gegenstände, die ich brauche",
@@ -14336,7 +14336,7 @@
       "sellTo": {
         "label": "An diesen Rückkauf verkaufen",
         "title": "An {{name}} verkaufen",
-        "paste": "Fügen Sie ein, was Sie verkaufen möchten (ein Appraisal, eine Inventarkopie)",
+        "paste": "Fügen Sie ein, was Sie verkaufen möchten (eine Schätzung, eine Inventarkopie)",
         "pasteAgain": "Erneut einfügen, um Ihr Angebot zu ersetzen",
         "getQuote": "Angebot einholen",
         "clear": "Angebot löschen",
@@ -14602,7 +14602,7 @@
       "tableOffers": "LP-Shop-Angebote",
       "colStore": "Shop",
       "colLpValue": "LP-Wert",
-      "colLpValueHelp": "Was ein LP dieser Corporation in ISK wert ist: die Mitte ihrer besten Angebote, die der Hub aufkaufen kann, nach allen Gebühren. Baupläne und Appraisal verwenden diesen Wert.",
+      "colLpValueHelp": "Was ein LP dieser Corporation in ISK wert ist: die Mitte ihrer besten Angebote, die der Hub aufkaufen kann, nach allen Gebühren. Baupläne und Schätzung verwenden diesen Wert.",
       "colBestOffer": "Bestes Angebot",
       "bestOfferMeta": "{{iskPerLp}} ISK/LP · {{sells}} pro Tag",
       "bestOfferMetaNoVolume": "{{iskPerLp}} ISK/LP",
@@ -15211,7 +15211,7 @@
       "estimateNote": "Die Modellschätzung von MutaMarket für genau diese Werte, kein Verkaufspreis."
     },
     "title": "Markt",
-    "sharedAppraisalLoadFailed": "Das geteilte Appraisal konnte nicht geladen werden. Möglicherweise sind Sie offline.",
+    "sharedAppraisalLoadFailed": "Die geteilte Schätzung konnte nicht geladen werden. Möglicherweise sind Sie offline.",
     "compareUndo": {
       "added_one": "{{count}} Variante von {{name}} hinzugefügt",
       "added_other": "{{count}} Varianten von {{name}} hinzugefügt",
@@ -15379,12 +15379,12 @@
       "stock": "Bestand",
       "history": "Verlauf",
       "transactions": "Transaktionen",
-      "appraisal": "Appraisal",
-      "hauling": "Hauling"
+      "appraisal": "Schätzung",
+      "hauling": "Transport"
     },
     "hauling": {
       "dataAgeNote": "EVE aktualisiert diese Marktpreise etwa alle 5 Minuten.",
-      "title": "Hauling",
+      "title": "Transport",
       "from": "Von",
       "to": "Nach",
       "swapHubs": "Start und Ziel tauschen",
@@ -15414,7 +15414,7 @@
         "show": "Anzeigen",
         "title": "Von Ihnen ausgeblendet",
         "showLabel": "Ausgeblendete Gegenstände anzeigen",
-        "hint": "Hauling lässt diese auf diesem Gerät bei jeder Route weg.",
+        "hint": "Transport lässt diese auf diesem Gerät bei jeder Route weg.",
         "none": "Nichts ist ausgeblendet.",
         "restore": "Wiederherstellen",
         "restoreItem": "{{item}} wiederherstellen"
@@ -15522,7 +15522,7 @@
         "lowMarginTip": "Die Marge nach Gebühren ist so klein, dass eine Preisbewegung sie auslöscht."
       },
       "filters": {
-        "title": "Hauling-Filter",
+        "title": "Transport-Filter",
         "sellsWithin": "Verkauft sich innerhalb von",
         "marginOver": "Marge über",
         "demand": "Nachfrage",
@@ -15835,7 +15835,7 @@
           "wait": "Warten"
         },
         "how": {
-          "refine": "Im Spiel wiederaufbereiten, dann die Mineralien in Appraisal einfügen.",
+          "refine": "Im Spiel wiederaufbereiten, dann die Mineralien in Schätzung einfügen.",
           "list": "In einen Massenverkaufsauftrag einfügen. Die Preise liegen einen Preisschritt unter dem günstigsten Verkäufer.",
           "sellNow": "In Multibuy einfügen, um an Kaufaufträge zu verkaufen.",
           "turnIn": "Geben Sie diese einem Händler für Militärkampagnen-Gegenstände ab, eine Liste je Händler.",
@@ -15899,7 +15899,7 @@
         "slotsHelpUnknown": "Erteilen Sie die Berechtigungen für Marktaufträge und Skills, um dies auszufüllen, oder geben Sie ein, wie viele Verkaufsaufträge Sie noch einstellen können.",
         "empty": "Nichts in dieser Liste kann hier verkauft werden."
       },
-      "settingsShipTitle": "Hauling-Schiff",
+      "settingsShipTitle": "Transportschiff",
       "settingsShipNone": "Kein Schiff festgelegt. Wählen Sie eines, um zu sehen, wie die Liste in dessen Laderaum passt.",
       "settingsShipCurrent": "{{ship}}, {{capacity}}",
       "janiceFetching": "Ihr Janice-Link wird abgerufen…",
@@ -15920,7 +15920,7 @@
       "pricePercentLabel": "Preis-%",
       "appraise": "Bewerten",
       "clear": "Leeren",
-      "resultTitle": "Appraisal",
+      "resultTitle": "Schätzung",
       "atPercent": "{{pricePercent}} %",
       "share": "Freigabelink kopieren",
       "shareCopied": "Freigabelink kopiert — er gilt 7 Tage",
@@ -16179,9 +16179,9 @@
       "pasteTitle": "Einfügen",
       "load": {
         "trigger": "Zuletzt/Fittings",
-        "recent": "Letztes Appraisal",
+        "recent": "Letzte Schätzung",
         "fittings": "Fittings",
-        "noRecent": "Keine letzten Appraisals.",
+        "noRecent": "Keine letzten Schätzungen.",
         "group": "Laden aus"
       },
       "fittings": {
@@ -16359,7 +16359,7 @@
     "quickbar": {
       "title": "Quickbar",
       "empty": "Noch keine Gegenstände — öffnen Sie das Menü eines Gegenstands (⋮) und wählen Sie „Zur Quickbar hinzufügen“.",
-      "viewInAppraisal": "In Appraisal anzeigen",
+      "viewInAppraisal": "In Schätzung anzeigen",
       "removeFromQuickbar": "Aus Quickbar entfernen",
       "moveUp": "Nach oben",
       "moveDown": "Nach unten",
@@ -16706,7 +16706,7 @@
       "exitHaulUnavailable": "Die Preise der Handelshubs konnten nicht gelesen werden. Öffnen Sie diesen Auftrag erneut, um es noch einmal zu versuchen.",
       "exitReprocessNotBuilt": "Wiederaufbereiten und die Mineralien verkaufen",
       "exitReprocess": "Wiederaufbereiten und die Materialien verkaufen, {{price}} pro Einheit",
-      "exitReprocessAssumption": "Geht von {{rate}} % Basisausbeute und {{tax}} % Wiederaufbereitungssteuer aus, bewertet anhand der Kaufaufträge hier. Ändern Sie beides in Appraisal.",
+      "exitReprocessAssumption": "Geht von {{rate}} % Basisausbeute und {{tax}} % Wiederaufbereitungssteuer aus, bewertet anhand der Kaufaufträge hier. Ändern Sie beides in Schätzung.",
       "exitReprocessImplant": "Enthält das ausgerüstete Wiederaufbereitungs-Implantat des aktiven Klons, +{{pct}} % auf Erz- und Eisausbeute.",
       "exitReprocessAssumesNoImplants": "Ohne die ausgerüsteten Implantate von {{character}} berechnet, ein Wiederaufbereitungs-Implantat wird also nicht mitgezählt. Erteilen Sie die Berechtigung für Charakterdetails für eine genaue Schätzung.",
       "exitReprocessPartial": "Mindestens ein Material hat hier keinen Kaufauftrag, daher kann der echte Wert höher sein.",
@@ -16929,7 +16929,7 @@
     "notSaved": "Dieser Scan ist nicht gespeichert. Melden Sie sich an, um ihn zu behalten und einen Freigabelink zu erhalten."
   },
   "publicAppraisal": {
-    "title": "Appraisal",
+    "title": "Schätzung",
     "hubLabel": "Handelshub",
     "percentLabel": "Prozent des Preises",
     "keepHint": "Melden Sie sich an, um dies zu behalten.",
@@ -16942,7 +16942,7 @@
     "unmatched_other": "{{count}} Zeilen wurden nicht erkannt und sind nicht bepreist."
   },
   "appraisalShare": {
-    "title": "Geteiltes Appraisal",
+    "title": "Geteilte Schätzung",
     "generatedLabel": "Erstellt",
     "expiresLabel": "Läuft ab",
     "invalidTitle": "Dieser Link ist ungültig",
@@ -20777,7 +20777,7 @@
       "modalTitle": "{{pilots}}, letzte Stunde"
     },
     "chokepoint": "Gank-Engpass",
-    "chokepointHint": "Eines der Systeme, in denen Hauler laut Community am häufigsten getötet werden. Beruht darauf, wo Kills passieren, nicht auf dem Sicherheitsstatus.",
+    "chokepointHint": "Eines der Systeme, in denen Transporteure laut Community am häufigsten getötet werden. Beruht darauf, wo Kills passieren, nicht auf dem Sicherheitsstatus.",
     "lawless": "Gesetzlos",
     "lawlessHint": "Derzeit gesetzlos: Eine Insurgenz hat die Korruption dieses Systems auf die höchste Stufe getrieben. Das ist der aktuelle Zustand, keine Prognose. Wird etwa alle 10 Minuten aktualisiert.",
     "dock": {
