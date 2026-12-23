@@ -543,7 +543,17 @@
       "rackHint": "ラックをタップしてスロットを編集",
       "droneCount": "{{carried}}のうち{{inSpace}}を展開中",
       "rackCount": "{{fitted}} / {{total}}",
-      "rackCantUse_other": "使用不可 {{count}}"
+      "rackCantUse_other": "使用不可 {{count}}",
+      "rackMenu": {
+        "open": "{{rack}}のラジアルメニューを開く",
+        "label": "{{rack}}の操作",
+        "online": "すべてオンライン",
+        "overload": "すべてオーバーロード",
+        "offline": "すべてオフライン",
+        "unfit": "すべて取り外す",
+        "unload": "チャージを外す",
+        "browse": "モジュールを探す"
+      }
     },
     "edit": {
       "stateLabel": "{{name}}の状態",

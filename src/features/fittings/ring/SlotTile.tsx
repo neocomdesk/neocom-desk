@@ -2,7 +2,7 @@ import { useState, type CSSProperties, type DragEvent, type KeyboardEvent } from
 import { useTranslation } from 'react-i18next';
 import { Tooltip, TypeIcon } from '@/components/ui';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
-import { AddRow, Warn } from '@/components/ui/icons';
+import { Warn } from '@/components/ui/icons';
 import { type RingSlot } from '@/engine/fittings/ringLayout';
 import { nextModuleState, shownModuleState } from '@/engine/fittings/fittingEdit';
 import type { HardpointKind } from '@/engine/fittings/hardpoints';
@@ -29,7 +29,8 @@ import {
 } from '../fittingItemActions';
 import { useUnknownMutation, useUnknownMutationTip } from '../useUnknownMutation';
 import { useBreaksRule } from '../ruleBreakFlags';
-import { MODULE_STATE_STYLE } from '../moduleStateStyle';
+import { RING_STATE_STYLE } from '../moduleStateStyle';
+import { SlotGlyph } from './SlotGlyph';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 
 interface DropHandlers {
@@ -142,7 +143,7 @@ export function SlotTile({
           ? 'border-dashed border-accent'
           : module
             ? shownState
-              ? MODULE_STATE_STYLE[shownState].border
+              ? RING_STATE_STYLE[shownState].border
               : 'border-line-bright'
             : 'border-dashed border-line-bright';
   const draggable = !compact && module !== undefined && onMoveModule !== undefined;
@@ -270,6 +271,13 @@ export function SlotTile({
         />
       )}
       <span className="absolute inset-0 overflow-hidden">
+        {shownState && RING_STATE_STYLE[shownState].tint && (
+          <span
+            aria-hidden="true"
+            data-state-tint={shownState}
+            className={`pointer-events-none absolute inset-0 z-10 ${RING_STATE_STYLE[shownState].tint}`}
+          />
+        )}
         <span className="absolute inset-0 flex items-center justify-center" style={upright}>
           {module ? (
             <TypeIcon
@@ -278,7 +286,7 @@ export function SlotTile({
               className={`h-full w-full ${shownState === 'offline' ? 'opacity-35 grayscale' : ''}`}
             />
           ) : (
-            <AddRow aria-hidden className="text-text-dim" />
+            <SlotGlyph rack={slot.rack} />
           )}
           {module?.chargeTypeId !== undefined && (
             <span className="absolute inset-0 bg-panel">

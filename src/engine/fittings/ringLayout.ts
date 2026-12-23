@@ -42,11 +42,18 @@ const RACK_CENTRE_DEG: Readonly<Record<RingRack, number>> = {
 };
 
 export const RING_GAUGES = {
-  cpu: { from: 172, to: 100 },
-  powergrid: { from: 188, to: 260 },
-  calibration: { from: -80, to: -30 },
-  droneBandwidth: { from: 30, to: 80 },
+  cpu: { from: 134, to: 74 },
+  powergrid: { from: 136, to: 192 },
+  calibration: { from: -110, to: -64 },
+  droneBandwidth: { from: 30, to: 66 },
 } as const;
+
+export const RING_BUTTON_OFFSET_DEG = 10.5;
+export const RING_BUTTON_SIZE = 26;
+
+export function ringRackButtonAngle(firstSlotAngle: number): number {
+  return firstSlotAngle - RING_BUTTON_OFFSET_DEG;
+}
 
 export type RingGauge = keyof typeof RING_GAUGES;
 
@@ -182,4 +189,21 @@ export function arcPath(from: number, to: number, radius: number, cx: number, cy
   const largeArc = Math.abs(to - from) > 180 ? 1 : 0;
   const sweep = to > from ? 1 : 0;
   return `M${coordinate(cx + a.x)} ${coordinate(cy + a.y)}A${radius} ${radius} 0 ${largeArc} ${sweep} ${coordinate(cx + b.x)} ${coordinate(cy + b.y)}`;
+}
+
+export function sectorPath(
+  cx: number,
+  cy: number,
+  angle: number,
+  inner: number,
+  outer: number,
+  width: number
+): string {
+  const at = (deg: number, radius: number) => {
+    const p = ringPoint(deg, radius);
+    return `${coordinate(cx + p.x)} ${coordinate(cy + p.y)}`;
+  };
+  const lo = angle - width / 2;
+  const hi = angle + width / 2;
+  return `M${at(lo, outer)}A${outer} ${outer} 0 0 1 ${at(hi, outer)}L${at(hi, inner)}A${inner} ${inner} 0 0 0 ${at(lo, inner)}Z`;
 }

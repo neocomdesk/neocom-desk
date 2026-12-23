@@ -15,7 +15,9 @@ import {
   RING_VIEW,
   buildRingSlots,
   ringGhostIndices,
+  RING_BUTTON_SIZE,
   ringPoint,
+  ringRackButtonAngle,
   ringSlotAngle,
   ringSlotAngles,
   type RingGauge,
@@ -47,6 +49,7 @@ import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
 import { SlotTile } from './ring/SlotTile';
 import { CargoTile, CargoHoldReadout } from './ring/CargoTile';
+import { RackRadialMenu } from './ring/RackRadialMenu';
 
 const RING_MAX_WIDTH = 'max(20rem, min(48rem, calc(100dvh - 24rem)))';
 
@@ -256,7 +259,7 @@ export function FittingRing({
   const sheetRacks: FittingSlotKind[] =
     subsystems.length > 0 ? [...RING_RACKS, 'subsystem'] : [...RING_RACKS];
 
-  const disc = RING_INNER_RADIUS;
+  const disc = RING_OUTER_RADIUS + 6;
   const ringStroke = !compact && openSpace.over ? 'stroke-accent' : 'stroke-line';
   const cargoDrop = !compact && cargoTarget.accepts;
 
@@ -296,8 +299,8 @@ export function FittingRing({
                 cx={centre}
                 cy={centre}
                 r={RING_SLOT_RADIUS}
-                className="fill-none stroke-bg"
-                strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS}
+                className="fill-none stroke-bg/55"
+                strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS + 10}
               />
               <circle
                 cx={centre}
@@ -338,11 +341,41 @@ export function FittingRing({
               <span
                 key={`ghost-${rack}-${index}`}
                 aria-hidden="true"
-                className="absolute border border-line/60 bg-bg/40"
+                className="absolute border border-line/40 bg-bg/60"
                 style={{ ...tilePosition(angle), transform: `rotate(${angle.toFixed(1)}deg)` }}
               />
             );
           })}
+          {!compact &&
+            itemActions !== null &&
+            (['high', 'medium', 'low'] as const).map((rack) => {
+              const first = angles[rack][0];
+              if (first === undefined) return null;
+              const inRack = slots.filter((slot) => slot.rack === rack);
+              const at = inRack.flatMap((slot) =>
+                slot.module ? [{ slot: rack, slotIndex: slot.index }] : []
+              );
+              const free = inRack.find((slot) => slot.module === undefined);
+              const angle = ringRackButtonAngle(first);
+              const p = ringPoint(angle, RING_SLOT_RADIUS);
+              const size = RING_BUTTON_SIZE;
+              return (
+                <RackRadialMenu
+                  key={`rack-menu-${rack}`}
+                  rack={rack}
+                  modules={at}
+                  anyCharged={inRack.some((slot) => slot.module?.chargeTypeId !== undefined)}
+                  side={rack === 'high' ? 'bottom' : rack === 'medium' ? 'left' : 'top'}
+                  style={{
+                    left: pct(centre + p.x - size / 2),
+                    top: pct(centre + p.y - size / 2),
+                    width: pct(size),
+                    height: pct(size),
+                  }}
+                  onBrowse={() => itemActions.browseFor(rack, free?.index ?? 0)}
+                />
+              );
+            })}
           {bandSlots.map((slot) => {
             const angle = angles[slot.rack][slot.index];
             return (

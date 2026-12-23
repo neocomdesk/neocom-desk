@@ -555,7 +555,17 @@
       "droneCount": "{{inSpace}} of {{carried}} launched",
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} can’t use",
-      "rackCantUse_other": "{{count}} can’t use"
+      "rackCantUse_other": "{{count}} can’t use",
+      "rackMenu": {
+        "open": "Open radial menu for {{rack}}",
+        "label": "{{rack}} actions",
+        "online": "Online all",
+        "overload": "Overload all",
+        "offline": "Offline all",
+        "unfit": "Unfit all",
+        "unload": "Unload charges",
+        "browse": "Browse modules"
+      }
     },
     "edit": {
       "stateLabel": "State of {{name}}",

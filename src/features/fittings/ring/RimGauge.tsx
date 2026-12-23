@@ -7,23 +7,31 @@ import {
   RING_GAUGE_RADIUS,
   RING_VIEW,
   arcPath,
-  gaugeArc,
+  ringPoint,
   type RingGauge,
 } from '@/engine/fittings/ringLayout';
 import { budgetValue } from './ringFormat';
 import { useOverBudgetFlash } from '../useOverBudgetFlash';
 import { fmt1 } from '../stats/fixedFormat';
 
-const GAUGE_STYLE: Readonly<
-  Record<RingGauge, { width: number; tone: 'accent' | 'dim'; dash?: string }>
-> = {
-  cpu: { width: 10, tone: 'accent' },
-  powergrid: { width: 10, tone: 'accent', dash: '7 3' },
-  calibration: { width: 6, tone: 'dim' },
-  droneBandwidth: { width: 6, tone: 'dim' },
-};
+const GAUGE_STYLE: Readonly<Record<RingGauge, { width: number; tone: 'accent' | 'warn' | 'dim' }>> =
+  {
+    cpu: { width: 10, tone: 'accent' },
+    powergrid: { width: 10, tone: 'warn' },
+    calibration: { width: 6, tone: 'dim' },
+    droneBandwidth: { width: 6, tone: 'dim' },
+  };
 
-const TONE_STROKE = { accent: 'stroke-accent', dim: 'stroke-text-dim' } as const;
+const TONE_STROKE = {
+  accent: 'stroke-accent',
+  warn: 'stroke-danger/70',
+  dim: 'stroke-text-dim',
+} as const;
+
+const TICK_STEP_DEG = 1.5;
+const TICK_EVERY = 5;
+const TICK_LENGTH = 7;
+const MAJOR_TICK_LENGTH = 13;
 
 const GAUGE_HIT_WIDTH = 22;
 
@@ -77,28 +85,35 @@ export function RimGauge({
   const { from, to } = RING_GAUGES[gauge];
   const style = GAUGE_STYLE[gauge];
   const c = RING_VIEW / 2;
-  const { filled, empty } = gaugeArc(from, to, share(budget.used, budget.total));
-  const fillClass = budget.flash.overBudget ? 'stroke-danger' : TONE_STROKE[style.tone];
-  const draw = (range: [number, number]) => arcPath(range[0], range[1], RING_GAUGE_RADIUS, c, c);
+  const fillClass = TONE_STROKE[style.tone];
+  const over = budget.flash.overBudget;
+  const known = Number.isFinite(share(budget.used, budget.total));
+  const fraction = known ? Math.min(1, share(budget.used, budget.total)) : 0;
+  const count = Math.max(1, Math.round(Math.abs(to - from) / TICK_STEP_DEG));
   const bands = (
-    <>
-      {empty && (
-        <path
-          d={draw(empty)}
-          className="fill-none stroke-line"
-          strokeWidth={style.width}
-          strokeDasharray={style.dash}
-        />
-      )}
-      {filled && (
-        <path
-          d={draw(filled)}
-          className={`fill-none ${fillClass}`}
-          strokeWidth={style.width}
-          strokeDasharray={style.dash}
-        />
-      )}
-    </>
+    <g className={over ? 'animate-pulse motion-reduce:animate-none' : undefined}>
+      {Array.from({ length: count + 1 }, (_, index) => {
+        const angle = from + ((to - from) * index) / count;
+        const major = index % TICK_EVERY === 0;
+        const inner = ringPoint(
+          angle,
+          RING_GAUGE_RADIUS - (major ? MAJOR_TICK_LENGTH : TICK_LENGTH)
+        );
+        const outer = ringPoint(angle, RING_GAUGE_RADIUS);
+        const lit = index / count <= fraction && fraction > 0;
+        return (
+          <line
+            key={index}
+            x1={c + inner.x}
+            y1={c + inner.y}
+            x2={c + outer.x}
+            y2={c + outer.y}
+            className={over ? 'stroke-danger' : lit ? fillClass : 'stroke-line-bright'}
+            strokeWidth={major ? 2 : 1.4}
+          />
+        );
+      })}
+    </g>
   );
   if (compact) return <g data-gauge={gauge}>{bands}</g>;
   return (
@@ -146,7 +161,6 @@ export function GaugeSwatch({ gauge }: { gauge: RingGauge }) {
         y2={5}
         className={TONE_STROKE[style.tone]}
         strokeWidth={style.width / 2}
-        strokeDasharray={style.dash ? '4 2' : undefined}
       />
     </svg>
   );

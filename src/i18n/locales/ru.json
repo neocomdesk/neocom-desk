@@ -579,7 +579,17 @@
       "rackCantUse_one": "{{count}} нельзя использовать",
       "rackCantUse_few": "{{count}} нельзя использовать",
       "rackCantUse_many": "{{count}} нельзя использовать",
-      "rackCantUse_other": "{{count}} нельзя использовать"
+      "rackCantUse_other": "{{count}} нельзя использовать",
+      "rackMenu": {
+        "open": "Открыть радиальное меню: {{rack}}",
+        "label": "Действия: {{rack}}",
+        "online": "Включить все",
+        "overload": "Перегрузить все",
+        "offline": "Выключить все",
+        "unfit": "Снять все",
+        "unload": "Выгрузить заряды",
+        "browse": "Обзор модулей"
+      }
     },
     "edit": {
       "stateLabel": "Состояние: {{name}}",

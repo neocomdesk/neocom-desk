@@ -15,6 +15,9 @@ import {
   hardpointPipAngles,
   ringGhostIndices,
   ringPoint,
+  ringRackButtonAngle,
+  sectorPath,
+  type RingRack,
   ringSlotAngle,
   ringSlotAngles,
 } from './ringLayout';
@@ -214,17 +217,19 @@ describe('RING_GAUGES', () => {
   const span = (gauge: { from: number; to: number }) =>
     [Math.min(gauge.from, gauge.to), Math.max(gauge.from, gauge.to)] as const;
 
-  it('keeps CPU and powergrid well apart, either side of the bottom', () => {
-    const [, cpuEnd] = span(RING_GAUGES.cpu);
-    const [pgStart] = span(RING_GAUGES.powergrid);
-    expect(pgStart - cpuEnd).toBeGreaterThanOrEqual(12);
-    for (const angle of span(RING_GAUGES.cpu)) expect(angle).toBeLessThan(180);
-    for (const angle of span(RING_GAUGES.powergrid)) expect(angle).toBeGreaterThan(180);
-  });
-
-  it('fills CPU and powergrid upward from the bottom', () => {
+  it('starts CPU and powergrid together at the lower right and runs them apart', () => {
+    expect(Math.abs(RING_GAUGES.cpu.from - RING_GAUGES.powergrid.from)).toBeLessThanOrEqual(4);
     expect(RING_GAUGES.cpu.from).toBeGreaterThan(RING_GAUGES.cpu.to);
     expect(RING_GAUGES.powergrid.from).toBeLessThan(RING_GAUGES.powergrid.to);
+    expect(RING_GAUGES.cpu.from).toBeGreaterThan(90);
+    expect(RING_GAUGES.cpu.from).toBeLessThan(180);
+  });
+
+  it('keeps calibration short, on the left', () => {
+    const { from, to } = RING_GAUGES.calibration;
+    expect(to - from).toBeLessThanOrEqual(60);
+    expect(from).toBeLessThan(-90);
+    expect(to).toBeGreaterThan(-90);
   });
 
   it('never lets two gauges overlap', () => {
@@ -238,6 +243,22 @@ describe('RING_GAUGES', () => {
   it('draws the rim inside the view box', () => {
     expect(RING_GAUGE_RADIUS).toBeGreaterThan(RING_OUTER_RADIUS);
     expect(RING_GAUGE_RADIUS + 8).toBeLessThanOrEqual(RING_VIEW / 2);
+  });
+});
+
+describe('ringRackButtonAngle', () => {
+  it('sits one half-gap before the first slot of a rack', () => {
+    expect(ringRackButtonAngle(48)).toBe(37.5);
+  });
+
+  it('lands midway between the last position of one rack and the first of the next', () => {
+    const last = (rack: RingRack) => ringSlotAngle(rack, RING_POSITIONS[rack] - 1);
+    const racks: RingRack[] = ['rig', 'high', 'medium', 'low'];
+    for (let i = 1; i < 3; i++) {
+      const before = last(racks[i - 1]);
+      const first = ringSlotAngle(racks[i], 0);
+      expect(ringRackButtonAngle(first)).toBeCloseTo((before + first) / 2, 5);
+    }
   });
 });
 
@@ -301,6 +322,14 @@ describe('hardpointGlyphAngle', () => {
     expect(launcher * 2).toBeGreaterThanOrEqual(3.3 + 2);
     expect(hardpointPipAngles('launcher', 1)[0] - launcher).toBeGreaterThanOrEqual(
       (2.6 + 1.8) / 2 + 1
+    );
+  });
+});
+
+describe('sectorPath', () => {
+  it('traces a quarter ring: out along the top, in along the right edge, back by the inner arc', () => {
+    expect(sectorPath(0, 0, 45, 5, 10, 90)).toBe(
+      'M0.0 -10.0A10 10 0 0 1 10.0 0.0L5.0 0.0A5 5 0 0 0 0.0 -5.0Z'
     );
   });
 });

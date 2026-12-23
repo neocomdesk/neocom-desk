@@ -543,7 +543,17 @@
       "rackHint": "点按槽位组即可编辑其槽位",
       "droneCount": "已发射 {{inSpace}} / {{carried}}",
       "rackCount": "{{fitted}} / {{total}}",
-      "rackCantUse_other": "{{count}} 个无法使用"
+      "rackCantUse_other": "{{count}} 个无法使用",
+      "rackMenu": {
+        "open": "打开{{rack}}的环形菜单",
+        "label": "{{rack}}操作",
+        "online": "全部上线",
+        "overload": "全部过载",
+        "offline": "全部离线",
+        "unfit": "全部卸下",
+        "unload": "卸下装填物",
+        "browse": "浏览模块"
+      }
     },
     "edit": {
       "stateLabel": "{{name}}的状态",

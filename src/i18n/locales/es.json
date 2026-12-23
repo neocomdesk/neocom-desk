@@ -567,7 +567,17 @@
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} no se puede usar",
       "rackCantUse_many": "{{count}} no se pueden usar",
-      "rackCantUse_other": "{{count}} no se pueden usar"
+      "rackCantUse_other": "{{count}} no se pueden usar",
+      "rackMenu": {
+        "open": "Abrir menú radial de {{rack}}",
+        "label": "Acciones de {{rack}}",
+        "online": "Todo en línea",
+        "overload": "Sobrecargar todo",
+        "offline": "Todo fuera de línea",
+        "unfit": "Desequipar todo",
+        "unload": "Descargar munición",
+        "browse": "Explorar módulos"
+      }
     },
     "edit": {
       "stateLabel": "Estado de {{name}}",

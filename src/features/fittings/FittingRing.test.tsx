@@ -197,7 +197,14 @@ describe('FittingRing', () => {
     rerender(<FittingRing fitting={fitting} stats={statsWith(112.5)} />);
     expect(screen.getByText('Over by 12.5')).toBeTruthy();
     expect(container.querySelectorAll('.flash-danger')).toHaveLength(1);
-    expect(container.querySelector('path.stroke-danger')).not.toBeNull();
+    const cpuTicks = container.querySelector('[data-gauge="cpu"] g')!;
+    expect(cpuTicks.querySelector('line.stroke-danger')).not.toBeNull();
+    expect(cpuTicks).toHaveClass('animate-pulse');
+  });
+
+  it('keeps the gauge still while the fit is within budget', () => {
+    const { container } = render(<FittingRing fitting={fitting} stats={statsWith(90)} />);
+    expect(container.querySelector('[data-gauge="cpu"] g')).not.toHaveClass('animate-pulse');
   });
 
   it('draws CPU and powergrid as their own rim bands, each naming its numbers on hover', async () => {
@@ -206,8 +213,9 @@ describe('FittingRing', () => {
     const powergrid = container.querySelector('[data-gauge="powergrid"]')!;
     expect(cpu).not.toBeNull();
     expect(powergrid).not.toBeNull();
-    expect(powergrid.querySelector('path[stroke-dasharray]')).not.toBeNull();
-    expect(cpu.querySelector('path[stroke-dasharray]')).toBeNull();
+    expect(cpu.querySelector('line.stroke-accent')).not.toBeNull();
+    expect(powergrid.querySelectorAll('line')).not.toHaveLength(0);
+    expect(powergrid.querySelector('line.stroke-accent')).toBeNull();
 
     sizeRing(container);
     fireEvent.pointerMove(cpu, { pointerType: 'mouse', clientX: 40, clientY: 40 });
@@ -299,7 +307,7 @@ describe('FittingRing', () => {
     const tiles = [...container.querySelectorAll('[data-module-state]')];
     const borderOf = (state: string) =>
       tiles.find((el) => el.getAttribute('data-module-state') === state)?.className;
-    expect(borderOf('overload')).toContain('border-warning');
+    expect(borderOf('overload')).toContain('border-danger');
     expect(borderOf('online')).toContain('border-accent');
   });
 
@@ -505,7 +513,7 @@ describe('FittingRing with the editor’s item actions', () => {
       </MemoryRouter>
     );
     expect(screen.getByLabelText(/^High slots 1: .*, overloaded/).className).toMatch(
-      /\bborder-warning\b/
+      /\bborder-danger\b/
     );
   });
 
@@ -748,5 +756,67 @@ describe('resolveFittingView', () => {
     expect(resolveFittingView(null, true)).toBe('list');
     expect(resolveFittingView('ring', true)).toBe('ring');
     expect(resolveFittingView('list', false)).toBe('list');
+  });
+});
+
+describe('FittingRing rack radial menu and slot look', () => {
+  const ringStats = {
+    ...statsWith(25),
+    slotCounts: { high: 3, medium: 2, low: 2, rig: 3, subsystem: 0 },
+  };
+
+  function renderWithActions(actions: FittingItemActions) {
+    return render(
+      <MemoryRouter>
+        <FittingItemActionsProvider value={actions}>
+          <FittingRing fitting={fitting} stats={ringStats} />
+        </FittingItemActionsProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('offers a radial menu button for the high, mid and low racks but not the rigs', () => {
+    const { container } = renderWithActions(fakeItemActions());
+    for (const rack of ['high', 'medium', 'low']) {
+      expect(container.querySelector(`[data-rack-menu="${rack}"]`)).not.toBeNull();
+    }
+    expect(container.querySelector('[data-rack-menu="rig"]')).toBeNull();
+  });
+
+  it('has no radial menu button without item actions or on the phone overview', () => {
+    const { container, rerender } = render(<FittingRing fitting={fitting} stats={ringStats} />);
+    expect(container.querySelector('[data-rack-menu]')).toBeNull();
+    rerender(
+      <FittingItemActionsProvider value={fakeItemActions()}>
+        <FittingRing fitting={fitting} stats={ringStats} compact />
+      </FittingItemActionsProvider>
+    );
+    expect(container.querySelector('[data-rack-menu]')).toBeNull();
+  });
+
+  it('turns a whole rack offline from its radial menu', async () => {
+    const actions = fakeItemActions();
+    const { container } = renderWithActions(actions);
+    fireEvent.click(container.querySelector('[data-rack-menu="high"]')!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Offline all' }));
+    expect(actions.setGroupState).toHaveBeenCalledWith([{ slot: 'high', slotIndex: 0 }], 'offline');
+  });
+
+  it('unfits a whole rack and disables unload when no module holds a charge', async () => {
+    const actions = fakeItemActions();
+    const { container } = renderWithActions(actions);
+    fireEvent.click(container.querySelector('[data-rack-menu="low"]')!);
+    expect(await screen.findByRole('menuitem', { name: 'Unload charges' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Unfit all' }));
+    expect(actions.removeGroup).toHaveBeenCalledWith([{ slot: 'low', slotIndex: 0 }]);
+  });
+
+  it('tints an active module green and leaves an online one untinted', () => {
+    const { container } = render(<FittingRing fitting={fitting} stats={ringStats} />);
+    expect(container.querySelector('[data-state-tint="active"]')).not.toBeNull();
+    expect(container.querySelector('[data-state-tint="online"]')).toBeNull();
   });
 });

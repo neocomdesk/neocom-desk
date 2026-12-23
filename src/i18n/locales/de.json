@@ -555,7 +555,17 @@
       "droneCount": "{{inSpace}} von {{carried}} gestartet",
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} nicht nutzbar",
-      "rackCantUse_other": "{{count}} nicht nutzbar"
+      "rackCantUse_other": "{{count}} nicht nutzbar",
+      "rackMenu": {
+        "open": "Radialmenü für {{rack}} öffnen",
+        "label": "Aktionen für {{rack}}",
+        "online": "Alle online",
+        "overload": "Alle übertakten",
+        "offline": "Alle offline",
+        "unfit": "Alle entfernen",
+        "unload": "Ladungen entladen",
+        "browse": "Module durchsuchen"
+      }
     },
     "edit": {
       "stateLabel": "Zustand von {{name}}",

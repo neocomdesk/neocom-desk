@@ -567,7 +567,17 @@
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} inutilisable",
       "rackCantUse_many": "{{count}} inutilisables",
-      "rackCantUse_other": "{{count}} inutilisables"
+      "rackCantUse_other": "{{count}} inutilisables",
+      "rackMenu": {
+        "open": "Ouvrir le menu radial : {{rack}}",
+        "label": "Actions : {{rack}}",
+        "online": "Tout en ligne",
+        "overload": "Tout surchauffer",
+        "offline": "Tout hors ligne",
+        "unfit": "Tout retirer",
+        "unload": "Décharger les munitions",
+        "browse": "Parcourir les modules"
+      }
     },
     "edit": {
       "stateLabel": "État de {{name}}",
