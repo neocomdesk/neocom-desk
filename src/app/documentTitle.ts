@@ -1,4 +1,5 @@
 import { matchPath } from 'react-router-dom';
+import { LANGUAGE_HOMES } from '@/i18n/languages';
 import { tabFromPathname, tabPath } from '@/lib/pageTabs';
 import { tabbedPageFor } from './pageTabs';
 import type { AppRoutePath } from './routeScopes';
@@ -67,6 +68,7 @@ const ROUTE_TITLE_KEYS = {
 const OTHER_ROUTE_TITLE_KEYS: Record<string, readonly string[]> = {
   '/': ['app.landingTitle'],
   '/login': ['app.landingTitle'],
+  ...Object.fromEntries(LANGUAGE_HOMES.map(({ route }) => [route, ['app.landingTitle']])),
   '/callback': [],
   '/error': ['error.title'],
   '/s/:shareId': ['share.title'],

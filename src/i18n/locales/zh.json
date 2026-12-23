@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "EVE Online 伴侣应用与工具",
+    "landingDescription": "免费的 EVE Online 伴侣应用，支持你的所有角色：技能计划、装配、制造、行星开发（PI）、市场、钱包、军团工具，关闭游戏时也能收到提醒。",
     "tagline": "技能计划、制造利润、市场订单、殖民地和采矿税——你驾驶的每一个角色，尽在一处。",
     "shortcuts": {
       "alerts": "警报",
@@ -5280,6 +5281,7 @@
     "footerPrivacy": "隐私政策",
     "footerDataCredit": "数据来源",
     "footerFaq": "常见问题",
+    "footerLanguages": "语言",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "无法开始登录。请检查网络连接后重试。"

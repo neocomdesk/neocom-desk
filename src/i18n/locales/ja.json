@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "EVE Online コンパニオンアプリ＆ツール",
+    "landingDescription": "EVE Onlineの無料コンパニオンアプリ。スキルプラン、フィッティング、製造、惑星開発（PI）、マーケット、ウォレット、コーポレーション用ツールを全キャラクターで使え、ゲームを閉じていても通知が届きます。",
     "tagline": "スキルプラン、製造マージン、マーケット注文、コロニー、採掘税。あなたが操るすべてのキャラクターを、ひとつの場所で。",
     "shortcuts": {
       "alerts": "アラート",
@@ -5280,6 +5281,7 @@
     "footerPrivacy": "プライバシーポリシー",
     "footerDataCredit": "データのクレジット",
     "footerFaq": "FAQ",
+    "footerLanguages": "言語",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "ログインを開始できませんでした。接続を確認して、もう一度お試しください。"

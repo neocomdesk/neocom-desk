@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "EVE-Online-Begleit-App und Tools",
+    "landingDescription": "Kostenlose Begleit-App für EVE Online und alle Ihre Charaktere: Skillpläne, Fittings, Industrie, PI, Markt, Wallet, Corp-Tools und Benachrichtigungen, auch wenn das Spiel geschlossen ist.",
     "tagline": "Skillpläne, Baumargen, Marktaufträge, Kolonien und Bergbausteuer – jeder Charakter, den Sie fliegen, an einem Ort.",
     "shortcuts": {
       "alerts": "Benachrichtigungen",
@@ -5513,6 +5514,7 @@
     "footerPrivacy": "Datenschutzerklärung",
     "footerDataCredit": "Datenquellen",
     "footerFaq": "FAQ",
+    "footerLanguages": "Sprache",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "Die Anmeldung konnte nicht gestartet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."

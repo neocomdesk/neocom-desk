@@ -1,5 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { homeLanguage } from '@/i18n/languages';
 
 export const LANDING_SHELL_ID = 'landing-shell';
 
@@ -19,7 +20,7 @@ export function releaseLandingShell(): void {
 export function LandingShellOffLandingRelease(): null {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
-    if (!LANDING_PATHS.has(pathname)) releaseLandingShell();
+    if (!LANDING_PATHS.has(pathname) && homeLanguage(pathname) === null) releaseLandingShell();
   }, [pathname]);
   return null;
 }

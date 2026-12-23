@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@/i18n';
@@ -9,6 +9,8 @@ import { assignLocation } from '@/app/navigation';
 import { DISCORD_URL, REPO_URL, YOUTUBE_CHANNEL_URL } from '@/lib/links';
 import { PLAY_STORE_PACKAGE } from '@/lib/playStoreApp';
 import { LANDING_SHELL_ATTR, LANDING_SHELL_ID } from '@/app/landingShell';
+import { LANGUAGE_STORAGE_KEY, savedLanguage } from '@/i18n/language';
+import { LANGUAGES, homePath } from '@/i18n/languages';
 import { takeLoginReturnTo } from '@/auth/loginReturnTo';
 import { Login } from './Login';
 
@@ -181,6 +183,19 @@ describe('Login', () => {
     expect(screen.getByRole('contentinfo')).not.toBeNull();
     expect(main?.contains(screen.getByRole('contentinfo'))).toBe(false);
     expect(container.querySelectorAll('main svg:not([aria-hidden])')).toHaveLength(0);
+  });
+
+  it('links every language home page and remembers the one picked', async () => {
+    renderLogin();
+    const nav = within(await screen.findByRole('navigation', { name: 'Language' }));
+    expect(nav.getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(
+      LANGUAGES.map(({ code }) => homePath(code))
+    );
+    const german = nav.getByRole('link', { name: 'Deutsch' });
+    german.addEventListener('click', (event) => event.preventDefault());
+    fireEvent.click(german);
+    expect(savedLanguage()).toBe('de');
+    localStorage.removeItem(LANGUAGE_STORAGE_KEY);
   });
 
   it('links the footer "Free & open source" text to the repo', async () => {

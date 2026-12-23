@@ -94,7 +94,7 @@
           document.head.appendChild(c);
         }
         if (
-          (p === '/' || p === '/login') &&
+          (p === '/' || p === '/login' || /^\/(de|fr|ru|ja|ko|es|zh)\/?$/.test(p)) &&
           localStorage.getItem('neocom:has-character') !== '1' &&
           sessionStorage.getItem('playStoreApp') !== '1' &&
           document.referrer.indexOf('android-app://com.neocomdesk.app') !== 0

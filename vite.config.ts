@@ -17,7 +17,8 @@ import { localeSplitPlugin } from './src/i18n/localeSplitPlugin.ts';
 import { buildPwaShortcuts, type PwaShortcutStrings } from './src/app/pwaShortcuts.ts';
 import { deferEntryHtml, importMapProblem } from './src/app/deferredEntry.ts';
 import { lazySdeGlobIgnores } from './src/sde/lazySdeFiles.ts';
-import { publicPageHtml, type PublicPage } from './src/app/publicPageHtml.ts';
+import { languageHomeHtml, publicPageHtml, type PublicPage } from './src/app/publicPageHtml.ts';
+import { LANGUAGE_HOMES, homePath, LANGUAGES } from './src/i18n/languages.ts';
 import { sitemapXml } from './workers/link-preview/searchPages.mjs';
 import {
   bootClosure,
@@ -175,11 +176,32 @@ function spaFallbackHtml() {
     apply: 'build' as const,
     closeBundle() {
       copyFileSync('dist/index.html', 'dist/404.html');
-      writeFileSync('dist/sitemap.xml', sitemapXml());
+      writeFileSync(
+        'dist/sitemap.xml',
+        sitemapXml(LANGUAGES.map(({ code }) => ({ code, path: homePath(code) })))
+      );
       const html = readFileSync('dist/index.html', 'utf-8');
       for (const page of PUBLIC_PAGES) {
         mkdirSync(dirname(`dist/${page.path}`), { recursive: true });
         writeFileSync(`dist/${page.path}.html`, publicPageHtml(html, page));
+      }
+      for (const { code } of LANGUAGE_HOMES) {
+        const { app } = JSON.parse(readFileSync(`src/i18n/locales/${code}.json`, 'utf-8')) as {
+          app: { name: string; landingTitle: string; landingDescription: string };
+        };
+        mkdirSync(`dist/${code}`, { recursive: true });
+        writeFileSync(
+          `dist/${code}/index.html`,
+          languageHomeHtml(html, {
+            code,
+            title: `${app.landingTitle} — ${app.name}`,
+            description: app.landingDescription,
+            shell: readFileSync(
+              `src/features/landing/landingShell.${code}.snapshot.html`,
+              'utf-8'
+            ).trim(),
+          })
+        );
       }
     },
   };
@@ -453,6 +475,7 @@ export default defineConfig({
           '**/images/ship-tree/hull/**',
           '**/icons/icon-512*.png',
           '404.html',
+          ...LANGUAGE_HOMES.map(({ code }) => `${code}/index.html`),
           '**/brand/**',
           '**/version.json',
           '**/lazy-chunks.json',

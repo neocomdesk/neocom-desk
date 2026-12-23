@@ -6,11 +6,13 @@ import { SEARCH_PAGES, SITE, cardImagePath, sitemapXml } from './searchPages.mjs
 import { isVisitorPath } from '@/app/visitorMode';
 import { tabbedPageFor } from '@/app/pageTabs';
 import { tabFromPathname } from '@/lib/pageTabs';
+import { LANGUAGES, homePath } from '@/i18n/languages';
 import { documentTitleFor } from '@/app/documentTitle';
 import { encodeFittingShare } from '@/engine/fittings/fittingShare';
 import { encodeAppraisalList } from '@/engine/market/appraisalListCode';
 
 const HTML = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const HOMES = LANGUAGES.map(({ code }) => ({ code, path: homePath(code) }));
 const OP = '665032ab-73c6-45f3-9abf-03c49fd18b59';
 const NOW = Date.parse('2026-12-21T12:00:00Z');
 const BOT = 'Mozilla/5.0 (compatible; Discordbot/2.0)';
@@ -176,10 +178,21 @@ describe('search pages', () => {
   });
 
   it('lists every search page once in the sitemap', () => {
-    const locs = [...sitemapXml().matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    const locs = [...sitemapXml(HOMES).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
     expect(new Set(locs).size).toBe(locs.length);
-    expect(locs).toEqual(expect.arrayContaining(['/', ...paths].map((p) => SITE + p)));
+    expect(locs).toEqual(
+      expect.arrayContaining([...HOMES.map((h) => h.path), ...paths].map((p) => SITE + p))
+    );
   });
+});
+
+it('ties every language home to all the others in the sitemap', () => {
+  const homes = sitemapXml(HOMES)
+    .split('\n')
+    .filter((line) => line.includes('hreflang'));
+  expect(homes).toHaveLength(LANGUAGES.length);
+  for (const line of homes) expect(line.match(/hreflang=/g)).toHaveLength(LANGUAGES.length + 1);
+  expect(homes[0]).toContain('hreflang="ru" href="https://neocomdesk.com/ru/"');
 });
 
 describe('data cards', () => {
