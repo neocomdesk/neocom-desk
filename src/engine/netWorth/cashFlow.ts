@@ -3,7 +3,7 @@ import type { JournalRow } from '../journalNetting';
 import { parseInstant } from '../esiInstant';
 import { shiftUtcDate, utcDay } from '../localDay';
 
-export type CashFlowDays = 7 | 30 | 90;
+export type CashFlowDays = 7 | 30 | 90 | 365;
 
 export interface CashFlow {
   earned: number;

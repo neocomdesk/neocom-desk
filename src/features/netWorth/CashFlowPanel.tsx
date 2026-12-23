@@ -12,6 +12,7 @@ import {
   StatChips,
 } from '@/components/ui';
 import { classifyJournal, type JournalRow } from '@/engine/journalNetting';
+import { journalWeeklyFlow } from '@/engine/journalDailyFlow';
 import { utcDay } from '@/engine/localDay';
 import { useNow } from '@/lib/useNow';
 import { cashFlow, type CashFlowDays } from '@/engine/netWorth/cashFlow';
@@ -64,6 +65,9 @@ export function CashFlowPanel({ characters }: CashFlowPanelProps) {
     () => cashFlow(rows, Number(period) as CashFlowDays, today),
     [rows, period, today]
   );
+
+  const weekly = period === '365';
+  const bars = useMemo(() => (weekly ? journalWeeklyFlow(flow.days) : flow.days), [weekly, flow]);
 
   if (load.status === 'failed') {
     return (
@@ -131,15 +135,15 @@ export function CashFlowPanel({ characters }: CashFlowPanelProps) {
           }
         >
           <LazyIskFlowChartBars
-            days={flow.days}
+            days={bars}
             selectedDay={null}
             readOnly={touch}
             onSelectDay={(day) => {
-              const found = flow.days.find((d) => d.day === day);
+              const found = bars.find((d) => d.day === day);
               if (!found || (found.in === 0 && found.out === 0)) return;
               const params = new URLSearchParams({
                 [JOURNAL_FIELD_TO_PARAM.startDate]: day,
-                [JOURNAL_FIELD_TO_PARAM.endDate]: day,
+                [JOURNAL_FIELD_TO_PARAM.endDate]: found.to ?? day,
               });
               navigate(`/wallet/journal?${params}`);
             }}
@@ -147,7 +151,13 @@ export function CashFlowPanel({ characters }: CashFlowPanelProps) {
         </Suspense>
       </div>
       <div className="mt-2">
-        <IskFlowLegend>{!touch && <span>{t('wallet.cashFlow.clickHint')}</span>}</IskFlowLegend>
+        <IskFlowLegend>
+          {weekly ? (
+            <span>{t(touch ? 'wallet.cashFlow.weekBars' : 'wallet.cashFlow.clickHintWeek')}</span>
+          ) : (
+            !touch && <span>{t('wallet.cashFlow.clickHint')}</span>
+          )}
+        </IskFlowLegend>
       </div>
       <p className="mt-2 flex flex-wrap items-baseline justify-between gap-2 text-xs text-text-dim">
         <span>

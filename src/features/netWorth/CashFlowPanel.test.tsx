@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import '@/i18n';
 import { shiftUtcDate, utcDay } from '@/engine/localDay';
 import type { WalletJournalEntry } from '@/esi/endpoints';
@@ -13,8 +13,25 @@ vi.mock('@/features/character/walletJournalAll', () => ({
   loadAllCharactersJournals: vi.fn(),
 }));
 vi.mock('@/features/character/IskFlowChartBars', () => ({
-  default: () => <div data-testid="bars" />,
+  default: ({
+    days,
+    onSelectDay,
+  }: {
+    days: { day: string }[];
+    onSelectDay: (day: string) => void;
+  }) => (
+    <button
+      data-testid="bars"
+      data-count={days.length}
+      onClick={() => onSelectDay(days[days.length - 1]!.day)}
+    />
+  ),
 }));
+
+function Where() {
+  const { pathname, search } = useLocation();
+  return <output>{pathname + search}</output>;
+}
 
 const today = utcDay(Date.now());
 let id = 0;
@@ -49,6 +66,7 @@ const renderPanel = () =>
   render(
     <MemoryRouter>
       <CashFlowPanel characters={[{ characterId: 1, name: 'Ava' }]} />
+      <Where />
     </MemoryRouter>
   );
 
@@ -83,6 +101,19 @@ describe('CashFlowPanel', () => {
     act(() => void useWalletRange.getState().setValue('7'));
     expect(await screen.findByText('1,000')).toBeInTheDocument();
     expect(screen.queryByText('5,000')).not.toBeInTheDocument();
+  });
+
+  it('draws a year as one bar per week, and a week opens the Journal on its seven days', async () => {
+    load([line(0, 1000), line(300, 4000)]);
+    act(() => void useWalletRange.getState().setValue('365'));
+    renderPanel();
+    expect(await screen.findByText('5,000')).toBeInTheDocument();
+    const bars = await screen.findByTestId('bars');
+    expect(bars).toHaveAttribute('data-count', '53');
+    expect(screen.getByText('Click a week to open it in the Journal')).toBeInTheDocument();
+    await userEvent.click(bars);
+    const { search } = new URL(screen.getByRole('status').textContent!, 'https://example.test');
+    expect([...new URLSearchParams(search).values()]).toEqual([shiftUtcDate(today, -6), today]);
   });
 
   it('says when the history starts inside the period', async () => {

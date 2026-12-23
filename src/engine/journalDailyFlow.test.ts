@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { JournalRow } from './journalNetting';
-import { journalDailyFlow, journalFlowWindow } from './journalDailyFlow';
+import { journalDailyFlow, journalFlowWindow, journalWeeklyFlow } from './journalDailyFlow';
 
 function row(over: Partial<JournalRow> & { id: number }): JournalRow {
   return { date: '2026-10-07T12:00:00Z', ref_type: 'bounty_prizes', description: '', ...over };
@@ -106,5 +106,27 @@ describe('journalDailyFlow malformed dates', () => {
       row({ id: 2, date: 'garbage', amount: 999 }),
     ]);
     expect(days).toEqual([{ day: '2026-10-07', in: 100, out: 0, net: 100 }]);
+  });
+});
+
+describe('journalWeeklyFlow', () => {
+  const daily = journalDailyFlow(
+    [
+      row({ id: 1, date: '2026-10-09T01:00:00Z', amount: 10 }),
+      row({ id: 2, date: '2026-10-03T01:00:00Z', amount: -4 }),
+      row({ id: 3, date: '2026-10-02T01:00:00Z', amount: 7 }),
+    ],
+    { from: '2026-10-01', to: '2026-10-09' }
+  );
+
+  it('sums seven-day bars ending on the newest day, the oldest bar holding the rest', () => {
+    expect(journalWeeklyFlow(daily)).toEqual([
+      { day: '2026-10-01', to: '2026-10-02', in: 7, out: 0, net: 7 },
+      { day: '2026-10-03', to: '2026-10-09', in: 10, out: 4, net: 6 },
+    ]);
+  });
+
+  it('is empty for no days', () => {
+    expect(journalWeeklyFlow([])).toEqual([]);
   });
 });
