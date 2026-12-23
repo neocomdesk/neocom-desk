@@ -12,7 +12,7 @@ describe('AssumedCustomsNote', () => {
         <AssumedCustomsNote names={['Hek VIII', 'Lustrevik III']} />
       </MemoryRouter>
     );
-    expect(screen.getByText(/assume 10% customs on Hek VIII, Lustrevik III/)).toBeTruthy();
+    expect(screen.getByText(/Assumed 10% customs: Hek VIII, Lustrevik III/)).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Set the rate on Plan' }).getAttribute('href')).toBe(
       '/planetary-industry/plan#customs'
     );

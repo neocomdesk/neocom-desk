@@ -8,7 +8,7 @@ import { InlineError } from '@/components/ui/InlineError';
 import { db } from '@/db';
 import { clearPlanetRichness, setPlanetRichness } from '@/sync';
 import type { PlanetType } from '@/engine/pi/goalTypes';
-import { planetName } from './mapText';
+import { planetTypeName } from '../piText';
 import { PlanetImage } from '../PlanetImage';
 
 export interface RichnessResource {
@@ -62,7 +62,7 @@ export function ColonyRichness({
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <PlanetImage type={type} size={28} />
-        <p className="text-sm text-text-dim">{planetName(t, type)}</p>
+        <p className="text-sm text-text-dim">{planetTypeName(t, type)}</p>
         <span
           className={cx(
             eyebrowClassName,

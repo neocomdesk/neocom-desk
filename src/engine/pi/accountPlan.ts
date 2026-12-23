@@ -3,7 +3,7 @@ import type { PiData } from '@/sde/types';
 import { estimateChain } from './chainEstimate';
 import { baselineTotal } from './baseline';
 import { haulingOf } from './goalPlanSteps/flows';
-import type { JumpsFn, PlannerColony, PlannerPolicy, PriceBooks } from './goalTypes';
+import type { Flow, FlowEnd, JumpsFn, PlannerColony, PlannerPolicy, PriceBooks } from './goalTypes';
 import { HOURS_PER_DAY } from './planAdvice';
 import { salesCapPerDay, thinSales, type ThinSales } from './salesCap';
 
@@ -25,6 +25,14 @@ export interface AccountLeg {
   jumps: number | null;
 }
 
+export interface AccountMove {
+  from: FlowEnd;
+  to: number;
+  typeId: number;
+  unitsPerDay: number;
+  m3PerWeek: number;
+}
+
 export interface AccountGroup {
   typeId: number | null;
   planetIds: number[];
@@ -35,6 +43,7 @@ export interface AccountGroup {
   hostId: number | null;
   m3PerWeek: number;
   legs: AccountLeg[];
+  moves: AccountMove[];
   buys: boolean;
   thin: ThinSales | null;
 }
@@ -61,6 +70,7 @@ interface Chain {
   hostId: number;
   m3PerWeek: number;
   legs: AccountLeg[];
+  moves: AccountMove[];
   buys: boolean;
   thin: ThinSales | null;
 }
@@ -115,9 +125,29 @@ function chainOnColonies(
     hostId,
     m3PerWeek: haulingOf(touches, pi).m3PerWeek,
     legs: [...legs.values()].sort((a, b) => a.from - b.from || a.to - b.to),
+    moves: movesOf(touches, pi),
     buys: allowBuy && touches.some((f) => f.from === 'hub'),
     thin: thinSales(result.unitsPerDay, trades),
   };
+}
+
+function movesOf(flows: readonly Flow[], pi: PiData): AccountMove[] {
+  const moves = new Map<string, AccountMove>();
+  for (const flow of flows) {
+    if (flow.to === 'hub' || flow.from === flow.to) continue;
+    const key = `${flow.from}>${flow.to}:${flow.typeId}`;
+    const move = moves.get(key) ?? {
+      from: flow.from,
+      to: flow.to,
+      typeId: flow.typeId,
+      unitsPerDay: 0,
+      m3PerWeek: 0,
+    };
+    move.unitsPerDay += flow.unitsPerHour * HOURS_PER_DAY;
+    move.m3PerWeek += haulingOf([flow], pi).m3PerWeek;
+    moves.set(key, move);
+  }
+  return [...moves.values()].sort((a, b) => b.m3PerWeek - a.m3PerWeek || a.typeId - b.typeId);
 }
 
 const sum = (ids: readonly number[], figure: ReadonlyMap<number, number>) =>
@@ -135,6 +165,7 @@ function groupOf(chain: Chain, apartPerDay: number): AccountGroup {
     hostId: chain.hostId,
     m3PerWeek: chain.m3PerWeek,
     legs: chain.legs,
+    moves: chain.moves,
     buys: chain.buys,
     thin: chain.thin,
   };
@@ -151,6 +182,7 @@ function aloneGroup(planetId: number, perDay: number): AccountGroup {
     hostId: null,
     m3PerWeek: 0,
     legs: [],
+    moves: [],
     buys: false,
     thin: null,
   };

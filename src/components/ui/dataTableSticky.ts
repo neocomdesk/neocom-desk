@@ -1,7 +1,9 @@
 const STICKY_START_BASE = 'sticky left-0 z-10 max-md:border-r max-md:border-line';
 const STICKY_START = `${STICKY_START_BASE} bg-bg`;
 const STICKY_START_ON_PANEL = `${STICKY_START_BASE} bg-panel`;
+const STICKY_START_ON_PANEL_2 = `${STICKY_START_BASE} bg-panel-2`;
 
-export function stickyStartClass(column: { stickyStartOnPanel?: boolean }) {
+export function stickyStartClass(column: { stickyStartOnPanel?: boolean | 'panel-2' }) {
+  if (column.stickyStartOnPanel === 'panel-2') return STICKY_START_ON_PANEL_2;
   return column.stickyStartOnPanel ? STICKY_START_ON_PANEL : STICKY_START;
 }

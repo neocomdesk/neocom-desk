@@ -41,6 +41,34 @@ export async function mockHubPrices(page: Page): Promise<void> {
   });
 }
 
+const JITA = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'e2e/support/piJitaPrices.json'), 'utf8')
+) as Record<string, readonly [buy: number, sell: number]>;
+
+export async function mockJitaPrices(page: Page): Promise<void> {
+  await mockHubVolume(page);
+  await page.route('https://market.fuzzwork.co.uk/**', async (route) => {
+    const types = new URL(route.request().url()).searchParams.get('types') ?? '';
+    const body = Object.fromEntries(
+      types
+        .split(',')
+        .filter((id) => id in JITA)
+        .map((id) => [
+          id,
+          {
+            buy: { max: JITA[id][0], volume: 500_000, orderCount: 40 },
+            sell: { min: JITA[id][1], volume: 500_000, orderCount: 40 },
+          },
+        ])
+    );
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(body),
+    });
+  });
+}
+
 export async function mockFlatHubPrices(
   page: Page,
   quote: { buy: number; sell: number }

@@ -29,6 +29,9 @@ describe('pickedQuestion', () => {
     expect(pickedQuestion(null, '#customs')).toBe('product');
     expect(pickedQuestion('make-more', '#customs')).toBe('product');
   });
+  it('a link to one colony opens Improve my planets over any URL question', () => {
+    expect(pickedQuestion('product', '#plan-colony-1')).toBe('make-more');
+  });
 });
 
 describe('planQuestionParam (?q=)', () => {

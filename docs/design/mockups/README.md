@@ -20,7 +20,7 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 
 | Folder | Issue | Chosen |
 |---|---|---|
-| [pi-redesign](pi-redesign/README.md) | Review request (no issue yet) | Not chosen yet: fourth version, combined with PiClarity. Colonies, Plan and Map each answer one question; supply run, goal blockers and have against need link them |
+| [pi-redesign](pi-redesign/README.md) | Review request (no issue yet) | Built. Fourth version, combined with PiClarity; real-app shots in `implemented/`. Colonies, Plan and Map each answer one question; supply run, goal blockers and have against need link them |
 | [pi-pim-batch](pi-pim-batch/README.md) | /add-missing-features (PIM) | Not chosen yet: colony forecast, planet rows in Place Info, customs office link |
 | [character-long-names](character-long-names/README.md) | #7727 | Built: names wrap; table stacks on phones; screenshots in `implemented/` |
 | [fitting-apply-skill-plan](fitting-apply-skill-plan/README.md) | Owner request (no issue yet) | Built: Skill Plans listed in the Fitting's Skills menu; stats assume the plan is trained |

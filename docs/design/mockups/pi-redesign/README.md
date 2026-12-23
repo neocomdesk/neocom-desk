@@ -2,7 +2,7 @@
 
 Source: `src/mockups/PiRedesign.stories.tsx` (`mockups-piredesign--*`). Sample pilot with six colonies. Most ISK figures come from the app's engine at Jita prices; Command Center load, rebuild step wording, alt colonies, least-hauling totals, the rebuild alternative, the price spike, thin sales, every figure under Best use of all your planets, customs office stock, the dry-out and fill forecasts, some storage details and Tanoo I's existing Coolant factory (and so the supply run and its hours left) are illustrative. Recipe amounts and volumes are the game's.
 
-Not chosen yet. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from a separate `PiClarity` mockup, which is not in this repo (supply run, blocker with its fix, have against need, clock times).
+Chosen and built. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from a separate `PiClarity` mockup, which is not in this repo (supply run, blocker with its fix, have against need, clock times).
 
 ## The idea
 

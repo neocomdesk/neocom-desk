@@ -3,20 +3,19 @@ import type { PiData } from '@/sde/types';
 import { forecastColony, forecastHoursToFull, type ColonyForecast } from '@/engine/pi/forecast';
 import { parseInstant } from '@/engine/esiInstant';
 import { colonyAttention } from '@/engine/pi/colonyStatus';
-import { fractionOfFirstDayRate, hasYieldBaseline } from '@/engine/pi/extraction';
-import { quickWinMinutes, type QuickWin } from '@/engine/pi/planAdvice';
+import type { QuickWin } from '@/engine/pi/planAdvice';
 import type { ColonyStatus } from '@/engine/pi/types';
 import {
   extractorExpiryMs,
   extractorInstallMs,
   colonyStatusFromPins,
   colonyStorageFill,
-  extractorProgramsFromPins,
   hasUnverifiedExtractors,
   pinRole,
 } from '@/engine/pi/colonyPins';
 import { allExtractionStopped, builtAdvice } from '../systemPlanetModel';
 import { colonyPlan } from '../colonyPlan';
+import { workingPins } from '../feedableColony';
 import { colonyStorage } from '../colonyThroughput';
 import { fillsBeforeHaul } from '../colonyFillModel';
 import { HOUR_MS } from '@/lib/age';
@@ -65,10 +64,6 @@ export type FaultTag =
   | { kind: 'room-factories'; productTypeId: number; count: number; gainPerDay: number | null }
   | { kind: 'stale'; hours: number };
 
-export function faultTagKey(tag: FaultTag): string {
-  return tag.kind === 'room-factories' ? `${tag.kind}:${tag.productTypeId}` : tag.kind;
-}
-
 export type IdleMark = 'markable' | 'expected' | 'stale' | null;
 
 export interface IdleMarkFacts {
@@ -92,89 +87,6 @@ export function idleMark(facts: IdleMarkFacts): IdleMark {
     facts.tags.every((tag) => tag.kind === 'idle-factories');
   if (!idleOnly) return null;
   return expectedIdle === idleFactories ? 'expected' : 'markable';
-}
-
-export type PrimaryAction =
-  | { kind: 'restart'; stopped: boolean; gainPerDay: number | null; minutes: number | null }
-  | { kind: 'restart-by'; byMs: number; keepsPerDay: number | null }
-  | { kind: 'haul'; savesPerDay: number | null; minutes: number }
-  | { kind: 'fix-factories'; count: number; gainPerDay: number | null; minutes: number }
-  | { kind: 'add-extractors'; count: number; gainPerDay: number | null; minutes: number }
-  | { kind: 'add-factories'; count: number; gainPerDay: number | null; minutes: number }
-  | { kind: 'details'; perDay: number | null };
-
-export function primaryAction(args: {
-  status: CheckStatus;
-  quickWins: readonly QuickWin[];
-  soonestExpiryMs: number | null;
-  todayPerDay: number | null;
-}): PrimaryAction {
-  const { status, quickWins } = args;
-  const find = <K extends QuickWin['detail']['kind']>(kind: K) =>
-    quickWins.find((win) => win.detail.kind === kind);
-  const restartWins = quickWins.filter((win) => win.detail.kind === 'restart');
-  const stoppedWin = restartWins.find(
-    (win) => win.detail.kind === 'restart' && win.detail.reason === 'stopped'
-  );
-  const decayedWin = restartWins.find(
-    (win) => win.detail.kind === 'restart' && win.detail.reason === 'decayed'
-  );
-
-  if (status === 'stopped') {
-    const win = stoppedWin ?? decayedWin;
-    return {
-      kind: 'restart',
-      stopped: true,
-      gainPerDay: stoppedWin
-        ? restartWins.reduce<number | null>(
-            (sum, w) => (w.gainPerDay === null || sum === null ? null : sum + w.gainPerDay),
-            0
-          )
-        : null,
-      minutes: win?.minutes ?? null,
-    };
-  }
-  if (decayedWin) {
-    return {
-      kind: 'restart',
-      stopped: false,
-      gainPerDay: decayedWin.gainPerDay,
-      minutes: decayedWin.minutes,
-    };
-  }
-  if (status === 'expiring' && args.soonestExpiryMs !== null) {
-    return { kind: 'restart-by', byMs: args.soonestExpiryMs, keepsPerDay: args.todayPerDay };
-  }
-  const storage = find('storage');
-  if (storage) {
-    return { kind: 'haul', savesPerDay: storage.gainPerDay, minutes: storage.minutes };
-  }
-  const idle = find('idle-factories');
-  if (idle && idle.detail.kind === 'idle-factories') {
-    return {
-      kind: 'fix-factories',
-      count: idle.detail.pinCount,
-      gainPerDay: idle.gainPerDay,
-      minutes: idle.minutes,
-    };
-  }
-  for (const win of quickWins) {
-    if (win.detail.kind !== 'spare-room') continue;
-    return win.detail.what === 'extractors'
-      ? {
-          kind: 'add-extractors',
-          count: win.detail.extraEcus,
-          gainPerDay: win.gainPerDay,
-          minutes: win.minutes,
-        }
-      : {
-          kind: 'add-factories',
-          count: win.detail.factories,
-          gainPerDay: win.gainPerDay,
-          minutes: win.minutes,
-        };
-  }
-  return { kind: 'details', perDay: status === 'unknown' ? null : args.todayPerDay };
 }
 
 export interface ExtractorFacts {
@@ -215,21 +127,35 @@ export interface ColonyCheckRow {
   radiusKm: number | null;
   status: CheckStatus;
   extractor: ExtractorFacts;
-  slowedToFraction: number | null;
   storage: StorageFacts;
   load: LoadFacts;
   idleFactories: number;
   idleMark: IdleMark;
   tags: FaultTag[];
-  action: PrimaryAction;
   quickWins: readonly QuickWin[];
   todayPerDay: number | null;
   dataAgeHours: number | null;
 }
 
+export interface ColonyEntry {
+  row: ColonyCheckRow;
+  planet: CharacterPlanet;
+  detail: CharacterPlanetDetail | null;
+  fetchedAtMs: number | null;
+  adviceReady: boolean;
+}
+
 export interface RowAdvice {
   quickWins: readonly QuickWin[];
   todayPerDay: number | null;
+}
+
+export function rowAdvice(
+  advice: RowAdvice | null | undefined,
+  pricesFailed: boolean
+): RowAdvice | null {
+  if (!advice) return null;
+  return pricesFailed ? { quickWins: advice.quickWins, todayPerDay: null } : advice;
 }
 
 export interface RowInput {
@@ -296,9 +222,10 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
   const built = detail && pi ? builtAdvice(planet, detail, pi, input.radiusKm, nowMs) : null;
   const storage = built && pi ? colonyStorage(built, pins, pi, haulHours) : null;
   const idle = built && pi ? colonyPlan(built, pi).idle : null;
-  const idleFactories = idle
-    ? idle.lines.reduce((sum, entry) => sum + entry.line.surplusPins, 0)
-    : 0;
+  const starvedFactories = built && pi ? pins.length - workingPins(pins, pi).length : 0;
+  const idleFactories =
+    starvedFactories +
+    (idle ? idle.lines.reduce((sum, entry) => sum + entry.line.surplusPins, 0) : 0);
   const forecast =
     detail && pi
       ? forecastColony({
@@ -316,14 +243,6 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
   const fill = pi ? colonyStorageFill(pins, pi) : null;
 
   const { facts: extractor } = extractorFacts(pins, nowMs);
-  const slowed = status.decayed
-    ? Math.min(
-        ...extractorProgramsFromPins(pins)
-          .filter(hasYieldBaseline)
-          .map((program) => fractionOfFirstDayRate(program, nowMs))
-      )
-    : null;
-
   const rawStatus = checkStatus({
     verified,
     status,
@@ -385,7 +304,6 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
     radiusKm: input.radiusKm,
     status: rowStatus,
     extractor,
-    slowedToFraction: slowed !== null && Number.isFinite(slowed) ? slowed : null,
     storage: {
       hoursToFull,
       extractionStopped: built !== null && allExtractionStopped(built),
@@ -410,12 +328,6 @@ export function colonyCheckRow(input: RowInput): ColonyCheckRow {
     idleFactories,
     idleMark: mark,
     tags: rowTags,
-    action: primaryAction({
-      status: rowStatus,
-      quickWins: rowWins,
-      soonestExpiryMs: extractor.expiryMs,
-      todayPerDay,
-    }),
     quickWins: rowWins,
     todayPerDay,
     dataAgeHours,
@@ -433,165 +345,6 @@ export function compareRows(a: ColonyCheckRow, b: ColonyCheckRow): number {
 
 export function sortRows(rows: readonly ColonyCheckRow[]): ColonyCheckRow[] {
   return [...rows].sort(compareRows);
-}
-
-const CHIP_STATUSES = ['stopped', 'expiring'] as const;
-
-function rowsSummary(rows: readonly ColonyCheckRow[]) {
-  const expiries = rows.flatMap((row) =>
-    row.status === 'stopped' || row.extractor.expiryMs === null ? [] : [row.extractor.expiryMs]
-  );
-  return {
-    stoppedCount: rows.filter((row) => row.status === 'stopped').length,
-    nextExpiryMs: expiries.length > 0 ? Math.min(...expiries) : null,
-  };
-}
-
-export function statusFilterView<G extends { colonies: readonly { row: ColonyCheckRow }[] }>(
-  ownRows: readonly ColonyCheckRow[],
-  altGroups: readonly G[],
-  statuses: ReadonlySet<CheckStatus>
-) {
-  const keep = (row: ColonyCheckRow) => statuses.size === 0 || statuses.has(row.status);
-  const allRows = [...ownRows, ...altGroups.flatMap((group) => group.colonies.map((c) => c.row))];
-  return {
-    chips: CHIP_STATUSES.map((status) => ({
-      status,
-      count: allRows.filter((row) => row.status === status).length,
-    })).filter(({ status, count }) => count > 0 || statuses.has(status)),
-    ownRows: ownRows.filter(keep),
-    altGroups: altGroups
-      .map((group) => {
-        const colonies = group.colonies.filter(({ row }) => keep(row));
-        return { ...group, colonies, summary: rowsSummary(colonies.map(({ row }) => row)) };
-      })
-      .filter((group) => group.colonies.length > 0),
-  };
-}
-
-export interface DueItem {
-  key: string;
-  characterId: number;
-  planetId: number;
-  kind: 'restart' | 'haul';
-  atMs: number;
-  minutes: number;
-  stopped: boolean;
-}
-
-export interface TodayCounts {
-  stopped: number;
-  expiringToday: number;
-  fullBeforeHaul: number;
-  needsLook: number;
-  healthy: number;
-  unknown: number;
-}
-
-export interface TodayCheck {
-  counts: TodayCounts;
-  due: DueItem[];
-  next: DueItem | null;
-  loginAtMs: number | null;
-  trip: DueItem[];
-  tripMinutes: number;
-  tripCharacterIds: number[];
-  warnColonies: number;
-}
-
-function expiresToday(row: ColonyCheckRow, nowMs: number): boolean {
-  return (
-    row.status !== 'stopped' &&
-    row.extractor.expiryMs !== null &&
-    row.extractor.expiryMs - nowMs <= DAY_HOURS * HOUR_MS
-  );
-}
-
-export function coloniesTabCount(
-  check: TodayCheck
-): { count: number; tone: 'danger' | 'warning' } | null {
-  if (check.counts.stopped > 0) return { count: check.counts.stopped, tone: 'danger' };
-  if (check.warnColonies > 0) return { count: check.warnColonies, tone: 'warning' };
-  return null;
-}
-
-export function todayCheck(rows: readonly ColonyCheckRow[], nowMs: number): TodayCheck {
-  const counts: TodayCounts = {
-    stopped: 0,
-    expiringToday: 0,
-    fullBeforeHaul: 0,
-    needsLook: 0,
-    healthy: 0,
-    unknown: 0,
-  };
-  const due: DueItem[] = [];
-  let warnColonies = 0;
-  for (const row of rows) {
-    if (row.status === 'stopped') counts.stopped += 1;
-    else if (row.status === 'needs-look') counts.needsLook += 1;
-    else if (row.status === 'healthy') counts.healthy += 1;
-    else if (row.status === 'unknown') counts.unknown += 1;
-    if (expiresToday(row, nowMs)) counts.expiringToday += 1;
-    if (row.storage.fillsBeforeHaul) counts.fullBeforeHaul += 1;
-    if (row.status !== 'stopped' && (expiresToday(row, nowMs) || row.storage.fillsBeforeHaul)) {
-      warnColonies += 1;
-    }
-    if (row.status === 'unknown') continue;
-
-    const { expiryMs } = row.extractor;
-    if (expiryMs !== null) {
-      due.push({
-        key: row.key,
-        characterId: row.characterId,
-        planetId: row.planetId,
-        kind: 'restart',
-        atMs: expiryMs,
-        minutes: quickWinMinutes({
-          kind: 'restart',
-          reason: 'stopped',
-          extractors: Math.max(1, row.extractor.due),
-          resourceTypeIds: [],
-        }),
-        stopped: expiryMs <= nowMs,
-      });
-    }
-    if (row.storage.fillsBeforeHaul && row.storage.hoursToFull !== null) {
-      due.push({
-        key: row.key,
-        characterId: row.characterId,
-        planetId: row.planetId,
-        kind: 'haul',
-        atMs: nowMs + Math.max(0, row.storage.hoursToFull) * HOUR_MS,
-        minutes: quickWinMinutes({ kind: 'storage', hoursToFull: 0, haulHours: 0 }),
-        stopped: false,
-      });
-    }
-  }
-  due.sort(
-    (a, b) =>
-      a.atMs - b.atMs ||
-      (a.kind === b.kind ? 0 : a.kind === 'restart' ? -1 : 1) ||
-      a.planetId - b.planetId
-  );
-
-  const next = due[0] ?? null;
-  const loginAtMs = next ? next.atMs : null;
-  const tripEnd = next ? Math.max(next.atMs, nowMs) + DAY_HOURS * HOUR_MS : 0;
-  const trip = next ? due.filter((item) => item.atMs <= tripEnd) : [];
-  const tripCharacterIds: number[] = [];
-  for (const item of trip) {
-    if (!tripCharacterIds.includes(item.characterId)) tripCharacterIds.push(item.characterId);
-  }
-  return {
-    counts,
-    due,
-    next,
-    loginAtMs,
-    trip,
-    tripMinutes: trip.reduce((sum, item) => sum + item.minutes, 0),
-    tripCharacterIds,
-    warnColonies,
-  };
 }
 
 export { HOUR_MS } from '@/lib/age';

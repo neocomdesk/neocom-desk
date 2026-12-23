@@ -1,6 +1,10 @@
 import { createLanguageNumberFormat } from './numberLocale';
 
-export const formatCompactNumber = createLanguageNumberFormat({
+const compact = createLanguageNumberFormat({
   notation: 'compact',
   maximumFractionDigits: 1,
 });
+
+export function formatCompactNumber(value: number): string {
+  return compact(Math.abs(value) >= 1000 ? Math.round(value) : value);
+}

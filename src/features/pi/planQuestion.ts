@@ -17,6 +17,8 @@ export function openingQuestion(input: {
   return { question: 'find-best', reason: 'no-colonies' };
 }
 
+const PLAN_COLONY_HASH = '#plan-';
+
 export const PLAN_QUESTIONS = [
   'make-more',
   'find-best',
@@ -29,5 +31,6 @@ export function pickedQuestion(
   urlQuestion: PlanQuestion | null,
   hash: string
 ): PlanQuestion | null {
-  return hash === PLAN_CUSTOMS_HASH ? 'product' : urlQuestion;
+  if (hash === PLAN_CUSTOMS_HASH) return 'product';
+  return hash.startsWith(PLAN_COLONY_HASH) ? 'make-more' : urlQuestion;
 }

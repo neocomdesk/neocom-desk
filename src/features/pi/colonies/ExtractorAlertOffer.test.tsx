@@ -55,7 +55,7 @@ describe('ExtractorAlertOffer', () => {
   it('asks the browser only on tap, then confirms and links to Settings', async () => {
     const request = stubNotification('default', 'granted');
     const user = userEvent.setup();
-    renderOffer();
+    const { container } = renderOffer();
     const button = await offer();
     expect(request).not.toHaveBeenCalled();
     expect(events).toHaveBeenCalledWith('extractor_alert_offer', { step: 'shown' });
@@ -66,6 +66,9 @@ describe('ExtractorAlertOffer', () => {
       '/settings/notifications'
     );
     expect(events).toHaveBeenCalledWith('extractor_alert_offer', { step: 'accepted' });
+
+    await user.click(screen.getByRole('button', { name: /dismiss extractor/i }));
+    expect(container).toBeEmptyDOMElement();
   });
 
   it.each(['denied', 'default'] as const)('goes away when the answer is %s', async (answer) => {

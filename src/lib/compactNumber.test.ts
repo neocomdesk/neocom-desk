@@ -16,6 +16,11 @@ describe('formatCompactNumber', () => {
     expect(formatCompactNumber(1_500_000)).toContain('1,5');
   });
 
+  it('shows whole numbers where the language has no short form for thousands', () => {
+    i18n.language = 'de';
+    expect(formatCompactNumber(529_399.2)).toBe('529,399');
+  });
+
   it('leaves small values unabbreviated', () => {
     expect(formatCompactNumber(0)).toBe('0');
     expect(formatCompactNumber(999)).toBe('999');

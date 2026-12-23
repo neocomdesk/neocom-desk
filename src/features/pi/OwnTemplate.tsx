@@ -6,7 +6,6 @@ import { templateSources } from '@/engine/pi/templateSources';
 import { writeToClipboard } from '@/lib/clipboard';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
-import { useMediaQuery } from '@/lib/useMediaQuery';
 import { colonyTemplateFile, downloadColonyTemplate } from './colonies/useColonyTemplate';
 import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
 import { loadPlanetName } from './names';
@@ -32,7 +31,6 @@ export function OwnTemplate({
   ccSkill: number | null;
 }) {
   const { t } = useTranslation();
-  const mdUp = useMediaQuery('(min-width: 48rem)');
   const { copied, flash } = useCopyFeedback<'copied' | 'copyFailed'>(2000);
   const load = useCallback(() => loadOtherSources(characterId), [characterId]);
   const { data } = useKeyedLoad(ccSkill === null ? null : String(characterId), load);
@@ -74,19 +72,18 @@ export function OwnTemplate({
   if (!best) return null;
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-xs text-text">
+    <div className="space-y-2 pt-1">
+      <p className="text-sm">
         {best.characterName === null
-          ? t('piPlan.find.layoutFrom', { colony: best.colony })
-          : t('piPlan.find.layoutFromAlt', {
+          ? t('piPlan.page.how.copyFrom', { colony: best.colony })
+          : t('piPlan.page.how.copyFromAlt', {
               colony: best.colony,
               character: best.characterName,
             })}
       </p>
-      <div className="flex flex-wrap gap-2">
+      <span className="flex flex-wrap items-center gap-2">
         <Button
-          size={mdUp ? 'sm' : 'md'}
-          className="w-full md:w-auto"
+          size="sm"
           onClick={() =>
             void writeToClipboard(best.json).then(
               () => flash('copied'),
@@ -94,20 +91,16 @@ export function OwnTemplate({
             )
           }
         >
-          {copied === 'copied'
-            ? t('piPlan.find.copied')
-            : copied === 'copyFailed'
-              ? t('piPlan.find.copyFailed')
-              : t('piColonies.template.copy')}
+          {t('piColonies.template.copy')}
         </Button>
-        <Button
-          size={mdUp ? 'sm' : 'md'}
-          className="w-full md:w-auto"
-          onClick={() => downloadColonyTemplate(name(best.level), best.json)}
-        >
+        <Button size="sm" onClick={() => downloadColonyTemplate(name(best.level), best.json)}>
           {t('piColonies.template.download')}
         </Button>
-      </div>
+        <span role="status" className="text-xs text-text-dim">
+          {copied === 'copied' && t('piPlan.find.copied')}
+          {copied === 'copyFailed' && t('piPlan.find.copyFailed')}
+        </span>
+      </span>
       <p className="text-[0.6875rem] text-text-dim">{t('piColonies.template.hint')}</p>
     </div>
   );

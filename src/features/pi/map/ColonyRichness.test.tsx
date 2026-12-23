@@ -31,7 +31,7 @@ describe('ColonyRichness', () => {
   it('says it is optional and what it does, in one line', () => {
     renderIt();
     expect(screen.getByText('Optional')).toBeInTheDocument();
-    expect(screen.getByText(/Skip it and every resource counts/)).toBeInTheDocument();
+    expect(screen.getByText(/every resource counts/)).toBeInTheDocument();
     for (const resource of RESOURCES) {
       expect(screen.getByRole('button', { name: resource.name })).toHaveAttribute(
         'aria-pressed',

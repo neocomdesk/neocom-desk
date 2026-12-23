@@ -150,7 +150,6 @@ export function chainCost(chain: PiChain, opts: ChainCostOptions): ChainCostResu
     revenuePrices = prices,
     sourcingFloor,
     sourcedBasis = 'buy',
-    ownSourcedIds,
     layout,
     taxRate = DEFAULT_CUSTOMS_TAX_RATE,
     salesTaxPct = 0,
@@ -215,14 +214,11 @@ export function chainCost(chain: PiChain, opts: ChainCostOptions): ChainCostResu
     }
     return price;
   };
-  const bookFor = (id: number) => {
-    const own = ownSourcedIds ? ownSourcedIds.has(id) : sourcedBasis === 'own';
-    return own ? revenuePrices : prices;
-  };
+  const sourcedBook = sourcedBasis === 'own' ? revenuePrices : prices;
 
   const sourced: SourcedLine[] = sourcedIds.map((id) => {
     const node = nodeAt(id);
-    const unitPrice = priceIn(bookFor(id), id, node.name);
+    const unitPrice = priceIn(sourcedBook, id, node.name);
     const units = perTargetUnit(demand.get(id) as number);
     return {
       typeId: id,

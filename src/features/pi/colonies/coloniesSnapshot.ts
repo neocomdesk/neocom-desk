@@ -1,14 +1,7 @@
 import { db } from '@/db';
 import { loadCharacterPlanets, loadAllColonyDetails } from '@/features/pi/data';
-import { factorySchematicId } from '@/engine/pi/colonyPins';
 import { loadPiRosterSnapshot, type PiRosterSnapshot } from '@/features/pi/roster';
-import { readCachedPlanetCaps } from '@/features/pi/planetSlots';
-import {
-  loadPlanetName,
-  loadSchematicName,
-  readCachedPlanetNames,
-  readCachedSchematicNames,
-} from '@/features/pi/names';
+import { loadPlanetName, readCachedPlanetNames } from '@/features/pi/names';
 import { loadTypeNames, readCachedTypeNames } from '@/features/character/typeNames';
 import type { ColonyStatus } from '@/engine/pi/types';
 import type { CachedResult, StatusResult } from '@/esi/cache';
@@ -40,14 +33,12 @@ export interface ActiveColonies {
   planetNames: Map<number, string>;
   pinTypeNames: Map<number, string>;
   productNames: Map<number, string>;
-  schematicNames: Map<number, string>;
   loadedAt: number;
 }
 
 export interface Snapshot extends ActiveColonies {
   activeCharacterName: string | null;
   roster: PiRosterSnapshot;
-  altPlanetCaps: ReadonlyMap<number, number>;
   pi: PiData | null;
 }
 
@@ -72,7 +63,6 @@ async function loadActiveColonies(
     planetNames: new Map(),
     pinTypeNames: new Map(),
     productNames: new Map(),
-    schematicNames: new Map(),
     loadedAt,
   };
   if (signal.cancelled || planets.length === 0) return empty;
@@ -101,20 +91,11 @@ async function loadActiveColonies(
         .filter((id): id is number => id !== undefined)
     ),
   ];
-  const schematicIds = [
-    ...new Set(allPins.map(factorySchematicId).filter((id): id is number => id !== undefined)),
-  ];
 
-  const [pinTypeNames, productNames, schematicNameEntries] = await Promise.all([
+  const [pinTypeNames, productNames] = await Promise.all([
     loadTypeNames(pinTypeIds),
     loadTypeNames(productTypeIds),
-    Promise.all(schematicIds.map((id) => loadSchematicName(id))),
   ]);
-  const schematicNames = new Map<number, string>();
-  schematicIds.forEach((id, i) => {
-    const name = schematicNameEntries[i];
-    if (name) schematicNames.set(id, name);
-  });
 
   return {
     planetsResult,
@@ -124,7 +105,6 @@ async function loadActiveColonies(
     planetNames,
     pinTypeNames,
     productNames,
-    schematicNames,
     loadedAt,
   };
 }
@@ -141,9 +121,6 @@ export async function loadPiSnapshot(
   ]);
   const activeCharacterName = activeCharacterRecord?.name ?? null;
 
-  const altIds = [
-    ...new Set([...roster.colonies, ...roster.noColonies].map((entry) => entry.characterId)),
-  ];
   const rosterPins = roster.colonies.flatMap((colony) => colony.detail?.pins ?? []);
   const rosterPinTypeIds = [...new Set(rosterPins.map((pin) => pin.type_id))];
   const rosterProductTypeIds = [
@@ -153,22 +130,11 @@ export async function loadPiSnapshot(
         .filter((id): id is number => id !== undefined)
     ),
   ];
-  const rosterSchematicIds = [
-    ...new Set(rosterPins.map(factorySchematicId).filter((id): id is number => id !== undefined)),
-  ];
   const rosterPlanetIds = roster.colonies.map((colony) => colony.planet.planet_id);
 
-  const [
-    altPlanetCaps,
-    rosterPinTypeNames,
-    rosterProductNames,
-    rosterSchematicNames,
-    rosterPlanetNames,
-  ] = await Promise.all([
-    readCachedPlanetCaps(altIds, active.loadedAt),
+  const [rosterPinTypeNames, rosterProductNames, rosterPlanetNames] = await Promise.all([
     readCachedTypeNames(rosterPinTypeIds),
     readCachedTypeNames(rosterProductTypeIds),
-    readCachedSchematicNames(rosterSchematicIds),
     readCachedPlanetNames(rosterPlanetIds),
   ]);
 
@@ -177,10 +143,8 @@ export async function loadPiSnapshot(
     activeCharacterName,
     pinTypeNames: new Map([...rosterPinTypeNames, ...active.pinTypeNames]),
     productNames: new Map([...rosterProductNames, ...active.productNames]),
-    schematicNames: new Map([...rosterSchematicNames, ...active.schematicNames]),
     planetNames: new Map([...rosterPlanetNames, ...active.planetNames]),
     roster,
-    altPlanetCaps,
     pi,
   };
 }

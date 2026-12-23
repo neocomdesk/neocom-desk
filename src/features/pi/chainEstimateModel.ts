@@ -72,14 +72,9 @@ export function chainHostTypes(
   );
 }
 
-function chainLayout(
-  typeId: number,
-  pi: PiData,
-  allowed?: readonly PlanetType[]
-): ChainLayout | null {
+function chainLayout(typeId: number, pi: PiData): ChainLayout | null {
   const raws = rawInputsOf(typeId, pi);
-  const all = planetTypesOf(pi);
-  const types = allowed ? all.filter((type) => allowed.includes(type)) : all;
+  const types = planetTypesOf(pi);
   const hostTypes = chainHostTypes(typeId, pi, types);
   if (raws.length === 0 || hostTypes.length === 0) return null;
   const planets: ChainPlanet[] = [];
@@ -111,7 +106,7 @@ export function chainPlanets(typeId: number, pi: PiData): ChainPlanet[] | null {
   return chainLayout(typeId, pi)?.planets ?? null;
 }
 
-export function newPlanetColony(
+function newPlanetColony(
   planetId: number,
   type: PlanetType,
   raws: readonly number[],
@@ -156,11 +151,10 @@ function coloniesFor(
 export function buildChainEstimate(
   typeId: number,
   basis: ChainBasis,
-  pi: PiData,
-  options: { planetTypes?: readonly PlanetType[]; maxPlanets?: number } = {}
+  pi: PiData
 ): ChainEstimateView | null {
   if (!pi.schematics[String(typeId)] || piTier(typeId, pi) < 3) return null;
-  const layout = chainLayout(typeId, pi, options.planetTypes);
+  const layout = chainLayout(typeId, pi);
   if (!layout) return null;
   const { planets: covered, raws, hostTypes } = layout;
   const { books, policy } = chainPricing(basis);
@@ -171,7 +165,6 @@ export function buildChainEstimate(
   for (let h = basis.headsPerExtractor; h >= 1; h -= 2) heads.push(h);
 
   for (const planets of layouts) {
-    if (options.maxPlanets !== undefined && planets.length > options.maxPlanets) continue;
     for (const headsPerExtractor of heads) {
       const ratePerHour = (basis.ratePerHour * headsPerExtractor) / basis.headsPerExtractor;
       const colonies = coloniesFor(planets, raws, basis, headsPerExtractor, ratePerHour, pi);
