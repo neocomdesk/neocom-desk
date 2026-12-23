@@ -23296,8 +23296,7 @@
         "waiting": "暂无报告",
         "declined": "飞行员已婉拒",
         "hint": "飞行员分享之前没有可读内容。",
-        "withdrawn": "请求已撤回",
-        "withdrawnHint": "飞行员没有分享任何内容。"
+        "withdrawn": "请求已撤回"
       },
       "characters": {
         "title": "已声明的角色",
@@ -23791,6 +23790,7 @@
       "leftTitle": "未分享任何内容"
     },
     "requestRow": {
+      "waiting": "等待中",
       "waitingFor": "等待 {{name}}",
       "asked": "{{age}}发起",
       "askedBy": "{{age}}由 {{name}} 发起",

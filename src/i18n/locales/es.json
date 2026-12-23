@@ -25584,8 +25584,7 @@
         "waiting": "Aún no hay informe",
         "declined": "El piloto declinó",
         "hint": "No hay nada que leer hasta que el piloto comparta.",
-        "withdrawn": "La solicitud se retiró",
-        "withdrawnHint": "El piloto no había compartido nada."
+        "withdrawn": "La solicitud se retiró"
       },
       "characters": {
         "title": "Personajes declarados",
@@ -26117,6 +26116,7 @@
       "leftTitle": "No se compartió nada"
     },
     "requestRow": {
+      "waiting": "Esperando",
       "waitingFor": "Esperando a {{name}}",
       "asked": "Pedida {{age}}",
       "askedBy": "Pedida {{age}} por {{name}}",

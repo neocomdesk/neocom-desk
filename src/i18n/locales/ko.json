@@ -23296,8 +23296,7 @@
         "waiting": "아직 보고서 없음",
         "declined": "파일럿이 거절함",
         "hint": "파일럿이 공유하기 전에는 읽을 것이 없어요.",
-        "withdrawn": "요청이 철회됨",
-        "withdrawnHint": "파일럿이 공유한 것이 없어요."
+        "withdrawn": "요청이 철회됨"
       },
       "characters": {
         "title": "신고된 캐릭터",
@@ -23791,6 +23790,7 @@
       "leftTitle": "공유된 것 없음"
     },
     "requestRow": {
+      "waiting": "대기 중",
       "waitingFor": "{{name}} 대기 중",
       "asked": "{{age}} 요청",
       "askedBy": "{{name}}이(가) {{age}} 요청",

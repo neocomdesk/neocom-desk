@@ -23296,8 +23296,7 @@
         "waiting": "レポートはまだありません",
         "declined": "パイロットが辞退しました",
         "hint": "パイロットが共有するまで、読むものはありません。",
-        "withdrawn": "依頼は取り下げられました",
-        "withdrawnHint": "パイロットは何も共有していませんでした。"
+        "withdrawn": "依頼は取り下げられました"
       },
       "characters": {
         "title": "申告済みキャラクター",
@@ -23791,6 +23790,7 @@
       "leftTitle": "共有なし"
     },
     "requestRow": {
+      "waiting": "待機中",
       "waitingFor": "{{name}}を待っています",
       "asked": "{{age}}に依頼",
       "askedBy": "{{name}}が{{age}}に依頼",

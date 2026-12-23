@@ -485,10 +485,7 @@ export function VettingReport({
                   )}
                 />
               ) : review.state === 'withdrawn' ? (
-                <EmptyState
-                  title={t('vetting.report.noReport.withdrawn')}
-                  hint={t('vetting.report.noReport.withdrawnHint')}
-                />
+                <EmptyState title={t('vetting.report.noReport.withdrawn')} />
               ) : (
                 <EmptyState
                   title={t(

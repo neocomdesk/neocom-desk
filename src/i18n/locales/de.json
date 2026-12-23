@@ -24469,8 +24469,7 @@
         "waiting": "Noch kein Bericht",
         "declined": "Der Pilot hat abgelehnt",
         "hint": "Es gibt nichts zu lesen, bis der Pilot teilt.",
-        "withdrawn": "Die Anfrage wurde zurückgezogen",
-        "withdrawnHint": "Der Pilot hatte nichts geteilt."
+        "withdrawn": "Die Anfrage wurde zurückgezogen"
       },
       "characters": {
         "title": "Angegebene Charaktere",
@@ -24983,6 +24982,7 @@
       "leftTitle": "Nichts geteilt"
     },
     "requestRow": {
+      "waiting": "Wartet",
       "waitingFor": "Wartet auf {{name}}",
       "asked": "Angefordert {{age}}",
       "askedBy": "Angefordert {{age}} von {{name}}",

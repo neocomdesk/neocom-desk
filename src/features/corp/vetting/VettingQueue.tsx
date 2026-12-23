@@ -26,7 +26,7 @@ import type { LeftCorp } from './leftCorp';
 import { LeftCorpPill } from './LeftCorpPill';
 import { requestMailCooldown } from './vettingRequestMail';
 import { firstName, reviewKindLabel } from './vettingText';
-import { needsYours, reviewResult } from './vettingView';
+import { isLive, needsYours, reviewResult } from './vettingView';
 import { TableScroll } from '@/components/ui/TableScroll';
 
 export function VettingResultPill({ review }: { review: VettingReviewSummary }) {
@@ -212,13 +212,15 @@ export function VettingQueue({
         cardCorner: true,
         render: (row) => {
           if (!phone && saysOutcome(row)) return <span className="text-text-faint">-</span>;
-          const gone = left.has(row.id);
+          const gone = isLive(row.state) && left.has(row.id);
           return (
             <span className={phone ? 'flex flex-col items-end gap-1' : 'flex items-center gap-1.5'}>
               {row.state !== 'requested' && <VettingResultPill review={row} />}
               {row.state === 'requested' && !gone && (
                 <Pill>
-                  {t('vetting.requestRow.waitingFor', { name: firstName(row.pilot.name) })}
+                  {phone
+                    ? t('vetting.requestRow.waiting')
+                    : t('vetting.requestRow.waitingFor', { name: firstName(row.pilot.name) })}
                 </Pill>
               )}
               {gone && <LeftCorpPill />}

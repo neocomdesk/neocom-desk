@@ -24470,8 +24470,7 @@
         "waiting": "No report yet",
         "declined": "The pilot declined",
         "hint": "There is nothing to read until the pilot shares.",
-        "withdrawn": "The request was withdrawn",
-        "withdrawnHint": "The pilot had not shared anything."
+        "withdrawn": "The request was withdrawn"
       },
       "characters": {
         "title": "Declared characters",
@@ -24984,6 +24983,7 @@
       "leftTitle": "Nothing shared"
     },
     "requestRow": {
+      "waiting": "Waiting",
       "waitingFor": "Waiting for {{name}}",
       "asked": "Asked {{age}}",
       "askedBy": "Asked {{age}} by {{name}}",

@@ -25584,8 +25584,7 @@
         "waiting": "Pas encore de rapport",
         "declined": "Le pilote a refusé",
         "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé.",
-        "withdrawn": "La demande a été retirée",
-        "withdrawnHint": "Le pilote n'avait rien partagé."
+        "withdrawn": "La demande a été retirée"
       },
       "characters": {
         "title": "Personnages déclarés",
@@ -26117,6 +26116,7 @@
       "leftTitle": "Rien de partagé"
     },
     "requestRow": {
+      "waiting": "En attente",
       "waitingFor": "En attente de {{name}}",
       "asked": "Demandé {{age}}",
       "askedBy": "Demandé {{age}} par {{name}}",
