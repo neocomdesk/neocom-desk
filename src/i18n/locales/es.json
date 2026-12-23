@@ -11260,6 +11260,7 @@
       "ships": "Naves",
       "move": "Mover"
     },
+    "loadingOthers": "Cargando tus otros personajes…",
     "skippedAllHint": "Sus activos aún no se han cargado. Vuelve a comprobarlo en un momento.",
     "movePlan": {
       "title": "Planificar un traslado",
@@ -11684,9 +11685,9 @@
         "open_location": "Abrir ubicación",
         "open_station": "Abrir estación"
       },
-      "resultCount_one": "{{count}} coincidencia",
-      "resultCount_many": "{{count}} coincidencias",
-      "resultCount_other": "{{count}} coincidencias",
+      "resultCount_one": "{{count, number}} coincidencia",
+      "resultCount_many": "{{count, number}} coincidencias",
+      "resultCount_other": "{{count, number}} coincidencias",
       "clear": "Borrar búsqueda"
     },
     "allItemsToggle": "Todos los objetos",

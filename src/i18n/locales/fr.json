@@ -11260,6 +11260,7 @@
       "ships": "Vaisseaux",
       "move": "Déplacer"
     },
+    "loadingOthers": "Chargement de vos autres personnages…",
     "skippedAllHint": "Leurs possessions ne sont pas encore chargées. Revenez dans un instant.",
     "movePlan": {
       "title": "Planifier un déplacement",
@@ -11684,9 +11685,9 @@
         "open_location": "Ouvrir le lieu",
         "open_station": "Ouvrir la station"
       },
-      "resultCount_one": "{{count}} résultat",
-      "resultCount_many": "{{count}} résultats",
-      "resultCount_other": "{{count}} résultats",
+      "resultCount_one": "{{count, number}} résultat",
+      "resultCount_many": "{{count, number}} résultats",
+      "resultCount_other": "{{count, number}} résultats",
       "clear": "Effacer la recherche"
     },
     "allItemsToggle": "Tous les objets",

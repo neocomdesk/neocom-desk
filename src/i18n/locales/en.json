@@ -10702,6 +10702,7 @@
       "ships": "Ships",
       "move": "Move"
     },
+    "loadingOthers": "Loading your other Characters…",
     "skippedAllHint": "Their assets haven't loaded yet. Check back in a moment.",
     "movePlan": {
       "title": "Plan a move",
@@ -11090,8 +11091,8 @@
         "open_location": "Open location",
         "open_station": "Open station"
       },
-      "resultCount_one": "{{count}} match",
-      "resultCount_other": "{{count}} matches",
+      "resultCount_one": "{{count, number}} match",
+      "resultCount_other": "{{count, number}} matches",
       "clear": "Clear search"
     },
     "allItemsToggle": "All items",

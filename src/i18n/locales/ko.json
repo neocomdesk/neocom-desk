@@ -10142,6 +10142,7 @@
       "ships": "함선",
       "move": "이동"
     },
+    "loadingOthers": "다른 캐릭터를 불러오는 중…",
     "skippedAllHint": "아직 자산을 불러오지 못했어요. 잠시 후 다시 확인해 주세요.",
     "movePlan": {
       "title": "이동 계획",
@@ -10494,7 +10495,7 @@
         "open_location": "위치 열기",
         "open_station": "정거장 열기"
       },
-      "resultCount_other": "일치 {{count}}건",
+      "resultCount_other": "일치 {{count, number}}건",
       "clear": "검색 지우기"
     },
     "allItemsToggle": "모든 아이템",

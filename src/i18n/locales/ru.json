@@ -11819,6 +11819,7 @@
       "ships": "Корабли",
       "move": "Перевозка"
     },
+    "loadingOthers": "Загрузка других ваших персонажей…",
     "skippedAllHint": "Их активы ещё не загружены. Загляните через минуту.",
     "movePlan": {
       "title": "План перевозки",
@@ -12279,10 +12280,10 @@
         "open_location": "Открыть местоположение",
         "open_station": "Открыть станцию"
       },
-      "resultCount_one": "{{count}} совпадение",
-      "resultCount_few": "{{count}} совпадения",
-      "resultCount_many": "{{count}} совпадений",
-      "resultCount_other": "{{count}} совпадения",
+      "resultCount_one": "{{count, number}} совпадение",
+      "resultCount_few": "{{count, number}} совпадения",
+      "resultCount_many": "{{count, number}} совпадений",
+      "resultCount_other": "{{count, number}} совпадения",
       "clear": "Очистить поиск"
     },
     "allItemsToggle": "Все предметы",

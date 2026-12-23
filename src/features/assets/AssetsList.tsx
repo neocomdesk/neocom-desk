@@ -77,6 +77,8 @@ export function AssetsList({
     assetsResult,
     assetsTruncated,
     assetsNeedsReauth,
+    crossCharacterPending,
+    activeCrossCharacterData,
     mergedAssets,
     abyssal,
     askEstimateByTypeId,
@@ -124,6 +126,7 @@ export function AssetsList({
     searchRef,
     toggleNodeSelection,
     nodeLabel,
+    ownerNamesByLocation,
     trailFor,
     nodePathFor,
     rootStationIdFor,
@@ -158,7 +161,35 @@ export function AssetsList({
         : null,
     [flatModeActive, pathStationId, scope, priceByTypeId, itemValueByItemId, volumeByTypeId]
   );
+  const { isAbyssalType, values: abyssalValues, estimates: abyssalEstimates } = abyssal;
+  const abyssalSummary = useMemo<AbyssalSummary | null>(
+    () =>
+      isAbyssalType
+        ? summarizeAbyssal(
+            abyssalItemRefs(scope, isAbyssalType).map((item) => item.itemId),
+            abyssalValues,
+            abyssalEstimates
+          )
+        : null,
+    [scope, isAbyssalType, abyssalValues, abyssalEstimates]
+  );
+  const askSummary = useMemo(
+    () => summarizeAskEstimates(scope, askEstimateByTypeId, itemValueByItemId),
+    [scope, askEstimateByTypeId, itemValueByItemId]
+  );
   if (activeCharacterId === null) return null;
+  const othersLoading = crossCharacterPending ? (
+    <Spinner
+      size="sm"
+      showLabel
+      label={t('assets.loadingOthers')}
+      className="font-normal tracking-normal normal-case"
+    />
+  ) : null;
+  const cachedAt = [
+    ...(assetsResult?.fromCache ? [assetsResult.fetchedAt.getTime()] : []),
+    ...(activeCrossCharacterData?.cachedAt ? [activeCrossCharacterData.cachedAt] : []),
+  ];
   const crumbs =
     resolved.station === null
       ? []
@@ -203,22 +234,13 @@ export function AssetsList({
     crumbs.length > 1 ? crumbs[crumbs.length - 2].href : assetHref(null, [], query);
   const currentTotals =
     deepest && (!('kind' in deepest) || deepest.kind !== 'item') ? deepest : null;
-  const itemsSuffix = currentTotals && (
+  const itemsSuffix = currentTotals && !crossCharacterPending && (
     <span className="sr-only">
       {t('assets.levelHeading.itemsSuffix', {
         items: t('assets.itemCount', { count: currentTotals.itemCount }),
       })}
     </span>
   );
-
-  const abyssalSummary: AbyssalSummary | null = abyssal.isAbyssalType
-    ? summarizeAbyssal(
-        abyssalItemRefs(scope, abyssal.isAbyssalType).map((item) => item.itemId),
-        abyssal.values,
-        abyssal.estimates
-      )
-    : null;
-  const askSummary = summarizeAskEstimates(scope, askEstimateByTypeId, itemValueByItemId);
 
   const phoneFacts = (() => {
     if (!isPhone || pathStationId === null || !resolved.station) return null;
@@ -229,7 +251,8 @@ export function AssetsList({
     if (security !== null && security !== undefined) {
       facts.push({ key: 'security', node: <SecurityValue security={security} /> });
     }
-    if (currentTotals) {
+    if (othersLoading) facts.push({ key: 'loading', node: othersLoading });
+    if (currentTotals && !othersLoading) {
       facts.push({
         key: 'isk',
         node: (
@@ -239,7 +262,7 @@ export function AssetsList({
         ),
       });
     }
-    if (scopeTotals) {
+    if (scopeTotals && !othersLoading) {
       facts.push({
         key: 'volume',
         node: t('assets.select.totalVolume', { volume: formatCubicMetres(scopeTotals.volume) }),
@@ -276,7 +299,7 @@ export function AssetsList({
       {assetsNeedsReauth && (
         <ReauthCachedNote characterId={activeCharacterId} endpoints={['getCharacterAssets']} />
       )}
-      {assetsResult.fromCache && <CachedNotice fetchedAt={assetsResult.fetchedAt} />}
+      {cachedAt.length > 0 && <CachedNotice fetchedAt={Math.min(...cachedAt)} />}
       {assetsTruncated && (
         <IncompleteNotice
           hint={t('assets.fetchTruncatedNotice', { shown: assetsResult.data.length })}
@@ -291,11 +314,11 @@ export function AssetsList({
       <AssetItemActionsContext.Provider value={assetItemActions}>
         <Panel padded={false} fill className="flex min-h-0 flex-1 flex-col">
           {flatModeActive ? (
-            <div className="flex h-9 shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel-2 px-3">
+            <div className="flex min-h-9 shrink-0 flex-wrap items-center gap-x-2 border-b border-line bg-panel-2 px-3 py-1">
               <span className={eyebrowClassName}>
-                {t('assets.search.resultCount', { count: flatMatches.length })}
+                {othersLoading ?? t('assets.search.resultCount', { count: flatMatches.length })}
               </span>
-              {scopeTotals && flatMatches.length > 0 && (
+              {!othersLoading && scopeTotals && flatMatches.length > 0 && (
                 <span
                   data-testid="assets-match-totals"
                   className="text-[0.6875rem] text-text-dim tabular-nums"
@@ -400,7 +423,10 @@ export function AssetsList({
                     />
                   </span>
                 )}
-              {currentTotals && !phoneFacts && (
+              {othersLoading && !phoneFacts && (
+                <span className="shrink-0 text-[0.6875rem]">{othersLoading}</span>
+              )}
+              {currentTotals && !phoneFacts && !othersLoading && (
                 <span className="shrink-0 text-[0.6875rem] text-text-dim tabular-nums">
                   <span className="hidden sm:inline">
                     {t('assets.itemCount', { count: currentTotals.itemCount })} ·{' '}
@@ -442,9 +468,9 @@ export function AssetsList({
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
                   )}
                 >
-                  {t('assets.section.locationCount', { count: sortedTree.length })}
-                  {showTotalValueChip && ' · '}
-                  {showTotalValueChip && (
+                  {othersLoading ?? t('assets.section.locationCount', { count: sortedTree.length })}
+                  {showTotalValueChip && !othersLoading && ' · '}
+                  {showTotalValueChip && !othersLoading && (
                     <span
                       data-testid="assets-total-value"
                       className="text-sm font-semibold tracking-normal text-isk-pos normal-case tabular-nums"
@@ -506,7 +532,7 @@ export function AssetsList({
             </>
           )}
 
-          {askSummary.stacks > 0 && (
+          {!othersLoading && askSummary.stacks > 0 && (
             <p
               data-testid="ask-estimate-note"
               className="shrink-0 border-b border-line px-3 py-1.5 text-[0.6875rem] text-text-dim"
@@ -518,14 +544,15 @@ export function AssetsList({
             </p>
           )}
 
-          {abyssalSummary && (
+          {!othersLoading && abyssalSummary && (
             <AbyssalValueNote
               summary={abyssalSummary}
               className="shrink-0 border-b border-line px-3 py-1.5"
             />
           )}
 
-          {resolved.unresolved.length > 0 ? (
+          {othersLoading && (resolved.unresolved.length > 0 || rows.length === 0) ? null : resolved
+              .unresolved.length > 0 ? (
             <EmptyState
               title={t('assets.staleLink.title')}
               hint={t('assets.staleLink.hint')}
@@ -598,6 +625,7 @@ export function AssetsList({
                         customsOfficeLinks={customsOfficeLinks}
                         onLinkPlanet={setLinkingPlaceId}
                         nodeLabel={nodeLabel}
+                        ownerNamesByLocation={ownerNamesByLocation}
                         locationNames={mergedLocationNames}
                         securityForStation={securityForStation}
                         jumpsAwayFor={jumpsAwayOf}

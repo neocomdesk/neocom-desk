@@ -10142,6 +10142,7 @@
       "ships": "艦船",
       "move": "移動"
     },
+    "loadingOthers": "ほかのキャラクターを読み込み中…",
     "skippedAllHint": "アセットはまだ読み込まれていません。しばらくしてからもう一度ご確認ください。",
     "movePlan": {
       "title": "移動を計画",
@@ -10494,7 +10495,7 @@
         "open_location": "場所を開く",
         "open_station": "ステーションを開く"
       },
-      "resultCount_other": "{{count}}件に一致",
+      "resultCount_other": "{{count, number}}件に一致",
       "clear": "検索をクリア"
     },
     "allItemsToggle": "すべてのアイテム",

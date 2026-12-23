@@ -10142,6 +10142,7 @@
       "ships": "舰船",
       "move": "搬运"
     },
+    "loadingOthers": "正在加载其他角色…",
     "skippedAllHint": "他们的资产尚未加载。请稍后再来看看。",
     "movePlan": {
       "title": "规划搬运",
@@ -10494,7 +10495,7 @@
         "open_location": "打开位置",
         "open_station": "打开空间站"
       },
-      "resultCount_other": "{{count}} 个匹配项",
+      "resultCount_other": "{{count, number}} 个匹配项",
       "clear": "清除搜索"
     },
     "allItemsToggle": "所有物品",

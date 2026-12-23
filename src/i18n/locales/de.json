@@ -10701,6 +10701,7 @@
       "ships": "Schiffe",
       "move": "Umzug"
     },
+    "loadingOthers": "Ihre anderen Charaktere werden geladen…",
     "skippedAllHint": "Die Assets wurden noch nicht geladen. Schauen Sie gleich noch einmal nach.",
     "movePlan": {
       "title": "Umzug planen",
@@ -11089,8 +11090,8 @@
         "open_location": "Ort öffnen",
         "open_station": "Station öffnen"
       },
-      "resultCount_one": "{{count}} Treffer",
-      "resultCount_other": "{{count}} Treffer",
+      "resultCount_one": "{{count, number}} Treffer",
+      "resultCount_other": "{{count, number}} Treffer",
       "clear": "Suche löschen"
     },
     "allItemsToggle": "Alle Gegenstände",
