@@ -13074,6 +13074,7 @@
     "noPinsHint": "Обновите, чтобы загрузить постройки этой колонии.",
     "unknownProduct": "Неизвестный продукт",
     "altColonies": {
+      "notRefreshed": "Не удалось обновить, показаны сохранённые данные: {{names}}.",
       "switchTo": "Переключиться на {{name}}",
       "noColonies": "Нет колоний: {{names}}.",
       "skipped": "Пропущено, нет доступа к планетам: {{names}}."
@@ -13733,12 +13734,6 @@
       "copied": "Скопировано",
       "copyFailed": "Не удалось скопировать"
     },
-    "statusFilter": {
-      "count_one": "{{count}} колония",
-      "count_few": "{{count}} колонии",
-      "count_many": "{{count}} колоний",
-      "count_other": "{{count}} колонии"
-    },
     "noExtractors": "Нет экстракторов",
     "template": {
       "copy": "Копировать шаблон",
@@ -13808,14 +13803,9 @@
         "all_one": "Около {{count}} минуты",
         "all_few": "Около {{count}} минут",
         "all_many": "Около {{count}} минут",
-        "all_other": "Около {{count}} минут",
-        "own_one": "Около {{count}} минуты на свои колонии",
-        "own_few": "Около {{count}} минут на свои колонии",
-        "own_many": "Около {{count}} минут на свои колонии",
-        "own_other": "Около {{count}} минут на свои колонии"
+        "all_other": "Около {{count}} минут"
       },
       "notCounted": {
-        "alts": "колонии альтов",
         "line": "Не учтено: {{items}}",
         "colonies_one": "{{count}} колония без данных",
         "colonies_few": "{{count}} колонии без данных",
@@ -13826,7 +13816,6 @@
         "steps_many": "{{count}} шагов без оценки в ISK",
         "steps_other": "{{count}} шага без оценки в ISK"
       },
-      "showAlts": "Показать колонии альтов",
       "adviceFailed": "Быстрые улучшения и суммы в ISK сейчас недоступны. Время верно.",
       "group": {
         "now": "Сделать сейчас",

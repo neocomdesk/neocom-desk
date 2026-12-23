@@ -11214,6 +11214,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "更新できなかったため、保存済みデータを表示しています: {{names}}。",
       "switchTo": "{{name}}に切り替え",
       "noColonies": "コロニーなし: {{names}}。",
       "skipped": "スキップ(惑星へのアクセス権なし): {{names}}。"
@@ -11764,9 +11765,6 @@
       "copyFailed": "コピー失敗"
     },
     "status": {},
-    "statusFilter": {
-      "count_other": "{{count}}個のコロニー"
-    },
     "noExtractors": "抽出機なし",
     "haulWord": {},
     "today": {},
@@ -11833,16 +11831,13 @@
         "unmeasured": "期限の来たものは見当たりませんが、詳細がまだないコロニーがあります"
       },
       "minutes": {
-        "all_other": "約{{count}}分",
-        "own_other": "自分のコロニーは約{{count}}分"
+        "all_other": "約{{count}}分"
       },
       "notCounted": {
-        "alts": "サブキャラのコロニー",
         "line": "含まれないもの: {{items}}",
         "colonies_other": "詳細のないコロニー{{count}}個",
         "steps_other": "ISKの見積もりがない作業{{count}}件"
       },
-      "showAlts": "サブキャラのコロニーを表示",
       "adviceFailed": "「すぐできる改善」とISKの数値は今表示できません。時刻は有効です。",
       "group": {
         "now": "今すぐやること",

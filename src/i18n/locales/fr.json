@@ -12452,6 +12452,7 @@
     "noPinsHint": "Actualisez pour charger les bâtiments de cette colonie.",
     "unknownProduct": "Produit inconnu",
     "altColonies": {
+      "notRefreshed": "Actualisation impossible, données enregistrées affichées : {{names}}.",
       "switchTo": "Passer à {{name}}",
       "noColonies": "Aucune colonie : {{names}}.",
       "skipped": "Ignorés, pas d'accès planétaire : {{names}}."
@@ -13064,11 +13065,6 @@
       "copied": "Copié",
       "copyFailed": "Échec de la copie"
     },
-    "statusFilter": {
-      "count_one": "{{count}} colonie",
-      "count_many": "{{count}} colonies",
-      "count_other": "{{count}} colonies"
-    },
     "noExtractors": "Aucun extracteur",
     "template": {
       "copy": "Copier le modèle",
@@ -13131,13 +13127,9 @@
       "minutes": {
         "all_one": "Environ {{count}} minute",
         "all_many": "Environ {{count}} minutes",
-        "all_other": "Environ {{count}} minutes",
-        "own_one": "Environ {{count}} minute pour les vôtres",
-        "own_many": "Environ {{count}} minutes pour les vôtres",
-        "own_other": "Environ {{count}} minutes pour les vôtres"
+        "all_other": "Environ {{count}} minutes"
       },
       "notCounted": {
-        "alts": "colonies des alts",
         "line": "Non compté : {{items}}",
         "colonies_one": "{{count}} colonie sans détails",
         "colonies_many": "{{count}} colonies sans détails",
@@ -13146,7 +13138,6 @@
         "steps_many": "{{count}} étapes sans estimation en ISK",
         "steps_other": "{{count}} étapes sans estimation en ISK"
       },
-      "showAlts": "Afficher les colonies des alts",
       "adviceFailed": "Pas de gains rapides ni de chiffres en ISK pour l’instant. Les heures restent valables.",
       "group": {
         "now": "À faire maintenant",

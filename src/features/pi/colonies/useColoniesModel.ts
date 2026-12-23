@@ -8,7 +8,6 @@ import { cadenceHours, useCadence, type PiCadenceDays } from '../cadencePref';
 import { factoryOffers, togglePlanned, usePlannedFactories } from '../plannedFactory';
 import { usePlanTicks } from '../planTicksPref';
 import { loadPlanetName } from '../names';
-import { useShowAltColonies } from '../showAltColoniesPref';
 import { setIdleExpected, useIdleExpected } from './idleExpectedPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { toggleInSet } from '@/lib/sets';
@@ -33,14 +32,16 @@ import {
   type ColonyStep,
 } from './coloniesView';
 
-export function useColoniesModel(characterId: number, data: Snapshot | null) {
+export function useColoniesModel(
+  characterId: number,
+  data: Snapshot | null,
+  allCharacters: boolean
+) {
   const { t } = useTranslation();
   const expiringWindowMs = useExpiringWindowMs();
   const cadence = useCadence((state) => state.value);
   const { haulHours } = cadenceHours(cadence);
-  const showAltColonies = useShowAltColonies((state) => state.value);
   const idleExpected = useIdleExpected((state) => state.value);
-  useHydratedStore(useShowAltColonies);
   useHydratedStore(useIdleExpected);
   const tickedIds = usePlanTicks((state) => state.value);
   const setTickedIds = usePlanTicks((state) => state.setValue);
@@ -58,6 +59,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const cachedPinTypeNames = data?.pinTypeNames ?? NO_NAMES;
   const cachedProductNames = data?.productNames ?? NO_NAMES;
   const roster = data?.roster ?? EMPTY_ROSTER;
+  const rosterSkills = data?.rosterRefresh?.skills ?? null;
   const pi = data?.pi ?? null;
   const activeCharacterName =
     data?.activeCharacterName ?? t('pi.characterLabel', { id: characterId });
@@ -79,7 +81,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   );
 
   useEffect(() => {
-    if (!showAltColonies) return;
+    if (!allCharacters) return;
     const missingTypeIds = new Set<number>();
     for (const colony of roster.colonies) {
       for (const pin of colony.detail?.pins ?? []) {
@@ -124,7 +126,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     return () => {
       cancelled = true;
     };
-  }, [showAltColonies, roster.colonies, pinTypeNames, productNames, planetNames]);
+  }, [allCharacters, roster.colonies, pinTypeNames, productNames, planetNames]);
 
   const planAdvice = useColoniesAdvice(data ? characterId : null, data?.loadedAt ?? 0);
   const { pricesFailed } = planAdvice;
@@ -172,7 +174,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const [altSecurity, setAltSecurity] = useState<ReadonlyMap<number, number | null>>(new Map());
   const knownSecurity = planAdvice.snapshot?.securityBySystem;
   useEffect(() => {
-    if (!showAltColonies || !knownSecurity) return;
+    if (!allCharacters || !knownSecurity) return;
     const missing = [
       ...new Set(roster.colonies.map((colony) => colony.planet.solar_system_id)),
     ].filter((id) => !knownSecurity.has(id) && !altSecurity.has(id));
@@ -191,32 +193,50 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     return () => {
       cancelled = true;
     };
-  }, [showAltColonies, roster.colonies, knownSecurity, altSecurity]);
+  }, [allCharacters, roster.colonies, knownSecurity, altSecurity]);
+  const altSystemsRead = roster.colonies.every(
+    ({ planet }) =>
+      knownSecurity?.has(planet.solar_system_id) || altSecurity.has(planet.solar_system_id)
+  );
   const [altBuilt, setAltBuilt] = useState<{
-    input: unknown;
+    ownerId: number | null;
+    live: boolean;
     byCharacter: ReadonlyMap<number, AltCharacterAdvice>;
   } | null>(null);
   useEffect(() => {
-    if (!planAdvice.input || !showAltColonies) return;
+    if (!planAdvice.input || !allCharacters || !altSystemsRead) return;
     const input = planAdvice.input;
     const security = new Map([...altSecurity, ...(knownSecurity ?? [])]);
     const todo = [...groupAltColonies(roster.colonies, security)];
     const built = new Map<number, AltCharacterAdvice>();
     let live = true;
     void (async () => {
-      for (const [characterId, owned] of todo) {
-        built.set(characterId, await askOneAltAdvice(input, owned, security));
+      for (const [altId, owned] of todo) {
+        built.set(altId, await askOneAltAdvice(input, owned, security, rosterSkills?.get(altId)));
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (!live) return;
       }
-      setAltBuilt({ input, byCharacter: new Map(built) });
+      setAltBuilt({
+        ownerId: characterId,
+        live: rosterSkills !== null,
+        byCharacter: new Map(built),
+      });
     })();
     return () => {
       live = false;
     };
-  }, [planAdvice.input, roster.colonies, showAltColonies, altSecurity, knownSecurity]);
+  }, [
+    characterId,
+    planAdvice.input,
+    roster.colonies,
+    rosterSkills,
+    allCharacters,
+    altSystemsRead,
+    altSecurity,
+    knownSecurity,
+  ]);
   const altAdvice =
-    showAltColonies && planAdvice.input && altBuilt?.input === planAdvice.input
+    allCharacters && planAdvice.input && altBuilt?.ownerId === characterId
       ? altBuilt.byCharacter
       : null;
   const altGroups = useMemo(() => {
@@ -293,7 +313,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     for (const row of rows) if (row.idleMark === 'stale') setIdleExpected(row.key, null);
   }, [ownRows, altGroups]);
 
-  const includeAlts = showAltColonies && altGroups.length > 0;
+  const includeAlts = allCharacters && altGroups.length > 0;
   const built = planAdvice.advice !== null || planAdvice.adviceFailed || planAdvice.failed;
   const adviceState: AdviceState = pricesFailed
     ? built
@@ -304,6 +324,9 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
       : planAdvice.adviceFailed || planAdvice.failed
         ? 'failed'
         : 'pending';
+  const altsPending =
+    allCharacters &&
+    (rosterSkills === null || (adviceState === 'ready' && (altAdvice === null || !altBuilt?.live)));
   const offers = useMemo(
     () => (planAdvice.input && planAdvice.advice ? factoryOffers(planAdvice.input) : []),
     [planAdvice.input, planAdvice.advice]
@@ -341,6 +364,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
         nowMs,
         windowMs: expiringWindowMs,
         adviceState,
+        altsPending,
         offers,
         plannedIds,
         tickedIds,
@@ -354,6 +378,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
       nowMs,
       expiringWindowMs,
       adviceState,
+      altsPending,
       offers,
       plannedIds,
       tickedIds,

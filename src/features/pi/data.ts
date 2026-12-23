@@ -59,7 +59,8 @@ export function loadCharacterPlanets(
 
 export function loadPlanetDetail(
   characterId: number,
-  planetId: number
+  planetId: number,
+  { longGrace }: { longGrace?: boolean } = {}
 ): Promise<StatusResult<CharacterPlanetDetail>> {
   const { fetchLive, conditional } = conditionalFetch((options) =>
     getCharacterPlanet(characterId, planetId, options)
@@ -67,6 +68,7 @@ export function loadPlanetDetail(
   return loadWithCacheStatus(characterId, detailKey(planetId), fetchLive, {
     ...PLANETS_AUTH_POLICY,
     conditional,
+    longGrace,
   });
 }
 
@@ -103,7 +105,8 @@ export async function readCachedColonyDetails(
 export async function loadAllColonyDetails(
   characterId: number,
   planetIds: readonly number[],
-  unchangedSince?: ReadonlyMap<number, string>
+  unchangedSince?: ReadonlyMap<number, string>,
+  options?: { longGrace?: boolean }
 ): Promise<Map<number, StatusResult<CharacterPlanetDetail>>> {
   const settled = unchangedSince
     ? await readCachedColonyDetails(characterId, planetIds)
@@ -115,7 +118,7 @@ export async function loadAllColonyDetails(
       planetId,
       row && readSettled(row, unchangedSince?.get(planetId))
         ? { cached: row, needsReauth: false }
-        : await loadPlanetDetail(characterId, planetId)
+        : await loadPlanetDetail(characterId, planetId, options)
     );
   });
   return results;

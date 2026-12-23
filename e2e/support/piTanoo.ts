@@ -325,9 +325,18 @@ export async function seedTanooAlts(page: Page): Promise<void> {
     });
     database.close();
   }, rows);
-  await page.route(/esi\.evetech\.net\/characters\/900000(21|22)\//, (route) =>
-    route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
-  );
+  await page.route(/esi\.evetech\.net\/characters\/900000(21|22)\//, (route) => {
+    const [, id, planetId] =
+      /\/characters\/(\d+)\/planets(?:\/(\d+))?/.exec(route.request().url()) ?? [];
+    const alt = ALTS.find((candidate) => String(candidate.id) === id);
+    const colony = alt?.colonies.find((candidate) => String(candidate.planetId) === planetId);
+    if (alt && planetId === undefined)
+      return route.fulfill({
+        json: alt.colonies.map((each) => colonyHead(each, alt.id, now - HOUR)),
+      });
+    if (colony) return route.fulfill({ json: tanooDetail(colony, now) });
+    return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+  });
 }
 
 export async function openTanoo(

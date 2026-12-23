@@ -6,6 +6,7 @@ import type { PiData } from '@/sde/types';
 import type { CharacterPlanet, CharacterPlanetDetail, PlanetPin } from '@/esi/endpoints';
 import { piTier } from '@/engine/pi/chain';
 import { buildPlanAdvice, hubBooks, type PlanAdviceInput } from '../planAdviceModel';
+import { UNKNOWN_PI_SKILLS } from '../pilotPiSkills';
 import type { RosterColony } from '../roster';
 import { buildAltAdvice } from './altAdvice';
 
@@ -159,6 +160,17 @@ describe('buildAltAdvice', () => {
       },
     });
     expect(alt.makesPerDay!).toBeLessThan(asActive.totals.todayPerDay!);
+  });
+
+  it("prices with the alt's own skills once they are read", () => {
+    const makes = (accounting: number) =>
+      buildAltAdvice(
+        input(),
+        [rosterColony(7, ALT_A)],
+        SECURITY,
+        new Map([[7, { ...UNKNOWN_PI_SKILLS, accounting }]])
+      ).get(7)!.makesPerDay!;
+    expect(makes(5)).toBeGreaterThan(makes(0));
   });
 
   it("never changes the active Character's plan totals", () => {

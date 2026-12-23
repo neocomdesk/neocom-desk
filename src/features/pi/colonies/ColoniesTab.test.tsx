@@ -99,6 +99,7 @@ function show(
       <ColoniesTab
         characterId={1}
         snapshot={snapshot}
+        allCharacters={false}
         model={model}
         loading={false}
         error={null}
