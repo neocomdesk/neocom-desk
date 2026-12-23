@@ -159,6 +159,7 @@ describe('SlideOver', () => {
       expect(page).toHaveAttribute('aria-hidden', 'true');
       fireEvent.click(opener);
       expect(await screen.findByRole('dialog', { name: 'Place' })).toBeInTheDocument();
+      expect(page).not.toHaveAttribute('aria-hidden');
       fireEvent.keyDown(screen.getByText('Place body'), { key: 'Escape' });
       await waitFor(() => expect(document.querySelector('dialog[open]')).toBeNull());
       expect(page).toHaveAttribute('aria-hidden', 'true');

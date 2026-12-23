@@ -1,9 +1,9 @@
 const HIDDEN_BY_RADIX = 'data-aria-hidden';
 const lifts = new WeakMap<Element, number>();
 
-export function unhideAncestors(element: Element): () => void {
+export function keepReadable(element: Element): () => void {
   const lifted: Element[] = [];
-  for (let node = element.parentElement; node; node = node.parentElement) {
+  for (let node: Element | null = element; node; node = node.parentElement) {
     if (!node.hasAttribute(HIDDEN_BY_RADIX)) continue;
     node.removeAttribute('aria-hidden');
     lifts.set(node, (lifts.get(node) ?? 0) + 1);
