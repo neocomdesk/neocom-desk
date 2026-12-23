@@ -25,7 +25,7 @@ import { fittingCompareHref } from './fittingRoutes';
 import { saveFitting } from './myFittings';
 import { useOnline } from '@/stores/network';
 import { heldFitting, libraryRowCode, type LibraryRow } from './useLibraryFittings';
-import { useTimedToast, NOTICE_MS } from '@/components/ui/useTimedToast';
+import { useFittingNotice } from './useFittingNotice';
 import { LazySaveToEveDialog } from './LazySaveToEveDialog';
 
 async function rowFitting(
@@ -73,15 +73,14 @@ export function useLibraryRowActions({
 }: LibraryRowActionsOptions): {
   itemsFor: (row: LibraryRow) => ReactNode;
   dialog: ReactNode;
-  notice: string | null;
+  toast: ReactNode;
 } {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const canSaveToEve = useEndpointsGranted(['postCharacterFitting']);
   const online = useOnline();
-  const [notice, setNotice] = useState<string | null>(null);
+  const { notify, toast } = useFittingNotice();
   const [saving, setSaving] = useState<{ fitting: Fitting; description: string } | null>(null);
-  useTimedToast(notice, () => setNotice(null), NOTICE_MS);
 
   async function withFitting(
     row: LibraryRow,
@@ -89,7 +88,7 @@ export function useLibraryRowActions({
   ) {
     const resolved = await rowFitting(row);
     if (resolved === null) {
-      setNotice(t('fittings.libraryMenu.unreadable'));
+      notify(t('fittings.libraryMenu.unreadable'), { tone: 'danger' });
       return;
     }
     await then(resolved);
@@ -100,13 +99,13 @@ export function useLibraryRowActions({
       try {
         const text = await exportFitting(kind, fitting);
         if (text === null) {
-          setNotice(t('fittings.export.tooLarge'));
+          notify(t('fittings.export.tooLarge'), { tone: 'danger' });
           return;
         }
         await writeToClipboard(text);
-        setNotice(t(`fittings.export.copied.${kind}`));
+        notify(t(`fittings.export.copied.${kind}`));
       } catch {
-        setNotice(t('fittings.export.copyFailed'));
+        notify(t('fittings.export.copyFailed'), { tone: 'danger' });
       }
     });
   }
@@ -123,8 +122,12 @@ export function useLibraryRowActions({
         { name: row.name, code },
         already
       );
-      setNotice(t(`fittings.share.${outcome}`, { community: community.name }));
-      if (outcome === 'shared' || outcome === 'unshared') sharing.onChanged();
+      const changed = outcome === 'shared' || outcome === 'unshared';
+      notify(
+        t(`fittings.share.${outcome}`, { community: community.name }),
+        changed ? undefined : { tone: 'danger' }
+      );
+      if (changed) sharing.onChanged();
     });
   }
 
@@ -164,7 +167,7 @@ export function useLibraryRowActions({
         <MenuItem
           onSelect={() =>
             void withFitting(row, ({ code }) => {
-              if (code === null) setNotice(t('fittings.export.tooLarge'));
+              if (code === null) notify(t('fittings.export.tooLarge'), { tone: 'danger' });
               else navigate(fittingCompareHref(`f=${encodeURIComponent(code)}`));
             })
           }
@@ -180,7 +183,7 @@ export function useLibraryRowActions({
             onSelect={() =>
               void withFitting(row, async ({ code }) => {
                 if (code === null) {
-                  setNotice(t('fittings.myFittings.tooLarge'));
+                  notify(t('fittings.myFittings.tooLarge'), { tone: 'danger' });
                   return;
                 }
                 await saveFitting(characterId, {
@@ -188,7 +191,7 @@ export function useLibraryRowActions({
                   code,
                   ...(saved?.record.notes ? { notes: saved.record.notes } : {}),
                 });
-                setNotice(t('fittings.libraryMenu.duplicated', { name: row.name }));
+                notify(t('fittings.libraryMenu.duplicated', { name: row.name }));
               })
             }
           >
@@ -258,11 +261,11 @@ export function useLibraryRowActions({
         fitting={saving.fitting}
         description={saving.description}
         onSaved={() => {
-          setNotice(t('fittings.libraryMenu.savedToEve'));
+          notify(t('fittings.libraryMenu.savedToEve'));
           onSavedToEve?.();
         }}
       />
     ) : null;
 
-  return { itemsFor, dialog, notice };
+  return { itemsFor, dialog, toast };
 }

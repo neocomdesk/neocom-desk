@@ -10,6 +10,7 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Button, LiveStatus, SLIDE_OVER_ROOM } from '@/components/ui';
+import { MESSAGE_MS } from '@/components/ui/useTimedToast';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { AddRow } from '@/components/ui/icons';
 import { useIsDesktop } from '@/lib/useIsDesktop';
@@ -35,6 +36,7 @@ import { FittingItemActionsProvider } from '@/features/fittings/fittingItemActio
 import { useChargeLoading } from '@/features/fittings/useChargeLoading';
 import { useEditorItemActions } from '@/features/fittings/useEditorItemActions';
 import { targetRack, type AddTarget } from '@/features/fittings/addTarget';
+import { useFittingNotice } from '@/features/fittings/useFittingNotice';
 import { useEditorShare } from '@/features/fittings/useEditorShare';
 import { LoadWarnings } from '@/features/fittings/FittingLoadCard';
 import { FittingEditorHeader } from '@/features/fittings/FittingEditorHeader';
@@ -87,7 +89,13 @@ function FittingsPage() {
       .then(({ warmFittingAssets }) => warmFittingAssets())
       .catch(() => {});
   }, []);
-  const workspace = useFittingWorkspace();
+  const { notify, toast: noticeToast } = useFittingNotice();
+  const workspace = useFittingWorkspace(() =>
+    notify(`${t('fittings.load.tooLargeToShare')} ${t('fittings.load.tooLargeToShareDraft')}`, {
+      tone: 'danger',
+      durationMs: MESSAGE_MS,
+    })
+  );
   const catalogue = useFittingCatalogue();
   const context = useFittingContext(workspace.profile, catalogue, workspace.chargeBasis);
   const isDesktop = useIsDesktop();
@@ -136,7 +144,8 @@ function FittingsPage() {
   useFittingPasteLoad(workspace.loadFromInput);
   const editorShare = useEditorShare(
     activeCharacterId,
-    workspace.savedId !== null && savedRecord?.id === workspace.savedId ? savedRecord : null
+    workspace.savedId !== null && savedRecord?.id === workspace.savedId ? savedRecord : null,
+    notify
   );
   const pageItemActions = usePageItemActions({ activeCharacterId, lazyBlueprints: true });
   const [inGameFittingsKey, setInGameFittingsKey] = useState(0);
@@ -182,6 +191,7 @@ function FittingsPage() {
     moduleResults,
     context,
     edit,
+    notify,
   });
   const [cargoQuantityFor, setCargoQuantityFor] = useState<number | null>(null);
   const selectTarget = useCallback(
@@ -392,16 +402,19 @@ function FittingsPage() {
 
   if (fitting === null) {
     return (
-      <FittingStartScreen
-        workspace={workspace}
-        catalogue={catalogue}
-        characterId={activeCharacterId}
-        inGameKey={inGameFittingsKey}
-        onStartHull={startHull}
-        pageTitle={t('nav.ships')}
-        pageTabs={<ShipsTabBar />}
-        pageTabsPanel={{ tabsId: SHIPS_TABS_ID, tabId: 'fittings' }}
-      />
+      <>
+        {noticeToast}
+        <FittingStartScreen
+          workspace={workspace}
+          catalogue={catalogue}
+          characterId={activeCharacterId}
+          inGameKey={inGameFittingsKey}
+          onStartHull={startHull}
+          pageTitle={t('nav.ships')}
+          pageTabs={<ShipsTabBar />}
+          pageTabsPanel={{ tabsId: SHIPS_TABS_ID, tabId: 'fittings' }}
+        />
+      </>
     );
   }
 
@@ -499,25 +512,19 @@ function FittingsPage() {
               alpha={alpha}
               alphaInTabs={layoutAddMode === 'sheet'}
               share={editorShare}
+              notify={notify}
               saved={saved}
               onOpenLibrary={openLibrary}
               onSavedToEve={() => setInGameFittingsKey((key) => key + 1)}
               onImprove={improve.open}
               unflyable={(gaps?.unusableModuleKeys.size ?? 0) > 0}
             />
-            {workspace.tooLargeToShare && (
-              <p role="alert" className="text-xs text-warning">
-                {t('fittings.load.tooLargeToShare')} {t('fittings.load.tooLargeToShareDraft')}
-              </p>
-            )}
             <FittingOriginNote />
             {workspace.lastLoad?.kind === 'fitting' && <LoadWarnings load={workspace.lastLoad} />}
             <LiveStatus data-testid="fitting-added-status" announceKey={added.n}>
               {added.message}
             </LiveStatus>
-            <p role="status" className="text-xs text-text-dim empty:hidden">
-              {charges.message}
-            </p>
+            {noticeToast}
 
             <FittingEditorLayout
               addMode={layoutAddMode}

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import '@/i18n';
 import type { Fitting, FittingModuleResult, PilotProfile } from '@/engine/fittings/types';
+import { MESSAGE_MS } from '@/components/ui/useTimedToast';
 import { useChargeLoading } from './useChargeLoading';
 import type { FittingCatalogue } from './useFittingCatalogue';
 import type { FittingChange } from './useFittingWorkspace';
@@ -52,6 +53,7 @@ function setup() {
   const edit = vi.fn((change: FittingChange) => {
     current = change(current);
   });
+  const notify = vi.fn();
   const { result } = renderHook(() =>
     useChargeLoading({
       fitting,
@@ -59,9 +61,10 @@ function setup() {
       moduleResults: [launcher, launcher, passive],
       context,
       edit,
+      notify,
     })
   );
-  return { result, edit, after: () => current };
+  return { result, edit, notify, after: () => current };
 }
 
 describe('useChargeLoading', () => {
@@ -74,11 +77,13 @@ describe('useChargeLoading', () => {
   });
 
   it('loads from cargo a full load per module (capacity over volume), and says the cargo ran out', () => {
-    const { result, after } = setup();
+    const { result, after, notify } = setup();
     act(() => result.current.load(HEAVY, { fromCargo: true }));
     expect(after().modules.map((m) => m.chargeTypeId)).toEqual([HEAVY, HEAVY, undefined]);
     expect(after().cargo).toEqual([]);
-    expect(result.current.message).toBe('Loaded Scourge Heavy Missile into 2 modules.');
+    expect(notify).toHaveBeenLastCalledWith('Loaded Scourge Heavy Missile into 2 modules.', {
+      durationMs: MESSAGE_MS,
+    });
   });
 
   it('loadSteps loads every step in one edit and returns the Fitting it made', () => {
@@ -109,6 +114,7 @@ describe('useChargeLoading', () => {
       ...fitting,
       modules: fitting.modules.map((m, index) => (index === 0 ? { ...m, chargeTypeId: HEAVY } : m)),
     };
+    const notify = vi.fn();
     const { result } = renderHook(() =>
       useChargeLoading({
         fitting: holding,
@@ -116,11 +122,13 @@ describe('useChargeLoading', () => {
         moduleResults: [launcher, launcher, passive],
         context,
         edit: (change) => void change(holding),
+        notify,
       })
     );
     act(() => result.current.load(HEAVY, { fromCargo: true }));
-    expect(result.current.message).toBe(
-      'Loaded Scourge Heavy Missile into 1 module. 1 already held it.'
+    expect(notify).toHaveBeenLastCalledWith(
+      'Loaded Scourge Heavy Missile into 1 module. 1 already held it.',
+      { durationMs: MESSAGE_MS }
     );
   });
 
@@ -135,6 +143,7 @@ describe('useChargeLoading', () => {
       ],
       cargo: [{ typeId: HEAVY, quantity: 50 }],
     };
+    const notify = vi.fn();
     const { result } = renderHook(() =>
       useChargeLoading({
         fitting: three,
@@ -142,11 +151,13 @@ describe('useChargeLoading', () => {
         moduleResults: [launcher, launcher, launcher, launcher],
         context,
         edit: (change) => void change(three),
+        notify,
       })
     );
     act(() => result.current.load(HEAVY, { fromCargo: true }));
-    expect(result.current.message).toBe(
-      'Loaded Scourge Heavy Missile into 2 of 3 modules — cargo ran out. 1 already held it.'
+    expect(notify).toHaveBeenLastCalledWith(
+      'Loaded Scourge Heavy Missile into 2 of 3 modules — cargo ran out. 1 already held it.',
+      { durationMs: MESSAGE_MS }
     );
   });
 
@@ -155,6 +166,7 @@ describe('useChargeLoading', () => {
       ...fitting,
       modules: fitting.modules.map((m, index) => (index < 2 ? { ...m, chargeTypeId: HEAVY } : m)),
     };
+    const notify = vi.fn();
     const { result } = renderHook(() =>
       useChargeLoading({
         fitting: holding,
@@ -162,19 +174,23 @@ describe('useChargeLoading', () => {
         moduleResults: [launcher, launcher, passive],
         context,
         edit: (change) => void change(holding),
+        notify,
       })
     );
     act(() => result.current.load(HEAVY, { fromCargo: true }));
-    expect(result.current.message).toBe(
-      'Every module that takes Scourge Heavy Missile already holds it.'
+    expect(notify).toHaveBeenLastCalledWith(
+      'Every module that takes Scourge Heavy Missile already holds it.',
+      { durationMs: MESSAGE_MS }
     );
   });
 
   it('says when nothing fitted takes the charge', () => {
-    const { result } = setup();
+    const { result, notify } = setup();
     act(() =>
       result.current.load(HEAVY, { fromCargo: true, only: { slot: 'medium', slotIndex: 0 } })
     );
-    expect(result.current.message).toBe('Nothing fitted takes Scourge Heavy Missile.');
+    expect(notify).toHaveBeenLastCalledWith('Nothing fitted takes Scourge Heavy Missile.', {
+      durationMs: MESSAGE_MS,
+    });
   });
 });
