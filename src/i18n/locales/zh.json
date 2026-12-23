@@ -514,7 +514,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}：{{value}}（{{percent}}%）",
       "gaugeOver": "{{label}}：{{value}}（{{percent}}%），超出 {{amount}}",
       "gaugeLoading": "{{label}}：正在计算…",
@@ -623,7 +622,6 @@
       "noResources": "对此舰体而言 CPU、能量栅格或校准值占用过高",
       "cantAdd": "无法添加：{{reasons}}",
       "preview": {
-        "hint": "将鼠标悬停在物品上即可预览",
         "title": "添加 {{name}}",
         "more_other": "以及另外 {{count}} 项变化"
       },
@@ -22285,7 +22283,7 @@
       "hubMenu": "读数中的中心，强调色加虚线下划线：打开应用设置 · <page>、中心网格和该页的百分比",
       "infoTooltip": "? 圆圈：解释一个术语（InfoTooltip）",
       "chartPoint": "图表上高亮的柱或点：悬停或轻触可读取该点（ChartHover）",
-      "addPreview": "添加面板列表下方的读数：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
+      "addPreview": "添加面板中紧邻该行的卡片：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
       "infoButton": "ⓘ IconButton：打开显示信息或说明对话框",
       "pencil": "数值后的淡色铅笔：就地编辑",
       "editGenerated": "应用生成文本（邮件预览）下方的编辑：保存后以你的版本为准发送；出现“已编辑”标签，“使用标准邮件”可还原",
@@ -23344,7 +23342,8 @@
       "noReport": {
         "waiting": "暂无报告",
         "declined": "飞行员已婉拒",
-        "hint": "飞行员分享之前没有可读内容。"
+        "hint": "飞行员分享之前没有可读内容。",
+        "withdrawn": "请求已撤回"
       },
       "characters": {
         "title": "已声明的角色",
@@ -23376,7 +23375,7 @@
       "requested": "发起了审查",
       "decided": "记录了一项签批",
       "declined": "婉拒",
-      "withdrew": "撤回"
+      "withdrew": "撤回了请求"
     },
     "decision": {
       "title": "决定",
@@ -23833,9 +23832,12 @@
       "mail": "邮件",
       "mailNone": "未发送",
       "nothingShared": "尚未分享任何内容",
-      "nothingSharedHint": "{{name}} 分享其角色后，报告会显示在此处。对方也可以婉拒。"
+      "nothingSharedHint": "{{name}} 分享其角色后，报告会显示在此处。对方也可以婉拒。",
+      "leftHint": "{{name}} 已离开军团，无法再分享。",
+      "leftTitle": "未分享任何内容"
     },
     "requestRow": {
+      "waiting": "等待中",
       "waitingFor": "等待 {{name}}",
       "asked": "{{age}}发起",
       "askedBy": "{{age}}由 {{name}} 发起",
@@ -23884,7 +23886,8 @@
       "mail-cooldown": "该成员不到一天前已收到过邮件。",
       "esi-backoff": "EVE 服务器繁忙。请几分钟后重试。",
       "esi-error": "EVE 服务器没有响应。请几分钟后重试。",
-      "esi-forbidden": "EVE 拒绝了该登录。请重新登录。"
+      "esi-forbidden": "EVE 拒绝了该登录。请重新登录。",
+      "request-withdrawn": "军团已撤回此请求，无需再分享任何内容。"
     },
     "copyFailed": "无法复制",
     "kills": {
@@ -23903,6 +23906,13 @@
       "cleanHint": "zKillboard 上没有这些角色过去 12 个月的任何记录。这只是一个结果，而不是清白证明：它只显示已被提交到该站点的内容。",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "撤回",
+      "rowLabel": "撤回发给 {{name}} 的请求",
+      "done": "已撤回发给 {{name}} 的请求",
+      "failed": "未能撤回发给 {{name}} 的请求。{{reason}}",
+      "leftCorp": "已离开军团"
     }
   },
   "videos": {

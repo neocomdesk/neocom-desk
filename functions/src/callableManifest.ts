@@ -137,6 +137,7 @@ export const CALLABLE_ACTIONS = {
     'decideVettingReviewCallable',
     'requestVettingReviewCallable',
     'recordVettingRequestMailCallable',
+    'withdrawVettingRequestCallable',
     'saveVettingSettingsCallable',
     'createVettingInviteCallable',
     'revokeVettingInviteCallable',

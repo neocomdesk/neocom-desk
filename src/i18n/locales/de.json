@@ -524,7 +524,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}: {{value}} ({{percent}} %)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}} %), Überschreitung um {{amount}}",
       "gaugeLoading": "{{label}}: wird berechnet …",
@@ -636,7 +635,6 @@
       "noResources": "Zu viel CPU, Powergrid oder Kalibrierung für diesen Rumpf",
       "cantAdd": "Hinzufügen nicht möglich: {{reasons}}",
       "preview": {
-        "hint": "Fahre über einen Eintrag, um eine Vorschau zu sehen",
         "title": "{{name}} wird hinzugefügt",
         "more_one": "und {{count}} weitere Änderung",
         "more_other": "und {{count}} weitere Änderungen"
@@ -23416,7 +23414,7 @@
       "hubMenu": "Handelshub in einer Anzeige, Akzent mit gestrichelter Unterstreichung: öffnet App-Einstellung · <page>, das Hub-Raster und den Prozentwert der Seite",
       "infoTooltip": "?-Kreis: erklärt einen Begriff (InfoTooltip)",
       "chartPoint": "Hervorgehobene Säule oder Punkt in einem Diagramm: Darüberfahren oder Tippen zeigt diesen Punkt (ChartHover)",
-      "addPreview": "Anzeige unter der Liste des Hinzufügen-Panels: Mit der Maus oder Tastatur auf eine Modulzeile gehen, um zu sehen, was das Hinzufügen ändert (nie auf Touchgeräten)",
+      "addPreview": "Karte rechts neben der Zeile im Hinzufügen-Panel: Mit der Maus oder Tastatur auf eine Modulzeile gehen, um zu sehen, was das Hinzufügen ändert (nie auf Touchgeräten)",
       "infoButton": "ⓘ IconButton: öffnet Info anzeigen oder einen Erklärungsdialog",
       "pencil": "Blasser Stift nach einem Wert: direkt bearbeiten",
       "editGenerated": "Bearbeiten unter von der App geschriebenem Text (einer Mail-Vorschau): Speichern macht Ihren Text zum gesendeten; ein Tag Bearbeitet und Standard-Mail verwenden führen zurück",
@@ -24517,7 +24515,8 @@
       "noReport": {
         "waiting": "Noch kein Bericht",
         "declined": "Der Pilot hat abgelehnt",
-        "hint": "Es gibt nichts zu lesen, bis der Pilot teilt."
+        "hint": "Es gibt nichts zu lesen, bis der Pilot teilt.",
+        "withdrawn": "Die Anfrage wurde zurückgezogen"
       },
       "characters": {
         "title": "Angegebene Charaktere",
@@ -24550,7 +24549,7 @@
       "requested": "hat die Prüfung angefordert",
       "decided": "hat eine Freigabe erfasst",
       "declined": "hat abgelehnt",
-      "withdrew": "hat zurückgezogen"
+      "withdrew": "hat die Anfrage zurückgezogen"
     },
     "decision": {
       "title": "Entscheidung",
@@ -25025,9 +25024,12 @@
       "mail": "Mail",
       "mailNone": "Nicht gesendet",
       "nothingShared": "Noch nichts geteilt",
-      "nothingSharedHint": "Der Bericht erscheint hier, sobald {{name}} seine Charaktere teilt. Er kann auch ablehnen."
+      "nothingSharedHint": "Der Bericht erscheint hier, sobald {{name}} seine Charaktere teilt. Er kann auch ablehnen.",
+      "leftHint": "{{name}} hat die Corp verlassen und kann nichts mehr teilen.",
+      "leftTitle": "Nichts geteilt"
     },
     "requestRow": {
+      "waiting": "Wartet",
       "waitingFor": "Wartet auf {{name}}",
       "asked": "Angefordert {{age}}",
       "askedBy": "Angefordert {{age}} von {{name}}",
@@ -25076,7 +25078,8 @@
       "mail-cooldown": "Dem Mitglied wurde vor weniger als einem Tag eine Mail gesendet.",
       "esi-backoff": "Die Server von EVE sind ausgelastet. Versuchen Sie es in ein paar Minuten erneut.",
       "esi-error": "Die Server von EVE haben nicht geantwortet. Versuchen Sie es in ein paar Minuten erneut.",
-      "esi-forbidden": "EVE hat diese Anmeldung abgelehnt. Melden Sie sich erneut an."
+      "esi-forbidden": "EVE hat diese Anmeldung abgelehnt. Melden Sie sich erneut an.",
+      "request-withdrawn": "Die Corporation hat diese Anfrage zurückgezogen. Es gibt nichts mehr zu teilen."
     },
     "copyFailed": "Kopieren fehlgeschlagen",
     "kills": {
@@ -25096,6 +25099,13 @@
       "cleanHint": "zKillboard hat für diese Charaktere in den letzten 12 Monaten nichts. Das ist ein Ergebnis, kein Freispruch: Es zeigt nur, was dort gemeldet wurde.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Zurückziehen",
+      "rowLabel": "Zurückziehen: Anfrage an {{name}}",
+      "done": "Anfrage an {{name}} zurückgezogen",
+      "failed": "Die Anfrage an {{name}} wurde nicht zurückgezogen. {{reason}}",
+      "leftCorp": "Hat die Corp verlassen"
     }
   },
   "videos": {

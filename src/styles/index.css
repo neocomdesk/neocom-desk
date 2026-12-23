@@ -891,6 +891,11 @@
     padding-top: 0.25rem;
   }
 
+  /* A row the control doesn't apply to takes no line for it. */
+  .dt-stacked.dt-stack-dense td.dt-edge-below:empty {
+    display: none;
+  }
+
   /* Opt-in (`dt-dense-tight` on the table, Hauling; BPC Sourcing too, with
      no tick or `end` box, its ISK figure too wide for `dt-actions-pinned-only`'s
      corner): a card whose tick box,

@@ -524,7 +524,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}: {{value}} ({{percent}}%)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}}%), over by {{amount}}",
       "gaugeLoading": "{{label}}: calculating…",
@@ -636,7 +635,6 @@
       "noResources": "Too much CPU, powergrid or calibration for this hull",
       "cantAdd": "Can't add: {{reasons}}",
       "preview": {
-        "hint": "Hover an item to preview it",
         "title": "Adding {{name}}",
         "more_one": "and {{count}} more change",
         "more_other": "and {{count}} more changes"
@@ -23417,7 +23415,7 @@
       "hubMenu": "Hub in a readout, accent with a dashed underline: opens App setting · <page>, the hub grid and the page's percent",
       "infoTooltip": "? circle: explains a term (InfoTooltip)",
       "chartPoint": "Highlighted column or dot on a chart: hover or tap reads that point (ChartHover)",
-      "addPreview": "Readout under the Add panel list: hover or keyboard-focus a module row to see what adding it changes (never on touch)",
+      "addPreview": "Card beside the hovered row in the Add panel: hover or keyboard-focus a module row to see what adding it changes (never on touch)",
       "infoButton": "ⓘ IconButton: opens Show Info or an explanation modal",
       "pencil": "Faint pencil after a value: edit in place",
       "editGenerated": "Edit under text the app wrote (a mail preview): Save makes yours the one sent; an Edited tag and Use the standard mail go back",
@@ -24518,7 +24516,8 @@
       "noReport": {
         "waiting": "No report yet",
         "declined": "The pilot declined",
-        "hint": "There is nothing to read until the pilot shares."
+        "hint": "There is nothing to read until the pilot shares.",
+        "withdrawn": "The request was withdrawn"
       },
       "characters": {
         "title": "Declared characters",
@@ -24551,7 +24550,7 @@
       "requested": "asked for the review",
       "decided": "recorded a sign-off",
       "declined": "declined",
-      "withdrew": "withdrew"
+      "withdrew": "withdrew the request"
     },
     "decision": {
       "title": "Decision",
@@ -25026,9 +25025,12 @@
       "mail": "Mail",
       "mailNone": "Not sent",
       "nothingShared": "Nothing shared yet",
-      "nothingSharedHint": "The report shows here once {{name}} shares their characters. They can also decline."
+      "nothingSharedHint": "The report shows here once {{name}} shares their characters. They can also decline.",
+      "leftHint": "{{name}} left the corp and can no longer share.",
+      "leftTitle": "Nothing shared"
     },
     "requestRow": {
+      "waiting": "Waiting",
       "waitingFor": "Waiting for {{name}}",
       "asked": "Asked {{age}}",
       "askedBy": "Asked {{age}} by {{name}}",
@@ -25077,7 +25079,8 @@
       "mail-cooldown": "The member was mailed less than a day ago.",
       "esi-backoff": "EVE's servers are busy. Try again in a few minutes.",
       "esi-error": "EVE's servers did not answer. Try again in a few minutes.",
-      "esi-forbidden": "EVE refused that login. Log in again."
+      "esi-forbidden": "EVE refused that login. Log in again.",
+      "request-withdrawn": "The corporation withdrew this request. There is nothing left to share."
     },
     "copyFailed": "Couldn’t copy",
     "kills": {
@@ -25097,6 +25100,13 @@
       "cleanHint": "zKillboard has nothing for these Characters in the last 12 months. That is a result, not a clearance: it shows only what has been posted to it.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Withdraw",
+      "rowLabel": "Withdraw the request to {{name}}",
+      "done": "Withdrew the request to {{name}}",
+      "failed": "The request to {{name}} was not withdrawn. {{reason}}",
+      "leftCorp": "Left the corp"
     }
   },
   "videos": {

@@ -52,7 +52,6 @@ export const RING_GAUGES = {
   cpu: { from: 134, to: 74 },
   powergrid: { from: 136, to: 192 },
   calibration: { from: -110, to: -64 },
-  droneBandwidth: { from: 30, to: 66 },
 } as const;
 
 export const RING_BUTTON_OFFSET_DEG = 10.5;

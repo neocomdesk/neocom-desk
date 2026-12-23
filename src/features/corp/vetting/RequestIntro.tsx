@@ -2,6 +2,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { Panel, textActionClassName } from '@/components/ui';
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar';
 import { cx } from '@/lib/cx';
+import { firstName } from './vettingText';
 
 export const CONSENT_ANCHOR = 'vetting-consent';
 
@@ -32,7 +33,7 @@ function Step({ n, title, children }: { n: number; title: string; children: stri
 
 export function RequestIntro({ asker, role, corporationName, ready, total }: RequestIntroProps) {
   const { t } = useTranslation();
-  const first = asker?.name.split(' ')[0];
+  const first = asker && firstName(asker.name);
   const left = total - ready;
   const signIn =
     total === 0

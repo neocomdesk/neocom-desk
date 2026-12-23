@@ -118,7 +118,7 @@ interface ItemRowProps {
   blocked: boolean;
   draggable: boolean;
   onAdd: (typeId: number, rack: CandidateRack) => void;
-  onPreview?: (typeId: number | null) => void;
+  onPreview?: (hover: { typeId: number; anchor: DOMRect } | null) => void;
 }
 
 function ItemRow({
@@ -146,7 +146,11 @@ function ItemRow({
       onPointerEnter={
         onPreview
           ? (event) => {
-              if (event.pointerType !== 'touch') onPreview(entry.typeId);
+              if (event.pointerType !== 'touch')
+                onPreview({
+                  typeId: entry.typeId,
+                  anchor: event.currentTarget.getBoundingClientRect(),
+                });
             }
           : undefined
       }
@@ -155,7 +159,16 @@ function ItemRow({
         onPreview ? (event) => (touched.current = event.pointerType === 'touch') : undefined
       }
       onKeyDown={onPreview ? () => (touched.current = false) : undefined}
-      onFocus={onPreview ? () => !touched.current && onPreview(entry.typeId) : undefined}
+      onFocus={
+        onPreview
+          ? (event) =>
+              !touched.current &&
+              onPreview({
+                typeId: entry.typeId,
+                anchor: event.currentTarget.getBoundingClientRect(),
+              })
+          : undefined
+      }
       onBlur={onPreview ? () => onPreview(null) : undefined}
       className={`flex items-center ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
@@ -166,7 +179,7 @@ function ItemRow({
           if (placeable && !blocked) onAdd(entry.typeId, rack);
         }}
         className={cx(
-          'flex min-h-9 w-full items-center gap-2 px-2 text-left text-xs',
+          'flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs',
           rowInteractiveClassName,
           focusRingInsetClassName,
           disabledClassName
@@ -244,8 +257,9 @@ export function FittingAddPanel({
   }
 
   const hullFit = useHullFit(context, fitting.shipTypeId);
-  const [previewTypeId, setPreviewTypeId] = useState<number | null>(null);
-  const livePreview = useModuleAddPreview({
+  const [hover, setHover] = useState<{ typeId: number; anchor: DOMRect } | null>(null);
+  const previewTypeId = hover?.typeId ?? null;
+  const addPreview = useModuleAddPreview({
     variants: preview?.variants ?? null,
     typeId: tab === 'modules' ? previewTypeId : null,
     build: (f, typeId) => {
@@ -254,15 +268,6 @@ export function FittingAddPanel({
     },
     checkFor: (typeId) => hullFit?.get(typeId) ?? null,
   });
-  const [lastShown, setLastShown] = useState<{
-    variants: unknown;
-    preview: NonNullable<typeof livePreview>;
-  } | null>(null);
-  if (livePreview && lastShown?.preview !== livePreview) {
-    setLastShown({ variants: preview?.variants, preview: livePreview });
-  }
-  const addPreview =
-    livePreview ?? (lastShown?.variants === preview?.variants ? lastShown?.preview : null) ?? null;
   const slotRack = target?.kind === 'slot' && fitsSlot ? target.slot : null;
   const slotIcon = target?.kind === 'slot' ? SLOT_ICONS[target.slot] : undefined;
   const toggleFitsSlot = () => setFitsSlot((on) => !on);
@@ -367,11 +372,7 @@ export function FittingAddPanel({
         blocked={noRoom}
         draggable={fitsHull && dragToRing && context !== null}
         onAdd={onAdd}
-        onPreview={
-          preview && tab === 'modules'
-            ? (typeId) => typeId !== null && setPreviewTypeId(typeId)
-            : undefined
-        }
+        onPreview={preview && tab === 'modules' ? setHover : undefined}
       />
     );
   }
@@ -515,14 +516,11 @@ export function FittingAddPanel({
                 {hiddenNote}
               </>
             )}
-            {preview && tab === 'modules' && (
+            {hover && addPreview && (
               <AddPreviewReadout
                 preview={addPreview}
-                name={
-                  addPreview
-                    ? (catalogue?.types[String(addPreview.typeId)]?.name ?? `#${addPreview.typeId}`)
-                    : ''
-                }
+                anchor={hover.anchor}
+                name={catalogue?.types[String(addPreview.typeId)]?.name ?? `#${addPreview.typeId}`}
               />
             )}
           </>

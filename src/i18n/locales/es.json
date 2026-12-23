@@ -534,7 +534,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}: {{value}} ({{percent}}%)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}}%), excede en {{amount}}",
       "gaugeLoading": "{{label}}: calculando…",
@@ -649,7 +648,6 @@
       "noResources": "Demasiada CPU, red de energía o calibración para este casco",
       "cantAdd": "No se puede añadir: {{reasons}}",
       "preview": {
-        "hint": "Pasa el cursor sobre un objeto para ver una vista previa",
         "title": "Añadiendo {{name}}",
         "more_one": "y {{count}} cambio más",
         "more_many": "y {{count}} cambios más",
@@ -24489,7 +24487,7 @@
       "hubMenu": "Centro comercial en una lectura, en acento con subrayado discontinuo: abre Ajuste de la app · <page>, la cuadrícula de centros y el porcentaje de la página",
       "infoTooltip": "Círculo ?: explica un término (InfoTooltip)",
       "chartPoint": "Columna o punto resaltado en un gráfico: al pasar el cursor o tocar se lee ese punto (ChartHover)",
-      "addPreview": "Lectura bajo la lista del panel Añadir: pasa el cursor o enfoca con el teclado una fila de módulo para ver qué cambia al añadirlo (nunca en pantallas táctiles)",
+      "addPreview": "Tarjeta junto a la fila en el panel Añadir: pasa el cursor o enfoca con el teclado una fila de módulo para ver qué cambia al añadirlo (nunca en pantallas táctiles)",
       "infoButton": "ⓘ IconButton: abre Mostrar información o un modal explicativo",
       "pencil": "Lápiz tenue tras un valor: editar en el sitio",
       "editGenerated": "Editar bajo texto escrito por la app (una vista previa de correo): Guardar hace que el tuyo sea el que se envía; una etiqueta Editado y Usar el correo estándar vuelven atrás",
@@ -25632,7 +25630,8 @@
       "noReport": {
         "waiting": "Aún no hay informe",
         "declined": "El piloto declinó",
-        "hint": "No hay nada que leer hasta que el piloto comparta."
+        "hint": "No hay nada que leer hasta que el piloto comparta.",
+        "withdrawn": "La solicitud se retiró"
       },
       "characters": {
         "title": "Personajes declarados",
@@ -25666,7 +25665,7 @@
       "requested": "pidió la revisión",
       "decided": "registró un visto bueno",
       "declined": "declinó",
-      "withdrew": "se retiró"
+      "withdrew": "retiró la solicitud"
     },
     "decision": {
       "title": "Decisión",
@@ -26159,9 +26158,12 @@
       "mail": "Correo",
       "mailNone": "No enviado",
       "nothingShared": "Aún no se compartió nada",
-      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar."
+      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar.",
+      "leftHint": "{{name}} dejó la corp y ya no puede compartir nada.",
+      "leftTitle": "No se compartió nada"
     },
     "requestRow": {
+      "waiting": "Esperando",
       "waitingFor": "Esperando a {{name}}",
       "asked": "Pedida {{age}}",
       "askedBy": "Pedida {{age}} por {{name}}",
@@ -26210,7 +26212,8 @@
       "mail-cooldown": "Al miembro se le envió un correo hace menos de un día.",
       "esi-backoff": "Los servidores de EVE están ocupados. Inténtalo de nuevo en unos minutos.",
       "esi-error": "Los servidores de EVE no respondieron. Inténtalo de nuevo en unos minutos.",
-      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo."
+      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo.",
+      "request-withdrawn": "La corporación retiró esta solicitud. Ya no hay nada que compartir."
     },
     "copyFailed": "No se pudo copiar",
     "kills": {
@@ -26231,6 +26234,13 @@
       "cleanHint": "zKillboard no tiene nada de estos personajes en los últimos 12 meses. Es un resultado, no una absolución: solo muestra lo que se ha publicado en él.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Retirar",
+      "rowLabel": "Retirar la solicitud a {{name}}",
+      "done": "Solicitud a {{name}} retirada",
+      "failed": "La solicitud a {{name}} no se retiró. {{reason}}",
+      "leftCorp": "Dejó la corp"
     }
   },
   "videos": {

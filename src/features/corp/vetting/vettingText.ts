@@ -9,6 +9,10 @@ import {
 import { formatCount } from '@/lib/formatCount';
 import type { Translate } from '@/lib/translate';
 
+export function firstName(name: string): string {
+  return name.split(' ')[0] ?? name;
+}
+
 export function reviewKindLabel(
   review: Pick<VettingReviewSummary, 'kind' | 'role'>,
   t: Translate
