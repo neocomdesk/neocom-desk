@@ -44,6 +44,8 @@ const SECTION_KEYS: Partial<Record<Section, readonly StatChangeKey[]>> = {
     'shieldRepair',
     'armorRepair',
     'hullRepair',
+    'burstTank',
+    'sustainedTank',
     'shieldHp',
     'shieldEmResonance',
     'shieldThermalResonance',
@@ -60,7 +62,7 @@ const SECTION_KEYS: Partial<Record<Section, readonly StatChangeKey[]>> = {
     'hullKineticResonance',
     'hullExplosiveResonance',
   ],
-  capacitor: ['capacitor', 'capacitorCapacity', 'capacitorRechargeTime'],
+  capacitor: ['capacitor', 'capacitorCapacity', 'capacitorRechargeTime', 'capacitorDelta'],
   navigation: ['maxVelocity', 'agility', 'mass', 'warpSpeed'],
   targeting: ['maxTargetRange', 'maxLockedTargets', 'scanResolution', 'signatureRadius'],
   fitting: [

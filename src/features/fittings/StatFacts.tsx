@@ -11,6 +11,7 @@ import { STAT_DETAIL, STAT_EYEBROW, statRowClassName } from './statKit';
 
 export function HeatFigure<S extends { unheated: S | null }>({
   keys,
+  better,
   ...props
 }: {
   stats: S;
@@ -18,6 +19,7 @@ export function HeatFigure<S extends { unheated: S | null }>({
   note?: string;
   toneClassName?: string;
   keys?: readonly StatChangeKey[];
+  better?: 'higher' | 'lower';
 }) {
   const after = useContext(StatPreviewAfterContext);
   const plain = <PlainHeatFigure {...props} />;
@@ -27,6 +29,7 @@ export function HeatFigure<S extends { unheated: S | null }>({
         before={props.format(props.stats)}
         after={props.format(after as unknown as S)}
         keys={keys}
+        better={better}
       >
         {plain}
       </FormattedChange>
@@ -41,23 +44,43 @@ function isFittingStats(value: object): value is FittingStats {
 
 const TONE = { better: 'text-success', worse: 'text-danger', neutral: 'text-text' } as const;
 const SEPARATOR = ' · ';
+const NUMBER = /[−-]?\d[\d,]*\.?\d*/;
+
+function firstNumber(text: string): number | null {
+  const found = NUMBER.exec(text)?.[0];
+  return found === undefined ? null : Number(found.replace('−', '-').replace(/,/g, ''));
+}
+
+function numericVerdict(
+  before: string,
+  after: string,
+  better: 'higher' | 'lower'
+): keyof typeof TONE {
+  const from = firstNumber(before);
+  const to = firstNumber(after);
+  if (from === null || to === null || from === to) return 'neutral';
+  return to > from === (better === 'higher') ? 'better' : 'worse';
+}
 const LEAD = /^[^\d+\-−.]*/;
 
-function FormattedChange({
+export function FormattedChange({
   before,
   after,
   keys,
+  better,
   children,
 }: {
   before: string;
   after: string;
   keys?: readonly StatChangeKey[];
+  better?: 'higher' | 'lower';
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const changed = useChangedKeys(keys);
   if (before === after) return <>{children}</>;
   const verdicts = new Set(changed.map(changeVerdict));
+  if (verdicts.size === 0 && better) verdicts.add(numericVerdict(before, after, better));
   const tone = verdicts.size === 1 ? TONE[[...verdicts][0] as keyof typeof TONE] : TONE.neutral;
   const was = before.split(SEPARATOR);
   const now = after.split(SEPARATOR);
