@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KnownBlock, LoyaltyLine, StandingBlock, StationsBlock, WhereBlock } from './NpcInfoBlocks';
 import type { NpcInfoTarget, OwnerTarget } from './npcInfoLoaders';
@@ -13,7 +13,11 @@ import {
   useWhereRows,
 } from './useNpcInfo';
 
-export default function NpcInfoView({ kind, id }: NpcInfoTarget) {
+export default function NpcInfoView({
+  kind,
+  id,
+  belowWhere,
+}: NpcInfoTarget & { belowWhere?: ReactNode }) {
   const { t } = useTranslation();
   const target = useMemo<NpcInfoTarget>(() => ({ kind, id }), [kind, id]);
   const owner = useMemo<OwnerTarget | null>(
@@ -25,7 +29,7 @@ export default function NpcInfoView({ kind, id }: NpcInfoTarget) {
   const stations = useStationsModel(owner, data);
   const where = useWhereRows(target);
   const known = useKnownRows(owner, data);
-  const loyaltyCorporationId = kind === 'corporation' ? id : (data?.corporationId ?? null);
+  const loyaltyCorporationId = kind === 'corporation' ? null : (data?.corporationId ?? null);
   const loyalty = useLoyalty(loyaltyCorporationId);
 
   const standing = useMemo(
@@ -47,7 +51,8 @@ export default function NpcInfoView({ kind, id }: NpcInfoTarget) {
   const shownStations = stationRows && stationRows.rows.length > 0 ? stationRows : null;
   const shownWhere = whereRows && whereRows.length > 0 ? whereRows : null;
   const shownKnown = knownRows && knownRows.rows.length > 0 ? knownRows : null;
-  const hasLeft = standing !== null || shownStations !== null || shownWhere !== null;
+  const hasLeft =
+    standing !== null || shownStations !== null || shownWhere !== null || Boolean(belowWhere);
   return (
     <div className="flex flex-col gap-3 text-sm">
       {chainLoad.status === 'failed' && (
@@ -56,7 +61,7 @@ export default function NpcInfoView({ kind, id }: NpcInfoTarget) {
       {(hasLeft || shownKnown !== null) && (
         <div
           className={cx(
-            'grid gap-3',
+            'grid grid-cols-1 gap-3',
             hasLeft && shownKnown !== null && 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
           )}
         >
@@ -65,6 +70,7 @@ export default function NpcInfoView({ kind, id }: NpcInfoTarget) {
               {standing && <StandingBlock model={standing} access={access} />}
               {shownStations && <StationsBlock model={shownStations} />}
               {shownWhere && <WhereBlock rows={shownWhere} />}
+              {belowWhere}
             </div>
           )}
           {shownKnown && <KnownBlock known={shownKnown} />}

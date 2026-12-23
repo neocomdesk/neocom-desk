@@ -6,11 +6,11 @@ import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import '@/i18n';
 
-const mocks = vi.hoisted(() => ({ where: vi.fn(), facts: vi.fn() }));
+const mocks = vi.hoisted(() => ({ where: vi.fn(), facts: vi.fn(), loyalty: vi.fn() }));
 vi.mock('./npcInfoLoaders', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./npcInfoLoaders')>()),
   loadChainData: vi.fn(async () => null),
-  loadLoyalty: vi.fn(async () => null),
+  loadLoyalty: mocks.loyalty,
   loadWhereRows: mocks.where,
   loadFactionFacts: mocks.facts,
 }));
@@ -41,6 +41,7 @@ beforeEach(async () => {
     },
   ]);
   mocks.facts.mockReset().mockResolvedValue({ name: 'Caldari State', description: 'A state.' });
+  mocks.loyalty.mockReset().mockResolvedValue(null);
   server.use(
     http.get(`${ESI_BASE_URL}/corporations/${CALDARI_NAVY}`, () =>
       HttpResponse.json({
@@ -99,6 +100,18 @@ describe('an NPC corporation in the info modal', () => {
     expect(probe.search).toBe(`?tab=standings&info=corporation-${CALDARI_NAVY}`);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: '1 jump' })).toBeInTheDocument();
+  });
+
+  it('shows the loyalty points once, with a link to the LP store', async () => {
+    mocks.loyalty.mockResolvedValue({ balance: 12400, hasStore: true });
+    renderAt(['/contacts']);
+    act(() => openPublicInfoModal('corporation', CALDARI_NAVY));
+    expect(await screen.findByRole('link', { name: 'Open LP store' })).toHaveAttribute(
+      'href',
+      `/wallet/lp-store/${CALDARI_NAVY}`
+    );
+    await screen.findByRole('link', { name: '1 jump' });
+    expect(screen.getAllByText('12,400')).toHaveLength(1);
   });
 
   it('Close replaces the entry the app pushed, leaving the page behind it intact', async () => {
