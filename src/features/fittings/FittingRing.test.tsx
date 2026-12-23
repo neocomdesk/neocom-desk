@@ -197,7 +197,14 @@ describe('FittingRing', () => {
     rerender(<FittingRing fitting={fitting} stats={statsWith(112.5)} />);
     expect(screen.getByText('Over by 12.5')).toBeTruthy();
     expect(container.querySelectorAll('.flash-danger')).toHaveLength(1);
-    expect(container.querySelector('path.stroke-danger')).not.toBeNull();
+    const cpuTicks = container.querySelector('[data-gauge="cpu"] g')!;
+    expect(cpuTicks.querySelector('line.stroke-danger')).not.toBeNull();
+    expect(cpuTicks).toHaveClass('animate-pulse');
+  });
+
+  it('keeps the gauge still while the fit is within budget', () => {
+    const { container } = render(<FittingRing fitting={fitting} stats={statsWith(90)} />);
+    expect(container.querySelector('[data-gauge="cpu"] g')).not.toHaveClass('animate-pulse');
   });
 
   it('draws CPU and powergrid as their own rim bands, each naming its numbers on hover', async () => {
@@ -206,8 +213,9 @@ describe('FittingRing', () => {
     const powergrid = container.querySelector('[data-gauge="powergrid"]')!;
     expect(cpu).not.toBeNull();
     expect(powergrid).not.toBeNull();
-    expect(powergrid.querySelector('path[stroke-dasharray]')).not.toBeNull();
-    expect(cpu.querySelector('path[stroke-dasharray]')).toBeNull();
+    expect(cpu.querySelector('line.stroke-accent')).not.toBeNull();
+    expect(powergrid.querySelectorAll('line')).not.toHaveLength(0);
+    expect(powergrid.querySelector('line.stroke-accent')).toBeNull();
 
     sizeRing(container);
     fireEvent.pointerMove(cpu, { pointerType: 'mouse', clientX: 40, clientY: 40 });
@@ -299,8 +307,8 @@ describe('FittingRing', () => {
     const tiles = [...container.querySelectorAll('[data-module-state]')];
     const borderOf = (state: string) =>
       tiles.find((el) => el.getAttribute('data-module-state') === state)?.className;
-    expect(borderOf('overload')).toContain('border-warning');
-    expect(borderOf('online')).toContain('border-accent');
+    expect(borderOf('overload')).toContain('border-danger');
+    expect(borderOf('online')).toContain('border-line-bright');
   });
 
   it('marks the slot the Add panel is filling', () => {
@@ -505,7 +513,7 @@ describe('FittingRing with the editor’s item actions', () => {
       </MemoryRouter>
     );
     expect(screen.getByLabelText(/^High slots 1: .*, overloaded/).className).toMatch(
-      /\bborder-warning\b/
+      /\bborder-danger\b/
     );
   });
 
@@ -515,9 +523,58 @@ describe('FittingRing with the editor’s item actions', () => {
       pointerType: 'mouse',
     });
     const tooltip = await screen.findByRole('tooltip');
-    expect(tooltip).toHaveTextContent('Autocannon (active)');
+    expect(tooltip).toHaveTextContent('Autocannon');
+    expect(tooltip).not.toHaveTextContent('F1');
+    expect(tooltip).toHaveTextContent('Active');
     expect(tooltip).toHaveTextContent('Click to set Overheated');
     expect(screen.getAllByRole('tooltip')).toHaveLength(1);
+  });
+
+  it('shows range, damage and tracking in the hover card when the module has them', async () => {
+    renderRing(fakeItemActions({ names }), {
+      moduleResults: [
+        {
+          ...results[0]!,
+          weapon: { optimal: 15000, falloff: 12000, tracking: 52.5, dps: 41.5 },
+        },
+        results[1]!,
+      ],
+    });
+    fireEvent.pointerMove(screen.getByLabelText(/^High slots 1: .*, active/), {
+      pointerType: 'mouse',
+    });
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Optimal range 15 km');
+    expect(tooltip).toHaveTextContent('Falloff range 12 km');
+    expect(tooltip).toHaveTextContent('Damage per second 41.5');
+    expect(tooltip).toHaveTextContent('Tracking 52.50');
+  });
+
+  it('offers info, power and unfit buttons on a hovered module', () => {
+    const actions = fakeItemActions({ names });
+    const { container } = renderRing(actions);
+    expect(container.querySelector('[data-slot-action]')).toBeNull();
+    fireEvent.pointerEnter(screen.getByLabelText(/^High slots 1: .*, active/));
+    const buttons = [...container.querySelectorAll<HTMLElement>('[data-slot-action]')];
+    expect(buttons).toHaveLength(3);
+    const centres = buttons.map((button) => [
+      parseFloat(button.style.left) + parseFloat(button.style.width) / 2,
+      parseFloat(button.style.top) + parseFloat(button.style.height) / 2,
+    ]);
+    const size = parseFloat(buttons[0]!.style.width);
+    for (const [a, b] of [
+      [0, 1],
+      [1, 2],
+      [0, 2],
+    ] as const) {
+      expect(
+        Math.hypot(centres[a]![0]! - centres[b]![0]!, centres[a]![1]! - centres[b]![1]!)
+      ).toBeGreaterThan(size);
+    }
+    fireEvent.click(container.querySelector('[data-slot-action="power"]')!);
+    expect(actions.setState).toHaveBeenCalledWith('high', 0, 'overload');
+    fireEvent.click(container.querySelector('[data-slot-action="unfit"]')!);
+    expect(actions.remove).toHaveBeenCalledWith('high', 0);
   });
 
   it('opens a fitted tile’s menu: its reachable states, unload, remove', async () => {
@@ -748,5 +805,80 @@ describe('resolveFittingView', () => {
     expect(resolveFittingView(null, true)).toBe('list');
     expect(resolveFittingView('ring', true)).toBe('ring');
     expect(resolveFittingView('list', false)).toBe('list');
+  });
+});
+
+describe('FittingRing rack radial menu and slot look', () => {
+  const ringStats = {
+    ...statsWith(25),
+    slotCounts: { high: 3, medium: 2, low: 2, rig: 3, subsystem: 0 },
+  };
+
+  function renderWithActions(actions: FittingItemActions) {
+    return render(
+      <MemoryRouter>
+        <FittingItemActionsProvider value={actions}>
+          <FittingRing fitting={fitting} stats={ringStats} />
+        </FittingItemActionsProvider>
+      </MemoryRouter>
+    );
+  }
+
+  it('offers a radial menu button for the high, mid and low racks but not the rigs', () => {
+    const { container } = renderWithActions(fakeItemActions());
+    for (const rack of ['high', 'medium', 'low']) {
+      expect(container.querySelector(`[data-rack-menu="${rack}"]`)).not.toBeNull();
+    }
+    expect(container.querySelector('[data-rack-menu="rig"]')).toBeNull();
+  });
+
+  it('has no radial menu button without item actions or on the phone overview', () => {
+    const { container, rerender } = render(<FittingRing fitting={fitting} stats={ringStats} />);
+    expect(container.querySelector('[data-rack-menu]')).toBeNull();
+    rerender(
+      <FittingItemActionsProvider value={fakeItemActions()}>
+        <FittingRing fitting={fitting} stats={ringStats} compact />
+      </FittingItemActionsProvider>
+    );
+    expect(container.querySelector('[data-rack-menu]')).toBeNull();
+  });
+
+  it('turns a whole rack offline from its radial menu', async () => {
+    const actions = fakeItemActions();
+    const { container } = renderWithActions(actions);
+    fireEvent.click(container.querySelector('[data-rack-menu="high"]')!);
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Offline all' }));
+    expect(actions.setGroupState).toHaveBeenCalledWith([{ slot: 'high', slotIndex: 0 }], 'offline');
+  });
+
+  it('unfits a whole rack and disables unload when no module holds a charge', async () => {
+    const actions = fakeItemActions();
+    const { container } = renderWithActions(actions);
+    fireEvent.click(container.querySelector('[data-rack-menu="low"]')!);
+    expect(await screen.findByRole('menuitem', { name: 'Unload charges' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Unfit all' }));
+    expect(actions.removeGroup).toHaveBeenCalledWith([{ slot: 'low', slotIndex: 0 }]);
+  });
+
+  it('moves between enabled wedges with the arrow keys and skips disabled ones', async () => {
+    const { container } = renderWithActions(fakeItemActions());
+    fireEvent.click(container.querySelector('[data-rack-menu="low"]')!);
+    const online = await screen.findByRole('menuitem', { name: 'Online all' });
+    online.focus();
+    fireEvent.keyDown(online, { key: 'ArrowRight' });
+    expect(screen.getByRole('menuitem', { name: 'Overload all' })).toHaveFocus();
+    const offline = screen.getByRole('menuitem', { name: 'Offline all' });
+    offline.focus();
+    fireEvent.keyDown(offline, { key: 'ArrowRight' });
+    expect(screen.getByRole('menuitem', { name: 'Browse modules' })).toHaveFocus();
+  });
+
+  it('tints an active module green and leaves an online one untinted', () => {
+    const { container } = render(<FittingRing fitting={fitting} stats={ringStats} />);
+    expect(container.querySelector('[data-state-tint="active"]')).not.toBeNull();
+    expect(container.querySelector('[data-state-tint="online"]')).toBeNull();
   });
 });

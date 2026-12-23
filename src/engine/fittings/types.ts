@@ -355,6 +355,14 @@ export interface FittingModuleResult {
   maxState: FittingItemState;
   chargeGroupIds: number[];
   adaptedHardener?: AdaptedHardener;
+  weapon?: ModuleWeaponFigures;
+}
+
+export interface ModuleWeaponFigures {
+  optimal: number;
+  falloff: number;
+  tracking: number;
+  dps: number;
 }
 
 export const DOGMA_ATTRIBUTE = {

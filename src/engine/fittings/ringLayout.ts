@@ -30,7 +30,14 @@ export const RING_OUTER_RADIUS = 300;
 export const RING_INNER_RADIUS = 240;
 export const RING_SLOT_RADIUS = (RING_OUTER_RADIUS + RING_INNER_RADIUS) / 2;
 export const RING_TILE = 48;
-export const RING_GAUGE_RADIUS = 312;
+export const RING_GAUGE_RADIUS = 315;
+export const RING_VIEWER_CONTROLS_GAP = 14;
+export const RING_VIEWER_CONTROLS_SIZE = { width: 112, height: 34 };
+
+export function ringViewerControlsBottom(discRadius: number): number {
+  return discRadius - RING_INNER_RADIUS + RING_VIEWER_CONTROLS_GAP;
+}
+export const RING_TICK_BASE_RADIUS = 308;
 
 const PITCH_DEG = 12;
 
@@ -42,11 +49,18 @@ const RACK_CENTRE_DEG: Readonly<Record<RingRack, number>> = {
 };
 
 export const RING_GAUGES = {
-  cpu: { from: 172, to: 100 },
-  powergrid: { from: 188, to: 260 },
-  calibration: { from: -80, to: -30 },
-  droneBandwidth: { from: 30, to: 80 },
+  cpu: { from: 134, to: 74 },
+  powergrid: { from: 136, to: 192 },
+  calibration: { from: -110, to: -64 },
+  droneBandwidth: { from: 30, to: 66 },
 } as const;
+
+export const RING_BUTTON_OFFSET_DEG = 10.5;
+export const RING_BUTTON_SIZE = 26;
+
+export function ringRackButtonAngle(firstSlotAngle: number): number {
+  return firstSlotAngle - RING_BUTTON_OFFSET_DEG;
+}
 
 export type RingGauge = keyof typeof RING_GAUGES;
 
@@ -159,19 +173,6 @@ export function ringPoint(angle: number, radius: number): { x: number; y: number
   return { x: radius * Math.sin(rad), y: -radius * Math.cos(rad) };
 }
 
-export function gaugeArc(
-  from: number,
-  to: number,
-  fraction: number
-): { filled: [number, number] | null; empty: [number, number] | null } {
-  const share = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0;
-  const split = from + (to - from) * share;
-  return {
-    filled: share > 0 ? [from, split] : null,
-    empty: share < 1 ? [split, to] : null,
-  };
-}
-
 function coordinate(value: number): string {
   return (Math.abs(value) < 0.05 ? 0 : value).toFixed(1);
 }
@@ -182,4 +183,29 @@ export function arcPath(from: number, to: number, radius: number, cx: number, cy
   const largeArc = Math.abs(to - from) > 180 ? 1 : 0;
   const sweep = to > from ? 1 : 0;
   return `M${coordinate(cx + a.x)} ${coordinate(cy + a.y)}A${radius} ${radius} 0 ${largeArc} ${sweep} ${coordinate(cx + b.x)} ${coordinate(cy + b.y)}`;
+}
+
+export function sectorPath(
+  cx: number,
+  cy: number,
+  angle: number,
+  inner: number,
+  outer: number,
+  width: number
+): string {
+  const at = (deg: number, radius: number) => {
+    const p = ringPoint(deg, radius);
+    return `${coordinate(cx + p.x)} ${coordinate(cy + p.y)}`;
+  };
+  const lo = angle - width / 2;
+  const hi = angle + width / 2;
+  return `M${at(lo, outer)}A${outer} ${outer} 0 0 1 ${at(hi, outer)}L${at(hi, inner)}A${inner} ${inner} 0 0 0 ${at(lo, inner)}Z`;
+}
+
+export function cardSideFor(angle: number): 'top' | 'right' | 'bottom' | 'left' {
+  const turn = ((angle % 360) + 360) % 360;
+  if (turn >= 315 || turn < 45) return 'top';
+  if (turn < 135) return 'right';
+  if (turn < 225) return 'bottom';
+  return 'left';
 }

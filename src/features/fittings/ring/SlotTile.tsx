@@ -2,13 +2,14 @@ import { useState, type CSSProperties, type DragEvent, type KeyboardEvent } from
 import { useTranslation } from 'react-i18next';
 import { Tooltip, TypeIcon } from '@/components/ui';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
-import { AddRow, Warn } from '@/components/ui/icons';
+import { Warn } from '@/components/ui/icons';
 import { type RingSlot } from '@/engine/fittings/ringLayout';
 import { nextModuleState, shownModuleState } from '@/engine/fittings/fittingEdit';
 import type { HardpointKind } from '@/engine/fittings/hardpoints';
 import {
   type FittingItemState,
   type FittingModuleResult,
+  type ModuleWeaponFigures,
   type FittingSlotKind,
 } from '@/engine/fittings/types';
 import {
@@ -29,7 +30,10 @@ import {
 } from '../fittingItemActions';
 import { useUnknownMutation, useUnknownMutationTip } from '../useUnknownMutation';
 import { useBreaksRule } from '../ruleBreakFlags';
-import { MODULE_STATE_STYLE } from '../moduleStateStyle';
+import { RING_STATE_STYLE } from '../moduleStateStyle';
+import { SlotGlyph } from './SlotGlyph';
+import { ModuleHoverCard } from './ModuleHoverCard';
+import { weaponLines } from './weaponLines';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 
 interface DropHandlers {
@@ -62,6 +66,9 @@ interface SlotTileProps extends DropHandlers {
   selected?: boolean;
   maxState?: FittingItemState;
   takesCharges?: boolean;
+  weapon?: ModuleWeaponFigures;
+  cardSide?: 'top' | 'bottom' | 'left' | 'right';
+  onHoverChange?: (hovered: boolean) => void;
   position: CSSProperties;
   angle: number;
   compact: boolean;
@@ -80,6 +87,9 @@ export function SlotTile({
   selected,
   maxState,
   takesCharges,
+  weapon,
+  cardSide = 'top',
+  onHoverChange,
   position,
   angle,
   compact,
@@ -142,7 +152,7 @@ export function SlotTile({
           ? 'border-dashed border-accent'
           : module
             ? shownState
-              ? MODULE_STATE_STYLE[shownState].border
+              ? RING_STATE_STYLE[shownState].border
               : 'border-line-bright'
             : 'border-dashed border-line-bright';
   const draggable = !compact && module !== undefined && onMoveModule !== undefined;
@@ -156,6 +166,16 @@ export function SlotTile({
           state: t(`fittings.ring.state.${nextModuleState(shownState, maxState ?? 'overload')}`),
         })
       : null;
+  const notes = [
+    module?.chargeTypeId !== undefined
+      ? t('fittings.ring.tooltipCharge', { name: nameOf(module.chargeTypeId) })
+      : null,
+    hardpoint ? t(`fittings.ring.hardpoints.${hardpoint}Tile`) : null,
+    unknownMutationTip,
+    breaksRule ? t('fittings.ruleBreak.tooltip') : null,
+    cantUse ? t('fittings.ring.tooltipCantUse') : null,
+    cycleHint,
+  ].filter((note): note is string => Boolean(note));
   const tooltip = module
     ? [
         t('fittings.ring.tooltipFitted', {
@@ -164,18 +184,26 @@ export function SlotTile({
           name: nameOf(module.typeId),
           state,
         }),
-        module.chargeTypeId !== undefined
-          ? t('fittings.ring.tooltipCharge', { name: nameOf(module.chargeTypeId) })
-          : null,
-        hardpoint ? t(`fittings.ring.hardpoints.${hardpoint}Tile`) : null,
-        unknownMutationTip,
-        breaksRule ? t('fittings.ruleBreak.tooltip') : null,
-        cantUse ? t('fittings.ring.tooltipCantUse') : null,
-        cycleHint,
-      ]
-        .filter(Boolean)
-        .join('\n')
+        ...notes,
+      ].join('\n')
     : t(emptyTooltipKey, { rack: rackLabel, index });
+  const card = compact ? (
+    tooltip
+  ) : module ? (
+    <ModuleHoverCard
+      title={nameOf(module.typeId)}
+      lines={weaponLines(t, weapon)}
+      notes={notes}
+      footer={shownState ? t(`fittings.ring.state.${shownState}`) : ''}
+    />
+  ) : (
+    <ModuleHoverCard
+      title={t('fittings.ring.card.emptySlot', { rack: rackLabel })}
+      lines={[t('fittings.ring.card.browseHint'), t('fittings.ring.card.dragHint')]}
+      notes={[]}
+      footer={t('fittings.ring.card.addModule')}
+    />
+  );
   const guard = useLiftAfterHoldGuard();
   function cycleState() {
     if (!cycles || !actions || shownState === undefined) return;
@@ -247,7 +275,13 @@ export function SlotTile({
         onDelete?.(event);
         if (!event.defaultPrevented) onKeyDown?.(event);
       }}
-      onFocus={onFocus}
+      onFocus={() => {
+        onFocus?.();
+        onHoverChange?.(true);
+      }}
+      onBlur={() => onHoverChange?.(false)}
+      onPointerEnter={() => onHoverChange?.(true)}
+      onPointerLeave={() => onHoverChange?.(false)}
       draggable={draggable}
       onDragStart={
         draggable
@@ -270,15 +304,25 @@ export function SlotTile({
         />
       )}
       <span className="absolute inset-0 overflow-hidden">
+        {shownState && RING_STATE_STYLE[shownState].tint && (
+          <span
+            aria-hidden="true"
+            data-state-tint={shownState}
+            className={`pointer-events-none absolute inset-0 z-10 ${RING_STATE_STYLE[shownState].tint}`}
+          />
+        )}
+        {!module && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <SlotGlyph rack={slot.rack} />
+          </span>
+        )}
         <span className="absolute inset-0 flex items-center justify-center" style={upright}>
-          {module ? (
+          {module && (
             <TypeIcon
               typeId={module.typeId}
               size={64}
               className={`h-full w-full ${shownState === 'offline' ? 'opacity-35 grayscale' : ''}`}
             />
-          ) : (
-            <AddRow aria-hidden className="text-text-dim" />
           )}
           {module?.chargeTypeId !== undefined && (
             <span className="absolute inset-0 bg-panel">
@@ -315,7 +359,7 @@ export function SlotTile({
 
   if (!menu || (module !== undefined && shownState === undefined)) {
     return (
-      <Tooltip content={tooltip} openOnTap={compact}>
+      <Tooltip content={card} openOnTap={compact} side={cardSide}>
         {tile}
       </Tooltip>
     );
@@ -323,7 +367,8 @@ export function SlotTile({
   return (
     <FittingItemMenu
       name={module ? nameOf(module.typeId) : label}
-      tooltip={tooltip}
+      tooltip={card}
+      tooltipSide={cardSide}
       items={
         module && shownState ? (
           <ModuleMenuItems

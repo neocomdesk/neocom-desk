@@ -1,6 +1,6 @@
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName as MICRO_LABEL } from '@/components/ui/eyebrowClassName';
-import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Panel, Tooltip } from '@/components/ui';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
@@ -8,6 +8,8 @@ import { AddRow } from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import {
   RING_INNER_RADIUS,
+  ringViewerControlsBottom,
+  cardSideFor,
   RING_OUTER_RADIUS,
   RING_RACKS,
   RING_SLOT_RADIUS,
@@ -15,7 +17,9 @@ import {
   RING_VIEW,
   buildRingSlots,
   ringGhostIndices,
+  RING_BUTTON_SIZE,
   ringPoint,
+  ringRackButtonAngle,
   ringSlotAngle,
   ringSlotAngles,
   type RingGauge,
@@ -23,7 +27,7 @@ import {
   type RingSlot,
   type SlotLayout,
 } from '@/engine/fittings/ringLayout';
-import { cargoGroups } from '@/engine/fittings/fittingEdit';
+import { cargoGroups, nextModuleState, shownModuleState } from '@/engine/fittings/fittingEdit';
 import type { HardpointKindOf } from '@/engine/fittings/hardpoints';
 import { moduleKey } from '@/engine/fittings/skillGaps';
 import { showsDrones } from '@/engine/fittings/stats';
@@ -47,8 +51,13 @@ import { Readout, ModuleStateLegend } from './ring/Readout';
 import { ShipHologram } from './ring/ShipHologram';
 import { SlotTile } from './ring/SlotTile';
 import { CargoTile, CargoHoldReadout } from './ring/CargoTile';
+import { RackRadialMenu } from './ring/RackRadialMenu';
+import { SlotHoverButtons, type SlotHoverAction } from './ring/SlotHoverButtons';
+import { openItemInfo } from '@/stores/itemInfoModal';
 
 const RING_MAX_WIDTH = 'max(20rem, min(48rem, calc(100dvh - 24rem)))';
+
+const HOVER_LINGER_MS = 150;
 
 interface FittingRingProps {
   fitting: Fitting;
@@ -169,9 +178,7 @@ export function FittingRing({
     },
   };
   const dronesShown = showsDrones(stats, fitting.drones.length);
-  const gauges: RingGauge[] = dronesShown
-    ? ['calibration', 'droneBandwidth', 'cpu', 'powergrid']
-    : ['calibration', 'cpu', 'powergrid'];
+  const gauges: RingGauge[] = ['calibration', 'cpu', 'powergrid'];
 
   const cantUse = (slot: RingSlot) =>
     slot.module !== undefined && (unusableModuleKeys?.has(moduleKey(slot.module)) ?? false);
@@ -187,6 +194,7 @@ export function FittingRing({
     return groups === undefined ? undefined : groups.length > 0;
   };
   const reachedState = (slot: RingSlot) => resultOf(slot)?.state;
+  const weaponOf = (slot: RingSlot) => resultOf(slot)?.weapon;
   const hardpointOf = (slot: RingSlot) =>
     slot.rack === 'high' && slot.module ? (hardpointKindOf?.(slot.module.typeId) ?? null) : null;
 
@@ -219,6 +227,54 @@ export function FittingRing({
   const bandSlots = [...ringSlots, ...subsystems];
   const order = bandSlots.map((slot) => `${slot.rack}-${slot.index}`);
   const tabStop = focusKey !== null && order.includes(focusKey) ? focusKey : order[0];
+  const [hoverKey, setHoverKey] = useState<string | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function holdHover(key: string, held: boolean) {
+    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
+    if (held) setHoverKey(key);
+    else
+      hoverTimer.current = setTimeout(
+        () => setHoverKey((current) => (current === key ? null : current)),
+        HOVER_LINGER_MS
+      );
+  }
+  const hoveredSlot = bandSlots.find((slot) => `${slot.rack}-${slot.index}` === hoverKey);
+  function hoverActions(slot: RingSlot): SlotHoverAction[] {
+    const { module } = slot;
+    if (!module || itemActions === null) return [];
+    const shown = shownModuleState(slot.rack, reachedState(slot), module.state);
+    const name = nameOf(module.typeId);
+    return [
+      {
+        key: 'info',
+        label: t('fittings.ring.hover.info', { name }),
+        run: () => openItemInfo(module.typeId, name),
+      },
+      ...(shown !== undefined && slot.rack !== 'subsystem'
+        ? [
+            {
+              key: 'power' as const,
+              label: t('fittings.ring.tooltipCycle', {
+                state: t(
+                  `fittings.ring.state.${nextModuleState(shown, maxStateOf(slot) ?? 'overload')}`
+                ),
+              }),
+              run: () =>
+                itemActions.setState(
+                  slot.rack,
+                  slot.index,
+                  nextModuleState(shown, maxStateOf(slot) ?? 'overload')
+                ),
+            },
+          ]
+        : []),
+      {
+        key: 'unfit',
+        label: t('fittings.ring.menu.remove', { name }),
+        run: () => itemActions.remove(slot.rack, slot.index),
+      },
+    ];
+  }
   function roving(slot: RingSlot) {
     const key = `${slot.rack}-${slot.index}`;
     return {
@@ -256,7 +312,7 @@ export function FittingRing({
   const sheetRacks: FittingSlotKind[] =
     subsystems.length > 0 ? [...RING_RACKS, 'subsystem'] : [...RING_RACKS];
 
-  const disc = RING_INNER_RADIUS;
+  const disc = RING_OUTER_RADIUS + 6;
   const ringStroke = !compact && openSpace.over ? 'stroke-accent' : 'stroke-line';
   const cargoDrop = !compact && cargoTarget.accepts;
 
@@ -282,6 +338,8 @@ export function FittingRing({
               typeId={fitting.shipTypeId}
               name={nameOf(fitting.shipTypeId)}
               compact={compact}
+              padding={1 - RING_INNER_RADIUS / disc}
+              controlsBottom={`${((ringViewerControlsBottom(disc) / (disc * 2)) * 100).toFixed(2)}%`}
               stance={tacticalModeKind(activeTacticalMode(fitting.shipTypeId, fitting.mode))}
               modules={fitting.modules}
             />
@@ -296,8 +354,8 @@ export function FittingRing({
                 cx={centre}
                 cy={centre}
                 r={RING_SLOT_RADIUS}
-                className="fill-none stroke-bg"
-                strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS}
+                className="fill-none stroke-bg/80"
+                strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS + 10}
               />
               <circle
                 cx={centre}
@@ -338,11 +396,51 @@ export function FittingRing({
               <span
                 key={`ghost-${rack}-${index}`}
                 aria-hidden="true"
-                className="absolute border border-line/60 bg-bg/40"
+                className="absolute border border-line/20 bg-bg/25"
                 style={{ ...tilePosition(angle), transform: `rotate(${angle.toFixed(1)}deg)` }}
               />
             );
           })}
+          {!compact &&
+            itemActions !== null &&
+            (['high', 'medium', 'low'] as const).map((rack) => {
+              const first = angles[rack][0];
+              if (first === undefined) return null;
+              const inRack = slots.filter((slot) => slot.rack === rack);
+              const at = inRack.flatMap((slot) =>
+                slot.module ? [{ slot: rack, slotIndex: slot.index }] : []
+              );
+              const free = inRack.find((slot) => slot.module === undefined);
+              const angle = ringRackButtonAngle(first);
+              const p = ringPoint(angle, RING_SLOT_RADIUS);
+              const size = RING_BUTTON_SIZE;
+              return (
+                <RackRadialMenu
+                  key={`rack-menu-${rack}`}
+                  rack={rack}
+                  angle={angle}
+                  modules={at}
+                  anyCharged={inRack.some((slot) => slot.module?.chargeTypeId !== undefined)}
+                  rackFull={free === undefined}
+                  style={{
+                    left: pct(centre + p.x - size / 2),
+                    top: pct(centre + p.y - size / 2),
+                    width: pct(size),
+                    height: pct(size),
+                  }}
+                  onBrowse={() => free && itemActions.browseFor(rack, free.index)}
+                />
+              );
+            })}
+          {!compact && hoveredSlot && hoveredSlot.module && (
+            <SlotHoverButtons
+              key={hoverKey}
+              angle={angles[hoveredSlot.rack][hoveredSlot.index]}
+              centre={centre}
+              actions={hoverActions(hoveredSlot)}
+              onHold={(held) => holdHover(hoverKey!, held)}
+            />
+          )}
           {bandSlots.map((slot) => {
             const angle = angles[slot.rack][slot.index];
             return (
@@ -355,6 +453,9 @@ export function FittingRing({
                 reachedState={reachedState(slot)}
                 maxState={maxStateOf(slot)}
                 takesCharges={takesChargesOf(slot)}
+                weapon={weaponOf(slot)}
+                cardSide={cardSideFor(angle)}
+                onHoverChange={(hovered) => holdHover(`${slot.rack}-${slot.index}`, hovered)}
                 selected={isSelected(slot)}
                 {...roving(slot)}
                 position={tilePosition(angle)}

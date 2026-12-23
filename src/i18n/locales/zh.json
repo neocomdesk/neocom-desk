@@ -543,7 +543,31 @@
       "rackHint": "点按槽位组即可编辑其槽位",
       "droneCount": "已发射 {{inSpace}} / {{carried}}",
       "rackCount": "{{fitted}} / {{total}}",
-      "rackCantUse_other": "{{count}} 个无法使用"
+      "rackCantUse_other": "{{count}} 个无法使用",
+      "rackMenu": {
+        "open": "打开{{rack}}的环形菜单",
+        "label": "{{rack}}操作",
+        "online": "全部上线",
+        "overload": "全部过载",
+        "offline": "全部离线",
+        "unfit": "全部卸下",
+        "unload": "卸下装填物",
+        "browse": "浏览模块"
+      },
+      "card": {
+        "optimal": "最佳射程 {{value}}",
+        "falloff": "衰减射程 {{value}}",
+        "dps": "每秒伤害 {{value}}",
+        "tracking": "跟踪 {{value}}",
+        "emptySlot": "空{{rack}}槽位",
+        "browseHint": "点击浏览模块",
+        "dragHint": "或将模块拖到这里",
+        "addModule": "添加模块"
+      },
+      "hover": {
+        "info": "查看{{name}}的信息"
+      },
+      "hoverButtons": "模块快捷操作"
     },
     "edit": {
       "stateLabel": "{{name}}的状态",
@@ -599,6 +623,7 @@
       "noResources": "对此舰体而言 CPU、能量栅格或校准值占用过高",
       "cantAdd": "无法添加：{{reasons}}",
       "preview": {
+        "hint": "将鼠标悬停在物品上即可预览",
         "title": "添加 {{name}}",
         "more_other": "以及另外 {{count}} 项变化"
       },

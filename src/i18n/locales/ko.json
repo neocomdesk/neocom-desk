@@ -543,7 +543,31 @@
       "rackHint": "랙을 탭하면 슬롯을 편집할 수 있어요",
       "droneCount": "{{carried}}기 중 {{inSpace}}기 출격",
       "rackCount": "{{fitted}} / {{total}}",
-      "rackCantUse_other": "{{count}}개 사용 불가"
+      "rackCantUse_other": "{{count}}개 사용 불가",
+      "rackMenu": {
+        "open": "{{rack}} 방사형 메뉴 열기",
+        "label": "{{rack}} 작업",
+        "online": "모두 온라인",
+        "overload": "모두 과부하",
+        "offline": "모두 오프라인",
+        "unfit": "모두 장착 해제",
+        "unload": "탄약 해제",
+        "browse": "모듈 찾아보기"
+      },
+      "card": {
+        "optimal": "최적 사거리 {{value}}",
+        "falloff": "감쇠 사거리 {{value}}",
+        "dps": "초당 피해 {{value}}",
+        "tracking": "추적 {{value}}",
+        "emptySlot": "빈 슬롯({{rack}})",
+        "browseHint": "클릭해서 모듈 찾아보기",
+        "dragHint": "또는 여기로 끌어다 놓기",
+        "addModule": "모듈 추가"
+      },
+      "hover": {
+        "info": "{{name}} 정보 보기"
+      },
+      "hoverButtons": "모듈 바로가기"
     },
     "edit": {
       "stateLabel": "{{name}}의 상태",
@@ -599,6 +623,7 @@
       "noResources": "이 선체에 비해 CPU, 파워그리드 또는 캘리브레이션 요구량이 너무 커요",
       "cantAdd": "추가할 수 없어요: {{reasons}}",
       "preview": {
+        "hint": "아이템에 마우스를 올리면 미리 볼 수 있어요",
         "title": "{{name}} 추가",
         "more_other": "외 변경 {{count}}건"
       },

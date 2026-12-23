@@ -567,7 +567,31 @@
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} inutilisable",
       "rackCantUse_many": "{{count}} inutilisables",
-      "rackCantUse_other": "{{count}} inutilisables"
+      "rackCantUse_other": "{{count}} inutilisables",
+      "rackMenu": {
+        "open": "Ouvrir le menu radial : {{rack}}",
+        "label": "Actions : {{rack}}",
+        "online": "Tout en ligne",
+        "overload": "Tout surchauffer",
+        "offline": "Tout hors ligne",
+        "unfit": "Tout retirer",
+        "unload": "Décharger les munitions",
+        "browse": "Parcourir les modules"
+      },
+      "card": {
+        "optimal": "Portée optimale {{value}}",
+        "falloff": "Portée de déclin {{value}}",
+        "dps": "Dégâts par seconde {{value}}",
+        "tracking": "Poursuite {{value}}",
+        "emptySlot": "Emplacement vide ({{rack}})",
+        "browseHint": "Cliquez pour parcourir les modules",
+        "dragHint": "Ou faites-en glisser un ici",
+        "addModule": "Ajouter un module"
+      },
+      "hover": {
+        "info": "Afficher les infos de {{name}}"
+      },
+      "hoverButtons": "Raccourcis du module"
     },
     "edit": {
       "stateLabel": "État de {{name}}",
@@ -625,6 +649,7 @@
       "noResources": "Trop de CPU, de grille d'alimentation ou de calibrage pour cette coque",
       "cantAdd": "Ajout impossible : {{reasons}}",
       "preview": {
+        "hint": "Survolez un objet pour l’aperçu",
         "title": "Ajout de {{name}}",
         "more_one": "et {{count}} autre changement",
         "more_many": "et {{count}} autres changements",

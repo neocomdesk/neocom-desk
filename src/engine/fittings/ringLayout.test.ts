@@ -4,17 +4,22 @@ import {
   RING_GAUGE_RADIUS,
   RING_INNER_RADIUS,
   RING_OUTER_RADIUS,
+  RING_VIEWER_CONTROLS_SIZE,
+  ringViewerControlsBottom,
+  cardSideFor,
   RING_POSITIONS,
   RING_SLOT_RADIUS,
   RING_TILE,
   RING_VIEW,
   arcPath,
   buildRingSlots,
-  gaugeArc,
   hardpointGlyphAngle,
   hardpointPipAngles,
   ringGhostIndices,
   ringPoint,
+  ringRackButtonAngle,
+  sectorPath,
+  type RingRack,
   ringSlotAngle,
   ringSlotAngles,
 } from './ringLayout';
@@ -214,17 +219,19 @@ describe('RING_GAUGES', () => {
   const span = (gauge: { from: number; to: number }) =>
     [Math.min(gauge.from, gauge.to), Math.max(gauge.from, gauge.to)] as const;
 
-  it('keeps CPU and powergrid well apart, either side of the bottom', () => {
-    const [, cpuEnd] = span(RING_GAUGES.cpu);
-    const [pgStart] = span(RING_GAUGES.powergrid);
-    expect(pgStart - cpuEnd).toBeGreaterThanOrEqual(12);
-    for (const angle of span(RING_GAUGES.cpu)) expect(angle).toBeLessThan(180);
-    for (const angle of span(RING_GAUGES.powergrid)) expect(angle).toBeGreaterThan(180);
-  });
-
-  it('fills CPU and powergrid upward from the bottom', () => {
+  it('starts CPU and powergrid together at the lower right and runs them apart', () => {
+    expect(Math.abs(RING_GAUGES.cpu.from - RING_GAUGES.powergrid.from)).toBeLessThanOrEqual(4);
     expect(RING_GAUGES.cpu.from).toBeGreaterThan(RING_GAUGES.cpu.to);
     expect(RING_GAUGES.powergrid.from).toBeLessThan(RING_GAUGES.powergrid.to);
+    expect(RING_GAUGES.cpu.from).toBeGreaterThan(90);
+    expect(RING_GAUGES.cpu.from).toBeLessThan(180);
+  });
+
+  it('keeps calibration short, on the left', () => {
+    const { from, to } = RING_GAUGES.calibration;
+    expect(to - from).toBeLessThanOrEqual(60);
+    expect(from).toBeLessThan(-90);
+    expect(to).toBeGreaterThan(-90);
   });
 
   it('never lets two gauges overlap', () => {
@@ -241,16 +248,32 @@ describe('RING_GAUGES', () => {
   });
 });
 
-describe('gaugeArc', () => {
-  it('splits the arc at the share used, from its first end', () => {
-    expect(gaugeArc(100, 140, 0.25)).toEqual({ filled: [100, 110], empty: [110, 140] });
-    expect(gaugeArc(172, 100, 0.5)).toEqual({ filled: [172, 136], empty: [136, 100] });
+describe('ringRackButtonAngle', () => {
+  it('sits one half-gap before the first slot of a rack', () => {
+    expect(ringRackButtonAngle(48)).toBe(37.5);
   });
 
-  it('fills it all when over budget, and none for an unknown or zero share', () => {
-    expect(gaugeArc(0, 40, 1.4)).toEqual({ filled: [0, 40], empty: null });
-    expect(gaugeArc(0, 40, Number.NaN)).toEqual({ filled: null, empty: [0, 40] });
-    expect(gaugeArc(0, 40, 0)).toEqual({ filled: null, empty: [0, 40] });
+  it('lands midway between the last position of one rack and the first of the next', () => {
+    const last = (rack: RingRack) => ringSlotAngle(rack, RING_POSITIONS[rack] - 1);
+    const racks: RingRack[] = ['rig', 'high', 'medium', 'low'];
+    for (let i = 1; i < 3; i++) {
+      const before = last(racks[i - 1]);
+      const first = ringSlotAngle(racks[i], 0);
+      expect(ringRackButtonAngle(first)).toBeCloseTo((before + first) / 2, 5);
+    }
+  });
+});
+
+describe('ringViewerControlsBottom', () => {
+  it('keeps the 3D viewer buttons inside the clear circle, clear of the slot band', () => {
+    const disc = RING_OUTER_RADIUS + 6;
+    const bottom = ringViewerControlsBottom(disc);
+    const { width, height } = RING_VIEWER_CONTROLS_SIZE;
+    for (const x of [-width / 2, width / 2]) {
+      for (const up of [bottom, bottom + height]) {
+        expect(Math.hypot(x, disc - up)).toBeLessThan(RING_INNER_RADIUS);
+      }
+    }
   });
 });
 
@@ -302,5 +325,24 @@ describe('hardpointGlyphAngle', () => {
     expect(hardpointPipAngles('launcher', 1)[0] - launcher).toBeGreaterThanOrEqual(
       (2.6 + 1.8) / 2 + 1
     );
+  });
+});
+
+describe('sectorPath', () => {
+  it('traces a quarter ring: out along the top, in along the right edge, back by the inner arc', () => {
+    expect(sectorPath(0, 0, 45, 5, 10, 90)).toBe(
+      'M0.0 -10.0A10 10 0 0 1 10.0 0.0L5.0 0.0A5 5 0 0 0 0.0 -5.0Z'
+    );
+  });
+});
+
+describe('cardSideFor', () => {
+  it('puts a slot card on the outer side of the ring', () => {
+    expect(cardSideFor(0)).toBe('top');
+    expect(cardSideFor(-15)).toBe('top');
+    expect(cardSideFor(90)).toBe('right');
+    expect(cardSideFor(180)).toBe('bottom');
+    expect(cardSideFor(-90)).toBe('left');
+    expect(cardSideFor(-135)).toBe('left');
   });
 });
