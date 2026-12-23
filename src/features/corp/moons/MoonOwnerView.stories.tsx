@@ -137,10 +137,22 @@ export const AfterLeavingOwed: Story = {
 
 export const AfterLeavingSettled: Story = {
   args: {
-    view: fixtureView({ status: 'left', balanceKind: 'even', balanceIsk: 0 }),
+    view: fixtureView({
+      status: 'left',
+      leftAt: Date.UTC(2026, 9, 12),
+      balanceKind: 'even',
+      balanceIsk: 0,
+    }),
     card: (
       <HandledByCard
-        summary={fixtureView({ status: 'left', balanceKind: 'even', balanceIsk: 0 }).summary}
+        summary={
+          fixtureView({
+            status: 'left',
+            leftAt: Date.UTC(2026, 9, 12),
+            balanceKind: 'even',
+            balanceIsk: 0,
+          }).summary
+        }
         name="Brass Meridian Logistics"
         canDismiss
         onDismiss={noop}
