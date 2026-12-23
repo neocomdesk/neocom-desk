@@ -108,6 +108,53 @@ describe('SlideOver', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('hands an Escape to a Modal over it, which closes first', async () => {
+    const closePanel = vi.fn();
+    const closeModal = vi.fn();
+    render(
+      <>
+        <SlideOver open onClose={closePanel} title="Add a planet">
+          <p>Panel body</p>
+        </SlideOver>
+        <Modal open onClose={closeModal} title="Place">
+          <button type="button">Inside</button>
+        </Modal>
+      </>
+    );
+    expect(await screen.findByText('Panel body')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
+    expect(closeModal).toHaveBeenCalledTimes(1);
+    expect(closePanel).not.toHaveBeenCalled();
+  });
+
+  it('leaves an Escape a field in that Modal used to the field', async () => {
+    const closeModal = vi.fn();
+    render(
+      <>
+        <SlideOver open onClose={() => {}} title="Add a planet">
+          <p>Panel body</p>
+        </SlideOver>
+        <Modal open onClose={closeModal} title="Targets">
+          <input
+            aria-label="Target"
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') event.stopPropagation();
+            }}
+          />
+          <input role="combobox" aria-label="Item" aria-expanded />
+          <button type="button">Inside</button>
+        </Modal>
+      </>
+    );
+    expect(await screen.findByText('Panel body')).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Target' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Item' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'a' });
+    expect(closeModal).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Inside' }), { key: 'Escape' });
+    expect(closeModal).toHaveBeenCalledTimes(1);
+  });
+
   it('opened inside a Modal, renders in it and takes the first Escape', async () => {
     const closePanel = vi.fn();
     const closeModal = vi.fn();
