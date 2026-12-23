@@ -51,5 +51,3 @@ export function useScenario(initialPlanned = false) {
 }
 
 export type Scenario = ReturnType<typeof useScenario>;
-
-export const count = (value: number) => value.toLocaleString('en-US');

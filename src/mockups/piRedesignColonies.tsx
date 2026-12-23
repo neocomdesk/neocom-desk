@@ -12,6 +12,7 @@ import {
   IconButton,
   Panel,
   TypeIcon,
+  textActionClassName,
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { NativeSelect } from '@/components/ui/NativeSelect';
@@ -20,12 +21,13 @@ import { samplePortraitDataUri } from '@/storybook/sampleData';
 import { PlanetImage } from '@/features/pi/PlanetImage';
 import { multibuyText } from '@/engine/market/haulingPlan';
 import { writeToClipboard } from '@/lib/clipboard';
+import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { ME, type ColonyGroup, type ForecastLine, type SampleColony } from './piRedesignFixtures';
 import { useOverlay, usePriced } from './piRedesignOverlayState';
-import { Facts, Headline, LinkButton, OpenRow } from './piRedesignParts';
-import { count, type Scenario } from './piRedesignScenario';
+import { Facts, Headline, OpenRow } from './piRedesignParts';
+import { type Scenario } from './piRedesignScenario';
 
 const WHEN_TONE = { danger: 'text-danger', warning: 'text-warning', dim: 'text-text-dim' };
 
@@ -58,12 +60,7 @@ function MoreMenu({ colony }: { colony: SampleColony }) {
           <DropdownMenuItem onSelect={() => setNote('Template downloaded')}>
             Download template
           </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setNote('Idle factories no longer flagged')}>
-            Idle factories are on purpose
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setNote('Opened in EVE')}>
-            Show market in EVE
-          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setNote('Opened in EVE')}>Open in EVE</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <span role="status" className="text-xs text-text-dim">
@@ -96,9 +93,6 @@ function Forecast({ lines }: { lines: readonly ForecastLine[] }) {
           </li>
         ))}
       </ul>
-      <p className="text-[0.6875rem] text-text-dim">
-        From when you last opened it in game, 1 h ago. It holds if nothing was moved since.
-      </p>
     </div>
   );
 }
@@ -148,6 +142,7 @@ function ColonyDetail({
 }) {
   const priced = usePriced();
   const [switched, setSwitched] = useState(false);
+  const [expected, setExpected] = useState(false);
   const [ticked, setTicked] = useState<readonly string[]>([]);
   const isDone = (step: SampleColony['steps'][number]) =>
     step.plans && scenario ? scenario.planned : ticked.includes(step.id);
@@ -162,8 +157,8 @@ function ColonyDetail({
       {colony.steps.length > 0 && (
         <ul className="space-y-1.5">
           {colony.steps.map((step) => (
-            <li key={step.id}>
-              <label className="flex cursor-pointer items-center gap-2 text-sm touch:min-h-9">
+            <li key={step.id} className="flex flex-wrap items-center gap-x-3">
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm touch:min-h-9">
                 <Checkbox checked={isDone(step)} onChange={() => toggle(step)} />
                 <span className={cx('min-w-0 flex-1', isDone(step) && 'text-text-dim')}>
                   {step.text}
@@ -172,6 +167,16 @@ function ColonyDetail({
                   <span className="shrink-0 text-xs text-success tabular-nums">{step.worth}</span>
                 )}
               </label>
+              {step.idle && (
+                <button
+                  type="button"
+                  className={textActionClassName()}
+                  aria-pressed={expected}
+                  onClick={() => setExpected(!expected)}
+                >
+                  {expected ? 'Unmark' : 'Mark as expected'}
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -179,6 +184,9 @@ function ColonyDetail({
       {colony.forecast && <Forecast lines={colony.forecast} />}
       {colony.quiet && <p className="text-xs text-text-dim">{colony.quiet}</p>}
       <Facts facts={colony.facts} />
+      <p className="text-[0.6875rem] text-text-dim">
+        From when you last opened it in game, 1 h ago. It holds if nothing was moved since.
+      </p>
       {colony.office && (
         <div className="space-y-1">
           <h4 className="text-xs font-semibold">In the customs office</h4>
@@ -193,13 +201,17 @@ function ColonyDetail({
       )}
       <span className="flex flex-wrap items-center gap-2">
         {colony.pilot ? (
-          <LinkButton onClick={() => setSwitched(true)}>
+          <Button size="sm" onClick={() => setSwitched(true)}>
             {switched ? `Switched to ${colony.pilot.name}` : `Switch to ${colony.pilot.name}`}
-          </LinkButton>
+          </Button>
         ) : (
           <>
-            <LinkButton onClick={onPlan}>What else could it make?</LinkButton>
-            <LinkButton onClick={() => onMap(colony.productId)}>How is it made?</LinkButton>
+            <Button size="sm" onClick={onPlan}>
+              What else could it make?
+            </Button>
+            <Button size="sm" onClick={() => onMap(colony.productId)}>
+              How is it made?
+            </Button>
           </>
         )}
         <MoreMenu colony={colony} />
@@ -314,8 +326,10 @@ function SupplyRun({ scenario, inset }: { scenario: Scenario; inset: boolean }) 
           <span className={cx(WHEN_CELL, 'text-text-dim')}>Inputs last 18 h · Wed 16:42</span>
           <span
             className={cx(TODO_CELL, 'text-sm')}
-          >{`Move ${count(inputsADay * days)} Electrolytes`}</span>
-          <span className={cx(FIGURE_CELL, 'text-text-dim')}>{`${count(inputVolume)} m³`}</span>
+          >{`Move ${formatCount(inputsADay * days)} Electrolytes`}</span>
+          <span
+            className={cx(FIGURE_CELL, 'text-text-dim')}
+          >{`${formatCount(inputVolume)} m³`}</span>
         </span>
         <span aria-hidden="true" className="w-4 shrink-0" />
       </div>
@@ -349,6 +363,12 @@ export function ColoniesView({
   const altsDue = due.filter((colony) => colony.pilot).length;
   const pilots = [...new Set(colonies.map((colony) => colony.pilot ?? ME))];
   const altPilots = new Set(due.flatMap((colony) => colony.pilot ?? [])).size;
+  const ownDue = due.length - altsDue;
+  const onAlts = `${altsDue} on ${altPilots === 1 ? 'an alt' : `${altPilots} alts`}`;
+  const dueText =
+    ownDue === 0
+      ? `None of your own colonies need you now, but ${onAlts} do`
+      : `${ownDue} colonies need you now${altsDue > 0 ? `, and ${onAlts}` : ''}`;
   const panel = (id: ColonyGroup, title: string) => {
     const rows = pilots.flatMap((pilot) =>
       colonies.filter((colony) => colony.group === id && (colony.pilot ?? ME) === pilot)
@@ -398,9 +418,7 @@ export function ColoniesView({
         }
       >
         <h2 className="text-lg font-semibold">
-          {due.length > 0
-            ? `${due.length - altsDue} colonies need you now${altsDue > 0 ? `, and ${altsDue} on ${altPilots === 1 ? 'an alt' : `${altPilots} alts`}` : ''}`
-            : 'Nothing to do until tomorrow, 18:40 EVE'}
+          {due.length > 0 ? dueText : 'Nothing to do until tomorrow, 21:42 EVE'}
         </h2>
         {due.length + fixes.length > 0 && (
           <p className="text-xs text-text-dim">
@@ -419,9 +437,9 @@ export function ColoniesView({
           <span>
             Dace Imbri's planets aren't loaded yet. Switch to that pilot once to load them.
           </span>
-          <LinkButton onClick={() => setLoaded(true)}>
+          <Button size="sm" onClick={() => setLoaded(true)}>
             {loaded ? 'Switched to Dace Imbri' : 'Switch to Dace Imbri'}
-          </LinkButton>
+          </Button>
         </div>
       )}
       <AlertOffer />

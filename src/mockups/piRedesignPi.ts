@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import { piTier } from '@/engine/pi/chain';
 import type { PlanetType } from '@/engine/pi/goalTypes';
 import { hostsOf, planetTypesOf, rawInputsOf } from '@/features/pi/productPlanets';
+import { formatList } from '@/lib/listFormat';
 import type { PiData } from '@/sde/types';
 import { COLONIES, ISK_PER_DAY, type SampleColony } from './piRedesignFixtures';
 
@@ -13,10 +14,8 @@ export interface Product {
 
 export const title = (type: string) => type[0].toUpperCase() + type.slice(1);
 
-export const orList = (names: readonly string[], word = 'or') =>
-  names.length < 2
-    ? names.join('')
-    : `${names.slice(0, -1).join(', ')} ${word} ${names[names.length - 1]}`;
+export const orList = (names: readonly string[], word: 'or' | 'and' = 'or') =>
+  formatList(names, word === 'and' ? 'conjunction' : 'disjunction');
 
 export const nameOf = (typeId: number, pi: PiData) =>
   pi.schematics[String(typeId)]?.name ??

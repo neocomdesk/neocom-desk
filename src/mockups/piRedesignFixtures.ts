@@ -23,8 +23,7 @@ export interface SampleColony {
   note?: string;
   whenTone: 'danger' | 'warning' | 'dim';
   worth: string | null;
-  minutes: number | null;
-  steps: { id: string; text: string; worth: string | null; plans?: boolean }[];
+  steps: { id: string; text: string; worth: string | null; plans?: boolean; idle?: boolean }[];
   facts: { label: string; value: string }[];
   pilot?: Pilot;
   forecast?: ForecastLine[];
@@ -63,7 +62,6 @@ export const COLONIES: SampleColony[] = [
     at: 'Tue 19:42',
     whenTone: 'danger',
     worth: '+1.2M/day',
-    minutes: 5,
     steps: [
       { id: 'a', text: 'Restart the Aqueous Liquids extractor', worth: '+1M/day' },
       {
@@ -76,7 +74,7 @@ export const COLONIES: SampleColony[] = [
     facts: [
       { label: 'Extractor', value: 'Aqueous Liquids, 9 heads, stopped' },
       { label: 'Factories', value: '2 making Water, 1 making Coolant' },
-      COMMAND_CENTER,
+      { label: 'Command Center', value: 'Level 4 · CPU 35%, power 75%' },
     ],
   },
   {
@@ -92,7 +90,6 @@ export const COLONIES: SampleColony[] = [
     at: 'Wed 04:42',
     whenTone: 'warning',
     worth: 'keeps 1.2M/day',
-    minutes: 3,
     steps: [{ id: 'a', text: 'Restart both Base Metals extractors', worth: 'keeps 1.2M/day' }],
     facts: [
       { label: 'Extractors', value: '2 on Base Metals, 8 heads each, stop Wed 04:42' },
@@ -112,7 +109,6 @@ export const COLONIES: SampleColony[] = [
     at: '',
     whenTone: 'dim',
     worth: '+450.8K/day',
-    minutes: 4,
     steps: [
       { id: 'a', text: 'Remove 1 factory that has no input', worth: null },
       { id: 'b', text: 'Add 5 extractor heads on Aqueous Liquids', worth: '+450.8K/day' },
@@ -135,7 +131,6 @@ export const COLONIES: SampleColony[] = [
     at: 'Thu 14:42',
     whenTone: 'dim',
     worth: null,
-    minutes: null,
     steps: [],
     facts: [
       { label: 'Extractors', value: '2 on Aqueous Liquids, 8 heads each, stop Thu 14:42' },
@@ -166,8 +161,9 @@ export const COLONIES: SampleColony[] = [
 
     whenTone: 'dim',
     worth: null,
-    minutes: null,
-    steps: [{ id: 'a', text: 'Optional: remove 2 idle factories to free room', worth: null }],
+    steps: [
+      { id: 'a', text: 'Optional: remove 2 idle factories to free room', worth: null, idle: true },
+    ],
     facts: [
       { label: 'Extractors', value: 'Ionic Solutions and Noble Gas, 7 heads each, stop Fri 02:42' },
       COMMAND_CENTER,
@@ -186,8 +182,9 @@ export const COLONIES: SampleColony[] = [
     at: 'Fri 10:42',
     whenTone: 'dim',
     worth: null,
-    minutes: null,
-    steps: [{ id: 'a', text: 'Optional: remove 2 idle factories to free room', worth: null }],
+    steps: [
+      { id: 'a', text: 'Optional: remove 2 idle factories to free room', worth: null, idle: true },
+    ],
     facts: [
       { label: 'Extractor', value: 'Aqueous Liquids, 9 heads, stops Fri 10:42' },
       COMMAND_CENTER,
@@ -207,8 +204,17 @@ export const ALL_RUNNING: SampleColony[] = COLONIES.map((colony) =>
         at: 'Wed 21:42',
         whenTone: 'dim',
         worth: null,
-        minutes: null,
         steps: [],
+        forecast: undefined,
+        quiet: 'Nothing fills or runs dry before the extractors stop (23 h).',
+        facts: colony.facts.map((fact) =>
+          fact.label.startsWith('Extractor')
+            ? {
+                ...fact,
+                value: fact.value.replace(/(stopped|stops? \w{3} [\d:]+)$/, 'next stop Wed 21:42'),
+              }
+            : fact
+        ),
       }
 );
 
@@ -235,7 +241,6 @@ export const ALT_COLONIES: SampleColony[] = [
     at: 'Tue 17:42',
     whenTone: 'danger',
     worth: null,
-    minutes: null,
     steps: [{ id: 'a', text: 'Restart the Felsic Magma extractor', worth: null }],
     facts: altFacts('Felsic Magma, 8 heads, stopped'),
     pilot: ORSA,
@@ -252,7 +257,6 @@ export const ALT_COLONIES: SampleColony[] = [
     at: 'Wed 01:42',
     whenTone: 'warning',
     worth: null,
-    minutes: null,
     steps: [{ id: 'a', text: 'Restart the Noble Metals extractor', worth: null }],
     facts: altFacts('Noble Metals, 9 heads, stops Wed 01:42'),
     pilot: ILEN,
@@ -269,7 +273,6 @@ export const ALT_COLONIES: SampleColony[] = [
     at: 'Thu 05:42',
     whenTone: 'dim',
     worth: null,
-    minutes: null,
     steps: [],
     facts: altFacts('Heavy Metals, 8 heads, stops Thu 05:42'),
     pilot: ORSA,
@@ -423,7 +426,6 @@ export const MORE_IDEAS: BuildIdea[] = [
 export interface NewPlanet {
   type: PlanetType;
   label: string;
-  unlocks: number;
   typeId: number;
   product: string;
   isk: string;
@@ -434,7 +436,6 @@ export const NEW_PLANETS: NewPlanet[] = [
   {
     type: 'ice',
     label: 'Ice',
-    unlocks: 2,
     typeId: 2312,
     product: 'Supertensile Plastics',
     isk: '1.6M',
@@ -443,7 +444,6 @@ export const NEW_PLANETS: NewPlanet[] = [
   {
     type: 'lava',
     label: 'Lava',
-    unlocks: 8,
     typeId: 9840,
     product: 'Transmitter',
     isk: '1.3M',
@@ -452,7 +452,6 @@ export const NEW_PLANETS: NewPlanet[] = [
   {
     type: 'plasma',
     label: 'Plasma',
-    unlocks: 7,
     typeId: 9840,
     product: 'Transmitter',
     isk: '1.3M',
@@ -461,7 +460,6 @@ export const NEW_PLANETS: NewPlanet[] = [
   {
     type: 'storm',
     label: 'Storm',
-    unlocks: 3,
     typeId: 9830,
     product: 'Rocket Fuel',
     isk: '1.3M',
@@ -482,7 +480,7 @@ export interface RebuildStep {
   detail: string;
 }
 
-export const REBUILD_STAGES: { title: string; steps: RebuildStep[] }[] = [
+export const rebuildStages = (extractors: 1 | 2): { title: string; steps: RebuildStep[] }[] => [
   {
     title: 'Make room',
     steps: [
@@ -498,8 +496,18 @@ export const REBUILD_STAGES: { title: string; steps: RebuildStep[] }[] = [
   {
     title: 'Extract',
     steps: [
-      { id: 'e1', icon: 2073, text: 'Microorganisms', detail: 'Move the extractor you have' },
-      { id: 'e2', icon: 2286, text: 'Planktic Colonies', detail: 'Add a second extractor' },
+      {
+        id: 'e1',
+        icon: 2073,
+        text: 'Microorganisms',
+        detail: extractors === 1 ? 'Move the extractor you have' : 'Move the first extractor',
+      },
+      {
+        id: 'e2',
+        icon: 2286,
+        text: 'Planktic Colonies',
+        detail: extractors === 1 ? 'Add a second extractor' : 'Move the second extractor',
+      },
     ],
   },
   {
@@ -522,9 +530,9 @@ export const REBUILD_STAGES: { title: string; steps: RebuildStep[] }[] = [
 ];
 
 export const HAUL_CHANGES = [
-  { id: 't6', name: 'Tanoo VI', saves: '1,668' },
-  { id: 't4', name: 'Tanoo IV', saves: '1,668' },
-];
+  { id: 't6', name: 'Tanoo VI', extractors: 1, saves: '1,668' },
+  { id: 't4', name: 'Tanoo IV', extractors: 2, saves: '1,668' },
+] as const;
 
 export interface Place {
   id: number;

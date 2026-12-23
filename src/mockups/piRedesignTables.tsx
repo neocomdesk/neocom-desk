@@ -1,9 +1,10 @@
+import { formatCount } from '@/lib/formatCount';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { TableActionsMenu } from '@/components/ui/TableExport';
 import { useTableExport } from '@/components/ui/useTableExport';
 import { JITA, type Place } from './piRedesignFixtures';
 import { SystemName } from './piRedesignParts';
-import { COOLANT, count, type Scenario } from './piRedesignScenario';
+import { COOLANT, type Scenario } from './piRedesignScenario';
 
 interface Leg {
   route: string;
@@ -41,7 +42,7 @@ const LEG_COLUMNS: DataTableColumn<Leg>[] = [
     header: 'm³ a trip',
     align: 'right',
     sortValue: (leg) => leg.m3,
-    render: (leg) => count(leg.m3),
+    render: (leg) => formatCount(leg.m3),
   },
   {
     id: 'jumps',
@@ -65,7 +66,7 @@ const NEED_COLUMNS: DataTableColumn<Need>[] = [
     header: 'A day',
     align: 'right',
     sortValue: (need) => need.perDay,
-    render: (need) => count(need.perDay),
+    render: (need) => formatCount(need.perDay),
   },
   {
     id: 'factories',

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
+import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { PlanetImage } from '@/features/pi/PlanetImage';
@@ -29,13 +30,13 @@ import {
   TANOO,
   type BuildIdea,
 } from './piRedesignFixtures';
-import { Facts, Headline, LinkButton, OpenRow, Tier } from './piRedesignParts';
+import { Facts, Headline, OpenRow, Tier } from './piRedesignParts';
 import { RebuildChecklist } from './piRedesignRebuild';
 import { useOverlay, usePriced, type PiState } from './piRedesignOverlayState';
 import { PlanFallback } from './piRedesignStates';
 import { HaulingTable, NeedsTable } from './piRedesignTables';
-import { nameOf, orList, useOwnership } from './piRedesignPi';
-import { count, type Scenario } from './piRedesignScenario';
+import { nameOf, orList, title, useOwnership } from './piRedesignPi';
+import { type Scenario } from './piRedesignScenario';
 
 export type PlanQuestion = 'improve' | 'new' | 'product';
 
@@ -47,12 +48,14 @@ const QUESTIONS = [
 
 function ChangeRow({
   name,
+  extractors,
   figure,
   open,
   onToggle,
   initialDone,
 }: {
   name: string;
+  extractors: 1 | 2;
   figure: string;
   open: boolean;
   onToggle: () => void;
@@ -67,11 +70,11 @@ function ChangeRow({
       className="min-h-14 py-2"
       detail={
         <div className="space-y-4 pt-2">
-          <RebuildChecklist initialDone={initialDone} />
+          <RebuildChecklist planet={name} extractors={extractors} initialDone={initialDone} />
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-            <LinkButton onClick={() => setOther(!other)}>
+            <Button size="sm" onClick={() => setOther(!other)}>
               {other ? 'Hide the alternative' : 'See 1 alternative'}
-            </LinkButton>
+            </Button>
             {other && (
               <span className="flex items-center gap-2">
                 <TypeIcon typeId={15317} size={32} width={20} height={20} />
@@ -135,9 +138,9 @@ function BestMix({ onPlanProduct }: { onPlanProduct: (typeId: number) => void })
                   ...(change.warn ? [{ label: 'Sales', value: change.warn }] : []),
                 ]}
               />
-              <LinkButton onClick={() => onPlanProduct(change.typeId)}>
+              <Button size="sm" onClick={() => onPlanProduct(change.typeId)}>
                 Plan this product
-              </LinkButton>
+              </Button>
             </div>
           }
         >
@@ -219,6 +222,7 @@ function Improve({
           <ChangeRow
             key={change.id}
             name={change.name}
+            extractors={change.extractors}
             figure={isk ? '+698.5K/day' : `−${change.saves} m³ a week`}
             open={open === change.id}
             onToggle={() => setOpen(open === change.id ? null : change.id)}
@@ -252,8 +256,10 @@ function Improve({
         {isk && <BestMix onPlanProduct={onPlanProduct} />}
       </Panel>
       <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-        Do your Quick wins first: +1.6M ISK/day, no rebuild.
-        <LinkButton onClick={onColonies}>Go to Colonies</LinkButton>
+        Do what Colonies lists first: +1.6M ISK/day, no rebuild.
+        <Button size="sm" onClick={onColonies}>
+          Go to Colonies
+        </Button>
       </p>
     </>
   );
@@ -270,7 +276,7 @@ function IdeaRow({
 }) {
   const show = useOverlay();
   const [open, setOpen] = useState(initialOpen);
-  const planetName = idea.planet[0].toUpperCase() + idea.planet.slice(1);
+  const planetName = title(idea.planet);
   const mine = COLONIES.filter((colony) => colony.type === idea.planet).map((c) => c.name);
   return (
     <OpenRow
@@ -291,9 +297,9 @@ function IdeaRow({
               ...(idea.warn ? [{ label: idea.warn.label, value: idea.warn.full }] : []),
             ]}
           />
-          <LinkButton onClick={() => show({ kind: 'how', typeId: idea.typeId })}>
+          <Button size="sm" onClick={() => show({ kind: 'how', typeId: idea.typeId })}>
             Show me how
-          </LinkButton>
+          </Button>
         </div>
       }
     >
@@ -322,13 +328,14 @@ function IdeaRow({
 
 function AddPlanet() {
   const own = useOwnership();
+  const priced = usePriced();
   const show = useOverlay();
   const load = useAsyncLoad(loadPi);
   return (
     <Panel title="What if I add a planet?" meta="6 of 6 planet slots used" padded={false}>
       <p className="border-b border-line px-3 py-2 text-xs text-text-dim">
         What a planet type you don't have would let you make. You would give up Tanoo VI, your
-        lowest at 650.4K a day.
+        lowest{priced && ' at 650.4K a day'}.
       </p>
       {NEW_PLANETS.map((planet) => (
         <PickRow
@@ -515,7 +522,9 @@ function GoalRow({
             <Icon.Warn className="size-4 shrink-0 text-warning" />
           )}
           <span className="tabular-nums">
-            {goal > 0 ? `${count(made)} of ${count(goal)} a day` : 'Set how many you want'}
+            {goal > 0
+              ? `${formatCount(made)} of ${formatCount(goal)} a day`
+              : 'Set how many you want'}
           </span>
           <ProgressBar
             label={name}
@@ -541,6 +550,7 @@ function ExtraGoal({ typeId }: { typeId: number }) {
   if (load.status !== 'ready') return null;
   const pi = load.data;
   const missing = own.missingRaws(typeId, pi).map((raw) => nameOf(raw, pi));
+  const makers = own.makersOf(nameOf(typeId, pi));
   const big = piTier(typeId, pi) > 2;
   const warn = priced && IDEAS.find((idea) => idea.typeId === typeId)?.warn?.full;
   return (
@@ -553,19 +563,23 @@ function ExtraGoal({ typeId }: { typeId: number }) {
       goal={Math.max(0, Math.floor(Number(value) || 0))}
     >
       <p>
-        {missing.length > 0
-          ? `None of your planets has ${orList(missing)}.`
-          : `None of your planets makes it yet. ${
-              big
-                ? 'They have all its raw materials between them.'
-                : `Raw materials: ${orList(
-                    rawInputsOf(typeId, pi).map((raw) => nameOf(raw, pi)),
-                    'and'
-                  )}.`
-            }`}
+        {makers.length > 0
+          ? `You make this on ${orList(makers, 'and')}.`
+          : missing.length > 0
+            ? `None of your planets has ${orList(missing)}.`
+            : `None of your planets makes it yet. ${
+                big
+                  ? 'They have all its raw materials between them.'
+                  : `Raw materials: ${orList(
+                      rawInputsOf(typeId, pi).map((raw) => nameOf(raw, pi)),
+                      'and'
+                    )}.`
+              }`}
       </p>
       {warn && <p className="text-xs text-warning">{warn}</p>}
-      <LinkButton onClick={() => show({ kind: 'chain', typeId })}>See what it takes</LinkButton>
+      <Button size="sm" onClick={() => show({ kind: 'chain', typeId })}>
+        See what it takes
+      </Button>
     </GoalRow>
   );
 }
@@ -609,8 +623,8 @@ function MakeProduct({
               <span className="min-w-0 flex-1">
                 Add a second Coolant factory on Tanoo I
                 <span className="block text-xs text-text-dim">
-                  Tanoo I has room. Send {count(960 + (Math.min(goal, 240) - 120) * 8)} Electrolytes
-                  a day from Tanoo V, up from 960.
+                  Tanoo I has room. Send {formatCount(960 + (Math.min(goal, 240) - 120) * 8)}{' '}
+                  Electrolytes a day from Tanoo V, up from 960.
                 </span>
               </span>
               <span className="shrink-0 text-xs text-success tabular-nums">
@@ -635,9 +649,9 @@ function MakeProduct({
           goal={Math.max(0, Math.floor(Number(robotics) || 0))}
         >
           <p>Toxic Metals and Chiral Structures are missing. One Lava or Plasma planet has both.</p>
-          <LinkButton onClick={() => show({ kind: 'planet', type: 'lava' })}>
+          <Button size="sm" onClick={() => show({ kind: 'planet', type: 'lava' })}>
             What if I add a Lava planet?
-          </LinkButton>
+          </Button>
         </GoalRow>
         {extraGoals.map((typeId) => (
           <ExtraGoal key={typeId} typeId={typeId} />
@@ -651,11 +665,13 @@ function MakeProduct({
       <Panel padded={false}>
         <Section
           title="Hauling for Coolant"
-          summary={`${count(scenario.inputVolume + scenario.outputVolume)} m³ a trip`}
+          summary={`${formatCount(scenario.inputVolume + scenario.outputVolume)} m³ a trip`}
         >
           <HaulingTable scenario={scenario} />
           <div className="pt-3">
-            <LinkButton onClick={onColonies}>See the supply run</LinkButton>
+            <Button size="sm" onClick={onColonies}>
+              See the supply run
+            </Button>
           </div>
         </Section>
         <Section title="Everything Coolant needs" summary="5 items">
@@ -669,9 +685,9 @@ function MakeProduct({
             ]}
           />
           <div className="pt-3">
-            <LinkButton onClick={() => show({ kind: 'customs' })}>
+            <Button size="sm" onClick={() => show({ kind: 'customs' })}>
               Change planets or customs
-            </LinkButton>
+            </Button>
           </div>
         </Section>
       </Panel>

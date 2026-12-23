@@ -4,14 +4,12 @@ import * as Icon from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { LoadMeter } from '@/features/pi/DirectiveRow';
 import { cx } from '@/lib/cx';
-import { REBUILD_STAGES } from './piRedesignFixtures';
+import { rebuildStages } from './piRedesignFixtures';
 
 const STEP_ICON = {
   command: <Icon.PiCommandCenter className="size-5" />,
   factory: <Icon.PiFactory className="size-5" />,
 };
-
-const ALL_STEPS = REBUILD_STAGES.flatMap((stage) => stage.steps);
 
 function StepIcon({ icon }: { icon: number | keyof typeof STEP_ICON }): ReactNode {
   return typeof icon === 'number' ? (
@@ -21,34 +19,42 @@ function StepIcon({ icon }: { icon: number | keyof typeof STEP_ICON }): ReactNod
   );
 }
 
-export function RebuildChecklist({ initialDone = [] }: { initialDone?: readonly string[] }) {
+export function RebuildChecklist({
+  planet,
+  extractors,
+  initialDone = [],
+}: {
+  planet: string;
+  extractors: 1 | 2;
+  initialDone?: readonly string[];
+}) {
+  const stages = rebuildStages(extractors);
+  const total = stages.reduce((sum, stage) => sum + stage.steps.length, 0);
   const [done, setDone] = useState<readonly string[]>(initialDone);
-  const finished = done.length === ALL_STEPS.length;
-  const next = REBUILD_STAGES.findIndex((stage) =>
-    stage.steps.some((step) => !done.includes(step.id))
-  );
+  const finished = done.length === total;
+  const next = stages.findIndex((stage) => stage.steps.some((step) => !done.includes(step.id)));
   const toggle = (id: string) =>
     setDone(done.includes(id) ? done.filter((each) => each !== id) : [...done, id]);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs" aria-live="polite">
         <span className={cx('tabular-nums', finished && 'text-success')}>
-          {`${done.length} of ${ALL_STEPS.length} done`}
+          {`${done.length} of ${total} done`}
         </span>
         <ProgressBar
           label="Steps done"
           decorative
           value={done.length}
-          max={ALL_STEPS.length}
+          max={total}
           tone={finished ? 'success' : 'accent'}
           className="w-40"
         />
         <span className="text-text-dim">
-          {finished ? 'Open Tanoo VI in game again to update its figures.' : 'About 9 minutes'}
+          {finished ? `Open ${planet} in game again to update its figures.` : 'About 9 minutes'}
         </span>
       </div>
       <ol className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-4">
-        {REBUILD_STAGES.map((stage, index) => {
+        {stages.map((stage, index) => {
           const left = stage.steps.filter((step) => !done.includes(step.id)).length;
           return (
             <li key={stage.title} className="min-w-0">

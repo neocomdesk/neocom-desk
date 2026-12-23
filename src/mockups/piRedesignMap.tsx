@@ -6,6 +6,7 @@ import { piTier } from '@/engine/pi/chain';
 import { NativeSelect } from '@/components/ui/NativeSelect';
 import { MadeMark } from '@/features/pi/map/MadeMark';
 import { canMakeWith, hostsOf, planetTypesOf } from '@/features/pi/productPlanets';
+import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { loadPi } from '@/sde/loadSde';
@@ -24,7 +25,7 @@ import {
 } from './piRedesignPi';
 import { Tier } from './piRedesignParts';
 import { usePriced } from './piRedesignOverlayState';
-import { COOLANT, count, type Scenario, type Supply } from './piRedesignScenario';
+import { COOLANT, type Scenario, type Supply } from './piRedesignScenario';
 
 const TIER_NAMES = ['Raw', 'Processed', 'Refined', 'Specialized', 'Advanced'];
 const NODE_WIDTH = 176;
@@ -124,7 +125,7 @@ function NodeNote({
       {own.stopped && <span className="text-danger">, stopped now</span>}
       {own.have !== undefined && own.need !== undefined && (
         <span className={cx('block', own.have < own.need && 'text-warning')}>
-          {`${count(own.have)} of ${count(own.need)} a day`}
+          {`${formatCount(own.have)} of ${formatCount(own.need)} a day`}
         </span>
       )}
     </span>
@@ -278,7 +279,7 @@ function ChainList({ typeId, ...props }: ChainListProps) {
 
 function recipeText(product: Product, pi: PiData): string {
   const { inputs, quantity, cycleTime } = pi.schematics[String(product.typeId)];
-  const parts = inputs.map((input) => `${count(input.quantity)} ${nameOf(input.typeID, pi)}`);
+  const parts = inputs.map((input) => `${formatCount(input.quantity)} ${nameOf(input.typeID, pi)}`);
   return `${parts.join(' + ')} make ${quantity} ${product.name} every ${cycleTime / 60} minutes`;
 }
 
@@ -600,7 +601,7 @@ function MapBody({
             <p className="pt-3 text-xs text-text-dim">{recipeText(product, pi)}</p>
             {supply && scenario.made < scenario.goal && (
               <p className="pt-2 text-sm text-warning">
-                {`${count(scenario.goal - scenario.made)} a day short of your goal. ${scenario.planned ? 'Tanoo I has no room for a third factory.' : 'A second Coolant factory on Tanoo I adds up to 120.'}`}
+                {`${formatCount(scenario.goal - scenario.made)} a day short of your goal. ${scenario.planned ? 'Tanoo I has no room for a third factory.' : 'A second Coolant factory on Tanoo I adds up to 120.'}`}
               </p>
             )}
             <div className="pt-4">

@@ -36,7 +36,7 @@ import {
   NEW_PLANETS,
   type SampleColony,
 } from './piRedesignFixtures';
-import { HOME, type HomeSystem, type Overlay } from './piRedesignOverlayState';
+import { HOME, usePriced, type HomeSystem, type Overlay } from './piRedesignOverlayState';
 import { SystemName, Facts, Tier } from './piRedesignParts';
 import { nameOf, orList, productsOf, title, useOwnership, type Ownership } from './piRedesignPi';
 
@@ -154,16 +154,17 @@ function ChainBody({
 }) {
   const { missingRaws, coloniesOn } = useOwnership();
   const missing = missingRaws(typeId, pi);
-  const isk = ISK_PER_DAY[nameOf(typeId, pi)];
+  const priced = usePriced();
+  const isk = priced ? ISK_PER_DAY[nameOf(typeId, pi)] : undefined;
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
         <TypeIcon typeId={typeId} size={64} width={48} height={48} />
         <p className="text-lg font-semibold tabular-nums">
-          {isk ?? 'No estimate'}
+          {isk ?? (priced ? 'No estimate' : nameOf(typeId, pi))}
           {isk && <span className="text-sm font-normal text-text-dim">/day</span>}
           <span className="block text-xs font-normal text-text-dim">
-            Est., multi-planet, needs hauling
+            {isk && 'Est., '}multi-planet, needs hauling
           </span>
         </p>
       </div>
@@ -227,14 +228,15 @@ function PlanetBody({
 }) {
   const planet = NEW_PLANETS.find((each) => each.type === type);
   const { unlockedBy } = useOwnership();
+  const priced = usePriced();
   const unlocked = unlockedBy(type, pi).sort(
     (a, b) => Number(b.typeId === planet?.typeId) - Number(a.typeId === planet?.typeId)
   );
   return (
     <div className="space-y-4">
       <p className="text-sm">
-        All 6 of your planet slots are used, so give up Tanoo VI first. It earns the least, 650.4K a
-        day.
+        All 6 of your planet slots are used, so give up Tanoo VI first. It earns the least
+        {priced && ', 650.4K a day'}.
       </p>
       <Part
         heading={
@@ -253,8 +255,10 @@ function PlanetBody({
                 typeId={product.typeId}
                 name={product.name}
                 figure={
-                  ISK_PER_DAY[product.name] ??
-                  (planet?.typeId === product.typeId ? planet.isk : undefined)
+                  priced
+                    ? (ISK_PER_DAY[product.name] ??
+                      (planet?.typeId === product.typeId ? planet.isk : undefined))
+                    : undefined
                 }
                 onClick={() => actions.onMap(product.typeId)}
               />
@@ -290,6 +294,7 @@ function OwnLayout({ colony }: { colony: SampleColony }) {
 }
 
 function HowBody({ typeId, pi }: { typeId: number; pi: PiData }) {
+  const priced = usePriced();
   const own = useOwnership();
   const idea = [...IDEAS, ...MORE_IDEAS].find((each) => each.typeId === typeId);
   if (!idea) return null;
@@ -305,7 +310,7 @@ function HowBody({ typeId, pi }: { typeId: number; pi: PiData }) {
     ...raws.map((raw) => ({
       key: `raw-${raw}`,
       icon: <TypeIcon typeId={raw} size={32} width={20} height={20} />,
-      text: `Extractor on ${nameOf(raw, pi)}`,
+      text: `${idea.tier === 1 ? '2 extractors' : 'Extractor'} on ${nameOf(raw, pi)}`,
     })),
     ...processed.map((input) => ({
       key: `p1-${input.typeID}`,
@@ -337,9 +342,9 @@ function HowBody({ typeId, pi }: { typeId: number; pi: PiData }) {
             </li>
           ))}
         </ul>
-        <p className="text-xs text-text-dim">Fits a level 4 Command Center</p>
-        <LoadMeter label="CPU" used={62} budget={100} />
-        <LoadMeter label="Power" used={88} budget={100} />
+        <p className="text-xs text-text-dim">{`Fits a level ${idea.tier === 1 ? 4 : 5} Command Center`}</p>
+        <LoadMeter label="CPU" used={idea.tier === 1 ? 26 : 41} budget={100} />
+        <LoadMeter label="Power" used={idea.tier === 1 ? 59 : 82} budget={100} />
         {source && <OwnLayout colony={source} />}
       </Part>
       <Part heading="3. Keep it running">
@@ -347,7 +352,7 @@ function HowBody({ typeId, pi }: { typeId: number; pi: PiData }) {
           facts={[
             { label: 'Restart', value: 'Every 2 days' },
             { label: 'Haul', value: `${idea.haul} m³ a week to`, place: JITA },
-            { label: 'Earns', value: `${idea.isk} ISK a day` },
+            ...(priced ? [{ label: 'Earns', value: `${idea.isk} ISK a day` }] : []),
           ]}
         />
       </Part>

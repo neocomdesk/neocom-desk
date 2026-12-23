@@ -2,7 +2,6 @@ import { useId, useState, type ReactNode } from 'react';
 import { PageSettingsButton } from '@/features/settings/PageSettingsModal';
 import { PiSettingsForm } from '@/features/settings/PiSettingsForm';
 import {
-  Button,
   DataAgeBadge,
   IconButton,
   PageHeader,
@@ -208,13 +207,5 @@ export function Facts({ facts }: { facts: readonly Fact[] }) {
         </div>
       ))}
     </dl>
-  );
-}
-
-export function LinkButton({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return (
-    <Button size="sm" onClick={onClick}>
-      {children}
-    </Button>
   );
 }

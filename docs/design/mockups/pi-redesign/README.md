@@ -2,7 +2,7 @@
 
 Source: `src/mockups/PiRedesign.stories.tsx` (`mockups-piredesign--*`). Sample pilot with six colonies. Most ISK figures come from the app's engine at Jita prices; Command Center load, rebuild step wording, alt colonies, least-hauling totals, the rebuild alternative, the price spike, thin sales, every figure under Best use of all your planets, customs office stock, the dry-out and fill forecasts, some storage details and Tanoo I's existing Coolant factory (and so the supply run and its hours left) are illustrative. Recipe amounts and volumes are the game's.
 
-Not chosen yet. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from the separate `PiClarity` mockup (supply run, blocker with its fix, have against need, clock times).
+Not chosen yet. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from a separate `PiClarity` mockup, which is not in this repo (supply run, blocker with its fix, have against need, clock times).
 
 ## The idea
 
@@ -31,7 +31,7 @@ Each page answers one question. Everything else is one click away.
 | Plan, Improve my planets | 1208 to 900 | 384 to 85 | 2198 to 900 |
 | Plan, Best to build | 4429 to 1140 | 1852 to 213 | 13123 to 1510 |
 | Plan, Make a product | 2634 to 900 | 1109 to 130 | 6482 to 920 |
-| Map | 1221 to 900 | 284 to 315 | 1619 to 1242 |
+| Map | 1221 to 900 | 284 to 315 | 1619 to 1173 |
 
 900 is the test window, so a view at 900 needs no scrolling. Most of the Map's words are its product list. The mockup hides detail behind rows, "Show more" and closed sections; it is not all deleted. The mockup shots also have the permission banner dismissed. Checked at 1440, 1024, 768 and 390 with no sideways page overflow.
 
@@ -59,7 +59,7 @@ Each page answers one question. Everything else is one click away.
 | Customs editor per colony | One "Planets and customs" section |
 | Sell at strip | The hub in the price line at the foot of each page |
 | Map wires | One product's chain; "Whole map" keeps the overview in five columns |
-| ISK figures on the Map | Shown only for products one of your planets can make alone; P3 and P4 say "multi-planet, needs hauling" |
+| ISK figures on the Map | P1 and P2 show one only when one of your planets can make it alone; P3 and P4 show theirs marked "Est., multi-planet, needs hauling" |
 | Map planet filter | One select: what my planets can make, what I make now, everything, or one planet type |
 
 ## How the pages connect
@@ -78,7 +78,9 @@ The second Coolant factory is one choice shared by all three pages. Ticking it o
 
 Only one opens at a time, except Place Info, which opens over a side panel and returns to it. The Jita in the price line keeps its dashed underline because it changes the hub, not because it opens a place. Colony names such as Tanoo I still open their row.
 
-Escape closes Place Info first, then the side panel. That needs the shared `SlideOver` fix, which ships in its own PR.
+Escape closes Place Info first, then the side panel. That needs the shared `SlideOver` fix, which ships in its own PR (#7779).
+
+To fix before building: on a phone, the shared side panel can hide a dialog opened over it from screen readers. It marks the page behind it `aria-hidden`, and the dialog sits in that page.
 
 ## Features checked against today
 
@@ -114,7 +116,7 @@ Without prices, every ISK figure is hidden; the to-do list and Make a product st
 
 - Colony status filters: the three groups do that job for six planets.
 - The Map's planet toggles, trying several missing types at once, pick ranks and wires on the whole map.
-- Route facts strip (lowsec and nullsec chips, jumps). Route risk stays in Hauling.
+- Route facts strip (lowsec and nullsec chips, jumps). Route risk belongs in Hauling, but is not drawn there yet.
 - "Better or worse than the simplest pick" lines and per-product Command Center badges in the list; Show me how has the level.
 - "What we can't see" footer; each colony says how old its figures are.
 
@@ -129,11 +131,11 @@ Without prices, every ISK figure is hidden; the to-do list and Make a product st
 
 ## New components
 
-`Headline`, `Tier`, `OpenRow`, `Facts`, `PriceLine` (`piRedesignParts.tsx`), `SupplyRun`, `GoalRow`, `AddPlanet`, `PickRow`, `ChainDiagram`, `BestMix`, `Forecast`, `AlertOffer`, `RebuildChecklist` (`piRedesignRebuild.tsx`), the two tables in `piRedesignTables.tsx`, the empty states in `piRedesignStates.tsx` and the panels in `piRedesignOverlays.tsx`. Everything else is a real primitive.
+`Headline`, `Tier`, `OpenRow`, `Facts`, `PriceLine` (`piRedesignParts.tsx`), `SupplyRun`, `GoalRow`, `AddPlanet`, `PickRow`, `ChainDiagram`, `BestMix`, `Forecast`, `AlertOffer`, `RebuildChecklist` (in the page files and `piRedesignRebuild.tsx`), the two tables in `piRedesignTables.tsx`, the empty states in `piRedesignStates.tsx` and the panels in `piRedesignOverlays.tsx`. The smaller rows, pickers and lists inside those files are mockup code too, built from the app's own primitives. They have no dashed "New component" frames: nearly every row would carry one, which would hide the density this mockup is about.
 
 ## Decide before building
 
-1. **Which product is best for a planet?** Plan and Map pick Viral Agent for Tanoo VI; Find best ranks Biomass higher. Plan and Map score the pilot's own colony, Find best a generic planet. The mockup still shows both.
+1. **Which product is best for a planet?** Today's Plan and Map pick Viral Agent for Tanoo VI; Find best ranks Biomass higher. Plan and Map score the pilot's own colony, Find best a generic planet. The mockup still shows both.
 2. **How much can the pilot gain?** Make more says one planet is worth changing (+698.5K a day). Specific product says switching every colony to its best P1 gives +7.9M a day. The mockup leaves out the second figure, and today's "less than selling P1" comparison that rests on it.
 3. **Older decisions this changes:** where Quick wins live, tab order, idle-factory status, and where the hub and hauling settings sit. Each needs a new decision file.
 
