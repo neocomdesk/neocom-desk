@@ -50,6 +50,19 @@ describe('keepOneSharedFire', () => {
     expect(keptBy(out)).toEqual([1]);
   });
 
+  it('keeps one alert for a posted Fleet op two Characters can see', () => {
+    const posted = (characterId: number): AnyNotificationFire => ({
+      eventId: 'fleetOpPosted',
+      characterId,
+      opId: 'op-1',
+      title: 'Roam',
+      type: 'combat',
+      startsAt: 1000,
+    });
+    const out = keepOneSharedFire([update(2, [posted(2)]), update(1, [posted(1)])], BOTH);
+    expect(out.filter((u) => u.fires.length > 0).map((u) => u.characterId)).toEqual([1]);
+  });
+
   it('prefers a Character who has the event on over a nearer one who has it off', () => {
     const off = { skyhookRaidableNearby: false };
     const out = keepOneSharedFire(

@@ -190,6 +190,9 @@ describe('occurrenceKey', () => {
       acrossCharactersKey('calendarEventStarting', 7, mine)
     );
     expect(acrossCharactersKey('newMail', 7, '7:newMail:5')).toBeUndefined();
+    expect(acrossCharactersKey('fleetOpPosted', 7, '7:fleetOpPosted:op-1')).toBe(
+      'fleetOpPosted:op-1'
+    );
   });
 
   it('keys calendar events on identity alone — the name and start time do not move them', () => {

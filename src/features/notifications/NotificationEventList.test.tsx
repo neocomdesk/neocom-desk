@@ -420,6 +420,28 @@ describe('NotificationEventList Topics', () => {
     expect(screen.getByRole('button', { name: /Warn-ahead times \(3 characters\)/ })).toBeVisible();
   });
 
+  it('chooses which posted Fleet ops to alert on, under an Options heading', async () => {
+    const user = userEvent.setup();
+    render(<Harness ids={['fleetOpPosted']} />);
+    expect(screen.getByText('Options')).toBeInTheDocument();
+    expect(screen.queryByText('Warn ahead')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Which ops' }));
+    const alliance = screen.getByRole('button', { name: 'My alliance' });
+    expect(alliance).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'My corp' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(alliance);
+    await user.click(screen.getByRole('button', { name: 'Hauling' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Only ops with a ship I can fly' }));
+    await waitFor(() =>
+      expect(useNotificationPreferences.getState().value.fleetOpPosted).toEqual({
+        audiences: ['corp', 'community', 'alliance'],
+        types: ['combat', 'mining', 'other'],
+        flyableOnly: false,
+      })
+    );
+  });
+
   it('lists every matching topic in one stack while searching', () => {
     render(<Harness ids={['newMail', 'skillLevelComplete']} searching />);
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();

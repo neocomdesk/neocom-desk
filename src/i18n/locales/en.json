@@ -14434,6 +14434,10 @@
         "title": "Fleet op starting",
         "body": "{{character}}: {{op}} starts within 30 minutes."
       },
+      "fleetOpPosted": {
+        "title": "Fleet op posted",
+        "body": "{{op}} · {{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Join request for {{community}}",
         "body": "{{name}} asked to join {{community}} and is waiting for you to let them in."
@@ -17242,6 +17246,7 @@
         "newCalendarEvent": "New calendar event",
         "calendarEventStarting": "Calendar event starting",
         "fleetOpStarting": "Fleet op starting",
+        "fleetOpPosted": "Fleet op posted",
         "contractAccepted": "Contract accepted",
         "contractCompleted": "Contract completed",
         "contractFailed": "Contract failed",
@@ -17272,6 +17277,11 @@
       "vettingSharedHint": "Sent when a pilot shares a report with your corporation. Reaches reviewers who opened Vetting in the last 30 days.",
       "claimFiledHint": "Sent when a pilot files an SRP Claim, or a Loss Claim on a Fleet Op you created. SRP Claims reach SRP officers who opened SRP in the last 30 days.",
       "fleetInviteSentHint": "Sent when the fleet boss invites you from a Fleet Op you signed up for or are waiting on. Comes through Quiet time.",
+      "fleetOpPosted": {
+        "whichOps": "Which ops",
+        "postedTo": "Posted to",
+        "flyableOnly": "Only ops with a ship I can fly"
+      },
       "corpTaxBookSyncStoppedHint": "Sent when our server stops your corporation's Automatic sync. Reaches the book's editors who opened the Corp Tax Book in the last 30 days.",
       "extractorExpiringHint": "Arrives up to 72 hours ahead, even with the app closed. Open the app at least that often to keep it current. Planetary Industry always shows the real expiry.",
       "mercenaryDenReinforcedHint": "Arrives up to 72 hours ahead, even with the app closed. Open the app at least that often to keep it current. A den that leaves reinforcement early can still send it.",
@@ -17356,6 +17366,7 @@
         "feed": "Alerts"
       },
       "columnWarnAhead": "Warn ahead",
+      "columnOptions": "Options",
       "columnCharacters": "Characters",
       "topicsLabel": "Topics",
       "backToTopics": "All topics",
@@ -17433,7 +17444,7 @@
         "coveredUntil": "Covered until {{time}}. Open the app to extend.",
         "loginTitle": "Closed: attacks, war, mail, nearby",
         "serverTitle": "Closed: prices, communities, claims",
-        "serverDetail": "Price alerts, community news, vetting shares and claims. No login needed.",
+        "serverDetail": "Price alerts, community news, vetting shares, claims and fleet invites. No login needed.",
         "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
         "quietAll": "{{start}} to {{end}} for the closed app.",
         "testTitle": "Test it",

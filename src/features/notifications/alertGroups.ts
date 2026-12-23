@@ -75,6 +75,7 @@ const EVENT_SEVERITY: Readonly<Partial<Record<NotificationEventId, DeadlineSever
   communityMemberJoined: 'watch',
   communityRequestPledged: 'watch',
   fleetOpStarting: 'watch',
+  fleetOpPosted: 'watch',
   vettingShared: 'watch',
   claimFiled: 'watch',
   fleetInviteSent: 'warning',

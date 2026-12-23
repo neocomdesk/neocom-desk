@@ -13651,6 +13651,10 @@
         "title": "함대 작전 곧 시작",
         "body": "{{character}}: {{op}}이(가) 30분 이내에 시작해요."
       },
+      "fleetOpPosted": {
+        "title": "함대 작전이 등록됐어요",
+        "body": "{{op}} · {{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "{{community}} 가입 요청",
         "body": "{{name}}님이 {{community}} 가입을 요청했고 허용을 기다리고 있어요."
@@ -16364,6 +16368,7 @@
         "newCalendarEvent": "새 캘린더 일정",
         "calendarEventStarting": "캘린더 일정 시작",
         "fleetOpStarting": "함대 작전 시작",
+        "fleetOpPosted": "함대 작전 등록",
         "contractAccepted": "계약 수락됨",
         "contractCompleted": "계약 완료됨",
         "contractFailed": "계약 실패",
@@ -16394,6 +16399,11 @@
       "vettingSharedHint": "파일럿이 코퍼레이션에 보고서를 공유하면 전송돼요. 최근 30일 안에 심사를 연 심사 담당자에게 도착해요.",
       "claimFiledHint": "파일럿이 SRP 청구를 하거나, 내가 만든 함대 작전에 손실 청구를 하면 전송돼요. SRP 청구는 최근 30일 안에 SRP를 연 SRP 임원에게 도착해요.",
       "fleetInviteSentHint": "참가 신청했거나 대기 중인 함대 작전에서 함대 보스가 나를 초대하면 전송돼요. 조용한 시간에도 도착해요.",
+      "fleetOpPosted": {
+        "whichOps": "알릴 작전",
+        "postedTo": "공개 대상",
+        "flyableOnly": "내가 조종할 수 있는 함선이 있는 작전만"
+      },
       "corpTaxBookSyncStoppedHint": "서버가 코퍼레이션의 자동 동기화를 중단하면 전송돼요. 최근 30일 안에 코퍼레이션 세금 장부를 연 장부 편집자에게 도착해요.",
       "extractorExpiringHint": "앱이 닫혀 있어도 최대 72시간 전에 도착해요. 최신 상태를 유지하려면 앱을 그보다 자주 여세요. 행성 산업에는 항상 실제 만료 시각이 표시돼요.",
       "mercenaryDenReinforcedHint": "앱이 닫혀 있어도 최대 72시간 전에 도착해요. 최신 상태를 유지하려면 앱을 그보다 자주 여세요. 증원 상태를 일찍 벗어나는 소굴도 알림을 보낼 수 있어요.",
@@ -16460,6 +16470,7 @@
         "feed": "알림"
       },
       "columnWarnAhead": "사전 경고",
+      "columnOptions": "옵션",
       "columnCharacters": "캐릭터",
       "topicsLabel": "주제",
       "backToTopics": "모든 주제",
@@ -16537,7 +16548,7 @@
         "coveredUntil": "{{time}}까지 적용됩니다. 연장하려면 앱을 여세요.",
         "loginTitle": "종료 시: 공격, 전쟁, 메일, 주변",
         "serverTitle": "종료 시: 가격, 커뮤니티, 청구",
-        "serverDetail": "가격 알림, 커뮤니티 소식, 심사 공유, 청구. 로그인이 필요 없습니다.",
+        "serverDetail": "가격 알림, 커뮤니티 소식, 심사 공유, 청구, 함대 초대. 로그인이 필요 없습니다.",
         "quietAttacks": "앱 종료 시 {{start}}~{{end}}. 공격 알림은 전달됩니다.",
         "quietAll": "앱 종료 시 {{start}}~{{end}}.",
         "testTitle": "테스트",

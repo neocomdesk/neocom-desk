@@ -12,7 +12,7 @@ vi.mock('@/sync/signedInCallable', () => ({
   callSignedIn: (...args: unknown[]) => callSignedIn(...args),
 }));
 
-import { noteFleetDelete, pushFleets, reportInvite } from './fleetSync';
+import { lastPullFor, noteFleetDelete, pullFleets, pushFleets, reportInvite } from './fleetSync';
 
 const audience = { kind: 'corp' as const, id: '98000001', name: 'Corp' };
 
@@ -120,6 +120,20 @@ describe('publishing over a newer copy', () => {
       server: { headerStamp: 10 },
     });
     expect((await stored()).refusal).toBeUndefined();
+  });
+});
+
+describe('the last download', () => {
+  it('is remembered only when it worked, for the Characters it asked for', async () => {
+    callSignedIn.mockRejectedValue(failure('unavailable'));
+    await pullFleets(0);
+    expect(await lastPullFor(1)).toBeNull();
+
+    callSignedIn.mockResolvedValue({ ops: [], deleted: [] });
+    const before = Date.now();
+    await pullFleets(0);
+    expect(await lastPullFor(1)).toBeGreaterThanOrEqual(before);
+    expect(await lastPullFor(2)).toBeNull();
   });
 });
 

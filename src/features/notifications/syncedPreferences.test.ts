@@ -226,4 +226,19 @@ describe('muted Shared Pop corporations (issue #6225)', () => {
       withSyncedFeedPrefsApplied(local, toSyncedFeedPrefs(base)).mutedSharedPopCorporations
     ).toEqual([9]);
   });
+
+  it('carries which posted Fleet ops to alert on, and ignores a blob it cannot read', () => {
+    const fleetOpPosted = {
+      audiences: ['alliance' as const],
+      types: ['mining' as const],
+      flyableOnly: false,
+    };
+    const synced = toSyncedFeedPrefs({ ...base, fleetOpPosted });
+    expect(withSyncedFeedPrefsApplied(base, synced).fleetOpPosted).toEqual(fleetOpPosted);
+    expect(withSyncedFeedPrefsApplied(base, toSyncedFeedPrefs(base))).not.toHaveProperty(
+      'fleetOpPosted'
+    );
+    const broken = { ...synced, fleetOpPosted: { audiences: ['moon'] } };
+    expect(withSyncedFeedPrefsApplied(base, broken)).toBe(base);
+  });
 });

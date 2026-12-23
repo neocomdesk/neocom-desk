@@ -41,6 +41,7 @@ const GROUP_OF: Record<NotificationEventId, EventGroupKey | 'corp' | 'eve'> = {
   newCalendarEvent: 'mailCalendar',
   calendarEventStarting: 'mailCalendar',
   fleetOpStarting: 'fleet',
+  fleetOpPosted: 'fleet',
   claimFiled: 'fleet',
   fleetInviteSent: 'fleet',
   incursionNearby: 'world',

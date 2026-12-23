@@ -3,6 +3,7 @@ import { AggregateRow } from './AggregateRow';
 import { PermissionNote } from './PermissionNote';
 import { MailPushBadge, NearbyPushBadge, ScheduledPushBadge } from './ScheduledPushBadge';
 import { EventThresholdsList } from './EventThresholdsList';
+import { FleetOpPostedOptions } from './FleetOpPostedOptions';
 import { SharedPopMutes } from './SharedPopMutes';
 import { eventEntry } from './eventEntries';
 import { eventLabelKey, isCorpEventId, type NotificationEventId } from './events';
@@ -100,19 +101,26 @@ export function NotificationEventRow({
           </>
         ) : undefined
       }
-      warnAhead={
-        entry.thresholds !== null && warnAheadLabel !== null
+      options={
+        eventId === 'fleetOpPosted'
           ? {
-              label: warnAheadLabel,
+              label: t('settings.notifications.fleetOpPosted.whichOps'),
               body: (
-                <EventThresholdsList
-                  thresholds={entry.thresholds}
-                  characters={thresholdCharacters}
-                  prefsValue={prefsValue}
-                />
+                <FleetOpPostedOptions prefsValue={prefsValue} characters={context.characters} />
               ),
             }
-          : undefined
+          : entry.thresholds !== null && warnAheadLabel !== null
+            ? {
+                label: warnAheadLabel,
+                body: (
+                  <EventThresholdsList
+                    thresholds={entry.thresholds}
+                    characters={thresholdCharacters}
+                    prefsValue={prefsValue}
+                  />
+                ),
+              }
+            : undefined
       }
     />
   );

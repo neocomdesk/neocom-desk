@@ -55,6 +55,7 @@ export const NOTIFICATION_ROUTES: Record<NotificationEventId, string> = {
   communityMemberJoined: '/communities',
   communityRequestPledged: '/communities',
   fleetOpStarting: '/fleets',
+  fleetOpPosted: '/fleets',
   fleetInviteSent: '/fleets',
   vettingShared: '/corp/vetting/open',
   corpTaxBookSyncStopped: '/corp/moons/overview',
@@ -82,6 +83,7 @@ export function occurrencePath(eventId: string, occurrenceKey: string): string |
   if (eventId === 'fleetOpStarting' || eventId === 'fleetInviteSent') {
     return `/fleets/${occurrenceKey.split(':').slice(2, -1).join(':')}`;
   }
+  if (eventId === 'fleetOpPosted') return `/fleets/${occurrenceKey.split(':').slice(2).join(':')}`;
   if (eventId === 'claimFiled') return claimFiledPathOfKey(occurrenceKey);
   if (eventId !== 'sharedMoonPop') return undefined;
   const popId = sharedPopIdOfOccurrenceKey(occurrenceKey);

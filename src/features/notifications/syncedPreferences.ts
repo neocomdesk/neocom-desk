@@ -6,6 +6,8 @@ import {
 } from './eventSelection';
 import type { NotificationEventId } from './events';
 import type { NotificationPreferencesValue } from './preferencesStore';
+import type { FleetOpPostedChoice } from '@/engine/fleets/postedAlert';
+import { isFleetOpPostedChoice } from './fleetOpPostedPrefs';
 import { isCorporationIdList } from './corporationIdList';
 import { setThresholds, type CharacterEventThresholds } from './eventThresholdFields';
 import { recordByCharacterId } from './recordByCharacterId';
@@ -17,6 +19,7 @@ export interface SyncedFeedPrefs {
   eveNotificationTypesByCharacter: Record<number, Record<string, boolean>>;
   thresholdsByCharacter: Record<number, CharacterEventThresholds>;
   mutedSharedPopCorporations?: number[];
+  fleetOpPosted?: FleetOpPostedChoice;
 }
 
 function extractFeedFromEventMap(
@@ -71,6 +74,7 @@ export function toSyncedFeedPrefs(value: NotificationPreferencesValue): SyncedFe
     ...(value.mutedSharedPopCorporations === undefined
       ? {}
       : { mutedSharedPopCorporations: [...value.mutedSharedPopCorporations] }),
+    ...(value.fleetOpPosted === undefined ? {} : { fleetOpPosted: value.fleetOpPosted }),
   };
 }
 
@@ -121,7 +125,8 @@ function isSyncedFeedPrefs(raw: unknown): raw is SyncedFeedPrefs {
     isBooleanMapByCharacter(r.eveNotificationTypesByCharacter) &&
     isThresholdsByCharacter(r.thresholdsByCharacter) &&
     (r.mutedSharedPopCorporations === undefined ||
-      isCorporationIdList(r.mutedSharedPopCorporations))
+      isCorporationIdList(r.mutedSharedPopCorporations)) &&
+    (r.fleetOpPosted === undefined || isFleetOpPostedChoice(r.fleetOpPosted))
   );
 }
 
@@ -192,6 +197,10 @@ export function withSyncedFeedPrefsApplied(
 
   if (synced.mutedSharedPopCorporations !== undefined) {
     next = { ...next, mutedSharedPopCorporations: [...synced.mutedSharedPopCorporations] };
+  }
+
+  if (synced.fleetOpPosted !== undefined) {
+    next = { ...next, fleetOpPosted: synced.fleetOpPosted };
   }
 
   return next;

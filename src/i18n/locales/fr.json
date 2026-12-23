@@ -15157,6 +15157,10 @@
         "title": "Opération de flotte imminente",
         "body": "{{character}} : {{op}} commence dans moins de 30 minutes."
       },
+      "fleetOpPosted": {
+        "title": "Op de flotte publiée",
+        "body": "{{op}} · {{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Demande d'adhésion à {{community}}",
         "body": "{{name}} a demandé à rejoindre {{community}} et attend que vous l'acceptiez."
@@ -18060,6 +18064,7 @@
         "newCalendarEvent": "Nouvel événement du calendrier",
         "calendarEventStarting": "Événement du calendrier imminent",
         "fleetOpStarting": "Op de flotte imminente",
+        "fleetOpPosted": "Op de flotte publiée",
         "contractAccepted": "Contrat accepté",
         "contractCompleted": "Contrat terminé",
         "contractFailed": "Contrat échoué",
@@ -18090,6 +18095,11 @@
       "vettingSharedHint": "Envoyée quand un pilote partage un rapport avec votre corporation. Atteint les examinateurs qui ont ouvert Vérification dans les 30 derniers jours.",
       "claimFiledHint": "Envoyée quand un pilote dépose une demande SRP, ou une demande de perte sur une op de flotte que vous avez créée. Les demandes SRP atteignent les officiers SRP qui ont ouvert SRP dans les 30 derniers jours.",
       "fleetInviteSentHint": "Envoyée quand le chef de flotte vous invite depuis une op de flotte où vous êtes inscrit ou en liste d’attente. Passe aussi pendant les heures calmes.",
+      "fleetOpPosted": {
+        "whichOps": "Quelles ops",
+        "postedTo": "Publiée pour",
+        "flyableOnly": "Seulement les ops avec un vaisseau que je peux piloter"
+      },
       "corpTaxBookSyncStoppedHint": "Envoyée quand notre serveur arrête la synchronisation automatique de votre corporation. Atteint les éditeurs du livre qui ont ouvert le Livre des taxes de corp dans les 30 derniers jours.",
       "extractorExpiringHint": "Arrive jusqu’à 72 heures à l’avance, même application fermée. Ouvrez l’application au moins aussi souvent pour la tenir à jour. Industrie planétaire montre toujours la vraie expiration.",
       "mercenaryDenReinforcedHint": "Arrive jusqu’à 72 heures à l’avance, même application fermée. Ouvrez l’application au moins aussi souvent pour la tenir à jour. Un repaire qui quitte le renforcement plus tôt peut quand même l’envoyer.",
@@ -18184,6 +18194,7 @@
         "feed": "Alertes"
       },
       "columnWarnAhead": "Préavis",
+      "columnOptions": "Options",
       "columnCharacters": "Personnages",
       "topicsLabel": "Sujets",
       "backToTopics": "Tous les sujets",
@@ -18269,7 +18280,7 @@
         "coveredUntil": "Couvert jusqu’à {{time}}. Ouvrez l’application pour prolonger.",
         "loginTitle": "Fermée : attaques, guerre, courrier, alentours",
         "serverTitle": "Fermée : prix, communautés, demandes",
-        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés et demandes. Sans connexion.",
+        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés, demandes et invitations de flotte. Sans connexion.",
         "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
         "quietAll": "De {{start}} à {{end}}, application fermée.",
         "testTitle": "Tester",

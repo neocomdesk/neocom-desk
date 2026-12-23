@@ -13651,6 +13651,10 @@
         "title": "舰队行动即将开始",
         "body": "{{character}}：{{op}} 将在 30 分钟内开始。"
       },
+      "fleetOpPosted": {
+        "title": "舰队行动已发布",
+        "body": "{{op}} · {{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "加入 {{community}} 的申请",
         "body": "{{name}} 申请加入 {{community}}，正在等你放行。"
@@ -16364,6 +16368,7 @@
         "newCalendarEvent": "新日历事件",
         "calendarEventStarting": "日历事件即将开始",
         "fleetOpStarting": "舰队行动即将开始",
+        "fleetOpPosted": "舰队行动已发布",
         "contractAccepted": "合同已接受",
         "contractCompleted": "合同已完成",
         "contractFailed": "合同失败",
@@ -16394,6 +16399,11 @@
       "vettingSharedHint": "飞行员向你的军团分享报告时发送。会送达过去 30 天内打开过审查页面的审查员。",
       "claimFiledHint": "飞行员提交 SRP 申请，或对你创建的舰队行动提交损失申请时发送。SRP 申请会送达过去 30 天内打开过 SRP 的 SRP 军官。",
       "fleetInviteSentHint": "当舰队指挥官从你已报名或正在候补的舰队行动中邀请你时发送。静默时段内也会送达。",
+      "fleetOpPosted": {
+        "whichOps": "哪些行动",
+        "postedTo": "发布给",
+        "flyableOnly": "仅限有我能驾驶的舰船的行动"
+      },
       "corpTaxBookSyncStoppedHint": "我们的服务器停止你军团的自动同步时发送。会送达过去 30 天内打开过军团税簿的账簿编辑者。",
       "extractorExpiringHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。行星开发始终显示真实的到期时间。",
       "mercenaryDenReinforcedHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。提前结束增强的巢穴仍可能发出该警报。",
@@ -16460,6 +16470,7 @@
         "feed": "警报"
       },
       "columnWarnAhead": "提前提醒",
+      "columnOptions": "选项",
       "columnCharacters": "角色",
       "topicsLabel": "主题",
       "backToTopics": "所有主题",
@@ -16537,7 +16548,7 @@
         "coveredUntil": "覆盖到 {{time}}。打开应用可延长。",
         "loginTitle": "关闭时：攻击、战争、邮件、附近",
         "serverTitle": "关闭时：价格、社区、理赔",
-        "serverDetail": "价格警报、社区动态、审查分享和理赔。无需登录。",
+        "serverDetail": "价格警报、社区动态、审查分享、理赔和舰队邀请。无需登录。",
         "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击警报仍会送达。",
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
         "testTitle": "测试",

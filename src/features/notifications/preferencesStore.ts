@@ -8,6 +8,8 @@ import {
 } from './eventSelection';
 import { isQuietTimePrefs, type QuietTimePrefs } from './quietTime';
 import { isDailyDigestPrefs, type DailyDigestPrefs } from './dailyDigestPrefs';
+import type { FleetOpPostedChoice } from '@/engine/fleets/postedAlert';
+import { isFleetOpPostedChoice } from './fleetOpPostedPrefs';
 import { isCorporationIdList } from './corporationIdList';
 import { isReachPathList, type ReachPath } from './reachPaths';
 import { isCharacterEventThresholds, type CharacterEventThresholds } from './eventThresholdFields';
@@ -29,6 +31,7 @@ export interface NotificationPreferencesValue {
   eveNotificationTypesByCharacter?: Record<number, EveTypeEnabledMap>;
   thresholdsByCharacter?: Record<number, CharacterEventThresholds>;
   mutedSharedPopCorporations?: number[];
+  fleetOpPosted?: FleetOpPostedChoice;
   pathsOff?: ReachPath[];
 }
 
@@ -96,6 +99,7 @@ function isNotificationPreferencesValue(raw: unknown): raw is NotificationPrefer
     (r.thresholdsByCharacter === undefined || isThresholdsByCharacter(r.thresholdsByCharacter)) &&
     (r.mutedSharedPopCorporations === undefined ||
       isCorporationIdList(r.mutedSharedPopCorporations)) &&
+    (r.fleetOpPosted === undefined || isFleetOpPostedChoice(r.fleetOpPosted)) &&
     (r.pathsOff === undefined || isReachPathList(r.pathsOff))
   );
 }

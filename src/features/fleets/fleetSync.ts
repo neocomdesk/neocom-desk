@@ -20,6 +20,7 @@ import { isOnline } from '@/stores/network';
 import type { CallableAction } from '../../../functions/src/callableManifest';
 
 const DELETES_KEY = 'fleetSync.deletes';
+const PULLED_KEY = 'fleetSync.pulled';
 const MAX_TOKENS = 50;
 const MAX_KNOWN_OPS = 500;
 const LIVE_PULL_MS = MINUTE_MS - 5_000;
@@ -33,6 +34,11 @@ interface FleetListResult {
 
 interface PublishResult {
   headerStamp: number;
+}
+
+interface LastPull {
+  at: number;
+  characterIds: number[];
 }
 
 interface PendingDelete {
@@ -203,7 +209,13 @@ async function dropDeleted(opId: string, mine: ReadonlySet<number>): Promise<voi
   });
 }
 
+export async function lastPullFor(characterId: number): Promise<number | null> {
+  const pulled = (await db.settings.get(PULLED_KEY))?.value as LastPull | undefined;
+  return pulled?.characterIds.includes(characterId) ? pulled.at : null;
+}
+
 async function pullAll(): Promise<void> {
+  const at = Date.now();
   const mine = await myCharacterIds();
   const signedIn = (
     await Promise.allSettled(
@@ -220,8 +232,9 @@ async function pullAll(): Promise<void> {
       .flatMap((op) => (op.server ? [[op.id, op.server.updatedAt] as const] : []))
       .slice(0, MAX_KNOWN_OPS)
   );
+  const asked = signedIn.slice(0, MAX_TOKENS);
   const result = await call<FleetListResult>(signer.characterId, 'listFleetOpsCallable', {
-    accessTokens: signedIn.slice(0, MAX_TOKENS).map((entry) => entry.accessToken),
+    accessTokens: asked.map((entry) => entry.accessToken),
     have,
   });
   await db.transaction('rw', db.fleetOps, db.settings, async () => {
@@ -231,6 +244,8 @@ async function pullAll(): Promise<void> {
       await db.fleetOps.put(mergeRemote(await db.fleetOps.get(view.id), view, mine));
     }
     for (const opId of result.deleted) await dropDeleted(opId, mine);
+    const pulled: LastPull = { at, characterIds: asked.map((entry) => entry.characterId) };
+    await db.settings.put({ key: PULLED_KEY, value: pulled });
   });
 }
 

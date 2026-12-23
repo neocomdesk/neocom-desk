@@ -14433,6 +14433,10 @@
         "title": "Flottenoperation startet",
         "body": "{{character}}: {{op}} beginnt in weniger als 30 Minuten."
       },
+      "fleetOpPosted": {
+        "title": "Flotten-Op veröffentlicht",
+        "body": "{{op}} · {{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Beitrittsanfrage für {{community}}",
         "body": "{{name}} hat darum gebeten, {{community}} beizutreten, und wartet darauf, dass Sie ihn hereinlassen."
@@ -17241,6 +17245,7 @@
         "newCalendarEvent": "Neuer Kalendertermin",
         "calendarEventStarting": "Kalendertermin beginnt",
         "fleetOpStarting": "Flotten-Op beginnt",
+        "fleetOpPosted": "Flotten-Op veröffentlicht",
         "contractAccepted": "Kontrakt angenommen",
         "contractCompleted": "Kontrakt abgeschlossen",
         "contractFailed": "Kontrakt fehlgeschlagen",
@@ -17271,6 +17276,11 @@
       "vettingSharedHint": "Wird gesendet, wenn ein Pilot einen Bericht mit Ihrer Corporation teilt. Erreicht Prüfer, die die Prüfung in den letzten 30 Tagen geöffnet haben.",
       "claimFiledHint": "Wird gesendet, wenn ein Pilot einen SRP-Antrag oder einen Verlustantrag zu einer von Ihnen erstellten Flotten-Op einreicht. SRP-Anträge erreichen SRP-Offiziere, die SRP in den letzten 30 Tagen geöffnet haben.",
       "fleetInviteSentHint": "Wird gesendet, wenn der Flottenboss Sie aus einer Flotten-Op einlädt, für die Sie angemeldet sind oder auf deren Warteliste Sie stehen. Kommt auch während der Ruhezeit.",
+      "fleetOpPosted": {
+        "whichOps": "Welche Ops",
+        "postedTo": "Sichtbar für",
+        "flyableOnly": "Nur Ops mit einem Schiff, das ich fliegen kann"
+      },
       "corpTaxBookSyncStoppedHint": "Wird gesendet, wenn unser Server die automatische Synchronisierung Ihrer Corporation stoppt. Erreicht die Bearbeiter des Buchs, die das Corp-Steuerbuch in den letzten 30 Tagen geöffnet haben.",
       "extractorExpiringHint": "Kommt bis zu 72 Stunden im Voraus an, auch bei geschlossener App. Öffnen Sie die App mindestens so oft, um es aktuell zu halten. Planetare Industrie zeigt immer den tatsächlichen Ablauf.",
       "mercenaryDenReinforcedHint": "Kommt bis zu 72 Stunden im Voraus an, auch bei geschlossener App. Öffnen Sie die App mindestens so oft, um es aktuell zu halten. Ein Lager, das die Verstärkung früher verlässt, kann sie trotzdem senden.",
@@ -17351,6 +17361,7 @@
         "feed": "Liste"
       },
       "columnWarnAhead": "Vorwarnung",
+      "columnOptions": "Optionen",
       "columnCharacters": "Charaktere",
       "topicsLabel": "Themen",
       "backToTopics": "Alle Themen",
@@ -17432,7 +17443,7 @@
         "coveredUntil": "Abgedeckt bis {{time}}. Zum Verlängern die App öffnen.",
         "loginTitle": "Geschlossen: Angriffe, Krieg, Mail, Umgebung",
         "serverTitle": "Geschlossen: Preise, Communities, Anträge",
-        "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte und Anträge. Keine Anmeldung nötig.",
+        "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte, Anträge und Flotteneinladungen. Keine Anmeldung nötig.",
         "quietAttacks": "{{start}} bis {{end}} bei geschlossener App. Angriffe kommen trotzdem durch.",
         "quietAll": "{{start}} bis {{end}} bei geschlossener App.",
         "testTitle": "Testen",

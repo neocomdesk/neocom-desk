@@ -28,6 +28,7 @@ import { stockTargetDomain } from './pollDomains/stockTargets';
 import { incursionDomain } from './pollDomains/incursions';
 import { communitiesDomain } from './pollDomains/communities';
 import { fleetOpsDomain } from './pollDomains/fleetOps';
+import { fleetOpsPostedDomain } from './pollDomains/fleetOpsPosted';
 import { killsDomain } from './pollDomains/kills';
 import { mercenaryDensDomain } from './pollDomains/mercenaryDens';
 import { acceleratorDomain } from './pollDomains/accelerator';
@@ -213,6 +214,12 @@ const CASES: Case[] = [
     name: 'fleet ops',
     domain: fleetOpsDomain,
     base: { opId: 'op-1', title: 'Home defence', startsAt: 1000 },
+  },
+  {
+    name: 'posted fleet ops',
+    domain: fleetOpsPostedDomain,
+    key: 'lists',
+    base: { pulledAt: 1000, ops: [] },
   },
   {
     name: 'kills',

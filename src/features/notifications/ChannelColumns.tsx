@@ -12,9 +12,11 @@ export const ALERTS_CELL = 'lg:col-start-3 lg:row-start-1 lg:justify-self-center
 export function ChannelColumnHeadings({
   pinned = false,
   channelOff = NO_CHANNEL_OFF,
+  optionsKey = 'settings.notifications.columnWarnAhead',
 }: {
   pinned?: boolean;
   channelOff?: ChannelOffMap;
+  optionsKey?: string;
 }) {
   const { t } = useTranslation();
   const caption =
@@ -36,7 +38,7 @@ export function ChannelColumnHeadings({
           {t(`settings.notifications.column.${channel}`)}
         </HintText>
       ))}
-      <span className={caption}>{t('settings.notifications.columnWarnAhead')}</span>
+      <span className={caption}>{t(optionsKey)}</span>
       <span className={caption}>{t('settings.notifications.columnCharacters')}</span>
     </div>
   );

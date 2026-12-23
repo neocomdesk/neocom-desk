@@ -257,6 +257,7 @@ function baseDeps(overrides: Partial<PollDependencies> & DomainOverrides = {}): 
     corpTaxBookSync: async () => [],
     sharedMoonPops: async () => [],
     fleetOps: async () => [],
+    fleetOpsPosted: async () => [],
     orderExpiry: async () => [],
     marketOrderUndercut: loadMarketOrderUndercut,
   };
@@ -291,6 +292,7 @@ function baseDeps(overrides: Partial<PollDependencies> & DomainOverrides = {}): 
     corpTaxBookSync: domainState(undefined, undefined),
     sharedMoonPops: domainState(undefined, undefined),
     fleetOps: domainState(undefined, undefined),
+    fleetOpsPosted: domainState(undefined, undefined),
     marketOrderUndercut: domainState(undefined, undefined),
     orderExpiry: domainState(undefined, undefined),
   };
