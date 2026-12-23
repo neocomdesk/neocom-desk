@@ -456,8 +456,10 @@ export function LoyaltyLine({
 }) {
   const { t } = useTranslation();
   return (
-    <div className={stacked ? 'flex flex-col items-end gap-0.5' : 'flex items-center gap-3'}>
-      <div className="flex items-baseline gap-2">
+    <div
+      className={stacked ? 'ml-auto flex flex-col items-end gap-0.5' : 'flex items-center gap-3'}
+    >
+      <div className={stacked ? 'flex items-baseline gap-2' : 'contents'}>
         <span className="text-text-dim">{t('publicInfo.npc.loyalty.title')}</span>
         <span className={cx('tabular-nums', stacked && 'text-base font-semibold')}>
           {model.balance === 0 ? t('publicInfo.npc.loyalty.none') : formatCount(model.balance)}

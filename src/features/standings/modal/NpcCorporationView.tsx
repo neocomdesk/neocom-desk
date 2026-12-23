@@ -27,7 +27,7 @@ export default function NpcCorporationView({ data }: { data: PublicCorporationIn
           height={64}
           className="size-12 shrink-0 rounded-xs border border-line sm:size-16"
         />
-        <div className="min-w-0 flex-1 space-y-0.5">
+        <div className="flex min-w-32 flex-1 flex-col items-start gap-1">
           <p className="text-text-dim">[{data.ticker}]</p>
           {faction && <FactionLink id={faction.id}>{faction.name}</FactionLink>}
           {website && (
@@ -41,7 +41,6 @@ export default function NpcCorporationView({ data }: { data: PublicCorporationIn
       <NpcInfoView
         kind="corporation"
         id={data.corporation_id}
-        omitLoyalty
         belowWhere={
           description !== '' && (
             <section className="space-y-1.5" aria-label={t('publicInfo.description')}>

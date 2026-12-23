@@ -291,15 +291,6 @@ describe('NpcInfoView, a corporation', () => {
     expect(within(card).getByRole('button', { name: 'Show fewer' })).toBeInTheDocument();
   });
 
-  it('shows the loyalty points and a link to the LP store', async () => {
-    renderView('corporation', CALDARI_NAVY);
-    expect(await screen.findByText('12,400')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open LP store' })).toHaveAttribute(
-      'href',
-      `/wallet/lp-store/${CALDARI_NAVY}`
-    );
-  });
-
   it('omits a headquarters the station snapshot lacks, without failing', async () => {
     renderView('corporation', ISHUKONE);
     const heading = await screen.findByRole('heading', { name: 'Where' });
@@ -321,7 +312,6 @@ describe('NpcInfoView, a corporation', () => {
     expect(await screen.findByRole('heading', { name: 'Where' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Your standing' })).toBeNull();
     expect(screen.queryByRole('heading', { name: 'At their stations' })).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Open LP store' })).toBeNull();
     expect(mocks.standings).not.toHaveBeenCalled();
     expect(mocks.nearest).not.toHaveBeenCalled();
   });

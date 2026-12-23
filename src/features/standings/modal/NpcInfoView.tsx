@@ -16,9 +16,8 @@ import {
 export default function NpcInfoView({
   kind,
   id,
-  omitLoyalty = false,
   belowWhere,
-}: NpcInfoTarget & { omitLoyalty?: boolean; belowWhere?: ReactNode }) {
+}: NpcInfoTarget & { belowWhere?: ReactNode }) {
   const { t } = useTranslation();
   const target = useMemo<NpcInfoTarget>(() => ({ kind, id }), [kind, id]);
   const owner = useMemo<OwnerTarget | null>(
@@ -30,8 +29,8 @@ export default function NpcInfoView({
   const stations = useStationsModel(owner, data);
   const where = useWhereRows(target);
   const known = useKnownRows(owner, data);
-  const loyaltyCorporationId = kind === 'corporation' ? id : (data?.corporationId ?? null);
-  const loyalty = useLoyalty(omitLoyalty ? null : loyaltyCorporationId);
+  const loyaltyCorporationId = kind === 'corporation' ? null : (data?.corporationId ?? null);
+  const loyalty = useLoyalty(loyaltyCorporationId);
 
   const standing = useMemo(
     () => (data ? standingModel(data.chain, data.nameOf, data.skills !== null) : null),
@@ -62,7 +61,7 @@ export default function NpcInfoView({
       {(hasLeft || shownKnown !== null) && (
         <div
           className={cx(
-            'grid gap-3',
+            'grid grid-cols-1 gap-3',
             hasLeft && shownKnown !== null && 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
           )}
         >
