@@ -30,6 +30,7 @@ interface EntryRowProps {
   row: Extract<MergedRow, { kind: 'entry' }>;
   name: string;
   attributes: AttributePair | undefined;
+  trained: boolean;
   boostedSteps: ReadonlySet<number> | undefined;
   alphaCappedSteps: ReadonlySet<number> | undefined;
   startDate: Date | undefined;
@@ -52,6 +53,7 @@ export const EntryRow = memo(function EntryRow({
   row,
   name,
   attributes,
+  trained,
   boostedSteps,
   alphaCappedSteps,
   startDate,
@@ -79,6 +81,9 @@ export const EntryRow = memo(function EntryRow({
   const takesSeconds = pinnedInProgress?.id === row.id ? pinnedInProgress.seconds : row.seconds;
   const boosted = stepIndices.some((i) => boostedSteps?.has(i) ?? false);
   const alphaCapped = stepIndices.some((i) => alphaCappedSteps?.has(i) ?? false);
+  const doneBy = trained
+    ? t('plans.csvStatusTrained')
+    : doneByText(row.cumulativeSeconds, startDate, timeZone);
   const rowLabel = formatLevelLabel(name, entry.targetLevel);
 
   const dragHandle = (
@@ -191,12 +196,12 @@ export const EntryRow = memo(function EntryRow({
         {columns.perLevelTime && (
           <MetaValue label={t('plans.columnTakes')} value={formatCountdown(takesSeconds)} />
         )}
-        {columns.cumulativeTime && (
-          <MetaValue
-            label={t('plans.columnDoneBy')}
-            value={doneByText(row.cumulativeSeconds, startDate, timeZone)}
-          />
-        )}
+        {columns.cumulativeTime &&
+          (trained ? (
+            <span className="whitespace-nowrap">{doneBy}</span>
+          ) : (
+            <MetaValue label={t('plans.columnDoneBy')} value={doneBy} />
+          ))}
         {milestoneStatus && <MilestoneMark status={milestoneStatus} />}
       </div>
     ) : null;
@@ -226,10 +231,7 @@ export const EntryRow = memo(function EntryRow({
                 />
               )}
               {columns.cumulativeTime && (
-                <TimeCell
-                  value={doneByText(row.cumulativeSeconds, startDate, timeZone)}
-                  label={t('plans.columnDoneBy')}
-                />
+                <TimeCell value={doneBy} dim={trained} label={t('plans.columnDoneBy')} />
               )}
               <RowMoreActions className="lg:scroll-mt-40" />
             </div>
