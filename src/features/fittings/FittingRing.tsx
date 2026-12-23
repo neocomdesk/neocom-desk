@@ -394,7 +394,7 @@ export function FittingRing({
               <span
                 key={`ghost-${rack}-${index}`}
                 aria-hidden="true"
-                className="absolute border border-line/40 bg-bg/60"
+                className="absolute border border-line/20 bg-bg/25"
                 style={{ ...tilePosition(angle), transform: `rotate(${angle.toFixed(1)}deg)` }}
               />
             );
