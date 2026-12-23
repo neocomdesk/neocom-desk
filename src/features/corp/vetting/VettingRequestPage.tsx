@@ -55,7 +55,8 @@ export function VettingRequestPage({ login, onSignIn }: VettingRequestPageProps)
   const loginSpent = useRef(false);
   const started = useRef('');
 
-  const fail = (err: unknown) => setError(t(vettingErrorKey(callableErrorReason(err))));
+  const errorText = (err: unknown) => t(vettingErrorKey(callableErrorReason(err)));
+  const fail = (err: unknown) => setError(errorText(err));
 
   useEffect(() => {
     if (characterId === null) return;
@@ -245,7 +246,7 @@ export function VettingRequestPage({ login, onSignIn }: VettingRequestPageProps)
         body={t('vetting.request.declineConfirm.body', { name: asker })}
         actionLabel={t('vetting.request.declineConfirm.action')}
         cancelLabel={t('common.cancel')}
-        failedLabel={t('vetting.errors.generic')}
+        failedLabel={errorText}
         onConfirm={async () => {
           await vettingBackend().decline(handle);
           setStatus({ ...status, state: 'declined' });

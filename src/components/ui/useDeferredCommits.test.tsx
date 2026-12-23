@@ -118,4 +118,27 @@ describe('useDeferredCommits', () => {
     unmount();
     expect(a.commit).not.toHaveBeenCalled();
   });
+
+  it('settles by committing what is pending and waiting for it to finish', async () => {
+    const { result } = renderHook(() => useDeferredCommits());
+    let finish = () => {};
+    const a = { ...item('a'), commit: vi.fn(() => new Promise<void>((done) => (finish = done))) };
+    act(() => result.current.defer(a));
+    let settled = false;
+    let waiting = Promise.resolve();
+    act(() => {
+      waiting = result.current.settle().then(() => {
+        settled = true;
+      });
+    });
+    expect(a.commit).toHaveBeenCalledTimes(1);
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    await act(async () => {
+      finish();
+      await waiting;
+    });
+    expect(settled).toBe(true);
+    expect(result.current.hiddenIds.size).toBe(0);
+  });
 });

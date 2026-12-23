@@ -29,6 +29,7 @@ import {
   wireSettings,
   withoutInputs,
   withoutVettingInvite,
+  withdrawRequest,
 } from './vettingDecide.js';
 import {
   VETTING_DEFAULT_SETTINGS,
@@ -1001,5 +1002,37 @@ describe('the request mail', () => {
       ok: false,
       reason: 'not-requested',
     });
+  });
+});
+
+describe('withdrawing a request', () => {
+  it('is for a review still waiting for the member, and names the officer in the record', () => {
+    const held = review({ state: 'requested', requestedBy: actor(2), log: [] });
+    const out = withdrawRequest(held, { characterId: 3, name: 'Pilot 3' }, T0);
+    const deleteAt = T0 + VETTING_KEEP_DAYS * DAY_MS;
+    expect(out).toMatchObject({
+      ok: true,
+      review: {
+        state: 'withdrawn',
+        characters: [],
+        decidedAt: T0,
+        deleteAt,
+        expiresAt: deleteAt,
+        log: [{ at: T0, characterId: 3, name: 'Pilot 3', action: 'withdrew' }],
+      },
+    });
+    for (const state of [
+      'draft',
+      'open',
+      'accepted',
+      'rejected',
+      'declined',
+      'withdrawn',
+    ] as const) {
+      expect(withdrawRequest(review({ state }), { characterId: 3, name: 'Pilot 3' }, T0)).toEqual({
+        ok: false,
+        reason: 'not-requested',
+      });
+    }
   });
 });
