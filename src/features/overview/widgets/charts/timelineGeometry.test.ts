@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { barNameShows, labelledTicks, STACK_BELOW_PX, timelineStacks } from './timelineGeometry';
+import {
+  barNameShows,
+  datedTicks,
+  labelledTicks,
+  STACK_BELOW_PX,
+  timelineStacks,
+} from './timelineGeometry';
 
 describe('timelineStacks', () => {
   it('keeps the side label column until the chart is measured', () => {
@@ -76,5 +82,38 @@ describe('labelledTicks', () => {
 
   it('thins further when the text size is raised', () => {
     expect(labelledTicks(days(15), axis, 340, 1.5).length).toBeLessThan(5);
+  });
+});
+
+describe('datedTicks', () => {
+  const DAY = 86_400_000;
+  const ticks = Array.from({ length: 7 }, (_, i) => ({
+    atMs: (i + 1) * DAY,
+    label: 'Fri',
+    datedLabel: `Fri, Dec ${i + 21}`,
+  }));
+  const axis = { from: 0, to: 8 * DAY };
+
+  it('adds the date to each label when every one has room', () => {
+    expect(datedTicks(ticks, axis, 1000, 1).map((tick) => tick.label)).toEqual(
+      ticks.map((tick) => tick.datedLabel)
+    );
+  });
+
+  it('keeps the short labels when a dated one would reach the next', () => {
+    expect(datedTicks(ticks, axis, 360, 1).map((tick) => tick.label)).toEqual(
+      ticks.map((tick) => tick.label)
+    );
+  });
+
+  it('keeps the short labels when the last dated one would run off the plot', () => {
+    const late = [{ atMs: 7 * DAY, label: 'Fri', datedLabel: 'Fri, Dec 21' }];
+    expect(datedTicks(late, axis, 400, 1)[0]!.label).toBe('Fri');
+  });
+
+  it('keeps the short labels until the plot is measured, and drops the date at larger text', () => {
+    expect(datedTicks(ticks, axis, 0, 1)[0]!.label).toBe('Fri');
+    expect(datedTicks(ticks, axis, 640, 1)[0]!.label).toBe('Fri, Dec 21');
+    expect(datedTicks(ticks, axis, 640, 1.5)[0]!.label).toBe('Fri');
   });
 });

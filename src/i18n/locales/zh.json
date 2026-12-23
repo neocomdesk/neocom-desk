@@ -7914,8 +7914,6 @@
       "later_other": "另有 {{count}} 个较晚的：请查看表格视图。",
       "timeline": {
         "moreLanes_other": "另有 {{count}} 种类型",
-        "note": "柱条从开始到结束。菱形为固定时间。截至 {{date}}。",
-        "noteCrowded": "柱条从开始到结束。菱形为固定时间。截至 {{date}}，因此本周的计时会挤在左边缘：表格视图按顺序列出它们。",
         "summary_other": "未来 {{days}} 天内有 {{count}} 个计时，分属 {{lanes}} 种类型。"
       }
     },

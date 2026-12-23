@@ -70,6 +70,28 @@ it('leaves a moment that opens a bar on its row unlabelled, the bar’s name car
   expect(moments).toEqual(['', 'Chunk arrives']);
 });
 
+it('never stretches a short bar over the one that follows it on its row', () => {
+  const lane = model.lanes[0]!;
+  const queue: TimelineChartModel = {
+    ...model,
+    lanes: [
+      {
+        ...lane,
+        marks: [
+          { key: 'I', startMs: 10, atMs: 10.5, label: 'Ice Processing I', row: 0 },
+          { key: 'II', startMs: 10.5, atMs: 60, label: 'Ice Processing II', row: 0 },
+          { key: 'last', startMs: 60, atMs: 60.5, label: 'Ice Processing III', row: 0 },
+        ],
+      },
+    ],
+  };
+  const { container } = render(<Timeline model={queue} />);
+  const widths = [...container.querySelectorAll<HTMLElement>('[data-mark="bar"]')].map(
+    (bar) => bar.style.width
+  );
+  expect(widths).toEqual(['0.5%', '49.5%', '2%']);
+});
+
 describe('Timeline tooltip', () => {
   const NOW = Date.UTC(2026, 11, 3, 14, 5);
   const HOUR = 3_600_000;

@@ -127,13 +127,20 @@ export function axisPercent(ms: number, axis: Pick<GanttAxis, 'from' | 'to'>): n
   return clampPct(((ms - axis.from) / (axis.to - axis.from || 1)) * 100);
 }
 
-export function ganttBar(startMs: number, endMs: number, axis: GanttAxis): GanttBar {
+export function ganttBar(
+  startMs: number,
+  endMs: number,
+  axis: GanttAxis,
+  nextStartMs = Infinity
+): GanttBar {
   const pct = (ms: number) => axisPercent(ms, axis);
-  const left = pct(startMs);
-  const width = Math.max(MIN_GANTT_BAR_PERCENT, pct(endMs) - left);
+  const start = pct(startMs);
+  const room = nextStartMs === Infinity ? Infinity : Math.max(0, pct(nextStartMs) - start);
+  const least = Math.min(MIN_GANTT_BAR_PERCENT, room);
+  const left = Math.min(start, 100 - least);
   return {
-    left: Math.min(left, 100 - MIN_GANTT_BAR_PERCENT),
-    width: Math.min(width, 100 - Math.min(left, 100 - MIN_GANTT_BAR_PERCENT)),
+    left,
+    width: Math.min(Math.max(least, pct(endMs) - start), 100 - left),
     clippedStart: startMs < axis.from,
     clippedEnd: endMs > axis.to,
   };

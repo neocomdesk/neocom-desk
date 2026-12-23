@@ -7,13 +7,14 @@ import {
 } from '@/engine/timeline';
 import { dayStart, nextDay, type DayZone } from '@/engine/localDay';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
-import { formatDateOnly, formatMonthDay, formatWeekday } from '@/lib/timestamp';
+import { formatDateOnly, formatMonthDay, formatWeekday, formatWeekdayDate } from '@/lib/timestamp';
 import type { Translate } from '@/lib/translate';
 import type {
   AgendaChartModel,
   AgendaRow,
   ChartTone,
   TimelineChartModel,
+  TimelineLaneModel,
   TimelineTrackModel,
 } from '../charts/types';
 
@@ -33,11 +34,16 @@ export type TimelineFrame = Pick<
 export const BANDS_MAX_DAYS = 14;
 const TICK_STEPS = [1, 2, 7, 14, 28];
 
+const namesWeekday = (dayMs: number, { now, zone }: FrameClock): boolean => {
+  const today = dayStart(now, zone);
+  return dayMs !== today && dayMs !== nextDay(today, zone) && dayMs - today < 7 * DAY_MS;
+};
+
 export function dayLabel(dayMs: number, { t, now, zone }: FrameClock): string {
   const today = dayStart(now, zone);
   if (dayMs === today) return t(`${T}.today`);
   if (dayMs === nextDay(today, zone)) return t(`${T}.tomorrow`);
-  return dayMs - today < 7 * DAY_MS
+  return namesWeekday(dayMs, { t, now, zone })
     ? formatWeekday(new Date(dayMs), zone)
     : formatDateOnly(new Date(dayMs), zone);
 }
@@ -119,7 +125,17 @@ export function timelineFrame(
   const step = TICK_STEPS.find((s) => s >= need) ?? need;
   const ticks = days
     .filter((_, i) => i % step === 0)
-    .map((day) => ({ key: String(day), atMs: day, label: tickLabel(day, clock) }));
+    .map((day) => {
+      const datedLabel = namesWeekday(day, clock)
+        ? formatWeekdayDate(new Date(day), zone)
+        : undefined;
+      return {
+        key: String(day),
+        atMs: day,
+        label: tickLabel(day, clock),
+        ...(datedLabel && { datedLabel }),
+      };
+    });
   const long = window.toMs - window.fromMs > BANDS_MAX_DAYS * DAY_MS;
   return {
     axis: { from: window.fromMs, to: window.toMs, now },
@@ -140,11 +156,43 @@ export const windowDays = (window: TimeWindow, now: number) =>
 export const marksAhead = (marks: readonly PlacedSpan[], now: number, window: TimeWindow) =>
   marks.filter((mark) => mark.atMs >= now && mark.atMs <= window.toMs).length;
 
+export const lanesAhead = (
+  lanes: readonly Pick<TimelineLaneModel, 'marks' | 'tracks'>[],
+  now: number,
+  window: TimeWindow
+) =>
+  lanes
+    .flatMap((lane) => [lane, ...(lane.tracks ?? [])])
+    .reduce((sum, track) => sum + marksAhead(track.marks, now, window), 0);
+
 export interface EntityTrack {
   key: string;
   spans: readonly (TimelineSpan & { color?: ChartTone })[];
   detail?: string;
   color?: ChartTone;
+}
+
+export function packTrack(
+  t: Translate,
+  track: EntityTrack,
+  window: TimeWindow,
+  { maxRows, color }: { maxRows: number; color: ChartTone }
+): TimelineTrackModel {
+  const packed = packLane(track.spans, window, maxRows);
+  const colors = new Map(
+    track.spans.flatMap((span) => (span.color ? [[span.key, span.color]] : []))
+  );
+  return {
+    key: track.key,
+    color: track.color ?? color,
+    rows: packed.rows,
+    marks: packed.marks.map((mark) => {
+      const own = colors.get(mark.key);
+      return own ? { ...mark, color: own } : mark;
+    }),
+    ...(track.detail === undefined ? {} : { detail: track.detail }),
+    ...laneMore(t, packed.hidden),
+  };
 }
 
 export interface EntityLane extends EntityTrack {
@@ -190,31 +238,13 @@ export function entityLanes(
 ): TimelineChartModel {
   const { t, now } = clock;
   const { shown, dropped } = capLanes(spec.lanes, spec.maxLanes);
-  const trackOf = (track: EntityTrack): TimelineTrackModel => {
-    const packed = packLane(track.spans, window, spec.maxRows);
-    const colors = new Map(
-      track.spans.flatMap((span) => (span.color ? [[span.key, span.color]] : []))
-    );
-    return {
-      key: track.key,
-      color: track.color ?? spec.color,
-      rows: packed.rows,
-      marks: packed.marks.map((mark) => {
-        const color = colors.get(mark.key);
-        return color ? { ...mark, color } : mark;
-      }),
-      ...(track.detail === undefined ? {} : { detail: track.detail }),
-      ...laneMore(t, packed.hidden),
-    };
-  };
+  const trackOf = (track: EntityTrack) => packTrack(t, track, window, spec);
   const lanes = shown.map((lane) => ({
     ...trackOf(lane),
     label: lane.label,
     ...(lane.tracks?.length ? { tracks: lane.tracks.map(trackOf) } : {}),
   }));
-  const ahead = lanes
-    .flatMap((lane) => [lane, ...(lane.tracks ?? [])])
-    .reduce((sum, track) => sum + marksAhead(track.marks, now, window), 0);
+  const ahead = lanesAhead(lanes, now, window);
   return {
     kind: 'timeline',
     ...timelineFrame(clock, window, spec.maxTicks),
