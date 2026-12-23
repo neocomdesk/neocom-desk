@@ -808,6 +808,24 @@ describe('resolveFittingView', () => {
   });
 });
 
+describe('FittingRing drone bandwidth', () => {
+  it('leaves drone bandwidth to the Drones box: no gauge ticks and no readout', () => {
+    const withDrones = {
+      ...statsWith(10),
+      droneBandwidthUsed: 30,
+      droneBandwidthTotal: 25,
+    } as FittingStats;
+    const { container } = render(
+      <FittingRing
+        fitting={{ ...fitting, drones: [{ typeId: 2454, quantity: 5, state: 'active' }] }}
+        stats={withDrones}
+      />
+    );
+    expect(container.querySelector('[data-gauge="droneBandwidth"]')).toBeNull();
+    expect(screen.queryByText(/drone bandwidth/i)).toBeNull();
+  });
+});
+
 describe('FittingRing rack radial menu and slot look', () => {
   const ringStats = {
     ...statsWith(25),

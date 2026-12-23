@@ -544,7 +544,6 @@
       "readoutCpu": "{{used}} / {{total}} тф",
       "readoutPowergrid": "{{used}} / {{total}} МВт",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Мбит/с",
       "gauge": "{{label}}: {{value}} ({{percent}}%)",
       "gaugeOver": "{{label}}: {{value}} ({{percent}}%), превышение на {{amount}}",
       "gaugeLoading": "{{label}}: расчёт…",

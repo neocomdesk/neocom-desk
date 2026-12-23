@@ -534,7 +534,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}} : {{value}} ({{percent}} %)",
       "gaugeOver": "{{label}} : {{value}} ({{percent}} %), dépassement de {{amount}}",
       "gaugeLoading": "{{label}} : calcul en cours…",
