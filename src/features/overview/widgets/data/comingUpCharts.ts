@@ -1,17 +1,20 @@
 import type { CharacterBoardItem, CharacterBoardItemKind } from '@/engine/character/board';
 import { spanInWindow, type TimelineSpan, type TimeWindow } from '@/engine/timeline';
-import { dayStart } from '@/engine/localDay';
 import { DAY_MS } from '@/lib/age';
-import { formatMonthDay } from '@/lib/timestamp';
 import { KIND_LABEL } from '@/features/character/calendarKindLabels';
 import { comingUpEventSeverity } from '../../data/boardSeverity';
 import type { ChartModel } from '../charts/types';
 import type { WidgetSize } from '../kinds';
 import { joinNotes } from './builderKit';
-import { clockRing, kindLanes } from './clockCharts';
+import { clockRing, kindLanes, type KindLane } from './clockCharts';
 import { agendaByDay, F_SPEC, L_SPEC, type FrameClock, type LaneSpec } from './timelineFrame';
 
 const C = 'widgetCharts.comingUp';
+const CHARACTER_ROWS = { L: 5, F: 10 };
+
+interface BoardSpan extends TimelineSpan {
+  item: CharacterBoardItem;
+}
 
 interface ChartInput extends FrameClock {
   items: readonly CharacterBoardItem[];
@@ -32,7 +35,8 @@ const laterNote = (t: ChartInput['t'], later: number) =>
 const labelOf = (item: CharacterBoardItem) =>
   item.characterName ? `${item.subject} · ${item.characterName}` : item.subject;
 
-const spanOf = (item: CharacterBoardItem): TimelineSpan => ({
+const spanOf = (item: CharacterBoardItem): BoardSpan => ({
+  item,
   key: item.id,
   label: labelOf(item),
   ...(item.range
@@ -80,9 +84,9 @@ function agenda(input: ChartInput): ChartModel {
 export function timelineSpans(
   items: readonly CharacterBoardItem[],
   fromMs: number
-): Map<CharacterBoardItemKind, TimelineSpan[]> {
+): Map<CharacterBoardItemKind, BoardSpan[]> {
   const ranged = new Set(items.filter((item) => item.range).map((item) => item.sourceId));
-  const groups = new Map<CharacterBoardItemKind, { soonest: number; spans: TimelineSpan[] }>();
+  const groups = new Map<CharacterBoardItemKind, { soonest: number; spans: BoardSpan[] }>();
   for (const item of items) {
     if (item.muted && item.detailId !== undefined && ranged.has(item.detailId)) continue;
     const span = spanOf(item);
@@ -99,25 +103,46 @@ export function timelineSpans(
   );
 }
 
-function timeline(input: ChartInput, spec: LaneSpec, crowdedMs: number): ChartModel {
-  const { t, now, zone } = input;
+function skillLane(
+  t: ChartInput['t'],
+  spans: readonly BoardSpan[],
+  maxCharacters: number
+): KindLane<CharacterBoardItemKind> {
+  const key = 'skillTraining';
+  const byCharacter = new Map<number | undefined, BoardSpan[]>();
+  for (const span of spans) {
+    const own = byCharacter.get(span.item.characterId) ?? [];
+    own.push(span);
+    byCharacter.set(span.item.characterId, own);
+  }
+  if (byCharacter.size < 2) return { key, spans };
+  const rows = [...byCharacter].map(([characterId, own]) => ({
+    key: `${key}:${characterId}`,
+    detail: own[0]!.item.characterName,
+    spans: own.map((span) => ({ ...span, label: span.item.subject })),
+  }));
+  const left = rows.length - maxCharacters;
+  const more = {
+    key: `${key}:more`,
+    detail: t('widgetCharts.training.lanes.moreCharacters', { count: left }),
+    spans: [],
+  };
+  return { key, spans: [], tracks: [...rows.slice(0, maxCharacters), ...(left > 0 ? [more] : [])] };
+}
+
+function timeline(input: ChartInput, spec: LaneSpec, maxCharacters: number): ChartModel {
+  const { t, now } = input;
   const groups = timelineSpans(input.timelineItems ?? input.items, now - spec.leadMs);
   const reach = reachOf(input);
-  const spanInReach = (span: TimelineSpan) => spanInWindow(span, reach);
-  const later = [...groups.values()].flat().filter((span) => !spanInReach(span)).length;
   const window = input.days === undefined ? spec : { ...spec, capMs: input.days * DAY_MS };
   const chart = kindLanes(input, window, {
-    lanes: [...groups].map(([key, spans]) => ({ key, spans: spans.filter(spanInReach) })),
+    lanes: [...groups].map(([key, all]) => {
+      const spans = all.filter((span) => spanInWindow(span, reach));
+      return key === 'skillTraining' ? skillLane(t, spans, maxCharacters) : { key, spans };
+    }),
     label: (kind) => t(KIND_LABEL[kind]),
     color: (kind) => kind,
     moreLanes: (count) => t(`${C}.timeline.moreLanes`, { count }),
-    note: (window) =>
-      joinNotes(
-        t(`${C}.timeline.${window.toMs - now > crowdedMs ? 'noteCrowded' : 'note'}`, {
-          date: formatMonthDay(new Date(dayStart(window.toMs - 1, zone)), zone),
-        }),
-        laterNote(t, later)
-      ),
     summary: ({ ahead, days, lanes }) => t(`${C}.timeline.summary`, { count: ahead, days, lanes }),
   });
   return chart ?? agenda(input);
@@ -127,7 +152,7 @@ export function comingUpCharts(input: ChartInput): Partial<Record<WidgetSize, Ch
   return {
     S: ring(input),
     M: agenda(input),
-    L: timeline(input, L_SPEC, 60 * DAY_MS),
-    F: timeline(input, F_SPEC, 120 * DAY_MS),
+    L: timeline(input, L_SPEC, CHARACTER_ROWS.L),
+    F: timeline(input, F_SPEC, CHARACTER_ROWS.F),
   };
 }

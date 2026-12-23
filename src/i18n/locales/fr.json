@@ -8828,8 +8828,6 @@
         "moreLanes_one": "+{{count}} autre type",
         "moreLanes_many": "+{{count}} autres types",
         "moreLanes_other": "+{{count}} autres types",
-        "note": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}.",
-        "noteCrowded": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}, donc les minuteurs de cette semaine s’entassent sur le bord gauche : la vue Tableau les liste dans l’ordre.",
         "summary_one": "{{count}} minuteur dans les {{days}} prochains jours, réparti en {{lanes}} types.",
         "summary_many": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types.",
         "summary_other": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types."

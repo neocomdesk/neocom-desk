@@ -8371,8 +8371,6 @@
       "timeline": {
         "moreLanes_one": "+{{count}} weitere Art",
         "moreLanes_other": "+{{count}} weitere Arten",
-        "note": "Ein Balken reicht vom Start bis zum Ende. Eine Raute ist ein fester Zeitpunkt. Bis {{date}}.",
-        "noteCrowded": "Ein Balken reicht vom Start bis zum Ende. Eine Raute ist ein fester Zeitpunkt. Bis {{date}}, daher drängen sich die Timer dieser Woche am linken Rand: die Tabellenansicht listet sie der Reihe nach auf.",
         "summary_one": "{{count}} Timer in den nächsten {{days}} Tagen, in {{lanes}} Arten.",
         "summary_other": "{{count}} Timer in den nächsten {{days}} Tagen, in {{lanes}} Arten."
       }
