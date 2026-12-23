@@ -99,7 +99,7 @@ export function supplyLineSeed(overrides: Partial<SupplyLine> = {}): SupplyLine 
     hostKey: '1:101',
     characterId: 1,
     hostPlanetId: 101,
-    sourcePlanetId: 105,
+    sourcePlanetIds: [105],
     typeId: 2390,
     name: 'Electrolytes',
     units: 960,

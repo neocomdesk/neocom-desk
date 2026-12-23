@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button, EmptyState, Panel, SegmentedControl, Spinner } from '@/components/ui';
@@ -8,7 +8,6 @@ import { useUrlParam } from '@/lib/useUrlState';
 import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { colonyCountUnknown } from './colonyFillModel';
 import { EsiDidntAnswer } from './EsiDidntAnswer';
-import { commodityName } from './goalPlannerFormat';
 import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
 import { plannableGoals } from './goalsParam';
 import { PLAN_CUSTOMS_HASH, piPlanProductHref } from './piPlanLink';
@@ -16,7 +15,9 @@ import { BestToBuild } from './plan/BestToBuild';
 import { ImprovePlan } from './plan/ImprovePlan';
 import { MakeProduct, type GoalEdits } from './plan/MakeProduct';
 import { PlanOverlays } from './plan/PlanOverlays';
+import { planNames } from './plan/planNames';
 import type { PlanOverlay, PlanPage } from './plan/planPage';
+import { useDisabledEdits } from './plan/useDisabledEdits';
 import {
   openingQuestion,
   pickedQuestion,
@@ -31,10 +32,12 @@ import { usePiAdviceInputs, type PiAdviceInputsState } from './usePiAdviceInputs
 import { usePiSnapshot } from './usePiSnapshot';
 import { usePlanAdvice } from './usePlanAdvice';
 
+type PriceLineSlot = (openCustoms: () => void) => ReactNode;
+
 interface Props extends GoalEdits {
   characterId: number;
   seedingGoal: boolean;
-  priceLine?: ReactNode;
+  priceLine?: PriceLineSlot;
 }
 
 function Loading() {
@@ -117,7 +120,7 @@ function PlanBody({
   question: PlanQuestion;
   inputs: PiAdviceInputsState;
   onPick: (question: PlanQuestion) => void;
-  priceLine: ReactNode;
+  priceLine: PriceLineSlot | undefined;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -144,15 +147,10 @@ function PlanBody({
     if (known.length !== goals.length) onGoalsChange(known);
   }, [known, goals, onGoalsChange]);
 
-  const picked = useRef<number[] | null>(null);
-  const changeDisabled = (ids: number[]) => {
-    picked.current = ids;
-    onDisabledChange(ids);
-  };
+  const disabledEdits = useDisabledEdits(onDisabledChange);
   const close = () => {
     setOverlay(null);
-    if (picked.current) onDisabledChange(picked.current);
-    picked.current = null;
+    disabledEdits.keepOnClose();
   };
 
   const page = useMemo(
@@ -162,18 +160,14 @@ function PlanBody({
       hub,
       buybackPct,
       priced,
-      names: {
-        type: (typeId) => commodityName(typeId, pi),
-        planet: (id) => snapshot.planetNames.get(id) ?? t('pi.planetLabel', { id }),
-        system: (id) => snapshot.systemNames.get(id) ?? t('piShared.systemLabel', { id }),
-      },
+      names: planNames(snapshot, t),
       show: setOverlay,
       planProduct: (typeId) => {
         navigate(piPlanProductHref(typeId, search), { replace: overlay !== null });
         setOverlay(null);
       },
     }),
-    [characterId, snapshot, hub, buybackPct, priced, pi, t, navigate, search, overlay]
+    [characterId, snapshot, hub, buybackPct, priced, t, navigate, search, overlay]
   );
   const advice = state.status === 'ready' || state.status === 'prices-failed' ? state.advice : null;
   const input = inputs.status === 'loading' ? null : inputs.input;
@@ -207,14 +201,14 @@ function PlanBody({
       ) : (
         <BestToBuild advice={advice} page={page} />
       )}
-      {!blocked && priced && priceLine}
+      {!blocked && priced && priceLine?.(() => setOverlay({ kind: 'customs' }))}
       <PlanOverlays
         overlay={overlay}
         onClose={close}
         advice={advice}
         input={input}
         page={page}
-        edits={{ goals: known, onGoalsChange, disabled, onDisabledChange: changeDisabled }}
+        edits={{ goals: known, onGoalsChange, disabled, onDisabledChange: disabledEdits.change }}
       />
     </>
   );

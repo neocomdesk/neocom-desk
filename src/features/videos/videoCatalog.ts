@@ -22,7 +22,6 @@ export const TOUR_VIDEOS = {
   skills: { youtubeId: '2QDZBIaLncE', duration: '5:14' },
   alerts: { youtubeId: 'ZxhoqlwiyLs', duration: '3:34' },
   moons: { youtubeId: '59vxvHWUxG4', duration: '4:40' },
-  pi: { youtubeId: 'J4azr0rVOyk', duration: '6:17' },
   lpLoot: { youtubeId: 'MQYA4Ot8wZQ', duration: '4:52' },
   moving: { youtubeId: '3UaW14qVx1k', duration: '5:20' },
   communities: { youtubeId: '-TUwYkRWovc', duration: '5:11' },
@@ -98,14 +97,13 @@ export function videoTitleKey(id: LibraryVideoId): string {
 export const VIDEO_GROUPS = [
   { id: 'start', videos: ['promo', 'evening'] },
   { id: 'trade', videos: ['lpLoot', 'traderRun'] },
-  { id: 'build', videos: ['industry', 'pi', 'moons'] },
+  { id: 'build', videos: ['industry', 'moons'] },
   { id: 'fly', videos: ['undock', 'skills', 'moving', 'secondAgent'] },
   { id: 'corp', videos: ['corp'] },
   { id: 'social', videos: ['alerts', 'communities'] },
 ] as const satisfies readonly { id: string; videos: readonly LibraryVideoId[] }[];
 
-export type PageVideoChapter =
-  'skills' | 'industry' | 'pi' | 'communities' | 'notifications' | TipVideoId;
+export type PageVideoChapter = 'skills' | 'industry' | 'communities' | 'notifications' | TipVideoId;
 
 export function chapterTitleKey(chapter: PageVideoChapter): string {
   return chapter in TIP_VIDEOS
@@ -136,7 +134,6 @@ export const PAGE_VIDEOS: readonly PageVideos[] = [
   { paths: ['/ships/tree/*'], videos: [tip('shipTree')] },
   { paths: ['/skills/plans/*'], videos: [{ chapter: 'skills', video: 'skills', start: 0 }] },
   { paths: ['/industry/*'], videos: [{ chapter: 'industry', video: 'industry', start: 0 }] },
-  { paths: ['/planetary-industry/*'], videos: [{ chapter: 'pi', video: 'pi', start: 0 }] },
   {
     paths: ['/communities/*'],
     videos: [{ chapter: 'communities', video: 'communities', start: 0 }],

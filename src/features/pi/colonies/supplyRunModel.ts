@@ -25,7 +25,7 @@ export interface SupplyLine {
   hostKey: string;
   characterId: number;
   hostPlanetId: number;
-  sourcePlanetId: number | null;
+  sourcePlanetIds: number[];
   typeId: number;
   name: string;
   units: number;
@@ -127,20 +127,19 @@ export function inputDryAtMs(row: ColonyCheckRow, typeId: number): number | null
   return times.length > 0 ? Math.min(...times) : null;
 }
 
-function sourceOf(
+function sourcesOf(
   host: ColonyEntry,
   typeId: number,
   colonies: readonly ColonyEntry[],
   pi: PiData
-): number | null {
+): number[] {
   const others = colonies.filter(
     ({ row }) => row.characterId === host.row.characterId && row.key !== host.row.key
   );
-  if (others.some(({ detail }) => detail === null)) return null;
-  const makers = others.filter(({ detail }) =>
-    finalProducts(detail?.pins ?? [], pi).includes(typeId)
-  );
-  return makers.length === 1 ? makers[0].row.planetId : null;
+  if (others.some(({ detail }) => detail === null)) return [];
+  return others
+    .filter(({ detail }) => finalProducts(detail?.pins ?? [], pi).includes(typeId))
+    .map(({ row }) => row.planetId);
 }
 
 export function supplyRun(input: {
@@ -179,7 +178,7 @@ export function supplyRun(input: {
         hostKey: key,
         characterId: entry.row.characterId,
         hostPlanetId: entry.row.planetId,
-        sourcePlanetId: sourceOf(entry, line.typeId, colonies, pi),
+        sourcePlanetIds: sourcesOf(entry, line.typeId, colonies, pi),
         runsOutAtMs: inputDryAtMs(entry.row, line.typeId),
         included: !excluded.has(key),
       }))

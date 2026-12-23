@@ -272,7 +272,13 @@ export function MakeProduct({
                   title={needsTitle}
                   summary={t('piPlan.page.tables.items', { count: tables.needs.length })}
                 >
-                  <NeedsTable needs={tables.needs} title={needsTitle} basis={basis} page={page} />
+                  <NeedsTable
+                    typeId={typeId}
+                    needs={tables.needs}
+                    title={needsTitle}
+                    basis={basis}
+                    page={page}
+                  />
                 </Section>
               </div>
             );

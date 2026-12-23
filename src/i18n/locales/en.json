@@ -5485,10 +5485,6 @@
         "title": "EVE Online Moon Mining: From the Pop Alert to Paying the Corp Tax",
         "link": "Moon to tax"
       },
-      "pi": {
-        "title": "EVE Online Planetary Industry: Which Colonies Are About to Stop?",
-        "link": "PI check-in"
-      },
       "lpLoot": {
         "title": "400k LP and a Hold of Loot: What's It Really Worth?",
         "link": "Pricing loot and LP"
@@ -12006,7 +12002,7 @@
         "lowsec": "lowsec",
         "nullsec": "nullsec"
       },
-      "noOrigin": "We can't tell where you are: you have no colonies and no known location. Use the Map to see which planet types a system has.",
+      "noOrigin": "No colonies and no known location. Pick a system to search from.",
       "failed": "The system data didn't load. Try again in a moment.",
       "nullsecNote": "Nullsec: planets may have a Skyhook next to the customs office. You still export through the customs office.",
       "pinCommandCenter": "Command Center",
@@ -12108,8 +12104,6 @@
     "colonyCustomsAssumed": "{{percent}}% assumed until you set it",
     "customsAssumedNote": "Assumed {{percent}}% customs: {{names}}",
     "customsSetOnPlan": "Set the rate on Plan",
-    "customsSetInPlanner": "Set the rate in “Make a specific product”",
-    "flowPerDay": "Units/day",
     "flowTier": "Tier",
     "percentInvalid": "Enter 0 to 100.",
     "legItem": "Item",
@@ -12288,6 +12282,9 @@
         "title": "Add {{aType}} planet",
         "have": "You have {{types}}",
         "nearest": "Nearest to <place>{{system}}</place>",
+        "searchFrom": "Search from",
+        "yourPlanets_one": "{{count}} of your planets",
+        "yourPlanets_other": "{{count}} of your planets",
         "looking": "Looking nearby",
         "noneNear": "None within {{count}} jumps.",
         "unlocks_one": "{{count}} product it unlocks",
@@ -12314,6 +12311,7 @@
         "subEmpty": "Add a product and a daily amount",
         "setAmount": "Set how many you want",
         "amount": "{{made}} of {{goal}} a day",
+        "shortTip": "Your planets make {{made}} a day, {{short}} short of your goal.",
         "find": "Find a product",
         "second": "Add a second {{product}} factory on {{planet}}",
         "first_one": "Add {{count}} {{product}} factory on {{planet}}",
@@ -12356,8 +12354,8 @@
         "items_other": "{{count}} items",
         "route": "Route",
         "m3": "m³ a trip",
-        "perDay": "A day",
-        "factories": "Factories",
+        "perDay": "Needed a day",
+        "factories": "Factories needed",
         "from": "From",
         "basis": "Based on",
         "basisText": {
@@ -12685,10 +12683,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "Est. at <hub>{{hub}}</hub> prices, after {{percent}}% customs",
-      "rateAssumed": "Est. at <hub>{{hub}}</hub> prices, after {{percent}}% customs (assumed)",
-      "mixed": "Est. at <hub>{{hub}}</hub> prices, after customs",
-      "mixedAssumed": "Est. at <hub>{{hub}}</hub> prices, after customs (some rates assumed)",
+      "rate": "Est. at <hub>{{hub}}</hub> prices, after <customs>{{percent}}% customs</customs>",
+      "rateAssumed": "Est. at <hub>{{hub}}</hub> prices, after <customs>{{percent}}% customs</customs> (assumed)",
+      "mixed": "Est. at <hub>{{hub}}</hub> prices, after <customs>customs</customs>",
+      "mixedAssumed": "Est. at <hub>{{hub}}</hub> prices, after <customs>customs</customs> (some rates assumed)",
       "nearest_one": "Nearest to your colonies: {{hub}}, {{count}} jump",
       "nearest_other": "Nearest to your colonies: {{hub}}, {{count}} jumps"
     },
@@ -25086,10 +25084,6 @@
         "name": "Build, sell, see the profit",
         "summary": "Pick a build, make or buy each part, then follow every sale through to the real profit."
       },
-      "pi": {
-        "name": "Planetary industry",
-        "summary": "See which colonies stop next, fix them, and find the best thing to build on a free planet."
-      },
       "moons": {
         "name": "Moon mining",
         "summary": "From the moon pop alert to the scan, the fleet's haul, the sale and paying the corp tax."
@@ -25247,7 +25241,6 @@
       "chapters": {
         "skills": "Skill plans and the queue",
         "industry": "Build, sell and profit",
-        "pi": "Planetary Industry walkthrough",
         "communities": "Play with friends",
         "notifications": "Alerts and notifications"
       },

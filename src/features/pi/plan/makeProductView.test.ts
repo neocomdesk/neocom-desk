@@ -8,11 +8,14 @@ import { factoryOffers, plannedFactoryId } from '../plannedFactory';
 import { buildMakeProductView, type MakeProductInput } from './makeProductView';
 import {
   AQUEOUS,
+  BARREN,
+  BASE_METALS,
   COOLANT,
   ELECTROLYTES,
   GAS,
   HOST,
   NO_PRICES,
+  REACTIVE_METALS,
   ROBOTICS,
   NULLSEC_SYSTEM,
   SYSTEM,
@@ -256,6 +259,11 @@ describe('what is in the way', () => {
     expect(blocker.rawTypeIds).toHaveLength(2);
     expect(blocker.planetTypes).toEqual(['lava', 'plasma']);
     expect(rows[1].tables.basis).toBe('none');
+    const made = rows[1].tables.needs.filter((need) => need.planetIds.length > 0);
+    expect(made.map((need) => [need.typeId, need.planetIds])).toEqual([
+      [REACTIVE_METALS, [BARREN]],
+      [BASE_METALS, [BARREN]],
+    ]);
   });
 
   it('tells a goal the others crowd out from one that can’t be made', () => {

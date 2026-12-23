@@ -21,6 +21,7 @@ import {
   productChain,
   productRecipe,
   usedToMake,
+  chainTypeIds,
   wholeMap,
   whereMade,
   CHAIN_COLUMN_STEP,
@@ -574,26 +575,32 @@ describe('usedToMake and wholeMap', () => {
     expect(usedToMake(graph.tiers[4][0].typeId, graph, nameOf)).toEqual([]);
   });
 
-  it('gives five columns with the chain, dimming and made marks', () => {
-    const columns = wholeMap({ selected: COOLANT, ownership: own, nameOf, ...source() });
+  it('walks a chain down to its raws', () => {
+    expect(chainTypeIds(COOLANT, graph)).toEqual(
+      new Set([COOLANT, WATER, ELECTROLYTES, AQUEOUS, IONIC])
+    );
+    expect(chainTypeIds(AQUEOUS, graph)).toEqual(new Set([AQUEOUS]));
+  });
+
+  it('gives five columns with dimming and made marks', () => {
+    const columns = wholeMap({ ownership: own, nameOf, ...source() });
     expect(columns.map((c) => c.tier)).toEqual([0, 1, 2, 3, 4]);
     const cells = new Map(columns.flatMap((c) => c.rows).map((r) => [r.typeId, r]));
-    expect(cells.get(AQUEOUS)).toMatchObject({ inChain: true, selectable: false, dimmed: false });
-    expect(cells.get(WATER)).toMatchObject({ inChain: true, makerPlanetIds: [STORM] });
-    expect(cells.get(idOf('Reactive Metals'))!.inChain).toBe(false);
-    const bare = wholeMap({ selected: COOLANT, ownership: nothing, nameOf, ...source() });
+    expect(cells.get(AQUEOUS)).toMatchObject({ selectable: false, dimmed: false });
+    expect(cells.get(WATER)).toMatchObject({ makerPlanetIds: [STORM] });
+    const bare = wholeMap({ ownership: nothing, nameOf, ...source() });
     expect(bare.flatMap((c) => c.rows).some((r) => r.dimmed)).toBe(false);
   });
 
   it('stays in name order while a figure is still pricing', () => {
     const pending = { ...source(), chainOf: () => undefined };
-    const [, , , p3] = wholeMap({ ...pending, selected: COOLANT, ownership: own, nameOf });
+    const [, , , p3] = wholeMap({ ...pending, ownership: own, nameOf });
     const shown = p3.rows.map((row) => nameOf(row.typeId));
     expect(shown).toEqual([...shown].sort((a, b) => a.localeCompare(b)));
   });
 
   it('lists the raws in type id order', () => {
-    const [raw] = wholeMap({ ...source(), selected: COOLANT, ownership: own, nameOf });
+    const [raw] = wholeMap({ ...source(), ownership: own, nameOf });
     const ids = raw.rows.map((r) => r.typeId);
     expect(ids).toEqual([...ids].sort((x, y) => x - y));
   });

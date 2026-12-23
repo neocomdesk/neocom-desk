@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, MenuItem, RowMoreActions } from '@/components/ui';
+import { GlyphMark } from '@/components/ui/GlyphMark';
 import * as Icon from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { isPriceSpike } from '@/engine/market/priceVsMedian';
 import type { Goal, PlanetType } from '@/engine/pi/goalTypes';
 import { withArticle } from '../article';
 import { Facts } from '../page/parts';
-import { planetTypeName } from '../piText';
+import { planetTypeName, units } from '../piText';
 import type { GoalFix, GoalRowView } from './makeProductView';
 import type { PlanPage } from './planPage';
 import {
@@ -78,6 +79,24 @@ function newPlanetType(row: GoalRowView): PlanetType | null {
   return null;
 }
 
+function ShortMark({ row }: { row: GoalRowView }) {
+  const { t } = useTranslation();
+  if (row.goalPerDay <= 0) {
+    return <Icon.Warn className="size-4 shrink-0 text-warning" aria-hidden="true" />;
+  }
+  const made = Math.floor(row.madePerDay);
+  return (
+    <GlyphMark
+      icon={Icon.Warn}
+      className="text-warning"
+      label={t('piPlan.page.goal.shortTip', {
+        made: units(made),
+        short: units(row.goalPerDay - made),
+      })}
+    />
+  );
+}
+
 function GoalAnswer({
   row,
   page,
@@ -99,7 +118,7 @@ function GoalAnswer({
           {row.covered ? (
             <Icon.Done className="size-4 shrink-0 text-success" aria-hidden="true" />
           ) : (
-            <Icon.Warn className="size-4 shrink-0 text-warning" aria-hidden="true" />
+            <ShortMark row={row} />
           )}
           <span className="tabular-nums">{amountText(t, row)}</span>
           <ProgressBar
@@ -186,8 +205,8 @@ export function GoalRow({
         </MenuItem>
       }
     >
-      <div className="grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 first:border-t-0 lg:grid-cols-[17rem_1fr_1.4fr]">
-        <div className="flex items-center gap-2 self-start text-sm">
+      <div className="relative grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 first:border-t-0 lg:grid-cols-[17rem_1fr_1.4fr] lg:pr-13">
+        <div className="flex items-center gap-2 self-start text-sm max-lg:pr-10">
           <Art typeId={goal.typeId} />
           <span className="min-w-0 flex-1 font-semibold">{name}</span>
           <UnitsInput
@@ -196,9 +215,11 @@ export function GoalRow({
             onCommit={onChange}
           />
           <span className="text-xs text-text-dim">{t('piPlan.page.aDay')}</span>
-          <RowMoreActions />
         </div>
         {row && <GoalAnswer row={row} page={page} onToggleFix={onToggleFix} />}
+        <div className="absolute top-3 right-3">
+          <RowMoreActions />
+        </div>
       </div>
     </ProductMenu>
   );

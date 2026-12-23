@@ -10,6 +10,7 @@ import { cx } from '@/lib/cx';
 import { formatCount } from '@/lib/formatCount';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { PI_CADENCE_DAYS, type PiCadenceDays } from '../cadencePref';
+import { planetList } from '../piText';
 import { supplyLastsText, supplyPlannedText, TONE_CLASS, type ColonyNames } from './colonyPageText';
 import { FIGURE_CELL, ROW_GRID, TODO_CELL, WHEN_CELL } from './colonyRowLayout';
 import type { SupplyRun } from './supplyRunModel';
@@ -139,16 +140,16 @@ export function SupplyRunPanel({
               </span>
               <span className={ROW_GRID}>
                 <span className="order-1 text-sm font-semibold">
-                  {line.sourcePlanetId === null
+                  {line.sourcePlanetIds.length === 0
                     ? t('piColonies.page.supply.toHost', { host })
-                    : `${names.planet(line.sourcePlanetId)} → ${host}`}
+                    : `${planetList(names, line.sourcePlanetIds)} ${`→ ${host}`.replaceAll(' ', '\u00a0')}`}
                 </span>
                 <span className={cx(WHEN_CELL, TONE_CLASS.dim)}>
                   {lasts && [lasts.text, lasts.at].filter(Boolean).join(' · ')}
                 </span>
                 <span className={cx(TODO_CELL, 'text-sm')}>
                   {t(
-                    line.sourcePlanetId === null
+                    line.sourcePlanetIds.length === 0
                       ? 'piColonies.page.supply.bring'
                       : 'piColonies.page.supply.move',
                     move

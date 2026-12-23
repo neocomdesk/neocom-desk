@@ -13,6 +13,7 @@ import { piProductHref } from '../piPlanLink';
 import type { PlanAdvice } from '../planAdviceModel';
 import { FINDER_MAX_JUMPS, useFinderOrigin, usePlanetFinder } from '../usePlanetFinder';
 import { addPlanetView } from './bestToBuildView';
+import { FinderOriginPicker } from './FinderOriginPicker';
 import type { PlanPage } from './planPage';
 import { givesUpText, perDayText } from './planPageText';
 import { Art, Part } from './planParts';
@@ -156,7 +157,10 @@ export function AddPlanetPanel({
         />
       )}
       {origin.status === 'unknown' && (
-        <p className="text-xs text-text-dim">{t('piPlan.find.noOrigin')}</p>
+        <div className="space-y-2">
+          <p className="text-xs text-text-dim">{t('piPlan.find.noOrigin')}</p>
+          <FinderOriginPicker origin={origin} names={names} />
+        </div>
       )}
       {origin.systemId !== null && (
         <Part
@@ -175,8 +179,9 @@ export function AddPlanetPanel({
             />
           }
         >
+          <FinderOriginPicker origin={origin} names={names} />
           <Finder
-            key={type}
+            key={`${type}-${origin.systemId}`}
             type={type}
             originSystemId={origin.systemId}
             originSecurity={origin.security}

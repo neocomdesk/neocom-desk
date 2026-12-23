@@ -5485,10 +5485,6 @@
         "title": "Mond-Bergbau in EVE Online: Vom Pop-Alarm bis zur Zahlung der Corp-Steuer",
         "link": "Vom Mond zur Steuer"
       },
-      "pi": {
-        "title": "Planetare Industrie in EVE Online: Welche Kolonien stehen kurz vor dem Stillstand?",
-        "link": "PI-Check-in"
-      },
       "lpLoot": {
         "title": "400k LP und ein Frachtraum voller Beute: Was ist das wirklich wert?",
         "link": "Beute und LP bepreisen"
@@ -12005,7 +12001,7 @@
         "lowsec": "Lowsec",
         "nullsec": "Nullsec"
       },
-      "noOrigin": "Wir wissen nicht, wo Sie sind: Sie haben keine Kolonien und keinen bekannten Standort. Verwenden Sie die Karte, um zu sehen, welche Planetentypen ein System hat.",
+      "noOrigin": "Keine Kolonien und kein bekannter Standort. Wählen Sie ein System als Ausgangspunkt.",
       "failed": "Die Systemdaten wurden nicht geladen. Versuchen Sie es gleich noch einmal.",
       "nullsecNote": "Nullsec: Planeten können neben dem Zollamt einen Skyhook haben. Sie exportieren weiterhin über das Zollamt.",
       "pinCommandCenter": "Kommandozentrale",
@@ -12107,8 +12103,6 @@
     "colonyCustomsAssumed": "{{percent}} % angenommen, bis Sie ihn festlegen",
     "customsAssumedNote": "Angenommen {{percent}} % Zoll: {{names}}",
     "customsSetOnPlan": "Satz im Plan festlegen",
-    "customsSetInPlanner": "Satz in „Ein bestimmtes Produkt herstellen“ festlegen",
-    "flowPerDay": "Einheiten/Tag",
     "flowTier": "Stufe",
     "percentInvalid": "Geben Sie 0 bis 100 ein.",
     "legItem": "Gegenstand",
@@ -12287,6 +12281,9 @@
         "title": "Planet hinzufügen: {{aType}}",
         "have": "Sie haben {{types}}",
         "nearest": "Am nächsten zu <place>{{system}}</place>",
+        "searchFrom": "Suchen ab",
+        "yourPlanets_one": "{{count}} Ihrer Planeten",
+        "yourPlanets_other": "{{count}} Ihrer Planeten",
         "looking": "Suche in der Nähe",
         "noneNear": "Keine innerhalb von {{count}} Sprüngen.",
         "unlocks_one": "Schaltet {{count}} Produkt frei",
@@ -12313,6 +12310,7 @@
         "subEmpty": "Produkt und Tagesmenge hinzufügen",
         "setAmount": "Gewünschte Menge festlegen",
         "amount": "{{made}} von {{goal}} pro Tag",
+        "shortTip": "Ihre Planeten produzieren {{made}} pro Tag. Zum Ziel fehlen {{short}}.",
         "find": "Produkt suchen",
         "second": "Zweite Fabrik für {{product}} auf {{planet}} bauen",
         "first_one": "{{count}} Fabrik für {{product}} auf {{planet}} bauen",
@@ -12355,8 +12353,8 @@
         "items_other": "{{count}} Gegenstände",
         "route": "Route",
         "m3": "m³ pro Fahrt",
-        "perDay": "Pro Tag",
-        "factories": "Fabriken",
+        "perDay": "Bedarf pro Tag",
+        "factories": "Benötigte Fabriken",
         "from": "Von",
         "basis": "Grundlage",
         "basisText": {
@@ -12684,10 +12682,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach {{percent}} % Zoll",
-      "rateAssumed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach {{percent}} % Zoll (angenommen)",
-      "mixed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach Zoll",
-      "mixedAssumed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach Zoll (einige Sätze angenommen)",
+      "rate": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach <customs>{{percent}} % Zoll</customs>",
+      "rateAssumed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach <customs>{{percent}} % Zoll</customs> (angenommen)",
+      "mixed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach <customs>Zoll</customs>",
+      "mixedAssumed": "Geschätzt zu Preisen in <hub>{{hub}}</hub>, nach <customs>Zoll</customs> (einige Sätze angenommen)",
       "nearest_one": "Ihren Kolonien am nächsten: {{hub}}, {{count}} Sprung",
       "nearest_other": "Ihren Kolonien am nächsten: {{hub}}, {{count}} Sprünge"
     },
@@ -25085,10 +25083,6 @@
         "name": "Bauen, verkaufen, den Gewinn sehen",
         "summary": "Wählen Sie ein Bauprojekt, entscheiden Sie bei jedem Teil zwischen Bauen und Kaufen und verfolgen Sie jeden Verkauf bis zum echten Gewinn."
       },
-      "pi": {
-        "name": "Planetare Industrie",
-        "summary": "Sehen Sie, welche Kolonien als Nächstes stehen bleiben, beheben Sie das und finden Sie das Beste, was sich auf einem freien Planeten bauen lässt."
-      },
       "moons": {
         "name": "Mondabbau",
         "summary": "Vom Mond-Pop-Alarm über den Scan, die Ausbeute der Flotte und den Verkauf bis zur Zahlung der Corp-Steuer."
@@ -25246,7 +25240,6 @@
       "chapters": {
         "skills": "Skillpläne und die Warteschlange",
         "industry": "Bauen, verkaufen und Gewinn machen",
-        "pi": "Anleitung zur Planetaren Industrie",
         "communities": "Mit Freunden spielen",
         "notifications": "Warnungen und Benachrichtigungen"
       },

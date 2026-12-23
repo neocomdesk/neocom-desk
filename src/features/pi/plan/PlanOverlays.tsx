@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SlideOver } from '@/components/ui';
 import type { PlanetType } from '@/engine/pi/goalTypes';
@@ -11,7 +11,7 @@ import { planetTypeName } from '../piText';
 import { AddPlanetPanel } from './AddPlanetPanel';
 import { AddProductDialog } from './AddProductDialog';
 import { ChainPanel } from './ChainPanel';
-import { CustomsPanel } from './CustomsPanel';
+import { CustomsSlideOver } from './CustomsSlideOver';
 import { HowPanel } from './HowPanel';
 import type { GoalEdits } from './MakeProduct';
 import type { PlanOverlay, PlanPage } from './planPage';
@@ -33,7 +33,6 @@ export function PlanOverlays({
 }) {
   const { t } = useTranslation();
   const { names, snapshot } = page;
-  const firstRate = useRef<HTMLInputElement>(null);
   if (overlay === null) return null;
   if (overlay.kind === 'product') {
     return (
@@ -45,6 +44,17 @@ export function PlanOverlays({
           edits.onGoalsChange(seedGoal(edits.goals, typeId));
           onClose();
         }}
+      />
+    );
+  }
+  if (overlay.kind === 'customs') {
+    return (
+      <CustomsSlideOver
+        input={input}
+        disabled={edits.disabled}
+        onDisabledChange={edits.onDisabledChange}
+        page={page}
+        onClose={onClose}
       />
     );
   }
@@ -81,20 +91,6 @@ export function PlanOverlays({
           title: t('piPlan.find.howLabel', { item: names.type(overlay.recipe.typeId) }),
           body: <HowPanel recipe={overlay.recipe} advice={advice} page={page} />,
         };
-      case 'customs':
-        return {
-          key: 'customs',
-          title: t('piPlan.page.customs.title'),
-          body: (
-            <CustomsPanel
-              firstRateRef={firstRate}
-              input={input}
-              disabled={edits.disabled}
-              onDisabledChange={edits.onDisabledChange}
-              page={page}
-            />
-          ),
-        };
     }
   })();
   return (
@@ -104,7 +100,6 @@ export function PlanOverlays({
       title={panel.title}
       subtitle={panel.subtitle}
       contentKey={panel.key}
-      initialFocusRef={overlay.kind === 'customs' ? firstRate : undefined}
     >
       {panel.body}
     </SlideOver>

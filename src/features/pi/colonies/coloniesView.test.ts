@@ -391,7 +391,7 @@ describe('the Tanoo account', () => {
     expect(view.supply!.rows).toHaveLength(1);
     expect(view.supply!.rows[0]).toMatchObject({
       hostPlanetId: 1,
-      sourcePlanetId: 5,
+      sourcePlanetIds: [5],
       typeId: ELECTROLYTES,
     });
   });
@@ -605,9 +605,9 @@ describe('the planned extra factory', () => {
 });
 
 describe('the supply run', () => {
-  it('names no source when two planets make the input', () => {
+  it('names every planet that makes the input', () => {
     const view = viewOf([entryOf(TANOO_1), entryOf(TANOO_5), entryOf({ ...TANOO_5, id: 9 })]);
-    expect(view.supply!.rows[0].sourcePlanetId).toBeNull();
+    expect(view.supply!.rows[0].sourcePlanetIds).toEqual([5, 9]);
   });
 
   it('follows the days, leaves out an unticked colony, and blocks copying when one is unread', () => {

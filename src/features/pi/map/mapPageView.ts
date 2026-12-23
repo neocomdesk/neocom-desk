@@ -605,7 +605,6 @@ export function usedToMake(typeId: number, graph: MapGraph, nameOf: NameOf): num
 }
 
 export interface WholeMapCell extends MapListRow {
-  inChain: boolean;
   dimmed: boolean;
   selectable: boolean;
 }
@@ -615,17 +614,21 @@ export interface WholeMapColumn {
   rows: WholeMapCell[];
 }
 
-export function wholeMap(
-  input: MapFigureSource & { selected: number; ownership: MapOwnership; nameOf: NameOf }
-): WholeMapColumn[] {
-  const { graph, ownership, selected, nameOf } = input;
-  const usable = usableTypes(ownership.any ? 'mine' : 'any', graph, ownership);
+export function chainTypeIds(typeId: number, graph: MapFigureSource['graph']): Set<number> {
   const chain = new Set<number>();
-  const walk = (typeId: number) => {
-    chain.add(typeId);
-    graph.byId.get(typeId)?.inputs.forEach(walk);
+  const walk = (id: number) => {
+    chain.add(id);
+    graph.byId.get(id)?.inputs.forEach(walk);
   };
-  walk(selected);
+  walk(typeId);
+  return chain;
+}
+
+export function wholeMap(
+  input: MapFigureSource & { ownership: MapOwnership; nameOf: NameOf }
+): WholeMapColumn[] {
+  const { graph, ownership, nameOf } = input;
+  const usable = usableTypes(ownership.any ? 'mine' : 'any', graph, ownership);
   const rowsOf = (tier: MapTier) =>
     inOrder(
       graph.tiers[tier].map((product) => listRow(product.typeId, usable, ownership, input)),
@@ -636,7 +639,6 @@ export function wholeMap(
     tier,
     rows: (tier === 0 ? rawRows : rowsOf(tier)).map((row) => ({
       ...row,
-      inChain: chain.has(row.typeId),
       dimmed: !canMake(graph, row.typeId, usable),
       selectable: tier > 0,
     })),

@@ -5,6 +5,7 @@ import type { FlowEnd, Goal, GoalPlan, JumpsFn } from '@/engine/pi/goalTypes';
 import { legJumps, volumeOf } from '@/engine/pi/haulEffort';
 import { HOURS_PER_DAY } from '@/engine/pi/planAdvice';
 import type { PiTier } from '@/engine/pi/types';
+import { planetsMaking, type RunningSetup } from './runningSetup';
 
 export interface HaulLeg {
   from: FlowEnd;
@@ -195,10 +196,11 @@ export function planLedger(goal: Goal, plan: GoalPlan, perDay: number, pi: PiDat
   return ledger;
 }
 
-export function needsLedger(goal: Goal, pi: PiData): Ledger {
+export function needsLedger(goal: Goal, makes: RunningSetup['makes'], pi: PiData): Ledger {
   const ledger = new Ledger();
   for (const [typeId, perHour] of chainRates(goal, pi).made) {
     ledger.need(typeId, perHour * HOURS_PER_DAY);
+    for (const planetId of planetsMaking(typeId, makes)) ledger.need(typeId, 0, planetId);
   }
   return ledger;
 }

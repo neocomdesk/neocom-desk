@@ -37,3 +37,7 @@ export function runningSetup(
     ),
   };
 }
+
+export function planetsMaking(typeId: number, makes: RunningSetup['makes']): number[] {
+  return [...makes].flatMap(([planetId, products]) => (products.has(typeId) ? [planetId] : []));
+}

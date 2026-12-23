@@ -5252,10 +5252,6 @@
         "title": "EVE Online 달 채굴: 팝 알림부터 코퍼레이션 세금 납부까지",
         "link": "달에서 세금까지"
       },
-      "pi": {
-        "title": "EVE Online 행성 산업: 어떤 식민지가 곧 멈출까요?",
-        "link": "PI 점검"
-      },
       "lpLoot": {
         "title": "LP 40만과 전리품 한 창고: 실제 가치는 얼마일까요?",
         "link": "전리품과 LP 가격 계산"
@@ -11375,7 +11371,7 @@
         "lowsec": "로우섹",
         "nullsec": "널섹"
       },
-      "noOrigin": "내 위치를 알 수 없어요: 식민지도 없고 알려진 위치도 없어요. 지도에서 항성계에 어떤 행성 종류가 있는지 확인해 보세요.",
+      "noOrigin": "식민지도 알려진 위치도 없어요. 검색을 시작할 항성계를 고르세요.",
       "failed": "항성계 데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
       "nullsecNote": "널섹: 행성에 관세 사무소 옆 스카이훅이 있을 수 있어요. 수출은 여전히 관세 사무소를 통해 해요.",
       "pinCommandCenter": "커맨드 센터",
@@ -11473,8 +11469,6 @@
     "colonyCustomsAssumed": "설정 전까지 {{percent}}% 가정",
     "customsAssumedNote": "관세 {{percent}}% 가정: {{names}}",
     "customsSetOnPlan": "계획에서 세율 설정",
-    "customsSetInPlanner": "\"특정 제품 만들기\"에서 세율 설정",
-    "flowPerDay": "개/일",
     "flowTier": "단계",
     "percentInvalid": "0에서 100 사이로 입력해 주세요.",
     "legItem": "아이템",
@@ -11630,6 +11624,8 @@
         "title": "{{aType}} 행성 추가",
         "have": "보유: {{types}}",
         "nearest": "<place>{{system}}</place>에서 가장 가까운 곳",
+        "searchFrom": "검색 기준",
+        "yourPlanets_other": "내 행성 {{count}}개",
         "looking": "가까운 곳 찾는 중",
         "noneNear": "{{count}}점프 이내에 없어요.",
         "unlocks_other": "새로 만들 수 있는 제품 {{count}}개",
@@ -11655,6 +11651,7 @@
         "subEmpty": "제품과 하루 수량을 추가하세요",
         "setAmount": "원하는 수량을 정하세요",
         "amount": "하루 {{goal}}개 중 {{made}}개",
+        "shortTip": "행성에서 하루에 {{made}}개를 생산해요. 목표까지 {{short}}개가 부족해요.",
         "find": "제품 찾기",
         "second": "{{planet}}에 {{product}} 공장을 하나 더 추가",
         "first_other": "{{planet}}에 {{product}} 공장 {{count}}개 추가",
@@ -11694,8 +11691,8 @@
         "items_other": "{{count}}개 품목",
         "route": "경로",
         "m3": "1회 m³",
-        "perDay": "하루",
-        "factories": "공장 수",
+        "perDay": "하루 필요량",
+        "factories": "필요한 공장 수",
         "from": "출처",
         "basis": "기준",
         "basisText": {
@@ -11982,10 +11979,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 {{percent}}% 제외 후",
-      "rateAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 {{percent}}%(가정) 제외 후",
-      "mixed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 제외 후",
-      "mixedAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세(일부 가정) 제외 후",
+      "rate": "<hub>{{hub}}</hub> 가격 기준 추정, <customs>관세 {{percent}}%</customs> 제외 후",
+      "rateAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, <customs>관세 {{percent}}%</customs>(가정) 제외 후",
+      "mixed": "<hub>{{hub}}</hub> 가격 기준 추정, <customs>관세</customs> 제외 후",
+      "mixedAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, <customs>관세</customs>(일부 가정) 제외 후",
       "nearest_other": "내 식민지에서 가장 가까운 곳: {{hub}}, {{count}}점프"
     },
     "heads_other": "헤드 {{count}}개",
@@ -23891,10 +23888,6 @@
         "name": "제작하고, 팔고, 이익 확인",
         "summary": "제작할 것을 고르고 부품마다 만들지 살지 정한 뒤, 모든 판매를 따라가 실제 이익을 확인해요."
       },
-      "pi": {
-        "name": "행성 산업",
-        "summary": "다음에 멈출 식민지를 확인하고 고치고, 빈 행성에서 만들기 가장 좋은 것을 찾아요."
-      },
       "moons": {
         "name": "위성 채굴",
         "summary": "위성 팝 알림부터 스캔, 함대의 수확물, 판매, 코퍼레이션 세금 납부까지."
@@ -24052,7 +24045,6 @@
       "chapters": {
         "skills": "스킬 계획과 대기열",
         "industry": "제작, 판매, 이익",
-        "pi": "행성 산업 안내",
         "communities": "친구와 함께 플레이",
         "notifications": "알림"
       },

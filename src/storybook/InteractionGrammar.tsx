@@ -381,7 +381,7 @@ export function InteractionGrammar() {
         <Cue rule={k('rules.videoList')}>
           <VideoGroupList
             groups={helpVideoGroups(null, t)}
-            selected={TOUR_VIDEOS.pi.youtubeId}
+            selected={TOUR_VIDEOS.industry.youtubeId}
             onSelect={() => undefined}
           />
         </Cue>

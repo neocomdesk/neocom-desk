@@ -1,15 +1,21 @@
 import { securityBand } from '@/engine/securityStatus';
 import type { TradeHub } from '@/market/hubs';
 
-export function homeSystemId(colonySystemIds: readonly number[]): number | null {
+export interface ColonySystem {
+  systemId: number;
+  planets: number;
+}
+
+export function colonySystemsByPlanets(systemIds: readonly number[]): ColonySystem[] {
   const counts = new Map<number, number>();
-  for (const id of colonySystemIds) counts.set(id, (counts.get(id) ?? 0) + 1);
-  let best: number | null = null;
-  for (const [id, count] of counts) {
-    const bestCount = best === null ? 0 : (counts.get(best) ?? 0);
-    if (count > bestCount || (count === bestCount && best !== null && id < best)) best = id;
-  }
-  return best;
+  for (const id of systemIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts]
+    .map(([systemId, planets]) => ({ systemId, planets }))
+    .sort((a, b) => b.planets - a.planets || a.systemId - b.systemId);
+}
+
+export function homeSystemId(colonySystemIds: readonly number[]): number | null {
+  return colonySystemsByPlanets(colonySystemIds)[0]?.systemId ?? null;
 }
 
 export interface RouteFigures {

@@ -14,7 +14,7 @@ vi.mock('./videoCatalog', async (importOriginal) => {
     pageVideosFor: (path: string) =>
       path === '/two-videos'
         ? [
-            { chapter: 'pi', video: 'pi', start: 0 },
+            { chapter: 'industry', video: 'industry', start: 0 },
             { chapter: 'improveFit', video: 'improveFit', start: 0 },
           ]
         : actual.pageVideosFor(path),
@@ -36,12 +36,12 @@ function renderAt(path: string) {
 describe('PageVideoHost', () => {
   it('puts a play button after the title that starts the video at its beginning', async () => {
     const user = userEvent.setup();
-    renderAt('/planetary-industry/colonies');
+    renderAt('/industry');
     const header = within(screen.getByRole('banner'));
     await user.click(header.getByRole('button', { name: "Watch this page's video" }));
     expect(screen.getByRole('dialog').querySelector('iframe')).toHaveAttribute(
       'src',
-      videoEmbedUrl(TOUR_VIDEOS.pi.youtubeId)
+      videoEmbedUrl(TOUR_VIDEOS.industry.youtubeId)
     );
   });
 
@@ -61,12 +61,12 @@ describe('PageVideoHost', () => {
     await user.click(screen.getByRole('button', { name: "Watch this page's videos" }));
     const menu = within(screen.getByRole('menu'));
     expect(menu.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
-      'Planetary Industry walkthrough',
+      'Build, sell and profit',
       'Improve a fit on your budget',
     ]);
-    await user.click(menu.getByRole('menuitem', { name: 'Planetary Industry walkthrough' }));
+    await user.click(menu.getByRole('menuitem', { name: 'Build, sell and profit' }));
     expect(await screen.findByRole('dialog')).toContainElement(
-      document.querySelector(`iframe[src="${videoEmbedUrl(TOUR_VIDEOS.pi.youtubeId)}"]`)
+      document.querySelector(`iframe[src="${videoEmbedUrl(TOUR_VIDEOS.industry.youtubeId)}"]`)
     );
   });
 
