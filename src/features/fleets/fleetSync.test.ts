@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/db';
 import { headerOf, type FleetOpRecord, type RemoteFleetOp } from '@/engine/fleets/sync';
-import { opFixture } from '@/engine/fleets/testOps';
+import { opFixture, signUpFixture } from '@/engine/fleets/testOps';
 import { seedCharacter } from '@/test/seed';
 
 const callSignedIn = vi.fn();
@@ -12,7 +12,7 @@ vi.mock('@/sync/signedInCallable', () => ({
   callSignedIn: (...args: unknown[]) => callSignedIn(...args),
 }));
 
-import { noteFleetDelete, pushFleets } from './fleetSync';
+import { noteFleetDelete, pushFleets, reportInvite } from './fleetSync';
 
 const audience = { kind: 'corp' as const, id: '98000001', name: 'Corp' };
 
@@ -120,6 +120,26 @@ describe('publishing over a newer copy', () => {
       server: { headerStamp: 10 },
     });
     expect((await stored()).refusal).toBeUndefined();
+  });
+});
+
+describe('recording an invite', () => {
+  it('sends who was invited, never a fleet or token, and keeps the server’s time', async () => {
+    callSignedIn.mockResolvedValue({ invitedAt: 77 });
+    const signUps = [signUpFixture(2)];
+    const op = synced({ signUps });
+    await db.fleetOps.put({ ...op, server: { ...op.server!, signUps } });
+    await reportInvite('op-1', 1, 2);
+    expect(calls('recordFleetInviteCallable').map((call) => call[2])).toEqual([
+      { opId: 'op-1', characterId: 2 },
+    ]);
+    expect((await stored()).server?.signUps[0]?.invitedAt).toBe(77);
+  });
+
+  it('tells the server nothing about a Private op', async () => {
+    await db.fleetOps.put(opFixture({ signUps: [signUpFixture(2)] }));
+    await reportInvite('op-1', 1, 2);
+    expect(callSignedIn).not.toHaveBeenCalled();
   });
 });
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/db';
 import { EMPTY_ATTENDANCE, expiredOpIds } from '@/engine/fleets/attendance';
+import { withInvite } from '@/engine/fleets/invites';
 import { settledOp } from '@/engine/fleets/ops';
 import { outcomeChange } from '@/engine/fleets/tracking';
 import {
@@ -18,6 +19,7 @@ import {
   noteFleetDelete,
   pullFleets,
   pushFleets,
+  reportInvite,
 } from './fleetSync';
 
 const PAGE_PULL_MS = 30_000;
@@ -146,6 +148,15 @@ export function removeSignUp(id: string, characterId: number): Promise<void> {
 
 export function joinWaitlist(id: string, entry: FleetWaiter): Promise<void> {
   return changeOp(id, (op) => ({ waiting: [...without(op.waiting, entry.characterId), entry] }));
+}
+
+export async function recordInvite(
+  op: Pick<FleetOp, 'id' | 'bossId'>,
+  characterId: number,
+  now: number
+): Promise<void> {
+  await changeOp(op.id, (fresh) => withInvite(fresh, characterId, now));
+  void reportInvite(op.id, op.bossId, characterId);
 }
 
 export function leaveWaitlist(id: string, characterId: number): Promise<void> {

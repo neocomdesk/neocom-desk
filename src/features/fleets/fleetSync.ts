@@ -1,6 +1,7 @@
 import { isSyncConfigured } from '@/app/syncStatus';
 import { getValidAccessToken } from '@/auth/session';
 import { db } from '@/db';
+import { withInvite } from '@/engine/fleets/invites';
 import { opState } from '@/engine/fleets/ops';
 import {
   ackPush,
@@ -279,6 +280,21 @@ export async function fetchLinkOp(opId: string): Promise<void> {
     const held = await db.fleetOps.get(opId);
     await db.fleetOps.put(
       mergeRemote(held, view, mine, new Set(signer === undefined ? [] : [signer]))
+    );
+  });
+}
+
+export function reportInvite(opId: string, bossId: number, characterId: number): Promise<void> {
+  if (!fleetSyncEnabled()) return Promise.resolve();
+  return enqueue(async () => {
+    const held: FleetOpRecord | undefined = await db.fleetOps.get(opId);
+    if (!held?.server || held.audience.kind === 'private') return;
+    const { invitedAt } = await call<{ invitedAt: number }>(bossId, 'recordFleetInviteCallable', {
+      opId,
+      characterId,
+    });
+    await change(opId, ({ server }) =>
+      server ? { server: { ...server, ...withInvite(server, characterId, invitedAt) } } : {}
     );
   });
 }

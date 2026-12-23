@@ -1,0 +1,126 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { db } from '@/db';
+import { EMPTY_ATTENDANCE } from '@/engine/fleets/attendance';
+import { opFixture, signUpFixture } from '@/engine/fleets/testOps';
+import type { FleetOp } from '@/engine/fleets/types';
+import { ESI_REGISTRY } from '@/esi/registry';
+import { renderPageRoute } from '@/test/renderPage';
+import { seedCharacter, seedGrant } from '@/test/seed';
+import { FleetOpPage } from '@/routes/FleetOpPage';
+
+const send = vi.hoisted(() => vi.fn());
+vi.mock('../sendFleetInvite', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../sendFleetInvite')>()),
+  sendFleetInvite: send,
+}));
+
+const LIVE = Date.now() - 3_600_000;
+
+const show = async (patch: Partial<FleetOp> = {}, tab = 'signups') => {
+  await db.fleetOps.put(
+    opFixture({
+      name: 'Home defence',
+      startedAt: LIVE,
+      signUps: [signUpFixture(2)],
+      waiting: [signUpFixture(3)],
+      ...patch,
+    })
+  );
+  window.history.pushState({}, '', `/fleets/op-1?tab=${tab}`);
+  renderPageRoute('/fleets/:opId', <FleetOpPage />);
+  await screen.findByRole('heading', { name: 'Home defence' });
+};
+
+const row = async (list: string, pilot: string) =>
+  within(
+    (await within(await screen.findByRole('table', { name: list })).findByText(pilot)).closest(
+      'tr'
+    )!
+  );
+
+describe('fleet invites', () => {
+  beforeEach(async () => {
+    send.mockReset();
+    await db.fleetOps.clear();
+    await db.tokens.clear();
+    await seedCharacter(1, 'Creator');
+    await seedGrant(1, [
+      ESI_REGISTRY.getCharacterFleet.scope!,
+      ESI_REGISTRY.postFleetMember.scope!,
+    ]);
+  });
+
+  it.each([
+    ['Waitlist', 'Pilot 3', 3],
+    ['Sign-ups', 'Pilot 2', 2],
+  ])('invites from the %s and offers it again', async (list, pilot, characterId) => {
+    send.mockResolvedValue({ ok: true });
+    await show();
+    await userEvent.click((await row(list, pilot)).getByRole('button', { name: 'Invite' }));
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: 'op-1' }),
+      characterId
+    );
+    await waitFor(async () =>
+      expect((await row(list, pilot)).getByRole('button', { name: 'Invite again' })).toBeVisible()
+    );
+    expect((await row(list, pilot)).getByText('Invited')).toBeVisible();
+    expect((await row(list, pilot)).queryByRole('button', { name: 'Copy name' })).toBeNull();
+  });
+
+  it('offers the name to copy when EVE refuses', async () => {
+    send.mockResolvedValue({ ok: false, failure: { kind: 'refused', message: 'Not online' } });
+    await show();
+    await userEvent.click(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Invite' })
+    );
+    expect(await (await row('Waitlist', 'Pilot 3')).findByText('Invite failed')).toBeVisible();
+    expect(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Copy name' })
+    ).toBeVisible();
+    expect((await db.fleetOps.get('op-1'))!.waiting[0]!.invitedAt).toBeUndefined();
+  });
+
+  it('asks for the permission on the first press instead of sending', async () => {
+    await seedGrant(1, [ESI_REGISTRY.getCharacterFleet.scope!]);
+    await show();
+    await (await row('Waitlist', 'Pilot 3')).findByRole('button', { name: 'Copy name' });
+    await userEvent.click(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Invite' })
+    );
+    expect(await screen.findByRole('dialog', { name: 'Invite to fleet' })).toHaveTextContent(
+      /Fleet invites/
+    );
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('has no Invite for a pilot already in fleet', async () => {
+    const pilots = [
+      { characterId: 2, spans: [{ from: LIVE, to: LIVE + 1, shipTypeId: 1, systemId: 1 }] },
+    ];
+    await show({ attendance: { ...EMPTY_ATTENDANCE, lastReadAt: LIVE + 1, pilots } });
+    await row('Sign-ups', 'Pilot 2');
+    expect(screen.getAllByRole('button', { name: 'Invite' })).toHaveLength(1);
+  });
+
+  it.each([
+    ['a planned op', { startedAt: null }],
+    ['a creator who is not the boss', { bossId: 9 }],
+  ])('leaves Copy name for %s', async (_, patch) => {
+    await show(patch);
+    expect(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Copy name' })
+    ).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Invite' })).toBeNull();
+  });
+
+  it('tells an invited pilot to accept it in EVE', async () => {
+    await show(
+      { characterId: 9, bossId: 9, signUps: [signUpFixture(1, { invitedAt: Date.now() })] },
+      'overview'
+    );
+    expect(await screen.findByText('Accept it in EVE as Pilot 1.')).toBeVisible();
+  });
+});

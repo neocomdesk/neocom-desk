@@ -51,7 +51,7 @@ export type SharedEntry = FleetPilotShip & {
   readiness?: FleetSignUp['readiness'];
 };
 
-export type SharedShip = Omit<SharedEntry, 'characterId' | 'name' | 'at'>;
+export type SharedShip = Omit<SharedEntry, 'characterId' | 'name' | 'at' | 'invitedAt'>;
 
 export interface StoredFleetOp extends FleetOpHeader {
   reopenedAt?: number | null;
@@ -265,6 +265,11 @@ export function parseManageEntryInput(data: unknown) {
   };
 }
 
+export function parseInviteInput(data: unknown) {
+  const d = record(data);
+  return { opId: parseOpId(d.opId), characterId: positive(d.characterId, 'characterId') };
+}
+
 export function parseCloseInput(data: unknown) {
   const d = record(data);
   return {
@@ -389,6 +394,7 @@ export function entryForViewer<T extends SharedEntry>(
   }
   const shown = { ...entry, skills: null };
   delete shown.readiness;
+  delete shown.invitedAt;
   return shown;
 }
 

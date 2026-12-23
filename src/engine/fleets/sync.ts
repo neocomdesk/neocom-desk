@@ -84,6 +84,7 @@ const same = (a: unknown, b: unknown) =>
 const unchecked = <T extends FleetWaiter>(entry: T): T => {
   const rest: T & Pick<FleetSignUp, 'readiness'> = { ...entry };
   delete rest.readiness;
+  delete rest.invitedAt;
   return rest;
 };
 
@@ -231,6 +232,11 @@ export function ackPush(
   }
 }
 
+function withLatestInvite<T extends FleetWaiter>(row: T, local: T | undefined): T {
+  const invitedAt = local?.at === row.at ? local.invitedAt : undefined;
+  return invitedAt !== undefined && invitedAt > (row.invitedAt ?? 0) ? { ...row, invitedAt } : row;
+}
+
 function mergeEntries<T extends FleetWaiter>(
   local: readonly T[],
   base: readonly T[],
@@ -247,7 +253,7 @@ function mergeEntries<T extends FleetWaiter>(
   return [...ids].flatMap((id) => {
     const next = mineNow.get(id);
     const row = takes(id) && same(view(next), view(held.get(id))) ? theirs.get(id) : next;
-    return row ? [row] : [];
+    return row ? [withLatestInvite(row, next)] : [];
   });
 }
 

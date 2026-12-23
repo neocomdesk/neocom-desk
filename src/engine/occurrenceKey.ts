@@ -42,7 +42,7 @@ import { parseInstant } from './esiInstant';
 import { utcDay } from './localDay';
 import { DAY_MS } from '@/lib/age';
 import type { VettingSharedFire } from './vettingAlert';
-import type { FleetOpStartingFire } from './fleets/fleetAlert';
+import type { FleetInviteSentFire, FleetOpStartingFire } from './fleets/fleetAlert';
 import type { CorpTaxBookSyncStoppedFire } from './corpTaxBook/syncStoppedAlert';
 import { claimFiledKey, type ClaimFiledFire } from './claimFiledAlert';
 
@@ -86,6 +86,7 @@ export type OccurrenceFire =
   | CorpTaxBookSyncStoppedFire
   | ClaimFiledFire
   | FleetOpStartingFire
+  | FleetInviteSentFire
   | SharedMoonPopFire;
 
 function dayBucket(nowMs: number): number {
@@ -130,6 +131,8 @@ export function occurrenceKey(fire: OccurrenceFire, nowMs: number): string {
       return [characterId, fire.eventId, fire.calendarEventId].join(':');
     case 'fleetOpStarting':
       return [characterId, fire.eventId, fire.opId, fire.startsAt].join(':');
+    case 'fleetInviteSent':
+      return [characterId, fire.eventId, fire.opId, fire.invitedAt].join(':');
     case 'contractAccepted':
     case 'contractCompleted':
     case 'contractFailed':
@@ -227,6 +230,8 @@ export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
       return pastOrNow(fire.stoppedAt);
     case 'claimFiled':
       return pastOrNow(fire.filedAt);
+    case 'fleetInviteSent':
+      return pastOrNow(fire.invitedAt);
     case 'skillLevelComplete':
       return fire.finishMs ?? nowMs;
     case 'cloneJumpReady':

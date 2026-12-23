@@ -73,6 +73,7 @@ const EVENT_CHIP: Readonly<Record<string, TopicChip>> = {
   newCalendarEvent: 'calendar',
   calendarEventStarting: 'calendar',
   fleetOpStarting: 'calendar',
+  fleetInviteSent: 'calendar',
   structureFuelLow: 'structures',
   skyhookRaidable: 'structures',
   skillLevelComplete: 'skills',

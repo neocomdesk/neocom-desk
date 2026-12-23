@@ -18,6 +18,7 @@ import type {
   LossClaimFiledFire,
   SrpClaimFiledFire,
 } from '@/engine/claimFiledAlert';
+import type { FleetInviteSentFire } from '@/engine/fleets/fleetAlert';
 import { is, shapeGuard } from './snapshotShape';
 import type { ServerPushedEventId } from './serverEvents';
 
@@ -31,7 +32,8 @@ export type ServerEventFire =
   | SkyhookRaidableNearbyFire
   | VettingSharedFire
   | CorpTaxBookSyncStoppedFire
-  | ClaimFiledFire;
+  | ClaimFiledFire
+  | FleetInviteSentFire;
 
 const community = {
   characterId: is.number,
@@ -104,6 +106,14 @@ const GUARDS: Record<ServerPushedEventId, (raw: unknown) => boolean> = {
     stoppedAt: is.number,
   }),
   claimFiled: (raw) => srpClaimGuard(raw) || lossClaimGuard(raw),
+  fleetInviteSent: shapeGuard<FleetInviteSentFire>({
+    eventId: is.oneOf(['fleetInviteSent'] as const),
+    characterId: is.number,
+    opId: is.string,
+    opName: is.string,
+    list: is.oneOf(['signup', 'waitlist'] as const),
+    invitedAt: is.number,
+  }),
   newMail: shapeGuard<NewMailPushFire>({
     eventId: is.oneOf(['newMail'] as const),
     characterId: is.number,

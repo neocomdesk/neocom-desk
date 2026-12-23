@@ -58,6 +58,7 @@ describe('NOTIFICATION_EVENTS', () => {
       'vettingShared',
       'corpTaxBookSyncStopped',
       'claimFiled',
+      'fleetInviteSent',
     ]);
   });
 

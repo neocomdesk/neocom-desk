@@ -147,6 +147,7 @@ export const CALLABLE_ACTIONS = {
     'setFleetEntryCallable',
     'setFleetReadinessCallable',
     'manageFleetEntryCallable',
+    'recordFleetInviteCallable',
     'uploadFleetAttendanceCallable',
     'listFleetOpsCallable',
     'readLinkFleetOpCallable',

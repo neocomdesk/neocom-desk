@@ -13,6 +13,7 @@ Code: `src/routes/{Fleets,FleetOpPage,FleetStats,FleetPayouts,SharedFleetOp}.tsx
 | Ctrl+K                  | Live and upcoming ops, New op, Start tracking                                               | `commandPalette/fleetOpsProvider.ts`, `FleetCommandHost.tsx` |
 | Calendar                | Ops as their own kind; make or link one from an in-game event                               | `fleetBoardSources.ts`, `CalendarEventFleetOp.tsx`           |
 | Overview and Corp Board | Fleet ops, corp fleet ops and roles widgets                                                 | `overview/widgets/data/fleetModels.ts`                       |
+| Invite                  | The boss invites a waitlisted or signed-up pilot into the EVE fleet                         | `op/useFleetInvites.tsx`, `sendFleetInvite.ts`               |
 | Community               | Fleet ops tab                                                                               | `CommunityFleetOpsTab.tsx`                                   |
 | SRP                     | Pilot picks an op; officer sees an untracked flag                                           | `useSrpFleetOps.ts`, `engine/fleets/lossOp.ts`               |
 | Show Info               | Ops flown together, in Interactions                                                         | `interactions/fleetSource.ts`                                |
@@ -44,10 +45,16 @@ Pure rules: `functions/src/fleetReimbursement.ts`, re-exported and extended by `
 
 `esi-fleets.read_fleet.v1`, a default Permission. It only answers while the Character is fleet boss.
 
+`esi-fleets.write_fleet.v1` (Fleet invites), off by default and asked for on the first Invite.
+
+## Invites
+
+The boss of a live op presses Invite on a waitlist or sign-up row for a pilot who is not in fleet. `sendFleetInvite.ts` posts to ESI with the boss's own token, then `recordInvite` marks the pilot on this device and `reportInvite` tells the server (`recordFleetInviteCallable`, `functions/src/fleetInvite.ts`), which stamps `invitedAt` on the entry and pushes `fleetInviteSent` to the pilot, at most once per 2 minutes. The push ignores Quiet time (`ALWAYS_SENT_EVENTS`). A Private op sends EVE's invite only. When EVE refuses, the row shows Invite failed with EVE's reason and Copy name. The invited pilot's You panel says to accept it in EVE for 10 minutes.
+
 ## Server tracking
 
 The fleet boss can let the server read the fleet (ADR 0036): "Use server tracking" on the op page, Community, corp, alliance and link ops. The permission `esi-fleets.read_fleet.v1` is an optional scope of the Alerts Grant, so a Character with Alerts keeps them and gains it, and one without gets a grant holding only it (`alertsFleet` extra, not an Alerts row). `fleetTracking/{opId}` names the op and Character; the `trackFleetOps` job (every minute, `fleetTracking.ts`) reads `/characters/{id}/fleet` and `/fleets/{id}/members` and merges with `applyReading`, shared through `fleetModel.ts`. It stops after 12 hours, when the op ends, the grant goes, the boss changes, ESI says not boss, or the fleet is missing for three reads. A fleet-only grant is deleted then. Starting it turns this tab's own reading off for the op.
 
 ## Not built
 
-Fleet invites, setting contact standings, server push for fleet alerts, and payouts for corp, alliance or public-link ops.
+Setting contact standings, server push for the Fleet op starting alert, and payouts for corp, alliance or public-link ops.

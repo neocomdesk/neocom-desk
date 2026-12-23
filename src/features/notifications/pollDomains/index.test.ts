@@ -155,7 +155,12 @@ describe('POLL_DOMAINS', () => {
 
   it('leaves only server-pushed events without a domain', () => {
     const unpolled = NOTIFICATION_EVENT_IDS.filter((id) => !POLLED_EVENT_IDS.includes(id));
-    expect(unpolled).toEqual(['vettingShared', 'corpTaxBookSyncStopped', 'claimFiled']);
+    expect(unpolled).toEqual([
+      'vettingShared',
+      'corpTaxBookSyncStopped',
+      'claimFiled',
+      'fleetInviteSent',
+    ]);
     for (const id of unpolled) expect(isServerPushedEvent(id)).toBe(true);
   });
 

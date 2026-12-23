@@ -12,6 +12,7 @@ import type {
 import type { VettingSharedFire } from '@/engine/vettingAlert';
 import type { CorpTaxBookSyncStoppedFire } from '@/engine/corpTaxBook/syncStoppedAlert';
 import type { ClaimFiledFire } from '@/engine/claimFiledAlert';
+import type { FleetInviteSentFire } from '@/engine/fleets/fleetAlert';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import type { Translate } from '@/lib/translate';
 
@@ -74,6 +75,13 @@ export function claimFiledText(t: Translate, fire: ClaimFiledFire): Notification
         title: fired(t, 'claimFiled', 'srpTitle'),
         body: fired(t, 'claimFiled', 'srpBody', { name }),
       };
+}
+
+export function fleetInviteSentText(t: Translate, fire: FleetInviteSentFire): NotificationCopy {
+  return {
+    title: fired(t, 'fleetInviteSent', fire.list === 'waitlist' ? 'waitlistTitle' : 'signupTitle'),
+    body: fired(t, 'fleetInviteSent', 'body', { op: fire.opName }),
+  };
 }
 
 export function communityMemberJoinedText(

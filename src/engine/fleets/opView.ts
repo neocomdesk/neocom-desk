@@ -1,3 +1,4 @@
+import { invitedAtOf } from './invites';
 import { gapsUntil, type TimeWindow } from '../../../functions/src/fleetModel';
 import { MINUTE_MS } from '../../lib/age';
 import { formatDuration } from '../../lib/duration';
@@ -133,8 +134,9 @@ export function opRoster(op: FleetOp): RosterRow[] {
     const flown = seen.get(characterId) ?? null;
     let outcome: RosterOutcome;
     if (flown) outcome = signUp || !op.takesSignUps ? 'attended' : 'walk-in';
-    else if (queued(characterId)) outcome = 'not-invited';
-    else outcome = signUp?.answer === 'maybe' ? 'maybe' : 'no-show';
+    else if (queued(characterId)) {
+      outcome = invitedAtOf(op, characterId) === null ? 'not-invited' : 'no-show';
+    } else outcome = signUp?.answer === 'maybe' ? 'maybe' : 'no-show';
     return {
       characterId,
       name: entry?.name ?? null,

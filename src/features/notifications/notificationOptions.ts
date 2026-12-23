@@ -55,6 +55,7 @@ export const NOTIFICATION_ROUTES: Record<NotificationEventId, string> = {
   communityMemberJoined: '/communities',
   communityRequestPledged: '/communities',
   fleetOpStarting: '/fleets',
+  fleetInviteSent: '/fleets',
   vettingShared: '/corp/vetting/open',
   corpTaxBookSyncStopped: '/corp/moons/overview',
   claimFiled: '/corp/srp',
@@ -78,7 +79,7 @@ export function notificationUrlFor(eventId: string): string {
 }
 
 export function occurrencePath(eventId: string, occurrenceKey: string): string | undefined {
-  if (eventId === 'fleetOpStarting') {
+  if (eventId === 'fleetOpStarting' || eventId === 'fleetInviteSent') {
     return `/fleets/${occurrenceKey.split(':').slice(2, -1).join(':')}`;
   }
   if (eventId === 'claimFiled') return claimFiledPathOfKey(occurrenceKey);

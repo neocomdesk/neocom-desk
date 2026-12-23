@@ -15,7 +15,6 @@ import { overLimit, type FleetViewer } from '@/engine/fleets/ops';
 import { pilotEft } from '@/engine/fleets/pilotFit';
 import type { FleetOp, FleetWaiter } from '@/engine/fleets/types';
 import { MINUTE_MS } from '@/lib/age';
-import { writeToClipboard } from '@/lib/clipboard';
 import { useTicker } from '@/lib/ticker';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { joinWaitlist, leaveWaitlist, removeSignUp } from '../fleetStore';
@@ -23,6 +22,7 @@ import { FitMarks } from '../FitMarks';
 import { PilotName, ShipName, SkillCheck } from './parts';
 import { skillRank } from './skillRank';
 import { PublicCheckCard } from './PublicCheckCard';
+import type { FleetInvites } from './useFleetInvites';
 import { usePilotDialogs } from './PilotDialogs';
 import { useHullNames, useStandings } from './useOpData';
 import { usePhoneTable } from './usePhoneTable';
@@ -56,11 +56,13 @@ export function Waitlist({
   waiting,
   mine,
   viewer,
+  invites,
 }: {
   op: FleetOp;
   waiting: readonly FleetWaiter[];
   mine: ReadonlySet<number>;
   viewer: FleetViewer;
+  invites: FleetInvites;
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -97,6 +99,7 @@ export function Waitlist({
             characterId={w.characterId}
             name={w.name}
             standing={standings?.get(w.characterId)}
+            mark={manages ? invites.mark(w.characterId) : undefined}
             detail={
               phone ? (
                 <>
@@ -156,12 +159,7 @@ export function Waitlist({
             render: (w: FleetWaiter) => (
               <span className="inline-flex flex-wrap items-center gap-2 sm:justify-end">
                 <ChecksButton waiter={w} />
-                <Button
-                  size="sm"
-                  onClick={() => void writeToClipboard(w.name).catch(() => undefined)}
-                >
-                  {t('fleets.signups.menu.copyName')}
-                </Button>
+                {invites.actions(w)}
               </span>
             ),
           },
@@ -185,9 +183,6 @@ export function Waitlist({
       actions={picker}
       padded={false}
     >
-      {viewer.boss && (
-        <p className="px-3 py-2 text-xs text-text-dim">{t('fleets.waitlist.inviteHint')}</p>
-      )}
       {bar(null)}
       <DataTable
         {...table}

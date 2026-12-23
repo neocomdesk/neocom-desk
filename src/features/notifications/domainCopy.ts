@@ -1,8 +1,14 @@
 import type { CorpTaxBookSyncStoppedFire } from '@/engine/corpTaxBook/syncStoppedAlert';
 import type { VettingSharedFire } from '@/engine/vettingAlert';
 import type { ClaimFiledFire } from '@/engine/claimFiledAlert';
+import type { FleetInviteSentFire } from '@/engine/fleets/fleetAlert';
 import i18n from '@/i18n';
-import { claimFiledText, corpTaxBookSyncStoppedText, vettingSharedText } from './serverEventCopy';
+import {
+  claimFiledText,
+  corpTaxBookSyncStoppedText,
+  fleetInviteSentText,
+  vettingSharedText,
+} from './serverEventCopy';
 import type { DomainCopy, NoNames } from './pollDomains/copy/shared';
 
 export type { DomainCopy, NoNames };
@@ -39,6 +45,10 @@ export const vettingSharedCopy: DomainCopy<VettingSharedFire, NoNames> = {
 
 export const claimFiledCopy: DomainCopy<ClaimFiledFire, NoNames> = {
   poll: (fire) => claimFiledText(t, fire),
+};
+
+export const fleetInviteSentCopy: DomainCopy<FleetInviteSentFire, NoNames> = {
+  poll: (fire) => fleetInviteSentText(t, fire),
 };
 
 export const corpTaxBookSyncStoppedCopy: DomainCopy<CorpTaxBookSyncStoppedFire, NoNames> = {

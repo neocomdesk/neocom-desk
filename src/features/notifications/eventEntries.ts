@@ -25,6 +25,7 @@ import {
 import {
   diffFleetOpStarting,
   type FleetAlertSnapshot,
+  type FleetInviteSentFire,
   type FleetOpStartingFire,
 } from '@/engine/fleets/fleetAlert';
 import { fleetOpStartingCopy } from './pollDomains/copy/fleetOps';
@@ -156,6 +157,7 @@ import {
   vettingSharedCopy,
   corpTaxBookSyncStoppedCopy,
   claimFiledCopy,
+  fleetInviteSentCopy,
   sharedMoonPopCopy,
   type SharedMoonPopNames,
   type IncursionNames,
@@ -209,6 +211,7 @@ export type AnyNotificationFire =
   | CommunityJoinRequestFire
   | CommunityMemberJoinedFire
   | FleetOpStartingFire
+  | FleetInviteSentFire
   | CommunityRequestPledgedFire
   | VettingSharedFire
   | CorpTaxBookSyncStoppedFire
@@ -714,6 +717,10 @@ export const NOTIFICATION_EVENT_ENTRIES = {
   claimFiled: defineServerOnlyEvent<ClaimFiledFire>({
     copy: claimFiledCopy,
     rowHintKey: 'settings.notifications.claimFiledHint',
+  }),
+  fleetInviteSent: defineServerOnlyEvent<FleetInviteSentFire>({
+    copy: fleetInviteSentCopy,
+    rowHintKey: 'settings.notifications.fleetInviteSentHint',
   }),
 } satisfies { readonly [K in NotificationEventId]: ErasedEntryFor<K> };
 

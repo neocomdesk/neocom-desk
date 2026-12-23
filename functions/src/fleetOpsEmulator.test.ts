@@ -15,6 +15,7 @@ import {
   type FleetDeps,
   type FleetViewer,
 } from './fleetOpsStore.js';
+import { INVITE_PUSH_GAP_MS, recordFleetInvite } from './fleetInvite.js';
 import { DAY_MS } from './timeConstants.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -359,5 +360,88 @@ emulatorSuite('fleet readiness', () => {
     await signUp(2);
     await report(2, ship.shipTypeId + 1);
     expect(await entry(2)).not.toHaveProperty('readiness');
+  });
+});
+
+emulatorSuite('fleet invites', () => {
+  const sent: Record<string, string>[] = [];
+  const push = {
+    send: async ({ data }: { data: Record<string, string> }) => {
+      sent.push(data);
+      return 'id';
+    },
+  };
+  const invite = (by: number, characterId: number) =>
+    recordFleetInvite({ ...deps(), push }, caller(by), { opId: OP, characterId });
+  const queue = (id: number) => {
+    const waiting = { ...ship };
+    delete waiting.answer;
+    return setFleetEntry(deps(), caller(id), { opId: OP, list: 'waitlist', entry: waiting });
+  };
+  const invitedAt = async (listName: string, id: number) =>
+    (await db.doc(`fleetOps/${OP}/${listName}/${id}`).get()).get('invitedAt');
+
+  beforeEach(async () => {
+    await clearEmulator();
+    now = T0;
+    sent.length = 0;
+    await publish(1, { startedAt: T0 });
+    await db.doc('deviceRegistrations/d1').set({
+      characterIds: [2, 4],
+      fcmToken: 'tok',
+      serverEventsByCharacter: { 2: ['fleetInviteSent'], 4: ['fleetInviteSent'] },
+      quietHours: { start: '00:00', end: '23:59', timeZone: 'UTC', allowAttacks: false },
+    });
+  });
+
+  it('records the invite and pushes it to the waitlisted pilot, through Quiet time', async () => {
+    await queue(2);
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
+    expect(await invitedAt('waitlist', 2)).toBe(T0);
+    expect(sent.map((data) => [data.eventId, data.characterId, data.title])).toEqual([
+      ['fleetInviteSent', '2', 'Waitlist invite sent'],
+    ]);
+  });
+
+  it('words a sign-up invite as a fleet invite', async () => {
+    await signUp(2);
+    await invite(1, 2);
+    expect(sent[0]!.title).toBe('Fleet invite sent');
+  });
+
+  it('refuses a caller who does not run the op, and a pilot who is not on it', async () => {
+    await signUp(2);
+    await expect(invite(4, 2)).rejects.toThrow('not yours');
+    await expect(invite(2, 2)).rejects.toThrow('not yours');
+    await expect(invite(1, 4)).rejects.toThrow('not on this Fleet Op');
+    expect(sent).toEqual([]);
+  });
+
+  it('refuses an op that is not under way', async () => {
+    await publish(1, { startedAt: T0, endedAt: T0 }, false);
+    await expect(invite(1, 2)).rejects.toThrow('not under way');
+  });
+
+  it('pushes again only once the gap has passed', async () => {
+    await signUp(2);
+    await invite(1, 2);
+    now = T0 + INVITE_PUSH_GAP_MS - 1;
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: T0 });
+    expect(sent).toHaveLength(1);
+    now = T0 + INVITE_PUSH_GAP_MS;
+    await expect(invite(1, 2)).resolves.toEqual({ invitedAt: now });
+    expect(sent).toHaveLength(2);
+  });
+
+  it('survives the pilot changing ship, and only they and the managers see it', async () => {
+    await signUp(2);
+    await invite(1, 2);
+    await signUp(2);
+    officers.delete(4);
+    const seenBy = async (id: number) => (await list(id)).ops[0]!.signUps[0]!.invitedAt;
+    expect(await seenBy(1)).toBe(T0);
+    expect(await seenBy(2)).toBe(T0);
+    expect(await seenBy(4)).toBeUndefined();
+    officers.add(4);
   });
 });

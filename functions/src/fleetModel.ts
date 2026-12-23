@@ -76,6 +76,7 @@ export interface FleetPilotShip {
   eft: string | null;
   skills: FleetSkillReport | null;
   at: number;
+  invitedAt?: number;
 }
 
 export interface FleetReadiness {

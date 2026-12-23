@@ -1,4 +1,9 @@
-import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore';
+import type {
+  DocumentReference,
+  DocumentSnapshot,
+  Firestore,
+  Transaction,
+} from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { signedInCharacter, type Caller } from './actorAuth.js';
 import { chunk, IN_QUERY_LIMIT } from './chunk.js';
@@ -122,7 +127,7 @@ export async function characterName(deps: FleetDeps, ids: readonly number[]) {
   };
 }
 
-async function readOp(deps: FleetDeps, opId: string): Promise<StoredFleetOp> {
+export async function readOp(deps: FleetDeps, opId: string): Promise<StoredFleetOp> {
   const op = (await opRef(deps.db, opId).get()).data() as StoredFleetOp | undefined;
   if (!op || op.deletedAt !== null) throw gone();
   return op;
@@ -279,6 +284,11 @@ export async function answerFleetSignUp(
   });
 }
 
+function invitedBefore(entry: DocumentSnapshot): Pick<SharedEntry, 'invitedAt'> {
+  const invitedAt: unknown = entry.get('invitedAt');
+  return typeof invitedAt === 'number' ? { invitedAt } : {};
+}
+
 export async function setFleetEntry(
   deps: FleetDeps,
   caller: Caller,
@@ -323,6 +333,7 @@ export async function setFleetEntry(
       characterId,
       name: name!(characterId),
       at: existing.exists ? Number(existing.get('at')) : deps.now(),
+      ...invitedBefore(existing),
     };
     tx.set(entryRef, entry);
     tx.update(ref, {
