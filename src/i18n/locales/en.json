@@ -24469,7 +24469,9 @@
       "noReport": {
         "waiting": "No report yet",
         "declined": "The pilot declined",
-        "hint": "There is nothing to read until the pilot shares."
+        "hint": "There is nothing to read until the pilot shares.",
+        "withdrawn": "The request was withdrawn",
+        "withdrawnHint": "The pilot had not shared anything."
       },
       "characters": {
         "title": "Declared characters",
@@ -24977,7 +24979,8 @@
       "mail": "Mail",
       "mailNone": "Not sent",
       "nothingShared": "Nothing shared yet",
-      "nothingSharedHint": "The report shows here once {{name}} shares their characters. They can also decline."
+      "nothingSharedHint": "The report shows here once {{name}} shares their characters. They can also decline.",
+      "leftHint": "{{name}} left the corp and can no longer share. Withdraw the request to close it."
     },
     "requestRow": {
       "waitingFor": "Waiting for {{name}}",
@@ -25028,7 +25031,8 @@
       "mail-cooldown": "The member was mailed less than a day ago.",
       "esi-backoff": "EVE's servers are busy. Try again in a few minutes.",
       "esi-error": "EVE's servers did not answer. Try again in a few minutes.",
-      "esi-forbidden": "EVE refused that login. Log in again."
+      "esi-forbidden": "EVE refused that login. Log in again.",
+      "request-withdrawn": "The corporation withdrew this request. There is nothing left to share."
     },
     "copyFailed": "Couldn’t copy",
     "kills": {
@@ -25048,6 +25052,13 @@
       "cleanHint": "zKillboard has nothing for these Characters in the last 12 months. That is a result, not a clearance: it shows only what has been posted to it.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Withdraw",
+      "rowLabel": "Withdraw the review of {{name}}",
+      "done": "Withdrew the review of {{name}}",
+      "failed": "The review of {{name}} was not withdrawn. {{reason}}",
+      "leftCorp": "Left the corp"
     }
   },
   "videos": {

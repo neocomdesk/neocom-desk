@@ -374,6 +374,7 @@ import {
   startVetting,
   submitVetting,
   withdrawVetting,
+  withdrawVettingRequest,
   type VettingDeps,
 } from './vettingStore.js';
 import {
@@ -1582,6 +1583,14 @@ vettingAction('requestVettingReviewCallable', (request) =>
 );
 vettingAction('recordVettingRequestMailCallable', (request) =>
   recordVettingRequestMail(
+    vettingDeps(),
+    callerOf(request),
+    parseBookCall(request.data),
+    parseVettingReviewId(request.data)
+  )
+);
+vettingAction('withdrawVettingRequestCallable', (request) =>
+  withdrawVettingRequest(
     vettingDeps(),
     callerOf(request),
     parseBookCall(request.data),

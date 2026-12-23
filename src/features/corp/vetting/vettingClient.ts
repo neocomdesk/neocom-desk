@@ -26,6 +26,7 @@ const ACTION = {
   decide: 'decideVettingReviewCallable',
   request: 'requestVettingReviewCallable',
   recordRequestMail: 'recordVettingRequestMailCallable',
+  withdrawRequest: 'withdrawVettingRequestCallable',
   createInvite: 'createVettingInviteCallable',
   revokeInvite: 'revokeVettingInviteCallable',
   saveSettings: 'saveVettingSettingsCallable',
@@ -108,6 +109,8 @@ const client: VettingBackend = {
     signedIn<VettingOverview>(characterId, ACTION.request, { corporationId, memberName, role }),
   recordRequestMail: (characterId, corporationId, reviewId) =>
     signedIn<VettingOverview>(characterId, ACTION.recordRequestMail, { corporationId, reviewId }),
+  withdrawRequest: (characterId, corporationId, reviewId) =>
+    signedIn<VettingReview>(characterId, ACTION.withdrawRequest, { corporationId, reviewId }),
   createInvite: (characterId, corporationId, label) =>
     signedIn<VettingOverview>(characterId, ACTION.createInvite, { corporationId, label }),
   revokeInvite: (characterId, corporationId, code) =>

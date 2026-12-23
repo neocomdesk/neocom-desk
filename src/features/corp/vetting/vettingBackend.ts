@@ -76,6 +76,11 @@ export interface VettingBackend {
     corporationId: number,
     reviewId: string
   ): Promise<VettingOverview>;
+  withdrawRequest(
+    characterId: number,
+    corporationId: number,
+    reviewId: string
+  ): Promise<VettingReview>;
   createInvite(characterId: number, corporationId: number, label: string): Promise<VettingOverview>;
   revokeInvite(characterId: number, corporationId: number, code: string): Promise<VettingOverview>;
   saveSettings(

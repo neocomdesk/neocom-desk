@@ -24468,7 +24468,9 @@
       "noReport": {
         "waiting": "Noch kein Bericht",
         "declined": "Der Pilot hat abgelehnt",
-        "hint": "Es gibt nichts zu lesen, bis der Pilot teilt."
+        "hint": "Es gibt nichts zu lesen, bis der Pilot teilt.",
+        "withdrawn": "Die Anfrage wurde zurückgezogen",
+        "withdrawnHint": "Der Pilot hatte nichts geteilt."
       },
       "characters": {
         "title": "Angegebene Charaktere",
@@ -24976,7 +24978,8 @@
       "mail": "Mail",
       "mailNone": "Nicht gesendet",
       "nothingShared": "Noch nichts geteilt",
-      "nothingSharedHint": "Der Bericht erscheint hier, sobald {{name}} seine Charaktere teilt. Er kann auch ablehnen."
+      "nothingSharedHint": "Der Bericht erscheint hier, sobald {{name}} seine Charaktere teilt. Er kann auch ablehnen.",
+      "leftHint": "{{name}} hat die Corp verlassen und kann nichts mehr teilen. Zieh die Anfrage zurück, um sie zu schließen."
     },
     "requestRow": {
       "waitingFor": "Wartet auf {{name}}",
@@ -25027,7 +25030,8 @@
       "mail-cooldown": "Dem Mitglied wurde vor weniger als einem Tag eine Mail gesendet.",
       "esi-backoff": "Die Server von EVE sind ausgelastet. Versuchen Sie es in ein paar Minuten erneut.",
       "esi-error": "Die Server von EVE haben nicht geantwortet. Versuchen Sie es in ein paar Minuten erneut.",
-      "esi-forbidden": "EVE hat diese Anmeldung abgelehnt. Melden Sie sich erneut an."
+      "esi-forbidden": "EVE hat diese Anmeldung abgelehnt. Melden Sie sich erneut an.",
+      "request-withdrawn": "Die Corporation hat diese Anfrage zurückgezogen. Es gibt nichts mehr zu teilen."
     },
     "copyFailed": "Kopieren fehlgeschlagen",
     "kills": {
@@ -25047,6 +25051,13 @@
       "cleanHint": "zKillboard hat für diese Charaktere in den letzten 12 Monaten nichts. Das ist ein Ergebnis, kein Freispruch: Es zeigt nur, was dort gemeldet wurde.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Zurückziehen",
+      "rowLabel": "Zurückziehen: Prüfung von {{name}}",
+      "done": "Prüfung von {{name}} zurückgezogen",
+      "failed": "Die Prüfung von {{name}} wurde nicht zurückgezogen. {{reason}}",
+      "leftCorp": "Hat die Corp verlassen"
     }
   },
   "videos": {

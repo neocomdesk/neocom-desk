@@ -21,9 +21,18 @@ interface RequestPanelProps {
   reviewerId: number;
   send: () => Promise<RequestMailRun>;
   preview: () => Promise<RequestMailPreview | null>;
+  left: boolean;
+  onWithdraw: () => void;
 }
 
-export function RequestPanel({ review, reviewerId, send, preview }: RequestPanelProps) {
+export function RequestPanel({
+  review,
+  reviewerId,
+  send,
+  preview,
+  left,
+  onWithdraw,
+}: RequestPanelProps) {
   const { t } = useTranslation();
   const now = useNow();
   const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
@@ -57,7 +66,9 @@ export function RequestPanel({ review, reviewerId, send, preview }: RequestPanel
   return (
     <Panel
       title={t('vetting.requestPanel.title')}
-      actions={<Pill>{t('vetting.requestRow.waitingFor', { name: first })}</Pill>}
+      actions={
+        left ? undefined : <Pill>{t('vetting.requestRow.waitingFor', { name: first })}</Pill>
+      }
     >
       <div className="space-y-3 text-sm">
         <ValueList>
@@ -105,7 +116,7 @@ export function RequestPanel({ review, reviewerId, send, preview }: RequestPanel
           />
         )}
         <div className="flex flex-wrap gap-2 [&>button]:w-full sm:[&>button]:w-auto">
-          {isYou && (
+          {isYou && !left && (
             <Button
               variant={review.requestMail ? undefined : 'primary'}
               loading={busy}
@@ -117,18 +128,27 @@ export function RequestPanel({ review, reviewerId, send, preview }: RequestPanel
               })}
             </Button>
           )}
-          <Button onClick={() => void preview().then(setShown)}>{t('vetting.tell.preview')}</Button>
-          <Button onClick={() => void copy()}>
-            {t(
-              copied === 'failed'
-                ? 'vetting.copyFailed'
-                : copied
-                  ? 'vetting.tell.linkCopied'
-                  : 'vetting.tell.copyLink'
-            )}
+          {!left && (
+            <>
+              <Button onClick={() => void preview().then(setShown)}>
+                {t('vetting.tell.preview')}
+              </Button>
+              <Button onClick={() => void copy()}>
+                {t(
+                  copied === 'failed'
+                    ? 'vetting.copyFailed'
+                    : copied
+                      ? 'vetting.tell.linkCopied'
+                      : 'vetting.tell.copyLink'
+                )}
+              </Button>
+            </>
+          )}
+          <Button className="sm:ml-auto" onClick={onWithdraw}>
+            {t('vetting.withdraw.action')}
           </Button>
         </div>
-        {isYou && waiting && review.requestMail && (
+        {isYou && !left && waiting && review.requestMail && (
           <p className="text-xs text-text-dim">
             {t('vetting.requestRow.resendWait', { age: age(review.requestMail.sentAt) })}
           </p>

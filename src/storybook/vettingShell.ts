@@ -79,3 +79,30 @@ export const vettingRosterRoutes = (): FixtureRoute[] => {
     },
   ];
 };
+
+const LEAVERS = new Map([
+  [2118000060, { id: 98700001, name: 'Tallow Reach Freight' }],
+  [2118000004, { id: 98700002, name: 'Quill and Sons' }],
+]);
+
+export const vettingLeaverRoutes = (): FixtureRoute[] => [
+  {
+    method: 'POST',
+    path: '/characters/affiliation',
+    respond: ({ body }) => ({
+      body: (body as number[]).map((id) => ({
+        character_id: id,
+        corporation_id: LEAVERS.get(id)?.id ?? VETTING_FIXTURE_CORPORATION.corporationId,
+      })),
+    }),
+  },
+  {
+    method: 'POST',
+    path: '/universe/names',
+    respond: ({ body }) => ({
+      body: [...LEAVERS.values()]
+        .filter(({ id }) => (body as number[]).includes(id))
+        .map(({ id, name }) => ({ id, name, category: 'corporation' })),
+    }),
+  },
+];

@@ -25583,7 +25583,9 @@
       "noReport": {
         "waiting": "Pas encore de rapport",
         "declined": "Le pilote a refusé",
-        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé."
+        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé.",
+        "withdrawn": "La demande a été retirée",
+        "withdrawnHint": "Le pilote n'avait rien partagé."
       },
       "characters": {
         "title": "Personnages déclarés",
@@ -26110,7 +26112,8 @@
       "mail": "Mail",
       "mailNone": "Non envoyé",
       "nothingShared": "Rien de partagé pour l'instant",
-      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser."
+      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser.",
+      "leftHint": "{{name}} a quitté la corp et ne peut plus rien partager. Retirez la demande pour la clore."
     },
     "requestRow": {
       "waitingFor": "En attente de {{name}}",
@@ -26161,7 +26164,8 @@
       "mail-cooldown": "Le membre a reçu un mail il y a moins d'un jour.",
       "esi-backoff": "Les serveurs d'EVE sont occupés. Réessayez dans quelques minutes.",
       "esi-error": "Les serveurs d'EVE n'ont pas répondu. Réessayez dans quelques minutes.",
-      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous."
+      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous.",
+      "request-withdrawn": "La corporation a retiré cette demande. Il n'y a plus rien à partager."
     },
     "copyFailed": "Copie impossible",
     "kills": {
@@ -26182,6 +26186,13 @@
       "cleanHint": "zKillboard n'a rien sur ces personnages au cours des 12 derniers mois. C'est un résultat, pas un blanc-seing : il ne montre que ce qui y a été publié.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}} %"
+    },
+    "withdraw": {
+      "action": "Retirer",
+      "rowLabel": "Retirer l'examen de {{name}}",
+      "done": "Examen de {{name}} retiré",
+      "failed": "L'examen de {{name}} n'a pas été retiré. {{reason}}",
+      "leftCorp": "A quitté la corp"
     }
   },
   "videos": {

@@ -35,6 +35,8 @@ import { formatDateOnly, formatTimestamp } from '@/lib/timestamp';
 import { useNow } from '@/lib/useNow';
 import { VettingAnswerList } from './VettingAnswerList';
 import { RequestPanel } from './RequestPanel';
+import { useLeftCorp } from './leftCorp';
+import { LeftCorpPill } from './VettingQueue';
 import { VettingDataWeRead } from './VettingDataWeRead';
 import { VettingKillHistory } from './VettingKillHistory';
 import { VettingDecision } from './VettingDecision';
@@ -296,6 +298,7 @@ interface VettingReportProps {
   tab: 'open' | 'decided';
   settings: VettingSettings | null | undefined;
   onDecided: () => void;
+  onWithdraw: (review: VettingReview) => void;
 }
 
 export function VettingReport({
@@ -305,6 +308,7 @@ export function VettingReport({
   tab,
   settings,
   onDecided,
+  onWithdraw,
 }: VettingReportProps) {
   const { t } = useTranslation();
   const mailDecision = useVettingDecisionMail(characterId);
@@ -315,6 +319,7 @@ export function VettingReport({
   const [attempt, setAttempt] = useState(0);
   const started = useRef('');
   const load: Load = loaded !== null && loaded.key === key ? loaded.load : { status: 'loading' };
+  const leftCorp = useLeftCorp(load.status === 'ready' ? [load.review] : [], corporationId);
   const requestMail = useVettingRequestMail(characterId, corporationId, (overview) => {
     const sentAt = overview.reviews.find((row) => row.id === reviewId)?.requestMail;
     setLoaded((current) =>
@@ -414,6 +419,8 @@ export function VettingReport({
 
   const { review } = load;
   const { assessment } = review;
+  const left = leftCorp.get(review.pilot.characterId);
+  const first = review.pilot.name.split(' ')[0] ?? review.pilot.name;
   return frame(
     <>
       <div className="flex items-center gap-3">
@@ -422,10 +429,13 @@ export function VettingReport({
           <h1 className="truncate text-xl font-semibold tracking-widest uppercase">
             {review.pilot.name}
           </h1>
-          <p className="text-sm text-text-dim">
-            {reviewKindLabel(review, t)} · {review.pilot.corporationName}
-            {review.invite && <> · {t('vetting.report.invite', { label: review.invite })}</>}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-sm text-text-dim">
+              {reviewKindLabel(review, t)} · {left?.corporationName ?? review.pilot.corporationName}
+              {review.invite && <> · {t('vetting.report.invite', { label: review.invite })}</>}
+            </p>
+            {left && <LeftCorpPill />}
+          </div>
         </div>
       </div>
       {(review.note !== '' || review.answers.length > 0) && (
@@ -456,6 +466,8 @@ export function VettingReport({
               reviewerId={characterId}
               send={() => requestMail.send(review)}
               preview={() => requestMail.preview(review)}
+              left={left !== undefined}
+              onWithdraw={() => onWithdraw(review)}
             />
           )}
           {assessment === null ? (
@@ -463,9 +475,17 @@ export function VettingReport({
               {review.state === 'requested' ? (
                 <EmptyState
                   title={t('vetting.requestPanel.nothingShared')}
-                  hint={t('vetting.requestPanel.nothingSharedHint', {
-                    name: review.pilot.name.split(' ')[0] ?? review.pilot.name,
-                  })}
+                  hint={t(
+                    left
+                      ? 'vetting.requestPanel.leftHint'
+                      : 'vetting.requestPanel.nothingSharedHint',
+                    { name: first }
+                  )}
+                />
+              ) : review.state === 'withdrawn' ? (
+                <EmptyState
+                  title={t('vetting.report.noReport.withdrawn')}
+                  hint={t('vetting.report.noReport.withdrawnHint')}
                 />
               ) : (
                 <EmptyState

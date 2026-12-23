@@ -25583,7 +25583,9 @@
       "noReport": {
         "waiting": "Aún no hay informe",
         "declined": "El piloto declinó",
-        "hint": "No hay nada que leer hasta que el piloto comparta."
+        "hint": "No hay nada que leer hasta que el piloto comparta.",
+        "withdrawn": "La solicitud se retiró",
+        "withdrawnHint": "El piloto no había compartido nada."
       },
       "characters": {
         "title": "Personajes declarados",
@@ -26110,7 +26112,8 @@
       "mail": "Correo",
       "mailNone": "No enviado",
       "nothingShared": "Aún no se compartió nada",
-      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar."
+      "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar.",
+      "leftHint": "{{name}} dejó la corp y ya no puede compartir nada. Retira la solicitud para cerrarla."
     },
     "requestRow": {
       "waitingFor": "Esperando a {{name}}",
@@ -26161,7 +26164,8 @@
       "mail-cooldown": "Al miembro se le envió un correo hace menos de un día.",
       "esi-backoff": "Los servidores de EVE están ocupados. Inténtalo de nuevo en unos minutos.",
       "esi-error": "Los servidores de EVE no respondieron. Inténtalo de nuevo en unos minutos.",
-      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo."
+      "esi-forbidden": "EVE rechazó ese inicio de sesión. Inicia sesión de nuevo.",
+      "request-withdrawn": "La corporación retiró esta solicitud. Ya no hay nada que compartir."
     },
     "copyFailed": "No se pudo copiar",
     "kills": {
@@ -26182,6 +26186,13 @@
       "cleanHint": "zKillboard no tiene nada de estos personajes en los últimos 12 meses. Es un resultado, no una absolución: solo muestra lo que se ha publicado en él.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "Retirar",
+      "rowLabel": "Retirar la revisión de {{name}}",
+      "done": "Revisión de {{name}} retirada",
+      "failed": "La revisión de {{name}} no se retiró. {{reason}}",
+      "leftCorp": "Dejó la corp"
     }
   },
   "videos": {

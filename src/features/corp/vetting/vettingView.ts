@@ -316,6 +316,7 @@ const KNOWN_REASONS: ReadonlySet<string> = new Set([
   'not-a-member',
   'already-requested',
   'not-requested',
+  'request-withdrawn',
   'not-asker',
   'mail-cooldown',
   'watchlist-full',

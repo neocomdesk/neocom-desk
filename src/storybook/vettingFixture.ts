@@ -40,6 +40,7 @@ export const VETTING_FIXTURE_REVIEWS = {
   waiting: 'v-0038',
   mailed: 'v-0037',
   aboutYou: 'v-0036',
+  askedByOther: 'v-0035',
   decided: 'v-0031',
 } as const;
 
@@ -520,6 +521,22 @@ export function createVettingFixture(options: VettingFixtureOptions = {}): Vetti
                 ageMs: DAY_MS,
                 requestedBy: BRAM,
               },
+              {
+                id: VETTING_FIXTURE_REVIEWS.askedByOther,
+                kind: 'promotion' as const,
+                role: 'Fleet Commander',
+                state: 'requested' as const,
+                samples: [],
+                pilot: {
+                  characterId: 2118000201,
+                  name: 'Renna Tavik',
+                  corporationName: corp.name,
+                },
+                needed: 2,
+                ageMs: 4 * DAY_MS,
+                requestedBy: BRAM,
+                requestMail: { sentAt: now - 3 * DAY_MS },
+              },
             ]
           : []),
         {
@@ -875,6 +892,19 @@ export function createVettingFixture(options: VettingFixtureOptions = {}): Vetti
       }
       review.requestMail = { sentAt: now };
       return overview();
+    },
+    withdrawRequest: async (_characterId, _corporationId, reviewId) => {
+      const review = reviewOf(reviewId);
+      if (review.pilot.characterId === reviewer.characterId) throw refusal('own-review');
+      if (review.state !== 'requested') throw refusal('not-requested');
+      review.state = 'withdrawn';
+      review.decidedAt = now;
+      review.deleteAt = now + VETTING_KEEP_DAYS * DAY_MS;
+      review.log = [
+        ...review.log,
+        { at: now, characterId: reviewer.characterId, name: reviewer.name, action: 'withdrew' },
+      ];
+      return structuredClone(review);
     },
     createInvite: async (_characterId, _corporationId, label) => {
       if (invites.length >= VETTING_INVITES_MAX) throw refusal('invites-full');

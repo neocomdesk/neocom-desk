@@ -62,6 +62,7 @@ import {
   vettingSharedRecipients,
   wireSettings,
   withVettingInviteUsed,
+  withdrawRequest,
   withoutCharacter,
   withoutInputs,
   withoutVettingInvite,
@@ -203,7 +204,14 @@ const changed = (): never =>
 
 const EDITABLE = ['draft', 'requested'];
 
+function refuseWithdrawn(review: StoredVettingReview): void {
+  if (review.state === 'withdrawn') {
+    fail('failed-precondition', 'The corporation withdrew this request', 'request-withdrawn');
+  }
+}
+
 function requireEditable(review: StoredVettingReview): void {
+  refuseWithdrawn(review);
   if (!EDITABLE.includes(review.state)) {
     fail('failed-precondition', 'This report has already been shared', 'wrong-state');
   }
@@ -842,6 +850,7 @@ export async function declineVetting(
   const ref = reviewRef(deps.db, handle.corporationId, handle.reviewId);
   await deps.db.runTransaction(async (tx) => {
     const review = pilotReview(await tx.get(ref), handle, deps.now());
+    refuseWithdrawn(review);
     if (review.state !== 'requested') {
       fail('failed-precondition', 'There is no request to decline', 'wrong-state');
     }
@@ -1098,6 +1107,8 @@ export async function openVettingReview(
   });
 }
 
+const NO_REPORT = ['requested', 'declined', 'withdrawn'];
+
 export async function getVettingRawRows(
   deps: VettingDeps,
   caller: Caller,
@@ -1112,7 +1123,7 @@ export async function getVettingRawRows(
   }
   return deps.db.runTransaction(async (tx) => {
     const review = officerReview(await tx.get(ref));
-    if (review.state === 'requested' || review.state === 'declined') {
+    if (NO_REPORT.includes(review.state)) {
       fail('not-found', 'No such review', 'not-found');
     }
     refuseOwnReview(review, actor);
@@ -1258,8 +1269,35 @@ export async function requestVettingReview(
   return overview(deps, call.corporationId, reviewer);
 }
 
+const NOT_REQUESTED = ['failed-precondition', 'This review is not waiting for the member'] as const;
+
+export async function withdrawVettingRequest(
+  deps: VettingDeps,
+  caller: Caller,
+  call: BookCall,
+  input: { reviewId: string }
+): Promise<VettingReview> {
+  const { actor } = await authorizeReviewer(deps, caller, call, 'review');
+  const ref = reviewRef(deps.db, call.corporationId, input.reviewId);
+  const withdrawn = await deps.db.runTransaction(async (tx) => {
+    const review = officerReview(await tx.get(ref));
+    refuseOwnReview(review, actor);
+    const out = withdrawRequest(review, actor, deps.now());
+    if (!out.ok) {
+      const [code, message] = NOT_REQUESTED;
+      return fail(code, message, out.reason);
+    }
+    const held = await tx.get(ref.collection(VETTING_INPUTS));
+    tx.set(ref, out.review);
+    for (const doc of held.docs) tx.delete(doc.ref);
+    return out.review;
+  });
+  await tidyRaw(ref, new Map(), deps.logWarn);
+  return reviewView(input.reviewId, withdrawn, actor);
+}
+
 const MAIL_REFUSAL = {
-  'not-requested': ['failed-precondition', 'This review is not waiting for the member'],
+  'not-requested': NOT_REQUESTED,
   'not-asker': ['permission-denied', 'Only the officer who asked can record the mail'],
   'mail-cooldown': ['failed-precondition', 'The member was mailed less than a day ago'],
 } as const;
