@@ -448,19 +448,26 @@ export function KnownBlock({ known }: { known: KnownRows }) {
 export function LoyaltyLine({
   corporationId,
   model,
+  stacked = false,
 }: {
   corporationId: number;
   model: LoyaltyModel;
+  stacked?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-text-dim">{t('publicInfo.npc.loyalty.title')}</span>
-      <span className="tabular-nums">
-        {model.balance === 0 ? t('publicInfo.npc.loyalty.none') : formatCount(model.balance)}
-      </span>
+    <div className={stacked ? 'flex flex-col items-end gap-0.5' : 'flex items-center gap-3'}>
+      <div className="flex items-baseline gap-2">
+        <span className="text-text-dim">{t('publicInfo.npc.loyalty.title')}</span>
+        <span className={cx('tabular-nums', stacked && 'text-base font-semibold')}>
+          {model.balance === 0 ? t('publicInfo.npc.loyalty.none') : formatCount(model.balance)}
+        </span>
+      </div>
       {model.hasStore && (
-        <Link to={`/wallet/lp-store/${corporationId}`} className={entityLinkClassName('ml-auto')}>
+        <Link
+          to={`/wallet/lp-store/${corporationId}`}
+          className={entityLinkClassName(stacked ? undefined : 'ml-auto')}
+        >
           {t('publicInfo.npc.loyalty.openStore')}
         </Link>
       )}

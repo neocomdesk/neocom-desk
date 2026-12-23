@@ -7,11 +7,13 @@ import { websiteUrl } from '@/features/character/publicInfoStyles';
 import type { PublicCorporationInfo } from '@/features/character/publicInfoData';
 import { corporationLogoUrl } from '@/lib/eveImages';
 import NpcInfoView from './NpcInfoView';
-import { useCorporationFaction } from './useNpcInfo';
+import { LoyaltyLine } from './NpcInfoBlocks';
+import { useCorporationFaction, useLoyalty } from './useNpcInfo';
 
 export default function NpcCorporationView({ data }: { data: PublicCorporationInfo }) {
   const { t } = useTranslation();
   const faction = useCorporationFaction(data.corporation_id).data;
+  const loyalty = useLoyalty(data.corporation_id).data;
   const website = websiteUrl(data.url);
   const description = data.description?.trim() ?? '';
   return (
@@ -28,18 +30,29 @@ export default function NpcCorporationView({ data }: { data: PublicCorporationIn
         <div className="min-w-0 flex-1 space-y-0.5">
           <p className="text-text-dim">[{data.ticker}]</p>
           {faction && <FactionLink id={faction.id}>{faction.name}</FactionLink>}
+          {website && (
+            <p>
+              <ExternalLink href={website}>{t('publicInfo.website')}</ExternalLink>
+            </p>
+          )}
         </div>
-        {website && <ExternalLink href={website}>{t('publicInfo.website')}</ExternalLink>}
+        {loyalty && <LoyaltyLine stacked corporationId={data.corporation_id} model={loyalty} />}
       </div>
-      <NpcInfoView kind="corporation" id={data.corporation_id} />
-      {description !== '' && (
-        <section className="space-y-1.5" aria-label={t('publicInfo.description')}>
-          <Eyebrow as="h3">{t('publicInfo.description')}</Eyebrow>
-          <div className="max-h-48 overflow-y-auto rounded-xs border border-line bg-bg p-3">
-            <EveMarkupText markup={description} className="text-text" />
-          </div>
-        </section>
-      )}
+      <NpcInfoView
+        kind="corporation"
+        id={data.corporation_id}
+        omitLoyalty
+        belowWhere={
+          description !== '' && (
+            <section className="space-y-1.5" aria-label={t('publicInfo.description')}>
+              <Eyebrow as="h3">{t('publicInfo.description')}</Eyebrow>
+              <div className="max-h-64 overflow-y-auto rounded-xs border border-line bg-bg p-3">
+                <EveMarkupText markup={description} className="text-text" />
+              </div>
+            </section>
+          )
+        }
+      />
     </div>
   );
 }
