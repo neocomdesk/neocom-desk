@@ -65,15 +65,20 @@ export function SkillPlanCard({
         })
       : t('plans.listRowNothingToTrain');
 
-  const trainedFraction = useMemo(
-    () =>
-      current && scheduleInputs && currentStats?.finish
-        ? planProgress(current.entries, scheduleInputs.catalog.engineSkills, scheduleInputs.trained)
-            .fraction
-        : null,
-    [current, scheduleInputs, currentStats]
+  const trainedPercent = useMemo(() => {
+    if (!current || !scheduleInputs || !currentStats?.finish) return null;
+    const { fraction } = planProgress(
+      current.entries,
+      scheduleInputs.catalog.engineSkills,
+      scheduleInputs.trained
+    );
+    return fraction === null ? null : Math.floor(fraction * 100);
+  }, [current, scheduleInputs, currentStats]);
+  const trained = trainedPercent !== null && (
+    <span className="shrink-0 text-text tabular-nums">
+      <span className="sr-only">{t('plans.headerTrained')}</span> {trainedPercent}%
+    </span>
   );
-  const trainedPercent = trainedFraction === null ? null : Math.floor(trainedFraction * 100);
 
   const allPlans = (
     <Popover>
@@ -148,14 +153,13 @@ export function SkillPlanCard({
           >
             <span className="flex items-baseline justify-between gap-3 text-sm">
               <span className="truncate text-accent">{current.name}</span>
-              {trainedPercent !== null && (
-                <span className="shrink-0 text-text tabular-nums">{trainedPercent}%</span>
-              )}
+              {trained}
             </span>
             {meta && <span className="block text-xs text-text-dim">{meta}</span>}
             {trainedPercent !== null && (
               <ProgressBar
                 label={t('plans.headerTrained')}
+                decorative
                 value={trainedPercent}
                 size="xs"
                 surface="panel-2"
@@ -178,10 +182,8 @@ export function SkillPlanCard({
           className="flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-xs border border-accent-dim bg-panel px-3"
         >
           <span className="truncate text-sm text-accent">{current.name}</span>
-          <span className="flex shrink-0 items-center gap-1 text-xs text-text-dim">
-            {trainedPercent !== null && (
-              <span className="mr-1 text-text tabular-nums">{trainedPercent}%</span>
-            )}
+          <span className="flex shrink-0 items-center gap-2 text-xs text-text-dim">
+            {trained}
             {currentStats?.finish && formatLocalDate(currentStats.finish, timeZone)}
             <Icon.Descend size={Icon.ICON_SIZE.sm} />
           </span>

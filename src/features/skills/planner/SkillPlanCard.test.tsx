@@ -134,19 +134,16 @@ describe('SkillPlanCard: how much of the plan is trained', () => {
     restoreViewport = stubViewport(DESKTOP_QUERY);
     renderCard(inputsWith({ level: 4, sp: spForLevel(1, 4) }));
 
-    expect(await screen.findByText('17%')).toBeInTheDocument();
-    expect(screen.getByRole('progressbar', { name: 'Trained' })).toHaveAttribute(
-      'aria-valuenow',
-      '17'
-    );
+    const link = await screen.findByRole('link', { name: /Trained 17%/ });
+    expect(link.querySelector('[style*="17%"]')).toBeInTheDocument();
   });
 
   it('shows the figure without a bar on a phone', async () => {
     restoreViewport = stubNoViewportMatch();
     renderCard(inputsWith({ level: 4, sp: spForLevel(1, 4) }));
 
-    expect(await screen.findByText('17%')).toBeInTheDocument();
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    const link = await screen.findByRole('link', { name: /Trained 17%/ });
+    expect(link.querySelector('[style*="17%"]')).not.toBeInTheDocument();
   });
 
   it('shows neither once there is nothing left to train', async () => {
@@ -154,7 +151,6 @@ describe('SkillPlanCard: how much of the plan is trained', () => {
     renderCard(inputsWith({ level: 5, sp: spForLevel(1, 5) }));
 
     expect(await screen.findByText('Nothing to train')).toBeInTheDocument();
-    expect(screen.queryByText('100%')).not.toBeInTheDocument();
-    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trained/)).not.toBeInTheDocument();
   });
 });
