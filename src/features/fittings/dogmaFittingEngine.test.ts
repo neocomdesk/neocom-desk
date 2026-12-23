@@ -403,6 +403,35 @@ describe('warmDogmaEngineAssets beside an engine load', () => {
   });
 });
 
+describe('downloadDogmaEngine ahead of the engine', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('hands its bytes to the load that follows, which downloads nothing again', async () => {
+    const { fetchMock, cache } = stubNetwork();
+    const { loadDogmaEngine } = await freshModule();
+    const { downloadDogmaEngine } = await import('./dogmaEngineLoader');
+    loadSdeMock.mockClear();
+
+    await downloadDogmaEngine();
+    const reads = vi.mocked(cache.match!).mock.calls.length;
+    await loadDogmaEngine();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(cache.match).toHaveBeenCalledTimes(reads);
+    expect(loadSdeMock.mock.calls[0][0]).toEqual(SDE_BYTES);
+  });
+
+  it('forgets a failed download, so the load tries again', async () => {
+    const { fetchMock } = stubNetwork();
+    fetchMock.mockRejectedValueOnce(new Error('offline'));
+    const { loadDogmaEngine } = await freshModule();
+    const { downloadDogmaEngine } = await import('./dogmaEngineLoader');
+
+    await expect(downloadDogmaEngine()).rejects.toThrow('offline');
+    await expect(loadDogmaEngine()).resolves.toBeDefined();
+  });
+});
+
 describe('dogmaEngineAssetsCached', () => {
   afterEach(() => vi.unstubAllGlobals());
 

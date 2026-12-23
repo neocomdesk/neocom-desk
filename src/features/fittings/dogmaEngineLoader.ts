@@ -2,9 +2,12 @@ import {
   CACHE_NAME,
   CACHE_PREFIX,
   ENGINE_ASSET_URLS,
+  SDE_URL,
+  WASM_URL,
   cachedEngineAsset,
   isEngineAsset,
 } from './dogmaEngineAssets';
+import { setDogmaEngineDownloadPct } from './dogmaEngineStatus';
 import { createIdleGuard, drainBodyWithGuard, readBodyWithGuard } from '@/lib/idleTimeout';
 
 export async function deleteStaleAssetCaches(): Promise<void> {
@@ -18,7 +21,7 @@ export async function deleteStaleAssetCaches(): Promise<void> {
   } catch {}
 }
 
-export async function fetchWithProgress(
+async function fetchWithProgress(
   url: string,
   onProgress: (loadedBytes: number) => void
 ): Promise<ArrayBuffer> {
@@ -50,6 +53,45 @@ export async function fetchWithProgress(
   }
 }
 
+export interface DogmaEngineBytes {
+  wasm: ArrayBuffer;
+  sde: ArrayBuffer;
+}
+
+let downloading: Promise<DogmaEngineBytes> | null = null;
+
+export function downloadDogmaEngine(): Promise<DogmaEngineBytes> {
+  downloading ??= fetchEngineBytes().catch((error: unknown) => {
+    downloading = null;
+    throw error;
+  });
+  return downloading;
+}
+
+export async function takeDogmaEngineBytes(): Promise<DogmaEngineBytes> {
+  const bytes = await downloadDogmaEngine();
+  downloading = null;
+  return bytes;
+}
+
+async function fetchEngineBytes(): Promise<DogmaEngineBytes> {
+  let wasmLoaded = 0;
+  let sdeLoaded = 0;
+  const report = () =>
+    setDogmaEngineDownloadPct(Math.round(((wasmLoaded + sdeLoaded) / __DOGMA_ASSET_BYTES__) * 100));
+  const [wasm, sde] = await Promise.all([
+    fetchWithProgress(WASM_URL, (loaded) => {
+      wasmLoaded = loaded;
+      report();
+    }),
+    fetchWithProgress(SDE_URL, (loaded) => {
+      sdeLoaded = loaded;
+      report();
+    }),
+  ]);
+  return { wasm, sde };
+}
+
 export function warmDogmaEngineAssets(): Promise<void> {
   warming ??= fillEngineAssetCache().finally(() => {
     warming = null;
@@ -61,6 +103,7 @@ let warming: Promise<void> | null = null;
 
 async function fillEngineAssetCache(): Promise<void> {
   try {
+    await downloading?.catch(() => {});
     const cache = await caches.open(CACHE_NAME);
     for (const url of ENGINE_ASSET_URLS) {
       if (await cachedEngineAsset(cache, url)) continue;

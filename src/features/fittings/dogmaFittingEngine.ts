@@ -8,12 +8,11 @@ import wasmInit, {
   type Projection,
   type Violation,
 } from '@eveshipfit/dogma-engine';
-import { setDogmaEngineDownloadPct, setDogmaEngineStatus } from './dogmaEngineStatus';
-import { SDE_URL, WASM_URL } from './dogmaEngineAssets';
+import { setDogmaEngineStatus } from './dogmaEngineStatus';
 import {
   deleteStaleAssetCaches,
-  fetchWithProgress,
-  warmDogmaEngineAssets as fillDogmaEngineAssetCache,
+  takeDogmaEngineBytes,
+  warmDogmaEngineAssets,
 } from './dogmaEngineLoader';
 import { classifyRuleBreaks, type CandidateRack } from '@/engine/fittings/candidates';
 import type { PlanEntry } from '@/engine/types';
@@ -62,6 +61,8 @@ import {
   type ProjectedEffects,
 } from '@/engine/fittings/types';
 
+export { warmDogmaEngineAssets };
+
 let enginePromise: Promise<DogmaEngine> | null = null;
 let readyMutaplasmids: MutaplasmidLookup | null = null;
 let readySlotOf: SlotOf | null = null;
@@ -90,22 +91,8 @@ export function loadDogmaEngine(): Promise<DogmaEngine> {
     void deleteStaleAssetCaches();
     setDogmaEngineStatus('loading');
     enginePromise = (async () => {
-      let wasmLoaded = 0;
-      let sdeLoaded = 0;
-      const report = () =>
-        setDogmaEngineDownloadPct(
-          Math.round(((wasmLoaded + sdeLoaded) / __DOGMA_ASSET_BYTES__) * 100)
-        );
-
-      const [wasmBytes, sdeBytes, mutaplasmids, slotOf, typeEffects] = await Promise.all([
-        fetchWithProgress(WASM_URL, (loaded) => {
-          wasmLoaded = loaded;
-          report();
-        }),
-        fetchWithProgress(SDE_URL, (loaded) => {
-          sdeLoaded = loaded;
-          report();
-        }),
+      const [bytes, mutaplasmids, slotOf, typeEffects] = await Promise.all([
+        takeDogmaEngineBytes(),
         loadMutaplasmidLookup().catch(() => null),
         loadImplantMarketEntries()
           .then((entries) => entries.slotOf)
@@ -113,8 +100,8 @@ export function loadDogmaEngine(): Promise<DogmaEngine> {
         loadTypeEffects().catch(() => null),
       ]);
 
-      await wasmInit({ module_or_path: wasmBytes });
-      load_sde(new Uint8Array(sdeBytes));
+      await wasmInit({ module_or_path: bytes.wasm });
+      load_sde(new Uint8Array(bytes.sde));
       readyMutaplasmids = mutaplasmids;
       readySlotOf = slotOf;
       readyCovertCloaks = new Set(typeEffects?.[COVERT_CLOAK_EFFECT] ?? []);
@@ -133,11 +120,6 @@ export function loadDogmaEngine(): Promise<DogmaEngine> {
 
 export function warmDogmaEngine(): void {
   void loadDogmaEngine().catch(() => {});
-}
-
-export async function warmDogmaEngineAssets(): Promise<void> {
-  if (enginePromise && readyEngine === null) await enginePromise.catch(() => {});
-  await fillDogmaEngineAssetCache();
 }
 
 export function withWeather(fit: Fit, weatherTypeId?: number): Fit {
