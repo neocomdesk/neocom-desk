@@ -11214,7 +11214,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
-      "notRefreshed": "更新できなかったため、保存済みデータを表示しています：{{names}}",
+      "notRefreshed": "更新できなかったため、保存済みデータを表示しています: {{names}}。",
       "switchTo": "{{name}}に切り替え",
       "noColonies": "コロニーなし: {{names}}。",
       "skipped": "スキップ(惑星へのアクセス権なし): {{names}}。"

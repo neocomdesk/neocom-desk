@@ -212,23 +212,34 @@ describe('refreshPiRoster', () => {
         })
       )
     );
-    const { skills, notRefreshed } = await refreshPiRoster(ACTIVE_ID);
+    const { skills, live } = await refreshPiRoster(ACTIVE_ID);
     expect([...skills.keys()]).toEqual([91]);
     expect(skills.get(91)).toMatchObject({ commandCenterUpgrades: 4, customs: 0 });
-    expect(notRefreshed).toEqual([]);
+    expect([...live]).toEqual([91]);
     const roster = await loadPiRosterSnapshot(ACTIVE_ID);
     expect(roster.colonies).toMatchObject([{ characterId: 91, detail: { pins: [{ pin_id: 5 }] } }]);
   });
 
-  it('names an alt whose planets could not be read again, and keeps its saved ones', async () => {
+  it('leaves an alt whose planets could not be read again out of the live ones, and keeps its saved ones', async () => {
     await addCharacter(91, 'Alt', [PLANETS_SCOPE]);
     await cachePlanets(91, [planet(1)]);
     server.use(
       http.get(`${ESI}/characters/91/planets`, () => HttpResponse.error()),
       http.get(`${ESI}/characters/91/planets/1`, () => HttpResponse.error())
     );
-    const { notRefreshed } = await refreshPiRoster(ACTIVE_ID);
-    expect(notRefreshed).toMatchObject([{ characterId: 91, name: 'Alt' }]);
+    expect([...(await refreshPiRoster(ACTIVE_ID)).live]).toEqual([]);
     expect((await loadPiRosterSnapshot(ACTIVE_ID)).colonies).toHaveLength(1);
+  });
+
+  it('does not call an alt live when one of its colonies could not be read again', async () => {
+    await addCharacter(91, 'Alt', [PLANETS_SCOPE]);
+    await cacheDetail(91, 1, extractorDetail(5));
+    server.use(
+      http.get(`${ESI}/characters/91/planets`, () =>
+        HttpResponse.json([{ ...planet(1), last_update: new Date().toISOString() }])
+      ),
+      http.get(`${ESI}/characters/91/planets/1`, () => HttpResponse.error())
+    );
+    expect([...(await refreshPiRoster(ACTIVE_ID)).live]).toEqual([]);
   });
 });

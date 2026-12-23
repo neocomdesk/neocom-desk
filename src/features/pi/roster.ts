@@ -44,11 +44,13 @@ function ref({ characterId, name }: CharacterRecord): RosterCharacter {
   return { characterId, name };
 }
 
+const LIVE = { longGrace: true };
+
 export type RosterSkills = ReadonlyMap<number, PilotPiSkills>;
 
 export interface RosterRefresh {
   skills: RosterSkills;
-  notRefreshed: RosterCharacter[];
+  live: ReadonlySet<number>;
 }
 
 export async function refreshPiRoster(activeCharacterId: number): Promise<RosterRefresh> {
@@ -60,22 +62,24 @@ export async function refreshPiRoster(activeCharacterId: number): Promise<Roster
     characters: others,
     load: async (character) => {
       const { characterId } = character;
-      const list = await loadCharacterPlanets(characterId);
+      const list = await loadCharacterPlanets(characterId, LIVE);
       const planets = list.cached?.data ?? [];
-      const [skills] = await Promise.all([
+      const [skills, details] = await Promise.all([
         loadPilotPiSkills(characterId, Date.now()).catch(() => UNKNOWN_PI_SKILLS),
         loadAllColonyDetails(
           characterId,
           planets.map((planet) => planet.planet_id),
-          new Map(planets.map((planet) => [planet.planet_id, planet.last_update]))
+          new Map(planets.map((planet) => [planet.planet_id, planet.last_update])),
+          LIVE
         ),
       ]);
-      return { character, skills, failed: list.cached?.fromCache === true };
+      const live = [list, ...details.values()].every(({ cached }) => cached?.fromCache === false);
+      return { characterId, skills, live };
     },
   });
   return {
-    skills: new Map(entries.map(({ character, skills }) => [character.characterId, skills])),
-    notRefreshed: entries.filter(({ failed }) => failed).map(({ character }) => character),
+    skills: new Map(entries.map(({ characterId, skills }) => [characterId, skills])),
+    live: new Set(entries.filter(({ live }) => live).map(({ characterId }) => characterId)),
   };
 }
 

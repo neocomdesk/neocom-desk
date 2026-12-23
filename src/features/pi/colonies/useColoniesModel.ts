@@ -199,8 +199,8 @@ export function useColoniesModel(
       knownSecurity?.has(planet.solar_system_id) || altSecurity.has(planet.solar_system_id)
   );
   const [altBuilt, setAltBuilt] = useState<{
-    input: unknown;
-    rosterSkills: unknown;
+    ownerId: number | null;
+    live: boolean;
     byCharacter: ReadonlyMap<number, AltCharacterAdvice>;
   } | null>(null);
   useEffect(() => {
@@ -211,20 +211,22 @@ export function useColoniesModel(
     const built = new Map<number, AltCharacterAdvice>();
     let live = true;
     void (async () => {
-      for (const [characterId, owned] of todo) {
-        built.set(
-          characterId,
-          await askOneAltAdvice(input, owned, security, rosterSkills?.get(characterId))
-        );
+      for (const [altId, owned] of todo) {
+        built.set(altId, await askOneAltAdvice(input, owned, security, rosterSkills?.get(altId)));
         await new Promise((resolve) => setTimeout(resolve, 0));
         if (!live) return;
       }
-      setAltBuilt({ input, rosterSkills, byCharacter: new Map(built) });
+      setAltBuilt({
+        ownerId: characterId,
+        live: rosterSkills !== null,
+        byCharacter: new Map(built),
+      });
     })();
     return () => {
       live = false;
     };
   }, [
+    characterId,
     planAdvice.input,
     roster.colonies,
     rosterSkills,
@@ -234,7 +236,7 @@ export function useColoniesModel(
     knownSecurity,
   ]);
   const altAdvice =
-    allCharacters && planAdvice.input && altBuilt?.input === planAdvice.input
+    allCharacters && planAdvice.input && altBuilt?.ownerId === characterId
       ? altBuilt.byCharacter
       : null;
   const altGroups = useMemo(() => {
@@ -324,8 +326,7 @@ export function useColoniesModel(
         : 'pending';
   const altsPending =
     allCharacters &&
-    (rosterSkills === null ||
-      (adviceState === 'ready' && (altAdvice === null || altBuilt?.rosterSkills !== rosterSkills)));
+    (rosterSkills === null || (adviceState === 'ready' && (altAdvice === null || !altBuilt?.live)));
   const offers = useMemo(
     () => (planAdvice.input && planAdvice.advice ? factoryOffers(planAdvice.input) : []),
     [planAdvice.input, planAdvice.advice]

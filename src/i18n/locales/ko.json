@@ -11214,7 +11214,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
-      "notRefreshed": "새로고침하지 못해 저장된 데이터를 표시합니다: {{names}}",
+      "notRefreshed": "새로고침하지 못해 저장된 데이터를 표시합니다: {{names}}.",
       "switchTo": "{{name}}(으)로 전환",
       "noColonies": "식민지 없음: {{names}}.",
       "skipped": "행성 접근 권한이 없어 건너뜀: {{names}}."

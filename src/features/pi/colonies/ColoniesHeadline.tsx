@@ -17,7 +17,12 @@ function Making({ view }: { view: ColoniesView }) {
           {
             key: 'now',
             label: t('piShared.iskPerDayNow'),
-            value: <span aria-hidden="true" className={cx(skeletonBarClassName, 'h-5 w-12')} />,
+            value: (
+              <>
+                <span className="sr-only">{t('common.loading')}</span>
+                <span aria-hidden="true" className={cx(skeletonBarClassName, 'h-[1lh] w-12')} />
+              </>
+            ),
           },
         ]}
       />

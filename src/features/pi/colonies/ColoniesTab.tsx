@@ -13,6 +13,7 @@ import { assumedCustomsNames } from '../colonyCustoms';
 import { EsiDidntAnswer } from '../EsiDidntAnswer';
 import { hrefWithoutPiPlanet, parsePiPlanet } from '../piPlanLink';
 import { PricesUnavailable } from '../PricesUnavailable';
+import type { RosterCharacter } from '../roster';
 import { AltNotes } from './AltNotes';
 import { ColoniesEmpty } from './ColoniesEmpty';
 import { ColoniesHeadline } from './ColoniesHeadline';
@@ -56,6 +57,19 @@ function useColonyNames(model: ColoniesModel, characterId: number): ColonyNames 
       pilot: (id) => pilots.get(id) ?? t('pi.characterLabel', { id }),
     };
   }, [t, planetNames, productNames, pinTypeNames, activeCharacterName, altGroups, characterId]);
+}
+
+function notRefreshedOwners({
+  roster,
+  rosterRefresh,
+}: Pick<Snapshot, 'roster' | 'rosterRefresh'>): RosterCharacter[] {
+  if (!rosterRefresh) return [];
+  const names = new Map(
+    roster.colonies.map(({ characterId, characterName }) => [characterId, characterName])
+  );
+  return [...names]
+    .filter(([characterId]) => !rosterRefresh.live.has(characterId))
+    .map(([characterId, name]) => ({ characterId, name }));
 }
 
 function useColonySources(model: ColoniesModel): ReadonlyMap<string, ColonySource> {
@@ -253,12 +267,12 @@ export function ColoniesTab({
         />
       )}
       {group('running')}
-      {allCharacters && (
+      {allCharacters && (data?.rosterRefresh || !loading) && (
         <AltNotes
           notLoaded={roster.notLoaded}
           noColonies={roster.noColonies}
           skipped={roster.skipped}
-          notRefreshed={data?.rosterRefresh?.notRefreshed ?? []}
+          notRefreshed={data ? notRefreshedOwners(data) : []}
           onSwitch={switchTo}
         />
       )}
