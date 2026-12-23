@@ -236,7 +236,7 @@ What: character's buy/sell fills; the corporation's fills are not drawn anywhere
 - Layout: Sold / Bought / Net card, then the table card (filter bar on top).
 - Filter bar: reuses `TransactionsFilterBar` (`src/features/character/TransactionsFilterBar.tsx`) — search, Side select, From/To date fields; URL `transactions.*` (`walletTransactionFilter.ts`).
 - Summary card (`TransactionsSummaryStrip.tsx`): date range, Sold / Bought / Net over filtered rows.
-- Columns: Date (`formatTimestamp`, user time zone), Item (`ItemInfoLink`, sticky start), Side (phone hidden), Quantity, Unit price, Total (signed, toned), Margin (phone hidden, header tooltip, cell tooltip shows unit cost + sales tax; "—" if no margin; blank on buys). Default sort date desc; all columns sortable. Virtualized.
+- Columns: Date (`formatTimestamp`, user time zone), Character (only under All characters; after Item on a phone, before it on desktop), Item (`ItemInfoLink`, sticky start), Side (phone hidden), Quantity, Unit price, Total (signed, toned), Margin (phone hidden, header tooltip, cell tooltip shows unit cost + sales tax; "—" if no margin; blank on buys). Default sort date desc; all columns sortable. Virtualized.
 - Highlight: `?highlight=<typeId>` -> newest sell of that item (`transactionHighlight.ts`), pulsed.
 - Margin: `transactionMargins.ts` links `transaction_tax` journal lines to fills (`journalTransactionLinks`), then `realizedMarginReport`: FIFO personal buys as lots; sale margin = total - lot cost - sales tax; none when tax line missing, units not covered by wallet buys, or the type outran its buys (then no margins for that type). Broker fees not included. Computed over all fills, not filtered rows.
 - States: spinner, error, reauth `GrantBanner` (`getCharacterWalletTransactions`), empty, offline vs "refresh failed" copy (`refreshCount`), truncation warning, no filter match + Reset filters.
@@ -249,7 +249,7 @@ What: character's buy/sell fills; the corporation's fills are not drawn anywhere
 - Order slots / capital tied up: `maxMarketOrders` is used only on Overview (`routes/Overview.tsx:39`), no slots usage line on Open orders.
 - Open orders context menu has no "filter to station" or "copy location" (those exist only on Browser book `OrderRowContextMenu.tsx`).
 - History table has no fill time/state detail; `fillTime.ts` engine is not surfaced in History or Open orders.
-- Transactions: personal only; no all-characters view; Margin is before broker fees (`realizedMargin.ts` header) and blank for any sale lacking a journal tax line (journal can reach back shorter than transactions).
+- Transactions: Margin is before broker fees (`realizedMargin.ts` header) and blank for any sale lacking a journal tax line (journal can reach back shorter than transactions).
 - Open orders is active-character gated for load error/redirect (`Navigate` to `/characters`) even though data spans every authenticated character.
 - Price alert: no price-alert action on Open orders rows; alerts reachable only from Browser item header bell (`ItemPriceAlertBell.tsx`) and item context menus (`PriceAlertDialog.tsx`, `ItemContextMenu.tsx`).
 - Location filter remembered device-locally but other filters are not (only URL), so a bare `/market/orders` resets them each launch (`OpenOrdersPanel.tsx:176-192`).
