@@ -57,7 +57,7 @@
       "communities": "Connectez-vous pour partager blueprints, fittings et Plans de compétences avec les gens avec qui vous jouez.",
       "fleets": "Connectez-vous pour mener des opérations de flotte, noter les participants en tant que chef de flotte et répartir les paiements.",
       "srp": "Connectez-vous pour déclarer vos pertes de vaisseaux et suivre chaque demande, si votre corporation utilise le SRP ici.",
-      "corporation": "Connectez-vous pour voir les membres, le portefeuille, les actifs et les structures de votre corporation de joueurs, selon vos rôles en jeu.",
+      "corporation": "Connectez-vous pour voir les membres, le portefeuille, les possessions et les structures de votre corporation de joueurs, selon vos rôles en jeu.",
       "vetting": "Connectez-vous pour voir l’examen qu’un officier vous a demandé et partager vos personnages pour celui-ci."
     }
   },
@@ -4045,7 +4045,7 @@
     "reactionLocationNotSet": "Aucun lieu de réaction défini",
     "detectedFromOre": "+{{quantity}} via minerai",
     "countOwnedOre": "Compter le minerai à retraiter",
-    "countOwnedOreHint": "Les lignes de minéraux ajoutent ce que donnerait le retraitement de votre propre minerai, comme dans Obtenir les minéraux. Utiliser les actifs les remplit ensuite.",
+    "countOwnedOreHint": "Les lignes de minéraux ajoutent ce que donnerait le retraitement de votre propre minerai, comme dans Obtenir les minéraux. Utiliser les possessions les remplit ensuite.",
     "ownedStockScopeLabel": "Source des matériaux possédés",
     "groupOwnedDiffers": "{{group}} tient son propre compte de votre {{material}} : {{groupQty}}, là où ce plan compte {{planQty}}. Ses plans se partagent ce stock.",
     "openTheGroup": "Ouvrir le groupe",
@@ -4075,16 +4075,16 @@
     "detectedOwned": "Vous possédez {{quantity}}",
     "detectedOwnedAtLeast": "Vous possédez ≥ {{quantity}}",
     "detectedOwnedPlacement": "{{character}} — {{location}}",
-    "useDetected": "Utiliser les actifs",
-    "useDetectedFor": "Utiliser les actifs : {{quantity}} de votre {{material}} — {{detected}}",
+    "useDetected": "Utiliser les possessions",
+    "useDetectedFor": "Utiliser les possessions : {{quantity}} de votre {{material}} — {{detected}}",
     "useDetectedQuantity": "Utiliser {{quantity}}",
     "groupClaimedIn": "{{quantity}} dans {{plan}}",
     "groupClaimedInPlans_one": "{{quantity}} dans {{count}} plan du groupe",
     "groupClaimedInPlans_many": "{{quantity}} dans {{count}} plans du groupe",
     "groupClaimedInPlans_other": "{{quantity}} dans {{count}} plans du groupe",
-    "jobReducedOffer": "{{quantity}} déjà utilisé(s) par {{jobs}}, lancé(s) après le dernier chargement de vos actifs",
+    "jobReducedOffer": "{{quantity}} déjà utilisé(s) par {{jobs}}, lancé(s) après le dernier chargement de vos possessions",
     "groupOverClaim": "Les plans du groupe réclament {{quantity}} de plus que ce que vous possédez",
-    "jobBreakdown": "{{assets}} en actifs,\n{{jobs}} en tâches",
+    "jobBreakdown": "{{assets}} en possessions,\n{{jobs}} en tâches",
     "useAllOwned": "Tout utiliser",
     "useNoneOwned": "Ne rien utiliser",
     "autoBuildLabel": "Fabrication auto",
@@ -4257,7 +4257,7 @@
     "bpAcqCovers": "Couvre {{owned}} cycles sur {{needed}}",
     "bpAcqEstimate": "Estimation",
     "bpAcqPurchasesAt": "{{count}} × {{isk}}",
-    "bpAcqOwnedPlace": "Dans vos actifs",
+    "bpAcqOwnedPlace": "Dans vos possessions",
     "bpAcqSharedBy": "Partagé par {{name}}",
     "bpAcqViewContract": "Voir le contrat",
     "bpAcqUse": "Utiliser",
@@ -5103,7 +5103,7 @@
       "useOfOwned": "{{used}} sur {{owned}}",
       "givesColumn": "Donne",
       "sellsForColumn": "Valeur de vente",
-      "incomplete": "actifs de {{names}}",
+      "incomplete": "possessions de {{names}}",
       "buyTitle": "Acheter le reste",
       "buyAs": "Acheter le reste en",
       "asOre": "Minerai compressé",
@@ -5199,9 +5199,9 @@
     "oreHaveDone_many": "Possédé renseigné pour {{count}} minéraux à partir de votre minerai",
     "oreHaveDone_one": "Possédé renseigné pour {{count}} minéral à partir de votre minerai",
     "oreHaveDone_other": "Possédé renseigné pour {{count}} minéraux à partir de votre minerai",
-    "useAllDone_one": "Possédé renseigné pour {{count}} matériau à partir de vos actifs",
-    "useAllDone_many": "Possédé renseigné pour {{count}} matériaux à partir de vos actifs",
-    "useAllDone_other": "Possédé renseigné pour {{count}} matériaux à partir de vos actifs",
+    "useAllDone_one": "Possédé renseigné pour {{count}} matériau à partir de vos possessions",
+    "useAllDone_many": "Possédé renseigné pour {{count}} matériaux à partir de vos possessions",
+    "useAllDone_other": "Possédé renseigné pour {{count}} matériaux à partir de vos possessions",
     "useAllNothing": "Rien à renseigner. Chaque matériau a déjà une quantité, ou vous n'en possédez aucun dans les lieux sélectionnés.",
     "useNoneDone_one": "Possédé effacé pour {{count}} matériau",
     "useNoneDone_many": "Possédé effacé pour {{count}} matériaux",
@@ -5621,7 +5621,7 @@
       "security": "Sécu.",
       "location": "Lieu",
       "quantity": "Qté",
-      "incomplete": "Les biens de certains personnages ne se sont pas chargés entièrement, cette liste peut donc être incomplète."
+      "incomplete": "Les possessions de certains personnages ne se sont pas chargées entièrement, cette liste peut donc être incomplète."
     },
     "inJobs": "{{quantity}} en tâches",
     "jobsElsewhere_many": "{{count}} tâches livrent ailleurs et ne sont pas comptées",
@@ -5854,7 +5854,7 @@
     "acceleratorEnds": "Fin {{at}}",
     "acceleratorDetectedHint": "Deviné d'après les attributs de ce personnage. EVE ne nous dit pas quand il se termine. Cliquez sur le crayon pour définir la date de fin.",
     "acceleratorEdit": "Modifier l'accélérateur de {{name}}",
-    "netWorthTooltip": "Au {{day}} : ISK {{isk}} · actifs {{assets}} · ordres d'achat {{escrow}} · ordres de vente {{sellOrders}} · contrats {{contracts}}",
+    "netWorthTooltip": "Au {{day}} : ISK {{isk}} · possessions {{assets}} · ordres d'achat {{escrow}} · ordres de vente {{sellOrders}} · contrats {{contracts}}",
     "queueState": "File",
     "queueStates": {
       "training": "En entraînement",
@@ -6923,10 +6923,10 @@
         "empty": "Aucun skyhook ne peut être raidé maintenant ou bientôt."
       },
       "routeSafety": {
-        "title": "Sécurité de l'itinéraire",
+        "title": "Sécurité du trajet",
         "description": "Kills de joueurs le long de votre itinéraire enregistré ces dernières 24 heures",
         "empty": "Aucun itinéraire enregistré",
-        "emptyLink": "Ouvrir Sécurité de l'itinéraire",
+        "emptyLink": "Ouvrir Sécurité du trajet",
         "col": {
           "system": "Système",
           "kills": "Kills (24 h)",
@@ -7518,12 +7518,12 @@
       "corpAssets": {
         "title": "Possessions de corp",
         "description": "Sécurité des actifs, objets saisis et livrés, et stock sous la cible",
-        "empty": "La corporation ne possède aucun actif et n'a aucune cible de stock.",
+        "empty": "La corporation n'a aucune possession ni cible de stock.",
         "allClear": "Rien en sécurité des actifs, saisi ou en attente, et toutes les cibles de stock sont atteintes.",
         "unit_one": "point à surveiller",
         "unit_many": "points à surveiller",
         "unit_other": "points à surveiller",
-        "truncated": "La liste des actifs a été tronquée, les décomptes peuvent donc être incomplets.",
+        "truncated": "La liste des possessions a été tronquée, les décomptes peuvent donc être incomplets.",
         "line": {
           "safety": "Sécurité des actifs",
           "impounded": "Saisis",
@@ -7807,7 +7807,7 @@
         "netWorth": {
           "note": "+0,8 Md ce mois-ci",
           "wallet": "Portefeuille",
-          "assets": "Actifs",
+          "assets": "Possessions",
           "orders": "Ordres de vente"
         },
         "orders": {
@@ -8109,12 +8109,12 @@
       "listSummary": "{{note}} : {{items}}. Passez au Tableau pour les chiffres.",
       "moreInTable": "{{shown}} affichés sur {{count}} ; le Tableau les liste tous.",
       "places": {
-        "note": "Valeur des actifs par station.",
+        "note": "Valeur des possessions par station.",
         "elsewhere": "Dans l’espace / autre",
-        "summary": "Valeur des actifs par station : {{stations}}.",
+        "summary": "Valeur des possessions par station : {{stations}}.",
         "topShare": "{{place}} détient {{share}} % de la valeur.",
         "onePlace": "Toute la valeur se trouve à {{place}} : {{value}}.",
-        "partial": "Ne couvre que les actifs qui ont été lus.",
+        "partial": "Ne couvre que les possessions qui ont été lues.",
         "rest_one": "Reste ({{count}})",
         "rest_many": "Reste ({{count}})",
         "rest_other": "Reste ({{count}})",
@@ -9273,10 +9273,10 @@
       "employment": "Impossible de charger votre historique d’emploi",
       "contracts": "Impossible de charger vos contrats",
       "mail": "Impossible de charger votre courrier",
-      "assets": "Impossible de charger vos actifs",
+      "assets": "Impossible de charger vos possessions",
       "tax": "Impossible de charger le registre des taxes",
       "overview": "Impossible de charger vos journaux de minage",
-      "corpAssets": "Impossible de charger les actifs de la corporation",
+      "corpAssets": "Impossible de charger les possessions de la corporation",
       "corpJournal": "Impossible de charger le journal du portefeuille de la corporation",
       "corpDivisions": "Impossible de charger les soldes du portefeuille de la corporation",
       "interactions": "Impossible de charger vos interactions",
@@ -9311,7 +9311,7 @@
       "walletCrumb": "Portefeuille",
       "layers": {
         "isk": "ISK",
-        "assets": "Actifs",
+        "assets": "Possessions",
         "escrow": "Séquestre des ordres",
         "sellOrders": "Ordres de vente",
         "contracts": "Dans des contrats"
@@ -11385,8 +11385,8 @@
         "waypointAllDone": "Définir tous les points de passage",
         "waypointTrip": "Définir les points de passage de ce trajet",
         "waypointTripDone": "Définir les points de passage de ce trajet",
-        "routeSafetyAll": "Sécurité de l'itinéraire (complet)",
-        "routeSafetyCut": "Sécurité de l'itinéraire vérifie les {{max}} premiers arrêts de cet itinéraire.",
+        "routeSafetyAll": "Sécurité du trajet (complet)",
+        "routeSafetyCut": "Sécurité du trajet vérifie les {{max}} premiers arrêts de cet itinéraire.",
         "condition_highsec": "Haute sécurité uniquement",
         "condition_lowsec_one": "{{count}} système de basse sécurité",
         "condition_lowsec_many": "{{count}} systèmes de basse sécurité",
@@ -11411,8 +11411,8 @@
           "tip": "{{name}}\nSécurité {{security}}\nVaisseaux détruits, dernière heure : {{ships}}\nCapsules détruites, dernière heure : {{pods}}",
           "unknown": "inconnu"
         },
-        "showInRouteSafety": "Sécurité de l'itinéraire",
-        "showInRouteSafetyAria": "Afficher dans Sécurité de l'itinéraire, étape {{n}}",
+        "showInRouteSafety": "Sécurité du trajet",
+        "showInRouteSafetyAria": "Afficher dans Sécurité du trajet, étape {{n}}",
         "noLegs": "Rien dans cet itinéraire ne nécessite de trajet.",
         "leftOutTitle": "Exclu de cet itinéraire",
         "leftOut_cap": "{{place}} ({{name}}) : {{volume}} m³ dépassent la limite de dix arrêts. Planifiez un autre transport.",
@@ -16035,7 +16035,7 @@
     "visitor": {
       "orders": "Connectez-vous pour voir vos ordres ouverts.",
       "history": "Connectez-vous pour voir les transactions de votre portefeuille.",
-      "stock": "Connectez-vous pour suivre vos objectifs de stock par rapport à vos actifs.",
+      "stock": "Connectez-vous pour suivre vos objectifs de stock par rapport à vos possessions.",
       "hauling": "Utilise les frais et les emplacements d'ordres d'un nouveau pilote. Connectez-vous pour utiliser les vôtres."
     },
     "mutamarket": {
@@ -16467,7 +16467,7 @@
         "whyAsk": "le plus bas entre les ventes récentes ({{recent}}) et l'offre la moins chère ({{undercut}}).",
         "whyAskRounded": "le plus bas entre les ventes récentes ({{recent}}) et l'offre la moins chère ({{undercut}}), arrondi à l'inférieur.",
         "hubMarket": "Marché de {{hub}}",
-        "routeSafety": "Sécurité de l'itinéraire",
+        "routeSafety": "Sécurité du trajet",
         "lastSalesSplit": "Dernières ventes ({{date}}) : {{high}} sur une offre, {{low}} sur un ordre d'achat."
       },
       "holds": {
@@ -16636,7 +16636,7 @@
         "staysLabel": "Objets qui restent à bord",
         "nothingBought": "Rien à acheter sur cette étape.",
         "copyFailed": "Impossible de copier la liste.",
-        "fly": "Naviguer avec Sécurité de l'itinéraire",
+        "fly": "Naviguer avec Sécurité du trajet",
         "sellNowFill": {
           "label": "Remplir le reste avec des objets en Vente immédiate",
           "loading": "Analyse des ordres d'achat…",
@@ -16799,9 +16799,9 @@
       "ownedBeneath": "{{qty}} possédés",
       "minusOwned": "Moins ce que je possède à",
       "minusOwnedIncludeShips": "Inclure les objets sur les vaisseaux",
-      "minusOwnedFailed": "Impossible de lire vos actifs : rien n'est soustrait.",
+      "minusOwnedFailed": "Impossible de lire vos possessions : rien n'est soustrait.",
       "minusOwnedChip": "Moins possédé · {{station}}",
-      "minusOwnedGrantTitle": "Le stock possédé nécessite l'autorisation Actifs",
+      "minusOwnedGrantTitle": "Le stock possédé nécessite l'autorisation Possessions",
       "recentLabel": "{{names}} · {{age}}",
       "recentLabelMore": "{{names}} +{{count}} autres · {{age}}",
       "clearRecent": "Effacer les listes récentes",
@@ -16860,7 +16860,7 @@
         "label": "Systèmes pour le stock possédé",
         "search": "Système ou région",
         "noResults": "Aucun système correspondant",
-        "noAssets": "Aucun actif trouvé",
+        "noAssets": "Aucune possession trouvée",
         "short": "Systèmes",
         "selectAll": "Tous",
         "selectNone": "Aucun",
@@ -17066,12 +17066,12 @@
         "badCount": "Saisissez un nombre entier, 0 ou plus.",
         "toBuy": "À acheter",
         "stale": "La sélection ou la base de prix a changé. Évaluez à nouveau.",
-        "readingAssets": "Lecture de vos actifs…",
-        "assetsFailed": "Impossible de lire vos actifs : les objets manquants sont inconnus.",
+        "readingAssets": "Lecture de vos possessions…",
+        "assetsFailed": "Impossible de lire vos possessions : les objets manquants sont inconnus.",
         "fullList": "Afficher la liste complète",
         "nothing": "Rien à acheter",
         "noPrice": "Aucun prix",
-        "partialAssets": "Actifs incomplets pour {{names}}.",
+        "partialAssets": "Possessions incomplètes pour {{names}}.",
         "copyHeld": "Évaluez à nouveau d’abord",
         "edit": "Modifier",
         "hulls_one": "{{count}} coque",
@@ -17911,8 +17911,8 @@
       "caption": "Vos contrats — coursier, échange d'objets et enchères."
     },
     "assets": {
-      "label": "Actifs",
-      "caption": "Votre liste d'actifs dans chaque station et structure."
+      "label": "Possessions",
+      "caption": "Votre liste de possessions dans chaque station et structure."
     },
     "industry": {
       "label": "Industrie",
@@ -17968,7 +17968,7 @@
     },
     "autopilot": {
       "label": "Points de passage du pilote automatique",
-      "caption": "Définir des points de passage dans votre client EVE depuis Sécurité de l'itinéraire, les carnets d'ordres et les menus contextuels des stations."
+      "caption": "Définir des points de passage dans votre client EVE depuis Sécurité du trajet, les carnets d'ordres et les menus contextuels des stations."
     },
     "openWindow": {
       "label": "Ouvrir dans EVE",
@@ -18348,7 +18348,7 @@
           "securityLowsec": "Lowsec (0,4 à 0,1) : pas de CONCORD. Les tourelles sentinelles des portes stellaires et des stations tirent sur un agresseur ; ailleurs dans le système, aucun PNJ ne réagit.",
           "securityNullsec": "Nullsec (0,0 et moins) : aucun PNJ ne réagit à une attaque. Les joueurs en revendiquent une grande part, et peuvent déployer des bulles qui empêchent un vaisseau de warper.",
           "securityWormhole": "Espace des trous de ver : pas de portes stellaires, et les trous de ver qui y mènent s’ouvrent et se ferment. Aucun PNJ ne réagit à une attaque, les bulles sont autorisées, et Local ne liste un pilote qu’une fois qu’il a parlé.",
-          "securityRoute": "<route>Voyage › Sécurité de l’itinéraire</route> liste chaque système d’un itinéraire avec sa sécurité et les vaisseaux qui y ont été détruits durant la dernière heure. Dans ses Règles d’itinéraire, la préférence d’itinéraire « {{preference}} » choisit les systèmes de plus haute sécurité, même si l’itinéraire est plus long.",
+          "securityRoute": "<route>Voyage › Sécurité du trajet</route> liste chaque système d’un itinéraire avec sa sécurité et les vaisseaux qui y ont été détruits durant la dernière heure. Dans ses Règles d’itinéraire, la préférence d’itinéraire « {{preference}} » choisit les systèmes de plus haute sécurité, même si l’itinéraire est plus long.",
           "learnMore": "Le <uni>Guide du nouveau joueur d’EVE University</uni> explique les idées de base du jeu, et sa page <money>Making Money</money> compare les façons de gagner des ISK. Les problèmes de compte, de facturation et en jeu relèvent du <ccp>site d’assistance de CCP</ccp>, pas de Neocom Desk."
         },
         "delete": "Paramètres › Déconnexion et suppression › Supprimer toutes les données retire de notre serveur les données synchronisées de chaque personnage, ainsi que la liste des personnages qui sont les vôtres, puis efface cet appareil. Un autre appareil connecté garde sa propre copie et peut la resynchroniser. Déconnecter tous les personnages ne vide que cet appareil. Supprimer toutes les données propose aussi de quitter vos Communautés (coché par défaut), ce qui supprime aussitôt ce que vous y avez partagé, ainsi que vos Demandes et Engagements ; décochez pour y rester. Un admin de Communauté ne peut pas partir : une Communauté que vous dirigez est donc ignorée, transmettez-la ou supprimez-la, ce qui la supprime pour chaque Membre. Un personnage sans synchronisation depuis 90 jours est retiré automatiquement de ses Communautés. Les Demandes SRP et les lignes du Livre des taxes de corp font partie des registres de la corporation et restent avec elle ; Combien de temps mes données sont-elles conservées ? dit quand elles disparaissent. Les ops de flotte partagées que vous avez créées pour votre alliance ou via un lien sont aussi supprimées. Celles créées pour une corporation ou une Communauté restent, tout comme vos inscriptions et présences aux ops d’autres personnes, jusqu’à 30 jours après la fin de l’op.",
@@ -18387,11 +18387,11 @@
           "buildPlans": "Plans de production et plans d’invention : blueprint, runs, ME/TE, installation, hub et choix du décrypteur.",
           "productionRuns": "Productions et Inventions, avec les ventes et ordres que vous avez liés.",
           "quickbar": "Votre barre rapide du marché.",
-          "stationPins": "Les stations et structures que vous avez épinglées dans Actifs.",
+          "stationPins": "Les stations et structures que vous avez épinglées dans Possessions.",
           "piPicks": "Les ressources choisies par planète dans l’onglet PI.",
           "miningTax": "Les bénéficiaires du minage lunaire, les attributions, les liens de paiement et l’historique des modifications que l’application y a apportées pour vous.",
           "fittings": "Les fits enregistrés dans Mes fittings : nom et code de partage.",
-          "netWorthSnapshots": "L’historique quotidien de votre valeur nette : portefeuille, valeur des actifs, PLEX et ordres sous séquestre par jour, en simples nombres.",
+          "netWorthSnapshots": "L’historique quotidien de votre valeur nette : portefeuille, valeur des possessions, PLEX et ordres sous séquestre par jour, en simples nombres.",
           "characterAccelerators": "Quel accélérateur cérébral, d’après vous, est actif sur chaque personnage : son bonus et sa fin.",
           "miningTaxNote": "Inclut les totaux de minerai et d’ISK tels qu’enregistrés, car cet enregistrement fait office de facture.",
           "notificationFeed": "Les alertes que vous avez déjà vues.",
@@ -18404,17 +18404,17 @@
             "market": "Marché : % de prix de l’évaluation, valeur ISK par LP, avertissement de caution de transport, multiple de signalement des contrats d’objets, et les frais de courtage de structure que vous avez saisis.",
             "skills": "Compétences : Alpha/Omega par personnage, le plan de compétences cible, le suivi de l’extraction de SP et son seuil, et les personnages que vous avez marqués comme Ferme à SP. Clones : les noms que vous avez donnés à vos clones de saut.",
             "fittings": "Fits : vos profils de dégâts et de cibles, et lesquels sont actifs.",
-            "pi": "PI et taxe de minage : taux de douane personnalisés (pour un système entier ou une seule colonie), types de minerai étiquetés, valorisation ou non du minerai compressé, façon dont le formulaire Attribuer modifie les valeurs de minerai, relevés de lunes reliés à un bénéficiaire par Attribuer les taxes, et jours du registre dont vous avez retiré l’attribution pour que les systèmes par défaut d’un bénéficiaire ne les reprennent pas. Actifs : le taux de raffinage saisi pour votre propre structure, sa taxe de retraitement, et les surnoms donnés à vos stations et structures (affichés uniquement sur la page Actifs), et les bureaux des douanes associés à une planète. Marché : les marchés que vous approvisionnez, avec leurs objectifs de stock. Relevé de minage : les liens de relevé créés ou ouverts, les noms donnés, vos modèles d’infos de relevé, et les corporations masquées dans Ajouter mes autres corps.",
-            "layout": "Disposition : la disposition de votre Tableau de corp, une ancienne copie de la disposition de votre Aperçu (conservée uniquement pour qu’un nouvel appareil puisse en partir ; chaque appareil garde désormais la sienne), les objectifs de stock définis sur les actifs de corporation, les cartes de l’Aperçu masquées et réordonnées d’avant la grille de widgets, les pages masquées de la navigation, et les couleurs données aux pages. Autorisations : les Autorisations pour lesquelles vous avez dit de ne plus demander.",
-            "travel": "Voyage : préférence d’itinéraire, pénalité de sécurité, systèmes évités (et si la liste est active), et évitement des systèmes EDENCOM, triglavian, avec destructions de capsules récentes (avec votre seuil) et sans loi. Sécurité de l’itinéraire : passage ou non par Thera / Turnur, la taille de votre vaisseau, la durée de vie minimale du trou et quels hubs. Les notes écrites sur les systèmes solaires (500 caractères au plus chacune, n’y mettez donc rien de privé). Infos de lieu : vos heures de jeu.",
+            "pi": "PI et taxe de minage : taux de douane personnalisés (pour un système entier ou une seule colonie), types de minerai étiquetés, valorisation ou non du minerai compressé, façon dont le formulaire Attribuer modifie les valeurs de minerai, relevés de lunes reliés à un bénéficiaire par Attribuer les taxes, et jours du registre dont vous avez retiré l’attribution pour que les systèmes par défaut d’un bénéficiaire ne les reprennent pas. Possessions : le taux de raffinage saisi pour votre propre structure, sa taxe de retraitement, et les surnoms donnés à vos stations et structures (affichés uniquement sur la page Possessions), et les bureaux des douanes associés à une planète. Marché : les marchés que vous approvisionnez, avec leurs objectifs de stock. Relevé de minage : les liens de relevé créés ou ouverts, les noms donnés, vos modèles d’infos de relevé, et les corporations masquées dans Ajouter mes autres corps.",
+            "layout": "Disposition : la disposition de votre Tableau de corp, une ancienne copie de la disposition de votre Aperçu (conservée uniquement pour qu’un nouvel appareil puisse en partir ; chaque appareil garde désormais la sienne), les objectifs de stock définis sur les possessions de corporation, les cartes de l’Aperçu masquées et réordonnées d’avant la grille de widgets, les pages masquées de la navigation, et les couleurs données aux pages. Autorisations : les Autorisations pour lesquelles vous avez dit de ne plus demander.",
+            "travel": "Voyage : préférence d’itinéraire, pénalité de sécurité, systèmes évités (et si la liste est active), et évitement des systèmes EDENCOM, triglavian, avec destructions de capsules récentes (avec votre seuil) et sans loi. Sécurité du trajet : passage ou non par Thera / Turnur, la taille de votre vaisseau, la durée de vie minimale du trou et quels hubs. Les notes écrites sur les systèmes solaires (500 caractères au plus chacune, n’y mettez donc rien de privé). Infos de lieu : vos heures de jeu.",
             "fleets": "Flottes : vos valeurs par défaut de paiement de flotte (règle de partage, retenue, hub de valorisation du butin et base de prix) et vos jeux de règles de remboursement."
           }
         },
         "local": {
           "title": "Conservé uniquement sur cet appareil",
           "description": "Tout ce qui est lu depuis EVE est enregistré ici et n’est pas envoyé, hormis ce que vous choisissez de partager avec une Communauté ou d’activer pour les alertes, ainsi que les Demandes SRP et le Livre des taxes de corp de votre corporation (Que stockent SRP et le Livre des taxes de corp ?).",
-          "esi": "Les données EVE de vos personnages : actifs, portefeuille, contrats, courrier, contacts, clones, calendrier, compétences, file de compétences, tâches industrielles et colonies.",
-          "corp": "Données de corporation : portefeuille, membres, structures, actifs et extractions lunaires.",
+          "esi": "Les données EVE de vos personnages : possessions, portefeuille, contrats, courrier, contacts, clones, calendrier, compétences, file de compétences, tâches industrielles et colonies.",
+          "corp": "Données de corporation : portefeuille, membres, structures, possessions et extractions lunaires.",
           "market": "Prix du marché, carnets d’ordres et boutiques LP.",
           "miningHistory": "Un an de registre de minage, plus long que les 30 jours que renvoie EVE.",
           "walletHistory": "Un an de journal de portefeuille et de transactions, plus long que les 30 jours que renvoie EVE. Absent des sauvegardes.",
@@ -18423,13 +18423,13 @@
           "login": "Votre jeton de connexion EVE.",
           "loginNote": "Il ne quitte jamais cet appareil. Quelques fonctions facultatives conservent à la place un jeton séparé et chiffré sur notre serveur. Alertes application fermée en conserve un limité aux notifications, plus la position et les en-têtes de courrier si vous les ajoutez, pour chaque personnage pour lequel vous l’activez, supprimé quand vous le désactivez ou retirez le personnage. Le suivi de flotte par le serveur ajoute une autorisation de plus, la lecture de flotte, à ce même jeton pour le chef de flotte qui l’active, ou crée un jeton avec cette seule autorisation ; il lit la flotte une fois par minute, s’arrête de lui-même après 12 heures ou à la fin de l’op, et un jeton qui ne détient que cette autorisation est alors supprimé. La synchronisation automatique d’un Livre des taxes de corp en conserve un avec quelques lectures de corporation pour l’officier qui l’active, supprimé quand lui ou le PDG la désactive ou qu’il perd le rôle. Rejoindre un Livre des taxes de corp comme propriétaire de lune en conserve un limité au registre de minage et aux emplacements des structures de cette corporation, ainsi qu’aux notifications du personnage qui se connecte, supprimé quand le propriétaire de lune quitte le livre ou en est retiré.",
           "preferences": "Les réglages d’affichage (taille du texte, format de l’heure) et les tris, filtres et sections que chaque page mémorise.",
-          "ansiblex": "La liste des portes de saut Ansiblex de Sécurité de l’itinéraire, et si Sécurité de l’itinéraire l’utilise. L’accès aux structures est une information privée d’alliance : elle ne quitte donc jamais cet appareil."
+          "ansiblex": "La liste des portes de saut Ansiblex de Sécurité du trajet, et si Sécurité du trajet l’utilise. L’accès aux structures est une information privée d’alliance : elle ne quitte donc jamais cet appareil."
         },
         "communities": {
           "title": "Partagé avec une Communauté que vous rejoignez",
           "description": "Uniquement si vous créez ou rejoignez une Communauté, et seulement les parties que vous choisissez. Chaque Membre de cette Communauté peut le lire, et cela se trouve sur notre serveur (Google Firebase), classé sous l’ID EVE de votre personnage.",
           "membership": "Le nom et l’ID EVE de votre personnage, et les Communautés dont il fait partie. L’admin voit aussi un personnage en attente d’adhésion et les invitations par courrier qu’il a envoyées.",
-          "blueprints": "Les blueprints que vous partagez : type, ME/TE, runs, et la station ou structure et le système où chacun se trouve. Jamais les conteneurs, hangars ou ID d’objets. Lus depuis vos actifs sur cet appareil et tenus à jour automatiquement tant que l’application est ouverte.",
+          "blueprints": "Les blueprints que vous partagez : type, ME/TE, runs, et la station ou structure et le système où chacun se trouve. Jamais les conteneurs, hangars ou ID d’objets. Lus depuis vos possessions sur cet appareil et tenus à jour automatiquement tant que l’application est ouverte.",
           "fittings": "Les fits que vous partagez : nom, coque et code de partage. Jamais les notes ni vos compétences.",
           "plans": "Les Plans de compétences que vous partagez, un à la fois : nom et objectifs de compétences ordonnés. Jamais les jalons, implants ni vos compétences entraînées.",
           "requests": "Les Demandes que vous publiez : les objets et quantités, un lieu, une note d’une ligne, si vous voulez être prévenu des Engagements dans l’application ou par courrier, et le nom de votre personnage.",
@@ -18450,7 +18450,7 @@
           "shareLinks": "Liens de partage : l’évaluation, le fit, le D-Scan ou le Relevé que vous avez partagé (objets, texte du scan, lieu et notes d’un Relevé, et noms des personnages de qui l’a lancé ou collé un scan), sous un ID de lien aléatoire sans compte ni ID de personnage. Quiconque a le lien peut le lire, et quiconque a un lien de Relevé peut ajouter des scans. Il cesse de fonctionner après 7 jours puis est supprimé automatiquement, jusqu’à un jour plus tard. Il ne peut pas être supprimé plus tôt.",
           "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Déconnexion et suppression › Supprimer toutes les données.",
           "fleetOps": "Une op de flotte que vous gardez Privée reste sur cet appareil. Celle que vous partagez avec une corporation, une alliance, une Communauté ou toute personne ayant un lien est stockée sur notre serveur (Google Firebase) : l’op et ses fits de doctrine, les inscriptions et la liste d’attente (nom et ID du personnage, vaisseau, fit, rôle et, si le pilote le partage, la vérification des compétences), et la présence, qui contient l’ID de personnage de chaque pilote vu dans la flotte, y compris des pilotes qui n’ont jamais utilisé Neocom Desk, avec heures, vaisseaux et systèmes solaires. Une op qui rembourse les pertes stocke aussi ses conditions et chaque demande de perte : le nom et l’ID du pilote, le lien du killmail, quand et dans quel vaisseau la perte a eu lieu, sa valeur, l’état de la demande, le montant et toute raison écrite par le créateur de l’op. Le créateur de l’op peut aussi ajouter une demande pour n’importe quel pilote à partir de son killmail. Une demande est vue par le pilote concerné et le créateur de l’op, et est supprimée avec l’op. Pour trouver les ops partagées avec vous, l’application envoie à notre serveur le jeton d’accès EVE de courte durée de chaque personnage connecté tant qu’elle est ouverte et en ligne : environ chaque minute tant qu’une op partagée que vous détenez est en cours, toutes les 5 minutes tant que vous en détenez une autre, et toutes les 30 minutes sinon. Le serveur le vérifie, peut l’utiliser pour lire les rôles de corporation de ce personnage, et ne le stocke pas. Si le chef de flotte active le suivi par le serveur pour une op, notre serveur lit aussi les membres de cette flotte depuis EVE une fois par minute avec l’autorisation de lecture de flotte du chef, écrit la présence ci-dessus, et s’arrête de lui-même après 12 heures ou à la fin de l’op.",
-          "writes": "Écritures dans EVE, uniquement quand vous agissez : ouvrir un courrier le marque comme lu dans EVE, répondre à une invitation du calendrier envoie votre réponse, Courrier envoie ce que vous avez écrit via votre compte (comme les courriers d’invitation de Communauté et d’Engagement, une fois que vous appuyez sur Envoyer, et le courrier de résultat qu’envoie au pilote l’Approbation ou le Rejet d’un officier SRP), enregistrer un fit dans EVE l’y crée ou le remplace, Définir les points de passage dans le jeu de Sécurité de l’itinéraire remplace vos points de passage du pilote automatique, et Ouvrir dans EVE ouvre une fenêtre dans votre client. Rien d’autre n’est jamais écrit.",
+          "writes": "Écritures dans EVE, uniquement quand vous agissez : ouvrir un courrier le marque comme lu dans EVE, répondre à une invitation du calendrier envoie votre réponse, Courrier envoie ce que vous avez écrit via votre compte (comme les courriers d’invitation de Communauté et d’Engagement, une fois que vous appuyez sur Envoyer, et le courrier de résultat qu’envoie au pilote l’Approbation ou le Rejet d’un officier SRP), enregistrer un fit dans EVE l’y crée ou le remplace, Définir les points de passage dans le jeu de Sécurité du trajet remplace vos points de passage du pilote automatique, et Ouvrir dans EVE ouvre une fenêtre dans votre client. Rien d’autre n’est jamais écrit.",
           "export": "Les sauvegardes (Paramètres › Application et sauvegarde) sont des fichiers chiffrés par mot de passe, jetons de connexion inclus. Une n’est écrite que lorsque vous appuyez sur le bouton, et enregistrée uniquement là où vous la placez. Nous ne la voyons jamais."
         },
         "privacyLink": "Tous les détails figurent dans la <privacy>Politique de confidentialité</privacy>."
@@ -18472,7 +18472,7 @@
           "jobsKept": "jusqu’à ce que vous retiriez le personnage.",
           "alerts": "Alertes :",
           "alertsKept": "les 300 plus récentes.",
-          "esi": "Les données EVE de vos personnages (actifs, portefeuille, compétences, listes de courrier) :",
+          "esi": "Les données EVE de vos personnages (possessions, portefeuille, compétences, listes de courrier) :",
           "esiKept": "remplacées à chaque actualisation.",
           "lookups": "Noms, objets et stations recherchés :",
           "lookupsKept": "30 jours après leur dernière recherche.",
@@ -18775,8 +18775,8 @@
       "skyhookRaidableNearbyJumpsOption_one": "{{count}} saut",
       "skyhookRaidableNearbyJumpsOption_many": "{{count}} sauts",
       "skyhookRaidableNearbyJumpsOption_other": "{{count}} sauts",
-      "skyhookRaidableNearbyRouteRulesHint": "Les sauts sont comptés depuis votre système actuel, selon les règles d’itinéraire de Sécurité de l’itinéraire. Une alerte par skyhook et par fenêtre de pillage, uniquement quand l’application est ouverte.",
-      "incursionNearbyRouteRulesHint": "Les sauts sont comptés depuis votre système actuel, selon les règles d’itinéraire de Sécurité de l’itinéraire (préférence, systèmes évités, trous de ver, ponts de saut). Une alerte par Incursion, uniquement quand l’application est ouverte.",
+      "skyhookRaidableNearbyRouteRulesHint": "Les sauts sont comptés depuis votre système actuel, selon les règles d’itinéraire de Sécurité du trajet. Une alerte par skyhook et par fenêtre de pillage, uniquement quand l’application est ouverte.",
+      "incursionNearbyRouteRulesHint": "Les sauts sont comptés depuis votre système actuel, selon les règles d’itinéraire de Sécurité du trajet (préférence, systèmes évités, trous de ver, ponts de saut). Une alerte par Incursion, uniquement quand l’application est ouverte.",
       "structureFuelLowThresholdLabel": "Prévenir quand le carburant restant passe sous :",
       "structureFuelLowThresholdOption_one": "{{count}} jour",
       "structureFuelLowThresholdOption_many": "{{count}} jours",
@@ -19088,7 +19088,7 @@
       "askAgainAria": "Redemander {{permission}}",
       "unlocks": {
         "fleets": "Débloque le suivi de flotte quand vous êtes chef de flotte",
-        "corp": "Débloque Tableau de corp, Membres, Portefeuille de corp, Actifs de corp, Lunes, vue officier SRP",
+        "corp": "Débloque Tableau de corp, Membres, Portefeuille de corp, Possessions de corp, Lunes, vue officier SRP",
         "corpProjects": "Débloque les projets de corp dans Opportunités de fabrication",
         "killmails": "Débloque la liste SRP des vaisseaux perdus",
         "mercenaryDens": "Débloque le widget d’Aperçu Repaires de mercenaires et les alertes de repaires",
@@ -19100,15 +19100,15 @@
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",
     "systemSublabel": "Système · {{security}}",
-    "emptyTitle": "Cherchez une page, un objet, un actif, un pilote ou une commande",
+    "emptyTitle": "Cherchez une page, un objet, une possession, un pilote ou une commande",
     "emptyHint": "Ou collez un fit, une liste d’objets, une liste Local ou un D-Scan",
     "title": "Palette de commandes",
     "placeholder": "Rechercher pages, objets, pilotes…",
-    "inputLabel": "Rechercher pages, commandes, personnages, actifs, objets et pilotes",
+    "inputLabel": "Rechercher pages, commandes, personnages, possessions, objets et pilotes",
     "resultsLabel": "Résultats",
     "keyHint": "↑ ↓ naviguer · ↵ ouvrir · Échap fermer",
     "noResults": "Aucun résultat.",
-    "noResultsVisitor": "Aucun résultat. Connectez-vous avec EVE Online pour chercher aussi des noms de pilotes partiels, vos actifs et vos contacts.",
+    "noResultsVisitor": "Aucun résultat. Connectez-vous avec EVE Online pour chercher aussi des noms de pilotes partiels, vos possessions et vos contacts.",
     "loadingGroup": "Recherche…",
     "groupError": "Impossible de charger ces résultats.",
     "unavailable": "La recherche ne s’est pas chargée. Rechargez la page pour réessayer.",
@@ -19126,7 +19126,7 @@
       "pages": "Pages",
       "commands": "Commandes",
       "characters": "Personnages",
-      "assets": "Actifs",
+      "assets": "Possessions",
       "contacts": "Contacts",
       "lpStores": "Boutiques LP",
       "ships": "Vaisseaux",
@@ -19376,7 +19376,7 @@
         "perDay": "{{rate}}/jour",
         "perDayRemembered": "~{{rate}}/jour",
         "noBayAccess": "Illisible",
-        "noBayAccessHint": "Les blocs de carburant sont lus dans les actifs de corporation, que seul un Directeur peut voir, ou la lecture a échoué. Ces structures n’affichent que le temps restant.",
+        "noBayAccessHint": "Les blocs de carburant sont lus dans les possessions de corporation, que seul un Directeur peut voir, ou la lecture a échoué. Ces structures n’affichent que le temps restant.",
         "total_one": "Total {{blocks}} bloc · {{volume}} m³",
         "total_many": "Total {{blocks}} blocs · {{volume}} m³",
         "total_other": "Total {{blocks}} blocs · {{volume}} m³",
@@ -19673,17 +19673,17 @@
       "roleLine": "Le portefeuille de la corporation nécessite le rôle Directeur, Comptable ou Comptable junior."
     },
     "assets": {
-      "title": "Actifs de corp",
-      "refresh": "Actualiser les actifs de corp",
-      "empty": "Aucun actif de corporation",
-      "fetchTruncatedNotice": "Affichage des {{shown}} premiers actifs. Cette corporation en a davantage.",
-      "noAccessTitle": "Les actifs de corp nécessitent le rôle Directeur",
-      "noAccessHint": "EVE ne montre la liste des actifs de la corporation qu’à un Directeur. Aucun autre rôle de corporation ne peut la voir, et accorder l’accès ici n’y changera rien.",
-      "roleLine": "La liste des actifs de la corporation nécessite le rôle Directeur.",
+      "title": "Possessions de corp",
+      "refresh": "Actualiser les possessions de corp",
+      "empty": "Aucune possession de corporation",
+      "fetchTruncatedNotice": "Affichage des {{shown}} premières possessions. Cette corporation en a davantage.",
+      "noAccessTitle": "Les possessions de corp nécessitent le rôle Directeur",
+      "noAccessHint": "EVE ne montre la liste des possessions de la corporation qu’à un Directeur. Aucun autre rôle de corporation ne peut la voir, et accorder l’accès ici n’y changera rien.",
+      "roleLine": "La liste des possessions de la corporation nécessite le rôle Directeur.",
       "searchPlaceholder": "Rechercher des objets…",
       "unknownLocation": "Position n° {{locationId}}",
       "unknownPlace": "Position inconnue",
-      "tabsLabel": "État des actifs",
+      "tabsLabel": "État des possessions",
       "tab": {
         "all": "Tous",
         "offices": "Bureaux",
@@ -19739,8 +19739,8 @@
         "divisionsInUse": "Divisions utilisées",
         "emptyOffice": "Bureau vide"
       },
-      "itemTableLabel": "Actifs de la corporation par objet",
-      "locationTableLabel": "Actifs de la corporation par position",
+      "itemTableLabel": "Possessions de la corporation par objet",
+      "locationTableLabel": "Possessions de la corporation par position",
       "noneOwned": "aucun possédé",
       "morePlacements": "+{{count}} de plus",
       "noStacks": "La corporation ne possède aucun exemplaire de cet objet pour le moment.",
@@ -20250,9 +20250,9 @@
     "collateralColumn": "Caution",
     "volumeColumn": "Volume",
     "jumpsColumn": "Sauts",
-    "jumpsLinkLabel_one": "{{count}} saut — ouvrir Sécurité de l’itinéraire",
-    "jumpsLinkLabel_many": "{{count}} sauts — ouvrir Sécurité de l’itinéraire",
-    "jumpsLinkLabel_other": "{{count}} sauts — ouvrir Sécurité de l’itinéraire",
+    "jumpsLinkLabel_one": "{{count}} saut — ouvrir Sécurité du trajet",
+    "jumpsLinkLabel_many": "{{count}} sauts — ouvrir Sécurité du trajet",
+    "jumpsLinkLabel_other": "{{count}} sauts — ouvrir Sécurité du trajet",
     "pickupJumpsColumn": "Jusqu’au retrait",
     "pickupJumpsTooltip": "Sauts depuis votre position en jeu jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
     "pickupJumpsPickedTooltip": "Sauts depuis le Système actuel que vous avez choisi jusqu’au lieu de retrait du transport, selon la Préférence d’itinéraire et vos Systèmes évités.",
@@ -20475,7 +20475,7 @@
   },
   "placeInfo": {
     "title": "Infos du lieu",
-    "yourAssets": "Vos actifs ici",
+    "yourAssets": "Vos possessions ici",
     "loading": "Chargement du lieu",
     "type": "Type",
     "systemLabel": "Système",
@@ -20703,10 +20703,10 @@
       "onRoute": "Sur l'itinéraire",
       "stopsFull": "Votre trajet a déjà le maximum d'étapes. Retirez-en une d'abord.",
       "jumpBasis": "Les sauts suivent vos règles d'itinéraire",
-      "jumpBasisHint": "Comptés depuis votre système actuel, selon votre préférence d'itinéraire, les systèmes évités, et les trous de ver et ponts de saut qu'utilise Route Safety. C'est le même itinéraire que celui tracé par Route Safety."
+      "jumpBasisHint": "Comptés depuis votre système actuel, selon votre préférence d'itinéraire, les systèmes évités, et les trous de ver et ponts de saut qu'utilise Sécurité du trajet. C'est le même itinéraire que celui tracé par Sécurité du trajet."
     },
     "title": "Voyage",
-    "routeTab": "Route Safety",
+    "routeTab": "Sécurité du trajet",
     "mapTab": "Carte",
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",
@@ -20718,7 +20718,7 @@
         "title": "Carte stellaire",
         "pageTitle": "Carte stellaire d'EVE Online",
         "pageDescription": "Carte stellaire interactive gratuite de New Eden pour EVE Online. Trouvez n'importe quel système ou région et ouvrez-le. Aucune connexion requise.",
-        "logIn": "Connectez-vous pour voir votre position, vos actifs et vos trajets."
+        "logIn": "Connectez-vous pour voir votre position, vos possessions et vos trajets."
       },
       "search": {
         "label": "Trouver un système ou une région",
@@ -20813,8 +20813,8 @@
         "isotopes_many": "{{isotopes}} isotopes",
         "isotopes_other": "{{isotopes}} isotopes",
         "undo": "Annuler le dernier saut",
-        "send": "Envoyer à Route Safety",
-        "sendBlocked": "Choisissez votre vaisseau dans Route Safety pour envoyer ce plan."
+        "send": "Envoyer à Sécurité du trajet",
+        "sendBlocked": "Choisissez votre vaisseau dans Sécurité du trajet pour envoyer ce plan."
       },
       "myLocation": "Aller à ma position",
       "myLocationHint": "Sélectionner le système actuel du personnage actif",
@@ -20887,7 +20887,7 @@
         "jumps_one": "{{jumps}} saut",
         "jumps_many": "{{jumps}} sauts",
         "jumps_other": "{{jumps}} sauts",
-        "editOnRoute": "Modifier dans Route Safety",
+        "editOnRoute": "Modifier dans Sécurité du trajet",
         "start": "D",
         "landingDock": "Arrivée de saut avec amarrage"
       },
@@ -20927,7 +20927,7 @@
         "dotlan": "DOTLAN",
         "yoursHere": {
           "title": "Vos éléments ici",
-          "assets": "Actifs",
+          "assets": "Possessions",
           "clones": "Clones",
           "jobs": "Tâches",
           "orders": "Ordres",
@@ -20958,7 +20958,7 @@
           "buy_many": "{{count}} achats",
           "buy_other": "{{count}} achats",
           "summary": {
-            "assets": "actifs",
+            "assets": "possessions",
             "jobs_one": "{{count}} tâche",
             "jobs_many": "{{count}} tâches",
             "jobs_other": "{{count}} tâches",
@@ -22075,7 +22075,7 @@
     "notApplicable": "N/D",
     "wormholeSpace": "ESI ne rapporte pas l'espace des trous de ver",
     "holes": {
-      "group": "S'applique à Route Safety uniquement. C'est votre valeur par défaut ; un lien partagé peut la modifier.",
+      "group": "S'applique à Sécurité du trajet uniquement. C'est votre valeur par défaut ; un lien partagé peut la modifier.",
       "enabled": "Passer par Thera / Turnur",
       "browse": "Parcourir les trous de ver ouverts",
       "shipSize": "Mon vaisseau passe",
@@ -22171,7 +22171,7 @@
         "signatures": "entrez à {{hubSignature}} dans {{hub}}, sortez à {{exitSignature}}"
       },
       "noGateRoute": "Aucun itinéraire par portes",
-      "noOrigin": "Trous ouverts d'après EVE-Scout. Choisissez un système de départ dans Route Safety pour compter les sauts.",
+      "noOrigin": "Trous ouverts d'après EVE-Scout. Choisissez un système de départ dans Sécurité du trajet pour compter les sauts.",
       "originUngated": "{{system}} n'a pas de portes stellaires, aucune sortie n'est donc atteignable par porte depuis ce système.",
       "jumpsLoading": "Comptage des sauts depuis la carte des portes stellaires…",
       "jumpsUnknown": "Les sauts n'ont pas pu être comptés, ils s'affichent donc comme —.",
@@ -22202,7 +22202,7 @@
     "listEmptyTitle": "Ce marché n'a encore aucun objet",
     "listEmptyHint": "Ajoutez les objets un par un, collez une liste, ou ajoutez tout ce que vous vendez ici depuis le menu du marché.",
     "filteredEmpty": "Aucun objet ne correspond à ces filtres",
-    "loadFailedHint": "Vos ordres ou actifs n'ont pas pu être lus. Réessayez dans un instant.",
+    "loadFailedHint": "Vos ordres ou possessions n'ont pas pu être lus. Réessayez dans un instant.",
     "incomplete": "Impossible de lire certains personnages, ces totaux sont donc peut-être trop bas : {{names}}",
     "liveSummary": "{{out}} épuisés, {{low}} bas",
     "filterLabel": "Statut",
@@ -22259,7 +22259,7 @@
       "addedListedNone": "Tout ce que vous vendez ici est déjà dans la liste.",
       "deleteEllipsis": "Supprimer",
       "deleteTitle": "Supprimer le marché",
-      "deleteConfirm": "Supprimer « {{name}} » et ses objectifs de stock ? Vos ordres et actifs ne sont pas touchés.",
+      "deleteConfirm": "Supprimer « {{name}} » et ses objectifs de stock ? Vos ordres et possessions ne sont pas touchés.",
       "deleteAction": "Supprimer",
       "nameLabel": "Nom",
       "nameRequired": "Donnez un nom au marché.",
@@ -23754,7 +23754,7 @@
         },
         "cannot": {
           "title": "Ils ne peuvent pas",
-          "body": "Lire votre portefeuille, vos mails, vos actifs ou vos compétences, ni déplacer d'ISK."
+          "body": "Lire votre portefeuille, vos mails, vos possessions ou vos compétences, ni déplacer d'ISK."
         },
         "stop": {
           "title": "Pour arrêter",
@@ -27876,10 +27876,10 @@
       "aboard_one": "{{count}} à bord, non équipé",
       "aboard_other": "{{count}} à bord, non équipé",
       "problem": {
-        "scope": "Ce personnage n’a pas autorisé l’accès à ses biens.",
-        "missing": "Impossible de charger les biens.",
-        "truncated": "La liste des biens est incomplète.",
-        "stale": "La liste des biens est périmée et n’a pas pu être actualisée.",
+        "scope": "Ce personnage n’a pas autorisé l’accès à ses possessions.",
+        "missing": "Impossible de charger les possessions.",
+        "truncated": "La liste des possessions est incomplète.",
+        "stale": "La liste des possessions est périmée et n’a pas pu être actualisée.",
         "fit": "Ce fit contient des lignes illisibles."
       },
       "aboard_many": "{{count}} à bord, non équipé",
