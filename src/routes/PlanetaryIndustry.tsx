@@ -32,6 +32,7 @@ import { goalsParam, idListParam, seedGoal } from '@/features/pi/goalsParam';
 import { loadPlannableTypeIds } from '@/features/pi/products';
 import type { Goal } from '@/engine/pi/goalTypes';
 import { GrantBanner } from '@/app/GrantNote';
+import { CustomsHost } from '@/features/pi/page/CustomsHost';
 import { PriceLine } from '@/features/pi/page/PriceLine';
 import { customsSummary } from '@/features/pi/page/customsSummary';
 import { ColoniesTab } from '@/features/pi/colonies/ColoniesTab';
@@ -236,15 +237,18 @@ export function PlanetaryIndustry() {
                 {(model) => {
                   const due = model.view.badgeCount;
                   const pricedColonies = visitor ? [] : model.advice?.colonies;
-                  const priceLine = pricedColonies && (
-                    <PriceLine
-                      customs={customsSummary(
-                        pricedColonies,
-                        model.planAdvice.snapshot?.customsSkill ?? null
-                      )}
-                      colonySystemIds={model.planets.map((planet) => planet.solar_system_id)}
-                    />
-                  );
+                  const settable = !visitor && model.planets.length > 0;
+                  const priceLine = (openCustoms: () => void) =>
+                    pricedColonies && (
+                      <PriceLine
+                        customs={customsSummary(
+                          pricedColonies,
+                          model.planAdvice.snapshot?.customsSkill ?? null
+                        )}
+                        colonySystemIds={model.planets.map((planet) => planet.solar_system_id)}
+                        onCustoms={settable ? openCustoms : undefined}
+                      />
+                    );
                   return (
                     <>
                       <Tabs
@@ -294,8 +298,16 @@ export function PlanetaryIndustry() {
                             onRetry={refresh}
                           />
                         )}
-                        {(tab === 'map' || (tab === 'colonies' && model.planets.length > 0)) &&
-                          priceLine}
+                        {(tab === 'map' || (tab === 'colonies' && model.planets.length > 0)) && (
+                          <CustomsHost
+                            key={tab}
+                            characterId={activeCharacterId}
+                            disabled={disabledColonies}
+                            onDisabledChange={setDisabledColonies}
+                          >
+                            {priceLine}
+                          </CustomsHost>
+                        )}
                       </TabPanel>
                     </>
                   );

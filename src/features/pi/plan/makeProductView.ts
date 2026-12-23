@@ -39,7 +39,7 @@ import { loadPercent } from '../planView';
 import { hostsOf, planetTypesOf, rawInputsOf } from '../productPlanets';
 import { allExtractionStopped } from '../systemPlanetModel';
 import { needsLedger, planLedger, runningLedger, type GoalTables, type Source } from './goalTables';
-import { runningSetup, type RunningSetup } from './runningSetup';
+import { planetsMaking, runningSetup, type RunningSetup } from './runningSetup';
 
 export interface MakeProductInput {
   advice: PlanAdviceInput;
@@ -318,7 +318,7 @@ function goalRow(
     runningPerDay: running,
     covered: status === 'covered',
     status,
-    makerPlanetIds: planetsMaking(typeId, setup),
+    makerPlanetIds: planetsMaking(typeId, setup.makes),
     stoppedPlanetIds: [
       ...new Set([
         ...[...setup.restartedPerDay].flatMap(([planetId, units]) =>
@@ -339,12 +339,6 @@ function goalRow(
     vsMedianPct: input.vsMedianPct?.get(typeId) ?? null,
     thin: thin && { ...thin, counted: false },
   };
-}
-
-function planetsMaking(typeId: number, setup: RunningSetup): number[] {
-  return [...setup.makes].flatMap(([planetId, products]) =>
-    products.has(typeId) ? [planetId] : []
-  );
 }
 
 function fractionOf(plan: GoalPlan | null, typeId: number): number {
@@ -523,7 +517,7 @@ function tablesOf(
   if (joint && achieved > 0) {
     return finish(planLedger(goal, joint, achieved, pi), 'plan', achieved);
   }
-  return finish(needsLedger(goal, pi), 'none', goal.unitsPerDay);
+  return finish(needsLedger(goal, setup.makes, pi), 'none', goal.unitsPerDay);
 }
 
 function planetsSummary(

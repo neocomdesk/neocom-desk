@@ -41,7 +41,7 @@ import {
   priceSpikeText,
   thinSalesText,
 } from './planPageText';
-import { Art, DetailActions, PickRow, ProductMenu } from './planParts';
+import { Art, DetailActions, OnMapLink, PickRow, ProductMenu } from './planParts';
 
 const PARAMS = {
   'fb.filter': enumParam<RecipeFilter>(['any', 'p1', 'p2'], 'any'),
@@ -179,6 +179,7 @@ function IdeaRow({ row, page }: { row: BuildRow; page: PlanPage }) {
                 <Button size="sm" onClick={() => page.show({ kind: 'how', recipe: row.recipe })}>
                   {t('piPlan.page.build.showHow')}
                 </Button>
+                <OnMapLink typeId={row.typeId} />
               </DetailActions>
             </div>
           }

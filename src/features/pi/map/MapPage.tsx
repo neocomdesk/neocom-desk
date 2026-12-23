@@ -149,7 +149,8 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
       </div>
       {view === 'all' ? (
         <WholeMap
-          columns={wholeMap({ ...source, selected, ownership, nameOf: names.type })}
+          columns={wholeMap({ ...source, ownership, nameOf: names.type })}
+          graph={graph}
           selected={selected}
           owns={ownership.any}
           priced={priced}

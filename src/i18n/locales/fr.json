@@ -5718,10 +5718,6 @@
         "title": "Minage de lunes dans EVE Online : de l'alerte de fracturation au paiement de la taxe de corp",
         "link": "De la lune à la taxe"
       },
-      "pi": {
-        "title": "Industrie planétaire dans EVE Online : quelles colonies sont sur le point de s'arrêter ?",
-        "link": "Bilan PI"
-      },
       "lpLoot": {
         "title": "400 k de LP et une soute de butin : combien ça vaut vraiment ?",
         "link": "Chiffrer le butin et les LP"
@@ -12606,7 +12602,7 @@
         "lowsec": "basse sécurité",
         "nullsec": "sécurité nulle"
       },
-      "noOrigin": "Nous ne savons pas où vous êtes : vous n'avez aucune colonie et aucune position connue. Utilisez la Carte pour voir quels types de planètes un système possède.",
+      "noOrigin": "Aucune colonie ni position connue. Choisissez un système de départ.",
       "failed": "Les données du système ne se sont pas chargées. Réessayez dans un instant.",
       "nullsecNote": "Sécurité nulle : les planètes peuvent avoir un Skyhook à côté du bureau des douanes. Vous exportez toujours via le bureau des douanes.",
       "pinCommandCenter": "Centre de commandement",
@@ -12704,8 +12700,6 @@
     "colonyCustomsAssumed": "{{percent}} % supposé jusqu’à votre réglage",
     "customsAssumedNote": "Douane supposée de {{percent}} % : {{names}}",
     "customsSetOnPlan": "Définir le taux sur Plan",
-    "customsSetInPlanner": "Définir le taux dans « Fabriquer un produit précis »",
-    "flowPerDay": "Unités/jour",
     "flowTier": "Niveau",
     "percentInvalid": "Saisissez de 0 à 100.",
     "legItem": "Objet",
@@ -12907,6 +12901,10 @@
         "title": "Ajouter une planète {{aType}}",
         "have": "Vous avez {{types}}",
         "nearest": "Au plus près de <place>{{system}}</place>",
+        "searchFrom": "Chercher depuis",
+        "yourPlanets_one": "{{count}} de vos planètes",
+        "yourPlanets_many": "{{count}} de vos planètes",
+        "yourPlanets_other": "{{count}} de vos planètes",
         "looking": "Recherche à proximité",
         "noneNear": "Aucune à moins de {{count}} sauts.",
         "unlocks_one": "Débloque {{count}} produit",
@@ -12934,6 +12932,7 @@
         "subEmpty": "Ajoutez un produit et une quantité par jour",
         "setAmount": "Indiquez la quantité voulue",
         "amount": "{{made}} sur {{goal}} par jour",
+        "shortTip": "Vos planètes produisent {{made}} par jour. Il manque {{short}} pour atteindre votre objectif.",
         "find": "Chercher un produit",
         "second": "Ajouter une deuxième usine de {{product}} sur {{planet}}",
         "first_one": "Ajouter {{count}} usine de {{product}} sur {{planet}}",
@@ -12979,8 +12978,8 @@
         "items_other": "{{count}} objets",
         "route": "Itinéraire",
         "m3": "m³ par trajet",
-        "perDay": "Par jour",
-        "factories": "Usines",
+        "perDay": "Requis par jour",
+        "factories": "Usines requises",
         "from": "Provenance",
         "basis": "Base",
         "basisText": {
@@ -13328,10 +13327,10 @@
     "cadenceDays_other": "{{count}} jours",
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "Est. aux prix de <hub>{{hub}}</hub>, après {{percent}} % de douane",
-      "rateAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après {{percent}} % de douane (supposé)",
-      "mixed": "Est. aux prix de <hub>{{hub}}</hub>, après douane",
-      "mixedAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après douane (certains taux supposés)",
+      "rate": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>{{percent}} % de douane</customs>",
+      "rateAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>{{percent}} % de douane</customs> (supposé)",
+      "mixed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>douane</customs>",
+      "mixedAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>douane</customs> (certains taux supposés)",
       "nearest_one": "Le plus proche de vos colonies : {{hub}}, {{count}} saut",
       "nearest_many": "Le plus proche de vos colonies : {{hub}}, {{count}} sauts",
       "nearest_other": "Le plus proche de vos colonies : {{hub}}, {{count}} sauts"
@@ -26221,10 +26220,6 @@
         "name": "Fabriquer, vendre, voir le profit",
         "summary": "Choisissez une fabrication, fabriquez ou achetez chaque pièce, puis suivez chaque vente jusqu'au vrai profit."
       },
-      "pi": {
-        "name": "Industrie planétaire",
-        "summary": "Voyez quelles colonies s'arrêtent bientôt, réparez-les, et trouvez le meilleur produit à fabriquer sur une planète libre."
-      },
       "moons": {
         "name": "Minage lunaire",
         "summary": "De l'alerte d'éclatement de lune au scan, à la récolte de la flotte, à la vente et au paiement de la taxe de corp."
@@ -26382,7 +26377,6 @@
       "chapters": {
         "skills": "Plans de compétences et file",
         "industry": "Fabriquer, vendre et voir le profit",
-        "pi": "Tutoriel Industrie planétaire",
         "communities": "Jouer entre amis",
         "notifications": "Alertes et notifications"
       },

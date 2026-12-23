@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -1241,6 +1241,47 @@ describe('PlanetaryIndustry', () => {
       ).toBeInTheDocument();
     }
   );
+
+  it.each(['colonies', 'plan', 'map'])(
+    'opens Planets and customs from the price line without leaving the %s tab',
+    async (tab) => {
+      server.use(
+        http.get(`${ESI}/characters/${CHAR_ID}/planets/${PLANET_ID}`, () =>
+          HttpResponse.json(plannableDetailPayload)
+        )
+      );
+      window.history.pushState({}, '', `/planetary-industry/${tab}`);
+      await renderIndustryRoutes();
+      const user = userEvent.setup({ delay: null });
+      const line = await screen.findByTestId('pi-price-line');
+      await user.click(await within(line).findByRole('button', { name: /customs$/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Planets and customs' });
+      const rate = await within(dialog).findByRole('textbox', {
+        name: 'Customs for all of Jita, percent',
+      });
+      await user.clear(rate);
+      await user.type(rate, '12');
+      await user.tab();
+      await waitFor(() => expect(line.isConnected && line.textContent).toMatch(/12% customs/));
+      expect(dialog).toBeInTheDocument();
+      expect(window.location.pathname).toBe(`/planetary-industry/${tab}`);
+      await user.click(within(dialog).getByRole('checkbox', { name: /^Jita IV/ }));
+      await waitFor(() => expect(window.location.search).toContain(`off=${PLANET_ID}`));
+      act(() => window.history.back());
+      await waitFor(() => expect(dialog).not.toBeInTheDocument());
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      expect(window.location.search).toContain(`off=${PLANET_ID}`);
+    }
+  );
+
+  it('keeps the customs rate plain text when there is no colony to set it on', async () => {
+    server.use(http.get(`${ESI}/characters/${CHAR_ID}/planets`, () => HttpResponse.json([])));
+    window.history.pushState({}, '', '/planetary-industry/map');
+    await renderIndustryRoutes();
+    const line = await screen.findByTestId('pi-price-line');
+    expect(line).toHaveTextContent(/customs/);
+    expect(within(line).queryByRole('button', { name: /customs$/ })).not.toBeInTheDocument();
+  });
 
   it('reads an alt with nothing cached as "not loaded yet", never as having no colonies', async () => {
     await addAlt(92, 'Unread Alt', [PLANETS_SCOPE]);

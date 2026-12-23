@@ -5718,10 +5718,6 @@
         "title": "Minería de lunas en EVE Online: de la alerta de explosión a pagar el impuesto de la corp",
         "link": "De la luna al impuesto"
       },
-      "pi": {
-        "title": "Industria planetaria en EVE Online: ¿qué colonias están a punto de detenerse?",
-        "link": "Revisión de PI"
-      },
       "lpLoot": {
         "title": "400k LP y una bodega de botín: ¿cuánto vale realmente?",
         "link": "Valorar botín y LP"
@@ -12606,7 +12602,7 @@
         "lowsec": "baja seguridad",
         "nullsec": "seguridad nula"
       },
-      "noOrigin": "No podemos saber dónde estás: no tienes colonias ni ubicación conocida. Usa el Mapa para ver qué tipos de planeta tiene un sistema.",
+      "noOrigin": "Sin colonias ni ubicación conocida. Elige un sistema desde el que buscar.",
       "failed": "Los datos del sistema no se cargaron. Inténtalo de nuevo en un momento.",
       "nullsecNote": "Seguridad nula: los planetas pueden tener un Skyhook junto a la oficina de aduanas. Sigues exportando por la oficina de aduanas.",
       "pinCommandCenter": "Centro de mando",
@@ -12704,8 +12700,6 @@
     "colonyCustomsAssumed": "{{percent}} % supuesto hasta que lo fijes",
     "customsAssumedNote": "Aduana supuesta del {{percent}} %: {{names}}",
     "customsSetOnPlan": "Fija la tasa en Plan",
-    "customsSetInPlanner": "Fija la tasa en «Fabricar un producto concreto»",
-    "flowPerDay": "Unidades/día",
     "flowTier": "Nivel",
     "percentInvalid": "Introduce de 0 a 100.",
     "legItem": "Objeto",
@@ -12907,6 +12901,10 @@
         "title": "Añadir un planeta {{aType}}",
         "have": "Tienes {{types}}",
         "nearest": "Más cerca de <place>{{system}}</place>",
+        "searchFrom": "Buscar desde",
+        "yourPlanets_one": "{{count}} de tus planetas",
+        "yourPlanets_many": "{{count}} de tus planetas",
+        "yourPlanets_other": "{{count}} de tus planetas",
         "looking": "Buscando cerca",
         "noneNear": "Ninguno a {{count}} saltos o menos.",
         "unlocks_one": "Desbloquea {{count}} producto",
@@ -12934,6 +12932,7 @@
         "subEmpty": "Añade un producto y una cantidad diaria",
         "setAmount": "Indica cuántos quieres",
         "amount": "{{made}} de {{goal}} al día",
+        "shortTip": "Tus planetas producen {{made}} al día. Faltan {{short}} para tu objetivo.",
         "find": "Buscar un producto",
         "second": "Añade una segunda fábrica de {{product}} en {{planet}}",
         "first_one": "Añade {{count}} fábrica de {{product}} en {{planet}}",
@@ -12979,8 +12978,8 @@
         "items_other": "{{count}} objetos",
         "route": "Ruta",
         "m3": "m³ por viaje",
-        "perDay": "Al día",
-        "factories": "Fábricas",
+        "perDay": "Necesario al día",
+        "factories": "Fábricas necesarias",
         "from": "Origen",
         "basis": "Basado en",
         "basisText": {
@@ -13328,10 +13327,10 @@
     "cadenceDays_other": "{{count}} días",
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "Est. a precios de <hub>{{hub}}</hub>, tras {{percent}} % de aduana",
-      "rateAssumed": "Est. a precios de <hub>{{hub}}</hub>, tras {{percent}} % de aduana (supuesto)",
-      "mixed": "Est. a precios de <hub>{{hub}}</hub>, tras aduana",
-      "mixedAssumed": "Est. a precios de <hub>{{hub}}</hub>, tras aduana (algunas tasas supuestas)",
+      "rate": "Est. a precios de <hub>{{hub}}</hub>, tras <customs>{{percent}} % de aduana</customs>",
+      "rateAssumed": "Est. a precios de <hub>{{hub}}</hub>, tras <customs>{{percent}} % de aduana</customs> (supuesto)",
+      "mixed": "Est. a precios de <hub>{{hub}}</hub>, tras <customs>aduana</customs>",
+      "mixedAssumed": "Est. a precios de <hub>{{hub}}</hub>, tras <customs>aduana</customs> (algunas tasas supuestas)",
       "nearest_one": "Más cercano a tus colonias: {{hub}}, {{count}} salto",
       "nearest_many": "Más cercano a tus colonias: {{hub}}, {{count}} saltos",
       "nearest_other": "Más cercano a tus colonias: {{hub}}, {{count}} saltos"
@@ -26221,10 +26220,6 @@
         "name": "Fabrica, vende, mira el beneficio",
         "summary": "Elige una fabricación, decide fabricar o comprar cada pieza y sigue cada venta hasta el beneficio real."
       },
-      "pi": {
-        "name": "Industria planetaria",
-        "summary": "Mira qué colonias se detienen primero, arréglalas y descubre lo mejor que construir en un planeta libre."
-      },
       "moons": {
         "name": "Minería lunar",
         "summary": "Desde la alerta de fragmento lunar hasta el escaneo, el botín de la flota, la venta y el pago del impuesto de la corp."
@@ -26382,7 +26377,6 @@
       "chapters": {
         "skills": "Planes de habilidades y la cola",
         "industry": "Fabrica, vende y gana",
-        "pi": "Tutorial de industria planetaria",
         "communities": "Juega con amigos",
         "notifications": "Alertas y notificaciones"
       },

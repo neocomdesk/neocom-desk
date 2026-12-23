@@ -49,6 +49,12 @@ describe('SupplyRunPanel', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
+  it('names every planet that makes the input', () => {
+    show({ rows: [supplyLineSeed({ sourcePlanetIds: [105, 106] })] });
+    expect(screen.getByText('Planet 105 and Planet 106 → Planet 101')).toBeInTheDocument();
+    expect(screen.getByText('Move 960 Electrolytes')).toBeInTheDocument();
+  });
+
   it('copies the load and passes on the days picked', async () => {
     const write = vi.fn().mockResolvedValue(undefined);
     configureClipboard(write);
@@ -67,7 +73,7 @@ describe('SupplyRunPanel', () => {
       hosts: [...supplyRunSeed().hosts, secondHost],
       rows: [
         supplyLineSeed(),
-        supplyLineSeed({ key: 'b', typeId: 3645, sourcePlanetId: null }),
+        supplyLineSeed({ key: 'b', typeId: 3645, sourcePlanetIds: [] }),
         supplyLineSeed({ key: 'c', hostKey: '1:102', hostPlanetId: 102 }),
       ],
     });

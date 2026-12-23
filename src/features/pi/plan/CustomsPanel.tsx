@@ -15,13 +15,15 @@ import type { PlanPage } from './planPage';
 import { excludedText } from './planPageText';
 import { Part } from './planParts';
 
+type CustomsPage = Pick<PlanPage, 'characterId' | 'names'>;
+
 function SystemRate({
   row,
   page,
   inputRef,
 }: {
   row: PlannerColonyRow;
-  page: PlanPage;
+  page: CustomsPage;
   inputRef?: RefObject<HTMLInputElement | null>;
 }) {
   const { t } = useTranslation();
@@ -71,7 +73,7 @@ export function CustomsPanel({
   input: PlanAdviceInput | null;
   disabled: number[];
   onDisabledChange: (ids: number[]) => void;
-  page: PlanPage;
+  page: CustomsPage;
   firstRateRef: RefObject<HTMLInputElement | null>;
 }) {
   const { t } = useTranslation();

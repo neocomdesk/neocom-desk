@@ -5252,10 +5252,6 @@
         "title": "EVE Online 月矿开采：从 Pop 警报到缴纳军团税",
         "link": "从月矿到缴税"
       },
-      "pi": {
-        "title": "EVE Online 行星工业：哪些殖民地即将停产？",
-        "link": "PI 检查"
-      },
       "lpLoot": {
         "title": "40 万 LP 加一舱战利品：到底值多少？",
         "link": "为战利品和 LP 估价"
@@ -11375,7 +11371,7 @@
         "lowsec": "低安",
         "nullsec": "零安"
       },
-      "noOrigin": "我们无法确定你在哪里：你没有殖民地，也没有已知位置。请使用地图查看某个星系有哪些行星类型。",
+      "noOrigin": "没有殖民地，也没有已知位置。请选择搜索起点星系。",
       "failed": "星系数据未能加载。请稍后再试。",
       "nullsecNote": "零安：行星的海关办公室旁可能有天钩。你仍然通过海关办公室出口。",
       "pinCommandCenter": "指挥中心",
@@ -11473,8 +11469,6 @@
     "colonyCustomsAssumed": "设置前假定为 {{percent}}%",
     "customsAssumedNote": "假定海关税 {{percent}}%：{{names}}",
     "customsSetOnPlan": "在计划中设定税率",
-    "customsSetInPlanner": "在“制造特定产品”中设定税率",
-    "flowPerDay": "个/天",
     "flowTier": "等级",
     "percentInvalid": "请输入 0 到 100。",
     "legItem": "物品",
@@ -11630,6 +11624,8 @@
         "title": "添加一颗{{aType}}行星",
         "have": "你有{{types}}",
         "nearest": "距离 <place>{{system}}</place> 最近",
+        "searchFrom": "搜索起点",
+        "yourPlanets_other": "你的 {{count}} 颗行星",
         "looking": "正在附近查找",
         "noneNear": "{{count}} 跳内没有。",
         "unlocks_other": "可解锁 {{count}} 种产品",
@@ -11655,6 +11651,7 @@
         "subEmpty": "添加产品和每日数量",
         "setAmount": "设定想要的数量",
         "amount": "每天 {{made}}/{{goal}}",
+        "shortTip": "你的行星每天生产 {{made}} 个，距离目标还差 {{short}} 个。",
         "find": "查找产品",
         "second": "在 {{planet}} 上添加第二座{{product}}工厂",
         "first_other": "在 {{planet}} 上添加 {{count}} 座{{product}}工厂",
@@ -11694,8 +11691,8 @@
         "items_other": "{{count}} 种物品",
         "route": "路线",
         "m3": "每趟 m³",
-        "perDay": "每天",
-        "factories": "工厂数",
+        "perDay": "每天所需",
+        "factories": "所需工厂数",
         "from": "来源",
         "basis": "依据",
         "basisText": {
@@ -11982,10 +11979,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税",
-      "rateAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税（假定）",
-      "mixed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税",
-      "mixedAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税（部分税率为假定）",
+      "rate": "按<hub>{{hub}}</hub>价格估算，已扣除 <customs>{{percent}}% 海关税</customs>",
+      "rateAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除 <customs>{{percent}}% 海关税</customs>（假定）",
+      "mixed": "按<hub>{{hub}}</hub>价格估算，已扣除<customs>海关税</customs>",
+      "mixedAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除<customs>海关税</customs>（部分税率为假定）",
       "nearest_other": "离你的殖民地最近：{{hub}}，{{count}} 跳"
     },
     "heads_other": "{{count}} 个钻头",
@@ -23891,10 +23888,6 @@
         "name": "制造、出售、查看利润",
         "summary": "选择一项制造，决定每个部件自制还是购买，然后跟踪每笔销售直到得出真实利润。"
       },
-      "pi": {
-        "name": "行星工业",
-        "summary": "查看哪些殖民地即将停工，修复它们，并找出在空闲行星上最值得生产的东西。"
-      },
       "moons": {
         "name": "月矿开采",
         "summary": "从月矿爆破警报到扫描、舰队的收获、出售，再到缴纳军团税。"
@@ -24052,7 +24045,6 @@
       "chapters": {
         "skills": "技能计划与队列",
         "industry": "制造、销售与利润",
-        "pi": "行星工业演示",
         "communities": "与朋友一起玩",
         "notifications": "警报与通知"
       },

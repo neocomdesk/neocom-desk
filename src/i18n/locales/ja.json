@@ -5252,10 +5252,6 @@
         "title": "EVE Onlineのムーン採掘: ポップ通知からコーポレーション税の支払いまで",
         "link": "ムーンから税まで"
       },
-      "pi": {
-        "title": "EVE Onlineの惑星開発: 停止しそうなコロニーはどれ?",
-        "link": "PIチェックイン"
-      },
       "lpLoot": {
         "title": "40万LPと貨物いっぱいの戦利品: 本当の価値は?",
         "link": "戦利品とLPの価格"
@@ -11375,7 +11371,7 @@
         "lowsec": "ローセク",
         "nullsec": "ヌルセク"
       },
-      "noOrigin": "現在地がわかりません。コロニーがなく、現在地も不明です。マップで、星系にどの惑星タイプがあるかを確認してください。",
+      "noOrigin": "コロニーも現在地も不明です。検索の起点にする星系を選んでください。",
       "failed": "星系データを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "nullsecNote": "ヌルセク: 惑星の関税事務所の隣にスカイフックがある場合があります。輸出は引き続き関税事務所を通して行います。",
       "pinCommandCenter": "コマンドセンター",
@@ -11473,8 +11469,6 @@
     "colonyCustomsAssumed": "設定するまで{{percent}}%と仮定",
     "customsAssumedNote": "関税{{percent}}%と仮定: {{names}}",
     "customsSetOnPlan": "計画で税率を設定",
-    "customsSetInPlanner": "「特定の製品を作る」で税率を設定",
-    "flowPerDay": "個/日",
     "flowTier": "ティア",
     "percentInvalid": "0〜100を入力してください。",
     "legItem": "アイテム",
@@ -11630,6 +11624,8 @@
         "title": "{{aType}}惑星を追加",
         "have": "保有: {{types}}",
         "nearest": "<place>{{system}}</place>から最寄り",
+        "searchFrom": "検索の起点",
+        "yourPlanets_other": "自分の惑星{{count}}個",
         "looking": "近くを検索中",
         "noneNear": "{{count}}ジャンプ以内にはありません。",
         "unlocks_other": "作れるようになる製品{{count}}件",
@@ -11655,6 +11651,7 @@
         "subEmpty": "製品と1日の数量を追加",
         "setAmount": "欲しい数を設定してください",
         "amount": "1日{{goal}}個中{{made}}個",
+        "shortTip": "惑星の生産量は1日{{made}}個です。目標まで{{short}}個足りません。",
         "find": "製品を検索",
         "second": "{{planet}}に{{product}}の工場をもう1基追加",
         "first_other": "{{planet}}に{{product}}の工場を{{count}}基追加",
@@ -11694,8 +11691,8 @@
         "items_other": "{{count}}件",
         "route": "ルート",
         "m3": "1回のm³",
-        "perDay": "1日あたり",
-        "factories": "工場数",
+        "perDay": "1日の必要数",
+        "factories": "必要な工場数",
         "from": "入手先",
         "basis": "算出基準",
         "basisText": {
@@ -11982,10 +11979,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "<hub>{{hub}}</hub>の価格で見積もり、関税{{percent}}%差し引き後",
-      "rateAssumed": "<hub>{{hub}}</hub>の価格で見積もり、関税{{percent}}%（仮定）差し引き後",
-      "mixed": "<hub>{{hub}}</hub>の価格で見積もり、関税差し引き後",
-      "mixedAssumed": "<hub>{{hub}}</hub>の価格で見積もり、関税（一部は仮定）差し引き後",
+      "rate": "<hub>{{hub}}</hub>の価格で見積もり、<customs>関税{{percent}}%</customs>差し引き後",
+      "rateAssumed": "<hub>{{hub}}</hub>の価格で見積もり、<customs>関税{{percent}}%</customs>（仮定）差し引き後",
+      "mixed": "<hub>{{hub}}</hub>の価格で見積もり、<customs>関税</customs>差し引き後",
+      "mixedAssumed": "<hub>{{hub}}</hub>の価格で見積もり、<customs>関税</customs>（一部は仮定）差し引き後",
       "nearest_other": "コロニーに最も近い: {{hub}}、{{count}}ジャンプ"
     },
     "heads_other": "{{count}}ヘッド",
@@ -23891,10 +23888,6 @@
         "name": "製造して、売って、利益を確認",
         "summary": "製造するものを選び、各部品を作るか買うかを決め、すべての販売を追って実際の利益まで確認します。"
       },
-      "pi": {
-        "name": "惑星開発",
-        "summary": "次に止まるコロニーを確認して直し、空いている惑星で作るべき最良のものを見つけます。"
-      },
       "moons": {
         "name": "ムーン採掘",
         "summary": "ムーンのポップのアラートからスキャン、フリートの成果、販売、コーポレーション税の支払いまで。"
@@ -24052,7 +24045,6 @@
       "chapters": {
         "skills": "スキルプランとキュー",
         "industry": "製造、販売、利益",
-        "pi": "惑星開発の解説",
         "communities": "仲間と遊ぶ",
         "notifications": "アラートと通知"
       },
