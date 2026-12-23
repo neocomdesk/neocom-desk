@@ -57,11 +57,11 @@ const WIDTHS = [
   ['390', { width: 390, height: 844 }],
 ] as const;
 
-const layoutOf = (scope: 'all' | 'header') => ({
+const layoutOf = (scope: 'all' | 'header', sizes: readonly string[] = SIZES) => ({
   key: 'overviewLayout',
   value: {
     version: 1,
-    widgets: SIZES.map((size, i) => ({
+    widgets: sizes.map((size, i) => ({
       id: `w${i}`,
       kind: 'comingUp',
       size,
@@ -71,12 +71,12 @@ const layoutOf = (scope: 'all' | 'header') => ({
   },
 });
 
-async function snapBoard(page: Page, name: string) {
+async function snapBoard(page: Page, name: string, sizes: readonly string[] = SIZES) {
   for (const [width, viewport] of WIDTHS) {
     await page.setViewportSize(viewport);
     await page.waitForTimeout(1200);
     const cards = page.getByRole('region', { name: 'Calendar' });
-    for (const [i, size] of SIZES.entries()) {
+    for (const [i, size] of sizes.entries()) {
       const card = cards.nth(i);
       await card.scrollIntoViewIfNeeded();
       await card.screenshot({ path: `${OUT}/${name}-${size}-${width}.png`, scale: 'css' });
@@ -124,9 +124,9 @@ for (const [name, scope] of [
 test('calendar timeline, roster', async ({ page }) => {
   await hideSandboxNoise(page);
   await openPersona(page, 'veteran');
-  await putRows(page, 'settings', [layoutOf('all')]);
+  await putRows(page, 'settings', [layoutOf('all', ['L'])]);
   await page.goto('./overview');
   await page.locator('[data-lane]').first().waitFor({ timeout: 60_000 });
   await page.waitForTimeout(2500);
-  await snapBoard(page, 'roster');
+  await snapBoard(page, 'roster', ['L']);
 });
