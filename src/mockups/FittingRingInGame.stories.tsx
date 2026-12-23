@@ -325,13 +325,13 @@ function ProposedRing({
           </radialGradient>
         </defs>
         <clipPath id="discClip">
-          <circle cx={C} cy={C} r={RING_INNER_RADIUS - 4} />
+          <circle cx={C} cy={C} r={RING_OUTER_RADIUS + 13} />
         </clipPath>
-        <circle cx={C} cy={C} r={RING_INNER_RADIUS - 4} fill="url(#disc)" />
+        <circle cx={C} cy={C} r={RING_OUTER_RADIUS + 13} fill="url(#disc)" />
         <g clipPath="url(#discClip)" className="stroke-accent/40" strokeWidth="1.5">
           {[-3, -2, -1, 0, 1, 2, 3].map((k) => (
             <g key={k}>
-              <line x1={C - 300} y1={C + k * 90 + 60} x2={C + 300} y2={C + k * 90 - 60} />
+              <line x1={C - 340} y1={C + k * 90 + 60} x2={C + 340} y2={C + k * 90 - 60} />
               <line x1={C + k * 110 - 80} y1={C - 300} x2={C + k * 110 + 80} y2={C + 300} />
             </g>
           ))}
@@ -339,10 +339,10 @@ function ProposedRing({
         <g clipPath="url(#discClip)">
           <image
             href="https://images.evetech.net/types/587/render?size=512"
-            x={C - 200}
-            y={C - 210}
-            width="400"
-            height="400"
+            x={C - 250}
+            y={C - 265}
+            width="500"
+            height="500"
             opacity="0.85"
           />
         </g>
@@ -352,6 +352,7 @@ function ProposedRing({
           r={(RING_INNER_RADIUS + RING_OUTER_RADIUS) / 2}
           fill="none"
           stroke="#060b13"
+          strokeOpacity="0.55"
           strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS + 26}
         />
         <text x={C} y={C + 4} textAnchor="middle" className="fill-text-dim text-[13px]"></text>
@@ -410,7 +411,7 @@ function ProposedRing({
                   d={sector(angle, RING_INNER_RADIUS, RING_OUTER_RADIUS, WEDGE_DEG)}
                   className={
                     !exists
-                      ? 'fill-bg stroke-line/40'
+                      ? 'fill-bg/40 stroke-line/40'
                       : lit
                         ? 'fill-accent/20 stroke-accent'
                         : typeId
