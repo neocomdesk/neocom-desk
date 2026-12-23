@@ -19,6 +19,7 @@ interface OpenOrdersListProps {
   label: string;
   highlightId: number | null;
   selectedId?: number | null;
+  showCharacter?: boolean;
   rowExtra?: (row: OpenOrderRow) => ReactNode;
   onOpen: (row: OpenOrderRow) => void;
   rowContextMenu?: (row: OpenOrderRow, el: ReactElement) => ReactElement;
@@ -29,6 +30,7 @@ export function OpenOrdersList({
   label,
   highlightId,
   selectedId = null,
+  showCharacter = false,
   rowExtra,
   onOpen,
   rowContextMenu,
@@ -73,6 +75,11 @@ export function OpenOrdersList({
                     />
                   )}
                 </span>
+                {showCharacter && (
+                  <span className="max-w-full truncate text-xs text-text-dim">
+                    {row.characterName}
+                  </span>
+                )}
                 <span className="text-xs font-semibold text-text">
                   <OrderDoThisText row={row} interactive={false} />
                 </span>

@@ -713,6 +713,7 @@ export function OpenOrdersPanel({
                   label={tableLabel}
                   highlightId={highlightId}
                   selectedId={workCurrentId}
+                  showCharacter={showCharacterStrip && filter.characterIds.length !== 1}
                   rowExtra={(row) => <WorkThroughListSlot row={row} />}
                   onOpen={openDetails}
                   rowContextMenu={rowContextMenu}

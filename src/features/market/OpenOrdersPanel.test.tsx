@@ -1187,7 +1187,33 @@ describe('OpenOrdersPanel — phone', () => {
     expect(row).toHaveTextContent(/Put the price up: /);
     expect(row).not.toHaveTextContent('Jita');
     expect(row).not.toHaveTextContent('10 / 10');
+    expect(row).not.toHaveTextContent('Alpha');
     expect(screen.queryByRole('button', { name: 'Columns' })).not.toBeInTheDocument();
+  });
+
+  it('names whose order each card is under All characters, and not once narrowed to one', async () => {
+    mockedLoadAll.mockResolvedValue(
+      snapshot([
+        entry([BELOW_FLOOR_ORDER]),
+        entry([EXPIRING_ORDER], { characterId: 2, characterName: 'Bravo' }),
+      ])
+    );
+    mockedCostBases.mockImplementation(async (characterId: number) =>
+      characterId === 1 ? new Map([[101, costBasis(600)]]) : new Map()
+    );
+    useCharacterFilterPicks.setState({ value: { orders: 'all' }, hydrated: true });
+    const user = userEvent.setup();
+    renderPanel();
+
+    expect(await screen.findByRole('button', { name: /^Tritanium/ })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('button', { name: /^Mexallon/ })).toHaveTextContent('Bravo');
+
+    await user.click(screen.getByRole('button', { name: 'All characters · 2' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Mexallon/ })).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: /^Tritanium/ })).not.toHaveTextContent('Alpha');
   });
 
   it('opens the detail modal by tapping the row, same order as clicking a desktop row', async () => {

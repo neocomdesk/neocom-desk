@@ -5,6 +5,32 @@ import '@/i18n';
 import { openOrderRow } from './__fixtures__/openOrderRow';
 import { OpenOrdersList } from './OpenOrdersList';
 
+describe('OpenOrdersList — whose order it is', () => {
+  const rows = [
+    openOrderRow({ characterName: 'Alpha' }),
+    openOrderRow({ orderId: 2, typeName: 'Mexallon', characterName: 'Bravo' }),
+  ];
+
+  it('names the Character on each card when asked to', () => {
+    render(
+      <OpenOrdersList
+        rows={rows}
+        label="Orders"
+        highlightId={null}
+        showCharacter
+        onOpen={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('button', { name: /^Tritanium/ })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('button', { name: /^Mexallon/ })).toHaveTextContent('Bravo');
+  });
+
+  it('leaves the Character off by default', () => {
+    render(<OpenOrdersList rows={rows} label="Orders" highlightId={null} onOpen={vi.fn()} />);
+    expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+  });
+});
+
 describe('OpenOrdersList — turn-in glyph (#6708)', () => {
   it('puts a buy order turn-in glyph beside the card, opening the same detail', async () => {
     const buy = openOrderRow({
