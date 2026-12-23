@@ -80,7 +80,7 @@ Only one opens at a time, except Place Info, which opens over a side panel and r
 
 Escape closes Place Info first, then the side panel. That relies on the shared `SlideOver` fix in #7779, now merged.
 
-To fix before building: on a phone, the shared side panel can hide a dialog opened over it from screen readers. It marks the page behind it `aria-hidden`, and the dialog sits in that page.
+On a phone, a dialog opened over the side panel stays readable by screen readers: `Modal` lifts the `aria-hidden` the panel puts on the page around it.
 
 ## Features checked against today
 

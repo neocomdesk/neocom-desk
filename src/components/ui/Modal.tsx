@@ -1,6 +1,7 @@
 import { eyebrowClassName } from './eyebrowClassName';
 import { cx } from '@/lib/cx';
 import { reportUsage } from '@/lib/reportUsage';
+import { unhideAncestors } from '@/lib/unhideAncestors';
 import {
   useCallback,
   useEffect,
@@ -151,10 +152,12 @@ export function Modal({
 
     const trigger = document.activeElement;
     if (!dialog.open) dialog.showModal();
+    const hideAgain = unhideAncestors(dialog);
     initialFocusRef?.current?.focus();
 
     return () => {
       if (dialog.open) dialog.close();
+      hideAgain();
       const kept =
         trigger instanceof HTMLElement && trigger !== document.body && trigger.isConnected
           ? trigger
