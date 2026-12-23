@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "App y herramientas complementarias para EVE Online",
+    "landingDescription": "App complementaria gratuita para EVE Online y todos tus personajes: planes de habilidades, fits, industria, PI, mercado, cartera, herramientas de corporación y alertas con el juego cerrado.",
     "tagline": "Planes de habilidades, márgenes de fabricación, órdenes de mercado, colonias e impuesto de minería: todos tus personajes en un solo lugar.",
     "shortcuts": {
       "alerts": "Alertas",
@@ -5746,6 +5747,7 @@
     "footerPrivacy": "Política de privacidad",
     "footerDataCredit": "Créditos de datos",
     "footerFaq": "Preguntas frecuentes",
+    "footerLanguages": "Idioma",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "No se pudo iniciar la sesión. Comprueba tu conexión e inténtalo de nuevo."

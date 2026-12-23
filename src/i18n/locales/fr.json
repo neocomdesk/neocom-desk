@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "Application et outils compagnons pour EVE Online",
+    "landingDescription": "Application compagnon gratuite pour EVE Online et tous vos personnages : plans de compétences, fits, industrie, PI, marché, portefeuille, outils de corporation et alertes même quand le jeu est fermé.",
     "tagline": "Plans de compétences, marges de production, ordres de marché, colonies et taxe minière — chaque personnage que vous pilotez, au même endroit.",
     "shortcuts": {
       "alerts": "Alertes",
@@ -5746,6 +5747,7 @@
     "footerPrivacy": "Politique de confidentialité",
     "footerDataCredit": "Crédits des données",
     "footerFaq": "FAQ",
+    "footerLanguages": "Langue",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "Impossible de lancer la connexion. Vérifiez votre connexion Internet et réessayez."

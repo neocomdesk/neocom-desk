@@ -1,6 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LANGUAGE_STORAGE_KEY, detectLanguage, hasTranslations } from './language';
+import i18n from 'i18next';
+import { SIGNED_IN_SHELL_HINT_KEY } from '@/app/signedInShellHint';
+import './index';
+import {
+  LANGUAGE_STORAGE_KEY,
+  chooseLanguage,
+  detectLanguage,
+  hasTranslations,
+  initLanguage,
+} from './language';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -22,6 +31,29 @@ describe('detectLanguage', () => {
   it('is English when the browser language is not supported', () => {
     vi.stubGlobal('navigator', { languages: ['pt-BR'] });
     expect(detectLanguage()).toBe('en');
+  });
+});
+
+describe('initLanguage on a language home page', () => {
+  afterEach(async () => {
+    window.history.replaceState(null, '', '/');
+    await chooseLanguage('en');
+  });
+
+  it.each(['/ru', '/ru/'])('opens %s in Russian and remembers it', async (path) => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de');
+    window.history.replaceState(null, '', path);
+    await initLanguage();
+    expect(i18n.language).toBe('ru');
+    expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('ru');
+  });
+
+  it('leaves a signed-in pilot with their own language', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, 'de');
+    localStorage.setItem(SIGNED_IN_SHELL_HINT_KEY, '1');
+    window.history.replaceState(null, '', '/ru/');
+    await initLanguage();
+    expect(i18n.language).toBe('de');
   });
 });
 

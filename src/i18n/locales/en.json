@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "EVE Online companion app & tools",
+    "landingDescription": "Free EVE Online companion app for every character you fly: skill plans, fittings, industry, PI, market, wallet, corp tools and alerts when the game is closed.",
     "tagline": "Skill plans, build margins, market orders, colonies and mining tax — every character you fly, all in one place.",
     "shortcuts": {
       "alerts": "Alerts",
@@ -5513,6 +5514,7 @@
     "footerPrivacy": "Privacy policy",
     "footerDataCredit": "Data credit",
     "footerFaq": "FAQ",
+    "footerLanguages": "Language",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "Couldn’t start the login. Check your connection and try again."

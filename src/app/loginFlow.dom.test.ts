@@ -278,6 +278,15 @@ describe('post-login landing', () => {
     expect(takeLoginReturnTo()).toBe('/ships/fittings?f=abc');
   });
 
+  it('Add Character from a language home keeps the landing too', async () => {
+    setLoginReturnTo('/skills');
+    window.history.replaceState(null, '', '/ru/');
+
+    await beginAddCharacterLogin('landing');
+
+    expect(takeLoginReturnTo()).toBe('/skills');
+  });
+
   it('Add Character from a Share Link page keeps the page it stashed (#3075)', async () => {
     setLoginReturnTo('/pilot-lookup?share=abc');
     window.history.replaceState(null, '', '/share/abc');

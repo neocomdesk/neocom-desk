@@ -2,6 +2,7 @@
   "app": {
     "name": "Neocom Desk",
     "landingTitle": "EVE Online 컴패니언 앱 & 도구",
+    "landingDescription": "모든 캐릭터를 위한 무료 EVE Online 컴패니언 앱: 스킬 플랜, 피팅, 제조, 행성 개발(PI), 시장, 지갑, 코퍼레이션 도구, 게임을 꺼도 오는 알림까지.",
     "tagline": "스킬 계획, 제작 마진, 시장 주문, 행성 식민지, 채굴세까지 — 조종하는 모든 캐릭터를 한곳에서.",
     "shortcuts": {
       "alerts": "알림",
@@ -5280,6 +5281,7 @@
     "footerPrivacy": "개인정보 처리방침",
     "footerDataCredit": "데이터 출처",
     "footerFaq": "FAQ",
+    "footerLanguages": "언어",
     "footerYoutube": "YouTube",
     "footerDiscord": "Discord",
     "failed": "로그인을 시작하지 못했어요. 연결을 확인하고 다시 시도하세요."

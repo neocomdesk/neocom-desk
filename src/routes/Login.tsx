@@ -14,6 +14,8 @@ import { hudLabelClassName } from '@/features/landing/hudLabel';
 import { PublicPasteListener } from '@/features/publicPaste/PublicPasteListener';
 import { CustomizePermissionsDialog } from '@/features/permissions/CustomizePermissionsDialog';
 import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
+import { saveLanguage } from '@/i18n/language';
+import { LANGUAGES, homePath } from '@/i18n/languages';
 import { cx } from '@/lib/cx';
 import { DISCORD_URL, REPO_URL, YOUTUBE_CHANNEL_URL } from '@/lib/links';
 import { isPlayStoreApp } from '@/lib/playStoreApp';
@@ -135,6 +137,7 @@ export function Login() {
         <ExternalLink href={YOUTUBE_CHANNEL_URL} variant="quiet">
           {t('login.footerYoutube')}
         </ExternalLink>
+        <LanguageLinks />
       </footer>
     </div>
   );
@@ -145,6 +148,30 @@ const FOOTER_LINK = cx(
   interactiveClassName,
   focusRingClassName
 );
+
+function LanguageLinks() {
+  const { t, i18n } = useTranslation();
+  return (
+    <nav aria-label={t('login.footerLanguages')} className="basis-full">
+      <ul className="flex flex-wrap justify-center gap-x-5 gap-y-3">
+        {LANGUAGES.map(({ code, native }) => (
+          <li key={code}>
+            <a
+              href={homePath(code)}
+              hrefLang={code}
+              lang={code}
+              aria-current={i18n.language === code ? 'true' : undefined}
+              onClick={() => saveLanguage(code)}
+              className={cx(FOOTER_LINK, 'aria-[current]:text-text aria-[current]:font-semibold')}
+            >
+              {native}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
 
 function TrustLine() {
   const { t } = useTranslation();

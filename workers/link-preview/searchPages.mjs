@@ -141,9 +141,20 @@ export function searchEntry(path) {
 
 const STATIC_PAGES = ['/share/map', '/privacy.html', '/terms.html', '/data-credit.html'];
 
-export function sitemapXml() {
-  const urls = ['/', ...Object.keys(SEARCH_PAGES), ...STATIC_PAGES].map(
-    (path) => `  <url><loc>${SITE}${path}</loc></url>\n`
-  );
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('')}</urlset>\n`;
+export function sitemapXml(homes) {
+  const alternates = [...homes, { code: 'x-default', path: '/' }]
+    .map(
+      ({ code, path }) => `<xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${path}"/>`
+    )
+    .join('');
+  const urls = [
+    ...homes.map(({ path }) => `<loc>${SITE}${path}</loc>${alternates}`),
+    ...[...Object.keys(SEARCH_PAGES), ...STATIC_PAGES].map((path) => `<loc>${SITE}${path}</loc>`),
+  ];
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
+    ...urls.map((url) => `  <url>${url}</url>`),
+    '</urlset>\n',
+  ].join('\n');
 }

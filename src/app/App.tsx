@@ -34,6 +34,7 @@ import { StaleStoresReloader } from './StaleStoresReloader';
 import { ReloadPrompt } from './ReloadPrompt';
 import './installApp';
 import { BootScreen } from './BootScreen';
+import { LANGUAGE_HOMES } from '@/i18n/languages';
 import { ROUTER_BASENAME } from './routerPath';
 import { Spinner, TooltipProvider } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
@@ -277,6 +278,9 @@ export function App() {
             <SentryRoutes>
               <Route path="/" element={<Root />} />
               <Route path="/login" element={<Login />} />
+              {LANGUAGE_HOMES.map(({ route }) => (
+                <Route key={route} path={route} element={<Login />} />
+              ))}
               <Route path="/callback" element={<Callback />} />
               <Route element={<RequireCharacter isKnownPath={isFeaturePath} />}>
                 <Route element={<SignedInShell />}>
