@@ -463,6 +463,39 @@ describe('OpenOrdersPanel', () => {
     expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
   });
 
+  it('sorts by a Character column, which goes once the filter picks one Character', async () => {
+    mockedLoadAll.mockResolvedValue(
+      snapshot([
+        entry([BELOW_FLOOR_ORDER], { characterName: 'Zulu' }),
+        entry([EXPIRING_ORDER], { characterId: 2, characterName: 'Bravo' }),
+      ])
+    );
+    mockedCostBases.mockImplementation(async (characterId: number) =>
+      characterId === 1 ? new Map([[101, costBasis(600)]]) : new Map()
+    );
+    useCharacterFilterPicks.setState({ value: {}, hydrated: true });
+    const user = userEvent.setup();
+    renderPanel();
+
+    const table = await screen.findByRole('table', NEEDS_YOU_TABLE);
+    const names = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => /Zulu|Bravo/.exec(row.textContent ?? '')?.[0]);
+    const sortButton = within(
+      within(table).getByRole('columnheader', { name: /Character/ })
+    ).getByRole('button');
+    await user.click(sortButton);
+    expect(names()).toEqual(['Bravo', 'Zulu']);
+    await user.click(sortButton);
+    expect(names()).toEqual(['Zulu', 'Bravo']);
+
+    await user.click(screen.getByRole('button', { name: 'All characters · 2' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    expect(screen.queryByRole('columnheader', { name: /Character/ })).not.toBeInTheDocument();
+  });
+
   it('opens on the Settings default when nothing is remembered, then on the last pick', async () => {
     mockedLoadAll.mockResolvedValue(
       snapshot([

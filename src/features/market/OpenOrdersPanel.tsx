@@ -333,8 +333,9 @@ export function OpenOrdersPanel({
   }, [snapshot]);
 
   const systemNames = useSystemNames(allRows);
+  const namesCharacters = showCharacterStrip && filter.characterIds.length !== 1;
   const { columns, optional: optionalColumns } = useOpenOrderTableColumns({
-    showCharacter: showCharacterStrip,
+    showCharacter: namesCharacters,
     systemNames,
     visible: visibleColumnIds,
     onOpenTurnIn: openDetails,
@@ -713,7 +714,7 @@ export function OpenOrdersPanel({
                   label={tableLabel}
                   highlightId={highlightId}
                   selectedId={workCurrentId}
-                  showCharacter={showCharacterStrip && filter.characterIds.length !== 1}
+                  showCharacter={namesCharacters}
                   rowExtra={(row) => <WorkThroughListSlot row={row} />}
                   onOpen={openDetails}
                   rowContextMenu={rowContextMenu}
