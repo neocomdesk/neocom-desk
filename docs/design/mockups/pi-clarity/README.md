@@ -1,39 +1,36 @@
-# Planetary Industry · review and third iteration
+# Planetary Industry · review and fourth iteration
 
-[First concept](https://github.com/neocomdesk/neocom-desk/blob/b902f4b3eef8625f8ce86a6cc2ba92a350bbfb51/docs/design/mockups/pi-clarity/README.md) · [Second concept](https://github.com/neocomdesk/neocom-desk/blob/295108cf1d0e1ba7263c9953b13d633ace61e635/docs/design/mockups/pi-clarity/README.md)
+[Previous design and audit](https://github.com/neocomdesk/neocom-desk/blob/0f751a34e182cc68d994237e8a6bc75588cc941e/docs/design/mockups/pi-clarity/README.md)
 
-Run `npm run storybook` and open **mockups → PiClarity**. Each tab has a phone story. Switch tabs within the story to carry a proposed change across views.
+Run `npm run storybook` and open **mockups → PiClarity → Colonies**. Switch tabs inside the story to carry your changes across pages.
 
-## What a returning pilot would miss
+## What a returning pilot needs
 
-The second concept made side-by-side comparison easy. It also removed familiar ways to check whether data was current, decide when to log in and discover unfamiliar products. This pass keeps the desktop inspector, restores those entry points and puts Colonies first.
-
-| Workflow | What worked | What was lost or confusing | Revision |
-| --- | --- | --- | --- |
-| Logging in | Deadlines were prominent. | The same restart appeared in the roster, the schedule and the inspector. A storage percentage alone gave no deadline. | Group each colony once by urgency. Show the next Reset Run, estimated time to fill, snapshot age, action and daily output. |
-| Managing alts | The roster was easy to scan. | The selected pilot was the only one represented. | Include an alt with an owner label. The badge follows that choice. Financial estimates remain scoped to the main pilot. |
-| Choosing what to build | Goal editing and the proposed income stayed together. | The prototype skipped customs, colony exclusions and the opportunity cost of selling P1. A new-planet ranking looked like advice about an existing colony. | Restore controls, separate the P1 alternative and label the generic ranking. The Improve view gives ordered in-game steps. |
-| Learning a chain | An inspector exposed quantities and cycles. | Two product buttons replaced the whole catalog. There was no way to discover downstream products. | Search 68 recipes and 15 raw resources, follow inputs or downstream uses, inspect the sample network or open the app's whole map. |
-| Trusting the figures | The planning estimate reacted to changes. | The market, refresh, help and settings were missing from most tabs. | Keep them in a shared header. Label the sample snapshot. Refresh changes only the simulated freshness indicator. |
+| Question | Visible immediately | On demand |
+| --- | --- | --- |
+| When should I log in? | Affected colonies, next action, reset deadline and time until storage fills | Filter by pilot or preview [reminder timing](alerts.png) for each pilot. |
+| What should I haul? | Next run and delivery quantities | Change the interval and check [cargo volume for each leg](haul.png). |
+| What changes my income? | Current and proposed daily estimates next to goals | Adjust [customs for one colony](customs.png), exclude a supplier or inspect the effect of extra inputs. |
+| Can I build something else? | Focused recipe and its inputs | [Try a product](trial.png) on [phone](trial-mobile.png) or desktop, test one extra planet, find nearby systems and expand factory requirements. |
 
 ## Try it
 
-1. **Colonies** — include alts, filter to due resets, select IV and check a task. Checkmarks are local notes. They do not reset an extractor or clear its ESI status.
-2. **Map** — search Viral Agent, select Biomass, trace its input, then follow a downstream use. Try My production and Whole map.
-3. **Plan** — with the default target, enable extra inputs. Inspect the [proposed comparison](scenario.png) and follow Supply run. Each daily delivery includes 480 Toxic Metals and 480 Chiral Structures. Change customs or exclude IV to see the impact.
+1. Open **Reset alerts** and set the main pilot to 30 minutes. The reminder falls at 13:45 EVE for the 14:15 expiry. Switch to Mira to isolate her next reset.
+2. Search for **Viral Agent** in Map and choose **Try this product**. Set 100 units a day. Add an oceanic planet to cover Planktic Colonies and find nearby systems. Turn on **All stages** to inspect the production chain. The trial leaves the active plan intact.
+3. In Plan, enable extra inputs to raise Robotics from 54 to [72 units a day](scenario.png). Open **Supply run** and switch to two days. Check the load for each leg before picking a ship. Return to Plan and exclude IV to see what depends on it.
 
-## Review before implementation
+## Scope for design review
 
-- **Preserve live operations.** Wire the production snapshot, freshness warnings, real refresh, extractor alerts, character switching, reset preferences, row menus and in-game links. Keep unknown data distinct from healthy status. The examples here cover populated states.
-- **Preserve planning depth.** Keep arbitrary goals, per-colony customs overrides, planet finding, actual yields, skills, pin feasibility, alternatives, rebuild instructions and the full hauling breakdown. The sample planner demonstrates Robotics and Coolant only. The P1 comparison, prices and one-planet rankings are illustrative.
-- **Preserve exploration.** The full board uses the existing map component and PI recipes. Live prices, colony-specific ranking, adding hypothetical planet types and market links still need the production data providers.
-- **Validate at scale.** Review many alts, long product names, unavailable prices, empty accounts and loading states before shipping.
+- The sample roster, reminders, checklists and refresh stay local. No alerts are sent and no EVE actions are performed. Pilot filtering changes the roster. Hauling and finances use the main pilot.
+- Trial recipes, factory counts and system searches use the app's PI data. Planet types indicate possible sources. Actual yield, power, routing and available factory space still need checking in EVE.
+- The financial example covers Robotics and Coolant. Prices, P1 comparisons and rankings are illustrative. Full rebuild optimization, saved multi-product scenarios and live market integration are outside this mockup.
+- Before shipping, check empty and stale accounts, larger rosters, unavailable prices, in-game links and existing row actions.
 
 The left column uses the existing route fixtures with placeholder images. The right uses the sample scenario. Phone shots show the first viewport. The dashed outline identifies the proposed chain component in Storybook.
 
 ## Plan
 
-Keep both product targets and colony assignments beside the daily comparison. Improve walks through a concrete change to IV. Best to build compares alternative one-planet products. Fees, prices and haul frequency stay one level down.
+Keep both product targets and colony assignments beside the daily comparison. Improve ranks changes to existing colonies. Best to build compares alternative one-planet products. Fees, prices and haul frequency stay one level down.
 
 | Current | Proposed |
 | --- | --- |

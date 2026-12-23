@@ -19,6 +19,7 @@ import { expandChain } from '@/engine/pi/chain';
 import { NewComponent } from './NewComponent';
 
 type Props = {
+  tryProduct: (id: number) => void;
   initial: string;
   remember: (name: string) => void;
   robotics: number;
@@ -63,6 +64,7 @@ export function PiRecipeBrowser(props: Props) {
 }
 function Browser({
   pi,
+  tryProduct,
   initial,
   remember,
   robotics,
@@ -341,6 +343,16 @@ function Browser({
                       <span className="text-text-dim">{madeOn.get(root)?.[0]}</span>
                       <Button size="sm" variant="accent" onClick={plan}>
                         Edit daily goals
+                      </Button>
+                    </div>
+                  )}
+                  {target.tier > 0 && root !== 9848 && root !== 9832 && (
+                    <div className={row + ' mt-3'}>
+                      <span className="text-xs text-text-dim">
+                        Check daily quantities and planet types
+                      </span>
+                      <Button variant="accent" size="sm" onClick={() => tryProduct(root)}>
+                        Try this product
                       </Button>
                     </div>
                   )}

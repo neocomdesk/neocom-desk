@@ -1,3 +1,5 @@
+import { PiProductTrial, type Trial } from './PiProductTrial';
+import { formatNumber } from '@/lib/numberLocale';
 import { formatIsk } from '@/lib/isk';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Refresh, Settings } from '@/components/ui/icons';
@@ -7,10 +9,13 @@ import {
   CUSTOMS_TAXABLE_VALUE as taxable,
   IMPORT_TAXABLE_FRACTION as importFraction,
 } from '@/engine/pi/chain';
-import { useState, type ReactNode } from 'react';
+import { jumpDistancesFrom } from '@/engine/route/jumpRoute';
+import { loadJumpGraph } from '@/sde/jumpGraph';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
+  SlideOver,
   IconButton,
   FilterChip,
   Checkbox,
@@ -126,6 +131,7 @@ const altPlanet = {
   at: '11:00',
   fill: 52,
   storage: '5,200',
+  note: 'Switch to Mira in EVE and restart Base Metals on Jita IV.',
   next: 'Collect the output for Mira at the customs office.',
 } as const;
 type Colony = (typeof roster)[number] | typeof altPlanet;
@@ -166,7 +172,14 @@ function Meter({ name, value }: { name: string; value: number }) {
   );
 }
 function useScenario() {
-  const [alts, showAlts] = useState(false);
+  const [pilot, setPilot] = useState('Main pilot');
+  const alts = pilot === 'All pilots';
+  const mira = pilot === 'Mira';
+  const [lead, setLead] = useState<Record<string, number>>({ 'Main pilot': 60, Mira: 0 });
+  const [overrides, override] = useState<Record<string, number>>({});
+  const [trial, setTrial] = useState<Trial>({ id: 3779, units: 120 });
+  const [testing, test] = useState(false);
+  const [alerts, showAlerts] = useState(false);
   const [done, mark] = useState<string[]>([]);
   const [goal, updateGoal] = useState(72);
   function setGoal(n: number) {
@@ -190,12 +203,12 @@ function useScenario() {
   const extra = Math.max(0, ((made - 54) / 3) * 10);
   const cost = extra * 8 * 2 * 460;
   const cool = coolantEnabled ? Math.min(120, Math.floor(coolant / 5) * 5) : 0;
+  const [ii, iv, iii, v] = roster.map((p) => (overrides[p.name] ?? customs) / 100);
   const fees = (r: number, c: number, e: number) =>
-    (customs / 100) *
-    (r * taxable[3] +
-      c * taxable[2] +
-      (r / 3) * 20 * taxable[2] * (1 + importFraction) +
-      e * 16 * taxable[1] * importFraction);
+    r * taxable[3] * iii +
+    c * taxable[2] * v +
+    (r / 3) * 10 * taxable[2] * (ii + iv + 2 * iii * importFraction) +
+    e * 16 * taxable[1] * importFraction * iv;
   const duty = fees(made, cool, extra);
   const sales = (made * price + cool * 7200) * rate - duty;
   const before = (54 * price + 120 * 7200) * rate - fees(54, 120, 0);
@@ -203,12 +216,24 @@ function useScenario() {
     (target - now) * price * rate -
     ((target - now) / 3) * 10 * 16 * 460 -
     (fees(target, cool, ((target - now) / 3) * 10) - fees(now, cool, 0));
-  const p1 = (hub === 'Jita' ? 5600000 : 5400000) * rate - (12000 * taxable[1] * customs) / 100;
+  const p1 = (hub === 'Jita' ? 5600000 : 5400000) * rate - 3000 * taxable[1] * (ii + iv + iii + v);
   const required = (target / 3) * 10;
   const missing = Math.max(0, required - (boost ? 240 : 180));
   return {
+    pilot,
+    setPilot,
     alts,
-    showAlts,
+    mira,
+    lead,
+    setLead,
+    overrides,
+    override,
+    trial,
+    setTrial,
+    testing,
+    test,
+    alerts,
+    showAlerts,
     done,
     mark,
     gain,
@@ -281,17 +306,17 @@ function showDetail() {
 }
 function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected: Colony }) {
   const [filter, setFilter] = useState('All');
-  const { alts, showAlts, done, mark } = s;
+  const { alts, mira, done, mark } = s;
   const [order, setOrder] = useState('Priority');
   const p = selected;
-  const rows = alts ? [...roster, altPlanet] : [...roster];
+  const rows = mira ? [altPlanet] : alts ? [...roster, altPlanet] : [...roster];
   const groups = [
     {
       name: 'Do now',
       items: rows.filter((c) => c === roster[0] || c === roster[1] || c === altPlanet),
     },
-    { name: 'Quick wins', items: [roster[4]] },
-    { name: 'Running', items: [roster[2], roster[3]] },
+    { name: 'Quick wins', items: mira ? [] : [roster[4]] },
+    { name: 'Running', items: mira ? [] : [roster[2], roster[3]] },
   ];
   const deadline = (c: Colony) =>
     c === altPlanet ? 0 : [0, 17, 60, 49, 9][roster.indexOf(c as (typeof roster)[number])];
@@ -301,22 +326,35 @@ function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected
       <div className={line}>
         <div>
           <h2 className="text-lg font-semibold">
-            {alts ? '3 colonies across 2 pilots' : '2 colonies'} need attention
+            {mira
+              ? '1 colony needs attention'
+              : alts
+                ? '3 colonies across 2 pilots need attention'
+                : '2 colonies need attention'}
           </h2>
           <p className="text-text-dim">
-            One Reset Run now · about {alts ? 8 : 5} minutes · next haul at 16:00 EVE
+            {mira ? (
+              'Reset now · about 3 minutes'
+            ) : (
+              <>One Reset Run now · about {alts ? 8 : 5} minutes · next haul at 16:00 EVE</>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <FilterChip
-            label="Include alts"
-            count={1}
-            selected={alts}
-            onToggle={() => {
-              if (p === altPlanet) jump('colonies', roster[0]);
-              showAlts(!alts);
+          <NativeSelect
+            aria-label="Colony pilot"
+            value={s.pilot}
+            onChange={(e) => {
+              const name = e.target.value;
+              s.setPilot(name);
+              if (name === 'Mira') jump('colonies', altPlanet);
+              else if (name === 'Main pilot' && p === altPlanet) jump('colonies', roster[0]);
             }}
-          />
+          >
+            {['Main pilot', 'Mira', 'All pilots'].map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </NativeSelect>
           <NativeSelect
             aria-label="Order colonies by"
             value={order}
@@ -325,13 +363,14 @@ function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected
             <option>Priority</option>
             <option>Storage</option>
           </NativeSelect>
+          <Button onClick={() => s.showAlerts(true)}>Reset alerts</Button>
         </div>
       </div>
       <div className={layout}>
         <div className={stack}>
           <Panel
             title="Colonies"
-            meta={alts ? '6 across 2 pilots' : '5 of 6 slots'}
+            meta={mira ? 'Mira · 1 colony' : alts ? '6 across 2 pilots' : '5 of 6 slots'}
             actions={
               <FilterChip
                 label="Resets only"
@@ -357,7 +396,7 @@ function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected
                     ),
                   },
                 ]
-              : groups.filter((_, i) => filter === 'All' || i === 0)
+              : groups.filter((g, i) => g.items.length && (filter === 'All' || i === 0))
             ).map((group) => (
               <div key={group.name}>
                 <div className="bg-panel-2 px-2 py-1">
@@ -435,32 +474,39 @@ function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected
               Storage forecasts use the last in-game snapshot. Output assumes timely resets.
             </p>
           </Panel>
-          <Panel title="Supply run" actions={<Cadence s={s} />}>
-            <p className="mb-2 text-text-dim">For the proposed plan · check stock before hauling</p>
-            {[
-              ['II → III', 'Mechanical Parts', (s.made / 3) * 10],
-              ['IV → III', 'Consumer Electronics', (s.made / 3) * 10],
-              ['Market → IV', 'Toxic Metals + Chiral Structures', s.extra * 8],
-            ].map(
-              ([route, item, n]) =>
-                Number(n) > 0 && (
-                  <div
-                    className="grid grid-cols-[1fr_2fr_auto] gap-2 border-t border-line py-2"
-                    key={route}
-                  >
-                    <span>{route}</span>
-                    <strong>{item}</strong>
-                    <span>
-                      {Number(n) * s.days}
-                      {route === 'Market → IV' ? ' each' : ''}
-                    </span>
-                  </div>
-                )
-            )}
-            <p>
-              Collect {s.made * s.days} Robotics and {s.cool * s.days} Coolant for {s.hub}.
-            </p>
-          </Panel>
+          {!mira && (
+            <Panel title="Supply run" actions={<Cadence s={s} />}>
+              <p className="mb-2 text-text-dim">
+                Main pilot · proposed route · verify stock before hauling
+              </p>
+              {[
+                ['II → III', 'Mechanical Parts', (s.made / 3) * 10],
+                ['IV → III', 'Consumer Electronics', (s.made / 3) * 10],
+                ['Market → IV', 'Toxic Metals + Chiral Structures', s.extra * 8],
+              ].map(
+                ([route, item, n]) =>
+                  Number(n) > 0 && (
+                    <div
+                      className="grid grid-cols-[1fr_2fr_auto] gap-2 border-t border-line py-2"
+                      key={route}
+                    >
+                      <span>{route}</span>
+                      <strong>{item}</strong>
+                      <span>
+                        {Number(n) * s.days}
+                        {route === 'Market → IV' ? ' each' : ''}
+                      </span>
+                    </div>
+                  )
+              )}
+              <p>
+                Collect {s.made * s.days} Robotics and {s.cool * s.days} Coolant for {s.hub}.
+              </p>
+              <div id="pi-haul" className="mt-3 border-t border-line pt-3">
+                <Haul s={s} />
+              </div>
+            </Panel>
+          )}
         </div>
         <div className={stack}>
           <div id="pi-detail">
@@ -505,26 +551,28 @@ function ColoniesView({ s, jump, selected }: { s: Scenario; jump: Jump; selected
                   <Button variant="accent" onClick={() => jump('map', p)}>
                     Trace product
                   </Button>
-                  <Button onClick={() => jump('plan')}>Plan changes</Button>
+                  {p !== altPlanet && <Button onClick={() => jump('plan')}>Plan changes</Button>}
                 </div>
               </div>
             </Panel>
           </div>
-          <Panel title="Daily estimate" meta="Main pilot · two goals">
-            <div className="space-y-2">
-              <div className={line}>
-                <span>Current</span>
-                <strong>{isk(s.before)}</strong>
+          {!mira && (
+            <Panel title="Daily estimate" meta="Main pilot · two goals">
+              <div className="space-y-2">
+                <div className={line}>
+                  <span>Current</span>
+                  <strong>{isk(s.before)}</strong>
+                </div>
+                <div className={line}>
+                  <span>Proposed</span>
+                  <strong>{isk(s.sales - s.cost)}</strong>
+                </div>
+                <p className="text-xs text-text-dim">
+                  {s.hub} sales after fees, customs and purchased inputs. Excludes spare stock.
+                </p>
               </div>
-              <div className={line}>
-                <span>Proposed</span>
-                <strong>{isk(s.sales - s.cost)}</strong>
-              </div>
-              <p className="text-xs text-text-dim">
-                {s.hub} sales after fees, customs and purchased inputs. Excludes spare stock.
-              </p>
-            </div>
-          </Panel>
+            </Panel>
+          )}
         </div>
       </div>
     </>
@@ -565,7 +613,9 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
           onChange={setMode}
         />
         <span className="text-xs text-text-dim">
-          {s.hub} · {s.customs}% customs · {s.tax}% sales fees
+          Main pilot · {s.hub} ·{' '}
+          {Object.keys(s.overrides).length ? 'Mixed customs' : s.customs + '% customs'} · {s.tax}%
+          fees
         </span>
       </div>
       <div className={layout}>
@@ -587,7 +637,15 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
                         : 'The selected colonies cover both targets.'}
                 </p>
               </div>
-              <Panel title="Production goals" meta="Units per day">
+              <Panel
+                title="Production goals"
+                meta="Units per day"
+                actions={
+                  <Button size="sm" variant="accent" onClick={() => s.test(true)}>
+                    Try a product
+                  </Button>
+                }
+              >
                 {(
                   [
                     [9848, 'Robotics', s.goal, s.made, s.setGoal, 3, 72],
@@ -734,8 +792,7 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
               'Colonies & customs · ' +
               (4 - s.excluded.length) +
               ' of 4 included · ' +
-              s.customs +
-              '%'
+              (Object.keys(s.overrides).length ? 'Mixed rates' : s.customs + '%')
             }
           >
             <p>
@@ -743,22 +800,42 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
               these goals.
             </p>
             {roster.slice(0, 4).map((p) => (
-              <label key={p.name} className="flex min-h-9 items-center gap-2">
-                <Checkbox
-                  checked={!s.excluded.includes(p.name)}
-                  onChange={(e) =>
-                    s.exclude(
-                      e.target.checked
-                        ? s.excluded.filter((n) => n !== p.name)
-                        : [...s.excluded, p.name]
-                    )
-                  }
-                />
-                {p.name} · {p.output}
-              </label>
+              <div key={p.name} className={line + ' border-b border-line py-2'}>
+                <label className="flex min-h-9 items-center gap-2">
+                  <Checkbox
+                    checked={!s.excluded.includes(p.name)}
+                    onChange={(e) =>
+                      s.exclude(
+                        e.target.checked
+                          ? s.excluded.filter((n) => n !== p.name)
+                          : [...s.excluded, p.name]
+                      )
+                    }
+                  />
+                  {p.name} · {p.output}
+                </label>
+                <NativeSelect
+                  size="sm"
+                  aria-label={p.name + ' customs'}
+                  value={s.overrides[p.name] ?? ''}
+                  onChange={(e) => {
+                    const next = { ...s.overrides };
+                    if (e.target.value === '') delete next[p.name];
+                    else next[p.name] = Number(e.target.value);
+                    s.override(next);
+                  }}
+                >
+                  <option value="">System · {s.customs}%</option>
+                  {[0, 2, 5, 10, 15].map((n) => (
+                    <option key={n} value={n}>
+                      {n}%
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
             ))}
-            <div className={line}>
-              <span>Customs across Akiainavas</span>
+            <div className={line + ' py-2'}>
+              <span>Default across Akiainavas</span>
               <NativeSelect
                 aria-label="System customs"
                 value={s.customs}
@@ -774,6 +851,7 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
             <p>Proposed customs · {isk(s.duty)} / day</p>
           </Extra>
           <Extra title="Hauling & market assumptions">
+            <Haul s={s} />
             <div className={line}>
               <span>Route · II and IV to III, then {s.hub}</span>
               <Cadence s={s} />
@@ -876,7 +954,15 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
           <Panel title="Next delivery">
             <div className={line}>
               <span>{((s.days * s.made) / 3) * 20} P2 units to III</span>
-              <Button variant="accent" onClick={() => jump('colonies', roster[2])}>
+              <Button
+                variant="accent"
+                onClick={() => {
+                  jump('colonies', roster[2]);
+                  requestAnimationFrame(() =>
+                    document.getElementById('pi-haul')?.scrollIntoView({ block: 'center' })
+                  );
+                }}
+              >
                 Supply run
               </Button>
             </div>
@@ -886,18 +972,114 @@ function PlanView({ s, jump }: { s: Scenario; jump: Jump }) {
     </>
   );
 }
+function ResetAlerts({ s }: { s: Scenario }) {
+  return (
+    <SlideOver
+      open
+      title="Reset alerts"
+      subtitle="Preview only · no notifications will be sent"
+      onClose={() => s.showAlerts(false)}
+    >
+      <div className="space-y-4 text-sm">
+        <p>
+          Choose how early each pilot should hear about an extractor ending. Expired programs stay
+          in Do now until the next sync confirms a restart.
+        </p>
+        {['Main pilot', 'Mira'].map((pilot) => {
+          const lead = s.lead[pilot];
+          const time = 14 * 60 + 15 - lead;
+          return (
+            <Panel key={pilot} title={pilot} meta={pilot === 'Mira' ? '1 colony' : '5 colonies'}>
+              <div className={line}>
+                <span>Remind me</span>
+                <NativeSelect
+                  aria-label={pilot + ' reminder'}
+                  value={lead}
+                  onChange={(e) => s.setLead({ ...s.lead, [pilot]: Number(e.target.value) })}
+                >
+                  {[0, 15, 30, 60, 120].map((n) => (
+                    <option key={n} value={n}>
+                      {n ? n + ' min before' : 'Off'}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </div>
+              <p className="mt-3 text-text-dim">
+                {!lead
+                  ? 'Reminders off'
+                  : pilot === 'Mira'
+                    ? 'Jita IV has already stopped. The next reminder follows a restart.'
+                    : 'Next reminder · ' +
+                      String(Math.floor(time / 60)).padStart(2, '0') +
+                      ':' +
+                      String(time % 60).padStart(2, '0') +
+                      ' EVE for Akiainavas IV'}
+              </p>
+            </Panel>
+          );
+        })}
+        <Button variant="primary" onClick={() => s.showAlerts(false)}>
+          Done
+        </Button>
+      </div>
+    </SlideOver>
+  );
+}
+function Haul({ s }: { s: Scenario }) {
+  const [dist, setDist] = useState<ReadonlyMap<number, number>>();
+  useEffect(() => {
+    void loadJumpGraph()
+      .then((graph) => {
+        if (graph) setDist(jumpDistancesFrom(graph, 30011407));
+      })
+      .catch(() => {});
+  }, []);
+  const jumps = dist?.get(s.hub === 'Jita' ? 30000142 : 30002187);
+  const legs = [
+    [s.hub + ' → IV', s.extra * 16 * 0.19],
+    ['II + IV → III', (s.made / 3) * 20 * 0.75],
+    ['III + V → ' + s.hub, s.made * 3 + s.cool * 0.75],
+  ] as const;
+  return (
+    <div className="space-y-2 text-xs">
+      <div className={line}>
+        <Eyebrow>Load by leg · {s.days === 1 ? 'daily' : s.days + ' days'}</Eyebrow>
+        <span>
+          Akiainavas → {s.hub}
+          {jumps !== undefined ? ' · ' + jumps + ' jumps one way' : ''}
+        </span>
+      </div>
+      {legs.map(
+        ([route, volume]) =>
+          volume > 0 && (
+            <div key={route} className={line}>
+              <span>{route}</span>
+              <strong>{formatNumber(Math.ceil(volume * s.days))} m³</strong>
+            </div>
+          )
+      )}
+      <p className="text-text-dim">
+        Unload between legs. Volumes round up. Shortest gate distance ignores security.
+      </p>
+    </div>
+  );
+}
 function Desk({ start }: { start: string }) {
   const { t } = useTranslation();
   const tabsId = useTabsId();
   const [tab, setTab] = useState(start);
   const [planet, setPlanet] = useState<Colony>(roster[0]);
+  const [revision, resetMap] = useState(0);
   const [mapProduct, setMapProduct] = useState('Robotics');
   const s = useScenario();
   const [help, setHelp] = useState(false);
   const [settings, setSettings] = useState(false);
   const [fresh, setFresh] = useState(false);
   const jump: Jump = (next, p) => {
-    if (p && next === 'colonies') setPlanet(p);
+    if (p && next === 'colonies') {
+      if (p !== altPlanet && s.mira) s.setPilot('Main pilot');
+      setPlanet(p);
+    }
     if (p && next === 'map') setMapProduct(p.output);
     setTab(next);
     if (next === tab && next === 'colonies') showDetail();
@@ -939,6 +1121,20 @@ function Desk({ start }: { start: string }) {
           </>
         }
       />
+      {s.testing && (
+        <PiProductTrial
+          value={s.trial}
+          change={s.setTrial}
+          close={() => s.test(false)}
+          trace={(name) => {
+            s.test(false);
+            setMapProduct(name);
+            resetMap(revision + 1);
+            jump('map');
+          }}
+        />
+      )}
+      {s.alerts && <ResetAlerts s={s} />}
       <PiExplainer open={help} onClose={() => setHelp(false)} />
       {settings && (
         <Panel title="PI settings" meta="This scenario only">
@@ -969,7 +1165,7 @@ function Desk({ start }: { start: string }) {
         tabs={['colonies', 'plan', 'map'].map((id) => ({
           id,
           label: t('piPlan.' + id + 'Tab'),
-          count: id === 'colonies' ? (s.alts ? 3 : 2) : undefined,
+          count: id === 'colonies' ? (s.mira ? 1 : s.alts ? 3 : 2) : undefined,
           countTone: 'warning' as const,
         }))}
         value={tab}
@@ -980,6 +1176,7 @@ function Desk({ start }: { start: string }) {
           <ColoniesView s={s} jump={jump} selected={planet} />
         ) : tab === 'map' ? (
           <PiRecipeBrowser
+            key={revision}
             initial={mapProduct}
             remember={setMapProduct}
             robotics={s.goal}
@@ -988,6 +1185,10 @@ function Desk({ start }: { start: string }) {
             cool={s.cool}
             electronics={s.excluded.includes(roster[1].name) ? 0 : 180 + s.extra}
             mechanical={s.excluded.includes(roster[0].name) ? 0 : 240}
+            tryProduct={(id) => {
+              if (s.trial.id !== id) s.setTrial({ id, units: 24 });
+              s.test(true);
+            }}
             plan={() => jump('plan')}
             improve={<Improve s={s} />}
             inspect={(name) =>
