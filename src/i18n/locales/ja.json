@@ -23329,7 +23329,7 @@
       "requested": "レビューを依頼しました",
       "decided": "承認を記録しました",
       "declined": "辞退しました",
-      "withdrew": "取り下げました"
+      "withdrew": "依頼を取り下げました"
     },
     "decision": {
       "title": "決定",
@@ -23787,7 +23787,8 @@
       "mailNone": "未送信",
       "nothingShared": "まだ何も共有されていません",
       "nothingSharedHint": "{{name}}がキャラクターを共有すると、ここにレポートが表示されます。辞退することもできます。",
-      "leftHint": "{{name}}はコーポを脱退したため、もう共有できません。依頼を取り下げて終了してください。"
+      "leftHint": "{{name}}はコーポレーションを脱退したため、もう共有できません。",
+      "leftTitle": "共有なし"
     },
     "requestRow": {
       "waitingFor": "{{name}}を待っています",
@@ -23861,10 +23862,10 @@
     },
     "withdraw": {
       "action": "取り下げ",
-      "rowLabel": "取り下げ: {{name}}のレビュー",
-      "done": "{{name}}のレビューを取り下げました",
-      "failed": "{{name}}のレビューを取り下げられませんでした。{{reason}}",
-      "leftCorp": "コーポを脱退"
+      "rowLabel": "取り下げ: {{name}}への依頼",
+      "done": "{{name}}への依頼を取り下げました",
+      "failed": "{{name}}への依頼を取り下げられませんでした。{{reason}}",
+      "leftCorp": "コーポレーションを脱退"
     }
   },
   "videos": {

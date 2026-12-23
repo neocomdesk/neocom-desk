@@ -406,6 +406,25 @@ export function recordRequestMail(
   return { ok: true, review: { ...review, requestMail: { sentAt: now } } };
 }
 
+export function closeRequest(
+  review: StoredVettingReview,
+  state: 'declined' | 'withdrawn',
+  by: Pick<VettingActor, 'characterId' | 'name'>,
+  at: number
+): StoredVettingReview {
+  return {
+    ...review,
+    state,
+    characters: [],
+    log: appendVettingLog(review.log, {
+      at,
+      characterId: by.characterId,
+      name: by.name,
+      action: state === 'withdrawn' ? 'withdrew' : 'declined',
+    }),
+  };
+}
+
 export function withdrawRequest(
   review: StoredVettingReview,
   actor: Pick<VettingActor, 'characterId' | 'name'>,
@@ -416,18 +435,10 @@ export function withdrawRequest(
   return {
     ok: true,
     review: {
-      ...review,
-      state: 'withdrawn',
-      characters: [],
+      ...closeRequest(review, 'withdrawn', actor, now),
       decidedAt: now,
       deleteAt,
       expiresAt: deleteAt,
-      log: appendVettingLog(review.log, {
-        at: now,
-        characterId: actor.characterId,
-        name: actor.name,
-        action: 'withdrew',
-      }),
     },
   };
 }

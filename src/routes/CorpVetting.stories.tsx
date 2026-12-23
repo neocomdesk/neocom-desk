@@ -178,9 +178,9 @@ export const QueueWithdrawn: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await body.findByRole('button', { name: 'Withdraw the review of Dorn Kessel' })
+      await body.findByRole('button', { name: 'Withdraw the request to Dorn Kessel' })
     );
-    await body.findAllByText('Withdrew the review of Dorn Kessel');
+    await body.findAllByText('Withdrew the request to Dorn Kessel');
   },
 };
 

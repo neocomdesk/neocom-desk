@@ -24503,7 +24503,7 @@
       "requested": "hat die Prüfung angefordert",
       "decided": "hat eine Freigabe erfasst",
       "declined": "hat abgelehnt",
-      "withdrew": "hat zurückgezogen"
+      "withdrew": "hat die Anfrage zurückgezogen"
     },
     "decision": {
       "title": "Entscheidung",
@@ -24979,7 +24979,8 @@
       "mailNone": "Nicht gesendet",
       "nothingShared": "Noch nichts geteilt",
       "nothingSharedHint": "Der Bericht erscheint hier, sobald {{name}} seine Charaktere teilt. Er kann auch ablehnen.",
-      "leftHint": "{{name}} hat die Corp verlassen und kann nichts mehr teilen. Zieh die Anfrage zurück, um sie zu schließen."
+      "leftHint": "{{name}} hat die Corp verlassen und kann nichts mehr teilen.",
+      "leftTitle": "Nichts geteilt"
     },
     "requestRow": {
       "waitingFor": "Wartet auf {{name}}",
@@ -25054,9 +25055,9 @@
     },
     "withdraw": {
       "action": "Zurückziehen",
-      "rowLabel": "Zurückziehen: Prüfung von {{name}}",
-      "done": "Prüfung von {{name}} zurückgezogen",
-      "failed": "Die Prüfung von {{name}} wurde nicht zurückgezogen. {{reason}}",
+      "rowLabel": "Zurückziehen: Anfrage an {{name}}",
+      "done": "Anfrage an {{name}} zurückgezogen",
+      "failed": "Die Anfrage an {{name}} wurde nicht zurückgezogen. {{reason}}",
       "leftCorp": "Hat die Corp verlassen"
     }
   },

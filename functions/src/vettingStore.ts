@@ -62,6 +62,7 @@ import {
   vettingSharedRecipients,
   wireSettings,
   withVettingInviteUsed,
+  closeRequest,
   withdrawRequest,
   withoutCharacter,
   withoutInputs,
@@ -856,16 +857,8 @@ export async function declineVetting(
     }
     const held = await tx.get(ref.collection(VETTING_INPUTS));
     const next: StoredVettingReview = {
-      ...review,
-      state: 'declined',
-      characters: [],
+      ...closeRequest(review, 'declined', review.pilot, deps.now()),
       expiresAt: requestExpiry(review.createdAt),
-      log: appendVettingLog(review.log, {
-        at: deps.now(),
-        characterId: review.pilot.characterId,
-        name: review.pilot.name,
-        action: 'declined',
-      }),
     };
     tx.set(ref, next);
     for (const doc of held.docs) tx.delete(doc.ref);

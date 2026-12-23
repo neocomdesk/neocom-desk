@@ -29,6 +29,10 @@ export function isDecided(state: VettingState): boolean {
   return DECIDED.has(state);
 }
 
+export function isLive(state: VettingState): boolean {
+  return state === 'requested' || state === 'open';
+}
+
 export function reviewResult(
   row: Pick<VettingReviewSummary, 'state' | 'flags' | 'worst' | 'missing'>
 ): { result: VettingResult; tone: VettingTone } {

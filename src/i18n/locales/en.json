@@ -24504,7 +24504,7 @@
       "requested": "asked for the review",
       "decided": "recorded a sign-off",
       "declined": "declined",
-      "withdrew": "withdrew"
+      "withdrew": "withdrew the request"
     },
     "decision": {
       "title": "Decision",
@@ -24980,7 +24980,8 @@
       "mailNone": "Not sent",
       "nothingShared": "Nothing shared yet",
       "nothingSharedHint": "The report shows here once {{name}} shares their characters. They can also decline.",
-      "leftHint": "{{name}} left the corp and can no longer share. Withdraw the request to close it."
+      "leftHint": "{{name}} left the corp and can no longer share.",
+      "leftTitle": "Nothing shared"
     },
     "requestRow": {
       "waitingFor": "Waiting for {{name}}",
@@ -25055,9 +25056,9 @@
     },
     "withdraw": {
       "action": "Withdraw",
-      "rowLabel": "Withdraw the review of {{name}}",
-      "done": "Withdrew the review of {{name}}",
-      "failed": "The review of {{name}} was not withdrawn. {{reason}}",
+      "rowLabel": "Withdraw the request to {{name}}",
+      "done": "Withdrew the request to {{name}}",
+      "failed": "The request to {{name}} was not withdrawn. {{reason}}",
       "leftCorp": "Left the corp"
     }
   },

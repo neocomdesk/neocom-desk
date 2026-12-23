@@ -44,6 +44,11 @@ export const VETTING_FIXTURE_REVIEWS = {
   decided: 'v-0031',
 } as const;
 
+export const VETTING_FIXTURE_LEAVERS = [
+  { characterId: 2118000060, corporation: { id: 98700001, name: 'Tallow Reach Freight' } },
+  { characterId: 2118000004, corporation: { id: 98700002, name: 'Quill and Sons' } },
+] as const;
+
 const BLACK_KITE = 98111001;
 const CORVIN = 2118000010;
 const ORRIN = 2118000011;

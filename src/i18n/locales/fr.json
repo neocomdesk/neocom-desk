@@ -25619,7 +25619,7 @@
       "requested": "a demandé l'examen",
       "decided": "a enregistré une validation",
       "declined": "a refusé",
-      "withdrew": "s'est retiré"
+      "withdrew": "a retiré la demande"
     },
     "decision": {
       "title": "Décision",
@@ -26113,7 +26113,8 @@
       "mailNone": "Non envoyé",
       "nothingShared": "Rien de partagé pour l'instant",
       "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser.",
-      "leftHint": "{{name}} a quitté la corp et ne peut plus rien partager. Retirez la demande pour la clore."
+      "leftHint": "{{name}} a quitté la corp et ne peut plus rien partager.",
+      "leftTitle": "Rien de partagé"
     },
     "requestRow": {
       "waitingFor": "En attente de {{name}}",
@@ -26189,9 +26190,9 @@
     },
     "withdraw": {
       "action": "Retirer",
-      "rowLabel": "Retirer l'examen de {{name}}",
-      "done": "Examen de {{name}} retiré",
-      "failed": "L'examen de {{name}} n'a pas été retiré. {{reason}}",
+      "rowLabel": "Retirer la demande à {{name}}",
+      "done": "Demande à {{name}} retirée",
+      "failed": "La demande à {{name}} n'a pas été retirée. {{reason}}",
       "leftCorp": "A quitté la corp"
     }
   },

@@ -25619,7 +25619,7 @@
       "requested": "pidió la revisión",
       "decided": "registró un visto bueno",
       "declined": "declinó",
-      "withdrew": "se retiró"
+      "withdrew": "retiró la solicitud"
     },
     "decision": {
       "title": "Decisión",
@@ -26113,7 +26113,8 @@
       "mailNone": "No enviado",
       "nothingShared": "Aún no se compartió nada",
       "nothingSharedHint": "El informe aparece aquí cuando {{name}} comparte sus personajes. También puede declinar.",
-      "leftHint": "{{name}} dejó la corp y ya no puede compartir nada. Retira la solicitud para cerrarla."
+      "leftHint": "{{name}} dejó la corp y ya no puede compartir nada.",
+      "leftTitle": "No se compartió nada"
     },
     "requestRow": {
       "waitingFor": "Esperando a {{name}}",
@@ -26189,9 +26190,9 @@
     },
     "withdraw": {
       "action": "Retirar",
-      "rowLabel": "Retirar la revisión de {{name}}",
-      "done": "Revisión de {{name}} retirada",
-      "failed": "La revisión de {{name}} no se retiró. {{reason}}",
+      "rowLabel": "Retirar la solicitud a {{name}}",
+      "done": "Solicitud a {{name}} retirada",
+      "failed": "La solicitud a {{name}} no se retiró. {{reason}}",
       "leftCorp": "Dejó la corp"
     }
   },

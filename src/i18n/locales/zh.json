@@ -23329,7 +23329,7 @@
       "requested": "发起了审查",
       "decided": "记录了一项签批",
       "declined": "婉拒",
-      "withdrew": "撤回"
+      "withdrew": "撤回了请求"
     },
     "decision": {
       "title": "决定",
@@ -23787,7 +23787,8 @@
       "mailNone": "未发送",
       "nothingShared": "尚未分享任何内容",
       "nothingSharedHint": "{{name}} 分享其角色后，报告会显示在此处。对方也可以婉拒。",
-      "leftHint": "{{name}} 已离开军团，无法再分享。撤回请求即可将其关闭。"
+      "leftHint": "{{name}} 已离开军团，无法再分享。",
+      "leftTitle": "未分享任何内容"
     },
     "requestRow": {
       "waitingFor": "等待 {{name}}",
@@ -23861,9 +23862,9 @@
     },
     "withdraw": {
       "action": "撤回",
-      "rowLabel": "撤回对 {{name}} 的审查",
-      "done": "已撤回对 {{name}} 的审查",
-      "failed": "未能撤回对 {{name}} 的审查。{{reason}}",
+      "rowLabel": "撤回发给 {{name}} 的请求",
+      "done": "已撤回发给 {{name}} 的请求",
+      "failed": "未能撤回发给 {{name}} 的请求。{{reason}}",
       "leftCorp": "已离开军团"
     }
   },

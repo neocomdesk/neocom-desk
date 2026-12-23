@@ -36,13 +36,13 @@ import { useNow } from '@/lib/useNow';
 import { VettingAnswerList } from './VettingAnswerList';
 import { RequestPanel } from './RequestPanel';
 import { useLeftCorp } from './leftCorp';
-import { LeftCorpPill } from './VettingQueue';
+import { LeftCorpPill } from './LeftCorpPill';
 import { VettingDataWeRead } from './VettingDataWeRead';
 import { VettingKillHistory } from './VettingKillHistory';
 import { VettingDecision } from './VettingDecision';
 import { VettingEntity } from './VettingEntity';
 import { VettingFlagList } from './VettingFlagList';
-import { deletionLine, reviewKindLabel } from './vettingText';
+import { deletionLine, firstName, reviewKindLabel } from './vettingText';
 import { useVettingDecisionMail } from './useVettingDecisionMail';
 import { useVettingRequestMail } from './useVettingRequestMail';
 import { vettingBackend } from './vettingClient';
@@ -419,8 +419,8 @@ export function VettingReport({
 
   const { review } = load;
   const { assessment } = review;
-  const left = leftCorp.get(review.pilot.characterId);
-  const first = review.pilot.name.split(' ')[0] ?? review.pilot.name;
+  const left = leftCorp.get(review.id);
+  const first = firstName(review.pilot.name);
   return frame(
     <>
       <div className="flex items-center gap-3">
@@ -474,7 +474,9 @@ export function VettingReport({
             <Panel>
               {review.state === 'requested' ? (
                 <EmptyState
-                  title={t('vetting.requestPanel.nothingShared')}
+                  title={t(
+                    left ? 'vetting.requestPanel.leftTitle' : 'vetting.requestPanel.nothingShared'
+                  )}
                   hint={t(
                     left
                       ? 'vetting.requestPanel.leftHint'

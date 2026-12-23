@@ -13,7 +13,13 @@ import { formatDateOnly } from '@/lib/timestamp';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { mailSummary, type MailRun } from '@/features/corpTaxBook/officerMail';
 import { offersDecisionMail } from './vettingDecisionMail';
-import { askedByReviewer, signOffRows, vettingErrorKey, type SignOffRow } from './vettingView';
+import {
+  askedByReviewer,
+  isLive,
+  signOffRows,
+  vettingErrorKey,
+  type SignOffRow,
+} from './vettingView';
 import { DialogFooter } from '@/components/ui/DialogFooter';
 
 const ROW_TONE: Record<SignOffRow['kind'], PillTone> = {
@@ -180,7 +186,7 @@ export function VettingDecision({
             </div>
           </>
         )}
-        {(review.state === 'open' || review.state === 'requested') && review.barred && (
+        {isLive(review.state) && review.barred && (
           <p className="text-xs text-text-dim">
             {t(
               askedByReviewer(review, reviewerId)

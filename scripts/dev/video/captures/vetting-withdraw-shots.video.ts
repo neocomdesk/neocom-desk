@@ -4,6 +4,7 @@ import { CALLABLE_ACTIONS } from '../../../../functions/src/callableManifest';
 import {
   createVettingFixture,
   VETTING_FIXTURE_CORPORATION,
+  VETTING_FIXTURE_LEAVERS,
   VETTING_FIXTURE_REVIEWS,
 } from '../../../../src/storybook/vettingFixture';
 import { SAMPLE_ACTIVE_CHARACTER } from '../../../../src/storybook/sampleData';
@@ -19,16 +20,21 @@ const OUT = process.env.VIDEO_OUT ?? 'test-results/vetting-withdraw-shots';
 const BASELINE = process.env.SHOTS_BASELINE === '1';
 mkdirSync(OUT, { recursive: true });
 
-const DORN = 2_118_000_060;
-const JOSS = 2_118_000_004;
-const NEW_CORPS: Record<number, string> = {
-  98_700_001: 'Tallow Reach Freight',
-  98_700_002: 'Quill and Sons',
+const NEW_CORPS = new Map<number, string>(
+  VETTING_FIXTURE_LEAVERS.map(({ corporation }) => [corporation.id, corporation.name])
+);
+const LEFT = new Map<number, number>(
+  VETTING_FIXTURE_LEAVERS.map(({ characterId, corporation }) => [characterId, corporation.id])
+);
+const LONG = {
+  pilot: 'Maximiliana Featherstonehaugh Vandersloot',
+  corporation: 'The Honourable Brotherhood of Interstellar Hauliers',
 };
-const LEFT = new Map([
-  [DORN, 98_700_001],
-  [JOSS, 98_700_002],
-]);
+
+interface Variant {
+  refuse?: boolean;
+  long?: boolean;
+}
 
 const asWorld = (value: unknown): unknown =>
   JSON.parse(
@@ -39,7 +45,7 @@ const asWorld = (value: unknown): unknown =>
       .replaceAll(VETTING_FIXTURE_CORPORATION.name, CORPORATION.name)
   );
 
-async function installVettingFixture(page: Page): Promise<void> {
+async function installVettingFixture(page: Page, { refuse, long }: Variant): Promise<void> {
   const fixture = createVettingFixture({ extra: 'requests' });
   const known: readonly string[] = CALLABLE_ACTIONS.vetting;
   await page.route('**/vettingCall', async (route) => {
@@ -50,6 +56,20 @@ async function installVettingFixture(page: Page): Promise<void> {
         .data ?? {};
     if (!known.includes(action)) return route.abort();
     const id = data.reviewId ?? '';
+    if (refuse && action === 'withdrawVettingRequestCallable') {
+      return route.fulfill({
+        status: 400,
+        headers: CORS,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: {
+            status: 'FAILED_PRECONDITION',
+            message: 'This review is not waiting for the member',
+            details: { reason: 'not-requested' },
+          },
+        }),
+      });
+    }
     const result =
       action === 'openVettingReviewCallable'
         ? await fixture.open(0, 0, id)
@@ -60,12 +80,16 @@ async function installVettingFixture(page: Page): Promise<void> {
       status: 200,
       headers: CORS,
       contentType: 'application/json',
-      body: JSON.stringify({ result: asWorld(result) }),
+      body: long
+        ? JSON.stringify({ result: asWorld(result) })
+            .replaceAll('Renna Tavik', LONG.pilot)
+            .replaceAll('Dorn Kessel', LONG.pilot)
+        : JSON.stringify({ result: asWorld(result) }),
     });
   });
 }
 
-async function installLeavers(page: Page): Promise<void> {
+async function installLeavers(page: Page, { long }: Variant): Promise<void> {
   await page.route('https://esi.evetech.net/**/characters/affiliation**', async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
     const ids = route.request().postDataJSON() as number[];
@@ -84,21 +108,29 @@ async function installLeavers(page: Page): Promise<void> {
   await page.route('https://esi.evetech.net/**/universe/names**', async (route) => {
     if (route.request().method() !== 'POST') return route.fallback();
     const ids = route.request().postDataJSON() as number[];
-    if (!ids.some((id) => NEW_CORPS[id])) return route.fallback();
+    if (!ids.some((id) => NEW_CORPS.has(id))) return route.fallback();
     await route.fulfill({
       status: 200,
       headers: CORS,
       contentType: 'application/json',
       body: JSON.stringify(
         ids
-          .filter((id) => NEW_CORPS[id])
-          .map((id) => ({ id, name: NEW_CORPS[id], category: 'corporation' }))
+          .filter((id) => NEW_CORPS.has(id))
+          .map((id) => ({
+            id,
+            name: long ? LONG.corporation : NEW_CORPS.get(id),
+            category: 'corporation',
+          }))
       ),
     });
   });
 }
 
-async function openQueue(page: Page, path = './corp/vetting/open'): Promise<void> {
+async function openQueue(
+  page: Page,
+  path = './corp/vetting/open',
+  variant: Variant = {}
+): Promise<void> {
   page.on('pageerror', (error) => console.log('PAGEERROR', error.message));
   await hideSandboxNoise(page);
   await installEmulatorPorts(page, emulatorPorts(process.env));
@@ -109,8 +141,8 @@ async function openQueue(page: Page, path = './corp/vetting/open'): Promise<void
         target,
         Object.fromEntries(CAST.map((member) => [member.id, member.ownerHash]))
       );
-      await installVettingFixture(target);
-      await installLeavers(target);
+      await installVettingFixture(target, variant);
+      await installLeavers(target, variant);
     },
   });
 }
@@ -140,7 +172,7 @@ for (const [width, height] of [
     await page.waitForTimeout(300);
     await shoot(page, 'left-row');
     await withdraw.click();
-    await page.getByText('Withdrew the review of Dorn Kessel').first().waitFor();
+    await page.getByText('Withdrew the request to Dorn Kessel').first().waitFor();
     await page.waitForTimeout(400);
     await shoot(page, 'withdrawn-toast');
     await page.getByRole('button', { name: 'Close' }).last().click();
@@ -157,12 +189,47 @@ for (const [width, height] of [
     await shoot(page, 'withdrawn-request', true);
   });
 
+  test(`refused ${width}`, async ({ page }) => {
+    test.skip(BASELINE);
+    await page.setViewportSize({ width, height });
+    await openQueue(page, undefined, { refuse: true });
+    await page.getByRole('button', { name: /^Withdraw/ }).click({ timeout: 60_000 });
+    await page.getByRole('button', { name: 'Close' }).last().click();
+    await page
+      .getByText(/was not withdrawn/)
+      .first()
+      .waitFor();
+    await page.getByText('Dorn Kessel').first().waitFor();
+    await page.waitForTimeout(600);
+    await shoot(page, 'refused');
+  });
+
+  test(`long names ${width}`, async ({ page }) => {
+    test.skip(BASELINE);
+    await page.setViewportSize({ width, height: width < 768 ? 1500 : height });
+    await openQueue(page, undefined, { long: true });
+    await page.getByText(LONG.corporation).first().waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(1000);
+    await shoot(page, 'long-names');
+    await page.getByText(LONG.pilot).first().click();
+    await page.getByText(/^Nothing shared/).waitFor();
+    await page.waitForTimeout(1000);
+    await shoot(page, 'long-names-request');
+    await page.getByRole('button', { name: 'Withdraw' }).click();
+    await page
+      .getByText(/^Withdrew the request/)
+      .first()
+      .waitFor();
+    await page.waitForTimeout(600);
+    await shoot(page, 'long-names-toast');
+  });
+
   test(`withdraw from the request page ${width}`, async ({ page }) => {
     test.skip(BASELINE);
     await page.setViewportSize({ width, height });
     await openQueue(page, `./corp/vetting/open/${VETTING_FIXTURE_REVIEWS.askedByOther}`);
     await page.getByRole('button', { name: 'Withdraw' }).click({ timeout: 60_000 });
-    await page.getByText('Withdrew the review of Renna Tavik').first().waitFor();
+    await page.getByText('Withdrew the request to Renna Tavik').first().waitFor();
     await page.waitForTimeout(1000);
     await shoot(page, 'request-withdrawn-toast');
     await page.getByRole('button', { name: 'Undo' }).click();
@@ -177,7 +244,7 @@ for (const [width, height] of [
     test(`${name} ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
       await openQueue(page, `./corp/vetting/open/${id}`);
-      await page.getByText('Nothing shared yet').waitFor({ timeout: 60_000 });
+      await page.getByText(/^Nothing shared/).waitFor({ timeout: 60_000 });
       if (!BASELINE) await page.getByRole('button', { name: 'Withdraw' }).waitFor();
       await page.waitForTimeout(1200);
       await shoot(page, name, true);

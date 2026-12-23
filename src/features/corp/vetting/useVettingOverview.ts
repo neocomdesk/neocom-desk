@@ -49,6 +49,7 @@ export function useVettingOverview(): VettingOverviewData {
   );
   const load = useKeyedLoad(key, loader);
   const [replaced, setReplaced] = useState<{ key: string; overview: VettingOverview } | null>(null);
+  if (replaced !== null && replaced.key !== key) setReplaced(null);
   const state: VettingOverviewState =
     replaced !== null && replaced.key === key
       ? { status: 'ready', overview: replaced.overview }

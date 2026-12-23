@@ -53,6 +53,7 @@ import {
 import { evidenceWhatKey } from './vettingView';
 import { RAW_COLUMN_IDS, useRawColumnSettings, type RawColumnId } from './vettingRawColumns';
 import { TableScroll } from '@/components/ui/TableScroll';
+import { firstName } from './vettingText';
 
 const ALL = '__all';
 const NO_IDS: readonly number[] = [];
@@ -79,8 +80,6 @@ interface TableProps {
   reportPath: string;
   initial?: Partial<RawFilters>;
 }
-
-const firstName = (name: string) => name.split(' ')[0] ?? name;
 
 export function VettingRawTable({
   source,

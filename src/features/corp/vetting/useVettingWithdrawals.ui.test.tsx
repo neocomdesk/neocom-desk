@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import { createVettingFixture, VETTING_FIXTURE_REVIEWS } from '@/storybook/vettingFixture';
 import { useVettingWithdrawals } from './useVettingWithdrawals';
@@ -13,7 +14,9 @@ describe('useVettingWithdrawals', () => {
     setVettingBackendOverride(fixture);
     const { reviews } = await fixture.overview(1, 2);
     const waiting = reviews.find((row) => row.id === VETTING_FIXTURE_REVIEWS.waiting)!;
-    const { result } = renderHook(() => useVettingWithdrawals(1, 2, vi.fn()));
+    const { result } = renderHook(() => useVettingWithdrawals(1, 2, vi.fn()), {
+      wrapper: MemoryRouter,
+    });
 
     act(() => result.current.withdraw(waiting));
     expect(result.current.shown([waiting])).toEqual([]);

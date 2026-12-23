@@ -27,7 +27,7 @@ vi.mock('@/features/miningTax/payeeEntitySearch', async (original) => ({
 const affiliations = vi.hoisted(() => vi.fn());
 vi.mock('@/features/character/affiliations', async (original) => ({
   ...(await original<typeof import('@/features/character/affiliations')>()),
-  resolveAffiliations: affiliations,
+  resolveCurrentAffiliations: affiliations,
 }));
 vi.mock('@/features/character/names', async (original) => ({
   ...(await original<typeof import('@/features/character/names')>()),
@@ -622,7 +622,7 @@ describe('withdrawing a review request', () => {
     await setup(undefined, requests);
     await pickWithdraw('Renna Tavik');
     expect(
-      (await screen.findAllByText('Withdrew the review of Renna Tavik')).length
+      (await screen.findAllByText('Withdrew the request to Renna Tavik')).length
     ).toBeGreaterThan(0);
     expect(screen.queryByText('Renna Tavik')).toBeNull();
     expect(screen.getByText('6 open')).toBeInTheDocument();
@@ -653,10 +653,10 @@ describe('withdrawing a review request', () => {
     ]);
     await userEvent.click(screen.getByRole('tab', { name: 'Decided' }));
     const ren = within(await rowOf('Ren Halvard'));
-    expect(ren.getAllByText('Withdrawn').length).toBeGreaterThan(0);
+    expect(ren.getAllByText('Withdrawn')).toHaveLength(1);
     await userEvent.click(ren.getByText('Ren Halvard'));
     expect(await screen.findByText('The request was withdrawn')).toBeInTheDocument();
-    expect(screen.getByText('withdrew')).toBeInTheDocument();
+    expect(screen.getByText('withdrew the request')).toBeInTheDocument();
   });
 
   it('commits at once when the page goes away', async () => {
@@ -680,10 +680,10 @@ describe('withdrawing a review request', () => {
     expect(joss.queryByRole('button', { name: /Withdraw/ })).toBeNull();
 
     await userEvent.click(
-      within(dorn).getByRole('button', { name: 'Withdraw the review of Dorn Kessel' })
+      within(dorn).getByRole('button', { name: 'Withdraw the request to Dorn Kessel' })
     );
     expect(
-      (await screen.findAllByText('Withdrew the review of Dorn Kessel')).length
+      (await screen.findAllByText('Withdrew the request to Dorn Kessel')).length
     ).toBeGreaterThan(0);
     expect(await rowOf('Renna Tavik')).toHaveFocus();
     expect(screen.queryByRole('heading', { level: 1, name: 'Dorn Kessel' })).toBeNull();
@@ -720,9 +720,12 @@ describe('withdrawing a review request', () => {
     };
     await pickWithdraw('Ren Halvard');
     await endToast();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The review of Ren Halvard was not withdrawn. This review is no longer waiting for the member.'
-    );
+    const reason =
+      'The request to Ren Halvard was not withdrawn. This review is no longer waiting for the member.';
+    expect((await screen.findAllByText(reason)).length).toBeGreaterThan(0);
     expect(await screen.findByText('Ren Halvard')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Tamsin Vell'));
+    await screen.findByRole('heading', { level: 1, name: 'Tamsin Vell' });
+    expect(screen.queryByText(reason)).toBeNull();
   });
 });

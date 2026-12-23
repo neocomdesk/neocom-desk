@@ -23329,7 +23329,7 @@
       "requested": "검토를 요청했어요",
       "decided": "승인을 기록했어요",
       "declined": "거절했어요",
-      "withdrew": "철회했어요"
+      "withdrew": "요청을 철회했어요"
     },
     "decision": {
       "title": "결정",
@@ -23787,7 +23787,8 @@
       "mailNone": "보내지 않음",
       "nothingShared": "아직 공유된 것 없음",
       "nothingSharedHint": "{{name}}님이 캐릭터를 공유하면 보고서가 여기에 표시돼요. 거절할 수도 있어요.",
-      "leftHint": "{{name}}님은 코퍼레이션을 떠나 더 이상 공유할 수 없어요. 요청을 철회해서 닫으세요."
+      "leftHint": "{{name}}님은 코퍼레이션을 떠나 더 이상 공유할 수 없어요.",
+      "leftTitle": "공유된 것 없음"
     },
     "requestRow": {
       "waitingFor": "{{name}} 대기 중",
@@ -23861,9 +23862,9 @@
     },
     "withdraw": {
       "action": "철회",
-      "rowLabel": "철회: {{name}} 검토",
-      "done": "{{name}} 검토를 철회했어요",
-      "failed": "{{name}} 검토를 철회하지 못했어요. {{reason}}",
+      "rowLabel": "철회: {{name}}님에게 보낸 요청",
+      "done": "{{name}}님에게 보낸 요청을 철회했어요",
+      "failed": "{{name}}님에게 보낸 요청을 철회하지 못했어요. {{reason}}",
       "leftCorp": "코퍼레이션 탈퇴"
     }
   },

@@ -13,6 +13,7 @@ import {
   SegmentedControl,
   Spinner,
   Tabs,
+  Toast,
   ToastStack,
   Tooltip,
   useTabPanelProps,
@@ -51,7 +52,7 @@ import {
   type VettingTabId,
 } from './vettingTabs';
 import { applyLink, requestLink } from './vettingText';
-import { isDecided, needsYours, visibleReviews } from './vettingView';
+import { isDecided, isLive, needsYours, visibleReviews } from './vettingView';
 import { useLeftCorp } from './leftCorp';
 import { useVettingOverview, type VettingOverviewData } from './useVettingOverview';
 import { useVettingWithdrawals, type VettingWithdrawals } from './useVettingWithdrawals';
@@ -61,13 +62,11 @@ export function VettingPage() {
   const withdrawals = useVettingWithdrawals(data.characterId, data.corporationId, data.replace);
   return (
     <>
-      {withdrawals.failure !== null && (
-        <ActionResult kind="error" className="mx-auto max-w-page pb-3">
-          {withdrawals.failure}
-        </ActionResult>
-      )}
       <VettingPageBody data={data} withdrawals={withdrawals} />
       <ToastStack {...withdrawals.toast} />
+      {withdrawals.failure !== null && withdrawals.toast.items.length === 0 && (
+        <Toast tone="danger" message={withdrawals.failure} onClose={withdrawals.clearFailure} />
+      )}
     </>
   );
 }
@@ -355,7 +354,7 @@ function VettingPageBody({
               selfId: characterId,
               waiting: new Map(
                 known
-                  .filter((review) => review.state === 'requested' || review.state === 'open')
+                  .filter((review) => isLive(review.state))
                   .map((review) => [
                     review.pilot.characterId,
                     {

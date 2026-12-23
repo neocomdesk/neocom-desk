@@ -13,7 +13,7 @@ import { useNow } from '@/lib/useNow';
 import { ReviewMailPreview } from './ReviewMailPreview';
 import type { RequestMailPreview } from './useVettingRequestMail';
 import { requestMailCooldown, type RequestMailRun } from './vettingRequestMail';
-import { requestLink } from './vettingText';
+import { firstName, requestLink } from './vettingText';
 import { askedByReviewer } from './vettingView';
 
 interface RequestPanelProps {
@@ -39,7 +39,7 @@ export function RequestPanel({
   const [busy, setBusy] = useState(false);
   const [run, setRun] = useState<RequestMailRun | null>(null);
   const [shown, setShown] = useState<RequestMailPreview | null>(null);
-  const first = review.pilot.name.split(' ')[0] ?? review.pilot.name;
+  const first = firstName(review.pilot.name);
   const asker = review.requestedBy;
   const isYou = askedByReviewer(review, reviewerId);
   const waiting = requestMailCooldown(review.requestMail, now) !== null;
