@@ -138,10 +138,14 @@ function Mark({
 const opensBar = (mark: PlacedSpan, marks: readonly PlacedSpan[]) =>
   marks.some((bar) => bar.row === mark.row && bar.startMs === mark.atMs);
 
-const nextBarStart = (mark: PlacedSpan, marks: readonly PlacedSpan[]): number | undefined => {
+const nextBarStart = (
+  { row, startMs }: PlacedSpan,
+  marks: readonly PlacedSpan[]
+): number | undefined => {
+  if (startMs === undefined) return undefined;
   const later = marks.flatMap((other) =>
-    other.row === mark.row && (other.startMs ?? -Infinity) > (mark.startMs ?? Infinity)
-      ? [other.startMs!]
+    other.row === row && other.startMs !== undefined && other.startMs > startMs
+      ? [other.startMs]
       : []
   );
   return later.length > 0 ? Math.min(...later) : undefined;
@@ -206,7 +210,13 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
                 <span className="flex h-5 items-center truncate">{row.label}</span>
               )}
               {trackNotes(row.track).map((note) => (
-                <span key={note.key} className="flex h-5 items-center truncate text-[0.6875rem]">
+                <span
+                  key={note.key}
+                  className={cx(
+                    'block h-5 truncate text-[0.6875rem] leading-5',
+                    row.label === null && 'pl-2'
+                  )}
+                >
                   {note.text}
                 </span>
               ))}

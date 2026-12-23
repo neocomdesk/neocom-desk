@@ -300,6 +300,22 @@ describe('the Skill queue lane on All characters', () => {
     ]);
   });
 
+  it('ranks by the next skill to finish, a Character with only a finished one last', () => {
+    const { L } = charts({
+      skillTraining: [
+        skill(1, 'done', -5, -1),
+        skill(2, 'long', -1, 20),
+        skill(3, 'done', -5, -1),
+        skill(3, 'next', -1, 9),
+      ],
+    });
+    expect(skillLane(L).tracks?.map((track) => track.detail)).toEqual([
+      'Pilot 3',
+      'Pilot 2',
+      'Pilot 1',
+    ]);
+  });
+
   it('counts the clocks on Character rows in the summary', () => {
     const { L } = charts(
       { skillTraining: [skill(1, 'a', 0, 5), skill(2, 'b', 0, 6), skill(2, 'c', 6, 9)] },

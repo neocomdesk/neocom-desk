@@ -34,11 +34,16 @@ export type TimelineFrame = Pick<
 export const BANDS_MAX_DAYS = 14;
 const TICK_STEPS = [1, 2, 7, 14, 28];
 
+const namesWeekday = (dayMs: number, { now, zone }: FrameClock): boolean => {
+  const today = dayStart(now, zone);
+  return dayMs !== today && dayMs !== nextDay(today, zone) && dayMs - today < 7 * DAY_MS;
+};
+
 export function dayLabel(dayMs: number, { t, now, zone }: FrameClock): string {
   const today = dayStart(now, zone);
   if (dayMs === today) return t(`${T}.today`);
   if (dayMs === nextDay(today, zone)) return t(`${T}.tomorrow`);
-  return dayMs - today < 7 * DAY_MS
+  return namesWeekday(dayMs, { t, now, zone })
     ? formatWeekday(new Date(dayMs), zone)
     : formatDateOnly(new Date(dayMs), zone);
 }
@@ -121,13 +126,14 @@ export function timelineFrame(
   const ticks = days
     .filter((_, i) => i % step === 0)
     .map((day) => {
-      const label = tickLabel(day, clock);
-      const date = new Date(day);
+      const datedLabel = namesWeekday(day, clock)
+        ? formatWeekdayDate(new Date(day), zone)
+        : undefined;
       return {
         key: String(day),
         atMs: day,
-        label,
-        ...(label === formatWeekday(date, zone) && { datedLabel: formatWeekdayDate(date, zone) }),
+        label: tickLabel(day, clock),
+        ...(datedLabel && { datedLabel }),
       };
     });
   const long = window.toMs - window.fromMs > BANDS_MAX_DAYS * DAY_MS;

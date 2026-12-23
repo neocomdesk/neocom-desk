@@ -104,7 +104,7 @@ export function timelineSpans(
 }
 
 function skillLane(
-  t: ChartInput['t'],
+  { t, now }: ChartInput,
   spans: readonly BoardSpan[],
   maxCharacters: number
 ): KindLane<CharacterBoardItemKind> {
@@ -116,7 +116,13 @@ function skillLane(
     byCharacter.set(span.item.characterId, own);
   }
   if (byCharacter.size < 2) return { key, spans };
-  const rows = [...byCharacter].map(([characterId, own]) => ({
+  const nextFinish = (own: readonly BoardSpan[]) =>
+    Math.min(...own.filter((span) => span.atMs > now).map((span) => span.atMs));
+  const ranked = [...byCharacter].sort(([, a], [, b]) => {
+    const [first, second] = [nextFinish(a), nextFinish(b)];
+    return first === second ? 0 : first - second;
+  });
+  const rows = ranked.map(([characterId, own]) => ({
     key: `${key}:${characterId}`,
     detail: own[0]!.item.characterName,
     spans: own.map((span) => ({ ...span, label: span.item.subject })),
@@ -138,7 +144,7 @@ function timeline(input: ChartInput, spec: LaneSpec, maxCharacters: number): Cha
   const chart = kindLanes(input, window, {
     lanes: [...groups].map(([key, all]) => {
       const spans = all.filter((span) => spanInWindow(span, reach));
-      return key === 'skillTraining' ? skillLane(t, spans, maxCharacters) : { key, spans };
+      return key === 'skillTraining' ? skillLane(input, spans, maxCharacters) : { key, spans };
     }),
     label: (kind) => t(KIND_LABEL[kind]),
     color: (kind) => kind,
