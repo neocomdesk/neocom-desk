@@ -3,9 +3,12 @@ import type {
   StatChange as StatChangeValue,
   StatChangeKey,
 } from '@/engine/fittings/variationDelta';
+import type { FittingStats } from '@/engine/fittings/types';
 import type { Section } from './stats/sectionIds';
 
 export type Changes = ReadonlyMap<StatChangeKey, StatChangeValue>;
+
+export const StatPreviewAfterContext = createContext<FittingStats | null>(null);
 
 export const StatPreviewContext = createContext<Changes | null>(null);
 

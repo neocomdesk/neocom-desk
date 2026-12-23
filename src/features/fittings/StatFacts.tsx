@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react';
+import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, Fields } from '@/components/ui';
 import { HintText } from '@/components/ui/HintText';
 import { unheatedIfChanged } from '@/engine/fittings/stats';
-import type { StatChangeKey } from '@/engine/fittings/variationDelta';
+import type { FittingStats } from '@/engine/fittings/types';
+import { changeVerdict, type StatChangeKey } from '@/engine/fittings/variationDelta';
 import { PreviewedFigure } from './statPreview';
+import { StatPreviewAfterContext, useChangedKeys } from './statPreviewContext';
 import { STAT_DETAIL, STAT_EYEBROW, statRowClassName } from './statKit';
 
 export function HeatFigure<S extends { unheated: S | null }>({
@@ -17,11 +19,118 @@ export function HeatFigure<S extends { unheated: S | null }>({
   toneClassName?: string;
   keys?: readonly StatChangeKey[];
 }) {
+  const after = useContext(StatPreviewAfterContext);
+  const plain = <PlainHeatFigure {...props} />;
+  if (after && isFittingStats(props.stats)) {
+    return (
+      <FormattedChange
+        before={props.format(props.stats)}
+        after={props.format(after as unknown as S)}
+        keys={keys}
+      >
+        {plain}
+      </FormattedChange>
+    );
+  }
+  return <PreviewedFigure keys={keys}>{plain}</PreviewedFigure>;
+}
+
+function isFittingStats(value: object): value is FittingStats {
+  return 'capacitorBudget' in value && 'tank' in value;
+}
+
+const TONE = { better: 'text-success', worse: 'text-danger', neutral: 'text-text' } as const;
+const SEPARATOR = ' · ';
+const LEAD = /^[^\d+\-−.]*/;
+
+function FormattedChange({
+  before,
+  after,
+  keys,
+  children,
+}: {
+  before: string;
+  after: string;
+  keys?: readonly StatChangeKey[];
+  children: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const changed = useChangedKeys(keys);
+  if (before === after) return <>{children}</>;
+  const verdicts = new Set(changed.map(changeVerdict));
+  const tone = verdicts.size === 1 ? TONE[[...verdicts][0] as keyof typeof TONE] : TONE.neutral;
+  const was = before.split(SEPARATOR);
+  const now = after.split(SEPARATOR);
+  const parts =
+    was.length === now.length ? was.map((value, i) => [value, now[i] ?? '']) : [[before, after]];
   return (
-    <PreviewedFigure keys={keys}>
-      <PlainHeatFigure {...props} />
-    </PreviewedFigure>
+    <>
+      <span className="sr-only">{t('fittings.statChange.spoken', { before, after })}</span>
+      <span aria-hidden="true">
+        {parts.map(([from = '', to = ''], index) => (
+          <Fragment key={index}>
+            {index > 0 && SEPARATOR}
+            {from === to ? (
+              from
+            ) : (
+              <ChangedPart
+                from={from}
+                to={to}
+                tone={tone}
+                verdict={verdicts.size === 1 ? [...verdicts][0]! : 'neutral'}
+              />
+            )}
+          </Fragment>
+        ))}
+      </span>
+    </>
   );
+}
+
+function ChangedPart({
+  from,
+  to,
+  tone,
+  verdict,
+}: {
+  from: string;
+  to: string;
+  tone: string;
+  verdict: string;
+}) {
+  const suffix = sharedSuffix(from, to);
+  const lead = sharedLead(from, to);
+  const start = from.slice(lead.length, Math.max(lead.length, from.length - suffix.length));
+  const end = to.slice(lead.length, Math.max(lead.length, to.length - suffix.length));
+  return (
+    <>
+      {lead}
+      <span className="text-text-dim">{start}</span>
+      <span className={tone} data-verdict={verdict}>
+        {' → '}
+        {end}
+      </span>
+      {suffix}
+    </>
+  );
+}
+
+function sharedSuffix(from: string, to: string): string {
+  let length = 0;
+  while (
+    length < from.length &&
+    length < to.length &&
+    from[from.length - 1 - length] === to[to.length - 1 - length]
+  )
+    length += 1;
+  const common = from.slice(from.length - length);
+  const space = common.indexOf(' ');
+  return space < 0 ? '' : common.slice(space);
+}
+
+function sharedLead(from: string, to: string): string {
+  const lead = LEAD.exec(from)?.[0] ?? '';
+  return lead !== '' && to.startsWith(lead) ? lead : '';
 }
 
 function PlainHeatFigure<S extends { unheated: S | null }>({

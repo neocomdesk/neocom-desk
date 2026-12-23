@@ -58,7 +58,7 @@ export function useModuleAddPreview({
             variants,
             preview: {
               typeId,
-              delta: diffFittingStats(before, after),
+              delta: { ...diffFittingStats(before, after), after },
               fits: fitsResourceBudget(after) && (check?.fitsHull ?? true),
               overage: firstResourceOverage(after),
               canFly: check?.canFly ?? true,
