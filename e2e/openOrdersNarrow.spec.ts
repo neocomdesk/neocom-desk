@@ -54,6 +54,51 @@ async function seedOpenOrders(page: Page): Promise<void> {
   );
 }
 
+const ALT_ID = 90000002;
+const ALT_NAME = 'Bartholomew Featherstonehaugh Wx Yz 7';
+
+async function seedAltWithOrder(page: Page): Promise<void> {
+  await page.route(`**/characters/${ALT_ID}/**`, (route) =>
+    route.fulfill({
+      status: 404,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Not found' }),
+    })
+  );
+  await page.route(`**/characters/${ALT_ID}/orders`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([{ ...EXPIRING_ORDER, order_id: 301 }]),
+    })
+  );
+  await page.evaluate(
+    async ({ characterId, altId, name }) => {
+      const database = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('neocom');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = database.transaction(['characters', 'tokens'], 'readwrite');
+        tx.objectStore('characters').put({
+          characterId: altId,
+          name,
+          ownerHash: 'OWNERHASH-ALT',
+          addedAt: Date.now(),
+        });
+        const tokens = tx.objectStore('tokens');
+        const token = tokens.get(characterId);
+        token.onsuccess = () => tokens.put({ ...token.result, characterId: altId });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      database.close();
+    },
+    { characterId: CHARACTER_ID, altId: ALT_ID, name: ALT_NAME }
+  );
+}
+
 const height = (locator: Locator) => locator.evaluate((el) => el.getBoundingClientRect().height);
 
 test.describe('Open Orders — fix list at narrow widths', () => {
@@ -132,6 +177,21 @@ test.describe('Open Orders — compact phone list (#1429)', () => {
 
     await row.click();
     await expect(page.getByRole('dialog', { name: /Mexallon/ })).toBeVisible();
+  });
+
+  test('with alts in scope each card names its Character on one line, inside the page', async ({
+    page,
+  }) => {
+    await seedAltWithOrder(page);
+    await page.setViewportSize(PHONE);
+    await page.goto('./market/orders?orders.characters=all');
+
+    const row = page.getByRole('button', { name: new RegExp(`^Mexallon.*${ALT_NAME}`) });
+    await expect(row).toBeVisible();
+    const name = row.getByText(ALT_NAME, { exact: true });
+    expect(await height(name)).toBeLessThanOrEqual(20);
+    expect(await height(row)).toBeLessThanOrEqual(90);
+    await expectNoPageOverflow(page);
   });
 });
 
