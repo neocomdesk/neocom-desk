@@ -256,29 +256,97 @@ describe('the header deadline', () => {
   });
 });
 
-describe('the span the Coming up timeline states', () => {
-  it('names the last day it runs through', () => {
-    const withDate = (key: string, options?: Record<string, unknown>) =>
-      `${key} ${String(options?.date)}`;
-    const { L, F } = charts({ industryJobs: [clock('j', 5)] }, withDate);
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.note Dec 2');
-    expect(F.note).toBe('widgetCharts.comingUp.timeline.note Dec 7');
+describe('the Coming up timeline has no caption', () => {
+  it('at either size, however long the span or many the later clocks', () => {
+    for (const far of [5, 300 * 24]) {
+      const { L, F } = charts({ structureFuel: [clock('far', far)] });
+      expect(L).not.toHaveProperty('note');
+      expect(F).not.toHaveProperty('note');
+    }
   });
+});
 
-  it('keeps a 300-day fuel clock in the window but says the near term is crowded at Large', () => {
-    const { L, F } = charts({
-      industryJobs: [clock('j', 5)],
-      structureFuel: [clock('far', 300 * 24)],
+describe('the Skill queue lane on All characters', () => {
+  const skill = (who: number, name: string, from: number, to: number) =>
+    clock(`${who}:${name}`, to, {
+      startMs: NOW + from * HOUR_MS,
+      subject: name,
+      characterId: who,
+      characterName: `Pilot ${who}`,
     });
-    expect(L.axis.to).toBe(Date.parse('2027-09-27T00:00:00Z'));
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.noteCrowded');
-    expect(F.note).toBe('widgetCharts.comingUp.timeline.noteCrowded');
-    expect(L.lanes.flatMap((l) => l.marks.map((m) => m.key))).toContain('industryJob:j');
+  const skillLane = (chart: TimelineChartModel) =>
+    chart.lanes.find((lane) => lane.key === 'skillTraining')!;
+
+  it('gives each Character one row under the heading, soonest to finish first', () => {
+    const { L } = charts({
+      skillTraining: [
+        skill(2, 'Exhumers IV', -4, 16),
+        skill(2, 'Mining Precision IV', 16, 44),
+        skill(1, 'Hydromagnetic Physics IV', -9, 6),
+        skill(1, 'Ice Processing II', 6, 8),
+        skill(1, 'Ice Processing III', 8, 17),
+        skill(1, 'Ice Processing IV', 17, 46),
+      ],
+    });
+    const lane = skillLane(L);
+    expect(lane).toMatchObject({ rows: 0, marks: [] });
+    expect(lane.tracks?.map((track) => [track.detail, track.rows])).toEqual([
+      ['Pilot 1', 1],
+      ['Pilot 2', 1],
+    ]);
+    expect(lane.tracks?.map((track) => track.marks.map((mark) => mark.label))).toEqual([
+      ['Hydromagnetic Physics IV', 'Ice Processing II', 'Ice Processing III', 'Ice Processing IV'],
+      ['Exhumers IV', 'Mining Precision IV'],
+    ]);
   });
 
-  it('says nothing is crowded under 60 days at Large', () => {
-    const { L } = charts({ structureFuel: [clock('far', 50 * 24)] });
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.note');
+  it('ranks by the next skill to finish, a Character with only a finished one last', () => {
+    const { L } = charts({
+      skillTraining: [
+        skill(1, 'done', -5, -1),
+        skill(2, 'long', -1, 20),
+        skill(3, 'done', -5, -1),
+        skill(3, 'next', -1, 9),
+      ],
+    });
+    expect(skillLane(L).tracks?.map((track) => track.detail)).toEqual([
+      'Pilot 3',
+      'Pilot 2',
+      'Pilot 1',
+    ]);
+  });
+
+  it('counts the clocks on Character rows in the summary', () => {
+    const { L } = charts(
+      { skillTraining: [skill(1, 'a', 0, 5), skill(2, 'b', 0, 6), skill(2, 'c', 6, 9)] },
+      (key, options) => `${key} ${String(options?.count)}`
+    );
+    expect(L.summary).toBe('widgetCharts.comingUp.timeline.summary 3');
+  });
+
+  it('caps the rows and says how many Characters are left out', () => {
+    const roster = Array.from({ length: 12 }, (_, i) => skill(i + 1, 'Trade V', 0, i + 2));
+    const { L, F } = charts({ skillTraining: roster }, (key, options) =>
+      options?.count === undefined ? key : `${key} ${String(options.count)}`
+    );
+    const names = (chart: TimelineChartModel) =>
+      skillLane(chart).tracks?.map((track) => track.detail);
+    expect(names(L)).toEqual([
+      'Pilot 1',
+      'Pilot 2',
+      'Pilot 3',
+      'Pilot 4',
+      'Pilot 5',
+      'widgetCharts.training.lanes.moreCharacters 7',
+    ]);
+    expect(names(F)).toHaveLength(11);
+    expect(names(F)?.at(-1)).toBe('widgetCharts.training.lanes.moreCharacters 2');
+  });
+
+  it('keeps one plain lane when only one Character has skills', () => {
+    const { L } = charts({ skillTraining: [skill(1, 'Trade V', 0, 5)] });
+    expect(skillLane(L)).not.toHaveProperty('tracks');
+    expect(skillLane(L).marks[0]!.label).toBe('Trade V · Pilot 1');
   });
 });
 
@@ -315,7 +383,6 @@ describe('the Coming up Range', () => {
     const { L, built } = charts(running, counted, 7);
     expect(keysOf(L)).toEqual(['sharedMoonPop:p']);
     expect(L.axis.to).toBe(NOW + 7 * DAY_MS);
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.note');
     expect(built.M?.note).toBeUndefined();
     expect(built.S?.kind).toBe('ring');
     const notYet = charts(
@@ -328,9 +395,8 @@ describe('the Coming up Range', () => {
     );
   });
 
-  it('counts the clocks past the window in the note', () => {
-    const { L, built } = charts(sources, counted, 7);
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.note widgetCharts.comingUp.later 2');
+  it('counts the clocks past the window in the agenda note', () => {
+    const { built } = charts(sources, counted, 7);
     expect(built.M?.note).toBe('widgetCharts.comingUp.later 2');
     const agenda = built.M?.kind === 'agenda' ? built.M : null;
     expect(agenda?.days.flatMap((day) => day.rows.map((row) => row.key))).toEqual([
@@ -341,7 +407,6 @@ describe('the Coming up Range', () => {
   it('runs to the last entry on All, with no later note', () => {
     const { L, built } = charts(sources, counted);
     expect(L.axis.to).toBe(Date.parse('2027-01-15T00:00:00Z'));
-    expect(L.note).toBe('widgetCharts.comingUp.timeline.note');
     expect(built.M?.note).toBeUndefined();
     expect(built.S?.kind).toBe('ring');
   });
@@ -367,7 +432,6 @@ describe('the Coming up widget on a Range', () => {
     expect(week.L.lanes.flatMap((lane) => lane.marks.map((mark) => mark.key))).toEqual([
       'sharedMoonPop:near',
     ]);
-    expect(week.L.note).toContain('widgetCharts.comingUp.later');
     const all = builtTimeline(pops, settingsContext('comingUp', { range: 'all' }));
     expect(all.L.axis.to).toBe(Date.parse('2026-12-23T00:00:00Z'));
     expect(week.view.table).toEqual(all.view.table);
@@ -380,7 +444,6 @@ describe('the Coming up widget on a Range', () => {
       'sharedMoonPop:near',
       'sharedMoonPop:far',
     ]);
-    expect(L.note).not.toContain('widgetCharts.comingUp.later');
     expect(view.charts?.M?.note).toBeUndefined();
   });
 });

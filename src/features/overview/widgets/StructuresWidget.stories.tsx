@@ -96,7 +96,6 @@ function Board({ sizes, view }: { sizes: WidgetSize[]; view: WidgetView }): Reac
 export const EverySize: Story = {
   render: () => <Board sizes={['S', 'M', 'L', 'F']} view="chart" />,
 };
-export const Full: Story = { render: () => <Board sizes={['F']} view="chart" /> };
 export const Phone: Story = {
   render: () => <Board sizes={['S', 'M', 'L']} view="chart" />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },

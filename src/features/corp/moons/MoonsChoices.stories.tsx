@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { MoonsChoices } from './MoonsChoices';
 
 const meta = {
-  title: 'corp/MoonsSetup',
+  title: 'corp/MoonsChoices',
   component: MoonsChoices,
   parameters: { layout: 'padded' },
   args: { canOwn: true, paste: '', onPaste: () => {}, onChoose: () => {} },

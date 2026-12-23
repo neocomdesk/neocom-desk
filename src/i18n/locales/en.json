@@ -8396,8 +8396,6 @@
       "timeline": {
         "moreLanes_one": "+{{count}} more type",
         "moreLanes_other": "+{{count}} more types",
-        "note": "A bar runs from start to finish. A diamond is a set time. Through {{date}}.",
-        "noteCrowded": "A bar runs from start to finish. A diamond is a set time. Through {{date}}, so this week's clocks crowd the left edge: the Table view lists them in order.",
         "summary_one": "{{count}} clock in the next {{days}} days, in {{lanes}} types.",
         "summary_other": "{{count}} clocks in the next {{days}} days, in {{lanes}} types."
       }
@@ -11862,6 +11860,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "Couldn't refresh, showing saved data: {{names}}.",
       "switchTo": "Switch to {{name}}",
       "noColonies": "No colonies: {{names}}.",
       "skipped": "Skipped, no planetary access: {{names}}."
@@ -12459,10 +12458,6 @@
       "copyFailed": "Copy failed"
     },
     "status": {},
-    "statusFilter": {
-      "count_one": "{{count}} colony",
-      "count_other": "{{count}} colonies"
-    },
     "noExtractors": "No extractors",
     "haulWord": {},
     "today": {},
@@ -12536,19 +12531,15 @@
       },
       "minutes": {
         "all_one": "About {{count}} minute",
-        "all_other": "About {{count}} minutes",
-        "own_one": "About {{count}} minute for your own",
-        "own_other": "About {{count}} minutes for your own"
+        "all_other": "About {{count}} minutes"
       },
       "notCounted": {
-        "alts": "alts' colonies",
         "line": "Not counted: {{items}}",
         "colonies_one": "{{count}} colony without details",
         "colonies_other": "{{count}} colonies without details",
         "steps_one": "{{count}} step without an ISK estimate",
         "steps_other": "{{count}} steps without an ISK estimate"
       },
-      "showAlts": "Show alts' colonies",
       "adviceFailed": "No Quick wins or ISK figures right now. Times still hold.",
       "group": {
         "now": "Do now",
@@ -12672,6 +12663,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "System #{{id}}",
     "budgetBarLabel": "{{axis}} used",
     "roomForItem": "{{count}}x {{pin}}",

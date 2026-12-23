@@ -2,7 +2,8 @@ import { salesTaxPct } from '@/engine/industry/fees';
 import type { PlanAdvice, PlanAdviceInput } from '../planAdviceModel';
 import { buildPlanAdvice } from '../planAdviceModel';
 import { askAdvice } from '../planAdviceAsync';
-import type { RosterColony } from '../roster';
+import { UNKNOWN_PI_SKILLS, type PilotPiSkills } from '../pilotPiSkills';
+import type { RosterColony, RosterSkills } from '../roster';
 import type { RowAdvice } from './coloniesModel';
 
 export interface AltCharacterAdvice {
@@ -11,6 +12,7 @@ export interface AltCharacterAdvice {
 }
 
 const UNKNOWN_ACCOUNTING_LEVEL = 0;
+const NO_SKILLS: RosterSkills = new Map();
 
 export function groupAltColonies(
   colonies: readonly RosterColony[],
@@ -29,7 +31,8 @@ export function groupAltColonies(
 function altInput(
   input: PlanAdviceInput,
   owned: readonly RosterColony[],
-  securityBySystem: ReadonlyMap<number, number | null>
+  securityBySystem: ReadonlyMap<number, number | null>,
+  skills: PilotPiSkills
 ): PlanAdviceInput {
   const details = new Map(
     owned.flatMap((colony) => (colony.detail ? [[colony.planet.planet_id, colony.detail]] : []))
@@ -41,11 +44,17 @@ function altInput(
       colonies: owned.map((colony) => colony.planet),
       details,
       securityBySystem,
-      customsSkill: null,
+      customsSkill: skills.customs,
       colonyRates: input.snapshot.colonyCustoms?.[owned[0].characterId],
     },
-    books: { ...input.books, salesTaxPct: salesTaxPct(UNKNOWN_ACCOUNTING_LEVEL) },
-    skills: { commandCenterUpgrades: null, interplanetaryConsolidation: null },
+    books: {
+      ...input.books,
+      salesTaxPct: salesTaxPct(skills.accounting ?? UNKNOWN_ACCOUNTING_LEVEL),
+    },
+    skills: {
+      commandCenterUpgrades: skills.commandCenterUpgrades,
+      interplanetaryConsolidation: skills.interplanetaryConsolidation,
+    },
     whatIfTypes: undefined,
   };
 }
@@ -67,10 +76,11 @@ const NO_FIGURE: AltCharacterAdvice = { byPlanetId: new Map(), makesPerDay: null
 export function buildOneAltAdvice(
   input: PlanAdviceInput,
   owned: readonly RosterColony[],
-  securityBySystem: ReadonlyMap<number, number | null>
+  securityBySystem: ReadonlyMap<number, number | null>,
+  skills: PilotPiSkills = UNKNOWN_PI_SKILLS
 ): AltCharacterAdvice {
   try {
-    return toAltAdvice(buildPlanAdvice(altInput(input, owned, securityBySystem)));
+    return toAltAdvice(buildPlanAdvice(altInput(input, owned, securityBySystem, skills)));
   } catch {
     return NO_FIGURE;
   }
@@ -79,10 +89,11 @@ export function buildOneAltAdvice(
 export async function askOneAltAdvice(
   input: PlanAdviceInput,
   owned: readonly RosterColony[],
-  securityBySystem: ReadonlyMap<number, number | null>
+  securityBySystem: ReadonlyMap<number, number | null>,
+  skills: PilotPiSkills = UNKNOWN_PI_SKILLS
 ): Promise<AltCharacterAdvice> {
   try {
-    return toAltAdvice(await askAdvice(altInput(input, owned, securityBySystem)));
+    return toAltAdvice(await askAdvice(altInput(input, owned, securityBySystem, skills)));
   } catch {
     return NO_FIGURE;
   }
@@ -91,11 +102,15 @@ export async function askOneAltAdvice(
 export function buildAltAdvice(
   input: PlanAdviceInput,
   colonies: readonly RosterColony[],
-  securityBySystem: ReadonlyMap<number, number | null>
+  securityBySystem: ReadonlyMap<number, number | null>,
+  rosterSkills: RosterSkills = NO_SKILLS
 ): ReadonlyMap<number, AltCharacterAdvice> {
   const result = new Map<number, AltCharacterAdvice>();
   for (const [characterId, owned] of groupAltColonies(colonies, securityBySystem)) {
-    result.set(characterId, buildOneAltAdvice(input, owned, securityBySystem));
+    result.set(
+      characterId,
+      buildOneAltAdvice(input, owned, securityBySystem, rosterSkills.get(characterId))
+    );
   }
   return result;
 }

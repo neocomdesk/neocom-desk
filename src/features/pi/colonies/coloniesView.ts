@@ -35,6 +35,7 @@ export interface ColoniesViewInput {
   nowMs: number;
   windowMs: number;
   adviceState: AdviceState;
+  altsPending?: boolean;
   offers: readonly FactoryOffer[];
   plannedIds: readonly string[];
   tickedIds: readonly string[];
@@ -176,7 +177,7 @@ export interface ColoniesView {
   due: { own: number; alts: number; altCharacters: number };
   next: NextDue | null;
   nextBlockedBy: 'unmeasured' | null;
-  minutes: { own: number; alts: number } | null;
+  minutes: number | null;
   priced: boolean;
   isk: {
     todayPerDay: number | null;
@@ -184,7 +185,6 @@ export interface ColoniesView {
     excludes: {
       unknownColonies: number;
       unpricedSteps: number;
-      altColonies: number;
     };
   };
   supply: SupplyRun | null;
@@ -720,17 +720,14 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
 
   const due = built.filter(({ model }) => model.group === 'now').map(({ model }) => model);
   const altsDue = due.filter((model) => !model.own);
-  const ownBuilt = built.filter(({ model }) => model.own);
-  const known = ownBuilt.filter(({ row }) => row.todayPerDay !== null);
+  const known = built.filter(({ row }) => row.todayPerDay !== null);
   const today =
-    priced && known.length > 0
+    priced && !input.altsPending && known.length > 0
       ? known.reduce((sum, { row }) => sum + (row.todayPerDay ?? 0), 0)
       : null;
   const listedPerDay = known
     .flatMap(({ model }) => model.steps)
     .reduce((sum, { worth }) => sum + (worth?.kind === 'adds' ? worth.perDay : 0), 0);
-  const minutesOf = (own: boolean) =>
-    built.reduce((sum, { model }) => sum + (model.own === own ? model.minutes : 0), 0);
 
   const unmeasured = built.some(({ model }) => !model.measured);
   const upcoming = colonies
@@ -750,7 +747,7 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
 
   return {
     groups: GROUPS.map((id) => ({ id, rows: inGroup(id) })),
-    badgeCount: due.length - altsDue.length,
+    badgeCount: due.length,
     due: {
       own: due.length - altsDue.length,
       alts: altsDue.length,
@@ -759,15 +756,16 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
     next: unmeasured ? null : (upcoming[0] ?? null),
     nextBlockedBy: unmeasured ? 'unmeasured' : null,
     minutes:
-      input.adviceState === 'pending' ? null : { own: minutesOf(true), alts: minutesOf(false) },
+      input.adviceState === 'pending' || input.altsPending
+        ? null
+        : built.reduce((sum, { model }) => sum + model.minutes, 0),
     priced,
     isk: {
       todayPerDay: today,
       withListedPerDay: today === null ? null : today + listedPerDay,
       excludes: {
-        unknownColonies: priced ? ownBuilt.length - known.length : 0,
-        unpricedSteps: priced ? ownBuilt.reduce((sum, { unpriced }) => sum + unpriced, 0) : 0,
-        altColonies: built.length - ownBuilt.length,
+        unknownColonies: priced ? built.length - known.length : 0,
+        unpricedSteps: priced ? built.reduce((sum, { unpriced }) => sum + unpriced, 0) : 0,
       },
     },
     supply: pi

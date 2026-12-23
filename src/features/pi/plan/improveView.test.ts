@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AccountGroup, AccountPlan } from '@/engine/pi/accountPlan';
 import { planAccount } from '@/engine/pi/accountPlan';
 import { STEP_MINUTES } from '@/engine/pi/planAdvice';
+import { colonyScope } from '../colonyOwners';
 import { chainPricing } from '../chainEstimateModel';
 import { plannerPolicy } from '../goalPlannerModel';
 import { buildPlanAdvice, type PlanAdviceInput } from '../planAdviceModel';
@@ -23,6 +24,7 @@ import {
 } from './planFixture.testutil';
 
 const PILOT = 7;
+const SCOPE = colonyScope(undefined, PILOT);
 
 const viewOf = (input: PlanAdviceInput, over: Partial<ImproveInput> = {}) => {
   const advice = buildPlanAdvice(input);
@@ -31,7 +33,7 @@ const viewOf = (input: PlanAdviceInput, over: Partial<ImproveInput> = {}) => {
     view: buildImproveView({
       advice,
       pi,
-      characterId: PILOT,
+      scope: SCOPE,
       colonies: input.snapshot.colonies,
       ...over,
     }),
@@ -105,7 +107,7 @@ describe('the checklist', () => {
 
   it('gives every item its own id, free of positions and tied to pilot, planet and target', () => {
     expect(new Set(change.tickIds).size).toBe(change.tickIds.length);
-    const prefix = rebuildTickPrefix(PILOT, HOST, change.toTypeId);
+    const prefix = rebuildTickPrefix(SCOPE, HOST, change.toTypeId);
     expect(change.tickIds.every((id) => id.startsWith(prefix))).toBe(true);
     const again = viewOf(planInput([waterOnly(), gas()])).view.changes.find(
       (each) => each.planetId === HOST
@@ -128,10 +130,13 @@ describe('the checklist', () => {
   it('keeps ticks for either preference, and drops them once the planet makes the target', () => {
     const none = new Set<string>();
     const [id] = change.tickIds;
-    const other = `${rebuildTickPrefix(PILOT, HOST, COOLANT)}build:make-${COOLANT}`;
-    const foreign = ['123:restart-stopped', `${rebuildTickPrefix(8, HOST, 1)}x`];
+    const other = `${rebuildTickPrefix(SCOPE, HOST, COOLANT)}build:make-${COOLANT}`;
+    const foreign = [
+      '123:restart-stopped',
+      `${rebuildTickPrefix(colonyScope(undefined, 8), HOST, 1)}x`,
+    ];
     const water = [{ planetId: HOST, setup: { factories: [{ typeId: WATER, count: 1 }] } }];
-    expect(pruneRebuildTicks([id, other, ...foreign], PILOT, water, none)).toEqual([
+    expect(pruneRebuildTicks([id, other, ...foreign], SCOPE, water, none)).toEqual([
       id,
       other,
       ...foreign,
@@ -139,10 +144,10 @@ describe('the checklist', () => {
     const done = [
       { planetId: HOST, setup: { factories: [{ typeId: change.toTypeId, count: 1 }] } },
     ];
-    expect(pruneRebuildTicks([id, ...foreign], PILOT, done, none)).toEqual(foreign);
-    expect(pruneRebuildTicks([id], PILOT, [], none)).toEqual([]);
-    expect(pruneRebuildTicks([id], PILOT, [], none, new Set([HOST]))).toEqual([id]);
-    expect(pruneRebuildTicks([id], PILOT, done, new Set(change.tickIds))).toEqual([id]);
+    expect(pruneRebuildTicks([id, ...foreign], SCOPE, done, none)).toEqual(foreign);
+    expect(pruneRebuildTicks([id], SCOPE, [], none)).toEqual([]);
+    expect(pruneRebuildTicks([id], SCOPE, [], none, new Set([HOST]))).toEqual([id]);
+    expect(pruneRebuildTicks([id], SCOPE, done, new Set(change.tickIds))).toEqual([id]);
   });
 
   it('quotes the engine’s own minutes', () => {

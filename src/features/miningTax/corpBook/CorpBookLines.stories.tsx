@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/components/ui/DataTable';
 import { Panel } from '@/components/ui/Panel';
+import { TableScroll } from '@/components/ui/TableScroll';
 import type { BookRowView, PersonalOverlay } from '@/engine/corpTaxBook/personal';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { TAX_COLUMN_IDS } from '../taxColumns';
@@ -111,16 +112,16 @@ function MinerLines() {
   });
   return (
     <Panel padded={false}>
-      <div className="overflow-x-auto">
+      <TableScroll>
         <DataTable
           columns={baseColumns}
           rows={rows}
-          className="dt-dense-lead sm:table-fixed"
+          className="dt-dense-lead dt-sep-trailing dt-actions-pinned-only sm:table-fixed"
           rowKey={(dr) => dr.key}
           label="Moon mining tax"
           stackLayout="dense"
         />
-      </div>
+      </TableScroll>
     </Panel>
   );
 }

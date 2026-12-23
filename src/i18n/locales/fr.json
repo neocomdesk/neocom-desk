@@ -8853,8 +8853,6 @@
         "moreLanes_one": "+{{count}} autre type",
         "moreLanes_many": "+{{count}} autres types",
         "moreLanes_other": "+{{count}} autres types",
-        "note": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}.",
-        "noteCrowded": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}, donc les minuteurs de cette semaine s’entassent sur le bord gauche : la vue Tableau les liste dans l’ordre.",
         "summary_one": "{{count}} minuteur dans les {{days}} prochains jours, réparti en {{lanes}} types.",
         "summary_many": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types.",
         "summary_other": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types."
@@ -12477,6 +12475,7 @@
     "noPinsHint": "Actualisez pour charger les bâtiments de cette colonie.",
     "unknownProduct": "Produit inconnu",
     "altColonies": {
+      "notRefreshed": "Actualisation impossible, données enregistrées affichées : {{names}}.",
       "switchTo": "Passer à {{name}}",
       "noColonies": "Aucune colonie : {{names}}.",
       "skipped": "Ignorés, pas d'accès planétaire : {{names}}."
@@ -13089,11 +13088,6 @@
       "copied": "Copié",
       "copyFailed": "Échec de la copie"
     },
-    "statusFilter": {
-      "count_one": "{{count}} colonie",
-      "count_many": "{{count}} colonies",
-      "count_other": "{{count}} colonies"
-    },
     "noExtractors": "Aucun extracteur",
     "template": {
       "copy": "Copier le modèle",
@@ -13156,13 +13150,9 @@
       "minutes": {
         "all_one": "Environ {{count}} minute",
         "all_many": "Environ {{count}} minutes",
-        "all_other": "Environ {{count}} minutes",
-        "own_one": "Environ {{count}} minute pour les vôtres",
-        "own_many": "Environ {{count}} minutes pour les vôtres",
-        "own_other": "Environ {{count}} minutes pour les vôtres"
+        "all_other": "Environ {{count}} minutes"
       },
       "notCounted": {
-        "alts": "colonies des alts",
         "line": "Non compté : {{items}}",
         "colonies_one": "{{count}} colonie sans détails",
         "colonies_many": "{{count}} colonies sans détails",
@@ -13171,7 +13161,6 @@
         "steps_many": "{{count}} étapes sans estimation en ISK",
         "steps_other": "{{count}} étapes sans estimation en ISK"
       },
-      "showAlts": "Afficher les colonies des alts",
       "adviceFailed": "Pas de gains rapides ni de chiffres en ISK pour l’instant. Les heures restent valables.",
       "group": {
         "now": "À faire maintenant",
@@ -13317,6 +13306,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "Système n° {{id}}",
     "budgetBarLabel": "{{axis}} utilisé",
     "roomForItem": "{{count}}x {{pin}}",

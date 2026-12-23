@@ -5,7 +5,12 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuLabel,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
   ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from './ContextMenu';
 
@@ -66,6 +71,29 @@ export const LabelAndCheckbox: Story = {
           <ContextMenuItem>30 days</ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuCheckboxItem checked>Show title</ContextMenuCheckboxItem>
+        </ContextMenuContent>
+      </>
+    ),
+  },
+};
+
+/** @summary A submenu holding a pick-one choice. */
+export const SubmenuWithRadio: Story = {
+  args: {
+    children: (
+      <>
+        {area}
+        <ContextMenuContent>
+          <ContextMenuItem>Show info</ContextMenuItem>
+          <ContextMenuSub>
+            <ContextMenuSubTrigger>State</ContextMenuSubTrigger>
+            <ContextMenuSubContent>
+              <ContextMenuRadioGroup value="active">
+                <ContextMenuRadioItem value="offline">Offline</ContextMenuRadioItem>
+                <ContextMenuRadioItem value="active">Active</ContextMenuRadioItem>
+              </ContextMenuRadioGroup>
+            </ContextMenuSubContent>
+          </ContextMenuSub>
         </ContextMenuContent>
       </>
     ),

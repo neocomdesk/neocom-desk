@@ -24,7 +24,7 @@ function LoadedCustoms({
   const inputs = usePiAdviceInputs(snapshot, characterId, 'isk');
   const edits = useDisabledEdits(onDisabledChange);
   const page = useMemo(
-    () => ({ characterId, names: planNames(snapshot, t) }),
+    () => ({ characterId, names: planNames(snapshot, characterId, t) }),
     [characterId, snapshot, t]
   );
   return (

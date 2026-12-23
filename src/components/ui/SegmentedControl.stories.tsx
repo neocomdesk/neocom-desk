@@ -10,7 +10,7 @@ const options = [
 
 const meta = {
   title: 'ui/SegmentedControl',
-  component: SegmentedControl<string>,
+  component: SegmentedControl,
   tags: ['autodocs'],
   args: { label: 'Range', options, value: 'week', onChange: () => {} },
   render: function Render(args) {

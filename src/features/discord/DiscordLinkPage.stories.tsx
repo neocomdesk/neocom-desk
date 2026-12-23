@@ -41,7 +41,14 @@ function sample(preview: () => Promise<typeof PREVIEW>): DiscordLinkBackend {
 
 interface StoryProps {
   view:
-    'confirm' | 'oneCharacter' | 'signedOut' | 'expired' | 'linked' | 'linkedOutsider' | 'settings';
+    | 'confirm'
+    | 'oneCharacter'
+    | 'signedOut'
+    | 'expired'
+    | 'linked'
+    | 'linkedOutsider'
+    | 'renameFailed'
+    | 'settings';
 }
 
 const CORP: DiscordLinkResult = {
@@ -59,6 +66,12 @@ const OUTSIDER: DiscordLinkResult = {
   apply: { corporationId: 98000001, invite: 'ABCDEFGHJKLM' },
 };
 
+const LINKED: Partial<Record<StoryProps['view'], DiscordLinkResult>> = {
+  linked: CORP,
+  linkedOutsider: OUTSIDER,
+  renameFailed: { ...CORP, renamed: false },
+};
+
 function DiscordLinkStory({ view }: StoryProps) {
   setDiscordLinkBackend(
     sample(view === 'expired' ? () => Promise.reject(dead('link-expired')) : async () => PREVIEW)
@@ -73,16 +86,13 @@ function DiscordLinkStory({ view }: StoryProps) {
       </div>
     );
   }
+  const linked = LINKED[view];
   return (
     <VettingPublicFrame>
-      {view === 'linked' || view === 'linkedOutsider' ? (
+      {linked ? (
         <>
           <h1 className="text-sm font-semibold tracking-widest uppercase">Link Discord</h1>
-          <LinkedPanel
-            discordName="Ripley"
-            name="Arden Kessil"
-            result={view === 'linked' ? CORP : OUTSIDER}
-          />
+          <LinkedPanel discordName="Ripley" name="Arden Kessil" result={linked} />
         </>
       ) : (
         <DiscordLinkPage
@@ -118,4 +128,5 @@ export const SignedOut: Story = { args: { view: 'signedOut' } };
 export const Expired: Story = { args: { view: 'expired' } };
 export const Linked: Story = { args: { view: 'linked' } };
 export const LinkedOutsider: Story = { args: { view: 'linkedOutsider' } };
+export const LinkedRenameFailed: Story = { args: { view: 'renameFailed' } };
 export const SettingsList: Story = { args: { view: 'settings' } };

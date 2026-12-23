@@ -1,5 +1,6 @@
 import type { RebuildPick } from '@/engine/pi/planAdvice';
 import type { PiFactoryKind, PiData, PiPinKind } from '@/sde/types';
+import { colonyKey, type ColonyScope } from '../colonyOwners';
 import type { ColonySetup } from '../planAdvice/types';
 
 export type RebuildStageId = 'make-room' | 'extract' | 'build' | 'connect';
@@ -28,29 +29,31 @@ const TICK_PREFIX = 'rebuild';
 
 export type ChangePick = Extract<RebuildPick, { status: 'change' }>;
 
-export function rebuildTickPrefix(characterId: number, planetId: number, target: number): string {
-  return `${TICK_PREFIX}:${characterId}:${planetId}:${target}:`;
+export function rebuildTickPrefix(scope: ColonyScope, planetId: number, target: number): string {
+  return `${TICK_PREFIX}:${scope.keyOf(planetId)}:${target}:`;
 }
 
 export function pruneRebuildTicks(
   ticked: readonly string[],
-  characterId: number,
+  scope: ColonyScope,
   colonies: readonly { planetId: number; setup: Pick<ColonySetup, 'factories'> }[],
   liveIds: ReadonlySet<string>,
   notRead: ReadonlySet<number> = new Set()
 ): string[] {
   const makes = new Map(
     colonies.map((colony) => [
-      colony.planetId,
+      scope.keyOf(colony.planetId),
       new Set(colony.setup.factories.map((line) => line.typeId)),
     ])
   );
+  const notReadKeys = new Set([...notRead].map(scope.keyOf));
   return ticked.filter((id) => {
     if (liveIds.has(id)) return true;
     const [kind, pilot, planet, target] = id.split(':');
-    if (kind !== TICK_PREFIX || Number(pilot) !== characterId) return true;
-    if (notRead.has(Number(planet))) return true;
-    const products = makes.get(Number(planet));
+    if (kind !== TICK_PREFIX || !scope.characterIds.has(Number(pilot))) return true;
+    const key = colonyKey(Number(pilot), Number(planet));
+    if (notReadKeys.has(key)) return true;
+    const products = makes.get(key);
     return products !== undefined && !products.has(Number(target));
   });
 }
@@ -86,11 +89,11 @@ function removals(
 export function rebuildStages(
   pick: ChangePick,
   setup: ColonySetup,
-  characterId: number,
+  scope: ColonyScope,
   pi: PiData
 ): RebuildStage[] {
   const target = pick.pick.typeId;
-  const prefix = rebuildTickPrefix(characterId, pick.planetId, target);
+  const prefix = rebuildTickPrefix(scope, pick.planetId, target);
   const stages: Record<RebuildStageId, RebuildItem[]> = {
     'make-room': [],
     extract: [],

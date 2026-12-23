@@ -30,3 +30,5 @@ export const FromBanner: Story = { args: { initialSelected: [CORPS[2]!.corporati
 export const NoneHidden: Story = { args: { hiddenCount: 0, corps: CORPS.slice(0, 3) } };
 
 export const Loading: Story = { args: { corps: [], loading: true } };
+
+export const Failed: Story = { args: { corps: [], error: true } };

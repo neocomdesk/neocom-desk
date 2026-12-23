@@ -7,6 +7,7 @@ import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useUrlParam } from '@/lib/useUrlState';
 import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { colonyCountUnknown } from './colonyFillModel';
+import { colonyScope } from './colonyOwners';
 import { EsiDidntAnswer } from './EsiDidntAnswer';
 import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
 import { plannableGoals } from './goalsParam';
@@ -160,7 +161,8 @@ function PlanBody({
       hub,
       buybackPct,
       priced,
-      names: planNames(snapshot, t),
+      names: planNames(snapshot, characterId, t),
+      scope: colonyScope(snapshot.owners, characterId),
       show: setOverlay,
       planProduct: (typeId) => {
         navigate(piPlanProductHref(typeId, search), { replace: overlay !== null });

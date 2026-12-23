@@ -53,6 +53,17 @@ export const WrongCharacter: Story = {
   },
 };
 
+export const Refused: Story = {
+  args: {
+    chain: recordApproval(fresh(), {
+      kind: 'moon',
+      result: 'refused',
+      reason: 'not-an-accountant',
+    }),
+    offering: false,
+  },
+};
+
 export const Done: Story = {
   args: {
     chain: recordApproval(afterMoon(), { kind: 'alerts', result: 'done' }),

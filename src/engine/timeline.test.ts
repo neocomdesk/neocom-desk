@@ -3,7 +3,6 @@ import { HOUR_MS as HOUR } from '@/lib/age';
 import {
   downtimeWindows,
   packLane,
-  packLanes,
   spanInWindow,
   spanProgress,
   type TimelineSpan,
@@ -19,65 +18,43 @@ const span = (key: string, atHours: number, startHours?: number): TimelineSpan =
   ...(startHours === undefined ? {} : { startMs: NOW + startHours * HOUR }),
 });
 
-const lanes = (groups: Record<string, TimelineSpan[]>, maxRows = Infinity) =>
-  packLanes(new Map(Object.entries(groups)), WINDOW, maxRows);
-
-describe('packLanes', () => {
-  it('orders lanes by their soonest clock', () => {
-    const packed = lanes({
-      events: [span('fleet', 20)],
-      jobs: [span('a', 5, -6), span('b', 30, 2)],
-    });
-    expect(packed.map((lane) => lane.key)).toEqual(['jobs', 'events']);
-    expect(packed[0]!.marks.map((mark) => mark.key)).toEqual(['a', 'b']);
-  });
-
+describe('packLane', () => {
   it('drops clocks that end before the window or start after it', () => {
-    const packed = lanes({
-      events: [span('gone', -5), span('later', 60)],
-      skills: [span('running', 70, -10)],
-    });
-    expect(packed.map((lane) => lane.marks.map((mark) => mark.key))).toEqual([['running']]);
+    const packed = packLane([span('gone', -5), span('later', 60), span('on', 70, -10)], WINDOW);
+    expect(packed.marks.map((mark) => mark.key)).toEqual(['on']);
   });
 
   it('stacks clocks that overlap in time onto separate rows', () => {
-    const [lane] = lanes({ jobs: [span('a', 10, -4), span('b', 20, 2), span('c', 30, 12)] });
-    expect(lane!.marks.map((mark) => [mark.key, mark.row])).toEqual([
+    const lane = packLane([span('a', 10, -4), span('b', 20, 2), span('c', 30, 12)], WINDOW);
+    expect(lane.marks.map((mark) => [mark.key, mark.row])).toEqual([
       ['a', 0],
       ['b', 1],
       ['c', 0],
     ]);
-    expect(lane!.rows).toBe(2);
+    expect(lane.rows).toBe(2);
   });
 
   it('draws a start that is not before the deadline as a bare deadline', () => {
-    const [lane] = lanes({ skills: [span('bad', 1, 2)] });
-    expect(lane!.marks[0]).not.toHaveProperty('startMs');
+    const lane = packLane([span('bad', 1, 2)], WINDOW);
+    expect(lane.marks[0]).not.toHaveProperty('startMs');
   });
 
   it('gives a deadline with no start a little room so two at once do not cover each other', () => {
-    const [lane] = lanes({ events: [span('a', 10), span('b', 10.2)] });
-    expect(lane!.marks.map((mark) => mark.row)).toEqual([0, 1]);
+    const lane = packLane([span('a', 10), span('b', 10.2)], WINDOW);
+    expect(lane.marks.map((mark) => mark.row)).toEqual([0, 1]);
   });
 
   it('keeps the clocks that finish soonest when the rows run out', () => {
-    const [lane] = lanes(
-      {
-        jobs: [span('a', 40, -72), span('b', 41, -70), span('c', 42, -60), span('d', 2, -1)],
-      },
+    const lane = packLane(
+      [span('a', 40, -72), span('b', 41, -70), span('c', 42, -60), span('d', 2, -1)],
+      WINDOW,
       3
     );
-    expect(lane!.marks.map((mark) => mark.key)).toEqual(['d', 'a', 'b']);
-    expect(lane!.rows).toBe(3);
-    expect(lane!.hidden).toBe(1);
+    expect(lane.marks.map((mark) => mark.key)).toEqual(['d', 'a', 'b']);
+    expect(lane.rows).toBe(3);
+    expect(lane.hidden).toBe(1);
   });
 
-  it('leaves out a lane with nothing in the window', () => {
-    expect(lanes({ idle: [], gone: [span('old', -10)] })).toEqual([]);
-  });
-});
-
-describe('packLane', () => {
   it('packs one lane, and an empty one stays as zero rows', () => {
     expect(packLane([], WINDOW)).toEqual({ marks: [], rows: 0, hidden: 0 });
     expect(packLane([span('a', 5, -6), span('b', 4, -1)], WINDOW, 1)).toMatchObject({
@@ -90,6 +67,14 @@ describe('packLane', () => {
     const packed = packLane([span('arrives', 5), span('minable', 29, 5)], WINDOW);
     expect(packed.rows).toBe(1);
     expect(packed.marks.map((m) => m.row)).toEqual([0, 0]);
+  });
+
+  it('keeps back-to-back bars on one row when their times overlap by a few seconds', () => {
+    const second = 1 / 3600;
+    const packed = packLane([span('II', 5, 3), span('III', 14, 5 - second)], WINDOW);
+    expect(packed.marks.map((m) => m.row)).toEqual([0, 0]);
+    const real = packLane([span('II', 5, 3), span('III', 14, 5 - 60 * second)], WINDOW);
+    expect(real.marks.map((m) => m.row)).toEqual([0, 1]);
   });
 
   it('still stacks a moment just off a bar start', () => {

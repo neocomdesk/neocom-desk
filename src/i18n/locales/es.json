@@ -8853,8 +8853,6 @@
         "moreLanes_one": "+{{count}} tipo más",
         "moreLanes_many": "+{{count}} tipos más",
         "moreLanes_other": "+{{count}} tipos más",
-        "note": "Una barra va de inicio a fin. Un rombo es una hora fija. Hasta el {{date}}.",
-        "noteCrowded": "Una barra va de inicio a fin. Un rombo es una hora fija. Hasta el {{date}}, así que los relojes de esta semana se amontonan en el borde izquierdo: la vista de Tabla los lista en orden.",
         "summary_one": "{{count}} reloj en los próximos {{days}} días, en {{lanes}} tipos.",
         "summary_many": "{{count}} relojes en los próximos {{days}} días, en {{lanes}} tipos.",
         "summary_other": "{{count}} relojes en los próximos {{days}} días, en {{lanes}} tipos."
@@ -12477,6 +12475,7 @@
     "noPinsHint": "Actualiza para cargar los edificios de esta colonia.",
     "unknownProduct": "Producto desconocido",
     "altColonies": {
+      "notRefreshed": "No se pudo actualizar; se muestran los datos guardados: {{names}}.",
       "switchTo": "Cambiar a {{name}}",
       "noColonies": "Sin colonias: {{names}}.",
       "skipped": "Omitidos, sin acceso planetario: {{names}}."
@@ -13089,11 +13088,6 @@
       "copied": "Copiado",
       "copyFailed": "Error al copiar"
     },
-    "statusFilter": {
-      "count_one": "{{count}} colonia",
-      "count_many": "{{count}} colonias",
-      "count_other": "{{count}} colonias"
-    },
     "noExtractors": "Sin extractores",
     "template": {
       "copy": "Copiar plantilla",
@@ -13156,13 +13150,9 @@
       "minutes": {
         "all_one": "Alrededor de {{count}} minuto",
         "all_many": "Unos {{count}} minutos",
-        "all_other": "Unos {{count}} minutos",
-        "own_one": "Alrededor de {{count}} minuto para las tuyas",
-        "own_many": "Unos {{count}} minutos para las tuyas",
-        "own_other": "Unos {{count}} minutos para las tuyas"
+        "all_other": "Unos {{count}} minutos"
       },
       "notCounted": {
-        "alts": "colonias de los alts",
         "line": "Sin contar: {{items}}",
         "colonies_one": "{{count}} colonia sin detalles",
         "colonies_many": "{{count}} colonias sin detalles",
@@ -13171,7 +13161,6 @@
         "steps_many": "{{count}} pasos sin estimación de ISK",
         "steps_other": "{{count}} pasos sin estimación de ISK"
       },
-      "showAlts": "Mostrar colonias de alts",
       "adviceFailed": "Sin mejoras rápidas ni cifras de ISK por ahora. Los tiempos son válidos.",
       "group": {
         "now": "Hacer ahora",
@@ -13317,6 +13306,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "Sistema n.º {{id}}",
     "budgetBarLabel": "{{axis}} usado",
     "roomForItem": "{{count}}x {{pin}}",

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { colonyScope } from './colonyOwners';
 import { runningProducts } from './colonies/colonyProducts';
 import { buildPlanAdvice, hubBooks } from './planAdviceModel';
 import {
@@ -29,6 +30,8 @@ const coolantOf = (input: ReturnType<typeof planInput>) =>
   factoryOffers(input).find((offer) => offer.productTypeId === COOLANT);
 
 const todayOf = (input: ReturnType<typeof planInput>) => buildPlanAdvice(input).totals.todayPerDay!;
+
+const PILOT_7 = colonyScope(undefined, 7);
 
 describe('what a factory planet earns', () => {
   const importer = (rate: number, colonies = [host(), gas()]) => {
@@ -208,9 +211,9 @@ describe('planned ids', () => {
       )!;
     const [before, after] = [offerAt(1), offerAt(2)];
     expect([before.existing, after.existing]).toEqual([1, 2]);
-    const planned = [offerId(7, before)];
-    expect(plannedOffers([before], 7, planned)).toEqual([before]);
-    expect(plannedOffers([after], 7, planned)).toEqual([]);
+    const planned = [offerId(PILOT_7, before)];
+    expect(plannedOffers([before], PILOT_7, planned)).toEqual([before]);
+    expect(plannedOffers([after], PILOT_7, planned)).toEqual([]);
   });
 
   it('is the same id from the pins Colonies counts', () => {
@@ -227,7 +230,7 @@ describe('planned ids', () => {
       const offer = coolantOf(input)!;
       const { pins } = input.snapshot.details.get(HOST)!;
       const made = runningProducts(pins, pi).find(({ typeId }) => typeId === COOLANT)?.count ?? 0;
-      expect(offerId(7, offer)).toBe(plannedFactoryId(7, HOST, COOLANT, made));
+      expect(offerId(PILOT_7, offer)).toBe(plannedFactoryId(7, HOST, COOLANT, made));
       return made;
     });
     expect(counts).toEqual([1, 1, 0]);

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { MoonOwnerDetail } from '@/engine/corpTaxBook/moonOwners';
+import { DAY_MS } from '@/lib/age';
 import { MoonOwnerPage } from './MoonOwnerPage';
 import { PayeeChangeStrip } from './MoonOwnerPayee';
 
@@ -82,6 +83,12 @@ const meta = {
     },
     oreName: (id: number) => ORES[id] ?? `#${id}`,
     backTo: '/corp/moons/moon-owners',
+    minerPath: (id: number) => `/corp/moons/miners/solo:${id}`,
+    refineries: {
+      ids: [10, 11],
+      info: (id: number) => ({ to: `/corp/moons/refineries/${id}`, meta: 'Efa' }),
+      archived: null,
+    },
     payee: { kind: 'corporation', id: 98, name: 'Ashfall Mining Collective' },
     onSetRate: () => {},
     onSettledOtherwise: () => {},
@@ -89,6 +96,7 @@ const meta = {
     onRemove: () => {},
     onAddPayment: () => {},
     onMarkPayout: () => {},
+    onChangePayee: () => {},
   },
 } satisfies Meta<typeof MoonOwnerPage>;
 
@@ -108,7 +116,6 @@ export const PayeeChangedByMoonOwner: Story = {
   args: {
     detail: { ...detail, payee: { kind: 'character', id: 77 } },
     payee: { kind: 'character', id: 77, name: 'Kestrel Vane' },
-    onChangePayee: () => {},
     payeeNotice: (
       <PayeeChangeStrip
         storageKey="story"
@@ -124,7 +131,12 @@ export const CantReadLedger: Story = {
   args: {
     detail: {
       ...detail,
-      row: { ...detail.row, status: 'cant-read', staleSince: Date.UTC(2026, 9, 11, 9, 12) },
+      row: {
+        ...detail.row,
+        status: 'cant-read',
+        staleSince: Date.now() - 4 * DAY_MS,
+        lastReadWellAt: new Date(Date.now() - 5 * DAY_MS).toISOString(),
+      },
     },
   },
 };
@@ -205,16 +217,15 @@ export const NotAPayout: Story = {
   },
 };
 
-export const RefineryLabels: Story = {
+export const PayoutsNeedingALook: Story = {
   args: {
-    refineryName: (id: number) =>
-      id === 10 ? 'Efa - Ashfall Tatara' : `Ashfall Mining Collective ${id}`,
-  },
-};
-
-export const LearnedSystem: Story = {
-  args: {
-    refineryName: (id: number) => (id === 10 ? 'Efa - Ashfall Tatara' : 'Ikao'),
+    detail: {
+      ...detail,
+      payouts: [
+        { ...detail.payouts[0]!, id: 'u', unconfirmed: true },
+        { ...detail.payouts[1]!, id: 'd', disputedAt: Date.UTC(2026, 9, 18, 9) },
+      ],
+    },
   },
 };
 
@@ -227,5 +238,6 @@ export const ReadOnly: Story = {
     onPay: undefined,
     onAddPayment: undefined,
     onMarkPayout: undefined,
+    onChangePayee: undefined,
   },
 };

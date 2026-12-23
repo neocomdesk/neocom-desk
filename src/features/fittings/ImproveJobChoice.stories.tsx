@@ -7,7 +7,12 @@ const meta = {
   title: 'fittings/ImproveJobChoice',
   component: ImproveJobChoice,
   tags: ['autodocs'],
-  args: { job: 'pve', onJobChange: () => {}, onSpaceChange: () => {} },
+  args: {
+    job: 'pve',
+    onJobChange: () => {},
+    onSpaceChange: () => {},
+    onNoPropulsionChange: () => {},
+  },
   decorators: [
     (Story) => (
       <div className="w-[24rem] max-w-full p-3">

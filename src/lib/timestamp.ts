@@ -101,6 +101,16 @@ export function formatMonthDay(date: Date, timeZone?: string): string {
   return format(date, MONTH_DAY_OPTIONS, timeZone);
 }
 
+const WEEKDAY_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  weekday: 'short',
+  month: 'short',
+  day: 'numeric',
+};
+
+export function formatWeekdayDate(date: Date, timeZone?: string): string {
+  return format(date, WEEKDAY_DATE_OPTIONS, timeZone);
+}
+
 export function minutesOfDayIn(timeZone: string): (ms: number) => number {
   const format = new Intl.DateTimeFormat('en-US', {
     timeZone,

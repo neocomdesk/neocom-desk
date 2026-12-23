@@ -27,9 +27,10 @@ export interface PiSnapshotState {
   retry: () => void;
 }
 
-const SharedPiSnapshot = createContext<{ characterId: number; state: PiSnapshotState } | null>(
-  null
-);
+export const SharedPiSnapshot = createContext<{
+  characterId: number;
+  state: PiSnapshotState;
+} | null>(null);
 
 export function PiSnapshotProvider({
   characterId,

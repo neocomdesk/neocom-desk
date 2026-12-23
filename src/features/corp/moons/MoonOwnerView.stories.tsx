@@ -11,6 +11,8 @@ const noop = async () => undefined;
 const names = (id: number) =>
   id === 98 ? 'Ashfall Mining Collective' : id === 77 ? 'Kestrel Vane' : nameOf(id);
 
+const ORES: Record<number, string> = { 45490: 'Zeolites', 45492: 'Bitumens' };
+
 const meta = {
   title: 'corp/MoonOwnerView',
   component: MoonOwnerView,
@@ -24,6 +26,9 @@ const meta = {
     onRequestRate: noop,
     characterId: 1,
     onSetPayee: noop,
+    onDisputePayout: noop,
+    onSetPopSharing: noop,
+    typeName: (id: number) => ORES[id],
   },
 } satisfies Meta<typeof MoonOwnerView>;
 
@@ -132,10 +137,22 @@ export const AfterLeavingOwed: Story = {
 
 export const AfterLeavingSettled: Story = {
   args: {
-    view: fixtureView({ status: 'left', balanceKind: 'even', balanceIsk: 0 }),
+    view: fixtureView({
+      status: 'left',
+      leftAt: Date.UTC(2026, 9, 12),
+      balanceKind: 'even',
+      balanceIsk: 0,
+    }),
     card: (
       <HandledByCard
-        summary={fixtureView({ status: 'left', balanceKind: 'even', balanceIsk: 0 }).summary}
+        summary={
+          fixtureView({
+            status: 'left',
+            leftAt: Date.UTC(2026, 9, 12),
+            balanceKind: 'even',
+            balanceIsk: 0,
+          }).summary
+        }
         name="Brass Meridian Logistics"
         canDismiss
         onDismiss={noop}

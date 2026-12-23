@@ -8396,8 +8396,6 @@
       "timeline": {
         "moreLanes_one": "+{{count}} weitere Art",
         "moreLanes_other": "+{{count}} weitere Arten",
-        "note": "Ein Balken reicht vom Start bis zum Ende. Eine Raute ist ein fester Zeitpunkt. Bis {{date}}.",
-        "noteCrowded": "Ein Balken reicht vom Start bis zum Ende. Eine Raute ist ein fester Zeitpunkt. Bis {{date}}, daher drängen sich die Timer dieser Woche am linken Rand: die Tabellenansicht listet sie der Reihe nach auf.",
         "summary_one": "{{count}} Timer in den nächsten {{days}} Tagen, in {{lanes}} Arten.",
         "summary_other": "{{count}} Timer in den nächsten {{days}} Tagen, in {{lanes}} Arten."
       }
@@ -11861,6 +11859,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "Aktualisierung fehlgeschlagen, gespeicherte Daten werden angezeigt: {{names}}.",
       "switchTo": "Zu {{name}} wechseln",
       "noColonies": "Keine Kolonien: {{names}}.",
       "skipped": "Übersprungen, kein Planetenzugriff: {{names}}."
@@ -12458,10 +12457,6 @@
       "copyFailed": "Kopieren fehlgeschlagen"
     },
     "status": {},
-    "statusFilter": {
-      "count_one": "{{count}} Kolonie",
-      "count_other": "{{count}} Kolonien"
-    },
     "noExtractors": "Keine Extraktoren",
     "haulWord": {},
     "today": {},
@@ -12535,19 +12530,15 @@
       },
       "minutes": {
         "all_one": "Etwa {{count}} Minute",
-        "all_other": "Etwa {{count}} Minuten",
-        "own_one": "Etwa {{count}} Minute für Ihre eigenen",
-        "own_other": "Etwa {{count}} Minuten für Ihre eigenen"
+        "all_other": "Etwa {{count}} Minuten"
       },
       "notCounted": {
-        "alts": "Kolonien der Alts",
         "line": "Nicht mitgezählt: {{items}}",
         "colonies_one": "{{count}} Kolonie ohne Details",
         "colonies_other": "{{count}} Kolonien ohne Details",
         "steps_one": "{{count}} Schritt ohne ISK-Schätzung",
         "steps_other": "{{count}} Schritte ohne ISK-Schätzung"
       },
-      "showAlts": "Kolonien der Alts anzeigen",
       "adviceFailed": "Derzeit keine schnellen Gewinne oder ISK-Werte. Die Zeiten stimmen.",
       "group": {
         "now": "Jetzt erledigen",
@@ -12671,6 +12662,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "System #{{id}}",
     "budgetBarLabel": "{{axis}} belegt",
     "roomForItem": "{{count}}x {{pin}}",

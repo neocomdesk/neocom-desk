@@ -1,10 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import { db } from '@/db';
 import { configureEsi } from '@/esi/client';
 import { writeCached } from '@/esi/cache';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
-import { loadPiRosterSnapshot } from './roster';
+import { loadPiRosterSnapshot, refreshPiRoster } from './roster';
 
 vi.mock('@/sde/loadSde', () => ({
   loadSkills: vi.fn(async () => []),
@@ -15,7 +16,7 @@ vi.mock('@/sde/loadSde', () => ({
 const PLANETS_SCOPE = 'esi-planets.manage_planets.v1';
 const ACTIVE_ID = 90;
 
-mswServer();
+const server = mswServer();
 
 afterEach(() => {
   configureEsi({ getToken: null });
@@ -184,5 +185,61 @@ describe('loadPiRosterSnapshot', () => {
     for (const colony of snapshot.colonies) {
       expect(colony.oldestFetchedAt.getTime()).toBe(threeDaysOld);
     }
+  });
+});
+
+describe('refreshPiRoster', () => {
+  const ESI = 'https://esi.evetech.net';
+
+  it('reads an alt never opened here, with its skills, and leaves out one without access', async () => {
+    await addCharacter(ACTIVE_ID, 'Me', [PLANETS_SCOPE]);
+    await addCharacter(91, 'Alt', [PLANETS_SCOPE, 'esi-skills.read_skills.v1']);
+    await addCharacter(92, 'No Access', []);
+    server.use(
+      http.get(`${ESI}/characters/91/planets`, () => HttpResponse.json([planet(1)])),
+      http.get(`${ESI}/characters/91/planets/1`, () => HttpResponse.json(extractorDetail(5))),
+      http.get(`${ESI}/characters/91/skills`, () =>
+        HttpResponse.json({
+          total_sp: 0,
+          skills: [
+            {
+              skill_id: 2505,
+              active_skill_level: 4,
+              trained_skill_level: 4,
+              skillpoints_in_skill: 1,
+            },
+          ],
+        })
+      )
+    );
+    const { skills, live } = await refreshPiRoster(ACTIVE_ID);
+    expect([...skills.keys()]).toEqual([91]);
+    expect(skills.get(91)).toMatchObject({ commandCenterUpgrades: 4, customs: 0 });
+    expect([...live]).toEqual([91]);
+    const roster = await loadPiRosterSnapshot(ACTIVE_ID);
+    expect(roster.colonies).toMatchObject([{ characterId: 91, detail: { pins: [{ pin_id: 5 }] } }]);
+  });
+
+  it('leaves an alt whose planets could not be read again out of the live ones, and keeps its saved ones', async () => {
+    await addCharacter(91, 'Alt', [PLANETS_SCOPE]);
+    await cachePlanets(91, [planet(1)]);
+    server.use(
+      http.get(`${ESI}/characters/91/planets`, () => HttpResponse.error()),
+      http.get(`${ESI}/characters/91/planets/1`, () => HttpResponse.error())
+    );
+    expect([...(await refreshPiRoster(ACTIVE_ID)).live]).toEqual([]);
+    expect((await loadPiRosterSnapshot(ACTIVE_ID)).colonies).toHaveLength(1);
+  });
+
+  it('does not call an alt live when one of its colonies could not be read again', async () => {
+    await addCharacter(91, 'Alt', [PLANETS_SCOPE]);
+    await cacheDetail(91, 1, extractorDetail(5));
+    server.use(
+      http.get(`${ESI}/characters/91/planets`, () =>
+        HttpResponse.json([{ ...planet(1), last_update: new Date().toISOString() }])
+      ),
+      http.get(`${ESI}/characters/91/planets/1`, () => HttpResponse.error())
+    );
+    expect([...(await refreshPiRoster(ACTIVE_ID)).live]).toEqual([]);
   });
 });

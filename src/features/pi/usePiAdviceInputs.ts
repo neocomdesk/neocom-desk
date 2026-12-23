@@ -117,7 +117,7 @@ function useLiveAdviceInputs(
   const goalPrefs = useGoalPlannerPrefs((state) => state.value);
   useHydratedStore(useCadence, useGoalPlannerPrefs);
 
-  const richness = usePlanetRichness(characterId);
+  const richness = usePlanetRichness(characterId, snapshot?.owners);
 
   const pi = snapshot?.pi ?? null;
   const loadPrices = useCallback(
@@ -208,7 +208,9 @@ function useLiveAdviceInputs(
       cadence,
       preference,
       recipeFilter: 'any',
-      skills,
+      skills: snapshot.crew
+        ? { ...skills, commandCenterUpgrades: snapshot.crew.commandCenterUpgrades }
+        : skills,
       ...(routes ? { routesBySystem: routes } : {}),
       planetNames: snapshot.planetNames,
     };

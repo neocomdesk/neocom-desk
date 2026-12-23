@@ -40,6 +40,7 @@ export interface MultiSelectProps<Id> {
   onToggleGroup?: (group: MultiSelectGroup<Id>) => void;
 }
 
+/** @summary Searchable many-of-many picker in a popover, with a type-to-filter box and keyboard highlight. */
 export function MultiSelect<Id>({
   triggerLabel,
   summary,

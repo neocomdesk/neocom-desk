@@ -71,6 +71,34 @@ const BOARD: CalendarBoardData = {
   loadedAtMs: NOW,
 };
 
+const QUEUED_PILOTS = [
+  'Kestrel Vane',
+  'Arden Kessil',
+  'Mira Voskane',
+  'Tobin Raske',
+  'Rhea Callisto',
+  'Sela Marrow',
+  'Brann Oakes',
+];
+
+const CHARACTERS_BOARD: CalendarBoardData = {
+  ...BOARD,
+  skillTraining: QUEUED_PILOTS.flatMap((characterName, i) =>
+    [
+      clock('0', 'Hydromagnetic Physics IV', 6 + i * 3, -9),
+      clock('1', 'Ice Processing I', 6.4 + i * 3, 6 + i * 3),
+      clock('2', 'Ice Processing II', 8 + i * 3, 6.4 + i * 3),
+      clock('3', 'Ice Processing III', 17 + i * 3, 8 + i * 3),
+      clock('4', 'Ice Processing IV', 66 + i * 3, 17 + i * 3),
+    ].map((source) => ({
+      ...source,
+      id: `${i}:${source.id}`,
+      characterName,
+      characterId: i + 1,
+    }))
+  ),
+};
+
 const iso = (hours: number) => new Date(at(hours)).toISOString();
 const TAX_CORP = { id: 98_000_001, name: 'Efa Mining Tax', ticker: 'EMT' };
 
@@ -199,4 +227,7 @@ export const ChartVeryLongSpan: Story = {
 export const ChartLongSpanPhone: Story = {
   render: () => <Board sizes={['L']} view="chart" data={LONG_BOARD} range="all" />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+export const ChartSeveralCharacters: Story = {
+  render: () => <Board sizes={['L', 'F']} view="chart" data={CHARACTERS_BOARD} />,
 };

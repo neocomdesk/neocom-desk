@@ -42,6 +42,7 @@ interface ExternalLinkProps extends Omit<
   children?: ReactNode;
 }
 
+/** @summary A link to another site: opens a new tab and says so with a trailing glyph and hidden text. */
 export function ExternalLink({
   href,
   variant = 'inline',

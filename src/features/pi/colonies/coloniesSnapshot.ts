@@ -1,6 +1,11 @@
 import { db } from '@/db';
 import { loadCharacterPlanets, loadAllColonyDetails } from '@/features/pi/data';
-import { loadPiRosterSnapshot, type PiRosterSnapshot } from '@/features/pi/roster';
+import {
+  loadPiRosterSnapshot,
+  refreshPiRoster,
+  type PiRosterSnapshot,
+  type RosterRefresh,
+} from '@/features/pi/roster';
 import { loadPlanetName, readCachedPlanetNames } from '@/features/pi/names';
 import { loadTypeNames, readCachedTypeNames } from '@/features/character/typeNames';
 import type { ColonyStatus } from '@/engine/pi/types';
@@ -39,6 +44,7 @@ export interface ActiveColonies {
 export interface Snapshot extends ActiveColonies {
   activeCharacterName: string | null;
   roster: PiRosterSnapshot;
+  rosterRefresh: RosterRefresh | null;
   pi: PiData | null;
 }
 
@@ -109,6 +115,36 @@ async function loadActiveColonies(
   };
 }
 
+async function loadRosterWithNames(characterId: number) {
+  const roster = await loadPiRosterSnapshot(characterId);
+  const pins = roster.colonies.flatMap((colony) => colony.detail?.pins ?? []);
+  const [pinTypeNames, productNames, planetNames] = await Promise.all([
+    readCachedTypeNames([...new Set(pins.map((pin) => pin.type_id))]),
+    readCachedTypeNames([
+      ...new Set(
+        pins
+          .map((pin) => pin.extractor_details?.product_type_id)
+          .filter((id): id is number => id !== undefined)
+      ),
+    ]),
+    readCachedPlanetNames(roster.colonies.map((colony) => colony.planet.planet_id)),
+  ]);
+  return { roster, pinTypeNames, productNames, planetNames };
+}
+
+function withRoster<T extends ActiveColonies>(
+  active: T,
+  { roster, ...names }: Awaited<ReturnType<typeof loadRosterWithNames>>
+) {
+  return {
+    ...active,
+    pinTypeNames: new Map([...names.pinTypeNames, ...active.pinTypeNames]),
+    productNames: new Map([...names.productNames, ...active.productNames]),
+    planetNames: new Map([...names.planetNames, ...active.planetNames]),
+    roster,
+  };
+}
+
 export async function loadPiSnapshot(
   characterId: number,
   signal: RouteSnapshotSignal
@@ -116,35 +152,27 @@ export async function loadPiSnapshot(
   const [active, activeCharacterRecord, roster, pi] = await Promise.all([
     loadActiveColonies(characterId, signal),
     db.characters.get(characterId),
-    loadPiRosterSnapshot(characterId),
+    loadRosterWithNames(characterId),
     loadPi().catch(() => null),
   ]);
-  const activeCharacterName = activeCharacterRecord?.name ?? null;
-
-  const rosterPins = roster.colonies.flatMap((colony) => colony.detail?.pins ?? []);
-  const rosterPinTypeIds = [...new Set(rosterPins.map((pin) => pin.type_id))];
-  const rosterProductTypeIds = [
-    ...new Set(
-      rosterPins
-        .map((pin) => pin.extractor_details?.product_type_id)
-        .filter((id): id is number => id !== undefined)
-    ),
-  ];
-  const rosterPlanetIds = roster.colonies.map((colony) => colony.planet.planet_id);
-
-  const [rosterPinTypeNames, rosterProductNames, rosterPlanetNames] = await Promise.all([
-    readCachedTypeNames(rosterPinTypeIds),
-    readCachedTypeNames(rosterProductTypeIds),
-    readCachedPlanetNames(rosterPlanetIds),
-  ]);
-
   return {
-    ...active,
-    activeCharacterName,
-    pinTypeNames: new Map([...rosterPinTypeNames, ...active.pinTypeNames]),
-    productNames: new Map([...rosterProductNames, ...active.productNames]),
-    planetNames: new Map([...rosterPlanetNames, ...active.planetNames]),
-    roster,
+    ...withRoster(active, roster),
+    activeCharacterName: activeCharacterRecord?.name ?? null,
+    rosterRefresh: null,
     pi,
   };
+}
+
+export async function loadAllPiSnapshot(
+  characterId: number,
+  signal: RouteSnapshotSignal<Snapshot>
+): Promise<Snapshot> {
+  const [saved, rosterRefresh] = await Promise.all([
+    loadPiSnapshot(characterId, signal).then((snapshot) => {
+      signal.publish?.(snapshot);
+      return snapshot;
+    }),
+    refreshPiRoster(characterId),
+  ]);
+  return { ...withRoster(saved, await loadRosterWithNames(characterId)), rosterRefresh };
 }

@@ -33,6 +33,7 @@ interface StandingIconProps {
   className?: string;
 }
 
+/** @summary The game's standing square for a value from -10 to +10, with the tier in its tooltip. */
 export function StandingIcon({ value, label, className = '' }: StandingIconProps) {
   const { t } = useTranslation();
   const clamped = Math.max(-10, Math.min(10, value));

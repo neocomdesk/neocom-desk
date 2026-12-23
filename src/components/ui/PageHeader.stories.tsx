@@ -4,6 +4,7 @@ import { IconButton } from './IconButton';
 import { DataAgeBadge } from './DataAgeBadge';
 import * as Icon from './icons';
 import { Button } from './Button';
+import { Tabs } from './Tabs';
 import { HeaderMoreMenu } from './HeaderMoreMenu';
 import { DropdownMenuItem } from './DropdownMenu';
 import { MINUTE_MS } from '@/lib/age';
@@ -106,4 +107,24 @@ export const ActionsOwnRowPhone: Story = {
     ),
   },
   globals: { viewport: { value: 'phone390', isRotated: false } },
+};
+
+/** @summary `subNav`: the section's view tabs share the title's line on a desktop and take their own row on a phone. */
+export const WithSubNav: Story = {
+  args: {
+    title: 'Market',
+    subNav: (
+      <Tabs
+        tabs={[
+          { id: 'browser', label: 'Browser' },
+          { id: 'orders', label: 'Orders' },
+        ]}
+        tabsId="story-market"
+        value="browser"
+        onChange={() => {}}
+        label="Market views"
+      />
+    ),
+    actions: <IconButton label="Refresh" icon={<Icon.Refresh />} />,
+  },
 };

@@ -123,7 +123,6 @@ function Board({
 export const EverySize: Story = {
   render: () => <Board sizes={['S', 'M', 'L', 'F']} view="chart" />,
 };
-export const Full: Story = { render: () => <Board sizes={['F']} view="chart" /> };
 export const FullTable: Story = { render: () => <Board sizes={['F']} view="table" /> };
 export const FullBeforeStorage: Story = {
   render: () => <Board sizes={['F']} view="chart" data={BEFORE_STORAGE} />,
