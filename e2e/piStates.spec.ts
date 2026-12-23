@@ -78,7 +78,7 @@ for (const [label, viewport] of VIEWPORTS) {
         });
         await expect(
           tab === 'plan'
-            ? page.getByText('This ranks by ISK, so it needs prices.', { exact: false })
+            ? page.getByText('Ranks by ISK, so it needs prices.', { exact: false })
             : page.getByText(/Tanoo I\b/).first()
         ).toBeAttached();
         await expect(page.getByRole('main').getByText(ISK_FIGURE)).toHaveCount(0);
@@ -89,9 +89,9 @@ for (const [label, viewport] of VIEWPORTS) {
     test('the price line offers the nearest hub, and picking it re-prices', async ({ page }) => {
       const colonies = TANOO_COLONIES.map((colony) => ({ ...colony, systemId: 30000484 }));
       await openTanoo(page, './planetary-industry/colonies', { colonies });
-      const line = page.getByText(/^ISK figures are estimates at/);
+      const line = page.getByText(/^Est\. at/);
       await line.getByRole('button', { name: /Jita/ }).click({ timeout: 20_000 });
-      await expect(page.getByText('Hek is nearest to your colonies, 34 jumps.')).toBeVisible({
+      await expect(page.getByText('Nearest to your colonies: Hek, 34 jumps')).toBeVisible({
         timeout: 20_000,
       });
       await expectNoPageOverflow(page);

@@ -45,19 +45,19 @@ export function GoalShortLine({
   const planned = choices.filter((choice) => choice.planned);
   const inline = shortfall !== null && next !== undefined && reason?.kind !== 'stopped';
   const offered = [...planned, ...(shortfall !== null && next !== undefined ? [next] : [])];
-  const text = [short, why].filter(Boolean).join(' ');
+  const text = [short, why].filter(Boolean).join(' · ');
 
   return (
     <>
-      {text && !inline && <p className="pt-2 text-sm text-warning">{text}</p>}
+      {text && !inline && <p className="text-sm text-warning">{text}</p>}
       {offered.map((choice) => (
         <label
           key={choice.offer.planetId}
-          className="flex cursor-pointer items-start gap-2 pt-2 text-sm touch:min-h-9"
+          className="flex cursor-pointer items-start gap-2 text-sm touch:min-h-9"
         >
           <Checkbox checked={choice.planned} onChange={choice.onToggle} />
           <span className={choice.planned ? undefined : 'text-warning'}>
-            {inline && !choice.planned ? `${text} ${offerText(choice)}` : offerText(choice)}
+            {inline && !choice.planned ? `${text} · ${offerText(choice)}` : offerText(choice)}
           </span>
         </label>
       ))}

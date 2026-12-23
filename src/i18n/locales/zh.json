@@ -11211,7 +11211,7 @@
   "piMap": {
     "richness": {
       "optional": "可选",
-      "explain": "已扫描过这颗行星？选出你打算开采的资源，计划、地图和殖民地就只会针对这些给出建议。跳过则所有资源都计入。",
+      "explain": "选择你会在此开采的资源。不选则全部计入。",
       "pickLabel": "你打算在这里采集的资源",
       "clear": "清除选择",
       "done": "返回地图",
@@ -11288,42 +11288,41 @@
       "yourPlanets_other": "你的{{count}}颗行星",
       "supply": "每天{{have}}／{{need}}",
       "supplyAtLeast": "每天至少{{have}}／{{need}}",
-      "recipe_other": "{{inputs}}每{{count}}分钟产出{{quantity}}个{{product}}",
-      "oneType": "一颗{{types}}行星即可生产。",
-      "several": "需要多颗行星。",
-      "made": "你在{{planets}}生产它。",
-      "madeImports": "你在{{planets}}生产它，使用{{inputs}}。",
+      "oneType": "一颗{{types}}行星",
+      "several": "多颗行星",
+      "made": "生产于{{planets}}",
+      "madeImports": "生产于{{planets}} · {{inputs}}",
       "importFrom": "来自{{planet}}的{{name}}",
-      "missing_other": "需要多颗行星。你缺少{{count}}种原料。",
-      "covered": "需要多颗行星。你的行星可以全部覆盖。",
-      "noHost": "其工厂需要{{types}}行星。你没有。",
-      "combine": "需要你的两颗或更多行星，或一颗{{types}}行星。",
-      "couldUse": "一颗行星即可生产。你可以用{{planets}}。",
-      "couldUseAny": "一颗行星即可生产。你任何合适的行星都可以。",
-      "noneYet": "一颗{{types}}行星即可生产。你还没有。",
-      "rawTypes": "可在{{types}}行星开采。",
-      "short": "距离目标每天还差{{short}}。",
-      "shortUpTo": "距离目标每天最多还差{{short}}。",
-      "offerSecond": "在{{planet}}增加第二座{{name}}工厂，最多可增加{{units}}。",
-      "offerMore_other": "在{{planet}}再增加{{count}}座{{name}}工厂，最多可增加{{units}}。",
-      "noRoom": "{{planet}}没有空间再建工厂。",
-      "halted": "{{planets}}上有提取器停止期间，按 0 计算。",
+      "covered": "多颗行星 · 你的已足够",
+      "noHost": "工厂需要{{types}}行星 · 你没有",
+      "combine": "一颗{{types}}行星，或你的两颗及以上行星",
+      "couldUse": "一颗行星 · 可用{{planets}}",
+      "couldUseAny": "一颗行星 · 你有多颗可用",
+      "noneYet": "一颗{{types}}行星 · 你没有",
+      "rawTypes": "可提取的行星：{{types}}",
+      "short": "每天还差 {{short}}",
+      "shortUpTo": "每天最多还差 {{short}}",
+      "offerSecond": "在{{planet}}再建一座{{name}}工厂：最多 +{{units}}",
+      "noRoom": "{{planet}}没有空间",
+      "halted": "{{planets}}已停止，按 0 计算",
       "usedIn": "用于生产",
-      "plan": "规划此产品"
+      "plan": "规划此产品",
+      "recipe": "{{inputs}} → {{quantity}} {{product}} · {{minutes}} 分钟",
+      "missing_other": "多颗行星 · 缺少 {{count}} 种原料",
+      "offerMore_other": "在{{planet}}再建 {{count}} 座{{name}}工厂：最多 +{{units}}"
     }
   },
   "piPlan": {
     "account": {
       "title": "你所有行星的最佳用法",
-      "failed": "无法规划你的行星。请重新加载后重试。",
-      "unknown_other": "{{count}} 颗行星暂无数字，因此未纳入这个计划。"
+      "failed": "无法规划你的行星。请重新加载后重试。"
     },
     "chains": {
       "optIn": "我会在我的行星之间运输",
-      "optInHint": "增加“更大的生产链”部分：跨你的多颗行星制造的 P3 和 P4。其他推荐和总额仍按单颗行星计算。",
+      "optInHint": "在计划中增加“更大的生产链”：跨多颗行星制造的 P3 和 P4。",
       "title": "更大的生产链",
       "pricing": "正在为你的行星能制造的生产链定价…",
-      "noneBuildable": "你的行星类型组合起来无法制造 P3 或 P4。生产链需要所有原始资源都来自你的行星，还需要一颗能容纳其工厂的行星。",
+      "noneBuildable": "你的行星类型无法制造任何 P3 或 P4",
       "whatIfTitle": "如果我添加一颗行星会怎样？"
     },
     "priceSource": {},
@@ -11343,7 +11342,6 @@
       "make": "制造",
       "noneFit": "没有单行星配置适用于升级等级 {{level}} 的指挥中心。",
       "noneFitPrices": "目前无法在 {{hub}} 为任何东西定价，因此没有配置被排名。请稍后再试。",
-      "unpriced_other": "{{count}} 种产品在 {{hub}} 没有价格，因此被排除，而不是按零排名。",
       "setupExtractors_other": "{{count}} 个提取器",
       "setupBasic_other": "{{count}} 个基础工厂",
       "setupAdvanced_other": "{{count}} 个高级工厂",
@@ -11376,24 +11374,25 @@
       "runBuyback": "以集散中心价格的 {{pct}}% 卖给你军团的回购。",
       "tier": {},
       "failedTitle": "无法生成排名",
-      "failedHint": "请刷新页面，或改为选择特定产品。"
+      "failedHint": "请刷新页面，或改为选择特定产品。",
+      "unpriced_other": "未纳入：{{count}} 种在 {{hub}} 没有价格"
     },
     "make": {
       "matters": "哪个更重要？",
       "mostIsk": "ISK 最多",
       "leastHauling": "运输最少",
       "slotsLabel_other": "已使用 {{used}} / {{count}} 个行星名额",
-      "slotsAssumed": "你的技能尚未加载，因此假设你没有训练任何技能。",
+      "slotsAssumed": "技能未加载，实际可能更多",
       "win": {},
       "rebuild": {
         "keepReason": {
-          "already-best": "它已经是那里收益最高的。",
-          "gain-too-small": "重建带来的增长太少，不值得。",
-          "no-candidates": "没有其他配置适合那里。",
-          "no-haul-saving": "重建不会减少你的运输量。"
+          "already-best": "已是收益最高",
+          "gain-too-small": "重建收益太少",
+          "no-candidates": "没有其他合适配置",
+          "no-haul-saving": "重建不会减少运输"
         }
       },
-      "haulPartial": "部分殖民地未计入这个数字。",
+      "haulPartial": "部分殖民地未计入",
       "ship": {},
       "steps": {},
       "verb": {},
@@ -11436,9 +11435,9 @@
     "goalNoResults": "没有匹配的产品",
     "goalRateLabel": "{{name}} 每天",
     "goalRemove": "移除 {{name}}",
-    "colonyExcludedNoDetail": "已排除：该殖民地的建筑尚未加载。刷新以重试。",
-    "colonyExcludedNoPlanetType": "已排除：规划器不知道这种行星类型上有哪些资源。",
-    "colonyExcludedNoLinkCost": "已排除：我们无法测量你任何殖民地上的建筑连接，因此无法判断这里能放什么。",
+    "colonyExcludedNoDetail": "未纳入：建筑未加载",
+    "colonyExcludedNoPlanetType": "未纳入：没有已知资源",
+    "colonyExcludedNoLinkCost": "未纳入：连接未测算",
     "fallbackRate": "每个提取器每小时的单位数，在你的提取器都未测量时使用",
     "maxP0Types": "每个殖民地的 P0 类型数",
     "maxP0TypesOne": "一种",
@@ -11450,14 +11449,14 @@
     "esiFailedTitle": "ESI 没有响应",
     "esiFailedHint": "无法读取你的殖民地，因此这并不表示你没有殖民地。目前尚未保存任何内容。",
     "esiRetry": "重试",
-    "pricesFailedHint": "市场价格未能加载。在加载之前，ISK 数字会保持隐藏。请检查你的网络连接，然后刷新。",
-    "pricesFailedOfflineHint": "离线时无法加载市场价格。在你重新联网之前，ISK 数字会保持隐藏。",
+    "pricesFailedHint": "价格加载前不显示 ISK 数值。请检查网络连接后刷新。",
+    "pricesFailedOfflineHint": "恢复联网前不显示 ISK 数值。",
     "loadFailedTitle": "规划器无法加载",
     "loadFailedHint": "你的殖民地或行星配方加载失败。刷新以重试。",
     "planFailedTitle": "这些目标没有计划",
     "planFailedHint": "这些目标中有些内容无法规划。请移除你最后添加的那个。",
-    "colonyCustomsAssumed": "未知 — 在你设定之前按 {{percent}}% 计算。",
-    "customsAssumedNote": "ISK 数字假设 {{names}} 的海关税为 {{percent}}%：游戏不会告诉我们玩家所有的办公室收多少。",
+    "colonyCustomsAssumed": "设置前假定为 {{percent}}%",
+    "customsAssumedNote": "假定海关税 {{percent}}%：{{names}}",
     "customsSetOnPlan": "在计划中设定税率",
     "customsSetInPlanner": "在“制造特定产品”中设定税率",
     "flowPerDay": "个/天",
@@ -11483,13 +11482,12 @@
       "perDay": "{{isk}}/天",
       "m3PerWeek": "每周 {{m3}} m³",
       "m3PerWeekShort": "{{m3}} m³/周",
-      "itemFrom": "{{planet}} 的{{item}}",
       "planProduct": "规划这个产品",
       "toColonies": "前往殖民地",
-      "needsPrices": "这里按 ISK 排名，因此需要价格。“制造产品”无需价格也能使用。",
-      "sales": "你每天会卖出 {{plan}} 个，但 {{region}} 每天只成交 {{trades}} 个（{{pct}}%）。",
-      "salesCounted": "你每天会卖出 {{plan}} 个，但 {{region}} 每天只成交 {{trades}} 个（{{pct}}%）。按每天 {{counted}} 个计算。",
-      "spike": "相对 90 天中位数 {{pct}}，可能不会持久",
+      "needsPrices": "按 ISK 排名，需要价格。“制造产品”无需价格。",
+      "sales": "你每天 {{plan}} 个 · {{region}} {{trades}} 个",
+      "salesCounted": "你每天 {{plan}} 个 · {{region}} {{trades}} 个 · ISK 按 {{counted}} 个计",
+      "spike": "相对 90 天中位数 {{pct}}",
       "flag": {
         "thin": "成交量少",
         "spike": "价格飙升"
@@ -11501,7 +11499,8 @@
         "price": "价格",
         "sales": "销量",
         "restart": "重启",
-        "earns": "收益"
+        "earns": "收益",
+        "makes": "产量"
       },
       "question": {
         "improve": "改进我的行星",
@@ -11517,13 +11516,6 @@
       "improve": {
         "title_other": "有 {{count}} 颗行星值得改动",
         "none": "没有值得重建的行星",
-        "now": "目前每天 <today/> ISK",
-        "withWins": "目前每天 <today/> ISK，完成“殖民地”中列出的事项后为 <after/>",
-        "withChanges_other": "目前每天 <today/> ISK，改动后为 <after/>",
-        "withBoth_other": "目前每天 <today/> ISK，完成改动和“殖民地”中列出的事项后为 <after/>",
-        "haulNow": "目前每周 <today>{{now}} m³</today>",
-        "haulAfter": "目前每周 <today>{{now}} m³</today>，改动后为 <later>{{after}} m³</later>",
-        "leftOut_other": "有 {{count}} 颗行星暂时无法测算，因此未计入。",
         "change": "改动",
         "to": "改为",
         "leave": "保持不变",
@@ -11536,18 +11528,21 @@
         "trip": "每趟",
         "tripValue_other": "{{m3}} m³，每周 {{trips}} 趟",
         "youHaul": "运输频率",
-        "haulDaily": "每天。可通过上方的齿轮更改。",
-        "haulEvery_other": "每 {{count}} 天。可通过上方的齿轮更改。",
-        "quickWins": "先完成“殖民地”中列出的事项：每天 {{isk}} ISK，无需重建。",
-        "quickWinsPlain": "先完成“殖民地”中列出的事项，无需重建。",
+        "quickWins": "先做快速改进：{{isk}} ISK/天，无需重建",
+        "quickWinsPlain": "先做快速改进：无需重建",
         "loadAfter": "改动后负载（{{level}} 级）",
         "unmeasured": {
-          "no-detail": "暂时无法测算：建筑尚未加载。",
-          "link-cost": "暂时无法测算：无法读取其连接。",
-          "no-measured-extraction": "暂时无法测算：这里还没有提取器运行过。",
-          "unpriced": "暂时无法测算：其中有产品没有价格。",
-          "unknown": "暂时无法测算。"
-        }
+          "no-detail": "建筑未加载",
+          "link-cost": "连接无法读取",
+          "no-measured-extraction": "尚无提取器运行过",
+          "unpriced": "有产品没有价格",
+          "unknown": "尚未测算"
+        },
+        "after": "改动后",
+        "afterWins": "完成快速改进后",
+        "afterBoth": "改动后，含快速改进",
+        "m3Now": "目前每周 m³",
+        "leftOut_other": "未计入：{{count}} 颗没有数值的行星"
       },
       "stage": {
         "make-room": "腾出空间",
@@ -11592,98 +11587,90 @@
       },
       "mix": {
         "more": "每天再多 {{isk}}",
-        "intro": "估算：这样安排，你的行星每天共可赚 {{isk}}。",
-        "introBoth": "估算：这样安排，你的行星每天共可赚 {{isk}}。需要在行星之间运输并购买原料。",
-        "introHaul": "估算：这样安排，你的行星每天共可赚 {{isk}}。需要在行星之间运输。",
-        "introBuy": "估算：这样安排，你的行星每天共可赚 {{isk}}。需要购买原料。",
+        "intro": "估算：合计 {{isk}}/天",
         "howHaul": "在行星之间运输",
         "howBuy": "购买部分原料",
         "howBoth": "在行星之间运输并购买部分原料",
         "howOne": "在一颗行星上生产",
         "makeOn": "生产地点",
-        "onWith": "{{planet}}，使用{{inputs}}",
-        "haulValue": "每周 {{m3}} m³ {{item}}",
         "buy": "购买",
-        "buyAt": "在 <place>{{hub}}</place> 购买{{items}}",
         "insteadOf": "取代",
-        "instead": "{{planet}} 上的{{products}}",
-        "insteadSkip": "{{planet}} 上的{{products}}，因此可跳过它的快速改进"
+        "skip": "跳过其快速改进"
       },
       "build": {
         "any": "全部",
         "titleOwn": "最适合你的行星类型",
         "titleAny": "单颗行星上的最佳建造",
         "sub": "一颗典型行星每天的 ISK",
-        "youHave": "{{type}}：你有 {{planets}}",
         "showHow": "查看方法",
         "more": "显示更多产品",
         "fewer": "收起",
-        "higherCc_other": "有 {{count}} 种产品需要更高等级的指挥中心。",
         "chainsMeta": "估算，多行星，需要运输",
-        "chainNote": "你的行星类型合起来可以制造"
+        "higherCc_other": "{{count}} 种需要更高等级的指挥中心"
       },
       "add": {
-        "intro": "你尚未拥有的行星类型能让你制造什么。",
-        "givesUp": "你需要放弃 {{planet}}，它收益最低，每天 {{isk}}。",
-        "freeSlots_other": "你有 {{count}} 个空闲行星名额。",
+        "givesUp": "需放弃 {{what}}",
         "nothingNew": "没有新产品",
-        "newProducts_other": "{{count}} 种新产品，最佳为{{product}}",
-        "newUnpriced_other": "{{count}} 种新产品",
+        "newProducts_other": "{{count}} 种新产品",
         "title": "添加一颗{{aType}}行星",
         "have": "你有{{types}}",
-        "panelFree_other": "你有 {{count}} 个空闲行星名额，可以添加这颗行星。",
-        "panelFull_other": "你的 {{count}} 个行星名额都已占用，请先放弃 {{planet}}。它收益最低，每天 {{isk}}。",
-        "panelFullUnknown_other": "你的 {{count}} 个行星名额都已占用，请先放弃一颗行星。",
         "nearest": "距离 <place>{{system}}</place> 最近",
         "looking": "正在附近查找",
         "noneNear": "{{count}} 跳内没有。",
-        "unlocks_other": "可解锁 {{count}} 种产品"
+        "unlocks_other": "可解锁 {{count}} 种产品",
+        "planetEarning": "{{planet}}，{{isk}}/天",
+        "best": "最佳：{{product}}",
+        "slots": "行星名额",
+        "slotsUsed": "已用 {{used}} / {{count}}",
+        "giveUpFirst": "先放弃"
       },
       "chain": {
-        "missing": "你缺少{{items}}。",
-        "makeable": "你的行星类型合起来可以全部制造。这些行星将停止当前的生产。",
-        "raws": "每种原料的来源",
+        "missing": "缺少：{{items}}",
+        "makeable": "你的行星类型可以全部制造",
+        "raws": "原料",
         "needsType": "需要{{types}}",
         "have": "你已拥有",
         "onMap": "在地图上查看",
-        "noEstimate": "无估价"
+        "noEstimate": "无估价",
+        "stops": "将取代它们目前的生产",
+        "basedOn": "估算依据"
       },
       "goal": {
         "title": "我的行星能制造它吗？",
-        "sub": "设定每天想要的数量。每个产品都会说明阻碍是什么。",
-        "subEmpty": "添加一个产品并设定每天想要的数量。Coolant 是常见的首个 P2。",
+        "subEmpty": "添加产品和每日数量",
         "setAmount": "设定想要的数量",
         "amount": "每天 {{made}}/{{goal}}",
         "find": "查找产品",
         "second": "在 {{planet}} 上添加第二座{{product}}工厂",
         "first_other": "在 {{planet}} 上添加 {{count}} 座{{product}}工厂",
         "more_other": "在 {{planet}} 上再添加 {{count}} 座{{product}}工厂",
-        "hasRoom": "{{planet}} 有空间。",
-        "sendMore": "每天从 {{planet}} 运送 {{units}} 个{{item}}，目前为 {{today}} 个。",
-        "send": "每天从 {{planet}} 运送 {{units}} 个{{item}}。",
-        "leavesShort": "这样每天只剩 {{units}} 个{{product}}，低于你的目标。",
-        "restart": "重启 {{planets}} 上的提取器，每天可制造 {{units}} 个。",
-        "covered": "你在 {{planets}} 上的设施已足够。",
-        "coveredPlanned": "你规划的工厂已足够。",
-        "mostRoom": "没有空间再添加工厂，因此每天最多 {{units}} 个。",
-        "mostSupply": "你的行星供应的原料不足，因此每天最多 {{units}} 个。",
-        "rebuild": "目前你的行星产量都不够，但重建后可以。",
-        "crowded": "你的行星可以制造它，但已被其他目标占用。",
-        "tooMany": "这超出了你的行星的产能。重建后每天最多 {{units}} 个。",
-        "tooManyUnknown": "这超出了你的行星的产能。",
-        "bought": "按照本页设置，你在 {{hub}} 购买它。",
-        "cannotMake": "你的行星无法制造它。",
-        "missing_other": "缺少{{items}}。",
-        "hasBoth": "一颗{{types}}行星同时拥有两者。",
-        "hasAll_other": "一颗{{types}}行星就全都有。",
-        "rawNeeds": "{{item}}需要{{types}}行星。",
-        "switchedOff_other": "{{planets}} 拥有它，但未纳入计划。",
-        "unmeasured_other": "{{planets}} 可能拥有它，但暂时无法测算。",
-        "shortRaw": "你的行星提取量每天只够制造 {{units}} 个{{item}}。",
-        "noHost": "其工厂只能建在{{types}}行星上，而你没有。",
-        "noRoom": "{{planet}} 没有空间放置工厂。",
+        "sendMore": "{{planet}} 的{{item}}：每天 {{today}} → {{units}} 个",
+        "send": "{{planet}} 的{{item}}：每天 {{units}} 个",
+        "leavesShort": "{{product}}降至每天 {{units}} 个，低于目标",
+        "restart": "重启 {{planets}}：每天 {{units}} 个",
+        "covered": "{{planets}} 已满足",
+        "coveredPlanned": "规划的工厂已满足",
+        "mostRoom": "没有更多空间：每天最多 {{units}} 个",
+        "mostSupply": "原料不足：每天最多 {{units}} 个",
+        "rebuild": "重建后可行",
+        "crowded": "行星已被其他目标占用",
+        "tooMany": "重建后每天最多 {{units}} 个",
+        "tooManyUnknown": "超出你的行星产能",
+        "cannotMake": "你的行星无法制造",
+        "noHost": "其工厂需要{{types}}行星",
         "whatIf": "如果我添加一颗{{aType}}行星会怎样？",
-        "whatItTakes": "查看所需条件"
+        "whatItTakes": "查看所需条件",
+        "rawOn": "{{item}}：{{types}}",
+        "rawForValue": "够每天制造 {{units}} 个{{item}}",
+        "fact": {
+          "missing": "缺少",
+          "foundOn": "可在此找到",
+          "notMeasured": "可能有",
+          "rawFor": "原料",
+          "factoryNeeds": "工厂需要",
+          "noRoom": "没有空间",
+          "leftOut": "有，但未纳入"
+        }
       },
       "tables": {
         "hauling": "{{product}}的运输",
@@ -11697,9 +11684,9 @@
         "from": "来源",
         "basis": "依据",
         "basisText": {
-          "running": "你的行星全部运转时的产量：每天 {{units}} 个。",
-          "plan": "重建后每天 {{units}} 个的计划。",
-          "none": "每天 {{units}} 个所需的物品。你的行星目前还无法制造。"
+          "running": "所有行星运转时：每天 {{units}} 个",
+          "plan": "重建后：每天 {{units}} 个",
+          "none": "尚不可行：每天 {{units}} 个所需"
         },
         "bought": "在 {{hub}} 购买",
         "notMade": "尚未生产",
@@ -11717,7 +11704,7 @@
         "onAll_other": "<place>{{system}}</place> 的全部 {{count}} 颗行星均为 {{percent}}%",
         "on_other": "<place>{{system}}</place> 的 {{count}} 颗行星为 {{percent}}%",
         "onMixed": "<place>{{system}}</place> 的税率各不相同",
-        "assumedNote": "在你设定之前为假设值。",
+        "assumedNote": "假定",
         "load": "最高负载",
         "loadValue": "{{planet}}：电力 {{power}}%，CPU {{cpu}}%",
         "leftOut": "未纳入",
@@ -11727,27 +11714,28 @@
         "planetLabel": "{{planet}} 的海关税，百分比",
         "planets": "用于规划的行星",
         "off": "未纳入计划",
-        "emptyOne": "税率留空则使用 {{system}} 的税率。",
-        "emptyMany": "税率留空则使用所在星系的税率。"
+        "emptyOne": "留空 = {{system}} 的税率",
+        "emptyMany": "留空 = 所在星系的税率"
       },
       "how": {
         "usePlanet": "1. 使用行星：{{types}}",
         "build": "2. 建造这些",
         "run": "3. 保持运转",
-        "youHave": "你有 {{planets}}。",
+        "youHave": "你的：{{planets}}",
         "anyPlanet": "任意一颗{{types}}行星都可以。",
         "extractor_other": "{{count}} 个提取{{item}}的提取器",
         "basic_other": "{{count}} 个生产{{items}}的基础工厂",
         "advanced_other": "{{count}} 个生产{{items}}的高级工厂",
         "highTech_other": "{{count}} 个生产{{items}}的高科技工厂",
-        "heads_other": "每个提取器安装 {{count}} 个钻头。",
         "fits": "适合 {{level}} 级指挥中心",
         "every_other": "每 {{count}} 天",
         "haulTo": "每周 {{m3}} m³ 运往 <place>{{hub}}</place>",
         "earns": "每天 {{isk}} ISK",
         "copyFrom": "或者复制你在 {{colony}} 的布局。",
         "copyFromAlt": "或者复制 {{character}} 在 {{colony}} 的布局。"
-      }
+      },
+      "sell": "出售",
+      "unitsPerDay": "每天 {{units}} 个"
     }
   },
   "piColonies": {
@@ -11755,7 +11743,7 @@
       "title": "工厂补给运输",
       "window": "补给时长",
       "copy": "复制 Multibuy",
-      "fullRate": "按工厂满负荷计算整个时段。不扣除现有库存。殖民地自行开采或生产的物品不计入。",
+      "fullRate": "按工厂满负荷计算，未扣除库存",
       "missing": "以下殖民地没有详细数据。取消勾选即可不含它们进行复制。",
       "unread": "未计入（未加载或无权限）：{{names}}",
       "volumeIncomplete": "{{volume}} + 未知",
@@ -11794,7 +11782,7 @@
       "markExpected": "标记为预期",
       "unmarkExpected": "取消标记",
       "commandCenter": "指挥中心",
-      "linkLoadUnknown": "连接的 CPU 和电力尚未知晓，因为行星数据尚未加载。上面的数字未包含连接，所以偏低。",
+      "linkLoadUnknown": "尚未计入连接，数值偏低",
       "launchpad": "发射台",
       "storedUnits_other": "{{count, number}} 个"
     },
@@ -11808,17 +11796,10 @@
       "health": {}
     },
     "forecast": {
-      "quietUntilStop": "采集器停止前（{{left}}）不会装满，也不会断料。",
-      "quietStopped": "采集器停止前没有装满，也没有断料。",
-      "quiet": "未来 14 天内不会装满，也不会断料。",
       "fullIn": "{{left}} 后装满",
       "fullNow": "已装满过",
       "dryIn": "{{left}} 后断料",
       "dryNow": "已断料过",
-      "fedUntilStop": "采集器停止前原料充足",
-      "fed": "未来 14 天原料充足",
-      "factories_one": "{{count}} 座工厂：{{product}}",
-      "factories_other": "{{count}} 座工厂：{{product}}",
       "storage": "仓库"
     },
     "customsOffice": {
@@ -11840,18 +11821,17 @@
         "unmeasured": "目前看不到待办事项，但部分殖民地尚无详情"
       },
       "minutes": {
-        "all_other": "约 {{count}} 分钟，一次登录即可",
-        "own_other": "你自己的约 {{count}} 分钟，一次登录即可"
+        "all_other": "约 {{count}} 分钟",
+        "own_other": "你自己的约 {{count}} 分钟"
       },
-      "making": "每日产出 <today/> ISK",
-      "makingWith": "每日产出 <today/> ISK，全部完成后为 <all/>",
       "notCounted": {
-        "colonies_other": "有 {{count}} 个殖民地尚无法测算，未计入。",
-        "steps_other": "有 {{count}} 个步骤没有 ISK 估值，未计入。",
-        "alts": "小号的殖民地未计入。"
+        "alts": "小号的殖民地",
+        "line": "未计入：{{items}}",
+        "colonies_other": "{{count}} 个无详情的殖民地",
+        "steps_other": "{{count}} 个没有 ISK 估算的步骤"
       },
       "showAlts": "显示小号的殖民地",
-      "adviceFailed": "无法算出快速改进和 ISK 数值。下方的时间仍然有效。",
+      "adviceFailed": "暂无快速改进和 ISK 数值。时间仍然准确。",
       "group": {
         "now": "立即处理",
         "worth": "快速改进",
@@ -11902,39 +11882,30 @@
       "step": {
         "restart_other": "重启 {{count}} 个提取器：{{product}}",
         "restartBoth": "重启两个{{product}}提取器",
-        "storageFull": "运走货物或增加仓储设施：仓库已满",
-        "storageFills": "在 {{span}} 后仓库装满之前运走货物或增加仓储设施",
-        "removeIdle_other": "拆除 {{count}} 座没有原料的工厂",
-        "optionalIdle_other": "可选：拆除 {{count}} 座闲置工厂以腾出空间",
         "addHeads_other": "在{{product}}上增加 {{count}} 个提取钻头",
-        "secondFrom": "利用{{planets}}的盈余再建一座{{product}}工厂",
-        "factoriesFrom_other": "利用{{planets}}的盈余增加 {{count}} 座{{product}}工厂"
+        "storage": "运走货物或增加仓储设施",
+        "optional": "可选 · 腾出空间",
+        "noInput": "没有原料",
+        "surplus": "使用{{planets}}的盈余"
       },
       "forecast": {
-        "title": "接下来会发生什么",
-        "ranDry": "已断料，缺少{{input}}",
-        "runsDry": "{{span}} 后断料，缺少{{input}}",
-        "tooOld": "你上次在游戏中打开这个殖民地已超过 14 天，因此无法推算接下来的情况。请在游戏中打开它以更新。",
-        "outOfStep": "建筑加载后 EVE 更新了这个殖民地。请刷新以查看接下来的情况。",
-        "unreadable": "无法根据这个殖民地的数据推算接下来的情况。"
+        "tooOld": "无预测：上次在游戏中打开已超过 14 天",
+        "outOfStep": "加载后在 EVE 中有变化。请刷新。",
+        "unreadable": "无预测：数据无法读取",
+        "needs": "需要{{input}}",
+        "fed": "原料充足",
+        "roomUntilStop": "提取器停止前都有空间",
+        "room": "至少 14 天内有空间"
       },
       "facts": {
         "extractors_other": "提取器",
         "factories": "工厂",
-        "heads_other": "{{products}}，{{count}} 个钻头",
-        "headsEach_other": "{{products}}，各 {{count}} 个钻头",
-        "headsTotal_other": "{{products}}，共 {{count}} 个钻头",
-        "several": "{{products}}上 {{count}} 个",
-        "stops_other": "{{what}}，{{when}} 停止",
-        "stopped": "{{what}}，已停止",
-        "someStopped": "{{what}}，{{total}} 个中 {{stopped}} 个已停止",
-        "making": "{{count}} 座制造{{product}}",
-        "load": "等级 {{level}} · CPU {{cpu}}%，电力 {{power}}%",
-        "loadUnknown": "等级 {{level}} · 暂时无法读取 CPU 和电力"
+        "loadUnknown": "CPU 和电力尚未知晓",
+        "level": "{{level}} 级",
+        "extractorStopped": "已停止"
       },
-      "opened": "数据来自你上次在游戏中打开它时，即 {{age}}前。如果之后没有移动过东西，则仍然准确。",
-      "loadedAgo": "其建筑数据上次加载于 {{age}}前，因此缺少之后的变化。",
-      "officeLine_other": "{{count, number}} 单位，{{m3}} m³",
+      "opened": "上次在游戏中打开：{{age}}前",
+      "loadedAgo": "建筑数据加载于 {{age}}前",
       "whatElse": "它还能制造什么？",
       "howMade": "它是怎么制造的？",
       "setRich": "设置这里富含的资源",
@@ -11953,8 +11924,11 @@
         "total": "共 {{units}} 单位，{{volume}}",
         "nothingTicked": "没有可复制的内容。请勾选一个殖民地。"
       },
-      "notLoaded": "{{name}} 的行星尚未加载。切换到该飞行员一次即可加载。",
-      "emptyHint": "建好行星后，本页会告诉你什么停止了、什么装满了，以及下次何时登录。"
+      "notLoaded": "{{name}}：行星未加载。请切换到该飞行员一次。",
+      "emptyHint": "建好行星后，本页会告诉你什么停止了、什么装满了，以及下次何时登录。",
+      "toDo": "待办",
+      "storageAndLoad": "仓库与负载",
+      "allDone": "全部完成后 ISK/天"
     }
   },
   "piShared": {
@@ -11963,13 +11937,22 @@
     "roomForItem": "{{count}}x {{pin}}",
     "chain": {
       "typeCount": "{{count}}× {{type}}",
-      "assumesPlanets_other": "假设有 {{count}} 颗行星（{{types}}），工厂设在其中的{{host}}行星上。",
-      "assumesCc": "每颗都有 {{level}} 级指挥中心。",
-      "assumesCcGuess": "每颗都有 {{level}} 级指挥中心（假设值：你的技能尚未加载）。",
-      "assumesRateMeasured": "{{heads}} 个钻头的提取器每个每小时约提取 {{rate}} 个单位，依据你自己的提取器。",
-      "assumesRateAssumed": "{{heads}} 个钻头的提取器每个每小时约提取 {{rate}} 个单位，为你设置中的默认速率。",
-      "assumesSale": "在你的出售市场扣除海关税和销售税后出售；不购买任何东西。",
-      "assumesHaul_other": "每周运输约 {{m3}} m³：按你每 {{count}} 天运输一次，每趟 {{perHaul}} m³。行星之间的跳数不计算在内。"
+      "fact": {
+        "planets": "行星",
+        "host": "工厂位于",
+        "cc": "指挥中心",
+        "extractors": "提取器",
+        "haul": "运输",
+        "sale": "出售",
+        "notCounted": "未计入"
+      },
+      "level": "{{level}} 级",
+      "levelAssumed": "{{level}} 级（假定）",
+      "rateMeasured": "每小时 {{rate}} 个，按你的提取器测算",
+      "rateAssumed": "每小时 {{rate}} 个，默认速率",
+      "haulValue": "每周 {{m3}} m³，每趟 {{perHaul}} m³",
+      "saleValue": "你的出售市场，已扣除海关税和销售税",
+      "jumps": "行星之间的跳数"
     },
     "pinKind": {
       "extractorControlUnit": "提取控制单元",
@@ -11984,12 +11967,15 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税。",
-      "rateAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税（假定）。",
-      "mixed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除海关税。",
-      "mixedAssumed": "ISK 数值按<hub>{{hub}}</hub>价格估算，已扣除海关税（部分税率为假定）。",
-      "nearest_other": "{{hub}}离你的殖民地最近，{{count}} 跳。"
-    }
+      "rate": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税",
+      "rateAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税（假定）",
+      "mixed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税",
+      "mixedAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税（部分税率为假定）",
+      "nearest_other": "离你的殖民地最近：{{hub}}，{{count}} 跳"
+    },
+    "heads_other": "{{count}} 个钻头",
+    "iskPerDayNow": "目前 ISK/天",
+    "headsEach_other": "每个 {{count}} 个钻头"
   },
   "employmentHistory": {
     "csvDurationDays": "时长（天）",

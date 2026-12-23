@@ -65,13 +65,85 @@ export interface Fact {
 
 export function Facts({ facts }: { facts: readonly Fact[] }) {
   return (
-    <dl className="grid gap-x-4 gap-y-1 text-xs sm:grid-cols-[8rem_1fr]">
+    <dl className="grid grid-cols-[fit-content(9rem)_1fr] gap-x-4 gap-y-1.5 text-xs">
       {facts.map((fact) => (
         <div key={fact.key} className="contents">
           <dt className="text-text-dim">{fact.label}</dt>
-          <dd className="max-sm:mb-1">{fact.value}</dd>
+          <dd className="min-w-0">{fact.value}</dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+export interface Figure {
+  key: string;
+  label: string;
+  value: ReactNode;
+  good?: boolean;
+}
+
+export function Figures({ figures }: { figures: readonly Figure[] }) {
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-1">
+      {figures.map((figure) => (
+        <div key={figure.key} className="flex flex-col-reverse">
+          <dt className="text-xs text-text-dim">{figure.label}</dt>
+          <dd
+            className={cx(
+              'text-lg leading-tight font-semibold tabular-nums',
+              figure.good && 'text-success'
+            )}
+          >
+            {figure.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+export function DetailColumns({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-x-8 gap-y-4 pt-2">
+      {children}
+    </div>
+  );
+}
+
+export function DetailColumn({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+  return (
+    <section className="min-w-0">
+      <h4 className="mb-1.5 border-b border-line pb-1.5 text-sm font-semibold">{heading}</h4>
+      {children}
+    </section>
+  );
+}
+
+export function DetailItem({
+  icon,
+  text,
+  detail,
+  figure,
+}: {
+  icon?: ReactNode;
+  text: ReactNode;
+  detail?: ReactNode;
+  figure?: ReactNode;
+}) {
+  return (
+    <li className="flex items-start gap-2 py-1">
+      {icon && (
+        <span className="flex size-5 shrink-0 items-center justify-center text-text-dim">
+          {icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 text-sm leading-5">
+        {text} {detail && <span className="block text-xs text-text-dim">{detail}</span>}
+      </span>
+      {figure && (
+        <span className="shrink-0 text-right text-xs leading-5 tabular-nums">{figure}</span>
+      )}
+    </li>
   );
 }

@@ -200,9 +200,9 @@ export function MakeProduct({
     <>
       <Headline>
         <HeadlineTitle>{t('piPlan.page.goal.title')}</HeadlineTitle>
-        <p className="text-xs text-text-dim">
-          {t(goals.length === 0 ? 'piPlan.page.goal.subEmpty' : 'piPlan.page.goal.sub')}
-        </p>
+        {goals.length === 0 && (
+          <p className="text-xs text-text-dim">{t('piPlan.page.goal.subEmpty')}</p>
+        )}
       </Headline>
       <Panel padded={false}>
         {goals.map((goal) => (

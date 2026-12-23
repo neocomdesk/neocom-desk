@@ -218,7 +218,7 @@ describe('Improve my planets', () => {
     renderPlan('/plan#plan-tanoo-i');
     const kept = await screen.findByRole('button', { name: /^Leave as they are/ });
     expect(kept).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/Can't be measured yet: its buildings/)).toBeInTheDocument();
+    expect(screen.getByText('Buildings not loaded')).toBeInTheDocument();
   });
 
   it('links to Colonies for the Quick wins', async () => {
@@ -284,7 +284,7 @@ describe('Make a product', () => {
   it('offers one more factory, says what to send, and shares the tick', async () => {
     renderPlan('/plan', coolant());
     const fix = await screen.findByRole('checkbox', {
-      name: /Add a second Coolant factory on Tanoo I .*Send 1,920 Electrolytes a day from Tanoo V, up from 960/,
+      name: /Add a second Coolant factory on Tanoo I .*Electrolytes from Tanoo V: 960 → 1,920 a day/,
     });
     expect(screen.getByText('120 of 240 a day')).toBeInTheDocument();
     await userEvent.click(fix);
@@ -301,7 +301,7 @@ describe('Make a product', () => {
 
   it('says covered, and asks for an amount when there is none', async () => {
     renderPlan('/plan', coolant(100));
-    expect(await screen.findByText('What you have on Tanoo I covers it.')).toBeInTheDocument();
+    expect(await screen.findByText('Covered by Tanoo I')).toBeInTheDocument();
     const box = screen.getByRole('textbox', { name: 'Coolant per day' });
     await userEvent.clear(box);
     await userEvent.type(box, '0');
@@ -313,9 +313,7 @@ describe('Make a product', () => {
     renderPlan('/plan', coolant());
     await userEvent.click(await screen.findByRole('button', { name: /^Hauling for Coolant/ }));
     await userEvent.click(button(/^Everything Coolant needs/));
-    expect(
-      screen.getAllByText('What your planets make when they all run: 120 a day.')
-    ).toHaveLength(2);
+    expect(screen.getAllByText('All planets running: 120 a day')).toHaveLength(2);
     const table = screen.getByRole('table', { name: 'Everything Coolant needs' });
     expect(within(table).getByText('Tanoo V')).toBeInTheDocument();
     expect(within(table).getAllByRole('row').length).toBe(6);
@@ -388,7 +386,7 @@ describe('planets and customs', () => {
       name: /^Planets and customs.*assumed/,
     });
     await userEvent.click(section);
-    expect(screen.getByText('Assumed until you set it.')).toBeInTheDocument();
+    expect(screen.getByText('Assumed')).toBeInTheDocument();
   });
 });
 
@@ -396,7 +394,7 @@ describe('without prices', () => {
   it('says so where it ranks, and Make a product still works with no ISK', async () => {
     pricesDown();
     renderPlan('/plan?q=make-more', coolant());
-    expect(await screen.findByText(/^This ranks by ISK, so it needs prices/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Ranks by ISK, so it needs prices/)).toBeInTheDocument();
     expect(screen.getAllByText('Prices unavailable right now')[0]).toBeInTheDocument();
     await userEvent.click(screen.getByText('Make a product'));
     expect(await screen.findByText('120 of 240 a day')).toBeInTheDocument();

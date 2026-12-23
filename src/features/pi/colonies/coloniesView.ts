@@ -114,7 +114,7 @@ export type ForecastLine =
       count: number;
       atMs: number | null;
       missingTypeId: number | null;
-      untilStop: boolean;
+      stopMs: number | null;
       tone: Tone;
     };
 
@@ -123,15 +123,17 @@ export type ForecastView =
   | { kind: 'quiet'; reason: 'until-stop' | 'stopped' | 'no-extractors'; stopMs: number | null }
   | { kind: 'none'; reason: 'no-detail' | 'too-old' | 'out-of-step' | 'unreadable' };
 
+export interface ExtractorFacts {
+  pinId: number;
+  resourceTypeId: number | null;
+  heads: number;
+  stopMs: number | null;
+  stopped: boolean;
+  soon: boolean;
+}
+
 export interface ColonyFacts {
-  extractors: {
-    count: number;
-    resourceTypeIds: number[];
-    headsEach: number | null;
-    heads: number;
-    stopMs: number | null;
-    stopped: number;
-  } | null;
+  extractors: ExtractorFacts[];
   factories: { typeId: number; count: number }[];
   commandCenter: LoadFacts;
 }
@@ -573,7 +575,7 @@ function forecastView(entry: ColonyEntry, pi: PiData | null, nowMs: number): For
         count: group.count,
         atMs: group.dryAtMs,
         missingTypeId: group.missingTypeId,
-        untilStop: hasExtractors,
+        stopMs: hasExtractors ? horizonMs : null,
         tone:
           group.dryAtMs === null || (pi !== null && !fed.has(group.schematicId))
             ? 'dim'
@@ -585,25 +587,27 @@ function forecastView(entry: ColonyEntry, pi: PiData | null, nowMs: number): For
   };
 }
 
-function factsOf(entry: ColonyEntry, pi: PiData | null, nowMs: number): ColonyFacts {
+function factsOf(
+  entry: ColonyEntry,
+  pi: PiData | null,
+  nowMs: number,
+  windowMs: number
+): ColonyFacts {
   const pins = entry.detail?.pins ?? [];
-  const extractors = pins.filter((pin) => pinRole(pin) === 'extractor');
-  const heads = extractors.map((pin) => pin.extractor_details?.heads.length ?? 0);
-  const expiries = extractors.flatMap((pin) => extractorExpiryMs(pin) ?? []);
   return {
-    extractors:
-      extractors.length === 0
-        ? null
-        : {
-            count: extractors.length,
-            resourceTypeIds: [
-              ...new Set(extractors.flatMap((pin) => pin.extractor_details?.product_type_id ?? [])),
-            ],
-            headsEach: new Set(heads).size === 1 ? heads[0] : null,
-            heads: heads.reduce((sum, count) => sum + count, 0),
-            stopMs: expiries.length > 0 ? Math.min(...expiries) : null,
-            stopped: expiries.filter((expiryMs) => expiryMs <= nowMs).length,
-          },
+    extractors: pins
+      .filter((pin) => pinRole(pin) === 'extractor')
+      .map((pin) => {
+        const stopMs = extractorExpiryMs(pin);
+        return {
+          pinId: pin.pin_id,
+          resourceTypeId: pin.extractor_details?.product_type_id ?? null,
+          heads: pin.extractor_details?.heads.length ?? 0,
+          stopMs,
+          stopped: stopMs !== null && stopMs <= nowMs,
+          soon: stopMs !== null && stopMs - nowMs <= windowMs,
+        };
+      }),
     factories: pi ? runningProducts(pins, pi) : [],
     commandCenter: entry.row.load,
   };
@@ -698,7 +702,7 @@ export function buildColoniesView(input: ColoniesViewInput): ColoniesView {
       minutes: group === 'running' ? 0 : result.minutes,
       steps,
       forecast: forecastView(entry, pi, nowMs),
-      facts: factsOf(entry, pi, nowMs),
+      facts: factsOf(entry, pi, nowMs, input.windowMs),
       openedAtMs: parseInstant(entry.planet.last_update),
       fetchedAtMs: entry.fetchedAtMs,
       idleFactories: row.idleFactories,

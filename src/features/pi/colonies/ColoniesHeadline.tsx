@@ -1,6 +1,6 @@
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { FilterChip, IskAmount } from '@/components/ui';
-import { Headline, HeadlineTitle } from '../page/parts';
+import { Figures, Headline, HeadlineTitle } from '../page/parts';
 import type { ColoniesView } from './coloniesView';
 import { headlineText } from './colonyPageText';
 
@@ -15,26 +15,33 @@ function Making({ view }: { view: ColoniesView }) {
     excludes.unpricedSteps > 0 &&
       t('piColonies.page.notCounted.steps', { count: excludes.unpricedSteps }),
     excludes.altColonies > 0 && t('piColonies.page.notCounted.alts'),
-  ].filter((line) => line !== false);
+  ].filter((item) => item !== false);
   return (
-    <div className="lg:text-right">
-      <p className="text-sm text-text-dim">
-        <Trans
-          t={t}
-          i18nKey={more ? 'piColonies.page.makingWith' : 'piColonies.page.making'}
-          components={{
-            today: <IskAmount value={todayPerDay} decimals={0} className="font-bold text-text" />,
-            all: (
-              <IskAmount
-                value={withListedPerDay ?? todayPerDay}
-                decimals={0}
-                className="font-bold text-success"
-              />
-            ),
-          }}
-        />
-      </p>
-      {leftOut.length > 0 && <p className="text-xs text-text-dim">{leftOut.join(' ')}</p>}
+    <div>
+      <Figures
+        figures={[
+          {
+            key: 'now',
+            label: t('piShared.iskPerDayNow'),
+            value: <IskAmount value={todayPerDay} decimals={0} />,
+          },
+          ...(more
+            ? [
+                {
+                  key: 'done',
+                  label: t('piColonies.page.allDone'),
+                  value: <IskAmount value={withListedPerDay} decimals={0} />,
+                  good: true,
+                },
+              ]
+            : []),
+        ]}
+      />
+      {leftOut.length > 0 && (
+        <p className="text-xs text-text-dim">
+          {t('piColonies.page.notCounted.line', { items: leftOut.join(', ') })}
+        </p>
+      )}
     </div>
   );
 }
@@ -59,7 +66,7 @@ export function ColoniesHeadline({
   return (
     <Headline
       aside={
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Making view={view} />
           {altCount !== null && (
             <FilterChip

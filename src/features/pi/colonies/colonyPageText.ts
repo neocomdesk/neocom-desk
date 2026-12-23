@@ -6,9 +6,9 @@ import { formatList } from '@/lib/listFormat';
 import type { Translate } from '@/lib/translate';
 import type {
   ColoniesView,
-  ColonyFacts,
   ColonyRowModel,
   ColonyStep,
+  ExtractorFacts,
   ForecastLine,
   ForecastView,
   StepPart,
@@ -159,41 +159,47 @@ export function stepText(
   nowMs: number,
   names: ColonyNames,
   t: Translate
-): string {
+): { text: string; detail: string | null } {
   const { part } = step;
+  const plain = todoClause(part, 'todo', names, t);
   switch (part.kind) {
     case 'restart':
-      return restartText(part, names, t);
+      return { text: restartText(part, names, t), detail: null };
     case 'storage':
-      return part.full
-        ? t('piColonies.page.step.storageFull')
-        : t('piColonies.page.step.storageFills', { span: span(nowMs, part.atMs) });
-    case 'remove-idle':
-      return t(
-        step.optional ? 'piColonies.page.step.optionalIdle' : 'piColonies.page.step.removeIdle',
-        {
-          count: part.count,
-        }
-      );
-    case 'add-heads':
-      return part.resourceTypeId === null
-        ? todoClause(part, 'todo', names, t)
-        : t('piColonies.page.step.addHeads', {
-            count: part.heads,
-            product: names.type(part.resourceTypeId),
-          });
-    case 'add-extractors':
-      return todoClause(part, 'todo', names, t);
-    case 'add-factories': {
-      if (part.fromPlanetIds.length === 0) return todoClause(part, 'todo', names, t);
-      const values = {
-        product: names.type(part.productTypeId),
-        planets: formatList(part.fromPlanetIds.map(names.planet)),
+      return {
+        text: t('piColonies.page.step.storage'),
+        detail: part.full
+          ? t('piColonies.page.when.storageFull')
+          : t('piColonies.page.when.storageFills', { span: span(nowMs, part.atMs) }),
       };
-      return part.existing === 1 && part.count === 1
-        ? t('piColonies.page.step.secondFrom', values)
-        : t('piColonies.page.step.factoriesFrom', { ...values, count: part.count });
-    }
+    case 'remove-idle':
+      return {
+        text: plain,
+        detail: t(step.optional ? 'piColonies.page.step.optional' : 'piColonies.page.step.noInput'),
+      };
+    case 'add-heads':
+      return {
+        text:
+          part.resourceTypeId === null
+            ? plain
+            : t('piColonies.page.step.addHeads', {
+                count: part.heads,
+                product: names.type(part.resourceTypeId),
+              }),
+        detail: null,
+      };
+    case 'add-extractors':
+      return { text: plain, detail: null };
+    case 'add-factories':
+      return {
+        text: plain,
+        detail:
+          part.fromPlanetIds.length === 0
+            ? null
+            : t('piColonies.page.step.surplus', {
+                planets: formatList(part.fromPlanetIds.map(names.planet)),
+              }),
+      };
   }
 }
 
@@ -203,68 +209,113 @@ const STORE_KEY = {
   'command-center': 'piColonies.expanded.commandCenter',
 } as const;
 
-export function forecastLineText(
-  line: ForecastLine,
+export interface StatusText {
+  text: string;
+  detail: string | null;
+  tone: Tone;
+}
+
+const whenPart = (atMs: number, nowMs: number): string =>
+  eveWhen(atMs, nowMs).replaceAll(' ', '\u00a0');
+
+const joined = (...parts: (string | null)[]): string | null =>
+  parts.filter((part) => part !== null).join(' · ') || null;
+
+export function fillText(
+  line: Extract<ForecastLine, { kind: 'fill' }>,
   nowMs: number,
-  names: ColonyNames,
   t: Translate
-): TimedText & { name: string } {
-  const { atMs } = line;
-  const at = atMs === null ? null : eveWhen(atMs, nowMs);
-  const left = atMs === null ? '' : span(nowMs, atMs);
-  if (line.kind === 'fill') {
-    return {
-      name: t(STORE_KEY[line.store]),
-      text:
-        line.atMs <= nowMs
-          ? t('piColonies.forecast.fullNow')
-          : t('piColonies.forecast.fullIn', { left }),
-      at,
-    };
-  }
-  const name = t('piColonies.forecast.factories', {
-    count: line.count,
-    product: names.type(line.typeId),
-  });
-  if (atMs === null) {
-    return {
-      name,
-      text: t(line.untilStop ? 'piColonies.forecast.fedUntilStop' : 'piColonies.forecast.fed'),
-      at,
-    };
-  }
-  const dry = atMs <= nowMs;
-  if (line.missingTypeId === null) {
-    return {
-      name,
-      text: dry ? t('piColonies.forecast.dryNow') : t('piColonies.forecast.dryIn', { left }),
-      at,
-    };
-  }
+): StatusText & { name: string } {
   return {
-    name,
-    text: t(dry ? 'piColonies.page.forecast.ranDry' : 'piColonies.page.forecast.runsDry', {
-      input: names.type(line.missingTypeId),
-      span: left,
-    }),
-    at,
+    name: t(STORE_KEY[line.store]),
+    text:
+      line.atMs <= nowMs
+        ? t('piColonies.forecast.fullNow')
+        : t('piColonies.forecast.fullIn', { left: span(nowMs, line.atMs) }),
+    detail: whenPart(line.atMs, nowMs),
+    tone: line.tone,
   };
 }
 
-export function forecastNote(
-  forecast: Exclude<ForecastView, { kind: 'lines' }>,
+function factoryStatus(
+  line: Extract<ForecastLine, { kind: 'factories' }>,
   nowMs: number,
+  names: ColonyNames,
   t: Translate
-): string {
+): StatusText | null {
+  const { atMs, missingTypeId, tone, stopMs } = line;
+  if (atMs === null) {
+    return stopMs !== null && stopMs <= nowMs
+      ? null
+      : { text: t('piColonies.page.forecast.fed'), detail: null, tone };
+  }
+  return {
+    text:
+      atMs <= nowMs
+        ? t('piColonies.forecast.dryNow')
+        : t('piColonies.forecast.dryIn', { left: span(nowMs, atMs) }),
+    detail: joined(
+      missingTypeId === null
+        ? null
+        : t('piColonies.page.forecast.needs', { input: names.type(missingTypeId) }),
+      whenPart(atMs, nowMs)
+    ),
+    tone,
+  };
+}
+
+export interface FactoryItem {
+  key: number;
+  typeId: number;
+  name: string;
+  status: StatusText | null;
+}
+
+export function factoryItems(
+  { forecast, facts }: Pick<ColonyRowModel, 'forecast' | 'facts'>,
+  nowMs: number,
+  names: ColonyNames,
+  t: Translate
+): FactoryItem[] {
+  const name = (typeId: number, count: number) =>
+    count === 1
+      ? names.type(typeId)
+      : t('piShared.chain.typeCount', { count, type: names.type(typeId) });
+  if (forecast.kind === 'lines') {
+    return forecast.lines.flatMap((line) =>
+      line.kind === 'factories'
+        ? [
+            {
+              key: line.schematicId,
+              typeId: line.typeId,
+              name: name(line.typeId, line.count),
+              status: factoryStatus(line, nowMs, names, t),
+            },
+          ]
+        : []
+    );
+  }
+  const fed = forecast.kind === 'quiet' && forecast.reason !== 'stopped';
+  return facts.factories.map(({ typeId, count }) => ({
+    key: typeId,
+    typeId,
+    name: name(typeId, count),
+    status: fed ? { text: t('piColonies.page.forecast.fed'), detail: null, tone: 'dim' } : null,
+  }));
+}
+
+export function storageRoom(forecast: ForecastView, t: Translate): string | null {
+  if (forecast.kind !== 'quiet' || forecast.reason === 'stopped') return null;
+  return t(
+    forecast.reason === 'until-stop'
+      ? 'piColonies.page.forecast.roomUntilStop'
+      : 'piColonies.page.forecast.room'
+  );
+}
+
+export function forecastProblem(forecast: ForecastView, t: Translate): string | null {
+  if (forecast.kind !== 'none') return null;
   switch (forecast.reason) {
-    case 'until-stop':
-      return t('piColonies.forecast.quietUntilStop', {
-        left: span(nowMs, forecast.stopMs ?? nowMs),
-      });
-    case 'stopped':
-      return t('piColonies.forecast.quietStopped');
-    case 'no-extractors':
-      return t('piColonies.forecast.quiet');
     case 'no-detail':
       return t('pi.noPinsHint');
     case 'too-old':
@@ -276,55 +327,24 @@ export function forecastNote(
   }
 }
 
-export function extractorFact(
-  facts: NonNullable<ColonyFacts['extractors']>,
+export function extractorStatus(
+  { heads, stopMs, stopped, soon }: ExtractorFacts,
   nowMs: number,
-  names: ColonyNames,
   t: Translate
-): string {
-  const { count, resourceTypeIds, headsEach, heads, stopMs, stopped } = facts;
-  const listed =
-    resourceTypeIds.length > 0
-      ? formatList(resourceTypeIds.map(names.type))
-      : t('pi.unknownProduct');
-  const products =
-    count > 1 && resourceTypeIds.length !== count
-      ? t('piColonies.page.facts.several', { count, products: listed })
-      : listed;
-  const what =
-    count === 1
-      ? t('piColonies.page.facts.heads', { products, count: heads })
-      : headsEach !== null
-        ? t('piColonies.page.facts.headsEach', { products, count: headsEach })
-        : t('piColonies.page.facts.headsTotal', { products, count: heads });
-  if (stopped === count) return t('piColonies.page.facts.stopped', { what });
-  if (stopped > 0) return t('piColonies.page.facts.someStopped', { what, stopped, total: count });
-  return stopMs === null
-    ? what
-    : t('piColonies.page.facts.stops', { what, count, when: eveWhen(stopMs, nowMs) });
-}
-
-export function factoriesFact(
-  factories: ColonyFacts['factories'],
-  names: ColonyNames,
-  t: Translate
-): string {
-  return factories
-    .map(({ typeId, count }) =>
-      t('piColonies.page.facts.making', { count, product: names.type(typeId) })
-    )
-    .reduceRight((rest, first) => t('piColonies.page.todo.join', { first, rest }));
-}
-
-export function commandCenterFact(load: ColonyFacts['commandCenter'], t: Translate): string {
-  if (load.cpu === null || load.power === null) {
-    return t('piColonies.page.facts.loadUnknown', { level: load.ccLevel });
-  }
-  return t('piColonies.page.facts.load', {
-    level: load.ccLevel,
-    cpu: Math.round(load.cpu * 100),
-    power: Math.round(load.power * 100),
-  });
+): StatusText {
+  return {
+    text:
+      stopMs === null
+        ? ''
+        : stopped
+          ? t('piColonies.page.facts.extractorStopped')
+          : t('piColonies.page.when.stops', { span: span(nowMs, stopMs) }),
+    detail: joined(
+      t('piShared.heads', { count: heads }),
+      stopMs === null ? null : whenPart(stopMs, nowMs)
+    ),
+    tone: stopped ? 'danger' : soon ? 'warning' : 'dim',
+  };
 }
 
 export function ageLines(row: ColonyRowModel, nowMs: number, t: Translate): string[] {

@@ -5,12 +5,14 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { isPriceSpike } from '@/engine/market/priceVsMedian';
 import type { Goal, PlanetType } from '@/engine/pi/goalTypes';
 import { withArticle } from '../article';
+import { Facts } from '../page/parts';
 import { planetTypeName } from '../piText';
 import type { GoalFix, GoalRowView } from './makeProductView';
 import type { PlanPage } from './planPage';
 import {
   amountText,
-  fixDetail,
+  blockerFacts,
+  fixSends,
   fixText,
   gainText,
   goalLines,
@@ -38,7 +40,11 @@ function Fix({
       <Checkbox checked={fix.planned} onChange={() => onToggle(fix.id)} />
       <span className="min-w-0 flex-1">
         {fixText(t, fix, names)}{' '}
-        <span className="block text-xs text-text-dim">{fixDetail(t, fix, names)}</span>{' '}
+        {fixSends(t, fix, names).map((line) => (
+          <span key={line} className="block text-xs text-text-dim">
+            {line}{' '}
+          </span>
+        ))}
         {fix.leavesShort.map((short) => (
           <span key={short.typeId} className="block text-xs text-warning">
             {leavesShortText(t, short, names)}{' '}
@@ -85,50 +91,71 @@ function GoalAnswer({
   const { names, hub, show, priced } = page;
   const addType = newPlanetType(row);
   const restart = restartLine(t, row, names);
+  const blockers = blockerFacts(t, row, names);
   return (
-    <div className="max-w-xl min-w-0 space-y-2 text-sm">
-      <p className="flex items-center gap-2 lg:min-h-7" aria-live="polite">
-        {row.covered ? (
-          <Icon.Done className="size-4 shrink-0 text-success" aria-hidden="true" />
-        ) : (
-          <Icon.Warn className="size-4 shrink-0 text-warning" aria-hidden="true" />
-        )}
-        <span className="tabular-nums">{amountText(t, row)}</span>
-        <ProgressBar
-          label={names.type(row.typeId)}
-          decorative
-          value={row.madePerDay}
-          max={row.goalPerDay || 1}
-          tone={row.covered ? 'success' : 'warning'}
-          className="max-w-60 flex-1"
-        />
-      </p>
-      {restart && <p>{restart}</p>}
-      {row.fixes.map((fix) => (
-        <Fix key={fix.id} fix={fix} page={page} onToggle={onToggleFix} />
-      ))}
-      {goalLines(t, row, names, hub.systemName).map((line) => (
-        <p key={line} className={NEEDS_MORE.has(row.status) ? undefined : 'text-text-dim'}>
-          {line}
+    <>
+      <div className="min-w-0 space-y-1 text-sm">
+        <p className="flex items-center gap-2 lg:min-h-7" aria-live="polite">
+          {row.covered ? (
+            <Icon.Done className="size-4 shrink-0 text-success" aria-hidden="true" />
+          ) : (
+            <Icon.Warn className="size-4 shrink-0 text-warning" aria-hidden="true" />
+          )}
+          <span className="tabular-nums">{amountText(t, row)}</span>
+          <ProgressBar
+            label={names.type(row.typeId)}
+            decorative
+            value={row.madePerDay}
+            max={row.goalPerDay || 1}
+            tone={row.covered ? 'success' : 'warning'}
+            className="flex-1"
+          />
         </p>
-      ))}
-      {priced && row.thin && (
-        <p className="text-xs text-warning">{thinSalesText(t, row.thin, hub.regionName)}</p>
-      )}
-      {priced && row.vsMedianPct !== null && isPriceSpike(row.vsMedianPct) && (
-        <p className="text-xs text-warning">{priceSpikeText(t, row.vsMedianPct)}</p>
-      )}
-      {NEEDS_MORE.has(row.status) &&
-        (addType ? (
-          <Button size="sm" onClick={() => show({ kind: 'planet', type: addType })}>
-            {t('piPlan.page.goal.whatIf', { aType: withArticle(planetTypeName(t, addType)) })}
-          </Button>
-        ) : (
-          <Button size="sm" onClick={() => show({ kind: 'chain', typeId: row.typeId })}>
-            {t('piPlan.page.goal.whatItTakes')}
-          </Button>
+        {restart && <p className="text-xs text-text-dim">{restart}</p>}
+        {goalLines(t, row, names, hub.systemName).map((line) => (
+          <p
+            key={line}
+            className={NEEDS_MORE.has(row.status) ? undefined : 'text-xs text-text-dim'}
+          >
+            {line}
+          </p>
         ))}
-    </div>
+        {priced && row.thin && (
+          <p className="text-xs text-warning">{thinSalesText(t, row.thin, hub.regionName)}</p>
+        )}
+        {priced && row.vsMedianPct !== null && isPriceSpike(row.vsMedianPct) && (
+          <p className="text-xs text-warning">{priceSpikeText(t, row.vsMedianPct)}</p>
+        )}
+      </div>
+      <div className="min-w-0 space-y-2 text-sm lg:pt-1">
+        {row.fixes.map((fix) => (
+          <Fix key={fix.id} fix={fix} page={page} onToggle={onToggleFix} />
+        ))}
+        {blockers.length > 0 && (
+          <Facts
+            facts={blockers.map(({ key, label, lines }) => ({
+              key,
+              label,
+              value: lines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              )),
+            }))}
+          />
+        )}
+        {NEEDS_MORE.has(row.status) &&
+          (addType ? (
+            <Button size="sm" onClick={() => show({ kind: 'planet', type: addType })}>
+              {t('piPlan.page.goal.whatIf', { aType: withArticle(planetTypeName(t, addType)) })}
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => show({ kind: 'chain', typeId: row.typeId })}>
+              {t('piPlan.page.goal.whatItTakes')}
+            </Button>
+          ))}
+      </div>
+    </>
   );
 }
 
@@ -159,7 +186,7 @@ export function GoalRow({
         </MenuItem>
       }
     >
-      <div className="grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 first:border-t-0 lg:grid-cols-[17rem_1fr]">
+      <div className="grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 first:border-t-0 lg:grid-cols-[17rem_1fr_1.4fr]">
         <div className="flex items-center gap-2 self-start text-sm">
           <Art typeId={goal.typeId} />
           <span className="min-w-0 flex-1 font-semibold">{name}</span>

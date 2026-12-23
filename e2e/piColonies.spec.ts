@@ -60,7 +60,7 @@ for (const [label, viewport] of VIEWPORTS) {
       await expect(stopped).toContainText('Stopped 3 h ago');
       await stopped.click();
       await expect(stopped).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.getByText('What happens next')).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Storage and load' })).toBeVisible();
       await expect(
         page.getByRole('checkbox', { name: /Restart the Aqueous Liquids extractor/ })
       ).toBeVisible();

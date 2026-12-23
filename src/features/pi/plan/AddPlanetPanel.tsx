@@ -8,12 +8,13 @@ import { securityBand, securityStatusColor, shownSecurity } from '@/engine/secur
 import { PlaceLink } from '@/features/entities';
 import { fixed1 } from '@/lib/fixedFormat';
 import { defaultHighsecOnly, needsSkyhookNote } from '../findBestView';
+import { Facts } from '../page/parts';
 import { piProductHref } from '../piPlanLink';
 import type { PlanAdvice } from '../planAdviceModel';
 import { FINDER_MAX_JUMPS, useFinderOrigin, usePlanetFinder } from '../usePlanetFinder';
 import { addPlanetView } from './bestToBuildView';
 import type { PlanPage } from './planPage';
-import { perDayText, slotsText } from './planPageText';
+import { givesUpText, perDayText } from './planPageText';
 import { Art, Part } from './planParts';
 import { productRowClassName } from './planStyles';
 
@@ -131,7 +132,29 @@ export function AddPlanetPanel({
   }, [advice, view, type, priced]);
   return (
     <div className="space-y-4">
-      {view && <p className="text-sm">{slotsText(t, view, names, priced)}</p>}
+      {view && (
+        <Facts
+          facts={[
+            {
+              key: 'slots',
+              label: t('piPlan.page.add.slots'),
+              value: t('piPlan.page.add.slotsUsed', {
+                used: view.slots.used,
+                count: view.slots.allowed,
+              }),
+            },
+            ...(view.slots.free === 0 && view.givesUp && priced
+              ? [
+                  {
+                    key: 'give-up',
+                    label: t('piPlan.page.add.giveUpFirst'),
+                    value: givesUpText(t, view.givesUp, names),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
       {origin.status === 'unknown' && (
         <p className="text-xs text-text-dim">{t('piPlan.find.noOrigin')}</p>
       )}

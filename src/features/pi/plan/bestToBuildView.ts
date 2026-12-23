@@ -11,7 +11,7 @@ import { thinSales, type ThinSales } from '@/engine/pi/salesCap';
 import type { CharacterPlanet } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
 import { chainHostTypes, chainProductIds, type ChainEstimateView } from '../chainEstimateModel';
-import { buildHowTo, setupParts, type HowTo } from '../findBestHowTo';
+import { buildHowTo, type HowTo } from '../findBestHowTo';
 import type { PlanAdvice } from '../planAdviceModel';
 import { canMakeWith, hostsOf, planetTypesOf, rawInputsOf } from '../productPlanets';
 import type { ChainEstimateOf } from '../useChainEstimates';
@@ -38,7 +38,6 @@ export interface BuildRow {
   iskPerDay: number;
   unitsPerDay: number | null;
   m3PerWeek: number | null;
-  parts: ReturnType<typeof setupParts> | null;
   fit: RecipeFit | null;
   howTo: HowTo | null;
   spikePct: number | null;
@@ -141,7 +140,6 @@ function buildRow(recipe: RecipeRank, input: BestToBuildInput): BuildRow {
     iskPerDay: recipe.iskPerDay,
     unitsPerDay: layout?.unitsPerDay ?? null,
     m3PerWeek: howTo?.m3PerWeek ?? null,
-    parts: layout ? setupParts(layout.pins) : null,
     fit: layout?.fit ?? null,
     howTo,
     spikePct: isPriceSpike(pct) ? pct : null,

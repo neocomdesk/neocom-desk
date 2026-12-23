@@ -9,6 +9,7 @@ import { typeNameOr } from '@/lib/typeNameOr';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { PiData } from '@/sde/types';
 import { useCustomsOfficeLinkMap } from '../customsOfficeLinks';
+import { DetailColumn, DetailItem } from '../page/parts';
 
 async function loadOfficeStock(characterId: number, officeIds: readonly number[]) {
   const { cached } = await loadCharacterAssets(characterId);
@@ -41,32 +42,32 @@ export function CustomsOfficeStock({
   const failed = status === 'failed' || data === null;
   if (!failed && !data?.truncated && !data?.stock.length) return null;
   return (
-    <div className="space-y-1">
-      <h4 className="text-xs font-semibold">{t('piColonies.customsOffice.title')}</h4>
+    <DetailColumn heading={t('piColonies.customsOffice.title')}>
       {data ? (
         <>
           {data.truncated && <IncompleteNotice hint={t('piColonies.customsOffice.partial')} />}
-          {data.stock.map(({ typeId, units }) => {
-            const volume = pi?.schematics[String(typeId)]?.volume ?? data.volumes.get(typeId);
-            return (
-              <p key={typeId} className="flex items-center gap-2 text-xs">
-                <TypeIcon typeId={typeId} size={32} width={20} height={20} />
-                {typeNameOr(t, data.typeNames.get(typeId), typeId)}
-                <span className="text-text-dim tabular-nums">
-                  {volume === undefined
-                    ? t('piColonies.expanded.storedUnits', { count: units })
-                    : t('piColonies.page.officeLine', {
-                        count: units,
-                        m3: formatCount(units * volume),
-                      })}
-                </span>
-              </p>
-            );
-          })}
+          <ul>
+            {data.stock.map(({ typeId, units }) => {
+              const volume = pi?.schematics[String(typeId)]?.volume ?? data.volumes.get(typeId);
+              return (
+                <DetailItem
+                  key={typeId}
+                  icon={<TypeIcon typeId={typeId} size={32} width={20} height={20} />}
+                  text={typeNameOr(t, data.typeNames.get(typeId), typeId)}
+                  detail={
+                    volume === undefined
+                      ? undefined
+                      : t('piColonies.expanded.broughtInM3', { m3: formatCount(units * volume) })
+                  }
+                  figure={t('piColonies.expanded.storedUnits', { count: units })}
+                />
+              );
+            })}
+          </ul>
         </>
       ) : (
         <p className="text-xs text-text-dim">{t('piColonies.customsOffice.unread')}</p>
       )}
-    </div>
+    </DetailColumn>
   );
 }

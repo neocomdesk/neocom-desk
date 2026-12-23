@@ -3,18 +3,16 @@ import { formatVsMedianPct } from '@/features/market/format';
 import { fixed1 } from '@/lib/fixedFormat';
 import { formatCount } from '@/lib/formatCount';
 import { formatIskCompact, formatIskCompactSigned } from '@/lib/isk';
-import { formatList } from '@/lib/listFormat';
 import type { Translate } from '@/lib/translate';
 import { customsRatePercent } from '../customsRate';
-import type { setupParts } from '../findBestHowTo';
 import { meetsGoal } from '../goalMet';
 import type { ExcludedReason } from '../goalPlannerModel';
 import type { CustomsSummary } from '../page/customsSummary';
 import { eitherType, planetList, typeList, units, type PiNames } from '../piText';
-import type { AddPlanetRow, AddPlanetView } from './bestToBuildView';
+import type { AddPlanetView } from './bestToBuildView';
 import type { GoalBlocker, GoalFix, GoalRowView } from './makeProductView';
 import type { GoalTables, NeedRow } from './goalTables';
-import type { ImproveChange, ImproveView, KeptColony, MixChange, MixView } from './improveView';
+import type { ImproveChange, ImproveView, KeptColony, MixChange } from './improveView';
 import type { RebuildItem } from './rebuildChecklist';
 
 export const isk = (value: number): string => formatIskCompact(value);
@@ -37,14 +35,14 @@ export function savedText(t: Translate, m3PerWeek: number): string {
   return t('piPlan.page.improve.haulChange', { m3: signedUnits(-m3PerWeek) });
 }
 
-export function headlineKey({
-  headline,
-  quickWins,
-}: Pick<ImproveView, 'headline' | 'quickWins'>): 'now' | 'withWins' | 'withChanges' | 'withBoth' {
-  const { changeCount, todayPerDay, afterPerDay } = headline;
-  if (afterPerDay === null || todayPerDay === null || afterPerDay <= todayPerDay) return 'now';
-  if (changeCount === 0) return 'withWins';
-  return quickWins.gainPerDay >= 1 ? 'withBoth' : 'withChanges';
+export function afterLabel(
+  t: Translate,
+  { headline, quickWins }: Pick<ImproveView, 'headline' | 'quickWins'>
+): string {
+  if (headline.changeCount === 0) return t('piPlan.page.improve.afterWins');
+  return quickWins.gainPerDay >= 1
+    ? t('piPlan.page.improve.afterBoth')
+    : t('piPlan.page.improve.after');
 }
 
 export function changeFigure(t: Translate, change: ImproveChange, byHaul: boolean): string {
@@ -81,11 +79,6 @@ export function tripsText(t: Translate, m3: number, tripsPerWeek: number): strin
     trips: Number.isInteger(tripsPerWeek) ? String(tripsPerWeek) : fixed1(tripsPerWeek),
   });
 }
-
-export const haulRhythm = (t: Translate, days: number): string =>
-  days === 1
-    ? t('piPlan.page.improve.haulDaily')
-    : t('piPlan.page.improve.haulEvery', { count: days });
 
 export const quickWinsText = (t: Translate, gainPerDay: number): string =>
   gainPerDay >= 1
@@ -175,30 +168,11 @@ function moveText(
   return t('piPlan.page.step.moveExtractors', { count });
 }
 
-const FACTORY_COUNT = {
+export const FACTORY_COUNT = {
   basic: 'piPlan.find.setupBasic',
   advanced: 'piPlan.find.setupAdvanced',
   highTech: 'piPlan.find.setupHighTech',
 } as const;
-
-export function setupText(t: Translate, parts: ReturnType<typeof setupParts>): string {
-  const lines = [
-    { key: 'piPlan.find.setupExtractors', count: parts.extractors },
-    { key: FACTORY_COUNT.basic, count: parts.basic },
-    { key: FACTORY_COUNT.advanced, count: parts.advanced },
-    { key: FACTORY_COUNT.highTech, count: parts.highTech },
-  ];
-  return formatList(
-    lines.filter((line) => line.count > 0).map((line) => t(line.key, { count: line.count }))
-  );
-}
-
-export function mixIntro(t: Translate, mix: MixView): string {
-  const hauls = mix.changes.some((change) => change.hauls.length > 0);
-  const buys = mix.changes.some((change) => change.buys.length > 0);
-  const key = hauls && buys ? 'introBoth' : hauls ? 'introHaul' : buys ? 'introBuy' : 'intro';
-  return t(`piPlan.page.mix.${key}`, { isk: isk(mix.totalPerDay) });
-}
 
 export function mixHow(t: Translate, change: MixChange): string {
   const hauls = change.hauls.length > 0;
@@ -208,40 +182,9 @@ export function mixHow(t: Translate, change: MixChange): string {
   );
 }
 
-export function mixMakeOn(t: Translate, change: MixChange, names: PiNames): string {
-  const planet = names.planet(change.hostId);
-  const inputs = change.hauls.flatMap((move) =>
-    move.from !== 'hub' && move.to === change.hostId
-      ? [
-          t('piPlan.page.itemFrom', {
-            item: names.type(move.typeId),
-            planet: names.planet(move.from),
-          }),
-        ]
-      : []
-  );
-  return inputs.length === 0
-    ? planet
-    : t('piPlan.page.mix.onWith', { planet, inputs: formatList([...new Set(inputs)]) });
-}
-
 export const uniqueTypes = (moves: readonly { typeId: number }[]): number[] => [
   ...new Set(moves.map((move) => move.typeId)),
 ];
-
-export function insteadOfText(
-  t: Translate,
-  change: MixChange,
-  replaced: MixChange['insteadOf'][number],
-  names: PiNames
-): string {
-  const planet = names.planet(replaced.planetId);
-  const skips = change.skipsQuickWinsOf.includes(replaced.planetId);
-  return t(skips ? 'piPlan.page.mix.insteadSkip' : 'piPlan.page.mix.instead', {
-    planet,
-    products: typeList(names, replaced.typeIds),
-  });
-}
 
 export function thinSalesText(
   t: Translate,
@@ -252,7 +195,6 @@ export function thinSalesText(
     plan: units(thin.planPerDay),
     region: regionName,
     trades: units(thin.tradesPerDay),
-    pct: Math.round((thin.planPerDay / thin.tradesPerDay) * 100),
     counted: units(thin.countedPerDay),
   });
 }
@@ -261,49 +203,27 @@ export function priceSpikeText(t: Translate, pct: number): string {
   return t('piPlan.page.spike', { pct: formatVsMedianPct(pct) });
 }
 
-export function addPlanetIntro(t: Translate, view: AddPlanetView, names: PiNames): string {
+export const givesUpText = (
+  t: Translate,
+  givesUp: NonNullable<AddPlanetView['givesUp']>,
+  names: PiNames
+): string =>
+  t('piPlan.page.add.planetEarning', {
+    planet: names.planet(givesUp.planetId),
+    isk: isk(givesUp.perDay),
+  });
+
+export function addPlanetMeta(t: Translate, view: AddPlanetView, names: PiNames): string {
   const { givesUp, slots } = view;
   return [
-    t('piPlan.page.add.intro'),
-    slots.free > 0
-      ? t('piPlan.page.add.freeSlots', { count: slots.free })
-      : givesUp
-        ? t('piPlan.page.add.givesUp', {
-            planet: names.planet(givesUp.planetId),
-            isk: isk(givesUp.perDay),
-          })
-        : '',
-    slots.assumed ? t('piPlan.make.slotsAssumed') : '',
+    t('piPlan.make.slotsLabel', { used: slots.used, count: slots.allowed }),
+    slots.assumed && t('piPlan.make.slotsAssumed'),
+    slots.free === 0 &&
+      givesUp &&
+      t('piPlan.page.add.givesUp', { what: givesUpText(t, givesUp, names) }),
   ]
-    .filter(Boolean)
-    .join(' ');
-}
-
-export function addPlanetNote(t: Translate, row: AddPlanetRow, names: PiNames): string {
-  if (row.unlocks.length === 0) return t('piPlan.page.add.nothingNew');
-  return row.best
-    ? t('piPlan.page.add.newProducts', {
-        count: row.unlocks.length,
-        product: names.type(row.best.typeId),
-      })
-    : t('piPlan.page.add.newUnpriced', { count: row.unlocks.length });
-}
-
-export function slotsText(
-  t: Translate,
-  view: AddPlanetView,
-  names: PiNames,
-  priced: boolean
-): string {
-  const { slots, givesUp } = view;
-  if (slots.free > 0) return t('piPlan.page.add.panelFree', { count: slots.free });
-  return givesUp && priced
-    ? t('piPlan.page.add.panelFull', {
-        count: slots.allowed,
-        planet: names.planet(givesUp.planetId),
-        isk: isk(givesUp.perDay),
-      })
-    : t('piPlan.page.add.panelFullUnknown', { count: slots.allowed });
+    .filter((part) => !!part)
+    .join(' · ');
 }
 
 export const amountText = (t: Translate, row: GoalRowView): string =>
@@ -321,19 +241,15 @@ export function fixText(t: Translate, fix: GoalFix, names: PiNames): string {
       });
 }
 
-export function fixDetail(t: Translate, fix: GoalFix, names: PiNames): string {
-  return [
-    t('piPlan.page.goal.hasRoom', { planet: names.planet(fix.planetId) }),
-    ...fix.sends.map((send) =>
-      t(send.todayPerDay >= 0.5 ? 'piPlan.page.goal.sendMore' : 'piPlan.page.goal.send', {
-        units: units(send.newPerDay),
-        item: names.type(send.typeId),
-        planet: names.planet(send.fromPlanetId),
-        today: units(send.todayPerDay),
-      })
-    ),
-  ].join(' ');
-}
+export const fixSends = (t: Translate, fix: GoalFix, names: PiNames): string[] =>
+  fix.sends.map((send) =>
+    t(send.todayPerDay >= 0.5 ? 'piPlan.page.goal.sendMore' : 'piPlan.page.goal.send', {
+      units: units(send.newPerDay),
+      item: names.type(send.typeId),
+      planet: names.planet(send.fromPlanetId),
+      today: units(send.todayPerDay),
+    })
+  );
 
 export const leavesShortText = (
   t: Translate,
@@ -392,70 +308,92 @@ export function goalLines(
       );
       break;
     case 'bought':
-      lines.push(t('piPlan.page.goal.bought', { hub: hubName }));
+      lines.push(t('piPlan.page.tables.bought', { hub: hubName }));
       break;
     default:
       break;
   }
-  const blockers = row.blockers.flatMap((blocker) => blockerLines(t, blocker, names));
-  if (row.status === 'cannot-make' && blockers.length === 0) {
+  if (row.status === 'cannot-make' && row.blockers.length === 0) {
     lines.push(t('piPlan.page.goal.cannotMake'));
   }
-  return [...lines, ...new Set(blockers)];
+  return lines;
 }
 
-function blockerLines(t: Translate, blocker: GoalBlocker, names: PiNames): string[] {
+export interface BlockerFact {
+  key: string;
+  label: string;
+  lines: string[];
+}
+
+export function blockerFacts(t: Translate, row: GoalRowView, names: PiNames): BlockerFact[] {
+  const facts = row.blockers.flatMap((blocker) => factsOfBlocker(t, blocker, names));
+  return [...new Map(facts.map((fact) => [fact.key, fact])).values()];
+}
+
+function factsOfBlocker(t: Translate, blocker: GoalBlocker, names: PiNames): BlockerFact[] {
+  const fact = (
+    name: 'missing' | 'foundOn' | 'leftOut' | 'notMeasured' | 'rawFor' | 'factoryNeeds' | 'noRoom'
+  ) => t(`piPlan.page.goal.fact.${name}`);
   switch (blocker.kind) {
     case 'missing-raw': {
       const { rawTypeIds, planetTypes, perRaw, switchedOffPlanetIds, unmeasuredPlanetIds } =
         blocker;
-      const count = rawTypeIds.length;
-      const missing = t('piPlan.page.goal.missing', { count, items: typeList(names, rawTypeIds) });
-      const where =
-        planetTypes.length > 0
-          ? [
-              t(count === 2 ? 'piPlan.page.goal.hasBoth' : 'piPlan.page.goal.hasAll', {
-                count,
-                types: eitherType(t, planetTypes),
-              }),
-            ]
-          : perRaw.map((raw) =>
-              t('piPlan.page.goal.rawNeeds', {
-                item: names.type(raw.rawTypeId),
-                types: eitherType(t, raw.planetTypes),
-              })
-            );
       return [
-        [missing, ...where].join(' '),
-        ...(switchedOffPlanetIds.length > 0
-          ? [
-              t('piPlan.page.goal.switchedOff', {
-                count: switchedOffPlanetIds.length,
-                planets: planetList(names, switchedOffPlanetIds),
-              }),
-            ]
-          : []),
-        ...(unmeasuredPlanetIds.length > 0
-          ? [
-              t('piPlan.page.goal.unmeasured', {
-                count: unmeasuredPlanetIds.length,
-                planets: planetList(names, unmeasuredPlanetIds),
-              }),
-            ]
-          : []),
-      ];
+        { key: 'missing', label: fact('missing'), lines: [typeList(names, rawTypeIds)] },
+        {
+          key: 'found-on',
+          label: fact('foundOn'),
+          lines:
+            planetTypes.length > 0
+              ? [eitherType(t, planetTypes)]
+              : perRaw.map((raw) =>
+                  t('piPlan.page.goal.rawOn', {
+                    item: names.type(raw.rawTypeId),
+                    types: eitherType(t, raw.planetTypes),
+                  })
+                ),
+        },
+        {
+          key: 'switched-off',
+          label: fact('leftOut'),
+          lines: switchedOffPlanetIds.map(names.planet),
+        },
+        {
+          key: 'unmeasured',
+          label: fact('notMeasured'),
+          lines: unmeasuredPlanetIds.map(names.planet),
+        },
+      ].filter(({ lines }) => lines.length > 0);
     }
     case 'short-raw':
       return [
-        t('piPlan.page.goal.shortRaw', {
-          units: units(blocker.p1PerDay),
-          item: names.type(blocker.p1TypeId),
-        }),
+        {
+          key: `short-raw-${blocker.p1TypeId}`,
+          label: fact('rawFor'),
+          lines: [
+            t('piPlan.page.goal.rawForValue', {
+              units: units(blocker.p1PerDay),
+              item: names.type(blocker.p1TypeId),
+            }),
+          ],
+        },
       ];
     case 'no-factory-host':
-      return [t('piPlan.page.goal.noHost', { types: eitherType(t, blocker.planetTypes) })];
+      return [
+        {
+          key: `host-${blocker.planetTypes.join('-')}`,
+          label: fact('factoryNeeds'),
+          lines: [eitherType(t, blocker.planetTypes)],
+        },
+      ];
     case 'host-over-budget':
-      return [t('piPlan.page.goal.noRoom', { planet: names.planet(blocker.planetId) })];
+      return [
+        {
+          key: `room-${blocker.planetId}`,
+          label: fact('noRoom'),
+          lines: [names.planet(blocker.planetId)],
+        },
+      ];
   }
 }
 

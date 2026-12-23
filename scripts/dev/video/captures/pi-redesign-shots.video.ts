@@ -125,13 +125,13 @@ const SHOTS: Record<string, Shot> = {
   },
   'plan-none': { path: 'plan?q=make-more', ready: /No colonies to plan/, planets: 'none' },
   'plan-no-prices': { path: 'plan?q=make-more', ready: /Prices unavailable/, pricesDown: true },
-  map: { path: 'map?product=9832&goals=9832:240', ready: /short of your goal/ },
+  map: { path: 'map?product=9832&goals=9832:240', ready: /a day short/ },
   'map-whole': {
     path: 'map?product=9832',
-    ready: /every 60 minutes/,
+    ready: /60 min/,
     act: (page) => press(page, /^Whole map$/),
   },
-  'map-none': { path: 'map?product=9832', ready: /every 60 minutes/, planets: 'none' },
+  'map-none': { path: 'map?product=9832', ready: /60 min/, planets: 'none' },
 };
 
 async function mockElectrolytes(page: Page): Promise<void> {

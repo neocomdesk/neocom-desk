@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import i18n from '@/i18n';
 import type { ChainEstimateView } from './chainEstimateModel';
-import { chainAssumptions } from './chainEstimateText';
+import { chainFacts } from './chainEstimateText';
 
 const t = i18n.t.bind(i18n);
 
@@ -21,14 +21,25 @@ const view: ChainEstimateView = {
   ratePerHour: 4_800,
 };
 
-describe('chain estimate wording', () => {
-  it('says every assumption: planets, factory planet, CC level, rate, market and hauling cadence', () => {
-    const text = chainAssumptions(t, view);
-    expect(text).toContain('Assumes 5 planets (2× Barren, Temperate, Gas, Lava)');
-    expect(text).toContain('factories on the Barren one');
-    expect(text).toContain('level 4 Command Center (assumed');
-    expect(text).toContain('8 heads pull about 4,800 units an hour');
-    expect(text).toContain('your sell market');
-    expect(text).toContain('1,234 m³ a week: 529 m³ a trip at your haul every 3 days');
+describe('chain estimate facts', () => {
+  const facts = (over: Partial<ChainEstimateView> = {}) =>
+    Object.fromEntries(chainFacts(t, { ...view, ...over }).map(({ key, value }) => [key, value]));
+
+  it('lists every assumption: planets, factory planet, CC level, rate, haul, market and what is left out', () => {
+    expect(facts()).toEqual({
+      planets: '2× Barren, Temperate, Gas, Lava',
+      host: 'Barren',
+      cc: 'Level 4, assumed',
+      extractors: '8 heads each, 4,800 an hour, default rate',
+      haul: expect.stringMatching(/^1,234 m³ a week, 529 m³ a trip · Every \d+ days$/),
+      sale: 'Your sell market, after customs and tax',
+      notCounted: 'Jumps between planets',
+    });
+  });
+
+  it('says when the level and the rate are your own', () => {
+    const own = facts({ ccAssumed: false, rateSource: 'measured' });
+    expect(own.cc).toBe('Level 4');
+    expect(own.extractors).toContain('as measured on yours');
   });
 });

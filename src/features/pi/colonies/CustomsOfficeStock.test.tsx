@@ -47,14 +47,15 @@ describe('CustomsOfficeStock', () => {
   it('lists the linked office on its own colony', async () => {
     show(PLANET);
     expect(await screen.findByText('Robotics')).toBeInTheDocument();
-    expect(screen.getByText('1,200 units, 3,600 m³')).toBeInTheDocument();
+    expect(screen.getByText('1,200 units')).toBeInTheDocument();
+    expect(screen.getByText('3,600 m³')).toBeInTheDocument();
     expect(loadAssets).toHaveBeenCalledTimes(1);
   });
 
   it('sizes a planetary good the item list leaves out', async () => {
     answer([{ location_id: OFFICE, type_id: 2390, quantity: 5400 }]);
     show(PLANET);
-    expect(await screen.findByText('5,400 units, 1,026 m³')).toBeInTheDocument();
+    expect(await screen.findByText('1,026 m³')).toBeInTheDocument();
   });
 
   it('shows nothing and reads no assets on another colony', () => {

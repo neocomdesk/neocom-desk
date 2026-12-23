@@ -26,14 +26,16 @@ export function colonyRowSeed(overrides: Partial<ColonyRowModel> = {}): ColonyRo
     steps: [],
     forecast: { kind: 'quiet', reason: 'until-stop', stopMs: seedHours(40) },
     facts: {
-      extractors: {
-        count: 1,
-        resourceTypeIds: [2268],
-        headsEach: 9,
-        heads: 9,
-        stopMs: seedHours(40),
-        stopped: 0,
-      },
+      extractors: [
+        {
+          pinId: 1,
+          resourceTypeId: 2268,
+          heads: 9,
+          stopMs: seedHours(40),
+          stopped: false,
+          soon: false,
+        },
+      ],
       factories: [{ typeId: 3645, count: 2 }],
       commandCenter: {
         cpu: 0.35,

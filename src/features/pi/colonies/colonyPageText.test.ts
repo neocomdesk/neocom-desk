@@ -9,8 +9,9 @@ import {
   supplyRunSeed,
 } from './coloniesPageTestSeeds';
 import {
-  extractorFact,
-  forecastLineText,
+  extractorStatus,
+  factoryItems,
+  storageRoom,
   headlineText,
   stepText,
   supplyPlannedText,
@@ -18,6 +19,7 @@ import {
   whenText,
   type ColonyNames,
 } from './colonyPageText';
+import type { ForecastView } from './coloniesView';
 
 const t = i18n.t.bind(i18n);
 const TYPES: Record<number, string> = {
@@ -75,9 +77,10 @@ describe('row and step lines', () => {
     expect(todoText([restart, factory], names, t)).toBe(
       'Restart the extractor, add a second Coolant factory'
     );
-    expect(stepText(restartStepSeed({ part: factory }), SEED_NOW, names, t)).toBe(
-      'Add a second Coolant factory, using the surplus from Planet 105'
-    );
+    expect(stepText(restartStepSeed({ part: factory }), SEED_NOW, names, t)).toEqual({
+      text: 'Add a second Coolant factory',
+      detail: 'Surplus from Planet 105',
+    });
     expect(todoText([], names, t)).toBeNull();
   });
 
@@ -93,48 +96,96 @@ describe('row and step lines', () => {
   });
 });
 
-describe('opened row lines', () => {
-  it('names the input that ran dry or will', () => {
-    const line = (hours: number) =>
-      forecastLineText(
-        {
-          kind: 'factories',
-          schematicId: 1,
-          typeId: 9832,
-          count: 1,
-          atMs: seedHours(hours),
-          missingTypeId: 2390,
-          untilStop: false,
+describe('opened row items', () => {
+  const { facts } = colonyRowSeed();
+  const dryAt = (hours: number | null, stopMs: number | null = null) =>
+    factoryItems(
+      {
+        facts,
+        forecast: {
+          kind: 'lines',
+          lines: [
+            {
+              kind: 'factories',
+              schematicId: 1,
+              typeId: 9832,
+              count: 2,
+              atMs: hours === null ? null : seedHours(hours),
+              missingTypeId: hours === null ? null : 2390,
+              stopMs,
+              tone: 'warning',
+            },
+          ],
+        },
+      },
+      SEED_NOW,
+      names,
+      t
+    );
+
+  it('names the input a factory ran out of or will', () => {
+    expect(dryAt(18)).toEqual([
+      {
+        key: 1,
+        typeId: 9832,
+        name: '2× Coolant',
+        status: {
+          text: 'Runs dry in 18 h',
+          detail: 'Needs Electrolytes · Wed\u00a016:42',
           tone: 'warning',
         },
-        SEED_NOW,
-        names,
-        t
-      );
-    expect(line(18)).toEqual({
-      name: '1 factory: Coolant',
-      text: 'Runs dry in 18 h, out of Electrolytes',
-      at: 'Wed 16:42',
-    });
-    expect(line(-3).text).toBe('Ran dry, out of Electrolytes');
+      },
+    ]);
+    expect(dryAt(-3)[0].status?.text).toBe('Ran dry');
   });
 
-  it('describes a stopped extractor', () => {
-    expect(
-      extractorFact(
+  it('calls factories fed on a quiet colony, and claims nothing on an unreadable one', () => {
+    const status = (forecast: ForecastView) =>
+      factoryItems({ facts, forecast }, SEED_NOW, names, t).map((item) => [
+        item.name,
+        item.status?.text,
+      ]);
+    expect(status({ kind: 'quiet', reason: 'until-stop', stopMs: seedHours(40) })).toEqual([
+      ['2× Water', 'Fed'],
+    ]);
+    expect(status({ kind: 'quiet', reason: 'stopped', stopMs: seedHours(-1) })).toEqual([
+      ['2× Water', undefined],
+    ]);
+    expect(status({ kind: 'none', reason: 'too-old' })).toEqual([['2× Water', undefined]]);
+  });
+
+  it('never calls a factory fed once the extractors have stopped', () => {
+    expect(dryAt(null, seedHours(40))[0].status?.text).toBe('Fed');
+    expect(dryAt(null, seedHours(-3))[0].status).toBeNull();
+  });
+
+  it('says when storage has room, and claims nothing after the stop', () => {
+    const room = (reason: 'until-stop' | 'stopped') =>
+      storageRoom({ kind: 'quiet', reason, stopMs: 0 }, t);
+    expect(room('until-stop')).toBe('Room until extractors stop');
+    expect(room('stopped')).toBeNull();
+    expect(storageRoom({ kind: 'quiet', reason: 'no-extractors', stopMs: null }, t)).toBe(
+      'Room for 14 days or more'
+    );
+  });
+
+  it('describes a stopped extractor and a running one', () => {
+    const at = (hours: number) =>
+      extractorStatus(
         {
-          count: 1,
-          resourceTypeIds: [2268],
-          headsEach: 9,
+          pinId: 1,
+          resourceTypeId: 2268,
           heads: 9,
-          stopMs: seedHours(-3),
-          stopped: 1,
+          stopMs: seedHours(hours),
+          stopped: hours <= 0,
+          soon: hours <= 24,
         },
         SEED_NOW,
-        names,
         t
-      )
-    ).toBe('Aqueous Liquids, 9 heads, stopped');
+      );
+    expect(at(-3)).toEqual({ text: 'Stopped', detail: '9 heads · Tue\u00a019:42', tone: 'danger' });
+    expect(at(6)).toMatchObject({ text: 'Stops in 6 h', tone: 'warning' });
+    expect(at(40).tone).toBe('dim');
   });
 });
 

@@ -1,5 +1,5 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { Disclosure, MenuGroup, RowActionsMenu, TypeIcon } from '@/components/ui';
+import { Disclosure, MenuGroup, RowActionsMenu, RowMoreActions, TypeIcon } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { OpenInEveItemMenuItems, ShowInfoMenuItem } from '@/features/market/ItemContextMenu';
@@ -76,7 +76,7 @@ export function PickRow({
 }: {
   name: string;
   art: ReactNode;
-  note: string;
+  note: ReactNode;
   figure: string;
   good?: boolean;
   onClick: () => void;
@@ -95,7 +95,9 @@ export function PickRow({
       {art}
       <span className="grid min-w-0 flex-1 gap-x-4 lg:grid-cols-[16rem_1fr] lg:items-center">
         <span className="text-sm font-semibold text-accent">{name}</span>{' '}
-        <span className="text-xs text-text-dim">{note}</span>
+        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-dim">
+          {note}
+        </span>
       </span>{' '}
       <span className={cx('shrink-0 text-xs tabular-nums', good && 'text-success')}>{figure}</span>
       <Icon.GoTo className="size-4 shrink-0 text-text-dim" aria-hidden="true" />
@@ -109,5 +111,14 @@ export function Part({ heading, children }: { heading: ReactNode; children: Reac
       <h3 className="text-sm font-semibold">{heading}</h3>
       {children}
     </section>
+  );
+}
+
+export function DetailActions({ children }: { children?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {children}
+      <RowMoreActions variant="ghost" size="sm" />
+    </div>
   );
 }

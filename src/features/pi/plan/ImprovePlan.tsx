@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Button,
   Disclosure,
   IskAmount,
   Panel,
-  RowMoreActions,
   SegmentedControl,
   buttonClassName,
 } from '@/components/ui';
 import { focusRingClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
+import type { Translate } from '@/lib/translate';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { Facts, Headline, HeadlineTitle, OpenRow } from '../page/parts';
+import { LoadMeter } from '../DirectiveRow';
+import { Facts, Figures, Headline, HeadlineTitle, OpenRow, type Figure } from '../page/parts';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
 import { usePlanPreference, usePlanTicks } from '../planTicksPref';
@@ -23,16 +24,15 @@ import { BestMix } from './BestMix';
 import { buildImproveView, type ImproveChange, type ImproveView } from './improveView';
 import type { PlanPage } from './planPage';
 import {
+  afterLabel,
   alternativeText,
   changeFigure,
-  haulRhythm,
-  headlineKey,
   iskEffectText,
   keptReason,
   quickWinsText,
   tripsText,
 } from './planPageText';
-import { Art, ProductMenu, Section } from './planParts';
+import { Art, DetailActions, ProductMenu, Section } from './planParts';
 import { RebuildSteps } from './RebuildSteps';
 import { pruneRebuildTicks } from './rebuildChecklist';
 
@@ -52,7 +52,7 @@ function ChangeRow({
   const { t } = useTranslation();
   const [other, setOther] = useState(false);
   const { names } = page;
-  const { alternative } = change;
+  const { alternative, loadAfter } = change;
   return (
     <ProductMenu typeId={change.toTypeId} name={names.type(change.toTypeId)}>
       <div className="border-t border-line first:border-t-0">
@@ -64,16 +64,36 @@ function ChangeRow({
           detail={
             <div className="space-y-4 pt-2">
               <RebuildSteps change={change} names={names} />
-              {byHaul && <p className="text-xs text-text-dim">{iskEffectText(t, change)}</p>}
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
-                {alternative && (
-                  <Button size="sm" aria-expanded={other} onClick={() => setOther(!other)}>
-                    {t(other ? 'piPlan.page.improve.altHide' : 'piPlan.page.improve.altShow')}
-                  </Button>
+              <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+                {loadAfter && (
+                  <div className="grid w-full items-center gap-x-6 gap-y-1 text-xs sm:w-auto sm:grid-cols-[auto_11rem_11rem]">
+                    <span className="text-text-dim">
+                      {t('piPlan.page.improve.loadAfter', { level: loadAfter.level })}
+                    </span>
+                    <LoadMeter
+                      label={t('piPlan.find.cpu')}
+                      used={loadAfter.cpuPercent}
+                      budget={100}
+                    />
+                    <LoadMeter
+                      label={t('piPlan.find.power')}
+                      used={loadAfter.powerPercent}
+                      budget={100}
+                    />
+                  </div>
                 )}
-                <RowMoreActions variant="ghost" size="sm" />
+                {byHaul && (
+                  <span className="text-xs text-text-dim">{iskEffectText(t, change)}</span>
+                )}
+                <DetailActions>
+                  {alternative && (
+                    <Button size="sm" aria-expanded={other} onClick={() => setOther(!other)}>
+                      {t(other ? 'piPlan.page.improve.altHide' : 'piPlan.page.improve.altShow')}
+                    </Button>
+                  )}
+                </DetailActions>
                 {alternative && other && (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 text-sm">
                     <Art typeId={alternative.typeId} size={20} />
                     {names.type(alternative.typeId)}{' '}
                     <span className="text-xs text-text-dim">
@@ -116,25 +136,66 @@ function ChangeRow({
   );
 }
 
+function headlineFigures(t: Translate, view: ImproveView, byHaul: boolean): Figure[] {
+  const { todayPerDay, afterPerDay, todayM3PerWeek, afterM3PerWeek, changeCount } = view.headline;
+  if (byHaul) {
+    if (todayM3PerWeek === null || afterM3PerWeek === null) return [];
+    return [
+      { key: 'now', label: t('piPlan.page.improve.m3Now'), value: units(todayM3PerWeek) },
+      ...(changeCount > 0
+        ? [
+            {
+              key: 'after',
+              label: t('piPlan.page.improve.after'),
+              value: units(afterM3PerWeek),
+              good: true,
+            },
+          ]
+        : []),
+    ];
+  }
+  if (todayPerDay === null) return [];
+  return [
+    {
+      key: 'now',
+      label: t('piShared.iskPerDayNow'),
+      value: <IskAmount value={todayPerDay} decimals={0} />,
+    },
+    ...(afterPerDay !== null && afterPerDay > todayPerDay
+      ? [
+          {
+            key: 'after',
+            label: afterLabel(t, view),
+            value: <IskAmount value={afterPerDay} decimals={0} />,
+            good: true,
+          },
+        ]
+      : []),
+  ];
+}
+
 function ImproveHeadline({ view, byHaul }: { view: ImproveView; byHaul: boolean }) {
   const { t } = useTranslation();
   const setPreference = usePlanPreference((state) => state.setValue);
-  const { changeCount, todayPerDay, afterPerDay, todayM3PerWeek, afterM3PerWeek, unknownColonies } =
-    view.headline;
+  const { changeCount, unknownColonies } = view.headline;
+  const figures = headlineFigures(t, view, byHaul);
   return (
     <Headline
       aside={
-        <SegmentedControl
-          label={t('piPlan.make.matters')}
-          size="sm"
-          uppercase={false}
-          value={view.preference}
-          onChange={(next) => void setPreference(next)}
-          options={[
-            { value: 'isk', label: t('piPlan.make.mostIsk') },
-            { value: 'haul', label: t('piPlan.make.leastHauling') },
-          ]}
-        />
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {figures.length > 0 && <Figures figures={figures} />}
+          <SegmentedControl
+            label={t('piPlan.make.matters')}
+            size="sm"
+            uppercase={false}
+            value={view.preference}
+            onChange={(next) => void setPreference(next)}
+            options={[
+              { value: 'isk', label: t('piPlan.make.mostIsk') },
+              { value: 'haul', label: t('piPlan.make.leastHauling') },
+            ]}
+          />
+        </div>
       }
     >
       <HeadlineTitle>
@@ -142,40 +203,6 @@ function ImproveHeadline({ view, byHaul }: { view: ImproveView; byHaul: boolean 
           ? t('piPlan.page.improve.none')
           : t('piPlan.page.improve.title', { count: changeCount })}
       </HeadlineTitle>
-      {!byHaul && todayPerDay !== null && (
-        <p className="text-sm text-text-dim">
-          <Trans
-            t={t}
-            i18nKey={`piPlan.page.improve.${headlineKey(view)}`}
-            count={changeCount}
-            components={{
-              today: <IskAmount value={todayPerDay} decimals={0} className="font-bold text-text" />,
-              after: (
-                <IskAmount
-                  value={afterPerDay ?? todayPerDay}
-                  decimals={0}
-                  className="font-bold text-success"
-                />
-              ),
-            }}
-          />
-        </p>
-      )}
-      {byHaul && todayM3PerWeek !== null && afterM3PerWeek !== null && (
-        <p className="text-sm text-text-dim">
-          <Trans
-            t={t}
-            i18nKey={
-              changeCount === 0 ? 'piPlan.page.improve.haulNow' : 'piPlan.page.improve.haulAfter'
-            }
-            values={{ now: units(todayM3PerWeek), after: units(afterM3PerWeek) }}
-            components={{
-              today: <strong className="text-text" />,
-              later: <strong className="text-success" />,
-            }}
-          />
-        </p>
-      )}
       {unknownColonies > 0 && (
         <p className="text-xs text-text-dim">
           {t('piPlan.page.improve.leftOut', { count: unknownColonies })}
@@ -267,17 +294,17 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
                   id={colony.anchor}
                   tabIndex={-1}
                   className={cx(
-                    'flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-xs',
+                    'flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-xs lg:grid lg:grid-cols-[1.25rem_12rem_18rem_1fr]',
                     focusRingClassName
                   )}
                 >
-                  {colony.planetType && <PlanetImage type={colony.planetType} size={20} />}
-                  <span className="min-w-24 font-semibold">{names.planet(colony.planetId)}</span>
-                  {colony.typeIds.length > 0 && (
-                    <span className="min-w-32 text-text-dim">
-                      {typeList(names, colony.typeIds)}
-                    </span>
+                  {colony.planetType ? (
+                    <PlanetImage type={colony.planetType} size={20} />
+                  ) : (
+                    <span />
                   )}
+                  <span className="min-w-24 font-semibold">{names.planet(colony.planetId)}</span>
+                  <span className="text-text-dim">{typeList(names, colony.typeIds)}</span>
                   <span className={colony.measured ? 'text-text-dim' : 'text-warning'}>
                     {keptReason(t, colony)}
                   </span>
@@ -301,7 +328,7 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
                 {
                   key: 'rhythm',
                   label: t('piPlan.page.improve.youHaul'),
-                  value: haulRhythm(t, hauling.haulDays),
+                  value: t('piPlan.page.how.every', { count: hauling.haulDays }),
                 },
               ]}
             />

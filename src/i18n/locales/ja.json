@@ -11211,7 +11211,7 @@
   "piMap": {
     "richness": {
       "optional": "任意",
-      "explain": "この惑星をスキャンしましたか? 採掘する資源を選ぶと、計画、マップ、コロニーはそれらについてのみ助言します。選ばない場合は、すべての資源が対象です。",
+      "explain": "ここで採掘する資源を選択。未選択ならすべてが対象です。",
       "pickLabel": "ここで採取する資源",
       "clear": "選択をクリア",
       "done": "マップに戻る",
@@ -11288,42 +11288,41 @@
       "yourPlanets_other": "自分の惑星{{count}}個",
       "supply": "1日{{need}}中{{have}}",
       "supplyAtLeast": "1日{{need}}中、少なくとも{{have}}",
-      "recipe_other": "{{inputs}}から{{count}}分ごとに{{product}}が{{quantity}}個できます",
-      "oneType": "{{types}}惑星1つで生産できます。",
-      "several": "複数の惑星が必要です。",
-      "made": "{{planets}}で生産しています。",
-      "madeImports": "{{planets}}で生産しています（{{inputs}}）。",
+      "oneType": "{{types}}惑星1つ",
+      "several": "複数の惑星",
+      "made": "生産場所: {{planets}}",
+      "madeImports": "生産場所: {{planets}} · {{inputs}}",
       "importFrom": "{{planet}}の{{name}}",
-      "missing_other": "複数の惑星が必要です。原料が{{count}}種類足りません。",
-      "covered": "複数の惑星が必要です。手持ちの惑星ですべて賄えます。",
-      "noHost": "工場には{{types}}惑星が必要です。持っていません。",
-      "combine": "手持ちの惑星2つ以上、または{{types}}惑星1つが必要です。",
-      "couldUse": "惑星1つで生産できます。{{planets}}が使えます。",
-      "couldUseAny": "惑星1つで生産できます。条件に合う手持ちの惑星ならどれでも使えます。",
-      "noneYet": "{{types}}惑星1つで生産できます。まだ持っていません。",
-      "rawTypes": "{{types}}惑星で採掘できます。",
-      "short": "目標まで1日{{short}}不足しています。",
-      "shortUpTo": "目標まで1日最大{{short}}不足しています。",
-      "offerSecond": "{{planet}}に{{name}}の工場を2つ目に置くと最大{{units}}増えます。",
-      "offerMore_other": "{{planet}}に{{name}}の工場をあと{{count}}つ置くと最大{{units}}増えます。",
-      "noRoom": "{{planet}}には工場を追加する余裕がありません。",
-      "halted": "{{planets}}の抽出機が停止している間は0として数えます。",
+      "covered": "複数の惑星 · 手持ちで足ります",
+      "noHost": "工場に{{types}}惑星が必要 · 未保有",
+      "combine": "{{types}}惑星1つ、または手持ちの惑星2つ以上",
+      "couldUse": "惑星1つ · {{planets}}が使えます",
+      "couldUseAny": "惑星1つ · 手持ちの複数が使えます",
+      "noneYet": "{{types}}惑星1つ · 未保有",
+      "rawTypes": "抽出できる惑星: {{types}}",
+      "short": "1日{{short}}個不足",
+      "shortUpTo": "1日最大{{short}}個不足",
+      "offerSecond": "{{planet}}に{{name}}の工場をもう1基: 最大+{{units}}",
+      "noRoom": "{{planet}}に空きなし",
+      "halted": "{{planets}}は停止中、0として計算",
       "usedIn": "使い道",
-      "plan": "この製品を計画"
+      "plan": "この製品を計画",
+      "recipe": "{{inputs}} → {{quantity}} {{product}} · {{minutes}}分",
+      "missing_other": "複数の惑星 · 原料が{{count}}種類不足",
+      "offerMore_other": "{{planet}}に{{name}}の工場をあと{{count}}基: 最大+{{units}}"
     }
   },
   "piPlan": {
     "account": {
       "title": "全惑星の最適な使い方",
-      "failed": "惑星を計画できませんでした。再読み込みしてもう一度お試しください。",
-      "unknown_other": "{{count}}個の惑星はまだ数値がないため、この計画から除外されています。"
+      "failed": "惑星を計画できませんでした。再読み込みしてもう一度お試しください。"
     },
     "chains": {
       "optIn": "自分の惑星間を輸送する",
-      "optInHint": "「大きな連鎖」セクションを追加します。複数の惑星にまたがって作るP3とP4です。ほかの選択と合計は、これまでどおり1つの惑星ごとに計算します。",
+      "optInHint": "計画に「大きな連鎖」を追加: 複数の惑星で作るP3とP4。",
       "title": "大きな連鎖",
       "pricing": "惑星で作れる連鎖の価格を計算中…",
-      "noneBuildable": "あなたの惑星タイプの組み合わせでは、P3やP4を作れません。連鎖には、すべての原料があなたの惑星から得られることと、工場を置ける惑星が1つ必要です。",
+      "noneBuildable": "手持ちの惑星タイプで作れるP3・P4はありません",
       "whatIfTitle": "惑星を追加したら?"
     },
     "priceSource": {},
@@ -11343,7 +11342,6 @@
       "make": "作るもの",
       "noneFit": "アップグレードレベル{{level}}のコマンドセンターに収まる1惑星の構成はありません。",
       "noneFitPrices": "現在{{hub}}で価格を設定できるものがないため、順位付けした構成はありません。しばらくしてからもう一度お試しください。",
-      "unpriced_other": "{{count}}個の製品は{{hub}}に価格がないため、0として順位付けせず除外しています。",
       "setupExtractors_other": "抽出機{{count}}基",
       "setupBasic_other": "基本工場{{count}}基",
       "setupAdvanced_other": "高度工場{{count}}基",
@@ -11376,24 +11374,25 @@
       "runBuyback": "ハブ価格の{{pct}}%で、コーポレーションの買取に売ります。",
       "tier": {},
       "failedTitle": "ランキングを作成できませんでした",
-      "failedHint": "ページを更新するか、代わりに特定の製品を選んでください。"
+      "failedHint": "ページを更新するか、代わりに特定の製品を選んでください。",
+      "unpriced_other": "除外: {{hub}}に価格がない{{count}}件"
     },
     "make": {
       "matters": "どちらを重視しますか?",
       "mostIsk": "ISKが最大",
       "leastHauling": "輸送が最少",
       "slotsLabel_other": "惑星スロット{{count}}個中{{used}}個を使用",
-      "slotsAssumed": "スキルが読み込まれていないため、未習得と想定しています。",
+      "slotsAssumed": "スキル未読み込み、実際はもっと多い可能性",
       "win": {},
       "rebuild": {
         "keepReason": {
-          "already-best": "すでにそこで最も稼げています。",
-          "gain-too-small": "作り直しても増加額が小さく、見合いません。",
-          "no-candidates": "ほかに収まる構成はありません。",
-          "no-haul-saving": "作り直しても輸送は減りません。"
+          "already-best": "すでに最も稼げる構成",
+          "gain-too-small": "建て直しの効果が小さい",
+          "no-candidates": "ほかに収まる構成なし",
+          "no-haul-saving": "建て直しても輸送は減らない"
         }
       },
-      "haulPartial": "一部のコロニーはこの数値から除外されています。",
+      "haulPartial": "一部のコロニーは含まれません",
       "ship": {},
       "steps": {},
       "verb": {},
@@ -11436,9 +11435,9 @@
     "goalNoResults": "一致する製品はありません",
     "goalRateLabel": "{{name}}(1日あたり)",
     "goalRemove": "{{name}}を削除",
-    "colonyExcludedNoDetail": "除外: このコロニーの建造物が読み込まれていません。更新してもう一度お試しください。",
-    "colonyExcludedNoPlanetType": "除外: プランナーは、この惑星タイプの資源を把握していません。",
-    "colonyExcludedNoLinkCost": "除外: どのコロニーの建造物のリンクも測定できなかったため、ここに何が収まるかを判定できません。",
+    "colonyExcludedNoDetail": "除外: 建造物が未読み込み",
+    "colonyExcludedNoPlanetType": "除外: 既知の資源なし",
+    "colonyExcludedNoLinkCost": "除外: リンクが未測定",
     "fallbackRate": "抽出機1基あたりの毎時の個数。どの抽出機も測定されていない場合に使用",
     "maxP0Types": "コロニーごとのP0の種類",
     "maxP0TypesOne": "1つ",
@@ -11450,14 +11449,14 @@
     "esiFailedTitle": "ESIが応答しませんでした",
     "esiFailedHint": "コロニーを読み取れなかったため、コロニーがないという意味ではありません。まだ何も保存されていません。",
     "esiRetry": "再試行",
-    "pricesFailedHint": "市場価格を読み込めませんでした。読み込めるまで、ISKの数値は非表示です。接続を確認してから、更新してください。",
-    "pricesFailedOfflineHint": "オフラインの間は、市場価格を読み込めません。オンラインに戻るまで、ISKの数値は非表示です。",
+    "pricesFailedHint": "価格を読み込むまでISKの数値は表示されません。接続を確認して更新してください。",
+    "pricesFailedOfflineHint": "オンラインに戻るまでISKの数値は表示されません。",
     "loadFailedTitle": "プランナーを読み込めませんでした",
     "loadFailedHint": "コロニーまたは惑星のスキマティックを読み込めませんでした。更新してもう一度お試しください。",
     "planFailedTitle": "これらの目標では計画できません",
     "planFailedHint": "これらの目標の一部を計画できませんでした。最後に追加したものを削除してください。",
-    "colonyCustomsAssumed": "不明 — 設定するまで{{percent}}%と想定しています。",
-    "customsAssumedNote": "ISKの数値は、{{names}}の関税を{{percent}}%と想定しています。プレイヤー所有の事務所の税率は、ゲームから取得できません。",
+    "colonyCustomsAssumed": "設定するまで{{percent}}%と仮定",
+    "customsAssumedNote": "関税{{percent}}%と仮定: {{names}}",
     "customsSetOnPlan": "計画で税率を設定",
     "customsSetInPlanner": "「特定の製品を作る」で税率を設定",
     "flowPerDay": "個/日",
@@ -11483,13 +11482,12 @@
       "perDay": "{{isk}}/日",
       "m3PerWeek": "週{{m3}} m³",
       "m3PerWeekShort": "{{m3}} m³/週",
-      "itemFrom": "{{planet}}の{{item}}",
       "planProduct": "この製品を計画",
       "toColonies": "コロニーへ",
-      "needsPrices": "これはISKで順位を付けるため、価格が必要です。「製品を作る」は価格がなくても使えます。",
-      "sales": "1日{{plan}}個を売ることになりますが、{{region}}の取引は{{trades}}個だけです({{pct}}%)。",
-      "salesCounted": "1日{{plan}}個を売ることになりますが、{{region}}の取引は{{trades}}個だけです({{pct}}%)。1日{{counted}}個として計算しています。",
-      "spike": "90日間の中央値に対して{{pct}}のため、長続きしない可能性があります",
+      "needsPrices": "ISK順のため価格が必要です。「製品を作る」は価格なしで使えます。",
+      "sales": "自分 1日{{plan}}個 · {{region}} {{trades}}個",
+      "salesCounted": "自分 1日{{plan}}個 · {{region}} {{trades}}個 · ISKは{{counted}}個で計算",
+      "spike": "90日間の中央値比{{pct}}",
       "flag": {
         "thin": "取引が少ない",
         "spike": "価格急騰"
@@ -11501,7 +11499,8 @@
         "price": "価格",
         "sales": "販売",
         "restart": "再起動",
-        "earns": "収益"
+        "earns": "収益",
+        "makes": "生産量"
       },
       "question": {
         "improve": "惑星を改善",
@@ -11517,13 +11516,6 @@
       "improve": {
         "title_other": "変更する価値のある惑星は{{count}}個",
         "none": "建て直す価値のある惑星はありません",
-        "now": "現在1日<today/> ISK",
-        "withWins": "現在1日<today/> ISK、「コロニー」の項目を行うと<after/>",
-        "withChanges_other": "現在1日<today/> ISK、この変更で<after/>",
-        "withBoth_other": "現在1日<today/> ISK、この変更と「コロニー」の項目で<after/>",
-        "haulNow": "現在は週<today>{{now}} m³</today>",
-        "haulAfter": "現在は週<today>{{now}} m³</today>、変更後は<later>{{after}} m³</later>",
-        "leftOut_other": "まだ測定できない惑星が{{count}}個あり、含まれていません。",
         "change": "変更する",
         "to": "から",
         "leave": "このままでよい",
@@ -11536,18 +11528,21 @@
         "trip": "1回あたり",
         "tripValue_other": "{{m3}} m³、週{{trips}}回",
         "youHaul": "輸送の頻度",
-        "haulDaily": "毎日。上の歯車アイコンで変更できます。",
-        "haulEvery_other": "{{count}}日ごと。上の歯車アイコンで変更できます。",
-        "quickWins": "まず「コロニー」の項目を行いましょう: 1日{{isk}} ISK、建て直し不要。",
-        "quickWinsPlain": "まず「コロニー」の項目を行いましょう。建て直しは不要です。",
+        "quickWins": "まず「すぐできる改善」: {{isk}} ISK/日、建て直し不要",
+        "quickWinsPlain": "まず「すぐできる改善」: 建て直し不要",
         "loadAfter": "変更後の負荷(レベル{{level}})",
         "unmeasured": {
-          "no-detail": "まだ測定できません: 建造物が読み込まれていません。",
-          "link-cost": "まだ測定できません: リンクを読み取れませんでした。",
-          "no-measured-extraction": "まだ測定できません: ここで抽出機が稼働していません。",
-          "unpriced": "まだ測定できません: 価格のない製品があります。",
-          "unknown": "まだ測定できません。"
-        }
+          "no-detail": "建造物が未読み込み",
+          "link-cost": "リンクを読み取れません",
+          "no-measured-extraction": "抽出機の稼働実績なし",
+          "unpriced": "価格のない製品あり",
+          "unknown": "未測定"
+        },
+        "after": "変更後",
+        "afterWins": "「すぐできる改善」後",
+        "afterBoth": "変更後、「すぐできる改善」込み",
+        "m3Now": "現在の週あたりm³",
+        "leftOut_other": "含まれないもの: 数値のない惑星{{count}}個"
       },
       "stage": {
         "make-room": "場所を空ける",
@@ -11592,98 +11587,90 @@
       },
       "mix": {
         "more": "さらに{{isk}}/日",
-        "intro": "見積もり: この構成なら、惑星全体で1日{{isk}}になります。",
-        "introBoth": "見積もり: この構成なら、惑星全体で1日{{isk}}になります。惑星間の輸送と材料の購入が必要です。",
-        "introHaul": "見積もり: この構成なら、惑星全体で1日{{isk}}になります。惑星間の輸送が必要です。",
-        "introBuy": "見積もり: この構成なら、惑星全体で1日{{isk}}になります。材料の購入が必要です。",
+        "intro": "見積もり: 合計{{isk}}/日",
         "howHaul": "惑星間で輸送",
         "howBuy": "一部の材料を購入",
         "howBoth": "惑星間で輸送し、一部の材料を購入",
         "howOne": "1つの惑星で生産",
         "makeOn": "生産場所",
-        "onWith": "{{planet}}({{inputs}}を使用)",
-        "haulValue": "{{item}}を週{{m3}} m³",
         "buy": "購入",
-        "buyAt": "<place>{{hub}}</place>で{{items}}",
         "insteadOf": "置き換え対象",
-        "instead": "{{planet}}の{{products}}",
-        "insteadSkip": "{{planet}}の{{products}}。その惑星の「すぐできる改善」は不要です"
+        "skip": "「すぐできる改善」は不要"
       },
       "build": {
         "any": "すべて",
         "titleOwn": "自分の惑星タイプに最適",
         "titleAny": "1つの惑星で作るなら",
         "sub": "標準的な惑星1つの1日あたりISK",
-        "youHave": "{{type}}: {{planets}}があります",
         "showHow": "作り方を見る",
         "more": "製品をもっと見る",
         "fewer": "表示を減らす",
-        "higherCc_other": "{{count}}件の製品には、より高いレベルのコマンドセンターが必要です。",
         "chainsMeta": "見積もり、複数の惑星、輸送が必要",
-        "chainNote": "自分の惑星タイプを合わせれば作れます"
+        "higherCc_other": "より高いレベルのコマンドセンターが必要: {{count}}件"
       },
       "add": {
-        "intro": "持っていない惑星タイプで作れるようになるもの。",
-        "givesUp": "代わりに、1日{{isk}}で最も収益の低い{{planet}}を手放します。",
-        "freeSlots_other": "惑星スロットが{{count}}個空いています。",
+        "givesUp": "手放す惑星: {{what}}",
         "nothingNew": "新しいものはありません",
-        "newProducts_other": "新製品{{count}}件、最良は{{product}}",
-        "newUnpriced_other": "新製品{{count}}件",
+        "newProducts_other": "新製品{{count}}件",
         "title": "{{aType}}惑星を追加",
         "have": "保有: {{types}}",
-        "panelFree_other": "惑星スロットが{{count}}個空いているので、追加できます。",
-        "panelFull_other": "{{count}}個の惑星スロットはすべて使用中なので、まず{{planet}}を手放してください。収益が最も低く、1日{{isk}}です。",
-        "panelFullUnknown_other": "{{count}}個の惑星スロットはすべて使用中なので、まず惑星を1つ手放してください。",
         "nearest": "<place>{{system}}</place>から最寄り",
         "looking": "近くを検索中",
         "noneNear": "{{count}}ジャンプ以内にはありません。",
-        "unlocks_other": "作れるようになる製品{{count}}件"
+        "unlocks_other": "作れるようになる製品{{count}}件",
+        "planetEarning": "{{planet}}、{{isk}}/日",
+        "best": "最良: {{product}}",
+        "slots": "惑星スロット",
+        "slotsUsed": "{{count}}個中{{used}}個を使用",
+        "giveUpFirst": "先に手放す"
       },
       "chain": {
-        "missing": "不足: {{items}}。",
-        "makeable": "自分の惑星タイプを合わせれば全部作れます。その惑星は今の生産をやめることになります。",
-        "raws": "各原料の入手先",
+        "missing": "不足: {{items}}",
+        "makeable": "手持ちの惑星タイプで全部作れます",
+        "raws": "原料",
         "needsType": "{{types}}が必要",
         "have": "保有しています",
         "onMap": "マップで見る",
-        "noEstimate": "推定値なし"
+        "noEstimate": "推定値なし",
+        "stops": "今の生産は置き換えられます",
+        "basedOn": "見積もりの前提"
       },
       "goal": {
         "title": "自分の惑星で作れる?",
-        "sub": "1日に欲しい数を設定してください。各製品に、妨げになっているものが表示されます。",
-        "subEmpty": "製品を追加し、1日に欲しい数を設定してください。最初のP2には冷却材がよく選ばれます。",
+        "subEmpty": "製品と1日の数量を追加",
         "setAmount": "欲しい数を設定してください",
         "amount": "1日{{goal}}個中{{made}}個",
         "find": "製品を検索",
         "second": "{{planet}}に{{product}}の工場をもう1基追加",
         "first_other": "{{planet}}に{{product}}の工場を{{count}}基追加",
         "more_other": "{{planet}}に{{product}}の工場をさらに{{count}}基追加",
-        "hasRoom": "{{planet}}に空きがあります。",
-        "sendMore": "{{planet}}から{{item}}を1日{{units}}個送ってください(現在{{today}}個)。",
-        "send": "{{planet}}から{{item}}を1日{{units}}個送ってください。",
-        "leavesShort": "その場合、{{product}}は1日{{units}}個になり、目標を下回ります。",
-        "restart": "{{planets}}の抽出機を再起動すると、1日{{units}}個作れます。",
-        "covered": "{{planets}}の今の設備で足ります。",
-        "coveredPlanned": "計画した工場で足ります。",
-        "mostRoom": "これ以上工場を置く空きがないため、1日{{units}}個が上限です。",
-        "mostSupply": "惑星からの材料が足りないため、1日{{units}}個が上限です。",
-        "rebuild": "今はどの惑星でも十分に作れていませんが、建て直せば作れます。",
-        "crowded": "自分の惑星で作れますが、他の目標ですでに使われています。",
-        "tooMany": "自分の惑星で作れる量を超えています。上限は建て直し後で1日{{units}}個です。",
-        "tooManyUnknown": "自分の惑星で作れる量を超えています。",
-        "bought": "このページの設定により、{{hub}}で購入します。",
-        "cannotMake": "自分の惑星では作れません。",
-        "missing_other": "{{items}}が不足しています。",
-        "hasBoth": "{{types}}惑星1つで両方そろいます。",
-        "hasAll_other": "{{types}}惑星1つでそろいます。",
-        "rawNeeds": "{{item}}には{{types}}惑星が必要です。",
-        "switchedOff_other": "{{planets}}にありますが、計画から外されています。",
-        "unmeasured_other": "{{planets}}にある可能性がありますが、まだ測定できません。",
-        "shortRaw": "自分の惑星の抽出量では、{{item}}は1日{{units}}個分だけです。",
-        "noHost": "工場は{{types}}惑星にしか置けませんが、保有していません。",
-        "noRoom": "{{planet}}には工場を置く空きがありません。",
+        "sendMore": "{{planet}}から{{item}}: 1日{{today}} → {{units}}個",
+        "send": "{{planet}}から{{item}}: 1日{{units}}個",
+        "leavesShort": "{{product}}は1日{{units}}個に減り、目標を下回ります",
+        "restart": "{{planets}}を再起動: 1日{{units}}個",
+        "covered": "{{planets}}で足ります",
+        "coveredPlanned": "計画した工場で足ります",
+        "mostRoom": "空きなし: 1日最大{{units}}個",
+        "mostSupply": "材料不足: 1日最大{{units}}個",
+        "rebuild": "建て直せば可能",
+        "crowded": "惑星は他の目標で使用中",
+        "tooMany": "建て直し後で1日最大{{units}}個",
+        "tooManyUnknown": "惑星の生産能力を超過",
+        "cannotMake": "自分の惑星では作れません",
+        "noHost": "工場には{{types}}惑星が必要",
         "whatIf": "{{aType}}惑星を追加したら?",
-        "whatItTakes": "必要なものを見る"
+        "whatItTakes": "必要なものを見る",
+        "rawOn": "{{item}}: {{types}}",
+        "rawForValue": "{{item}} 1日{{units}}個分",
+        "fact": {
+          "missing": "不足",
+          "foundOn": "採れる惑星",
+          "notMeasured": "可能性あり",
+          "rawFor": "原料",
+          "factoryNeeds": "工場に必要",
+          "noRoom": "空きなし",
+          "leftOut": "あり、計画から除外"
+        }
       },
       "tables": {
         "hauling": "{{product}}の輸送",
@@ -11697,9 +11684,9 @@
         "from": "入手先",
         "basis": "算出基準",
         "basisText": {
-          "running": "すべての惑星が稼働しているときの生産量: 1日{{units}}個。",
-          "plan": "建て直し後に1日{{units}}個を作る計画。",
-          "none": "1日{{units}}個に必要なもの。今の惑星ではまだ作れません。"
+          "running": "全惑星が稼働中: 1日{{units}}個",
+          "plan": "建て直し後: 1日{{units}}個",
+          "none": "まだ作れません: 1日{{units}}個に必要なもの"
         },
         "bought": "{{hub}}で購入",
         "notMade": "まだ作っていません",
@@ -11717,7 +11704,7 @@
         "onAll_other": "<place>{{system}}</place>の{{count}}個の惑星すべてで{{percent}}%",
         "on_other": "<place>{{system}}</place>の{{count}}個の惑星で{{percent}}%",
         "onMixed": "<place>{{system}}</place>では税率が異なります",
-        "assumedNote": "設定するまでの想定値です。",
+        "assumedNote": "仮定",
         "load": "最大負荷",
         "loadValue": "{{planet}}: 電力{{power}}%、CPU{{cpu}}%",
         "leftOut": "除外",
@@ -11727,27 +11714,28 @@
         "planetLabel": "{{planet}}の関税(%)",
         "planets": "計画に使う惑星",
         "off": "計画から除外",
-        "emptyOne": "税率を空欄にすると{{system}}の税率を使います。",
-        "emptyMany": "税率を空欄にすると、その星系の税率を使います。"
+        "emptyOne": "空欄 = {{system}}の税率",
+        "emptyMany": "空欄 = その星系の税率"
       },
       "how": {
         "usePlanet": "1. 惑星を使う: {{types}}",
         "build": "2. これを建てる",
         "run": "3. 動かし続ける",
-        "youHave": "{{planets}}があります。",
+        "youHave": "保有: {{planets}}",
         "anyPlanet": "{{types}}惑星ならどれでもかまいません。",
         "extractor_other": "{{item}}の抽出機{{count}}基",
         "basic_other": "{{items}}を作る基本工場{{count}}基",
         "advanced_other": "{{items}}を作る高度工場{{count}}基",
         "highTech_other": "{{items}}を作るハイテク工場{{count}}基",
-        "heads_other": "各抽出機にヘッドを{{count}}個付けます。",
         "fits": "レベル{{level}}のコマンドセンターに収まります",
         "every_other": "{{count}}日ごと",
         "haulTo": "<place>{{hub}}</place>へ週{{m3}} m³",
         "earns": "1日{{isk}} ISK",
         "copyFrom": "または{{colony}}の配置をコピーします。",
         "copyFromAlt": "または{{character}}の{{colony}}の配置をコピーします。"
-      }
+      },
+      "sell": "販売",
+      "unitsPerDay": "1日{{units}}個"
     }
   },
   "piColonies": {
@@ -11755,7 +11743,7 @@
       "title": "工場への補給便",
       "window": "補給期間",
       "copy": "Multibuyをコピー",
-      "fullRate": "全期間をフル稼働で計算。保管中の在庫は差し引きません。コロニー内で採取・生産する物は除きます。",
+      "fullRate": "工場フル稼働時、在庫は差し引き前",
       "missing": "次のコロニーは詳細がありません。チェックを外すと除いてコピーできます。",
       "unread": "未集計（未読込またはアクセス不可）: {{names}}",
       "volumeIncomplete": "{{volume}} + 不明",
@@ -11794,7 +11782,7 @@
       "markExpected": "想定内としてマーク",
       "unmarkExpected": "マークを解除",
       "commandCenter": "コマンドセンター",
-      "linkLoadUnknown": "惑星データが読み込まれていないため、リンクのCPUと電力がまだ不明です。上の数値にはリンクが含まれていないため、実際より低く表示されます。",
+      "linkLoadUnknown": "リンク未計算のため低めの値",
       "launchpad": "ランチパッド",
       "storedUnits_other": "{{count, number}}個"
     },
@@ -11808,17 +11796,10 @@
       "health": {}
     },
     "forecast": {
-      "quietUntilStop": "抽出機が停止するまで（{{left}}）、満杯も原料切れも起きません。",
-      "quietStopped": "抽出機が停止するまで、満杯も原料切れも起きませんでした。",
-      "quiet": "今後14日間、満杯も原料切れも起きません。",
       "fullIn": "{{left}}で満杯",
       "fullNow": "満杯になった",
       "dryIn": "{{left}}で原料切れ",
       "dryNow": "原料切れになった",
-      "fedUntilStop": "抽出機の停止まで供給あり",
-      "fed": "今後14日間は供給あり",
-      "factories_one": "工場{{count}}基：{{product}}",
-      "factories_other": "工場{{count}}基：{{product}}",
       "storage": "貯蔵庫"
     },
     "customsOffice": {
@@ -11840,18 +11821,17 @@
         "unmeasured": "期限の来たものは見当たりませんが、詳細がまだないコロニーがあります"
       },
       "minutes": {
-        "all_other": "約{{count}}分、1回のログインで完了",
-        "own_other": "自分のコロニーは約{{count}}分、1回のログインで完了"
+        "all_other": "約{{count}}分",
+        "own_other": "自分のコロニーは約{{count}}分"
       },
-      "making": "現在の収益は1日<today/> ISK",
-      "makingWith": "現在の収益は1日<today/> ISK、ここをすべて終えると<all/>",
       "notCounted": {
-        "colonies_other": "まだ測定できないコロニー{{count}}つは含まれていません。",
-        "steps_other": "ISKの見積もりがない手順{{count}}件は含まれていません。",
-        "alts": "サブキャラのコロニーは含まれていません。"
+        "alts": "サブキャラのコロニー",
+        "line": "含まれないもの: {{items}}",
+        "colonies_other": "詳細のないコロニー{{count}}個",
+        "steps_other": "ISKの見積もりがない作業{{count}}件"
       },
       "showAlts": "サブキャラのコロニーを表示",
-      "adviceFailed": "すぐできる改善とISKの数値を計算できませんでした。以下の時刻は有効です。",
+      "adviceFailed": "「すぐできる改善」とISKの数値は今表示できません。時刻は有効です。",
       "group": {
         "now": "今すぐやること",
         "worth": "すぐできる改善",
@@ -11902,39 +11882,30 @@
       "step": {
         "restart_other": "抽出機{{count}}基を再起動：{{product}}",
         "restartBoth": "{{product}}の抽出機を2基とも再起動",
-        "storageFull": "品物を運び出すか貯蔵施設を追加：貯蔵庫が満杯です",
-        "storageFills": "{{span}}後に貯蔵庫が満杯になる前に、品物を運び出すか貯蔵施設を追加",
-        "removeIdle_other": "原料のない工場を{{count}}基撤去",
-        "optionalIdle_other": "任意：遊休工場を{{count}}基撤去して空きを作る",
         "addHeads_other": "{{product}}に抽出機ヘッドを{{count}}個追加",
-        "secondFrom": "{{planets}}の余剰を使って{{product}}の工場をもう1基追加",
-        "factoriesFrom_other": "{{planets}}の余剰を使って{{product}}の工場を{{count}}基追加"
+        "storage": "品物を運び出すか貯蔵施設を追加",
+        "optional": "任意 · 空きができる",
+        "noInput": "原料なし",
+        "surplus": "{{planets}}の余剰を使用"
       },
       "forecast": {
-        "title": "この後の予定",
-        "ranDry": "原料切れ、{{input}}が不足",
-        "runsDry": "{{span}}後に原料切れ、{{input}}が不足",
-        "tooOld": "このコロニーを最後にゲーム内で開いてから14日以上たっているため、この後の予定を計算できません。ゲーム内で開くと更新されます。",
-        "outOfStep": "施設の読み込み後に、EVEがこのコロニーを更新しました。更新するとこの後の予定が表示されます。",
-        "unreadable": "このコロニーのデータからは、この後の予定を計算できません。"
+        "tooOld": "予測なし: 最後にゲーム内で開いたのは14日以上前",
+        "outOfStep": "読み込み後にEVEで変更されました。更新してください。",
+        "unreadable": "予測なし: データを読み取れません",
+        "needs": "{{input}}が必要",
+        "fed": "供給あり",
+        "roomUntilStop": "抽出機の停止まで空きあり",
+        "room": "14日以上の空きあり"
       },
       "facts": {
         "extractors_other": "抽出機",
         "factories": "工場",
-        "heads_other": "{{products}}、{{count}}ヘッド",
-        "headsEach_other": "{{products}}、各{{count}}ヘッド",
-        "headsTotal_other": "{{products}}、合計{{count}}ヘッド",
-        "several": "{{products}}に{{count}}基",
-        "stops_other": "{{what}}、{{when}}に停止",
-        "stopped": "{{what}}、停止中",
-        "someStopped": "{{what}}、{{total}}基中{{stopped}}基が停止",
-        "making": "{{product}}に{{count}}基",
-        "load": "レベル{{level}} · CPU {{cpu}}%、電力{{power}}%",
-        "loadUnknown": "レベル{{level}} · CPUと電力はまだ読み取れません"
+        "loadUnknown": "CPUと電力はまだ不明",
+        "level": "レベル{{level}}",
+        "extractorStopped": "停止"
       },
-      "opened": "最後にゲーム内で開いた{{age}}前の時点の情報です。その後何も動かしていなければ有効です。",
-      "loadedAgo": "施設の情報を最後に読み込んだのは{{age}}前のため、それ以降の変更は反映されていません。",
-      "officeLine_other": "{{count, number}}個、{{m3}} m³",
+      "opened": "最後にゲーム内で開いたのは{{age}}前",
+      "loadedAgo": "建造物の読み込み: {{age}}前",
       "whatElse": "他に何を作れる？",
       "howMade": "どうやって作る？",
       "setRich": "ここで豊富な資源を設定",
@@ -11953,8 +11924,11 @@
         "total": "合計{{units}}個、{{volume}}",
         "nothingTicked": "コピーするものがありません。コロニーにチェックを入れてください。"
       },
-      "notLoaded": "{{name}}の惑星はまだ読み込まれていません。一度そのパイロットに切り替えると読み込まれます。",
-      "emptyHint": "惑星を設定すると、停止したもの、満杯のもの、次にログインすべき時期をこのページでお知らせします。"
+      "notLoaded": "{{name}}: 惑星が未読み込み。一度このパイロットに切り替えてください。",
+      "emptyHint": "惑星を設定すると、停止したもの、満杯のもの、次にログインすべき時期をこのページでお知らせします。",
+      "toDo": "やること",
+      "storageAndLoad": "貯蔵庫と負荷",
+      "allDone": "すべて完了後のISK/日"
     }
   },
   "piShared": {
@@ -11963,13 +11937,22 @@
     "roomForItem": "{{count}}x {{pin}}",
     "chain": {
       "typeCount": "{{count}}× {{type}}",
-      "assumesPlanets_other": "惑星{{count}}個({{types}})を想定し、工場は{{host}}の惑星に置きます。",
-      "assumesCc": "それぞれレベル{{level}}のコマンドセンターを想定。",
-      "assumesCcGuess": "それぞれレベル{{level}}のコマンドセンターを想定(スキルが読み込まれていないための仮定)。",
-      "assumesRateMeasured": "{{heads}}ヘッドの抽出機は、あなた自身の抽出機の値から、1基あたり毎時約{{rate}}個を汲み上げます。",
-      "assumesRateAssumed": "{{heads}}ヘッドの抽出機は、設定の既定レートで、1基あたり毎時約{{rate}}個を汲み上げます。",
-      "assumesSale": "関税と売上税を差し引き、売却市場で売ります。購入はありません。",
-      "assumesHaul_other": "週に約{{m3}} m³ を輸送: {{count}}日ごとの輸送で1往復あたり{{perHaul}} m³。惑星間のジャンプは含まれません。"
+      "fact": {
+        "planets": "惑星",
+        "host": "工場の場所",
+        "cc": "コマンドセンター",
+        "extractors": "抽出機",
+        "haul": "輸送",
+        "sale": "売却先",
+        "notCounted": "含まれないもの"
+      },
+      "level": "レベル{{level}}",
+      "levelAssumed": "レベル{{level}}(仮定)",
+      "rateMeasured": "毎時{{rate}}個、自分の抽出機で測定",
+      "rateAssumed": "毎時{{rate}}個、既定レート",
+      "haulValue": "週{{m3}} m³、1回{{perHaul}} m³",
+      "saleValue": "売却市場、関税と税を差し引き後",
+      "jumps": "惑星間のジャンプ"
     },
     "pinKind": {
       "extractorControlUnit": "抽出機コントロールユニット",
@@ -11984,12 +11967,15 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "ISKの数値は<hub>{{hub}}</hub>の価格による見積もりで、関税{{percent}}%を差し引いています。",
-      "rateAssumed": "ISKの数値は<hub>{{hub}}</hub>の価格による見積もりで、関税{{percent}}%（仮定）を差し引いています。",
-      "mixed": "ISKの数値は<hub>{{hub}}</hub>の価格による見積もりで、関税を差し引いています。",
-      "mixedAssumed": "ISKの数値は<hub>{{hub}}</hub>の価格による見積もりで、関税（一部は仮定の税率）を差し引いています。",
-      "nearest_other": "{{hub}}があなたのコロニーに最も近く、{{count}}ジャンプです。"
-    }
+      "rate": "<hub>{{hub}}</hub>の価格で見積もり、関税{{percent}}%差し引き後",
+      "rateAssumed": "<hub>{{hub}}</hub>の価格で見積もり、関税{{percent}}%（仮定）差し引き後",
+      "mixed": "<hub>{{hub}}</hub>の価格で見積もり、関税差し引き後",
+      "mixedAssumed": "<hub>{{hub}}</hub>の価格で見積もり、関税（一部は仮定）差し引き後",
+      "nearest_other": "コロニーに最も近い: {{hub}}、{{count}}ジャンプ"
+    },
+    "heads_other": "{{count}}ヘッド",
+    "iskPerDayNow": "現在のISK/日",
+    "headsEach_other": "各{{count}}ヘッド"
   },
   "employmentHistory": {
     "csvDurationDays": "期間(日)",

@@ -11211,7 +11211,7 @@
   "piMap": {
     "richness": {
       "optional": "선택 사항",
-      "explain": "이 행성을 스캔했나요? 채굴할 자원을 고르면 계획, 지도, 식민지에서 그 자원만 기준으로 조언해요. 건너뛰면 모든 자원을 대상으로 해요.",
+      "explain": "여기서 채굴할 자원을 고르세요. 고르지 않으면 모든 자원이 대상이에요.",
       "pickLabel": "여기서 추출할 자원",
       "clear": "선택 지우기",
       "done": "지도로 돌아가기",
@@ -11288,42 +11288,41 @@
       "yourPlanets_other": "내 행성 {{count}}개",
       "supply": "하루 {{need}}개 중 {{have}}개",
       "supplyAtLeast": "하루 {{need}}개 중 최소 {{have}}개",
-      "recipe_other": "{{inputs}}(으)로 {{count}}분마다 {{product}} {{quantity}}개를 만들어요",
-      "oneType": "{{types}} 행성 하나에서 생산할 수 있어요.",
-      "several": "여러 행성이 필요해요.",
-      "made": "{{planets}}에서 생산하고 있어요.",
-      "madeImports": "{{planets}}에서 생산하며, {{inputs}}을(를) 써요.",
+      "oneType": "{{types}} 행성 하나",
+      "several": "여러 행성",
+      "made": "생산 위치: {{planets}}",
+      "madeImports": "생산 위치: {{planets}} · {{inputs}}",
       "importFrom": "{{planet}}의 {{name}}",
-      "missing_other": "여러 행성이 필요해요. 원자재 {{count}}종이 부족해요.",
-      "covered": "여러 행성이 필요해요. 보유한 행성으로 모두 가능해요.",
-      "noHost": "공장에는 {{types}} 행성이 필요해요. 보유한 행성이 없어요.",
-      "combine": "보유한 행성 두 개 이상 또는 {{types}} 행성 하나가 필요해요.",
-      "couldUse": "행성 하나에서 생산할 수 있어요. {{planets}}을(를) 쓸 수 있어요.",
-      "couldUseAny": "행성 하나에서 생산할 수 있어요. 조건에 맞는 보유 행성이면 어디든 돼요.",
-      "noneYet": "{{types}} 행성 하나에서 생산할 수 있어요. 아직 없어요.",
-      "rawTypes": "{{types}} 행성에서 추출해요.",
-      "short": "목표보다 하루 {{short}}개 부족해요.",
-      "shortUpTo": "목표보다 하루 최대 {{short}}개 부족해요.",
-      "offerSecond": "{{planet}}에 {{name}} 공장을 하나 더 두면 최대 {{units}}개 늘어나요.",
-      "offerMore_other": "{{planet}}에 {{name}} 공장을 {{count}}개 더 두면 최대 {{units}}개 늘어나요.",
-      "noRoom": "{{planet}}에는 공장을 더 둘 자리가 없어요.",
-      "halted": "{{planets}}의 추출기가 멈춘 동안은 0으로 계산해요.",
+      "covered": "여러 행성 · 보유 행성으로 가능",
+      "noHost": "공장에 {{types}} 행성 필요 · 보유 없음",
+      "combine": "{{types}} 행성 하나, 또는 보유 행성 두 개 이상",
+      "couldUse": "행성 하나 · 가능: {{planets}}",
+      "couldUseAny": "행성 하나 · 보유 행성 여러 곳 가능",
+      "noneYet": "{{types}} 행성 하나 · 보유 없음",
+      "rawTypes": "추출 가능 행성: {{types}}",
+      "short": "하루 {{short}}개 부족",
+      "shortUpTo": "하루 최대 {{short}}개 부족",
+      "offerSecond": "{{planet}}에 {{name}} 공장 하나 더: 최대 +{{units}}",
+      "noRoom": "{{planet}}에 자리 없음",
+      "halted": "{{planets}} 멈춤, 0으로 계산",
       "usedIn": "다음 생산에 사용",
-      "plan": "이 제품 계획하기"
+      "plan": "이 제품 계획하기",
+      "recipe": "{{inputs}} → {{quantity}} {{product}} · {{minutes}}분",
+      "missing_other": "여러 행성 · 원자재 {{count}}종 부족",
+      "offerMore_other": "{{planet}}에 {{name}} 공장 {{count}}개 더: 최대 +{{units}}"
     }
   },
   "piPlan": {
     "account": {
       "title": "내 모든 행성의 최적 활용",
-      "failed": "행성을 계획하지 못했어요. 새로고침해서 다시 시도해 주세요.",
-      "unknown_other": "행성 {{count}}개는 아직 수치가 없어서 이 계획에서 제외했어요."
+      "failed": "행성을 계획하지 못했어요. 새로고침해서 다시 시도해 주세요."
     },
     "chains": {
       "optIn": "내 행성 간에 수송할게요",
-      "optInHint": "더 큰 생산 사슬 섹션을 추가해요: 내 행성 여러 곳에 걸쳐 만드는 P3와 P4예요. 다른 선택과 합계는 계속 행성 하나씩 계산해요.",
+      "optInHint": "계획에 \"더 큰 생산 사슬\" 추가: 여러 행성에서 만드는 P3와 P4.",
       "title": "더 큰 생산 사슬",
       "pricing": "내 행성으로 만들 수 있는 생산 사슬의 가격을 계산하는 중…",
-      "noneBuildable": "내 행성 종류만으로는 P3나 P4를 만들 수 없어요. 생산 사슬에는 모든 원자재가 내 행성에서 나와야 하고, 공장을 둘 행성도 하나 필요해요.",
+      "noneBuildable": "내 행성 종류로 만들 수 있는 P3·P4 없음",
       "whatIfTitle": "행성을 추가하면?"
     },
     "priceSource": {},
@@ -11343,7 +11342,6 @@
       "make": "제작",
       "noneFit": "업그레이드 {{level}}레벨의 커맨드 센터에 맞는 행성 하나 기준 설정이 없어요.",
       "noneFitPrices": "지금은 {{hub}}에서 가격을 매길 수 있는 것이 없어서 순위를 매기지 못했어요. 잠시 후 다시 시도해 주세요.",
-      "unpriced_other": "제품 {{count}}개는 {{hub}}에 가격이 없어서 0으로 순위를 매기지 않고 제외했어요.",
       "setupExtractors_other": "추출기 {{count}}개",
       "setupBasic_other": "기초 공장 {{count}}개",
       "setupAdvanced_other": "고급 공장 {{count}}개",
@@ -11376,24 +11374,25 @@
       "runBuyback": "허브 가격의 {{pct}}%로 코퍼레이션 매입에 판매하세요.",
       "tier": {},
       "failedTitle": "순위를 만들지 못했어요",
-      "failedHint": "페이지를 새로고침하거나 특정 제품을 대신 골라 보세요."
+      "failedHint": "페이지를 새로고침하거나 특정 제품을 대신 골라 보세요.",
+      "unpriced_other": "제외: {{hub}} 가격 없음 {{count}}개"
     },
     "make": {
       "matters": "무엇이 더 중요한가요?",
       "mostIsk": "ISK 최다",
       "leastHauling": "수송 최소",
       "slotsLabel_other": "행성 슬롯 {{count}}개 중 {{used}}개 사용",
-      "slotsAssumed": "스킬을 아직 불러오지 못해서 훈련한 것이 없다고 가정해요.",
+      "slotsAssumed": "스킬을 불러오지 못함, 더 많을 수 있음",
       "win": {},
       "rebuild": {
         "keepReason": {
-          "already-best": "이미 그곳에서 가장 많이 버는 구성이에요.",
-          "gain-too-small": "재건해도 이득이 너무 적어서 할 만한 가치가 없어요.",
-          "no-candidates": "그곳에 맞는 다른 설정이 없어요.",
-          "no-haul-saving": "재건해도 수송이 줄지 않아요."
+          "already-best": "이미 가장 많이 버는 구성",
+          "gain-too-small": "재건 이득이 너무 적음",
+          "no-candidates": "맞는 다른 설정 없음",
+          "no-haul-saving": "재건해도 수송이 줄지 않음"
         }
       },
-      "haulPartial": "일부 식민지는 이 수치에서 제외됐어요.",
+      "haulPartial": "일부 식민지 제외",
       "ship": {},
       "steps": {},
       "verb": {},
@@ -11436,9 +11435,9 @@
     "goalNoResults": "일치하는 제품 없음",
     "goalRateLabel": "{{name}} 하루 수량",
     "goalRemove": "{{name}} 제거",
-    "colonyExcludedNoDetail": "제외됨: 이 식민지의 건물을 아직 불러오지 못했어요. 새로고침해서 다시 시도해 주세요.",
-    "colonyExcludedNoPlanetType": "제외됨: 플래너가 이 행성 종류의 자원을 알지 못해요.",
-    "colonyExcludedNoLinkCost": "제외됨: 내 식민지 어디에서도 건물 링크를 측정하지 못해서 여기에 무엇이 맞는지 알 수 없어요.",
+    "colonyExcludedNoDetail": "제외: 건물을 불러오지 못함",
+    "colonyExcludedNoPlanetType": "제외: 알려진 자원 없음",
+    "colonyExcludedNoLinkCost": "제외: 링크 측정 안 됨",
     "fallbackRate": "측정된 추출기가 없을 때 사용하는 추출기당 시간당 수량",
     "maxP0Types": "식민지당 P0 종류",
     "maxP0TypesOne": "1개",
@@ -11450,14 +11449,14 @@
     "esiFailedTitle": "ESI가 응답하지 않았어요",
     "esiFailedHint": "식민지를 읽지 못했으므로 식민지가 없다는 뜻은 아니에요. 아직 저장된 것은 없어요.",
     "esiRetry": "다시 시도",
-    "pricesFailedHint": "시장 가격을 불러오지 못했어요. 불러올 때까지 ISK 수치는 숨겨져요. 연결을 확인한 뒤 새로고침하세요.",
-    "pricesFailedOfflineHint": "오프라인일 때는 시장 가격을 불러올 수 없어요. 다시 온라인이 될 때까지 ISK 수치는 숨겨져요.",
+    "pricesFailedHint": "가격을 불러올 때까지 ISK 수치가 없어요. 연결을 확인하고 새로고침하세요.",
+    "pricesFailedOfflineHint": "다시 온라인이 될 때까지 ISK 수치가 없어요.",
     "loadFailedTitle": "플래너를 불러오지 못했어요",
     "loadFailedHint": "식민지 또는 행성 설계도를 불러오지 못했어요. 새로고침해서 다시 시도해 주세요.",
     "planFailedTitle": "이 목표로는 계획을 세울 수 없어요",
     "planFailedHint": "이 목표 중 일부를 계획할 수 없었어요. 마지막으로 추가한 목표를 제거해 보세요.",
-    "colonyCustomsAssumed": "알 수 없음 — 설정하기 전까지 {{percent}}%로 가정해요.",
-    "customsAssumedNote": "ISK 수치는 {{names}}의 관세를 {{percent}}%로 가정해요: 게임은 플레이어 소유 사무소가 얼마를 부과하는지 알려 주지 않아요.",
+    "colonyCustomsAssumed": "설정 전까지 {{percent}}% 가정",
+    "customsAssumedNote": "관세 {{percent}}% 가정: {{names}}",
     "customsSetOnPlan": "계획에서 세율 설정",
     "customsSetInPlanner": "\"특정 제품 만들기\"에서 세율 설정",
     "flowPerDay": "개/일",
@@ -11483,13 +11482,12 @@
       "perDay": "{{isk}}/일",
       "m3PerWeek": "주당 {{m3}} m³",
       "m3PerWeekShort": "{{m3}} m³/주",
-      "itemFrom": "{{planet}}의 {{item}}",
       "planProduct": "이 제품 계획하기",
       "toColonies": "식민지로 가기",
-      "needsPrices": "ISK 기준 순위라서 가격이 필요해요. ‘제품 만들기’는 가격 없이도 쓸 수 있어요.",
-      "sales": "하루 {{plan}}개를 팔게 되지만 {{region}}의 거래량은 {{trades}}개뿐이에요({{pct}}%).",
-      "salesCounted": "하루 {{plan}}개를 팔게 되지만 {{region}}의 거래량은 {{trades}}개뿐이에요({{pct}}%). 하루 {{counted}}개로 계산했어요.",
-      "spike": "90일 중앙값 대비 {{pct}}라서 오래가지 않을 수 있어요",
+      "needsPrices": "ISK 순위라서 가격이 필요해요. \"제품 만들기\"은(는) 가격 없이도 돼요.",
+      "sales": "나 하루 {{plan}}개 · {{region}} {{trades}}개",
+      "salesCounted": "나 하루 {{plan}}개 · {{region}} {{trades}}개 · ISK는 {{counted}}개 기준",
+      "spike": "90일 중앙값 대비 {{pct}}",
       "flag": {
         "thin": "거래량 적음",
         "spike": "가격 급등"
@@ -11501,7 +11499,8 @@
         "price": "가격",
         "sales": "판매",
         "restart": "재시작",
-        "earns": "수익"
+        "earns": "수익",
+        "makes": "생산량"
       },
       "question": {
         "improve": "내 행성 개선",
@@ -11517,13 +11516,6 @@
       "improve": {
         "title_other": "바꿀 만한 행성 {{count}}개",
         "none": "다시 지을 만한 행성이 없어요",
-        "now": "현재 하루 <today/> ISK",
-        "withWins": "현재 하루 <today/> ISK, 식민지 탭의 할 일까지 하면 <after/>",
-        "withChanges_other": "현재 하루 <today/> ISK, 이렇게 바꾸면 <after/>",
-        "withBoth_other": "현재 하루 <today/> ISK, 이 변경과 식민지 탭의 할 일까지 하면 <after/>",
-        "haulNow": "현재 주당 <today>{{now}} m³</today>",
-        "haulAfter": "현재 주당 <today>{{now}} m³</today>, 변경 후 <later>{{after}} m³</later>",
-        "leftOut_other": "아직 측정할 수 없는 행성 {{count}}개는 제외했어요.",
         "change": "변경",
         "to": "에서",
         "leave": "그대로 두기",
@@ -11536,18 +11528,21 @@
         "trip": "한 번 수송할 때",
         "tripValue_other": "{{m3}} m³, 주 {{trips}}회",
         "youHaul": "수송 주기",
-        "haulDaily": "매일. 위의 톱니바퀴에서 바꿀 수 있어요.",
-        "haulEvery_other": "{{count}}일마다. 위의 톱니바퀴에서 바꿀 수 있어요.",
-        "quickWins": "먼저 식민지 탭의 할 일을 하세요: 하루 {{isk}} ISK, 재건축 없음.",
-        "quickWinsPlain": "먼저 식민지 탭의 할 일을 하세요. 재건축은 필요 없어요.",
+        "quickWins": "빠른 개선 먼저: {{isk}} ISK/일, 재건축 없음",
+        "quickWinsPlain": "빠른 개선 먼저: 재건축 없음",
         "loadAfter": "변경 후 부하(레벨 {{level}})",
         "unmeasured": {
-          "no-detail": "아직 측정할 수 없어요: 건물을 불러오지 못했어요.",
-          "link-cost": "아직 측정할 수 없어요: 링크를 읽지 못했어요.",
-          "no-measured-extraction": "아직 측정할 수 없어요: 여기서 추출기가 가동된 적이 없어요.",
-          "unpriced": "아직 측정할 수 없어요: 가격이 없는 제품이 있어요.",
-          "unknown": "아직 측정할 수 없어요."
-        }
+          "no-detail": "건물을 불러오지 못함",
+          "link-cost": "링크를 읽지 못함",
+          "no-measured-extraction": "추출기가 가동된 적 없음",
+          "unpriced": "가격 없는 제품 있음",
+          "unknown": "아직 측정 안 됨"
+        },
+        "after": "변경 후",
+        "afterWins": "빠른 개선 후",
+        "afterBoth": "변경 후, 빠른 개선 포함",
+        "m3Now": "현재 주당 m³",
+        "leftOut_other": "제외: 수치 없는 행성 {{count}}개"
       },
       "stage": {
         "make-room": "자리 만들기",
@@ -11592,98 +11587,90 @@
       },
       "mix": {
         "more": "{{isk}}/일 더",
-        "intro": "추정: 이렇게 하면 내 행성들이 하루 {{isk}}를 벌어요.",
-        "introBoth": "추정: 이렇게 하면 내 행성들이 하루 {{isk}}를 벌어요. 행성 간 수송과 재료 구매가 필요해요.",
-        "introHaul": "추정: 이렇게 하면 내 행성들이 하루 {{isk}}를 벌어요. 행성 간 수송이 필요해요.",
-        "introBuy": "추정: 이렇게 하면 내 행성들이 하루 {{isk}}를 벌어요. 재료 구매가 필요해요.",
+        "intro": "추정: 모두 {{isk}}/일",
         "howHaul": "행성 간 수송",
         "howBuy": "일부 재료 구매",
         "howBoth": "행성 간 수송, 일부 재료 구매",
         "howOne": "한 행성에서 생산",
         "makeOn": "생산 위치",
-        "onWith": "{{planet}}, {{inputs}} 사용",
-        "haulValue": "{{item}} 주당 {{m3}} m³",
         "buy": "구매",
-        "buyAt": "<place>{{hub}}</place>에서 {{items}}",
         "insteadOf": "대체 대상",
-        "instead": "{{planet}}의 {{products}}",
-        "insteadSkip": "{{planet}}의 {{products}}, 그 행성의 빠른 개선은 건너뛰세요"
+        "skip": "빠른 개선은 건너뛰기"
       },
       "build": {
         "any": "전체",
         "titleOwn": "내 행성 종류에 가장 좋은 것",
         "titleAny": "한 행성에서 만들기 좋은 것",
         "sub": "일반적인 행성 하나의 하루 ISK",
-        "youHave": "{{type}}: {{planets}} 보유",
         "showHow": "방법 보기",
         "more": "제품 더 보기",
         "fewer": "간단히 보기",
-        "higherCc_other": "제품 {{count}}개는 더 높은 레벨의 커맨드 센터가 필요해요.",
         "chainsMeta": "추정, 여러 행성, 수송 필요",
-        "chainNote": "내 행성 종류를 합치면 만들 수 있어요"
+        "higherCc_other": "더 높은 커맨드 센터 레벨 필요: {{count}}개"
       },
       "add": {
-        "intro": "아직 없는 행성 종류로 만들 수 있는 것들이에요.",
-        "givesUp": "하루 {{isk}}로 가장 적게 버는 {{planet}}을(를) 포기하게 돼요.",
-        "freeSlots_other": "빈 행성 슬롯이 {{count}}개 있어요.",
+        "givesUp": "포기할 행성: {{what}}",
         "nothingNew": "새로운 것 없음",
-        "newProducts_other": "새 제품 {{count}}개, 최고는 {{product}}",
-        "newUnpriced_other": "새 제품 {{count}}개",
+        "newProducts_other": "새 제품 {{count}}개",
         "title": "{{aType}} 행성 추가",
         "have": "보유: {{types}}",
-        "panelFree_other": "빈 행성 슬롯이 {{count}}개 있어서 추가할 수 있어요.",
-        "panelFull_other": "행성 슬롯 {{count}}개를 모두 쓰고 있으니 먼저 {{planet}}을(를) 포기하세요. 하루 {{isk}}로 가장 적게 벌어요.",
-        "panelFullUnknown_other": "행성 슬롯 {{count}}개를 모두 쓰고 있으니 먼저 행성 하나를 포기하세요.",
         "nearest": "<place>{{system}}</place>에서 가장 가까운 곳",
         "looking": "가까운 곳 찾는 중",
         "noneNear": "{{count}}점프 이내에 없어요.",
-        "unlocks_other": "새로 만들 수 있는 제품 {{count}}개"
+        "unlocks_other": "새로 만들 수 있는 제품 {{count}}개",
+        "planetEarning": "{{planet}}, {{isk}}/일",
+        "best": "최고: {{product}}",
+        "slots": "행성 슬롯",
+        "slotsUsed": "{{count}}개 중 {{used}}개 사용",
+        "giveUpFirst": "먼저 포기"
       },
       "chain": {
-        "missing": "부족한 것: {{items}}.",
-        "makeable": "내 행성 종류를 합치면 전부 만들 수 있어요. 그 행성들은 지금 만드는 것을 멈추게 돼요.",
-        "raws": "각 원자재를 얻는 곳",
+        "missing": "부족: {{items}}",
+        "makeable": "내 행성 종류로 전부 만들 수 있음",
+        "raws": "원자재",
         "needsType": "{{types}} 필요",
         "have": "보유 중",
         "onMap": "지도에서 보기",
-        "noEstimate": "추정 불가"
+        "noEstimate": "추정 불가",
+        "stops": "지금 만드는 것을 대체함",
+        "basedOn": "추정 기준"
       },
       "goal": {
         "title": "내 행성에서 만들 수 있나요?",
-        "sub": "하루에 원하는 수량을 정하세요. 제품마다 무엇이 걸림돌인지 알려줘요.",
-        "subEmpty": "제품을 추가하고 하루 수량을 정하세요. 첫 P2로는 Coolant를 많이 만들어요.",
+        "subEmpty": "제품과 하루 수량을 추가하세요",
         "setAmount": "원하는 수량을 정하세요",
         "amount": "하루 {{goal}}개 중 {{made}}개",
         "find": "제품 찾기",
         "second": "{{planet}}에 {{product}} 공장을 하나 더 추가",
         "first_other": "{{planet}}에 {{product}} 공장 {{count}}개 추가",
         "more_other": "{{planet}}에 {{product}} 공장 {{count}}개 더 추가",
-        "hasRoom": "{{planet}}에 자리가 있어요.",
-        "sendMore": "{{planet}}에서 {{item}}을(를) 하루 {{units}}개 보내세요(현재 {{today}}개).",
-        "send": "{{planet}}에서 {{item}}을(를) 하루 {{units}}개 보내세요.",
-        "leavesShort": "그러면 {{product}}이(가) 하루 {{units}}개만 남아 목표에 못 미쳐요.",
-        "restart": "{{planets}}의 추출기를 다시 시작하면 하루 {{units}}개를 만들어요.",
-        "covered": "{{planets}}에 있는 것으로 충분해요.",
-        "coveredPlanned": "계획한 공장으로 충분해요.",
-        "mostRoom": "공장을 더 놓을 자리가 없어서 하루 {{units}}개가 최대예요.",
-        "mostSupply": "행성에서 나오는 재료가 부족해서 하루 {{units}}개가 최대예요.",
-        "rebuild": "아직 충분히 만드는 행성이 없지만, 다시 지으면 만들 수 있어요.",
-        "crowded": "내 행성에서 만들 수 있지만 다른 목표가 이미 쓰고 있어요.",
-        "tooMany": "내 행성에서 만들 수 있는 양보다 많아요. 다시 지어도 하루 {{units}}개가 최대예요.",
-        "tooManyUnknown": "내 행성에서 만들 수 있는 양보다 많아요.",
-        "bought": "이 페이지 설정에 따라 {{hub}}에서 구매해요.",
-        "cannotMake": "내 행성에서는 만들 수 없어요.",
-        "missing_other": "{{items}}이(가) 없어요.",
-        "hasBoth": "{{types}} 행성 하나에 둘 다 있어요.",
-        "hasAll_other": "{{types}} 행성 하나에 다 있어요.",
-        "rawNeeds": "{{item}}에는 {{types}} 행성이 필요해요.",
-        "switchedOff_other": "{{planets}}에 있지만 계획에서 제외돼 있어요.",
-        "unmeasured_other": "{{planets}}에 있을 수 있지만 아직 측정할 수 없어요.",
-        "shortRaw": "내 행성의 추출량으로는 {{item}}을(를) 하루 {{units}}개만 만들 수 있어요.",
-        "noHost": "공장은 {{types}} 행성에만 놓을 수 있는데 없어요.",
-        "noRoom": "{{planet}}에 공장을 놓을 자리가 없어요.",
+        "sendMore": "{{planet}}의 {{item}}: 하루 {{today}} → {{units}}개",
+        "send": "{{planet}}의 {{item}}: 하루 {{units}}개",
+        "leavesShort": "{{product}}: 하루 {{units}}개로 줄어 목표 미달",
+        "restart": "{{planets}} 재시작: 하루 {{units}}개",
+        "covered": "{{planets}}(으)로 충분",
+        "coveredPlanned": "계획한 공장으로 충분",
+        "mostRoom": "자리 없음: 하루 최대 {{units}}개",
+        "mostSupply": "재료 부족: 하루 최대 {{units}}개",
+        "rebuild": "다시 지으면 가능",
+        "crowded": "행성이 다른 목표에 쓰이는 중",
+        "tooMany": "다시 지어도 하루 최대 {{units}}개",
+        "tooManyUnknown": "내 행성의 생산량 초과",
+        "cannotMake": "내 행성에서 만들 수 없음",
+        "noHost": "공장에 {{types}} 행성 필요",
         "whatIf": "{{aType}} 행성을 추가하면?",
-        "whatItTakes": "필요한 것 보기"
+        "whatItTakes": "필요한 것 보기",
+        "rawOn": "{{item}}: {{types}}",
+        "rawForValue": "{{item}} 하루 {{units}}개 분량",
+        "fact": {
+          "missing": "부족",
+          "foundOn": "있는 행성",
+          "notMeasured": "있을 수 있음",
+          "rawFor": "원자재",
+          "factoryNeeds": "공장에 필요",
+          "noRoom": "자리 없음",
+          "leftOut": "있지만 제외됨"
+        }
       },
       "tables": {
         "hauling": "{{product}} 수송",
@@ -11697,9 +11684,9 @@
         "from": "출처",
         "basis": "기준",
         "basisText": {
-          "running": "모든 행성이 가동될 때 생산하는 양: 하루 {{units}}개.",
-          "plan": "다시 지은 뒤 하루 {{units}}개를 만드는 계획.",
-          "none": "하루 {{units}}개에 필요한 것. 내 행성에서는 아직 만들 수 없어요."
+          "running": "모든 행성 가동 시: 하루 {{units}}개",
+          "plan": "다시 지은 뒤: 하루 {{units}}개",
+          "none": "아직 불가: 하루 {{units}}개에 필요한 것"
         },
         "bought": "{{hub}}에서 구매",
         "notMade": "아직 만들지 않음",
@@ -11717,7 +11704,7 @@
         "onAll_other": "<place>{{system}}</place>의 행성 {{count}}개 모두 {{percent}}%",
         "on_other": "<place>{{system}}</place>의 행성 {{count}}개 {{percent}}%",
         "onMixed": "<place>{{system}}</place>의 세율이 서로 달라요",
-        "assumedNote": "설정하기 전까지는 가정한 값이에요.",
+        "assumedNote": "가정",
         "load": "최고 부하",
         "loadValue": "{{planet}}: 전력 {{power}}%, CPU {{cpu}}%",
         "leftOut": "제외",
@@ -11727,27 +11714,28 @@
         "planetLabel": "{{planet}} 관세(%)",
         "planets": "계획에 쓸 행성",
         "off": "계획에서 제외됨",
-        "emptyOne": "세율을 비워 두면 {{system}} 세율을 써요.",
-        "emptyMany": "세율을 비워 두면 해당 성계의 세율을 써요."
+        "emptyOne": "비움 = {{system}} 세율",
+        "emptyMany": "비움 = 해당 성계 세율"
       },
       "how": {
         "usePlanet": "1. 행성 사용: {{types}}",
         "build": "2. 이것을 건설",
         "run": "3. 계속 가동하기",
-        "youHave": "{{planets}}이(가) 있어요.",
+        "youHave": "보유: {{planets}}",
         "anyPlanet": "{{types}} 행성이면 어디든 돼요.",
         "extractor_other": "{{item}} 추출기 {{count}}개",
         "basic_other": "{{items}}을(를) 만드는 기초 공장 {{count}}개",
         "advanced_other": "{{items}}을(를) 만드는 고급 공장 {{count}}개",
         "highTech_other": "{{items}}을(를) 만드는 첨단 공장 {{count}}개",
-        "heads_other": "추출기마다 헤드를 {{count}}개 다세요.",
         "fits": "레벨 {{level}} 커맨드 센터에 맞아요",
         "every_other": "{{count}}일마다",
         "haulTo": "<place>{{hub}}</place>까지 주당 {{m3}} m³",
         "earns": "하루 {{isk}} ISK",
         "copyFrom": "또는 {{colony}}의 배치를 복사하세요.",
         "copyFromAlt": "또는 {{character}}의 {{colony}} 배치를 복사하세요."
-      }
+      },
+      "sell": "판매",
+      "unitsPerDay": "하루 {{units}}개"
     }
   },
   "piColonies": {
@@ -11755,7 +11743,7 @@
       "title": "공장 보급 운송",
       "window": "보급 기간",
       "copy": "Multibuy 복사",
-      "fullRate": "전체 기간을 최대 가동률로 계산합니다. 보관 재고는 빼지 않습니다. 행성에서 직접 채취하거나 생산하는 품목은 제외합니다.",
+      "fullRate": "공장 최대 가동 기준, 보관 재고 미반영",
       "missing": "다음 식민지는 상세 정보가 없습니다. 체크를 해제하면 제외하고 복사합니다.",
       "unread": "미포함(미로드 또는 권한 없음): {{names}}",
       "volumeIncomplete": "{{volume}} + 알 수 없음",
@@ -11794,7 +11782,7 @@
       "markExpected": "예상된 것으로 표시",
       "unmarkExpected": "표시 해제",
       "commandCenter": "커맨드 센터",
-      "linkLoadUnknown": "행성 데이터를 불러오지 못해서 링크의 CPU와 전력을 아직 알 수 없어요. 위 수치에는 링크가 빠져 있어서 낮게 표시돼요.",
+      "linkLoadUnknown": "링크 미포함, 실제보다 낮음",
       "launchpad": "런치패드",
       "storedUnits_other": "{{count, number}}개"
     },
@@ -11808,17 +11796,10 @@
       "health": {}
     },
     "forecast": {
-      "quietUntilStop": "추출기가 멈출 때까지({{left}}) 가득 차거나 원료가 떨어지지 않습니다.",
-      "quietStopped": "추출기가 멈출 때까지 가득 차거나 원료가 떨어지지 않았습니다.",
-      "quiet": "앞으로 14일 동안 가득 차거나 원료가 떨어지지 않습니다.",
       "fullIn": "{{left}} 후 가득 참",
       "fullNow": "가득 찼음",
       "dryIn": "{{left}} 후 원료 소진",
       "dryNow": "소진됐음",
-      "fedUntilStop": "추출기가 멈출 때까지 공급됨",
-      "fed": "앞으로 14일간 공급됨",
-      "factories_one": "공장 {{count}}개: {{product}}",
-      "factories_other": "공장 {{count}}개: {{product}}",
       "storage": "저장고"
     },
     "customsOffice": {
@@ -11840,18 +11821,17 @@
         "unmeasured": "보이는 할 일은 없지만, 아직 세부 정보가 없는 식민지가 있어요"
       },
       "minutes": {
-        "all_other": "약 {{count}}분, 로그인 한 번으로 끝나요",
-        "own_other": "내 식민지는 약 {{count}}분, 로그인 한 번으로 끝나요"
+        "all_other": "약 {{count}}분",
+        "own_other": "내 식민지는 약 {{count}}분"
       },
-      "making": "현재 수익 하루 <today/> ISK",
-      "makingWith": "현재 수익 하루 <today/> ISK, 여기 할 일을 모두 끝내면 <all/>",
       "notCounted": {
-        "colonies_other": "아직 측정할 수 없는 식민지 {{count}}개는 포함되지 않았어요.",
-        "steps_other": "ISK 추정치가 없는 단계 {{count}}개는 포함되지 않았어요.",
-        "alts": "부캐의 식민지는 포함되지 않았어요."
+        "alts": "부캐의 식민지",
+        "line": "제외: {{items}}",
+        "colonies_other": "세부 정보 없는 식민지 {{count}}개",
+        "steps_other": "ISK 추정이 없는 작업 {{count}}개"
       },
       "showAlts": "부캐 식민지 보기",
-      "adviceFailed": "빠른 개선과 ISK 수치를 계산하지 못했어요. 아래 시간은 그대로 맞아요.",
+      "adviceFailed": "지금은 빠른 개선과 ISK 수치를 볼 수 없어요. 시간은 맞아요.",
       "group": {
         "now": "지금 할 일",
         "worth": "빠른 개선",
@@ -11902,39 +11882,30 @@
       "step": {
         "restart_other": "추출기 {{count}}개 재시작: {{product}}",
         "restartBoth": "{{product}} 추출기 2개 모두 재시작",
-        "storageFull": "물건을 실어 내거나 저장 시설을 추가하세요: 저장소가 가득 찼어요",
-        "storageFills": "{{span}} 후 저장소가 가득 차기 전에 물건을 실어 내거나 저장 시설을 추가하세요",
-        "removeIdle_other": "원료가 없는 공장 {{count}}개 제거",
-        "optionalIdle_other": "선택: 노는 공장 {{count}}개를 제거해 공간 확보",
         "addHeads_other": "{{product}}에 추출기 헤드 {{count}}개 추가",
-        "secondFrom": "{{planets}}의 잉여분으로 {{product}} 공장 하나 더 추가",
-        "factoriesFrom_other": "{{planets}}의 잉여분으로 {{product}} 공장 {{count}}개 추가"
+        "storage": "물건을 실어 내거나 저장 시설 추가",
+        "optional": "선택 · 공간 확보",
+        "noInput": "원료 없음",
+        "surplus": "{{planets}}의 잉여분 사용"
       },
       "forecast": {
-        "title": "앞으로 일어날 일",
-        "ranDry": "원료 소진, {{input}} 부족",
-        "runsDry": "{{span}} 후 원료 소진, {{input}} 부족",
-        "tooOld": "이 식민지를 게임에서 마지막으로 연 지 14일이 넘어 앞으로 일어날 일을 계산할 수 없어요. 게임에서 열면 갱신돼요.",
-        "outOfStep": "건물을 불러온 뒤 EVE가 이 식민지를 갱신했어요. 새로고침하면 앞으로 일어날 일이 보여요.",
-        "unreadable": "이 식민지의 데이터로는 앞으로 일어날 일을 계산할 수 없어요."
+        "tooOld": "예측 없음: 게임에서 연 지 14일이 넘음",
+        "outOfStep": "불러온 뒤 EVE에서 바뀌었어요. 새로고침하세요.",
+        "unreadable": "예측 없음: 데이터를 읽을 수 없음",
+        "needs": "{{input}} 필요",
+        "fed": "공급됨",
+        "roomUntilStop": "추출기가 멈출 때까지 여유 있음",
+        "room": "14일 이상 여유 있음"
       },
       "facts": {
         "extractors_other": "추출기",
         "factories": "공장",
-        "heads_other": "{{products}}, 헤드 {{count}}개",
-        "headsEach_other": "{{products}}, 각 헤드 {{count}}개",
-        "headsTotal_other": "{{products}}, 헤드 모두 {{count}}개",
-        "several": "{{products}} {{count}}개",
-        "stops_other": "{{what}}, {{when}}에 멈춤",
-        "stopped": "{{what}}, 멈춤",
-        "someStopped": "{{what}}, {{total}}개 중 {{stopped}}개 멈춤",
-        "making": "{{product}} {{count}}개",
-        "load": "레벨 {{level}} · CPU {{cpu}}%, 전력 {{power}}%",
-        "loadUnknown": "레벨 {{level}} · CPU와 전력은 아직 읽을 수 없어요"
+        "loadUnknown": "CPU와 전력은 아직 알 수 없음",
+        "level": "레벨 {{level}}",
+        "extractorStopped": "멈춤"
       },
-      "opened": "게임에서 마지막으로 연 {{age}} 전 기준이에요. 그 뒤로 옮긴 것이 없다면 맞아요.",
-      "loadedAgo": "건물 정보를 마지막으로 불러온 지 {{age}} 지나서 그 뒤의 변경은 빠져 있어요.",
-      "officeLine_other": "{{count, number}}개, {{m3}} m³",
+      "opened": "게임에서 마지막으로 연 지 {{age}}",
+      "loadedAgo": "건물 정보: {{age}} 전",
       "whatElse": "다른 건 뭘 만들 수 있을까요?",
       "howMade": "어떻게 만드나요?",
       "setRich": "여기에 풍부한 자원 설정",
@@ -11953,8 +11924,11 @@
         "total": "모두 {{units}}개, {{volume}}",
         "nothingTicked": "복사할 것이 없어요. 식민지를 선택하세요."
       },
-      "notLoaded": "{{name}}의 행성을 아직 불러오지 않았어요. 그 파일럿으로 한 번 전환하면 불러와요.",
-      "emptyHint": "행성을 설정하면 이 페이지가 무엇이 멈췄는지, 무엇이 가득 찼는지, 다음에 언제 로그인해야 하는지 알려 줘요."
+      "notLoaded": "{{name}}: 행성을 불러오지 않음. 이 파일럿으로 한 번 전환하세요.",
+      "emptyHint": "행성을 설정하면 이 페이지가 무엇이 멈췄는지, 무엇이 가득 찼는지, 다음에 언제 로그인해야 하는지 알려 줘요.",
+      "toDo": "할 일",
+      "storageAndLoad": "저장고와 부하",
+      "allDone": "모두 마친 뒤 ISK/일"
     }
   },
   "piShared": {
@@ -11963,13 +11937,22 @@
     "roomForItem": "{{count}}x {{pin}}",
     "chain": {
       "typeCount": "{{count}}× {{type}}",
-      "assumesPlanets_other": "행성 {{count}}개({{types}})를 가정하며, 공장은 {{host}} 행성에 둬요.",
-      "assumesCc": "각각 커맨드 센터 {{level}}레벨이 있어요.",
-      "assumesCcGuess": "각각 커맨드 센터 {{level}}레벨이 있어요 (가정: 스킬을 아직 불러오지 못했어요).",
-      "assumesRateMeasured": "헤드 {{heads}}개 추출기가 각각 시간당 약 {{rate}}개를 추출해요. 내 추출기에서 측정한 값이에요.",
-      "assumesRateAssumed": "헤드 {{heads}}개 추출기가 각각 시간당 약 {{rate}}개를 추출해요. 설정의 기본 속도예요.",
-      "assumesSale": "관세와 판매세를 뺀 판매 시장 가격으로 판매하며, 구매는 없어요.",
-      "assumesHaul_other": "주당 약 {{m3}} m³ 수송: {{count}}일마다 수송하면 1회 {{perHaul}} m³예요. 행성 간 점프는 계산하지 않아요."
+      "fact": {
+        "planets": "행성",
+        "host": "공장 위치",
+        "cc": "커맨드 센터",
+        "extractors": "추출기",
+        "haul": "수송",
+        "sale": "판매",
+        "notCounted": "제외 항목"
+      },
+      "level": "레벨 {{level}}",
+      "levelAssumed": "레벨 {{level}}(가정)",
+      "rateMeasured": "시간당 {{rate}}개, 내 추출기 측정값",
+      "rateAssumed": "시간당 {{rate}}개, 기본 속도",
+      "haulValue": "주당 {{m3}} m³, 1회 {{perHaul}} m³",
+      "saleValue": "판매 시장, 관세와 세금 제외 후",
+      "jumps": "행성 간 점프"
     },
     "pinKind": {
       "extractorControlUnit": "추출기 제어 장치",
@@ -11984,12 +11967,15 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "ISK 수치는 <hub>{{hub}}</hub> 가격 기준 추정치이며, 관세 {{percent}}%를 뺀 값이에요.",
-      "rateAssumed": "ISK 수치는 <hub>{{hub}}</hub> 가격 기준 추정치이며, 관세 {{percent}}%(가정)를 뺀 값이에요.",
-      "mixed": "ISK 수치는 <hub>{{hub}}</hub> 가격 기준 추정치이며, 관세를 뺀 값이에요.",
-      "mixedAssumed": "ISK 수치는 <hub>{{hub}}</hub> 가격 기준 추정치이며, 관세(일부 세율은 가정)를 뺀 값이에요.",
-      "nearest_other": "{{hub}}이(가) 내 식민지에서 가장 가까워요. {{count}}점프."
-    }
+      "rate": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 {{percent}}% 제외 후",
+      "rateAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 {{percent}}%(가정) 제외 후",
+      "mixed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세 제외 후",
+      "mixedAssumed": "<hub>{{hub}}</hub> 가격 기준 추정, 관세(일부 가정) 제외 후",
+      "nearest_other": "내 식민지에서 가장 가까운 곳: {{hub}}, {{count}}점프"
+    },
+    "heads_other": "헤드 {{count}}개",
+    "iskPerDayNow": "현재 ISK/일",
+    "headsEach_other": "각각 헤드 {{count}}개"
   },
   "employmentHistory": {
     "csvDurationDays": "기간 (일)",

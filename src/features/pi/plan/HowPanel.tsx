@@ -6,9 +6,9 @@ import { PlaceLink } from '@/features/entities';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useCadence } from '../cadencePref';
 import { LoadMeter } from '../DirectiveRow';
-import { buildHowTo, type HowTo } from '../findBestHowTo';
+import { buildHowTo, factoryGroups, type HowTo } from '../findBestHowTo';
 import { OwnTemplate } from '../OwnTemplate';
-import { Facts } from '../page/parts';
+import { DetailItem, Facts } from '../page/parts';
 import type { Translate } from '@/lib/translate';
 import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
@@ -17,10 +17,9 @@ import type { PlanPage } from './planPage';
 import { isk } from './planPageText';
 import { Art, Part } from './planParts';
 
-function pinLines(how: HowTo, recipe: RecipeRank, page: PlanPage, t: Translate) {
-  const { names } = page;
-  const extractors = recipe.layout?.pins.extractorControlUnit ?? how.extractors.length;
-  const lines: { key: string; icon: ReactNode; text: string }[] = [
+function pinLines(how: HowTo, { names }: PlanPage, t: Translate) {
+  const heads = how.headsPerExtractor;
+  const lines: { key: string; icon: ReactNode; text: string; detail?: string }[] = [
     {
       key: 'pad',
       icon: <Icon.PiLaunchpad className="size-5" aria-hidden="true" />,
@@ -35,31 +34,18 @@ function pinLines(how: HowTo, recipe: RecipeRank, page: PlanPage, t: Translate) 
           },
         ]
       : []),
-    ...how.extractors.map(({ typeId }) => ({
+    ...how.extractors.map(({ typeId, count }) => ({
       key: `raw-${typeId}`,
       icon: <Art typeId={typeId} size={20} />,
-      text: t('piPlan.page.how.extractor', {
-        count: how.extractors.length === 1 ? extractors : 1,
-        item: names.type(typeId),
-      }),
+      text: t('piPlan.page.how.extractor', { count, item: names.type(typeId) }),
+      detail: heads === null ? undefined : t('piShared.headsEach', { count: heads }),
+    })),
+    ...factoryGroups(how.factories).map(({ kind, count, typeIds }) => ({
+      key: `${kind}-${typeIds[0]}`,
+      icon: <Art typeId={typeIds[0]} size={20} />,
+      text: t(`piPlan.page.how.${kind}`, { count, items: typeList(names, typeIds) }),
     })),
   ];
-  for (const { kind, count, makes } of how.factories) {
-    const groups = count === makes.length ? makes.map((make) => [make]) : [makes];
-    for (const group of groups) {
-      lines.push({
-        key: `${kind}-${group[0].typeId}`,
-        icon: <Art typeId={group[0].typeId} size={20} />,
-        text: t(`piPlan.page.how.${kind}`, {
-          count: groups.length === 1 ? count : 1,
-          items: typeList(
-            names,
-            group.map((make) => make.typeId)
-          ),
-        }),
-      });
-    }
-  }
   return lines;
 }
 
@@ -94,18 +80,10 @@ export function HowPanel({
       </Part>
       <Part heading={t('piPlan.page.how.build')}>
         <ul className="divide-y divide-line">
-          {pinLines(how, recipe, page, t).map((line) => (
-            <li key={line.key} className="flex items-center gap-2 py-1.5 text-sm">
-              <span className="flex size-5 shrink-0 justify-center text-text-dim">{line.icon}</span>
-              {line.text}
-            </li>
+          {pinLines(how, page, t).map(({ key, icon, text, detail }) => (
+            <DetailItem key={key} icon={icon} text={text} detail={detail} />
           ))}
         </ul>
-        {how.headsPerExtractor !== null && (
-          <p className="text-xs text-text-dim">
-            {t('piPlan.page.how.heads', { count: how.headsPerExtractor })}
-          </p>
-        )}
         {how.fit ? (
           <>
             <p className="text-xs text-text-dim">

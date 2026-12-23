@@ -1,35 +1,95 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { Button, Disclosure, RowMoreActions } from '@/components/ui';
+import { useTranslation } from 'react-i18next';
+import { Button, Disclosure } from '@/components/ui';
 import { PlaceLink } from '@/features/entities';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { Facts, OpenRow, type Fact } from '../page/parts';
+import { DetailColumn, DetailColumns, DetailItem, OpenRow } from '../page/parts';
+import { PlanetImage } from '../PlanetImage';
 import type { PlanAdvice } from '../planAdviceModel';
 import { usePiSettings } from '../piSettings';
 import { useAccountPlan } from '../useAccountPlan';
 import { planetList, typeList, units } from '../piText';
 import { buildMixView, type MixChange } from './improveView';
 import type { PlanPage } from './planPage';
-import {
-  gainText,
-  insteadOfText,
-  mixHow,
-  mixIntro,
-  mixMakeOn,
-  morePerDayText,
-  thinSalesText,
-  uniqueTypes,
-} from './planPageText';
-import { Art, ProductMenu } from './planParts';
+import { gainText, isk, mixHow, morePerDayText, thinSalesText, uniqueTypes } from './planPageText';
+import { Art, DetailActions, ProductMenu } from './planParts';
 
-function listFact(key: string, label: string, lines: readonly string[]): Fact[] {
-  if (lines.length === 0) return [];
-  const value = lines.map((line) => (
-    <span key={line} className="block not-first:mt-1">
-      {line}
-    </span>
-  ));
-  return [{ key, label, value }];
+function MixDetail({ change, page }: { change: MixChange; page: PlanPage }) {
+  const { t } = useTranslation();
+  const { names, hub, snapshot } = page;
+  const typeOf = new Map(
+    snapshot.colonies.map(({ planet_id, planet_type }) => [planet_id, planet_type])
+  );
+  const image = (planetId: number) => {
+    const type = typeOf.get(planetId);
+    return type && <PlanetImage type={type} size={20} />;
+  };
+  const end = (from: MixChange['hauls'][number]['from']) =>
+    from === 'hub' ? hub.systemName : names.planet(from);
+  const replaced = change.insteadOf.filter(({ typeIds }) => typeIds.length > 0);
+  return (
+    <DetailColumns>
+      <DetailColumn heading={t('piPlan.page.mix.makeOn')}>
+        <ul>
+          <DetailItem icon={image(change.hostId)} text={names.planet(change.hostId)} />
+        </ul>
+      </DetailColumn>
+      {change.hauls.length > 0 && (
+        <DetailColumn heading={t('piPlan.page.fact.haul')}>
+          <ul>
+            {change.hauls.map((move) => (
+              <DetailItem
+                key={`${move.from}-${move.to}-${move.typeId}`}
+                icon={<Art typeId={move.typeId} size={20} />}
+                text={names.type(move.typeId)}
+                detail={`${end(move.from)} → ${names.planet(move.to)}`}
+                figure={t('piPlan.page.m3PerWeek', { m3: units(move.m3PerWeek) })}
+              />
+            ))}
+          </ul>
+        </DetailColumn>
+      )}
+      {change.buys.length > 0 && (
+        <DetailColumn heading={t('piPlan.page.mix.buy')}>
+          <ul>
+            {uniqueTypes(change.buys).map((typeId) => (
+              <DetailItem
+                key={typeId}
+                icon={<Art typeId={typeId} size={20} />}
+                text={names.type(typeId)}
+                detail={<PlaceLink id={hub.systemId}>{hub.systemName}</PlaceLink>}
+              />
+            ))}
+          </ul>
+        </DetailColumn>
+      )}
+      {replaced.length > 0 && (
+        <DetailColumn heading={t('piPlan.page.mix.insteadOf')}>
+          <ul>
+            {replaced.map(({ planetId, typeIds }) => (
+              <DetailItem
+                key={planetId}
+                icon={image(planetId)}
+                text={typeList(names, typeIds)}
+                detail={
+                  change.skipsQuickWinsOf.includes(planetId)
+                    ? `${names.planet(planetId)} · ${t('piPlan.page.mix.skip')}`
+                    : names.planet(planetId)
+                }
+              />
+            ))}
+          </ul>
+        </DetailColumn>
+      )}
+      {change.thin && (
+        <DetailColumn heading={t('piPlan.page.fact.sales')}>
+          <p className="py-1 text-xs text-warning">
+            {thinSalesText(t, change.thin, hub.regionName)}
+          </p>
+        </DetailColumn>
+      )}
+    </DetailColumns>
+  );
 }
 
 function MixRow({
@@ -44,57 +104,8 @@ function MixRow({
   onToggle: () => void;
 }) {
   const { t } = useTranslation();
-  const { names, hub, planProduct } = page;
+  const { names, planProduct } = page;
   const name = names.type(change.typeId);
-  const facts: Fact[] = [
-    {
-      key: 'on',
-      label: t('piPlan.page.mix.makeOn'),
-      value: mixMakeOn(t, change, names),
-    },
-    ...listFact(
-      'haul',
-      t('piPlan.page.fact.haul'),
-      change.hauls.map((move) =>
-        t('piPlan.page.mix.haulValue', {
-          m3: units(move.m3PerWeek),
-          item: names.type(move.typeId),
-        })
-      )
-    ),
-    ...(change.buys.length > 0
-      ? [
-          {
-            key: 'buy',
-            label: t('piPlan.page.mix.buy'),
-            value: (
-              <Trans
-                t={t}
-                i18nKey="piPlan.page.mix.buyAt"
-                values={{ items: typeList(names, uniqueTypes(change.buys)), hub: hub.systemName }}
-                components={{ place: <PlaceLink id={hub.systemId}>{hub.systemName}</PlaceLink> }}
-              />
-            ),
-          },
-        ]
-      : []),
-    ...listFact(
-      'instead',
-      t('piPlan.page.mix.insteadOf'),
-      change.insteadOf
-        .filter((replaced) => replaced.typeIds.length > 0)
-        .map((replaced) => insteadOfText(t, change, replaced, names))
-    ),
-    ...(change.thin
-      ? [
-          {
-            key: 'sales',
-            label: t('piPlan.page.fact.sales'),
-            value: thinSalesText(t, change.thin, hub.regionName),
-          },
-        ]
-      : []),
-  ];
   return (
     <ProductMenu typeId={change.typeId} name={name}>
       <div className="border-t border-line first:border-t-0">
@@ -104,13 +115,12 @@ function MixRow({
           className="min-h-14 py-2"
           detail={
             <div className="space-y-3">
-              <Facts facts={facts} />
-              <span className="flex flex-wrap items-center gap-2">
+              <MixDetail change={change} page={page} />
+              <DetailActions>
                 <Button size="sm" onClick={() => planProduct(change.typeId)}>
                   {t('piPlan.page.planProduct')}
                 </Button>
-                <RowMoreActions variant="ghost" size="sm" />
-              </span>
+              </DetailActions>
             </div>
           }
         >
@@ -166,8 +176,12 @@ function Mix({ advice, page }: { advice: PlanAdvice; page: PlanPage }) {
       className="border-t border-line"
     >
       <p className="px-3 py-2 text-xs text-text-dim">
-        {mixIntro(t, mix)}
-        {mix.unknownCount > 0 && ` ${t('piPlan.account.unknown', { count: mix.unknownCount })}`}
+        {[
+          t('piPlan.page.mix.intro', { isk: isk(mix.totalPerDay) }),
+          mix.unknownCount > 0 && t('piPlan.page.improve.leftOut', { count: mix.unknownCount }),
+        ]
+          .filter((part) => !!part)
+          .join(' · ')}
       </p>
       {mix.changes.map((change) => (
         <MixRow

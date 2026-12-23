@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PiData } from '@/sde/types';
 import type { RecipeRank } from '@/engine/pi/planRecipes';
-import { buildHowTo, setupParts } from './findBestHowTo';
+import { buildHowTo, factoryGroups } from './findBestHowTo';
 
 const pi = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
@@ -92,13 +92,19 @@ describe('buildHowTo', () => {
   });
 });
 
-describe('setupParts', () => {
-  it('counts extractors and factories, zero when absent', () => {
-    expect(setupParts({ extractorControlUnit: 2, basic: 2, advanced: 1 })).toEqual({
-      extractors: 2,
-      basic: 2,
-      advanced: 1,
-      highTech: 0,
-    });
+describe('factoryGroups', () => {
+  const make = (typeId: number) => ({ typeId, name: String(typeId) });
+
+  it('gives each product its own line when every factory makes a different one', () => {
+    expect(factoryGroups([{ kind: 'basic', count: 2, makes: [make(1), make(2)] }])).toEqual([
+      { kind: 'basic', count: 1, typeIds: [1] },
+      { kind: 'basic', count: 1, typeIds: [2] },
+    ]);
+  });
+
+  it('keeps one line with the count when the split per product is not known', () => {
+    expect(factoryGroups([{ kind: 'basic', count: 3, makes: [make(1), make(2)] }])).toEqual([
+      { kind: 'basic', count: 3, typeIds: [1, 2] },
+    ]);
   });
 });

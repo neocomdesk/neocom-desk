@@ -1,5 +1,4 @@
 import type { RecipeFit, RecipeRank } from '@/engine/pi/planRecipes';
-import type { PinCounts } from '@/engine/pi/types';
 import type { PiData } from '@/sde/types';
 
 export const DAYS_PER_WEEK = 7;
@@ -18,7 +17,7 @@ export interface HowToFactoryLine {
 export interface HowTo {
   launchpads: number;
   storage: number;
-  extractors: HowToItem[];
+  extractors: (HowToItem & { count: number })[];
   headsPerExtractor: number | null;
   factories: HowToFactoryLine[];
   fit: RecipeFit | null;
@@ -26,18 +25,18 @@ export interface HowTo {
   m3PerWeek: number;
 }
 
-export function setupParts(pins: PinCounts): {
-  extractors: number;
-  basic: number;
-  advanced: number;
-  highTech: number;
-} {
-  return {
-    extractors: pins.extractorControlUnit ?? 0,
-    basic: pins.basic ?? 0,
-    advanced: pins.advanced ?? 0,
-    highTech: pins.highTech ?? 0,
-  };
+export interface FactoryGroup {
+  kind: HowToFactoryLine['kind'];
+  count: number;
+  typeIds: number[];
+}
+
+export function factoryGroups(factories: readonly HowToFactoryLine[]): FactoryGroup[] {
+  return factories.flatMap(({ kind, count, makes }) =>
+    count === makes.length
+      ? makes.map(({ typeId }) => ({ kind, count: 1, typeIds: [typeId] }))
+      : [{ kind, count, typeIds: makes.map(({ typeId }) => typeId) }]
+  );
 }
 
 export function buildHowTo(recipe: RecipeRank, pi: PiData): HowTo | null {
@@ -63,7 +62,11 @@ export function buildHowTo(recipe: RecipeRank, pi: PiData): HowTo | null {
   return {
     launchpads: pins.launchpad ?? 0,
     storage: pins.storage ?? 0,
-    extractors: layout.extracts.map((typeId) => ({ typeId, name: nameOf(typeId) })),
+    extractors: layout.extracts.map((typeId) => ({
+      typeId,
+      name: nameOf(typeId),
+      count: layout.extracts.length === 1 ? (pins.extractorControlUnit ?? 1) : 1,
+    })),
     headsPerExtractor: layout.headsPerExtractor ?? null,
     factories,
     fit: layout.fit ?? null,

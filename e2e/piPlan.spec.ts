@@ -66,7 +66,7 @@ for (const [label, viewport] of VIEWPORTS) {
       await page
         .getByRole('button', { name: /^Best use of all your planets/ })
         .click({ timeout: 20_000 });
-      await expect(page.getByText(/It takes hauling between planets\./)).toBeVisible();
+      await expect(page.getByText(/^Est\. .*\/day in all/)).toBeVisible();
       await expectNoPageOverflow(page);
     });
 
@@ -89,7 +89,7 @@ for (const [label, viewport] of VIEWPORTS) {
       await page.getByRole('button', { name: /^Lava/ }).click();
       const add = page.getByRole('dialog', { name: 'Add a Lava planet' });
       await expect(add.getByText(/products it unlocks/)).toBeVisible();
-      await expect(add.getByText(/All 6 of your planet slots are used/)).toBeVisible();
+      await expect(add.getByText('6 of 6 used')).toBeVisible();
       await expectNoPageOverflow(page);
     });
 

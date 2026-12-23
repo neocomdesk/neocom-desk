@@ -199,14 +199,10 @@ describe('PiMapTab selected product', () => {
   it('draws the chain with have against need, stopped marks and the recipe', () => {
     state = ready();
     show(goal);
-    expect(
-      screen.getByText('You make this on Tanoo I, with Electrolytes from Tanoo V.')
-    ).toBeInTheDocument();
+    expect(screen.getByText('Made on Tanoo I · Electrolytes from Tanoo V')).toBeInTheDocument();
     expect(diagram().getByText('120 of 240 a day')).toBeInTheDocument();
     expect(diagram().getAllByText('stopped now').length).toBeGreaterThan(0);
-    expect(
-      screen.getByText('40 Electrolytes + 40 Water make 5 Coolant every 60 minutes')
-    ).toBeInTheDocument();
+    expect(screen.getByText('40 Electrolytes + 40 Water → 5 Coolant · 60 min')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Plan this product' })).toHaveAttribute(
       'href',
       '/planetary-industry/plan?goals=9832%3A240&type=9832'
@@ -231,7 +227,7 @@ describe('PiMapTab selected product', () => {
     });
     show(goal);
     expect(diagram().getByText('at least 120 of 240 a day')).toBeInTheDocument();
-    expect(screen.getByText(/^Up to 120 a day short of your goal/)).toBeInTheDocument();
+    expect(screen.getByText(/^Up to 120 a day short/)).toBeInTheDocument();
   });
 
   it('offers the extra factory and ticks the shared planned factory', async () => {
@@ -239,12 +235,12 @@ describe('PiMapTab selected product', () => {
     offers = [offer];
     show(goal);
     const box = screen.getByRole('checkbox', {
-      name: /120 a day short of your goal\. A second Coolant factory on Tanoo I adds up to 120\./,
+      name: /120 a day short · Second Coolant factory on Tanoo I: up to \+120/,
     });
     await userEvent.click(box);
     expect(usePlannedFactories.getState().value).toEqual(['9:1:9832:1']);
-    await waitFor(() => expect(screen.queryByText(/short of your goal/)).not.toBeInTheDocument());
-    expect(screen.getByRole('checkbox', { name: /A second Coolant factory/ })).toBeChecked();
+    await waitFor(() => expect(screen.queryByText(/a day short/)).not.toBeInTheDocument());
+    expect(screen.getByRole('checkbox', { name: /Second Coolant factory/ })).toBeChecked();
   });
 });
 
@@ -274,8 +270,8 @@ describe('PiMapTab offer while stopped', () => {
     state = stopped();
     offers = [offer];
     show('?product=9832&goals=9832%3A120');
-    expect(screen.getByText(/120 a day short of your goal/)).toBeInTheDocument();
-    expect(screen.getByText(/Counted as 0 while/)).toBeInTheDocument();
+    expect(screen.getByText(/120 a day short/)).toBeInTheDocument();
+    expect(screen.getByText(/counted as 0/)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
@@ -283,7 +279,7 @@ describe('PiMapTab offer while stopped', () => {
     state = stopped();
     offers = [offer];
     show(goal);
-    expect(screen.getByRole('checkbox', { name: /adds up to 120/ })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /up to \+120/ })).toBeInTheDocument();
   });
 });
 
@@ -307,7 +303,7 @@ describe('PiMapTab states', () => {
     show('?product=9832');
     expect(screen.getByRole('combobox')).toHaveValue('any');
     expect(screen.queryByText('You make this now')).not.toBeInTheDocument();
-    expect(screen.getByText('Runs on one Gas or Storm planet.')).toBeInTheDocument();
+    expect(screen.getByText('One Gas or Storm planet')).toBeInTheDocument();
   });
 
   it('hides ISK and says so when prices could not be read', () => {

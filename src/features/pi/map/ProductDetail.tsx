@@ -118,26 +118,28 @@ export function ProductDetail({
           <ChainList {...chain} />
         </div>
       )}
-      {recipe && (
-        <p className="pt-3 text-xs text-text-dim">
-          {t('piMap.page.recipe', {
-            inputs: recipe.inputs
-              .map((input) => `${formatCount(input.quantity)} ${names.type(input.typeId)}`)
-              .join(' + '),
-            quantity: formatCount(recipe.quantity),
-            product: name,
-            count: recipe.cycleMinutes,
-          })}
-        </p>
-      )}
-      <GoalShortLine shortfall={shortfall} choices={choices} partial={partial} names={names} />
-      {recipe && (
-        <div className="pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3 pt-3">
+        <div className="min-w-0 space-y-2">
+          <GoalShortLine shortfall={shortfall} choices={choices} partial={partial} names={names} />
+          {recipe && (
+            <p className="text-xs text-text-dim">
+              {t('piMap.page.recipe', {
+                inputs: recipe.inputs
+                  .map((input) => `${formatCount(input.quantity)} ${names.type(input.typeId)}`)
+                  .join(' + '),
+                quantity: formatCount(recipe.quantity),
+                product: name,
+                minutes: recipe.cycleMinutes,
+              })}
+            </p>
+          )}
+        </div>
+        {recipe && (
           <Link to={piPlanProductHref(typeId, search)} className={buttonClassName({ size: 'sm' })}>
             {t('piMap.page.plan')}
           </Link>
-        </div>
-      )}
+        )}
+      </div>
       {usedIn.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-xs">
           <span className="text-text-dim">{t('piMap.page.usedIn')}</span>

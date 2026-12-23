@@ -16,9 +16,7 @@ for (const [label, viewport] of VIEWPORTS) {
       await openTanoo(page, `./planetary-industry/map?product=${COOLANT}`);
       const heading = page.getByRole('heading', { name: /^Coolant/ });
       await expect(heading).toBeVisible({ timeout: 20_000 });
-      await expect(
-        page.getByText('You make this on Tanoo I, with Electrolytes from Tanoo V.')
-      ).toBeVisible();
+      await expect(page.getByText('Made on Tanoo I · Electrolytes from Tanoo V')).toBeVisible();
       await expectNoPageOverflow(page);
 
       const detail = page.locator('section', { has: heading }).last();

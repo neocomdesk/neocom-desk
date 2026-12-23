@@ -5,7 +5,6 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { cx } from '@/lib/cx';
 import { toggleInSet } from '@/lib/sets';
 import type { PiPinKind } from '@/sde/types';
-import { LoadMeter } from '../DirectiveRow';
 import type { PiNames } from '../piText';
 import { usePlanTicks } from '../planTicksPref';
 import type { ImproveChange } from './improveView';
@@ -33,7 +32,7 @@ export function RebuildSteps({ change, names }: { change: ImproveChange; names: 
   const { t } = useTranslation();
   const ticked = usePlanTicks((state) => state.value);
   const setTicked = usePlanTicks((state) => state.setValue);
-  const { stages, tickIds, loadAfter } = change;
+  const { stages, tickIds } = change;
   const done = new Set(tickIds.filter((id) => ticked.includes(id)));
   const total = tickIds.length;
   const finished = done.size === total;
@@ -118,15 +117,6 @@ export function RebuildSteps({ change, names }: { change: ImproveChange; names: 
           </li>
         ))}
       </ol>
-      {loadAfter && (
-        <div className="grid max-w-xl items-center gap-x-6 gap-y-1 text-xs sm:grid-cols-[auto_1fr_1fr]">
-          <span className="text-text-dim">
-            {t('piPlan.page.improve.loadAfter', { level: loadAfter.level })}
-          </span>
-          <LoadMeter label={t('piPlan.find.cpu')} used={loadAfter.cpuPercent} budget={100} />
-          <LoadMeter label={t('piPlan.find.power')} used={loadAfter.powerPercent} budget={100} />
-        </div>
-      )}
     </div>
   );
 }

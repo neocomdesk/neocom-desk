@@ -71,7 +71,9 @@ describe('what is best to build', () => {
       (each) => each.typeId === row.typeId && each.planetType === row.planetType
     )!;
     expect(row.m3PerWeek).toBeCloseTo(source.m3PerDay * 7, 6);
-    expect(row.parts!.extractors).toBe(source.layout!.pins.extractorControlUnit);
+    expect(row.howTo!.extractors.reduce((sum, { count }) => sum + count, 0)).toBe(
+      source.layout!.pins.extractorControlUnit
+    );
   });
 
   it('flags a price spike and thin sales with the real numbers only', () => {

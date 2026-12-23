@@ -342,6 +342,17 @@ describe('the Tanoo account', () => {
     expect(toneOf(5, REACTIVE_METALS)).toBe('dim');
   });
 
+  it('gives each extractor its own raw, heads and state', () => {
+    const extractors = (id: number) => rowOf(view, id).facts.extractors;
+    expect(extractors(5)).toMatchObject([
+      { resourceTypeId: IONIC, stopped: false, soon: false },
+      { stopped: false },
+    ]);
+    expect(extractors(1)).toMatchObject([{ resourceTypeId: AQUEOUS, stopped: true }]);
+    expect(extractors(3).every(({ stopped, soon }) => !stopped && soon)).toBe(true);
+    expect(extractors(1)[0].heads).toBeGreaterThan(0);
+  });
+
   it('gives no minutes until the advice is in', () => {
     expect(viewOf(entries, { adviceState: 'pending' }).minutes).toBeNull();
   });
