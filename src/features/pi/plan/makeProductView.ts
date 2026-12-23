@@ -27,6 +27,7 @@ import { customsSummary, type CustomsSummary } from '../page/customsSummary';
 import { adviceBase, type BuiltRow } from '../planAdvice/base';
 import type { PlanAdviceInput } from '../planAdvice/types';
 import { madePerDay } from '../ownSupply';
+import type { ColonyScope } from '../colonyOwners';
 import {
   factoryOffers,
   offerId,
@@ -43,7 +44,7 @@ import { planetsMaking, runningSetup, type RunningSetup } from './runningSetup';
 
 export interface MakeProductInput {
   advice: PlanAdviceInput;
-  characterId: number;
+  scope: ColonyScope;
   goals: readonly Goal[];
   disabled: ReadonlySet<number>;
   planned: readonly string[];
@@ -239,7 +240,7 @@ function goalFixes(goal: Goal, ctx: Ctx): GoalFix[] {
   const { input, setup } = ctx;
   if (goal.unitsPerDay <= 0) return [];
   const offers = ctx.offers.filter((offer) => offer.productTypeId === goal.typeId);
-  const planned = plannedOffers(offers, input.characterId, input.planned);
+  const planned = plannedOffers(offers, input.scope, input.planned);
   const shown = [...planned];
   let have = shown.reduce(
     (sum, offer) => sum + offer.unitsPerDay,
@@ -257,7 +258,7 @@ function goalFixes(goal: Goal, ctx: Ctx): GoalFix[] {
         .reduce((sum, t) => sum + t.unitsPerHour * HOURS_PER_DAY, 0);
     return {
       ...offer,
-      id: offerId(input.characterId, offer),
+      id: offerId(input.scope, offer),
       planned: planned.includes(offer),
       leavesShort: [],
       sends: offer.inputs.flatMap(({ typeId, fromPlanetId, unitsPerDay }): FixInput[] => {

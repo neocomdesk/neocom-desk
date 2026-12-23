@@ -4,6 +4,7 @@ import type { NetworkColony } from '@/engine/pi/network';
 import { spareCapacity } from '@/engine/pi/pinBudget';
 import type { PinLoad } from '@/engine/pi/types';
 import { createLocalSetting } from '@/lib/useLocalSetting';
+import { colonyKey, type ColonyScope } from './colonyOwners';
 import { planWins } from './planAdvice/analyseColony';
 import { adviceBase, oncePerInput, type BuiltRow } from './planAdvice/base';
 import { factoryRoom } from './planAdvice/factoryRoom';
@@ -176,18 +177,18 @@ export function plannedFactoryId(
   productTypeId: number,
   existing: number
 ): string {
-  return `${characterId}:${planetId}:${productTypeId}:${existing}`;
+  return `${colonyKey(characterId, planetId)}:${productTypeId}:${existing}`;
 }
 
-export const offerId = (characterId: number, offer: FactoryOffer): string =>
-  plannedFactoryId(characterId, offer.planetId, offer.productTypeId, offer.existing);
+export const offerId = (scope: ColonyScope, offer: FactoryOffer): string =>
+  `${scope.keyOf(offer.planetId)}:${offer.productTypeId}:${offer.existing}`;
 
 export function plannedOffers(
   offers: readonly FactoryOffer[],
-  characterId: number,
+  scope: ColonyScope,
   plannedIds: readonly string[]
 ): FactoryOffer[] {
-  return offers.filter((offer) => plannedIds.includes(offerId(characterId, offer)));
+  return offers.filter((offer) => plannedIds.includes(offerId(scope, offer)));
 }
 
 export function waitingOn(

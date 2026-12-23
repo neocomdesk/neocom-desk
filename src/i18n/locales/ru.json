@@ -13983,6 +13983,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "Система №{{id}}",
     "budgetBarLabel": "Использовано: {{axis}}",
     "roomForItem": "{{count}}x {{pin}}",

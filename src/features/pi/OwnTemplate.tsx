@@ -31,20 +31,25 @@ export function OwnTemplate({
   ccSkill: number | null;
 }) {
   const { t } = useTranslation();
+  const { owners } = snapshot;
   const { copied, flash } = useCopyFeedback<'copied' | 'copyFailed'>(2000);
   const load = useCallback(() => loadOtherSources(characterId), [characterId]);
-  const { data } = useKeyedLoad(ccSkill === null ? null : String(characterId), load);
+  const { data } = useKeyedLoad(ccSkill === null || owners ? null : String(characterId), load);
+  const others = owners ? [] : data;
   const { layout } = recipe;
-  if (!layout || !data || ccSkill === null) return null;
+  if (!layout || !others || ccSkill === null) return null;
 
   const candidates = [
-    ...snapshot.colonies.map((planet) => ({
-      planet,
-      detail: snapshot.details.get(planet.planet_id),
-      planetName: snapshot.planetNames.get(planet.planet_id),
-      characterName: null,
-    })),
-    ...data,
+    ...snapshot.colonies.map((planet) => {
+      const owner = owners?.get(planet.planet_id);
+      return {
+        planet,
+        detail: snapshot.details.get(planet.planet_id),
+        planetName: snapshot.planetNames.get(planet.planet_id),
+        characterName: owner && owner.characterId !== characterId ? owner.characterName : null,
+      };
+    }),
+    ...others,
   ].flatMap(({ planet, detail, planetName, characterName }) =>
     detail
       ? [

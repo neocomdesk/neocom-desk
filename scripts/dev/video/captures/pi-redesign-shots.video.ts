@@ -32,6 +32,10 @@ const more = async (page: Page, planet: string) => {
 const showAlts = async (page: Page) => {
   await press(page, /^This character$/);
   await page.getByRole('menuitemradio', { name: /^All characters/ }).click();
+  await page.getByRole('button', { name: /^All characters · \d+$/ }).waitFor();
+};
+const showAltColonies = async (page: Page) => {
+  await showAlts(page);
   await page.getByText('Orsa Tellemar').first().waitFor();
   await page.getByText(/^About \d+ minutes$/).waitFor();
 };
@@ -78,7 +82,7 @@ const SHOTS: Record<string, Shot> = {
     alts: true,
     act: (page) => press(page, /^This character$/),
   },
-  'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAlts },
+  'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAltColonies },
   'colonies-customs': { path: 'colonies', ready: /ISK\/day/, act: openCustoms },
   'colonies-supply-two-sources': { path: 'colonies', ready: /ISK\/day/, twoMakers: true },
   'colonies-none': { path: 'colonies', ready: /No colonies yet/, planets: 'none' },
@@ -174,6 +178,79 @@ const SHOTS: Record<string, Shot> = {
   },
   'plan-none': { path: 'plan?q=make-more', ready: /No colonies to plan/, planets: 'none' },
   'plan-no-prices': { path: 'plan?q=make-more', ready: /Prices unavailable/, pricesDown: true },
+  'plan-improve-alts': {
+    path: 'plan?q=make-more',
+    ready: /worth changing/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await press(page, /^Leave as they are/);
+      await page.getByText('Orsa Tellemar').first().waitFor();
+    },
+  },
+  'plan-best-use-alts': {
+    path: 'plan?q=make-more',
+    ready: /worth changing/,
+    alts: true,
+    haulBetween: true,
+    act: async (page) => {
+      await showAlts(page);
+      await press(page, /^Best use of all/);
+      await page
+        .getByRole('button', { name: /planets.*more|\+.*day/i })
+        .last()
+        .click();
+    },
+  },
+  'plan-best-to-build-alts': {
+    path: 'plan?q=find-best',
+    ready: /Bigger chains/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await page
+        .getByText(/9 of 9 planet slots used/)
+        .first()
+        .waitFor();
+      await press(page, /^Biomass/);
+    },
+  },
+  'plan-make-product-alts': {
+    path: 'plan?q=product&goals=2327:120',
+    ready: /of 120/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await page
+        .getByText(/Orsa Tellemar/)
+        .first()
+        .waitFor();
+      await press(page, /^Everything Microfiber/);
+      await press(page, /^Planets and customs/);
+    },
+  },
+  'plan-customs-alts': {
+    path: `plan?${GOALS}`,
+    ready: /of 240/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await openCustoms(page);
+      await page.getByText('Orsa Tellemar').first().waitFor();
+    },
+  },
+  'map-alts': {
+    path: 'map?product=2327&goals=2327:120',
+    ready: /a day short/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await page
+        .getByText(/Orsa Tellemar/)
+        .first()
+        .waitFor();
+    },
+  },
   map: { path: 'map?product=9832&goals=9832:240', ready: /a day short/ },
   'map-whole': {
     path: 'map?product=9832',

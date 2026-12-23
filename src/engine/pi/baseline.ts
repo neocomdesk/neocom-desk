@@ -43,7 +43,26 @@ function compareTie(a: ExtractionSlot[], b: ExtractionSlot[]): number {
   return ecus(a) - ecus(b);
 }
 
+type BaselineArgs = readonly unknown[];
+
+const lastBaseline = new WeakMap<PlannerColony, { args: BaselineArgs; result: ColonyBaseline }>();
+
 export function colonyBaseline(
+  colony: PlannerColony,
+  pi: PiData,
+  policy: PlannerPolicy,
+  books: PriceBooks
+): ColonyBaseline {
+  const { maxEcusPerColony, maxP0TypesPerColony, extraEcuFactor } = policy;
+  const args = [pi, books, maxEcusPerColony, maxP0TypesPerColony, extraEcuFactor];
+  const last = lastBaseline.get(colony);
+  if (last && args.every((arg, i) => arg === last.args[i])) return last.result;
+  const result = workOutBaseline(colony, pi, policy, books);
+  lastBaseline.set(colony, { args, result });
+  return result;
+}
+
+function workOutBaseline(
   colony: PlannerColony,
   pi: PiData,
   policy: PlannerPolicy,

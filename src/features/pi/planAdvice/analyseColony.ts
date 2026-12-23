@@ -384,7 +384,7 @@ export function analyseColony(input: PlanAdviceInput, row: BuiltRow): ColonyWork
     pi,
     books,
     haulHours,
-    ccSkill: input.skills.commandCenterUpgrades,
+    ccSkill: (snapshot.owners?.get(planetId) ?? input.skills).commandCenterUpgrades,
     picked: input.prefs.richness?.get(planetId),
     todayM3PerDay,
   });

@@ -138,7 +138,7 @@ export function MakeProduct({
 }: Omit<GoalEdits, 'onDisabledChange'> & { input: PlanAdviceInput | null; page: PlanPage }) {
   const { search } = useLocation();
   const { t } = useTranslation();
-  const { snapshot, names, hub, characterId, show } = page;
+  const { snapshot, names, hub, scope, show } = page;
   const { buyTiers } = useSellHub();
   const maxP0Types = useGoalPlannerPrefs((state) => state.value.maxP0Types);
   const planned = usePlannedFactories((state) => state.value);
@@ -169,7 +169,7 @@ export function MakeProduct({
       input && hydrated
         ? buildMakeProductView({
             advice: input,
-            characterId,
+            scope,
             goals: solved,
             disabled: disabledSet,
             planned,
@@ -183,7 +183,7 @@ export function MakeProduct({
     [
       input,
       hydrated,
-      characterId,
+      scope,
       solved,
       disabledSet,
       planned,

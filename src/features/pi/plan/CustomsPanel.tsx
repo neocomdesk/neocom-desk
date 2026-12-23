@@ -106,9 +106,10 @@ export function CustomsPanel({
           {rows.map((row) => {
             const { planetId, excluded } = row;
             const off = disabled.includes(planetId);
-            const name = names.planet(planetId);
+            const { planet, character } = names.colony(planetId);
+            const owner = input?.snapshot.owners?.get(planetId) ?? { characterId, planetId };
             const write = (percent: number | null) =>
-              void writeColonyCustoms(characterId, planetId, percent);
+              void writeColonyCustoms(owner.characterId, owner.planetId, percent);
             return (
               <li key={planetId} className="flex items-center gap-3 py-2 text-sm">
                 <label className="flex min-w-0 flex-1 items-center gap-3 touch:min-h-11">
@@ -123,8 +124,9 @@ export function CustomsPanel({
                   />
                   <PlanetImage type={row.planetType} size={24} />
                   <span className={cx('min-w-0', (off || excluded !== null) && 'text-text-dim')}>
-                    {name}{' '}
+                    {planet}{' '}
                     <span className="block text-xs text-text-dim">
+                      {character && `${character} · `}
                       {excluded !== null
                         ? excludedText(t, excluded)
                         : off
@@ -137,7 +139,9 @@ export function CustomsPanel({
                   commitOn="blur"
                   value={row.colonyOverridden ? customsRatePercent(row.taxRate) : null}
                   placeholder={String(customsRatePercent(row.inherited.taxRate))}
-                  aria-label={t('piPlan.page.customs.planetLabel', { planet: name })}
+                  aria-label={t('piPlan.page.customs.planetLabel', {
+                    planet: names.planet(planetId),
+                  })}
                   onCommit={write}
                   onClear={() => write(null)}
                 />

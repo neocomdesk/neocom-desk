@@ -3,6 +3,7 @@ import type { CharacterPlanet, CharacterPlanetDetail, PlanetPin } from '@/esi/en
 import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { RecipeRow } from '@/engine/pi/planRecipes';
 import { HOUR_MS } from '@/lib/age';
+import { colonyScope } from '../colonyOwners';
 import type { ChainEstimateView } from '../chainEstimateModel';
 import type { FactoryOffer } from '../plannedFactory';
 import { offerId } from '../plannedFactory';
@@ -197,7 +198,7 @@ describe('a colony with every extractor stopped', () => {
         goals,
         ownership: idle,
         offers: [],
-        characterId: 9,
+        scope: colonyScope(undefined, 9),
         plannedIds: [],
       })
     ).toMatchObject({
@@ -398,7 +399,7 @@ const offer: FactoryOffer = {
     { typeId: ELECTROLYTES, unitsPerDay: 960, fromPlanetId: GAS },
   ],
 };
-const PLANNED = [offerId(9, offer)];
+const PLANNED = [offerId(colonyScope(undefined, 9), offer)];
 
 describe('a planned factory on the map', () => {
   const goals = [{ typeId: COOLANT, unitsPerDay: 240 }];
@@ -441,7 +442,7 @@ describe('a planned factory on the map', () => {
         pi,
         ownership,
         offers: [offer],
-        characterId: 9,
+        scope: colonyScope(undefined, 9),
         plannedIds: PLANNED,
       })
     ).toMatchObject({
@@ -460,7 +461,7 @@ describe('offerChoices', () => {
       goals: [{ typeId: COOLANT, unitsPerDay: perDay }],
       ownership: own,
       offers,
-      characterId: 9,
+      scope: colonyScope(undefined, 9),
       plannedIds,
     });
 
@@ -486,7 +487,7 @@ describe('goalShortfall', () => {
       goals: [{ typeId: COOLANT, unitsPerDay: 240 }],
       ownership: own,
       offers: [offer],
-      characterId: 9,
+      scope: colonyScope(undefined, 9),
       plannedIds: [],
       pi,
       ...over,

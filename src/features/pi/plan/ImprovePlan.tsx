@@ -16,6 +16,7 @@ import { useHydratedStore } from '@/lib/useHydratedStore';
 import { LoadMeter } from '../DirectiveRow';
 import { Facts, Figures, Headline, HeadlineTitle, OpenRow, type Figure } from '../page/parts';
 import { PlanetImage } from '../PlanetImage';
+import type { ColonyScope } from '../colonyOwners';
 import type { PlanAdvice } from '../planAdviceModel';
 import { usePlanPreference, usePlanTicks } from '../planTicksPref';
 import { piColoniesHref } from '../piPlanLink';
@@ -32,7 +33,7 @@ import {
   quickWinsText,
   tripsText,
 } from './planPageText';
-import { Art, DetailActions, ProductMenu, Section } from './planParts';
+import { Art, ColonyName, DetailActions, ProductMenu, Section } from './planParts';
 import { RebuildSteps } from './RebuildSteps';
 import { pruneRebuildTicks } from './rebuildChecklist';
 
@@ -110,7 +111,7 @@ function ChangeRow({
           </span>
           <span className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-0.5 lg:grid-cols-[13rem_1fr_9rem]">
             <span className="text-sm font-semibold text-accent">
-              {names.planet(change.planetId)}
+              <ColonyName names={names} planetId={change.planetId} />
             </span>{' '}
             <span className="order-3 col-span-2 flex flex-wrap items-center gap-1.5 text-sm lg:order-2 lg:col-span-1">
               {change.fromTypeIds.map((typeId) => (
@@ -212,7 +213,7 @@ function ImproveHeadline({ view, byHaul }: { view: ImproveView; byHaul: boolean 
   );
 }
 
-function usePrunedTicks(view: ImproveView, advice: PlanAdvice, characterId: number) {
+function usePrunedTicks(view: ImproveView, advice: PlanAdvice, scope: ColonyScope) {
   const ticked = usePlanTicks((state) => state.value);
   const setTicked = usePlanTicks((state) => state.setValue);
   const hydrated = useHydratedStore(usePlanTicks);
@@ -220,24 +221,24 @@ function usePrunedTicks(view: ImproveView, advice: PlanAdvice, characterId: numb
     if (!hydrated) return;
     const live = new Set(view.changes.flatMap((change) => change.tickIds));
     const notRead = new Set(advice.excluded.map((colony) => colony.planetId));
-    const kept = pruneRebuildTicks(ticked, characterId, advice.colonies, live, notRead);
+    const kept = pruneRebuildTicks(ticked, scope, advice.colonies, live, notRead);
     if (kept.length !== ticked.length) void setTicked(kept);
-  }, [hydrated, ticked, setTicked, view.changes, advice, characterId]);
+  }, [hydrated, ticked, setTicked, view.changes, advice, scope]);
 }
 
 export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPage }) {
   const { t } = useTranslation();
-  const { snapshot, characterId, names } = page;
+  const { snapshot, scope, names } = page;
   const { hash, search, key: locationKey } = useLocation();
   const view = useMemo(
     () =>
       buildImproveView({
         advice,
         pi: snapshot.pi,
-        characterId,
+        scope,
         colonies: snapshot.colonies,
       }),
-    [advice, snapshot, characterId]
+    [advice, snapshot, scope]
   );
   const [open, setOpen] = useState<number | null>(null);
   const [keptOpen, setKeptOpen] = useState(false);
@@ -258,7 +259,7 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
     row.scrollIntoView?.({ block: 'start' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [landed]);
-  usePrunedTicks(view, advice, characterId);
+  usePrunedTicks(view, advice, scope);
 
   const byHaul = view.preference === 'haul';
   const { hauling, quickWins } = view;
@@ -303,7 +304,9 @@ export function ImprovePlan({ advice, page }: { advice: PlanAdvice; page: PlanPa
                   ) : (
                     <span />
                   )}
-                  <span className="min-w-24 font-semibold">{names.planet(colony.planetId)}</span>
+                  <span className="min-w-24 font-semibold">
+                    <ColonyName names={names} planetId={colony.planetId} />
+                  </span>
                   <span className="text-text-dim">{typeList(names, colony.typeIds)}</span>
                   <span className={colony.measured ? 'text-text-dim' : 'text-warning'}>
                     {keptReason(t, colony)}

@@ -11939,6 +11939,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}}({{character}})",
     "systemLabel": "항성계 #{{id}}",
     "budgetBarLabel": "{{axis}} 사용량",
     "roomForItem": "{{count}}x {{pin}}",
