@@ -7,6 +7,7 @@ import { ExtractionsTab } from './ExtractionsTab';
 import { MinerDetail } from './MinerDetail';
 import { MinersTab } from './MinersTab';
 import { MoonDetail } from './MoonDetail';
+import { RefineriesTab } from './RefineriesTab';
 import { RefineryPage } from './RefineryPage';
 import { OverviewTab } from './OverviewTab';
 import { LateNoticesTab } from './LateNoticesTab';
@@ -14,7 +15,7 @@ import { MOONS_TABS } from './moonsPaths';
 import { tabBarTabs } from '@/lib/pageTabs';
 import { useTranslation } from 'react-i18next';
 
-type SectionTab = 'overview' | 'extractions' | 'miners' | 'late-notices';
+type SectionTab = 'overview' | 'extractions' | 'refineries' | 'miners' | 'late-notices';
 
 function Page({ children, tab }: { children: ReactNode; tab?: SectionTab }) {
   const { t } = useTranslation();
@@ -107,6 +108,15 @@ export const Extractions: Story = {
   ),
 };
 export const ExtractionsPhone: Story = { ...Extractions, ...phone };
+
+export const Refineries: Story = {
+  render: () => (
+    <Page tab="refineries">
+      <RefineriesTab />
+    </Page>
+  ),
+};
+export const RefineriesPhone: Story = { ...Refineries, ...phone };
 
 export const LateNotices: Story = {
   render: () => (

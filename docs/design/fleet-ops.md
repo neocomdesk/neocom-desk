@@ -62,7 +62,7 @@ Time decides, not Coming or Maybe.
 
 Not used, because the glossary or app already owns them: Fleet board (D-Scan), Member (Community), Request, Claim, Payout, Roster Baseline.
 
-## The Fleet Op record (proposed, becomes an ADR when approved)
+## The Fleet Op record (as proposed)
 
 - Firestore `fleetOps/{id}`, written only through callables (ADR 0021 pattern). Subcollections `signups`, `waitlist`, `attendance`.
 - Server checks audience from the caller's short-lived access token: corp and alliance by public affiliation (ADR 0026 pattern), Community by membership.

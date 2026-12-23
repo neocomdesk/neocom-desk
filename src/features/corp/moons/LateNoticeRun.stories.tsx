@@ -30,7 +30,7 @@ function SeededRun() {
 }
 
 const meta = {
-  title: 'corp/LateNoticeRunPreview',
+  title: 'corp/LateNoticeRun',
   component: SeededRun,
   parameters: { layout: 'fullscreen', shell: { path: '/corp/moons/late-notices', scopes: [] } },
 } satisfies Meta<typeof SeededRun>;

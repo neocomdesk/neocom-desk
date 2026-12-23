@@ -122,3 +122,17 @@ export const WithCorporations: Story = {
 };
 
 export const Mixed: Story = { args: { mixed: true } };
+
+export const Field: Story = { args: { variant: 'field' } };
+
+export const UnreadCounts: Story = {
+  args: {
+    unreadByCharacter: [
+      { characterId: 90000001, name: 'Pilot 1', unread: 3 },
+      { characterId: 2112625428, name: 'Pilot 2', unread: 12 },
+    ],
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole('button'));
+  },
+};

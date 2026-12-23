@@ -118,7 +118,17 @@ export const MemberView: Story = {
 
 export const AdminInvites: Story = {
   parameters: {
-    shell: { path: `/communities?community=${SAMPLE_ADMIN_COMMUNITY_ID}&tab=invites` },
+    shell: { path: `/communities?community=${SAMPLE_ADMIN_COMMUNITY_ID}` },
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: /^Manage/ }));
+    await userEvent.click(await within(document.body).findByRole('menuitem', { name: /^Invites/ }));
+  },
+};
+
+export const AdminPayouts: Story = {
+  parameters: {
+    shell: { path: `/communities?community=${SAMPLE_ADMIN_COMMUNITY_ID}&tab=payouts` },
   },
 };
 

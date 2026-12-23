@@ -43,6 +43,9 @@ function Dialog({ view = BOOK_VIEW, amount }: { view?: BookView; amount?: number
   );
 }
 
+export const Default: Story = { render: () => <Dialog /> };
+export const DefaultPhone: Story = { ...Default, ...phone };
+
 export const AcrossTwoDays: Story = {
   render: () => <Dialog view={TWO} amount={7_000_000} />,
 };

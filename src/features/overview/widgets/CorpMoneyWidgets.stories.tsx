@@ -8,11 +8,13 @@ import { Widget } from './Widget';
 import { corpAssets } from './data/corpAssetsModels';
 import { corpCashFlow, corpIncome, corpWallet } from './data/corpMoneyModels';
 import { corpOrders } from './data/corpOrdersModels';
+import { corpSpending } from './data/corpSpendingModels';
 import type {
   CorpAssetsFeed,
   CorpFeedBase,
   CorpJournalLine,
   CorpOrdersFeed,
+  CorpSpendingFeed,
   CorpWalletFeed,
 } from './data/corpFeeds';
 import type { NamedAssetLocation } from './data/assetLocationNames';
@@ -213,6 +215,27 @@ const orders: Feeds = {
   }),
 };
 
+const SPENDING: readonly [kind: string, amount: number, previous: number][] = [
+  ['fuel', 1_420e6, 1_310e6],
+  ['srp', 960e6, 1_480e6],
+  ['rent', 600e6, 600e6],
+  ['contracts', 410e6, 120e6],
+  ['modules', 215e6, 260e6],
+  ['fees', 84e6, 71e6],
+];
+const spendingTotal = SPENDING.reduce((sum, [, amount]) => sum + amount, 0);
+const spending: Feeds = {
+  corpSpending: ok<CorpSpendingFeed>({
+    ...base,
+    rows: SPENDING.map(([kind, amount, previous]) => ({
+      kind,
+      amount,
+      share: amount / spendingTotal,
+      previous,
+    })),
+  }),
+};
+
 function Board({
   kind,
   build,
@@ -284,6 +307,9 @@ export const CorpWalletSourcesEverySize: Story = {
       show="sources"
     />
   ),
+};
+export const CorpWalletSpendingEverySize: Story = {
+  render: () => <Board kind="corpWallet" build={corpSpending} feeds={spending} show="spending" />,
 };
 export const CorpWalletFlowShortJournal: Story = {
   render: () => (

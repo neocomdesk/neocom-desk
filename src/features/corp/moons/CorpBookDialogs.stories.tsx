@@ -5,13 +5,14 @@ import { minerDetail } from '@/engine/corpTaxBook/bookView';
 import type { AuditEntry } from '@/features/corp/taxBook/bookClient';
 import { AuditFeed } from './AuditFeed';
 import { BookProvider } from './BookContext';
-import { AssignDonationDialog, MarkNotTaxDialog, RecordPaymentDialog } from './BookDialogs';
+import { AssignDonationDialog, MarkNotTaxDialog } from './BookDialogs';
 import { CloseAccountDialog } from './CloseAccountDialog';
 import { AdjustmentDialog, RateOverrideDialog } from './CorrectionDialogs';
 import { DeleteBookDialog } from './DeleteBookSection';
 import { LinkSurveyDialog } from './LinkSurveyDialog';
 import { TurnOnBook } from './TurnOnBook';
 import { useAuditSubject } from './useAuditSubject';
+import { useAuditWords } from './useAuditWords';
 import { BOOK_CONTEXT, BOOK_VIEW, MOON_ID, VARRO_ID } from './corpBookFixture';
 
 const MINER = BOOK_VIEW.miners.find((m) => m.id === VARRO_ID)!;
@@ -58,7 +59,7 @@ const AUDIT: AuditEntry[] = [
 ];
 
 function ActivityFeed() {
-  return <AuditFeed entries={AUDIT} subject={useAuditSubject()} />;
+  return <AuditFeed entries={AUDIT} subject={useAuditSubject()} words={useAuditWords()} />;
 }
 
 function Book({ children }: { children: ReactNode }) {
@@ -84,19 +85,6 @@ export const Activity: Story = {
   ),
 };
 export const ActivityPhone: Story = { ...Activity, ...phone };
-
-export const RecordPayment: Story = {
-  render: () => (
-    <RecordPaymentDialog
-      open
-      onClose={noop}
-      miner={MINER}
-      minerName={NAME}
-      defaultAmount={MINER.owed}
-    />
-  ),
-};
-export const RecordPaymentPhone: Story = { ...RecordPayment, ...phone };
 
 export const MarkNotTax: Story = {
   render: () => <MarkNotTaxDialog open onClose={noop} payment={PAYMENT} fromName={NAME} />,

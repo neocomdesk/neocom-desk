@@ -93,6 +93,7 @@ function Story({
       <CorpRowDetailModal
         open
         onClose={() => {}}
+        onPay={() => {}}
         dr={dr}
         corp={corp}
         book={undefined}

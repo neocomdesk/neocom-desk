@@ -1,6 +1,6 @@
 # Moon mining at scale
 
-Partly built. Still only here: adjusting the tax of a whole pop (a rate or no tax), for everyone except chosen Miners, or for one Miner by character.
+Partly built. Still only here: adjusting the tax of a whole pop (a rate or no tax), for everyone except chosen Miners, or for one Miner by character (steps 4 to 4c). Also unbuilt: picking a payment to see the pops it cleared (1c), the Miner × pop side panel (2) and Reverse on a scheduled rate change (3b).
 
 Source: `src/mockups/MoonMiningAtScale.stories.tsx` (data in `moonScaleFixtures.ts`). Story ids are `mockups-moon-mining-at-scale--<step>`. Sample data; the ticket text wins over the picture.
 
