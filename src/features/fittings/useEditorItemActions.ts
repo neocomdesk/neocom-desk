@@ -9,6 +9,7 @@ import {
   droneGroups,
   droneRoom,
   fillRack,
+  removeModules,
   firstFreeSlotIndex,
   launchDrones,
   launchLimitsFrom,
@@ -257,6 +258,7 @@ export function useEditorItemActions({
             unloadCharge: (rack, index) => edit((f) => setModuleCharge(f, rack, index, null)),
             setGroupState: (at, state) => edit((f) => setModulesState(f, at, state)),
             unloadGroup: (at) => edit((f) => unloadCharges(f, at)),
+            removeGroup: (at) => edit((f) => removeModules(f, at)),
             chargesFor: (module) =>
               shipTypeId === null ? [] : defaultCharges(shipTypeId, module.slot, module.typeId),
             chargePickerInput: () => chargePickerRef.current,

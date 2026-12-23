@@ -29,6 +29,7 @@ import {
   recallDrones,
   removeAllOfType,
   removeModule,
+  removeModules,
   setCargoQuantity,
   setDronesCarried,
   setDronesLaunched,
@@ -155,6 +156,20 @@ describe('removeModule', () => {
 
   it('is a no-op for an already-empty slot', () => {
     expect(removeModule(base, 'rig', 0).modules).toEqual(base.modules);
+  });
+});
+
+describe('removeModules', () => {
+  it('empties every addressed slot and leaves the rest', () => {
+    const next = removeModules(base, [
+      { slot: 'high', slotIndex: 0 },
+      { slot: 'rig', slotIndex: 4 },
+    ]);
+    expect(next.modules).toEqual([base.modules[1]]);
+  });
+
+  it('is a no-op for no slots', () => {
+    expect(removeModules(base, []).modules).toEqual(base.modules);
   });
 });
 

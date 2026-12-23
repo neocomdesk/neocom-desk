@@ -17,7 +17,7 @@ export function FittingItemMenu({
 }: {
   name: string;
   items: ReactNode;
-  tooltip?: string;
+  tooltip?: ReactNode;
   onOpenChange?: (open: boolean) => void;
   children: ReactElement;
 }) {

@@ -33,6 +33,7 @@ export function fakeItemActions(
     unloadCharge: vi.fn(),
     setGroupState: vi.fn(),
     unloadGroup: vi.fn(),
+    removeGroup: vi.fn(),
     chargesFor: () => [],
     copyToAllOfType: vi.fn(),
     hasVariants: () => false,

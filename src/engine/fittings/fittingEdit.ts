@@ -108,6 +108,10 @@ export function removeModule(fitting: Fitting, slot: FittingSlotKind, slotIndex:
   };
 }
 
+export function removeModules(fitting: Fitting, at: readonly ModuleAt[]): Fitting {
+  return { ...fitting, modules: fitting.modules.filter((module) => !isAnyOf(module, at)) };
+}
+
 export function setModuleState(
   fitting: Fitting,
   slot: FittingSlotKind,

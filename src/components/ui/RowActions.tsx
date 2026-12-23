@@ -297,7 +297,7 @@ export function RowActionsMenu({
   linksKeepBrowserMenu = false,
   children,
 }: RowActions & {
-  tooltip?: string;
+  tooltip?: ReactNode;
   openHref?: string;
   linksKeepBrowserMenu?: boolean;
   children: ReactElement;
