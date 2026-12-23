@@ -130,45 +130,81 @@ function Glyph({ rack, x, y }: { rack: RingRack; x: number; y: number }) {
   );
 }
 
-const RADIAL = ['Online', 'Overload', 'Offline', 'Unfit Modules', 'Load Charges', 'Show Info'];
+const RADIAL: { label: string; centre: number; icon: ReactNode }[] = [
+  { label: 'Unfit Modules', centre: -60, icon: <path d="M-7 0H5M1 -5L6 0L1 5M-8 -7V7" /> },
+  {
+    label: 'Online All',
+    centre: 0,
+    icon: (
+      <>
+        <circle r="8" />
+        <path d="M-4 0L-1 3L4 -3" />
+      </>
+    ),
+  },
+  {
+    label: 'Overload All',
+    centre: 60,
+    icon: <path d="M-7 -4Q-3 -8 0 -4T7 -4M-7 1Q-3 -3 0 1T7 1M-7 6Q-3 2 0 6T7 6" />,
+  },
+  {
+    label: 'Offline All',
+    centre: 120,
+    icon: (
+      <>
+        <circle r="8" />
+        <circle r="2.5" />
+      </>
+    ),
+  },
+  {
+    label: 'Load Charges',
+    centre: 180,
+    icon: <path d="M7 0H-5M-1 -5L-6 0L-1 5M8 -7V7M-9 -7V-3" />,
+  },
+  {
+    label: 'Show Info',
+    centre: 240,
+    icon: (
+      <>
+        <circle r="8" />
+        <path d="M0 -4V-3M0 -1V4" />
+      </>
+    ),
+  },
+];
 
 function RadialMenu({ x, y, hot }: { x: number; y: number; hot: number }) {
   return (
     <g>
       <circle cx={x} cy={y} r="104" className="fill-bg/50" />
-      {RADIAL.map((label, i) => {
-        const centre = -150 + i * 60;
+      {RADIAL.map((item, i) => {
         const on = i === hot;
-        const p = ringPoint(centre, 64);
+        const p = ringPoint(item.centre, 66);
         return (
-          <g key={label}>
+          <g key={item.label}>
             <path
-              d={sectorAt(x, y, centre, 38, 92, 56)}
+              d={sectorAt(x, y, item.centre, 44, 94, 54)}
               className={on ? 'fill-accent stroke-accent-dim' : 'fill-accent-dim/70 stroke-bg'}
               strokeWidth="2"
             />
-            <circle
-              cx={x + p.x}
-              cy={y + p.y}
-              r="9"
+            <g
+              transform={`translate(${x + p.x} ${y + p.y})`}
               fill="none"
               strokeWidth="1.8"
-              className="stroke-text"
-            />
-            {i % 2 === 0 && (
-              <path
-                d={`M${x + p.x - 3} ${y + p.y}H${x + p.x + 3}`}
-                strokeWidth="1.8"
-                className="stroke-text"
-              />
-            )}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className={on ? 'stroke-bg' : 'stroke-text'}
+            >
+              {item.icon}
+            </g>
           </g>
         );
       })}
-      <text x={x} y={y + 5} textAnchor="middle" className="fill-text text-[14px] font-semibold">
-        {RADIAL[hot]}
+      <text x={x} y={y + 5} textAnchor="middle" className="fill-text text-[13px] font-semibold">
+        {RADIAL[hot].label}
       </text>
-      <text x={x} y={y + 22} textAnchor="middle" className="fill-text-dim text-[10px]">
+      <text x={x} y={y + 20} textAnchor="middle" className="fill-text-dim text-[10px]">
         Mid slots
       </text>
     </g>
@@ -212,10 +248,37 @@ function ProposedRing({
           <stop offset="1" stopColor="#0b1626" />
         </radialGradient>
       </defs>
+      <clipPath id="discClip">
+        <circle cx={C} cy={C} r={RING_INNER_RADIUS - 4} />
+      </clipPath>
       <circle cx={C} cy={C} r={RING_INNER_RADIUS - 4} fill="url(#disc)" />
-      <text x={C} y={C + 4} textAnchor="middle" className="fill-text-dim text-[13px]">
-        3D hull hologram (unchanged)
-      </text>
+      <g clipPath="url(#discClip)" className="stroke-accent/40" strokeWidth="1.5">
+        {[-3, -2, -1, 0, 1, 2, 3].map((k) => (
+          <g key={k}>
+            <line x1={C - 300} y1={C + k * 90 + 60} x2={C + 300} y2={C + k * 90 - 60} />
+            <line x1={C + k * 110 - 80} y1={C - 300} x2={C + k * 110 + 80} y2={C + 300} />
+          </g>
+        ))}
+      </g>
+      <g clipPath="url(#discClip)">
+        <image
+          href="https://images.evetech.net/types/587/render?size=512"
+          x={C - 200}
+          y={C - 210}
+          width="400"
+          height="400"
+          opacity="0.85"
+        />
+      </g>
+      <circle
+        cx={C}
+        cy={C}
+        r={(RING_INNER_RADIUS + RING_OUTER_RADIUS) / 2}
+        fill="none"
+        stroke="#060b13"
+        strokeWidth={RING_OUTER_RADIUS - RING_INNER_RADIUS + 26}
+      />
+      <text x={C} y={C + 4} textAnchor="middle" className="fill-text-dim text-[13px]"></text>
       <circle cx={C} cy={C} r={RING_OUTER_RADIUS + 6} className="fill-none stroke-line" />
       <circle
         cx={C}
@@ -228,8 +291,11 @@ function ProposedRing({
       <GaugeTicks from={52} to={118} fill={0.6} tone="accent" />
       <GaugeTicks from={122} to={172} fill={0.84} tone="danger" />
       <g className="fill-text-dim text-[11px]">
-        <text x={C - 330} y={C + 4} textAnchor="end">
-          Calibration 0 / 400
+        <text x="-76" y={C - 4}>
+          Calibration
+        </text>
+        <text x="-76" y={C + 10}>
+          0 / 400
         </text>
         <text x={C + 330} y={C - 210}>
           Power Grid 41.8 / 68.8
@@ -298,14 +364,29 @@ function ProposedRing({
                   y={C + p.y - 21}
                   width="42"
                   height="42"
+                  opacity={STATE[`${rack}-${index}`] === 'offline' ? 0.3 : 1}
                 />
               )}
               {exists && !typeId && <Glyph rack={rack} x={C + p.x} y={C + p.y} />}
-              {lit && (
-                <g className="text-text" fill="none" stroke="currentColor" strokeWidth="1.5">
+              {lit && typeId && (
+                <g>
                   {[0, 1, 2].map((k) => {
-                    const q = ringPoint(angle + (k - 1) * 3.2, RING_INNER_RADIUS - 2);
-                    return <circle key={k} cx={C + q.x} cy={C + q.y} r="5.5" className="fill-bg" />;
+                    const q = ringPoint(angle + (k - 1) * 3.6, RING_INNER_RADIUS - 4);
+                    return (
+                      <g key={k} transform={`translate(${C + q.x} ${C + q.y})`}>
+                        <circle r="6.5" className="fill-bg stroke-text-dim" strokeWidth="1" />
+                        <g
+                          fill="none"
+                          strokeWidth="1.3"
+                          strokeLinecap="round"
+                          className="stroke-text"
+                        >
+                          {k === 0 && <path d="M0 -3V-2M0 0V3" />}
+                          {k === 1 && <path d="M0 -3.5V0M-2.8 -2A3.8 3.8 0 1 0 2.8 -2" />}
+                          {k === 2 && <path d="M-3 0H3M0 -3V3" />}
+                        </g>
+                      </g>
+                    );
                   })}
                 </g>
               )}
@@ -333,20 +414,20 @@ function ProposedRing({
           );
         })}
       {hover && (
-        <g transform={`translate(${C - 190} ${C - 150})`}>
-          <rect width="380" height="150" rx="3" className="fill-panel stroke-line-bright" />
+        <g transform={`translate(${C - 215} ${C - 150})`}>
+          <rect width="330" height="150" rx="3" className="fill-panel stroke-line-bright" />
           <text x="16" y="26" className="fill-text text-[14px] font-semibold">
             {FIT[hover[0]]?.[hover[1]] ? '250mm Railgun II' : `Empty ${rackName[hover[0]]} slot`}
           </text>
           <rect
-            x="332"
+            x="284"
             y="10"
             width="34"
             height="22"
             rx="2"
             className="fill-bg stroke-line-bright"
           />
-          <text x="349" y="26" textAnchor="middle" className="fill-text-dim text-[12px]">
+          <text x="301" y="26" textAnchor="middle" className="fill-text-dim text-[12px]">
             F{hover[1] + 1}
           </text>
           {(FIT[hover[0]]?.[hover[1]]
@@ -450,7 +531,7 @@ function Board({ children }: { children: ReactNode }) {
           Slots are wedges on the band. Empty slots carry a faint glyph for their rack and slots the
           hull lacks are blank. Hover a fitted slot for info and power buttons plus a stats card; a
           click still cycles its state. A small ring at the start of each rack opens a radial menu
-          for the whole rack. Sample fit, hull hologram not drawn.
+          for the whole rack. Sample fit; a still hull render stands in for the hologram.
         </p>
         {children}
       </NewComponent>
@@ -476,7 +557,7 @@ export const Proposed: Story = {
           <SlotKey />
         </Panel>
         <Panel title="Hover a fitted slot: info, power, stats card">
-          <ProposedRing hover={['high', 1]} />
+          <ProposedRing hover={['high', 0]} />
         </Panel>
         <div className="md:col-span-2">
           <Panel title="Module states (mid rack above shows active, offline, overheated)">
