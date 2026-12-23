@@ -1,6 +1,6 @@
 # Fleet ops: plan
 
-Research: [docs/research/fleet-ops.md](../research/fleet-ops.md). Built; the pages are described in [docs/features/fleets.md](../features/fleets.md).
+Research: [docs/research/fleet-ops.md](../research/fleet-ops.md). Built. This is the plan as written before the build, open questions included; where it differs from [docs/features/fleets.md](../features/fleets.md), that file wins.
 
 ## Decided by the owner
 
@@ -99,27 +99,6 @@ On a phone every table becomes a compact card, using `DataTable`'s existing `sta
 | Attendance | [Luma guest list](https://mobbin.com/screens/dcc1e158-4cd0-40f4-ac72-ffe9eb3b1ee2): one status per person |
 | Stats | [Beli leaderboard](https://mobbin.com/screens/6c8c2ab7-5171-4041-b586-e717aed36b6c) |
 | Ops list | [Meetup events](https://mobbin.com/screens/b99188cb-7a5a-4d08-8bb5-fe86cd4cba50) |
-
-## Screens mocked
-
-Fleets section (`/fleets`)
-- [x] Ops list, first-run empty state
-- [x] Op detail: Overview with doctrine ships, Sign-ups with waitlist, Attendance, Summary
-- [x] Payouts; split a payout from the Summary
-- [x] Stats: regulars, gone quiet with Archive, FCs
-- [x] Create and edit op; x-up and sign-up with the fit picker
-- [x] Public checks; standing and note
-- [x] Permission prompts; tracking states; server tracking switch
-- [x] Public link page on the shared public header
-
-Rest of the app
-- [x] Rail and More sheet, with a three-ship icon
-- [x] Ctrl+K: pages, live and upcoming ops, commands
-- [x] Calendar, Overview widget at every size and view, Corp Board
-- [x] Community ops tab; SRP op picker and flag
-- [x] Show Info: fleets in the Interactions tab
-- [x] Contacts note column; corp watchlist in Settings
-- [x] Permissions, FAQ, delete all data, alerts, right-click menus
 
 ## Assumed, check these
 

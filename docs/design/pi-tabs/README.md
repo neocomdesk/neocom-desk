@@ -54,4 +54,4 @@ The full rules are in [DESIGN-RULES.md](DESIGN-RULES.md); its `app-ref/` screens
 
 **Interaction cues: see `GRAMMAR.md` (DESIGN.md §6c overrides the mockups).**
 
-The reference shots (`ref/`) these files mention were deleted on 2026-12-23; git history keeps them.
+The reference shots (`ref/`) these files mention were deleted on 2026-12-23; git history keeps them. `HANDOFF.md` is a record of the 2026-10 build, not a procedure to follow.

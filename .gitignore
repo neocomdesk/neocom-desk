@@ -21,9 +21,10 @@ public/vendor/dogma/
 e2e-output/
 
 # Screenshots go to a shots/<name> branch (scripts/push-shots.mjs), never to develop.
-docs/design/**/*.png
-docs/design/**/*.jpg
-docs/design/**/*.gif
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
 
 # Brainstorming visual companion mockups
 .superpowers/

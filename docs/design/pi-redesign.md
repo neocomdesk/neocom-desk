@@ -1,6 +1,6 @@
 # Planetary Industry: three calmer pages
 
-Chosen and built. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from a separate `PiClarity` mockup, which is not in this repo (supply run, blocker with its fix, have against need, clock times).
+Chosen and built. This is the design as written before the build; its mockup and screenshots are in git history. This is the fourth version, with the features the third left undrawn. The second combined the first with ideas from a separate `PiClarity` mockup, which is not in this repo (supply run, blocker with its fix, have against need, clock times).
 
 ## The idea
 

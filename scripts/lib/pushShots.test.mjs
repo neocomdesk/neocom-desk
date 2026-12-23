@@ -8,7 +8,8 @@ import { pushShots } from './pushShots.mjs';
 let root;
 let repo;
 let shots;
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+const { GIT_DIR: _dir, GIT_WORK_TREE: _tree, GIT_INDEX_FILE: _index, ...env } = process.env;
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'push-shots-test-'));
@@ -41,6 +42,12 @@ describe('pushShots', () => {
     writeFileSync(join(shots, 'list-1440.png'), 'two');
     const second = pushShots({ name: 'pi-map', dir: shots, repo });
     expect(git(join(root, 'remote.git'), 'rev-parse', `${second.sha}^`)).toBe(first.sha);
+  });
+
+  it('escapes file names in the links', () => {
+    writeFileSync(join(shots, 'after #2.png'), 'x');
+    const { urls } = pushShots({ name: 'pi-map', dir: shots, repo });
+    expect(urls[0]).toMatch(/\/after%20%232\.png$/);
   });
 
   it('refuses an empty folder and a bad name', () => {

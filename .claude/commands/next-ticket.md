@@ -109,7 +109,7 @@ A ticket carrying the `hold-for-review` label ends with an **open, unmerged PR
 with screenshots, after a UI/UX review**, never a merge. Check the label right
 after step 2's claim (`gh issue view <n> --json labels`) and again before step 7.
 When the ticket names mockups to design, build the stories first (per
-`docs/design/mockups/README.md`, 1440 and 390, in the folder the ticket names),
+`docs/design/mockups/README.md`, 1440 and 390),
 pick one and say why in the PR. What changes:
 
 - Step 7: pass `--hold` to `open-pr.mjs`. It does not arm auto-merge. Use
@@ -162,7 +162,7 @@ pick one and say why in the PR. What changes:
   `en` PNGs only, desktop and mobile, in one folder under `.cache/` and run
   `node scripts/push-shots.mjs t<n>-<slug> <folder>`. It pushes them to the
   branch `shots/t<n>-<slug>`, which is never merged, and prints one URL per
-  image. Other languages' shots are never pushed or shown in the PR. Put the
+  file. Other languages' shots are never pushed or shown in the PR. Put the
   `en` shots in the PR body as a desktop | mobile table per state so they
   render, using the printed URLs (they name the commit SHA; never swap in a
   branch name). After pushing, `curl -sI <url>` must return 200 before you open

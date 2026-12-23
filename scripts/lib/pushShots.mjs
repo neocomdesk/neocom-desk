@@ -10,12 +10,14 @@ export function pushShots({ name, dir, repo, remote = 'origin' }) {
     throw new Error(`Bad shots name "${name}": use a-z, 0-9, -`);
   const shots = resolve(dir);
   const files = readdirSync(shots).filter((file) => /\.(png|jpe?g|gif|md)$/i.test(file));
-  if (files.length === 0) throw new Error(`No images in ${shots}`);
+  if (!files.some((file) => !/\.md$/i.test(file))) throw new Error(`No images in ${shots}`);
 
   const branch = `shots/${name}`;
   const ref = `refs/heads/${branch}`;
   const scratch = mkdtempSync(join(tmpdir(), 'push-shots-'));
   const env = { ...process.env, GIT_INDEX_FILE: join(scratch, 'index') };
+  delete env.GIT_DIR;
+  delete env.GIT_WORK_TREE;
   const git = (...args) =>
     execFileSync('git', ['-C', repo, ...args], { env, encoding: 'utf8' }).trim();
   try {
@@ -28,7 +30,7 @@ export function pushShots({ name, dir, repo, remote = 'origin' }) {
     const parent = tip ? ['-p', tip] : [];
     const sha = git('commit-tree', git('write-tree'), ...parent, '-m', `Screenshots: ${name}`);
     git('push', '--quiet', remote, `${sha}:${ref}`);
-    return { branch, sha, urls: files.map((file) => `${RAW}/${sha}/${file}`) };
+    return { branch, sha, urls: files.map((file) => `${RAW}/${sha}/${encodeURIComponent(file)}`) };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
