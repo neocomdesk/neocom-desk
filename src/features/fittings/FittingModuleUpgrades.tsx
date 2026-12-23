@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { TypeIconLabel } from '@/components/TypeIconLabel';
 import { Button, Spinner } from '@/components/ui';
 import { scheduleTimeFor } from '@/engine/fittings/moduleUpgrades';
 import { scheduledSkillTargets } from '@/engine/fittings/skillGains';
@@ -86,7 +87,11 @@ export function ModuleUpgradeItem({
 
   return (
     <TrainRow
-      title={<span className="font-semibold">{swap}</span>}
+      title={
+        <TypeIconLabel typeId={row.toTypeId} className="font-semibold">
+          {swap}
+        </TypeIconLabel>
+      }
       detail={joinDetail([needs, ...changes])}
       time={formatCountdown(time.seconds)}
       prerequisites={

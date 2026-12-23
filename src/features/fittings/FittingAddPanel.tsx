@@ -308,14 +308,15 @@ export function FittingAddPanel({
           aria-expanded={open}
           onClick={() => toggle(node.id)}
           className={cx(
-            'flex min-h-9 w-full items-center gap-2 px-1 text-left text-xs',
+            'flex min-h-9 w-full items-center gap-2 px-1 py-1 text-left text-xs',
             rowInteractiveClassName,
             focusRingInsetClassName,
             depth === 0 && 'font-semibold'
           )}
         >
           <Caret expanded={open} />
-          <span className="min-w-0 flex-1 truncate">{node.label}</span>
+          <TypeIcon typeId={node.iconTypeId} size={32} width={20} height={20} />
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{node.label}</span>
           <span className="shrink-0 font-normal text-text-dim tabular-nums">{node.count}</span>
         </button>
         {open && (
