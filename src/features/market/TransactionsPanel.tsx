@@ -361,7 +361,7 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
   }, [transactions, margins, gaps, t]);
 
   const columns = useMemo<DataTableColumn<WalletTransaction>[]>(() => {
-    const [date, ...base] = walletTransactionBaseColumns<WalletTransaction>({
+    const [date, item, ...base] = walletTransactionBaseColumns<WalletTransaction>({
       t,
       timeZone,
       isPhone,
@@ -369,21 +369,25 @@ export function TransactionsPanel({ headerSlots }: TransactionsPanelProps) {
       widths: numberWidths,
       stickyStartOnPanel: true,
     });
+    const character: DataTableColumn<WalletTransaction>[] = allScope
+      ? [
+          {
+            id: 'character',
+            header: t('wallet.character'),
+            width: isPhone ? '12ch' : '22ch',
+            className: 'sm:truncate',
+            render: (txn) => (
+              <span className="max-sm:line-clamp-2 max-sm:break-words">
+                {(txn as PooledTransaction).characterName}
+              </span>
+            ),
+            sortValue: (txn) => (txn as PooledTransaction).characterName,
+          },
+        ]
+      : [];
     return [
       date,
-      ...(allScope
-        ? [
-            {
-              id: 'character',
-              header: t('wallet.character'),
-              phoneHidden: true,
-              width: '22ch',
-              className: 'truncate',
-              render: (txn: WalletTransaction) => (txn as PooledTransaction).characterName,
-              sortValue: (txn: WalletTransaction) => (txn as PooledTransaction).characterName,
-            } satisfies DataTableColumn<WalletTransaction>,
-          ]
-        : []),
+      ...(isPhone ? [item, ...character] : [...character, item]),
       ...base,
       {
         id: 'margin',

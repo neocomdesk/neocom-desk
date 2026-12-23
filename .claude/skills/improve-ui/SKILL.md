@@ -68,12 +68,12 @@ that appeal to general taste. Read:
 - `LEDGER.md` here, plus `.claude/skills/improve-mobile-ux/LEDGER.md` so this
   lane stays off ground the phone lane has already covered.
 
-Then load the general UX guidance. Invoke the `ui-ux-pro-max:ui-ux-pro-max`
+Then load the general UX guidance. Invoke the `ui-ux-pro-max`
 skill; its output names its base directory. Query only its `ux` and `chart`
 domains, one intent per query:
 
 ```
-python "<base>/scripts/search.py" "<2-5 terms>" --domain ux
+python3 "<base>/scripts/search.py" "<2-5 terms>" --domain ux
 ```
 
 If the script fails, read `<base>/references/quick-reference.md` instead.
@@ -235,8 +235,8 @@ touch the same components. Use `gh issue create` against
 Labels (`docs/agents/triage-labels.md`: one category role, one state role):
 
 - **Tweak with `SHIP` or `NARROW`**: `--label enhancement --label
-ready-for-agent`. `/next-ticket` builds it and merges it to production with
-  no human in between. That is why its acceptance criteria must be provable.
+ready-for-agent`. `/next-ticket` builds it and merges it into `develop`, holding visible UI for review, with
+  no other human step. That is why its acceptance criteria must be provable.
 - **Rework, or any `ESCALATE`**: `--label enhancement --label
 ready-for-human`. A human decides whether the section changes shape.
 - **`bug` instead of `enhancement`** when the surface is broken, not merely

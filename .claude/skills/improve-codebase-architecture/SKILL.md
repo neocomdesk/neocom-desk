@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability, **without** producing god files that are harder for humans to maintain.
 
-This is a local copy of the `mattpocock-skills` skill. It differs mainly in the repo's glossary and decision locations, the **Guardrails** section below, the PI exclusion and the read-only sub-agent rule. Everything in Guardrails is mandatory, in the report and in the grilling loop.
+This is a local copy of the `mattpocock-skills` skill. It differs mainly in the repo's glossary and decision locations, the **Guardrails** section below and the read-only sub-agent rule. Everything in Guardrails is mandatory, in the report and in the grilling loop.
 
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 

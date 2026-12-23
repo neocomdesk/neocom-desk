@@ -335,7 +335,11 @@ describe('LinkPaymentDialog grant note', () => {
     expect(await screen.findByText(/Some payments can’t be seen/)).toBeInTheDocument();
     expect(screen.getByText('Pilot One: grant Wallet')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Grant in EVE' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: 1, groups: ['wallet'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: 1,
+      groups: ['wallet'],
+    });
   });
 
   it('shows nothing when both permissions loaded', () => {

@@ -1,5 +1,6 @@
+import i18n from 'i18next';
 import { describe, it, expect, afterEach } from 'vitest';
-import { eveCalendarTime, eveWhen, formatEveDateTime } from './eveTime';
+import { eveCalendarTime, eveClock, eveWhen, formatEveDateTime } from './eveTime';
 import { formatCalendarTimestamp } from './timestamp';
 
 const ORIGINAL_TZ = process.env.TZ;
@@ -33,11 +34,32 @@ describe('eveWhen', () => {
   it('falls back to the date once the weekday would repeat', () => {
     expect(eveWhen(NOW + 8 * 86_400_000, NOW)).toBe('10-23 12:00');
   });
+
+  it('gives the date for a moment more than a week ago', () => {
+    expect(eveWhen(NOW - 26.5 * 3_600_000, NOW)).toMatch(/^[A-Z][a-z]{2} \d\d:\d\d$/);
+    expect(eveWhen(NOW - 8 * 86_400_000, NOW)).toBe('10-07 12:00');
+  });
 });
 
 describe('eveCalendarTime', () => {
   it('is the calendar stamp in EVE time, whatever the viewer zone', () => {
     const ms = Date.UTC(2026, 10, 30, 23, 30);
     expect(eveCalendarTime(ms)).toBe(formatCalendarTimestamp(new Date(ms), 'UTC'));
+  });
+});
+
+describe('eveClock', () => {
+  afterEach(() => {
+    i18n.language = 'en';
+  });
+
+  it('names the weekday in the active language and keeps the 24-hour EVE time', () => {
+    const at = Date.UTC(2026, 11, 23, 0, 54);
+    i18n.language = 'en';
+    expect(eveClock(at)).toBe('Wed 00:54');
+    i18n.language = 'de';
+    expect(eveClock(at)).toBe('Mi 00:54');
+    i18n.language = 'ja';
+    expect(eveClock(at)).toBe('水 00:54');
   });
 });

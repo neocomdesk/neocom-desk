@@ -3,7 +3,7 @@ import { InlineError } from '@/components/ui/InlineError';
 import { useTranslation } from 'react-i18next';
 import { importReasonText } from '@/lib/importReason';
 import { isOfflineFailure } from '@/esi/client';
-import { Button, entityLinkClassName, Panel, TextArea } from '@/components/ui';
+import { Button, entityLinkClassName, LineNumberTextArea, Panel } from '@/components/ui';
 import type { LoadedFitting, LoadOutcome } from '@/engine/fittings/load';
 import type { FittingXmlDocument } from '@/engine/import/eveFitXml';
 import { parseFittingXmlFile, type FittingXmlDocumentErrorCode } from './fittingXmlDocument';
@@ -91,6 +91,7 @@ export function FittingLoadCard({
   const { t } = useTranslation();
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [loadedText, setLoadedText] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [xmlLoading, setXmlLoading] = useState(false);
   const [xmlDocError, setXmlDocError] = useState<FittingXmlDocumentErrorCode | null>(null);
@@ -100,8 +101,10 @@ export function FittingLoadCard({
   async function handleLoad() {
     setLoading(true);
     setThrown(null);
+    setLoadedText(null);
     try {
       await onLoad(text);
+      setLoadedText(text);
     } catch (err) {
       setThrown(classifyThrown(err));
     } finally {
@@ -135,6 +138,11 @@ export function FittingLoadCard({
   }
 
   const loadError = lastLoad?.kind === 'failed' ? lastLoad.error : null;
+  const errorLines = new Set(
+    lastLoad?.source === 'text' && loadedText === text
+      ? lastLoad.unresolved.flatMap((item) => item.line ?? [])
+      : []
+  );
 
   return (
     <LoadFrame bare={bare} title={t('fittings.load.title')}>
@@ -142,7 +150,8 @@ export function FittingLoadCard({
         <label className="block text-xs text-text-dim" htmlFor="fitting-load-text">
           {t('fittings.load.pasteLabel')}
         </label>
-        <TextArea
+        <LineNumberTextArea
+          errorLines={errorLines}
           id="fitting-load-text"
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -151,8 +160,6 @@ export function FittingLoadCard({
           }}
           rows={10}
           placeholder={t('fittings.load.pastePlaceholder')}
-          mono
-          className="text-xs"
         />
         <Button
           size="md"

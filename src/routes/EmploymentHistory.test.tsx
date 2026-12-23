@@ -136,9 +136,11 @@ describe('EmploymentHistory', () => {
     expect(rows[0]).toHaveTextContent('Current Corp');
     expect(rows[1]).toHaveTextContent('Past Corp');
     expect(rows[1]).toHaveTextContent('1y');
-    const rail = (await screen.findAllByRole('navigation'))[0];
-    const links = await within(rail).findAllByRole('link', { name: 'Employment' });
-    expect(links.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true);
+    const tabs = screen.getByRole('navigation', { name: 'Overview' });
+    expect(within(tabs).getByRole('link', { name: 'Employment' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 
   it('badges the ongoing row when it matches the character record', async () => {

@@ -27,8 +27,8 @@ in step 2 (still run every check against it — unblocked, unassigned, no
 
 A run costs roughly **turns x context size**: the whole conversation is re-sent
 on every turn, so a call made late in a long run costs far more than the same
-call made early. A recent 315-turn run spent 58M tokens to produce 75k tokens
-of actual tool output. Context, not reading, is the expense.
+call made early.
+Context, not reading, is the expense.
 
 - **Use the scripts in `scripts/next-ticket/` for every mechanical step below**
   (selection, worktree setup, sync-with-main, PR creation, CI
@@ -41,12 +41,12 @@ of actual tool output. Context, not reading, is the expense.
 - **Edit each file once.** Collect every change you intend to make to a file,
   then apply them in a single Edit (or one Write for a rewrite). Nine small
   edits to one file cost nine full context re-reads.
-- **Delegate read-heavy phases to sub-agents** (steps 4, 5 and 8 say where). A
+- **Delegate read-heavy phases to sub-agents** (steps 4, 4a, 5 and 8 say where). A
   sub-agent reads in its own fresh context and returns only a summary; the
   same work done inline sits in this context for every remaining turn.
   Delegate anything over ~10 turns of reading — below that the sub-agent's own
   startup costs more than it saves.
-- **Do not narrate.** Short status lines only; your own output accumulates
+- **Keep updates short.** One line when a step starts or a result changes the plan; your own output accumulates
   into the context too.
 
 Measured on real runs (2026-09-01, 51 post-batching-fix runs): the mechanical
@@ -77,8 +77,8 @@ that resumption is not guaranteed here. `drive-ci.mjs`'s `gh pr checks
 --watch` block is expected to take real wall-clock time — that is fine as an
 ordinary foreground call, not a reason to background it.
 
-The same caution applies to every sub-agent delegation below (steps 4, 5's
-`/code-review`, and 8): a spawned sub-agent reports back asynchronously, in
+The same caution applies to every sub-agent delegation below (steps 4, 4a,
+5's `/code-review`, and 8): a spawned sub-agent reports back asynchronously, in
 a later turn, the same way a backgrounded Bash call does. Do not let your
 final response — the one that must end with the `RESULT` line — go out
 while any sub-agent you spawned is still outstanding. If you are not
@@ -136,10 +136,16 @@ pick one and say why in the PR. What changes:
   read-only reviewer sub-agent with the screenshot paths, the list of changed
   UI files (`git diff --name-only origin/develop...HEAD -- src`), `docs/DESIGN.md`
   (esp. §6c interaction grammar), `PRODUCT.md`,
-  `.claude/skills/improve-ui/RUBRIC.md` and the ticket's brief, and the line
+  `.claude/skills/improve-ui/RUBRIC.md`, the ticket's brief, the baseline shots
+  and `.cache/t<n>-design.md` where they exist, step 4a's limits on a "better
+  way", and the line
   "Read-only review. Read only the screenshots and the files named. Run no
   tests, lint, typecheck, build or scripts. Edit no files. No `gh` writes." Tell
-  it to check, at 1440 and 390: hierarchy and grouping, spacing and alignment,
+  it to answer first: does the page meet the goal, is it better than the
+  baseline, and is the change bad or does it look bad anywhere? A clearly better
+  solution is a `FIX` that names it. Judge 390 too, whatever the rubric says
+  about phones. Then check, at 1440 and 390: hierarchy and grouping, spacing and
+  alignment,
   overflow/clipping/tap size, empty/loading/error/long-text states, reuse of
   `src/components/ui` primitives over hand-rolled markup (`npm run ui:catalog`
   names), §6c cues for every link/menu/row/gesture, restraint (any control the
@@ -152,14 +158,23 @@ pick one and say why in the PR. What changes:
   because the first one found only small things: small spacing and state misses
   are exactly what used to need the second pass. If the fixes touched logic
   rather than classes/layout, re-run `/code-review` on them before the PR.
-- Commit the final PNGs (and the capture spec) under
-  `docs/design/mockups/<folder>/implemented/`, push, and put them in the PR body
+- Commit the capture spec where it is, and the final `en` PNGs only, desktop and
+  mobile, under `docs/design/mockups/<folder>/implemented/`. Other languages'
+  shots are never committed or shown in the PR. Push, and put the `en` shots in the PR body
   as a desktop | mobile table per state so they render. Image URL, exactly:
   `https://raw.githubusercontent.com/neocomdesk/neocom-desk/$(git rev-parse HEAD)/docs/design/mockups/<folder>/implemented/<file>.png`
   with the pushed commit SHA. Never `HEAD`, `develop` or a relative path: `HEAD`
   is the default branch (`develop`), which lacks the PNGs until merge, so the
   images 404. After pushing, `curl -sI <url>` must return 200 before you open
-  the PR; fix the URL if not. The PR body also lists
+  the PR; fix the URL if not. **Then check the opened PR, not just the URLs:**
+  `open-pr.mjs` reads the body back and prints `brokenImages`, the ones GitHub
+  would show as text. A cloud session's connection can turn `<img` into plain
+  text this way. If the list is not empty, do not retry other image syntax: push
+  a branch with no PR (`<branch>-shots`) holding the same PNGs beside a
+  `README.md` that shows each one under a heading (`![After 390](after-390.png)`),
+  replace the tables in the PR body with one link to that README, and tell Shawn
+  the PR has links instead of images. If you opened the PR another way,
+  or the script prints `imageCheck`, read `.body` back and check it yourself. The PR body also lists
   the design choice, the review findings and what was fixed or declined.
 - Step 8 still runs (CI green, `/code-review` already done before the PR).
 - The UI/UX review above is not optional and not label-dependent: it runs for
@@ -174,6 +189,31 @@ pick one and say why in the PR. What changes:
   the selector would pick it up again, so also swap `ready-for-agent` for
   `ready-for-human` (the PR is now waiting on a human). A human merges the PR
   and closes the issue.
+
+## Languages
+
+Screenshots and UI review are English only. Never screenshot or visually review
+another language unless the ticket is about other languages, even when it adds or
+changes strings.
+
+**Translation check** (every diff that adds, changes or removes a UI string,
+held or not). CI does not fail on a missing translation, so spawn one sub-agent,
+told it is read-only and runs no tests or scripts, with
+`git diff origin/develop...HEAD -- src/i18n/locales` and the changed UI files.
+For every key added or reworded in any locale file it checks every locale: the
+key is there (all plural forms), translated rather than left in English, saying
+what `en` says where it is used, with matching `{{placeholders}}` and that file's
+existing terms. A removed or renamed key is gone from every file, and no new
+user-visible text bypasses `t()`. EVE names may stay English. Fix every finding,
+and run it again if a later fix changes strings.
+
+**A ticket about other languages** (held or not) also screenshots just those, at
+1440 and 390: reach the state in English, then call
+``shootAllLanguages(page, `${OUT}/<state>-<width>`, { languages: ['de'] })``
+(`scripts/dev/video/kit/languageShots.ts`; `fullPage` and `target` work as in
+`page.screenshot`). Open each PNG on its own at full size and check for clipped or
+overlapping labels, awkward wraps, columns pushed out of line and untranslated
+text. Empty boxes instead of characters is a failed capture.
 
 ## Never wait for a human
 
@@ -217,8 +257,8 @@ reports `mergeStateStatus: CONFLICTING`/`DIRTY`. Up to **3 attempts**:
    `{"status":"merged"}`, or `{"status":"conflict","files":[...]}`.
 2. On `already-up-to-date`: nothing changed — this procedure is done; return
    to whichever step called it.
-3. On `conflict`: invoke the `resolving-merge-conflicts` skill to resolve
-   the listed files in place — it resolves and commits; never
+3. On `conflict`: resolve
+   the listed files in place and commit; never
    `git merge --abort`.
 4. If the merge (or the conflict resolution's commit) left anything
    uncommitted, commit it now. Every commit made here runs through the
@@ -350,6 +390,44 @@ report back a single line: `PROCEED`, or the outcome it applied
   and **STOP**.
 - Otherwise continue.
 
+## 4a. UI passes, before and after
+
+Both passes run for any change a user will see, visible bug fixes and new
+on-screen text included; if unsure, run them. Skip them for engine-only work and
+for rewording an existing string. They do not decide whether the PR is held:
+"Hold for review" does. For a bug fix that is not held, the screenshots stay in
+`.cache` and only the design note goes in the PR body.
+
+**Before building:**
+
+1. **Baseline.** Write the capture spec (see "Hold for review", "Screenshots"),
+   covering only states that exist today, and run it with
+   `VIDEO_OUT=.cache/t<n>-before`, English, at 1440 and 390. A new page has no
+   baseline. The after shots reuse and extend the spec.
+2. **Critique.** Spawn one sub-agent, told "Read-only review. Run no tests or
+   scripts, edit no files, no `gh` writes", with the baseline shots, the ticket
+   and any mockups it names, `docs/DESIGN.md`, `PRODUCT.md` and
+   `.claude/skills/improve-ui/RUBRIC.md` (judge 390 too, whatever that file says
+   about phones). It first reports any failed capture, then answers: what is the
+   user trying to do; would the change as written make the page worse or look bad
+   at either width; does something on screen already do this; is there a better
+   way to reach the goal, and which way wins.
+3. **Decide.** Write the chosen design, what you rejected and why to
+   `.cache/t<n>-design.md`. Build from it and put it in the PR body. A mockup
+   pick is recorded here.
+
+**After building:** run the looped "UI/UX review, then revise" under "Hold for
+review".
+
+**Limits on a "better way"**, to quote to both reviewers: it meets the ticket's
+goal, adds no scope, and overrides no mockup or decision Shawn already chose.
+Where Shawn's choice looks wrong, build what Shawn chose and put the concern in
+the PR body. "The design is fine" is a valid answer; do not invent a redesign.
+If the goal itself would make the app worse and no design avoids that, comment
+the reason on the issue, swap `ready-for-agent` for `ready-for-human`, release
+the claim (`gh issue edit <n> --remove-assignee @me --remove-label in-progress`),
+remove the worktree, and **STOP** with `status=blocked`.
+
 ## 5. Implement — `/implement <n>`
 
 Invoke the `implement` skill against issue `<n>`. It drives `/tdd` at the
@@ -363,10 +441,11 @@ batch the exploration reads, and make one edit per file rather than a stream of
 small ones. `/code-review` runs its axes as parallel sub-agents — do not run them inline. For work that
 isn't from a ticket, `/do-it` is the equivalent of steps 5-7.
 
-If the diff adds or changes visible UI, step 5 is not finished at the commit:
-run the screenshot capture and the looped UI/UX review from "Hold for review"
-now, fix what it finds, and only then go on to step 6. Do not open the PR and
-leave UI problems for a follow-up.
+If step 4a applies, step 5 is not finished at the commit: capture the
+screenshots and run its after pass now, fix what it finds, and only then go on to
+step 6. Do not open the PR and leave UI problems for a follow-up. If the diff
+touches a UI string or the ticket is about other languages, follow "Languages"
+too.
 
 ## 6. Sync with main
 
@@ -395,14 +474,14 @@ that one spec: `npx playwright test e2e/plans.spec.ts -g "<test name>"`.
   unaddressed judgement-call findings from `/code-review`).
 - `node scripts/next-ticket/open-pr.mjs "<type>: <summary> (#<n>)" <body-file>` (add `--hold` for a `hold-for-review` ticket, see above)
   — pushes the branch (`-u origin HEAD`), creates the PR against `develop`, and
-  arms auto-merge (`gh pr merge --merge --auto --delete-branch`) so GitHub
+  arms auto-merge (`gh pr merge --merge --auto`) so GitHub
   merges it itself the instant it's mergeable and green — no need to
   win a manual race in step 9, and a check-watch hiccup in step 8 can't
   strand an otherwise-green PR. It is a **merge commit, not a squash**:
   squashing rewrites the branch's commits into a new one, which orphans the
   base of any PR stacked on this branch and scrambles its diff. `finish.mjs`
   merges the same way — keep the two in sync. Prints
-  `{"status":"open","number":<pr>,"url":"...","autoMergeArmed":true}` or
+  `{"status":"open","number":<pr>,"url":"...","autoMergeArmed":true,"brokenImages":[]}` or
   `{"status":"error","message":"..."}`. On `error`, follow the abandon
   procedure as appropriate to the failure. If `autoMergeArmed` is
   `false`, note it and continue — step 9 still merges directly as a fallback.
@@ -491,7 +570,7 @@ A `hold-for-review` ticket skips this step (see "Hold for review").
 script removes it), then:
 
 `node scripts/next-ticket/finish.mjs <pr> <n> "$WORKTREE_PATH"` —
-merges (merge commit, not squash — see step 7) and deletes the branch (a
+merges (merge commit, not squash — see step 7; a
 no-op if auto-merge, armed in step 7, already merged it — the script detects
 `state == MERGED` and treats that as success rather than a failure), polls
 the issue for auto-close (the PR body carries `Closes #<n>`; closes it
@@ -523,7 +602,7 @@ RESULT ticket=#<n> pr=<pr-url|none> status=<merged|held|blocked|no-ticket>
 ```
 
 - `no-ticket` — step 2 found nothing unblocked (`ticket=none pr=none`).
-- `blocked` — step 4 handed the ticket back, step 3's worktree setup failed, or
+- `blocked` — step 4 or 4a handed the ticket back, step 3's worktree setup failed, or
   step 8 gave up after 5 rounds (`pr=none` if no PR was opened, otherwise the
   PR URL).
 - `merged` — step 9 completed.

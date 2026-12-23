@@ -293,4 +293,22 @@ describe('useAppraisal', () => {
     await waitFor(() => expect(result.current.result).not.toBeNull());
     expect(result.current.failed).toBe(false);
   });
+
+  it('holds its hub and percent while hidden, repricing only once shown again', async () => {
+    const amarr = getTradeHub('amarr')!;
+    const { result, rerender } = renderHook(
+      ({ hub, active }) => useAppraisal(hub, 90, null, undefined, true, { active }),
+      { initialProps: { hub: DEFAULT_TRADE_HUB, active: true } }
+    );
+    act(() => result.current.appraiseText('Tritanium 5'));
+    await waitFor(() => expect(result.current.result).not.toBeNull());
+
+    rerender({ hub: DEFAULT_TRADE_HUB, active: false });
+    rerender({ hub: amarr, active: false });
+    expect(appraisePaste).toHaveBeenCalledTimes(1);
+
+    rerender({ hub: amarr, active: true });
+    await waitFor(() => expect(appraisePaste).toHaveBeenCalledTimes(2));
+    expect(appraisePaste.mock.calls[1]![1]).toBe(amarr);
+  });
 });

@@ -221,8 +221,8 @@ the surface is outright broken on a phone rather than merely worse). Every
 issue carries one category role and one state role
 (`docs/agents/triage-labels.md`).
 
-`ready-for-agent` means `/next-ticket` will build this and squash-merge it to
-production with no human in between. That is the intent — and it is why the
+`ready-for-agent` means `/next-ticket` will build this and merge it into `develop`
+with a merge commit, holding visible UI for review. That is the intent — and it is why the
 acceptance criteria below are not optional. A ticket an agent can satisfy
 without proving anything at 390px is a ticket that ships a regression.
 

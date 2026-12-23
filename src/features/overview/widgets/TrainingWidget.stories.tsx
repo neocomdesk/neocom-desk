@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui';
 import { HOUR_MS } from '@/lib/age';
+import { useIsPhone } from '@/lib/useIsPhone';
 import type { SkillQueueEntry } from '@/esi/endpoints';
 import type { SkillCatalog } from '@/features/skills/skillMap';
 import { Widget } from './Widget';
@@ -49,14 +50,15 @@ const NAMES: Record<number, string> = {
 const DATA: TrainingAllData = {
   characters: [
     {
-      characterId: 91,
+      characterId: 3008416,
       name: 'Kestrel Vane',
       queue: queue([1, 50, 64], [2, 0, 30], [3, 0, 40]),
       needsReauth: false,
     },
-    { characterId: 92, name: 'Orsa Tellemar', queue: [], needsReauth: false },
-    { characterId: 93, name: 'Mira Halcyon', queue: queue([4, 10, 18]), needsReauth: false },
-    { characterId: 94, name: 'Ivo Brask', queue: queue([5, 3, 90]), needsReauth: false },
+    { characterId: 3010001, name: 'Orsa Tellemar', queue: [], needsReauth: false },
+    { characterId: 3012345, name: 'Mira Halcyon', queue: queue([4, 10, 18]), needsReauth: false },
+    { characterId: 3016789, name: 'Ivo Brask', queue: queue([5, 3, 90]), needsReauth: false },
+    { characterId: 3018001, name: 'Tova Rennick', queue: null, needsReauth: true },
   ],
   skipped: 0,
   catalog: {
@@ -68,6 +70,7 @@ const DATA: TrainingAllData = {
 
 function Board({ sizes, view }: { sizes: WidgetSize[]; view: WidgetView }): ReactNode {
   const { t } = useTranslation();
+  const isPhone = useIsPhone();
   const built = trainingAcross({ trainingAll: { data: DATA, error: false, loading: false } }, {
     t,
     now: NOW,
@@ -81,8 +84,8 @@ function Board({ sizes, view }: { sizes: WidgetSize[]; view: WidgetView }): Reac
     <div className="mx-auto grid max-w-page gap-3 px-4 pt-3 pb-8">
       <PageHeader title="Overview" meta="All characters" />
       <div className="flex flex-wrap items-start" style={{ gap: GRID_GAP }}>
-        {sizes.map((size) => (
-          <div key={size} style={flexRule(size, false)}>
+        {sizes.map((size, i) => (
+          <div key={`${size}-${i}`} style={flexRule(size, isPhone)}>
             <Widget
               widget={{ id: size, kind: 'training', size, view, scope: 'all' }}
               previewView={built}
@@ -100,5 +103,13 @@ export const AllCharactersEverySize: Story = {
 export const AllCharactersTable: Story = { render: () => <Board sizes={['M']} view="table" /> };
 export const AllCharactersPhone: Story = {
   render: () => <Board sizes={['S', 'L']} view="chart" />,
+  globals: { viewport: { value: 'mobile1', isRotated: false } },
+};
+
+export const SmartEverySize: Story = {
+  render: () => <Board sizes={['S', 'S', 'L', 'M', 'M', 'M', 'F']} view="smart" />,
+};
+export const SmartEverySizePhone: Story = {
+  render: () => <Board sizes={['S', 'S', 'M', 'L', 'F']} view="smart" />,
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

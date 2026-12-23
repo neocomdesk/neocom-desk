@@ -21,10 +21,12 @@ export function PlanImportExportActions({
   container,
   imports,
   exporter,
+  canImportQueue,
 }: {
   container: HTMLElement;
   imports: ReturnType<typeof usePlanImport>;
   exporter: ReturnType<typeof usePlanExport>;
+  canImportQueue: boolean;
 }) {
   const { t } = useTranslation();
   const {
@@ -84,9 +86,11 @@ export function PlanImportExportActions({
             }
           }}
         >
-          <DropdownMenuItem disabled={queueImporting} onSelect={() => void handleImport()}>
-            {t('plans.importFromQueueItem')}
-          </DropdownMenuItem>
+          {canImportQueue && (
+            <DropdownMenuItem disabled={queueImporting} onSelect={() => void handleImport()}>
+              {t('plans.importFromQueueItem')}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             onSelect={() => {
               openImportDialogAfterMenuRef.current = true;
@@ -107,38 +111,45 @@ export function PlanImportExportActions({
   }
   return createPortal(
     <>
-      <DropdownMenu
-        open={importMenuOpen}
-        onOpenChange={(next) => setImportMenuOpen(next && !queueImporting)}
-      >
-        <DropdownMenuTrigger asChild>
-          <Button size="md" loading={queueImporting}>
-            <Icon.ImportClipboard aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-            {t('plans.import')}
-            <Icon.Expanded aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          onCloseAutoFocus={() => {
-            if (openImportDialogAfterMenuRef.current) {
-              openImportDialogAfterMenuRef.current = false;
-              setImportOpen(true);
-            }
-          }}
+      {canImportQueue ? (
+        <DropdownMenu
+          open={importMenuOpen}
+          onOpenChange={(next) => setImportMenuOpen(next && !queueImporting)}
         >
-          <DropdownMenuItem onSelect={() => void handleImport()}>
-            {t('plans.importFromQueueItem')}
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => {
-              openImportDialogAfterMenuRef.current = true;
+          <DropdownMenuTrigger asChild>
+            <Button size="md" loading={queueImporting}>
+              <Icon.ImportClipboard aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+              {t('plans.import')}
+              <Icon.Expanded aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            onCloseAutoFocus={() => {
+              if (openImportDialogAfterMenuRef.current) {
+                openImportDialogAfterMenuRef.current = false;
+                setImportOpen(true);
+              }
             }}
           >
-            {t('plans.importFromTextOrFileItem')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+            <DropdownMenuItem onSelect={() => void handleImport()}>
+              {t('plans.importFromQueueItem')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onSelect={() => {
+                openImportDialogAfterMenuRef.current = true;
+              }}
+            >
+              {t('plans.importFromTextOrFileItem')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <Button size="md" onClick={() => setImportOpen(true)}>
+          <Icon.ImportClipboard aria-hidden="true" size={Icon.ICON_SIZE.sm} />
+          {t('plans.import')}
+        </Button>
+      )}
       <DropdownMenu open={exportMenuOpen} onOpenChange={setExportMenuOpen}>
         <DropdownMenuTrigger asChild>
           <Button size="md">

@@ -7,6 +7,8 @@ import { CUSTOMIZE_SELECTION_KEY } from '@/features/permissions/customizeSelecti
 import { completeLogin } from '@/auth/session';
 import { setLoginReturnTo, takeLoginReturnTo } from '@/auth/loginReturnTo';
 import { useActiveCharacter } from '@/stores/activeCharacter';
+import { setUsageSink } from '@/lib/reportUsage';
+import { reportLoginReturned } from './loginUsage';
 
 const { assignLocation } = vi.hoisted(() => ({ assignLocation: vi.fn<(url: string) => void>() }));
 vi.mock('./navigation', () => ({ assignLocation }));
@@ -72,13 +74,13 @@ beforeEach(async () => {
 
 describe('beginAddCharacterLogin', () => {
   it('sends the base SCOPES when no character has logged in yet', async () => {
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
   });
 
   it('asks for every read Permission, the corp one included, and no write one (#6102)', async () => {
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     const requested = new Set(requestedScopes());
     for (const group of ['corp', 'structureMarkets', 'killmails', 'mercenaryDens'] as const) {
@@ -92,7 +94,7 @@ describe('beginAddCharacterLogin', () => {
   it('does NOT inherit another character’s wider grant', async () => {
     await seedGrant(OTHER_CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(requestedScopes()).not.toContain(EXTRA_SCOPE);
   });
@@ -101,7 +103,7 @@ describe('beginAddCharacterLogin', () => {
     await seedGrant(CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
     useActiveCharacter.setState({ activeCharacterId: CHAR_ID, hydrated: true });
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(requestedScopes()).not.toContain(EXTRA_SCOPE);
   });
@@ -110,7 +112,7 @@ describe('beginAddCharacterLogin', () => {
     await seedGrant(CHAR_ID, undefined);
     useActiveCharacter.setState({ activeCharacterId: CHAR_ID, hydrated: true });
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
   });
@@ -125,7 +127,7 @@ describe('beginAddCharacterLogin', () => {
     await seedGrant(CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
     await db.esiCache.put({ characterId: CHAR_ID, key: 'skills', value: 'mine', fetchedAt: 1 });
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
     const state = new URL(assignLocation.mock.calls.at(-1)![0]).searchParams.get('state')!;
     await completeLogin({ code: 'good-code', state });
 
@@ -138,7 +140,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
   it('unions with THAT character’s stored grant, so a re-auth is never a narrowing', async () => {
     await seedGrant(CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     const requested = requestedScopes();
     expect(requested).toContain(EXTRA_SCOPE);
@@ -149,13 +151,13 @@ describe('beginEveLogin: re-auth for a known character', () => {
     await seedGrant(CHAR_ID, [...SCOPES]);
     await seedGrant(OTHER_CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     expect(requestedScopes()).not.toContain(EXTRA_SCOPE);
   });
 
   it('fills every default-on gap in one trip for a character with no stored grant (#6102)', async () => {
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
   });
@@ -166,7 +168,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
       value: { groups: DEFAULT_ON_GROUPS.filter((group) => group !== 'killmails') },
     });
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     const requested = new Set(requestedScopes());
     for (const scope of scopesForGroup('killmails'))
@@ -180,7 +182,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
       value: { groups: [...DEFAULT_ON_GROUPS, 'openWindow'] },
     });
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     expect(requestedScopes()).not.toContain(EXTRA_SCOPE);
   });
@@ -189,7 +191,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
     await seedGrant(CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
     useActiveCharacter.setState({ activeCharacterId: CHAR_ID, hydrated: true });
 
-    await beginEveLogin();
+    await beginEveLogin({ source: 'navigation' });
 
     expect(requestedScopes()).toContain(EXTRA_SCOPE);
   });
@@ -197,7 +199,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
   it('sends the base set when there is no active character to default to', async () => {
     await seedGrant(CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
 
-    await beginEveLogin();
+    await beginEveLogin({ source: 'navigation' });
 
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
   });
@@ -207,7 +209,7 @@ describe('beginEveLogin: re-auth for a known character', () => {
     await seedGrant(OTHER_CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
     useActiveCharacter.setState({ activeCharacterId: CHAR_ID, hydrated: true });
 
-    await beginEveLogin({ characterId: OTHER_CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: OTHER_CHAR_ID });
 
     expect(requestedScopes()).toContain(EXTRA_SCOPE);
   });
@@ -219,7 +221,7 @@ describe('post-login landing', () => {
   it('beginEveLogin remembers the page it was pressed on, query and hash included', async () => {
     window.history.replaceState(null, '', '/industry/jobs?tab=history#top');
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     expect(takeLoginReturnTo()).toBe('/industry/jobs?tab=history#top');
   });
@@ -227,7 +229,7 @@ describe('post-login landing', () => {
   it('beginEveLogin does not remember /callback itself', async () => {
     window.history.replaceState(null, '', '/callback?code=abc&state=def');
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     expect(takeLoginReturnTo()).toBeNull();
   });
@@ -235,7 +237,7 @@ describe('post-login landing', () => {
   it('beginEveLogin does not remember a protocol-relative path', async () => {
     window.history.replaceState(null, '', `${window.location.origin}//evil.example/x`);
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     expect(takeLoginReturnTo()).toBeNull();
   });
@@ -243,17 +245,17 @@ describe('post-login landing', () => {
   it('beginAddCharacterLogin leaves the landing alone', async () => {
     window.history.replaceState(null, '', '/settings');
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(takeLoginReturnTo()).toBeNull();
   });
 
   it('Add Character drops a landing an abandoned grant left behind', async () => {
     window.history.replaceState(null, '', '/industry');
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
     window.history.replaceState(null, '', '/characters');
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(takeLoginReturnTo()).toBeNull();
   });
@@ -262,7 +264,7 @@ describe('post-login landing', () => {
     setLoginReturnTo('/industry');
     window.history.replaceState(null, '', '/characters');
 
-    await beginCustomizedAddCharacterLogin([]);
+    await beginCustomizedAddCharacterLogin([], 'permissions_dialog');
 
     expect(takeLoginReturnTo()).toBeNull();
   });
@@ -271,16 +273,25 @@ describe('post-login landing', () => {
     setLoginReturnTo('/ships/fittings?f=abc');
     window.history.replaceState(null, '', '/login');
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(takeLoginReturnTo()).toBe('/ships/fittings?f=abc');
+  });
+
+  it('Add Character from a language home keeps the landing too', async () => {
+    setLoginReturnTo('/skills');
+    window.history.replaceState(null, '', '/ru/');
+
+    await beginAddCharacterLogin('landing');
+
+    expect(takeLoginReturnTo()).toBe('/skills');
   });
 
   it('Add Character from a Share Link page keeps the page it stashed (#3075)', async () => {
     setLoginReturnTo('/pilot-lookup?share=abc');
     window.history.replaceState(null, '', '/share/abc');
 
-    await beginAddCharacterLogin();
+    await beginAddCharacterLogin('landing');
 
     expect(takeLoginReturnTo()).toBe('/pilot-lookup?share=abc');
   });
@@ -289,7 +300,7 @@ describe('post-login landing', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
       window.history.replaceState(null, '', '/settings');
-      await beginEveLogin({ characterId: CHAR_ID });
+      await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
       vi.setSystemTime(Date.now() + 10 * 60_000);
 
       expect(await retryLastLogin()).toBe(true);
@@ -304,14 +315,14 @@ describe('post-login landing', () => {
 
 describe('beginCustomizedAddCharacterLogin', () => {
   it('sends only the Core Grant when every Permission is unchecked (Select none)', async () => {
-    await beginCustomizedAddCharacterLogin([]);
+    await beginCustomizedAddCharacterLogin([], 'permissions_dialog');
 
     expect(requestedScopes().sort()).toEqual([...CORE_GRANT].sort());
   });
 
   it('sends exactly SCOPES when every default-on Permission is checked (Select all default)', async () => {
     const { DEFAULT_ON_GROUPS } = await import('@/esi/scopes');
-    await beginCustomizedAddCharacterLogin(DEFAULT_ON_GROUPS);
+    await beginCustomizedAddCharacterLogin(DEFAULT_ON_GROUPS, 'permissions_dialog');
 
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
   });
@@ -322,7 +333,7 @@ describe('beginCustomizedAddCharacterLogin', () => {
       (group) => group !== 'wallet' && group !== 'mail'
     );
 
-    await beginCustomizedAddCharacterLogin(withoutWalletAndMail);
+    await beginCustomizedAddCharacterLogin(withoutWalletAndMail, 'permissions_dialog');
 
     const requested = new Set(requestedScopes());
     for (const scope of scopesForGroup('wallet')) expect(requested.has(scope), scope).toBe(false);
@@ -330,7 +341,7 @@ describe('beginCustomizedAddCharacterLogin', () => {
   });
 
   it('can ask for an opt-in group too (e.g. corp), since Customize offers every Permission', async () => {
-    await beginCustomizedAddCharacterLogin(['corp']);
+    await beginCustomizedAddCharacterLogin(['corp'], 'permissions_dialog');
 
     const requested = new Set(requestedScopes());
     for (const scope of scopesForGroup('corp')) expect(requested.has(scope), scope).toBe(true);
@@ -339,7 +350,7 @@ describe('beginCustomizedAddCharacterLogin', () => {
   it('does not inherit any stored character’s grant', async () => {
     await seedGrant(OTHER_CHAR_ID, [...SCOPES, EXTRA_SCOPE]);
 
-    await beginCustomizedAddCharacterLogin([]);
+    await beginCustomizedAddCharacterLogin([], 'permissions_dialog');
 
     expect(requestedScopes()).not.toContain(EXTRA_SCOPE);
   });
@@ -350,7 +361,7 @@ describe('beginCustomizedAddCharacterLogin', () => {
       (group) => group !== 'wallet' && group !== 'mail'
     );
 
-    await beginCustomizedAddCharacterLogin(withoutWalletAndMail);
+    await beginCustomizedAddCharacterLogin(withoutWalletAndMail, 'permissions_dialog');
     const state = new URL(assignLocation.mock.calls.at(-1)![0]).searchParams.get('state')!;
     await completeLogin({ code: 'good-code', state });
 
@@ -368,7 +379,7 @@ describe('beginEveLogin: requesting a scope group', () => {
       value: { groups: DEFAULT_ON_GROUPS.filter((group) => group !== 'contracts') },
     });
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['mail'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['mail'] });
 
     const requested = new Set(requestedScopes());
     for (const group of ['wallet', 'mail', 'assets', 'corp', 'killmails'] as const) {
@@ -382,7 +393,7 @@ describe('beginEveLogin: requesting a scope group', () => {
   it('still asks for a named group the player unticked in Customize, since they just pressed for it', async () => {
     await db.settings.put({ key: CUSTOMIZE_SELECTION_KEY, value: { groups: [] } });
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     const requested = new Set(requestedScopes());
     for (const scope of scopesForGroup('corp')) expect(requested.has(scope), scope).toBe(true);
@@ -397,7 +408,7 @@ describe('beginEveLogin: requesting a scope group', () => {
       ),
     });
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     const requested = new Set(requestedScopes());
     for (const scope of scopesForGroup('wallet')) expect(requested.has(scope), scope).toBe(false);
@@ -406,7 +417,7 @@ describe('beginEveLogin: requesting a scope group', () => {
   });
 
   it('adds every scope in the group to the Core Grant', async () => {
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     const requested = new Set(requestedScopes());
     for (const scope of CORE_GRANT) expect(requested.has(scope), scope).toBe(true);
@@ -417,7 +428,7 @@ describe('beginEveLogin: requesting a scope group', () => {
     const ALREADY_GRANTED = 'esi-corporations.track_members.v1';
     await seedGrant(CHAR_ID, [...SCOPES, ALREADY_GRANTED]);
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     expect(requestedScopes()).toContain(ALREADY_GRANTED);
   });
@@ -425,7 +436,7 @@ describe('beginEveLogin: requesting a scope group', () => {
   it('sends each scope once, however many sources contribute it', async () => {
     await seedGrant(CHAR_ID, [...SCOPES, ...scopesForGroup('corp')]);
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     const requested = requestedScopes();
     expect(requested).toEqual([...new Set(requested)]);
@@ -441,7 +452,7 @@ describe('beginEveLogin: requesting a scope group', () => {
     await seedGrant(CHAR_ID, [...SCOPES]);
     await db.esiCache.put({ characterId: CHAR_ID, key: 'skills', value: 'mine', fetchedAt: 1 });
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
     const state = new URL(assignLocation.mock.calls.at(-1)![0]).searchParams.get('state')!;
     await completeLogin({ code: 'good-code', state });
 
@@ -455,7 +466,7 @@ describe('beginEveLogin: a broken Dexie', () => {
   it('still fills the default-on gaps when the stored grant cannot be read', async () => {
     const get = vi.spyOn(db.tokens, 'get').mockRejectedValue(new Error('store closed'));
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     get.mockRestore();
     expect(requestedScopes().sort()).toEqual([...SCOPES].sort());
@@ -465,7 +476,7 @@ describe('beginEveLogin: a broken Dexie', () => {
     const tokens = vi.spyOn(db.tokens, 'get').mockRejectedValue(new Error('store closed'));
     const settings = vi.spyOn(db.settings, 'get').mockRejectedValue(new Error('store closed'));
 
-    await beginEveLogin({ characterId: CHAR_ID });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
 
     tokens.mockRestore();
     settings.mockRestore();
@@ -475,7 +486,7 @@ describe('beginEveLogin: a broken Dexie', () => {
   it('still asks for a requested group when the stored grant cannot be read', async () => {
     const get = vi.spyOn(db.tokens, 'get').mockRejectedValue(new Error('store closed'));
 
-    await beginEveLogin({ characterId: CHAR_ID, groups: ['corp'] });
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID, groups: ['corp'] });
 
     get.mockRestore();
     expect(requestedScopes()).toEqual(expect.arrayContaining([...scopesForGroup('corp')]));
@@ -554,5 +565,39 @@ describe('beginAlertsLogin', () => {
     await db.settings.clear();
     await beginAlertsLogin(CHAR_ID, { mail: true });
     expect(requestedScopes()).toEqual([NOTIFICATIONS]);
+  });
+});
+
+describe('login funnel events', () => {
+  const sink = vi.fn();
+  beforeEach(() => {
+    sink.mockClear();
+    setUsageSink(sink);
+  });
+  afterEach(() => setUsageSink(null));
+
+  it('records only the source and whether there was no Character yet', async () => {
+    await beginAddCharacterLogin('landing');
+    await vi.waitFor(() => expect(sink).toHaveBeenCalled());
+
+    expect(sink.mock.calls).toEqual([['login_started', { source: 'landing', first: true }]]);
+  });
+
+  it('tells a re-login apart from a first login', async () => {
+    await db.characters.put({ characterId: CHAR_ID, name: 'A', ownerHash: 'h', addedAt: 1 });
+
+    await beginEveLogin({ source: 'login_notice', characterId: CHAR_ID });
+
+    await vi.waitFor(() =>
+      expect(sink).toHaveBeenCalledWith('login_started', { source: 'login_notice', first: false })
+    );
+  });
+
+  it('counts one return per attempt, holding only outcome and first', async () => {
+    reportLoginReturned('state-a', 'denied');
+    reportLoginReturned('state-a', 'denied');
+    await vi.waitFor(() => expect(sink).toHaveBeenCalled());
+
+    expect(sink.mock.calls).toEqual([['login_returned', { outcome: 'denied', first: true }]]);
   });
 });

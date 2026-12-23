@@ -486,3 +486,33 @@ describe('Compare toggle in the item header', () => {
     expect(useCompareSet.getState().items).toEqual([]);
   });
 });
+
+describe('Open in EVE in the item header menu', () => {
+  it('opens the market window for the selected item on the active Character', async () => {
+    await db.characters.put({ characterId: 1, name: 'Pilot One', ownerHash: 'oh', addedAt: 1 });
+    await db.tokens.put({
+      characterId: 1,
+      accessToken: 'a',
+      refreshToken: 'r',
+      expiresAt: Date.now() + 3_600_000,
+      scopes: ['esi-ui.open_window.v1'],
+    });
+    await db.settings.put({ key: ACTIVE_CHARACTER_KEY, value: 1 });
+    const opened: string[] = [];
+    server.use(
+      http.post(`${ESI_BASE_URL}/ui/openwindow/marketdetails`, ({ request }) => {
+        opened.push(new URL(request.url).searchParams.get('type_id') ?? '');
+        return new HttpResponse(null, { status: 204 });
+      })
+    );
+    const user = userEvent.setup({ delay: null });
+    renderMarketRoute();
+    await user.type(await screen.findByRole('searchbox'), 'rift');
+    await user.click(await screen.findByText('Rifter'));
+
+    await user.click(await screen.findByRole('button', { name: 'More actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Open in EVE' }));
+
+    await waitFor(() => expect(opened).toEqual(['587']));
+  });
+});

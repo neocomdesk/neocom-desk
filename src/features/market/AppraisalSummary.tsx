@@ -23,6 +23,7 @@ interface AppraisalSummaryProps {
   showRefine: boolean;
   hasLpOption: boolean;
   minusOwnedLabel: string | null;
+  toBuy?: string;
   cargo: Parameters<typeof AppraisalHoldBar>[0]['cargo'] | null;
   onCargoChange: Parameters<typeof AppraisalHoldBar>[0]['onCargoChange'];
   characterId: number | null;
@@ -45,6 +46,7 @@ export function AppraisalSummary({
   showRefine,
   hasLpOption,
   minusOwnedLabel,
+  toBuy,
   cargo,
   onCargoChange,
   characterId,
@@ -67,6 +69,7 @@ export function AppraisalSummary({
           <span className={cx(eyebrowClassName, 'w-full')}>{minusOwnedLabel}</span>
         )}
         <AppraisalHeaderStats
+          toBuy={toBuy}
           totals={totals}
           net={net}
           itemCount={itemCount}

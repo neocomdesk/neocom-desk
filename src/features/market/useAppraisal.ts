@@ -32,12 +32,20 @@ export interface AppraisalController {
 }
 
 export function useAppraisal(
-  hub: TradeHub,
-  pricePercent: number,
+  requestedHub: TradeHub,
+  requestedPercent: number,
   characterId: number | null,
   refining: RefiningSetup = DEFAULT_REFINING_SETUP,
-  refiningReady = true
+  refiningReady = true,
+  { remember = true, active = true }: { remember?: boolean; active?: boolean } = {}
 ): AppraisalController {
+  const [held, setHeld] = useState({ hub: requestedHub, pricePercent: requestedPercent });
+  if (active && (held.hub !== requestedHub || held.pricePercent !== requestedPercent)) {
+    setHeld({ hub: requestedHub, pricePercent: requestedPercent });
+  }
+  const { hub, pricePercent } = active
+    ? { hub: requestedHub, pricePercent: requestedPercent }
+    : held;
   const { stationRate, taxRate } = refining;
   const [text, setText] = useState('');
   const [submitted, setSubmitted] = useState('');
@@ -98,20 +106,25 @@ export function useAppraisal(
     quantityColumn,
   ]);
 
-  const appraiseText = useCallback((next: string) => {
-    setText(next);
-    setPick((current) => (current?.text === next ? current : null));
-    if (next.trim() === '') return;
-    void useRecentAppraisals
-      .getState()
-      .hydrate()
-      .then(() => {
-        const { value, setValue } = useRecentAppraisals.getState();
-        return setValue(addRecent(value, next, Date.now()));
-      });
-    setSubmitted(next);
-    setForceTick((tick) => tick + 1);
-  }, []);
+  const appraiseText = useCallback(
+    (next: string) => {
+      setText(next);
+      setPick((current) => (current?.text === next ? current : null));
+      if (next.trim() === '') return;
+      if (remember) {
+        void useRecentAppraisals
+          .getState()
+          .hydrate()
+          .then(() => {
+            const { value, setValue } = useRecentAppraisals.getState();
+            return setValue(addRecent(value, next, Date.now()));
+          });
+      }
+      setSubmitted(next);
+      setForceTick((tick) => tick + 1);
+    },
+    [remember]
+  );
 
   const appraise = useCallback(() => appraiseText(text), [text, appraiseText]);
 

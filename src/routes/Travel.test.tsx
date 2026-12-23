@@ -55,7 +55,7 @@ describe('Travel › Route Safety', () => {
       expect(await screen.findByRole('combobox', { name: /^destination/i })).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: /^add stop/i })).toBeNull();
       expect(
-        screen.getByRole('heading', { name: 'Pick where the route starts and ends' })
+        screen.getByRole('heading', { name: 'Pick where the route ends' })
       ).toBeInTheDocument();
     });
 
@@ -322,9 +322,10 @@ describe('Travel › Route Safety', () => {
 
     expect(await screen.findByText('Pick where the route starts and ends')).toBeInTheDocument();
     expect(window.location.pathname).toBe('/travel/route');
-    const rail = (await screen.findAllByRole('navigation'))[0];
-    const links = await within(rail).findAllByRole('link', { name: 'Route Safety' });
-    expect(links.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true);
+    expect(await screen.findByRole('tab', { name: 'Route Safety' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
   });
 
   it('opens Pilot Lookup from a bare /travel?pilot= link', async () => {

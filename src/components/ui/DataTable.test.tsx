@@ -940,6 +940,15 @@ describe('DataTable', () => {
       expect(screen.getAllByRole('cell')[0]).not.toHaveClass('max-sm:max-w-30');
     });
 
+    it('paints a pinned column in the colour of the panel behind it', () => {
+      const onPanel2 = columns.map((column, i) =>
+        i === 0 ? { ...column, stickyStart: true, stickyStartOnPanel: 'panel-2' as const } : column
+      );
+      renderTable({ columns: onPanel2, responsive: 'table' });
+      expect(screen.getAllByRole('cell')[0]).toHaveClass('sticky', 'bg-panel-2');
+      expect(screen.getAllByRole('columnheader')[0]).toHaveClass('sticky', 'bg-panel-2');
+    });
+
     it('states its table roles explicitly, since the stacked layout drops the implicit ones', () => {
       renderTable();
       expect(screen.getByRole('table')).toHaveAttribute('role', 'table');

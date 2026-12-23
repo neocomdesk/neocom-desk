@@ -183,6 +183,31 @@ describe('TransactionsPanel — page header controls', () => {
       ).toBeInTheDocument();
     });
 
+    it('says whose trade it is on a phone, right after the item', async () => {
+      const restore = stubViewport(() => true);
+      vi.mocked(loadAllCharactersJournals).mockResolvedValue({
+        loaded: [1, 2].map((id) => ({
+          characterId: id,
+          name: id === 1 ? 'Pilot One' : 'Pilot Two',
+          transactions: [transaction({ transaction_id: id })],
+          journal: [],
+          fillsTruncated: false,
+        })),
+        skipped: [],
+        typeNames: TYPE_NAMES,
+      } as never);
+      try {
+        renderPanel('/market/history?txn.chars=all');
+
+        const cell = await screen.findByRole('cell', { name: 'Pilot Two' });
+        expect(cell).not.toHaveClass('max-sm:hidden');
+        const headers = screen.getAllByRole('columnheader').map((th) => th.textContent);
+        expect(headers.slice(0, 3)).toEqual(['Date', 'Item', 'Character']);
+      } finally {
+        restore();
+      }
+    });
+
     it('keeps the picker in the header when the read fails, so the pilot can switch scope', async () => {
       mockedLoadTransactions.mockRejectedValue(new Error('boom'));
       renderPanel();

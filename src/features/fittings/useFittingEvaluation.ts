@@ -8,7 +8,7 @@ import { getTradeHub, DEFAULT_TRADE_HUB } from '@/market/hubs';
 import { useStatsConditions } from './statsConditions';
 import { useChargeBasis } from './useChargeBasis';
 import { useDamageProfiles, type DamageProfiles } from './damageProfiles';
-import { explainModule, type ChargeBasis, type DogmaAssetProgress } from './dogmaFittingEngine';
+import { explainModule, type ChargeBasis } from './dogmaFittingEngine';
 import type { AffectedAttribute } from '@/engine/fittings/affectedBy';
 import { loadFittingPrice } from './fittingPrice';
 import { fittingItemCounts } from '@/engine/fittings/fittingExport';
@@ -40,7 +40,6 @@ export interface FittingEvaluation {
   stats: FittingStats | null;
   currentStats: FittingStats | null;
   statsWeatherTypeId: number | null;
-  statsProgress: DogmaAssetProgress | null;
   statsError: boolean;
   retry: () => void;
   damageProfiles: DamageProfiles;
@@ -73,7 +72,6 @@ export function useFittingEvaluation({
     stats: FittingStats;
     weatherTypeId: number | null;
   } | null>(null);
-  const [statsProgress, setStatsProgress] = useState<DogmaAssetProgress | null>(null);
   const [statsError, setStatsError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
@@ -85,7 +83,6 @@ export function useFittingEvaluation({
   if (statsHull !== hullTypeId) {
     setStatsHull(hullTypeId);
     setStats(null);
-    setStatsProgress(null);
   }
 
   useEffect(() => {
@@ -95,15 +92,7 @@ export function useFittingEvaluation({
     if (fitting === null || pilot === null || damageProfile === null) return;
     void (async () => {
       try {
-        const result = await statsUnder(
-          fitting,
-          { pilot, damageProfile, conditions },
-          {
-            onProgress: (progress) => {
-              if (!cancelled) setStatsProgress(progress);
-            },
-          }
-        );
+        const result = await statsUnder(fitting, { pilot, damageProfile, conditions });
         if (cancelled) return;
         setStats({ fitting, stats: result, weatherTypeId: conditions.weatherTypeId });
       } catch {
@@ -173,7 +162,6 @@ export function useFittingEvaluation({
     stats: stats?.stats ?? null,
     currentStats: stats !== null && stats.fitting === fitting ? stats.stats : null,
     statsWeatherTypeId: stats?.weatherTypeId ?? null,
-    statsProgress,
     statsError,
     retry,
     damageProfiles,

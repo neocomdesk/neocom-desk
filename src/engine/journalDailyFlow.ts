@@ -2,10 +2,12 @@ import { utcDay } from './netWorth/snapshot';
 import type { JournalRow } from './journalNetting';
 import { parseInstant } from './esiInstant';
 import { DAY_MS } from '@/lib/age';
+import { chunk } from '@/lib/chunk';
 import { shiftUtcDate } from './localDay';
 
 export interface JournalDayFlow {
   day: string;
+  to?: string;
   in: number;
   out: number;
   net: number;
@@ -13,6 +15,8 @@ export interface JournalDayFlow {
 
 export const FLOW_DEFAULT_DAYS = 30;
 export const FLOW_MAX_DAYS = 92;
+
+const DAYS_PER_BAR = 7;
 
 const dayMs = (day: string) => Date.parse(`${day}T00:00:00Z`);
 
@@ -70,4 +74,16 @@ export function journalDailyFlow(
     result.push(byDay.get(day) ?? { day, in: 0, out: 0, net: 0 });
   }
   return result;
+}
+
+export function journalWeeklyFlow(days: readonly JournalDayFlow[]): JournalDayFlow[] {
+  return chunk([...days].reverse(), DAYS_PER_BAR)
+    .map((week) => ({
+      day: week[week.length - 1]!.day,
+      to: week[0]!.day,
+      in: week.reduce((sum, day) => sum + day.in, 0),
+      out: week.reduce((sum, day) => sum + day.out, 0),
+      net: week.reduce((sum, day) => sum + day.net, 0),
+    }))
+    .reverse();
 }

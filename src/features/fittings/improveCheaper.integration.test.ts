@@ -77,7 +77,7 @@ describe('Cheaper on an exploration Astero (real engine)', () => {
       cargo: [],
     } as unknown as Fitting;
     const stats = (f: Fitting): Promise<FittingStats> =>
-      computeFittingStats(f, pilot, undefined, undefined, { overheated: false });
+      computeFittingStats(f, pilot, undefined, { overheated: false });
     const before = await stats(fitting);
     const candidates = improveCandidates(
       fitting.modules,

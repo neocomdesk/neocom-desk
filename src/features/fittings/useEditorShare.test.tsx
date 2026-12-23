@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui';
 import { useEditorShare } from './useEditorShare';
+import { useFittingNotice } from './useFittingNotice';
 
 vi.mock('@/app/syncStatus', () => ({ isSyncConfigured: () => true }));
 const shared = vi.hoisted(() => ({ loadShareStatus: vi.fn(), toggleShare: vi.fn() }));
@@ -14,14 +15,15 @@ const CREW = { id: 'c2', name: 'Crew', adminUid: 'char:2', inviteCode: null, mem
 const RECORD = { id: 'r1', name: 'Kite', code: 'CODE' };
 
 function Menu({ record = RECORD as typeof RECORD | null }) {
-  const { items, notice } = useEditorShare(7, record);
+  const { notify, toast } = useFittingNotice();
+  const { items } = useEditorShare(7, record, notify);
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger>Export</DropdownMenuTrigger>
         <DropdownMenuContent>{items}</DropdownMenuContent>
       </DropdownMenu>
-      <p role="status">{notice}</p>
+      {toast}
     </>
   );
 }
@@ -65,7 +67,7 @@ describe('useEditorShare', () => {
       { name: 'Kite', code: 'CODE' },
       false
     );
-    expect(await screen.findByRole('status')).toHaveTextContent('Shared to Pals.');
+    await vi.waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Shared to Pals.'));
   });
 
   it('is a submenu of Communities when there are several, naming where it already is', async () => {

@@ -62,6 +62,19 @@ export function splitOverdueBeforeToday(
   return { beforeToday, rest };
 }
 
+const DUE_JOBS_LISTED = 3;
+
+export function splitDueIndustryJobs(items: readonly CharacterBoardItem[]): {
+  dueJobs: CharacterBoardItem[];
+  rest: CharacterBoardItem[];
+} {
+  const isDueJob = (item: CharacterBoardItem) =>
+    item.kind === 'industryJob' && item.remainingMs <= 0;
+  const dueJobs = items.filter(isDueJob);
+  if (dueJobs.length <= DUE_JOBS_LISTED) return { dueJobs: [], rest: [...items] };
+  return { dueJobs, rest: items.filter((item) => !isDueJob(item)) };
+}
+
 export function calendarDaysBefore(deadlineMs: number, nowMs: number, zone: DayZone): number {
   return Math.round((dayStart(nowMs, zone) - dayStart(deadlineMs, zone)) / DAY_MS);
 }

@@ -61,7 +61,7 @@ import { MailQueueMount } from '@/features/corpTaxBook/MailQueueMount';
 import { InstallPrompt } from './InstallPrompt';
 import { CommandPaletteHost } from '@/features/commandPalette/CommandPaletteHost';
 import { NAV_LOCK_PATHS } from './navDestinations';
-import { FOOTER_PAGES, navPlaceFor, viewPathFor } from './navRail';
+import { FOOTER_PAGES, navPageFor, viewPathFor } from './navRail';
 import { recordRecentNav } from './navPreferences';
 import { MOBILE_NAV_ACTIVE, MOBILE_NAV_IDLE, MOBILE_NAV_ITEM, NavItem } from './NavItem';
 import { RailNav } from './RailNav';
@@ -177,7 +177,7 @@ function MoreTab({
   open,
   ...props
 }: { tabs: readonly string[]; open: boolean } & ComponentProps<'button'>) {
-  const { pagePath } = navPlaceFor(useLocation().pathname);
+  const pagePath = navPageFor(useLocation().pathname);
   const offBar = pagePath !== null && !tabs.includes(pagePath);
   return (
     <button

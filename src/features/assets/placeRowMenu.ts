@@ -1,20 +1,23 @@
 import type { PinState } from '@/features/assets/stationPins';
 
 export type PlaceMenuAction =
-  'setWaypoint' | 'addWaypoint' | 'openInEve' | 'copyName' | 'rename' | 'togglePin';
+  'setWaypoint' | 'addWaypoint' | 'openInEve' | 'copyName' | 'rename' | 'linkPlanet' | 'togglePin';
 
 export function placeMenuActions({
   kind,
   pinnable,
   renamable = false,
+  linkable = false,
   resolved,
 }: {
   kind: 'station' | 'container';
   pinnable: boolean;
   renamable?: boolean;
+  linkable?: boolean;
   resolved: boolean;
 }): PlaceMenuAction[] {
-  if (!resolved) return ['copyName'];
+  const link = linkable ? (['linkPlanet'] as const) : [];
+  if (!resolved) return [...link, 'copyName'];
   if (kind === 'container') return ['setWaypoint', 'addWaypoint', 'copyName'];
   return [
     'setWaypoint',
@@ -22,6 +25,7 @@ export function placeMenuActions({
     'openInEve',
     'copyName',
     ...(renamable ? (['rename'] as const) : []),
+    ...link,
     ...(pinnable ? (['togglePin'] as const) : []),
   ];
 }

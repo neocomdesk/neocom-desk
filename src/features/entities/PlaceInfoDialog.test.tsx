@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -72,6 +72,9 @@ vi.mock('@/sde/agents', () => ({
 vi.mock('@/sde/loadSde', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/sde/loadSde')>()),
   loadPiSystemPlanets: vi.fn(async () => ({ 30000142: { barren: 2, gas: 1 } })),
+  loadPlanetSystems: vi.fn(async () => ({})),
+  loadPiPlanetRadius: vi.fn(async () => ({})),
+  loadPi: vi.fn(async () => ({ raw: [] })),
   loadTypes: vi.fn(async () => ({ '603': { name: 'Merlin', groupID: 25, volume: 1 } })),
 }));
 vi.mock('@/features/route/routeSafetyData', () => ({
@@ -116,7 +119,9 @@ vi.mock('@/lib/zkillboard', async (importOriginal) => ({
       week: { kills: 1575, pilots: 797, corporations: 399, alliances: 128, ships: 222 },
       soloRatio: 42.7,
       avgGangSize: 2.1,
-      hourOfDay: Array.from({ length: 24 }, (_, h) => h),
+      weekHours: Array.from({ length: 7 }, (_, day) =>
+        Array.from({ length: 24 }, (_, h) => (day === 0 ? h : 0))
+      ),
       months: [
         { year: 2026, month: 11, ships: 8023 },
         { year: 2026, month: 12, ships: 747 },
@@ -162,16 +167,21 @@ import { loadSystemActivity } from '@/features/route/routeSafetyData';
 import { HOUR_MS } from '@/lib/age';
 import { seedCharacter } from '@/test/seed';
 import { useTimeFormat } from '@/lib/timeFormat';
+import { useAvoidedSystems } from '@/features/route/avoidedSystems';
 import { usePlayHours } from './systemInfo/playHours';
 import { PlaceInfoDialog } from './PlaceInfoDialog';
 import { registerEntityInfoNavigator } from '@/stores/entityInfoNavigator';
 
-function renderPlace(id: number, onBack?: () => void) {
+function renderPlace(id: number, onBack?: () => void, url = '/') {
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[url]}>
       <PlaceInfoDialog id={id} onClose={vi.fn()} onBack={onBack} />
     </MemoryRouter>
   );
+}
+
+async function openTab(name: string) {
+  await userEvent.click(await screen.findByRole('tab', { name }));
 }
 
 function activitySection(): HTMLElement {
@@ -261,11 +271,99 @@ describe('PlaceInfoDialog', () => {
     renderPlace(30000142);
     expect(await screen.findByRole('heading', { name: 'Jita' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: 'The Forge' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Set destination/ })).toBeInTheDocument();
+    await openTab('Planets');
     expect(await screen.findByText('Barren 2 · Gas 1')).toBeInTheDocument();
+    await openTab('Stations');
     expect(
       await screen.findByRole('link', { name: 'IV - Moon 4 - Caldari Navy Assembly Plant' })
     ).toHaveAttribute('href', '/?info=place-60003760');
-    expect(screen.getByRole('button', { name: /Set destination/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Caldari Navy' })).toBeInTheDocument();
+    expect(screen.getAllByText('1 · L4')).not.toHaveLength(0);
+  });
+
+  it('draws each planet in orbit order and groups the resources by planet type', async () => {
+    const { loadPlanetSystems, loadPiPlanetRadius, loadPi } = await import('@/sde/loadSde');
+    vi.mocked(loadPlanetSystems).mockResolvedValueOnce({
+      '30000142': [40000001, 2016, 4, 40000002, 2016, 2],
+    });
+    vi.mocked(loadPiPlanetRadius).mockResolvedValueOnce({ '40000001': 2480 });
+    vi.mocked(loadPi).mockResolvedValueOnce({
+      raw: [{ typeID: 1, name: 'Base Metals', volume: 0.01, planetTypes: ['barren'] }],
+      planetTypeByTypeId: { '2016': 'barren' },
+    } as unknown as Awaited<ReturnType<typeof loadPi>>);
+    renderPlace(30000142);
+    await openTab('Planets');
+    const strip = (await screen.findByText('Jita II Barren')).closest('ol')!;
+    expect(within(strip).getAllByRole('listitem')[1]).toHaveTextContent('Jita IV Barren');
+    expect(within(strip).getByText('4,960 km')).toBeInTheDocument();
+    expect(screen.getByText('× 2')).toBeInTheDocument();
+    expect(screen.getAllByText('Base Metals')).toHaveLength(1);
+  });
+
+  it('opens on the tab the address names, and falls back to Overview', async () => {
+    const { unmount } = renderPlace(30000142, undefined, '/?info=place-30000142&infoTab=stations');
+    expect(await screen.findByRole('tab', { name: 'Stations' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+    unmount();
+    renderPlace(30000142, undefined, '/?info=place-30000142&infoTab=nonsense');
+    expect(await screen.findByRole('tab', { name: 'Overview' })).toHaveAttribute(
+      'aria-selected',
+      'true'
+    );
+  });
+
+  it('puts the picked tab in the address', async () => {
+    const setTab = vi.fn();
+    const unregister = registerEntityInfoNavigator({
+      open: vi.fn(),
+      close: vi.fn(),
+      back: vi.fn(),
+      setTab,
+    });
+    renderPlace(30000142);
+    await openTab('PvP');
+    expect(setTab).toHaveBeenLastCalledWith('pvp');
+    await openTab('Overview');
+    expect(setTab).toHaveBeenLastCalledWith(null);
+    unregister();
+  });
+
+  it('says the planets failed to load, beside the counts, and tries again', async () => {
+    const { loadPlanetSystems } = await import('@/sde/loadSde');
+    vi.mocked(loadPlanetSystems).mockRejectedValueOnce(new Error('network'));
+    renderPlace(30000142);
+    await openTab('Planets');
+    expect(await screen.findByText("Couldn't load the planets")).toBeInTheDocument();
+    expect(screen.getByText('Barren 2 · Gas 1')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryByText("Couldn't load the planets")).toBeNull());
+  });
+
+  it('says the station agents failed to load, never that there are none', async () => {
+    const { loadAgents } = await import('@/sde/agents');
+    vi.mocked(loadAgents).mockRejectedValueOnce(new Error('network'));
+    renderPlace(30000142);
+    await openTab('Stations');
+    expect(await screen.findByText("Couldn't load the station details")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findAllByText('1 · L4')).not.toHaveLength(0);
+  });
+
+  it('says so when a system has no stations or planets', async () => {
+    const { loadSystemStations } = await import('@/features/places/systemStations');
+    const { loadPiSystemPlanets } = await import('@/sde/loadSde');
+    vi.mocked(loadSystemStations).mockResolvedValueOnce(new Map());
+    vi.mocked(loadPiSystemPlanets).mockResolvedValueOnce({});
+    renderPlace(30000142);
+    await openTab('Stations');
+    expect(await screen.findByText('No NPC stations in this system.')).toBeInTheDocument();
+    await openTab('Planets');
+    expect(
+      await screen.findByText('No planets for Planetary Industry in this system.')
+    ).toBeInTheDocument();
   });
 
   it('shows the last hour from ESI and the last day from zKillboard', async () => {
@@ -273,6 +371,9 @@ describe('PlaceInfoDialog', () => {
     expect(await screen.findByText('412')).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
     expect(await screen.findAllByText('24h: 1')).toHaveLength(2);
+    expect(
+      screen.getByRole('img', { name: /1 ship destroyed in the last 24 hours/ })
+    ).toBeInTheDocument();
     const open = vi.fn();
     const unregister = registerEntityInfoNavigator({
       open,
@@ -280,12 +381,10 @@ describe('PlaceInfoDialog', () => {
       back: vi.fn(),
       setTab: vi.fn(),
     });
+    await openTab('PvP');
     await userEvent.click(await screen.findByRole('button', { name: /Merlin/ }));
     expect(open).toHaveBeenCalledWith(expect.objectContaining({ kind: 'killmail', id: 11 }));
     unregister();
-    expect(
-      screen.getByRole('img', { name: /1 ship destroyed in the last 24 hours/ })
-    ).toBeInTheDocument();
   });
 
   it('shows no data age beside Last hour while the feed is within its refresh window', async () => {
@@ -328,17 +427,35 @@ describe('PlaceInfoDialog', () => {
 
   it('keeps the rest of the system when zKillboard is unavailable', async () => {
     const { loadSystemRecentKills } = await import('@/features/travel/routeKillsData');
-    vi.mocked(loadSystemRecentKills)
-      .mockResolvedValueOnce({ ok: false, reason: 'rate-limited' })
-      .mockResolvedValueOnce({ ok: false, reason: 'rate-limited' });
+    vi.mocked(loadSystemRecentKills).mockResolvedValueOnce({ ok: false, reason: 'rate-limited' });
     renderPlace(30000142);
     expect(await screen.findByText('412')).toBeInTheDocument();
     expect(await screen.findAllByText(/zKillboard is rate-limiting requests/)).not.toHaveLength(0);
-    expect(screen.getByText('Barren 2 · Gas 1')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Perimeter' })).toBeInTheDocument();
+  });
+
+  it('says once that zKillboard is unavailable when both its reads fail', async () => {
+    const { loadSystemRecentKills } = await import('@/features/travel/routeKillsData');
+    const { fetchSystemStats } = await import('@/lib/zkillboard');
+    const kills = vi.mocked(loadSystemRecentKills);
+    const answer = kills.getMockImplementation()!;
+    kills.mockImplementation(async () => ({ ok: false, reason: 'rate-limited' }));
+    vi.mocked(fetchSystemStats).mockResolvedValueOnce({ ok: false, reason: 'rate-limited' });
+    try {
+      renderPlace(30000142, undefined, '/?infoTab=pvp');
+      expect(await screen.findAllByText(/zKillboard is rate-limiting requests/)).toHaveLength(1);
+      kills.mockImplementation(answer);
+      await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(await screen.findByRole('button', { name: /Merlin/ })).toBeInTheDocument();
+      expect(await screen.findByText('43%')).toBeInTheDocument();
+    } finally {
+      kills.mockImplementation(answer);
+    }
   });
 
   it('filters the stations by service and trims the system name from each', async () => {
     renderPlace(30000142);
+    await openTab('Stations');
     await screen.findByRole('link', { name: 'V - Moon 2 - Hyasyoda Refinery' });
     expect(screen.getByRole('button', { name: /Insurance/ })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: /Repair/ }));
@@ -352,11 +469,15 @@ describe('PlaceInfoDialog', () => {
 
   it('shows the PvP profile and the activity patterns from zKillboard', async () => {
     renderPlace(30000142);
-    expect(await screen.findByText(/Last 7 days: 1,575 kills · 797 pilots/)).toBeInTheDocument();
+    await openTab('PvP');
+    expect(await screen.findByText('1,575')).toBeInTheDocument();
+    expect(screen.getByText('797')).toBeInTheDocument();
     expect(screen.getByText('43%')).toBeInTheDocument();
     expect(screen.getByText('2.1')).toBeInTheDocument();
     expect(
-      await screen.findByRole('img', { name: /276 ships destroyed, by hour of day in local time/ })
+      await screen.findByRole('img', {
+        name: /276 ships destroyed, by weekday and hour in local time/,
+      })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('img', { name: /8,770 ships destroyed in the last 12 months/ })
@@ -369,10 +490,12 @@ describe('PlaceInfoDialog', () => {
     try {
       await usePlayHours.getState().setValue({ start: 19, end: 23 });
       renderPlace(30000142);
+      await openTab('PvP');
       expect(await screen.findByText('07:00 PM–11:00 PM')).toBeInTheDocument();
-      expect(screen.getByText(/4% of kills · Peak 05:00 PM/)).toBeInTheDocument();
+      expect(screen.getByText('4% of kills')).toBeInTheDocument();
+      expect(screen.getByText('Busiest Sun 05:00 PM')).toBeInTheDocument();
       expect(
-        screen.getByRole('img', { name: /by hour of day in local time. 4% in your hours/ })
+        screen.getByRole('img', { name: /by weekday and hour in local time. 4% in your hours/ })
       ).toBeInTheDocument();
     } finally {
       process.env.TZ = zone;
@@ -380,14 +503,28 @@ describe('PlaceInfoDialog', () => {
     }
   });
 
+  it('remembers the play hours picked last time', async () => {
+    await db.settings.put({ key: 'sync.playHours', value: { start: 19, end: 23 } });
+    usePlayHours.setState({ value: null, hydrated: false });
+    try {
+      renderPlace(30000142);
+      await openTab('PvP');
+      expect(await screen.findByText(/% of kills/)).toBeInTheDocument();
+      expect(screen.queryByText('not set')).not.toBeInTheDocument();
+    } finally {
+      await usePlayHours.getState().setValue(null);
+    }
+  });
+
   it('sets and clears play hours from the chart', async () => {
     renderPlace(30000142);
+    await openTab('PvP');
     expect(await screen.findByText('not set')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Edit play hours' }));
     await userEvent.selectOptions(screen.getByLabelText('From'), '19');
     expect(screen.queryByText(/% of kills/)).not.toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText('To'), '23');
-    expect(screen.getByText(/% of kills · Peak/)).toBeInTheDocument();
+    expect(screen.getByText(/% of kills/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByText('not set')).toBeInTheDocument();
   });
@@ -399,8 +536,11 @@ describe('PlaceInfoDialog', () => {
     await usePlayHours.getState().setValue({ start: 19, end: 23 });
     try {
       renderPlace(30000142);
+      await openTab('PvP');
       expect(
-        await screen.findByRole('img', { name: /276 ships destroyed, by hour of day in EVE time/ })
+        await screen.findByRole('img', {
+          name: /276 ships destroyed, by weekday and hour in EVE time/,
+        })
       ).toBeInTheDocument();
       expect(screen.getByText('01:00–05:00')).toBeInTheDocument();
     } finally {
@@ -412,6 +552,7 @@ describe('PlaceInfoDialog', () => {
 
   it('lists the structures you know in this system, apart from the NPC stations', async () => {
     renderPlace(30000142);
+    await openTab('Stations');
     expect(await screen.findByText('Known structures')).toBeInTheDocument();
     expect(screen.getByText('NPC stations')).toBeInTheDocument();
     expect(screen.getByText('Keepstar of Trade')).toBeInTheDocument();
@@ -424,10 +565,20 @@ describe('PlaceInfoDialog', () => {
     expect(await screen.findByText(/Held by Test Alliance/)).toBeInTheDocument();
   });
 
-  it('offers Show on map and Avoid beside the destination', async () => {
+  it('keeps View route, Show on map and Avoid in the title bar menu, and says when avoided', async () => {
     renderPlace(30000142);
-    expect(await screen.findByRole('button', { name: 'Show Jita on the map' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Avoid/ })).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(await screen.findByRole('button', { name: 'More actions' }));
+    expect(await screen.findByRole('menuitem', { name: 'View route' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Show on map' })).toBeInTheDocument();
+    const avoid = screen.getByRole('menuitemcheckbox', { name: 'Avoid' });
+    expect(avoid).not.toBeChecked();
+    expect(screen.queryByText('Avoided')).toBeNull();
+    try {
+      await userEvent.click(avoid);
+      expect(await screen.findByText('Avoided')).toBeInTheDocument();
+    } finally {
+      await useAvoidedSystems.getState().setValue([]);
+    }
   });
 
   it('returns to the place it replaced with the Back arrow', async () => {
@@ -441,6 +592,7 @@ describe('PlaceInfoDialog', () => {
     const { loadSystemStations } = await import('@/features/places/systemStations');
     vi.mocked(loadSystemStations).mockRejectedValueOnce(new Error('network'));
     renderPlace(30000142);
+    await openTab('Stations');
     expect(await screen.findByText("Couldn't load the stations")).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });

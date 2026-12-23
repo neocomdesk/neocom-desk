@@ -65,6 +65,8 @@ import { VariationsTable } from '@/features/market/VariationsTable';
 import { quickbarToPasteText } from '@/features/market/quickbar';
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { ItemActionsProvider } from '@/features/market/ItemActionsProvider';
+import { OpenInEveItemMenuItems } from '@/features/market/ItemContextMenu';
+import { MenuKindContext } from '@/components/ui/rowActionsContext';
 import { ALL_REGIONS } from '@/engine/market/locationMode';
 import type { MarketAppraiseState } from '@/lib/shortcuts';
 import { buttonClassName } from '@/components/ui/buttonClassName';
@@ -73,6 +75,7 @@ import { AppraisalSettingsForm } from '@/features/market/AppraisalSettingsForm';
 import { usePageHeaderSlots } from '@/features/market/pageHeaderSlots';
 import { useAppraisalListUrl } from '@/features/market/useAppraisalListUrl';
 import { useAppraisal } from '@/features/market/useAppraisal';
+import type { AppraisalSource } from '@/features/market/AppraisalLoadMenu';
 import { tradeHubStanding, useTradeHubStandings } from '@/features/market/useTradeHubStandings';
 import {
   PRICE_PERCENT_PARAM,
@@ -82,6 +85,7 @@ import {
 import { useSharedAppraisalSeed } from '@/features/market/sharedAppraisalSeed';
 import { bpcSourcingHref } from '@/features/bpcContracts/bpcSourcingUrl';
 import { useMarketCatalogue } from '@/features/market/useMarketCatalogue';
+import { RecentItemsList } from '@/features/market/RecentItemsList';
 import { useMarketBrowser, type MarketItemTab } from '@/features/market/useMarketBrowser';
 import { BrowserFilterBar, OrderBookScopeBar } from '@/features/market/OrderBookScopeBar';
 import {
@@ -178,7 +182,9 @@ export function Market() {
     pinWithTarget: handlePinWithTarget,
   } = itemActions.quickbar;
 
+  const [appraisalSource, setAppraisalSource] = useState<AppraisalSource>('paste');
   function handleViewQuickbarInAppraisal() {
+    setAppraisalSource('paste');
     appraisal.appraiseText(quickbarToPasteText(quickbarItems));
     changeTab('appraisal', true);
   }
@@ -225,7 +231,13 @@ export function Market() {
     setItemTab,
     compareRegionIds,
     setCompareRegionIds,
-  } = useMarketBrowser({ groups, types, marketRegions, groupsById });
+  } = useMarketBrowser({
+    groups,
+    types,
+    marketRegions,
+    groupsById,
+    recordViews: tab === 'browser',
+  });
 
   let browserStatus: string | null = null;
   if (filterResult) {
@@ -249,6 +261,7 @@ export function Market() {
   const selectedPinned = quickbarItems.some((item) => item.typeId === selectedTypeId);
 
   const finderPanelRef = useRef<HTMLElement>(null);
+  const treeRef = useRef<HTMLDivElement>(null);
   const backToFinderTypeIdRef = useRef<number | null>(null);
   function handleBackToFinderAndRestoreFocus() {
     backToFinderTypeIdRef.current = selectedTypeId;
@@ -262,7 +275,10 @@ export function Market() {
     const treeButton = finderPanelRef.current?.querySelector<HTMLElement>(
       `[data-tree-item-id="${wantedTypeId}"]`
     );
-    if (treeButton) treeButton.focus();
+    const target =
+      treeButton ??
+      finderPanelRef.current?.querySelector<HTMLElement>(`[data-recent-item-id="${wantedTypeId}"]`);
+    if (target) target.focus();
     else searchInputRef.current?.focus();
   }, [selectedTypeId]);
 
@@ -287,8 +303,18 @@ export function Market() {
     pricePercent,
     activeCharacterId,
     refiningSetup,
-    refiningHydrated
+    refiningHydrated,
+    { active: appraisalSource === 'paste' }
   );
+  const fitAppraisal = useAppraisal(
+    appraisalHub,
+    pricePercent,
+    activeCharacterId,
+    refiningSetup,
+    refiningHydrated,
+    { remember: false, active: appraisalSource === 'fittings' }
+  );
+  const shownAppraisal = appraisalSource === 'fittings' ? fitAppraisal : appraisal;
   const handledAppraiseKey = useRef<string | null>(null);
   const ownedControlsRequested =
     (location.state as Partial<MarketAppraiseState> | null)?.showOwnedControls === true;
@@ -296,10 +322,14 @@ export function Market() {
     const text = (location.state as Partial<MarketAppraiseState> | null)?.appraiseText;
     if (!text || handledAppraiseKey.current === location.key) return;
     handledAppraiseKey.current = location.key;
+    setAppraisalSource('paste');
     appraisal.appraiseText(text);
   }, [location.key, location.state, appraisal]);
-  const sharedSeed = useSharedAppraisalSeed((text) => appraisal.appraiseText(text));
-  useAppraisalListUrl(appraisal, tab === 'appraisal');
+  const sharedSeed = useSharedAppraisalSeed((text) => {
+    setAppraisalSource('paste');
+    appraisal.appraiseText(text);
+  });
+  useAppraisalListUrl(appraisal, tab === 'appraisal' && appraisalSource === 'paste');
   const tradeHubStandings = useTradeHubStandings(activeCharacterId);
 
   const {
@@ -448,7 +478,7 @@ export function Market() {
     t,
     onBrowserTab: tab === 'browser',
     onAppraisalTab: tab === 'appraisal',
-    refreshAppraisal: appraisal.refresh,
+    refreshAppraisal: shownAppraisal.refresh,
     catalogueError,
     retryCatalogue,
     refreshOrderBook,
@@ -578,7 +608,9 @@ export function Market() {
                   onClick={handleRefresh}
                   busy={
                     tab === 'appraisal'
-                      ? appraisal.result === null || appraisal.loading || appraisal.live.checking
+                      ? shownAppraisal.result === null ||
+                        shownAppraisal.loading ||
+                        shownAppraisal.live.checking
                       : !catalogueError && (selectedTypeId === null || orderBookLoading)
                   }
                 />
@@ -603,6 +635,7 @@ export function Market() {
           onChange={(id) => changeTab(id as MarketTab)}
           onPreload={preloadTab}
           tabs={marketTabs}
+          sectionsMenu
         />
 
         <TabPanel tabsId={viewsTabsId} tabId={tab}>
@@ -617,7 +650,10 @@ export function Market() {
 
             {tab === 'appraisal' && (
               <AppraisalPanel
-                controller={appraisal}
+                controller={shownAppraisal}
+                source={appraisalSource}
+                onSourceChange={setAppraisalSource}
+                onAppraisePaste={appraisal.appraiseText}
                 pricePercent={pricePercent}
                 onPricePercentChange={handlePricePercentChange}
                 hub={appraisalHub}
@@ -663,6 +699,16 @@ export function Market() {
 
                 <LiveStatus>{browserStatus}</LiveStatus>
 
+                {!isDesktop && query === '' && (
+                  <RecentItemsList
+                    collapsible
+                    types={types}
+                    onSelect={handleSelectItem}
+                    onCleared={() => treeRef.current?.querySelector('button')?.focus()}
+                    className="mt-3 shrink-0 border-t border-line pt-2"
+                  />
+                )}
+
                 {query.trim().length > 0 && query.trim().length < MARKET_TREE_MIN_QUERY_LENGTH && (
                   <p className="shrink-0 pt-2 text-[0.6875rem] text-text-dim uppercase">
                     {t('market.searchTooShort', { min: MARKET_TREE_MIN_QUERY_LENGTH })}
@@ -697,7 +743,10 @@ export function Market() {
                   !filterResult.bestMatch ? (
                   <EmptyState title={t('market.noResults')} className="py-8" />
                 ) : (
-                  <div className="mt-3 flex min-h-0 flex-col border-t border-line pt-2 lg:flex-1">
+                  <div
+                    ref={treeRef}
+                    className="mt-3 flex min-h-0 flex-col border-t border-line pt-2 lg:flex-1"
+                  >
                     <MarketGroupTree
                       groups={groups ?? []}
                       childrenByParent={childrenByParent}
@@ -824,6 +873,9 @@ export function Market() {
                               {t('market.itemDetail.findInAssets')}
                             </DropdownMenuItem>
                           )}
+                          <MenuKindContext.Provider value="dropdown">
+                            <OpenInEveItemMenuItems typeId={selectedTypeId} />
+                          </MenuKindContext.Provider>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </span>
@@ -833,11 +885,24 @@ export function Market() {
                 leading={itemPanelLeading}
               >
                 {selectedTypeId === null ? (
-                  <EmptyState
-                    title={t('market.selectPromptTitle')}
-                    hint={t('market.selectPromptHint')}
-                    className="px-3 py-8"
-                  />
+                  <>
+                    <EmptyState
+                      title={t('market.selectPromptTitle')}
+                      hint={t('market.selectPromptHint')}
+                      className="px-3 py-8"
+                    />
+                    {isDesktop && (
+                      <RecentItemsList
+                        types={types}
+                        onSelect={(typeId) => {
+                          focusAfterCommit(itemHeadingRef);
+                          handleSelectItem(typeId);
+                        }}
+                        onCleared={() => searchInputRef.current?.focus()}
+                        className="mx-auto max-w-sm px-3 pb-8"
+                      />
+                    )}
+                  </>
                 ) : (
                   <div className="space-y-3 px-3 pt-2 pb-3">
                     <ItemSkillsDisclosure

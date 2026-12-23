@@ -134,8 +134,8 @@ describe('defaultLayout', () => {
     const by = Object.fromEntries(defaultLayout().widgets.map((w) => [w.kind, w]));
     expect(by.wallet).toMatchObject({ size: 'S', view: 'chart' });
     expect(by.netWorth).toMatchObject({ size: 'M', view: 'chart' });
-    expect(by.industry).toMatchObject({ size: 'M', view: 'table' });
-    expect(by.training).toMatchObject({ size: 'S', view: 'number' });
+    expect(by.industry).toMatchObject({ size: 'M', view: 'smart' });
+    expect(by.training).toMatchObject({ size: 'S', view: 'smart' });
     expect(by.priceWatch).toMatchObject({ size: 'M', view: 'table' });
   });
 

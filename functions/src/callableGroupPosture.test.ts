@@ -28,6 +28,7 @@ const FLEET: Record<CallableAction<'fleet'>, Posture> = {
   publishFleetOpCallable: 'signedIn',
   closeFleetOpCallable: 'signedIn',
   setFleetEntryCallable: 'signedIn',
+  setFleetReadinessCallable: 'signedIn',
   manageFleetEntryCallable: 'signedIn',
   uploadFleetAttendanceCallable: 'signedIn',
   listFleetOpsCallable: 'signedIn',

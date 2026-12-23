@@ -6,10 +6,10 @@ import { Button, type DataTableColumn } from '@/components/ui';
 import { COL_DATETIME } from '@/components/ui/dataTableWidths';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import type { BuildPlanRecord } from '@/db';
-import { ItemInfoLink, CharacterLink } from '@/features/entities';
+import { ItemInfoLink } from '@/features/entities';
 import { formatEveDateTime } from '@/lib/eveTime';
 import { activityI18nKey, jobProgress, type ActiveJob } from './jobs';
-import { JobEndsInCell, JobProgressCell } from './JobCells';
+import { JobCharacterChip, JobEndsInCell, JobProgressCell } from './JobCells';
 import { inventionOutcome, isLoggableHistoryJob, type HistoryJobState } from './jobHistory';
 
 export type JobRow = ActiveJob & {
@@ -109,9 +109,7 @@ export function activeJobColumns({
             <Pill className="shrink-0">{t('industry.jobsCorpBadge')}</Pill>
           )}
           {showCharacterColumn && job.characterName !== '' && (
-            <span className="ml-1.5 shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem]">
-              <CharacterLink id={job.characterId}>{job.characterName}</CharacterLink>
-            </span>
+            <JobCharacterChip id={job.characterId} name={job.characterName} />
           )}
         </span>
       ),
@@ -243,9 +241,7 @@ export function historyColumns({
             historyStates.get(job.job_id)?.kind !== 'logged' &&
             dismissedJobIds.has(job.job_id) && <Pill>{t('industry.historyDismissed')}</Pill>}
           {showHistoryCharacterColumn && job.characterName !== '' && (
-            <span className="ml-1.5 shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem]">
-              <CharacterLink id={job.characterId}>{job.characterName}</CharacterLink>
-            </span>
+            <JobCharacterChip id={job.characterId} name={job.characterName} />
           )}
         </span>
       ),

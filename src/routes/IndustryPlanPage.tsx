@@ -1,3 +1,4 @@
+import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { useEffect, useRef } from 'react';
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -99,6 +100,7 @@ export function IndustryPlanPage() {
           activeTab="plans"
           onTabChange={(id) => navigate(industryTabHref(id as IndustryTab))}
           tabsActivation="manual"
+          jobsOpenOnPhone={false}
           blueprintsNeedsReauth={blueprintsNeedsReauth}
         />
 
@@ -152,6 +154,7 @@ export function IndustryPlanPage() {
             )}
           </DataGate>
         </TabPanel>
+        {visitor && <VisitorSignInCard>{t('industry.visitorJobs')}</VisitorSignInCard>}
       </div>
     </ItemActionsProvider>
   );

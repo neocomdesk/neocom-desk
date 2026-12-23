@@ -7,6 +7,7 @@ import {
   type EveTypeEnabledMap,
 } from './eventSelection';
 import { isQuietTimePrefs, type QuietTimePrefs } from './quietTime';
+import { isDailyDigestPrefs, type DailyDigestPrefs } from './dailyDigestPrefs';
 import { isCorporationIdList } from './corporationIdList';
 import { isReachPathList, type ReachPath } from './reachPaths';
 import { isCharacterEventThresholds, type CharacterEventThresholds } from './eventThresholdFields';
@@ -23,6 +24,7 @@ export interface NotificationPreferencesValue {
   feedEnabled?: boolean;
   dismissOnView?: boolean;
   quietTime?: QuietTimePrefs;
+  dailyDigest?: DailyDigestPrefs;
   perCharacter: Record<number, EventEnabledMap>;
   eveNotificationTypesByCharacter?: Record<number, EveTypeEnabledMap>;
   thresholdsByCharacter?: Record<number, CharacterEventThresholds>;
@@ -87,6 +89,7 @@ function isNotificationPreferencesValue(raw: unknown): raw is NotificationPrefer
     isOptionalBoolean(r.feedEnabled) &&
     isOptionalBoolean(r.dismissOnView) &&
     (r.quietTime === undefined || isQuietTimePrefs(r.quietTime)) &&
+    (r.dailyDigest === undefined || isDailyDigestPrefs(r.dailyDigest)) &&
     isPerCharacterMap(r.perCharacter) &&
     (r.eveNotificationTypesByCharacter === undefined ||
       isEveNotificationTypesByCharacter(r.eveNotificationTypesByCharacter)) &&

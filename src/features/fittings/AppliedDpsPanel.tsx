@@ -24,6 +24,7 @@ import {
   type AppliedDpsPoint,
 } from '@/engine/fittings/appliedDps';
 import type { AppliedDpsRow } from './AppliedDpsChart';
+import { MissileExplainer } from './MissileExplainer';
 import { kmValue } from './rangeText';
 import { Facts, HeatFigure, StatField, StatFields, StatNote } from './StatFacts';
 import { STAT_FIELD_WIDTH } from './statKit';
@@ -118,8 +119,13 @@ export function AppliedDpsPanel({
     const overlaySpeed = overlayResult
       ? appliedDpsVsSpeed(overlayResult.applied, target, atRange, maxSpeed)
       : null;
+    const explainedRange =
+      appliedDps(applied, target, atRange) > 0
+        ? atRange
+        : bestRange(appliedDpsVsRange(applied, { ...target, resists: undefined }, maxRange));
     return {
       atRange,
+      explainedRange,
       range: rows(primaryRange, overlayRange),
       speed: rows(appliedDpsVsSpeed(applied, target, atRange, maxSpeed), overlaySpeed),
     };
@@ -175,6 +181,7 @@ export function AppliedDpsPanel({
               },
             ]}
           />
+          <MissileExplainer applied={applied} target={target} distance={graphs.explainedRange} />
           <Suspense
             fallback={<Spinner size="sm" showLabel label={t('fittings.appliedDps.loading')} />}
           >

@@ -94,13 +94,9 @@ describe('runEvaluation', () => {
     const request = job();
 
     expect(await runEvaluation(request, () => false)).toEqual({ id: 7, stats: { ehp: 1 } });
-    expect(computeFittingStats).toHaveBeenCalledWith(
-      request.fitting,
-      request.pilot,
-      undefined,
-      undefined,
-      { overheated: false }
-    );
+    expect(computeFittingStats).toHaveBeenCalledWith(request.fitting, request.pilot, undefined, {
+      overheated: false,
+    });
   });
 
   it('answers a skill-sources job with the skills that modify the fit', async () => {

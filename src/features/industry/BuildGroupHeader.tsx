@@ -21,7 +21,7 @@ import { groupDropId } from './groupDrop';
 import type { PlanRollupStats } from './BuildPlanList';
 import { ProfitCell, VerdictTag } from './BuildPlanCells';
 import { DROP_INTO_CLASS } from './buildPlanDnd';
-import { RenameField } from './BuildPlanRow';
+import { RenameField, CheckboxSpacer } from './BuildPlanRow';
 
 export function GroupHeader({
   group,
@@ -42,7 +42,7 @@ export function GroupHeader({
   active: boolean;
   dropActive: boolean;
   compareMode: boolean;
-  membersSelected: 'all' | 'some' | 'none';
+  membersSelected: 'all' | 'some' | 'none' | null;
   onToggle: () => void;
   onSelect: () => void;
   onRename: (name: string) => void;
@@ -80,7 +80,8 @@ export function GroupHeader({
         } ${dropActive ? DROP_INTO_CLASS : ''}`}
       >
         <RowTappableContext.Provider value>
-          {compareMode && (
+          {compareMode && membersSelected === null && <CheckboxSpacer />}
+          {compareMode && membersSelected !== null && (
             <label className={touchCheckboxLabelClassName}>
               <Checkbox
                 checked={membersSelected === 'all'}
@@ -131,7 +132,7 @@ export function GroupHeader({
           </span>
           <span className="hidden w-24 shrink-0 lg:block" aria-hidden="true" />
           <span className="hidden w-16 shrink-0 lg:block" aria-hidden="true" />
-          <span className="hidden w-14 shrink-0 justify-end sm:flex">
+          <span className="hidden w-24 shrink-0 justify-end sm:flex">
             <span className="sr-only">{t('industry.verdictColumn')}: </span>
             <VerdictTag
               verdict={stats?.verdict ?? 'unknown'}
@@ -139,7 +140,7 @@ export function GroupHeader({
               buyCost={stats?.buyCost}
             />
           </span>
-          <span className="hidden w-8 shrink-0 sm:block" aria-hidden="true" />
+          <span className="hidden w-20 shrink-0 sm:block" aria-hidden="true" />
           {renaming ? (
             <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
           ) : (

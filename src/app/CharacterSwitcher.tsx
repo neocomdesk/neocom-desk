@@ -7,11 +7,15 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  SearchInput,
 } from '@/components/ui';
+import { LiveNote } from '@/components/ui/LiveStatus';
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar';
 import { Pill } from '@/components/ui/Pill';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
+import { isEnterCommit } from '@/lib/isEnterCommit';
+import { COARSE_POINTER_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import {
   focusRingClassName,
   focusRingInsetClassName,
@@ -24,6 +28,8 @@ import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { grantMissingPath } from './grantMissingPath';
 import { beginAddCharacterLogin } from './loginFlow';
 
+const SEARCH_FROM = 6;
+
 export function CharacterSwitcher({
   className,
   onNavigate,
@@ -34,6 +40,8 @@ export function CharacterSwitcher({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const coarse = useMediaQuery(COARSE_POINTER_QUERY);
   const rows = useCharacterPermissionCounts();
   const activeId = useActiveCharacter((state) => state.activeCharacterId);
   if (rows === undefined || rows.length < 2) return null;
@@ -46,8 +54,19 @@ export function CharacterSwitcher({
     setOpen(false);
   };
 
+  const searchable = rows.length >= SEARCH_FROM;
+  const needle = searchable ? query.trim().toLocaleLowerCase() : '';
+  const matches = rows.filter((row) => row.name.toLocaleLowerCase().includes(needle));
+  const noMatches = matches.length === 0 && t('fittings.yourCharacters.none');
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setQuery('');
+      }}
+    >
       <PopoverTrigger asChild>
         <IconButton
           label={t('nav.characterSwitcher')}
@@ -59,10 +78,32 @@ export function CharacterSwitcher({
       <PopoverContent
         align="start"
         aria-label={t('nav.characterSwitcher')}
-        className="w-max min-w-56 max-w-[90vw] p-0"
+        className={cx(
+          'flex max-w-[90vw] flex-col p-0',
+          searchable
+            ? 'h-[min(28rem,var(--radix-popover-content-available-height))] w-80'
+            : 'max-h-[min(28rem,var(--radix-popover-content-available-height))] w-max min-w-56'
+        )}
+        onOpenAutoFocus={coarse && searchable ? (event) => event.preventDefault() : undefined}
       >
-        <ul className="max-h-80 divide-y divide-line overflow-y-auto">
-          {rows.map((row) => {
+        {searchable && (
+          <div className="border-b border-line p-1">
+            <SearchInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (!isEnterCommit(event) || !needle || !matches[0]) return;
+                event.preventDefault();
+                pick(matches[0].characterId);
+              }}
+              placeholder={t('fittings.yourCharacters.search')}
+              aria-label={t('fittings.yourCharacters.search')}
+            />
+          </div>
+        )}
+        {noMatches && <LiveNote className="px-3 py-2 text-sm text-text-dim">{noMatches}</LiveNote>}
+        <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
+          {matches.map((row) => {
             const active = row.characterId === activeId;
             return (
               <li
@@ -130,7 +171,7 @@ export function CharacterSwitcher({
           <NeedsConnection>
             <button
               type="button"
-              onClick={() => void beginAddCharacterLogin()}
+              onClick={() => void beginAddCharacterLogin('navigation')}
               className={cx(
                 'rounded-xs text-accent underline aria-disabled:cursor-default aria-disabled:opacity-40',
                 focusRingClassName

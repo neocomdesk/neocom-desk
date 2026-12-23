@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
+  type MarketHistoryPoint,
   sortPriceHistory,
   filterPriceHistoryRange,
   PRICE_HISTORY_RANGES,
   orderCountWindowDays,
   summarizePriceHistory,
   movingAverage,
+  daysPriceReached,
 } from './priceHistory';
 import { historyPoint as point } from './__fixtures__/priceHistory';
 
@@ -238,5 +240,45 @@ describe('orderCountWindowDays', () => {
 
   it('is at least one day', () => {
     expect(orderCountWindowDays('7d', '2026-03-31', now)).toBe(1);
+  });
+});
+
+const reachedNow = new Date('2026-12-22T12:00:00Z');
+
+function reachedDay(date: string, lowest: number, highest: number): MarketHistoryPoint {
+  return { date, lowest, highest, average: lowest, volume: 1, orderCount: 1 };
+}
+
+const reachedPoints = [
+  reachedDay('2026-11-01', 1, 999),
+  reachedDay('2026-12-19', 90, 99),
+  reachedDay('2026-12-20', 95, 100),
+  reachedDay('2026-12-21', 101, 110),
+];
+
+describe('daysPriceReached', () => {
+  it('counts sell days whose highest trade reached the price', () => {
+    expect(daysPriceReached(reachedPoints, 100, false, reachedNow)).toBe(2);
+  });
+
+  it('counts buy days whose lowest trade reached the price', () => {
+    expect(daysPriceReached(reachedPoints, 95, true, reachedNow)).toBe(2);
+  });
+
+  it('treats missing days as not reached', () => {
+    expect(daysPriceReached([reachedDay('2026-11-01', 1, 999)], 100, false, reachedNow)).toBe(0);
+  });
+
+  it('keeps the day 30 days back and drops the one before it', () => {
+    const edge = [
+      reachedDay('2026-11-21', 1, 999),
+      reachedDay('2026-11-22', 1, 999),
+      reachedDay('2026-12-22', 1, 999),
+    ];
+    expect(daysPriceReached(edge, 100, false, reachedNow)).toBe(1);
+  });
+
+  it('is unknown with no history', () => {
+    expect(daysPriceReached([], 100, false, reachedNow)).toBeNull();
   });
 });

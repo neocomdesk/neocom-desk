@@ -68,7 +68,6 @@ import { FittingLibraryEmpty } from './FittingLibraryEmpty';
 import type { LoadedFitting } from '@/engine/fittings/load';
 import { searchHulls, type HullEntry, type StartHull } from '@/engine/fittings/hullCatalogue';
 import { setFittingNotes } from './myFittings';
-import { FittingExportNotice } from './FittingExportMenu';
 import { DeleteFittingModal, RenameFittingModal } from './SavedFittingModals';
 import { useLibraryRowActions } from './useLibraryRowActions';
 import { fittingCompareHref } from './fittingRoutes';
@@ -571,7 +570,6 @@ export function FittingStartScreen({
         </div>
 
         {inGameStatus}
-        <FittingExportNotice notice={rowActions.notice} />
         {importInline && workspace.tooLargeToShare && (
           <LiveNote className="text-xs text-warning">{t('fittings.load.tooLargeToShare')}</LiveNote>
         )}
@@ -711,6 +709,7 @@ export function FittingStartScreen({
       <RenameFittingModal record={renaming} onClose={() => setRenaming(null)} />
       <DeleteFittingModal record={deleting} onClose={() => setDeleting(null)} />
       {rowActions.dialog}
+      {rowActions.toast}
     </div>
   );
 }

@@ -40,6 +40,7 @@ import { useAccountCorporations } from '@/features/corp/accountCorporationsConte
 import { readScope, useWidgetBoard } from './board';
 import { OVERVIEW_TICK_MS } from './data/tick';
 import { resolveWidget } from './state';
+import { SmartBody } from './SmartBody';
 import { TableBody, type TableBodyProps } from './TableBody';
 import { useOverviewEdit } from './editContext';
 import { DEFAULT_ROWS_PER_PAGE } from './tableSortPage';
@@ -517,7 +518,9 @@ function WidgetFrame({
     );
   } else {
     body =
-      widget.view === 'table' ? (
+      widget.view === 'smart' && view.smart ? (
+        <SmartBody model={view.smart} size={widget.size} inert={inertTitle} />
+      ) : widget.view === 'table' ? (
         <TableViewBody
           view={view}
           size={widget.size}

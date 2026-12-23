@@ -1,18 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { dayClosesAt } from '@/engine/corpTaxBook/billable';
+import { shortDate } from '@/features/corp/moons/moonsFormat';
 import { formatAge, MINUTE_MS } from '@/lib/age';
 import { formatIsk } from '@/lib/isk';
 import { useTicker } from '@/lib/ticker';
 import type { CorpBookViewBook } from './corpBookView';
 import { utcDay } from '@/engine/localDay';
-
-function shortDate(date: string, language: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString(language === 'en' ? 'en-GB' : language, {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
-}
 
 export function CorpBookSyncNote({
   book,
@@ -30,7 +23,7 @@ export function CorpBookSyncNote({
   const here = inDialog ? 'Here' : '';
   const ticked = useTicker(MINUTE_MS);
   const now = nowOverride ?? ticked;
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { summary, corpName, loaded } = book;
   const synced = summary.lastSyncedAt;
   const ago = synced ? formatAge(Math.max(0, now - Date.parse(synced)), t) : null;
@@ -49,9 +42,9 @@ export function CorpBookSyncNote({
   const estimateWords = estimateFrom &&
     estimateClosesAt && {
       estimate: formatIsk(summary.estimate, 0),
-      date: shortDate(estimateFrom, i18n.language),
+      date: shortDate(estimateFrom),
       time: estimateClosesAt.toISOString().slice(11, 16),
-      closeDate: shortDate(utcDay(estimateClosesAt.getTime()), i18n.language),
+      closeDate: shortDate(utcDay(estimateClosesAt.getTime())),
       corp: corpName,
     };
   const standing =
@@ -69,7 +62,7 @@ export function CorpBookSyncNote({
           ? t('miningTax.corpBook.sync.behind', {
               amount: formatIsk(account.owes.amount, 0),
               count: account.owes.days,
-              date: shortDate(account.owes.oldest, i18n.language),
+              date: shortDate(account.owes.oldest),
               corp: corpName,
             })
           : null;
@@ -90,7 +83,7 @@ export function CorpBookSyncNote({
     (owedNow > 0 || book.pendingFrom !== undefined) && !(estimateWords && showStanding)
       ? closedThrough
         ? t(`miningTax.corpBook.sync.safe${here}`, {
-            date: shortDate(closedThrough, i18n.language),
+            date: shortDate(closedThrough),
             corp: corpName,
             ago,
           })
@@ -111,9 +104,9 @@ export function CorpBookSyncNote({
       {book.pendingFrom && closesAt && book.pendingFrom !== estimateFrom && (
         <span className="text-text-dim">
           {t(`miningTax.corpBook.sync.openDay${here}`, {
-            date: shortDate(book.pendingFrom, i18n.language),
+            date: shortDate(book.pendingFrom),
             time: closesAt.toISOString().slice(11, 16),
-            closeDate: shortDate(utcDay(closesAt.getTime()), i18n.language),
+            closeDate: shortDate(utcDay(closesAt.getTime())),
             corp: corpName,
           })}
         </span>

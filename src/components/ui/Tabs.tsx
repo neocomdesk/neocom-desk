@@ -1,9 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cx } from '@/lib/cx';
+import { MD_UP_QUERY, useMediaQuery, useTouchContext } from '@/lib/useMediaQuery';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from './DropdownMenu';
+import { IconButton } from './IconButton';
 import * as Icon from './icons';
 import { panelDomId, tabDomId, useTabPanelProps } from './tabPanel';
-import { revealInScroller, scrollEdges, wheelScrollDelta } from './tabScroll';
+import { revealInScroller, scrollEdges, tabsOverflow, wheelScrollDelta } from './tabScroll';
 import { useScrollEdges } from './useScrollEdges';
 import {
   tabItemActiveClassName,
@@ -51,6 +60,49 @@ interface TabsProps {
   className?: string;
   activation?: 'automatic' | 'manual';
   onPreload?: (id: string) => void;
+  /** @summary Where the strip has no chevrons and overflows, add an "All sections" menu beside it. */
+  sectionsMenu?: boolean;
+}
+
+function SectionsMenu({
+  tabs,
+  value,
+  onSelect,
+}: {
+  tabs: TabItem[];
+  value: string;
+  onSelect: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex shrink-0 items-center border-b border-line pl-1">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <IconButton icon={<Icon.AllSections />} label={t('common.allSections')} />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuRadioGroup value={value} onValueChange={onSelect}>
+            {tabs.map((tab) => (
+              <DropdownMenuRadioItem key={tab.id} value={tab.id}>
+                {tab.label}
+                {tab.count !== undefined && (
+                  <span
+                    className={cx(
+                      'ml-auto pl-3 tabular-nums',
+                      tab.countTone === 'danger' && 'text-danger',
+                      tab.countTone === 'warning' && 'text-warning'
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
 }
 
 /** @summary Horizontal tab bar for peer views inside one page (Open / History); not for navigation. */
@@ -63,12 +115,24 @@ export function Tabs({
   className = '',
   activation = 'automatic',
   onPreload,
+  sectionsMenu = false,
 }: TabsProps) {
   const { t } = useTranslation();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [manualFocusId, setManualFocusId] = useState(value);
+  const [seenValue, setSeenValue] = useState(value);
+  if (seenValue !== value) {
+    setSeenValue(value);
+    setManualFocusId(value);
+  }
   const focusedId = activation === 'manual' ? manualFocusId : value;
+  const frameRef = useRef<HTMLDivElement>(null);
+  const mdUp = useMediaQuery(MD_UP_QUERY);
+  const touch = useTouchContext();
+  const noChevrons = !mdUp || touch !== undefined;
+  const [widths, setWidths] = useState({ list: 0, frame: 0 });
+  const showSections = sectionsMenu && noChevrons && tabsOverflow(widths.list, widths.frame);
   const { edges, pageScroll } = useScrollEdges(scrollerRef, listRef);
 
   useEffect(() => {
@@ -89,7 +153,28 @@ export function Tabs({
     const tab = listRef.current?.querySelector(`[data-tab-id="${focusedId}"]`);
     if (!scroller || !tab) return;
     revealInScroller(scroller, tab);
-  }, [focusedId]);
+  }, [focusedId, showSections, widths]);
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    const list = listRef.current;
+    if (!sectionsMenu || !frame || !list) return;
+    const update = () => {
+      const next = { list: list.offsetWidth, frame: frame.clientWidth };
+      setWidths((prev) => (prev.list === next.list && prev.frame === next.frame ? prev : next));
+    };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update);
+    observer.observe(frame);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [sectionsMenu]);
+
+  function select(id: string) {
+    if (activation === 'manual') setManualFocusId(id);
+    onChange(id);
+  }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const { key } = event;
@@ -111,7 +196,7 @@ export function Tabs({
   }
 
   return (
-    <div className={cx('relative', className)}>
+    <div ref={frameRef} className={cx('relative', showSections && 'flex', className)}>
       {(['before', 'after'] as const).map((side) =>
         edges[side] ? (
           <button
@@ -131,7 +216,7 @@ export function Tabs({
           </button>
         ) : null
       )}
-      <div ref={scrollerRef} className={tabScrollerClassName}>
+      <div ref={scrollerRef} className={cx(tabScrollerClassName, showSections && 'min-w-0 flex-1')}>
         <div
           ref={listRef}
           role="tablist"
@@ -151,10 +236,7 @@ export function Tabs({
                 aria-selected={active}
                 aria-controls={active ? panelDomId(tabsId, tab.id) : undefined}
                 tabIndex={tab.id === focusedId ? 0 : -1}
-                onClick={() => {
-                  if (activation === 'manual') setManualFocusId(tab.id);
-                  onChange(tab.id);
-                }}
+                onClick={() => select(tab.id)}
                 onPointerEnter={(event) => {
                   if (event.pointerType !== 'touch') onPreload?.(tab.id);
                 }}
@@ -184,6 +266,7 @@ export function Tabs({
           })}
         </div>
       </div>
+      {showSections && <SectionsMenu tabs={tabs} value={value} onSelect={select} />}
     </div>
   );
 }

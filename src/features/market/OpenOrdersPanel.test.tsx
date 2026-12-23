@@ -252,7 +252,11 @@ describe('OpenOrdersPanel', () => {
 
     expect(await screen.findByText('Bravo: grant Market orders')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Grant in EVE' }));
-    expect(beginEveLogin).toHaveBeenCalledWith({ characterId: 2, groups: ['marketOrders'] });
+    expect(beginEveLogin).toHaveBeenCalledWith({
+      source: 'permission_prompt',
+      characterId: 2,
+      groups: ['marketOrders'],
+    });
   });
 
   it('says what fills the list when the character really has no open orders', async () => {
@@ -457,6 +461,39 @@ describe('OpenOrdersPanel', () => {
     expect(await screen.findByText('Tritanium')).toBeInTheDocument();
     expect(screen.queryByText('Mexallon')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'This character' })).toBeInTheDocument();
+  });
+
+  it('sorts by a Character column, which goes once the filter picks one Character', async () => {
+    mockedLoadAll.mockResolvedValue(
+      snapshot([
+        entry([BELOW_FLOOR_ORDER], { characterName: 'Zulu' }),
+        entry([EXPIRING_ORDER], { characterId: 2, characterName: 'Bravo' }),
+      ])
+    );
+    mockedCostBases.mockImplementation(async (characterId: number) =>
+      characterId === 1 ? new Map([[101, costBasis(600)]]) : new Map()
+    );
+    useCharacterFilterPicks.setState({ value: {}, hydrated: true });
+    const user = userEvent.setup();
+    renderPanel();
+
+    const table = await screen.findByRole('table', NEEDS_YOU_TABLE);
+    const names = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => /Zulu|Bravo/.exec(row.textContent ?? '')?.[0]);
+    const sortButton = within(
+      within(table).getByRole('columnheader', { name: /Character/ })
+    ).getByRole('button');
+    await user.click(sortButton);
+    expect(names()).toEqual(['Bravo', 'Zulu']);
+    await user.click(sortButton);
+    expect(names()).toEqual(['Zulu', 'Bravo']);
+
+    await user.click(screen.getByRole('button', { name: 'All characters · 2' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    expect(screen.queryByRole('columnheader', { name: /Character/ })).not.toBeInTheDocument();
   });
 
   it('opens on the Settings default when nothing is remembered, then on the last pick', async () => {
@@ -1183,7 +1220,33 @@ describe('OpenOrdersPanel — phone', () => {
     expect(row).toHaveTextContent(/Put the price up: /);
     expect(row).not.toHaveTextContent('Jita');
     expect(row).not.toHaveTextContent('10 / 10');
+    expect(row).not.toHaveTextContent('Alpha');
     expect(screen.queryByRole('button', { name: 'Columns' })).not.toBeInTheDocument();
+  });
+
+  it('names whose order each card is under All characters, and not once narrowed to one', async () => {
+    mockedLoadAll.mockResolvedValue(
+      snapshot([
+        entry([BELOW_FLOOR_ORDER]),
+        entry([EXPIRING_ORDER], { characterId: 2, characterName: 'Bravo' }),
+      ])
+    );
+    mockedCostBases.mockImplementation(async (characterId: number) =>
+      characterId === 1 ? new Map([[101, costBasis(600)]]) : new Map()
+    );
+    useCharacterFilterPicks.setState({ value: { orders: 'all' }, hydrated: true });
+    const user = userEvent.setup();
+    renderPanel();
+
+    expect(await screen.findByRole('button', { name: /^Tritanium/ })).toHaveTextContent('Alpha');
+    expect(screen.getByRole('button', { name: /^Mexallon/ })).toHaveTextContent('Bravo');
+
+    await user.click(screen.getByRole('button', { name: 'All characters · 2' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'This character' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: /^Mexallon/ })).not.toBeInTheDocument()
+    );
+    expect(screen.getByRole('button', { name: /^Tritanium/ })).not.toHaveTextContent('Alpha');
   });
 
   it('opens the detail modal by tapping the row, same order as clicking a desktop row', async () => {

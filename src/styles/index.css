@@ -116,7 +116,6 @@
    * name). Clear of accent (interactive), warning (the gold picks) and every
    * status tone.
    */
-  --color-map-whatif: #ff79c6;
 
   /*
    * Clock kinds — the app's one NOMINAL palette (DESIGN.md §1). Identity, not
@@ -151,6 +150,19 @@
   --color-activity-manufacturing: #d9a46c;
   --color-activity-reaction: #7cd8c4;
   --color-activity-invention: #a3a6ff;
+  /*
+   * Swatches: a pilot's own tint for a nav page or a system note (SwatchPicker). The Clock
+   * kinds hues with chroma raised about 45%, so a tinted icon reads against the rail.
+   */
+  --color-swatch-blue: #709cff;
+  --color-swatch-violet: #db82ff;
+  --color-swatch-pink: #ff7c9f;
+  --color-swatch-orange: #ff9531;
+  --color-swatch-gold: #c0a935;
+  --color-swatch-lime: #c7de3d;
+  --color-swatch-green: #7cb664;
+  --color-swatch-teal: #48e9d1;
+
   /*
    * Kind of space on a pilot's kill activity and the Local list. Highsec and
    * lowsec keep success and warning; nullsec and wormhole get their own hues so

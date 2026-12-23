@@ -1,18 +1,23 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import { SecurityStatus } from '@/components/SecurityStatus';
+import { TabPanel, Tabs } from '@/components/ui/Tabs';
+import { useTabsId } from '@/components/ui/tabPanel';
+import { SetDestinationButton } from '@/features/market/SetDestinationButton';
+import { useAvoidSystem } from '@/features/route/useAvoidSystem';
 import { useCurrentSystem, useJumpRangeFilter } from '@/features/route/currentSystem';
 import { YoursHereFold } from '@/features/travel/starMap/panel/yoursHereSection';
+import { parseInfoTab } from '@/lib/entityInfo';
+import { getEntityInfoNavigator } from '@/stores/entityInfoNavigator';
 import { PlaceLink } from '../EntityLink';
 import { ActivitySection } from './ActivitySection';
 import { CostIndexSection } from './CostIndexSection';
 import { NeighboursSection } from './NeighboursSection';
-import { PlanetsSection } from './PlanetsSection';
-import { RecentKillsSection } from './RecentKillsSection';
+import { PlanetsTab } from './PlanetsTab';
+import { PvpTab } from './PvpTab';
 import { StationsSection } from './StationsSection';
 import { StructuresSection } from './StructuresSection';
-import { PvpProfileSection } from './PvpProfileSection';
-import { PatternSection } from './PatternSection';
-import { SystemActions } from './SystemActions';
 import { useSystemPlace } from './useSystemPlace';
 
 function JumpsFromYou({ systemId }: { systemId: number }) {
@@ -33,6 +38,13 @@ function JumpsFromYou({ systemId }: { systemId: number }) {
   );
 }
 
+const SYSTEM_TABS = ['overview', 'pvp', 'stations', 'planets'] as const;
+type SystemTab = (typeof SYSTEM_TABS)[number];
+
+function systemTab(id: string | null): SystemTab {
+  return SYSTEM_TABS.find((tab) => tab === id) ?? 'overview';
+}
+
 export function SystemInfoBody({
   systemId,
   security,
@@ -50,8 +62,17 @@ export function SystemInfoBody({
 }) {
   const { t } = useTranslation();
   const place = useSystemPlace(systemId);
+  const { isAvoided } = useAvoidSystem(systemId);
+  const tabsId = useTabsId();
+  const { search } = useLocation();
+  const [tab, setTab] = useState(() => systemTab(parseInfoTab(search)));
+  const pickTab = (id: string) => {
+    const next = systemTab(id);
+    setTab(next);
+    getEntityInfoNavigator()?.setTab(next === 'overview' ? null : next);
+  };
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-sm text-text-dim">
           {security != null && <SecurityStatus security={security} />}
@@ -65,30 +86,55 @@ export function SystemInfoBody({
           {place.sovereignty &&
             ` · ${t('placeInfo.system.heldBy', { alliance: place.sovereignty })}`}
           {signedIn && <JumpsFromYou systemId={systemId} />}
+          {isAvoided && (
+            <>
+              {' · '}
+              <span className="text-danger">{t('travel.starMap.panel.avoided')}</span>
+            </>
+          )}
         </p>
-        <SystemActions systemId={systemId} name={systemName} />
+        <SetDestinationButton locationId={systemId} placeName={systemName} routeLink={null} />
       </div>
-      <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
-        <div className="space-y-4">
-          <ActivitySection systemId={systemId} />
-          <NeighboursSection systemId={systemId} />
-          <PlanetsSection systemId={systemId} />
-        </div>
-        <div className="space-y-4">
-          <StationsSection systemId={systemId} systemName={systemName} />
-          <StructuresSection systemId={systemId} systemName={systemName} />
-          {signedIn && (
-            <div className="border-t border-line pt-3" aria-label={t('placeInfo.system.yours')}>
-              <YoursHereFold systemId={systemId} />
+      <div>
+        <Tabs
+          tabsId={tabsId}
+          label={systemName}
+          value={tab}
+          onChange={pickTab}
+          tabs={[
+            { id: 'overview', label: t('placeInfo.system.tabOverview') },
+            { id: 'pvp', label: t('placeInfo.system.tabPvp') },
+            { id: 'stations', label: t('placeInfo.stations') },
+            { id: 'planets', label: t('placeInfo.planets') },
+          ]}
+        />
+        <TabPanel tabsId={tabsId} tabId={tab} className="-mt-px md:min-h-[min(31.5rem,55dvh)]">
+          {tab === 'overview' && (
+            <div className="space-y-4">
+              <ActivitySection systemId={systemId} />
+              <div className="grid gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+                {signedIn && (
+                  <div
+                    className="border-t border-line pt-3"
+                    aria-label={t('placeInfo.system.yours')}
+                  >
+                    <YoursHereFold systemId={systemId} />
+                  </div>
+                )}
+                <NeighboursSection systemId={systemId} />
+                <CostIndexSection systemId={systemId} security={security} />
+              </div>
             </div>
           )}
-          <CostIndexSection systemId={systemId} security={security} />
-        </div>
-        <div className="space-y-4 md:col-span-2 lg:col-span-1">
-          <PvpProfileSection systemId={systemId} />
-          <PatternSection systemId={systemId} />
-          <RecentKillsSection systemId={systemId} />
-        </div>
+          {tab === 'pvp' && <PvpTab systemId={systemId} />}
+          {tab === 'stations' && (
+            <div className="space-y-4">
+              <StationsSection systemId={systemId} systemName={systemName} />
+              <StructuresSection systemId={systemId} systemName={systemName} />
+            </div>
+          )}
+          {tab === 'planets' && <PlanetsTab systemId={systemId} systemName={systemName} />}
+        </TabPanel>
       </div>
     </div>
   );

@@ -57,6 +57,7 @@ import {
   sortStations,
   placeKindForStation,
 } from './assetsLogic';
+import { ownerNamesByStation } from './mergeCharacterAssets';
 import { type AssetsData } from './useAssetsData';
 
 export function useAssetsRows(assetsData: AssetsData) {
@@ -69,6 +70,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     kindFilter,
     resolvedCrossCharacterFilter,
     crossCharacterCandidates,
+    characterBadges,
     itemActions,
     pins,
     mergedAssets,
@@ -81,6 +83,8 @@ export function useAssetsRows(assetsData: AssetsData) {
     assetsByItemId,
     assetNames,
     pinStateFor,
+    customsOfficeLinks,
+    labelNames,
   } = assetsData;
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -171,13 +175,13 @@ export function useAssetsRows(assetsData: AssetsData) {
       locationLabel(
         station.locationId,
         station.locationType,
-        mergedLocationNames,
+        labelNames,
         assetsByItemId,
         mergedTypeNames,
         t
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t is stable from i18next
-    [mergedLocationNames, assetsByItemId, mergedTypeNames]
+    [labelNames, assetsByItemId, mergedTypeNames]
   );
   const sortedTree = useMemo(
     () =>
@@ -204,6 +208,16 @@ export function useAssetsRows(assetsData: AssetsData) {
     ]
   );
 
+  const ownerNamesByLocation = useMemo(
+    () =>
+      ownerNamesByStation(
+        sortedTree,
+        characterBadges.idByItemId,
+        activeCharacterId,
+        new Map(crossCharacterCandidates.map((c) => [c.characterId, c.characterName]))
+      ),
+    [sortedTree, characterBadges.idByItemId, activeCharacterId, crossCharacterCandidates]
+  );
   const nodeIndex = useMemo(() => indexAssetNodes(sortedTree), [sortedTree]);
   const totalValue = useMemo(() => totalEstimatedValue(sortedTree), [sortedTree]);
   const showTotalValueChip = !flatModeActive && pathStationId === null && sortedTree.length > 0;
@@ -231,7 +245,7 @@ export function useAssetsRows(assetsData: AssetsData) {
       locationLabel(
         rootLocationId,
         rootLocationType,
-        mergedLocationNames,
+        labelNames,
         assetsByItemId,
         mergedTypeNames,
         t
@@ -337,7 +351,11 @@ export function useAssetsRows(assetsData: AssetsData) {
         key: `l:${station.locationId}`,
         station,
       };
-      if (isUnresolvedParent(station, mergedLocationNames)) orphans.push(row);
+      if (
+        isUnresolvedParent(station, mergedLocationNames) &&
+        customsOfficeLinks[station.locationId] === undefined
+      )
+        orphans.push(row);
       else if (pinStateFor(station.locationId) !== 'unpinned') pinned.push(row);
       else rest.push(row);
     }
@@ -389,6 +407,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     pins,
     activeCharacterId,
     mergedLocationNames,
+    customsOfficeLinks,
     t,
   ]);
 
@@ -552,6 +571,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     toggleSelectMode,
     toggleNodeSelection,
     nodeLabel,
+    ownerNamesByLocation,
     trailFor,
     nodePathFor,
     rootStationIdFor,

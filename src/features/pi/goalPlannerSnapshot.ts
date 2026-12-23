@@ -10,7 +10,9 @@ import { loadPlanetName } from './names';
 import { loadCustomsCodeExpertise } from './customsSkill';
 import { loadAccountingLevel } from './salesTaxRate';
 import {
+  parseColonyCustoms,
   parseCustomsOverrides,
+  SYNCED_PI_COLONY_CUSTOMS_KEY,
   SYNCED_PI_CUSTOMS_KEY,
   type CustomsOverrides,
 } from './customsOverride';
@@ -34,14 +36,16 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
   const noPlanets = { cached: null, needsReauth: false, fetchFailed: false } as Awaited<
     ReturnType<typeof loadCharacterPlanets>
   >;
-  const [pi, radiusRaw, planets, customsSkill, accountingLevel, overridesRow] = await Promise.all([
-    loadPi(),
-    loadPiPlanetRadius().catch(() => ({}) as Record<string, number>),
-    visitor ? noPlanets : loadCharacterPlanets(characterId),
-    visitor ? null : loadCustomsCodeExpertise(characterId, nowMs).catch(() => null),
-    visitor ? null : loadAccountingLevel(characterId, nowMs).catch(() => null),
-    db.settings.get(SYNCED_PI_CUSTOMS_KEY).catch(() => undefined),
-  ]);
+  const [pi, radiusRaw, planets, customsSkill, accountingLevel, overridesRow, colonyRow] =
+    await Promise.all([
+      loadPi(),
+      loadPiPlanetRadius().catch(() => ({}) as Record<string, number>),
+      visitor ? noPlanets : loadCharacterPlanets(characterId),
+      visitor ? null : loadCustomsCodeExpertise(characterId, nowMs).catch(() => null),
+      visitor ? null : loadAccountingLevel(characterId, nowMs).catch(() => null),
+      db.settings.get(SYNCED_PI_CUSTOMS_KEY).catch(() => undefined),
+      db.settings.get(SYNCED_PI_COLONY_CUSTOMS_KEY).catch(() => undefined),
+    ]);
   const colonies: CharacterPlanet[] = planets.cached?.data ?? [];
   const systemIds = [...new Set(colonies.map((colony) => colony.solar_system_id))];
 
@@ -75,6 +79,8 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
     if (name) systemNames.set(systemId, name);
   });
 
+  const colonyCustoms = parseColonyCustoms(colonyRow?.value);
+
   return {
     pi,
     nowMs,
@@ -89,6 +95,8 @@ export async function loadGoalPlannerSnapshot(characterId: number): Promise<Goal
     planetNames,
     systemNames,
     customsOverrides: parseCustomsOverrides(overridesRow?.value),
+    colonyCustoms,
+    colonyRates: colonyCustoms[characterId],
     accountingLevel,
   };
 }

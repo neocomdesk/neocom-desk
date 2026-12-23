@@ -24,7 +24,6 @@ export function fakeItemActions(
     cargoChargesFor: () => cargoCharges,
     load: vi.fn(),
     loadSteps: vi.fn(() => null),
-    message: null,
   };
   return {
     typeName: (typeId) => names[typeId] ?? `#${typeId}`,

@@ -111,7 +111,6 @@ export interface ChainCostOptions {
   revenuePrices?: Readonly<Record<number, number>>;
   sourcingFloor: SourcingFloor;
   sourcedBasis?: 'buy' | 'own';
-  ownSourcedIds?: ReadonlySet<number>;
   layout: ChainLayout;
   taxRate?: number;
   salesTaxPct?: number;

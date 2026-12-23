@@ -22,6 +22,7 @@ import { useIsDesktop } from '@/lib/useIsDesktop';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { appraisalNet } from '@/engine/market/appraisal';
 import { countPasteLines } from '@/engine/market/appraisalPaste';
+import { entriesInDraft } from '@/lib/entriesInDraft';
 import type { ResolvedStandings } from '@/engine/market/standings';
 
 import { type TradeHub } from '@/market/hubs';
@@ -29,11 +30,18 @@ import { ASSETS_ENDPOINTS, useAppraisalOwnedPref } from './appraisalOwnedPref';
 import { useRecentAppraisals } from './appraisalRecent';
 
 import { useHaulingCargo } from './haulingCargo';
+import { formatIsk } from '@/lib/isk';
 import { ownedScopeLabel } from './ownedScope';
 import { useOwnedStock } from './useOwnedStock';
 import { isValidPricePercent } from './pricePercent';
 import { PastedLinesNote } from './PastedLinesNote';
 import { AppraisalPasteCard } from './AppraisalPasteCard';
+import type { AppraisalBasisControlsProps } from './AppraisalBasisControls';
+import { AppraisalFittingsCard } from './AppraisalFittingsCard';
+import { GrantNote } from '@/app/GrantNote';
+import { AppraisalBuyNotice } from './AppraisalBuyNotice';
+import { useFittingsBuyList } from './useFittingsBuyList';
+import { AppraisalLoadMenu, type AppraisalSource } from './AppraisalLoadMenu';
 import { QuantityColumnModal } from './QuantityColumnModal';
 import { quantityColumnChoices } from '@/engine/market/appraisalPaste';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
@@ -60,6 +68,7 @@ import { DEFAULT_REFINING_SETUP } from '@/engine/industry/refiningSetup';
 import { basisAvailable, refineEfficiencyRange } from '@/engine/market/refineBreakdown';
 import type { AppraisalItem, RefineBasis } from '@/engine/market/appraisal';
 import type { AppraisalController } from './useAppraisal';
+import { isApplePlatform, pasteDisplayKey } from '@/lib/shortcuts';
 import { SoldPerDayFailedNote } from './SoldPerDayFailedNote';
 import { TableScroll } from '@/components/ui/TableScroll';
 
@@ -74,9 +83,30 @@ interface AppraisalPanelProps {
   characterId: number | null;
   ownedControlsRequested?: boolean;
   defaultCompareExpanded?: boolean;
+  source?: AppraisalSource;
+  onSourceChange?: (next: AppraisalSource) => void;
+  onAppraisePaste: (text: string) => void;
 }
 
 const NO_ITEMS: readonly AppraisalItem[] = [];
+
+function FoldedSummary({
+  main,
+  detail,
+  action,
+}: {
+  main: string;
+  detail: string;
+  action?: string;
+}) {
+  return (
+    <>
+      <span className="font-medium">{main}</span>
+      <span className="text-text-dim">{detail}</span>
+      {action !== undefined && <span className="ml-auto text-accent">{action}</span>}
+    </>
+  );
+}
 
 export function AppraisalPanel({
   controller,
@@ -89,6 +119,9 @@ export function AppraisalPanel({
   characterId,
   ownedControlsRequested = false,
   defaultCompareExpanded = false,
+  source = 'paste',
+  onSourceChange,
+  onAppraisePaste,
 }: AppraisalPanelProps) {
   const { t } = useTranslation();
   const { text, result, compare, loading, failed } = controller;
@@ -98,13 +131,13 @@ export function AppraisalPanel({
   const isDesktop = useIsDesktop();
   const [editingList, setEditingList] = useState(false);
   const [foldOnResult, setFoldOnResult] = useState(false);
-  const [foldedFor, setFoldedFor] = useState(result);
+  const [foldedFor, setFoldedFor] = useState({ source, result });
   const [focusResultTick, setFocusResultTick] = useState(0);
   const resultHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusAfterCommit = useFocusAfterCommit();
-  if (result !== foldedFor) {
-    setFoldedFor(result);
-    if (foldOnResult) {
+  if (result !== foldedFor.result || source !== foldedFor.source) {
+    setFoldedFor({ source, result });
+    if (foldOnResult && source === foldedFor.source) {
       setFoldOnResult(false);
       setEditingList(false);
       if (!isDesktop) setFocusResultTick((n) => n + 1);
@@ -117,12 +150,20 @@ export function AppraisalPanel({
     setFoldOnResult(true);
     run();
   }
+  const fromFittings = source === 'fittings';
   const focusListOnOpen = useRef(false);
   useEffect(() => {
     if (!editingList || !focusListOnOpen.current) return;
     focusListOnOpen.current = false;
-    document.getElementById('market-appraisal-text')?.focus();
-  }, [editingList]);
+    document
+      .querySelector<HTMLElement>(fromFittings ? '[data-fit-count]' : '#market-appraisal-text')
+      ?.focus();
+  }, [editingList, fromFittings]);
+  function changeSource(next: AppraisalSource) {
+    setFoldOnResult(false);
+    setEditingList(true);
+    onSourceChange?.(next);
+  }
   const hubName = hub.systemName;
 
   const [openedAt] = useState(Date.now);
@@ -157,6 +198,8 @@ export function AppraisalPanel({
     failed: ownedFailed,
     selection: ownedPick,
     systems: ownedSystems,
+    unavailable: ownedUnavailable,
+    retry: retryOwned,
   } = useOwnedStock(minusOwned, ownedPref, hub.stationId);
 
   const {
@@ -214,12 +257,30 @@ export function AppraisalPanel({
     turnIn: turnIns.lookup,
     settings: sellPlanSettings,
   });
+  const {
+    list: fitList,
+    state: buyState,
+    stale: fitsStale,
+    estimate,
+    multibuyHeld,
+  } = useFittingsBuyList({
+    active: fromFittings,
+    characterId,
+    submitted: controller.submitted,
+    loading,
+    appraised: result !== null,
+    rows: tableRows,
+    minusOwned,
+    assetsMissing: ownedPref.enabled === true && lacksAssets && characterId !== null,
+    ownedRead: owned !== null,
+    ownedFailed,
+  });
   const { janice, handleOpenInJanice, dismissJanice } = useAppraisalJanice({
     text,
     hub,
     pricePercent,
   });
-  const canOpenInJanice = text.trim() !== '' && janice.status !== 'fetching';
+  const canOpenInJanice = text.trim() !== '' && janice.status !== 'fetching' && !fitsStale;
   useAltChord('KeyJ', () => void handleOpenInJanice(), canOpenInJanice);
 
   const [percentText, setPercentText] = useState(String(pricePercent));
@@ -243,7 +304,7 @@ export function AppraisalPanel({
   const refineSetup = result?.refining ?? DEFAULT_REFINING_SETUP;
 
   const totals = result?.appraisal.totals;
-  const unmatched = result?.unmatched ?? [];
+  const unmatched = entriesInDraft(text, result?.pasteText, result?.unmatched ?? []);
   const abyssalLines = result?.abyssal ?? [];
   const accountingLevel = result?.accountingLevel ?? null;
   const brokerRelationsLevel = result?.brokerRelationsLevel ?? null;
@@ -256,6 +317,39 @@ export function AppraisalPanel({
     );
   }, [result, accountingLevel, brokerRelationsLevel, standing, pricePercent]);
   const pasteFolded = !isDesktop && rows.length > 0 && !editingList;
+  const basis: AppraisalBasisControlsProps = {
+    shownHubId: hub.id,
+    onHubPicked,
+    characterId,
+    percentText,
+    onPercentChange: handlePercentChange,
+    minusOwned,
+    ownedControlsRequested: fromFittings || ownedControlsRequested,
+    ownedFailed: minusOwned && ownedFailed,
+    lacksAssets,
+    ownedPref,
+    setOwnedPref,
+    ownedSelection: ownedPick,
+    ownedSystems,
+    ownedReady: owned !== null,
+  };
+  const loadMenu = (
+    <AppraisalLoadMenu
+      source={source}
+      recent={recent}
+      fittings={fitList.library}
+      openedAt={openedAt}
+      onPickRecent={(text) => {
+        changeSource('paste');
+        appraiseFromForm(() => onAppraisePaste(text));
+      }}
+      onClearRecent={() => void setRecent([])}
+      onPickFitting={(row) => {
+        if (fromFittings || !fitList.rows.some((pick) => pick.id === row.id)) fitList.add(row);
+        changeSource('fittings');
+      }}
+    />
+  );
   const abyssalNote = abyssalLines.length > 0 && (
     <PastedLinesNote
       heading={t('market.appraisal.abyssal', { count: abyssalLines.length })}
@@ -280,12 +374,13 @@ export function AppraisalPanel({
     setQuantityOfferedFor(controller.submitted);
     setQuantityOpen(true);
   }
+  const unmatchedLines = new Set(unmatched.flatMap((entry) => entry.lines));
   const unmatchedLinesNote = unmatched.length > 0 && (
     <PastedLinesNote
       heading={
         <>
           <Icon.Warn aria-hidden="true" size={Icon.ICON_SIZE.sm} />
-          {t('market.appraisal.unmatched', { count: unmatched.length })}
+          {t('market.appraisal.unmatched', { count: unmatchedLines.size })}
         </>
       }
       headingClassName="flex items-center gap-1.5 text-warning"
@@ -320,11 +415,13 @@ export function AppraisalPanel({
   const minusOwnedLabel =
     !minusOwned || ownedFailed
       ? null
-      : ownedPick === 'all'
-        ? t('market.appraisal.minusOwnedChipEverywhere')
-        : t('market.appraisal.minusOwnedChip', {
-            station: ownedScopeLabel(ownedPick, ownedSystems, t),
-          });
+      : fromFittings
+        ? t('market.appraisal.fittings.grossTotals')
+        : ownedPick === 'all'
+          ? t('market.appraisal.minusOwnedChipEverywhere')
+          : t('market.appraisal.minusOwnedChip', {
+              station: ownedScopeLabel(ownedPick, ownedSystems, t),
+            });
 
   const resultReady = !failed && result !== null && rows.length > 0;
   const summaryReady =
@@ -338,51 +435,83 @@ export function AppraisalPanel({
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start xl:grid-cols-[18rem_minmax(0,1fr)]">
       {pasteFolded ? (
         <div className="flex flex-col gap-2 rounded-xs border border-line bg-panel/85">
-          <button
-            type="button"
-            aria-expanded={false}
-            onClick={() => {
-              focusListOnOpen.current = true;
-              setEditingList(true);
-            }}
-            className={`flex min-h-9 w-full items-center gap-1.5 px-3 py-1.5 text-left text-xs ${rowInteractiveClassName} ${focusRingInsetClassName}`}
-          >
-            <Caret expanded={false} />
-            <span className="font-medium">
-              {t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
-            </span>
-            <span className="text-text-dim">
-              {t('market.appraisal.pasteFoldedMeta', { hub: hubName, percent: pricePercent })}
-            </span>
-          </button>
+          <div className="flex items-center gap-2 pr-3">
+            <button
+              type="button"
+              aria-expanded={false}
+              onClick={() => {
+                focusListOnOpen.current = true;
+                setEditingList(true);
+              }}
+              className={`flex min-h-9 min-w-0 flex-1 flex-wrap items-center gap-x-1.5 px-3 py-1.5 text-left text-xs ${rowInteractiveClassName} ${focusRingInsetClassName}`}
+            >
+              <Caret expanded={false} />
+              {fromFittings ? (
+                <FoldedSummary
+                  main={t('market.appraisal.fittings.fits', { count: fitList.fits })}
+                  detail={t('market.appraisal.fittings.hulls', { count: fitList.hulls })}
+                  action={t('market.appraisal.fittings.edit')}
+                />
+              ) : (
+                <FoldedSummary
+                  main={t('market.appraisal.pasteFolded', { count: countPasteLines(text) })}
+                  detail={t('market.appraisal.pasteFoldedMeta', {
+                    hub: hubName,
+                    percent: pricePercent,
+                  })}
+                />
+              )}
+            </button>
+            {loadMenu}
+          </div>
           {unmatchedNote && <div className="px-3 pb-3">{unmatchedNote}</div>}
         </div>
+      ) : fromFittings ? (
+        <AppraisalFittingsCard
+          actions={loadMenu}
+          basis={basis}
+          list={fitList}
+          loading={loading}
+          current={result !== null && buyState === 'ready'}
+          onAppraise={() => appraiseFromForm(() => controller.appraiseText(fitList.text))}
+          onClear={() => {
+            fitList.clear();
+            controller.clear();
+            changeSource('paste');
+          }}
+          unmatchedNote={unmatchedNote}
+        />
       ) : (
         <AppraisalPasteCard
+          actions={loadMenu}
+          basis={basis}
           controller={controller}
-          shownHubId={hub.id}
-          onHubPicked={onHubPicked}
-          characterId={characterId}
-          percentText={percentText}
-          onPercentChange={handlePercentChange}
-          minusOwned={minusOwned}
-          ownedControlsRequested={ownedControlsRequested}
-          ownedFailed={minusOwned && ownedFailed}
-          lacksAssets={lacksAssets}
-          ownedPref={ownedPref}
-          setOwnedPref={setOwnedPref}
-          ownedSelection={ownedPick}
-          ownedSystems={ownedSystems}
-          ownedReady={owned !== null}
-          recent={recent}
-          setRecent={setRecent}
-          openedAt={openedAt}
           appraiseFromForm={appraiseFromForm}
           unmatchedNote={unmatchedNote}
+          errorLines={result?.pasteText === undefined ? undefined : unmatchedLines}
         />
       )}
 
       <div className="flex flex-col gap-4">
+        {fromFittings && summaryReady && result !== null && (
+          <AppraisalBuyNotice
+            state={buyState}
+            estimate={estimate}
+            unresolved={unmatched.length + abyssalLines.length}
+            unavailable={minusOwned ? ownedUnavailable : []}
+            onRetry={retryOwned}
+            onFullList={() => void setOwnedPref({ ...ownedPref, enabled: false })}
+            grantNote={
+              characterId !== null && (
+                <GrantNote
+                  characterId={characterId}
+                  endpoints={ASSETS_ENDPOINTS}
+                  title={t('market.appraisal.minusOwnedGrantTitle')}
+                />
+              )
+            }
+          />
+        )}
         {summaryReady && result !== null && totals !== undefined && (
           <AppraisalSummary
             result={result}
@@ -394,6 +523,15 @@ export function AppraisalPanel({
             showRefine={hasRefine && visibleColumns.includes('refineTotal')}
             hasLpOption={hasLpOption}
             minusOwnedLabel={minusOwnedLabel}
+            toBuy={
+              fromFittings && buyState === 'ready'
+                ? estimate.types === 0
+                  ? t('market.appraisal.fittings.nothing')
+                  : estimate.unpriced === estimate.types
+                    ? t('market.appraisal.fittings.noPrice')
+                    : `${formatIsk(estimate.total)} ISK`
+                : undefined
+            }
             cargo={cargo}
             onCargoChange={(next) => void setCargo(next)}
             characterId={characterId}
@@ -452,9 +590,19 @@ export function AppraisalPanel({
                     tableExport,
                   }}
                   share={{ share, handleShare, shareItemCount }}
-                  copy={{ copied, pending, copyLists, handleCopy }}
-                  janice={{ handleOpenInJanice, canOpen: canOpenInJanice }}
+                  copy={{
+                    copied,
+                    pending,
+                    copyLists,
+                    handleCopy,
+                  }}
+                  janice={{
+                    handleOpenInJanice,
+                    canOpen: canOpenInJanice,
+                    heldReason: fitsStale ? t('market.appraisal.fittings.copyHeld') : undefined,
+                  }}
                   characterId={characterId}
+                  multibuyHeld={multibuyHeld}
                   rowCount={rows.length}
                   tableRows={tableRows}
                 />
@@ -472,7 +620,20 @@ export function AppraisalPanel({
             ) : result === null || totals === undefined ? (
               <EmptyState
                 title={t('market.appraisal.emptyTitle')}
-                hint={t('market.appraisal.emptyHint')}
+                hint={
+                  fromFittings ? (
+                    t('market.appraisal.fittings.emptyHint')
+                  ) : (
+                    <>
+                      {t('market.appraisal.emptyHint')}
+                      <span className="block touch:hidden">
+                        {t('market.appraisal.emptyHintAnywhere', {
+                          key: pasteDisplayKey(isApplePlatform()),
+                        })}
+                      </span>
+                    </>
+                  )
+                }
                 className="py-8"
               />
             ) : rows.length === 0 ? (
@@ -504,7 +665,7 @@ export function AppraisalPanel({
                 {demandFailed && visibleColumns.includes('soldPerDay') && (
                   <SoldPerDayFailedNote onRetry={retryDemand} />
                 )}
-                <TableScroll className="min-w-0">
+                <TableScroll className="relative min-w-0">
                   <DataTable
                     {...tableExport.tableProps}
                     columns={columns}

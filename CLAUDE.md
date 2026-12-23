@@ -1,7 +1,7 @@
 # Neocom Desk — agent instructions
 
 - **All work happens in a git worktree, never in this main checkout.** The
-  main repo directory (`C:/Users/shawn/OneDrive/Documents/GitHub/neocom-desk`)
+  main repo directory (the primary checkout, listed first by `git worktree list`)
   is reserved for manually running/testing the app in a browser (`npm run
 dev`) — Shawn frequently has another agent working there at the same
   time, and editing it races with that. Branch into a sibling worktree
@@ -16,7 +16,9 @@ dev`) — Shawn frequently has another agent working there at the same
 ...` rather than `cd`, so the other agent's working tree isn't disturbed.
 - **Branches: PRs target `develop`; `main` is production.** Never open a PR against
   `main` or push to it except the `develop` → `main` promotion (merge commit, not
-  squash), which is what deploys. Branch worktrees off `origin/develop`. See
+  squash, ever), which is what deploys. A feature PR into `develop` may be squashed; the
+  ticket loop uses a merge commit so stacked branches keep their base. GitHub deletes a
+  merged branch itself, so never pass `--delete-branch`. Branch worktrees off `origin/develop`. See
   `docs/agents/issue-tracker.md` "CI and merge". Every merge to `develop` ships to
   `https://dev.neocomdesk.com` (its own EVE app and client ID); Cloud Functions are
   not auto-deployed, so a new client ID also goes in `functions/.env`'s `EVE_CLIENT_ID`.
@@ -56,8 +58,9 @@ dev`) — Shawn frequently has another agent working there at the same
   except tool directives (`eslint-`, `@ts-`, `@vitest-environment`, `/// <reference`,
   `prettier-ignore`, coverage ignores). A comment is a reason or a workaround: fix the code, or
   record the scope decision with `node scripts/new-decision.mjs`. There is no baseline.
-- TDD for all calculation/logic modules (`src/engine`, `src/auth`, industry
-  math): failing test first, then code.
+- TDD is the preferred way to develop, and is required for calculation/logic modules
+  (`src/engine`, `src/auth`, industry math): failing test first, then code. Pick the
+  seams yourself and proceed; they need no confirmation.
 - Pure engines stay pure: no fetch/DOM/Dexie imports in `src/engine`.
 - ESI calls always send `X-Compatibility-Date` and a descriptive
   `X-User-Agent`; respect `X-Ratelimit-*` and `Retry-After`.
@@ -121,7 +124,8 @@ Single-context: root `GLOSSARY.md` (glossary) + `docs/context/decisions/`
 `/next-ticket` (`.claude/commands/next-ticket.md`) picks the next unblocked
 `ready-for-agent` issue, claims it (`in-progress` label + assignee), does the
 work in its own `git worktree`, opens a PR, waits for CI to go green (fixing
-failures), then squash-merges, closes the issue, and removes the worktree.
+failures), then merges with a merge commit, closes the issue, and removes the worktree
+(a visible-UI PR stops at open, for review).
 Selection is lock-serialized so multiple `/next-ticket` runs are safe to fire
 concurrently on one machine — see `docs/agents/issue-tracker.md`
 "Concurrency claim". Run it headless in a loop, e.g.

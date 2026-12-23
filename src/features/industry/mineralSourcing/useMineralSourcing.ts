@@ -262,7 +262,21 @@ export function useMineralSourcing({
     });
   }, [market, sourcing, detectedStock, plan.ownedStockScope, excluded, detection]);
 
+  const compareInput = useMemo(
+    () =>
+      data && market && sourcing
+        ? {
+            needs: sourcing.remaining,
+            ores: market.buyable,
+            ids: data.ids,
+            mineralVolume: data.mineralVolume,
+          }
+        : null,
+    [data, market, sourcing]
+  );
+
   return {
+    compareInput,
     failed: ore.status === 'failed' || priceLoad.status === 'failed',
     retry: () => {
       ore.retry();

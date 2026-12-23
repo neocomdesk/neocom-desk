@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   guessStackRow,
+  largestIds,
   lastDays,
   lineKey,
   lineRows,
+  recentRows,
   stackRows,
   tooltipLines,
   type LineRow,
@@ -75,16 +77,60 @@ describe('stackRows', () => {
   });
 });
 
-describe('lastDays', () => {
-  const days = ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'].map((day) => ({
-    day,
-    x: Date.parse(day),
-  }));
+const days = ['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'].map((day) => ({
+  day,
+  x: Date.parse(day),
+}));
+
+describe('recentRows', () => {
   it('keeps the newest N daily rows', () => {
-    expect(lastDays(days, 2)).toEqual(days.slice(2));
+    expect(recentRows(days, 2)).toEqual(days.slice(2));
   });
-  it('extends a shorter series back to the range with copies of its first row', () => {
-    const rows = lastDays(days, 6);
+  it('invents no days before a history shorter than the range', () => {
+    expect(recentRows(days, 365)).toEqual(days);
+  });
+  it('is empty for no rows', () => {
+    expect(recentRows([], 7)).toEqual([]);
+  });
+});
+
+describe('largestIds', () => {
+  const worth = new Map([
+    [1, 10],
+    [2, 50],
+    [3, 30],
+    [4, -5],
+  ]);
+  it('picks the largest, in the order given', () => {
+    expect(largestIds([1, 2, 3, 4], worth, 2)).toEqual([2, 3]);
+    expect(largestIds([3, 1, 2, 4], worth, 3)).toEqual([3, 1, 2]);
+  });
+  it('brings in the next largest when a large one is left out', () => {
+    expect(largestIds([1, 3, 4], worth, 2)).toEqual([1, 3]);
+  });
+  it('returns every id when they fit', () => {
+    expect(largestIds([4, 1], worth, 6)).toEqual([4, 1]);
+  });
+  it('ranks an unknown worth below every known one', () => {
+    expect(largestIds([9, 4, 1], worth, 2)).toEqual([4, 1]);
+  });
+  it('breaks ties by the order given', () => {
+    const level = new Map([
+      [1, 5],
+      [2, 5],
+      [3, 5],
+    ]);
+    expect(largestIds([3, 1, 2], level, 2)).toEqual([3, 1]);
+  });
+});
+
+describe('lastDays', () => {
+  const same = (first: (typeof days)[number]) => first;
+  it('keeps the newest N daily rows', () => {
+    expect(lastDays(days, 2, same)).toEqual(days.slice(2));
+  });
+  it('extends a shorter series back to the range with guesses from its first row', () => {
+    const rows = lastDays(days, 6, same);
     expect(rows.map((r) => r.day)).toEqual([
       '2026-09-29',
       '2026-09-30',
@@ -105,7 +151,7 @@ describe('lastDays', () => {
     ]);
   });
   it('is empty for no rows', () => {
-    expect(lastDays([], 7)).toEqual([]);
+    expect(lastDays([], 7, same)).toEqual([]);
   });
 });
 

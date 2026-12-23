@@ -69,7 +69,7 @@ const SCHEMATIC_NAMES: Record<number, string> = {
 
 const BASIC_SCHEMATIC: Record<number, number> = { 2267: 126, 2268: 121, 2309: 123, 2310: 124 };
 
-function detailFor(colony: Colony, now: number) {
+export function detailFor(colony: Colony, now: number) {
   const pins: unknown[] = colony.extracts.map((product, i) => ({
     pin_id: 100 + i,
     type_id: 2848,
@@ -215,7 +215,7 @@ export async function mockPiHubPrices(page: Page): Promise<void> {
   });
 }
 
-export async function mockPiSkills(page: Page): Promise<void> {
+export async function mockPiSkills(page: Page, consolidation = 3): Promise<void> {
   await page.route(`https://esi.evetech.net/characters/${CHARACTER_ID}/skills`, (route) =>
     route.fulfill({
       status: 200,
@@ -230,8 +230,8 @@ export async function mockPiSkills(page: Page): Promise<void> {
           },
           {
             skill_id: 2495,
-            trained_skill_level: 3,
-            active_skill_level: 3,
+            trained_skill_level: consolidation,
+            active_skill_level: consolidation,
             skillpoints_in_skill: 1,
           },
         ],

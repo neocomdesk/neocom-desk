@@ -13,27 +13,41 @@ export interface ResolvedColonyCustoms {
   taxRate: number;
   taxSource: CustomsRateSource;
   taxOverridden: boolean;
+  systemOverridden: boolean;
+  colonyOverridden: boolean;
+  inherited: { taxRate: number; taxAssumed: boolean };
   rateUnknown: boolean;
   taxAssumed: boolean;
 }
 
 export function resolveColonyCustoms(input: {
+  planetId: number;
   systemId: number;
   security: number | null;
   skill: number | null;
   overrides: CustomsOverrides;
+  colonyRates?: CustomsOverrides;
 }): ResolvedColonyCustoms {
-  const { systemId, security, skill, overrides } = input;
+  const { planetId, systemId, security, skill, overrides } = input;
   const space = colonySpaceFor(security);
-  const taxOverridden = overrides[systemId] !== undefined;
-  const rateUnknown = space !== 'highsec' && !taxOverridden;
-  const taxRate = rateUnknown
-    ? ASSUMED_UNKNOWN_CUSTOMS
-    : customsRateFor(systemId, overrides, defaultCustomsRate(space, skill));
+  const systemOverridden = overrides[systemId] !== undefined;
+  const inheritedAssumed = space !== 'highsec' && !systemOverridden;
+  const inherited = {
+    taxRate: inheritedAssumed
+      ? ASSUMED_UNKNOWN_CUSTOMS
+      : customsRateFor(systemId, overrides, defaultCustomsRate(space, skill)),
+    taxAssumed: inheritedAssumed,
+  };
+  const own = input.colonyRates?.[planetId];
+  const colonyOverridden = own !== undefined;
+  const rateUnknown = inheritedAssumed && !colonyOverridden;
   return {
-    taxRate,
+    taxRate: own ?? inherited.taxRate,
     taxSource: customsRateSource(space, skill),
-    taxOverridden,
+    taxOverridden: colonyOverridden || systemOverridden,
+    systemOverridden,
+    colonyOverridden,
+    inherited,
     rateUnknown,
     taxAssumed: rateUnknown,
   };

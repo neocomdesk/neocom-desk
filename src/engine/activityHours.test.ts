@@ -1,32 +1,40 @@
 import { describe, expect, it } from 'vitest';
-import { hoursInRange, peakHour, rotateHours, shareInHours } from './activityHours';
+import { busiestHour, hoursInRange, rotateWeek, shareInHours } from './activityHours';
 
-const utc = Array.from({ length: 24 }, (_, h) => h);
+const quietWeek = () => Array.from({ length: 7 }, () => Array<number>(24).fill(0));
 
-describe('rotateHours', () => {
+describe('rotateWeek', () => {
   it('leaves UTC alone', () => {
-    expect(rotateHours(utc, 0)).toEqual({ counts: utc, startMinute: 0 });
+    const week = quietWeek();
+    week[3]![5] = 9;
+    expect(rotateWeek(week, 0)).toEqual(week);
   });
 
-  it('puts UTC hour 6 at local 0 in Central time (UTC-6)', () => {
-    const { counts, startMinute } = rotateHours(utc, -360);
-    expect(counts[0]).toBe(6);
-    expect(counts[18]).toBe(0);
-    expect(counts[17]).toBe(23);
-    expect(startMinute).toBe(0);
+  it('moves early Sunday UTC back to Saturday evening in Central time (UTC-6)', () => {
+    const week = quietWeek();
+    week[0]![2] = 7;
+    const local = rotateWeek(week, -360);
+    expect(local[6]![20]).toBe(7);
+    expect(local[0]![2]).toBe(0);
   });
 
-  it('shifts by the whole hours and keeps the half hour in India (UTC+5:30)', () => {
-    const { counts, startMinute } = rotateHours(utc, 330);
-    expect(counts[5]).toBe(0);
-    expect(counts[6]).toBe(1);
-    expect(startMinute).toBe(30);
+  it('moves late Saturday UTC on to Sunday in India (UTC+5:30), by whole hours', () => {
+    const week = quietWeek();
+    week[6]![22] = 4;
+    expect(rotateWeek(week, 330)[0]![3]).toBe(4);
+  });
+});
+
+describe('busiestHour', () => {
+  it('finds the weekday and hour with the most kills', () => {
+    const week = quietWeek();
+    week[2]![10] = 3;
+    week[5]![19] = 8;
+    expect(busiestHour(week)).toEqual({ day: 5, hour: 19, count: 8 });
   });
 
-  it('handles a negative half hour (UTC-3:30)', () => {
-    const { counts, startMinute } = rotateHours(utc, -210);
-    expect(counts[0]).toBe(4);
-    expect(startMinute).toBe(30);
+  it('is null when nothing died', () => {
+    expect(busiestHour(quietWeek())).toBeNull();
   });
 });
 
@@ -58,11 +66,5 @@ describe('shareInHours', () => {
       total: 0,
       share: 0,
     });
-  });
-});
-
-describe('peakHour', () => {
-  it('finds the busiest bin', () => {
-    expect(peakHour(utc)).toBe(23);
   });
 });

@@ -48,7 +48,10 @@ here — they go one per file in `docs/context/decisions/`.
 - **Appraisal**: A Market page tab that prices a pasted pile of items — loot,
   a haul, a shopping list, or a whole EFT ship fit — at a **Trade Hub**, on
   both sides of the book at once: what it fetches sold into buy orders, and
-  what it costs bought off sell orders. Scaled by a **Price Percent**.
+  what it costs bought off sell orders. Scaled by a **Price Percent**. Its
+  **Fittings** view, opened by picking a saved **Fitting** from its
+  Recent/Fittings menu, prices them times a hull count and copies what is still
+  to buy as a multibuy list.
   Distinct from **Compare**, which puts the items in the **Compare Set** side
   by side on their own prices: an Appraisal answers "what is this pile
   worth", Compare answers "which of these is cheaper". Its "Compare hubs"
@@ -67,7 +70,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Spool weapon**: A Precursor weapon (a disintegrator) whose damage grows every cycle up to a cap. The Offense row shows its unspooled and fully spooled DPS; totals, Applied DPS and Improve use fully spooled.
 - **Write to EVE**: The off-by-default section of **Permission**s that change something in EVE or open a window in its client: send mail, mark mail read, calendar RSVP, save a Fitting to EVE, set autopilot waypoints, Open in EVE. One Permission per feature, marked `section: 'write'` in the registry. A plain login asks for none; each is asked for the first time a Character uses its feature.
 - **Owner rate**: What a **Feeder** is owed, kept as its own effective-dated history: the **Agreed rate** in effect, the first one backdated over earlier days. A **Requested rate** alone never takes effect; with none agreed, nothing is owed yet and the days wait. Player-facing: "their rate" or "your rate".
-- **Play hours**: The pilot's usual online hours, set once on Place info (whole hours, local, synced) and used to read a system's activity chart: bars inside them are marked and a line gives their share of kills.
+- **Play hours**: The pilot's usual online hours, set once on Place info (whole hours, local, synced) and used to read a system's weekday and hour activity grid: a line under the grid marks them and the text below gives their share of kills.
 - **Payout**: ISK a **Collector** sent a **Feeder** for what it is owed. Distinct from a **Tax Payment**. Player-facing: "payment".
 - **Pending removal**: A **Collector**-started removal of a **Feeder** while it waits out its 24 hours. Player-facing: "Removal pending".
 - **Place Nickname**: The user's own short name for a station or structure ("Home market", "Staging"), shown on the Assets page beside the real name. Personal: it never replaces the real name anywhere another person, a share or an export would see it. Distinct from a **Station Pin**, which orders locations but does not rename them.
@@ -164,8 +167,8 @@ here — they go one per file in `docs/context/decisions/`.
 - **Build Group**: A named collection of **Build Plan**s belonging to one
   Character, which also totals as one — open a member and it behaves like any
   other Build Plan; open the group and every material across its members is
-  added up and costed (see **Group Rollup**). Membership is exclusive and
-  groups do not nest. Written in full ("Build Group") where a bare "group"
+  added up and costed (see **Group Rollup**). An **Invention Plan** can be a
+  member but is never totalled. Membership is exclusive and groups do not nest. Written in full ("Build Group") where a bare "group"
   would collide with **Market Group** or an item's **Group**.
 - **Build Location**: The search at the head of the Build at section of a
   Build Plan's setup panel, over the stations and structures the Character can dock at.
@@ -385,7 +388,7 @@ here — they go one per file in `docs/context/decisions/`.
   Overview. Replaces the fixed Corp Ops Board (Standing, Deadline Strip, Kind
   Cards, Offline services, Money, People). Each kind is gated on its own Corp
   Capability: hidden, never locked. Formerly **Corp overview**; renamed so its
-  name stands alone in the Corporation rail group (#4675).
+  name stands alone on the rail's Corp side (#4675).
 - **Corp Board layout**: The ordered list of **Widgets** on the **Corp Board**. One per pilot, not per corporation or Character, synced as
   `sync.corpOverviewLayout` (key unchanged). Formerly **Corp overview layout**. Until the pilot edits it the page draws the full
   default and never saves it; each Character sees the widgets its Corp
@@ -539,7 +542,7 @@ here — they go one per file in `docs/context/decisions/`.
   Rollup** total to show what's still needed. The group total ignores each
   member's own owned-stock entry; group-level ownership is the sole deduction
   it applies.
-- **Group Rollup**: What a **Build Group** shows when opened instead of one of its members: every member's materials merged by type, and the costs summed. A member whose product the group buys contributes that product and its price instead, with no materials, job fee or time. A forward estimate only, never what a fit actually cost. A member's own page keeps netting its own owned stock and can disagree with the group total. Members on different trade hubs still total in ISK, and the multibuy paste is split into one list per hub.
+- **Group Rollup**: What a **Build Group** shows when opened instead of one of its members: every member's materials merged by type, and the costs summed, leaving out **Invention Plan**s. A member whose product the group buys contributes that product and its price instead, with no materials, job fee or time. A forward estimate only, never what a fit actually cost. A member's own page keeps netting its own owned stock and can disagree with the group total. Members on different trade hubs still total in ISK, and the multibuy paste is split into one list per hub.
 - **Growth Collector**: On a Mining Ledger Entry covered by two or more
   Assignments (a quantity split), the one Assignment that receives any ore
   ESI reports for that day _after_ the split. A sole Assignment always
@@ -906,7 +909,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Liquidation Basis**: How owned materials would be turned into ISK in the **Use-or-Sell Check**: `instant` (fill the hub's standing buy orders, sales tax only) or `order` (list your own stack at the hub's sell price, sales tax plus broker fee); shown as **Sell now** and **Sell order**. Independent of a plan's material price basis, which is about buying.
 - **vs 90d**: How far a product's latest full day's region daily average sits from the median of its daily averages over the last 90 days, as a signed whole percent. Amber from +20% (a profit that rests on a spike); blank when the item traded on too few of those days. Shown on Build Opportunities, the **Verdict Hero** (as a note, only when amber) and the Price watch widget.
 - **Variations**: The selected item's Tech I/II/Faction/Storyline/Officer variation group, shown on its own item tab as a price comparison grouped by tier; falls back to its Market Group siblings when it has no variation data.
-- **View**: How a **Widget** draws its data: Number, Chart or Table, whichever
+- **View**: How a **Widget** draws its data: Smart (the real things with their picture, what happens next first), Number, Chart or Table, whichever
   its **Widget Kind** has. Chosen in the widget's settings menu.
 - **What We Store**: The section of Settings' FAQ tab that tells a pilot, in their own words, what leaves their device. Not documentation but a **commitment**: the **Synced Collection** registry is the authoritative set, and every synced collection must be accounted for. Names its own exceptions (Notification Feed rows, Scheduled Push occurrences, crash reports) rather than rounding them off.
 - **What-If Implants**: Optimizer override that assumes a hypothetical implant set instead of the clone's current implants: five independent per-attribute bonuses (+0..+5 each), since EVE's attribute hardwirings are per slot. The matched sets (+1..+5 in every slot) remain one-click **presets** over those five values. Stored on the Skill Plan and synced with it.

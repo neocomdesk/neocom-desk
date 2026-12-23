@@ -8,22 +8,26 @@ import {
   SegmentedControl,
 } from '@/components/ui';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { WALLET_RANGES, useWalletRange, type WalletRange } from './walletRange';
 
 export function WalletRangeControl() {
   const { t } = useTranslation();
   const wide = useMediaQuery(MD_UP_QUERY);
+  useHydratedStore(useWalletRange);
   const range = useWalletRange((state) => state.value);
   const setRange = useWalletRange((state) => state.setValue);
   const label = t('wallet.cashFlow.period');
-  const dayLabel = (value: WalletRange) =>
-    t('wallet.cashFlow.periodDays', { count: Number(value) });
+  const rangeLabel = (value: WalletRange) =>
+    value === '365'
+      ? t('miningTax.overview.range.1y')
+      : t('wallet.cashFlow.periodDays', { count: Number(value) });
 
   if (wide) {
     return (
       <SegmentedControl
         label={label}
-        options={WALLET_RANGES.map((value) => ({ value, label: dayLabel(value) }))}
+        options={WALLET_RANGES.map((value) => ({ value, label: rangeLabel(value) }))}
         value={range}
         onChange={(next) => void setRange(next)}
         uppercase={false}
@@ -38,7 +42,7 @@ export function WalletRangeControl() {
       <SelectContent>
         {WALLET_RANGES.map((value) => (
           <SelectItem key={value} value={value}>
-            {dayLabel(value)}
+            {rangeLabel(value)}
           </SelectItem>
         ))}
       </SelectContent>

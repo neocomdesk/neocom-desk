@@ -28,6 +28,21 @@ describe('SegmentedControl', () => {
     expect(onChange).toHaveBeenCalledWith('c');
   });
 
+  it('dots a segment that needs attention and says so in its name', () => {
+    render(
+      <SegmentedControl
+        label="Pick"
+        options={[options[0], { ...options[1], attentionLabel: 'Beta, needs attention' }]}
+        value="a"
+        onChange={noop}
+      />
+    );
+    const marked = screen.getByRole('button', { name: 'Beta, needs attention' });
+    expect(marked.querySelector('[data-attention-dot]')).not.toBeNull();
+    const plain = screen.getByRole('button', { name: 'Alpha' });
+    expect(plain.querySelector('[data-attention-dot]')).toBeNull();
+  });
+
   it('sizes the group, border included, from the control scale', () => {
     const { rerender } = render(
       <SegmentedControl label="Pick" options={options} value="a" onChange={noop} />

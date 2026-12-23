@@ -1,12 +1,13 @@
 import type { PiData, PiInfrastructure, PiPinKind } from '@/sde/types';
-import { chainCost, piTier } from './chain';
-import { singleFactoryChain, spareCapacity } from './pinBudget';
-import { rawById } from './rawIndex';
+import { piTier } from './chain';
+import { colonyEarnings, inputCosts } from './colonyEarnings';
+import { spareCapacity } from './pinBudget';
 import type { PinLoad, PiTier } from './types';
 
 const SECONDS_PER_HOUR = 3_600;
 
 const EPSILON = 1e-9;
+const TIED_ISK = 1e-6;
 
 export interface NetworkColony {
   planetId: number;
@@ -14,15 +15,6 @@ export interface NetworkColony {
   spare: PinLoad;
   newLinkCost: PinLoad | null;
   taxRate?: number;
-  convertible?: readonly ConvertibleFacility[];
-}
-
-export interface ConvertibleFacility {
-  facility: PiPinKind;
-  count: number;
-  marginPerHour: number;
-  outputTypeId: number;
-  outputPerHour: number;
 }
 
 export interface NetworkOptions {
@@ -32,18 +24,16 @@ export interface NetworkOptions {
   revenuePrices?: Readonly<Record<number, number>>;
   taxRate: number;
   salesTaxPct: number;
-  allowMarketSourcing?: boolean;
 }
 
-export type InputSource = 'local' | 'routed' | 'bought';
+export type InputSource = 'local' | 'routed';
 
 export interface NetworkInput {
   typeId: number;
   name: string;
   unitsPerHour: number;
-  fromPlanetId: number | null;
+  fromPlanetId: number;
   source: InputSource;
-  costPerHour: number;
 }
 
 export interface NetworkOpportunity {
@@ -55,34 +45,7 @@ export interface NetworkOpportunity {
   facility: PiPinKind;
   inputs: NetworkInput[];
   unitsPerHour: number;
-  marginPerUnit: number;
   marginPerHour: number;
-  buyCostPerHour: number;
-  revenuePerHour: number;
-}
-
-export type NetworkBlocker =
-  'no-host-budget' | 'needs-price' | 'unprofitable' | 'inputs-spoken-for' | 'needs-buying';
-
-export interface NetworkConversion {
-  planetId: number;
-  removeFacility: PiPinKind;
-  removeCount: number;
-  removeName: string;
-  removeMarginPerHour: number;
-  add: NetworkOpportunity;
-  netPerHour: number;
-}
-
-export interface NetworkPlan {
-  opportunities: NetworkOpportunity[];
-  conversions: NetworkConversion[];
-  unallocated: { typeId: number; name: string; unitsPerHour: number }[];
-  blocked: { typeId: number; name: string; reason: NetworkBlocker }[];
-}
-
-function nameOf(typeId: number, pi: PiData): string {
-  return pi.schematics[String(typeId)]?.name ?? rawById(pi).get(typeId)?.name ?? String(typeId);
 }
 
 function priceOf(typeId: number, prices: Readonly<Record<number, number>>): number | null {
@@ -95,10 +58,8 @@ interface Candidate {
   name: string;
   tier: PiTier;
   facility: PiPinKind;
-  demandPerFactory: { typeId: number; name: string; unitsPerHour: number; bought: boolean }[];
-  fullyBought: boolean;
+  demandPerFactory: { typeId: number; name: string; unitsPerHour: number }[];
   outputPerFactory: number;
-  marginPerUnit: number;
   marginPerFactory: number;
 }
 
@@ -116,117 +77,81 @@ function ratesOf(opts: NetworkOptions): { best: number; rateFor: (planetId: numb
   };
 }
 
-function costerFor(opts: NetworkOptions, pi: PiData) {
-  const cache = new Map<string, { marginPerUnit: number; marginPerFactory: number } | null>();
-  return (typeId: number, outputPerFactory: number, taxRate: number) => {
-    const key = `${typeId}:${taxRate}`;
-    const hit = cache.get(key);
-    if (hit !== undefined) return hit;
-    const chain = singleFactoryChain(typeId, pi);
-    let value: { marginPerUnit: number; marginPerFactory: number } | null = null;
-    if (chain !== null) {
-      const ownSourcedIds = new Set(
-        chain.nodes
-          .filter((node) => node.tier === 1)
-          .filter((node) =>
-            opts.colonies.some((c) => (c.exportablePerHour.get(node.typeId) ?? 0) > 0)
-          )
-          .map((node) => node.typeId)
-      );
-      const cost = chainCost(chain, {
-        prices: opts.prices,
-        ...(opts.revenuePrices ? { revenuePrices: opts.revenuePrices } : {}),
-        sourcingFloor: 'P1',
-        layout: 'single-planet',
-        taxRate,
-        salesTaxPct: opts.salesTaxPct,
-        ownSourcedIds,
-      });
-      if (cost.status === 'costed' && cost.margin > 0) {
-        value = {
-          marginPerUnit: cost.margin,
-          marginPerFactory: cost.margin * outputPerFactory,
-        };
-      }
-    }
-    cache.set(key, value);
-    return value;
-  };
-}
-
-function candidates(
+function marginPerHour(
+  candidate: Omit<Candidate, 'marginPerFactory'>,
+  factories: number,
+  onHost: ReadonlyMap<number, number>,
+  taxRate: number,
   opts: NetworkOptions,
   pi: PiData
-): { ok: Candidate[]; blocked: NetworkPlan['blocked'] } {
+): number {
+  const books = {
+    prices: opts.prices,
+    ...(opts.revenuePrices ? { revenuePrices: opts.revenuePrices } : {}),
+    taxRate,
+    salesTaxPct: opts.salesTaxPct,
+  };
+  const forgone = new Map<number, number>();
+  const hauledIn = new Map<number, number>();
+  for (const { typeId, unitsPerHour } of candidate.demandPerFactory) {
+    const units = unitsPerHour * factories;
+    const local = Math.min(units, onHost.get(typeId) ?? 0);
+    forgone.set(typeId, local);
+    hauledIn.set(typeId, units - local);
+  }
+  const sale = (units: ReadonlyMap<number, number>) =>
+    colonyEarnings({ saleableOutputPerHour: units, ...books }, pi).iskPerHour ?? 0;
+  return (
+    sale(new Map([[candidate.typeId, candidate.outputPerFactory * factories]])) -
+    sale(forgone) -
+    inputCosts({ drawPerHour: hauledIn, ownPerHour: hauledIn, ...books }, pi).iskPerHour
+  );
+}
+
+function candidates(opts: NetworkOptions, pi: PiData): Candidate[] {
   const ok: Candidate[] = [];
-  const blocked: NetworkPlan['blocked'] = [];
   const { best } = ratesOf(opts);
-  const cost0 = costerFor(opts, pi);
 
   for (const [key, schematic] of Object.entries(pi.schematics)) {
     const typeId = Number(key);
     const tier = piTier(typeId, pi);
     if (tier !== 2 && tier !== 3) continue;
 
-    const bought = schematic.inputs.map(
-      (input) => !opts.colonies.some((c) => (c.exportablePerHour.get(input.typeID) ?? 0) > 0)
+    const supplied = schematic.inputs.every((input) =>
+      opts.colonies.some((c) => (c.exportablePerHour.get(input.typeID) ?? 0) > 0)
     );
-    if (bought.some(Boolean) && !opts.allowMarketSourcing) {
-      if (!bought.every(Boolean)) {
-        blocked.push({ typeId, name: schematic.name, reason: 'needs-buying' });
-      }
-      continue;
-    }
-    const selfSufficient =
-      !bought.some(Boolean) &&
-      opts.colonies.some((colony) =>
-        schematic.inputs.every((input) => (colony.exportablePerHour.get(input.typeID) ?? 0) > 0)
-      );
+    if (!supplied) continue;
+    const selfSufficient = opts.colonies.some((colony) =>
+      schematic.inputs.every((input) => (colony.exportablePerHour.get(input.typeID) ?? 0) > 0)
+    );
     if (selfSufficient) continue;
 
-    const name = schematic.name;
     const unpriced =
       [typeId, ...schematic.inputs.map((input) => input.typeID)].some(
         (id) => priceOf(id, opts.prices) === null
       ) || priceOf(typeId, opts.revenuePrices ?? opts.prices) === null;
-    if (unpriced) {
-      blocked.push({ typeId, name, reason: 'needs-price' });
-      continue;
-    }
+    if (unpriced) continue;
 
-    const chain = singleFactoryChain(typeId, pi);
-    if (chain === null) continue;
-    const perHour = chain.targetPerHour;
-    const cost = cost0(typeId, perHour, best);
-    if (cost === null) {
-      blocked.push({ typeId, name, reason: 'unprofitable' });
-      continue;
-    }
-    ok.push({
+    const perCycle = SECONDS_PER_HOUR / schematic.cycleTime;
+    const candidate = {
       typeId,
-      name,
+      name: schematic.name,
       tier,
       facility: schematic.facility,
-      demandPerFactory: schematic.inputs.map((input, i) => ({
+      demandPerFactory: schematic.inputs.map((input) => ({
         typeId: input.typeID,
         name: input.name,
-        unitsPerHour: (input.quantity * SECONDS_PER_HOUR) / schematic.cycleTime,
-        bought: bought[i],
+        unitsPerHour: input.quantity * perCycle,
       })),
-      fullyBought: bought.every(Boolean),
-      outputPerFactory: perHour,
-      marginPerUnit: cost.marginPerUnit,
-      marginPerFactory: cost.marginPerFactory,
+      outputPerFactory: schematic.quantity * perCycle,
+    };
+    ok.push({
+      ...candidate,
+      marginPerFactory: marginPerHour(candidate, 1, new Map(), best, opts, pi),
     });
   }
 
-  ok.sort(
-    (a, b) =>
-      b.marginPerFactory - a.marginPerFactory ||
-      Number(a.fullyBought) - Number(b.fullyBought) ||
-      a.typeId - b.typeId
-  );
-  return { ok, blocked };
+  return ok.sort((a, b) => b.marginPerFactory - a.marginPerFactory || a.typeId - b.typeId);
 }
 
 function hostCapacity(
@@ -249,10 +174,8 @@ function factoryCost(colony: NetworkColony, candidate: Candidate, opts: NetworkO
   };
 }
 
-export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkPlan {
-  const { ok, blocked } = candidates(opts, pi);
+export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkOpportunity[] {
   const { rateFor } = ratesOf(opts);
-  const cost0 = costerFor(opts, pi);
 
   const supplyByColony = new Map<number, Map<number, number>>();
   for (const colony of opts.colonies) {
@@ -296,16 +219,12 @@ export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkPlan {
   );
 
   const opportunities: NetworkOpportunity[] = [];
-  const stillBlocked = [...blocked];
-
-  const boughtPrice = (typeId: number) => priceOf(typeId, opts.prices) ?? 0;
-  const routedPrice = (typeId: number) => priceOf(typeId, opts.revenuePrices ?? opts.prices) ?? 0;
 
   const place = (
     candidate: Candidate,
     colony: NetworkColony,
     factories: number,
-    margin: { marginPerUnit: number; marginPerFactory: number }
+    margin: number
   ): NetworkOpportunity => {
     const cost = factoryCost(colony, candidate, opts);
     const left = remaining.get(colony.planetId) ?? colony.spare;
@@ -317,17 +236,6 @@ export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkPlan {
     const inputs: NetworkInput[] = [];
     for (const input of candidate.demandPerFactory) {
       const unitsPerHour = input.unitsPerHour * factories;
-      if (input.bought) {
-        inputs.push({
-          typeId: input.typeId,
-          name: input.name,
-          unitsPerHour,
-          fromPlanetId: null,
-          source: 'bought',
-          costPerHour: boughtPrice(input.typeId) * unitsPerHour,
-        });
-        continue;
-      }
       for (const part of drawFrom(input.typeId, unitsPerHour, colony.planetId)) {
         inputs.push({
           typeId: input.typeId,
@@ -335,7 +243,6 @@ export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkPlan {
           unitsPerHour: part.unitsPerHour,
           fromPlanetId: part.fromPlanetId,
           source: part.fromPlanetId === colony.planetId ? 'local' : 'routed',
-          costPerHour: routedPrice(input.typeId) * part.unitsPerHour,
         });
       }
     }
@@ -349,149 +256,49 @@ export function planNetwork(opts: NetworkOptions, pi: PiData): NetworkPlan {
       facility: candidate.facility,
       inputs,
       unitsPerHour: candidate.outputPerFactory * factories,
-      marginPerUnit: margin.marginPerUnit,
-      marginPerHour: margin.marginPerFactory * factories,
-      buyCostPerHour: inputs
-        .filter((input) => input.source === 'bought')
-        .reduce((sum, input) => sum + input.costPerHour, 0),
-      revenuePerHour:
-        (priceOf(candidate.typeId, opts.revenuePrices ?? opts.prices) ?? 0) *
-        candidate.outputPerFactory *
-        factories,
+      marginPerHour: margin,
     };
   };
 
-  for (const candidate of ok) {
-    const grown = candidate.demandPerFactory.filter((input) => !input.bought);
-    const bySupply = grown.length
-      ? Math.min(...grown.map((input) => pooled(input.typeId) / input.unitsPerHour))
-      : Number.POSITIVE_INFINITY;
-    if (Math.floor(bySupply + EPSILON) < 1) {
-      stillBlocked.push({
-        typeId: candidate.typeId,
-        name: candidate.name,
-        reason: 'inputs-spoken-for',
-      });
-      continue;
-    }
+  for (const candidate of candidates(opts, pi)) {
+    const bySupply = Math.min(
+      ...candidate.demandPerFactory.map((input) => pooled(input.typeId) / input.unitsPerHour)
+    );
+    if (Math.floor(bySupply + EPSILON) < 1) continue;
 
     let host: {
       colony: NetworkColony;
       factories: number;
       value: number;
       localInputs: number;
-      margin: { marginPerUnit: number; marginPerFactory: number };
     } | null = null;
-    let anyCapacity = false;
     for (const colony of opts.colonies) {
       const left = remaining.get(colony.planetId) ?? colony.spare;
       const capacity = hostCapacity(left, colony, candidate, opts);
       if (capacity <= 0) continue;
-      anyCapacity = true;
-      const margin = cost0(candidate.typeId, candidate.outputPerFactory, rateFor(colony.planetId));
-      if (margin === null) continue;
       const factories = Math.min(capacity, Math.floor(bySupply + EPSILON));
       if (factories < 1) continue;
-      const value = factories * margin.marginPerFactory;
+      const value = marginPerHour(
+        candidate,
+        factories,
+        supplyByColony.get(colony.planetId)!,
+        rateFor(colony.planetId),
+        opts,
+        pi
+      );
+      if (value <= 0) continue;
       const localInputs = candidate.demandPerFactory.filter(
         (input) => (colony.exportablePerHour.get(input.typeId) ?? 0) > 0
       ).length;
-      if (!host || value > host.value || (value === host.value && localInputs > host.localInputs)) {
-        host = { colony, factories, value, localInputs, margin };
+      const lead = host ? value - host.value : Number.POSITIVE_INFINITY;
+      const tied = Math.abs(lead) <= TIED_ISK;
+      if (tied ? localInputs > (host?.localInputs ?? 0) : lead > 0) {
+        host = { colony, factories, value, localInputs };
       }
     }
-    if (!host) {
-      stillBlocked.push({
-        typeId: candidate.typeId,
-        name: candidate.name,
-        reason: anyCapacity ? 'unprofitable' : 'no-host-budget',
-      });
-      continue;
-    }
-
-    opportunities.push(place(candidate, host.colony, host.factories, host.margin));
+    if (!host) continue;
+    opportunities.push(place(candidate, host.colony, host.factories, host.value));
   }
 
-  const conversions: NetworkConversion[] = [];
-  for (const colony of opts.colonies) {
-    const own = supplyByColony.get(colony.planetId);
-    if (!own) continue;
-    for (const group of colony.convertible ?? []) {
-      if (group.count <= 0 || group.outputPerHour <= 0) continue;
-      const unwanted = own.get(group.outputTypeId) ?? 0;
-      const spare = Math.min(group.count, Math.floor(unwanted / group.outputPerHour + EPSILON));
-      if (spare < 1) continue;
-
-      const spec = opts.infrastructure.pins[group.facility];
-      if (!spec) continue;
-
-      let best: {
-        remove: number;
-        candidate: Candidate;
-        factories: number;
-        net: number;
-        margin: { marginPerUnit: number; marginPerFactory: number };
-      } | null = null;
-      const rate = rateFor(colony.planetId);
-      const left = remaining.get(colony.planetId) ?? colony.spare;
-      for (let remove = 1; remove <= spare; remove += 1) {
-        const budget = {
-          cpu: left.cpu + spec.cpu * remove,
-          powergrid: left.powergrid + spec.powergrid * remove,
-        };
-        for (const candidate of ok) {
-          const byBudget = hostCapacity(budget, colony, candidate, opts);
-          if (byBudget < 1) continue;
-          const grown = candidate.demandPerFactory.filter((input) => !input.bought);
-          const bySupply = grown.length
-            ? Math.min(
-                ...grown.map((input) => {
-                  const pool =
-                    pooled(input.typeId) -
-                    (input.typeId === group.outputTypeId ? group.outputPerHour * remove : 0);
-                  return pool / input.unitsPerHour;
-                })
-              )
-            : Number.POSITIVE_INFINITY;
-          const factories = Math.min(byBudget, Math.floor(bySupply + EPSILON));
-          if (factories < 1) continue;
-          const margin = cost0(candidate.typeId, candidate.outputPerFactory, rate);
-          if (margin === null) continue;
-          const net = factories * margin.marginPerFactory - remove * group.marginPerHour;
-          if (!best || net > best.net) best = { remove, candidate, factories, net, margin };
-        }
-      }
-      if (!best || best.net <= 0) continue;
-
-      const freed = {
-        cpu: left.cpu + spec.cpu * best.remove,
-        powergrid: left.powergrid + spec.powergrid * best.remove,
-      };
-      remaining.set(colony.planetId, freed);
-      own.set(group.outputTypeId, unwanted - group.outputPerHour * best.remove);
-
-      conversions.push({
-        planetId: colony.planetId,
-        removeFacility: group.facility,
-        removeCount: best.remove,
-        removeName: nameOf(group.outputTypeId, pi),
-        removeMarginPerHour: group.marginPerHour * best.remove,
-        add: place(best.candidate, colony, best.factories, best.margin),
-        netPerHour: best.net,
-      });
-    }
-  }
-  conversions.sort((a, b) => b.netPerHour - a.netPerHour);
-
-  const leftover = new Map<number, number>();
-  for (const own of supplyByColony.values()) {
-    for (const [typeId, units] of own) {
-      if (units > EPSILON) leftover.set(typeId, (leftover.get(typeId) ?? 0) + units);
-    }
-  }
-  const unallocated = [...leftover.entries()]
-    .map(([typeId, unitsPerHour]) => ({ typeId, name: nameOf(typeId, pi), unitsPerHour }))
-    .sort((a, b) => b.unitsPerHour - a.unitsPerHour);
-
-  return { opportunities, conversions, unallocated, blocked: stillBlocked };
+  return opportunities;
 }

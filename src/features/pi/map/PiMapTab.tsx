@@ -1,16 +1,24 @@
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Navigate, useLocation } from 'react-router-dom';
 import { EmptyState, Spinner } from '@/components/ui';
-import { EsiDidntAnswer } from '../EsiDidntAnswer';
-import { PricesUnavailable } from '../PricesUnavailable';
-import { PlanMap } from './PlanMap';
 import { useRetryFocus } from '@/lib/useRetryFocus';
+import { EsiDidntAnswer } from '../EsiDidntAnswer';
+import { parsePiPlanet, piColoniesPlanetHref } from '../piPlanLink';
+import { PricesUnavailable } from '../PricesUnavailable';
+import { MapPage } from './MapPage';
 import { useMapAdvice } from './useMapAdvice';
 
 export function PiMapTab({ characterId }: { characterId: number }) {
+  const { search } = useLocation();
+  if (parsePiPlanet(search) !== null) {
+    return <Navigate to={piColoniesPlanetHref(search)} replace />;
+  }
+  return <MapContent characterId={characterId} />;
+}
+
+function MapContent({ characterId }: { characterId: number }) {
   const { t } = useTranslation();
-  const planetLabel = useCallback((id: number) => t('pi.planetLabel', { id }), [t]);
-  const state = useMapAdvice(characterId, planetLabel);
+  const state = useMapAdvice(characterId);
   const esi = state.status === 'ready' ? state.esiFailed : null;
   const [resultRef, armRetryFocus] = useRetryFocus(
     state.status !== 'ready' ? 'busy' : esi ? (esi.retrying ? 'busy' : 'failed') : 'ok',
@@ -39,17 +47,8 @@ export function PiMapTab({ characterId }: { characterId: number }) {
           }}
         />
       )}
-      <div ref={resultRef} tabIndex={-1} className="outline-none">
-        <PlanMap
-          graph={state.graph}
-          advice={state.advice}
-          adviceWithWhatIf={state.adviceWithWhatIf}
-          colonies={state.colonies}
-          finder={state.finder}
-          pricesFailed={state.pricesFailed}
-          chainOf={state.chainOf}
-          pi={state.pi}
-        />
+      <div ref={resultRef} tabIndex={-1} className="space-y-3 outline-none">
+        <MapPage state={state} />
       </div>
     </div>
   );

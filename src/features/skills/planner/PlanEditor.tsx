@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { InlineError } from '@/components/ui/InlineError';
 import { Panel, Toast } from '@/components/ui';
 import { useTranslation } from 'react-i18next';
@@ -63,6 +64,7 @@ export function PlanEditor({
 }: PlanEditorProps) {
   const { t } = useTranslation();
   const isDesktop = useIsXlUp();
+  const visitor = characterId === VISITOR_OWNER_ID;
   const { focusName, pastedPlanText } = usePlanLocationFlags(isDesktop);
   const viewPrefs = usePlanViewPrefs();
   const assumptions = usePlanAssumptions({
@@ -275,7 +277,9 @@ export function PlanEditor({
             onUpdate={onUpdate}
           />
 
-          {implantsAssumed && <ImplantsAssumedNote hint={t('plans.assumesNoImplantsHint')} />}
+          {implantsAssumed && !visitor && (
+            <ImplantsAssumedNote hint={t('plans.assumesNoImplantsHint')} />
+          )}
 
           {milestones.orphanedMilestones.length > 0 && (
             <OrphanedMilestoneNotices
@@ -286,7 +290,9 @@ export function PlanEditor({
             />
           )}
 
-          {!isDesktop && <Panel padded={false}>{skillsToBuy(true)}</Panel>}
+          {!isDesktop && !(visitor && plan.entries.length === 0) && (
+            <Panel padded={false}>{skillsToBuy(true)}</Panel>
+          )}
 
           {!isDesktop && toolsPane}
 
@@ -317,6 +323,7 @@ export function PlanEditor({
                   bandsAt={bandsAt}
                   nameFor={nameFor}
                   attributesFor={attributesFor}
+                  trainedSkills={trainedSkills}
                   columns={viewPrefs.columnVisibility}
                   boostedSteps={boostedSteps}
                   alphaCappedSteps={alphaCappedSteps}
@@ -348,6 +355,7 @@ export function PlanEditor({
           container={headerActionsContainer}
           imports={imports}
           exporter={exporter}
+          canImportQueue={!visitor}
         />
       )}
 

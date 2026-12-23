@@ -74,7 +74,7 @@ export interface FittingWorkspace extends FittingEvaluation {
   openCode: (record: { name: string; code: string }) => void;
 }
 
-export function useFittingWorkspace(): FittingWorkspace {
+export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWorkspace {
   const [shareCode] = useUrlParam('f', nullableTextParam());
   const navigate = useNavigate();
   const location = useLocation();
@@ -143,8 +143,10 @@ export function useFittingWorkspace(): FittingWorkspace {
   const [tooLargeToShare, setTooLargeToShare] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const tooLargeRef = useRef(false);
+  const onTooLargeRef = useRef(onTooLargeToShare);
   useLayoutEffect(() => {
     tooLargeRef.current = tooLargeToShare;
+    onTooLargeRef.current = onTooLargeToShare;
   });
 
   const ownWriteRef = useRef<{ code: string | null; fitting: Fitting | null } | null>(null);
@@ -198,6 +200,7 @@ export function useFittingWorkspace(): FittingWorkspace {
         if (cancelled || draft === null || latestFittingRef.current !== null) return;
         latestFittingRef.current = draft;
         setTooLargeToShare(true);
+        onTooLargeRef.current?.();
         setFitting(draft);
       });
       return () => {
@@ -282,6 +285,7 @@ export function useFittingWorkspace(): FittingWorkspace {
         latestFittingRef.current = loaded;
         setShareError(null);
         setFitting(loaded);
+        onTooLargeRef.current?.();
       }
     },
     [shareCode, setShareCode, leaveShareCode]
@@ -346,6 +350,7 @@ export function useFittingWorkspace(): FittingWorkspace {
         if (seq !== editSeqRef.current) return;
         setTooLargeToShare(!encoded.ok);
         if (!encoded.ok) {
+          if (!tooLargeRef.current) onTooLargeRef.current?.();
           void writeFittingDraft(next);
           leaveShareCode(next);
           return;

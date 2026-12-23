@@ -27,7 +27,10 @@ point.
 - **Widget Kind** — an entry in the catalogue (Wallet, Orders, Planetary…).
   Declares its title, category, which views it has, its default size, which
   settings apply (range), its ESI permission, its empty message.
-- **View** — Number / Chart / Table. A Widget shows one. Number is a figure and
+- **View** — Smart / Number / Chart / Table. A Widget shows one. Smart (Training,
+  Planetary, Industry, Market stock, Structures) lists the real things with their
+  picture, what happens next first: the lead one at Small, rows or tiles at Medium
+  and Large, groups or cards at Full. "+N more" shows the rest. Number is a figure and
   at most one secondary line, never a chart. Table is also the text equivalent
   of a Chart. At Large and Full the Chart view may show a table beside the chart,
   one that adds what the chart doesn't print (§8).
@@ -115,9 +118,12 @@ column and the "Everything else" phone fold are gone.
 
 ### Widget ⋯ menu
 
-View (Number/Chart/Table, only the ones the kind has) · Character (Header / All)
+View (Smart/Number/Chart/Table, only the ones the kind has) · Character (Header / All)
 · Range (7d/30d/90d, only for kinds with a range) · Name (rename) · Duplicate ·
 Move to top · Move to bottom · Remove from Overview.
+Each setting is one line that names its current choice ("View: Smart") and opens
+a submenu with the choices; on a phone they open in place under the line. New
+settings use `ChoiceSub` (`WidgetMenu.tsx`), never a flat radio group.
 Esc / outside click closes.
 
 ## 5. Customize
@@ -213,7 +219,7 @@ Small shows 2 columns, Medium 4, Large 6 and Full all, the first picked leading
 
 **Standing rule for a new or changed Widget Kind (Shawn, 2026-12-07):**
 - **Every size, every view, designed and shown.** The PR carries a design and a
-  screenshot for each view the kind offers (Number, Chart, Table) at **each size
+  screenshot for each view the kind offers (Smart, Number, Chart, Table) at **each size
   (S, M, L, Full)**, plus phone. A chart gets a per-size chart (`KindView.charts`)
   where a bigger size can say more, not the S chart stretched.
 - **Tables are pickable and sortable.** Every column declares a `priority` (so
@@ -375,7 +381,7 @@ Reset and the Gallery all follow it. A saved layout keeps the view it stored
 
 | Kind | Default view | Default size | Views offered |
 |---|---|---|---|
-| training | Number | S | Number, Chart (ring S, queue bar M, queue lane L/Full; All characters: ring S, queue bars M, lane per Character L/Full), Table |
+| training | Smart | S | Smart, Number, Chart (ring S, queue bar M, queue lane L/Full; All characters: ring S, queue bars M, lane per Character L/Full), Table |
 | sp | Number | S | Number, Table |
 | location | Number | S | Number, Table |
 | clones | Table | M | Number, Table |
@@ -384,16 +390,16 @@ Reset and the Gallery all follow it. A saved layout keeps the view it stored
 | orders | Table | L | Number, Chart (undercut donut S, bullet per order M/L, share per station Full), Table |
 | priceWatch | Table | M | Number, Chart (most urgent bullet S, bullet per watch M/L/Full), Table |
 | marketTrend | Chart | M | Number, Chart (mover's price S, small multiples 4 M / up to 8 L / up to 12 Full), Table |
-| stock | Table | M | Number, Chart (most-short Stock Target bullet S, a bullet per Stock Target as a share of it M/L/Full, with a Table of the Shortfall split beside at L/Full; boards cached without items keep the per-market stack), Table |
+| stock | Smart | M | Smart, Number, Chart (most-short Stock Target bullet S, a bullet per Stock Target as a share of it M/L/Full, with a Table of the Shortfall split beside at L/Full; boards cached without items keep the per-market stack, and Smart draws their Number), Table |
 | omega | Chart | M | Number, Chart, Table |
 | lp | Chart | M | Number, Chart, Table |
 | belowMarket | Number | S | Number, Table |
 | miningTax | Number | S | Number, Chart (largest debt S, a bullet per Payee owed M/L/Full: days unpaid against the 30-day tick, ISK owed and entries printed on each row, no table beside), Table |
-| industry | Table | M | Number, Chart (All characters: ring S, slot bars M, lane per Character L/Full), Table |
+| industry | Smart | M | Smart, Number, Chart (All characters: ring S, slot bars M, lane per Character L/Full), Table |
 | profit | Chart | M | Number, Chart, Table |
 | miningYield | Chart | M | Number, Chart (ISK per day area S, ore share bars M, one-tone treemap of ISK by ore L/Full), Table (Top miner column with 2+ miners) |
-| planetary | Table | M | Number, Chart (extractor ring S, time-left bars M, lane per colony L, a panel per colony with extractor time left and storage fill Full; boards without storage keep the lanes), Table (Storage column once storage is read) |
-| structures | Table | M | Number, Chart (lowest-fuel bullet S, fuel bullets M/L, 7-day timer timeline Full), Table |
+| planetary | Smart | M | Smart, Number, Chart (extractor ring S, time-left bars M, lane per colony L, a panel per colony with extractor time left and storage fill Full; boards without storage keep the lanes), Table (Storage column once storage is read) |
+| structures | Smart | M | Smart, Number, Chart (lowest-fuel bullet S, fuel bullets M/L, 7-day timer timeline Full), Table |
 | moonChunks | Table | M | Number, Chart (ring S: share of the mining window gone while a belt is minable, else share of the next extraction done; chunk times and belt expiries by day M; lane per refinery L/Full, its last belt and its next extraction on one lane: extracting bar to arrival, then a Minable success-tone bar to the belt's expiry, with Ready, auto-fracture, belt expiry in EVE time and extraction run in the table below), Table (each drill's next chunk arrival, or its belt expiry while minable) |
 | kills | Number | M | Number, Chart (ISK-efficiency ring S, kills up and losses down M, weekday × EVE-hour punchcard L/Full), Table |
 | ratting | Number | M | Number (ISK per hour, sessions, hours, best system), Chart (ISK per hour per session: latest 6 S, 10 M, 16 with a date axis L, per-day bars Full), Table (one row per system, seven pickable and sortable columns by priority, default order ISK per hour; the row opens the system) |

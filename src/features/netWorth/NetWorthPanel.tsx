@@ -21,7 +21,14 @@ import { inlineLinkClassName, touchCheckboxLabelClassName } from '@/components/u
 import { CharacterScopeReadout } from '@/features/character/CharacterScopeReadout';
 import { walletBalancesCsvColumns } from '@/features/character/walletBalancesCsv';
 import { iskToneClass } from '@/features/character/format';
-import { guessStackRow, lastDays, lineRows, stackRows } from '@/engine/netWorth/chartRows';
+import {
+  guessStackRow,
+  largestIds,
+  lastDays,
+  lineRows,
+  recentRows,
+  stackRows,
+} from '@/engine/netWorth/chartRows';
 import {
   buildCharacterSeries,
   layerValues,
@@ -37,7 +44,7 @@ import { cx } from '@/lib/cx';
 import { formatIsk } from '@/lib/isk';
 import { formatDateOnly } from '@/lib/timestamp';
 import { CharacterSwatch } from './CharacterSwatch';
-import { LAYER_LABEL_KEYS, LAYER_SWATCH } from './layerMeta';
+import { CHARACTER_COLORS, LAYER_LABEL_KEYS, LAYER_SWATCH } from './layerMeta';
 import { useNetWorthHiddenCharacters, useNetWorthHiddenLayers } from './netWorthSettings';
 import { useWalletRange } from './walletRange';
 import { buildTableRows, type NetWorthTableRow } from './tableRows';
@@ -180,14 +187,26 @@ export function NetWorthPanel({
   const coveredIds = useMemo(() => ids.filter((id) => data.covered.has(id)), [ids, data.covered]);
   const unhidden = coveredIds.filter((id) => !hiddenCharacters.includes(id));
   const included = mode === 'multi' && unhidden.length > 0 ? unhidden : coveredIds;
-  const totals = useMemo(() => {
-    const latestWithLive = new Map(
-      tableRows.flatMap((row) =>
-        row.layers && !row.needsReauth ? [[row.characterId, row.layers] as const] : []
-      )
+  const latestWithLive = useMemo(
+    () =>
+      new Map(
+        tableRows.flatMap((row) =>
+          row.layers && !row.needsReauth ? [[row.characterId, row.layers] as const] : []
+        )
+      ),
+    [tableRows]
+  );
+  const totals = useMemo(
+    () => totalsFor(latestWithLive, { included, hidden: [], shown }),
+    [latestWithLive, included, shown]
+  );
+  const drawn = useMemo(() => {
+    const worth = new Map(
+      [...latestWithLive].map(([id, layers]) => [id, netWorthOf(layers, shown)] as const)
     );
-    return totalsFor(latestWithLive, { included, hidden: [], shown });
-  }, [tableRows, included, shown]);
+    return largestIds(included, worth, CHARACTER_COLORS.length);
+  }, [latestWithLive, included, shown]);
+  const countsAll = included.every((id) => latestWithLive.has(id));
 
   const csvColumns = useMemo(() => walletBalancesCsvColumns(t, shown), [t, shown]);
   const tableExport = useTableExport({
@@ -204,16 +223,16 @@ export function NetWorthPanel({
     [singleSeries, shown, range]
   );
   const multiSeries = useMemo(
-    () => new Map(included.map((id) => [id, seriesById.get(id) ?? NO_SERIES] as const)),
-    [included, seriesById]
+    () => new Map(drawn.map((id) => [id, seriesById.get(id) ?? NO_SERIES] as const)),
+    [drawn, seriesById]
   );
   const multiRows = useMemo(
-    () => lastDays(lineRows(multiSeries, shown), Number(range)),
+    () => recentRows(lineRows(multiSeries, shown), Number(range)),
     [multiSeries, shown, range]
   );
   const lines = useMemo(
-    () => characters.filter((c) => included.includes(c.characterId)),
-    [characters, included]
+    () => characters.filter((c) => drawn.includes(c.characterId)),
+    [characters, drawn]
   );
 
   const hasPoints = mode === 'single' ? singleRows.length > 0 : multiRows.length > 0;
@@ -392,6 +411,12 @@ export function NetWorthPanel({
       )}
       {notices}
       <div className="mt-3">{data.ready ? chart : <Spinner label={t('common.loading')} />}</div>
+      {hasPoints && drawn.length < included.length && (
+        <p className="mt-2 text-xs text-text-dim">
+          {t('wallet.netWorth.largestDrawn', { drawn: drawn.length, total: included.length })}
+          {countsAll && ` ${t('wallet.netWorth.countsAll', { total: included.length })}`}
+        </p>
+      )}
       {showsFirstDays && firstSnapshot && (
         <p className="mt-2 text-xs text-text-dim">
           {t('wallet.netWorth.firstDays', {

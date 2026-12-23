@@ -7,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  LiveNote,
   Spinner,
 } from '@/components/ui';
 import type { Fitting } from '@/engine/fittings/types';
@@ -16,6 +15,7 @@ import { formatIsk } from '@/lib/isk';
 import { useHubFor } from '@/features/market/hub';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import type { EditorShare } from './useEditorShare';
+import type { NotifyFitting } from './useFittingNotice';
 import { useFittingExport, type FittingExport } from './useFittingExport';
 
 interface Props {
@@ -23,15 +23,7 @@ interface Props {
   price: Appraisal | null;
   cloneImplants?: readonly number[];
   share?: EditorShare;
-}
-
-export function FittingExportNotice({ notice }: { notice: string | null }) {
-  if (notice === null) return null;
-  return (
-    <LiveNote as="span" className="text-xs text-text-dim">
-      {notice}
-    </LiveNote>
-  );
+  notify: NotifyFitting;
 }
 
 export function FittingExportItems({
@@ -97,20 +89,17 @@ export function FittingExportItems({
   );
 }
 
-export function FittingExportMenu({ fitting, price, cloneImplants, share }: Props) {
+export function FittingExportMenu({ fitting, price, cloneImplants, share, notify }: Props) {
   const { t } = useTranslation();
-  const actions = useFittingExport(fitting, cloneImplants);
+  const actions = useFittingExport(fitting, notify, cloneImplants);
   return (
-    <div className="flex items-center gap-2">
-      <FittingExportNotice notice={actions.notice ?? share?.notice ?? null} />
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button>{t('fittings.export.button')}</Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-56">
-          <FittingExportItems actions={actions} price={price} share={share?.items} />
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button>{t('fittings.export.button')}</Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-56">
+        <FittingExportItems actions={actions} price={price} share={share?.items} />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

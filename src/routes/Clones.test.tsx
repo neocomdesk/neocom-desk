@@ -189,9 +189,11 @@ describe('Clones', () => {
     expect(screen.getByText('High-grade Ascendancy Alpha')).toBeInTheDocument();
     expect(screen.getByText('No implants')).toBeInTheDocument();
     expect(screen.getByText(/Until/)).toBeInTheDocument();
-    const rail = (await screen.findAllByRole('navigation'))[0];
-    const links = await within(rail).findAllByRole('link', { name: 'Clones' });
-    expect(links.some((link) => link.getAttribute('aria-current') === 'page')).toBe(true);
+    const tabs = screen.getByRole('navigation', { name: 'Overview' });
+    expect(within(tabs).getByRole('link', { name: 'Clones' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
   });
 
   it('links each implant name to its Show info, unlike the plain-text empty state', async () => {

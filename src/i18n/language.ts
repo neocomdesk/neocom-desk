@@ -1,6 +1,8 @@
 import i18n from 'i18next';
 import { readLocal, removeLocal, writeLocal } from '@/lib/safeLocalStorage';
-import { DEFAULT_LANGUAGE, resolveLanguage, type LanguageCode } from './languages';
+import { currentRouterPathname } from '@/app/routerPath';
+import { readSignedInShellHint } from '@/app/signedInShellHint';
+import { DEFAULT_LANGUAGE, homeLanguage, resolveLanguage, type LanguageCode } from './languages';
 
 let latestRequest = 0;
 
@@ -41,13 +43,19 @@ async function apply(code: LanguageCode): Promise<void> {
   document.documentElement.lang = target;
 }
 
+export function saveLanguage(code: LanguageCode): void {
+  writeLocal(LANGUAGE_STORAGE_KEY, code);
+}
+
 export function initLanguage(): Promise<void> {
+  const home = homeLanguage(currentRouterPathname());
+  if (home !== null && !readSignedInShellHint()) saveLanguage(home);
   return apply(detectLanguage());
 }
 
 export async function chooseLanguage(code: LanguageCode | 'auto'): Promise<void> {
   if (code === 'auto') removeLocal(LANGUAGE_STORAGE_KEY);
-  else writeLocal(LANGUAGE_STORAGE_KEY, code);
+  else saveLanguage(code);
   const request = ++latestRequest;
   const target = code === 'auto' ? detectLanguage() : code;
   const loaded = (await loadBundle(target)) ? target : DEFAULT_LANGUAGE;

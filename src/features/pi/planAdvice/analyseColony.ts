@@ -1,4 +1,4 @@
-import type { PlanetPin } from '@/esi/endpoints';
+import type { PlanetPin, PlanetRoute } from '@/esi/endpoints';
 import type { PiData } from '@/sde/types';
 import { extractorState, EFFICIENT_WINDOW_FRACTION } from '@/engine/pi/colonyStatus';
 import { hasYieldBaseline, pastEfficientWindow } from '@/engine/pi/extraction';
@@ -8,39 +8,53 @@ import {
   quickWin,
   spendRoomOnce,
   type QuickWin,
-  type RebuildPreference,
   type SellBooks,
 } from '@/engine/pi/planAdvice';
+import { inputCosts } from '@/engine/pi/colonyEarnings';
 import { restartCadenceYield } from '@/engine/pi/restartCadence';
 import { extractorProgramsFromPins } from '@/engine/pi/colonyPins';
+import { forecastColony, forecastHoursToFull } from '@/engine/pi/forecast';
+import { parseInstant } from '@/engine/esiInstant';
 import { colonyPlan } from '../colonyPlan';
 import { allExtractionStopped, type BuiltColonyAdvice } from '../systemPlanetModel';
 import { builtColonyEarnings, saleableOutputPerHour } from '../colonyEarningsModel';
+import { feedableColony, importDrawOf, withWorkingFactories } from '../feedableColony';
 import { colonyHoursToFull } from '../colonyThroughput';
-import { plannerPolicy, type PlannerColonyRow } from '../goalPlannerModel';
+import { plannerPolicy } from '../goalPlannerModel';
+import { adviceBase, oncePerInput, type BuiltRow } from './base';
+import { factoryRoom } from './factoryRoom';
+import { suppliedTo } from '../ownSupply';
 import { currentProductTypeIds } from '../stopTierModel';
 import { rebuildFacts, safeVolume } from './rebuild';
-import type { ColonyWork } from './types';
+import type { ColonyWork, PlanAdviceInput } from './types';
 
 function sellsOf(colony: BuiltColonyAdvice, pi: PiData): number[] {
   const made = currentProductTypeIds(colony, pi);
   return made.length > 0 ? [...new Set(made)] : colony.extractedPerHour.map((e) => e.typeId);
 }
 
-export function analyseColony(args: {
-  row: PlannerColonyRow & { advice: BuiltColonyAdvice };
+interface ColonyWinsInput {
+  row: BuiltRow;
   pins: readonly PlanetPin[];
+  routes: readonly PlanetRoute[];
   books: SellBooks;
   pi: PiData;
   nowMs: number;
   restartHours: number;
   haulHours: number;
-  preference: RebuildPreference;
-  ccSkill: number | null;
-  picked: readonly number[] | undefined;
   factoryWins: readonly QuickWin[];
-}): ColonyWork {
-  const { row, pins, books, pi, nowMs, restartHours, haulHours, preference } = args;
+  ownInputs: ReadonlyMap<number, number>;
+}
+
+export interface ColonyWins {
+  quickWins: QuickWin[];
+  nominal: number | null;
+  stall: number;
+  unknownReason: 'no-measured-extraction' | 'unpriced' | null;
+}
+
+function colonyWins(args: ColonyWinsInput): ColonyWins {
+  const { row, pins, books, pi, nowMs, restartHours, haulHours } = args;
   const colony = row.advice;
   const planetId = row.planetId;
   const earnOpts = {
@@ -52,7 +66,18 @@ export function analyseColony(args: {
 
   const allStopped = allExtractionStopped(colony);
 
-  const earningsOf = (a: BuiltColonyAdvice) => builtColonyEarnings(a, pi, earnOpts);
+  const earningsOf = (built: BuiltColonyAdvice) => {
+    const running = feedableColony(built, pi);
+    const sold = builtColonyEarnings(running, pi, earnOpts);
+    const hauledIn = inputCosts(
+      { drawPerHour: importDrawOf(running, pi), ownPerHour: args.ownInputs, ...earnOpts },
+      pi
+    );
+    return {
+      iskPerHour: sold.iskPerHour === null ? null : sold.iskPerHour - hauledIn.iskPerHour,
+      unpriced: [...sold.unpriced, ...hauledIn.unpriced],
+    };
+  };
   const baseEarnings = earningsOf(colony);
   const nominalPerHour: number | null = allStopped ? 0 : baseEarnings.iskPerHour;
   const unknownReason =
@@ -145,13 +170,28 @@ export function analyseColony(args: {
     }
   }
 
-  const hoursToFull = colonyHoursToFull(colony, pins, pi, haulHours);
+  const forecast = forecastColony({
+    pins,
+    routes: args.routes,
+    pi,
+    snapshotMs: parseInstant(colony.lastUpdate),
+    nowMs,
+  });
+  const hoursToFull = forecast
+    ? forecastHoursToFull(forecast, nowMs)
+    : colonyHoursToFull(colony, pins, pi, haulHours);
   const stall =
     hoursToFull !== null && hoursToFull < haulHours ? 1 - Math.max(0, hoursToFull) / haulHours : 0;
   if (hoursToFull !== null && stall > 0) {
     const gain = nominal === null ? null : nominal * stall * HOURS_PER_DAY;
     if (real(gain)) {
-      wins.push(quickWin(planetId, { kind: 'storage', hoursToFull, haulHours }, gain));
+      wins.push(
+        quickWin(
+          planetId,
+          { kind: 'storage', hoursToFull, haulHours, forecast: forecast !== null },
+          gain
+        )
+      );
     }
   }
 
@@ -285,11 +325,46 @@ export function analyseColony(args: {
       )
       .map((win) => ({ ...win, planetId }))
   );
-  const counted = spendRoomOnce(wins);
+  return { quickWins: spendRoomOnce(wins), nominal, stall, unknownReason };
+}
+
+export const planWins = oncePerInput((input): Map<number, ColonyWins> => {
+  const { snapshot } = input;
+  const { built, books, restartHours, haulHours, restartedSupply } = adviceBase(input);
+  const { wins } = factoryRoom(input);
+  return new Map(
+    built.map((row) => {
+      const detail = snapshot.details.get(row.planetId);
+      return [
+        row.planetId,
+        colonyWins({
+          row,
+          pins: detail?.pins ?? [],
+          routes: detail?.routes ?? [],
+          books,
+          pi: snapshot.pi,
+          nowMs: snapshot.nowMs,
+          restartHours,
+          haulHours,
+          factoryWins: wins.get(row.planetId) ?? [],
+          ownInputs: suppliedTo(row.planetId, restartedSupply),
+        }),
+      ];
+    })
+  );
+});
+
+export function analyseColony(input: PlanAdviceInput, row: BuiltRow): ColonyWork {
+  const { snapshot, preference } = input;
+  const { pi } = snapshot;
+  const { books, haulHours } = adviceBase(input);
+  const { advice: colony, planetId } = row;
+  const makes = withWorkingFactories(colony, snapshot.details.get(planetId)?.pins ?? [], pi);
+  const { quickWins, nominal, stall, unknownReason } = planWins(input).get(planetId)!;
 
   const todayPerDay = nominal === null ? null : nominal * (1 - stall) * HOURS_PER_DAY;
 
-  const outputUnits = saleableOutputPerHour(colony, pi);
+  const outputUnits = saleableOutputPerHour(feedableColony(colony, pi), pi);
   let todayM3PerDay: number | null = null;
   if (nominal !== null) {
     let sum = 0;
@@ -305,11 +380,12 @@ export function analyseColony(args: {
   const rebuild = rebuildFacts({
     row,
     colony,
+    currentProductTypeIds: currentProductTypeIds(makes, pi),
     pi,
     books,
     haulHours,
-    ccSkill: args.ccSkill,
-    picked: args.picked,
+    ccSkill: input.skills.commandCenterUpgrades,
+    picked: input.prefs.richness?.get(planetId),
     todayM3PerDay,
   });
 
@@ -319,11 +395,11 @@ export function analyseColony(args: {
       planetType: row.planetType,
       todayPerDay,
       ...(unknownReason ? { unknownReason } : {}),
-      quickWins: counted,
+      quickWins,
       rebuild,
       preference,
     }),
-    sells: sellsOf(colony, pi),
+    sells: sellsOf(makes, pi),
     m3PerDay: todayM3PerDay,
     todayM3PerDay,
   };

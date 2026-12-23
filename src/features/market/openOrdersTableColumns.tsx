@@ -2,10 +2,10 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IskAmount, TypeIcon, type DataTableColumn } from '@/components/ui';
 import { COL_ISK } from '@/components/ui/dataTableWidths';
+import { HintText } from '@/components/ui/HintText';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { DEFAULT_PROBLEM_THRESHOLDS } from '@/engine/market/orderProblems';
 import { formatMarketIsk } from '@/lib/isk';
-import { CharacterBadge } from '@/features/assets/assetBrowserRows';
 import { TurnInGlyph } from '@/features/campaigns/TurnInDetail';
 import { type OpenOrderRow } from './openOrdersModel';
 import { OPEN_ORDER_COLUMN_IDS, type OpenOrderColumnId } from './openOrdersColumns';
@@ -64,22 +64,37 @@ export function useOpenOrderTableColumns({
             <TypeIcon typeId={row.typeId} size={32} className="size-6 shrink-0" />
             <span className="block min-w-0">
               <span className={entityLinkClassName('font-medium')}>{row.typeName}</span>
-              {(row.isBuyOrder || showCharacter) && (
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-text-dim max-sm:hidden">
-                  {row.isBuyOrder && (
-                    <span className="whitespace-nowrap">{t('market.orders.fixList.buyOrder')}</span>
-                  )}
-                  {showCharacter && (
-                    <span className="-ml-1.5">
-                      <CharacterBadge characterName={row.characterName} />
-                    </span>
-                  )}
+              {row.isBuyOrder && (
+                <span className="mt-0.5 block text-xs whitespace-nowrap text-text-dim max-sm:hidden">
+                  {t('market.orders.fixList.buyOrder')}
                 </span>
               )}
             </span>
           </span>
         ),
       },
+      ...(showCharacter
+        ? [
+            {
+              id: 'character',
+              header: t('wallet.character'),
+              width: '18ch',
+              className: 'whitespace-nowrap',
+              phoneHidden: true,
+              sortValue: (row) => row.characterName || undefined,
+              render: (row) =>
+                row.characterName ? (
+                  <span className="block max-w-[14ch] truncate xl:max-w-none">
+                    <HintText content={row.characterName} desktopOnly onlyWhenTruncated>
+                      {row.characterName}
+                    </HintText>
+                  </span>
+                ) : (
+                  dash
+                ),
+            } satisfies DataTableColumn<OpenOrderRow>,
+          ]
+        : []),
       {
         id: 'location',
         header: t('market.orders.fixList.colLocation'),

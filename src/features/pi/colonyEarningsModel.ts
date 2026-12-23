@@ -42,32 +42,3 @@ export function builtColonyEarnings(
   const saleable = saleableOutputPerHour(colony, pi);
   return colonyEarnings({ saleableOutputPerHour: saleable, ...priceOpts }, pi);
 }
-
-export interface TotalColonyEarnings {
-  iskPerHour: number | null;
-  unpriced: number[];
-  coloniesWithoutFigure: number;
-}
-
-export function totalColonyEarnings(perColony: readonly ColonyEarnings[]): TotalColonyEarnings {
-  let total = 0;
-  let havePriced = false;
-  let coloniesWithoutFigure = 0;
-  const unpriced = new Set<number>();
-
-  for (const entry of perColony) {
-    if (entry.iskPerHour === null) {
-      coloniesWithoutFigure += 1;
-    } else {
-      total += entry.iskPerHour;
-      havePriced = true;
-    }
-    for (const typeId of entry.unpriced) unpriced.add(typeId);
-  }
-
-  return {
-    iskPerHour: havePriced ? total : null,
-    unpriced: [...unpriced],
-    coloniesWithoutFigure,
-  };
-}

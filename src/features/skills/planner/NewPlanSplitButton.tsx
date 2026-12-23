@@ -1,3 +1,4 @@
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { Suspense, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -19,6 +20,7 @@ import type { CertifiedPlan } from '@/sde/types';
 import { newPlan } from './newPlan';
 import { certifiedPlanRecord, type TrainedLevels } from './certifiedPlan';
 import { CertifiedPlanDialog } from './CertifiedPlanDialog';
+import { ImportPlanDialog } from './ImportPlanDialog';
 import type { RemapAvailability } from './remapAvailability';
 import { lazyNamed } from '@/app/lazyNamed';
 
@@ -50,8 +52,11 @@ export function NewPlanSplitButton({
   const [communityOpen, setCommunityOpen] = useState(
     () => new URLSearchParams(location.search).get('browse') === 'community'
   );
+  const [importOpen, setImportOpen] = useState(false);
   const copyingFromCommunity = useRef(false);
+  const creatingCertified = useRef(false);
   const queueEmptyId = useId();
+  const visitor = activeCharacterId === VISITOR_OWNER_ID;
 
   function syncAfterEdit() {
     if (isSyncConfigured()) scheduleSync(activeCharacterId, { collections: ['plans'] });
@@ -76,6 +81,8 @@ export function NewPlanSplitButton({
     skillNameFor: (skillTypeID: number) => string,
     trained: TrainedLevels | null
   ) {
+    if (creatingCertified.current) return;
+    creatingCertified.current = true;
     const plan = certifiedPlanRecord(
       activeCharacterId,
       certified,
@@ -83,9 +90,24 @@ export function NewPlanSplitButton({
       remapInfo?.available ?? 0,
       trained
     );
-    await db.skillPlans.add(plan);
+    try {
+      await db.skillPlans.add(plan);
+    } finally {
+      creatingCertified.current = false;
+    }
     syncAfterEdit();
     setCertifiedOpen(false);
+    navigate(`/skills/plans/${plan.id}`);
+  }
+
+  async function handleCreateFromImport(entries: PlanEntry[]) {
+    const plan = {
+      ...newPlan(activeCharacterId, t('plans.newPlanName'), remapInfo?.available ?? 0),
+      entries,
+    };
+    await db.skillPlans.add(plan);
+    syncAfterEdit();
+    setImportOpen(false);
     navigate(`/skills/plans/${plan.id}`);
   }
 
@@ -124,10 +146,16 @@ export function NewPlanSplitButton({
             <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCertifiedOpen(true))}>
               {t('plans.fromCertifiedItem')}
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCommunityOpen(true))}>
-              {t('plans.fromCommunityItem')}
-            </DropdownMenuItem>
-            {onOptimizeQueue && (
+            {visitor ? (
+              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setImportOpen(true))}>
+                {t('plans.importFromTextOrFileItem')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onSelect={() => newPlanMenu.run(() => setCommunityOpen(true))}>
+                {t('plans.fromCommunityItem')}
+              </DropdownMenuItem>
+            )}
+            {!visitor && onOptimizeQueue && (
               <DropdownMenuItem
                 aria-label={t('plans.fromQueueOptimizedItem')}
                 aria-disabled={queueEmpty || undefined}
@@ -158,7 +186,14 @@ export function NewPlanSplitButton({
           onClose={() => setCertifiedOpen(false)}
         />
       )}
-      {communityOpen && (
+      {visitor && importOpen && (
+        <ImportPlanDialog
+          characterId={activeCharacterId}
+          onImport={handleCreateFromImport}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
+      {!visitor && communityOpen && (
         <Suspense fallback={null}>
           <CommunityPlansDialog
             characterId={activeCharacterId}

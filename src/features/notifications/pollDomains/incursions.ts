@@ -1,3 +1,4 @@
+import { STALE_AFTER } from '@/esi/cache';
 import { loadCurrentSystemId } from '@/features/route/currentSystem';
 import { loadJumpBasis } from '@/features/route/jumpBasis';
 import { localJumpDistances } from '@/features/route/localRoute';
@@ -35,7 +36,7 @@ export const incursionDomain = defineDomain<
   entriesKey: 'entries',
   isEntry: isIncursionAlertEntry,
   load: async (characterId) => {
-    const originSystemId = await loadCurrentSystemId(characterId);
+    const originSystemId = await loadCurrentSystemId(characterId, STALE_AFTER.default);
     if (originSystemId === null) return null;
     const feed = await loadIncursions();
     if (feed === null) return null;

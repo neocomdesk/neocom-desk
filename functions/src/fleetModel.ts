@@ -78,8 +78,14 @@ export interface FleetPilotShip {
   at: number;
 }
 
+export interface FleetReadiness {
+  ready: boolean;
+  assetsAt: number;
+}
+
 export interface FleetSignUp extends FleetPilotShip {
   answer: 'coming' | 'maybe';
+  readiness?: FleetReadiness | null;
 }
 
 export type FleetWaiter = FleetPilotShip;

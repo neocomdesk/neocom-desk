@@ -9,6 +9,11 @@ export function shortStructureName(name: string): string {
   return cut > 0 && cut + 3 < name.length ? name.slice(cut + 3) : name;
 }
 
+export function structureSystem(name: string): string | undefined {
+  const cut = name.indexOf(' - ');
+  return cut > 0 ? name.slice(0, cut) : undefined;
+}
+
 export function structureWhen(item: CorpBoardItem, t: Translate): string {
   if (item.timing === 'passed') return t('overview.board.structureDry');
   if (item.timing === 'untimed') return t('overview.board.structureOffline');

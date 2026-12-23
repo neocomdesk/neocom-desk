@@ -1,26 +1,37 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ESI_FANOUT_CONCURRENCY, mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { NO_NAMES } from '@/lib/emptyCollections';
 import { useExpiringWindowMs } from '../expiringWindow';
-import { cadenceHours, useCadence } from '../cadencePref';
+import { cadenceHours, useCadence, type PiCadenceDays } from '../cadencePref';
+import { factoryOffers, togglePlanned, usePlannedFactories } from '../plannedFactory';
+import { usePlanTicks } from '../planTicksPref';
 import { loadPlanetName } from '../names';
 import { useShowAltColonies } from '../showAltColoniesPref';
 import { setIdleExpected, useIdleExpected } from './idleExpectedPref';
 import { useHydratedStore } from '@/lib/useHydratedStore';
+import { toggleInSet } from '@/lib/sets';
 import { piTypeNames } from './coloniesNames';
 import { useColoniesAdvice } from './useColoniesAdvice';
+import { charactersWithRunningExtractor } from './extractorAlertModel';
 import { askOneAltAdvice, groupAltColonies, type AltCharacterAdvice } from './altAdvice';
 import { loadSystemNameAndSecurity } from '@/features/character/systemSecurity';
 import { EMPTY_ROSTER, NO_DETAILS, mergeNames, type Snapshot } from './coloniesSnapshot';
 import {
   colonyCheckRow,
   HOUR_MS,
+  rowAdvice,
   sortRows,
-  todayCheck,
   type ColonyCheckRow,
+  type ColonyEntry,
 } from './coloniesModel';
+import {
+  buildColoniesView,
+  pruneColonyTicks,
+  type AdviceState,
+  type ColonyStep,
+} from './coloniesView';
 
 export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const { t } = useTranslation();
@@ -31,13 +42,21 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   const idleExpected = useIdleExpected((state) => state.value);
   useHydratedStore(useShowAltColonies);
   useHydratedStore(useIdleExpected);
+  const tickedIds = usePlanTicks((state) => state.value);
+  const setTickedIds = usePlanTicks((state) => state.setValue);
+  const ticksHydrated = useHydratedStore(usePlanTicks);
+  const plannedIds = usePlannedFactories((state) => state.value);
+  const setPlannedIds = usePlannedFactories((state) => state.setValue);
+  useHydratedStore(usePlannedFactories);
+  const [chosenSupplyDays, setSupplyDays] = useState<PiCadenceDays | null>(null);
+  const supplyDays = chosenSupplyDays ?? cadence.haulDays;
+  const [supplyExcluded, setSupplyExcluded] = useState<ReadonlySet<string>>(() => new Set());
 
   const planetsResult = data?.planetsResult ?? null;
   const details = data?.details ?? NO_DETAILS;
   const cachedPlanetNames = data?.planetNames ?? NO_NAMES;
   const cachedPinTypeNames = data?.pinTypeNames ?? NO_NAMES;
   const cachedProductNames = data?.productNames ?? NO_NAMES;
-  const schematicNames = data?.schematicNames ?? NO_NAMES;
   const roster = data?.roster ?? EMPTY_ROSTER;
   const pi = data?.pi ?? null;
   const activeCharacterName =
@@ -108,7 +127,8 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   }, [showAltColonies, roster.colonies, pinTypeNames, productNames, planetNames]);
 
   const planAdvice = useColoniesAdvice(data ? characterId : null, data?.loadedAt ?? 0);
-  const advice = planAdvice.advice;
+  const { pricesFailed } = planAdvice;
+  const advice = pricesFailed ? null : planAdvice.advice;
   const nowMs = planAdvice.snapshot?.nowMs ?? data?.loadedAt ?? 0;
 
   const planets = useMemo(() => planetsResult?.data ?? [], [planetsResult]);
@@ -120,12 +140,16 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
             characterId,
             planet,
             detail: details.get(planet.planet_id)?.cached?.data ?? null,
+            detailFetchedAt: details.get(planet.planet_id)?.cached?.fetchedAt,
             pi,
             radiusKm: planAdvice.snapshot?.planetRadiusKm.get(planet.planet_id) ?? null,
             nowMs,
             windowMs: expiringWindowMs,
             haulHours,
-            advice: advice?.colonies.find((c) => c.planetId === planet.planet_id) ?? null,
+            advice: rowAdvice(
+              planAdvice.advice?.colonies.find((c) => c.planetId === planet.planet_id),
+              pricesFailed
+            ),
             expectedIdle: idleExpected[`${characterId}:${planet.planet_id}`] ?? null,
           })
         )
@@ -138,7 +162,8 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
       nowMs,
       expiringWindowMs,
       haulHours,
-      advice,
+      planAdvice.advice,
+      pricesFailed,
       characterId,
       idleExpected,
     ]
@@ -204,6 +229,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
           row: ColonyCheckRow;
           planet: (typeof roster.colonies)[number]['planet'];
           detail: (typeof roster.colonies)[number]['detail'];
+          detailFetchedAt: Date | undefined;
         }[];
       }
     >();
@@ -212,17 +238,26 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
         characterId: colony.characterId,
         planet: colony.planet,
         detail: colony.detail,
+        detailFetchedAt: colony.detailFetchedAt,
         pi,
         radiusKm: planAdvice.snapshot?.planetRadiusKm.get(colony.planet.planet_id) ?? null,
         nowMs,
         windowMs: expiringWindowMs,
         haulHours,
-        advice: altAdvice?.get(colony.characterId)?.byPlanetId.get(colony.planet.planet_id) ?? null,
+        advice: rowAdvice(
+          altAdvice?.get(colony.characterId)?.byPlanetId.get(colony.planet.planet_id),
+          pricesFailed
+        ),
         dataAgeHours: Math.max(0, (nowMs - colony.oldestFetchedAt.getTime()) / HOUR_MS),
         expectedIdle: idleExpected[`${colony.characterId}:${colony.planet.planet_id}`] ?? null,
       });
       const group = byCharacter.get(colony.characterId);
-      const entry = { row, planet: colony.planet, detail: colony.detail };
+      const entry = {
+        row,
+        planet: colony.planet,
+        detail: colony.detail,
+        detailFetchedAt: colony.detailFetchedAt,
+      };
       if (group) group.colonies.push(entry);
       else
         byCharacter.set(colony.characterId, {
@@ -238,7 +273,6 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
         characterId: altId,
         characterName: group.characterName,
         fetchedAt: group.fetchedAt,
-        makesPerDay: altAdvice?.get(altId)?.makesPerDay ?? null,
         colonies: sorted.map((row) => ({ ...byKey.get(row.key)!, row })),
       };
     });
@@ -247,6 +281,7 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     pi,
     planAdvice.snapshot,
     altAdvice,
+    pricesFailed,
     nowMs,
     expiringWindowMs,
     haulHours,
@@ -259,19 +294,111 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
   }, [ownRows, altGroups]);
 
   const includeAlts = showAltColonies && altGroups.length > 0;
-  const todayRows = useMemo(
-    () => [
-      ...ownRows,
-      ...(includeAlts ? altGroups.flatMap((g) => g.colonies.map((c) => c.row)) : []),
-    ],
-    [ownRows, altGroups, includeAlts]
+  const built = planAdvice.advice !== null || planAdvice.adviceFailed || planAdvice.failed;
+  const adviceState: AdviceState = pricesFailed
+    ? built
+      ? 'prices-failed'
+      : 'pending'
+    : advice
+      ? 'ready'
+      : planAdvice.adviceFailed || planAdvice.failed
+        ? 'failed'
+        : 'pending';
+  const offers = useMemo(
+    () => (planAdvice.input && planAdvice.advice ? factoryOffers(planAdvice.input) : []),
+    [planAdvice.input, planAdvice.advice]
   );
-  const check = useMemo(() => todayCheck(todayRows, nowMs), [todayRows, nowMs]);
+  const entries = useMemo((): ColonyEntry[] => {
+    const planetById = new Map(planets.map((planet) => [planet.planet_id, planet]));
+    return [
+      ...ownRows.map((row) => {
+        const cached = details.get(row.planetId)?.cached;
+        return {
+          row,
+          planet: planetById.get(row.planetId)!,
+          detail: cached?.data ?? null,
+          fetchedAtMs: cached?.fetchedAt.getTime() ?? null,
+          adviceReady: planAdvice.advice !== null,
+        };
+      }),
+      ...(includeAlts ? altGroups : []).flatMap((group) =>
+        group.colonies.map(({ row, planet, detail, detailFetchedAt }) => ({
+          row,
+          planet,
+          detail,
+          fetchedAtMs: detailFetchedAt?.getTime() ?? null,
+          adviceReady: altAdvice?.has(group.characterId) ?? false,
+        }))
+      ),
+    ];
+  }, [planets, ownRows, details, planAdvice.advice, includeAlts, altGroups, altAdvice]);
+  const view = useMemo(
+    () =>
+      buildColoniesView({
+        characterId,
+        colonies: entries,
+        pi,
+        nowMs,
+        windowMs: expiringWindowMs,
+        adviceState,
+        offers,
+        plannedIds,
+        tickedIds,
+        supplyDays,
+        supplyExcluded,
+      }),
+    [
+      characterId,
+      entries,
+      pi,
+      nowMs,
+      expiringWindowMs,
+      adviceState,
+      offers,
+      plannedIds,
+      tickedIds,
+      supplyDays,
+      supplyExcluded,
+    ]
+  );
+  useEffect(() => {
+    if (!ticksHydrated || adviceState !== 'ready') return;
+    const settled = new Set(
+      entries
+        .filter((entry) => entry.adviceReady && entry.detail !== null)
+        .map((entry) => entry.row.key)
+    );
+    const kept = pruneColonyTicks(tickedIds, view, settled);
+    if (kept.length !== tickedIds.length) void setTickedIds(kept);
+  }, [ticksHydrated, adviceState, entries, tickedIds, view, setTickedIds]);
+  const toggleStep = useCallback(
+    (step: ColonyStep) =>
+      void (step.boundTo === 'planned'
+        ? setPlannedIds(togglePlanned(plannedIds, step.id))
+        : setTickedIds([...toggleInSet(new Set(tickedIds), step.id)])),
+    [plannedIds, setPlannedIds, tickedIds, setTickedIds]
+  );
+  const toggleSupplyColony = useCallback(
+    (key: string) => setSupplyExcluded((current) => toggleInSet(current, key)),
+    []
+  );
+
+  const runningExtractorCharacterIds = charactersWithRunningExtractor(
+    [
+      ...ownRows.map((row) => ({
+        characterId,
+        detail: details.get(row.planetId)?.cached?.data ?? null,
+      })),
+      ...altGroups.flatMap((group) =>
+        group.colonies.map(({ detail }) => ({ characterId: group.characterId, detail }))
+      ),
+    ],
+    nowMs
+  );
 
   return {
     planetsResult,
     details,
-    schematicNames,
     roster,
     pi,
     activeCharacterName,
@@ -285,8 +412,11 @@ export function useColoniesModel(characterId: number, data: Snapshot | null) {
     ownRows,
     altGroups,
     includeAlts,
-    todayRows,
-    check,
+    view,
+    toggleStep,
+    setSupplyDays,
+    toggleSupplyColony,
+    runningExtractorCharacterIds,
   };
 }
 

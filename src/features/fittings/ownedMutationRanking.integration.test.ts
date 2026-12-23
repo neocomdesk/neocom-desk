@@ -52,8 +52,7 @@ beforeAll(async () => {
     cargo: [],
   } as unknown as Fitting;
   const pilot = pilotOf(skills);
-  const stats = (f: Fitting) =>
-    computeFittingStats(f, pilot, undefined, undefined, { overheated: false });
+  const stats = (f: Fitting) => computeFittingStats(f, pilot, undefined, { overheated: false });
   variants = {
     fitting,
     compare: async (variant: Fitting) => ({

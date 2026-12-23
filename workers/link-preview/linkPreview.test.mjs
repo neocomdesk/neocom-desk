@@ -1,12 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { handleRequest } from './linkPreview.mjs';
 import { PAGE_PATTERNS, pageCard } from './pages.mjs';
+import { SEARCH_PAGES, SITE, cardImagePath, sitemapXml } from './searchPages.mjs';
+import { isVisitorPath } from '@/app/visitorMode';
+import { tabbedPageFor } from '@/app/pageTabs';
+import { tabFromPathname } from '@/lib/pageTabs';
+import { LANGUAGES, homePath } from '@/i18n/languages';
 import { documentTitleFor } from '@/app/documentTitle';
 import { encodeFittingShare } from '@/engine/fittings/fittingShare';
 import { encodeAppraisalList } from '@/engine/market/appraisalListCode';
 
 const HTML = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+const HOMES = LANGUAGES.map(({ code }) => ({ code, path: homePath(code) }));
 const OP = '665032ab-73c6-45f3-9abf-03c49fd18b59';
 const NOW = Date.parse('2026-12-21T12:00:00Z');
 const BOT = 'Mozilla/5.0 (compatible; Discordbot/2.0)';
@@ -123,6 +129,70 @@ describe('page cards', () => {
     const res = await get(`/fleets/${OP}`);
     expect(meta(await res.text(), 'og:title')).toBe('Fleet Op · Neocom Desk');
   });
+});
+
+describe('search pages', () => {
+  const paths = Object.keys(SEARCH_PAGES);
+  const canonical = (html) => /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+
+  it.each(paths)('%s opens without a login on a real tab, and has its card image', (path) => {
+    const tabbed = tabbedPageFor(path);
+    expect(isVisitorPath(path)).toBe(true);
+    if (tabbed) expect(tabFromPathname(tabbed, path)).not.toBeNull();
+    expect(pageCard(path)).not.toBeNull();
+    expect(existsSync(new URL(`../../public${cardImagePath(path)}`, import.meta.url))).toBe(true);
+  });
+
+  it('gives each page its own title and description', () => {
+    const pages = Object.values(SEARCH_PAGES);
+    for (const key of ['title', 'description'])
+      expect(new Set(pages.map((p) => p[key])).size).toBe(pages.length);
+    expect(pages.filter((p) => p.title.length > 60 || p.description.length > 160)).toEqual([]);
+  });
+
+  it('serves a crawler the title, big image and canonical address', async () => {
+    const html = await (
+      await get('/market/appraisal?x=1', stub({}), 'Mozilla/5.0 (compatible; Googlebot/2.1)')
+    ).text();
+    expect(html).toContain(`<title>${SEARCH_PAGES['/market/appraisal'].title}`);
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image');
+    expect(meta(html, 'og:image:width')).toBe('1200');
+    expect(canonical(html)).toBe(`${SITE}/market/appraisal`);
+  });
+
+  it('leaves the canonical off a live card, so the link keeps its own preview', async () => {
+    const fetchFn = stub({
+      '/characters/affiliation': [{ corporation_id: 100 }],
+      '/characters/90000001/': { name: 'Sample Pilot' },
+      'universe/names': names({ 100: 'Sample Corp' }),
+    });
+    const html = await (await get('/travel/pilot?pilot=90000001', fetchFn)).text();
+    expect(meta(html, 'og:title')).toContain('Sample Pilot');
+    expect(canonical(html)).toBeUndefined();
+  });
+
+  it('points short addresses at the page they open', async () => {
+    expect(canonical(await (await get('/market')).text())).toBe(`${SITE}/market/browser`);
+    expect(canonical(await (await get('/login')).text())).toBe(`${SITE}/`);
+    expect(canonical(await (await get('/mail')).text())).toBeUndefined();
+  });
+
+  it('lists every search page once in the sitemap', () => {
+    const locs = [...sitemapXml(HOMES).matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+    expect(new Set(locs).size).toBe(locs.length);
+    expect(locs).toEqual(
+      expect.arrayContaining([...HOMES.map((h) => h.path), ...paths].map((p) => SITE + p))
+    );
+  });
+});
+
+it('ties every language home to all the others in the sitemap', () => {
+  const homes = sitemapXml(HOMES)
+    .split('\n')
+    .filter((line) => line.includes('hreflang'));
+  expect(homes).toHaveLength(LANGUAGES.length);
+  for (const line of homes) expect(line.match(/hreflang=/g)).toHaveLength(LANGUAGES.length + 1);
+  expect(homes[0]).toContain('hreflang="ru" href="https://neocomdesk.com/ru/"');
 });
 
 describe('data cards', () => {

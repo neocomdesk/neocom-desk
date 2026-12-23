@@ -185,6 +185,7 @@ describe('widget kind catalogue', () => {
   it('reduces the views the spec says are reduced', () => {
     const v = (id: string) => getKind(id)!.views;
     expect(v('sp')).toEqual(['number', 'table']);
+    expect(v('training')).toEqual(['smart', 'number', 'chart', 'table']);
     expect(v('priceWatch')).toEqual(['number', 'chart', 'table']);
     expect(v('miningTax')).toEqual(['number', 'chart', 'table']);
     expect(v('wallet')).toEqual(['number', 'chart', 'table']);
@@ -195,8 +196,9 @@ describe('widget kind catalogue', () => {
   it('opens each kind in a view it offers, per the defaults matrix', () => {
     for (const k of WIDGET_KINDS) expect(k.views, k.id).toContain(k.defaultView);
     const view = (id: string) => getKind(id)!.defaultView;
-    for (const id of ['training', 'sp', 'location', 'miningTax'])
-      expect(view(id), id).toBe('number');
+    for (const id of ['training', 'stock', 'industry', 'planetary', 'structures'])
+      expect(view(id), id).toBe('smart');
+    for (const id of ['sp', 'location', 'miningTax']) expect(view(id), id).toBe('number');
     for (const id of ['wallet', 'netWorth', 'lp', 'profit', 'miningYield', 'routeSafety']) {
       expect(view(id), id).toBe('chart');
     }
@@ -204,11 +206,7 @@ describe('widget kind catalogue', () => {
       'clones',
       'orders',
       'priceWatch',
-      'stock',
-      'industry',
-      'planetary',
       'mercenaryDens',
-      'structures',
       'moonChunks',
       'incursions',
       'comingUp',

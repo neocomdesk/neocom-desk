@@ -5,11 +5,19 @@ import {
   useContext,
   useEffect,
   useRef,
+  useMemo,
   useState,
   type ReactNode,
 } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '@/db';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { loadGoalPlannerSnapshot, type GoalPlannerSnapshot } from './goalPlannerSnapshot';
+import {
+  SYNCED_PI_COLONY_CUSTOMS_KEY,
+  SYNCED_PI_CUSTOMS_KEY,
+  withLiveCustoms,
+} from './customsOverride';
 import { markReRead } from './snapshotLineage';
 
 export interface PiSnapshotState {
@@ -56,15 +64,25 @@ function useLoadedPiSnapshot(characterId: number | null, reloadKey: number): PiS
     [characterId, reloadKey]
   );
   const { status, data, retry: reload } = useKeyedLoad(characterId?.toString() ?? null, loader);
-  const snapshot = data ?? null;
+  const loaded = data ?? null;
+  const customsRows = useLiveQuery(() =>
+    db.settings.bulkGet([SYNCED_PI_CUSTOMS_KEY, SYNCED_PI_COLONY_CUSTOMS_KEY])
+  );
+  const snapshot = useMemo(() => {
+    if (!loaded || !customsRows || characterId === null) return loaded;
+    const [system, colony] = customsRows;
+    const next = withLiveCustoms(loaded, characterId, system?.value, colony?.value);
+    markReRead(next, loaded);
+    return next;
+  }, [loaded, customsRows, characterId]);
   useEffect(() => {
     shown.current = snapshot && characterId !== null ? { characterId, snapshot } : null;
   }, [characterId, snapshot]);
   const [retryFrom, setRetryFrom] = useState<GoalPlannerSnapshot | null>(null);
-  const retrying = snapshot !== null && snapshot === retryFrom;
+  const retrying = loaded !== null && loaded === retryFrom;
   const retry = useCallback(() => {
-    setRetryFrom(snapshot);
+    setRetryFrom(loaded);
     reload();
-  }, [snapshot, reload]);
+  }, [loaded, reload]);
   return { snapshot, failed: status === 'failed', retrying, retry };
 }

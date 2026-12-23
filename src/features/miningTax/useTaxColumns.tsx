@@ -1,13 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Caret,
-  Checkbox,
-  DataTableDenseCell,
-  Tooltip,
-  type DataTableColumn,
-} from '@/components/ui';
+import { Caret, Checkbox, Tooltip, type DataTableColumn } from '@/components/ui';
 import { HintText } from '@/components/ui/HintText';
 import {
   focusRingClassName,
@@ -17,7 +11,6 @@ import {
 import { cx } from '@/lib/cx';
 import { formatIsk } from '@/lib/isk';
 import { STATUS_LABEL_KEY, type MiningTaxRowStatus } from '@/engine/miningTax/rowStatus';
-import { SecurityValue } from '@/features/assets/assetBrowserRows';
 import { allMembers, type DisplayRow, type GroupMember } from '@/features/miningTax/groupRows';
 import {
   dateLabel,
@@ -34,6 +27,7 @@ import type { CorpRowInfo } from '@/features/miningTax/corpBook/corpRows';
 import { displayPlaceLabel } from './assignmentLabel';
 import { OreIcon } from './OreIcon';
 import { PayeeCell } from './PayeeCell';
+import { SystemCell } from './SystemCell';
 import { MAX_ORE_ICONS, type TaxColumnWidths } from './taxColumnWidths';
 import { formatCount } from '@/lib/formatCount';
 import type { TaxColumnId } from './taxColumns';
@@ -237,14 +231,9 @@ export function useTaxColumns({
       },
       {
         id: 'system',
-        headerCellClassName: 'sm:w-24',
+        headerCellClassName: widths.system,
         header: t('miningTax.systemColumn'),
-        render: (dr) => (
-          <DataTableDenseCell>
-            <span>{systemName(dr)}</span>
-            <SecurityValue security={systemSecurityOf(dr)} />
-          </DataTableDenseCell>
-        ),
+        render: (dr) => <SystemCell name={systemName(dr)} security={systemSecurityOf(dr)} />,
         sortValue: (dr) => systemName(dr),
       },
       {

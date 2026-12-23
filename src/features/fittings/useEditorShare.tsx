@@ -7,14 +7,13 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@/components/ui';
-import { NOTICE_MS, useTimedToast } from '@/components/ui/useTimedToast';
 import { shareMenuMode } from '@/engine/communities/sharedFittings';
 import type { CommunitySummary } from '@/features/communities/communityStore';
 import { useOnline } from '@/stores/network';
+import type { NotifyFitting } from './useFittingNotice';
 
 export interface EditorShare {
   items: ReactNode;
-  notice: string | null;
 }
 
 interface Status {
@@ -25,13 +24,12 @@ interface Status {
 
 export function useEditorShare(
   characterId: number | null,
-  record: { id: string; name: string; code: string } | null
+  record: { id: string; name: string; code: string } | null,
+  notify: NotifyFitting
 ): EditorShare {
   const { t } = useTranslation();
   const online = useOnline();
   const [status, setStatus] = useState<Status | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  useTimedToast(notice, () => setNotice(null), NOTICE_MS);
   const recordId = record?.id ?? null;
 
   const load = useCallback(async () => {
@@ -49,10 +47,10 @@ export function useEditorShare(
   }, [load]);
 
   if (characterId === null || record === null || status === null || status.recordId !== record.id) {
-    return { items: null, notice };
+    return { items: null };
   }
   const mode = shareMenuMode(status.communities.length);
-  if (mode === 'none') return { items: null, notice };
+  if (mode === 'none') return { items: null };
 
   async function toggle(community: CommunitySummary) {
     if (characterId === null || record === null || status === null) return;
@@ -64,8 +62,12 @@ export function useEditorShare(
       { name: record.name, code: record.code },
       status.sharedIn.has(community.id)
     );
-    setNotice(t(`fittings.share.${outcome}`, { community: community.name }));
-    if (outcome === 'shared' || outcome === 'unshared') await load();
+    const changed = outcome === 'shared' || outcome === 'unshared';
+    notify(
+      t(`fittings.share.${outcome}`, { community: community.name }),
+      changed ? undefined : { tone: 'danger' }
+    );
+    if (changed) await load();
   }
   const label = (community: CommunitySummary) =>
     status.sharedIn.has(community.id)
@@ -96,7 +98,6 @@ export function useEditorShare(
           {offlineReason}
         </>
       ),
-      notice,
     };
   }
   return {
@@ -117,6 +118,5 @@ export function useEditorShare(
         {offlineReason}
       </>
     ),
-    notice,
   };
 }

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { db } from '@/db';
 import { isVisitorPath } from '@/app/visitorMode';
 import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
@@ -61,5 +62,25 @@ describe('Industry in Visitor mode', () => {
     await renderIndustryRoutes();
     expect(await screen.findByText(/rank builds by the blueprints/)).toBeInTheDocument();
     await waitFor(() => expect(authedCalls).toEqual([]));
+  });
+
+  it('takes a first pick to its estimate, saved once, with the sign-in card after the page', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/industry/plans');
+    const first = await renderIndustryRoutes();
+
+    const search = await screen.findByRole('searchbox', { name: 'Product to build' });
+    const signIn = screen.getByText(/Log in to see your running jobs/);
+    expect(search.compareDocumentPosition(signIn)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await user.type(search, 'Rift');
+    await user.click(await screen.findByRole('button', { name: /^Rifter/ }));
+
+    await waitFor(() => expect(window.location.pathname).toMatch(/^\/industry\/plans\/.+/));
+    expect(await db.buildPlans.where('characterId').equals(VISITOR_OWNER_ID).count()).toBe(1);
+
+    first.unmount();
+    window.history.pushState({}, '', '/industry/plans');
+    await renderIndustryRoutes();
+    expect(await screen.findByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
   });
 });

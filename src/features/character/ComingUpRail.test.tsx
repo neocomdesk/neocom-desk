@@ -1,10 +1,11 @@
 import { DAY_MS } from '@/lib/age';
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { DEFAULT_TIME_FORMAT, useTimeFormat } from '@/lib/timeFormat';
+import type { CharacterBoardItem } from '@/engine/character/board';
 import { ComingUpRail } from './ComingUpRail';
 
 const noop = () => {};
@@ -99,6 +100,75 @@ describe('ComingUpRail overdue-before-today items', () => {
     );
     expect(await screen.findByText('Old A')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /oldest/i })).toBeNull();
+  });
+});
+
+describe('ComingUpRail due industry jobs today', () => {
+  const row = (kind: 'industryJob' | 'skillTraining', id: string, minutes: number) => ({
+    id: `${kind}:${id}`,
+    sourceId: id,
+    kind,
+    subject: id,
+    detail: '',
+    deadlineMs: base.nowMs + minutes * 60_000,
+    remainingMs: minutes * 60_000,
+    response: null,
+    important: false,
+  });
+  const dueJobs = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      ...row('industryJob', `Job ${i + 1}`, i - 30),
+      characterName: `Pilot ${i + 1}`,
+      characterId: i + 1,
+    }));
+  const show = (items: CharacterBoardItem[], selectedDayMs: number | null = null) =>
+    render(
+      <MemoryRouter>
+        <ComingUpRail {...base} selectedDayMs={selectedDayMs} items={items} />
+      </MemoryRouter>
+    );
+  const fold = () => screen.queryByRole('button', { name: /industry jobs · ready to deliver/i });
+  beforeEach(() => useTimeFormat.setState({ value: 'eve', hydrated: true }));
+  afterEach(() => useTimeFormat.setState({ value: DEFAULT_TIME_FORMAT, hydrated: false }));
+
+  it('lists three due jobs one by one', () => {
+    show(dueJobs(3));
+    expect(fold()).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(3);
+  });
+
+  it('folds four due jobs into one row that expands to the same linked rows', async () => {
+    show(dueJobs(4));
+    const summary = fold();
+    expect(summary).toHaveAttribute('aria-expanded', 'false');
+    expect(summary).toHaveTextContent(/4$/);
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByRole('heading', { name: /^Today/ })).toHaveTextContent(/4$/);
+    await userEvent.click(summary!);
+    expect(summary).toHaveAttribute('aria-expanded', 'true');
+    const links = screen.getAllByRole('link');
+    expect(links).toHaveLength(4);
+    expect(links[0]).toHaveTextContent('Pilot 1');
+    expect(links[3]).toHaveTextContent('Pilot 4');
+  });
+
+  it('folds nothing on a picked day', () => {
+    show(dueJobs(4), base.nowMs);
+    expect(fold()).toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(4);
+  });
+
+  it('keeps other kinds and running jobs in view, and counts them all in the heading', () => {
+    show([
+      ...dueJobs(4),
+      row('skillTraining', 'Gunnery V', 30),
+      row('industryJob', 'Running job', 60),
+    ]);
+    expect(fold()).toHaveTextContent(/4$/);
+    expect(screen.getByRole('heading', { name: /^Today/ })).toHaveTextContent(/6$/);
+    expect(screen.queryByText('Job 1')).toBeNull();
+    expect(screen.getByText('Gunnery V')).toBeInTheDocument();
+    expect(screen.getByText('Running job')).toBeInTheDocument();
   });
 });
 

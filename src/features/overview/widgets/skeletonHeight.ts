@@ -26,6 +26,7 @@ const FOOTER = 29.5;
 const HBAR_ROW = 16;
 const HBAR_GAP = 6;
 const STACK_BAR = 36;
+const SMART_HEIGHT: Record<WidgetSize, number> = { S: 118, M: 236, L: 300, F: 300 };
 
 interface KindShape {
   sortable?: boolean;
@@ -104,6 +105,7 @@ export function estimatedBodyHeight(
   const { view, size } = widget;
   const shape = shapeOf(widget.kind);
   const headline = FIGURE + SECONDARY_LINE;
+  if (view === 'smart') return SMART_HEIGHT[size];
   if (view === 'number') return Math.round(headline);
   if (view === 'chart') return Math.round(headline + chartDrawing(shape, size, phone) + CHART_PAD);
   return Math.round(FIGURE + tableHeight(shape, size, phone, widget.rowsPerPage));

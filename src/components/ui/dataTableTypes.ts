@@ -17,7 +17,7 @@ export interface DataTableColumn<T> {
   width?: string;
   minWidth?: string;
   stickyStart?: boolean;
-  stickyStartOnPanel?: boolean;
+  stickyStartOnPanel?: boolean | 'panel-2';
   headerTooltip?: string;
   headerContent?: ReactNode;
   phoneHidden?: boolean;

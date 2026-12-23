@@ -15,6 +15,7 @@ import { createShareLink, existingShareLink } from '@/features/share/shareStore'
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { FittingExportMenu } from './FittingExportMenu';
 import { exportFitting } from './fittingExportText';
+import { useFittingNotice } from './useFittingNotice';
 
 const loadAllCharactersAssets = vi.hoisted(() => vi.fn());
 vi.mock('@/features/assets/assets', () => ({ loadAllCharactersAssets }));
@@ -71,6 +72,16 @@ function LocationState() {
   );
 }
 
+function MenuWithToast({ price }: { price: Appraisal | null }) {
+  const { notify, toast } = useFittingNotice();
+  return (
+    <>
+      <FittingExportMenu fitting={FITTING} price={price} notify={notify} />
+      {toast}
+    </>
+  );
+}
+
 function setup(price: Appraisal | null = PRICE) {
   const copied: string[] = [];
   configureClipboard(async (text) => {
@@ -79,10 +90,7 @@ function setup(price: Appraisal | null = PRICE) {
   render(
     <MemoryRouter initialEntries={['/ships/fittings']}>
       <Routes>
-        <Route
-          path="/ships/fittings"
-          element={<FittingExportMenu fitting={FITTING} price={price} />}
-        />
+        <Route path="/ships/fittings" element={<MenuWithToast price={price} />} />
         <Route path="*" element={<LocationState />} />
       </Routes>
     </MemoryRouter>

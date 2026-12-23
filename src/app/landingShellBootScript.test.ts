@@ -8,6 +8,7 @@ import {
   LANDING_SHELL_SHOWN_ATTR,
   releaseLandingShell,
 } from './landingShell';
+import { LANGUAGE_HOMES } from '@/i18n/languages';
 import { SIGNED_IN_SHELL_HINT_KEY } from './signedInShellHint';
 import { PLAY_STORE_FLAG_KEY, PLAY_STORE_PACKAGE } from '@/lib/playStoreApp';
 
@@ -89,13 +90,16 @@ describe('index.html landing-shell boot script', () => {
     expect(script).toContain(`'${LANDING_SHELL_SHOWN_ATTR}'`);
   });
 
-  it.each(['/', '/login'])('shows the shell on %s for a first-time visitor', (path) => {
-    at(path);
-    runBootScripts();
-    expect(shell()?.textContent).toBe('hero');
-    expect(html.hasAttribute(LANDING_SHELL_ATTR)).toBe(true);
-    expect(html.hasAttribute(LANDING_SHELL_SHOWN_ATTR)).toBe(true);
-  });
+  it.each(['/', '/login', ...LANGUAGE_HOMES.flatMap(({ route }) => [route, `${route}/`])])(
+    'shows the shell on %s for a first-time visitor',
+    (path) => {
+      at(path);
+      runBootScripts();
+      expect(shell()?.textContent).toBe('hero');
+      expect(html.hasAttribute(LANDING_SHELL_ATTR)).toBe(true);
+      expect(html.hasAttribute(LANDING_SHELL_SHOWN_ATTR)).toBe(true);
+    }
+  );
 
   it("preloads the hero's own ship at high priority", () => {
     runBootScripts();

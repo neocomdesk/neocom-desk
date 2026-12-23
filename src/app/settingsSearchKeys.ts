@@ -14,6 +14,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     `${NOTIFICATIONS}.reach.openTitle`,
     `${NOTIFICATIONS}.reach.timedTitle`,
     `${NOTIFICATIONS}.quietTime.label`,
+    `${NOTIFICATIONS}.dailyDigest.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.notifications.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.location.label`,
     `${NOTIFICATIONS}.alertsWhenClosed.confirm.mail.label`,
@@ -55,6 +56,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.piRestartLabel',
     'settings.piHaulLabel',
     'settings.piExpiringLabel',
+    'settings.piAssumedRateLabel',
   ],
   market: [
     'settings.tradeHubLabel',

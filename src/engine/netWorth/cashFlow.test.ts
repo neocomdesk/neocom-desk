@@ -28,6 +28,27 @@ describe('cashFlow', () => {
     expect(flow.days[flow.days.length - 1]).toMatchObject({ day: '2026-10-31', net: 600 });
   });
 
+  it('averages over the days on record once the window outruns them', () => {
+    const rows = [line('2026-10-31', 600), line('2026-09-02', 600)];
+    expect(cashFlow(rows, 365, '2026-10-31').perDay).toBeCloseTo(1200 / 60);
+    expect(cashFlow(rows, 90, '2026-10-31').perDay).toBeCloseTo(1200 / 60);
+  });
+
+  it('still counts the quiet days EVE reported, so one new sale is not a daily rate', () => {
+    const rows = [line('2026-10-30', 3000)];
+    expect(cashFlow(rows, 365, '2026-10-31').perDay).toBeCloseTo(100);
+    expect(cashFlow(rows, 30, '2026-10-31').perDay).toBeCloseTo(100);
+    expect(cashFlow(rows, 7, '2026-10-31').perDay).toBeCloseTo(3000 / 7);
+  });
+
+  it('averages from the longest history when Characters differ', () => {
+    const rows = [
+      line('2026-08-23', 700, { characterId: 1 }),
+      line('2026-10-25', 700, { characterId: 2 }),
+    ];
+    expect(cashFlow(rows, 365, '2026-10-31').perDay).toBeCloseTo(1400 / 70);
+  });
+
   it("leaves out transfers between the pilot's own Characters", () => {
     const rows = [line('2026-10-31', 500), line('2026-10-31', 9000, { internal: true })];
     expect(cashFlow(rows, 7, '2026-10-31')).toMatchObject({ earned: 500, spent: 0 });

@@ -33,7 +33,11 @@ export function SetDestinationButton({
       >
         {t('market.orderDetail.setDestination')}
       </WaypointSplitButton>
-      {routeLink ?? <ViewRouteButton locationId={locationId} placeName={placeName} />}
+      {routeLink === undefined ? (
+        <ViewRouteButton locationId={locationId} placeName={placeName} />
+      ) : (
+        routeLink
+      )}
       {blockedReason !== null && (
         <span id={reasonId} className="text-[0.6875rem] text-text-dim">
           {blockedReason}

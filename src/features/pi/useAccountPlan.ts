@@ -8,7 +8,7 @@ import { chainBasisKey } from './useChainEstimates';
 import { plannerPolicy } from './goalPlannerModel';
 import type { PlanAdvice } from './planAdviceModel';
 import { SLICE_MS } from './runSliced';
-import { coloniesKey, useChainInputs } from './useBiggerChains';
+import { coloniesKey, useChainInputs } from './useChainInputs';
 import { useHubTradesPerDay } from './useHubTradesPerDay';
 
 export interface AccountPlanState {

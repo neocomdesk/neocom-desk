@@ -81,16 +81,6 @@ export function yieldBankedBy(program: ExtractorYieldProgram, nowMs: number): nu
   return sumCycles(program, 0, completedCycles(program, nowMs));
 }
 
-export function fractionOfPeak(program: ExtractorYieldProgram, nowMs: number): number {
-  const cycleCount = programCycleCount(program);
-  if (cycleCount === 0) return 0;
-  const barWidth = barWidthOf(program);
-  const cycle = Math.min(completedCycles(program, nowMs), cycleCount - 1);
-  const peak = cycleYield(program.qtyPerCycle, barWidth, 0);
-  if (peak === 0) return 0;
-  return cycleYield(program.qtyPerCycle, barWidth, cycle) / peak;
-}
-
 export function fractionOfFirstDayRate(program: ExtractorYieldProgram, nowMs: number): number {
   const at = Math.min(nowMs, program.expiryTimeMs);
   if (!(at - program.installTimeMs >= DAY_MS)) return 1;

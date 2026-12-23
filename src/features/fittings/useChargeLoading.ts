@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   chargesPerLoad as chargesInCapacity,
@@ -11,7 +11,8 @@ import type { Fitting, FittingModule, FittingModuleResult } from '@/engine/fitti
 import type { FittingContext } from './fittingContext';
 import { catalogueTypeName, catalogueVolume, type FittingCatalogue } from './useFittingCatalogue';
 import type { FittingChange } from './useFittingWorkspace';
-import { useTimedToast, MESSAGE_MS } from '@/components/ui/useTimedToast';
+import { MESSAGE_MS } from '@/components/ui/useTimedToast';
+import type { NotifyFitting } from './useFittingNotice';
 
 interface ChargeLoadingParams {
   fitting: Fitting | null;
@@ -19,6 +20,7 @@ interface ChargeLoadingParams {
   moduleResults: FittingModuleResult[] | null;
   context: FittingContext | null;
   edit: (change: FittingChange, coalesceKey?: string) => void;
+  notify: NotifyFitting;
 }
 
 export interface LoadChargeOptions {
@@ -32,7 +34,6 @@ export interface ChargeLoading {
   cargoChargesFor: (module: FittingModule) => number[];
   load: (chargeTypeId: number, options?: LoadChargeOptions) => void;
   loadSteps: (steps: readonly ChargeLoadStep[]) => Fitting | null;
-  message: string | null;
 }
 
 export function useChargeLoading({
@@ -41,10 +42,9 @@ export function useChargeLoading({
   moduleResults,
   context,
   edit,
+  notify,
 }: ChargeLoadingParams): ChargeLoading {
   const { t } = useTranslation();
-  const [message, setMessage] = useState<string | null>(null);
-  useTimedToast(message, () => setMessage(null), MESSAGE_MS);
   const shipTypeId = fitting?.shipTypeId ?? null;
 
   const caches = useMemo(
@@ -145,13 +145,14 @@ export function useChargeLoading({
             : result.newlyLoaded === 0
               ? t('fittings.item.loadAllHeld', { name })
               : t('fittings.item.loaded', { name, count: result.newlyLoaded });
-      setMessage(
+      notify(
         result.wanted > 0 && (result.ranOut || result.newlyLoaded > 0) && heldNote
           ? `${said} ${heldNote}`
-          : said
+          : said,
+        { durationMs: MESSAGE_MS }
       );
     },
-    [edit, accepts, chargesPerLoad, catalogue, t]
+    [edit, accepts, chargesPerLoad, catalogue, notify, t]
   );
 
   const loadSteps = useCallback(
@@ -177,7 +178,7 @@ export function useChargeLoading({
   );
 
   return useMemo(
-    () => ({ accepts, targetsFor, cargoChargesFor, load, loadSteps, message }),
-    [accepts, targetsFor, cargoChargesFor, load, loadSteps, message]
+    () => ({ accepts, targetsFor, cargoChargesFor, load, loadSteps }),
+    [accepts, targetsFor, cargoChargesFor, load, loadSteps]
   );
 }

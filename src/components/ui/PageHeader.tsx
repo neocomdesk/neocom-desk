@@ -69,7 +69,7 @@ export function PageHeader({
           className={cx(
             'ml-auto flex items-center justify-end gap-1.5 md:order-1',
             singleLine ? 'shrink-0 flex-nowrap' : 'max-w-full min-w-0 flex-wrap',
-            actionsOwnRow && 'max-lg:ml-0 max-lg:w-full max-lg:justify-start',
+            actionsOwnRow && 'max-lg:ml-0 max-lg:w-full max-lg:justify-start max-lg:flex-wrap',
             subNav ? 'md:pb-1' : undefined
           )}
         >

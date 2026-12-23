@@ -45,4 +45,21 @@ describe('PercentInput', () => {
     expect(field).not.toHaveAttribute('aria-invalid', 'true');
     expect(screen.queryByText('Enter 0 to 100.')).not.toBeInTheDocument();
   });
+
+  it('clears on empty text only where the caller allows it', () => {
+    const onClear = vi.fn();
+    render(
+      <PercentInput
+        value={6}
+        commitOn="blur"
+        aria-label="Own"
+        onCommit={vi.fn()}
+        onClear={onClear}
+      />
+    );
+    const field = screen.getByRole('textbox', { name: 'Own' });
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.blur(field);
+    expect(onClear).toHaveBeenCalledOnce();
+  });
 });

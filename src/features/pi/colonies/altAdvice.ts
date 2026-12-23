@@ -42,6 +42,7 @@ function altInput(
       details,
       securityBySystem,
       customsSkill: null,
+      colonyRates: input.snapshot.colonyCustoms?.[owned[0].characterId],
     },
     books: { ...input.books, salesTaxPct: salesTaxPct(UNKNOWN_ACCOUNTING_LEVEL) },
     skills: { commandCenterUpgrades: null, interplanetaryConsolidation: null },

@@ -14,9 +14,9 @@ import {
 } from '@dnd-kit/core';
 import { Button, EmptyState, IconButton, Panel, Tooltip } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { useStableCallback } from './useStableCallback';
+import { useStableCallback } from '@/lib/useStableCallback';
 import { useUrlFilter } from '@/lib/useUrlState';
-import { usePrefersReducedMotion, useTouchContext } from '@/lib/useMediaQuery';
+import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { BuildPlanFilterBar } from './BuildPlanFilterBar';
 import {
   BUILD_PLAN_FILTER,
@@ -118,7 +118,6 @@ export function BuildPlanList({
   ownedBlueprints,
 }: BuildPlanListProps) {
   const { t } = useTranslation();
-  const touchContext = useTouchContext();
   const reduced = usePrefersReducedMotion();
   const onSelect = useStableCallback(onSelectProp);
   const onDuplicate = useStableCallback(onDuplicateProp);
@@ -274,6 +273,7 @@ export function BuildPlanList({
       onPickInvention={onCreateInvention}
       ownedBlueprints={ownedBlueprints}
       className="min-w-0 flex-1 basis-48"
+      firstPlan={plans.length === 0 && groups.length === 0}
     />
   );
 
@@ -343,13 +343,8 @@ export function BuildPlanList({
           </p>
         )}
 
-        {plans.length === 0 && groups.length === 0 ? (
-          <EmptyState
-            title={t('industry.emptyTitle')}
-            hint={t('industry.emptyHint', { context: touchContext })}
-            className="py-6"
-          />
-        ) : filtering && visiblePlans.length === 0 ? (
+        {plans.length === 0 && groups.length === 0 ? null : filtering &&
+          visiblePlans.length === 0 ? (
           <EmptyState
             title={t('industry.planFilters.noMatchTitle')}
             hint={t('industry.planFilters.noMatchHint')}
@@ -403,10 +398,10 @@ export function BuildPlanList({
                 onSort={cycleSort}
                 className="hidden w-16 shrink-0 text-right lg:block"
               />
-              <span className="hidden w-14 shrink-0 justify-end sm:flex">
+              <span className="hidden w-24 shrink-0 justify-end sm:flex">
                 {t('industry.verdictColumn')}
               </span>
-              <span className="hidden w-8 shrink-0 text-right sm:block">
+              <span className="hidden w-20 shrink-0 text-right sm:block">
                 {t('industry.runsColumn')}
               </span>
               <span className="w-9 shrink-0 md:w-7" aria-hidden="true" />
@@ -425,11 +420,13 @@ export function BuildPlanList({
                       dropActive={dropTarget?.groupId === group.id}
                       compareMode={compareMode}
                       membersSelected={
-                        comparable.length > 0 && selectedCount === comparable.length
-                          ? 'all'
-                          : selectedCount > 0
-                            ? 'some'
-                            : 'none'
+                        comparable.length === 0
+                          ? null
+                          : selectedCount === comparable.length
+                            ? 'all'
+                            : selectedCount > 0
+                              ? 'some'
+                              : 'none'
                       }
                       onToggle={() => onToggleGroup(group.id)}
                       onSelect={() => onSelectGroup(group.id)}

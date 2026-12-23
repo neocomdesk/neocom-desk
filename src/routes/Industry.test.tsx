@@ -25,7 +25,7 @@ describe('Industry: data that fails to load', () => {
     expect((await screen.findAllByText("Blueprint data couldn't load")).length).toBeGreaterThan(0);
     vi.mocked(loadBlueprints).mockImplementation(async () => BLUEPRINTS);
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('searchbox', { name: 'Add Build Plan' })).toBeInTheDocument();
+    expect(await screen.findByRole('searchbox', { name: 'Product to build' })).toBeInTheDocument();
   });
 
   it('keeps BPC Sourcing usable while the blueprint data is missing', async () => {
@@ -62,7 +62,7 @@ describe('Industry: tabs are paths (issue #1300)', () => {
     const user = userEvent.setup();
     await renderIndustryRoutes();
 
-    await screen.findByRole('searchbox', { name: 'Add Build Plan' });
+    await screen.findByRole('searchbox', { name: 'Product to build' });
     expect(window.location.pathname).toBe('/industry/plans');
 
     await user.click(screen.getByRole('tab', { name: 'Logs' }));
@@ -87,7 +87,7 @@ describe('Industry: tabs are paths (issue #1300)', () => {
     const user = userEvent.setup();
     await renderIndustryRoutes();
 
-    await screen.findByRole('searchbox', { name: 'Add Build Plan' });
+    await screen.findByRole('searchbox', { name: 'Product to build' });
     await user.click(screen.getByRole('button', { name: 'Industry settings' }));
     expect(
       within(screen.getByRole('dialog', { name: 'Industry settings' })).getByRole('spinbutton', {
@@ -104,7 +104,7 @@ describe('Industry: tabs are paths (issue #1300)', () => {
   it('hides the Logs tab until a Production Run is logged', async () => {
     await renderIndustryRoutes();
 
-    await screen.findByRole('searchbox', { name: 'Add Build Plan' });
+    await screen.findByRole('searchbox', { name: 'Product to build' });
     expect(screen.queryByRole('tab', { name: 'Logs' })).not.toBeInTheDocument();
     await seedRun();
     expect(await screen.findByRole('tab', { name: 'Logs' })).toBeInTheDocument();
@@ -124,10 +124,13 @@ describe('Industry: Build Plan CRUD', () => {
     const user = userEvent.setup();
     await renderIndustryRoutes();
 
-    const search = await screen.findByRole('searchbox', { name: 'Add Build Plan' });
+    const search = await screen.findByRole('searchbox', { name: 'Product to build' });
     await user.type(search, 'Rift');
-    await user.click(await screen.findByRole('button', { name: /Rifter/ }));
+    await user.click(await screen.findByRole('button', { name: /^Rifter/ }));
 
+    await waitFor(() => expect(window.location.pathname).toMatch(/^\/industry\/plans\/.+/));
+    window.history.back();
+    await waitFor(() => expect(window.location.pathname).toBe('/industry/plans'));
     expect(await screen.findByRole('button', { name: 'Rifter' })).toBeInTheDocument();
     const stored = await db.buildPlans.where('characterId').equals(CHAR_ID).toArray();
     expect(stored).toHaveLength(1);

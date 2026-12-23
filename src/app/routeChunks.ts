@@ -219,7 +219,42 @@ export function preloadFrom(loaders: Record<string, () => Promise<unknown>>): (i
   };
 }
 
-export function preloadSignedInShell(): void {
-  void loadLayout().catch(() => {});
-  preloadRouteChunk('/overview');
+export function routePathFor(pathname: string): AppRoutePath | null {
+  const segments = pathname.split('/').filter(Boolean);
+  let best: { path: AppRoutePath; score: number } | null = null;
+  for (const path of Object.keys(PRELOADERS) as AppRoutePath[]) {
+    const pattern = path.split('/').filter((part) => part !== '' && part !== '*');
+    if (!pattern.every((part, i) => (part.startsWith(':') ? i in segments : part === segments[i])))
+      continue;
+    const score = pattern.reduce((sum, part) => sum + (part.startsWith(':') ? 2 : 3), 0);
+    if (best === null || score > best.score) best = { path, score };
+  }
+  return best?.path ?? null;
+}
+
+export const FITTING_EDITOR_PATH = '/ships/fittings/edit';
+
+function afterNextPaint(run: () => void): void {
+  requestAnimationFrame(() => setTimeout(run));
+}
+
+function preloadPage(route: AppRoutePath, pathname: string): void {
+  preloadRouteChunk(route);
+  if (pathname.replace(/\/$/, '') !== FITTING_EDITOR_PATH) return;
+  preloadChunk(() =>
+    import('@/features/fittings/warmFittingEditor').then((m) => m.warmFittingEditor())
+  );
+}
+
+export function preloadSignedInShell(pathname: string): void {
+  const route = routePathFor(pathname) ?? '/overview';
+  if (PRELOADERS[route] === loadOverview) {
+    preloadChunk(loadLayout);
+    preloadPage(route, pathname);
+    return;
+  }
+  preloadChunk(async () => {
+    await loadLayout();
+    afterNextPaint(() => preloadPage(route, pathname));
+  });
 }

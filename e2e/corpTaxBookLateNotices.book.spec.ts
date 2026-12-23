@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, minerUrl, signInAsOfficer, test } from './support/taxBook/bookTest';
+import { expect, minerUrl, openMoonsTab, signInAsOfficer, test } from './support/taxBook/bookTest';
 import { lateNoticeBook } from './support/taxBook/bookScenarios';
 import { isk, minerPaymentCode, shortDay } from './support/taxBook/bookSeed';
 import { readCollection, readDoc } from './support/taxBook/emulator';
@@ -128,10 +128,7 @@ test("closing a guest's account leaves a final notice for the days no notice lis
   await dialog.getByRole('textbox', { name: /Reason/ }).fill('Guest fleet ended');
   await dialog.getByRole('button', { name: 'Close account' }).click();
   await expect(dialog).toBeHidden();
-  await page
-    .getByRole('list', { name: 'Moons' })
-    .getByRole('link', { name: 'Late notices' })
-    .click();
+  await openMoonsTab(page, /^Late notices/);
   await expect(
     page.getByRole('checkbox', { name: new RegExp(`^${MINER.guest.name} · `) })
   ).toBeVisible();

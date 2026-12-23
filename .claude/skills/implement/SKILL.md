@@ -28,7 +28,7 @@ Implement the work described in the spec or ticket you were given. Do not reopen
    would pay a fresh sub-agent-startup cost per cycle instead of once.
 3. Typecheck often (`npm run typecheck`); run single test files as you go (`npx vitest run <path>`). Never run the full suite (`npm run test:run`) or `npm run build` locally — CI runs those on the PR.
 4. Run `/code-review` against the merge-base with `origin/develop` — its axes run as parallel sub-agents, never inline. Act on the findings as `/code-review`'s "Acting on the findings" says.
-5. Commit to the current branch. Conventional Commit subject; body ends with `Closes #<n>`. A pre-commit hook (`lint-staged`: eslint --fix + prettier --write on staged files, then `npm run typecheck`) runs automatically — if it rejects the commit, fix the reported issue and re-commit.
+5. Commit to the current branch. Conventional Commit subject; body ends with `Closes #<n>`. A pre-commit hook (`lint-staged`: eslint --fix + prettier --write on staged files, the source-guard tests when `src/` changed, then `npm run typecheck`) runs automatically — if it rejects the commit, fix the reported issue and re-commit.
 
 ## Keeping the context small
 
@@ -48,7 +48,7 @@ commit, and CI covers the rest.
 - Pure engines stay pure: no `fetch`/DOM/Dexie imports in `src/engine`.
 - ESI calls send `X-Compatibility-Date` and a descriptive `X-User-Agent`; respect `X-Ratelimit-*` and `Retry-After`.
 - Refresh tokens live in Dexie only — never to Firebase or logs.
-- All UI strings through i18next (`src/i18n/locales/en.json`), English only for now.
+- All UI strings through i18next, added to every file in `src/i18n/locales`.
 - One ticket per run. Each ticket is a vertical slice sized for one fresh context.
 
 ## What this skill does NOT do

@@ -100,3 +100,17 @@ const MONTH_DAY_OPTIONS: Intl.DateTimeFormatOptions = { month: 'short', day: 'nu
 export function formatMonthDay(date: Date, timeZone?: string): string {
   return format(date, MONTH_DAY_OPTIONS, timeZone);
 }
+
+export function minutesOfDayIn(timeZone: string): (ms: number) => number {
+  const format = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return (ms) => {
+    const parts = format.formatToParts(ms);
+    const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
+    return part('hour') * 60 + part('minute');
+  };
+}

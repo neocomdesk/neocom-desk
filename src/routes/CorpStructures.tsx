@@ -64,6 +64,7 @@ import {
   filterStructureRows,
   shortStructureName,
   structureRows,
+  structureSystem,
   structureWhen,
   type StructureFilter,
   type StructureRow,
@@ -163,11 +164,6 @@ const NO_FACTS: ReadonlyMap<number, readonly ServiceFact[]> = new Map();
 
 function isoOrNull(ms: number | null | undefined): string | null {
   return ms == null ? null : new Date(ms).toISOString();
-}
-
-function namePrefix(name: string): string {
-  const cut = name.indexOf(' - ');
-  return cut > 0 ? name.slice(0, cut) : DASH;
 }
 
 export function CorpStructures() {
@@ -319,7 +315,7 @@ export function CorpStructures() {
     [systems]
   );
   const systemName = useCallback(
-    (row: StructureRow) => systemOf(row)?.name ?? namePrefix(row.source.name),
+    (row: StructureRow) => systemOf(row)?.name ?? structureSystem(row.source.name) ?? DASH,
     [systemOf]
   );
 
@@ -417,8 +413,10 @@ export function CorpStructures() {
                 {structureWhen(row.fuel, t)}
               </span>
               {row.fuel.deadlineMs !== null && (
-                <span className="text-xs text-text-dim max-sm:hidden">
-                  {formatEveDateTime(new Date(row.fuel.deadlineMs))}
+                <span className="whitespace-nowrap text-xs text-text-dim max-sm:hidden">
+                  {t('corp.structures.detail.eveTime', {
+                    time: formatEveDateTime(new Date(row.fuel.deadlineMs)),
+                  })}
                 </span>
               )}
             </span>

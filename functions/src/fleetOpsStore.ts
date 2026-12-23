@@ -16,7 +16,7 @@ import {
   opRef,
   union,
 } from './fleetOpsDocs.js';
-import { endedAtOf, inFleetNow } from './fleetModel.js';
+import { endedAtOf, inFleetNow, type FleetSignUp } from './fleetModel.js';
 import type { LossClaim } from './fleetReimbursement.js';
 import type { NameLookup } from './esiNames.js';
 import {
@@ -42,6 +42,7 @@ import {
   type SharedOpView,
   type SharedShip,
   type StoredFleetOp,
+  type parseSetReadinessInput,
 } from './fleetOps.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
 import { MINUTE_MS } from './timeConstants.js';
@@ -329,6 +330,30 @@ export async function setFleetEntry(
       watcherIds: union(op.watcherIds, [characterId]),
       updatedAt: stamp,
     });
+  });
+}
+
+export async function setFleetReadiness(
+  deps: FleetDeps,
+  caller: Caller,
+  input: ReturnType<typeof parseSetReadinessInput>
+): Promise<void> {
+  const { characterId } = viewerOfCaller(caller);
+  const ref = opRef(deps.db, input.opId);
+  const entryRef = listCollection(ref, 'signup').doc(String(characterId));
+  await deps.db.runTransaction(async (tx) => {
+    const op = await liveOp(tx, ref);
+    const existing = await tx.get(entryRef);
+    if (!existing.exists || existing.get('skills') === null) return;
+    if (endedAtOf(op, op.lastReadAt, deps.now()) !== null) return;
+    const sameShip =
+      existing.get('shipTypeId') === input.shipTypeId &&
+      existing.get('fitId') === input.fitId &&
+      existing.get('eft') === input.eft;
+    const held = existing.get('readiness') as FleetSignUp['readiness'];
+    if (!sameShip || (held?.ready ?? null) === (input.readiness?.ready ?? null)) return;
+    tx.update(entryRef, { readiness: input.readiness });
+    tx.update(ref, { updatedAt: nextStamp(deps.now(), op.updatedAt) });
   });
 }
 

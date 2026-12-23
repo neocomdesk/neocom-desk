@@ -25,3 +25,16 @@ export function resolveLanguage(stored: string | null, browser: readonly string[
   }
   return DEFAULT_LANGUAGE;
 }
+
+export function homePath(code: LanguageCode): string {
+  return code === DEFAULT_LANGUAGE ? '/' : `/${code}/`;
+}
+
+export const LANGUAGE_HOMES = LANGUAGES.filter(({ code }) => code !== DEFAULT_LANGUAGE).map(
+  ({ code }) => ({ code, route: `/${code}` })
+);
+
+export function homeLanguage(pathname: string): LanguageCode | null {
+  const bare = pathname.replace(/\/$/, '');
+  return LANGUAGE_HOMES.find(({ route }) => route === bare)?.code ?? null;
+}

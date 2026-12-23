@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { PageHeader, Panel, Tabs } from '@/components/ui';
-import { VisitorSignInCard } from '@/app/VisitorSignInCard';
 import { GrantBanner } from '@/app/GrantNote';
 import { PageSettingsButton } from '@/features/settings/PageSettingsModal';
 import { IndustrySettingsForm } from '@/features/settings/IndustrySettingsForm';
@@ -21,6 +20,7 @@ export interface IndustryHeaderProps {
   onTabChange: (tab: IndustryTab) => void;
   blueprintsNeedsReauth: boolean;
   tabsActivation?: 'automatic' | 'manual';
+  jobsOpenOnPhone?: boolean;
   meta?: ReactNode;
   actions?: ReactNode;
 }
@@ -57,6 +57,7 @@ export function IndustryHeader({
   onTabChange,
   blueprintsNeedsReauth,
   tabsActivation = 'automatic',
+  jobsOpenOnPhone = true,
   meta,
   actions,
 }: IndustryHeaderProps) {
@@ -82,10 +83,8 @@ export function IndustryHeader({
           </>
         }
       />
-      {visitor ? (
-        activeTab === 'plans' && <VisitorSignInCard>{t('industry.visitorJobs')}</VisitorSignInCard>
-      ) : (
-        <ActiveJobsPanel characterId={activeCharacterId} />
+      {!visitor && (
+        <ActiveJobsPanel characterId={activeCharacterId} opensOnPhone={jobsOpenOnPhone} />
       )}
 
       {blueprintsNeedsReauth && (
@@ -101,6 +100,7 @@ export function IndustryHeader({
         onChange={onChange}
         tabs={tabs}
         activation={tabsActivation}
+        sectionsMenu
       />
     </>
   );

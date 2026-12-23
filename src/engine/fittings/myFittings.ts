@@ -2,6 +2,7 @@ export interface MyFittingRow {
   id: string;
   name: string;
   hull: string | null;
+  shipClass?: string | null;
 }
 
 export interface HullGroup<T extends MyFittingRow> {
@@ -31,9 +32,8 @@ export function groupByHull<T extends MyFittingRow>(rows: readonly T[]): HullGro
 export function filterMyFittings<T extends MyFittingRow>(rows: readonly T[], query: string): T[] {
   const needle = query.trim().toLowerCase();
   if (needle === '') return [...rows];
-  return rows.filter(
-    (row) =>
-      row.name.toLowerCase().includes(needle) || (row.hull?.toLowerCase().includes(needle) ?? false)
+  return rows.filter((row) =>
+    [row.name, row.hull, row.shipClass].some((text) => text?.toLowerCase().includes(needle))
   );
 }
 

@@ -43,6 +43,7 @@ export function HubMenu({
   onPicked,
   triggerId,
   children,
+  footer,
 }: {
   area: PageHubArea;
   side?: PriceSide;
@@ -52,6 +53,7 @@ export function HubMenu({
   triggerId?: string;
   triggerLabel: string;
   children: ReactNode;
+  footer?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -137,6 +139,7 @@ export function HubMenu({
           </div>
         </section>
         {side !== undefined && hasPercentField(area) && <PercentRow area={area} side={side} />}
+        {footer}
       </PopoverContent>
     </Popover>
   );

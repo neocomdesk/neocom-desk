@@ -191,6 +191,12 @@
         grid-template-columns: 1fr 1fr;
         gap: 14px;
       }
+      .line {
+        margin-top: 30px;
+        font-size: 26px;
+        line-height: 1.4;
+        color: #c9d5e0;
+      }
       .tag {
         padding: 8px 14px;
         background: rgba(8, 12, 18, 0.92);
@@ -248,5 +254,19 @@
         ><span class="br brr"></span>
       </div>
     </main>
+    <script>
+      const query = new URLSearchParams(location.search);
+      if (query.has('lead')) {
+        const accent = document.createElement('em');
+        accent.textContent = query.get('accent');
+        document
+          .querySelector('h1')
+          .replaceChildren(query.get('lead'), document.createElement('br'), accent);
+        const line = document.createElement('p');
+        line.className = 'line';
+        line.textContent = query.get('line');
+        document.querySelector('.tags').replaceWith(line);
+      }
+    </script>
   </body>
 </html>

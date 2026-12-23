@@ -16,7 +16,7 @@ export function VisitorSignInCard({
       pending={pending}
       onSignIn={() => {
         setPending(true);
-        void beginEveLogin().catch(() => setPending(false));
+        void beginEveLogin({ source: 'sign_in_card' }).catch(() => setPending(false));
       }}
     >
       {children}

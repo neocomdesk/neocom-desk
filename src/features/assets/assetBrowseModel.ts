@@ -80,6 +80,16 @@ export function baseRowHeight(row: BrowseRow): number {
   }
 }
 
+export function isLinkablePlace(
+  station: AssetTreeStation,
+  locationNames: ReadonlyMap<number, string>
+): boolean {
+  return (
+    (station.locationType === 'item' || station.locationType === 'other') &&
+    !locationNames.has(station.locationId)
+  );
+}
+
 export function isUnresolvedParent(
   station: AssetTreeStation,
   locationNames: ReadonlyMap<number, string>

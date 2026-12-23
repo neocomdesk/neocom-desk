@@ -31,7 +31,7 @@ import { kindHasFilterRow, toggleHiddenKind } from '@/features/character/calenda
 import { KindGlyph } from '@/features/character/CalendarKindFilterMenu';
 import { KIND_LABEL } from '@/features/character/calendarKindLabels';
 import { useFeedStore } from './data/feedStoreContext';
-import { TrendHubsMenuGroup, TrendItemsDialog } from './TrendPicks';
+import { TrendHubsSub, TrendItemsDialog } from './TrendPicks';
 import { DEFAULT_PLEX_PER_30_DAYS } from '@/engine/omegaCoverage';
 import {
   isPlexPlan,
@@ -240,31 +240,68 @@ function ColumnsSub({ widget, table }: { widget: Widget; table: MenuTable }) {
   );
 }
 
-function RangeGroup({ widget }: { widget: Widget }) {
+interface Choice {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+
+function ChoiceSub({
+  label,
+  value,
+  choices,
+  note,
+  onChange,
+}: {
+  label: string;
+  value: string | undefined;
+  choices: readonly Choice[];
+  note?: string | false;
+  onChange: (next: string) => void;
+}) {
+  const { t } = useTranslation();
+  const current = choices.find((choice) => choice.value === value);
+  return (
+    <MenuSub>
+      <MenuSubTrigger>
+        {current ? t('overview.menu.current', { label, value: current.label }) : label}
+      </MenuSubTrigger>
+      <MenuSubContent>
+        <MenuRadioGroup value={value} onValueChange={onChange}>
+          {choices.map((choice) => (
+            <MenuRadioItem key={choice.value} value={choice.value} disabled={choice.disabled}>
+              {choice.label}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+        {note && <p className="max-w-64 px-2 pb-1 text-xs text-text-dim">{note}</p>}
+      </MenuSubContent>
+    </MenuSub>
+  );
+}
+
+function RangeSub({ widget }: { widget: Widget }) {
   const { t } = useTranslation();
   const edit = useOverviewEdit();
   const ranges = rangesOf(widget.kind);
   return (
-    <>
-      <MenuLabel>{t('overview.menu.range')}</MenuLabel>
-      <MenuRadioGroup
-        value={String(widget.range ?? getKind(widget.kind)?.defaultRange)}
-        onValueChange={(next) => {
-          const range = ranges.find((option) => String(option) === next);
-          if (range !== undefined) edit.setRange(widget.id, range);
-        }}
-      >
-        {ranges.map((range) => (
-          <MenuRadioItem key={range} value={String(range)}>
-            {range === 'all'
-              ? t('overview.menu.rangeAll')
-              : range === 365
-                ? t('overview.menu.rangeYear')
-                : t('overview.menu.rangeDays', { days: range })}
-          </MenuRadioItem>
-        ))}
-      </MenuRadioGroup>
-    </>
+    <ChoiceSub
+      label={t('overview.menu.range')}
+      value={String(widget.range ?? getKind(widget.kind)?.defaultRange)}
+      choices={ranges.map((range) => ({
+        value: String(range),
+        label:
+          range === 'all'
+            ? t('overview.menu.rangeAll')
+            : range === 365
+              ? t('overview.menu.rangeYear')
+              : t('overview.menu.rangeDays', { days: range }),
+      }))}
+      onChange={(next) => {
+        const range = ranges.find((option) => String(option) === next);
+        if (range !== undefined) edit.setRange(widget.id, range);
+      }}
+    />
   );
 }
 
@@ -354,6 +391,7 @@ export function WidgetMenu({
   const showSums = (show: WidgetShow) =>
     !onAll || kindSumsAcrossCharacters(widget.kind, { ...widget, show });
   const someShowsOff = kind.shows.some((show) => !showSums(show));
+  const hasColumns = table !== null && table.columns.length > 2;
   const index = edit.layout.widgets.findIndex((w) => w.id === widget.id);
   const last = edit.layout.widgets.length - 1;
 
@@ -369,211 +407,150 @@ export function WidgetMenu({
         </>
       )}
       {kind.shows.length > 1 && (
-        <>
-          <MenuLabel>{t('overview.menu.show')}</MenuLabel>
-          <MenuRadioGroup
-            value={showOf(kind, widget.show)}
-            onValueChange={(next) => edit.setShow(widget.id, next as WidgetShow)}
-          >
-            {kind.shows.map((show) => (
-              <MenuRadioItem key={show} value={show} disabled={!showSums(show)}>
-                {t(`overview.menu.showChoice.${show}`)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          {someShowsOff && (
-            <p className="px-2 pb-1 text-xs text-text-dim">{t(`${scopeKey}.showsOnOne`)}</p>
-          )}
-          <MenuSeparator />
-        </>
+        <ChoiceSub
+          label={t('overview.menu.show')}
+          value={showOf(kind, widget.show)}
+          choices={kind.shows.map((show) => ({
+            value: show,
+            label: t(`overview.menu.showChoice.${show}`),
+            disabled: !showSums(show),
+          }))}
+          note={someShowsOff && t(`${scopeKey}.showsOnOne`)}
+          onChange={(next) => edit.setShow(widget.id, next as WidgetShow)}
+        />
       )}
       {kind.views.length > 1 && (
-        <>
-          <MenuLabel>{t('overview.menu.view')}</MenuLabel>
-          <MenuRadioGroup
-            value={widget.view}
-            onValueChange={(next) => edit.setView(widget.id, next as WidgetView)}
-          >
-            {kind.views.map((view) => (
-              <MenuRadioItem key={view} value={view}>
-                {t(`overview.menu.views.${view}`)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          <MenuSeparator />
-        </>
+        <ChoiceSub
+          label={t('overview.menu.view')}
+          value={widget.view}
+          choices={kind.views.map((view) => ({
+            value: view,
+            label: t(`overview.menu.views.${view}`),
+          }))}
+          onChange={(next) => edit.setView(widget.id, next as WidgetView)}
+        />
       )}
-      {table && table.columns.length > 2 && (
-        <>
-          <ColumnsSub widget={widget} table={table} />
-          <MenuSeparator />
-        </>
-      )}
+      {hasColumns && <ColumnsSub widget={widget} table={table} />}
       {offersScope && (
-        <>
-          <MenuLabel>{t(`${scopeKey}.character`)}</MenuLabel>
-          <MenuRadioGroup
-            value={widget.scope}
-            onValueChange={(next) => edit.setScope(widget.id, next as WidgetScope)}
-          >
-            <MenuRadioItem value="header">{t(`${scopeKey}.header`)}</MenuRadioItem>
-            <MenuRadioItem value="all" disabled={!canSum}>
-              {t(`${scopeKey}.all`)}
-            </MenuRadioItem>
-            {board.id === 'corp' &&
-              corporations.map((corporation) => (
-                <MenuRadioItem key={corporation.id} value={corpScope(corporation.id)}>
-                  {corporation.label.name}
-                </MenuRadioItem>
-              ))}
-          </MenuRadioGroup>
-          {!canSum && (
-            <p className="px-2 pb-1 text-xs text-text-dim">{t('overview.menu.nameOnly')}</p>
-          )}
-        </>
+        <ChoiceSub
+          label={t(`${scopeKey}.character`)}
+          value={widget.scope}
+          choices={[
+            { value: 'header', label: t(`${scopeKey}.header`) },
+            { value: 'all', label: t(`${scopeKey}.all`), disabled: !canSum },
+            ...(board.id === 'corp'
+              ? corporations.map((corporation) => ({
+                  value: corpScope(corporation.id),
+                  label: corporation.label.name,
+                }))
+              : []),
+          ]}
+          note={!canSum && t('overview.menu.nameOnly')}
+          onChange={(next) => edit.setScope(widget.id, next as WidgetScope)}
+        />
       )}
       {kind.hasCalendarEvents && (
         <>
-          <MenuSeparator />
           <CalendarTypesSub widget={widget} />
-          <MenuLabel>{t('overview.menu.events')}</MenuLabel>
-          <MenuRadioGroup
+          <ChoiceSub
+            label={t('overview.menu.events')}
             value={widget.calendarEvents ?? 'committed'}
-            onValueChange={(next) =>
-              edit.setCalendarEvents(widget.id, next as CalendarEventsChoice)
-            }
-          >
-            {CALENDAR_EVENTS_CHOICES.map((choice) => (
-              <MenuRadioItem key={choice} value={choice}>
-                {t(`overview.menu.eventsChoice.${choice}`)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
+            choices={CALENDAR_EVENTS_CHOICES.map((choice) => ({
+              value: choice,
+              label: t(`overview.menu.eventsChoice.${choice}`),
+            }))}
+            onChange={(next) => edit.setCalendarEvents(widget.id, next as CalendarEventsChoice)}
+          />
         </>
       )}
-      {hasRange && (
-        <>
-          {(offersScope || kind.hasCalendarEvents) && <MenuSeparator />}
-          <RangeGroup widget={widget} />
-        </>
-      )}
+      {hasRange && <RangeSub widget={widget} />}
       {kind.hasRaidsWhere && (
-        <>
-          <MenuSeparator />
-          <MenuLabel>{t('overview.menu.where')}</MenuLabel>
-          <MenuRadioGroup
-            value={widget.raidsWhere ?? 'alliance'}
-            onValueChange={(next) => edit.setRaidsWhere(widget.id, next as RaidsWhere)}
-          >
-            {RAIDS_WHERES.map((where) => (
-              <MenuRadioItem key={where} value={where}>
-                {t(`overview.menu.whereChoice.${where}`)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-          {widget.raidsWhere === 'near' && (
-            <>
-              <MenuLabel>{t('overview.menu.radius')}</MenuLabel>
-              <MenuRadioGroup
-                value={String(widget.raidsRadius ?? DEFAULT_RAIDS_RADIUS)}
-                onValueChange={(next) => edit.setRaidsRadius(widget.id, Number(next))}
-              >
-                {RAIDS_RADII.map((jumps) => (
-                  <MenuRadioItem key={jumps} value={String(jumps)}>
-                    {t('overview.menu.radiusJumps', { count: jumps })}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
-            </>
-          )}
-        </>
+        <ChoiceSub
+          label={t('overview.menu.where')}
+          value={widget.raidsWhere ?? 'alliance'}
+          choices={RAIDS_WHERES.map((where) => ({
+            value: where,
+            label: t(`overview.menu.whereChoice.${where}`),
+          }))}
+          onChange={(next) => edit.setRaidsWhere(widget.id, next as RaidsWhere)}
+        />
+      )}
+      {kind.hasRaidsWhere && widget.raidsWhere === 'near' && (
+        <ChoiceSub
+          label={t('overview.menu.radius')}
+          value={String(widget.raidsRadius ?? DEFAULT_RAIDS_RADIUS)}
+          choices={RAIDS_RADII.map((jumps) => ({
+            value: String(jumps),
+            label: t('overview.menu.radiusJumps', { count: jumps }),
+          }))}
+          onChange={(next) => edit.setRaidsRadius(widget.id, Number(next))}
+        />
       )}
       {kind.hasProfitSource && (
-        <>
-          <MenuSeparator />
-          <MenuLabel>{t('overview.menu.profitSource')}</MenuLabel>
-          <MenuRadioGroup
-            value={widget.profitSource ?? LEGACY_PROFIT_SOURCE}
-            onValueChange={(next) => edit.setProfitSource(widget.id, next as ProfitSource)}
-          >
-            {PROFIT_SOURCES.map((source) => (
-              <MenuRadioItem key={source} value={source}>
-                {t(`overview.menu.profitSourceChoice.${source}`)}
-              </MenuRadioItem>
-            ))}
-          </MenuRadioGroup>
-        </>
+        <ChoiceSub
+          label={t('overview.menu.profitSource')}
+          value={widget.profitSource ?? LEGACY_PROFIT_SOURCE}
+          choices={PROFIT_SOURCES.map((source) => ({
+            value: source,
+            label: t(`overview.menu.profitSourceChoice.${source}`),
+          }))}
+          onChange={(next) => edit.setProfitSource(widget.id, next as ProfitSource)}
+        />
       )}
       {kind.hasCampaignFaction && (
-        <>
-          <MenuSeparator />
-          <MenuSub>
-            <MenuSubTrigger>
-              {t('overview.menu.factionCurrent', {
-                faction: t(`overview.menu.factionChoice.${widget.campaignFaction ?? 'all'}`),
-              })}
-            </MenuSubTrigger>
-            <MenuSubContent>
-              <MenuRadioGroup
-                value={widget.campaignFaction ?? 'all'}
-                onValueChange={(next) =>
-                  edit.setCampaignFaction(widget.id, next as CampaignFaction)
-                }
-              >
-                {CAMPAIGN_FACTIONS.map((faction) => (
-                  <MenuRadioItem key={faction} value={faction}>
-                    {t(`overview.menu.factionChoice.${faction}`)}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
-            </MenuSubContent>
-          </MenuSub>
-        </>
+        <ChoiceSub
+          label={t('overview.menu.faction')}
+          value={widget.campaignFaction ?? 'all'}
+          choices={CAMPAIGN_FACTIONS.map((faction) => ({
+            value: faction,
+            label: t(`overview.menu.factionChoice.${faction}`),
+          }))}
+          onChange={(next) => edit.setCampaignFaction(widget.id, next as CampaignFaction)}
+        />
       )}
       {kind.hasLayerPicker && (
-        <>
-          <MenuSeparator />
-          <MenuLabel>{t('overview.menu.layers')}</MenuLabel>
-          {LAYER_IDS.map((id) => {
-            const hidden = widget.hiddenLayers ?? [];
-            const on = !hidden.includes(id);
-            return (
-              <MenuCheckboxItem
-                key={id}
-                checked={on}
-                disabled={on && toggleHidden(hidden, id, LAYER_IDS) === hidden}
-                onSelect={(event) => event.preventDefault()}
-                onCheckedChange={(next) =>
-                  next === on
-                    ? undefined
-                    : edit.setHiddenLayers(widget.id, [...toggleHidden(hidden, id, LAYER_IDS)])
-                }
-              >
-                {t(LAYER_LABEL_KEYS[id])}
-              </MenuCheckboxItem>
-            );
-          })}
-        </>
+        <MenuSub>
+          <MenuSubTrigger>{t('overview.menu.layers')}</MenuSubTrigger>
+          <MenuSubContent>
+            {LAYER_IDS.map((id) => {
+              const hidden = widget.hiddenLayers ?? [];
+              const on = !hidden.includes(id);
+              return (
+                <MenuCheckboxItem
+                  key={id}
+                  checked={on}
+                  disabled={on && toggleHidden(hidden, id, LAYER_IDS) === hidden}
+                  onSelect={(event) => event.preventDefault()}
+                  onCheckedChange={(next) =>
+                    next === on
+                      ? undefined
+                      : edit.setHiddenLayers(widget.id, [...toggleHidden(hidden, id, LAYER_IDS)])
+                  }
+                >
+                  {t(LAYER_LABEL_KEYS[id])}
+                </MenuCheckboxItem>
+              );
+            })}
+          </MenuSubContent>
+        </MenuSub>
       )}
       {kind.hasTrendSources && (
         <>
-          <MenuSeparator />
-          <TrendHubsMenuGroup widget={widget} />
-          <MenuSeparator />
+          <TrendHubsSub widget={widget} />
           <MenuItem onSelect={() => run(() => (inert ? undefined : setPicking(true)))}>
             {t('overview.menu.trendItems')}
           </MenuItem>
         </>
       )}
       {kind.hasPlexPlan && (
-        <>
-          <MenuSeparator />
-          <MenuItem onSelect={() => run(() => (inert ? undefined : setPlanning(true)))}>
-            {t('overview.menu.plexPlan')}
-          </MenuItem>
-        </>
+        <MenuItem onSelect={() => run(() => (inert ? undefined : setPlanning(true)))}>
+          {t('overview.menu.plexPlan')}
+        </MenuItem>
       )}
-      {(offersScope ||
+      {(kind.shows.length > 1 ||
+        kind.views.length > 1 ||
+        hasColumns ||
+        offersScope ||
         hasRange ||
         kind.hasCalendarEvents ||
         kind.hasRaidsWhere ||

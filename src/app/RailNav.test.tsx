@@ -7,12 +7,12 @@ import { db } from '@/db';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { NO_CORP_CAPABILITIES } from '@/engine/corpRoles';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
+import { useMoonsNavAttention } from '@/features/corp/moons/moonsNavAttention';
 import { useCommandPalette } from '@/features/commandPalette/store';
 import { DEFAULT_MOBILE_TABS, useMobileTabs } from '@/lib/mobileTabs';
 import { claimSessionHint, hintSeenCount, resetSessionHints, useHintCounts } from '@/lib/hintFlags';
 import { useHiddenNav, useNavColors, useRecentNav } from './navPreferences';
 import { Layout } from './Layout';
-import { useSrpNavVisible } from '@/features/corp/srp/useSrpNavVisible';
 
 vi.mock('@/features/corp/useCorpAccess', () => ({ useCorpAccess: vi.fn() }));
 vi.mocked(useCorpAccess).mockReturnValue({
@@ -24,13 +24,15 @@ vi.mocked(useCorpAccess).mockReturnValue({
   retry: () => {},
 });
 
-vi.mock('@/features/corp/srp/useSrpNavVisible', () => ({ useSrpNavVisible: vi.fn() }));
-
 import { IDLE_SYNC_STATUS } from '@/sync/statusFixtures';
 import { stubViewport } from '@/test/viewport';
 vi.mock('@/sync', () => ({
   getSyncStatus: () => IDLE_SYNC_STATUS,
   subscribeSyncStatus: () => () => {},
+}));
+vi.mock('@/features/corp/moons/moonsNavAttention', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/corp/moons/moonsNavAttention')>()),
+  useMoonsNavAttention: vi.fn(),
 }));
 vi.mock('./routeWarm', () => ({ warmRoute: vi.fn() }));
 vi.mock('./syncStatus', async (importOriginal) => ({
@@ -68,7 +70,7 @@ beforeEach(async () => {
     readFailed: false,
     retry: () => {},
   });
-  vi.mocked(useSrpNavVisible).mockReturnValue(false);
+  vi.mocked(useMoonsNavAttention).mockReturnValue(false);
   setPhone(false);
   useActiveCharacter.setState({ activeCharacterId: null, hydrated: true });
   useMobileTabs.setState({ value: DEFAULT_MOBILE_TABS, hydrated: true });
@@ -81,79 +83,160 @@ beforeEach(async () => {
   await db.settings.clear();
 });
 
-describe('the rail', () => {
-  it('draws a Corporation group of the permitted Corp pages, with Moons open on /corp/moons', async () => {
-    vi.mocked(useCorpAccess).mockReturnValue({
-      state: 'ready',
-      capabilities: { ...NO_CORP_CAPABILITIES, canReadWallet: true },
-      missingScopes: [],
-      roles: ['Junior_Accountant'],
-      readFailed: false,
-      retry: () => {},
-    });
-    await db.characters.put({
-      characterId: 42,
-      name: 'Pilot',
-      ownerHash: 'h',
-      addedAt: 0,
-      corporationId: 98000001,
-    });
-    useActiveCharacter.setState({ activeCharacterId: 42, hydrated: true });
-    renderAt('/corp/moons');
+const CORP_ALL = {
+  ...NO_CORP_CAPABILITIES,
+  canReadWallet: true,
+  canReadMiningLedger: true,
+};
 
-    const group = await within(rail()).findByRole('group', { name: 'Corporation' });
-    const names = within(group)
-      .getAllByRole('link')
-      .map((link) => link.textContent);
-    expect(names).toEqual(expect.arrayContaining(['Corp Board', 'Corp Wallet', 'Moons']));
-    expect(names).not.toContain('Corp Assets');
-    expect(names).not.toContain('Members');
-    expect(within(group).getByRole('link', { name: 'Late notices' })).toBeInTheDocument();
+async function asOfficer() {
+  vi.mocked(useCorpAccess).mockReturnValue({
+    state: 'ready',
+    capabilities: CORP_ALL,
+    missingScopes: [],
+    roles: ['Director'],
+    readFailed: false,
+    retry: () => {},
   });
+  await db.characters.put({
+    characterId: 42,
+    name: 'Pilot',
+    ownerHash: 'h',
+    addedAt: 0,
+    corporationId: 98000001,
+  });
+  useActiveCharacter.setState({ activeCharacterId: 42, hydrated: true });
+}
 
-  it('marks only Corp Wallet current on /corp/wallet, not Corp Board above it', async () => {
-    vi.mocked(useCorpAccess).mockReturnValue({
-      state: 'ready',
-      capabilities: { ...NO_CORP_CAPABILITIES, canReadWallet: true },
-      missingScopes: [],
-      roles: ['Junior_Accountant'],
-      readFailed: false,
-      retry: () => {},
-    });
-    await db.characters.put({
-      characterId: 42,
-      name: 'Pilot',
-      ownerHash: 'h',
-      addedAt: 0,
-      corporationId: 98000001,
-    });
-    useActiveCharacter.setState({ activeCharacterId: 42, hydrated: true });
+const side = (name: RegExp) =>
+  within(screen.getByRole('group', { name: 'Rail pages' })).getByRole('button', { name });
+const railLink = (name: string) => within(rail()).queryByRole('link', { name });
+
+describe('the rail', () => {
+  it('shows the permitted Corp pages alone on a Corp page, and no pilot pages', async () => {
+    await asOfficer();
     renderAt('/corp/wallet');
 
-    const group = await within(rail()).findByRole('group', { name: 'Corporation' });
-    expect(within(group).getByRole('link', { name: 'Corp Wallet' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(within(group).getByRole('link', { name: 'Corp Board' })).not.toHaveAttribute(
-      'aria-current'
-    );
+    await within(rail()).findByRole('link', { name: 'Corp Wallet' });
+    expect(railLink('Corp Wallet')).toHaveAttribute('aria-current', 'page');
+    expect(railLink('Corp Board')).not.toHaveAttribute('aria-current');
+    expect(railLink('Corp Assets')).not.toBeInTheDocument();
+    expect(railLink('Skills')).not.toBeInTheDocument();
+    expect(side(/^Corp/)).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('draws no Corporation group, heading included, without Corp Access', () => {
+  it('shows pilot pages alone elsewhere, and swaps lists from the switch without navigating', async () => {
+    await asOfficer();
+    const user = userEvent.setup();
+    renderAt('/market/appraisal');
+
+    await waitFor(() => expect(side(/^Pilot/)).toHaveAttribute('aria-pressed', 'true'));
+    expect(railLink('Corp Wallet')).not.toBeInTheDocument();
+
+    await user.click(side(/^Corp/));
+    expect(railLink('Corp Wallet')).toBeInTheDocument();
+    expect(railLink('Market')).not.toBeInTheDocument();
+
+    await user.click(side(/^Pilot/));
+    expect(railLink('Market')).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('stays on the Corp side through Settings, and follows the next page that has a side', async () => {
+    await asOfficer();
+    const user = userEvent.setup();
+    renderAt('/corp/wallet');
+    await within(rail()).findByRole('link', { name: 'Corp Wallet' });
+
+    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    expect(railLink('Corp Wallet')).toBeInTheDocument();
+
+    await user.click(side(/^Pilot/));
+    await user.click(within(rail()).getByRole('link', { name: 'Skills' }));
+    expect(side(/^Pilot/)).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('dots the side not shown when one of its pages needs attention', async () => {
+    await asOfficer();
+    vi.mocked(useMoonsNavAttention).mockReturnValue(true);
+    const user = userEvent.setup();
     renderAt('/overview');
-    expect(screen.queryByText('Corporation')).not.toBeInTheDocument();
+
+    const corp = await screen.findByRole('button', { name: 'Corp, needs attention' });
+    await user.click(corp);
+    expect(screen.queryByRole('button', { name: 'Corp, needs attention' })).not.toBeInTheDocument();
+    expect(side(/^Pilot/)).toHaveAccessibleName('Pilot');
   });
 
-  it("lists LP Store among Wallet's views, current on a store's page (#3527)", () => {
-    renderAt('/wallet/lp-store/1000125');
+  it('stays on the side shown after Done, rather than jumping back on the next Customize', async () => {
+    await asOfficer();
+    useHiddenNav.setState({ value: ['/corp', '/corp/moons'] });
+    const user = userEvent.setup();
+    renderAt('/overview');
+    await waitFor(() => expect(side(/^Corp/)).toBeInTheDocument());
 
-    const views = within(rail()).getByRole('list', { name: 'Wallet' });
-    expect(within(views).getByRole('link', { name: 'LP Store' })).toHaveAttribute(
-      'href',
-      '/wallet/lp-store'
-    );
-    expect(within(views).getByRole('link', { name: 'Balance' })).toBeInTheDocument();
+    await user.click(side(/^Corp/));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    await user.click(screen.getByRole('button', { name: 'Show Corp Wallet in navigation' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    expect(screen.getByRole('button', { name: 'Show Mining in navigation' })).toBeInTheDocument();
+  });
+
+  it('opens Customize on the side shown after leaving a hidden Corp page', async () => {
+    await asOfficer();
+    useHiddenNav.setState({ value: ['/corp', '/corp/wallet', '/corp/moons'] });
+    const user = userEvent.setup();
+    renderAt('/corp/wallet');
+    await waitFor(() => expect(side(/^Corp/)).toHaveAttribute('aria-pressed', 'true'));
+
+    await user.click(screen.getByRole('link', { name: 'Settings' }));
+    await user.click(screen.getByRole('button', { name: 'Customize' }));
+    expect(screen.getByRole('button', { name: 'Show Mining in navigation' })).toBeInTheDocument();
+  });
+
+  it('offers no switch without Corp Access', () => {
+    renderAt('/overview');
+    expect(screen.queryByRole('group', { name: 'Rail pages' })).not.toBeInTheDocument();
+    expect(railLink('Skills')).toBeInTheDocument();
+  });
+
+  it('customizes whichever side is showing', async () => {
+    await asOfficer();
+    const user = userEvent.setup();
+    renderAt('/corp/wallet');
+    await within(rail()).findByRole('link', { name: 'Corp Wallet' });
+
+    await user.click(within(rail()).getByRole('button', { name: 'Customize' }));
+    await user.click(within(rail()).getByRole('button', { name: 'Show Moons in navigation' }));
+    await waitFor(() => expect(useHiddenNav.getState().value).toEqual(['/corp/moons']));
+    expect(within(rail()).getByRole('button', { name: 'Color for Moons' })).toBeInTheDocument();
+
+    await user.click(side(/^Pilot/));
+    expect(
+      within(rail()).getByRole('button', { name: 'Show Mining in navigation' })
+    ).toBeInTheDocument();
+  });
+
+  it('drops the switch once every Corp page is hidden, and Customize brings it back', async () => {
+    await asOfficer();
+    useHiddenNav.setState({ value: ['/corp', '/corp/wallet', '/corp/moons'] });
+    const user = userEvent.setup();
+    renderAt('/overview');
+    await waitFor(() => expect(railLink('Skills')).toBeInTheDocument());
+    expect(screen.queryByRole('group', { name: 'Rail pages' })).not.toBeInTheDocument();
+
+    await user.click(within(rail()).getByRole('button', { name: 'Customize' }));
+    await user.click(side(/^Corp/));
+    expect(
+      within(rail()).getByRole('button', { name: 'Show Corp Wallet in navigation' })
+    ).toBeInTheDocument();
+  });
+
+  it('lists no views under any page', () => {
+    renderAt('/market/appraisal');
+    expect(within(rail()).queryByRole('link', { name: 'Appraisal' })).not.toBeInTheDocument();
+    expect(within(rail()).queryByRole('button', { name: /views/ })).not.toBeInTheDocument();
+    expect(railLink('Market')).toHaveAttribute('aria-current', 'page');
   });
 
   function stubRailGeometry(isBelow: (el: Element) => boolean) {
@@ -173,8 +256,10 @@ describe('the rail', () => {
     return { scrolled, restore };
   }
 
-  it('scrolls the rail itself to the current view, so the first Tab still reaches the skip link', () => {
-    const { scrolled, restore } = stubRailGeometry((el) => el.textContent === 'LP Store');
+  it('scrolls the rail itself to the current page, so the first Tab still reaches the skip link', () => {
+    const { scrolled, restore } = stubRailGeometry(
+      (el) => el.getAttribute('aria-current') === 'page'
+    );
     try {
       renderAt('/wallet/lp-store/1000125');
       expect(scrolled).toHaveBeenCalledWith({ top: 220 });
@@ -184,7 +269,7 @@ describe('the rail', () => {
     }
   });
 
-  it('keeps the current view in sight while the rail fills in, until the pilot touches it', async () => {
+  it('keeps the current page in sight while the rail fills in, until the pilot touches it', async () => {
     const { scrolled, restore } = stubRailGeometry(
       (el) => el.getAttribute('aria-current') === 'page'
     );
@@ -201,101 +286,6 @@ describe('the rail', () => {
     } finally {
       restore();
     }
-  });
-
-  it("opens the current page's views and leaves the others closed", () => {
-    renderAt('/market/appraisal');
-
-    const views = within(rail()).getByRole('list', { name: 'Market' });
-    expect(within(views).getByRole('link', { name: 'Appraisal' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(within(views).queryByRole('link', { name: 'LP Store' })).not.toBeInTheDocument();
-    expect(within(rail()).queryByRole('list', { name: 'Industry' })).not.toBeInTheDocument();
-    expect(within(rail()).getByRole('button', { name: /^Industry views/ })).toHaveAttribute(
-      'aria-expanded',
-      'false'
-    );
-  });
-
-  it('lists SRP under Overview for a pilot whose corp has SRP on, and not in the Corporation group', async () => {
-    vi.mocked(useSrpNavVisible).mockReturnValue(true);
-    renderAt('/srp');
-    const views = within(rail()).getByRole('list', { name: 'Overview' });
-    expect(within(views).getByRole('link', { name: 'SRP' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-    expect(within(rail()).queryByRole('group', { name: 'Corporation' })).not.toBeInTheDocument();
-  });
-
-  it('leaves SRP off the Overview views, hidden rather than dimmed, while the corp has SRP off', () => {
-    renderAt('/clones');
-    const views = within(rail()).getByRole('list', { name: 'Overview' });
-    expect(within(views).queryByRole('link', { name: 'SRP' })).not.toBeInTheDocument();
-  });
-
-  it('keeps Overview current on one of its own views', () => {
-    renderAt('/clones');
-    expect(within(rail()).getByRole('link', { name: 'Overview' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-  });
-
-  it('lights Build Plans on a Build Group', () => {
-    renderAt('/industry/groups/g1');
-    const views = within(rail()).getByRole('list', { name: 'Industry' });
-    expect(within(views).getByRole('link', { name: 'Build Plans' })).toHaveAttribute(
-      'aria-current',
-      'page'
-    );
-  });
-
-  it('lists only the SRP tabs an officer can see under Corp SRP', async () => {
-    vi.mocked(useCorpAccess).mockReturnValue({
-      state: 'ready',
-      capabilities: { ...NO_CORP_CAPABILITIES, canManageSrp: true, canConfigureSrp: true },
-      missingScopes: [],
-      roles: ['Director'],
-      readFailed: false,
-      retry: () => {},
-    });
-    await db.characters.put({
-      characterId: 42,
-      name: 'Pilot',
-      ownerHash: 'h',
-      addedAt: 0,
-      corporationId: 98000001,
-    });
-    useActiveCharacter.setState({ activeCharacterId: 42, hydrated: true });
-    vi.mocked(useSrpNavVisible).mockReturnValue(true);
-    renderAt('/corp/srp/queue');
-    const views = await within(rail()).findByRole('list', { name: 'SRP' });
-    expect(
-      within(views)
-        .getAllByRole('link')
-        .map((link) => link.textContent)
-    ).toEqual(['Queue', 'Detected losses', 'Settings']);
-  });
-
-  it('opens a sub-view’s page even where its path does not nest under it', () => {
-    renderAt('/clones');
-    expect(within(rail()).getByRole('list', { name: 'Overview' })).toBeInTheDocument();
-  });
-
-  it('opens another page to look inside, and closes it again on arriving somewhere', async () => {
-    const user = userEvent.setup();
-    renderAt('/market/appraisal');
-
-    await user.click(within(rail()).getByRole('button', { name: /^Industry views/ }));
-    const industry = within(rail()).getByRole('list', { name: 'Industry' });
-    expect(within(rail()).queryByRole('list', { name: 'Market' })).not.toBeInTheDocument();
-
-    await user.click(within(rail()).getByRole('link', { name: 'Wallet' }));
-    expect(industry).not.toBeInTheDocument();
-    expect(within(rail()).getByRole('list', { name: 'Wallet' })).toBeInTheDocument();
   });
 
   it('opens the command palette from the Go to button, which shows the chord', async () => {
@@ -405,7 +395,7 @@ describe('the rail', () => {
       screen.queryByRole('button', { name: 'Show Settings in navigation' })
     ).not.toBeInTheDocument();
 
-    await user.click(within(rail()).getByRole('button', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     expect(
       within(rail()).queryByRole('button', { name: 'Show Overview in navigation' })
     ).not.toBeInTheDocument();
@@ -422,8 +412,8 @@ describe('the rail', () => {
     await user.keyboard('{Escape}');
 
     const icon = (name: string) => within(rail()).getByRole('link', { name }).querySelector('svg');
-    expect(icon('Mining')).toHaveClass('text-kind-planet-extraction');
-    expect(icon('Skills')).not.toHaveClass('text-kind-planet-extraction');
+    expect(icon('Mining')).toHaveClass('text-swatch-teal');
+    expect(icon('Skills')).not.toHaveClass('text-swatch-teal');
 
     await user.click(within(rail()).getByRole('button', { name: 'Color for Mining' }));
     await user.click(await screen.findByRole('radio', { name: 'No color' }));
@@ -434,7 +424,7 @@ describe('the rail', () => {
     useNavColors.setState({ value: { '/overview': 'pink' }, hydrated: true });
     renderAt('/overview');
     const link = within(rail()).getByRole('link', { name: 'Overview' });
-    expect(link.querySelector('svg')).not.toHaveClass('text-kind-contract-expiry');
+    expect(link.querySelector('svg')).not.toHaveClass('text-swatch-pink');
   });
 
   it('hands focus to Done after Customize and back after Done, rather than dropping it to the page', async () => {
@@ -442,8 +432,8 @@ describe('the rail', () => {
     renderAt('/overview');
 
     await user.click(within(rail()).getByRole('button', { name: 'Customize' }));
-    await waitFor(() => expect(within(rail()).getByRole('button', { name: 'Done' })).toHaveFocus());
-    await user.click(within(rail()).getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Done' })).toHaveFocus());
+    await user.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() =>
       expect(within(rail()).getByRole('button', { name: 'Customize' })).toHaveFocus()
     );

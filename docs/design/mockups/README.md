@@ -20,8 +20,12 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 
 | Folder | Issue | Chosen |
 |---|---|---|
+| [pi-redesign](pi-redesign/README.md) | Review request (no issue yet) | Built. Fourth version, combined with PiClarity; real-app shots in `implemented/`. Colonies, Plan and Map each answer one question; supply run, goal blockers and have against need link them |
+| [pi-pim-batch](pi-pim-batch/README.md) | /add-missing-features (PIM) | Not chosen yet: colony forecast, planet rows in Place Info, customs office link |
+| [character-long-names](character-long-names/README.md) | #7727 | Built: names wrap; table stacks on phones; screenshots in `implemented/` |
 | [fitting-apply-skill-plan](fitting-apply-skill-plan/README.md) | Owner request (no issue yet) | Built: Skill Plans listed in the Fitting's Skills menu; stats assume the plan is trained |
 | [wallet-balance-trend](wallet-balance-trend/README.md) | worked example | story `mockups-wallet--proposed`, today vs proposed |
+| [appraisal-from-my-fittings](appraisal-from-my-fittings/README.md) | #4550 | Built: saved Fittings times hull counts, one multibuy of what is still to buy; screenshots in `implemented/` |
 | fitting-price-breakdown-owned | PR #7444 | Built: Owned select (Spare only / Include items on ships / Hide), Open in Appraisal, split Copy multibuy; screenshots in `implemented/` |
 | [moons-add-my-corps](moons-add-my-corps/README.md) | Grilling session (no issue yet) | Add my other corps: picker, one confirm with How far back, guided sign-in, status list with Yours pills, Hidden corps |
 | [moon-mining-at-scale](moon-mining-at-scale/README.md) | Review request (no issue yet) | Officer pages for one heavy miner across 57 pops: pops folded by month with bill and owed in each header, payments that filter the pops they cleared, per-pop and per-moon tax adjustments, bulk bills and reminders |
@@ -31,7 +35,11 @@ PNG exports of the chosen mockups for ready tickets. Delete a folder (and its ro
 | [plan-setup-sidebar](plan-setup-sidebar/README.md) | Owner request (no issue) | Chosen by Shawn (2026-12-03): Edit setup opens the Build Plan setup in a right SlideOver (Build at, Reactions at, Prices) instead of folding open in the hero; closed strip unchanged. Built without the "New plans start with these." line (decision `20261203-154025`) |
 | [invention-planning](invention-planning/README.md) | Owner request (no issue yet) | Not chosen yet: a single-page Invention Plan (inputs, costs, decryptor ranked for building or selling, who invents, contract asks, Invention Runs log), a "Your Invention Plan" row in the Build Plan's Blueprint picker, a Plan column on Industry Jobs |
 | [fleet-ops](fleet-ops/README.md) | Owner request (no issue yet) | Not chosen yet: a Fleets section (ops, sign-ups, waitlist, attendance, stats, public link) and how Calendar, Ctrl+K, Show Info, Community, Payouts, SRP, alerts and Settings change |
+| [tabs-all-sections](tabs-all-sections/README.md) | #7691 | Built: All sections icon menu beside an overflowing Market or Industry tab strip on phones and touch; screenshots in `implemented/` |
+| [character-picker-search](character-picker-search/README.md) | #7728 | Built: search box in the character picker for 6+ Characters; screenshots in `implemented/` |
+| npc-corp-modal | ad hoc | Built: loyalty points in the NPC corporation header, description in the left column, no sideways overflow on phones; screenshots in `implemented/` |
 | [get-the-minerals](get-the-minerals/README.md) | Owner request (no issue) | Built: Get the minerals dialog (own ore, then buy the rest); screenshots in `implemented/` |
 | [materials-layouts](materials-layouts/README.md) | Owner request (no issue) | Built: Sections, Tree and Run order views of the Build Plan Materials panel, with a Custom Build Strategy marker for hand picks; screenshots in `implemented/` |
+| appraisal-line-numbers | #7690 | Built: line-number column inside the Appraisal paste box and the other paste boxes that report by line; screenshots in `implemented/` |
 
 First draft mockup; sample data. The ticket's Agent Brief text wins over the picture where they differ.

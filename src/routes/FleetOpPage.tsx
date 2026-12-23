@@ -15,6 +15,7 @@ import { opState, signUpQueue, viewerOf } from '@/engine/fleets/ops';
 import type { FleetOp } from '@/engine/fleets/types';
 import { useCharactersOrLoading } from '@/features/character/useCharacters';
 import { useFleetOp } from '@/features/fleets/fleetStore';
+import { useOwnReadiness } from '@/features/fleets/readiness/useOwnReadiness';
 import { AttendanceTab } from '@/features/fleets/op/AttendanceTab';
 import { OpHeader } from '@/features/fleets/op/OpHeader';
 import { OverviewTab } from '@/features/fleets/op/OverviewTab';
@@ -41,6 +42,7 @@ function OpView({ op, mine }: { op: FleetOp; mine: ReadonlySet<number> }) {
   const [chosen, setTab] = useUrlParam('tab', TAB_PARAM);
   const state = opState(op);
   const viewer = viewerOf(op, mine);
+  const readiness = useOwnReadiness(op, mine);
   const done = state === 'done';
   const queue = signUpQueue(op);
   const waiting = state === 'planned' || state === 'live' ? queue.waiting : 0;
@@ -105,7 +107,9 @@ function OpView({ op, mine }: { op: FleetOp; mine: ReadonlySet<number> }) {
             onOpenSummary={() => setTab('summary')}
           />
         )}
-        {tab === 'signups' && <SignUpsTab op={op} mine={mine} viewer={viewer} />}
+        {tab === 'signups' && (
+          <SignUpsTab op={op} mine={mine} viewer={viewer} readiness={readiness} />
+        )}
         {tab === 'attendance' && <AttendanceTab op={op} viewer={viewer} />}
         {tab === 'roster' && <RosterTab op={op} mine={mine} viewer={viewer} />}
         {tab === 'summary' && <SummaryTab op={op} viewer={viewer} />}

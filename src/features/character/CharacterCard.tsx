@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import { memo, type MouseEvent } from 'react';
 import { cx } from '@/lib/cx';
 import { useTranslation } from 'react-i18next';
 import {
@@ -59,7 +59,7 @@ export function AffiliationName({ name }: { name: string | null | undefined }) {
   return <>{name || t('common.unknown')}</>;
 }
 
-export function CharacterCard({
+export const CharacterCard = memo(function CharacterCard({
   character,
   stats,
   queue,
@@ -127,7 +127,7 @@ export function CharacterCard({
                     data-character-select={character.characterId}
                     onClick={() => onSelect(character.characterId)}
                     className={cx(
-                      'inline-flex min-h-6 max-w-full items-center truncate rounded-xs text-left text-sm font-semibold',
+                      'inline-flex min-h-6 max-w-full items-center rounded-xs text-left text-sm font-semibold wrap-anywhere',
                       interactiveClassName,
                       focusRingClassName
                     )}
@@ -224,4 +224,4 @@ export function CharacterCard({
       </li>
     </CharacterRowContextMenu>
   );
-}
+});

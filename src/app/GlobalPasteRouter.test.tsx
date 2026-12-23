@@ -1,10 +1,12 @@
 import '@/i18n';
+import { db, type CharacterRecord } from '@/db';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '@/i18n/locales/en.json';
 import * as pasteDestinationModule from '@/engine/import/pasteDestination';
 import { GlobalPasteRouter } from './GlobalPasteRouter';
+import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
 import { routePaste } from './pasteRouting';
 
 vi.mock('@/engine/import/pasteDestination', async (importOriginal) => {
@@ -55,6 +57,10 @@ function Where() {
       {location.pathname} {JSON.stringify(location.state)}
     </div>
   );
+}
+
+function CharacterCount() {
+  return <div>characters: {useCharacterCountOrLoading() ?? '?'}</div>;
 }
 
 function renderRouter(extra?: React.ReactNode) {
@@ -110,8 +116,19 @@ describe('GlobalPasteRouter', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('"surveyScanText"');
   });
 
+  it('takes a Visitor to Skill Plans on a pasted skill plan', async () => {
+    await db.characters.clear();
+    renderRouter(<CharacterCount />);
+    await screen.findByText('characters: 0');
+    paste(document.body, 'Gunnery V');
+    await routed();
+    expect(screen.getByTestId('where')).toHaveTextContent('/skills/plans');
+  });
+
   it('opens a pasted skill plan in the Skills planner', async () => {
-    renderRouter();
+    await db.characters.put({ characterId: 1, name: 'Pilot' } as CharacterRecord);
+    renderRouter(<CharacterCount />);
+    await screen.findByText('characters: 1');
     paste(document.body, 'Gunnery V');
     await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent('/skills/plans'));
     expect(screen.getByTestId('where')).toHaveTextContent('"skillPlanImportText"');

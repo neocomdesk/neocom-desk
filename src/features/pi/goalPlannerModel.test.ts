@@ -8,18 +8,11 @@ import { restartCadenceYield } from '@/engine/pi/restartCadence';
 import { extractorProgramsFromPins } from '@/engine/pi/colonyPins';
 import { colonyBudget } from './colonyBudget';
 import { ASSUMED_UNKNOWN_CUSTOMS } from './colonyCustoms';
-import { planBest } from '@/engine/pi/planBest';
-import { builtColonyEarnings } from './colonyEarningsModel';
-import type { GoalPlan } from '@/engine/pi/goalTypes';
 import {
   DEFAULT_PLANNER_HEADS,
-  earningsNow,
   goalPlannerInput,
-  planHauling,
-  planVerdict,
   plannerColonies,
   plannerPolicy,
-  priceBooks,
   type PlannerSnapshot,
   type PlannerPrefs,
 } from './goalPlannerModel';
@@ -30,10 +23,6 @@ const pi = JSON.parse(
 
 const MICROORGANISMS = 2073;
 const AQUEOUS_LIQUIDS = 2268;
-const BACTERIA = 2393;
-const WATER = 3645;
-const ELECTROLYTES = 2390;
-const IONIC_SOLUTIONS = 2309;
 
 const HIGHSEC_SYSTEM = 30000142;
 const NULLSEC_SYSTEM = 30004759;
@@ -268,6 +257,12 @@ describe('plannerColonies', () => {
     expect(overridden.taxAssumed).toBe(false);
   });
 
+  it("charges a colony its own exception, not its neighbour's", () => {
+    const rows = plannerColonies({ ...snapshot(), colonyRates: { [OCEANIC_ID]: 0.05 } }, PREFS);
+    expect(rows.find((row) => row.planetId === OCEANIC_ID)!.colony!.taxRate).toBe(0.05);
+    expect(rows.find((row) => row.planetId === TEMPERATE_ID)!.colony!.taxRate).toBeCloseTo(0.06, 9);
+  });
+
   it('marks a colony the pilot switched off as not enabled, and goalPlannerInput leaves it out', () => {
     const rows = plannerColonies(snapshot(), { ...PREFS, disabled: new Set([OCEANIC_ID]) });
     expect(rows.find((row) => row.planetId === OCEANIC_ID)!.enabled).toBe(false);
@@ -283,164 +278,5 @@ describe('plannerPolicy', () => {
       buyTiers: [],
     });
     expect(plannerPolicy({ maxP0Types: 2, buyTiers: [1, 3] }).buyTiers).toEqual([1, 3]);
-  });
-});
-
-describe('priceBooks', () => {
-  it('sells at the bid where the hub has one and the ask where it does not', () => {
-    const books = priceBooks({ prices: { 1: 100, 2: 50 }, buyPrices: { 1: 90 } }, 3);
-    expect(books.ask).toEqual({ 1: 100, 2: 50 });
-    expect(books.bid).toEqual({ 1: 90, 2: 50 });
-  });
-
-  it('names the types it values at the ask for want of a buy order', () => {
-    const books = priceBooks({ prices: { 1: 100, 2: 50, 3: 7 }, buyPrices: { 1: 90 } }, 3);
-    expect([...books.valuedAtAsk].sort((a, b) => a - b)).toEqual([2, 3]);
-  });
-
-  it('pays a corp buyback its percent of the bid, ask untouched and no sales tax', () => {
-    const books = priceBooks({ prices: { 1: 100, 2: 50 }, buyPrices: { 1: 90 } }, 3, 80);
-    expect(books.ask).toEqual({ 1: 100, 2: 50 });
-    expect(books.bid[1]).toBeCloseTo(72, 9);
-    expect(books.bid[2]).toBeCloseTo(40, 9);
-    expect(books.salesTaxPct).toBe(0);
-  });
-
-  it('charges sales tax at the Accounting level, Accounting 0 when unknown', () => {
-    expect(priceBooks({ prices: {}, buyPrices: {} }, 5).salesTaxPct).toBeLessThan(
-      priceBooks({ prices: {}, buyPrices: {} }, null).salesTaxPct
-    );
-  });
-});
-
-function allPriced(): { prices: Record<number, number>; buyPrices: Record<number, number> } {
-  const prices: Record<number, number> = {};
-  for (const id of Object.keys(pi.schematics)) prices[Number(id)] = 1_000;
-  for (const r of pi.raw) prices[r.typeID] = 5;
-  return { prices, buyPrices: {} };
-}
-
-describe('planHauling', () => {
-  it('splits each colony into out and in per trip, and compares the total with the Baseline', () => {
-    const rows = plannerColonies(snapshot(), PREFS);
-    const colonies = goalPlannerInput(rows);
-    const best = planBest(
-      {
-        goals: [{ typeId: WATER, unitsPerDay: 24 }],
-        colonies,
-        policy: plannerPolicy({ maxP0Types: 2, buyTiers: [] }),
-        books: priceBooks(allPriced(), 5),
-      },
-      pi
-    );
-    const hauling = planHauling(best.plan, best.baseline, pi, 24);
-    const p1Volume = pi.schematics[String(BACTERIA)].volume;
-    const planUnits = best.plan.flows
-      .filter((f) => f.from !== f.to)
-      .reduce((sum, f) => sum + f.unitsPerHour, 0);
-    expect(hauling.planM3PerTrip).toBeCloseTo(planUnits * p1Volume * 24, 6);
-    const totalOut = [...hauling.perColony.values()].reduce((sum, c) => sum + c.outM3, 0);
-    const totalIn = [...hauling.perColony.values()].reduce((sum, c) => sum + c.inM3, 0);
-    expect(totalOut).toBeGreaterThan(0);
-    expect(totalIn).toBe(0);
-    expect(hauling.baselineM3PerTrip).toBeGreaterThan(0);
-  });
-
-  it('counts a colony-to-colony leg once in the total but on both colonies', () => {
-    const plan = {
-      flows: [
-        { from: 1, to: 2, typeId: ELECTROLYTES, tier: 1, unitsPerHour: 10 },
-        { from: 2, to: 2, typeId: ELECTROLYTES, tier: 1, unitsPerHour: 99 },
-        { from: 'hub', to: 'hub', typeId: ELECTROLYTES, tier: 1, unitsPerHour: 99 },
-        { from: 'hub', to: 2, typeId: IONIC_SOLUTIONS, tier: 0, unitsPerHour: 0 },
-      ],
-    } as unknown as GoalPlan;
-    const hauling = planHauling(
-      plan,
-      {
-        iskPerHour: 0,
-        perColony: new Map(),
-        missing: [],
-        haulEffort: { m3JumpsPerHour: 0, unknownLegs: 0 },
-      },
-      pi,
-      1
-    );
-    const vol = pi.schematics[String(ELECTROLYTES)].volume;
-    expect(hauling.perColony.get(1)).toEqual({ outM3: 10 * vol, inM3: 0 });
-    expect(hauling.perColony.get(2)).toEqual({ outM3: 0, inM3: 10 * vol });
-    expect(hauling.planM3PerTrip).toBeCloseTo(10 * vol, 9);
-  });
-});
-
-describe('planVerdict', () => {
-  const effort = (m3JumpsPerHour: number, unknownLegs = 0) => ({ m3JumpsPerHour, unknownLegs });
-
-  it('reads a positive Lift as earning more, with hauling effort (m3 x jumps) against the Baseline', () => {
-    expect(planVerdict(1_000, effort(50), effort(100))).toEqual({
-      lift: 'more',
-      haulChange: -0.5,
-      distances: 'known',
-    });
-  });
-
-  it('reads a negative Lift as earning less', () => {
-    expect(planVerdict(-240_000, effort(40), effort(100))).toEqual({
-      lift: 'less',
-      haulChange: -0.6,
-      distances: 'known',
-    });
-  });
-
-  it('claims no hauling change while any leg on either side has no distance', () => {
-    expect(planVerdict(1_000, effort(50, 2), effort(100))).toEqual({
-      lift: 'more',
-      haulChange: null,
-      distances: 'unknown',
-    });
-    expect(planVerdict(1_000, effort(50), effort(100, 1)).distances).toBe('unknown');
-  });
-
-  it('calls a Lift within a rounding of zero the same, and has no change with no Baseline effort', () => {
-    expect(planVerdict(0.4, effort(10), effort(0))).toEqual({
-      lift: 'same',
-      haulChange: null,
-      distances: 'known',
-    });
-  });
-});
-
-describe('earningsNow', () => {
-  it('sums what the enabled colonies earn today, each at its own customs rate', () => {
-    const priced = allPriced();
-    const rows = plannerColonies(snapshot(), PREFS);
-    const total = earningsNow(rows, pi, priced, 3.6);
-    const temperate = rows.find((row) => row.planetId === TEMPERATE_ID)!;
-    const alone = builtColonyEarnings(temperate.advice!, pi, {
-      prices: priced.prices,
-      revenuePrices: { ...priced.prices, ...priced.buyPrices },
-      taxRate: temperate.taxRate,
-      salesTaxPct: 3.6,
-    });
-    expect(total.iskPerHour).toBeCloseTo(alone.iskPerHour!, 6);
-    expect(total.coloniesWithoutFigure).toBe(1);
-    expect(total.leftOut).toEqual([OCEANIC_ID]);
-    expect(total.byPlanet.get(TEMPERATE_ID)).toBeCloseTo(alone.iskPerHour!, 6);
-    expect(total.byPlanet.get(OCEANIC_ID)).toBeNull();
-
-    const off = earningsNow(
-      plannerColonies(snapshot(), { ...PREFS, disabled: new Set([TEMPERATE_ID]) }),
-      pi,
-      priced,
-      3.6
-    );
-    expect(off.iskPerHour).toBeNull();
-  });
-
-  it('halves the sales tax under a hub fee discount, but not a buyback (which pays none)', () => {
-    const prices = { prices: { 1: 100 }, buyPrices: { 1: 90 } };
-    const full = priceBooks(prices, 5);
-    expect(priceBooks(prices, 5, null, 0.5).salesTaxPct).toBeCloseTo(full.salesTaxPct / 2, 12);
-    expect(priceBooks(prices, 5, 80, 0.5).salesTaxPct).toBe(0);
   });
 });

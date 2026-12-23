@@ -63,7 +63,7 @@ export function SkillGateMarker({
           focusRingClassName
         )}
       >
-        <Icon.SkillLocked size={Icon.ICON_SIZE.sm} />
+        <Icon.Locked size={Icon.ICON_SIZE.sm} />
         {!quiet && !lockOnly && (
           <span className="min-w-0 text-[0.6875rem] leading-tight">{label}</span>
         )}

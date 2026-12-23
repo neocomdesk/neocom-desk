@@ -26,6 +26,7 @@ import {
   SectionHeading,
 } from '@/features/assets/assetBrowserRows';
 import type { Translate } from '@/lib/translate';
+import type { CustomsOfficeLinks } from '@/features/pi/customsOfficeLinks';
 import type { PlaceNicknamesValue } from '@/features/assets/placeNicknames';
 import type { AssetNameMap } from '@/engine/assetNames';
 import { selectionStateForIds } from '@/features/assets/assetSelection';
@@ -39,6 +40,7 @@ import { formatCount } from '@/lib/formatCount';
 import {
   assetHref,
   characterBadgeFor,
+  isLinkablePlace,
   isUnresolvedParent,
   queryLeavingSearch,
   useAssetItemActions,
@@ -167,11 +169,14 @@ interface BrowseRowViewProps {
   stationLabelFor: (station: AssetTreeStation) => string;
   placeNicknames: PlaceNicknamesValue;
   nodeLabel: (node: AssetTreeNode) => string;
+  ownerNamesByLocation: ReadonlyMap<number, readonly string[]>;
   locationNames: ReadonlyMap<number, string>;
   securityForStation: (locationId: number) => number | null | undefined;
   jumpsAwayFor: (locationId: number) => JumpsAwayResult | undefined;
   pinStateFor: (locationId: number) => PinState;
   onTogglePin: (locationId: number) => void;
+  customsOfficeLinks: CustomsOfficeLinks;
+  onLinkPlanet: (locationId: number) => void;
   pathStationId: number | null;
   pathSegments: readonly string[];
   trailFor: (asset: CharacterAsset) => string[];
@@ -190,6 +195,7 @@ export function BrowseRowView(props: BrowseRowViewProps) {
   if (row.kind === 'location') {
     const { station } = row;
     const orphan = isUnresolvedParent(station, props.locationNames);
+    const linked = props.customsOfficeLinks[station.locationId] !== undefined;
     return (
       <LocationRow
         href={assetHref(station.locationId, [], props.query)}
@@ -200,9 +206,16 @@ export function BrowseRowView(props: BrowseRowViewProps) {
         jumpsAway={orphan ? undefined : props.jumpsAwayFor(station.locationId)}
         itemCount={station.itemCount}
         estimatedValue={station.estimatedValue}
+        ownerNames={props.ownerNamesByLocation.get(station.locationId)}
         pinState={props.pinStateFor(station.locationId)}
         onTogglePin={() => props.onTogglePin(station.locationId)}
         unresolvedParent={orphan}
+        linked={linked}
+        onLinkPlanet={
+          linked || isLinkablePlace(station, props.locationNames)
+            ? () => props.onLinkPlanet(station.locationId)
+            : undefined
+        }
         selectMode={props.selectMode}
         selectionState={selectionStateForIds(collectStationItemIds(station), props.selectedIds)}
         onToggleSelection={() => props.onToggleSelection(collectStationItemIds(station))}

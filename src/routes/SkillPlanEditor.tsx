@@ -6,6 +6,9 @@ import { db } from '@/db';
 import { Button, buttonClassName, EmptyState, Spinner, Toast } from '@/components/ui';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useActiveCharacter } from '@/stores/activeCharacter';
+import { useCharacterCountOrLoading } from '@/features/character/useCharacters';
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
+import { SkillPlanVisitorNote } from '@/features/skills/planner/SkillPlanVisitorNote';
 import { markPlanDeleted, scheduleSync } from '@/sync';
 import type { OptimizeQueueToastState } from '@/lib/shortcuts';
 import { isSyncConfigured } from '@/app/syncStatus';
@@ -21,7 +24,10 @@ import { useDocumentTitleName } from '@/app/documentTitleName';
 export function SkillPlanEditor() {
   const { t } = useTranslation();
   const { planId } = useParams<{ planId: string }>();
-  const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
+  const realCharacterId = useActiveCharacter((state) => state.activeCharacterId);
+  const characterCount = useCharacterCountOrLoading();
+  const visitor = characterCount === 0 && realCharacterId === null;
+  const activeCharacterId = visitor ? VISITOR_OWNER_ID : realCharacterId;
   const hydrated = useActiveCharacter((state) => state.hydrated);
   const {
     loaded,
@@ -88,15 +94,16 @@ export function SkillPlanEditor() {
   const handleUpdate = useCallback(
     async (patch: PlanPatch) => {
       if (!loadedPlan) return;
-      await db.skillPlans.put({ ...loadedPlan, ...patch, updatedAt: Date.now() });
-      if (loadedPlan.characterId !== null && isSyncConfigured()) {
-        scheduleSync(loadedPlan.characterId, { collections: ['plans'] });
+      await db.skillPlans.update(loadedPlan.id, { ...patch, updatedAt: Date.now() });
+      const owner = (await db.skillPlans.get(loadedPlan.id))?.characterId;
+      if (owner !== undefined && isSyncConfigured()) {
+        scheduleSync(owner, { collections: ['plans'] });
       }
     },
     [loadedPlan]
   );
 
-  if (!hydrated || planQuery === undefined) {
+  if (!hydrated || planQuery === undefined || characterCount === undefined) {
     return <Spinner block="page" label={t('common.loading')} />;
   }
   if (activeCharacterId === null) return <Navigate to="/characters" replace />;
@@ -112,6 +119,7 @@ export function SkillPlanEditor() {
         actions={<div ref={setHeaderActionsEl} className="flex items-center gap-1.5" />}
       />
       <SkillsSubNav />
+      {visitor && <SkillPlanVisitorNote />}
 
       {!isDesktop && (
         <Link to="/skills/plans" className={buttonClassName({ size: 'sm' })}>

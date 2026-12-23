@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import { securityBand } from '@/engine/securityStatus';
 
 export const CUSTOMS_CODE_EXPERTISE_SKILL_ID = 33467;
@@ -41,31 +40,10 @@ export function customsRateSource(space: ColonySpace, level: number | null): Cus
   };
 }
 
-export function customsSourceText(source: CustomsRateSource, t: TFunction): string {
-  switch (source.kind) {
-    case 'highsec-skill':
-      return t('piShared.customsRateSource.highsec-skill', { level: source.level });
-    case 'highsec-unknown-skill':
-      return t('piShared.customsRateSource.highsec-unknown-skill');
-    case 'player-poco':
-      return t('piShared.customsRateSource.player-poco', {
-        space: t(`common.spaceOption.${source.space}`),
-      });
-  }
-}
-
 export function colonySpaceFor(security: number | null): ColonySpace {
   return security === null ? 'highsec' : securityBand(security);
 }
 
 export function customsRatePercent(rate: number): number {
   return Math.round(rate * 10_000) / 100;
-}
-
-export function hostRateFor(
-  planetId: number,
-  taxRateByPlanet: ReadonlyMap<number, number> | undefined,
-  taxRate: number
-): number {
-  return taxRateByPlanet?.get(planetId) ?? taxRate;
 }

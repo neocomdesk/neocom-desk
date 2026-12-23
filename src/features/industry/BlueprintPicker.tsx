@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LiveStatus, SearchInput } from '@/components/ui';
+import { Field, Fields, LiveStatus, SearchInput } from '@/components/ui';
 import {
   focusRingInsetClassName,
   rowInteractiveClassName,
@@ -22,6 +22,7 @@ interface BlueprintPickerProps {
   onPickInvention?: (entry: BlueprintCatalogEntry) => void;
   ownedBlueprints?: readonly CharacterBlueprint[];
   className?: string;
+  firstPlan?: boolean;
 }
 
 export function BlueprintPicker({
@@ -30,10 +31,12 @@ export function BlueprintPicker({
   onPickInvention,
   ownedBlueprints = [],
   className = '',
+  firstPlan = false,
 }: BlueprintPickerProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
   const inventionName = (entry: BlueprintCatalogEntry) =>
     t('industry.invention.planName', { blueprint: entry.blueprint.name });
 
@@ -52,15 +55,32 @@ export function BlueprintPicker({
     [catalog, query, inventable]
   );
 
+  const search = (
+    <SearchInput
+      ref={inputRef}
+      id={inputId}
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={t('industry.searchPlaceholder')}
+      aria-label={firstPlan ? undefined : t('industry.addPlan')}
+    />
+  );
+
   return (
     <div className={className}>
-      <SearchInput
-        ref={inputRef}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={t('industry.searchPlaceholder')}
-        aria-label={t('industry.addPlan')}
-      />
+      {firstPlan ? (
+        <Fields variant="stacked">
+          <Field
+            label={t('industry.firstPlan.label')}
+            htmlFor={inputId}
+            note={t('industry.firstPlan.hint')}
+          >
+            {search}
+          </Field>
+        </Fields>
+      ) : (
+        search
+      )}
       <LiveStatus>
         {query.trim() !== '' && t('industry.addPlanResults', { count: results.length })}
       </LiveStatus>

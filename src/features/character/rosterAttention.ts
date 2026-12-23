@@ -7,7 +7,7 @@ import { loadCharacterIndustryJobs, KEYS as JOBS_KEYS } from '@/features/industr
 import {
   loadCharacterPlanets,
   loadAllColonyDetails,
-  readCachedColonyDetails,
+  readColonyDetailsByCharacter,
   KEYS as PI_KEYS,
 } from '@/features/pi/data';
 import { colonyStatusFromPins } from '@/engine/pi/colonyPins';
@@ -46,14 +46,8 @@ function emptyEntry(characterId: number): AttentionEntry {
 async function grantedScopesByCharacter(
   characters: readonly CharacterRecord[]
 ): Promise<Map<number, readonly string[]>> {
-  const map = new Map<number, readonly string[]>();
-  await Promise.all(
-    characters.map(async (character) => {
-      const token = await db.tokens.get(character.characterId);
-      map.set(character.characterId, token?.scopes ?? []);
-    })
-  );
-  return map;
+  const tokens = await db.tokens.bulkGet(characters.map((c) => c.characterId));
+  return new Map(characters.map((c, i) => [c.characterId, tokens[i]?.scopes ?? []]));
 }
 
 function worstColonyStatus(statuses: readonly ColonyStatus[], nowMs: number): ColonyStatus {
@@ -79,42 +73,48 @@ async function cacheOnlyAttention(
     readCachedRows<CharacterPlanet[]>(ids, PI_KEYS.planets),
   ]);
 
-  return Promise.all(
-    characters.map(async (character) => {
-      const entry = emptyEntry(character.characterId);
-      const granted = scopes.get(character.characterId) ?? [];
-
-      if (granted.includes(JOBS_SCOPE)) {
-        const jobsRow = jobRows.get(character.characterId);
-        if (jobsRow) {
-          entry.jobCounts = runningJobCountsByCategory(toJobSlotJobs(jobsRow.data), nowMs);
-          entry.jobCountsFetchedAt = jobsRow.fetchedAt;
-        }
-      }
-
-      if (granted.includes(PLANETS_SCOPE)) {
-        const planetsRow = planetRows.get(character.characterId);
-        if (planetsRow) {
-          entry.piFetchedAt = planetsRow.fetchedAt;
-          const planets = planetsRow.data;
-          if (planets.length > 0) {
-            const details = await readCachedColonyDetails(
-              character.characterId,
-              planets.map((p) => p.planet_id)
-            );
-            const statuses = planets.map((planet) =>
-              statusFromPins(details.get(planet.planet_id)?.data.pins, nowMs)
-            );
-            const worst = worstColonyStatus(statuses, nowMs);
-            entry.piAttention = colonyAttention(worst, nowMs);
-            entry.piSoonestExpiryMs = worst.soonestExpiryMs;
-          }
-        }
-      }
-
-      return entry;
-    })
+  const details = await readColonyDetailsByCharacter(
+    new Map(
+      characters
+        .filter((c) => scopes.get(c.characterId)?.includes(PLANETS_SCOPE))
+        .map((c) => [
+          c.characterId,
+          planetRows.get(c.characterId)?.data.map((p) => p.planet_id) ?? [],
+        ])
+    )
   );
+
+  return characters.map((character) => {
+    const entry = emptyEntry(character.characterId);
+    const granted = scopes.get(character.characterId) ?? [];
+
+    if (granted.includes(JOBS_SCOPE)) {
+      const jobsRow = jobRows.get(character.characterId);
+      if (jobsRow) {
+        entry.jobCounts = runningJobCountsByCategory(toJobSlotJobs(jobsRow.data), nowMs);
+        entry.jobCountsFetchedAt = jobsRow.fetchedAt;
+      }
+    }
+
+    if (granted.includes(PLANETS_SCOPE)) {
+      const planetsRow = planetRows.get(character.characterId);
+      if (planetsRow) {
+        entry.piFetchedAt = planetsRow.fetchedAt;
+        const planets = planetsRow.data;
+        if (planets.length > 0) {
+          const colonies = details.get(character.characterId);
+          const statuses = planets.map((planet) =>
+            statusFromPins(colonies?.get(planet.planet_id)?.data.pins, nowMs)
+          );
+          const worst = worstColonyStatus(statuses, nowMs);
+          entry.piAttention = colonyAttention(worst, nowMs);
+          entry.piSoonestExpiryMs = worst.soonestExpiryMs;
+        }
+      }
+    }
+
+    return entry;
+  });
 }
 
 async function liveAttention(

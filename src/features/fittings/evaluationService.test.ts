@@ -42,7 +42,7 @@ describe('evaluationService without a Worker', () => {
     expect(await computeStatsOffThread(fitting, pilot, undefined, { overheated: false })).toBe(
       stats
     );
-    expect(computeFittingStats).toHaveBeenCalledWith(fitting, pilot, undefined, undefined, {
+    expect(computeFittingStats).toHaveBeenCalledWith(fitting, pilot, undefined, {
       overheated: false,
     });
   });

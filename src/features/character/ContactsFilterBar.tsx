@@ -78,7 +78,7 @@ export function ContactsFilterBar({
           value={filter.text}
           onChange={(event) => onChange({ ...filter, text: event.target.value })}
           placeholder={t('contacts.searchPlaceholder')}
-          aria-label={t('contacts.searchPlaceholder')}
+          aria-label={t('contacts.searchLabel')}
           className="min-w-48 flex-1"
         />
       }

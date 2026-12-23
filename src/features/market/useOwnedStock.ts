@@ -15,9 +15,12 @@ export interface OwnedStock {
   failed: boolean;
   selection: SystemPick;
   systems: readonly OwnedSystem[];
+  unavailable: readonly string[];
+  retry: () => void;
 }
 
 const NO_SYSTEMS: readonly OwnedSystem[] = [];
+const NO_NAMES: readonly string[] = [];
 const NO_PLACES: ReadonlyMap<number, number> = new Map();
 
 export function useOwnedStock(
@@ -43,8 +46,12 @@ export function useOwnedStock(
   return {
     owned: counts?.owned ?? null,
     spare: counts?.spare ?? null,
-    failed: load.status === 'failed',
+    failed:
+      load.status === 'failed' ||
+      (locations?.lists.length === 0 && locations.unavailable.length > 0),
     selection,
     systems: locations?.systems ?? NO_SYSTEMS,
+    unavailable: locations?.unavailable ?? NO_NAMES,
+    retry: load.retry,
   };
 }

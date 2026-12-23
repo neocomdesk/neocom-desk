@@ -1,11 +1,10 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useNavBadges } from './navBadges';
-import { Fragment, memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, Tooltip } from '@/components/ui';
-import { Caret } from '@/components/ui/Disclosure';
+import { Button, SegmentedControl } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import {
@@ -18,29 +17,24 @@ import {
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import {
   focusRingClassName,
-  focusRingInsetClassName,
   interactiveClassName,
   rowInteractiveClassName,
 } from '@/components/ui/controlStyles';
 import { commandPaletteDisplayKey, isApplePlatform } from '@/lib/shortcuts';
 import { useCorpAccess } from '@/features/corp/useCorpAccess';
 import { useCorpViewCapabilities } from '@/features/corp/useCorpViewCapabilities';
-import { useSrpNavVisible } from '@/features/corp/srp/useSrpNavVisible';
 import { useActiveCorporationId } from '@/features/corp/owner';
-import { useHiddenTabPaths } from './useHiddenTabPaths';
 import { useCommandPalette } from '@/features/commandPalette/store';
 import { useLockedRoutes } from './useGrantedScopes';
 import { lockedTipKey, useVisitorMode, visitorLocked } from './visitorMode';
 import {
   isNavPageAvailable,
-  listNavDestinations,
   NAV_LOCK_PATHS,
   railGroups,
-  type NavDestination,
   type NavPage,
   type NavPagePath,
 } from './navDestinations';
-import { canHide, navPlaceFor, viewsByPage } from './navRail';
+import { canHide, navPageFor, railSide, sideOf, type RailSide } from './navRail';
 import { useHiddenNav } from './navPreferences';
 import { NavColorPicker, NavHideToggle, NavItem } from './NavItem';
 
@@ -103,14 +97,10 @@ function NavGroupLabel({ id, children }: { id: string; children: string }) {
 
 interface RailPageProps {
   page: NavPage;
-  views: readonly NavDestination[];
-  open: boolean;
-  onToggle: (path: string) => void;
   locked: boolean;
   visitor: boolean;
-  hidden: ReadonlySet<string>;
+  hidden: boolean;
   editing: boolean;
-  activeViewPath: string | null;
   badge?: number;
   badgeLabelKey?: string;
   attention?: boolean;
@@ -120,108 +110,36 @@ const EDIT_BUTTON_SIZE = 'md:size-6!';
 
 const RailPage = memo(function RailPage({
   page,
-  views,
-  open,
-  onToggle,
   locked,
   visitor,
   hidden,
   editing,
-  activeViewPath,
   badge,
   badgeLabelKey,
   attention,
 }: RailPageProps) {
   const { t } = useTranslation();
-  const listId = useId();
   const label = t(page.labelKey);
-  const pageHidden = hidden.has(page.path);
-  const visibleViews = editing
-    ? views
-    : views.filter((view) => !hidden.has(view.path) || view.path === activeViewPath);
-  const shownViews =
-    page.selfViewLabelKey && visibleViews.length > 0
-      ? [{ path: page.path, label: t(page.selfViewLabelKey), locked: false }, ...visibleViews]
-      : visibleViews;
-
   return (
-    <div>
-      <div className="flex items-center gap-0.5">
-        <NavItem
-          to={page.path}
+    <div className="flex items-center gap-0.5">
+      <NavItem
+        to={page.path}
+        label={label}
+        locked={locked}
+        lockedTipKey={lockedTipKey(visitor)}
+        badge={badge}
+        badgeLabelKey={badgeLabelKey}
+        attention={attention}
+        className={cx('flex-1', editing && 'tracking-wider!', editing && hidden && 'line-through')}
+      />
+      {editing && <NavColorPicker path={page.path} label={label} className={EDIT_BUTTON_SIZE} />}
+      {editing && canHide(page.path) && (
+        <NavHideToggle
+          path={page.path}
           label={label}
-          locked={locked}
-          lockedTipKey={lockedTipKey(visitor)}
-          badge={badge}
-          badgeLabelKey={badgeLabelKey}
-          attention={attention}
-          className={cx(
-            'flex-1',
-            editing && 'tracking-wider!',
-            editing && pageHidden && 'line-through'
-          )}
+          hidden={hidden}
+          className={EDIT_BUTTON_SIZE}
         />
-        {shownViews.length > 0 && (
-          <IconButton
-            variant="plain"
-            size="sm"
-            onClick={() => onToggle(page.path)}
-            aria-expanded={open}
-            aria-controls={listId}
-            label={t('nav.pageViews', { page: label })}
-            icon={<Caret expanded={open} />}
-            className={editing ? EDIT_BUTTON_SIZE : undefined}
-          />
-        )}
-        {editing && <NavColorPicker path={page.path} label={label} className={EDIT_BUTTON_SIZE} />}
-        {editing && canHide(page.path) && (
-          <NavHideToggle
-            path={page.path}
-            label={label}
-            hidden={pageHidden}
-            className={EDIT_BUTTON_SIZE}
-          />
-        )}
-      </div>
-      {open && shownViews.length > 0 && (
-        <ul id={listId} aria-label={label} className="mt-0.5 mb-1 ml-4 border-l border-line">
-          {shownViews.map((view) => {
-            const viewHidden = hidden.has(view.path);
-            const active = view.path === activeViewPath;
-            const link = (
-              <Link
-                to={view.path}
-                aria-current={active ? 'page' : undefined}
-                data-locked={view.locked ? 'true' : undefined}
-                className={cx(
-                  '-ml-px flex min-h-7 min-w-0 flex-1 items-center gap-1.5 border-l py-1 pr-1 pl-3 text-xs',
-                  interactiveClassName,
-                  focusRingInsetClassName,
-                  active
-                    ? 'border-accent text-accent'
-                    : 'border-transparent text-text-dim hover:text-text active:bg-panel-2',
-                  editing && viewHidden && 'line-through'
-                )}
-              >
-                <span className="min-w-0 truncate">{view.label}</span>
-                {view.locked && (
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto size-1.5 shrink-0 rounded-full bg-warning"
-                  />
-                )}
-              </Link>
-            );
-            return (
-              <li key={view.path} className="flex items-center">
-                {view.locked ? <Tooltip content={t(lockedTipKey(visitor))}>{link}</Tooltip> : link}
-                {editing && view.path !== page.path && (
-                  <NavHideToggle path={view.path} label={view.label} hidden={viewHidden} />
-                )}
-              </li>
-            );
-          })}
-        </ul>
       )}
     </div>
   );
@@ -229,16 +147,15 @@ const RailPage = memo(function RailPage({
 
 export function RailNav() {
   const { pathname } = useLocation();
-  const { pagePath, viewPath } = navPlaceFor(pathname);
-  return <RailNavBody current={pagePath} activeViewPath={viewPath} />;
+  return <RailNavBody current={navPageFor(pathname)} pathname={pathname} />;
 }
 
 const RailNavBody = memo(function RailNavBody({
   current,
-  activeViewPath,
+  pathname,
 }: {
   current: NavPagePath | null;
-  activeViewPath: string | null;
+  pathname: string;
 }) {
   const { t } = useTranslation();
   const locked = useLockedRoutes(NAV_LOCK_PATHS);
@@ -248,14 +165,28 @@ const RailNavBody = memo(function RailNavBody({
   const capabilities = useCorpViewCapabilities();
   const corporationId = useActiveCorporationId();
   const corpVisible = corpState === 'ready' && corporationId !== null;
-  const srpVisible = useSrpNavVisible();
   const hiddenList = useHiddenNav((state) => state.value);
   const hidden = useMemo(() => new Set(hiddenList), [hiddenList]);
   const [editing, setEditing] = useState(false);
+  const [{ for: sidePath, value: side }, setSide] = useState(() => ({
+    for: pathname,
+    value: railSide('pilot', current),
+  }));
+  if (sidePath !== pathname) setSide({ for: pathname, value: railSide(side, current) });
   const focusAfterCommit = useFocusAfterCommit();
   const doneRef = useRef<HTMLButtonElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const groupId = useId();
+  const railPages = (groupPages: readonly NavPage[]) =>
+    groupPages.filter(
+      (page) =>
+        isNavPageAvailable(page, corpVisible, capabilities) &&
+        (editing || !hidden.has(page.path) || page.path === current)
+    );
+  const groups = RAIL_GROUPS.map((group) => ({ ...group, pages: railPages(group.pages) }));
+  const hasCorpSide = groups.some((group) => group.id === 'corp' && group.pages.length > 0);
+  const shownSide = hasCorpSide ? side : 'pilot';
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
@@ -283,93 +214,87 @@ const RailNavBody = memo(function RailNavBody({
       settle();
       for (const type of userEvents) nav.removeEventListener(type, settle);
     };
-  }, [current, activeViewPath]);
+  }, [current, shownSide]);
 
-  const [open, setOpen] = useState<{ for: NavPagePath | null; path: string | null }>({
-    for: current,
-    path: current,
-  });
-  if (open.for !== current) setOpen({ for: current, path: current });
-
-  const hiddenTabPaths = useHiddenTabPaths();
-  const views = useMemo(
-    () =>
-      viewsByPage(
-        listNavDestinations({
-          locked,
-          corpVisible,
-          corpCapabilities: capabilities,
-          srpVisible,
-          t,
-          hiddenTabPaths,
-        })
-      ),
-    [locked, corpVisible, capabilities, srpVisible, t, hiddenTabPaths]
-  );
-
-  const groupId = useId();
-  const toggleOpen = useCallback(
-    (path: string) => setOpen((state) => ({ ...state, path: state.path === path ? null : path })),
-    []
-  );
+  const sideOption = (value: RailSide) => {
+    const label = t(`nav.side.${value}`);
+    const flagged =
+      value !== shownSide &&
+      groups.some(
+        (group) =>
+          sideOf(group.id) === value &&
+          group.pages.some((page) => {
+            const { attention, badge } = navBadge(page.path);
+            return attention || (badge ?? 0) > 0;
+          })
+      );
+    const attentionLabel = flagged ? t('nav.needsAttention', { label }) : undefined;
+    return { value, label, attentionLabel };
+  };
 
   return (
     <>
       <GoToButton />
+      {hasCorpSide && (
+        <div className="mx-2 mt-2 shrink-0">
+          <SegmentedControl
+            label={t('nav.side.label')}
+            options={[sideOption('pilot'), sideOption('corp')]}
+            value={shownSide}
+            onChange={(value) => setSide((state) => ({ ...state, value }))}
+            fill
+            size="sm"
+          />
+        </div>
+      )}
+      {editing && (
+        <div className="mx-2 mt-2 shrink-0 rounded-xs border border-accent-dim bg-panel-2 p-2 text-xs text-text">
+          <p>{t('nav.editHint')}</p>
+          <Button
+            ref={doneRef}
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              setEditing(false);
+              focusAfterCommit(editRef);
+            }}
+          >
+            {t('nav.editDone')}
+          </Button>
+        </div>
+      )}
       <nav
         ref={navRef}
         aria-label={t('nav.railLabel')}
         className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2"
       >
-        {editing && (
-          <div className="mb-1 rounded-xs border border-accent-dim bg-panel-2 p-2 text-xs text-text">
-            <p>{t('nav.editHint')}</p>
-            <Button
-              ref={doneRef}
-              size="sm"
-              className="mt-2"
-              onClick={() => {
-                setEditing(false);
-                focusAfterCommit(editRef);
-              }}
-            >
-              {t('nav.editDone')}
-            </Button>
-          </div>
-        )}
-        {RAIL_GROUPS.map((group) => {
-          const pages = group.pages.filter(
-            (page) =>
-              isNavPageAvailable(page, corpVisible, capabilities) &&
-              (editing || !hidden.has(page.path) || page.path === current)
-          );
-          if (pages.length === 0) return null;
+        {groups.map((group) => {
+          if (sideOf(group.id) !== shownSide || group.pages.length === 0) {
+            return null;
+          }
+          const headed = group.labelKey !== null && group.id !== 'corp';
           return (
             <Fragment key={group.id}>
-              {group.labelKey !== null && (
-                <NavGroupLabel id={`${groupId}-${group.id}`}>{t(group.labelKey)}</NavGroupLabel>
+              {headed && (
+                <NavGroupLabel id={`${groupId}-${group.id}`}>{t(group.labelKey!)}</NavGroupLabel>
               )}
               <div
-                role={group.labelKey !== null ? 'group' : undefined}
-                aria-labelledby={group.labelKey !== null ? `${groupId}-${group.id}` : undefined}
+                role={headed ? 'group' : undefined}
+                aria-labelledby={headed ? `${groupId}-${group.id}` : undefined}
                 className="flex flex-col gap-0.5"
               >
-                {pages.map((page) => (
+                {group.pages.map((page) => (
                   <RailPage
                     key={page.path}
                     page={page}
-                    views={views.get(page.path) ?? []}
-                    open={open.path === page.path}
-                    onToggle={toggleOpen}
                     locked={visitorLocked(
                       visitor,
                       page.path,
                       page.gating === 'scope' && locked.has(page.path)
                     )}
                     visitor={visitor}
-                    hidden={hidden}
+                    hidden={hidden.has(page.path)}
                     editing={editing}
-                    activeViewPath={activeViewPath}
                     {...navBadge(page.path)}
                   />
                 ))}
@@ -382,11 +307,13 @@ const RailNavBody = memo(function RailNavBody({
             ref={editRef}
             type="button"
             onClick={() => {
+              setSide((state) => ({ ...state, value: shownSide }));
               setEditing(true);
+              navRef.current?.scrollTo?.({ top: 0 });
               focusAfterCommit(doneRef);
             }}
             className={cx(
-              'mt-3 flex min-h-7 items-center gap-1.5 rounded-xs px-2 text-left text-[0.6875rem] text-text-dim hover:text-text',
+              'mt-1 flex min-h-7 items-center gap-1.5 rounded-xs px-2 text-left text-[0.6875rem] text-text-dim hover:text-text',
               rowInteractiveClassName,
               focusRingClassName
             )}

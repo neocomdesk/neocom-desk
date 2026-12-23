@@ -28,6 +28,12 @@ VIDEO_CHROMIUM=/opt/pw-browsers/chromium VITE_EVE_CLIENT_ID=sandbox VIDEO_OUT=<d
 
 Emulator ports default to Firestore 8191 and Auth 9191; set `VIDEO_FIRESTORE_PORT`, `VIDEO_AUTH_PORT` and `VIDEO_VITE_PORT` so two captures can run side by side. Only scenes that use Firestore need the emulators running. The Vite port defaults to 5173 for every spec (V11 used 5191 and V12 5192 before); with `reuseExistingServer` a spec attaches to whatever already serves that port, so set `VIDEO_VITE_PORT` when a dev server is running in the main checkout.
 
+## Personas: a visitor, a new player and a one-year veteran
+
+`scenes/personas/world.ts` exports `openPersona(page, 'visitor' | 'new' | 'veteran', language)`. The new player has one two-day-old character and no data. The veteran has 24 characters in three groups with 365 days of wallet, net worth, mining and job history, 28 Build Plans, 14 Skill Plans, 320 alerts and three mining tax Payees. Use it to check a page at scale and at zero.
+
+`captures/personas-audit.video.ts` walks every page as each persona at 1440 and 390 and writes a screenshot plus a JSON report (page height, sideways overflow, small targets, clipped text). Narrow it with `AUDIT_PERSONAS`, `AUDIT_WIDTHS`, `AUDIT_LANGS` and `AUDIT_ONLY` (a path regex). Pages that need Firebase (Moons, SRP, Vetting, Communities, public contract search) show their error state.
+
 ## API: `openWorld(page, path, options)`
 
 | option      | default                                                                                | meaning                                                                                                                                                                            |

@@ -1,6 +1,6 @@
 import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
 
-export const INTERPLANETARY_CONSOLIDATION_SKILL_ID = 2495;
+const INTERPLANETARY_CONSOLIDATION_SKILL_ID = 2495;
 
 export { PLANET_SLOTS_MAX, planetSlots, type PlanetSlots } from './planetSlotsModel';
 

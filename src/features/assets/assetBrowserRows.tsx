@@ -1,6 +1,7 @@
 import { formatCount } from '@/lib/formatCount';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { type ReactElement, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { RENAME_PLACE_STATE } from './renamePlaceState';
 import { NicknamedName } from '@/features/assets/PlaceName';
@@ -21,6 +22,7 @@ import {
   rowInteractiveClassName,
   tappableRowClassName,
 } from '@/components/ui/controlStyles';
+import { useOpenAfterMenu } from '@/components/ui/useOpenAfterMenu';
 import { useLiftAfterHoldGuard } from '@/components/ui/liftAfterHold';
 import { ItemInfoLink } from '@/features/entities';
 import { formatUnitVolume } from '@/lib/volume';
@@ -93,13 +95,36 @@ export function JumpsAwayText({
 
 interface CharacterBadgeProps {
   characterName: string;
+  inline?: boolean;
 }
 
-export function CharacterBadge({ characterName }: CharacterBadgeProps) {
+export function CharacterBadge({ characterName, inline = false }: CharacterBadgeProps) {
   return (
-    <span className="ml-1.5 shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem] text-text-dim">
+    <span
+      className={cx(
+        'shrink-0 rounded-xs bg-panel-2 px-1 py-0.5 text-[0.6875rem] text-text-dim',
+        !inline && 'ml-1.5'
+      )}
+    >
       {characterName}
     </span>
+  );
+}
+
+function OwnersBadge({ names, t }: { names: readonly string[]; t: Translate }) {
+  const { i18n } = useTranslation();
+  if (names.length === 1) return <CharacterBadge inline characterName={names[0]} />;
+  const list = new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(names);
+  return (
+    <Tooltip content={list}>
+      <span className="pointer-events-auto relative z-10 inline-flex">
+        <CharacterBadge
+          inline
+          characterName={t('stockTargets.holders.characters', { count: names.length })}
+        />
+        <span className="sr-only">{list}</span>
+      </span>
+    </Tooltip>
   );
 }
 
@@ -145,8 +170,11 @@ interface LocationRowProps {
   jumpsAway: JumpsAwayResult | undefined;
   itemCount: number;
   estimatedValue: number;
+  ownerNames?: readonly string[];
   pinState: PinState;
   onTogglePin: () => void;
+  onLinkPlanet?: () => void;
+  linked?: boolean;
   unresolvedParent?: boolean;
   showPin?: boolean;
   selectMode: boolean;
@@ -164,8 +192,11 @@ export function LocationRow({
   jumpsAway,
   itemCount,
   estimatedValue,
+  ownerNames = [],
   pinState,
   onTogglePin,
+  onLinkPlanet,
+  linked = false,
   unresolvedParent = false,
   showPin = true,
   selectMode,
@@ -177,9 +208,11 @@ export function LocationRow({
     kind: 'station',
     pinnable: showPin,
     renamable: showPin,
+    linkable: onLinkPlanet !== undefined,
     resolved: !unresolvedParent,
   });
   const navigate = useNavigate();
+  const afterMenu = useOpenAfterMenu();
   const pinned = pinState !== 'unpinned';
   const row = (
     <div
@@ -219,7 +252,7 @@ export function LocationRow({
           />
           <span className="flex flex-wrap items-center gap-x-1.5 text-[0.6875rem] text-text-dim">
             {unresolvedParent ? (
-              <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
+              !linked && <span className="text-warning">{t('assets.unresolved.rowHint')}</span>
             ) : (
               <JumpsAwayText
                 result={jumpsAway}
@@ -228,7 +261,7 @@ export function LocationRow({
                 linkClassName="pointer-events-auto relative z-10 -my-1.5 py-1.5"
               />
             )}
-            <span aria-hidden="true">·</span>
+            {!(unresolvedParent && linked) && <span aria-hidden="true">·</span>}
             <span className="tabular-nums">{t('assets.itemCount', { count: itemCount })}</span>
             <span aria-hidden="true">·</span>
             <span
@@ -239,6 +272,7 @@ export function LocationRow({
             >
               <IskAmount value={estimatedValue} decimals={0} />
             </span>
+            {ownerNames.length > 0 && <OwnersBadge names={ownerNames} t={t} />}
           </span>
         </span>
         {pinned && !unresolvedParent && showPin && (
@@ -262,6 +296,7 @@ export function LocationRow({
   return (
     <RowActionsMenu
       name={label}
+      onCloseAutoFocus={afterMenu.onCloseAutoFocus}
       items={
         <PlaceRowMenuItems
           actions={actions}
@@ -270,6 +305,8 @@ export function LocationRow({
           pinState={pinState}
           onTogglePin={onTogglePin}
           onRename={() => void navigate(href, { state: RENAME_PLACE_STATE })}
+          linked={linked}
+          onLinkPlanet={onLinkPlanet && (() => afterMenu.run(onLinkPlanet))}
           t={t}
         />
       }

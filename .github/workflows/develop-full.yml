@@ -50,7 +50,7 @@ jobs:
   report:
     needs: [ci]
     # `ci` itself failed, not `settle` (a timeout there ran no tests).
-    if: needs.ci.result == 'failure'
+    if: ${{ !cancelled() && needs.ci.result == 'failure' }}
     runs-on: ubuntu-latest
     steps:
       - name: Open an issue for the failing run

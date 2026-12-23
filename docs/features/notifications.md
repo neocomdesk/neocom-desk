@@ -161,6 +161,14 @@ Hedged = push wording hedges because an ordinary in-game action while the app is
 - `unregisterProjectionRegistration` / `unregisterDeviceForWebPush` delete the FCM token when the last Character leaves.
 - Service worker `push` handler (`pushHandler.ts`): parses `data` (`characterId`, `eventId`, `occurrenceKey`, `title`, `body`, optional `eveType`, `fireAt`); unparseable payload still shows a fallback notification (WebKit revokes a subscription if a push shows nothing); records a feed row (id = occurrence key, `firedAt = min(fireAt, now)`, `notifiedHereAt = now`); shows notification and writes the feed in parallel (`allSettled`).
 
+## Daily summary (closed app, opt-in)
+
+Settings > Notifications, per device, default off: hour (local), industry jobs, extraction cycles. The app stamps `digestAt` (`nextDigestSlot`, Quiet Time applied) on those rows; `registerDevice` stores it as `fireAt` with `completedAt`, keeps completed rows across refreshes, and `dispatchProjections` sends one `digest` push per device per send time (`digestSentSlot`). The service worker localizes it from copy the app saved in Dexie, drops snoozed items and writes the feed rows.
+
+- **Deploy:** functions first (`firebase deploy --only functions`: `dispatchProjections`, `alertsCall`), then the app. An older server ignores `digestAt` and sends instantly; the app keeps popups on until `registerDevice` answers `dailyDigest`.
+- **Cost:** no new function, query or index; one transaction per device per summary.
+- **Rollback:** redeploying the old functions sends held rows one by one at their send time.
+
 ## Server-pushed events (closed app)
 
 ADR 0027, decision `20261025-073433-server-pushed-events-community-triggers-polled-price-alerts`, issue #5121. The events the backend can push with no EVE token: `SERVER_PUSHED_EVENT_IDS` in `serverEvents.ts`.

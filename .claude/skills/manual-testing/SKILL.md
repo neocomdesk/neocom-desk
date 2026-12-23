@@ -15,7 +15,7 @@ Officer/character `90000001` "Test Pilot", corp `98000001` "Test Corp", owner ha
 
 ## Steps
 
-1. **Java.** The Firestore emulator is a JAR and the box has none. Download a portable JRE into the scratchpad, never system-wide:
+1. **Java.** The Firestore emulator is a JAR. Use the installed `java` (`command -v java`). If there is none, download a portable JRE into the scratchpad, never system-wide:
    `curl -fsSL -o jre.tgz "https://api.adoptium.net/v3/binary/latest/21/ga/linux/x64/jre/hotspot/normal/eclipse" && tar xzf jre.tgz`, then prefix `PATH` with its `bin/` for the emulator command.
 2. **Emulators.** (needs `VITE_EVE_CLIENT_ID` from `.env`) `npm run emulators` in the background (`setsid nohup … &`); wait for "All emulators ready".
 3. **Seed.** `node scripts/dev/seed-corp-tax-book.mjs --corp 98000001 --corp-name "Test Corp" --officer 90000001 --officer-name "Test Pilot" --owner-hash OWNERHASH1 --member 90000002 --guest 90000003 [--extra 12]`. It wipes the emulator first (SRP is seeded by the same script, so rerun it, not a piece of it). Adds 6 refineries on 3 systems, extractions in every state, miners, statements, and paid / partial / over / unmatched / not-tax / manual payments. It prints the guest-facing verify URL at the end. To mock more (groups, feeders), extend that script in the schema of `functions/src/corpTaxBookStore.ts`.

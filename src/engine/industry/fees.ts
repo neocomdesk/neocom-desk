@@ -91,7 +91,7 @@ export function modifyOrderFee(
   return Math.max(MIN_BROKER_FEE_ISK, onNewValue + onIncrease);
 }
 
-function breakEvenPriceAtRate(
+export function breakEvenPriceAtRate(
   totalCost: number,
   quantity: number,
   taxPct: number,

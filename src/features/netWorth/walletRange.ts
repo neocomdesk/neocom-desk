@@ -1,6 +1,6 @@
 import { createLocalSetting } from '@/lib/useLocalSetting';
 
-export const WALLET_RANGES = ['7', '30', '90'] as const;
+export const WALLET_RANGES = ['7', '30', '90', '365'] as const;
 export type WalletRange = (typeof WALLET_RANGES)[number];
 
 export const useWalletRange = createLocalSetting<WalletRange>({

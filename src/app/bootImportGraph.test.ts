@@ -157,6 +157,16 @@ describe('startup import graph', () => {
     ]);
   });
 
+  it('lets the fitting editor download start without loading any editor code', () => {
+    const { parent } = walkFrom(['/src/features/fittings/warmFittingEditor.ts']);
+    expect([...parent.keys()].filter((file) => !bootGraph.parent.has(file)).sort()).toEqual([
+      '/src/features/fittings/dogmaEngineAssets.ts',
+      '/src/features/fittings/dogmaEngineLoader.ts',
+      '/src/features/fittings/dogmaEngineStatus.ts',
+      '/src/features/fittings/warmFittingEditor.ts',
+    ]);
+  });
+
   it('reaches no firebase import without crossing a dynamic import()', () => {
     expect(bootGraph.firebaseLeaks).toEqual([]);
   });

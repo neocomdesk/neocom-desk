@@ -1,6 +1,14 @@
 import { describe, it, expect, vi } from 'vitest';
 import type { ComponentType } from 'react';
-import { guarded, isRouteChunkFailure, named, remembered } from './routeChunks';
+import {
+  FITTING_EDITOR_PATH,
+  guarded,
+  isRouteChunkFailure,
+  named,
+  remembered,
+  routePathFor,
+} from './routeChunks';
+import { FITTING_EDIT_PATH } from '@/features/fittings/fittingRoutes';
 
 const Page: ComponentType = () => null;
 
@@ -118,5 +126,27 @@ describe('isRouteChunkFailure', () => {
       expect(isRouteChunkFailure(new TypeError(message))).toBe(true);
     }
     expect(isRouteChunkFailure(new TypeError('Failed to fetch'))).toBe(false);
+  });
+});
+
+describe('routePathFor', () => {
+  it.each([
+    ['/overview', '/overview'],
+    ['/ships/fittings/edit', '/ships'],
+    ['/ships/fittings/compare', '/ships/fittings/compare'],
+    ['/fleets/stats', '/fleets/stats'],
+    ['/fleets/abc', '/fleets/:opId'],
+    ['/skills/plans', '/skills/plans'],
+    ['/skills/plans/abc', '/skills/plans/:planId'],
+    ['/market/browser/', '/market'],
+    ['/', null],
+    ['/callback', null],
+    ['/shipsy', null],
+  ])('%s loads %s', (pathname, expected) => {
+    expect(routePathFor(pathname)).toBe(expected);
+  });
+
+  it('names the editor by the path its tab declares', () => {
+    expect(FITTING_EDITOR_PATH).toBe(FITTING_EDIT_PATH);
   });
 });

@@ -7,7 +7,7 @@ export async function computeCargoHolds(
   fitting: Fitting,
   profile: PilotProfile
 ): Promise<CargoHold[]> {
-  const stats = await computeFittingStats(fitting, profile, undefined, undefined, {
+  const stats = await computeFittingStats(fitting, profile, undefined, {
     overheated: false,
   });
   return holdsFromStats(stats.holds);
@@ -17,7 +17,7 @@ export async function computePackHolds(
   fitting: Fitting,
   profile: PilotProfile
 ): Promise<PackHold[]> {
-  const { holds } = await computeFittingStats(fitting, profile, undefined, undefined, {
+  const { holds } = await computeFittingStats(fitting, profile, undefined, {
     overheated: false,
   });
   const out: PackHold[] = [];
