@@ -91,6 +91,22 @@ describe('CashFlowPanel', () => {
     expect(await screen.findByText(/Journal history starts/)).toBeInTheDocument();
   });
 
+  it('says what shows here instead of an empty chart when the journals hold no entries', async () => {
+    load([]);
+    renderPanel();
+    expect(await screen.findByText('No journal entries')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'ISK flow' })).toBeInTheDocument();
+    expect(screen.queryByTestId('bars')).not.toBeInTheDocument();
+    expect(screen.queryByText('Earned')).not.toBeInTheDocument();
+  });
+
+  it('keeps the chart when the only entries are older than the range', async () => {
+    load([line(200, 100)]);
+    renderPanel();
+    expect(await screen.findByTestId('bars')).toBeInTheDocument();
+    expect(screen.queryByText('No journal entries')).not.toBeInTheDocument();
+  });
+
   it('draws nothing when no Character journal loaded', async () => {
     vi.mocked(loadAllCharactersJournals).mockResolvedValue({
       loaded: [],

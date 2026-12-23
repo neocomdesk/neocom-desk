@@ -10,6 +10,7 @@ interface GroupSectionHeaderProps {
   group: CharacterGroup;
   index: number;
   groupCount: number;
+  cardCount: number;
   onRename: (id: string, name: string) => void;
   onRemove: (id: string) => void;
   onMove: (index: number, direction: -1 | 1) => void;
@@ -19,6 +20,7 @@ export function GroupSectionHeader({
   group,
   index,
   groupCount,
+  cardCount,
   onRename,
   onRemove,
   onMove,
@@ -63,10 +65,11 @@ export function GroupSectionHeader({
       ) : (
         <h2
           data-group-heading={group.id}
-          className="flex-1 truncate text-xs font-semibold tracking-widest text-text-dim uppercase focus:outline-none"
+          className="flex min-w-0 flex-1 gap-1 text-xs font-semibold tracking-widest text-text-dim uppercase focus:outline-none"
           onDoubleClick={() => setRenaming(true)}
         >
-          {group.name}
+          <span className="truncate">{group.name}</span>{' '}
+          <span className="shrink-0 tabular-nums">· {cardCount}</span>
         </h2>
       )}
       <IconButton

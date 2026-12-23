@@ -60,8 +60,11 @@ export function CharactersCardView({
 }) {
   const { t } = useTranslation();
 
+  const visibleIds = (characterIds: readonly number[]) =>
+    characterIds.filter((id) => charactersById.has(id) && matchesFilters(id));
+
   function renderCardList(characterIds: readonly number[]) {
-    const filteredIds = characterIds.filter((characterId) => matchesFilters(characterId));
+    const filteredIds = visibleIds(characterIds);
     if (filteredIds.length === 0) return null;
 
     const sortedIds = partitionStarredFirst(
@@ -106,6 +109,7 @@ export function CharactersCardView({
             group={group}
             index={index}
             groupCount={groups.length}
+            cardCount={visibleIds(group.characterIds).length}
             onRename={onRenameGroup}
             onRemove={onRemoveGroup}
             onMove={onMoveGroup}
@@ -123,9 +127,9 @@ export function CharactersCardView({
           {groups.length > 0 && (
             <h2
               data-ungrouped-heading
-              className="text-xs font-semibold tracking-widest text-text-dim uppercase focus:outline-none"
+              className="text-xs font-semibold tracking-widest text-text-dim uppercase tabular-nums focus:outline-none"
             >
-              {t('characters.ungrouped')}
+              {t('characters.ungrouped')} · {visibleIds(ungroupedIds).length}
             </h2>
           )}
           {renderCardList(ungroupedIds)}

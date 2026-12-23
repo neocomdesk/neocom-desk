@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, within, waitFor } from '@testing-library/react';
+import { act, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { sdeRecordJson } from '@/test/sdeType';
 import { sdeStationHandlers } from '@/test/sdeStation';
 import { db } from '@/db';
 import { PHONE_QUERY } from '@/lib/useIsPhone';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { stubViewport } from '@/test/viewport';
 import { exportRows } from '@/lib/downloadCsv';
 import {
@@ -48,7 +49,7 @@ vi.mock('@/lib/downloadCsv', async (importOriginal) =>
 
 installAssetsHarness();
 
-describe('cross-character search (issue #85)', () => {
+describe('cross-character assets (issue #85)', () => {
   const CHAR_ID_2 = 92;
 
   beforeEach(async () => {
@@ -120,6 +121,164 @@ describe('cross-character search (issue #85)', () => {
 
     expect(await screen.findByText('Pyerite')).toBeInTheDocument();
     expect(screen.getByText('Pilot Two')).toBeInTheDocument();
+  });
+
+  describe('browsing with every Character picked', () => {
+    const AMARR = 'Amarr VIII - Emperor Family Academy';
+    const pyerite = (over: Record<string, unknown> = {}) => ({
+      item_id: 200,
+      type_id: 35,
+      quantity: 3,
+      location_id: 60003762,
+      location_type: 'station' as const,
+      location_flag: 'Hangar',
+      is_singleton: false,
+      ...over,
+    });
+    const altAssets = (...rows: unknown[]) =>
+      http.get(`https://esi.evetech.net/characters/${CHAR_ID_2}/assets`, () =>
+        HttpResponse.json(rows, { headers: { 'X-Pages': '1' } })
+      );
+
+    beforeEach(() => {
+      server.use(
+        http.get('https://esi.evetech.net/markets/prices', () =>
+          HttpResponse.json([
+            { type_id: 34, average_price: 10 },
+            { type_id: 35, average_price: 100 },
+          ])
+        )
+      );
+    });
+
+    function open(path: string) {
+      window.history.pushState({}, '', path);
+      renderAssetsRoute();
+    }
+
+    async function expectTotal(text: RegExp) {
+      await waitFor(() => expect(screen.getByTestId('assets-total-value')).toHaveTextContent(text));
+    }
+
+    it('lists and totals every Character without a search, naming the holder of a place', async () => {
+      open('/assets/items?chars=all');
+
+      expect(await screen.findByRole('link', { name: AMARR })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: JITA })).toBeInTheDocument();
+      expect(screen.getByText('Pilot Two')).toBeInTheDocument();
+      expect(screen.queryByText('Pilot One')).not.toBeInTheDocument();
+      expect(screen.getByText('2 locations', { exact: false })).toBeInTheDocument();
+      await expectTotal(/5,300/);
+    });
+
+    it('says whose list was cut short, since the total then runs low', async () => {
+      const user = userEvent.setup({ delay: null });
+      server.use(
+        http.get(`https://esi.evetech.net/characters/${CHAR_ID_2}/assets`, ({ request }) =>
+          (new URL(request.url).searchParams.get('page') ?? '1') === '1'
+            ? HttpResponse.json([pyerite()], { headers: { 'X-Pages': '2' } })
+            : HttpResponse.json({ error: 'gone' }, { status: 404 })
+        )
+      );
+      renderAssetsRoute();
+      await screen.findByText(JITA);
+      expect(screen.queryByText(/some assets are missing/i)).not.toBeInTheDocument();
+
+      await selectAllCharacters(user);
+
+      expect(
+        await screen.findByText(/some assets are missing for Pilot Two, so totals are too low/i)
+      ).toBeInTheDocument();
+    });
+
+    it('covers only the active Character once "This character" is picked', async () => {
+      const user = userEvent.setup({ delay: null });
+      open('/assets/items?chars=all');
+      await screen.findByRole('link', { name: AMARR });
+
+      await selectThisCharacter(user);
+      await waitFor(() =>
+        expect(screen.queryByRole('link', { name: AMARR })).not.toBeInTheDocument()
+      );
+      await expectTotal(/5,000/);
+    });
+
+    it('puts every Character’s items in the All items view', async () => {
+      open('/assets/items?chars=all&all=1');
+
+      expect(await screen.findByText('Pyerite')).toBeInTheDocument();
+      expect(screen.getByText('Tritanium')).toBeInTheDocument();
+      expect(screen.getByText('Pilot Two')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(screen.getByTestId('assets-match-totals')).toHaveTextContent(/5,300/)
+      );
+    });
+
+    it('counts the holders of a shared place and tags each item inside it', async () => {
+      server.use(altAssets(pyerite({ location_id: 60003760 })));
+      const user = userEvent.setup({ delay: null });
+      open('/assets/items?chars=all');
+
+      expect(await screen.findByText('2 characters')).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: JITA }));
+      expect(await screen.findByText('Pyerite')).toBeInTheDocument();
+      expect(screen.getByText('Tritanium')).toBeInTheDocument();
+      expect(screen.getAllByText('Pilot Two')).toHaveLength(1);
+    });
+
+    it('holds the total, and a link into an alt’s place, until every Character has loaded', async () => {
+      let release: () => void = () => {};
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      server.use(
+        http.get(`https://esi.evetech.net/characters/${CHAR_ID_2}/assets`, async () => {
+          await gate;
+          return HttpResponse.json([pyerite()], { headers: { 'X-Pages': '1' } });
+        })
+      );
+      const user = userEvent.setup({ delay: null });
+      open('/assets/items/60003762?chars=all');
+
+      expect(
+        await screen.findByRole('status', { name: 'Loading your other Characters…' })
+      ).toBeInTheDocument();
+      expect(screen.queryByText('This location is gone')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: /back one level/i }));
+      expect(await screen.findByRole('link', { name: JITA })).toBeInTheDocument();
+      expect(screen.queryByTestId('assets-total-value')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('status', { name: 'Loading your other Characters…' })
+      ).toBeInTheDocument();
+
+      release();
+      await expectTotal(/5,300/);
+      expect(
+        screen.queryByRole('status', { name: 'Loading your other Characters…' })
+      ).not.toBeInTheDocument();
+    });
+
+    it('counts nobody twice after the active Character is switched', async () => {
+      open('/assets/items?chars=all');
+      await expectTotal(/5,300/);
+
+      act(() => useActiveCharacter.setState({ activeCharacterId: CHAR_ID_2 }));
+
+      expect(await screen.findByText('Pilot One')).toBeInTheDocument();
+      expect(screen.queryByText('Pilot Two')).not.toBeInTheDocument();
+      await expectTotal(/5,300/);
+    });
+
+    it('refetches the other Characters on Refresh', async () => {
+      const user = userEvent.setup({ delay: null });
+      open('/assets/items?chars=all');
+      await expectTotal(/5,300/);
+
+      server.use(altAssets(pyerite({ quantity: 7 })));
+      await user.click(screen.getByRole('button', { name: 'Tools' }));
+      await user.click(await screen.findByRole('menuitem', { name: /^Refresh/ }));
+
+      await expectTotal(/5,700/);
+    });
   });
 
   function pageHeader() {

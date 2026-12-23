@@ -10702,13 +10702,14 @@
       "ships": "Ships",
       "move": "Move"
     },
+    "loadingOthers": "Loading your other Characters…",
     "skippedAllHint": "Their assets haven't loaded yet. Check back in a moment.",
     "movePlan": {
       "title": "Plan a move",
       "loading": "Reading the assets…",
       "failed": "Could not read assets.",
       "planFailed": "Could not work out the plan. Try again.",
-      "noItems": "No loose stock or ships to move.",
+      "noItemsHint": "Loose stock and ships you own in any station or structure show here, ready to plan a move. Anything inside containers is left out.",
       "corpNoItems": "No loose stock in the corporation's office hangars to move. Deliveries, impounded stock and anything inside containers are left out.",
       "whatToMove": "What to move",
       "selectAllAt": "Select everything at {{place}} for {{character}}",
@@ -10942,6 +10943,7 @@
       "hint": "Only you see this, and only on the Assets page. Leave it empty to show the real name."
     },
     "fetchTruncatedNotice": "Only the first {{shown}} assets loaded. This character has more.",
+    "fetchTruncatedOthers": "Some assets are missing for {{names}}, so totals are too low.",
     "fetchTruncatedRetry": "Try again",
     "unknownValue": "-",
     "noEstimate": "No estimate",
@@ -11090,8 +11092,8 @@
         "open_location": "Open location",
         "open_station": "Open station"
       },
-      "resultCount_one": "{{count}} match",
-      "resultCount_other": "{{count}} matches",
+      "resultCount_one": "{{count, number}} match",
+      "resultCount_other": "{{count, number}} matches",
       "clear": "Clear search"
     },
     "allItemsToggle": "All items",
@@ -11104,6 +11106,8 @@
       "loading": "Loading ships…",
       "error": "Could not read your ships.",
       "emptyTitle": "No ships found",
+      "noneTitle": "No ships",
+      "noneHint": "Ships you own in any station or structure show here, with how many jumps away each one is.",
       "showAllCharacters": "Show all characters",
       "packaged": "Packaged",
       "csvClass": "Class",
@@ -13860,7 +13864,8 @@
     "filterGood": "Good",
     "filterNeutral": "Neutral",
     "filterBad": "Bad",
-    "searchPlaceholder": "Name",
+    "searchPlaceholder": "Search by name…",
+    "searchLabel": "Search by name",
     "typeFilterLabel": "Type",
     "standingFilterLabel": "Standing",
     "affiliation": "Corp / Alliance",

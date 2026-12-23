@@ -4,7 +4,7 @@
     "landingTitle": "EVE Online 伴侣应用与工具",
     "tagline": "技能计划、制造利润、市场订单、殖民地和采矿税——你驾驶的每一个角色，尽在一处。",
     "shortcuts": {
-      "alerts": "提醒",
+      "alerts": "警报",
       "mail": "邮件",
       "wallet": "钱包",
       "orders": "未完成订单"
@@ -53,7 +53,7 @@
       "mining": "登录后可查看你的采矿记录，并计算应缴的月矿税款。",
       "wallet": "登录后可查看钱包余额、钱包日志和净资产。",
       "employment": "登录后可查看你待过的军团以及停留时长。",
-      "alerts": "登录后可在技能队列即将结束、训练停止或收到新邮件时获得提醒。",
+      "alerts": "登录后可在技能队列即将结束、训练停止或收到新邮件时获得警报。",
       "communities": "登录后可与一起游玩的人共享蓝图、装配和技能计划。",
       "fleets": "登录后可组织舰队行动、以舰队指挥官身份记录参与者并分账。",
       "srp": "如果你的军团在此运行 SRP，登录后可申报舰船损失并跟踪每项申请。",
@@ -109,11 +109,11 @@
     "manageCharacters": "管理角色",
     "more": "更多",
     "mobileLabel": "移动端导航",
-    "alerts": "提醒",
+    "alerts": "警报",
     "needsAttention": "{{label}}，需要处理",
     "upgrade": "升级",
     "upgradeCallout": "新版本已就绪。",
-    "alertsWithCount_other": "提醒，{{count}} 条待处理",
+    "alertsWithCount_other": "警报，{{count}} 条待处理",
     "railLabel": "主导航",
     "goTo": "前往",
     "goToNew": "新",
@@ -5241,11 +5241,11 @@
         "link": "技能队列"
       },
       "alerts": {
-        "title": "EVE Online 中真正重要的提醒：技能、订单、攻击，并推送到手机",
-        "link": "提醒如何运作"
+        "title": "EVE Online 中真正重要的警报：技能、订单、攻击，并推送到手机",
+        "link": "警报如何运作"
       },
       "moons": {
-        "title": "EVE Online 月矿开采：从 Pop 提醒到缴纳军团税",
+        "title": "EVE Online 月矿开采：从 Pop 警报到缴纳军团税",
         "link": "从月矿到缴税"
       },
       "pi": {
@@ -5326,9 +5326,9 @@
         "action": "在 EVE 批准月矿账本"
       },
       "alerts": {
-        "label": "应用关闭时的提醒",
-        "why": "在 Neocom Desk 关闭时，把{{name}}的 EVE 提醒发送到你的设备，和你的其他角色一样。",
-        "action": "在 EVE 批准提醒",
+        "label": "应用关闭时的警报",
+        "why": "在 Neocom Desk 关闭时，把{{name}}的 EVE 警报发送到你的设备，和你的其他角色一样。",
+        "action": "在 EVE 批准警报",
         "reads": "读取 {{list}}。"
       },
       "result": {
@@ -5344,7 +5344,7 @@
         "next": "下一步"
       },
       "doneTitle": "{{name}}已设置完成",
-      "doneBody": "这里没有完成的内容之后仍可进行：月矿账本在月矿页面，提醒在设置 › 通知。",
+      "doneBody": "这里没有完成的内容之后仍可进行：月矿账本在卫星页面，警报在设置 › 通知。",
       "addAnother": "添加另一个角色",
       "done": "完成"
     },
@@ -5379,7 +5379,7 @@
       "skillPoints": "技能点",
       "wallet": "ISK",
       "group": "分组",
-      "alerts": "提醒"
+      "alerts": "警报"
     },
     "activeLabel": "当前",
     "logInAgain": "重新登录",
@@ -5415,7 +5415,7 @@
     "removeMenuLabel": "移除{{name}}",
     "removeTitle": "移除{{name}}？",
     "removeConfirm": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。已同步的数据会保留在我们的服务器上，直到 90 天内没有设备同步过{{name}}，因此在此之前重新添加即可恢复。未同步的更改会丢失。此处无法撤销。",
-    "unsyncedOffline": "你已离线。自上次同步以来所做的编辑无法上传，将会丢失。重新联网之前，无法移除共享项目和后台提醒。如果可以，请先重新连接。",
+    "unsyncedOffline": "你已离线。自上次同步以来所做的编辑无法上传，将会丢失。重新联网之前，无法移除共享项目和后台警报。如果可以，请先重新连接。",
     "unsyncedPending": "有些更改可能尚未同步。可能时会先上传，但没能上传的内容会丢失。等待同步完成更安全。",
     "removeFailed": "无法移除{{name}}。没有删除任何内容——请重试。",
     "cancel": "取消",
@@ -5427,7 +5427,7 @@
     "filterGroupLabel": "分组",
     "allGroups": "所有分组",
     "filterStarredOnly": "仅星标",
-    "filterHasAlerts": "有提醒",
+    "filterHasAlerts": "有警报",
     "viewModeLabel": "视图",
     "viewCards": "卡片",
     "viewTable": "表格",
@@ -5451,12 +5451,12 @@
       "pi": "PI",
       "spFarm": "SP 农场",
       "spReady": "SP 就绪",
-      "alerts": "提醒",
+      "alerts": "警报",
       "starred": "星标",
       "achievement": "头衔 / 分数",
       "corpRoles": "军团职权",
       "corpAccess": "军团访问权限",
-      "alertsWhenClosed": "关闭时的提醒"
+      "alertsWhenClosed": "关闭时的警报"
     },
     "corpRolesNotGranted": "未授予",
     "corpAccessReady": "就绪",
@@ -5539,7 +5539,7 @@
       "stockAllStocked": "所有市场库存充足",
       "stockNotCounted": "正在等待你的订单加载",
       "stockToSource": "购买或制造需 {{isk}} ISK",
-      "priceAlerts": "价格提醒",
+      "priceAlerts": "价格警报",
       "priceAlertsCrossed_other": "{{count}} 个目标已达到",
       "priceAlertsWatching_other": "正在监视 {{count}} 件物品",
       "priceAlertsNone": "未设置价格目标",
@@ -5862,7 +5862,7 @@
       },
       "priceWatch": {
         "title": "价格监视",
-        "description": "你追踪的价格和已触发的提醒",
+        "description": "你追踪的价格和已触发的警报",
         "empty": "没有快捷栏物品设置了价格目标。请在市场页面设置。",
         "nearest": "最接近：{{name}}，相差 {{pct}}%",
         "target": {
@@ -6115,10 +6115,10 @@
       },
       "mercenaryDens": {
         "title": "佣兵巢穴",
-        "description": "你的巢穴：增援、行动和无政府度",
+        "description": "你的巢穴：增强、行动和无政府度",
         "empty": "未找到佣兵巢穴。",
         "unit_other": "个巢穴",
-        "reinforcedUnit_other": "个巢穴处于增援状态",
+        "reinforcedUnit_other": "个巢穴处于增强状态",
         "reinforcedNext": "{{planet}}，{{duration}}后解除",
         "operationsUnit_other": "项行动就绪",
         "operationsNext": "{{planet}}，{{duration}}后过期",
@@ -6127,7 +6127,7 @@
         "level": "等级 {{level}}",
         "state": {
           "running": "运行中",
-          "reinforced": "增援中，{{duration}}",
+          "reinforced": "增强中，{{duration}}",
           "paused": "已暂停",
           "disabled": "已禁用"
         },
@@ -6149,16 +6149,16 @@
           "owner": "天钩所有者"
         },
         "deadline": {
-          "reinforced": "{{planet}}的巢穴将解除增援",
+          "reinforced": "{{planet}}的巢穴将解除增强",
           "operation": "{{planet}}的行动将过期"
         },
-        "summary_other": "{{count}} 个巢穴，{{reinforced}} 个处于增援状态。",
+        "summary_other": "{{count}} 个巢穴，{{reinforced}} 个处于增强状态。",
         "underHour": "不足 1 小时",
         "unread_other": "无法加载 {{count}} 个角色。",
         "detail": {
           "title": "{{planet}}佣兵巢穴",
           "state": {
-            "reinforced": "增援中",
+            "reinforced": "增强中",
             "paused": "已暂停",
             "disabled": "已禁用",
             "running": "运行中"
@@ -6183,7 +6183,7 @@
       },
       "structures": {
         "title": "建筑",
-        "description": "增援计时器、燃料和离线服务",
+        "description": "增强计时器、燃料和离线服务",
         "empty": "没有可显示的建筑。",
         "fuelLeft": "剩余燃料",
         "state": {
@@ -6509,9 +6509,9 @@
         "state": {
           "Unspecified": "未知",
           "ShieldVulnerable": "护盾可攻击",
-          "ArmorReinforced": "装甲增援",
+          "ArmorReinforced": "装甲增强",
           "ArmorVulnerable": "装甲可攻击",
-          "HullReinforced": "结构增援",
+          "HullReinforced": "结构增强",
           "HullVulnerable": "结构可攻击"
         },
         "chartNote": "窃取窗口，未来 48 小时",
@@ -6534,13 +6534,13 @@
           "state": "状态",
           "fuel": "燃料块",
           "strontium": "锶",
-          "reinforced": "增援剩余"
+          "reinforced": "增强剩余"
         },
         "state": {
           "offline": "离线",
           "online": "在线",
           "onlining": "上线中",
-          "reinforced": "增援中",
+          "reinforced": "增强中",
           "unanchoring": "解锚中"
         },
         "summary_other": "{{count}} 座控制塔，{{low}} 座燃料不足。",
@@ -6548,13 +6548,13 @@
       },
       "corpCustomsOffices": {
         "title": "海关办公室",
-        "description": "各声望档位的税率，以及每个办公室何时能解除增援",
+        "description": "各声望档位的税率，以及每个办公室何时能解除增强",
         "empty": "你的军团没有海关办公室。",
         "col": {
           "office": "办公室",
           "system": "星系",
           "rates": "税率",
-          "window": "解除增援（UTC）"
+          "window": "解除增强（UTC）"
         },
         "rate": {
           "corporation": "军团",
@@ -7089,7 +7089,7 @@
           "amarrUndercut": "Amarr · 被压价"
         },
         "priceWatch": {
-          "unit": "个提醒已触发",
+          "unit": "个警报已触发",
           "note": "2 个已就绪",
           "below": "低于目标",
           "armed": "已就绪"
@@ -7128,9 +7128,9 @@
           "runsDry": "提取器耗尽"
         },
         "mercenaryDens": {
-          "unit": "个巢穴处于增援状态",
+          "unit": "个巢穴处于增强状态",
           "note": "Efa VII，14 小时后解除",
-          "reinforced": "增援中",
+          "reinforced": "增强中",
           "ready": "2 项就绪"
         },
         "structures": {
@@ -7312,10 +7312,10 @@
       },
       "factionChoice": {
         "all": "全部",
-        "amarr": "Amarr",
-        "caldari": "Caldari",
-        "gallente": "Gallente",
-        "minmatar": "Minmatar"
+        "amarr": "艾玛",
+        "caldari": "加达里",
+        "gallente": "盖伦特",
+        "minmatar": "米玛塔尔"
       },
       "rename": "重命名",
       "renameTitle": "重命名{{title}}",
@@ -7451,7 +7451,7 @@
         "timeline": {
           "note": "菱形表示计时结束或燃料耗尽；两者都没有已知的起点。",
           "moreLanes_other": "另有 {{count}} 座建筑",
-          "summary_other": "未来 {{days}} 天内有 {{count}} 个计时或燃料耗尽事件，涉及 {{structures}} 座建筑（{{timers}} 座有增援计时）。"
+          "summary_other": "未来 {{days}} 天内有 {{count}} 个计时或燃料耗尽事件，涉及 {{structures}} 座建筑（{{timers}} 座有增强计时）。"
         }
       },
       "starbases": {
@@ -7462,9 +7462,9 @@
           "moreInTable": "显示 {{shown}} / {{count}} 座控制塔；表格列出全部。"
         },
         "timeline": {
-          "note": "菱形表示增援计时结束或燃料耗尽；两者都没有已知的起点。",
+          "note": "菱形表示增强计时结束或燃料耗尽；两者都没有已知的起点。",
           "moreLanes_other": "另有 {{count}} 座控制塔",
-          "summary_other": "未来 {{days}} 天内有 {{count}} 个计时或燃料耗尽事件，涉及 {{structures}} 座控制塔（{{timers}} 座处于增援状态）。"
+          "summary_other": "未来 {{days}} 天内有 {{count}} 个计时或燃料耗尽事件，涉及 {{structures}} 座控制塔（{{timers}} 座处于增强状态）。"
         }
       },
       "stock": {
@@ -7855,7 +7855,7 @@
     },
     "mercenaryDens": {
       "event": {
-        "reinforced": "增援结束",
+        "reinforced": "增强结束",
         "available": "行动到期",
         "started": "行动结束"
       },
@@ -7867,7 +7867,7 @@
         "summary_other": "即将到来 {{count}} 个巢穴计时，按天列出。"
       },
       "timeline": {
-        "note": "菱形表示增援或行动结束；ESI 不提供起点。",
+        "note": "菱形表示增强或行动结束；ESI 不提供起点。",
         "moreLanes_other": "另有 {{count}} 个巢穴",
         "summary_other": "未来 {{days}} 天内有 {{count}} 个巢穴计时，涉及 {{dens}} 个巢穴。"
       }
@@ -8095,9 +8095,9 @@
       "undoSnoozed": "{{title}}：暂停到 {{time}}",
       "tabInbox": "收件箱",
       "tabDone": "已完成",
-      "viewsLabel": "提醒视图",
-      "doneEmpty": "还没有已完成的提醒。",
-      "doneNote": "仅显示此设备上保留的近期提醒。",
+      "viewsLabel": "警报视图",
+      "doneEmpty": "还没有已完成的警报。",
+      "doneNote": "仅显示此设备上保留的近期警报。",
       "section": {
         "danger": "危险",
         "needsYou": "需要处理",
@@ -8107,7 +8107,7 @@
         "today": "今天",
         "yesterday": "昨天"
       },
-      "undoMarkedDone_other": "已将 {{count}} 条提醒标记为完成",
+      "undoMarkedDone_other": "已将 {{count}} 条警报标记为完成",
       "moreCharacters_other": "另外 {{count}} 个角色",
       "doneAt": "完成于 {{time}}",
       "open": "打开"
@@ -10142,13 +10142,14 @@
       "ships": "舰船",
       "move": "搬运"
     },
+    "loadingOthers": "正在加载其他角色…",
     "skippedAllHint": "他们的资产尚未加载。请稍后再来看看。",
     "movePlan": {
       "title": "规划搬运",
       "loading": "正在读取资产…",
       "failed": "无法读取资产。",
       "planFailed": "无法算出方案。请重试。",
-      "noItems": "没有可搬运的散装物品或舰船。",
+      "noItemsHint": "你在任何空间站或建筑中拥有的散装物品和舰船都会显示在这里，可用于规划搬运。容器内的物品不计入。",
       "corpNoItems": "军团办公室机库中没有可搬运的散装物品。交付中的物品、被扣押的物品以及容器内的物品均不计入。",
       "whatToMove": "要搬运什么",
       "selectAllAt": "为 {{character}} 选择 {{place}} 的全部内容",
@@ -10358,6 +10359,7 @@
       "hint": "只有你能看到，且仅显示在资产页面。留空则显示真实名称。"
     },
     "fetchTruncatedNotice": "仅加载了前 {{shown}} 件资产。该角色还有更多。",
+    "fetchTruncatedOthers": "{{names}} 的部分资产未加载，因此总计偏低。",
     "fetchTruncatedRetry": "重试",
     "unknownValue": "-",
     "noEstimate": "无估价",
@@ -10494,7 +10496,7 @@
         "open_location": "打开位置",
         "open_station": "打开空间站"
       },
-      "resultCount_other": "{{count}} 个匹配项",
+      "resultCount_other": "{{count, number}} 个匹配项",
       "clear": "清除搜索"
     },
     "allItemsToggle": "所有物品",
@@ -10507,6 +10509,8 @@
       "loading": "正在加载舰船…",
       "error": "无法读取你的舰船。",
       "emptyTitle": "未找到舰船",
+      "noneTitle": "没有舰船",
+      "noneHint": "你在任何空间站或建筑中拥有的舰船都会显示在这里，并标明相距多少跳。",
       "showAllCharacters": "显示所有角色",
       "packaged": "已打包",
       "csvClass": "舰船类别",
@@ -13106,7 +13110,8 @@
     "filterGood": "好",
     "filterNeutral": "中立",
     "filterBad": "差",
-    "searchPlaceholder": "名称",
+    "searchPlaceholder": "按名称搜索…",
+    "searchLabel": "按名称搜索",
     "typeFilterLabel": "类型",
     "standingFilterLabel": "声望",
     "affiliation": "军团 / 联盟",
@@ -13446,11 +13451,11 @@
   },
   "notifications": {
     "extractorOffer": {
-      "body": "在提取器停止前向本设备发送提醒，即使 Neocom Desk 已关闭。",
+      "body": "在提取器停止前向本设备发送警报，即使 Neocom Desk 已关闭。",
       "enable": "提醒我",
-      "confirmed": "提取器提醒已开启。应用关闭时，按你上次打开应用时获知的时间发送。",
+      "confirmed": "提取器警报已开启。应用关闭时，按你上次打开应用时获知的时间发送。",
       "settingsLink": "通知设置",
-      "dismiss": "关闭提取器提醒推荐"
+      "dismiss": "关闭提取器警报推荐"
     },
     "prompt": {
       "title": "开启通知？",
@@ -13460,9 +13465,9 @@
       "dismiss": "暂不"
     },
     "alertsOffer": {
-      "title": "应用关闭时也接收提醒？",
-      "body": "为 {{name}} 开启提醒，即使应用已关闭也能收到。EVE 只会请你允许通知。你可以在设置中按角色更改，也可以在了解邮件提醒会读取什么之后添加邮件提醒。",
-      "bodyNearby": "为 {{name}} 开启提醒，即使应用已关闭也能收到。EVE 只会请你允许通知和位置，用于 EVE 通知以及附近的入侵和可突袭的天钩。你可以在设置中按角色更改，也可以在其中添加邮件提醒。",
+      "title": "应用关闭时也接收警报？",
+      "body": "为 {{name}} 开启警报，即使应用已关闭也能收到。EVE 只会请你允许通知。你可以在设置中按角色更改，也可以在了解邮件警报会读取什么之后添加邮件警报。",
+      "bodyNearby": "为 {{name}} 开启警报，即使应用已关闭也能收到。EVE 只会请你允许通知和位置，用于 EVE 通知以及附近的入侵和可突袭的天钩。你可以在设置中按角色更改，也可以在其中添加邮件警报。",
       "enable": "开启",
       "dismiss": "暂不"
     },
@@ -13496,7 +13501,7 @@
       "CorpAppNewMsg": "新的军团申请",
       "CorpKicked": "军团被踢出联盟",
       "OrbitalAttacked": "海关办公室遭到攻击",
-      "OrbitalReinforced": "海关办公室进入增援状态"
+      "OrbitalReinforced": "海关办公室进入增强状态"
     },
     "fired": {
       "pushFallback": {
@@ -13568,10 +13573,10 @@
         "body": "{{character}} 发布的合同将在 {{hours}} 小时内到期。"
       },
       "mercenaryDenReinforced": {
-        "soonTitle": "巢穴即将结束增援状态",
-        "soonBody_other": "{{character}} 位于 {{planet}} 的佣兵巢穴将在大约 {{count}} 小时后结束增援状态。",
-        "outTitle": "巢穴已结束增援状态",
-        "outBody": "{{character}} 位于 {{planet}} 的佣兵巢穴已结束增援状态。"
+        "soonTitle": "巢穴即将结束增强状态",
+        "soonBody_other": "{{character}} 位于 {{planet}} 的佣兵巢穴将在大约 {{count}} 小时后结束增强状态。",
+        "outTitle": "巢穴已结束增强状态",
+        "outBody": "{{character}} 位于 {{planet}} 的佣兵巢穴已结束增强状态。"
       },
       "skyhookRaidable": {
         "soonTitle": "天钩即将可被突袭",
@@ -13688,7 +13693,7 @@
       },
       "characterNeedsLogin": {
         "title": "请重新登录",
-        "body": "{{character}} 需要重新登录。其提醒已停止。"
+        "body": "{{character}} 需要重新登录。其警报已停止。"
       },
       "shipLost": {
         "title": "舰船损失",
@@ -13698,7 +13703,7 @@
         "withValue": "{{where}} · {{value}} ISK"
       },
       "priceAlertTriggered": {
-        "title": "价格提醒",
+        "title": "价格警报",
         "aboveBody": "{{item}} 已达到 {{price}} ISK，达到或高于你的目标 {{target}} ISK。",
         "belowBody": "{{item}} 已达到 {{price}} ISK，达到或低于你的目标 {{target}} ISK。"
       },
@@ -13715,7 +13720,7 @@
         "body": "{{character}}：{{member}} 离开了军团。"
       },
       "corpWalletThreshold": {
-        "title": "军团钱包提醒",
+        "title": "军团钱包警报",
         "balanceBelowBody": "{{character}}：军团钱包分部 {{division}} 降至 {{balance}} ISK。",
         "transactionAboveBody": "{{character}}：一笔 {{amount}} ISK 的交易已记入军团钱包分部 {{division}}。"
       },
@@ -13732,13 +13737,13 @@
             "bodyWithAggressor": "{{character}}：{{structure}} 正遭到 {{aggressor}} 的攻击。"
           },
           "StructureLostShields": {
-            "title": "建筑进入增援状态",
-            "body": "{{character}}：{{structure}} 护盾耗尽，现已进入增援状态。",
-            "bodyWithTimer": "{{character}}：{{structure}} 护盾耗尽。增援状态结束于 {{timer}}。"
+            "title": "建筑进入增强状态",
+            "body": "{{character}}：{{structure}} 护盾耗尽，现已进入增强状态。",
+            "bodyWithTimer": "{{character}}：{{structure}} 护盾耗尽。增强状态结束于 {{timer}}。"
           },
           "StructureLostArmor": {
-            "title": "建筑进入增援状态",
-            "body": "{{character}}：{{structure}} 装甲耗尽，现已进入增援状态。",
+            "title": "建筑进入增强状态",
+            "body": "{{character}}：{{structure}} 装甲耗尽，现已进入增强状态。",
             "bodyWithTimer": "{{character}}：{{structure}} 装甲耗尽。结构计时结束于 {{timer}}。"
           },
           "StructureFuelAlert": {
@@ -13821,13 +13826,13 @@
           },
           "StructuresJobsPaused": {
             "title": "工业任务已暂停",
-            "body": "{{character}}：一座建筑进入增援状态，暂停了其工业任务。",
-            "bodyWithStructure": "{{character}}：{{structure}} 进入增援状态，暂停了其工业任务。"
+            "body": "{{character}}：一座建筑进入增强状态，暂停了其工业任务。",
+            "bodyWithStructure": "{{character}}：{{structure}} 进入增强状态，暂停了其工业任务。"
           },
           "StructuresJobsCancelled": {
             "title": "工业任务已取消",
-            "body": "{{character}}：一座建筑进入增援状态，取消了其工业任务。",
-            "bodyWithStructure": "{{character}}：{{structure}} 进入增援状态，取消了其工业任务。"
+            "body": "{{character}}：一座建筑进入增强状态，取消了其工业任务。",
+            "bodyWithStructure": "{{character}}：{{structure}} 进入增强状态，取消了其工业任务。"
           },
           "StructureLowReagentsAlert": {
             "title": "建筑试剂不足",
@@ -13843,9 +13848,9 @@
             "bodyWithAggressor": "{{character}}：你在 {{planet}} 的海关办公室正遭到 {{aggressor}} 的攻击。"
           },
           "OrbitalReinforced": {
-            "title": "海关办公室进入增援状态",
-            "body": "{{character}}：你在 {{planet}} 的海关办公室已进入增援状态。",
-            "bodyWithTimer": "{{character}}：你在 {{planet}} 的海关办公室已进入增援状态。计时结束于 {{timer}}。"
+            "title": "海关办公室进入增强状态",
+            "body": "{{character}}：你在 {{planet}} 的海关办公室已进入增强状态。",
+            "bodyWithTimer": "{{character}}：你在 {{planet}} 的海关办公室已进入增强状态。计时结束于 {{timer}}。"
           },
           "CorpKicked": {
             "title": "军团被踢出联盟",
@@ -13858,8 +13863,8 @@
         }
       },
       "pushTest": {
-        "title": "测试提醒",
-        "body": "应用关闭时的提醒可以送达此设备。"
+        "title": "测试警报",
+        "body": "应用关闭时的警报可以送达此设备。"
       }
     },
     "dailyDigest": {
@@ -14025,8 +14030,8 @@
     "rangeJumps_other": "{{count}} 跳",
     "contextMenu": {
       "addToQuickbar": "添加到快捷栏",
-      "setPriceAlert": "设置价格提醒",
-      "editPriceAlert": "编辑价格提醒",
+      "setPriceAlert": "设置价格警报",
+      "editPriceAlert": "编辑价格警报",
       "showInfo": "显示信息",
       "addToCompare": "添加到比较",
       "compareVariations": "比较变体",
@@ -15016,16 +15021,16 @@
       }
     },
     "priceAlert": {
-      "button": "设置价格提醒",
+      "button": "设置价格警报",
       "priceLabel": "目标价格（ISK）",
       "directionLabel": "方向",
       "directionAbove": "达到或高于",
       "directionBelow": "达到或低于",
       "save": "保存",
-      "clear": "清除提醒",
+      "clear": "清除警报",
       "hubLine": "与 {{hub}} 的最低卖价比较。",
       "currentPrice": "现价 {{price}} ISK",
-      "dialogTitle": "价格提醒：{{name}}",
+      "dialogTitle": "价格警报：{{name}}",
       "invalidPrice": "请输入大于 0 的价格。"
     },
     "variations": {
@@ -15706,7 +15711,7 @@
     },
     "mercenaryDens": {
       "label": "佣兵巢穴",
-      "caption": "你的佣兵巢穴及其行动，用于总览小组件和巢穴提醒。"
+      "caption": "你的佣兵巢穴及其行动，用于总览小组件和巢穴警报。"
     },
     "militaryCampaigns": {
       "label": "军事战役",
@@ -16032,7 +16037,7 @@
         "delete": "设置 › 登出与删除 › 删除所有数据，会从我们的服务器移除每个角色的已同步数据以及记录哪些角色属于你的记录，然后清除此设备。另一台已登录的设备保留自己的副本，并可将其同步回来。“登出所有角色”只清除此设备。“删除所有数据”还会提供退出你的社群的选项（默认勾选），这会立即删除你在其中共享的内容，以及你的请求和承诺；取消勾选则留在其中。社群管理员无法退出，因此你管理的社群会被跳过：请移交或删除它，删除会对每位成员生效。连续 90 天没有同步的角色会被自动移出其社群。SRP 申请和军团税簿条目属于军团的记录，会随军团保留；“我的数据会保存多久？”说明了它们何时删除。你为联盟或某个链接创建的共享舰队行动也会被删除。为军团或社群创建的行动会保留，你在他人行动中的报名和出勤记录也一样，直到行动结束后 30 天。",
         "install": "<link>设置 › 应用与备份 › 安装此应用</link>会显示适用于你浏览器的步骤，如果浏览器支持，还会显示安装按钮。在 iPhone 和 iPad 上，安装也是通知能够工作的前提。",
         "update": "应用会在后台自动更新。若要立即获取新版本，请前往设置 › 应用与备份，点击“立即更新”或“检查更新”。它会检查并重新加载。",
-        "pushKinds": "已知时间的警报：技能等级完成、训练停止或队列结束、工业作业完成（你的或你军团的）、快递送达到期、合同或市场订单即将到期、克隆体跳跃就绪、行星开发采集完成或采集器到期、日历事件开始、建筑燃料不足，以及 EVE 计时器，如增援结束。“关闭应用时警报”会加入 EVE 自己的通知，如建筑遭到攻击、附近的入侵和可突袭的天钩，以及（如果你添加了邮件）新邮件，对你为其开启的每个角色生效。其他一切，包括社群警报，都需要应用保持打开。静默时段（每日不推送的时间窗口，按设备设置）会让所有应用关闭时的推送静音；这些警报仍会出现在你的警报列表中。请在设置 › 通知中开启。",
+        "pushKinds": "已知时间的警报：技能等级完成、训练停止或队列结束、工业作业完成（你的或你军团的）、快递送达到期、合同或市场订单即将到期、克隆体跳跃就绪、行星开发采集完成或采集器到期、日历事件开始、建筑燃料不足，以及 EVE 计时器，如增强结束。“关闭应用时警报”会加入 EVE 自己的通知，如建筑遭到攻击、附近的入侵和可突袭的天钩，以及（如果你添加了邮件）新邮件，对你为其开启的每个角色生效。其他一切，包括社群警报，都需要应用保持打开。静默时段（每日不推送的时间窗口，按设备设置）会让所有应用关闭时的推送静音；这些警报仍会出现在你的警报列表中。请在设置 › 通知中开启。",
         "permissions": "EVE 只在登录时授予权限，因此普通登录会请求页面读取的所有内容，包括军团数据、建筑市场和跳跃疲劳。军团数据只会在角色的军团职务允许的范围内读取。想要更少？在登录页面选择<custom>使用自定义权限登录</custom>，取消勾选你不想分享的内容；只有技能、技能队列和建筑查询是必需的。之后为某个角色再次登录时，会一次性请求它缺少的权限，你取消勾选的除外。可在设置 › 权限中添加更多；在 <ccp>EVE 的已授权应用页面</ccp>撤销。写入 EVE 的权限会在你首次使用相关功能时请求。“关闭应用时警报”为每个角色单独设有权限，仅限通知，以及（如果你添加）位置（附近警报）和邮件头（新邮件警报）。服务器舰队追踪还需要一项权限，即舰队读取，在你首次为某次行动开启时请求，并保留你已授予的权限。",
         "dataLag": "EVE 的数据不是实时的。Neocom Desk 会将角色自己的数据复用 10 分钟（物品名称等游戏常量为一天），或直到 EVE 表示可能变化，以较晚者为准，因此在页面之间切换时不会重复请求。EVE 还会把部分数据延迟几分钟，军团数据约延迟一小时，所以较短的计时器可能已经结束。页面标题旁的时效标记显示其数据有多旧：超过一小时显示琥珀色，超过一天显示红色。窄屏幕上会隐藏它；<data>设置 › 缓存数据</data>列出了每个数据源。“刷新”按钮会立即再次向 EVE 请求。",
         "alerts": "警报就是铃铛面板（按 A）。应用打开时，它会检查每个角色，并针对你在设置 › 通知中启用的事件发出警报。应用关闭时，技能完成等已知时间的警报会提前最多 72 小时安排，并推送到开启了通知的设备。“关闭应用时警报”默认关闭，需要你按角色启用：你要为该角色再授权一次，权限在登录前列出（通知，以及你选择包含的位置和邮件），我们的服务器大约每 15 分钟检查一次 EVE 的通知和该角色所在的星系，并通过 Google 的推送服务推送你所选类型的警报及其文字，以及你设定的跳数范围内的任何入侵或可突袭的天钩。任何登录之前，Neocom Desk 都会列出它将请求的权限及原因，包括邮件，你可以不包含邮件或位置。如果你包含邮件，我们的服务器只读取你的邮件头，从不读取邮件内容，并通过 Google 的推送服务把每封新邮件的发件人和主题推送到你的设备。发件人和主题会经过该服务，并显示在弹窗中，因此可能出现在锁屏上。我们的服务器只保留它处理过的最新一封邮件的编号，不保留任何邮件。关闭“关闭应用时警报”会删除该令牌。静默时段按设备设置，会在每天的一个时间窗口内暂停推送（你可以让遭受攻击的警报通过）；其时间和时区会随设备注册一并存储。在 iPhone 和 iPad 上，请先安装应用。",
@@ -16082,7 +16087,7 @@
             "market": "市场：估价价格百分比、每 LP 的 ISK 价值、快递抵押警告、物品合同标记倍数，以及你输入的建筑中介费。",
             "skills": "技能：每个角色的阿尔法/欧米伽、目标技能计划、SP 提取监控及其阈值，以及你标记为 SP 农场的角色。克隆体：你给跳跃克隆体起的名字。",
             "fittings": "装配：你的伤害和目标配置，以及哪些处于启用状态。",
-            "pi": "行星开发和月矿税：关税率覆盖（整个星系或单个殖民地）、你标记的矿石类型、矿石是否按压缩矿石估价、分配表单如何编辑矿石价值、你通过分配税款与收款人关联的月球勘测，以及你取消分配的账本日期（让收款人的默认星系不再处理它们）。资产：你为自己的建筑输入的精炼率及其精炼税，以及你给空间站和建筑起的昵称（仅在资产页面显示），以及你关联到行星的海关办公室。市场：你备货的市场及其库存目标。采矿勘测：你创建或打开的勘测链接、你给它们起的名字、你的勘测信息模板，以及你在“添加我的其他军团”中隐藏的军团。",
+            "pi": "行星开发和月矿税：关税率覆盖（整个星系或单个殖民地）、你标记的矿石类型、矿石是否按压缩矿石估价、分配表单如何编辑矿石价值、你通过分配税款与收款人关联的卫星勘测，以及你取消分配的账本日期（让收款人的默认星系不再处理它们）。资产：你为自己的建筑输入的精炼率及其精炼税，以及你给空间站和建筑起的昵称（仅在资产页面显示），以及你关联到行星的海关办公室。市场：你备货的市场及其库存目标。采矿勘测：你创建或打开的勘测链接、你给它们起的名字、你的勘测信息模板，以及你在“添加我的其他军团”中隐藏的军团。",
             "layout": "布局：你的军团看板布局、你的总览布局的旧副本（仅用于让新设备以此为起点；现在每台设备各自保留自己的布局）、你在军团资产上设置的库存目标、小组件网格之前的已隐藏和重新排序的总览卡片、导航中隐藏的页面，以及你给页面设置的颜色。权限：你表示不再询问的权限。",
             "travel": "旅行：路线偏好、安全等级惩罚、规避星系（以及该列表是否开启），以及规避伊甸联合防御阵线、三神裔、近期太空舱击毁（含你的阈值）和无法无天星系。路线安全：是否经过 Thera / Turnur、你的舰船体型、虫洞最短剩余寿命和哪些中心。你在星系上写的备注（每条最多 500 个字符，所以不要写任何私密内容）。地点信息：你的游戏时间。",
             "fleets": "舰队：你的舰队分成默认值（分配规则、留存、战利品估价中心和价格基准）以及你的补偿规则集。"
@@ -16092,14 +16097,14 @@
           "title": "仅保留在此设备上",
           "description": "从 EVE 读取的所有内容都保存在此处，不会上传，但你选择与社群共享的内容、为警报开启的内容，以及你军团的 SRP 申请和军团税簿（SRP 和军团税簿存储什么？）除外。",
           "esi": "你角色的 EVE 数据：资产、钱包、合同、邮件、联系人、克隆体、日历、技能、技能队列、工业作业和殖民地。",
-          "corp": "军团数据：钱包、成员、建筑、资产和月球开采。",
+          "corp": "军团数据：钱包、成员、建筑、资产和卫星开采。",
           "market": "市场价格、订单簿和 LP 商店。",
           "miningHistory": "一年的采矿记录，比 EVE 返回的 30 天更长。",
           "walletHistory": "一年的钱包日志和交易，比 EVE 返回的 30 天更长。不包含在备份中。",
           "contractHistory": "你自己一年的合同，比 EVE 返回的 30 天更长。会随角色一起移除。不包含在备份中。",
           "jobHistory": "已交付的工业作业，在 EVE 不再列出后仍保留。会随角色一起移除。",
           "login": "你的 EVE 登录令牌。",
-          "loginNote": "它绝不会离开此设备。少数需自行开启的功能会改在我们的服务器上保存一个独立的加密令牌。“关闭应用时警报”会为你开启它的每个角色保存一个令牌，仅限通知，如果你添加了，还包括位置和邮件头，在你关闭它或移除角色时删除。服务器舰队追踪会为开启它的舰队指挥官在同一令牌上增加一项权限，即舰队读取，或创建只含该权限的令牌；它每分钟读取一次舰队，12 小时后或行动结束时自动停止，只含该权限的令牌届时会被删除。军团税簿的自动同步会为开启它的军官保存一个令牌，带有少数几项军团读取权限，在他们或 CEO 关闭它或他们失去职务时删除。以月球所有者身份加入军团税簿会保存一个令牌，仅限该军团的采矿记录和建筑位置以及所连接角色的通知，在月球所有者离开该账簿或被移除时删除。",
+          "loginNote": "它绝不会离开此设备。少数需自行开启的功能会改在我们的服务器上保存一个独立的加密令牌。“关闭应用时警报”会为你开启它的每个角色保存一个令牌，仅限通知，如果你添加了，还包括位置和邮件头，在你关闭它或移除角色时删除。服务器舰队追踪会为开启它的舰队指挥官在同一令牌上增加一项权限，即舰队读取，或创建只含该权限的令牌；它每分钟读取一次舰队，12 小时后或行动结束时自动停止，只含该权限的令牌届时会被删除。军团税簿的自动同步会为开启它的军官保存一个令牌，带有少数几项军团读取权限，在他们或 CEO 关闭它或他们失去职务时删除。以卫星所有者身份加入军团税簿会保存一个令牌，仅限该军团的采矿记录和建筑位置以及所连接角色的通知，在卫星所有者离开该账簿或被移除时删除。",
           "preferences": "显示设置（文字大小、时间格式），以及每个页面记住的排序、筛选和分区。",
           "ansiblex": "路线安全的 Ansiblex 跳跃门列表，以及路线安全是否使用它。建筑权限属于联盟的私密信息，因此绝不会离开此设备。"
         },
@@ -16119,7 +16124,7 @@
           "title": "为你的军团保留",
           "description": "仅在你的军团使用 SRP 或军团税簿，或你向军团分享了审查报告时。这些是军团的记录，不是你的：它们存放在我们的服务器（Google Firebase）上，按军团 ID 归档，“删除所有数据”不会动它们。审查报告是例外：飞行员可以在其状态页面删除自己的报告。",
           "srp": "SRP 申请：击毁报告、角色的名称和 ID、船体、星系和损失价值、你填写的舰队或舰队指挥官及备注、补偿以及申请的状态。还包括军团的 SRP 设置、其标准装配和 SRP 日志：每次提交（含飞行员的名字、击毁报告、船体和金额）以及军官的每次操作。CEO、董事和会计可读取全部内容；飞行员只能读取自己的申请。 另外还有已检测到的损失：在任何人提交申请之前，服务器发现的损失（击毁报告、飞行员 ID、船体、星系和价值），保存 30 天，仅军官可读取。",
-          "corpTaxBook": "军团税簿：每个角色在其覆盖的精炼厂挖了多少矿（军团成员、访客，以及它代为收取的月球所有者精炼厂上的矿工）、发出的逾期通知、用于冲抵每位矿工最早欠款日的付款、核销和更正（军官可以撤销，撤销后仍保留记录并标记为已撤销）、每位矿工的付款截止日、军官对不足一天的欠款可免除多少的上限、矿工自己的“我已通过其他方式付款”声明和对某一行的争议以及军官的答复、谁做了每项操作的日志，以及哪些账簿向每个角色计费（保存在该角色的 ID 下）、军官设立或移除的角色分组（矿工的各个角色，以及军官按名字从军团外添加的任何角色，在其所有者以该角色登录之前，它们看不到该分组的任何内容）。以多个角色登录还能让应用证明它们属于同一位玩家：为每个角色保存一个单向所有者哈希和证明时间（绝不保存令牌），仅由我们的服务器读取，军团只会看到自己账簿中角色的关联。CEO、董事、会计和初级会计可读取整个账簿；军团成员只能读取自己的行；月球所有者只能读取自己的采矿量、费率、应付金额和支出，绝不能看到每位矿工欠多少。逾期通知通过邮件发送的链接，会向任何持有该链接的人显示该通知以及矿工当前欠款。开启“爆矿分享”后，每个共享月球的爆矿信息（精炼厂、月球、爆矿时间、若共享则含矿石构成、备注和费率，绝不含 ISK）会保留给军官选定的受众中的飞行员，直到矿带过期；社群管理员对共享军团的屏蔽记录保存在该社群中。",
+          "corpTaxBook": "军团税簿：每个角色在其覆盖的精炼厂挖了多少矿（军团成员、访客，以及它代为收取的卫星所有者精炼厂上的矿工）、发出的逾期通知、用于冲抵每位矿工最早欠款日的付款、核销和更正（军官可以撤销，撤销后仍保留记录并标记为已撤销）、每位矿工的付款截止日、军官对不足一天的欠款可免除多少的上限、矿工自己的“我已通过其他方式付款”声明和对某一行的争议以及军官的答复、谁做了每项操作的日志，以及哪些账簿向每个角色计费（保存在该角色的 ID 下）、军官设立或移除的角色分组（矿工的各个角色，以及军官按名字从军团外添加的任何角色，在其所有者以该角色登录之前，它们看不到该分组的任何内容）。以多个角色登录还能让应用证明它们属于同一位玩家：为每个角色保存一个单向所有者哈希和证明时间（绝不保存令牌），仅由我们的服务器读取，军团只会看到自己账簿中角色的关联。CEO、董事、会计和初级会计可读取整个账簿；军团成员只能读取自己的行；卫星所有者只能读取自己的采矿量、费率、应付金额和支出，绝不能看到每位矿工欠多少。逾期通知通过邮件发送的链接，会向任何持有该链接的人显示该通知以及矿工当前欠款。开启“爆矿分享”后，每个共享卫星的爆矿信息（精炼厂、卫星、爆矿时间、若共享则含矿石构成、备注和费率，绝不含 ISK）会保留给军官选定的受众中的飞行员，直到矿带过期；社群管理员对共享军团的屏蔽记录保存在该社群中。",
           "vetting": "审查：对于向军团提出申请或与其分享评估的飞行员，一次读取其角色所得结果的报告。它包含每个角色的名称、军团、年龄和技能点，所触发的标记，每个标记最多附 10 行依据（钱包、合同、联系人或邮件的对方是谁、何时、涉及多少 ISK），以及读取返回的每一行，按读取时的原样保存：过去 30 天的钱包日志和合同、每个联系人、邮件头（谁写给谁，绝不含主题或正文）、每项已训练技能、军团历史，以及来自 zKillboard 的击毁历史（过去 12 个月的击杀和损失，以及参与者），军团的军官可以浏览这些内容，还有飞行员的备注及其对军团问题的回答、它所源自的邀请链接，以及谁打开或决定了它。不保存邮件主题或正文，也不保存登录信息。军团的 CEO、董事和人事经理可读取它；飞行员能看到谁打开了它，并可将其删除。此外还有军团的观察名单、问题、邀请链接和设置，以及其审查员在过去 30 天内是否打开过审查页面，仅用于发送新报告的警报。"
         },
         "notes": {
@@ -16221,11 +16226,11 @@
     "fontScaleLarge": "大",
     "fontScaleExtraLarge": "特大",
     "notifications": {
-      "hint": "“设备”弹出通知；“提醒”在铃铛列表中添加一行。",
+      "hint": "“设备”弹出通知；“警报”在铃铛列表中添加一行。",
       "blockedNotice": "通知已被屏蔽。请在设备设置中开启，然后回到这里。",
       "quietTime": {
         "label": "静默时段",
-        "hint": "在设定时段内暂停应用关闭时的弹窗。提醒仍会进入提醒列表。",
+        "hint": "在设定时段内暂停应用关闭时的弹窗。警报仍会进入警报列表。",
         "start": "从",
         "end": "到",
         "allowAttacks": "放行攻击警报"
@@ -16332,7 +16337,7 @@
         "skillQueueEnding": "技能队列即将结束",
         "acceleratorExpiring": "加速器即将到期",
         "acceleratorEnded": "加速器已结束",
-        "sharedMoonPop": "共享月球爆矿",
+        "sharedMoonPop": "共享卫星爆矿",
         "omegaLapsed": "欧米伽可能已结束",
         "spExtractionReady": "SP 提取就绪",
         "industryJobComplete": "工业作业完成",
@@ -16340,7 +16345,7 @@
         "newMail": "新邮件",
         "planetaryExtractionDone": "行星采集完成",
         "planetaryExtractorExpiring": "行星采集器即将到期",
-        "mercenaryDenReinforced": "佣兵巢穴进入增援状态",
+        "mercenaryDenReinforced": "佣兵巢穴进入增强状态",
         "mercenaryDenAnarchy": "佣兵巢穴陷入无政府状态",
         "skyhookRaidable": "天钩可突袭",
         "marketOrderFilled": "出售订单已成交",
@@ -16378,7 +16383,7 @@
       "claimFiledHint": "飞行员提交 SRP 申请，或对你创建的舰队行动提交损失申请时发送。SRP 申请会送达过去 30 天内打开过 SRP 的 SRP 军官。",
       "corpTaxBookSyncStoppedHint": "我们的服务器停止你军团的自动同步时发送。会送达过去 30 天内打开过军团税簿的账簿编辑者。",
       "extractorExpiringHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。行星开发始终显示真实的到期时间。",
-      "mercenaryDenReinforcedHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。提前结束增援的巢穴仍可能发出该警报。",
+      "mercenaryDenReinforcedHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。提前结束增强的巢穴仍可能发出该警报。",
       "skyhookRaidableHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。需要空间站管理员职务。",
       "skyhookRaidableLeadTimeLabel": "在天钩变为可突袭前提前提醒：",
       "skyhookRaidableLeadTimeOption_other": "{{count}} 小时",
@@ -16386,7 +16391,7 @@
       "skyhookRaidableMinUnitsOption_other": "{{count}} 个单位",
       "skyhookRaidableMinUnitsHint": "开放时库存少于此数量的窗口会改发普通警报。空的筒仓始终如此。EVE 不会告诉我们筒仓大小，因此这里统计的是一次突袭可能拿走的未保护单位数。1 表示任何有风险的库存都发出危险警报。较大的档位只是估计，并非游戏数值。",
       "mercenaryDenAnarchyForegroundOnlyHint": "仅在应用打开时提醒。EVE 无法告诉我们无政府程度何时上升。",
-      "mercenaryDenReinforcedLeadTimeLabel": "在巢穴结束增援前提前提醒：",
+      "mercenaryDenReinforcedLeadTimeLabel": "在巢穴结束增强前提前提醒：",
       "mercenaryDenReinforcedLeadTimeOption_other": "{{count}} 小时",
       "mercenaryDenAnarchyPercentLabel": "无政府程度达到以下数值时提醒：",
       "mercenaryDenAnarchyPercentOption_other": "{{count}}%",
@@ -16408,10 +16413,10 @@
       "skillQueueEndingLeadTimeOption_other": "{{count}} 小时",
       "acceleratorExpiringLeadTimeLabel": "在加速器耗尽前提前提醒：",
       "acceleratorExpiringLeadTimeOption_other": "{{count}} 小时",
-      "sharedMoonPopLeadTimeLabel": "在共享月球爆矿前提前通知我：",
+      "sharedMoonPopLeadTimeLabel": "在共享卫星爆矿前提前通知我：",
       "sharedMoonPopLeadTimeOption_zero": "爆矿时",
       "sharedMoonPopLeadTimeOption_other": "提前 {{count}} 分钟",
-      "sharedMoonPopMutes": "与你共享月球爆矿的军团",
+      "sharedMoonPopMutes": "与你共享卫星爆矿的军团",
       "sharedMoonPopMuteLabel": "静音 {{corporation}}",
       "shipLostMinimumIskLabel": "最低损失价值（ISK）：",
       "shipLostMinimumIskHint": "保持为 0 则每次损失都会提醒。可使用简写：500m、1.5b（b 表示十亿，m 表示百万，t 表示千）。在应用打开时从 zKillboard 读取。",
@@ -16504,14 +16509,14 @@
         "feed": "铃铛列表中的一行，显示在应用之内。"
       },
       "walletFoldOption": {
-        "contractOnly": "仅在合同提醒中显示",
-        "alsoWallet": "同时发送钱包提醒"
+        "contractOnly": "仅在合同警报中显示",
+        "alsoWallet": "同时发送钱包警报"
       },
       "reach": {
         "title": "你会收到什么",
         "on": "开",
         "off": "关",
-        "failed": "无法为此设备设置应用关闭时的提醒。",
+        "failed": "无法为此设备设置应用关闭时的警报。",
         "openTitle": "应用打开时",
         "openDetail": "所有事件，每 {{count}} 分钟检查一次。",
         "timedTitle": "关闭时：时间已知的事件",
@@ -16519,8 +16524,8 @@
         "coveredUntil": "覆盖到 {{time}}。打开应用可延长。",
         "loginTitle": "关闭时：攻击、战争、邮件、附近",
         "serverTitle": "关闭时：价格、社区、理赔",
-        "serverDetail": "价格提醒、社区动态、审查分享和理赔。无需登录。",
-        "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击提醒仍会送达。",
+        "serverDetail": "价格警报、社区动态、审查分享和理赔。无需登录。",
+        "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击警报仍会送达。",
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
         "testTitle": "测试",
         "testDetail": "向此设备发送一条推送。",
@@ -16606,8 +16611,8 @@
       "monday": "星期一",
       "sunday": "星期日"
     },
-    "sharedPopTimeLabel": "共享月球爆矿时间",
-    "sharedPopTimeHint": "军团共享的月球爆矿在日历上显示哪个时间。通知保持军团选定的时间。",
+    "sharedPopTimeLabel": "共享卫星爆矿时间",
+    "sharedPopTimeHint": "军团共享的卫星爆矿在日历上显示哪个时间。通知保持军团选定的时间。",
     "sharedPopTime": {
       "asShared": "按共享时间",
       "ready": "就绪",
@@ -16718,7 +16723,7 @@
       "askAgainAria": "再次询问 {{permission}}",
       "unlocks": {
         "fleets": "在你担任舰队指挥官时解锁舰队追踪",
-        "corp": "解锁军团看板、成员、军团钱包、军团资产、月球、SRP 军官视图",
+        "corp": "解锁军团看板、成员、军团钱包、军团资产、卫星、SRP 军官视图",
         "corpProjects": "在建造机会中解锁军团项目",
         "killmails": "解锁 SRP 损失舰船列表",
         "mercenaryDens": "解锁佣兵巢穴总览小组件和巢穴警报",
@@ -16864,7 +16869,7 @@
       "loadFailed": "无法加载 Discord 连接",
       "connect": {
         "title": "连接 Discord 服务器",
-        "body": "将官员提醒、建筑和月矿爆破消息、舰队行动及损失发布到军团的 Discord 服务器，并在飞行员关联 EVE 角色时分配身份组。",
+        "body": "将官员警报、建筑和月矿爆破消息、舰队行动及损失发布到军团的 Discord 服务器，并在飞行员关联 EVE 角色时分配身份组。",
         "needs": "你需要在本军团拥有董事职务，并在该 Discord 服务器拥有“管理服务器”权限。",
         "start": "开始连接",
         "startFailed": "无法开始连接。请重试。"
@@ -16925,7 +16930,7 @@
       },
       "feedHints": {
         "officer": "新申请、SRP 申请和退团成员。消息仅链接到应用内；不在 Discord 中做任何决定。",
-        "structures": "从官员提醒转发的燃料和建筑警报，以及增强计时提醒。",
+        "structures": "从官员警报转发的燃料和建筑警报，以及增强计时提醒。",
         "pops": "你精炼厂的月矿爆破时间表。",
         "fleetOps": "军团或联盟的舰队行动，发布时推送。",
         "kills": "你军团的损失，每条附带击毁报告链接。"
@@ -17388,8 +17393,8 @@
       "services": "离线服务"
     },
     "moons": {
-      "title": "月球",
-      "noAccessTitle": "月球需要会计职务",
+      "title": "卫星",
+      "noAccessTitle": "卫星需要会计职务",
       "noAccessHint": "EVE 只向会计、董事或 CEO 显示精炼厂账本，因此你的职务无法使用军团税簿。",
       "roleLine": "军团税簿需要会计、董事或 CEO 职务。"
     },
@@ -19705,20 +19710,20 @@
   },
   "corpTaxBook": {
     "removeNow": {
-      "title": "立即移除月球所有者",
+      "title": "立即移除卫星所有者",
       "checking": "正在检查此链接…",
-      "intro": "{{accounting}}已开始将{{owner}}从月球所有者中移除。将在 {{time}} 生效。你可以让它立即生效。",
-      "introNoTime": "{{accounting}}已开始将{{owner}}从月球所有者中移除。你可以让它立即生效。",
+      "intro": "{{accounting}}已开始将{{owner}}从卫星所有者中移除。将在 {{time}} 生效。你可以让它立即生效。",
+      "introNoTime": "{{accounting}}已开始将{{owner}}从卫星所有者中移除。你可以让它立即生效。",
       "hint": "从今天起，不再统计在{{owner}}精炼厂的采矿量。{{accounting}}欠{{owner}}的款项仍然有效。",
       "confirm": "立即移除",
       "unavailable": "目前无法执行此操作。",
-      "done": "完成。{{owner}}不再是{{accounting}}的月球所有者。所欠款项仍然有效。",
+      "done": "完成。{{owner}}不再是{{accounting}}的卫星所有者。所欠款项仍然有效。",
       "signIn": "请使用此链接所针对的角色登录。",
       "login": "使用 EVE 登录",
       "failed": "操作未成功。请重试。",
       "retry": "重试",
       "theAccounting": "记账军团",
-      "theOwner": "月球所有者"
+      "theOwner": "卫星所有者"
     },
     "verify": {
       "title": "你的逾期通知",
@@ -19828,7 +19833,7 @@
         "srp-result": "SRP 结果",
         "vetting-result": "审核决定",
         "vetting-request": "审核请求",
-        "removal": "移除月球所有者",
+        "removal": "移除卫星所有者",
         "removalCancelled": "移除已取消",
         "owed": "欠款"
       },
@@ -19918,7 +19923,7 @@
         "refineries": "精炼厂",
         "miners": "矿工",
         "lateNotices": "逾期通知",
-        "moonOwners": "月球所有者"
+        "moonOwners": "卫星所有者"
       },
       "sharing": {
         "title": "爆矿分享",
@@ -19942,7 +19947,7 @@
         "setForMoon": "为此卫星设置",
         "followsDefault": "默认分享设置",
         "overrides_other": "{{count}} 项为此卫星单独设置",
-        "ownerOptedOut": "月球所有者已关闭分享",
+        "ownerOptedOut": "卫星所有者已关闭分享",
         "noOfficer": "此社群中没有管理人员",
         "communityBlocked": "其管理员已屏蔽此军团",
         "mark": {
@@ -19986,7 +19991,7 @@
       "oreUnknown": "矿石未知",
       "oreUnknownLabel": "矿石未知的原因",
       "oreUnknownWhy": "游戏没有发送此矿块的矿石详情。勘测可以补全。",
-      "oreUnknownWhyOwnerGrant": "{{name}}的权限不包括开采通知，因此账簿无法读取此矿块的矿石。请让月球所有者在其卫星页面重新授权。在此期间，可以用勘测来补全。",
+      "oreUnknownWhyOwnerGrant": "{{name}}的权限不包括开采通知，因此账簿无法读取此矿块的矿石。请让卫星所有者在其卫星页面重新授权。在此期间，可以用勘测来补全。",
       "minedVsLeft": "已开采 {{mined}}% · 剩余 {{left}}%",
       "startedOn": "开始于 {{date}}",
       "windowDays_other": "{{count}} 天",
@@ -20087,8 +20092,8 @@
         "source": {
           "moon": "设置于{{scope}}",
           "structure": "设置于精炼厂",
-          "feeder": "月球所有者的税率",
-          "feeder-member": "月球所有者对其成员的税率",
+          "feeder": "卫星所有者的税率",
+          "feeder-member": "卫星所有者对其成员的税率",
           "guest": "访客默认税率",
           "corp": "军团默认税率",
           "miner": "矿工的税率",
@@ -20565,28 +20570,28 @@
           "refinerySystemLearned": "获知了精炼厂所在星系",
           "refineryArchived": "归档了精炼厂",
           "refineryRestored": "恢复了已归档的精炼厂",
-          "feederInviteCreated": "邀请了月球所有者",
-          "feederInviteRevoked": "取消了月球所有者的邀请",
-          "feederJoined": "作为月球所有者加入",
-          "feederRejoined": "作为月球所有者重新加入",
-          "feederJoinUndone": "撤销了作为月球所有者的加入",
-          "feederLeft": "退出了月球所有者身份",
-          "feederRemovalStarted": "开始移除月球所有者",
-          "feederRemovalNoticeSent": "向月球所有者发送了移除通知",
-          "feederRemovalCancelled": "取消了月球所有者的移除",
+          "feederInviteCreated": "邀请了卫星所有者",
+          "feederInviteRevoked": "取消了卫星所有者的邀请",
+          "feederJoined": "作为卫星所有者加入",
+          "feederRejoined": "作为卫星所有者重新加入",
+          "feederJoinUndone": "撤销了作为卫星所有者的加入",
+          "feederLeft": "退出了卫星所有者身份",
+          "feederRemovalStarted": "开始移除卫星所有者",
+          "feederRemovalNoticeSent": "向卫星所有者发送了移除通知",
+          "feederRemovalCancelled": "取消了卫星所有者的移除",
           "feederRemovalForced": "在移除待处理期间离开",
-          "feederRemoved": "移除了月球所有者",
-          "feederRemovedBookDeleted": "在账簿被删除时移除了月球所有者",
-          "feederDisconnected": "发现月球所有者已断开连接",
+          "feederRemoved": "移除了卫星所有者",
+          "feederRemovedBookDeleted": "在账簿被删除时移除了卫星所有者",
+          "feederDisconnected": "发现卫星所有者已断开连接",
           "feederRateRequested": "请求了税率",
-          "feederRateAgreed": "与月球所有者商定了税率",
-          "feederModeSet": "更改了月球所有者的结算方式",
-          "feederPayeeSet": "更改了月球所有者的收款人",
-          "feederPayoutRecorded": "记录了给月球所有者的一笔支出",
+          "feederRateAgreed": "与卫星所有者商定了税率",
+          "feederModeSet": "更改了卫星所有者的结算方式",
+          "feederPayeeSet": "更改了卫星所有者的收款人",
+          "feederPayoutRecorded": "记录了给卫星所有者的一笔支出",
           "feederPayoutMarked": "将一笔支出标记为已发送",
           "feederPayoutsReconciled": "将支出与钱包进行了匹配",
           "feederPayoutDisputed": "对一笔支出提出了争议",
-          "feederViewDismissed": "忽略了月球所有者页面上的一条通知",
+          "feederViewDismissed": "忽略了卫星所有者页面上的一条通知",
           "issueLateNotice": "发出了一份逾期通知",
           "recordLateNoticeMail": "邮寄了一份逾期通知",
           "resetCheckpoint": "重新开启了矿工已关闭的月份",
@@ -20744,8 +20749,8 @@
           "batch": "本批军团（{{count}}）",
           "back_button": "返回",
           "go_other": "连接 {{count}} 个军团",
-          "alerts": "同时批准每位 CEO 的应用关闭时提醒",
-          "alertsHint": "每个军团连接后，在你仍以其 CEO 身份登录时，你需要再按一次授权。关闭此项可跳过所有军团的提醒。"
+          "alerts": "同时批准每位 CEO 的应用关闭时警报",
+          "alertsHint": "每个军团连接后，在你仍以其 CEO 身份登录时，你需要再按一次授权。关闭此项可跳过所有军团的警报。"
         },
         "signIn": {
           "title": "正在登录：第 {{n}} 个军团，共 {{total}} 个",
@@ -20759,14 +20764,14 @@
           "wrong": "你登录的是{{signedInAs}}。{{corp}}需要{{ceo}}。没有连接任何内容；请使用下方的角色重试。",
           "notConnected": "{{name}}未能连接。{{reason}}它已列在“需要你处理”下。",
           "cancelled": "EVE 登录未完成。",
-          "alertsTitle": "第 {{n}} 个军团，共 {{total}} 个：提醒还需再批准一次",
-          "alertsWhy": "这会像你的其他角色一样，为{{ceo}}开启应用关闭时的提醒。",
+          "alertsTitle": "第 {{n}} 个军团，共 {{total}} 个：警报还需再批准一次",
+          "alertsWhy": "这会像你的其他角色一样，为{{ceo}}开启应用关闭时的警报。",
           "alertsHint": "EVE 仍以{{ceo}}的身份登录着你，因此只需按一次授权。选择其他角色不会批准任何内容。",
-          "alertsAction": "以{{ceo}}的身份批准提醒",
-          "alertsSkip": "跳过提醒",
-          "alertsWrong": "你以{{signedInAs}}的身份批准，因此未开启提醒。请选择{{ceo}}后重试。",
-          "alertsOn": "已为{{ceo}}开启提醒。",
-          "alertsNotOn": "未为{{ceo}}开启提醒。你可以稍后在设置 › 通知中开启。",
+          "alertsAction": "以{{ceo}}的身份批准警报",
+          "alertsSkip": "跳过警报",
+          "alertsWrong": "你以{{signedInAs}}的身份批准，因此未开启警报。请选择{{ceo}}后重试。",
+          "alertsOn": "已为{{ceo}}开启警报。",
+          "alertsNotOn": "未为{{ceo}}开启警报。你可以稍后在设置 › 通知中开启。",
           "stop": "到此为止",
           "action": "以{{ceo}}的身份使用 EVE 登录",
           "failed": "无法打开 EVE 登录。请重试。",
@@ -20832,8 +20837,8 @@
           "ceo-changed": "此军团现在有了不同的 CEO，或者该角色已离开。没有连接任何内容。请再次打开“添加我的其他军团”，查看现在谁是其领导者。",
           "not-yours": "你不是此军团的 CEO。",
           "own-book-exists": "此军团有自己的税账簿。请先删除它，然后在这里连接。",
-          "already-feeder": "此军团已是某个账簿的月球所有者。",
-          "is-a-feeder": "此军团是另一个账簿的月球所有者。",
+          "already-feeder": "此军团已是某个账簿的卫星所有者。",
+          "is-a-feeder": "此军团是另一个账簿的卫星所有者。",
           "not-an-accountant": "EVE 拒绝了此角色的采矿账本。它需要 CEO、董事或会计职位。",
           "ledger-unavailable": "目前无法读取采矿账本。请几分钟后重试。",
           "collector-gone": "此账簿已不再运行。",
@@ -20886,9 +20891,9 @@
           "title": "为其他军团收税",
           "hint": "为其他军团拥有的卫星管理账簿。你会得到一个邀请链接，可发给对方。不需要自己拥有精炼厂。",
           "action": "开始收税",
-          "noRefineries": "此账簿不需要自己的精炼厂。你邀请的月球所有者会把他们的采矿账本分享给它。",
-          "ready": "你的账簿已开启。请将此链接发给月球所有者。",
-          "linkHint": "任何拿到此链接的人都能以月球所有者身份连接，因此请只发给你指定的军团。之后你可以创建更多链接。",
+          "noRefineries": "此账簿不需要自己的精炼厂。你邀请的卫星所有者会把他们的采矿账本分享给它。",
+          "ready": "你的账簿已开启。请将此链接发给卫星所有者。",
+          "linkHint": "任何拿到此链接的人都能以卫星所有者身份连接，因此请只发给你指定的军团。之后你可以创建更多链接。",
           "done": "打开账簿"
         },
         "failed": {
@@ -21210,15 +21215,15 @@
       "settings": {
         "open": "军团税簿设置",
         "title": "军团税簿设置",
-        "ratesHint": "最具体的税率优先，顺序为：矿工、卫星、精炼厂、月球所有者、访客默认、军团默认。税率从其日期起生效。最多可以回溯 30 天，但不能落在已发出的逾期通知已计费的某一天。",
+        "ratesHint": "最具体的税率优先，顺序为：矿工、卫星、精炼厂、卫星所有者、访客默认、军团默认。税率从其日期起生效。最多可以回溯 30 天，但不能落在已发出的逾期通知已计费的某一天。",
         "rateScope": {
           "corp": "军团默认",
           "guest": "访客默认",
           "miner": "矿工",
           "moon": "卫星",
           "structure": "精炼厂",
-          "feeder": "月球所有者",
-          "feeder-member": "月球所有者自己的成员"
+          "feeder": "卫星所有者",
+          "feeder-member": "卫星所有者自己的成员"
         },
         "from": "自 {{date}} 起",
         "rateFor": "适用于",
@@ -21560,10 +21565,10 @@
         "yours": "你的",
         "yoursNote": "无所有者税率 · 无支出",
         "settled": "已结清",
-        "label": "月球所有者",
-        "invite": "邀请月球所有者",
+        "label": "卫星所有者",
+        "invite": "邀请卫星所有者",
         "cols": {
-          "owner": "月球所有者",
+          "owner": "卫星所有者",
           "status": "状态",
           "mined": "已开采",
           "theirRate": "其税率",
@@ -21571,9 +21576,9 @@
           "owed": "应付给他们"
         },
         "chips": {
-          "owed": "应付给月球所有者",
+          "owed": "应付给卫星所有者",
           "paid": "本月已支出",
-          "count": "月球所有者",
+          "count": "卫星所有者",
           "needLook": "需要查看"
         },
         "status": {
@@ -21593,8 +21598,8 @@
         "synced": "同步于 {{age}}",
         "nextRead": "下次读取 {{time}}",
         "syncNow": {
-          "tooSoon": "月球所有者刚刚同步过。你可以在 {{time}} 后再次同步。",
-          "failed": "无法同步月球所有者。定时同步会再次尝试。"
+          "tooSoon": "卫星所有者刚刚同步过。你可以在 {{time}} 后再次同步。",
+          "failed": "无法同步卫星所有者。定时同步会再次尝试。"
         },
         "cantReadSince": "自 {{date}} 起无法读取其账本",
         "since": "自 {{date}} 起",
@@ -21602,13 +21607,13 @@
         "notSet": "未设置",
         "waitsForRate": "等待税率",
         "askedRate": "已请求 {{pct}}%",
-        "summary": "{{shown}} 位月球所有者",
+        "summary": "{{shown}} 位卫星所有者",
         "empty": {
-          "title": "还没有月球所有者",
+          "title": "还没有卫星所有者",
           "hint": "邀请拥有卫星的军团。它会向你分享其采矿账本，你则为在那里开采的矿石向它付款。"
         },
         "page": {
-          "notFound": "该月球所有者不在此账簿中",
+          "notFound": "该卫星所有者不在此账簿中",
           "owed": "应付给他们",
           "accrued": "已累计",
           "paid": "已付",
@@ -21708,15 +21713,15 @@
             "confirm": "开始移除"
           },
           "invite": {
-            "title": "邀请月球所有者",
-            "intro": "生成一个链接，通过 EVE 聊天或邮件发送。月球所有者打开它，并将其采矿账本分享给此账簿。",
+            "title": "邀请卫星所有者",
+            "intro": "生成一个链接，通过 EVE 聊天或邮件发送。卫星所有者打开它，并将其采矿账本分享给此账簿。",
             "offer": "提供的税率 (%)，可选",
             "offerInvalid": "请输入 0 到 100 的百分比，或将税率留空。",
             "make": "生成链接",
             "link": "邀请链接",
             "copy": "复制链接",
             "copied": "已复制",
-            "warning": "任何拿到此链接的人都能以月球所有者身份连接。请只发给你指定的军团。",
+            "warning": "任何拿到此链接的人都能以卫星所有者身份连接。请只发给你指定的军团。",
             "open": "未使用的链接",
             "none": "没有未使用的链接。",
             "made": "{{name}}于 {{date}} 生成",
@@ -23861,7 +23866,7 @@
     "library": {
       "promo": {
         "name": "快速导览",
-        "summary": "按跳数搜索市场、配装升级、技能计划和提醒，一览无余。"
+        "summary": "按跳数搜索市场、配装升级、技能计划和警报，一览无余。"
       },
       "evening": {
         "name": "EVE 中的一个夜晚",
@@ -23881,7 +23886,7 @@
       },
       "moons": {
         "name": "月矿开采",
-        "summary": "从月矿爆破提醒到扫描、舰队的收获、出售，再到缴纳军团税。"
+        "summary": "从月矿爆破警报到扫描、舰队的收获、出售，再到缴纳军团税。"
       },
       "undock": {
         "name": "装配一艘船并出港",
@@ -23900,7 +23905,7 @@
         "summary": "为军团管理人员提供建筑燃料、军团机库、舰船补偿、背景审查和月矿税账簿。"
       },
       "alerts": {
-        "name": "手机上的提醒",
+        "name": "手机上的警报",
         "summary": "即使 EVE 和应用都已关闭，也能收到技能完成、订单被压价和遭到攻击的通知。"
       },
       "communities": {
@@ -24021,7 +24026,7 @@
       },
       "corpStructures": {
         "name": "查看哪些建筑即将燃料耗尽",
-        "summary": "剩余燃料、到某个日期所需的燃料块、增援计时器和离线服务，涵盖你能读取的每个军团。"
+        "summary": "剩余燃料、到某个日期所需的燃料块、增强计时器和离线服务，涵盖你能读取的每个军团。"
       },
       "overview": {
         "name": "打造你的总览",
@@ -24038,7 +24043,7 @@
         "industry": "制造、销售与利润",
         "pi": "行星工业演示",
         "communities": "与朋友一起玩",
-        "notifications": "提醒与通知"
+        "notifications": "警报与通知"
       },
       "label": "观看本页面的视频",
       "menuLabel": "观看本页面的视频",

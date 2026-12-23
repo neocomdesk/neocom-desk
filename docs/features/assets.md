@@ -6,33 +6,33 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 
 ## Summary
 
-| Feature                                                    | Where                                       | Notes                                                                                                                                                                                          |
-| ---------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Location list (root `/assets`)                             | `Assets.tsx:1118-1190`                      | one row per location; pinned first, unresolved last                                                                                                                                            |
-| Drill-down (`/assets/items/<locationId>/<seg>/…`)          | `engine/assetPath.ts`                       | station → ship/container/bay → items; Back + breadcrumb                                                                                                                                        |
-| Search (`?q=`)                                             | `Assets.tsx:683`                            | name substring, flattens to result list, across all locations                                                                                                                                  |
-| "All items" flat view (`?all=1`)                           | `Assets.tsx:1627`                           | every item, sortable, no drill-down                                                                                                                                                            |
-| Min-value filter (`?min=`)                                 | `Assets.tsx:1742-1750`                      | flat views only; ISK shorthand accepted                                                                                                                                                        |
-| Flat sort (Name/Value/Quantity)                            | `assetSortPreference.ts`                    | device-local                                                                                                                                                                                   |
-| Location sort (Name/Value/Item count/Jumps away)           | `stationSortPreference.ts`                  | device-local; pins always first                                                                                                                                                                |
-| Open for one Character (`?char=<id>`, alias `?chars=<id>`) | `Assets.tsx`                                | Shows that Character's assets with a "Name only" readout and, from the Wallet chart, a ‹ Wallet crumb; the active Character is not switched. A Character without the scope gets its grant note |
-| Cross-character search (`?chars=`)                         | `Assets.tsx:719-798`                        | This/All Characters; only while a search is active                                                                                                                                             |
-| Station Pins                                               | `stationPins.ts`, `LocationRow`             | 3-state cycle, synced Editable Data                                                                                                                                                            |
-| Jumps away + security                                      | `Assets.tsx:1237-1466`                      | lazy, bounded to pinned/visible/open locations                                                                                                                                                 |
-| Route preference select                                    | `Assets.tsx:1905`                           | this-view override of Travel default                                                                                                                                                           |
-| Select mode + bulk actions                                 | `Assets.tsx:1658`                           | Quickbar, Appraise, copy names, select all                                                                                                                                                     |
-| Item context menu                                          | `features/market/ItemContextMenu.tsx`       | right-click / long-press / More actions                                                                                                                                                        |
-| Item name link                                             | `assetBrowserRows.tsx` `ItemRow`            | name → Show info (Item Detail)                                                                                                                                                                 |
-| Value estimates + totals                                   | `engine/assetTree.ts`                       | average price; BPC from contract listings                                                                                                                                                      |
-| BPO/BPC badge                                              | `assetBrowserRows.tsx:134-148`              | blueprint stacks                                                                                                                                                                               |
-| Open in Fittings                                           | `Assets.tsx:1841-1855`                      | shown on a ship level                                                                                                                                                                          |
-| CSV/XLSX/copy export                                       | `assetsCsv.ts`                              | active Character, search-matched only                                                                                                                                                          |
-| Re-login, offline, truncated, stale-link states            | `Assets.tsx:1691-1722,1939`                 |                                                                                                                                                                                                |
-| Command Palette "Assets" group                             | `features/commandPalette/assetsProvider.ts` | item → `/assets/items?q=`                                                                                                                                                                      |
+| Feature                                                    | Where                                          | Notes                                                                                                                                                                                          |
+| ---------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Location list (root `/assets`)                             | `Assets.tsx:1118-1190`                         | one row per location; pinned first, unresolved last                                                                                                                                            |
+| Drill-down (`/assets/items/<locationId>/<seg>/…`)          | `engine/assetPath.ts`                          | station → ship/container/bay → items; Back + breadcrumb                                                                                                                                        |
+| Search (`?q=`)                                             | `Assets.tsx:683`                               | name substring, flattens to result list, across all locations                                                                                                                                  |
+| "All items" flat view (`?all=1`)                           | `Assets.tsx:1627`                              | every item, sortable, no drill-down                                                                                                                                                            |
+| Min-value filter (`?min=`)                                 | `Assets.tsx:1742-1750`                         | flat views only; ISK shorthand accepted                                                                                                                                                        |
+| Flat sort (Name/Value/Quantity)                            | `assetSortPreference.ts`                       | device-local                                                                                                                                                                                   |
+| Location sort (Name/Value/Item count/Jumps away)           | `stationSortPreference.ts`                     | device-local; pins always first                                                                                                                                                                |
+| Open for one Character (`?char=<id>`, alias `?chars=<id>`) | `Assets.tsx`                                   | Shows that Character's assets with a "Name only" readout and, from the Wallet chart, a ‹ Wallet crumb; the active Character is not switched. A Character without the scope gets its grant note |
+| All Characters (`?chars=all`)                              | `useAssetsData.tsx`, `mergeCharacterAssets.ts` | This/All Characters; scopes browsing, totals, All items, search and export                                                                                                                     |
+| Station Pins                                               | `stationPins.ts`, `LocationRow`                | 3-state cycle, synced Editable Data                                                                                                                                                            |
+| Jumps away + security                                      | `Assets.tsx:1237-1466`                         | lazy, bounded to pinned/visible/open locations                                                                                                                                                 |
+| Route preference select                                    | `Assets.tsx:1905`                              | this-view override of Travel default                                                                                                                                                           |
+| Select mode + bulk actions                                 | `Assets.tsx:1658`                              | Quickbar, Appraise, copy names, select all                                                                                                                                                     |
+| Item context menu                                          | `features/market/ItemContextMenu.tsx`          | right-click / long-press / More actions                                                                                                                                                        |
+| Item name link                                             | `assetBrowserRows.tsx` `ItemRow`               | name → Show info (Item Detail)                                                                                                                                                                 |
+| Value estimates + totals                                   | `engine/assetTree.ts`                          | average price; BPC from contract listings                                                                                                                                                      |
+| BPO/BPC badge                                              | `assetBrowserRows.tsx:134-148`                 | blueprint stacks                                                                                                                                                                               |
+| Open in Fittings                                           | `Assets.tsx:1841-1855`                         | shown on a ship level                                                                                                                                                                          |
+| CSV/XLSX/copy export                                       | `assetsCsv.ts`                                 | every picked Character, search-matched only                                                                                                                                                    |
+| Re-login, offline, truncated, stale-link states            | `Assets.tsx:1691-1722,1939`                    |                                                                                                                                                                                                |
+| Command Palette "Assets" group                             | `features/commandPalette/assetsProvider.ts`    | item → `/assets/items?q=`                                                                                                                                                                      |
 
 ## Purpose and user goal
 
-"Where is my stuff, and what is it worth?" Assets is the Character's (and, while searching, the account's) inventory across New Eden: Items finds a thing and drills into stations, ships and containers; Ships lists hulls; Move plans hauling scattered stock to one place (`20261009-110609`, `20261007-175555`, #2947).
+"Where is my stuff, and what is it worth?" Assets is the Character's (or, with All characters picked, the account's) inventory across New Eden: Items finds a thing and drills into stations, ships and containers; Ships lists hulls; Move plans hauling scattered stock to one place (`20261009-110609`, `20261007-175555`, #2947).
 
 - **Top jobs (ranked):** 1. "Where is item X, and on which Character?" (search, cross-Character `?chars=`, palette "Assets" group) 2. "What do I have at this station, and how far is it?" (location list with pins, jumps away, value) 3. "How do I get it all to one place?" (Move). Ranking is inferred, see Unconfirmed.
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11); select mode copies items out for the client. Phone parity: not a default phone tab (`DEFAULT_MOBILE_TABS`, `src/lib/mobileTabs.ts:46`); drill-down lives in the URL so phone Back steps up a level (`src/engine/assetPath.ts:1-14`); phone layout fixes (#2989, #3240). On demand: no alert links here.
@@ -81,14 +81,14 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 | Build plans (material menu action) | Dexie `buildPlans`                                                                                               | local                                                                                                                                   | none                                                      |
 
 - Cache key `assets` (`assets.ts:14`). Snapshot loads rows first and publishes progressively: assets, then names, volumes, location names, prices, BPC values behind (`loadAssetsSnapshot`, `Assets.tsx:273`).
-- Other Characters' assets: `loadOtherCharactersAssets` (cache-or-live per Character, concurrency capped, a failing/ungranted Character is skipped, not fatal). Cached per resolved id set within the page visit (`crossCharacterCacheRef`).
+- Other Characters' assets: `loadCrossCharacterData` (cache-or-live per Character, concurrency capped, a failing/ungranted Character is skipped, not fatal), with their names, volumes, in-game item names and BPC values. Held under the picked id set (`useKeyedLoad`), so a set for another active Character is never merged; Refresh and a background revalidation reload it.
 - `ItemRow`/structure names for other Characters resolve under the owning Character's ACL.
 
 ## Page layout
 
 `PageHeader` title "Assets":
 
-- Meta: `DataAgeBadge` (assets fetch); a `?char=` link's "Name only" readout. The Character filter (`CharacterFilterControl`; hidden for one-Character accounts and while a `?char=` link names the Character) rides first in the right-hand cluster (`PageHeader` `scope`), one picker for all three tabs; its trigger spins while cross-character data loads and carries the "Not included" dot for skipped Characters: on Items from the cross-character search, on Ships and Move from that tab's own read (`useReportSkipped`), with no line about them in the tab body.
+- Meta: `DataAgeBadge` (assets fetch); a `?char=` link's "Name only" readout. The Character filter (`CharacterFilterControl`; hidden for one-Character accounts and while a `?char=` link names the Character) rides first in the right-hand cluster (`PageHeader` `scope`), one picker for all three tabs; its trigger spins while cross-character data loads and carries the "Not included" dot for skipped Characters: on Items from the cross-character load, on Ships and Move from that tab's own read (`useReportSkipped`), with no line about them in the tab body.
 - Actions (right): one labelled **Tools** menu (`TableActionsMenu` with `triggerText`: grid icon, the word, caret) holding All items, Select, **Refresh** (with the data's age) and Export table ▸ — Items tab only. **Plan a move** is the Move tab (`MovePlanTab`: tick items per Character and pickup, pick any system or one of your stations, get totals, a suggested hauler and a Route Safety link per pickup). Each pickup header ends with its system's security (`SecurityStatus`) and, while the fresh lawless list names the system, `LawlessTag` (`useLawlessSystems`), so a pilot can leave dangerous pickups for a later trip; no "safe" label, nothing for an unknown system or a pickup at the destination. A packed ship's contents (not its rigs) join its pickup as cargo; a flown ship's holds take cargo first at its pickup ("Load into <ship>"), and the hauler takes the rest (`20261206-132858`).
 - Below: `SearchInput` "Search items…" — only shown when assets are loaded and no re-login needed. Debounced 250 ms for matching; input stays instant.
 - Select-mode bar (when on) between search and list.
@@ -128,7 +128,7 @@ Path `/assets/items/<locationId>/<seg>/<seg>…`, segments `i:<item_id>` or `b:<
 - Text box matches the resolved type name (case-insensitive substring). While active the page leaves the tree and shows a flat result list across every location.
 - Header: "N matches" (plural), min-value input, sort select, clear (X) button. Empty: "No items match your search."
 - `SearchResultRow`: whole row links to the root location the item lives in (`rootStationIdFor`, query kept). Shows name, BPO/BPC badge, owner badge, ×quantity, security, trail of ancestors ("Station › Ship › Container"), ISK value, caret. Name is plain text (a Show info button would nest a control in the link); the menu is not on search rows.
-- Cross-character: when the Character filter resolves to more than the active Character **and** a search is active, other Characters' assets are merged in (item ids are globally unique) with a Character badge. Note under the count: "CSV export only includes this character's own items." (`assets.crossCharacterCsvNote`).
+- All characters: when the Character filter reads All characters, other Characters' assets are merged in everywhere on the Items tab (`mergeCharacterAssets`, one row per item id) with a Character badge; no badge means the active Character. A location row names a lone other holder, or says "N characters" with their names in a tooltip. Until all have loaded, counts and ISK are replaced by "Loading your other Characters…". The Cost column is hidden while the list spans Characters.
 - Anti-flash: no results shown during the debounce window (`Assets.tsx:1090`).
 
 ## "All items" flat view
@@ -151,7 +151,7 @@ Toggle (`?all=1`). Same flat list as search with every item across every locatio
 
 - Toggle off clears the selection. Checkboxes (tri-state; checking a node cascades to every descendant item id; `assetSelection.ts`) on location, container and item rows.
 - Bar: "N items selected" (when >0), **Select all in view** (every leaf in the rows currently on screen: results, a level's children, or whole locations at root), **Deselect all** (disabled when none), and when >0: **Add to Quickbar** (disabled without active Character; schedules sync), **Appraise** (opens Market's Appraisal tab with the selection as `Name xQty` lines), **Copy names** (newline-separated to clipboard).
-- Bulk acts on merged assets, so items from other Characters selected in cross-character search are included in Quickbar/Appraise/Copy.
+- Bulk acts on merged assets, so other Characters' items are included in Quickbar/Appraise/Copy under All characters.
 
 ## Item context menu (`ItemContextMenu`, shared across the app)
 
@@ -165,11 +165,12 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Export
 
-`TableActionsMenu` in header, menu items CSV / Excel / copy-for-Sheets. Not a `DataTable`, so uses a lazy `TableExport` (`getRows` builds only on export, `Assets.tsx:1523`). Rows: active Character's own assets matching the current search text, grouped by location label (sorted) then name (sorted). Columns: Location, Item, Quantity (`assetsCsv.ts`). `truncated` flag passed when the fetch hit the page cap.
+`TableActionsMenu` in header, menu items CSV / Excel / copy-for-Sheets. Not a `DataTable`, so uses a lazy `TableExport` (`getRows` builds only on export, `Assets.tsx:1523`). Rows: the picked Characters' assets matching the current search and filters, grouped by location label (sorted) then name (sorted). Columns: Location, Item, Quantity (`assetsCsv.ts`). `truncated` flag passed when the fetch hit the page cap.
 
 ## States
 
 - Hydrating: spinner; no active Character: redirect.
+- Ships with no ships: "No ships" and what will show, no search box; "No ships found" is only a search miss. Move with nothing to move: one "Nothing to move" empty state instead of the planner; when no Character's assets could be read, "Couldn't load" with Try again.
 - Loading: spinner. `assetsNeedsReauth`: `GrantBanner` "Log in again to see your assets" for `getCharacterAssets`. Error: "Couldn't load" empty state. No data: "No assets cached / Couldn't load this character's assets yet. Try again shortly."
 - Offline (`fromCache`): warning "offline" line.
 - Truncated: "Incomplete — Only the first N assets were fetched — this character has more." + **Try again**.
@@ -192,12 +193,11 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Observed gaps (facts from code)
 
-- CSV export always covers the whole account's active Character matching the search text only; ignores the current drill level, All-items view, min-value filter, sort and cross-character results.
+- CSV export covers the picked Characters' items matching the search and filters; it ignores the current drill level and sort.
 - Search rows have no item menu or Show info (row is one link); only drill-down item rows do.
-- Cross-character reach is search-only: with a Character filter set but no search, browsing and totals are the active Character's alone, except the total-value chip is flagged "(filtered)".
 - No filter by item group/category, ship vs module, or by location type; no column sorts on drill-down levels (name-sorted only, bays first).
 - Value is average price only, 0 for an item with no price entry; no buy/sell basis choice. Volume is SDE-only, shows "-" for types outside the slim snapshot.
-- Assets fetch capped at 25 pages (`MAX_ASSET_PAGES`); beyond that the list is partial with a retry notice.
+- Assets fetch capped at 25 pages (`MAX_ASSET_PAGES`); beyond that the list is partial with a retry notice, which also names any other picked Character that was cut short; the export is marked partial too.
 - Asset total value chip only on the root location list.
 - Jumps away resolved only for pinned, visible and open locations (bounded fan-out), so off-screen rows have none until scrolled in; unresolved without the location scope.
 - No page-specific keyboard shortcuts documented in Help › Shortcuts; select mode is click/tap only.
@@ -238,7 +238,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 - Flat sort: name asc, value desc, quantity desc, using precomputed values.
 - Min value threshold 0 while `pricesReady` false; parsed with `parseIskAmount` (shorthand).
 - Orphan group = `location_type:item` whose parent has no row and no resolved name (`isUnresolvedParent`).
-- Cross-character active only when `otherCharacterIds.length>0 && searchActive` (`Assets.tsx:797`).
+- Cross-character active when `otherCharacterIds.length > 0`, with or without a search (decision `20261223-003838`).
 - Fetch cap 25 pages (`MAX_ASSET_PAGES`), 1000 per page by ESI → partial list flagged `truncated`.
 - Search debounce 250 ms; virtualizer overscan 10.
 - Blueprint kind: `is_blueprint_copy` → BPC; unflagged blueprint typeID → BPO once the type set is known, never before (`blueprintKind.ts`).
@@ -256,8 +256,8 @@ Root list and drill-in; total value chip (#1617); focus to heading (#1485); syst
 4. **Why can a location show "Location unresolved"?** Asset parent not in the fetched list and not resolvable as a structure (e.g. corp hangar). Row hint explains. `Assets.tsx:633`, `assetBrowserRows.tsx` `LocationRow`.
 5. **Why are jump counts blank for some rows?** Computed only for pinned, visible and open locations; needs location scope for the origin; unplaceable destinations say why in a tooltip. `Assets.tsx:1278-1293`, `assets.jumpsAway.unknownReason`.
 6. **How do pins work across Characters?** Cycle character → account; account pin from any Character wins; character pin only for that Character; synced. `stationPins.ts`, `Assets.tsx:810-825`.
-7. **How does cross-character search avoid refetching?** Cache by sorted id set in a ref; per-Character cache-or-live with skip on failure; only runs while searching. `Assets.tsx:760-798`, `allCharactersFanOut.ts:fanOutAllCharacters`.
-8. **Why does CSV export ignore the drill level and min value?** Export builds location-grouped rows from the active Character's whole list matching the search text only. `Assets.tsx:865-891,1523`.
+7. **How does All characters avoid refetching?** `useKeyedLoad` keeps the last id set, and each Character reads cache-or-live with skip on failure. `useAssetsData.tsx`, `allCharactersFanOut.ts:fanOutAllCharacters`.
+8. **Why does CSV export ignore the drill level?** Export builds location-grouped rows from the picked Characters' list matching the search and filters. `Assets.tsx:865-891,1523`.
 9. **How is a BPO distinguished from a BPC?** ESI flags copies; originals are blueprint typeIDs from SDE; badge appears only once the set loads. `engine/blueprintKind.ts`.
 10. **Why is the min-value filter not remembered while sort is?** A filter that hides assets reopened silently looks like lost items. `assetSortPreference.ts:13-17`.
 11. **What does Open in Fittings do?** Encodes the ship as it sits (slots, charges, drones, fighters, cargo) as a Fitting Share Code and opens the editor; absent if too large. `features/fittings/assetShipLocation.ts`.

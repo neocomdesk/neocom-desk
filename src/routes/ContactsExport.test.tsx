@@ -98,7 +98,7 @@ describe('CSV export (issue #2164)', () => {
     await screen.findByText('Good Friend');
     await userEvent
       .setup({ delay: null })
-      .type(screen.getByRole('searchbox', { name: 'Name' }), 'friend');
+      .type(screen.getByRole('searchbox', { name: 'Search by name' }), 'friend');
     await waitFor(() => expect(screen.queryByText('Neutral Corp')).not.toBeInTheDocument());
 
     await exportCsv('Export Contacts');
@@ -213,7 +213,7 @@ describe('Contacts URL state', () => {
     window.history.replaceState({}, '', '/contacts/character?q=corp&sort=name:asc');
     renderContactsRoute();
     const table = within(await screen.findByRole('table', { name: 'Contacts' }));
-    expect(screen.getByRole('searchbox', { name: 'Name' })).toHaveValue('corp');
+    expect(screen.getByRole('searchbox', { name: 'Search by name' })).toHaveValue('corp');
     expect(table.queryByText('Good Friend')).not.toBeInTheDocument();
     expect(table.getByText('Neutral Corp')).toBeInTheDocument();
     expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
@@ -226,7 +226,7 @@ describe('Contacts URL state', () => {
     const user = userEvent.setup({ delay: null });
     renderContactsRoute();
     await screen.findByText('Good Friend');
-    await user.type(screen.getByRole('searchbox', { name: 'Name' }), 'friend');
+    await user.type(screen.getByRole('searchbox', { name: 'Search by name' }), 'friend');
     await waitFor(() => expect(window.location.search).toBe('?q=friend'));
     expect(window.location.pathname).toBe('/contacts/character');
   });

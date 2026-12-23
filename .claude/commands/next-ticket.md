@@ -166,7 +166,15 @@ pick one and say why in the PR. What changes:
   with the pushed commit SHA. Never `HEAD`, `develop` or a relative path: `HEAD`
   is the default branch (`develop`), which lacks the PNGs until merge, so the
   images 404. After pushing, `curl -sI <url>` must return 200 before you open
-  the PR; fix the URL if not. The PR body also lists
+  the PR; fix the URL if not. **Then check the opened PR, not just the URLs:**
+  `open-pr.mjs` reads the body back and prints `brokenImages`, the ones GitHub
+  would show as text. A cloud session's connection can turn `<img` into plain
+  text this way. If the list is not empty, do not retry other image syntax: push
+  a branch with no PR (`<branch>-shots`) holding the same PNGs beside a
+  `README.md` that shows each one under a heading (`![After 390](after-390.png)`),
+  replace the tables in the PR body with one link to that README, and tell Shawn
+  the PR has links instead of images. If you opened the PR another way,
+  or the script prints `imageCheck`, read `.body` back and check it yourself. The PR body also lists
   the design choice, the review findings and what was fixed or declined.
 - Step 8 still runs (CI green, `/code-review` already done before the PR).
 - The UI/UX review above is not optional and not label-dependent: it runs for
@@ -473,7 +481,7 @@ that one spec: `npx playwright test e2e/plans.spec.ts -g "<test name>"`.
   squashing rewrites the branch's commits into a new one, which orphans the
   base of any PR stacked on this branch and scrambles its diff. `finish.mjs`
   merges the same way — keep the two in sync. Prints
-  `{"status":"open","number":<pr>,"url":"...","autoMergeArmed":true}` or
+  `{"status":"open","number":<pr>,"url":"...","autoMergeArmed":true,"brokenImages":[]}` or
   `{"status":"error","message":"..."}`. On `error`, follow the abandon
   procedure as appropriate to the failure. If `autoMergeArmed` is
   `false`, note it and continue — step 9 still merges directly as a fallback.

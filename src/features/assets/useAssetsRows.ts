@@ -57,6 +57,7 @@ import {
   sortStations,
   placeKindForStation,
 } from './assetsLogic';
+import { ownerNamesByStation } from './mergeCharacterAssets';
 import { type AssetsData } from './useAssetsData';
 
 export function useAssetsRows(assetsData: AssetsData) {
@@ -69,6 +70,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     kindFilter,
     resolvedCrossCharacterFilter,
     crossCharacterCandidates,
+    characterBadges,
     itemActions,
     pins,
     mergedAssets,
@@ -206,6 +208,16 @@ export function useAssetsRows(assetsData: AssetsData) {
     ]
   );
 
+  const ownerNamesByLocation = useMemo(
+    () =>
+      ownerNamesByStation(
+        sortedTree,
+        characterBadges.idByItemId,
+        activeCharacterId,
+        new Map(crossCharacterCandidates.map((c) => [c.characterId, c.characterName]))
+      ),
+    [sortedTree, characterBadges.idByItemId, activeCharacterId, crossCharacterCandidates]
+  );
   const nodeIndex = useMemo(() => indexAssetNodes(sortedTree), [sortedTree]);
   const totalValue = useMemo(() => totalEstimatedValue(sortedTree), [sortedTree]);
   const showTotalValueChip = !flatModeActive && pathStationId === null && sortedTree.length > 0;
@@ -559,6 +571,7 @@ export function useAssetsRows(assetsData: AssetsData) {
     toggleSelectMode,
     toggleNodeSelection,
     nodeLabel,
+    ownerNamesByLocation,
     trailFor,
     nodePathFor,
     rootStationIdFor,

@@ -36,6 +36,7 @@ export interface RouteSnapshot<T> {
   hydrated: boolean;
   activeCharacterId: number | null;
   refreshCount: number;
+  revalidationCount: number;
   refresh: () => void;
   reload: () => void;
 }
@@ -189,6 +190,7 @@ export function useRouteSnapshot<T>(
     hydrated,
     activeCharacterId: propCharacterId ?? storeCharacterId,
     refreshCount: lifecycle.refreshCount,
+    revalidationCount: revalidation,
     reload: scheduleRevalidation,
     refresh: useCallback(() => {
       invalidateFreshness();

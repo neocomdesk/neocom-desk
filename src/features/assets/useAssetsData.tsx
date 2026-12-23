@@ -1,11 +1,14 @@
 import { NO_NAMES, NO_NUMBERS } from '@/lib/emptyCollections';
 import { idSetKey } from '@/lib/idSetKey';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useNavigate } from 'react-router-dom';
 import { industryTabHref } from '@/features/industry/industryTabs';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { EsiEndpointId } from '@/esi/registry';
+import type { CharacterAsset } from '@/esi/endpoints';
+import type { OtherCharacterAssets } from '@/features/assets/assets';
 import { clearStationPin, setAccountStationPin, setCharacterStationPin } from '@/sync';
 import { db, type BuildPlanRecord } from '@/db';
 import { useCharacters } from '@/features/character/useCharacters';
@@ -57,11 +60,8 @@ import {
 import { usePageItemActions } from '@/features/market/usePageItemActions';
 import { buildPlansByMaterialTypeID } from '@/features/industry/blueprintCatalog';
 import { loadManufacturingPlans } from '@/features/industry/buildPlanStore';
-import {
-  loadAssetsSnapshot,
-  type CrossCharacterData,
-  loadCrossCharacterData,
-} from './assetsSnapshot';
+import { loadAssetsSnapshot, loadCrossCharacterData } from './assetsSnapshot';
+import { mergeCharacterAssets } from './mergeCharacterAssets';
 import { locationLabel, matchAssets } from './assetsLogic';
 import { loadStockCostBases, type HeldStockCost } from './stockCostBasis';
 import { NO_ASSET_NAMES } from '@/engine/assetNames';
@@ -82,9 +82,10 @@ const ASSETS_VIEW_PARAMS = {
   chars: characterFilterParam('current'),
 };
 
-const EMPTY_ITEM_OWNERS: ReadonlyMap<number, number> = new Map();
 const EMPTY_CHARACTER_NAMES: ReadonlyMap<number, string> = new Map();
 export const LOCATION_ENDPOINTS: readonly EsiEndpointId[] = ['getCharacterLocation'];
+const NO_ASSETS: readonly CharacterAsset[] = [];
+const NO_OTHERS: readonly OtherCharacterAssets[] = [];
 const NO_BUILD_PLANS: readonly BuildPlanRecord[] = [];
 const NO_PLACE_REFS: readonly PlaceRef[] = [];
 
@@ -98,11 +99,16 @@ export function useAssetsData() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const viewedCharacterId = useViewedCharacterId();
-  const { data, error, loading, hydrated, activeCharacterId, refresh } = useRouteSnapshot(
-    loadAssetsSnapshot,
-    viewedCharacterId,
-    { cacheKey: 'assets' }
-  );
+  const {
+    data,
+    error,
+    loading,
+    hydrated,
+    activeCharacterId,
+    refresh,
+    refreshCount,
+    revalidationCount,
+  } = useRouteSnapshot(loadAssetsSnapshot, viewedCharacterId, { cacheKey: 'assets' });
 
   const rememberedCharacterFilter = useRememberedCharacterFilter<typeof ASSETS_VIEW_PARAMS>(
     'assets',
@@ -190,35 +196,31 @@ export function useAssetsData() {
     (crossCharacterCandidates.length > 0 &&
       crossCharacterCandidates.every((c) => shipCharacterIds.includes(c.characterId)));
 
-  const [crossCharacterData, setCrossCharacterData] = useState<CrossCharacterData | null>(null);
-  const [crossCharacterLoading, setCrossCharacterLoading] = useState(false);
-  const crossCharacterCacheRef = useRef<{ key: string; data: CrossCharacterData } | null>(null);
-  useEffect(() => {
-    if (otherCharacterIds.length === 0 || activeCharacterId === null) return;
-    const key = idSetKey(otherCharacterIds);
-    if (crossCharacterCacheRef.current?.key === key) {
-      setCrossCharacterData(crossCharacterCacheRef.current.data);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      setCrossCharacterLoading(true);
-      try {
-        const result = await loadCrossCharacterData(otherCharacterIds);
-        if (!cancelled) {
-          crossCharacterCacheRef.current = { key, data: result };
-          setCrossCharacterData(result);
-        }
-      } finally {
-        if (!cancelled) setCrossCharacterLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [otherCharacterIds, activeCharacterId]);
+  const spansCharacters = otherCharacterIds.length > 0 && activeCharacterId !== null;
+  const otherIdsKey = idSetKey(otherCharacterIds);
+  const loadOthers = useCallback(
+    () => loadCrossCharacterData(otherIdsKey.split(',').map(Number)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a background revalidation rereads the picked Characters
+    [otherIdsKey, revalidationCount]
+  );
+  const othersLoad = useKeyedLoad(
+    spansCharacters ? `${otherIdsKey}#${refreshCount}` : null,
+    loadOthers
+  );
+  const othersKept = useKeptLoad(othersLoad, otherIdsKey);
   const activeCrossCharacterData =
-    otherCharacterIds.length > 0 && searchActive ? crossCharacterData : null;
+    spansCharacters && othersKept.status === 'ready' ? othersKept.data : null;
+  const crossCharacterLoading = othersLoad.status === 'loading';
+  const crossCharacterPending = othersKept.status === 'loading';
+  const crossCharacterMissingNames = useMemo(
+    () =>
+      othersKept.status === 'failed'
+        ? crossCharacterCandidates
+            .filter((c) => c.characterId !== activeCharacterId)
+            .map((c) => c.characterName)
+        : activeCrossCharacterData?.skipped.map((c) => c.name),
+    [othersKept.status, crossCharacterCandidates, activeCharacterId, activeCrossCharacterData]
+  );
 
   const itemActions = usePageItemActions({ activeCharacterId, lazyBlueprints: true });
 
@@ -263,14 +265,31 @@ export function useAssetsData() {
   const locationNames = data?.locationNames ?? NO_NAMES;
   const typePrices = data?.priceByTypeId ?? NO_NUMBERS;
   const ownCopyValues = data?.copyValueByItemId ?? NO_NUMBERS;
-  const volumeByTypeId = data?.volumeByTypeId ?? NO_NUMBERS;
-  const assetNames = data?.assetNames ?? NO_ASSET_NAMES;
+  const ownVolumes = data?.volumeByTypeId ?? NO_NUMBERS;
+  const ownAssetNames = data?.assetNames ?? NO_ASSET_NAMES;
+  const volumeByTypeId = useMemo(
+    () =>
+      activeCrossCharacterData
+        ? new Map([...activeCrossCharacterData.volumeByTypeId, ...ownVolumes])
+        : ownVolumes,
+    [ownVolumes, activeCrossCharacterData]
+  );
+  const assetNames = useMemo(
+    () =>
+      activeCrossCharacterData
+        ? { ...activeCrossCharacterData.assetNames, ...ownAssetNames }
+        : ownAssetNames,
+    [ownAssetNames, activeCrossCharacterData]
+  );
 
-  const mergedAssets = useMemo(() => {
-    const own = assetsResult?.data ?? [];
-    if (!activeCrossCharacterData) return own;
-    return [...own, ...activeCrossCharacterData.entries.flatMap((entry) => entry.assets)];
-  }, [assetsResult, activeCrossCharacterData]);
+  const { assets: mergedAssets, ownerByItemId } = useMemo(
+    () =>
+      mergeCharacterAssets(
+        assetsResult?.data ?? NO_ASSETS,
+        activeCrossCharacterData?.entries ?? NO_OTHERS
+      ),
+    [assetsResult, activeCrossCharacterData]
+  );
   const ownAssets = assetsResult?.data;
   const [stockCosts, setStockCosts] = useState<{
     key: string;
@@ -291,13 +310,13 @@ export function useAssetsData() {
     };
   }, [activeCharacterId, ownAssets, stockCostKey]);
   const stockCostByTypeId =
-    activeCrossCharacterData || stockCosts?.key !== stockCostKey || stockCosts.costs.size === 0
+    spansCharacters || stockCosts?.key !== stockCostKey || stockCosts.costs.size === 0
       ? null
       : stockCosts.costs;
   const abyssal = useAbyssalAssetEstimates(
     mergedAssets,
-    (itemId) => activeCrossCharacterData?.characterIdByItemId.get(itemId) ?? activeCharacterId,
-    `${activeCharacterId}:${activeCrossCharacterData ? 'all' : 'one'}`
+    (itemId) => ownerByItemId.get(itemId) ?? activeCharacterId,
+    `${activeCharacterId}:${activeCrossCharacterData ? otherIdsKey : ''}`
   );
   const priceByTypeId = useMemo(
     () =>
@@ -382,11 +401,14 @@ export function useAssetsData() {
     }
     return merged;
   }, [locationNames, activeCrossCharacterData]);
-  const characterBadges: CharacterBadgeContext = {
-    activeCharacterId,
-    idByItemId: activeCrossCharacterData?.characterIdByItemId ?? EMPTY_ITEM_OWNERS,
-    nameById: activeCrossCharacterData?.characterNameById ?? EMPTY_CHARACTER_NAMES,
-  };
+  const characterBadges = useMemo<CharacterBadgeContext>(
+    () => ({
+      activeCharacterId,
+      idByItemId: ownerByItemId,
+      nameById: activeCrossCharacterData?.characterNameById ?? EMPTY_CHARACTER_NAMES,
+    }),
+    [activeCharacterId, ownerByItemId, activeCrossCharacterData]
+  );
 
   const assetsByItemId = useMemo(
     () => new Map(mergedAssets.map((asset) => [asset.item_id, asset])),
@@ -458,7 +480,11 @@ export function useAssetsData() {
   const assetsExport: TableExport<AssetCsvRow> = {
     surface: 'assets',
     columns: assetsCsvColumnList,
-    truncated: assetsTruncated || systemNames.pending,
+    truncated:
+      assetsTruncated ||
+      (activeCrossCharacterData?.truncatedNames.length ?? 0) > 0 ||
+      systemNames.pending ||
+      crossCharacterPending,
     onExportIntent: () => setExportArmed(true),
     getRows: () => {
       const characterNames = new Map(
@@ -533,10 +559,9 @@ export function useAssetsData() {
     setView,
     debouncedSearch,
     setDebouncedSearch,
-    crossCharacterData,
-    setCrossCharacterData,
     crossCharacterLoading,
-    setCrossCharacterLoading,
+    crossCharacterPending,
+    crossCharacterMissingNames,
     viewedCharacterId,
     rememberedCharacterFilter,
     search,
@@ -564,7 +589,6 @@ export function useAssetsData() {
     otherCharacterIds,
     shipCharacterIds,
     shipsFilterIsAll,
-    crossCharacterCacheRef,
     activeCrossCharacterData,
     itemActions,
     pinsQuery,
