@@ -12,6 +12,7 @@ import { FittingSaveButton } from './FittingSaveButton';
 import { LazySaveToEveDialog } from './LazySaveToEveDialog';
 import { SaveAsNewDialog } from './SaveAsNewDialog';
 import type { EditorShare } from './useEditorShare';
+import type { NotifyFitting } from './useFittingNotice';
 import type { FittingAlpha } from './useFittingAlpha';
 import type { FittingWorkspace } from './useFittingWorkspace';
 import type { useSavedFittingRecord } from './useSavedFittingRecord';
@@ -30,6 +31,7 @@ interface FittingEditorHeaderProps {
   alpha: FittingAlpha;
   alphaInTabs?: boolean;
   share: EditorShare;
+  notify: NotifyFitting;
   saved: ReturnType<typeof useSavedFittingRecord>;
   onOpenLibrary: () => void;
   onSavedToEve: () => void;
@@ -50,6 +52,7 @@ export function FittingEditorHeader({
   alpha,
   alphaInTabs = false,
   share,
+  notify,
   saved: { savedRecord, currentShareCode, hasUnsavedEdits },
   onOpenLibrary,
   onSavedToEve,
@@ -103,6 +106,7 @@ export function FittingEditorHeader({
         compact={compact}
         stats={stats}
         share={share}
+        notify={notify}
         badges={{
           alpha: alphaInTabs ? undefined : { blockers: alpha.blockers, skillName: alpha.skillName },
           mastery:

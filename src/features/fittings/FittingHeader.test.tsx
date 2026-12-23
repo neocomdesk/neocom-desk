@@ -7,6 +7,7 @@ import '@/i18n';
 import { configureClipboard } from '@/lib/clipboard';
 import type { Fitting, FittingStats } from '@/engine/fittings/types';
 import { FittingHeader } from './FittingHeader';
+import { useFittingNotice } from './useFittingNotice';
 
 vi.mock('./fittingStatsText', () => ({ fittingStatsText: () => 'STATS TEXT' }));
 vi.mock('./MasteryChip', () => ({
@@ -24,10 +25,22 @@ vi.mock('./MasteryChip', () => ({
 
 const fitting: Fitting = { name: 'Test', shipTypeId: 1, modules: [], drones: [], cargo: [] };
 
-function renderHeader(props: Partial<ComponentProps<typeof FittingHeader>> = {}) {
+type HeaderProps = Omit<ComponentProps<typeof FittingHeader>, 'notify'>;
+
+function HeaderWithToast(props: HeaderProps) {
+  const { notify, toast } = useFittingNotice();
+  return (
+    <>
+      <FittingHeader {...props} notify={notify} />
+      {toast}
+    </>
+  );
+}
+
+function renderHeader(props: Partial<HeaderProps> = {}) {
   return render(
     <MemoryRouter>
-      <FittingHeader
+      <HeaderWithToast
         fitting={fitting}
         subtitle=""
         onOpenLibrary={vi.fn()}

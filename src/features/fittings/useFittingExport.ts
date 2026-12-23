@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { useAsyncLoad } from '@/lib/useAsyncLoad';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -30,34 +30,35 @@ import {
   type FittingExportKind,
 } from './fittingExportText';
 import { isOnline } from '@/stores/network';
-import { useTimedToast, NOTICE_MS } from '@/components/ui/useTimedToast';
+import type { NotifyFitting } from './useFittingNotice';
 
 const ASSETS_ENDPOINTS: readonly EsiEndpointId[] = ['getCharacterAssets'];
 
-export function useFittingExport(fitting: Fitting, cloneImplants: readonly number[] = []) {
+export function useFittingExport(
+  fitting: Fitting,
+  notify: NotifyFitting,
+  cloneImplants: readonly number[] = []
+) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const lacksAssets = useCharacterLacksEndpoints(characterId, ASSETS_ENDPOINTS);
   const canSubtractOwned = characterId !== null && !lacksAssets;
-  const [notice, setNotice] = useState<string | null>(null);
 
   const encode = useCallback(() => fittingShareCode(fitting), [fitting]);
   const encoded = useAsyncLoad(encode);
-
-  useTimedToast(notice, () => setNotice(null), NOTICE_MS);
 
   async function copy(kind: FittingExportKind) {
     try {
       const text = await exportFitting(kind, fitting, cloneImplants);
       if (text === null) {
-        setNotice(t('fittings.export.tooLarge'));
+        notify(t('fittings.export.tooLarge'), { tone: 'danger' });
         return;
       }
       await writeToClipboard(text);
-      setNotice(t(`fittings.export.copied.${kind}`));
+      notify(t(`fittings.export.copied.${kind}`));
     } catch {
-      setNotice(t('fittings.export.copyFailed'));
+      notify(t('fittings.export.copyFailed'), { tone: 'danger' });
     }
   }
 
@@ -74,29 +75,29 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
       const text = await exportFitting('multibuy', fitting, cloneImplants, owned);
       if (text === null) return;
       if (text === '') {
-        setNotice(t('fittings.export.allOwned'));
+        notify(t('fittings.export.allOwned'));
         return;
       }
       await writeToClipboard(text);
-      setNotice(t('fittings.export.copied.multibuyMinusOwned', { station: placeName }));
+      notify(t('fittings.export.copied.multibuyMinusOwned', { station: placeName }));
     } catch {
-      setNotice(t('fittings.export.copyFailed'));
+      notify(t('fittings.export.copyFailed'), { tone: 'danger' });
     }
   }
 
   async function copyShareLink() {
     const code = encoded.status === 'ready' ? encoded.data : await fittingShareCode(fitting);
     if (code === null) {
-      setNotice(t('fittings.export.tooLarge'));
+      notify(t('fittings.export.tooLarge'), { tone: 'danger' });
       return;
     }
     let url = existingShareLink('fitting', code);
     const copyPermanentInstead = async (noticeKey: string) => {
       try {
         await writeToClipboard(fittingShareViewUrl(code));
-        setNotice(t(noticeKey));
+        notify(t(noticeKey));
       } catch {
-        setNotice(t('fittings.export.copyFailed'));
+        notify(t('fittings.export.copyFailed'), { tone: 'danger' });
       }
     };
     if (url === null && !isOnline()) {
@@ -105,7 +106,7 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
     }
     if (url === null) {
       if (characterId === null || !isSyncConfigured()) {
-        setNotice(t('fittings.export.shareFailed'));
+        notify(t('fittings.export.shareFailed'), { tone: 'danger' });
         return;
       }
       try {
@@ -122,9 +123,9 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
     }
     try {
       await writeToClipboard(url);
-      setNotice(t('fittings.export.copied.shareLink'));
+      notify(t('fittings.export.copied.shareLink'));
     } catch {
-      setNotice(t('fittings.export.shareCopyRetry'));
+      notify(t('fittings.export.shareCopyRetry'), { tone: 'danger' });
     }
   }
 
@@ -134,9 +135,9 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
       if (text === null) return;
       const filename = `${safeFileName(fitting.name, 'fitting')}.xml`;
       downloadTextFile(filename, text, 'application/xml;charset=utf-8');
-      setNotice(t('fittings.export.downloaded.eveXml'));
+      notify(t('fittings.export.downloaded.eveXml'));
     } catch {
-      setNotice(t('fittings.export.downloadFailed'));
+      notify(t('fittings.export.downloadFailed'), { tone: 'danger' });
     }
   }
 
@@ -157,7 +158,6 @@ export function useFittingExport(fitting: Fitting, cloneImplants: readonly numbe
   }
 
   return {
-    notice,
     canSubtractOwned,
     copy,
     copyMultibuyMinusOwned,

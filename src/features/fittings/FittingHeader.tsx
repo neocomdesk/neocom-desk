@@ -17,18 +17,18 @@ import {
 } from '@/components/ui';
 import { MenuKindContext } from '@/components/ui/rowActionsContext';
 import { More, Redo, Rename, Undo } from '@/components/ui/icons';
-import { NOTICE_MS, useTimedToast } from '@/components/ui/useTimedToast';
 import type { AlphaBlocker } from '@/engine/fittings/alphaClone';
 import type { Fitting, FittingStats } from '@/engine/fittings/types';
 import type { Appraisal } from '@/engine/market/appraisal';
 import { writeToClipboard } from '@/lib/clipboard';
 import { isApplePlatform, modChordDisplayKey } from '@/lib/shortcuts';
 import { AlphaCloneChip, AlphaCloneMenuRow } from './AlphaCloneChip';
-import { FittingExportItems, FittingExportMenu, FittingExportNotice } from './FittingExportMenu';
+import { FittingExportItems, FittingExportMenu } from './FittingExportMenu';
 import { fittingStatsText } from './fittingStatsText';
 import { MasteryChip } from './MasteryChip';
 import type { EditorShare } from './useEditorShare';
 import { useFittingExport } from './useFittingExport';
+import type { NotifyFitting } from './useFittingNotice';
 import { FittingNameModal } from './SavedFittingModals';
 
 interface HeaderBadges {
@@ -60,24 +60,23 @@ interface FittingHeaderProps {
   badges?: HeaderBadges;
   stats?: FittingStats | null;
   share?: EditorShare;
+  notify: NotifyFitting;
   save: ReactNode;
   compact?: boolean;
 }
 
-function useCopyStats(stats: FittingStats | null) {
+function useCopyStats(stats: FittingStats | null, notify: NotifyFitting) {
   const { t } = useTranslation();
-  const [notice, setNotice] = useState<string | null>(null);
-  useTimedToast(notice, () => setNotice(null), NOTICE_MS);
   async function copy() {
     if (stats === null) return;
     try {
       await writeToClipboard(fittingStatsText(stats, t));
-      setNotice(t('fittings.stats.copied'));
+      notify(t('fittings.stats.copied'));
     } catch {
-      setNotice(t('fittings.stats.copyFailed'));
+      notify(t('fittings.stats.copyFailed'), { tone: 'danger' });
     }
   }
-  return { notice, copy, canCopy: stats !== null };
+  return { copy, canCopy: stats !== null };
 }
 
 function CopyStatsMenuItem({ copyStats }: { copyStats: ReturnType<typeof useCopyStats> }) {
@@ -175,6 +174,7 @@ function CompactFittingHeader({
   badges,
   stats,
   share,
+  notify,
   onRename,
   improveItem,
   onMenuCloseAutoFocus,
@@ -184,6 +184,7 @@ function CompactFittingHeader({
   improveItem: ReactNode;
   onMenuCloseAutoFocus: (event: Event) => void;
   share?: EditorShare;
+  notify: NotifyFitting;
   onRename: () => void;
   fitting: Fitting;
   price: Appraisal | null;
@@ -195,8 +196,8 @@ function CompactFittingHeader({
   stats: FittingStats | null;
 }) {
   const { t } = useTranslation();
-  const exportActions = useFittingExport(fitting, cloneImplants);
-  const copyStats = useCopyStats(stats);
+  const exportActions = useFittingExport(fitting, notify, cloneImplants);
+  const copyStats = useCopyStats(stats, notify);
   const [masteryOpen, setMasteryOpen] = useState(false);
   const [masteryAvailable, setMasteryAvailable] = useState(false);
   const mastery = badges?.mastery ?? null;
@@ -204,9 +205,6 @@ function CompactFittingHeader({
     <div className="flex flex-wrap items-center gap-2 rounded-xs border border-line bg-panel/85 p-2 backdrop-blur-sm">
       {identity}
       <div className="ml-auto flex items-center gap-2">
-        <FittingExportNotice
-          notice={exportActions.notice ?? copyStats.notice ?? share?.notice ?? null}
-        />
         {save}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -268,13 +266,14 @@ export function FittingHeader({
   badges,
   stats = null,
   share,
+  notify,
   save,
   compact = false,
   history,
 }: FittingHeaderProps) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState(false);
-  const copyStats = useCopyStats(stats);
+  const copyStats = useCopyStats(stats, notify);
   const identity = (
     <div
       className={`flex min-w-0 flex-1 items-center gap-3 ${compact ? 'basis-32' : 'md:min-w-48 md:flex-none'}`}
@@ -357,6 +356,7 @@ export function FittingHeader({
           badges={badges}
           stats={stats}
           share={share}
+          notify={notify}
           onRename={() => setRenaming(true)}
           improveItem={improveItem}
           onMenuCloseAutoFocus={improveMenu.onCloseAutoFocus}
@@ -385,9 +385,9 @@ export function FittingHeader({
             price={price}
             cloneImplants={cloneImplants}
             share={share}
+            notify={notify}
           />
           {save}
-          <FittingExportNotice notice={copyStats.notice} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton icon={<More />} label={t('fittings.header.moreActions')} />
