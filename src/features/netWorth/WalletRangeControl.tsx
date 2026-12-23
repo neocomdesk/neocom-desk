@@ -8,11 +8,13 @@ import {
   SegmentedControl,
 } from '@/components/ui';
 import { MD_UP_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { WALLET_RANGES, useWalletRange, type WalletRange } from './walletRange';
 
 export function WalletRangeControl() {
   const { t } = useTranslation();
   const wide = useMediaQuery(MD_UP_QUERY);
+  useHydratedStore(useWalletRange);
   const range = useWalletRange((state) => state.value);
   const setRange = useWalletRange((state) => state.setValue);
   const label = t('wallet.cashFlow.period');
