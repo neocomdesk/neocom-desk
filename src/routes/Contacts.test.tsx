@@ -132,6 +132,7 @@ describe('Contacts', () => {
     for (const chip of within(chips).getAllByRole('button')) fireEvent.click(chip);
 
     expect(await screen.findByText('No contacts match the selected filters')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search by name' })).toBeInTheDocument();
   });
 
   it('offers Reset filters when the filters leave no contacts, and restores the list', async () => {
@@ -151,7 +152,7 @@ describe('Contacts', () => {
     renderContactsRoute();
     await screen.findByText('Good Friend');
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Name' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Search by name' }), {
       target: { value: 'neutral' },
     });
 
@@ -242,6 +243,8 @@ describe('Contacts', () => {
         'Pilots, corporations and alliances you add as contacts in EVE show here, with the standing you set.'
       )
     ).toBeInTheDocument();
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Filters/ })).not.toBeInTheDocument();
   });
 
   it('shows a re-login prompt (not a silent empty state) when the contacts scope was revoked', async () => {

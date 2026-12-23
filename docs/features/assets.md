@@ -170,6 +170,7 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 ## States
 
 - Hydrating: spinner; no active Character: redirect.
+- Ships with no ships: "No ships" and what will show, no search box; "No ships found" is only a search miss. Move with nothing to move: one "Nothing to move" empty state instead of the planner; when no Character's assets could be read, "Couldn't load" with Try again.
 - Loading: spinner. `assetsNeedsReauth`: `GrantBanner` "Log in again to see your assets" for `getCharacterAssets`. Error: "Couldn't load" empty state. No data: "No assets cached / Couldn't load this character's assets yet. Try again shortly."
 - Offline (`fromCache`): warning "offline" line.
 - Truncated: "Incomplete — Only the first N assets were fetched — this character has more." + **Try again**.

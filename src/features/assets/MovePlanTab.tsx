@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
+  EmptyState,
   FilterChip,
   LiveStatus,
   LoadFailedState,
@@ -840,6 +841,13 @@ function MovePlanTabBody({
             placeLabel={placeLabel}
             hueOf={hueOf}
           />
+        ) : loaded.sources.length === 0 && loaded.skipped.length > 0 ? (
+          <LoadFailedState hint={t('assets.skippedAllHint')} onRetry={retry} />
+        ) : loaded.stacks.length === 0 ? (
+          <EmptyState
+            title={t('assets.movePlan.nothingToMove')}
+            hint={t(isCorp ? 'assets.movePlan.corpNoItems' : 'assets.movePlan.noItemsHint')}
+          />
         ) : (
           <>
             <section
@@ -917,14 +925,6 @@ function MovePlanTabBody({
                   </span>
                 )}
               </div>
-              {loaded.stacks.length === 0 &&
-                (loaded.sources.length === 0 && loaded.skipped.length > 0 ? (
-                  <p className="text-text-dim">{t('assets.skippedAllHint')}</p>
-                ) : (
-                  <p className="text-text-dim">
-                    {t(isCorp ? 'assets.movePlan.corpNoItems' : 'assets.movePlan.noItems')}
-                  </p>
-                ))}
               <PickerList
                 grouped={grouped}
                 characterName={(id) => loaded.sources.find((s) => s.characterId === id)?.name ?? ''}

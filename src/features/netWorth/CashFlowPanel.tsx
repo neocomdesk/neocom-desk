@@ -93,6 +93,21 @@ export function CashFlowPanel({ characters }: CashFlowPanelProps) {
     );
   }
 
+  if (snapshot.loaded.every((entry) => entry.journal.length === 0)) {
+    return (
+      <Panel title={t('wallet.cashFlow.title')}>
+        <EmptyState
+          title={t('wallet.journalEmptyFetchedTitle')}
+          hint={
+            snapshot.skipped.length > 0
+              ? `${t('wallet.journalEmptyFetchedHint')} ${t('wallet.cashFlow.skipped', { count: snapshot.skipped.length })}`
+              : t('wallet.journalEmptyFetchedHint')
+          }
+        />
+      </Panel>
+    );
+  }
+
   const delta =
     flow.earnedBefore !== null && flow.earnedBefore > 0
       ? Math.round(((flow.earned - flow.earnedBefore) / flow.earnedBefore) * 100)

@@ -177,6 +177,19 @@ describe('Contacts', () => {
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: /^All characters · 2$/ })).toBeInTheDocument();
       expect(screen.queryByText('No contacts saved for any character')).not.toBeInTheDocument();
+      expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
+    });
+
+    it('keeps the search when only another character has contacts', async () => {
+      server.use(http.get(`${ESI}/characters/${CHAR_ID}/contacts`, () => HttpResponse.json([])));
+      await addSecondCharacter();
+      await cacheSecondCharacterContacts([
+        { contact_id: 95000001, contact_type: 'character', standing: 5 },
+      ]);
+      window.history.replaceState({}, '', '/contacts/across');
+      renderContactsRoute();
+
+      expect(await screen.findByRole('searchbox', { name: 'Search by name' })).toBeInTheDocument();
     });
 
     it('keeps the not-loaded copy while a character has never been read', async () => {
