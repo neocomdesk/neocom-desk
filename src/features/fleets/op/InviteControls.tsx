@@ -14,11 +14,11 @@ export function InviteMark({ state, now }: { state: InviteState; now: number }) 
   const { t } = useTranslation();
   if (state.kind === 'invited') return <InvitedPill invitedAt={state.at} now={now} />;
   return (
-    <HintText content={state.reason}>
-      <Pill tone="warning" className="whitespace-nowrap">
-        {t('fleets.invite.failed')}
-      </Pill>
-    </HintText>
+    <Pill tone="warning" className="whitespace-nowrap">
+      <HintText content={state.reason}>
+        {t(state.unanswered ? 'fleets.invite.noAnswer' : 'fleets.invite.failed')}
+      </HintText>
+    </Pill>
   );
 }
 
@@ -78,7 +78,7 @@ export function InviteNotices({ invites }: { invites: FleetInvites }) {
         onClose={invites.stopAsking}
         title={t('fleets.invite.grantTitle')}
       >
-        <div className="space-y-3 p-4 text-sm">
+        <div className="space-y-3 text-sm">
           <p className="text-text-dim">{t('fleets.invite.grantHint')}</p>
           <GrantBanner
             variant="ghost"

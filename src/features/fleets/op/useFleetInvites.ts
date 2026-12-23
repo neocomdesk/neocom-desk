@@ -14,7 +14,8 @@ const FAILURE_KEY = {
   'needs-permission': 'fleets.invite.unknown',
 } as const;
 
-export type InviteState = { kind: 'failed'; reason: string } | { kind: 'invited'; at: number };
+export type InviteState =
+  { kind: 'failed'; reason: string; unanswered: boolean } | { kind: 'invited'; at: number };
 
 export interface FleetInvites {
   op: FleetOp;
@@ -81,7 +82,13 @@ export function useFleetInvites(op: FleetOp, viewer: FleetViewer, now: number): 
     stateOf: (characterId) => {
       if (!shows) return null;
       const failure = failures.get(characterId);
-      if (failure) return { kind: 'failed', reason: reasonOf(failure) };
+      if (failure) {
+        return {
+          kind: 'failed',
+          reason: reasonOf(failure),
+          unanswered: failure.kind === 'unconfirmed',
+        };
+      }
       const at = invitedAtOf(op, characterId);
       return at === null ? null : { kind: 'invited', at };
     },

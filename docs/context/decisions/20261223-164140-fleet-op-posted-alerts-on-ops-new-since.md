@@ -7,7 +7,7 @@ _Recorded 2026-12-23._
 - **Alerts list on, device pop-up off.** Several ops at once are one row in the bell.
 - **Corp and Community ops start on, alliance ops off**, with every op type on.
 - **"Only ops with a ship I can fly" starts on.** An op with no doctrine ships counts as flyable, and so does one whose fits or skills can't be read: a missed op costs more than an extra row.
-- **Turning the alert, every channel or all notifications off forgets the last download.** Turning it back on starts like a first download, with no burst.
+- **Turning the alert, every channel or all notifications off forgets the last download.** On a device that polled while it was off, turning it back on starts like a first download. A device that was closed the whole time never saw it go off, so it still holds its old download and can alert at once on every op posted since. The off time is not synced to fix that.
 - **An empty audience or type choice alerts on nothing**, and the panel says so.
 - **Changing the choice never alerts on ops already downloaded.**
 - **Never on an op one of my own Characters created, a Private or link op, or one that is over.** Two of my Characters who see the same op get one alert.

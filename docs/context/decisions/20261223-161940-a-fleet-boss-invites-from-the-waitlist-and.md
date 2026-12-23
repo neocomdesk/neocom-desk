@@ -8,6 +8,7 @@ _Recorded 2026-12-23._
 - **The same button serves the waitlist and the sign-ups.** Only a pilot who is not in fleet gets one.
 - **The server pushes "Waitlist invite sent" or "Fleet invite sent" to the pilot.** Only the op's fleet boss may ask for it, not a creator who handed the fleet over, and the pilot must be on a list. A boss whose start has not reached the server yet is accepted; a finished op is not. No push goes to a pilot already in fleet, a second press within 2 minutes sends EVE's invite again but no second push, and a pilot gets at most 5 pushes per op, however often they leave and rejoin the lists.
 - **Only the first push per pilot per op ignores Quiet time.** An EVE invite lapses within minutes, and the pilot asked to fly; later ones wait like any other alert, so an op can't be used to wake someone again and again.
+- **An invite EVE never answered reads "No answer", not "Invite failed".** It may have been sent.
 - **A push that fails is not counted, and the boss is told.** The app tries again a few times, then says the pilot was invited in EVE but got no pop-up.
 - **An invite is spent once the pilot has been in fleet since.** After that the row shows Left, and the pilot no longer sees the invite.
 - **Private ops invite without the server.** They never leave the device, so there is no push.

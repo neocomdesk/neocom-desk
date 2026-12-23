@@ -102,22 +102,58 @@ describe('fleet invites', () => {
     expect(await (await row('Waitlist', 'Pilot 3')).findByText('Invited')).toBeVisible();
   });
 
-  it('puts sign-ups who are not in fleet first once the op goes live', async () => {
-    const spans = [{ from: LIVE, to: Date.now(), shipTypeId: 1, systemId: 1 }];
-    const attendance = {
-      ...EMPTY_ATTENDANCE,
-      lastReadAt: Date.now(),
-      pilots: [{ characterId: 2, spans }],
-    };
-    const signUps = [signUpFixture(2, { at: 1 }), signUpFixture(4, { at: 2 })];
+  const pilots = () =>
+    within(screen.getByRole('table', { name: 'Sign-ups' }))
+      .getAllByText(/^Pilot \d$/)
+      .map((cell) => cell.textContent);
+  const inFleet = (characterId: number) => ({
+    ...EMPTY_ATTENDANCE,
+    lastReadAt: Date.now(),
+    pilots: [{ characterId, spans: [{ from: LIVE, to: Date.now(), shipTypeId: 1, systemId: 1 }] }],
+  });
+
+  it('puts who to invite first once the op goes live: coming, then maybe, then in fleet', async () => {
+    const signUps = [
+      signUpFixture(2, { at: 1 }),
+      signUpFixture(4, { at: 2, answer: 'maybe' }),
+      signUpFixture(5, { at: 3 }),
+    ];
     await show({ startedAt: null, signUps, waiting: [] });
-    const pilots = () =>
-      within(screen.getByRole('table', { name: 'Sign-ups' }))
-        .getAllByText(/^Pilot \d$/)
-        .map((cell) => cell.textContent);
-    await waitFor(() => expect(pilots()).toEqual(['Pilot 2', 'Pilot 4']));
-    await db.fleetOps.update('op-1', { startedAt: LIVE, attendance });
-    await waitFor(() => expect(pilots()).toEqual(['Pilot 4', 'Pilot 2']));
+    await waitFor(() => expect(pilots()).toEqual(['Pilot 2', 'Pilot 4', 'Pilot 5']));
+    await db.fleetOps.update('op-1', { startedAt: LIVE, attendance: inFleet(2) });
+    await waitFor(() => expect(pilots()).toEqual(['Pilot 5', 'Pilot 4', 'Pilot 2']));
+  });
+
+  it('keeps Maybe and Not ready beside the name where their columns are dropped', async () => {
+    const signUps = [
+      signUpFixture(2, {
+        skills: { missing: [], canFlyFitIds: [] },
+        readiness: { ready: true, assetsAt: 1 },
+      }),
+      signUpFixture(4, {
+        answer: 'maybe',
+        skills: { missing: [], canFlyFitIds: [] },
+        readiness: { ready: false, assetsAt: 1 },
+      }),
+    ];
+    await show({ signUps, waiting: [] });
+    expect(screen.queryByRole('columnheader', { name: /Answer/ })).toBeNull();
+    const maybe = await row('Sign-ups', 'Pilot 4');
+    expect(maybe.getByText('Maybe')).toBeVisible();
+    expect(maybe.getByText('Not ready')).toBeVisible();
+    const coming = await row('Sign-ups', 'Pilot 2');
+    expect(coming.queryByText('Coming')).toBeNull();
+    expect(coming.queryByText('Ready')).toBeNull();
+  });
+
+  it('does not call an invite without an answer failed', async () => {
+    send.mockResolvedValue({ ok: false, failure: { kind: 'unconfirmed' } });
+    await show();
+    await userEvent.click(
+      (await row('Waitlist', 'Pilot 3')).getByRole('button', { name: 'Invite' })
+    );
+    expect(await (await row('Waitlist', 'Pilot 3')).findByText('No answer')).toBeVisible();
+    expect(screen.queryByText('Invite failed')).toBeNull();
   });
 
   it('offers the name to copy when EVE refuses', async () => {

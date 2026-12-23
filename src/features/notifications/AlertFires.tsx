@@ -52,11 +52,16 @@ export function AlertFires({
             >
               {head}
             </Link>
-            <span className="block text-xs text-text-dim">
-              {detail !== '' && `${detail} · `}
-              <time dateTime={fired.toISOString()} className="whitespace-nowrap tabular-nums">
-                {formatAge(Math.max(0, now - fire.firedAt), t)}
-              </time>
+            <span className="block overflow-hidden text-xs text-text-dim">
+              <span className="-ml-3 flex flex-wrap">
+                {detail !== '' && <span className="pl-3">{detail}</span>}
+                <time
+                  dateTime={fired.toISOString()}
+                  className="relative pl-3 whitespace-nowrap tabular-nums before:absolute before:left-1 before:content-['·']"
+                >
+                  {formatAge(Math.max(0, now - fire.firedAt), t)}
+                </time>
+              </span>
             </span>
           </div>
           <IconButton

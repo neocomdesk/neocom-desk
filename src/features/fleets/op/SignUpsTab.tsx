@@ -99,8 +99,22 @@ export function SignUpsTab({
         checking={mine.has(s.characterId) && !readiness?.has(s.characterId)}
       />
     );
+  const inviteOrder = (s: FleetSignUp) => {
+    if (present.has(s.characterId)) return 2;
+    return s.answer === 'coming' ? 0 : 1;
+  };
+  const answerPill = (s: FleetSignUp) => (
+    <Pill tone={s.answer === 'coming' ? 'success' : 'neutral'}>
+      {t(`fleets.signups.answers.${s.answer}`)}
+    </Pill>
+  );
+  const isNotReady = (s: FleetSignUp) => {
+    const own = readiness?.get(s.characterId);
+    return own ? own.state === 'notReady' : s.readiness?.ready === false;
+  };
   const invitable = (s: FleetSignUp) => !present.has(s.characterId) && s.characterId !== op.bossId;
   const inviting = invites.available && op.signUps.some(invitable);
+  const tight = inviting && !xl && !phone;
   const columns: DataTableColumn<FleetSignUp>[] = [
     {
       id: 'pilot',
@@ -112,7 +126,13 @@ export function SignUpsTab({
           characterId={s.characterId}
           name={s.name}
           standing={standings?.get(s.characterId)}
-          mark={queueMark(s.characterId)}
+          mark={
+            <>
+              {queueMark(s.characterId)}
+              {tight && s.answer !== 'coming' && answerPill(s)}
+              {tight && isNotReady(s) && ready(s)}
+            </>
+          }
           detail={
             phone ? (
               <>
@@ -153,7 +173,7 @@ export function SignUpsTab({
             id: 'present',
             header: t('fleets.signups.inFleet'),
             cardCorner: true,
-            sortValue: (s: FleetSignUp) => (present.has(s.characterId) ? 1 : 0),
+            sortValue: inviteOrder,
             render: (s: FleetSignUp) => presence(s.characterId),
           },
         ]
@@ -182,11 +202,7 @@ export function SignUpsTab({
       header: t('fleets.signups.answer'),
       phoneHidden: true,
       sortValue: (s) => s.answer,
-      render: (s) => (
-        <Pill tone={s.answer === 'coming' ? 'success' : 'neutral'}>
-          {t(`fleets.signups.answers.${s.answer}`)}
-        </Pill>
-      ),
+      render: answerPill,
     },
     {
       id: 'when',
@@ -221,7 +237,7 @@ export function SignUpsTab({
     (s) => s.role
   );
   const roomy = !inviting && (xl || !op.signUps.some(seesReadiness));
-  const leftOut = [...(roomy ? [] : ['when']), ...(inviting && !xl ? ['ready', 'answer'] : [])];
+  const leftOut = [...(roomy ? [] : ['when']), ...(tight ? ['ready', 'answer'] : [])];
   const fitted = columns.filter((column) => !leftOut.includes(column.id));
   const { table, picker } = usePhoneTable(phone ? columns : fitted, shown, {
     columnId: inviting ? 'present' : 'when',

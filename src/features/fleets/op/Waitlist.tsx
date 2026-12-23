@@ -77,6 +77,9 @@ export function Waitlist({
   const oldest = Math.min(...waiting.map((w) => w.at));
   const waited = (at: number) => fleetLength(Math.max(0, now - at));
 
+  const showsChecks = ({ characterId }: FleetWaiter) =>
+    phone || !invites.available || (xl && invites.stateOf(characterId)?.kind !== 'failed');
+
   const moveToTop = (waiter: FleetWaiter) =>
     void joinWaitlist(op.id, { ...waiter, at: oldest - 1 });
   const remove = async (characterId: number) => {
@@ -163,8 +166,8 @@ export function Waitlist({
             align: 'right' as const,
             stackEdge: 'below' as const,
             render: (w: FleetWaiter) => (
-              <span className="flex w-full flex-wrap items-center gap-x-1 gap-y-2 whitespace-nowrap sm:justify-end sm:gap-x-2">
-                {(phone || xl || !invites.available) && <ChecksButton waiter={w} />}
+              <span className="flex w-full flex-wrap items-center gap-x-1 gap-y-2 whitespace-nowrap sm:flex-nowrap sm:justify-end sm:gap-x-2">
+                {showsChecks(w) && <ChecksButton waiter={w} />}
                 <InviteActions invites={invites} pilot={w} />
               </span>
             ),

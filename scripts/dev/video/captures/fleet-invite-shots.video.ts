@@ -21,6 +21,7 @@ interface Entry {
   characterId: number;
   name: string;
   at: number;
+  answer?: string;
   invitedAt?: number;
 }
 type Op = Record<string, unknown> & {
@@ -237,6 +238,15 @@ test.describe('1024', () => {
   test('headings 1024', async ({ page }) => {
     const op = live((o) => ({
       trackStatus: 'off',
+      signUps: o.signUps.map((entry, index) =>
+        index % 6 === 3 || entry.answer === 'maybe'
+          ? {
+              ...entry,
+              skills: { missing: [], canFlyFitIds: [] },
+              readiness: { ready: false, assetsAt: SCENE_AT },
+            }
+          : entry
+      ),
       attendance: { ...o.attendance, pilots: o.attendance.pilots.slice(0, 7) },
     }));
     await open(page, op);
