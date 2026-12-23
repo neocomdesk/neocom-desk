@@ -458,8 +458,8 @@ function ProposedRing({
         )}
         {!compact &&
           RING_RACKS.filter((rack) => rack !== 'rig').map((rack) => {
-            const angle = ringSlotAngle(rack, 0) - 9;
-            const p = ringPoint(angle, RING_INNER_RADIUS + 12);
+            const angle = ringSlotAngle(rack, 0) - 10.5;
+            const p = ringPoint(angle, mid);
             const open = radial?.rack === rack;
             return (
               <g key={`btn-${rack}`} transform={`translate(${C + p.x} ${C + p.y})`}>
@@ -508,8 +508,8 @@ function ProposedRing({
         {radial && (
           <g>
             <RadialMenu
-              x={C + ringPoint(ringSlotAngle(radial.rack, 0) - 14, mid - 95).x}
-              y={C + ringPoint(ringSlotAngle(radial.rack, 0) - 14, mid - 95).y}
+              x={C + ringPoint(ringSlotAngle(radial.rack, 0) - 10.5, mid - 95).x}
+              y={C + ringPoint(ringSlotAngle(radial.rack, 0) - 10.5, mid - 95).y}
               hot={radial.hot}
             />
             <g transform={`translate(${C + 40} ${C + 150})`}>
