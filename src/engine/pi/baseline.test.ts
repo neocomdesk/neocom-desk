@@ -131,6 +131,24 @@ describe('colonyBaseline', () => {
   });
 });
 
+describe('colonyBaseline, asked again for the same colony', () => {
+  const own = colony({});
+  const cheap = books({ [REACTIVE_METALS]: 400, [PRECIOUS_METALS]: 500 });
+  const dear = books({ [REACTIVE_METALS]: 800, [PRECIOUS_METALS]: 1000 });
+  const earns = (policy: PlannerPolicy, prices: PriceBooks) => {
+    const result = colonyBaseline(own, pi, policy, prices);
+    return result.status === 'ok' ? result.iskPerHour : null;
+  };
+
+  it('follows new prices and every limit it reads', () => {
+    const first = earns(POLICY, cheap)!;
+    expect(earns(POLICY, dear)).toBeGreaterThan(first);
+    expect(earns({ ...POLICY, extraEcuFactor: 0.1 }, cheap)).toBeLessThan(first);
+    expect(earns(ONE_ECU, cheap)).toBeLessThan(first);
+    expect(earns({ ...POLICY }, cheap)).toBe(first);
+  });
+});
+
 describe('baselineTotal', () => {
   it('taxes each colony at its own customs rate and sums them', () => {
     const prices = books({ [REACTIVE_METALS]: 1000, [PRECIOUS_METALS]: 1000 });

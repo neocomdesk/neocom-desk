@@ -32,8 +32,8 @@ import { loadPlannableTypeIds } from '@/features/pi/products';
 import type { Goal } from '@/engine/pi/goalTypes';
 import { GrantBanner } from '@/app/GrantNote';
 import { CustomsHost } from '@/features/pi/page/CustomsHost';
-import { PriceLine } from '@/features/pi/page/PriceLine';
-import { customsSummary } from '@/features/pi/page/customsSummary';
+import { PlanPriceLine } from '@/features/pi/page/PlanPriceLine';
+import { AllCharactersProvider } from '@/features/pi/allCharactersSnapshot';
 import { ColoniesTab } from '@/features/pi/colonies/ColoniesTab';
 import { usePiScope } from '@/features/pi/usePiScope';
 import { CharacterFilterControl } from '@/features/character/CharacterFilterControl';
@@ -87,6 +87,33 @@ function ColoniesModelHost({
   children: (model: ColoniesModel) => React.ReactNode;
 }) {
   return <>{children(useColoniesModel(characterId, data, allCharacters))}</>;
+}
+
+function PlannerScope({
+  characterId,
+  data,
+  failed,
+  allCharacters,
+  children,
+}: {
+  characterId: number;
+  data: Snapshot | null;
+  failed: boolean;
+  allCharacters: boolean;
+  children: React.ReactNode;
+}) {
+  if (!allCharacters) return <>{children}</>;
+  return (
+    <AllCharactersProvider
+      key={characterId}
+      characterId={characterId}
+      data={data}
+      failed={failed}
+      reloadKey={data?.loadedAt ?? 0}
+    >
+      {children}
+    </AllCharactersProvider>
+  );
 }
 
 export function PlanetaryIndustry() {
@@ -201,7 +228,7 @@ export function PlanetaryIndustry() {
 
   const roster = data?.roster;
   const picker =
-    tab === 'colonies' && offered && !visitor ? (
+    offered && !visitor ? (
       <CharacterFilterControl
         activeCharacterId={activeCharacterId}
         value={allCharacters ? 'all' : 'current'}
@@ -277,19 +304,9 @@ export function PlanetaryIndustry() {
               >
                 {(model) => {
                   const due = model.view.badgeCount;
-                  const pricedColonies = visitor ? [] : model.advice?.colonies;
-                  const settable = !visitor && model.planets.length > 0;
-                  const priceLine = (openCustoms: () => void) =>
-                    pricedColonies && (
-                      <PriceLine
-                        customs={customsSummary(
-                          pricedColonies,
-                          model.planAdvice.snapshot?.customsSkill ?? null
-                        )}
-                        colonySystemIds={model.planets.map((planet) => planet.solar_system_id)}
-                        onCustoms={settable ? openCustoms : undefined}
-                      />
-                    );
+                  const priceLine = (openCustoms: () => void) => (
+                    <PlanPriceLine characterId={activeCharacterId} onCustoms={openCustoms} />
+                  );
                   return (
                     <>
                       <Tabs
@@ -309,47 +326,54 @@ export function PlanetaryIndustry() {
                       />
 
                       <TabPanel tabsId={tabsId} tabId={tab} className="space-y-3">
-                        {tab === 'map' ? (
-                          <PiMapTab characterId={activeCharacterId} />
-                        ) : tab === 'plan' ? (
-                          <PlanPanel
-                            seedingGoal={seedTypeId !== null}
-                            characterId={activeCharacterId}
-                            goals={goals}
-                            onGoalsChange={setGoals}
-                            disabled={disabledColonies}
-                            onDisabledChange={setDisabledColonies}
-                            priceLine={priceLine}
-                          />
-                        ) : visitor ? (
-                          <VisitorSignInCard>{t('pi.visitorColonies')}</VisitorSignInCard>
-                        ) : loading && !data ? (
-                          <div className="flex justify-center py-16">
-                            <Spinner label={t('common.loading')} />
-                          </div>
-                        ) : (
-                          <ColoniesTab
-                            characterId={activeCharacterId}
-                            snapshot={data}
-                            model={model}
-                            allCharacters={allCharacters}
-                            loading={loading}
-                            error={error}
-                            linkedColonyId={linkedColonyId}
-                            onClearLinkedColony={clearLinkedColony}
-                            onRetry={refresh}
-                          />
-                        )}
-                        {(tab === 'map' || (tab === 'colonies' && model.planets.length > 0)) && (
-                          <CustomsHost
-                            key={tab}
-                            characterId={activeCharacterId}
-                            disabled={disabledColonies}
-                            onDisabledChange={setDisabledColonies}
-                          >
-                            {priceLine}
-                          </CustomsHost>
-                        )}
+                        <PlannerScope
+                          characterId={activeCharacterId}
+                          data={data}
+                          failed={error !== null}
+                          allCharacters={allCharacters}
+                        >
+                          {tab === 'map' ? (
+                            <PiMapTab characterId={activeCharacterId} />
+                          ) : tab === 'plan' ? (
+                            <PlanPanel
+                              seedingGoal={seedTypeId !== null}
+                              characterId={activeCharacterId}
+                              goals={goals}
+                              onGoalsChange={setGoals}
+                              disabled={disabledColonies}
+                              onDisabledChange={setDisabledColonies}
+                              priceLine={priceLine}
+                            />
+                          ) : visitor ? (
+                            <VisitorSignInCard>{t('pi.visitorColonies')}</VisitorSignInCard>
+                          ) : loading && !data ? (
+                            <div className="flex justify-center py-16">
+                              <Spinner label={t('common.loading')} />
+                            </div>
+                          ) : (
+                            <ColoniesTab
+                              characterId={activeCharacterId}
+                              snapshot={data}
+                              model={model}
+                              allCharacters={allCharacters}
+                              loading={loading}
+                              error={error}
+                              linkedColonyId={linkedColonyId}
+                              onClearLinkedColony={clearLinkedColony}
+                              onRetry={refresh}
+                            />
+                          )}
+                          {(tab === 'map' || (tab === 'colonies' && hasColonies)) && (
+                            <CustomsHost
+                              key={tab}
+                              characterId={activeCharacterId}
+                              disabled={disabledColonies}
+                              onDisabledChange={setDisabledColonies}
+                            >
+                              {priceLine}
+                            </CustomsHost>
+                          )}
+                        </PlannerScope>
                       </TabPanel>
                     </>
                   );

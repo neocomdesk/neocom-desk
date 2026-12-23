@@ -15,9 +15,31 @@ import { OpenInEveItemMenuItems, ShowInfoMenuItem } from '@/features/market/Item
 import { ViewInMarketMenuItem } from '@/features/market/ViewInMarketMenuItem';
 import { cx } from '@/lib/cx';
 import { piProductHref } from '../piPlanLink';
+import type { PlanNames } from './planPage';
 
 export function Art({ typeId, size = 32 }: { typeId: number; size?: 20 | 24 | 32 | 48 }) {
   return <TypeIcon typeId={typeId} size={size > 24 ? 64 : 32} width={size} height={size} />;
+}
+
+export function ColonyName({
+  names,
+  planetId,
+}: {
+  names: Pick<PlanNames, 'colony'>;
+  planetId: number;
+}) {
+  const { planet, character } = names.colony(planetId);
+  return (
+    <>
+      {planet}
+      {character && (
+        <>
+          {' '}
+          <span className="block text-xs font-normal text-text-dim">{character}</span>
+        </>
+      )}
+    </>
+  );
 }
 
 export function ProductMenu({

@@ -1,3 +1,4 @@
+import { SYNCED_PI_COLONY_CUSTOMS_KEY } from '@/features/pi/customsOverride';
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -644,10 +645,52 @@ describe('PlanetaryIndustry', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: altRow })).not.toBeInTheDocument()
     );
-    await user.click(screen.getByRole('tab', { name: 'Plan' }));
-    expect(
-      screen.queryByRole('button', { name: /^(This character|All characters)/ })
-    ).not.toBeInTheDocument();
+  });
+
+  it('plans with every character’s planets under All characters, and sets an alt’s customs as its own', async () => {
+    const ALT_ID = 92;
+    const ALT_PLANET_ID = 40000002;
+    await addAlt(ALT_ID, 'Alt Two', [PLANETS_SCOPE]);
+    server.use(
+      http.get(`${ESI}/characters/${CHAR_ID}/planets/${PLANET_ID}`, () =>
+        HttpResponse.json(plannableDetailPayload)
+      ),
+      http.get(`${ESI}/characters/${ALT_ID}/planets`, () =>
+        HttpResponse.json([
+          { ...planetsPayload[0], planet_id: ALT_PLANET_ID, owner_id: ALT_ID },
+          { ...planetsPayload[0], owner_id: ALT_ID },
+        ])
+      ),
+      http.get(`${ESI}/characters/${ALT_ID}/planets/:planet`, () =>
+        HttpResponse.json(plannableDetailPayload)
+      )
+    );
+    window.history.pushState({}, '', '/planetary-industry/plan');
+    await renderIndustryRoutes();
+    const user = userEvent.setup({ delay: null });
+    await pickScope(user, /^All characters/);
+
+    const line = await screen.findByTestId('pi-price-line');
+    await user.click(await within(line).findByRole('button', { name: /customs$/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Planets and customs' });
+    expect(await within(dialog).findAllByRole('checkbox')).toHaveLength(3);
+    const rate = within(dialog).getByRole('textbox', { name: /Jita IV \(Alt Two\)/ });
+    await user.clear(rate);
+    await user.type(rate, '7');
+    await user.tab();
+    await waitFor(async () =>
+      expect((await db.settings.get(SYNCED_PI_COLONY_CUSTOMS_KEY))?.value).toEqual({
+        [ALT_ID]: { [PLANET_ID]: 0.07 },
+      })
+    );
+    expect(rate).toHaveValue('7');
+  });
+
+  it.each(['plan', 'map'])('offers the character picker on %s', async (tab) => {
+    await addAlt(92, 'Alt Two', [PLANETS_SCOPE]);
+    window.history.pushState({}, '', `/planetary-industry/${tab}`);
+    await renderIndustryRoutes();
+    expect(await scopePicker()).toHaveAccessibleName(/^This character/);
   });
 
   it('starts on All characters for a pilot who had alts shown before', async () => {
@@ -1015,7 +1058,7 @@ describe('PlanetaryIndustry', () => {
       const button = screen.getByRole('button', { name: rowNamed('Jita IV') });
       expect(colonyOf(button)).toHaveAttribute('data-colony-status', 'stopped');
       expect(button).toHaveTextContent('Restart the extractor');
-      expect(document.body).not.toHaveTextContent(/\/day/);
+      await waitFor(() => expect(document.body).not.toHaveTextContent(/\/day/));
     });
   });
 

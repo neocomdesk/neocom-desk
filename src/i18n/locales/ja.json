@@ -11939,6 +11939,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}}（{{character}}）",
     "systemLabel": "星系 #{{id}}",
     "budgetBarLabel": "{{axis}}の使用量",
     "roomForItem": "{{count}}x {{pin}}",

@@ -14,6 +14,7 @@ import {
   supplyColony,
   type SupplyColony,
 } from '../ownSupply';
+import type { ColonyScope } from '../colonyOwners';
 import { offerId, plannedOffers, waitingOn, type FactoryOffer } from '../plannedFactory';
 import { hostsOf, rawInputsOf } from '../productPlanets';
 import { currentProductTypeIds } from '../stopTierModel';
@@ -461,13 +462,13 @@ interface GoalOffersInput {
   goals: readonly Goal[];
   ownership: MapOwnership;
   offers: readonly FactoryOffer[];
-  characterId: number;
+  scope: ColonyScope;
   plannedIds: readonly string[];
 }
 
-function goalOffers({ typeId, goals, offers, characterId, plannedIds }: GoalOffersInput) {
+function goalOffers({ typeId, goals, offers, scope, plannedIds }: GoalOffersInput) {
   const own = offers.filter((offer) => offer.productTypeId === typeId);
-  const planned = plannedOffers(own, characterId, plannedIds);
+  const planned = plannedOffers(own, scope, plannedIds);
   return {
     goal: goals.find((each) => each.typeId === typeId)?.unitsPerDay ?? 0,
     planned,
@@ -487,7 +488,7 @@ export function offerChoices(input: GoalOffersInput): GoalOffer[] {
   if (goal <= 0) return [];
   const have = input.ownership.restartedPerDay(input.typeId) + unitsOf(planned);
   const choice = (offer: FactoryOffer): GoalOffer => ({
-    id: offerId(input.characterId, offer),
+    id: offerId(input.scope, offer),
     offer,
     planned: planned.includes(offer),
     second: offer.existing === 1 && offer.factories === 1,

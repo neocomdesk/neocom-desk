@@ -2,7 +2,7 @@ import { orderQuickWins, planTotals, slotNudge } from '@/engine/pi/planAdvice';
 import { haulSummary, type HaulColony } from '@/engine/pi/planHaul';
 import { planColonyAnchor } from './piPlanLink';
 import { goalPlannerInput } from './goalPlannerModel';
-import { planetSlots } from './planetSlotsModel';
+import { PLANET_SLOTS_MAX, planetSlots } from './planetSlotsModel';
 import { analyseColony } from './planAdvice/analyseColony';
 import { adviceBase } from './planAdvice/base';
 import { rankingFor } from './planAdvice/ranking';
@@ -20,8 +20,6 @@ export type {
   RankingBasis,
   RawRow,
 } from './planAdvice/types';
-
-const MAX_PLANET_SLOTS = 6;
 
 const sharedAdvice = new WeakMap<PlanAdviceInput, { advice: PlanAdvice } | { error: unknown }>();
 
@@ -93,7 +91,12 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
   });
 
   const ranking = rankingFor({ input, rows, books, pi, haulHours });
-  const slots = planetSlots(input.skills.interplanetaryConsolidation);
+  const single = planetSlots(input.skills.interplanetaryConsolidation);
+  const slots = snapshot.crew?.slots ?? {
+    allowed: single.slots,
+    max: PLANET_SLOTS_MAX,
+    assumed: single.assumed,
+  };
 
   return {
     preference,
@@ -109,8 +112,8 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
     }),
     slots: slotNudge({
       used: snapshot.colonies.length,
-      allowed: slots.slots,
-      maxSlots: MAX_PLANET_SLOTS,
+      allowed: slots.allowed,
+      maxSlots: slots.max,
       assumed: slots.assumed,
       bestOnePlanetGainPerDay: ranking.ranking.bestAnywherePerDay,
     }),

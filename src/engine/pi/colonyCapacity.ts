@@ -41,17 +41,24 @@ interface BasicSchematic {
   yieldRatio: number;
 }
 
-function basicSchematicFor(p0TypeId: number, pi: PiData): BasicSchematic | null {
-  for (const [id, schematic] of Object.entries(pi.schematics)) {
-    if (schematic.inputs.length !== 1 || schematic.inputs[0].typeID !== p0TypeId) continue;
-    const input = schematic.inputs[0];
-    return {
-      p1TypeId: Number(id),
-      p0PerFactoryHour: (input.quantity * SECONDS_PER_HOUR) / schematic.cycleTime,
-      yieldRatio: schematic.quantity / input.quantity,
-    };
+const basicSchematics = new WeakMap<PiData, Map<number, BasicSchematic>>();
+
+function basicSchematicFor(p0TypeId: number, pi: PiData): BasicSchematic | undefined {
+  let byP0 = basicSchematics.get(pi);
+  if (!byP0) {
+    byP0 = new Map();
+    for (const [id, schematic] of Object.entries(pi.schematics)) {
+      const [input, second] = schematic.inputs;
+      if (!input || second || byP0.has(input.typeID)) continue;
+      byP0.set(input.typeID, {
+        p1TypeId: Number(id),
+        p0PerFactoryHour: (input.quantity * SECONDS_PER_HOUR) / schematic.cycleTime,
+        yieldRatio: schematic.quantity / input.quantity,
+      });
+    }
+    basicSchematics.set(pi, byP0);
   }
-  return null;
+  return byP0.get(p0TypeId);
 }
 
 function addCounts(a: PinCounts, b: PinCounts): PinCounts {
