@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, EmptyState, Panel, SegmentedControl, Spinner } from '@/components/ui';
+import {
+  Button,
+  EmptyState,
+  Panel,
+  SegmentedControl,
+  Spinner,
+  RowMoreActions,
+} from '@/components/ui';
 import type { PlanetType } from '@/engine/pi/goalTypes';
 import type { RecipeFilter } from '@/engine/pi/planRecipes';
 import { enumParam } from '@/lib/urlState';
@@ -112,9 +119,12 @@ function IdeaRow({ row, page }: { row: BuildRow; page: PlanPage }) {
                     : []),
                 ]}
               />
-              <Button size="sm" onClick={() => page.show({ kind: 'how', recipe: row.recipe })}>
-                {t('piPlan.page.build.showHow')}
-              </Button>
+              <span className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => page.show({ kind: 'how', recipe: row.recipe })}>
+                  {t('piPlan.page.build.showHow')}
+                </Button>
+                <RowMoreActions variant="ghost" size="sm" />
+              </span>
             </div>
           }
         >

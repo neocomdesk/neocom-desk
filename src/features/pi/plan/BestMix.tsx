@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { Button, Disclosure } from '@/components/ui';
+import { Button, Disclosure, RowMoreActions } from '@/components/ui';
 import { PlaceLink } from '@/features/entities';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { Facts, OpenRow, type Fact } from '../page/parts';
@@ -105,9 +105,12 @@ function MixRow({
           detail={
             <div className="space-y-3">
               <Facts facts={facts} />
-              <Button size="sm" onClick={() => planProduct(change.typeId)}>
-                {t('piPlan.page.planProduct')}
-              </Button>
+              <span className="flex flex-wrap items-center gap-2">
+                <Button size="sm" onClick={() => planProduct(change.typeId)}>
+                  {t('piPlan.page.planProduct')}
+                </Button>
+                <RowMoreActions variant="ghost" size="sm" />
+              </span>
             </div>
           }
         >
