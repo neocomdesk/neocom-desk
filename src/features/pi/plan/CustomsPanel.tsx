@@ -1,0 +1,140 @@
+import { Fragment, useMemo } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { Checkbox, Spinner } from '@/components/ui';
+import { PlaceLink } from '@/features/entities';
+import { cx } from '@/lib/cx';
+import { ASSUMED_UNKNOWN_CUSTOMS } from '../colonyCustoms';
+import { customsRatePercent } from '../customsRate';
+import { plannerColonies, type PlannerColonyRow } from '../goalPlannerModel';
+import { PercentInput } from '../piControls';
+import { PlanetImage } from '../PlanetImage';
+import type { PlanAdviceInput } from '../planAdvice/types';
+import { writeColonyCustoms, writeSystemCustoms } from './customsWrite';
+import type { PlanPage } from './planPage';
+import { excludedText, typeList } from './planPageText';
+import { Part } from './planParts';
+
+function SystemRate({ row, page }: { row: PlannerColonyRow; page: PlanPage }) {
+  const { t } = useTranslation();
+  const { characterId, names } = page;
+  const { inherited, systemId } = row;
+  const system = names.system(systemId);
+  const assumed = customsRatePercent(ASSUMED_UNKNOWN_CUSTOMS);
+  const write = (percent: number | null) => void writeSystemCustoms(characterId, systemId, percent);
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="min-w-0 flex-1">
+          <Trans
+            t={t}
+            i18nKey="piPlan.page.customs.system"
+            values={{ system }}
+            components={{ place: <PlaceLink id={systemId}>{system}</PlaceLink> }}
+          />
+        </span>
+        <PercentInput
+          commitOn="blur"
+          value={inherited.taxAssumed ? null : customsRatePercent(inherited.taxRate)}
+          placeholder={inherited.taxAssumed ? String(assumed) : undefined}
+          aria-label={t('piPlan.page.customs.systemLabel', { system })}
+          onCommit={write}
+          onClear={() => write(null)}
+        />
+        %
+      </div>
+      {inherited.taxAssumed && (
+        <p className="text-xs text-warning">
+          {t('piPlan.colonyCustomsAssumed', { percent: assumed })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function CustomsPanel({
+  input,
+  disabled,
+  onDisabledChange,
+  page,
+}: {
+  input: PlanAdviceInput | null;
+  disabled: number[];
+  onDisabledChange: (ids: number[]) => void;
+  page: PlanPage;
+}) {
+  const { t } = useTranslation();
+  const { characterId, names } = page;
+  const rows = useMemo(
+    () =>
+      input
+        ? plannerColonies(input.snapshot, { ...input.prefs, disabled: new Set(disabled) }).sort(
+            (a, b) => names.planet(a.planetId).localeCompare(names.planet(b.planetId))
+          )
+        : null,
+    [input, disabled, names]
+  );
+  if (!rows) return <Spinner showLabel label={t('common.loading')} />;
+  const systems = [...new Map(rows.map((row) => [row.systemId, row])).values()];
+  return (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        {systems.map((row) => (
+          <Fragment key={row.systemId}>
+            <SystemRate row={row} page={page} />
+          </Fragment>
+        ))}
+      </div>
+      <Part heading={t('piPlan.page.customs.planets')}>
+        <ul className="divide-y divide-line">
+          {rows.map((row) => {
+            const { planetId, excluded } = row;
+            const off = disabled.includes(planetId);
+            const name = names.planet(planetId);
+            const write = (percent: number | null) =>
+              void writeColonyCustoms(characterId, planetId, percent);
+            return (
+              <li key={planetId} className="flex items-center gap-3 py-2 text-sm">
+                <label className="flex min-w-0 flex-1 items-center gap-3 touch:min-h-11">
+                  <Checkbox
+                    checked={!off && excluded === null}
+                    disabled={excluded !== null}
+                    onChange={() =>
+                      onDisabledChange(
+                        off ? disabled.filter((id) => id !== planetId) : [...disabled, planetId]
+                      )
+                    }
+                  />
+                  <PlanetImage type={row.planetType} size={24} />
+                  <span className={cx('min-w-0', (off || excluded !== null) && 'text-text-dim')}>
+                    {name}{' '}
+                    <span className="block text-xs text-text-dim">
+                      {excluded !== null
+                        ? excludedText(t, excluded)
+                        : off
+                          ? t('piPlan.page.customs.off')
+                          : typeList(names, row.colony?.current.productTypeIds ?? [])}
+                    </span>
+                  </span>
+                </label>
+                <PercentInput
+                  commitOn="blur"
+                  value={row.colonyOverridden ? customsRatePercent(row.taxRate) : null}
+                  placeholder={String(customsRatePercent(row.inherited.taxRate))}
+                  aria-label={t('piPlan.page.customs.planetLabel', { planet: name })}
+                  onCommit={write}
+                  onClear={() => write(null)}
+                />
+                %
+              </li>
+            );
+          })}
+        </ul>
+        <p className="text-xs text-text-dim">
+          {systems.length === 1
+            ? t('piPlan.page.customs.emptyOne', { system: names.system(systems[0].systemId) })
+            : t('piPlan.page.customs.emptyMany')}
+        </p>
+      </Part>
+    </div>
+  );
+}

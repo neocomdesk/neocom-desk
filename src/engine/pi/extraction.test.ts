@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   extractorCycleYields,
   fractionOfFirstDayRate,
-  fractionOfPeak,
   hasYieldBaseline,
   pastEfficientWindow,
   programCycleCount,
@@ -124,26 +123,6 @@ describe('yieldBankedBy', () => {
   });
 });
 
-describe('fractionOfPeak', () => {
-  it('is 1.0 during the first cycle', () => {
-    expect(fractionOfPeak(program, INSTALL_MS)).toBe(1);
-    expect(fractionOfPeak(program, INSTALL_MS + CYCLE_TIME_MS - 1)).toBe(1);
-    expect(fractionOfPeak(program, INSTALL_MS - DAY_MS)).toBe(1);
-  });
-
-  it('is below 0.10 for every cycle of a 14-day program’s last day', () => {
-    for (let cycle = CYCLES_PER_DAY * 13; cycle < TOTAL_CYCLES; cycle += 1) {
-      expect(fractionOfPeak(program, INSTALL_MS + cycle * CYCLE_TIME_MS)).toBeLessThan(0.1);
-    }
-  });
-
-  it("holds the final cycle's fraction once the program has expired", () => {
-    const atLastCycle = fractionOfPeak(program, program.expiryTimeMs - 1);
-    expect(fractionOfPeak(program, program.expiryTimeMs + 10 * DAY_MS)).toBe(atLastCycle);
-    expect(atLastCycle).toBeCloseTo(0.03973, 5);
-  });
-});
-
 const DAILY_RATE_FRACTIONS = [
   1, 0.546724, 0.379254, 0.299579, 0.239838, 0.198292, 0.174904, 0.155818, 0.135307, 0.121558,
   0.11377, 0.104863, 0.095001, 0.088169,
@@ -161,7 +140,6 @@ describe('fractionOfFirstDayRate', () => {
 
   it('reads a day flatter than a single cycle does, which is the whole point of it', () => {
     const dayFour = INSTALL_MS + 4 * DAY_MS;
-    expect(fractionOfPeak(program, dayFour)).toBeLessThan(0.15);
     expect(fractionOfFirstDayRate(program, dayFour)).toBeCloseTo(0.299579, 5);
   });
 

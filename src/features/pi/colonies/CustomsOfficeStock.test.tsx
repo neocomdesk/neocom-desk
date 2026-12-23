@@ -41,8 +41,7 @@ describe('CustomsOfficeStock', () => {
   it('lists the linked office on its own colony', async () => {
     show(PLANET);
     expect(await screen.findByText('Robotics')).toBeInTheDocument();
-    expect(screen.getByText('1,200 units')).toBeInTheDocument();
-    expect(screen.getByText('3,600 m³')).toBeInTheDocument();
+    expect(screen.getByText('1,200 units, 3,600 m³')).toBeInTheDocument();
     expect(loadAssets).toHaveBeenCalledTimes(1);
   });
 

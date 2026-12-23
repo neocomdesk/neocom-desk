@@ -29,22 +29,3 @@ export function hostsOf(rawId: number, pi: PiData): readonly PlanetType[] {
 export function canMakeWith(typeId: number, pi: PiData, types: ReadonlySet<PlanetType>): boolean {
   return rawInputsOf(typeId, pi).every((raw) => hostsOf(raw, pi).some((type) => types.has(type)));
 }
-
-export function planetsNeeded(typeId: number, pi: PiData): number | null {
-  const raws = rawInputsOf(typeId, pi);
-  if (raws.length === 0) return null;
-  const types = planetTypesOf(pi);
-  const covers = (chosen: readonly PlanetType[]) =>
-    raws.every((raw) => hostsOf(raw, pi).some((type) => chosen.includes(type)));
-  const pick = (start: number, size: number, chosen: PlanetType[]): boolean => {
-    if (chosen.length === size) return covers(chosen);
-    for (let i = start; i < types.length; i += 1) {
-      if (pick(i + 1, size, [...chosen, types[i]])) return true;
-    }
-    return false;
-  };
-  for (let size = 1; size <= types.length; size += 1) {
-    if (pick(0, size, [])) return size;
-  }
-  return null;
-}

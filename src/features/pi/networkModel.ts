@@ -1,10 +1,5 @@
 import type { PiData } from '@/sde/types';
-import {
-  planNetwork,
-  type ConvertibleFacility,
-  type NetworkColony,
-  type NetworkPlan,
-} from '@/engine/pi/network';
+import { type ConvertibleFacility, type NetworkColony } from '@/engine/pi/network';
 import { CUSTOMS_TAXABLE_VALUE, piTier } from '@/engine/pi/chain';
 import type { FactoryBalance } from '@/engine/pi/factoryBalance';
 import { hostRateFor } from './customsRate';
@@ -70,12 +65,8 @@ function convertibleFacilities(
   return out;
 }
 
-function buildNetworkColonies(input: NetworkModelInput): {
-  colonies: NetworkColony[];
-  assumesRemoval: boolean;
-} {
+export function networkColonies(input: NetworkModelInput): NetworkColony[] {
   const colonies: NetworkColony[] = [];
-  let assumesRemoval = false;
   for (const entry of input.advice) {
     if (entry.kind !== 'built') continue;
     const { colony } = entry;
@@ -83,7 +74,6 @@ function buildNetworkColonies(input: NetworkModelInput): {
 
     const balance = colonyFactoryBalance(colony, input.pi);
     const freed = surplusLoad(balance, input.pi);
-    if (freed.cpu > 0 || freed.powergrid > 0) assumesRemoval = true;
     if (colony.linkCount > 0 && colony.pinLoad.linkLoad === null) continue;
 
     const hostTaxRate = hostRateFor(entry.planetId, input.taxRateByPlanet, input.taxRate);
@@ -106,34 +96,5 @@ function buildNetworkColonies(input: NetworkModelInput): {
       ),
     });
   }
-  return { colonies, assumesRemoval };
-}
-
-export function networkColonies(input: NetworkModelInput): NetworkColony[] {
-  return buildNetworkColonies(input).colonies;
-}
-
-export interface ColonyNetwork {
-  plan: NetworkPlan;
-  assumesRemoval: boolean;
-}
-
-export function colonyNetwork(input: NetworkModelInput): ColonyNetwork | null {
-  const { colonies, assumesRemoval } = buildNetworkColonies(input);
-  if (colonies.length < 2) return null;
-  return {
-    plan: planNetwork(
-      {
-        colonies,
-        infrastructure: input.pi.infrastructure,
-        prices: input.prices,
-        ...(input.revenuePrices ? { revenuePrices: input.revenuePrices } : {}),
-        allowMarketSourcing: input.allowMarketSourcing ?? false,
-        taxRate: input.taxRate,
-        salesTaxPct: input.salesTaxPct,
-      },
-      input.pi
-    ),
-    assumesRemoval,
-  };
+  return colonies;
 }

@@ -1,13 +1,13 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { IncompleteNotice, InfoTooltip } from '@/components/ui';
-import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
+import { IncompleteNotice, TypeIcon } from '@/components/ui';
 import { linkedOfficeIds, officeStock } from '@/engine/pi/customsOfficeStock';
 import { loadCharacterAssets } from '@/features/assets/assets';
 import { loadTypeNames, loadTypeVolumes } from '@/features/character/typeNames';
+import { formatCount } from '@/lib/formatCount';
+import { typeNameOr } from '@/lib/typeNameOr';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useCustomsOfficeLinkMap } from '../customsOfficeLinks';
-import { OfficeStockList } from '../OfficeStockList';
 
 async function loadOfficeStock(characterId: number, officeIds: readonly number[]) {
   const { cached } = await loadCharacterAssets(characterId);
@@ -37,29 +37,33 @@ export function CustomsOfficeStock({
   const { status, data } = useKeyedLoad(offices === '' ? null : `${characterId}|${offices}`, load);
   const failed = status === 'failed' || data === null;
   if (!failed && !data?.truncated && !data?.stock.length) return null;
-  const title = t('piColonies.customsOffice.title');
   return (
-    <section className="space-y-2 border-t border-line p-3">
-      <h4 className={`flex items-center gap-1.5 ${eyebrowClassName}`}>
-        {title}
-        <InfoTooltip
-          label={t('common.aboutLabel', { label: title })}
-          content={t('piColonies.customsOffice.help')}
-        />
-      </h4>
+    <div className="space-y-1">
+      <h4 className="text-xs font-semibold">{t('piColonies.customsOffice.title')}</h4>
       {data ? (
-        <div className="space-y-2 md:max-w-md">
+        <>
           {data.truncated && <IncompleteNotice hint={t('piColonies.customsOffice.partial')} />}
-          <OfficeStockList
-            stock={data.stock}
-            typeNames={data.typeNames}
-            volumes={data.volumes}
-            linked
-          />
-        </div>
+          {data.stock.map(({ typeId, units }) => {
+            const volume = data.volumes.get(typeId);
+            return (
+              <p key={typeId} className="flex items-center gap-2 text-xs">
+                <TypeIcon typeId={typeId} size={32} width={20} height={20} />
+                {typeNameOr(t, data.typeNames.get(typeId), typeId)}
+                <span className="text-text-dim tabular-nums">
+                  {volume === undefined
+                    ? t('piColonies.expanded.storedUnits', { count: units })
+                    : t('piColonies.page.officeLine', {
+                        count: units,
+                        m3: formatCount(units * volume),
+                      })}
+                </span>
+              </p>
+            );
+          })}
+        </>
       ) : (
         <p className="text-xs text-text-dim">{t('piColonies.customsOffice.unread')}</p>
       )}
-    </section>
+    </div>
   );
 }

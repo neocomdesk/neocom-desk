@@ -9,17 +9,13 @@ import type {
   SellBooks,
 } from '@/engine/pi/planAdvice';
 import type { ScoredStopTier, StopTierAdvice, StopTierEntry } from '@/engine/pi/stopTier';
+import { productBySchematicId } from '@/engine/pi/productMap';
 import type { PinLoad } from '@/engine/pi/types';
-import { pinsLoad } from '@/engine/pi/pinBudget';
 import type { BuiltColonyAdvice } from '../systemPlanetModel';
 import type { PlannerColonyRow } from '../goalPlannerModel';
 import { colonyBudget } from '../colonyBudgetModel';
-import {
-  colonyStopTierAdvice,
-  currentProductTypeIds,
-  meanHeadsPerExtractor,
-} from '../stopTierModel';
-import type { PlanColonyAdvice } from './types';
+import { colonyStopTierAdvice } from '../stopTierModel';
+import type { ColonySetup, PlanColonyAdvice } from './types';
 
 export function recipeOf(typeId: number, pi: PiData): RebuildCandidate['recipe'] {
   const extracts = new Set<number>();
@@ -65,8 +61,7 @@ function candidateOf(
   entry: ScoredStopTier,
   needsCcLevel: number | null,
   pi: PiData,
-  iskPerHour: number,
-  headsPerExtractor: number
+  iskPerHour: number
 ): RebuildCandidate | null {
   const volume = safeVolume(entry.typeId, pi);
   if (volume === null) return null;
@@ -81,9 +76,7 @@ function candidateOf(
     pins: entry.pins,
     recipe: recipeOf(entry.typeId, pi),
     needsCcLevel,
-    load: pinsLoad(entry.pins, pi.infrastructure, {
-      extractorHeads: (entry.pins.extractorControlUnit ?? 0) * headsPerExtractor,
-    }),
+    load: entry.used,
   };
 }
 function recipeEntries(advice: StopTierAdvice): ScoredStopTier[] {
@@ -107,9 +100,34 @@ export function rebuildFitOf(
   return { level, used: load, budget };
 }
 
+export function colonySetup(colony: BuiltColonyAdvice, pi: PiData): ColonySetup {
+  const tally = (typeIds: readonly (readonly [typeId: number, count: number])[]) => {
+    const counts = new Map<number, number>();
+    for (const [typeId, count] of typeIds) counts.set(typeId, (counts.get(typeId) ?? 0) + count);
+    return [...counts].map(([typeId, count]) => ({ typeId, count }));
+  };
+  const productOf = productBySchematicId(pi);
+  return {
+    level: colony.upgradeLevel,
+    used: colony.pinLoad.load,
+    budget: colony.budget,
+    extractors: tally(
+      colony.extractors.flatMap((e) => (e.productTypeId === null ? [] : [[e.productTypeId, 1]]))
+    ),
+    factories: tally(
+      colony.production.flatMap((group) => {
+        const typeId =
+          group.schematicId === undefined ? undefined : productOf.get(group.schematicId);
+        return typeId === undefined ? [] : [[typeId, group.count]];
+      })
+    ),
+  };
+}
+
 export function rebuildFacts(args: {
   row: PlannerColonyRow;
   colony: BuiltColonyAdvice;
+  currentProductTypeIds: readonly number[];
   pi: PiData;
   books: SellBooks;
   haulHours: number;
@@ -132,14 +150,13 @@ export function rebuildFacts(args: {
       ...(budgetOverride ? { budgetOverride } : {}),
     });
 
-  const heads = meanHeadsPerExtractor(colony);
   const own = scoreAt();
   if (own.status !== 'advised') return { refused: own.status };
 
   const candidates = new Map<number, RebuildCandidate>();
   for (const entry of recipeEntries(own.advice)) {
     const isk = iskPerHourOf(entry, books, row.taxRate);
-    const candidate = isk === null ? null : candidateOf(entry, null, pi, isk, heads);
+    const candidate = isk === null ? null : candidateOf(entry, null, pi, isk);
     if (candidate) candidates.set(candidate.typeId, candidate);
   }
 
@@ -150,7 +167,7 @@ export function rebuildFacts(args: {
     for (const entry of recipeEntries(higher.advice)) {
       if (candidates.has(entry.typeId)) continue;
       const isk = iskPerHourOf(entry, books, row.taxRate);
-      const candidate = isk === null ? null : candidateOf(entry, level, pi, isk, heads);
+      const candidate = isk === null ? null : candidateOf(entry, level, pi, isk);
       if (candidate) candidates.set(candidate.typeId, candidate);
     }
   }
@@ -159,7 +176,7 @@ export function rebuildFacts(args: {
     planetId: row.planetId,
     planetType: row.planetType,
     colonyCcLevel: row.upgradeLevel,
-    currentProductTypeIds: currentProductTypeIds(colony, pi),
+    currentProductTypeIds: args.currentProductTypeIds,
     currentPins: colony.pinLoad.counts,
     todayM3PerDay: args.todayM3PerDay,
     candidates: [...candidates.values()],

@@ -215,7 +215,7 @@ export async function mockPiHubPrices(page: Page): Promise<void> {
   });
 }
 
-export async function mockPiSkills(page: Page): Promise<void> {
+export async function mockPiSkills(page: Page, consolidation = 3): Promise<void> {
   await page.route(`https://esi.evetech.net/characters/${CHARACTER_ID}/skills`, (route) =>
     route.fulfill({
       status: 200,
@@ -230,8 +230,8 @@ export async function mockPiSkills(page: Page): Promise<void> {
           },
           {
             skill_id: 2495,
-            trained_skill_level: 3,
-            active_skill_level: 3,
+            trained_skill_level: consolidation,
+            active_skill_level: consolidation,
             skillpoints_in_skill: 1,
           },
         ],

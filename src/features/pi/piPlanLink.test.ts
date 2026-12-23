@@ -2,13 +2,13 @@ import { describe, it, expect } from 'vitest';
 import {
   parsePiProduct,
   piColonyHref,
+  piColoniesPlanetHref,
   piPlanHref,
+  piPlanProductHref,
   hrefWithout,
   hrefWithoutPiPlanet,
-  hrefWithoutPiProduct,
   MAP_ONLY_PARAMS,
   parsePiPlanet,
-  piPlanetHref,
   piProductHref,
   productNavigation,
 } from './piPlanLink';
@@ -18,9 +18,32 @@ describe('piPlanHref', () => {
     expect(piPlanHref(9832, '/industry', '?x=1')).toBe('/planetary-industry/plan?type=9832');
   });
 
+  it('from another PI tab keeps the goals and unticked colonies', () => {
+    expect(piPlanHref(9848, '/planetary-industry/map', '?goals=9832%3A200&product=3')).toBe(
+      '/planetary-industry/plan?goals=9832%3A200&type=9848'
+    );
+  });
+
   it('on the planner itself keeps the current plan and adds the type to it', () => {
     expect(piPlanHref(9848, '/planetary-industry/plan', '?goals=9832%3A200&off=4')).toBe(
       '/planetary-industry/plan?goals=9832%3A200&off=4&type=9848'
+    );
+  });
+});
+
+describe('piPlanProductHref', () => {
+  it('keeps the goals and unticked colonies and adds the product', () => {
+    expect(piPlanProductHref(9848, '?goals=9832%3A200&off=4&product=9848&q=x&planet=2')).toBe(
+      '/planetary-industry/plan?goals=9832%3A200&off=4&type=9848'
+    );
+    expect(piPlanProductHref(9848, '')).toBe('/planetary-industry/plan?type=9848');
+  });
+});
+
+describe('piColoniesPlanetHref', () => {
+  it('moves an old Map planet link to Colonies, keeping the plan', () => {
+    expect(piColoniesPlanetHref('?planet=4&product=9832&off=2')).toBe(
+      '/planetary-industry/colonies?planet=4&off=2'
     );
   });
 });
@@ -62,16 +85,6 @@ describe('parsePiProduct', () => {
   );
 });
 
-describe('hrefWithoutPiProduct', () => {
-  it('drops only the product', () => {
-    const at = (search: string) => ({ pathname: '/planetary-industry/map', search, hash: '' });
-    expect(hrefWithoutPiProduct(at('?goals=1&product=2393'))).toBe(
-      '/planetary-industry/map?goals=1'
-    );
-    expect(hrefWithoutPiProduct(at('?product=2393'))).toBe('/planetary-industry/map');
-  });
-});
-
 describe('productNavigation', () => {
   const MAP = '/planetary-industry/map';
   it('pushes with no marker from Plan or Colonies, so Close stays on the Map', () => {
@@ -97,10 +110,6 @@ describe('productNavigation', () => {
 });
 
 describe('planet drawer addressing', () => {
-  it('links the Map with the colony open', () => {
-    expect(piPlanetHref(40000001)).toBe('/planetary-industry/map?planet=40000001');
-  });
-
   it('parses a positive whole id and nothing else', () => {
     expect(parsePiPlanet('?planet=40000001')).toBe(40000001);
     expect(parsePiPlanet('')).toBeNull();
@@ -122,18 +131,12 @@ describe('planet drawer addressing', () => {
     ).toBe('/planetary-industry/map');
   });
 
-  it('drops both Map-only params, keeping the rest', () => {
+  it('drops the Map-only product, keeping ?planet= for Colonies', () => {
     expect(
       hrefWithout(
         { pathname: '/planetary-industry/plan', search: '?planet=4&product=9832&off=2', hash: '' },
         MAP_ONLY_PARAMS
       )
-    ).toBe('/planetary-industry/plan?off=2');
-    expect(
-      hrefWithout(
-        { pathname: '/planetary-industry/plan', search: '?planet=4', hash: '#customs' },
-        MAP_ONLY_PARAMS
-      )
-    ).toBe('/planetary-industry/plan#customs');
+    ).toBe('/planetary-industry/plan?planet=4&off=2');
   });
 });

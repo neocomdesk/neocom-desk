@@ -1,11 +1,4 @@
 import type { PiData } from '@/sde/types';
-import { createNumberFormat } from '@/lib/numberLocale';
-
-const UNITS_FORMAT = createNumberFormat({ maximumFractionDigits: 2 });
-
-export function formatUnits(value: number): string {
-  return UNITS_FORMAT(value);
-}
 
 export function commodityName(typeId: number, pi: PiData): string {
   return (

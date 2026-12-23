@@ -9,6 +9,7 @@ import type {
   SlotNudge,
 } from '@/engine/pi/planAdvice';
 import type { HaulSummary, RouteSystem } from '@/engine/pi/planHaul';
+import type { PinLoad } from '@/engine/pi/types';
 import type { RecipeFilter, RecipeFit, RecipeRanking, RecipeRow } from '@/engine/pi/planRecipes';
 import type { PiCadence } from '../cadencePref';
 import type { PlannerPrefs, PlannerSnapshot } from '../goalPlannerModel';
@@ -34,6 +35,14 @@ export interface PlanAdviceInput {
   planetNames?: ReadonlyMap<number, string>;
 }
 
+export interface ColonySetup {
+  level: number;
+  used: PinLoad;
+  budget: PinLoad;
+  extractors: { typeId: number; count: number }[];
+  factories: { typeId: number; count: number }[];
+}
+
 export interface PlanColonyAdvice extends ColonyAdvice {
   name: string | null;
   anchor: string;
@@ -43,6 +52,8 @@ export interface PlanColonyAdvice extends ColonyAdvice {
   taxAssumed: boolean;
   rebuildFit: RecipeFit | null;
   sells: readonly number[];
+  todayM3PerDay: number | null;
+  setup: ColonySetup;
 }
 
 export interface RankingBasis {

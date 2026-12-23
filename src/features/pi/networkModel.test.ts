@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PiData } from '@/sde/types';
 import type { PlanetAdvice } from './systemPlanetModel';
-import { colonyNetwork, networkColonies } from './networkModel';
+import { networkColonies, type NetworkModelInput } from './networkModel';
+import { planNetwork } from '@/engine/pi/network';
 import { CUSTOMS_TAXABLE_VALUE, piTier } from '@/engine/pi/chain';
 
 const pi = JSON.parse(
@@ -74,6 +75,20 @@ const PAIR: PlanetAdvice[] = [
 
 const input = { advice: PAIR, pi, prices: PRICES, taxRate: 0, salesTaxPct: 0 };
 
+function plan(from: NetworkModelInput) {
+  return planNetwork(
+    {
+      colonies: networkColonies(from),
+      infrastructure: from.pi.infrastructure,
+      prices: from.prices,
+      allowMarketSourcing: from.allowMarketSourcing ?? false,
+      taxRate: from.taxRate,
+      salesTaxPct: from.salesTaxPct,
+    },
+    from.pi
+  );
+}
+
 describe('networkColonies', () => {
   it('measures each colony at what its extraction actually feeds', () => {
     const colonies = networkColonies(input);
@@ -87,13 +102,11 @@ describe('networkColonies', () => {
     expect(colonies[0].exportablePerHour.get(BACTERIA)).toBeCloseTo(200, 6);
   });
 
-  it('offers the budget the unfed factories are holding, and says it assumed that', () => {
+  it('offers the budget the unfed factories are holding', () => {
     const starved = [built(1, BACTERIA_SCHEMATIC, MICROORGANISMS, 30_000, 8), PAIR[1]];
     const lean = networkColonies(input);
     const fat = networkColonies({ ...input, advice: starved });
     expect(fat[0].spare.powergrid - lean[0].spare.powergrid).toBeCloseTo(3 * 800, 6);
-    expect(colonyNetwork({ ...input, advice: starved })?.assumesRemoval).toBe(true);
-    expect(colonyNetwork(input)?.assumesRemoval).toBe(false);
   });
 
   it('leaves out a colony whose detail never loaded rather than calling it empty', () => {
@@ -139,18 +152,6 @@ describe('networkColonies', () => {
   });
 });
 
-describe('colonyNetwork', () => {
-  it('plans across the colonies it could measure', () => {
-    const network = colonyNetwork(input);
-    expect(network?.plan.opportunities.map((line) => line.name)).toContain('Test Cultures');
-  });
-
-  it('has nothing to say about fewer than two colonies', () => {
-    expect(colonyNetwork({ ...input, advice: [PAIR[0]] })).toBeNull();
-    expect(colonyNetwork({ ...input, advice: [] })).toBeNull();
-  });
-});
-
 describe('conversions', () => {
   const WITH_PLASMOIDS = { ...PRICES, [PLASMOIDS]: 600.2, [SUPERCONDUCTORS]: 11_280 };
   const input = {
@@ -182,8 +183,8 @@ describe('conversions', () => {
   });
 
   it('offers an exchange against output the allocation could not place', () => {
-    const network = colonyNetwork(crampedInput);
-    const conversion = network?.plan.conversions.find((entry) => entry.planetId === 2);
+    const network = plan(crampedInput);
+    const conversion = network.conversions.find((entry) => entry.planetId === 2);
     expect(conversion).toBeDefined();
     expect(conversion?.removeName).toBe('Water');
     expect(conversion?.add.name).toBe('Superconductors');
@@ -230,7 +231,7 @@ describe('conversions', () => {
       built(1, BACTERIA_SCHEMATIC, MICROORGANISMS, 6_000, 1),
       built(2, WATER_SCHEMATIC, AQUEOUS_LIQUIDS, 48_000, 8),
     ];
-    expect(colonyNetwork({ ...input, advice: roomy })?.plan.conversions).toEqual([]);
+    expect(plan({ ...input, advice: roomy }).conversions).toEqual([]);
   });
 });
 
@@ -260,12 +261,12 @@ describe('a colony whose own factories eat what it makes', () => {
   });
 
   it('is never offered a Test Cultures facility on Bacteria it cannot spare', () => {
-    const plan = colonyNetwork({ ...input, advice: withWater })?.plan;
-    expect(plan?.opportunities.some((line) => line.name === 'Test Cultures')).toBe(false);
+    const { opportunities } = plan({ ...input, advice: withWater });
+    expect(opportunities.some((line) => line.name === 'Test Cultures')).toBe(false);
   });
 
   it('still places a facility when the Bacteria really is spare', () => {
-    const plan = colonyNetwork({ ...input, advice: PAIR })?.plan;
-    expect(plan?.opportunities.some((line) => line.name === 'Test Cultures')).toBe(true);
+    const { opportunities } = plan({ ...input, advice: PAIR });
+    expect(opportunities.some((line) => line.name === 'Test Cultures')).toBe(true);
   });
 });

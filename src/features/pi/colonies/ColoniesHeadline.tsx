@@ -1,0 +1,91 @@
+import { Trans, useTranslation } from 'react-i18next';
+import { FilterChip, IskAmount } from '@/components/ui';
+import { Headline, HeadlineTitle } from '../page/parts';
+import type { ColoniesView } from './coloniesView';
+import { headlineText } from './colonyPageText';
+
+function Making({ view }: { view: ColoniesView }) {
+  const { t } = useTranslation();
+  const { todayPerDay, withListedPerDay, excludes } = view.isk;
+  if (todayPerDay === null) return null;
+  const more = withListedPerDay !== null && withListedPerDay > todayPerDay;
+  const leftOut = [
+    excludes.unknownColonies > 0 &&
+      t('piColonies.page.notCounted.colonies', { count: excludes.unknownColonies }),
+    excludes.unpricedSteps > 0 &&
+      t('piColonies.page.notCounted.steps', { count: excludes.unpricedSteps }),
+    excludes.altColonies > 0 && t('piColonies.page.notCounted.alts'),
+  ].filter((line) => line !== false);
+  return (
+    <div className="lg:text-right">
+      <p className="text-sm text-text-dim">
+        <Trans
+          t={t}
+          i18nKey={more ? 'piColonies.page.makingWith' : 'piColonies.page.making'}
+          components={{
+            today: <IskAmount value={todayPerDay} decimals={0} className="font-bold text-text" />,
+            all: (
+              <IskAmount
+                value={withListedPerDay ?? todayPerDay}
+                decimals={0}
+                className="font-bold text-success"
+              />
+            ),
+          }}
+        />
+      </p>
+      {leftOut.length > 0 && <p className="text-xs text-text-dim">{leftOut.join(' ')}</p>}
+    </div>
+  );
+}
+
+export function ColoniesHeadline({
+  view,
+  nowMs,
+  hasOwn,
+  altsShown,
+  altCount,
+  onToggleAlts,
+}: {
+  view: ColoniesView;
+  nowMs: number;
+  hasOwn: boolean;
+  altsShown: boolean;
+  altCount: number | null;
+  onToggleAlts: () => void;
+}) {
+  const { t } = useTranslation();
+  const alone = !hasOwn && view.due.alts === 0;
+  return (
+    <Headline
+      aside={
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Making view={view} />
+          {altCount !== null && (
+            <FilterChip
+              label={t('piColonies.page.showAlts')}
+              count={altCount > 0 ? altCount : undefined}
+              countLabel={
+                altCount > 0 ? t('piColonies.statusFilter.count', { count: altCount }) : undefined
+              }
+              selected={altsShown}
+              onToggle={onToggleAlts}
+              size="sm"
+            />
+          )}
+        </div>
+      }
+    >
+      <HeadlineTitle>
+        {alone ? t('pi.noOwnColoniesTitle') : headlineText(view, nowMs, t)}
+      </HeadlineTitle>
+      {view.minutes.own > 0 && (
+        <p className="text-xs text-text-dim">
+          {t(altsShown ? 'piColonies.page.minutes.own' : 'piColonies.page.minutes.all', {
+            count: view.minutes.own,
+          })}
+        </p>
+      )}
+    </Headline>
+  );
+}

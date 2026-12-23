@@ -1,19 +1,19 @@
-import { orderQuickWins, planTotals, sellBooks, slotNudge } from '@/engine/pi/planAdvice';
+import { orderQuickWins, planTotals, slotNudge } from '@/engine/pi/planAdvice';
 import { haulSummary, type HaulColony } from '@/engine/pi/planHaul';
-import type { BuiltColonyAdvice } from './systemPlanetModel';
-import { cadenceHours } from './cadenceHours';
-import { goalPlannerInput, plannerColonies, type PlannerColonyRow } from './goalPlannerModel';
+import { goalPlannerInput } from './goalPlannerModel';
 import { planetSlots } from './planetSlotsModel';
 import { analyseColony } from './planAdvice/analyseColony';
+import { adviceBase, winsInput } from './planAdvice/base';
 import { factoryRoom } from './planAdvice/factoryRoom';
 import { rankingFor } from './planAdvice/ranking';
-import { rebuildFitOf } from './planAdvice/rebuild';
+import { colonySetup, rebuildFitOf } from './planAdvice/rebuild';
 import type { ColonyWork, PlanAdvice, PlanAdviceInput, PlanColonyAdvice } from './planAdvice/types';
 
 export { ASSUMED_RANKING_CC_LEVEL, ASSUMED_RANKING_LINK_COST } from './planAdvice/ranking';
 export { hubBooks, type HubPrices } from './planAdvice/hubBooks';
 export { recipeOf } from './planAdvice/rebuild';
 export type {
+  ColonySetup,
   PlanAdvice,
   PlanAdviceInput,
   PlanColonyAdvice,
@@ -49,16 +49,11 @@ export function buildSharedPlanAdvice(input: PlanAdviceInput): PlanAdvice {
 
 export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
   const { snapshot, preference } = input;
-  const { pi, nowMs } = snapshot;
-  const books = sellBooks(input.books, input.market);
-  const { restartHours, haulHours } = cadenceHours(input.cadence);
+  const { pi } = snapshot;
+  const base = adviceBase(input);
+  const { rows, built, books, haulHours } = base;
 
-  const rows = plannerColonies(snapshot, { ...input.prefs, disabled: new Set() });
-  const built = rows.filter(
-    (row): row is PlannerColonyRow & { advice: BuiltColonyAdvice } => row.advice !== null
-  );
-
-  const factoryOpportunities = factoryRoom(built, books, input.planetNames, pi);
+  const factoryOpportunities = factoryRoom(built, snapshot.details, books, pi);
 
   const excluded: PlanAdvice['excluded'] = rows
     .filter((row) => row.advice === null)
@@ -72,14 +67,7 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
   const colonies: PlanColonyAdvice[] = built.map((row) => {
     const name = input.planetNames?.get(row.planetId) ?? null;
     const result = analyseColony({
-      row,
-      pins: snapshot.details.get(row.planetId)?.pins ?? [],
-      routes: snapshot.details.get(row.planetId)?.routes ?? [],
-      books,
-      pi,
-      nowMs,
-      restartHours,
-      haulHours,
+      ...winsInput(input, base, row),
       preference,
       ccSkill: input.skills.commandCenterUpgrades,
       picked: input.prefs.richness?.get(row.planetId),
@@ -96,6 +84,8 @@ export function buildPlanAdvice(input: PlanAdviceInput): PlanAdvice {
       taxAssumed: row.taxAssumed,
       rebuildFit: rebuildFitOf(result.advice, row.upgradeLevel, pi),
       sells: result.sells,
+      todayM3PerDay: result.todayM3PerDay,
+      setup: colonySetup(row.advice, pi),
     };
   });
 

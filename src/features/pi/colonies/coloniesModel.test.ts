@@ -4,24 +4,17 @@ import { resolve } from 'node:path';
 import type { PiData } from '@/sde/types';
 import type { CharacterPlanet, CharacterPlanetDetail, PlanetPin } from '@/esi/endpoints';
 import { piTier } from '@/engine/pi/chain';
-import { quickWin, type QuickWin } from '@/engine/pi/planAdvice';
 import type { ColonyStatus } from '@/engine/pi/types';
 import type { PlannerSnapshot } from '../goalPlannerModel';
 import { buildPlanAdvice, hubBooks } from '../planAdviceModel';
 import {
   checkStatus,
   colonyCheckRow,
-  faultTagKey,
   compareRows,
   idleMark,
   type IdleMarkFacts,
-  primaryAction,
   sortRows,
-  statusFilterView,
-  todayCheck,
-  coloniesTabCount,
   HOUR_MS,
-  type CheckStatus,
   type ColonyCheckRow,
   type StatusFacts,
 } from './coloniesModel';
@@ -101,102 +94,6 @@ describe('checkStatus', () => {
   });
 });
 
-function win(detail: QuickWin['detail'], gain: number | null, planetId = 1): QuickWin {
-  return quickWin(planetId, detail, gain);
-}
-
-const restart = (reason: 'stopped' | 'decayed', gain: number | null) =>
-  win({ kind: 'restart', reason, extractors: 1, resourceTypeIds: [] }, gain);
-
-describe('primaryAction', () => {
-  const base = { soonestExpiryMs: NOW + 6 * HOUR_MS, todayPerDay: 500_000 };
-
-  it("restarts a stopped colony at the quick win's own gain", () => {
-    const action = primaryAction({
-      ...base,
-      status: 'stopped',
-      quickWins: [restart('stopped', 387_000)],
-    });
-    expect(action).toMatchObject({ kind: 'restart', stopped: true, gainPerDay: 387_000 });
-  });
-
-  it('still says restart for a stopped colony with no priced win, with no figure', () => {
-    expect(primaryAction({ ...base, status: 'stopped', quickWins: [] })).toMatchObject({
-      kind: 'restart',
-      stopped: true,
-      gainPerDay: null,
-    });
-  });
-
-  it('restarts an expiring colony whose program has slowed, with that win', () => {
-    expect(
-      primaryAction({ ...base, status: 'expiring', quickWins: [restart('decayed', 95_000)] })
-    ).toMatchObject({ kind: 'restart', stopped: false, gainPerDay: 95_000 });
-  });
-
-  it('asks for a restart by the expiry when nothing has slowed yet, and says what it keeps', () => {
-    expect(primaryAction({ ...base, status: 'expiring', quickWins: [] })).toEqual({
-      kind: 'restart-by',
-      byMs: base.soonestExpiryMs,
-      keepsPerDay: 500_000,
-    });
-  });
-
-  it('hauls when storage is the fault', () => {
-    expect(
-      primaryAction({
-        ...base,
-        status: 'needs-look',
-        quickWins: [win({ kind: 'storage', hoursToFull: 16, haulHours: 168 }, 120_000)],
-      })
-    ).toMatchObject({ kind: 'haul', savesPerDay: 120_000 });
-  });
-
-  it('fixes idle factories and adds spare-room extractors', () => {
-    const idle = win(
-      {
-        kind: 'idle-factories',
-        pinCount: 2,
-        freed: { cpu: 0, powergrid: 0 },
-        wouldFeed: 2,
-        headsToAdd: null,
-        resourceTypeId: null,
-      },
-      40_000
-    );
-    const room = win(
-      { kind: 'spare-room', what: 'extractors', extraEcus: 2, resourceTypeId: 1 },
-      55_000
-    );
-    expect(primaryAction({ ...base, status: 'needs-look', quickWins: [idle, room] })).toMatchObject(
-      {
-        kind: 'fix-factories',
-        count: 2,
-        gainPerDay: 40_000,
-      }
-    );
-    expect(primaryAction({ ...base, status: 'healthy', quickWins: [room] })).toMatchObject({
-      kind: 'add-extractors',
-      count: 2,
-      gainPerDay: 55_000,
-    });
-  });
-
-  it('is plain Details, with what the colony makes, for a healthy colony with nothing to do', () => {
-    expect(primaryAction({ ...base, status: 'healthy', quickWins: [] })).toEqual({
-      kind: 'details',
-      perDay: 500_000,
-    });
-  });
-
-  it('claims no figure for an unknown colony', () => {
-    expect(primaryAction({ ...base, status: 'unknown', quickWins: [] })).toEqual({
-      kind: 'details',
-      perDay: null,
-    });
-  });
-});
-
 function row(overrides: Partial<ColonyCheckRow> = {}): ColonyCheckRow {
   return {
     key: '1:1',
@@ -207,7 +104,6 @@ function row(overrides: Partial<ColonyCheckRow> = {}): ColonyCheckRow {
     radiusKm: null,
     status: 'healthy',
     extractor: { expiryMs: NOW + 50 * HOUR_MS, remainingFraction: 0.7, due: 1, total: 1 },
-    slowedToFraction: null,
     storage: {
       hoursToFull: 500,
       extractionStopped: false,
@@ -231,7 +127,6 @@ function row(overrides: Partial<ColonyCheckRow> = {}): ColonyCheckRow {
     idleFactories: 0,
     idleMark: null,
     tags: [],
-    action: { kind: 'details', perDay: null },
     quickWins: [],
     todayPerDay: null,
     dataAgeHours: null,
@@ -273,189 +168,6 @@ describe('attention sort', () => {
     const rows = [row({ planetId: 1 }), row({ planetId: 2, status: 'stopped' })];
     sortRows(rows);
     expect(rows[0].planetId).toBe(1);
-  });
-});
-
-describe('statusFilterView', () => {
-  const rows = [
-    row({ planetId: 1, status: 'stopped' }),
-    row({ planetId: 2, status: 'expiring' }),
-    row({ planetId: 3, status: 'needs-look' }),
-    row({ planetId: 4, status: 'healthy' }),
-    row({ planetId: 5, status: 'unknown' }),
-  ];
-  const ids = (statuses: CheckStatus[]) =>
-    statusFilterView(rows, [], new Set(statuses)).ownRows.map((r) => r.planetId);
-
-  it('keeps every row when no status is picked', () => {
-    expect(ids([])).toEqual([1, 2, 3, 4, 5]);
-  });
-
-  it('keeps only the rows in the one picked status', () => {
-    expect(ids(['stopped'])).toEqual([1]);
-    expect(ids(['expiring'])).toEqual([2]);
-  });
-
-  it('keeps the union of the picked statuses', () => {
-    expect(ids(['expiring', 'stopped'])).toEqual([1, 2]);
-  });
-
-  const alt = (planetId: number, status: CheckStatus, expiryHours: number | null) => ({
-    row: row({
-      key: `2:${planetId}`,
-      characterId: 2,
-      planetId,
-      status,
-      extractor: {
-        expiryMs: expiryHours === null ? null : NOW + expiryHours * HOUR_MS,
-        remainingFraction: 0.5,
-        due: 1,
-        total: 1,
-      },
-    }),
-  });
-  const group = {
-    characterId: 2,
-    colonies: [alt(11, 'stopped', -5), alt(12, 'expiring', 3), alt(13, 'healthy', 40)],
-  };
-
-  it('counts the chips across own and alt rows, keeping a picked chip at zero', () => {
-    const view = statusFilterView([row({ status: 'healthy' })], [group], new Set(['stopped']));
-    expect(view.chips).toEqual([
-      { status: 'stopped', count: 1 },
-      { status: 'expiring', count: 1 },
-    ]);
-    const none = statusFilterView([row({ status: 'healthy' })], [], new Set(['stopped']));
-    expect(none.chips).toEqual([{ status: 'stopped', count: 0 }]);
-  });
-
-  it('summarises each alt group from its shown rows only', () => {
-    const all = statusFilterView([], [group], new Set());
-    expect(all.altGroups[0].summary).toEqual({ stoppedCount: 1, nextExpiryMs: NOW + 3 * HOUR_MS });
-    const healthyOnly = statusFilterView([], [group], new Set(['healthy']));
-    expect(healthyOnly.altGroups[0].colonies.map((c) => c.row.planetId)).toEqual([13]);
-    expect(healthyOnly.altGroups[0].summary).toEqual({
-      stoppedCount: 0,
-      nextExpiryMs: NOW + 40 * HOUR_MS,
-    });
-  });
-
-  it('drops an alt group with nothing left to show', () => {
-    expect(statusFilterView([], [group], new Set(['needs-look'])).altGroups).toEqual([]);
-  });
-});
-
-describe('todayCheck', () => {
-  const expiring = (planetId: number, hours: number, characterId = 1) =>
-    row({
-      key: `${characterId}:${planetId}`,
-      characterId,
-      planetId,
-      status: hours <= 0 ? 'stopped' : 'expiring',
-      extractor: { expiryMs: NOW + hours * HOUR_MS, remainingFraction: 0.1, due: 1, total: 1 },
-    });
-
-  it('counts each status, and expiring only for programs still running', () => {
-    const check = todayCheck(
-      [
-        expiring(1, -3),
-        expiring(2, 6),
-        expiring(3, 14),
-        row({ planetId: 4, status: 'healthy' }),
-        row({ planetId: 5, status: 'needs-look' }),
-        row({ planetId: 6, status: 'unknown' }),
-      ],
-      NOW
-    );
-    expect(check.counts).toEqual({
-      stopped: 1,
-      expiringToday: 2,
-      fullBeforeHaul: 0,
-      needsLook: 1,
-      healthy: 1,
-      unknown: 1,
-    });
-  });
-
-  it('counts colonies whose storage fills before the haul', () => {
-    const full = row({
-      planetId: 1,
-      status: 'needs-look',
-      storage: {
-        hoursToFull: 16,
-        extractionStopped: false,
-        haulHours: 168,
-        fillsBeforeHaul: true,
-        stallHours: 152,
-        forecast: null,
-        capacityM3: 10_000,
-        usedM3: 9_000,
-      },
-    });
-    expect(todayCheck([full], NOW).counts.fullBeforeHaul).toBe(1);
-  });
-
-  it('makes the soonest deadline the next thing, and the log-in time', () => {
-    const check = todayCheck([expiring(2, 14), expiring(1, 6)], NOW);
-    expect(check.next).toMatchObject({ planetId: 1, kind: 'restart', stopped: false });
-    expect(check.loginAtMs).toBe(NOW + 6 * HOUR_MS);
-  });
-
-  it('is "now" for a stopped colony', () => {
-    const check = todayCheck([expiring(1, -3), expiring(2, 6)], NOW);
-    expect(check.next).toMatchObject({ planetId: 1, stopped: true });
-    expect(check.loginAtMs! <= NOW).toBe(true);
-  });
-
-  it('plans a haul at the time storage fills', () => {
-    const full = row({
-      planetId: 3,
-      status: 'needs-look',
-      extractor: { expiryMs: null, remainingFraction: null, due: 0, total: 0 },
-      storage: {
-        hoursToFull: 16,
-        extractionStopped: false,
-        haulHours: 168,
-        fillsBeforeHaul: true,
-        stallHours: 152,
-        forecast: null,
-        capacityM3: 10_000,
-        usedM3: 9_000,
-      },
-    });
-    const check = todayCheck([full], NOW);
-    expect(check.next).toMatchObject({ kind: 'haul', planetId: 3, atMs: NOW + 16 * HOUR_MS });
-  });
-
-  it('puts everything due within a day of the first login in one trip, and sums its minutes', () => {
-    const check = todayCheck([expiring(1, 6), expiring(2, 20), expiring(3, 60)], NOW);
-    expect(check.trip.map((item) => item.planetId)).toEqual([1, 2]);
-    expect(check.tripMinutes).toBe(check.trip.reduce((sum, item) => sum + item.minutes, 0));
-    expect(check.tripMinutes).toBeGreaterThan(0);
-  });
-
-  it('keeps colonies stopped long ago in the same trip as ones stopped just now', () => {
-    const check = todayCheck([expiring(1, -30), expiring(2, -3), expiring(3, 6)], NOW);
-    expect(check.trip.map((item) => item.planetId)).toEqual([1, 2, 3]);
-  });
-
-  it('lists each character the trip needs, in visiting order', () => {
-    const check = todayCheck([expiring(1, 6, 1), expiring(2, 7, 2), expiring(3, 8, 1)], NOW);
-    expect(check.tripCharacterIds).toEqual([1, 2]);
-  });
-
-  it('has nothing due, not a made-up login, for colonies with no deadline', () => {
-    const check = todayCheck(
-      [row({ extractor: { expiryMs: null, remainingFraction: null, due: 0, total: 0 } })],
-      NOW
-    );
-    expect(check.next).toBeNull();
-    expect(check.loginAtMs).toBeNull();
-    expect(check.trip).toEqual([]);
-  });
-
-  it('leaves an unknown colony out of the deadlines', () => {
-    expect(todayCheck([row({ status: 'unknown' })], NOW).due).toEqual([]);
   });
 });
 
@@ -582,20 +294,14 @@ describe('colonyCheckRow against the shared advice model', () => {
     expect(result.todayPerDay).toBe(planAdvice.colonies[0].todayPerDay);
   });
 
-  it("reads a stopped colony as stopped, with Plan's restart gain as the primary action", () => {
+  it("reads a stopped colony as stopped, with Plan's own restart win", () => {
     const d = detail(-5);
     const planAdvice = advice(d);
     const result = colonyCheckRow(input(d, planAdvice));
     expect(result.status).toBe('stopped');
     const restartWin = planAdvice.colonies[0].quickWins.find((w) => w.detail.kind === 'restart');
     expect(restartWin).toBeDefined();
-    expect(result.action).toMatchObject({
-      kind: 'restart',
-      stopped: true,
-      gainPerDay: planAdvice.colonies[0].quickWins
-        .filter((w) => w.detail.kind === 'restart')
-        .reduce((sum, w) => sum + (w.gainPerDay ?? 0), 0),
-    });
+    expect(result.quickWins).toContain(restartWin);
   });
 
   it('reads an expiring colony from its soonest extractor, with the share of the program left', () => {
@@ -700,18 +406,6 @@ describe('colonyCheckRow against the shared advice model', () => {
   });
 });
 
-describe('faultTagKey', () => {
-  it('keys two room-factories tags (the Hek VIII shape) apart, so React sees no duplicate', () => {
-    const tags = [
-      { kind: 'room-factories', productTypeId: 1, count: 1, gainPerDay: 5 },
-      { kind: 'room-factories', productTypeId: 2, count: 1, gainPerDay: 4 },
-      { kind: 'idle-factories', count: 2, expected: false },
-    ] as const;
-    const keys = tags.map(faultTagKey);
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-});
-
 describe('idleMark', () => {
   const idleTag = { kind: 'idle-factories' as const, count: 3, expected: false };
   function markFacts(overrides: Partial<IdleMarkFacts> = {}): IdleMarkFacts {
@@ -776,62 +470,5 @@ describe('idleMark', () => {
   ])('is neither offered nor applied alongside %s', (_label, overrides) => {
     expect(idleMark(markFacts(overrides))).toBeNull();
     expect(idleMark(markFacts({ ...overrides, expectedIdle: 3 }))).toBeNull();
-  });
-});
-
-describe('coloniesTabCount', () => {
-  const expiring = (planetId: number, hours: number) =>
-    row({
-      key: `1:${planetId}`,
-      planetId,
-      status: hours <= 0 ? 'stopped' : 'expiring',
-      extractor: { expiryMs: NOW + hours * HOUR_MS, remainingFraction: 0.1, due: 1, total: 1 },
-    });
-  const filling = (planetId: number) =>
-    row({
-      key: `1:${planetId}`,
-      planetId,
-      status: 'needs-look',
-      storage: {
-        hoursToFull: 16,
-        extractionStopped: false,
-        haulHours: 168,
-        fillsBeforeHaul: true,
-        stallHours: 152,
-        forecast: null,
-        capacityM3: 10_000,
-        usedM3: 9_000,
-      },
-    });
-  const tab = (rows: ColonyCheckRow[]) => coloniesTabCount(todayCheck(rows, NOW));
-
-  it('shows nothing when no colony needs attention', () => {
-    expect(tab([row({ planetId: 1, status: 'healthy' })])).toBeNull();
-    expect(tab([])).toBeNull();
-  });
-
-  it('is the stopped count in danger tone, ahead of warnings', () => {
-    expect(tab([expiring(1, -3), expiring(2, -9), expiring(3, 6), filling(4)])).toEqual({
-      count: 2,
-      tone: 'danger',
-    });
-  });
-
-  it('counts expiring and filling colonies in warning tone', () => {
-    expect(tab([expiring(1, 6), filling(2), row({ planetId: 3, status: 'healthy' })])).toEqual({
-      count: 2,
-      tone: 'warning',
-    });
-  });
-
-  it('counts a colony that is both expiring and filling once', () => {
-    const both = { ...filling(1), extractor: expiring(1, 6).extractor };
-    expect(tab([both])).toEqual({ count: 1, tone: 'warning' });
-  });
-
-  it('agrees with the Today chips it is derived from', () => {
-    const check = todayCheck([expiring(1, 6), expiring(2, 7), filling(3)], NOW);
-    expect(check.counts.expiringToday + check.counts.fullBeforeHaul).toBe(3);
-    expect(coloniesTabCount(check)?.count).toBe(3);
   });
 });

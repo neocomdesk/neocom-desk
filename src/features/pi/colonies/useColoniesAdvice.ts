@@ -9,6 +9,7 @@ export interface ColoniesAdviceState {
   advice: PlanAdvice | null;
   input: PlanAdviceInput | null;
   failed: boolean;
+  adviceFailed: boolean;
   pricesFailed: boolean;
 }
 
@@ -19,13 +20,15 @@ export function useColoniesAdvice(
   const { snapshot, failed } = usePiSnapshot(characterId, reloadKey);
 
   const inputs = usePiAdviceInputs(snapshot, characterId, 'isk', reloadKey);
-  const built = useAdviceOf(inputs.status === 'ready' ? inputs.input : null);
+  const input = inputs.status === 'loading' ? null : inputs.input;
+  const built = useAdviceOf(input);
   const advice = built.status === 'ready' ? built.advice : null;
 
   return {
     snapshot,
     advice,
-    input: inputs.status === 'ready' ? inputs.input : null,
+    input,
+    adviceFailed: built.status === 'error',
     failed,
     pricesFailed: inputs.status === 'prices-failed',
   };

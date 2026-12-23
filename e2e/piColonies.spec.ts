@@ -1,268 +1,124 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './support/testBase';
-import { signInAndGoto } from './support/authSeed';
-import { SCOPES } from './support/fixtureData';
-import { mockPlannerColonies, withVariants, type Colony } from './support/piColonies';
+import { openTanoo } from './support/piTanoo';
 import { expectNoPageOverflow } from './support/overflow';
-import { mockHubPrices } from './support/piPrices';
 
-type ColonyVariants = Record<number, Partial<Colony>>;
+const VIEWPORTS = [
+  ['phone', { width: 390, height: 844 }],
+  ['desktop', { width: 1440, height: 900 }],
+] as const;
+const COLONIES = './planetary-industry/colonies';
 
-const PHONE = { width: 390, height: 844 };
-const DESKTOP = { width: 1440, height: 900 };
+const row = (page: Page, planet: string) =>
+  page.getByRole('button', { name: new RegExp(`^${planet}\\b`) }).first();
 
-const JITA_I = 40009077;
-const JITA_III = 40009080;
-const JITA_IV = 40009082;
+function savedRichness(page: Page): Promise<number> {
+  return page.evaluate(
+    () =>
+      new Promise<number>((resolve, reject) => {
+        const open = indexedDB.open('neocom');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const count = open.result
+            .transaction('planetRichness')
+            .objectStore('planetRichness')
+            .count();
+          count.onsuccess = () => {
+            open.result.close();
+            resolve(count.result);
+          };
+        };
+      })
+  );
+}
 
-const DAILY: ColonyVariants = {
-  [JITA_I]: { expiresInHours: 6, installedHoursAgo: 66 },
-  [JITA_III]: { expiresInHours: -3, installedHoursAgo: 75 },
-  [JITA_IV]: { idleBasics: 2 },
-};
-
-async function openColonies(page: Page, variants: ColonyVariants = DAILY): Promise<void> {
-  await signInAndGoto(page, './planetary-industry/colonies');
-  await mockPlannerColonies(page, withVariants(variants));
-  await mockHubPrices(page);
-  await page.goto('./planetary-industry/colonies');
-  await expect(page.getByRole('heading', { name: "Today's check" })).toBeVisible({
+async function openColonies(page: Page, alts = false): Promise<void> {
+  await openTanoo(page, COLONIES, { alts });
+  await expect(page.getByRole('heading', { name: '2 colonies need you now' })).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.locator('[data-colony-status]')).toHaveCount(4);
 }
 
-async function shot(page: Page, name: string): Promise<void> {
-  const dir = process.env.PI_SHOTS;
-  if (dir) await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
-}
+for (const [label, viewport] of VIEWPORTS) {
+  test.describe(`PI Colonies (${label})`, () => {
+    test.use({ viewport });
 
-test.describe('PI Colonies, the daily check', () => {
-  test('leads with the next thing to do, and ranks colonies worst first', async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await openColonies(page);
-
-    await expect(page.getByText(/^Restart Jita III/)).toBeVisible();
-    await expect(page.getByText('Log in next')).toBeVisible();
-
-    const statuses = await page
-      .locator('[data-colony-status]')
-      .evaluateAll((rows) => rows.map((row) => row.getAttribute('data-colony-status')));
-    expect(statuses[0]).toBe('stopped');
-    expect(statuses[1]).toBe('expiring');
-    expect(statuses.at(-1)).toBe('healthy');
-
-    await shot(page, 'colonies-desk');
-  });
-
-  test('has no Advisor left: no panel, no Advisor links, the old URL lands here', async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
-    });
-    await page.setViewportSize(DESKTOP);
-    await openColonies(page);
-    await expect(page.getByRole('heading', { name: 'Advisor' })).toHaveCount(0);
-    await expect(page.locator('a[href*="advisor"]')).toHaveCount(0);
-
-    await page.goto('./planetary-industry/advisor');
-    await expect(page).toHaveURL(/\/planetary-industry\/colonies/);
-    await expect(page.getByRole('heading', { name: "Today's check" })).toBeVisible();
-    expect(errors).toEqual([]);
-  });
-
-  test('expands a row in place to its extractors, production and launchpad', async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await openColonies(page);
-
-    const row = page.locator('[data-colony-status]').first();
-    await row.getByRole('button', { name: /^Show details for / }).click();
-    const region = row.getByRole('region');
-    await expect(region.getByRole('heading', { name: 'Extractors' })).toBeVisible();
-    await expect(region.getByRole('heading', { name: 'Production' })).toBeVisible();
-    await expect(region.getByRole('heading', { name: 'Launchpad' })).toBeVisible();
-    await expect(region.getByRole('link', { name: /Plan this colony/ })).toHaveAttribute(
-      'href',
-      /\/planetary-industry\/plan#plan-/
-    );
-    await shot(page, 'colonies-expanded-desk');
-  });
-
-  test('lays out at 390px without a sideways scroll, with 36px controls', async ({ page }) => {
-    await page.setViewportSize(PHONE);
-    await openColonies(page);
-    await expectNoPageOverflow(page);
-
-    const row = page.locator('[data-colony-status]').first();
-    for (const control of [
-      row.getByRole('button', { name: /^Show details for / }),
-      row.getByRole('button', { name: /^More actions for / }),
-      row.locator('button', { hasText: /Restart|Haul|Fix|Add|Details/ }).first(),
-    ]) {
-      await expect(control).toBeVisible();
+    test('groups colonies by urgency and opens one in place', async ({ page }) => {
+      await openColonies(page);
       await expect
-        .poll(async () => (await control.boundingBox())?.height ?? 0)
-        .toBeGreaterThanOrEqual(36);
-    }
-    await shot(page, 'colonies-phone');
-    await row.getByRole('button', { name: /^Show details for / }).click();
-    await expectNoPageOverflow(page);
-    await shot(page, 'colonies-expanded-phone');
-  });
+        .poll(async () => {
+          const names = await page
+            .getByRole('tabpanel')
+            .getByRole('heading', { level: 2 })
+            .allInnerTexts();
+          return names.map((name) => name.replace(/\s*\d+$/, '').toLowerCase()).slice(1, 5);
+        })
+        .toEqual(['do now', 'quick wins', 'factory supply run', 'running']);
+      await expectNoPageOverflow(page);
 
-  test('marks deliberately idle factories as expected until the pilot unmarks them', async ({
-    page,
-  }) => {
-    await page.setViewportSize(PHONE);
-    await openColonies(page, { [JITA_IV]: { idleBasics: 2 } });
-
-    const row = page.locator('[data-colony-status="needs-look"]');
-    await expect(row).toHaveCount(1);
-    await row.getByRole('button', { name: /^Show details for / }).click();
-    await row.getByRole('button', { name: 'Mark as expected' }).click();
-
-    const marked = page.locator('[data-colony-status]', { hasText: /Idle factories expected/ });
-    await expect(marked).toHaveAttribute('data-colony-status', 'healthy');
-    await expect(marked.getByText(/idle factories: no input/)).toBeVisible();
-    await expectNoPageOverflow(page);
-    await shot(page, 'colonies-idle-expected-phone');
-
-    await page.reload();
-    await expect(page.locator('[data-colony-status="needs-look"]')).toHaveCount(0, {
-      timeout: 20_000,
+      const stopped = row(page, 'Tanoo I');
+      await expect(stopped).toContainText('Stopped 3 h ago');
+      await stopped.click();
+      await expect(stopped).toHaveAttribute('aria-expanded', 'true');
+      await expect(page.getByText('What happens next')).toBeVisible();
+      await expect(
+        page.getByRole('checkbox', { name: /Restart the Aqueous Liquids extractor/ })
+      ).toBeVisible();
+      if (label === 'phone') {
+        for (const control of [
+          stopped,
+          page.getByRole('link', { name: 'How is it made?' }),
+          page.getByRole('button', { name: /^More actions for Tanoo I/ }),
+        ]) {
+          expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+        }
+      }
+      await expectNoPageOverflow(page);
     });
-    const reloaded = page.locator('[data-colony-status]', { hasText: /Idle factories expected/ });
-    await reloaded.getByRole('button', { name: /^Show details for / }).click();
-    await reloaded.getByRole('button', { name: 'Unmark' }).click();
-    await expect(page.locator('[data-colony-status="needs-look"]')).toHaveCount(1);
-  });
 
-  test('groups the other characters colonies with their data age and a Switch to action', async ({
-    page,
-  }) => {
-    const ALT_ID = 90000004;
-    const ALT_PLANET_ID = 40009998;
-    await page.setViewportSize(DESKTOP);
-    await signInAndGoto(page, './planetary-industry/colonies');
-    await page.evaluate(
-      async ({ id, planetId, scopes }) => {
-        const database = await new Promise<IDBDatabase>((resolve, reject) => {
-          const request = indexedDB.open('neocom');
-          request.onsuccess = () => resolve(request.result);
-          request.onerror = () => reject(request.error);
-        });
-        const fetchedAt = Date.now() - 26 * 3_600_000;
-        await new Promise<void>((resolve, reject) => {
-          const tx = database.transaction(['characters', 'tokens', 'esiCache'], 'readwrite');
-          tx.objectStore('characters').put({
-            characterId: id,
-            name: 'Vela Arrano',
-            ownerHash: 'OWNERHASH4',
-            addedAt: Date.now(),
-          });
-          tx.objectStore('tokens').put({
-            characterId: id,
-            accessToken: 'alt-access',
-            refreshToken: 'fake-refresh',
-            expiresAt: Date.now() + 3_600_000,
-            scopes,
-          });
-          tx.objectStore('esiCache').put({
-            characterId: id,
-            key: 'planets',
-            value: [
-              {
-                solar_system_id: 30000142,
-                planet_id: planetId,
-                planet_type: 'barren',
-                owner_id: id,
-                last_update: new Date(fetchedAt).toISOString(),
-                upgrade_level: 4,
-                num_pins: 1,
-              },
-            ],
-            fetchedAt,
-          });
-          tx.objectStore('esiCache').put({
-            characterId: id,
-            key: `planet:${planetId}`,
-            value: {
-              links: [
-                { source_pin_id: 3, destination_pin_id: 1, link_level: 0 },
-                { source_pin_id: 3, destination_pin_id: 4, link_level: 0 },
-              ],
-              routes: [],
-              pins: [
-                {
-                  pin_id: 1,
-                  type_id: 2848,
-                  latitude: 0,
-                  longitude: 0,
-                  install_time: new Date(fetchedAt - 30 * 3_600_000).toISOString(),
-                  expiry_time: new Date(fetchedAt + 42 * 3_600_000).toISOString(),
-                  extractor_details: {
-                    heads: Array.from({ length: 6 }, (_, i) => ({
-                      head_id: i,
-                      latitude: 0,
-                      longitude: 0,
-                    })),
-                    product_type_id: 2267,
-                    qty_per_cycle: 6000,
-                    cycle_time: 1800,
-                  },
-                },
-                { pin_id: 3, type_id: 2256, latitude: 0.9, longitude: 0.5 },
-                { pin_id: 4, type_id: 2469, latitude: 1.2, longitude: 0.5 },
-              ],
-            },
-            fetchedAt,
-          });
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-        database.close();
-      },
-      { id: ALT_ID, planetId: ALT_PLANET_ID, scopes: [...SCOPES] }
-    );
-    await page.route(`https://esi.evetech.net/characters/${ALT_ID}/**`, (route) =>
-      route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
-    );
-    await mockPlannerColonies(page, withVariants(DAILY));
-    await mockHubPrices(page);
-    await page.goto('./planetary-industry/colonies');
-    await expect(page.locator('[data-colony-status]')).toHaveCount(4, { timeout: 20_000 });
-
-    await page.getByRole('button', { name: /show \d+ alt/i }).click();
-    await expect(page.locator('[data-colony-status]')).toHaveCount(5);
-    await expect(page.getByText('Includes your other characters')).toBeVisible();
-    const group = page.locator('[data-character-group-header]', {
-      has: page.getByRole('button', { name: 'Switch to Vela Arrano' }),
+    test('shows the alts by pilot, on the page', async ({ page }) => {
+      await openColonies(page, true);
+      await page.getByRole('button', { name: /^Show alts' colonies/ }).click();
+      await expect(
+        page.getByRole('heading', { name: '2 colonies need you now, and 2 on 2 alts' })
+      ).toBeVisible();
+      await expect(row(page, 'Sasta II')).toContainText('Orsa Tellemar');
+      await expectNoPageOverflow(page);
     });
-    await expect(group.locator('time')).toBeVisible();
-    await expect(page.getByText(/Updated 1d ago/)).toBeVisible();
-    await expect(group.getByText(/Makes ~/)).toBeVisible();
-    await expect(group.getByText('not in your plan')).toBeVisible();
-    await shot(page, 'colonies-alts-desk');
-    await page.setViewportSize(PHONE);
-    await expectNoPageOverflow(page);
-    await shot(page, 'colonies-alts-phone');
-  });
 
-  test('says what the tab is for when there are no colonies, and points at Plan', async ({
-    page,
-  }) => {
-    await page.setViewportSize(DESKTOP);
-    await signInAndGoto(page, './planetary-industry/colonies');
-    await page.route('https://esi.evetech.net/characters/*/planets**', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' })
-    );
-    await page.goto('./planetary-industry/colonies');
-    await expect(page.getByText('No colonies yet').first()).toBeVisible({ timeout: 20_000 });
-    await shot(page, 'colonies-none-desk');
-    await page.getByRole('link', { name: /Find the best thing to build/ }).click();
-    await expect(page).toHaveURL(/\/planetary-industry\/plan/);
+    test('keeps what is rich on a planet, set from the colony menu', async ({ page }) => {
+      await openColonies(page);
+      const openPanel = async () => {
+        await row(page, 'Tanoo I').click();
+        await page.getByRole('button', { name: /^More actions for Tanoo I/ }).click();
+        await page.getByRole('menuitem', { name: 'Set what is rich here' }).click();
+        return page.getByRole('dialog', { name: 'What is rich on Tanoo I?' });
+      };
+      const panel = await openPanel();
+      const pick = panel.locator('button[aria-pressed]').first();
+      await pick.click();
+      await expect(pick).toHaveAttribute('aria-pressed', 'true');
+      await expectNoPageOverflow(page);
+      await expect.poll(() => savedRichness(page)).toBe(1);
+      await page.reload();
+      await expect(row(page, 'Tanoo I')).toBeVisible({ timeout: 20_000 });
+      await expect((await openPanel()).locator('button[aria-pressed="true"]')).toHaveCount(1);
+    });
   });
+}
+
+test('PI Colonies: old Advisor and Map planet links land here', async ({ page }) => {
+  await openColonies(page);
+  for (const old of ['advisor', 'map?planet=40000002']) {
+    await page.goto(`./planetary-industry/${old}`);
+    await expect(page).toHaveURL(/\/planetary-industry\/colonies/, { timeout: 20_000 });
+    await expect(row(page, 'Tanoo I')).toBeVisible({ timeout: 20_000 });
+  }
+});
+
+test('PI Colonies: no colonies points at Plan', async ({ page }) => {
+  await openTanoo(page, COLONIES, { colonies: [] });
+  await expect(page.getByText('No colonies yet').first()).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('main').getByRole('link', { name: /build/i }).first().click();
+  await expect(page).toHaveURL(/\/planetary-industry\/plan/);
 });

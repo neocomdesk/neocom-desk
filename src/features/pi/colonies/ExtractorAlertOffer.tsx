@@ -79,7 +79,7 @@ export function ExtractorAlertOffer({
             {t('notifications.extractorOffer.settingsLink')}
           </Link>
         ) : (
-          <div className="ml-auto flex items-center gap-2">
+          <div className="flex items-center gap-2">
             {!installRequired && (
               <Button size="sm" onClick={accept}>
                 {t('notifications.extractorOffer.enable')}

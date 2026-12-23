@@ -20,10 +20,14 @@ import {
   withHaulBetweenPlanets,
   type PiBuyTier,
 } from '@/features/pi/piSettings';
+import { useGoalPlannerPrefs } from '@/features/pi/goalPlannerPrefs';
+import { UnitsInput } from '@/features/pi/plan/UnitsInput';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import { SegmentedRow, SettingsFormLoading } from './settingsFields';
 import { useHydratedStore } from '@/lib/useHydratedStore';
+
+const RAW_TYPE_LIMITS = [1, 2] as const;
 
 export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean }) {
   const { t } = useTranslation();
@@ -38,7 +42,12 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
   const sellHub = useSellHub();
   const cadenceHydrated = useHydratedStore(useCadence);
 
-  if (!expiringHydrated || !settingsHydrated || !cadenceHydrated) return <SettingsFormLoading />;
+  const planner = useGoalPlannerPrefs((state) => state.value);
+  const setPlanner = useGoalPlannerPrefs((state) => state.setValue);
+  const plannerHydrated = useHydratedStore(useGoalPlannerPrefs);
+
+  if (!expiringHydrated || !settingsHydrated || !cadenceHydrated || !plannerHydrated)
+    return <SettingsFormLoading />;
 
   const toggleTier = (tier: PiBuyTier) =>
     void setSettings({
@@ -131,6 +140,24 @@ export function PiSettingsForm({ showSellAt = false }: { showSellAt?: boolean })
         onSelect={(hours) => void setExpiringHours(hours)}
         labelFor={(hours) => t('settings.hours', { count: hours })}
       />
+
+      <SegmentedRow
+        label={t('piPlan.maxP0Types')}
+        hint={t('piPlan.maxP0TypesHint')}
+        options={RAW_TYPE_LIMITS}
+        selected={planner.maxP0Types}
+        onSelect={(maxP0Types) => void setPlanner({ ...planner, maxP0Types })}
+        labelFor={(limit) => t(limit === 1 ? 'piPlan.maxP0TypesOne' : 'piPlan.maxP0TypesTwo')}
+      />
+      <Field label={t('settings.piAssumedRateLabel')} note={t('piPlan.fallbackRate')}>
+        <UnitsInput
+          label={t('settings.piAssumedRateLabel')}
+          value={planner.fallbackRatePerHour}
+          onCommit={(rate) => {
+            if (rate > 0) void setPlanner({ ...planner, fallbackRatePerHour: rate });
+          }}
+        />
+      </Field>
     </Fields>
   );
 }

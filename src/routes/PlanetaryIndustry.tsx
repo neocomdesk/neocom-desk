@@ -32,10 +32,9 @@ import { goalsParam, idListParam, seedGoal } from '@/features/pi/goalsParam';
 import { loadPlannableTypeIds } from '@/features/pi/products';
 import type { Goal } from '@/engine/pi/goalTypes';
 import { GrantBanner } from '@/app/GrantNote';
-import { colonyCountUnknown } from '@/features/pi/colonyFillModel';
-import { PiHeaderStrip } from '@/features/pi/PiHeaderStrip';
+import { PriceLine } from '@/features/pi/page/PriceLine';
+import { customsSummary } from '@/features/pi/page/customsSummary';
 import { ColoniesTab } from '@/features/pi/colonies/ColoniesTab';
-import { coloniesTabCount } from '@/features/pi/colonies/coloniesModel';
 import { useShowAltColonies } from '@/features/pi/showAltColoniesPref';
 import { useColoniesModel, type ColoniesModel } from '@/features/pi/colonies/useColoniesModel';
 import type { Snapshot } from '@/features/pi/colonies/coloniesSnapshot';
@@ -151,10 +150,6 @@ export function PlanetaryIndustry() {
   const clearLinkedColony = useCallback(() => setPiParams({ colony: null }), [setPiParams]);
 
   const planetsResult = data?.planetsResult ?? null;
-  const countUnknown = colonyCountUnknown({
-    needsReauth: data?.planetsNeedsReauth,
-    fetchFailed: data?.planetsFetchFailed,
-  });
   const failure = useAuthFailure((state) => state.failure);
   const planetsRefused =
     failure?.kind === 'request' &&
@@ -190,7 +185,7 @@ export function PlanetaryIndustry() {
       <PiSnapshotProvider characterId={activeCharacterId} reloadKey={data?.loadedAt ?? 0}>
         <PiAdviceInputsProvider characterId={activeCharacterId} reloadKey={data?.loadedAt ?? 0}>
           <ItemActionsProvider page={itemActions}>
-            <div className="mx-auto max-w-page space-y-4">
+            <div className="mx-auto max-w-page space-y-3">
               <PageHeader
                 title={t('pi.title')}
                 meta={
@@ -206,8 +201,6 @@ export function PlanetaryIndustry() {
                     <IconButton
                       icon={<Icon.Tip />}
                       label={t('piPlan.newToPi')}
-                      visibleLabel={t('piPlan.newToPi')}
-                      labelAtEveryWidth
                       onClick={() => setExplainerOpen(true)}
                     />
                     <PageSettingsButton pageName={t('pi.title')} section="industry">
@@ -241,7 +234,13 @@ export function PlanetaryIndustry() {
 
               <ColoniesModelHost characterId={activeCharacterId} data={data}>
                 {(model) => {
-                  const badge = data ? coloniesTabCount(model.check) : null;
+                  const due = model.view.badgeCount;
+                  const priceLine = model.advice && (
+                    <PriceLine
+                      customs={customsSummary(model.advice.colonies)}
+                      colonySystemIds={model.planets.map((planet) => planet.solar_system_id)}
+                    />
+                  );
                   return (
                     <>
                       <Tabs
@@ -250,31 +249,17 @@ export function PlanetaryIndustry() {
                         value={tab}
                         onChange={(id) => setTab(id as typeof tab)}
                         tabs={[
-                          { id: 'plan', label: t('piPlan.planTab') },
-                          { id: 'map', label: t('piPlan.mapTab') },
                           {
                             id: 'colonies',
                             label: t('piPlan.coloniesTab'),
-                            ...(data ? { count: badge?.count, countTone: badge?.tone } : {}),
+                            ...(due > 0 ? { count: due, countTone: 'danger' as const } : {}),
                           },
+                          { id: 'plan', label: t('piPlan.planTab') },
+                          { id: 'map', label: t('piPlan.mapTab') },
                         ]}
                       />
 
-                      <PiHeaderStrip
-                        colonySystemIds={(planetsResult?.data ?? []).map(
-                          (planet) => planet.solar_system_id
-                        )}
-                        colonyCountUnknown={countUnknown}
-                        locationCharacterId={
-                          planetsResult !== null && !countUnknown && planetsResult.data.length === 0
-                            ? activeCharacterId
-                            : null
-                        }
-                        estimate={tab === 'plan' || tab === 'map'}
-                        eveTime={tab === 'colonies'}
-                      />
-
-                      <TabPanel tabsId={tabsId} tabId={tab} className="space-y-4">
+                      <TabPanel tabsId={tabsId} tabId={tab} className="space-y-3">
                         {tab === 'map' ? (
                           <PiMapTab characterId={activeCharacterId} />
                         ) : tab === 'plan' ? (
@@ -285,6 +270,7 @@ export function PlanetaryIndustry() {
                             onGoalsChange={setGoals}
                             disabled={disabledColonies}
                             onDisabledChange={setDisabledColonies}
+                            priceLine={priceLine}
                           />
                         ) : visitor ? (
                           <VisitorSignInCard>{t('pi.visitorColonies')}</VisitorSignInCard>
@@ -304,6 +290,8 @@ export function PlanetaryIndustry() {
                             onRetry={refresh}
                           />
                         )}
+                        {(tab === 'map' || (tab === 'colonies' && model.planets.length > 0)) &&
+                          priceLine}
                       </TabPanel>
                     </>
                   );

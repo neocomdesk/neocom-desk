@@ -1,27 +1,14 @@
 import type { PiData } from '@/sde/types';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
-import type {
-  EcuRate,
-  HaulEffort,
-  GoalPlan,
-  PlannerColony,
-  PlannerPolicy,
-  PriceBooks,
-} from '@/engine/pi/goalTypes';
-import type { BaselineTotal } from '@/engine/pi/baseline';
+import type { EcuRate, PlannerColony, PlannerPolicy } from '@/engine/pi/goalTypes';
 import type { PinLoad, PiTier } from '@/engine/pi/types';
 import { restartCadenceYield } from '@/engine/pi/restartCadence';
 import { DEFAULT_EXTRA_EXTRACTOR_YIELD_FACTOR } from '@/engine/pi/stopTier';
-import { salesTaxPct } from '@/engine/industry/fees';
 import { builtAdvice, localResourcesFor, type BuiltColonyAdvice } from './systemPlanetModel';
 import { extractorProgramsFromPins } from '@/engine/pi/colonyPins';
+import { withWorkingFactories } from './feedableColony';
 import { currentProductTypeIds, meanHeadsPerExtractor } from './stopTierModel';
 import { medianNewLinkLoad } from './unbuiltPlanModel';
-import {
-  builtColonyEarnings,
-  totalColonyEarnings,
-  type TotalColonyEarnings,
-} from './colonyEarningsModel';
 import type { CustomsRateSource } from './customsRate';
 import { type ColonyCustoms, type CustomsOverrides } from './customsOverride';
 import { resolveColonyCustoms } from './colonyCustoms';
@@ -180,6 +167,7 @@ export function plannerColonies(
       );
     }
 
+    const working = withWorkingFactories(own, snapshot.details.get(planetId)?.pins ?? [], pi);
     const hasEcus = (own.pinLoad.counts.extractorControlUnit ?? 0) > 0;
     const headsPerExtractor = hasEcus
       ? meanHeadsPerExtractor(own)
@@ -206,7 +194,7 @@ export function plannerColonies(
         headsPerExtractor,
         taxRate,
         ratePerEcu,
-        current: { p0TypeIds, productTypeIds: currentProductTypeIds(own, pi), ecusByP0 },
+        current: { p0TypeIds, productTypeIds: currentProductTypeIds(working, pi), ecusByP0 },
       },
     };
   });
@@ -225,137 +213,5 @@ export function plannerPolicy(options: {
     maxP0TypesPerColony: options.maxP0Types,
     extraEcuFactor: DEFAULT_EXTRA_EXTRACTOR_YIELD_FACTOR,
     buyTiers: options.buyTiers,
-  };
-}
-
-export function sellPrices(
-  prices: { prices: Readonly<Record<number, number>>; buyPrices: Readonly<Record<number, number>> },
-  buybackPct: number | null
-): Record<number, number> {
-  const bid = { ...prices.prices, ...prices.buyPrices };
-  if (buybackPct === null) return bid;
-  return Object.fromEntries(
-    Object.entries(bid).map(([id, price]) => [id, (price * buybackPct) / 100])
-  );
-}
-
-export interface HubBooks extends PriceBooks {
-  valuedAtAsk: ReadonlySet<number>;
-}
-
-export function priceBooks(
-  prices: { prices: Readonly<Record<number, number>>; buyPrices: Readonly<Record<number, number>> },
-  accountingLevel: number | null,
-  buybackPct: number | null = null,
-  feeDiscountFactor = 1
-): HubBooks {
-  return {
-    ask: prices.prices,
-    bid: sellPrices(prices, buybackPct),
-    salesTaxPct: buybackPct === null ? salesTaxPct(accountingLevel ?? 0, feeDiscountFactor) : 0,
-    valuedAtAsk: new Set(
-      Object.keys(prices.prices)
-        .filter((id) => !Object.hasOwn(prices.buyPrices, id))
-        .map(Number)
-    ),
-  };
-}
-
-function volumeOf(typeId: number, pi: PiData): number {
-  return (
-    pi.schematics[String(typeId)]?.volume ?? pi.raw.find((r) => r.typeID === typeId)?.volume ?? 0
-  );
-}
-
-export interface PlanHauling {
-  perColony: Map<number, { outM3: number; inM3: number }>;
-  planM3PerTrip: number;
-  baselineM3PerTrip: number;
-}
-
-export function planHauling(
-  plan: Pick<GoalPlan, 'flows'>,
-  baseline: BaselineTotal,
-  pi: PiData,
-  haulHours: number
-): PlanHauling {
-  const perColony = new Map<number, { outM3: number; inM3: number }>();
-  const at = (id: number) => {
-    let entry = perColony.get(id);
-    if (!entry) {
-      entry = { outM3: 0, inM3: 0 };
-      perColony.set(id, entry);
-    }
-    return entry;
-  };
-  let planM3PerTrip = 0;
-  for (const flow of plan.flows) {
-    if (flow.from === flow.to) continue;
-    const m3 = flow.unitsPerHour * volumeOf(flow.typeId, pi) * haulHours;
-    if (m3 <= 0) continue;
-    planM3PerTrip += m3;
-    if (flow.from !== 'hub') at(flow.from).outM3 += m3;
-    if (flow.to !== 'hub') at(flow.to).inM3 += m3;
-  }
-  let baselineM3PerTrip = 0;
-  for (const result of baseline.perColony.values()) {
-    if (result.status !== 'ok') continue;
-    for (const slot of result.slots) {
-      baselineM3PerTrip += slot.p1PerHour * volumeOf(slot.p1TypeId, pi) * haulHours;
-    }
-  }
-  return { perColony, planM3PerTrip, baselineM3PerTrip };
-}
-
-export interface PlanVerdict {
-  lift: 'more' | 'less' | 'same';
-  haulChange: number | null;
-  distances: 'known' | 'unknown';
-}
-
-const SAME_LIFT_ISK_PER_DAY = 1;
-
-export function planVerdict(
-  liftPerDay: number,
-  planEffort: HaulEffort,
-  baselineEffort: HaulEffort
-): PlanVerdict {
-  const lift =
-    Math.abs(liftPerDay) < SAME_LIFT_ISK_PER_DAY ? 'same' : liftPerDay > 0 ? 'more' : 'less';
-  const distances =
-    planEffort.unknownLegs > 0 || baselineEffort.unknownLegs > 0 ? 'unknown' : 'known';
-  const haulChange =
-    distances === 'known' && baselineEffort.m3JumpsPerHour > 0
-      ? planEffort.m3JumpsPerHour / baselineEffort.m3JumpsPerHour - 1
-      : null;
-  return { lift, haulChange, distances };
-}
-
-export function earningsNow(
-  rows: readonly PlannerColonyRow[],
-  pi: PiData,
-  prices: { prices: Readonly<Record<number, number>>; buyPrices: Readonly<Record<number, number>> },
-  salesTaxPercent: number,
-  buybackPct: number | null = null
-): TotalColonyEarnings & { leftOut: number[]; byPlanet: Map<number, number | null> } {
-  const revenuePrices = sellPrices(prices, buybackPct);
-  const leftOut: number[] = [];
-  const byPlanet = new Map<number, number | null>();
-  const perColony = rows.flatMap((row) => {
-    if (!row.enabled || !row.advice || !row.colony) return [];
-    const earned = builtColonyEarnings(row.advice, pi, {
-      prices: prices.prices,
-      revenuePrices,
-      taxRate: row.taxRate,
-      salesTaxPct: salesTaxPercent,
-    });
-    if (earned.iskPerHour === null) leftOut.push(row.planetId);
-    byPlanet.set(row.planetId, earned.iskPerHour);
-    return [earned];
-  });
-  return {
-    ...totalColonyEarnings(perColony),
-    leftOut: leftOut.sort((a, b) => a - b),
-    byPlanet,
   };
 }

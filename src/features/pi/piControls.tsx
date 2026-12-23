@@ -1,76 +1,9 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  InfoTooltip,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  TextInput,
-} from '@/components/ui';
+import { TextInput } from '@/components/ui';
 import type { ControlSize } from '@/components/ui';
-import { PI_CADENCE_DAYS, type PiCadenceDays } from './cadencePref';
 import { parseDecimal } from './goalPlannerFormat';
 import { isEnterCommit } from '@/lib/isEnterCommit';
-
-export function Assume({ label, children }: { label: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-2">
-      <span className="flex items-center gap-1.5 text-xs text-text-dim">{label}</span>
-      {children}
-    </div>
-  );
-}
-
-export function CadenceRow({
-  label,
-  hint,
-  value,
-  onChange,
-  size = 'sm',
-  describedBy,
-}: {
-  label: string;
-  hint: string;
-  value: PiCadenceDays;
-  onChange: (days: PiCadenceDays) => void;
-  size?: ControlSize;
-  describedBy?: string;
-}) {
-  const { t } = useTranslation();
-  return (
-    <Assume
-      label={
-        <>
-          {label}
-          <InfoTooltip label={t('common.aboutLabel', { label })} content={hint} />
-        </>
-      }
-    >
-      <Select
-        value={String(value)}
-        onValueChange={(next) => onChange(Number(next) as PiCadenceDays)}
-      >
-        <SelectTrigger
-          size={size}
-          aria-label={label}
-          aria-describedby={describedBy}
-          className="w-24 border-accent/70 bg-accent/10"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {PI_CADENCE_DAYS.map((days) => (
-            <SelectItem key={days} value={String(days)}>
-              {t('piShared.cadenceDays', { count: days })}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Assume>
-  );
-}
 
 function parsePercent(text: string): number | null {
   const value = parseDecimal(text);
@@ -80,6 +13,7 @@ function parsePercent(text: string): number | null {
 export interface PercentInputProps {
   value: number | null;
   onCommit: (percent: number) => void;
+  onClear?: () => void;
   commitOn: 'change' | 'blur';
   'aria-label': string;
   'aria-describedby'?: string;
@@ -93,6 +27,7 @@ export interface PercentInputProps {
 export function PercentInput({
   value,
   onCommit,
+  onClear,
   commitOn,
   placeholder,
   autoFocus,
@@ -110,6 +45,7 @@ export function PercentInput({
   const settle = (raw: string, commit: boolean) => {
     if (raw.trim() === '') {
       setInvalid(false);
+      if (commit && value !== null) onClear?.();
       return;
     }
     const percent = parsePercent(raw);

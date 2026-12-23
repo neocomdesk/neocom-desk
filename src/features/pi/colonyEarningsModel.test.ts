@@ -3,11 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { PiData } from '@/sde/types';
 import type { BuiltColonyAdvice } from './systemPlanetModel';
-import {
-  builtColonyEarnings,
-  saleableOutputPerHour,
-  totalColonyEarnings,
-} from './colonyEarningsModel';
+import { builtColonyEarnings, saleableOutputPerHour } from './colonyEarningsModel';
 
 const pi = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
@@ -146,36 +142,6 @@ describe('builtColonyEarnings', () => {
       { prices: { [BACTERIA]: 1_000 }, taxRate: 0.1, salesTaxPct: 0 }
     );
     expect(result.iskPerHour).toBeNull();
-  });
-});
-
-describe('totalColonyEarnings', () => {
-  it('sums the colonies that have a figure and counts the ones that do not', () => {
-    const total = totalColonyEarnings([
-      { iskPerHour: 100, unpriced: [BACTERIA] },
-      { iskPerHour: null, unpriced: [TEST_CULTURES] },
-      { iskPerHour: 200, unpriced: [] },
-    ]);
-    expect(total.iskPerHour).toBe(300);
-    expect(total.unpriced.sort()).toEqual([BACTERIA, TEST_CULTURES].sort());
-    expect(total.coloniesWithoutFigure).toBe(1);
-  });
-
-  it('is null, not zero, when not one colony has a figure', () => {
-    const total = totalColonyEarnings([
-      { iskPerHour: null, unpriced: [] },
-      { iskPerHour: null, unpriced: [] },
-    ]);
-    expect(total.iskPerHour).toBeNull();
-    expect(total.coloniesWithoutFigure).toBe(2);
-  });
-
-  it('is null, not zero, for no colonies at all', () => {
-    expect(totalColonyEarnings([])).toEqual({
-      iskPerHour: null,
-      unpriced: [],
-      coloniesWithoutFigure: 0,
-    });
   });
 });
 

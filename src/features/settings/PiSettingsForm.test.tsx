@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { db } from '@/db';
 import { resetHubStores } from '@/test/hubStores';
 import { useCadence, DEFAULT_PI_CADENCE } from '@/features/pi/cadencePref';
-import { PiHeaderStrip } from '@/features/pi/PiHeaderStrip';
+import { DEFAULT_GOAL_PLANNER_PREFS, useGoalPlannerPrefs } from '@/features/pi/goalPlannerPrefs';
 import { DEFAULT_PI_SETTINGS, usePiSettings } from '@/features/pi/piSettings';
 import { PiSettingsForm } from './PiSettingsForm';
 
@@ -14,16 +14,8 @@ beforeEach(async () => {
   resetHubStores();
   usePiSettings.setState({ value: DEFAULT_PI_SETTINGS, hydrated: false });
   useCadence.setState({ value: DEFAULT_PI_CADENCE, hydrated: false });
+  useGoalPlannerPrefs.setState({ value: DEFAULT_GOAL_PLANNER_PREFS, hydrated: false });
 });
-
-function both() {
-  return render(
-    <>
-      <PiHeaderStrip colonySystemIds={[]} estimate={false} />
-      <PiSettingsForm />
-    </>
-  );
-}
 
 describe('PiSettingsForm', () => {
   it('shows the sell market, buy tiers and cadence, with buying off by default', async () => {
@@ -65,20 +57,20 @@ describe('PiSettingsForm', () => {
     );
   });
 
-  it('leaves one sell control with the strip and the form side by side', async () => {
-    both();
-    await screen.findByRole('group', { name: 'Buy now at the hub when short' });
-    expect(screen.getAllByRole('button', { name: /, Where do you sell\?$/ })).toHaveLength(1);
-  });
-
-  it('keeps the form and the header strip on one setting', async () => {
+  it('stores the raw types per colony and the assumed extractor rate', async () => {
     const user = userEvent.setup();
-    both();
-    const strip = await screen.findByTestId('pi-header-strip');
-    const stripSellAt = within(strip).getByRole('button', { name: /, Where do you sell\?$/ });
-    await act(() => usePiSettings.getState().setValue({ ...DEFAULT_PI_SETTINGS, buybackPct: 85 }));
-    expect(stripSellAt).toHaveTextContent('Jita · 85%');
-    await user.click(screen.getByRole('button', { name: 'P2' }));
-    expect(usePiSettings.getState().value).toMatchObject({ buybackPct: 85, buyTiers: [2] });
+    render(<PiSettingsForm />);
+    const types = await screen.findByRole('group', { name: 'P0 types per colony' });
+    await user.click(within(types).getByRole('button', { name: 'One' }));
+    const rate = screen.getByRole('textbox', { name: 'Assumed extractor rate' });
+    await user.clear(rate);
+    await user.type(rate, '4500{Enter}');
+    expect(useGoalPlannerPrefs.getState().value).toEqual({
+      maxP0Types: 1,
+      fallbackRatePerHour: 4500,
+    });
+    await user.clear(rate);
+    await user.type(rate, '0{Enter}');
+    expect(useGoalPlannerPrefs.getState().value.fallbackRatePerHour).toBe(4500);
   });
 });

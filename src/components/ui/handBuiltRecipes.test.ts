@@ -75,7 +75,6 @@ ratchet(
   [
     'src/features/market/CompareAttributesMatrix.tsx',
     'src/features/notifications/ChannelColumns.tsx',
-    'src/features/pi/DirectiveRow.tsx',
     'src/features/skills/compare/SkillCompareView.tsx',
   ]
 );
@@ -90,7 +89,7 @@ ratchet(
   ),
   [
     'src/features/fittings/AlphaCloneChip.tsx',
-    'src/features/pi/colonies/TodayPanel.tsx',
+    'src/features/pi/page/parts.tsx',
     'src/features/share/ShareShell.tsx',
   ]
 );

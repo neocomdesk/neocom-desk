@@ -3,18 +3,15 @@ import { TypeIcon } from '@/components/ui';
 import type { OfficeStockLine } from '@/engine/pi/customsOfficeStock';
 import { formatCount } from '@/lib/formatCount';
 import { typeNameOr } from '@/lib/typeNameOr';
-import { PiProductLink } from './PiProductLink';
 
 export function OfficeStockList({
   stock,
   typeNames,
   volumes,
-  linked = false,
 }: {
   stock: readonly OfficeStockLine[];
   typeNames: ReadonlyMap<number, string>;
   volumes: ReadonlyMap<number, number>;
-  linked?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -25,9 +22,7 @@ export function OfficeStockList({
         return (
           <li key={typeId} className="flex flex-wrap items-center gap-x-2 text-xs">
             <TypeIcon typeId={typeId} size={32} width={20} height={20} />
-            <span className="min-w-0 flex-1 truncate">
-              {linked ? <PiProductLink typeId={typeId}>{name}</PiProductLink> : name}
-            </span>
+            <span className="min-w-0 flex-1 truncate">{name}</span>
             <span className="tabular-nums">
               {t('piColonies.expanded.storedUnits', { count: units })}
             </span>

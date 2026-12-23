@@ -1,83 +1,242 @@
-import { useId } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, InfoTooltip, Panel, Spinner } from '@/components/ui';
-import {
-  disabledClassName,
-  focusRingInsetClassName,
-  rowInteractiveClassName,
-  selectedRowClassName,
-} from '@/components/ui/controlStyles';
-import { cx } from '@/lib/cx';
-import { useUrlParam } from '@/lib/useUrlState';
-import { EsiDidntAnswer } from './EsiDidntAnswer';
-import { colonyCountUnknown } from './colonyFillModel';
-import { FindBestPlan } from './FindBestPlan';
-import { GoalPlannerPanel, type GoalPlannerPanelProps } from './GoalPlannerPanel';
-import { usePiSnapshot } from './usePiSnapshot';
-import { MakeMorePlan } from './MakeMorePlan';
+import { Button, EmptyState, Panel, SegmentedControl, Spinner } from '@/components/ui';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useRetryFocus } from '@/lib/useRetryFocus';
+import { useUrlParam } from '@/lib/useUrlState';
+import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
+import { colonyCountUnknown } from './colonyFillModel';
+import { EsiDidntAnswer } from './EsiDidntAnswer';
+import { commodityName } from './goalPlannerFormat';
+import type { GoalPlannerSnapshot } from './goalPlannerSnapshot';
+import { plannableGoals } from './goalsParam';
+import { PLAN_CUSTOMS_HASH, piPlanProductHref } from './piPlanLink';
+import { BestToBuild } from './plan/BestToBuild';
+import { ImprovePlan } from './plan/ImprovePlan';
+import { MakeProduct, type GoalEdits } from './plan/MakeProduct';
+import { PlanOverlays } from './plan/PlanOverlays';
+import type { PlanOverlay, PlanPage } from './plan/planPage';
 import {
   openingQuestion,
   pickedQuestion,
   planQuestionParam,
   type PlanQuestion,
 } from './planQuestion';
+import { usePlanPreference } from './planTicksPref';
+import { PricesUnavailable } from './PricesUnavailable';
+import { plannableTypeIds } from './products';
+import { useSellHub } from './sellHub';
+import { usePiAdviceInputs, type PiAdviceInputsState } from './usePiAdviceInputs';
+import { usePiSnapshot } from './usePiSnapshot';
+import { usePlanAdvice } from './usePlanAdvice';
 
-interface Props extends GoalPlannerPanelProps {
+interface Props extends GoalEdits {
+  characterId: number;
   seedingGoal: boolean;
+  priceLine?: ReactNode;
 }
 
-const QUESTION_HINT: Record<PlanQuestion, string> = {
-  'make-more': 'piPlan.picker.makeMoreHint',
-  'find-best': 'piPlan.picker.findBestHint',
-  product: 'piPlan.picker.productHint',
-};
-
-function Option({
-  selected,
-  onSelect,
-  title,
-  note,
-  unavailable = false,
-}: {
-  unavailable?: boolean;
-  selected: boolean;
-  onSelect: () => void;
-  title: string;
-  note?: string;
-}) {
+function Loading() {
+  const { t } = useTranslation();
   return (
-    <button
-      type="button"
-      aria-current={selected ? 'true' : undefined}
-      aria-disabled={unavailable || undefined}
-      onClick={unavailable ? undefined : onSelect}
-      className={cx(
-        unavailable && disabledClassName,
-        'flex min-h-9 min-w-0 items-center gap-2 border-l-2 px-3 py-2 text-left md:min-h-10',
-        rowInteractiveClassName,
-        focusRingInsetClassName,
-        selected ? selectedRowClassName : 'border-l-transparent'
-      )}
-    >
-      <span className={cx('min-w-0 text-sm font-semibold', selected ? 'text-accent' : 'text-text')}>
-        {title}
-      </span>
-      {note && <span className="min-w-0 truncate text-xs text-text-dim">{note}</span>}
-    </button>
+    <div className="flex justify-center py-16">
+      <Spinner showLabel label={t('common.loading')} />
+    </div>
   );
 }
 
-export function PlanPanel(props: Props) {
+function QuestionPicker({
+  question,
+  onPick,
+}: {
+  question: PlanQuestion;
+  onPick: (question: PlanQuestion) => void;
+}) {
   const { t } = useTranslation();
-  const { characterId, goals, seedingGoal } = props;
-  const pickerHeadingId = useId();
+  return (
+    <SegmentedControl
+      label={t('piPlan.picker.title')}
+      value={question}
+      onChange={onPick}
+      options={[
+        { value: 'make-more', label: t('piPlan.page.question.improve') },
+        { value: 'find-best', label: t('piPlan.page.question.build') },
+        { value: 'product', label: t('piPlan.page.question.product') },
+      ]}
+      uppercase={false}
+      className="max-md:flex max-md:w-full [&>button]:max-md:flex-1 [&>button]:max-md:px-1.5"
+    />
+  );
+}
+
+function NoColonies({
+  characterId,
+  unknown,
+  onBuild,
+}: {
+  characterId: number;
+  unknown: boolean;
+  onBuild: () => void;
+}) {
+  const { t } = useTranslation();
+  const hint = unknown
+    ? 'piPlan.noColoniesUnknownHint'
+    : characterId === VISITOR_OWNER_ID
+      ? 'piPlan.page.none.loggedOut'
+      : 'piPlan.page.none.hint';
+  return (
+    <Panel padded={false}>
+      <EmptyState
+        title={t(unknown ? 'piPlan.noColoniesUnknownTitle' : 'piPlan.page.none.title')}
+        hint={t(hint)}
+        action={
+          <Button variant="primary" onClick={onBuild}>
+            {t('piPlan.page.none.build')}
+          </Button>
+        }
+      />
+    </Panel>
+  );
+}
+
+function PlanBody({
+  snapshot,
+  characterId,
+  question,
+  inputs,
+  onPick,
+  priceLine,
+  goals,
+  onGoalsChange,
+  disabled,
+  onDisabledChange,
+}: GoalEdits & {
+  snapshot: GoalPlannerSnapshot;
+  characterId: number;
+  question: PlanQuestion;
+  inputs: PiAdviceInputsState;
+  onPick: (question: PlanQuestion) => void;
+  priceLine: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { hash, search, key: locationKey } = useLocation();
+  const preference = usePlanPreference((state) => state.value);
+  const preferenceHydrated = useHydratedStore(usePlanPreference);
+  const state = usePlanAdvice(snapshot, characterId, preference);
+  const { hub, buybackPct } = useSellHub();
+  const { pi, colonies } = snapshot;
+  const noColonies = colonies.length === 0;
+  const priced = inputs.status !== 'prices-failed';
+  const blocked = noColonies && question !== 'find-best';
+
+  const [overlay, setOverlay] = useState<PlanOverlay | null>(null);
+  const [landed, setLanded] = useState<string | null>(null);
+  if (hash === PLAN_CUSTOMS_HASH && !blocked && landed !== locationKey) {
+    setLanded(locationKey);
+    setOverlay({ kind: 'customs' });
+  }
+
+  const plannable = useMemo(() => plannableTypeIds(pi), [pi]);
+  const known = useMemo(() => plannableGoals(goals, plannable), [goals, plannable]);
+  useEffect(() => {
+    if (known.length !== goals.length) onGoalsChange(known);
+  }, [known, goals, onGoalsChange]);
+
+  const picked = useRef<number[] | null>(null);
+  const changeDisabled = (ids: number[]) => {
+    picked.current = ids;
+    onDisabledChange(ids);
+  };
+  const close = () => {
+    setOverlay(null);
+    if (picked.current) onDisabledChange(picked.current);
+    picked.current = null;
+  };
+
+  const page = useMemo(
+    (): PlanPage => ({
+      characterId,
+      snapshot,
+      hub,
+      buybackPct,
+      priced,
+      names: {
+        type: (typeId) => commodityName(typeId, pi),
+        planet: (id) => snapshot.planetNames.get(id) ?? t('pi.planetLabel', { id }),
+        system: (id) => snapshot.systemNames.get(id) ?? t('piShared.systemLabel', { id }),
+      },
+      show: setOverlay,
+      planProduct: (typeId) => {
+        navigate(piPlanProductHref(typeId, search), { replace: overlay !== null });
+        setOverlay(null);
+      },
+    }),
+    [characterId, snapshot, hub, buybackPct, priced, pi, t, navigate, search, overlay]
+  );
+  const advice = state.status === 'ready' || state.status === 'prices-failed' ? state.advice : null;
+  const input = inputs.status === 'loading' ? null : inputs.input;
+
+  return (
+    <>
+      {blocked ? (
+        <NoColonies
+          characterId={characterId}
+          unknown={colonyCountUnknown(snapshot)}
+          onBuild={() => onPick('find-best')}
+        />
+      ) : question === 'product' ? (
+        <MakeProduct
+          input={input}
+          page={page}
+          goals={known}
+          onGoalsChange={onGoalsChange}
+          disabled={disabled}
+        />
+      ) : !priced ? (
+        <Panel>
+          <EmptyState variant="inline" title={t('piPlan.page.needsPrices')} />
+        </Panel>
+      ) : state.status === 'error' ? (
+        <EmptyState title={t('piPlan.find.failedTitle')} hint={t('piPlan.find.failedHint')} />
+      ) : advice === null || !preferenceHydrated ? (
+        <Loading />
+      ) : question === 'make-more' ? (
+        <ImprovePlan advice={advice} page={page} />
+      ) : (
+        <BestToBuild advice={advice} page={page} />
+      )}
+      {!blocked && priceLine}
+      <PlanOverlays
+        overlay={overlay}
+        onClose={close}
+        advice={advice}
+        input={input}
+        page={page}
+        edits={{ goals: known, onGoalsChange, disabled, onDisabledChange: changeDisabled }}
+      />
+    </>
+  );
+}
+
+export function PlanPanel({ characterId, seedingGoal, priceLine, ...edits }: Props) {
+  const { t } = useTranslation();
   const { snapshot, failed, retrying, retry } = usePiSnapshot(characterId);
-  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const { hash, search } = useLocation();
   const [urlQuestion, setUrlQuestion] = useUrlParam('q', planQuestionParam);
-  const picked = pickedQuestion(urlQuestion, hash);
-  const setPicked = (question: PlanQuestion) => setUrlQuestion(question, { clearHash: true });
+  const inputs = usePiAdviceInputs(snapshot, characterId, 'isk');
+  const pick = (next: PlanQuestion) => {
+    if (next === urlQuestion && hash !== '') navigate({ search }, { replace: true });
+    else setUrlQuestion(next, { clearHash: true });
+  };
+  const goalCount = edits.goals.length + (seedingGoal ? 1 : 0);
+  const question =
+    pickedQuestion(urlQuestion, hash) ??
+    (snapshot || goalCount > 0
+      ? openingQuestion({ goalCount, colonyCount: snapshot?.colonies.length ?? 0 }).question
+      : null);
 
   const [resultRef, armRetryFocus] = useRetryFocus(
     !snapshot || retrying ? 'busy' : snapshot.fetchFailed ? 'failed' : 'ok',
@@ -87,39 +246,11 @@ export function PlanPanel(props: Props) {
   if (failed) {
     return <EmptyState title={t('piPlan.loadFailedTitle')} hint={t('piPlan.loadFailedHint')} />;
   }
-  if (!snapshot) {
-    return (
-      <div className="flex justify-center py-16">
-        <Spinner label={t('common.loading')} />
-      </div>
-    );
-  }
-  const esiFailed = snapshot.fetchFailed;
-  const unknown = colonyCountUnknown(snapshot);
-  const colonyCount = snapshot.colonies.length;
-  const opening = openingQuestion({
-    goalCount: goals.length + (seedingGoal ? 1 : 0),
-    colonyCount,
-  });
-  const wanted = picked ?? opening.question;
-  const question = unknown && wanted === 'make-more' ? 'find-best' : wanted;
-
-  const hint =
-    picked === null && !esiFailed
-      ? t(`piPlan.picker.opened.${unknown ? 'unknown' : opening.reason}`, { count: colonyCount })
-      : t(
-          question === 'make-more' && colonyCount === 0
-            ? 'piPlan.picker.makeMoreNone'
-            : QUESTION_HINT[question],
-          { count: colonyCount }
-        );
-
-  const hintVisible =
-    unknown || esiFailed || (question === 'make-more' && colonyCount === 0 && picked !== null);
-
   return (
-    <div className="space-y-4">
-      {esiFailed && (
+    <div ref={resultRef} tabIndex={-1} className="space-y-3 outline-none">
+      {inputs.status === 'prices-failed' && !snapshot?.fetchFailed && <PricesUnavailable />}
+      {question && <QuestionPicker question={question} onPick={pick} />}
+      {snapshot?.fetchFailed ? (
         <EsiDidntAnswer
           retrying={retrying}
           onRetry={() => {
@@ -127,58 +258,20 @@ export function PlanPanel(props: Props) {
             retry();
           }}
         />
+      ) : snapshot && question ? (
+        <PlanBody
+          key={characterId}
+          snapshot={snapshot}
+          characterId={characterId}
+          question={question}
+          inputs={inputs}
+          onPick={pick}
+          priceLine={priceLine}
+          {...edits}
+        />
+      ) : (
+        <Loading />
       )}
-      <div ref={resultRef} tabIndex={-1} className="space-y-4 outline-none">
-        <Panel padded={false}>
-          <h2 id={pickerHeadingId} className="sr-only">
-            {t('piPlan.picker.title')}
-          </h2>
-          <div className="flex items-stretch">
-            <div
-              role="group"
-              aria-labelledby={pickerHeadingId}
-              className="grid min-w-0 flex-1 divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0"
-            >
-              <Option
-                selected={question === 'make-more'}
-                unavailable={unknown}
-                onSelect={() => setPicked('make-more')}
-                title={t('piPlan.picker.makeMore')}
-                note={unknown ? t('piPlan.picker.makeMoreUnknown') : undefined}
-              />
-              <Option
-                selected={question === 'find-best'}
-                onSelect={() => setPicked('find-best')}
-                title={t('piPlan.picker.findBest')}
-              />
-              <Option
-                selected={question === 'product'}
-                onSelect={() => setPicked('product')}
-                title={t('piPlan.picker.product')}
-              />
-            </div>
-            {!hintVisible && (
-              <div className="flex shrink-0 items-center border-l border-line px-3">
-                <InfoTooltip label={t('piPlan.picker.hintLabel')} glyph="info" content={hint} />
-              </div>
-            )}
-          </div>
-          {hintVisible && (
-            <p className="border-t border-line px-3 py-1.5 text-[0.6875rem] text-text-dim">
-              {hint}
-            </p>
-          )}
-        </Panel>
-        {question === 'make-more' && (
-          <MakeMorePlan
-            snapshot={snapshot}
-            characterId={characterId}
-            onFindBest={() => setPicked('find-best')}
-          />
-        )}
-        {question === 'find-best' && <FindBestPlan snapshot={snapshot} characterId={characterId} />}
-        {question === 'product' && <GoalPlannerPanel {...props} />}
-      </div>
     </div>
   );
 }

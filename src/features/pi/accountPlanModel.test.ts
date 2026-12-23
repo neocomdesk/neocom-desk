@@ -26,6 +26,7 @@ const group = (
   hostId: typeId === null ? null : planetIds[0],
   m3PerWeek: 0,
   legs: [],
+  moves: [],
   buys: false,
   thin: null,
 });

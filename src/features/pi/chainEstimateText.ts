@@ -1,20 +1,12 @@
 import { formatCount } from '@/lib/formatCount';
 import type { TFunction } from 'i18next';
-import { formatIsk } from '@/lib/isk';
 import type { ChainEstimateView } from './chainEstimateModel';
 
 function typeName(t: TFunction, type: string): string {
   return t(`pi.planetType.${type}`);
 }
 
-export function chainFigureSentence(t: TFunction, view: ChainEstimateView): string {
-  return t('piShared.chain.figure', {
-    isk: formatIsk(view.iskPerDay, 0),
-    count: view.planets.length,
-  });
-}
-
-export function planetTypeList(t: TFunction, planets: readonly string[]): string {
+function planetTypeList(t: TFunction, planets: readonly string[]): string {
   const counts = new Map<string, number>();
   for (const type of planets) counts.set(type, (counts.get(type) ?? 0) + 1);
   return [...counts]

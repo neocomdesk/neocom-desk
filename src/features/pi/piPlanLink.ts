@@ -1,20 +1,40 @@
-export const PLAN_PATH = '/planetary-industry/plan';
+const PI_PATH = '/planetary-industry';
+const COLONIES_PATH = `${PI_PATH}/colonies`;
+
+export const PLAN_PATH = `${PI_PATH}/plan`;
 
 export const PLAN_CUSTOMS_HASH = '#customs';
 export const PLAN_CUSTOMS_HREF = `${PLAN_PATH}${PLAN_CUSTOMS_HASH}`;
 
 export function piPlanHref(typeId: number, pathname: string, search: string): string {
-  if (!pathname.startsWith(PLAN_PATH)) return `${PLAN_PATH}?type=${typeId}`;
+  if (!pathname.startsWith(PLAN_PATH)) {
+    return pathname.startsWith(PI_PATH)
+      ? piPlanProductHref(typeId, search)
+      : `${PLAN_PATH}?type=${typeId}`;
+  }
   const params = new URLSearchParams(search);
   params.set('type', String(typeId));
   return `${PLAN_PATH}?${params.toString()}`;
 }
 
-export function piColonyHref(planetId: number): string {
-  return `/planetary-industry/colonies?colony=${planetId}`;
+const KEPT_FOR_PLAN = ['goals', 'off'] as const;
+
+export function piPlanProductHref(typeId: number, search: string): string {
+  const current = new URLSearchParams(search);
+  const params = new URLSearchParams();
+  for (const key of KEPT_FOR_PLAN) {
+    const value = current.get(key);
+    if (value !== null) params.set(key, value);
+  }
+  params.set('type', String(typeId));
+  return `${PLAN_PATH}?${params.toString()}`;
 }
 
-export const PI_MAP_HREF = '/planetary-industry/map';
+export function piColonyHref(planetId: number): string {
+  return `${COLONIES_PATH}?colony=${planetId}`;
+}
+
+const PI_MAP_HREF = '/planetary-industry/map';
 
 export const PI_PRODUCT_PARAM = 'product';
 
@@ -28,11 +48,7 @@ export function piProductHref(typeId: number, search: string): string {
   return `${PI_MAP_HREF}?${params.toString()}`;
 }
 
-export const PI_PLANET_PARAM = 'planet';
-
-export function piPlanetHref(planetId: number): string {
-  return `${PI_MAP_HREF}?${PI_PLANET_PARAM}=${planetId}`;
-}
+const PI_PLANET_PARAM = 'planet';
 
 export function parsePiPlanet(search: string): number | null {
   const raw = new URLSearchParams(search).get(PI_PLANET_PARAM);
@@ -52,10 +68,6 @@ export function parsePiProduct(search: string): number | null {
   return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
-export function hrefWithoutPiProduct(location: UrlLocation): string {
-  return hrefWithout(location, [PI_PRODUCT_PARAM]);
-}
-
 interface UrlLocation {
   pathname: string;
   search: string;
@@ -69,7 +81,13 @@ export function hrefWithout(location: UrlLocation, keys: readonly string[]): str
   return `${location.pathname}${rest === '' ? '' : `?${rest}`}${location.hash}`;
 }
 
-export const MAP_ONLY_PARAMS = [PI_PRODUCT_PARAM, PI_PLANET_PARAM] as const;
+export function piColoniesPlanetHref(search: string): string {
+  const params = new URLSearchParams(search);
+  params.delete(PI_PRODUCT_PARAM);
+  return `${COLONIES_PATH}?${params.toString()}`;
+}
+
+export const MAP_ONLY_PARAMS = [PI_PRODUCT_PARAM] as const;
 
 export function productNavigation(location: { pathname: string; search: string; state: unknown }): {
   replace: boolean;
