@@ -19412,14 +19412,40 @@
       "finalBlows_one": "{{shown}} Todesstoß",
       "finalBlows_other": "{{shown}} Todesstöße",
       "finder": {
-        "title": "Kampfbericht öffnen",
-        "label": "Link zu einem Kill aus dem Kampf oder zu den „Related Kills“ von zKillboard einfügen",
-        "open": "Öffnen",
-        "notALink": "Das ist kein Kill-Link. Kopieren Sie einen von zKillboard oder den externen Kill-Link aus dem Spiel.",
+        "label": "System, Pilot, Corporation, Allianz oder Kill-Link",
+        "open": "Suchen",
         "unreadable": "Dieser Link konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
-        "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein."
+        "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein.",
+        "results": "Kämpfe · {{name}}",
+        "noMatch": "Nichts passt zu „{{query}}“. Gib den vollständigen Namen ein oder füge einen Kill-Link ein.",
+        "lastDays_one": "Letzter {{count}} Tag",
+        "lastDays_other": "Letzte {{count}} Tage"
       },
-      "emptySide": "Jede Seite braucht mindestens eine Gruppe."
+      "emptySide": "Jede Seite braucht mindestens eine Gruppe.",
+      "discover": {
+        "yours": "Deine Kämpfe",
+        "now": "Läuft gerade",
+        "biggest": "Größte",
+        "span": "Zeitraum",
+        "day": "24 Std.",
+        "week": "7 Tage",
+        "filter": "Kämpfe filtern",
+        "none": "Keine Kämpfe",
+        "loading": "Kämpfe werden geladen",
+        "failed": "Kämpfe konnten nicht gelesen werden",
+        "filters": {
+          "all": "Alle",
+          "near": "In meiner Nähe",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} Sprung",
+        "jumps_other": "{{count}} Sprünge",
+        "lossCount_one": "{{count}} Verlust",
+        "lossCount_other": "{{count}} Verluste",
+        "through": "Bis {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Sternenkarte. Pfeiltasten bewegen, Plus und Minus zoomen.",

@@ -110,10 +110,6 @@ describe('KillStory', () => {
     show();
     expect(await screen.findByText('3 kills')).toBeInTheDocument();
     expect(screen.getByText(/Tama and one jump out/)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Open battle report' })).toHaveAttribute(
-      'href',
-      expect.stringMatching(/^\/travel\/battles\/Tama\/\d{4}-\d{2}-\d{2}-\d{4}$/)
-    );
     const [here, sameGang, nextDoor] = rows();
     expect(here).toHaveTextContent(/Raven.*This kill.*Vale Orin/);
     expect(within(here!).queryByRole('button')).not.toBeInTheDocument();

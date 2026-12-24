@@ -1,6 +1,13 @@
 import { gzipSync } from 'node:zlib';
 import { runPool } from './asyncPool.js';
 import { isFiniteNumber, isPlainRecord } from './guards.js';
+import {
+  FIGHTS_R2_KEY,
+  findFights,
+  mergeFights,
+  type FightKill,
+  type FightList,
+} from './fights.js';
 import { readFeedHead, readKillFeed, type KillFeedDeps, type StoredKill } from './killFeed.js';
 import {
   DAY_KILLS_SHARDS,
@@ -149,6 +156,47 @@ async function writeLatest(
   });
 }
 
+function fightKill(kill: StoredKill): FightKill {
+  const party = (raw: StoredKill['victim']) => ({
+    characterId: raw.character_id,
+    corporationId: raw.corporation_id,
+    allianceId: raw.alliance_id,
+    shipTypeId: raw.ship_type_id,
+  });
+  return {
+    killmailId: kill.killmail_id,
+    time: Date.parse(kill.killmail_time),
+    systemId: kill.solar_system_id,
+    value: kill.zkb.totalValue,
+    victim: party(kill.victim),
+    attackers: kill.attackers.map(party),
+  };
+}
+
+async function writeFights(deps: KillStoreDeps, state: KillStoreState, now: number): Promise<void> {
+  const { completeAt } = state;
+  if (completeAt === null) return;
+  const windowStart = now - LATEST_KILLS_COVER_MS;
+  const recent = mergeKills(
+    [],
+    state.held.map(({ kill }) => kill)
+  )
+    .map(fightKill)
+    .filter((kill) => kill.time >= windowStart);
+  const previous = await deps.get(FIGHTS_R2_KEY);
+  const list: FightList = {
+    completeAt,
+    fights: mergeFights(
+      isPlainRecord(previous) && Array.isArray(previous.fights)
+        ? (previous.fights as FightList['fights'])
+        : [],
+      findFights(recent),
+      windowStart
+    ),
+  };
+  await deps.put(FIGHTS_R2_KEY, gzipSync(JSON.stringify(list)), LATEST_HEADERS);
+}
+
 async function pruneDays(deps: KillStoreDeps, prunedThrough: string, through: string) {
   const keys = dateRange(addDays(prunedThrough, 1), through).flatMap((date) =>
     Array.from({ length: DAY_KILLS_SHARDS }, (_, shard) => dayKillsShardKey(date, shard))
@@ -223,6 +271,9 @@ export async function updateKillStore(deps: KillStoreDeps): Promise<KillStoreSta
   await writeLatest(deps, state, plan.isRecent);
   if (stored) await pruneDays(deps, stored.prunedThrough, pruneThrough);
   await deps.put(KILL_STORE_STATE_R2_KEY, gzipSync(JSON.stringify(state)), STATE_HEADERS);
+  await writeFights(deps, state, startedAt).catch((error: unknown) => {
+    console.warn('Fight list not written', { error });
+  });
   console.info('Kill store updated', {
     newKills: fresh.length,
     behind: head - state.cursor,

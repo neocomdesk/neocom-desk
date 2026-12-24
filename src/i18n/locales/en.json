@@ -19413,14 +19413,40 @@
       "finalBlows_one": "{{shown}} final blow",
       "finalBlows_other": "{{shown}} final blows",
       "finder": {
-        "title": "Open a battle report",
-        "label": "Paste a link to any kill from the fight, or a zKillboard related kills link",
-        "open": "Open",
-        "notALink": "That isn't a kill link. Copy one from zKillboard, or an External Kill Link from the game.",
+        "label": "System, pilot, corporation, alliance, or kill link",
+        "open": "Search",
         "unreadable": "That link couldn't be read. Try again in a minute.",
-        "badLink": "That battle link isn't complete. Paste a kill from the fight instead."
+        "badLink": "That battle link isn't complete. Paste a kill from the fight instead.",
+        "results": "Fights · {{name}}",
+        "noMatch": "Nothing matches “{{query}}”. Use the full name or paste a kill link.",
+        "lastDays_one": "Last {{count}} day",
+        "lastDays_other": "Last {{count}} days"
       },
-      "emptySide": "Give every side at least one group."
+      "emptySide": "Give every side at least one group.",
+      "discover": {
+        "yours": "Your fights",
+        "now": "Happening now",
+        "biggest": "Biggest",
+        "span": "Period",
+        "day": "24 h",
+        "week": "7 days",
+        "filter": "Filter fights",
+        "none": "No fights here",
+        "loading": "Loading fights",
+        "failed": "Fights couldn't be read",
+        "filters": {
+          "all": "All",
+          "near": "Near me",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} jump",
+        "jumps_other": "{{count}} jumps",
+        "lossCount_one": "{{count}} loss",
+        "lossCount_other": "{{count}} losses",
+        "through": "Through {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Star Map. Arrow keys move, plus and minus zoom.",

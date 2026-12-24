@@ -1,6 +1,7 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, IskAmount, LiveNote, Modal, Spinner } from '@/components/ui';
+import { Link } from 'react-router-dom';
+import { Button, buttonClassName, IskAmount, LiveNote, Modal, Spinner } from '@/components/ui';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { InlineError } from '@/components/ui/InlineError';
 import { TabPanel, Tabs } from '@/components/ui/Tabs';
@@ -15,6 +16,7 @@ import { isStreamMode } from '@/lib/streamMode';
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { killZkillUrl, type KillmailDetail } from '@/lib/zkillboard';
+import { battlePath } from './battle/battlePath';
 import { KillAttackers, KillHero, KillItems } from './KillReport';
 import { KillStory } from './KillStory';
 import { killmailView, NEARBY_TAB, type KillmailView } from './killmailView';
@@ -102,6 +104,10 @@ export function KillmailDialog({
     () => (shown?.result.ok ? killStorySubject(shown.of, shown.result.detail) : null),
     [shown]
   );
+  const battle =
+    subject !== null && report.place && subject.attackerIds.length > 0
+      ? battlePath(report.place.name, subject.time)
+      : null;
   const tabsId = useTabsId();
   const nearby = tabs?.view === NEARBY_TAB;
   const heading = t('travel.killReport.title');
@@ -157,9 +163,19 @@ export function KillmailDialog({
       placement={phone ? 'sheet-full' : 'wide'}
       footer={
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
-          <ExternalLink href={killZkillUrl(killmailId)} className="text-xs">
-            {t('travel.killReport.zkill')}
-          </ExternalLink>
+          <div className="flex flex-wrap items-center gap-3">
+            {battle !== null && (
+              <Link
+                to={battle}
+                className={buttonClassName({ size: 'sm', className: 'stream:hidden' })}
+              >
+                {t('travel.battle.openReport')}
+              </Link>
+            )}
+            <ExternalLink href={killZkillUrl(killmailId)} className="text-xs">
+              {t('travel.killReport.zkill')}
+            </ExternalLink>
+          </div>
           {openFailed && <InlineError>{t('travel.pilot.recent.openFailed')}</InlineError>}
           {fitting !== null && !nearby && (
             <Button

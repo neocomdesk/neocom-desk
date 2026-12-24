@@ -20327,14 +20327,40 @@
       "finalBlows_many": "{{shown}} coups finals",
       "finalBlows_other": "{{shown}} coups finals",
       "finder": {
-        "title": "Ouvrir un rapport de bataille",
-        "label": "Collez le lien d'un kill du combat, ou un lien « related kills » de zKillboard",
-        "open": "Ouvrir",
-        "notALink": "Ce n'est pas un lien de kill. Copiez-en un depuis zKillboard, ou le lien externe du kill depuis le jeu.",
+        "label": "Système, pilote, corporation, alliance ou lien de kill",
+        "open": "Rechercher",
         "unreadable": "Impossible de lire ce lien. Réessayez dans une minute.",
-        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
+        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat.",
+        "results": "Combats · {{name}}",
+        "noMatch": "Aucun résultat pour « {{query}} ». Saisissez le nom complet ou collez un lien de kill.",
+        "lastDays_one": "{{count}} dernier jour",
+        "lastDays_other": "{{count}} derniers jours"
       },
-      "emptySide": "Chaque camp doit compter au moins un groupe."
+      "emptySide": "Chaque camp doit compter au moins un groupe.",
+      "discover": {
+        "yours": "Vos combats",
+        "now": "En ce moment",
+        "biggest": "Les plus gros",
+        "span": "Période",
+        "day": "24 h",
+        "week": "7 jours",
+        "filter": "Filtrer les combats",
+        "none": "Aucun combat",
+        "loading": "Chargement des combats",
+        "failed": "Impossible de lire les combats",
+        "filters": {
+          "all": "Tous",
+          "near": "Près de moi",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} saut",
+        "jumps_other": "{{count}} sauts",
+        "lossCount_one": "{{count}} perte",
+        "lossCount_other": "{{count}} pertes",
+        "through": "Jusqu’au {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",

@@ -18439,14 +18439,40 @@
       "kills_other": "킬 {{shown}}건",
       "finalBlows_other": "최후의 일격 {{shown}}회",
       "finder": {
-        "title": "전투 보고서 열기",
-        "label": "전투 중 발생한 킬 또는 zKillboard \"related kills\" 링크를 붙여넣어 주세요",
-        "open": "열기",
-        "notALink": "킬 링크가 아니에요. zKillboard 링크나 게임의 외부 킬 링크를 복사해 주세요.",
+        "label": "성계, 파일럿, 코퍼레이션, 얼라이언스 또는 킬 링크",
+        "open": "검색",
         "unreadable": "링크를 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
-        "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요."
+        "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요.",
+        "results": "전투 · {{name}}",
+        "noMatch": "“{{query}}”와 일치하는 항목이 없습니다. 전체 이름을 입력하거나 킬 링크를 붙여넣으세요.",
+        "lastDays_one": "최근 {{count}}일",
+        "lastDays_other": "최근 {{count}}일"
       },
-      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요."
+      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요.",
+      "discover": {
+        "yours": "내 전투",
+        "now": "진행 중",
+        "biggest": "최대 규모",
+        "span": "기간",
+        "day": "24시간",
+        "week": "7일",
+        "filter": "전투 필터",
+        "none": "전투 없음",
+        "loading": "전투를 불러오는 중",
+        "failed": "전투를 읽지 못했습니다",
+        "filters": {
+          "all": "전체",
+          "near": "내 근처",
+          "highsec": "하이섹",
+          "lowsec": "로우섹",
+          "nullsec": "널섹"
+        },
+        "jumps_one": "{{count}}점프",
+        "jumps_other": "{{count}}점프",
+        "lossCount_one": "손실 {{count}}",
+        "lossCount_other": "손실 {{count}}",
+        "through": "{{date}}까지"
+      }
     },
     "starMap": {
       "applicationLabel": "성계도. 방향키로 이동, 더하기와 빼기로 확대/축소.",

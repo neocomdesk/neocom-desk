@@ -18439,14 +18439,40 @@
       "kills_other": "{{shown}} 次击杀",
       "finalBlows_other": "{{shown}} 次最后一击",
       "finder": {
-        "title": "打开战斗报告",
-        "label": "粘贴这场战斗中任意一次击杀的链接，或 zKillboard 的“related kills”链接",
-        "open": "打开",
-        "notALink": "这不是击杀链接。请从 zKillboard 复制，或在游戏中复制外部击杀链接。",
+        "label": "星系、飞行员、军团、联盟或击毁链接",
+        "open": "搜索",
         "unreadable": "无法读取该链接。请一分钟后重试。",
-        "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。"
+        "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。",
+        "results": "战斗 · {{name}}",
+        "noMatch": "没有与“{{query}}”匹配的结果。请输入完整名称或粘贴击毁链接。",
+        "lastDays_one": "最近 {{count}} 天",
+        "lastDays_other": "最近 {{count}} 天"
       },
-      "emptySide": "每一方至少需要一个团体。"
+      "emptySide": "每一方至少需要一个团体。",
+      "discover": {
+        "yours": "你的战斗",
+        "now": "正在进行",
+        "biggest": "最大规模",
+        "span": "时间范围",
+        "day": "24 小时",
+        "week": "7 天",
+        "filter": "筛选战斗",
+        "none": "没有战斗",
+        "loading": "正在加载战斗",
+        "failed": "无法读取战斗",
+        "filters": {
+          "all": "全部",
+          "near": "附近",
+          "highsec": "高安",
+          "lowsec": "低安",
+          "nullsec": "00区"
+        },
+        "jumps_one": "{{count}} 跳",
+        "jumps_other": "{{count}} 跳",
+        "lossCount_one": "损失 {{count}}",
+        "lossCount_other": "损失 {{count}}",
+        "through": "截至 {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "星图。方向键移动，加号和减号缩放。",
