@@ -1,4 +1,11 @@
-import type { KillGroupReport, KillIndexEntry, KillReportShip, LossRow } from './killIndexKeys.js';
+import type {
+  KillGroupReport,
+  KillIndexEntry,
+  KillReportShip,
+  KillRow,
+  LossRow,
+} from './killIndexKeys.js';
+import { isNpcCorporation } from './npcCorporation.js';
 import { commonFit, type TypeTest } from './lossFits.js';
 import { isPodTypeId } from './podTypes.js';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './timeConstants.js';
@@ -8,6 +15,7 @@ export const REPORT_SYSTEMS = 5;
 export const MIN_FITS_ALIKE = 3;
 export const MIN_FIT_PILOTS = 2;
 export const MIN_FIT_SHARE = 0.2;
+const MINUTES_PER_DAY = DAY_MS / MINUTE_MS;
 const HOURS_PER_WEEK = 7 * 24;
 const MONTH_MINUTES = (30 * DAY_MS) / MINUTE_MS;
 
@@ -21,6 +29,19 @@ const byCount = (a: readonly [number, number], b: readonly [number, number]): nu
 
 function add<Key>(counts: Map<Key, number>, key: Key): void {
   counts.set(key, (counts.get(key) ?? 0) + 1);
+}
+
+function victimsOf(kills: readonly KillRow[]): number[] {
+  const victims = new Map<number, [kills: number, lastDay: number]>();
+  for (const [, minute, , , corporationId, allianceId] of kills) {
+    const day = Math.floor(minute / MINUTES_PER_DAY);
+    for (const id of [corporationId, allianceId]) {
+      if (id === 0 || isNpcCorporation(id)) continue;
+      const [count, last] = victims.get(id) ?? [0, 0];
+      victims.set(id, [count + 1, Math.max(last, day)]);
+    }
+  }
+  return [...victims].flatMap(([id, [count, lastDay]]) => [id, count, lastDay]);
 }
 
 export function groupReport(
@@ -84,5 +105,6 @@ export function groupReport(
     ships,
     systems: [...systems].sort(byCount).slice(0, REPORT_SYSTEMS),
     hours,
+    victims: victimsOf(kills),
   };
 }

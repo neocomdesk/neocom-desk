@@ -106,6 +106,10 @@ const AXIS_HOURS = [0, 6, 12, 18];
 const LEGEND_SHARES = [0.1, 0.4, 0.7, 1];
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
+function localOffsetAt(now: number): number {
+  return -new Date(now).getTimezoneOffset();
+}
+
 function heat(share: number): string {
   if (share === 0) return 'var(--color-panel-2)';
   return `color-mix(in oklab, var(--color-danger) ${Math.round(12 + share * 88)}%, var(--color-panel-2))`;
@@ -148,7 +152,7 @@ export function KillWeek({
   const [editing, setEditing] = useState(false);
   const timeZone = timeZoneFor(format);
 
-  const localOffset = -new Date(now).getTimezoneOffset();
+  const localOffset = localOffsetAt(now);
   const offset = format === 'eve' ? 0 : localOffset;
   const startMinute = offset - hourShift(offset) * 60;
   const week = rotateWeek(weekHours, offset);
@@ -269,5 +273,63 @@ export function KillWeek({
         </span>
       </div>
     </InfoSection>
+  );
+}
+
+export function HoursCompared({
+  rows,
+}: {
+  rows: readonly { label: string; weekHours: readonly (readonly number[])[] }[];
+}) {
+  const { t } = useTranslation();
+  const now = useNow();
+  const format = useTimeFormat((state) => state.value);
+  const timeZone = timeZoneFor(format);
+  const offset = format === 'eve' ? 0 : localOffsetAt(now);
+  const startMinute = offset - hourShift(offset) * 60;
+  const clockName = t(
+    format === 'eve' ? 'placeInfo.system.clockEve' : 'placeInfo.system.clockLocal'
+  );
+  const label = (hour: number) => clock(hour, startMinute, timeZone);
+  const days = rows.map((row) => {
+    const week = rotateWeek(row.weekHours, offset);
+    const totals = HOURS.map((hour) => sum(week.map((day) => day[hour]!)));
+    const most = Math.max(...totals);
+    return { label: row.label, totals, most, busiest: label(totals.indexOf(most)) };
+  });
+  const described = days.map((day) =>
+    t('killReport.versus.busiest', { name: day.label, time: day.busiest })
+  );
+
+  return (
+    <div>
+      <p className="mb-1.5 text-[0.6875rem] text-text-dim">
+        {t('killReport.versus.hoursCaption', { clock: clockName })}
+      </p>
+      <div
+        role="img"
+        aria-label={described.join(' ')}
+        className={cx(WEEK_GRID, 'text-[0.6875rem] text-text-dim')}
+      >
+        {days.map((day) => (
+          <Fragment key={day.label}>
+            <span className="flex items-center pr-1 leading-none">{day.label}</span>
+            {day.totals.map((count, hour) => (
+              <i
+                key={hour}
+                className="block h-4 rounded-[0.125rem] md:h-5"
+                style={{ backgroundColor: heat(day.most > 0 ? count / day.most : 0) }}
+              />
+            ))}
+          </Fragment>
+        ))}
+        <span />
+        {AXIS_HOURS.map((hour) => (
+          <span key={hour} className="col-span-6 whitespace-nowrap leading-none">
+            {label(hour)}
+          </span>
+        ))}
+      </div>
+    </div>
   );
 }

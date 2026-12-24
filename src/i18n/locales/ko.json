@@ -25167,6 +25167,15 @@
     "fights_other": "킬과 손실 {{formatted}}건",
     "commonFit": "흔한 피팅",
     "fitAlike": "최근 손실 {{count}}건 중 {{alike}}건 유사",
-    "hoursCaption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 90일"
+    "hoursCaption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 90일",
+    "versus": {
+      "title": "내 코퍼레이션과 비교",
+      "you": "우리",
+      "them": "상대",
+      "killed": "상대를 격추한 킬, 최근 90일",
+      "latest": "그중 가장 최근 킬",
+      "hoursCaption": "시간대별 킬과 손실, {{clock}}, 최근 90일. 각 행은 자체적으로 가장 활발한 시간을 기준으로 음영을 표시합니다.",
+      "busiest": "{{name}}: 가장 활발한 시간 {{time}}."
+    }
   }
 }

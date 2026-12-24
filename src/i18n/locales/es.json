@@ -27555,6 +27555,15 @@
     "fights_other": "{{formatted}} bajas y pérdidas",
     "commonFit": "Fitting habitual",
     "fitAlike": "{{alike}} de las últimas {{count}} pérdidas parecidas",
-    "hoursCaption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 90 días"
+    "hoursCaption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 90 días",
+    "versus": {
+      "title": "Frente a tu corporación",
+      "you": "La tuya",
+      "them": "La suya",
+      "killed": "Bajas causadas al otro, últimos 90 días",
+      "latest": "La más reciente de esas bajas",
+      "hoursCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días. Cada fila se sombrea según su hora más activa.",
+      "busiest": "{{name}}: más actividad {{time}}."
+    }
   }
 }

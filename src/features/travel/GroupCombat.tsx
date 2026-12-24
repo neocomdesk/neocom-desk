@@ -11,10 +11,19 @@ import { chunk } from '@/lib/chunk';
 import { formatNumber } from '@/lib/numberLocale';
 import { formatUtcDay } from '@/lib/timestamp';
 import { useSolarSystemIndex } from '@/features/route/useSolarSystems';
+import { CorpVersus } from './CorpVersus';
 import { FitNote, HullColumn, ShipUseCounts } from './HullColumn';
 import type { KillReportRead } from './groupReport';
 
-export function GroupCombat({ read }: { read: KillReportRead }) {
+export function GroupCombat({
+  read,
+  groupId,
+  memberIds,
+}: {
+  read: KillReportRead;
+  groupId: number;
+  memberIds?: readonly number[];
+}) {
   const { t } = useTranslation();
   const { report, from, through, missing } = read;
   const names = useTypeNames(report.ships.map(([shipTypeId]) => shipTypeId));
@@ -87,6 +96,7 @@ export function GroupCombat({ read }: { read: KillReportRead }) {
           )}
         </div>
       </InfoSection>
+      <CorpVersus theirs={report} groupId={groupId} memberIds={memberIds} />
       {sum(report.hours) > 0 && (
         <KillWeek weekHours={chunk(report.hours, DAY_HOURS)} subject="group" />
       )}
