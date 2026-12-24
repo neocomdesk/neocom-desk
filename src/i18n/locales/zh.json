@@ -19067,7 +19067,25 @@
       "ships": {
         "flies": "击杀中使用的舰船",
         "killed": "击杀最多",
-        "fliesBasis": "历史累计，以 zKillboard 所述为准。"
+        "fliesBasis": "历史累计，以 zKillboard 所述为准。",
+        "used": "使用的舰船",
+        "loading": "正在加载其使用的舰船…",
+        "usedBasis": "{{from}} 至 {{through}} 的击毁报告。",
+        "usedMissing_other": "该时段内有 {{count}} 天没有数据。",
+        "kills_other": "{{count, number}} 次击杀",
+        "lost": "损失 {{count, number}} 艘",
+        "likelyFit": "可能的装配",
+        "lastFit": "最近的装配",
+        "fitAlike_other": "{{count}} 次损失中有 {{alike}} 次相似",
+        "fitNoneAlike": "{{count}} 次损失中没有相似的",
+        "fitCorpmates": "同场战斗中 {{count}} 次军团成员损失有 {{alike}} 次相似",
+        "fitOnlyLoss": "来自唯一一次损失"
+      },
+      "hours": {
+        "title": "活跃时段",
+        "caption": "按星期和小时统计击杀与损失，{{clock}}，最近 6 个月",
+        "label_other": "共 {{count, number}} 次击杀与损失，按 {{clock}} 的星期和小时统计",
+        "share": "占击杀与损失的 {{share}}%"
       },
       "gangMeter": "舰队规模",
       "gangMeterHelp": "zKillboard 的团伙比率，从 0%（单人）到 100%（团伙）。",

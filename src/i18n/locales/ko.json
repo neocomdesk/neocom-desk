@@ -19067,7 +19067,25 @@
       "ships": {
         "flies": "킬 시 탑승 함선",
         "killed": "가장 많이 격침",
-        "fliesBasis": "전체 기간, zKillboard 기준."
+        "fliesBasis": "전체 기간, zKillboard 기준.",
+        "used": "사용 함선",
+        "loading": "사용 함선 불러오는 중…",
+        "usedBasis": "{{from}}부터 {{through}}까지의 킬메일.",
+        "usedMissing_other": "이 기간 중 {{count}}일의 데이터가 없습니다.",
+        "kills_other": "킬 {{count, number}}",
+        "lost": "손실 {{count, number}}",
+        "likelyFit": "예상 피팅",
+        "lastFit": "최근 피팅",
+        "fitAlike_other": "손실 {{count}}건 중 {{alike}}건 유사",
+        "fitNoneAlike": "손실 {{count}}건 중 유사한 것 없음",
+        "fitCorpmates": "같은 전투의 코퍼레이션 멤버 손실 {{count}}건 중 {{alike}}건 유사",
+        "fitOnlyLoss": "유일한 손실 기준"
+      },
+      "hours": {
+        "title": "활동 시간대",
+        "caption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 6개월",
+        "label_other": "킬과 손실 {{count, number}}건, {{clock}} 기준 요일 및 시간대별",
+        "share": "킬과 손실의 {{share}}%"
       },
       "gangMeter": "함대 규모",
       "gangMeterHelp": "zKillboard의 갱 비율로, 0%(솔로)부터 100%(갱)까지예요.",

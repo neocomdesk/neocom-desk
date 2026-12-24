@@ -20090,7 +20090,29 @@
       "ships": {
         "flies": "Flies on kills",
         "killed": "Kills most",
-        "fliesBasis": "All-time, as zKillboard states them."
+        "fliesBasis": "All-time, as zKillboard states them.",
+        "used": "Ships used",
+        "loading": "Loading the ships they use…",
+        "usedBasis": "Killmails from {{from}} to {{through}}.",
+        "usedMissing_one": "No data for {{count}} day in that range.",
+        "usedMissing_other": "No data for {{count}} days in that range.",
+        "kills_one": "{{count, number}} kill",
+        "kills_other": "{{count, number}} kills",
+        "lost": "{{count, number}} lost",
+        "likelyFit": "Likely fit",
+        "lastFit": "Last fit",
+        "fitAlike_one": "{{alike}} of {{count}} loss alike",
+        "fitAlike_other": "{{alike}} of {{count}} losses alike",
+        "fitNoneAlike": "no two of {{count}} losses alike",
+        "fitCorpmates": "{{alike}} of {{count}} corpmates' losses alike, same fights",
+        "fitOnlyLoss": "from their one loss"
+      },
+      "hours": {
+        "title": "When they're active",
+        "caption": "Kills and losses by weekday and hour, {{clock}}, last 6 months",
+        "label_one": "{{count, number}} kill or loss, by weekday and hour in {{clock}}",
+        "label_other": "{{count, number}} kills and losses, by weekday and hour in {{clock}}",
+        "share": "{{share}}% of their kills and losses"
       },
       "gangMeter": "Fleet size",
       "gangMeterHelp": "zKillboard's gang ratio, from 0% (solo) to 100% (gang).",

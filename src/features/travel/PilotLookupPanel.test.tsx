@@ -49,6 +49,7 @@ vi.mock('@/lib/zkillboard', async (importOriginal) => ({
   fetchPilotKillmails: mocks.fetchPilotKillmails,
   fetchPilotKillHistory: mocks.fetchPilotKillHistory,
 }));
+vi.mock('./usePilotIndex', () => ({ HULLS_SHOWN: 5, usePilotIndex: () => null }));
 vi.mock('./pilotKillmailFit', () => ({ loadKillmailFit: mocks.loadKillmailFit }));
 vi.mock('@/features/character/names', () => ({ resolveNames: mocks.resolveNames }));
 vi.mock('@/sde/loadSde', () => ({
