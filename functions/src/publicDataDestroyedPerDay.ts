@@ -4,6 +4,7 @@ import unbzip2Stream from 'unbzip2-stream';
 import { runPool } from './asyncPool.js';
 import { DESTROYED_R2_PREFIX } from './destroyedKeys.js';
 import {
+  DESTROYED_WINDOW_DAYS,
   MIN_PLAUSIBLE_KILLMAILS,
   foldKillmailTar,
   groupByShard,
@@ -14,7 +15,7 @@ import {
 } from './destroyedPerDay.js';
 import { ESI_USER_AGENT } from './esiClient.js';
 import { isPlainRecord } from './guards.js';
-import { previousUtcDate } from './marketOpenPrices.js';
+import { addDays, dateRange, previousUtcDate } from './marketOpenPrices.js';
 import { r2ConfigFromEnv } from './publicDataActiveWars.js';
 import { createR2Get, createR2Put, type R2Get, type R2Put } from './r2Client.js';
 
@@ -31,11 +32,17 @@ export interface PublicDestroyedPerDayDeps {
   get: R2Get;
   put: R2Put;
   now?: () => number;
-  foldUrlImpl?: (url: string) => Promise<{ tally: DestroyedTally; killmails: number }>;
+  foldUrlImpl?: (url: string) => Promise<DestroyedFold | null>;
 }
 
-async function foldUrl(url: string): Promise<{ tally: DestroyedTally; killmails: number }> {
+interface DestroyedFold {
+  tally: DestroyedTally;
+  killmails: number;
+}
+
+async function foldUrl(url: string): Promise<DestroyedFold | null> {
   const response = await fetch(url, { headers: { 'User-Agent': ESI_USER_AGENT } });
+  if (response.status === 404) return null;
   if (!response.ok || !response.body) {
     throw new Error(`EVE Ref killmail archive fetch failed: HTTP ${response.status}`);
   }
@@ -47,14 +54,11 @@ async function foldUrl(url: string): Promise<{ tally: DestroyedTally; killmails:
   return foldKillmailTar(tar);
 }
 
-export async function publishDestroyedPerDay(deps: PublicDestroyedPerDayDeps): Promise<boolean> {
-  const date = previousUtcDate(new Date((deps.now ?? Date.now)()));
-  const state = await deps.get(DESTROYED_STATE_R2_KEY);
-  if (isPlainRecord(state) && state.date === date) {
-    console.info('Destroyed per day already published', { date });
-    return false;
-  }
-  const { tally, killmails } = await (deps.foldUrlImpl ?? foldUrl)(killmailArchiveUrl(date));
+async function publishDay(
+  deps: PublicDestroyedPerDayDeps,
+  date: string,
+  { tally, killmails }: DestroyedFold
+): Promise<void> {
   console.info('Destroyed per day fold', { date, killmails, types: tally.size });
   if (killmails < MIN_PLAUSIBLE_KILLMAILS) {
     throw new Error(`Destroyed per day: nothing published (${killmails} killmails for ${date})`);
@@ -77,7 +81,34 @@ export async function publishDestroyedPerDay(deps: PublicDestroyedPerDayDeps): P
   });
   await deps.put(DESTROYED_STATE_R2_KEY, JSON.stringify({ date }), STATE_HEADERS);
   console.info('Destroyed per day published', { date, written });
-  return true;
+}
+
+function unpublishedDates(state: unknown, latest: string): string[] {
+  if (!isPlainRecord(state) || typeof state.date !== 'string') return [latest];
+  const oldest = addDays(latest, -(DESTROYED_WINDOW_DAYS - 1));
+  const next = addDays(state.date, 1);
+  return dateRange(next > oldest ? next : oldest, latest);
+}
+
+export async function publishDestroyedPerDay(deps: PublicDestroyedPerDayDeps): Promise<boolean> {
+  const latest = previousUtcDate(new Date((deps.now ?? Date.now)()));
+  const dates = unpublishedDates(await deps.get(DESTROYED_STATE_R2_KEY), latest);
+  if (dates.length === 0) {
+    console.info('Destroyed per day already published', { date: latest });
+    return false;
+  }
+  let published = false;
+  for (const date of dates) {
+    const fold = await (deps.foldUrlImpl ?? foldUrl)(killmailArchiveUrl(date));
+    if (fold === null) {
+      if (date !== latest) throw new Error(`Destroyed per day: EVE Ref has no archive for ${date}`);
+      console.info('Destroyed per day not posted yet', { date });
+      return published;
+    }
+    await publishDay(deps, date, fold);
+    published = true;
+  }
+  return published;
 }
 
 export async function runPublicDestroyedPerDay(
