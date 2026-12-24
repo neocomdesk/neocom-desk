@@ -2,6 +2,8 @@ import { parseLocalizedNumber } from '@/engine/numbers/parseLocalizedNumber';
 
 export const MAX_LIST_PILOTS = 40;
 
+export const MAX_DAILY_PILOTS = 200;
+
 export const MAX_LOCAL_NAMES = 2000;
 
 const MAX_NAME_LENGTH = 37;

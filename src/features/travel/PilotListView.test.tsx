@@ -274,6 +274,40 @@ describe('PilotListView (Local list)', () => {
     });
   });
 
+  it('lists a pilot past the first 40 once the daily files answer, and counts only the rest', async () => {
+    const filler = Array.from({ length: 40 }, (_, i) => row(`Filler ${i}`, { kills: ready() }));
+    const daily = row('Latecomer', { kills: ready(kill(DAY_MS, 'highsec')) });
+    const names = [...filler, daily, row('Beyond', { kills: { kind: 'notLookedUp' } })];
+    mocks.loadPilotList.mockImplementation(
+      (_names: string[], { onRows }: { onRows: (rows: PilotListRow[]) => void }) => {
+        onRows(names);
+        return Promise.resolve();
+      }
+    );
+    render(
+      <MemoryRouter>
+        <PilotListView paste={{ kind: 'local', names: names.map((r) => r.name), overflow: 0 }} />
+      </MemoryRouter>
+    );
+    const here = await screen.findByRole('table', { name: 'Killed in highsec, last 30 days' });
+    expect(within(here).getByText('Latecomer')).toBeTruthy();
+    expect(screen.getByText('41 checked. 1 more not looked up.')).toBeTruthy();
+  });
+
+  it('says zKillboard is still loading over daily rows, and gives their kills whole days', async () => {
+    const early = ready(kill(12 * HOUR_MS, 'highsec'));
+    mocks.loadPilotList.mockImplementation(
+      (_names: string[], { onRows }: { onRows: (rows: PilotListRow[]) => void }) => {
+        onRows([row('Early', { kills: { ...early, daily: 'refreshing' } as typeof early })]);
+        return Promise.resolve();
+      }
+    );
+    renderList();
+    const line = (await screen.findByText('Early')).closest('tr') as HTMLElement;
+    expect(within(line).getByText('1d ago')).toBeTruthy();
+    expect(screen.getAllByText('Loading zKillboard, 0 of 1').length).toBeGreaterThan(0);
+  });
+
   it('groups pilots by what they mean to you, in a fixed order', async () => {
     renderList();
     await screen.findByRole('table', { name: 'Killed in highsec, last 30 days' });

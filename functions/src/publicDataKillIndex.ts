@@ -6,16 +6,20 @@ import {
   KILL_INDEX,
   KILL_INDEX_KINDS,
   KILL_INDEX_R2_PREFIX,
+  KILL_SUMMARY_DAYS,
   killIndexShardKey,
+  killSummaryShardKey,
   type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
+  type KillSummaryShard,
 } from './killIndexKeys.js';
 import {
   emptyKillIndexRows,
   indexKillmail,
   mergeEntries,
+  summarizeEntries,
   type KillIndexRows,
 } from './killIndexRows.js';
 import {
@@ -131,6 +135,12 @@ async function writeKind(
       entries: mergeEntries(await readEntries(deps.get, key), fresh, from),
     };
     await deps.put(key, gzipSync(JSON.stringify(body)), SHARD_HEADERS);
+    if (kind !== 'pilots') return;
+    const summary: KillSummaryShard = {
+      through: state.through,
+      entries: summarizeEntries(body.entries, windowStart(latest, KILL_SUMMARY_DAYS)),
+    };
+    await deps.put(killSummaryShardKey(shard), gzipSync(JSON.stringify(summary)), SHARD_HEADERS);
   });
 }
 

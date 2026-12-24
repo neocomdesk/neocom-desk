@@ -57,3 +57,22 @@ export function killIndexShardKey(kind: KillIndexKind, shard: number): string {
 export function killIndexKey(kind: KillIndexKind, id: number): string {
   return killIndexShardKey(kind, id % KILL_INDEX[kind].shards);
 }
+
+export const KILL_SUMMARY_DAYS = 90;
+export const KILL_SUMMARY_MAX_ATTACKERS = 4;
+export const KILL_SUMMARY_WIDTH = 5;
+
+export type KillSummaryEntry = [killsByDaySystemShipAttackersCount: number[], lossDays: number[]];
+
+export interface KillSummaryShard {
+  through: string;
+  entries: Record<string, KillSummaryEntry>;
+}
+
+export function killSummaryShardKey(shard: number): string {
+  return `${KILL_INDEX_R2_PREFIX}pilot-summaries/${shard}.json`;
+}
+
+export function killSummaryKey(characterId: number): string {
+  return killSummaryShardKey(characterId % KILL_INDEX.pilots.shards);
+}

@@ -27,3 +27,10 @@ export const AGE_TEXT: Record<AgeTone, string> = {
   old: 'text-text-dim',
   none: 'text-text-dim',
 };
+
+export function staleNoteKey(daily: 'refreshing' | 'only' | undefined): string {
+  if (daily === undefined) return 'travel.pilot.list.staleNote';
+  return daily === 'refreshing'
+    ? 'travel.pilot.list.staleNoteDailyRefreshing'
+    : 'travel.pilot.list.staleNoteDaily';
+}

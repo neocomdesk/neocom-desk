@@ -1,11 +1,15 @@
 import { isId, isPlainRecord } from './guards.js';
 import {
+  KILL_SUMMARY_MAX_ATTACKERS,
   type KillIndexEntry,
   type KillIndexKind,
   type KillRow,
+  type KillSummaryEntry,
   type LossRow,
 } from './killIndexKeys.js';
-import { MINUTE_MS } from './timeConstants.js';
+import { DAY_MS, MINUTE_MS } from './timeConstants.js';
+
+const MINUTES_PER_DAY = DAY_MS / MINUTE_MS;
 
 const FITTED_FLAGS = [
   [11, 34],
@@ -135,4 +139,34 @@ export function mergeEntries(
     if (losses.length > 0 || kills.length > 0) merged[id] = { losses, kills };
   }
   return merged;
+}
+
+export function summarizeEntries(
+  entries: Readonly<Record<string, KillIndexEntry>>,
+  from: string
+): Record<string, KillSummaryEntry> {
+  const fromMinute = Date.parse(`${from}T00:00:00Z`) / MINUTE_MS;
+  const summaries: Record<string, KillSummaryEntry> = {};
+  for (const [id, { kills, losses }] of Object.entries(entries)) {
+    const groups = new Map<string, number[]>();
+    for (const [, minute, systemId, , , , attackers, [ship]] of kills) {
+      if (minute < fromMinute) continue;
+      const group = [
+        Math.floor(minute / MINUTES_PER_DAY),
+        systemId,
+        ship,
+        Math.min(attackers, KILL_SUMMARY_MAX_ATTACKERS),
+      ];
+      const held = groups.get(group.join());
+      if (held) held[group.length] += 1;
+      else groups.set(group.join(), [...group, 1]);
+    }
+    const lossDays = losses
+      .filter(([, minute]) => minute >= fromMinute)
+      .map(([, minute]) => Math.floor(minute / MINUTES_PER_DAY));
+    if (groups.size > 0 || lossDays.length > 0) {
+      summaries[id] = [[...groups.values()].flat(), lossDays];
+    }
+  }
+  return summaries;
 }
