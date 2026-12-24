@@ -3435,17 +3435,11 @@
       "cancel": "取消"
     },
     "fitGoal": {
-      "add": "添加装配目标",
-      "title": "装配目标",
       "empty": "还没有已保存的装配。",
       "openFittings": "打开装配",
       "loading": "正在检查…",
       "unknown": "无法检查技能需求",
       "flyableNow": "现在可驾驶",
-      "flyableOn": "{{date}}可驾驶",
-      "notByEnd_other": "计划结束时仍无法驾驶 · 缺少 {{count}} 个技能等级",
-      "confirm_other": "{{name}}需要 {{count}} 个此计划未训练的技能等级。是否连同其前置技能一并添加？",
-      "confirmAdd": "添加并设置目标",
       "flyable": "{{date}}可驾驶"
     },
     "jumpToAdded": "跳转到它",
@@ -3481,7 +3475,38 @@
       "allComplete": "所有认证计划均已完成",
       "create": "创建计划",
       "loadFailed": "无法加载认证计划。"
-    }
+    },
+    "fromFit": {
+      "add": "从装配或舰船添加",
+      "title": "从装配、舰船或模块添加",
+      "searchPlaceholder": "装配、舰船或模块…",
+      "searchLabel": "搜索装配、舰船和模块",
+      "sourceLabel": "装配来源",
+      "sourceSaved": "已保存",
+      "sourceInGame": "游戏内",
+      "sourceCommunity": "社区",
+      "sourceCorp": "军团",
+      "sourceFleet": "舰队",
+      "sectionFits": "装配",
+      "sectionShips": "舰船",
+      "sectionModules": "模块和无人机",
+      "noMatches": "无匹配结果",
+      "mastery": "舰船专精",
+      "noMastery": "不含专精",
+      "masteryTier": "专精 {{level}}",
+      "trainTo": "所有技能训练到",
+      "needed": "按需",
+      "allLevel": "全部 {{level}}",
+      "include": "包含 {{name}}",
+      "trackGoal": "作为目标跟踪",
+      "addToPlan": "添加到计划",
+      "planDone": "计划完成于 {{date}}",
+      "skillsToTrain_other": "需训练 {{count}} 项技能",
+      "levelCount_other": "+{{count}} 级",
+      "masteryTierTrained": "专精 {{level}} (已训练)"
+    },
+    "levelAdding": "将添加",
+    "levelNeeded": "需要"
   },
   "skillCompare": {
     "title": "对比技能",
