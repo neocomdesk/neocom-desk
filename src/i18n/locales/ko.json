@@ -1727,6 +1727,13 @@
       "implantsHelp_other": "임플란트 또는 부스터 {{count}}개가 도움이 돼요",
       "findImplants": "임플란트 및 부스터 찾기",
       "settingsLabel": "검색 설정",
+      "budgetNote": {
+        "suggested": "이 피팅의 가격은 <price/>이므로 개선에 <room/>을 쓸 수 있어요. 한도를 없애려면 예산을 비우세요.",
+        "partlyPriced": "가격이 없는 부품은 포함되지 않아요.",
+        "none": "한도 없음: 교체 비용이 이 피팅 가격보다 훨씬 클 수 있어요.",
+        "unpriced": "지금은 이 피팅의 가격을 알 수 없어 한도가 없어요.",
+        "reset": "추천 예산 사용"
+      },
       "summaryNoCap": "예산 없음",
       "summaryCap": "예산 {{cap}}",
       "includeRigs": "리그",

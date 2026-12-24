@@ -1727,6 +1727,13 @@
       "implantsHelp_other": "有 {{count}} 个植入体或增效剂会有帮助",
       "findImplants": "查找植入体与增效剂",
       "settingsLabel": "搜索设置",
+      "budgetNote": {
+        "suggested": "此装配价格为 <price/>，因此还有 <room/> 可用于改进。清空预算即可取消上限。",
+        "partlyPriced": "没有价格的部件未计入。",
+        "none": "无上限：更换的花费可能远超此装配的价格。",
+        "unpriced": "目前无法获取此装配的价格，因此没有上限。",
+        "reset": "使用建议预算"
+      },
       "summaryNoCap": "无预算",
       "summaryCap": "预算 {{cap}}",
       "includeRigs": "改装件",

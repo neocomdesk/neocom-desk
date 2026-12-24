@@ -67,6 +67,22 @@ describe('runImproveSearch (real engine)', () => {
     expect(seen.makeover).toBe(false);
   });
 
+  it('searches without prices on a suggested budget, but not on a typed one', async () => {
+    const fitting = world.fit('Rifter', RIFTER);
+    const offline = {
+      ...world.ports(fitting),
+      prices: () => Promise.reject(new Error('offline')),
+    };
+    const search = (budgetSuggested: boolean) =>
+      runImproveSearch(
+        world.request(fitting, 'tank', { iskBudget: FIT_TOTAL, budgetSuggested }),
+        offline,
+        { signal: new AbortController().signal, shouldStop: () => true }
+      );
+    expect((await search(true))?.status).toBe('done');
+    await expect(search(false)).rejects.toThrow('Prices unavailable');
+  });
+
   it('runs both Defense sides for a tank goal under Shield, and keeps the neutral options apart', async () => {
     const fitting = world.fit('Rifter', RIFTER);
     const request = world.request(fitting, 'tank', { reach: 'rebalance', defense: 'shield' });

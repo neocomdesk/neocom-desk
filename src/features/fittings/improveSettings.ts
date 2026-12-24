@@ -2,6 +2,7 @@ import type { DefenseChoice } from '@/engine/fittings/improve';
 import type { DefenseSide } from '@/engine/fittings/improve';
 import type { ImproveSort } from '@/engine/fittings/improve';
 import type { ImproveConfig } from './improveSearch/types';
+import type { ImproveBudget } from './useImproveBudget';
 
 export type ImproveChoices = Omit<ImproveConfig, 'job' | 'space' | 'noPropulsion'> &
   Partial<Pick<ImproveConfig, 'job' | 'space' | 'noPropulsion'>> & { sort: ImproveSort };
@@ -15,6 +16,7 @@ export interface ImproveSettings {
   value: ImproveChoices;
   onChange: (patch: Partial<ImproveChoices>) => void;
   fittedSide?: DefenseSide | null;
+  budget?: Pick<ImproveBudget, 'source' | 'suggested' | 'fitPrice' | 'partlyPriced' | 'reset'>;
 }
 
 export const DEFENSE_SIDES: readonly DefenseSide[] = ['shield', 'armor'];

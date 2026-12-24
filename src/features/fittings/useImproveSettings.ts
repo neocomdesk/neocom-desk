@@ -196,7 +196,7 @@ const BY_ROLE = {
 };
 type PerRoleField = keyof typeof BY_ROLE;
 
-export type ImproveSettingValues = Omit<ImproveConfig, PerFitField> & {
+export type ImproveSettingValues = Omit<ImproveConfig, PerFitField | 'budgetSuggested'> & {
   goal: ImproveGoal;
   sort: ImproveSort;
 };

@@ -1782,6 +1782,13 @@
       "implantsHelp_other": "{{count}} Implantate oder Booster würden helfen",
       "findImplants": "Implantate & Booster finden",
       "settingsLabel": "Sucheinstellungen",
+      "budgetNote": {
+        "suggested": "Dieses Fitting kostet <price/>, also bleiben <room/> für Verbesserungen. Leeren Sie das Feld, um ohne Limit zu suchen.",
+        "partlyPriced": "Teile ohne Preis sind nicht eingerechnet.",
+        "none": "Kein Limit: Ein Austausch kann weit mehr kosten als dieses Fitting.",
+        "unpriced": "Für dieses Fitting gibt es gerade keinen Preis, daher gilt kein Limit.",
+        "reset": "Vorgeschlagenes Budget verwenden"
+      },
       "summaryNoCap": "kein Budget",
       "summaryCap": "Budget {{cap}}",
       "includeRigs": "Rigs",

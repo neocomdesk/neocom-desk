@@ -27,7 +27,7 @@ import type { TargetProfiles } from './targetProfiles';
 import type { FittingCatalogue } from './useFittingCatalogue';
 import { hullOf, useImprove } from './useImprove';
 import { useImproveSettings } from './useImproveSettings';
-import { LOOKUP_DEBOUNCE_MS, useDebouncedValue } from '@/lib/useDebouncedValue';
+import { useImproveBudget } from './useImproveBudget';
 import { isPerFit, type ImproveChoices, type PerFitField } from './improveSettings';
 import { hasImproveResults } from './improveHasResults';
 import type { FittingWorkspace } from './useFittingWorkspace';
@@ -82,8 +82,16 @@ export function useImproveDrawer({
     allowMutated: false,
   });
   const { goal, sort, ...rememberedConfig } = remembered.value;
-  const choices: ImproveChoices = { ...rememberedConfig, ...perFit, sort };
-  const onChange = (patch: Partial<ImproveChoices>) => {
+  const budget = useImproveBudget({
+    fitting,
+    typed: rememberedConfig.iskBudget,
+    open: isOpen && remembered.ready,
+    save: (iskBudget) => void remembered.set({ iskBudget }),
+  });
+  const { iskBudget, searchBudget } = budget;
+  const choices: ImproveChoices = { ...rememberedConfig, ...perFit, iskBudget, sort };
+  const onChange = ({ iskBudget: typed, ...patch }: Partial<ImproveChoices>) => {
+    if (typed !== undefined) budget.change(typed);
     const fields = Object.entries(patch);
     const fit = fields.filter(([field]) => isPerFit(field));
     const kept = fields.filter(([field]) => !isPerFit(field));
@@ -129,14 +137,18 @@ export function useImproveDrawer({
   const unloaded = fitting && chargeGroups ? unloadedWeapons(fitting, chargeGroups) : null;
   const chargeSteps = fitting && chargeGroups ? loadBestCharges(fitting, chargeGroups) : [];
 
-  const [searchBudget] = useDebouncedValue(rememberedConfig.iskBudget, LOOKUP_DEBOUNCE_MS);
   const search = useImprove(
     workspace.variants,
     catalogue,
     goal,
     targetProfiles.hydrated ? targetProfiles.selected : undefined,
-    isOpen && remembered.ready,
-    { ...rememberedConfig, iskBudget: searchBudget, ...perFit },
+    isOpen && remembered.ready && !budget.pending,
+    {
+      ...rememberedConfig,
+      iskBudget: searchBudget,
+      budgetSuggested: budget.source === 'suggested',
+      ...perFit,
+    },
     chargeSteps
   );
 
@@ -267,6 +279,7 @@ export function useImproveDrawer({
       settings={{
         value: choices,
         onChange,
+        budget,
         fittedSide: fitting
           ? fittedSide(fitting.modules, (typeId) => catalogue?.types[String(typeId)]?.groupID)
           : null,

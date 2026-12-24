@@ -100,6 +100,17 @@ const settings = (
   onChange,
 });
 
+const budget = (
+  value: Partial<NonNullable<ImproveSettings['budget']>>
+): NonNullable<ImproveSettings['budget']> => ({
+  source: 'suggested',
+  suggested: 125_000_000,
+  fitPrice: 100_000_000,
+  partlyPriced: false,
+  reset: vi.fn(),
+  ...value,
+});
+
 const renderPanel = (
   s: ImproveSearch,
   onApply = vi.fn(),
@@ -641,6 +652,37 @@ describe('ImprovePanel', () => {
     expect(screen.getByLabelText('Total budget (ISK)')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Armor' }));
     expect(config.onChange).toHaveBeenCalledWith({ defense: 'armor' });
+  });
+
+  it('says where a suggested budget comes from, and offers no reset', async () => {
+    const config: ImproveSettings = {
+      ...settings({ iskBudget: 125_000_000 }),
+      budget: budget({ source: 'suggested', partlyPriced: true }),
+    };
+    renderPanel(search({ status: 'idle' }), vi.fn(), vi.fn(), config);
+    expect(screen.getByRole('button', { name: /^Search settings.*budget 125M/ })).toBeVisible();
+    await openSettings();
+    const field = screen.getByLabelText('Total budget (ISK)');
+    expect(field).toHaveValue('125,000,000');
+    const note = document.getElementById(field.getAttribute('aria-describedby')!);
+    expect(note).toHaveTextContent(/^This fit costs 100M .*so there is 25M .*for improvements\./);
+    expect(note).toHaveTextContent(/Parts without a price aren't counted\.$/);
+    expect(
+      screen.queryByRole('button', { name: 'Use the suggested budget' })
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['none', null, 'No limit: swaps can cost far more than this fit.'],
+    ['typed', 900_000_000, ''],
+  ] as const)('offers the way back from a %s budget', async (source, iskBudget, note) => {
+    const reset = vi.fn();
+    const config = { ...settings({ iskBudget }), budget: budget({ source, reset }) };
+    renderPanel(search({ status: 'idle' }), vi.fn(), vi.fn(), config);
+    await openSettings();
+    expect(screen.getByLabelText('Total budget (ISK)')).toHaveAccessibleDescription(note);
+    await userEvent.click(screen.getByRole('button', { name: 'Use the suggested budget' }));
+    expect(reset).toHaveBeenCalledOnce();
   });
 
   it('hides Defense Choice on goals it does not change', async () => {

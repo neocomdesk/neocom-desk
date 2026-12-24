@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Caret, Checkbox, IskInput, SegmentedControl } from '@/components/ui';
 import { Collapse } from '@/components/ui/Collapse';
@@ -13,6 +14,7 @@ import {
   shownDefense,
   type ImproveSettings,
 } from './improveSettings';
+import { ImproveBudgetNote } from './ImproveBudgetNote';
 import { ImproveJobChoice } from './ImproveJobChoice';
 
 interface Props {
@@ -45,6 +47,7 @@ export function ImproveSettingsPanel({
   skillsPanelRef,
 }: Props) {
   const { t } = useTranslation();
+  const budgetNoteId = useId();
   const settingsSummary = [
     ...(settings.value.job
       ? [
@@ -118,15 +121,25 @@ export function ImproveSettingsPanel({
           <p className="text-text-dim text-xs">
             {t(`fittings.improve.reachHint.${settings.value.reach}`)}
           </p>
-          <label className="block space-y-1 text-sm">
-            <span>{t('fittings.improve.cap')}</span>
-            <IskInput
-              value={settings.value.iskBudget === null ? '' : String(settings.value.iskBudget)}
-              onChange={(value) =>
-                settings.onChange({ iskBudget: value === '' ? null : Number(value) })
-              }
-            />
-          </label>
+          <div className="space-y-1">
+            <label className="block space-y-1 text-sm">
+              <span>{t('fittings.improve.cap')}</span>
+              <IskInput
+                aria-describedby={settings.budget ? budgetNoteId : undefined}
+                value={settings.value.iskBudget === null ? '' : String(settings.value.iskBudget)}
+                onChange={(value) =>
+                  settings.onChange({ iskBudget: value === '' ? null : Number(value) })
+                }
+              />
+            </label>
+            {settings.budget && (
+              <ImproveBudgetNote
+                id={budgetNoteId}
+                budget={settings.budget}
+                iskBudget={settings.value.iskBudget}
+              />
+            )}
+          </div>
           {TANK_GOALS.has(goal) && (
             <>
               <SegmentedControl<DefenseChoice>

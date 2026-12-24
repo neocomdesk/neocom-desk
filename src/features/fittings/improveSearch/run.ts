@@ -58,7 +58,7 @@ export async function runImproveSearch(
   ]);
   if (signal.aborted) return null;
   const { iskBudget } = config;
-  if (iskBudget !== null && (prices === null || fitTotal === null))
+  if (iskBudget !== null && !config.budgetSuggested && (prices === null || fitTotal === null))
     throw new Error('Prices unavailable for the spend cap');
   if (iskBudget !== null && fitTotal !== null && iskBudget < fitTotal)
     return { status: 'belowPrice', budget: iskBudget, fitTotal };

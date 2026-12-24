@@ -1837,6 +1837,13 @@
       "implantsHelp_other": "{{count}} implants ou boosters aideraient",
       "findImplants": "Trouver des implants et boosters",
       "settingsLabel": "Paramètres de recherche",
+      "budgetNote": {
+        "suggested": "Ce fit coûte <price/>, il reste donc <room/> pour l'améliorer. Effacez le budget pour ne fixer aucune limite.",
+        "partlyPriced": "Les pièces sans prix ne sont pas comptées.",
+        "none": "Aucune limite : les échanges peuvent coûter bien plus que ce fit.",
+        "unpriced": "Ce fit n'a pas de prix pour le moment, il n'y a donc aucune limite.",
+        "reset": "Utiliser le budget suggéré"
+      },
       "summaryNoCap": "pas de budget",
       "summaryCap": "budget {{cap}}",
       "includeRigs": "Rigs",

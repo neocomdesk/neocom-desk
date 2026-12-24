@@ -23,6 +23,7 @@ export interface ImproveConfig {
   noPropulsion: boolean;
   reach: ImproveReach;
   iskBudget: number | null;
+  budgetSuggested?: boolean;
   defense: DefenseChoice;
   includeRigs: boolean;
   includeOfficer: boolean;
