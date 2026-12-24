@@ -17986,7 +17986,7 @@
           "push": "Texte des notifications push, si activées :",
           "pushKept": "les alertes des 72 prochaines heures, plus les alertes déjà envoyées pendant 30 jours.",
           "idle": "Un compte qu’aucun appareil n’a synchronisé depuis :",
-          "idleKept": "90 jours, puis toutes ses données synchronisées sont supprimées et le personnage est retiré de ses Communautés et de la liste des personnages qui sont les vôtres. Une Communauté qu’il dirige est supprimée.",
+          "idleKept": "90 jours, puis toutes ses données synchronisées sont supprimées et le personnage est retiré de ses Communautés et de la liste des personnages qui sont les vôtres. Une Communauté qu’il dirige est supprimée. La liste des personnages qui sont les vôtres est supprimée plus tôt si rien ne l’utilise (vérification quotidienne).",
           "community": "Ce que vous avez partagé dans une Communauté :",
           "communityKept": "jusqu’à ce que vous partiez, qu’un admin vous retire, ou que la Communauté soit supprimée. Alors c’est supprimé aussitôt.",
           "communityRequests": "Demandes de Communauté, avec leurs Engagements :",

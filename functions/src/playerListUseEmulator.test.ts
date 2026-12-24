@@ -3,7 +3,7 @@ import { BILLED_BY_COLLECTION, BOOKS_COLLECTION } from './corpTaxBook.js';
 import { DISCORD_LINKS } from './discordInstallTypes.js';
 import { PLAYERS_COLLECTION, PLAYER_CHARACTERS_COLLECTION } from './playerLayerStore.js';
 import { playerListInUse, playerListUseOf } from './playerListUse.js';
-import { runPurgeUnusedPlayerLists } from './purgeJobs.js';
+import { PLAYER_LIST_PAGE_SIZE, runPurgeUnusedPlayerLists } from './purgeJobs.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
 
@@ -65,13 +65,14 @@ emulatorSuite('who uses a list of Characters', () => {
   it('counts a book corporation, a bill, a Discord link and an officer grouping', async () => {
     const use = await playerListUseOf({ db, affiliations }, [1, 2, 3, 4, 5, 6, 7, 8]);
     expect(Object.fromEntries(use)).toEqual({
-      1: true,
-      2: true,
-      3: true,
-      4: true,
-      5: false,
-      6: false,
-      7: false,
+      1: 'used',
+      2: 'used',
+      3: 'used',
+      4: 'used',
+      5: 'unused',
+      6: 'unused',
+      7: 'unused',
+      8: 'unknown',
     });
   });
 
@@ -87,7 +88,10 @@ emulatorSuite('who uses a list of Characters', () => {
     await seedList([8]);
     homes.set(9, PLAIN_CORP);
     await seedList([9], new Date(NOW).toISOString());
-    expect(await runPurgeUnusedPlayerLists(db, affiliations, NOW)).toBe(1);
+    expect(await runPurgeUnusedPlayerLists(db, affiliations, NOW)).toEqual({
+      deleted: 1,
+      failed: 0,
+    });
     expect(await lists()).toEqual([1, 8, 9]);
     const links = await db.collection(PLAYER_CHARACTERS_COLLECTION).get();
     expect(links.docs.map((d) => Number(d.id)).sort()).toEqual([1, 6, 8, 9]);
@@ -96,7 +100,39 @@ emulatorSuite('who uses a list of Characters', () => {
   it('deletes nothing when EVE cannot be read', async () => {
     await seedList([5, 7]);
     const down: AffiliationLookup = () => Promise.reject(new Error('down'));
-    expect(await runPurgeUnusedPlayerLists(db, down, NOW)).toBe(0);
+    expect(await runPurgeUnusedPlayerLists(db, down, NOW)).toEqual({ deleted: 0, failed: 1 });
+    expect(await lists()).toEqual([5]);
+  });
+
+  it('reaches the second page, and one failing list does not stop the others', async () => {
+    const ids = Array.from({ length: PLAYER_LIST_PAGE_SIZE + 5 }, (_, i) => 1000 + i);
+    const batch = db.batch();
+    for (const id of ids) {
+      homes.set(id, PLAIN_CORP);
+      const list = { id: String(id), characterIds: [id], uids: [], updatedAt: OLD };
+      batch.set(db.collection(PLAYERS_COLLECTION).doc(String(id)), list);
+    }
+    await batch.commit();
+    const flaky: AffiliationLookup = (asked) =>
+      asked.includes(1001) ? Promise.reject(new Error('bad id')) : affiliations(asked);
+    expect(await runPurgeUnusedPlayerLists(db, flaky, NOW)).toEqual({
+      deleted: ids.length - 1,
+      failed: 1,
+    });
+    expect(await lists()).toEqual([1001]);
+  });
+
+  it('deletes nothing while the Miner index is missing', async () => {
+    await seedList([5, 7]);
+    const noIndex = Object.assign(Object.create(db) as typeof db, {
+      collectionGroup: () => {
+        throw Object.assign(new Error('index'), { code: 9 });
+      },
+    });
+    expect(await runPurgeUnusedPlayerLists(noIndex, affiliations, NOW)).toEqual({
+      deleted: 0,
+      failed: 1,
+    });
     expect(await lists()).toEqual([5]);
   });
 });

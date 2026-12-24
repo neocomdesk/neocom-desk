@@ -17986,7 +17986,7 @@
           "push": "Texto de notificaciones push, si están activadas:",
           "pushKept": "las próximas 72 horas de alertas, más las alertas ya enviadas durante 30 días.",
           "idle": "Una cuenta que ningún dispositivo ha sincronizado durante:",
-          "idleKept": "90 días, y luego se borran todos sus datos sincronizados y el personaje se quita de sus Comunidades y del registro de qué personajes son tuyos. Una Comunidad que administra se borra.",
+          "idleKept": "90 días, y luego se borran todos sus datos sincronizados y el personaje se quita de sus Comunidades y del registro de qué personajes son tuyos. Una Comunidad que administra se borra. El registro de qué personajes son tuyos se borra antes si nada lo usa (se comprueba a diario).",
           "community": "Lo que compartiste en una Comunidad:",
           "communityKept": "hasta que salgas, un administrador te expulse o se borre la Comunidad. Entonces se borra de inmediato.",
           "communityRequests": "Solicitudes de la Comunidad, con sus Compromisos:",

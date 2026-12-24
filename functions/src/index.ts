@@ -1665,7 +1665,14 @@ export const dailyHousekeeping = onSchedule(
         },
         {
           name: 'purgeUnusedPlayerLists',
-          run: () => runPurgeUnusedPlayerLists(firestore(), sharedPopAffiliations, Date.now()),
+          run: async () => {
+            const { deleted, failed } = await runPurgeUnusedPlayerLists(
+              firestore(),
+              sharedPopAffiliations,
+              Date.now()
+            );
+            logInfo('Unused Player list purge done', { deleted, failed });
+          },
         },
         {
           name: 'sweepCommunityRequests',

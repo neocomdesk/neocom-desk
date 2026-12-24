@@ -60,24 +60,12 @@ function playerDoc(characterIds: number[], id: string, now: number): PlayerDoc {
   };
 }
 
-async function dropSoldLink(
-  deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
-  characterId: number,
-  ownerHash: string
-): Promise<boolean> {
-  const sold = await deps.store.transact(async (tx) => {
-    const link = (await tx.getLinks([characterId])).get(characterId);
-    return link !== undefined && link.ownerHash !== ownerHash;
-  });
-  return sold && (await unlinkPlayerCharacter(deps, characterId, null)).unlinked;
-}
-
 export async function playerListUsed(
   deps: Pick<PlayerLayerDeps, 'store' | 'now' | 'listInUse'>,
   caller: Caller
 ): Promise<{ used: boolean }> {
   const characterId = signedInCharacter(caller);
-  await dropSoldLink(deps, characterId, caller.ownerHash);
+  await unlinkWhen(deps, characterId, (link) => link.ownerHash !== caller.ownerHash);
   return { used: await deps.listInUse(new Map([[characterId, caller.ownerHash]])) };
 }
 
@@ -124,7 +112,8 @@ export async function claimPlayerCharacters(
   if (!linkingDiscord && !(await deps.listInUse(proven))) {
     const dropped: number[] = [];
     for (const [id, ownerHash] of proven)
-      if (await dropSoldLink(deps, id, ownerHash)) dropped.push(id);
+      if ((await unlinkWhen(deps, id, (link) => link.ownerHash !== ownerHash)).unlinked)
+        dropped.push(id);
     return { playerId: '', characterIds: [], dropped };
   }
 
@@ -257,14 +246,41 @@ async function rekeyPlayer(
   }
 }
 
-export async function unlinkPlayerCharacter(
+export function unlinkPlayerCharacter(
   deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
   characterId: number,
   ownerHash: string | null
 ): Promise<{ unlinked: boolean }> {
+  return unlinkWhen(
+    deps,
+    characterId,
+    (link) => ownerHash === null || link.ownerHash === ownerHash
+  );
+}
+
+export async function deletePlayerIfUnchanged(
+  store: PlayerLayerStore,
+  seen: PlayerDoc
+): Promise<boolean> {
+  return store.transact(async (tx) => {
+    const current = (await tx.getPlayers([seen.id])).get(seen.id);
+    if (current?.updatedAt !== seen.updatedAt) return false;
+    const links = await tx.getLinks(current.characterIds);
+    for (const link of links.values())
+      if (link.playerId === seen.id) tx.deleteLink(link.characterId);
+    tx.deletePlayer(seen.id);
+    return true;
+  });
+}
+
+async function unlinkWhen(
+  deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
+  characterId: number,
+  matches: (link: PlayerCharacterDoc) => boolean
+): Promise<{ unlinked: boolean }> {
   return deps.store.transact(async (tx) => {
     const link = (await tx.getLinks([characterId])).get(characterId);
-    if (!link || (ownerHash !== null && link.ownerHash !== ownerHash)) return { unlinked: false };
+    if (!link || !matches(link)) return { unlinked: false };
     const pid = link.playerId;
     const player = (await tx.getPlayers([pid])).get(pid);
     const remaining = (player?.characterIds ?? []).filter((id) => id !== characterId);

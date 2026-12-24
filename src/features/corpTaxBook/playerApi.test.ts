@@ -127,7 +127,15 @@ describe('claimPlayerCharactersWhenUsed', () => {
     expect(callRouted).toHaveBeenCalledTimes(4);
   });
 
-  it('sends nothing when a check fails, and asks again next time', async () => {
+  it('waits after a check even when one Character has an expired login', async () => {
+    answer([]);
+    ensureSignedIn.mockImplementationOnce(() => Promise.reject(new Error('expired')));
+    await claimPlayerCharactersWhenUsed([1, 2], NOW);
+    await claimPlayerCharactersWhenUsed([1, 2], NOW + 1);
+    expect(callRouted).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends nothing when every check fails, and asks again next time', async () => {
     callRouted.mockRejectedValue(new Error('offline'));
     expect(await claimPlayerCharactersWhenUsed([1], NOW)).toBeNull();
     await claimPlayerCharactersWhenUsed([1], NOW + 1);

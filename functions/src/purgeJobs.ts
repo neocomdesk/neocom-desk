@@ -5,7 +5,7 @@ import { deleteAlertGrant as deleteAlertGrantFor, type AlertGrantDeps } from './
 import { deleteCorpSyncGrantsHeldBy, type CorpSyncDeps } from './corpSyncGrant.js';
 import { purgeCharacterCommunities } from './communitiesStore.js';
 import { purgeOwnFleetOps } from './fleetOpsStore.js';
-import { unlinkPlayerCharacter, type PlayerDoc } from './playerLayer.js';
+import { deletePlayerIfUnchanged, unlinkPlayerCharacter, type PlayerDoc } from './playerLayer.js';
 import { PLAYERS_COLLECTION, firestorePlayerLayerStore } from './playerLayerStore.js';
 import { playerListUseOf } from './playerListUse.js';
 import type { AffiliationLookup } from './sharedPopsEsi.js';
@@ -26,7 +26,7 @@ import {
   lastSyncedAtOf,
   staleAccountCutoff,
 } from './purgeStaleAccounts.js';
-import { isMissingIndex } from './indexedSweep.js';
+import { isMissingIndex, pages } from './indexedSweep.js';
 
 export async function runPurgeNotificationFeed(): Promise<void> {
   const db = firestore();
@@ -191,47 +191,41 @@ export async function runPurgeStaleAccounts({
 }
 
 export const PLAYER_LIST_PAGE_SIZE = 100;
-export const PLAYER_LIST_MAX_PAGES = 100;
+export const PLAYER_LIST_MAX_FAILURES = 20;
 
 export async function runPurgeUnusedPlayerLists(
   db: FirebaseFirestore.Firestore,
   affiliations: AffiliationLookup,
   now: number
-): Promise<number> {
+): Promise<{ deleted: number; failed: number }> {
   const store = firestorePlayerLayerStore(db);
+  const unused = async (characterIds: readonly number[]) => {
+    const use = await playerListUseOf({ db, affiliations }, characterIds);
+    return (list: PlayerDoc) => list.characterIds.every((id) => use.get(id) === 'unused');
+  };
   const newest = new Date(now - DAY_MS).toISOString();
   let deleted = 0;
-  let after: FirebaseFirestore.QueryDocumentSnapshot | undefined;
-  for (let page = 0; page < PLAYER_LIST_MAX_PAGES; page += 1) {
-    const base = db.collection(PLAYERS_COLLECTION).orderBy('__name__').limit(PLAYER_LIST_PAGE_SIZE);
-    const { docs } = await (after ? base.startAfter(after) : base).get();
-    if (docs.length === 0) return deleted;
-    after = docs[docs.length - 1];
-    try {
-      const lists = docs.map((doc) => doc.data() as PlayerDoc).filter((p) => p.updatedAt < newest);
-      const use = await playerListUseOf(
-        { db, affiliations },
-        lists.flatMap((p) => p.characterIds)
-      );
-      for (const list of lists) {
-        if (list.characterIds.some((id) => use.get(id) !== false)) continue;
-        await store.transact(async (tx) => {
-          const current = (await tx.getPlayers([list.id])).get(list.id);
-          if (current?.updatedAt !== list.updatedAt) return;
-          const links = await tx.getLinks(current.characterIds);
-          for (const link of links.values())
-            if (link.playerId === list.id) tx.deleteLink(link.characterId);
-          tx.deletePlayer(list.id);
+  let failed = 0;
+  for await (const docs of pages(
+    db.collection(PLAYERS_COLLECTION),
+    '__name__',
+    PLAYER_LIST_PAGE_SIZE
+  )) {
+    const lists = docs.map((doc) => doc.data() as PlayerDoc).filter((p) => p.updatedAt < newest);
+    const maybeUnused = await unused(lists.flatMap((p) => p.characterIds)).catch(() => () => true);
+    for (const list of lists.filter(maybeUnused)) {
+      try {
+        if (!(await unused(list.characterIds))(list)) continue;
+        if (await deletePlayerIfUnchanged(store, list)) deleted += 1;
+      } catch (err) {
+        failed += 1;
+        logWarn('Unused Player list purge: a list failed, will retry', {
+          error: err instanceof Error ? err.name : 'unknown',
         });
-        deleted += 1;
+        if (failed >= PLAYER_LIST_MAX_FAILURES)
+          throw new Error('Unused Player list purge: too many lists failed', { cause: err });
       }
-    } catch (err) {
-      logWarn('Unused Player list purge: page failed, will retry', {
-        error: err instanceof Error ? err.name : 'unknown',
-      });
     }
-    if (docs.length < PLAYER_LIST_PAGE_SIZE) return deleted;
   }
-  logWarn('Unused Player list purge: page limit reached', { deleted });
-  return deleted;
+  return { deleted, failed };
 }

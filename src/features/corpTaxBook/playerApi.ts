@@ -1,6 +1,7 @@
 import { getValidAccessToken } from '@/auth/session';
 import { underFirebaseSession } from '@/features/communities/pledgeWrites';
 import { HOUR_MS } from '@/lib/age';
+import { readLocal, writeLocal } from '@/lib/safeLocalStorage';
 import { callRouted } from '@/sync/routedCallable';
 import { callSignedIn } from '@/sync/signedInCallable';
 import { ensureSignedIn } from '@/sync/syncAuth';
@@ -13,36 +14,17 @@ export interface ClaimResult {
   dropped: number[];
 }
 
-export const UNUSED_LIST_RECHECK_MS = 6 * HOUR_MS;
+export const UNUSED_LIST_RECHECK_MS = HOUR_MS;
 const UNUSED_LIST_KEY = 'neocom.playerListUnused';
-
-function unusedCheckedAt(characters: string): number {
-  try {
-    const held = JSON.parse(localStorage.getItem(UNUSED_LIST_KEY) ?? 'null') as {
-      characters?: unknown;
-      at?: unknown;
-    } | null;
-    return held?.characters === characters && typeof held.at === 'number' ? held.at : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function noteUnused(characters: string, at: number): void {
-  try {
-    localStorage.setItem(UNUSED_LIST_KEY, JSON.stringify({ characters, at }));
-  } catch {
-    return;
-  }
-}
 
 export async function claimPlayerCharactersWhenUsed(
   characterIds: readonly number[],
   now: number = Date.now()
 ): Promise<ClaimResult | null> {
   const characters = [...characterIds].sort((a, b) => a - b).join(',');
-  if (now - unusedCheckedAt(characters) < UNUSED_LIST_RECHECK_MS) return null;
-  let failed = false;
+  const [checked, at] = readLocal(UNUSED_LIST_KEY)?.split('@') ?? [];
+  if (checked === characters && now - Number(at) < UNUSED_LIST_RECHECK_MS) return null;
+  let answered = false;
   let user: number | undefined;
   for (const characterId of characterIds) {
     try {
@@ -51,17 +33,16 @@ export async function claimPlayerCharactersWhenUsed(
         'playerListUsedCallable',
         {}
       );
+      answered = true;
       if (used) {
         user = characterId;
         break;
       }
-    } catch {
-      failed = true;
-    }
+    } catch {}
   }
   if (user !== undefined)
     return claimPlayerCharacters([user, ...characterIds.filter((id) => id !== user)]);
-  if (!failed) noteUnused(characters, now);
+  if (answered) writeLocal(UNUSED_LIST_KEY, `${characters}@${now}`);
   return null;
 }
 

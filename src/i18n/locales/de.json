@@ -17168,7 +17168,7 @@
           "push": "Text von Push-Benachrichtigungen, falls aktiv:",
           "pushKept": "die Benachrichtigungen der nächsten 72 Stunden sowie bereits gesendete Benachrichtigungen 30 Tage lang.",
           "idle": "Ein Konto, das kein Gerät synchronisiert hat seit:",
-          "idleKept": "90 Tagen; dann werden alle seine synchronisierten Daten gelöscht und der Charakter wird aus seinen Communities und aus dem Eintrag, welche Charaktere Ihnen gehören, entfernt. Eine Community, die er verwaltet, wird gelöscht.",
+          "idleKept": "90 Tagen; dann werden alle seine synchronisierten Daten gelöscht und der Charakter wird aus seinen Communities und aus dem Eintrag, welche Charaktere Ihnen gehören, entfernt. Eine Community, die er verwaltet, wird gelöscht. Der Eintrag, welche Charaktere Ihnen gehören, wird früher gelöscht, wenn nichts ihn nutzt (tägliche Prüfung).",
           "community": "Was Sie in einer Community geteilt haben:",
           "communityKept": "bis Sie austreten, ein Admin Sie entfernt oder die Community gelöscht wird. Dann wird es sofort gelöscht.",
           "communityRequests": "Community-Anfragen mit ihren Zusagen:",
