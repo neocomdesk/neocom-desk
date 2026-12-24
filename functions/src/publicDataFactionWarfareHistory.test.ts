@@ -8,6 +8,7 @@ import {
 import { addDays } from './marketOpenPrices.js';
 import { FACTION_WARFARE_STATE_R2_KEY } from './publicDataFactionWarfare.js';
 import {
+  BACKFILL_DAYS,
   backfillFactionWarfare,
   factionWarfareDayIndexUrl,
 } from './publicDataFactionWarfareHistory.js';
@@ -56,7 +57,7 @@ describe('backfillFactionWarfare', () => {
     );
     const { added, missing } = await run();
     expect(added).toEqual(['2026-12-21', '2026-12-23']);
-    expect(missing).toHaveLength(FW_HISTORY_DAYS - 3);
+    expect(missing).toHaveLength(BACKFILL_DAYS - 3);
     expect(missing).toContain('2026-12-22');
     expect(put.mock.calls[0]![0]).toBe(FACTION_WARFARE_STATE_R2_KEY);
     expect(written().days).toEqual([

@@ -1,6 +1,6 @@
 name: Public data - faction warfare history
 
-# Run by hand. Fills missing days of the systems-held history (up to 90) from
+# Run by hand. Fills missing days of the systems-held history (last 30) from
 # EVE Ref's archive (data.everef.net/faction-warfare-systems). Days we saved
 # ourselves are kept. It shares the lawless systems job's concurrency group,
 # because both write faction-warfare/state.json; the next 15 min run publishes

@@ -1,9 +1,6 @@
-import { PassThrough, Readable, pipeline } from 'node:stream';
 import { json } from 'node:stream/consumers';
-import unbzip2Stream from 'unbzip2-stream';
-import { ESI_USER_AGENT } from './esiClient.js';
+import { fetchEveRef, unpackBz2 } from './everefArchive.js';
 import {
-  FW_HISTORY_DAYS,
   heldBy,
   parseFactionWarfareState,
   parseWarSystems,
@@ -12,13 +9,14 @@ import {
 } from './factionWarfareSnapshot.js';
 import { addDays, dateRange, pickLastSnapshot } from './marketOpenPrices.js';
 import {
-  FACTION_WARFARE_STATE_HEADERS,
   FACTION_WARFARE_STATE_R2_KEY,
+  putFactionWarfareState,
 } from './publicDataFactionWarfare.js';
 import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } from './r2Client.js';
 import { utcDay } from './timeConstants.js';
 
 const ARCHIVE_BASE = 'https://data.everef.net/faction-warfare-systems/history';
+export const BACKFILL_DAYS = 30;
 const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 export interface FactionWarfareHistoryDeps {
@@ -37,30 +35,13 @@ export function factionWarfareDayIndexUrl(date: string): string {
   return `${ARCHIVE_BASE}/${date.slice(0, 4)}/${date}/index.json`;
 }
 
-async function fetchArchive(url: string, fetchImpl: typeof fetch): Promise<Response | null> {
-  const response = await fetchImpl(url, {
-    headers: { 'User-Agent': ESI_USER_AGENT },
-    signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok || !response.body) {
-    throw new Error(`EVE Ref faction warfare archive: HTTP ${response.status} for ${url}`);
-  }
-  return response;
-}
-
 async function readHeldDay(date: string, fetchImpl: typeof fetch): Promise<HeldDay | null> {
-  const listing = await fetchArchive(factionWarfareDayIndexUrl(date), fetchImpl);
-  if (listing === null) return null;
-  const snapshot = pickLastSnapshot(await listing.json(), date, '.json.bz2');
-  if (snapshot === null) throw new Error(`EVE Ref faction warfare archive: no file for ${date}`);
-  const file = await fetchArchive(snapshot.url, fetchImpl);
-  if (file === null) return null;
-  const compressed = Readable.fromWeb(
-    file.body as import('node:stream/web').ReadableStream<Uint8Array>
-  );
-  const unpacked = pipeline(compressed, unbzip2Stream(), new PassThrough(), () => {});
-  const systems = parseWarSystems(await json(unpacked));
+  const options = { fetchImpl, timeoutMs: DOWNLOAD_TIMEOUT_MS };
+  const listing = await fetchEveRef(factionWarfareDayIndexUrl(date), options);
+  const snapshot = listing && pickLastSnapshot(await listing.json(), date, '.json.bz2');
+  const file = snapshot && (await fetchEveRef(snapshot.url, options));
+  if (!file) return null;
+  const systems = parseWarSystems(await json(unpackBz2(file)));
   if (systems === null) throw new Error(`EVE Ref faction warfare archive: unreadable ${date}`);
   return { date, held: heldBy(systems) };
 }
@@ -72,7 +53,7 @@ export async function backfillFactionWarfare(
   const today = utcDay((deps.now ?? Date.now)());
   const state = parseFactionWarfareState(await deps.get(FACTION_WARFARE_STATE_R2_KEY));
   const saved = new Set(state.days.map((d) => d.date));
-  const wanted = dateRange(addDays(today, 1 - FW_HISTORY_DAYS), addDays(today, -1)).filter(
+  const wanted = dateRange(addDays(today, 1 - BACKFILL_DAYS), addDays(today, -1)).filter(
     (date) => !saved.has(date)
   );
   const past: HeldDay[] = [];
@@ -83,11 +64,7 @@ export async function backfillFactionWarfare(
     else past.push(day);
   }
   if (past.length > 0) {
-    await deps.put(
-      FACTION_WARFARE_STATE_R2_KEY,
-      JSON.stringify(withPastDays(state, past)),
-      FACTION_WARFARE_STATE_HEADERS
-    );
+    await putFactionWarfareState(deps.put, withPastDays(state, past));
   }
   return { added: past.map((d) => d.date), missing };
 }

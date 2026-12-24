@@ -35,10 +35,10 @@ export function HeldHistory({ days, sides }: { days: readonly WarfareDay[]; side
   const high = Math.max(...held) + 1;
   const step = WIDTH / (points[points.length - 1].day + 1);
   const y = (value: number) => HEIGHT - ((value - low) / (high - low)) * HEIGHT;
-  const line = points.map(
-    (p, i) =>
-      `${i ? 'L' : 'M'}${p.day * step},${y(p.held)} H${(points[i + 1]?.day ?? p.day + 1) * step}`
-  );
+  const line = points.map((p, i) => {
+    const joins = points[i - 1]?.day === p.day - 1;
+    return `${joins ? 'L' : 'M'}${p.day * step},${y(p.held)} H${(p.day + 1) * step}`;
+  });
   const summary = t('travel.factionWarfare.historyChange', { change: signed(change), date: since });
   return (
     <Panel title={title} meta={summary}>
