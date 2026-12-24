@@ -2,7 +2,7 @@ export const REPO = 'neocomdesk/neocom-desk';
 export const REF = 'develop';
 
 export const SCHEDULES = {
-  '*/15 * * * *': ['public-data-lawless-systems.yml'],
+  '*/15 * * * *': ['public-data-lawless-systems.yml', 'public-data-kill-store.yml'],
   '*/30 * * * *': ['public-data-contract-offers.yml', 'public-data-hauling-books.yml'],
   '17 */6 * * *': ['public-data-active-wars.yml'],
 };
