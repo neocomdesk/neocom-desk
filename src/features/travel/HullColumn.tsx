@@ -26,7 +26,7 @@ export function ShipUseCounts({ ship }: { ship: ShipUse }) {
   );
 }
 
-export function FitNote({
+function FitNote({
   killmailId,
   label,
   basis,

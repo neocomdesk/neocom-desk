@@ -4,6 +4,7 @@ import '@/i18n';
 import { DAY_MS } from '@/lib/age';
 import type { KillGroupReport } from '../../../functions/src/killIndexKeys';
 import { CorpVersus } from './CorpVersus';
+import { useOwnReport } from './useOwnReport';
 
 const OURS = 98000001;
 const THEIRS = 98000002;
@@ -36,45 +37,42 @@ beforeEach(() => {
   });
 });
 
+function Versus(props: {
+  theirs: KillGroupReport;
+  groupId: number;
+  memberIds: readonly number[] | null;
+}) {
+  const own = useOwnReport(props.groupId, props.memberIds);
+  return own && <CorpVersus theirs={props.theirs} groupId={props.groupId} own={own} />;
+}
+
 const rowText = (name: string) =>
-  [...screen.getByRole('rowheader', { name }).closest('tr')!.querySelectorAll('td')].map(
-    (cell) => cell.textContent
-  );
+  [...screen.getByText(name).closest('tr')!.querySelectorAll('td')].map((cell) => cell.textContent);
 
 describe('CorpVersus', () => {
-  it("sets your corporation's figures beside theirs", async () => {
-    render(<CorpVersus theirs={theirs} groupId={THEIRS} memberIds={[]} />);
+  it('shows how often each side killed the other, and when last', async () => {
+    render(<Versus theirs={theirs} groupId={THEIRS} memberIds={[]} />);
     expect(await screen.findByRole('table', { name: 'Against your corporation' })).toBeTruthy();
     expect(readGroupReport).toHaveBeenCalledWith('corporations', OURS);
-    expect(rowText('Kills of the other, last 90 days')).toEqual(['12', '4']);
-    expect(rowText('Kills, last 30 days')).toEqual(['140', '1,412']);
-    expect(rowText('Losses, last 30 days')).toEqual(['31', '80']);
-    expect(screen.getByRole('img').getAttribute('aria-label')).toMatch(/Yours.*Theirs/);
+    expect(rowText('Your kills of them')).toEqual(['Your kills of them', '12', '12/3/2026']);
+    expect(rowText('Their kills of you')).toEqual(['Their kills of you', '4', '11/13/2026']);
   });
 
   it('shows nothing for your own corporation, your alliance, or without a corporation', () => {
     const { container, rerender } = render(
-      <CorpVersus theirs={theirs} groupId={OURS} memberIds={[]} />
+      <Versus theirs={theirs} groupId={OURS} memberIds={[]} />
     );
-    rerender(<CorpVersus theirs={theirs} groupId={99000001} memberIds={[OURS]} />);
-    rerender(<CorpVersus theirs={theirs} groupId={99000001} memberIds={null} />);
+    rerender(<Versus theirs={theirs} groupId={99000001} memberIds={[OURS]} />);
+    rerender(<Versus theirs={theirs} groupId={99000001} memberIds={null} />);
     ownId = null;
-    rerender(<CorpVersus theirs={theirs} groupId={THEIRS} memberIds={[]} />);
+    rerender(<Versus theirs={theirs} groupId={THEIRS} memberIds={[]} />);
     expect(container.textContent).toBe('');
     expect(readGroupReport).not.toHaveBeenCalled();
   });
 
-  it('names no busiest hour for a side with no kills or losses', async () => {
-    const quiet = { ...theirs, hours: new Array<number>(168).fill(0) };
-    render(<CorpVersus theirs={quiet} groupId={THEIRS} memberIds={[]} />);
-    const label = (await screen.findByRole('img')).getAttribute('aria-label');
-    expect(label).toContain('Yours: busiest');
-    expect(label).not.toContain('Theirs: busiest');
-  });
-
   it('shows nothing while either report has no list of kills', async () => {
     const { container } = render(
-      <CorpVersus theirs={{ ...theirs, victims: undefined }} groupId={THEIRS} memberIds={[]} />
+      <Versus theirs={{ ...theirs, victims: undefined }} groupId={THEIRS} memberIds={[]} />
     );
     await waitFor(() => expect(readGroupReport).toHaveBeenCalled());
     expect(container.textContent).toBe('');
