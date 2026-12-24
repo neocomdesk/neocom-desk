@@ -9,6 +9,7 @@ import { type Budget, GaugeSwatch } from './RimGauge';
 import { budgetValue } from './ringFormat';
 import { eyebrowClassName as MICRO_LABEL } from '@/components/ui/eyebrowClassName';
 import { fmt1 } from '../stats/fixedFormat';
+import { cx } from '@/lib/cx';
 
 export function Readout({
   gauge,
@@ -26,7 +27,13 @@ export function Readout({
   const value = budgetValue(t, budget);
   const fixable = gauge === 'cpu' || gauge === 'powergrid' || gauge === 'calibration';
   return (
-    <div className={`min-w-0 text-xs tabular-nums ${align === 'end' ? 'text-right' : ''}`}>
+    <div
+      className={cx(
+        'min-w-0 text-xs tabular-nums',
+        align === 'end' && 'text-right',
+        !overBudget && 'stream:hidden'
+      )}
+    >
       <div
         role="meter"
         aria-label={budget.label}
@@ -66,7 +73,7 @@ export function ModuleStateLegend() {
   return (
     <ul
       aria-label={t('fittings.ring.legend.title')}
-      className="mx-auto flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-text-dim"
+      className="mx-auto flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-text-dim stream:hidden"
     >
       {states.map((state) => (
         <li key={state} className="flex items-center gap-1.5">

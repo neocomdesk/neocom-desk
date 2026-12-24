@@ -19,6 +19,14 @@ const RACK_SIZE_ATTRIBUTE_IDS = new Set<number>([
   DOGMA_ATTRIBUTE.lowSlots,
 ]);
 
+const SUBSYSTEM_SET_ATTRIBUTE_IDS = new Set<number>([
+  ...RACK_SIZE_ATTRIBUTE_IDS,
+  DOGMA_ATTRIBUTE.turretHardpoints,
+  DOGMA_ATTRIBUTE.launcherHardpoints,
+  DOGMA_ATTRIBUTE.droneBandwidth,
+  DOGMA_ATTRIBUTE.droneCapacity,
+]);
+
 export function itemKindOf(
   dogmaAttributes: readonly RawDogmaAttribute[] | undefined,
   dogmaEffects: readonly { effect_id: number }[] | undefined
@@ -156,6 +164,17 @@ function resistLayers(
   return { layers, used };
 }
 
+function markSubsystemSet(group: AttributeGroup): AttributeGroup {
+  return {
+    ...group,
+    attributes: group.attributes.map((attribute) =>
+      attribute.value === 0 && SUBSYSTEM_SET_ATTRIBUTE_IDS.has(attribute.attributeId)
+        ? { ...attribute, fromSubsystems: true }
+        : attribute
+    ),
+  };
+}
+
 export function itemAttributeSections(
   dogmaAttributes: readonly RawDogmaAttribute[] | undefined,
   dictionary: AttributeDictionary,
@@ -164,10 +183,11 @@ export function itemAttributeSections(
 ): AttributeSection[] {
   const values = new Map((dogmaAttributes ?? []).map((a) => [a.attribute_id, a.value]));
   const { layers, used } = resistLayers(values, options.kind, options.omitAttributeIds);
+  const takesSubsystems = (values.get(DOGMA_ATTRIBUTE.subsystemSlots) ?? 0) > 0;
   const groups = groupItemAttributes(dogmaAttributes, dictionary, names, {
     ...options,
     omitAttributeIds: new Set([...(options.omitAttributeIds ?? []), ...used]),
-  });
+  }).map((group) => (takesSubsystems ? markSubsystemSet(group) : group));
 
   const byCategory = new Map(groups.map((g) => [g.category, g]));
   const { lead, rest, tail } = ORDER[options.kind];

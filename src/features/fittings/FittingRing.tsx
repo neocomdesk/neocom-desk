@@ -308,7 +308,7 @@ export function FittingRing({
     <RingFrame bare={bare} title={t('fittings.ring.title')} leading={titleSwitch} actions={actions}>
       <div className="mx-auto w-full max-w-[48rem] space-y-3">
         <div
-          className="relative mx-auto aspect-square w-full"
+          className="relative mx-auto aspect-square w-full stream:max-w-[29rem]!"
           style={{ maxWidth: RING_MAX_WIDTH }}
           {...(compact ? {} : openSpace.props)}
         >
@@ -466,14 +466,17 @@ export function FittingRing({
 
         {!compact && (
           <div
-            className="mx-auto grid grid-cols-2 gap-x-4 gap-y-2"
+            className="mx-auto grid grid-cols-2 gap-x-4 gap-y-2 stream:max-w-[29rem]!"
             style={{ maxWidth: RING_MAX_WIDTH }}
           >
             <Readout gauge="calibration" budget={budgets.calibration} align="start" />
             <span />
             <Readout gauge="powergrid" budget={budgets.powergrid} align="start" />
             <Readout gauge="cpu" budget={budgets.cpu} align="end" />
-            <SustainedTankReadout stats={stats ?? null} className="col-span-2 text-center" />
+            <SustainedTankReadout
+              stats={stats ?? null}
+              className="col-span-2 text-center stream:hidden"
+            />
           </div>
         )}
 
