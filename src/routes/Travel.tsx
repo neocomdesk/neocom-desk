@@ -16,6 +16,12 @@ const StarMapTab = lazy(() =>
   }))
 );
 
+const BattlesTab = lazy(() =>
+  guarded(() => import('@/features/travel/battle/BattlesTab')).then((m) => ({
+    default: m.BattlesTab,
+  }))
+);
+
 export function Travel() {
   const { t } = useTranslation();
   const hydrated = useActiveCharacter((state) => state.hydrated);
@@ -52,6 +58,10 @@ export function Travel() {
       ) : tab === 'map' ? (
         <Suspense fallback={<Spinner block="page" label={t('common.loading')} />}>
           <StarMapTab {...tabProps} />
+        </Suspense>
+      ) : tab === 'battles' ? (
+        <Suspense fallback={<Spinner block="page" label={t('common.loading')} />}>
+          <BattlesTab {...tabProps} />
         </Suspense>
       ) : (
         <RouteSafetyTab {...tabProps} />

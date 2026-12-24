@@ -20,6 +20,14 @@ describe('legacyLocation', () => {
     expect(legacyLocation('/pilot-lookup', '?pilot=90000001', '').search).toBe('?pilot=90000001');
   });
 
+  it('opens a short battle link in the Travel tab, with its sides', () => {
+    expect(legacyLocation('/battle/Tama/2026-12-22-2104', '?sides=1_2', '')).toEqual({
+      pathname: '/travel/battles/Tama/2026-12-22-2104',
+      search: '?sides=1_2',
+      hash: '',
+    });
+  });
+
   it('sends Settings › FAQ and Settings › Help to the Help page', () => {
     expect(legacyLocation('/settings/faq', '', '').pathname).toBe('/help/faq');
     expect(legacyLocation('/settings/help', '', '').pathname).toBe('/help/support');
