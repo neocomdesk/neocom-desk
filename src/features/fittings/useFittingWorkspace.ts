@@ -46,6 +46,7 @@ const COALESCE_MS = 1000;
 export type FittingChange = (fitting: Fitting) => Fitting;
 
 export interface FittingWorkspace extends FittingEvaluation {
+  openCount: number;
   statsErrorReason: StatsErrorReason;
   skillsKnown: boolean;
   fitting: Fitting | null;
@@ -138,6 +139,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
 
   const [fitting, setFitting] = useState<Fitting | null>(null);
+  const [openCount, setOpenCount] = useState(0);
   const [shareError, setShareError] = useState<ShareDecodeError | null>(null);
   const [lastLoad, setLastLoad] = useState<LoadOutcome | null>(null);
   const [tooLargeToShare, setTooLargeToShare] = useState(false);
@@ -170,6 +172,9 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
     const session = readFitHistoryMark(locationRef.current.state)?.session ?? null;
     const sameSession = session !== null && session === sessionRef.current;
     sessionRef.current = session;
+    const countOpened = () => {
+      if (!sameSession && !own?.fitting) setOpenCount((n) => n + 1);
+    };
     const keptName = sameSession ? latestFittingRef.current?.name : undefined;
     const { isDifferentFitting, resetSavedId, adopted } = resolveShareCodeChange({
       ownWrite: own,
@@ -188,6 +193,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
     if (shareCode === null && adopted !== null) {
       latestFittingRef.current = adopted;
       setShareError(null);
+      countOpened();
       setFitting(adopted);
       return;
     }
@@ -201,6 +207,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
         latestFittingRef.current = draft;
         setTooLargeToShare(true);
         onTooLargeRef.current?.();
+        setOpenCount((n) => n + 1);
         setFitting(draft);
       });
       return () => {
@@ -210,6 +217,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
     if (adopted !== null) {
       latestFittingRef.current = adopted;
       setShareError(null);
+      countOpened();
       setFitting(adopted);
       return;
     }
@@ -238,6 +246,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
       }
       latestFittingRef.current = opened;
       setShareError(null);
+      countOpened();
       setFitting(opened);
     })();
     return () => {
@@ -284,6 +293,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
       } else {
         latestFittingRef.current = loaded;
         setShareError(null);
+        setOpenCount((n) => n + 1);
         setFitting(loaded);
         onTooLargeRef.current?.();
       }
@@ -506,6 +516,7 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
 
   return {
     fitting,
+    openCount,
     shareError,
     lastLoad,
     tooLargeToShare,

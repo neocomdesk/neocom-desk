@@ -1727,6 +1727,15 @@
       "implantsHelp_other": "役立つインプラントまたはブースターが{{count}}件あります",
       "findImplants": "インプラントとブースターを探す",
       "settingsLabel": "検索設定",
+      "pricing": "フィットの価格を計算中…",
+      "budgetSkipped": "交換品の価格を読み込めなかったため、予算は適用されていません。",
+      "budgetNote": {
+        "suggested": "このフィットの価格は<price/>なので、改善に<room/>使えます。上限をなくすには予算を空にしてください。",
+        "partlyPriced": "価格のないパーツは含まれていません。",
+        "none": "上限なし：交換の費用がこのフィットの価格を大きく超えることがあります。",
+        "unpriced": "このフィットの価格が現在わからないため、上限はありません。",
+        "reset": "おすすめの予算を使う"
+      },
       "summaryNoCap": "予算なし",
       "summaryCap": "予算 {{cap}}",
       "includeRigs": "リグ",

@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Spinner } from '@/components/ui';
 import type { UnloadedWeapons } from '@/engine/fittings/improve';
 import type { ImproveGoal, ImproveOption, RejectedOption } from '@/engine/fittings/improve';
 import { optionKey } from '@/engine/fittings/improve';
@@ -151,7 +152,15 @@ export function ImprovePanel({
         onLoadBestCrystal={onLoadBestCrystal}
       />
 
+      {settings.budget?.pending && (
+        <Spinner size="sm" label={t('fittings.improve.pricing')} showLabel />
+      )}
+
       <ImproveSearchStatus search={search} />
+
+      {state.status === 'done' && state.budgetSkipped && (
+        <p className="text-warning text-sm">{t('fittings.improve.budgetSkipped')}</p>
+      )}
 
       <ImproveSkillsSlotContext.Provider
         value={{

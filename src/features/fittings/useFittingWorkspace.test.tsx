@@ -318,6 +318,19 @@ describe('useFittingWorkspace Undo and Redo', () => {
     expect(view.result.current.workspace.canRedo).toBe(false);
   });
 
+  it('counts opened Fittings, not edits, renames or undo steps', async () => {
+    const view = await renderAt(RIFTER);
+    const first = view.result.current.workspace.openCount;
+    await editAndLand(view, 0);
+    act(() => view.result.current.workspace.rename('Brawler'));
+    act(() => view.result.current.workspace.undo());
+    await waitFor(() => expect(moduleCount(view)).toBe(1));
+    expect(view.result.current.workspace.openCount).toBe(first);
+    await act(() => view.result.current.workspace.openFitting({ ...RIFTER, modules: [] }));
+    await waitFor(() => expect(moduleCount(view)).toBe(0));
+    expect(view.result.current.workspace.openCount).toBe(first + 1);
+  });
+
   it('leaves the name alone, since renaming is not a fit edit', async () => {
     const view = await renderAt(RIFTER);
     await editAndLand(view, 0);
