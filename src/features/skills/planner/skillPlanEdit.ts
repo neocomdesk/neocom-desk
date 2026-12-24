@@ -12,6 +12,7 @@ import type {
   PlanPriority,
   PlanStep,
   TrainedSkill,
+  MarkerSetup,
 } from '@/engine/types';
 import {
   markerStepIndices,
@@ -35,7 +36,7 @@ export type SkillPlanEditable = Pick<SkillPlanRecord, 'entries' | 'markers' | 'm
 
 export type SkillPlanPatch = Partial<SkillPlanEditable>;
 
-export function alignedMarkerAttributes(plan: SkillPlanEditable): (Attributes | null)[] {
+export function alignedMarkerAttributes(plan: SkillPlanEditable): (MarkerSetup | null)[] {
   return normalizeMarkerAttributes(plan.markers, plan.markerAttributes, plan.entries.length);
 }
 
@@ -101,7 +102,7 @@ export function removeRemapMarker(plan: SkillPlanEditable, markerIndex: number):
 export function setRemapMarkerAttributes(
   plan: SkillPlanEditable,
   markerIndex: number,
-  attributes: Attributes | null
+  attributes: MarkerSetup | null
 ): SkillPlanPatch {
   const markerAttributes = alignedMarkerAttributes(plan);
   markerAttributes[markerIndex] = attributes;
@@ -209,7 +210,7 @@ function dropRedundantMarkers(
     else markersByStep.set(step, [marker]);
   });
   const kept: number[] = [];
-  let lastKeptAttributes: Attributes | null = null;
+  let lastKeptAttributes: MarkerSetup | null = null;
   for (const segment of resolved.segments) {
     if (!segment.remap) continue;
     if (lastKeptAttributes && attributesEqual(segment.attributes, lastKeptAttributes)) continue;

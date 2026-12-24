@@ -16,6 +16,7 @@ import type {
   PlanStep,
   ScheduledStep,
   TrainedSkill,
+  MarkerSetup,
 } from '@/engine/types';
 
 export type StepKey = `${number}:${number}`;
@@ -32,7 +33,7 @@ export interface SkillPlanScheduleInput {
   implants: Implants;
   boosters: readonly Booster[];
   markers: readonly number[] | undefined;
-  markerAttributes: readonly (Attributes | null)[];
+  markerAttributes: readonly (MarkerSetup | null)[];
   cloneState: CloneState;
   startDate: Date;
 }

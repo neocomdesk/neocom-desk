@@ -6,14 +6,21 @@ import {
 import type { PlaceRemapsResult, RemapSegment } from '@/engine/optimizer/placeRemaps';
 import { computeSchedule } from '@/engine/schedule';
 import { spBetween, timeToTrain, trainingRate } from '@/engine/skills/sp';
-import type { Attributes, CloneState, EngineSkill, Implants, PlanStep } from '@/engine/types';
+import type {
+  Attributes,
+  CloneState,
+  EngineSkill,
+  Implants,
+  PlanStep,
+  MarkerSetup,
+} from '@/engine/types';
 
 export interface OptimizeAtMarkersOptions {
   markers: readonly number[];
   currentAttributes: Attributes;
   implants?: Implants;
   booster?: BoosterContext;
-  manualAttributes?: readonly (Attributes | null)[];
+  manualAttributes?: readonly (MarkerSetup | null)[];
   cloneState?: CloneState;
 }
 
@@ -41,7 +48,7 @@ export function optimizeAtMarkers(
 
   let elapsedSeconds = 0;
 
-  const segmentSeconds = (start: number, end: number, attrs: Attributes): number => {
+  const segmentSeconds = (start: number, end: number, attrs: MarkerSetup): number => {
     if (boosted) {
       const startDate = new Date(booster!.startDate.getTime() + elapsedSeconds * 1000);
       return computeSchedule(
@@ -55,8 +62,8 @@ export function optimizeAtMarkers(
       if (!skill) throw new Error(`Unknown skill typeID ${step.skillTypeID}`);
       const sp = spBetween(skill.rank, step.level - 1, step.level);
       const rate = trainingRate(
-        attrs[skill.primary] + (implants[skill.primary] ?? 0),
-        attrs[skill.secondary] + (implants[skill.secondary] ?? 0),
+        attrs[skill.primary] + ((attrs.implants ?? implants)[skill.primary] ?? 0),
+        attrs[skill.secondary] + ((attrs.implants ?? implants)[skill.secondary] ?? 0),
         cloneState
       );
       return acc + timeToTrain(sp, rate);
@@ -69,7 +76,7 @@ export function optimizeAtMarkers(
     (a, b) => a - b
   );
 
-  const manualByStep = new Map<number, Attributes | null>();
+  const manualByStep = new Map<number, MarkerSetup | null>();
   markers.forEach((m, i) => {
     const clamped = Math.min(steps.length, Math.max(0, m));
     if (!manualByStep.has(clamped)) manualByStep.set(clamped, manualAttributes?.[i] ?? null);

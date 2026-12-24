@@ -43,6 +43,7 @@ export function usePlanTools({
   toolActions,
   markersVerdict,
   onAddFitGoal,
+  onSimulate,
 }: {
   characterId: number;
   plan: SkillPlanRecord;
@@ -63,6 +64,7 @@ export function usePlanTools({
   toolActions: ReturnType<typeof usePlanToolActions>;
   markersVerdict: OptimizeVerdict | null;
   onAddFitGoal: () => void;
+  onSimulate: () => void;
 }) {
   const { t } = useTranslation();
   const roster = useCharacters();
@@ -93,6 +95,7 @@ export function usePlanTools({
           markersVerdict={markersVerdict}
           trainedSkillsKnown={trainedSkillsKnown}
           onAddFitGoal={onAddFitGoal}
+          onSimulate={onSimulate}
           visitor={visitor}
         />
       ),

@@ -19,7 +19,7 @@ import { PlanConfirmation } from './planEditor/PlanConfirmation';
 import { PlanImportDialogs } from './planEditor/PlanImportDialogs';
 import { PlanImportExportActions } from './planEditor/PlanImportExportActions';
 import { PlanOptimizeModals } from './planEditor/PlanOptimizeModals';
-import { RemapMarkerEditor } from './planEditor/RemapMarkerEditor';
+import { SimulatorModal } from './simulator/SimulatorModal';
 import type { PlanEditorProps } from './planEditor/types';
 import { usePlanAssumptions } from './planEditor/usePlanAssumptions';
 import { usePlanExport } from './planEditor/usePlanExport';
@@ -255,6 +255,7 @@ export function PlanEditor({
     toolActions,
     markersVerdict,
     onAddFitGoal: () => milestones.setFitGoalOpen(true),
+    onSimulate: () => markers.openSimulator(null),
   });
 
   return (
@@ -348,7 +349,7 @@ export function PlanEditor({
                   onRemoveMarker={rowActions.handleRemoveMarker}
                   markerAttributesFor={markers.markerAttributesFor}
                   markerImplants={effectiveImplants}
-                  onEditMarker={markers.setEditingMarkerIndex}
+                  onEditMarker={markers.openSimulator}
                   onSetPriority={rowActions.handleSetPriority}
                   milestoneStatusFor={milestones.milestoneStatusFor}
                   onAddMilestone={milestones.handleAddMilestone}
@@ -386,7 +387,23 @@ export function PlanEditor({
         nameFor={nameFor}
       />
 
-      <RemapMarkerEditor markers={markers} baseline={attributes} />
+      {markers.simulating && (
+        <SimulatorModal
+          characterId={characterId}
+          initialScope={markers.simulating.scope}
+          plan={schedulablePlan}
+          editable={editable}
+          inputs={scheduleInputs}
+          schedule={schedule}
+          nowMs={loadedAtMs}
+          markerAttributesFor={markers.markerAttributesFor}
+          hasOverride={(index) => !!markers.normalizedMarkerAttributes[index]}
+          onClearOverride={(index) => markers.handleSaveMarkerAttributes(index, null)}
+          nameFor={nameFor}
+          onUpdate={onUpdate}
+          onClose={markers.closeSimulator}
+        />
+      )}
 
       <PlanMilestoneDialogs milestones={milestones} />
 

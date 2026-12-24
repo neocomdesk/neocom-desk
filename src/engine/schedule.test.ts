@@ -440,3 +440,48 @@ describe('computeSchedule clone state', () => {
     expect(step.seconds).toBeCloseTo(1080, 6);
   });
 });
+
+describe('computeSchedule with a Remap Marker that carries implants or an accelerator', () => {
+  const steps: PlanStep[] = [
+    { skillTypeID: 100, level: 1 },
+    { skillTypeID: 100, level: 2 },
+    { skillTypeID: 100, level: 3 },
+  ];
+  const plain = attrs(20, 20);
+  const seconds = (options: Parameters<typeof computeSchedule>[1]) =>
+    computeSchedule(steps, options, skills).map((s) => Math.round(s.seconds));
+  const startDate = new Date('2026-01-01T00:00:00Z');
+
+  it('uses the marker’s implants from its step on, and the plan’s before it', () => {
+    const marked = seconds({
+      attributes: plain,
+      implants: { intelligence: 1 },
+      segments: [{ startIndex: 1, attributes: { ...plain, implants: attrs(5, 5) } }],
+    });
+    const before = seconds({ attributes: plain, implants: { intelligence: 1 } });
+    const after = seconds({ attributes: plain, implants: attrs(5, 5) });
+    expect(marked).toEqual([before[0], after[1], after[2]]);
+  });
+
+  it('runs the marker’s accelerator from where the marker is reached', () => {
+    const boosted = seconds({
+      attributes: plain,
+      startDate,
+      segments: [{ startIndex: 1, attributes: { ...plain, accelerator: { bonus: 10, days: 30 } } }],
+    });
+    const flat = seconds({ attributes: plain });
+    const all = seconds({ attributes: attrs(30, 30) });
+    expect(boosted).toEqual([flat[0], all[1], all[2]]);
+  });
+
+  it('replaces a running accelerator rather than stacking on it', () => {
+    const running = { bonus: attrs(10, 10), expiresAt: new Date('2027-01-01T00:00:00Z') };
+    const boosted = seconds({
+      attributes: plain,
+      startDate,
+      boosters: [running],
+      segments: [{ startIndex: 1, attributes: { ...plain, accelerator: { bonus: 10, days: 30 } } }],
+    });
+    expect(boosted).toEqual(seconds({ attributes: attrs(30, 30) }));
+  });
+});
