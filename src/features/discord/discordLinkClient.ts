@@ -1,4 +1,7 @@
 import { getValidAccessToken } from '@/auth/session';
+import { db } from '@/db';
+import { claimPlayerCharacters } from '@/features/corpTaxBook/playerApi';
+import { reportFailure } from '@/observability/reportFailure';
 import { callRouted } from '@/sync/routedCallable';
 import { callSignedIn } from '@/sync/signedInCallable';
 import type { CallableAction } from '../../../functions/src/callableManifest';
@@ -33,7 +36,17 @@ const firebaseBackend: DiscordLinkBackend = {
       { token },
       undefined
     ),
-  link: (characterId, token) => signedIn(characterId, 'linkDiscordAccountCallable', { token }),
+  link: async (characterId, token) => {
+    try {
+      const ids = (await db.characters.toCollection().primaryKeys()).filter(
+        (id) => id !== characterId
+      );
+      await claimPlayerCharacters([characterId, ...ids], token);
+    } catch (error) {
+      reportFailure('sync', error);
+    }
+    return signedIn(characterId, 'linkDiscordAccountCallable', { token });
+  },
   listMine: (characterId) => signedIn(characterId, 'listMyDiscordLinksCallable', {}),
   unlink: (characterId, guildId) =>
     signedIn(characterId, 'unlinkDiscordAccountCallable', { guildId }),

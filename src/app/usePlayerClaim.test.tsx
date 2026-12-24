@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 
-const claim = vi.fn<(ids: number[]) => Promise<null>>(async () => null);
+const claim = vi.fn<(ids: number[]) => Promise<object | null>>(async () => null);
 vi.mock('@/features/corpTaxBook/playerApi', () => ({
-  claimPlayerCharacters: (ids: number[]) => claim(ids),
+  claimPlayerCharactersWhenUsed: (ids: number[]) => claim(ids),
 }));
 vi.mock('./syncStatus', () => ({ isSyncConfigured: () => true }));
 
-import { PLAYER_CLAIM_DELAY_MS, usePlayerClaim } from './usePlayerClaim';
+import { PLAYER_CLAIM_DELAY_MS, PLAYER_CLAIM_POLL_MS, usePlayerClaim } from './usePlayerClaim';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -32,6 +32,15 @@ describe('usePlayerClaim', () => {
     renderHook(() => usePlayerClaim([1]));
     await vi.advanceTimersByTimeAsync(PLAYER_CLAIM_DELAY_MS);
     expect(claim).toHaveBeenCalledWith([1]);
+  });
+
+  it('keeps checking in an open tab until the list is sent', async () => {
+    renderHook(() => usePlayerClaim([1]));
+    await vi.advanceTimersByTimeAsync(PLAYER_CLAIM_DELAY_MS + PLAYER_CLAIM_POLL_MS);
+    expect(claim).toHaveBeenCalledTimes(2);
+    claim.mockResolvedValueOnce({ playerId: '1' });
+    await vi.advanceTimersByTimeAsync(PLAYER_CLAIM_POLL_MS * 3);
+    expect(claim).toHaveBeenCalledTimes(3);
   });
 
   it('does nothing with no characters', async () => {

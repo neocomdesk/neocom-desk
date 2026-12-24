@@ -198,15 +198,18 @@
         data, below, is separate unless you choose to leave your Communities in the same step.
       </p>
       <p>
-        <strong>Which characters are yours.</strong> When you log in, the app proves to the server
-        which characters you are logged in with together, and the server records that they belong to
-        one player: their EVE character IDs, EVE's owner code for each (which changes if a character
-        is transferred) and an ID for the link, never a name or your EVE account's details. Only
-        those characters can read the whole link; a Corp Tax Book you mine for sees it only for your
-        characters in that book, and uses it to group them as one miner.
-        <strong>Delete all data</strong> removes every character logged in on that device from it,
-        and the 90-day clean-up removes a character once no device has synced it for 90 days. A
-        grouping a Corp Tax Book already made from it is the corporation's record and stays.
+        <strong>Which characters are yours.</strong> The app sends this only when something uses it:
+        one of your characters is in a Corp Tax Book (its corporation has one, or a book bills or
+        groups it), or you link Discord. To find out, each character asks the server about itself
+        alone. The app then proves to the server which characters you are logged in with together,
+        and the server records that they belong to one player: their EVE character IDs, EVE's owner
+        code for each (which changes if a character is transferred) and an ID for the link, never a
+        name or your EVE account's details. Only those characters can read the whole link; a Corp
+        Tax Book you mine for sees it only for your characters in that book, and uses it to group
+        them as one miner. <strong>Delete all data</strong> removes every character logged in on
+        that device from it, the 90-day clean-up removes a character once no device has synced it
+        for 90 days, and a list nothing uses any more is deleted (checked daily). A grouping a Corp
+        Tax Book already made from it is the corporation's record and stays.
       </p>
       <p>
         If you export a <strong>backup</strong> (Settings &rarr; Data &amp; storage), the app writes
@@ -577,8 +580,8 @@
           Desk; otherwise there is no time limit while it keeps working.
         </li>
         <li>
-          Which characters are yours: until <strong>Delete all data</strong>, or the 90-day idle
-          clean-up above.
+          Which characters are yours: until nothing uses the list (checked daily),
+          <strong>Delete all data</strong>, or the 90-day idle clean-up above.
         </li>
         <li>
           Shared fleet ops: 30 days after the op ends. Deleting an op removes its contents at once

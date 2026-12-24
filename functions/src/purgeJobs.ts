@@ -5,8 +5,11 @@ import { deleteAlertGrant as deleteAlertGrantFor, type AlertGrantDeps } from './
 import { deleteCorpSyncGrantsHeldBy, type CorpSyncDeps } from './corpSyncGrant.js';
 import { purgeCharacterCommunities } from './communitiesStore.js';
 import { purgeOwnFleetOps } from './fleetOpsStore.js';
-import { unlinkPlayerCharacter } from './playerLayer.js';
-import { firestorePlayerLayerStore } from './playerLayerStore.js';
+import { deletePlayerIfUnchanged, unlinkPlayerCharacter, type PlayerDoc } from './playerLayer.js';
+import { PLAYERS_COLLECTION, firestorePlayerLayerStore } from './playerLayerStore.js';
+import { playerListUseOf } from './playerListUse.js';
+import type { AffiliationLookup } from './sharedPopsEsi.js';
+import { DAY_MS } from './timeConstants.js';
 import {
   FEED_PURGE_BATCH_SIZE,
   FEED_PURGE_MAX_PASSES,
@@ -23,7 +26,7 @@ import {
   lastSyncedAtOf,
   staleAccountCutoff,
 } from './purgeStaleAccounts.js';
-import { isMissingIndex } from './indexedSweep.js';
+import { isMissingIndex, pages } from './indexedSweep.js';
 
 export async function runPurgeNotificationFeed(): Promise<void> {
   const db = firestore();
@@ -185,4 +188,44 @@ export async function runPurgeStaleAccounts({
     await ref.delete();
     purged += 1;
   }
+}
+
+export const PLAYER_LIST_PAGE_SIZE = 100;
+export const PLAYER_LIST_MAX_FAILURES = 20;
+
+export async function runPurgeUnusedPlayerLists(
+  db: FirebaseFirestore.Firestore,
+  affiliations: AffiliationLookup,
+  now: number
+): Promise<{ deleted: number; failed: number }> {
+  const store = firestorePlayerLayerStore(db);
+  const unused = async (characterIds: readonly number[]) => {
+    const use = await playerListUseOf({ db, affiliations }, characterIds);
+    return (list: PlayerDoc) => list.characterIds.every((id) => use.get(id) === 'unused');
+  };
+  const newest = new Date(now - DAY_MS).toISOString();
+  let deleted = 0;
+  let failed = 0;
+  for await (const docs of pages(
+    db.collection(PLAYERS_COLLECTION),
+    '__name__',
+    PLAYER_LIST_PAGE_SIZE
+  )) {
+    const lists = docs.map((doc) => doc.data() as PlayerDoc).filter((p) => p.updatedAt < newest);
+    const maybeUnused = await unused(lists.flatMap((p) => p.characterIds)).catch(() => () => true);
+    for (const list of lists.filter(maybeUnused)) {
+      try {
+        if (!(await unused(list.characterIds))(list)) continue;
+        if (await deletePlayerIfUnchanged(store, list)) deleted += 1;
+      } catch (err) {
+        failed += 1;
+        logWarn('Unused Player list purge: a list failed, will retry', {
+          error: err instanceof Error ? err.name : 'unknown',
+        });
+        if (failed >= PLAYER_LIST_MAX_FAILURES)
+          throw new Error('Unused Player list purge: too many lists failed', { cause: err });
+      }
+    }
+  }
+  return { deleted, failed };
 }
