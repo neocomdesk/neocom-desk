@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@/i18n';
-import { LossSummary } from './LossSummary';
+import { LossSummary as Summary } from './LossSummary';
+import { JITA_PRICING, useLossPrices, type LossPricing } from './useLossPrices';
 import { useMarketHub } from '@/features/market/hub';
 import type { KillmailDetail } from '@/lib/zkillboard';
 import { getTradeHub } from '@/market/hubs';
@@ -20,6 +21,19 @@ const detail = {
   victim: { ship_type_id: 587, items: [] },
   victimParty: null,
 } as unknown as KillmailDetail;
+
+function LossSummary({
+  detail,
+  zkbValue,
+  pricing = JITA_PRICING,
+}: {
+  detail: KillmailDetail;
+  zkbValue: number | null;
+  pricing?: LossPricing;
+}) {
+  const pricesLoad = useLossPrices(detail, pricing);
+  return <Summary {...{ detail, zkbValue, pricing, pricesLoad }} />;
+}
 
 beforeEach(() => {
   prices.mockReset();

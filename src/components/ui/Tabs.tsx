@@ -196,7 +196,7 @@ export function Tabs({
   }
 
   return (
-    <div ref={frameRef} className={cx('relative', showSections && 'flex', className)}>
+    <div ref={frameRef} className={cx('relative stream:hidden', showSections && 'flex', className)}>
       {(['before', 'after'] as const).map((side) =>
         edges[side] ? (
           <button

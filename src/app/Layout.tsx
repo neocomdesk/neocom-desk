@@ -268,7 +268,7 @@ export const Layout = memo(function Layout() {
       <AlertsPanelProvider>
         <div className="flex min-h-dvh bg-bg text-text">
           {isDesktop && <SkipLink />}
-          <aside className="sticky top-0 z-30 hidden h-screen w-52 flex-col border-r border-line bg-panel/85 backdrop-blur-sm md:flex">
+          <aside className="sticky top-0 z-30 hidden h-screen w-52 flex-col border-r border-line bg-panel/85 backdrop-blur-sm stream:hidden md:flex">
             <div className="flex items-center gap-2 border-b border-line px-3 py-3">
               <Link
                 to="/overview"
@@ -326,24 +326,26 @@ export const Layout = memo(function Layout() {
             )}
           </aside>
 
-          <main className="min-w-0 flex-1 px-2 py-4 pb-[max(calc(5rem_+_env(safe-area-inset-bottom)),var(--compare-drawer-space,0px),calc(var(--sticky-clearance)_+_var(--bottom-nav-clearance)_+_1rem))] md:px-4 md:pb-[max(1rem,var(--compare-drawer-space,0px),calc(var(--sticky-clearance)_+_1rem))]">
+          <main className="min-w-0 flex-1 px-2 py-4 pb-[max(calc(5rem_+_env(safe-area-inset-bottom)),var(--compare-drawer-space,0px),calc(var(--sticky-clearance)_+_var(--bottom-nav-clearance)_+_1rem))] md:px-4 stream:p-0 md:pb-[max(1rem,var(--compare-drawer-space,0px),calc(var(--sticky-clearance)_+_1rem))]">
             <PageHeaderSlotProvider>
               {hasCharacter && <MailQueueMount />}
-              <PageVideoHost />
-              <OfflineBanner />
-              <AlertCharacterSwitch />
-              <StandingsScopeNotice />
-              <ShellStatusStrip>
-                <AuthFailureNotice />
-                <SyncErrorBanner />
-              </ShellStatusStrip>
+              <div className="contents stream:hidden">
+                <PageVideoHost />
+                <OfflineBanner />
+                <AlertCharacterSwitch />
+                <StandingsScopeNotice />
+                <ShellStatusStrip>
+                  <AuthFailureNotice />
+                  <SyncErrorBanner />
+                </ShellStatusStrip>
+              </div>
               <RouteOutlet />
             </PageHeaderSlotProvider>
           </main>
 
           <nav
             aria-label={t('nav.mobileLabel')}
-            className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+            className="fixed inset-x-0 bottom-0 z-40 flex items-stretch border-t border-line bg-panel/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm stream:hidden md:hidden"
           >
             {tabs.map((path) => (
               <NavItem
@@ -383,7 +385,9 @@ export const Layout = memo(function Layout() {
           <KeyboardShortcuts />
           <GlobalPasteRouter />
           <CommandPaletteHost />
-          <InstallPrompt />
+          <div className="contents stream:hidden">
+            <InstallPrompt />
+          </div>
           {hasCharacter && <CharacterLoops />}
 
           <RecentNavRecorder />

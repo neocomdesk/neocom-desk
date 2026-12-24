@@ -28,7 +28,7 @@ export function EmptyState(props: BlockEmptyStateProps | InlineEmptyStateProps) 
   const { title, role, className = '' } = props;
   if (props.variant === 'inline') {
     return (
-      <p role={role} className={`text-xs text-text-dim ${className}`}>
+      <p role={role} className={`text-xs text-text-dim stream:hidden ${className}`}>
         {title}
       </p>
     );
@@ -37,7 +37,7 @@ export function EmptyState(props: BlockEmptyStateProps | InlineEmptyStateProps) 
   return (
     <div
       role={role}
-      className={`flex flex-col items-center gap-2 px-4 py-10 text-center ${className}`}
+      className={`flex flex-col items-center gap-2 px-4 py-10 text-center stream:hidden ${className}`}
     >
       {icon && (
         <div aria-hidden="true" className="text-text-faint">

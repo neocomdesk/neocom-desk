@@ -21,7 +21,7 @@ export default function GateKillsSection({ system, model, trip }: PanelSectionPr
   const source = <p className="text-xs text-text-dim">{t('travel.starMap.gateKills.source')}</p>;
   if (gates === null) {
     return (
-      <Well className="space-y-1 text-sm">
+      <Well className="space-y-1 text-sm stream:hidden">
         <p>{t('travel.starMap.gateKills.unknown')}</p>
         {source}
       </Well>

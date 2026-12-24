@@ -113,7 +113,9 @@ export function PilotProfileView(props: PilotProfileViewProps) {
         />
       )}
       {lossesUnreadable && (
-        <p className="text-xs text-text-dim">{t('travel.pilot.threat.lossesUnknown')}</p>
+        <p className="text-xs text-text-dim stream:hidden">
+          {t('travel.pilot.threat.lossesUnknown')}
+        </p>
       )}
       <PilotStandingLine
         characterId={characterId}

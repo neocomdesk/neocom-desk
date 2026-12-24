@@ -70,7 +70,7 @@ export function Login() {
   }
 
   return (
-    <div className="landing-root bg-bg text-text">
+    <div className="landing-root bg-bg text-text stream:hidden">
       <LandingHeader ctaRefs={ctaRefs} pending={pending} onLogin={onLogin} />
 
       <main>

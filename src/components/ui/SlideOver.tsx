@@ -122,6 +122,8 @@ export function SlideOver({
             'outline-none fixed top-0 bottom-0 z-40 flex w-full flex-col pb-[env(safe-area-inset-bottom)] border-line-bright bg-panel shadow-lg shadow-black/50',
             wide ? 'max-w-5xl' : (maxWidthClassName ?? 'max-w-[25rem]'),
             SIDE_CLASS[side],
+            'stream:top-(--stream-top) stream:bottom-auto stream:h-(--stream-height)',
+            side === 'left' ? 'stream:left-(--stream-inset)' : 'stream:right-(--stream-inset)',
             className
           )}
         >

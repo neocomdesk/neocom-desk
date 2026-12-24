@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { cx } from '@/lib/cx';
 
 interface LiveStatusProps {
   children?: ReactNode;
@@ -38,7 +39,7 @@ export function LiveNote({ as: Tag = 'p', className, children }: LiveNoteProps) 
   return (
     <>
       <LiveStatus>{children}</LiveStatus>
-      <Tag className={className}>{children}</Tag>
+      <Tag className={cx('stream:hidden', className)}>{children}</Tag>
     </>
   );
 }

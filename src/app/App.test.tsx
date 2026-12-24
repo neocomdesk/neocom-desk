@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import '@/i18n';
+import { STREAM_MODE_ATTR } from '@/lib/streamMode';
 import { db } from '@/db';
 import { ACTIVE_CHARACTER_KEY, useActiveCharacter } from '@/stores/activeCharacter';
 import { usePublicInfo } from '@/stores/publicInfo';
@@ -86,6 +87,26 @@ describe('routing guard', () => {
     render(<App />);
     await waitFor(() => expect(window.location.pathname).toBe('/overview'));
     expect(window.location.search).toBe('?info=type-587');
+  });
+
+  it('stays on a blank / on air, never a signed-in Overview', async () => {
+    await db.characters.put({
+      characterId: 91,
+      name: 'Pilot One',
+      ownerHash: 'oh-1',
+      addedAt: Date.now(),
+    });
+    await db.settings.put({ key: ACTIVE_CHARACTER_KEY, value: 91 });
+    document.documentElement.setAttribute(STREAM_MODE_ATTR, '');
+    try {
+      window.history.pushState({}, '', '/?embed=1');
+      render(<App />);
+      await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(91));
+      expect(window.location.pathname).toBe('/');
+      expect(screen.queryByRole('main')).not.toBeInTheDocument();
+    } finally {
+      document.documentElement.removeAttribute(STREAM_MODE_ATTR);
+    }
   });
 
   it('redirects / to /overview when a character is already active', async () => {
