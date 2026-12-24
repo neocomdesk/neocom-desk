@@ -1997,7 +1997,12 @@ With `?embed=1` the page is a picture in a video: nobody can click it. The share
 controls (`Button`, `IconButton`, `Tabs`, `PageHeader`, `SignInCard`,
 `EveSsoButton`) and notes (`EmptyState`, `LiveNote`, alerts) already hide. Give
 `stream:hidden` to a hand-built control, a login hint, or a form that only sets
-up the view; keep every fact. See `docs/features/deep-links.md`.
+up the view; keep every fact.
+
+The item dialog and `/share/fitting` are the exceptions: on air they show a
+summary that fits one 1480x980 frame (one lead figure, a few facts at `text-base`,
+no prices as links, never a 0 for something that is not fitted or not loaded).
+`hullOnAir` / `itemOnAir` and `FittingStreamSummary` pick the facts. See `docs/features/deep-links.md`.
 
 ### States and motion
 

@@ -310,6 +310,7 @@ export interface OffenseStats {
   volley: number;
   overheated: DamageFigures | null;
   chargelessWeaponCount: number;
+  chargelessWeapons?: ReadonlyMap<number, number>;
 }
 
 export interface LocalRepair {

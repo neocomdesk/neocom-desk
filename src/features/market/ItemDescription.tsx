@@ -27,11 +27,11 @@ export function ItemDescription({ markup, full = false }: { markup: string; full
   }, [expanded, full, markup]);
 
   return (
-    <div className="max-w-[80ch] text-xs">
+    <div className="max-w-[80ch] text-xs stream:text-sm">
       <div ref={ref} id={id}>
         <EveMarkupText
           markup={markup}
-          className={expanded || full ? 'text-text' : 'line-clamp-2 text-text'}
+          className={expanded || full ? 'text-text' : 'line-clamp-2 text-text stream:line-clamp-3'}
         />
       </div>
       {!full && (overflows || expanded) && (
