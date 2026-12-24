@@ -28,6 +28,8 @@ const DICTIONARY: AttributeDictionary = {
   109: { ...RES, name: 'Structure Kinetic Damage Resistance', category: 'Structure' },
   110: { ...RES, name: 'Structure Thermal Damage Resistance', category: 'Structure' },
   14: { name: 'High Slots', unit: '', category: 'Fitting', unitId: 122 },
+  1154: { name: 'Rig Slots', unit: '', category: 'Fitting', unitId: 122 },
+  1367: { name: 'Sub System Slot', unit: '', category: 'Fitting', unitId: 122 },
   48: { name: 'CPU Output', unit: 'tf', category: 'Fitting', unitId: 106 },
   50: { name: 'CPU usage', unit: 'tf', category: 'Fitting', unitId: 106 },
   6: { name: 'Activation Cost', unit: 'GJ', category: 'Capacitor', unitId: 114 },
@@ -301,5 +303,19 @@ describe('withSkilledValues', () => {
 
   it('changes nothing without skilled values', () => {
     expect(withSkilledValues(sections, new Map())).toEqual(sections);
+  });
+});
+
+describe('slots set by subsystems', () => {
+  const fitting = (pairs: Record<number, number>) =>
+    sectionsFor('hull', pairs).flatMap((s) => (s.kind === 'group' ? s.group.attributes : []));
+
+  it('marks the empty slot counts of a hull that takes subsystems', () => {
+    const rows = fitting({ 14: 0, 1154: 3, 1367: 4 });
+    expect(rows.filter((row) => row.fromSubsystems).map((row) => row.name)).toEqual(['High Slots']);
+  });
+
+  it('leaves a real zero on any other hull', () => {
+    expect(fitting({ 14: 0, 1154: 3 }).some((row) => row.fromSubsystems)).toBe(false);
   });
 });

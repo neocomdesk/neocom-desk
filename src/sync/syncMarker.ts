@@ -1,17 +1,25 @@
 import { doc, getDoc, increment, setDoc, type Firestore } from 'firebase/firestore/lite';
 import type { SeenSyncMarker } from './localBookkeeping';
+import { SYNC_CHOICE_FIELD, parseRemoteSyncChoice, type RemoteSyncChoice } from './syncChoice';
 import { HOUR_MS } from '@/lib/age';
 
 export const SYNC_MARKER_FIELD = 'syncVersion';
 
 export const SAFETY_RECONCILE_INTERVAL_MS = 3 * HOUR_MS;
 
-export async function readRemoteMarker(firestore: Firestore, uid: string): Promise<number | null> {
+export interface RemoteAccount {
+  marker: number | null;
+  choice: RemoteSyncChoice | null;
+}
+
+export async function readRemoteAccount(firestore: Firestore, uid: string): Promise<RemoteAccount> {
   const snapshot = await getDoc(doc(firestore, 'characters', uid));
-  const value = snapshot.exists()
-    ? (snapshot.data() as Record<string, unknown>)[SYNC_MARKER_FIELD]
-    : undefined;
-  return typeof value === 'number' ? value : null;
+  const data: Record<string, unknown> = snapshot.exists() ? snapshot.data() : {};
+  const marker = data[SYNC_MARKER_FIELD];
+  return {
+    marker: typeof marker === 'number' ? marker : null,
+    choice: parseRemoteSyncChoice(data[SYNC_CHOICE_FIELD]),
+  };
 }
 
 export async function bumpRemoteMarker(
