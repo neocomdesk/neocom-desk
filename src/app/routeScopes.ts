@@ -82,6 +82,7 @@ export const ROUTE_REQUIREMENTS = {
   '/communities': UNGATED,
   '/travel': VISITOR,
   '/pilot-lookup': VISITOR,
+  '/battle/:system/:when': VISITOR,
   '/contracts': VISITOR,
   '/bpc-contracts': VISITOR,
   '/clones': {

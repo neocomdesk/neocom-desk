@@ -117,18 +117,18 @@ describe('firestore.indexes.json field overrides', () => {
     }
   );
 
-  it('indexes pending Miner groupings by character at collection-group scope', () => {
-    expect(overridesFor('miners')).toEqual([
-      {
+  it('indexes Miners by character, grouped or pending, at collection-group scope', () => {
+    expect(overridesFor('miners')).toEqual(
+      ['pendingConfirmation', 'characterIds'].map((fieldPath) => ({
         collectionGroup: 'miners',
-        fieldPath: 'pendingConfirmation',
+        fieldPath,
         ttl: false,
         indexes: [
           { arrayConfig: 'CONTAINS', queryScope: 'COLLECTION' },
           { arrayConfig: 'CONTAINS', queryScope: 'COLLECTION_GROUP' },
         ],
-      },
-    ]);
+      }))
+    );
   });
 
   it('indexes pledges by communityId at collection and collection-group scope', () => {

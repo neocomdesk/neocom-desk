@@ -1,6 +1,6 @@
 # Travel (Route Safety, Thera / Turnur, Travel Settings)
 
-Progression group page `/travel` (last in the group). Two tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), and Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
+Progression group page `/travel` (last in the group). Five tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), Map (`/travel/map`, `src/features/travel/starMap/README.md`), Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`), Battles (`/travel/battles`, see Battles below) and Faction Warfare (`/travel/faction-warfare`, below); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
 
 Glossary terms (GLOSSARY.md): Route Safety, Route strip, Quiet stretch, Stop, Leg, Hole jump, Ansiblex, Way to fly, Pinned way, Avoided Systems, Route Preference, Travel Settings, Jump Basis, Gank Chokepoint, Current System.
 
@@ -33,6 +33,7 @@ Principle in every Route Safety scope decision: conditions, never verdicts (`202
 | Jumps links elsewhere                | Assets, Market, Courier, BPC, entity links | Jump count opens Route Safety to that system.                                                                                                                                                                                                   |
 | Set waypoint / View route menu items | Market + BPC row menus, order detail       | One-place autopilot destination via `postAutopilotWaypoint`.                                                                                                                                                                                    |
 | Travel Settings                      | Settings > Travel                          | Preference, penalty, avoid rules, wormhole/bridge defaults, Avoided Systems.                                                                                                                                                                    |
+| Battle Report                        | `/travel/battles/<System>/<when>`          | Who fought, on which Side, and what they lost; see Battles below.                                                                                                                                                                               |
 | Command palette                      | Ctrl/Cmd+K                                 | Only generic Pages entries; no travel commands.                                                                                                                                                                                                 |
 
 ## Purpose and user goal
@@ -87,6 +88,15 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 | Local setting                                                         | Use jump bridges switch (`routeBridges`); picked Current System                                                                                                           | `routeBridgeSettings.ts`, `currentSystem.ts`                                                                |
 | ESI `POST /ui/autopilot/waypoint` (`group: autopilot`)                | Set waypoints                                                                                                                                                             | `sendWaypoints.ts`, registry `postAutopilotWaypoint`                                                        |
 | ESI `GET /characters/{id}/search`, `/universe/structures/{id}`        | Ansiblex find                                                                                                                                                             | `ansiblexGates.ts`                                                                                          |
+
+## Faction Warfare (`/travel/faction-warfare`)
+
+Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logged out. Four cards pick one war (`?war=amarr-minmatar|caldari-gallente|guristas|angel`); `?system=<id>` highlights a system in the list and on the map.
+
+- **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
+- **Insurgency:** Race to win, map, and corruption and suppression per system.
+- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days. Figures over an hour old carry a notice.
+- Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
 
 ## Route Safety (`/travel/route`)
 
@@ -252,6 +262,18 @@ Table (`DataTable`, compact, default sort Jumps asc, `mobileSort`, expandable ro
 - Data: one `loadTheraConnections()` per 5 min window; one `localJumpDistances` sweep from origin (never per-row route request); exit security from system snapshot.
 - Exit band: repo's security banding when snapshot knows it, else feed class (`hs/ls/ns/cN`); wormhole-named systems = J-space; unknown band is K-space but under no single band filter.
 - Engine: `src/engine/route/theraConnections.ts` (`buildTheraConnectionRows`, `filterTheraConnections`, `countTheraConnectionsByHub`, `longestLifeFirst`, `jumpsSortValue`). Hubs: Thera 31000005, Turnur 30002086.
+
+## Battles (`/travel/battles`, `src/features/travel/battle`)
+
+One fight on one page: system, time, ISK destroyed, up to three Sides, Others, and every loss. Short link `/battle/<System>/<YYYY-MM-DD-HHMM>` (EVE time) redirects here (`src/app/legacyPaths.ts`). Decision `20261224-160055`.
+
+- Fight and Sides: pure, `src/engine/losses/battle.ts` (`findBattle`, `findSides`, `buildBattle`); links: `battleLink.ts`.
+- Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
+- Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
+- States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
+- Each alliance or corporation row opens to its pilots (`BattlePilots`, from `battlePilots`): kills, final blows, every ship seen in, and a link to each killmail lost. Pilot names are asked for only when a row opens. Stream mode hides the rows.
+- Bare `/travel/battles` opens a fight from a pasted kill link, or the fight with the most kills in the hour of a zKillboard related link (`BattleFinder`, `mainFightKill`). The Kills nearby tab of a killmail links to its fight.
+- Stream mode (`?embed=1`) shows three ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 
 ## Settings > Travel (`src/features/settings/TravelSettingsPanel.tsx`)
 

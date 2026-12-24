@@ -99,7 +99,7 @@ export type CameraIntent =
   | { kind: 'home'; fitIds: readonly number[] | null; homeId: number | null };
 
 export interface CameraScene {
-  model: { byId: ReadonlyMap<number, Point>; systems: readonly Point[] };
+  model: { byId: ReadonlyMap<number, Point>; systems: readonly Point[]; extent?: readonly Point[] };
   size: Size;
   cover: Insets;
   bounds: ZoomBounds;
@@ -127,5 +127,5 @@ export function targetCamera(intent: CameraIntent, scene: CameraScene): Camera |
   if (fitted) return fitted;
   const home = intent.homeId === null ? undefined : model.byId.get(intent.homeId);
   if (home) return centreOn(home, size, focusZoom(size), cover.bottom);
-  return boundsCamera(model.systems, size, WORLD_INSET, bounds.max);
+  return boundsCamera(model.extent ?? model.systems, size, WORLD_INSET, bounds.max);
 }

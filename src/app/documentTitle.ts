@@ -58,6 +58,7 @@ const ROUTE_TITLE_KEYS = {
   '/contacts': ['contacts.title'],
   '/travel': ['travel.title'],
   '/pilot-lookup': ['nav.pilotLookup'],
+  '/battle/:system/:when': ['travel.battlesTab'],
   '/settings': ['settings.title'],
   '/settings/shortcuts': ['nav.help'],
   '/settings/faq': ['nav.help'],
