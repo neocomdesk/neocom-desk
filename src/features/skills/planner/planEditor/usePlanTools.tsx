@@ -42,7 +42,7 @@ export function usePlanTools({
   optimize,
   toolActions,
   markersVerdict,
-  onAddFitGoal,
+  onAddFrom,
   onSimulate,
 }: {
   characterId: number;
@@ -63,7 +63,7 @@ export function usePlanTools({
   optimize: ReturnType<typeof usePlanOptimize>;
   toolActions: ReturnType<typeof usePlanToolActions>;
   markersVerdict: OptimizeVerdict | null;
-  onAddFitGoal: () => void;
+  onAddFrom: () => void;
   onSimulate: () => void;
 }) {
   const { t } = useTranslation();
@@ -94,7 +94,7 @@ export function usePlanTools({
           toolActions={toolActions}
           markersVerdict={markersVerdict}
           trainedSkillsKnown={trainedSkillsKnown}
-          onAddFitGoal={onAddFitGoal}
+          onAddFrom={onAddFrom}
           onSimulate={onSimulate}
           visitor={visitor}
         />

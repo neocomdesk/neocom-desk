@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import type { QueueEndProjection } from '@/engine/skills/queueStatus';
-import type { TrainedSkill } from '@/engine/types';
+import { stepKey } from '@/engine/skills/skillPlanSchedule';
+import type { PlanEntry, TrainedSkill } from '@/engine/types';
 import { schedulePlanWith, type PlanScheduleInputs, type SchedulablePlan } from '../planSchedule';
 import { SKILL_LEVELS } from '../rowAnnouncer';
-import { extendSkill, type SkillPlanEditable } from '../skillPlanEdit';
+import { appendImport, extendSkill, type SkillPlanEditable } from '../skillPlanEdit';
 import type { PlanScheduleResult } from './usePlanSchedule';
 import type { PlanEditorProps } from './types';
 
@@ -14,6 +15,13 @@ export interface SkillLevels {
   higherLevels: (skillTypeID: number) => number[];
   addedSeconds: (skillTypeID: number, targetLevel: number) => number;
   add: (skillTypeID: number, targetLevel: number) => void;
+  preview: (entries: readonly PlanEntry[]) => AddPreview;
+}
+
+export interface AddPreview {
+  addedSeconds: number;
+  totalSeconds: number;
+  secondsBySkill: ReadonlyMap<number, number>;
 }
 
 export function useSkillLevels({
@@ -71,6 +79,26 @@ export function useSkillLevels({
       },
       add: (skillTypeID, targetLevel) =>
         onUpdate(extendSkill(editable, { skillTypeID, targetLevel })),
+      preview: (entries) => {
+        const next = schedulePlanWith(
+          { ...schedulablePlan, ...appendImport(editable, entries) },
+          scheduleInputs,
+          loadedAtMs
+        );
+        const secondsBySkill = new Map<number, number>();
+        for (const step of next.scheduled) {
+          if (schedule.stepByKey.has(stepKey(step))) continue;
+          secondsBySkill.set(
+            step.skillTypeID,
+            (secondsBySkill.get(step.skillTypeID) ?? 0) + step.seconds
+          );
+        }
+        return {
+          addedSeconds: next.totalSeconds - schedule.totalSeconds,
+          totalSeconds: next.totalSeconds,
+          secondsBySkill,
+        };
+      },
     };
   }, [
     editable,

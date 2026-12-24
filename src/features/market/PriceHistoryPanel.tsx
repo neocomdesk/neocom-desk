@@ -35,6 +35,8 @@ import {
   type MarketHistoryPoint,
   type PriceHistoryRange,
 } from '@/engine/market/priceHistory';
+import { priceHeadline } from '@/engine/market/priceTrend';
+import { formatSignedPercent, percentDirection } from '@/lib/formatSignedPercent';
 import { normalizeCompareRegions } from '@/engine/market/priceHistoryCompare';
 import {
   clipOpenPrices,
@@ -295,6 +297,12 @@ function Stat({
   );
 }
 
+const CHANGE_TONE = {
+  above: 'text-isk-pos',
+  below: 'text-isk-neg',
+  level: 'text-text-dim',
+} as const;
+
 interface RangedHistoryProps {
   points: readonly MarketHistoryPoint[];
   range: PriceHistoryRange;
@@ -409,6 +417,8 @@ function RangedHistory({
     return filterPriceHistoryRange(fullMovingAverage, range, now);
   }, [points, range, now]);
 
+  const headline = useMemo(() => priceHeadline(filtered), [filtered]);
+
   const rangeOptions = PRICE_HISTORY_RANGES.map((r) => ({
     value: r,
     label: t(`market.priceHistory.range${r}`),
@@ -417,6 +427,29 @@ function RangedHistory({
   return (
     <div className="@container">
       <div className="flex flex-col gap-2 px-1 pt-2 pb-2">
+        {headline && (
+          <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
+            <span className="text-text-dim">{t('market.priceHistory.latest')}</span>
+            <IskAmount
+              value={headline.average}
+              decimals={marketIskDecimals(headline.average)}
+              className="text-xl font-semibold text-text tabular-nums"
+            />
+            {headline.change !== null && (
+              <span
+                className={cx(
+                  'text-sm tabular-nums',
+                  CHANGE_TONE[percentDirection(headline.change * 100)]
+                )}
+              >
+                {t('market.priceHistory.change', {
+                  change: formatSignedPercent(headline.change * 100),
+                  range: t(`market.priceHistory.range${range}`),
+                })}
+              </span>
+            )}
+          </p>
+        )}
         <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs sm:flex sm:flex-wrap sm:gap-x-4">
           {summary ? (
             <>
@@ -459,7 +492,7 @@ function RangedHistory({
             <span className="text-text-dim">{t('market.priceHistory.summaryNone')}</span>
           )}
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2 @2xl:flex @2xl:items-center @2xl:justify-end">
+        <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2 stream:hidden @2xl:flex @2xl:items-center @2xl:justify-end">
           <SegmentedControl
             label={t('market.priceHistory.range')}
             options={rangeOptions}

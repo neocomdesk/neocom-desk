@@ -8,7 +8,7 @@ export function TripTimeLine({ trip }: { trip: RouteSafetyTrip }) {
   const state = useTripTime(trip);
   if (state.kind === 'loading' || state.kind === 'unavailable') return null;
   if (state.kind === 'no-ship') {
-    return <p className="text-xs text-text-dim">{t('travel.tripTime.noShip')}</p>;
+    return <p className="text-xs text-text-dim stream:hidden">{t('travel.tripTime.noShip')}</p>;
   }
   const minutes = (seconds: number) =>
     t('travel.tripTime.minutes', { count: Math.max(1, Math.round(seconds / 60)) });

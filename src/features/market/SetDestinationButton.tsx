@@ -20,7 +20,7 @@ export function SetDestinationButton({
   const reasonId = useId();
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2">
+    <span className="inline-flex flex-wrap items-center gap-2 stream:hidden">
       <WaypointSplitButton
         everyReason={everyBlockedReason}
         grantGroups={everyGrantGroups}

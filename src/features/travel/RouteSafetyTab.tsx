@@ -213,7 +213,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
       />
       {tabBar}
       <TabPanel tabsId={tabsId} tabId="route" className="space-y-4">
-        <div className="focus:outline-none" data-stops-panel>
+        <div className="focus:outline-none stream:hidden" data-stops-panel>
           <StopsPanel
             fromId={fromId}
             fromName={fromId === null ? fromTrigger : nameOf(fromId)}
@@ -281,7 +281,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
             setParams({ pref: null });
           }}
         />
-        <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid grid-cols-1 items-start gap-4 stream:grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-4">
             <RouteBody
               state={state}
@@ -311,7 +311,7 @@ export function RouteSafetyTab({ tabBar, tabsId }: TravelTabProps) {
               }
             />
           </div>
-          <div className="min-w-0 space-y-4">
+          <div className="min-w-0 space-y-4 stream:hidden">
             <RouteRulesPanel
               preference={routeQuery.rules.preference}
               holeQuery={holeQuery}

@@ -254,7 +254,7 @@ export function PlanEditor({
     optimize,
     toolActions,
     markersVerdict,
-    onAddFitGoal: () => milestones.setFitGoalOpen(true),
+    onAddFrom: () => milestones.setAddFromOpen(true),
     onSimulate: () => markers.openSimulator(null),
   });
 
@@ -405,7 +405,18 @@ export function PlanEditor({
         />
       )}
 
-      <PlanMilestoneDialogs milestones={milestones} />
+      <PlanMilestoneDialogs
+        milestones={milestones}
+        characterId={characterId}
+        picker={{
+          entries: editable.entries,
+          engineSkills: catalog.engineSkills,
+          trainedSkills,
+          nameFor,
+          levels: skillLevels,
+          startDate,
+        }}
+      />
 
       {removedToast && (
         <Toast

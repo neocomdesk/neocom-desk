@@ -37,8 +37,8 @@ describe('fetchShipModelUrls', () => {
 
     expect(urls).toEqual([
       `${HOLOGRAM_SKINS_URL}ships.json`,
-      ...Array.from({ length: 6 }, (_, i) => `/hologram/v2/nebula-${i}.webp`),
-      '/hologram/v2/grid.webp',
+      ...Array.from({ length: 6 }, (_, i) => `/hologram/v3/nebula-${i}.webp`),
+      '/hologram/v3/grid.webp',
       `${HOLOGRAM_SKINS_URL}hulls/a.1.hull`,
       `${HOLOGRAM_SKINS_URL}normals/n.1.webp`,
       `${HOLOGRAM_SKINS_URL}hulls/b.1.hull`,

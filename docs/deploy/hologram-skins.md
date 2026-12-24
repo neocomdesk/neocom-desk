@@ -5,7 +5,7 @@ The Fitting Ring's centre ship is drawn by
 (`package.json`). Its files (hulls, normal maps, skins and the two indexes, `ships.json` and `skins.json`) are
 built by that repository's pipeline and hosted by us in the `neocom-snapshots` R2 bucket under
 `hologram-skins/v5/`, served from `data.neocomdesk.com` (`src/features/fittings/ring/skinsUrl.ts`). The nebula
-and grid behind the ship are the seven files in `public/hologram/v2/`. A new ship or a CCP retexture needs a
+and grid behind the ship are the seven files in `public/hologram/v3/`. A new ship or a CCP retexture needs a
 rebuild, by hand, a few times a year at most; CI never does it.
 
 ## Rebuild and upload
@@ -34,7 +34,7 @@ email; if not, `npx wrangler@4 login`).
 
    It writes the content-hashed folders (`hulls/`, `normals/`, `sets/`, `decals/`, `planes/`, `effects/`,
    `occlusion/`, `stances/`, `warps/`, `turrets/`, `paints/`) as immutable, skipping files already there, then `ships.json` and `skins.json`
-   (cached five minutes). The build's `backdrop/` folder is not uploaded: the app serves `public/hologram/v2/`.
+   (cached five minutes). The build's `backdrop/` folder is not uploaded: the app serves `public/hologram/v3/`.
 
 3. Open a ship in the ring on `dev.neocomdesk.com`. The service worker caches the content-hashed folders
    cache-first by name and always fetches the two indexes, so a reload shows the new build.

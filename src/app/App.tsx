@@ -42,6 +42,8 @@ import { RequireCharacter } from './RequireCharacter';
 import { routePatternFor } from './pageTabs';
 import { configureAppEsi, featureRouteElement, useAppStateHydration } from './appWiring';
 import { InfoModals } from './InfoModals';
+import { StreamBrand } from './StreamBrand';
+import { isStreamMode } from '@/lib/streamMode';
 import { FleetCommandHost } from '@/features/fleets/FleetCommandHost';
 import { AuthFailureRedirect } from './AuthFailureNotice';
 import { LegacyPathRedirect } from './LegacyPathRedirect';
@@ -204,6 +206,7 @@ function Root() {
   const hydrated = useActiveCharacter((state) => state.hydrated);
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const { search, hash } = useLocation();
+  if (isStreamMode()) return null;
   if (characterCount === undefined || !hydrated) return <BootScreen gate="root" />;
   if (characterCount === 0) return <Navigate to={{ pathname: '/login', search, hash }} replace />;
   const pathname = activeCharacterId === null ? '/characters' : '/overview';
@@ -313,6 +316,7 @@ export function App() {
           </Suspense>
           <ReloadPrompt />
           <InfoModals />
+          {isStreamMode() && <StreamBrand />}
           <FleetCommandHost />
         </BrowserRouter>
       </TooltipProvider>

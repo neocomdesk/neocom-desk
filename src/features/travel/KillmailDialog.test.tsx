@@ -1,18 +1,32 @@
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@/i18n';
 
-const mocks = vi.hoisted(() => ({ loadKillmailFit: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  loadKillmailFit: vi.fn(),
+  prices: vi.fn(async () => new Map([[626, { sellMin: 12_000_000 }]])),
+}));
 
 vi.mock('./pilotKillmailFit', () => ({ loadKillmailFit: mocks.loadKillmailFit }));
 vi.mock('./useTypeLabel', () => ({ useTypeLabel: () => String }));
 vi.mock('./useKillReport', () => ({ useKillReport: () => ({}) }));
 vi.mock('./KillReport', () => ({
-  KillHero: () => <p>Victim</p>,
+  KillHero: ({ figure }: { figure?: { label: string; value: ReactNode } }) => (
+    <>
+      <p>Victim</p>
+      {figure && (
+        <p>
+          {figure.label} {figure.value}
+        </p>
+      )}
+    </>
+  ),
   KillAttackers: () => null,
   KillItems: () => null,
 }));
-vi.mock('./LossSummary', () => ({ LossSummary: () => <p>Loss cost</p> }));
+vi.mock('@/market/prices', () => ({ getHubPrices: mocks.prices }));
+vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () => null }));
 
 import { KillmailDialog } from './KillmailDialog';
 
@@ -30,6 +44,24 @@ describe('KillmailDialog', () => {
   it('offers to open the fit of a ship', async () => {
     show(626);
     expect(await screen.findByRole('button', { name: 'Open in Fittings' })).toBeInTheDocument();
+  });
+
+  it('puts the ISK lost in the header, from one price read', async () => {
+    mocks.prices.mockClear();
+    show(626);
+    expect((await screen.findByText(/ISK lost/)).parentElement).toHaveTextContent('…');
+    expect(await screen.findByText('Lost')).toBeInTheDocument();
+    const header = screen.getByText(/ISK lost/).parentElement;
+    expect(header).toHaveTextContent('12M');
+    expect(screen.getByText('Lost').parentElement).toHaveTextContent('12,000,000');
+    expect(mocks.prices).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves ISK lost out when prices fail', async () => {
+    mocks.prices.mockRejectedValueOnce(new Error('down'));
+    show(627);
+    expect(await screen.findByText(/price/i)).toBeInTheDocument();
+    expect(screen.queryByText(/ISK lost/)).not.toBeInTheDocument();
   });
 
   it('offers no fit for a capsule', async () => {
@@ -56,7 +88,8 @@ describe('KillmailDialog', () => {
     );
     expect(await screen.findByText('Victim')).toBeInTheDocument();
     expect(screen.getByText('Payout')).toBeInTheDocument();
-    expect(screen.queryByText('Loss cost')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lost')).not.toBeInTheDocument();
+    expect(screen.queryByText(/ISK lost/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'File claim' })).toBeInTheDocument();
   });
 

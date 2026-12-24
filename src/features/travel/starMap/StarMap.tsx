@@ -47,6 +47,8 @@ import {
 import { loadSystemPositions } from '@/sde/loadMarketSde';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { cx } from '@/lib/cx';
+import { rootFontScale } from '@/lib/fontScale';
+import { isStreamMode } from '@/lib/streamMode';
 import { COARSE_POINTER_QUERY, useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import { useObservedMeasure } from '@/lib/useObservedMeasure';
 import type { LayerData, MapLayer } from './layers/types';
@@ -109,12 +111,16 @@ export interface StarMapProps {
 
 const LIMIT_EPSILON = 1.001;
 
+function canvasZoom(): number {
+  return isStreamMode() ? rootFontScale() : 1;
+}
+
 function sidePanelCover(root: HTMLElement | null): number {
   if (!root) return 0;
   const doc = document.documentElement;
   const rem = parseFloat(getComputedStyle(doc).fontSize) || 16;
   const panelLeft = doc.clientWidth - Math.min(doc.clientWidth, SIDE_PANEL_REM * rem);
-  return Math.max(0, root.getBoundingClientRect().right - panelLeft);
+  return Math.max(0, root.getBoundingClientRect().right - panelLeft) / canvasZoom();
 }
 
 function controlsBox(root: HTMLElement | null, controls: HTMLElement | null) {
@@ -210,7 +216,7 @@ export function StarMap({
     const root = rootRef.current;
     if (!sheet || !root) return;
     const box = root.getBoundingClientRect();
-    const px = clamp(box.bottom - sheet.getBoundingClientRect().top, 0, box.height);
+    const px = clamp(box.bottom - sheet.getBoundingClientRect().top, 0, box.height) / canvasZoom();
     sheetRef.current = px;
     setSheetPx(px);
   }, [sheet]);
@@ -263,11 +269,12 @@ export function StarMap({
     () => (rootRef.current ? [rootRef.current] : null),
     () => {
       const el = rootRef.current;
+      const zoom = canvasZoom();
       if (el)
         setSize({
-          width: el.clientWidth,
-          height: el.clientHeight,
-          dpr: window.devicePixelRatio || 1,
+          width: el.clientWidth / zoom,
+          height: el.clientHeight / zoom,
+          dpr: (window.devicePixelRatio || 1) * zoom,
         });
     },
     []
@@ -696,8 +703,7 @@ export function StarMap({
               ref={canvasRef}
               width={Math.round(size.width * size.dpr)}
               height={Math.round(size.height * size.dpr)}
-              style={{ width: size.width, height: size.height }}
-              className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
+              className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
               onPointerLeave={() => {
                 if (hover.current === null) return;
                 hover.current = null;
@@ -712,7 +718,7 @@ export function StarMap({
         ))}
         {children}
         {view === '3d' && !orbitOn && positions.status !== 'ready' && (
-          <p className={cx(NOTICE, 'flex items-center gap-2')} style={noticeStyle}>
+          <p className={cx(NOTICE, 'flex items-center gap-2 stream:hidden')} style={noticeStyle}>
             {positions.status === 'failed' ? (
               <>
                 <span className="text-warning">{t('travel.starMap.view.failed')}</span>
@@ -726,14 +732,14 @@ export function StarMap({
           </p>
         )}
         {hint && (
-          <p className={NOTICE} style={noticeStyle}>
+          <p className={cx(NOTICE, 'stream:hidden')} style={noticeStyle}>
             {t(coarsePointer ? 'travel.starMap.view.hintTouch' : 'travel.starMap.view.hintMouse')}
           </p>
         )}
         <div
           ref={controlsRef}
           className={cx(
-            'pointer-events-none absolute flex items-end gap-1',
+            'pointer-events-none absolute flex items-end gap-1 stream:hidden',
             cover === 'bottom' &&
               size.height - bottomCover < controlsPx + 2 * EDGE_PX &&
               'invisible'

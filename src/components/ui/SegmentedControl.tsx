@@ -50,7 +50,7 @@ export function SegmentedControl<T extends string>({
       aria-label={label}
       aria-describedby={describedBy}
       className={cx(
-        'overflow-hidden rounded-xs border border-line',
+        'overflow-hidden rounded-xs border border-line stream:hidden',
         controlHeightClassName[size],
         fill ? 'flex w-full' : 'inline-flex w-fit',
         className

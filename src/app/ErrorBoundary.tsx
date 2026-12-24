@@ -43,7 +43,7 @@ function ErrorScreen({ inline }: { inline: boolean }) {
   const Wrapper = inline ? 'section' : 'main';
   return (
     <Wrapper
-      className={`flex flex-col items-center justify-center gap-3 text-center text-text ${
+      className={`flex flex-col items-center justify-center gap-3 text-center text-text stream:hidden ${
         inline ? 'p-6 py-16' : 'safe-inset min-h-dvh [--safe-x:1.5rem] [--safe-y:1.5rem] bg-bg'
       }`}
     >

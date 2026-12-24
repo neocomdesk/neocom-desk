@@ -22,7 +22,7 @@ export function ActionsToolSection({
   toolActions,
   markersVerdict,
   trainedSkillsKnown,
-  onAddFitGoal,
+  onAddFrom,
   onSimulate,
   visitor,
 }: {
@@ -34,7 +34,7 @@ export function ActionsToolSection({
   toolActions: ReturnType<typeof usePlanToolActions>;
   markersVerdict: OptimizeVerdict | null;
   trainedSkillsKnown: boolean;
-  onAddFitGoal: () => void;
+  onAddFrom: () => void;
   onSimulate: () => void;
   visitor: boolean;
 }) {
@@ -141,8 +141,8 @@ export function ActionsToolSection({
             />
             <PlanToolAction
               icon={<Icon.Ships size={Icon.ICON_SIZE.sm} />}
-              label={t('plans.fitGoal.add')}
-              onClick={onAddFitGoal}
+              label={t('plans.fromFit.add')}
+              onClick={onAddFrom}
             />
             <PlanToolAction
               icon={<Icon.Compare size={Icon.ICON_SIZE.sm} />}
