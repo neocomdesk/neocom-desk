@@ -9,6 +9,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from '@/components/ui';
+import { TableScroll } from '@/components/ui/TableScroll';
 import { Ascending, Descending } from '@/components/ui/icons';
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import {
@@ -25,7 +26,6 @@ import type { StarMapModel } from '@/engine/starMap/model';
 import { cx } from '@/lib/cx';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { isStreamMode } from '@/lib/streamMode';
-import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { HeldHistory } from './HeldHistory';
 import { Holder, MapKey, SystemName, TugBar } from './parts';
@@ -61,7 +61,7 @@ function Change({ change }: { change: WarRow['change'] }) {
 
 function warColumns(
   t: TFunction,
-  { narrow, onAir, changes }: { narrow: boolean; onAir: boolean; changes: boolean }
+  { phone, onAir, changes }: { phone: boolean; onAir: boolean; changes: boolean }
 ): DataTableColumn<WarRow>[] {
   const columns: DataTableColumn<WarRow>[] = [
     {
@@ -109,7 +109,7 @@ function warColumns(
       render: (r) => <Change change={r.change} />,
       sortValue: (r) => (r.change === 'captured' ? CAPTURED_SORT : (r.change ?? undefined)),
     });
-  if (!narrow && !onAir)
+  if (!phone && !onAir)
     columns.push({
       id: 'position',
       header: t('travel.factionWarfare.col.position'),
@@ -132,13 +132,12 @@ function ClosestList({
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
-  const narrow = useIsBelowDesktop();
   const onAir = isStreamMode();
   const [all, setAll] = useState(false);
   const [sort, setSort] = useState<DataTableSort>({ columnId: 'contested', direction: 'desc' });
   const columns = useMemo(
-    () => warColumns(t, { narrow, onAir, changes }),
-    [t, narrow, onAir, changes]
+    () => warColumns(t, { phone, onAir, changes }),
+    [t, phone, onAir, changes]
   );
   const sortValue = columns.find((c) => c.id === sort.columnId)?.sortValue;
   const sorted = useMemo(
@@ -150,18 +149,20 @@ function ClosestList({
   const title = t('travel.factionWarfare.closest');
   return (
     <Panel title={title} padded={false}>
-      <DataTable
-        label={title}
-        columns={columns}
-        rows={shown}
-        rowKey={(r) => r.id}
-        selectedRowKey={selectedId}
-        density={onAir ? 'default' : 'compact'}
-        stackLayout="dense"
-        mobileSort={false}
-        sort={onAir ? null : sort}
-        onSortChange={setSort}
-      />
+      <TableScroll className="xl:overflow-visible">
+        <DataTable
+          label={title}
+          columns={columns}
+          rows={shown}
+          rowKey={(r) => r.id}
+          selectedRowKey={selectedId}
+          density={onAir ? 'default' : 'compact'}
+          stackLayout="dense"
+          mobileSort={false}
+          sort={onAir ? null : sort}
+          onSortChange={setSort}
+        />
+      </TableScroll>
       {rows.length > limit && (
         <div className="border-t border-line p-2 stream:hidden">
           <Button size="sm" onClick={() => setAll(!all)}>
@@ -242,7 +243,7 @@ export function WarzoneView({
   return (
     <>
       <OnAirScore zone={zone} systems={systems} age={age} />
-      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
+      <div className="grid grid-cols-1 gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
         <ClosestList rows={rows} changes={changes !== null} selectedId={selectedId} />
         <Panel
           title={isStreamMode() ? undefined : t('travel.factionWarfare.warzoneMap')}
