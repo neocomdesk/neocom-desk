@@ -18,6 +18,7 @@ const NUMBER_IN_ANOTHER_PLACEHOLDER = [
   'overview.widgets.data.routeSafety.secondaryUnread',
   'widgetCharts.common.routeSafety.summary',
   'placeInfo.system.barsLabel',
+  'killReport.fights',
   'travel.kills.count',
   'travel.kills.at',
   'travel.kills.elsewhere',
