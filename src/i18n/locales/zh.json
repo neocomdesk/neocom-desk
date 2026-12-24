@@ -879,7 +879,7 @@
       "emptyTitle": "还没有装配",
       "emptyHint": "装配是安装在舰船上的一组模块。从你驾驶的舰船开始，在上方搜索舰体，或浏览<shipTree>舰船树</shipTree>。",
       "fitFlown": "装配你的{{ship}}",
-      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块。",
+      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块或装配链接。",
       "importHint_touch": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。",
       "noMatches": "没有与该搜索匹配的装配。",
       "noMatchesInSource": "{{source}}下没有与该搜索匹配的内容。",

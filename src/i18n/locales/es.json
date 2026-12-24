@@ -945,7 +945,7 @@
       "emptyTitle": "Aún no hay fittings",
       "emptyHint": "Un fitting es el conjunto de módulos de una nave. Empieza desde la nave que pilotas, busca un casco arriba o explora el <shipTree>árbol de naves</shipTree>.",
       "fitFlown": "Equipa tu {{ship}}",
-      "importHint": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings. También puedes pulsar Ctrl+V en cualquier parte de la app para pegar un bloque EFT.",
+      "importHint": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings. También puedes pulsar Ctrl+V en cualquier parte de la app para pegar un bloque EFT o un enlace de fitting.",
       "importHint_touch": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings.",
       "noMatches": "Ningún fitting coincide con esa búsqueda.",
       "noMatchesInSource": "Nada en {{source}} coincide con esa búsqueda.",

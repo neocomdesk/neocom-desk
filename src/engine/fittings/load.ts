@@ -5,6 +5,7 @@ import {
   killmailVictimToLoadResult,
   loadDnaFitting,
   type KillmailVictim,
+  type LoadInput,
 } from './linkLoader';
 import type {
   Fitting,
@@ -178,6 +179,18 @@ async function readEveWorkbench(
   }
 }
 
+async function readLinkedEft(
+  input: Extract<LoadInput, { kind: 'eveWorkbench' | 'eveShip' }>,
+  sources: TextLoadSources
+): Promise<{ eft: string } | LoadError> {
+  if (input.kind === 'eveWorkbench') return readEveWorkbench(input.fitId, sources);
+  try {
+    return { eft: await sources.eveShipEft(input.link) };
+  } catch {
+    return 'eveship-failed';
+  }
+}
+
 export async function loadText(
   text: string,
   sources: TextLoadSources
@@ -187,17 +200,10 @@ export async function loadText(
   if (input.kind === 'share') return { kind: 'share', code: input.code };
 
   let linkedEft = '';
-  if (input.kind === 'eveWorkbench') {
-    const read = await readEveWorkbench(input.fitId, sources);
+  if (input.kind === 'eveWorkbench' || input.kind === 'eveShip') {
+    const read = await readLinkedEft(input, sources);
     if (typeof read === 'string') return failed(read);
     linkedEft = read.eft;
-  }
-  if (input.kind === 'eveShip') {
-    try {
-      linkedEft = await sources.eveShipEft(input.link);
-    } catch {
-      return failed('eveship-failed');
-    }
   }
 
   const { typeByName, slotByTypeId, mutaplasmids } = await sources.catalog();

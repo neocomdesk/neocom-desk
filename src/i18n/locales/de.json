@@ -912,7 +912,7 @@
       "emptyTitle": "Noch keine Fittings",
       "emptyHint": "Ein Fitting ist die Zusammenstellung der Module auf einem Schiff. Starten Sie mit dem Schiff, das Sie fliegen, suchen Sie oben nach einem Rumpf oder stöbern Sie im <shipTree>Schiffsbaum</shipTree>.",
       "fitFlown": "{{ship}} fitten",
-      "importHint": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei. Sie können auch überall in der App Strg+V drücken, um einen EFT-Block einzufügen.",
+      "importHint": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei. Sie können auch überall in der App Strg+V drücken, um einen EFT-Block oder einen Fitting-Link einzufügen.",
       "importHint_touch": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei.",
       "noMatches": "Kein Fitting passt zu dieser Suche.",
       "noMatchesInSource": "Unter {{source}} passt nichts zu dieser Suche.",

@@ -58,12 +58,14 @@ interface Classified {
 
 export async function classifyPaste(text: string): Promise<Classified> {
   const [
-    { linkDestination, pasteDestination },
+    { linkDestination },
+    { pasteDestination },
     { loadAppraisalCatalogue },
     { loadHullNames },
     { loadSkillNameMap },
     { loadBlueprintNames },
   ] = await Promise.all([
+    import('@/engine/import/linkDestination'),
     import('@/engine/import/pasteDestination'),
     import('@/features/market/appraisalData'),
     import('@/features/fittings/hullNames'),

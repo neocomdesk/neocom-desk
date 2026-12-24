@@ -879,7 +879,7 @@
       "emptyTitle": "아직 피팅이 없어요",
       "emptyHint": "피팅은 함선에 장착한 모듈 구성이에요. 조종하는 함선에서 시작하거나, 위에서 선체를 검색하거나, <shipTree>함선 트리</shipTree>를 둘러보세요.",
       "fitFlown": "{{ship}} 피팅하기",
-      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록을 붙여넣을 수도 있어요.",
+      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록이나 피팅 링크를 붙여넣을 수도 있어요.",
       "importHint_touch": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요.",
       "noMatches": "검색에 맞는 피팅이 없어요.",
       "noMatchesInSource": "{{source}}에는 검색에 맞는 항목이 없어요.",
@@ -16946,7 +16946,7 @@
       },
       "battle": {
         "label": "zKillboard 링크",
-        "opens": "전투에서 해당 전투가 열림"
+        "opens": "\"전투\" 탭에서 해당 교전이 열림"
       },
       "fitting": {
         "label": "피팅: EFT 텍스트 또는 링크",

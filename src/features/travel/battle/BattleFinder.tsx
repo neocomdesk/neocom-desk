@@ -42,10 +42,24 @@ function linkedBattlePath(text: string): (() => Promise<string | null>) | null {
   return kill && (() => killBattlePath(kill));
 }
 
-export function BattleFinder({ badLink, pasted = '' }: { badLink: boolean; pasted?: string }) {
+export function BattleFinder({
+  entry,
+  badLink,
+  pasted = '',
+}: {
+  entry: string;
+  badLink: boolean;
+  pasted?: string;
+}) {
   const { t } = useTranslation();
-  const [text, setText] = useState(pasted);
-  const [submitted, setSubmitted] = useState<string | null>(pasted || null);
+  const [text, setText] = useState('');
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [handledEntry, setHandledEntry] = useState<string | null>(null);
+  if (pasted !== '' && handledEntry !== entry) {
+    setHandledEntry(entry);
+    setText(pasted);
+    setSubmitted(pasted);
+  }
   const inputId = useId();
   const errorId = useId();
   const readPath = useMemo(
@@ -59,8 +73,7 @@ export function BattleFinder({ badLink, pasted = '' }: { badLink: boolean; paste
   }, [readPath]);
   const battle = useKeyedLoad(readPath && submitted, load);
 
-  if (battle.status === 'ready')
-    return <Navigate to={battle.data} replace={submitted === pasted} />;
+  if (battle.status === 'ready') return <Navigate to={battle.data} replace={pasted !== ''} />;
 
   const opening = battle.status === 'loading';
   const error =

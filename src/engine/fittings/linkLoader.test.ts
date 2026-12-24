@@ -95,6 +95,13 @@ describe('classifyLoadInput', () => {
     }
   );
 
+  it('reads an eveship.fit link that carries the fit after a #', () => {
+    expect(classifyLoadInput('https://eveship.fit/#fit:v1:abc')).toEqual({
+      kind: 'eveShip',
+      link: 'v1:abc',
+    });
+  });
+
   it('reads the killmail out of an eveship.fit killmail link', () => {
     const hash = 'a'.repeat(40);
     expect(classifyLoadInput(`https://eveship.fit/?fit=killmail:123/${hash}`)).toEqual({

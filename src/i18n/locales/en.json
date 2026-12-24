@@ -912,7 +912,7 @@
       "emptyTitle": "No fittings yet",
       "emptyHint": "A fitting is the set of modules on a ship. Start from the ship you fly, search for a hull above, or browse the <shipTree>Ship Tree</shipTree>.",
       "fitFlown": "Fit your {{ship}}",
-      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block.",
+      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block or a fitting link.",
       "importHint_touch": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file.",
       "noMatches": "No fitting matches that search.",
       "noMatchesInSource": "Nothing under {{source}} matches that search.",

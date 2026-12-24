@@ -43,6 +43,8 @@ describe('pasteDestination', () => {
     `https://eveship.fit/?fit=killmail:123/${'a'.repeat(40)}`,
     'https://eveworkbench.com/fit/0b1c/rifter',
     'https://neocomdesk.com/ships/fittings?f=4.abc',
+    'https://neocomdesk.com/share/fitting?f=4.abc',
+    `https://eveship.fit?fit=killmail:123/${'a'.repeat(40)}`,
     '587:484;3::',
   ])('sends the fitting link %s to Fittings', (link) => {
     expect(pasteDestination(link, SOURCES)).toBe('fitting');
@@ -52,6 +54,7 @@ describe('pasteDestination', () => {
     'https://zkillboard.com/character/123/',
     'https://neocomdesk.com/?info=killmail-123',
     'look at https://zkillboard.com/kill/123/',
+    'try this fitting:587:484;3:: lads',
     'https://example.com/fit/1',
   ])('leaves %s alone', (text) => {
     expect(pasteDestination(text, SOURCES)).toBeNull();

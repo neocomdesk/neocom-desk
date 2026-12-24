@@ -4,8 +4,7 @@ import { looksLikeEftFit, parseEftFit } from '@/engine/import/eftFit';
 import { parseSkillPlanPaste, type SkillCatalog } from '@/engine/import/skillPlanPaste';
 import { matchAppraisalEntries, type AppraisalCatalogue } from '@/engine/market/appraisalMatch';
 import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
-import { isFittingLink } from '@/engine/fittings/linkLoader';
-import { isZkillboardFightLink } from '@/engine/losses/battleLink';
+import { linkDestination } from './linkDestination';
 import { classifyPilotPaste } from '@/engine/pilotList/parsePilotPaste';
 
 export type PasteDestination =
@@ -23,11 +22,6 @@ export type PasteVerdict = 'match' | 'veto' | 'pass';
 export interface PasteDetector<Id extends string = PasteDestination> {
   id: Id;
   detect: (text: string, sources: PasteSources) => PasteVerdict;
-}
-
-export function linkDestination(text: string): 'battle' | 'fitting' | null {
-  if (isZkillboardFightLink(text)) return 'battle';
-  return isFittingLink(text) ? 'fitting' : null;
 }
 
 export const PASTE_DETECTORS: readonly PasteDetector[] = [

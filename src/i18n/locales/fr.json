@@ -945,7 +945,7 @@
       "emptyTitle": "Aucun fitting pour l'instant",
       "emptyHint": "Un fitting est l'ensemble des modules d'un vaisseau. Partez du vaisseau que vous pilotez, cherchez une coque ci-dessus, ou parcourez l'<shipTree>arbre des vaisseaux</shipTree>.",
       "fitFlown": "Équiper votre {{ship}}",
-      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT.",
+      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT ou un lien de fit.",
       "importHint_touch": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings.",
       "noMatches": "Aucun fitting ne correspond à cette recherche.",
       "noMatchesInSource": "Rien dans {{source}} ne correspond à cette recherche.",

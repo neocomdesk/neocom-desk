@@ -59,7 +59,7 @@ const SAMPLES: Record<PasteDestination, string> = {
     'Pyroxeres\t8,016\t2,404 m3\t184,000.00 ISK\t33 km',
     'Veldspar\t1\t1 m3\t1 ISK\t1 km',
   ].join(NL),
-  battle: 'https://zkillboard.com/kill/123/',
+  battle: 'zkillboard.com/kill/123/',
   fitting: '[Rifter, Kite]\n\nDamage Control II',
   appraisal: 'Tritanium\t1,000\nDamage Control II\t2',
   skillPlan: 'Gunnery V\nGunnery IV',

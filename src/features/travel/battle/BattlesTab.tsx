@@ -23,7 +23,7 @@ export function BattlesTab({ tabBar, tabsId }: TravelTabProps) {
       </div>
       <TabPanel tabsId={tabsId} tabId="battles" className="space-y-3 stream:space-y-2">
         {target === null ? (
-          <BattleFinder key={key} badLink={path !== ''} pasted={pasted} />
+          <BattleFinder entry={key} badLink={path !== ''} pasted={pasted} />
         ) : (
           <>
             <OriginCrumb to={BATTLES_PATH} className="-ml-2 stream:hidden">
