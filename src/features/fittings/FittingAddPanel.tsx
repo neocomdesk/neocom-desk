@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Caret,
@@ -26,6 +26,7 @@ import {
   type CandidateRack,
 } from '@/engine/fittings/candidates';
 import type { AddTarget } from './addTarget';
+import type { FittingStatsDelta } from '@/engine/fittings/variationDelta';
 import type { Fitting, FittingModuleResult, FittingSlotKind } from '@/engine/fittings/types';
 import type { VariantEvaluator } from './useFittingEvaluation';
 import { useModuleAddPreview } from './useModuleAddPreview';
@@ -64,6 +65,8 @@ interface FittingAddPanelProps {
   preview?: {
     variants: VariantEvaluator | null;
     build: (fitting: Fitting, typeId: number, rack: CandidateRack) => Fitting | null;
+    buildCharge: (fitting: Fitting, chargeTypeId: number) => Fitting | null;
+    onDelta?: (delta: FittingStatsDelta | null) => void;
   };
 }
 
@@ -109,6 +112,14 @@ const SLOT_ICONS: Partial<Record<FittingSlotKind, string>> = {
   rig: '/images/fitting/slot-rig.png',
 };
 
+export interface HoverTarget {
+  typeId: number;
+  anchor: DOMRect;
+  charge?: boolean;
+}
+
+const DELTA_CLEAR_MS = 200;
+
 interface ItemRowProps {
   entry: CandidateEntry;
   rack: CandidateRack;
@@ -118,7 +129,7 @@ interface ItemRowProps {
   blocked: boolean;
   draggable: boolean;
   onAdd: (typeId: number, rack: CandidateRack) => void;
-  onPreview?: (hover: { typeId: number; anchor: DOMRect } | null) => void;
+  onPreview?: (hover: HoverTarget | null) => void;
 }
 
 function ItemRow({
@@ -257,17 +268,36 @@ export function FittingAddPanel({
   }
 
   const hullFit = useHullFit(context, fitting.shipTypeId);
-  const [hover, setHover] = useState<{ typeId: number; anchor: DOMRect } | null>(null);
+  const [hover, setHover] = useState<HoverTarget | null>(null);
   const previewTypeId = hover?.typeId ?? null;
   const addPreview = useModuleAddPreview({
     variants: preview?.variants ?? null,
-    typeId: tab === 'modules' ? previewTypeId : null,
+    typeId: previewTypeId,
     build: (f, typeId) => {
+      if (hover?.charge) return preview?.buildCharge(f, typeId) ?? null;
       const rack = catalogue?.rackOf[String(typeId)];
       return rack ? (preview?.build(f, typeId, rack as CandidateRack) ?? null) : null;
     },
-    checkFor: (typeId) => hullFit?.get(typeId) ?? null,
+    checkFor: (typeId) => (hover?.charge ? null : (hullFit?.get(typeId) ?? null)),
   });
+  const onDelta = preview?.onDelta;
+  const delta = addPreview?.delta ?? null;
+  useEffect(() => {
+    if (!onDelta) return;
+    if (hover && delta) {
+      onDelta(delta);
+      return;
+    }
+    if (hover) return;
+    const timer = setTimeout(() => onDelta(null), DELTA_CLEAR_MS);
+    return () => clearTimeout(timer);
+  }, [onDelta, hover, delta]);
+  useEffect(() => () => onDelta?.(null), [onDelta]);
+  const [hoverTab, setHoverTab] = useState(tab);
+  if (hoverTab !== tab) {
+    setHoverTab(tab);
+    setHover(null);
+  }
   const slotRack = target?.kind === 'slot' && fitsSlot ? target.slot : null;
   const slotIcon = target?.kind === 'slot' ? SLOT_ICONS[target.slot] : undefined;
   const toggleFitsSlot = () => setFitsSlot((on) => !on);
@@ -372,7 +402,7 @@ export function FittingAddPanel({
         blocked={noRoom}
         draggable={fitsHull && dragToRing && context !== null}
         onAdd={onAdd}
-        onPreview={preview && tab === 'modules' ? setHover : undefined}
+        onPreview={preview && (tab === 'modules' || tab === 'drones') ? setHover : undefined}
       />
     );
   }
@@ -419,6 +449,7 @@ export function FittingAddPanel({
             context={context}
             moduleResults={moduleResults ?? null}
             onLoadCharge={onLoadCharge}
+            onPreview={preview ? setHover : undefined}
             dragToFit={dragToRing}
           />
         ) : tab === 'cargo' && onAddCargo ? (

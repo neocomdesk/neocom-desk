@@ -34,6 +34,7 @@ export interface ChargeLoading {
   cargoChargesFor: (module: FittingModule) => number[];
   load: (chargeTypeId: number, options?: LoadChargeOptions) => void;
   loadSteps: (steps: readonly ChargeLoadStep[]) => Fitting | null;
+  previewLoad: (fitting: Fitting, chargeTypeId: number) => Fitting | null;
 }
 
 export function useChargeLoading({
@@ -177,8 +178,20 @@ export function useChargeLoading({
     [edit, accepts, chargesPerLoad]
   );
 
+  const previewLoad = useCallback(
+    (current: Fitting, chargeTypeId: number): Fitting | null => {
+      const next = loadChargeIntoCompatible(current, chargeTypeId, {
+        accepts: (module) => accepts(module, chargeTypeId),
+        chargesPerLoad,
+        fromCargo: false,
+      }).fitting;
+      return next === current ? null : next;
+    },
+    [accepts, chargesPerLoad]
+  );
+
   return useMemo(
-    () => ({ accepts, targetsFor, cargoChargesFor, load, loadSteps }),
-    [accepts, targetsFor, cargoChargesFor, load, loadSteps]
+    () => ({ accepts, targetsFor, cargoChargesFor, load, loadSteps, previewLoad }),
+    [accepts, targetsFor, cargoChargesFor, load, loadSteps, previewLoad]
   );
 }

@@ -3,9 +3,12 @@ import type {
   StatChange as StatChangeValue,
   StatChangeKey,
 } from '@/engine/fittings/variationDelta';
+import type { FittingStats } from '@/engine/fittings/types';
 import type { Section } from './stats/sectionIds';
 
 export type Changes = ReadonlyMap<StatChangeKey, StatChangeValue>;
+
+export const StatPreviewAfterContext = createContext<FittingStats | null>(null);
 
 export const StatPreviewContext = createContext<Changes | null>(null);
 
@@ -41,6 +44,8 @@ const SECTION_KEYS: Partial<Record<Section, readonly StatChangeKey[]>> = {
     'shieldRepair',
     'armorRepair',
     'hullRepair',
+    'burstTank',
+    'sustainedTank',
     'shieldHp',
     'shieldEmResonance',
     'shieldThermalResonance',
@@ -57,7 +62,7 @@ const SECTION_KEYS: Partial<Record<Section, readonly StatChangeKey[]>> = {
     'hullKineticResonance',
     'hullExplosiveResonance',
   ],
-  capacitor: ['capacitor', 'capacitorCapacity', 'capacitorRechargeTime'],
+  capacitor: ['capacitor', 'capacitorCapacity', 'capacitorRechargeTime', 'capacitorDelta'],
   navigation: ['maxVelocity', 'agility', 'mass', 'warpSpeed'],
   targeting: ['maxTargetRange', 'maxLockedTargets', 'scanResolution', 'signatureRadius'],
   fitting: [
