@@ -233,7 +233,7 @@ export function InsurgencyView({
           />
         </div>
       </Panel>
-      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-[2fr_3fr] lg:grid-cols-2">
+      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-[2fr_3fr] xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
         <Panel
           title={listTitle}
           meta={onAir && rows.length > ON_AIR_ROWS && `${ON_AIR_ROWS} / ${rows.length}`}
@@ -255,7 +255,7 @@ export function InsurgencyView({
           title={t('travel.factionWarfare.insurgencyMap')}
           padded={false}
           fill
-          className="flex min-h-0 flex-col stream:order-first lg:order-first"
+          className="flex min-h-0 flex-col stream:order-first xl:order-first"
         >
           <SystemsMap
             model={model}

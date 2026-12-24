@@ -25,6 +25,7 @@ import type { StarMapModel } from '@/engine/starMap/model';
 import { cx } from '@/lib/cx';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { isStreamMode } from '@/lib/streamMode';
+import { useIsBelowDesktop } from '@/lib/useIsBelowDesktop';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { HeldHistory } from './HeldHistory';
 import { Holder, MapKey, SystemName, TugBar } from './parts';
@@ -60,7 +61,7 @@ function Change({ change }: { change: WarRow['change'] }) {
 
 function warColumns(
   t: TFunction,
-  { phone, onAir, changes }: { phone: boolean; onAir: boolean; changes: boolean }
+  { narrow, onAir, changes }: { narrow: boolean; onAir: boolean; changes: boolean }
 ): DataTableColumn<WarRow>[] {
   const columns: DataTableColumn<WarRow>[] = [
     {
@@ -108,7 +109,7 @@ function warColumns(
       render: (r) => <Change change={r.change} />,
       sortValue: (r) => (r.change === 'captured' ? CAPTURED_SORT : (r.change ?? undefined)),
     });
-  if (!phone && !onAir)
+  if (!narrow && !onAir)
     columns.push({
       id: 'position',
       header: t('travel.factionWarfare.col.position'),
@@ -131,12 +132,13 @@ function ClosestList({
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
+  const narrow = useIsBelowDesktop();
   const onAir = isStreamMode();
   const [all, setAll] = useState(false);
   const [sort, setSort] = useState<DataTableSort>({ columnId: 'contested', direction: 'desc' });
   const columns = useMemo(
-    () => warColumns(t, { phone, onAir, changes }),
-    [t, phone, onAir, changes]
+    () => warColumns(t, { narrow, onAir, changes }),
+    [t, narrow, onAir, changes]
   );
   const sortValue = columns.find((c) => c.id === sort.columnId)?.sortValue;
   const sorted = useMemo(
@@ -240,13 +242,13 @@ export function WarzoneView({
   return (
     <>
       <OnAirScore zone={zone} systems={systems} age={age} />
-      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 lg:grid-cols-2">
+      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
         <ClosestList rows={rows} changes={changes !== null} selectedId={selectedId} />
         <Panel
           title={isStreamMode() ? undefined : t('travel.factionWarfare.warzoneMap')}
           padded={false}
           fill
-          className="flex min-h-0 flex-col stream:order-first lg:order-first"
+          className="flex min-h-0 flex-col stream:order-first xl:order-first"
         >
           <SystemsMap
             model={model}
