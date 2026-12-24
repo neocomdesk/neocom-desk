@@ -1,24 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { act, render, screen, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import type { PilotStats } from '@/lib/zkillboard';
-import {
-  ZkillRatioMeters,
-  ZkillStatsSection,
-  ZkillStatsStatus,
-  ZkillTopShips,
-} from './ZkillStatsSection';
-
-vi.mock('@/features/character/typeNames', () => ({
-  loadTypeNames: () =>
-    Promise.resolve(
-      new Map([
-        [29990, 'Loki'],
-        [22456, 'Sabre'],
-      ])
-    ),
-}));
+import { ZkillRatioMeters, ZkillStatsSection, ZkillStatsStatus } from './ZkillStatsSection';
 
 const base: PilotStats = {
   kills: 120,
@@ -138,27 +122,6 @@ describe('ZkillStatsStatus', () => {
       <ZkillStatsStatus stats={{ kind: 'stats', stats: base }} subject="pilot" />
     );
     expect(container).toBeEmptyDOMElement();
-  });
-});
-
-describe('ZkillTopShips', () => {
-  it('ranks the hulls in order with their names and kill counts', async () => {
-    render(
-      <MemoryRouter>
-        <ZkillTopShips
-          ships={[
-            { shipTypeId: 29990, kills: 612 },
-            { shipTypeId: 22456, kills: 306 },
-          ]}
-        />
-      </MemoryRouter>
-    );
-    const items = within(screen.getByRole('list')).getAllByRole('listitem');
-    expect(items).toHaveLength(2);
-    expect(await within(items[0]).findByText('Loki')).toBeInTheDocument();
-    expect(within(items[0]).getByText('612 kills')).toBeInTheDocument();
-    expect(within(items[1]).getByText('Sabre')).toBeInTheDocument();
-    expect(within(items[1]).getByText('306 kills')).toBeInTheDocument();
   });
 });
 

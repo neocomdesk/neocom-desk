@@ -1,5 +1,5 @@
 import { eyebrowClassName } from './eyebrowClassName';
-import type { ReactNode, Ref } from 'react';
+import { Fragment, type ReactNode, type Ref } from 'react';
 import { cx } from '@/lib/cx';
 import { Collapse } from './Collapse';
 import {
@@ -17,6 +17,7 @@ interface DisclosureProps {
   onToggle: () => void;
   children: ReactNode;
   className?: string;
+  heading?: boolean;
 }
 
 export function Caret({ expanded, opensUp = false }: { expanded: boolean; opensUp?: boolean }) {
@@ -71,7 +72,9 @@ export function Disclosure({
   onToggle,
   children,
   className = '',
+  heading = false,
 }: DisclosureProps) {
+  const Header = heading ? 'h3' : Fragment;
   const labelContent = (
     <span className={cx(eyebrowClassName, 'flex min-w-0 items-center gap-1.5')}>
       <Caret expanded={expanded} />
@@ -123,19 +126,21 @@ export function Disclosure({
 
   return (
     <div className={className}>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        onClick={onToggle}
-        className={cx(
-          'flex min-h-9 w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left md:min-h-0',
-          rowInteractiveClassName,
-          focusRingInsetClassName
-        )}
-      >
-        {labelContent}
-        {trailingContent}
-      </button>
+      <Header>
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={onToggle}
+          className={cx(
+            'flex min-h-9 w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left md:min-h-0',
+            rowInteractiveClassName,
+            focusRingInsetClassName
+          )}
+        >
+          {labelContent}
+          {trailingContent}
+        </button>
+      </Header>
       {body}
     </div>
   );

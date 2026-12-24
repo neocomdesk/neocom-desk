@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { useEffect } from 'react';
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, act, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
@@ -207,7 +207,7 @@ describe('PublicInfoModal', () => {
 
     within(dialog).getByRole('tab', { name: 'Corporation' }).click();
     await screen.findByText('[SOME]');
-    expect(screen.getAllByText('CEO Pilot')).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByText('CEO Pilot')).toHaveLength(2));
   });
 
   it('shows resolved corp/alliance names on the Character tab, not bare ids, once the chain resolves', async () => {
@@ -811,7 +811,7 @@ describe('PublicInfoModal', () => {
       await within(dialog).findByText('[VRSK]');
       expect(within(dialog).getByText('War eligible')).toBeInTheDocument();
       expect(within(dialog).getByText('142')).toBeInTheDocument();
-      expect(within(dialog).getByText('10%')).toBeInTheDocument();
+      expect(await within(dialog).findByText('10%')).toBeInTheDocument();
       expect(within(dialog).getByRole('link', { name: 'Kaelen Vrask' })).toBeInTheDocument();
       expect(within(dialog).getByRole('link', { name: 'Oren Vrask' })).toBeInTheDocument();
       expect(within(dialog).getByRole('link', { name: /^Website\s*\(opens/ })).toHaveAttribute(
@@ -933,9 +933,10 @@ describe('PublicInfoModal', () => {
       expect(await within(dialog).findByRole('link', { name: 'G8keeper' })).toBeInTheDocument();
       expect(within(dialog).getByText('Jan 23, 2015')).toBeInTheDocument();
 
-      const members = await within(dialog).findByRole('region', { name: 'Member corporations' });
-      expect(within(members).getByText('2 member corporations')).toBeInTheDocument();
-      within(members).getByRole('link', { name: 'Signal Cartel' }).click();
+      fireEvent.click(
+        await within(dialog).findByRole('button', { name: /^Member corporations\s*2$/ })
+      );
+      within(dialog).getByRole('link', { name: 'Signal Cartel' }).click();
       await waitFor(() =>
         expect(usePublicInfoModalStore.getState().request).toEqual({
           kind: 'corporation',
