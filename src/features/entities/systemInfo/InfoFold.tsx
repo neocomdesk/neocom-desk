@@ -4,11 +4,13 @@ import { Disclosure } from '@/components/ui/Disclosure';
 export function InfoFold({
   title,
   summary,
+  keepSummary = false,
   openByDefault = false,
   children,
 }: {
   title: string;
   summary?: ReactNode;
+  keepSummary?: boolean;
   openByDefault?: boolean;
   children: ReactNode;
 }) {
@@ -18,7 +20,7 @@ export function InfoFold({
     <Disclosure
       heading
       label={title}
-      trailing={summary}
+      trailing={expanded && !keepSummary ? undefined : summary}
       expanded={expanded}
       onToggle={() => setChosen(!expanded)}
       className="rounded-xs border border-line"

@@ -34,10 +34,9 @@ const REVIEWED = new Set<string>([
   'src/features/market/MadeFromSection.tsx',
   'src/features/market/UsedInSection.tsx',
   'src/features/skills/SkillRequirementsList.tsx',
-  'src/features/travel/GroupCombat.tsx',
   'src/features/travel/KillReport.tsx',
   'src/features/travel/HullColumn.tsx',
-  'src/features/travel/ZkillStatsSection.tsx',
+  'src/features/travel/ShipCell.tsx',
 ]);
 
 const sources = import.meta.glob<string>(['/src/**/*.tsx', '!/src/**/*.test.tsx'], {

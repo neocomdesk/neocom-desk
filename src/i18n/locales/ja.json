@@ -19098,7 +19098,6 @@
       "evenShare": "同程度、50/50",
       "statsSource": "全期間の数値。zKillboardの表示どおり。",
       "topShips": "キルで最も多く使った艦船",
-      "shipKills_other": "{{formatted}}キル",
       "retry": "再試行",
       "recent": {
         "title": "最近のキルとロス",
@@ -25182,6 +25181,12 @@
       "latest": "最新",
       "shaded": "各行はそれぞれの最も活発な時間を基準に濃淡を付けています。",
       "busiest": "{{name}}：最も活発な時間 {{time}}。"
+    },
+    "allTime": {
+      "source": "zKillboardより",
+      "ships": "艦船",
+      "isk": "ISK",
+      "solo": "ソロキル"
     }
   }
 }

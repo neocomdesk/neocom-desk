@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 import PublicInfoCorporationTab from './PublicInfoCorporationTab';
@@ -118,7 +118,11 @@ describe('PublicInfoCorporationTab recent combat', () => {
     const allTime = await screen.findByRole('button', { name: /All time.*10 kills · 2 losses/ });
     expect(allTime).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(allTime);
-    expect(screen.getByText('How they fight')).toBeInTheDocument();
+    const totals = screen.getByRole('table', { name: 'From zKillboard' });
+    expect(within(totals).getByText('Solo kills')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'Danger' })).toHaveAttribute('aria-valuenow', '50');
+    expect(screen.getByRole('table', { name: 'Ships used most on kills' })).toBeInTheDocument();
+    expect(screen.queryByText('10 kills · 2 losses')).toBeNull();
     const about = screen.getByRole('button', { name: /About.*Founded Jan 2020 · 10% tax/ });
     fireEvent.click(about);
     expect(screen.getByText('Founder')).toBeInTheDocument();
@@ -129,7 +133,7 @@ describe('PublicInfoCorporationTab recent combat', () => {
     readGroupReport.mockResolvedValue(null);
     renderTab();
     expect(
-      await screen.findByRole('region', { name: 'Ships used most on kills' })
+      await screen.findByRole('table', { name: 'Ships used most on kills' })
     ).toBeInTheDocument();
     expect(screen.getByText('Founder')).toBeInTheDocument();
     expect(screen.getByText('No recent combat report.')).toBeInTheDocument();

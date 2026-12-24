@@ -22118,10 +22118,6 @@
       "evenShare": "Поровну, 50/50",
       "statsSource": "Данные за всё время, как их приводит zKillboard.",
       "topShips": "Корабли, чаще всего используемые в убийствах",
-      "shipKills_one": "{{formatted}} убийство",
-      "shipKills_few": "{{formatted}} убийства",
-      "shipKills_many": "{{formatted}} убийств",
-      "shipKills_other": "{{formatted}} убийства",
       "retry": "Повторить",
       "recent": {
         "title": "Недавние убийства и потери",
@@ -28787,6 +28783,12 @@
       "latest": "Последнее",
       "shaded": "Каждая строка закрашена относительно своего самого активного часа.",
       "busiest": "{{name}}: пик в {{time}}."
+    },
+    "allTime": {
+      "source": "По данным zKillboard",
+      "ships": "Корабли",
+      "isk": "ISK",
+      "solo": "Соло-убийства"
     }
   }
 }

@@ -19098,7 +19098,6 @@
       "evenShare": "비슷함, 50/50",
       "statsSource": "전체 기간 수치, zKillboard 기준.",
       "topShips": "킬에 가장 많이 쓴 함선",
-      "shipKills_other": "킬 {{formatted}}",
       "retry": "다시 시도",
       "recent": {
         "title": "최근 킬과 손실",
@@ -25182,6 +25181,12 @@
       "latest": "최근",
       "shaded": "각 행은 자체적으로 가장 활발한 시간을 기준으로 음영을 표시합니다.",
       "busiest": "{{name}}: 가장 활발한 시간 {{time}}."
+    },
+    "allTime": {
+      "source": "zKillboard 기준",
+      "ships": "함선",
+      "isk": "ISK",
+      "solo": "솔로 킬"
     }
   }
 }

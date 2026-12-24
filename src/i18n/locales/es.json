@@ -21094,9 +21094,6 @@
       "evenShare": "Parejo, 50/50",
       "statsSource": "Cifras históricas tal como las indica zKillboard.",
       "topShips": "Naves más usadas en bajas",
-      "shipKills_one": "{{formatted}} baja",
-      "shipKills_many": "{{formatted}} bajas",
-      "shipKills_other": "{{formatted}} bajas",
       "retry": "Reintentar",
       "recent": {
         "title": "Bajas y pérdidas recientes",
@@ -27568,6 +27565,12 @@
       "latest": "Última",
       "shaded": "Cada fila se sombrea según su hora más activa.",
       "busiest": "{{name}}: hora punta {{time}}."
+    },
+    "allTime": {
+      "source": "Según zKillboard",
+      "ships": "Naves",
+      "isk": "ISK",
+      "solo": "Bajas en solitario"
     }
   }
 }

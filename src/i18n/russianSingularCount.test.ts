@@ -51,7 +51,6 @@ const NUMBER_IN_ANOTHER_PLACEHOLDER = [
   'publicInfo.memberCorporationsCount',
   'travel.starMap.jumpDrive.isotopes',
   'travel.starMap.trip.jumps',
-  'travel.pilot.shipKills',
   'travel.jumpDrive.fuelValue',
   'vetting.asks.ageDays',
   'vetting.asks.characters',

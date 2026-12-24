@@ -15,6 +15,8 @@ _Recorded 2026-12-24. Supersedes the placement in `20261224-020023` and `2026122
   empty window; one line says there is no report.
 - **Three small tables replace the lists.** Their first header is the section's name, and a column header says
   "kills" once in place of every row.
+- **The all-time fold is two tables and a Danger bar.** The other two "How they fight" bars go: the gang share is a figure
+  at the top, and kills against losses are in the table. An open fold drops a summary its body repeats.
 - **Removed**: "Player corporation" (an NPC corporation has its own view), and your own kills and losses in
   "Against your corporation" (Show Info on your corporation has them).
 - "War eligible" is no longer in the warning colour, which is for a war that is on.

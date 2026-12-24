@@ -21094,9 +21094,6 @@
       "evenShare": "Équilibré, 50/50",
       "statsSource": "Chiffres depuis toujours, selon zKillboard.",
       "topShips": "Vaisseaux les plus utilisés lors des destructions",
-      "shipKills_one": "{{formatted}} destruction",
-      "shipKills_many": "{{formatted}} destructions",
-      "shipKills_other": "{{formatted}} destructions",
       "retry": "Réessayer",
       "recent": {
         "title": "Destructions et pertes récentes",
@@ -27568,6 +27565,12 @@
       "latest": "Dernière",
       "shaded": "Chaque ligne est ombrée selon son heure la plus active.",
       "busiest": "{{name}} : pic à {{time}}."
+    },
+    "allTime": {
+      "source": "Selon zKillboard",
+      "ships": "Vaisseaux",
+      "isk": "ISK",
+      "solo": "Destructions en solo"
     }
   }
 }

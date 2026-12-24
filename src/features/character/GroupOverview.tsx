@@ -4,11 +4,8 @@ import { InfoFold } from '@/features/entities/systemInfo/InfoFold';
 import { NO_DATA, StatTile } from '@/features/entities/systemInfo/StatTile';
 import { GroupCombat } from '@/features/travel/GroupCombat';
 import type { KillReportRead } from '@/features/travel/groupReport';
-import {
-  ZkillRatioMeters,
-  ZkillStatsSection,
-  ZkillTopShips,
-} from '@/features/travel/ZkillStatsSection';
+import { GroupAllTime } from '@/features/travel/GroupAllTime';
+import { ZkillStatsStatus } from '@/features/travel/ZkillStatsSection';
 import { gangText } from '@/features/travel/zkillFigures';
 import { formatNumber } from '@/lib/numberLocale';
 import type { PilotStatsResult } from '@/lib/zkillboard';
@@ -89,11 +86,11 @@ export function GroupOverview({
         }
         openByDefault={quiet}
       >
-        <div className="space-y-4">
-          <ZkillStatsSection stats={stats} subject={subject} />
-          {ready && <ZkillRatioMeters stats={ready} gang={false} boxed={false} />}
-          {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
-        </div>
+        {ready ? (
+          <GroupAllTime stats={ready} />
+        ) : (
+          <ZkillStatsStatus stats={stats} subject={subject} />
+        )}
       </InfoFold>
     </>
   );

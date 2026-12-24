@@ -20125,8 +20125,6 @@
       "evenShare": "Even, 50/50",
       "statsSource": "All-time figures as zKillboard states them.",
       "topShips": "Ships used most on kills",
-      "shipKills_one": "{{formatted}} kill",
-      "shipKills_other": "{{formatted}} kills",
       "retry": "Try again",
       "recent": {
         "title": "Recent kills and losses",
@@ -26406,6 +26404,12 @@
       "latest": "Latest",
       "shaded": "Each row is shaded by its own busiest hour.",
       "busiest": "{{name}}: busiest {{time}}."
+    },
+    "allTime": {
+      "source": "From zKillboard",
+      "ships": "Ships",
+      "isk": "ISK",
+      "solo": "Solo kills"
     }
   }
 }

@@ -373,7 +373,7 @@ export function GroupHours({ theirs, ours }: { theirs: WeekHours; ours: WeekHour
             ...(ours ? [{ label: t('killReport.versus.you'), weekHours: ours }] : []),
           ]}
         />
-        <InfoFold title={t('killReport.byWeekday')} summary={useBusiestText(theirs)}>
+        <InfoFold title={t('killReport.byWeekday')} summary={useBusiestText(theirs)} keepSummary>
           <WeekGrid weekHours={theirs} subject="group" />
         </InfoFold>
       </div>

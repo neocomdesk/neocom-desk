@@ -1,14 +1,11 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, EmptyState, InfoTooltip, IskAmount, TypeIcon, Spinner } from '@/components/ui';
-import { ItemInfoLink } from '@/features/entities';
-import { loadTypeNames } from '@/features/character/typeNames';
+import { Button, EmptyState, InfoTooltip, IskAmount, Spinner } from '@/components/ui';
 import { ratioMeterColor } from '@/engine/pilotList/meterColor';
-import { cx } from '@/lib/cx';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { zkillFailureKey } from '@/lib/zkillFailureKey';
-import type { PilotStats, PilotStatsResult, PilotTopShip } from '@/lib/zkillboard';
+import type { PilotStats, PilotStatsResult } from '@/lib/zkillboard';
 import { gangText, killerRatio } from './zkillFigures';
 import { formatNumber } from '@/lib/numberLocale';
 
@@ -58,21 +55,11 @@ export function ZkillStatsStatus({
   return null;
 }
 
-function ZkillStatsNote({ stats, subject }: { stats: PilotStatsResult | null; subject: Subject }) {
-  const { t } = useTranslation();
-  if (stats?.kind === 'stats') {
-    return <p className="text-xs text-text-dim">{t('travel.pilot.statsSource')}</p>;
-  }
-  return <ZkillStatsStatus stats={stats} subject={subject} />;
-}
-
 export function ZkillStatsSection({
   stats,
-  subject = 'pilot',
   onRetry,
 }: {
   stats: PilotStatsResult | null;
-  subject?: Subject;
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
@@ -89,7 +76,7 @@ export function ZkillStatsSection({
     return wrap(
       <ZkillStatsStatus
         stats={stats}
-        subject={subject}
+        subject="pilot"
         onRetry={
           onRetry &&
           (() => {
@@ -127,31 +114,19 @@ export function ZkillStatsSection({
         </span>
         <span>{t('travel.pilot.allTime.solo', { value: formatNumber(s.soloKills) })}</span>
       </p>
-      <ZkillStatsNote stats={stats} subject={subject} />
+      <p className="text-xs text-text-dim">{t('travel.pilot.statsSource')}</p>
     </section>
   );
 }
 
-export function ZkillRatioMeters({
-  stats,
-  gang = true,
-  boxed = true,
-}: {
-  stats: PilotStats;
-  gang?: boolean;
-  boxed?: boolean;
-}) {
+export function ZkillRatioMeters({ stats }: { stats: PilotStats }) {
   const { t } = useTranslation();
   const killer = killerRatio(stats);
-  const gangRatio = gang ? stats.gangRatio : null;
-  if (stats.dangerRatio === null && gangRatio === null && killer === null) return null;
+  if (stats.dangerRatio === null && stats.gangRatio === null && killer === null) return null;
   return (
     <section
       aria-label={t('travel.pilot.fightTitle')}
-      className={cx(
-        'flex h-full flex-col gap-2.5',
-        boxed && 'rounded-xs border border-line bg-panel px-3 py-2.5'
-      )}
+      className="flex h-full flex-col gap-2.5 rounded-xs border border-line bg-panel px-3 py-2.5"
     >
       <h3 className={termClassName}>{t('travel.pilot.fightTitle')}</h3>
       <div className="grid flex-1 auto-cols-fr grid-flow-col grid-rows-[auto_auto_auto] gap-x-2.5 @3xl/profile:grid-flow-row @3xl/profile:grid-rows-none @3xl/profile:content-around @3xl/profile:gap-y-2.5">
@@ -165,13 +140,13 @@ export function ZkillRatioMeters({
             valueText={(v) => t('travel.pilot.dangerousShare', { value: v })}
           />
         )}
-        {gangRatio !== null && (
+        {stats.gangRatio !== null && (
           <RatioMeter
             label={t('travel.pilot.gangMeter')}
             help={t('travel.pilot.gangMeterHelp')}
             low={t('travel.pilot.solo')}
             high={t('travel.pilot.gang')}
-            value={gangRatio}
+            value={stats.gangRatio}
             valueText={(v) => gangText(t, v)}
           />
         )}
@@ -233,21 +208,7 @@ function RatioMeter({
           {text}
         </span>
       </div>
-      <div
-        role="meter"
-        aria-label={label}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={rounded}
-        aria-valuetext={text}
-        className="relative h-1.5 bg-panel-2"
-      >
-        <div
-          className="h-full"
-          style={{ width: `${clamped}%`, backgroundColor: ratioMeterColor(clamped) }}
-        />
-        <span aria-hidden className="absolute -inset-y-0.5 left-1/2 w-px bg-line-bright" />
-      </div>
+      <RatioBar label={label} value={clamped} text={text} />
       <div
         aria-hidden
         className="flex flex-wrap justify-between gap-x-1 text-[0.6875rem] text-text-dim"
@@ -259,63 +220,44 @@ function RatioMeter({
   );
 }
 
-export function ZkillTopShips({ ships }: { ships: PilotTopShip[] }) {
-  const { t } = useTranslation();
-  const [names, setNames] = useState<Map<number, string>>(new Map());
-  const ids = ships.map((ship) => ship.shipTypeId).join(',');
-  useEffect(() => {
-    let cancelled = false;
-    void loadTypeNames(ids.split(',').map(Number))
-      .then((loaded) => {
-        if (!cancelled) setNames(loaded);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [ids]);
-  const most = Math.max(1, ...ships.map((ship) => ship.kills));
+function RatioBar({ label, value, text }: { label: string; value: number; text: string }) {
   return (
-    <section className="space-y-2" aria-label={t('travel.pilot.topShips')}>
-      <h3 className="text-xs font-semibold tracking-widest text-text-dim uppercase">
-        {t('travel.pilot.topShips')}
-      </h3>
-      <ol className="space-y-2">
-        {ships.map((ship, rank) => (
-          <li
-            key={ship.shipTypeId}
-            className="grid grid-cols-[1rem_2rem_minmax(0,1fr)_auto] items-center gap-x-2.5"
-          >
-            <span className="text-right text-xs text-text-dim tabular-nums">{rank + 1}</span>
-            <TypeIcon
-              typeId={ship.shipTypeId}
-              size={64}
-              width={32}
-              height={32}
-              className="rounded-xs border border-line"
-            />
-            <span className="min-w-0 space-y-1">
-              <span className="block truncate text-sm text-text">
-                <ItemInfoLink typeId={ship.shipTypeId}>
-                  {names.get(ship.shipTypeId) ?? t('common.unknownType', { id: ship.shipTypeId })}
-                </ItemInfoLink>
-              </span>
-              <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-bg">
-                <span
-                  className="block h-full rounded-full bg-text-dim"
-                  style={{ width: `${(ship.kills / most) * 100}%` }}
-                />
-              </span>
-            </span>
-            <span className="text-sm font-medium text-text tabular-nums">
-              {t('travel.pilot.shipKills', {
-                count: ship.kills,
-                formatted: formatNumber(ship.kills),
-              })}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(value)}
+      aria-valuetext={text}
+      className="relative h-1.5 bg-panel-2"
+    >
+      <div
+        className="h-full"
+        style={{ width: `${value}%`, backgroundColor: ratioMeterColor(value) }}
+      />
+      <span aria-hidden className="absolute -inset-y-0.5 left-1/2 w-px bg-line-bright" />
+    </div>
+  );
+}
+
+export function DangerLine({ ratio }: { ratio: number }) {
+  const { t } = useTranslation();
+  const label = t('travel.pilot.dangerMeter');
+  const value = Math.min(100, Math.max(0, ratio));
+  const text = t('travel.pilot.dangerousShare', { value: Math.round(value) });
+  return (
+    <div className="flex items-center gap-3 px-2 text-xs">
+      <span className="flex items-center gap-1.5">
+        {label}
+        <InfoTooltip
+          label={t('common.aboutLabel', { label })}
+          content={t('travel.pilot.dangerMeterHelp')}
+        />
+      </span>
+      <div className="min-w-0 flex-1">
+        <RatioBar label={label} value={value} text={text} />
+      </div>
+      <span className="tabular-nums">{text}</span>
+    </div>
   );
 }

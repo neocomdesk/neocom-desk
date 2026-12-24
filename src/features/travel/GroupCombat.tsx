@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { DataTable, TypeIcon } from '@/components/ui';
+import { DataTable } from '@/components/ui';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { DAY_HOURS } from '@/engine/activityHours';
 import { sum } from '@/engine/math';
-import { useTypeNames } from '@/features/character/useTypeNames';
-import { ItemInfoLink, SystemLink } from '@/features/entities';
+import { SystemLink } from '@/features/entities';
 import { InfoSection } from '@/features/entities/systemInfo/InfoSection';
 import { GroupHours } from '@/features/entities/systemInfo/KillWeek';
 import { useSolarSystemIndex } from '@/features/route/useSolarSystems';
@@ -14,7 +13,9 @@ import { formatUtcDay } from '@/lib/timestamp';
 import { openKillmail } from '@/stores/entityInfoNavigator';
 import { CorpVersus } from './CorpVersus';
 import type { KillReportRead } from './groupReport';
+import { ShipCell } from './ShipCell';
 import { useOwnReport } from './useOwnReport';
+import { useShipNames } from './useShipNames';
 
 const TABLE = { density: 'compact', responsive: 'table', stickyHeader: false } as const;
 
@@ -29,11 +30,9 @@ export function GroupCombat({
 }) {
   const { t } = useTranslation();
   const { report, from, through, missing } = read;
-  const names = useTypeNames(report.ships.map(([shipTypeId]) => shipTypeId));
+  const shipName = useShipNames(report.ships.map(([shipTypeId]) => shipTypeId));
   const systems = useSolarSystemIndex();
   const own = useOwnReport(groupId, memberIds);
-  const shipName = (id: number) =>
-    names.get(id) ?? (names.size === 0 ? '…' : t('common.unknownType', { id }));
   const basis = [
     t('killReport.basis', { from: formatUtcDay(from), through: formatUtcDay(through) }),
     missing.length > 0 && t('travel.pilot.ships.usedMissing', { count: missing.length }),
@@ -57,16 +56,7 @@ export function GroupCombat({
                     id: 'ship',
                     header: t('travel.pilot.ships.used'),
                     render: ([shipTypeId]) => (
-                      <span className="flex items-center gap-2">
-                        <TypeIcon
-                          typeId={shipTypeId}
-                          size={32}
-                          width={20}
-                          height={20}
-                          className="rounded-xs border border-line"
-                        />
-                        <ItemInfoLink typeId={shipTypeId}>{shipName(shipTypeId)}</ItemInfoLink>
-                      </span>
+                      <ShipCell typeId={shipTypeId} name={shipName(shipTypeId)} />
                     ),
                   },
                   {

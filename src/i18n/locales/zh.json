@@ -19098,7 +19098,6 @@
       "evenShare": "各占一半，50/50",
       "statsSource": "历史累计数据，以 zKillboard 所述为准。",
       "topShips": "击杀中使用最多的舰船",
-      "shipKills_other": "{{formatted}} 次击杀",
       "retry": "重试",
       "recent": {
         "title": "近期击杀与损失",
@@ -25182,6 +25181,12 @@
       "latest": "最近",
       "shaded": "每行按自身最活跃的小时着色。",
       "busiest": "{{name}}：最活跃时间 {{time}}。"
+    },
+    "allTime": {
+      "source": "来自 zKillboard",
+      "ships": "舰船",
+      "isk": "ISK",
+      "solo": "单人击杀"
     }
   }
 }

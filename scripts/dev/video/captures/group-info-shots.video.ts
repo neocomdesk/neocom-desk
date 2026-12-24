@@ -113,6 +113,8 @@ for (const [label, viewport] of VIEWPORTS) {
                     data: [
                       { shipTypeID: 587, kills: 3010 },
                       { shipTypeID: 22456, kills: 1880 },
+                      { shipTypeID: 12005, kills: 1410 },
+                      { shipTypeID: 11969, kills: 902 },
                     ],
                   },
                 ],
