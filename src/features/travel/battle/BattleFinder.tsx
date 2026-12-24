@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button, FieldError, Panel, TextInput } from '@/components/ui';
-import { biggestBattle } from '@/engine/losses/battle';
+import { mainFightKill } from '@/engine/losses/battle';
 import { parseKillLink, parseRelatedLink } from '@/engine/losses/battleLink';
 import { HOUR_MS } from '@/lib/age';
 import { lookupSolarSystem } from '@/sde/solarSystems';
@@ -29,7 +29,10 @@ async function relatedBattlePath({
 }): Promise<string | null> {
   const system = await lookupSolarSystem(systemId);
   if (!system) return null;
-  const { kills } = await readBattleKills(system, hour, (all) => biggestBattle(all, hour, HOUR_MS));
+  const { kills } = await readBattleKills(system, hour, (all) => {
+    const main = mainFightKill(all, hour, HOUR_MS);
+    return main ? [main] : [];
+  });
   return battlePath(system.name, kills[0]?.time ?? hour);
 }
 

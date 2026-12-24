@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { MINUTE_MS } from '@/lib/age';
-import { battlePilots, biggestBattle, buildBattle, findBattle, findSides } from './battle';
+import { battlePilots, buildBattle, findBattle, findSides, mainFightKill } from './battle';
 
 const START = Date.UTC(2026, 11, 22, 21, 4);
 const [RED, RED_ALLY, BLUE, BLUE_ALLY, GREEN, STRANGER] = [1, 2, 3, 4, 5, 6].map(
@@ -79,22 +79,32 @@ describe('findBattle', () => {
   });
 });
 
-describe('biggestBattle', () => {
-  const HOUR = 60;
-  it('picks the fight with the most kills in the hour, not the nearest or costliest', () => {
+describe('mainFightKill', () => {
+  const HOUR = 60 * MINUTE_MS;
+  const at = (from: number, kills: RecentKill[]) => mainFightKill(kills, from, HOUR);
+
+  it('is in the fight with the most kills that hour, not the nearest or costliest', () => {
     const gank = kill(STRANGER, [GREEN], { value: 9000 });
-    const brawl = [20, 25, 31].map((at) => kill(BLUE, [RED], { at }));
-    expect(biggestBattle([gank, ...brawl], START, HOUR * MINUTE_MS)).toEqual(brawl);
+    const brawl = [20, 25, 31].map((minute) => kill(BLUE, [RED], { at: minute }));
+    expect(at(START, [gank, ...brawl])).toBe(brawl[0]);
   });
 
-  it('keeps the whole fight when it runs past the hour, and ignores fights outside it', () => {
-    const fight = [55, 65, 75].map((at) => kill(BLUE, [RED], { at }));
-    const later = [90, 91, 92, 93].map((at) => kill(STRANGER, [GREEN], { at }));
-    expect(biggestBattle([...later, ...fight], START, HOUR * MINUTE_MS)).toEqual(fight);
+  it('counts only kills inside the hour', () => {
+    const inside = [20, 25].map((minute) => kill(STRANGER, [GREEN], { at: minute }));
+    const spill = [59, 61, 62, 63].map((minute) => kill(BLUE, [RED], { at: minute }));
+    expect(at(START, [...spill, ...inside])).toBe(inside[0]);
   });
 
-  it('is empty when no player killed anyone', () => {
-    expect(biggestBattle([kill(BLUE, [])], START, HOUR * MINUTE_MS)).toEqual([]);
+  it('skips a minute it shares with a costlier fight, so its link opens the right one', () => {
+    const gank = kill(STRANGER, [GREEN], { at: 20, value: 9000 });
+    const brawl = [20, 25, 31].map((minute) => kill(BLUE, [RED], { at: minute }));
+    const kills = [gank, ...brawl];
+    const main = at(START, kills)!;
+    expect(findBattle(kills, main.time)).toEqual(brawl);
+  });
+
+  it('is null when no player killed anyone', () => {
+    expect(at(START, [kill(BLUE, [])])).toBeNull();
   });
 });
 

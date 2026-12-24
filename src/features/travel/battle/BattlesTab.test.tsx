@@ -260,10 +260,17 @@ describe('opening a battle from a kill link', () => {
   });
 
   it('goes to the biggest fight in the hour of a zKillboard related kills link', async () => {
+    const gank = { ...kill(FOURTH, GREEN, 3, 5e9), time: START };
+    const brawl = [20, 22, 25].map((minute) => ({
+      ...kill(BLUE, RED, 6, 1e8),
+      time: START + minute * MINUTE_MS,
+    }));
+    mocks.stored.mockResolvedValue(stored([gank, ...brawl]));
     show('/travel/battles');
     await open('https://zkillboard.com/related/30002813/202612222100/');
     expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
-    expect(screen.getByText(/The Citadel · /)).toBeInTheDocument();
+    expect(screen.getAllByText('300M')).not.toHaveLength(0);
+    expect(screen.queryByText('5B')).not.toBeInTheDocument();
     expect(mocks.detail).not.toHaveBeenCalled();
   });
 
