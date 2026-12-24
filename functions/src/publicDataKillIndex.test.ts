@@ -3,19 +3,27 @@ import { gunzipSync } from 'node:zlib';
 import { pack } from 'tar-stream';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  KILL_INDEX_KINDS,
   killIndexKey,
+  type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
 } from './killIndexKeys.js';
-import { emptyKillIndexRows, indexKillmail } from './killIndexRows.js';
+import {
+  emptyKillIndexRows,
+  indexKillmail as indexFor,
+  type KillIndexRows,
+} from './killIndexRows.js';
 import { addDays, dateRange } from './marketOpenPrices.js';
 import {
   KILL_INDEX_STATE_R2_KEY,
   MAX_NEW_DAYS_PER_RUN,
   publishKillIndex,
-  type KillIndexState,
 } from './publicDataKillIndex.js';
+
+const indexKillmail = (killmail: unknown, rows: KillIndexRows) =>
+  indexFor(killmail, rows, KILL_INDEX_KINDS);
 
 const LATEST = '2026-12-24';
 const VICTIM = 91;
@@ -63,19 +71,33 @@ function tarOf(killmails: readonly unknown[]): Readable {
   return Readable.from(archive);
 }
 
+async function cutShort(tar: Readable): Promise<Readable> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of tar) chunks.push(chunk as Buffer);
+  return Readable.from([Buffer.concat(chunks).subarray(0, 700)]);
+}
+
 function world() {
   const store = new Map<string, unknown>();
   const days = new Map<string, unknown[]>();
   const clock = { today: addDays(LATEST, 1) };
   const opened: string[] = [];
   const puts: string[] = [];
+  let putLimit = Infinity;
+  let cutDay = '';
   return {
+    failPutAfter: (count: number) => {
+      putLimit = count;
+    },
+    cutOff: (date: string) => {
+      cutDay = date;
+    },
     store,
     days,
     clock,
     opened,
     puts,
-    state: () => store.get(KILL_INDEX_STATE_R2_KEY) as KillIndexState,
+    state: () => store.get(KILL_INDEX_STATE_R2_KEY) as KillIndexCoverage,
     shard: (kind: KillIndexKind, id: number) => store.get(killIndexKey(kind, id)) as KillIndexShard,
     entry(kind: KillIndexKind, id: number): KillIndexEntry | undefined {
       return this.shard(kind, id)?.entries[id];
@@ -84,6 +106,7 @@ function world() {
       publishKillIndex({
         get: async (key) => store.get(key) ?? null,
         put: async (key, body) => {
+          if (puts.length >= putLimit) throw new Error(`R2 PUT ${key} failed`);
           puts.push(key);
           store.set(key, JSON.parse(typeof body === 'string' ? body : gunzipSync(body).toString()));
         },
@@ -92,7 +115,8 @@ function world() {
           const date = /killmails-(.+)\.tar/.exec(url)![1];
           opened.push(date);
           const killmails = days.get(date);
-          return killmails ? tarOf(killmails) : null;
+          if (!killmails) return null;
+          return date === cutDay ? cutShort(tarOf(killmails)) : tarOf(killmails);
         },
         minKillmails: 1,
       }),
@@ -119,7 +143,17 @@ describe('indexKillmail', () => {
     const rows = emptyKillIndexRows();
     expect(indexKillmail(kill(1, LATEST), rows)).toBe(true);
     const minute = Date.parse(`${LATEST}T10:30:00Z`) / 60_000;
-    const loss = [1, minute, 30000142, 587, 3, [11, 2046, 27, 185, 27, 484], VICTIM];
+    const loss = [
+      1,
+      minute,
+      30000142,
+      587,
+      3,
+      [11, 2046, 27, 185, 27, 484],
+      VICTIM,
+      VICTIM_CORP,
+      0,
+    ];
     expect(rows.pilots.get(VICTIM)).toEqual({ losses: [loss], kills: [] });
     expect(rows.corporations.get(VICTIM_CORP)?.losses).toEqual([loss]);
     expect(rows.alliances.size).toBe(1);
@@ -141,13 +175,17 @@ describe('indexKillmail', () => {
     expect(rows.corporations.has(1000125)).toBe(false);
   });
 
-  it('keeps an NPC kill as a loss with no pilot attackers, and leaves out a structure loss', () => {
+  it('keeps an NPC kill as a loss with no pilot attackers', () => {
     const rows = emptyKillIndexRows();
     indexKillmail(kill(1, LATEST, { attackers: [{ ship_type_id: 3 }] }), rows);
     expect(rows.pilots.get(VICTIM)?.losses[0][4]).toBe(0);
+  });
+
+  it('files a structure loss under its corporation only, with no pilot', () => {
+    const rows = emptyKillIndexRows();
     indexKillmail(kill(2, LATEST, { victim: { corporation_id: 55, ship_type_id: 35832 } }), rows);
-    expect(rows.corporations.has(55)).toBe(false);
-    expect(rows.corporations.get(ATTACKER_CORP)?.kills).toHaveLength(1);
+    expect(rows.corporations.get(55)?.losses[0].slice(3)).toEqual([35832, 3, [], 0, 55, 0]);
+    expect([...rows.pilots.values()].flatMap((entry) => entry.losses)).toEqual([]);
   });
 
   it('refuses a record it cannot read', () => {
@@ -213,7 +251,7 @@ describe('publishKillIndex', () => {
       missing: [],
     });
     expect(w.entry('pilots', ATTACKER)?.kills).toHaveLength(1);
-    expect(w.entry('corporations', ATTACKER_CORP)).toBeUndefined();
+    expect(w.shard('corporations', ATTACKER_CORP)).toBeUndefined();
     for (let run = 0; run < 5; run += 1) await w.run();
     expect(w.state()).toEqual({ from: first, through: LATEST, missing: [] });
     expect(w.entry('pilots', ATTACKER)?.kills).toHaveLength(1);
@@ -231,18 +269,45 @@ describe('publishKillIndex', () => {
     expect(w.state().through).toBe(addDays(LATEST, -1));
   });
 
-  it('publishes around a missing day, names it, and clears it once it can be read', async () => {
+  it('publishes around a missing day, names it once, and fills it however old it gets', async () => {
     const w = world();
     upToDate(w, addDays(LATEST, -1));
     const gap = addDays(LATEST, -2);
     w.days.delete(gap);
     await expect(w.run()).rejects.toThrow(gap);
     expect(w.shard('pilots', VICTIM)).toMatchObject({ through: LATEST, missing: [gap] });
-    w.days.set(gap, filler(gap));
-    w.days.set(addDays(LATEST, 1), filler(addDays(LATEST, 1)));
-    w.clock.today = addDays(LATEST, 2);
+    const later = addDays(LATEST, 20);
+    for (const date of dateRange(addDays(LATEST, 1), addDays(later, 1)))
+      w.days.set(date, filler(date));
+    w.clock.today = addDays(later, 1);
     await w.run();
-    expect(w.state()).toMatchObject({ through: addDays(LATEST, 1), missing: [] });
+    expect(w.state()).toMatchObject({ through: later, missing: [gap] });
+    w.days.set(gap, [kill(4, gap)]);
+    w.clock.today = addDays(later, 2);
+    await w.run();
+    expect(w.state()).toMatchObject({ through: addDays(later, 1), missing: [] });
+    expect(w.entry('pilots', ATTACKER)?.kills.map((row) => row[0])).toEqual([4]);
+  });
+
+  it('gives the same rows when a run that stopped half way is run again', async () => {
+    const w = world();
+    upToDate(w, addDays(LATEST, -1));
+    w.days.set(LATEST, [kill(9, LATEST)]);
+    w.failPutAfter(1500);
+    await expect(w.run()).rejects.toThrow('R2 PUT');
+    expect(w.state().through).toBe(addDays(LATEST, -1));
+    w.failPutAfter(Infinity);
+    await w.run();
+    expect(w.entry('pilots', ATTACKER)?.kills).toHaveLength(1);
+    expect(w.entry('corporations', ATTACKER_CORP)?.kills).toHaveLength(1);
+  });
+
+  it('writes nothing from an archive that was cut off', async () => {
+    const w = world();
+    upToDate(w, addDays(LATEST, -1));
+    w.cutOff(LATEST);
+    await expect(w.run()).rejects.toThrow();
+    expect(w.puts).toEqual([]);
   });
 
   it('starts over when the last run is older than the whole window', async () => {

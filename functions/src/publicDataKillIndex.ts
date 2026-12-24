@@ -7,6 +7,7 @@ import {
   KILL_INDEX_KINDS,
   KILL_INDEX_R2_PREFIX,
   killIndexShardKey,
+  type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
@@ -38,12 +39,6 @@ const SHARD_HEADERS = {
   'Cache-Control': 'public, max-age=3600',
 };
 
-export interface KillIndexState {
-  from: string;
-  through: string;
-  missing: string[];
-}
-
 export interface KillIndexDeps {
   get: R2Get;
   put: R2Put;
@@ -52,7 +47,7 @@ export interface KillIndexDeps {
   minKillmails?: number;
 }
 
-function parseState(raw: unknown): KillIndexState | null {
+function parseState(raw: unknown): KillIndexCoverage | null {
   if (raw === null) return null;
   if (
     isPlainRecord(raw) &&
@@ -68,16 +63,18 @@ function parseState(raw: unknown): KillIndexState | null {
 const windowStart = (latest: string, days: number): string => addDays(latest, -(days - 1));
 const laterOf = (a: string, b: string): string => (a > b ? a : b);
 
-function datesToRead(stored: KillIndexState | null, latest: string): string[] {
+function planRun(stored: KillIndexCoverage | null, latest: string) {
   const oldest = windowStart(latest, LONGEST_DAYS);
   if (stored === null || stored.through < oldest) {
-    return dateRange(oldest, addDays(oldest, MAX_NEW_DAYS_PER_RUN - 1));
+    return { from: oldest, dates: dateRange(oldest, addDays(oldest, MAX_NEW_DAYS_PER_RUN - 1)) };
   }
   const end = addDays(stored.through, MAX_NEW_DAYS_PER_RUN);
-  return dateRange(
+  const recent = dateRange(
     laterOf(oldest, addDays(stored.through, 1 - REREAD_DAYS)),
     end < latest ? end : latest
   );
+  const retried = stored.missing.filter((date) => date >= oldest && date < recent[0]);
+  return { from: laterOf(oldest, stored.from), dates: [...retried, ...recent] };
 }
 
 async function readDays(deps: KillIndexDeps, dates: readonly string[], latest: string) {
@@ -117,11 +114,12 @@ async function writeKind(
   deps: KillIndexDeps,
   kind: KillIndexKind,
   rows: KillIndexRows[KillIndexKind],
-  state: KillIndexState,
+  state: KillIndexCoverage,
   latest: string
 ): Promise<void> {
   const { shards, days } = KILL_INDEX[kind];
   const from = laterOf(state.from, windowStart(latest, days));
+  if (from > state.through) return;
   const added = Array.from({ length: shards }, () => new Map<number, KillIndexEntry>());
   for (const [id, entry] of rows) added[id % shards].set(id, entry);
   await runPool([...added.entries()], R2_CONCURRENCY, async ([shard, fresh]) => {
@@ -136,33 +134,24 @@ async function writeKind(
   });
 }
 
-export async function publishKillIndex(deps: KillIndexDeps): Promise<KillIndexState | null> {
+export async function publishKillIndex(deps: KillIndexDeps): Promise<KillIndexCoverage | null> {
   const latest = previousUtcDate(new Date(deps.now()));
   const stored = parseState(await deps.get(KILL_INDEX_STATE_R2_KEY));
   if (stored !== null && stored.through >= latest) {
     console.info('Kill index is already up to date', { through: stored.through });
     return stored;
   }
-  const dates = datesToRead(stored, latest);
+  const { from, dates } = planRun(stored, latest);
   const { rows, missing, through } = await readDays(deps, dates, latest);
   if (through === null || through === stored?.through) return stored;
 
-  const oldest = windowStart(latest, LONGEST_DAYS);
-  const reread = new Set(dates);
-  const from = laterOf(oldest, stored && stored.through >= oldest ? stored.from : dates[0]);
-  const state: KillIndexState = {
-    from,
-    through,
-    missing: [
-      ...(stored?.missing ?? []).filter((date) => date >= from && !reread.has(date)),
-      ...missing,
-    ],
-  };
+  const state: KillIndexCoverage = { from, through, missing };
   for (const kind of KILL_INDEX_KINDS) await writeKind(deps, kind, rows[kind], state, latest);
   await deps.put(KILL_INDEX_STATE_R2_KEY, JSON.stringify(state), STATE_HEADERS);
   console.info('Kill index published', { ...state, pilots: rows.pilots.size });
-  if (missing.length > 0) {
-    throw new Error(`Kill index: no usable killmail archive for ${missing.join(', ')}`);
+  const newlyMissing = missing.filter((date) => !stored?.missing.includes(date));
+  if (newlyMissing.length > 0) {
+    throw new Error(`Kill index: no usable killmail archive for ${newlyMissing.join(', ')}`);
   }
   return state;
 }

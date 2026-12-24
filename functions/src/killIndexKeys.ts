@@ -20,6 +20,8 @@ export type LossRow = [
   pilotAttackers: number,
   fit: number[],
   characterId: number,
+  corporationId: number,
+  allianceId: number,
 ];
 
 export type KillRow = [
@@ -38,10 +40,13 @@ export interface KillIndexEntry {
   kills: KillRow[];
 }
 
-export interface KillIndexShard {
+export interface KillIndexCoverage {
   from: string;
   through: string;
   missing: string[];
+}
+
+export interface KillIndexShard extends KillIndexCoverage {
   entries: Record<string, KillIndexEntry>;
 }
 

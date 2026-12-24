@@ -1,6 +1,5 @@
 import { isId, isPlainRecord } from './guards.js';
 import {
-  KILL_INDEX_KINDS,
   type KillIndexEntry,
   type KillIndexKind,
   type KillRow,
@@ -65,7 +64,7 @@ function shipsById(pilots: readonly Record<string, unknown>[], field: string) {
 export function indexKillmail(
   killmail: unknown,
   rows: KillIndexRows,
-  kinds: readonly KillIndexKind[] = KILL_INDEX_KINDS
+  kinds: readonly KillIndexKind[]
 ): boolean {
   if (!isPlainRecord(killmail) || !isPlainRecord(killmail.victim)) return false;
   const { killmail_id: killmailId, solar_system_id: systemId, victim, attackers } = killmail;
@@ -74,7 +73,8 @@ export function indexKillmail(
   if (!isId(killmailId) || !isId(systemId) || !Number.isFinite(time)) return false;
   const minute = Math.floor(time / MINUTE_MS);
   const ship = idOf(victim.ship_type_id);
-  const victimPilot = idOf(victim.character_id);
+  const victimCorporation = idOf(victim.corporation_id);
+  const victimAlliance = idOf(victim.alliance_id);
   const pilots = (Array.isArray(attackers) ? attackers : [])
     .filter(isPlainRecord)
     .filter((attacker) => isId(attacker.character_id));
@@ -86,20 +86,22 @@ export function indexKillmail(
     ship,
     pilots.length,
     fitOf(victim.items),
-    victimPilot,
+    idOf(victim.character_id),
+    victimCorporation,
+    victimAlliance,
   ];
   for (const kind of kinds) {
     const field = ID_FIELD[kind];
     const victimId = idOf(victim[field]);
-    if (victimPilot !== 0 && victimId !== 0) entryOf(rows[kind], victimId).losses.push(loss);
+    if (victimId !== 0) entryOf(rows[kind], victimId).losses.push(loss);
     for (const [id, ships] of shipsById(pilots, field)) {
       const kill: KillRow = [
         killmailId,
         minute,
         systemId,
         ship,
-        idOf(victim.corporation_id),
-        idOf(victim.alliance_id),
+        victimCorporation,
+        victimAlliance,
         pilots.length,
         [...ships].flat(),
       ];
