@@ -388,7 +388,18 @@ export function PlanEditor({
 
       <RemapMarkerEditor markers={markers} baseline={attributes} />
 
-      <PlanMilestoneDialogs milestones={milestones} />
+      <PlanMilestoneDialogs
+        milestones={milestones}
+        characterId={characterId}
+        picker={{
+          entries: editable.entries,
+          engineSkills: catalog.engineSkills,
+          trainedSkills,
+          nameFor,
+          levels: skillLevels,
+          startDate,
+        }}
+      />
 
       {removedToast && (
         <Toast

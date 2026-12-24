@@ -15,27 +15,18 @@ export interface FitGoalNeed {
   needed: PlanEntry[];
 }
 
-type NeedResult = { kind: 'known'; need: FitGoalNeed } | { kind: 'unknown'; id: string };
-
-async function loadNeed(record: FittingRecord): Promise<NeedResult | null> {
+async function loadNeed(record: FittingRecord): Promise<FitGoalNeed | null> {
   const decoded = await decodeFittingShare(record.code);
   if (!decoded.ok) return null;
   const fitting = shareToFitting(decoded.value, record.name);
   const { byType, unknownTypeIds } = await loadRequirementsForTypes(
     fittingRequirementTypeIds(fitting)
   );
-  if (unknownTypeIds.length > 0) return { kind: 'unknown', id: record.id };
-  return {
-    kind: 'known',
-    need: { id: record.id, name: record.name, needed: fittingNeededSkills(fitting, byType) },
-  };
+  if (unknownTypeIds.length > 0) return null;
+  return { id: record.id, name: record.name, needed: fittingNeededSkills(fitting, byType) };
 }
 
-export function useFitGoalNeeds(
-  characterId: number | null,
-  trackedFittingIds: readonly string[],
-  all: boolean
-) {
+export function useFitGoalNeeds(characterId: number | null, trackedFittingIds: readonly string[]) {
   const records = useLiveQuery(
     () =>
       characterId === null
@@ -45,13 +36,10 @@ export function useFitGoalNeeds(
   );
   const trackedKey = trackedFittingIds.join('|');
   const wanted = useMemo(
-    () => (records ?? []).filter((r) => all || trackedKey.split('|').includes(r.id)),
-    [records, all, trackedKey]
+    () => (records ?? []).filter((r) => trackedKey.split('|').includes(r.id)),
+    [records, trackedKey]
   );
-  const [loaded, setLoaded] = useState<{ needs: FitGoalNeed[]; unknownIds: string[] }>({
-    needs: [],
-    unknownIds: [],
-  });
+  const [loaded, setLoaded] = useState<FitGoalNeed[]>([]);
   const wantedKey = wanted.map((r) => `${r.id}:${r.code}:${r.name}`).join('|');
 
   const reconnects = useReconnectCount();
@@ -59,14 +47,8 @@ export function useFitGoalNeeds(
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const results = (
-        await Promise.all(wanted.map((record) => loadNeed(record).catch(() => null)))
-      ).filter((result): result is NeedResult => result !== null);
-      if (cancelled) return;
-      setLoaded({
-        needs: results.flatMap((r) => (r.kind === 'known' ? [r.need] : [])),
-        unknownIds: results.flatMap((r) => (r.kind === 'unknown' ? [r.id] : [])),
-      });
+      const results = await Promise.all(wanted.map((record) => loadNeed(record).catch(() => null)));
+      if (!cancelled) setLoaded(results.filter((need) => need !== null));
     })();
     return () => {
       cancelled = true;
@@ -74,15 +56,12 @@ export function useFitGoalNeeds(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantedKey, reconnects]);
 
-  const needs = useMemo(() => new Map(loaded.needs.map((need) => [need.id, need])), [loaded]);
-  const unknownIds = useMemo(() => new Set(loaded.unknownIds), [loaded]);
+  const needs = useMemo(() => new Map(loaded.map((need) => [need.id, need])), [loaded]);
   return {
     needs,
-    unknownIds,
     savedIds: useMemo(
       () => (records && characterId !== null ? new Set(records.map((r) => r.id)) : null),
       [records, characterId]
     ),
-    records: records ?? [],
   };
 }

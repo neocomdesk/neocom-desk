@@ -139,7 +139,7 @@ export function ActionsToolSection({
             />
             <PlanToolAction
               icon={<Icon.Ships size={Icon.ICON_SIZE.sm} />}
-              label={t('plans.fitGoal.add')}
+              label={t('plans.fromFit.add')}
               onClick={onAddFitGoal}
             />
           </>

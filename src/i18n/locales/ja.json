@@ -3435,17 +3435,11 @@
       "cancel": "キャンセル"
     },
     "fitGoal": {
-      "add": "フィット目標を追加",
-      "title": "フィット目標",
       "empty": "保存済みのフィッティングはまだありません。",
       "openFittings": "フィッティングを開く",
       "loading": "確認中…",
       "unknown": "スキル要件を確認できません",
       "flyableNow": "今すぐ搭乗可",
-      "flyableOn": "{{date}}に搭乗可",
-      "notByEnd_other": "プラン終了までには不可 · スキル{{count}}レベル不足",
-      "confirm_other": "{{name}}には、プランで訓練しないスキル{{count}}レベルが必要です。前提スキルとともに追加しますか？",
-      "confirmAdd": "追加して目標に設定",
       "flyable": "{{date}}に搭乗可"
     },
     "jumpToAdded": "そこへ移動",
@@ -3481,7 +3475,37 @@
       "allComplete": "すべての認定プランを完了",
       "create": "プランを作成",
       "loadFailed": "認定プランを読み込めませんでした。"
-    }
+    },
+    "fromFit": {
+      "add": "フィット・艦船から追加",
+      "title": "フィット・艦船・モジュールから追加",
+      "searchPlaceholder": "フィット、艦船、モジュール…",
+      "searchLabel": "フィット・艦船・モジュールを検索",
+      "sourceLabel": "フィットの取得元",
+      "sourceSaved": "保存済み",
+      "sourceInGame": "ゲーム内",
+      "sourceCommunity": "コミュニティ",
+      "sourceCorp": "コープ",
+      "sourceFleet": "フリート",
+      "sectionFits": "フィット",
+      "sectionShips": "艦船",
+      "sectionModules": "モジュールとドローン",
+      "noMatches": "該当なし",
+      "mastery": "艦船マスタリー",
+      "noMastery": "マスタリーなし",
+      "masteryTier": "マスタリー {{level}}",
+      "trainTo": "全スキルの訓練レベル",
+      "needed": "必要分",
+      "allLevel": "すべて {{level}}",
+      "include": "{{name}} を含める",
+      "trackGoal": "目標として追跡",
+      "addToPlan": "プランに追加",
+      "planDone": "プラン完了 {{date}}",
+      "skillsToTrain_other": "訓練するスキル {{count}} 件",
+      "levelCount_other": "+{{count}} レベル"
+    },
+    "levelAdding": "追加予定",
+    "levelNeeded": "必要"
   },
   "skillCompare": {
     "title": "スキルを比較",

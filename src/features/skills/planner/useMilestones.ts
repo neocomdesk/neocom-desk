@@ -8,9 +8,9 @@ import {
   nextMilestone,
   type MilestoneStatus,
 } from '@/engine/skills/skillPlanMilestones';
-import type { EngineSkill, PlanStep, TrainedSkill } from '@/engine/types';
+import type { EngineSkill, PlanEntry, PlanStep, TrainedSkill } from '@/engine/types';
 import type { SkillPlanRecord } from '@/db';
-import { fitGoalOptions, isFitGoalPickable, type FitGoalOption } from './fitGoalOptions';
+import type { GoalRequest } from './fitPicker/FitDetail';
 import {
   addMilestone,
   reanchorFitGoals,
@@ -58,7 +58,7 @@ export function useMilestones({
     () => (milestones ?? []).flatMap((m) => (m.fittingId === undefined ? [] : [m.fittingId])),
     [milestones]
   );
-  const fitGoalData = useFitGoalNeeds(characterId, trackedFittingIds, fitGoalOpen);
+  const fitGoalData = useFitGoalNeeds(characterId, trackedFittingIds);
   const fitNeeds = useMemo(
     () =>
       new Map(
@@ -115,31 +115,6 @@ export function useMilestones({
     return next && next.finish ? { name: next.milestone.name, finish: next.finish } : null;
   }, [milestoneStatuses]);
 
-  const fitGoalPickerOptions = useMemo(
-    () =>
-      fitGoalOpen
-        ? fitGoalOptions(
-            fitGoalData.records,
-            fitNeeds,
-            trainedLevels,
-            scheduled,
-            stepByKey,
-            startDate,
-            fitGoalData.unknownIds
-          )
-        : [],
-    [
-      fitGoalOpen,
-      fitGoalData.records,
-      fitGoalData.unknownIds,
-      fitNeeds,
-      trainedLevels,
-      scheduled,
-      stepByKey,
-      startDate,
-    ]
-  );
-
   useEffect(() => {
     if (!milestones?.some((m) => m.fittingId !== undefined)) return;
     const next = reanchorFitGoals(milestones, fitNeeds, trainedLevels, scheduled);
@@ -166,24 +141,22 @@ export function useMilestones({
     [milestones, onUpdate]
   );
 
-  function pickFitGoal(option: FitGoalOption) {
-    const need = fitNeeds.get(option.id);
-    if (!need || !isFitGoalPickable(option)) return;
-    const nextEntries =
-      option.state === 'missing' ? (appendImport(editable, option.toAdd).entries ?? []) : null;
-    const known = (nextEntries ?? entries).filter((e) => engineSkills.has(e.skillTypeID));
-    let steps: PlanStep[];
-    try {
-      steps = normalizePlanWithBoundaries(known, engineSkills, trainedSkills).steps;
-    } catch {
-      return;
+  function addFromPicker(added: readonly PlanEntry[], goal?: GoalRequest) {
+    const nextEntries = appendImport(editable, added).entries ?? [...entries];
+    const patch: Partial<SkillPlanRecord> = added.length > 0 ? { entries: nextEntries } : {};
+    if (goal) {
+      const known = nextEntries.filter((e) => engineSkills.has(e.skillTypeID));
+      const needed = goal.needed.filter((e) => engineSkills.has(e.skillTypeID));
+      let steps: PlanStep[];
+      try {
+        steps = normalizePlanWithBoundaries(known, engineSkills, trainedSkills).steps;
+      } catch {
+        return;
+      }
+      const { anchor } = evaluateFitGoal(needed, trainedLevels, steps);
+      if (anchor) patch.milestones = upsertFitGoal(milestones, goal, anchor);
     }
-    const goal = evaluateFitGoal(need.needed, trainedLevels, steps);
-    if (!goal.anchor) return;
-    onUpdate({
-      ...(nextEntries ? { entries: nextEntries } : {}),
-      milestones: upsertFitGoal(milestones, { id: option.id, name: need.name }, goal.anchor),
-    });
+    onUpdate(patch);
   }
 
   function submitMilestoneModal(name: string) {
@@ -206,14 +179,13 @@ export function useMilestones({
     setMilestoneModal,
     fitGoalOpen,
     setFitGoalOpen,
-    fitGoalPickerOptions,
     milestoneStatusFor,
     orphanedMilestones,
     headerNextMilestone,
     handleAddMilestone,
     handleRenameMilestone,
     handleRemoveMilestone,
-    pickFitGoal,
+    addFromPicker,
     submitMilestoneModal,
   };
 }

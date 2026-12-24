@@ -1,10 +1,15 @@
-import { FitGoalModal } from '../FitGoalModal';
+import type { PickerPlan } from '../fitPicker/FitDetail';
+import { AddFromModal } from '../fitPicker/AddFromModal';
 import { MilestoneModal } from '../MilestoneModal';
 import type { useMilestones } from '../useMilestones';
 
 export function PlanMilestoneDialogs({
   milestones,
+  characterId,
+  picker,
 }: {
+  characterId: number;
+  picker: PickerPlan;
   milestones: ReturnType<typeof useMilestones>;
 }) {
   const {
@@ -12,18 +17,19 @@ export function PlanMilestoneDialogs({
     setMilestoneModal,
     fitGoalOpen,
     setFitGoalOpen,
-    fitGoalPickerOptions,
-    pickFitGoal,
+    addFromPicker,
     submitMilestoneModal,
   } = milestones;
   return (
     <>
-      <FitGoalModal
-        open={fitGoalOpen}
-        options={fitGoalPickerOptions}
-        onClose={() => setFitGoalOpen(false)}
-        onPick={pickFitGoal}
-      />
+      {fitGoalOpen && (
+        <AddFromModal
+          characterId={characterId}
+          plan={picker}
+          onClose={() => setFitGoalOpen(false)}
+          onAdd={addFromPicker}
+        />
+      )}
       <MilestoneModal
         open={milestoneModal !== null}
         initialName={milestoneModal?.mode === 'rename' ? milestoneModal.currentName : undefined}

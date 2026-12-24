@@ -129,6 +129,7 @@ describe('EntryList joined level rows', () => {
           higherLevels: () => [4, 5],
           addedSeconds: (_, level) => level * 3600,
           add,
+          preview: () => ({ addedSeconds: 0, totalSeconds: 0, secondsBySkill: new Map() }),
         }}
       />
     );
