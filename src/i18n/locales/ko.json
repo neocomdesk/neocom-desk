@@ -14931,6 +14931,7 @@
       "range90d": "90일",
       "range1y": "1년",
       "change": "{{range}} 동안 {{change}}",
+      "latest": "최근 평균",
       "summaryHi": "최고",
       "summaryLo": "최저",
       "summaryMedian": "중간값",

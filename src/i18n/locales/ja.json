@@ -14931,6 +14931,7 @@
       "range90d": "90日間",
       "range1y": "1年",
       "change": "{{range}}で{{change}}",
+      "latest": "最新の平均",
       "summaryHi": "高値",
       "summaryLo": "安値",
       "summaryMedian": "中央値",

@@ -19,19 +19,19 @@ const pt = (date: string, average: number): MarketHistoryPoint => ({
 });
 
 describe('priceHeadline', () => {
-  const points = [pt('2026-09-20', 200), pt('2026-10-17', 150), pt('2026-10-24', 180)];
-
-  it('gives the latest average and its change over the range', () => {
-    expect(priceHeadline(points, '7d')).toEqual({ average: 180, change: expect.closeTo(0.2) });
-    expect(priceHeadline(points, '30d')).toEqual({ average: 180, change: expect.closeTo(-0.1) });
+  it('gives the latest average and its change since the first shown day', () => {
+    expect(priceHeadline([pt('2026-10-24', 180), pt('2026-10-17', 150)])).toEqual({
+      average: 180,
+      change: expect.closeTo(0.2),
+    });
   });
 
-  it('gives the price alone when history is shorter than the range', () => {
-    expect(priceHeadline(points, '1y')).toEqual({ average: 180, change: null });
+  it('gives the price alone for a single day', () => {
+    expect(priceHeadline([pt('2026-10-24', 180)])).toEqual({ average: 180, change: null });
   });
 
   it('is nothing without a priced day', () => {
-    expect(priceHeadline([pt('2026-10-24', 0)], '7d')).toBeNull();
+    expect(priceHeadline([pt('2026-10-24', 0)])).toBeNull();
   });
 });
 

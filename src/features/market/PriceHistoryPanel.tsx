@@ -417,7 +417,7 @@ function RangedHistory({
     return filterPriceHistoryRange(fullMovingAverage, range, now);
   }, [points, range, now]);
 
-  const headline = useMemo(() => priceHeadline(points, range), [points, range]);
+  const headline = useMemo(() => priceHeadline(filtered), [filtered]);
 
   const rangeOptions = PRICE_HISTORY_RANGES.map((r) => ({
     value: r,
@@ -429,7 +429,7 @@ function RangedHistory({
       <div className="flex flex-col gap-2 px-1 pt-2 pb-2">
         {headline && (
           <p className="flex flex-wrap items-baseline gap-x-2 text-xs">
-            <span className="text-text-dim">{t('market.priceHistory.average')}</span>
+            <span className="text-text-dim">{t('market.priceHistory.latest')}</span>
             <IskAmount
               value={headline.average}
               decimals={marketIskDecimals(headline.average)}

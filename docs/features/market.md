@@ -92,7 +92,7 @@ Default tab (`/market` and unknown segments redirect here; `src/app/pageTabs.ts:
 
 `OrderBookScopeBar` sits above all three item tabs. Says what the book reads: station (name, system, security, jumps away), region (name, station count) or range ("Within N jumps of X, N stations") with Clear range button; info tooltip with scope note when All regions or a range reaches past the header scope (`Market.tsx:708-733`). Filter funnel editable in place. Only way to reach filters on phone once an item is open.
 
-Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | **Variations (N)** | **Price history**. Price history leads with the latest daily average and its change over the chosen range (`priceHeadline`, `src/engine/market/priceTrend.ts`); the change is left out when history is shorter than the range.
+Item tabs (`Tabs`, state `itemTab` in URL `browser.itemTab`): **Order book** | **Variations (N)** | **Price history**. Price history leads with the latest daily average and its change over the chosen range (`priceHeadline`, `src/engine/market/priceTrend.ts`); both come from the days the chart shows.
 
 ### 2.5 Order book tab
 

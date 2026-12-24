@@ -139,10 +139,10 @@ export function KillmailDialog({
               figure={
                 fitPrice !== undefined
                   ? { label: t('travel.killReport.fitPrice'), value: fitPrice }
-                  : lost !== null && lost > 0
+                  : ownsCost && (pricesLoad.status === 'loading' || (lost ?? 0) > 0)
                     ? {
                         label: t('travel.killReport.iskLost'),
-                        value: <IskAmount value={lost} />,
+                        value: lost === null ? '…' : <IskAmount value={lost} />,
                       }
                     : undefined
               }

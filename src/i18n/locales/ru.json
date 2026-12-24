@@ -17360,6 +17360,7 @@
       "range90d": "90 дней",
       "range1y": "1 год",
       "change": "{{change}} за {{range}}",
+      "latest": "Последняя средняя",
       "summaryHi": "Максимум",
       "summaryLo": "Минимум",
       "summaryMedian": "Медиана",

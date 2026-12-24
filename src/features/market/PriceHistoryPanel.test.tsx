@@ -127,7 +127,8 @@ describe('PriceHistoryPanel', () => {
   it('leads with the latest price and its change over the range', async () => {
     mockedLoad.mockResolvedValue({
       points: [
-        historyPoint({ date: '2026-06-01', average: 100, volume: 50 }),
+        historyPoint({ date: '2026-01-01', average: 900, volume: 50 }),
+        historyPoint({ date: '2026-07-20', average: 100, volume: 50 }),
         historyPoint({ date: '2026-08-01', average: 125, volume: 50 }),
       ],
       fetchedAt: 1_000_000,

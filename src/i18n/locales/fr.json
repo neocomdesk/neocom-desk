@@ -16531,6 +16531,7 @@
       "range90d": "90 jours",
       "range1y": "1 an",
       "change": "{{change}} en {{range}}",
+      "latest": "Dernière moyenne",
       "summaryHi": "Haut",
       "summaryLo": "Bas",
       "summaryMedian": "Médiane",
