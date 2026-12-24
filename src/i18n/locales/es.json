@@ -6062,11 +6062,13 @@
       "points_other": "{{points}} puntos",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "La sincronización está desactivada para: {{groups}}. Este dispositivo pierde esos datos para siempre y nuestro servidor no puede recuperarlos. Exporta antes una copia de seguridad para conservarlos.",
-    "syncAllOffWarning": "La sincronización está desactivada. Este dispositivo pierde tus planes y registros para siempre y nuestro servidor no puede recuperarlos. Exporta antes una copia de seguridad para conservarlos.",
+    "syncOffWarning": "Sincronización desactivada para: {{groups}}",
+    "syncAllOffWarning": "La sincronización está desactivada",
+    "syncOffDevice": "Este dispositivo: los datos se borran para siempre",
+    "syncOffServer": "Nuestro servidor: la copia antigua se borra en un plazo de 90 días",
+    "syncOffBackup": "Exporta antes una copia de seguridad para conservar tus datos",
     "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer.",
-    "syncDeletePending": "La copia del servidor aún no se ha borrado. Para borrarla ahora, inicia sesión primero. Si no, nuestro servidor la borra tras 90 días sin sincronizar.",
-    "syncOffOffline": "Estás sin conexión. Los elementos compartidos y las alertas en segundo plano no se pueden quitar hasta que vuelvas a estar en línea."
+    "syncOffOffline": "Sin conexión: los elementos compartidos y las alertas en segundo plano siguen en nuestro servidor"
   },
   "overview": {
     "title": "Resumen",
@@ -17726,9 +17728,9 @@
     "deviceNoneLoggedIn": "No hay personajes con sesión iniciada en este dispositivo.",
     "deviceLogoutFailed": "No se pudo cerrar sesión. Inténtalo de nuevo o recarga la página.",
     "deviceLogoutConfirmTitle": "¿Cerrar sesión de todos los personajes?",
-    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
+    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje.",
+    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
+    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
     "deviceDeleteLabel": "Borrar todos los datos",
     "deviceDeleteHint": "Borra tus datos sincronizados de nuestro servidor y todo lo que esta app guarda en este dispositivo, y luego recarga. No se puede deshacer.",
     "deviceDeleteHintLocalOnly": "Borra todos los personajes, datos y ajustes de este dispositivo y luego recarga. No se puede deshacer.",
@@ -18692,7 +18694,7 @@
         "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
       }
     },
-    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales de este dispositivo, y borra de nuestro servidor tu registro de Alertas con la app cerrada, así que esas alertas dejan de llegar. La sincronización está desactivada, así que tus planes no vuelven cuando inicias sesión."
+    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven."
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",

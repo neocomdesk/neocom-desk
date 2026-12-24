@@ -1838,6 +1838,9 @@ The cues above say what a control means. They never say a row needs one.
 Decide by the surroundings: a control that repeats what the row already does
 is clutter, and clutter hides the actions that matter.
 
+- **Short lines, not paragraphs.** Say one fact per line. Two or more facts
+  in a dialog, warning or hint become a short list. Related warnings share one
+  alert, and must not read as if they contradict each other.
 - **A row's primary action beats name links inside it.** When a click on a
   row (or phone card) opens a modal, opens a detail pane, selects or expands,
   an entity name inside it (item, system, character, corp) is not a link: it

@@ -5825,11 +5825,13 @@
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "Sync is off for: {{groups}}. This device loses it for good, and our server can't bring it back. Export a backup first to keep it.",
-    "syncAllOffWarning": "Sync is off. This device loses your plans and records for good, and our server can't bring them back. Export a backup first to keep them.",
+    "syncOffWarning": "Sync is off for: {{groups}}",
+    "syncAllOffWarning": "Sync is off",
+    "syncOffDevice": "This device: data is deleted for good",
+    "syncOffServer": "Our server: old copy is deleted within 90 days",
+    "syncOffBackup": "Export a backup first to keep your data",
     "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone.",
-    "syncDeletePending": "The server copy is not deleted yet. To delete it now, log in first. Otherwise our server deletes it after 90 days without a sync.",
-    "syncOffOffline": "You're offline. Shared items and background alerts can't be removed until you're back online."
+    "syncOffOffline": "Offline now: shared items and background alerts stay on our server"
   },
   "overview": {
     "title": "Overview",
@@ -16914,8 +16916,8 @@
     "deviceNoneLoggedIn": "No characters are logged in on this device.",
     "deviceLogoutFailed": "Could not log out. Try again, or reload the page.",
     "deviceLogoutConfirmTitle": "Log out of all characters?",
-    "deviceLogoutConfirm_one": "This removes {{count}} character's login and local data from this device. You will be taken to the login page.",
-    "deviceLogoutConfirm_other": "This removes {{count}} characters' logins and local data from this device. You will be taken to the login page.",
+    "deviceLogoutConfirm_one": "This removes {{count}} character's login and local data from this device.",
+    "deviceLogoutConfirm_other": "This removes {{count}} characters' logins and local data from this device.",
     "deviceDeleteLabel": "Delete all data",
     "deviceDeleteHint": "Deletes your synced data from our server and everything this app stores on this device, then reloads. Can't be undone.",
     "deviceDeleteHintLocalOnly": "Erases all characters, data and settings from this device, then reloads. Can't be undone.",
@@ -17851,7 +17853,7 @@
         "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
       }
     },
-    "deviceLogoutHintSyncOff": "Removes all logins and local data from this device, and deletes your Alerts when closed registration from our server, so those alerts stop. Sync is off, so your plans do not come back when you log in."
+    "deviceLogoutHintSyncOff": "Removes all logins and local data, and stops Alerts when closed. Sync is off, so your plans do not come back."
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",

@@ -6062,11 +6062,13 @@
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "La synchronisation est désactivée pour : {{groups}}. Cet appareil perd ces données définitivement et notre serveur ne peut pas les restaurer. Exportez d’abord une sauvegarde pour les garder.",
-    "syncAllOffWarning": "La synchronisation est désactivée. Cet appareil perd définitivement vos plans et registres, et notre serveur ne peut pas les restaurer. Exportez d’abord une sauvegarde pour les garder.",
+    "syncOffWarning": "Synchronisation désactivée pour : {{groups}}",
+    "syncAllOffWarning": "La synchronisation est désactivée",
+    "syncOffDevice": "Cet appareil : les données sont supprimées définitivement",
+    "syncOffServer": "Notre serveur : l’ancienne copie est supprimée sous 90 jours",
+    "syncOffBackup": "Exportez d’abord une sauvegarde pour garder vos données",
     "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible.",
-    "syncDeletePending": "La copie du serveur n’est pas encore supprimée. Pour la supprimer maintenant, connectez-vous d’abord. Sinon, notre serveur la supprime après 90 jours sans synchronisation.",
-    "syncOffOffline": "Vous êtes hors ligne. Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés tant que vous n'êtes pas de nouveau en ligne."
+    "syncOffOffline": "Hors ligne : les éléments partagés et les alertes en arrière-plan restent sur notre serveur"
   },
   "overview": {
     "title": "Aperçu",
@@ -17726,9 +17728,9 @@
     "deviceNoneLoggedIn": "Aucun personnage n’est connecté sur cet appareil.",
     "deviceLogoutFailed": "Déconnexion impossible. Réessayez ou rechargez la page.",
     "deviceLogoutConfirmTitle": "Déconnecter tous les personnages ?",
-    "deviceLogoutConfirm_one": "Cela supprime de cet appareil la connexion et les données locales de {{count}} personnage. Vous serez redirigé vers la page de connexion.",
-    "deviceLogoutConfirm_many": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages. Vous serez redirigé vers la page de connexion.",
-    "deviceLogoutConfirm_other": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages. Vous serez redirigé vers la page de connexion.",
+    "deviceLogoutConfirm_one": "Cela supprime de cet appareil la connexion et les données locales de {{count}} personnage.",
+    "deviceLogoutConfirm_many": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages.",
+    "deviceLogoutConfirm_other": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages.",
     "deviceDeleteLabel": "Supprimer toutes les données",
     "deviceDeleteHint": "Supprime vos données synchronisées de notre serveur et tout ce que l’application stocke sur cet appareil, puis recharge. Irréversible.",
     "deviceDeleteHintLocalOnly": "Efface tous les personnages, données et paramètres de cet appareil, puis recharge. Irréversible.",
@@ -18692,7 +18694,7 @@
         "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
       }
     },
-    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales de cet appareil, et supprime de notre serveur votre inscription aux Alertes application fermée, ce qui arrête ces alertes. La synchronisation est désactivée, donc vos plans ne reviennent pas à votre connexion."
+    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales, et arrête les Alertes application fermée. La synchronisation est désactivée, donc vos plans ne reviennent pas."
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",

@@ -5825,11 +5825,13 @@
       "points_other": "{{points}} Punkte",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "Die Synchronisierung ist aus für: {{groups}}. Diese Daten gehen auf diesem Gerät endgültig verloren, und unser Server kann sie nicht wiederherstellen. Exportieren Sie vorher ein Backup, um sie zu behalten.",
-    "syncAllOffWarning": "Die Synchronisierung ist aus. Ihre Pläne und Aufzeichnungen gehen auf diesem Gerät endgültig verloren, und unser Server kann sie nicht wiederherstellen. Exportieren Sie vorher ein Backup, um sie zu behalten.",
+    "syncOffWarning": "Synchronisierung ist aus für: {{groups}}",
+    "syncAllOffWarning": "Synchronisierung ist aus",
+    "syncOffDevice": "Dieses Gerät: Daten werden endgültig gelöscht",
+    "syncOffServer": "Unser Server: alte Kopie wird innerhalb von 90 Tagen gelöscht",
+    "syncOffBackup": "Exportieren Sie vorher ein Backup, um Ihre Daten zu behalten",
     "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden.",
-    "syncDeletePending": "Die Serverkopie ist noch nicht gelöscht. Um sie jetzt zu löschen, melden Sie sich zuerst an. Andernfalls löscht unser Server sie nach 90 Tagen ohne Synchronisierung.",
-    "syncOffOffline": "Sie sind offline. Geteilte Elemente und Hintergrund-Benachrichtigungen können erst entfernt werden, wenn Sie wieder online sind."
+    "syncOffOffline": "Gerade offline: Geteilte Elemente und Hintergrund-Benachrichtigungen bleiben auf unserem Server"
   },
   "overview": {
     "title": "Übersicht",
@@ -16913,8 +16915,8 @@
     "deviceNoneLoggedIn": "Auf diesem Gerät ist kein Charakter angemeldet.",
     "deviceLogoutFailed": "Abmelden fehlgeschlagen. Versuchen Sie es erneut oder laden Sie die Seite neu.",
     "deviceLogoutConfirmTitle": "Von allen Charakteren abmelden?",
-    "deviceLogoutConfirm_one": "Dadurch werden die Anmeldung und die lokalen Daten von {{count}} Charakter von diesem Gerät entfernt. Sie gelangen zur Anmeldeseite.",
-    "deviceLogoutConfirm_other": "Dadurch werden die Anmeldungen und die lokalen Daten von {{count}} Charakteren von diesem Gerät entfernt. Sie gelangen zur Anmeldeseite.",
+    "deviceLogoutConfirm_one": "Dadurch werden die Anmeldung und die lokalen Daten von {{count}} Charakter von diesem Gerät entfernt.",
+    "deviceLogoutConfirm_other": "Dadurch werden die Anmeldungen und die lokalen Daten von {{count}} Charakteren von diesem Gerät entfernt.",
     "deviceDeleteLabel": "Alle Daten löschen",
     "deviceDeleteHint": "Löscht Ihre synchronisierten Daten von unserem Server und alles, was diese App auf diesem Gerät speichert, und lädt dann neu. Kann nicht rückgängig gemacht werden.",
     "deviceDeleteHintLocalOnly": "Löscht alle Charaktere, Daten und Einstellungen von diesem Gerät und lädt dann neu. Kann nicht rückgängig gemacht werden.",
@@ -17850,7 +17852,7 @@
         "spare": "Bei ausgeschalteter Synchronisierung sind Daten, die Sie auf diesem Gerät verlieren, weg. <backup>Exportieren Sie ein Backup</backup>, um eine Kopie zu behalten."
       }
     },
-    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten von diesem Gerät und löscht Ihre Registrierung für Benachrichtigungen bei geschlossener App von unserem Server, sodass diese Benachrichtigungen enden. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück, wenn Sie sich anmelden."
+    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten und beendet Benachrichtigungen bei geschlossener App. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück."
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",

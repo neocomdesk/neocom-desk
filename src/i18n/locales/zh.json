@@ -5588,11 +5588,13 @@
       "points_other": "{{points}} 分",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "以下内容的同步已关闭：{{groups}}。此设备会永久丢失它们，我们的服务器也无法恢复。如要保留，请先导出备份。",
-    "syncAllOffWarning": "同步已关闭。此设备会永久丢失你的计划和记录，我们的服务器也无法恢复。如要保留，请先导出备份。",
+    "syncOffWarning": "以下内容的同步已关闭：{{groups}}",
+    "syncAllOffWarning": "同步已关闭",
+    "syncOffDevice": "此设备：数据会被永久删除",
+    "syncOffServer": "我们的服务器：旧副本会在 90 天内删除",
+    "syncOffBackup": "如要保留数据，请先导出备份",
     "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。",
-    "syncDeletePending": "服务器副本尚未删除。如要立即删除，请先登录。否则，服务器会在 90 天没有同步后将其删除。",
-    "syncOffOffline": "你已离线。重新联网之前，无法移除共享项目和后台警报。"
+    "syncOffOffline": "当前离线：共享项目和后台警报会留在我们的服务器上"
   },
   "overview": {
     "title": "总览",
@@ -16042,7 +16044,7 @@
     "deviceNoneLoggedIn": "此设备上没有已登录的角色。",
     "deviceLogoutFailed": "无法登出。请重试，或重新加载页面。",
     "deviceLogoutConfirmTitle": "登出所有角色？",
-    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据，并将你带到登录页面。",
+    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据。",
     "deviceDeleteLabel": "删除所有数据",
     "deviceDeleteHint": "从我们的服务器删除你已同步的数据，并清除此应用在此设备上存储的所有内容，然后重新加载。无法撤销。",
     "deviceDeleteHintLocalOnly": "从此设备清除所有角色、数据和设置，然后重新加载。无法撤销。",
@@ -16950,7 +16952,7 @@
         "spare": "关闭同步后，在此设备上丢失的数据将无法找回。<backup>导出备份</backup>以保留一份。"
       }
     },
-    "deviceLogoutHintSyncOff": "从此设备移除所有登录信息和本地数据，并从我们的服务器删除你的“关闭应用时警报”注册，这些警报将停止。同步已关闭，因此登录后你的计划不会恢复。"
+    "deviceLogoutHintSyncOff": "移除所有登录信息和本地数据，并停止“关闭应用时警报”。同步已关闭，因此你的计划不会恢复。"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",

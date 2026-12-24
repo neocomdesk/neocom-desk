@@ -78,5 +78,12 @@ for (const size of ['desktop', 'mobile'] as const) {
     await page.getByRole('button', { name: 'Log out' }).first().click();
     await page.waitForTimeout(900);
     await shot(page, 'logout');
+    await page.evaluate(async () => {
+      const path = '/src/stores/authFailure.ts';
+      const { useNeedsLogin } = await import(path);
+      useNeedsLogin.setState({ value: [90000011] });
+    });
+    await page.getByText('old copy').waitFor();
+    await shot(page, 'logout-expired');
   });
 }

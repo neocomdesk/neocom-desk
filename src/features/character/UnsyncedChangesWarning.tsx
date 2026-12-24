@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLiveQuery } from 'dexie-react-hooks';
 import * as Icon from '@/components/ui/icons';
 import { SYNC_GROUP_LABEL_KEYS, SYNC_GROUP_ORDER } from '@/features/settings/syncGroupLabelKeys';
 import { formatList } from '@/lib/listFormat';
+import { useHydratedStore } from '@/lib/useHydratedStore';
+import { useNeedsLogin } from '@/stores/authFailure';
 import { useOnline } from '@/stores/network';
 import { useSyncChoice } from '@/stores/syncChoice';
 import { charactersAwaitingDeletion } from '@/sync/syncChoiceStore';
@@ -25,32 +27,51 @@ export function UnsyncedChangesWarning({
   const online = useOnline();
   const choice = useSyncChoice();
   const awaiting = useLiveQuery(charactersAwaitingDeletion);
+  const needsLogin = useNeedsLogin((state) => state.value);
+  useHydratedStore(useNeedsLogin);
   const [, setTick] = useState(0);
   useEffect(() => subscribeSyncStatus(() => setTick((n) => n + 1)), []);
   if (!syncConfigured || !choice) return null;
 
-  const allOff = choice.all?.off ?? false;
+  const off = SYNC_GROUP_ORDER.filter((group) => choice[group]?.off);
   const lost = LOST_WITH_CHARACTER.filter((group) => choice[group]?.off);
-  const warnings: string[] = [];
-  if (allOff) {
-    warnings.push(t('characters.syncAllOffWarning'));
-    if (!online) warnings.push(t('characters.syncOffOffline'));
-  } else {
-    if (lost.length > 0) {
-      const groups = formatList(lost.map((group) => t(SYNC_GROUP_LABEL_KEYS[group])));
-      warnings.push(t('characters.syncOffWarning', { groups }));
-    }
-    if (mayHaveUnsyncedChanges({ characterIds, syncConfigured, online })) {
-      warnings.push(t(online ? 'characters.unsyncedPending' : 'characters.unsyncedOffline'));
-    }
-  }
-  if (characterIds.some((id) => awaiting?.includes(id))) {
-    warnings.push(t('characters.syncDeletePending'));
-  }
-  return warnings.map((warning) => (
-    <p key={warning} role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-text-dim">
+  const allOff = choice.all?.off ?? false;
+  const serverCopyStays = characterIds.some(
+    (id) => awaiting?.includes(id) && (!online || needsLogin.includes(id))
+  );
+  const losesData = allOff || lost.length > 0;
+  const named = lost.length > 0 ? lost : off;
+  return (
+    <>
+      {(losesData || serverCopyStays) && (
+        <Warning>
+          <p className="font-medium text-text">
+            {allOff
+              ? t('characters.syncAllOffWarning')
+              : t('characters.syncOffWarning', {
+                  groups: formatList(named.map((group) => t(SYNC_GROUP_LABEL_KEYS[group]))),
+                })}
+          </p>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
+            {losesData && <li>{t('characters.syncOffDevice')}</li>}
+            {serverCopyStays && <li>{t('characters.syncOffServer')}</li>}
+            {allOff && !online && <li>{t('characters.syncOffOffline')}</li>}
+            {losesData && <li>{t('characters.syncOffBackup')}</li>}
+          </ul>
+        </Warning>
+      )}
+      {!allOff && mayHaveUnsyncedChanges({ characterIds, syncConfigured, online }) && (
+        <Warning>{t(online ? 'characters.unsyncedPending' : 'characters.unsyncedOffline')}</Warning>
+      )}
+    </>
+  );
+}
+
+function Warning({ children }: { children: ReactNode }) {
+  return (
+    <div role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-text-dim">
       <Icon.Warn size={Icon.ICON_SIZE.sm} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-      <span>{warning}</span>
-    </p>
-  ));
+      <div>{children}</div>
+    </div>
+  );
 }
