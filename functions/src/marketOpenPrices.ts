@@ -69,7 +69,11 @@ export interface DaySnapshot {
   fileTime: string;
 }
 
-export function pickLastSnapshot(listing: unknown, date: string): DaySnapshot | null {
+export function pickLastSnapshot(
+  listing: unknown,
+  date: string,
+  extension = '.csv.bz2'
+): DaySnapshot | null {
   if (typeof listing !== 'object' || listing === null) return null;
   const files = (listing as { files?: unknown }).files;
   if (!Array.isArray(files)) return null;
@@ -78,7 +82,7 @@ export function pickLastSnapshot(listing: unknown, date: string): DaySnapshot | 
     if (typeof file !== 'object' || file === null) continue;
     const { file_time: time, name, url } = file as Record<string, unknown>;
     if (typeof time !== 'string' || typeof url !== 'string') continue;
-    if (typeof name !== 'string' || !name.endsWith('.csv.bz2')) continue;
+    if (typeof name !== 'string' || !name.endsWith(extension)) continue;
     if (!time.startsWith(`${date}T`)) continue;
     if (!best || time > best.fileTime) best = { url, fileTime: time };
   }

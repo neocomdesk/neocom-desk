@@ -12,7 +12,10 @@ import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } fro
 export const FACTION_WARFARE_R2_KEY = 'faction-warfare/latest.json';
 export const FACTION_WARFARE_STATE_R2_KEY = 'faction-warfare/state.json';
 const DOC_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' };
-const STATE_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+export const FACTION_WARFARE_STATE_HEADERS = {
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store',
+};
 
 export interface PublicFactionWarfareDeps {
   get: R2Get;
@@ -44,7 +47,11 @@ export async function publishFactionWarfare(deps: PublicFactionWarfareDeps): Pro
     insurgencies: state.insurgencies,
   };
   await deps.put(FACTION_WARFARE_R2_KEY, JSON.stringify(doc), DOC_HEADERS);
-  await deps.put(FACTION_WARFARE_STATE_R2_KEY, JSON.stringify(state), STATE_HEADERS);
+  await deps.put(
+    FACTION_WARFARE_STATE_R2_KEY,
+    JSON.stringify(state),
+    FACTION_WARFARE_STATE_HEADERS
+  );
   return failed;
 }
 
