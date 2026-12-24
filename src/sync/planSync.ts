@@ -28,9 +28,9 @@ import {
   writeSeenSyncMarker,
 } from './localBookkeeping';
 import { bumpRemoteMarker, canSkipPass, readRemoteAccount } from './syncMarker';
-import { collectionsOff, type SyncChoiceKey } from './syncChoice';
-import { applySyncChoice, reconcileSyncChoice } from './syncChoicePass';
-import { readSyncChoice, writeSyncChoice } from './syncChoiceStore';
+import { collectionsOff, sameSyncChoice, unappliedGroups, type SyncChoiceKey } from './syncChoice';
+import { settleSyncChoice } from './syncChoicePass';
+import { readAppliedChoice, readSyncChoice, writeSyncChoice } from './syncChoiceStore';
 import { createSyncScheduler, type SyncPriority, type SyncScope } from './syncScheduler';
 import { confirmOwnership, ensureSignedIn } from './syncAuth';
 import { isAllowedSyncedSettingKey } from './syncedSettings';
@@ -210,10 +210,19 @@ const scheduleSync: typeof scheduler.scheduleSync = (characterId, options) => {
 };
 export { triggerSync, scheduleSync, haltSync, resetSyncHalt };
 
+async function characterIds(): Promise<number[]> {
+  return (await db.characters.orderBy('characterId').primaryKeys()) as number[];
+}
+
+async function scheduleOthers(characterId: number): Promise<void> {
+  for (const id of await characterIds()) {
+    if (id !== characterId) scheduleSync(id);
+  }
+}
+
 export async function setSyncChoice(key: SyncChoiceKey, off: boolean): Promise<void> {
   await writeSyncChoice(key, off);
-  const ids = (await db.characters.orderBy('characterId').primaryKeys()) as number[];
-  await Promise.allSettled(ids.map((id) => triggerSync(id)));
+  await Promise.allSettled((await characterIds()).map((id) => triggerSync(id)));
 }
 
 export async function markProductionRunDeleted(characterId: number, runId: string): Promise<void> {
@@ -327,6 +336,18 @@ async function settleAllThenThrow(tasks: readonly NamedTask[], limit: number): P
   throw thrown;
 }
 
+async function createMarkerQuietly(
+  firestore: SyncContext['firestore'],
+  uid: string
+): Promise<number | undefined> {
+  try {
+    await bumpRemoteMarker(firestore, uid, 0);
+    return 0;
+  } catch {
+    return undefined;
+  }
+}
+
 async function bumpMarkerQuietly(
   firestore: SyncContext['firestore'],
   uid: string,
@@ -356,7 +377,8 @@ async function syncCharacter(
   const character = await db.characters.get(characterId);
   if (!character) throw new UnknownCharacterError(characterId);
   const scope: SyncScope = (await handleOwnerHashChange(character)) ? 'all' : requested;
-  let off = collectionsOff(await readSyncChoice());
+  const localChoice = await readSyncChoice();
+  let off = collectionsOff(localChoice);
   if (scope !== 'all' && [...scope].every((name) => off.has(name))) return scope;
 
   const ownerHash = character.ownerHash;
@@ -379,30 +401,25 @@ async function syncCharacter(
 
   let markerBefore: number | undefined;
   if (scope === 'all') {
-    const account = await readRemoteAccount(firestore, uid).catch(() => null);
+    const account = await readRemoteAccount(firestore, uid).catch(async (error: unknown) => {
+      const waiting = unappliedGroups(await readAppliedChoice(characterId), localChoice);
+      if (waiting.length > 0) throw error;
+      return null;
+    });
     if (account !== null) {
-      const choice = await reconcileSyncChoice(ctx, account.choice);
-      const choiceChanged = await applySyncChoice(ctx, choice);
+      const { choice, changed } = await settleSyncChoice(ctx, account.choice);
       off = collectionsOff(choice);
-      try {
-        let remote = account.marker;
-        const seen = priority === 'background' ? await readSeenSyncMarker(characterId) : undefined;
-        if (!choiceChanged && canSkipPass(seen, remote, now)) {
-          markCurrent(
-            characterId,
-            EDITABLE_COLLECTIONS.map((spec) => spec.remoteName),
-            now
-          );
-          return 'all';
-        }
-        if (remote === null) {
-          await bumpRemoteMarker(firestore, uid, 0);
-          remote = 0;
-        }
-        markerBefore = remote;
-      } catch {
-        markerBefore = undefined;
+      if (!sameSyncChoice(localChoice, choice)) await scheduleOthers(characterId);
+      const seen = priority === 'background' ? await readSeenSyncMarker(characterId) : undefined;
+      if (!changed && canSkipPass(seen, account.marker, now)) {
+        markCurrent(
+          characterId,
+          EDITABLE_COLLECTIONS.map((spec) => spec.remoteName),
+          now
+        );
+        return 'all';
       }
+      markerBefore = account.marker ?? (await createMarkerQuietly(firestore, uid));
     }
     await clearSeenSyncMarker(characterId);
   }

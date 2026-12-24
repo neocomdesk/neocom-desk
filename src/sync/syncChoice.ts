@@ -51,7 +51,7 @@ export function sameSyncChoice(a: SyncChoice, b: SyncChoice): boolean {
   return [...keys].every((key) => sameEntry(a[key], b[key]));
 }
 
-export function sameEntry(a = NEVER_CHOSEN, b = NEVER_CHOSEN): boolean {
+function sameEntry(a = NEVER_CHOSEN, b = NEVER_CHOSEN): boolean {
   return a.off === b.off && a.at === b.at;
 }
 
@@ -59,6 +59,16 @@ export function groupChoice(choice: SyncChoice, group: SyncGroup): SyncChoiceEnt
   const all = choice.all ?? NEVER_CHOSEN;
   const own = choice[group] ?? NEVER_CHOSEN;
   return { off: all.off || own.off, at: Math.max(all.at, own.at) };
+}
+
+export function unappliedGroups(applied: SyncChoice, choice: SyncChoice): SyncGroup[] {
+  return SYNC_GROUPS.filter((group) => !sameEntry(applied[group], groupChoice(choice, group)));
+}
+
+export function parseRemoteSyncChoice(value: unknown): RemoteSyncChoice | null {
+  return isPlainRecord(value) && typeof value.ownerHash === 'string'
+    ? { ownerHash: value.ownerHash, groups: parseSyncChoice(value.groups) }
+    : null;
 }
 
 export function collectionsOf(group: SyncGroup): SyncedCollectionName[] {

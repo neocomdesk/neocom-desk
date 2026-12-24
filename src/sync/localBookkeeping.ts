@@ -76,7 +76,7 @@ export async function writePullCursor(key: string, cursor: PullCursor): Promise<
   await db.settings.put({ key, value: cursor });
 }
 
-export async function clearPullCursors(characterId: number): Promise<void> {
+export async function resetPullState(characterId: number): Promise<void> {
   await db.settings.where('key').startsWith(`${PULL_CURSOR_PREFIX}${characterId}.`).delete();
   await db.settings.delete(choiceAppliedKey(characterId));
   await clearSeenSyncMarker(characterId);
@@ -113,5 +113,5 @@ export async function clearCharacterSyncBookkeeping(characterId: number): Promis
     settingsSeenSeqKey(characterId),
     ...EDITABLE_COLLECTIONS.map((collection) => tombstoneKey(collection, characterId)),
   ]);
-  await clearPullCursors(characterId);
+  await resetPullState(characterId);
 }

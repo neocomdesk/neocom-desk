@@ -1,7 +1,6 @@
 import { doc, getDoc, increment, setDoc, type Firestore } from 'firebase/firestore/lite';
-import { isPlainRecord } from '@/engine/guards';
 import type { SeenSyncMarker } from './localBookkeeping';
-import { SYNC_CHOICE_FIELD, parseSyncChoice, type RemoteSyncChoice } from './syncChoice';
+import { SYNC_CHOICE_FIELD, parseRemoteSyncChoice, type RemoteSyncChoice } from './syncChoice';
 import { HOUR_MS } from '@/lib/age';
 
 export const SYNC_MARKER_FIELD = 'syncVersion';
@@ -17,13 +16,9 @@ export async function readRemoteAccount(firestore: Firestore, uid: string): Prom
   const snapshot = await getDoc(doc(firestore, 'characters', uid));
   const data: Record<string, unknown> = snapshot.exists() ? snapshot.data() : {};
   const marker = data[SYNC_MARKER_FIELD];
-  const choice = data[SYNC_CHOICE_FIELD];
   return {
     marker: typeof marker === 'number' ? marker : null,
-    choice:
-      isPlainRecord(choice) && typeof choice.ownerHash === 'string'
-        ? { ownerHash: choice.ownerHash, groups: parseSyncChoice(choice.groups) }
-        : null,
+    choice: parseRemoteSyncChoice(data[SYNC_CHOICE_FIELD]),
   };
 }
 

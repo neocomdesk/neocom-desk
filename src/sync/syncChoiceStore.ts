@@ -1,14 +1,14 @@
 import { db } from '@/db';
 import { INTERNAL_PREFIX, choiceAppliedKey } from './localBookkeeping';
 import {
-  SYNC_GROUPS,
   groupChoice,
   mergeSyncChoices,
   parseSyncChoice,
-  sameEntry,
   sameSyncChoice,
+  unappliedGroups,
   type SyncChoice,
   type SyncChoiceKey,
+  type SyncGroup,
 } from './syncChoice';
 
 export const SYNC_CHOICE_KEY = `${INTERNAL_PREFIX}choice`;
@@ -36,16 +36,25 @@ export async function adoptRemoteChoice(remote: SyncChoice): Promise<SyncChoice>
   });
 }
 
+export async function restampGroups(groups: readonly SyncGroup[]): Promise<void> {
+  await db.transaction('rw', db.settings, async () => {
+    const choice = await readSyncChoice();
+    for (const group of groups) {
+      const at = Math.max(Date.now(), groupChoice(choice, group).at + 1);
+      choice[group] = { off: choice[group]?.off ?? false, at };
+    }
+    await db.settings.put({ key: SYNC_CHOICE_KEY, value: choice });
+  });
+}
+
 export const readAppliedChoice = async (characterId: number): Promise<SyncChoice> =>
   parseSyncChoice((await db.settings.get(choiceAppliedKey(characterId)))?.value);
 
 export async function charactersAwaitingDeletion(): Promise<number[]> {
   const choice = await readSyncChoice();
-  const off = SYNC_GROUPS.filter((group) => groupChoice(choice, group).off);
-  if (off.length === 0) return [];
   const ids = (await db.characters.orderBy('characterId').primaryKeys()) as number[];
   const applied = await Promise.all(ids.map(readAppliedChoice));
   return ids.filter((_, i) =>
-    off.some((group) => !sameEntry(applied[i][group], groupChoice(choice, group)))
+    unappliedGroups(applied[i], choice).some((group) => groupChoice(choice, group).off)
   );
 }

@@ -159,6 +159,18 @@ describe('characters/{uid} sync opt-out', () => {
     await assertSucceeds(setDoc(fitting(), body));
   });
 
+  it('refuses a choice stamped by another owner, but keeps the heartbeat over one', async () => {
+    await assertFails(choose({ all: { off: true, at: 1 } }, 'forged'));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'characters/char:1'), {
+        syncChoice: { ownerHash: 'seller', groups: {} },
+      });
+    });
+    await assertSucceeds(
+      setDoc(doc(owner(), 'characters/char:1'), { lastSyncedAt: 9 }, { merge: true })
+    );
+  });
+
   it('refuses a choice of the wrong shape', async () => {
     await assertFails(
       setDoc(doc(owner(), 'characters/char:1'), { syncChoice: 'off' }, { merge: true })

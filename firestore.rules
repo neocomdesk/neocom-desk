@@ -42,10 +42,11 @@ service cloud.firestore {
           || groupOn(get(/databases/$(database)/documents/characters/$(uid)).data.get('syncChoice', {}), group);
       }
 
-      // Last-synced heartbeat (issue #2065): the parent doc holds one field,
+      // Last-synced heartbeat (issue #2065): the parent doc holds `lastSyncedAt`,
       // stamped after each successful sync, which the scheduled
-      // purgeStaleAccounts function reads. Owner-only, that one field only —
-      // no ownerHash guard, it carries no user data.
+      // purgeStaleAccounts function reads. Owner-only.
+      // The heartbeat has no ownerHash guard, it carries no user data; `syncChoice`
+      // (the Sync opt-out) is stamped with one and may only change under the current one.
       //
       // The same doc carries the change marker (issue #5073): `syncVersion`, a
       // counter every pass that pushes bumps, so an idle background pass reads
@@ -59,6 +60,8 @@ service cloud.firestore {
         && (!('syncChoice' in request.resource.data)
           || (request.resource.data.syncChoice is map
             && request.resource.data.syncChoice.keys().hasOnly(['ownerHash', 'groups'])
+            && (request.resource.data.syncChoice.get('ownerHash', '') == request.auth.token.ownerHash
+              || (resource != null && resource.data.get('syncChoice', null) == request.resource.data.syncChoice))
             && request.resource.data.syncChoice.get('groups', {}) is map
             && request.resource.data.syncChoice.get('groups', {}).size() <= 40));
 

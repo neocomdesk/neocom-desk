@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { setDoc } from 'firebase/firestore/lite';
+import { getDoc, getDocs, setDoc } from 'firebase/firestore/lite';
 import { db, type NotificationFeedRecord } from '@/db';
 import { collectionsPulled } from '@/features/miningTax/syncReadiness';
 import { clearCharacterSyncBookkeeping } from './localBookkeeping';
@@ -12,6 +12,7 @@ import {
   triggerSync,
 } from './planSync';
 import { charactersAwaitingDeletion, readSyncChoice } from './syncChoiceStore';
+import { hasPendingSync } from './status';
 import { ensureSignedIn } from './syncAuth';
 import { FULL_RECORDS } from './syncedCollectionFixtures';
 
@@ -38,8 +39,11 @@ vi.mock('firebase/firestore/lite', () => {
     query: (target: Target, ...filters: Target['filters'] & object) => ({ ...target, filters }),
     where: (field: string, op: string, value: unknown) => ({ field, op, value }),
     increment: (by: number) => ({ by }),
-    getDoc: async (ref: Ref) => ({ exists: () => read(ref) !== undefined, data: () => read(ref) }),
-    getDocs: async (target: Target) => ({
+    getDoc: vi.fn(async (ref: Ref) => ({
+      exists: () => read(ref) !== undefined,
+      data: () => read(ref),
+    })),
+    getDocs: vi.fn(async (target: Target) => ({
       docs: [...(fake.store.get(target.path)?.entries() ?? [])]
         .filter(([, d]) =>
           (target.filters ?? []).every((f) =>
@@ -47,7 +51,7 @@ vi.mock('firebase/firestore/lite', () => {
           )
         )
         .map(([id, d]) => ({ id, data: () => d })),
-    }),
+    })),
     setDoc: vi.fn(
       async (ref: Ref, data: DocData, options?: { merge?: boolean; mergeFields?: string[] }) => {
         const col = fake.store.get(ref.path) ?? new Map<string, DocData>();
@@ -224,6 +228,42 @@ describe('another device', () => {
   });
 });
 
+describe('races', () => {
+  it('uploads again when another device turned the group on during the deletion', async () => {
+    const list = vi.mocked(getDocs).getMockImplementation()!;
+    vi.mocked(getDocs).mockImplementationOnce(async (target) => {
+      const docs = await list(target);
+      const at = Date.now() + 5;
+      const stored = parent()?.syncChoice as { ownerHash: string };
+      fake.store.get('characters')?.set('char:1', {
+        ...parent(),
+        syncChoice: { ...stored, groups: { skillPlans: { off: false, at } } },
+      });
+      return docs;
+    });
+    const before = Date.now() + 5;
+    await setSyncChoice('skillPlans', true);
+    expect(remote('plans')).toEqual(['p1']);
+    const choice = parent()?.syncChoice as { groups: { skillPlans: { off: boolean; at: number } } };
+    expect(choice.groups.skillPlans.off).toBe(false);
+    expect(choice.groups.skillPlans.at).toBeGreaterThan(before);
+  });
+
+  it('syncs the other Characters when one of them brings in a new choice', async () => {
+    await db.characters.put({ characterId: 2, name: 'Alt', ownerHash: 'h2', addedAt: 2 });
+    await db.skillPlans.put(plan('alt', 100, 2));
+    await triggerSync(2);
+    fake.store.get('characters')?.set('char:1', {
+      ...parent(),
+      syncChoice: { ownerHash: 'h', groups: { skillPlans: { off: true, at: Date.now() } } },
+    });
+    await triggerSync(1);
+    expect(hasPendingSync(2)).toBe(true);
+    await triggerSync(2);
+    expect(remote('plans', 2)).toEqual([]);
+  });
+});
+
 describe('turning a group on again', () => {
   it('uploads every local row, alerts included', async () => {
     await setSyncChoice('all', true);
@@ -245,6 +285,13 @@ describe('a deletion that cannot run', () => {
     await triggerSync(1);
     expect(remote('plans')).toEqual([]);
     expect(await charactersAwaitingDeletion()).toEqual([]);
+  });
+
+  it('fails the pass when the server cannot be read, so nothing looks done', async () => {
+    vi.mocked(getDoc).mockRejectedValueOnce(new Error('offline'));
+    await setSyncChoice('skillPlans', true);
+    expect(getSyncStatus(1).state).toBe('error');
+    expect(await charactersAwaitingDeletion()).toEqual([1]);
   });
 
   it('deletes nothing while the server has not taken the choice', async () => {
