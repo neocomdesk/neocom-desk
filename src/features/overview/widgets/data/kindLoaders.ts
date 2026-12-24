@@ -626,7 +626,8 @@ export async function loadRouteSafetyWidget(): Promise<RouteSafetyWidgetData> {
     systemId,
     name: names?.get(systemId)?.name ?? `#${systemId}`,
     security: names?.get(systemId)?.security ?? null,
-    kills: kills.get(systemId) ?? null,
+    kills: kills.get(systemId)?.times ?? null,
+    capped: kills.get(systemId)?.capped ?? false,
   }));
   if (systems.every((system) => system.kills === null)) {
     throw new Error('Route kills could not be read');

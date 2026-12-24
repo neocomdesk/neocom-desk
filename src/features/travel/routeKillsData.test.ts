@@ -35,6 +35,7 @@ vi.mock('@/sde/loadSde', () => ({
 const {
   RECENT_KILLS_TTL_MS,
   clearRouteKillCaches,
+  loadRecentKillsOf,
   loadRegionRecentKills,
   loadSystemRecentKills,
   loadTypeGroups,
@@ -85,6 +86,58 @@ describe('loadSystemRecentKills', () => {
     expect(await loadSystemRecentKills(1, 0)).toEqual({ ok: false });
     fetchSystemRecentKills.mockResolvedValueOnce({ ok: true, kills: [] });
     expect(await loadSystemRecentKills(1, 1)).toEqual({ ok: true, kills: [] });
+  });
+});
+
+describe('loadRecentKillsOf', () => {
+  const kill = { killmailId: 1, time: 1, locationId: null, attackers: [] };
+
+  it('answers every system from one region read, a system with no kills as zero', async () => {
+    fetchRegionRecentKills.mockResolvedValue({
+      ok: true,
+      bySystem: new Map([[1, [kill]]]),
+      capped: false,
+    });
+    const out = await loadRecentKillsOf(10, [1, 2], 0);
+    expect(out.get(1)).toEqual({ ok: true, kills: [kill], capped: false });
+    expect(out.get(2)).toEqual({ ok: true, kills: [], capped: false });
+    expect(fetchSystemRecentKills).not.toHaveBeenCalled();
+  });
+
+  it('reads each system on its own when the region has too many kills to read in full', async () => {
+    fetchRegionRecentKills.mockResolvedValue({
+      ok: true,
+      bySystem: new Map([[1, [kill]]]),
+      capped: true,
+    });
+    fetchSystemRecentKills.mockImplementation(async (id: number) => ({
+      ok: true,
+      kills: id === 1 ? [kill, kill] : [kill],
+      capped: id === 1,
+    }));
+    const out = await loadRecentKillsOf(10, [1, 2], 0, KILLS_DAY_SECONDS);
+    expect(out.get(1)).toEqual({ ok: true, kills: [kill, kill], capped: true });
+    expect(out.get(2)).toEqual({ ok: true, kills: [kill], capped: false });
+    expect(fetchSystemRecentKills.mock.calls).toEqual([
+      [1, KILLS_DAY_SECONDS],
+      [2, KILLS_DAY_SECONDS],
+    ]);
+  });
+
+  it('stops asking once zKillboard refuses, and leaves the rest unknown', async () => {
+    fetchRegionRecentKills.mockResolvedValue({ ok: true, bySystem: new Map(), capped: true });
+    fetchSystemRecentKills.mockResolvedValue({ ok: false, reason: 'rate-limited' });
+    const out = await loadRecentKillsOf(10, [1, 2, 3], 0);
+    expect(fetchSystemRecentKills).toHaveBeenCalledTimes(1);
+    expect(out.get(3)).toEqual({ ok: false, reason: 'rate-limited' });
+  });
+
+  it('fails every system when the region cannot be read', async () => {
+    fetchRegionRecentKills.mockResolvedValue({ ok: false, reason: 'offline' });
+    const out = await loadRecentKillsOf(10, [1, 2], 0);
+    expect(out.get(1)).toEqual({ ok: false, reason: 'offline' });
+    expect(out.get(2)).toEqual({ ok: false, reason: 'offline' });
+    expect(fetchSystemRecentKills).not.toHaveBeenCalled();
   });
 });
 

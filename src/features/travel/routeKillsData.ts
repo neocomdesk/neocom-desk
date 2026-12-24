@@ -56,6 +56,28 @@ export async function loadRegionRecentKills(
   return result;
 }
 
+export async function loadRecentKillsOf(
+  regionId: number,
+  systemIds: readonly number[],
+  now: number = Date.now(),
+  pastSeconds: number = KILLS_HOUR_SECONDS
+): Promise<ReadonlyMap<number, SystemRecentKillsResult>> {
+  const region = await loadRegionRecentKills(regionId, now, pastSeconds);
+  const out = new Map<number, SystemRecentKillsResult>();
+  let refused: SystemRecentKillsResult | null = region.ok ? null : region;
+  for (const systemId of new Set(systemIds)) {
+    if (region.ok && !region.capped) {
+      out.set(systemId, { ok: true, kills: region.bySystem.get(systemId) ?? [], capped: false });
+      continue;
+    }
+    const result: SystemRecentKillsResult =
+      refused ?? (await loadSystemRecentKills(systemId, now, pastSeconds));
+    if (!result.ok && result.reason === 'rate-limited') refused = result;
+    out.set(systemId, result);
+  }
+  return out;
+}
+
 async function bakedStargate(stargateId: number): Promise<GateRecord | null> {
   const gate = await lookupStargate(stargateId);
   const destination = gate && (await lookupSolarSystem(gate.destinationSystemId));

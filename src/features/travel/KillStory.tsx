@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { formatNumber } from '@/lib/numberLocale';
 import { LoadFailedState, Spinner, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { ExternalLink } from '@/components/ui/ExternalLink';
@@ -127,7 +128,10 @@ function StoryList({
     <div className="min-w-0">
       <p className="flex flex-wrap items-baseline justify-between gap-x-4">
         <span className="text-xl font-semibold tabular-nums">
-          {t('travel.kills.modal.summary', { count: story.kills })}
+          {t('travel.kills.modal.summary', {
+            count: story.kills,
+            shown: formatNumber(story.kills),
+          })}
         </span>
         {spot !== null && (
           <span className="text-xs text-text-dim">

@@ -50,7 +50,7 @@ import { dayTitle } from './chartTips';
 import type { ListRow, NumberModel, TableModel } from './types';
 import { jumpTimerCharts, type JumpClock } from './jumpTimerCharts';
 import { eveCalendarTime } from '@/lib/eveTime';
-import { formatNumber } from '@/lib/numberLocale';
+import { formatAtLeast, formatNumber } from '@/lib/numberLocale';
 
 const D = 'overview.widgets.data';
 const C = 'widgetCharts.common';
@@ -712,16 +712,22 @@ const routeSafety: Builder = (feeds, { t, now }) => {
     fetchedAt: data.fetchedAt,
   };
   if (trend.known === 0) return base;
+  const shown = formatAtLeast(trend.total, trend.capped);
   const secondary = {
     text:
       trend.unknown > 0
-        ? t(`${D}.routeSafety.secondaryUnread`, { count: trend.total, unread: trend.unknown })
-        : t(`${D}.routeSafety.secondary`, { count: trend.total }),
+        ? t(`${D}.routeSafety.secondaryUnread`, {
+            count: trend.total,
+            shown,
+            unread: trend.unknown,
+          })
+        : t(`${D}.routeSafety.secondary`, { count: trend.total, shown }),
   };
   const unreadNote =
     trend.unknown > 0 ? ` ${t(`${C}.routeSafety.unread`, { count: trend.unknown })}` : '';
   const summary = t(`${C}.routeSafety.summary`, {
     count: trend.total,
+    shown,
     systems: trend.known,
     busy: trend.busy,
   });
@@ -757,7 +763,7 @@ const routeSafety: Builder = (feeds, { t, now }) => {
             key: String(row.systemId),
             cells: [
               row.name,
-              row.count === null ? UNKNOWN : count(row.count),
+              row.count === null ? UNKNOWN : formatAtLeast(row.count, row.capped),
               marked
                 ? { text: `${word} · ${chokepoint}`, tone: 'caution' as const }
                 : row.level === 'busy'
@@ -800,6 +806,7 @@ const routeSafety: Builder = (feeds, { t, now }) => {
         name: system.name,
         security: system.security ?? null,
         kills: counts.get(system.systemId) ?? null,
+        capped: system.capped === true,
       })),
     }),
   };

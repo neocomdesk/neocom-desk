@@ -6017,10 +6017,10 @@
         "routeSafety": {
           "unit_one": "busy system",
           "unit_other": "busy systems",
-          "secondary_one": "{{count}} kill in 24 h",
-          "secondary_other": "{{count}} kills in 24 h",
-          "secondaryUnread_one": "{{count}} kill in 24 h · {{unread}} unread",
-          "secondaryUnread_other": "{{count}} kills in 24 h · {{unread}} unread"
+          "secondary_one": "{{shown}} kill in 24 h",
+          "secondary_other": "{{shown}} kills in 24 h",
+          "secondaryUnread_one": "{{shown}} kill in 24 h · {{unread}} unread",
+          "secondaryUnread_other": "{{shown}} kills in 24 h · {{unread}} unread"
         },
         "kills": {
           "unit_one": "kill or loss",
@@ -8031,8 +8031,8 @@
         "summary": "{{percent}}% of the field is mined and {{left}} m³ is left: {{ores}}."
       },
       "routeSafety": {
-        "summary_one": "{{count}} player kill in the last 24 hours across {{systems}} systems on the saved route, {{busy}} of them busy (5 or more kills).",
-        "summary_other": "{{count}} player kills in the last 24 hours across {{systems}} systems on the saved route, {{busy}} of them busy (5 or more kills).",
+        "summary_one": "{{shown}} player kill in the last 24 hours across {{systems}} systems on the saved route, {{busy}} of them busy (5 or more kills).",
+        "summary_other": "{{shown}} player kills in the last 24 hours across {{systems}} systems on the saved route, {{busy}} of them busy (5 or more kills).",
         "unread_one": "{{count}} system could not be read and is not counted.",
         "unread_other": "{{count}} systems could not be read and are not counted.",
         "bands_one": "{{count}} system: {{low}} lowsec, {{nul}} nullsec.",
@@ -19116,7 +19116,7 @@
       "barsLabel_other": "{{count, number}} ships destroyed in the last 24 hours, by hour",
       "shipKillsShort_one": "{{count, number}} kill",
       "shipKillsShort_other": "{{count, number}} kills",
-      "barsCapped": "zKillboard returns the latest 200 kills, so the oldest hours may be missing.",
+      "barsCapped": "zKillboard has more kills here than this page reads, so the oldest hours may be missing.",
       "filterServices": "Filter stations by service",
       "noStationsWithServices": "No station here has all of these.",
       "pvpProfile": "PvP profile",
@@ -20360,12 +20360,12 @@
     "kills": {
       "loading": "Loading zKillboard kills…",
       "unavailable": "zKillboard unavailable",
-      "count_one": "{{count}} player kill",
-      "count_other": "{{count}} player kills",
-      "at_one": "{{count}} kill at {{location}}, {{time}} ago",
-      "at_other": "{{count}} kills at {{location}}, last one {{time}} ago",
-      "elsewhere_one": "{{count}} kill elsewhere in the system, {{time}} ago",
-      "elsewhere_other": "{{count}} kills elsewhere in the system, last one {{time}} ago",
+      "count_one": "{{shown}} player kill",
+      "count_other": "{{shown}} player kills",
+      "at_one": "{{shown}} kill at {{location}}, {{time}} ago",
+      "at_other": "{{shown}} kills at {{location}}, last one {{time}} ago",
+      "elsewhere_one": "{{shown}} kill elsewhere in the system, {{time}} ago",
+      "elsewhere_other": "{{shown}} kills elsewhere in the system, last one {{time}} ago",
       "onPath": "On your route",
       "bubbles": "Interdictor or HIC on the mail",
       "smartbombs": "Smartbombs involved",
@@ -20374,8 +20374,8 @@
       "modal": {
         "system": "{{system}}, last hour",
         "systemDay": "{{system}}, last 24 hours",
-        "summary_one": "{{count}} kill",
-        "summary_other": "{{count}} kills",
+        "summary_one": "{{shown}} kill",
+        "summary_other": "{{shown}} kills",
         "summaryPlaces": "{{kills}} at {{places}} places",
         "lastKill": "Last {{time}} ago",
         "hullOn": "{{hull}} on {{count}} of {{total}} kills",

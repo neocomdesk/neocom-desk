@@ -5751,8 +5751,8 @@
         },
         "routeSafety": {
           "unit_other": "个繁忙星系",
-          "secondary_other": "24 小时内 {{count}} 次击杀",
-          "secondaryUnread_other": "24 小时内 {{count}} 次击杀 · {{unread}} 条未读"
+          "secondary_other": "24 小时内 {{shown}} 次击杀",
+          "secondaryUnread_other": "24 小时内 {{shown}} 次击杀 · {{unread}} 条未读"
         },
         "kills": {
           "unit_other": "次击杀和损失",
@@ -7627,7 +7627,7 @@
         "summary": "矿场已开采 {{percent}}%，剩余 {{left}} m³：{{ores}}。"
       },
       "routeSafety": {
-        "summary_other": "已保存路线上的 {{systems}} 个星系在最近 24 小时内共有 {{count}} 次玩家击杀，其中 {{busy}} 个星系较繁忙（5 次或以上击杀）。",
+        "summary_other": "已保存路线上的 {{systems}} 个星系在最近 24 小时内共有 {{shown}} 次玩家击杀，其中 {{busy}} 个星系较繁忙（5 次或以上击杀）。",
         "unread_other": "有 {{count}} 个星系无法读取，未计入。",
         "bands_other": "{{count}} 个星系：{{low}} 个低安，{{nul}} 个零安。",
         "bandsUnknown_other": "有 {{count}} 个星系的安全等级未知。",
@@ -18164,7 +18164,7 @@
       "yours": "你在此处的内容",
       "barsLabel_other": "过去 24 小时内共 {{count, number}} 艘舰船被摧毁，按小时统计",
       "shipKillsShort_other": "{{count, number}} 次击杀",
-      "barsCapped": "zKillboard 只返回最新的 200 次击杀，因此最早的几个小时可能缺失。",
+      "barsCapped": "zKillboard 上此处的击杀数超过本页读取的数量，因此最早的几个小时可能缺失。",
       "filterServices": "按服务筛选空间站",
       "noStationsWithServices": "这里没有空间站同时具备所有这些服务。",
       "pvpProfile": "PvP 概况",
@@ -19324,9 +19324,9 @@
     "kills": {
       "loading": "正在加载 zKillboard 击杀…",
       "unavailable": "zKillboard 不可用",
-      "count_other": "{{count}} 次玩家击杀",
-      "at_other": "{{location}}有 {{count}} 次击杀，最近一次在 {{time}}前",
-      "elsewhere_other": "星系内其他位置有 {{count}} 次击杀，最近一次在 {{time}}前",
+      "count_other": "{{shown}} 次玩家击杀",
+      "at_other": "{{location}}有 {{shown}} 次击杀，最近一次在 {{time}}前",
+      "elsewhere_other": "星系内其他位置有 {{shown}} 次击杀，最近一次在 {{time}}前",
       "onPath": "在你的路线上",
       "bubbles": "击毁报告中有拦截舰或 HIC",
       "smartbombs": "涉及智能炸弹",
@@ -19335,7 +19335,7 @@
       "modal": {
         "system": "{{system}}，最近一小时",
         "systemDay": "{{system}}，最近 24 小时",
-        "summary_other": "{{count}} 次击杀",
+        "summary_other": "{{shown}} 次击杀",
         "summaryPlaces": "{{places}} 处共 {{kills}}",
         "lastKill": "最近一次在 {{time}}前",
         "hullOn": "{{total}} 次击杀中有 {{count}} 次为 {{hull}}",

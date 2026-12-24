@@ -387,6 +387,18 @@ describe('PlaceInfoDialog', () => {
     unregister();
   });
 
+  it('marks the day counts as a minimum when the kill list was too long to read in full', async () => {
+    const { loadSystemRecentKills } = await import('@/features/travel/routeKillsData');
+    const read = await loadSystemRecentKills(30000142);
+    vi.mocked(loadSystemRecentKills).mockResolvedValueOnce({
+      ...read,
+      capped: true,
+    } as typeof read);
+    renderPlace(30000142);
+    expect(await screen.findAllByText('24h: 1+')).toHaveLength(2);
+    expect(screen.getByText(/the oldest hours may be missing/)).toBeInTheDocument();
+  });
+
   it('shows no data age beside Last hour while the feed is within its refresh window', async () => {
     renderPlace(30000142);
     expect(await screen.findByText('412')).toBeInTheDocument();

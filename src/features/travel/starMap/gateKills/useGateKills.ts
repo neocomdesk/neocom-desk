@@ -13,7 +13,7 @@ import type { StarMapModel } from '@/engine/starMap/model';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
 import { useNow } from '@/lib/useNow';
-import { RECENT_KILLS_TTL_MS, loadRegionRecentKills, loadStargate } from '../../routeKillsData';
+import { RECENT_KILLS_TTL_MS, loadRecentKillsOf, loadStargate } from '../../routeKillsData';
 
 export type GateKillsBySystem = ReadonlyMap<number, readonly GateKills[] | null>;
 
@@ -41,10 +41,9 @@ export async function loadGateKillInputs(
   }
   const recent = new Map<number, RecentKill[] | null>();
   await mapWithConcurrencyLimit([...byRegion], CONCURRENCY, async ([regionId, ids]) => {
-    const result = await loadRegionRecentKills(regionId, now);
-    for (const id of ids) {
-      const kills = result.ok ? (result.bySystem.get(id) ?? []) : null;
-      recent.set(id, kills?.filter((k) => now - k.time <= GATE_KILL_WINDOW_MS) ?? null);
+    for (const [id, result] of await loadRecentKillsOf(regionId, ids, now)) {
+      const read = result.ok && !result.capped;
+      recent.set(id, read ? result.kills.filter((k) => now - k.time <= GATE_KILL_WINDOW_MS) : null);
     }
   });
   const gateIds = [...recent.values()].flatMap((kills) =>

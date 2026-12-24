@@ -666,7 +666,7 @@ export async function fetchPilotInvolvements(
 }
 
 export type SystemRecentKillsResult =
-  { ok: true; kills: RecentKill[] } | { ok: false; reason: ZkillFailureReason };
+  { ok: true; kills: RecentKill[]; capped: boolean } | { ok: false; reason: ZkillFailureReason };
 
 function parseAttacker(value: unknown): RecentKillAttacker | null {
   if (!isRecord(value)) return null;
@@ -743,64 +743,67 @@ export function parseRegionKills(body: unknown): Map<number, RecentKill[]> {
   return bySystem;
 }
 
-const systemKillsInflight = createTtlCache<RecentKill[]>({ ttlMs: 0, max: 200 });
+const systemKillsInflight = createTtlCache<KillPages>({ ttlMs: 0, max: 200 });
 
 export const KILLS_HOUR_SECONDS = 3600;
 export const KILLS_DAY_SECONDS = 86400;
+
+export const KILL_PAGE_SIZE = 200;
+export const KILL_MAX_PAGES = 5;
+const LAST_PAGE_BELOW = KILL_PAGE_SIZE / 2;
+
+interface KillPages {
+  entries: unknown[];
+  capped: boolean;
+}
+
+async function readKillPages(
+  path: string
+): Promise<({ ok: true } & KillPages) | { ok: false; reason: ZkillFailureReason }> {
+  const entries = new Map<unknown, unknown>();
+  for (let page = 1; page <= KILL_MAX_PAGES; page += 1) {
+    const suffix = page === 1 ? '' : `page/${page}/`;
+    const result = await zkillJson(`https://zkillboard.com/api/kills/${path}/${suffix}`);
+    if (!result.ok) return { ok: false, reason: result.reason };
+    if (!Array.isArray(result.body)) return { ok: false, reason: 'parse' };
+    for (const entry of result.body) {
+      if (isRecord(entry)) entries.set(entry.killmail_id, entry);
+    }
+    if (result.body.length < LAST_PAGE_BELOW) {
+      return { ok: true, entries: [...entries.values()], capped: false };
+    }
+  }
+  return { ok: true, entries: [...entries.values()], capped: true };
+}
 
 export async function fetchSystemRecentKills(
   systemId: number,
   pastSeconds: number = KILLS_HOUR_SECONDS
 ): Promise<SystemRecentKillsResult> {
   const key = `system:${systemId}:${pastSeconds}`;
-  const kills = await systemKillsInflight.get(key, () =>
+  const pages = await systemKillsInflight.get(key, () =>
     guarded(key, async () => {
-      const result = await zkillJson(
-        `https://zkillboard.com/api/kills/systemID/${systemId}/pastSeconds/${pastSeconds}/`
-      );
-      if (!result.ok) return settle(key, null, result.reason);
-      return settle(
-        key,
-        Array.isArray(result.body) ? parseSystemKills(result.body) : null,
-        'parse'
-      );
+      const read = await readKillPages(`systemID/${systemId}/pastSeconds/${pastSeconds}`);
+      return read.ok ? settle(key, read, 'parse') : settle(key, null, read.reason);
     })
   );
-  return kills === null ? { ok: false, reason: failureReason(key) } : { ok: true, kills };
+  return pages === null
+    ? { ok: false, reason: failureReason(key) }
+    : { ok: true, kills: parseSystemKills(pages.entries), capped: pages.capped };
 }
 
-export const REGION_PAGE_SIZE = 1000;
-
-const REGION_MAX_PAGES = 10;
-
 export type RegionRecentKillsResult =
-  | { ok: true; bySystem: ReadonlyMap<number, RecentKill[]> }
+  | { ok: true; bySystem: ReadonlyMap<number, RecentKill[]>; capped: boolean }
   | { ok: false; reason: ZkillFailureReason };
 
 export async function fetchRegionRecentKills(
   regionId: number,
   pastSeconds: number = KILLS_HOUR_SECONDS
 ): Promise<RegionRecentKillsResult> {
-  const bySystem = new Map<number, RecentKill[]>();
-  const seen = new Set<number>();
-  for (let pageNumber = 1; pageNumber <= REGION_MAX_PAGES; pageNumber += 1) {
-    const suffix = pageNumber === 1 ? '' : `page/${pageNumber}/`;
-    const result = await zkillJson(
-      `https://zkillboard.com/api/kills/regionID/${regionId}/pastSeconds/${pastSeconds}/${suffix}`
-    );
-    if (!result.ok) return { ok: false, reason: result.reason };
-    const { body } = result;
-    if (!Array.isArray(body)) return { ok: false, reason: 'parse' };
-    for (const [systemId, kills] of parseRegionKills(body)) {
-      const fresh = kills.filter((kill) => !seen.has(kill.killmailId));
-      for (const kill of fresh) seen.add(kill.killmailId);
-      const known = bySystem.get(systemId);
-      if (known) known.push(...fresh);
-      else bySystem.set(systemId, fresh);
-    }
-    if (body.length < REGION_PAGE_SIZE) return { ok: true, bySystem };
-  }
-  return { ok: false, reason: 'parse' };
+  const read = await readKillPages(`regionID/${regionId}/pastSeconds/${pastSeconds}`);
+  return read.ok
+    ? { ok: true, bySystem: parseRegionKills(read.entries), capped: read.capped }
+    : read;
 }
 
 export interface ZkillEntityHit {
