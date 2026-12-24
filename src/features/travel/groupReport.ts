@@ -46,7 +46,7 @@ function isReport(value: unknown): value is KillGroupReport {
   );
 }
 
-export interface KillsOf {
+interface KillsOf {
   kills: number;
   lastDay: string | null;
 }

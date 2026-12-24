@@ -27560,7 +27560,7 @@
       "title": "Face à votre corporation",
       "you": "La vôtre",
       "them": "La leur",
-      "killed": "Destructions chez l'autre, 90 derniers jours",
+      "killed": "Destructions infligées à l'autre camp, 90 derniers jours",
       "latest": "Dernière de ces destructions",
       "hoursCaption": "Destructions et pertes par heure, {{clock}}, 90 derniers jours. Chaque ligne est ombrée selon son heure la plus active.",
       "busiest": "{{name}} : pic à {{time}}."

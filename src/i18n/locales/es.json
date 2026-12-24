@@ -27560,10 +27560,10 @@
       "title": "Frente a tu corporación",
       "you": "La tuya",
       "them": "La suya",
-      "killed": "Bajas causadas al otro, últimos 90 días",
+      "killed": "Bajas causadas al otro bando, últimos 90 días",
       "latest": "La más reciente de esas bajas",
       "hoursCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días. Cada fila se sombrea según su hora más activa.",
-      "busiest": "{{name}}: más actividad {{time}}."
+      "busiest": "{{name}}: hora punta {{time}}."
     }
   }
 }

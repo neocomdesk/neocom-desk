@@ -22,7 +22,7 @@ export function GroupCombat({
 }: {
   read: KillReportRead;
   groupId: number;
-  memberIds?: readonly number[];
+  memberIds: readonly number[] | null;
 }) {
   const { t } = useTranslation();
   const { report, from, through, missing } = read;

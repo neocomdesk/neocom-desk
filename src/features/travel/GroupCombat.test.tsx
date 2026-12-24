@@ -28,6 +28,7 @@ describe('GroupCombat', () => {
       <MemoryRouter>
         <GroupCombat
           groupId={98000001}
+          memberIds={[]}
           read={{
             from: '2026-09-24',
             through: '2026-12-22',

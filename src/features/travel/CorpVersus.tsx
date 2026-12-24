@@ -17,15 +17,16 @@ const NUMBER_CELL = 'py-1 pl-3 text-right tabular-nums';
 export function CorpVersus({
   theirs,
   groupId,
-  memberIds = [],
+  memberIds,
 }: {
   theirs: KillGroupReport;
   groupId: number;
-  memberIds?: readonly number[];
+  memberIds: readonly number[] | null;
 }) {
   const { t } = useTranslation();
   const ownId = useActiveCorporationId();
-  const compared = ownId !== null && ownId !== groupId && !memberIds.includes(ownId);
+  const compared =
+    ownId !== null && ownId !== groupId && memberIds !== null && !memberIds.includes(ownId);
   const loadOwn = useCallback(
     () => (ownId === null ? Promise.resolve(null) : readGroupReport('corporations', ownId)),
     [ownId]
@@ -47,7 +48,7 @@ export function CorpVersus({
 
   return (
     <InfoSection title={t('killReport.versus.title')}>
-      <table className="w-full text-sm" aria-label={t('killReport.versus.title')}>
+      <table className="w-full max-w-xl text-sm" aria-label={t('killReport.versus.title')}>
         <thead>
           <tr className="text-xs text-text-dim">
             <td />

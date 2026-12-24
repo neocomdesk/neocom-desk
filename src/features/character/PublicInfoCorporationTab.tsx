@@ -254,7 +254,7 @@ export default function PublicInfoCorporationTab({
           )}
         </div>
       </div>
-      {combat && <GroupCombat read={combat} groupId={corporationId} />}
+      {combat && <GroupCombat read={combat} groupId={corporationId} memberIds={[]} />}
     </div>
   );
 }

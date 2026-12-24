@@ -1,5 +1,7 @@
 import { test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { utcDay } from '../../../../src/engine/localDay';
+import { DAY_MS } from '../../../../src/lib/age';
 import { hideSandboxNoise } from '../kit/recorder';
 import { CORPORATION } from '../world/cast';
 import { openWorld } from '../world/world';
@@ -8,8 +10,7 @@ test.setTimeout(300_000);
 const OUT = process.env.VIDEO_OUT ?? 'test-results/corp-versus-shots';
 mkdirSync(OUT, { recursive: true });
 
-const DAY = 86_400_000;
-const day = (back: number) => new Date(Date.now() - back * DAY).toISOString().slice(0, 10);
+const day = (back: number) => utcDay(Date.now() - back * DAY_MS);
 
 const report = {
   kills: [1412, 1130],
@@ -38,7 +39,7 @@ const report = {
 };
 
 const THEIRS = 92000001;
-const today = Math.floor(Date.now() / DAY);
+const today = Math.floor(Date.now() / DAY_MS);
 const theirs = { ...report, victims: [CORPORATION.id, 4, today - 46] };
 const ours = {
   kills: [140, 96],
@@ -53,8 +54,8 @@ const ours = {
 };
 
 for (const [label, viewport] of [
-  ['desktop', { width: 1440, height: 1560 }],
-  ['mobile', { width: 390, height: 1720 }],
+  ['desktop', { width: 1440, height: 1960 }],
+  ['mobile', { width: 390, height: 1860 }],
 ] as const) {
   for (const state of ['before', 'after'] as const) {
     test(`${state}, ${label}`, async ({ page }) => {

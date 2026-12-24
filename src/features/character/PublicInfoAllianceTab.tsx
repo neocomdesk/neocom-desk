@@ -153,7 +153,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
         <GroupCombat
           read={combat}
           groupId={allianceId}
-          memberIds={members?.corporations.map((corporation) => corporation.id)}
+          memberIds={members?.corporations.map((corporation) => corporation.id) ?? null}
         />
       )}
     </div>

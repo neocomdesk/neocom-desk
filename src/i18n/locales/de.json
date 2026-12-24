@@ -26393,11 +26393,11 @@
     "versus": {
       "title": "Gegen deine Corporation",
       "you": "Deine",
-      "them": "Ihre",
-      "killed": "Kills am anderen, letzte 90 Tage",
+      "them": "Deren",
+      "killed": "Kills gegen die andere Seite, letzte 90 Tage",
       "latest": "Letzter dieser Kills",
-      "hoursCaption": "Kills und Verluste nach Stunde, {{clock}}, letzte 90 Tage. Jede Zeile ist nach ihrer aktivsten Stunde schattiert.",
-      "busiest": "{{name}}: am aktivsten {{time}}."
+      "hoursCaption": "Kills und Verluste nach Stunde, {{clock}}, letzte 90 Tage. Jede Zeile ist relativ zu ihrer aktivsten Stunde schattiert.",
+      "busiest": "{{name}}: Spitze um {{time}}."
     }
   }
 }

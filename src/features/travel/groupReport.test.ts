@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAY_MS } from '@/lib/age';
 import { shiftUtcDate, utcDay } from '@/engine/localDay';
 import type { KillGroupReport } from '../../../functions/src/killIndexKeys';
 import { killsOf, readGroupReport, resetKillReportCache } from './groupReport';
@@ -55,7 +56,7 @@ describe('readGroupReport', () => {
 });
 
 describe('killsOf', () => {
-  const day = Date.parse('2026-12-03T00:00:00Z') / 86_400_000;
+  const day = Date.parse('2026-12-03T00:00:00Z') / DAY_MS;
 
   it('finds the kills of one group and their latest day', () => {
     const read = { ...report, victims: [5, 1, day - 9, 98000001, 12, day] };
