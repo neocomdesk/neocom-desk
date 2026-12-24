@@ -9,6 +9,8 @@ export interface LabelCandidate {
   height?: number;
   shortWidth?: number;
   short?: boolean;
+  leftX?: number;
+  overDots?: boolean;
 }
 
 export const LABEL_HEIGHT = 15;
@@ -26,9 +28,12 @@ interface Box {
 
 export function placeLabels<C extends LabelCandidate>(
   candidates: readonly C[],
-  blocked: readonly Box[] = []
+  blocked: readonly Box[] = [],
+  dots: readonly Box[] = []
 ): C[] {
   const grid = new Map<string, Box[]>();
+  const hard = new Set(blocked);
+  const soft = new Set(dots.filter((d) => !hard.has(d)));
   const cells = (b: Box) => {
     const out: string[] = [];
     for (let cx = Math.floor(b.x / CELL); cx <= Math.floor((b.x + b.w) / CELL); cx++)
@@ -36,10 +41,15 @@ export function placeLabels<C extends LabelCandidate>(
         out.push(`${cx},${cy}`);
     return out;
   };
-  const clashes = (b: Box) =>
+  const clashes = (b: Box, overDots: boolean) =>
     cells(b).some((key) =>
       (grid.get(key) ?? []).some(
-        (o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h
+        (o) =>
+          !(overDots && soft.has(o)) &&
+          b.x < o.x + o.w &&
+          o.x < b.x + b.w &&
+          b.y < o.y + o.h &&
+          o.y < b.y + b.h
       )
     );
   const add = (b: Box) => {
@@ -50,13 +60,27 @@ export function placeLabels<C extends LabelCandidate>(
     }
   };
   blocked.forEach(add);
-  const fit = (c: C): C | null => {
-    for (const dy of c.strong ? STRONG_OFFSETS : [0]) {
-      const h = c.height ?? LABEL_HEIGHT;
-      const box = { x: c.x - PAD, y: c.y + dy - h / 2, w: c.width + 2 * PAD, h };
-      if (clashes(box)) continue;
+  dots.forEach(add);
+  const spotsFor = (c: C) => {
+    const beside = (c.strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x: c.x, dy }));
+    if (c.leftX === undefined) return beside;
+    beside.length = Math.min(beside.length, 3);
+    const left = beside.map(({ dy }) => ({ x: c.leftX! - c.width, dy }));
+    const middle = (c.x + c.leftX - c.width) / 2;
+    return [
+      ...beside.flatMap((spot, i) => [spot, left[i]]),
+      ...beside.map(({ x, dy }) => ({ x: x + 16, dy })),
+      { x: middle, dy: 1.3 * LABEL_HEIGHT },
+      { x: middle, dy: -1.3 * LABEL_HEIGHT },
+    ];
+  };
+  const fit = (c: C, overDots = false): C | null => {
+    const h = c.height ?? LABEL_HEIGHT;
+    for (const { x, dy } of spotsFor(c)) {
+      const box = { x: x - PAD, y: c.y + dy - h / 2, w: c.width + 2 * PAD, h };
+      if (clashes(box, overDots)) continue;
       add(box);
-      return { ...c, y: c.y + dy };
+      return { ...c, x, y: c.y + dy };
     }
     return null;
   };
@@ -64,7 +88,8 @@ export function placeLabels<C extends LabelCandidate>(
   for (const c of candidates) {
     const p =
       fit(c) ??
-      (c.shortWidth === undefined ? null : fit({ ...c, width: c.shortWidth, short: true }));
+      (c.shortWidth === undefined ? null : fit({ ...c, width: c.shortWidth, short: true })) ??
+      (c.overDots ? fit(c, true) : null);
     if (p) placed.push(p);
   }
   return placed;
