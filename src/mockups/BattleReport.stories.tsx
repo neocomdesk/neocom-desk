@@ -2,11 +2,14 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState, type ReactNode } from 'react';
 import {
   Button,
+  DataAgeBadge,
+  EmptyState,
   Eyebrow,
   Modal,
   PageHeader,
   Panel,
   SegmentedControl,
+  Spinner,
   Tabs,
   useTabsId,
 } from '@/components/ui';
@@ -14,11 +17,13 @@ import { Pill } from '@/components/ui/Pill';
 import { RowCaret } from '@/components/ui/RowCaret';
 import { SearchInput } from '@/components/ui/SearchInput';
 import { rowInteractiveClassName } from '@/components/ui/controlStyles';
+import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import { cx } from '@/lib/cx';
 
-type SideId = 'a' | 'b';
+type SideId = 'a' | 'b' | 'c';
+type Place = SideId | 'others';
 
 interface Hull {
   name: string;
@@ -69,8 +74,41 @@ const SIDES: Record<SideId, Side> = {
       { name: 'Stiletto', art: 'frigate', count: 3, isk: 0.15e9 },
     ],
   },
+  c: {
+    id: 'c',
+    groups: [
+      { name: 'Coldwater Syndicate', hue: '#2f8276', pilots: 30, lost: 6 },
+      { name: 'Verdant Line', hue: '#4f7d3a', pilots: 8, lost: 1 },
+    ],
+    hulls: [
+      { name: 'Loki', art: 'cruiser', count: 3, isk: 1.86e9 },
+      { name: 'Nighthawk', art: 'battlecruiser', count: 2, isk: 1.1e9 },
+      { name: 'Flycatcher', art: 'destroyer', count: 2, isk: 0.16e9 },
+      { name: 'Capsule', art: 'capsule', count: 4, isk: 0.13e9 },
+    ],
+  },
 };
-const UNPLACED_ISK = 0.11e9;
+const TWO_WAY: Side[] = [SIDES.a, SIDES.b];
+const THREE_WAY: Side[] = [SIDES.a, SIDES.b, SIDES.c];
+const GANK: Side[] = [
+  {
+    id: 'a',
+    groups: [{ name: 'Halcyon Reach', hue: '#4b8f8c', pilots: 14, lost: 0 }],
+    hulls: [],
+  },
+  {
+    id: 'b',
+    groups: [{ name: 'Lantern Guard', hue: '#9a8436', pilots: 3, lost: 3 }],
+    hulls: [
+      { name: 'Loki', art: 'cruiser', count: 2, isk: 1.24e9 },
+      { name: 'Capsule', art: 'capsule', count: 2, isk: 0.06e9 },
+      { name: 'Buzzard', art: 'frigate', count: 1, isk: 0.05e9 },
+    ],
+  },
+];
+const OTHERS_ISK = 0.11e9;
+const TOP = 5;
+const LIVE_READ_AT = new Date(Date.now() - 4 * 60_000);
 
 const LOSSES: {
   hull: string;
@@ -126,9 +164,22 @@ const LOSSES: {
     time: '21:12',
     isk: 0.41e9,
   },
+  {
+    hull: 'Loki',
+    art: 'cruiser',
+    pilot: 'Sera Quill',
+    group: 'Coldwater Syndicate',
+    side: 'c',
+    time: '21:37',
+    isk: 0.71e9,
+  },
 ];
 
-const DOT: Record<SideId, string> = { a: 'bg-kind-calendar-event', b: 'bg-kind-industry-job' };
+const DOT: Record<SideId, string> = {
+  a: 'bg-kind-calendar-event',
+  b: 'bg-kind-industry-job',
+  c: 'bg-kind-planet-extraction',
+};
 const sum = (list: number[]) => list.reduce((total, n) => total + n, 0);
 const isk = (n: number) =>
   n >= 1e9 ? `${(n / 1e9).toFixed(n >= 1e10 ? 1 : 2)}B` : `${Math.round(n / 1e6)}M`;
@@ -149,10 +200,11 @@ function Ship({ art }: { art: string }) {
 function Logo({ group, large }: { group: Group; large?: boolean }) {
   return (
     <span
+      aria-hidden
       style={{ background: group.hue }}
       className={cx(
         'grid shrink-0 place-items-center rounded-xs font-semibold text-text',
-        large ? 'size-11 text-base' : 'size-6 text-[0.625rem]'
+        large ? 'size-10 text-sm' : 'size-6 text-[0.6875rem]'
       )}
     >
       {group.name
@@ -163,9 +215,18 @@ function Logo({ group, large }: { group: Group; large?: boolean }) {
     </span>
   );
 }
-function Dot({ side }: { side: SideId }) {
+function SideMark({ side }: { side: SideId }) {
   return (
-    <span aria-hidden className={cx('inline-block size-2.5 shrink-0 rounded-full', DOT[side])} />
+    <span
+      role="img"
+      aria-label={`Side ${side.toUpperCase()}`}
+      className={cx(
+        'grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold text-accent-contrast',
+        DOT[side]
+      )}
+    >
+      {side.toUpperCase()}
+    </span>
   );
 }
 
@@ -194,119 +255,243 @@ function Travel({ children }: { children: ReactNode }) {
   );
 }
 
-function Hero() {
-  const a = iskOf(SIDES.a);
-  const b = iskOf(SIDES.b);
+function BackToBattles() {
+  return (
+    <p className="text-sm stream:hidden">
+      <a href="#battles" className={entityLinkClassName()}>
+        ‹ All battles
+      </a>
+    </p>
+  );
+}
+
+function Place({ when }: { when: string }) {
+  return (
+    <div className="min-w-0">
+      <h2 className="text-xl font-semibold">
+        Battle in{' '}
+        <a href="#system" className={entityLinkClassName()}>
+          Tama
+        </a>{' '}
+        <SecurityStatus security={0.3} />
+      </h2>
+      <p className="text-sm text-text-dim">The Citadel · {when}</p>
+    </div>
+  );
+}
+
+const columnsFor = (count: number) => (count > 2 ? 'lg:grid-cols-3' : 'md:grid-cols-2');
+
+type ReportState = 'done' | 'live' | 'edited';
+
+function Hero({
+  sides,
+  others,
+  state,
+  onEdit,
+}: {
+  sides: Side[];
+  others: number;
+  state: ReportState;
+  onEdit: () => void;
+}) {
   return (
     <Panel>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0">
-          <h2 className="text-xl font-semibold">
-            Battle in <span className="text-accent">Tama</span> <SecurityStatus security={0.3} />
-          </h2>
-          <p className="text-sm text-text-dim">The Citadel · Dec 22, 21:04 to 21:52 · 48 minutes</p>
+        <div className="min-w-0 space-y-1">
+          <Place
+            when={
+              state === 'live'
+                ? 'Dec 24, 14:38 EVE time, 21 minutes so far'
+                : 'Dec 22, 21:04 to 21:52 EVE time'
+            }
+          />
+          {state === 'live' && (
+            <p className="flex items-center gap-2 text-xs text-text-dim">
+              <Pill tone="warning">Still going</Pill>
+              <DataAgeBadge date={LIVE_READ_AT} alwaysVisible />
+            </p>
+          )}
+          {state === 'edited' && (
+            <p className="flex items-center gap-2">
+              <Pill tone="warning">Sides edited</Pill>
+              <span className="stream:hidden">
+                <Button variant="ghost" size="sm">
+                  Show original
+                </Button>
+              </span>
+            </p>
+          )}
         </div>
-        <div className="flex items-start gap-6 max-md:w-full max-md:justify-between">
+        <div className="flex flex-wrap items-start gap-x-6 gap-y-3 max-md:w-full max-md:justify-between">
           <p className="md:text-right">
             <span className={eyebrowClassName}>ISK destroyed</span>
-            <span className="block text-2xl font-semibold tabular-nums">
-              {isk(a + b + UNPLACED_ISK)}
+            <span className="block text-3xl font-semibold tabular-nums">
+              {isk(sum(sides.map(iskOf)) + others)}
             </span>
           </p>
           <div className="flex gap-2 stream:hidden">
+            <Button variant="ghost" onClick={onEdit}>
+              Edit sides
+            </Button>
             <Button variant="primary">Share</Button>
           </div>
         </div>
       </div>
-      <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-xs" aria-hidden>
-        <span className={DOT.a} style={{ flexGrow: a }} />
-        <span className={DOT.b} style={{ flexGrow: b }} />
-      </div>
-      <div className="mt-1.5 flex justify-between gap-4 text-sm tabular-nums">
-        <span className="flex items-center gap-1.5">
-          <Dot side="a" />
-          <span>
-            {SIDES.a.groups[0]!.name} side lost <b className="font-semibold">{isk(a)}</b>
+      <div className="mt-3 flex items-baseline justify-between gap-4">
+        <Eyebrow>ISK lost by each side</Eyebrow>
+        {others > 0 && (
+          <span className="flex items-center gap-1.5 text-xs text-text-dim tabular-nums">
+            <span aria-hidden className="size-2.5 rounded-full bg-line-bright" />
+            Others {isk(others)}
           </span>
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="text-right">
-            {SIDES.b.groups[0]!.name} side lost <b className="font-semibold">{isk(b)}</b>
-          </span>
-          <Dot side="b" />
-        </span>
+        )}
       </div>
+      <div className="mt-1 flex h-2.5 gap-0.5 overflow-hidden rounded-xs" aria-hidden>
+        {sides
+          .filter((side) => iskOf(side) > 0)
+          .map((side) => (
+            <span
+              key={side.id}
+              className={cx(DOT[side.id], 'min-w-1')}
+              style={{ flexGrow: iskOf(side) }}
+            />
+          ))}
+        {others > 0 && <span className="min-w-1 bg-line-bright" style={{ flexGrow: others }} />}
+      </div>
+      <ul
+        className={cx('mt-2 grid gap-x-6 gap-y-1 text-sm tabular-nums', columnsFor(sides.length))}
+      >
+        {sides.map((side) => (
+          <li key={side.id} className="flex min-w-0 items-center gap-2">
+            <SideMark side={side.id} />
+            <span className="truncate max-md:flex-1">{side.groups[0]!.name}</span>
+            <b className="shrink-0 font-semibold">
+              {iskOf(side) === 0 ? 'No losses' : isk(iskOf(side))}
+            </b>
+          </li>
+        ))}
+      </ul>
     </Panel>
   );
 }
 
-function SidePanel({ side }: { side: Side }) {
+function SidePanel({ side, narrow, most }: { side: Side; narrow: boolean; most: number }) {
   const lead = side.groups[0]!;
+  const ships = shipsOf(side);
+  const pods = podsOf(side);
+  const hiddenOnStream = side.hulls.length - 3;
   return (
     <Panel>
       <div className="flex items-center gap-3">
         <Logo group={lead} large />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 text-base font-semibold">
-            <Dot side={side.id} />
-            <span className="truncate text-accent">{lead.name}</span>
+            <SideMark side={side.id} />
+            <a href="#alliance" className={entityLinkClassName('truncate')}>
+              {lead.name}
+            </a>
           </p>
-          <p className="truncate text-xs text-text-dim">
-            with{' '}
-            {side.groups
-              .slice(1)
-              .map((g) => g.name)
-              .join(' and ')}
+          <p className="truncate text-sm text-text-dim">
+            {pilotsOf(side)} pilots<span className="stream:hidden"> seen</span>
+            {side.groups.length > 1 && (
+              <span className="hidden stream:inline">
+                {' '}
+                with {side.groups[1]!.name}
+                {side.groups.length > 2 && ` +${side.groups.length - 2}`}
+              </span>
+            )}
           </p>
         </div>
       </div>
-      <p className="mt-3 border-y border-line py-2 text-sm">
-        <b className="font-semibold">{shipsOf(side)} ships</b> and {podsOf(side)} pods lost
-        <span className="text-text-dim"> · {pilotsOf(side)} pilots seen</span>
-      </p>
-      <div className="mt-3 grid gap-x-6 gap-y-4 xl:grid-cols-2 stream:block">
+      <div
+        className={cx(
+          'mt-3 grid gap-x-6 gap-y-4 border-t border-line pt-3 stream:block',
+          !narrow && 'xl:grid-cols-2'
+        )}
+      >
         <section className="stream:hidden">
           <Eyebrow>Who was there</Eyebrow>
           <ul className="divide-y divide-line text-sm">
-            {side.groups.map((group) => (
-              <li key={group.name} className="flex items-center gap-2 py-1.5">
+            {side.groups.slice(0, TOP).map((group) => (
+              <li key={group.name} className="flex h-9 items-center gap-2">
                 <Logo group={group} />
-                <span className="min-w-0 flex-1 truncate text-accent">{group.name}</span>
-                <span className="shrink-0 text-right text-xs text-text-dim tabular-nums">
+                <a href="#alliance" className={entityLinkClassName('min-w-0 flex-1 truncate')}>
+                  {group.name}
+                </a>
+                <span className="shrink-0 text-xs text-text-dim tabular-nums">
                   {group.pilots} pilots · {group.lost} lost
                 </span>
               </li>
             ))}
+            {narrow &&
+              Array.from({ length: most - side.groups.length }, (_, index) => (
+                <li key={index} aria-hidden className="h-9 border-none! max-lg:hidden" />
+              ))}
           </ul>
         </section>
         <section>
-          <Eyebrow>Ships lost</Eyebrow>
+          <div className="flex items-baseline justify-between gap-2">
+            <Eyebrow>
+              <span className="stream:hidden">Ships lost</span>
+              <span className="hidden stream:inline">Top ships lost</span>
+            </Eyebrow>
+            {side.hulls.length > 0 && (
+              <span className="text-xs text-text-dim tabular-nums">
+                {ships} ships, {pods} pods
+              </span>
+            )}
+          </div>
+          {side.hulls.length === 0 && <p className="py-1.5 text-sm text-text-dim">No losses</p>}
           <ul className="divide-y divide-line text-sm">
-            {side.hulls.map((hull, index) => (
+            {side.hulls.slice(0, TOP).map((hull, index) => (
               <li
                 key={hull.name}
                 className={cx('flex items-center gap-2 py-1', index > 2 && 'stream:hidden')}
               >
                 <Ship art={hull.art} />
-                <span className="min-w-0 flex-1 truncate">
-                  <span className="text-accent">{hull.name}</span>{' '}
-                  <span className="text-text-dim">×{hull.count}</span>
+                <span className="flex min-w-0 flex-1 gap-1.5">
+                  <a href="#ship" className={entityLinkClassName('truncate')}>
+                    {hull.name}
+                  </a>
+                  <span className="shrink-0 text-text-dim">×{hull.count}</span>
                 </span>
                 <span className="shrink-0 tabular-nums">{isk(hull.isk)}</span>
               </li>
             ))}
           </ul>
+          {side.hulls.length > TOP && (
+            <span className="mt-1 block stream:hidden">
+              <Button variant="ghost" size="sm">
+                Show all {side.hulls.length}
+              </Button>
+            </span>
+          )}
+          {hiddenOnStream > 0 && (
+            <p className="hidden pt-1 text-xs text-text-dim stream:block">
+              +{hiddenOnStream} more {hiddenOnStream === 1 ? 'type' : 'types'}
+            </p>
+          )}
         </section>
       </div>
     </Panel>
   );
 }
 
-function Losses() {
+function Losses({ sides, others }: { sides: Side[]; others: number }) {
   const [order, setOrder] = useState<'biggest' | 'time'>('biggest');
+  const shown = LOSSES.filter((loss) => sides.some((side) => side.id === loss.side)).sort((a, b) =>
+    order === 'time' ? a.time.localeCompare(b.time) : b.isk - a.isk
+  );
+  const total = sum(sides.map((side) => shipsOf(side) + podsOf(side))) + others;
   return (
     <Panel
-      title="Losses"
+      title={
+        <>
+          <span className="stream:hidden">Losses</span>
+          <span className="hidden stream:inline">Biggest losses · 3 of {total}</span>
+        </>
+      }
       padded={false}
       actions={
         <span className="stream:hidden">
@@ -324,26 +509,28 @@ function Losses() {
       }
     >
       <ul className="divide-y divide-line text-sm">
-        {LOSSES.map((loss, index) => (
+        {shown.map((loss, index) => (
           <li key={loss.pilot + loss.hull} className={cx(index > 2 && 'stream:hidden')}>
-            <button
-              type="button"
-              className={cx(
-                'flex w-full items-center gap-3 px-3 py-1.5 text-left',
-                rowInteractiveClassName
-              )}
+            <a
+              href="#killmail"
+              className={cx('flex w-full items-center gap-3 px-3 py-1.5', rowInteractiveClassName)}
             >
               <Ship art={loss.art} />
               <span className="min-w-0 flex-1 md:grid md:grid-cols-2 md:items-center md:gap-4">
                 <span className="block truncate font-semibold">{loss.hull}</span>
                 <span className="flex min-w-0 items-center gap-1.5 text-text-dim max-md:text-xs">
-                  <Dot side={loss.side} />
+                  <SideMark side={loss.side} />
                   <span className="truncate">
                     {loss.pilot} · {loss.group}
                   </span>
                 </span>
               </span>
-              <span className="w-12 shrink-0 text-right text-text-dim tabular-nums max-md:hidden">
+              <span
+                className={cx(
+                  'w-12 shrink-0 text-right text-text-dim tabular-nums',
+                  order === 'biggest' && 'max-md:hidden'
+                )}
+              >
                 {loss.time}
               </span>
               <span className="w-14 shrink-0 text-right font-semibold tabular-nums">
@@ -352,53 +539,58 @@ function Losses() {
               <span className="stream:hidden">
                 <RowCaret />
               </span>
-            </button>
+            </a>
           </li>
         ))}
       </ul>
       <div className="border-t border-line p-2 stream:hidden">
         <Button variant="ghost" size="sm">
-          Show all 54 losses
+          Show all {total}
         </Button>
       </div>
     </Panel>
   );
 }
 
-function SideNote({ onEdit }: { onEdit: () => void }) {
-  return (
-    <p className="text-sm text-text-dim stream:hidden">
-      Sides are worked out from who shot whom. 2 corporations (3 pilots, 1 ship lost) didn&apos;t
-      fit either side.{' '}
-      <button type="button" onClick={onEdit} className="text-accent underline">
-        Edit sides
-      </button>
-    </p>
-  );
-}
+const OTHER_GROUPS: (Group & { note: string })[] = [
+  { name: 'Dusk Cartography', hue: '#4d5a6b', pilots: 2, lost: 1, note: 'Too few to be a side' },
+  {
+    name: 'Quiet Harbor Salvage',
+    hue: '#5b6b4d',
+    pilots: 1,
+    lost: 0,
+    note: 'Too few to be a side',
+  },
+];
 
-function EditSides({ onClose }: { onClose: () => void }) {
-  const rows: (Group & { on: SideId | 'out'; note?: string })[] = [
-    ...SIDES.a.groups.map((g) => ({ ...g, on: 'a' as const })),
-    ...SIDES.b.groups.map((g) => ({ ...g, on: 'b' as const })),
-    {
-      name: 'Dusk Cartography',
-      hue: '#4d5a6b',
-      pilots: 2,
-      lost: 1,
-      on: 'out',
-      note: 'Shot at both sides',
-    },
-    {
-      name: 'Quiet Harbor Salvage',
-      hue: '#5b6b4d',
-      pilots: 1,
-      lost: 0,
-      on: 'out',
-      note: 'Shot at both sides',
-    },
+function EditSides({
+  sides,
+  moved,
+  onClose,
+}: {
+  sides: Side[];
+  moved?: [string, Place];
+  onClose: () => void;
+}) {
+  const rows: (Group & { from: Place; note?: string })[] = [
+    ...OTHER_GROUPS.map((group) => ({ ...group, from: 'others' as const })),
+    ...sides.flatMap((side) => side.groups.map((group) => ({ ...group, from: side.id }))),
   ];
-  const [picks, setPicks] = useState(() => new Map(rows.map((row) => [row.name, row.on])));
+  const original = new Map<string, Place>(rows.map((row) => [row.name, row.from]));
+  const [picks, setPicks] = useState(() => new Map(moved ? [...original, moved] : original));
+  const [ids, setIds] = useState<SideId[]>(sides.map((side) => side.id));
+  const changed = rows.some((row) => picks.get(row.name) !== row.from);
+  const leadOf = (id: SideId) =>
+    rows.filter((row) => picks.get(row.name) === id).sort((a, b) => b.pilots - a.pilots)[0]?.name;
+  const reset = () => {
+    setPicks(original);
+    setIds(sides.map((side) => side.id));
+  };
+  const toggleThird = () => {
+    if (!ids.includes('c')) return setIds([...ids, 'c']);
+    setIds(ids.filter((id) => id !== 'c'));
+    setPicks(new Map([...picks].map(([name, on]) => [name, on === 'c' ? 'others' : on])));
+  };
   return (
     <Modal
       open
@@ -406,24 +598,43 @@ function EditSides({ onClose }: { onClose: () => void }) {
       title="Edit sides"
       placement="medium"
       sheetOnPhone
+      dirty={changed}
       footer={
         <div className="flex w-full justify-between gap-2">
-          <Button variant="ghost">Reset</Button>
+          <Button variant="ghost" disabled={!changed} onClick={reset}>
+            Reset
+          </Button>
           <Button variant="primary" onClick={onClose}>
-            Done
+            Apply
           </Button>
         </div>
       }
     >
-      <p className="mb-2 text-sm text-text-dim">
+      <p className="text-sm text-text-dim">
         Changes your view and any link you share from here. Nobody else&apos;s report changes.
       </p>
+      <div className="my-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-2 text-sm">
+        {ids.map((id) => (
+          <span key={id} className="flex min-w-0 items-center gap-2">
+            <SideMark side={id} />
+            <span className="truncate">{leadOf(id) ?? 'Nobody yet'}</span>
+          </span>
+        ))}
+        <span className="md:ml-auto">
+          <Button variant="ghost" size="sm" onClick={toggleThird}>
+            {ids.includes('c') ? 'Remove side C' : 'Add a third side'}
+          </Button>
+        </span>
+      </div>
       <ul className="divide-y divide-line text-sm">
         {rows.map((row) => (
           <li key={row.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2">
             <Logo group={row} />
             <span className="min-w-0 flex-1 max-md:basis-[80%]">
-              <span className="block truncate">{row.name}</span>
+              <span className="flex items-center gap-2">
+                <span className="truncate">{row.name}</span>
+                {picks.get(row.name) !== row.from && <Pill tone="accent">Moved</Pill>}
+              </span>
               <span className="block text-xs text-text-dim">
                 {row.pilots} {row.pilots === 1 ? 'pilot' : 'pilots'}
                 {row.note ? ` · ${row.note}` : ''}
@@ -431,15 +642,14 @@ function EditSides({ onClose }: { onClose: () => void }) {
             </span>
             <SegmentedControl
               label={`Side for ${row.name}`}
-              className="max-md:w-full md:!w-80"
+              className="max-md:w-full md:!w-64"
               fill
               size="sm"
               value={picks.get(row.name)!}
-              onChange={(on) => setPicks(new Map(picks).set(row.name, on))}
+              onChange={(on: Place) => setPicks(new Map(picks).set(row.name, on))}
               options={[
-                { value: 'a', label: 'Northwind' },
-                { value: 'b', label: 'Ironwake' },
-                { value: 'out', label: 'Neither' },
+                ...ids.map((id) => ({ value: id as Place, label: id.toUpperCase() })),
+                { value: 'others' as const, label: 'Others' },
               ]}
             />
           </li>
@@ -449,24 +659,52 @@ function EditSides({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Report({ editing = false }: { editing?: boolean }) {
+function Report({
+  sides = TWO_WAY,
+  state = 'done',
+  others = OTHERS_ISK,
+  editing = false,
+  moved,
+}: {
+  sides?: Side[];
+  state?: ReportState;
+  others?: number;
+  editing?: boolean;
+  moved?: [string, Place];
+}) {
   const [open, setOpen] = useState(editing);
-  const edit = () => setOpen(true);
+  const most = Math.max(...sides.map((side) => side.groups.length));
   return (
     <Travel>
       <div className="space-y-3 stream:space-y-2">
-        <a href="#battles" className="text-sm text-accent stream:hidden">
-          ‹ All battles
-        </a>
-        <Hero />
-        <div className="grid gap-3 md:grid-cols-2 stream:gap-2">
-          <SidePanel side={SIDES.a} />
-          <SidePanel side={SIDES.b} />
+        <BackToBattles />
+        <Hero sides={sides} others={others} state={state} onEdit={() => setOpen(true)} />
+        <div className={cx('grid gap-3 stream:gap-2', columnsFor(sides.length))}>
+          {sides.map((side) => (
+            <SidePanel key={side.id} side={side} narrow={sides.length > 2} most={most} />
+          ))}
         </div>
-        <SideNote onEdit={edit} />
-        <Losses />
+        <p className="text-xs text-text-dim stream:hidden">
+          Sides worked out from who shot whom
+          {others > 0 && ' · 2 small corporations are in Others'}
+        </p>
+        {state !== 'live' && <Losses sides={sides} others={others > 0 ? 1 : 0} />}
       </div>
-      {open && <EditSides onClose={() => setOpen(false)} />}
+      {open && <EditSides sides={sides} moved={moved} onClose={() => setOpen(false)} />}
+    </Travel>
+  );
+}
+
+function NoReport({ children }: { children: ReactNode }) {
+  return (
+    <Travel>
+      <div className="space-y-3">
+        <BackToBattles />
+        <Panel>
+          <Place when="Dec 22, 21:04 EVE time" />
+        </Panel>
+        {children}
+      </div>
     </Travel>
   );
 }
@@ -477,11 +715,10 @@ const BATTLES = [
     sec: 0.3,
     region: 'The Citadel',
     when: 'Dec 22, 21:04',
-    a: 'Northwind Compact +2',
-    b: 'Ironwake Pact +2',
-    pilots: 185,
-    ships: 35,
-    isk: 20.7e9,
+    sides: ['Northwind Compact +2', 'Ironwake Pact +2', 'Coldwater Syndicate +1'],
+    pilots: 223,
+    ships: 42,
+    isk: 23.95e9,
     live: false,
   },
   {
@@ -489,8 +726,7 @@ const BATTLES = [
     sec: 0.4,
     region: 'Genesis',
     when: 'Dec 24, 14:38',
-    a: 'Lantern Guard',
-    b: 'Coldwater Syndicate +1',
+    sides: ['Lantern Guard', 'Coldwater Syndicate +1'],
     pilots: 64,
     ships: 18,
     isk: 6.42e9,
@@ -501,8 +737,7 @@ const BATTLES = [
     sec: 0.4,
     region: 'Sinq Laison',
     when: 'Dec 24, 03:12',
-    a: 'Halcyon Reach',
-    b: 'Sable Meridian',
+    sides: ['Halcyon Reach', 'Sable Meridian'],
     pilots: 41,
     ships: 22,
     isk: 3.18e9,
@@ -513,8 +748,7 @@ const BATTLES = [
     sec: 0.4,
     region: 'Heimatar',
     when: 'Dec 23, 19:55',
-    a: 'Ember Tide Collective +3',
-    b: 'Ironwake Pact',
+    sides: ['Ember Tide Collective +3', 'Ironwake Pact'],
     pilots: 57,
     ships: 26,
     isk: 1.94e9,
@@ -526,12 +760,11 @@ function BattleList() {
   const [span, setSpan] = useState<'day' | 'week'>('week');
   return (
     <Travel>
-      <Panel>
-        <SearchInput
-          aria-label="Find a battle"
-          placeholder="Paste a killmail link, or type a system"
-        />
-      </Panel>
+      <SearchInput
+        aria-label="Find a battle"
+        placeholder="Paste a killmail link, or type a system"
+        className="w-full md:max-w-md"
+      />
       <Panel
         title="Biggest battles"
         padded={false}
@@ -551,10 +784,10 @@ function BattleList() {
         <ul className="divide-y divide-line text-sm">
           {BATTLES.map((battle) => (
             <li key={battle.system}>
-              <button
-                type="button"
+              <a
+                href="#battle"
                 className={cx(
-                  'flex w-full items-center gap-3 px-3 py-2.5 text-left',
+                  'flex w-full items-center gap-3 px-3 py-2.5',
                   rowInteractiveClassName
                 )}
               >
@@ -565,21 +798,26 @@ function BattleList() {
                       {battle.live && <Pill tone="warning">Still going</Pill>}
                     </span>
                     <span className="block text-xs text-text-dim">
-                      {battle.region} · {battle.when}
+                      {battle.region} · {battle.when} EVE time
                     </span>
                   </span>
-                  <span className="block min-w-0 max-md:mt-1">
-                    {battle.a} <span className="text-text-dim">against</span> {battle.b}
+                  <span className="block min-w-0 max-md:my-1">
+                    {battle.sides.map((name, index) => (
+                      <span key={name} className="max-md:block">
+                        {index > 0 && <span className="text-text-dim max-md:hidden"> · </span>}
+                        {name}
+                      </span>
+                    ))}
                   </span>
                   <span className="block text-xs text-text-dim tabular-nums md:text-right">
                     {battle.pilots} pilots · {battle.ships} ships lost
                   </span>
                 </span>
-                <span className="w-14 shrink-0 text-right font-semibold tabular-nums">
-                  {isk(battle.isk)}
+                <span className="w-20 shrink-0 text-right font-semibold tabular-nums">
+                  {isk(battle.isk)} ISK
                 </span>
                 <RowCaret />
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -599,5 +837,35 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Battle: Story = {};
-export const EditingSides: Story = { render: () => <Report editing /> };
+export const EditingSides: Story = {
+  render: () => <Report editing moved={['Lantern Guard', 'others']} />,
+};
+export const ThreeWay: Story = { render: () => <Report sides={THREE_WAY} /> };
+export const EditingThreeSides: Story = {
+  render: () => <Report sides={THREE_WAY} editing moved={['Lantern Guard', 'c']} />,
+};
+export const Edited: Story = { render: () => <Report state="edited" /> };
+export const StillGoing: Story = {
+  render: () => <Report sides={GANK} state="live" others={0} />,
+};
+export const Loading: Story = {
+  render: () => (
+    <NoReport>
+      <Panel>
+        <Spinner block="panel" showLabel label="Loading the battle" />
+      </Panel>
+    </NoReport>
+  ),
+};
+export const NotFound: Story = {
+  render: () => (
+    <NoReport>
+      <EmptyState
+        title="No fight found here"
+        hint="No player kills in Tama around this time. New kills can take up to 15 minutes to show."
+        action={<Button variant="ghost">See all battles</Button>}
+      />
+    </NoReport>
+  ),
+};
 export const List: Story = { render: () => <BattleList /> };
