@@ -13,7 +13,7 @@ import {
   triggerSync,
 } from './planSync';
 import { readSeenSyncMarker, writeSeenSyncMarker } from './localBookkeeping';
-import { SAFETY_RECONCILE_INTERVAL_MS, bumpRemoteMarker, readRemoteMarker } from './syncMarker';
+import { SAFETY_RECONCILE_INTERVAL_MS, bumpRemoteMarker, readRemoteAccount } from './syncMarker';
 import { EDITABLE_COLLECTIONS } from './syncedCollections';
 
 vi.mock('@/observability/reportFailure', async (importOriginal) => ({
@@ -40,7 +40,7 @@ vi.mock('./settingsSync', async (importOriginal) => ({
 const remote = vi.hoisted(() => ({ version: null as number | null }));
 vi.mock('./syncMarker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./syncMarker')>()),
-  readRemoteMarker: vi.fn(async () => remote.version),
+  readRemoteAccount: vi.fn(async () => ({ marker: remote.version, choice: null })),
   bumpRemoteMarker: vi.fn(async (_firestore: unknown, _uid: string, by: number) => {
     remote.version = (remote.version ?? 0) + by;
   }),
@@ -63,7 +63,7 @@ function resetPassCounts(): void {
 }
 
 async function backgroundPass(): Promise<void> {
-  const reads = vi.mocked(readRemoteMarker).mock.calls.length;
+  const reads = vi.mocked(readRemoteAccount).mock.calls.length;
   let started = false;
   let settled = false;
   const stop = subscribeSyncStatus((status) => {
@@ -77,7 +77,7 @@ async function backgroundPass(): Promise<void> {
     await vi.advanceTimersByTimeAsync(0);
     vi.useRealTimers();
     await vi.waitFor(() => {
-      expect(vi.mocked(readRemoteMarker).mock.calls.length).toBeGreaterThan(reads);
+      expect(vi.mocked(readRemoteAccount).mock.calls.length).toBeGreaterThan(reads);
       expect(settled).toBe(true);
     });
   } finally {
@@ -104,12 +104,12 @@ describe('idle background pass', () => {
   it('reads only the marker when it is unchanged since the last full pass', async () => {
     await triggerSync(1);
     expect(collectionPasses()).toBe(COLLECTION_PASSES);
-    vi.mocked(readRemoteMarker).mockClear();
+    vi.mocked(readRemoteAccount).mockClear();
     resetPassCounts();
 
     await backgroundPass();
 
-    expect(readRemoteMarker).toHaveBeenCalledTimes(1);
+    expect(readRemoteAccount).toHaveBeenCalledTimes(1);
     expect(collectionPasses()).toBe(0);
   });
 
@@ -242,7 +242,7 @@ describe('bumping the marker', () => {
     await vi.advanceTimersByTimeAsync(0);
     vi.useRealTimers();
     await vi.waitFor(() => expect(remote.version).toBe(1));
-    expect(readRemoteMarker).toHaveBeenCalledTimes(1);
+    expect(readRemoteAccount).toHaveBeenCalledTimes(1);
   });
 
   it('counts its own bump as seen, so the next idle pass reads only the marker', async () => {
@@ -329,7 +329,7 @@ describe('bumping the marker', () => {
 
 describe('a marker that cannot be used', () => {
   it('still syncs when the marker read is refused (rules not deployed)', async () => {
-    vi.mocked(readRemoteMarker).mockRejectedValue(
+    vi.mocked(readRemoteAccount).mockRejectedValue(
       Object.assign(new Error('denied'), { code: 'permission-denied' })
     );
     await expect(triggerSync(1)).resolves.toBeUndefined();

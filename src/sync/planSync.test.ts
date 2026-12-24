@@ -124,7 +124,7 @@ vi.mock('./firebaseApp', () => ({
 
 vi.mock('./syncMarker', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./syncMarker')>()),
-  readRemoteMarker: vi.fn(async () => null),
+  readRemoteAccount: vi.fn(async () => ({ marker: null, choice: null })),
   bumpRemoteMarker: vi.fn(async () => {}),
 }));
 
