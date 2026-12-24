@@ -10,8 +10,8 @@ import {
   groupByShard,
   killmailArchiveUrl,
   mergeDestroyedDay,
+  type DestroyedFold,
   type DestroyedShardTypes,
-  type DestroyedTally,
 } from './destroyedPerDay.js';
 import { ESI_USER_AGENT } from './esiClient.js';
 import { isPlainRecord } from './guards.js';
@@ -35,11 +35,6 @@ export interface PublicDestroyedPerDayDeps {
   foldUrlImpl?: (url: string) => Promise<DestroyedFold | null>;
 }
 
-interface DestroyedFold {
-  tally: DestroyedTally;
-  killmails: number;
-}
-
 async function foldUrl(url: string): Promise<DestroyedFold | null> {
   const response = await fetch(url, { headers: { 'User-Agent': ESI_USER_AGENT } });
   if (response.status === 404) return null;
@@ -60,9 +55,6 @@ async function publishDay(
   { tally, killmails }: DestroyedFold
 ): Promise<void> {
   console.info('Destroyed per day fold', { date, killmails, types: tally.size });
-  if (killmails < MIN_PLAUSIBLE_KILLMAILS) {
-    throw new Error(`Destroyed per day: nothing published (${killmails} killmails for ${date})`);
-  }
   let written = 0;
   await runPool([...groupByShard(tally)], WRITE_CONCURRENCY, async ([key, entries]) => {
     const shard = await deps.get(key);
@@ -97,16 +89,23 @@ export async function publishDestroyedPerDay(deps: PublicDestroyedPerDayDeps): P
     console.info('Destroyed per day already published', { date: latest });
     return false;
   }
+  const unusable: string[] = [];
   let published = false;
   for (const date of dates) {
     const fold = await (deps.foldUrlImpl ?? foldUrl)(killmailArchiveUrl(date));
-    if (fold === null) {
-      if (date !== latest) throw new Error(`Destroyed per day: EVE Ref has no archive for ${date}`);
+    if (fold === null && date === latest) {
       console.info('Destroyed per day not posted yet', { date });
-      return published;
+    } else if (fold === null) {
+      unusable.push(`${date}: no archive`);
+    } else if (fold.killmails < MIN_PLAUSIBLE_KILLMAILS) {
+      unusable.push(`${date}: ${fold.killmails} killmails`);
+    } else {
+      await publishDay(deps, date, fold);
+      published = true;
     }
-    await publishDay(deps, date, fold);
-    published = true;
+  }
+  if (unusable.length > 0) {
+    throw new Error(`Destroyed per day: nothing published for ${unusable.join(', ')}`);
   }
   return published;
 }

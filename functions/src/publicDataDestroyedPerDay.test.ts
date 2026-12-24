@@ -1,6 +1,6 @@
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import { DESTROYED_WINDOW_DAYS } from './destroyedPerDay.js';
+import { DESTROYED_WINDOW_DAYS, killmailArchiveUrl } from './destroyedPerDay.js';
 import {
   DESTROYED_STATE_R2_KEY,
   publishDestroyedPerDay,
@@ -56,11 +56,9 @@ describe('publishDestroyedPerDay', () => {
       [DESTROYED_STATE_R2_KEY]: { date: '2026-11-29' },
     });
     expect(await publishDestroyedPerDay(d)).toBe(true);
-    expect(foldUrlImpl.mock.calls.map(([url]) => url.slice(-18, -8))).toEqual([
-      '2026-11-30',
-      '2026-12-01',
-      '2026-12-02',
-    ]);
+    expect(foldUrlImpl.mock.calls.map(([url]) => url)).toEqual(
+      ['2026-11-30', '2026-12-01', '2026-12-02'].map(killmailArchiveUrl)
+    );
     const states = put.mock.calls.filter(([key]) => key === DESTROYED_STATE_R2_KEY);
     expect(states.map(([, body]) => JSON.parse(String(body)).date)).toEqual([
       '2026-11-30',
@@ -84,12 +82,38 @@ describe('publishDestroyedPerDay', () => {
     expect(put).not.toHaveBeenCalled();
   });
 
-  it('fails when an older archive is missing', async () => {
+  it('publishes the days it has before yesterday is posted', async () => {
+    const { d, put, foldUrlImpl } = setup(12_000, {
+      [DESTROYED_STATE_R2_KEY]: { date: '2026-11-30' },
+    });
+    foldUrlImpl.mockImplementation(async (url) =>
+      url === killmailArchiveUrl('2026-12-02')
+        ? null
+        : { tally: new Map([[34, 7]]), killmails: 12_000 }
+    );
+    expect(await publishDestroyedPerDay(d)).toBe(true);
+    expect(put.mock.calls.at(-1)?.[1]).toBe(JSON.stringify({ date: '2026-12-01' }));
+  });
+
+  it('publishes the days after a missing older archive, then fails naming it', async () => {
+    const { d, put, foldUrlImpl } = setup(12_000, {
+      [DESTROYED_STATE_R2_KEY]: { date: '2026-11-30' },
+    });
+    foldUrlImpl.mockImplementation(async (url) =>
+      url === killmailArchiveUrl('2026-12-01')
+        ? null
+        : { tally: new Map([[34, 7]]), killmails: 12_000 }
+    );
+    await expect(publishDestroyedPerDay(d)).rejects.toThrow(/2026-12-01: no archive/);
+    expect(put.mock.calls.at(-1)?.[1]).toBe(JSON.stringify({ date: '2026-12-02' }));
+  });
+
+  it('leaves the run record alone when nothing is posted', async () => {
     const { d, put, foldUrlImpl } = setup(12_000, {
       [DESTROYED_STATE_R2_KEY]: { date: '2026-11-30' },
     });
     foldUrlImpl.mockResolvedValue(null);
-    await expect(publishDestroyedPerDay(d)).rejects.toThrow(/no archive for 2026-12-01/);
+    await expect(publishDestroyedPerDay(d)).rejects.toThrow(/2026-12-01/);
     expect(put).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,10 @@ export const DESTROYED_WINDOW_DAYS = 400;
 export const MIN_PLAUSIBLE_KILLMAILS = 3000;
 
 export type DestroyedTally = Map<number, number>;
+export interface DestroyedFold {
+  tally: DestroyedTally;
+  killmails: number;
+}
 export type DestroyedShardTypes = Record<string, Record<string, number>>;
 
 export function killmailArchiveUrl(date: string): string {
@@ -35,9 +39,7 @@ export function countKillmail(killmail: unknown, tally: DestroyedTally): boolean
   return true;
 }
 
-export async function foldKillmailTar(
-  tar: Readable
-): Promise<{ tally: DestroyedTally; killmails: number }> {
+export async function foldKillmailTar(tar: Readable): Promise<DestroyedFold> {
   const tally: DestroyedTally = new Map();
   let killmails = 0;
   let skipped = 0;
