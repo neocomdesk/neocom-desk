@@ -5,6 +5,7 @@ import {
   killmailVictimToLoadResult,
   loadDnaFitting,
   type KillmailVictim,
+  type LoadInput,
 } from './linkLoader';
 import type {
   Fitting,
@@ -40,6 +41,7 @@ export type LoadError =
   | 'unrecognised'
   | 'eve-workbench-not-found'
   | 'eve-workbench-failed'
+  | 'eveship-failed'
   | 'killmail-not-found'
   | 'killmail-unreachable'
   | 'killmail-failed';
@@ -112,6 +114,7 @@ export interface TextLoadSources {
   killmailHash: (killmailId: number) => Promise<KillmailHashLookup>;
   killmailVictim: (killmailId: number, hash: string) => Promise<KillmailVictim | null>;
   eveWorkbenchEft: (fitId: string) => Promise<EveWorkbenchEft>;
+  eveShipEft: (link: string) => Promise<string>;
 }
 
 function failed(error: LoadError): FailedLoad {
@@ -176,6 +179,18 @@ async function readEveWorkbench(
   }
 }
 
+async function readLinkedEft(
+  input: Extract<LoadInput, { kind: 'eveWorkbench' | 'eveShip' }>,
+  sources: TextLoadSources
+): Promise<{ eft: string } | LoadError> {
+  if (input.kind === 'eveWorkbench') return readEveWorkbench(input.fitId, sources);
+  try {
+    return { eft: await sources.eveShipEft(input.link) };
+  } catch {
+    return 'eveship-failed';
+  }
+}
+
 export async function loadText(
   text: string,
   sources: TextLoadSources
@@ -184,11 +199,11 @@ export async function loadText(
   if (input.kind === 'unknown') return failed('unrecognised');
   if (input.kind === 'share') return { kind: 'share', code: input.code };
 
-  let workbenchEft = '';
-  if (input.kind === 'eveWorkbench') {
-    const read = await readEveWorkbench(input.fitId, sources);
+  let linkedEft = '';
+  if (input.kind === 'eveWorkbench' || input.kind === 'eveShip') {
+    const read = await readLinkedEft(input, sources);
     if (typeof read === 'string') return failed(read);
-    workbenchEft = read.eft;
+    linkedEft = read.eft;
   }
 
   const { typeByName, slotByTypeId, mutaplasmids } = await sources.catalog();
@@ -199,10 +214,8 @@ export async function loadText(
       input.text,
       loadEftFitting(input.text, typeByName, slotByTypeId, mutaplasmids)
     );
-  } else if (input.kind === 'eveWorkbench') {
-    parts = withoutLineNumbers(
-      loadEftFitting(workbenchEft, typeByName, slotByTypeId, mutaplasmids)
-    );
+  } else if (input.kind === 'eveWorkbench' || input.kind === 'eveShip') {
+    parts = withoutLineNumbers(loadEftFitting(linkedEft, typeByName, slotByTypeId, mutaplasmids));
   } else if (input.kind === 'dna') {
     parts = numberedFrom(text, input.dna, loadDnaFitting(input.dna, slotByTypeId));
   } else {

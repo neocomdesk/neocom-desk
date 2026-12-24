@@ -1,16 +1,15 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useCallback, useId, useMemo, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Button, FieldError, Panel, TextInput } from '@/components/ui';
 import { mainFightKill } from '@/engine/losses/battle';
 import { parseKillLink, parseRelatedLink } from '@/engine/losses/battleLink';
 import { HOUR_MS } from '@/lib/age';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { lookupSolarSystem } from '@/sde/solarSystems';
 import { loadKillmailDetail } from '../pilotKillmailFit';
 import { battlePath } from './battlePath';
 import { readBattleKills } from './useBattle';
-
-type FinderState = 'idle' | 'opening' | 'notALink' | 'unreadable';
 
 async function killBattlePath(kill: { killmailId: number; hash?: string }): Promise<string | null> {
   const detail = await loadKillmailDetail(kill);
@@ -36,43 +35,65 @@ async function relatedBattlePath({
   return battlePath(system.name, kills[0]?.time ?? hour);
 }
 
-function linkedBattlePath(text: string): Promise<string | null> | null {
+function linkedBattlePath(text: string): (() => Promise<string | null>) | null {
   const related = parseRelatedLink(text);
-  if (related) return relatedBattlePath(related);
+  if (related) return () => relatedBattlePath(related);
   const kill = parseKillLink(text);
-  return kill && killBattlePath(kill);
+  return kill && (() => killBattlePath(kill));
 }
 
-export function BattleFinder({ badLink }: { badLink: boolean }) {
+export function BattleFinder({
+  entry,
+  badLink,
+  pasted = '',
+}: {
+  entry: string;
+  badLink: boolean;
+  pasted?: string;
+}) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [text, setText] = useState('');
-  const [state, setState] = useState<FinderState>('idle');
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [handledEntry, setHandledEntry] = useState<string | null>(null);
+  if (pasted !== '' && handledEntry !== entry) {
+    setHandledEntry(entry);
+    setText(pasted);
+    setSubmitted(pasted);
+  }
   const inputId = useId();
   const errorId = useId();
+  const readPath = useMemo(
+    () => (submitted === null ? null : linkedBattlePath(submitted)),
+    [submitted]
+  );
+  const load = useCallback(async () => {
+    const path = await readPath?.();
+    if (!path) throw new Error('No battle at that link');
+    return path;
+  }, [readPath]);
+  const battle = useKeyedLoad(readPath && submitted, load);
+
+  if (battle.status === 'ready') return <Navigate to={battle.data} replace={pasted !== ''} />;
+
+  const opening = battle.status === 'loading';
   const error =
-    state === 'notALink'
+    submitted !== null && readPath === null
       ? t('travel.battle.finder.notALink')
-      : state === 'unreadable'
+      : battle.status === 'failed'
         ? t('travel.battle.finder.unreadable')
-        : badLink && state === 'idle' && text === ''
+        : badLink && submitted === null && text === ''
           ? t('travel.battle.finder.badLink')
           : null;
 
-  const open = async (event: FormEvent) => {
+  const open = (event: FormEvent) => {
     event.preventDefault();
-    if (state === 'opening') return;
-    const link = linkedBattlePath(text);
-    if (link === null) return setState('notALink');
-    setState('opening');
-    const path = await link.catch(() => null);
-    if (path === null) setState('unreadable');
-    else navigate(path);
+    if (battle.status === 'failed') battle.retry();
+    else setSubmitted(text);
   };
 
   return (
     <Panel title={t('travel.battle.finder.title')} className="stream:hidden">
-      <form onSubmit={(event) => void open(event)} className="max-w-xl space-y-2">
+      <form onSubmit={open} className="max-w-xl space-y-2">
         <label htmlFor={inputId} className="block text-sm text-text-dim">
           {t('travel.battle.finder.label')}
         </label>
@@ -84,14 +105,14 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
             autoComplete="off"
             aria-invalid={error !== null}
             aria-describedby={error === null ? undefined : errorId}
-            disabled={state === 'opening'}
+            disabled={opening}
             value={text}
             onChange={(event) => {
               setText(event.target.value);
-              setState('idle');
+              setSubmitted(null);
             }}
           />
-          <Button type="submit" variant="primary" loading={state === 'opening'}>
+          <Button type="submit" variant="primary" loading={opening}>
             {t('travel.battle.finder.open')}
           </Button>
         </div>

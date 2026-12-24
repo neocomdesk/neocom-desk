@@ -105,6 +105,17 @@ describe('GlobalPasteRouter', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('"appraiseText"');
   });
 
+  it.each([
+    ['https://zkillboard.com/related/30002813/202612222100/', '/travel/battles', 'battleLinkText'],
+    ['https://eveship.fit/?fit=esf1:abc', '/ships/fittings', 'fittingLoadText'],
+  ])('opens the link %s without waiting on the market catalogue', async (link, path, state) => {
+    market.neverLoads = true;
+    renderRouter();
+    paste(document.body, link);
+    await waitFor(() => expect(screen.getByTestId('where')).toHaveTextContent(path));
+    expect(screen.getByTestId('where')).toHaveTextContent(state);
+  });
+
   it('opens a survey scan without waiting on the market catalogue', async () => {
     market.neverLoads = true;
     renderRouter();
