@@ -1,20 +1,20 @@
-import { Readable, pipeline } from 'node:stream';
 import { gzipSync } from 'node:zlib';
-import unbzip2Stream from 'unbzip2-stream';
 import { runPool } from './asyncPool.js';
 import { DESTROYED_R2_PREFIX } from './destroyedKeys.js';
 import {
   DESTROYED_WINDOW_DAYS,
-  MIN_PLAUSIBLE_KILLMAILS,
   foldKillmailTar,
   groupByShard,
-  killmailArchiveUrl,
   mergeDestroyedDay,
   type DestroyedFold,
   type DestroyedShardTypes,
 } from './destroyedPerDay.js';
-import { ESI_USER_AGENT } from './esiClient.js';
 import { isPlainRecord } from './guards.js';
+import {
+  MIN_PLAUSIBLE_KILLMAILS,
+  killmailArchiveUrl,
+  openKillmailArchive,
+} from './killmailArchive.js';
 import { addDays, dateRange, previousUtcDate } from './marketOpenPrices.js';
 import { r2ConfigFromEnv } from './publicDataActiveWars.js';
 import { createR2Get, createR2Put, type R2Get, type R2Put } from './r2Client.js';
@@ -36,17 +36,8 @@ export interface PublicDestroyedPerDayDeps {
 }
 
 async function foldUrl(url: string): Promise<DestroyedFold | null> {
-  const response = await fetch(url, { headers: { 'User-Agent': ESI_USER_AGENT } });
-  if (response.status === 404) return null;
-  if (!response.ok || !response.body) {
-    throw new Error(`EVE Ref killmail archive fetch failed: HTTP ${response.status}`);
-  }
-  const tar = pipeline(
-    Readable.fromWeb(response.body as import('node:stream/web').ReadableStream<Uint8Array>),
-    unbzip2Stream(),
-    () => {}
-  );
-  return foldKillmailTar(tar);
+  const archive = await openKillmailArchive(url);
+  return archive && foldKillmailTar(archive);
 }
 
 async function publishDay(
