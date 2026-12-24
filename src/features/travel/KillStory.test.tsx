@@ -20,25 +20,31 @@ vi.mock('@/lib/streamMode', () => ({ isStreamMode: mocks.isStreamMode }));
 
 const TAMA = 30002813;
 const KEDAMA = 30045346;
+const NOURVUKAIEN = 30001376;
 const J_SPACE = 31000005;
-const model = buildStarMapModel(
-  {
-    size: 100,
-    systems: [TAMA, 0, 0, 1, KEDAMA, 50, 50, 1],
-    regions: { 1: 'The Citadel' },
-    constellations: { 1: 'Isoma' },
-  },
-  [
-    { id: TAMA, name: 'Tama', security: 0.3, regionId: 1 },
-    { id: KEDAMA, name: 'Kedama', security: 0.2, regionId: 1 },
-  ],
-  { [TAMA]: [KEDAMA], [KEDAMA]: [TAMA] }
-);
+const mapOf = (nextDoor: number[]) =>
+  buildStarMapModel(
+    {
+      size: 100,
+      systems: [TAMA, 0, 0, 1, KEDAMA, 50, 50, 1, NOURVUKAIEN, 90, 10, 1],
+      regions: { 1: 'The Citadel' },
+      constellations: { 1: 'Isoma' },
+    },
+    [
+      { id: TAMA, name: 'Tama', security: 0.3, regionId: 1 },
+      { id: KEDAMA, name: 'Kedama', security: 0.2, regionId: 1 },
+      { id: NOURVUKAIEN, name: 'Nourvukaien', security: 0.8, regionId: 1 },
+    ],
+    { [TAMA]: nextDoor, ...Object.fromEntries(nextDoor.map((id) => [id, [TAMA]])) }
+  );
+const oneNeighbour = mapOf([KEDAMA]);
+let current = oneNeighbour;
 vi.mock('./starMap/useStarMapModel', () => ({
-  useStarMapModel: () => ({ status: 'ready', data: model, retry: vi.fn() }),
+  useStarMapModel: () => ({ status: 'ready', data: current, retry: vi.fn() }),
 }));
 
 const { KillStory } = await import('./KillStory');
+const { killStorySubject } = await import('./useKillStory');
 
 const TIME = Date.UTC(2026, 11, 24, 1, 43);
 const nearby = (killmailId: number, more: Partial<NearbyKill> = {}): NearbyKill => ({
@@ -63,10 +69,10 @@ const detailIn = (systemId: number): KillmailDetail => ({
 });
 
 function show(systemId = TAMA) {
-  render(
+  return render(
     <KillStory
-      killmailId={50}
-      detail={detailIn(systemId)}
+      subject={killStorySubject(50, detailIn(systemId))!}
+      body={(columns) => <div className={columns}>Attackers and fit</div>}
       report={{ shown: [], more: 0, total: 1, names: new Map([[77, 'Vale Orin']]), place: null }}
       typeLabel={(id) => (id === 638 ? 'Raven' : 'Caracal')}
     />
@@ -79,14 +85,26 @@ describe('KillStory', () => {
     mocks.fetchRelatedKills.mockReset();
     mocks.openKillmail.mockReset();
   });
-  afterEach(() => mocks.isStreamMode.mockReturnValue(false));
+  afterEach(() => {
+    mocks.isStreamMode.mockReturnValue(false);
+    current = oneNeighbour;
+  });
 
   it('shows this kill among the ones around it, with the count, value and map', async () => {
     mocks.fetchRelatedKills.mockImplementation(async (id: number) =>
-      id === TAMA ? [nearby(2)] : [nearby(5, { systemId: KEDAMA, attackerIds: [3] })]
+      id === TAMA
+        ? [
+            nearby(2),
+            nearby(50, {
+              time: TIME,
+              victim: { characterId: 77, shipTypeId: 638, corporationId: null },
+              victimName: null,
+            }),
+          ]
+        : [nearby(5, { systemId: KEDAMA, attackerIds: [3] })]
     );
     show();
-    expect(await screen.findByText('3 kills')).toHaveTextContent(/4M.*ISK destroyed/);
+    expect(await screen.findByText('3 kills')).toHaveTextContent(/6M.*ISK destroyed/);
     expect(screen.getByText(/Tama and one jump out/)).toBeInTheDocument();
     const [here, sameGang, nextDoor] = rows();
     expect(here).toHaveTextContent(/Raven.*This kill.*Vale Orin/);
@@ -115,19 +133,49 @@ describe('KillStory', () => {
     expect(await screen.findByText('2 kills')).toBeInTheDocument();
     await waitFor(() => expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(2));
     expect(screen.getByText(/^Tama, an hour either side/)).toBeInTheDocument();
+    expect(screen.getByText('Kedama').closest('g')).toHaveClass('opacity-50');
   });
 
   it('keeps the map, with a retry, when zKillboard does not answer', async () => {
     mocks.fetchRelatedKills.mockResolvedValue(null);
     show();
-    expect(await screen.findByText(/couldn't be read from zKillboard/)).toHaveClass(
-      'stream:hidden'
-    );
+    expect(await screen.findByText(/couldn't be read from zKillboard/)).toBeInTheDocument();
+    expect(screen.getByText('Attackers and fit')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Map of Tama/ })).toBeInTheDocument();
     expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(1);
     mocks.fetchRelatedKills.mockResolvedValue([]);
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('1 kill')).toBeInTheDocument();
+  });
+
+  it('leaves the killmail as it was on air when zKillboard does not answer', async () => {
+    mocks.isStreamMode.mockReturnValue(true);
+    mocks.fetchRelatedKills.mockResolvedValue(null);
+    show();
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'What happened' })).not.toBeInTheDocument()
+    );
+    expect(screen.getByText('Attackers and fit')).toHaveClass('md:grid-cols-2');
+    expect(screen.queryByText(/zKillboard/)).not.toBeInTheDocument();
+  });
+
+  it('asks for no further system once the killmail is closed', async () => {
+    mocks.fetchRelatedKills.mockImplementation(
+      (id: number) =>
+        new Promise((resolve) => {
+          if (id === TAMA) resolve([]);
+          else finishNeighbour = () => resolve([]);
+        })
+    );
+    let finishNeighbour = () => {};
+    current = mapOf([KEDAMA, NOURVUKAIEN]);
+    const { unmount } = show();
+    await waitFor(() => expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(2));
+    unmount();
+    finishNeighbour();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(2);
   });
 
   it('lists the kills without a map in wormhole space, and asks for no neighbour', async () => {
@@ -146,6 +194,6 @@ describe('KillStory', () => {
     show();
     expect(await screen.findByText('10 kills')).toBeInTheDocument();
     expect(rows()).toHaveLength(4);
-    expect(screen.getByRole('link', { name: /6 more on zKillboard/ })).toBeInTheDocument();
+    expect(screen.getByText(/6 more kills not listed/)).toBeInTheDocument();
   });
 });

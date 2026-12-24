@@ -20051,24 +20051,27 @@
       "attackers": "Atacantes",
       "story": {
         "title": "Qué pasó",
-        "map": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
+        "map_one": "Mapa de {{system}} y los sistemas a un máximo de {{count}} salto",
+        "map_many": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
+        "map_other": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
         "spot": "Destruida en {{place}}",
         "scopeArea": "{{system}} y a un salto, una hora antes y después · zKillboard",
         "scopeSystem": "{{system}}, una hora antes y después · zKillboard",
         "destroyed": "<amount/> ISK destruidos",
-        "nearby": "Kills en torno a este",
-        "thisKill": "Este kill",
+        "nearby": "Bajas en torno a esta",
+        "thisKill": "Esta baja",
         "pod": "+ cápsula",
+        "minutes": "{{offset}} min",
         "tie": {
           "attackerLost": "Atacante perdido",
-          "victimScored": "Víctima en el kill",
+          "victimScored": "Víctima en la baja",
           "sameAttackers": "Mismos atacantes",
           "corpmateLost": "Compañero de corporación perdido"
         },
-        "failed": "No se pudieron leer los kills cercanos de zKillboard.",
-        "more_one": "{{count}} más en zKillboard",
-        "more_many": "{{count}} más en zKillboard",
-        "more_other": "{{count}} más en zKillboard"
+        "failed": "No se pudieron leer las bajas cercanas de zKillboard.",
+        "more_one": "{{count}} baja más sin mostrar",
+        "more_many": "{{count}} bajas más sin mostrar",
+        "more_other": "{{count}} bajas más sin mostrar"
       }
     },
     "sovRaids": {

@@ -18205,7 +18205,7 @@
       "attackers": "공격자",
       "story": {
         "title": "상황",
-        "map": "{{system}} 및 {{count}}점프 이내 성계 지도",
+        "map_other": "{{system}} 및 {{count}}점프 이내 성계 지도",
         "spot": "격침 위치: {{place}}",
         "scopeArea": "{{system}} 및 1점프 이내, 전후 1시간 · zKillboard",
         "scopeSystem": "{{system}}, 전후 1시간 · zKillboard",
@@ -18213,6 +18213,7 @@
         "nearby": "이 킬 전후의 킬",
         "thisKill": "이 킬",
         "pod": "+ 포드",
+        "minutes": "{{offset}}분",
         "tie": {
           "attackerLost": "공격자 손실",
           "victimScored": "피해자 참여",
@@ -18220,7 +18221,7 @@
           "corpmateLost": "같은 코퍼레이션 손실"
         },
         "failed": "zKillboard에서 근처 킬을 읽지 못했습니다.",
-        "more_other": "zKillboard에 {{count}}건 더"
+        "more_other": "표시되지 않은 킬 {{count}}건"
       }
     },
     "sovRaids": {

@@ -21003,7 +21003,10 @@
       "attackers": "Атакующие",
       "story": {
         "title": "Что произошло",
-        "map": "Карта {{system}} и систем в пределах {{count}} прыжков",
+        "map_one": "Карта {{system}} и систем в пределах {{count}} прыжка",
+        "map_few": "Карта {{system}} и систем в пределах {{count}} прыжков",
+        "map_many": "Карта {{system}} и систем в пределах {{count}} прыжков",
+        "map_other": "Карта {{system}} и систем в пределах {{count}} прыжка",
         "spot": "Место гибели: {{place}}",
         "scopeArea": "{{system}} и один прыжок вокруг, час до и час после · zKillboard",
         "scopeSystem": "{{system}}, час до и час после · zKillboard",
@@ -21011,17 +21014,18 @@
         "nearby": "Убийства рядом с этим",
         "thisKill": "Это убийство",
         "pod": "+ капсула",
+        "minutes": "{{offset}} мин",
         "tie": {
           "attackerLost": "Потеря атакующего",
           "victimScored": "Жертва среди атакующих",
           "sameAttackers": "Те же атакующие",
-          "corpmateLost": "Потеря корпорации"
+          "corpmateLost": "Потеря соратника по корпорации"
         },
         "failed": "Не удалось прочитать ближайшие убийства с zKillboard.",
-        "more_one": "Ещё {{count}} на zKillboard",
-        "more_few": "Ещё {{count}} на zKillboard",
-        "more_many": "Ещё {{count}} на zKillboard",
-        "more_other": "Ещё {{count}} на zKillboard"
+        "more_one": "Ещё {{count}} убийство не показано",
+        "more_few": "Ещё {{count}} убийства не показаны",
+        "more_many": "Ещё {{count}} убийств не показано",
+        "more_other": "Ещё {{count}} убийства не показано"
       }
     },
     "sovRaids": {

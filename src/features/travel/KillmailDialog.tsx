@@ -1,4 +1,4 @@
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, IskAmount, LiveNote, Modal, Spinner } from '@/components/ui';
 import { ExternalLink } from '@/components/ui/ExternalLink';
@@ -17,6 +17,7 @@ import { KillStory } from './KillStory';
 import { LossSummary } from './LossSummary';
 import { loadKillmailFit, type KillmailRequest } from './pilotKillmailFit';
 import { useKillReport } from './useKillReport';
+import { killStorySubject } from './useKillStory';
 import { JITA_PRICING, useLossPrices, type LossPricing } from './useLossPrices';
 import { useTypeLabel } from './useTypeLabel';
 
@@ -93,6 +94,29 @@ export function KillmailDialog({
         }).lost
       : null;
 
+  const subject = useMemo(
+    () => (story && shown?.result.ok ? killStorySubject(shown.of, shown.result.detail) : null),
+    [story, shown]
+  );
+  const body = (kill: NonNullable<typeof loaded>, columns: string) => (
+    <div className={cx('grid content-start gap-x-6 gap-y-4', columns)}>
+      <div className="min-w-0 space-y-4">
+        <KillAttackers detail={kill.detail} report={report} typeLabel={kill.typeLabel} />
+        {ownsCost && (
+          <LossSummary
+            detail={kill.detail}
+            zkbValue={zkbValue}
+            pricing={pricing}
+            pricesLoad={pricesLoad}
+          />
+        )}
+      </div>
+      <div className={cx('min-w-0', summary !== undefined && 'max-md:order-first')}>
+        <KillItems groups={kill.items} typeLabel={kill.typeLabel} mark={itemMarks?.(kill.items)} />
+      </div>
+    </div>
+  );
+
   return (
     <Modal
       open
@@ -154,51 +178,16 @@ export function KillmailDialog({
           )}
           {summary}
           {loaded ? (
-            <div
-              className={cx(
-                'space-y-4',
-                story && 'stream:grid stream:grid-cols-3 stream:gap-x-6 stream:space-y-0'
-              )}
-            >
-              {story && (
-                <KillStory
-                  className="stream:col-span-2"
-                  killmailId={killmailId}
-                  detail={loaded.detail}
-                  report={report}
-                  typeLabel={loaded.typeLabel}
-                />
-              )}
-              <div
-                className={cx(
-                  'grid content-start gap-x-6 gap-y-4',
-                  story ? 'md:not-stream:grid-cols-2' : 'md:grid-cols-2'
-                )}
-              >
-                <div className="min-w-0 space-y-4">
-                  <KillAttackers
-                    detail={loaded.detail}
-                    report={report}
-                    typeLabel={loaded.typeLabel}
-                  />
-                  {ownsCost && (
-                    <LossSummary
-                      detail={loaded.detail}
-                      zkbValue={zkbValue}
-                      pricing={pricing}
-                      pricesLoad={pricesLoad}
-                    />
-                  )}
-                </div>
-                <div className={cx('min-w-0', summary !== undefined && 'max-md:order-first')}>
-                  <KillItems
-                    groups={loaded.items}
-                    typeLabel={loaded.typeLabel}
-                    mark={itemMarks?.(loaded.items)}
-                  />
-                </div>
-              </div>
-            </div>
+            subject === null ? (
+              body(loaded, 'md:grid-cols-2')
+            ) : (
+              <KillStory
+                subject={subject}
+                report={report}
+                typeLabel={loaded.typeLabel}
+                body={(columns) => body(loaded, columns)}
+              />
+            )
           ) : read === undefined || typeLabel === null ? (
             <Spinner block="page" label={t('travel.pilot.recent.fitLoading')} />
           ) : (

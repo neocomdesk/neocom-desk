@@ -20,13 +20,23 @@ function labelAnchor(x: number, width: number) {
   return { x, textAnchor: 'middle' } as const;
 }
 
-function MapNode({ node, kills, width }: { node: KillAreaNode; kills: number; width: number }) {
+function MapNode({
+  node,
+  kills,
+  counted,
+  width,
+}: {
+  node: KillAreaNode;
+  kills: number;
+  counted: boolean;
+  width: number;
+}) {
   const { system, x, y, labelAbove } = node;
   const here = node.jumps === 0;
   const color = kills > 0 ? SHIP_KILL_BUCKETS[bucketOf(kills, SHIP_KILL_BUCKETS)]!.color : null;
   const r = color === null ? DOT : BADGE;
   return (
-    <g>
+    <g className={cx(!here && !counted && 'opacity-50')}>
       {here && <circle cx={x} cy={y} r={r + 5} strokeWidth={2} className="fill-none stroke-text" />}
       <circle
         cx={x}
@@ -67,10 +77,12 @@ export function KillAreaMap({
   model,
   systemId,
   countBySystem,
+  countedSystems,
 }: {
   model: StarMapModel;
   systemId: number;
-  countBySystem: ReadonlyMap<number, number>;
+  countBySystem?: ReadonlyMap<number, number>;
+  countedSystems: ReadonlySet<number>;
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -102,7 +114,8 @@ export function KillAreaMap({
           key={node.system.id}
           node={node}
           width={frame.width}
-          kills={countBySystem.get(node.system.id) ?? 0}
+          kills={countBySystem?.get(node.system.id) ?? 0}
+          counted={countedSystems.has(node.system.id)}
         />
       ))}
     </svg>

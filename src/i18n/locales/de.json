@@ -19157,7 +19157,8 @@
       "attackers": "Angreifer",
       "story": {
         "title": "Was geschah",
-        "map": "Karte von {{system}} und den Systemen im Umkreis von {{count}} Sprüngen",
+        "map_one": "Karte von {{system}} und den Systemen im Umkreis von {{count}} Sprung",
+        "map_other": "Karte von {{system}} und den Systemen im Umkreis von {{count}} Sprüngen",
         "spot": "Verloren bei {{place}}",
         "scopeArea": "{{system}} und ein Sprung weiter, je eine Stunde davor und danach · zKillboard",
         "scopeSystem": "{{system}}, je eine Stunde davor und danach · zKillboard",
@@ -19165,6 +19166,7 @@
         "nearby": "Kills rund um diesen",
         "thisKill": "Dieser Kill",
         "pod": "+ Kapsel",
+        "minutes": "{{offset}} Min.",
         "tie": {
           "attackerLost": "Angreifer verloren",
           "victimScored": "Opfer am Kill beteiligt",
@@ -19172,8 +19174,8 @@
           "corpmateLost": "Korpmitglied verloren"
         },
         "failed": "Kills in der Nähe konnten nicht von zKillboard gelesen werden.",
-        "more_one": "{{count}} weiterer auf zKillboard",
-        "more_other": "{{count}} weitere auf zKillboard"
+        "more_one": "{{count}} weiterer Kill nicht aufgeführt",
+        "more_other": "{{count}} weitere Kills nicht aufgeführt"
       }
     },
     "sovRaids": {

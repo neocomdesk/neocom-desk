@@ -1,8 +1,10 @@
+import { sum } from '@/engine/math';
+import { sharesAGang } from '@/engine/route/linkedKills';
 import { groupVictimKills } from '@/engine/route/recentKills';
-import { MINUTE_MS } from '@/lib/age';
+import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { isNpcCorporation } from '../../../functions/src/npcCorporation';
 
-export const STORY_WINDOW_MS = 60 * MINUTE_MS;
+export const STORY_WINDOW_MS = HOUR_MS;
 
 export interface NearbyKill {
   killmailId: number;
@@ -37,7 +39,14 @@ export interface KillStory {
 
 function sumValues(kills: readonly NearbyKill[]): number | null {
   const values = kills.flatMap(({ value }) => value ?? []);
-  return values.length === 0 ? null : values.reduce((total, value) => total + value, 0);
+  return values.length < kills.length ? null : sum(values);
+}
+
+function storyGroups(kills: readonly NearbyKill[], subjectId: number): NearbyKill[][] {
+  return groupVictimKills(kills).flatMap((group) => {
+    const at = group.findIndex(({ killmailId }) => killmailId === subjectId);
+    return at > 0 ? [group.filter((_, i) => i !== at), [group[at]!]] : [group];
+  });
 }
 
 function tieBetween(subject: NearbyKill, other: NearbyKill): KillTie | null {
@@ -48,7 +57,7 @@ function tieBetween(subject: NearbyKill, other: NearbyKill): KillTie | null {
   const pilots = new Set(subject.attackerIds);
   const others = new Set(other.attackerIds);
   const shared = [...others].filter((id) => pilots.has(id)).length;
-  if (shared > 0 && shared >= Math.min(2, pilots.size, others.size)) return 'sameAttackers';
+  if (sharesAGang(shared, pilots.size, others.size)) return 'sameAttackers';
   const { corporationId } = subject.victim;
   return corporationId !== null &&
     !isNpcCorporation(corporationId) &&
@@ -72,14 +81,14 @@ export function buildKillStory(
     countBySystem.set(systemId, (countBySystem.get(systemId) ?? 0) + 1);
   }
 
-  const rows = groupVictimKills(kills).map((group): KillStoryRow => {
-    const [kill, ...pods] = group;
-    const isSubject = group.some(({ killmailId }) => killmailId === subject.killmailId);
+  const rows = storyGroups(kills, subject.killmailId).map((group): KillStoryRow => {
+    const kill = group[0]!;
+    const isSubject = kill.killmailId === subject.killmailId;
     const ties = isSubject ? [] : group.flatMap((entry) => tieBetween(subject, entry) ?? []);
     return {
       kill,
       isSubject,
-      pods: pods.length,
+      pods: group.length - 1,
       minutes: Math.round((kill.time - subject.time) / MINUTE_MS),
       value: sumValues(group),
       tie: ties[0] ?? null,
@@ -93,7 +102,7 @@ export function buildKillStory(
 
   return {
     rows: shown,
-    more: rows.length - shown.length,
+    more: kills.length - sum(shown.map(({ pods }) => pods + 1)),
     kills: kills.length,
     value: sumValues(kills),
     countBySystem,

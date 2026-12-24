@@ -19158,7 +19158,8 @@
       "attackers": "Attackers",
       "story": {
         "title": "What happened",
-        "map": "Map of {{system}} and the systems within {{count}} jumps",
+        "map_one": "Map of {{system}} and the systems within {{count}} jump",
+        "map_other": "Map of {{system}} and the systems within {{count}} jumps",
         "spot": "Died at {{place}}",
         "scopeArea": "{{system}} and one jump out, an hour either side · zKillboard",
         "scopeSystem": "{{system}}, an hour either side · zKillboard",
@@ -19166,6 +19167,7 @@
         "nearby": "Kills around this one",
         "thisKill": "This kill",
         "pod": "+ pod",
+        "minutes": "{{offset}}m",
         "tie": {
           "attackerLost": "Attacker lost",
           "victimScored": "Victim on the kill",
@@ -19173,8 +19175,8 @@
           "corpmateLost": "Corpmate lost"
         },
         "failed": "Nearby kills couldn't be read from zKillboard.",
-        "more_one": "{{count}} more on zKillboard",
-        "more_other": "{{count}} more on zKillboard"
+        "more_one": "{{count}} more kill not listed",
+        "more_other": "{{count}} more kills not listed"
       }
     },
     "sovRaids": {

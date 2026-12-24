@@ -1,8 +1,8 @@
 import { areaSystems } from './markedArea';
 import type { MapSystem, StarMapModel } from './model';
-import { regionLayout } from './regionLayout';
+import { REGION_FRAME, regionLayout } from './regionLayout';
 
-const RADII = [2, 1] as const;
+const RADIUS = 2;
 const MAX_SYSTEMS = 14;
 const LABEL_ROOM = { x: 76, y: 14 };
 
@@ -47,16 +47,15 @@ export function killArea(
   { width, height, pad, gap }: KillAreaFrame
 ): KillArea | null {
   if (!model.byId.has(systemId)) return null;
-  const radius =
-    RADII.find((jumps) => areaSystems(model.neighbours, systemId, jumps).size <= MAX_SYSTEMS) ?? 1;
-  const members = [...areaSystems(model.neighbours, systemId, radius)].map(([id, jumps]) => ({
-    system: model.byId.get(id)!,
-    jumps,
-  }));
+  const around = [...areaSystems(model.neighbours, systemId, RADIUS)];
+  const radius = around.length > MAX_SYSTEMS ? 1 : RADIUS;
+  const members = around
+    .filter(([, jumps]) => jumps <= radius)
+    .map(([id, jumps]) => ({ system: model.byId.get(id)!, jumps }));
   const inner = { width: width - 2 * pad, height: height - 2 * pad };
   const { points } = regionLayout(
     members.map(({ system }) => system),
-    (gap / Math.min(inner.width, inner.height)) * 1000
+    (gap / Math.min(inner.width, inner.height)) * REGION_FRAME
   );
   const spanX = Math.max(...points.map(({ x }) => x));
   const spanY = Math.max(...points.map(({ y }) => y));

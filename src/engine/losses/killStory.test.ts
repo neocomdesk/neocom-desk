@@ -66,6 +66,17 @@ describe('buildKillStory', () => {
     expect(story.kills).toBe(2);
   });
 
+  it('gives a pod kill its own row, apart from the ship it left', () => {
+    const pod = kill(2, 2, {
+      victim: { characterId: 10, shipTypeId: CAPSULE, corporationId: null },
+    });
+    const story = buildKillStory(pod, [subject]);
+    expect(story.rows.map((row) => [row.kill.killmailId, row.isSubject, row.pods])).toEqual([
+      [1, false, 0],
+      [2, true, 0],
+    ]);
+  });
+
   it('names how another kill ties to this one', () => {
     const tieOf = (more: Partial<NearbyKill>) =>
       buildKillStory(subject, [kill(2, 5, more)]).rows[1]!.tie;
@@ -99,7 +110,16 @@ describe('buildKillStory', () => {
     expect(story.kills).toBe(22);
   });
 
-  it('has no total value when no kill carries one', () => {
+  it('counts the pods of rows it leaves out', () => {
+    const ship = kill(2, 10);
+    const pod = kill(3, 11, {
+      victim: { characterId: 20, shipTypeId: CAPSULE, corporationId: null },
+    });
+    expect(buildKillStory(subject, [ship, pod], 1).more).toBe(2);
+  });
+
+  it('has no total value unless every kill carries one', () => {
+    expect(buildKillStory({ ...subject, value: null }, [kill(2, 5)]).value).toBeNull();
     expect(buildKillStory({ ...subject, value: null }, []).value).toBeNull();
   });
 });
