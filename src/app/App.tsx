@@ -42,7 +42,6 @@ import { RequireCharacter } from './RequireCharacter';
 import { routePatternFor } from './pageTabs';
 import { configureAppEsi, featureRouteElement, useAppStateHydration } from './appWiring';
 import { InfoModals } from './InfoModals';
-import { StreamBrand } from './StreamBrand';
 import { isStreamMode } from '@/lib/streamMode';
 import { FleetCommandHost } from '@/features/fleets/FleetCommandHost';
 import { AuthFailureRedirect } from './AuthFailureNotice';
@@ -316,7 +315,6 @@ export function App() {
           </Suspense>
           <ReloadPrompt />
           <InfoModals />
-          {isStreamMode() && <StreamBrand />}
           <FleetCommandHost />
         </BrowserRouter>
       </TooltipProvider>

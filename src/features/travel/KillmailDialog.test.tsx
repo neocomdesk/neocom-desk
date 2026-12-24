@@ -51,9 +51,15 @@ describe('KillmailDialog', () => {
   });
 
   it('puts the ISK lost in the header, from one price read', async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
     mocks.prices.mockClear();
+    mocks.prices.mockImplementationOnce(() =>
+      held.then(() => new Map([[626, { sellMin: 12_000_000 }]]))
+    );
     show(626);
     expect((await screen.findByText(/ISK lost/)).parentElement).toHaveTextContent('…');
+    release();
     expect(await screen.findByText('Lost')).toBeInTheDocument();
     const header = screen.getByText(/ISK lost/).parentElement;
     expect(header).toHaveTextContent('12M');

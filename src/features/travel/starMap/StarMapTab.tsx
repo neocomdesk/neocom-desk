@@ -186,7 +186,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
         ) : (
           <div
             ref={fitRef}
-            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem] stream:h-(--stream-height)! stream:min-h-0"
+            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem] stream:h-[calc(100dvh-1rem)]! stream:min-h-0"
             style={
               fitHeight === null
                 ? undefined
