@@ -1996,15 +1996,12 @@
 }
 
 /*
- * Stream mode (docs/features/deep-links.md). The page and any dialog fill one
- * frame that stays clear of the show's name above and its caption below. Text
- * grows with the window so a 1920px and a 1280px capture look the same.
+ * Stream mode (docs/features/deep-links.md). The page and any dialog fill the
+ * window: the show draws its own graphics around it. Text grows with the
+ * window, and reads at 160% in the show's 1480x980 page area.
  */
 html[data-stream-mode] {
-  --stream-top: 10.2vh;
-  --stream-inset: 2.5vw;
-  --stream-height: 70.3vh;
-  font-size: max(100%, 1.3333vw);
+  font-size: max(100%, 1.73vw);
   scrollbar-width: none;
 }
 
@@ -2015,13 +2012,17 @@ html[data-stream-mode] * {
 html[data-stream-mode] #root,
 html[data-stream-mode] dialog {
   position: fixed;
-  inset: var(--stream-top) var(--stream-inset) auto;
-  width: calc(100vw - 2 * var(--stream-inset));
+  inset: 0;
+  width: 100vw;
   max-width: none;
-  height: var(--stream-height);
+  height: 100vh;
   max-height: none;
   margin: 0;
   overflow: hidden;
+}
+
+html[data-stream-mode] #root {
+  padding: 0.5rem;
 }
 
 html[data-stream-mode] dialog {

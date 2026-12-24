@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect } from './support/testBase';
 import { KILLMAIL_PATH, mockStreamPages, STREAM_PAGES } from './support/streamPages';
 
+const PAGE_AREA = { width: 1480, height: 980 };
 const COLD_LOAD = { timeout: 15_000 };
 const LOGIN_TEXT = /\blog ?in\b/i;
 const visibleOnly = { visible: true };
@@ -11,7 +12,7 @@ function loginButtons(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.setViewportSize(PAGE_AREA);
   await mockStreamPages(page);
 });
 
@@ -27,8 +28,8 @@ for (const { name, path, shows } of STREAM_PAGES) {
 
     const frame = page.locator('dialog[open], [data-slide-over], #root').filter(visibleOnly).last();
     const box = (await frame.boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(100);
-    expect(box.y + box.height).toBeLessThanOrEqual(880);
+    expect(box.y).toBe(0);
+    expect(box.height).toBe(PAGE_AREA.height);
   });
 }
 
