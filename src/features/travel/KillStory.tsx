@@ -81,7 +81,7 @@ function StoryRow({
             <Pill tone={TIE_TONE[tie]}>{t(`travel.killReport.story.tie.${tie}`)}</Pill>
           )}
         </span>
-        <span className="block truncate text-xs text-text-dim">{pilotAndSystem}</span>
+        <span className="block text-xs text-text-dim">{pilotAndSystem}</span>
       </span>
     </>
   );
@@ -134,11 +134,10 @@ function StoryList({
     victimName ?? (victim.characterId === null ? null : (names.get(victim.characterId) ?? null));
   return (
     <IskFigureGroup className="min-w-0">
-      <p className="flex flex-wrap items-baseline gap-x-2 text-xl font-semibold tabular-nums">
+      <p className="flex flex-wrap items-baseline gap-x-4 text-xl font-semibold tabular-nums">
         {t('travel.kills.modal.summary', { count: story.kills })}
         {story.value !== null && (
           <span>
-            ·{' '}
             <Trans
               t={t}
               i18nKey="travel.killReport.story.destroyed"
