@@ -8,7 +8,7 @@ Route `/characters` (`src/routes/Characters.tsx`). The roster of every Character
 | Search (name or corp)                                                 | `FILTER_PARAMS.q`                                                    |
 | Filters: queue state, corporation, group, starred only, has alerts    | `Characters.tsx:1585-1671`                                           |
 | Sort: name, SP, wallet, group, alerts + direction                     | `SORT_KEYS`, `groups.ts sortCharacterIds`                            |
-| Starred-first layer                                                   | `starredCharacters.ts`                                               |
+| Starred-first layer (also orders the shell character switcher)        | `starredCharacters.ts`                                               |
 | SP Farm mark (table column + row menu; scopes SP-ready and its alert) | `spExtractionSettings.ts` (`sync.spFarmCharacters`)                  |
 | Groups (create, rename, reorder, delete, assign), headed "Name · 3"   | `GroupSectionHeader`, `overviewGroups.ts`, `groups.ts`               |
 | Columns picker (table)                                                | `ColumnPickerMenu`, `characterColumns.ts`                            |
