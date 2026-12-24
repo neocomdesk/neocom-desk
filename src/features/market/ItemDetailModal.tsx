@@ -292,6 +292,14 @@ export function ItemDetailModal({
   const requiredSkillTypeIds = new Set((data?.requiredSkills ?? []).map((r) => r.skillTypeID));
   const showMarketLink = showOpenInMarket && abyssal === false;
 
+  const abyssalDetail = (
+    <AbyssalItemDetail
+      typeId={typeId}
+      dynamic={dynamic}
+      skilled={skilled.status === 'ready' ? skilled : undefined}
+    />
+  );
+
   return (
     <Modal
       open
@@ -317,11 +325,7 @@ export function ItemDetailModal({
             hint={t('market.itemDetail.errorHint')}
             className="py-8"
           />
-          <AbyssalItemDetail
-            typeId={typeId}
-            dynamic={dynamic}
-            skilled={skilled.status === 'ready' ? skilled : undefined}
-          />
+          {!isStreamMode() && abyssalDetail}
           <PlanetaryProduction pi={pi} typeId={typeId} />
           <MadeFromSection typeId={typeId} />
           <UsedInSection typeId={typeId} onNavigate={leave} />
@@ -361,17 +365,17 @@ export function ItemDetailModal({
             <div className="space-y-4 stream:grid stream:h-full stream:grid-cols-[25rem_1fr] stream:gap-8 stream:space-y-0">
               <div className="space-y-4 stream:min-w-0">
                 <div className="flex items-start gap-3 stream:flex-col">
-                  {isStreamMode() ? (
+                  {isStreamMode() && data.kind === 'hull' ? (
                     <div className="aspect-square w-full overflow-hidden rounded-xs border border-line">
                       <ShipRender typeId={typeId} />
                     </div>
                   ) : (
                     <TypeIcon
                       typeId={typeId}
-                      size={64}
+                      size={isStreamMode() ? 128 : 64}
                       width={64}
                       height={64}
-                      className="shrink-0 rounded-xs border border-line"
+                      className="shrink-0 rounded-xs border border-line stream:size-32"
                     />
                   )}
                   <div className="min-w-0 space-y-1 text-xs stream:space-y-2 stream:text-sm">
@@ -495,7 +499,8 @@ export function ItemDetailModal({
               </div>
 
               <div className="space-y-4 empty:hidden stream:h-full stream:min-h-0">
-                {attributeSections.length > 0 && (
+                {isStreamMode() && abyssalDetail}
+                {attributeSections.length > 0 && !isStreamMode() && (
                   <SkilledValuesNote
                     state={skilled}
                     changed={sectionsShowSkilled(attributeSections)}
@@ -508,7 +513,7 @@ export function ItemDetailModal({
                     <p className="text-xs text-text-dim">{t('market.itemDetail.noAttributes')}</p>
                   )
                 ) : isStreamMode() ? (
-                  <ItemStreamFacts sections={attributeSections} kind={data.kind} />
+                  !mutation && <ItemStreamFacts sections={attributeSections} kind={data.kind} />
                 ) : (
                   <ItemAttributeSections
                     sections={attributeSections}

@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import type { HardpointKindOf } from '@/engine/fittings/hardpoints';
 import type { SupportKind, SupportRow } from '@/engine/fittings/support';
-import type { Fitting, FittingStats } from '@/engine/fittings/types';
+import type { FittingStats } from '@/engine/fittings/types';
 import type { Appraisal } from '@/engine/market/appraisal';
 import type { Translate } from '@/lib/translate';
 import { rangeLines } from './rangeText';
@@ -15,15 +14,17 @@ import { ResistTable } from './stats/ResistTable';
 import { joinDetail } from './statKit';
 import { supportAmountText } from './supportText';
 
-const LEAD_SUPPORT: ReadonlySet<SupportKind> = new Set([
+const LEAD_SUPPORT_KINDS: readonly SupportKind[] = [
   'remoteShield',
   'remoteArmor',
   'remoteHull',
-  'neutralizer',
   'capTransfer',
-]);
+  'neutralizer',
+  'nosferatu',
+];
 
-const MODULE_ROWS_BESIDE_RESISTS = 3;
+const MAX_MODULE_ROWS = 4;
+const MODULE_ROWS_BESIDE_RESISTS = 2;
 
 interface ModuleLine {
   key: string;
@@ -32,54 +33,41 @@ interface ModuleLine {
   detail: ReactNode;
 }
 
-function unloadedWeapons(fitting: Fitting, kindOf: HardpointKindOf): ReadonlyMap<number, number> {
-  const counts = new Map<number, number>();
-  for (const { slot, typeId, chargeTypeId } of fitting.modules) {
-    if (slot !== 'high' || chargeTypeId !== undefined || !kindOf(typeId)) continue;
-    counts.set(typeId, (counts.get(typeId) ?? 0) + 1);
-  }
-  return counts;
-}
-
 interface Lead {
   label: string;
   value: string;
-  supportRow?: SupportRow;
+  supportRows: readonly SupportRow[];
 }
 
-function leadOf(stats: FittingStats, t: Translate): Lead | null {
-  const { offense, support } = stats;
-  if (offense.dps > 0) {
+function leadOf({ offense, support }: FittingStats, t: Translate): Lead | null {
+  if (offense.dps > 0 || offense.chargelessWeaponCount > 0) {
     return {
       label: t('fittings.stats.section.offense'),
-      value: t('fittings.stats.weaponDps', { value: fmt0(offense.dps) }),
+      value: offense.dps > 0 ? t('fittings.stats.weaponDps', { value: fmt0(offense.dps) }) : '—',
+      supportRows: [],
     };
   }
-  if (offense.chargelessWeaponCount > 0) {
-    return { label: t('fittings.stats.section.offense'), value: '—' };
+  for (const kind of LEAD_SUPPORT_KINDS) {
+    const supportRows = support.rows.filter((row) => row.kind === kind);
+    if (supportRows.length === 0) continue;
+    const amount = supportRows.reduce((total, row) => total + row.amount, 0);
+    return {
+      label: t('fittings.stats.section.support'),
+      value: supportAmountText({ ...supportRows[0], amount }, t),
+      supportRows,
+    };
   }
-  const row = support.rows.find(({ kind }) => LEAD_SUPPORT.has(kind));
-  return row
-    ? {
-        label: t('fittings.stats.section.support'),
-        value: supportAmountText(row, t),
-        supportRow: row,
-      }
-    : null;
+  return null;
 }
 
 export function FittingStreamSummary({
-  fitting,
   stats,
   price,
   typeName,
-  hardpointKindOf,
 }: {
-  fitting: Fitting;
   stats: FittingStats | null;
   price: Appraisal | null;
   typeName: (typeId: number) => string;
-  hardpointKindOf: HardpointKindOf;
 }) {
   const { t } = useTranslation();
   const lead = stats && leadOf(stats, t);
@@ -94,10 +82,12 @@ export function FittingStreamSummary({
         }),
       });
     }
-    figures.push({
-      label: t('fittings.compare.headToHead.maxVelocity'),
-      value: t('fittings.stats.maxVelocityMeta', { value: fmt0(stats.navigation.maxVelocity) }),
-    });
+    if (stats.navigation.maxVelocity > 0) {
+      figures.push({
+        label: t('fittings.compare.headToHead.maxVelocity'),
+        value: t('fittings.stats.maxVelocityMeta', { value: fmt0(stats.navigation.maxVelocity) }),
+      });
+    }
   }
   if (price && price.totals.sell > 0) {
     figures.push({
@@ -106,6 +96,10 @@ export function FittingStreamSummary({
     });
   }
 
+  const leadRows = lead?.supportRows ?? [];
+  const supportRows = stats
+    ? [...leadRows, ...stats.support.rows.filter((row) => !leadRows.includes(row))]
+    : [];
   const modules: ModuleLine[] = stats
     ? [
         ...stats.offense.weapons.map((row, index) => ({
@@ -118,18 +112,18 @@ export function FittingStreamSummary({
             ...(row.range ? rangeLines(t, row.range.optimal, row.range.falloff) : []),
           ]),
         })),
-        ...[...unloadedWeapons(fitting, hardpointKindOf)].map(([typeId, count]) => ({
+        ...[...(stats.offense.chargelessWeapons ?? [])].map(([typeId, count]) => ({
           key: `unloaded-${typeId}`,
           count,
           typeId,
           detail: t('fittingShare.noAmmo'),
         })),
-        ...stats.support.rows.map((row, index) => ({
+        ...supportRows.map((row, index) => ({
           key: `support-${index}`,
           count: row.count,
           typeId: row.typeId,
           detail: joinDetail([
-            row === lead?.supportRow ? undefined : supportAmountText(row, t),
+            leadRows.length === 1 && row === leadRows[0] ? undefined : supportAmountText(row, t),
             ...rangeLines(t, row.optimal, row.falloff),
           ]),
         })),
@@ -154,7 +148,7 @@ export function FittingStreamSummary({
       </dl>
       {modules.length > 0 && (
         <ul className="divide-y divide-line border-y border-line">
-          {modules.map(({ key, count, typeId, detail }) => (
+          {modules.slice(0, MAX_MODULE_ROWS).map(({ key, count, typeId, detail }) => (
             <li key={key} className="py-2">
               <p className="text-base font-semibold">
                 {t('fittings.stats.weaponRow', { count, name: typeName(typeId) })}
@@ -162,6 +156,11 @@ export function FittingStreamSummary({
               <p className="text-sm text-text-dim tabular-nums">{detail}</p>
             </li>
           ))}
+          {modules.length > MAX_MODULE_ROWS && (
+            <li className="py-2 text-sm text-text-dim">
+              {t('fittings.makeItFit.moreStats', { count: modules.length - MAX_MODULE_ROWS })}
+            </li>
+          )}
         </ul>
       )}
       {stats && modules.length <= MODULE_ROWS_BESIDE_RESISTS && (

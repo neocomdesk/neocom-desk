@@ -1,4 +1,4 @@
-import { DOGMA_ATTRIBUTE } from '../fittings/types';
+import { DOGMA_ATTRIBUTE, ITEM_DOGMA_ATTRIBUTE } from '../fittings/types';
 import type { AttributeSection, ResistLayer } from './itemAttributeSections';
 import type { DisplayAttribute } from './itemAttributes';
 
@@ -24,9 +24,29 @@ const FLIGHT_IDS: readonly number[] = [
 ];
 
 const META_LEVEL = 633;
-const TECH_LEVEL = 422;
-const OFF_AIR_IDS = new Set([META_LEVEL, TECH_LEVEL]);
+const OFF_AIR_IDS = new Set([META_LEVEL, ITEM_DOGMA_ATTRIBUTE.techLevel]);
 const OFF_AIR_CATEGORIES = new Set(['Structure', 'Heat', 'Required Skills', 'Other']);
+
+const FRAME_LINES = 15;
+const RESIST_LINES = 5;
+
+function takeLines(sections: readonly AttributeSection[], lines: number) {
+  let left = lines;
+  const taken: AttributeSection[] = [];
+  for (const section of sections) {
+    if (section.kind === 'resists') {
+      if (left < RESIST_LINES) continue;
+      left -= RESIST_LINES;
+      taken.push(section);
+      continue;
+    }
+    const attributes = section.group.attributes.slice(0, Math.max(0, left - 1));
+    if (attributes.length === 0) continue;
+    left -= attributes.length + 1;
+    taken.push({ kind: 'group', group: { ...section.group, attributes } });
+  }
+  return { taken, left };
+}
 
 export function hullOnAir(sections: readonly AttributeSection[]): HullOnAir {
   const byId = new Map(
@@ -66,5 +86,10 @@ export function itemOnAir(sections: readonly AttributeSection[]): AttributeSecti
   });
   const isFitting = (section: AttributeSection) =>
     section.kind === 'group' && section.group.category === 'Fitting';
-  return [...kept.filter((s) => !isFitting(s)), ...kept.filter(isFitting)];
+  const fitting = takeLines(kept.filter(isFitting), FRAME_LINES);
+  const effects = takeLines(
+    kept.filter((section) => !isFitting(section)),
+    fitting.left
+  );
+  return [...effects.taken, ...fitting.taken];
 }

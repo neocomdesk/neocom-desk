@@ -4,7 +4,7 @@ import type { AttributeSection, ItemKind } from '@/engine/market/itemAttributeSe
 import type { DisplayAttribute } from '@/engine/market/itemAttributes';
 import { hullOnAir, itemOnAir } from '@/engine/market/itemOnAir';
 import { ItemAttributeSections } from './ItemAttributeSections';
-import { rowValueText } from './skilledFigures';
+import { rowValueText, skilledChange } from './skilledFigures';
 
 function StreamRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -17,7 +17,7 @@ function StreamRow({ label, children }: { label: string; children: ReactNode }) 
 
 const attributeRow = (attribute: DisplayAttribute) => (
   <StreamRow key={attribute.attributeId} label={attribute.name}>
-    {rowValueText(attribute)}
+    {skilledChange(attribute)?.skilled ?? rowValueText(attribute)}
   </StreamRow>
 );
 
@@ -51,11 +51,14 @@ export function ItemStreamFacts({
   sections: readonly AttributeSection[];
   kind: ItemKind;
 }) {
-  return kind === 'hull' ? (
-    <HullStreamFacts sections={sections} />
+  const { t } = useTranslation();
+  if (kind === 'hull') return <HullStreamFacts sections={sections} />;
+  const shown = itemOnAir(sections);
+  return shown.length === 0 ? (
+    <p className="text-sm text-text-dim">{t('market.itemDetail.noAttributes')}</p>
   ) : (
-    <div className="h-full space-y-6 overflow-hidden">
-      <ItemAttributeSections sections={itemOnAir(sections)} />
+    <div className="space-y-6">
+      <ItemAttributeSections sections={shown} />
     </div>
   );
 }

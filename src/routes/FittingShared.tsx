@@ -310,13 +310,7 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
               {isStreamMode() ? (
                 <div className="space-y-6">
                   {shipTitle}
-                  <FittingStreamSummary
-                    fitting={state.fitting}
-                    stats={stats}
-                    price={price}
-                    typeName={nameOf}
-                    hardpointKindOf={hardpoints.kindOf}
-                  />
+                  <FittingStreamSummary stats={stats} price={price} typeName={nameOf} />
                 </div>
               ) : (
                 <FittingStatsSections

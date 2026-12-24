@@ -60,4 +60,15 @@ describe('itemOnAir', () => {
       ['Fitting', 'CPU usage'],
     ]);
   });
+
+  it('keeps the fitting cost of an item with more facts than one frame holds', () => {
+    const many = Array.from({ length: 33 }, (_, i) => row(2000 + i, `Fact ${i}`, 1));
+    const shown = itemOnAir([
+      group('Fitting', [row(50, 'CPU usage', 45), row(30, 'Powergrid', 9)]),
+      group('Damage', many),
+    ]);
+    const rows = shown.flatMap((s) => (s.kind === 'group' ? names(s.group.attributes) : []));
+    expect(rows.slice(-2)).toEqual(['CPU usage', 'Powergrid']);
+    expect(rows).toHaveLength(13);
+  });
 });

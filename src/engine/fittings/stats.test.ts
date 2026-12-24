@@ -616,6 +616,7 @@ describe('extractOffense', () => {
       ],
       null
     );
+    expect([...(offense.chargelessWeapons ?? [])]).toEqual([[BLASTER.typeId, 1]]);
     expect(offense.chargelessWeaponCount).toBe(1);
   });
 
@@ -628,6 +629,7 @@ describe('extractOffense', () => {
 
     expect(offense.weapons).toEqual([]);
     expect(offense.chargelessWeaponCount).toBe(1);
+    expect([...(offense.chargelessWeapons ?? [])]).toEqual([[BLASTER.typeId, 1]]);
   });
 
   it('does not count an empty active launcher none of whose charges deal damage', () => {
