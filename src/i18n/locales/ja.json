@@ -18434,14 +18434,39 @@
       "kills_other": "キル{{shown}}件",
       "finalBlows_other": "ファイナルブロー{{shown}}件",
       "finder": {
-        "title": "戦闘レポートを開く",
-        "label": "戦闘中のいずれかのキル、またはzKillboardの「related kills」のリンクを貼り付け",
-        "open": "開く",
-        "notALink": "キルのリンクではありません。zKillboardのリンクか、ゲーム内の外部キルリンクをコピーしてください。",
+        "label": "星系、パイロット、コーポレーション、アライアンス、またはキルリンク",
+        "open": "検索",
         "unreadable": "リンクを読み込めませんでした。1分ほどしてからもう一度お試しください。",
-        "badLink": "戦闘のリンクが不完全です。代わりに戦闘中のキルを貼り付けてください。"
+        "badLink": "戦闘のリンクが不完全です。代わりに戦闘中のキルを貼り付けてください。",
+        "results": "戦闘 · {{name}}",
+        "noMatch": "「{{query}}」は見つかりません。正式名称を入力するか、キルリンクを貼り付けてください。",
+        "lastDays_one": "直近{{count}}日間",
+        "lastDays_other": "直近{{count}}日間"
       },
-      "emptySide": "各陣営に少なくとも1つのグループが必要です。"
+      "emptySide": "各陣営に少なくとも1つのグループが必要です。",
+      "discover": {
+        "yours": "あなたの戦闘",
+        "now": "進行中",
+        "biggest": "最大規模",
+        "span": "期間",
+        "day": "24時間",
+        "week": "7日間",
+        "filter": "戦闘を絞り込む",
+        "none": "戦闘はありません",
+        "loading": "戦闘を読み込み中",
+        "failed": "戦闘を読み込めませんでした",
+        "filters": {
+          "all": "すべて",
+          "near": "近く",
+          "highsec": "ハイセク",
+          "lowsec": "ローセク",
+          "nullsec": "ヌルセク"
+        },
+        "jumps_one": "{{shown}}ジャンプ",
+        "jumps_other": "{{shown}}ジャンプ",
+        "lossCount_one": "ロス{{shown}}",
+        "lossCount_other": "ロス{{shown}}"
+      }
     },
     "starMap": {
       "applicationLabel": "スターマップ。矢印キーで移動、プラスとマイナスでズームします。",

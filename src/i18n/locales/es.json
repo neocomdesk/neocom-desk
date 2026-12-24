@@ -20322,14 +20322,39 @@
       "finalBlows_many": "{{shown}} golpes finales",
       "finalBlows_other": "{{shown}} golpes finales",
       "finder": {
-        "title": "Abrir un informe de batalla",
-        "label": "Pega el enlace de cualquier baja del combate o un enlace \"related kills\" de zKillboard",
-        "open": "Abrir",
-        "notALink": "Eso no es un enlace de baja. Copia uno de zKillboard o el enlace externo de la baja desde el juego.",
+        "label": "Sistema, piloto, corporación, alianza o enlace de baja",
+        "open": "Buscar",
         "unreadable": "No se pudo leer ese enlace. Inténtalo de nuevo en un minuto.",
-        "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate."
+        "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate.",
+        "results": "Combates · {{name}}",
+        "noMatch": "Nada coincide con «{{query}}». Escribe el nombre completo o pega un enlace de baja.",
+        "lastDays_one": "Último {{count}} día",
+        "lastDays_other": "Últimos {{count}} días"
       },
-      "emptySide": "Cada bando necesita al menos un grupo."
+      "emptySide": "Cada bando necesita al menos un grupo.",
+      "discover": {
+        "yours": "Tus combates",
+        "now": "Ahora mismo",
+        "biggest": "Los mayores",
+        "span": "Periodo",
+        "day": "24 h",
+        "week": "7 días",
+        "filter": "Filtrar combates",
+        "none": "No hay combates",
+        "loading": "Cargando combates",
+        "failed": "No se pudieron leer los combates",
+        "filters": {
+          "all": "Todos",
+          "near": "Cerca de mí",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{shown}} salto",
+        "jumps_other": "{{shown}} saltos",
+        "lossCount_one": "{{shown}} pérdida",
+        "lossCount_other": "{{shown}} pérdidas"
+      }
     },
     "starMap": {
       "applicationLabel": "Mapa estelar. Las flechas mueven, más y menos hacen zoom.",

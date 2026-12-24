@@ -21,6 +21,7 @@
     "functions/src/killIndexKeys.ts",
     "functions/src/lossFits.ts",
     "functions/src/podTypes.ts",
+    "functions/src/fights.ts",
     "functions/src/killStoreKeys.ts",
     "functions/src/corpTaxBookEngine.ts",
     "functions/src/corpTaxBookMoonDocs.ts",

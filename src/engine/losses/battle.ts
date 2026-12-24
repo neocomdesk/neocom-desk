@@ -1,10 +1,15 @@
 import { sum } from '@/engine/math';
 import { isPodTypeId } from '@/engine/podTypes';
 import type { RecentKill } from '@/engine/route/recentKills';
-import { isNpcCorporation } from '../../../functions/src/npcCorporation';
+import {
+  BATTLE_GAP_MS,
+  battleAround,
+  fightGroupId,
+  linkIdsOf,
+} from '../../../functions/src/fights';
 import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 
-export const BATTLE_GAP_MS = 20 * MINUTE_MS;
+export { BATTLE_GAP_MS };
 export const BATTLE_ANCHOR_REACH_MS = HOUR_MS;
 export const MAX_SIDES = 3;
 
@@ -62,24 +67,13 @@ export interface Battle {
 
 type Party = { corporationId?: number | null; allianceId?: number | null };
 
-export function battleGroupId(party: Party | undefined): number | null {
-  return party?.allianceId ?? party?.corporationId ?? null;
-}
+export const battleGroupId = fightGroupId;
 
 function attackerGroups(kill: RecentKill): Set<number> {
   return new Set(
     kill.attackers.flatMap((attacker) =>
       attacker.characterId === undefined ? [] : (battleGroupId(attacker) ?? [])
     )
-  );
-}
-
-function linksOf({ victim, attackers }: RecentKill): number[] {
-  return [victim, ...attackers.filter(({ characterId }) => characterId !== undefined)].flatMap(
-    (party) => {
-      const group = battleGroupId(party);
-      return (group !== null && isNpcCorporation(group) ? party?.characterId : group) ?? [];
-    }
   );
 }
 
@@ -94,29 +88,16 @@ export function findBattle(all: readonly RecentKill[], minute: number): RecentKi
     (a, b) => distance(a) - distance(b) || (b.value ?? 0) - (a.value ?? 0)
   )[0];
   if (anchor === undefined || distance(anchor) > BATTLE_ANCHOR_REACH_MS) return [];
-  return battleAround(anchor, linksByKill(kills));
+  return inOrder(battleAround(anchor, linksByKill(kills)));
 }
+
+const inOrder = (kills: RecentKill[]) =>
+  kills.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
 
 type KillLinks = ReadonlyMap<RecentKill, readonly number[]>;
 
 const linksByKill = (kills: readonly RecentKill[]): KillLinks =>
-  new Map(kills.map((kill) => [kill, linksOf(kill)]));
-
-function battleAround(anchor: RecentKill, groups: KillLinks): RecentKill[] {
-  const left = new Set(groups.keys());
-  left.delete(anchor);
-  const found = [anchor];
-  for (const kill of found) {
-    const involved = new Set(groups.get(kill));
-    for (const other of left) {
-      if (Math.abs(other.time - kill.time) > BATTLE_GAP_MS) continue;
-      if (!groups.get(other)!.some((id) => involved.has(id))) continue;
-      left.delete(other);
-      found.push(other);
-    }
-  }
-  return found.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
-}
+  new Map(kills.map((kill) => [kill, linkIdsOf(kill)]));
 
 export function mainFightKill(
   all: readonly RecentKill[],
@@ -129,7 +110,7 @@ export function mainFightKill(
   const fights: RecentKill[][] = [];
   for (const kill of kills) {
     if (kill.time < from || kill.time >= from + span || placed.has(kill)) continue;
-    const battle = battleAround(kill, links);
+    const battle = inOrder(battleAround(kill, links));
     for (const found of battle) placed.add(found);
     fights.push(battle.filter(({ time }) => time >= from && time < from + span));
   }

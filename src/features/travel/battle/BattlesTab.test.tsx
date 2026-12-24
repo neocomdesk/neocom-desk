@@ -23,6 +23,15 @@ const mocks = vi.hoisted(() => ({
   stored: vi.fn(),
   related: vi.fn(),
   detail: vi.fn(),
+  fightList: vi.fn(),
+}));
+vi.mock('@/features/contractSearch/r2OfferSnapshot', () => ({
+  R2_SNAPSHOT_ORIGIN: 'https://data.test',
+  fetchJson: mocks.fightList,
+}));
+vi.mock('@/esi/endpoints', async (original) => ({
+  ...(await original<typeof import('@/esi/endpoints')>()),
+  postUniverseIds: async () => ({}),
 }));
 vi.mock('../killStore', () => ({ readStoredKillsBetween: mocks.stored }));
 vi.mock('@/lib/zkillboardRelated', () => ({ fetchRelatedKills: mocks.related }));
@@ -30,6 +39,8 @@ vi.mock('../pilotKillmailFit', () => ({ loadKillmailDetail: mocks.detail }));
 vi.mock('@/sde/solarSystems', () => ({
   lookupSolarSystemByName: async (name: string) => (name === 'Tama' ? TAMA : null),
   lookupSolarSystem: async (id: number) => (id === TAMA.id ? TAMA : null),
+  loadSolarSystemsById: async () => new Map([[TAMA.id, TAMA]]),
+  loadSolarSystemsByName: async () => new Map([['tama', TAMA]]),
 }));
 vi.mock('@/features/places', () => ({ loadRegionName: async () => 'The Citadel' }));
 vi.mock('@/features/character/names', () => ({
@@ -97,6 +108,7 @@ beforeEach(() => {
   mocks.stored.mockReset().mockResolvedValue(stored(twoWay()));
   mocks.related.mockReset().mockResolvedValue([]);
   mocks.detail.mockReset();
+  mocks.fightList.mockReset().mockResolvedValue(null);
 });
 
 describe('a battle report', () => {
@@ -247,8 +259,8 @@ describe('a battle report', () => {
 
 describe('opening a battle from a kill link', () => {
   const open = async (text: string) => {
-    await userEvent.type(screen.getByRole('textbox'), text);
-    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.type(screen.getByRole('combobox'), text);
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   };
 
   it('goes to the report for that kill', async () => {
@@ -285,10 +297,54 @@ describe('opening a battle from a kill link', () => {
     mocks.detail.mockResolvedValue(null);
     show('/travel/battles/Tama/yesterday');
     expect(screen.getByText(/battle link isn't complete/)).toBeInTheDocument();
-    await open('Tama');
-    expect(screen.getByText(/isn't a kill link/)).toBeInTheDocument();
-    await userEvent.clear(screen.getByRole('textbox'));
+    await userEvent.clear(screen.getByRole('combobox'));
     await open('zkillboard.com/kill/5');
     expect(await screen.findByText(/couldn't be read/)).toBeInTheDocument();
+  });
+});
+
+describe('finding a fight without a link', () => {
+  const rowLink = () => screen.findByRole('link', { name: /Tama.*Northwind Compact.*1\.1B/ });
+
+  it('lists a system’s fights by its name', async () => {
+    const now = Date.now();
+    mocks.stored.mockResolvedValue(stored(twoWay().map((entry) => ({ ...entry, time: now }))));
+    show('/travel/battles?q=tama');
+    expect(await rowLink()).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/travel\/battles\/Tama\//)
+    );
+  });
+
+  it('says so when nothing has the name', async () => {
+    show('/travel/battles');
+    await userEvent.type(screen.getByRole('combobox'), 'Nobody');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText(/Nothing matches “Nobody”/)).toBeInTheDocument();
+  });
+
+  it('shows what is being fought now and the biggest fights', async () => {
+    const now = Date.now();
+    mocks.fightList.mockResolvedValue({
+      completeAt: now,
+      fights: [
+        {
+          systemId: TAMA.id,
+          at: now,
+          from: now - 10 * MINUTE_MS,
+          to: now,
+          ships: 8,
+          pods: 1,
+          isk: 1.1e9,
+          pilots: 12,
+          groups: [[RED, 1, 7]],
+        },
+      ],
+    });
+    show('/travel/battles');
+    expect(await screen.findByRole('heading', { name: 'Happening now' })).toBeInTheDocument();
+    expect(
+      await screen.findAllByRole('link', { name: /Tama.*Still going.*Northwind Compact/ })
+    ).toHaveLength(2);
   });
 });
