@@ -9,7 +9,7 @@ static host answers deep paths with its 404 page.
   list. After changing a headline or description there, run `npm run social-card`.
 - Preview bots also get live data for links that name their subject (`cards.mjs`):
   fleet ops open to the link, shares, fits, killmails, pilots, market items,
-  appraisals, routes, the map, corporations. Cards use only publicly readable data.
+  appraisals, routes, battles, the map, corporations. Cards use only publicly readable data.
 - Any failure falls back to the page card, then to the origin response.
 
 The deployed Worker keeps its first name, `neocom-desk-fitting-preview`, so its

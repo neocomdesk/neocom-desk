@@ -46,15 +46,19 @@ interface BattleKills {
   readAt: number | null;
 }
 
-async function readBattleKills(system: BattlePlace, at: number): Promise<BattleKills> {
+export async function readBattleKills(
+  system: Pick<SolarSystemEntry, 'id' | 'regionId'>,
+  at: number,
+  find: (kills: readonly RecentKill[]) => RecentKill[] = (kills) => findBattle(kills, at)
+): Promise<BattleKills> {
   const now = Date.now();
   if (at > now + BATTLE_ANCHOR_REACH_MS) return { kills: [], readAt: null };
   const stored = await readStoredKillsBetween(system, at - REACH_MS, at + REACH_MS, now);
-  const found = findBattle(stored?.kills ?? [], at);
+  const found = find(stored?.kills ?? []);
   if (stored !== null && found.length > 0) return { kills: found, readAt: stored.readAt };
   const related = await fetchRelatedKills(system.id, at);
   if (related === null) throw new Error('No kill source answered');
-  return { kills: findBattle(related, at), readAt: null };
+  return { kills: find(related), readAt: null };
 }
 
 function useKeptWhileRereading<T>(load: AsyncLoad<T>, scope: string): AsyncLoad<T> {

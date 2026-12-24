@@ -5,6 +5,7 @@ import {
   parseBattleSides,
   parseBattlePath,
   parseKillLink,
+  parseRelatedLink,
 } from './battleLink';
 
 const AT = Date.UTC(2026, 11, 22, 21, 4, 37);
@@ -66,5 +67,26 @@ describe('parseKillLink', () => {
   it('is null for text that is no kill link', () => {
     expect(parseKillLink('Tama')).toBeNull();
     expect(parseKillLink('')).toBeNull();
+  });
+});
+
+describe('parseRelatedLink', () => {
+  it('reads the system and hour of a zKillboard related kills link', () => {
+    const related = { systemId: 30001363, hour: Date.UTC(2026, 11, 24, 16) };
+    expect(parseRelatedLink('https://zkillboard.com/related/30001363/202612241600/')).toEqual(
+      related
+    );
+    expect(parseRelatedLink(' zkillboard.com/related/30001363/202612241600')).toEqual(related);
+  });
+
+  it('is null for other links and impossible times', () => {
+    for (const bad of [
+      'https://zkillboard.com/kill/123/',
+      'https://zkillboard.com/related/30001363/',
+      'https://zkillboard.com/related/30001363/202613241600/',
+      'https://zkillboard.com/related/0/202612241600/',
+    ]) {
+      expect(parseRelatedLink(bad)).toBeNull();
+    }
   });
 });

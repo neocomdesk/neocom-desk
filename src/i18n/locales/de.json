@@ -19408,10 +19408,10 @@
       "finalBlows_other": "{{shown}} Todesstöße",
       "finder": {
         "title": "Kampfbericht öffnen",
-        "label": "Link zu einem beliebigen Kill aus dem Kampf einfügen",
+        "label": "Link zu einem Kill aus dem Kampf oder zu den „Related Kills“ von zKillboard einfügen",
         "open": "Öffnen",
         "notALink": "Das ist kein Kill-Link. Kopieren Sie einen von zKillboard oder den externen Kill-Link aus dem Spiel.",
-        "unreadable": "Dieser Kill konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
+        "unreadable": "Dieser Link konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
         "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein."
       },
       "emptySide": "Jede Seite braucht mindestens eine Gruppe."

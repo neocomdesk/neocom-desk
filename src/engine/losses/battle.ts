@@ -83,17 +83,27 @@ function linksOf({ victim, attackers }: RecentKill): number[] {
   );
 }
 
+const playerKills = (kills: readonly RecentKill[]) =>
+  kills.filter((kill) => attackerGroups(kill).size > 0);
+
 export function findBattle(all: readonly RecentKill[], minute: number): RecentKill[] {
-  const kills = all.filter((kill) => attackerGroups(kill).size > 0);
+  const kills = playerKills(all);
   const distance = ({ time }: RecentKill) =>
     Math.max(0, minute - time, time - (minute + MINUTE_MS - 1));
   const anchor = [...kills].sort(
     (a, b) => distance(a) - distance(b) || (b.value ?? 0) - (a.value ?? 0)
   )[0];
   if (anchor === undefined || distance(anchor) > BATTLE_ANCHOR_REACH_MS) return [];
+  return battleAround(anchor, linksByKill(kills));
+}
 
-  const groups = new Map(kills.map((kill) => [kill, linksOf(kill)]));
-  const left = new Set(kills);
+type KillLinks = ReadonlyMap<RecentKill, readonly number[]>;
+
+const linksByKill = (kills: readonly RecentKill[]): KillLinks =>
+  new Map(kills.map((kill) => [kill, linksOf(kill)]));
+
+function battleAround(anchor: RecentKill, groups: KillLinks): RecentKill[] {
+  const left = new Set(groups.keys());
   left.delete(anchor);
   const found = [anchor];
   for (const kill of found) {
@@ -106,6 +116,29 @@ export function findBattle(all: readonly RecentKill[], minute: number): RecentKi
     }
   }
   return found.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
+}
+
+export function mainFightKill(
+  all: readonly RecentKill[],
+  from: number,
+  span: number
+): RecentKill | null {
+  const kills = playerKills(all);
+  const links = linksByKill(kills);
+  const placed = new Set<RecentKill>();
+  const fights: RecentKill[][] = [];
+  for (const kill of kills) {
+    if (kill.time < from || kill.time >= from + span || placed.has(kill)) continue;
+    const battle = battleAround(kill, links);
+    for (const found of battle) placed.add(found);
+    fights.push(battle.filter(({ time }) => time >= from && time < from + span));
+  }
+  const isk = (fight: readonly RecentKill[]) => lossTotals(fight).isk;
+  const main = fights.sort((a, b) => b.length - a.length || isk(b) - isk(a))[0];
+  if (main === undefined) return null;
+  const opensMain = ({ time }: RecentKill) =>
+    findBattle(kills, time - (time % MINUTE_MS)).includes(main[0]!);
+  return main.find(opensMain) ?? main[0]!;
 }
 
 function lossTotals(losses: readonly RecentKill[]): LossTotals {

@@ -2,19 +2,45 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button, FieldError, Panel, TextInput } from '@/components/ui';
-import { parseKillLink } from '@/engine/losses/battleLink';
+import { mainFightKill } from '@/engine/losses/battle';
+import { parseKillLink, parseRelatedLink } from '@/engine/losses/battleLink';
+import { HOUR_MS } from '@/lib/age';
 import { lookupSolarSystem } from '@/sde/solarSystems';
 import { loadKillmailDetail } from '../pilotKillmailFit';
 import { battlePath } from './battlePath';
+import { readBattleKills } from './useBattle';
 
 type FinderState = 'idle' | 'opening' | 'notALink' | 'unreadable';
 
-async function battlePathOf(kill: { killmailId: number; hash?: string }): Promise<string | null> {
+async function killBattlePath(kill: { killmailId: number; hash?: string }): Promise<string | null> {
   const detail = await loadKillmailDetail(kill);
   const time = Date.parse(detail?.time ?? '');
   if (detail?.systemId == null || !Number.isFinite(time)) return null;
   const system = await lookupSolarSystem(detail.systemId);
   return system ? battlePath(system.name, time) : null;
+}
+
+async function relatedBattlePath({
+  systemId,
+  hour,
+}: {
+  systemId: number;
+  hour: number;
+}): Promise<string | null> {
+  const system = await lookupSolarSystem(systemId);
+  if (!system) return null;
+  const { kills } = await readBattleKills(system, hour, (all) => {
+    const main = mainFightKill(all, hour, HOUR_MS);
+    return main ? [main] : [];
+  });
+  return battlePath(system.name, kills[0]?.time ?? hour);
+}
+
+function linkedBattlePath(text: string): Promise<string | null> | null {
+  const related = parseRelatedLink(text);
+  if (related) return relatedBattlePath(related);
+  const kill = parseKillLink(text);
+  return kill && killBattlePath(kill);
 }
 
 export function BattleFinder({ badLink }: { badLink: boolean }) {
@@ -36,10 +62,10 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
   const open = async (event: FormEvent) => {
     event.preventDefault();
     if (state === 'opening') return;
-    const kill = parseKillLink(text);
-    if (kill === null) return setState('notALink');
+    const link = linkedBattlePath(text);
+    if (link === null) return setState('notALink');
     setState('opening');
-    const path = await battlePathOf(kill).catch(() => null);
+    const path = await link.catch(() => null);
     if (path === null) setState('unreadable');
     else navigate(path);
   };

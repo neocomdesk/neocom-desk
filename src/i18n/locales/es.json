@@ -20323,10 +20323,10 @@
       "finalBlows_other": "{{shown}} golpes finales",
       "finder": {
         "title": "Abrir un informe de batalla",
-        "label": "Pega el enlace de cualquier baja del combate",
+        "label": "Pega el enlace de cualquier baja del combate o un enlace \"related kills\" de zKillboard",
         "open": "Abrir",
         "notALink": "Eso no es un enlace de baja. Copia uno de zKillboard o el enlace externo de la baja desde el juego.",
-        "unreadable": "No se pudo leer esa baja. Inténtalo de nuevo en un minuto.",
+        "unreadable": "No se pudo leer ese enlace. Inténtalo de nuevo en un minuto.",
         "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate."
       },
       "emptySide": "Cada bando necesita al menos un grupo."
