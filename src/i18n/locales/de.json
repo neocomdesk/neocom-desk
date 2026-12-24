@@ -19154,7 +19154,27 @@
       "other": "Sonstiges",
       "droppedKey": "Hervorgehoben = gedroppt",
       "droppedCount": "{{quantity}} gedroppt",
-      "attackers": "Angreifer"
+      "attackers": "Angreifer",
+      "story": {
+        "title": "Was geschah",
+        "map": "Karte von {{system}} und den Systemen im Umkreis von {{count}} Sprüngen",
+        "spot": "Verloren bei {{place}}",
+        "scopeArea": "{{system}} und ein Sprung weiter, je eine Stunde davor und danach · zKillboard",
+        "scopeSystem": "{{system}}, je eine Stunde davor und danach · zKillboard",
+        "destroyed": "<amount/> ISK zerstört",
+        "nearby": "Kills rund um diesen",
+        "thisKill": "Dieser Kill",
+        "pod": "+ Kapsel",
+        "tie": {
+          "attackerLost": "Angreifer verloren",
+          "victimScored": "Opfer am Kill beteiligt",
+          "sameAttackers": "Gleiche Angreifer",
+          "corpmateLost": "Korpmitglied verloren"
+        },
+        "failed": "Kills in der Nähe konnten nicht von zKillboard gelesen werden.",
+        "more_one": "{{count}} weiterer auf zKillboard",
+        "more_other": "{{count}} weitere auf zKillboard"
+      }
     },
     "sovRaids": {
       "noAlliance": "Dieser Charakter ist in keiner Allianz und hat daher keinen Raum zu verteidigen.",

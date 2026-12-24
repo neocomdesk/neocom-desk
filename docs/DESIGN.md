@@ -1308,6 +1308,8 @@ asks before dropping typed input (`useDiscardGuard`).
 
 **A closed-app delivery mark that needs a step.** The broadcast mark on a Notification Event row (`ScheduledPushBadge`) says the event reaches a closed app. When it needs a grant no Character on the device has (Alerts when closed, with mail or location for those events), the same mark turns `danger` red with a slash through it, and its tooltip names the step. The slash means the colour is never the only signal. It turns back to the normal mark once the grant exists. One meaning: "cannot reach a closed app yet, and here is the step".
 
+**This one among its neighbours.** A list that sets the open item among others around it (What happened on a killmail) keeps it in its own place in the order, tinted `bg-accent/10` with an `accent` `Pill` ("This kill") and `aria-current`, and it is not a button. Every other row opens. On the small map beside it, the open item's system wears a second ring in `text` and a larger, brighter name; a circle with a number is a count of kills there.
+
 **A marked line in a longer list.** When a few lines of a list share an outcome the reader is hunting for (a killmail's dropped items), mark them in place rather than listing them again: a `success` tint across the line (`bg-success/10`), the outcome in words and a count on the line itself, and one key beside the list's heading. Never the tint alone (§7).
 
 **A checked line against a standard.** When each line of a list passes or fails a check (an SRP killmail's modules against the Doctrine Fit), mark the line's right end: a `success` check icon alone for a pass (its label in a tap-and-hover `Tooltip`), a `warning` icon with words for a fail. Lines the check does not cover carry no mark.

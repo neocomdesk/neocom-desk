@@ -132,7 +132,34 @@ function orders() {
   });
 }
 
+function relatedKills(systemId: string) {
+  if (systemId !== String(TAMA)) return {};
+  const at = String(Date.now() - 2 * HOUR_MS - 5 * 60_000);
+  return {
+    [KILL_ID - 1]: {
+      killID: KILL_ID - 1,
+      dttm: { $date: { $numberLong: at } },
+      npc: false,
+      involved: [{ characterID: 95000002, isVictim: false }],
+      victim: { shipTypeID: 621, characterID: 95000003, characterName: 'Oren Hale' },
+      zkb: { hash: KILL_HASH, totalValue: 27_740_255 },
+      locationName: 'Stargate (Kedama)',
+    },
+  };
+}
+
 export async function mockStreamPages(page: Page): Promise<void> {
+  await page.route('https://zkillboard.com/api/related/**', (route) => {
+    const systemId = new URL(route.request().url()).pathname.split('/')[3]!;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        summary: { teamA: { kills: relatedKills(systemId) }, teamB: { kills: [] } },
+      }),
+    });
+  });
   await page.route('https://esi.evetech.net/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/\/$/, '');
     const json = (body: unknown) =>

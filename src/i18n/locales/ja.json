@@ -18202,7 +18202,26 @@
       "other": "その他",
       "droppedKey": "ハイライト = ドロップ",
       "droppedCount": "ドロップ {{quantity}}",
-      "attackers": "攻撃者"
+      "attackers": "攻撃者",
+      "story": {
+        "title": "何が起きたか",
+        "map": "{{system}}と{{count}}ジャンプ以内の星系の地図",
+        "spot": "撃沈地点: {{place}}",
+        "scopeArea": "{{system}}と1ジャンプ圏内、前後1時間 · zKillboard",
+        "scopeSystem": "{{system}}、前後1時間 · zKillboard",
+        "destroyed": "<amount/> ISK破壊",
+        "nearby": "このキル前後のキル",
+        "thisKill": "このキル",
+        "pod": "＋ポッド",
+        "tie": {
+          "attackerLost": "攻撃者が撃沈",
+          "victimScored": "被害者が参加",
+          "sameAttackers": "同じ攻撃者",
+          "corpmateLost": "同じコーポの損失"
+        },
+        "failed": "zKillboardから付近のキルを読み込めませんでした。",
+        "more_other": "zKillboardに他{{count}}件"
+      }
     },
     "sovRaids": {
       "noAlliance": "このキャラクターはアライアンスに所属していないため、防衛する宙域がありません。",

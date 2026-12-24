@@ -20048,7 +20048,28 @@
       "other": "Otros",
       "droppedKey": "Resaltado = soltado",
       "droppedCount": "soltados: {{quantity}}",
-      "attackers": "Atacantes"
+      "attackers": "Atacantes",
+      "story": {
+        "title": "Qué pasó",
+        "map": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
+        "spot": "Destruida en {{place}}",
+        "scopeArea": "{{system}} y a un salto, una hora antes y después · zKillboard",
+        "scopeSystem": "{{system}}, una hora antes y después · zKillboard",
+        "destroyed": "<amount/> ISK destruidos",
+        "nearby": "Kills en torno a este",
+        "thisKill": "Este kill",
+        "pod": "+ cápsula",
+        "tie": {
+          "attackerLost": "Atacante perdido",
+          "victimScored": "Víctima en el kill",
+          "sameAttackers": "Mismos atacantes",
+          "corpmateLost": "Compañero de corporación perdido"
+        },
+        "failed": "No se pudieron leer los kills cercanos de zKillboard.",
+        "more_one": "{{count}} más en zKillboard",
+        "more_many": "{{count}} más en zKillboard",
+        "more_other": "{{count}} más en zKillboard"
+      }
     },
     "sovRaids": {
       "noAlliance": "Este Personaje no está en ninguna alianza, así que no tiene espacio que defender.",

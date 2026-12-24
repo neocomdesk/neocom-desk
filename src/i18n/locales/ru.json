@@ -21000,7 +21000,29 @@
       "other": "Прочее",
       "droppedKey": "Выделено = выпало",
       "droppedCount": "Выпало: {{quantity}}",
-      "attackers": "Атакующие"
+      "attackers": "Атакующие",
+      "story": {
+        "title": "Что произошло",
+        "map": "Карта {{system}} и систем в пределах {{count}} прыжков",
+        "spot": "Место гибели: {{place}}",
+        "scopeArea": "{{system}} и один прыжок вокруг, час до и час после · zKillboard",
+        "scopeSystem": "{{system}}, час до и час после · zKillboard",
+        "destroyed": "Уничтожено <amount/> ISK",
+        "nearby": "Убийства рядом с этим",
+        "thisKill": "Это убийство",
+        "pod": "+ капсула",
+        "tie": {
+          "attackerLost": "Потеря атакующего",
+          "victimScored": "Жертва среди атакующих",
+          "sameAttackers": "Те же атакующие",
+          "corpmateLost": "Потеря корпорации"
+        },
+        "failed": "Не удалось прочитать ближайшие убийства с zKillboard.",
+        "more_one": "Ещё {{count}} на zKillboard",
+        "more_few": "Ещё {{count}} на zKillboard",
+        "more_many": "Ещё {{count}} на zKillboard",
+        "more_other": "Ещё {{count}} на zKillboard"
+      }
     },
     "sovRaids": {
       "noAlliance": "Этот персонаж не состоит в альянсе, поэтому ему нечего защищать.",

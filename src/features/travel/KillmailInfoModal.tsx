@@ -12,6 +12,7 @@ export function KillmailInfoModal({ killmailId, hash }: { killmailId: number; ha
       request={{ killmailId, hash, detail: known?.detail }}
       zkbValue={known?.value ?? null}
       closeOnBack={false}
+      story
       onBack={back}
       onClose={() => getEntityInfoNavigator()?.close()}
       onOpenFit={(fitting) => void fit.open(fitting)}

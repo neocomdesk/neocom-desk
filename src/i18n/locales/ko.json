@@ -18202,7 +18202,26 @@
       "other": "기타",
       "droppedKey": "강조 표시 = 드롭됨",
       "droppedCount": "{{quantity}} 드롭됨",
-      "attackers": "공격자"
+      "attackers": "공격자",
+      "story": {
+        "title": "상황",
+        "map": "{{system}} 및 {{count}}점프 이내 성계 지도",
+        "spot": "격침 위치: {{place}}",
+        "scopeArea": "{{system}} 및 1점프 이내, 전후 1시간 · zKillboard",
+        "scopeSystem": "{{system}}, 전후 1시간 · zKillboard",
+        "destroyed": "<amount/> ISK 파괴",
+        "nearby": "이 킬 전후의 킬",
+        "thisKill": "이 킬",
+        "pod": "+ 포드",
+        "tie": {
+          "attackerLost": "공격자 손실",
+          "victimScored": "피해자 참여",
+          "sameAttackers": "같은 공격자",
+          "corpmateLost": "같은 코퍼레이션 손실"
+        },
+        "failed": "zKillboard에서 근처 킬을 읽지 못했습니다.",
+        "more_other": "zKillboard에 {{count}}건 더"
+      }
     },
     "sovRaids": {
       "noAlliance": "이 캐릭터는 얼라이언스에 소속되어 있지 않아 방어할 영역이 없어요.",

@@ -6,24 +6,24 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 
 ## URL templates
 
-| Item                                  | Template                                                          | Opens                                                                                     |
-| ------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Killmail                              | `/?info=killmail-<killmailId>-<hash>`                             | Killmail dialog (ESI `GET /killmails/{id}/{hash}`)                                        |
-| Killmail, id only                     | `/?info=killmail-<killmailId>`                                    | Same; the hash is looked up on zKillboard first                                           |
-| Item (any type: ship, module, ore)    | `/?info=type-<typeId>`                                            | Item Detail: Info (description, skills, Made from, Used in, fitting, resistances), Market |
-| Character / corporation / alliance    | `/?info=character-<id>`, `corporation-<id>`, `alliance-<id>`      | Show Info (public info, zKillboard figures, employment)                                   |
-| Faction                               | `/?info=faction-<factionId>`                                      | Show Info                                                                                 |
-| Skill                                 | `/?info=skill-<typeId>`                                           | Skill Detail                                                                              |
-| System / region / station / structure | `/?info=place-<id>`                                               | Place info (system security, region)                                                      |
-| Ship fit from ship DNA                | `/share/fitting?fit=<url-encoded DNA>`                            | Shared fitting view at all skills V, e.g. `fit=587%3A2873%3B1%3A484%3B3%3A%3A`            |
-| Ship fit from EFT text                | `/share/fitting?fit=<url-encoded EFT block>`                      | Same                                                                                      |
-| Ship fit of a killmail's victim       | `/share/fitting?fit=<url-encoded zKillboard or ESI killmail URL>` | Same                                                                                      |
-| Ship fit from a Fitting Share Code    | `/share/fitting?f=<code>`                                         | Same (the canonical form `?fit=` redirects to)                                            |
-| Market order book                     | `/market/browser?type=<typeId>&hub=<hub>`                         | Market Browser at a Trade Hub: `jita`, `amarr`, `dodixie`, `rens`, `hek`                  |
-| Market order book, by region          | `/market/browser?type=<typeId>&region=<regionId>`                 | Market Browser over one region (`region=all` for every region)                            |
-| Market price history                  | `/market/browser?type=<typeId>&hub=<hub>&browser.itemTab=history` | Price history tab                                                                         |
-| Winter Nexus storms (event only)      | `/share/map?colorBy=winterNexus`                                  | Star Map: ships lost to storm Sansha in 24 hours; add `&system=<id>` or `&region=<id>`    |
-| Industry: build cost and profit       | `/industry?product=<productTypeId>`                               | Opens the viewer's Build Plan for that product, creating one if they have none            |
+| Item                                  | Template                                                          | Opens                                                                                                              |
+| ------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Killmail                              | `/?info=killmail-<killmailId>-<hash>`                             | Killmail dialog with What happened: map and kills around it (ESI `GET /killmails/{id}/{hash}`, zKillboard related) |
+| Killmail, id only                     | `/?info=killmail-<killmailId>`                                    | Same; the hash is looked up on zKillboard first                                                                    |
+| Item (any type: ship, module, ore)    | `/?info=type-<typeId>`                                            | Item Detail: Info (description, skills, Made from, Used in, fitting, resistances), Market                          |
+| Character / corporation / alliance    | `/?info=character-<id>`, `corporation-<id>`, `alliance-<id>`      | Show Info (public info, zKillboard figures, employment)                                                            |
+| Faction                               | `/?info=faction-<factionId>`                                      | Show Info                                                                                                          |
+| Skill                                 | `/?info=skill-<typeId>`                                           | Skill Detail                                                                                                       |
+| System / region / station / structure | `/?info=place-<id>`                                               | Place info (system security, region)                                                                               |
+| Ship fit from ship DNA                | `/share/fitting?fit=<url-encoded DNA>`                            | Shared fitting view at all skills V, e.g. `fit=587%3A2873%3B1%3A484%3B3%3A%3A`                                     |
+| Ship fit from EFT text                | `/share/fitting?fit=<url-encoded EFT block>`                      | Same                                                                                                               |
+| Ship fit of a killmail's victim       | `/share/fitting?fit=<url-encoded zKillboard or ESI killmail URL>` | Same                                                                                                               |
+| Ship fit from a Fitting Share Code    | `/share/fitting?f=<code>`                                         | Same (the canonical form `?fit=` redirects to)                                                                     |
+| Market order book                     | `/market/browser?type=<typeId>&hub=<hub>`                         | Market Browser at a Trade Hub: `jita`, `amarr`, `dodixie`, `rens`, `hek`                                           |
+| Market order book, by region          | `/market/browser?type=<typeId>&region=<regionId>`                 | Market Browser over one region (`region=all` for every region)                                                     |
+| Market price history                  | `/market/browser?type=<typeId>&hub=<hub>&browser.itemTab=history` | Price history tab                                                                                                  |
+| Winter Nexus storms (event only)      | `/share/map?colorBy=winterNexus`                                  | Star Map: ships lost to storm Sansha in 24 hours; add `&system=<id>` or `&region=<id>`                             |
+| Industry: build cost and profit       | `/industry?product=<productTypeId>`                               | Opens the viewer's Build Plan for that product, creating one if they have none                                     |
 
 `?info=` works on any path, so `/market/browser?type=34&info=type-34` is valid too. On `/` it is carried through the redirect: a Visitor lands on the landing page with the dialog open, a signed-in pilot on Overview with it open (`Root`, `src/app/App.tsx`). Closing the dialog leaves the page under it.
 
@@ -59,4 +59,4 @@ The app has no news or patch-notes page. Link `https://www.eveonline.com/news` (
 - `src/features/fittings/fittingShareCodeFromText.test.ts`: fit text becomes a Fitting Share Code; a code stays a code; non-fit or oversized text gives none.
 - `src/lib/entityInfo.test.ts`: the `?info=` grammar.
 - `src/app/streamModeBootScript.test.ts`: `embed=1` turns stream mode on before the text scale and landing gate run.
-- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt, menu or tab and stays inside the frame; a killmail that can't be read shows no error.
+- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt, menu or tab and stays inside the frame; a killmail that can't be read shows no error; a killmail shows its map and the kills around it.

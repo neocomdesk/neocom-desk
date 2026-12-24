@@ -44,6 +44,13 @@ test('a killmail that cannot be read shows no error on air', async ({ page }) =>
   await expect(note).toBeHidden();
 });
 
+test('a killmail tells what happened around it on air', async ({ page }) => {
+  await page.goto(`${KILLMAIL_PATH}&embed=1`);
+  const story = page.getByRole('region', { name: 'What happened' });
+  await expect(story.getByRole('img', { name: /Map of Tama/ })).toBeInViewport(COLD_LOAD);
+  await expect(story.getByText('Oren Hale')).toBeInViewport();
+});
+
 test('without the parameter the login controls stay', async ({ page }) => {
   await page.goto('./share/map');
   await expect(loginButtons(page).first()).toBeVisible(COLD_LOAD);

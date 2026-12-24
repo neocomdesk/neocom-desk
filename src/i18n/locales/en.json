@@ -19155,7 +19155,27 @@
       "other": "Other",
       "droppedKey": "Highlighted = dropped",
       "droppedCount": "{{quantity}} dropped",
-      "attackers": "Attackers"
+      "attackers": "Attackers",
+      "story": {
+        "title": "What happened",
+        "map": "Map of {{system}} and the systems within {{count}} jumps",
+        "spot": "Died at {{place}}",
+        "scopeArea": "{{system}} and one jump out, an hour either side · zKillboard",
+        "scopeSystem": "{{system}}, an hour either side · zKillboard",
+        "destroyed": "<amount/> ISK destroyed",
+        "nearby": "Kills around this one",
+        "thisKill": "This kill",
+        "pod": "+ pod",
+        "tie": {
+          "attackerLost": "Attacker lost",
+          "victimScored": "Victim on the kill",
+          "sameAttackers": "Same attackers",
+          "corpmateLost": "Corpmate lost"
+        },
+        "failed": "Nearby kills couldn't be read from zKillboard.",
+        "more_one": "{{count}} more on zKillboard",
+        "more_other": "{{count}} more on zKillboard"
+      }
     },
     "sovRaids": {
       "noAlliance": "This Character is in no alliance, so it has no space to defend.",

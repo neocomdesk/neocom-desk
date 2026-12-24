@@ -20048,7 +20048,28 @@
       "other": "Autre",
       "droppedKey": "En surbrillance = lâché",
       "droppedCount": "{{quantity}} lâchés",
-      "attackers": "Attaquants"
+      "attackers": "Attaquants",
+      "story": {
+        "title": "Ce qui s'est passé",
+        "map": "Carte de {{system}} et des systèmes à {{count}} sauts au plus",
+        "spot": "Détruit à {{place}}",
+        "scopeArea": "{{system}} et à un saut, une heure avant et après · zKillboard",
+        "scopeSystem": "{{system}}, une heure avant et après · zKillboard",
+        "destroyed": "<amount/> ISK détruits",
+        "nearby": "Kills autour de celui-ci",
+        "thisKill": "Ce kill",
+        "pod": "+ capsule",
+        "tie": {
+          "attackerLost": "Attaquant perdu",
+          "victimScored": "Victime sur le kill",
+          "sameAttackers": "Mêmes attaquants",
+          "corpmateLost": "Membre de la corporation perdu"
+        },
+        "failed": "Impossible de lire les kills proches sur zKillboard.",
+        "more_one": "{{count}} de plus sur zKillboard",
+        "more_many": "{{count}} de plus sur zKillboard",
+        "more_other": "{{count}} de plus sur zKillboard"
+      }
     },
     "sovRaids": {
       "noAlliance": "Ce personnage n'est dans aucune alliance, il n'a donc aucun espace à défendre.",
