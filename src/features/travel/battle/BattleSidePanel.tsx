@@ -52,7 +52,11 @@ export function BattleSidePanel({
         <div className="min-w-0 flex-1">
           <h3 className="flex items-center gap-2 text-base font-semibold">
             <SideMark side={index} />
-            <OrgLink kind={lead!.kind} id={lead!.id} className="truncate">
+            <OrgLink
+              kind={lead!.kind}
+              id={lead!.id}
+              className="min-w-0 break-words stream:truncate"
+            >
               {nameOf(lead!.id)}
             </OrgLink>
           </h3>
