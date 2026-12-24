@@ -10,6 +10,8 @@ import {
 import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 
 export { BATTLE_GAP_MS };
+const STILL_GOING_MS = 30 * MINUTE_MS;
+export const isStillGoing = (to: number, now: number) => now - to < STILL_GOING_MS;
 export const BATTLE_ANCHOR_REACH_MS = HOUR_MS;
 export const MAX_SIDES = 3;
 

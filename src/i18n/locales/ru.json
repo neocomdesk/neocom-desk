@@ -21332,7 +21332,8 @@
         "lossCount_one": "{{shown}} потеря",
         "lossCount_few": "{{shown}} потери",
         "lossCount_many": "{{shown}} потерь",
-        "lossCount_other": "{{shown}} потери"
+        "lossCount_other": "{{shown}} потери",
+        "through": "По {{date}}"
       }
     },
     "starMap": {

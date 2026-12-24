@@ -1,7 +1,8 @@
 import { postUniverseIds } from '@/esi/endpoints';
 import { pilotFights, type PilotFight } from '@/engine/losses/pilotFights';
 import { isPlainRecord } from '@/engine/guards';
-import { fetchJson, R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
+import { R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
+import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { DAY_MS } from '@/lib/age';
 import { loadSolarSystemsByName } from '@/sde/solarSystems';
 import {
@@ -19,20 +20,31 @@ const SYSTEM_FIGHT_FLOOR = { kills: 2, pilots: 2 };
 const OWN_FIGHTS_LISTED = 25;
 
 export async function loadFightList(): Promise<FightList | null> {
-  const body = await fetchJson(`${R2_SNAPSHOT_ORIGIN}/${FIGHTS_R2_KEY}`);
-  return isPlainRecord(body) && typeof body.completeAt === 'number' && Array.isArray(body.fights)
-    ? (body as unknown as FightList)
-    : null;
+  const response = await fetchWithTimeout(`${R2_SNAPSHOT_ORIGIN}/${FIGHTS_R2_KEY}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`${FIGHTS_R2_KEY}: ${response.status}`);
+  const body: unknown = await response.json();
+  if (!isPlainRecord(body) || typeof body.completeAt !== 'number' || !Array.isArray(body.fights))
+    throw new Error(`${FIGHTS_R2_KEY}: not a fight list`);
+  return body as unknown as FightList;
 }
 
-export async function loadOwnFights(characterIds: readonly number[]): Promise<PilotFight[]> {
+export interface OwnFightList {
+  fights: PilotFight[];
+  through: string | null;
+}
+
+export async function loadOwnFights(characterIds: readonly number[]): Promise<OwnFightList> {
   const reads = await Promise.all(characterIds.map((id) => readKillIndex('pilots', id)));
-  return pilotFights(reads.flatMap((read) => read?.entry ?? [])).slice(0, OWN_FIGHTS_LISTED);
+  return {
+    fights: pilotFights(reads.flatMap((read) => read?.entry ?? [])).slice(0, OWN_FIGHTS_LISTED),
+    through: reads.find((read) => read !== null)?.through ?? null,
+  };
 }
 
 export type FightSearch =
   | { kind: 'system'; name: string; fights: Fight[] }
-  | { kind: 'entity'; name: string; fights: PilotFight[] }
+  | { kind: 'entity'; name: string; through: string; fights: PilotFight[] }
   | { kind: 'unknown' };
 
 async function searchSystem(
@@ -62,6 +74,7 @@ export async function searchFights(query: string): Promise<FightSearch> {
   return {
     kind: 'entity',
     name: entity.name,
+    through: read.through,
     fights: pilotFights([read.entry]).slice(0, OWN_FIGHTS_LISTED),
   };
 }

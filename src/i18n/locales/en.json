@@ -19439,7 +19439,8 @@
         "jumps_one": "{{shown}} jump",
         "jumps_other": "{{shown}} jumps",
         "lossCount_one": "{{shown}} loss",
-        "lossCount_other": "{{shown}} losses"
+        "lossCount_other": "{{shown}} losses",
+        "through": "Through {{date}}"
       }
     },
     "starMap": {

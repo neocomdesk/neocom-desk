@@ -151,7 +151,19 @@ export function findFights(
 }
 
 const overlaps = (a: Fight, b: Fight) =>
-  a.systemId === b.systemId && a.from <= b.to + BATTLE_GAP_MS && b.from <= a.to + BATTLE_GAP_MS;
+  a.systemId === b.systemId &&
+  a.from <= b.to + BATTLE_GAP_MS &&
+  b.from <= a.to + BATTLE_GAP_MS &&
+  a.groups.some(([id]) => b.groups.some(([other]) => other === id));
+
+const grown = (old: Fight, tail: Fight): Fight => ({
+  ...old,
+  to: Math.max(old.to, tail.to),
+  ships: Math.max(old.ships, tail.ships),
+  pods: Math.max(old.pods, tail.pods),
+  isk: Math.max(old.isk, tail.isk),
+  pilots: Math.max(old.pilots, tail.pilots),
+});
 
 export function mergeFights(
   previous: readonly Fight[],
@@ -161,6 +173,11 @@ export function mergeFights(
   const settled = previous.filter(
     (fight) => fight.from < windowStart && fight.to >= windowStart - FIGHTS_KEPT_MS
   );
-  const added = fresh.filter((fight) => !settled.some((old) => overlaps(old, fight)));
+  const added: Fight[] = [];
+  for (const fight of fresh) {
+    const index = settled.findIndex((old) => overlaps(old, fight));
+    if (index === -1) added.push(fight);
+    else settled[index] = grown(settled[index]!, fight);
+  }
   return [...added, ...settled].sort((a, b) => b.to - a.to);
 }

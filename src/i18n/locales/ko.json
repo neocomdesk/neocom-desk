@@ -18465,7 +18465,8 @@
         "jumps_one": "{{shown}}점프",
         "jumps_other": "{{shown}}점프",
         "lossCount_one": "손실 {{shown}}",
-        "lossCount_other": "손실 {{shown}}"
+        "lossCount_other": "손실 {{shown}}",
+        "through": "{{date}}까지"
       }
     },
     "starMap": {

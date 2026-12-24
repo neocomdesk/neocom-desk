@@ -77,7 +77,7 @@ describe('mergeFights', () => {
     pods: 0,
     isk: 1,
     pilots: 9,
-    groups: [],
+    groups: [[99000001, 1, 9]],
   });
   const windowStart = START;
 
@@ -89,9 +89,15 @@ describe('mergeFights', () => {
     expect(mergeFights([expired, old, before], [after], windowStart)).toEqual([after, old]);
   });
 
-  it('does not list the tail of an older fight a second time', () => {
+  it('carries a long fight on as one entry, run after run', () => {
     const old = fight(START - 10 * MINUTE_MS, START + 30 * MINUTE_MS);
-    const tail = fight(START, START + 30 * MINUTE_MS);
-    expect(mergeFights([old], [tail], windowStart)).toEqual([old]);
+    const later = mergeFights([old], [fight(START, START + 45 * MINUTE_MS)], windowStart);
+    expect(later).toEqual([{ ...old, to: START + 45 * MINUTE_MS }]);
+  });
+
+  it('keeps a fight between other groups apart from an older one next to it', () => {
+    const old = fight(START - 10 * MINUTE_MS, START);
+    const other: Fight = { ...fight(START + MINUTE_MS), groups: [[99000009, 1, 9]] };
+    expect(mergeFights([old], [other], windowStart)).toEqual([other, old]);
   });
 });

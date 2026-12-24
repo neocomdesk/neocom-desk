@@ -18465,7 +18465,8 @@
         "jumps_one": "{{shown}} 跳",
         "jumps_other": "{{shown}} 跳",
         "lossCount_one": "损失 {{shown}}",
-        "lossCount_other": "损失 {{shown}}"
+        "lossCount_other": "损失 {{shown}}",
+        "through": "截至 {{date}}"
       }
     },
     "starMap": {

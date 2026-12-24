@@ -20353,7 +20353,8 @@
         "jumps_one": "{{shown}} salto",
         "jumps_other": "{{shown}} saltos",
         "lossCount_one": "{{shown}} pérdida",
-        "lossCount_other": "{{shown}} pérdidas"
+        "lossCount_other": "{{shown}} pérdidas",
+        "through": "Hasta {{date}}"
       }
     },
     "starMap": {

@@ -25,10 +25,7 @@ const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
   fightList: vi.fn(),
 }));
-vi.mock('@/features/contractSearch/r2OfferSnapshot', () => ({
-  R2_SNAPSHOT_ORIGIN: 'https://data.test',
-  fetchJson: mocks.fightList,
-}));
+vi.mock('@/lib/fetchWithTimeout', () => ({ fetchWithTimeout: mocks.fightList }));
 vi.mock('@/esi/endpoints', async (original) => ({
   ...(await original<typeof import('@/esi/endpoints')>()),
   postUniverseIds: async () => ({}),
@@ -41,6 +38,9 @@ vi.mock('@/sde/solarSystems', () => ({
   lookupSolarSystem: async (id: number) => (id === TAMA.id ? TAMA : null),
   loadSolarSystemsById: async () => new Map([[TAMA.id, TAMA]]),
   loadSolarSystemsByName: async () => new Map([['tama', TAMA]]),
+}));
+vi.mock('@/features/route/useSolarSystems', () => ({
+  useSolarSystemList: () => ({ systems: [TAMA], failed: false, retry: () => {} }),
 }));
 vi.mock('@/features/places', () => ({ loadRegionName: async () => 'The Citadel' }));
 vi.mock('@/features/character/names', () => ({
@@ -108,7 +108,7 @@ beforeEach(() => {
   mocks.stored.mockReset().mockResolvedValue(stored(twoWay()));
   mocks.related.mockReset().mockResolvedValue([]);
   mocks.detail.mockReset();
-  mocks.fightList.mockReset().mockResolvedValue(null);
+  mocks.fightList.mockReset().mockResolvedValue(new Response(null, { status: 404 }));
 });
 
 describe('a battle report', () => {
@@ -316,6 +316,21 @@ describe('finding a fight without a link', () => {
     );
   });
 
+  it('shows no lists, and no error, before the fight list exists', async () => {
+    show('/travel/battles');
+    await waitFor(() => expect(mocks.fightList).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText('Loading fights')).not.toBeInTheDocument());
+    expect(screen.queryByText("Fights couldn't be read")).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Happening now' })).not.toBeInTheDocument();
+  });
+
+  it('suggests systems as the name is typed', async () => {
+    show('/travel/battles');
+    await userEvent.type(screen.getByRole('combobox'), 'ta');
+    await userEvent.click(await screen.findByRole('option', { name: /Tama/ }));
+    expect(await screen.findByRole('heading', { name: 'Fights · Tama' })).toBeInTheDocument();
+  });
+
   it('says so when nothing has the name', async () => {
     show('/travel/battles');
     await userEvent.type(screen.getByRole('combobox'), 'Nobody');
@@ -325,7 +340,7 @@ describe('finding a fight without a link', () => {
 
   it('shows what is being fought now and the biggest fights', async () => {
     const now = Date.now();
-    mocks.fightList.mockResolvedValue({
+    const list = {
       completeAt: now,
       fights: [
         {
@@ -340,11 +355,10 @@ describe('finding a fight without a link', () => {
           groups: [[RED, 1, 7]],
         },
       ],
-    });
+    };
+    mocks.fightList.mockImplementation(async () => Response.json(list));
     show('/travel/battles');
     expect(await screen.findByRole('heading', { name: 'Happening now' })).toBeInTheDocument();
-    expect(
-      await screen.findAllByRole('link', { name: /Tama.*Still going.*Northwind Compact/ })
-    ).toHaveLength(2);
+    expect(await screen.findAllByRole('link', { name: /Tama.*Northwind Compact/ })).toHaveLength(2);
   });
 });

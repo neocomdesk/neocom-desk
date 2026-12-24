@@ -173,12 +173,15 @@ function fightKill(kill: StoredKill): FightKill {
   };
 }
 
-async function writeFights(deps: KillStoreDeps, state: KillStoreState): Promise<void> {
+async function writeFights(deps: KillStoreDeps, state: KillStoreState, now: number): Promise<void> {
   const { completeAt } = state;
   if (completeAt === null) return;
-  const windowStart = completeAt - LATEST_KILLS_COVER_MS;
-  const recent = state.held
-    .map(({ kill }) => fightKill(kill))
+  const windowStart = now - LATEST_KILLS_COVER_MS;
+  const recent = mergeKills(
+    [],
+    state.held.map(({ kill }) => kill)
+  )
+    .map(fightKill)
     .filter((kill) => kill.time >= windowStart);
   const previous = await deps.get(FIGHTS_R2_KEY);
   const list: FightList = {
@@ -266,9 +269,11 @@ export async function updateKillStore(deps: KillStoreDeps): Promise<KillStoreSta
       .filter((entry) => isStillNeeded(entry, startedAt)),
   };
   await writeLatest(deps, state, plan.isRecent);
-  await writeFights(deps, state);
   if (stored) await pruneDays(deps, stored.prunedThrough, pruneThrough);
   await deps.put(KILL_STORE_STATE_R2_KEY, gzipSync(JSON.stringify(state)), STATE_HEADERS);
+  await writeFights(deps, state, startedAt).catch((error: unknown) => {
+    console.warn('Fight list not written', { error });
+  });
   console.info('Kill store updated', {
     newKills: fresh.length,
     behind: head - state.cursor,

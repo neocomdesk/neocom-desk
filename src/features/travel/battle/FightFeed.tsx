@@ -1,11 +1,24 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FilterChip, LoadFailedState, Panel, SegmentedControl, Spinner } from '@/components/ui';
+import {
+  DataAgeBadge,
+  FilterChip,
+  LoadFailedState,
+  Panel,
+  SegmentedControl,
+  Spinner,
+} from '@/components/ui';
 import { securityBand } from '@/engine/securityStatus';
 import { jumpsFromCurrent } from '@/features/route/jumpsFromCurrent';
-import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
+import { isStillGoing } from '@/engine/losses/battle';
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
 import { useTicker } from '@/lib/ticker';
-import { useKeptLoad, useKeyedLoad, useWindowedLoad } from '@/lib/useAsyncLoad';
+import {
+  useKeptLoad,
+  useKeptWhileRereading,
+  useKeyedLoad,
+  useWindowedLoad,
+} from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
 import type { Fight } from '../../../../functions/src/fights';
@@ -14,7 +27,6 @@ import { FightRows } from './FightRows';
 import { useTopRows } from './useBattleRows';
 
 const NEAR_JUMPS = 10;
-const NOW_MS = HOUR_MS;
 const NOW_LISTED = 8;
 const BIGGEST_LISTED = 8;
 const FILTERS = ['all', 'near', 'highsec', 'lowsec', 'nullsec'] as const;
@@ -26,9 +38,12 @@ export function FightFeed() {
   const { t } = useTranslation();
   const now = useTicker(MINUTE_MS);
   const characterId = useActiveCharacter((state) => state.activeCharacterId);
-  const [filter, setFilter] = useState<Filter>('all');
+  const [chosen, setFilter] = useState<Filter>('all');
   const [span, setSpan] = useState<Span>('day');
-  const list = useWindowedLoad('fights', loadFightList, 5 * MINUTE_MS);
+  const list = useKeptWhileRereading(
+    useWindowedLoad('fights', loadFightList, 5 * MINUTE_MS),
+    'fights'
+  );
   const fights = list.data?.fights;
 
   const loadContext = useCallback(async () => {
@@ -43,6 +58,7 @@ export function FightFeed() {
   ).data;
 
   const jumps = context?.jumps;
+  const filter = chosen === 'near' && !jumps?.size ? 'all' : chosen;
   const matching = useMemo(() => {
     const matches = (fight: Fight) => {
       if (filter === 'all') return true;
@@ -52,7 +68,7 @@ export function FightFeed() {
     };
     return (fights ?? []).filter(matches);
   }, [fights, filter, jumps, context]);
-  const current = matching.filter((fight) => now - fight.to < NOW_MS);
+  const current = matching.filter((fight) => isStillGoing(fight.to, now));
   const biggest = matching
     .filter((fight) => now - fight.to < (span === 'day' ? DAY_MS : 7 * DAY_MS))
     .sort((a, b) => b.isk - a.isk)
@@ -85,8 +101,16 @@ export function FightFeed() {
           />
         ))}
       </div>
-      <Panel title={t('travel.battle.discover.now')} padded={false}>
-        {current.length === 0 ? empty : <FightRows fights={top.shown} now={now} jumps={jumps} />}
+      <Panel
+        title={t('travel.battle.discover.now')}
+        meta={<DataAgeBadge date={new Date(list.data.completeAt)} alwaysVisible />}
+        padded={false}
+      >
+        {current.length === 0 ? (
+          empty
+        ) : (
+          <FightRows fights={top.shown} now={now} jumps={jumps} markOngoing={false} />
+        )}
         {top.toggle && <div className="border-t border-line px-2 pt-1 pb-2">{top.toggle}</div>}
       </Panel>
       <Panel

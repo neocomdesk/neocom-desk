@@ -20353,7 +20353,8 @@
         "jumps_one": "{{shown}} saut",
         "jumps_other": "{{shown}} sauts",
         "lossCount_one": "{{shown}} perte",
-        "lossCount_other": "{{shown}} pertes"
+        "lossCount_other": "{{shown}} pertes",
+        "through": "Jusqu’au {{date}}"
       }
     },
     "starMap": {

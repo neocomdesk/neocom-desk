@@ -18465,7 +18465,8 @@
         "jumps_one": "{{shown}}ジャンプ",
         "jumps_other": "{{shown}}ジャンプ",
         "lossCount_one": "ロス{{shown}}",
-        "lossCount_other": "ロス{{shown}}"
+        "lossCount_other": "ロス{{shown}}",
+        "through": "{{date}}まで"
       }
     },
     "starMap": {
