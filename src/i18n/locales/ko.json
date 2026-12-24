@@ -363,7 +363,8 @@
         "eve-workbench-failed": "EVE Workbench에 연결하지 못했어요. 잠시 후 다시 시도하세요.",
         "killmail-not-found": "zKillboard에서 해당 킬메일을 찾지 못했어요.",
         "killmail-unreachable": "zKillboard가 응답하지 않아요. 오프라인이거나 서버가 바쁠 수 있어요. 잠시 후 다시 시도하거나 피팅을 EFT 텍스트로 붙여넣으세요.",
-        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요."
+        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요.",
+        "eveship-failed": "이 EVEShip.fit 링크를 읽지 못했어요. 링크가 잘렸거나 아이템 데이터를 내려받지 못했을 수 있어요. 링크를 확인하고 다시 시도하세요."
       },
       "tooLargeToShare": "이 피팅은 불러왔지만 링크에 담기에는 너무 커요.",
       "tooLargeToShareDraft": "초안이 이 기기에 보관되므로, 다른 피팅을 열기 전에는 새로고침해도 복원돼요.",
@@ -879,7 +880,7 @@
       "emptyTitle": "아직 피팅이 없어요",
       "emptyHint": "피팅은 함선에 장착한 모듈 구성이에요. 조종하는 함선에서 시작하거나, 위에서 선체를 검색하거나, <shipTree>함선 트리</shipTree>를 둘러보세요.",
       "fitFlown": "{{ship}} 피팅하기",
-      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록을 붙여넣을 수도 있어요.",
+      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록이나 피팅 링크를 붙여넣을 수도 있어요.",
       "importHint_touch": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요.",
       "noMatches": "검색에 맞는 피팅이 없어요.",
       "noMatchesInSource": "{{source}}에는 검색에 맞는 항목이 없어요.",
@@ -17027,7 +17028,7 @@
     "openInJanice": "Janice에서 감정 열기 (감정 페이지)",
     "submitPaste": "붙여넣은 목록이나 피팅 제출 (모든 붙여넣기 상자)",
     "pasteTitle": "어디서든 붙여넣기",
-    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄을 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
+    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄이나 링크를 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
     "paste": "붙여넣기",
     "pasteOffline": "오프라인에서는 붙여넣은 내용을 읽지 못했어요. 한 번 연결해서 아이템 데이터를 다운로드하세요.",
     "pasteDestinations": {
@@ -17035,8 +17036,12 @@
         "label": "조사 스캔",
         "opens": "내 채굴 조사에 추가"
       },
+      "battle": {
+        "label": "zKillboard 링크",
+        "opens": "\"전투\" 탭에서 해당 교전이 열림"
+      },
       "fitting": {
-        "label": "EFT 피팅",
+        "label": "피팅: EFT 텍스트 또는 링크",
         "opens": "피팅에서 열림"
       },
       "dscan": {
@@ -18526,14 +18531,40 @@
       "kills_other": "킬 {{shown}}건",
       "finalBlows_other": "최후의 일격 {{shown}}회",
       "finder": {
-        "title": "전투 보고서 열기",
-        "label": "전투 중 발생한 킬 또는 zKillboard \"related kills\" 링크를 붙여넣어 주세요",
-        "open": "열기",
-        "notALink": "킬 링크가 아니에요. zKillboard 링크나 게임의 외부 킬 링크를 복사해 주세요.",
+        "label": "성계, 파일럿, 코퍼레이션, 얼라이언스 또는 킬 링크",
+        "open": "검색",
         "unreadable": "링크를 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
-        "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요."
+        "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요.",
+        "results": "전투 · {{name}}",
+        "noMatch": "“{{query}}”와 일치하는 항목이 없습니다. 전체 이름을 입력하거나 킬 링크를 붙여넣으세요.",
+        "lastDays_one": "최근 {{count}}일",
+        "lastDays_other": "최근 {{count}}일"
       },
-      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요."
+      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요.",
+      "discover": {
+        "yours": "내 전투",
+        "now": "진행 중",
+        "biggest": "최대 규모",
+        "span": "기간",
+        "day": "24시간",
+        "week": "7일",
+        "filter": "전투 필터",
+        "none": "전투 없음",
+        "loading": "전투를 불러오는 중",
+        "failed": "전투를 읽지 못했습니다",
+        "filters": {
+          "all": "전체",
+          "near": "내 근처",
+          "highsec": "하이섹",
+          "lowsec": "로우섹",
+          "nullsec": "널섹"
+        },
+        "jumps_one": "{{count}}점프",
+        "jumps_other": "{{count}}점프",
+        "lossCount_one": "손실 {{count}}",
+        "lossCount_other": "손실 {{count}}",
+        "through": "{{date}}까지"
+      }
     },
     "starMap": {
       "applicationLabel": "성계도. 방향키로 이동, 더하기와 빼기로 확대/축소.",

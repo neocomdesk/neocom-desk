@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, type To } from 'react-router-dom';
 import '@/i18n';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { TooltipProvider } from '@/components/ui';
@@ -23,6 +23,12 @@ const mocks = vi.hoisted(() => ({
   stored: vi.fn(),
   related: vi.fn(),
   detail: vi.fn(),
+  fightList: vi.fn(),
+}));
+vi.mock('@/lib/fetchWithTimeout', () => ({ fetchWithTimeout: mocks.fightList }));
+vi.mock('@/esi/endpoints', async (original) => ({
+  ...(await original<typeof import('@/esi/endpoints')>()),
+  postUniverseIds: async () => ({}),
 }));
 vi.mock('../killStore', () => ({ readStoredKillsBetween: mocks.stored }));
 vi.mock('@/lib/zkillboardRelated', () => ({ fetchRelatedKills: mocks.related }));
@@ -30,6 +36,11 @@ vi.mock('../pilotKillmailFit', () => ({ loadKillmailDetail: mocks.detail }));
 vi.mock('@/sde/solarSystems', () => ({
   lookupSolarSystemByName: async (name: string) => (name === 'Tama' ? TAMA : null),
   lookupSolarSystem: async (id: number) => (id === TAMA.id ? TAMA : null),
+  loadSolarSystemsById: async () => new Map([[TAMA.id, TAMA]]),
+  loadSolarSystemsByName: async () => new Map([['tama', TAMA]]),
+}));
+vi.mock('@/features/route/useSolarSystems', () => ({
+  useSolarSystemList: () => ({ systems: [TAMA], failed: false, retry: () => {} }),
 }));
 vi.mock('@/features/places', () => ({ loadRegionName: async () => 'The Citadel' }));
 vi.mock('@/features/character/names', () => ({
@@ -78,7 +89,7 @@ const fourWay = () => {
 const stored = (kills: RecentKill[]) => ({ kills, readAt: Date.now() });
 
 const LINK = '/travel/battles/Tama/2026-12-22-2104';
-function show(path = LINK) {
+function show(path: To = LINK) {
   return render(
     <TooltipProvider>
       <MemoryRouter initialEntries={[path]}>
@@ -97,6 +108,7 @@ beforeEach(() => {
   mocks.stored.mockReset().mockResolvedValue(stored(twoWay()));
   mocks.related.mockReset().mockResolvedValue([]);
   mocks.detail.mockReset();
+  mocks.fightList.mockReset().mockResolvedValue(new Response(null, { status: 404 }));
 });
 
 describe('a battle report', () => {
@@ -247,8 +259,8 @@ describe('a battle report', () => {
 
 describe('opening a battle from a kill link', () => {
   const open = async (text: string) => {
-    await userEvent.type(screen.getByRole('textbox'), text);
-    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    await userEvent.type(screen.getByRole('combobox'), text);
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
   };
 
   it('goes to the report for that kill', async () => {
@@ -274,6 +286,23 @@ describe('opening a battle from a kill link', () => {
     expect(mocks.detail).not.toHaveBeenCalled();
   });
 
+  it('opens a link pasted anywhere in the app, and says when it cannot', async () => {
+    const pasted = {
+      pathname: '/travel/battles',
+      state: { battleLinkText: 'https://zkillboard.com/kill/123/' },
+    };
+    mocks.detail.mockResolvedValueOnce(null);
+    const { unmount } = show(pasted);
+    expect(await screen.findByText(/couldn't be read/)).toBeInTheDocument();
+    mocks.detail.mockResolvedValue({ systemId: TAMA.id, time: new Date(START).toISOString() });
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
+    unmount();
+
+    show(pasted);
+    expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
+  });
+
   it('opens the no-fight page for a related link to a quiet hour', async () => {
     mocks.stored.mockResolvedValue(stored([]));
     show('/travel/battles');
@@ -285,10 +314,68 @@ describe('opening a battle from a kill link', () => {
     mocks.detail.mockResolvedValue(null);
     show('/travel/battles/Tama/yesterday');
     expect(screen.getByText(/battle link isn't complete/)).toBeInTheDocument();
-    await open('Tama');
-    expect(screen.getByText(/isn't a kill link/)).toBeInTheDocument();
-    await userEvent.clear(screen.getByRole('textbox'));
+    await userEvent.clear(screen.getByRole('combobox'));
     await open('zkillboard.com/kill/5');
     expect(await screen.findByText(/couldn't be read/)).toBeInTheDocument();
+  });
+});
+
+describe('finding a fight without a link', () => {
+  const rowLink = () => screen.findByRole('link', { name: /Tama.*Northwind Compact.*1\.1B/ });
+
+  it('lists a system’s fights by its name', async () => {
+    const now = Date.now();
+    mocks.stored.mockResolvedValue(stored(twoWay().map((entry) => ({ ...entry, time: now }))));
+    show('/travel/battles?q=tama');
+    expect(await rowLink()).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^\/travel\/battles\/Tama\//)
+    );
+  });
+
+  it('shows no lists, and no error, before the fight list exists', async () => {
+    show('/travel/battles');
+    await waitFor(() => expect(mocks.fightList).toHaveBeenCalled());
+    await waitFor(() => expect(screen.queryByText('Loading fights')).not.toBeInTheDocument());
+    expect(screen.queryByText("Fights couldn't be read")).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Happening now' })).not.toBeInTheDocument();
+  });
+
+  it('suggests systems as the name is typed', async () => {
+    show('/travel/battles');
+    await userEvent.type(screen.getByRole('combobox'), 'ta');
+    await userEvent.click(await screen.findByRole('option', { name: /Tama/ }));
+    expect(await screen.findByRole('heading', { name: 'Fights · Tama' })).toBeInTheDocument();
+  });
+
+  it('says so when nothing has the name', async () => {
+    show('/travel/battles');
+    await userEvent.type(screen.getByRole('combobox'), 'Nobody');
+    await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(await screen.findByText(/Nothing matches “Nobody”/)).toBeInTheDocument();
+  });
+
+  it('shows what is being fought now and the biggest fights', async () => {
+    const now = Date.now();
+    const list = {
+      completeAt: now,
+      fights: [
+        {
+          systemId: TAMA.id,
+          at: now,
+          from: now - 10 * MINUTE_MS,
+          to: now,
+          ships: 8,
+          pods: 1,
+          isk: 1.1e9,
+          pilots: 12,
+          groups: [[RED, 1, 7]],
+        },
+      ],
+    };
+    mocks.fightList.mockImplementation(async () => Response.json(list));
+    show('/travel/battles');
+    expect(await screen.findByRole('heading', { name: 'Happening now' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('link', { name: /Tama.*Northwind Compact/ })).toHaveLength(2);
   });
 });

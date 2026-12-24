@@ -375,7 +375,8 @@
         "eve-workbench-failed": "Impossible de joindre EVE Workbench. Réessayez dans un instant.",
         "killmail-not-found": "Ce killmail est introuvable sur zKillboard.",
         "killmail-unreachable": "zKillboard n'a pas répondu. Vous êtes peut-être hors ligne, ou le service est surchargé. Réessayez dans un instant, ou collez plutôt le fit en texte EFT.",
-        "killmail-failed": "Impossible de récupérer ce killmail depuis EVE. Réessayez dans un instant."
+        "killmail-failed": "Impossible de récupérer ce killmail depuis EVE. Réessayez dans un instant.",
+        "eveship-failed": "Impossible de lire ce lien EVEShip.fit. Il est peut-être incomplet, ou les données d’objets n’ont pas pu être téléchargées. Vérifiez le lien et réessayez."
       },
       "tooLargeToShare": "Ce fitting est chargé, mais trop volumineux pour tenir dans un lien.",
       "tooLargeToShareDraft": "Un brouillon est conservé sur cet appareil : un rechargement le restaure jusqu'à ce que vous ouvriez un autre fitting.",
@@ -945,7 +946,7 @@
       "emptyTitle": "Aucun fitting pour l'instant",
       "emptyHint": "Un fitting est l'ensemble des modules d'un vaisseau. Partez du vaisseau que vous pilotez, cherchez une coque ci-dessus, ou parcourez l'<shipTree>arbre des vaisseaux</shipTree>.",
       "fitFlown": "Équiper votre {{ship}}",
-      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT.",
+      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT ou un lien de fit.",
       "importHint_touch": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings.",
       "noMatches": "Aucun fitting ne correspond à cette recherche.",
       "noMatchesInSource": "Rien dans {{source}} ne correspond à cette recherche.",
@@ -18771,7 +18772,7 @@
     "openInJanice": "Ouvrir l’évaluation dans Janice (page Évaluation)",
     "submitPaste": "Valider une liste ou un fit collé (toute zone de collage)",
     "pasteTitle": "Coller n’importe où",
-    "pasteHint": "Hors d’une zone de texte, collez un fit, un Plan de compétences, une liste d’objets ou de blueprints (inventaire, soute ou contrat), une liste Local ou un D-Scan : il s’ouvre dans la bonne page. Coller plusieurs lignes dans Aller à fait de même. Retour vous ramène.",
+    "pasteHint": "Hors d’une zone de texte, collez un fit, un Plan de compétences, une liste d’objets ou de blueprints (inventaire, soute ou contrat), une liste Local ou un D-Scan : il s’ouvre dans la bonne page. Coller plusieurs lignes ou un lien dans Aller à fait de même. Retour vous ramène.",
     "paste": "Coller",
     "pasteOffline": "Impossible de lire ce collage hors ligne. Connectez-vous une fois pour télécharger les données d’objets.",
     "pasteDestinations": {
@@ -18779,8 +18780,12 @@
         "label": "Scan de relevé",
         "opens": "S’ajoute à votre Relevé de minage"
       },
+      "battle": {
+        "label": "Lien zKillboard",
+        "opens": "Ouvre le combat dans Batailles"
+      },
       "fitting": {
-        "label": "Fit EFT",
+        "label": "Fit : texte EFT ou lien",
         "opens": "S’ouvre dans Fittings"
       },
       "dscan": {
@@ -20414,14 +20419,40 @@
       "finalBlows_many": "{{shown}} coups finals",
       "finalBlows_other": "{{shown}} coups finals",
       "finder": {
-        "title": "Ouvrir un rapport de bataille",
-        "label": "Collez le lien d'un kill du combat, ou un lien « related kills » de zKillboard",
-        "open": "Ouvrir",
-        "notALink": "Ce n'est pas un lien de kill. Copiez-en un depuis zKillboard, ou le lien externe du kill depuis le jeu.",
+        "label": "Système, pilote, corporation, alliance ou lien de kill",
+        "open": "Rechercher",
         "unreadable": "Impossible de lire ce lien. Réessayez dans une minute.",
-        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
+        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat.",
+        "results": "Combats · {{name}}",
+        "noMatch": "Aucun résultat pour « {{query}} ». Saisissez le nom complet ou collez un lien de kill.",
+        "lastDays_one": "{{count}} dernier jour",
+        "lastDays_other": "{{count}} derniers jours"
       },
-      "emptySide": "Chaque camp doit compter au moins un groupe."
+      "emptySide": "Chaque camp doit compter au moins un groupe.",
+      "discover": {
+        "yours": "Vos combats",
+        "now": "En ce moment",
+        "biggest": "Les plus gros",
+        "span": "Période",
+        "day": "24 h",
+        "week": "7 jours",
+        "filter": "Filtrer les combats",
+        "none": "Aucun combat",
+        "loading": "Chargement des combats",
+        "failed": "Impossible de lire les combats",
+        "filters": {
+          "all": "Tous",
+          "near": "Près de moi",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} saut",
+        "jumps_other": "{{count}} sauts",
+        "lossCount_one": "{{count}} perte",
+        "lossCount_other": "{{count}} pertes",
+        "through": "Jusqu’au {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",

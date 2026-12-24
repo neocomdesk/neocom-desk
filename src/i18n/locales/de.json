@@ -369,7 +369,8 @@
         "eve-workbench-failed": "EVE Workbench war nicht erreichbar. Versuchen Sie es gleich noch einmal.",
         "killmail-not-found": "Diese Killmail wurde auf zKillboard nicht gefunden.",
         "killmail-unreachable": "zKillboard hat nicht geantwortet. Möglicherweise sind Sie offline oder der Dienst ist ausgelastet. Versuchen Sie es gleich noch einmal oder fügen Sie das Fitting stattdessen als EFT-Text ein.",
-        "killmail-failed": "Diese Killmail konnte nicht von EVE abgerufen werden. Versuchen Sie es gleich noch einmal."
+        "killmail-failed": "Diese Killmail konnte nicht von EVE abgerufen werden. Versuchen Sie es gleich noch einmal.",
+        "eveship-failed": "Dieser EVEShip.fit-Link konnte nicht gelesen werden. Vielleicht ist er unvollständig, oder die Gegenstandsdaten konnten nicht heruntergeladen werden. Prüfen Sie den Link und versuchen Sie es erneut."
       },
       "tooLargeToShare": "Dieses Fitting ist geladen, aber zu groß für einen Link.",
       "tooLargeToShareDraft": "Ein Entwurf bleibt auf diesem Gerät erhalten, daher bringt ihn ein Neuladen zurück, bis Sie ein anderes Fitting öffnen.",
@@ -912,7 +913,7 @@
       "emptyTitle": "Noch keine Fittings",
       "emptyHint": "Ein Fitting ist die Zusammenstellung der Module auf einem Schiff. Starten Sie mit dem Schiff, das Sie fliegen, suchen Sie oben nach einem Rumpf oder stöbern Sie im <shipTree>Schiffsbaum</shipTree>.",
       "fitFlown": "{{ship}} fitten",
-      "importHint": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei. Sie können auch überall in der App Strg+V drücken, um einen EFT-Block einzufügen.",
+      "importHint": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei. Sie können auch überall in der App Strg+V drücken, um einen EFT-Block oder einen Fitting-Link einzufügen.",
       "importHint_touch": "Fügen Sie einen EFT-Block (den Fitting-Text, den EVE und andere Fitting-Tools kopieren) oder einen Link ein oder wählen Sie eine Fitting-Datei.",
       "noMatches": "Kein Fitting passt zu dieser Suche.",
       "noMatchesInSource": "Unter {{source}} passt nichts zu dieser Suche.",
@@ -17928,7 +17929,7 @@
     "openInJanice": "Die Schätzung in Janice öffnen (Schätzungsseite)",
     "submitPaste": "Eine eingefügte Liste oder ein Fitting absenden (jedes Einfügefeld)",
     "pasteTitle": "Überall einfügen",
-    "pasteHint": "Fügen Sie außerhalb eines Textfelds ein Fitting, einen Skillplan, eine Gegenstands- oder Blaupausenliste (Inventar, Frachtraum oder Kontrakt), eine Lokal-Liste oder einen D-Scan ein, und es öffnet sich auf der passenden Seite. Mehrere Zeilen in Gehe zu einzufügen tut dasselbe. Zurück bringt Sie zurück.",
+    "pasteHint": "Fügen Sie außerhalb eines Textfelds ein Fitting, einen Skillplan, eine Gegenstands- oder Blaupausenliste (Inventar, Frachtraum oder Kontrakt), eine Lokal-Liste oder einen D-Scan ein, und es öffnet sich auf der passenden Seite. Mehrere Zeilen oder einen Link in Gehe zu einzufügen tut dasselbe. Zurück bringt Sie zurück.",
     "paste": "Einfügen",
     "pasteOffline": "Dieses Einfügen konnte offline nicht gelesen werden. Verbinden Sie sich einmal, um Gegenstandsdaten herunterzuladen.",
     "pasteDestinations": {
@@ -17936,8 +17937,12 @@
         "label": "Vermessungs-Scan",
         "opens": "Wird Ihrer Bergbau-Vermessung hinzugefügt"
       },
+      "battle": {
+        "label": "zKillboard-Link",
+        "opens": "Öffnet den Kampf unter Kämpfe"
+      },
       "fitting": {
-        "label": "EFT-Fitting",
+        "label": "Fitting: EFT-Text oder Link",
         "opens": "Öffnet sich in Fittings"
       },
       "dscan": {
@@ -19499,14 +19504,40 @@
       "finalBlows_one": "{{shown}} Todesstoß",
       "finalBlows_other": "{{shown}} Todesstöße",
       "finder": {
-        "title": "Kampfbericht öffnen",
-        "label": "Link zu einem Kill aus dem Kampf oder zu den „Related Kills“ von zKillboard einfügen",
-        "open": "Öffnen",
-        "notALink": "Das ist kein Kill-Link. Kopieren Sie einen von zKillboard oder den externen Kill-Link aus dem Spiel.",
+        "label": "System, Pilot, Corporation, Allianz oder Kill-Link",
+        "open": "Suchen",
         "unreadable": "Dieser Link konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
-        "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein."
+        "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein.",
+        "results": "Kämpfe · {{name}}",
+        "noMatch": "Nichts passt zu „{{query}}“. Gib den vollständigen Namen ein oder füge einen Kill-Link ein.",
+        "lastDays_one": "Letzter {{count}} Tag",
+        "lastDays_other": "Letzte {{count}} Tage"
       },
-      "emptySide": "Jede Seite braucht mindestens eine Gruppe."
+      "emptySide": "Jede Seite braucht mindestens eine Gruppe.",
+      "discover": {
+        "yours": "Deine Kämpfe",
+        "now": "Läuft gerade",
+        "biggest": "Größte",
+        "span": "Zeitraum",
+        "day": "24 Std.",
+        "week": "7 Tage",
+        "filter": "Kämpfe filtern",
+        "none": "Keine Kämpfe",
+        "loading": "Kämpfe werden geladen",
+        "failed": "Kämpfe konnten nicht gelesen werden",
+        "filters": {
+          "all": "Alle",
+          "near": "In meiner Nähe",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} Sprung",
+        "jumps_other": "{{count}} Sprünge",
+        "lossCount_one": "{{count}} Verlust",
+        "lossCount_other": "{{count}} Verluste",
+        "through": "Bis {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Sternenkarte. Pfeiltasten bewegen, Plus und Minus zoomen.",

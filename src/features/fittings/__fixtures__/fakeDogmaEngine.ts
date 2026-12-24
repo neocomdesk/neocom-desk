@@ -21,6 +21,8 @@ export function fakeDogmaEngine(overrides: Partial<DogmaEngine> = {}): DogmaEngi
     moduleChargeCapacity: vi.fn(() => 0),
     chargesMissingSkills: vi.fn(() => new Set<number>()),
     compareCharges: vi.fn(() => []),
+    esfLinkToEft: vi.fn(() => ''),
+    eveShipLinkToEft: vi.fn(() => ''),
     ...overrides,
   };
 }

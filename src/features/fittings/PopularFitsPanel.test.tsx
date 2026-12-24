@@ -140,6 +140,7 @@ function sources(overrides: Partial<PopularFitsSources> = {}): PopularFitsSource
         killmailHash: never,
         killmailVictim: never,
         eveWorkbenchEft: never,
+        eveShipEft: async () => '',
       }),
     typeName: (typeId) => Promise.resolve(NAMES[typeId] ?? `Type ${typeId}`),
     skillLevels: () => Promise.resolve(ALL_TRAINED),

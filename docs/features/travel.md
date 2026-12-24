@@ -95,7 +95,7 @@ Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logg
 
 - **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
 - **Insurgency:** Race to win, map, and corruption and suppression per system.
-- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days. Figures over an hour old carry a notice.
+- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days, and days we did not save can be filled from EVE Ref (`public-data-faction-warfare-history.yml`, run by hand). Figures over an hour old carry a notice.
 - Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
 
 ## Route Safety (`/travel/route`)
@@ -272,7 +272,7 @@ One fight on one page: system, time, ISK destroyed, up to three Sides, Others, a
 - Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
 - States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
 - Each alliance or corporation row opens to its pilots (`BattlePilots`, from `battlePilots`): kills, final blows, every ship seen in, and a link to each killmail lost. Pilot names are asked for only when a row opens. Stream mode hides the rows.
-- Bare `/travel/battles` opens a fight from a pasted kill link, or the fight with the most kills in the hour of a zKillboard related link (`BattleFinder`, `mainFightKill`). The Kills nearby tab of a killmail links to its fight.
+- Bare `/travel/battles` opens a fight from a pasted kill link, or the fight with the most kills in the hour of a zKillboard related link (`BattleFinder`, `mainFightKill`). Pasting either link anywhere in the app does the same. The Kills nearby tab of a killmail links to its fight.
 - Stream mode (`?embed=1`) shows three ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 
 ## Settings > Travel (`src/features/settings/TravelSettingsPanel.tsx`)

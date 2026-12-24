@@ -369,7 +369,8 @@
         "eve-workbench-failed": "EVE Workbench couldn't be reached. Try again in a moment.",
         "killmail-not-found": "That killmail couldn't be found on zKillboard.",
         "killmail-unreachable": "zKillboard didn't answer. You may be offline, or it may be busy. Try again in a moment, or paste the fit as EFT text instead.",
-        "killmail-failed": "Couldn't get that killmail from EVE. Try again in a moment."
+        "killmail-failed": "Couldn't get that killmail from EVE. Try again in a moment.",
+        "eveship-failed": "That EVEShip.fit link couldn't be read. It may be incomplete, or the item data couldn't be downloaded. Check the link and try again."
       },
       "tooLargeToShare": "This Fitting is loaded, but too large to carry in a link.",
       "tooLargeToShareDraft": "A draft is kept on this device, so a reload brings it back until you open another Fitting.",
@@ -912,7 +913,7 @@
       "emptyTitle": "No fittings yet",
       "emptyHint": "A fitting is the set of modules on a ship. Start from the ship you fly, search for a hull above, or browse the <shipTree>Ship Tree</shipTree>.",
       "fitFlown": "Fit your {{ship}}",
-      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block.",
+      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block or a fitting link.",
       "importHint_touch": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file.",
       "noMatches": "No fitting matches that search.",
       "noMatchesInSource": "Nothing under {{source}} matches that search.",
@@ -17929,7 +17930,7 @@
     "openInJanice": "Open the appraisal in Janice (Appraisal page)",
     "submitPaste": "Submit a pasted list or fit (any paste box)",
     "pasteTitle": "Paste anywhere",
-    "pasteHint": "Outside a text box, paste a fit, Skill Plan, item or blueprint list (inventory, cargo or contract), Local list or D-Scan and it opens in the right page. Pasting several lines into Go to does the same. Back returns you.",
+    "pasteHint": "Outside a text box, paste a fit, Skill Plan, item or blueprint list (inventory, cargo or contract), Local list or D-Scan and it opens in the right page. Pasting several lines or a link into Go to does the same. Back returns you.",
     "paste": "Paste",
     "pasteOffline": "Couldn't read that paste offline. Connect once to download item data.",
     "pasteDestinations": {
@@ -17937,8 +17938,12 @@
         "label": "Survey scan",
         "opens": "Adds to your Mining Survey"
       },
+      "battle": {
+        "label": "zKillboard link",
+        "opens": "Opens the fight in Battles"
+      },
       "fitting": {
-        "label": "EFT fitting",
+        "label": "Fitting: EFT text or a link",
         "opens": "Opens in Fittings"
       },
       "dscan": {
@@ -19500,14 +19505,40 @@
       "finalBlows_one": "{{shown}} final blow",
       "finalBlows_other": "{{shown}} final blows",
       "finder": {
-        "title": "Open a battle report",
-        "label": "Paste a link to any kill from the fight, or a zKillboard related kills link",
-        "open": "Open",
-        "notALink": "That isn't a kill link. Copy one from zKillboard, or an External Kill Link from the game.",
+        "label": "System, pilot, corporation, alliance, or kill link",
+        "open": "Search",
         "unreadable": "That link couldn't be read. Try again in a minute.",
-        "badLink": "That battle link isn't complete. Paste a kill from the fight instead."
+        "badLink": "That battle link isn't complete. Paste a kill from the fight instead.",
+        "results": "Fights · {{name}}",
+        "noMatch": "Nothing matches “{{query}}”. Use the full name or paste a kill link.",
+        "lastDays_one": "Last {{count}} day",
+        "lastDays_other": "Last {{count}} days"
       },
-      "emptySide": "Give every side at least one group."
+      "emptySide": "Give every side at least one group.",
+      "discover": {
+        "yours": "Your fights",
+        "now": "Happening now",
+        "biggest": "Biggest",
+        "span": "Period",
+        "day": "24 h",
+        "week": "7 days",
+        "filter": "Filter fights",
+        "none": "No fights here",
+        "loading": "Loading fights",
+        "failed": "Fights couldn't be read",
+        "filters": {
+          "all": "All",
+          "near": "Near me",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} jump",
+        "jumps_other": "{{count}} jumps",
+        "lossCount_one": "{{count}} loss",
+        "lossCount_other": "{{count}} losses",
+        "through": "Through {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Star Map. Arrow keys move, plus and minus zoom.",
