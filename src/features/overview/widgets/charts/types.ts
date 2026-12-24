@@ -326,6 +326,7 @@ export interface RouteSystem {
   name: string;
   security: number | null;
   kills?: number;
+  capped?: boolean;
   flag?: string;
 }
 

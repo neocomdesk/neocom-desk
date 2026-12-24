@@ -236,7 +236,7 @@ export function KillLocationModal({
         : [
             t('travel.kills.modal.hullOn', {
               hull: hullName,
-              count: hull.kills,
+              count: formatAtLeast(hull.kills, capped),
               total: formatAtLeast(allKills.length, capped),
             }),
           ];

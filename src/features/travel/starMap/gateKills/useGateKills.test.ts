@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StarMapModel } from '@/engine/starMap/model';
 import { MINUTE_MS } from '@/lib/age';
 
-const loadRecentKillsOf = vi.fn();
+const loadRecentKills = vi.fn();
 const loadStargate = vi.fn();
 vi.mock('../../routeKillsData', () => ({
   RECENT_KILLS_TTL_MS: 300_000,
-  loadRecentKillsOf: (id: number, ids: number[]) => loadRecentKillsOf(id, ids),
+  recentKillsOf: async function* (id: number) {
+    yield* await loadRecentKills(id);
+  },
   loadStargate: (id: number) => loadStargate(id),
 }));
 
@@ -56,7 +58,7 @@ const ARNSTUR_GATE = {
 };
 
 beforeEach(() => {
-  loadRecentKillsOf.mockReset();
+  loadRecentKills.mockReset();
   loadStargate.mockReset();
 });
 
@@ -66,7 +68,7 @@ afterEach(() => {
 
 describe('loadGateKills', () => {
   it("places a system's recent kills at the ESI stargate named by zKillboard's location", async () => {
-    loadRecentKillsOf.mockResolvedValue(
+    loadRecentKills.mockResolvedValue(
       new Map([[30002062, read([kill(2, GATE_ID), kill(45, 50000001)])]])
     );
     loadStargate.mockResolvedValue(ARNSTUR_GATE);
@@ -78,7 +80,7 @@ describe('loadGateKills', () => {
   });
 
   it('marks a system unknown, never zero, when its region or a stargate cannot be read', async () => {
-    loadRecentKillsOf.mockImplementation(async (regionId: number) =>
+    loadRecentKills.mockImplementation(async (regionId: number) =>
       regionId === 10000002
         ? new Map([[30000142, { ok: false, reason: 'offline' }]])
         : new Map([
@@ -94,16 +96,25 @@ describe('loadGateKills', () => {
   });
 
   it('marks a system unknown when its kill list was too long to read in full', async () => {
-    loadRecentKillsOf.mockResolvedValue(new Map([[30002062, read([kill(1, GATE_ID)], true)]]));
+    loadRecentKills.mockResolvedValue(new Map([[30002062, read([kill(1, GATE_ID)], true)]]));
     const out = await loadGateKills([30002062], model, NOW);
     expect(out.get(30002062)).toBeNull();
+  });
+
+  it('trusts a cut-off list that still reaches back past the window', async () => {
+    loadRecentKills.mockResolvedValue(
+      new Map([[30002062, read([kill(1, GATE_ID), kill(40, GATE_ID)], true)]])
+    );
+    loadStargate.mockResolvedValue(ARNSTUR_GATE);
+    const out = await loadGateKills([30002062], model, NOW);
+    expect(out.get(30002062)).toMatchObject([{ kills: 1 }]);
   });
 
   it('drops a kill from the 30-minute window as the clock moves, without a reload', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(NOW);
     clock.now = NOW;
-    loadRecentKillsOf.mockResolvedValue(new Map([[30002062, read([kill(28, GATE_ID)])]]));
+    loadRecentKills.mockResolvedValue(new Map([[30002062, read([kill(28, GATE_ID)])]]));
     loadStargate.mockResolvedValue(ARNSTUR_GATE);
     const ids = [30002062];
     const { result, rerender } = renderHook(() => useGateKills(ids, model));
@@ -112,6 +123,6 @@ describe('loadGateKills', () => {
     clock.now = NOW + 3 * MINUTE_MS;
     rerender();
     expect(result.current?.get(30002062)).toEqual([]);
-    expect(loadRecentKillsOf).toHaveBeenCalledTimes(1);
+    expect(loadRecentKills).toHaveBeenCalledTimes(1);
   });
 });

@@ -56,26 +56,32 @@ export async function loadRegionRecentKills(
   return result;
 }
 
-export async function loadRecentKillsOf(
-  regionId: number,
+export async function* recentKillsOf(
+  regionId: number | null,
   systemIds: readonly number[],
   now: number = Date.now(),
   pastSeconds: number = KILLS_HOUR_SECONDS
-): Promise<ReadonlyMap<number, SystemRecentKillsResult>> {
-  const region = await loadRegionRecentKills(regionId, now, pastSeconds);
-  const out = new Map<number, SystemRecentKillsResult>();
-  let refused: SystemRecentKillsResult | null = region.ok ? null : region;
-  for (const systemId of new Set(systemIds)) {
-    if (region.ok && !region.capped) {
-      out.set(systemId, { ok: true, kills: region.bySystem.get(systemId) ?? [], capped: false });
-      continue;
-    }
-    const result: SystemRecentKillsResult =
-      refused ?? (await loadSystemRecentKills(systemId, now, pastSeconds));
-    if (!result.ok && result.reason === 'rate-limited') refused = result;
-    out.set(systemId, result);
+): AsyncGenerator<[systemId: number, result: SystemRecentKillsResult]> {
+  const ids = new Set(systemIds);
+  const region = regionId === null ? null : await loadRegionRecentKills(regionId, now, pastSeconds);
+  if (region && !region.ok) {
+    for (const id of ids) yield [id, region];
+    return;
   }
-  return out;
+  if (region && !region.capped) {
+    for (const id of ids) {
+      yield [id, { ok: true, kills: region.bySystem.get(id) ?? [], capped: false }];
+    }
+    return;
+  }
+  let failure: SystemRecentKillsResult | null = null;
+  for (const id of ids) {
+    const read: SystemRecentKillsResult =
+      failure ?? (await loadSystemRecentKills(id, now, pastSeconds));
+    if (!read.ok) failure = read;
+    const seen = region?.bySystem.get(id);
+    yield [id, read.ok || !seen ? read : { ok: true, kills: seen, capped: true }];
+  }
 }
 
 async function bakedStargate(stargateId: number): Promise<GateRecord | null> {

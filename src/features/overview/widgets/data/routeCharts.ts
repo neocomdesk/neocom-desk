@@ -13,7 +13,7 @@ export interface RouteChartStop {
   name: string;
   security: number | null;
   kills: number | null;
-  capped?: boolean;
+  capped: boolean;
 }
 
 interface RouteChartInput {
@@ -79,9 +79,7 @@ function summaryOf(
           hot.length === 0
             ? none
             : hot
-                .map(
-                  (stop) => `${stop.name} ${formatAtLeast(stop.kills ?? 0, stop.capped === true)}`
-                )
+                .map((stop) => `${stop.name} ${formatAtLeast(stop.kills ?? 0, stop.capped)}`)
                 .join(', '),
       })
     );
@@ -106,7 +104,7 @@ function routeModel(
     key: `${index}-${stop.systemId}`,
     name: stop.name,
     security: stop.security,
-    ...(showKills && stop.kills !== null ? { kills: stop.kills } : {}),
+    ...(showKills && stop.kills !== null ? { kills: stop.kills, capped: stop.capped } : {}),
     ...(flags && isGankChokepoint(stop.systemId) ? { flag: flagText } : {}),
   }));
   const marked = flags && facts.chokepoints.length > 0;

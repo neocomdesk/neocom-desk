@@ -10,8 +10,7 @@ import {
 import { loadSolarSystemsById } from '@/sde/solarSystems';
 import {
   recentKillsTtlMs,
-  loadRecentKillsOf,
-  loadSystemRecentKills,
+  recentKillsOf,
   loadGroupCategory,
   loadTypeGroups,
   resolveKillLocations,
@@ -126,15 +125,13 @@ export function useRouteKills(
       await mapWithConcurrencyLimit(steps, ZKILL_CONCURRENCY, async ({ regionId, rows }) => {
         if (cancelled) return;
         const ids = rows.map((row) => row.system.systemId);
-        const results =
-          regionId === null
-            ? new Map([[ids[0], await loadSystemRecentKills(ids[0], Date.now(), seconds)]])
-            : await loadRecentKillsOf(regionId, ids, Date.now(), seconds);
-        for (const row of rows) {
+        for await (const [id, result] of recentKillsOf(regionId, ids, Date.now(), seconds)) {
+          for (const row of rows.filter(({ system }) => system.systemId === id)) {
+            if (cancelled) return;
+            if (result.ok) await fillRow(row, result);
+            else set(id, { status: 'unavailable', reason: result.reason });
+          }
           if (cancelled) return;
-          const result = results.get(row.system.systemId);
-          if (result?.ok) await fillRow(row, result);
-          else set(row.system.systemId, { status: 'unavailable', reason: result?.reason });
         }
       });
     })();

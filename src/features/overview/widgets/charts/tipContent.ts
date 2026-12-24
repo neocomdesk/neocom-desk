@@ -7,6 +7,7 @@ import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { formatCountdown } from '@/lib/duration';
 import { fixed1 } from '@/lib/fixedFormat';
 import { formatCount } from '@/lib/formatCount';
+import { formatAtLeast } from '@/lib/numberLocale';
 import { formatDateWithYear } from '@/lib/formatDateTick';
 import { formatIskCompact, formatIskCompactSigned } from '@/lib/isk';
 import { formatLocalDate } from '@/lib/localDate';
@@ -305,7 +306,15 @@ export function routeTips(model: RouteChartModel, t: Translate): ChartTip[] {
             : fixed1(shownSecurity(system.security)),
       },
       ...(model.showKills
-        ? [{ label: t('widgetCharts.common.tip.kills'), value: formatCount(system.kills ?? 0) }]
+        ? [
+            {
+              label: t('widgetCharts.common.tip.kills'),
+              value:
+                system.kills === undefined
+                  ? t('widgetCharts.common.tip.unknown')
+                  : formatAtLeast(system.kills, system.capped === true),
+            },
+          ]
         : []),
     ],
     ...(system.flag && { footer: system.flag }),

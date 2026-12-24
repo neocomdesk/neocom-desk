@@ -35,7 +35,7 @@ vi.mock('@/sde/loadSde', () => ({
 const {
   RECENT_KILLS_TTL_MS,
   clearRouteKillCaches,
-  loadRecentKillsOf,
+  recentKillsOf,
   loadRegionRecentKills,
   loadSystemRecentKills,
   loadTypeGroups,
@@ -89,8 +89,13 @@ describe('loadSystemRecentKills', () => {
   });
 });
 
-describe('loadRecentKillsOf', () => {
+describe('recentKillsOf', () => {
   const kill = { killmailId: 1, time: 1, locationId: null, attackers: [] };
+  const collect = async (...args: Parameters<typeof recentKillsOf>) => {
+    const out = new Map<number, unknown>();
+    for await (const [id, result] of recentKillsOf(...args)) out.set(id, result);
+    return out;
+  };
 
   it('answers every system from one region read, a system with no kills as zero', async () => {
     fetchRegionRecentKills.mockResolvedValue({
@@ -98,7 +103,7 @@ describe('loadRecentKillsOf', () => {
       bySystem: new Map([[1, [kill]]]),
       capped: false,
     });
-    const out = await loadRecentKillsOf(10, [1, 2], 0);
+    const out = await collect(10, [1, 2], 0);
     expect(out.get(1)).toEqual({ ok: true, kills: [kill], capped: false });
     expect(out.get(2)).toEqual({ ok: true, kills: [], capped: false });
     expect(fetchSystemRecentKills).not.toHaveBeenCalled();
@@ -115,7 +120,7 @@ describe('loadRecentKillsOf', () => {
       kills: id === 1 ? [kill, kill] : [kill],
       capped: id === 1,
     }));
-    const out = await loadRecentKillsOf(10, [1, 2], 0, KILLS_DAY_SECONDS);
+    const out = await collect(10, [1, 2], 0, KILLS_DAY_SECONDS);
     expect(out.get(1)).toEqual({ ok: true, kills: [kill, kill], capped: true });
     expect(out.get(2)).toEqual({ ok: true, kills: [kill], capped: false });
     expect(fetchSystemRecentKills.mock.calls).toEqual([
@@ -124,17 +129,36 @@ describe('loadRecentKillsOf', () => {
     ]);
   });
 
-  it('stops asking once zKillboard refuses, and leaves the rest unknown', async () => {
-    fetchRegionRecentKills.mockResolvedValue({ ok: true, bySystem: new Map(), capped: true });
-    fetchSystemRecentKills.mockResolvedValue({ ok: false, reason: 'rate-limited' });
-    const out = await loadRecentKillsOf(10, [1, 2, 3], 0);
+  it('stops asking after a failure, keeping what the region read as a minimum', async () => {
+    fetchRegionRecentKills.mockResolvedValue({
+      ok: true,
+      bySystem: new Map([[2, [kill]]]),
+      capped: true,
+    });
+    fetchSystemRecentKills.mockResolvedValue({ ok: false, reason: 'offline' });
+    const out = await collect(10, [1, 2, 3], 0);
     expect(fetchSystemRecentKills).toHaveBeenCalledTimes(1);
-    expect(out.get(3)).toEqual({ ok: false, reason: 'rate-limited' });
+    expect(out.get(2)).toEqual({ ok: true, kills: [kill], capped: true });
+    expect(out.get(3)).toEqual({ ok: false, reason: 'offline' });
+  });
+
+  it('hands over each system as it is read, and asks no more once the caller stops', async () => {
+    fetchRegionRecentKills.mockResolvedValue({ ok: true, bySystem: new Map(), capped: true });
+    fetchSystemRecentKills.mockResolvedValue({ ok: true, kills: [], capped: false });
+    for await (const [id] of recentKillsOf(10, [1, 2, 3], 0)) if (id === 1) break;
+    expect(fetchSystemRecentKills).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads a system on its own when its region is not known', async () => {
+    fetchSystemRecentKills.mockResolvedValue({ ok: true, kills: [kill], capped: false });
+    const out = await collect(null, [1], 0);
+    expect(out.get(1)).toEqual({ ok: true, kills: [kill], capped: false });
+    expect(fetchRegionRecentKills).not.toHaveBeenCalled();
   });
 
   it('fails every system when the region cannot be read', async () => {
     fetchRegionRecentKills.mockResolvedValue({ ok: false, reason: 'offline' });
-    const out = await loadRecentKillsOf(10, [1, 2], 0);
+    const out = await collect(10, [1, 2], 0);
     expect(out.get(1)).toEqual({ ok: false, reason: 'offline' });
     expect(out.get(2)).toEqual({ ok: false, reason: 'offline' });
     expect(fetchSystemRecentKills).not.toHaveBeenCalled();
