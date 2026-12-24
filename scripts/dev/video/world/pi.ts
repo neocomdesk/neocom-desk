@@ -3,12 +3,14 @@ import { resolve } from 'node:path';
 import type { Page } from '@playwright/test';
 import { detailFor, type Colony } from '../../../../e2e/support/piColonies';
 import { answerSde } from '../../../../e2e/support/mockSde';
-import { piTier } from '../../../../src/engine/pi/chain';
-import type { PiData } from '../../../../src/sde/types';
-import { ARDEN, MIRA } from './cast';
+import { HOUR_MS } from '../../../../src/lib/age';
+import { ARDEN, MIRA, SYSTEMS, TOBIN } from './cast';
+import { worldNow } from './clock';
+import { characterSkills } from './skills';
 
-const HOUR = 3_600_000;
-export const PI_UNIT_PRICE = [5, 550, 7_000, 60_000, 600_000];
+const JITA_PI_PRICES = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'e2e/support/piJitaPrices.json'), 'utf8')
+) as Record<string, readonly [buy: number, sell: number]>;
 const OUTPUT_OF: Record<number, number> = { 2267: 2398, 2268: 3645, 2309: 2390, 2310: 3683 };
 const SCHEMATIC_NAMES: Record<number, string> = {
   126: 'Reactive Metals',
@@ -17,18 +19,14 @@ const SCHEMATIC_NAMES: Record<number, string> = {
   124: 'Oxygen',
 };
 
-export const NOURVUKAIKEN = 30001376;
-export const TUNTTARAS = 30001379;
-export const OHBOCHI = 30001435;
-
-export interface WorldColony extends Colony {
+interface WorldColony extends Colony {
   launchpadUnits?: number;
 }
 
-export const ARDEN_COLONIES: WorldColony[] = [
+const ARDEN_COLONIES: WorldColony[] = [
   {
     planetId: 40087770,
-    systemId: NOURVUKAIKEN,
+    systemId: SYSTEMS.nourvukaiken,
     type: 'barren',
     level: 4,
     extracts: [2267, 2267],
@@ -38,7 +36,7 @@ export const ARDEN_COLONIES: WorldColony[] = [
   },
   {
     planetId: 40087783,
-    systemId: NOURVUKAIKEN,
+    systemId: SYSTEMS.nourvukaiken,
     type: 'gas',
     level: 5,
     extracts: [2309, 2310],
@@ -48,7 +46,7 @@ export const ARDEN_COLONIES: WorldColony[] = [
   },
   {
     planetId: 40087774,
-    systemId: NOURVUKAIKEN,
+    systemId: SYSTEMS.nourvukaiken,
     type: 'temperate',
     level: 4,
     extracts: [2268],
@@ -58,10 +56,10 @@ export const ARDEN_COLONIES: WorldColony[] = [
   },
 ];
 
-export const MIRA_COLONIES: WorldColony[] = [
+const MIRA_COLONIES: WorldColony[] = [
   {
     planetId: 40087944,
-    systemId: TUNTTARAS,
+    systemId: SYSTEMS.tunttaras,
     type: 'gas',
     level: 5,
     extracts: [2309],
@@ -70,7 +68,7 @@ export const MIRA_COLONIES: WorldColony[] = [
   },
   {
     planetId: 40087933,
-    systemId: TUNTTARAS,
+    systemId: SYSTEMS.tunttaras,
     type: 'barren',
     level: 4,
     extracts: [2267],
@@ -79,7 +77,7 @@ export const MIRA_COLONIES: WorldColony[] = [
   },
   {
     planetId: 40087938,
-    systemId: TUNTTARAS,
+    systemId: SYSTEMS.tunttaras,
     type: 'temperate',
     level: 4,
     extracts: [2268],
@@ -135,13 +133,9 @@ function richDetail(colony: WorldColony, now: number) {
   return { ...detail, routes };
 }
 
-export async function mockCharacterPlanets(
-  page: Page,
-  characterId: number,
-  colonies: WorldColony[]
-) {
-  const now = Date.now();
+async function mockCharacterPlanets(page: Page, characterId: number, colonies: WorldColony[]) {
   await page.route(`https://esi.evetech.net/characters/${characterId}/planets**`, (route) => {
+    const now = worldNow();
     const path = new URL(route.request().url()).pathname;
     const match = path.match(/\/planets\/(\d+)\/?$/);
     if (match) {
@@ -155,7 +149,7 @@ export async function mockCharacterPlanets(
           planet_id: c.planetId,
           planet_type: c.type,
           owner_id: characterId,
-          last_update: new Date(now - HOUR).toISOString(),
+          last_update: new Date(now - HOUR_MS).toISOString(),
           upgrade_level: c.level,
           num_pins: c.extracts.length + 1,
         }))
@@ -164,63 +158,53 @@ export async function mockCharacterPlanets(
   });
 }
 
-export async function mockPiSkillsFor(page: Page, characterId: number, consolidation: number) {
-  await page.route(`https://esi.evetech.net/characters/${characterId}/skills`, (route) =>
-    route.fulfill(
-      json({
-        skills: [
-          {
-            skill_id: 2505,
-            trained_skill_level: 5,
-            active_skill_level: 5,
-            skillpoints_in_skill: 1,
-          },
-          {
-            skill_id: 2495,
-            trained_skill_level: consolidation,
-            active_skill_level: consolidation,
-            skillpoints_in_skill: 1,
-          },
-        ],
-        total_sp: 2,
-        unallocated_sp: 0,
-      })
-    )
-  );
+async function mockPiSkillsFor(page: Page, characterId: number) {
+  await page.route(`https://esi.evetech.net/characters/${characterId}/skills**`, (route) => {
+    const base = characterSkills(characterId);
+    const piSkills = [2505, 2495].map((skill_id) => ({
+      skill_id,
+      trained_skill_level: 5,
+      active_skill_level: 5,
+      skillpoints_in_skill: 256_000,
+    }));
+    const skills = [
+      ...base.skills.filter((s) => !piSkills.some((p) => p.skill_id === s.skill_id)),
+      ...piSkills,
+    ];
+    return route.fulfill(json({ ...base, skills }));
+  });
 }
 
-function unitPrice(typeId: number, pi: PiData): number {
-  try {
-    return PI_UNIT_PRICE[piTier(typeId, pi)];
-  } catch {
-    return 600_000;
-  }
-}
-
-export async function mockPiHubPrices(page: Page) {
-  const pi = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/pi.json'), 'utf8')
-  ) as PiData;
-  await page.route('https://market.fuzzwork.co.uk/**', async (route) => {
+async function mockPiHubPrices(page: Page) {
+  await page.route('https://market.fuzzwork.co.uk/**', (route) => {
     const types = new URL(route.request().url()).searchParams.get('types') ?? '';
-    const body: Record<string, unknown> = {};
-    for (const raw of types.split(',').filter(Boolean)) {
-      const sell = unitPrice(Number(raw), pi);
-      body[raw] = {
-        buy: { max: sell * 0.95, volume: 500_000, orderCount: 40 },
-        sell: { min: sell, volume: 500_000, orderCount: 40 },
-      };
-    }
-    await route.fulfill(json(body));
+    const ids = types.split(',').filter(Boolean);
+    if (!ids.every((id) => id in JITA_PI_PRICES)) return route.fallback();
+    return route.fulfill(
+      json(
+        Object.fromEntries(
+          ids.map((id) => [
+            id,
+            {
+              buy: { max: JITA_PI_PRICES[id][0], volume: 500_000, orderCount: 40 },
+              sell: { min: JITA_PI_PRICES[id][1], volume: 500_000, orderCount: 40 },
+            },
+          ])
+        )
+      )
+    );
   });
 }
 
 export async function installPiWorld(page: Page): Promise<void> {
   await mockCharacterPlanets(page, ARDEN.id, ARDEN_COLONIES);
   await mockCharacterPlanets(page, MIRA.id, MIRA_COLONIES);
-  await mockPiSkillsFor(page, ARDEN.id, 5);
-  await mockPiSkillsFor(page, MIRA.id, 5);
+  await mockPiSkillsFor(page, ARDEN.id);
+  await mockPiSkillsFor(page, MIRA.id);
   await mockPiHubPrices(page);
+  await page.route(`https://esi.evetech.net/characters/${TOBIN.id}/planets**`, (route) =>
+    route.fulfill(json([]))
+  );
   await answerSde(page, 'planetSchematics', (id) => ({
     name: { en: SCHEMATIC_NAMES[id] ?? `Schematic ${id}` },
     cycleTime: 1800,
