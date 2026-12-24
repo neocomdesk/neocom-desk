@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Field, Fields, IconButton, NativeSelect } from '@/components/ui';
+import { Button, Field, Fields, IconButton, NativeSelect, TextInput } from '@/components/ui';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import * as Icon from '@/components/ui/icons';
 import { BASE_ATTRIBUTE_MAX, BASE_ATTRIBUTE_MIN } from '@/engine/attributeBaseline';
@@ -14,7 +15,6 @@ import { pointsLeft, type SimDraft } from './simulation';
 
 const IMPLANT_BONUSES = [0, 1, 2, 3, 4, 5];
 const ACCELERATOR_BONUSES = [0, 2, 3, 4, 5, 6, 8, 9, 10, 12];
-const ACCELERATOR_DAYS = [1, 3, 7, 14, 30];
 
 const withOption = (options: readonly number[], value: number) =>
   options.includes(value) ? options : [...options, value].sort((a, b) => a - b);
@@ -35,6 +35,7 @@ export function SimulatorStats({
   onBestRemap?: () => void;
 }) {
   const { t } = useTranslation();
+  const [typedDays, setTypedDays] = useState<string | null>(null);
   const left = pointsLeft(draft.attributes);
   const uniform = ATTRIBUTE_NAMES.every((n) => draft.implants[n] === draft.implants.intelligence)
     ? String(draft.implants.intelligence)
@@ -180,18 +181,19 @@ export function SimulatorStats({
         </Fields>
         <Fields variant="stacked">
           <Field label={t('plans.sim.lasts')}>
-            <NativeSelect
+            <TextInput
               size="sm"
+              inputMode="numeric"
               disabled={draft.bonus === 0}
-              value={draft.days}
-              onChange={(e) => onChange({ days: Number(e.target.value) })}
-            >
-              {withOption(ACCELERATOR_DAYS, draft.days).map((n) => (
-                <option key={n} value={n}>
-                  {t('plans.sim.days', { count: n })}
-                </option>
-              ))}
-            </NativeSelect>
+              value={typedDays ?? draft.days}
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (!/^\d{0,4}$/.test(raw)) return;
+                setTypedDays(raw);
+                if (Number(raw) > 0) onChange({ days: Number(raw) });
+              }}
+              onBlur={() => setTypedDays(null)}
+            />
           </Field>
         </Fields>
       </div>

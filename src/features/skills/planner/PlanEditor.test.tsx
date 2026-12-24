@@ -806,6 +806,26 @@ describe('PlanEditor tools pane', () => {
       expect(onUpdate).not.toHaveBeenCalled();
     });
 
+    it('takes any number of accelerator days, well past a month', async () => {
+      const user = userEvent.setup();
+      const { onUpdate } = renderEditor(vi.fn(), {
+        plan: { ...PLAN, markers: [2] },
+        attributes: LEGAL_ATTRIBUTES,
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Remap marker 1' }));
+      const dialog = screen.getByRole('dialog', { name: 'Simulate training' });
+      await user.selectOptions(within(dialog).getByLabelText('Accelerator'), '10');
+      const days = within(dialog).getByLabelText('Lasts (days)');
+      await user.clear(days);
+      await user.type(days, '180');
+      await user.click(within(dialog).getByRole('button', { name: 'Apply to remap 1' }));
+
+      expect(onUpdate).toHaveBeenCalledWith({
+        markerAttributes: [{ ...LEGAL_ATTRIBUTES, accelerator: { bonus: 10, days: 180 } }],
+      });
+    });
+
     it('"Clear override" reverts an overridden marker', async () => {
       const user = userEvent.setup();
       const { onUpdate } = renderEditor(vi.fn(), {
