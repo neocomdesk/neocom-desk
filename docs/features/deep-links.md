@@ -33,11 +33,11 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 
 ## On the stream: `embed=1`
 
-Add `embed=1` to any link here (`/?info=type-34&embed=1`, `/share/map?colorBy=shipKills&embed=1`) to open it in **stream mode**, made for a full-screen 16:9 browser source:
+Add `embed=1` to any link here (`/?info=type-34&embed=1`, `/share/map?colorBy=shipKills&embed=1`) to open it in **stream mode**, made for a browser source on the show, whose page area is 1480x980:
 
 - No menu, page header, tabs, buttons, login prompt or scrollbar, on any page.
-- The page, or the dialog over it, fills one frame: 10% clear at the top, 19% at the bottom for the show's caption. The Neocom Desk logo sits top right.
-- Text is about 160% at 1920px wide and scales with the window, whatever text size is stored.
+- The page, or the dialog over it, fills the whole window. The show puts its name, logo and caption outside it.
+- Text is about 160% at 1480px wide and scales with the window, whatever text size is stored.
 - A read that failed or found nothing shows a blank frame, not an error.
 - `/` shows only the `?info=` dialog, never the landing page or a signed-in pilot's Overview.
 
