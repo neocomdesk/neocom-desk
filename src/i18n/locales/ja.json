@@ -3499,7 +3499,7 @@
       "mixed": "混在",
       "currentClone": "現在のクローン",
       "none": "なし",
-      "accelerator": "アクセラレータ",
+      "accelerator": "アクセラレーター",
       "lasts": "効果期間",
       "days_other": "{{count}} 日",
       "section": "プラン区間",
@@ -3512,8 +3512,13 @@
       "reset": "リセット",
       "applyWhole": "プラン全体に適用",
       "applyRemap": "リマップ {{number}} に適用",
-      "replaces_other": "リマップマーカー {{count}} 件を置き換えます"
-    }
+      "replaces_other": "リマップマーカー {{count}} 件を置き換えます",
+      "moreSkills": "他 {{count}} スキル",
+      "noChange": "変更なし",
+      "allPlans": "アクセラレーターはすべてのプランに適用されます",
+      "totalsInclude_other": "合計には +{{bonus}}（{{count}} 日間）を含みます"
+    },
+    "markerAccelerator": "+{{bonus}} アクセラレーター"
   },
   "skillCompare": {
     "title": "スキルを比較",

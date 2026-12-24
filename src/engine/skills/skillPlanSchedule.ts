@@ -1,5 +1,4 @@
 import { alphaCappedStepIndices } from '@/engine/alphaCap';
-import { boostedStepIndices } from '@/engine/boosterImpact';
 import { optimizeAtMarkers, type PlaceRemapsResult } from '@/engine/optimizer';
 import { normalizePlanWithBoundaries } from '@/engine/skills/plan';
 import { effectivePriority } from '@/engine/skills/planPriority';
@@ -135,8 +134,7 @@ export function computeSkillPlanSchedule(input: SkillPlanScheduleInput): SkillPl
     totalSeconds,
     finish: scheduled.length > 0 ? new Date(startDate.getTime() + totalSeconds * 1000) : null,
     skillCount: new Set(scheduled.map((s) => s.skillTypeID)).size,
-    boostedSteps:
-      boosters.length > 0 ? boostedStepIndices(scheduled, skills, boosters, startDate) : EMPTY,
+    boostedSteps: new Set(scheduled.flatMap((step, i) => (step.boosted ? [i] : []))),
     alphaCappedSteps: cloneState === 'alpha' ? alphaCappedStepIndices(scheduled, skills) : EMPTY,
     priorityMap,
   };

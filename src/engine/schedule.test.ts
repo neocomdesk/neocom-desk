@@ -485,3 +485,44 @@ describe('computeSchedule with a Remap Marker that carries implants or an accele
     expect(boosted).toEqual(seconds({ attributes: attrs(30, 30) }));
   });
 });
+
+describe('computeSchedule across several Remap Markers', () => {
+  const steps: PlanStep[] = [
+    { skillTypeID: 100, level: 1 },
+    { skillTypeID: 100, level: 2 },
+    { skillTypeID: 100, level: 3 },
+  ];
+  const plain = attrs(20, 20);
+  const startDate = new Date('2026-01-01T00:00:00Z');
+
+  it('keeps a marker’s implants plugged in past later markers that set none', () => {
+    const marked = computeSchedule(
+      steps,
+      {
+        attributes: plain,
+        segments: [
+          { startIndex: 1, attributes: { ...plain, implants: attrs(5, 5) } },
+          { startIndex: 2, attributes: plain },
+        ],
+      },
+      skills
+    );
+    const implanted = computeSchedule(steps, { attributes: plain, implants: attrs(5, 5) }, skills);
+    expect(marked[2].seconds).toBeCloseTo(implanted[2].seconds);
+  });
+
+  it('flags the steps an accelerator speeds up, and only those', () => {
+    const result = computeSchedule(
+      steps,
+      {
+        attributes: plain,
+        startDate,
+        segments: [
+          { startIndex: 1, attributes: { ...plain, accelerator: { bonus: 10, days: 30 } } },
+        ],
+      },
+      skills
+    );
+    expect(result.map((s) => !!s.boosted)).toEqual([false, true, true]);
+  });
+});

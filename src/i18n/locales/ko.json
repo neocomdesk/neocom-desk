@@ -3485,16 +3485,16 @@
       "done": "완료 {{date}}",
       "change": "변경 대상",
       "wholePlan": "전체 계획",
-      "fromRemap": "리맵 {{number}}부터",
+      "fromRemap": "재분배 {{number}}부터",
       "stats": "능력치",
-      "remap": "리맵",
+      "remap": "재분배",
       "implant": "임플란트",
       "total": "합계",
       "less": "{{name}} 낮추기",
       "more": "{{name}} 높이기",
       "implantFor": "{{name}} 임플란트",
       "pointsLeft_other": "{{count}} 포인트 남음",
-      "bestRemap": "최적 리맵",
+      "bestRemap": "최적 재분배",
       "allImplants": "모든 임플란트",
       "mixed": "혼합",
       "currentClone": "현재 클론",
@@ -3511,9 +3511,14 @@
       "diff": "차이",
       "reset": "초기화",
       "applyWhole": "전체 계획에 적용",
-      "applyRemap": "리맵 {{number}}에 적용",
-      "replaces_other": "리맵 마커 {{count}}개를 대체합니다"
-    }
+      "applyRemap": "재분배 {{number}}에 적용",
+      "replaces_other": "재분배 표시 {{count}}개를 대체합니다",
+      "moreSkills": "외 {{count}}개 스킬",
+      "noChange": "변경 없음",
+      "allPlans": "가속기는 모든 계획에 적용됩니다",
+      "totalsInclude_other": "합계에 +{{bonus}} ({{count}}일) 포함"
+    },
+    "markerAccelerator": "+{{bonus}} 가속기"
   },
   "skillCompare": {
     "title": "스킬 비교",

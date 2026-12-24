@@ -67,4 +67,5 @@ export interface ScheduledStep extends PlanStep {
   sp: number;
   seconds: number;
   cumulativeSeconds: number;
+  boosted?: boolean;
 }

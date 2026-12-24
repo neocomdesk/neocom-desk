@@ -3629,7 +3629,7 @@
       "change": "Ändern",
       "wholePlan": "Ganzer Plan",
       "fromRemap": "Ab Remap {{number}}",
-      "stats": "Werte",
+      "stats": "Attribute",
       "remap": "Remap",
       "implant": "Implantat",
       "total": "Gesamt",
@@ -3643,7 +3643,7 @@
       "mixed": "Gemischt",
       "currentClone": "Aktueller Klon",
       "none": "Keine",
-      "accelerator": "Accelerator",
+      "accelerator": "Beschleuniger",
       "lasts": "Dauer",
       "days_one": "{{count}} Tag",
       "days_other": "{{count}} Tage",
@@ -3658,8 +3658,14 @@
       "applyWhole": "Auf ganzen Plan anwenden",
       "applyRemap": "Auf Remap {{number}} anwenden",
       "replaces_one": "Ersetzt {{count}} Remap-Marker",
-      "replaces_other": "Ersetzt {{count}} Remap-Marker"
-    }
+      "replaces_other": "Ersetzt {{count}} Remap-Marker",
+      "moreSkills": "+{{count}} weitere Skills",
+      "noChange": "Unverändert",
+      "allPlans": "Der Beschleuniger gilt für alle deine Pläne",
+      "totalsInclude_one": "Summen enthalten +{{bonus}} für {{count}} Tag",
+      "totalsInclude_other": "Summen enthalten +{{bonus}} für {{count}} Tage"
+    },
+    "markerAccelerator": "+{{bonus}} Beschleuniger"
   },
   "skillCompare": {
     "title": "Skills vergleichen",

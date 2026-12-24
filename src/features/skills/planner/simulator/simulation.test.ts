@@ -1,6 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import type { Attributes } from '@/engine/types';
-import { canApply, markerDraft, simulationChange, wholePlanDraft } from './simulation';
+import {
+  canApply,
+  markerDraft,
+  markerScopes,
+  simulationChange,
+  wholePlanDraft,
+} from './simulation';
 
 const attrs = (perception: number, willpower: number): Attributes => ({
   intelligence: 17,
@@ -65,5 +71,29 @@ describe('canApply', () => {
     expect(canApply(whole, whole, null)).toBe(false);
     expect(canApply({ ...whole, bonus: 3 }, whole, null)).toBe(true);
     expect(canApply({ ...whole, attributes: attrs(26, 21) }, whole, null)).toBe(false);
+  });
+});
+
+describe('simulationChange, expiry and marker overrides', () => {
+  const running = { id: '1', characterId: 1, bonus: 3, expiresAt: 7_200_000, updatedAt: 0 };
+  const boosted = wholePlanDraft(attrs(27, 21), implants, running, 0);
+
+  it('keeps a running accelerator’s end when only its bonus changes', () => {
+    const change = simulationChange(plan, null, { ...boosted, bonus: 6 }, boosted, implants, 0);
+    expect(change.accelerator).toEqual({ bonus: 6, expiresAt: 7_200_000 });
+  });
+
+  it('drops a marker’s own implants when the whole plan’s change', () => {
+    const marked = { ...plan, markerAttributes: [{ ...attrs(27, 21), implants: attributesZero }] };
+    const next = { ...whole, implants: { ...implants, willpower: 3 } };
+    const { patch } = simulationChange(marked, null, next, whole, implants, 0);
+    expect(patch.markerAttributes).toEqual([attrs(27, 21)]);
+  });
+});
+
+describe('markerScopes', () => {
+  it('leaves out a marker that owns no steps, unless it is the one opened', () => {
+    expect(markerScopes([1, 1, 3], 3, null)).toEqual([0]);
+    expect(markerScopes([1, 1, 3], 3, 2)).toEqual([0, 2]);
   });
 });

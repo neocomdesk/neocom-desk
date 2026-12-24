@@ -1,4 +1,5 @@
-import { ATTRIBUTE_NAMES } from '@/engine/optimizer';
+import { uniformAttributes } from '@/engine/optimizer/bestAttributes';
+import { DAY_MS } from '@/lib/age';
 import { remainingSpForLevel, spBetween, trainingRate } from '@/engine/skills/sp';
 import type {
   AttributeName,
@@ -29,7 +30,7 @@ export interface ScheduleOptions {
 }
 
 const EPSILON_SP = 1e-9;
-const DAY_SECONDS = 86_400;
+const DAY_SECONDS = DAY_MS / 1000;
 
 export function computeSchedule(
   steps: readonly PlanStep[],
@@ -67,12 +68,14 @@ export function computeSchedule(
     return result;
   };
 
+  let pluggedIn: Implants = implants;
+
   const attributeAt = (
     baseAttributes: MarkerSetup,
     name: AttributeName,
     elapsedSeconds: number
   ): number => {
-    let value = baseAttributes[name] + ((baseAttributes.implants ?? implants)[name] ?? 0);
+    let value = baseAttributes[name] + (pluggedIn[name] ?? 0);
     for (const { bonus, startOffset, expiryOffset } of boosterWindows) {
       if (elapsedSeconds >= startOffset && elapsedSeconds < expiryOffset) {
         value += bonus[name] ?? 0;
@@ -81,17 +84,27 @@ export function computeSchedule(
     return value;
   };
 
-  const nextBreakpointAfter = (elapsedSeconds: number): number =>
-    Math.min(
-      ...boosterWindows
-        .flatMap((w) => [w.startOffset, w.expiryOffset])
-        .filter((offset) => offset > elapsedSeconds)
+  const nextBreakpointAfter = (elapsedSeconds: number): number => {
+    let next = Infinity;
+    for (const { startOffset, expiryOffset } of boosterWindows) {
+      if (startOffset > elapsedSeconds) next = Math.min(next, startOffset);
+      if (expiryOffset > elapsedSeconds) next = Math.min(next, expiryOffset);
+    }
+    return next;
+  };
+
+  const speedsUp = (skill: EngineSkill, elapsedSeconds: number): boolean =>
+    boosterWindows.some(
+      ({ bonus, startOffset, expiryOffset }) =>
+        elapsedSeconds >= startOffset &&
+        elapsedSeconds < expiryOffset &&
+        ((bonus[skill.primary] ?? 0) > 0 || (bonus[skill.secondary] ?? 0) > 0)
     );
 
   const startAccelerator = ({ bonus, days }: { bonus: number; days: number }, at: number) => {
     for (const window of boosterWindows) window.expiryOffset = Math.min(window.expiryOffset, at);
     boosterWindows.push({
-      bonus: Object.fromEntries(ATTRIBUTE_NAMES.map((name) => [name, bonus])),
+      bonus: uniformAttributes(bonus),
       startOffset: at,
       expiryOffset: at + days * DAY_SECONDS,
     });
@@ -107,6 +120,7 @@ export function computeSchedule(
     const baseAttributes = baseAttributesForStep(stepIndex);
     if (baseAttributes !== segmentAttributes) {
       segmentAttributes = baseAttributes;
+      pluggedIn = baseAttributes.implants ?? pluggedIn;
       if (baseAttributes.accelerator) startAccelerator(baseAttributes.accelerator, elapsed);
     }
 
@@ -117,9 +131,11 @@ export function computeSchedule(
         : remainingSpForLevel(skill.rank, step.level, currentSp);
     let remaining = sp;
     let seconds = 0;
+    let boosted = false;
 
     while (remaining > EPSILON_SP) {
       const now = elapsed + seconds;
+      boosted ||= speedsUp(skill, now);
       const rate = trainingRate(
         attributeAt(baseAttributes, skill.primary, now),
         attributeAt(baseAttributes, skill.secondary, now),
@@ -140,7 +156,7 @@ export function computeSchedule(
     }
 
     elapsed += seconds;
-    result.push({ ...step, sp, seconds, cumulativeSeconds: elapsed });
+    result.push({ ...step, sp, seconds, cumulativeSeconds: elapsed, ...(boosted && { boosted }) });
   }
 
   return result;

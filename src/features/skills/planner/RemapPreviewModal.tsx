@@ -1,3 +1,4 @@
+import type { MarkerSetup } from '@/engine/types';
 import { Fragment, useState } from 'react';
 import { romanLevel } from '@/engine/projection';
 import { useTranslation } from 'react-i18next';
@@ -55,7 +56,10 @@ function RemapSegmentList({
               {segment.remap
                 ? t('plans.segmentRemap', {
                     skill: stepLabel(anchor),
-                    attributes: remapInstruction(segment.attributes, implants),
+                    attributes: remapInstruction(
+                      segment.attributes,
+                      (segment.attributes as MarkerSetup).implants ?? implants
+                    ),
                   })
                 : t('plans.segmentCurrent', { skill: stepLabel(anchor) })}
             </p>
@@ -234,7 +238,10 @@ function ProposedRow({
         <span className="font-semibold">{t('plans.compareNewMarker')}</span>{' '}
         {t('plans.segmentRemap', {
           skill: stepLabel(row.before),
-          attributes: remapInstruction(row.segment.attributes, implants),
+          attributes: remapInstruction(
+            row.segment.attributes,
+            (row.segment.attributes as MarkerSetup).implants ?? implants
+          ),
         })}
       </li>
     );

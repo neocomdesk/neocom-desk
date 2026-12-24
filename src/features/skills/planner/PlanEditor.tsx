@@ -398,7 +398,7 @@ export function PlanEditor({
           nowMs={loadedAtMs}
           markerAttributesFor={markers.markerAttributesFor}
           hasOverride={(index) => !!markers.normalizedMarkerAttributes[index]}
-          onClearOverride={(index) => markers.handleSaveMarkerAttributes(index, null)}
+          onClearOverride={markers.clearMarkerOverride}
           nameFor={nameFor}
           onUpdate={onUpdate}
           onClose={markers.closeSimulator}

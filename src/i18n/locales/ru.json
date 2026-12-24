@@ -3911,7 +3911,7 @@
       "ifApplied": "Если применить",
       "saves": "Экономия",
       "costs": "Потеря",
-      "done": "Готово {{date}}",
+      "done": "Завершится {{date}}",
       "change": "Изменить",
       "wholePlan": "Весь план",
       "fromRemap": "С ремапа {{number}}",
@@ -3931,7 +3931,7 @@
       "mixed": "Разные",
       "currentClone": "Текущий клон",
       "none": "Нет",
-      "accelerator": "Ускоритель",
+      "accelerator": "Акселератор",
       "lasts": "Действует",
       "days_one": "{{count}} день",
       "days_few": "{{count}} дня",
@@ -3950,8 +3950,16 @@
       "replaces_one": "Заменит {{count}} метку ремапа",
       "replaces_few": "Заменит {{count}} метки ремапа",
       "replaces_many": "Заменит {{count}} меток ремапа",
-      "replaces_other": "Заменит {{count}} метки ремапа"
-    }
+      "replaces_other": "Заменит {{count}} метки ремапа",
+      "moreSkills": "ещё навыков: {{count}}",
+      "noChange": "Без изменений",
+      "allPlans": "Акселератор действует на все ваши планы",
+      "totalsInclude_one": "Итоги включают +{{bonus}} на {{count}} день",
+      "totalsInclude_few": "Итоги включают +{{bonus}} на {{count}} дня",
+      "totalsInclude_many": "Итоги включают +{{bonus}} на {{count}} дней",
+      "totalsInclude_other": "Итоги включают +{{bonus}} на {{count}} дня"
+    },
+    "markerAccelerator": "+{{bonus}} акселератор"
   },
   "skillCompare": {
     "title": "Сравнение навыков",

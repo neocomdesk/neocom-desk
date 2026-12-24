@@ -74,11 +74,16 @@ export function useRemapMarkers({
   }
 
   function markerAttributesFor(markerIndex: number): MarkerSetup | undefined {
-    return normalizedMarkerAttributes[markerIndex] ?? computedMarkerAttributesFor(markerIndex);
+    const setup: MarkerSetup | undefined =
+      normalizedMarkerAttributes[markerIndex] ?? computedMarkerAttributesFor(markerIndex);
+    const earlier = normalizedMarkerAttributes.slice(0, markerIndex).findLast((s) => s?.implants);
+    return setup && !setup.implants && earlier?.implants
+      ? { ...setup, implants: earlier.implants }
+      : setup;
   }
 
-  function handleSaveMarkerAttributes(markerIndex: number, attributes: Attributes | null) {
-    onUpdate(setRemapMarkerAttributes(editable, markerIndex, attributes));
+  function clearMarkerOverride(markerIndex: number) {
+    onUpdate(setRemapMarkerAttributes(editable, markerIndex, null));
   }
 
   return {
@@ -88,6 +93,6 @@ export function useRemapMarkers({
     normalizedMarkerAttributes,
     markersVerdict,
     markerAttributesFor,
-    handleSaveMarkerAttributes,
+    clearMarkerOverride,
   };
 }
