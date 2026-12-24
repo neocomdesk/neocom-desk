@@ -426,6 +426,46 @@ describe('loadPilotList', () => {
       expect(killsOf(alpha)).toMatchObject({ daily: 'only', summary: { recentCount: 3 } });
     });
 
+    it('keeps them when zKillboard fails before the daily file answers', async () => {
+      let answerDaily: (answer: unknown) => void = () => undefined;
+      mocks.readDailyKills.mockReturnValue(new Promise((done) => (answerDaily = done)));
+      mocks.fetchPilotKillHistory.mockResolvedValue({ ok: false });
+      let rows: PilotListRow[] = [];
+      const done = loadPilotList(['Alpha'], {
+        onRows: (next) => (rows = next),
+        viewer: Promise.resolve(viewer),
+      });
+      await vi.waitFor(() => expect(rows[0]?.kills.kind).toBe('unreachable'));
+      answerDaily(daily(3, 0));
+      await done;
+      expect(killsOf(rows[0])?.daily).toBe('only');
+    });
+
+    it('keeps their threat level when zKillboard gives the kills but not the ratios', async () => {
+      mocks.readDailyKills.mockResolvedValue(daily(12, 1));
+      mocks.fetchPilotKillHistory.mockImplementation(async () => {
+        await new Promise((done) => setTimeout(done, 20));
+        return { ok: true, kills: Array.from({ length: 12 }, () => kill(HOUR_MS)) };
+      });
+      mocks.fetchPilotStats.mockResolvedValue({ kind: 'failed', reason: 'offline' });
+      const [alpha] = await run(['Alpha']);
+      expect(killsOf(alpha)?.daily).toBeUndefined();
+      expect(rowThreat(alpha, Date.now())).toBe('dangerous');
+    });
+
+    it('never puts them over a fresh stored answer past the first 40', async () => {
+      const names = Array.from({ length: 45 }, (_, i) => `Pilot ${i}`);
+      mocks.postUniverseIds.mockResolvedValue({
+        characters: names.map((name, i) => ({ id: 1000 + i, name })),
+      });
+      mocks.readDailyKills.mockResolvedValue(daily(7, 0));
+      await storeKillHistory(1042, [kill(HOUR_MS)], Date.now());
+      const rows = await run(names);
+      expect(killsOf(rows[42])?.kills).toHaveLength(1);
+      expect(killsOf(rows[43])?.kills).toHaveLength(7);
+      expect(mocks.fetchPilotKillHistory).not.toHaveBeenCalledWith(1042);
+    });
+
     it('never puts them over what zKillboard already answered', async () => {
       let answerDaily: (answer: unknown) => void = () => undefined;
       mocks.readDailyKills.mockReturnValue(new Promise((done) => (answerDaily = done)));

@@ -7,9 +7,9 @@ import {
   type KillSummaryEntry,
   type LossRow,
 } from './killIndexKeys.js';
-import { MINUTE_MS } from './timeConstants.js';
+import { DAY_MS, MINUTE_MS } from './timeConstants.js';
 
-const MINUTES_PER_DAY = 1440;
+const MINUTES_PER_DAY = DAY_MS / MINUTE_MS;
 
 const FITTED_FLAGS = [
   [11, 34],

@@ -191,7 +191,12 @@ export async function loadPilotList(
   const lookUp = rows.flatMap((row) =>
     row.characterId !== null && row.kills.kind === 'loading' ? [row.characterId] : []
   );
-  const stored = await readStoredKillHistories(lookUp).catch(
+  const dailyOnly = rows
+    .slice(0, MAX_DAILY_PILOTS)
+    .flatMap((row) =>
+      row.characterId !== null && row.kills.kind === 'notLookedUp' ? [row.characterId] : []
+    );
+  const stored = await readStoredKillHistories([...lookUp, ...dailyOnly]).catch(
     () => new Map<number, StoredKillHistory>()
   );
   if (signal?.aborted) return;
@@ -208,16 +213,18 @@ export async function loadPilotList(
   );
   const jobs: Job[] = [];
   const patches = new Map<number, Partial<PilotListRow>>();
-  for (const characterId of lookUp) {
+  const pastZkillCap = new Set(dailyOnly);
+  for (const characterId of [...lookUp, ...dailyOnly]) {
     const bad = badIds.has(characterId);
     const copy = stored.get(characterId);
     const age = copy === undefined ? 'expired' : classifyKillHistoryAge(readAt - copy.fetchedAt);
     if (copy === undefined || age === 'expired') {
-      jobs.push({ characterId, mode: 'fetch', bad });
+      if (!pastZkillCap.has(characterId)) jobs.push({ characterId, mode: 'fetch', bad });
       continue;
     }
     const covered = extrasCover(copy.kills, copy.extras, readAt);
     const needed = extrasNeeded(copy.kills, readAt);
+    if (pastZkillCap.has(characterId) && (age === 'stale' || !covered)) continue;
     if (age === 'stale') {
       jobs.push({
         characterId,
@@ -284,22 +291,17 @@ export async function loadPilotList(
         lossTimesMs: killmails.ok ? lossTimesMs(killmails.entries) : null,
       };
     }
+    if (!answered && rowOf(characterId)?.extras.kind === 'ready') return;
     update(characterId, { extras: { kind: 'ready', ...extras } });
     if (answered) await storeKillHistory(characterId, kills, fetchedAt, extras);
   }
 
-  const refreshing = new Set(jobs.map((job) => job.characterId));
-  const dailyIds = rows
-    .slice(0, MAX_DAILY_PILOTS)
-    .flatMap(({ characterId, kills }) =>
-      characterId !== null && (kills.kind === 'loading' || kills.kind === 'notLookedUp')
-        ? [characterId]
-        : []
-    );
+  const dailyIds = [...lookUp, ...dailyOnly].filter((id) => !patches.has(id));
   const dailyReads = mapWithConcurrencyLimit(dailyIds, DAILY_CONCURRENCY, async (characterId) => {
     if (signal?.aborted) return;
     const daily = await readDailyKills(characterId);
-    if (daily === null || rowOf(characterId)?.kills.kind === 'ready') return;
+    const before = rowOf(characterId)?.kills.kind;
+    if (daily === null || before === 'ready') return;
     const { kills, lossTimesMs, throughMs } = daily;
     update(characterId, {
       kills: {
@@ -307,7 +309,7 @@ export async function loadPilotList(
         kills,
         summary: summarizeKills(kills, Date.now()),
         staleSinceMs: throughMs,
-        daily: refreshing.has(characterId) ? 'refreshing' : 'only',
+        daily: before === 'loading' ? 'refreshing' : 'only',
       },
       extras: {
         kind: 'ready',
@@ -337,17 +339,15 @@ export async function loadPilotList(
         fetchedAt = Date.now();
         await storeKillHistory(characterId, kills, fetchedAt);
         const row = rowOf(characterId);
-        const held = row?.kills;
+        const waiting: PilotThreatExtras =
+          row?.kills.kind === 'ready' && row.kills.daily !== undefined
+            ? row.extras
+            : { kind: 'loading' };
         update(characterId, {
           kills: { kind: 'ready', kills, summary: summarizeKills(kills, fetchedAt) },
-          extras: !extrasNeeded(kills, fetchedAt)
-            ? { kind: 'idle' }
-            : held?.kind === 'ready' && held.daily !== undefined && row !== undefined
-              ? row.extras
-              : { kind: 'loading' },
+          extras: extrasNeeded(kills, fetchedAt) ? waiting : { kind: 'idle' },
         });
       } else if (job.mode === 'fetch') {
-        refreshing.delete(characterId);
         const held = rowOf(characterId)?.kills;
         update(characterId, {
           kills: held?.kind === 'ready' ? { ...held, daily: 'only' } : { kind: 'unreachable' },

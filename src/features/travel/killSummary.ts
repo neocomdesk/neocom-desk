@@ -1,5 +1,5 @@
 import { fetchJson, R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
-import { isPlainRecord } from '@/engine/guards';
+import { isFiniteNumber, isPlainRecord } from '@/engine/guards';
 import { spaceOfSystem } from '@/engine/pilotList/grouping';
 import type { KillRecord } from '@/engine/pilotList/killActivity';
 import { DAY_MS, MINUTE_MS } from '@/lib/age';
@@ -18,7 +18,7 @@ export interface DailyKills {
 const summaryCache = createTtlCache<DailyKills>({ ttlMs: 10 * MINUTE_MS, max: 400 });
 
 const isNumbers = (value: unknown): value is number[] =>
-  Array.isArray(value) && value.every(Number.isFinite);
+  Array.isArray(value) && value.every(isFiniteNumber);
 
 const midday = (day: number): number => (day + 0.5) * DAY_MS;
 
@@ -35,14 +35,14 @@ export function readDailyKills(characterId: number): Promise<DailyKills | null> 
     if (!Array.isArray(entry) || !isNumbers(entry[0]) || !isNumbers(entry[1])) return null;
     const kills = chunk(entry[0], KILL_SUMMARY_WIDTH).flatMap(
       ([day, systemId, ship, attackerCount, count]): KillRecord[] =>
-        Array.from({ length: count }, () => ({
+        new Array<KillRecord>(count).fill({
           timeMs: midday(day),
           space: spaceOfSystem(systems.get(systemId) ?? null),
           systemId,
           victimShipTypeId: null,
           ownShipTypeId: ship || null,
           attackerCount,
-        }))
+        })
     );
     return {
       kills: kills.sort((a, b) => b.timeMs - a.timeMs),

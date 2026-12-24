@@ -12,6 +12,8 @@ _Recorded 2026-12-24._
   none. 200 is about 3.5 MB; past that a name is still "Not looked up".
 - **The threat level on daily data uses 90-day kills against losses** in place of zKillboard's all-time
   ratios, so it can change when zKillboard answers. A kill is placed at midday UTC of its day.
-- **A daily copy never covers a zKillboard answer or a paste from the last day**, and is not stored on the
-  device. A summary over a week old is ignored.
+- **A daily copy never covers a zKillboard answer**, or a stored one still in use: up to a day old for the
+  first 40, up to 30 minutes old for the rest, which are not read again. It is not stored on the device.
+  A summary over a week old is ignored.
+- **Daily kills show whole days** ("1d ago"), since only their day is known.
 - No likely fit on the row: it needs the full shard. The pilot's own page, one click away, has it.
