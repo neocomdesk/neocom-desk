@@ -138,7 +138,7 @@ describe('a battle report', () => {
     expect(ace).toHaveTextContent('1 kill · 1 final blow');
     expect(within(ace).getByRole('link', { name: 'Eagle' })).toBeInTheDocument();
     const victim = await rowOf(RED * 100);
-    expect(within(victim).getByRole('link', { name: /^Lost 200M/ })).toHaveAttribute(
+    expect(within(victim).getByRole('link', { name: /Eagle.*Lost 200M/ })).toHaveAttribute(
       'href',
       `${LINK}?info=killmail-${loss!.killmailId}-${loss!.hash}`
     );

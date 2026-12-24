@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Eyebrow, Panel } from '@/components/ui';
-import type { Battle, BattleSide } from '@/engine/losses/battle';
+import type { BattleSide } from '@/engine/losses/battle';
+import type { RecentKill } from '@/engine/route/recentKills';
 import { OrgLink, OrgLogo } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
@@ -9,14 +10,14 @@ import { GroupList } from './BattleGroupList';
 import { HullList, SideMark, type NameOf } from './battleParts';
 
 export function BattleSidePanel({
-  battle,
+  kills,
   side,
   index,
   narrow,
   nameOf,
   typeLabel,
 }: {
-  battle: Battle;
+  kills: readonly RecentKill[];
   side: BattleSide;
   index: number;
   narrow: boolean;
@@ -55,7 +56,7 @@ export function BattleSidePanel({
       >
         <section className="stream:hidden">
           <Eyebrow>{t('travel.battle.whoWasThere')}</Eyebrow>
-          <GroupList battle={battle} groups={side.groups} nameOf={nameOf} typeLabel={typeLabel} />
+          <GroupList kills={kills} groups={side.groups} nameOf={nameOf} typeLabel={typeLabel} />
         </section>
         <HullList hulls={side.hulls} totals={side} typeLabel={typeLabel} />
       </div>

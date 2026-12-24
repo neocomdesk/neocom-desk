@@ -78,8 +78,8 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
       <div className={cx('grid gap-3 stream:gap-2', sideColumns(sides.length))}>
         {sides.map((side, index) => (
           <BattleSidePanel
-            key={side.groups[0]!.id}
-            battle={battle}
+            key={index}
+            kills={battle.kills}
             side={side}
             index={index}
             narrow={sides.length > 2}
@@ -116,7 +116,7 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
             }
           >
             <GroupList
-              battle={battle}
+              kills={battle.kills}
               groups={others.groups}
               nameOf={nameOf}
               typeLabel={typeLabel}

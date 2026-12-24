@@ -322,12 +322,13 @@ export function buildBattle(
 export function battlePilots(kills: readonly RecentKill[], groupId: number): BattlePilot[] {
   const seen = new Map<
     number,
-    { kills: number; finalBlows: number; flown: Set<number>; losses: RecentKill[] }
+    { kills: number; finalBlows: number; iskLost: number; flown: Set<number>; losses: RecentKill[] }
   >();
   const pilotOf = (characterId: number) => {
     const pilot = seen.get(characterId) ?? {
       kills: 0,
       finalBlows: 0,
+      iskLost: 0,
       flown: new Set(),
       losses: [],
     };
@@ -336,8 +337,11 @@ export function battlePilots(kills: readonly RecentKill[], groupId: number): Bat
   };
   for (const kill of kills) {
     const { victim, attackers } = kill;
-    if (victim?.characterId != null && battleGroupId(victim) === groupId)
-      pilotOf(victim.characterId).losses.push(kill);
+    if (victim?.characterId != null && battleGroupId(victim) === groupId) {
+      const pilot = pilotOf(victim.characterId);
+      pilot.losses.push(kill);
+      pilot.iskLost += kill.value ?? 0;
+    }
     for (const attacker of attackers) {
       if (attacker.characterId === undefined || battleGroupId(attacker) !== groupId) continue;
       const pilot = pilotOf(attacker.characterId);
@@ -348,14 +352,12 @@ export function battlePilots(kills: readonly RecentKill[], groupId: number): Bat
   }
   return [...seen]
     .sort(
-      ([, a], [, b]) =>
-        b.kills - a.kills ||
-        b.finalBlows - a.finalBlows ||
-        lossTotals(b.losses).isk - lossTotals(a.losses).isk
+      ([, a], [, b]) => b.kills - a.kills || b.finalBlows - a.finalBlows || b.iskLost - a.iskLost
     )
-    .map(([characterId, { flown, losses, ...counts }]) => ({
+    .map(([characterId, { kills: killed, finalBlows, flown, losses }]) => ({
       characterId,
-      ...counts,
+      kills: killed,
+      finalBlows,
       ships: shipsOf(flown, losses),
     }));
 }

@@ -18431,7 +18431,7 @@
       "loadingPilots": "파일럿 불러오는 중",
       "lostShip": "손실",
       "lostIsk": "손실 <isk/>",
-      "kills_other": "격침 {{shown}}회",
+      "kills_other": "킬 {{shown}}건",
       "finalBlows_other": "최후의 일격 {{shown}}회",
       "finder": {
         "title": "전투 보고서 열기",

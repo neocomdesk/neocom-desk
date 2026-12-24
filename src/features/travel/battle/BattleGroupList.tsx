@@ -5,7 +5,8 @@ import { Collapse } from '@/components/ui/Collapse';
 import { CaretToggle } from '@/components/ui/Disclosure';
 import { rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { isRowOwnEvent } from '@/components/ui/rowEvents';
-import type { Battle, BattleGroup } from '@/engine/losses/battle';
+import type { BattleGroup } from '@/engine/losses/battle';
+import type { RecentKill } from '@/engine/route/recentKills';
 import { OrgLink, OrgLogo } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
@@ -15,7 +16,7 @@ import type { NameOf } from './battleParts';
 import { useLossCount, useTopRows } from './useBattleRows';
 
 interface GroupListProps {
-  battle: Battle;
+  kills: readonly RecentKill[];
   nameOf: NameOf;
   typeLabel: TypeLabel;
   withLosses?: boolean;
@@ -37,7 +38,7 @@ export function GroupList({ groups, ...row }: GroupListProps & { groups: readonl
 
 function GroupRow({
   group,
-  battle,
+  kills,
   nameOf,
   typeLabel,
   withLosses = false,
@@ -93,7 +94,7 @@ function GroupRow({
       </div>
       {hasPilots && (
         <Collapse open={open} closeInstantly>
-          <BattlePilots kills={battle.kills} group={group} nameOf={nameOf} typeLabel={typeLabel} />
+          <BattlePilots kills={kills} group={group} nameOf={nameOf} typeLabel={typeLabel} />
         </Collapse>
       )}
     </li>

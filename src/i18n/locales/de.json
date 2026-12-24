@@ -19402,8 +19402,8 @@
       "loadingPilots": "Piloten werden geladen",
       "lostShip": "Verloren",
       "lostIsk": "<isk/> verloren",
-      "kills_one": "{{shown}} Abschuss",
-      "kills_other": "{{shown}} Abschüsse",
+      "kills_one": "{{shown}} Kill",
+      "kills_other": "{{shown}} Kills",
       "finalBlows_one": "{{shown}} Todesstoß",
       "finalBlows_other": "{{shown}} Todesstöße",
       "finder": {

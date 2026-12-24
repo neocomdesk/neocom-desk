@@ -53,6 +53,7 @@ function parseKill(entry: unknown, systemId: number): RelatedKill | null {
       ...(isId(pilot.corporationID) ? { corporationId: pilot.corporationID } : {}),
       ...(isId(pilot.allianceID) ? { allianceId: pilot.allianceID } : {}),
       ...(isId(pilot.shipTypeID) ? { shipTypeId: pilot.shipTypeID } : {}),
+      ...(pilot.finalBlow === true ? { finalBlow: true } : {}),
     })),
     value: typeof zkb.totalValue === 'number' ? zkb.totalValue : null,
     locationId: null,
