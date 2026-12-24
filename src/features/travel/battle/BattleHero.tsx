@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   Button,
@@ -11,28 +12,27 @@ import {
 import { Pill } from '@/components/ui/Pill';
 import { SecurityStatus } from '@/components/SecurityStatus';
 import type { Battle } from '@/engine/losses/battle';
+import { utcDay } from '@/engine/localDay';
 import { battleSlug, formatBattleSides } from '@/engine/losses/battleLink';
 import { SystemLink } from '@/features/entities';
 import { MINUTE_MS } from '@/lib/age';
 import { writeToClipboard } from '@/lib/clipboard';
+import { eveCalendarTime, eveTimeOfDay } from '@/lib/eveTime';
 import { cx } from '@/lib/cx';
-import { formatCalendarTimestamp, formatTimeOfDay } from '@/lib/timestamp';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { SideMark, type NameOf } from './battleParts';
 import { OTHERS_FILL, sideColumns, sideFill } from './sideStyle';
-import type { BattlePlace, BattleReportData, BattleSides } from './useBattle';
+import type { BattlePlace, BattleReportData } from './useBattle';
 
 function useWhen(): (from: number, to: number, stillGoing: boolean) => string {
   const { t } = useTranslation();
   return (from, to, stillGoing) => {
-    const start = formatCalendarTimestamp(new Date(from), 'UTC');
+    const start = eveCalendarTime(from);
     if (stillGoing) {
       const minutes = Math.round((to - from) / MINUTE_MS);
       return t('travel.battle.whenSoFar', { start, count: minutes });
     }
-    const sameDay =
-      new Date(from).toISOString().slice(0, 10) === new Date(to).toISOString().slice(0, 10);
-    const end = (sameDay ? formatTimeOfDay : formatCalendarTimestamp)(new Date(to), 'UTC');
+    const end = utcDay(from) === utcDay(to) ? eveTimeOfDay(to) : eveCalendarTime(to);
     return to - from < MINUTE_MS
       ? t('travel.battle.whenAt', { start })
       : t('travel.battle.whenRange', { start, end });
@@ -45,30 +45,35 @@ export function BattlePlaceHeading({
   from,
   to = from,
   stillGoing = false,
+  children,
 }: {
   systemName: string;
   place: BattlePlace | null;
   from: number;
   to?: number;
   stillGoing?: boolean;
+  children?: ReactNode;
 }) {
   const when = useWhen()(from, to, stillGoing);
   return (
     <div className="min-w-0">
-      <h2 className="text-xl font-semibold">
-        <Trans
-          i18nKey="travel.battle.title"
-          components={{
-            place:
-              place === null ? (
-                <span>{systemName}</span>
-              ) : (
-                <SystemLink systemId={place.id}>{place.name}</SystemLink>
-              ),
-          }}
-        />
-        {place !== null && <SecurityStatus security={place.security} className="ml-2" />}
-      </h2>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="text-xl font-semibold">
+          <Trans
+            i18nKey="travel.battle.title"
+            components={{
+              place:
+                place === null ? (
+                  <span>{systemName}</span>
+                ) : (
+                  <SystemLink systemId={place.id}>{place.name}</SystemLink>
+                ),
+            }}
+          />
+          {place !== null && <SecurityStatus security={place.security} className="ml-2" />}
+        </h2>
+        {children}
+      </div>
       <p className="text-sm text-text-dim">
         {place?.region != null && `${place.region} · `}
         {when}
@@ -150,7 +155,6 @@ export function BattleHero({
   place,
   at,
   report: { battle, readAt, stillGoing, edited },
-  chosen,
   nameOf,
   onEdit,
   onShowOriginal,
@@ -158,40 +162,32 @@ export function BattleHero({
   place: BattlePlace;
   at: number;
   report: BattleReportData;
-  chosen: BattleSides | null;
   nameOf: NameOf;
   onEdit: () => void;
   onShowOriginal: () => void;
 }) {
   const { t } = useTranslation();
-  const query = chosen === null || !edited ? '' : `?sides=${formatBattleSides(chosen)}`;
+  const query = edited === null ? '' : `?sides=${formatBattleSides(edited)}`;
   const link = `${window.location.origin}/battle/${battleSlug(place.name, at)}${query}`;
   return (
     <Panel>
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0 space-y-1">
-          <BattlePlaceHeading
-            systemName={place.name}
-            place={place}
-            from={battle.from}
-            to={battle.to}
-            stillGoing={stillGoing}
-          />
-          {stillGoing && (
-            <p className="flex items-center gap-2 text-xs text-text-dim">
-              <Pill tone="warning">{t('travel.battle.stillGoing')}</Pill>
-              <DataAgeBadge date={new Date(readAt)} alwaysVisible />
-            </p>
+        <BattlePlaceHeading
+          systemName={place.name}
+          place={place}
+          from={battle.from}
+          to={battle.to}
+          stillGoing={stillGoing}
+        >
+          {stillGoing && <Pill tone="warning">{t('travel.battle.stillGoing')}</Pill>}
+          {stillGoing && readAt !== null && <DataAgeBadge date={new Date(readAt)} alwaysVisible />}
+          {edited !== null && <Pill tone="warning">{t('travel.battle.edited')}</Pill>}
+          {edited !== null && (
+            <Button size="sm" className="stream:hidden" onClick={onShowOriginal}>
+              {t('travel.battle.showOriginal')}
+            </Button>
           )}
-          {edited && (
-            <p className="flex items-center gap-2">
-              <Pill tone="warning">{t('travel.battle.edited')}</Pill>
-              <Button size="sm" className="stream:hidden" onClick={onShowOriginal}>
-                {t('travel.battle.showOriginal')}
-              </Button>
-            </p>
-          )}
-        </div>
+        </BattlePlaceHeading>
         <div className="flex flex-wrap items-start gap-x-6 gap-y-3 max-md:w-full max-md:justify-between">
           <p className="md:text-right">
             <span className={eyebrowClassName}>{t('travel.battle.iskDestroyed')}</span>

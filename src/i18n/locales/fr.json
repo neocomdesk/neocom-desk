@@ -20247,7 +20247,7 @@
       "lostBySide": "ISK perdus par camp",
       "noLosses": "Aucune perte",
       "whoWasThere": "Qui était présent",
-      "lost": "{{shown}} pertes",
+      "lost": "Pertes : {{shown}}",
       "shipsLost": "Vaisseaux perdus",
       "topShipsLost": "Principaux vaisseaux perdus",
       "showAll": "Tout afficher ({{shown}})",
@@ -20304,7 +20304,8 @@
         "notALink": "Ce n'est pas un lien de kill. Copiez-en un depuis zKillboard, ou le lien externe du kill depuis le jeu.",
         "unreadable": "Impossible de lire ce kill. Réessayez dans une minute.",
         "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
-      }
+      },
+      "emptySide": "Chaque camp doit compter au moins un groupe."
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",

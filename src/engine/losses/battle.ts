@@ -1,6 +1,7 @@
 import { sum } from '@/engine/math';
 import { isPodTypeId } from '@/engine/podTypes';
 import type { RecentKill } from '@/engine/route/recentKills';
+import { isNpcCorporation } from '../../../functions/src/npcCorporation';
 import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 
 export const BATTLE_GAP_MS = 20 * MINUTE_MS;
@@ -61,10 +62,13 @@ function attackerGroups(kill: RecentKill): Set<number> {
   );
 }
 
-function groupsOn(kill: RecentKill): Set<number> {
-  const groups = attackerGroups(kill);
-  const victim = battleGroupId(kill.victim);
-  return victim === null ? groups : groups.add(victim);
+function linksOf({ victim, attackers }: RecentKill): number[] {
+  return [victim, ...attackers.filter(({ characterId }) => characterId !== undefined)].flatMap(
+    (party) => {
+      const group = battleGroupId(party);
+      return (group !== null && isNpcCorporation(group) ? party?.characterId : group) ?? [];
+    }
+  );
 }
 
 export function findBattle(all: readonly RecentKill[], minute: number): RecentKill[] {
@@ -76,7 +80,7 @@ export function findBattle(all: readonly RecentKill[], minute: number): RecentKi
   )[0];
   if (anchor === undefined || distance(anchor) > BATTLE_ANCHOR_REACH_MS) return [];
 
-  const groups = new Map(kills.map((kill) => [kill, [...groupsOn(kill)]]));
+  const groups = new Map(kills.map((kill) => [kill, linksOf(kill)]));
   const left = new Set(kills);
   left.delete(anchor);
   const found = [anchor];
@@ -157,8 +161,12 @@ class PairCounts {
     this.bump(b, a);
   }
 
+  of(a: number, b: number): number {
+    return this.counts.get(a)?.get(b) ?? 0;
+  }
+
   between(left: readonly number[], right: readonly number[]): number {
-    return sum(left.flatMap((a) => right.map((b) => this.counts.get(a)?.get(b) ?? 0)));
+    return sum(left.flatMap((a) => right.map((b) => this.of(a, b))));
   }
 
   private bump(a: number, b: number): void {
@@ -189,7 +197,7 @@ function mergeFriends(
 ): number[][] {
   const teams = ids.map((id) => [id]);
   const scores = ids.map((a) =>
-    ids.map((b) => together.between([a], [b]) - AGAINST_WEIGHT * against.between([a], [b]))
+    ids.map((b) => together.of(a, b) - AGAINST_WEIGHT * against.of(a, b))
   );
   for (;;) {
     let top = 0;
@@ -227,7 +235,10 @@ export function findSides(kills: readonly RecentKill[]): number[][] {
   const byPilots = (a: readonly number[], b: readonly number[]) => pilotsOf(b) - pilotsOf(a);
 
   const teams = mergeFriends([...groups.keys()], together, against).sort(byPilots);
-  const main = mostOf(pairsOf(teams), ([a, b]) => against.between(a, b));
+  const main = mostOf(
+    pairsOf(teams).filter(([a, b]) => against.between(a, b) > 0),
+    (pair) => pilotsOf(pair.flat())
+  );
   if (main === undefined) return teams.slice(0, 1);
 
   const [first, second] = main;

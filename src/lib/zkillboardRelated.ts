@@ -5,10 +5,7 @@ import { MINUTE_MS } from '@/lib/age';
 import { createTtlCache } from '@/lib/ttlCache';
 import { zkillJson } from '@/lib/zkillboard';
 
-interface RelatedKill {
-  nearby: NearbyKill;
-  recent: RecentKill;
-}
+export type RelatedKill = NearbyKill & RecentKill;
 
 const cache = createTtlCache<RelatedKill[]>({ ttlMs: 10 * MINUTE_MS, max: 60 });
 
@@ -38,37 +35,28 @@ function parseKill(entry: unknown, systemId: number): RelatedKill | null {
   const attackers = (Array.isArray(involved) ? involved.filter(isRecord) : []).filter(
     (pilot) => pilot.isVictim !== true
   );
-  const shared = {
+  return {
     killmailId: entry.killID,
     ...(typeof zkb.hash === 'string' ? { hash: zkb.hash } : {}),
     time,
-  };
-  const lost = {
-    characterId: idOrNull(victim.characterID),
-    shipTypeId: idOrNull(victim.shipTypeID),
-    corporationId: idOrNull(victim.corporationID),
-  };
-  return {
-    nearby: {
-      ...shared,
-      systemId,
-      victim: lost,
-      victimName: textOrNull(victim.characterName),
-      attackerIds: attackers.flatMap((pilot) => idOrNull(pilot.characterID) ?? []),
-      locationName: textOrNull(entry.locationName),
+    systemId,
+    victim: {
+      characterId: idOrNull(victim.characterID),
+      shipTypeId: idOrNull(victim.shipTypeID),
+      corporationId: idOrNull(victim.corporationID),
+      allianceId: idOrNull(victim.allianceID),
     },
-    recent: {
-      ...shared,
-      locationId: null,
-      victim: { ...lost, allianceId: idOrNull(victim.allianceID) },
-      attackers: attackers.map((pilot) => ({
-        ...(isId(pilot.characterID) ? { characterId: pilot.characterID } : {}),
-        ...(isId(pilot.corporationID) ? { corporationId: pilot.corporationID } : {}),
-        ...(isId(pilot.allianceID) ? { allianceId: pilot.allianceID } : {}),
-        ...(isId(pilot.shipTypeID) ? { shipTypeId: pilot.shipTypeID } : {}),
-      })),
-      value: typeof zkb.totalValue === 'number' ? zkb.totalValue : null,
-    },
+    victimName: textOrNull(victim.characterName),
+    attackerIds: attackers.flatMap((pilot) => idOrNull(pilot.characterID) ?? []),
+    attackers: attackers.map((pilot) => ({
+      ...(isId(pilot.characterID) ? { characterId: pilot.characterID } : {}),
+      ...(isId(pilot.corporationID) ? { corporationId: pilot.corporationID } : {}),
+      ...(isId(pilot.allianceID) ? { allianceId: pilot.allianceID } : {}),
+      ...(isId(pilot.shipTypeID) ? { shipTypeId: pilot.shipTypeID } : {}),
+    })),
+    value: typeof zkb.totalValue === 'number' ? zkb.totalValue : null,
+    locationId: null,
+    locationName: textOrNull(entry.locationName),
   };
 }
 
@@ -82,28 +70,12 @@ function parseRelated(body: unknown, systemId: number): RelatedKill[] | null {
   );
 }
 
-function readRelated(systemId: number, time: number): Promise<RelatedKill[] | null> {
+export function fetchRelatedKills(systemId: number, time: number): Promise<RelatedKill[] | null> {
   const path = relatedPath(systemId, time);
   return cache.get(path, async () => {
     const result = await zkillJson(`https://zkillboard.com/api/${path}`);
     return result.ok ? parseRelated(result.body, systemId) : null;
   });
-}
-
-export async function fetchRelatedKills(
-  systemId: number,
-  time: number
-): Promise<NearbyKill[] | null> {
-  const related = await readRelated(systemId, time);
-  return related && related.map(({ nearby }) => nearby);
-}
-
-export async function fetchRelatedBattleKills(
-  systemId: number,
-  time: number
-): Promise<RecentKill[] | null> {
-  const related = await readRelated(systemId, time);
-  return related && related.map(({ recent }) => recent);
 }
 
 export function clearRelatedKillsCache(): void {

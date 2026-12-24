@@ -8,7 +8,7 @@ import { battleGroupId, type Battle } from '@/engine/losses/battle';
 import { cx } from '@/lib/cx';
 import { entityInfoNavigation } from '@/lib/entityInfo';
 import { formatNumber } from '@/lib/numberLocale';
-import { formatTimeOfDay } from '@/lib/timestamp';
+import { eveTimeOfDay } from '@/lib/eveTime';
 import type { TypeLabel } from '../useTypeLabel';
 import { SideMark, type NameOf } from './battleParts';
 import { useTopRows } from './useBattleRows';
@@ -94,7 +94,7 @@ export function BattleLosses({
                         : typeLabel(victim.shipTypeId)}
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5 text-text-dim max-md:text-xs">
-                      {side !== undefined && <SideMark side={side} />}
+                      <SideMark side={side} />
                       <span className="truncate">
                         {[pilot, group]
                           .filter((id): id is number => id !== null)
@@ -109,7 +109,7 @@ export function BattleLosses({
                       order === 'biggest' && 'max-md:hidden'
                     )}
                   >
-                    {formatTimeOfDay(new Date(time), 'UTC')}
+                    {eveTimeOfDay(time)}
                   </span>
                   <span className="w-14 shrink-0 text-right font-semibold tabular-nums">
                     {value == null ? t('common.unknown') : <IskAmount value={value} />}

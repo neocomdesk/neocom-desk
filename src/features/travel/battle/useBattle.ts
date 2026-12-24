@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import {
   BATTLE_ANCHOR_REACH_MS,
+  battleGroupId,
   buildBattle,
   findBattle,
   findSides,
@@ -14,7 +15,7 @@ import { NO_NAMES } from '@/lib/emptyCollections';
 import { idSetKey } from '@/lib/idSetKey';
 import { useTicker } from '@/lib/ticker';
 import { useKeptLoad, useKeyedLoad, useWindowedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
-import { fetchRelatedBattleKills } from '@/lib/zkillboardRelated';
+import { fetchRelatedKills } from '@/lib/zkillboardRelated';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
 import { lookupSolarSystemByName } from '@/sde/solarSystems';
 import { readStoredKillsBetween } from '../killStore';
@@ -29,9 +30,9 @@ export type BattleSides = readonly (readonly number[])[];
 export interface BattleReportData {
   battle: Battle;
   original: number[][];
-  edited: boolean;
+  edited: BattleSides | null;
   names: ReadonlyMap<number, string>;
-  readAt: number;
+  readAt: number | null;
   stillGoing: boolean;
 }
 
@@ -40,15 +41,20 @@ export type BattleLoad =
   | { status: 'failed'; retry: () => void }
   | { status: 'ready'; report: BattleReportData };
 
-async function readBattleKills(system: BattlePlace, at: number): Promise<RecentKill[]> {
+interface BattleKills {
+  kills: RecentKill[];
+  readAt: number | null;
+}
+
+async function readBattleKills(system: BattlePlace, at: number): Promise<BattleKills> {
   const now = Date.now();
-  if (at > now + BATTLE_ANCHOR_REACH_MS) return [];
+  if (at > now + BATTLE_ANCHOR_REACH_MS) return { kills: [], readAt: null };
   const stored = await readStoredKillsBetween(system, at - REACH_MS, at + REACH_MS, now);
-  const found = findBattle(stored ?? [], at);
-  if (found.length > 0) return found;
-  const related = await fetchRelatedBattleKills(system.id, at);
+  const found = findBattle(stored?.kills ?? [], at);
+  if (stored !== null && found.length > 0) return { kills: found, readAt: stored.readAt };
+  const related = await fetchRelatedKills(system.id, at);
   if (related === null) throw new Error('No kill source answered');
-  return findBattle(related, at);
+  return { kills: findBattle(related, at), readAt: null };
 }
 
 function useKeptWhileRereading<T>(load: AsyncLoad<T>, scope: string): AsyncLoad<T> {
@@ -61,11 +67,9 @@ function useKeptWhileRereading<T>(load: AsyncLoad<T>, scope: string): AsyncLoad<
 
 function namedIds(kills: readonly RecentKill[]): number[] {
   return kills.flatMap(({ victim, attackers }) =>
-    [
-      victim?.characterId,
-      victim?.allianceId ?? victim?.corporationId,
-      ...attackers.map((attacker) => attacker.allianceId ?? attacker.corporationId),
-    ].filter((id): id is number => id != null)
+    [victim?.characterId, battleGroupId(victim), ...attackers.map(battleGroupId)].filter(
+      (id): id is number => id != null
+    )
   );
 }
 
@@ -84,10 +88,11 @@ export function useBattle(
 
   const now = useTicker(MINUTE_MS);
   const key = place === null ? null : `${place.id}:${at}`;
-  const loadKills = useCallback(async () => {
-    const kills = place === null ? [] : await readBattleKills(place, at);
-    return { kills, readAt: Date.now() };
-  }, [place, at]);
+  const loadKills = useCallback(
+    async (): Promise<BattleKills> =>
+      place === null ? { kills: [], readAt: null } : readBattleKills(place, at),
+    [place, at]
+  );
   const recent = now - at < REACH_MS;
   const killsLoad = useKeptWhileRereading(
     useWindowedLoad(key, loadKills, recent ? REFRESH_MS : DAY_MS),
@@ -104,9 +109,9 @@ export function useBattle(
     () => (chosen === null ? null : buildBattle(kills ?? [], chosen)),
     [kills, chosen]
   );
-  const edited = custom !== null && custom.sides.length > 0;
+  const edited = custom !== null && custom.sides.length > 0 ? chosen : null;
   const worked = useMemo(() => buildBattle(kills ?? [], original), [kills, original]);
-  const battle = edited ? custom : worked;
+  const battle = edited === null ? worked : custom;
 
   const status = (): BattleLoad => {
     if (placeLoad.status === 'failed') return { status: 'failed', retry: placeLoad.retry };

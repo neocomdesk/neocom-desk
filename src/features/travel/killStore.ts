@@ -41,26 +41,32 @@ function killsOf(body: unknown): Record<string, unknown>[] | null {
 async function readLatest(
   regionId: number,
   now: number
-): Promise<{ since: unknown; kills: Record<string, unknown>[] } | null> {
+): Promise<{
+  completeAt: number;
+  since: number | null;
+  kills: Record<string, unknown>[];
+} | null> {
   const body = await readFile(latestKillsKey(regionId));
   const kills = killsOf(body);
   if (!isPlainRecord(body) || kills === null) return null;
   const { completeAt, since } = body;
   if (typeof completeAt !== 'number' || now - completeAt > KILL_STORE_STALE_MS) return null;
-  return { since, kills };
+  return { completeAt, since: typeof since === 'number' ? since : null, kills };
 }
 
 function readDays(
   regionId: number,
   from: number,
-  to: number
+  to: number,
+  mayBeMissing: (date: string) => boolean = () => true
 ): Promise<(Record<string, unknown>[] | null)[]> {
   const dates: string[] = [];
   for (let date = utcDay(from); date <= utcDay(to); date = shiftUtcDate(date, 1)) dates.push(date);
   return Promise.all(
     dates.map(async (date) => {
       const body = await readFile(dayKillsKey(date, regionId));
-      return body === null ? [] : killsOf(body);
+      if (body === null) return mayBeMissing(date) ? [] : null;
+      return killsOf(body);
     })
   );
 }
@@ -86,7 +92,7 @@ async function readRegionEntries(
 ): Promise<Record<string, unknown>[] | null> {
   const from = now - pastSeconds * 1000;
   const latest = await readLatest(regionId, now);
-  if (latest === null || typeof latest.since !== 'number' || latest.since > from) return null;
+  if (latest === null || latest.since === null || latest.since > from) return null;
   const days = now - from > LATEST_KILLS_COVER_MS ? await readDays(regionId, from, now) : [];
   return mergeKills(
     [latest.kills, ...days],
@@ -134,20 +140,20 @@ export async function readStoredKillsBetween(
   from: number,
   to: number,
   now: number
-): Promise<RecentKill[] | null> {
+): Promise<{ kills: RecentKill[]; readAt: number } | null> {
   try {
-    const recent = to > now - LATEST_KILLS_COVER_MS;
+    const latestFrom = Math.max(from, now - LATEST_KILLS_COVER_MS);
     const [latest, days] = await Promise.all([
-      recent ? readLatest(system.regionId, now) : { kills: [] },
-      readDays(system.regionId, from, Math.min(to, now)),
+      to > latestFrom ? readLatest(system.regionId, now) : undefined,
+      readDays(system.regionId, from, Math.min(to, now), (date) => date === utcDay(now)),
     ]);
-    const entries =
-      latest &&
-      mergeKills([latest.kills, ...days], (kill) => {
-        const time = timeOf(kill);
-        return kill.solar_system_id === system.id && time >= from && time <= to;
-      });
-    return entries && parseSystemKills(entries);
+    if (latest === null) return null;
+    if (latest && (latest.since === null || latest.since > latestFrom)) return null;
+    const entries = mergeKills([latest?.kills ?? [], ...days], (kill) => {
+      const time = timeOf(kill);
+      return kill.solar_system_id === system.id && time >= from && time <= to;
+    });
+    return entries && { kills: parseSystemKills(entries), readAt: latest?.completeAt ?? now };
   } catch {
     return null;
   }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
@@ -25,7 +25,7 @@ const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
 }));
 vi.mock('../killStore', () => ({ readStoredKillsBetween: mocks.stored }));
-vi.mock('@/lib/zkillboardRelated', () => ({ fetchRelatedBattleKills: mocks.related }));
+vi.mock('@/lib/zkillboardRelated', () => ({ fetchRelatedKills: mocks.related }));
 vi.mock('../pilotKillmailFit', () => ({ loadKillmailDetail: mocks.detail }));
 vi.mock('@/sde/solarSystems', () => ({
   lookupSolarSystemByName: async (name: string) => (name === 'Tama' ? TAMA : null),
@@ -75,6 +75,8 @@ const fourWay = () => {
   );
 };
 
+const stored = (kills: RecentKill[]) => ({ kills, readAt: Date.now() });
+
 const LINK = '/travel/battles/Tama/2026-12-22-2104';
 function show(path = LINK) {
   return render(
@@ -92,7 +94,7 @@ const legend = () =>
 
 beforeEach(() => {
   nextId = 1;
-  mocks.stored.mockReset().mockResolvedValue(twoWay());
+  mocks.stored.mockReset().mockResolvedValue(stored(twoWay()));
   mocks.related.mockReset().mockResolvedValue([]);
   mocks.detail.mockReset();
 });
@@ -125,7 +127,7 @@ describe('a battle report', () => {
   });
 
   it('keeps the three biggest of four sides, and opens Others to list the fourth', async () => {
-    mocks.stored.mockResolvedValue(fourWay());
+    mocks.stored.mockResolvedValue(stored(fourWay()));
     show();
     const others = await screen.findByRole('button', { name: 'Others' });
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(3);
@@ -137,7 +139,7 @@ describe('a battle report', () => {
   });
 
   it('moves a group from Others into a side, and shares that in a short link', async () => {
-    mocks.stored.mockResolvedValue(fourWay());
+    mocks.stored.mockResolvedValue(stored(fourWay()));
     const copied = vi.fn(async () => {});
     configureClipboard(copied);
     show();
@@ -162,6 +164,33 @@ describe('a battle report', () => {
     expect(screen.queryByText('Sides edited')).not.toBeInTheDocument();
   });
 
+  it('keeps a live report through a failed re-read, and adds who joined on the next', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, now: START + 12 * MINUTE_MS });
+    try {
+      show();
+      expect(await screen.findByText('Still going')).toBeInTheDocument();
+      mocks.stored.mockResolvedValue(null);
+      mocks.related.mockResolvedValue(null);
+      await act(() => vi.advanceTimersByTimeAsync(6 * MINUTE_MS));
+      expect(screen.getByText('1.1B')).toBeInTheDocument();
+      mocks.stored.mockResolvedValue(stored([...twoWay(), kill(GREEN, RED, 6, 3e9)]));
+      await act(() => vi.advanceTimersByTimeAsync(6 * MINUTE_MS));
+      expect(await screen.findByText('4.1B')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('will not apply a side with nobody on it', async () => {
+    show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit sides' }));
+    const dialog = screen.getByRole('dialog');
+    const choices = within(dialog).getByRole('group', { name: 'Side for Ironwake Pact' });
+    await userEvent.click(within(choices).getByRole('button', { name: 'A' }));
+    expect(within(dialog).getByRole('button', { name: 'Apply' })).toBeDisabled();
+    expect(within(dialog).getAllByText('Give every side at least one group.')).not.toHaveLength(0);
+  });
+
   it('ignores edited sides that name nobody in the fight', async () => {
     show(`${LINK}?sides=5_6`);
     expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
@@ -170,7 +199,7 @@ describe('a battle report', () => {
   });
 
   it('says so when there was no fight, no such system, or nothing answered', async () => {
-    mocks.stored.mockResolvedValue([]);
+    mocks.stored.mockResolvedValue(stored([]));
     const { unmount } = show();
     expect(await screen.findByText('No fight found here')).toBeInTheDocument();
     unmount();

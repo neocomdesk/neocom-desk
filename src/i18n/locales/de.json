@@ -19352,7 +19352,7 @@
       "order": "Reihenfolge",
       "biggestFirst": "Größte zuerst",
       "asItHappened": "Zeitlicher Ablauf",
-      "editIntro": "Ändert deine Ansicht und jeden Link, den du von hier teilst. Berichte anderer bleiben unverändert.",
+      "editIntro": "Ändert Ihre Ansicht und jeden Link, den Sie von hier teilen. Berichte anderer bleiben unverändert.",
       "nobodyYet": "Noch niemand",
       "addThird": "Dritte Seite hinzufügen",
       "removeThird": "Seite C entfernen",
@@ -19367,7 +19367,7 @@
       "notFoundTitle": "Hier wurde kein Kampf gefunden",
       "notFoundHint": "Keine Spieler-Kills in {{system}} um diese Zeit. Neue Kills erscheinen nach bis zu 15 Minuten.",
       "unknownSystemTitle": "Kein System mit diesem Namen",
-      "unknownSystemHint": "Der Link nennt {{system}}. Prüfe die Schreibweise.",
+      "unknownSystemHint": "Der Link nennt {{system}}. Prüfen Sie die Schreibweise.",
       "openAnother": "Anderen Kampf öffnen",
       "openReport": "Kampfbericht öffnen",
       "whenSoFar_one": "{{start}} EVE-Zeit, bisher {{count}} Minute",
@@ -19388,10 +19388,11 @@
         "title": "Kampfbericht öffnen",
         "label": "Link zu einem beliebigen Kill aus dem Kampf einfügen",
         "open": "Öffnen",
-        "notALink": "Das ist kein Kill-Link. Kopiere einen von zKillboard oder den externen Kill-Link aus dem Spiel.",
-        "unreadable": "Dieser Kill konnte nicht gelesen werden. Versuche es in einer Minute erneut.",
-        "badLink": "Dieser Kampf-Link ist unvollständig. Füge stattdessen einen Kill aus dem Kampf ein."
-      }
+        "notALink": "Das ist kein Kill-Link. Kopieren Sie einen von zKillboard oder den externen Kill-Link aus dem Spiel.",
+        "unreadable": "Dieser Kill konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
+        "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein."
+      },
+      "emptySide": "Jede Seite braucht mindestens eine Gruppe."
     },
     "starMap": {
       "applicationLabel": "Sternenkarte. Pfeiltasten bewegen, Plus und Minus zoomen.",

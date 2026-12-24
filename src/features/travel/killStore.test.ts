@@ -135,7 +135,8 @@ describe('readStoredSystemKills', () => {
 
 describe('readStoredKillsBetween', () => {
   const system = { id: JITA, regionId: FORGE };
-  const ids = (kills: { killmailId: number }[] | null) => kills?.map((k) => k.killmailId);
+  const ids = (read: { kills: { killmailId: number }[] } | null) =>
+    read?.kills.map((k) => k.killmailId);
 
   it('reads an old fight from its day files alone', async () => {
     files.set(dayKillsKey('2026-12-22', FORGE), {
@@ -143,11 +144,11 @@ describe('readStoredKillsBetween', () => {
         kill(5, 45 * HOUR_MS),
         kill(4, 46 * HOUR_MS, PERIMETER),
         kill(3, 47 * HOUR_MS),
-        kill(2, 55 * HOUR_MS),
+        kill(2, 49 * HOUR_MS),
       ],
     });
-    const from = NOW - 50 * HOUR_MS;
-    expect(ids(await readStoredKillsBetween(system, from, NOW - 40 * HOUR_MS, NOW))).toEqual([
+    const from = NOW - 48 * HOUR_MS;
+    expect(ids(await readStoredKillsBetween(system, from, NOW - 42 * HOUR_MS, NOW))).toEqual([
       5, 3,
     ]);
     expect(fetchMock.mock.calls.some(([url]) => url.includes('latest'))).toBe(false);
@@ -158,8 +159,17 @@ describe('readStoredKillsBetween', () => {
     files.set(dayKillsKey('2026-12-24', FORGE), { kills: [kill(8, 30 * MINUTE_MS)] });
     const from = NOW - HOUR_MS;
     expect(ids(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW))).toEqual([9, 8]);
+    latest([], { since: NOW - 10 * MINUTE_MS });
+    resetKillStoreCache();
+    expect(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW)).toBeNull();
     latest([], { completeAt: NOW - KILL_STORE_STALE_MS - 1 });
     resetKillStoreCache();
     expect(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW)).toBeNull();
+  });
+
+  it('is null when a past day it needs was never stored, so the caller asks elsewhere', async () => {
+    files.set(dayKillsKey('2026-12-22', FORGE), { kills: [kill(3, 47 * HOUR_MS)] });
+    const from = NOW - 62 * HOUR_MS;
+    expect(await readStoredKillsBetween(system, from, NOW - 42 * HOUR_MS, NOW)).toBeNull();
   });
 });

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
+import type { BattleGroupKind } from '@/engine/losses/battle';
 import { allianceLogoUrl, corporationLogoUrl } from '@/lib/eveImages';
 import { cx } from '@/lib/cx';
 import { AllianceLink, CorporationLink } from './EntityLink';
 
-export type OrgKind = 'alliance' | 'corporation';
+export type OrgKind = BattleGroupKind;
 
 const LOGO_SIZE = {
   sm: { pixels: 20, className: 'size-5' },

@@ -20247,17 +20247,17 @@
       "lostBySide": "ISK perdidos por cada bando",
       "noLosses": "Sin pérdidas",
       "whoWasThere": "Quién estuvo allí",
-      "lost": "{{shown}} perdidas",
+      "lost": "Pérdidas: {{shown}}",
       "shipsLost": "Naves perdidas",
       "topShipsLost": "Principales naves perdidas",
-      "showAll": "Mostrar los {{shown}}",
+      "showAll": "Mostrar todo ({{shown}})",
       "showFewer": "Mostrar menos",
       "howSides": "Bandos deducidos de quién disparó a quién.",
       "losses": "Pérdidas",
       "biggestLosses": "Mayores pérdidas · {{shown}} de {{total}}",
       "order": "Orden",
       "biggestFirst": "Mayores primero",
-      "asItHappened": "Por orden",
+      "asItHappened": "Cronológico",
       "editIntro": "Cambia tu vista y los enlaces que compartas desde aquí. El informe de los demás no cambia.",
       "nobodyYet": "Nadie aún",
       "addThird": "Añadir un tercer bando",
@@ -20304,7 +20304,8 @@
         "notALink": "Eso no es un enlace de baja. Copia uno de zKillboard o el enlace externo de la baja desde el juego.",
         "unreadable": "No se pudo leer esa baja. Inténtalo de nuevo en un minuto.",
         "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate."
-      }
+      },
+      "emptySide": "Cada bando necesita al menos un grupo."
     },
     "starMap": {
       "applicationLabel": "Mapa estelar. Las flechas mueven, más y menos hacen zoom.",

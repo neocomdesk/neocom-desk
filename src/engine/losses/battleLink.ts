@@ -1,13 +1,15 @@
+import { classifyLoadInput } from '@/engine/fittings/linkLoader';
 import { isId } from '@/engine/guards';
+import { utcDay } from '@/engine/localDay';
 import { MAX_SIDES } from './battle';
 
 const WHEN = /^(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})$/;
 const SIDES = /^\d+(?:\.\d+)*(?:_\d+(?:\.\d+)*)*$/;
-const KILL_LINK = /(?:\/kill\/|\/killmails\/|killmail-)(\d+)(?:[/-]([0-9a-f]{40}))?/i;
+const OWN_KILL_LINK = /info=killmail-(\d+)(?:-([0-9a-f]{40}))?/i;
 
 function battleWhen(time: number): string {
-  const iso = new Date(time).toISOString();
-  return `${iso.slice(0, 10)}-${iso.slice(11, 13)}${iso.slice(14, 16)}`;
+  const clock = new Date(time).toISOString().slice(11, 16).replace(':', '');
+  return `${utcDay(time)}-${clock}`;
 }
 
 function parseBattleWhen(when: string): number | null {
@@ -48,8 +50,11 @@ export function parseBattleSides(raw: string | null): number[][] | null {
 }
 
 export function parseKillLink(text: string): { killmailId: number; hash?: string } | null {
-  const match = KILL_LINK.exec(text.trim());
-  const killmailId = Number(match?.[1]);
-  if (!match || !isId(killmailId)) return null;
-  return match[2] === undefined ? { killmailId } : { killmailId, hash: match[2] };
+  const link = classifyLoadInput(text);
+  const own = OWN_KILL_LINK.exec(text);
+  const kill =
+    link.kind === 'killmail' ? link : own && { killmailId: Number(own[1]), hash: own[2] };
+  if (!kill || !isId(kill.killmailId)) return null;
+  const { killmailId, hash } = kill;
+  return hash === undefined ? { killmailId } : { killmailId, hash };
 }

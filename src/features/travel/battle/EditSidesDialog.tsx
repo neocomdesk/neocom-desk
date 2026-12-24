@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, SearchInput, SegmentedControl } from '@/components/ui';
+import { Button, LiveNote, Modal, SearchInput, SegmentedControl } from '@/components/ui';
 import { Pill } from '@/components/ui/Pill';
 import { MAX_SIDES, type Battle } from '@/engine/losses/battle';
 import { formatBattleSides } from '@/engine/losses/battleLink';
@@ -33,7 +33,7 @@ const sameSides = (a: BattleSides, b: BattleSides) => {
 
 export function EditSidesDialog({
   battle,
-  original,
+  original: liveOriginal,
   nameOf,
   onApply,
   onClose,
@@ -46,6 +46,7 @@ export function EditSidesDialog({
 }) {
   const { t } = useTranslation();
   const [groups] = useState(() => [battle.others, ...battle.sides].flatMap((side) => side.groups));
+  const [original] = useState(liveOriginal);
   const groupIds = groups.map(({ id }) => id);
   const [opened] = useState(() => battle.sides.map((side) => side.groups.map(({ id }) => id)));
   const [picks, setPicks] = useState<Picks>(() => picksOf(opened));
@@ -55,6 +56,7 @@ export function EditSidesDialog({
   const originalPicks = picksOf(original);
   const next = sidesOf(picks, count, groupIds);
   const isOriginal = sameSides(next, original);
+  const emptySide = !isOriginal && next.length < count;
   const lead = (side: number) =>
     groups.filter(({ id }) => picks.get(id) === side).sort((a, b) => b.pilots - a.pilots)[0]?.id;
   const move = (id: number, side: number | null) => {
@@ -91,7 +93,7 @@ export function EditSidesDialog({
           </Button>
           <Button
             variant="primary"
-            disabled={next.length === 0}
+            disabled={emptySide}
             onClick={() => onApply(isOriginal ? null : next)}
           >
             {t('travel.battle.apply')}
@@ -112,10 +114,13 @@ export function EditSidesDialog({
             </span>
           );
         })}
-        <Button size="sm" className="md:ml-auto" onClick={toggleThird}>
+        <Button size="sm" className="max-md:basis-full md:ml-auto" onClick={toggleThird}>
           {count < MAX_SIDES ? t('travel.battle.addThird') : t('travel.battle.removeThird')}
         </Button>
       </div>
+      {emptySide && (
+        <LiveNote className="mb-2 text-xs text-warning">{t('travel.battle.emptySide')}</LiveNote>
+      )}
       {groups.length > SEARCH_FROM && (
         <SearchInput
           aria-label={t('travel.battle.findGroup')}

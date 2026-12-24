@@ -1,19 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
-import { PageHeader, TabPanel, entityLinkClassName } from '@/components/ui';
-import { TRAVEL_TABS } from '@/app/pageTabs';
+import { useLocation } from 'react-router-dom';
+import { PageHeader, TabPanel } from '@/components/ui';
+import { OriginCrumb } from '@/components/OriginCrumb';
 import { parseBattlePath } from '@/engine/losses/battleLink';
-import { tabPath } from '@/lib/pageTabs';
 import type { TravelTabProps } from '../travelTab';
 import { BattleFinder } from './BattleFinder';
+import { BATTLES_PATH } from './battlePath';
 import { BattleReport } from './BattleReport';
-
-const HOME = tabPath(TRAVEL_TABS, 'battles');
 
 export function BattlesTab({ tabBar, tabsId }: TravelTabProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const path = pathname.slice(HOME.length).replace(/^\/+|\/+$/g, '');
+  const path = pathname.slice(BATTLES_PATH.length).replace(/^\/+|\/+$/g, '');
   const target = parseBattlePath(path);
   return (
     <div className="space-y-4 stream:space-y-0">
@@ -26,11 +24,9 @@ export function BattlesTab({ tabBar, tabsId }: TravelTabProps) {
           <BattleFinder badLink={path !== ''} />
         ) : (
           <>
-            <p className="text-sm stream:hidden">
-              <Link to={HOME} className={entityLinkClassName()}>
-                ‹ {t('travel.battle.openAnother')}
-              </Link>
-            </p>
+            <OriginCrumb to={BATTLES_PATH} className="-ml-2 stream:hidden">
+              {t('travel.battle.openAnother')}
+            </OriginCrumb>
             <BattleReport key={path} systemName={target.systemName} at={target.at} />
           </>
         )}

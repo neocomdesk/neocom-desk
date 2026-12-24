@@ -14,14 +14,12 @@ import type {
 } from '@/engine/losses/killStory';
 import type { StarMapModel } from '@/engine/starMap/model';
 import { cx } from '@/lib/cx';
-import { battleSlug } from '@/engine/losses/battleLink';
-import { tabPath } from '@/lib/pageTabs';
-import { TRAVEL_TABS } from '@/app/pageTabs';
 import { isStreamMode } from '@/lib/streamMode';
 import { useTimeZone } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
 import { relatedKillsUrl } from '@/lib/zkillboardRelated';
 import { openKillmail } from '@/stores/entityInfoNavigator';
+import { battlePath } from './battle/battlePath';
 import { KillAreaMap } from './KillAreaMap';
 import type { KillReportData } from './useKillReport';
 import { useKillStory } from './useKillStory';
@@ -159,14 +157,6 @@ function StoryList({
           />
         ))}
       </ul>
-      {system !== '' && (
-        <Link
-          to={`${tabPath(TRAVEL_TABS, 'battles')}/${battleSlug(system, subject.time)}`}
-          className={buttonClassName({ size: 'sm', className: 'mt-2 stream:hidden' })}
-        >
-          {t('travel.battle.openReport')}
-        </Link>
-      )}
       {story.more > 0 && (
         <p className="mt-1 text-xs text-text-dim stream:hidden">
           {t('travel.killReport.story.more', { count: story.more })} ·{' '}
@@ -234,6 +224,14 @@ export function KillStory({
       )}
       {load.status === 'loading' && (
         <Spinner size="sm" showLabel label={t('placeInfo.system.loadingKills')} />
+      )}
+      {system !== '' && subject.attackerIds.length > 0 && (
+        <Link
+          to={battlePath(system, subject.time)}
+          className={buttonClassName({ size: 'sm', className: 'justify-self-start stream:hidden' })}
+        >
+          {t('travel.battle.openReport')}
+        </Link>
       )}
     </section>
   );

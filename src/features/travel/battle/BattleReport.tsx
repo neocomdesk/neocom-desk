@@ -1,21 +1,17 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import {
   CollapsiblePanel,
   EmptyState,
   LoadFailedState,
   Panel,
   Spinner,
-  buttonClassName,
   IskAmount,
   IskFigureGroup,
 } from '@/components/ui';
 import { formatBattleSides, parseBattleSides } from '@/engine/losses/battleLink';
-import { tabPath } from '@/lib/pageTabs';
 import type { UrlParamCodec } from '@/lib/urlState';
 import { useUrlParam } from '@/lib/useUrlState';
-import { TRAVEL_TABS } from '@/app/pageTabs';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
 import { useTypeLabel } from '../useTypeLabel';
@@ -43,37 +39,26 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
   const lossCount = useLossCount();
 
   if (load.status !== 'ready' || place === null || typeLabel === null) {
+    const missing =
+      load.status === 'notFound' ? 'notFound' : load.status === 'unknownSystem' && 'unknownSystem';
     return (
-      <>
+      <div className={cx('space-y-3', load.status !== 'loading' && 'stream:hidden')}>
         <Panel>
           <BattlePlaceHeading systemName={systemName} place={place} from={at} />
         </Panel>
         {load.status === 'failed' ? (
           <LoadFailedState title={t('travel.battle.failed')} onRetry={load.retry} />
-        ) : load.status === 'notFound' || load.status === 'unknownSystem' ? (
+        ) : missing ? (
           <EmptyState
-            title={t(
-              load.status === 'notFound'
-                ? 'travel.battle.notFoundTitle'
-                : 'travel.battle.unknownSystemTitle'
-            )}
-            hint={
-              load.status === 'notFound'
-                ? t('travel.battle.notFoundHint', { system: place?.name ?? systemName })
-                : t('travel.battle.unknownSystemHint', { system: systemName })
-            }
-            action={
-              <Link to={tabPath(TRAVEL_TABS, 'battles')} className={buttonClassName({})}>
-                {t('travel.battle.openAnother')}
-              </Link>
-            }
+            title={t(`travel.battle.${missing}Title`)}
+            hint={t(`travel.battle.${missing}Hint`, { system: place?.name ?? systemName })}
           />
         ) : (
           <Panel>
             <Spinner block="panel" showLabel label={t('travel.battle.loading')} />
           </Panel>
         )}
-      </>
+      </div>
     );
   }
 
@@ -86,7 +71,6 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
         place={place}
         at={at}
         report={load.report}
-        chosen={chosen}
         nameOf={nameOf}
         onEdit={() => setEditing(true)}
         onShowOriginal={() => setChosen(null)}
@@ -103,7 +87,7 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
           />
         ))}
       </div>
-      {!edited && (
+      {edited === null && (
         <p className="text-xs text-text-dim stream:hidden">{t('travel.battle.howSides')}</p>
       )}
       {others.groups.length > 0 && (
@@ -122,10 +106,10 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
                   lossCount(others),
                 ].join(' · ')}
                 {others.isk > 0 && (
-                  <>
-                    {' '}
-                    · <IskAmount value={others.isk} />
-                  </>
+                  <span className="whitespace-nowrap">
+                    {' · '}
+                    <IskAmount value={others.isk} />
+                  </span>
                 )}
               </>
             }

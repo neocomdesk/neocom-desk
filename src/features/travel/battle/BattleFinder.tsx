@@ -2,11 +2,10 @@ import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Button, FieldError, Panel, TextInput } from '@/components/ui';
-import { TRAVEL_TABS } from '@/app/pageTabs';
-import { battleSlug, parseKillLink } from '@/engine/losses/battleLink';
-import { tabPath } from '@/lib/pageTabs';
+import { parseKillLink } from '@/engine/losses/battleLink';
 import { lookupSolarSystem } from '@/sde/solarSystems';
 import { loadKillmailDetail } from '../pilotKillmailFit';
+import { battlePath } from './battlePath';
 
 type FinderState = 'idle' | 'opening' | 'notALink' | 'unreadable';
 
@@ -15,7 +14,7 @@ async function battlePathOf(kill: { killmailId: number; hash?: string }): Promis
   const time = Date.parse(detail?.time ?? '');
   if (detail?.systemId == null || !Number.isFinite(time)) return null;
   const system = await lookupSolarSystem(detail.systemId);
-  return system ? `${tabPath(TRAVEL_TABS, 'battles')}/${battleSlug(system.name, time)}` : null;
+  return system ? battlePath(system.name, time) : null;
 }
 
 export function BattleFinder({ badLink }: { badLink: boolean }) {
@@ -46,7 +45,7 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
   };
 
   return (
-    <Panel title={t('travel.battle.finder.title')}>
+    <Panel title={t('travel.battle.finder.title')} className="stream:hidden">
       <form onSubmit={(event) => void open(event)} className="max-w-xl space-y-2">
         <label htmlFor={inputId} className="block text-sm text-text-dim">
           {t('travel.battle.finder.label')}
@@ -59,6 +58,7 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
             autoComplete="off"
             aria-invalid={error !== null}
             aria-describedby={error === null ? undefined : errorId}
+            disabled={state === 'opening'}
             value={text}
             onChange={(event) => {
               setText(event.target.value);

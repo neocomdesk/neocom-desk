@@ -12,13 +12,15 @@ const TOP_ON_STREAM = 3;
 
 export type NameOf = (id: number) => string;
 
-export function SideMark({ side }: { side: number }) {
+export function SideMark({ side }: { side: number | undefined }) {
   const { t } = useTranslation();
-  const letter = SIDE_LETTERS[side];
+  const letter = side === undefined ? undefined : SIDE_LETTERS[side];
   return (
     <span
       role="img"
-      aria-label={t('travel.battle.side', { side: letter })}
+      aria-label={
+        letter === undefined ? t('travel.battle.others') : t('travel.battle.side', { side: letter })
+      }
       className={cx(
         'grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold text-accent-contrast',
         sideFill(side)
@@ -45,20 +47,32 @@ export function GroupList({
     <>
       <ul className="divide-y divide-line text-sm">
         {shown.map((group) => (
-          <li key={group.id} className="flex min-h-9 flex-wrap items-center gap-x-2 py-1">
+          <li key={group.id} className="flex min-h-9 items-center gap-2 py-1">
             <OrgLogo kind={group.kind} id={group.id} size="md" />
-            <OrgLink kind={group.kind} id={group.id} className="min-w-0 flex-1 truncate">
-              {nameOf(group.id)}
-            </OrgLink>
-            <span className="shrink-0 text-xs text-text-dim tabular-nums">
-              {t('travel.battle.pilots', {
-                count: group.pilots,
-                shown: formatNumber(group.pilots),
-              })}
-              {' · '}
-              {withLosses
-                ? lossCount(group)
-                : t('travel.battle.lost', { shown: formatNumber(group.ships + group.pods) })}
+            <span
+              className={cx(
+                'min-w-0 flex-1 items-center gap-2',
+                withLosses ? 'grid md:flex' : 'flex'
+              )}
+            >
+              <OrgLink kind={group.kind} id={group.id} className="min-w-0 truncate md:flex-1">
+                {nameOf(group.id)}
+              </OrgLink>
+              <span
+                className={cx(
+                  'shrink-0 text-xs text-text-dim tabular-nums',
+                  !withLosses && 'ml-auto'
+                )}
+              >
+                {t('travel.battle.pilots', {
+                  count: group.pilots,
+                  shown: formatNumber(group.pilots),
+                })}
+                {' · '}
+                {withLosses
+                  ? lossCount(group)
+                  : t('travel.battle.lost', { shown: formatNumber(group.ships + group.pods) })}
+              </span>
             </span>
             {withLosses && (
               <span className="w-14 shrink-0 text-right tabular-nums">

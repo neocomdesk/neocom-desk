@@ -52,6 +52,16 @@ describe('findBattle', () => {
     expect(findBattle([fight, kill(STRANGER, [GREEN], { at: 1 })], START)).toEqual([fight]);
   });
 
+  it('does not chain fights through a shared NPC corporation, only through its pilots', () => {
+    const rookie = (victim: number, characterId: number, at: number): RecentKill => ({
+      ...kill(victim, [], { at }),
+      attackers: [{ characterId, corporationId: 1000167 }],
+    });
+    const gank = rookie(BLUE, 1, 0);
+    const samePilot = rookie(GREEN, 1, 5);
+    expect(findBattle([gank, rookie(RED, 2, 3), samePilot], START)).toEqual([gank, samePilot]);
+  });
+
   it('skips a kill made by NPCs alone', () => {
     const rat = { ...kill(BLUE, []), attackers: [{ corporationId: 1000125 }] };
     expect(findBattle([rat], START)).toEqual([]);
@@ -152,6 +162,22 @@ describe('findSides', () => {
     const battle = buildBattle(kills)!;
     expect(battle.sides.map(({ groups }) => groups[0]!.id)).toEqual([RED, BLUE, GREEN]);
     expect(battle.others).toMatchObject({ pilots: 6, ships: 3, isk: 300 });
+  });
+
+  it('gives columns to the biggest of four, not to the two who killed each other most', () => {
+    const sizes = new Map([
+      [RED, 10],
+      [BLUE, 9],
+      [GREEN, 40],
+      [STRANGER, 30],
+    ]);
+    const on = (victim: number, attacker: number) =>
+      kill(victim, [[attacker, sizes.get(attacker)!]]);
+    const kills = [...sizes.keys()].flatMap((victim) =>
+      [...sizes.keys()].filter((id) => id !== victim).map((attacker) => on(victim, attacker))
+    );
+    const feud = Array.from({ length: 9 }, () => on(RED, BLUE));
+    expect(asSets(findSides([...kills, ...feud]))).toEqual([[GREEN], [STRANGER], [RED]]);
   });
 
   it('has one side when a group only shot its own', () => {

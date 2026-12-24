@@ -1,6 +1,6 @@
 # Travel (Route Safety, Thera / Turnur, Travel Settings)
 
-Progression group page `/travel` (last in the group). Four tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), and Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
+Progression group page `/travel` (last in the group). Four tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), Map (`/travel/map`), Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`) and Battles (`/travel/battles`, see Battles below); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
 
 Glossary terms (GLOSSARY.md): Route Safety, Route strip, Quiet stretch, Stop, Leg, Hole jump, Ansiblex, Way to fly, Pinned way, Avoided Systems, Route Preference, Travel Settings, Jump Basis, Gank Chokepoint, Current System.
 
@@ -259,7 +259,7 @@ Table (`DataTable`, compact, default sort Jumps asc, `mobileSort`, expandable ro
 One fight on one page: system, time, ISK destroyed, up to three Sides, Others, and every loss. Short link `/battle/<System>/<YYYY-MM-DD-HHMM>` (EVE time) redirects here (`src/app/legacyPaths.ts`). Decision `20261224-160055`.
 
 - Fight and Sides: pure, `src/engine/losses/battle.ts` (`findBattle`, `findSides`, `buildBattle`); links: `battleLink.ts`.
-- Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedBattleKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
+- Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
 - Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
 - States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
 - Bare `/travel/battles` opens a fight from a pasted kill link (`BattleFinder`). The Kills nearby tab of a killmail links to its fight.

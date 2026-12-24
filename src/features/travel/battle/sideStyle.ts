@@ -1,6 +1,8 @@
+import { KIND_FILL } from '@/components/ui/kindTone';
+
 export const SIDE_LETTERS = ['A', 'B', 'C'] as const;
 
-const SIDE_FILL = ['bg-kind-calendar-event', 'bg-kind-industry-job', 'bg-kind-planet-extraction'];
+const SIDE_FILL = [KIND_FILL.calendarEvent, KIND_FILL.industryJob, KIND_FILL.planetExtraction];
 
 export const OTHERS_FILL = 'bg-line-bright';
 

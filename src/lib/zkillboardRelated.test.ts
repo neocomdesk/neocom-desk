@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  clearRelatedKillsCache,
-  fetchRelatedBattleKills,
-  fetchRelatedKills,
-  relatedKillsUrl,
-} from './zkillboardRelated';
+import { clearRelatedKillsCache, fetchRelatedKills, relatedKillsUrl } from './zkillboardRelated';
 
 const TAMA = 30002813;
 const AT = Date.UTC(2026, 11, 24, 1, 43, 29);
@@ -50,28 +45,14 @@ describe('fetchRelatedKills', () => {
       hash: 'h1',
       time: AT,
       systemId: TAMA,
-      victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101 },
+      victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101, allianceId: null },
       victimName: 'Vale Orin',
       attackerIds: [8],
+      attackers: [{ characterId: 8, shipTypeId: 44996 }, { shipTypeId: 90863 }],
+      value: 264_323_134.09,
+      locationId: null,
       locationName: 'Stargate (Kedama)',
     });
-  });
-
-  it('reads the same answer as battle kills: who was in which group, and the value', async () => {
-    fetchMock.mockResolvedValue(answer({ 1: raw(1) }));
-    expect(await fetchRelatedBattleKills(TAMA, AT)).toEqual([
-      {
-        killmailId: 1,
-        hash: 'h1',
-        time: AT,
-        locationId: null,
-        victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101, allianceId: null },
-        attackers: [{ characterId: 8, shipTypeId: 44996 }, { shipTypeId: 90863 }],
-        value: 264_323_134.09,
-      },
-    ]);
-    await fetchRelatedKills(TAMA, AT);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('leaves out NPC kills and malformed rows; an empty side is an empty list', async () => {
