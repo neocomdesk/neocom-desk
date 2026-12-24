@@ -6,6 +6,7 @@ import {
 } from '@firebase/rules-unit-testing';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -107,5 +108,75 @@ describe('characters/{uid} change marker', () => {
     const anon = env.unauthenticatedContext().firestore();
     await assertFails(getDoc(parent(anon)));
     await assertFails(setDoc(parent(anon), { syncVersion: 1 }, { merge: true }));
+  });
+});
+
+describe('characters/{uid} sync opt-out', () => {
+  const owner = () => characterAuth(env, 1, 'hash-a').firestore();
+  const choose = (groups: Record<string, unknown>, ownerHash = 'hash-a') =>
+    setDoc(
+      doc(owner(), 'characters/char:1'),
+      { syncChoice: { ownerHash, groups } },
+      { mergeFields: ['syncChoice'] }
+    );
+  const plan = () => doc(owner(), 'characters/char:1/plans/p1');
+  const fitting = () => doc(owner(), 'characters/char:1/fittings/f1');
+  const body = { ownerHash: 'hash-a', name: 'x' };
+
+  it('refuses creates and updates for a group that is off, and allows its deletion', async () => {
+    await assertSucceeds(choose({ skillPlans: { off: true, at: 1 } }));
+    await assertFails(setDoc(plan(), body));
+    await assertFails(setDoc(doc(owner(), 'characters/char:1/plans/p2'), body));
+    await assertSucceeds(setDoc(fitting(), body));
+    await assertSucceeds(deleteDoc(plan()));
+  });
+
+  it('refuses every group when all sync is off, but keeps the heartbeat', async () => {
+    await assertSucceeds(choose({ all: { off: true, at: 1 } }));
+    await assertFails(setDoc(fitting(), body));
+    await assertSucceeds(
+      setDoc(doc(owner(), 'characters/char:1'), { lastSyncedAt: 9 }, { merge: true })
+    );
+  });
+
+  it('takes writes again once the group is on', async () => {
+    await assertSucceeds(choose({ all: { off: true, at: 1 } }));
+    await assertSucceeds(choose({ all: { off: false, at: 2 } }));
+    await assertSucceeds(setDoc(plan(), body));
+  });
+
+  it('takes writes beside a heartbeat with no choice', async () => {
+    await assertSucceeds(setDoc(doc(owner(), 'characters/char:1'), { lastSyncedAt: 9 }));
+    await assertSucceeds(setDoc(plan(), body));
+  });
+
+  it("ignores an earlier owner's choice", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'characters/char:1'), {
+        syncChoice: { ownerHash: 'seller', groups: { all: { off: true, at: 1 } } },
+      });
+    });
+    await assertSucceeds(setDoc(fitting(), body));
+  });
+
+  it('refuses a choice stamped by another owner, but keeps the heartbeat over one', async () => {
+    await assertFails(choose({ all: { off: true, at: 1 } }, 'forged'));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'characters/char:1'), {
+        syncChoice: { ownerHash: 'seller', groups: {} },
+      });
+    });
+    await assertSucceeds(
+      setDoc(doc(owner(), 'characters/char:1'), { lastSyncedAt: 9 }, { merge: true })
+    );
+  });
+
+  it('refuses a choice of the wrong shape', async () => {
+    await assertFails(
+      setDoc(doc(owner(), 'characters/char:1'), { syncChoice: 'off' }, { merge: true })
+    );
+    await assertFails(
+      setDoc(doc(owner(), 'characters/char:1'), { syncChoice: { extra: 1 } }, { merge: true })
+    );
   });
 });

@@ -16,7 +16,10 @@ export async function addCharacter(params: {
   const character = await completeLogin(params);
   const firstEver = knownBefore.size === 0;
   if (firstEver) void requestPersistenceOnce().catch(() => undefined);
-  if (knownBefore.has(character.characterId)) return { character, firstEver };
+  if (knownBefore.has(character.characterId)) {
+    scheduleSync(character.characterId, { priority: 'background' });
+    return { character, firstEver };
+  }
   reportUsage('character_added', {
     first: firstEver,
     characters: sizeBucket(knownBefore.size + 1),
