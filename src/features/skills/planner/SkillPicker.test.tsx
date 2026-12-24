@@ -88,6 +88,7 @@ function fakeLevels(overrides: Partial<SkillLevels> = {}): SkillLevels {
     },
     addedSeconds: () => 60,
     add: vi.fn(),
+    preview: () => ({ addedSeconds: 0, totalSeconds: 0, secondsBySkill: new Map() }),
     ...overrides,
   };
   return levels;
