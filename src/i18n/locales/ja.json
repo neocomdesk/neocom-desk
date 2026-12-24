@@ -18390,9 +18390,7 @@
       "copyFailed": "コピーできませんでした",
       "lostBySide": "陣営ごとの損失ISK",
       "noLosses": "損失なし",
-      "whoWasThere": "参加者",
       "lost": "損失 {{shown}}",
-      "shipsLost": "失った艦船",
       "topShipsLost": "主な損失艦船",
       "showAll": "{{shown}}件すべて表示",
       "showFewer": "表示を減らす",
@@ -18441,7 +18439,13 @@
         "unreadable": "リンクを読み込めませんでした。1分ほどしてからもう一度お試しください。",
         "badLink": "戦闘のリンクが不完全です。代わりに戦闘中のキルを貼り付けてください。"
       },
-      "emptySide": "各陣営に少なくとも1つのグループが必要です。"
+      "emptySide": "各陣営に少なくとも1つのグループが必要です。",
+      "ship": "艦船",
+      "flown": "搭乗数",
+      "lostColumn": "損失",
+      "groupBy": "グループ化",
+      "groupByShip": "艦船",
+      "groupByPilot": "パイロット"
     },
     "starMap": {
       "applicationLabel": "スターマップ。矢印キーで移動、プラスとマイナスでズームします。",

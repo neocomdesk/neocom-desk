@@ -19355,9 +19355,7 @@
       "copyFailed": "Couldn't copy",
       "lostBySide": "ISK lost by each side",
       "noLosses": "No losses",
-      "whoWasThere": "Who was there",
       "lost": "{{shown}} lost",
-      "shipsLost": "Ships lost",
       "topShipsLost": "Top ships lost",
       "showAll": "Show all {{shown}}",
       "showFewer": "Show fewer",
@@ -19415,7 +19413,13 @@
         "unreadable": "That link couldn't be read. Try again in a minute.",
         "badLink": "That battle link isn't complete. Paste a kill from the fight instead."
       },
-      "emptySide": "Give every side at least one group."
+      "emptySide": "Give every side at least one group.",
+      "ship": "Ship",
+      "flown": "Flown",
+      "lostColumn": "Lost",
+      "groupBy": "Group by",
+      "groupByShip": "Ship",
+      "groupByPilot": "Pilot"
     },
     "starMap": {
       "applicationLabel": "Star Map. Arrow keys move, plus and minus zoom.",

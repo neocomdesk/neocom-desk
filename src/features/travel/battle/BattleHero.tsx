@@ -111,6 +111,7 @@ function ShareButton({ link }: { link: string }) {
 
 function LossBar({ battle: { sides, others }, nameOf }: { battle: Battle; nameOf: NameOf }) {
   const { t } = useTranslation();
+  const contested = [...sides, others].filter(({ isk }) => isk > 0).length > 1;
   return (
     <>
       <div className="mt-3 flex items-baseline justify-between gap-4">
@@ -122,18 +123,20 @@ function LossBar({ battle: { sides, others }, nameOf }: { battle: Battle; nameOf
           </span>
         )}
       </div>
-      <div className="mt-1 flex h-2.5 gap-0.5 overflow-hidden rounded-xs" aria-hidden>
-        {[...sides, others].map(
-          (side, index) =>
-            side.isk > 0 && (
-              <span
-                key={side === others ? 'others' : index}
-                className={cx('min-w-1', side === others ? OTHERS_FILL : sideFill(index))}
-                style={{ flexGrow: side.isk, flexBasis: 0 }}
-              />
-            )
-        )}
-      </div>
+      {contested && (
+        <div className="mt-1 flex h-2.5 gap-0.5 overflow-hidden rounded-xs" aria-hidden>
+          {[...sides, others].map(
+            (side, index) =>
+              side.isk > 0 && (
+                <span
+                  key={side === others ? 'others' : index}
+                  className={cx('min-w-1', side === others ? OTHERS_FILL : sideFill(index))}
+                  style={{ flexGrow: side.isk, flexBasis: 0 }}
+                />
+              )
+          )}
+        </div>
+      )}
       <ul
         className={cx('mt-2 grid gap-x-6 gap-y-1 text-sm tabular-nums', sideColumns(sides.length))}
       >

@@ -19354,9 +19354,7 @@
       "copyFailed": "Kopieren fehlgeschlagen",
       "lostBySide": "ISK-Verlust je Seite",
       "noLosses": "Keine Verluste",
-      "whoWasThere": "Wer dabei war",
       "lost": "{{shown}} verloren",
-      "shipsLost": "Verlorene Schiffe",
       "topShipsLost": "Größte Schiffsverluste",
       "showAll": "Alle {{shown}} anzeigen",
       "showFewer": "Weniger anzeigen",
@@ -19414,7 +19412,13 @@
         "unreadable": "Dieser Link konnte nicht gelesen werden. Versuchen Sie es in einer Minute erneut.",
         "badLink": "Dieser Kampf-Link ist unvollständig. Fügen Sie stattdessen einen Kill aus dem Kampf ein."
       },
-      "emptySide": "Jede Seite braucht mindestens eine Gruppe."
+      "emptySide": "Jede Seite braucht mindestens eine Gruppe.",
+      "ship": "Schiff",
+      "flown": "Geflogen",
+      "lostColumn": "Verloren",
+      "groupBy": "Gruppieren nach",
+      "groupByShip": "Schiff",
+      "groupByPilot": "Pilot"
     },
     "starMap": {
       "applicationLabel": "Sternenkarte. Pfeiltasten bewegen, Plus und Minus zoomen.",

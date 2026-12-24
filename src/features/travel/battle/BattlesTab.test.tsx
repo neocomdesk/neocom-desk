@@ -41,6 +41,7 @@ vi.mock('../useTypeLabel', () => ({
 }));
 
 const { BattlesTab } = await import('./BattlesTab');
+const { useBattleView } = await import('./battleView');
 
 let nextId = 1;
 const party = (group: number) =>
@@ -97,6 +98,7 @@ beforeEach(() => {
   mocks.stored.mockReset().mockResolvedValue(stored(twoWay()));
   mocks.related.mockReset().mockResolvedValue([]);
   mocks.detail.mockReset();
+  useBattleView.setState({ value: 'ship', hydrated: true });
 });
 
 describe('a battle report', () => {
@@ -128,6 +130,7 @@ describe('a battle report', () => {
     }));
     mocks.stored.mockResolvedValue(stored([{ ...win!, attackers }, loss!]));
     show();
+    await userEvent.click(await screen.findByRole('button', { name: 'Pilot' }));
     const toggle = await screen.findByRole('button', { name: 'Pilots of Northwind Compact' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     const rowOf = async (pilot: number) =>
@@ -145,6 +148,47 @@ describe('a battle report', () => {
 
     await userEvent.click(screen.getByText('6 pilots · 1 lost'));
     expect(screen.queryByRole('link', { name: `Pilot ${RED * 100}` })).not.toBeInTheDocument();
+  });
+
+  it('groups a side by hull, and opens a hull to who flew it', async () => {
+    const [win, loss] = twoWay();
+    const attackers = win!.attackers.map((attacker, i) => ({
+      ...attacker,
+      shipTypeId: 12011,
+      ...(i === 2 ? { finalBlow: true } : {}),
+    }));
+    mocks.stored.mockResolvedValue(stored([{ ...win!, attackers }, loss!]));
+    show();
+    const [toggle] = await screen.findAllByRole('button', { name: 'Pilots of Eagle' });
+    const row = toggle!.closest('li')!;
+    expect(row).toHaveTextContent('Eagle61200M');
+    await userEvent.click(toggle!);
+    const ace = (await within(row).findByRole('link', { name: `Pilot ${RED * 100 + 2}` })).closest(
+      'li'
+    )!;
+    expect(ace).toHaveTextContent('1 final blow');
+    expect(within(row).getByRole('link', { name: /Eagle.*Lost 200M/ })).toBeInTheDocument();
+  });
+
+  it('narrows a side to one of its groups from its chip, and back', async () => {
+    const together = kill(BLUE, RED, 3, 1e6);
+    mocks.stored.mockResolvedValue(
+      stored([
+        {
+          ...together,
+          attackers: [...together.attackers, { characterId: 7, ...party(GREEN) }],
+        },
+        kill(RED, BLUE, 2, 1e6),
+      ])
+    );
+    show();
+    const chip = await screen.findByRole('button', { name: /Coldwater Syndicate/ });
+    await userEvent.click(chip);
+    expect(chip).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Pilot' }));
+    expect(screen.queryByRole('button', { name: 'Pilots of Northwind Compact' })).toBeNull();
+    await userEvent.click(chip);
+    expect(screen.getByRole('button', { name: 'Pilots of Northwind Compact' })).toBeInTheDocument();
   });
 
   it('asks zKillboard when the kill store has no such fight', async () => {

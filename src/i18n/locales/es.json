@@ -20260,9 +20260,7 @@
       "copyFailed": "No se pudo copiar",
       "lostBySide": "ISK perdidos por cada bando",
       "noLosses": "Sin pérdidas",
-      "whoWasThere": "Quién estuvo allí",
       "lost": "Pérdidas: {{shown}}",
-      "shipsLost": "Naves perdidas",
       "topShipsLost": "Principales naves perdidas",
       "showAll": "Mostrar todo ({{shown}})",
       "showFewer": "Mostrar menos",
@@ -20329,7 +20327,13 @@
         "unreadable": "No se pudo leer ese enlace. Inténtalo de nuevo en un minuto.",
         "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate."
       },
-      "emptySide": "Cada bando necesita al menos un grupo."
+      "emptySide": "Cada bando necesita al menos un grupo.",
+      "ship": "Nave",
+      "flown": "Pilotadas",
+      "lostColumn": "Perdidas",
+      "groupBy": "Agrupar por",
+      "groupByShip": "Nave",
+      "groupByPilot": "Piloto"
     },
     "starMap": {
       "applicationLabel": "Mapa estelar. Las flechas mueven, más y menos hacen zoom.",

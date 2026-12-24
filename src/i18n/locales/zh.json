@@ -18390,9 +18390,7 @@
       "copyFailed": "无法复制",
       "lostBySide": "各方损失 ISK",
       "noLosses": "无损失",
-      "whoWasThere": "参战者",
       "lost": "损失 {{shown}}",
-      "shipsLost": "损失舰船",
       "topShipsLost": "主要损失舰船",
       "showAll": "显示全部 {{shown}} 项",
       "showFewer": "收起",
@@ -18441,7 +18439,13 @@
         "unreadable": "无法读取该链接。请一分钟后重试。",
         "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。"
       },
-      "emptySide": "每一方至少需要一个团体。"
+      "emptySide": "每一方至少需要一个团体。",
+      "ship": "舰船",
+      "flown": "出动",
+      "lostColumn": "损失",
+      "groupBy": "分组方式",
+      "groupByShip": "舰船",
+      "groupByPilot": "飞行员"
     },
     "starMap": {
       "applicationLabel": "星图。方向键移动，加号和减号缩放。",

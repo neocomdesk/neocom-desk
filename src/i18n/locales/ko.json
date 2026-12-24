@@ -18390,9 +18390,7 @@
       "copyFailed": "복사하지 못함",
       "lostBySide": "진영별 손실 ISK",
       "noLosses": "손실 없음",
-      "whoWasThere": "참가자",
       "lost": "손실 {{shown}}",
-      "shipsLost": "손실 함선",
       "topShipsLost": "주요 손실 함선",
       "showAll": "{{shown}}개 모두 보기",
       "showFewer": "간단히 보기",
@@ -18441,7 +18439,13 @@
         "unreadable": "링크를 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
         "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요."
       },
-      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요."
+      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요.",
+      "ship": "함선",
+      "flown": "탑승",
+      "lostColumn": "손실",
+      "groupBy": "그룹 기준",
+      "groupByShip": "함선",
+      "groupByPilot": "파일럿"
     },
     "starMap": {
       "applicationLabel": "성계도. 방향키로 이동, 더하기와 빼기로 확대/축소.",

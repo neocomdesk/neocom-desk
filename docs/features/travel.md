@@ -271,9 +271,10 @@ One fight on one page: system, time, ISK destroyed, up to three Sides, Others, a
 - Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
 - Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
 - States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
-- Each alliance or corporation row opens to its pilots (`BattlePilots`, from `battlePilots`): kills, final blows, every ship seen in, and a link to each killmail lost. Pilot names are asked for only when a row opens. Stream mode hides the rows.
+- Each Side groups by ship (default) or by pilot; the pick is remembered on this device (`battleView.ts`). By ship (`battleHulls`, `BattleHullList`): one row per hull with pilots flown, hulls lost and ISK lost, lost hulls first; a row opens to its pilots, their final blows in that hull and the killmails lost. By pilot: alliance or corporation rows open to their pilots (`BattlePilots`, from `battlePilots`). A Side with several groups has a chip per group that narrows it. Pilot names are asked for only when a row opens.
+- The ISK bar shows only when two or more parts of the fight lost something.
 - Bare `/travel/battles` opens a fight from a pasted kill link, or the fight with the most kills in the hour of a zKillboard related link (`BattleFinder`, `mainFightKill`). The Kills nearby tab of a killmail links to its fight.
-- Stream mode (`?embed=1`) shows three ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
+- Stream mode (`?embed=1`) shows three lost ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 
 ## Settings > Travel (`src/features/settings/TravelSettingsPanel.tsx`)
 

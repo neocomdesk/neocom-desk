@@ -20260,9 +20260,7 @@
       "copyFailed": "Copie impossible",
       "lostBySide": "ISK perdus par camp",
       "noLosses": "Aucune perte",
-      "whoWasThere": "Qui était présent",
       "lost": "Pertes : {{shown}}",
-      "shipsLost": "Vaisseaux perdus",
       "topShipsLost": "Principaux vaisseaux perdus",
       "showAll": "Tout afficher ({{shown}})",
       "showFewer": "Afficher moins",
@@ -20329,7 +20327,13 @@
         "unreadable": "Impossible de lire ce lien. Réessayez dans une minute.",
         "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
       },
-      "emptySide": "Chaque camp doit compter au moins un groupe."
+      "emptySide": "Chaque camp doit compter au moins un groupe.",
+      "ship": "Vaisseau",
+      "flown": "Pilotés",
+      "lostColumn": "Perdus",
+      "groupBy": "Grouper par",
+      "groupByShip": "Vaisseau",
+      "groupByPilot": "Pilote"
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",

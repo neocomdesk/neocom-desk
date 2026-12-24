@@ -26,16 +26,22 @@ export interface BattleGroup extends LossTotals {
   pilots: number;
 }
 
+export interface BattleHullPilot {
+  characterId: number;
+  finalBlows: number;
+  losses: RecentKill[];
+}
+
 export interface BattleHull {
-  shipTypeId: number;
-  count: number;
+  shipTypeId: number | null;
+  lost: number;
   isk: number;
+  pilots: BattleHullPilot[];
 }
 
 export interface BattleSide extends LossTotals {
   groups: BattleGroup[];
   pilots: number;
-  hulls: BattleHull[];
 }
 
 export interface BattlePilotShip {
@@ -150,20 +156,68 @@ function lossTotals(losses: readonly RecentKill[]): LossTotals {
   };
 }
 
-function hullsOf(losses: readonly RecentKill[]): BattleHull[] {
-  const hulls = new Map<number, BattleHull>();
-  for (const { victim, value } of losses) {
-    if (victim?.shipTypeId == null) continue;
-    const hull = hulls.get(victim.shipTypeId) ?? {
-      shipTypeId: victim.shipTypeId,
-      count: 0,
-      isk: 0,
-    };
-    hull.count += 1;
-    hull.isk += value ?? 0;
-    hulls.set(victim.shipTypeId, hull);
+export function battleHulls(
+  kills: readonly RecentKill[],
+  groupIds: ReadonlySet<number>
+): BattleHull[] {
+  const hulls = new Map<
+    number | null,
+    { lost: number; isk: number; pilots: Map<number, BattleHullPilot> }
+  >();
+  const shipless = new Map<number, number>();
+  const flying = new Set<number>();
+  const hullOf = (shipTypeId: number | null) => {
+    const hull = hulls.get(shipTypeId) ?? { lost: 0, isk: 0, pilots: new Map() };
+    hulls.set(shipTypeId, hull);
+    return hull;
+  };
+  const seat = (shipTypeId: number | null, characterId: number) => {
+    const { pilots } = hullOf(shipTypeId);
+    const pilot = pilots.get(characterId) ?? { characterId, finalBlows: 0, losses: [] };
+    pilots.set(characterId, pilot);
+    flying.add(characterId);
+    return pilot;
+  };
+  const inGroups = (party: Party | undefined) => {
+    const id = battleGroupId(party);
+    return id !== null && groupIds.has(id);
+  };
+  for (const kill of kills) {
+    const { victim, attackers, value } = kill;
+    if (victim?.shipTypeId != null && inGroups(victim)) {
+      const hull = hullOf(victim.shipTypeId);
+      hull.lost += 1;
+      hull.isk += value ?? 0;
+      if (victim.characterId != null) seat(victim.shipTypeId, victim.characterId).losses.push(kill);
+    }
+    for (const attacker of attackers) {
+      const { characterId, shipTypeId, finalBlow } = attacker;
+      if (characterId === undefined || !inGroups(attacker)) continue;
+      if (shipTypeId === undefined) {
+        shipless.set(characterId, (shipless.get(characterId) ?? 0) + (finalBlow ? 1 : 0));
+      } else if (finalBlow) seat(shipTypeId, characterId).finalBlows += 1;
+      else seat(shipTypeId, characterId);
+    }
   }
-  return [...hulls.values()].sort((a, b) => b.isk - a.isk || b.count - a.count);
+  for (const [characterId, finalBlows] of shipless) {
+    if (!flying.has(characterId)) seat(null, characterId).finalBlows = finalBlows;
+  }
+  return [...hulls]
+    .map(([shipTypeId, { lost, isk, pilots }]) => ({
+      shipTypeId,
+      lost,
+      isk,
+      pilots: [...pilots.values()].sort(
+        (a, b) => b.finalBlows - a.finalBlows || b.losses.length - a.losses.length
+      ),
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.shipTypeId === null) - Number(b.shipTypeId === null) ||
+        b.isk - a.isk ||
+        b.lost - a.lost ||
+        b.pilots.length - a.pilots.length
+    );
 }
 
 function battleGroups(kills: readonly RecentKill[]): Map<number, BattleGroup> {
@@ -336,7 +390,6 @@ export function buildBattle(
     return {
       groups: members,
       pilots: sum(members.map(({ pilots }) => pilots)),
-      hulls: hullsOf(losses),
       ...lossTotals(losses),
     };
   };

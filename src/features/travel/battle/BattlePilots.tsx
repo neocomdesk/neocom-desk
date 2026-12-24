@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { CharacterAvatar, IskAmount, Spinner } from '@/components/ui';
@@ -6,16 +6,13 @@ import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { RowTappableContext } from '@/components/ui/tooltipHold';
 import { battlePilots, type BattleGroup, type BattlePilot } from '@/engine/losses/battle';
 import type { RecentKill } from '@/engine/route/recentKills';
-import { resolveNames } from '@/features/character/names';
 import { CharacterLink } from '@/features/entities';
 import { entityInfoNavigation } from '@/lib/entityInfo';
-import { idSetKey } from '@/lib/idSetKey';
 import { formatNumber } from '@/lib/numberLocale';
-import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { ShipCell } from '../ShipCell';
 import type { TypeLabel } from '../useTypeLabel';
 import type { NameOf } from './battleParts';
-import { useTopRows } from './useBattleRows';
+import { usePilotNames, useTopRows } from './useBattleRows';
 
 const TOP_PILOTS = 10;
 
@@ -32,9 +29,7 @@ export function BattlePilots({
 }) {
   const { t } = useTranslation();
   const pilots = useMemo(() => battlePilots(kills, group.id), [kills, group.id]);
-  const idKey = idSetKey(pilots.map(({ characterId }) => characterId));
-  const loadNames = useCallback(() => resolveNames(idKey.split(',').map(Number)), [idKey]);
-  const names = useKeptLoad(useKeyedLoad(idKey, loadNames));
+  const names = usePilotNames(pilots);
   const { shown, toggle } = useTopRows(pilots, TOP_PILOTS);
   if (names.status === 'loading')
     return <Spinner block="panel" label={t('travel.battle.loadingPilots')} />;
@@ -57,6 +52,32 @@ export function BattlePilots({
   );
 }
 
+export function LossLink({ loss, ship }: { loss: RecentKill; ship: string }) {
+  const location = useLocation();
+  return (
+    <Link
+      {...entityInfoNavigation(location, {
+        kind: 'killmail',
+        id: loss.killmailId,
+        hash: loss.hash,
+      })}
+      className={entityLinkClassName('inline-flex min-h-6 shrink-0 items-center tabular-nums')}
+    >
+      <span className="sr-only">{ship}</span>
+      <span className="text-isk-neg">
+        {loss.value == null ? (
+          <Trans i18nKey="travel.battle.lostShip" />
+        ) : (
+          <Trans
+            i18nKey="travel.battle.lostIsk"
+            components={{ isk: <IskAmount value={loss.value} /> }}
+          />
+        )}
+      </span>
+    </Link>
+  );
+}
+
 function PilotRow({
   pilot: { characterId, kills, finalBlows, ships },
   name,
@@ -67,7 +88,6 @@ function PilotRow({
   typeLabel: TypeLabel;
 }) {
   const { t } = useTranslation();
-  const location = useLocation();
   const tally = [
     kills > 0 && t('travel.battle.kills', { count: kills, shown: formatNumber(kills) }),
     finalBlows > 0 &&
@@ -91,30 +111,7 @@ function PilotRow({
             <span className="min-w-0">
               <ShipCell typeId={shipTypeId} name={typeLabel(shipTypeId)} />
             </span>
-            {loss && (
-              <Link
-                {...entityInfoNavigation(location, {
-                  kind: 'killmail',
-                  id: loss.killmailId,
-                  hash: loss.hash,
-                })}
-                className={entityLinkClassName(
-                  'inline-flex min-h-6 shrink-0 items-center tabular-nums'
-                )}
-              >
-                <span className="sr-only">{typeLabel(shipTypeId)}</span>
-                <span className="text-isk-neg">
-                  {loss.value == null ? (
-                    t('travel.battle.lostShip')
-                  ) : (
-                    <Trans
-                      i18nKey="travel.battle.lostIsk"
-                      components={{ isk: <IskAmount value={loss.value} /> }}
-                    />
-                  )}
-                </span>
-              </Link>
-            )}
+            {loss && <LossLink loss={loss} ship={typeLabel(shipTypeId)} />}
           </div>
         ))}
       </div>
