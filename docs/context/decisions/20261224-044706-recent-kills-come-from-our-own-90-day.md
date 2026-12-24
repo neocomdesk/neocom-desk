@@ -11,10 +11,12 @@ _Recorded 2026-12-24._
 - **Few, larger files.** R2 bills per write. Of 150 feed files sampled 2026-12-24, 38 were of kills over a
   day old, spread over months, so writing each to its own day at once would cost most of the writes.
   Late kills wait in the run record and are written once a day. Estimate: under 90,000 writes a month.
-- **A kill stays in the latest file until its day file has held it for hours**, so a reader with a
+- **A kill stays in the latest file until its day file has held it for an hour**, so a reader with a
   five-minute-old day file still sees it.
 - **The app trusts the store only for a period it covers without a gap** (`since`) and only when it is under
-  45 minutes old (`completeAt`). A missing day file inside that period means no kills.
+  30 minutes old (`completeAt`), which allows one run every 15 minutes plus its few minutes of work. A
+  missing day file inside that period means no kills. A feed file that is missing or unreadable restarts
+  the covered period: too few kills shown as complete is worse than asking zKillboard.
 - **NPC kills are stored but not shown**, because a pilot's losses need them later.
 - **It fills forward.** The first runs go back 20,000 feed files (about a day and a half); 90 days are
   there 90 days later.

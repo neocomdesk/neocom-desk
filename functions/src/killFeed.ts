@@ -6,7 +6,7 @@ const FEED_URL = 'https://r2z2.zkillboard.com/ephemeral';
 const REQUEST_GAP_MS = 125;
 const READ_CONCURRENCY = 6;
 const READ_TIMEOUT_MS = 20_000;
-const LOST_FILES_RUN = 20;
+const ESI_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 interface StoredParty {
   character_id?: number;
@@ -29,15 +29,25 @@ export interface StoredKill {
   zkb: { hash?: string; locationID?: number; totalValue?: number; npc?: true };
 }
 
-type FeedFile = { kill: StoredKill | null; uploadedAt: number };
+interface FeedFile {
+  kill: StoredKill;
+  uploadedAt: number;
+}
 
 export interface KillFeedBatch {
   kills: StoredKill[];
   cursor: number;
-  firstUploadedAt: number | null;
+  since: number | null;
   completeAt: number | null;
-  gapBefore: number | null;
+  lost: number;
   stoppedBy: string | null;
+}
+
+interface KillFeedPlace {
+  cursor: number;
+  since: number | null;
+  head: number;
+  maxFiles: number;
 }
 
 export interface KillFeedDeps {
@@ -79,15 +89,13 @@ export function slimKill(
   const { esi, zkb } = body;
   const { killmail_id, killmail_time, solar_system_id, victim, attackers } = esi;
   if (!isId(killmail_id) || !isId(solar_system_id) || !isPlainRecord(victim)) return null;
-  if (typeof killmail_time !== 'string' || !Number.isFinite(Date.parse(killmail_time))) return null;
-  const region_id = regionOf(solar_system_id);
-  if (region_id === undefined) return null;
+  if (typeof killmail_time !== 'string' || !ESI_TIME.test(killmail_time)) return null;
   const position = positionOf(victim.position);
   return {
     killmail_id,
     killmail_time,
     solar_system_id,
-    region_id,
+    region_id: regionOf(solar_system_id) ?? 0,
     victim: { ...partyOf(victim), ...(position ? { position } : {}) },
     attackers: (Array.isArray(attackers) ? attackers : []).filter(isPlainRecord).map(attackerOf),
     zkb: {
@@ -126,7 +134,7 @@ function uploadedMs(body: unknown, now: number): number {
 
 export async function readKillFeed(
   deps: KillFeedDeps,
-  { cursor, head, maxFiles }: { cursor: number; head: number; maxFiles: number }
+  { cursor, since, head, maxFiles }: KillFeedPlace
 ): Promise<KillFeedBatch> {
   const read = pacedReader(deps);
   const files = new Map<number, FeedFile | null>();
@@ -138,11 +146,9 @@ export async function readKillFeed(
       if (response.status === 404) {
         files.set(sequence, null);
       } else if (response.ok) {
-        const body: unknown = await response.json();
-        files.set(sequence, {
-          kill: slimKill(body, deps.regionOf),
-          uploadedAt: uploadedMs(body, deps.now()),
-        });
+        const body: unknown = await response.json().catch(() => null);
+        const kill = slimKill(body, deps.regionOf);
+        files.set(sequence, kill && { kill, uploadedAt: uploadedMs(body, deps.now()) });
       } else {
         stoppedBy ??= `HTTP ${response.status}`;
       }
@@ -151,44 +157,38 @@ export async function readKillFeed(
     }
   };
 
-  const last = Math.min(head, cursor + maxFiles);
+  const last = Math.max(cursor, Math.min(head, cursor + maxFiles));
   const sequences = Array.from({ length: Math.max(0, last - cursor) }, (_, i) => cursor + 1 + i);
   await runPool(sequences, READ_CONCURRENCY, readFile, () => stoppedBy !== null);
 
   let end = last;
-  let reachedAt: number | null = null;
-  while (stoppedBy === null && last === head && end - cursor < maxFiles) {
+  let caughtUpAt: number | null = null;
+  while (stoppedBy === null && last >= head && end - cursor < maxFiles) {
     const askedAt = deps.now();
     await readFile(end + 1);
-    if (files.get(end + 1) === null) reachedAt = askedAt;
-    if (!files.get(end + 1)) break;
+    const file = files.get(end + 1);
+    if (file === null) caughtUpAt = askedAt;
+    if (!file) break;
     end += 1;
   }
 
-  const batch: KillFeedBatch = {
-    kills: [],
-    cursor,
-    firstUploadedAt: null,
-    completeAt: null,
-    gapBefore: null,
-    stoppedBy,
-  };
-  let missing = 0;
+  const batch: KillFeedBatch = { kills: [], cursor, since, completeAt: null, lost: 0, stoppedBy };
   for (let sequence = cursor + 1; sequence <= end; sequence += 1) {
     const file = files.get(sequence);
     if (file === undefined) break;
     batch.cursor = sequence;
     if (file === null) {
-      missing += 1;
+      batch.lost += 1;
+      batch.since = null;
       continue;
     }
-    if (missing >= LOST_FILES_RUN) batch.gapBefore = file.uploadedAt;
-    missing = 0;
-    batch.firstUploadedAt ??= file.uploadedAt;
+    batch.since ??= file.uploadedAt;
     batch.completeAt = file.uploadedAt;
-    if (file.kill) batch.kills.push(file.kill);
+    batch.kills.push(file.kill);
   }
-  if (missing >= LOST_FILES_RUN) batch.gapBefore = deps.now();
-  if (reachedAt !== null) batch.completeAt = reachedAt;
+  if (caughtUpAt !== null) {
+    batch.since ??= caughtUpAt;
+    batch.completeAt = caughtUpAt;
+  }
   return batch;
 }

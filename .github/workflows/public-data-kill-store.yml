@@ -4,7 +4,7 @@ name: Public data - kill store
 # deletes days older than 90; the app reads them from https://data.neocomdesk.com.
 # A Cloudflare Worker also fires workflow_dispatch on time
 # (workers/public-data-dispatch); this `schedule:` is the fallback. The app asks
-# zKillboard itself when the copy is over 45 min old. Pattern: public-data-job.yml.
+# zKillboard itself when the copy is over 30 min old. Pattern: public-data-job.yml.
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'

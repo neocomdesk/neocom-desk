@@ -178,7 +178,7 @@ describe('updateKillStore', () => {
     w.clock.now = START + DAY_MS;
     await w.run();
     expect(w.ids(dayKillsKey('2026-12-21', FORGE))).toEqual([HEAD * 10]);
-    expect(w.state().held).toEqual([]);
+    expect(w.ids(LATEST)).toEqual([]);
   });
 
   it('keeps one copy of a kill the feed sends twice', async () => {
@@ -192,21 +192,35 @@ describe('updateKillStore', () => {
     expect(w.ids(LATEST)).toEqual([(HEAD - 1) * 10]);
   });
 
-  it('lets a kill leave the latest file only after its day file holds it for hours', async () => {
+  it('lets a kill leave the latest file an hour after its day file was written', async () => {
     const w = seeded({ cursor: HEAD - 1 });
-    w.files.set(HEAD, feedFile(HEAD, START - MINUTE_MS, START));
-    await w.run();
-    w.clock.now = START + 4 * HOUR_MS;
+    w.files.set(HEAD, feedFile(HEAD, START - 10 * HOUR_MS, START));
+    w.clock.now = START + HOUR_MS;
     await w.run();
     expect(w.ids(TODAY)).toEqual([HEAD * 10]);
+    expect(w.ids(LATEST)).toEqual([HEAD * 10]);
+    w.clock.now = START + 2 * HOUR_MS;
+    await w.run();
     expect(w.ids(LATEST)).toEqual([]);
+  });
+
+  it('keeps the last two hours in the latest file whatever the day files hold', async () => {
+    const w = seeded({ cursor: HEAD - 1, recentDaysWrittenAt: 0 });
+    w.files.set(HEAD, feedFile(HEAD, START, START));
+    await w.run();
+    w.clock.now = START + 119 * MINUTE_MS;
+    await w.run();
+    expect(w.ids(LATEST)).toEqual([HEAD * 10]);
   });
 
   it('starts 20,000 files back, a part each run, and says how far it got', async () => {
     const w = world();
     const first = HEAD - FIRST_RUN_FILES + 1;
     for (let i = 0; i < MAX_FILES_PER_RUN; i += 1) {
-      w.files.set(first + i, feedFile(first + i, START - DAY_MS + i, START - DAY_MS + i * 1000));
+      w.files.set(
+        first + i,
+        feedFile(first + i, START - DAY_MS + i * 1000, START - DAY_MS + i * 1000)
+      );
     }
     await w.run();
     expect(w.state().cursor).toBe(HEAD - FIRST_RUN_FILES + MAX_FILES_PER_RUN);
@@ -224,19 +238,52 @@ describe('updateKillStore', () => {
     expect(w.ids(LATEST)).toEqual([(HEAD - 1) * 10]);
   });
 
-  it('restarts the covered period after a stretch of lost files', async () => {
-    const w = seeded({ cursor: HEAD - 30 });
+  it('restarts the covered period after a file it could not get', async () => {
+    const w = seeded();
+    w.files.set(HEAD, feedFile(HEAD, START - 2 * MINUTE_MS, START - MINUTE_MS));
+    await w.run();
+    expect(w.state().since).toBe(START - MINUTE_MS);
+    expect(w.state().cursor).toBe(HEAD);
+  });
+
+  it('restarts the covered period after a file it cannot read', async () => {
+    const w = seeded();
+    w.files.set(HEAD - 1, { surprise: true });
     w.files.set(HEAD, feedFile(HEAD, START - 2 * MINUTE_MS, START - MINUTE_MS));
     await w.run();
     expect(w.state().since).toBe(START - MINUTE_MS);
   });
 
-  it('carries on over a few lost files', async () => {
-    const w = seeded({ cursor: HEAD - 5 });
-    w.files.set(HEAD, feedFile(HEAD, START - 2 * MINUTE_MS, START - MINUTE_MS));
+  it('keeps its place when the published head lags behind it', async () => {
+    const w = seeded({ cursor: HEAD + 40 });
     await w.run();
-    expect(w.state().since).toBe(START - 5 * DAY_MS);
-    expect(w.state().cursor).toBe(HEAD);
+    expect(w.asked).toEqual([HEAD + 41]);
+    expect(w.state()).toMatchObject({ cursor: HEAD + 40, completeAt: START });
+  });
+
+  it('starts over when the feed is numbered from somewhere else', async () => {
+    const w = seeded({ cursor: HEAD + 5_000 });
+    await w.run();
+    expect(w.state().cursor).toBe(HEAD - FIRST_RUN_FILES + MAX_FILES_PER_RUN);
+    expect(w.state().since).toBeNull();
+  });
+
+  it('does nothing when another run finished minutes ago', async () => {
+    const w = seeded({ completeAt: START - 5 * MINUTE_MS });
+    await w.run();
+    expect(w.asked).toEqual([]);
+    expect(w.puts).toEqual([]);
+  });
+
+  it('drops a waiting late kill once its day is past 90', async () => {
+    const w = seeded({ cursor: HEAD - 1 });
+    w.files.set(HEAD, feedFile(HEAD, START - 90 * DAY_MS, START));
+    await w.run();
+    expect(w.state().held).toHaveLength(1);
+    w.clock.now = START + DAY_MS;
+    await w.run();
+    expect(w.state().held).toEqual([]);
+    expect(w.puts.filter((key) => key.includes('2026-09-25'))).toEqual([]);
   });
 
   it('deletes the days that passed 90', async () => {

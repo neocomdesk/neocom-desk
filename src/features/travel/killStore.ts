@@ -6,15 +6,19 @@ import {
   type SystemRecentKillsResult,
 } from '@/lib/zkillboard';
 import { R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
-import { HOUR_MS, MINUTE_MS } from '@/lib/age';
+import { MINUTE_MS } from '@/lib/age';
 import { isPlainRecord } from '@/engine/guards';
 import { shiftUtcDate, utcDay } from '@/engine/localDay';
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { createTtlCache } from '@/lib/ttlCache';
 import { lookupSolarSystem } from '@/sde/solarSystems';
-import { dayKillsKey, latestKillsKey } from '../../../functions/src/killStoreKeys';
+import {
+  LATEST_KILLS_COVER_MS,
+  dayKillsKey,
+  latestKillsKey,
+} from '../../../functions/src/killStoreKeys';
 
-export const KILL_STORE_STALE_MS = 45 * MINUTE_MS;
+export const KILL_STORE_STALE_MS = 30 * MINUTE_MS;
 
 const fileCache = createTtlCache<{ body: unknown }>({ ttlMs: MINUTE_MS, max: 40 });
 
@@ -47,7 +51,7 @@ async function readRegionEntries(
   if (typeof since !== 'number' || since > from) return null;
 
   const dates: string[] = [];
-  if (from < now - HOUR_MS) {
+  if (now - from > LATEST_KILLS_COVER_MS) {
     for (let date = utcDay(from); date <= utcDay(now); date = shiftUtcDate(date, 1)) {
       dates.push(date);
     }

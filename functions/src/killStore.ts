@@ -5,22 +5,25 @@ import { readFeedHead, readKillFeed, type KillFeedDeps, type StoredKill } from '
 import {
   DAY_KILLS_SHARDS,
   KILL_STORE_R2_PREFIX,
+  LATEST_KILLS_COVER_MS,
   LATEST_KILLS_SHARDS,
   dayKillsKey,
   dayKillsShardKey,
   latestKillsKey,
   latestKillsShardKey,
+  type LatestKills,
 } from './killStoreKeys.js';
 import { addDays, dateRange } from './marketOpenPrices.js';
-import { r2ConfigFromEnv } from './publicDataActiveWars.js';
 import {
   createR2Delete,
   createR2Get,
   createR2Put,
+  r2ConfigFromEnv,
   type R2Delete,
   type R2Get,
   type R2Put,
 } from './r2Client.js';
+import { sleep } from './sleep.js';
 import { DAY_MS, HOUR_MS, MINUTE_MS, utcDay, utcDayOf } from './timeConstants.js';
 
 export const KILL_STORE_STATE_R2_KEY = `${KILL_STORE_R2_PREFIX}state.json`;
@@ -28,10 +31,11 @@ export const KILL_STORE_DAYS = 90;
 export const FIRST_RUN_FILES = 20_000;
 export const MAX_FILES_PER_RUN = 4_000;
 const MAX_BACKLOG_FILES = 60_000;
+const HEAD_LAG_FILES = 1_000;
 const RECENT_DAYS_WRITE_EVERY_MS = 55 * MINUTE_MS;
 const LATE_DAYS_WRITE_EVERY_MS = DAY_MS;
-const HELD_SINCE_SEEN_MS = 3 * HOUR_MS;
-const HELD_SINCE_KILL_MS = 6 * HOUR_MS;
+const HELD_AFTER_DAY_WRITE_MS = HOUR_MS;
+const REPEAT_RUN_MS = 8 * MINUTE_MS;
 const R2_CONCURRENCY = 16;
 
 const jsonHeaders = (cacheControl: string) => ({
@@ -45,8 +49,7 @@ const DAY_HEADERS = jsonHeaders('public, max-age=300');
 
 interface HeldKill {
   kill: StoredKill;
-  seenAt: number;
-  inDayFile: boolean;
+  dayFileAt: number | null;
 }
 
 export interface KillStoreState {
@@ -65,19 +68,35 @@ export interface KillStoreDeps extends KillFeedDeps {
   remove: R2Delete;
 }
 
+const isTimeOrNull = (value: unknown): value is number | null =>
+  value === null || isFiniteNumber(value);
+
 function parseState(raw: unknown): KillStoreState | null {
   if (raw === null) return null;
-  if (
-    !isPlainRecord(raw) ||
-    !isFiniteNumber(raw.cursor) ||
-    !isFiniteNumber(raw.recentDaysWrittenAt) ||
-    !isFiniteNumber(raw.lateDaysWrittenAt) ||
-    typeof raw.prunedThrough !== 'string' ||
-    !Array.isArray(raw.held)
-  ) {
-    throw new Error(`${KILL_STORE_STATE_R2_KEY}: not a kill store run record`);
+  if (isPlainRecord(raw)) {
+    const { cursor, since, completeAt, recentDaysWrittenAt, lateDaysWrittenAt } = raw;
+    const { prunedThrough, held } = raw;
+    if (
+      isFiniteNumber(cursor) &&
+      isTimeOrNull(since) &&
+      isTimeOrNull(completeAt) &&
+      isFiniteNumber(recentDaysWrittenAt) &&
+      isFiniteNumber(lateDaysWrittenAt) &&
+      typeof prunedThrough === 'string' &&
+      Array.isArray(held)
+    ) {
+      return {
+        cursor,
+        since,
+        completeAt,
+        recentDaysWrittenAt,
+        lateDaysWrittenAt,
+        prunedThrough,
+        held: held as HeldKill[],
+      };
+    }
   }
-  return raw as unknown as KillStoreState;
+  throw new Error(`${KILL_STORE_STATE_R2_KEY}: not a kill store run record`);
 }
 
 function mergeKills(existing: readonly StoredKill[], added: readonly StoredKill[]): StoredKill[] {
@@ -96,7 +115,9 @@ async function writeDays(deps: KillStoreDeps, kills: readonly StoredKill[]): Pro
   const byKey = new Map<string, StoredKill[]>();
   for (const kill of kills) {
     const key = dayKillsKey(utcDayOf(kill.killmail_time), kill.region_id);
-    byKey.set(key, [...(byKey.get(key) ?? []), kill]);
+    const list = byKey.get(key);
+    if (list) list.push(kill);
+    else byKey.set(key, [kill]);
   }
   await runPool([...byKey], R2_CONCURRENCY, async ([key, added]) => {
     const merged = mergeKills(await readDayKills(deps.get, key), added);
@@ -119,8 +140,12 @@ async function writeLatest(
         .map(({ kill }) => kill)
         .filter((kill) => isRecent(kill) && latestKillsKey(kill.region_id) === key)
     );
-    const body = JSON.stringify({ completeAt: state.completeAt, since: state.since, kills });
-    await deps.put(key, gzipSync(body), LATEST_HEADERS);
+    const latest: LatestKills<StoredKill> = {
+      completeAt: state.completeAt,
+      since: state.since,
+      kills,
+    };
+    await deps.put(key, gzipSync(JSON.stringify(latest)), LATEST_HEADERS);
   });
 }
 
@@ -131,53 +156,71 @@ async function pruneDays(deps: KillStoreDeps, prunedThrough: string, through: st
   await runPool(keys, R2_CONCURRENCY, deps.remove);
 }
 
+function planDayWrites(stored: KillStoreState | null, now: number) {
+  const yesterday = addDays(utcDay(now), -1);
+  const lastRecent = stored?.recentDaysWrittenAt ?? 0;
+  const lastLate = stored?.lateDaysWrittenAt ?? 0;
+  const recentDue = now - lastRecent >= RECENT_DAYS_WRITE_EVERY_MS;
+  const lateDue = now - lastLate >= LATE_DAYS_WRITE_EVERY_MS;
+  const isRecent = (kill: StoredKill) => utcDayOf(kill.killmail_time) >= yesterday;
+  return {
+    isRecent,
+    isDue: ({ kill, dayFileAt }: HeldKill) =>
+      dayFileAt === null && (isRecent(kill) ? recentDue : lateDue),
+    recentDaysWrittenAt: recentDue ? now : lastRecent,
+    lateDaysWrittenAt: lateDue ? now : lastLate,
+  };
+}
+
+function isStillNeeded({ kill, dayFileAt }: HeldKill, now: number): boolean {
+  return (
+    dayFileAt === null ||
+    now - dayFileAt < HELD_AFTER_DAY_WRITE_MS ||
+    now - Date.parse(kill.killmail_time) < LATEST_KILLS_COVER_MS
+  );
+}
+
 export async function updateKillStore(deps: KillStoreDeps): Promise<KillStoreState> {
   const startedAt = deps.now();
   const oldestKept = utcDay(startedAt - KILL_STORE_DAYS * DAY_MS);
   const pruneThrough = addDays(oldestKept, -1);
   const stored = parseState(await deps.get(KILL_STORE_STATE_R2_KEY));
+  if (stored?.completeAt && startedAt - stored.completeAt < REPEAT_RUN_MS) {
+    console.info('Kill store is already up to date', { completeAt: stored.completeAt });
+    return stored;
+  }
   const head = await readFeedHead(deps);
-  const lostPlace = stored === null || head - stored.cursor > MAX_BACKLOG_FILES;
-  const batch = await readKillFeed(deps, {
-    cursor: lostPlace ? head - FIRST_RUN_FILES : stored.cursor,
-    head,
-    maxFiles: MAX_FILES_PER_RUN,
-  });
+  const place =
+    stored === null ||
+    head - stored.cursor > MAX_BACKLOG_FILES ||
+    stored.cursor - head > HEAD_LAG_FILES
+      ? { cursor: head - FIRST_RUN_FILES, since: null }
+      : { cursor: stored.cursor, since: stored.since };
+  const batch = await readKillFeed(deps, { ...place, head, maxFiles: MAX_FILES_PER_RUN });
 
-  const fresh = batch.kills
-    .filter((kill) => utcDayOf(kill.killmail_time) >= oldestKept)
-    .map((kill) => ({ kill, seenAt: startedAt, inDayFile: false }));
-  const held = [...(stored?.held ?? []), ...fresh];
-  const yesterday = addDays(utcDay(startedAt), -1);
-  const isRecent = (kill: StoredKill) => utcDayOf(kill.killmail_time) >= yesterday;
-  const lastRecent = stored?.recentDaysWrittenAt ?? 0;
-  const lastLate = stored?.lateDaysWrittenAt ?? 0;
-  const recentDue = startedAt - lastRecent >= RECENT_DAYS_WRITE_EVERY_MS;
-  const lateDue = startedAt - lastLate >= LATE_DAYS_WRITE_EVERY_MS;
-  const isDue = (kill: StoredKill) => (isRecent(kill) ? recentDue : lateDue);
+  const fresh = batch.kills.map((kill): HeldKill => ({ kill, dayFileAt: null }));
+  const held = [...(stored?.held ?? []), ...fresh].filter(({ kill }) => {
+    const day = utcDayOf(kill.killmail_time);
+    return day >= oldestKept && day <= utcDay(startedAt);
+  });
+  const plan = planDayWrites(stored, startedAt);
   const dayFiles = await writeDays(
     deps,
-    held.filter(({ kill, inDayFile }) => !inDayFile && isDue(kill)).map(({ kill }) => kill)
+    held.filter(plan.isDue).map(({ kill }) => kill)
   );
 
-  const continuous = (lostPlace ? null : stored.since) ?? batch.firstUploadedAt;
   const state: KillStoreState = {
     cursor: batch.cursor,
-    since: batch.gapBefore ?? continuous,
+    since: batch.since,
     completeAt: batch.completeAt ?? stored?.completeAt ?? null,
-    recentDaysWrittenAt: recentDue ? startedAt : lastRecent,
-    lateDaysWrittenAt: lateDue ? startedAt : lastLate,
+    recentDaysWrittenAt: plan.recentDaysWrittenAt,
+    lateDaysWrittenAt: plan.lateDaysWrittenAt,
     prunedThrough: pruneThrough,
     held: held
-      .map((entry) => (isDue(entry.kill) ? { ...entry, inDayFile: true } : entry))
-      .filter(
-        ({ kill, seenAt, inDayFile }) =>
-          !inDayFile ||
-          (startedAt - seenAt < HELD_SINCE_SEEN_MS &&
-            startedAt - Date.parse(kill.killmail_time) < HELD_SINCE_KILL_MS)
-      ),
+      .map((entry) => (plan.isDue(entry) ? { ...entry, dayFileAt: startedAt } : entry))
+      .filter((entry) => isStillNeeded(entry, startedAt)),
   };
-  await writeLatest(deps, state, isRecent);
+  await writeLatest(deps, state, plan.isRecent);
   if (stored) await pruneDays(deps, stored.prunedThrough, pruneThrough);
   await deps.put(KILL_STORE_STATE_R2_KEY, gzipSync(JSON.stringify(state)), STATE_HEADERS);
   console.info('Kill store updated', {
@@ -185,6 +228,7 @@ export async function updateKillStore(deps: KillStoreDeps): Promise<KillStoreSta
     behind: head - state.cursor,
     held: state.held.length,
     dayFiles,
+    lost: batch.lost,
     since: state.since,
     completeAt: state.completeAt,
     stoppedBy: batch.stoppedBy,
@@ -204,7 +248,7 @@ export async function runKillStore(
     put: createR2Put(config),
     remove: createR2Delete(config),
     fetchImpl: fetch,
-    sleepImpl: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    sleepImpl: sleep,
     now: Date.now,
     regionOf: (systemId) => regions.get(systemId),
   });
