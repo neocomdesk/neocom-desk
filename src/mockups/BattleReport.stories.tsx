@@ -280,7 +280,7 @@ function Place({ when }: { when: string }) {
   );
 }
 
-const columnsFor = (count: number) => (count > 2 ? 'lg:grid-cols-3' : 'md:grid-cols-2');
+const columnsFor = (count: number) => (count > 2 ? 'xl:grid-cols-3' : 'md:grid-cols-2');
 
 type ReportState = 'done' | 'live' | 'edited';
 
@@ -407,7 +407,7 @@ function SidePanel({ side, narrow, most }: { side: Side; narrow: boolean; most: 
       <div
         className={cx(
           'mt-3 grid gap-x-6 gap-y-4 border-t border-line pt-3 stream:block',
-          !narrow && 'xl:grid-cols-2'
+          narrow ? 'md:max-xl:grid-cols-2' : 'xl:grid-cols-2'
         )}
       >
         <section className="stream:hidden">
@@ -426,7 +426,7 @@ function SidePanel({ side, narrow, most }: { side: Side; narrow: boolean; most: 
             ))}
             {narrow &&
               Array.from({ length: most - side.groups.length }, (_, index) => (
-                <li key={index} aria-hidden className="h-9 border-none! max-lg:hidden" />
+                <li key={index} aria-hidden className="h-9 border-none! max-xl:hidden" />
               ))}
           </ul>
         </section>
