@@ -29,8 +29,8 @@ describe('ESI_REGISTRY covers endpoints.ts exactly', () => {
 });
 
 describe('route templates', () => {
-  it('are unique across the whole registry', () => {
-    const routes = entries.map(([, spec]) => spec.route);
+  it('are unique per HTTP method, the verb each endpoint name starts with', () => {
+    const routes = entries.map(([id, spec]) => `${id.match(/^[a-z]+/)?.[0]} ${spec.route}`);
     expect(new Set(routes).size).toBe(routes.length);
   });
 
