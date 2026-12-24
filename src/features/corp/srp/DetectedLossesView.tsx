@@ -99,6 +99,10 @@ export function DetectedLossesView() {
       render: (row) => formatTimestamp(new Date(row.killedAt), zone),
     },
   ];
+  const sourceChanged = () => {
+    heading.current?.focus();
+    load.retry();
+  };
   let body;
   if (load.status === 'failed') {
     body = <LoadFailedState title={t('srp.detected.loadFailed')} onRetry={load.retry} />;
@@ -142,20 +146,10 @@ export function DetectedLossesView() {
           )}
         </>
       }
-      actions={
-        source && (
-          <KillmailTurnOff
-            source={source}
-            onChanged={() => {
-              heading.current?.focus();
-              load.retry();
-            }}
-          />
-        )
-      }
+      actions={source && <KillmailTurnOff source={source} onChanged={sourceChanged} />}
       padded={false}
     >
-      {source && <KillmailSourceStrip source={source} onChanged={load.retry} />}
+      {source && <KillmailSourceStrip source={source} onChanged={sourceChanged} />}
       <div className={load.status === 'ready' && rows.length > 0 ? undefined : 'px-3 pb-3'}>
         {body}
       </div>

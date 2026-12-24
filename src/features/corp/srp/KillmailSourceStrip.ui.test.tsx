@@ -99,6 +99,14 @@ describe('KillmailSourceStrip', () => {
     }
   );
 
+  it('cannot disable while the EVE login opens', async () => {
+    mocks.begin.mockReturnValue(new Promise(() => {}));
+    show({ status: 'stopped', canManage: true, ...HELD });
+    await userEvent.click(screen.getByRole('button', { name: 'Re-authorize' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Disable' }));
+    expect(mocks.off).not.toHaveBeenCalled();
+  });
+
   it('explains what Disable does without disabling', async () => {
     show({ status: 'stopped', canManage: true, ...HELD });
     await userEvent.click(screen.getByRole('button', { name: 'What disabling does' }));

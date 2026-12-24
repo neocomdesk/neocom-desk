@@ -25537,8 +25537,7 @@
         "disable": "Désactiver",
         "disableInfo": {
           "title": "Effet de la désactivation",
-          "text": "Les pertes arrivent toujours quand les membres ouvrent l’application. Les killmails de la corporation ne sont plus vérifiés quand elle est fermée.",
-          "bot": "Sans le bot Discord, les applications des membres n’envoient pas de pertes."
+          "text": "Avec le bot Discord, les pertes arrivent toujours quand les membres ouvrent l’application. Les killmails de la corporation ne sont plus vérifiés quand elle est fermée."
         },
         "continue": "Continuer vers la connexion EVE",
         "lead": "Voyez ici toutes les pertes des membres, même absentes de zKillboard.",
@@ -25546,13 +25545,17 @@
           "label": "Lit",
           "text": "Killmails de la corporation, toutes les 15 minutes"
         },
+        "posts": {
+          "label": "Publie",
+          "text": "Nouvelles pertes, dans votre salon Discord des pertes, si vous en avez un"
+        },
         "keeps": {
           "label": "Conserve",
           "text": "Pertes, 30 jours sur notre serveur. Aucun kill."
         },
         "login": {
           "label": "Connexion",
-          "text": "{{name}}, chiffrée sur notre serveur. Ne lit que les killmails et les rôles de corporation."
+          "text": "{{name}}, chiffrée sur notre serveur. Ne lit que les killmails de la corporation et les rôles de ce personnage."
         },
         "stops": {
           "label": "S’arrête",

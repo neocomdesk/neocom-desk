@@ -17,7 +17,7 @@ import { returnedGrantText, useReturnedGrant } from '../returnedGrant';
 import { turnOffCorpKillmails } from './killmailGrant';
 
 const RESULT = 'srp.detected.source.result';
-const FACTS = ['reads', 'keeps', 'login', 'stops'] as const;
+const FACTS = ['reads', 'posts', 'keeps', 'login', 'stops'] as const;
 const HOLDER_GONE = ['role-lost', 'left-corp'];
 
 export function KillmailSourceStrip({
@@ -75,18 +75,15 @@ export function KillmailSourceStrip({
   };
   const holderGone = status === 'stopped' && HOLDER_GONE.includes(source.stoppedReason ?? '');
   const mainLabel = holderGone ? 'setup' : failing ? 'reauthorize' : 'turnOn';
-  const straightToLogin = mainLabel === 'reauthorize' && isHolder && online;
-  const pressMain = () => {
-    if (straightToLogin) turnOn();
-    else setDialog('on');
-  };
+  const straightToLogin = failing && !holderGone && isHolder && online;
+  const actionable = status === 'off' || failing;
 
-  if (status === 'on' && !failing && !failure && !result) return null;
+  if (!actionable && !failure && !result) return null;
 
   return (
     <>
       <div className="space-y-2 border-b border-line px-3 py-2 text-xs">
-        {(status === 'off' || failing) && (
+        {actionable && (
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {failing ? (
               <Warning>
@@ -101,16 +98,22 @@ export function KillmailSourceStrip({
                   ref={mainButton}
                   size="sm"
                   variant={failing ? 'accent' : 'ghost'}
-                  loading={failing && busy === 'login'}
+                  loading={busy === 'login'}
+                  aria-disabled={busy === 'disable'}
                   aria-haspopup={straightToLogin ? undefined : 'dialog'}
-                  onClick={pressMain}
+                  onClick={() => (straightToLogin ? turnOn() : setDialog('on'))}
                 >
                   {t(`srp.detected.source.${mainLabel}`)}
                 </Button>
               )}
               {failing && (canManage || isHolder) && (
                 <div className="flex gap-1">
-                  <Button size="sm" loading={busy === 'disable'} onClick={() => void disable()}>
+                  <Button
+                    size="sm"
+                    loading={busy === 'disable'}
+                    aria-disabled={busy === 'login'}
+                    onClick={() => void disable()}
+                  >
                     {t('srp.detected.source.disable')}
                   </Button>
                   <IconButton
@@ -171,10 +174,7 @@ export function KillmailSourceStrip({
         onClose={() => setDialog(null)}
         title={t('srp.detected.source.disableInfo.title')}
       >
-        <div className="space-y-2 text-sm">
-          <p>{t('srp.detected.source.disableInfo.text')}</p>
-          <p className="text-text-dim">{t('srp.detected.source.disableInfo.bot')}</p>
-        </div>
+        <p className="text-sm">{t('srp.detected.source.disableInfo.text')}</p>
       </Modal>
     </>
   );

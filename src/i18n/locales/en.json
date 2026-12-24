@@ -24429,8 +24429,7 @@
         "disable": "Disable",
         "disableInfo": {
           "title": "What disabling does",
-          "text": "Losses still come through when members open the app. Corporation killmails are no longer checked while it is closed.",
-          "bot": "Without the Discord bot, members' apps do not send losses."
+          "text": "With the Discord bot, losses still come through when members open the app. Corporation killmails are no longer checked while it is closed."
         },
         "continue": "Continue to EVE login",
         "lead": "See every member loss here, even ones not on zKillboard.",
@@ -24438,13 +24437,17 @@
           "label": "Reads",
           "text": "Corporation killmails, every 15 minutes"
         },
+        "posts": {
+          "label": "Posts",
+          "text": "New losses, to your Discord Losses channel if you have one"
+        },
         "keeps": {
           "label": "Keeps",
           "text": "Losses, 30 days on our server. No kills."
         },
         "login": {
           "label": "Login",
-          "text": "{{name}}, encrypted on our server. Reads only killmails and corporation roles."
+          "text": "{{name}}, encrypted on our server. Reads only corporation killmails and this Character's roles."
         },
         "stops": {
           "label": "Stops",

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -37,6 +38,7 @@ export function KillmailTurnOff({
         failedLabel={t('srp.detected.source.result.offFailed')}
         onConfirm={async () => {
           await turnOffCorpKillmails({ characterId, corporationId, asHolder: isHolder });
+          flushSync(() => setOpen(false));
           onChanged();
         }}
         onClose={() => setOpen(false)}
