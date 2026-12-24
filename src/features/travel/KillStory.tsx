@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadFailedState, Spinner, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
@@ -167,16 +167,20 @@ export function KillStory({
   subject,
   report: { names, place },
   typeLabel,
-  fallback,
+  onUnavailableOnAir,
 }: {
   subject: NearbyKill;
   report: KillReportData;
   typeLabel: TypeLabel;
-  fallback: ReactNode;
+  onUnavailableOnAir: () => void;
 }) {
   const { t } = useTranslation();
   const { model, load, coversArea, countedSystems } = useKillStory(subject);
-  if (load.status === 'failed' && isStreamMode()) return fallback;
+  const offAir = load.status === 'failed' && isStreamMode();
+  useEffect(() => {
+    if (offAir) onUnavailableOnAir();
+  }, [offAir, onUnavailableOnAir]);
+  if (offAir) return null;
   const { systemId } = subject;
   const onMap = model !== null && model.byId.has(systemId);
   const system = place?.name ?? model?.byId.get(systemId)?.name ?? '';

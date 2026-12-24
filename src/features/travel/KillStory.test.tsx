@@ -9,6 +9,7 @@ import type { KillmailDetail } from '@/lib/zkillboard';
 const mocks = vi.hoisted(() => ({
   fetchRelatedKills: vi.fn(),
   openKillmail: vi.fn(),
+  onUnavailableOnAir: vi.fn(),
   isStreamMode: vi.fn(() => false),
 }));
 vi.mock('@/lib/zkillboardRelated', () => ({
@@ -71,7 +72,7 @@ function show(systemId = TAMA) {
   return render(
     <KillStory
       subject={killStorySubject(50, detailIn(systemId))!}
-      fallback={<div>Attackers and fit</div>}
+      onUnavailableOnAir={mocks.onUnavailableOnAir}
       report={{ shown: [], more: 0, total: 1, names: new Map([[77, 'Vale Orin']]), place: null }}
       typeLabel={(id) => (id === 638 ? 'Raven' : 'Caracal')}
     />
@@ -83,6 +84,7 @@ describe('KillStory', () => {
   beforeEach(() => {
     mocks.fetchRelatedKills.mockReset();
     mocks.openKillmail.mockReset();
+    mocks.onUnavailableOnAir.mockReset();
   });
   afterEach(() => {
     mocks.isStreamMode.mockReturnValue(false);
@@ -146,14 +148,14 @@ describe('KillStory', () => {
     expect(await screen.findByText('1 kill')).toBeInTheDocument();
   });
 
-  it('shows the killmail instead on air when zKillboard does not answer', async () => {
+  it('hands over to the killmail on air when zKillboard does not answer', async () => {
     mocks.isStreamMode.mockReturnValue(true);
     mocks.fetchRelatedKills.mockResolvedValue(null);
     show();
     await waitFor(() =>
       expect(screen.queryByRole('region', { name: 'Kills nearby' })).not.toBeInTheDocument()
     );
-    expect(screen.getByText('Attackers and fit')).toBeInTheDocument();
+    expect(mocks.onUnavailableOnAir).toHaveBeenCalled();
     expect(screen.queryByText(/zKillboard/)).not.toBeInTheDocument();
   });
 

@@ -204,17 +204,16 @@ export function KillmailDialog({
           {summary}
           {loaded ? (
             nearby && subject !== null ? (
-              <TabPanel tabsId={tabsId} tabId={NEARBY_TAB}>
+              <TabPanel
+                tabsId={tabsId}
+                tabId={NEARBY_TAB}
+                className="md:not-stream:min-h-[min(31.5rem,55dvh)]"
+              >
                 <KillStory
                   subject={subject}
                   report={report}
                   typeLabel={loaded.typeLabel}
-                  fallback={
-                    <div className="space-y-3">
-                      {hero}
-                      {body}
-                    </div>
-                  }
+                  onUnavailableOnAir={() => tabs?.onChange('killmail')}
                 />
               </TabPanel>
             ) : (
