@@ -19418,7 +19418,10 @@
       "lostColumn": "Verloren",
       "groupBy": "Gruppieren nach",
       "groupByShip": "Schiff",
-      "groupByPilot": "Pilot"
+      "groupByPilot": "Pilot",
+      "flownCount": "{{shown}} geflogen",
+      "unknownShip": "Unbekanntes Schiff",
+      "lossesSummary": "Verloren: {{losses}}"
     },
     "starMap": {
       "applicationLabel": "Sternenkarte. Pfeiltasten bewegen, Plus und Minus zoomen.",

@@ -395,4 +395,17 @@ describe('battleHulls', () => {
       },
     ]);
   });
+
+  it('keeps a final blow made on a kill that names no ship for the pilot', () => {
+    const ace = pilot(RED);
+    const shot = (attacker: object): RecentKill => ({
+      ...kill(BLUE, []),
+      attackers: [{ characterId: ace, allianceId: RED, ...attacker }],
+    });
+    const [hull] = battleHulls(
+      [shot({ shipTypeId: EAGLE }), shot({ finalBlow: true })],
+      new Set([RED])
+    );
+    expect(hull!.pilots).toEqual([{ characterId: ace, finalBlows: 1, losses: [] }]);
+  });
 });

@@ -165,7 +165,6 @@ export function battleHulls(
     { lost: number; isk: number; pilots: Map<number, BattleHullPilot> }
   >();
   const shipless = new Map<number, number>();
-  const flying = new Set<number>();
   const hullOf = (shipTypeId: number | null) => {
     const hull = hulls.get(shipTypeId) ?? { lost: 0, isk: 0, pilots: new Map() };
     hulls.set(shipTypeId, hull);
@@ -175,7 +174,6 @@ export function battleHulls(
     const { pilots } = hullOf(shipTypeId);
     const pilot = pilots.get(characterId) ?? { characterId, finalBlows: 0, losses: [] };
     pilots.set(characterId, pilot);
-    flying.add(characterId);
     return pilot;
   };
   const inGroups = (party: Party | undefined) => {
@@ -200,7 +198,8 @@ export function battleHulls(
     }
   }
   for (const [characterId, finalBlows] of shipless) {
-    if (!flying.has(characterId)) seat(null, characterId).finalBlows = finalBlows;
+    const seated = [...hulls.values()].find(({ pilots }) => pilots.has(characterId));
+    (seated?.pilots.get(characterId) ?? seat(null, characterId)).finalBlows += finalBlows;
   }
   return [...hulls]
     .map(([shipTypeId, { lost, isk, pilots }]) => ({
@@ -214,6 +213,7 @@ export function battleHulls(
     .sort(
       (a, b) =>
         Number(a.shipTypeId === null) - Number(b.shipTypeId === null) ||
+        Number(isPodTypeId(a.shipTypeId)) - Number(isPodTypeId(b.shipTypeId)) ||
         b.isk - a.isk ||
         b.lost - a.lost ||
         b.pilots.length - a.pilots.length

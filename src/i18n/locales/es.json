@@ -20333,7 +20333,10 @@
       "lostColumn": "Perdidas",
       "groupBy": "Agrupar por",
       "groupByShip": "Nave",
-      "groupByPilot": "Piloto"
+      "groupByPilot": "Piloto",
+      "flownCount": "{{shown}} pilotadas",
+      "unknownShip": "Nave desconocida",
+      "lossesSummary": "Perdido: {{losses}}"
     },
     "starMap": {
       "applicationLabel": "Mapa estelar. Las flechas mueven, más y menos hacen zoom.",

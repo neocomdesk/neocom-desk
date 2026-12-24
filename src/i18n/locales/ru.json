@@ -21302,11 +21302,14 @@
       },
       "emptySide": "На каждой стороне должна быть хотя бы одна группа.",
       "ship": "Корабль",
-      "flown": "Летало",
+      "flown": "Летали",
       "lostColumn": "Потеряно",
       "groupBy": "Группировать по",
       "groupByShip": "Кораблям",
-      "groupByPilot": "Пилотам"
+      "groupByPilot": "Пилотам",
+      "flownCount": "Летали: {{shown}}",
+      "unknownShip": "Неизвестный корабль",
+      "lossesSummary": "Потеряно: {{losses}}"
     },
     "starMap": {
       "applicationLabel": "Звёздная карта. Стрелки двигают карту, плюс и минус меняют масштаб.",

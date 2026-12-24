@@ -18445,7 +18445,10 @@
       "lostColumn": "손실",
       "groupBy": "그룹 기준",
       "groupByShip": "함선",
-      "groupByPilot": "파일럿"
+      "groupByPilot": "파일럿",
+      "flownCount": "탑승 {{shown}}",
+      "unknownShip": "알 수 없는 함선",
+      "lossesSummary": "손실: {{losses}}"
     },
     "starMap": {
       "applicationLabel": "성계도. 방향키로 이동, 더하기와 빼기로 확대/축소.",

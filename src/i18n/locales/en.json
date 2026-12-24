@@ -19419,7 +19419,10 @@
       "lostColumn": "Lost",
       "groupBy": "Group by",
       "groupByShip": "Ship",
-      "groupByPilot": "Pilot"
+      "groupByPilot": "Pilot",
+      "flownCount": "{{shown}} flown",
+      "unknownShip": "Unknown ship",
+      "lossesSummary": "Lost {{losses}}"
     },
     "starMap": {
       "applicationLabel": "Star Map. Arrow keys move, plus and minus zoom.",

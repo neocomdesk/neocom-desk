@@ -40,6 +40,11 @@ export function BattleSidePanel({
     [kills, groups]
   );
   const chips = useTopRows(side.groups);
+  const chosen = only && !chips.shown.includes(only) ? [...chips.shown, only] : chips.shown;
+  const tally =
+    side.ships + side.pods > 0
+      ? t('travel.battle.lossesSummary', { losses: lossCount(side) })
+      : lossCount(side);
   return (
     <Panel>
       <div className="flex items-center gap-3">
@@ -51,26 +56,29 @@ export function BattleSidePanel({
               {nameOf(lead!.id)}
             </OrgLink>
           </h3>
-          <p className="truncate text-sm text-text-dim">
+          <p className="text-sm text-text-dim stream:truncate">
             <span className="stream:hidden">
               {t('travel.battle.pilotsSeen', count)}
-              {` · ${lossCount(side)}`}
+              {` · ${tally}`}
             </span>
             <span className="hidden stream:inline">
               {t('travel.battle.pilots', count)}
               {second !== undefined &&
                 ` · ${[nameOf(second.id), rest.length > 0 && `+${rest.length}`].filter(Boolean).join(' ')}`}
+              {` · ${tally}`}
             </span>
           </p>
         </div>
       </div>
       {side.groups.length > 1 && (
         <div className="mt-2 flex flex-wrap items-center gap-2 stream:hidden">
-          {chips.shown.map(({ id, pilots }) => (
+          {chosen.map(({ id, pilots }) => (
             <FilterChip
               key={id}
               label={nameOf(id)}
               count={pilots}
+              countLabel={t('travel.battle.pilots', { count: pilots, shown: formatNumber(pilots) })}
+              className="max-w-full overflow-hidden"
               selected={only?.id === id}
               onToggle={() => setPicked(only?.id === id ? null : id)}
             />
@@ -78,7 +86,7 @@ export function BattleSidePanel({
           {chips.toggle}
         </div>
       )}
-      <div className="mt-3 border-t border-line pt-3">
+      <div className="@container mt-3 border-t border-line pt-3">
         {view === 'pilot' && (
           <div className="stream:hidden">
             <GroupList kills={kills} groups={groups} nameOf={nameOf} typeLabel={typeLabel} />

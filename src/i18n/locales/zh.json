@@ -18445,7 +18445,10 @@
       "lostColumn": "损失",
       "groupBy": "分组方式",
       "groupByShip": "舰船",
-      "groupByPilot": "飞行员"
+      "groupByPilot": "飞行员",
+      "flownCount": "出动 {{shown}}",
+      "unknownShip": "未知舰船",
+      "lossesSummary": "损失：{{losses}}"
     },
     "starMap": {
       "applicationLabel": "星图。方向键移动，加号和减号缩放。",

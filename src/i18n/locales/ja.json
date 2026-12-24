@@ -18445,7 +18445,10 @@
       "lostColumn": "損失",
       "groupBy": "グループ化",
       "groupByShip": "艦船",
-      "groupByPilot": "パイロット"
+      "groupByPilot": "パイロット",
+      "flownCount": "搭乗 {{shown}}",
+      "unknownShip": "不明な艦船",
+      "lossesSummary": "損失: {{losses}}"
     },
     "starMap": {
       "applicationLabel": "スターマップ。矢印キーで移動、プラスとマイナスでズームします。",

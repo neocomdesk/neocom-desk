@@ -53,6 +53,7 @@ export function BattlePilots({
 }
 
 export function LossLink({ loss, ship }: { loss: RecentKill; ship: string }) {
+  const { t } = useTranslation();
   const location = useLocation();
   return (
     <Link
@@ -66,7 +67,7 @@ export function LossLink({ loss, ship }: { loss: RecentKill; ship: string }) {
       <span className="sr-only">{ship}</span>
       <span className="text-isk-neg">
         {loss.value == null ? (
-          <Trans i18nKey="travel.battle.lostShip" />
+          t('travel.battle.lostShip')
         ) : (
           <Trans
             i18nKey="travel.battle.lostIsk"

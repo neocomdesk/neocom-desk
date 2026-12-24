@@ -161,7 +161,7 @@ describe('a battle report', () => {
     show();
     const [toggle] = await screen.findAllByRole('button', { name: 'Pilots of Eagle' });
     const row = toggle!.closest('li')!;
-    expect(row).toHaveTextContent('Eagle61200M');
+    expect(row).toHaveTextContent('Eagle6 flown1 lost61200M');
     await userEvent.click(toggle!);
     const ace = (await within(row).findByRole('link', { name: `Pilot ${RED * 100 + 2}` })).closest(
       'li'

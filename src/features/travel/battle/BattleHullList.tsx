@@ -19,8 +19,7 @@ const TOP_HULLS = 10;
 const TOP_PILOTS = 24;
 const TOP_ON_STREAM = 3;
 
-const FLOWN = 'w-10 shrink-0 text-right tabular-nums';
-const LOST = 'w-10 shrink-0 text-right tabular-nums';
+const COUNT = 'hidden w-20 shrink-0 text-right tabular-nums @md:block';
 const ISK = 'w-14 shrink-0 text-right tabular-nums';
 
 interface RowProps {
@@ -38,14 +37,14 @@ export function BattleHullList({
   const lostTypes = hulls.filter(({ lost }) => lost > 0).length;
   return (
     <>
-      <div className="flex items-baseline gap-2 pr-2">
+      <div className="flex items-baseline gap-2">
         <span className="w-9 shrink-0 md:w-6 touch:w-9 stream:hidden" aria-hidden />
         <Eyebrow className="min-w-0 flex-1">
           <span className="stream:hidden">{t('travel.battle.ship')}</span>
           <span className="hidden stream:inline">{t('travel.battle.topShipsLost')}</span>
         </Eyebrow>
-        <Eyebrow className={cx(FLOWN, 'stream:hidden')}>{t('travel.battle.flown')}</Eyebrow>
-        <Eyebrow className={LOST}>{t('travel.battle.lostColumn')}</Eyebrow>
+        <Eyebrow className={cx(COUNT, 'stream:hidden')}>{t('travel.battle.flown')}</Eyebrow>
+        <Eyebrow className={COUNT}>{t('travel.battle.lostColumn')}</Eyebrow>
         <Eyebrow className={ISK}>ISK</Eyebrow>
       </div>
       {lostTypes === 0 && (
@@ -84,7 +83,8 @@ function HullRow({
   const [open, setOpen] = useState(false);
   const hasPilots = pilots.length > 0;
   const toggle = () => setOpen(!open);
-  const ship = shipTypeId === null ? t('common.unknown') : typeLabel(shipTypeId);
+  const ship = shipTypeId === null ? t('travel.battle.unknownShip') : typeLabel(shipTypeId);
+  const flown = formatNumber(pilots.length);
   return (
     <li className={cx(offStream && 'stream:hidden')}>
       <div
@@ -113,16 +113,32 @@ function HullRow({
             className="size-8 shrink-0 rounded-xs border border-line bg-panel-2"
           />
         )}
-        <span className="min-w-0 flex-1 truncate">
-          {shipTypeId === null ? ship : <ItemInfoLink typeId={shipTypeId}>{ship}</ItemInfoLink>}
+        <span className="min-w-0 flex-1">
+          <span className="block break-words @md:truncate">
+            {shipTypeId === null ? ship : <ItemInfoLink typeId={shipTypeId}>{ship}</ItemInfoLink>}
+          </span>
+          <span className="flex flex-wrap gap-x-2 text-xs text-text-dim tabular-nums @md:hidden">
+            {hasPilots && (
+              <span className="stream:hidden">
+                {t('travel.battle.flownCount', { shown: flown })}
+              </span>
+            )}
+            {lost > 0 && (
+              <span className="text-isk-neg">
+                {t('travel.battle.lost', { shown: formatNumber(lost) })}
+              </span>
+            )}
+          </span>
         </span>
-        <span className={cx(FLOWN, 'stream:hidden')}>
-          {hasPilots ? formatNumber(pilots.length) : '—'}
+        <span className={cx(COUNT, 'stream:hidden', !hasPilots && 'text-text-dim')}>
+          {hasPilots ? flown : '—'}
         </span>
-        <span className={cx(LOST, lost > 0 ? 'text-isk-neg' : 'text-text-dim')}>
+        <span className={cx(COUNT, lost > 0 ? 'text-isk-neg' : 'text-text-dim')}>
           {lost > 0 ? formatNumber(lost) : '—'}
         </span>
-        <span className={ISK}>{isk > 0 ? <IskAmount value={isk} /> : '—'}</span>
+        <span className={cx(ISK, isk === 0 && 'text-text-dim')}>
+          {isk > 0 ? <IskAmount value={isk} /> : '—'}
+        </span>
       </div>
       {hasPilots && (
         <Collapse open={open} closeInstantly>
@@ -161,7 +177,7 @@ function HullPilots({
                   </CharacterLink>
                 </span>
                 {(finalBlows > 0 || losses.length > 0) && (
-                  <span className="flex flex-wrap items-center gap-x-2 text-xs text-text-dim">
+                  <span className="flex min-h-6 flex-wrap items-center gap-x-2 text-xs text-text-dim">
                     {finalBlows > 0 &&
                       t('travel.battle.finalBlows', {
                         count: finalBlows,

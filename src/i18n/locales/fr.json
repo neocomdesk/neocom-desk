@@ -20333,7 +20333,10 @@
       "lostColumn": "Perdus",
       "groupBy": "Grouper par",
       "groupByShip": "Vaisseau",
-      "groupByPilot": "Pilote"
+      "groupByPilot": "Pilote",
+      "flownCount": "{{shown}} pilotés",
+      "unknownShip": "Vaisseau inconnu",
+      "lossesSummary": "Perdu : {{losses}}"
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",

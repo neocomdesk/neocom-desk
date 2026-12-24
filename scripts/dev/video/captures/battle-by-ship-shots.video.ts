@@ -124,6 +124,7 @@ const install = (battle: keyof typeof BATTLES) => async (page: Page) => {
 
 for (const [label, viewport] of [
   ['desktop', { width: 1440, height: 900 }],
+  ['tablet', { width: 768, height: 900 }],
   ['mobile', { width: 390, height: 844 }],
 ] as const) {
   for (const battle of Object.keys(BATTLES) as (keyof typeof BATTLES)[]) {
