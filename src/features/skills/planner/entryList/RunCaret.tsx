@@ -1,26 +1,25 @@
 import { useTranslation } from 'react-i18next';
-import { Caret } from '@/components/ui';
-import { focusRingClassName, interactiveClassName } from '@/components/ui/controlStyles';
-import { cx } from '@/lib/cx';
-import { CARET_SLOT } from './rowChrome';
+import { CaretToggle } from '@/components/ui';
 
-export interface RunToggle {
-  expanded: boolean;
+export function RunCaret({
+  name,
+  expanded,
+  onToggle,
+}: {
+  name: string;
+  expanded: boolean | undefined;
   onToggle: () => void;
-}
-
-export function RunCaret({ name, run }: { name: string; run: RunToggle | undefined }) {
+}) {
   const { t } = useTranslation();
-  if (!run) return <span aria-hidden="true" className={CARET_SLOT} />;
+  if (expanded === undefined) {
+    return <span aria-hidden="true" className="w-9 shrink-0 md:w-6 touch:w-9" />;
+  }
   return (
-    <button
-      type="button"
-      aria-expanded={run.expanded}
-      aria-label={t('plans.levelsToggle', { name })}
-      onClick={run.onToggle}
-      className={cx(CARET_SLOT, 'rounded-xs', interactiveClassName, focusRingClassName)}
-    >
-      <Caret expanded={run.expanded} />
-    </button>
+    <CaretToggle
+      dense
+      expanded={expanded}
+      label={t('plans.levelsToggle', { name })}
+      onClick={onToggle}
+    />
   );
 }

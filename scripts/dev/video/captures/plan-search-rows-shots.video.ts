@@ -12,6 +12,7 @@ const CHARACTER_ID = 90000001;
 const PLAN_ID = 'shots-plan';
 const SIZES = {
   desktop: { viewport: { width: 1440, height: 900 }, hasTouch: false },
+  laptop: { viewport: { width: 1280, height: 800 }, hasTouch: false },
   mobile: { viewport: { width: 390, height: 844 }, hasTouch: true },
 };
 

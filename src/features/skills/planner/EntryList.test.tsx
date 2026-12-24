@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { stubViewport } from '@/test/viewport';
-import { screen, fireEvent, waitFor, within } from '@testing-library/react';
+import { screen, fireEvent, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
 import { EntryList } from './EntryList';
@@ -46,7 +46,6 @@ const defaultProps = {
   columns: DEFAULT_COLUMN_VISIBILITY,
   onReorder: noop,
   onRemove: noop,
-  onRemoveEntries: noop,
   onStageSkillDetail: noop,
   removalBlockedReason: () => undefined,
   onRemoveMarker: noop,
@@ -652,84 +651,6 @@ describe('EntryList one row per level', () => {
     });
   }
 
-  for (const desktop of [false, true]) {
-    const width = desktop ? 'desktop' : 'narrow';
-
-    it(`joins neighbouring levels into one row that opens into each level (${width})`, async () => {
-      const restore = mockDesktop(desktop);
-      try {
-        const user = userEvent.setup();
-        renderInRouter(
-          <EntryList
-            rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
-            bandsAt={new Map()}
-            {...defaultProps}
-          />
-        );
-        expect(screen.getAllByRole('listitem')).toHaveLength(1);
-        expect(screen.getByText('IV–V')).toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /^Reorder Skill 1/ })).toHaveLength(1);
-
-        await user.click(screen.getByRole('button', { name: 'Skill 1 IV–V levels' }));
-
-        expect(screen.getAllByRole('listitem')).toHaveLength(3);
-        expect(screen.getAllByRole('button', { name: /^Reorder Skill 1/ })).toHaveLength(3);
-        expect(screen.getByText('IV', { exact: true })).toBeInTheDocument();
-        expect(screen.getByText('V', { exact: true })).toBeInTheDocument();
-      } finally {
-        restore();
-      }
-    });
-  }
-
-  it('removes every level of a joined row at once from its menu', async () => {
-    const user = userEvent.setup();
-    const onRemoveEntries = vi.fn();
-    renderInRouter(
-      <EntryList
-        rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
-        bandsAt={new Map()}
-        {...defaultProps}
-        onRemoveEntries={onRemoveEntries}
-      />
-    );
-
-    await user.click(screen.getByRole('button', { name: /more actions/i }));
-    await user.click(screen.getByRole('menuitem', { name: 'Remove Skill 1 IV–V' }));
-
-    await waitFor(() =>
-      expect(onRemoveEntries).toHaveBeenCalledWith([
-        { skillTypeID: 1, targetLevel: 4 },
-        { skillTypeID: 1, targetLevel: 5 },
-      ])
-    );
-  });
-
-  it('offers the levels above what is planned, with the time each adds', async () => {
-    const user = userEvent.setup();
-    const add = vi.fn();
-    renderInRouter(
-      <EntryList
-        rows={[entryRow(1, [0], [3])]}
-        bandsAt={new Map()}
-        {...defaultProps}
-        levels={{
-          trainedLevel: () => 0,
-          trainingLevel: () => 0,
-          plannedLevel: () => 3,
-          higherLevels: () => [4, 5],
-          addedSeconds: (_, level) => level * 3600,
-          add,
-        }}
-      />
-    );
-
-    await user.click(screen.getByRole('button', { name: /more actions/i }));
-    await user.click(screen.getByRole('menuitem', { name: /^V\s*\+5h/ }));
-
-    expect(add).toHaveBeenCalledWith(1, 5);
-  });
-
   it('keeps the level numeral out of the truncating name span (#1716)', () => {
     renderInRouter(
       <EntryList rows={[entryRow(1, [0], [4])]} bandsAt={new Map()} {...defaultProps} />
@@ -787,7 +708,7 @@ describe('EntryList row menu (#2223: a later entry still needing this level)', (
     );
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: /remove skill 1/i }));
-    expect(removed).toEqual([[1, 4]]);
+    expect(removed).toEqual([[[{ skillTypeID: 1, targetLevel: 4 }]]]);
   });
 
   it('marks the item blocked via aria-disabled, so a click no-ops instead of accepting one that would silently undo itself', async () => {

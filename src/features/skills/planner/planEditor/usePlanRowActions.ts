@@ -6,6 +6,7 @@ import { useAutoDismiss } from '@/lib/useAutoDismiss';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { neighbourFocusCandidates, planRowHandle } from '../focusNeighbour';
 import type { MergedRow } from '../queueRows';
+import { entryId } from '../reorder';
 import { levelRange } from '../rowAnnouncer';
 import {
   moveRow,
@@ -127,9 +128,11 @@ export function usePlanRowActions({
       const { skillTypeID } = targets[0];
       const lowest = targets[0].targetLevel;
       const highest = targets[targets.length - 1].targetLevel;
+      const [first, ...rest] = targets.map(entryId);
+      const doomed = new Set(rest);
       const landing = neighbourFocusCandidates(
-        mergedRowsRef.current,
-        `${skillTypeID}-${lowest}`,
+        mergedRowsRef.current.filter((row) => !doomed.has(row.id)),
+        first,
         entriesHeadingRef
       );
       const snapshot: Required<SkillPlanEditable> = {
@@ -140,10 +143,7 @@ export function usePlanRowActions({
       const saved = onUpdate(removeEntries(before, targets));
       setRemovedToast({
         message: t('plans.entryRemoved', {
-          name:
-            lowest === highest
-              ? levelLabel(skillTypeID, highest)
-              : `${nameFor(skillTypeID)} ${levelRange(lowest, highest)}`,
+          name: `${nameFor(skillTypeID)} ${levelRange(lowest, highest)}`,
         }),
         onUndo: () => {
           setRemovedToast(null);
@@ -152,13 +152,7 @@ export function usePlanRowActions({
       });
       void Promise.resolve(saved).then(() => focusAfterCommit(...landing));
     },
-    [onUpdate, focusAfterCommit, setRemovedToast, levelLabel, nameFor, t]
-  );
-
-  const requestRemoveEntry = useCallback(
-    (skillTypeID: number, targetLevel: number) =>
-      requestRemoveEntries([{ skillTypeID, targetLevel }]),
-    [requestRemoveEntries]
+    [onUpdate, focusAfterCommit, setRemovedToast, nameFor, t]
   );
 
   const handleRemoveMarker = useCallback(
@@ -187,7 +181,6 @@ export function usePlanRowActions({
     focusAfterCommit,
     handleDrop,
     handlePromotePrereq,
-    requestRemoveEntry,
     requestRemoveEntries,
     handleRemoveMarker,
     handleSetPriority,

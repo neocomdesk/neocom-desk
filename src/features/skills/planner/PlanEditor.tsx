@@ -86,7 +86,6 @@ export function PlanEditor({
     pickerSkills,
     editable,
     removalBlockedReason,
-    groupRemovalBlockedReason,
     handleStageSkillDetail,
     userSkillTypeIDs,
     levelLabel,
@@ -340,11 +339,9 @@ export function PlanEditor({
                   alphaCappedSteps={alphaCappedSteps}
                   startDate={startDate}
                   onReorder={rowActions.handleDrop}
-                  onRemoveEntries={rowActions.requestRemoveEntries}
                   levels={skillLevels}
-                  groupRemovalBlockedReason={groupRemovalBlockedReason}
                   onPromotePrereq={rowActions.handlePromotePrereq}
-                  onRemove={rowActions.requestRemoveEntry}
+                  onRemove={rowActions.requestRemoveEntries}
                   onStageSkillDetail={handleStageSkillDetail}
                   removalBlockedReason={removalBlockedReason}
                   pinnedInProgress={pinnedInProgress}

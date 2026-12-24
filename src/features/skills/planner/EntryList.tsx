@@ -1,5 +1,5 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { MD_UP_QUERY, useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import {
   DndContext,
@@ -24,14 +24,15 @@ import type { ColumnVisibility } from './columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from './queueRows';
 import { buildRowAnnouncer } from './rowAnnouncer';
 import { BandHeader, type BandInfo } from './entryList/BandHeader';
-import { EntryRow, type EntryRun } from './entryList/EntryRow';
+import { EntryRow } from './entryList/EntryRow';
 import { MarkerRow } from './entryList/MarkerRow';
-import { PrereqRow, type PrereqRun } from './entryList/PrereqRow';
-import { groupRows, type DisplayRow, type EntryMergedRow, type PrereqMergedRow } from './groupRows';
+import { PrereqRow } from './entryList/PrereqRow';
+import { dragMove, groupRows, openRows, skillLevelOf } from './groupRows';
 import type { SkillLevels } from './planEditor/useSkillLevels';
 import { ACTION_SPACER, TIME_CELL } from './entryList/rowChrome';
 
 const EMPTY_IMPLANTS: Implants = {};
+const NO_MILESTONES: readonly MilestoneStatus[] = [];
 
 interface EntryListProps {
   rows: readonly MergedRow[];
@@ -44,12 +45,10 @@ interface EntryListProps {
   alphaCappedSteps?: ReadonlySet<number>;
   startDate?: Date;
   onReorder: (activeId: string, overId: string, span?: number) => void;
-  onRemoveEntries: (entries: readonly PlanEntry[]) => void;
+  onRemove: (entries: readonly PlanEntry[]) => void;
   levels?: SkillLevels;
-  groupRemovalBlockedReason?: (entries: readonly PlanEntry[]) => string | undefined;
-  onRemove: (skillTypeID: number, targetLevel: number) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
-  removalBlockedReason: (skillTypeID: number, targetLevel: number) => string | undefined;
+  removalBlockedReason: (entries: readonly PlanEntry[]) => string | undefined;
   onRemoveMarker: (markerIndex: number) => void;
   markerAttributesFor?: (markerIndex: number) => Attributes | undefined;
   markerImplants?: Implants;
@@ -74,10 +73,8 @@ export function EntryList({
   alphaCappedSteps,
   startDate,
   onReorder,
-  onRemoveEntries,
-  levels,
-  groupRemovalBlockedReason,
   onRemove,
+  levels,
   onStageSkillDetail,
   removalBlockedReason,
   onRemoveMarker,
@@ -99,16 +96,31 @@ export function EntryList({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-  const [openRuns, setOpenRuns] = useState<ReadonlySet<string>>(new Set());
-  const displayRows = useMemo(() => groupRows(rows, (id) => bandsAt.has(id)), [rows, bandsAt]);
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
   const visibleRows = useMemo(
     () =>
-      displayRows.flatMap((row): DisplayRow[] =>
-        (row.kind === 'entryRun' || row.kind === 'prereqRun') && openRuns.has(row.id)
-          ? [row, ...row.rows]
-          : [row]
+      openRows(
+        groupRows(rows, (id) => bandsAt.has(id)),
+        openIds
       ),
-    [displayRows, openRuns]
+    [rows, bandsAt, openIds]
+  );
+  const entryFacts = useMemo(
+    () =>
+      new Map(
+        visibleRows.flatMap((row) => {
+          if (row.kind !== 'entry') return [];
+          const entries = row.members.map((m) => m.entry);
+          const facts = {
+            milestones: entries.flatMap(
+              (e) => milestoneStatusFor(e.skillTypeID, e.targetLevel) ?? []
+            ),
+            blockedReason: removalBlockedReason(entries),
+          };
+          return [[row.id, facts] as const];
+        })
+      ),
+    [visibleRows, milestoneStatusFor, removalBlockedReason]
   );
   const { announcements } = useMemo(
     () => buildRowAnnouncer(visibleRows, nameFor, t),
@@ -116,99 +128,24 @@ export function EntryList({
   );
   const sortableIds = useMemo(() => visibleRows.map((r) => r.id), [visibleRows]);
 
+  const toggleRun = useCallback(
+    (memberIds: readonly string[]) =>
+      setOpenIds((current) => {
+        const next = new Set(current);
+        const wasOpen = memberIds.some((id) => next.has(id));
+        for (const id of memberIds) {
+          if (wasOpen) next.delete(id);
+          else next.add(id);
+        }
+        return next;
+      }),
+    []
+  );
+
   function handleDragEnd({ active, over }: DragEndEvent) {
-    if (!over || active.id === over.id) return;
-    const from = sortableIds.indexOf(String(active.id));
-    const to = sortableIds.indexOf(String(over.id));
-    const moved = visibleRows[from];
-    const target = visibleRows[to];
-    if (!moved || !target) return;
-    const members = target.kind === 'entryRun' || target.kind === 'prereqRun' ? target.rows : null;
-    const overId = members ? members[to > from ? members.length - 1 : 0].id : target.id;
-    if (moved.kind === 'entryRun') onReorder(moved.rows[0].id, overId, moved.rows.length);
-    else if (moved.kind === 'prereqRun') onReorder(moved.rows[moved.rows.length - 1].id, overId);
-    else onReorder(moved.id, overId);
-  }
-
-  function toggleFor(id: string) {
-    return {
-      expanded: openRuns.has(id),
-      onToggle: () =>
-        setOpenRuns((current) => {
-          const next = new Set(current);
-          if (!next.delete(id)) next.add(id);
-          return next;
-        }),
-    };
-  }
-
-  function renderEntry(row: EntryMergedRow, continuation: boolean, run?: EntryRun) {
-    const members = run?.members ?? [row];
-    const trainedLevel = trainedSkills.get(row.entry.skillTypeID)?.level ?? 0;
-    return (
-      <EntryRow
-        row={row}
-        run={run}
-        levels={levels}
-        name={nameFor(row.entry.skillTypeID)}
-        attributes={attributesFor(row.entry.skillTypeID)}
-        trained={members.every((m) => trainedLevel >= m.entry.targetLevel)}
-        boostedSteps={boostedSteps}
-        alphaCappedSteps={alphaCappedSteps}
-        startDate={startDate}
-        columns={columns}
-        isDesktop={isDesktop}
-        reducedMotion={reducedMotion}
-        continuation={continuation}
-        onRemove={onRemove}
-        onRemoveEntries={onRemoveEntries}
-        onStageSkillDetail={onStageSkillDetail}
-        removalBlockedReason={removalBlockedReason}
-        onSetPriority={onSetPriority}
-        pinnedInProgress={pinnedInProgress}
-        milestoneStatus={milestoneStatusFor(row.entry.skillTypeID, row.entry.targetLevel)}
-        onAddMilestone={onAddMilestone}
-        onRenameMilestone={onRenameMilestone}
-        onRemoveMilestone={onRemoveMilestone}
-      />
-    );
-  }
-
-  function renderPrereq(row: PrereqMergedRow, run?: PrereqRun) {
-    const members = run?.members ?? [row];
-    return (
-      <PrereqRow
-        row={row}
-        run={run}
-        name={nameFor(row.step.skillTypeID)}
-        attributes={attributesFor(row.step.skillTypeID)}
-        boosted={members.some((m) => boostedSteps?.has(m.stepIndex))}
-        alphaCapped={members.some((m) => alphaCappedSteps?.has(m.stepIndex))}
-        startDate={startDate}
-        columns={columns}
-        isDesktop={isDesktop}
-        reducedMotion={reducedMotion}
-        onPromote={onPromotePrereq}
-        onStageSkillDetail={onStageSkillDetail}
-      />
-    );
-  }
-
-  function renderEntryRun(id: string, members: readonly EntryMergedRow[]) {
-    const last = members[members.length - 1];
-    const summary: EntryMergedRow = {
-      ...last,
-      id,
-      steps: members.flatMap((m) => m.steps),
-      stepIndices: members.flatMap((m) => m.stepIndices),
-    };
-    const entries = members.map((m) => m.entry);
-    return renderEntry(summary, false, {
-      ...toggleFor(id),
-      members,
-      milestones: entries.flatMap((e) => milestoneStatusFor(e.skillTypeID, e.targetLevel) ?? []),
-      blockedReason: groupRemovalBlockedReason?.(entries),
-    });
+    if (!over) return;
+    const move = dragMove(visibleRows, String(active.id), String(over.id));
+    if (move) onReorder(move.activeId, move.overId, move.span);
   }
 
   if (rows.length === 0) {
@@ -241,41 +178,73 @@ export function EntryList({
             </div>
           )}
           <ul>
-            {displayRows.map((row) => {
-              const band = bandsAt.get(
-                row.kind === 'entryRun' || row.kind === 'prereqRun' ? row.rows[0].id : row.id
-              );
+            {visibleRows.map((row) => {
+              if (row.kind === 'marker') {
+                return (
+                  <MarkerRow
+                    key={row.id}
+                    id={row.id}
+                    markerIndex={row.markerIndex}
+                    attributes={markerAttributesFor?.(row.markerIndex)}
+                    implants={markerImplants}
+                    reducedMotion={reducedMotion}
+                    onRemove={onRemoveMarker}
+                    onEdit={onEditMarker}
+                  />
+                );
+              }
+              const band = row.child ? undefined : bandsAt.get(row.members[0].id);
+              const expanded =
+                row.members.length > 1 ? row.members.some((m) => openIds.has(m.id)) : undefined;
+              const { skillTypeID } = skillLevelOf(row.members[0]);
               return (
                 <Fragment key={row.id}>
                   {band && <BandHeader band={band} />}
-                  {row.kind === 'entry' && renderEntry(row, false)}
-                  {row.kind === 'prereq' && renderPrereq(row)}
-                  {row.kind === 'entryRun' && (
-                    <>
-                      {renderEntryRun(row.id, row.rows)}
-                      {openRuns.has(row.id) &&
-                        row.rows.map((m) => <Fragment key={m.id}>{renderEntry(m, true)}</Fragment>)}
-                    </>
-                  )}
-                  {row.kind === 'prereqRun' && (
-                    <>
-                      {renderPrereq(row.rows[row.rows.length - 1], {
-                        ...toggleFor(row.id),
-                        members: row.rows,
-                      })}
-                      {openRuns.has(row.id) &&
-                        row.rows.map((m) => <Fragment key={m.id}>{renderPrereq(m)}</Fragment>)}
-                    </>
-                  )}
-                  {row.kind === 'marker' && (
-                    <MarkerRow
+                  {row.kind === 'entry' ? (
+                    <EntryRow
                       id={row.id}
-                      markerIndex={row.markerIndex}
-                      attributes={markerAttributesFor?.(row.markerIndex)}
-                      implants={markerImplants}
+                      members={row.members}
+                      milestones={entryFacts.get(row.id)?.milestones ?? NO_MILESTONES}
+                      blockedReason={entryFacts.get(row.id)?.blockedReason}
+                      name={nameFor(skillTypeID)}
+                      attributes={attributesFor(skillTypeID)}
+                      trained={row.members.every(
+                        (m) => (trainedSkills.get(skillTypeID)?.level ?? 0) >= m.entry.targetLevel
+                      )}
+                      boostedSteps={boostedSteps}
+                      alphaCappedSteps={alphaCappedSteps}
+                      startDate={startDate}
+                      columns={columns}
+                      isDesktop={isDesktop}
                       reducedMotion={reducedMotion}
-                      onRemove={onRemoveMarker}
-                      onEdit={onEditMarker}
+                      continuation={row.child}
+                      expanded={expanded}
+                      onToggle={toggleRun}
+                      levels={levels}
+                      onRemove={onRemove}
+                      onStageSkillDetail={onStageSkillDetail}
+                      onSetPriority={onSetPriority}
+                      pinnedInProgress={pinnedInProgress}
+                      onAddMilestone={onAddMilestone}
+                      onRenameMilestone={onRenameMilestone}
+                      onRemoveMilestone={onRemoveMilestone}
+                    />
+                  ) : (
+                    <PrereqRow
+                      id={row.id}
+                      members={row.members}
+                      name={nameFor(skillTypeID)}
+                      attributes={attributesFor(skillTypeID)}
+                      boosted={row.members.some((m) => boostedSteps?.has(m.stepIndex))}
+                      alphaCapped={row.members.some((m) => alphaCappedSteps?.has(m.stepIndex))}
+                      startDate={startDate}
+                      columns={columns}
+                      isDesktop={isDesktop}
+                      reducedMotion={reducedMotion}
+                      expanded={expanded}
+                      onToggle={toggleRun}
+                      onPromote={onPromotePrereq}
+                      onStageSkillDetail={onStageSkillDetail}
                     />
                   )}
                 </Fragment>

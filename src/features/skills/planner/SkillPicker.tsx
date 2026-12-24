@@ -30,6 +30,13 @@ function isVerticallyInViewport(el: Element): boolean {
   return rect.top >= 0 && rect.bottom <= window.innerHeight;
 }
 
+function addedRow(entryRowId: string): HTMLElement | null {
+  return (
+    document.getElementById(`plan-entry-${entryRowId}`) ??
+    document.querySelector<HTMLElement>(`li[${PLAN_MEMBERS_ATTR}~="${entryRowId}"]`)
+  );
+}
+
 const ANNOUNCEMENT_VISIBLE_MS = 5000;
 
 const MAX_RESULTS = 20;
@@ -72,12 +79,10 @@ export function SkillPicker({
 
   useEffect(() => {
     if (!pendingJumpElementId) return;
-    const el =
-      document.getElementById(`plan-entry-${pendingJumpElementId}`) ??
-      document.querySelector(`li[${PLAN_MEMBERS_ATTR}~="${pendingJumpElementId}"]`);
+    const el = addedRow(pendingJumpElementId);
     if (!el) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setJumpTargetId(isVerticallyInViewport(el) ? null : el.id);
+    setJumpTargetId(isVerticallyInViewport(el) ? null : pendingJumpElementId);
     setPendingJumpElementId(null);
   }, [pendingJumpElementId, levels]);
 
@@ -157,33 +162,6 @@ export function SkillPicker({
             {controls}
           </div>
         )}
-        <span
-          role="status"
-          aria-live="polite"
-          data-testid="pick-status"
-          className={
-            announcementVisible
-              ? 'flex basis-full items-center gap-1.5 text-xs text-text-dim sm:basis-auto'
-              : 'sr-only'
-          }
-        >
-          {announcement}
-          {announcementVisible && jumpTargetId && (
-            <button
-              type="button"
-              className={inlineLinkClassName}
-              onClick={() => {
-                const row = document.getElementById(jumpTargetId);
-                row?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
-                row
-                  ?.querySelector<HTMLElement>(`[${PLAN_HANDLE_ATTR}]`)
-                  ?.focus({ preventScroll: true });
-              }}
-            >
-              {t('plans.jumpToAdded')}
-            </button>
-          )}
-        </span>
       </div>
       <LiveStatus>
         {debouncedQuery.trim() === ''
@@ -193,9 +171,36 @@ export function SkillPicker({
             : t('plans.noSkillsMatch', { query: debouncedQuery })}
       </LiveStatus>
       {results.length > 0 ? (
-        <div className="mt-1 overflow-hidden rounded-xs border border-line-bright bg-panel">
-          <div className="flex items-center justify-between gap-2 border-b border-line px-2 py-1.5">
-            <LevelLegend />
+        <div className="@container mt-1 overflow-hidden rounded-xs border border-line-bright bg-panel">
+          <div className="flex min-h-12 items-center justify-between gap-2 border-b border-line px-2 py-1.5">
+            {!announcementVisible && <LevelLegend />}
+            <span
+              role="status"
+              aria-live="polite"
+              data-testid="pick-status"
+              className={
+                announcementVisible
+                  ? 'flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 text-xs text-text-dim'
+                  : 'sr-only'
+              }
+            >
+              {announcement}
+              {announcementVisible && jumpTargetId && (
+                <button
+                  type="button"
+                  className={inlineLinkClassName}
+                  onClick={() => {
+                    const row = addedRow(jumpTargetId);
+                    row?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+                    row
+                      ?.querySelector<HTMLElement>(`[${PLAN_HANDLE_ATTR}]`)
+                      ?.focus({ preventScroll: true });
+                  }}
+                >
+                  {t('plans.jumpToAdded')}
+                </button>
+              )}
+            </span>
             <Button
               size="sm"
               onClick={() => {
@@ -208,13 +213,13 @@ export function SkillPicker({
             </Button>
           </div>
           <ul className="max-h-[min(28rem,60dvh)] divide-y divide-line overflow-y-auto">
-            {results.map((skill) => {
+            {results.map((skill, index) => {
               const expanded = selected === skill.typeID;
               const next = levels.higherLevels(skill.typeID)[0];
               const nextTime =
-                next === undefined
+                next === undefined || index >= MAX_RESULTS
                   ? null
-                  : `${romanLevel(next)} ${formatCountdown(levels.addedSeconds(skill.typeID, next))}`;
+                  : `${romanLevel(next)} +${formatCountdown(levels.addedSeconds(skill.typeID, next))}`;
               const prereqs = prereqCount(skill.typeID);
               const prereqNote = prereqs > 0 && (
                 <span className="text-warning">{t('plans.prereqCount', { count: prereqs })}</span>
@@ -227,31 +232,33 @@ export function SkillPicker({
                       onClick={() => setSelected(expanded ? null : skill.typeID)}
                       aria-expanded={expanded}
                       className={cx(
-                        'flex min-h-9 min-w-0 flex-1 basis-full items-center gap-1.5 text-left sm:basis-0',
+                        'flex min-h-9 min-w-0 flex-1 basis-full items-center gap-3 text-left sm:basis-0',
                         rowInteractiveClassName,
                         focusRingInsetClassName
                       )}
                     >
-                      <Caret expanded={expanded} />
-                      <span className="min-w-0">
-                        <span className="block truncate">{skill.name}</span>
-                        <span className="flex flex-wrap gap-x-2 text-[0.6875rem] text-text-dim lg:hidden">
-                          <span className="truncate">{skill.groupName}</span>
-                          {prereqNote}
-                          {nextTime && <span className="tabular-nums">{nextTime}</span>}
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                        <Caret expanded={expanded} />
+                        <span className="min-w-0">
+                          <span className="block truncate">{skill.name}</span>
+                          <span className="flex flex-wrap gap-x-2 text-[0.6875rem] text-text-dim @3xl:hidden">
+                            <span className="truncate">{skill.groupName}</span>
+                            {prereqNote}
+                            {nextTime && <span className="tabular-nums">{nextTime}</span>}
+                          </span>
                         </span>
                       </span>
+                      <span className="hidden shrink-0 text-right @3xl:block">{prereqNote}</span>
+                      <span className="hidden w-36 shrink-0 truncate text-text-dim @3xl:block">
+                        {skill.groupName}
+                      </span>
+                      <span className="hidden w-16 shrink-0 text-[0.6875rem] tracking-widest text-text-dim @3xl:block">
+                        {attributePairLabel(skill.primaryAttr, skill.secondaryAttr)}
+                      </span>
+                      <span className="hidden w-20 shrink-0 text-right text-text-dim tabular-nums @3xl:block">
+                        {nextTime}
+                      </span>
                     </button>
-                    <span className="hidden shrink-0 text-right lg:block">{prereqNote}</span>
-                    <span className="hidden w-36 shrink-0 truncate text-text-dim lg:block">
-                      {skill.groupName}
-                    </span>
-                    <span className="hidden w-16 shrink-0 text-[0.6875rem] tracking-widest text-text-dim lg:block">
-                      {attributePairLabel(skill.primaryAttr, skill.secondaryAttr)}
-                    </span>
-                    <span className="hidden w-20 shrink-0 text-right text-text-dim tabular-nums lg:block">
-                      {nextTime}
-                    </span>
                     <LevelPicker
                       name={skill.name}
                       trained={levels.trainedLevel(skill.typeID)}
@@ -276,17 +283,14 @@ export function SkillPicker({
             })}
             {results.length < matches.length && (
               <li>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
                   onClick={() => setShowAll(true)}
-                  className={cx(
-                    'min-h-9 w-full px-2 text-left text-xs text-accent',
-                    rowInteractiveClassName,
-                    focusRingInsetClassName
-                  )}
                 >
                   {t('plans.showAllResults', { count: matches.length })}
-                </button>
+                </Button>
               </li>
             )}
           </ul>

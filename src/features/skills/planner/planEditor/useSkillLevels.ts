@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import type { QueueEndProjection } from '@/engine/skills/queueStatus';
 import type { TrainedSkill } from '@/engine/types';
 import { schedulePlanWith, type PlanScheduleInputs, type SchedulablePlan } from '../planSchedule';
-import { addEntry, type SkillPlanEditable } from '../skillPlanEdit';
+import { SKILL_LEVELS } from '../rowAnnouncer';
+import { extendSkill, type SkillPlanEditable } from '../skillPlanEdit';
 import type { PlanScheduleResult } from './usePlanSchedule';
 import type { PlanEditorProps } from './types';
 
@@ -42,9 +43,13 @@ export function useSkillLevels({
     for (const { skillTypeID, level } of schedule.scheduled) {
       planned.set(skillTypeID, Math.max(planned.get(skillTypeID) ?? 0, level));
     }
-    const head = queueProjection.paused ? undefined : queueProjection.queuedLevels[0];
+    const queued = new Map<number, number>();
+    for (const level of queueProjection.paused ? [] : queueProjection.queuedLevels) {
+      queued.set(level.skill_id, Math.max(queued.get(level.skill_id) ?? 0, level.finished_level));
+    }
+    const costs = new Map<string, number>();
     const trainedLevel = (id: number) => trainedSkills.get(id)?.level ?? 0;
-    const trainingLevel = (id: number) => (head?.skill_id === id ? head.finished_level : 0);
+    const trainingLevel = (id: number) => queued.get(id) ?? 0;
     const plannedLevel = (id: number) => planned.get(id) ?? 0;
     return {
       trainedLevel,
@@ -52,14 +57,20 @@ export function useSkillLevels({
       plannedLevel,
       higherLevels: (id) => {
         const top = Math.max(trainedLevel(id), trainingLevel(id), plannedLevel(id));
-        return [1, 2, 3, 4, 5].filter((level) => level > top);
+        return SKILL_LEVELS.filter((level) => level > top);
       },
       addedSeconds: (skillTypeID, targetLevel) => {
-        const patch = addEntry(editable, { skillTypeID, targetLevel });
+        const key = `${skillTypeID}:${targetLevel}`;
+        const known = costs.get(key);
+        if (known !== undefined) return known;
+        const patch = extendSkill(editable, { skillTypeID, targetLevel });
         const next = schedulePlanWith({ ...schedulablePlan, ...patch }, scheduleInputs, loadedAtMs);
-        return next.totalSeconds - schedule.totalSeconds;
+        const added = next.totalSeconds - schedule.totalSeconds;
+        costs.set(key, added);
+        return added;
       },
-      add: (skillTypeID, targetLevel) => onUpdate(addEntry(editable, { skillTypeID, targetLevel })),
+      add: (skillTypeID, targetLevel) =>
+        onUpdate(extendSkill(editable, { skillTypeID, targetLevel })),
     };
   }, [
     editable,

@@ -2,9 +2,7 @@ import { romanLevel } from '@/engine/projection';
 import type { Announcements } from '@dnd-kit/core';
 import { skillLevelOf, type DisplayRow } from './groupRows';
 
-export function formatLevelLabel(name: string, level: number): string {
-  return `${name} ${romanLevel(level)}`;
-}
+export const SKILL_LEVELS = [1, 2, 3, 4, 5] as const;
 
 export function levelRange(first: number, last: number): string {
   return first === last ? romanLevel(last) : `${romanLevel(first)}–${romanLevel(last)}`;
@@ -32,9 +30,8 @@ export function buildRowAnnouncer(
     const row = rowById.get(id);
     if (!row) return id;
     if (row.kind === 'marker') return t('plans.markerRow');
-    const members = row.kind === 'entryRun' || row.kind === 'prereqRun' ? row.rows : [row];
-    const first = skillLevelOf(members[0]);
-    const last = skillLevelOf(members[members.length - 1]);
+    const first = skillLevelOf(row.members[0]);
+    const last = skillLevelOf(row.members[row.members.length - 1]);
     return `${nameFor(first.skillTypeID)} ${levelRange(first.level, last.level)}`;
   }
 

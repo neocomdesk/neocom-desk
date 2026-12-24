@@ -2,8 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   normalizePlan,
   normalizePlanWithBoundaries,
-  findRemovalBlockers,
-  findGroupRemovalBlocker,
+  findRemovalBlocker,
+  planEntryKey,
 } from '@/engine/skills/plan';
 import type { EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
 
@@ -244,7 +244,20 @@ describe('normalizePlanWithBoundaries', () => {
   });
 });
 
-describe('findRemovalBlockers', () => {
+function findRemovalBlockers(
+  entries: readonly PlanEntry[],
+  skills: ReadonlyMap<number, EngineSkill>,
+  trainedSkills: ReadonlyMap<number, TrainedSkill>
+): Map<string, PlanEntry> {
+  return new Map(
+    entries.flatMap((entry) => {
+      const blocker = findRemovalBlocker(entries, [entry], skills, trainedSkills);
+      return blocker ? [[planEntryKey(entry.skillTypeID, entry.targetLevel), blocker]] : [];
+    })
+  );
+}
+
+describe('removing one entry', () => {
   it('is empty when no entry depends on another', () => {
     const skills = skillMap(skill(1, 'A'), skill(2, 'B'));
     const entries: PlanEntry[] = [
@@ -312,7 +325,7 @@ describe('findRemovalBlockers', () => {
   });
 });
 
-describe('findGroupRemovalBlocker', () => {
+describe('findRemovalBlocker', () => {
   const skills = skillMap(
     skill(1, 'Spaceship Command'),
     skill(2, 'Caldari Frigate', [{ typeID: 1, level: 2 }])
@@ -323,14 +336,12 @@ describe('findGroupRemovalBlocker', () => {
   ];
 
   it('lets a whole run go when only its own levels build on each other', () => {
-    expect(findGroupRemovalBlocker(levels, levels, skills, new Map())).toBeUndefined();
+    expect(findRemovalBlocker(levels, levels, skills, new Map())).toBeUndefined();
   });
 
   it('names the entry outside the run that would train one of its levels again', () => {
     const dependent = { skillTypeID: 2, targetLevel: 1 };
     const entries = [{ skillTypeID: 1, targetLevel: 2 }, ...levels, dependent];
-    expect(findGroupRemovalBlocker(entries, entries.slice(0, 3), skills, new Map())).toEqual(
-      dependent
-    );
+    expect(findRemovalBlocker(entries, entries.slice(0, 3), skills, new Map())).toEqual(dependent);
   });
 });

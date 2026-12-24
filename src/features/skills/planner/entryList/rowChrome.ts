@@ -25,7 +25,6 @@ export const DANGER_ICON_BUTTON = cx(
 export const TIME_CELL = 'w-24 shrink-0 whitespace-nowrap text-right';
 export const NAME_CELL = 'flex min-w-0 flex-1 items-center gap-1.5';
 export const ACTION_SPACER = 'w-7 shrink-0';
-export const CARET_SLOT = 'flex size-5 shrink-0 items-center justify-center';
 
 export function priorityLabelKey(priority: PlanPriority): string {
   return `plans.priority${priority[0].toUpperCase()}${priority.slice(1)}`;

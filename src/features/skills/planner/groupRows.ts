@@ -4,9 +4,9 @@ export type EntryMergedRow = Extract<MergedRow, { kind: 'entry' }>;
 export type PrereqMergedRow = Extract<MergedRow, { kind: 'prereq' }>;
 
 export type DisplayRow =
-  | MergedRow
-  | { kind: 'entryRun'; id: string; rows: EntryMergedRow[] }
-  | { kind: 'prereqRun'; id: string; rows: PrereqMergedRow[] };
+  | Extract<MergedRow, { kind: 'marker' }>
+  | { kind: 'entry'; id: string; members: EntryMergedRow[]; child: boolean }
+  | { kind: 'prereq'; id: string; members: PrereqMergedRow[]; child: boolean };
 
 export function skillLevelOf(row: EntryMergedRow | PrereqMergedRow): {
   skillTypeID: number;
@@ -34,10 +34,52 @@ export function groupRows(
   }
   return runs.map((run): DisplayRow => {
     const [first] = run;
-    if (run.length === 1) return first;
-    const id = `run-${first.id}`;
+    if (first.kind === 'marker') return first;
     return first.kind === 'entry'
-      ? { kind: 'entryRun', id, rows: run as EntryMergedRow[] }
-      : { kind: 'prereqRun', id, rows: run as PrereqMergedRow[] };
+      ? { kind: 'entry', id: first.id, members: run as EntryMergedRow[], child: false }
+      : { kind: 'prereq', id: first.id, members: run as PrereqMergedRow[], child: false };
   });
+}
+
+export function openRows(rows: readonly DisplayRow[], openIds: ReadonlySet<string>): DisplayRow[] {
+  return rows.flatMap((row): DisplayRow[] => {
+    if (row.kind === 'marker' || row.members.length === 1) return [row];
+    if (!row.members.some((m) => openIds.has(m.id))) return [row];
+    const children =
+      row.kind === 'entry'
+        ? row.members.map((m) => ({
+            kind: 'entry' as const,
+            id: `child:${m.id}`,
+            members: [m],
+            child: true,
+          }))
+        : row.members.map((m) => ({
+            kind: 'prereq' as const,
+            id: `child:${m.id}`,
+            members: [m],
+            child: true,
+          }));
+    return [row, ...children];
+  });
+}
+
+export function dragMove(
+  rows: readonly DisplayRow[],
+  activeId: string,
+  overId: string
+): { activeId: string; overId: string; span: number } | null {
+  const from = rows.findIndex((r) => r.id === activeId);
+  const to = rows.findIndex((r) => r.id === overId);
+  if (from === -1 || to === -1 || from === to) return null;
+  const moved = rows[from];
+  const target = rows[to];
+  const over =
+    target.kind === 'marker'
+      ? target.id
+      : target.members[to > from ? target.members.length - 1 : 0].id;
+  if (moved.kind === 'marker') return { activeId: moved.id, overId: over, span: 1 };
+  if (moved.kind === 'prereq') {
+    return { activeId: moved.members[moved.members.length - 1].id, overId: over, span: 1 };
+  }
+  return { activeId: moved.members[0].id, overId: over, span: moved.members.length };
 }

@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { focusRingInsetClassName, interactiveClassName } from '@/components/ui/controlStyles';
 import { romanLevel } from '@/engine/projection';
 import { cx } from '@/lib/cx';
-
-const LEVELS = [1, 2, 3, 4, 5] as const;
+import { SKILL_LEVELS } from './rowAnnouncer';
 
 type LevelState = 'trained' | 'training' | 'planned' | 'open';
 
 const CELL: Record<LevelState, string> = {
   trained: 'bg-accent text-bg',
-  training:
-    'text-accent bg-[repeating-linear-gradient(135deg,color-mix(in_srgb,var(--color-accent)_45%,transparent)_0_3px,transparent_3px_6px)]',
+  training: 'text-accent shadow-[inset_0_0_0_1px_var(--color-accent)]',
   planned: 'bg-accent/20 text-accent shadow-[inset_0_-2px_0_var(--color-accent)]',
   open: 'text-text-dim',
 };
@@ -45,7 +43,7 @@ export function LevelPicker({
       className="flex w-full shrink-0 divide-x divide-line overflow-hidden rounded-xs border border-line-bright sm:w-auto"
       onPointerLeave={() => setHover(0)}
     >
-      {LEVELS.map((level) => {
+      {SKILL_LEVELS.map((level) => {
         const state: LevelState =
           level <= trained
             ? 'trained'

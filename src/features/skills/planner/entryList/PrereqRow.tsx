@@ -11,15 +11,13 @@ import type { MergedRow } from '../queueRows';
 import { levelRange } from '../rowAnnouncer';
 import { AttributePairBadge, MetaValue, TimeCell } from './cells';
 import { AlphaCapMark, BoosterMark } from './marks';
-import { RunCaret, type RunToggle } from './RunCaret';
+import { pressRow } from './pressRow';
+import { RunCaret } from './RunCaret';
 import { GRIP_BUTTON, ICON_BUTTON, NAME_CELL, useRowSortable } from './rowChrome';
 
-export interface PrereqRun extends RunToggle {
-  members: readonly Extract<MergedRow, { kind: 'prereq' }>[];
-}
-
 interface PrereqRowProps {
-  row: Extract<MergedRow, { kind: 'prereq' }>;
+  id: string;
+  members: readonly Extract<MergedRow, { kind: 'prereq' }>[];
   name: string;
   attributes: AttributePair | undefined;
   boosted: boolean;
@@ -28,13 +26,15 @@ interface PrereqRowProps {
   columns: ColumnVisibility;
   isDesktop: boolean;
   reducedMotion: boolean;
-  run?: PrereqRun;
+  expanded: boolean | undefined;
+  onToggle: (memberIds: readonly string[]) => void;
   onPromote: (rowId: string) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
 }
 
 export const PrereqRow = memo(function PrereqRow({
-  row,
+  id,
+  members,
   name,
   attributes,
   boosted,
@@ -43,21 +43,25 @@ export const PrereqRow = memo(function PrereqRow({
   columns,
   isDesktop,
   reducedMotion,
-  run,
+  expanded,
+  onToggle,
   onPromote,
   onStageSkillDetail,
 }: PrereqRowProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const memberIds = run?.members.map((m) => m.id).join(' ');
+  const row = members[members.length - 1];
+  const memberIds = members.map((m) => m.id);
+  const membersAttr = memberIds.join(' ');
   const { setNodeRef, style, handleProps, isDragging } = useRowSortable(
-    run ? `run-${run.members[0].id}` : row.id,
+    id,
     reducedMotion,
-    memberIds
+    membersAttr
   );
-  const levelText = levelRange(run?.members[0].step.level ?? row.step.level, row.step.level);
+  const levelText = levelRange(members[0].step.level, row.step.level);
   const label = `${name} ${levelText}`;
-  const seconds = run?.members.reduce((total, m) => total + m.step.seconds, 0) ?? row.step.seconds;
+  const seconds = members.reduce((total, m) => total + m.step.seconds, 0);
+  const toggle = () => onToggle(memberIds);
 
   const dragHandle = (
     <button
@@ -120,12 +124,14 @@ export const PrereqRow = memo(function PrereqRow({
       </div>
     ) : null;
 
-  const caret = <RunCaret name={label} run={run} />;
+  const caret = <RunCaret name={label} expanded={expanded} onToggle={toggle} />;
 
   return (
     <li
+      data-plan-members={membersAttr}
       ref={setNodeRef}
       style={style}
+      onClick={expanded === undefined ? undefined : pressRow(toggle)}
       className={`border-b border-line px-2 py-1.5 text-xs text-text-dim italic last:border-b-0 ${
         isDragging ? 'bg-panel-2' : ''
       }`}
