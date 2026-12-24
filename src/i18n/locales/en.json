@@ -20787,7 +20787,9 @@
         "front": "Frontline",
         "command": "Command operations",
         "rear": "Rearguard"
-      }
+      },
+      "cardFailed": "Couldn't load",
+      "historyFailed": "Couldn't load the history"
     }
   },
   "stockTargets": {

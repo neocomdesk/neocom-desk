@@ -19720,7 +19720,9 @@
         "front": "最前線",
         "command": "コマンドオペレーション",
         "rear": "後衛"
-      }
+      },
+      "cardFailed": "読み込めませんでした",
+      "historyFailed": "履歴を読み込めませんでした"
     }
   },
   "stockTargets": {

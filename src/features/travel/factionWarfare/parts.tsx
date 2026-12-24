@@ -46,7 +46,14 @@ export function TugBar({
   className?: string;
 }) {
   return (
-    <span aria-hidden className={cx('flex gap-0.5 overflow-hidden rounded-xs', className)}>
+    <span
+      aria-hidden
+      className={cx(
+        'flex gap-0.5 overflow-hidden rounded-xs',
+        sides.every((s) => s.held === 0) && 'bg-panel-2',
+        className
+      )}
+    >
       {sides.map(({ color, held }) => (
         <span key={color} style={{ background: color, flexGrow: held }} />
       ))}

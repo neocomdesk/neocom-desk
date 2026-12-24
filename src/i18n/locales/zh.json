@@ -19720,7 +19720,9 @@
         "front": "前线",
         "command": "指挥行动",
         "rear": "后方"
-      }
+      },
+      "cardFailed": "无法加载",
+      "historyFailed": "无法加载历史"
     }
   },
   "stockTargets": {

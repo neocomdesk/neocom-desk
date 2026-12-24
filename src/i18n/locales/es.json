@@ -21796,7 +21796,9 @@
         "front": "Primera línea",
         "command": "Operaciones de mando",
         "rear": "Retaguardia"
-      }
+      },
+      "cardFailed": "No se pudo cargar",
+      "historyFailed": "No se pudo cargar el historial"
     }
   },
   "stockTargets": {

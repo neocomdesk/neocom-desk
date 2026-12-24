@@ -20786,7 +20786,9 @@
         "front": "Frontlinie",
         "command": "Kommandooperationen",
         "rear": "Nachhut"
-      }
+      },
+      "cardFailed": "Laden fehlgeschlagen",
+      "historyFailed": "Verlauf konnte nicht geladen werden"
     }
   },
   "stockTargets": {

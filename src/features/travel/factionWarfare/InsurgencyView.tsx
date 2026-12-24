@@ -16,7 +16,7 @@ import { SystemsMap } from './SystemsMap';
 import { INSURGENCY_LAYER } from './warfareLayers';
 import { unsortable } from './warViews';
 
-const ON_AIR_ROWS = 10;
+const ON_AIR_ROWS = 13;
 
 const WIDE = { stretch: 1.5, gap: 210 };
 const TALL = { stretch: 0.95, gap: 210 };
@@ -234,7 +234,11 @@ export function InsurgencyView({
         </div>
       </Panel>
       <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-[2fr_3fr] lg:grid-cols-2">
-        <Panel title={listTitle} padded={false}>
+        <Panel
+          title={listTitle}
+          meta={onAir && rows.length > ON_AIR_ROWS && `${ON_AIR_ROWS} / ${rows.length}`}
+          padded={false}
+        >
           <DataTable
             label={listTitle}
             columns={columns}

@@ -21796,7 +21796,9 @@
         "front": "Ligne de front",
         "command": "Opérations de commandement",
         "rear": "Arrière-garde"
-      }
+      },
+      "cardFailed": "Échec du chargement",
+      "historyFailed": "Impossible de charger l'historique"
     }
   },
   "stockTargets": {

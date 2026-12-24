@@ -13,6 +13,12 @@ import { cx } from '@/lib/cx';
 import { TugBar } from './parts';
 import { insurgencyOf, PIRATES, warScore, WARZONES, type WarView } from './warViews';
 
+export interface Feed<T> {
+  data: T | null;
+  failed: boolean;
+  age: ReactNode;
+}
+
 type Wars = ReadonlyMap<number, FwSystemState> | null;
 type Insurgencies = readonly Insurgency[] | null;
 
@@ -46,10 +52,11 @@ function StatusCard({
 
 interface CardProps {
   selected: boolean;
+  failed: boolean;
   onSelect: () => void;
 }
 
-function WarzoneCard({ zone, wars, ...card }: CardProps & { zone: Warzone; wars: Wars }) {
+function WarzoneCard({ zone, wars, failed, ...card }: CardProps & { zone: Warzone; wars: Wars }) {
   const { t } = useTranslation();
   const sides = warScore(zone, wars);
   return (
@@ -65,7 +72,9 @@ function WarzoneCard({ zone, wars, ...card }: CardProps & { zone: Warzone; wars:
         ))}
       </span>
       <TugBar sides={sides} className="h-2" />
-      <span className="text-xs text-text-dim">{t('travel.factionWarfare.systemsHeld')}</span>
+      <span className="text-xs text-text-dim">
+        {t(failed ? 'travel.factionWarfare.cardFailed' : 'travel.factionWarfare.systemsHeld')}
+      </span>
     </StatusCard>
   );
 }
@@ -73,11 +82,14 @@ function WarzoneCard({ zone, wars, ...card }: CardProps & { zone: Warzone; wars:
 function InsurgencyCard({
   pirate,
   insurgencies,
+  failed,
   ...card
 }: CardProps & { pirate: PirateFaction; insurgencies: Insurgencies }) {
   const { t } = useTranslation();
   const insurgency = insurgencyOf(insurgencies, pirate);
   const corrupted = insurgency ? insurgencyRace(insurgency).corrupted : 0;
+  const ended = insurgencies !== null && !insurgency;
+  const caption = failed ? 'cardFailed' : ended ? 'noInsurgency' : 'systemsCorrupted';
   return (
     <StatusCard {...card}>
       <span className="block">
@@ -100,19 +112,26 @@ function InsurgencyCard({
         value={corrupted}
         max={insurgency?.corruptionNeeded ?? 1}
       />
-      <span className="text-xs text-text-dim">
-        {insurgencies && !insurgency
-          ? t('travel.factionWarfare.noInsurgency')
-          : t('travel.factionWarfare.systemsCorrupted')}
-      </span>
+      <span className="text-xs text-text-dim">{t(`travel.factionWarfare.${caption}`)}</span>
     </StatusCard>
   );
 }
 
-function CardGroup({ title, children }: { title: string; children: ReactNode }) {
+function CardGroup({
+  title,
+  age,
+  children,
+}: {
+  title: string;
+  age: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section aria-label={title} className="space-y-2">
-      <Eyebrow>{title}</Eyebrow>
+      <div className="flex items-center gap-2">
+        <Eyebrow>{title}</Eyebrow>
+        {age}
+      </div>
       <div className="grid grid-cols-2 gap-2 md:gap-4">{children}</div>
     </section>
   );
@@ -126,24 +145,31 @@ export function StatusCards({
 }: {
   view: WarView;
   onView: (view: WarView) => void;
-  wars: Wars;
-  insurgencies: Insurgencies;
+  wars: Feed<Wars>;
+  insurgencies: Feed<Insurgencies>;
 }) {
   const { t } = useTranslation();
   const card = (id: WarView) => ({ selected: view === id, onSelect: () => onView(id) });
   return (
     <div className="grid gap-4 stream:hidden lg:grid-cols-2 lg:gap-8">
-      <CardGroup title={t('travel.factionWarfare.warzones')}>
+      <CardGroup title={t('travel.factionWarfare.warzones')} age={wars.age}>
         {WARZONES.map((zone) => (
-          <WarzoneCard key={zone} zone={zone} wars={wars} {...card(zone)} />
+          <WarzoneCard
+            key={zone}
+            zone={zone}
+            wars={wars.data}
+            failed={wars.failed}
+            {...card(zone)}
+          />
         ))}
       </CardGroup>
-      <CardGroup title={t('travel.factionWarfare.insurgencies')}>
+      <CardGroup title={t('travel.factionWarfare.insurgencies')} age={insurgencies.age}>
         {PIRATES.map((pirate) => (
           <InsurgencyCard
             key={pirate}
             pirate={pirate}
-            insurgencies={insurgencies}
+            insurgencies={insurgencies.data}
+            failed={insurgencies.failed}
             {...card(pirate)}
           />
         ))}

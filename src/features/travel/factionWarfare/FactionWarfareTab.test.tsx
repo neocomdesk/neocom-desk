@@ -153,11 +153,20 @@ describe('FactionWarfareTab', () => {
     expect(screen.queryByRole('columnheader', { name: /24h/ })).toBeNull();
   });
 
+  it('dates the insurgencies when they are old and a warzone is open', async () => {
+    const old = Date.now() - 3 * 3_600_000;
+    state.doc.mockResolvedValue(doc({ insurgencies: { ...doc().insurgencies!, updatedAt: old } }));
+    open();
+    const group = await screen.findByRole('region', { name: 'Insurgencies' });
+    expect(await within(group).findByText(/h ago$/)).toBeInTheDocument();
+  });
+
   it('still shows the war when the saved data fails', async () => {
     state.doc.mockRejectedValue(new Error('down'));
     open();
     expect(await screen.findByRole('table')).toBeInTheDocument();
-    expect(screen.queryByText(/History starts/)).toBeNull();
+    expect(await screen.findByText("Couldn't load the history")).toBeInTheDocument();
+    expect(screen.getAllByText("Couldn't load")).toHaveLength(2);
   });
 
   it('switches to an insurgency by its card and drops the picked system', async () => {
@@ -173,8 +182,8 @@ describe('FactionWarfareTab', () => {
   it('says when a pirate faction has no insurgency', async () => {
     open('?war=angel');
     expect(
-      await screen.findByText('Angel Cartel has no insurgency running right now.')
-    ).toBeInTheDocument();
+      await screen.findAllByText('Angel Cartel has no insurgency running right now.')
+    ).not.toHaveLength(0);
   });
 
   it('offers a retry when the insurgencies are missing', async () => {

@@ -8,6 +8,7 @@ import {
   Spinner,
   TabPanel,
 } from '@/components/ui';
+import type { PirateFaction } from '@/engine/factionWarfare/warfareDoc';
 import { useTicker } from '@/lib/ticker';
 import { MINUTE_MS } from '@/lib/age';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
@@ -42,16 +43,19 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
   const snapshot = pageLoad(useWindowedLoad('fw-snapshot', loadWarfareDoc, WARFARE_POLL_MS));
   const map = pageLoad(useStarMapModel());
   const insurgencies = snapshot.data?.insurgencies ?? null;
-  const fetchedAt = isPirate(view)
-    ? insurgencies && new Date(insurgencies.updatedAt)
-    : wars.data?.fetchedAt;
+  const warsAt = wars.data?.fetchedAt ?? null;
+  const insurgenciesAt = insurgencies && new Date(insurgencies.updatedAt);
+  const insurgenciesFailed = snapshot.failed || (snapshot.data !== null && !insurgencies);
+  const fetchedAt = isPirate(view) ? insurgenciesAt : warsAt;
   const now = useTicker(MINUTE_MS);
   const oldNotice = fetchedAt && isOld(fetchedAt, now) && (
     <CachedNotice fetchedAt={fetchedAt} refreshFailed />
   );
   const changes =
     snapshot.data && !isOld(new Date(snapshot.data.updatedAt), now) ? snapshot.data.changes : null;
-  const age = fetchedAt && <DataAgeBadge date={fetchedAt} />;
+  const age = fetchedAt && <DataAgeBadge date={fetchedAt} alwaysVisible />;
+  const oldAge = (at: Date | null) =>
+    at !== null && at !== fetchedAt && isOld(at, now) && <DataAgeBadge date={at} alwaysVisible />;
   const selection = {
     age,
     selectedId: system,
@@ -62,21 +66,24 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
     <LoadFailedState title={title} onRetry={retry} />
   );
 
+  const noInsurgency = (pirate: PirateFaction) =>
+    t('travel.factionWarfare.noInsurgencyHint', {
+      pirate: t(`travel.factionWarfare.pirate.${pirate}`),
+    });
+
   const body = () => {
     if (map.failed) return failed(t('travel.starMap.loadFailed'), map.retry);
     if (isPirate(view)) {
-      if (snapshot.failed || (snapshot.data && !insurgencies))
+      if (insurgenciesFailed)
         return failed(t('travel.factionWarfare.insurgencyFailed'), snapshot.retry);
       if (!map.data || !insurgencies) return loading;
       const insurgency = insurgencyOf(insurgencies.active, view);
       if (!insurgency)
         return (
-          <EmptyState
-            title={t('travel.factionWarfare.noInsurgency')}
-            hint={t('travel.factionWarfare.noInsurgencyHint', {
-              pirate: t(`travel.factionWarfare.pirate.${view}`),
-            })}
-          />
+          <>
+            <EmptyState title={t('travel.factionWarfare.noInsurgency')} hint={noInsurgency(view)} />
+            <p className="hidden text-xl stream:block">{noInsurgency(view)}</p>
+          </>
         );
       return (
         <>
@@ -103,6 +110,9 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
           model={map.data}
           changes={changes}
           days={snapshot.data?.days ?? null}
+          historyNote={
+            snapshot.failed && failed(t('travel.factionWarfare.historyFailed'), snapshot.retry)
+          }
           {...selection}
         />
       </>
@@ -121,8 +131,12 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
         <StatusCards
           view={view}
           onView={(war) => setParams({ war, system: null })}
-          wars={wars.data?.values ?? null}
-          insurgencies={insurgencies?.active ?? null}
+          wars={{ data: wars.data?.values ?? null, failed: wars.failed, age: oldAge(warsAt) }}
+          insurgencies={{
+            data: insurgencies?.active ?? null,
+            failed: insurgenciesFailed,
+            age: oldAge(insurgenciesAt),
+          }}
         />
         {body()}
       </TabPanel>

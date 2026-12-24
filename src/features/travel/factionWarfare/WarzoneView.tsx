@@ -5,9 +5,11 @@ import {
   Button,
   DataTable,
   Panel,
+  ProgressBar,
   type DataTableColumn,
   type DataTableSort,
 } from '@/components/ui';
+import { Ascending, Descending } from '@/components/ui/icons';
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import {
   capturePressure,
@@ -46,9 +48,11 @@ function Change({ change }: { change: WarRow['change'] }) {
   if (change === null) return <span className="text-text-dim">—</span>;
   if (change === 'captured') return <span>{t('travel.factionWarfare.captured')}</span>;
   const flat = Math.abs(change) < FLAT_CHANGE;
+  const Arrow = change > 0 ? Ascending : Descending;
   return (
     <span className={cx('whitespace-nowrap tabular-nums', flat && 'text-text-dim')}>
       <span className="sm:hidden">{t('travel.factionWarfare.col.change')} </span>
+      {!flat && <Arrow aria-hidden className="mr-1 inline size-[1em] text-text-dim" />}
       {flat ? '0' : formatChange(change)}
     </span>
   );
@@ -83,12 +87,13 @@ function warColumns(
       align: 'right',
       render: (r) => (
         <span className="inline-flex w-32 items-center gap-2">
-          <span aria-hidden className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-xs bg-panel-2">
-            <span
-              className="block h-full bg-text"
-              style={{ width: `${r.vulnerable ? 100 : r.contested}%` }}
-            />
-          </span>
+          <ProgressBar
+            label={t('travel.factionWarfare.col.contested')}
+            decorative
+            tone="text"
+            value={capturePressure(r)}
+            className="min-w-0 flex-1"
+          />
           <span className="min-w-9 text-right font-medium tabular-nums">{contestedText(r)}</span>
         </span>
       ),
@@ -209,6 +214,7 @@ export function WarzoneView({
   model,
   changes,
   days,
+  historyNote,
   selectedId,
   onSelect,
   age,
@@ -218,6 +224,7 @@ export function WarzoneView({
   model: StarMapModel;
   changes: WarfareDoc['changes'];
   days: WarfareDoc['days'] | null;
+  historyNote: ReactNode;
   selectedId: number | null;
   onSelect: (id: number | null) => void;
   age: ReactNode;
@@ -236,7 +243,7 @@ export function WarzoneView({
       <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 lg:grid-cols-2">
         <ClosestList rows={rows} changes={changes !== null} selectedId={selectedId} />
         <Panel
-          title={t('travel.factionWarfare.warzoneMap')}
+          title={isStreamMode() ? undefined : t('travel.factionWarfare.warzoneMap')}
           padded={false}
           fill
           className="flex min-h-0 flex-col stream:order-first lg:order-first"
@@ -259,11 +266,9 @@ export function WarzoneView({
           </MapKey>
         </Panel>
       </div>
-      {days && (
-        <div className="stream:hidden">
-          <HeldHistory days={days} sides={sides} />
-        </div>
-      )}
+      <div className="stream:hidden">
+        {days ? <HeldHistory days={days} sides={sides} /> : historyNote}
+      </div>
     </>
   );
 }

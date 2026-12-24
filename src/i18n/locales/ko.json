@@ -19720,7 +19720,9 @@
         "front": "최전선",
         "command": "지휘 작전",
         "rear": "후방"
-      }
+      },
+      "cardFailed": "불러오지 못했어요",
+      "historyFailed": "기록을 불러오지 못했어요"
     }
   },
   "stockTargets": {
