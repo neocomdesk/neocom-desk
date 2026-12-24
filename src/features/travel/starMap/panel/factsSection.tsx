@@ -28,7 +28,8 @@ export default function FactsSection({ system, layer, data, publicView }: PanelS
   const away = jumpsStatus === 'ready' ? jumps?.get(system.id) : null;
   const figure =
     data.status === 'ready'
-      ? (layer.figure?.(system, data.values.get(system.id))?.text ?? t('travel.starMap.panel.none'))
+      ? (layer.figure?.(system, data.values.get(system.id))?.text ??
+        t(layer.noneKey ?? 'travel.starMap.panel.none'))
       : NO_DATA;
   const cells = [
     ...(publicView

@@ -177,3 +177,14 @@ describe('placeLabels kinds', () => {
     expect(placeLabels([region])[0]).toMatchObject({ kind: 'region', text: 'THE FORGE' });
   });
 });
+
+describe('labelOrder ties', () => {
+  it('places equally ranked names in the order they were asked for', () => {
+    const rank = new Map([
+      [3, 1],
+      [1, 1],
+      [2, 0],
+    ]);
+    expect(labelOrder([1, 2, 3, 4], rank, new Set(), false).important).toEqual([2, 3, 1]);
+  });
+});

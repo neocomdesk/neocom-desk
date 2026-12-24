@@ -6,7 +6,11 @@ import type { StarMapModel } from '@/engine/starMap/model';
 import type { StarMapProps } from './StarMap';
 import { PublicStarMap } from './PublicStarMap';
 
-const state = vi.hoisted(() => ({ characters: 0 as number | undefined, props: null as unknown }));
+const state = vi.hoisted(() => ({
+  characters: 0 as number | undefined,
+  props: null as unknown,
+  feed: 'ready',
+}));
 
 vi.mock('@/features/character/useCharacters', () => ({
   useCharacterCountOrLoading: () => state.characters,
@@ -24,7 +28,7 @@ vi.mock('./MapSearch', () => ({ MapSearch: () => null }));
 vi.mock('./MapLegend', () => ({ MapLegend: () => null }));
 vi.mock('./panel/SystemPanel', () => ({ SystemDrawer: () => null }));
 vi.mock('./layers/useLayerFeed', () => ({
-  useLayerFeed: () => ({ values: new Map(), fetchedAt: null, status: 'ready' }),
+  useLayerFeed: () => ({ values: new Map(), fetchedAt: null, status: state.feed, retry: vi.fn() }),
 }));
 vi.mock('./StarMap', () => ({
   StarMap: (props: StarMapProps) => {
@@ -67,6 +71,7 @@ describe('PublicStarMap', () => {
   beforeEach(() => {
     state.characters = 0;
     state.props = null;
+    state.feed = 'ready';
   });
 
   it('opens logged out on the linked system and layer, with nothing personal', () => {
@@ -79,6 +84,13 @@ describe('PublicStarMap', () => {
     expect(props().homeId).toBeUndefined();
     expect(props().systemMenu).toBeUndefined();
     expect(screen.getByText(/Log in for your own location/)).toBeInTheDocument();
+  });
+
+  it('says a layer failed, with a retry, instead of showing a bare map', () => {
+    state.feed = 'failed';
+    open('?colorBy=sov');
+    expect(screen.getByText('This layer could not load.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 
   it('opens a 3D link', () => {
