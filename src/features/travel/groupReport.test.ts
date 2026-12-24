@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DAY_MS } from '@/lib/age';
 import { shiftUtcDate, utcDay } from '@/engine/localDay';
-import { readGroupReport, resetKillReportCache } from './groupReport';
+import type { KillGroupReport } from '../../../functions/src/killIndexKeys';
+import { killsOf, readGroupReport, resetKillReportCache } from './groupReport';
 
 const yesterday = shiftUtcDate(utcDay(Date.now()), -1);
-const report = {
+const report: KillGroupReport = {
   kills: [4, 2],
   losses: [1, 0],
   ships: [],
@@ -43,11 +45,22 @@ describe('readGroupReport', () => {
       { ships: [null] },
       { ships: [[587, 1, 1, [5]]] },
       { systems: [null] },
+      { victims: [98000001, 2] },
     ]) {
       answer(shard({ ...report, ...broken }));
       expect(await readGroupReport('corporations', 300)).toBeNull();
     }
     answer({}, 404);
     expect(await readGroupReport('corporations', 300)).toBeNull();
+  });
+});
+
+describe('killsOf', () => {
+  const day = Date.parse('2026-12-03T00:00:00Z') / DAY_MS;
+
+  it('finds the kills of one group and their latest day', () => {
+    const read = { ...report, victims: [5, 1, day - 9, 98000001, 12, day] };
+    expect(killsOf(read, 98000001)).toEqual({ kills: 12, lastDay: '2026-12-03' });
+    expect(killsOf(read, 12)).toEqual({ kills: 0, lastDay: null });
   });
 });

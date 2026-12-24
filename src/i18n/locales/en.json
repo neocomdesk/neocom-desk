@@ -26392,6 +26392,15 @@
     "fights_other": "{{formatted}} kills and losses",
     "commonFit": "Common fit",
     "fitAlike": "{{alike}} of the latest {{count}} losses alike",
-    "hoursCaption": "Kills and losses by weekday and hour, {{clock}}, last 90 days"
+    "hoursCaption": "Kills and losses by weekday and hour, {{clock}}, last 90 days",
+    "versus": {
+      "title": "Against your corporation",
+      "you": "Yours",
+      "them": "Theirs",
+      "killed": "Kills of the other, last 90 days",
+      "latest": "Latest of those kills",
+      "hoursCaption": "Kills and losses by hour, {{clock}}, last 90 days. Each row is shaded by its own busiest hour.",
+      "busiest": "{{name}}: busiest {{time}}."
+    }
   }
 }

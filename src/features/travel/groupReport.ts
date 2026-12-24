@@ -1,9 +1,12 @@
 import { DAY_HOURS } from '@/engine/activityHours';
 import { isFiniteNumber, isPlainRecord } from '@/engine/guards';
-import { MINUTE_MS } from '@/lib/age';
+import { utcDay } from '@/engine/localDay';
+import { DAY_MS, MINUTE_MS } from '@/lib/age';
+import { chunk } from '@/lib/chunk';
 import { createTtlCache } from '@/lib/ttlCache';
 import {
   killReportKey,
+  REPORT_VICTIM_WIDTH,
   type KillGroupReport,
   type KillIndexCoverage,
   type KillReportKind,
@@ -21,6 +24,9 @@ const HOURS_PER_WEEK = 7 * DAY_HOURS;
 const areNumbers = (value: unknown, length: number): boolean =>
   Array.isArray(value) && value.length === length && value.every(isFiniteNumber);
 
+const isVictims = (value: unknown): boolean =>
+  Array.isArray(value) && value.length % REPORT_VICTIM_WIDTH === 0 && value.every(isFiniteNumber);
+
 const isShip = (value: unknown): boolean =>
   Array.isArray(value) &&
   areNumbers(value.slice(0, 3), 3) &&
@@ -35,8 +41,21 @@ function isReport(value: unknown): value is KillGroupReport {
     Array.isArray(value.ships) &&
     value.ships.every(isShip) &&
     Array.isArray(value.systems) &&
-    value.systems.every((system) => areNumbers(system, 2))
+    value.systems.every((system) => areNumbers(system, 2)) &&
+    (value.victims === undefined || isVictims(value.victims))
   );
+}
+
+interface KillsOf {
+  kills: number;
+  lastDay: string | null;
+}
+
+export function killsOf({ victims = [] }: KillGroupReport, id: number): KillsOf {
+  const found = chunk(victims, REPORT_VICTIM_WIDTH).find(([victimId]) => victimId === id);
+  return found
+    ? { kills: found[1], lastDay: utcDay(found[2] * DAY_MS) }
+    : { kills: 0, lastDay: null };
 }
 
 export function readGroupReport(kind: KillReportKind, id: number): Promise<KillReportRead | null> {

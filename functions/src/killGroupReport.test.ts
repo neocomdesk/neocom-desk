@@ -89,4 +89,20 @@ describe('groupReport', () => {
     expect(hours[tuesdayMidnight]).toBe(13);
     expect(hours).toHaveLength(168);
   });
+
+  it('counts kills of each corporation and alliance, with the latest day, without pods', () => {
+    const against = (row: KillRow, corporation: number, alliance: number): KillRow =>
+      row.with(4, corporation).with(5, alliance) as KillRow;
+    const { victims } = report(
+      [
+        against(kill(1, 1, []), 98000001, 99000001),
+        against(kill(2, 5, []), 98000001, 0),
+        against(kill(3, 1, [], POD), 98000001, 0),
+        against(kill(4, 1, []), 1000002, 0),
+      ],
+      []
+    );
+    const lastDay = (END - DAY) / DAY;
+    expect(victims).toEqual([98000001, 2, lastDay, 99000001, 1, lastDay]);
+  });
 });

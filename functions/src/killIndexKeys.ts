@@ -92,7 +92,10 @@ export interface KillGroupReport {
   ships: KillReportShip[];
   systems: [systemId: number, count: number][];
   hours: number[];
+  victims?: number[];
 }
+
+export const REPORT_VICTIM_WIDTH = 3;
 
 export interface KillReportShard extends KillIndexCoverage {
   entries: Record<string, KillGroupReport>;
