@@ -13,9 +13,20 @@ export const NEARBY_KILLS_PATH = `${KILLMAIL_PATH}&infoTab=nearby`;
 
 const RIFTER_DNA = `${RIFTER}:2873;3:438;1:5973;1:447;1:2048;1:1541;1:200;400::`;
 
+const BATTLE_WHEN = new Date(Date.now() - 2 * HOUR_MS)
+  .toISOString()
+  .slice(0, 16)
+  .replace('T', '-')
+  .replace(':', '');
+
 export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp }[] = [
   { name: 'killmail', path: KILLMAIL_PATH, shows: /Rifter/ },
   { name: 'kills nearby', path: NEARBY_KILLS_PATH, shows: /Oren Hale/ },
+  {
+    name: 'battle',
+    path: `./battle/Tama/${BATTLE_WHEN}?sides=98000102_99000001`,
+    shows: /ISK destroyed/i,
+  },
   { name: 'item', path: `./?info=type-${RIFTER}`, shows: /Rifter/ },
   { name: 'place', path: `./?info=place-${JITA}`, shows: /Jita/ },
   { name: 'alliance', path: './?info=alliance-99000001', shows: /Stream Alliance/ },
@@ -41,6 +52,12 @@ export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp 
     shows: /Rifter/,
   },
   { name: 'travel-map', path: `./travel/map?system=${TAMA}&view=3d`, shows: /Tama/ },
+  {
+    name: 'warzone',
+    path: './travel/faction-warfare?war=amarr-minmatar',
+    shows: /Closest to capture/i,
+  },
+  { name: 'insurgency', path: './travel/faction-warfare?war=guristas', shows: /Race to win/i },
   { name: 'route', path: `./travel/route?from=${JITA}&to=${TAMA}`, shows: /Tama/ },
   { name: 'order-book', path: './market/browser?type=587&hub=jita', shows: /Rifter/ },
   {
@@ -142,15 +159,69 @@ function relatedKills(systemId: string) {
       killID: KILL_ID - 1,
       dttm: { $date: { $numberLong: at } },
       npc: false,
-      involved: [{ characterID: 95000002, isVictim: false }],
-      victim: { shipTypeID: 621, characterID: 95000003, characterName: 'Oren Hale' },
+      involved: [{ characterID: 95000002, corporationID: 98000102, isVictim: false }],
+      victim: {
+        shipTypeID: 621,
+        characterID: 95000003,
+        corporationID: 98000101,
+        allianceID: 99000001,
+        characterName: 'Oren Hale',
+      },
       zkb: { hash: KILL_HASH, totalValue: 27_740_255 },
       locationName: 'Stargate (Kedama)',
     },
   };
 }
 
+function warfare() {
+  const now = Date.now();
+  return {
+    updatedAt: now,
+    changes: { 30002095: 8.8, 30003067: -1.8 },
+    days: [2, 1, 0].map((ago) => ({
+      date: new Date(now - ago * DAY_MS).toISOString().slice(0, 10),
+      held: { 500002: 23 + ago, 500003: 47 - ago },
+    })),
+    insurgencies: {
+      updatedAt: now,
+      active: [
+        {
+          pirateFactionId: 500010,
+          baseSystemId: TAMA,
+          corruptionNeeded: 12,
+          suppressionNeeded: 5,
+          systems: [
+            {
+              id: TAMA,
+              corruption: 4,
+              corruptionPercent: 80,
+              suppression: 1,
+              suppressionPercent: 12,
+            },
+          ],
+        },
+      ],
+    },
+  };
+}
+
+const fwSystem = (
+  solar_system_id: number,
+  occupier_faction_id: number,
+  victory_points: number
+) => ({
+  solar_system_id,
+  occupier_faction_id,
+  owner_faction_id: occupier_faction_id,
+  contested: 'contested',
+  victory_points,
+  victory_points_threshold: 75_000,
+});
+
 export async function mockStreamPages(page: Page): Promise<void> {
+  await page.route('https://data.neocomdesk.com/kills/**', (route) =>
+    route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } })
+  );
   await page.route('https://zkillboard.com/api/related/**', (route) => {
     const systemId = new URL(route.request().url()).pathname.split('/')[3]!;
     return route.fulfill({
@@ -162,6 +233,14 @@ export async function mockStreamPages(page: Page): Promise<void> {
       }),
     });
   });
+  await page.route('https://data.neocomdesk.com/faction-warfare/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify(warfare()),
+    })
+  );
   await page.route('https://esi.evetech.net/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/\/$/, '');
     const json = (body: unknown) =>
@@ -174,6 +253,8 @@ export async function mockStreamPages(page: Page): Promise<void> {
     if (path === `/killmails/${KILL_ID}/${KILL_HASH}`) return json(killmail());
     if (path === '/universe/system_kills')
       return json([{ system_id: TAMA, ship_kills: 41, pod_kills: 17, npc_kills: 230 }]);
+    if (path === '/fw/systems')
+      return json([fwSystem(30002095, 500003, 51_750), fwSystem(30003067, 500002, 42_750)]);
     if (path === '/sovereignty/systems') return json({ solar_systems: [] });
     if (path === '/universe/system_jumps')
       return json([

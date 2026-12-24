@@ -1,6 +1,7 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { callerFromAuth, fail, signedInCharacter, verifyAccessToken } from './actorAuth.js';
 import type { Caller } from './actorAuth.js';
+import { isPlainRecord } from './guards.js';
 import { uidForCharacter, type EveTokenClaims } from './verifyEveToken.js';
 
 export const MAX_CLAIM_TOKENS = 10;
@@ -36,6 +37,8 @@ export interface PlayerLayerDeps {
   store: PlayerLayerStore;
   verify: (accessToken: string) => Promise<EveTokenClaims>;
   now: () => number;
+  listInUse: (proven: ReadonlyMap<number, string>) => Promise<boolean>;
+  isDiscordLinkToken: (token: string) => boolean;
   log?: (message: string, data?: Record<string, unknown>) => void;
 }
 
@@ -57,10 +60,20 @@ function playerDoc(characterIds: number[], id: string, now: number): PlayerDoc {
   };
 }
 
+export async function playerListUsed(
+  deps: Pick<PlayerLayerDeps, 'store' | 'now' | 'listInUse'>,
+  caller: Caller
+): Promise<{ used: boolean }> {
+  const characterId = signedInCharacter(caller);
+  await unlinkWhen(deps, characterId, (link) => link.ownerHash !== caller.ownerHash);
+  return { used: await deps.listInUse(new Map([[characterId, caller.ownerHash]])) };
+}
+
 export async function claimPlayerCharacters(
   deps: PlayerLayerDeps,
   caller: Caller,
-  accessTokens: unknown
+  accessTokens: unknown,
+  discordLinkToken?: unknown
 ): Promise<ClaimPlayerCharactersResult> {
   const callerId = signedInCharacter(caller);
   if (
@@ -92,6 +105,16 @@ export async function claimPlayerCharacters(
   }
   if (proven.get(callerId) !== caller.ownerHash) {
     fail('permission-denied', 'The tokens must include the signed-in Character', 'token-mismatch');
+  }
+
+  const linkingDiscord =
+    typeof discordLinkToken === 'string' && deps.isDiscordLinkToken(discordLinkToken);
+  if (!linkingDiscord && !(await deps.listInUse(proven))) {
+    const dropped: number[] = [];
+    for (const [id, ownerHash] of proven)
+      if ((await unlinkWhen(deps, id, (link) => link.ownerHash !== ownerHash)).unlinked)
+        dropped.push(id);
+    return { playerId: '', characterIds: [], dropped };
   }
 
   const now = deps.now();
@@ -197,12 +220,8 @@ export async function claimPlayerCharacters(
 export function claimPlayerCharactersHandler(deps: PlayerLayerDeps) {
   return async (request: CallableRequest<unknown>): Promise<ClaimPlayerCharactersResult> => {
     const caller = callerFromAuth(request.auth);
-    const data = request.data;
-    const accessTokens =
-      typeof data === 'object' && data !== null
-        ? (data as { accessTokens?: unknown }).accessTokens
-        : undefined;
-    return claimPlayerCharacters(deps, caller, accessTokens);
+    const data = isPlainRecord(request.data) ? request.data : {};
+    return claimPlayerCharacters(deps, caller, data.accessTokens, data.discordLinkToken);
   };
 }
 
@@ -227,14 +246,41 @@ async function rekeyPlayer(
   }
 }
 
-export async function unlinkPlayerCharacter(
+export function unlinkPlayerCharacter(
   deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
   characterId: number,
   ownerHash: string | null
 ): Promise<{ unlinked: boolean }> {
+  return unlinkWhen(
+    deps,
+    characterId,
+    (link) => ownerHash === null || link.ownerHash === ownerHash
+  );
+}
+
+export async function deletePlayerIfUnchanged(
+  store: PlayerLayerStore,
+  seen: PlayerDoc
+): Promise<boolean> {
+  return store.transact(async (tx) => {
+    const current = (await tx.getPlayers([seen.id])).get(seen.id);
+    if (current?.updatedAt !== seen.updatedAt) return false;
+    const links = await tx.getLinks(current.characterIds);
+    for (const link of links.values())
+      if (link.playerId === seen.id) tx.deleteLink(link.characterId);
+    tx.deletePlayer(seen.id);
+    return true;
+  });
+}
+
+async function unlinkWhen(
+  deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
+  characterId: number,
+  matches: (link: PlayerCharacterDoc) => boolean
+): Promise<{ unlinked: boolean }> {
   return deps.store.transact(async (tx) => {
     const link = (await tx.getLinks([characterId])).get(characterId);
-    if (!link || (ownerHash !== null && link.ownerHash !== ownerHash)) return { unlinked: false };
+    if (!link || !matches(link)) return { unlinked: false };
     const pid = link.playerId;
     const player = (await tx.getPlayers([pid])).get(pid);
     const remaining = (player?.characterIds ?? []).filter((id) => id !== characterId);

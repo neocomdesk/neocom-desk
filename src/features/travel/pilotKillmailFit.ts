@@ -30,7 +30,7 @@ async function resolveHash(killmailId: number): Promise<string | null> {
   return lookup.status === 'ok' ? lookup.hash : null;
 }
 
-async function resolveDetail(request: KillmailRequest): Promise<KillmailDetail | null> {
+export async function loadKillmailDetail(request: KillmailRequest): Promise<KillmailDetail | null> {
   if (request.detail) return request.detail;
   try {
     const hash = request.hash ?? (await resolveHash(request.killmailId));
@@ -42,7 +42,7 @@ async function resolveDetail(request: KillmailRequest): Promise<KillmailDetail |
 }
 
 export async function loadKillmailFit(request: KillmailRequest): Promise<KillmailFitResult> {
-  const detail = await resolveDetail(request);
+  const detail = await loadKillmailDetail(request);
   if (detail === null) return { ok: false };
   resolveTypeNames(killTypeIds(detail));
   try {

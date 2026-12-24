@@ -17,6 +17,7 @@ import {
 } from '@/engine/pilotList/threatVerdict';
 import { parseStartLink } from '@/engine/survey/startLink';
 import { parseSurveyScan } from '@/engine/survey/parseScan';
+import { parseBattlePath } from '@/engine/losses/battleLink';
 import { parseStopRefs } from '@/engine/route/stopRef';
 import { TRADE_HUBS } from '@/market/hubs';
 import { parsePricePercentParam } from '@/features/market/pricePercent';
@@ -31,11 +32,12 @@ import {
 } from '@/lib/eveImages';
 import { isNpcStationId } from '@/esi/locationIds';
 import { chunk } from '@/lib/chunk';
-import { trimPath } from './pages.mjs';
+import { BATTLE_LINE, trimPath } from './pages.mjs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const FLEET_PATH = new RegExp(`^/(?:fleets|share/fleet)/(${UUID})$`);
 const SHARE_PATH = /^\/(?:s|share)\/([0-9A-Za-z]{6,9})$/;
+const BATTLE_PATH = /^\/(?:battle|travel\/battles)(\/.+)$/;
 const KILLMAIL = /^killmail-(\d+)-([0-9a-f]{40})$/;
 const FITTING_PATHS = ['/ships/fittings', '/ships/fittings/edit', '/share/fitting'];
 const THREAT = {
@@ -452,6 +454,11 @@ async function mapCard(src, query) {
   return card(`Star map \u00b7 ${system.name}`, [`Security ${system.security_status.toFixed(1)}`]);
 }
 
+async function battleCard(src, { systemName, at }) {
+  const name = await src.systemNamed(systemName);
+  return name ? card(`Battle in ${name}`, [eveTime(at), BATTLE_LINE]) : null;
+}
+
 async function corpCard(src, id, lead, line) {
   const corp = await src.esi(`/corporations/${id}/`);
   return card(
@@ -504,6 +511,8 @@ export function dataCard(url, src, now) {
   if (path === '/travel/route' || path === '/travel') {
     if (q.get('stops') || q.get('to')) return () => routeCard(src, q);
   }
+  const battle = parseBattlePath(BATTLE_PATH.exec(path)?.[1] ?? '');
+  if (battle) return () => battleCard(src, battle);
   if (path === '/travel/map' || path === '/share/map') return () => mapCard(src, q);
   if (path === '/industry/plans' && parsePositiveInt(q.get('product')))
     return () => typeCard(src, parsePositiveInt(q.get('product')), 'Build');

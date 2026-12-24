@@ -3,6 +3,7 @@ import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { dayKillsKey, latestKillsKey } from '../../../functions/src/killStoreKeys';
 import {
   KILL_STORE_STALE_MS,
+  readStoredKillsBetween,
   readStoredRegionKills,
   readStoredSystemKills,
   resetKillStoreCache,
@@ -129,5 +130,46 @@ describe('readStoredSystemKills', () => {
   it('leaves a system it cannot place to zKillboard', async () => {
     expect(await readStoredSystemKills(1, NOW, HOUR)).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('readStoredKillsBetween', () => {
+  const system = { id: JITA, regionId: FORGE };
+  const ids = (read: { kills: { killmailId: number }[] } | null) =>
+    read?.kills.map((k) => k.killmailId);
+
+  it('reads an old fight from its day files alone', async () => {
+    files.set(dayKillsKey('2026-12-22', FORGE), {
+      kills: [
+        kill(5, 45 * HOUR_MS),
+        kill(4, 46 * HOUR_MS, PERIMETER),
+        kill(3, 47 * HOUR_MS),
+        kill(2, 49 * HOUR_MS),
+      ],
+    });
+    const from = NOW - 48 * HOUR_MS;
+    expect(ids(await readStoredKillsBetween(system, from, NOW - 42 * HOUR_MS, NOW))).toEqual([
+      5, 3,
+    ]);
+    expect(fetchMock.mock.calls.some(([url]) => url.includes('latest'))).toBe(false);
+  });
+
+  it('adds the latest file for a fight that may still be going', async () => {
+    latest([kill(9, 5 * MINUTE_MS)]);
+    files.set(dayKillsKey('2026-12-24', FORGE), { kills: [kill(8, 30 * MINUTE_MS)] });
+    const from = NOW - HOUR_MS;
+    expect(ids(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW))).toEqual([9, 8]);
+    latest([], { since: NOW - 10 * MINUTE_MS });
+    resetKillStoreCache();
+    expect(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW)).toBeNull();
+    latest([], { completeAt: NOW - KILL_STORE_STALE_MS - 1 });
+    resetKillStoreCache();
+    expect(await readStoredKillsBetween(system, from, NOW + HOUR_MS, NOW)).toBeNull();
+  });
+
+  it('is null when a past day it needs was never stored, so the caller asks elsewhere', async () => {
+    files.set(dayKillsKey('2026-12-22', FORGE), { kills: [kill(3, 47 * HOUR_MS)] });
+    const from = NOW - 62 * HOUR_MS;
+    expect(await readStoredKillsBetween(system, from, NOW - 42 * HOUR_MS, NOW)).toBeNull();
   });
 });
