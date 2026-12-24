@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterAll, afterEach, beforeEach, expect } from 'vitest';
 import { resetRouteSnapshots } from '@/lib/routeSnapshotCache';
 import { runTestResets } from '@/lib/testResets';
+import { blockNetwork } from '@/test/noNetwork';
 import { beginTestFetches, restoreRealTimers, settleOrWarn, trackIndexedDb } from '@/test/teardown';
 
 beforeEach(() => {
@@ -9,6 +10,7 @@ beforeEach(() => {
   runTestResets();
 });
 
+blockNetwork();
 trackIndexedDb();
 beforeEach(() => {
   beginTestFetches();
