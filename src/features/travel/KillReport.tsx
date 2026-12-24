@@ -49,12 +49,12 @@ function Affiliation({
 export function KillHero({
   detail,
   report: { names, place },
-  fitPrice,
+  figure,
   typeLabel,
 }: {
   detail: KillmailDetail;
   report: KillReportData;
-  fitPrice?: ReactNode;
+  figure?: { label: string; value: ReactNode };
   typeLabel: TypeLabel;
 }) {
   const { t } = useTranslation();
@@ -92,16 +92,18 @@ export function KillHero({
         <Affiliation of={detail.victimParty} names={names} />
       </div>
       <div className="flex w-full items-end justify-between gap-4 md:w-auto md:flex-col md:items-end md:gap-2">
-        {fitPrice !== undefined && (
+        {figure !== undefined && (
           <p className="md:text-right">
-            <span className={eyebrowClassName}>{t('travel.killReport.fitPrice')}</span>
-            <span className="block text-xl font-semibold text-text tabular-nums">{fitPrice}</span>
+            <span className={eyebrowClassName}>{figure.label}</span>
+            <span className="block text-xl font-semibold text-text tabular-nums">
+              {figure.value}
+            </span>
           </p>
         )}
         <div
           className={cx(
             'text-sm tabular-nums',
-            fitPrice === undefined ? 'md:ml-auto md:text-right' : 'ml-auto text-right'
+            figure === undefined ? 'md:ml-auto md:text-right' : 'ml-auto text-right'
           )}
         >
           {systemName !== undefined && (

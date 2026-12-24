@@ -124,6 +124,20 @@ describe('PriceHistoryPanel', () => {
     expect(screen.getByTestId('chart')).toHaveTextContent('Tritanium: 1 points');
   });
 
+  it('leads with the latest price and its change over the range', async () => {
+    mockedLoad.mockResolvedValue({
+      points: [
+        historyPoint({ date: '2026-06-01', average: 100, volume: 50 }),
+        historyPoint({ date: '2026-08-01', average: 125, volume: 50 }),
+      ],
+      fetchedAt: 1_000_000,
+    });
+    render(
+      <PriceHistoryPanel regionId={10000002} typeId={34} itemName="Tritanium" now={FIXED_NOW} />
+    );
+    expect(await screen.findByText('+25.0% in 30 days')).toBeInTheDocument();
+  });
+
   it('says the series is a saved copy, with its age, only when the read fell back to the cache', async () => {
     const points = [historyPoint({ date: '2026-08-01', average: 5, volume: 50 })];
     mockedLoad.mockResolvedValueOnce({
@@ -179,8 +193,10 @@ describe('PriceHistoryPanel', () => {
       screen.getByText('10.00 ISK', { selector: '.sr-only' }).parentElement?.parentElement
     ).toHaveTextContent('Low');
     expect(
-      screen.getByText('20.00 ISK', { selector: '.sr-only' }).parentElement?.parentElement
-    ).toHaveTextContent('Median');
+      screen
+        .getAllByText('20.00 ISK', { selector: '.sr-only' })
+        .map((figure) => figure.parentElement?.parentElement?.textContent)
+    ).toContainEqual(expect.stringContaining('Median'));
   });
 
   it('takes the summary high and low from the days\u2019 own extremes, not their averages', async () => {

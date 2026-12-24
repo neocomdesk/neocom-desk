@@ -14930,6 +14930,7 @@
       "range30d": "30日間",
       "range90d": "90日間",
       "range1y": "1年",
+      "change": "{{range}}で{{change}}",
       "summaryHi": "高値",
       "summaryLo": "安値",
       "summaryMedian": "中央値",
@@ -18183,6 +18184,7 @@
     "killReport": {
       "title": "キルメール",
       "zkill": "zKillboardで見る",
+      "iskLost": "損失ISK",
       "fitPrice": "フィット価格",
       "damage": "ダメージ",
       "damageTaken": "被ダメージ {{amount}}",

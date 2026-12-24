@@ -19,7 +19,12 @@ export type PriceHistoryRange = '7d' | '30d' | '90d' | '1y';
 
 export const PRICE_HISTORY_RANGES: readonly PriceHistoryRange[] = ['7d', '30d', '90d', '1y'];
 
-const RANGE_DAYS: Record<PriceHistoryRange, number> = { '7d': 7, '30d': 30, '90d': 90, '1y': 365 };
+export const RANGE_DAYS: Record<PriceHistoryRange, number> = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+  '1y': 365,
+};
 
 export function filterPriceHistoryRange<T extends { date: string }>(
   points: readonly T[],

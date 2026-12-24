@@ -14930,6 +14930,7 @@
       "range30d": "30 天",
       "range90d": "90 天",
       "range1y": "1 年",
+      "change": "{{range}}内 {{change}}",
       "summaryHi": "最高",
       "summaryLo": "最低",
       "summaryMedian": "中位数",
@@ -18183,6 +18184,7 @@
     "killReport": {
       "title": "击毁报告",
       "zkill": "在 zKillboard 上查看",
+      "iskLost": "损失 ISK",
       "fitPrice": "装配价格",
       "damage": "伤害",
       "damageTaken": "承受伤害 {{amount}}",

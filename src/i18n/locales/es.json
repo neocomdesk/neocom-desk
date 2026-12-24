@@ -16530,6 +16530,7 @@
       "range30d": "30 días",
       "range90d": "90 días",
       "range1y": "1 año",
+      "change": "{{change}} en {{range}}",
       "summaryHi": "Máx.",
       "summaryLo": "Mín.",
       "summaryMedian": "Mediana",
@@ -20025,6 +20026,7 @@
     "killReport": {
       "title": "Killmail",
       "zkill": "Ver en zKillboard",
+      "iskLost": "ISK perdidos",
       "fitPrice": "Precio del fit",
       "damage": "Daño",
       "damageTaken": "{{amount}} de daño recibido",

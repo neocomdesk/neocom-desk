@@ -5,7 +5,7 @@ import * as Icon from '@/components/ui/icons';
 import type { KillmailRef } from '@/engine/fittings/popularFits';
 import type { Fitting } from '@/engine/fittings/types';
 import { KillmailDialog } from '@/features/travel/KillmailDialog';
-import type { LossPricing } from '@/features/travel/LossSummary';
+import type { LossPricing } from '@/features/travel/useLossPrices';
 
 interface PopularFitKillmailModalProps {
   killmails: readonly KillmailRef[];

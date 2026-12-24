@@ -17359,6 +17359,7 @@
       "range30d": "30 дней",
       "range90d": "90 дней",
       "range1y": "1 год",
+      "change": "{{change}} за {{range}}",
       "summaryHi": "Максимум",
       "summaryLo": "Минимум",
       "summaryMedian": "Медиана",
@@ -20975,6 +20976,7 @@
     "killReport": {
       "title": "Killmail",
       "zkill": "Открыть на zKillboard",
+      "iskLost": "Потеряно ISK",
       "fitPrice": "Цена фита",
       "damage": "Урон",
       "damageTaken": "Получено урона: {{amount}}",

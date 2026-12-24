@@ -1,4 +1,9 @@
-import { sortPriceHistory, type MarketHistoryPoint } from './priceHistory';
+import {
+  RANGE_DAYS,
+  sortPriceHistory,
+  type MarketHistoryPoint,
+  type PriceHistoryRange,
+} from './priceHistory';
 import { shiftUtcDate } from '@/engine/localDay';
 
 export function isPricedDay(point: MarketHistoryPoint): boolean {
@@ -14,6 +19,20 @@ export function percentChange(points: readonly MarketHistoryPoint[], days: numbe
   for (const p of sorted) if (p.date <= cutoff) base = p;
   if (!base) return null;
   return latest.average / base.average - 1;
+}
+
+export interface PriceHeadline {
+  average: number;
+  change: number | null;
+}
+
+export function priceHeadline(
+  points: readonly MarketHistoryPoint[],
+  range: PriceHistoryRange
+): PriceHeadline | null {
+  const latest = sortPriceHistory(points).filter(isPricedDay).at(-1);
+  if (!latest) return null;
+  return { average: latest.average, change: percentChange(points, RANGE_DAYS[range]) };
 }
 
 export function indexToStart(values: readonly (number | null)[]): (number | null)[] {

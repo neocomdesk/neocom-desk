@@ -1,19 +1,22 @@
 import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, LiveNote, Modal, Spinner } from '@/components/ui';
+import { Button, IskAmount, LiveNote, Modal, Spinner } from '@/components/ui';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { InlineError } from '@/components/ui/InlineError';
 import type { Fitting } from '@/engine/fittings/types';
 import type { KillItemGroup, KillItemLine } from '@/engine/losses/killItems';
+import { computeNetLoss } from '@/engine/losses/netLoss';
+import { useMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 import { isPodTypeId } from '@/engine/podTypes';
 import { cx } from '@/lib/cx';
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { killZkillUrl, type KillmailDetail } from '@/lib/zkillboard';
 import { KillAttackers, KillHero, KillItems } from './KillReport';
-import { LossSummary, type LossPricing } from './LossSummary';
+import { LossSummary } from './LossSummary';
 import { loadKillmailFit, type KillmailRequest } from './pilotKillmailFit';
 import { useKillReport } from './useKillReport';
+import { JITA_PRICING, useLossPrices, type LossPricing } from './useLossPrices';
 import { useTypeLabel } from './useTypeLabel';
 
 const NO_DETAIL: KillmailDetail = {
@@ -43,7 +46,7 @@ export interface KillmailDialogProps {
 
 export function KillmailDialog({
   request,
-  pricing,
+  pricing = JITA_PRICING,
   fitPrice,
   zkbValue = null,
   openFailed = false,
@@ -72,6 +75,20 @@ export function KillmailDialog({
   const report = useKillReport(read?.ok ? read.detail : NO_DETAIL);
   const loaded = read?.ok && typeLabel !== null ? { ...read, typeLabel } : null;
   const fitting = read?.ok && !isPodTypeId(read.detail.victim.ship_type_id) ? read.fitting : null;
+
+  const ownsCost = summary === undefined;
+  const pricesLoad = useLossPrices(ownsCost && read?.ok ? read.detail : null, pricing);
+  const mutaplasmids = useMutaplasmidLookup();
+  const lost =
+    ownsCost && read?.ok && pricesLoad.data
+      ? computeNetLoss({
+          victim: read.detail.victim,
+          prices: pricesLoad.data,
+          insurance: null,
+          zkbValue,
+          isAbyssalType: mutaplasmids?.isAbyssalType,
+        }).lost
+      : null;
 
   return (
     <Modal
@@ -119,7 +136,16 @@ export function KillmailDialog({
             <KillHero
               detail={loaded.detail}
               report={report}
-              fitPrice={fitPrice}
+              figure={
+                fitPrice !== undefined
+                  ? { label: t('travel.killReport.fitPrice'), value: fitPrice }
+                  : lost !== null && lost > 0
+                    ? {
+                        label: t('travel.killReport.iskLost'),
+                        value: <IskAmount value={lost} />,
+                      }
+                    : undefined
+              }
               typeLabel={loaded.typeLabel}
             />
           )}
@@ -132,8 +158,13 @@ export function KillmailDialog({
                   report={report}
                   typeLabel={loaded.typeLabel}
                 />
-                {summary === undefined && (
-                  <LossSummary detail={loaded.detail} zkbValue={zkbValue} pricing={pricing} />
+                {ownsCost && (
+                  <LossSummary
+                    detail={loaded.detail}
+                    zkbValue={zkbValue}
+                    pricing={pricing}
+                    pricesLoad={pricesLoad}
+                  />
                 )}
               </div>
               <div className={cx('min-w-0', summary !== undefined && 'max-md:order-first')}>
