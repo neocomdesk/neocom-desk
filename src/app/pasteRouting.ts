@@ -5,13 +5,14 @@ import type { PasteDestination } from '@/engine/import/pasteDestination';
 import { FITTINGS_PATH } from '@/features/fittings/fittingRoutes';
 import { tabPath } from '@/lib/pageTabs';
 import type {
+  BattleLinkState,
   FittingLoadState,
   MarketAppraiseState,
   PilotListState,
   SkillPlanImportState,
   SurveyScanState,
 } from '@/lib/shortcuts';
-import { MARKET_TABS, MINING_TABS } from './pageTabs';
+import { MARKET_TABS, MINING_TABS, TRAVEL_TABS } from './pageTabs';
 
 export const SKILL_PLANS_PATH = '/skills/plans';
 
@@ -29,6 +30,10 @@ export const DESTINATIONS: Record<
   survey: (text) => [
     tabPath(MINING_TABS, 'survey'),
     { state: { surveyScanText: text } satisfies SurveyScanState },
+  ],
+  battle: (text) => [
+    tabPath(TRAVEL_TABS, 'battles'),
+    { state: { battleLinkText: text } satisfies BattleLinkState },
   ],
   fitting: (text) => [
     FITTINGS_PATH,
@@ -53,7 +58,7 @@ interface Classified {
 
 export async function classifyPaste(text: string): Promise<Classified> {
   const [
-    { pasteDestination },
+    { linkDestination, pasteDestination },
     { loadAppraisalCatalogue },
     { loadHullNames },
     { loadSkillNameMap },
@@ -65,6 +70,8 @@ export async function classifyPaste(text: string): Promise<Classified> {
     import('@/features/skills/typeCatalog'),
     import('@/features/industry/blueprintNames'),
   ]);
+  const link = linkDestination(text);
+  if (link !== null) return { destination: link, degraded: false };
   const [catalogue, hullNames, skillByName, blueprintNames] = await Promise.all([
     loadAppraisalCatalogue().catch(() => null),
     loadHullNames().catch(() => null),

@@ -69,3 +69,11 @@ export function parseRelatedLink(text: string): { systemId: number; hour: number
   const systemId = Number(system);
   return time === null || !isId(systemId) ? null : { systemId, hour: time - (time % HOUR_MS) };
 }
+
+export function isZkillboardFightLink(input: string): boolean {
+  const text = input.trim();
+  return (
+    /^(?:https?:\/\/)?(?:www\.)?zkillboard\.com\/\S+$/i.test(text) &&
+    (parseRelatedLink(text) ?? parseKillLink(text)) !== null
+  );
+}

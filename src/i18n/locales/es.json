@@ -374,7 +374,8 @@
         "eve-workbench-failed": "No se pudo contactar con EVE Workbench. Inténtalo de nuevo en un momento.",
         "killmail-not-found": "No se encontró ese killmail en zKillboard.",
         "killmail-unreachable": "zKillboard no respondió. Puede que estés sin conexión o que esté saturado. Inténtalo de nuevo en un momento, o pega el fit como texto EFT.",
-        "killmail-failed": "No se pudo obtener ese killmail de EVE. Inténtalo de nuevo en un momento."
+        "killmail-failed": "No se pudo obtener ese killmail de EVE. Inténtalo de nuevo en un momento.",
+        "eveship-failed": "No se pudo leer ese enlace de EVEShip.fit. Puede que esté incompleto o que no se hayan podido descargar los datos de objetos. Comprueba el enlace e inténtalo de nuevo."
       },
       "tooLargeToShare": "Este fitting está cargado, pero es demasiado grande para llevarlo en un enlace.",
       "tooLargeToShareDraft": "Se guarda un borrador en este dispositivo, así que al recargar vuelve hasta que abras otro fitting.",
@@ -18679,7 +18680,7 @@
     "openInJanice": "Abrir la tasación en Janice (página Tasación)",
     "submitPaste": "Enviar una lista o fitting pegado (cualquier cuadro de pegado)",
     "pasteTitle": "Pega en cualquier sitio",
-    "pasteHint": "Fuera de un cuadro de texto, pega un fitting, plan de habilidades, lista de objetos o planos (inventario, carga o contrato), lista de Local o D-Scan y se abre en la página adecuada. Pegar varias líneas en Ir a hace lo mismo. Atrás te devuelve.",
+    "pasteHint": "Fuera de un cuadro de texto, pega un fitting, plan de habilidades, lista de objetos o planos (inventario, carga o contrato), lista de Local o D-Scan y se abre en la página adecuada. Pegar varias líneas o un enlace en Ir a hace lo mismo. Atrás te devuelve.",
     "paste": "Pegar",
     "pasteOffline": "No se pudo leer ese pegado sin conexión. Conéctate una vez para descargar los datos de objetos.",
     "pasteDestinations": {
@@ -18687,8 +18688,12 @@
         "label": "Escaneo de prospección",
         "opens": "Se añade a tu Prospección minera"
       },
+      "battle": {
+        "label": "Enlace de zKillboard",
+        "opens": "Abre el combate en Batallas"
+      },
       "fitting": {
-        "label": "Fitting EFT",
+        "label": "Fitting: texto EFT o enlace",
         "opens": "Se abre en Fittings"
       },
       "dscan": {

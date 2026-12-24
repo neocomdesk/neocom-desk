@@ -362,7 +362,8 @@
         "eve-workbench-failed": "无法连接 EVE Workbench。请稍后重试。",
         "killmail-not-found": "在 zKillboard 上找不到该击毁报告。",
         "killmail-unreachable": "zKillboard 没有响应。你可能已离线，或它正忙。请稍后重试，或改为粘贴 EFT 文本形式的装配。",
-        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。"
+        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。",
+        "eveship-failed": "无法读取该 EVEShip.fit 链接。链接可能不完整，或物品数据未能下载。请检查链接后重试。"
       },
       "tooLargeToShare": "此装配已载入，但过大，无法放入链接。",
       "tooLargeToShareDraft": "草稿保存在此设备上，因此重新加载后会恢复，直到你打开另一个装配。",
@@ -16935,7 +16936,7 @@
     "openInJanice": "在 Janice 中打开估价（估价页面）",
     "submitPaste": "提交粘贴的列表或装配（任意粘贴框）",
     "pasteTitle": "随处粘贴",
-    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行效果相同。“后退”可返回。",
+    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行或链接效果相同。“后退”可返回。",
     "paste": "粘贴",
     "pasteOffline": "离线时无法读取该粘贴内容。请联网一次以下载物品数据。",
     "pasteDestinations": {
@@ -16943,8 +16944,12 @@
         "label": "勘测扫描",
         "opens": "添加到你的采矿勘测"
       },
+      "battle": {
+        "label": "zKillboard 链接",
+        "opens": "在“战斗”中打开这场战斗"
+      },
       "fitting": {
-        "label": "EFT 装配",
+        "label": "装配：EFT 文本或链接",
         "opens": "在装配中打开"
       },
       "dscan": {

@@ -85,6 +85,25 @@ describe('classifyLoadInput', () => {
     expect(classifyLoadInput(url)).toEqual({ kind: 'eft', text: eft });
   });
 
+  it.each(['eft:H4sIAAAA', 'v1:abc', 'v2:abc', 'v3:abc', 'esf1:Ck-I_A'])(
+    'keeps the encoded fit %s of an eveship.fit link for its own reader',
+    (link) => {
+      expect(classifyLoadInput(`https://eveship.fit/?fit=${link}`)).toEqual({
+        kind: 'eveShip',
+        link,
+      });
+    }
+  );
+
+  it('reads the killmail out of an eveship.fit killmail link', () => {
+    const hash = 'a'.repeat(40);
+    expect(classifyLoadInput(`https://eveship.fit/?fit=killmail:123/${hash}`)).toEqual({
+      kind: 'killmail',
+      killmailId: 123,
+      hash,
+    });
+  });
+
   it('recognises EFT text', () => {
     expect(classifyLoadInput('[Rifter, x]\nfoo')).toEqual({
       kind: 'eft',

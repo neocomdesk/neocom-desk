@@ -40,6 +40,7 @@ export type LoadError =
   | 'unrecognised'
   | 'eve-workbench-not-found'
   | 'eve-workbench-failed'
+  | 'eveship-failed'
   | 'killmail-not-found'
   | 'killmail-unreachable'
   | 'killmail-failed';
@@ -112,6 +113,7 @@ export interface TextLoadSources {
   killmailHash: (killmailId: number) => Promise<KillmailHashLookup>;
   killmailVictim: (killmailId: number, hash: string) => Promise<KillmailVictim | null>;
   eveWorkbenchEft: (fitId: string) => Promise<EveWorkbenchEft>;
+  eveShipEft: (link: string) => Promise<string>;
 }
 
 function failed(error: LoadError): FailedLoad {
@@ -184,11 +186,18 @@ export async function loadText(
   if (input.kind === 'unknown') return failed('unrecognised');
   if (input.kind === 'share') return { kind: 'share', code: input.code };
 
-  let workbenchEft = '';
+  let linkedEft = '';
   if (input.kind === 'eveWorkbench') {
     const read = await readEveWorkbench(input.fitId, sources);
     if (typeof read === 'string') return failed(read);
-    workbenchEft = read.eft;
+    linkedEft = read.eft;
+  }
+  if (input.kind === 'eveShip') {
+    try {
+      linkedEft = await sources.eveShipEft(input.link);
+    } catch {
+      return failed('eveship-failed');
+    }
   }
 
   const { typeByName, slotByTypeId, mutaplasmids } = await sources.catalog();
@@ -199,10 +208,8 @@ export async function loadText(
       input.text,
       loadEftFitting(input.text, typeByName, slotByTypeId, mutaplasmids)
     );
-  } else if (input.kind === 'eveWorkbench') {
-    parts = withoutLineNumbers(
-      loadEftFitting(workbenchEft, typeByName, slotByTypeId, mutaplasmids)
-    );
+  } else if (input.kind === 'eveWorkbench' || input.kind === 'eveShip') {
+    parts = withoutLineNumbers(loadEftFitting(linkedEft, typeByName, slotByTypeId, mutaplasmids));
   } else if (input.kind === 'dna') {
     parts = numberedFrom(text, input.dna, loadDnaFitting(input.dna, slotByTypeId));
   } else {

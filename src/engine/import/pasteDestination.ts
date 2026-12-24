@@ -4,10 +4,12 @@ import { looksLikeEftFit, parseEftFit } from '@/engine/import/eftFit';
 import { parseSkillPlanPaste, type SkillCatalog } from '@/engine/import/skillPlanPaste';
 import { matchAppraisalEntries, type AppraisalCatalogue } from '@/engine/market/appraisalMatch';
 import { parseAppraisalPaste } from '@/engine/market/appraisalPaste';
+import { isFittingLink } from '@/engine/fittings/linkLoader';
+import { isZkillboardFightLink } from '@/engine/losses/battleLink';
 import { classifyPilotPaste } from '@/engine/pilotList/parsePilotPaste';
 
 export type PasteDestination =
-  'survey' | 'fitting' | 'dscan' | 'skillPlan' | 'appraisal' | 'pilotList';
+  'survey' | 'battle' | 'fitting' | 'dscan' | 'skillPlan' | 'appraisal' | 'pilotList';
 
 export interface PasteSources {
   catalogue: AppraisalCatalogue;
@@ -23,14 +25,24 @@ export interface PasteDetector<Id extends string = PasteDestination> {
   detect: (text: string, sources: PasteSources) => PasteVerdict;
 }
 
+export function linkDestination(text: string): 'battle' | 'fitting' | null {
+  if (isZkillboardFightLink(text)) return 'battle';
+  return isFittingLink(text) ? 'fitting' : null;
+}
+
 export const PASTE_DETECTORS: readonly PasteDetector[] = [
   {
     id: 'survey',
     detect: (text) => (isSurveyScanText(text) ? 'match' : 'pass'),
   },
   {
+    id: 'battle',
+    detect: (text) => (linkDestination(text) === 'battle' ? 'match' : 'pass'),
+  },
+  {
     id: 'fitting',
     detect: (text, { hullNames }) => {
+      if (linkDestination(text) === 'fitting') return 'match';
       if (!looksLikeEftFit(text)) return 'pass';
       const shipName = parseEftFit(text).shipName.trim().toLowerCase();
       return shipName !== '' && hullNames.has(shipName) ? 'match' : 'veto';

@@ -22,6 +22,7 @@ function sources(overrides: Partial<TextLoadSources> = {}): TextLoadSources {
     killmailHash: vi.fn(async () => ({ status: 'ok' as const, hash: HASH })),
     killmailVictim: vi.fn(async () => VICTIM),
     eveWorkbenchEft: vi.fn(async () => ({ status: 'not-found' as const })),
+    eveShipEft: vi.fn(async () => '[Rifter, Shared]\n125mm Gatling AutoCannon I'),
     ...overrides,
   };
 }
@@ -60,6 +61,21 @@ describe('toLoadOutcome', () => {
 });
 
 describe('loadText', () => {
+  it('loads the fit behind an encoded eveship.fit link', async () => {
+    const outcome = await loadText('https://eveship.fit/?fit=esf1:abc', sources());
+    expect(outcome).toMatchObject({
+      kind: 'fitting',
+      fitting: { name: 'Shared', shipTypeId: 587, modules: RIFTER_MODULES },
+    });
+  });
+
+  it('says an eveship.fit link could not be read', async () => {
+    const eveShipEft = vi.fn(async () => Promise.reject(new Error('bad')));
+    expect(
+      await loadText('https://eveship.fit/?fit=v3:abc', sources({ eveShipEft }))
+    ).toMatchObject({ kind: 'failed', error: 'eveship-failed' });
+  });
+
   it("names an EFT paste after its header's fit name", async () => {
     const outcome = await loadText('[Rifter, PvE A]\n125mm Gatling AutoCannon I', sources());
     expect(outcome).toMatchObject({ kind: 'fitting', fitting: { name: 'PvE A' } });

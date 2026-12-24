@@ -362,7 +362,8 @@
         "eve-workbench-failed": "EVE Workbench에 연결하지 못했어요. 잠시 후 다시 시도하세요.",
         "killmail-not-found": "zKillboard에서 해당 킬메일을 찾지 못했어요.",
         "killmail-unreachable": "zKillboard가 응답하지 않아요. 오프라인이거나 서버가 바쁠 수 있어요. 잠시 후 다시 시도하거나 피팅을 EFT 텍스트로 붙여넣으세요.",
-        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요."
+        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요.",
+        "eveship-failed": "이 EVEShip.fit 링크를 읽지 못했어요. 링크가 잘렸거나 아이템 데이터를 내려받지 못했을 수 있어요. 링크를 확인하고 다시 시도하세요."
       },
       "tooLargeToShare": "이 피팅은 불러왔지만 링크에 담기에는 너무 커요.",
       "tooLargeToShareDraft": "초안이 이 기기에 보관되므로, 다른 피팅을 열기 전에는 새로고침해도 복원돼요.",
@@ -16935,7 +16936,7 @@
     "openInJanice": "Janice에서 감정 열기 (감정 페이지)",
     "submitPaste": "붙여넣은 목록이나 피팅 제출 (모든 붙여넣기 상자)",
     "pasteTitle": "어디서든 붙여넣기",
-    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄을 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
+    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄이나 링크를 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
     "paste": "붙여넣기",
     "pasteOffline": "오프라인에서는 붙여넣은 내용을 읽지 못했어요. 한 번 연결해서 아이템 데이터를 다운로드하세요.",
     "pasteDestinations": {
@@ -16943,8 +16944,12 @@
         "label": "조사 스캔",
         "opens": "내 채굴 조사에 추가"
       },
+      "battle": {
+        "label": "zKillboard 링크",
+        "opens": "전투에서 해당 전투가 열림"
+      },
       "fitting": {
-        "label": "EFT 피팅",
+        "label": "피팅: EFT 텍스트 또는 링크",
         "opens": "피팅에서 열림"
       },
       "dscan": {

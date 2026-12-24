@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, type To } from 'react-router-dom';
 import '@/i18n';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { TooltipProvider } from '@/components/ui';
@@ -78,7 +78,7 @@ const fourWay = () => {
 const stored = (kills: RecentKill[]) => ({ kills, readAt: Date.now() });
 
 const LINK = '/travel/battles/Tama/2026-12-22-2104';
-function show(path = LINK) {
+function show(path: To = LINK) {
   return render(
     <TooltipProvider>
       <MemoryRouter initialEntries={[path]}>
@@ -272,6 +272,23 @@ describe('opening a battle from a kill link', () => {
     expect(screen.getAllByText('300M')).not.toHaveLength(0);
     expect(screen.queryByText('5B')).not.toBeInTheDocument();
     expect(mocks.detail).not.toHaveBeenCalled();
+  });
+
+  it('opens a link pasted anywhere in the app, and says when it cannot', async () => {
+    const pasted = {
+      pathname: '/travel/battles',
+      state: { battleLinkText: 'https://zkillboard.com/kill/123/' },
+    };
+    mocks.detail.mockResolvedValueOnce(null);
+    const { unmount } = show(pasted);
+    expect(await screen.findByText(/couldn't be read/)).toBeInTheDocument();
+    mocks.detail.mockResolvedValue({ systemId: TAMA.id, time: new Date(START).toISOString() });
+    await userEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
+    unmount();
+
+    show(pasted);
+    expect(await screen.findByText('ISK destroyed')).toBeInTheDocument();
   });
 
   it('opens the no-fight page for a related link to a quiet hour', async () => {

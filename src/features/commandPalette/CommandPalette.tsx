@@ -457,7 +457,8 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     const text = event.clipboardData.getData('text/plain');
     const id = ++latestPaste.current;
-    if (!text.trim().includes('\n')) return;
+    const pasted = text.trim();
+    if (!pasted.includes('\n') && !/^https?:\/\/\S+$/i.test(pasted)) return;
     void routePaste(text, { pathname, search }).then(({ route }) => {
       if (id !== latestPaste.current || route === null) return;
       onClose();
