@@ -733,7 +733,7 @@ export function StarMap({
         <div
           ref={controlsRef}
           className={cx(
-            'pointer-events-none absolute flex items-end gap-1',
+            'pointer-events-none absolute flex items-end gap-1 stream:hidden',
             cover === 'bottom' &&
               size.height - bottomCover < controlsPx + 2 * EDGE_PX &&
               'invisible'

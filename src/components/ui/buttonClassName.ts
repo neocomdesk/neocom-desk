@@ -55,5 +55,5 @@ export function buttonClassName({
   wrap = false,
   className = '',
 }: ButtonClassNameOptions = {}): string {
-  return `inline-flex items-center gap-1.5 rounded-xs border font-semibold tracking-widest uppercase ${interactiveClassName} ${focusRingClassName} ${disabledClassName} ${ALIGN[align]} ${VARIANT[variant]} ${wrap ? WRAP[size] : controlHeightClassName[size]} ${SIZE[size]} ${className}`;
+  return `inline-flex items-center gap-1.5 rounded-xs border font-semibold tracking-widest uppercase stream:hidden ${interactiveClassName} ${focusRingClassName} ${disabledClassName} ${ALIGN[align]} ${VARIANT[variant]} ${wrap ? WRAP[size] : controlHeightClassName[size]} ${SIZE[size]} ${className}`;
 }

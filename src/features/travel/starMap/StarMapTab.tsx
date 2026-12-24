@@ -119,7 +119,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
       />
       {tabBar}
       <TabPanel tabsId={tabsId} tabId="map" className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 stream:hidden">
           {map && regionId !== null && (
             <span className="flex items-center gap-1 text-sm">
               <OriginCrumb to={`${location.pathname}${withoutRegion(location.search)}`}>
@@ -194,7 +194,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
         ) : (
           <div
             ref={fitRef}
-            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem]"
+            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem] stream:h-(--stream-height)! stream:min-h-0"
             style={
               fitHeight === null
                 ? undefined

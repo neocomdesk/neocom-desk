@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { ShareShell } from '@/features/share/ShareShell';
 import { writeToClipboard } from '@/lib/clipboard';
+import { isStreamMode, STREAM_MODE_PARAM } from '@/lib/streamMode';
 import { typeNameOr } from '@/lib/typeNameOr';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { fittingEditLocation } from '@/features/fittings/fittingRoutes';
@@ -72,7 +73,14 @@ function FittingTextRedirect({ text }: { text: string }) {
   );
   if (load.status === 'ready') {
     if (load.data === null) return <FittingShareView code="" />;
-    return <Navigate to={{ search: `?${new URLSearchParams({ f: load.data })}` }} replace />;
+    return (
+      <Navigate
+        to={{
+          search: `?${new URLSearchParams({ f: load.data, ...(isStreamMode() && { [STREAM_MODE_PARAM]: '1' }) })}`,
+        }}
+        replace
+      />
+    );
   }
   return (
     <ShareShell title={t('fittingShare.title')} wide>

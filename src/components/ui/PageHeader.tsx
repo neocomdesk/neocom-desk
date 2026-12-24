@@ -44,7 +44,7 @@ export function PageHeader({
   return (
     <header
       className={cx(
-        'flex min-h-9 flex-wrap gap-2',
+        'flex min-h-9 flex-wrap gap-2 stream:hidden',
         singleLine && 'md:flex-nowrap',
         subNav ? 'items-end md:gap-x-5 border-b border-line' : 'items-center',
         className

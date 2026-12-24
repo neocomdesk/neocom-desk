@@ -37,6 +37,13 @@
  */
 @custom-variant touch (@media (pointer: coarse));
 
+/*
+ * `stream:` — the page is on air (`?embed=1`, src/lib/streamMode.ts). A viewer
+ * can't click, so controls, menus and login prompts take `stream:hidden`.
+ * The frame and the text size are at the end of this file.
+ */
+@custom-variant stream (html[data-stream-mode] &);
+
 @source '../../index.html';
 @source '../../src';
 
@@ -1986,4 +1993,45 @@
   .lp-ship-right {
     right: -4rem;
   }
+}
+
+/*
+ * Stream mode (docs/features/deep-links.md). The page and any dialog fill one
+ * frame that stays clear of the show's name above and its caption below. Text
+ * grows with the window so a 1920px and a 1280px capture look the same.
+ */
+html[data-stream-mode] {
+  --stream-top: 10.2vh;
+  --stream-height: 70.3vh;
+  font-size: max(100%, 1.3333vw);
+  scrollbar-width: none;
+}
+
+html[data-stream-mode] * {
+  scrollbar-width: none;
+}
+
+html[data-stream-mode] #root,
+html[data-stream-mode] dialog {
+  position: fixed;
+  inset: var(--stream-top) 2.5vw auto;
+  width: 95vw;
+  max-width: none;
+  height: var(--stream-height);
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+
+html[data-stream-mode] dialog {
+  border: 0;
+  background: var(--color-bg);
+}
+
+html[data-stream-mode] dialog::backdrop {
+  background: transparent;
+}
+
+html[data-stream-mode] [role='alert'] {
+  display: none;
 }

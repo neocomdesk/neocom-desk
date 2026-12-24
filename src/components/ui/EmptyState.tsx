@@ -37,7 +37,7 @@ export function EmptyState(props: BlockEmptyStateProps | InlineEmptyStateProps) 
   return (
     <div
       role={role}
-      className={`flex flex-col items-center gap-2 px-4 py-10 text-center ${className}`}
+      className={`flex flex-col items-center gap-2 px-4 py-10 text-center stream:hidden ${className}`}
     >
       {icon && (
         <div aria-hidden="true" className="text-text-faint">

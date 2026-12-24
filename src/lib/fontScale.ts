@@ -1,4 +1,5 @@
 import { writeLocal } from './safeLocalStorage';
+import { isStreamMode } from './streamMode';
 import { createLocalSetting } from './useLocalSetting';
 
 export const FONT_SCALE_KEY = 'fontScale';
@@ -15,6 +16,7 @@ function isFontScale(value: number): value is FontScale {
 }
 
 function applyFontScale(scale: FontScale): void {
+  if (isStreamMode()) return;
   document.documentElement.style.fontSize = `${scale * 100}%`;
   writeLocal(FONT_SCALE_MIRROR_KEY, String(scale));
 }

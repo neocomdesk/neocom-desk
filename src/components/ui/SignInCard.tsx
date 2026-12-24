@@ -17,7 +17,7 @@ export function SignInCard({ children, pending = false, onSignIn, className }: S
   return (
     <section
       className={cx(
-        'flex flex-col items-start gap-3 rounded-xs border border-dashed border-line bg-panel/60 p-3 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col items-start gap-3 rounded-xs border border-dashed border-line bg-panel/60 p-3 stream:hidden sm:flex-row sm:items-center sm:justify-between',
         className
       )}
     >

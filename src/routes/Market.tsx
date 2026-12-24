@@ -673,13 +673,13 @@ export function Market() {
           {tab === 'hauling' && <HaulingPanel onRefreshInfoChange={setHaulingRefresh} />}
 
           {tab === 'browser' && (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[22rem_1fr] lg:items-start">
+            <div className="grid grid-cols-1 gap-4 stream:grid-cols-1 lg:grid-cols-[22rem_1fr] lg:items-start">
               <Panel
                 ref={finderPanelRef}
                 fill
                 className={
                   isDesktop || selectedTypeId === null
-                    ? 'lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col'
+                    ? 'stream:hidden lg:sticky lg:top-4 lg:flex lg:max-h-[calc(100dvh-2rem)] lg:flex-col'
                     : 'hidden'
                 }
               >
@@ -781,7 +781,7 @@ export function Market() {
                 actions={
                   selectedItem &&
                   selectedTypeId !== null && (
-                    <span className="flex items-center gap-1 max-md:shrink-0 max-md:flex-nowrap">
+                    <span className="flex items-center gap-1 stream:hidden max-md:shrink-0 max-md:flex-nowrap">
                       <IconButton
                         size="md"
                         icon={<Icon.Pin weight={selectedPinned ? 'fill' : 'light'} />}
@@ -905,24 +905,26 @@ export function Market() {
                   </>
                 ) : (
                   <div className="space-y-3 px-3 pt-2 pb-3">
-                    <ItemSkillsDisclosure
-                      typeId={selectedTypeId}
-                      itemSkills={itemSkills}
-                      trainedSkills={trainedSkills}
-                      targetPlan={targetPlan}
-                      hasCharacter={activeCharacterId !== null}
-                      itemName={selectedItem?.name ?? ''}
-                    />
-                    <OrderBookScopeBar
-                      scope={bookScope}
-                      filterValue={browserFilterValue}
-                      onFilterChange={handleBrowserFiltersChange}
-                      active={activeFilters}
-                      regionMode={regionMode}
-                      scopeLabel={anyRangeLabel}
-                      currentSystem={currentSystem}
-                      note={scopeNote}
-                    />
+                    <div className="space-y-3 stream:hidden">
+                      <ItemSkillsDisclosure
+                        typeId={selectedTypeId}
+                        itemSkills={itemSkills}
+                        trainedSkills={trainedSkills}
+                        targetPlan={targetPlan}
+                        hasCharacter={activeCharacterId !== null}
+                        itemName={selectedItem?.name ?? ''}
+                      />
+                      <OrderBookScopeBar
+                        scope={bookScope}
+                        filterValue={browserFilterValue}
+                        onFilterChange={handleBrowserFiltersChange}
+                        active={activeFilters}
+                        regionMode={regionMode}
+                        scopeLabel={anyRangeLabel}
+                        currentSystem={currentSystem}
+                        note={scopeNote}
+                      />
+                    </div>
                     {itemTabs}
                     <TabPanel tabsId={itemTabsId} tabId={itemTab}>
                       {itemTab === 'history' ? (

@@ -30,6 +30,18 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 
 `/industry?product=` writes a Build Plan into the viewer's own data (a Visitor's stays on their device). A second click reuses the plan. For a read-only look at what an item is made from, `/?info=type-<typeId>` shows Made from.
 
+## On the stream: `embed=1`
+
+Add `embed=1` to any link here (`/?info=type-34&embed=1`, `/share/map?colorBy=shipKills&embed=1`) to open it in **stream mode**, made for a full-screen 16:9 browser source:
+
+- No menu, page header, tabs, buttons, login prompt or scrollbar, on any page.
+- The page, or the dialog over it, fills one frame: 10% clear at the top, 19% at the bottom for the show's caption. The Neocom Desk logo sits top right.
+- Text is about 160% at 1920px wide and scales with the window, whatever text size is stored.
+- A read that failed or found nothing shows a blank frame, not an error.
+- `/` shows only the `?info=` dialog, never the landing page or a signed-in pilot's Overview.
+
+Use a browser with no Character added: a signed-in one still opens `/share/map` and `/share/fitting` in the app with that pilot's data. The boot script `stream-mode-boot` (`index.html`) marks `<html>` for the whole page load, `isStreamMode()` (`src/lib/streamMode.ts`) reads the mark, and the Tailwind variant `stream:` styles for it. Decision: `docs/context/decisions/20261224-014618-stream-mode-hides-controls-and-login-prompts-for.md`.
+
 ## News
 
 The app has no news or patch-notes page. Link `https://www.eveonline.com/news` (and its articles) directly.
@@ -45,3 +57,5 @@ The app has no news or patch-notes page. Link `https://www.eveonline.com/news` (
 - `src/routes/FittingShared.test.tsx`: `?fit=` opens the fit and replaces the address with its `?f=` code; text that is no fit is an invalid link; a failed read offers Try again; a pilot with a Character goes into the editor.
 - `src/features/fittings/fittingShareCodeFromText.test.ts`: fit text becomes a Fitting Share Code; a code stays a code; non-fit or oversized text gives none.
 - `src/lib/entityInfo.test.ts`: the `?info=` grammar.
+- `src/app/streamModeBootScript.test.ts`: `embed=1` turns stream mode on before the text scale and landing gate run.
+- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt or button and stays inside the frame; a killmail that can't be read shows no error.

@@ -206,7 +206,7 @@ export function FittingStatsSections({
   return (
     <StatPreviewProvider delta={preview}>
       <div className="rounded-xs border border-line bg-panel/85 backdrop-blur-sm">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2 text-xs stream:hidden">
           <StatsScopeTrigger
             ref={pilotTriggerRef}
             label={t('fittings.stats.pilot.label')}

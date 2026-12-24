@@ -25,7 +25,7 @@ export function iconButtonClassName({
   className = '',
 }: IconButtonClassNameOptions = {}): string {
   return cx(
-    'inline-flex shrink-0 items-center justify-center rounded-xs',
+    'inline-flex shrink-0 items-center justify-center rounded-xs stream:hidden',
     interactiveClassName,
     focusRingClassName,
     disabledClassName,

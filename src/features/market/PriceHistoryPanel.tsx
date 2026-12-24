@@ -459,7 +459,7 @@ function RangedHistory({
             <span className="text-text-dim">{t('market.priceHistory.summaryNone')}</span>
           )}
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2 @2xl:flex @2xl:items-center @2xl:justify-end">
+        <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2 stream:hidden @2xl:flex @2xl:items-center @2xl:justify-end">
           <SegmentedControl
             label={t('market.priceHistory.range')}
             options={rangeOptions}

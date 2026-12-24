@@ -69,7 +69,7 @@ export function PublicStarMap() {
       openInApp={{ path: travelPath }}
       notice={t('travel.starMap.public.logIn')}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 stream:hidden">
         {map && regionId !== null && (
           <span className="flex items-center gap-1 text-sm">
             <OriginCrumb to={`${location.pathname}${withoutParam(location.search, 'region')}`}>
@@ -114,7 +114,7 @@ export function PublicStarMap() {
       ) : (
         <StarMap
           key={regionId ?? 'all'}
-          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem]"
+          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem] stream:h-[calc(var(--stream-height)-4.5rem)] stream:min-h-0"
           model={shownMap}
           view={regionId === null ? params.view : '2d'}
           onViewChange={(view) => setParams({ view })}
