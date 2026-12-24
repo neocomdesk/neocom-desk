@@ -19047,8 +19047,6 @@
       "noHistoryHintAlliance": "zKillboard에 이 얼라이언스의 킬이나 손실 기록이 없어요.",
       "kills": "킬",
       "losses": "손실",
-      "iskDestroyed": "파괴한 ISK",
-      "iskLost": "잃은 ISK",
       "fightTitle": "전투 방식",
       "dangerMeter": "위험도",
       "dangerMeterHelp": "zKillboard의 위험 비율로, 0%(순함)부터 100%(위험)까지예요.",
@@ -25161,6 +25159,7 @@
   },
   "killReport": {
     "title": "최근 전투",
+    "none": "최근 전투 보고서가 없습니다.",
     "basis": "{{from}}부터 {{through}}까지의 킬메일, 포드 제외.",
     "kills": "킬, 최근 30일",
     "losses": "손실, 최근 30일",
@@ -25170,9 +25169,10 @@
     "commonFit": "흔한 피팅",
     "commonFitHelp": "가장 많이 잃는 피팅의 최신 손실을 보여 줍니다. 숫자는 이 함선의 최근 손실 중 몇 건이 일치하는지 나타냅니다.",
     "openFit": "{{ship}}: 흔한 피팅의 손실 열기, {{count}}건 중 {{alike}}건 유사",
-    "fitAlike": "{{count}}건 중 {{alike}}건 유사",
+    "fitAlike": "{{count}}건 중 {{alike}}건",
     "byWeekday": "요일별",
     "hoursCaption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 90일",
+    "hourCaption": "시간대별 킬과 손실, {{clock}}, 최근 90일.",
     "versus": {
       "title": "내 코퍼레이션과 비교",
       "you": "우리",
@@ -25180,7 +25180,7 @@
       "ourKills": "상대에 대한 우리 킬",
       "theirKills": "우리에 대한 상대 킬",
       "latest": "최근",
-      "hoursCaption": "시간대별 킬과 손실, {{clock}}, 최근 90일. 각 행은 자체적으로 가장 활발한 시간을 기준으로 음영을 표시합니다.",
+      "shaded": "각 행은 자체적으로 가장 활발한 시간을 기준으로 음영을 표시합니다.",
       "busiest": "{{name}}: 가장 활발한 시간 {{time}}."
     }
   }

@@ -72,6 +72,9 @@ const THEIR_CORPORATION = {
 
 const STATES = [
   ['corporation', 'corporation', THEIRS, true],
+  ['own', 'corporation', CORPORATION.id, true],
+  ['russian', 'corporation', THEIRS, true],
+  ['german', 'corporation', THEIRS, true],
   ['alliance', 'alliance', ALLIANCE.id, true],
   ['quiet', 'corporation', THEIRS, false],
 ] as const;
@@ -86,6 +89,8 @@ for (const [label, viewport] of VIEWPORTS) {
     test(`${state}, ${label}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await hideSandboxNoise(page);
+      const language = { russian: 'ru', german: 'de' }[state as string] ?? 'en';
+      await page.addInitScript((code) => localStorage.setItem('neocom.language', code), language);
       await openWorld(page, `./travel/pilot?info=${kind}-${id}`, {
         warm: false,
         before: async (p) => {
@@ -131,6 +136,14 @@ for (const [label, viewport] of VIEWPORTS) {
       const dialog = page.getByRole('dialog');
       await dialog.waitFor({ timeout: 60_000 });
       await page.waitForTimeout(3000);
+      const wide = await dialog.evaluate((node) =>
+        [...node.querySelectorAll('*')]
+          .filter(
+            (el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX === 'auto'
+          )
+          .map((el) => `${el.className} ${el.scrollWidth}>${el.clientWidth}`)
+      );
+      if (wide.length > 0) console.log(`sideways scroll: ${state} ${label}`, wide);
       await page.screenshot({ path: `${OUT}/${state}-${label}-first-screen.png`, scale: 'css' });
       await page.setViewportSize({
         width: viewport.width,

@@ -21033,8 +21033,6 @@
       "noHistoryHintAlliance": "zKillboard no ha registrado ninguna baja ni pérdida de esta alianza.",
       "kills": "Bajas",
       "losses": "Pérdidas",
-      "iskDestroyed": "ISK destruido",
-      "iskLost": "ISK perdido",
       "fightTitle": "Cómo pelean",
       "dangerMeter": "Peligro",
       "dangerMeterHelp": "El ratio de peligro de zKillboard, de 0% (entrañable) a 100% (peligroso).",
@@ -27547,6 +27545,7 @@
   },
   "killReport": {
     "title": "Combate reciente",
+    "none": "No hay informe de combates recientes.",
     "basis": "Killmails del {{from}} al {{through}}, sin cápsulas.",
     "kills": "Bajas, últimos 30 días",
     "losses": "Pérdidas, últimos 30 días",
@@ -27556,9 +27555,10 @@
     "commonFit": "Fitting habitual",
     "commonFitHelp": "Muestra la pérdida más reciente con el fitting que más pierden. Los números indican cuántas de las últimas pérdidas de la nave coinciden.",
     "openFit": "{{ship}}: abrir una pérdida con el fitting habitual, {{alike}} de {{count}} parecidas",
-    "fitAlike": "{{alike}} de {{count}} parecidas",
+    "fitAlike": "{{alike}} de {{count}}",
     "byWeekday": "Por día de la semana",
     "hoursCaption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 90 días",
+    "hourCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días.",
     "versus": {
       "title": "Frente a tu corporación",
       "you": "La tuya",
@@ -27566,7 +27566,7 @@
       "ourKills": "Tus bajas contra ellos",
       "theirKills": "Sus bajas contra ti",
       "latest": "Última",
-      "hoursCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días. Cada fila se sombrea según su hora más activa.",
+      "shaded": "Cada fila se sombrea según su hora más activa.",
       "busiest": "{{name}}: hora punta {{time}}."
     }
   }

@@ -317,9 +317,21 @@ function HoursCompared({ rows }: { rows: readonly { label: string; weekHours: We
     const totals = totalsByHour(rotateWeek(row.weekHours, offset));
     return { label: row.label, totals, busiest: busiestHour([totals]) };
   });
-  const caption = t('killReport.versus.hoursCaption', { clock: clockName });
+  const caption = [
+    t('killReport.hourCaption', { clock: clockName }),
+    rows.length > 1 && t('killReport.versus.shaded'),
+  ]
+    .filter(Boolean)
+    .join(' ');
   const described = days.flatMap(({ label: name, busiest }) =>
-    busiest ? [t('killReport.versus.busiest', { name, time: label(busiest.hour) })] : []
+    busiest
+      ? [
+          t('killReport.versus.busiest', {
+            name: name || t('travel.pilot.hours.title'),
+            time: label(busiest.hour),
+          }),
+        ]
+      : []
   );
 
   return (
@@ -332,7 +344,9 @@ function HoursCompared({ rows }: { rows: readonly { label: string; weekHours: We
       >
         {days.map((day) => (
           <Fragment key={day.label}>
-            <span className="flex items-center pr-1 leading-none">{day.label}</span>
+            <span className={cx('flex items-center leading-none', day.label && 'pr-1')}>
+              {day.label}
+            </span>
             {day.totals.map((count, hour) => (
               <i
                 key={hour}
@@ -351,15 +365,15 @@ function HoursCompared({ rows }: { rows: readonly { label: string; weekHours: We
 export function GroupHours({ theirs, ours }: { theirs: WeekHours; ours: WeekHours | null }) {
   const { t } = useTranslation();
   return (
-    <InfoSection title={t('travel.pilot.hours.title')} meta={useBusiestText(theirs)}>
+    <InfoSection title={t('travel.pilot.hours.title')}>
       <div className="space-y-3">
         <HoursCompared
           rows={[
-            { label: t('killReport.versus.them'), weekHours: theirs },
+            { label: ours ? t('killReport.versus.them') : '', weekHours: theirs },
             ...(ours ? [{ label: t('killReport.versus.you'), weekHours: ours }] : []),
           ]}
         />
-        <InfoFold title={t('killReport.byWeekday')}>
+        <InfoFold title={t('killReport.byWeekday')} summary={useBusiestText(theirs)}>
           <WeekGrid weekHours={theirs} subject="group" />
         </InfoFold>
       </div>

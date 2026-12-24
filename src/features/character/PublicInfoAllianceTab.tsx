@@ -46,11 +46,11 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
   const corporations = members?.corporations ?? null;
   const corporationCount = corporations && formatCount(corporations.length);
   const size =
-    ready?.memberCount == null
+    stats !== null && ready?.memberCount == null
       ? { label: t('publicInfo.corporations'), value: corporationCount ?? NO_DATA }
       : {
           label: t('publicInfo.pilots'),
-          value: formatCount(ready.memberCount),
+          value: ready?.memberCount == null ? NO_DATA : formatCount(ready.memberCount),
           sub:
             corporations === null || corporations.length === 0
               ? undefined

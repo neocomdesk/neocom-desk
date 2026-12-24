@@ -132,7 +132,21 @@ describe('PublicInfoCorporationTab recent combat', () => {
       await screen.findByRole('region', { name: 'Ships used most on kills' })
     ).toBeInTheDocument();
     expect(screen.getByText('Founder')).toBeInTheDocument();
+    expect(screen.getByText('No recent combat report.')).toBeInTheDocument();
     expect(screen.queryByText('Recent combat')).toBeNull();
     expect(screen.queryByText('Kills, last 30 days')).toBeNull();
+  });
+
+  it('says on the closed row that zKillboard could not be read', async () => {
+    fetchCorporationStats.mockResolvedValue({ kind: 'failed', reason: 'network' });
+    readGroupReport.mockResolvedValue({
+      from: '2026-09-24',
+      through: '2026-12-22',
+      missing: [],
+      report,
+    });
+    renderTab();
+    const allTime = await screen.findByRole('button', { name: /^All time.*zKillboard/ });
+    expect(allTime).toHaveAttribute('aria-expanded', 'false');
   });
 });

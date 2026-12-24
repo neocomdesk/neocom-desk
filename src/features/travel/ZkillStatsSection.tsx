@@ -131,10 +131,11 @@ export function ZkillStatsSection({
   );
 }
 
-export function ZkillRatioMeters({ stats }: { stats: PilotStats }) {
+export function ZkillRatioMeters({ stats, gang = true }: { stats: PilotStats; gang?: boolean }) {
   const { t } = useTranslation();
   const killer = killerRatio(stats);
-  if (stats.dangerRatio === null && stats.gangRatio === null && killer === null) return null;
+  const gangRatio = gang ? stats.gangRatio : null;
+  if (stats.dangerRatio === null && gangRatio === null && killer === null) return null;
   return (
     <section
       aria-label={t('travel.pilot.fightTitle')}
@@ -152,13 +153,13 @@ export function ZkillRatioMeters({ stats }: { stats: PilotStats }) {
             valueText={(v) => t('travel.pilot.dangerousShare', { value: v })}
           />
         )}
-        {stats.gangRatio !== null && (
+        {gangRatio !== null && (
           <RatioMeter
             label={t('travel.pilot.gangMeter')}
             help={t('travel.pilot.gangMeterHelp')}
             low={t('travel.pilot.solo')}
             high={t('travel.pilot.gang')}
-            value={stats.gangRatio}
+            value={gangRatio}
             valueText={(v) => gangText(t, v)}
           />
         )}

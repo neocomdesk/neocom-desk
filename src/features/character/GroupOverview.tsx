@@ -32,6 +32,13 @@ export function GroupOverview({
 }) {
   const { t } = useTranslation();
   const ready = stats?.kind === 'stats' ? stats.stats : null;
+  const gangShare =
+    stats === null
+      ? NO_DATA
+      : ready && ready.gangRatio !== null
+        ? gangText(t, ready.gangRatio)
+        : null;
+  const quiet = !combat && !loading;
   const month = (figures: readonly [number, number] | undefined) => ({
     value: figures ? formatNumber(figures[0]) : NO_DATA,
     sub:
@@ -56,30 +63,35 @@ export function GroupOverview({
             />
           </>
         )}
-        {ready && ready.gangRatio !== null && (
+        {gangShare !== null && (
           <StatTile
             label={t('travel.pilot.gangMeter')}
-            value={gangText(t, ready.gangRatio)}
+            value={gangShare}
             sub={t('publicInfo.allTime')}
           />
         )}
       </div>
       {loading && <Spinner size="sm" showLabel label={t('travel.pilot.ships.loading')} />}
+      {quiet && <p className="text-text-dim">{t('killReport.none')}</p>}
       {combat && <GroupCombat read={combat} groupId={groupId} memberIds={memberIds} />}
       <InfoFold
         title={t('publicInfo.allTime')}
         summary={
-          ready &&
-          [
-            t('travel.pilot.allTime.kills', { value: formatNumber(ready.kills) }),
-            t('travel.pilot.allTime.losses', { value: formatNumber(ready.losses) }),
-          ].join(' · ')
+          stats?.kind === 'failed'
+            ? t('travel.pilot.statsFailedTitle')
+            : stats?.kind === 'no-history'
+              ? t('travel.pilot.noHistoryTitle')
+              : ready &&
+                [
+                  t('travel.pilot.allTime.kills', { value: formatNumber(ready.kills) }),
+                  t('travel.pilot.allTime.losses', { value: formatNumber(ready.losses) }),
+                ].join(' · ')
         }
-        openByDefault={!combat && !loading}
+        openByDefault={quiet}
       >
         <div className="space-y-4">
           <ZkillStatsSection stats={stats} subject={subject} />
-          {ready && <ZkillRatioMeters stats={ready} />}
+          {ready && <ZkillRatioMeters stats={ready} gang={false} />}
           {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
         </div>
       </InfoFold>

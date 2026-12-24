@@ -9,8 +9,10 @@ _Recorded 2026-12-24. Supersedes the placement in `20261224-020023` and `2026122
   them and your corporation, and the hours each is active.
 - **Folded, with a summary on the closed row**: hours by weekday, the all-time figures, About (founder, dates, tax,
   station, shares, description, alliance history), and an alliance's member corporations. A fold is not remembered.
+- **The all-time ships are back, inside the all-time fold.** `20261224-020023` hid them because two ship lists in sight
+  competed; folded they do not.
 - **With no report the all-time figures and About open by themselves**, so a peaceful corporation never shows an
-  empty window.
+  empty window; one line says there is no report.
 - **Three small tables replace the lists.** Their first header is the section's name, and a column header says
   "kills" once in place of every row.
 - **Removed**: "Player corporation" (an NPC corporation has its own view), and your own kills and losses in

@@ -20070,8 +20070,6 @@
       "noHistoryHintAlliance": "zKillboard has not recorded a kill or loss for this alliance.",
       "kills": "Kills",
       "losses": "Losses",
-      "iskDestroyed": "ISK destroyed",
-      "iskLost": "ISK lost",
       "fightTitle": "How they fight",
       "dangerMeter": "Danger",
       "dangerMeterHelp": "zKillboard's danger ratio, from 0% (snuggly) to 100% (dangerous).",
@@ -26385,6 +26383,7 @@
   },
   "killReport": {
     "title": "Recent combat",
+    "none": "No recent combat report.",
     "basis": "Killmails from {{from}} to {{through}}, without pods.",
     "kills": "Kills, last 30 days",
     "losses": "Losses, last 30 days",
@@ -26394,9 +26393,10 @@
     "commonFit": "Common fit",
     "commonFitHelp": "Shows the newest loss with the fit they lose most. The numbers say how many of the ship's latest losses match it.",
     "openFit": "{{ship}}: open a loss with the common fit, {{alike}} of {{count}} alike",
-    "fitAlike": "{{alike}} of {{count}} alike",
+    "fitAlike": "{{alike}} of {{count}}",
     "byWeekday": "By weekday",
     "hoursCaption": "Kills and losses by weekday and hour, {{clock}}, last 90 days",
+    "hourCaption": "Kills and losses by hour, {{clock}}, last 90 days.",
     "versus": {
       "title": "Against your corporation",
       "you": "Yours",
@@ -26404,7 +26404,7 @@
       "ourKills": "Your kills of them",
       "theirKills": "Their kills of you",
       "latest": "Latest",
-      "hoursCaption": "Kills and losses by hour, {{clock}}, last 90 days. Each row is shaded by its own busiest hour.",
+      "shaded": "Each row is shaded by its own busiest hour.",
       "busiest": "{{name}}: busiest {{time}}."
     }
   }

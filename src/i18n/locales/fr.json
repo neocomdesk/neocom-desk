@@ -21033,8 +21033,6 @@
       "noHistoryHintAlliance": "zKillboard n'a enregistré aucune destruction ni perte pour cette alliance.",
       "kills": "Destructions",
       "losses": "Pertes",
-      "iskDestroyed": "ISK détruits",
-      "iskLost": "ISK perdus",
       "fightTitle": "Comment ils combattent",
       "dangerMeter": "Danger",
       "dangerMeterHelp": "Le ratio de danger de zKillboard, de 0 % (câlin) à 100 % (dangereux).",
@@ -27547,6 +27545,7 @@
   },
   "killReport": {
     "title": "Combats récents",
+    "none": "Aucun rapport de combats récents.",
     "basis": "Killmails du {{from}} au {{through}}, sans les capsules.",
     "kills": "Destructions, 30 derniers jours",
     "losses": "Pertes, 30 derniers jours",
@@ -27556,9 +27555,10 @@
     "commonFit": "Fitting courant",
     "commonFitHelp": "Affiche la perte la plus récente avec le fitting qu'ils perdent le plus. Les chiffres indiquent combien des dernières pertes du vaisseau y correspondent.",
     "openFit": "{{ship}} : ouvrir une perte avec le fitting courant, {{alike}} sur {{count}} similaires",
-    "fitAlike": "{{alike}} sur {{count}} similaires",
+    "fitAlike": "{{alike}} sur {{count}}",
     "byWeekday": "Par jour de la semaine",
     "hoursCaption": "Destructions et pertes par jour et heure, {{clock}}, 90 derniers jours",
+    "hourCaption": "Destructions et pertes par heure, {{clock}}, 90 derniers jours.",
     "versus": {
       "title": "Face à votre corporation",
       "you": "La vôtre",
@@ -27566,7 +27566,7 @@
       "ourKills": "Vos destructions contre eux",
       "theirKills": "Leurs destructions contre vous",
       "latest": "Dernière",
-      "hoursCaption": "Destructions et pertes par heure, {{clock}}, 90 derniers jours. Chaque ligne est ombrée selon son heure la plus active.",
+      "shaded": "Chaque ligne est ombrée selon son heure la plus active.",
       "busiest": "{{name}} : pic à {{time}}."
     }
   }

@@ -60,8 +60,9 @@ describe('GroupCombat', () => {
     expect(await within(where).findByText('Amamake')).toBeTruthy();
     expect(within(where).getByText('220')).toBeTruthy();
     expect(screen.getByText("When they're active")).toBeTruthy();
+    expect(screen.queryByText('Theirs')).toBeNull();
     expect(screen.getAllByRole('img')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'By weekday' }));
+    fireEvent.click(screen.getByRole('button', { name: /^By weekday.*Busiest/ }));
     expect(screen.getAllByRole('img')).toHaveLength(2);
   });
 });

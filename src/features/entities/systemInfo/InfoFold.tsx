@@ -16,6 +16,7 @@ export function InfoFold({
   const expanded = chosen ?? openByDefault;
   return (
     <Disclosure
+      heading
       label={title}
       trailing={summary}
       expanded={expanded}

@@ -19047,8 +19047,6 @@
       "noHistoryHintAlliance": "zKillboard 没有记录此联盟的任何击杀或损失。",
       "kills": "击杀",
       "losses": "损失",
-      "iskDestroyed": "击毁的 ISK",
-      "iskLost": "损失的 ISK",
       "fightTitle": "他们的战斗方式",
       "dangerMeter": "危险度",
       "dangerMeterHelp": "zKillboard 的危险比率，从 0%（人畜无害）到 100%（危险）。",
@@ -25161,6 +25159,7 @@
   },
   "killReport": {
     "title": "近期战斗",
+    "none": "没有近期战斗报告。",
     "basis": "{{from}} 至 {{through}} 的击毁报告，不含逃生舱。",
     "kills": "击杀，近 30 天",
     "losses": "损失，近 30 天",
@@ -25170,9 +25169,10 @@
     "commonFit": "常见装配",
     "commonFitHelp": "显示他们损失最多的装配的最近一次损失。数字表示该舰船最近的损失中有多少次与之相符。",
     "openFit": "{{ship}}：打开常见装配的损失，{{count}} 次中 {{alike}} 次相似",
-    "fitAlike": "{{count}} 次中 {{alike}} 次相似",
+    "fitAlike": "{{count}} 次中 {{alike}} 次",
     "byWeekday": "按星期",
     "hoursCaption": "按星期和小时统计的击杀与损失，{{clock}}，近 90 天",
+    "hourCaption": "按小时统计的击杀与损失，{{clock}}，近 90 天。",
     "versus": {
       "title": "与你的军团对比",
       "you": "我方",
@@ -25180,7 +25180,7 @@
       "ourKills": "我方击杀对方",
       "theirKills": "对方击杀我方",
       "latest": "最近",
-      "hoursCaption": "按小时统计的击杀与损失，{{clock}}，近 90 天。每行按自身最活跃的小时着色。",
+      "shaded": "每行按自身最活跃的小时着色。",
       "busiest": "{{name}}：最活跃时间 {{time}}。"
     }
   }
