@@ -38,6 +38,18 @@ export interface BattleSide extends LossTotals {
   hulls: BattleHull[];
 }
 
+export interface BattlePilotShip {
+  shipTypeId: number;
+  loss: RecentKill | null;
+}
+
+export interface BattlePilot {
+  characterId: number;
+  kills: number;
+  finalBlows: number;
+  ships: BattlePilotShip[];
+}
+
 export interface Battle {
   kills: readonly RecentKill[];
   from: number;
@@ -305,4 +317,57 @@ export function buildBattle(
     isk: sum(kills.map(({ value }) => value ?? 0)),
     sideOf,
   };
+}
+
+export function battlePilots(kills: readonly RecentKill[], groupId: number): BattlePilot[] {
+  const seen = new Map<
+    number,
+    { kills: number; finalBlows: number; flown: Set<number>; losses: RecentKill[] }
+  >();
+  const pilotOf = (characterId: number) => {
+    const pilot = seen.get(characterId) ?? {
+      kills: 0,
+      finalBlows: 0,
+      flown: new Set(),
+      losses: [],
+    };
+    seen.set(characterId, pilot);
+    return pilot;
+  };
+  for (const kill of kills) {
+    const { victim, attackers } = kill;
+    if (victim?.characterId != null && battleGroupId(victim) === groupId)
+      pilotOf(victim.characterId).losses.push(kill);
+    for (const attacker of attackers) {
+      if (attacker.characterId === undefined || battleGroupId(attacker) !== groupId) continue;
+      const pilot = pilotOf(attacker.characterId);
+      pilot.kills += 1;
+      if (attacker.finalBlow) pilot.finalBlows += 1;
+      if (attacker.shipTypeId !== undefined) pilot.flown.add(attacker.shipTypeId);
+    }
+  }
+  return [...seen]
+    .sort(
+      ([, a], [, b]) =>
+        b.kills - a.kills ||
+        b.finalBlows - a.finalBlows ||
+        lossTotals(b.losses).isk - lossTotals(a.losses).isk
+    )
+    .map(([characterId, { flown, losses, ...counts }]) => ({
+      characterId,
+      ...counts,
+      ships: shipsOf(flown, losses),
+    }));
+}
+
+function shipsOf(flown: ReadonlySet<number>, losses: readonly RecentKill[]): BattlePilotShip[] {
+  const lost = losses.flatMap((loss) =>
+    loss.victim?.shipTypeId == null ? [] : [{ shipTypeId: loss.victim.shipTypeId, loss }]
+  );
+  const kept = [...flown]
+    .filter((shipTypeId) => !lost.some((ship) => ship.shipTypeId === shipTypeId))
+    .map((shipTypeId) => ({ shipTypeId, loss: null }));
+  return [...lost, ...kept].sort(
+    (a, b) => Number(isPodTypeId(a.shipTypeId)) - Number(isPodTypeId(b.shipTypeId))
+  );
 }

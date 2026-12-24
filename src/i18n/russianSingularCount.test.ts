@@ -56,6 +56,8 @@ const NUMBER_IN_ANOTHER_PLACEHOLDER = [
   'travel.battle.ships',
   'travel.battle.pods',
   'travel.battle.groups',
+  'travel.battle.kills',
+  'travel.battle.finalBlows',
   'travel.jumpDrive.fuelValue',
   'vetting.asks.ageDays',
   'vetting.asks.characters',

@@ -15,11 +15,11 @@ import { useUrlParam } from '@/lib/useUrlState';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
 import { useTypeLabel } from '../useTypeLabel';
+import { GroupList } from './BattleGroupList';
 import { BattleHero, BattlePlaceHeading } from './BattleHero';
 import { BattleLosses } from './BattleLosses';
 import { BattleSidePanel } from './BattleSidePanel';
 import { EditSidesDialog } from './EditSidesDialog';
-import { GroupList } from './battleParts';
 import { useLossCount } from './useBattleRows';
 import { sideColumns } from './sideStyle';
 import { useBattle, type BattleSides } from './useBattle';
@@ -79,6 +79,7 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
         {sides.map((side, index) => (
           <BattleSidePanel
             key={side.groups[0]!.id}
+            battle={battle}
             side={side}
             index={index}
             narrow={sides.length > 2}
@@ -114,7 +115,13 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
               </>
             }
           >
-            <GroupList groups={others.groups} nameOf={nameOf} withLosses />
+            <GroupList
+              battle={battle}
+              groups={others.groups}
+              nameOf={nameOf}
+              typeLabel={typeLabel}
+              withLosses
+            />
           </CollapsiblePanel>
         </div>
       )}

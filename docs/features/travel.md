@@ -271,6 +271,7 @@ One fight on one page: system, time, ISK destroyed, up to three Sides, Others, a
 - Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
 - Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
 - States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
+- Each alliance or corporation row opens to its pilots (`BattlePilots`, from `battlePilots`): kills, final blows, every ship seen in, and a link to each killmail lost. Pilot names are asked for only when a row opens. zKillboard's list has no final blows, so they are left out there. Stream mode hides the rows.
 - Bare `/travel/battles` opens a fight from a pasted kill link (`BattleFinder`). The Kills nearby tab of a killmail links to its fight.
 - Stream mode (`?embed=1`) shows three ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 

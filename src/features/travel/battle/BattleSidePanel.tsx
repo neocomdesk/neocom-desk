@@ -1,19 +1,22 @@
 import { useTranslation } from 'react-i18next';
 import { Eyebrow, Panel } from '@/components/ui';
-import type { BattleSide } from '@/engine/losses/battle';
+import type { Battle, BattleSide } from '@/engine/losses/battle';
 import { OrgLink, OrgLogo } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
 import type { TypeLabel } from '../useTypeLabel';
-import { GroupList, HullList, SideMark, type NameOf } from './battleParts';
+import { GroupList } from './BattleGroupList';
+import { HullList, SideMark, type NameOf } from './battleParts';
 
 export function BattleSidePanel({
+  battle,
   side,
   index,
   narrow,
   nameOf,
   typeLabel,
 }: {
+  battle: Battle;
   side: BattleSide;
   index: number;
   narrow: boolean;
@@ -52,7 +55,7 @@ export function BattleSidePanel({
       >
         <section className="stream:hidden">
           <Eyebrow>{t('travel.battle.whoWasThere')}</Eyebrow>
-          <GroupList groups={side.groups} nameOf={nameOf} />
+          <GroupList battle={battle} groups={side.groups} nameOf={nameOf} typeLabel={typeLabel} />
         </section>
         <HullList hulls={side.hulls} totals={side} typeLabel={typeLabel} />
       </div>
