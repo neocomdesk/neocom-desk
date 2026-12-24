@@ -196,6 +196,31 @@ it('ties every language home to all the others in the sitemap', () => {
 });
 
 describe('data cards', () => {
+  it.each(['/battle', '/travel/battles'])(
+    'names the system and time of a fight at %s',
+    async (at) => {
+      const fetchFn = stub({ 'universe/ids': { systems: [{ id: 30001363, name: 'Sobaseki' }] } });
+      const html = await (await get(`${at}/sobaseki/2026-12-24-1651`, fetchFn)).text();
+      expect(meta(html, 'og:title')).toBe('Battle in Sobaseki');
+      expect(meta(html, 'og:description')).toBe(
+        'Thu 24 Dec, 16:51 EVE\nWho fought, what they lost and the ISK total.'
+      );
+    }
+  );
+
+  it.each([
+    ['a system that does not exist', '/battle/Free_ISK/2026-12-24-1651'],
+    ['a broken time', '/travel/battles/Sobaseki/2026-13-99-9999'],
+  ])('keeps the plain battle card for %s', async (_, path) => {
+    const html = await (await get(path, stub({ 'universe/ids': {} }))).text();
+    expect(meta(html, 'og:title')).toBe('Battle report \u00b7 Neocom Desk');
+  });
+
+  it('gives the Battles tab its own card', async () => {
+    const html = await (await get('/travel/battles')).text();
+    expect(meta(html, 'og:title')).toBe('Battle reports \u00b7 Neocom Desk');
+  });
+
   it('describes a fleet op open to the link', async () => {
     const fetchFn = stub({
       fleetCall: {

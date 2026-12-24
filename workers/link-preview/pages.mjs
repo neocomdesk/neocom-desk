@@ -54,6 +54,11 @@ const PAGES = {
   '/contacts': ['Contacts', 'Contacts and standings.'],
   '/travel': ['Travel', 'Routes, star map, pilot lookup and battle reports.'],
   '/battle/:system/:when': ['Battle report', 'Who fought, what they lost and the ISK total.'],
+  '/travel/battles': ['Battle reports', 'Open any fight from a kill link.'],
+  '/travel/battles/:system/:when': [
+    'Battle report',
+    'Who fought, what they lost and the ISK total.',
+  ],
   '/pilot-lookup': ['Pilot lookup', 'Public record and threat level.'],
   '/settings': ['Settings', 'Settings stay on your device.'],
   '/settings/shortcuts': ['Help', 'Keyboard shortcuts.'],
