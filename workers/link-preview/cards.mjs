@@ -32,7 +32,7 @@ import {
 } from '@/lib/eveImages';
 import { isNpcStationId } from '@/esi/locationIds';
 import { chunk } from '@/lib/chunk';
-import { trimPath } from './pages.mjs';
+import { BATTLE_LINE, trimPath } from './pages.mjs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const FLEET_PATH = new RegExp(`^/(?:fleets|share/fleet)/(${UUID})$`);
@@ -454,11 +454,9 @@ async function mapCard(src, query) {
   return card(`Star map \u00b7 ${system.name}`, [`Security ${system.security_status.toFixed(1)}`]);
 }
 
-async function battleCard(src, { systemName: named, at }) {
-  const system = await src.systemNamed(named);
-  return system
-    ? card(`Battle in ${system}`, [eveTime(at), 'Who fought, what they lost and the ISK total.'])
-    : null;
+async function battleCard(src, { systemName, at }) {
+  const name = await src.systemNamed(systemName);
+  return name ? card(`Battle in ${name}`, [eveTime(at), BATTLE_LINE]) : null;
 }
 
 async function corpCard(src, id, lead, line) {

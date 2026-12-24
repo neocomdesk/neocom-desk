@@ -1,3 +1,5 @@
+export const BATTLE_LINE = 'Who fought, what they lost and the ISK total.';
+
 const PAGES = {
   '/characters': ['Characters', 'Every character you fly, in one list.'],
   '/overview': ['Overview', 'Everything that needs you, across your characters.'],
@@ -53,12 +55,9 @@ const PAGES = {
   '/bpc-contracts': ['Blueprint copies', 'Public contracts selling blueprint copies.'],
   '/contacts': ['Contacts', 'Contacts and standings.'],
   '/travel': ['Travel', 'Routes, star map, pilot lookup and battle reports.'],
-  '/battle/:system/:when': ['Battle report', 'Who fought, what they lost and the ISK total.'],
+  '/battle/:system/:when': ['Battle report', BATTLE_LINE],
   '/travel/battles': ['Battle reports', 'Open any fight from a kill link.'],
-  '/travel/battles/:system/:when': [
-    'Battle report',
-    'Who fought, what they lost and the ISK total.',
-  ],
+  '/travel/battles/*': ['Battle report', BATTLE_LINE],
   '/pilot-lookup': ['Pilot lookup', 'Public record and threat level.'],
   '/settings': ['Settings', 'Settings stay on your device.'],
   '/settings/shortcuts': ['Help', 'Keyboard shortcuts.'],
