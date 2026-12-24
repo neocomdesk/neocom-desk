@@ -4,6 +4,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { cacheOfficer, readOfficerCache, revokeOfficer } from './officerCache.js';
 import { satisfies, type BookCall, type Need, type OfficerAccess } from './corpTaxBook.js';
 import type { CorporationLookup } from './corpTaxBookEsi.js';
+import { installOfCorporation } from './discordInstallStore.js';
 import { type BookDeps } from './corpTaxBookStore.js';
 import {
   appraisalItems,
@@ -179,6 +180,7 @@ export async function verifySrpOfficer(
 export interface SrpStatus {
   corporationId: number;
   enabled: boolean;
+  takesLossReports: boolean;
   settings?: Pick<
     SrpSettings,
     'killmailPct' | 'appraisalPct' | 'hullRules' | 'windowDays' | 'requireFleetOrFc'
@@ -191,12 +193,18 @@ export async function getSrpStatus(
   call: BookCall
 ): Promise<SrpStatus> {
   await authorizeMember(deps, caller, call);
-  const data = (await srpSettingsRef(deps.db, call.corporationId).get()).data() as
-    SrpSettings | undefined;
-  if (!data || data.enabled !== true) return { corporationId: call.corporationId, enabled: false };
+  const { corporationId } = call;
+  const [settings, install] = await Promise.all([
+    srpSettingsRef(deps.db, corporationId).get(),
+    installOfCorporation(deps.db, corporationId),
+  ]);
+  const data = settings.data() as SrpSettings | undefined;
+  const takesLossReports = install !== null;
+  if (!data || data.enabled !== true) return { corporationId, enabled: false, takesLossReports };
   return {
-    corporationId: call.corporationId,
+    corporationId,
     enabled: true,
+    takesLossReports,
     settings: {
       killmailPct: data.killmailPct,
       appraisalPct: data.appraisalPct,

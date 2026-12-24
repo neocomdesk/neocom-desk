@@ -57,9 +57,10 @@ export async function runImproveSearch(
     ports.fitTotal().catch(() => null),
   ]);
   if (signal.aborted) return null;
-  const { iskBudget } = config;
-  if (iskBudget !== null && (prices === null || fitTotal === null))
+  const budgetSkipped = config.iskBudget !== null && (prices === null || fitTotal === null);
+  if (budgetSkipped && !config.budgetSuggested)
     throw new Error('Prices unavailable for the spend cap');
+  const iskBudget = budgetSkipped ? null : config.iskBudget;
   if (iskBudget !== null && fitTotal !== null && iskBudget < fitTotal)
     return { status: 'belowPrice', budget: iskBudget, fitTotal };
   const priceOf = prices ?? unpriced;
@@ -148,6 +149,7 @@ export async function runImproveSearch(
         }
       : {}),
     fitTotal,
+    ...(budgetSkipped ? { budgetSkipped } : {}),
     elapsedMs: performance.now() - started,
     ...(sides ? { sides, neutral } : {}),
     recalc: stats,

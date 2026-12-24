@@ -28,6 +28,7 @@ import {
 import { useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import { FittingModuleList } from '@/features/fittings/FittingModuleList';
 import { FittingRing } from '@/features/fittings/FittingRing';
+import { FittingStreamSummary } from '@/features/fittings/FittingStreamSummary';
 import { FittingStatsSections } from '@/features/fittings/FittingStatsSections';
 import { useTargetProfiles } from '@/features/fittings/targetProfiles';
 import { useFittingHardpoints } from '@/features/fittings/useFittingHardpoints';
@@ -204,29 +205,31 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
     }
   }
 
+  const nameOf: TypeName = typeName ?? ((typeId) => `#${typeId}`);
+  const shipTitle =
+    state.status === 'ready' ? (
+      <div className="flex items-center gap-3">
+        <TypeIcon typeId={state.fitting.shipTypeId} size={64} className="size-12 shrink-0" />
+        <div className="min-w-0">
+          <h2 className="truncate text-xl font-semibold">
+            {typeName?.(state.fitting.shipTypeId) ?? ''}
+          </h2>
+          {typeName !== null &&
+            state.fitting.name !== '' &&
+            state.fitting.name !== typeName(state.fitting.shipTypeId) && (
+              <p className="truncate text-sm text-text-dim">{state.fitting.name}</p>
+            )}
+        </div>
+      </div>
+    ) : undefined;
+
   return (
     <ShareShell
       title={t('fittingShare.title')}
       openInApp={openInApp}
       wide
       notice={state.status === 'ready' ? t('fittingShare.banner') : undefined}
-      lead={
-        state.status === 'ready' ? (
-          <div className="flex items-center gap-3">
-            <TypeIcon typeId={state.fitting.shipTypeId} size={64} className="size-12 shrink-0" />
-            <div className="min-w-0">
-              <h2 className="truncate text-xl font-semibold">
-                {typeName?.(state.fitting.shipTypeId) ?? ''}
-              </h2>
-              {typeName !== null &&
-                state.fitting.name !== '' &&
-                state.fitting.name !== typeName(state.fitting.shipTypeId) && (
-                  <p className="truncate text-sm text-text-dim">{state.fitting.name}</p>
-                )}
-            </div>
-          </div>
-        ) : undefined
-      }
+      lead={isStreamMode() ? undefined : shipTitle}
       footer={
         expiresAt === undefined ? undefined : (
           <StatChips>
@@ -292,9 +295,10 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
                 moduleResults={stats?.modules ?? null}
                 hardpointsUsed={hardpoints.used}
                 hardpointKindOf={hardpoints.kindOf}
-                typeName={typeName ?? ((typeId) => `#${typeId}`)}
+                bare={isStreamMode()}
+                typeName={nameOf}
               />
-              {typeName !== null && (
+              {typeName !== null && !isStreamMode() && (
                 <FittingModuleList
                   fitting={state.fitting}
                   typeName={typeName}
@@ -303,21 +307,28 @@ export function FittingShareView({ code, expiresAt }: { code: string; expiresAt?
               )}
             </div>
             <div className="min-w-0 lg:min-w-80 lg:flex-1">
-              <FittingStatsSections
-                abyssal={{
-                  hullGroupId: shipGroupId,
-                  compare: compareWeather,
-                  cargo: state.fitting.cargo,
-                }}
-                statsWeatherTypeId={statsWeatherTypeId}
-                stats={stats}
-                statsError={statsError}
-                onRetry={retry}
-                price={price}
-                typeName={typeName ?? ((typeId) => `#${typeId}`)}
-                damageProfiles={damageProfiles}
-                targetProfiles={targetProfiles}
-              />
+              {isStreamMode() ? (
+                <div className="space-y-6">
+                  {shipTitle}
+                  <FittingStreamSummary stats={stats} price={price} typeName={nameOf} />
+                </div>
+              ) : (
+                <FittingStatsSections
+                  abyssal={{
+                    hullGroupId: shipGroupId,
+                    compare: compareWeather,
+                    cargo: state.fitting.cargo,
+                  }}
+                  statsWeatherTypeId={statsWeatherTypeId}
+                  stats={stats}
+                  statsError={statsError}
+                  onRetry={retry}
+                  price={price}
+                  typeName={nameOf}
+                  damageProfiles={damageProfiles}
+                  targetProfiles={targetProfiles}
+                />
+              )}
             </div>
           </div>
         </>
