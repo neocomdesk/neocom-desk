@@ -119,6 +119,34 @@ describe('a battle report', () => {
     expect(row).toHaveAttribute('href', `${LINK}?info=killmail-1-h1`);
   });
 
+  it('opens a corporation or alliance to its pilots, their ships and the killmails they lost', async () => {
+    const [win, loss] = twoWay();
+    const attackers = win!.attackers.map((attacker, i) => ({
+      ...attacker,
+      shipTypeId: 12011,
+      ...(i === 2 ? { finalBlow: true } : {}),
+    }));
+    mocks.stored.mockResolvedValue(stored([{ ...win!, attackers }, loss!]));
+    show();
+    const toggle = await screen.findByRole('button', { name: 'Pilots of Northwind Compact' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    const rowOf = async (pilot: number) =>
+      (await screen.findByRole('link', { name: `Pilot ${pilot}` })).closest('li')!;
+    await userEvent.click(toggle);
+
+    const ace = await rowOf(RED * 100 + 2);
+    expect(ace).toHaveTextContent('1 kill · 1 final blow');
+    expect(within(ace).getByRole('link', { name: 'Eagle' })).toBeInTheDocument();
+    const victim = await rowOf(RED * 100);
+    expect(within(victim).getByRole('link', { name: /Eagle.*Lost 200M/ })).toHaveAttribute(
+      'href',
+      `${LINK}?info=killmail-${loss!.killmailId}-${loss!.hash}`
+    );
+
+    await userEvent.click(screen.getByText('6 pilots · 1 lost'));
+    expect(screen.queryByRole('link', { name: `Pilot ${RED * 100}` })).not.toBeInTheDocument();
+  });
+
   it('asks zKillboard when the kill store has no such fight', async () => {
     mocks.stored.mockResolvedValue(null);
     mocks.related.mockResolvedValue(twoWay());

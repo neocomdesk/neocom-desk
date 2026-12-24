@@ -18427,6 +18427,12 @@
       "pods_other": "{{shown}} 个太空舱",
       "groups_other": "{{shown}} 个团体",
       "moreTypes_other": "另有 {{count}} 种",
+      "pilotsOf": "{{name}} 的飞行员",
+      "loadingPilots": "正在加载飞行员",
+      "lostShip": "损失",
+      "lostIsk": "损失 <isk/>",
+      "kills_other": "{{shown}} 次击杀",
+      "finalBlows_other": "{{shown}} 次最后一击",
       "finder": {
         "title": "打开战斗报告",
         "label": "粘贴这场战斗中任意一次击杀的链接",

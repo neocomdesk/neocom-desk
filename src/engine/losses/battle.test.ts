@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { MINUTE_MS } from '@/lib/age';
-import { buildBattle, findBattle, findSides } from './battle';
+import { battlePilots, buildBattle, findBattle, findSides } from './battle';
 
 const START = Date.UTC(2026, 11, 22, 21, 4);
 const [RED, RED_ALLY, BLUE, BLUE_ALLY, GREEN, STRANGER] = [1, 2, 3, 4, 5, 6].map(
@@ -236,5 +236,83 @@ describe('buildBattle', () => {
 
   it('is null without kills', () => {
     expect(buildBattle([])).toBeNull();
+  });
+});
+
+describe('battlePilots', () => {
+  const SABRE = 22456;
+  const shot = (
+    victim: number,
+    attackers: RecentKill['attackers'],
+    options?: Parameters<typeof kill>[2]
+  ): RecentKill => ({
+    ...kill(victim, [], options),
+    attackers: attackers.map((attacker) => ({ allianceId: RED, ...attacker })),
+  });
+
+  it('counts kills and final blows, and lists every ship a pilot was seen in', () => {
+    const [ace, wing] = [pilot(RED, 1), pilot(RED, 2)];
+    const kills = [
+      shot(BLUE, [
+        { characterId: ace, shipTypeId: EAGLE, finalBlow: true },
+        { characterId: wing, shipTypeId: EAGLE },
+      ]),
+      shot(BLUE, [{ characterId: ace, shipTypeId: SABRE }]),
+    ];
+    expect(battlePilots(kills, RED)).toEqual([
+      {
+        characterId: ace,
+        kills: 2,
+        finalBlows: 1,
+        ships: [
+          { shipTypeId: EAGLE, loss: null },
+          { shipTypeId: SABRE, loss: null },
+        ],
+      },
+      {
+        characterId: wing,
+        kills: 1,
+        finalBlows: 0,
+        ships: [{ shipTypeId: EAGLE, loss: null }],
+      },
+    ]);
+  });
+
+  it('ties each lost ship to its killmail, with the pod last', () => {
+    const pod = kill(BLUE, [RED], { at: 1, ship: POD });
+    const first = kill(BLUE, [RED], { at: 2 });
+    const second = kill(BLUE, [RED], { at: 5 });
+    const flown = shot(RED, [{ characterId: pilot(BLUE), allianceId: BLUE, shipTypeId: EAGLE }]);
+    const [victim] = battlePilots([pod, first, second, flown], BLUE);
+    expect(victim!.ships).toEqual([
+      { shipTypeId: EAGLE, loss: first },
+      { shipTypeId: EAGLE, loss: second },
+      { shipTypeId: POD, loss: pod },
+    ]);
+  });
+
+  it('puts the most active pilots first, then the costliest losses', () => {
+    const kills = [
+      kill(BLUE, [RED], { victimPilot: 1, value: 10 }),
+      kill(BLUE, [RED], { victimPilot: 2, value: 900 }),
+      kill(RED, [[GREEN, 1]], { victimPilot: 9 }),
+      shot(RED, [{ characterId: pilot(BLUE, 3), allianceId: BLUE }]),
+    ];
+    expect(battlePilots(kills, BLUE).map(({ characterId }) => characterId)).toEqual([
+      pilot(BLUE, 3),
+      pilot(BLUE, 2),
+      pilot(BLUE, 1),
+    ]);
+  });
+
+  it('lists as many pilots as the group counts, leaving out structures', () => {
+    const structure: RecentKill = {
+      ...kill(BLUE, [[RED, 4]]),
+      victim: { characterId: null, corporationId: null, allianceId: BLUE, shipTypeId: 35832 },
+    };
+    const kills = [structure, kill(BLUE, [[RED, 6]]), kill(RED, [[BLUE, 3]])];
+    const { sides } = buildBattle(kills)!;
+    for (const { id, pilots } of sides.flatMap(({ groups }) => groups))
+      expect(battlePilots(kills, id)).toHaveLength(pilots);
   });
 });

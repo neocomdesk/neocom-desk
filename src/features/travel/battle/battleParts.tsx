@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Eyebrow, TypeIcon, IskAmount } from '@/components/ui';
-import type { BattleGroup, BattleHull, LossTotals } from '@/engine/losses/battle';
-import { ItemInfoLink, OrgLink, OrgLogo } from '@/features/entities';
+import type { BattleHull, LossTotals } from '@/engine/losses/battle';
+import { ItemInfoLink } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
 import type { TypeLabel } from '../useTypeLabel';
@@ -28,62 +28,6 @@ export function SideMark({ side }: { side: number | undefined }) {
     >
       {letter}
     </span>
-  );
-}
-
-export function GroupList({
-  groups,
-  nameOf,
-  withLosses = false,
-}: {
-  groups: readonly BattleGroup[];
-  nameOf: NameOf;
-  withLosses?: boolean;
-}) {
-  const { t } = useTranslation();
-  const lossCount = useLossCount();
-  const { shown, toggle } = useTopRows(groups);
-  return (
-    <>
-      <ul className="divide-y divide-line text-sm">
-        {shown.map((group) => (
-          <li key={group.id} className="flex min-h-9 items-center gap-2 py-1">
-            <OrgLogo kind={group.kind} id={group.id} size="md" />
-            <span
-              className={cx(
-                'min-w-0 flex-1 items-center gap-2',
-                withLosses ? 'grid md:flex' : 'flex'
-              )}
-            >
-              <OrgLink kind={group.kind} id={group.id} className="min-w-0 truncate md:flex-1">
-                {nameOf(group.id)}
-              </OrgLink>
-              <span
-                className={cx(
-                  'shrink-0 text-xs text-text-dim tabular-nums',
-                  !withLosses && 'ml-auto'
-                )}
-              >
-                {t('travel.battle.pilots', {
-                  count: group.pilots,
-                  shown: formatNumber(group.pilots),
-                })}
-                {' · '}
-                {withLosses
-                  ? lossCount(group)
-                  : t('travel.battle.lost', { shown: formatNumber(group.ships + group.pods) })}
-              </span>
-            </span>
-            {withLosses && (
-              <span className="w-14 shrink-0 text-right tabular-nums">
-                {group.isk > 0 ? <IskAmount value={group.isk} /> : '—'}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-      {toggle}
-    </>
   );
 }
 
