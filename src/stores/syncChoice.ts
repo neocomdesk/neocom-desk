@@ -5,3 +5,5 @@ import { readSyncChoice } from '@/sync/syncChoiceStore';
 export function useSyncChoice(): SyncChoice | undefined {
   return useLiveQuery(readSyncChoice);
 }
+
+export const useAllSyncOff = (): boolean => useSyncChoice()?.all?.off ?? false;

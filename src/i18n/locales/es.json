@@ -141,7 +141,8 @@
     }
   },
   "offline": {
-    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar."
+    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar.",
+    "bannerSyncOff": "Sin conexión: se muestran los datos guardados en este dispositivo."
   },
   "reauth": {
     "missingTitle": "{{character}}: concede {{permissions}}",
@@ -6052,9 +6053,11 @@
       "points_other": "{{points}} puntos",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "La sincronización está desactivada para: {{groups}}. Nuestro servidor no tiene copia, así que este dispositivo lo pierde para siempre. Exporta antes una copia de seguridad para conservarlo.",
-    "syncAllOffWarning": "La sincronización está desactivada. Nuestro servidor no tiene copia, así que este dispositivo pierde tus planes y ajustes para siempre. Exporta antes una copia de seguridad para conservarlos.",
-    "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer."
+    "syncOffWarning": "La sincronización está desactivada para: {{groups}}. Este dispositivo pierde esos datos para siempre y nuestro servidor no puede recuperarlos. Exporta antes una copia de seguridad para conservarlos.",
+    "syncAllOffWarning": "La sincronización está desactivada. Este dispositivo pierde tus planes y registros para siempre y nuestro servidor no puede recuperarlos. Exporta antes una copia de seguridad para conservarlos.",
+    "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer.",
+    "syncDeletePending": "La copia del servidor aún no se ha borrado. Para borrarla ahora, inicia sesión primero. Si no, nuestro servidor la borra tras 90 días sin sincronizar.",
+    "syncOffOffline": "Estás sin conexión. Los elementos compartidos y las alertas en segundo plano no se pueden quitar hasta que vuelvas a estar en línea."
   },
   "overview": {
     "title": "Resumen",
@@ -18602,7 +18605,7 @@
     },
     "piAssumedRateLabel": "Ritmo supuesto por extractor",
     "sync": {
-      "intro": "La sincronización guarda una copia en nuestro servidor para que tus otros dispositivos coincidan. Estas opciones valen para todos tus personajes y en todos los dispositivos. <faq>Qué guardamos</faq> · <exceptions>Excepciones</exceptions>",
+      "intro": "La sincronización guarda una copia en nuestro servidor para que tus otros dispositivos coincidan. Estas opciones valen para cada personaje con sesión iniciada aquí, en todos sus dispositivos. <faq>Qué guardamos</faq> · <exceptions>Excepciones</exceptions>",
       "allLabel": "Sincronizar mis datos entre dispositivos",
       "groupsLegend": "Qué sincronizar",
       "groups": {
@@ -18617,7 +18620,7 @@
         "netWorthSnapshots": "Historial de patrimonio neto",
         "characterAccelerators": "Aceleradores cerebrales",
         "notificationFeed": "Alertas ya vistas",
-        "settings": "Ajustes"
+        "settings": "Ajustes de la app"
       },
       "waitingTitle": "Pendiente de borrar",
       "waitingInfoName": "¿Qué pasa con estos datos?",
@@ -18627,7 +18630,7 @@
       "confirmTitle": "¿Desactivar la sincronización de {{group}}?",
       "confirmAllTitle": "¿Desactivar toda la sincronización?",
       "confirmBody": "Esto borra la copia del servidor ahora. Tus datos quedan solo en tus dispositivos.",
-      "seeExceptions": "<exceptions>Ver excepciones</exceptions>",
+      "seeExceptions": "Ver excepciones",
       "confirmAction": "Desactivar y borrar",
       "exceptions": {
         "title": "Lo que estos interruptores no cubren",
@@ -18670,13 +18673,14 @@
           },
           "characters": {
             "name": "Qué personajes son tuyos",
-            "what": "Solo se envía si lo usa un Libro de impuestos de la corp o un enlace de Discord."
+            "what": "Solo se envía si lo usa un Libro de impuestos de la corp o un vínculo de Discord."
           }
         },
         "spareTitle": "La copia del servidor es también tu copia de repuesto",
         "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales de este dispositivo, y borra de nuestro servidor tu registro de Alertas con la app cerrada, así que esas alertas dejan de llegar. La sincronización está desactivada, así que tus planes no vuelven cuando inicias sesión."
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",

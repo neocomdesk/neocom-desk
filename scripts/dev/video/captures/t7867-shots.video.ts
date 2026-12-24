@@ -60,8 +60,15 @@ for (const size of ['desktop', 'mobile'] as const) {
           'settings',
         ].map((group) => [group, off])
       ),
-      'auth.needsLogin': [90000011],
     });
+    await page.evaluate(async () => {
+      const path = '/src/stores/authFailure.ts';
+      const { useNeedsLogin } = await import(path);
+      useNeedsLogin.setState({ value: [90000011] });
+    });
+    await page.getByText('Waiting to delete').scrollIntoViewIfNeeded();
+    if (size === 'mobile') await page.mouse.wheel(0, 2000);
+    await page.waitForTimeout(500);
     await shot(page, 'waiting');
   });
 

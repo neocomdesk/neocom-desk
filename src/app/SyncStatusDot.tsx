@@ -18,7 +18,7 @@ const GLYPH: Record<SyncDisplayState, { Icon: typeof SyncSynced; className: stri
 interface SyncStatusDotProps {
   status: SyncStatus;
   online: boolean;
-  off?: boolean;
+  off: boolean;
 }
 
 export function SyncStatusDot({ status, online, off }: SyncStatusDotProps) {

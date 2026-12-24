@@ -14,3 +14,5 @@ export const SYNC_GROUP_LABEL_KEYS: Readonly<Record<SyncGroup, string>> = {
   notificationFeed: 'settings.sync.groups.notificationFeed',
   settings: 'settings.sync.groups.settings',
 };
+
+export const SYNC_GROUP_ORDER = Object.keys(SYNC_GROUP_LABEL_KEYS) as SyncGroup[];

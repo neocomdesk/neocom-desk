@@ -5,7 +5,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { HELP_TABS } from '@/app/pageTabs';
 import { Fields, InfoTooltip, Panel } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
-import { inlineLinkClassName } from '@/components/ui/controlStyles';
+import { gripHitAreaClassName, inlineLinkClassName } from '@/components/ui/controlStyles';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { useCharacters } from '@/features/character/useCharacters';
 import { cx } from '@/lib/cx';
@@ -14,11 +14,11 @@ import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useNeedsLogin } from '@/stores/authFailure';
 import { useSyncChoice } from '@/stores/syncChoice';
 import { syncAllCharacters } from '@/sync';
-import { SYNC_GROUPS, type SyncChoiceKey } from '@/sync/syncChoice';
+import type { SyncChoiceKey } from '@/sync/syncChoice';
 import { charactersAwaitingDeletion, writeSyncChoice } from '@/sync/syncChoiceStore';
 import { CheckboxField, SettingsHint, SettingsPanelLoading } from './settingsFields';
 import { SyncExceptionsPanel } from './SyncExceptionsPanel';
-import { SYNC_GROUP_LABEL_KEYS } from './syncGroupLabelKeys';
+import { SYNC_GROUP_LABEL_KEYS, SYNC_GROUP_ORDER } from './syncGroupLabelKeys';
 
 const LINK = cx(inlineLinkClassName, 'whitespace-nowrap');
 
@@ -76,9 +76,13 @@ export function SyncPrivacyPanel() {
 
   if (!choice) return <SettingsPanelLoading />;
 
-  const allOff = choice.all?.off ?? false;
   const isOff = (key: SyncChoiceKey) => choice[key]?.off ?? false;
-  const toggle = (key: SyncChoiceKey) => (isOff(key) ? void choose(key, false) : setAsking(key));
+  const allOff = isOff('all');
+  const toggle = (key: SyncChoiceKey) => {
+    setExceptionsOpen(false);
+    if (isOff(key)) void choose(key, false);
+    else setAsking(key);
+  };
   const exceptions = (
     <button type="button" className={LINK} onClick={() => setExceptionsOpen(true)} />
   );
@@ -106,11 +110,14 @@ export function SyncPrivacyPanel() {
           </Fields>
           <fieldset
             disabled={allOff}
-            className={cx('min-w-0 border-t border-line pt-4', allOff && 'opacity-50')}
+            className={cx(
+              'min-w-0 border-t border-line pt-4',
+              allOff && 'opacity-50 [&_input]:disabled:opacity-100'
+            )}
           >
             <legend className="sr-only">{t('settings.sync.groupsLegend')}</legend>
             <Fields variant="form">
-              {SYNC_GROUPS.map((group) => (
+              {SYNC_GROUP_ORDER.map((group) => (
                 <CheckboxField
                   key={group}
                   id={`settings-sync-${group}`}
@@ -142,7 +149,13 @@ export function SyncPrivacyPanel() {
         }}
       >
         <p className="mt-2 text-xs text-text-dim">
-          <Trans i18nKey="settings.sync.seeExceptions" components={{ exceptions }} />
+          <button
+            type="button"
+            className={cx(LINK, gripHitAreaClassName)}
+            onClick={() => setExceptionsOpen(true)}
+          >
+            {t('settings.sync.seeExceptions')}
+          </button>
         </p>
         {asking !== null && (
           <SyncExceptionsPanel open={exceptionsOpen} onClose={() => setExceptionsOpen(false)} />

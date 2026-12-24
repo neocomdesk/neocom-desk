@@ -139,7 +139,8 @@
     }
   },
   "offline": {
-    "banner": "You're offline — showing data saved on this device. Changes sync when you reconnect."
+    "banner": "You're offline — showing data saved on this device. Changes sync when you reconnect.",
+    "bannerSyncOff": "You're offline — showing data saved on this device."
   },
   "reauth": {
     "missingTitle": "{{character}}: grant {{permissions}}",
@@ -5815,9 +5816,11 @@
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "Sync is off for: {{groups}}. Our server has no copy, so this device loses it for good. Export a backup first to keep it.",
-    "syncAllOffWarning": "Sync is off. Our server has no copy, so this device loses your plans and settings for good. Export a backup first to keep them.",
-    "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone."
+    "syncOffWarning": "Sync is off for: {{groups}}. This device loses it for good, and our server can't bring it back. Export a backup first to keep it.",
+    "syncAllOffWarning": "Sync is off. This device loses your plans and records for good, and our server can't bring them back. Export a backup first to keep them.",
+    "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone.",
+    "syncDeletePending": "The server copy is not deleted yet. To delete it now, log in first. Otherwise our server deletes it after 90 days without a sync.",
+    "syncOffOffline": "You're offline. Shared items and background alerts can't be removed until you're back online."
   },
   "overview": {
     "title": "Overview",
@@ -17761,7 +17764,7 @@
     },
     "piAssumedRateLabel": "Assumed extractor rate",
     "sync": {
-      "intro": "Sync keeps a copy on our server so your other devices match. These choices cover all your Characters, on every device. <faq>What we store</faq> · <exceptions>Exceptions</exceptions>",
+      "intro": "Sync keeps a copy on our server so your other devices match. These choices cover every Character logged in here, on all their devices. <faq>What we store</faq> · <exceptions>Exceptions</exceptions>",
       "allLabel": "Sync my data between devices",
       "groupsLegend": "What to sync",
       "groups": {
@@ -17776,7 +17779,7 @@
         "netWorthSnapshots": "Net worth history",
         "characterAccelerators": "Cerebral accelerators",
         "notificationFeed": "Alerts you have seen",
-        "settings": "Settings"
+        "settings": "App settings"
       },
       "waitingTitle": "Waiting to delete",
       "waitingInfoName": "What happens to this data?",
@@ -17786,7 +17789,7 @@
       "confirmTitle": "Turn off sync for {{group}}?",
       "confirmAllTitle": "Turn off all sync?",
       "confirmBody": "This deletes the server copy now. Your data stays only on your devices.",
-      "seeExceptions": "<exceptions>See exceptions</exceptions>",
+      "seeExceptions": "See exceptions",
       "confirmAction": "Turn off and delete",
       "exceptions": {
         "title": "What these switches do not cover",
@@ -17835,7 +17838,8 @@
         "spareTitle": "The server copy is also your spare copy",
         "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "Removes all logins and local data from this device, and deletes your Alerts when closed registration from our server, so those alerts stop. Sync is off, so your plans do not come back when you log in."
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",

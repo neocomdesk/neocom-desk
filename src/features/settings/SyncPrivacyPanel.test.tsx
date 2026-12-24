@@ -81,4 +81,13 @@ describe('SyncPrivacyPanel', () => {
     await user.click(await screen.findByRole('button', { name: 'See exceptions' }));
     expect(await screen.findByText('Corp Tax Book')).toBeInTheDocument();
   });
+
+  it('closes open exceptions when a switch asks', async () => {
+    const user = await open();
+    await user.click(screen.getByRole('button', { name: 'Exceptions' }));
+    await screen.findByText('Corp Tax Book');
+    await user.click(box('Fittings'));
+    await screen.findByRole('button', { name: 'Turn off and delete' });
+    expect(screen.queryByText('Corp Tax Book')).not.toBeInTheDocument();
+  });
 });

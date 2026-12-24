@@ -137,7 +137,8 @@
     }
   },
   "offline": {
-    "banner": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요. 다시 연결되면 변경 사항이 동기화돼요."
+    "banner": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요. 다시 연결되면 변경 사항이 동기화돼요.",
+    "bannerSyncOff": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요."
   },
   "reauth": {
     "missingTitle": "{{character}}: {{permissions}} 권한 부여",
@@ -5578,9 +5579,11 @@
       "points_other": "{{points}}점",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "동기화가 꺼진 항목: {{groups}}. 서버에 사본이 없어서 이 기기에서 영구히 사라져요. 보관하려면 먼저 백업을 내보내세요.",
-    "syncAllOffWarning": "동기화가 꺼져 있어요. 서버에 사본이 없어서 계획과 설정이 이 기기에서 영구히 사라져요. 보관하려면 먼저 백업을 내보내세요.",
-    "removeConfirmSyncOff": "이 기기에서 해당 캐릭터의 스킬 계획, 제작 계획, 퀵바, 저장된 데이터가 삭제돼요. 되돌릴 수 없어요."
+    "syncOffWarning": "동기화가 꺼진 항목: {{groups}}. 이 기기에서 영구히 사라지고 서버에서도 되찾을 수 없어요. 보관하려면 먼저 백업을 내보내세요.",
+    "syncAllOffWarning": "동기화가 꺼져 있어요. 계획과 기록이 이 기기에서 영구히 사라지고 서버에서도 되찾을 수 없어요. 보관하려면 먼저 백업을 내보내세요.",
+    "removeConfirmSyncOff": "이 기기에서 해당 캐릭터의 스킬 계획, 제작 계획, 퀵바, 저장된 데이터가 삭제돼요. 되돌릴 수 없어요.",
+    "syncDeletePending": "서버 사본이 아직 삭제되지 않았어요. 지금 삭제하려면 먼저 로그인하세요. 그러지 않으면 90일 동안 동기화가 없을 때 서버가 삭제해요.",
+    "syncOffOffline": "오프라인이에요. 공유 항목과 백그라운드 알림은 다시 온라인이 될 때까지 제거할 수 없어요."
   },
   "overview": {
     "title": "개요",
@@ -16860,13 +16863,13 @@
     },
     "piAssumedRateLabel": "가정하는 추출기 속도",
     "sync": {
-      "intro": "동기화는 다른 기기와 내용을 맞추기 위해 서버에 사본을 보관해요. 이 선택은 모든 캐릭터와 모든 기기에 적용돼요. <faq>저장하는 내용</faq> · <exceptions>예외</exceptions>",
+      "intro": "동기화는 다른 기기와 내용을 맞추기 위해 서버에 사본을 보관해요. 이 선택은 여기에 로그인한 모든 캐릭터의 모든 기기에 적용돼요. <faq>저장하는 내용</faq> · <exceptions>예외</exceptions>",
       "allLabel": "기기 간에 내 데이터 동기화",
       "groupsLegend": "동기화할 항목",
       "groups": {
         "skillPlans": "스킬 계획",
-        "buildPlans": "생산 계획",
-        "productionRuns": "생산 실행",
+        "buildPlans": "제작 계획",
+        "productionRuns": "생산 기록",
         "quickbar": "시장 퀵바",
         "stationPins": "고정한 정거장",
         "piPicks": "PI 자원 선택",
@@ -16875,7 +16878,7 @@
         "netWorthSnapshots": "순자산 기록",
         "characterAccelerators": "대뇌 가속기",
         "notificationFeed": "확인한 알림",
-        "settings": "설정"
+        "settings": "앱 설정"
       },
       "waitingTitle": "삭제 대기 중",
       "waitingInfoName": "이 데이터는 어떻게 되나요?",
@@ -16885,7 +16888,7 @@
       "confirmTitle": "동기화를 끌까요? ({{group}})",
       "confirmAllTitle": "모든 동기화를 끌까요?",
       "confirmBody": "지금 서버 사본을 삭제해요. 데이터는 내 기기에만 남아요.",
-      "seeExceptions": "<exceptions>예외 보기</exceptions>",
+      "seeExceptions": "예외 보기",
       "confirmAction": "끄고 삭제",
       "exceptions": {
         "title": "이 설정이 적용되지 않는 항목",
@@ -16908,8 +16911,8 @@
             "what": "링크에 담은 내용이에요."
           },
           "srp": {
-            "name": "SRP 신청",
-            "what": "코퍼레이션에 제출한 신청이에요."
+            "name": "SRP 청구",
+            "what": "코퍼레이션에 제출한 청구예요."
           },
           "vetting": {
             "name": "심사",
@@ -16934,7 +16937,8 @@
         "spareTitle": "서버 사본은 예비 사본이기도 해요",
         "spare": "동기화가 꺼져 있으면 이 기기에서 잃은 데이터는 되찾을 수 없어요. <backup>백업을 내보내</backup> 보관하세요."
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "이 기기에서 모든 로그인과 로컬 데이터를 제거하고, “앱을 닫았을 때 알림” 등록을 서버에서 삭제해서 그 알림이 멈춰요. 동기화가 꺼져 있어서 로그인해도 계획이 돌아오지 않아요."
   },
   "commandPalette": {
     "setWaypoint": "경유 지점 설정",

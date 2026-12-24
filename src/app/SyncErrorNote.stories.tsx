@@ -5,7 +5,11 @@ const meta = {
   title: 'app/SyncErrorNote',
   component: SyncErrorNote,
   tags: ['autodocs'],
-  args: { online: true, status: { state: 'error', lastSyncedAt: null, error: 'Network error' } },
+  args: {
+    online: true,
+    off: false,
+    status: { state: 'error', lastSyncedAt: null, error: 'Network error' },
+  },
 } satisfies Meta<typeof SyncErrorNote>;
 
 export default meta;

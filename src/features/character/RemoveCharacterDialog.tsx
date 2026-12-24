@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@/components/ui';
 import { clearNeedsLogin } from '@/stores/authFailure';
 import { isSyncConfigured } from '@/app/syncStatus';
-import { useSyncChoice } from '@/stores/syncChoice';
+import { useAllSyncOff } from '@/stores/syncChoice';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { removeCharacterAfterSync } from '@/features/character/removeCharacter';
 import { UnsyncedChangesWarning } from '@/features/character/UnsyncedChangesWarning';
@@ -27,7 +27,7 @@ export function RemoveCharacterDialog({
   const { t } = useTranslation();
   const focusAfterCommit = useFocusAfterCommit();
   const cancelRef = useRef<HTMLButtonElement>(null);
-  const syncOff = useSyncChoice()?.all?.off ?? false;
+  const syncOff = useAllSyncOff();
   const [removing, setRemoving] = useState(false);
   const [removeShared, setRemoveShared] = useState(true);
   const [seenTarget, setSeenTarget] = useState(target);

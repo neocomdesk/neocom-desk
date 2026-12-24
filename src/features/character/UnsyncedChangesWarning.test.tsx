@@ -21,39 +21,39 @@ afterEach(async () => {
 });
 
 describe('UnsyncedChangesWarning', () => {
-  it('renders nothing when online and the last sync was clean', () => {
+  it('renders nothing when online and the last sync was clean', async () => {
     setStatus(7, { state: 'idle', lastSyncedAt: 5, error: null });
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('warns once the browser goes offline, and drops the warning on reconnect', () => {
+  it('warns once the browser goes offline, and drops the warning on reconnect', async () => {
     setStatus(7, { state: 'idle', lastSyncedAt: 5, error: null });
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
     go(false);
-    expect(screen.getByRole('alert')).toHaveTextContent(/offline/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/offline/i);
     go(true);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('warns online when the Character has not synced cleanly', () => {
+  it('warns online when the Character has not synced cleanly', async () => {
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
-    expect(screen.getByRole('alert')).toHaveTextContent(/may not have synced/i);
+    expect(await screen.findByRole('alert')).toHaveTextContent(/may not have synced/i);
   });
 
-  it('follows the sync status while the dialog is open', () => {
+  it('follows the sync status while the dialog is open', async () => {
     setStatus(7, { state: 'idle', lastSyncedAt: 5, error: null });
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     act(() => setSyncScheduled(7, true));
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
     act(() => setSyncScheduled(7, false));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     act(() => setStatus(7, { state: 'error', error: 'boom' }));
-    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
-  it('renders nothing without sync, even offline', () => {
+  it('renders nothing without sync, even offline', async () => {
     go(false);
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured={false} />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -70,5 +70,29 @@ describe('UnsyncedChangesWarning', () => {
     await writeSyncChoice('fittings', true);
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
     expect(await screen.findByText(/Sync is off for: Fittings\./)).toBeInTheDocument();
+  });
+
+  it('does not call settings lost, because removal keeps them', async () => {
+    setStatus(7, { state: 'idle', lastSyncedAt: 5, error: null });
+    await writeSyncChoice('settings', true);
+    await writeSyncChoice('quickbar', true);
+    render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
+    expect(await screen.findByText(/Sync is off for: Market Quickbar\./)).toBeInTheDocument();
+  });
+
+  it('says when the server copy is still waiting to be deleted', async () => {
+    await db.characters.put({ characterId: 7, name: 'Pilot', ownerHash: 'h', addedAt: 1 });
+    await writeSyncChoice('all', true);
+    render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
+    expect(await screen.findByText(/server copy is not deleted yet/)).toBeInTheDocument();
+    await db.characters.clear();
+  });
+
+  it('keeps the offline line about shared items when sync is off', async () => {
+    await writeSyncChoice('all', true);
+    render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
+    go(false);
+    expect(await screen.findByText(/Shared items and background alerts/)).toBeInTheDocument();
+    expect(screen.queryByText(/Edits made since/)).not.toBeInTheDocument();
   });
 });

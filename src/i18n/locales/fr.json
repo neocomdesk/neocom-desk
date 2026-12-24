@@ -141,7 +141,8 @@
     }
   },
   "offline": {
-    "banner": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent. Les modifications se synchronisent à la reconnexion."
+    "banner": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent. Les modifications se synchronisent à la reconnexion.",
+    "bannerSyncOff": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent."
   },
   "reauth": {
     "missingTitle": "{{character}} : accordez {{permissions}}",
@@ -6052,9 +6053,11 @@
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "La synchronisation est désactivée pour : {{groups}}. Notre serveur n’a pas de copie, donc cet appareil les perd définitivement. Exportez d’abord une sauvegarde pour les garder.",
-    "syncAllOffWarning": "La synchronisation est désactivée. Notre serveur n’a pas de copie, donc cet appareil perd définitivement vos plans et paramètres. Exportez d’abord une sauvegarde pour les garder.",
-    "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible."
+    "syncOffWarning": "La synchronisation est désactivée pour : {{groups}}. Cet appareil perd ces données définitivement et notre serveur ne peut pas les restaurer. Exportez d’abord une sauvegarde pour les garder.",
+    "syncAllOffWarning": "La synchronisation est désactivée. Cet appareil perd définitivement vos plans et registres, et notre serveur ne peut pas les restaurer. Exportez d’abord une sauvegarde pour les garder.",
+    "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible.",
+    "syncDeletePending": "La copie du serveur n’est pas encore supprimée. Pour la supprimer maintenant, connectez-vous d’abord. Sinon, notre serveur la supprime après 90 jours sans synchronisation.",
+    "syncOffOffline": "Vous êtes hors ligne. Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés tant que vous n'êtes pas de nouveau en ligne."
   },
   "overview": {
     "title": "Aperçu",
@@ -18602,7 +18605,7 @@
     },
     "piAssumedRateLabel": "Rendement supposé par extracteur",
     "sync": {
-      "intro": "La synchronisation garde une copie sur notre serveur pour que vos autres appareils soient à jour. Ces choix valent pour tous vos personnages, sur chaque appareil. <faq>Ce que nous stockons</faq> · <exceptions>Exceptions</exceptions>",
+      "intro": "La synchronisation garde une copie sur notre serveur pour que vos autres appareils soient à jour. Ces choix valent pour chaque personnage connecté ici, sur tous ses appareils. <faq>Ce que nous stockons</faq> · <exceptions>Exceptions</exceptions>",
       "allLabel": "Synchroniser mes données entre appareils",
       "groupsLegend": "Éléments à synchroniser",
       "groups": {
@@ -18617,7 +18620,7 @@
         "netWorthSnapshots": "Historique de valeur nette",
         "characterAccelerators": "Accélérateurs cérébraux",
         "notificationFeed": "Alertes déjà vues",
-        "settings": "Paramètres"
+        "settings": "Paramètres de l’application"
       },
       "waitingTitle": "En attente de suppression",
       "waitingInfoName": "Que deviennent ces données ?",
@@ -18627,7 +18630,7 @@
       "confirmTitle": "Désactiver la synchronisation : {{group}} ?",
       "confirmAllTitle": "Désactiver toute la synchronisation ?",
       "confirmBody": "Ceci supprime la copie du serveur maintenant. Vos données restent uniquement sur vos appareils.",
-      "seeExceptions": "<exceptions>Voir les exceptions</exceptions>",
+      "seeExceptions": "Voir les exceptions",
       "confirmAction": "Désactiver et supprimer",
       "exceptions": {
         "title": "Ce que ces réglages ne couvrent pas",
@@ -18670,13 +18673,14 @@
           },
           "characters": {
             "name": "Quels personnages sont à vous",
-            "what": "Envoyé seulement si un Livre des taxes de corp ou un lien Discord l’utilise."
+            "what": "Envoyé seulement si un Livre des taxes de corp ou une liaison Discord l’utilise."
           }
         },
         "spareTitle": "La copie du serveur est aussi votre copie de secours",
         "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales de cet appareil, et supprime de notre serveur votre inscription aux Alertes application fermée, ce qui arrête ces alertes. La synchronisation est désactivée, donc vos plans ne reviennent pas à votre connexion."
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",

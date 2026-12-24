@@ -137,7 +137,8 @@
     }
   },
   "offline": {
-    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。"
+    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。",
+    "bannerSyncOff": "你已离线——正在显示保存在此设备上的数据。"
   },
   "reauth": {
     "missingTitle": "{{character}}：请授予 {{permissions}}",
@@ -5578,9 +5579,11 @@
       "points_other": "{{points}} 分",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "以下内容的同步已关闭：{{groups}}。我们的服务器没有副本，因此此设备会永久丢失它们。如要保留，请先导出备份。",
-    "syncAllOffWarning": "同步已关闭。我们的服务器没有副本，因此此设备会永久丢失你的计划和设置。如要保留，请先导出备份。",
-    "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。"
+    "syncOffWarning": "以下内容的同步已关闭：{{groups}}。此设备会永久丢失它们，我们的服务器也无法恢复。如要保留，请先导出备份。",
+    "syncAllOffWarning": "同步已关闭。此设备会永久丢失你的计划和记录，我们的服务器也无法恢复。如要保留，请先导出备份。",
+    "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。",
+    "syncDeletePending": "服务器副本尚未删除。如要立即删除，请先登录。否则，服务器会在 90 天没有同步后将其删除。",
+    "syncOffOffline": "你已离线。重新联网之前，无法移除共享项目和后台警报。"
   },
   "overview": {
     "title": "总览",
@@ -16860,22 +16863,22 @@
     },
     "piAssumedRateLabel": "假定的采集器速率",
     "sync": {
-      "intro": "同步会在我们的服务器上保留一份副本，让你的其他设备保持一致。这些选择适用于你的所有角色和每台设备。<faq>我们存储的内容</faq> · <exceptions>例外</exceptions>",
+      "intro": "同步会在我们的服务器上保留一份副本，让你的其他设备保持一致。这些选择适用于在此登录的每个角色及其所有设备。<faq>我们存储的内容</faq> · <exceptions>例外</exceptions>",
       "allLabel": "在设备之间同步我的数据",
       "groupsLegend": "同步内容",
       "groups": {
         "skillPlans": "技能计划",
-        "buildPlans": "建造计划",
-        "productionRuns": "生产运行",
+        "buildPlans": "建造方案",
+        "productionRuns": "生产记录",
         "quickbar": "市场快捷栏",
         "stationPins": "置顶的空间站",
         "piPicks": "行星开发资源选择",
         "miningTax": "月矿税记录",
         "fittings": "装配",
         "netWorthSnapshots": "净资产历史",
-        "characterAccelerators": "脑加速器",
+        "characterAccelerators": "大脑加速器",
         "notificationFeed": "已看过的警报",
-        "settings": "设置"
+        "settings": "应用设置"
       },
       "waitingTitle": "等待删除",
       "waitingInfoName": "这些数据会怎样？",
@@ -16885,7 +16888,7 @@
       "confirmTitle": "关闭{{group}}的同步？",
       "confirmAllTitle": "关闭所有同步？",
       "confirmBody": "这会立即删除服务器上的副本。你的数据只保留在你的设备上。",
-      "seeExceptions": "<exceptions>查看例外</exceptions>",
+      "seeExceptions": "查看例外",
       "confirmAction": "关闭并删除",
       "exceptions": {
         "title": "这些开关不涵盖的内容",
@@ -16934,7 +16937,8 @@
         "spareTitle": "服务器副本也是你的备用副本",
         "spare": "关闭同步后，在此设备上丢失的数据将无法找回。<backup>导出备份</backup>以保留一份。"
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "从此设备移除所有登录信息和本地数据，并从我们的服务器删除你的“关闭应用时警报”注册，这些警报将停止。同步已关闭，因此登录后你的计划不会恢复。"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",

@@ -139,7 +139,8 @@
     }
   },
   "offline": {
-    "banner": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt. Änderungen werden synchronisiert, sobald Sie wieder verbunden sind."
+    "banner": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt. Änderungen werden synchronisiert, sobald Sie wieder verbunden sind.",
+    "bannerSyncOff": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt."
   },
   "reauth": {
     "missingTitle": "{{character}}: {{permissions}} erteilen",
@@ -5744,7 +5745,7 @@
     "remove": "Entfernen",
     "removeMenuLabel": "{{name}} entfernen",
     "removeTitle": "{{name}} entfernen?",
-    "removeConfirm": "Löscht die Skillpläne, Baupläne, die Schnellleiste und gespeicherten Daten dieses Charakters von diesem Gerät. Synchronisierte Daten bleiben auf unseren Servern, bis {{name}} 90 Tage lang auf keinem Gerät synchronisiert wurde. Wenn Sie den Charakter vorher wieder hinzufügen, werden sie wiederhergestellt. Nicht synchronisierte Änderungen gehen verloren. Hier nicht rückgängig zu machen.",
+    "removeConfirm": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Synchronisierte Daten bleiben auf unseren Servern, bis {{name}} 90 Tage lang auf keinem Gerät synchronisiert wurde. Wenn Sie den Charakter vorher wieder hinzufügen, werden sie wiederhergestellt. Nicht synchronisierte Änderungen gehen verloren. Hier nicht rückgängig zu machen.",
     "unsyncedOffline": "Sie sind offline. Seit der letzten Synchronisierung vorgenommene Änderungen können nicht hochgeladen werden und gehen verloren. Geteilte Elemente und Hintergrund-Benachrichtigungen können erst entfernt werden, wenn Sie wieder online sind. Verbinden Sie sich nach Möglichkeit zuerst.",
     "unsyncedPending": "Einige Änderungen wurden möglicherweise noch nicht synchronisiert. Sie werden nach Möglichkeit zuerst hochgeladen, aber alles, was es nicht schafft, geht verloren. Es ist sicherer, zu warten, bis die Synchronisierung abgeschlossen ist.",
     "removeFailed": "{{name}} konnte nicht entfernt werden. Es wurde nichts gelöscht — versuchen Sie es erneut.",
@@ -5815,9 +5816,11 @@
       "points_other": "{{points}} Punkte",
       "line": "{{title}} · {{points}}"
     },
-    "syncOffWarning": "Die Synchronisierung ist aus für: {{groups}}. Unser Server hat keine Kopie, daher gehen diese Daten auf diesem Gerät endgültig verloren. Exportieren Sie vorher ein Backup, um sie zu behalten.",
-    "syncAllOffWarning": "Die Synchronisierung ist aus. Unser Server hat keine Kopie, daher gehen Ihre Pläne und Einstellungen auf diesem Gerät endgültig verloren. Exportieren Sie vorher ein Backup, um sie zu behalten.",
-    "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Schnellleiste und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden."
+    "syncOffWarning": "Die Synchronisierung ist aus für: {{groups}}. Diese Daten gehen auf diesem Gerät endgültig verloren, und unser Server kann sie nicht wiederherstellen. Exportieren Sie vorher ein Backup, um sie zu behalten.",
+    "syncAllOffWarning": "Die Synchronisierung ist aus. Ihre Pläne und Aufzeichnungen gehen auf diesem Gerät endgültig verloren, und unser Server kann sie nicht wiederherstellen. Exportieren Sie vorher ein Backup, um sie zu behalten.",
+    "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden.",
+    "syncDeletePending": "Die Serverkopie ist noch nicht gelöscht. Um sie jetzt zu löschen, melden Sie sich zuerst an. Andernfalls löscht unser Server sie nach 90 Tagen ohne Synchronisierung.",
+    "syncOffOffline": "Sie sind offline. Geteilte Elemente und Hintergrund-Benachrichtigungen können erst entfernt werden, wenn Sie wieder online sind."
   },
   "overview": {
     "title": "Übersicht",
@@ -17760,7 +17763,7 @@
     },
     "piAssumedRateLabel": "Angenommene Extraktorleistung",
     "sync": {
-      "intro": "Die Synchronisierung hält eine Kopie auf unserem Server, damit Ihre anderen Geräte übereinstimmen. Diese Einstellungen gelten für alle Ihre Charaktere und auf jedem Gerät. <faq>Was wir speichern</faq> · <exceptions>Ausnahmen</exceptions>",
+      "intro": "Die Synchronisierung hält eine Kopie auf unserem Server, damit Ihre anderen Geräte übereinstimmen. Diese Einstellungen gelten für jeden hier angemeldeten Charakter, auf allen seinen Geräten. <faq>Was wir speichern</faq> · <exceptions>Ausnahmen</exceptions>",
       "allLabel": "Meine Daten zwischen Geräten synchronisieren",
       "groupsLegend": "Was synchronisiert wird",
       "groups": {
@@ -17775,7 +17778,7 @@
         "netWorthSnapshots": "Vermögensverlauf",
         "characterAccelerators": "Zerebrale Beschleuniger",
         "notificationFeed": "Gesehene Benachrichtigungen",
-        "settings": "Einstellungen"
+        "settings": "App-Einstellungen"
       },
       "waitingTitle": "Wartet auf Löschung",
       "waitingInfoName": "Was passiert mit diesen Daten?",
@@ -17785,7 +17788,7 @@
       "confirmTitle": "Synchronisierung für {{group}} ausschalten?",
       "confirmAllTitle": "Gesamte Synchronisierung ausschalten?",
       "confirmBody": "Dies löscht die Serverkopie jetzt. Ihre Daten bleiben nur auf Ihren Geräten.",
-      "seeExceptions": "<exceptions>Ausnahmen ansehen</exceptions>",
+      "seeExceptions": "Ausnahmen ansehen",
       "confirmAction": "Ausschalten und löschen",
       "exceptions": {
         "title": "Was diese Schalter nicht abdecken",
@@ -17834,7 +17837,8 @@
         "spareTitle": "Die Serverkopie ist auch Ihre Reservekopie",
         "spare": "Bei ausgeschalteter Synchronisierung sind Daten, die Sie auf diesem Gerät verlieren, weg. <backup>Exportieren Sie ein Backup</backup>, um eine Kopie zu behalten."
       }
-    }
+    },
+    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten von diesem Gerät und löscht Ihre Registrierung für Benachrichtigungen bei geschlossener App von unserem Server, sodass diese Benachrichtigungen enden. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück, wenn Sie sich anmelden."
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",

@@ -6,7 +6,7 @@ import { syncDisplayState } from './syncStatus';
 interface SyncErrorNoteProps {
   status: SyncStatus;
   online: boolean;
-  off?: boolean;
+  off: boolean;
 }
 
 export function SyncErrorNote({ status, online, off }: SyncErrorNoteProps) {
