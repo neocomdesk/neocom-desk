@@ -8,6 +8,10 @@ vi.mock('@/lib/zkillboard', () => ({
   fetchSystemRecentKills: (...args: unknown[]) => fetchSystem(...args),
   fetchRegionRecentKills: (...args: unknown[]) => fetchRegion(...args),
 }));
+vi.mock('./killStore', () => ({
+  readStoredSystemKills: async () => null,
+  readStoredRegionKills: async () => null,
+}));
 vi.mock('@/sde/solarSystems', () => ({
   loadSolarSystemsById: () =>
     Promise.resolve(

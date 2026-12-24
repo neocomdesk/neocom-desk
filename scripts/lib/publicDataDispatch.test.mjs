@@ -10,8 +10,11 @@ import {
 const ok = () => Promise.resolve({ status: 204, text: () => Promise.resolve('') });
 
 describe('workflowsForCron', () => {
-  it('maps the 15 min cron to the lawless workflow', () => {
-    expect(workflowsForCron('*/15 * * * *')).toEqual(['public-data-lawless-systems.yml']);
+  it('maps the 15 min cron to the lawless and kill store workflows', () => {
+    expect(workflowsForCron('*/15 * * * *')).toEqual([
+      'public-data-lawless-systems.yml',
+      'public-data-kill-store.yml',
+    ]);
   });
   it('maps the 30 min cron to the contract offers and hauling books workflows', () => {
     expect(workflowsForCron('*/30 * * * *')).toEqual([
@@ -44,8 +47,8 @@ describe('dispatchWorkflows', () => {
   it('dispatches each mapped workflow', async () => {
     const fetchFn = vi.fn(ok);
     const done = await dispatchWorkflows('*/15 * * * *', 'tok', fetchFn);
-    expect(done).toEqual(['public-data-lawless-systems.yml']);
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(done).toEqual(['public-data-lawless-systems.yml', 'public-data-kill-store.yml']);
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
   it('throws on a non-204 so the invocation shows as failed', async () => {
     const fetchFn = vi.fn(() =>
@@ -66,7 +69,7 @@ describe('dispatchWorkflows', () => {
     const fetchFn = vi.fn(() =>
       Promise.resolve({ status: 500, text: () => Promise.resolve('x'.repeat(5000)) })
     );
-    const err = await dispatchWorkflows('*/15 * * * *', 'tok', fetchFn).catch((e) => e);
+    const err = await dispatchWorkflows('17 */6 * * *', 'tok', fetchFn).catch((e) => e);
     expect(err.message.length).toBeLessThan(400);
   });
   it('throws when the token is missing', async () => {

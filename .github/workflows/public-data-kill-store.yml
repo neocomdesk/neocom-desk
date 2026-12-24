@@ -1,0 +1,25 @@
+name: Public data - kill store
+
+# Copies new kills from zKillboard's R2Z2 feed to R2 (kills/) every 15 min and
+# deletes days older than 90; the app reads them from https://data.neocomdesk.com.
+# A Cloudflare Worker also fires workflow_dispatch on time
+# (workers/public-data-dispatch); this `schedule:` is the fallback. The app asks
+# zKillboard itself when the copy is over 45 min old. Pattern: public-data-job.yml.
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-data-kill-store
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/public-data-job.yml
+    with:
+      script: scripts/public-data/kill-store.mjs
+    secrets: inherit

@@ -18,6 +18,7 @@
     // Book engine, and the import-free rules that live once here.
     "functions/src/callableManifest.ts",
     "functions/src/openPricesKeys.ts",
+    "functions/src/killStoreKeys.ts",
     "functions/src/corpTaxBookEngine.ts",
     "functions/src/corpTaxBookMoonDocs.ts",
     "functions/src/corpTaxBookLateNotice.ts",
