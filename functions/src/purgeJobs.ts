@@ -5,8 +5,11 @@ import { deleteAlertGrant as deleteAlertGrantFor, type AlertGrantDeps } from './
 import { deleteCorpSyncGrantsHeldBy, type CorpSyncDeps } from './corpSyncGrant.js';
 import { purgeCharacterCommunities } from './communitiesStore.js';
 import { purgeOwnFleetOps } from './fleetOpsStore.js';
-import { unlinkPlayerCharacter } from './playerLayer.js';
-import { firestorePlayerLayerStore } from './playerLayerStore.js';
+import { unlinkPlayerCharacter, type PlayerDoc } from './playerLayer.js';
+import { PLAYERS_COLLECTION, firestorePlayerLayerStore } from './playerLayerStore.js';
+import { playerListUseOf } from './playerListUse.js';
+import type { AffiliationLookup } from './sharedPopsEsi.js';
+import { DAY_MS } from './timeConstants.js';
 import {
   FEED_PURGE_BATCH_SIZE,
   FEED_PURGE_MAX_PASSES,
@@ -185,4 +188,50 @@ export async function runPurgeStaleAccounts({
     await ref.delete();
     purged += 1;
   }
+}
+
+export const PLAYER_LIST_PAGE_SIZE = 100;
+export const PLAYER_LIST_MAX_PAGES = 100;
+
+export async function runPurgeUnusedPlayerLists(
+  db: FirebaseFirestore.Firestore,
+  affiliations: AffiliationLookup,
+  now: number
+): Promise<number> {
+  const store = firestorePlayerLayerStore(db);
+  const newest = new Date(now - DAY_MS).toISOString();
+  let deleted = 0;
+  let after: FirebaseFirestore.QueryDocumentSnapshot | undefined;
+  for (let page = 0; page < PLAYER_LIST_MAX_PAGES; page += 1) {
+    const base = db.collection(PLAYERS_COLLECTION).orderBy('__name__').limit(PLAYER_LIST_PAGE_SIZE);
+    const { docs } = await (after ? base.startAfter(after) : base).get();
+    if (docs.length === 0) return deleted;
+    after = docs[docs.length - 1];
+    try {
+      const lists = docs.map((doc) => doc.data() as PlayerDoc).filter((p) => p.updatedAt < newest);
+      const use = await playerListUseOf(
+        { db, affiliations },
+        lists.flatMap((p) => p.characterIds)
+      );
+      for (const list of lists) {
+        if (list.characterIds.some((id) => use.get(id) !== false)) continue;
+        await store.transact(async (tx) => {
+          const current = (await tx.getPlayers([list.id])).get(list.id);
+          if (current?.updatedAt !== list.updatedAt) return;
+          const links = await tx.getLinks(current.characterIds);
+          for (const link of links.values())
+            if (link.playerId === list.id) tx.deleteLink(link.characterId);
+          tx.deletePlayer(list.id);
+        });
+        deleted += 1;
+      }
+    } catch (err) {
+      logWarn('Unused Player list purge: page failed, will retry', {
+        error: err instanceof Error ? err.name : 'unknown',
+      });
+    }
+    if (docs.length < PLAYER_LIST_PAGE_SIZE) return deleted;
+  }
+  logWarn('Unused Player list purge: page limit reached', { deleted });
+  return deleted;
 }

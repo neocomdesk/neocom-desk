@@ -3,7 +3,7 @@ import { renderHook } from '@testing-library/react';
 
 const claim = vi.fn<(ids: number[]) => Promise<null>>(async () => null);
 vi.mock('@/features/corpTaxBook/playerApi', () => ({
-  claimPlayerCharacters: (ids: number[]) => claim(ids),
+  claimPlayerCharactersWhenUsed: (ids: number[]) => claim(ids),
 }));
 vi.mock('./syncStatus', () => ({ isSyncConfigured: () => true }));
 

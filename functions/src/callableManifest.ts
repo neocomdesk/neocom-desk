@@ -117,6 +117,7 @@ export const CALLABLE_ACTIONS = {
     'readCorpTaxBookStatementCallable',
     'declineCorpTaxBookGroupingByTokenCallable',
     'stopCorpTaxBookRemindersCallable',
+    'playerListUsedCallable',
     'claimPlayerCharactersCallable',
     'unlinkPlayerCharacterCallable',
     'declineCorpTaxBookLinkCallable',

@@ -1,6 +1,7 @@
 import type { CallableRequest } from 'firebase-functions/v2/https';
 import { callerFromAuth, fail, signedInCharacter, verifyAccessToken } from './actorAuth.js';
 import type { Caller } from './actorAuth.js';
+import { isPlainRecord } from './guards.js';
 import { uidForCharacter, type EveTokenClaims } from './verifyEveToken.js';
 
 export const MAX_CLAIM_TOKENS = 10;
@@ -36,6 +37,8 @@ export interface PlayerLayerDeps {
   store: PlayerLayerStore;
   verify: (accessToken: string) => Promise<EveTokenClaims>;
   now: () => number;
+  listInUse: (proven: ReadonlyMap<number, string>) => Promise<boolean>;
+  isDiscordLinkToken: (token: string) => boolean;
   log?: (message: string, data?: Record<string, unknown>) => void;
 }
 
@@ -57,10 +60,32 @@ function playerDoc(characterIds: number[], id: string, now: number): PlayerDoc {
   };
 }
 
+async function dropSoldLink(
+  deps: Pick<PlayerLayerDeps, 'store' | 'now'>,
+  characterId: number,
+  ownerHash: string
+): Promise<boolean> {
+  const sold = await deps.store.transact(async (tx) => {
+    const link = (await tx.getLinks([characterId])).get(characterId);
+    return link !== undefined && link.ownerHash !== ownerHash;
+  });
+  return sold && (await unlinkPlayerCharacter(deps, characterId, null)).unlinked;
+}
+
+export async function playerListUsed(
+  deps: Pick<PlayerLayerDeps, 'store' | 'now' | 'listInUse'>,
+  caller: Caller
+): Promise<{ used: boolean }> {
+  const characterId = signedInCharacter(caller);
+  await dropSoldLink(deps, characterId, caller.ownerHash);
+  return { used: await deps.listInUse(new Map([[characterId, caller.ownerHash]])) };
+}
+
 export async function claimPlayerCharacters(
   deps: PlayerLayerDeps,
   caller: Caller,
-  accessTokens: unknown
+  accessTokens: unknown,
+  discordLinkToken?: unknown
 ): Promise<ClaimPlayerCharactersResult> {
   const callerId = signedInCharacter(caller);
   if (
@@ -92,6 +117,15 @@ export async function claimPlayerCharacters(
   }
   if (proven.get(callerId) !== caller.ownerHash) {
     fail('permission-denied', 'The tokens must include the signed-in Character', 'token-mismatch');
+  }
+
+  const linkingDiscord =
+    typeof discordLinkToken === 'string' && deps.isDiscordLinkToken(discordLinkToken);
+  if (!linkingDiscord && !(await deps.listInUse(proven))) {
+    const dropped: number[] = [];
+    for (const [id, ownerHash] of proven)
+      if (await dropSoldLink(deps, id, ownerHash)) dropped.push(id);
+    return { playerId: '', characterIds: [], dropped };
   }
 
   const now = deps.now();
@@ -197,12 +231,8 @@ export async function claimPlayerCharacters(
 export function claimPlayerCharactersHandler(deps: PlayerLayerDeps) {
   return async (request: CallableRequest<unknown>): Promise<ClaimPlayerCharactersResult> => {
     const caller = callerFromAuth(request.auth);
-    const data = request.data;
-    const accessTokens =
-      typeof data === 'object' && data !== null
-        ? (data as { accessTokens?: unknown }).accessTokens
-        : undefined;
-    return claimPlayerCharacters(deps, caller, accessTokens);
+    const data = isPlainRecord(request.data) ? request.data : {};
+    return claimPlayerCharacters(deps, caller, data.accessTokens, data.discordLinkToken);
   };
 }
 
