@@ -4,6 +4,7 @@ const modules = import.meta.glob<{ default: MapLayer }>('./*Layer.ts', { eager: 
 
 export const MAP_LAYERS: readonly MapLayer[] = Object.values(modules)
   .map((m) => m.default)
+  .filter((layer) => layer.available?.() ?? true)
   .sort((a, b) => a.order - b.order);
 
 export const DEFAULT_LAYER_ID = 'security';

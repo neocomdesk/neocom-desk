@@ -22,6 +22,7 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 | Market order book                     | `/market/browser?type=<typeId>&hub=<hub>`                         | Market Browser at a Trade Hub: `jita`, `amarr`, `dodixie`, `rens`, `hek`                  |
 | Market order book, by region          | `/market/browser?type=<typeId>&region=<regionId>`                 | Market Browser over one region (`region=all` for every region)                            |
 | Market price history                  | `/market/browser?type=<typeId>&hub=<hub>&browser.itemTab=history` | Price history tab                                                                         |
+| Winter Nexus storms (event only)      | `/share/map?colorBy=winterNexus`                                  | Star Map: ships lost to storm Sansha in 24 hours; add `&system=<id>` or `&region=<id>`    |
 | Industry: build cost and profit       | `/industry?product=<productTypeId>`                               | Opens the viewer's Build Plan for that product, creating one if they have none            |
 
 `?info=` works on any path, so `/market/browser?type=34&info=type-34` is valid too. On `/` it is carried through the redirect: a Visitor lands on the landing page with the dialog open, a signed-in pilot on Overview with it open (`Root`, `src/app/App.tsx`). Closing the dialog leaves the page under it.

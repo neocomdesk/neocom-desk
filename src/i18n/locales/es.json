@@ -20155,6 +20155,7 @@
           "highsec": "Sistema de alta seguridad",
           "station": "Estación NPC con un servicio",
           "incursion": "Incursión",
+          "winterNexus": "Tormenta de Winter Nexus",
           "hole": "Agujero de Thera / Turnur",
           "agent": "Agente de misiones",
           "fw": "Sistema de guerra de facciones"
@@ -20300,6 +20301,7 @@
         "sov": "Titular de soberanía",
         "factionWarfare": "Guerra de facciones",
         "incursions": "Incursiones",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Índice de costes de fabricación",
         "npcJobFee": "Tarifa de fabricación en estación NPC",
         "reactionCost": "Índice de costes de reacción"
@@ -20446,6 +20448,16 @@
         "radiusValue_many": "{{count}} saltos",
         "radiusValue_other": "{{count}} saltos",
         "off": "Desactivado"
+      },
+      "sighting": {
+        "figure_one": "{{count}} pérdida · {{age}}",
+        "figure_many": "{{count}} pérdidas · {{age}}",
+        "figure_other": "{{count}} pérdidas · {{age}}",
+        "fresh": "Últimas 3 horas",
+        "recent": "Hace 3–12 horas",
+        "older": "Hace 12–24 horas",
+        "none": "Sin pérdidas vistas",
+        "winterNexusNote": "Naves perdidas ante los Sansha de las tormentas en 24 horas. Una tormenta llega hasta 2 saltos de su centro"
       }
     },
     "pilot": {

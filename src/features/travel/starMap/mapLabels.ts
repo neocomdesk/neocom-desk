@@ -26,6 +26,7 @@ import {
 import type { FrameState, Projection } from './starMapRender';
 
 const REGION_EDGE_PX = 4;
+const NAME_ONLY_BELOW_PX = 640;
 
 type MapLabel = LabelCandidate & ({ kind: 'system' } | { kind: 'region'; text: string });
 
@@ -83,13 +84,16 @@ export function drawLabels(
     selectedId: st.selectedId,
     neighbourIds: st.selectedId === null ? [] : (model.neighbours.get(st.selectedId) ?? []),
     hoverId: st.hoverId,
-    sources: st.overlays,
+    sources: [...st.overlays, { labelIds: layer.nameIds }],
   });
   const inDot = new Set(st.overlays.flatMap((o) => [...(o.figureInDotIds ?? [])]));
   const badges = dotScale(st) >= BADGE_MIN_SCALE;
   if (badges) drawMapBadges(ctx, st, frame, focus, inDot);
-  const figureOf = (i: number) =>
-    (badges || inDot.has(systems[i].id)) && layer.badges[i] ? null : layer.figures[i];
+  const figureOf = (i: number) => {
+    const { id } = systems[i];
+    if ((badges || inDot.has(id)) && layer.badges[i]) return null;
+    return nameOnly.has(id) ? null : layer.figures[i];
+  };
   const nameOf = (s: MapSystem) => {
     const note = notes.get(s.id);
     return note ? `${s.name} · ${note}` : s.name;
@@ -107,6 +111,11 @@ export function drawLabels(
       frame.sy[i] <= st.size.height
   ).length;
   const room = model.regionView || roomForNames(onScreen, st.size);
+  const nameOnly = new Set(
+    room || st.size.width >= NAME_ONLY_BELOW_PX
+      ? []
+      : layer.nameIds.filter((id) => id !== st.selectedId && id !== st.hoverId)
+  );
   const { important, rest } = labelOrder(
     frame.visible.map((i) => systems[i].id),
     rank,

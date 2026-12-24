@@ -36,6 +36,7 @@ import { useViewportBoundedHeight } from '@/lib/useViewportBoundedHeight';
 import type { TravelTabProps } from '../travelTab';
 import { useTripParams, useTripRoute } from '../useTripRoute';
 import { MAP_PARAMS } from './mapParams';
+import { LayerFailed } from './layers/LayerFailed';
 import { MAP_LAYERS } from './layers/registry';
 import { useColorBy } from './useColorBy';
 import { MapLegend } from './MapLegend';
@@ -175,16 +176,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
               <Spinner size="sm" /> {t('travel.starMap.layerLoading')}
             </span>
           )}
-          {data.status === 'failed' && (
-            <span className="flex items-center gap-2 text-sm text-warning">
-              {t('travel.starMap.layerFailed')}
-              {data.retry && (
-                <Button size="sm" onClick={data.retry}>
-                  {t('common.retry')}
-                </Button>
-              )}
-            </span>
-          )}
+          <LayerFailed data={data} />
         </div>
         {visitor && <VisitorSignInCard>{t('travel.starMap.visitorSignIn')}</VisitorSignInCard>}
         {model.status === 'failed' ? (

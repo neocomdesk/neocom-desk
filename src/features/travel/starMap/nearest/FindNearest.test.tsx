@@ -13,6 +13,8 @@ const loadAgentAccessMarks = vi.fn();
 const loadReprocessingTaxMarks = vi.fn();
 const loadFwStats = vi.fn();
 const loadFwSystems = vi.fn();
+const winterNexusLive = vi.fn(() => true);
+const loadWinterNexusSightings = vi.fn();
 
 vi.mock('@/features/route/jumpBasis', () => ({
   useJumpBasis: () => BASIS,
@@ -35,6 +37,11 @@ vi.mock('@/features/character/factionWarfare', () => ({
 vi.mock('@/features/travel/starMap/fwData', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/travel/starMap/fwData')>()),
   loadFwSystems: () => loadFwSystems(),
+}));
+vi.mock('@/features/travel/starMap/eventData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/travel/starMap/eventData')>()),
+  winterNexusLive: () => winterNexusLive(),
+  loadWinterNexusSightings: () => loadWinterNexusSightings(),
 }));
 vi.mock('@/sde/agents', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/sde/agents')>();
@@ -137,6 +144,34 @@ describe('FindNearest', () => {
 
     expect(await screen.findByText('This search could not load.')).toBeInTheDocument();
     expect(screen.queryByText(/None reachable/)).not.toBeInTheDocument();
+  });
+
+  it('lists the nearest Winter Nexus sightings with their losses, only while the event runs', async () => {
+    localJumpDistances.mockResolvedValue({
+      kind: 'known',
+      jumps: new Map([
+        [JITA, 0],
+        [AHBAZON, 4],
+      ]),
+    });
+    loadWinterNexusSightings.mockResolvedValue({
+      values: new Map([[AHBAZON, { losses: 2, lastAt: Date.now() - 30_000 }]]),
+    });
+    const { unmount } = render(
+      <FindNearest model={model} selectedId={null} currentId={JITA} onPick={vi.fn()} />
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Find nearest' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'What to find' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Winter Nexus storm' }));
+    const list = await screen.findByRole('list', { name: 'Nearest' });
+    expect(within(list).getByRole('button')).toHaveTextContent(/Ahbazon.*2 losses.*4 jumps/);
+    unmount();
+
+    winterNexusLive.mockReturnValue(false);
+    render(<FindNearest model={model} selectedId={null} currentId={JITA} onPick={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Find nearest' }));
+    await userEvent.click(screen.getByRole('combobox', { name: 'What to find' }));
+    expect(screen.queryByRole('option', { name: 'Winter Nexus storm' })).not.toBeInTheDocument();
   });
 
   it('lists the nearest agents of the picked division and level, one row each, with access marks', async () => {

@@ -228,6 +228,10 @@ heat's pale yellow.
   ring), a "Vulnerable" legend entry, and "Vulnerable" in its figure.
 - **Incursions:** two states, Staging `#e6e9ef` and Infested `#f5b94a` (every
   other system in an incursion's infested list); everything else faint gray.
+- **Winter Nexus** (only while the event runs): the age of the last ship lost to
+  its Sansha, `#e6e9ef` under 3 hours, `accent` blue to 12, gray-blue to 24, the
+  dot smaller each step and the first two glowing; every other system faint gray,
+  named "No loss seen". The figure prints the losses and the age.
 - **Security** keeps `securityStatusColor`, its legend one swatch per band.
 
 Every one of these names its category in the legend and the system panel;
@@ -259,7 +263,7 @@ nothing else. There it allows:
   sprite per system baked once per layer to an offscreen canvas, cross-fading to
   dots as you zoom in.
 - **Glow.** A soft radial sprite in the dot's own colour, pre-rendered once per
-  colour and drawn under the dot, on the top two buckets of a count layer only.
+  colour and drawn under the dot, on the top two buckets of a count layer and the two newest ages of Winter Nexus only.
 - **Label halo.** A dark `strokeText` in the map background behind every label,
   so names read over lines and dots.
 - **Region shapes.** A flat padded union of each region's systems at low alpha,

@@ -19255,6 +19255,7 @@
           "highsec": "High-sec system",
           "station": "NPC station with a service",
           "incursion": "Incursion",
+          "winterNexus": "Winter Nexus storm",
           "hole": "Thera / Turnur hole",
           "agent": "Mission agent",
           "fw": "Faction warfare system"
@@ -19397,6 +19398,7 @@
         "sov": "Sov holder",
         "factionWarfare": "Faction warfare",
         "incursions": "Incursions",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Manufacturing cost index",
         "npcJobFee": "NPC station manufacturing fee",
         "reactionCost": "Reaction cost index"
@@ -19526,6 +19528,15 @@
         "radiusValue_one": "{{count}} jump",
         "radiusValue_other": "{{count}} jumps",
         "off": "Off"
+      },
+      "sighting": {
+        "figure_one": "{{count}} loss · {{age}}",
+        "figure_other": "{{count}} losses · {{age}}",
+        "fresh": "Last 3 hours",
+        "recent": "3–12 hours ago",
+        "older": "12–24 hours ago",
+        "none": "No loss seen",
+        "winterNexusNote": "Ships lost to storm Sansha in 24 hours. A storm covers systems up to 2 jumps from its centre"
       }
     },
     "pilot": {
