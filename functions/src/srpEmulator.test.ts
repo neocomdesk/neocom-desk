@@ -4,6 +4,7 @@ import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/em
 import { HttpsError } from 'firebase-functions/v2/https';
 import { parseBookCall } from './corpTaxBook.js';
 import { ROLES_SCOPE, type CorpIdentity } from './corpTaxBookEsi.js';
+import { installRef } from './discordInstallStore.js';
 import { parseSrpSettingsPatch } from './srp.js';
 import {
   getSrpStatus,
@@ -298,7 +299,9 @@ emulatorSuite('SRP callables (emulator)', () => {
       expect(await getSrpStatus(deps(), who(PILOT), call(PILOT))).toEqual({
         corporationId: CORP,
         enabled: false,
+        takesLossReports: false,
       });
+      await installRef(db, CORP).set({ guildId: '1', applicationId: '2' });
       await turnOnSrp(deps(), who(DIRECTOR), call(DIRECTOR));
       await saveSrpSettings(
         deps(),
@@ -309,6 +312,7 @@ emulatorSuite('SRP callables (emulator)', () => {
       expect(await getSrpStatus(deps(), who(PILOT), call(PILOT))).toEqual({
         corporationId: CORP,
         enabled: true,
+        takesLossReports: true,
         settings: {
           killmailPct: 75,
           appraisalPct: null,

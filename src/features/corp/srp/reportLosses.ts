@@ -6,6 +6,7 @@ import { isNpcCorporationId } from '@/esi/entityIds';
 import { requiredScopesForEndpoints } from '@/esi/registry';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import { callSignedIn } from '@/sync/signedInCallable';
+import { getSrpStatus } from '../srpClient';
 import { loadLostLosses } from './lostLosses';
 
 export const REPORT_EVERY_MS = 6 * HOUR_MS;
@@ -64,6 +65,12 @@ export async function reportRecentLosses(
     .slice(0, MAX_REPORTED_PER_CALL);
   if (signal.cancelled) return;
   if (fresh.length > 0) {
+    const { takesLossReports } = await getSrpStatus(characterId, corporationId);
+    if (signal.cancelled) return;
+    if (!takesLossReports) {
+      writeState(characterId, { at: now, ids: state.ids });
+      return;
+    }
     await callSignedIn(characterId, 'reportLossesCallable', {
       corporationId,
       accessToken: await getValidAccessToken(characterId),
