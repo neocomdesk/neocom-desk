@@ -57,6 +57,10 @@ function pilotsOf(kill: RecentKill): Set<number> {
   );
 }
 
+export function sharesAGang(shared: number, pilots: number, otherPilots: number): boolean {
+  return shared > 0 && shared >= Math.min(2, pilots, otherPilots);
+}
+
 function components(kills: readonly LinkableKill[]): number[][] {
   const parent = kills.map((_, index) => index);
   const find = (index: number): number => {
@@ -82,7 +86,7 @@ function components(kills: readonly LinkableKill[]): number[][] {
         const key = a * kills.length + b;
         const count = (shared.get(key) ?? 0) + 1;
         shared.set(key, count);
-        if (count >= Math.min(2, kills[a].pilots.size, kills[b].pilots.size)) {
+        if (sharesAGang(count, kills[a].pilots.size, kills[b].pilots.size)) {
           parent[find(a)] = find(b);
         }
       }

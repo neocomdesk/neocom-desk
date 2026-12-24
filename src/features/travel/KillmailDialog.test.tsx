@@ -28,7 +28,11 @@ vi.mock('./KillReport', () => ({
 vi.mock('@/market/prices', () => ({ getHubPrices: mocks.prices }));
 vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () => null }));
 
+vi.mock('./KillStory', () => ({ KillStory: () => <p>Around it</p> }));
+
+import userEvent from '@testing-library/user-event';
 import { KillmailDialog } from './KillmailDialog';
+import type { KillmailView } from './killmailView';
 
 function show(hullId: number) {
   mocks.loadKillmailFit.mockResolvedValue({
@@ -130,5 +134,36 @@ describe('KillmailDialog', () => {
     expect(await screen.findByText('Victim')).toBeInTheDocument();
     expect(document.activeElement).toBe(input);
     expect(screen.getByRole('textbox', { name: 'Amount' })).toBe(input);
+  });
+
+  it('keeps the killmail and the kills near it on separate tabs', async () => {
+    mocks.loadKillmailFit.mockResolvedValue({
+      ok: true,
+      detail: {
+        time: '2026-12-24T01:43:00Z',
+        systemId: 30002813,
+        victim: { ship_type_id: 626 },
+        victimParty: { characterId: 1, corporationId: 2, shipTypeId: 626 },
+      },
+      fitting: { shipTypeId: 626 },
+      items: [],
+    });
+    const onChange = vi.fn();
+    const dialog = (view: KillmailView) => (
+      <KillmailDialog
+        request={{ killmailId: 7 }}
+        tabs={{ view, onChange }}
+        onClose={vi.fn()}
+        onOpenFit={vi.fn()}
+      />
+    );
+    const { rerender } = render(dialog('killmail'));
+    expect(await screen.findByText('Victim')).toBeInTheDocument();
+    expect(screen.queryByText('Around it')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Kills nearby' }));
+    expect(onChange).toHaveBeenCalledWith('nearby');
+    rerender(dialog('nearby'));
+    expect(screen.getByText('Around it')).toBeInTheDocument();
+    expect(screen.queryByText('Victim')).not.toBeInTheDocument();
   });
 });

@@ -9,6 +9,7 @@ Production base `https://neocomdesk.com`, develop `https://dev.neocomdesk.com`. 
 | Item                                  | Template                                                          | Opens                                                                                     |
 | ------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Killmail                              | `/?info=killmail-<killmailId>-<hash>`                             | Killmail dialog (ESI `GET /killmails/{id}/{hash}`)                                        |
+| Kills near a killmail                 | `/?info=killmail-<killmailId>-<hash>&infoTab=nearby`              | Its Kills nearby tab: map and kills an hour either side (zKillboard related)              |
 | Killmail, id only                     | `/?info=killmail-<killmailId>`                                    | Same; the hash is looked up on zKillboard first                                           |
 | Item (any type: ship, module, ore)    | `/?info=type-<typeId>`                                            | Item Detail: Info (description, skills, Made from, Used in, fitting, resistances), Market |
 | Character / corporation / alliance    | `/?info=character-<id>`, `corporation-<id>`, `alliance-<id>`      | Show Info (public info, zKillboard figures, employment)                                   |
@@ -59,4 +60,4 @@ The app has no news or patch-notes page. Link `https://www.eveonline.com/news` (
 - `src/features/fittings/fittingShareCodeFromText.test.ts`: fit text becomes a Fitting Share Code; a code stays a code; non-fit or oversized text gives none.
 - `src/lib/entityInfo.test.ts`: the `?info=` grammar.
 - `src/app/streamModeBootScript.test.ts`: `embed=1` turns stream mode on before the text scale and landing gate run.
-- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt, menu or tab and stays inside the frame; a killmail that can't be read shows no error.
+- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt, menu or tab and stays inside the frame; a killmail that can't be read shows no error; the kills near a killmail open from their own link.

@@ -9,11 +9,13 @@ const KILL_ID = 140719893;
 const KILL_HASH = '3fd0427507363b56febaa6d4b59d30fa3eb59eae';
 
 export const KILLMAIL_PATH = `./?info=killmail-${KILL_ID}-${KILL_HASH}`;
+export const NEARBY_KILLS_PATH = `${KILLMAIL_PATH}&infoTab=nearby`;
 
 const RIFTER_DNA = `${RIFTER}:2873;3:438;1:5973;1:447;1:2048;1:1541;1:200;400::`;
 
 export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp }[] = [
   { name: 'killmail', path: KILLMAIL_PATH, shows: /Rifter/ },
+  { name: 'kills nearby', path: NEARBY_KILLS_PATH, shows: /Oren Hale/ },
   { name: 'item', path: `./?info=type-${RIFTER}`, shows: /Rifter/ },
   { name: 'place', path: `./?info=place-${JITA}`, shows: /Jita/ },
   { name: 'alliance', path: './?info=alliance-99000001', shows: /Stream Alliance/ },
@@ -132,7 +134,34 @@ function orders() {
   });
 }
 
+function relatedKills(systemId: string) {
+  if (systemId !== String(TAMA)) return {};
+  const at = String(Date.now() - 2 * HOUR_MS - 5 * 60_000);
+  return {
+    [KILL_ID - 1]: {
+      killID: KILL_ID - 1,
+      dttm: { $date: { $numberLong: at } },
+      npc: false,
+      involved: [{ characterID: 95000002, isVictim: false }],
+      victim: { shipTypeID: 621, characterID: 95000003, characterName: 'Oren Hale' },
+      zkb: { hash: KILL_HASH, totalValue: 27_740_255 },
+      locationName: 'Stargate (Kedama)',
+    },
+  };
+}
+
 export async function mockStreamPages(page: Page): Promise<void> {
+  await page.route('https://zkillboard.com/api/related/**', (route) => {
+    const systemId = new URL(route.request().url()).pathname.split('/')[3]!;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        summary: { teamA: { kills: relatedKills(systemId) }, teamB: { kills: [] } },
+      }),
+    });
+  });
   await page.route('https://esi.evetech.net/**', async (route) => {
     const path = new URL(route.request().url()).pathname.replace(/\/$/, '');
     const json = (body: unknown) =>

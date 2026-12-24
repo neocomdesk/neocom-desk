@@ -20111,7 +20111,29 @@
       "other": "Otros",
       "droppedKey": "Resaltado = soltado",
       "droppedCount": "soltados: {{quantity}}",
-      "attackers": "Atacantes"
+      "attackers": "Atacantes",
+      "story": {
+        "tab": "Bajas cercanas",
+        "map_one": "Mapa de {{system}} y los sistemas a un máximo de {{count}} salto",
+        "map_many": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
+        "map_other": "Mapa de {{system}} y los sistemas a un máximo de {{count}} saltos",
+        "spot": "Destruida en {{place}}",
+        "scopeArea": "{{system}} y a un salto, una hora antes y después · zKillboard",
+        "scopeSystem": "{{system}}, una hora antes y después · zKillboard",
+        "thisKill": "Esta baja",
+        "pod": "+ cápsula",
+        "minutes": "{{offset}} min",
+        "tie": {
+          "attackerLost": "Atacante perdido",
+          "victimScored": "Víctima en la baja",
+          "sameAttackers": "Mismos atacantes",
+          "corpmateLost": "Compañero de corporación perdido"
+        },
+        "failed": "No se pudieron leer las bajas cercanas de zKillboard.",
+        "more_one": "{{count}} baja más sin mostrar",
+        "more_many": "{{count}} bajas más sin mostrar",
+        "more_other": "{{count}} bajas más sin mostrar"
+      }
     },
     "sovRaids": {
       "noAlliance": "Este Personaje no está en ninguna alianza, así que no tiene espacio que defender.",

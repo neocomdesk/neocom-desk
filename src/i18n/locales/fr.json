@@ -20111,7 +20111,29 @@
       "other": "Autre",
       "droppedKey": "En surbrillance = lâché",
       "droppedCount": "{{quantity}} lâchés",
-      "attackers": "Attaquants"
+      "attackers": "Attaquants",
+      "story": {
+        "tab": "Destructions proches",
+        "map_one": "Carte de {{system}} et des systèmes à {{count}} saut au plus",
+        "map_many": "Carte de {{system}} et des systèmes à {{count}} sauts au plus",
+        "map_other": "Carte de {{system}} et des systèmes à {{count}} sauts au plus",
+        "spot": "Détruit à {{place}}",
+        "scopeArea": "{{system}} et à un saut, une heure avant et après · zKillboard",
+        "scopeSystem": "{{system}}, une heure avant et après · zKillboard",
+        "thisKill": "Ce kill",
+        "pod": "+ capsule",
+        "minutes": "{{offset}} min",
+        "tie": {
+          "attackerLost": "Attaquant perdu",
+          "victimScored": "Victime sur le kill",
+          "sameAttackers": "Mêmes attaquants",
+          "corpmateLost": "Membre de la corporation perdu"
+        },
+        "failed": "Impossible de lire les kills proches sur zKillboard.",
+        "more_one": "{{count}} autre destruction non affichée",
+        "more_many": "{{count}} autres destructions non affichées",
+        "more_other": "{{count}} autres destructions non affichées"
+      }
     },
     "sovRaids": {
       "noAlliance": "Ce personnage n'est dans aucune alliance, il n'a donc aucun espace à défendre.",
