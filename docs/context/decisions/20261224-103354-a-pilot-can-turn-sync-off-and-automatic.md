@@ -1,0 +1,15 @@
+# Scope decisions — A pilot can turn sync off, and automatic uploads need a reason
+
+_Recorded 2026-12-24._
+
+- **A pilot can turn sync off for everything, or for one group at a time.** The groups are the twelve **What We Store** lines (`SyncedFaqItemId`), not the eighteen collections, so linked records go together. "All sync" also covers any group added later. The only features lost are syncing across devices and the server's spare copy.
+- **It covers every Character and every device.** A pilot protecting their data means all of it, so there is no per-Character switch. The server keeps a small note that sync is off; every device obeys it and keeps its own copy. Rules out a per-device switch: the other device would upload the data again.
+- **Turning a group off deletes its server copy at once, after a short warning.** The server also refuses new uploads for that group, because an open tab on an old build would otherwise put the data back.
+- **Turning it on again merges every device, newest edit wins.** An item deleted while sync was off can return. Rejected: this device wins, which loses work that exists only on another device.
+- **A Character whose login expired stops uploading at once and shows "Log in to delete".** A tooltip says its data is deleted after 90 days without a sync anyway. The deletion runs when the pilot logs in. This is an exception to the no-retry rule in `20260926-223948-delete-all-data-purges-synced-data-immediately.md`, which stays as it is for Delete all data.
+- **The last-synced date is still written with all sync off.** Without it the 90-day clean-up reads the account as abandoned, removes the Character from its Communities and deletes any Community it runs.
+- **Features the pilot opts into are not covered.** Alerts when closed, Communities, fleet ops, Share Links, SRP Claims and Vetting each say what they share when used. A Corp Tax Book is the corporation's record. The pilot's own mining-tax records are theirs, and have a switch. A sidebar lists these exceptions.
+- **No new notice announces sync.** The app already shows enough. The FAQ and the new Settings section link to each other.
+- **The app sends the list of a pilot's Characters only when something uses it:** one of them is in a Corp Tax Book, or the pilot links Discord. Lists nothing uses are deleted. Vetting asks for each Character itself. This narrows "sign-in groups automatically" in `20261119-215741-player-one-persons-characters-in-two-layers.md`.
+- **A member's app reports its losses only when their corporation is set up for it,** meaning the corporation has the Discord bot installed, which is what the server already requires. The app now checks before it sends. This amends `20261221-153013-detected-losses-come-from-zkillboard-on-the-server.md`.
+- **A Director may opt their corporation in to EVE's corporation killmail endpoint** as another source of **Detected Losses**. This reopens the follow-up that decision left, and lifts the ban in `20261221-120746-the-discord-kill-feed-posts-only-the-corporations.md` for the loss list only. The stored Director token needs its own ADR.

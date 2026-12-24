@@ -20,7 +20,7 @@ interface ReportState {
   ids: number[];
 }
 
-const stateKey = (characterId: number) => `reportedLosses:${characterId}`;
+const stateKey = (characterId: number) => `sentLosses:${characterId}`;
 
 function readState(characterId: number): ReportState {
   try {
@@ -66,7 +66,7 @@ export async function reportRecentLosses(
   if (signal.cancelled) return;
   if (fresh.length > 0) {
     const { takesLossReports } = await getSrpStatus(characterId, corporationId);
-    if (signal.cancelled) return;
+    if (signal.cancelled || takesLossReports === undefined) return;
     if (!takesLossReports) {
       writeState(characterId, { at: now, ids: state.ids });
       return;

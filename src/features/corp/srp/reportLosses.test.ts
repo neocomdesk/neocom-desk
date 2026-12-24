@@ -92,6 +92,35 @@ describe('reportRecentLosses', () => {
     expect(mocks.call).toHaveBeenCalledTimes(1);
   });
 
+  it('sends nothing to a server that does not say, and asks again on the next boot', async () => {
+    mocks.status.mockResolvedValueOnce({ corporationId: CORP, enabled: true });
+    await reportRecentLosses(CHARACTER, signal, NOW);
+    expect(mocks.call).not.toHaveBeenCalled();
+    await reportRecentLosses(CHARACTER, signal, NOW + 1000);
+    expect(mocks.call).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends nothing when cancelled during the check, and tries again on the next boot', async () => {
+    mocks.status.mockImplementationOnce(async () => {
+      signal.cancelled = true;
+      return { corporationId: CORP, enabled: true, takesLossReports: true };
+    });
+    await reportRecentLosses(CHARACTER, signal, NOW);
+    expect(mocks.call).not.toHaveBeenCalled();
+    signal.cancelled = false;
+    await reportRecentLosses(CHARACTER, signal, NOW + 1000);
+    expect(mocks.call).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends again what an older app marked as reported before the check existed', async () => {
+    localStorage.setItem(
+      `reportedLosses:${CHARACTER}`,
+      JSON.stringify({ at: NOW - 1000, ids: [1, 2, 3] })
+    );
+    await reportRecentLosses(CHARACTER, signal, NOW);
+    expect(mocks.call.mock.calls[0][2].losses).toHaveLength(3);
+  });
+
   it('does not ask the server when there is no new loss', async () => {
     mocks.losses.mockResolvedValue([]);
     await reportRecentLosses(CHARACTER, signal, NOW);
