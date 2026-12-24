@@ -6,5 +6,5 @@ export async function openPiRemake(
   path: string,
   options: WorldOptions = {}
 ): Promise<void> {
-  await openWorld(page, path, { warm: false, pi: true, ...options });
+  await openWorld(page, path, { pi: true, ...options });
 }

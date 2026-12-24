@@ -54,6 +54,24 @@ const ARDEN_COLONIES: WorldColony[] = [
     expiresInHours: 55,
     idleBasics: 2,
   },
+  {
+    planetId: 40091325,
+    systemId: SYSTEMS.ohbochi,
+    type: 'storm',
+    level: 4,
+    extracts: [2309],
+    heads: 8,
+    expiresInHours: 30,
+  },
+  {
+    planetId: 40091337,
+    systemId: SYSTEMS.ohbochi,
+    type: 'oceanic',
+    level: 4,
+    extracts: [2268],
+    heads: 9,
+    expiresInHours: 20,
+  },
 ];
 
 const MIRA_COLONIES: WorldColony[] = [

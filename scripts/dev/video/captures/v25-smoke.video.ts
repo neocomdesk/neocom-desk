@@ -15,10 +15,14 @@ const shot = async (page: Page, name: string, ms = 2500) => {
 test('V25 smoke', async ({ page }) => {
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await hideSandboxNoise(page);
-  await openPiRemake(page, './planetary-industry');
+  await openPiRemake(page, './planetary-industry?scope=all');
   await shot(page, '01-colonies', 9000);
-  await page.goto('./planetary-industry/plan');
+  await page.goto('./planetary-industry/plan?scope=all');
   await shot(page, '02-plan-improve', 6000);
+  await page.getByRole('button', { name: 'Best to build' }).click();
+  await shot(page, '02b-plan-best', 4000);
+  await page.getByRole('button', { name: 'Make a product' }).click();
+  await shot(page, '02c-plan-product', 4000);
   await page.goto('./planetary-industry/map');
   await shot(page, '03-map', 5000);
 });

@@ -21,6 +21,7 @@ export const ALLIANCE = {
 
 export const SYSTEMS = {
   nourvukaiken: 30001376,
+  ohbochi: 30001435,
   tunttaras: 30001379,
   sarekuwa: 30001377,
   jita: 30000142,
