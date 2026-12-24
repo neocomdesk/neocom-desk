@@ -22,6 +22,15 @@ export interface FleetOpStartingFire {
   startsAt: number;
 }
 
+export interface FleetInviteSentFire {
+  eventId: 'fleetInviteSent';
+  characterId: number;
+  opId: string;
+  opName: string;
+  list: 'signup' | 'waitlist';
+  invitedAt: number;
+}
+
 export function fleetAlertEntries(ops: readonly FleetOp[], characterId: number): FleetAlertEntry[] {
   return ops
     .filter(

@@ -172,6 +172,13 @@ describe('FaqPanel — What We Store', () => {
     }
   });
 
+  it('says what a fleet invite stores, and for how long', () => {
+    renderFaq();
+    expect(document.body.textContent).toMatch(
+      /invites a pilot from the op, it also stores when, plus how many pop-ups were sent .* until the op is deleted/
+    );
+  });
+
   it('names every setting that leaves the device', () => {
     renderFaq();
     const shown = document.body.textContent ?? '';

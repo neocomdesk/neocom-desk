@@ -14,7 +14,7 @@ import { fireUrl } from './fires';
 import { doneByDay, firesByCharacter } from './alertSections';
 import { readFeed } from './feed';
 import { doneFeedEntries } from './feedSelection';
-import { dedupeCharacterName } from './notificationBody';
+import { bodyOnOneLine, dedupeCharacterName } from './notificationBody';
 
 const DONE_PAGE = 10;
 
@@ -76,7 +76,7 @@ export function DoneList({
 
   const entryLink = (entry: NotificationFeedRecord, inGroup: boolean) => {
     const name = nameOf(entry.characterId);
-    const text = dedupeCharacterName(entry.body, name);
+    const text = bodyOnOneLine(dedupeCharacterName(entry.body, name));
     return (
       <Link
         to={fireUrl(entry)}

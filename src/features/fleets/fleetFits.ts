@@ -27,24 +27,28 @@ export interface FleetCatalog {
   match: (fitting: Fitting, fits: readonly FleetFit[]) => FleetFitMatch;
 }
 
+async function loadEftReader() {
+  const [typeByName, slots, mutaplasmids] = await Promise.all([
+    loadItemNameMap(),
+    loadFittingSlots(),
+    loadMutaplasmidLookup().catch(() => undefined),
+  ]);
+  return (text: string) => doctrineFitFromEft(text, typeByName, slots, mutaplasmids);
+}
+
 export function useFleetCatalog(): FleetCatalog | undefined {
   const { t } = useTranslation();
   const load = useCallback(async (): Promise<FleetCatalog> => {
-    const [typeByName, slots, mutaplasmids, types] = await Promise.all([
-      loadItemNameMap(),
-      loadFittingSlots(),
-      loadMutaplasmidLookup().catch(() => undefined),
-      loadTypes(),
-    ]);
+    const [read, types] = await Promise.all([loadEftReader(), loadTypes()]);
     const typeName = (typeId: number) => typeNameOr(t, types[String(typeId)]?.name, typeId);
     const fromEft = (text: string) => {
-      const loaded = doctrineFitFromEft(text, typeByName, slots, mutaplasmids);
+      const loaded = read(text);
       return loaded.ok ? loaded.fitting : null;
     };
     return {
       fromEft,
       readWhole: (text) => {
-        const loaded = doctrineFitFromEft(text, typeByName, slots, mutaplasmids);
+        const loaded = read(text);
         return loaded.ok && loaded.unresolved.length === 0 ? loaded.fitting : null;
       },
       typeName,
@@ -102,6 +106,25 @@ export async function checkFitSkills(
       return [[fit.id, missing] as const];
     })
   );
+}
+
+export async function canFlyAny(
+  characterId: number,
+  fits: readonly FleetFit[]
+): Promise<boolean | null> {
+  if (fits.length === 0) return true;
+  try {
+    const read = await loadEftReader();
+    const readable = fits.flatMap(({ id, eft }) => {
+      const loaded = read(eft);
+      return loaded.ok ? [{ id, fitting: loaded.fitting }] : [];
+    });
+    const missing = await checkFitSkills(characterId, readable);
+    if ([...missing.values()].some((skills) => skills.length === 0)) return true;
+    return missing.size === fits.length ? false : null;
+  } catch {
+    return null;
+  }
 }
 
 export function useFitSkills(characterId: number | null, fits: readonly FitSkillInput[]) {

@@ -25,9 +25,7 @@ function sharedKey(fire: SharedFire): string {
 }
 
 function distanceOf(fire: SharedFire): number {
-  return fire.eventId === 'newCalendarEvent' || fire.eventId === 'calendarEventStarting'
-    ? 0
-    : fire.jumps;
+  return 'jumps' in fire ? fire.jumps : 0;
 }
 
 function rank(fire: SharedFire, update: CharacterUpdate, channels: LiveChannels): number[] {

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { NotificationEventId } from './events';
 import type { NotificationPreferencesValue } from './preferences';
+import { fleetOpPostedChoice } from './fleetOpPostedPrefs';
 import {
   SYNCED_NOTIFICATION_FEED_PREFS_KEY,
   toSyncedFeedPrefs,
@@ -225,5 +226,22 @@ describe('muted Shared Pop corporations (issue #6225)', () => {
     expect(
       withSyncedFeedPrefsApplied(local, toSyncedFeedPrefs(base)).mutedSharedPopCorporations
     ).toEqual([9]);
+  });
+
+  it('carries which posted Fleet ops to alert on, and ignores a blob it cannot read', () => {
+    const fleetOpPosted = {
+      audiences: ['alliance' as const],
+      types: ['mining' as const],
+      flyableOnly: false,
+    };
+    const synced = toSyncedFeedPrefs({ ...base, fleetOpPosted });
+    expect(withSyncedFeedPrefsApplied(base, synced).fleetOpPosted).toEqual(fleetOpPosted);
+    expect(withSyncedFeedPrefsApplied(base, toSyncedFeedPrefs(base))).not.toHaveProperty(
+      'fleetOpPosted'
+    );
+    const unreadable = { ...synced, perCharacter: { 7: { newMail: false } }, fleetOpPosted: 'x' };
+    const applied = withSyncedFeedPrefsApplied(base, unreadable);
+    expect(applied.perCharacter[7]).toHaveProperty('newMail');
+    expect(fleetOpPostedChoice(applied)).toEqual(fleetOpPostedChoice(base));
   });
 });

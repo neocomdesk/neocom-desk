@@ -8572,6 +8572,7 @@
         "industry": "Industry",
         "mail": "Mail",
         "calendar": "In-game calendar",
+        "fleet": "Fleet ops",
         "structures": "Structures",
         "skills": "Skills"
       },
@@ -14457,6 +14458,10 @@
         "title": "Fleet op starting",
         "body": "{{character}}: {{op}} starts within 30 minutes."
       },
+      "fleetOpPosted": {
+        "title": "Fleet op posted",
+        "body": "{{op}}\n{{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Join request for {{community}}",
         "body": "{{name}} asked to join {{community}} and is waiting for you to let them in."
@@ -14472,6 +14477,11 @@
         "lossTitle": "New Loss Claim",
         "lossBody": "{{name}} filed a Loss Claim on {{op}}. Open it to review.",
         "someone": "A pilot"
+      },
+      "fleetInviteSent": {
+        "waitlistTitle": "Waitlist invite sent",
+        "signupTitle": "Fleet invite sent",
+        "body": "{{op}}. Accept it in EVE."
       },
       "corpTaxBookSyncStopped": {
         "title": "Automatic sync stopped",
@@ -16572,6 +16582,10 @@
       "label": "Open in EVE",
       "caption": "Open an item, pilot, corporation, contract or market in your EVE client from a Show info window, a row menu or a contract, or open a new mail to a Community member from a Request."
     },
+    "fleetInvite": {
+      "label": "Fleet invites",
+      "caption": "Invite a pilot from a Fleet Op’s waitlist or sign-ups while you are fleet boss."
+    },
     "corp": {
       "label": "Corporation",
       "caption": "Unlocks the Corporation pages: wallet, jobs, assets, members, structures and moon extractions. Needs the Director, Accountant, Station Manager or Factory Manager role."
@@ -16936,7 +16950,7 @@
         "delete": "Settings › Log out & delete › Delete all data removes every Character's synced data, and the record of which Characters are yours, from our server, then erases this device. Another logged-in device keeps its own copy and can sync it back. Log out of all characters clears this device only. Delete all data also offers to leave your Communities (ticked by default), which deletes what you shared there, plus your Requests and Pledges, right away; untick it to stay in them. A Community's admin can't leave, so a Community you run is skipped: hand it over or delete it, which deletes it for every Member. A Character with no sync for 90 days is removed from its Communities automatically. SRP Claims and Corp Tax Book lines belong to the corporation's records and stay with it; How long is my data stored? says when they go. Shared fleet ops you made for your alliance or a link are deleted too. Ops made for a corporation or a Community stay, as do your sign-ups and attendance on other people's ops, until 30 days after the op ends.",
         "install": "<link>Settings › App & backup › Install this app</link> shows the steps for your browser, or an Install button if it has one. On iPhone and iPad, installing is also what makes notifications work.",
         "update": "The app updates itself in the background. To get a new version right now, go to Settings › App & backup and press Update now or Check for updates. It checks and reloads.",
-        "pushKinds": "Alerts with a known time: a skill level finishing, training stopping or a queue ending, an industry job finishing (yours or your corporation's), a courier delivery due, a contract or market order about to expire, a clone jump ready, a PI extraction finishing or an extractor expiring, a calendar event starting, a structure low on fuel, and EVE timers such as a reinforcement ending. Alerts when closed adds EVE's own notifications, such as a structure under attack, nearby Incursions and raidable skyhooks, and, if you add mail, new mail, for each Character you turn it on for. Everything else, including Community alerts, needs the app open. Quiet time (a daily no-push window, set per device) silences every closed-app push; the alerts still appear in your Alerts list. Turn them on in Settings › Notifications.",
+        "pushKinds": "Alerts with a known time: a skill level finishing, training stopping or a queue ending, an industry job finishing (yours or your corporation's), a courier delivery due, a contract or market order about to expire, a clone jump ready, a PI extraction finishing or an extractor expiring, a calendar event starting, a structure low on fuel, and EVE timers such as a reinforcement ending. Alerts when closed adds EVE's own notifications, such as a structure under attack, nearby Incursions and raidable skyhooks, and, if you add mail, new mail, for each Character you turn it on for. Everything else, including Community alerts, needs the app open. Quiet time (a daily no-push window, set per device) silences every closed-app push except a fleet invite; the alerts still appear in your Alerts list. Turn them on in Settings › Notifications.",
         "permissions": "EVE grants permissions only at login, so plain login asks for everything the pages read, corporation data, structure markets and jump fatigue included. Corporation data is read only as far as a Character's corporation roles allow. Want less? <custom>Log in with custom permissions</custom> on the login page and untick what you'd rather not share; only skills, the skill queue and structure lookup are required. Logging in again later for a Character asks for anything it is missing in one go, except what you unticked. Add more in Settings › Permissions; revoke on <ccp>EVE's authorized apps page</ccp>. Write to EVE permissions are asked for the first time you use one. Alerts when closed has its own separate permission per Character, for notifications and, if you add them, location (nearby alerts) and mail headers (new-mail alerts) only. Server fleet tracking asks for one more permission, fleet reading, the first time you turn it on for an op, and keeps the ones you already gave.",
         "dataLag": "EVE's data is not live. Neocom Desk reuses a Character's own data for 10 minutes (a day for game constants such as item names), or until EVE says it may change, if that is later, so moving between pages doesn't ask again. EVE also holds some data back for minutes, and corporation data for about an hour, so a short timer may already have run out. The age badge by a page's title shows how old its data is: amber after an hour, red after a day. It's hidden on narrow screens; <data>Settings › Cached data</data> lists every source. A Refresh button asks EVE again right away.",
         "alerts": "Alerts are the bell panel (press A). With the app open, it checks each Character and raises Alerts for the events you enabled in Settings › Notifications. With it closed, known-time alerts such as a skill finishing are scheduled up to 72 hours ahead and pushed to devices with notifications on. Alerts when closed is off until you enable it per Character: you authorize that Character a second time, for the permissions listed before you log in (notifications, and location and mail if you include them), and our server checks EVE's notifications and the Character's solar system about every 15 minutes and pushes the types you chose, with their text, and any Incursion or raidable skyhook within your jump limit, via Google's push service. Before any login, Neocom Desk lists the permissions it will ask for and why, including mail, and you can leave mail or location out. If you include mail, our server then reads only your mail headers, never a message, and pushes each new mail's sender and subject to your device through Google's push service. The sender and subject pass through that service and are shown in the pop-up, so they can appear on a lock screen. Our server keeps only the number of the latest mail it handled, and keeps none of them. Turning Alerts when closed off deletes that token. Quiet time, set per device, pauses pushes for a daily window (you can let attacks through); its times and time zone are stored with the device registration. On iPhone and iPad, install the app first.",
@@ -17031,8 +17045,8 @@
           "crashes": "Crash reports: the error, the page it happened on and the addresses of recent requests, which can include EVE character or item IDs. The app doesn't attach your IP address; request and response bodies are never captured; EVE tokens are stripped first. Usage statistics: each page you open, how long you stay and each feature or control you use (adding a widget, sorting or exporting a table, copying, changing a setting, adding a character, turning on an alert or sync grant) is counted in PostHog by its name only, never an ID, a search or a value you chose, and not tied to your character. Turn this off in Settings › App & backup › Analytics.",
           "shareLinks": "Share Links: the appraisal, Fitting, D-Scan or Survey you shared (items, scan text, a Survey's location and notes, and the Character names of whoever started it or pasted a scan), under a random link ID with no account or Character ID. Anyone with the link can read it, and anyone with a Survey link can add scans. It stops working after 7 days and is then deleted automatically, up to a day later. It can't be deleted sooner.",
           "removal": "Removing a character clears it from this device only; adding it back restores its synced copy. That copy is deleted after 90 days with no device syncing it, or right away from Settings › Log out & delete › Delete all data.",
-          "fleetOps": "A fleet op you keep Private stays on this device. One you share with a corporation, alliance, Community or anyone with a link is stored on our server (Google Firebase): the op and its doctrine fits, sign-ups and waitlist (character name and ID, ship, fit, role and, if the pilot shares it, the skill check), and attendance, which holds the character ID of every pilot seen in the fleet, including pilots who never used Neocom Desk, with times, ships and solar systems. An op that reimburses losses also stores its terms and each loss claim: the pilot's name and ID, the killmail link, when and in which ship the loss happened, its value, the claim's state, the amount and any reason the op's creator wrote. The op's creator can also add a claim for any pilot from that pilot's killmail. A claim is seen by the pilot it is for and the op's creator, and is removed with the op. To find the ops shared with you, the app sends each logged-in Character's short-lived EVE access token to our server while it is open and online: about every minute while a shared op you hold is live, every 5 minutes while you hold any other shared op, and every 30 minutes otherwise. The server verifies it, may use it to read that Character's corporation roles, and does not store it. If the fleet boss turns on server tracking for an op, our server also reads that fleet's members from EVE once a minute with the boss's fleet-reading permission, writes the attendance above, and stops by itself after 12 hours or when the op ends.",
-          "writes": "Writes to EVE, only when you act: opening a mail marks it read in EVE, answering a calendar invite sends your reply, Mail sends what you wrote through your account (so do Community invite mails and Pledge mails, once you press Send, and the result mail an SRP officer's Approve or Reject sends the pilot), saving a Fitting to EVE creates or replaces it there, Route Safety's Set waypoints in game replaces your autopilot waypoints, and Open in EVE opens a window in your client. Nothing else is ever written.",
+          "fleetOps": "A fleet op you keep Private stays on this device. One you share with a corporation, alliance, Community or anyone with a link is stored on our server (Google Firebase): the op and its doctrine fits, sign-ups and waitlist (character name and ID, ship, fit, role and, if the pilot shares it, the skill check), and attendance, which holds the character ID of every pilot seen in the fleet, including pilots who never used Neocom Desk, with times, ships and solar systems. If the fleet boss invites a pilot from the op, it also stores when, plus how many pop-ups were sent to that pilot and when the last one was, until the op is deleted. An op that reimburses losses also stores its terms and each loss claim: the pilot's name and ID, the killmail link, when and in which ship the loss happened, its value, the claim's state, the amount and any reason the op's creator wrote. The op's creator can also add a claim for any pilot from that pilot's killmail. A claim is seen by the pilot it is for and the op's creator, and is removed with the op. To find the ops shared with you, the app sends each logged-in Character's short-lived EVE access token to our server while it is open and online: about every minute while a shared op you hold is live, every 5 minutes while you hold any other shared op, and every 30 minutes otherwise. The server verifies it, may use it to read that Character's corporation roles, and does not store it. If the fleet boss turns on server tracking for an op, our server also reads that fleet's members from EVE once a minute with the boss's fleet-reading permission, writes the attendance above, and stops by itself after 12 hours or when the op ends.",
+          "writes": "Writes to EVE, only when you act: opening a mail marks it read in EVE, answering a calendar invite sends your reply, Mail sends what you wrote through your account (so do Community invite mails and Pledge mails, once you press Send, and the result mail an SRP officer's Approve or Reject sends the pilot), saving a Fitting to EVE creates or replaces it there, Route Safety's Set waypoints in game replaces your autopilot waypoints, Open in EVE opens a window in your client, and Invite on a Fleet Op sends that pilot a fleet invite. Nothing else is ever written.",
           "export": "Backups (Settings › App & backup) are password-encrypted files, login tokens included. One is written only when you press the button, and saved only where you put it. We never see it."
         },
         "privacyLink": "Full details are in the <privacy>Privacy Policy</privacy>."
@@ -17256,6 +17270,7 @@
         "newCalendarEvent": "New calendar event",
         "calendarEventStarting": "Calendar event starting",
         "fleetOpStarting": "Fleet op starting",
+        "fleetOpPosted": "Fleet op posted",
         "contractAccepted": "Contract accepted",
         "contractCompleted": "Contract completed",
         "contractFailed": "Contract failed",
@@ -17278,12 +17293,20 @@
         "vettingShared": "New vetting report",
         "corpTaxBookSyncStopped": "Corp Tax Book Automatic sync stopped",
         "claimFiled": "New SRP or Loss Claim",
+        "fleetInviteSent": "Fleet invite sent",
         "priceAlertTriggered": "Quickbar price alert",
         "shipLost": "Ship lost",
         "characterNeedsLogin": "Character needs to log in again"
       },
       "vettingSharedHint": "Sent when a pilot shares a report with your corporation. Reaches reviewers who opened Vetting in the last 30 days.",
       "claimFiledHint": "Sent when a pilot files an SRP Claim, or a Loss Claim on a Fleet Op you created. SRP Claims reach SRP officers who opened SRP in the last 30 days.",
+      "fleetInviteSentHint": "Sent when the fleet boss invites you from a Fleet Op you signed up for or are waiting on. The first one comes through Quiet time.",
+      "fleetOpPosted": {
+        "whichOps": "Which ops",
+        "postedTo": "Posted to",
+        "flyableOnly": "Only ops with a ship I can fly",
+        "nothingPicked": "No alerts until you pick at least one of each."
+      },
       "corpTaxBookSyncStoppedHint": "Sent when our server stops your corporation's Automatic sync. Reaches the book's editors who opened the Corp Tax Book in the last 30 days.",
       "extractorExpiringHint": "Arrives up to 72 hours ahead, even with the app closed. Open the app at least that often to keep it current. Planetary Industry always shows the real expiry.",
       "mercenaryDenReinforcedHint": "Arrives up to 72 hours ahead, even with the app closed. Open the app at least that often to keep it current. A den that leaves reinforcement early can still send it.",
@@ -17368,6 +17391,7 @@
         "feed": "Alerts"
       },
       "columnWarnAhead": "Warn ahead",
+      "columnOptions": "Options",
       "columnCharacters": "Characters",
       "topicsLabel": "Topics",
       "backToTopics": "All topics",
@@ -17445,7 +17469,7 @@
         "coveredUntil": "Covered until {{time}}. Open the app to extend.",
         "loginTitle": "Closed: attacks, war, mail, nearby",
         "serverTitle": "Closed: prices, communities, claims",
-        "serverDetail": "Price alerts, community news, vetting shares and claims. No login needed.",
+        "serverDetail": "Price alerts, community news, vetting shares, claims and fleet invites. No login needed.",
         "quietAttacks": "{{start}} to {{end}} for the closed app. Attacks still come through.",
         "quietAll": "{{start}} to {{end}} for the closed app.",
         "testTitle": "Test it",
@@ -25905,9 +25929,26 @@
       "actions": "Actions",
       "meta_one": "{{count}} waiting, longest {{longest}}",
       "meta_other": "{{count}} waiting, longest {{longest}}",
-      "inviteHint": "To invite a pilot, copy their name and paste it into the invite box of your fleet window.",
       "moveToTop": "Move to top",
       "remove": "Remove from waitlist"
+    },
+    "invite": {
+      "action": "Invite",
+      "again": "Invite again",
+      "sent": "Invited",
+      "sentAgo": "Invited {{ago}}",
+      "failed": "Invite failed",
+      "noAnswer": "No answer",
+      "failedFor": "{{name}}: {{reason}}",
+      "unrecorded": "{{name}} was invited in EVE but got no pop-up from the app.",
+      "accept": "Accept it in EVE as {{name}}.",
+      "grantTitle": "Invite to fleet",
+      "grantHint": "EVE asks you once. Until then, copy the pilot’s name and paste it into the invite box of your fleet window.",
+      "noFleet": "You are not in a fleet in EVE. Form one, then invite again.",
+      "offline": "You are offline. Nothing was sent.",
+      "unconfirmed": "No answer from EVE, so the invite may or may not have been sent.",
+      "refused": "EVE said: {{message}}",
+      "unknown": "EVE refused the invite."
     },
     "attendance": {
       "title": "Attendance",

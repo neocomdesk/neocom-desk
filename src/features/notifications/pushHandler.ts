@@ -19,6 +19,7 @@ import {
   vettingSharedText,
   corpTaxBookSyncStoppedText,
   claimFiledText,
+  fleetInviteSentText,
   communityRequestPledgedText,
   newMailText,
   priceAlertText,
@@ -176,6 +177,12 @@ async function presentServerFire(
       return { ...corpTaxBookSyncStoppedText(t, fire), feedKey };
     case 'claimFiled':
       return { ...claimFiledText(t, fire), feedKey, path: claimFiledPath(fire) };
+    case 'fleetInviteSent':
+      return {
+        ...fleetInviteSentText(t, fire),
+        feedKey,
+        path: occurrencePath(fire.eventId, feedKey),
+      };
     case 'newMail': {
       const character =
         (await withinBudget(

@@ -16,6 +16,7 @@ import {
 import {
   parseAttendanceUpload,
   parseCloseInput,
+  parseInviteInput,
   parseListInput,
   parseManageEntryInput,
   parsePublishInput,
@@ -23,6 +24,7 @@ import {
   parseSetEntryInput,
   parseSetReadinessInput,
 } from './fleetOps.js';
+import { recordFleetInvite } from './fleetInvite.js';
 import { esiCharacterNames } from './esiNames.js';
 import { liveOfficerCheck } from './fleetOpsEsi.js';
 import {
@@ -136,6 +138,15 @@ export function fleetActions({ verifyToken, releaseGrant, discordPost }: FleetAc
         auth: 'signedIn',
         run: ({ caller, data }) =>
           manageFleetEntry(fleetDeps(), caller, parseManageEntryInput(data)),
+      },
+      recordFleetInviteCallable: {
+        auth: 'signedIn',
+        run: ({ caller, data }) =>
+          recordFleetInvite(
+            { ...fleetDeps(), push: getMessaging() },
+            caller,
+            parseInviteInput(data)
+          ),
       },
       uploadFleetAttendanceCallable: {
         auth: 'signedIn',

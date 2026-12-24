@@ -135,6 +135,8 @@ describe('fleet op starting alert link', () => {
 
   it('opens the op, not the list', () => {
     expect(occurrencePath('fleetOpStarting', key)).toBe('/fleets/op-1');
+    expect(occurrencePath('fleetOpPosted', '7:fleetOpPosted:op-1')).toBe('/fleets/op-1');
+    expect(occurrencePath('fleetInviteSent', '7:fleetInviteSent:op-1:99')).toBe('/fleets/op-1');
     expect(notificationUrlForSubject('fleetOpStarting', undefined, 7, key)).toBe(
       '/fleets/op-1?character=7'
     );

@@ -26,6 +26,7 @@ import { incursionDomain } from './incursions';
 import { skyhookNearbyDomain } from './skyhooksNearby';
 import { communitiesDomain } from './communities';
 import { fleetOpsDomain } from './fleetOps';
+import { fleetOpsPostedDomain } from './fleetOpsPosted';
 import { killsDomain } from './kills';
 import { mercenaryDensDomain } from './mercenaryDens';
 import { acceleratorDomain } from './accelerator';
@@ -62,6 +63,7 @@ export const POLL_DOMAINS: readonly PollDomain[] = [
   skyhookNearbyDomain,
   communitiesDomain,
   fleetOpsDomain,
+  fleetOpsPostedDomain,
   killsDomain,
   mercenaryDensDomain,
   acceleratorDomain,

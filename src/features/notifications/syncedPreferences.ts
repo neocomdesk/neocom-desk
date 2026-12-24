@@ -17,6 +17,7 @@ export interface SyncedFeedPrefs {
   eveNotificationTypesByCharacter: Record<number, Record<string, boolean>>;
   thresholdsByCharacter: Record<number, CharacterEventThresholds>;
   mutedSharedPopCorporations?: number[];
+  fleetOpPosted?: unknown;
 }
 
 function extractFeedFromEventMap(
@@ -71,6 +72,7 @@ export function toSyncedFeedPrefs(value: NotificationPreferencesValue): SyncedFe
     ...(value.mutedSharedPopCorporations === undefined
       ? {}
       : { mutedSharedPopCorporations: [...value.mutedSharedPopCorporations] }),
+    ...(value.fleetOpPosted === undefined ? {} : { fleetOpPosted: value.fleetOpPosted }),
   };
 }
 
@@ -192,6 +194,10 @@ export function withSyncedFeedPrefsApplied(
 
   if (synced.mutedSharedPopCorporations !== undefined) {
     next = { ...next, mutedSharedPopCorporations: [...synced.mutedSharedPopCorporations] };
+  }
+
+  if (synced.fleetOpPosted !== undefined) {
+    next = { ...next, fleetOpPosted: synced.fleetOpPosted };
   }
 
   return next;

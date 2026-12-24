@@ -71,6 +71,7 @@ describe('NOTIFICATION_EVENT_ENTRIES', () => {
       'vettingShared',
       'corpTaxBookSyncStopped',
       'claimFiled',
+      'fleetInviteSent',
     ]);
   });
 });

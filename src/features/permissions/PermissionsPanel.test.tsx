@@ -146,7 +146,7 @@ describe('PermissionsPanel — every Permission', () => {
     expect(shown).toEqual(catalogue);
   });
 
-  it('lists the six write features under a Write to EVE heading', () => {
+  it('lists the seven write features under a Write to EVE heading', () => {
     mockedGrantedScopes.mockReturnValue([...PRE_6102_BASE]);
     mockedLoadRoles.mockReturnValue(new Promise(() => {}));
     renderPanel();
@@ -159,6 +159,7 @@ describe('PermissionsPanel — every Permission', () => {
       'Save Fittings to EVE',
       'Autopilot waypoints',
       'Open in EVE',
+      'Fleet invites',
     ];
     expect(section.getAllByRole('listitem')).toHaveLength(labels.length);
     for (const label of labels) {

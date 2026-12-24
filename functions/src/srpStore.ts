@@ -44,7 +44,7 @@ import { takeFetchSlot } from './srpThrottle.js';
 import { requireLiveRoles, verifyCallerToken, fail, type Caller } from './actorAuth.js';
 import { HOUR_MS } from './timeConstants.js';
 import { srpClaimFiledFires } from './claimFiledAlert.js';
-import { notifyClaimFiled, type ClaimPushDeps } from './claimFiledPush.js';
+import { notifyServerEvent, type ServerEventNotifyDeps } from './serverEventNotify.js';
 
 export const SRP_OFFICER_TTL_MS = HOUR_MS;
 
@@ -330,7 +330,7 @@ export interface OfficerClaimPost {
   solarSystemId?: number;
 }
 
-export interface SrpFileDeps extends SrpDeps, Omit<ClaimPushDeps, 'db' | 'now'> {
+export interface SrpFileDeps extends SrpDeps, Omit<ServerEventNotifyDeps, 'db' | 'now'> {
   killmails: SrpKillmailSource;
   officerPost?: (corporationId: number, claim: OfficerClaimPost) => Promise<void>;
 }
@@ -564,7 +564,8 @@ export async function fileSrpClaim(
     pilotName: member.characterName,
     filedAt: now,
   };
-  await notifyClaimFiled(
+  await notifyServerEvent(
+    'claimFiled',
     deps,
     async (at) => {
       const officers = await officersOf(deps.db, corporationId).get();

@@ -27,6 +27,7 @@ export const SCOPE_GROUPS = [
   'fittingsWrite',
   'autopilot',
   'openWindow',
+  'fleetInvite',
   'corp',
   'structureMarkets',
   'jumpFatigue',
@@ -145,6 +146,12 @@ export const PERMISSIONS: Record<ScopeGroup, PermissionMeta> = {
   openWindow: {
     labelKey: 'permissions.openWindow.label',
     captionKey: 'permissions.openWindow.caption',
+    defaultOn: false,
+    section: 'write',
+  },
+  fleetInvite: {
+    labelKey: 'permissions.fleetInvite.label',
+    captionKey: 'permissions.fleetInvite.caption',
     defaultOn: false,
     section: 'write',
   },
@@ -782,6 +789,11 @@ export const ESI_REGISTRY = {
     route: '/fleets/{fleet_id}/members',
     scope: 'esi-fleets.read_fleet.v1',
     group: 'fleets',
+  },
+  postFleetMember: {
+    route: '/fleets/{fleet_id}/members',
+    scope: 'esi-fleets.write_fleet.v1',
+    group: 'fleetInvite',
   },
 } as const satisfies Record<EndpointName, EsiEndpointSpec>;
 

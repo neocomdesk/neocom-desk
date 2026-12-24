@@ -7,7 +7,7 @@ import { formatAge } from '@/lib/age';
 import { CharacterBand } from './CharacterBand';
 import { firesByCharacter } from './alertSections';
 import type { AlertTypeGroup } from './alertGroups';
-import { dedupeCharacterName } from './notificationBody';
+import { bodyLines, bodyOnOneLine, dedupeCharacterName } from './notificationBody';
 import { FIRES_PAGE, fireUrl } from './fires';
 
 export function AlertFires({
@@ -36,6 +36,7 @@ export function AlertFires({
   const rows = (fires: readonly NotificationFeedRecord[]) =>
     fires.map((fire) => {
       const body = dedupeCharacterName(fire.body, nameOf(fire.characterId));
+      const { head, rest: detail } = bodyLines(body);
       const fired = new Date(fire.firedAt);
       return (
         <li
@@ -49,18 +50,23 @@ export function AlertFires({
               onClick={() => onNavigate(fire)}
               className="block rounded-xs font-semibold hover:underline"
             >
-              {body}
+              {head}
             </Link>
-            <time
-              dateTime={fired.toISOString()}
-              className="block text-xs tabular-nums text-text-dim"
-            >
-              {formatAge(Math.max(0, now - fire.firedAt), t)}
-            </time>
+            <span className="block overflow-hidden text-xs text-text-dim">
+              <span className="-ml-3 flex flex-wrap">
+                {detail !== '' && <span className="pl-3">{detail}</span>}
+                <time
+                  dateTime={fired.toISOString()}
+                  className="relative pl-3 whitespace-nowrap tabular-nums before:absolute before:left-1 before:content-['·']"
+                >
+                  {formatAge(Math.max(0, now - fire.firedAt), t)}
+                </time>
+              </span>
+            </span>
           </div>
           <IconButton
             icon={<Icon.Done />}
-            label={t('alerts.panel.dismissFire', { body })}
+            label={t('alerts.panel.dismissFire', { body: bodyOnOneLine(body) })}
             variant="plain"
             size="row"
             onClick={() => onDismiss(ordered, ordered.indexOf(fire))}

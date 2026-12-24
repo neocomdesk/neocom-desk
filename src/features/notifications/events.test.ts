@@ -55,9 +55,11 @@ describe('NOTIFICATION_EVENTS', () => {
       'communityMemberJoined',
       'communityRequestPledged',
       'fleetOpStarting',
+      'fleetOpPosted',
       'vettingShared',
       'corpTaxBookSyncStopped',
       'claimFiled',
+      'fleetInviteSent',
     ]);
   });
 
@@ -161,6 +163,7 @@ describe('NOTIFICATION_EVENTS', () => {
       'walletBalanceChanged',
       'communityMemberJoined',
       'communityRequestPledged',
+      'fleetOpPosted',
     ]);
   });
 });

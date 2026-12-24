@@ -40,3 +40,18 @@ export function getFleetMembers(
     endpointId: 'getFleetMembers',
   });
 }
+
+export function postFleetMember(
+  bossId: number,
+  fleetId: number,
+  characterId: number,
+  options: EndpointOptions = {}
+): Promise<EsiResult<void>> {
+  return esiFetch<void>(`/fleets/${fleetId}/members`, {
+    ...options,
+    characterId: bossId,
+    method: 'POST',
+    body: { character_id: characterId, role: 'squad_member' },
+    endpointId: 'postFleetMember',
+  });
+}
