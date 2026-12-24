@@ -50,7 +50,9 @@ export function GroupCombat({ read }: { read: KillReportRead }) {
           {report.ships.length > 0 && (
             <HullColumn
               title={t('travel.pilot.ships.used')}
-              name={(id) => names.get(id) ?? t('common.unknownType', { id })}
+              name={(id) =>
+                names.get(id) ?? (names.size === 0 ? '…' : t('common.unknownType', { id }))
+              }
               hulls={report.ships.map(([shipTypeId, kills, losses, fit]) => ({
                 shipTypeId,
                 count: <ShipUseCounts ship={{ shipTypeId, kills, losses }} />,
