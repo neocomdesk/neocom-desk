@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { mswServer } from '@/test/msw';
 import {
   completeAlertsLogin,
+  completeCorpKillmailsLogin,
   completeCorpSyncLogin,
   completeFeederGrantLogin,
   completeOwnCorpGrantLogin,
@@ -10,13 +11,14 @@ import {
   loginIntentFor,
   scopesForRetry,
   startAlertsLogin,
+  startCorpKillmailsLogin,
   startCorpSyncLogin,
   startFeederGrantLogin,
   startOwnCorpGrantLogin,
   startLogin,
   LoginError,
 } from './session';
-import { CORP_SYNC_SCOPES, FEEDER_SYNC_SCOPES } from './corpSyncScopes';
+import { CORP_KILLMAIL_SCOPES, CORP_SYNC_SCOPES, FEEDER_SYNC_SCOPES } from './corpSyncScopes';
 import { db } from '@/db';
 
 const cfg = { clientId: 'client-abc', redirectUri: 'https://app.example/neocom-desk/callback' };
@@ -122,6 +124,29 @@ describe('completeCorpSyncLogin', () => {
       LoginError
     );
     expect(await db.tokens.count()).toBe(0);
+  });
+});
+
+describe('corporation killmail grant round trip', () => {
+  it('asks for its two scopes, carries the corporation, and stores nothing', async () => {
+    const url = await startCorpKillmailsLogin(111, 98000001, cfg);
+    expect(new URL(url).searchParams.get('scope')).toBe(CORP_KILLMAIL_SCOPES.join(' '));
+    expect(loginIntentFor(stateOf(url))).toEqual({
+      kind: 'corpKillmails',
+      characterId: 111,
+      corporationId: 98000001,
+    });
+    expect(await completeCorpKillmailsLogin({ code: 'c', state: stateOf(url) }, cfg)).toMatchObject(
+      { characterId: 111, corporationId: 98000001 }
+    );
+    expect(await db.tokens.count()).toBe(0);
+  });
+
+  it('is not interchangeable with a Corp Tax Book sync round trip', async () => {
+    const sync = stateOf(await startCorpSyncLogin(111, 98000001, cfg));
+    await expect(
+      completeCorpKillmailsLogin({ code: 'c', state: sync }, cfg)
+    ).rejects.toBeInstanceOf(LoginError);
   });
 });
 

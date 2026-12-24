@@ -363,7 +363,8 @@ here — they go one per file in `docs/context/decisions/`.
   and from a **Group Stock Claim**, which is a hold on stock.
 - **Detected Loss**: A corporation member's ship loss the server recorded
   before anyone filed an **SRP Claim** for it, from the corporation's public
-  losses on zKillboard or reported by a member's app. One per killmail,
+  losses on zKillboard, reported by a member's app, or read from the corporation's
+  own killmails when a Director turns that on. One per killmail,
   kept 30 days, readable by officers only. Not a claim: nothing is owed until a
   pilot files one.
 - **Reimbursement**: The ISK a corporation repays on an approved **SRP Claim**,

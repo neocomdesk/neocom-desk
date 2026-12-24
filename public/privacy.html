@@ -147,6 +147,20 @@
         days.
       </p>
       <p>
+        Directors have another. If a CEO or Director turns on
+        <strong>corporation killmails</strong> on a corporation's Detected losses page, they
+        authorize their character a second time on EVE's login page, for two permissions only: the
+        corporation's killmails and the character's corporation roles. An encrypted copy of that
+        separate token is stored on the app operator's server (Google Firebase), one per
+        corporation, and about every 15 minutes the server uses it to read the corporation's
+        killmails and add its losses to Detected Losses. Kills are not kept. It is never written to
+        your device or to logs. The token is deleted and revoked with EVE when that character or any
+        Director of the corporation turns it off, when the character is no longer a Director or
+        leaves the corporation, when EVE stops accepting it, or once no device has synced the
+        character for 90 days. If it stops by itself, the character's name and the reason stay until
+        someone turns it on again or disables it.
+      </p>
+      <p>
         Moon owners have another. If your corporation joins another corporation's Corp Tax Book as a
         moon owner, so that book collects moon mining tax at your refineries, the officer who
         connects it authorizes their character a second time on EVE's login page, for a narrow set
@@ -285,9 +299,12 @@
           name). The corporation's CEO, Directors and Accountants can read all of it; a pilot can
           read only their own claims. Officers also see Detected Losses: member ship losses found
           before anyone filed a claim (the killmail, the pilot's character ID, the hull, solar
-          system and value), kept 30 days. Only if the corporation has the Discord bot, they come
-          from zKillboard and from each member's own app, which sends that member's losses from the
-          last 30 days by itself. The only loss details sent are the killmail ID and hash.
+          system and value), kept 30 days. If the corporation has the Discord bot, they come from
+          zKillboard and from each member's own app, which sends that member's losses from the last
+          30 days by itself. The only loss details the app sends are the killmail ID and hash. With
+          or without the bot, they also come from the corporation's own killmails if a Director
+          turned on corporation killmails; members' apps then send nothing while those reads work.
+          If the corporation set a Discord channel for losses, new Detected Losses are posted there.
         </li>
         <li>
           <strong>Corp Tax Book:</strong> what each character mined at the refineries the book
@@ -572,6 +589,11 @@
           Corp Tax Book Automatic sync token: until the officer or the corporation's CEO turns it
           off, the book is turned off, the officer loses the role or leaves the corporation, EVE
           stops accepting it, or the 90-day idle clean-up above.
+        </li>
+        <li>
+          Corporation killmails token: until that character or any Director of the corporation turns
+          it off, the character is no longer a Director or leaves the corporation, EVE stops
+          accepting it, or the 90-day idle clean-up above.
         </li>
         <li>
           Moon owner token: until the moon owner's corporation leaves the Corp Tax Book or is

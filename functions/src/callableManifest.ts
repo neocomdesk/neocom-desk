@@ -81,6 +81,8 @@ export const CALLABLE_ACTIONS = {
     'fileSrpClaimCallable',
     'reportLossesCallable',
     'listDetectedLossesCallable',
+    'saveCorpKillmailGrantCallable',
+    'revokeCorpKillmailGrantCallable',
     'previewSrpDoctrineCheckCallable',
     'getSrpClaimValuesCallable',
     'saveSrpDoctrineCallable',

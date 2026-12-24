@@ -17922,7 +17922,7 @@
           "contractHistory": "Un año de tus propios contratos, más que los 30 días que devuelve EVE. Se elimina con el personaje. No va en las copias de seguridad.",
           "jobHistory": "Trabajos de industria entregados, conservados después de que EVE deje de listarlos. Se eliminan con el personaje.",
           "login": "Tu token de inicio de sesión de EVE.",
-          "loginNote": "Nunca sale de este dispositivo. Algunas funciones opcionales guardan en cambio un token aparte y cifrado en nuestro servidor. Alertas con la app cerrada guarda uno limitado a notificaciones, más ubicación y cabeceras de correo si los añades, por cada personaje en el que lo actives, y se borra cuando lo desactivas o quitas el personaje. El seguimiento de flotas en el servidor añade un permiso más, lectura de flota, a ese mismo token para el jefe de flota que lo activa, o crea un token solo con ese permiso; lee la flota una vez por minuto, se detiene solo a las 12 horas o cuando termina la operación, y un token que solo tiene ese permiso se borra entonces. La sincronización automática de un Libro de impuestos de la corp guarda uno con algunas lecturas de corporación para el oficial que la activa, y se borra cuando él o el CEO la desactivan o él pierde el rol. Unirse a un Libro de impuestos de la corp como propietario de luna guarda uno limitado al registro de minería y las ubicaciones de estructuras de esa corporación y a las notificaciones del personaje que conecta, y se borra cuando el propietario de la luna sale del libro o es expulsado.",
+          "loginNote": "Nunca sale de este dispositivo. Algunas funciones opcionales guardan en cambio un token aparte y cifrado en nuestro servidor. Alertas con la app cerrada guarda uno limitado a notificaciones, más ubicación y cabeceras de correo si los añades, por cada personaje en el que lo actives, y se borra cuando lo desactivas o quitas el personaje. El seguimiento de flotas en el servidor añade un permiso más, lectura de flota, a ese mismo token para el jefe de flota que lo activa, o crea un token solo con ese permiso; lee la flota una vez por minuto, se detiene solo a las 12 horas o cuando termina la operación, y un token que solo tiene ese permiso se borra entonces. La sincronización automática de un Libro de impuestos de la corp guarda uno con algunas lecturas de corporación para el oficial que la activa, y se borra cuando él o el CEO la desactivan o él pierde el rol. Unirse a un Libro de impuestos de la corp como propietario de luna guarda uno limitado al registro de minería y las ubicaciones de estructuras de esa corporación y a las notificaciones del personaje que conecta, y se borra cuando el propietario de la luna sale del libro o es expulsado. Los killmails de la corporación guardan uno que solo lee los killmails de una corporación y los roles de corporación del Director, para el Director que los activa, y se borra cuando cualquier Director los desactiva o cuando el Director que los activó pierde el rol.",
           "preferences": "Ajustes de pantalla (tamaño de texto, formato de hora) y los órdenes, filtros y secciones que recuerda cada página.",
           "ansiblex": "La lista de puertas de salto Ansiblex de Seguridad de ruta y si Seguridad de ruta la usa. El acceso a estructuras es información privada de la alianza, así que nunca sale de este dispositivo."
         },
@@ -17940,8 +17940,8 @@
         },
         "corp": {
           "title": "Guardado para tu corporación",
-          "description": "Solo si tu corporación usa SRP, un Libro de impuestos de la corp o el bot de Discord, o compartiste un informe de verificación con una corporación. Son registros de la corporación, no tuyos: están en nuestro servidor (Google Firebase) bajo el ID de la corporación, y Borrar todos los datos los deja con ella. Un informe de verificación es la excepción: el piloto puede borrar el suyo desde su página de estado.",
-          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones. También Pérdidas detectadas: una pérdida que el servidor encontró antes de que alguien presentara una reclamación (el killmail, el ID del piloto, el casco, el sistema y el valor), que se conserva 30 días y solo leen los oficiales. Si tu corporación tiene el bot de Discord, la app de un miembro también envía las pérdidas de ese miembro de los últimos 30 días: solo el ID y el hash del killmail, y nada si el bot no está instalado.",
+          "description": "Solo si tu corporación usa SRP, un Libro de impuestos de la corp, el bot de Discord o los killmails de la corporación, o compartiste un informe de verificación con una corporación. Son registros de la corporación, no tuyos: están en nuestro servidor (Google Firebase) bajo el ID de la corporación, y Borrar todos los datos los deja con ella. Un informe de verificación es la excepción: el piloto puede borrar el suyo desde su página de estado.",
+          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones. También Pérdidas detectadas: una pérdida que el servidor encontró antes de que alguien presentara una reclamación (el killmail, el ID del piloto, el casco, el sistema y el valor), que se conserva 30 días y solo leen los oficiales. Si tu corporación tiene el bot de Discord, la app de un miembro también envía las pérdidas de ese miembro de los últimos 30 días: solo el ID y el hash del killmail, y nada si el bot no está instalado. Si un Director activa los killmails de la corporación, nuestro servidor lee los killmails de la corporación cada 15 minutos y añade las pérdidas a Pérdidas detectadas. Las bajas causadas no se guardan y las apps de los miembros no envían sus pérdidas mientras esas lecturas funcionen. El servidor guarda entonces un inicio de sesión cifrado de ese Director hasta que se desactive o se detenga.",
           "corpTaxBook": "El Libro de impuestos de la corp: lo que cada personaje minó en las refinerías que cubre (miembros de la corp, invitados y mineros en refinerías de un propietario de luna para el que cobra), los avisos de retraso enviados, los pagos que cubren los días más antiguos de cada minero, las condonaciones y correcciones (un oficial puede revertir una, y queda registrada como revertida), el día hasta el que cada minero consta como pagado, el límite de un oficial sobre cuánto de un día corto se perdona, las declaraciones propias de un minero de «lo pagué de otra forma» y las disputas de una línea con las respuestas de los oficiales, un registro de quién hizo cada cosa, y qué libros facturan a cada personaje (guardado bajo el ID de ese personaje), los grupos de personajes que un oficial creó o quitó (los personajes de un minero, y los que un oficial añadió por nombre desde fuera de la corporación, que no ven nada del grupo hasta que su dueño inicia sesión con ellos). Si uno de tus personajes está en un Libro de impuestos de la corp (su corporación tiene uno, o un libro lo factura o lo agrupa), o cuando vinculas Discord, la app también demuestra qué personajes son tuyos, como un solo jugador. Si no, esa lista no se envía, y una lista que ya nada usa se borra (se comprueba a diario). De cada uno se guardan un hash de propietario unidireccional y el momento en que se demostró (nunca un token), que solo lee nuestro servidor, y una corporación ve un enlace solo para un personaje de su propio libro. El CEO, los directores, los contables y los contables júnior leen el libro entero; un miembro de la corp lee solo sus propias líneas; un propietario de luna lee solo su propio volumen minado, tasa, importe adeudado y pagos, nunca lo que debe cada minero. El enlace de un aviso de retraso, enviado por correo, muestra ese aviso y lo que el minero debe ahora a quien tenga el enlace. Con Compartir pops activado, el pop de cada luna compartida (refinería, luna, hora del pop, composición del mineral si se comparte, notas y tasa, nunca ISK) se guarda para los pilotos de las audiencias que eligieron los oficiales, hasta que expire el cinturón; el bloqueo de una corporación que comparte, hecho por un administrador de Comunidad, se guarda en la Comunidad.",
           "vetting": "Verificación: de un piloto que solicitó entrar en una corporación o compartió una revisión con ella, un informe de lo que encontró una lectura de sus personajes. Contiene el nombre, la corporación, la edad y los puntos de habilidad de cada personaje, las banderas alzadas con hasta 10 filas detrás de cada una (con quién fue una fila de cartera, contrato, contacto o correo, cuándo, y los ISK), y todas las filas que devolvió la lectura, guardadas como se leyeron: los últimos 30 días de diario de cartera y contratos, todos los contactos, cabeceras de correo (quién escribió a quién, nunca un asunto ni un texto), todas las habilidades entrenadas, historial de corporaciones e historial de bajas de zKillboard (los últimos 12 meses de bajas y pérdidas, quién participó), que los oficiales de la corporación pueden explorar, la nota del piloto y sus respuestas a las preguntas de la corporación, el enlace de invitación del que partió, y quién lo abrió o decidió. No se guarda ningún asunto ni texto de correo, ni ningún inicio de sesión. El CEO, los directores y los gestores de personal de la corporación lo leen; el piloto ve quién lo abrió y puede borrarlo. También la lista de vigilancia, las preguntas, los enlaces de invitación y los ajustes de la corporación, y cuáles de sus revisores abrieron la página de verificación en los últimos 30 días, usado solo para enviar la alerta de un informe nuevo."
         },
@@ -25152,7 +25152,10 @@
         "retentionDelete_one": "Eliminó {{count}} reclamación cerrada antigua",
         "retentionDelete_many": "Eliminó {{count}} reclamaciones cerradas antiguas",
         "retentionDelete_other": "Eliminó {{count}} reclamaciones cerradas antiguas",
-        "other": "Otra actividad"
+        "other": "Otra actividad",
+        "killmailsOn": "Activó los killmails de la corporación",
+        "killmailsOff": "Desactivó los killmails de la corporación",
+        "killmailsStopped": "Los killmails de la corporación se detuvieron: {{reason}}"
       },
       "history": {
         "loadOlder": "Cargar anteriores",
@@ -25539,11 +25542,70 @@
       "pilotFallback": "Piloto {{id}}",
       "empty": {
         "title": "No se han detectado pérdidas",
-        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app."
+        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app.",
+        "hintOn": "Las pérdidas nuevas se añaden cada 15 minutos."
       },
       "loadFailed": "No se pudieron cargar las pérdidas detectadas",
       "pilotUnknown": "Piloto desconocido",
-      "capped": "Se muestran las {{shown}} pérdidas más recientes."
+      "capped": "Se muestran las {{shown}} pérdidas más recientes.",
+      "source": {
+        "off": "En esta lista pueden faltar pérdidas que nunca llegan a zKillboard.",
+        "askDirector": "Un Director puede activar los killmails de la corporación para verlas todas.",
+        "failing": "No se pueden obtener los killmails de la corporación en segundo plano con el inicio de sesión de {{name}}.",
+        "reason": {
+          "role-lost": "{{name}} ya no es Director",
+          "left-corp": "{{name}} dejó la corporación",
+          "token-revoked": "el acceso de EVE de {{name}} se quitó o expiró",
+          "esi-refused": "EVE ya no deja que el inicio de sesión de {{name}} lea los killmails",
+          "grant-unreadable": "no se puede leer el inicio de sesión guardado",
+          "unknown": "no se pudo continuar"
+        },
+        "turnOn": "Activar killmails de la corporación",
+        "turnOff": "Desactivar",
+        "turnOffKillmails": "Desactivar killmails de la corporación",
+        "reauthorize": "Reautorizar",
+        "setup": "Configurar",
+        "disable": "Desactivar",
+        "disableInfo": {
+          "title": "Qué ocurre al desactivar",
+          "text": "Con el bot de Discord, las pérdidas siguen llegando cuando los miembros abren la app. Los killmails de la corporación ya no se comprueban mientras está cerrada."
+        },
+        "continue": "Continuar al inicio de sesión de EVE",
+        "lead": "Mira aquí todas las pérdidas de los miembros, aunque no estén en zKillboard.",
+        "reads": {
+          "label": "Lee",
+          "text": "Killmails de la corporación, cada 15 minutos"
+        },
+        "posts": {
+          "label": "Publica",
+          "text": "Pérdidas nuevas, en tu canal de pérdidas de Discord, si tienes uno"
+        },
+        "keeps": {
+          "label": "Guarda",
+          "text": "Pérdidas, 30 días en nuestro servidor. Sin bajas causadas."
+        },
+        "login": {
+          "label": "Sesión",
+          "text": "{{name}}, cifrada en nuestro servidor. Solo lee los killmails de la corporación y los roles de este personaje."
+        },
+        "stops": {
+          "label": "Se detiene",
+          "text": "Cuando un Director lo desactiva o {{name}} deja de ser Director. Entonces se borra el inicio de sesión."
+        },
+        "offTitle": "¿Desactivar los killmails de la corporación?",
+        "offBody": "Borra ahora de nuestro servidor el inicio de sesión guardado de {{name}}. Las pérdidas ya listadas siguen sus 30 días.",
+        "result": {
+          "mismatch": "Autorizaste a {{authorized}}, pero tu Personaje activo es {{expected}}. No se activó nada.",
+          "cancelled": "Cancelado. No se activó nada.",
+          "offFailed": "No se pudo desactivar. Inténtalo de nuevo.",
+          "failed": {
+            "generic": "No se pudieron activar los killmails de la corporación. Inténtalo de nuevo.",
+            "not-a-director": "Solo un CEO o Director puede activar esto.",
+            "wrong-corp": "Ese Personaje no está en esta corporación.",
+            "wrong-scopes": "EVE no dio exactamente los permisos necesarios. Inténtalo de nuevo y mantén marcadas todas las casillas."
+          }
+        }
+      }
     }
   },
   "vetting": {

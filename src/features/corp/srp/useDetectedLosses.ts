@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useActiveCorporationId } from '../owner';
 import { readDetectedLosses } from '../srpOfficerClient';
@@ -12,5 +12,5 @@ export function useDetectedLosses() {
   const loader = useCallback(async () => {
     return readDetectedLosses(characterId as number, corporationId as number);
   }, [characterId, corporationId]);
-  return useKeyedLoad(key, loader);
+  return useKeptLoad(useKeyedLoad(key, loader), key ?? '');
 }
