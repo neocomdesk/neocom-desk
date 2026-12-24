@@ -5519,8 +5519,12 @@
     "removeMenuLabel": "移除{{name}}",
     "removeTitle": "移除{{name}}？",
     "removeConfirm": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。已同步的数据会保留在我们的服务器上，直到 90 天内没有设备同步过{{name}}，因此在此之前重新添加即可恢复。未同步的更改会丢失。此处无法撤销。",
-    "unsyncedOffline": "你已离线。自上次同步以来所做的编辑无法上传，将会丢失。重新联网之前，无法移除共享项目和后台警报。如果可以，请先重新连接。",
-    "unsyncedPending": "有些更改可能尚未同步。可能时会先上传，但没能上传的内容会丢失。等待同步完成更安全。",
+    "unsyncedOffline": "你已离线",
+    "unsyncedOfflineLost": "自上次同步以来所做的编辑将会丢失",
+    "unsyncedOfflineTip": "如果可以，请先重新连接",
+    "unsyncedPending": "有些更改可能尚未同步",
+    "unsyncedPendingLost": "未能及时上传的更改会丢失",
+    "unsyncedPendingTip": "为安全起见，请等待同步完成",
     "removeFailed": "无法移除{{name}}。没有删除任何内容——请重试。",
     "cancel": "取消",
     "searchPlaceholder": "按名称或军团搜索…",
@@ -5594,7 +5598,7 @@
     "syncOffServer": "我们的服务器：旧副本会在 90 天内删除",
     "syncOffBackup": "如要保留数据，请先导出备份",
     "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。",
-    "syncOffOffline": "当前离线：共享项目和后台警报会留在我们的服务器上"
+    "syncOffOffline": "共享项目和后台警报无法在离线时移除"
   },
   "overview": {
     "title": "总览",
@@ -16909,7 +16913,7 @@
         "chosen": {
           "title": "由你选择分享的内容",
           "alerts": {
-            "name": "应用关闭时的警报",
+            "name": "关闭应用时警报",
             "what": "在你开启期间保留。"
           },
           "communities": {

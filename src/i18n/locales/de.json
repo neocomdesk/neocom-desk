@@ -5755,8 +5755,12 @@
     "removeMenuLabel": "{{name}} entfernen",
     "removeTitle": "{{name}} entfernen?",
     "removeConfirm": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Synchronisierte Daten bleiben auf unseren Servern, bis {{name}} 90 Tage lang auf keinem Gerät synchronisiert wurde. Wenn Sie den Charakter vorher wieder hinzufügen, werden sie wiederhergestellt. Nicht synchronisierte Änderungen gehen verloren. Hier nicht rückgängig zu machen.",
-    "unsyncedOffline": "Sie sind offline. Seit der letzten Synchronisierung vorgenommene Änderungen können nicht hochgeladen werden und gehen verloren. Geteilte Elemente und Hintergrund-Benachrichtigungen können erst entfernt werden, wenn Sie wieder online sind. Verbinden Sie sich nach Möglichkeit zuerst.",
-    "unsyncedPending": "Einige Änderungen wurden möglicherweise noch nicht synchronisiert. Sie werden nach Möglichkeit zuerst hochgeladen, aber alles, was es nicht schafft, geht verloren. Es ist sicherer, zu warten, bis die Synchronisierung abgeschlossen ist.",
+    "unsyncedOffline": "Sie sind offline",
+    "unsyncedOfflineLost": "Änderungen seit der letzten Synchronisierung gehen verloren",
+    "unsyncedOfflineTip": "Verbinden Sie sich nach Möglichkeit zuerst",
+    "unsyncedPending": "Einige Änderungen sind möglicherweise noch nicht synchronisiert",
+    "unsyncedPendingLost": "Nicht rechtzeitig hochgeladene Änderungen gehen verloren",
+    "unsyncedPendingTip": "Warten Sie sicherheitshalber, bis die Synchronisierung abgeschlossen ist",
     "removeFailed": "{{name}} konnte nicht entfernt werden. Es wurde nichts gelöscht — versuchen Sie es erneut.",
     "cancel": "Abbrechen",
     "searchPlaceholder": "Nach Name oder Corporation suchen…",
@@ -5831,7 +5835,7 @@
     "syncOffServer": "Unser Server: alte Kopie wird innerhalb von 90 Tagen gelöscht",
     "syncOffBackup": "Exportieren Sie vorher ein Backup, um Ihre Daten zu behalten",
     "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden.",
-    "syncOffOffline": "Gerade offline: Geteilte Elemente und Hintergrund-Benachrichtigungen bleiben auf unserem Server"
+    "syncOffOffline": "Geteilte Elemente und Hintergrund-Benachrichtigungen können offline nicht entfernt werden"
   },
   "overview": {
     "title": "Übersicht",

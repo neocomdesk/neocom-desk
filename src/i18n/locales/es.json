@@ -5991,8 +5991,12 @@
     "removeMenuLabel": "Quitar a {{name}}",
     "removeTitle": "¿Quitar a {{name}}?",
     "removeConfirm": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. Los datos sincronizados permanecen en nuestros servidores hasta que ningún dispositivo haya sincronizado a {{name}} durante 90 días, así que volver a añadirlo antes los restaura. Los cambios sin sincronizar se pierden. No se puede deshacer desde aquí.",
-    "unsyncedOffline": "Estás sin conexión. Los cambios hechos desde la última sincronización no se pueden subir y se perderán. Los elementos compartidos y las alertas en segundo plano no se pueden quitar hasta que vuelvas a estar en línea. Reconéctate primero si puedes.",
-    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado. Se suben primero cuando es posible, pero lo que no llegue se pierde. Es más seguro esperar a que termine la sincronización.",
+    "unsyncedOffline": "Estás sin conexión",
+    "unsyncedOfflineLost": "Los cambios hechos desde la última sincronización se perderán",
+    "unsyncedOfflineTip": "Reconéctate primero si puedes",
+    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado",
+    "unsyncedPendingLost": "Los cambios que no se suban a tiempo se pierden",
+    "unsyncedPendingTip": "Para mayor seguridad, espera a que termine la sincronización",
     "removeFailed": "No se pudo quitar a {{name}}. No se eliminó nada — inténtalo de nuevo.",
     "cancel": "Cancelar",
     "searchPlaceholder": "Buscar por nombre o corporación…",
@@ -6068,7 +6072,7 @@
     "syncOffServer": "Nuestro servidor: la copia antigua se borra en un plazo de 90 días",
     "syncOffBackup": "Exporta antes una copia de seguridad para conservar tus datos",
     "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer.",
-    "syncOffOffline": "Sin conexión: los elementos compartidos y las alertas en segundo plano siguen en nuestro servidor"
+    "syncOffOffline": "Los elementos compartidos y las alertas en segundo plano no se pueden quitar sin conexión"
   },
   "overview": {
     "title": "Resumen",

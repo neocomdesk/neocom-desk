@@ -41,37 +41,50 @@ export function UnsyncedChangesWarning({
   );
   const losesData = allOff || lost.length > 0;
   const named = lost.length > 0 ? lost : off;
+  const unsynced = !allOff && mayHaveUnsyncedChanges({ characterIds, syncConfigured, online });
   return (
     <>
       {(losesData || serverCopyStays) && (
-        <Warning>
-          <p className="font-medium text-text">
-            {allOff
+        <Warning
+          title={
+            allOff
               ? t('characters.syncAllOffWarning')
               : t('characters.syncOffWarning', {
                   groups: formatList(named.map((group) => t(SYNC_GROUP_LABEL_KEYS[group]))),
-                })}
-          </p>
-          <ul className="mt-1 list-disc space-y-1 pl-4">
-            {losesData && <li>{t('characters.syncOffDevice')}</li>}
-            {serverCopyStays && <li>{t('characters.syncOffServer')}</li>}
-            {allOff && !online && <li>{t('characters.syncOffOffline')}</li>}
-            {losesData && <li>{t('characters.syncOffBackup')}</li>}
-          </ul>
+                })
+          }
+        >
+          {losesData && <li>{t('characters.syncOffDevice')}</li>}
+          {serverCopyStays && <li>{t('characters.syncOffServer')}</li>}
+          {allOff && !online && <li>{t('characters.syncOffOffline')}</li>}
+          {losesData && <li>{t('characters.syncOffBackup')}</li>}
         </Warning>
       )}
-      {!allOff && mayHaveUnsyncedChanges({ characterIds, syncConfigured, online }) && (
-        <Warning>{t(online ? 'characters.unsyncedPending' : 'characters.unsyncedOffline')}</Warning>
+      {unsynced && online && (
+        <Warning title={t('characters.unsyncedPending')}>
+          <li>{t('characters.unsyncedPendingLost')}</li>
+          <li>{t('characters.unsyncedPendingTip')}</li>
+        </Warning>
+      )}
+      {unsynced && !online && (
+        <Warning title={t('characters.unsyncedOffline')}>
+          <li>{t('characters.unsyncedOfflineLost')}</li>
+          <li>{t('characters.syncOffOffline')}</li>
+          <li>{t('characters.unsyncedOfflineTip')}</li>
+        </Warning>
       )}
     </>
   );
 }
 
-function Warning({ children }: { children: ReactNode }) {
+function Warning({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-text-dim">
       <Icon.Warn size={Icon.ICON_SIZE.sm} className="mt-0.5 shrink-0 text-warning" aria-hidden />
-      <div>{children}</div>
+      <div>
+        <p className="font-medium text-text">{title}</p>
+        <ul className="mt-1 list-disc space-y-1 pl-4">{children}</ul>
+      </div>
     </div>
   );
 }

@@ -5991,8 +5991,12 @@
     "removeMenuLabel": "Retirer {{name}}",
     "removeTitle": "Retirer {{name}} ?",
     "removeConfirm": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Les données synchronisées restent sur nos serveurs jusqu'à ce qu'aucun appareil n'ait synchronisé {{name}} pendant 90 jours ; le rajouter avant ce délai les restaure donc. Les modifications non synchronisées sont perdues. Irréversible ici.",
-    "unsyncedOffline": "Vous êtes hors ligne. Les modifications faites depuis la dernière synchronisation ne peuvent pas être envoyées et seront perdues. Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés tant que vous n'êtes pas de nouveau en ligne. Reconnectez-vous d'abord si possible.",
-    "unsyncedPending": "Certaines modifications n'ont peut-être pas encore été synchronisées. Elles sont envoyées en premier si possible, mais tout ce qui n'y parvient pas est perdu. Mieux vaut attendre la fin de la synchronisation.",
+    "unsyncedOffline": "Vous êtes hors ligne",
+    "unsyncedOfflineLost": "Les modifications faites depuis la dernière synchronisation seront perdues",
+    "unsyncedOfflineTip": "Reconnectez-vous d'abord si possible",
+    "unsyncedPending": "Certaines modifications n'ont peut-être pas encore été synchronisées",
+    "unsyncedPendingLost": "Les modifications non envoyées à temps sont perdues",
+    "unsyncedPendingTip": "Par sécurité, attendez la fin de la synchronisation",
     "removeFailed": "Impossible de retirer {{name}}. Rien n'a été supprimé — réessayez.",
     "cancel": "Annuler",
     "searchPlaceholder": "Rechercher par nom ou corporation…",
@@ -6068,7 +6072,7 @@
     "syncOffServer": "Notre serveur : l’ancienne copie est supprimée sous 90 jours",
     "syncOffBackup": "Exportez d’abord une sauvegarde pour garder vos données",
     "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible.",
-    "syncOffOffline": "Hors ligne : les éléments partagés et les alertes en arrière-plan restent sur notre serveur"
+    "syncOffOffline": "Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés hors ligne"
   },
   "overview": {
     "title": "Aperçu",

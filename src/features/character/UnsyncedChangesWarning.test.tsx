@@ -98,7 +98,7 @@ describe('UnsyncedChangesWarning', () => {
     await writeSyncChoice('all', true);
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
     go(false);
-    expect(await screen.findByText(/shared items and background alerts/)).toBeInTheDocument();
-    expect(screen.queryByText(/Edits made since/)).not.toBeInTheDocument();
+    expect(await screen.findByText(/Shared items and background alerts/)).toBeInTheDocument();
+    expect(screen.queryByText(/Edits since/)).not.toBeInTheDocument();
   });
 });

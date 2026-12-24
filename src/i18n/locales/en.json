@@ -5755,8 +5755,12 @@
     "removeMenuLabel": "Remove {{name}}",
     "removeTitle": "Remove {{name}}?",
     "removeConfirm": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Synced data stays on our servers until no device has synced {{name}} for 90 days, so adding them back before then restores it. Unsynced changes are lost. Can't be undone here.",
-    "unsyncedOffline": "You're offline. Edits made since the last sync can't be uploaded and will be lost. Shared items and background alerts can't be removed until you're back online. Reconnect first if you can.",
-    "unsyncedPending": "Some changes may not have synced yet. They are uploaded first when possible, but anything that doesn't make it is lost. Waiting for sync to finish is safer.",
+    "unsyncedOffline": "You're offline",
+    "unsyncedOfflineLost": "Edits since the last sync will be lost",
+    "unsyncedOfflineTip": "Reconnect first if you can",
+    "unsyncedPending": "Some changes may not have synced yet",
+    "unsyncedPendingLost": "Changes that don't upload in time are lost",
+    "unsyncedPendingTip": "Wait for sync to finish to be safe",
     "removeFailed": "Could not remove {{name}}. Nothing was deleted — try again.",
     "cancel": "Cancel",
     "searchPlaceholder": "Search by name or corporation…",
@@ -5831,7 +5835,7 @@
     "syncOffServer": "Our server: old copy is deleted within 90 days",
     "syncOffBackup": "Export a backup first to keep your data",
     "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone.",
-    "syncOffOffline": "Offline now: shared items and background alerts stay on our server"
+    "syncOffOffline": "Shared items and background alerts can't be removed while offline"
   },
   "overview": {
     "title": "Overview",
