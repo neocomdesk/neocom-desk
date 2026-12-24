@@ -30,6 +30,8 @@ describe('HeatFigure while previewing', () => {
   it('keeps one short figure with a direction mark when compact', () => {
     const container = show(true);
     const mark = container.querySelector('[data-verdict]');
-    expect(mark?.textContent).toBe(`▲${before.ehp + 4000} EHP`);
+    expect(mark?.getAttribute('data-verdict')).toBe('better');
+    expect(mark?.querySelector('svg')).not.toBeNull();
+    expect(mark?.textContent).toBe(`${before.ehp + 4000} EHP`);
   });
 });
