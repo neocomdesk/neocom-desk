@@ -36,8 +36,8 @@ function ResistCell({
   const { t } = useTranslation();
   const pct = resistPct(resonance);
   return (
-    <td className="px-0.5 py-0.5">
-      <div className="relative h-5 overflow-hidden rounded-xs bg-panel-2 text-center text-[0.6875rem] leading-5 tabular-nums">
+    <td className="px-0.5 py-0.5 stream:py-1.5">
+      <div className="relative h-5 overflow-hidden rounded-xs bg-panel-2 text-center text-[0.6875rem] leading-5 tabular-nums stream:text-sm/5">
         <div
           className={`absolute inset-y-0 left-0 opacity-45 ${DMG_FILL_CLASS[tone]}`}
           style={{ width: `${pct}%` }}
@@ -123,11 +123,11 @@ export function ResistTable({ rows }: { rows: ResistRow[] }) {
           <tr key={row.key}>
             <th
               scope="row"
-              className={`pr-1 text-left align-middle text-xs font-normal ${row.tone ? 'text-warning' : ''}`}
+              className={`pr-1 text-left align-middle text-xs font-normal stream:text-sm/tight ${row.tone ? 'text-warning' : ''}`}
             >
               <span className={row.tone ? '' : 'font-semibold'}>{row.label}</span>
               {row.sub && (
-                <span className="block text-[0.6875rem] text-text-dim tabular-nums">
+                <span className="block text-[0.6875rem] text-text-dim tabular-nums stream:text-xs">
                   <PreviewedFigure keys={layerKey(row.key, 'Hp')}>{row.sub}</PreviewedFigure>
                 </span>
               )}
@@ -148,7 +148,7 @@ export function ResistTable({ rows }: { rows: ResistRow[] }) {
               />
             ))}
             {showEhp && (
-              <td className="text-right text-xs tabular-nums">
+              <td className="text-right text-xs tabular-nums stream:text-sm">
                 {row.unheated?.ehp === undefined ? (
                   row.ehp === undefined ? (
                     ''

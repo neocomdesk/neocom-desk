@@ -31,6 +31,7 @@ export interface DisplayAttribute {
   unitId?: number;
   skilledValue?: number;
   displayValue?: string;
+  fromSubsystems?: true;
 }
 
 export interface AttributeGroup {
