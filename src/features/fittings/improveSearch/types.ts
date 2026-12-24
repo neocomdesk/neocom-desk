@@ -23,6 +23,7 @@ export interface ImproveConfig {
   noPropulsion: boolean;
   reach: ImproveReach;
   iskBudget: number | null;
+  budgetSuggested?: boolean;
   defense: DefenseChoice;
   includeRigs: boolean;
   includeOfficer: boolean;
@@ -82,6 +83,7 @@ export interface ImproveDone {
   result: ImproveResult;
   before: FittingStats;
   fitTotal: number | null;
+  budgetSkipped?: boolean;
   elapsedMs: number;
   makeover?: MakeoverResult;
   hints?: CommunityHints;
