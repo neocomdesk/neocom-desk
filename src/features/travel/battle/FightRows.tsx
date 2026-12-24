@@ -114,11 +114,7 @@ export function FightRows({
                       {[
                         place.region,
                         eveCalendarTime(listed ? fight.from : fight.at),
-                        away !== undefined &&
-                          t('travel.battle.discover.jumps', {
-                            count: away,
-                            shown: formatNumber(away),
-                          }),
+                        away !== undefined && t('travel.battle.discover.jumps', { count: away }),
                       ]
                         .filter((part): part is string => Boolean(part))
                         .map((part, at) => (
@@ -183,10 +179,7 @@ export function FightRows({
                       )}
                       {fight.losses > 0 && (
                         <span className="block text-danger">
-                          {t('travel.battle.discover.lossCount', {
-                            count: fight.losses,
-                            shown: formatNumber(fight.losses),
-                          })}
+                          {t('travel.battle.discover.lossCount', { count: fight.losses })}
                         </span>
                       )}
                     </>

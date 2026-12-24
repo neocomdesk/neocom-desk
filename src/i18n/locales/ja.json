@@ -18462,10 +18462,10 @@
           "lowsec": "ローセク",
           "nullsec": "ヌルセク"
         },
-        "jumps_one": "{{shown}}ジャンプ",
-        "jumps_other": "{{shown}}ジャンプ",
-        "lossCount_one": "ロス{{shown}}",
-        "lossCount_other": "ロス{{shown}}",
+        "jumps_one": "{{count}}ジャンプ",
+        "jumps_other": "{{count}}ジャンプ",
+        "lossCount_one": "ロス{{count}}",
+        "lossCount_other": "ロス{{count}}",
         "through": "{{date}}まで"
       }
     },

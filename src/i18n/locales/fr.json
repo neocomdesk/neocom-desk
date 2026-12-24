@@ -20350,10 +20350,10 @@
           "lowsec": "Lowsec",
           "nullsec": "Nullsec"
         },
-        "jumps_one": "{{shown}} saut",
-        "jumps_other": "{{shown}} sauts",
-        "lossCount_one": "{{shown}} perte",
-        "lossCount_other": "{{shown}} pertes",
+        "jumps_one": "{{count}} saut",
+        "jumps_other": "{{count}} sauts",
+        "lossCount_one": "{{count}} perte",
+        "lossCount_other": "{{count}} pertes",
         "through": "Jusqu’au {{date}}"
       }
     },

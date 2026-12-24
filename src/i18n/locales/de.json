@@ -19435,10 +19435,10 @@
           "lowsec": "Lowsec",
           "nullsec": "Nullsec"
         },
-        "jumps_one": "{{shown}} Sprung",
-        "jumps_other": "{{shown}} Sprünge",
-        "lossCount_one": "{{shown}} Verlust",
-        "lossCount_other": "{{shown}} Verluste",
+        "jumps_one": "{{count}} Sprung",
+        "jumps_other": "{{count}} Sprünge",
+        "lossCount_one": "{{count}} Verlust",
+        "lossCount_other": "{{count}} Verluste",
         "through": "Bis {{date}}"
       }
     },

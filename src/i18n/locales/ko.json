@@ -18462,10 +18462,10 @@
           "lowsec": "로우섹",
           "nullsec": "널섹"
         },
-        "jumps_one": "{{shown}}점프",
-        "jumps_other": "{{shown}}점프",
-        "lossCount_one": "손실 {{shown}}",
-        "lossCount_other": "손실 {{shown}}",
+        "jumps_one": "{{count}}점프",
+        "jumps_other": "{{count}}점프",
+        "lossCount_one": "손실 {{count}}",
+        "lossCount_other": "손실 {{count}}",
         "through": "{{date}}까지"
       }
     },

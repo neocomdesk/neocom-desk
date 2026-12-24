@@ -18462,10 +18462,10 @@
           "lowsec": "低安",
           "nullsec": "00区"
         },
-        "jumps_one": "{{shown}} 跳",
-        "jumps_other": "{{shown}} 跳",
-        "lossCount_one": "损失 {{shown}}",
-        "lossCount_other": "损失 {{shown}}",
+        "jumps_one": "{{count}} 跳",
+        "jumps_other": "{{count}} 跳",
+        "lossCount_one": "损失 {{count}}",
+        "lossCount_other": "损失 {{count}}",
         "through": "截至 {{date}}"
       }
     },

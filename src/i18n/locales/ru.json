@@ -21325,14 +21325,14 @@
           "lowsec": "Лоусек",
           "nullsec": "Нулли"
         },
-        "jumps_one": "{{shown}} прыжок",
-        "jumps_few": "{{shown}} прыжка",
-        "jumps_many": "{{shown}} прыжков",
-        "jumps_other": "{{shown}} прыжка",
-        "lossCount_one": "{{shown}} потеря",
-        "lossCount_few": "{{shown}} потери",
-        "lossCount_many": "{{shown}} потерь",
-        "lossCount_other": "{{shown}} потери",
+        "jumps_one": "{{count}} прыжок",
+        "jumps_few": "{{count}} прыжка",
+        "jumps_many": "{{count}} прыжков",
+        "jumps_other": "{{count}} прыжка",
+        "lossCount_one": "{{count}} потеря",
+        "lossCount_few": "{{count}} потери",
+        "lossCount_many": "{{count}} потерь",
+        "lossCount_other": "{{count}} потери",
         "through": "По {{date}}"
       }
     },
