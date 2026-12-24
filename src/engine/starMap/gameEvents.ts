@@ -1,5 +1,4 @@
 import { DAY_MS, HOUR_MS } from '../../../functions/src/timeConstants';
-import { COUNT_STEPS } from './countScale';
 
 export interface GameEvent {
   startsAt: number;
@@ -59,14 +58,23 @@ export function eventSightings(
 export const SIGHTING_FRESHNESS = ['fresh', 'recent', 'older'] as const;
 export type SightingFreshness = (typeof SIGHTING_FRESHNESS)[number];
 
-export const SIGHTING_COLORS: Record<SightingFreshness, string> = {
-  fresh: '#e6e9ef',
-  recent: COUNT_STEPS[2],
-  older: COUNT_STEPS[1],
-};
-
 export function sightingFreshness(lastAt: number, now: number): SightingFreshness {
   const age = now - lastAt;
   if (age < 3 * HOUR_MS) return 'fresh';
   return age < 12 * HOUR_MS ? 'recent' : 'older';
+}
+
+export function latestSightingPerRegion(
+  sightings: ReadonlyMap<number, EventSighting>,
+  systems: readonly { id: number; regionId: number }[],
+  now: number
+): number[] {
+  const latest = new Map<number, { id: number; lastAt: number }>();
+  for (const { id, regionId } of systems) {
+    const seen = sightings.get(id);
+    if (!seen || sightingFreshness(seen.lastAt, now) === 'older') continue;
+    if (seen.lastAt > (latest.get(regionId)?.lastAt ?? 0))
+      latest.set(regionId, { id, lastAt: seen.lastAt });
+  }
+  return [...latest.values()].sort((a, b) => b.lastAt - a.lastAt).map(({ id }) => id);
 }

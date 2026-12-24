@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '@/i18n';
-import { SIGHTING_COLORS } from '@/engine/starMap/gameEvents';
+import { SIGHTING_COLORS } from '@/engine/starMap/layerScales';
 import type { MapSystem } from '@/engine/starMap/model';
+import { HOUR_MS } from '@/lib/age';
 import { FAINT_DOT } from './plain';
 
-const HOUR = 3_600_000;
 const NOW = Date.UTC(2026, 11, 24, 1);
 const system = {} as MapSystem;
 
@@ -29,9 +29,19 @@ describe('Winter Nexus layer', () => {
     expect(after.layerById('winterNexus').id).toBe(after.DEFAULT_LAYER_ID);
   });
 
+  it('shows no sighting, and asks zKillboard nothing, in a page left open past the end', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { default: layer } = await import('./winterNexusLayer');
+    vi.setSystemTime(Date.UTC(2027, 0, 7, 11));
+    expect((await layer.load()).values.size).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it('says how many ships were lost and how long ago, coloured by age', async () => {
     const { default: layer } = await import('./winterNexusLayer');
-    const value = { losses: 2, lastAt: NOW - HOUR };
+    const value = { losses: 2, lastAt: NOW - HOUR_MS };
     expect(layer.dot(system, value).fill).toBe(SIGHTING_COLORS.fresh);
     expect(layer.figure?.(system, value)).toEqual({
       text: `2 losses · ${i18n.t('common.age.hours', { count: 1 })}`,

@@ -39,8 +39,12 @@ const ALL_NEAREST_KINDS = [
 ] as const;
 export type NearestKind = (typeof ALL_NEAREST_KINDS)[number];
 
+const KIND_AVAILABLE: Partial<Record<NearestKind, () => boolean>> = {
+  winterNexus: winterNexusLive,
+};
+
 export const nearestKinds = (): NearestKind[] =>
-  ALL_NEAREST_KINDS.filter((kind) => kind !== 'winterNexus' || winterNexusLive());
+  ALL_NEAREST_KINDS.filter((kind) => KIND_AVAILABLE[kind]?.() ?? true);
 
 export const AGENT_DIVISIONS = { security: 24, distribution: 22, mining: 23 } as const;
 export type AgentDivision = keyof typeof AGENT_DIVISIONS;

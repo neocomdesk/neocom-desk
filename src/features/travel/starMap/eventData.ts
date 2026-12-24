@@ -1,17 +1,22 @@
 import i18n from 'i18next';
 import {
+  EVENT_SIGHTING_WINDOW_MS,
   eventSightings,
   isEventLive,
   WINTER_NEXUS,
   type EventSighting,
 } from '@/engine/starMap/gameEvents';
 import { formatAge } from '@/lib/age';
-import { fetchNpcCorporationKills } from '@/lib/zkillboard';
+import { fetchNpcCorporationKills } from '@/lib/zkillboardNpcKills';
 
 export const winterNexusLive = () => isEventLive(WINTER_NEXUS, Date.now());
 
 export async function loadWinterNexusSightings() {
-  const feed = await fetchNpcCorporationKills(WINTER_NEXUS.npcCorporationId);
+  if (!winterNexusLive()) return { values: new Map<number, EventSighting>(), fetchedAt: null };
+  const feed = await fetchNpcCorporationKills(
+    WINTER_NEXUS.npcCorporationId,
+    EVENT_SIGHTING_WINDOW_MS / 1000
+  );
   if (feed === null) throw new Error('zKillboard is unavailable');
   return {
     values: eventSightings(feed.kills, WINTER_NEXUS, Date.now()),

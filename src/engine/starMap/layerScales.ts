@@ -1,4 +1,6 @@
 import { clamp } from '../math';
+import { COUNT_STEPS } from './countScale';
+import type { SightingFreshness } from './gameEvents';
 
 export const SOV_HUES = [
   '#4e9cf5',
@@ -32,6 +34,12 @@ export const INCURSION_ROLES: readonly IncursionRole[] = ['staging', 'infested']
 export const INCURSION_COLORS: Record<IncursionRole, string> = {
   staging: '#e6e9ef',
   infested: '#f5b94a',
+};
+
+export const SIGHTING_COLORS: Record<SightingFreshness, string> = {
+  fresh: '#e6e9ef',
+  recent: COUNT_STEPS[2],
+  older: COUNT_STEPS[1],
 };
 
 function countBy<K>(keys: readonly K[]): Map<K, number> {

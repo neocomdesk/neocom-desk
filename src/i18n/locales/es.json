@@ -20427,7 +20427,7 @@
       },
       "sighting": {
         "figure_one": "{{count}} pérdida · {{age}}",
-        "figure_many": "{{count}} de pérdidas · {{age}}",
+        "figure_many": "{{count}} pérdidas · {{age}}",
         "figure_other": "{{count}} pérdidas · {{age}}",
         "fresh": "Últimas 3 horas",
         "recent": "Hace 3–12 horas",

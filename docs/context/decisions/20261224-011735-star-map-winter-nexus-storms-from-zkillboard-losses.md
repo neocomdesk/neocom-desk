@@ -13,7 +13,12 @@ _Recorded 2026-12-24._
   memory and shared by the layer and Find nearest.
 - **The DarkCity ships (GRYLA, LPLUDI, Poki SW-600) are left out.** They fly under another faction, which needs a
   second query, for about 30 losses a week against 1,500.
+- **A failed refresh keeps the last sightings, with their real age.** The page is meant to stay open on a stream, and
+  one refused request should not blank it. With nothing read yet, the public map says the layer failed and offers Retry.
+- **The newest sighting of each region is named at every zoom.** Dots alone do not tell a viewer where to fly, and naming
+  every sighting hides the region names. Sightings over 12 hours old are not named.
 - **The layer and the Find nearest kind exist only while the event runs.** A layer's `available()` drops it from Color
-  by, and an old link falls back to Security. A later event is another `GameEvent` in
-  `src/engine/starMap/gameEvents.ts` and a layer file.
-- **It works logged out,** at `/share/map?colorBy=winterNexus`, so a stream or a shared link can show it.
+  by on the next load, an old link falls back to Security, and a page left open past the end shows no sightings. A later
+  event needs a `GameEvent` (`src/engine/starMap/gameEvents.ts`), a loader (`eventData.ts`), a layer file and a Find
+  nearest kind.
+- **It works logged out,** at `/share/map?colorBy=winterNexus`, so a stream or a shared link can show it. Find nearest stays on Travel › Map.

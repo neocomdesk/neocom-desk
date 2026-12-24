@@ -1,5 +1,6 @@
+import { SIGHTING_COLORS } from '@/engine/starMap/layerScales';
 import {
-  SIGHTING_COLORS,
+  latestSightingPerRegion,
   SIGHTING_FRESHNESS,
   sightingFreshness,
   type EventSighting,
@@ -31,6 +32,8 @@ export default defineLayer<EventSighting>({
   },
   figure: (_s, v) => (v ? { text: sightingText(v), color: SIGHTING_COLORS[freshnessOf(v)] } : null),
   badge: (_s, v) => (v ? { text: String(v.losses) } : null),
+  noneKey: 'travel.starMap.sighting.none',
+  nameIds: (data, systems) => latestSightingPerRegion(data.values, systems, Date.now()),
   legend: (_data, t) => [
     ...SIGHTING_FRESHNESS.map((freshness) => ({
       color: SIGHTING_COLORS[freshness],

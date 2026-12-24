@@ -42,6 +42,8 @@ export interface MapLayer<V = unknown> {
   load(): Promise<Feed<V>>;
   dot(system: MapSystem, value: V | undefined): DotStyle;
   figure?(system: MapSystem, value: V | undefined): { text: string; color?: string } | null;
+  noneKey?: string;
+  nameIds?(data: LayerData<V>, systems: readonly MapSystem[]): readonly number[];
   figureInPanelHeader?: boolean;
   badge?(system: MapSystem, value: V | undefined): { text: string; color?: string } | null;
   heat?(system: MapSystem, value: V | undefined): HeatSpot | null;
