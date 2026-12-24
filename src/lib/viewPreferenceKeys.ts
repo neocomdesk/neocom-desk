@@ -20,6 +20,7 @@ export const VIEW_PREFERENCE_KEYS: readonly string[] = [
   'piColoniesShowAlts',
   'piPlanControls',
   'pilotLookupLocalGrouping',
+  'travelBattleView',
   'planColumnVisibility.v2',
   'planGroupingMode',
   'walletJournalBreakdownOpen',

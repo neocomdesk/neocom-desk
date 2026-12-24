@@ -36,7 +36,7 @@ const REVIEWED = new Set<string>([
   'src/features/skills/SkillRequirementsList.tsx',
   'src/features/travel/KillReport.tsx',
   'src/features/travel/HullColumn.tsx',
-  'src/features/travel/battle/battleParts.tsx',
+  'src/features/travel/battle/BattleHullList.tsx',
   'src/features/travel/ShipCell.tsx',
 ]);
 
