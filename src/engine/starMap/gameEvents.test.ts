@@ -28,6 +28,18 @@ describe('isEventLive', () => {
     expect(isEventLive(WINTER_NEXUS, Date.UTC(2027, 0, 7, 10, 59))).toBe(true);
     expect(isEventLive(WINTER_NEXUS, Date.UTC(2027, 0, 7, 11))).toBe(false);
   });
+
+  it.each([2027, 2028, 2035])(
+    'comes back on its own in December %i, on the usual dates, until that year is announced',
+    (year) => {
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year, 6, 1))).toBe(false);
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year, 11, 5, 10, 59))).toBe(false);
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year, 11, 5, 11))).toBe(true);
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year + 1, 0, 1))).toBe(true);
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year + 1, 0, 12, 10, 59))).toBe(true);
+      expect(isEventLive(WINTER_NEXUS, Date.UTC(year + 1, 0, 12, 11))).toBe(false);
+    }
+  );
 });
 
 describe('eventSightings', () => {

@@ -18,7 +18,11 @@ _Recorded 2026-12-24._
 - **The newest sighting of each region is named at every zoom.** Dots alone do not tell a viewer where to fly, and naming
   every sighting hides the region names. Sightings over 12 hours old are not named.
 - **The layer and the Find nearest kind exist only while the event runs.** A layer's `available()` drops it from Color
-  by on the next load, an old link falls back to Security, and a page left open past the end shows no sightings. A later
-  event needs a `GameEvent` (`src/engine/starMap/gameEvents.ts`), a loader (`eventData.ts`), a layer file and a Find
+  by on the next load, an old link falls back to Security, and a page left open past the end shows no sightings. Another
+  event needs a `WinterEvent` (`src/engine/starMap/gameEvents.ts`), a loader (`eventData.ts`), a layer file and a Find
   nearest kind.
+- **It comes back by itself every winter.** CCP moves the dates each year (2023: 5 Dec to 4 Jan, 2024: 5 Dec to 7 Jan,
+  2025: 9 Dec to 12 Jan, 2026: 8 Dec to 7 Jan), and no feed carries them. A year listed in `announced` uses its real
+  dates. Any other year uses 5 December to 12 January, which covers those four, so it can show a few days early or late
+  with an empty map. Add the year's dates once CCP announces them, and check for new event ship types.
 - **It works logged out,** at `/share/map?colorBy=winterNexus`, so a stream or a shared link can show it. Find nearest stays on Travel › Map.

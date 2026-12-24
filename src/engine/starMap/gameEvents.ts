@@ -1,25 +1,44 @@
 import { DAY_MS, HOUR_MS } from '../../../functions/src/timeConstants';
 
-export interface GameEvent {
+export interface EventDates {
   startsAt: number;
   endsAt: number;
+}
+
+export interface WinterEvent {
+  announced: Readonly<Record<number, EventDates>>;
+  usual: (startYear: number) => EventDates;
   npcCorporationId: number;
   npcTypeIds: ReadonlySet<number>;
 }
 
 const TRUE_POWER_ID = 1000162;
 
-export const WINTER_NEXUS: GameEvent = {
-  startsAt: Date.UTC(2026, 11, 8, 11),
-  endsAt: Date.UTC(2027, 0, 7, 11),
+export const WINTER_NEXUS: WinterEvent = {
+  announced: {
+    2026: { startsAt: Date.UTC(2026, 11, 8, 11), endsAt: Date.UTC(2027, 0, 7, 11) },
+  },
+  usual: (startYear) => ({
+    startsAt: Date.UTC(startYear, 11, 5, 11),
+    endsAt: Date.UTC(startYear + 1, 0, 12, 11),
+  }),
   npcCorporationId: TRUE_POWER_ID,
   npcTypeIds: new Set([
     56868, 56869, 56870, 56872, 56873, 56874, 56878, 56959, 57101, 57103, 90878, 90879, 90880,
   ]),
 };
 
-export function isEventLive(event: GameEvent, now: number): boolean {
-  return now >= event.startsAt && now < event.endsAt;
+const JULY = 6;
+
+function winterStartYear(now: number): number {
+  const date = new Date(now);
+  return date.getUTCMonth() < JULY ? date.getUTCFullYear() - 1 : date.getUTCFullYear();
+}
+
+export function isEventLive(event: WinterEvent, now: number): boolean {
+  const startYear = winterStartYear(now);
+  const { startsAt, endsAt } = event.announced[startYear] ?? event.usual(startYear);
+  return now >= startsAt && now < endsAt;
 }
 
 export interface NpcKill {
@@ -38,7 +57,7 @@ export const EVENT_SIGHTING_WINDOW_MS = DAY_MS;
 
 export function eventSightings(
   kills: readonly NpcKill[],
-  event: GameEvent,
+  event: WinterEvent,
   now: number
 ): Map<number, EventSighting> {
   const sightings = new Map<number, EventSighting>();

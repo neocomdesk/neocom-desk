@@ -92,7 +92,7 @@ Default-export `defineLayer<V>({...})` (`layers/types.ts`, type `MapLayer<V>`):
 
 - `id` (the `colorBy` link value), `order` (Select order), `labelKey` (i18n).
 - `available?()`: a layer for a timed game event returns false outside it and leaves Color by
-  (`winterNexusLayer.ts`; the event's dates and ships are a `GameEvent` in
+  (`winterNexusLayer.ts`; the event's dates and ships are a `WinterEvent` in
   `src/engine/starMap/gameEvents.ts`, its loader `eventData.ts`, shared with Find nearest).
 - `load(): Promise<Feed<V>>`: `{ values: ReadonlyMap<systemId, V>, fetchedAt }`. `StarMapTab` loads it
   with `useLayerFeed(layer)` (keyed by layer id), which hands the map a stable
