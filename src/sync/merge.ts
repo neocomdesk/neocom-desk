@@ -19,7 +19,7 @@ import type {
   MiningTaxRecordChangeRecord,
   WhatIfImplantSelection,
 } from '@/db';
-import type { Attributes, PlanMilestone } from '@/engine/types';
+import type { PlanMilestone, MarkerSetup } from '@/engine/types';
 
 export const TOMBSTONE_TTL_MS = 30 * DAY_MS;
 
@@ -39,7 +39,7 @@ export interface RemotePlanDoc extends RemoteDoc {
   entries: SkillPlanRecord['entries'];
   remapCount: number;
   markers?: number[];
-  markerAttributes?: (Attributes | null)[];
+  markerAttributes?: (MarkerSetup | null)[];
   whatIfImplants?: WhatIfImplantSelection;
   booster?: PlanBooster;
   boosters?: PlanBooster[];

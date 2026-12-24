@@ -4,16 +4,23 @@ import {
   type BoosterContext,
 } from '@/engine/optimizer/bestAttributes';
 import type { PlaceRemapsResult, RemapSegment } from '@/engine/optimizer/placeRemaps';
-import { computeSchedule } from '@/engine/schedule';
-import { spBetween, timeToTrain, trainingRate } from '@/engine/skills/sp';
-import type { Attributes, CloneState, EngineSkill, Implants, PlanStep } from '@/engine/types';
+import { computeSchedule, type AttributeSegment } from '@/engine/schedule';
+import type {
+  Attributes,
+  CloneState,
+  EngineSkill,
+  Implants,
+  PlanStep,
+  MarkerSetup,
+  ScheduledStep,
+} from '@/engine/types';
 
 export interface OptimizeAtMarkersOptions {
   markers: readonly number[];
   currentAttributes: Attributes;
   implants?: Implants;
   booster?: BoosterContext;
-  manualAttributes?: readonly (Attributes | null)[];
+  manualAttributes?: readonly (MarkerSetup | null)[];
   cloneState?: CloneState;
 }
 
@@ -37,72 +44,65 @@ export function optimizeAtMarkers(
 
   const liveBoosters =
     booster?.boosters.filter((b) => b.expiresAt.getTime() > booster.startDate.getTime()) ?? [];
-  const boosted = booster !== undefined && liveBoosters.length > 0;
+  const startDate = booster?.startDate ?? new Date(0);
 
-  let elapsedSeconds = 0;
-
-  const segmentSeconds = (start: number, end: number, attrs: Attributes): number => {
-    if (boosted) {
-      const startDate = new Date(booster!.startDate.getTime() + elapsedSeconds * 1000);
-      return computeSchedule(
-        steps.slice(start, end),
-        { attributes: attrs, implants, boosters: liveBoosters, startDate, cloneState },
-        skills
-      ).reduce((acc, s) => acc + s.seconds, 0);
-    }
-    return steps.slice(start, end).reduce((acc, step) => {
-      const skill = skills.get(step.skillTypeID);
-      if (!skill) throw new Error(`Unknown skill typeID ${step.skillTypeID}`);
-      const sp = spBetween(skill.rank, step.level - 1, step.level);
-      const rate = trainingRate(
-        attrs[skill.primary] + (implants[skill.primary] ?? 0),
-        attrs[skill.secondary] + (implants[skill.secondary] ?? 0),
-        cloneState
-      );
-      return acc + timeToTrain(sp, rate);
-    }, 0);
-  };
-
-  const currentSeconds = segmentSeconds(0, steps.length, currentAttributes);
+  const run = (segments: readonly AttributeSegment[]) =>
+    computeSchedule(
+      steps,
+      {
+        attributes: currentAttributes,
+        implants,
+        boosters: liveBoosters,
+        startDate,
+        cloneState,
+        segments,
+      },
+      skills
+    );
+  const secondsBetween = (scheduled: readonly ScheduledStep[], start: number, end: number) =>
+    scheduled.slice(start, end).reduce((acc, s) => acc + s.seconds, 0);
 
   const cuts = [...new Set(markers.map((m) => Math.min(steps.length, Math.max(0, m))))].sort(
     (a, b) => a - b
   );
 
-  const manualByStep = new Map<number, Attributes | null>();
+  const manualByStep = new Map<number, MarkerSetup | null>();
   markers.forEach((m, i) => {
     const clamped = Math.min(steps.length, Math.max(0, m));
     if (!manualByStep.has(clamped)) manualByStep.set(clamped, manualAttributes?.[i] ?? null);
   });
 
-  const segments: RemapSegment[] = [];
+  const planned: Omit<RemapSegment, 'seconds'>[] = [];
 
   const firstCut = cuts[0] ?? steps.length;
   if (firstCut > 0) {
-    const seconds = segmentSeconds(0, firstCut, currentAttributes);
-    segments.push({
+    planned.push({
       startIndex: 0,
       endIndex: firstCut - 1,
       attributes: { ...currentAttributes },
-      seconds,
       remap: false,
     });
-    elapsedSeconds += seconds;
   }
 
+  let pluggedIn: Implants = implants;
   cuts.forEach((start, i) => {
     const end = cuts[i + 1] ?? steps.length;
     if (start >= end) return;
     const override = manualByStep.get(start) ?? null;
+    pluggedIn = override?.implants ?? pluggedIn;
     const attributes =
       override ??
-      bestAttributesForPairs(aggregateSpByPair(steps.slice(start, end), skills), implants)
+      bestAttributesForPairs(aggregateSpByPair(steps.slice(start, end), skills), pluggedIn)
         .attributes;
-    const seconds = segmentSeconds(start, end, attributes);
-    segments.push({ startIndex: start, endIndex: end - 1, attributes, seconds, remap: true });
-    elapsedSeconds += seconds;
+    planned.push({ startIndex: start, endIndex: end - 1, attributes, remap: true });
   });
 
+  const scheduled = run(planned);
+  const segments: RemapSegment[] = planned.map((segment) => ({
+    ...segment,
+    seconds: secondsBetween(scheduled, segment.startIndex, segment.endIndex + 1),
+  }));
+  const currentSeconds = secondsBetween(run([]), 0, steps.length);
   const totalSeconds = segments.reduce((acc, s) => acc + s.seconds, 0);
   return {
     segments,

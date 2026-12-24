@@ -2,6 +2,11 @@ export type AttributeName = 'intelligence' | 'memory' | 'perception' | 'willpowe
 
 export type Attributes = Record<AttributeName, number>;
 
+export interface MarkerSetup extends Attributes {
+  implants?: Attributes;
+  accelerator?: { bonus: number; days: number };
+}
+
 export interface SkillPrereq {
   typeID: number;
   level: number;
@@ -62,4 +67,5 @@ export interface ScheduledStep extends PlanStep {
   sp: number;
   seconds: number;
   cumulativeSeconds: number;
+  boosted?: boolean;
 }

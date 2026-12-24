@@ -2,7 +2,7 @@ import type { FleetOpRecord } from '@/engine/fleets/sync';
 import type { BuildStrategy } from '@/engine/industry/autoMakeOrBuy';
 import type { ComposeRecipientType } from '@/engine/mail/mailCompose';
 import type { CachedPage, EsiCacheMetaRecord } from './esiCacheMeta';
-import type { Attributes, Implants, PlanEntry, PlanMilestone } from '@/engine/types';
+import type { Implants, PlanEntry, PlanMilestone, MarkerSetup } from '@/engine/types';
 import type {
   FacilityKind,
   InventionRankBasis,
@@ -71,7 +71,7 @@ export interface SkillPlanRecord {
   entries: PlanEntry[];
   remapCount: number;
   markers?: number[];
-  markerAttributes?: (Attributes | null)[];
+  markerAttributes?: (MarkerSetup | null)[];
   whatIfImplants?: WhatIfImplantSelection;
   booster?: PlanBooster;
   boosters?: PlanBooster[];

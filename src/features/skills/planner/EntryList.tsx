@@ -18,7 +18,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui';
 import type { MilestoneStatus } from '@/engine/skills/skillPlanMilestones';
-import type { Attributes, Implants, PlanEntry, PlanPriority, TrainedSkill } from '@/engine/types';
+import type { Implants, PlanEntry, PlanPriority, TrainedSkill, MarkerSetup } from '@/engine/types';
 import type { AttributePair } from './attributePairBands';
 import type { ColumnVisibility } from './columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from './queueRows';
@@ -50,7 +50,7 @@ interface EntryListProps {
   onStageSkillDetail: (skillTypeID: number) => void;
   removalBlockedReason: (entries: readonly PlanEntry[]) => string | undefined;
   onRemoveMarker: (markerIndex: number) => void;
-  markerAttributesFor?: (markerIndex: number) => Attributes | undefined;
+  markerAttributesFor?: (markerIndex: number) => MarkerSetup | undefined;
   markerImplants?: Implants;
   onEditMarker: (markerIndex: number) => void;
   onSetPriority: (skillTypeID: number, priority: PlanPriority) => void;

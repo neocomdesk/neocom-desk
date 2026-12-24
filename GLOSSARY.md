@@ -15,7 +15,8 @@ here — they go one per file in `docs/context/decisions/`.
   table's Accelerator column. Typed-in wins while it has not run out; after
   that it is deleted and a **Detected Accelerator** (a guess, no expiry) applies
   again. It is the one accelerator every plan costed for that Character uses; a
-  plan keeps none of its own. EVE has a single booster slot.
+  plan keeps none of its own, though a **Remap Marker** may carry a hypothetical
+  one that replaces it from there. EVE has a single booster slot.
 - **Abyssal type**: The item type a **Mutaplasmid** makes — "Heavy Abyssal
   Energy Neutralizer", "Light Mutated Drone". One abyssal type is made from
   many base modules, so the type alone never says which base an item came
@@ -780,7 +781,7 @@ here — they go one per file in `docs/context/decisions/`.
 - **Ratio Block**: The smallest whole-pin set that runs a chain once, such as one Advanced Industry Facility making a P2 fed by exactly two Basic Industry Facilities. A colony is sized by subtracting the fixed overhead and dividing what is left by one block.
 - **Reaction Location**: A manufacturing-activity **Build Plan**'s second, independent location for reactions, the same shape as **Build Location**, used only when **Include Reactions** is on. Not derived from the plan's primary location; a fresh plan's is pre-filled from the **Remembered Location** for reactions.
 - **Remap**: In-game reallocation of a character's attributes. The optimizer suggests where in a Skill Plan remaps should be placed.
-- **Remap Marker**: A user-placed row in a Skill Plan marking where the character will remap attributes. Draggable like a plan entry.
+- **Remap Marker**: A user-placed row in a Skill Plan marking where the character will remap attributes. It may also carry the implants plugged in from there (kept until a later marker changes them) and an accelerator started there, both set in the **Training Simulator**. Draggable like a plan entry.
 - **Remaps Available**: How many attribute remaps the character can spend: bonus remaps (new characters get several) plus the yearly remap, counted even while it is on cooldown and usable from its cooldown date, not before. Plans always use the full count; there is no user override.
 - **Remembered Location**: Where a new **Build Plan** starts. There is one per activity, manufacturing and reaction: the whole location the pilot last set from a Build Plan page (facility, rigs, tax, security band, **Build System** and **Build Location**). Each plan keeps its own location once created. Not a Settings control.
 - **Requested Scopes**: What one authorize round trip asked SSO for, carried on its **Pending Login**. The baseline the login path judges revocation against.
@@ -884,6 +885,7 @@ here — they go one per file in `docs/context/decisions/`.
   with one card per domain. Retired; the Overview is now an **Overview Layout**
   the pilot builds. Distinct from the **Corp Board** (`/corp`), which
   answers the same question for a corporation.
+- **Training Simulator**: The Skill Plan editor's dialog for trying a remap, implants and an accelerator, showing the plan's time now and if applied, to the whole plan or to one **Remap Marker**. Called "Simulate training" in the UI.
 - **Trade Hub**: A market station/region the user picks for price lookups in a Build Plan. Five empire hubs (Jita, Amarr, Dodixie, Rens, Hek) plus **Manifest**, Exordium's starter hub, which every-hub views leave out.
 - **Global hub**: The Trade Hub every page prices at unless it has a **Page hub**: the active Character's hub, else the account default (Settings' Default Trade Hub). `useMarketHub` in code.
 - **Page hub**: A Trade Hub one page area (Market, Contracts, Ship Fit Costs, …) prices at instead of the **Global hub**, set in Settings › Page hubs or by switching that page's hub picker from App setting to the page. Switching back to App setting sets it aside (`sync.pageHubsParked`) and switching to the page again restores it; only Settings › Page hubs' Remove forgets it. Account-wide. `sync.pageHubs`; read with `useHubFor(area)`.

@@ -23,6 +23,7 @@ export function ActionsToolSection({
   markersVerdict,
   trainedSkillsKnown,
   onAddFrom,
+  onSimulate,
   visitor,
 }: {
   remapInfo: RemapAvailability | null;
@@ -34,6 +35,7 @@ export function ActionsToolSection({
   markersVerdict: OptimizeVerdict | null;
   trainedSkillsKnown: boolean;
   onAddFrom: () => void;
+  onSimulate: () => void;
   visitor: boolean;
 }) {
   const { t } = useTranslation();
@@ -141,6 +143,12 @@ export function ActionsToolSection({
               icon={<Icon.Ships size={Icon.ICON_SIZE.sm} />}
               label={t('plans.fromFit.add')}
               onClick={onAddFrom}
+            />
+            <PlanToolAction
+              icon={<Icon.Compare size={Icon.ICON_SIZE.sm} />}
+              label={t('plans.sim.open')}
+              onClick={onSimulate}
+              disabled={scheduledCount === 0}
             />
           </>
         )}
