@@ -16,6 +16,7 @@ import { useTimeZone } from '@/lib/timeFormat';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useKillmailInfoModalStore } from '@/stores/killmailInfoModal';
 import type { DetectedLossRow } from '../srpClaimTypes';
+import { KillmailSourceStrip } from './KillmailSourceStrip';
 import { useDetectedLosses } from './useDetectedLosses';
 import { useSrpClaimNames } from './useSrpClaimNames';
 
@@ -27,6 +28,7 @@ export function DetectedLossesView() {
   const load = useDetectedLosses();
   const showKillmail = useKillmailInfoModalStore((s) => s.show);
   const rows = load.data?.losses ?? [];
+  const source = load.data?.killmailSource;
   const pilots = usePartyNames(
     rows.flatMap((row) => (row.victimCharacterId === null ? [] : [row.victimCharacterId]))
   );
@@ -91,7 +93,12 @@ export function DetectedLossesView() {
   } else if (load.status !== 'ready') {
     body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (rows.length === 0) {
-    body = <EmptyState title={t('srp.detected.empty.title')} hint={t('srp.detected.empty.hint')} />;
+    body = (
+      <EmptyState
+        title={t('srp.detected.empty.title')}
+        hint={t(source?.status === 'on' ? 'srp.detected.empty.hintOn' : 'srp.detected.empty.hint')}
+      />
+    );
   } else {
     body = (
       <>
@@ -122,6 +129,7 @@ export function DetectedLossesView() {
       meta={<span className="text-xs text-text-dim">{t('srp.detected.meta')}</span>}
       padded={false}
     >
+      {source && <KillmailSourceStrip source={source} onChanged={load.retry} />}
       <div className={load.status === 'ready' && rows.length > 0 ? undefined : 'px-3 pb-3'}>
         {body}
       </div>

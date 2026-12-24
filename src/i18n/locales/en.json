@@ -17092,7 +17092,7 @@
           "contractHistory": "A year of your own contracts, longer than the 30 days EVE returns. Removed with the Character. Not in backups.",
           "jobHistory": "Delivered industry jobs, kept after EVE stops listing them. Removed with the Character.",
           "login": "Your EVE login token.",
-          "loginNote": "It never leaves this device. A few opt-in features keep a separate, encrypted token on our server instead. Alerts when closed keeps one limited to notifications, plus location and mail headers if you add them, for each character you turn it on for, deleted when you turn it off or remove the character. Server fleet tracking adds one more permission, fleet reading, to that same token for the fleet boss who turns it on, or creates a token with only that permission; it reads the fleet once a minute, stops by itself after 12 hours or when the op ends, and a token that holds only that permission is deleted then. A Corp Tax Book's Automatic sync keeps one with a few corporation reads for the officer who turns it on, deleted when they or the CEO turn it off or they lose the role. Joining a Corp Tax Book as a moon owner keeps one limited to that corporation's mining ledger and structure locations and the connecting character's notifications, deleted when the moon owner leaves the book or is removed.",
+          "loginNote": "It never leaves this device. A few opt-in features keep a separate, encrypted token on our server instead. Alerts when closed keeps one limited to notifications, plus location and mail headers if you add them, for each character you turn it on for, deleted when you turn it off or remove the character. Server fleet tracking adds one more permission, fleet reading, to that same token for the fleet boss who turns it on, or creates a token with only that permission; it reads the fleet once a minute, stops by itself after 12 hours or when the op ends, and a token that holds only that permission is deleted then. A Corp Tax Book's Automatic sync keeps one with a few corporation reads for the officer who turns it on, deleted when they or the CEO turn it off or they lose the role. Joining a Corp Tax Book as a moon owner keeps one limited to that corporation's mining ledger and structure locations and the connecting character's notifications, deleted when the moon owner leaves the book or is removed. Corporation killmails keeps one that reads only a corporation's killmails and the Director's corporation roles, for the Director who turns it on, deleted when any Director turns it off or they lose the role.",
           "preferences": "Display settings (text size, time format) and the sorts, filters and sections each page remembers.",
           "ansiblex": "Route Safety's Ansiblex jump gate list, and whether Route Safety uses it. Structure access is private alliance information, so it never leaves this device."
         },
@@ -17111,7 +17111,7 @@
         "corp": {
           "title": "Kept for your corporation",
           "description": "Only if your corporation uses SRP or a Corp Tax Book, or you shared a Vetting report with a corporation. These are the corporation's records, not yours: they sit on our server (Google Firebase) under the corporation's ID, and Delete all data leaves them with it. A Vetting report is the exception: the pilot can delete their own from its status page.",
-          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims. Also Detected Losses: a loss the server found before anyone filed a claim (the killmail, the pilot's ID, hull, system and value), kept 30 days and read only by officers. If your corporation has the Discord bot, a member's app also sends that member's losses from the last 30 days: only the killmail ID and hash, nothing if the bot is not installed.",
+          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims. Also Detected Losses: a loss the server found before anyone filed a claim (the killmail, the pilot's ID, hull, system and value), kept 30 days and read only by officers. If your corporation has the Discord bot, a member's app also sends that member's losses from the last 30 days: only the killmail ID and hash, nothing if the bot is not installed. If a Director turns on corporation killmails, our server reads the corporation's killmails every 15 minutes and adds the losses to Detected Losses. Kills are not kept, and members' apps stop sending their losses. The server then keeps an encrypted login for that Director until it is turned off or stops.",
           "corpTaxBook": "The Corp Tax Book: what each Character mined at the refineries it covers (corp members, Guests, and miners at a moon owner's refineries it collects for), the late notices sent, the payments that pay each Miner's oldest days, write-offs and corrections (an officer can reverse one, and it stays on record marked reversed), the day each Miner is recorded paid through, an officer's limit on how much of a short day is forgiven, a miner's own \"I paid this another way\" declarations and disputes of a line with the officers' answers, a log of who did each, and which books bill each Character (kept under that Character's ID), the groups of Characters an officer set up or removed (a Miner's characters, and any an officer added from outside the corporation by name, which see nothing of the group until their owner logs in as them). Logging in with several Characters also lets the app prove they are one Player: for each, a one-way owner hash and the time it was proven are kept (never a token), read only by our server, and a corporation sees a link only for a Character in its own book. The CEO, Directors, Accountants and Junior Accountants read the whole book; a corp member reads only their own lines; a moon owner reads only its own mined volume, rate, amount due and payouts, never what each miner owes. A late notice's link, sent by mail, shows that notice and what the Miner owes now to whoever has the link. With Pop Sharing on, each shared moon's pop (refinery, moon, Pop Time, ore make-up if shared, notes and rate, never ISK) is kept for the pilots in the audiences the officers chose, until the belt expires; a Community admin's block of a sharing corporation is kept in the Community.",
           "vetting": "Vetting: for a pilot who applied to a corporation or shared a review with it, a report of what one read of their Characters found. It holds each Character's name, corporation, age and skill points, the flags raised with up to 10 rows behind each (who a wallet, contract, contact or mail row was with, when, and the ISK), and every row the read returned, kept as it was read: the last 30 days of wallet journal and contracts, every contact, mail headers (who wrote to whom, never a subject or text), every trained skill, corporation history and kill history from zKillboard (the last 12 months of kills and losses, who was on them), which the corporation's officers can browse, the pilot's note and their answers to the corporation's questions, the invite link it started from, and who opened or decided it. No mail subject or text is kept, and no login is kept. The corporation's CEO, Directors and Personnel Managers read it; the pilot sees who opened it and can delete it. Also the corporation's watchlist, questions, invite links and settings, and which of its reviewers opened the vetting page in the last 30 days, used only to send the alert for a new report."
         },
@@ -23880,7 +23880,10 @@
         "deleteDoctrine": "Deleted Doctrine Fit {{name}}",
         "retentionDelete_one": "Cleared {{count}} old closed claim",
         "retentionDelete_other": "Cleared {{count}} old closed claims",
-        "other": "Other activity"
+        "other": "Other activity",
+        "killmailsOn": "Turned corporation killmails on",
+        "killmailsOff": "Turned corporation killmails off",
+        "killmailsStopped": "Corporation killmails stopped: {{reason}}"
       },
       "history": {
         "loadOlder": "Load older",
@@ -24256,11 +24259,58 @@
       "pilotFallback": "Pilot {{id}}",
       "empty": {
         "title": "No losses detected",
-        "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app."
+        "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app.",
+        "hintOn": "Corporation losses show up here within 20 minutes."
       },
       "loadFailed": "Could not load detected losses",
       "pilotUnknown": "Unknown pilot",
-      "capped": "Showing the newest {{shown}} losses."
+      "capped": "Showing the newest {{shown}} losses.",
+      "source": {
+        "off": "Losses that never reach zKillboard can be missing from this list.",
+        "askDirector": "A Director can turn on corporation killmails to add them.",
+        "on": "Corporation killmails are on with {{name}}'s login.",
+        "firstRead": "First read within 15 minutes.",
+        "lastRead": "Last read {{age}}.",
+        "stopped": "Corporation killmails stopped: {{reason}}.",
+        "reason": {
+          "role-lost": "{{name}} is no longer a Director",
+          "left-corp": "{{name}} left the corporation",
+          "token-revoked": "{{name}}'s EVE access was removed or expired",
+          "esi-refused": "EVE no longer lets {{name}}'s login read the killmails",
+          "grant-unreadable": "the saved login can't be read",
+          "unknown": "it could not continue"
+        },
+        "turnOn": "Turn on corporation killmails",
+        "turnOff": "Turn off",
+        "dismiss": "Dismiss",
+        "continue": "Continue to EVE login",
+        "reads": {
+          "label": "Reads",
+          "text": "The corporation's killmails, every 15 minutes, with {{name}}'s EVE login. Losses go on this list, even if they are not on zKillboard."
+        },
+        "keeps": {
+          "label": "Keeps on our server",
+          "text": "Each loss for 30 days: pilot, ship, system, value and killmail. Kills are not kept. Also an encrypted login for {{name}}. It can read only corporation killmails and {{name}}'s corporation roles."
+        },
+        "stops": {
+          "label": "Stops",
+          "text": "When any Director turns it off, or {{name}} is no longer a Director. The login is then deleted."
+        },
+        "members": "While this is on, members' apps do not send their own losses.",
+        "offTitle": "Turn off corporation killmails?",
+        "offBody": "This deletes {{name}}'s saved login from our server now. Losses already listed stay for their 30 days. To turn it on again, a Director must log in to EVE again.",
+        "result": {
+          "mismatch": "You authorized {{authorized}}, but your active Character is {{expected}}. Nothing was turned on.",
+          "cancelled": "Cancelled. Nothing was turned on.",
+          "offFailed": "Couldn't turn it off. Try again.",
+          "failed": {
+            "generic": "Couldn't turn on corporation killmails. Try again.",
+            "not-a-director": "Only a CEO or Director can turn this on.",
+            "wrong-corp": "That Character is not in this corporation.",
+            "wrong-scopes": "EVE did not give exactly the permissions this needs. Try again and keep every box ticked."
+          }
+        }
+      }
     }
   },
   "vetting": {

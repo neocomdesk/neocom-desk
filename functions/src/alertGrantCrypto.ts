@@ -12,7 +12,7 @@ export function parseAlertsKey(raw: string | undefined): Buffer {
   return key;
 }
 
-export type TokenPurpose = 'alertGrant' | 'corpSyncGrant';
+export type TokenPurpose = 'alertGrant' | 'corpSyncGrant' | 'corpKillmailGrant';
 
 function aad(characterId: number, purpose: TokenPurpose): Buffer {
   return Buffer.from(`${purpose}:${characterId}`);

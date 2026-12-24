@@ -84,7 +84,17 @@ export interface DetectedLossRow {
   value: number | null;
 }
 
+export interface KillmailSource {
+  status: 'off' | 'on' | 'stopped';
+  canManage: boolean;
+  characterId?: number;
+  characterName?: string;
+  lastReadAt?: number;
+  stoppedReason?: string;
+}
+
 export interface DetectedLossList {
+  killmailSource?: KillmailSource;
   losses: DetectedLossRow[];
   capped: boolean;
 }

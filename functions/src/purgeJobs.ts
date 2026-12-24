@@ -2,6 +2,7 @@ import { warn as logWarn } from 'firebase-functions/logger';
 import { firestore } from './firestore.js';
 import { characterIdForUid } from './verifyEveToken.js';
 import { deleteAlertGrant as deleteAlertGrantFor, type AlertGrantDeps } from './alertGrant.js';
+import { deleteCorpKillmailGrantsHeldBy, type CorpKillmailDeps } from './corpKillmailGrant.js';
 import { deleteCorpSyncGrantsHeldBy, type CorpSyncDeps } from './corpSyncGrant.js';
 import { purgeCharacterCommunities } from './communitiesStore.js';
 import { purgeOwnFleetOps } from './fleetOpsStore.js';
@@ -55,6 +56,7 @@ export async function runPurgeNotificationFeed(): Promise<void> {
 export interface StaleAccountPurgeDeps {
   alertGrantDeps: () => AlertGrantDeps;
   corpSyncDeps: () => CorpSyncDeps;
+  corpKillmailDeps: () => CorpKillmailDeps;
 }
 
 async function staleAccountRefs(
@@ -97,6 +99,7 @@ async function staleAccountRefs(
 export async function runPurgeStaleAccounts({
   alertGrantDeps,
   corpSyncDeps,
+  corpKillmailDeps,
 }: StaleAccountPurgeDeps): Promise<void> {
   const db = firestore();
   const now = Date.now();
@@ -130,6 +133,7 @@ export async function runPurgeStaleAccounts({
       const characterId = characterIdForUid(ref.id);
       if (characterId !== undefined) {
         await deleteCorpSyncGrantsHeldBy(corpSyncDeps(), characterId);
+        await deleteCorpKillmailGrantsHeldBy(corpKillmailDeps(), characterId);
       }
     } catch (err) {
       logWarn('Stale account purge: Corp sync grant cleanup failed, will retry', {

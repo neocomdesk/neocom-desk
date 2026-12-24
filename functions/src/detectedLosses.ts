@@ -5,11 +5,16 @@ import { boundedString, record } from './communities.js';
 import { intIn } from './inputParse.js';
 import { isAlreadyExists } from './firestoreErrors.js';
 import type { KillmailFacts, ZkillRef } from './discordOfficerFeed.js';
-import { installOfCorporation } from './discordInstallStore.js';
+import {
+  killmailGrantOf,
+  killmailSourceState,
+  type KillmailSourceState,
+} from './corpKillmailGrantDoc.js';
 import {
   authorizeMember,
   authorizeSrpOfficer,
   softZkill,
+  takesLossReports,
   type SrpDeps,
   type SrpFileDeps,
 } from './srpStore.js';
@@ -33,7 +38,7 @@ export interface DetectedLoss {
   solarSystemId: number;
   killedAt: number;
   value: number | null;
-  source: 'zkillboard' | 'member';
+  source: 'zkillboard' | 'member' | 'corporation';
   detectedAt: number;
   expiresAt: Date;
 }
@@ -103,7 +108,7 @@ export async function reportLosses(
 ): Promise<{ recorded: number }> {
   const member = await authorizeMember(deps, caller, call);
   const { corporationId } = member;
-  if (!(await installOfCorporation(deps.db, corporationId))) return { recorded: 0 };
+  if (!(await takesLossReports(deps.db, corporationId))) return { recorded: 0 };
   const known = await recordedIds(
     deps.db,
     corporationId,
@@ -172,8 +177,9 @@ export async function listDetectedLosses(
   deps: SrpDeps,
   caller: Caller,
   call: BookCall
-): Promise<{ losses: DetectedLossRow[]; capped: boolean }> {
-  await authorizeSrpOfficer(deps, caller, call, 'edit');
+): Promise<{ losses: DetectedLossRow[]; capped: boolean; killmailSource: KillmailSourceState }> {
+  const access = await authorizeSrpOfficer(deps, caller, call, 'edit');
+  const grant = await killmailGrantOf(deps.db, call.corporationId);
   const snap = await deps.db
     .collection(CORPS_COLLECTION)
     .doc(String(call.corporationId))
@@ -196,5 +202,6 @@ export async function listDetectedLosses(
       };
     }),
     capped: snap.size === DETECTED_LIST_LIMIT,
+    killmailSource: killmailSourceState(grant, access.isDirector),
   };
 }

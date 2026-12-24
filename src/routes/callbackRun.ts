@@ -33,6 +33,10 @@ import {
   type CorpSyncGrantOutcome,
 } from '@/features/corp/taxBook/syncGrant';
 import {
+  completeCorpKillmailGrant,
+  type CorpKillmailCallbackState,
+} from '@/features/corp/srp/killmailGrant';
+import {
   holdVettingLogin,
   type VettingLoginOutcome,
 } from '@/features/corp/vetting/vettingLoginState';
@@ -105,6 +109,27 @@ function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorK
       return Promise.resolve(null);
     }
     return completeCorpSyncGrant({ code, state })
+      .catch((): CorpSyncGrantOutcome => ({
+        status: 'failed',
+        characterId: intent.characterId,
+      }))
+      .then(land)
+      .then(() => null);
+  }
+
+  if (intent?.kind === 'corpKillmails') {
+    const land = (corpKillmailGrant: CorpKillmailCallbackState['corpKillmailGrant']) => {
+      reportUsage('corp_killmail_grant', { step: corpKillmailGrant.status });
+      navigate(takeLoginReturnTo() ?? '/corp/srp/detected', {
+        replace: true,
+        state: { corpKillmailGrant } satisfies CorpKillmailCallbackState,
+      });
+    };
+    if (ssoError || !code || !state) {
+      land({ status: 'cancelled' });
+      return Promise.resolve(null);
+    }
+    return completeCorpKillmailGrant({ code, state })
       .catch((): CorpSyncGrantOutcome => ({
         status: 'failed',
         characterId: intent.characterId,

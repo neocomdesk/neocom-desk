@@ -27,6 +27,22 @@ export async function revokeCorpSyncGrantRemote(
   );
 }
 
+export async function saveCorpKillmailGrantRemote(
+  characterId: number,
+  grant: { corporationId: number; accessToken: string; refreshToken: string }
+): Promise<void> {
+  await ensureSignedIn(characterId);
+  await callRouted<typeof grant, unknown>('saveCorpKillmailGrantCallable', grant, characterId);
+}
+
+export async function revokeCorpKillmailGrantRemote(
+  characterId: number,
+  call: { corporationId: number; accessToken?: string }
+): Promise<void> {
+  await ensureSignedIn(characterId);
+  await callRouted<typeof call, unknown>('revokeCorpKillmailGrantCallable', call, characterId);
+}
+
 export interface FeederGrantCall {
   code: string;
   accessToken: string;

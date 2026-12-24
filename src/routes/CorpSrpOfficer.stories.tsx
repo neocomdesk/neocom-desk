@@ -16,6 +16,7 @@ import {
   DETECTED_PILOTS,
   type SrpOfficerScenario,
 } from '@/storybook/srpOfficerFixture';
+import type { KillmailSource } from '@/features/corp/srpClaimTypes';
 import { CorpSrp } from './CorpSrp';
 
 const ROLES: Record<SrpFixtureRole, string[]> = {
@@ -253,6 +254,33 @@ export const DetectedLosses: Story = {
 };
 
 export const DetectedLossesPhone: Story = { ...DetectedLosses, globals: phone };
+
+const withKillmails = (source: KillmailSource): Decorator[] => [
+  (Story) => {
+    useLayoutEffect(() => {
+      setSrpOfficerBackendOverride(createSrpOfficerFixture('queue', source));
+    }, []);
+    return <Story />;
+  },
+  withQueue('director', 'queue'),
+];
+
+const HOLDER = { characterId: 1, characterName: 'Kestrel Vane' };
+
+export const CorporationKillmailsOn: Story = {
+  ...DetectedLosses,
+  decorators: withKillmails({ status: 'on', canManage: true, ...HOLDER }),
+};
+
+export const CorporationKillmailsStopped: Story = {
+  ...DetectedLosses,
+  decorators: withKillmails({
+    status: 'stopped',
+    canManage: true,
+    ...HOLDER,
+    stoppedReason: 'role-lost',
+  }),
+};
 
 export const DetectedLossesEmpty: Story = {
   ...DetectedLosses,
