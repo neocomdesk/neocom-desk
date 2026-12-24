@@ -5,6 +5,7 @@ import { Button, EmptyState, InfoTooltip, IskAmount, TypeIcon, Spinner } from '@
 import { ItemInfoLink } from '@/features/entities';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { ratioMeterColor } from '@/engine/pilotList/meterColor';
+import { cx } from '@/lib/cx';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { zkillFailureKey } from '@/lib/zkillFailureKey';
 import type { PilotStats, PilotStatsResult, PilotTopShip } from '@/lib/zkillboard';
@@ -131,7 +132,15 @@ export function ZkillStatsSection({
   );
 }
 
-export function ZkillRatioMeters({ stats, gang = true }: { stats: PilotStats; gang?: boolean }) {
+export function ZkillRatioMeters({
+  stats,
+  gang = true,
+  boxed = true,
+}: {
+  stats: PilotStats;
+  gang?: boolean;
+  boxed?: boolean;
+}) {
   const { t } = useTranslation();
   const killer = killerRatio(stats);
   const gangRatio = gang ? stats.gangRatio : null;
@@ -139,7 +148,10 @@ export function ZkillRatioMeters({ stats, gang = true }: { stats: PilotStats; ga
   return (
     <section
       aria-label={t('travel.pilot.fightTitle')}
-      className="flex h-full flex-col gap-2.5 rounded-xs border border-line bg-panel px-3 py-2.5"
+      className={cx(
+        'flex h-full flex-col gap-2.5',
+        boxed && 'rounded-xs border border-line bg-panel px-3 py-2.5'
+      )}
     >
       <h3 className={termClassName}>{t('travel.pilot.fightTitle')}</h3>
       <div className="grid flex-1 auto-cols-fr grid-flow-col grid-rows-[auto_auto_auto] gap-x-2.5 @3xl/profile:grid-flow-row @3xl/profile:grid-rows-none @3xl/profile:content-around @3xl/profile:gap-y-2.5">

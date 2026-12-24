@@ -91,7 +91,7 @@ export function GroupOverview({
       >
         <div className="space-y-4">
           <ZkillStatsSection stats={stats} subject={subject} />
-          {ready && <ZkillRatioMeters stats={ready} gang={false} />}
+          {ready && <ZkillRatioMeters stats={ready} gang={false} boxed={false} />}
           {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
         </div>
       </InfoFold>
