@@ -28,6 +28,7 @@ import { cx } from '@/lib/cx';
 import { moveHighlight, type ComboboxNavKey } from '@/lib/comboboxNav';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { beginAddCharacterLogin } from '@/app/loginFlow';
+import { linkDestination } from '@/engine/import/linkDestination';
 import { routePaste } from '@/app/pasteRouting';
 import { SETTINGS_SEARCH_KEYS } from '@/app/settingsSearchKeys';
 import { listNavDestinations, NAV_LOCK_PATHS, type NavDestination } from '@/app/navDestinations';
@@ -457,7 +458,7 @@ export function CommandPaletteBody({ onClose, inputRef, inline }: CommandPalette
   function handlePaste(event: ClipboardEvent<HTMLInputElement>) {
     const text = event.clipboardData.getData('text/plain');
     const id = ++latestPaste.current;
-    if (!text.trim().includes('\n')) return;
+    if (!text.trim().includes('\n') && linkDestination(text) === null) return;
     void routePaste(text, { pathname, search }).then(({ route }) => {
       if (id !== latestPaste.current || route === null) return;
       onClose();

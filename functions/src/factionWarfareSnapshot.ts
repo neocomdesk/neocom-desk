@@ -141,7 +141,7 @@ export function parseFactionWarfareState(stored: unknown): FactionWarfareState {
   };
 }
 
-function heldBy(systems: WarSystems): Record<string, number> {
+export function heldBy(systems: WarSystems): Record<string, number> {
   const held: Record<string, number> = {};
   for (const [occupier] of Object.values(systems)) held[occupier] = (held[occupier] ?? 0) + 1;
   return held;
@@ -171,6 +171,16 @@ export function foldFactionWarfare(
     -FW_HISTORY_DAYS
   );
   return next;
+}
+
+export function withPastDays(
+  state: FactionWarfareState,
+  past: readonly HeldDay[]
+): FactionWarfareState {
+  const saved = new Set(state.days.map((d) => d.date));
+  const days = [...state.days, ...past.filter((d) => !saved.has(d.date))];
+  days.sort((a, b) => a.date.localeCompare(b.date));
+  return { ...state, days: days.slice(-FW_HISTORY_DAYS) };
 }
 
 export function changesSince(

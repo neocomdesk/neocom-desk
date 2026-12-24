@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import type { ComponentProps } from 'react';
+import { useState, type ComponentProps } from 'react';
 import '@/i18n';
 import { db } from '@/db';
 import { encodeFittingShare } from '@/engine/fittings/fittingShare';
@@ -405,6 +405,36 @@ describe('FittingStartScreen', () => {
   it('opens Import by itself when a share link is already broken on arrival', async () => {
     renderScreen({ ...makeWorkspace(), shareError: 'invalid' });
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('opens Import with the reason when a fitting link pasted on the page fails', async () => {
+    let fail = () => {};
+    function Page() {
+      const [workspace, setWorkspace] = useState(makeWorkspace);
+      fail = () =>
+        setWorkspace((was) => ({
+          ...was,
+          lastLoad: { kind: 'failed', source: 'text', error: 'eveship-failed', unresolved: [] },
+        }));
+      return (
+        <FittingStartScreen
+          workspace={workspace}
+          catalogue={null}
+          characterId={7}
+          inGameKey={0}
+          onStartHull={vi.fn()}
+        />
+      );
+    }
+    render(
+      <MemoryRouter>
+        <Page />
+      </MemoryRouter>
+    );
+    await screen.findByText('Armor Drake');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    act(() => fail());
+    expect(await screen.findByText(/EVEShip.fit link couldn't be read/)).toBeInTheDocument();
   });
 
   it('Enter on a row opens it and the arrow keys walk the list, the preview following', async () => {

@@ -30,6 +30,36 @@ const SCAN = [
 ].join('\n');
 
 describe('pasteDestination', () => {
+  it.each([
+    'https://zkillboard.com/kill/123/',
+    'zkillboard.com/kill/123',
+    ' https://zkillboard.com/related/30002813/202612222100/\n',
+  ])('sends the zKillboard link %s to Battles', (link) => {
+    expect(pasteDestination(link, SOURCES)).toBe('battle');
+  });
+
+  it.each([
+    'https://eveship.fit/?fit=esf1:CkIIARDLBA',
+    `https://eveship.fit/?fit=killmail:123/${'a'.repeat(40)}`,
+    'https://eveworkbench.com/fit/0b1c/rifter',
+    'https://neocomdesk.com/ships/fittings?f=4.abc',
+    'https://neocomdesk.com/share/fitting?f=4.abc',
+    `https://eveship.fit?fit=killmail:123/${'a'.repeat(40)}`,
+    '587:484;3::',
+  ])('sends the fitting link %s to Fittings', (link) => {
+    expect(pasteDestination(link, SOURCES)).toBe('fitting');
+  });
+
+  it.each([
+    'https://zkillboard.com/character/123/',
+    'https://neocomdesk.com/?info=killmail-123',
+    'look at https://zkillboard.com/kill/123/',
+    'try this fitting:587:484;3:: lads',
+    'https://example.com/fit/1',
+  ])('leaves %s alone', (text) => {
+    expect(pasteDestination(text, SOURCES)).toBeNull();
+  });
+
   it('sends a scan with empty ore groups to the Survey tab, not the Appraisal', () => {
     const scan = [
       'Scordite II-Grade',
@@ -213,9 +243,10 @@ describe('detectPasteDestination', () => {
     expect(detectPasteDestination('   ', SOURCES, [claims('first', 'match')])).toBeNull();
   });
 
-  it('keeps the shipped order: survey scan, fit, D-Scan, blueprint list, skill plan, item list, then Local list', () => {
+  it('keeps the shipped order: survey scan, zKillboard link, fit, D-Scan, blueprint list, skill plan, item list, then Local list', () => {
     expect(PASTE_DETECTORS.map((d) => d.id)).toEqual([
       'survey',
+      'battle',
       'fitting',
       'dscan',
       'appraisal',

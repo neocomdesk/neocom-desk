@@ -1,3 +1,4 @@
+import { installPiWorld } from './pi';
 import { resetWorldNow, setWorldNow, worldNow } from './clock';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
@@ -58,6 +59,7 @@ export interface WorldOptions {
   settings?: readonly { key: string; value: unknown }[];
   at?: number;
   before?: (page: Page) => Promise<void>;
+  pi?: boolean;
   warm?: boolean;
   scopes?: readonly string[];
   visitor?: boolean;
@@ -590,6 +592,7 @@ export async function openWorld(
   await installWorldImages(page);
   await installWorldPrices(page);
   await installWorldEsi(page, active, systemId, stationId);
+  if (options.pi) await installPiWorld(page);
   await options.before?.(page);
 
   const overview = options.overview === undefined ? DEFAULT_OVERVIEW : options.overview;

@@ -5,6 +5,7 @@ import {
   buildBattle,
   findBattle,
   findSides,
+  isStillGoing,
   type Battle,
 } from '@/engine/losses/battle';
 import type { RecentKill } from '@/engine/route/recentKills';
@@ -14,7 +15,12 @@ import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
 import { NO_NAMES } from '@/lib/emptyCollections';
 import { idSetKey } from '@/lib/idSetKey';
 import { useTicker } from '@/lib/ticker';
-import { useKeptLoad, useKeyedLoad, useWindowedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
+import {
+  useKeptLoad,
+  useKeptWhileRereading,
+  useKeyedLoad,
+  useWindowedLoad,
+} from '@/lib/useAsyncLoad';
 import { fetchRelatedKills } from '@/lib/zkillboardRelated';
 import type { SolarSystemEntry } from '@/sde/marketTypes';
 import { lookupSolarSystemByName } from '@/sde/solarSystems';
@@ -22,7 +28,6 @@ import { readStoredKillsBetween } from '../killStore';
 
 const REACH_MS = 6 * HOUR_MS;
 const REFRESH_MS = 5 * MINUTE_MS;
-const STILL_GOING_MS = 30 * MINUTE_MS;
 
 export type BattlePlace = SolarSystemEntry & { region: string | null };
 export type BattleSides = readonly (readonly number[])[];
@@ -59,14 +64,6 @@ export async function readBattleKills(
   const related = await fetchRelatedKills(system.id, at);
   if (related === null) throw new Error('No kill source answered');
   return { kills: find(related), readAt: null };
-}
-
-function useKeptWhileRereading<T>(load: AsyncLoad<T>, scope: string): AsyncLoad<T> {
-  const kept = useKeptLoad<T>(
-    load.status === 'failed' ? { status: 'loading', data: undefined, retry: load.retry } : load,
-    scope
-  );
-  return kept.status === 'ready' ? kept : load;
 }
 
 function namedIds(kills: readonly RecentKill[]): number[] {
@@ -132,7 +129,7 @@ export function useBattle(
         edited,
         names: namesLoad.data ?? NO_NAMES,
         readAt: killsLoad.data.readAt,
-        stillGoing: now - battle.to < STILL_GOING_MS,
+        stillGoing: isStillGoing(battle.to, now),
       },
     };
   };

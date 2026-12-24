@@ -362,7 +362,8 @@
         "eve-workbench-failed": "无法连接 EVE Workbench。请稍后重试。",
         "killmail-not-found": "在 zKillboard 上找不到该击毁报告。",
         "killmail-unreachable": "zKillboard 没有响应。你可能已离线，或它正忙。请稍后重试，或改为粘贴 EFT 文本形式的装配。",
-        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。"
+        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。",
+        "eveship-failed": "无法读取该 EVEShip.fit 链接。链接可能不完整，或物品数据未能下载。请检查链接后重试。"
       },
       "tooLargeToShare": "此装配已载入，但过大，无法放入链接。",
       "tooLargeToShareDraft": "草稿保存在此设备上，因此重新加载后会恢复，直到你打开另一个装配。",
@@ -878,7 +879,7 @@
       "emptyTitle": "还没有装配",
       "emptyHint": "装配是安装在舰船上的一组模块。从你驾驶的舰船开始，在上方搜索舰体，或浏览<shipTree>舰船树</shipTree>。",
       "fitFlown": "装配你的{{ship}}",
-      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块。",
+      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块或装配链接。",
       "importHint_touch": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。",
       "noMatches": "没有与该搜索匹配的装配。",
       "noMatchesInSource": "{{source}}下没有与该搜索匹配的内容。",
@@ -16935,7 +16936,7 @@
     "openInJanice": "在 Janice 中打开估价（估价页面）",
     "submitPaste": "提交粘贴的列表或装配（任意粘贴框）",
     "pasteTitle": "随处粘贴",
-    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行效果相同。“后退”可返回。",
+    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行或链接效果相同。“后退”可返回。",
     "paste": "粘贴",
     "pasteOffline": "离线时无法读取该粘贴内容。请联网一次以下载物品数据。",
     "pasteDestinations": {
@@ -16943,8 +16944,12 @@
         "label": "勘测扫描",
         "opens": "添加到你的采矿勘测"
       },
+      "battle": {
+        "label": "zKillboard 链接",
+        "opens": "在“战斗”中打开这场战斗"
+      },
       "fitting": {
-        "label": "EFT 装配",
+        "label": "装配：EFT 文本或链接",
         "opens": "在装配中打开"
       },
       "dscan": {
@@ -18434,14 +18439,40 @@
       "kills_other": "{{shown}} 次击杀",
       "finalBlows_other": "{{shown}} 次最后一击",
       "finder": {
-        "title": "打开战斗报告",
-        "label": "粘贴这场战斗中任意一次击杀的链接，或 zKillboard 的“related kills”链接",
-        "open": "打开",
-        "notALink": "这不是击杀链接。请从 zKillboard 复制，或在游戏中复制外部击杀链接。",
+        "label": "星系、飞行员、军团、联盟或击毁链接",
+        "open": "搜索",
         "unreadable": "无法读取该链接。请一分钟后重试。",
-        "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。"
+        "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。",
+        "results": "战斗 · {{name}}",
+        "noMatch": "没有与“{{query}}”匹配的结果。请输入完整名称或粘贴击毁链接。",
+        "lastDays_one": "最近 {{count}} 天",
+        "lastDays_other": "最近 {{count}} 天"
       },
-      "emptySide": "每一方至少需要一个团体。"
+      "emptySide": "每一方至少需要一个团体。",
+      "discover": {
+        "yours": "你的战斗",
+        "now": "正在进行",
+        "biggest": "最大规模",
+        "span": "时间范围",
+        "day": "24 小时",
+        "week": "7 天",
+        "filter": "筛选战斗",
+        "none": "没有战斗",
+        "loading": "正在加载战斗",
+        "failed": "无法读取战斗",
+        "filters": {
+          "all": "全部",
+          "near": "附近",
+          "highsec": "高安",
+          "lowsec": "低安",
+          "nullsec": "00区"
+        },
+        "jumps_one": "{{count}} 跳",
+        "jumps_other": "{{count}} 跳",
+        "lossCount_one": "损失 {{count}}",
+        "lossCount_other": "损失 {{count}}",
+        "through": "截至 {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "星图。方向键移动，加号和减号缩放。",

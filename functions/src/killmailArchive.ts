@@ -1,7 +1,6 @@
 import { Readable, pipeline } from 'node:stream';
 import { extract as tarExtract } from 'tar-stream';
-import unbzip2Stream from 'unbzip2-stream';
-import { ESI_USER_AGENT } from './esiClient.js';
+import { fetchEveRef, unpackBz2 } from './everefArchive.js';
 
 export const MIN_PLAUSIBLE_KILLMAILS = 3000;
 
@@ -10,16 +9,8 @@ export function killmailArchiveUrl(date: string): string {
 }
 
 export async function openKillmailArchive(url: string): Promise<Readable | null> {
-  const response = await fetch(url, { headers: { 'User-Agent': ESI_USER_AGENT } });
-  if (response.status === 404) return null;
-  if (!response.ok || !response.body) {
-    throw new Error(`EVE Ref killmail archive fetch failed: HTTP ${response.status}`);
-  }
-  return pipeline(
-    Readable.fromWeb(response.body as import('node:stream/web').ReadableStream<Uint8Array>),
-    unbzip2Stream(),
-    () => {}
-  );
+  const response = await fetchEveRef(url);
+  return response && unpackBz2(response);
 }
 
 export async function readKillmailTar(

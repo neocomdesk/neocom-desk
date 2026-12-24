@@ -1,0 +1,23 @@
+name: Public data - faction warfare history
+
+# Run by hand. Fills missing days of the systems-held history (last 30) from
+# EVE Ref's archive (data.everef.net/faction-warfare-systems). Days we saved
+# ourselves are kept. It shares the lawless systems job's concurrency group,
+# because both write faction-warfare/state.json; the next 15 min run publishes
+# the result to faction-warfare/latest.json. Pattern: public-data-job.yml.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-data-lawless-systems
+  cancel-in-progress: false
+
+jobs:
+  run:
+    uses: ./.github/workflows/public-data-job.yml
+    with:
+      script: scripts/public-data/faction-warfare-history.mjs
+    secrets: inherit
