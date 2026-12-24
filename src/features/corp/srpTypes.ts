@@ -111,6 +111,7 @@ export interface SrpOfficerVerdict {
 export interface SrpStatus {
   corporationId: number;
   enabled: boolean;
+  takesLossReports?: boolean;
   settings?: Pick<
     SrpSettings,
     'killmailPct' | 'appraisalPct' | 'hullRules' | 'windowDays' | 'requireFleetOrFc'
