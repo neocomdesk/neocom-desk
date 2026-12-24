@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import '@/i18n';
 import { db } from '@/db';
 import { SCOPE_GROUPS } from '@/esi/registry';
 import { scopesForGroup } from '@/esi/scopes';
+import {
+  NO_STARRED_CHARACTERS,
+  STARRED_CHARACTERS_SETTING_KEY,
+  useStarredCharacters,
+} from '@/features/character/starredCharacters';
 import { COARSE_POINTER_QUERY } from '@/lib/useMediaQuery';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { seedCharacter, seedGrant } from '@/test/seed';
@@ -38,7 +43,21 @@ function show(onNavigate?: () => void) {
   );
 }
 
+async function openedNames() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Characters' }));
+  await screen.findByRole('dialog');
+  return listedNames();
+}
+
+function listedNames() {
+  return within(screen.getByRole('dialog'))
+    .getAllByRole('listitem')
+    .map((row) => within(row).getAllByRole('button')[0].getAttribute('aria-label'));
+}
+
 beforeEach(async () => {
+  await db.settings.clear();
+  useStarredCharacters.setState({ value: NO_STARRED_CHARACTERS, hydrated: false });
   await db.characters.clear();
   await db.tokens.clear();
   await seed(1, 'Aria', TOTAL);
@@ -148,6 +167,39 @@ describe('CharacterSwitcher', () => {
     await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(6));
     await userEvent.click(screen.getByRole('button', { name: 'Characters' }));
     expect(await screen.findByRole('searchbox')).toHaveValue('');
+  });
+
+  it('keeps the date-added order when nothing is starred', async () => {
+    show();
+    expect(await openedNames()).toEqual(['Aria', 'Kestrel', 'Marsha']);
+  });
+
+  it('lists starred Characters first, each half in date-added order', async () => {
+    await seed(4, 'Niko', 1);
+    await db.settings.put({ key: STARRED_CHARACTERS_SETTING_KEY, value: [4, 2] });
+    show();
+    await openedNames();
+    await waitFor(() => expect(listedNames()).toEqual(['Kestrel', 'Niko', 'Aria', 'Marsha']));
+  });
+
+  it('reorders without a reload when a star is set or cleared', async () => {
+    show();
+    await openedNames();
+    await act(() => useStarredCharacters.getState().setValue([3]));
+    expect(listedNames()).toEqual(['Marsha', 'Aria', 'Kestrel']);
+    await act(() => useStarredCharacters.getState().setValue([]));
+    expect(listedNames()).toEqual(['Aria', 'Kestrel', 'Marsha']);
+  });
+
+  it('picks the first starred match on Enter', async () => {
+    await seed(4, 'Zed Alpha', 1);
+    await seed(5, 'Orla', 1);
+    await seed(6, 'Zed Runner', 1);
+    useStarredCharacters.setState({ value: [6], hydrated: true });
+    show();
+    await openedNames();
+    await userEvent.type(screen.getByRole('searchbox'), 'zed{Enter}');
+    await waitFor(() => expect(useActiveCharacter.getState().activeCharacterId).toBe(6));
   });
 
   it('leaves the search box unfocused on a touch screen, so no keyboard opens', async () => {
