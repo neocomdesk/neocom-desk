@@ -459,14 +459,20 @@ describe('Travel › Route Safety › Incursions near you', () => {
 describe('Travel › Hauling (moved back to Market, #4702)', () => {
   beforeAll(() => routeChunks.loadMarket(), 30_000);
 
-  it('has Route Safety, Map, Pilot Lookup and Battles tabs', async () => {
+  it('has Route Safety, Map, Pilot Lookup, Battles and Faction warfare tabs', async () => {
     visit(`?from=${JITA}&to=${UEDAMA}`);
     const strip = await screen.findByRole('tablist', { name: 'Travel' });
     expect(
       within(strip)
         .getAllByRole('tab')
         .map((tab) => tab.textContent)
-    ).toEqual([en.travel.routeTab, en.travel.mapTab, en.nav.pilotLookup, en.travel.battlesTab]);
+    ).toEqual([
+      en.travel.routeTab,
+      en.travel.mapTab,
+      en.nav.pilotLookup,
+      en.travel.battlesTab,
+      en.travel.starMap.layer.factionWarfare,
+    ]);
   });
 
   it('moves an old Travel Hauling link to Market, keeping its query and hash', async () => {

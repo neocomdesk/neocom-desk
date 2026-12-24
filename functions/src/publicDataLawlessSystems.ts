@@ -15,8 +15,8 @@ export interface PublicLawlessSystemsDeps {
   now?: () => number;
 }
 
-export async function publishLawlessSystems(deps: PublicLawlessSystemsDeps): Promise<boolean> {
-  const response = await (deps.fetchImpl ?? fetch)(INSURGENCY_URL, {
+export async function fetchInsurgencyFeed(fetchImpl: typeof fetch): Promise<unknown> {
+  const response = await fetchImpl(INSURGENCY_URL, {
     headers: {
       'User-Agent': ESI_USER_AGENT,
       'X-User-Agent': ESI_USER_AGENT,
@@ -24,8 +24,11 @@ export async function publishLawlessSystems(deps: PublicLawlessSystemsDeps): Pro
     },
     signal: AbortSignal.timeout(30_000),
   });
-  if (!response.ok) return false;
-  const body: unknown = await response.json().catch(() => null);
+  return response.ok ? response.json().catch(() => null) : null;
+}
+
+export async function publishLawlessSystems(deps: PublicLawlessSystemsDeps): Promise<boolean> {
+  const body = await fetchInsurgencyFeed(deps.fetchImpl ?? fetch);
   if (!Array.isArray(body)) return false;
   const next = { systemIds: parseLawlessSystemIds(body), updatedAt: (deps.now ?? Date.now)() };
   await deps.put(LAWLESS_SYSTEMS_R2_KEY, JSON.stringify(next), HEADERS);

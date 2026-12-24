@@ -19745,6 +19745,59 @@
       "unavailableTitle": "現在、接続を読み込めません",
       "unavailableHint": "EVE-Scoutに接続できませんでした。接続を確認して、もう一度お試しください。",
       "dataAgeNote": "接続はEVE-Scoutのボランティアのスカウトによる情報で、5分ごとに更新されます。"
+    },
+    "factionWarfare": {
+      "warzones": "戦争地帯",
+      "insurgencies": "反乱",
+      "systemsHeld": "保有システム",
+      "systemsCorrupted": "完全に腐敗したシステム",
+      "ofNeeded": "/ {{needed}}",
+      "closest": "占領間近",
+      "captured": "占領済み",
+      "showAll": "すべて表示 ({{total}})",
+      "showFewer": "表示を減らす",
+      "warzoneMap": "戦争地帯マップ",
+      "ringKey": "リングは占領に近づくほど埋まります",
+      "insurgencyTitle": "{{pirate}}の反乱",
+      "insurgencyMap": "反乱マップ",
+      "insurgencySystems": "反乱中のシステム",
+      "race": "勝利への競争",
+      "pirates": "海賊: 腐敗",
+      "empires": "帝国: 鎮圧",
+      "level": "レベル{{level}}",
+      "base": "拠点",
+      "baseIn": "拠点: {{system}}",
+      "corruptionKey": "赤いリングは腐敗度",
+      "suppressionKey": "青は鎮圧済み",
+      "corrupted": "腐敗",
+      "suppressed": "鎮圧",
+      "noInsurgency": "進行中の反乱なし",
+      "noInsurgencyHint": "{{pirate}}の反乱は現在発生していません。",
+      "warFailed": "戦争地帯を読み込めませんでした",
+      "insurgencyFailed": "反乱を読み込めませんでした",
+      "historyTitle": "{{faction}}の保有システム",
+      "historyChange": "{{date}}から{{change}}",
+      "historyStarts": "履歴は{{date}}から",
+      "historyHint": "2日目が保存されると線が表示されます。",
+      "pirate": {
+        "guristas": "グリスタス",
+        "angel": "エンジェルカルテル"
+      },
+      "col": {
+        "heldBy": "保有勢力",
+        "contested": "係争率",
+        "change": "24時間",
+        "position": "位置",
+        "corruption": "腐敗",
+        "suppression": "鎮圧"
+      },
+      "position": {
+        "front": "最前線",
+        "command": "コマンドオペレーション",
+        "rear": "後衛"
+      },
+      "cardFailed": "読み込めませんでした",
+      "historyFailed": "履歴を読み込めませんでした"
     }
   },
   "stockTargets": {

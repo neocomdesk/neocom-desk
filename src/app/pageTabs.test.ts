@@ -226,7 +226,13 @@ describe('Hauling, a Market tab again (issue #4702)', () => {
       'appraisal',
       'hauling',
     ]);
-    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual(['route', 'map', 'pilot', 'battles']);
+    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual([
+      'route',
+      'map',
+      'pilot',
+      'battles',
+      'faction-warfare',
+    ]);
     expect(tabFromPathname(TRAVEL_TABS, '/travel/battles/Tama/2026-12-22-2104')).toBe('battles');
   });
 

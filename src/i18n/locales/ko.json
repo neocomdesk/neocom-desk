@@ -19745,6 +19745,59 @@
       "unavailableTitle": "지금은 연결을 불러올 수 없어요",
       "unavailableHint": "EVE-Scout에 연결할 수 없었어요. 연결 상태를 확인하고 다시 시도하세요.",
       "dataAgeNote": "연결 정보는 EVE-Scout의 자원봉사 정찰대가 제공하며 5분마다 갱신돼요."
+    },
+    "factionWarfare": {
+      "warzones": "전쟁 지역",
+      "insurgencies": "반란",
+      "systemsHeld": "보유 항성계",
+      "systemsCorrupted": "완전히 부패한 항성계",
+      "ofNeeded": "/ {{needed}}",
+      "closest": "점령 임박",
+      "captured": "점령됨",
+      "showAll": "모두 보기 ({{total}})",
+      "showFewer": "간단히 보기",
+      "warzoneMap": "전쟁 지역 지도",
+      "ringKey": "점령에 가까울수록 고리가 채워져요",
+      "insurgencyTitle": "{{pirate}} 반란",
+      "insurgencyMap": "반란 지도",
+      "insurgencySystems": "반란 항성계",
+      "race": "승리 경쟁",
+      "pirates": "해적: 부패",
+      "empires": "제국: 진압",
+      "level": "레벨 {{level}}",
+      "base": "기지",
+      "baseIn": "기지: {{system}}",
+      "corruptionKey": "빨간 고리는 부패도",
+      "suppressionKey": "파란색은 진압됨",
+      "corrupted": "부패",
+      "suppressed": "진압",
+      "noInsurgency": "진행 중인 반란 없음",
+      "noInsurgencyHint": "현재 진행 중인 {{pirate}} 반란이 없어요.",
+      "warFailed": "전쟁 지역을 불러오지 못했어요",
+      "insurgencyFailed": "반란을 불러오지 못했어요",
+      "historyTitle": "{{faction}} 보유 항성계",
+      "historyChange": "{{date}}부터 {{change}}",
+      "historyStarts": "{{date}}부터 기록 시작",
+      "historyHint": "이틀째 기록이 저장되면 선이 표시돼요.",
+      "pirate": {
+        "guristas": "구리스타스",
+        "angel": "엔젤 카르텔"
+      },
+      "col": {
+        "heldBy": "보유 세력",
+        "contested": "분쟁",
+        "change": "24시간",
+        "position": "위치",
+        "corruption": "부패",
+        "suppression": "진압"
+      },
+      "position": {
+        "front": "최전선",
+        "command": "지휘 작전",
+        "rear": "후방"
+      },
+      "cardFailed": "불러오지 못했어요",
+      "historyFailed": "기록을 불러오지 못했어요"
     }
   },
   "stockTargets": {

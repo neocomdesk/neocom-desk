@@ -20817,6 +20817,59 @@
       "unavailableTitle": "Verbindungen können gerade nicht geladen werden",
       "unavailableHint": "EVE-Scout war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "dataAgeNote": "Die Verbindungen stammen von den freiwilligen Spähern von EVE-Scout und werden alle 5 Minuten aktualisiert."
+    },
+    "factionWarfare": {
+      "warzones": "Kriegsgebiete",
+      "insurgencies": "Insurgenzen",
+      "systemsHeld": "Gehaltene Systeme",
+      "systemsCorrupted": "Vollständig korrumpierte Systeme",
+      "ofNeeded": "von {{needed}}",
+      "closest": "Kurz vor der Eroberung",
+      "captured": "Erobert",
+      "showAll": "Alle anzeigen ({{total}})",
+      "showFewer": "Weniger anzeigen",
+      "warzoneMap": "Karte des Kriegsgebiets",
+      "ringKey": "Der Ring füllt sich bis zur Eroberung",
+      "insurgencyTitle": "Insurgenz: {{pirate}}",
+      "insurgencyMap": "Karte der Insurgenz",
+      "insurgencySystems": "Systeme der Insurgenz",
+      "race": "Wettlauf um den Sieg",
+      "pirates": "Piraten: korrumpiert",
+      "empires": "Imperien: unterdrückt",
+      "level": "Stufe {{level}}",
+      "base": "Basis",
+      "baseIn": "Basis in {{system}}",
+      "corruptionKey": "Roter Ring füllt sich mit Korruption",
+      "suppressionKey": "Blau ist unterdrückt",
+      "corrupted": "Korrumpiert",
+      "suppressed": "Unterdrückt",
+      "noInsurgency": "Keine aktive Insurgenz",
+      "noInsurgencyHint": "{{pirate}}: derzeit läuft keine Insurgenz.",
+      "warFailed": "Kriegsgebiete konnten nicht geladen werden",
+      "insurgencyFailed": "Insurgenzen konnten nicht geladen werden",
+      "historyTitle": "{{faction}}: gehaltene Systeme",
+      "historyChange": "{{change}} seit {{date}}",
+      "historyStarts": "Verlauf beginnt am {{date}}",
+      "historyHint": "Die Linie erscheint, sobald ein zweiter Tag gespeichert ist.",
+      "pirate": {
+        "guristas": "Guristas",
+        "angel": "Angel Cartel"
+      },
+      "col": {
+        "heldBy": "Gehalten von",
+        "contested": "Umkämpft",
+        "change": "24 Std.",
+        "position": "Position",
+        "corruption": "Korruption",
+        "suppression": "Unterdrückung"
+      },
+      "position": {
+        "front": "Frontlinie",
+        "command": "Kommandooperationen",
+        "rear": "Nachhut"
+      },
+      "cardFailed": "Laden fehlgeschlagen",
+      "historyFailed": "Verlauf konnte nicht geladen werden"
     }
   },
   "stockTargets": {
