@@ -1837,6 +1837,8 @@
       "implantsHelp_other": "{{count}} implants ou boosters aideraient",
       "findImplants": "Trouver des implants et boosters",
       "settingsLabel": "Paramètres de recherche",
+      "pricing": "Calcul du prix du fit…",
+      "budgetSkipped": "Les prix des échanges n'ont pas pu être chargés, le budget n'a donc pas été appliqué.",
       "budgetNote": {
         "suggested": "Ce fit coûte <price/>, il reste donc <room/> pour l'améliorer. Effacez le budget pour ne fixer aucune limite.",
         "partlyPriced": "Les pièces sans prix ne sont pas comptées.",

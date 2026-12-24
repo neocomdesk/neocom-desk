@@ -1,6 +1,7 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { IskAmount } from '@/components/ui';
 import { textActionClassName } from '@/components/ui/textActionClassName';
+import { budgetNoteOf } from './improveBudgetNoteKind';
 import type { ImproveSettings } from './improveSettings';
 
 interface Props {
@@ -12,27 +13,26 @@ interface Props {
 export function ImproveBudgetNote({ id, budget, iskBudget }: Props) {
   const { t } = useTranslation();
   const { source, suggested, fitPrice, partlyPriced, reset } = budget;
-  const fromPrice = source === 'suggested' && iskBudget !== null && fitPrice !== null;
-  const noLimit = source === 'none' || source === 'unpriced';
+  const note = budgetNoteOf(budget);
   const resettable = source !== 'suggested' && suggested !== null && suggested !== iskBudget;
   return (
     <>
-      {(fromPrice || noLimit) && (
+      {note !== null && (
         <p id={id} className="text-text-dim text-xs">
-          {fromPrice ? (
+          {note === 'suggested' ? (
             <>
               <Trans
                 t={t}
                 i18nKey="fittings.improve.budgetNote.suggested"
                 components={{
-                  price: <IskAmount value={fitPrice} decimals={0} />,
-                  room: <IskAmount value={iskBudget - fitPrice} decimals={0} />,
+                  price: <IskAmount value={fitPrice!} decimals={0} />,
+                  room: <IskAmount value={suggested! - fitPrice!} decimals={0} />,
                 }}
               />
               {partlyPriced && ` ${t('fittings.improve.budgetNote.partlyPriced')}`}
             </>
           ) : (
-            t(`fittings.improve.budgetNote.${source === 'none' ? 'none' : 'unpriced'}`)
+            t(`fittings.improve.budgetNote.${note}`)
           )}
         </p>
       )}

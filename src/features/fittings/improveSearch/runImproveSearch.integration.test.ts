@@ -79,7 +79,7 @@ describe('runImproveSearch (real engine)', () => {
         offline,
         { signal: new AbortController().signal, shouldStop: () => true }
       );
-    expect((await search(true))?.status).toBe('done');
+    expect(await search(true)).toMatchObject({ status: 'done', budgetSkipped: true });
     await expect(search(false)).rejects.toThrow('Prices unavailable');
   });
 

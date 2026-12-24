@@ -1,6 +1,7 @@
 import { test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { hideSandboxNoise } from '../kit/recorder';
+import { BASE_PRICE } from '../world/catalog';
 import { openWorld } from '../world/world';
 
 test.setTimeout(600_000);
@@ -32,6 +33,24 @@ Heavy Electron Blaster I
 
 Hammerhead I x5
 `;
+
+const TYPES = JSON.parse(
+  readFileSync(new URL('../../../../public/data/types.json', import.meta.url), 'utf8')
+) as Record<string, { name: string }>;
+const FIT_PRICES: [RegExp, number][] = [
+  [/^Vexor$/, 14_000_000],
+  [/^Damage Control II$/, 1_200_000],
+  [/^Medium Armor Repairer II$/, 1_400_000],
+  [/^Drone Damage Amplifier I$/, 900_000],
+  [/^Drone Damage Amplifier II$/, 1_900_000],
+  [/^(Federation|Imperial) Navy Drone Damage Amplifier$/, 140_000_000],
+  [/^Hammerhead I$/, 250_000],
+  [/^Hammerhead II$/, 900_000],
+];
+for (const [typeId, { name }] of Object.entries(TYPES)) {
+  const price = FIT_PRICES.find(([pattern]) => pattern.test(name))?.[1];
+  if (price !== undefined) BASE_PRICE[Number(typeId)] = price;
+}
 
 async function shoot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(1200);

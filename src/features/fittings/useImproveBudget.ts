@@ -12,7 +12,7 @@ export type BudgetSource = 'typed' | 'suggested' | 'none' | 'unpriced';
 
 export interface ImproveBudget {
   iskBudget: number | null;
-  searchBudget: number | null;
+  search: { iskBudget: number | null; budgetSuggested: boolean };
   source: BudgetSource;
   pending: boolean;
   suggested: number | null;
@@ -24,6 +24,7 @@ export interface ImproveBudget {
 
 interface Input {
   fitting: Fitting | null;
+  fitId: number;
   typed: number | null;
   open: boolean;
   save: (iskBudget: number | null) => void;
@@ -31,37 +32,38 @@ interface Input {
 
 type Choice = number | 'none' | 'suggested';
 
-export function useImproveBudget({ fitting, typed, open, save }: Input): ImproveBudget {
+export function useImproveBudget({ fitting, fitId, typed, open, save }: Input): ImproveBudget {
   const { hubId, hydrated } = useHubFor('fittings');
   const percent = usePricePercentFor('fittings');
-  const fitKey = fitting && `${fitting.shipTypeId}:${fitting.name}`;
-  const priceKey = open && fitKey !== null ? `${fitKey}|${hubId}|${percent}` : null;
+  const priceKey = open && fitting !== null ? `${fitId}|${hubId}|${percent}` : null;
 
   const loadPrice = useCallback(async () => {
     const hub = getTradeHub(hubId) ?? DEFAULT_TRADE_HUB;
     const { totals, rows } = await loadFittingPrice(fitting!, hub, [], percent);
-    return { sell: totals.sell, partlyPriced: unpricedSellRows(rows).length > 0 };
+    return { fitting, sell: totals.sell, partlyPriced: unpricedSellRows(rows).length > 0 };
   }, [fitting, hubId, percent]);
   const load = useKeyedLoad(priceKey, loadPrice, !hydrated);
 
   const bareHull = fitting !== null && fitting.modules.length === 0;
-  const fitPrice = load.data && !bareHull && load.data.sell > 0 ? load.data.sell : null;
+  const current = load.data?.fitting === fitting;
+  const fitPrice = load.data && load.data.sell > 0 ? load.data.sell : null;
 
   const [anchor, setAnchor] = useState<{ key: string; suggested: number | null } | null>(null);
   if (!open && anchor !== null) setAnchor(null);
-  const outpriced = fitPrice !== null && fitPrice > (anchor?.suggested ?? 0);
-  if (priceKey !== null && load.status === 'ready' && (anchor?.key !== priceKey || outpriced))
-    setAnchor({ key: priceKey, suggested: suggestedIskBudget(fitPrice) });
-  const suggested = anchor !== null && anchor.key === priceKey ? anchor.suggested : null;
+  const anchored = anchor !== null && anchor.key === priceKey;
+  const outpriced = !bareHull && fitPrice !== null && fitPrice > (anchor?.suggested ?? 0);
+  if (priceKey !== null && load.status === 'ready' && current && (!anchored || outpriced))
+    setAnchor({ key: priceKey, suggested: bareHull ? null : suggestedIskBudget(fitPrice) });
+  const suggested = anchored ? anchor.suggested : null;
 
-  const [clearedFor, setClearedFor] = useState<string | null>(null);
-  const cleared = clearedFor !== null && clearedFor === fitKey;
-  const choice: Choice = typed ?? (cleared ? 'none' : 'suggested');
+  const [clearedFor, setClearedFor] = useState<number | null>(null);
+  const choice: Choice = typed ?? (clearedFor === fitId ? 'none' : 'suggested');
   const [searched] = useDebouncedValue(choice, LOOKUP_DEBOUNCE_MS);
   const amountOf = (picked: Choice) =>
     picked === 'suggested' ? suggested : picked === 'none' ? null : picked;
 
-  const settled = load.status === 'failed' || (anchor !== null && anchor.key === priceKey);
+  const settled =
+    suggested !== null || bareHull || load.status === 'failed' || (anchored && current);
   const sourceOf = (): BudgetSource => {
     if (choice === 'none') return 'none';
     if (choice !== 'suggested') return 'typed';
@@ -71,14 +73,14 @@ export function useImproveBudget({ fitting, typed, open, save }: Input): Improve
 
   return {
     iskBudget: amountOf(choice),
-    searchBudget: amountOf(searched),
+    search: { iskBudget: amountOf(searched), budgetSuggested: searched === 'suggested' },
     source: sourceOf(),
     pending: open && searched === 'suggested' && !settled,
     suggested,
     fitPrice,
     partlyPriced: fitPrice !== null && (load.data?.partlyPriced ?? false),
     change: (iskBudget) => {
-      setClearedFor(iskBudget === null ? fitKey : null);
+      setClearedFor(iskBudget === null ? fitId : null);
       save(iskBudget);
     },
     reset: () => {

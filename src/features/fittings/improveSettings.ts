@@ -16,7 +16,10 @@ export interface ImproveSettings {
   value: ImproveChoices;
   onChange: (patch: Partial<ImproveChoices>) => void;
   fittedSide?: DefenseSide | null;
-  budget?: Pick<ImproveBudget, 'source' | 'suggested' | 'fitPrice' | 'partlyPriced' | 'reset'>;
+  budget?: Pick<
+    ImproveBudget,
+    'source' | 'suggested' | 'fitPrice' | 'partlyPriced' | 'pending' | 'reset'
+  >;
 }
 
 export const DEFENSE_SIDES: readonly DefenseSide[] = ['shield', 'armor'];

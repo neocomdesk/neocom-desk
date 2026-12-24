@@ -83,6 +83,7 @@ export interface ImproveDone {
   result: ImproveResult;
   before: FittingStats;
   fitTotal: number | null;
+  budgetSkipped?: boolean;
   elapsedMs: number;
   makeover?: MakeoverResult;
   hints?: CommunityHints;

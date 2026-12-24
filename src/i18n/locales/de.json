@@ -1782,6 +1782,8 @@
       "implantsHelp_other": "{{count}} Implantate oder Booster würden helfen",
       "findImplants": "Implantate & Booster finden",
       "settingsLabel": "Sucheinstellungen",
+      "pricing": "Preis des Fittings wird ermittelt…",
+      "budgetSkipped": "Die Preise der Tauschteile konnten nicht geladen werden, daher wurde das Budget nicht angewendet.",
       "budgetNote": {
         "suggested": "Dieses Fitting kostet <price/>, also bleiben <room/> für Verbesserungen. Leeren Sie das Feld, um ohne Limit zu suchen.",
         "partlyPriced": "Teile ohne Preis sind nicht eingerechnet.",

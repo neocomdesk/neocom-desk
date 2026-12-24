@@ -1782,6 +1782,8 @@
       "implantsHelp_other": "{{count}} implants or boosters would help",
       "findImplants": "Find implants & boosters",
       "settingsLabel": "Search settings",
+      "pricing": "Pricing the fit…",
+      "budgetSkipped": "Swap prices couldn't be loaded, so the budget wasn't applied.",
       "budgetNote": {
         "suggested": "This fit costs <price/>, so there is <room/> for improvements. Clear the budget for no limit.",
         "partlyPriced": "Parts without a price aren't counted.",

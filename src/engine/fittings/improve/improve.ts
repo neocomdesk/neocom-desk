@@ -859,18 +859,20 @@ export function rankImproveOptions<T extends ImproveOption>(
 
 export function iskDeltaOf(
   candidate: ImproveCandidate,
-  priceOf: (typeId: number) => number | null
+  priceOf: (typeId: number) => number | null,
+  unpricedOldPart: 0 | null = null
 ): number | null {
+  const oldPriceOf = (typeId: number) => priceOf(typeId) ?? unpricedOldPart;
   const to = priceOf(candidate.toTypeId);
   const rigSlot = candidate.at.length > 0 && candidate.at.every((where) => where.slot === 'rig');
-  const from = candidate.fromTypeId === null || rigSlot ? 0 : priceOf(candidate.fromTypeId);
+  const from = candidate.fromTypeId === null || rigSlot ? 0 : oldPriceOf(candidate.fromTypeId);
   let isk: number | null = to === null || from === null ? null : (to - from) * candidate.at.length;
   for (const { typeId, at } of candidate.conversion?.removes ?? []) {
-    const price = priceOf(typeId);
+    const price = oldPriceOf(typeId);
     isk = isk === null || price === null ? null : isk - price * at.length;
   }
   if (candidate.pairedWith) {
-    const paired = iskDeltaOf(candidate.pairedWith, priceOf);
+    const paired = iskDeltaOf(candidate.pairedWith, priceOf, unpricedOldPart);
     isk = isk === null || paired === null ? null : isk + paired;
   }
   return isk;
@@ -1045,7 +1047,7 @@ export async function findImprovements({
       iskDelta,
       lost: lostStats(before, after),
     };
-    const overSpend = overIskBudget(iskBudget, fitTotal, iskDelta);
+    const overSpend = overIskBudget(iskBudget, fitTotal, iskDeltaOf(candidate, priceOf, 0));
     const broken = brokenGuardrail(goal, before, after, target, candidate.conversion, {
       jobSetting,
     });

@@ -28,13 +28,18 @@ const fit = (name: string, modules = 1): Fitting => ({
   cargo: [],
 });
 
+interface BudgetProps {
+  fitting: Fitting;
+  fitId?: number;
+  typed: number | null;
+  open: boolean;
+}
+
 function setup(fitting: Fitting, typed: number | null = null) {
   const save = vi.fn();
-  const hook = renderHook(
-    (props: { fitting: Fitting; typed: number | null; open: boolean }) =>
-      useImproveBudget({ ...props, save }),
-    { initialProps: { fitting, typed, open: true } }
-  );
+  const hook = renderHook((props: BudgetProps) => useImproveBudget({ fitId: 1, ...props, save }), {
+    initialProps: { fitting, typed, open: true } as BudgetProps,
+  });
   return { ...hook, save };
 }
 
@@ -50,7 +55,7 @@ describe('useImproveBudget', () => {
     await waitFor(() => expect(result.current.pending).toBe(false));
     expect(result.current).toMatchObject({
       iskBudget: 125_000_000,
-      searchBudget: 125_000_000,
+      search: { iskBudget: 125_000_000, budgetSuggested: true },
       source: 'suggested',
       fitPrice: 100_000_000,
       partlyPriced: false,
@@ -62,7 +67,7 @@ describe('useImproveBudget', () => {
     const { result } = setup(fit('A'), 900_000_000);
     expect(result.current).toMatchObject({
       iskBudget: 900_000_000,
-      searchBudget: 900_000_000,
+      search: { iskBudget: 900_000_000, budgetSuggested: false },
       source: 'typed',
       pending: false,
     });
@@ -75,10 +80,11 @@ describe('useImproveBudget', () => {
     act(() => result.current.change(null));
     expect(save).toHaveBeenLastCalledWith(null);
     expect(result.current).toMatchObject({ iskBudget: null, source: 'none' });
-    await waitFor(() => expect(result.current.searchBudget).toBeNull());
-    rerender({ fitting: fit('B'), typed: null, open: true });
+    expect(result.current.search).toEqual({ iskBudget: 125_000_000, budgetSuggested: true });
+    await waitFor(() => expect(result.current.search.iskBudget).toBeNull());
+    rerender({ fitting: fit('A'), fitId: 2, typed: null, open: true });
     await waitFor(() => expect(result.current.iskBudget).toBe(125_000_000));
-    rerender({ fitting: fit('A'), typed: null, open: true });
+    rerender({ fitting: fit('A'), fitId: 1, typed: null, open: true });
     expect(result.current.source).toBe('none');
     act(() => result.current.reset());
     await waitFor(() => expect(result.current.iskBudget).toBe(125_000_000));
@@ -120,5 +126,23 @@ describe('useImproveBudget', () => {
     const { result } = setup(fit('A', 0));
     await waitFor(() => expect(result.current.pending).toBe(false));
     expect(result.current).toMatchObject({ iskBudget: null, source: 'none' });
+  });
+
+  it('starts over for another fit of the same hull and name, however much cheaper', async () => {
+    loadFittingPrice.mockResolvedValue(price(4_000_000_000));
+    const { result, rerender } = setup(fit('Vexor'));
+    await waitFor(() => expect(result.current.iskBudget).toBe(5_000_000_000));
+    loadFittingPrice.mockResolvedValue(price(100_000_000));
+    rerender({ fitting: fit('Vexor'), fitId: 2, typed: null, open: true });
+    await waitFor(() => expect(result.current.iskBudget).toBe(125_000_000));
+  });
+
+  it('waits for the new price once a bare hull gets its first module', async () => {
+    const { result, rerender } = setup(fit('A', 0));
+    await waitFor(() => expect(result.current.fitPrice).toBe(100_000_000));
+    loadFittingPrice.mockResolvedValue(price(110_000_000));
+    rerender({ fitting: fit('A', 1), typed: null, open: true });
+    expect(result.current).toMatchObject({ pending: true, iskBudget: null });
+    await waitFor(() => expect(result.current.iskBudget).toBe(138_000_000));
   });
 });

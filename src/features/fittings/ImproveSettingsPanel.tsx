@@ -14,6 +14,7 @@ import {
   shownDefense,
   type ImproveSettings,
 } from './improveSettings';
+import { budgetNoteOf } from './improveBudgetNoteKind';
 import { ImproveBudgetNote } from './ImproveBudgetNote';
 import { ImproveJobChoice } from './ImproveJobChoice';
 
@@ -125,7 +126,9 @@ export function ImproveSettingsPanel({
             <label className="block space-y-1 text-sm">
               <span>{t('fittings.improve.cap')}</span>
               <IskInput
-                aria-describedby={settings.budget ? budgetNoteId : undefined}
+                aria-describedby={
+                  settings.budget && budgetNoteOf(settings.budget) ? budgetNoteId : undefined
+                }
                 value={settings.value.iskBudget === null ? '' : String(settings.value.iskBudget)}
                 onChange={(value) =>
                   settings.onChange({ iskBudget: value === '' ? null : Number(value) })

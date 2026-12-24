@@ -84,11 +84,12 @@ export function useImproveDrawer({
   const { goal, sort, ...rememberedConfig } = remembered.value;
   const budget = useImproveBudget({
     fitting,
+    fitId: workspace.openCount,
     typed: rememberedConfig.iskBudget,
     open: isOpen && remembered.ready,
     save: (iskBudget) => void remembered.set({ iskBudget }),
   });
-  const { iskBudget, searchBudget } = budget;
+  const { iskBudget } = budget;
   const choices: ImproveChoices = { ...rememberedConfig, ...perFit, iskBudget, sort };
   const onChange = ({ iskBudget: typed, ...patch }: Partial<ImproveChoices>) => {
     if (typed !== undefined) budget.change(typed);
@@ -145,8 +146,7 @@ export function useImproveDrawer({
     isOpen && remembered.ready && !budget.pending,
     {
       ...rememberedConfig,
-      iskBudget: searchBudget,
-      budgetSuggested: budget.source === 'suggested',
+      ...budget.search,
       ...perFit,
     },
     chargeSteps
@@ -230,7 +230,7 @@ export function useImproveDrawer({
                   basis: workspace.implantBasis,
                   onChange: workspace.setImplantSet,
                 }}
-                iskBudget={searchBudget}
+                iskBudget={budget.search.iskBudget}
                 fitTotal={search.state.status === 'done' ? search.state.fitTotal : null}
                 onApply={applyWithImplants}
               />

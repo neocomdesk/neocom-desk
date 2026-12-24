@@ -107,6 +107,7 @@ const budget = (
   suggested: 125_000_000,
   fitPrice: 100_000_000,
   partlyPriced: false,
+  pending: false,
   reset: vi.fn(),
   ...value,
 });
@@ -683,6 +684,15 @@ describe('ImprovePanel', () => {
     expect(screen.getByLabelText('Total budget (ISK)')).toHaveAccessibleDescription(note);
     await userEvent.click(screen.getByRole('button', { name: 'Use the suggested budget' }));
     expect(reset).toHaveBeenCalledOnce();
+  });
+
+  it('says it is pricing the fit, and when the budget could not be applied', () => {
+    const pending = { ...settings(), budget: budget({ pending: true, suggested: null }) };
+    const { unmount } = renderPanel(search({ status: 'idle' }), vi.fn(), vi.fn(), pending);
+    expect(screen.getByText('Pricing the fit…')).toBeInTheDocument();
+    unmount();
+    renderPanel(search({ ...done({}), budgetSkipped: true } as ImproveState));
+    expect(screen.getByText(/so the budget wasn't applied/)).toBeInTheDocument();
   });
 
   it('hides Defense Choice on goals it does not change', async () => {
