@@ -5,11 +5,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   KILL_INDEX_KINDS,
   killIndexKey,
+  killReportKey,
   killSummaryKey,
   type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
+  type KillReportShard,
   type KillSummaryShard,
 } from './killIndexKeys.js';
 import {
@@ -121,6 +123,7 @@ function world() {
           return date === cutDay ? cutShort(tarOf(killmails)) : tarOf(killmails);
         },
         minKillmails: 1,
+        shipFacts: { isShip: (id) => id !== 670, isModule: () => true },
       }),
   };
 }
@@ -289,6 +292,25 @@ describe('publishKillIndex', () => {
       [day, 31000005, 622, 3, 1, day, 30000142, 622, 3, 2],
       [day],
     ]);
+  });
+
+  it('writes a report beside each corporation and alliance shard, not for NPC corporations', async () => {
+    const w = world();
+    upToDate(w, addDays(LATEST, -1));
+    const npc = 1_000_125;
+    w.days.set(LATEST, [
+      kill(1, LATEST),
+      kill(2, LATEST, { attackers: [{ character_id: 5, corporation_id: npc, ship_type_id: 587 }] }),
+    ]);
+    await w.run();
+    const shard = w.store.get(killReportKey('corporations', ATTACKER_CORP)) as KillReportShard;
+    expect(shard.through).toBe(LATEST);
+    expect(shard.entries[ATTACKER_CORP]).toMatchObject({ kills: [1, 0], losses: [0, 0] });
+    const alliance = w.store.get(killReportKey('alliances', ALLIANCE)) as KillReportShard;
+    expect(alliance.entries[ALLIANCE].kills).toEqual([1, 0]);
+    expect(w.entry('corporations', npc)?.kills).toHaveLength(1);
+    const npcShard = w.store.get(killReportKey('corporations', npc)) as KillReportShard;
+    expect(npcShard.entries[npc]).toBeUndefined();
   });
 
   it('does nothing when up to date, or when only yesterday is not posted yet', async () => {

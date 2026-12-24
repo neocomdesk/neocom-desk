@@ -1,5 +1,5 @@
 import { DAY_MS } from '@/lib/age';
-import { formatDateOnly } from '@/lib/timestamp';
+import { formatUtcDay } from '@/lib/timestamp';
 import type { Translate } from '@/lib/translate';
 import type { ChartTipWhen } from '../charts/types';
 
@@ -29,5 +29,5 @@ export function rollingTips(
 }
 
 export function dayTitle(isoDay: string): string {
-  return formatDateOnly(new Date(`${isoDay}T00:00:00Z`), 'UTC');
+  return formatUtcDay(isoDay);
 }

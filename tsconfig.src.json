@@ -19,6 +19,8 @@
     "functions/src/callableManifest.ts",
     "functions/src/openPricesKeys.ts",
     "functions/src/killIndexKeys.ts",
+    "functions/src/lossFits.ts",
+    "functions/src/podTypes.ts",
     "functions/src/killStoreKeys.ts",
     "functions/src/corpTaxBookEngine.ts",
     "functions/src/corpTaxBookMoonDocs.ts",

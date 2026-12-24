@@ -26377,5 +26377,18 @@
       "ops": "Flotten-Ops der Corporation",
       "corpOnly": "Corp-Mitglieder"
     }
+  },
+  "killReport": {
+    "title": "Aktuelle Kämpfe",
+    "basis": "Killmails vom {{from}} bis {{through}}, ohne Kapseln.",
+    "kills": "Kills, letzte 30 Tage",
+    "losses": "Verluste, letzte 30 Tage",
+    "before": "{{formatted}} in den 30 Tagen davor",
+    "where": "Wo sie kämpfen",
+    "fights_one": "{{formatted}} Kill oder Verlust",
+    "fights_other": "{{formatted}} Kills und Verluste",
+    "commonFit": "Häufiges Fitting",
+    "fitAlike": "{{alike}} der letzten {{count}} Verluste ähnlich",
+    "hoursCaption": "Kills und Verluste nach Wochentag und Stunde, {{clock}}, letzte 90 Tage"
   }
 }

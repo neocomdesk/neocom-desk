@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { KillIndexEntry, KillRow, LossRow } from '../../../functions/src/killIndexKeys';
-import { activeWeek, corpmatesFit, MAX_LOSSES_COMPARED, ownFit, shipsUsed } from './shipUse';
+import { MAX_LOSSES_COMPARED } from '../../../functions/src/lossFits';
+import { activeWeek, corpmatesFit, ownFit, shipsUsed } from './shipUse';
 
 const PILOT = 91;
 const SABRE = 22456;

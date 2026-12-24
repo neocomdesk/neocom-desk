@@ -25156,5 +25156,17 @@
       "ops": "军团舰队行动",
       "corpOnly": "限军团成员"
     }
+  },
+  "killReport": {
+    "title": "近期战斗",
+    "basis": "{{from}} 至 {{through}} 的击毁报告，不含逃生舱。",
+    "kills": "击杀，近 30 天",
+    "losses": "损失，近 30 天",
+    "before": "此前 30 天为 {{formatted}}",
+    "where": "交战地点",
+    "fights_other": "{{formatted}} 次击杀与损失",
+    "commonFit": "常见装配",
+    "fitAlike": "最近 {{count}} 次损失中有 {{alike}} 次相似",
+    "hoursCaption": "按星期和小时统计的击杀与损失，{{clock}}，近 90 天"
   }
 }
