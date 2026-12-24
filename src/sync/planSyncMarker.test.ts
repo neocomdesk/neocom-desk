@@ -133,10 +133,10 @@ describe('idle background pass', () => {
 
   it('counts as a full pass for the sweep gate', async () => {
     await triggerSync(1);
-    const before = getSyncStatus(1).lastFullSyncAt;
-    vi.spyOn(Date, 'now').mockReturnValue((before ?? 0) + 60_000);
+    const later = (getSyncStatus(1).lastFullSyncAt ?? 0) + 60_000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
     await backgroundPass();
-    expect(getSyncStatus(1).lastFullSyncAt).toBeGreaterThan(before ?? 0);
+    expect(getSyncStatus(1).lastFullSyncAt).toBe(later);
   });
 
   it('runs the full incremental pass when another device bumped the marker', async () => {

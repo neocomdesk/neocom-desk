@@ -55,7 +55,7 @@ export function createSyncScheduler(
     scope: SyncScope,
     priority: SyncPriority
   ) => Promise<SyncScope | void>,
-  { now = Date.now }: { now?: () => number } = {}
+  { now = () => Date.now() }: { now?: () => number } = {}
 ): SyncScheduler {
   const running = new Map<number, SyncJob>();
   const pendingTimers = new Map<
