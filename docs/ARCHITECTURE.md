@@ -616,6 +616,11 @@ nightly when both sources move to a newer build and opens an auto-merging PR.
   `import.meta.env.DEV`, so a production build never connects. Steps:
   `docs/agents/testing-and-ci.md`.
   Not deployed by CI: `firebase deploy --only functions,firestore:rules`.
+- **Sync opt-out** (issue #7866, decision `20261224-103354`): `src/sync/syncChoice.ts` (pure), `syncChoiceStore.ts`
+  (this device's copy, Firebase-free), `syncChoicePass.ts` (the sync pass). `characters/{uid}.syncChoice` holds one
+  `{ off, at }` per What We Store group plus `all`, stamped with the ownerHash. A full pass merges it with the device's
+  copy (newest `at` wins), publishes it, then applies each group that changed: off deletes the remote collections, on
+  clears the pull cursors so every local row uploads again. `firestore.rules` refuses writes to a group that is off.
 - **Sync change marker** (issue #5073): `src/sync/syncMarker.ts`. `characters/{uid}.syncVersion`
   is a counter that every pass that pushed bumps (`increment(1)`) once its pushes landed
   (`ctx.onPush` in `collectionSync`/`feedSync`/`settingsSync`, bump in `syncCharacter`). A

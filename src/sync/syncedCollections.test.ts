@@ -195,6 +195,15 @@ describe('declared collections vs the hand-written Firestore config', () => {
     expect([...ruledSubcollections].sort()).toEqual([...REMOTE_COLLECTION_NAMES].sort());
   });
 
+  it.each(REMOTE_COLLECTIONS.map((c) => [c.remoteName, c.faqItem] as const))(
+    'refuses writes to %s while its sync group %s is off',
+    (name, group) => {
+      const start = characterBlock.indexOf(`match /${name}/{`);
+      const block = characterBlock.slice(start, characterBlock.indexOf('\n      }\n', start));
+      expect([...block.matchAll(/syncOn\('(\w+)'\)/g)].map((m) => m[1])).toEqual([group, group]);
+    }
+  );
+
   it.each(REMOTE_COLLECTION_NAMES)('has the incremental-pull composite index on %s', (name) => {
     expect(indexes).toContainEqual({
       collectionGroup: name,

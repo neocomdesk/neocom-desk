@@ -27,7 +27,10 @@ import {
   tombstoneKey,
   writeSeenSyncMarker,
 } from './localBookkeeping';
-import { bumpRemoteMarker, canSkipPass, readRemoteMarker } from './syncMarker';
+import { bumpRemoteMarker, canSkipPass, readRemoteAccount } from './syncMarker';
+import { collectionsOff, type SyncChoiceKey } from './syncChoice';
+import { applySyncChoice, reconcileSyncChoice } from './syncChoicePass';
+import { readSyncChoice, writeSyncChoice } from './syncChoiceStore';
 import { createSyncScheduler, type SyncPriority, type SyncScope } from './syncScheduler';
 import { confirmOwnership, ensureSignedIn } from './syncAuth';
 import { isAllowedSyncedSettingKey } from './syncedSettings';
@@ -207,6 +210,12 @@ const scheduleSync: typeof scheduler.scheduleSync = (characterId, options) => {
 };
 export { triggerSync, scheduleSync, haltSync, resetSyncHalt };
 
+export async function setSyncChoice(key: SyncChoiceKey, off: boolean): Promise<void> {
+  await writeSyncChoice(key, off);
+  const ids = (await db.characters.orderBy('characterId').primaryKeys()) as number[];
+  await Promise.allSettled(ids.map((id) => triggerSync(id)));
+}
+
 export async function markProductionRunDeleted(characterId: number, runId: string): Promise<void> {
   const [saleLinks, orderWatches, losses] = await Promise.all([
     db.productionSaleLinks.where('runId').equals(runId).toArray(),
@@ -347,6 +356,8 @@ async function syncCharacter(
   const character = await db.characters.get(characterId);
   if (!character) throw new UnknownCharacterError(characterId);
   const scope: SyncScope = (await handleOwnerHashChange(character)) ? 'all' : requested;
+  let off = collectionsOff(await readSyncChoice());
+  if (scope !== 'all' && [...scope].every((name) => off.has(name))) return scope;
 
   const ownerHash = character.ownerHash;
   const uid = await ensureSignedIn(characterId, ownerHash);
@@ -368,24 +379,30 @@ async function syncCharacter(
 
   let markerBefore: number | undefined;
   if (scope === 'all') {
-    try {
-      let remote = await readRemoteMarker(firestore, uid);
-      const seen = priority === 'background' ? await readSeenSyncMarker(characterId) : undefined;
-      if (canSkipPass(seen, remote, now)) {
-        markCurrent(
-          characterId,
-          EDITABLE_COLLECTIONS.map((spec) => spec.remoteName),
-          now
-        );
-        return 'all';
+    const account = await readRemoteAccount(firestore, uid).catch(() => null);
+    if (account !== null) {
+      const choice = await reconcileSyncChoice(ctx, account.choice);
+      const choiceChanged = await applySyncChoice(ctx, choice);
+      off = collectionsOff(choice);
+      try {
+        let remote = account.marker;
+        const seen = priority === 'background' ? await readSeenSyncMarker(characterId) : undefined;
+        if (!choiceChanged && canSkipPass(seen, remote, now)) {
+          markCurrent(
+            characterId,
+            EDITABLE_COLLECTIONS.map((spec) => spec.remoteName),
+            now
+          );
+          return 'all';
+        }
+        if (remote === null) {
+          await bumpRemoteMarker(firestore, uid, 0);
+          remote = 0;
+        }
+        markerBefore = remote;
+      } catch {
+        markerBefore = undefined;
       }
-      if (remote === null) {
-        await bumpRemoteMarker(firestore, uid, 0);
-        remote = 0;
-      }
-      markerBefore = remote;
-    } catch {
-      markerBefore = undefined;
     }
     await clearSeenSyncMarker(characterId);
   }
@@ -407,13 +424,14 @@ async function syncCharacter(
     { name: NOTIFICATION_FEED.remoteName, run: () => syncFeed(ctx) },
     { name: SYNCED_SETTINGS.remoteName, run: () => syncSettings(ctx) },
   ];
+  const run = tasks.filter(
+    (task) => !off.has(task.name) && (scope === 'all' || scope.has(task.name))
+  );
+  markCurrent(characterId, [...off], now);
   let bumped = true;
   let seenBeforeBump: SeenSyncMarker | undefined;
   try {
-    await settleAllThenThrow(
-      scope === 'all' ? tasks : tasks.filter((task) => scope.has(task.name)),
-      COLLECTION_PULL_CONCURRENCY
-    );
+    await settleAllThenThrow(run, COLLECTION_PULL_CONCURRENCY);
   } catch (error) {
     await clearSeenSyncMarker(characterId);
     throw error;
