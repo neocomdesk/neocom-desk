@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { beginCorpKillmailsLogin } from '@/app/loginFlow';
-import { Button, Modal, NeedsConnection } from '@/components/ui';
+import { Button, LiveNote, Modal, NeedsConnection } from '@/components/ui';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogFooter } from '@/components/ui/DialogFooter';
+import { InlineError } from '@/components/ui/InlineError';
 import { SeverityIcon } from '@/components/ui/SeverityIcon';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useCharacterNames } from '@/features/character/useCharacters';
@@ -13,9 +13,11 @@ import { useNow } from '@/lib/useNow';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { useActiveCorporationId } from '../owner';
 import type { KillmailSource } from '../srpClaimTypes';
-import { turnOffCorpKillmails, type CorpKillmailCallbackState } from './killmailGrant';
+import { returnedGrantText, useReturnedGrant } from '../returnedGrant';
+import { turnOffCorpKillmails } from './killmailGrant';
 import { killmailStopText } from './killmailStopText';
 
+const RESULT = 'srp.detected.source.result';
 const FACTS = ['reads', 'keeps', 'stops'] as const;
 
 export function KillmailSourceStrip({
@@ -29,87 +31,114 @@ export function KillmailSourceStrip({
   const characterId = useActiveCharacter((s) => s.activeCharacterId);
   const corporationId = useActiveCorporationId();
   const names = useCharacterNames();
-  const [dialog, setDialog] = useState<'on' | 'off' | null>(null);
   const now = useNow();
+  const [dialog, setDialog] = useState<'on' | 'off' | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useReturnedNotice();
-  const { status, canManage, characterName: holder = '' } = source;
+  const [error, setError] = useState<string | null>(null);
+  const [returned, clearReturned] = useReturnedGrant('corpKillmailGrant');
+  const mainButton = useRef<HTMLButtonElement>(null);
+  const { status, canManage, lastReadAt, late, characterName: holder = '' } = source;
   const isHolder = source.characterId === characterId;
-  const name = (characterId !== null && names.get(characterId)) || '';
+  const nameOf = (id: number) => names.get(id) ?? '';
+  const result = returned?.status === 'on' ? undefined : returned;
   if (characterId === null || corporationId === null) return null;
+  if (status === 'off' && !canManage && !result) return null;
 
+  const isOn = status === 'on';
+  const failure =
+    error ??
+    (result?.status === 'failed' ? returnedGrantText(t, RESULT, result, nameOf) : undefined);
+  const show = (message: string | null) => {
+    clearReturned();
+    setError(message);
+  };
   const turnOff = async () => {
     await turnOffCorpKillmails({ characterId, corporationId, asHolder: isHolder });
+    show(null);
     onChanged();
   };
-  const dismiss = () => {
+  const dismiss = async () => {
     setBusy(true);
-    turnOff().catch(() => {
+    try {
+      await turnOff();
+      mainButton.current?.focus();
+    } catch {
+      show(t(`${RESULT}.offFailed`));
+    } finally {
       setBusy(false);
-      setNotice(t('srp.detected.source.result.offFailed'));
-    });
+    }
   };
   const turnOn = () => {
     setBusy(true);
     beginCorpKillmailsLogin(characterId, corporationId).catch(() => {
       setBusy(false);
       setDialog(null);
-      setNotice(t('srp.detected.source.result.failed.generic'));
+      show(t(`${RESULT}.failed.generic`));
     });
   };
+  const on = t('srp.detected.source.on', { name: holder });
+  const lastRead =
+    lastReadAt === undefined
+      ? ''
+      : t('srp.detected.source.lastRead', { age: formatAge(Math.max(0, now - lastReadAt), t) });
+  let warning: string | undefined;
+  if (isOn && late) warning = [on, t('srp.detected.source.late'), lastRead].join(' ').trim();
+  if (status === 'stopped') {
+    warning = t('srp.detected.source.stopped', {
+      reason: killmailStopText(t, source.stoppedReason ?? '', holder),
+    });
+  }
 
   return (
-    <div className="space-y-2 border-b border-line px-3 py-2 text-xs">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p className="min-w-0 text-text-dim">
-          {status === 'off' && (
-            <>
-              {t('srp.detected.source.off')}
-              {!canManage && ` ${t('srp.detected.source.askDirector')}`}
-            </>
+    <>
+      <div className="space-y-2 border-b border-line px-3 py-2 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          {warning ? (
+            <Warning>
+              <p>{warning}</p>
+            </Warning>
+          ) : (
+            <p className="min-w-0 text-text-dim">
+              {isOn ? (
+                <>
+                  <span className="text-text">{on}</span>{' '}
+                  {lastRead || t('srp.detected.source.firstRead')}
+                </>
+              ) : (
+                t('srp.detected.source.off')
+              )}
+            </p>
           )}
-          {status === 'on' && (
-            <>
-              <span className="text-text">{t('srp.detected.source.on', { name: holder })}</span>{' '}
-              {source.lastReadAt === undefined
-                ? t('srp.detected.source.firstRead')
-                : t('srp.detected.source.lastRead', {
-                    age: formatAge(Math.max(0, now - source.lastReadAt), t),
-                  })}
-            </>
-          )}
-          {status === 'stopped' && (
-            <span className="flex items-start gap-1.5 text-warning">
-              <SeverityIcon severity="warning" />
-              {t('srp.detected.source.stopped', {
-                reason: killmailStopText(t, source.stoppedReason ?? '', holder),
-              })}
-            </span>
-          )}
-        </p>
-        <div className="flex flex-wrap gap-2 empty:hidden">
-          {status === 'stopped' && (canManage || isHolder) && (
-            <Button size="sm" disabled={busy} onClick={dismiss}>
-              {t('srp.detected.source.dismiss')}
-            </Button>
-          )}
-          {status !== 'on' && canManage && (
-            <Button size="sm" aria-haspopup="dialog" onClick={() => setDialog('on')}>
-              {t('srp.detected.source.turnOn')}
-            </Button>
-          )}
-          {status === 'on' && (canManage || isHolder) && (
-            <Button size="sm" aria-haspopup="dialog" onClick={() => setDialog('off')}>
-              {t('srp.detected.source.turnOff')}
-            </Button>
-          )}
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {status === 'stopped' && (canManage || isHolder) && (
+              <Button size="sm" loading={busy} onClick={() => void dismiss()}>
+                {t('srp.detected.source.dismiss')}
+              </Button>
+            )}
+            {(canManage || (isOn && isHolder)) && (
+              <Button
+                ref={mainButton}
+                size="sm"
+                aria-haspopup="dialog"
+                onClick={() => setDialog(isOn ? 'off' : 'on')}
+              >
+                {t(isOn ? 'srp.detected.source.turnOff' : 'srp.detected.source.turnOn')}
+              </Button>
+            )}
+          </div>
         </div>
+        {failure && <InlineError>{failure}</InlineError>}
+        {result?.status === 'cancelled' && (
+          <LiveNote className="text-text-dim">
+            {returnedGrantText(t, RESULT, result, nameOf)}
+          </LiveNote>
+        )}
+        {result?.status === 'mismatch' && (
+          <Warning>
+            <LiveNote>{returnedGrantText(t, RESULT, result, nameOf)}</LiveNote>
+          </Warning>
+        )}
       </div>
-      {notice && (
-        <p role="status" className="text-warning">
-          {notice}
-        </p>
-      )}
       <Modal
         open={dialog === 'on'}
         onClose={() => setDialog(null)}
@@ -129,7 +158,7 @@ export function KillmailSourceStrip({
           {FACTS.map((fact) => (
             <div key={fact} className="space-y-0.5">
               <dt className={eyebrowClassName}>{t(`srp.detected.source.${fact}.label`)}</dt>
-              <dd>{t(`srp.detected.source.${fact}.text`, { name })}</dd>
+              <dd>{t(`srp.detected.source.${fact}.text`, { name: nameOf(characterId) })}</dd>
             </div>
           ))}
         </dl>
@@ -144,42 +173,15 @@ export function KillmailSourceStrip({
         onConfirm={turnOff}
         onClose={() => setDialog(null)}
       />
-    </div>
+    </>
   );
 }
 
-function useReturnedNotice() {
-  const { t } = useTranslation();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const names = useCharacterNames();
-  const returned = (location.state as Partial<CorpKillmailCallbackState> | null)?.corpKillmailGrant;
-  const [outcome, setOutcome] = useState(returned);
-  const [text, setText] = useState<string | null>(null);
-  const handled = useRef<typeof returned>(undefined);
-  useEffect(() => {
-    if (!returned || handled.current === returned) return;
-    handled.current = returned;
-    navigate(location.pathname + location.search, { replace: true, state: null });
-  }, [returned, navigate, location.pathname, location.search]);
-
-  const key = 'srp.detected.source.result';
-  let notice = text;
-  if (outcome?.status === 'cancelled') notice = t(`${key}.cancelled`);
-  if (outcome?.status === 'failed') {
-    notice = t(`${key}.failed.${outcome.reason ?? 'generic'}`, {
-      defaultValue: t(`${key}.failed.generic`),
-    });
-  }
-  if (outcome?.status === 'mismatch') {
-    notice = t(`${key}.mismatch`, {
-      authorized: outcome.authorizedName,
-      expected: names.get(outcome.expectedCharacterId) ?? '',
-    });
-  }
-  const show = (next: string) => {
-    setOutcome(undefined);
-    setText(next);
-  };
-  return [notice, show] as const;
+function Warning({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 items-start gap-1.5 text-warning">
+      <SeverityIcon severity="warning" />
+      {children}
+    </div>
+  );
 }

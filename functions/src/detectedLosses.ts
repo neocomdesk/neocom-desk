@@ -18,7 +18,7 @@ import {
   type SrpDeps,
   type SrpFileDeps,
 } from './srpStore.js';
-import { withinWindow } from './srpKillmail.js';
+import { withinWindow, type EsiKillmail, type SrpKillmailSource } from './srpKillmail.js';
 import { takeFetchSlot } from './srpThrottle.js';
 import { CORPS_COLLECTION, SRP_DETECTED_LOSSES } from './srpTypes.js';
 import { DAY_MS } from './timeConstants.js';
@@ -96,9 +96,53 @@ export function parseReportedLosses(data: unknown): ReportedLoss[] {
   return [...new Map(parsed.map((loss) => [loss.killmailId, loss])).values()];
 }
 
-export interface ReportDeps extends SrpFileDeps {
+export interface LossDeps extends Pick<SrpDeps, 'db' | 'now'> {
+  killmails: SrpKillmailSource;
   lossPost?: (corporationId: number, ref: ZkillRef, facts: KillmailFacts) => Promise<void>;
+  log?: (message: string, data?: Record<string, unknown>) => void;
 }
+
+export async function recordAndPostLoss(
+  deps: LossDeps,
+  corporationId: number,
+  { killmailId, hash }: ReportedLoss,
+  km: EsiKillmail,
+  source: DetectedLoss['source'],
+  postFrom = 0
+): Promise<boolean> {
+  const now = deps.now();
+  const { characterId, shipTypeId } = km.victim;
+  const { totalValue: value } = await softZkill(deps.killmails, killmailId);
+  const created = await recordDetectedLoss(deps.db, corporationId, {
+    killmailId,
+    hash,
+    victimCharacterId: characterId,
+    hullTypeId: shipTypeId,
+    solarSystemId: km.solarSystemId,
+    killedAt: km.killedAt,
+    value,
+    source,
+    detectedAt: now,
+  });
+  if (created && km.killedAt >= postFrom && now - km.killedAt <= POST_MAX_AGE_MS) {
+    await deps
+      .lossPost?.(
+        corporationId,
+        { killmailId, hash, value },
+        {
+          victimCharacterId: characterId,
+          victimCorporationId: corporationId,
+          shipTypeId,
+          systemId: km.solarSystemId,
+          killedAt: km.killedAt,
+        }
+      )
+      .catch(() => deps.log?.('Detected loss Discord post failed', { corporationId }));
+  }
+  return created;
+}
+
+export type ReportDeps = SrpFileDeps & LossDeps;
 
 export async function reportLosses(
   deps: ReportDeps,
@@ -108,7 +152,7 @@ export async function reportLosses(
 ): Promise<{ recorded: number }> {
   const member = await authorizeMember(deps, caller, call);
   const { corporationId } = member;
-  if (!(await takesLossReports(deps.db, corporationId))) return { recorded: 0 };
+  if (!(await takesLossReports(deps, corporationId))) return { recorded: 0 };
   const known = await recordedIds(
     deps.db,
     corporationId,
@@ -129,34 +173,9 @@ export async function reportLosses(
     ) {
       continue;
     }
-    const { totalValue } = await softZkill(deps.killmails, killmailId);
-    const created = await recordDetectedLoss(deps.db, corporationId, {
-      killmailId,
-      hash,
-      victimCharacterId: member.characterId,
-      hullTypeId: km.victim.shipTypeId,
-      solarSystemId: km.solarSystemId,
-      killedAt: km.killedAt,
-      value: totalValue,
-      source: 'member',
-      detectedAt: now,
-    });
-    if (!created) continue;
-    recorded += 1;
-    if (now - km.killedAt > POST_MAX_AGE_MS) continue;
-    await deps
-      .lossPost?.(
-        corporationId,
-        { killmailId, hash, value: totalValue },
-        {
-          victimCharacterId: member.characterId,
-          victimCorporationId: corporationId,
-          shipTypeId: km.victim.shipTypeId,
-          systemId: km.solarSystemId,
-          killedAt: km.killedAt,
-        }
-      )
-      .catch(() => deps.log?.('Detected loss Discord post failed', { corporationId }));
+    if (await recordAndPostLoss(deps, corporationId, { killmailId, hash }, km, 'member')) {
+      recorded += 1;
+    }
   }
   return { recorded };
 }
@@ -202,6 +221,6 @@ export async function listDetectedLosses(
       };
     }),
     capped: snap.size === DETECTED_LIST_LIMIT,
-    killmailSource: killmailSourceState(grant, access.isDirector),
+    killmailSource: killmailSourceState(grant, access.isDirector, deps.now()),
   };
 }

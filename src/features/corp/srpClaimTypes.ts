@@ -90,6 +90,7 @@ export interface KillmailSource {
   characterId?: number;
   characterName?: string;
   lastReadAt?: number;
+  late?: boolean;
   stoppedReason?: string;
 }
 

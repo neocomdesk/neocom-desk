@@ -1,4 +1,5 @@
 import type { Firestore } from 'firebase-admin/firestore';
+import { HOUR_MS } from './timeConstants.js';
 
 export const CORP_KILLMAIL_GRANTS_COLLECTION = 'corpKillmailGrants';
 
@@ -8,7 +9,7 @@ export type KillmailStopReason =
 export interface KillmailCursor {
   high: number;
   low: number;
-  stuck?: { killmailId: number; tries: number };
+  skipped?: number[];
 }
 
 interface Holder {
@@ -47,18 +48,25 @@ export async function killmailGrantOf(
     CorpKillmailGrantDoc | undefined;
 }
 
+export const KILLMAIL_READS_LATE_MS = 3 * HOUR_MS;
+
+export const killmailReadsLate = (grant: ActiveKillmailGrant, now: number): boolean =>
+  now - (grant.lastReadAt ?? grant.enabledAt) > KILLMAIL_READS_LATE_MS;
+
 export interface KillmailSourceState {
   status: 'off' | 'on' | 'stopped';
   canManage: boolean;
   characterId?: number;
   characterName?: string;
   lastReadAt?: number;
+  late?: boolean;
   stoppedReason?: KillmailStopReason;
 }
 
 export function killmailSourceState(
   grant: CorpKillmailGrantDoc | undefined,
-  canManage: boolean
+  canManage: boolean,
+  now: number
 ): KillmailSourceState {
   if (!grant) return { status: 'off', canManage };
   return {
@@ -67,6 +75,8 @@ export function killmailSourceState(
     characterId: grant.characterId,
     characterName: grant.characterName,
     ...(grant.lastReadAt === undefined ? {} : { lastReadAt: grant.lastReadAt }),
-    ...(grant.status === 'stopped' ? { stoppedReason: grant.stoppedReason } : {}),
+    ...(grant.status === 'stopped'
+      ? { stoppedReason: grant.stoppedReason }
+      : { late: killmailReadsLate(grant, now) }),
   };
 }

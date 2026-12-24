@@ -67,7 +67,12 @@ import {
   type CorpKillmailDeps,
 } from './corpKillmailGrant.js';
 import { readCorpKillmails } from './corpKillmailEsi.js';
-import { listDetectedLosses, parseReportedLosses, reportLosses } from './detectedLosses.js';
+import {
+  listDetectedLosses,
+  parseReportedLosses,
+  reportLosses,
+  type LossDeps,
+} from './detectedLosses.js';
 import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { postFleetOpToDiscord } from './discordFleetOpPost.js';
 import { runDiscordSchedule } from './discordSchedule.js';
@@ -1205,11 +1210,15 @@ corpTaxBookAction('fileSrpClaimCallable', (request) =>
   )
 );
 
+const lossPost: LossDeps['lossPost'] = (corporationId, ref, facts) =>
+  postDetectedLoss(discordFeedDeps(), corporationId, ref, facts);
+
 const corpKillmailDeps = (): CorpKillmailDeps => ({
   ...corpSyncDeps(),
   ...srpDeps(),
   listKillmails: readCorpKillmails(),
   killmails: srpKillmailSource(),
+  lossPost,
 });
 
 corpTaxBookAction('saveCorpKillmailGrantCallable', (request) =>
@@ -1230,11 +1239,7 @@ corpTaxBookAction('listDetectedLossesCallable', (request) =>
 
 corpTaxBookAction('reportLossesCallable', (request) =>
   reportLosses(
-    {
-      ...srpFileDeps(),
-      lossPost: (corporationId, ref, facts) =>
-        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
-    },
+    { ...srpFileDeps(), lossPost },
     callerOf(request),
     parseBookCall(request.data),
     parseReportedLosses(request.data)

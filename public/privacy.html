@@ -296,9 +296,12 @@
           name). The corporation's CEO, Directors and Accountants can read all of it; a pilot can
           read only their own claims. Officers also see Detected Losses: member ship losses found
           before anyone filed a claim (the killmail, the pilot's character ID, the hull, solar
-          system and value), kept 30 days. Only if the corporation has the Discord bot, they come
-          from zKillboard and from each member's own app, which sends that member's losses from the
-          last 30 days by itself. The only loss details sent are the killmail ID and hash.
+          system and value), kept 30 days. If the corporation has the Discord bot, they come from
+          zKillboard and from each member's own app, which sends that member's losses from the last
+          30 days by itself. The only loss details the app sends are the killmail ID and hash. With
+          or without the bot, they also come from the corporation's own killmails if a Director
+          turned on corporation killmails; members' apps then send nothing while those reads work.
+          If the corporation set a Discord channel for losses, new Detected Losses are posted there.
         </li>
         <li>
           <strong>Corp Tax Book:</strong> what each character mined at the refineries the book

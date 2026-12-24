@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
   DataTable,
@@ -15,10 +16,17 @@ import { formatTimestamp } from '@/lib/timestamp';
 import { useTimeZone } from '@/lib/timeFormat';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useKillmailInfoModalStore } from '@/stores/killmailInfoModal';
-import type { DetectedLossRow } from '../srpClaimTypes';
+import type { DetectedLossRow, KillmailSource } from '../srpClaimTypes';
 import { KillmailSourceStrip } from './KillmailSourceStrip';
 import { useDetectedLosses } from './useDetectedLosses';
 import { useSrpClaimNames } from './useSrpClaimNames';
+
+function emptyHint(t: TFunction, source: KillmailSource | undefined): string | undefined {
+  if (source?.status === 'on' && !source.late) return t('srp.detected.empty.hintOn');
+  const hint = t('srp.detected.empty.hint');
+  if (source?.status !== 'off') return hint;
+  return source.canManage ? undefined : `${hint} ${t('srp.detected.source.askDirector')}`;
+}
 
 export function DetectedLossesView() {
   const { t } = useTranslation();
@@ -93,12 +101,7 @@ export function DetectedLossesView() {
   } else if (load.status !== 'ready') {
     body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (rows.length === 0) {
-    body = (
-      <EmptyState
-        title={t('srp.detected.empty.title')}
-        hint={t(source?.status === 'on' ? 'srp.detected.empty.hintOn' : 'srp.detected.empty.hint')}
-      />
-    );
+    body = <EmptyState title={t('srp.detected.empty.title')} hint={emptyHint(t, source)} />;
   } else {
     body = (
       <>

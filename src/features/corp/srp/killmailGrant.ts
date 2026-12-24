@@ -1,9 +1,13 @@
 import { completeCorpKillmailsLogin, getValidAccessToken } from '@/auth/session';
 import { reportFailure } from '@/observability/reportFailure';
-import { handOverCorpGrant, type CorpSyncGrantOutcome } from '../taxBook/syncGrant';
+import {
+  handOverCorpGrant,
+  type CorpGrantReturn,
+  type CorpSyncGrantOutcome,
+} from '../taxBook/syncGrant';
 
 export interface CorpKillmailCallbackState {
-  corpKillmailGrant: CorpSyncGrantOutcome | { status: 'cancelled' };
+  corpKillmailGrant: CorpGrantReturn;
 }
 
 export async function completeCorpKillmailGrant(params: {

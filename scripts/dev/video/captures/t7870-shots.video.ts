@@ -22,6 +22,7 @@ interface Setup {
   scenario: 'queue' | 'empty';
   source?: Record<string, unknown>;
   grant?: Record<string, unknown>;
+  readMinutesAgo?: number | null;
 }
 
 const HELD = { characterId: ARDEN.id, characterName: ARDEN.name };
@@ -38,7 +39,28 @@ const STATES: Record<string, Setup> = BEFORE
       off: { scenario: 'queue', source: { status: 'off', canManage: true } },
       'off-empty': { scenario: 'empty', source: { status: 'off', canManage: true } },
       'off-officer': { scenario: 'queue', source: { status: 'off', canManage: false } },
+      'off-empty-officer': { scenario: 'empty', source: { status: 'off', canManage: false } },
+      cancelled: {
+        scenario: 'queue',
+        source: { status: 'off', canManage: true },
+        grant: { status: 'cancelled' },
+      },
+      failed: {
+        scenario: 'queue',
+        source: { status: 'off', canManage: true },
+        grant: { status: 'failed', characterId: ARDEN.id, reason: 'wrong-scopes' },
+      },
       on: { scenario: 'queue', source: { status: 'on', canManage: true, ...HELD } },
+      'first-read': {
+        scenario: 'queue',
+        source: { status: 'on', canManage: true, ...HELD },
+        readMinutesAgo: null,
+      },
+      late: {
+        scenario: 'queue',
+        source: { status: 'on', canManage: true, ...HELD, late: true },
+        readMinutesAgo: 245,
+      },
       'on-empty': { scenario: 'empty', source: { status: 'on', canManage: true, ...HELD } },
       'on-officer': { scenario: 'queue', source: { status: 'on', canManage: false, ...OTHER } },
       stopped: { scenario: 'queue', source: STOPPED },
@@ -58,7 +80,7 @@ const STATES: Record<string, Setup> = BEFORE
 async function show(page: Page, setup: Setup) {
   await page.goto('./overview');
   await page.getByRole('heading', { level: 1 }).waitFor();
-  await page.evaluate(async ({ scenario, source, grant }) => {
+  await page.evaluate(async ({ scenario, source, grant, readMinutesAgo = 7 }) => {
     const [override, member, officer] = await Promise.all([
       import('/src/features/corp/srpBackendOverride.ts' as string),
       import('/src/storybook/srpFixture.ts' as string),
@@ -73,8 +95,8 @@ async function show(page: Page, setup: Setup) {
         ...(source
           ? {
               killmailSource:
-                source.status === 'on'
-                  ? { ...source, lastReadAt: Date.now() - 7 * 60_000 }
+                source.status === 'on' && readMinutesAgo !== null
+                  ? { ...source, lastReadAt: Date.now() - readMinutesAgo * 60_000 }
                   : source,
             }
           : {}),

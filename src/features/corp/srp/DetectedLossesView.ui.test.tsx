@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import '@/i18n';
 
 const hook = vi.hoisted(() => ({ value: {} as Record<string, unknown>, show: vi.fn() }));
@@ -52,6 +53,21 @@ describe('DetectedLossesView', () => {
     render(<DetectedLossesView />);
     expect(screen.getByText('Could not load detected losses')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ status: 'off', canManage: false }, /reaching zKillboard.*A Director can turn on/],
+    [{ status: 'on', canManage: false }, /^New losses are added every 15 minutes\.$/],
+    [{ status: 'on', canManage: false, late: true }, /reaching zKillboard/],
+  ])('words the empty list for %o', (killmailSource, hint) => {
+    const data = { losses: [], capped: false, killmailSource };
+    hook.value = { status: 'ready', data, retry: vi.fn() };
+    render(
+      <MemoryRouter>
+        <DetectedLossesView />
+      </MemoryRouter>
+    );
+    expect(screen.getByText(hint)).toBeInTheDocument();
   });
 
   it('shows a dash for an unknown value, an unknown pilot, and a note when the list is capped', () => {

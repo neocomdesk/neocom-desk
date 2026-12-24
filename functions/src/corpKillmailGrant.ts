@@ -1,7 +1,11 @@
 import { HttpsError } from 'firebase-functions/v2/https';
 import { requireLiveRoles, signedInCharacter, type Caller } from './actorAuth.js';
 import { encryptRefreshToken } from './alertGrantCrypto.js';
-import type { CorpKillmailReader, KillmailListEntry } from './corpKillmailEsi.js';
+import {
+  MAX_KILLMAIL_PAGES,
+  type CorpKillmailReader,
+  type KillmailListEntry,
+} from './corpKillmailEsi.js';
 import {
   CORP_KILLMAIL_GRANTS_COLLECTION,
   killmailGrantOf,
@@ -14,7 +18,12 @@ import {
 } from './corpKillmailGrantDoc.js';
 import { CORP_KILLMAIL_SCOPES } from './corpSyncScopes.js';
 import { decideRoles, type BookCall } from './corpTaxBook.js';
-import { DETECTED_WINDOW_DAYS, recordDetectedLoss, recordedIds } from './detectedLosses.js';
+import {
+  DETECTED_WINDOW_DAYS,
+  recordAndPostLoss,
+  recordedIds,
+  type LossDeps,
+} from './detectedLosses.js';
 import {
   redeemGrantTokens,
   refreshStoredToken,
@@ -24,19 +33,20 @@ import {
 } from './grantToken.js';
 import { sleep as defaultSleep } from './sleep.js';
 import { withinWindow, type SrpKillmailSource } from './srpKillmail.js';
-import { appendSrpAudit, authorizeSrpOfficer, softZkill, type SrpDeps } from './srpStore.js';
+import { appendSrpAudit, authorizeSrpOfficer, type SrpDeps } from './srpStore.js';
 
 export { CORP_KILLMAIL_GRANTS_COLLECTION };
 
 export const KILLMAILS_PER_RUN = 40;
 const RUN_BUDGET_MS = 120_000;
 const ZKILL_GAP_MS = 1_100;
-const MAX_TRIES = 3;
+const MAX_FAILURES = 3;
 const LABEL = 'Corp killmail grant';
 
 export interface CorpKillmailDeps extends SrpDeps, GrantTokenDeps {
   listKillmails: CorpKillmailReader;
   killmails: SrpKillmailSource;
+  lossPost?: LossDeps['lossPost'];
   sleep?: (ms: number) => Promise<void>;
 }
 
@@ -115,15 +125,14 @@ export async function revokeCorpKillmailGrant(
   const callerId = signedInCharacter(caller);
   const { corporationId } = call;
   const grant = await killmailGrantOf(deps.db, corporationId);
-  if (!grant) return { deleted: false };
-  const byHolder = grant.characterId === callerId;
+  const byHolder = grant?.characterId === callerId;
   const actor = byHolder ? grant : await authorizeSrpOfficer(deps, caller, call, 'director');
   const ref = killmailGrantRef(deps.db, corporationId);
   const removed = await deps.db.runTransaction(async (tx) => {
     const held = (await tx.get(ref)).data() as CorpKillmailGrantDoc | undefined;
     if (!held || (byHolder && held.characterId !== callerId)) return undefined;
     tx.delete(ref);
-    appendSrpAudit(tx, deps, corporationId, actor, 'killmailsOff', { holder: held.characterName });
+    appendSrpAudit(tx, deps, corporationId, actor, 'killmailsOff', {});
     return held;
   });
   await revokeToken(deps, removed);
@@ -198,20 +207,23 @@ function startCursor(entries: readonly KillmailListEntry[]): KillmailCursor {
 
 function unread(entries: readonly KillmailListEntry[], cursor: KillmailCursor) {
   const byId = [...entries].sort((a, b) => a.killmailId - b.killmailId);
+  const listed = new Map(entries.map((e) => [e.killmailId, e]));
+  cursor.skipped = (cursor.skipped ?? []).filter((id) => listed.has(id));
   return [
     ...byId.filter((e) => e.killmailId > cursor.high),
     ...byId.filter((e) => e.killmailId < cursor.low).reverse(),
+    ...cursor.skipped.map((id) => listed.get(id)!),
   ].slice(0, KILLMAILS_PER_RUN);
 }
 
 async function recordLosses(
   deps: CorpKillmailDeps,
-  corporationId: number,
+  grant: ActiveKillmailGrant,
   entries: readonly KillmailListEntry[],
-  held: KillmailCursor | undefined,
   deadline: number
 ): Promise<{ cursor: KillmailCursor; backoff: boolean }> {
-  const cursor = { ...(held ?? startCursor(entries)) };
+  const { corporationId, enabledAt } = grant;
+  const cursor = { ...(grant.cursor ?? startCursor(entries)) };
   const queue = unread(entries, cursor);
   const known = await recordedIds(
     deps.db,
@@ -219,21 +231,20 @@ async function recordLosses(
     queue.map((e) => e.killmailId)
   );
   const sleep = deps.sleep ?? defaultSleep;
-  for (const { killmailId, hash } of queue) {
+  let failures = 0;
+  for (const entry of queue) {
+    const { killmailId } = entry;
     const now = deps.now();
-    if (now > deadline) break;
-    const tries = cursor.stuck?.killmailId === killmailId ? cursor.stuck.tries : 0;
-    if (!known.has(killmailId) && tries < MAX_TRIES) {
+    if (now > deadline || failures === MAX_FAILURES) break;
+    let failed = false;
+    if (!known.has(killmailId)) {
       let km;
       try {
-        km = await deps.killmails.killmail(killmailId, hash);
+        km = await deps.killmails.killmail(killmailId, entry.hash);
       } catch (err) {
         const reason = reasonOf(err);
         if (reason === 'esi-backoff') return { cursor, backoff: true };
-        if (reason !== 'killmail-not-found') {
-          cursor.stuck = { killmailId, tries: tries + 1 };
-          break;
-        }
+        failed = reason !== 'killmail-not-found';
       }
       if (km && !withinWindow(km.killedAt, now, DETECTED_WINDOW_DAYS)) {
         if (killmailId < cursor.low) {
@@ -242,23 +253,16 @@ async function recordLosses(
         }
       } else if (km?.victim.corporationId === corporationId) {
         await sleep(ZKILL_GAP_MS);
-        const { totalValue } = await softZkill(deps.killmails, killmailId);
-        await recordDetectedLoss(deps.db, corporationId, {
-          killmailId,
-          hash,
-          victimCharacterId: km.victim.characterId,
-          hullTypeId: km.victim.shipTypeId,
-          solarSystemId: km.solarSystemId,
-          killedAt: km.killedAt,
-          value: totalValue,
-          source: 'corporation',
-          detectedAt: now,
-        });
+        await recordAndPostLoss(deps, corporationId, entry, km, 'corporation', enabledAt);
       }
     }
-    if (killmailId > cursor.high) cursor.high = killmailId;
-    else cursor.low = killmailId;
-    delete cursor.stuck;
+    cursor.skipped = (cursor.skipped ?? []).filter((id) => id !== killmailId);
+    if (failed) {
+      cursor.skipped.push(killmailId);
+      failures += 1;
+    }
+    cursor.high = Math.max(cursor.high, killmailId);
+    cursor.low = Math.min(cursor.low, killmailId);
   }
   return { cursor, backoff: false };
 }
@@ -278,12 +282,17 @@ async function readCorporation(
   const { accessToken, grant } = refreshed;
   await patchGrant(deps, grant, { lastRunAt: deps.now() });
 
+  const refused = async (): Promise<RunOutcome> => {
+    if (grant.refused) return stopGrant(deps, grant, 'esi-refused');
+    await patchGrant(deps, grant, { refused: true });
+    return 'skipped';
+  };
   let identity;
   try {
     identity = await deps.readIdentity(characterId, accessToken);
   } catch (err) {
     const reason = reasonOf(err);
-    if (reason === 'esi-forbidden') return stopGrant(deps, grant, 'esi-refused');
+    if (reason === 'esi-forbidden') return refused();
     return reason === 'esi-backoff' ? 'backoff' : 'skipped';
   }
   if (identity.corporationId !== corporationId) return stopGrant(deps, grant, 'left-corp');
@@ -294,19 +303,19 @@ async function readCorporation(
   const list = await deps.listKillmails(corporationId, accessToken);
   if (list.kind === 'backoff') return 'backoff';
   if (list.kind === 'unavailable') return 'skipped';
-  if (list.kind === 'refused') {
-    if (grant.refused) return stopGrant(deps, grant, 'esi-refused');
-    await patchGrant(deps, grant, { refused: true });
-    return 'skipped';
+  if (list.kind === 'refused') return refused();
+  if (list.pages > MAX_KILLMAIL_PAGES) {
+    deps.log('Corp killmail list is longer than one run reads', {
+      corporationId,
+      pages: list.pages,
+    });
   }
-  const { cursor, backoff } = await recordLosses(
-    deps,
-    corporationId,
-    list.killmails,
-    grant.cursor,
-    deadline
-  );
-  await patchGrant(deps, grant, { cursor, refused: false, lastReadAt: deps.now() });
+  const { cursor, backoff } = await recordLosses(deps, grant, list.killmails, deadline);
+  await patchGrant(deps, grant, {
+    cursor,
+    refused: false,
+    ...(backoff ? {} : { lastReadAt: deps.now() }),
+  });
   return backoff ? 'backoff' : 'read';
 }
 

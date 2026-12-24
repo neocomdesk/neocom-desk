@@ -136,7 +136,7 @@ export async function runPurgeStaleAccounts({
         await deleteCorpKillmailGrantsHeldBy(corpKillmailDeps(), characterId);
       }
     } catch (err) {
-      logWarn('Stale account purge: Corp sync grant cleanup failed, will retry', {
+      logWarn('Stale account purge: Corporation grant cleanup failed, will retry', {
         uid: ref.id,
         error: err instanceof Error ? err.name : 'unknown',
       });

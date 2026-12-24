@@ -21,7 +21,7 @@ import { installRef } from './discordInstallStore.js';
 import type { EsiKillmail } from './srpKillmail.js';
 import { getSrpStatus } from './srpStore.js';
 import { clearEmulator, emulatorDb as db, emulatorSuite } from './testSupport/emulator.js';
-import { DAY_MS, HOUR_MS } from './timeConstants.js';
+import { DAY_MS, HOUR_MS, MINUTE_MS } from './timeConstants.js';
 
 const CORP = 98000001;
 const OTHER_CORP = 98000002;
@@ -39,6 +39,9 @@ let ssoDown = false;
 let scopes: string[] = [...CORP_KILLMAIL_SCOPES];
 let list: CorpKillmailList;
 let opened: number[] = [];
+let posted: number[] = [];
+let roleCheckRefused = false;
+let logged: string[] = [];
 let failing = new Map<number, HttpsError>();
 let generation = 0;
 const revoked: string[] = [];
@@ -77,7 +80,15 @@ const deps = (): CorpKillmailDeps => {
     revoke: async (_client, token) => {
       revoked.push(token);
     },
-    readIdentity: async (id) => identities.get(id)!,
+    readIdentity: async (id) => {
+      if (roleCheckRefused) {
+        throw new HttpsError('permission-denied', 'refused', { reason: 'esi-forbidden' });
+      }
+      return identities.get(id)!;
+    },
+    lossPost: async (_corporationId, ref) => {
+      posted.push(ref.killmailId);
+    },
     lookupCorporation: async (id) => identities.get(id)!.corporationId,
     listKillmails: async () => list,
     killmails: {
@@ -92,7 +103,9 @@ const deps = (): CorpKillmailDeps => {
       jitaValue: async () => null,
     },
     sleep: async () => undefined,
-    log: () => undefined,
+    log: (message) => {
+      logged.push(message);
+    },
   };
 };
 
@@ -145,8 +158,11 @@ emulatorSuite('corporation killmail grant (emulator)', () => {
     dead = false;
     ssoDown = false;
     scopes = [...CORP_KILLMAIL_SCOPES];
-    list = { kind: 'ok', killmails: [] };
+    list = { kind: 'ok', killmails: [], pages: 1 };
     opened = [];
+    posted = [];
+    roleCheckRefused = false;
+    logged = [];
     failing = new Map();
     generation = 0;
     revoked.length = 0;
@@ -264,21 +280,48 @@ emulatorSuite('corporation killmail grant (emulator)', () => {
     expect(opened).toEqual([5000, 1004, 1003, 1002, 1001, 1000]);
   });
 
-  it('retries a killmail ESI could not serve, and gives up on it after a few runs', async () => {
+  it('goes on past a killmail ESI could not serve, and keeps trying it until it can', async () => {
     killmail(200);
     killmail(201);
     await save();
     failing.set(201, new HttpsError('unavailable', 'down', { reason: 'esi-error' }));
-    await runCorpKillmails(deps());
-    expect(await losses()).toEqual([]);
-    for (let i = 0; i < 3; i += 1) await runCorpKillmails(deps());
+    for (let i = 0; i < 5; i += 1) await runCorpKillmails(deps());
     expect(await losses()).toEqual([200]);
     failing.clear();
     killmail(202);
     failing.set(202, new HttpsError('not-found', 'gone', { reason: 'killmail-not-found' }));
     killmail(203);
     await runCorpKillmails(deps());
-    expect(await losses()).toEqual([200, 203]);
+    expect(await losses()).toEqual([200, 201, 203]);
+    opened = [];
+    await runCorpKillmails(deps());
+    expect(opened).toEqual([]);
+  });
+
+  it('ends the run after a few failures, and leaves the rest for the next one', async () => {
+    for (let id = 1; id <= 6; id += 1) {
+      killmail(id);
+      failing.set(id, new HttpsError('unavailable', 'down', { reason: 'esi-error' }));
+    }
+    await save();
+    await runCorpKillmails(deps());
+    expect(opened).toEqual([6, 5, 4]);
+    failing.clear();
+    await runCorpKillmails(deps());
+    expect(await losses()).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it('posts a loss from after it was turned on, once, and never the first backfill', async () => {
+    killmail(500);
+    await save();
+    await runCorpKillmails(deps());
+    expect(posted).toEqual([]);
+    now = T0 + HOUR_MS;
+    killmail(501, CORP, T0 + 30 * MINUTE_MS);
+    await runCorpKillmails(deps());
+    await runCorpKillmails(deps());
+    expect(await losses()).toEqual([500, 501]);
+    expect(posted).toEqual([501]);
   });
 
   it.each([
@@ -309,13 +352,51 @@ emulatorSuite('corporation killmail grant (emulator)', () => {
     list = { kind: 'refused' };
     await runCorpKillmails(deps());
     expect((await grant())!.status).toBe('active');
-    list = { kind: 'ok', killmails: [] };
+    list = { kind: 'ok', killmails: [], pages: 1 };
     await runCorpKillmails(deps());
     list = { kind: 'refused' };
     await runCorpKillmails(deps());
     expect((await grant())!.status).toBe('active');
     await runCorpKillmails(deps());
     expect(await grant()).toMatchObject({ status: 'stopped', stoppedReason: 'esi-refused' });
+  });
+
+  it('stops on the second refused role check in a row, not on the first', async () => {
+    await save();
+    roleCheckRefused = true;
+    await runCorpKillmails(deps());
+    expect((await grant())!.status).toBe('active');
+    await runCorpKillmails(deps());
+    expect(await grant()).toMatchObject({ status: 'stopped', stoppedReason: 'esi-refused' });
+  });
+
+  it('logs a killmail list longer than one run reads', async () => {
+    await save();
+    list = { kind: 'ok', killmails: [], pages: 9 };
+    await runCorpKillmails(deps());
+    expect(logged).toContain('Corp killmail list is longer than one run reads');
+  });
+
+  it('does not tell a member without the role whether it is on', async () => {
+    expect(await reason(revokeCorpKillmailGrant(deps(), who(ACCOUNTANT), call(ACCOUNTANT)))).toBe(
+      'role-required'
+    );
+  });
+
+  it("takes members' reports again, and says so, once reads are over 3 hours late", async () => {
+    await installRef(db, CORP).set({ guildId: '1', applicationId: '2' });
+    const takes = async () =>
+      (await getSrpStatus(deps(), who(PILOT), call(PILOT))).takesLossReports;
+    await save();
+    now = T0 + 3 * HOUR_MS;
+    expect(await takes()).toBe(false);
+    now += MINUTE_MS;
+    expect(await takes()).toBe(true);
+    expect(await source(DIRECTOR)).toMatchObject({ status: 'on', late: true });
+    await runCorpKillmails(deps());
+    expect(await takes()).toBe(false);
+    now += 4 * HOUR_MS;
+    expect(await takes()).toBe(true);
   });
 
   it('can be turned on again after it stopped, and turned off while stopped', async () => {
@@ -360,6 +441,7 @@ emulatorSuite('corporation killmail grant (emulator)', () => {
       characterId: DIRECTOR,
       characterName: 'Pilot 1',
       lastReadAt: T0,
+      late: false,
     });
   });
 

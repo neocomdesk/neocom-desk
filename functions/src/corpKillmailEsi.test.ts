@@ -21,6 +21,7 @@ describe('readCorpKillmails', () => {
     }) as typeof fetch);
     expect(await read(98000001, 'token')).toEqual({
       kind: 'ok',
+      pages: 2,
       killmails: [
         { killmailId: 2, hash: HASH },
         { killmailId: 1, hash: HASH },
@@ -36,7 +37,7 @@ describe('readCorpKillmails', () => {
       reads += 1;
       return answer([], 200, { 'X-Pages': '99' });
     }) as typeof fetch);
-    await read(1, 't');
+    expect(await read(1, 't')).toMatchObject({ kind: 'ok', pages: 99 });
     expect(reads).toBe(MAX_KILLMAIL_PAGES);
   });
 

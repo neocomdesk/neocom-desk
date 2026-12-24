@@ -10,7 +10,7 @@ export interface KillmailListEntry {
 }
 
 export type CorpKillmailList =
-  | { kind: 'ok'; killmails: KillmailListEntry[] }
+  | { kind: 'ok'; killmails: KillmailListEntry[]; pages: number }
   | { kind: 'refused' }
   | { kind: 'backoff' }
   | { kind: 'unavailable' };
@@ -42,6 +42,6 @@ export function readCorpKillmails(fetchImpl: typeof fetch = fetch): CorpKillmail
       killmails.push(...got.body.flatMap(entryOf));
       pages = Number(got.headers.get('X-Pages')) || 1;
     }
-    return { kind: 'ok', killmails };
+    return { kind: 'ok', killmails, pages };
   };
 }

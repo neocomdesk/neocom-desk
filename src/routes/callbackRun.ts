@@ -29,8 +29,8 @@ import {
 } from '@/features/corp/taxBook/ownCorpGrant';
 import {
   completeCorpSyncGrant,
+  type CorpGrantReturn,
   type CorpSyncCallbackState,
-  type CorpSyncGrantOutcome,
 } from '@/features/corp/taxBook/syncGrant';
 import {
   completeCorpKillmailGrant,
@@ -67,6 +67,23 @@ export function resetCallbackRunsForTests(): void {
   currentNavigate = undefined;
 }
 
+const CORP_GRANTS = {
+  corpSync: {
+    usage: 'corp_sync_grant',
+    path: '/corp/moons',
+    stateFor: (corpSyncGrant: CorpGrantReturn): CorpSyncCallbackState => ({ corpSyncGrant }),
+    complete: completeCorpSyncGrant,
+  },
+  corpKillmails: {
+    usage: 'corp_killmail_grant',
+    path: '/corp/srp/detected',
+    stateFor: (corpKillmailGrant: CorpGrantReturn): CorpKillmailCallbackState => ({
+      corpKillmailGrant,
+    }),
+    complete: completeCorpKillmailGrant,
+  },
+} as const;
+
 function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorKind> {
   const params = new URLSearchParams(search);
   const code = params.get('code');
@@ -96,44 +113,18 @@ function runCallback(search: string, navigate: NavigateFunction): Promise<ErrorK
       .then(() => null);
   }
 
-  if (intent?.kind === 'corpSync') {
-    const land = (corpSyncGrant: CorpSyncCallbackState['corpSyncGrant']) => {
-      reportUsage('corp_sync_grant', { step: corpSyncGrant.status });
-      navigate(takeLoginReturnTo() ?? '/corp/moons', {
-        replace: true,
-        state: { corpSyncGrant } satisfies CorpSyncCallbackState,
-      });
+  if (intent?.kind === 'corpSync' || intent?.kind === 'corpKillmails') {
+    const { usage, path, stateFor, complete } = CORP_GRANTS[intent.kind];
+    const land = (outcome: CorpGrantReturn) => {
+      reportUsage(usage, { step: outcome.status });
+      navigate(takeLoginReturnTo() ?? path, { replace: true, state: stateFor(outcome) });
     };
     if (ssoError || !code || !state) {
       land({ status: 'cancelled' });
       return Promise.resolve(null);
     }
-    return completeCorpSyncGrant({ code, state })
-      .catch((): CorpSyncGrantOutcome => ({
-        status: 'failed',
-        characterId: intent.characterId,
-      }))
-      .then(land)
-      .then(() => null);
-  }
-
-  if (intent?.kind === 'corpKillmails') {
-    const land = (corpKillmailGrant: CorpKillmailCallbackState['corpKillmailGrant']) => {
-      reportUsage('corp_killmail_grant', { step: corpKillmailGrant.status });
-      navigate(takeLoginReturnTo() ?? '/corp/srp/detected', {
-        replace: true,
-        state: { corpKillmailGrant } satisfies CorpKillmailCallbackState,
-      });
-    };
-    if (ssoError || !code || !state) {
-      land({ status: 'cancelled' });
-      return Promise.resolve(null);
-    }
-    return completeCorpKillmailGrant({ code, state })
-      .catch((): CorpSyncGrantOutcome => ({
-        status: 'failed',
-        characterId: intent.characterId,
-      }))
+    return complete({ code, state })
+      .catch((): CorpGrantReturn => ({ status: 'failed', characterId: intent.characterId }))
       .then(land)
       .then(() => null);
   }

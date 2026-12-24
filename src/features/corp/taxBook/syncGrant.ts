@@ -7,8 +7,10 @@ import { callableErrorReason } from '@/lib/callableError';
 import { reportFailure } from '@/observability/reportFailure';
 
 export interface CorpSyncCallbackState {
-  corpSyncGrant: CorpSyncGrantOutcome | { status: 'cancelled' };
+  corpSyncGrant: CorpGrantReturn;
 }
+
+export type CorpGrantReturn = CorpSyncGrantOutcome | { status: 'cancelled' };
 
 export type CorpSyncGrantOutcome =
   | { status: 'on'; characterId: number; name: string }
