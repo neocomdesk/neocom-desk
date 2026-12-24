@@ -4,6 +4,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import '@/i18n';
+import { baseFittingStats } from '@/engine/fittings/__fixtures__/fittingStats';
+import { STREAM_MODE_ATTR } from '@/lib/streamMode';
 import { db } from '@/db';
 import { configureClipboard } from '@/lib/clipboard';
 import { encodeFittingShare } from '@/engine/fittings/fittingShare';
@@ -63,6 +65,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  document.documentElement.removeAttribute(STREAM_MODE_ATTR);
   process.env.TZ = originalTz;
   useTimeFormat.setState({ value: DEFAULT_TIME_FORMAT, hydrated: true });
   configureClipboard(null);
@@ -206,6 +209,21 @@ describe('FittingShared', () => {
     expect((await screen.findByText('Tritanium')).closest('li')).toHaveTextContent(
       'Tritanium x500'
     );
+  });
+
+  it('leaves the module list and the pickers off the stream', async () => {
+    document.documentElement.setAttribute(STREAM_MODE_ATTR, '');
+    computeFittingStats.mockResolvedValueOnce(baseFittingStats());
+    const encoded = await encodeFittingShare(
+      fittingToShareInput({ ...RIFTER, cargo: [{ typeId: 34, quantity: 500 }] })
+    );
+    if (!encoded.ok) throw new Error('fixture did not encode');
+
+    renderAt(`/share/fitting?f=${encodeURIComponent(encoded.payload)}`);
+
+    expect(await screen.findByText('EHP', { selector: 'dt' })).toBeInTheDocument();
+    expect(screen.queryByText('Tritanium')).not.toBeInTheDocument();
+    expect(screen.queryByText('Applied DPS')).not.toBeInTheDocument();
   });
 
   it('opens a fit given as text (?fit=, e.g. ship DNA) on its Fitting Share Code', async () => {

@@ -456,6 +456,7 @@ export function extractOffense(
 ): OffenseStats {
   const rows = new Map<string, WeaponRow>();
   let chargelessWeaponCount = 0;
+  const chargelessWeapons = new Map<number, number>();
   items.forEach((item, index) => {
     const result = results[index];
     if (!result || !isFiring(result.state)) return;
@@ -468,6 +469,7 @@ export function extractOffense(
         needsChargeToFire(result.attributes)
       ) {
         chargelessWeaponCount += 1;
+        chargelessWeapons.set(item.typeId, (chargelessWeapons.get(item.typeId) ?? 0) + 1);
       }
       return;
     }
@@ -531,6 +533,7 @@ export function extractOffense(
         }
       : null,
     chargelessWeaponCount,
+    ...(chargelessWeapons.size > 0 ? { chargelessWeapons } : {}),
   };
 }
 

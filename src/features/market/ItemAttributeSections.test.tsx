@@ -53,6 +53,26 @@ function sections(): AttributeSection[] {
 }
 
 describe('ItemAttributeSections', () => {
+  it('says subsystems set a count the hull leaves at 0', () => {
+    render(
+      <ItemAttributeSections
+        sections={[
+          {
+            kind: 'group',
+            group: {
+              category: 'Fitting',
+              attributes: [
+                { attributeId: 14, name: 'High Slots', unit: null, value: 0, fromSubsystems: true },
+              ],
+            },
+          },
+        ]}
+      />
+    );
+    expect(screen.getByText('Set by subsystems')).toBeInTheDocument();
+    expect(screen.queryByText('0')).not.toBeInTheDocument();
+  });
+
   it('reads a row the pilot changes as base → skilled, the skilled figure a green opener', () => {
     render(<ItemAttributeSections sections={sections()} />);
     expect(screen.getByText('285 →')).toBeInTheDocument();

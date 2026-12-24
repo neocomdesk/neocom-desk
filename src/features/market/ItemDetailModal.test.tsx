@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { NARROW_QUERY } from '@/lib/useIsNarrow';
 import { http, HttpResponse } from 'msw';
 import '@/i18n';
+import { STREAM_MODE_ATTR } from '@/lib/streamMode';
 import { ESI_BASE_URL } from '@/esi/client';
 import { ItemDetailModal } from './ItemDetailModal';
 import { loadAttributeDictionary, loadGlobalMarkets, loadMarketRegions } from '@/sde/loadMarketSde';
@@ -70,6 +71,7 @@ const mockedLoadMutaplasmids = vi.mocked(loadMutaplasmids);
 const TYPE_ID = 587;
 
 afterEach(async () => {
+  document.documentElement.removeAttribute(STREAM_MODE_ATTR);
   vi.clearAllMocks();
   await db.esiCache.clear();
   await db.skillPlans.clear();
@@ -314,6 +316,41 @@ describe('ItemDetailModal', () => {
     expect(screen.queryByText('Armor EM Damage Resistance')).not.toBeInTheDocument();
     expect(screen.getByText('285 s')).toBeInTheDocument();
     expect(screen.getByText('Meta Level').nextSibling).toHaveTextContent(/^5$/);
+  });
+
+  it('shows a hull on stream as one short list, not every attribute', async () => {
+    document.documentElement.setAttribute(STREAM_MODE_ATTR, '');
+    server.use(
+      ...sdeTypeHandlers(TYPE_ID, {
+        type_id: TYPE_ID,
+        name: 'Zealot',
+        description: '',
+        group_id: 358,
+        published: true,
+        dogma_attributes: [
+          { attribute_id: 14, value: 5 },
+          { attribute_id: 13, value: 3 },
+          { attribute_id: 12, value: 7 },
+          { attribute_id: 55, value: 285000 },
+          { attribute_id: 265, value: 2250 },
+          { attribute_id: 267, value: 0.5 },
+        ],
+      })
+    );
+    const fitting = (name: string) => ({ name, unit: '', category: 'Fitting', unitId: 122 });
+    mockedLoadDictionary.mockResolvedValue({
+      14: fitting('High Slots'),
+      13: fitting('Medium Slots'),
+      12: fitting('Low Slots'),
+      55: { name: 'Capacitor Recharge time', unit: 's', category: 'Capacitor', unitId: 101 },
+      265: { name: 'Armor Hitpoints', unit: 'HP', category: 'Armor', unitId: 113 },
+      267: { name: 'Armor EM Damage Resistance', unit: '%', category: 'Armor', unitId: 108 },
+    });
+
+    render(<ItemDetailModal typeId={TYPE_ID} itemName="Zealot" onClose={() => {}} />);
+
+    expect(await screen.findByText('High 5 · Mid 3 · Low 7')).toBeInTheDocument();
+    expect(screen.queryByText('Capacitor Recharge time')).not.toBeInTheDocument();
   });
 
   it('opens a Market tab with the Price History for the item and a region picker', async () => {
