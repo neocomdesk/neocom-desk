@@ -1,4 +1,3 @@
-import { romanLevel } from '@/engine/projection';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import * as Icon from '@/components/ui/icons';
@@ -9,10 +8,15 @@ import { doneByText } from '../doneBy';
 import type { AttributePair } from '../attributePairBands';
 import type { ColumnVisibility } from '../columnPreference';
 import type { MergedRow } from '../queueRows';
-import { formatLevelLabel } from '../rowAnnouncer';
+import { levelRange } from '../rowAnnouncer';
 import { AttributePairBadge, MetaValue, TimeCell } from './cells';
 import { AlphaCapMark, BoosterMark } from './marks';
+import { RunCaret, type RunToggle } from './RunCaret';
 import { GRIP_BUTTON, ICON_BUTTON, NAME_CELL, useRowSortable } from './rowChrome';
+
+export interface PrereqRun extends RunToggle {
+  members: readonly Extract<MergedRow, { kind: 'prereq' }>[];
+}
 
 interface PrereqRowProps {
   row: Extract<MergedRow, { kind: 'prereq' }>;
@@ -24,6 +28,7 @@ interface PrereqRowProps {
   columns: ColumnVisibility;
   isDesktop: boolean;
   reducedMotion: boolean;
+  run?: PrereqRun;
   onPromote: (rowId: string) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
 }
@@ -38,13 +43,21 @@ export const PrereqRow = memo(function PrereqRow({
   columns,
   isDesktop,
   reducedMotion,
+  run,
   onPromote,
   onStageSkillDetail,
 }: PrereqRowProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(row.id, reducedMotion);
-  const label = formatLevelLabel(name, row.step.level);
+  const memberIds = run?.members.map((m) => m.id).join(' ');
+  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(
+    run ? `run-${run.members[0].id}` : row.id,
+    reducedMotion,
+    memberIds
+  );
+  const levelText = levelRange(run?.members[0].step.level ?? row.step.level, row.step.level);
+  const label = `${name} ${levelText}`;
+  const seconds = run?.members.reduce((total, m) => total + m.step.seconds, 0) ?? row.step.seconds;
 
   const dragHandle = (
     <button
@@ -78,7 +91,7 @@ export const PrereqRow = memo(function PrereqRow({
         {name}
       </SkillLink>{' '}
       <span className="shrink-0">
-        <span>{romanLevel(row.step.level)}</span>
+        <span>{levelText}</span>
         <span className="ml-2 text-[0.6875rem] uppercase">{t('plans.prereq')}</span>
         {boosted && <BoosterMark />}
         {alphaCapped && <AlphaCapMark />}
@@ -93,10 +106,10 @@ export const PrereqRow = memo(function PrereqRow({
 
   const metaLine =
     attributeBadge || columns.perLevelTime || columns.cumulativeTime ? (
-      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-6 text-[0.6875rem]">
+      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-12 text-[0.6875rem]">
         {attributeBadge}
         {columns.perLevelTime && (
-          <MetaValue label={t('plans.columnTakes')} value={formatCountdown(row.step.seconds)} />
+          <MetaValue label={t('plans.columnTakes')} value={formatCountdown(seconds)} />
         )}
         {columns.cumulativeTime && (
           <MetaValue
@@ -106,6 +119,8 @@ export const PrereqRow = memo(function PrereqRow({
         )}
       </div>
     ) : null;
+
+  const caret = <RunCaret name={label} run={run} />;
 
   return (
     <li
@@ -118,10 +133,11 @@ export const PrereqRow = memo(function PrereqRow({
       {isDesktop ? (
         <div className="flex items-center justify-between gap-2">
           {dragHandle}
+          {caret}
           {nameSpan}
           {attributeBadge}
           {columns.perLevelTime && (
-            <TimeCell value={formatCountdown(row.step.seconds)} label={t('plans.columnTakes')} />
+            <TimeCell value={formatCountdown(seconds)} label={t('plans.columnTakes')} />
           )}
           {columns.cumulativeTime && (
             <TimeCell
@@ -135,6 +151,7 @@ export const PrereqRow = memo(function PrereqRow({
         <>
           <div className="flex items-center justify-between gap-2">
             {dragHandle}
+            {caret}
             {nameSpan}
             {promoteButton}
           </div>

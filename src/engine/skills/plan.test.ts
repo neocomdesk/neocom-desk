@@ -3,6 +3,7 @@ import {
   normalizePlan,
   normalizePlanWithBoundaries,
   findRemovalBlockers,
+  findGroupRemovalBlocker,
 } from '@/engine/skills/plan';
 import type { EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
 
@@ -308,5 +309,28 @@ describe('findRemovalBlockers', () => {
     ];
     const blockers = findRemovalBlockers(entries, skills, new Map());
     expect(blockers.get('1:1')).toEqual({ skillTypeID: 2, targetLevel: 1 });
+  });
+});
+
+describe('findGroupRemovalBlocker', () => {
+  const skills = skillMap(
+    skill(1, 'Spaceship Command'),
+    skill(2, 'Caldari Frigate', [{ typeID: 1, level: 2 }])
+  );
+  const levels: PlanEntry[] = [
+    { skillTypeID: 1, targetLevel: 3 },
+    { skillTypeID: 1, targetLevel: 4 },
+  ];
+
+  it('lets a whole run go when only its own levels build on each other', () => {
+    expect(findGroupRemovalBlocker(levels, levels, skills, new Map())).toBeUndefined();
+  });
+
+  it('names the entry outside the run that would train one of its levels again', () => {
+    const dependent = { skillTypeID: 2, targetLevel: 1 };
+    const entries = [{ skillTypeID: 1, targetLevel: 2 }, ...levels, dependent];
+    expect(findGroupRemovalBlocker(entries, entries.slice(0, 3), skills, new Map())).toEqual(
+      dependent
+    );
   });
 });

@@ -24,6 +24,7 @@ import {
   moveRow,
   promotePrereqRow,
   alignedMarkerAttributes,
+  removeEntries,
   removeEntry,
   removeRemapMarker,
   removeTrainedEntries,
@@ -460,5 +461,54 @@ describe('removeTrainedEntries', () => {
       markers: [1],
       markerAttributes: [A],
     });
+  });
+});
+
+describe('addEntry beside its skill', () => {
+  const plan = {
+    entries: [
+      { skillTypeID: 1, targetLevel: 1 },
+      { skillTypeID: 2, targetLevel: 1 },
+    ],
+    markers: [1],
+  };
+
+  it('puts a higher level right after the skill it extends, ahead of a marker there', () => {
+    expect(addEntry(plan, { skillTypeID: 1, targetLevel: 2 })).toEqual({
+      entries: [
+        { skillTypeID: 1, targetLevel: 1 },
+        { skillTypeID: 1, targetLevel: 2 },
+        { skillTypeID: 2, targetLevel: 1 },
+      ],
+      markers: [2],
+    });
+  });
+
+  it('appends a skill the plan does not have yet', () => {
+    expect(addEntry(plan, { skillTypeID: 3, targetLevel: 1 }).entries?.at(-1)).toEqual({
+      skillTypeID: 3,
+      targetLevel: 1,
+    });
+  });
+});
+
+describe('removeEntries', () => {
+  it('takes several entries out at once and moves the markers with them', () => {
+    const patch = removeEntries(
+      {
+        entries: [
+          { skillTypeID: 1, targetLevel: 1 },
+          { skillTypeID: 1, targetLevel: 2 },
+          { skillTypeID: 2, targetLevel: 1 },
+        ],
+        markers: [2],
+      },
+      [
+        { skillTypeID: 1, targetLevel: 1 },
+        { skillTypeID: 1, targetLevel: 2 },
+      ]
+    );
+    expect(patch.entries).toEqual([{ skillTypeID: 2, targetLevel: 1 }]);
+    expect(patch.markers).toEqual([0]);
   });
 });

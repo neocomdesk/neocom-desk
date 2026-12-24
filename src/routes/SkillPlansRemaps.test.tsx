@@ -141,9 +141,9 @@ describe('SkillPlans editor: optimize remaps', () => {
 
     const entriesPanel = screen.getByText('Your entries').closest('section')!;
     await user.click(
-      within(entriesPanel).getByRole('button', { name: 'More actions for Gunnery III' })
+      within(entriesPanel).getByRole('button', { name: 'More actions for Gunnery I–III' })
     );
-    await user.click(await screen.findByRole('menuitem', { name: 'Remove Gunnery III' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Remove Gunnery I–III' }));
 
     await waitFor(() => expect(screen.queryByText(/^Remapping saves/)).not.toBeInTheDocument());
     expect(await screen.findByText('Your entries')).toBeInTheDocument();

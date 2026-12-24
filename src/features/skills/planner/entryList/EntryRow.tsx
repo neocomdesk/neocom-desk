@@ -1,4 +1,3 @@
-import { romanLevel } from '@/engine/projection';
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +11,7 @@ import {
 } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import type { MilestoneStatus } from '@/engine/skills/skillPlanMilestones';
-import type { PlanPriority } from '@/engine/types';
+import type { PlanEntry, PlanPriority } from '@/engine/types';
 import { formatCountdown } from '@/lib/duration';
 import { useTimeZone } from '@/lib/timeFormat';
 import { SkillLink } from '@/features/entities';
@@ -20,11 +19,20 @@ import { doneByText } from '../doneBy';
 import type { AttributePair } from '../attributePairBands';
 import type { ColumnVisibility } from '../columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from '../queueRows';
-import { formatLevelLabel } from '../rowAnnouncer';
+import type { SkillLevels } from '../planEditor/useSkillLevels';
+import { levelRange } from '../rowAnnouncer';
 import { AttributePairBadge, MetaValue, PriorityPill, TimeCell } from './cells';
 import { AlphaCapMark, BoosterMark, MilestoneMark } from './marks';
+import { RunCaret, type RunToggle } from './RunCaret';
+import { TrainUpToItems } from './TrainUpToItems';
 import { useFitGoalLocation } from './useFitGoalLocation';
 import { GRIP_BUTTON, NAME_CELL, useRowSortable } from './rowChrome';
+
+export interface EntryRun extends RunToggle {
+  members: readonly Extract<MergedRow, { kind: 'entry' }>[];
+  milestones: readonly MilestoneStatus[];
+  blockedReason: string | undefined;
+}
 
 interface EntryRowProps {
   row: Extract<MergedRow, { kind: 'entry' }>;
@@ -38,6 +46,9 @@ interface EntryRowProps {
   isDesktop: boolean;
   reducedMotion: boolean;
   continuation?: boolean;
+  run?: EntryRun;
+  levels?: SkillLevels;
+  onRemoveEntries: (entries: readonly PlanEntry[]) => void;
   onRemove: (skillTypeID: number, targetLevel: number) => void;
   onStageSkillDetail: (skillTypeID: number) => void;
   removalBlockedReason: (skillTypeID: number, targetLevel: number) => string | undefined;
@@ -61,6 +72,9 @@ export const EntryRow = memo(function EntryRow({
   isDesktop,
   reducedMotion,
   continuation = false,
+  run,
+  levels,
+  onRemoveEntries,
   onRemove,
   onStageSkillDetail,
   removalBlockedReason,
@@ -73,18 +87,34 @@ export const EntryRow = memo(function EntryRow({
 }: EntryRowProps) {
   const { t } = useTranslation();
   const timeZone = useTimeZone();
-  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(row.id, reducedMotion);
+  const memberIds = run?.members.map((m) => m.id).join(' ');
+  const { setNodeRef, style, handleProps, isDragging } = useRowSortable(
+    row.id,
+    reducedMotion,
+    memberIds
+  );
   const menu = useOpenAfterMenu();
   const navigate = useNavigate();
   const fitLocation = useFitGoalLocation(milestoneStatus?.milestone.fittingId);
   const { entry, stepIndices } = row;
-  const takesSeconds = pinnedInProgress?.id === row.id ? pinnedInProgress.seconds : row.seconds;
+  const takesSeconds = (run?.members ?? [row]).reduce(
+    (total, m) => total + (pinnedInProgress?.id === m.id ? pinnedInProgress.seconds : m.seconds),
+    0
+  );
   const boosted = stepIndices.some((i) => boostedSteps?.has(i) ?? false);
   const alphaCapped = stepIndices.some((i) => alphaCappedSteps?.has(i) ?? false);
   const doneBy = trained
     ? t('plans.csvStatusTrained')
     : doneByText(row.cumulativeSeconds, startDate, timeZone);
-  const rowLabel = formatLevelLabel(name, entry.targetLevel);
+  const levelText = levelRange(
+    run?.members[0].entry.targetLevel ?? entry.targetLevel,
+    entry.targetLevel
+  );
+  const rowLabel = `${name} ${levelText}`;
+  const marks = run ? run.milestones : milestoneStatus ? [milestoneStatus] : [];
+  const milestoneMarks = marks.map((status) => (
+    <MilestoneMark key={status.milestone.id} status={status} />
+  ));
 
   const dragHandle = (
     <button
@@ -101,7 +131,7 @@ export const EntryRow = memo(function EntryRow({
     <span className={NAME_CELL}>
       <span className="sr-only">{name} </span>
       <span className="shrink-0">
-        <span>{romanLevel(entry.targetLevel)}</span>
+        <span>{levelText}</span>
         {boosted && <BoosterMark />}
         {alphaCapped && <AlphaCapMark />}
       </span>
@@ -116,11 +146,11 @@ export const EntryRow = memo(function EntryRow({
         {name}
       </SkillLink>{' '}
       <span className="shrink-0">
-        <span>{romanLevel(entry.targetLevel)}</span>
+        <span>{levelText}</span>
         {boosted && <BoosterMark />}
         {alphaCapped && <AlphaCapMark />}
       </span>
-      {isDesktop && milestoneStatus && <MilestoneMark status={milestoneStatus} />}
+      {isDesktop && milestoneMarks}
     </span>
   );
 
@@ -140,9 +170,12 @@ export const EntryRow = memo(function EntryRow({
       />
     ) : null;
 
-  const blockedReason = removalBlockedReason(entry.skillTypeID, entry.targetLevel);
+  const blockedReason = run
+    ? run.blockedReason
+    : removalBlockedReason(entry.skillTypeID, entry.targetLevel);
   const rowMenuItems = (
     <>
+      {levels && <TrainUpToItems skillTypeID={entry.skillTypeID} levels={levels} />}
       {milestoneStatus ? (
         <>
           {milestoneStatus.milestone.fittingId === undefined && (
@@ -176,7 +209,13 @@ export const EntryRow = memo(function EntryRow({
       ) : (
         <MenuItem
           className="text-danger"
-          onSelect={() => menu.run(() => onRemove(entry.skillTypeID, entry.targetLevel))}
+          onSelect={() =>
+            menu.run(() =>
+              run
+                ? onRemoveEntries(run.members.map((m) => m.entry))
+                : onRemove(entry.skillTypeID, entry.targetLevel)
+            )
+          }
         >
           {t('plans.removeEntry', { name: rowLabel })}
         </MenuItem>
@@ -189,8 +228,8 @@ export const EntryRow = memo(function EntryRow({
     priorityControl ||
     columns.perLevelTime ||
     columns.cumulativeTime ||
-    milestoneStatus ? (
-      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-6 text-[0.6875rem] text-text-dim">
+    marks.length > 0 ? (
+      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-12 text-[0.6875rem] text-text-dim">
         {attributeBadge}
         {priorityControl}
         {columns.perLevelTime && (
@@ -202,12 +241,15 @@ export const EntryRow = memo(function EntryRow({
           ) : (
             <MetaValue label={t('plans.columnDoneBy')} value={doneBy} />
           ))}
-        {milestoneStatus && <MilestoneMark status={milestoneStatus} />}
+        {milestoneMarks}
       </div>
     ) : null;
 
+  const caret = <RunCaret name={rowLabel} run={run} />;
+
   return (
     <li
+      data-plan-members={memberIds}
       id={`plan-entry-${row.id}`}
       ref={setNodeRef}
       style={style}
@@ -220,6 +262,7 @@ export const EntryRow = memo(function EntryRow({
           {isDesktop ? (
             <div className="flex items-center justify-between gap-2">
               {dragHandle}
+              {caret}
               {nameSpan}
               {attributeBadge}
               {priorityControl}
@@ -239,6 +282,7 @@ export const EntryRow = memo(function EntryRow({
             <>
               <div className="flex items-center justify-between gap-2">
                 {dragHandle}
+                {caret}
                 {nameSpan}
                 <RowMoreActions className="lg:scroll-mt-40" />
               </div>

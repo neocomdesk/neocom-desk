@@ -1,9 +1,13 @@
 import { romanLevel } from '@/engine/projection';
 import type { Announcements } from '@dnd-kit/core';
-import type { MergedRow } from './queueRows';
+import { skillLevelOf, type DisplayRow } from './groupRows';
 
 export function formatLevelLabel(name: string, level: number): string {
   return `${name} ${romanLevel(level)}`;
+}
+
+export function levelRange(first: number, last: number): string {
+  return first === last ? romanLevel(last) : `${romanLevel(first)}–${romanLevel(last)}`;
 }
 
 interface RowAnnouncer {
@@ -12,11 +16,11 @@ interface RowAnnouncer {
 }
 
 export function buildRowAnnouncer(
-  rows: readonly MergedRow[],
+  rows: readonly DisplayRow[],
   nameFor: (skillTypeID: number) => string,
   t: (key: string, options?: Record<string, unknown>) => string
 ): RowAnnouncer {
-  const rowById = new Map<string, MergedRow>();
+  const rowById = new Map<string, DisplayRow>();
   const positions = new Map<string, number>();
   rows.forEach((r, i) => {
     rowById.set(r.id, r);
@@ -28,9 +32,10 @@ export function buildRowAnnouncer(
     const row = rowById.get(id);
     if (!row) return id;
     if (row.kind === 'marker') return t('plans.markerRow');
-    const skillTypeID = row.kind === 'entry' ? row.entry.skillTypeID : row.step.skillTypeID;
-    const level = row.kind === 'entry' ? row.entry.targetLevel : row.step.level;
-    return formatLevelLabel(nameFor(skillTypeID), level);
+    const members = row.kind === 'entryRun' || row.kind === 'prereqRun' ? row.rows : [row];
+    const first = skillLevelOf(members[0]);
+    const last = skillLevelOf(members[members.length - 1]);
+    return `${nameFor(first.skillTypeID)} ${levelRange(first.level, last.level)}`;
   }
 
   function positionOf(id: string): number {

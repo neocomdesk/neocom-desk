@@ -1,17 +1,21 @@
 import { romanLevel } from '@/engine/projection';
+import { normalizePlan } from '@/engine/skills/plan';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Caret, FilterChip, LiveStatus, SearchInput } from '@/components/ui';
-import { PLAN_HANDLE_ATTR } from './focusNeighbour';
+import { Button, Caret, LiveStatus, SearchInput } from '@/components/ui';
+import { PLAN_HANDLE_ATTR, PLAN_MEMBERS_ATTR } from './focusNeighbour';
+import { LevelLegend, LevelPicker } from './LevelPicker';
+import { attributePairLabel } from './entryList/rowChrome';
+import type { SkillLevels } from './planEditor/useSkillLevels';
 import {
   focusRingInsetClassName,
   inlineLinkClassName,
   rowInteractiveClassName,
-  tappableRowClassName,
 } from '@/components/ui/controlStyles';
+import { formatCountdown } from '@/lib/duration';
 import { cx } from '@/lib/cx';
 import type { SkillType } from '@/sde/types';
-import type { PlanEntry, TrainedSkill } from '@/engine/types';
+import type { TrainedSkill } from '@/engine/types';
 import { rankedSearch } from '@/lib/rankedSearch';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { useItemUnlocks } from '../loadItemUnlocks';
@@ -20,10 +24,6 @@ import { buildSkillRequirements } from '../skillRequirements';
 import type { SkillCatalog } from '../skillMap';
 import { entryId } from './reorder';
 import { usePrefersReducedMotion } from '@/lib/useMediaQuery';
-
-function planEntryElementId(skillTypeID: number, targetLevel: number): string {
-  return `plan-entry-${entryId({ skillTypeID, targetLevel })}`;
-}
 
 function isVerticallyInViewport(el: Element): boolean {
   const rect = el.getBoundingClientRect();
@@ -37,27 +37,25 @@ interface SkillPickerProps {
   skills: readonly SkillType[];
   catalog: SkillCatalog;
   trainedSkills: ReadonlyMap<number, TrainedSkill>;
-  onAdd: (entry: PlanEntry) => void;
+  levels: SkillLevels;
   className?: string;
   controls?: ReactNode;
-  planEntries?: readonly PlanEntry[];
 }
 
 export function SkillPicker({
   skills,
   catalog,
   trainedSkills,
-  onAdd,
+  levels,
   className = '',
   controls,
-  planEntries = [],
 }: SkillPickerProps) {
   const { t } = useTranslation();
   const reduced = usePrefersReducedMotion();
   const [query, setQuery] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useDebouncedValue(query);
   const [selected, setSelected] = useState<number | null>(null);
-  const [activeGroups, setActiveGroups] = useState<Set<string>>(new Set());
+  const [showAll, setShowAll] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const [announcementVisible, setAnnouncementVisible] = useState(false);
   const [jumpTargetId, setJumpTargetId] = useState<string | null>(null);
@@ -74,12 +72,14 @@ export function SkillPicker({
 
   useEffect(() => {
     if (!pendingJumpElementId) return;
-    const el = document.getElementById(pendingJumpElementId);
+    const el =
+      document.getElementById(`plan-entry-${pendingJumpElementId}`) ??
+      document.querySelector(`li[${PLAN_MEMBERS_ATTR}~="${pendingJumpElementId}"]`);
     if (!el) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setJumpTargetId(isVerticallyInViewport(el) ? null : el.id);
     setPendingJumpElementId(null);
-  }, [pendingJumpElementId, planEntries]);
+  }, [pendingJumpElementId, levels]);
 
   const matches = useMemo(
     () =>
@@ -91,22 +91,12 @@ export function SkillPicker({
     [skills, debouncedQuery]
   );
 
-  const groups = useMemo(
-    () => [...new Set(matches.map((s) => s.groupName))].sort((a, b) => a.localeCompare(b)),
-    [matches]
-  );
+  const results = showAll ? matches : matches.slice(0, MAX_RESULTS);
 
-  const results = (
-    activeGroups.size === 0 ? matches : matches.filter((s) => activeGroups.has(s.groupName))
-  ).slice(0, MAX_RESULTS);
-
-  function toggleGroup(name: string) {
-    setActiveGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(name)) next.delete(name);
-      else next.add(name);
-      return next;
-    });
+  function search(value: string) {
+    setQuery(value);
+    setSelected(null);
+    setShowAll(false);
   }
 
   const requirements = useMemo(
@@ -115,24 +105,39 @@ export function SkillPicker({
   );
   const itemUnlocks = useItemUnlocks(selected);
 
-  function pick(skillTypeID: number, targetLevel: number, skillName: string, levelLabel: string) {
-    onAdd({ skillTypeID, targetLevel });
-    setQuery('');
-    setDebouncedQuery('');
-    setSelected(null);
-    setActiveGroups(new Set());
+  function pick(skillTypeID: number, targetLevel: number, skillName: string) {
+    levels.add(skillTypeID, targetLevel);
     setAnnouncement('');
     window.setTimeout(() => {
-      setAnnouncement(t('plans.addedAnnouncement', { skill: skillName, level: levelLabel }));
+      setAnnouncement(
+        t('plans.addedAnnouncement', {
+          skill: skillName,
+          level: t('plans.level', { level: romanLevel(targetLevel) }),
+        })
+      );
       setAnnouncementVisible(true);
       setJumpTargetId(null);
-      setPendingJumpElementId(planEntryElementId(skillTypeID, targetLevel));
+      setPendingJumpElementId(entryId({ skillTypeID, targetLevel }));
       if (hideAnnouncementTimer.current) clearTimeout(hideAnnouncementTimer.current);
       hideAnnouncementTimer.current = setTimeout(() => {
         setAnnouncementVisible(false);
       }, ANNOUNCEMENT_VISIBLE_MS);
     }, 0);
-    searchRef.current?.focus();
+  }
+
+  function prereqCount(skillTypeID: number): number {
+    if (!catalog.engineSkills.has(skillTypeID)) return 0;
+    const needed = new Set<number>();
+    for (const step of normalizePlan(
+      [{ skillTypeID, targetLevel: 1 }],
+      catalog.engineSkills,
+      trainedSkills
+    )) {
+      if (step.skillTypeID !== skillTypeID && levels.plannedLevel(step.skillTypeID) < step.level) {
+        needed.add(step.skillTypeID);
+      }
+    }
+    return needed.size;
   }
 
   return (
@@ -142,11 +147,7 @@ export function SkillPicker({
           ref={searchRef}
           inputClassName="lg:scroll-mt-40"
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setSelected(null);
-            setActiveGroups(new Set());
-          }}
+          onChange={(e) => search(e.target.value)}
           placeholder={t('plans.searchPlaceholder')}
           aria-label={t('plans.addSkill')}
           className="min-w-32 flex-1"
@@ -184,106 +185,112 @@ export function SkillPicker({
           )}
         </span>
       </div>
-      {groups.length > 1 && (
-        <div
-          className="mt-1.5 flex flex-wrap gap-1.5"
-          role="group"
-          aria-label={t('plans.filterByGroup')}
-        >
-          {groups.map((name) => (
-            <FilterChip
-              key={name}
-              label={name}
-              selected={activeGroups.has(name)}
-              onToggle={() => toggleGroup(name)}
-            />
-          ))}
-        </div>
-      )}
       <LiveStatus>
         {debouncedQuery.trim() === ''
           ? null
-          : results.length > 0
-            ? t('plans.searchResultCount', { count: results.length })
+          : matches.length > 0
+            ? t('plans.searchResultCount', { count: matches.length })
             : t('plans.noSkillsMatch', { query: debouncedQuery })}
       </LiveStatus>
       {results.length > 0 ? (
-        <ul className="mt-1 max-h-56 overflow-y-auto rounded-xs border border-line bg-panel">
-          {results.map((skill) => (
-            <li key={skill.typeID} className="border-b border-line last:border-b-0">
-              <button
-                type="button"
-                onClick={() => setSelected(selected === skill.typeID ? null : skill.typeID)}
-                aria-expanded={selected === skill.typeID}
-                className={cx(
-                  tappableRowClassName,
-                  'flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left text-xs',
-                  rowInteractiveClassName,
-                  focusRingInsetClassName
-                )}
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <Caret expanded={selected === skill.typeID} />
-                  <span className="truncate">{skill.name}</span>
-                </span>
-                <span className="shrink-0 text-text-dim">{skill.groupName}</span>
-              </button>
-              {selected === skill.typeID && (
-                <div className="space-y-2 px-2 pb-2">
-                  <div className="flex flex-wrap gap-1">
-                    {[1, 2, 3, 4, 5].map((level) => {
-                      const roman = romanLevel(level);
-                      const trainedLevel = trainedSkills.get(skill.typeID)?.level ?? 0;
-                      const planLevel = planEntries.reduce(
-                        (highest, e) =>
-                          e.skillTypeID === skill.typeID
-                            ? Math.max(highest, e.targetLevel)
-                            : highest,
-                        0
-                      );
-                      const alreadyTrained = trainedLevel >= level;
-                      const alreadyInPlan = !alreadyTrained && planLevel >= level;
-                      const flagKey = alreadyTrained
-                        ? 'plans.alreadyTrained'
-                        : alreadyInPlan
-                          ? 'plans.alreadyInPlan'
-                          : null;
-                      return (
-                        <Button
-                          key={roman}
-                          size="sm"
-                          className={flagKey ? 'text-text-dim' : undefined}
-                          onClick={() =>
-                            pick(
-                              skill.typeID,
-                              level,
-                              skill.name,
-                              t('plans.level', { level: roman })
-                            )
-                          }
-                        >
-                          {t('plans.level', { level: roman })}
-                          {flagKey && (
-                            <span className="ml-1 text-[0.6875rem] uppercase">{t(flagKey)}</span>
-                          )}
-                        </Button>
-                      );
-                    })}
-                  </div>
-                  {requirements && (
-                    <SkillRequirementsList
-                      skillTypeID={skill.typeID}
-                      prereqs={requirements.prereqs}
-                      unlocks={requirements.unlocks}
-                      itemUnlocks={itemUnlocks}
-                      trainedLevel={trainedSkills.get(skill.typeID)?.level ?? 0}
+        <div className="mt-1 overflow-hidden rounded-xs border border-line-bright bg-panel">
+          <div className="flex items-center justify-between gap-2 border-b border-line px-2 py-1.5">
+            <LevelLegend />
+            <Button
+              size="sm"
+              onClick={() => {
+                search('');
+                setDebouncedQuery('');
+                searchRef.current?.focus();
+              }}
+            >
+              {t('plans.searchDone')}
+            </Button>
+          </div>
+          <ul className="max-h-[min(28rem,60dvh)] divide-y divide-line overflow-y-auto">
+            {results.map((skill) => {
+              const expanded = selected === skill.typeID;
+              const next = levels.higherLevels(skill.typeID)[0];
+              const nextTime =
+                next === undefined
+                  ? null
+                  : `${romanLevel(next)} ${formatCountdown(levels.addedSeconds(skill.typeID, next))}`;
+              const prereqs = prereqCount(skill.typeID);
+              const prereqNote = prereqs > 0 && (
+                <span className="text-warning">{t('plans.prereqCount', { count: prereqs })}</span>
+              );
+              return (
+                <li key={skill.typeID} className="text-xs">
+                  <div className="flex flex-wrap items-center gap-x-3 px-2 py-1 sm:flex-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => setSelected(expanded ? null : skill.typeID)}
+                      aria-expanded={expanded}
+                      className={cx(
+                        'flex min-h-9 min-w-0 flex-1 basis-full items-center gap-1.5 text-left sm:basis-0',
+                        rowInteractiveClassName,
+                        focusRingInsetClassName
+                      )}
+                    >
+                      <Caret expanded={expanded} />
+                      <span className="min-w-0">
+                        <span className="block truncate">{skill.name}</span>
+                        <span className="flex flex-wrap gap-x-2 text-[0.6875rem] text-text-dim lg:hidden">
+                          <span className="truncate">{skill.groupName}</span>
+                          {prereqNote}
+                          {nextTime && <span className="tabular-nums">{nextTime}</span>}
+                        </span>
+                      </span>
+                    </button>
+                    <span className="hidden shrink-0 text-right lg:block">{prereqNote}</span>
+                    <span className="hidden w-36 shrink-0 truncate text-text-dim lg:block">
+                      {skill.groupName}
+                    </span>
+                    <span className="hidden w-16 shrink-0 text-[0.6875rem] tracking-widest text-text-dim lg:block">
+                      {attributePairLabel(skill.primaryAttr, skill.secondaryAttr)}
+                    </span>
+                    <span className="hidden w-20 shrink-0 text-right text-text-dim tabular-nums lg:block">
+                      {nextTime}
+                    </span>
+                    <LevelPicker
+                      name={skill.name}
+                      trained={levels.trainedLevel(skill.typeID)}
+                      training={levels.trainingLevel(skill.typeID)}
+                      planned={levels.plannedLevel(skill.typeID)}
+                      onPick={(level) => pick(skill.typeID, level, skill.name)}
                     />
+                  </div>
+                  {expanded && requirements && (
+                    <div className="px-2 pb-2">
+                      <SkillRequirementsList
+                        skillTypeID={skill.typeID}
+                        prereqs={requirements.prereqs}
+                        unlocks={requirements.unlocks}
+                        itemUnlocks={itemUnlocks}
+                        trainedLevel={levels.trainedLevel(skill.typeID)}
+                      />
+                    </div>
                   )}
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
+                </li>
+              );
+            })}
+            {results.length < matches.length && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setShowAll(true)}
+                  className={cx(
+                    'min-h-9 w-full px-2 text-left text-xs text-accent',
+                    rowInteractiveClassName,
+                    focusRingInsetClassName
+                  )}
+                >
+                  {t('plans.showAllResults', { count: matches.length })}
+                </button>
+              </li>
+            )}
+          </ul>
+        </div>
       ) : (
         debouncedQuery.trim() !== '' && (
           <p className="mt-1 text-xs text-text-dim">

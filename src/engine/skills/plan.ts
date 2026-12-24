@@ -66,6 +66,20 @@ export function findRemovalBlockers(
   return blockers;
 }
 
+export function findGroupRemovalBlocker(
+  entries: readonly PlanEntry[],
+  targets: readonly PlanEntry[],
+  skills: ReadonlyMap<number, EngineSkill>,
+  trainedSkills: ReadonlyMap<number, TrainedSkill> = new Map()
+): PlanEntry | undefined {
+  const doomed = new Set(targets.map((t) => planEntryKey(t.skillTypeID, t.targetLevel)));
+  const without = entries.filter((e) => !doomed.has(planEntryKey(e.skillTypeID, e.targetLevel)));
+  const { steps, entryBoundaries } = normalizePlanWithBoundaries(without, skills, trainedSkills);
+  const stepIndex = steps.findIndex((s) => doomed.has(planEntryKey(s.skillTypeID, s.level)));
+  if (stepIndex === -1) return undefined;
+  return without[entryBoundaries.findIndex((boundary) => stepIndex < boundary)];
+}
+
 export function normalizePlan(
   entries: readonly PlanEntry[],
   skills: ReadonlyMap<number, EngineSkill>,

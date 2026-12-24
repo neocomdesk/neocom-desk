@@ -1270,8 +1270,8 @@ describe('PlanEditor prereq promotion', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByText('Prereq')).toHaveLength(2);
-    await user.click(screen.getByRole('button', { name: 'Add Skill A II to the plan' }));
+    expect(screen.getAllByText('Prereq')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Add Skill A I–II to the plan' }));
 
     expect(onUpdate).toHaveBeenCalledWith({
       entries: [
