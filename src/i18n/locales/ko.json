@@ -25156,5 +25156,17 @@
       "ops": "코퍼레이션 함대 작전",
       "corpOnly": "멤버 전용"
     }
+  },
+  "killReport": {
+    "title": "최근 전투",
+    "basis": "{{from}}부터 {{through}}까지의 킬메일, 포드 제외.",
+    "kills": "킬, 최근 30일",
+    "losses": "손실, 최근 30일",
+    "before": "이전 30일 동안 {{formatted}}건",
+    "where": "주로 싸우는 곳",
+    "fights_other": "킬과 손실 {{formatted}}건",
+    "commonFit": "흔한 피팅",
+    "fitAlike": "최근 손실 {{count}}건 중 {{alike}}건 유사",
+    "hoursCaption": "요일·시간별 킬과 손실, {{clock}}, 최근 90일"
   }
 }

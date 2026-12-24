@@ -25156,5 +25156,17 @@
       "ops": "コーポレーションの艦隊オペレーション",
       "corpOnly": "メンバー限定"
     }
+  },
+  "killReport": {
+    "title": "最近の戦闘",
+    "basis": "{{from}}から{{through}}までのキルメール（ポッドを除く）。",
+    "kills": "キル（過去30日）",
+    "losses": "ロス（過去30日）",
+    "before": "その前の30日間は{{formatted}}件",
+    "where": "戦闘の多い場所",
+    "fights_other": "キルとロス{{formatted}}件",
+    "commonFit": "よくあるフィット",
+    "fitAlike": "最新のロス{{count}}件のうち{{alike}}件が類似",
+    "hoursCaption": "曜日・時間別のキルとロス、{{clock}}、過去90日間"
   }
 }

@@ -1,5 +1,4 @@
-import { fetchJson, R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
-import { isFiniteNumber, isPlainRecord } from '@/engine/guards';
+import { isFiniteNumber } from '@/engine/guards';
 import { spaceOfSystem } from '@/engine/pilotList/grouping';
 import type { KillRecord } from '@/engine/pilotList/killActivity';
 import { DAY_MS, MINUTE_MS } from '@/lib/age';
@@ -7,7 +6,7 @@ import { chunk } from '@/lib/chunk';
 import { createTtlCache } from '@/lib/ttlCache';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
 import { KILL_SUMMARY_WIDTH, killSummaryKey } from '../../../functions/src/killIndexKeys';
-import { isKillIndexStale } from './killIndex';
+import { fetchKillFile } from './killIndex';
 
 export interface DailyKills {
   kills: KillRecord[];
@@ -24,14 +23,12 @@ const midday = (day: number): number => (day + 0.5) * DAY_MS;
 
 export function readDailyKills(characterId: number): Promise<DailyKills | null> {
   return summaryCache.get(String(characterId), async () => {
-    const [body, systems] = await Promise.all([
-      fetchJson(`${R2_SNAPSHOT_ORIGIN}/${killSummaryKey(characterId)}`),
+    const [file, systems] = await Promise.all([
+      fetchKillFile(killSummaryKey(characterId)),
       loadSolarSystemsById(),
     ]);
-    if (systems === null || !isPlainRecord(body) || !isPlainRecord(body.entries)) return null;
-    const { through } = body;
-    if (typeof through !== 'string' || isKillIndexStale(through)) return null;
-    const entry = body.entries[characterId] ?? [[], []];
+    if (systems === null || file === null) return null;
+    const entry = file.entries[characterId] ?? [[], []];
     if (!Array.isArray(entry) || !isNumbers(entry[0]) || !isNumbers(entry[1])) return null;
     const kills = chunk(entry[0], KILL_SUMMARY_WIDTH).flatMap(
       ([day, systemId, ship, attackerCount, count]): KillRecord[] =>
@@ -47,7 +44,7 @@ export function readDailyKills(characterId: number): Promise<DailyKills | null> 
     return {
       kills: kills.sort((a, b) => b.timeMs - a.timeMs),
       lossTimesMs: entry[1].map(midday),
-      throughMs: Date.parse(through) + DAY_MS,
+      throughMs: Date.parse(file.through) + DAY_MS,
     };
   });
 }

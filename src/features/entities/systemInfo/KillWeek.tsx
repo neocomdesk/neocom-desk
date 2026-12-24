@@ -124,6 +124,12 @@ const TEXT = {
     label: 'travel.pilot.hours.label',
     share: 'travel.pilot.hours.share',
   },
+  group: {
+    title: 'travel.pilot.hours.title',
+    caption: 'killReport.hoursCaption',
+    label: 'travel.pilot.hours.label',
+    share: 'travel.pilot.hours.share',
+  },
 } as const;
 
 export function KillWeek({

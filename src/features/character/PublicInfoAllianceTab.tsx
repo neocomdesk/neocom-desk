@@ -12,6 +12,8 @@ import {
   ZkillStatsNote,
   ZkillTopShips,
 } from '@/features/travel/ZkillStatsSection';
+import { GroupCombat } from '@/features/travel/GroupCombat';
+import { readKillReport } from '@/features/travel/groupReport';
 import { killFigures, type StatTileItem } from '@/features/travel/zkillFigures';
 import { corporationAge } from './corporationInfo';
 import { resolveNames } from './names';
@@ -31,6 +33,9 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
   const [now] = useState(() => new Date());
   const loadStats = useCallback(() => fetchAllianceStats(allianceId), [allianceId]);
   const loadMembers = useCallback(() => loadPublicAllianceCorporations(allianceId), [allianceId]);
+  const loadReport = useCallback(() => readKillReport('alliances', allianceId), [allianceId]);
+  const reportLoad = useAsyncLoad(loadReport);
+  const combat = reportLoad.data ?? null;
   const stats = useAsyncLoad(loadStats).data ?? null;
   const members = useAsyncLoad(loadMembers).data ?? null;
 
@@ -45,6 +50,11 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
   const name = (id: number) => names.get(id) ?? null;
   const age = corporationAge(data.date_founded, now);
   const ready = stats?.kind === 'stats' ? stats.stats : null;
+  const showsAllTimeShips =
+    ready !== null &&
+    ready.topShips.length > 0 &&
+    reportLoad.status !== 'loading' &&
+    !combat?.report.ships.length;
   const figures = killFigures(t, ready);
   const corporationCount = members?.corporations.length;
   const facts: StatTileItem[] = [
@@ -123,7 +133,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
               </>
             )}
           </dl>
-          {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
+          {showsAllTimeShips && <ZkillTopShips ships={ready.topShips} />}
         </div>
 
         {members && members.corporations.length > 0 && (
@@ -144,6 +154,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
           </section>
         )}
       </div>
+      {combat && <GroupCombat read={combat} />}
     </div>
   );
 }
