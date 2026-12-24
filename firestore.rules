@@ -847,6 +847,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Corporation killmail grants (issue #7870, ADR 0038): one doc per corporation
+    // holding the encrypted, narrow-scope refresh token of the Director who opted
+    // in. Functions only; officers see its state through the Detected Losses list.
+    match /corpKillmailGrants/{corporationId} {
+      allow read, write: if false;
+    }
+
     // Communities (issue #3596, ADR 0018): the first collections gated by
     // membership rather than by uid or public visibility. Members can read a
     // Community, each other and each other's Shared Blueprint library; nobody

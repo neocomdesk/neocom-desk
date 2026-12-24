@@ -1,5 +1,8 @@
+import { useRef } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
+  DataAgeBadge,
   DataTable,
   EmptyState,
   LoadFailedState,
@@ -15,9 +18,18 @@ import { formatTimestamp } from '@/lib/timestamp';
 import { useTimeZone } from '@/lib/timeFormat';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useKillmailInfoModalStore } from '@/stores/killmailInfoModal';
-import type { DetectedLossRow } from '../srpClaimTypes';
+import type { DetectedLossRow, KillmailSource } from '../srpClaimTypes';
+import { KillmailSourceStrip } from './KillmailSourceStrip';
+import { KillmailTurnOff } from './KillmailTurnOff';
 import { useDetectedLosses } from './useDetectedLosses';
 import { useSrpClaimNames } from './useSrpClaimNames';
+
+function emptyHint(t: TFunction, source: KillmailSource | undefined): string | undefined {
+  if (source?.status === 'on' && !source.late) return t('srp.detected.empty.hintOn');
+  const hint = t('srp.detected.empty.hint');
+  if (source?.status !== 'off') return hint;
+  return source.canManage ? undefined : `${hint} ${t('srp.detected.source.askDirector')}`;
+}
 
 export function DetectedLossesView() {
   const { t } = useTranslation();
@@ -26,7 +38,9 @@ export function DetectedLossesView() {
   const names = useSrpClaimNames();
   const load = useDetectedLosses();
   const showKillmail = useKillmailInfoModalStore((s) => s.show);
+  const heading = useRef<HTMLHeadingElement>(null);
   const rows = load.data?.losses ?? [];
+  const source = load.data?.killmailSource;
   const pilots = usePartyNames(
     rows.flatMap((row) => (row.victimCharacterId === null ? [] : [row.victimCharacterId]))
   );
@@ -85,13 +99,17 @@ export function DetectedLossesView() {
       render: (row) => formatTimestamp(new Date(row.killedAt), zone),
     },
   ];
+  const sourceChanged = () => {
+    heading.current?.focus();
+    load.retry();
+  };
   let body;
   if (load.status === 'failed') {
     body = <LoadFailedState title={t('srp.detected.loadFailed')} onRetry={load.retry} />;
   } else if (load.status !== 'ready') {
     body = <Spinner block="panel" label={t('common.loading')} />;
   } else if (rows.length === 0) {
-    body = <EmptyState title={t('srp.detected.empty.title')} hint={t('srp.detected.empty.hint')} />;
+    body = <EmptyState title={t('srp.detected.empty.title')} hint={emptyHint(t, source)} />;
   } else {
     body = (
       <>
@@ -119,9 +137,19 @@ export function DetectedLossesView() {
   return (
     <Panel
       title={t('srp.detected.title')}
-      meta={<span className="text-xs text-text-dim">{t('srp.detected.meta')}</span>}
+      headingRef={heading}
+      meta={
+        <>
+          <span className="text-xs text-text-dim">{t('srp.detected.meta')}</span>
+          {source?.status === 'on' && source.lastReadAt !== undefined && (
+            <DataAgeBadge date={new Date(source.lastReadAt)} alwaysVisible className="shrink-0" />
+          )}
+        </>
+      }
+      actions={source && <KillmailTurnOff source={source} onChanged={sourceChanged} />}
       padded={false}
     >
+      {source && <KillmailSourceStrip source={source} onChanged={sourceChanged} />}
       <div className={load.status === 'ready' && rows.length > 0 ? undefined : 'px-3 pb-3'}>
         {body}
       </div>

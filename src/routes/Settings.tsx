@@ -19,6 +19,7 @@ import { UpdatePanel } from '@/features/settings/UpdatePanel';
 import { checkForUpdate } from '@/app/updateAvailable';
 import { checkStorageAtRisk } from '@/features/settings/storageAtRisk';
 import { InstallAppPanel } from '@/features/settings/InstallAppPanel';
+import { SyncPrivacyPanel } from '@/features/settings/SyncPrivacyPanel';
 import { TravelSettingsPanel } from '@/features/settings/TravelSettingsPanel';
 import { CheckboxField, SegmentedRow, SettingsScopeHint } from '@/features/settings/settingsFields';
 import { ActivityLogPanel } from '@/features/settings/ActivityLogPanel';
@@ -201,6 +202,7 @@ export function Settings() {
               <PermissionsPanel />
             </>
           )}
+          {section === 'sync' && <SyncPrivacyPanel />}
           {section === 'industry' && (
             <>
               <IndustryDefaultsPanel />

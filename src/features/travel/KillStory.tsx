@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { formatNumber } from '@/lib/numberLocale';
-import { LoadFailedState, Spinner, TypeIcon, buttonClassName } from '@/components/ui';
+import { LoadFailedState, Spinner, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Pill, type PillTone } from '@/components/ui/Pill';
@@ -19,7 +18,6 @@ import { useTimeZone } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
 import { relatedKillsUrl } from '@/lib/zkillboardRelated';
 import { openKillmail } from '@/stores/entityInfoNavigator';
-import { battlePath } from './battle/battlePath';
 import { KillAreaMap } from './KillAreaMap';
 import type { KillReportData } from './useKillReport';
 import { useKillStory } from './useKillStory';
@@ -224,14 +222,6 @@ export function KillStory({
       )}
       {load.status === 'loading' && (
         <Spinner size="sm" showLabel label={t('placeInfo.system.loadingKills')} />
-      )}
-      {system !== '' && subject.attackerIds.length > 0 && (
-        <Link
-          to={battlePath(system, subject.time)}
-          className={buttonClassName({ size: 'sm', className: 'justify-self-start stream:hidden' })}
-        >
-          {t('travel.battle.openReport')}
-        </Link>
       )}
     </section>
   );

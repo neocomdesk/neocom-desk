@@ -3,7 +3,6 @@ import { isOnline } from '@/stores/network';
 import { redactSecrets } from '@/observability/scrub';
 import { reportFailure } from '@/observability/reportFailure';
 import type { ScheduleSyncOptions } from './syncScheduler';
-import type { SyncChoiceKey } from './syncChoice';
 
 export { getSyncStatus, subscribeSyncStatus, type SyncState, type SyncStatus } from './status';
 export type { ScheduleSyncOptions } from './syncScheduler';
@@ -135,9 +134,9 @@ export async function deleteSyncedSetting(key: string): Promise<void> {
   return deleteSyncedSetting(key);
 }
 
-export async function setSyncChoice(key: SyncChoiceKey, off: boolean): Promise<void> {
-  const { setSyncChoice } = await import('./planSync');
-  return setSyncChoice(key, off);
+export async function syncAllCharacters(): Promise<void> {
+  const { syncAllCharacters } = await import('./planSync');
+  return syncAllCharacters();
 }
 
 export async function ensureSignedIn(characterId: number): Promise<string> {

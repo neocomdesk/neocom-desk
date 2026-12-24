@@ -23,7 +23,7 @@ export function SrpPage({
   if (!view) return null;
   const View = view.component;
   return (
-    <div className="mx-auto grid max-w-page gap-4">
+    <div className="mx-auto grid max-w-page grid-cols-1 gap-4">
       <PageHeader title={t('srp.title')} />
       {tabbed && (
         <Tabs

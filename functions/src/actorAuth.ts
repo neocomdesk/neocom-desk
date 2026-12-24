@@ -89,7 +89,7 @@ export function requireRolesScope(claims: EveTokenClaims): void {
 export interface LiveRolesOptions<Role extends string = string> {
   corporationId?: number;
   wrongCorp?: Role;
-  need: 'canView' | 'canEdit' | ((roles: OfficerRoles) => boolean);
+  need: 'canView' | 'canEdit' | 'isDirector' | ((roles: OfficerRoles) => boolean);
   denied: { message: string; reason: Role };
   onDenied?: (reason: LiveRolesDenyReason | Role) => Promise<void> | void;
 }

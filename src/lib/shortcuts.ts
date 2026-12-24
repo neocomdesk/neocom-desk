@@ -26,6 +26,10 @@ export interface PilotListState {
   readonly pilotListText: string;
 }
 
+export interface BattleLinkState {
+  readonly battleLinkText: string;
+}
+
 export interface IndustryFitImportState {
   readonly fitImportText: string;
 }

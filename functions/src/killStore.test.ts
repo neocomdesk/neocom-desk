@@ -13,6 +13,7 @@ import {
   dayKillsShardKey,
   latestKillsKey,
 } from './killStoreKeys.js';
+import { FIGHTS_R2_KEY, type FightList } from './fights.js';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './timeConstants.js';
 
 const FORGE = 10000002;
@@ -300,5 +301,38 @@ describe('updateKillStore', () => {
     w.store.set(TODAY, { nope: true });
     await expect(w.run()).rejects.toThrow(/not a kill day/);
     expect(w.state().cursor).toBe(HEAD - 1);
+  });
+
+  it('lists a fight once per kill, and saves its place when the list cannot be read', async () => {
+    const w = seeded();
+    for (let n = 0; n < 6; n += 1) {
+      w.files.set(HEAD - 1 + n, {
+        ...feedFile(HEAD - 1 + n, START - 10 * MINUTE_MS, START),
+        esi: {
+          ...feedFile(HEAD - 1 + n, START - 10 * MINUTE_MS, START).esi,
+          attackers: [1, 2, 3, 4, 5, 6].map((id) => ({
+            character_id: id,
+            alliance_id: 99000001,
+          })),
+        },
+      });
+    }
+    w.files.set(HEAD + 5, w.files.get(HEAD - 1));
+    w.setHead(HEAD + 5);
+    await w.run();
+    const list = w.store.get(FIGHTS_R2_KEY) as FightList;
+    expect(list.fights).toMatchObject([{ systemId: JITA, ships: 6, isk: 75 }]);
+
+    w.store.set(FIGHTS_R2_KEY, null);
+    w.clock.now += HOUR_MS;
+    w.setHead(HEAD + 6);
+    w.files.set(HEAD + 6, feedFile(HEAD + 6, w.clock.now, w.clock.now));
+    const broken = w.store.get.bind(w.store);
+    w.store.get = (key) => {
+      if (key === FIGHTS_R2_KEY) throw new Error('broken');
+      return broken(key);
+    };
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(w.run()).resolves.toMatchObject({ completeAt: expect.any(Number) });
   });
 });

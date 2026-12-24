@@ -45,6 +45,11 @@ const COALESCE_MS = 1000;
 
 export type FittingChange = (fitting: Fitting) => Fitting;
 
+interface LoadFromInputOptions {
+  replaceEntry?: boolean;
+  stillWanted?: () => boolean;
+}
+
 export interface FittingWorkspace extends FittingEvaluation {
   openCount: number;
   statsErrorReason: StatsErrorReason;
@@ -53,7 +58,7 @@ export interface FittingWorkspace extends FittingEvaluation {
   shareError: ShareDecodeError | null;
   lastLoad: LoadOutcome | null;
   tooLargeToShare: boolean;
-  loadFromInput: (text: string, options?: { replaceEntry?: boolean }) => Promise<void>;
+  loadFromInput: (text: string, options?: LoadFromInputOptions) => Promise<void>;
   loadFittingXmlDocument: (document: FittingXmlDocument) => Promise<FittingXmlListItem[]>;
   openLoaded: (loaded: LoadedFitting) => Promise<void>;
   openFitting: (fitting: Fitting) => Promise<void>;
@@ -302,8 +307,9 @@ export function useFittingWorkspace(onTooLargeToShare?: () => void): FittingWork
   );
 
   const loadFromInput = useCallback(
-    async (text: string, { replaceEntry = false }: { replaceEntry?: boolean } = {}) => {
+    async (text: string, { replaceEntry = false, stillWanted }: LoadFromInputOptions = {}) => {
       const outcome = await loadFittingFromText(text);
+      if (stillWanted?.() === false) return;
       if (outcome.kind === 'share') {
         setLastLoad(null);
         setShareCode(outcome.code, 'open', { replaceEntry });

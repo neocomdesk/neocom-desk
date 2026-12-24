@@ -139,7 +139,8 @@
     }
   },
   "offline": {
-    "banner": "You're offline — showing data saved on this device. Changes sync when you reconnect."
+    "banner": "You're offline — showing data saved on this device. Changes sync when you reconnect.",
+    "bannerSyncOff": "You're offline — showing data saved on this device."
   },
   "reauth": {
     "missingTitle": "{{character}}: grant {{permissions}}",
@@ -368,7 +369,8 @@
         "eve-workbench-failed": "EVE Workbench couldn't be reached. Try again in a moment.",
         "killmail-not-found": "That killmail couldn't be found on zKillboard.",
         "killmail-unreachable": "zKillboard didn't answer. You may be offline, or it may be busy. Try again in a moment, or paste the fit as EFT text instead.",
-        "killmail-failed": "Couldn't get that killmail from EVE. Try again in a moment."
+        "killmail-failed": "Couldn't get that killmail from EVE. Try again in a moment.",
+        "eveship-failed": "That EVEShip.fit link couldn't be read. It may be incomplete, or the item data couldn't be downloaded. Check the link and try again."
       },
       "tooLargeToShare": "This Fitting is loaded, but too large to carry in a link.",
       "tooLargeToShareDraft": "A draft is kept on this device, so a reload brings it back until you open another Fitting.",
@@ -911,7 +913,7 @@
       "emptyTitle": "No fittings yet",
       "emptyHint": "A fitting is the set of modules on a ship. Start from the ship you fly, search for a hull above, or browse the <shipTree>Ship Tree</shipTree>.",
       "fitFlown": "Fit your {{ship}}",
-      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block.",
+      "importHint": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file. You can also press Ctrl+V anywhere in the app to paste an EFT block or a fitting link.",
       "importHint_touch": "Paste an EFT block (the fit text EVE and other fitting tools copy) or a link, or pick a fittings file.",
       "noMatches": "No fitting matches that search.",
       "noMatchesInSource": "Nothing under {{source}} matches that search.",
@@ -5754,8 +5756,12 @@
     "removeMenuLabel": "Remove {{name}}",
     "removeTitle": "Remove {{name}}?",
     "removeConfirm": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Synced data stays on our servers until no device has synced {{name}} for 90 days, so adding them back before then restores it. Unsynced changes are lost. Can't be undone here.",
-    "unsyncedOffline": "You're offline. Edits made since the last sync can't be uploaded and will be lost. Shared items and background alerts can't be removed until you're back online. Reconnect first if you can.",
-    "unsyncedPending": "Some changes may not have synced yet. They are uploaded first when possible, but anything that doesn't make it is lost. Waiting for sync to finish is safer.",
+    "unsyncedOffline": "You're offline",
+    "unsyncedOfflineLost": "Edits since the last sync will be lost",
+    "unsyncedOfflineTip": "Reconnect first if you can",
+    "unsyncedPending": "Some changes may not have synced yet",
+    "unsyncedPendingLost": "Changes that don't upload in time are lost",
+    "unsyncedPendingTip": "Wait for sync to finish to be safe",
     "removeFailed": "Could not remove {{name}}. Nothing was deleted — try again.",
     "cancel": "Cancel",
     "searchPlaceholder": "Search by name or corporation…",
@@ -5823,7 +5829,14 @@
       "points_one": "{{points}} point",
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Sync is off for: {{groups}}",
+    "syncAllOffWarning": "Sync is off",
+    "syncOffDevice": "This device: data is deleted for good",
+    "syncOffServer": "Our server: old copy is deleted within 90 days",
+    "syncOffBackup": "Export a backup first to keep your data",
+    "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone.",
+    "syncOffOffline": "Shared items and background alerts can't be removed while offline"
   },
   "overview": {
     "title": "Overview",
@@ -14324,7 +14337,8 @@
     "error": "Sync error",
     "offline": "Offline — will sync when reconnected",
     "lastSynced": "Last synced {{time}}",
-    "errorNote": "Sync error — changes saved locally"
+    "errorNote": "Sync error — changes saved locally",
+    "off": "Sync is off"
   },
   "prefetch": {
     "running": "Loading character data…"
@@ -16760,7 +16774,8 @@
       "notifications": "Notifications",
       "data": "Cached data",
       "offline": "Offline data",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "sync": "Sync & privacy"
     },
     "groups": {
       "preferences": "Preferences",
@@ -16906,8 +16921,8 @@
     "deviceNoneLoggedIn": "No characters are logged in on this device.",
     "deviceLogoutFailed": "Could not log out. Try again, or reload the page.",
     "deviceLogoutConfirmTitle": "Log out of all characters?",
-    "deviceLogoutConfirm_one": "This removes {{count}} character's login and local data from this device. You will be taken to the login page.",
-    "deviceLogoutConfirm_other": "This removes {{count}} characters' logins and local data from this device. You will be taken to the login page.",
+    "deviceLogoutConfirm_one": "This removes {{count}} character's login and local data from this device.",
+    "deviceLogoutConfirm_other": "This removes {{count}} characters' logins and local data from this device.",
     "deviceDeleteLabel": "Delete all data",
     "deviceDeleteHint": "Deletes your synced data from our server and everything this app stores on this device, then reloads. Can't be undone.",
     "deviceDeleteHintLocalOnly": "Erases all characters, data and settings from this device, then reloads. Can't be undone.",
@@ -17060,7 +17075,8 @@
           "unlinkTitle": "Unlink",
           "unlink": "Switch to that Character in <link>Settings › Characters</link>. Roles are removed, your nickname stays.",
           "commandsTitle": "Commands"
-        }
+        },
+        "syncedChoice": "Choose what syncs in <link>Settings › Sync & privacy</link>."
       },
       "store": {
         "synced": {
@@ -17104,7 +17120,7 @@
           "contractHistory": "A year of your own contracts, longer than the 30 days EVE returns. Removed with the Character. Not in backups.",
           "jobHistory": "Delivered industry jobs, kept after EVE stops listing them. Removed with the Character.",
           "login": "Your EVE login token.",
-          "loginNote": "It never leaves this device. A few opt-in features keep a separate, encrypted token on our server instead. Alerts when closed keeps one limited to notifications, plus location and mail headers if you add them, for each character you turn it on for, deleted when you turn it off or remove the character. Server fleet tracking adds one more permission, fleet reading, to that same token for the fleet boss who turns it on, or creates a token with only that permission; it reads the fleet once a minute, stops by itself after 12 hours or when the op ends, and a token that holds only that permission is deleted then. A Corp Tax Book's Automatic sync keeps one with a few corporation reads for the officer who turns it on, deleted when they or the CEO turn it off or they lose the role. Joining a Corp Tax Book as a moon owner keeps one limited to that corporation's mining ledger and structure locations and the connecting character's notifications, deleted when the moon owner leaves the book or is removed.",
+          "loginNote": "It never leaves this device. A few opt-in features keep a separate, encrypted token on our server instead. Alerts when closed keeps one limited to notifications, plus location and mail headers if you add them, for each character you turn it on for, deleted when you turn it off or remove the character. Server fleet tracking adds one more permission, fleet reading, to that same token for the fleet boss who turns it on, or creates a token with only that permission; it reads the fleet once a minute, stops by itself after 12 hours or when the op ends, and a token that holds only that permission is deleted then. A Corp Tax Book's Automatic sync keeps one with a few corporation reads for the officer who turns it on, deleted when they or the CEO turn it off or they lose the role. Joining a Corp Tax Book as a moon owner keeps one limited to that corporation's mining ledger and structure locations and the connecting character's notifications, deleted when the moon owner leaves the book or is removed. Corporation killmails keeps one that reads only a corporation's killmails and the Director's corporation roles, for the Director who turns it on, deleted when any Director turns it off or they lose the role.",
           "preferences": "Display settings (text size, time format) and the sorts, filters and sections each page remembers.",
           "ansiblex": "Route Safety's Ansiblex jump gate list, and whether Route Safety uses it. Structure access is private alliance information, so it never leaves this device."
         },
@@ -17122,8 +17138,8 @@
         },
         "corp": {
           "title": "Kept for your corporation",
-          "description": "Only if your corporation uses SRP, a Corp Tax Book or the Discord bot, or you shared a Vetting report with a corporation. These are the corporation's records, not yours: they sit on our server (Google Firebase) under the corporation's ID, and Delete all data leaves them with it. A Vetting report is the exception: the pilot can delete their own from its status page.",
-          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims. Also Detected Losses: a loss the server found before anyone filed a claim (the killmail, the pilot's ID, hull, system and value), kept 30 days and read only by officers. If your corporation has the Discord bot, a member's app also sends that member's losses from the last 30 days: only the killmail ID and hash, nothing if the bot is not installed.",
+          "description": "Only if your corporation uses SRP, a Corp Tax Book, the Discord bot or corporation killmails, or you shared a Vetting report with a corporation. These are the corporation's records, not yours: they sit on our server (Google Firebase) under the corporation's ID, and Delete all data leaves them with it. A Vetting report is the exception: the pilot can delete their own from its status page.",
+          "srp": "SRP Claims: the killmail, the Character's name and ID, the hull, system and loss value, the fleet or FC and note you gave, the Reimbursement and the claim's state. Also the corporation's SRP settings, its Doctrine Fits and its SRP log: each filing (with the pilot's name, killmail, hull and amount) and each officer action. The CEO, Directors and Accountants read all of it; a pilot reads only their own claims. Also Detected Losses: a loss the server found before anyone filed a claim (the killmail, the pilot's ID, hull, system and value), kept 30 days and read only by officers. If your corporation has the Discord bot, a member's app also sends that member's losses from the last 30 days: only the killmail ID and hash, nothing if the bot is not installed. If a Director turns on corporation killmails, our server reads the corporation's killmails every 15 minutes and adds the losses to Detected Losses. Kills are not kept, and members' apps do not send their losses while those reads work. The server then keeps an encrypted login for that Director until it is turned off or stops.",
           "corpTaxBook": "The Corp Tax Book: what each Character mined at the refineries it covers (corp members, Guests, and miners at a moon owner's refineries it collects for), the late notices sent, the payments that pay each Miner's oldest days, write-offs and corrections (an officer can reverse one, and it stays on record marked reversed), the day each Miner is recorded paid through, an officer's limit on how much of a short day is forgiven, a miner's own \"I paid this another way\" declarations and disputes of a line with the officers' answers, a log of who did each, and which books bill each Character (kept under that Character's ID), the groups of Characters an officer set up or removed (a Miner's characters, and any an officer added from outside the corporation by name, which see nothing of the group until their owner logs in as them). If one of your Characters is in a Corp Tax Book (its corporation has one, or a book bills or groups it), or when you link Discord, the app also proves which Characters are yours, as one Player. Otherwise that list is not sent, and a list nothing uses any more is deleted (checked daily). For each, a one-way owner hash and the time it was proven are kept (never a token), read only by our server, and a corporation sees a link only for a Character in its own book. The CEO, Directors, Accountants and Junior Accountants read the whole book; a corp member reads only their own lines; a moon owner reads only its own mined volume, rate, amount due and payouts, never what each miner owes. A late notice's link, sent by mail, shows that notice and what the Miner owes now to whoever has the link. With Pop Sharing on, each shared moon's pop (refinery, moon, Pop Time, ore make-up if shared, notes and rate, never ISK) is kept for the pilots in the audiences the officers chose, until the belt expires; a Community admin's block of a sharing corporation is kept in the Community.",
           "vetting": "Vetting: for a pilot who applied to a corporation or shared a review with it, a report of what one read of their Characters found. It holds each Character's name, corporation, age and skill points, the flags raised with up to 10 rows behind each (who a wallet, contract, contact or mail row was with, when, and the ISK), and every row the read returned, kept as it was read: the last 30 days of wallet journal and contracts, every contact, mail headers (who wrote to whom, never a subject or text), every trained skill, corporation history and kill history from zKillboard (the last 12 months of kills and losses, who was on them), which the corporation's officers can browse, the pilot's note and their answers to the corporation's questions, the invite link it started from, and who opened or decided it. No mail subject or text is kept, and no login is kept. The corporation's CEO, Directors and Personnel Managers read it; the pilot sees who opened it and can delete it. Also the corporation's watchlist, questions, invite links and settings, and which of its reviewers opened the vetting page in the last 30 days, used only to send the alert for a new report."
         },
@@ -17765,7 +17781,84 @@
         "factionWarfare": "Unlocks the Faction Warfare Overview widget"
       }
     },
-    "piAssumedRateLabel": "Assumed extractor rate"
+    "piAssumedRateLabel": "Assumed extractor rate",
+    "sync": {
+      "intro": "Sync keeps a copy on our server so your other devices match. These choices cover every Character logged in here, on all their devices. <faq>What we store</faq> · <exceptions>Exceptions</exceptions>",
+      "allLabel": "Sync my data between devices",
+      "groupsLegend": "What to sync",
+      "groups": {
+        "skillPlans": "Skill Plans",
+        "buildPlans": "Build Plans",
+        "productionRuns": "Production Runs",
+        "quickbar": "Market Quickbar",
+        "stationPins": "Pinned stations",
+        "piPicks": "PI resource picks",
+        "miningTax": "Moon mining tax records",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Net worth history",
+        "characterAccelerators": "Cerebral accelerators",
+        "notificationFeed": "Alerts you have seen",
+        "settings": "App settings"
+      },
+      "waitingTitle": "Waiting to delete",
+      "waitingInfoName": "What happens to this data?",
+      "waitingInfo": "We delete it as soon as the Character can sync. If you do nothing, our server deletes it after 90 days without a sync.",
+      "loginToDelete": "Log in to delete",
+      "waitingNext": "Deletes at the next sync",
+      "confirmTitle": "Turn off sync for {{group}}?",
+      "confirmAllTitle": "Turn off all sync?",
+      "confirmBody": "This deletes the server copy now. Your data stays only on your devices.",
+      "seeExceptions": "See exceptions",
+      "confirmAction": "Turn off and delete",
+      "exceptions": {
+        "title": "What these switches do not cover",
+        "chosen": {
+          "title": "You choose to share these",
+          "alerts": {
+            "name": "Alerts when closed",
+            "what": "Kept while you have them turned on."
+          },
+          "communities": {
+            "name": "Communities",
+            "what": "What you share with a Community you join."
+          },
+          "fleetOps": {
+            "name": "Shared fleet ops",
+            "what": "Kept while the op is shared."
+          },
+          "shareLinks": {
+            "name": "Share Links",
+            "what": "What you put behind the link."
+          },
+          "srp": {
+            "name": "SRP Claims",
+            "what": "The claims you file with your corporation."
+          },
+          "vetting": {
+            "name": "Vetting",
+            "what": "The report you share with a corporation."
+          }
+        },
+        "corp": {
+          "title": "Your corporation's records",
+          "taxBook": {
+            "name": "Corp Tax Book",
+            "what": "The corporation's records. Your own mining tax records have a switch."
+          },
+          "losses": {
+            "name": "Ship losses",
+            "what": "Sent only if your corporation has set up Neocom Desk."
+          },
+          "characters": {
+            "name": "Which Characters are yours",
+            "what": "Sent only if a Corp Tax Book or a Discord link uses it."
+          }
+        },
+        "spareTitle": "The server copy is also your spare copy",
+        "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
+      }
+    },
+    "deviceLogoutHintSyncOff": "Removes all logins and local data, and stops Alerts when closed. Sync is off, so your plans do not come back."
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",
@@ -17837,7 +17930,7 @@
     "openInJanice": "Open the appraisal in Janice (Appraisal page)",
     "submitPaste": "Submit a pasted list or fit (any paste box)",
     "pasteTitle": "Paste anywhere",
-    "pasteHint": "Outside a text box, paste a fit, Skill Plan, item or blueprint list (inventory, cargo or contract), Local list or D-Scan and it opens in the right page. Pasting several lines into Go to does the same. Back returns you.",
+    "pasteHint": "Outside a text box, paste a fit, Skill Plan, item or blueprint list (inventory, cargo or contract), Local list or D-Scan and it opens in the right page. Pasting several lines or a link into Go to does the same. Back returns you.",
     "paste": "Paste",
     "pasteOffline": "Couldn't read that paste offline. Connect once to download item data.",
     "pasteDestinations": {
@@ -17845,8 +17938,12 @@
         "label": "Survey scan",
         "opens": "Adds to your Mining Survey"
       },
+      "battle": {
+        "label": "zKillboard link",
+        "opens": "Opens the fight in Battles"
+      },
       "fitting": {
-        "label": "EFT fitting",
+        "label": "Fitting: EFT text or a link",
         "opens": "Opens in Fittings"
       },
       "dscan": {
@@ -19406,12 +19503,14 @@
       "finalBlows_one": "{{shown}} final blow",
       "finalBlows_other": "{{shown}} final blows",
       "finder": {
-        "title": "Open a battle report",
-        "label": "Paste a link to any kill from the fight, or a zKillboard related kills link",
-        "open": "Open",
-        "notALink": "That isn't a kill link. Copy one from zKillboard, or an External Kill Link from the game.",
+        "label": "System, pilot, corporation, alliance, or kill link",
+        "open": "Search",
         "unreadable": "That link couldn't be read. Try again in a minute.",
-        "badLink": "That battle link isn't complete. Paste a kill from the fight instead."
+        "badLink": "That battle link isn't complete. Paste a kill from the fight instead.",
+        "results": "Fights · {{name}}",
+        "noMatch": "Nothing matches “{{query}}”. Use the full name or paste a kill link.",
+        "lastDays_one": "Last {{count}} day",
+        "lastDays_other": "Last {{count}} days"
       },
       "emptySide": "Give every side at least one group.",
       "ship": "Ship",
@@ -19422,7 +19521,31 @@
       "groupByPilot": "Pilot",
       "flownCount": "{{shown}} flown",
       "unknownShip": "Unknown ship",
-      "lossesSummary": "Lost {{losses}}"
+      "lossesSummary": "Lost {{losses}}",
+      "discover": {
+        "yours": "Your fights",
+        "now": "Happening now",
+        "biggest": "Biggest",
+        "span": "Period",
+        "day": "24 h",
+        "week": "7 days",
+        "filter": "Filter fights",
+        "none": "No fights here",
+        "loading": "Loading fights",
+        "failed": "Fights couldn't be read",
+        "filters": {
+          "all": "All",
+          "near": "Near me",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} jump",
+        "jumps_other": "{{count}} jumps",
+        "lossCount_one": "{{count}} loss",
+        "lossCount_other": "{{count}} losses",
+        "through": "Through {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Star Map. Arrow keys move, plus and minus zoom.",
@@ -24031,7 +24154,10 @@
         "deleteDoctrine": "Deleted Doctrine Fit {{name}}",
         "retentionDelete_one": "Cleared {{count}} old closed claim",
         "retentionDelete_other": "Cleared {{count}} old closed claims",
-        "other": "Other activity"
+        "other": "Other activity",
+        "killmailsOn": "Turned corporation killmails on",
+        "killmailsOff": "Turned corporation killmails off",
+        "killmailsStopped": "Corporation killmails stopped: {{reason}}"
       },
       "history": {
         "loadOlder": "Load older",
@@ -24407,11 +24533,70 @@
       "pilotFallback": "Pilot {{id}}",
       "empty": {
         "title": "No losses detected",
-        "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app."
+        "hint": "Corporation losses show up here within 15 minutes of reaching zKillboard, or when a member opens the app.",
+        "hintOn": "New losses are added every 15 minutes."
       },
       "loadFailed": "Could not load detected losses",
       "pilotUnknown": "Unknown pilot",
-      "capped": "Showing the newest {{shown}} losses."
+      "capped": "Showing the newest {{shown}} losses.",
+      "source": {
+        "off": "Losses that never reach zKillboard can be missing from this list.",
+        "askDirector": "A Director can turn on corporation killmails to list them all.",
+        "failing": "Unable to pull corporation killmails in the background with {{name}}'s login.",
+        "reason": {
+          "role-lost": "{{name}} is no longer a Director",
+          "left-corp": "{{name}} left the corporation",
+          "token-revoked": "{{name}}'s EVE access was removed or expired",
+          "esi-refused": "EVE no longer lets {{name}}'s login read the killmails",
+          "grant-unreadable": "the saved login can't be read",
+          "unknown": "it could not continue"
+        },
+        "turnOn": "Turn on corporation killmails",
+        "turnOff": "Turn off",
+        "turnOffKillmails": "Turn off corporation killmails",
+        "reauthorize": "Re-authorize",
+        "setup": "Setup",
+        "disable": "Disable",
+        "disableInfo": {
+          "title": "What disabling does",
+          "text": "With the Discord bot, losses still come through when members open the app. Corporation killmails are no longer checked while it is closed."
+        },
+        "continue": "Continue to EVE login",
+        "lead": "See every member loss here, even ones not on zKillboard.",
+        "reads": {
+          "label": "Reads",
+          "text": "Corporation killmails, every 15 minutes"
+        },
+        "posts": {
+          "label": "Posts",
+          "text": "New losses, to your Discord Losses channel if you have one"
+        },
+        "keeps": {
+          "label": "Keeps",
+          "text": "Losses, 30 days on our server. No kills."
+        },
+        "login": {
+          "label": "Login",
+          "text": "{{name}}, encrypted on our server. Reads only corporation killmails and this Character's roles."
+        },
+        "stops": {
+          "label": "Stops",
+          "text": "When any Director turns it off or {{name}} is no longer a Director. The login is then deleted."
+        },
+        "offTitle": "Turn off corporation killmails?",
+        "offBody": "Deletes {{name}}'s saved login from our server now. Losses already listed stay for their 30 days.",
+        "result": {
+          "mismatch": "You authorized {{authorized}}, but your active Character is {{expected}}. Nothing was turned on.",
+          "cancelled": "Cancelled. Nothing was turned on.",
+          "offFailed": "Couldn't turn it off. Try again.",
+          "failed": {
+            "generic": "Couldn't turn on corporation killmails. Try again.",
+            "not-a-director": "Only a CEO or Director can turn this on.",
+            "wrong-corp": "That Character is not in this corporation.",
+            "wrong-scopes": "EVE did not give exactly the permissions this needs. Try again and keep every box ticked."
+          }
+        }
+      }
     }
   },
   "vetting": {

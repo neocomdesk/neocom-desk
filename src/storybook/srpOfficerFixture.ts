@@ -1,5 +1,6 @@
 import type {
   DetectedLossRow,
+  KillmailSource,
   SrpApproveItem,
   SrpAuditEntry,
   SrpBatchOutcome,
@@ -245,7 +246,10 @@ function sampleAudit(): SrpAuditEntry[] {
 
 const refusal = (reason: string) => Object.assign(new Error(reason), { details: { reason } });
 
-export function createSrpOfficerFixture(scenario: SrpOfficerScenario): SrpOfficerBackendOverride {
+export function createSrpOfficerFixture(
+  scenario: SrpOfficerScenario,
+  killmailSource: KillmailSource = { status: 'off', canManage: true }
+): SrpOfficerBackendOverride {
   let claims = scenario === 'queue' ? sampleClaims() : [];
   const audit = scenario === 'queue' ? sampleAudit() : [];
   let tick = OFFICER_NOW;
@@ -330,7 +334,11 @@ export function createSrpOfficerFixture(scenario: SrpOfficerScenario): SrpOffice
   return {
     claims: () => claims.map((c) => ({ ...c })),
     activity: () => [...audit].sort((a, b) => b.at - a.at),
-    detectedLosses: () => ({ losses: scenario === 'queue' ? detectedLosses() : [], capped: false }),
+    detectedLosses: () => ({
+      losses: scenario === 'queue' ? detectedLosses() : [],
+      capped: false,
+      killmailSource,
+    }),
     claimValues: () => ({
       hullValue: 71_000_000,
       fitValue: 116_000_000,

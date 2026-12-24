@@ -34,6 +34,7 @@ export interface FeatureEvents {
   board_customize: { step: 'started' | 'done' | 'cancelled' };
   alerts_grant: { step: GrantStep };
   corp_sync_grant: { step: GrantStep };
+  corp_killmail_grant: { step: GrantStep };
   feeder_grant: { step: GrantStep };
   character_added: { first: boolean; characters: SizeBucket; scopes: number };
   character_removed: { characters: SizeBucket };

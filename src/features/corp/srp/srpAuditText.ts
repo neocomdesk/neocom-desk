@@ -3,6 +3,7 @@ import { formatIsk } from '@/lib/isk';
 import { isSrpAuditAction } from '../srpAuditAction';
 import type { SrpAuditEntry } from '../srpClaimTypes';
 import { MINUTE_MS } from '@/lib/age';
+import { killmailStopText } from './killmailStopText';
 
 const num = (value: unknown): number | null => (typeof value === 'number' ? value : null);
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
@@ -44,6 +45,11 @@ export function auditText(t: TFunction, entry: SrpAuditEntry): string {
     case 'updateDoctrine':
     case 'deleteDoctrine':
       return t(base, { name: text(d.name) });
+    case 'killmailsOn':
+    case 'killmailsOff':
+      return t(base);
+    case 'killmailsStopped':
+      return t(base, { reason: killmailStopText(t, text(d.reason), entry.byName) });
     case 'retentionDelete':
       return t(base, { count: num(d.count) ?? 0 });
   }

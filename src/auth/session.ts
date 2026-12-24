@@ -21,7 +21,7 @@ import {
   ALERTS_MAIL_SCOPE,
   ALERTS_SCOPE,
 } from './alertsScope';
-import { CORP_SYNC_SCOPES, FEEDER_SYNC_SCOPES } from './corpSyncScopes';
+import { CORP_KILLMAIL_SCOPES, CORP_SYNC_SCOPES, FEEDER_SYNC_SCOPES } from './corpSyncScopes';
 import { VETTING_SCOPES } from './vettingScopes';
 
 export interface SsoConfig {
@@ -52,7 +52,7 @@ interface PendingLogin {
 
 export type LoginIntent =
   | { kind: 'alerts'; characterId: number }
-  | { kind: 'corpSync'; characterId: number; corporationId: number }
+  | { kind: 'corpSync' | 'corpKillmails'; characterId: number; corporationId: number }
   | { kind: 'feederGrant'; characterId: number; inviteCode: string; requestedRatePct?: number }
   | {
       kind: 'ownCorpGrant';
@@ -108,17 +108,15 @@ export function startAlertsLogin(
   return beginLogin(scopes, config, { kind: 'alerts', characterId });
 }
 
-export function startCorpSyncLogin(
-  characterId: number,
-  corporationId: number,
-  config?: SsoConfig
-): Promise<string> {
-  return beginLogin([...CORP_SYNC_SCOPES], config, {
-    kind: 'corpSync',
-    characterId,
-    corporationId,
-  });
-}
+type CorpGrantKind = 'corpSync' | 'corpKillmails';
+
+const startCorpGrantLogin =
+  (kind: CorpGrantKind, scopes: readonly string[]) =>
+  (characterId: number, corporationId: number, config?: SsoConfig): Promise<string> =>
+    beginLogin([...scopes], config, { kind, characterId, corporationId });
+
+export const startCorpSyncLogin = startCorpGrantLogin('corpSync', CORP_SYNC_SCOPES);
+export const startCorpKillmailsLogin = startCorpGrantLogin('corpKillmails', CORP_KILLMAIL_SCOPES);
 
 export function startFeederGrantLogin(
   characterId: number,
@@ -311,12 +309,12 @@ function readPendingLogin(key: string, allowExpired = false): PendingLogin | und
     createdAt,
     ...(intent?.kind === 'alerts' && typeof intent.characterId === 'number'
       ? { intent: { kind: 'alerts', characterId: intent.characterId } satisfies LoginIntent }
-      : intent?.kind === 'corpSync' &&
+      : (intent?.kind === 'corpSync' || intent?.kind === 'corpKillmails') &&
           typeof intent.characterId === 'number' &&
           typeof intent.corporationId === 'number'
         ? {
             intent: {
-              kind: 'corpSync',
+              kind: intent.kind,
               characterId: intent.characterId,
               corporationId: intent.corporationId,
             } satisfies LoginIntent,
@@ -485,13 +483,18 @@ export interface CorpSyncLoginResult extends AlertsLoginResult {
   corporationId: number;
 }
 
-export async function completeCorpSyncLogin(
-  params: { code: string; state: string },
-  config?: SsoConfig
-): Promise<CorpSyncLoginResult> {
-  const { intent, ...result } = await completeIntentLogin(params, 'corpSync', config);
-  return { ...result, corporationId: (intent as { corporationId: number }).corporationId };
-}
+const completeCorpGrantLogin =
+  (kind: CorpGrantKind) =>
+  async (
+    params: { code: string; state: string },
+    config?: SsoConfig
+  ): Promise<CorpSyncLoginResult> => {
+    const { intent, ...result } = await completeIntentLogin(params, kind, config);
+    return { ...result, corporationId: (intent as { corporationId: number }).corporationId };
+  };
+
+export const completeCorpSyncLogin = completeCorpGrantLogin('corpSync');
+export const completeCorpKillmailsLogin = completeCorpGrantLogin('corpKillmails');
 
 export interface FeederGrantLoginResult extends AlertsLoginResult {
   inviteCode: string;
