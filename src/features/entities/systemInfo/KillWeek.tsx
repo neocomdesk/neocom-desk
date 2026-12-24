@@ -21,6 +21,7 @@ import { useTimeFormat, timeZoneFor } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useNow } from '@/lib/useNow';
+import { InfoFold } from './InfoFold';
 import { InfoSection } from './InfoSection';
 import { usePlayHours } from './playHours';
 
@@ -158,23 +159,47 @@ const TEXT = {
     share: 'travel.pilot.hours.share',
   },
   group: {
-    title: 'travel.pilot.hours.title',
     caption: 'killReport.hoursCaption',
     label: 'travel.pilot.hours.label',
     share: 'travel.pilot.hours.share',
   },
 } as const;
 
+type WeekHours = readonly (readonly number[])[];
+
+function useBusiestText(weekHours: WeekHours): string | null {
+  const { t } = useTranslation();
+  const { offset, label } = useHourClock();
+  const busiest = busiestHour(rotateWeek(weekHours, offset));
+  return (
+    busiest &&
+    t('placeInfo.system.busiest', {
+      day: weekdayLabels()[MONDAY_FIRST.indexOf(busiest.day)],
+      time: label(busiest.hour),
+    })
+  );
+}
+
 export function KillWeek({
   weekHours,
   subject = 'system',
 }: {
-  weekHours: readonly (readonly number[])[];
-  subject?: keyof typeof TEXT;
+  weekHours: WeekHours;
+  subject?: 'system' | 'pilot';
 }) {
+  const { t } = useTranslation();
+  return (
+    <InfoSection title={t(TEXT[subject].title)} meta={useBusiestText(weekHours)}>
+      <WeekGrid weekHours={weekHours} subject={subject} />
+    </InfoSection>
+  );
+}
+
+function WeekGrid({ weekHours, subject }: { weekHours: WeekHours; subject: keyof typeof TEXT }) {
   const text = TEXT[subject];
   const { t } = useTranslation();
   const { now, localOffset, offset, clockName, label } = useHourClock();
+  const busiestText = useBusiestText(weekHours);
   useHydratedStore(usePlayHours);
   const playHours = usePlayHours((state) => state.value);
   const [editing, setEditing] = useState(false);
@@ -198,12 +223,6 @@ export function KillWeek({
         end: label(binOf(playHours.end)),
       })
     : '';
-  const busiestText =
-    busiest &&
-    t('placeInfo.system.busiest', {
-      day: dayName(busiest.day),
-      time: label(busiest.hour),
-    });
   const chartLabel = t(text.label, { count: total, clock: clockName });
   const described =
     share === null
@@ -211,7 +230,7 @@ export function KillWeek({
       : t('placeInfo.system.hourOfDayLabelShare', { label: chartLabel, share, range });
 
   return (
-    <InfoSection title={t(text.title)} meta={busiestText}>
+    <>
       <p className="mb-1.5 text-[0.6875rem] text-text-dim">
         {t(text.caption, { clock: clockName })}
       </p>
@@ -287,15 +306,11 @@ export function KillWeek({
           {t('placeInfo.system.moreKills')}
         </span>
       </div>
-    </InfoSection>
+    </>
   );
 }
 
-export function HoursCompared({
-  rows,
-}: {
-  rows: readonly { label: string; weekHours: readonly (readonly number[])[] }[];
-}) {
+function HoursCompared({ rows }: { rows: readonly { label: string; weekHours: WeekHours }[] }) {
   const { t } = useTranslation();
   const { offset, clockName, label } = useHourClock();
   const days = rows.map((row) => {
@@ -330,5 +345,24 @@ export function HoursCompared({
         <HourAxis label={label} />
       </div>
     </div>
+  );
+}
+
+export function GroupHours({ theirs, ours }: { theirs: WeekHours; ours: WeekHours | null }) {
+  const { t } = useTranslation();
+  return (
+    <InfoSection title={t('travel.pilot.hours.title')} meta={useBusiestText(theirs)}>
+      <div className="space-y-3">
+        <HoursCompared
+          rows={[
+            { label: t('killReport.versus.them'), weekHours: theirs },
+            ...(ours ? [{ label: t('killReport.versus.you'), weekHours: ours }] : []),
+          ]}
+        />
+        <InfoFold title={t('killReport.byWeekday')}>
+          <WeekGrid weekHours={theirs} subject="group" />
+        </InfoFold>
+      </div>
+    </InfoSection>
   );
 }

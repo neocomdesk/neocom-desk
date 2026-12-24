@@ -9,15 +9,9 @@ import { EveMarkupText } from '@/components/EveMarkupText';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { allianceLogoUrl, corporationLogoUrl } from '@/lib/eveImages';
 import { corporationZkillUrl, fetchCorporationStats } from '@/lib/zkillboard';
-import {
-  StatTiles,
-  ZkillRatioMeters,
-  ZkillStatsNote,
-  ZkillTopShips,
-} from '@/features/travel/ZkillStatsSection';
-import { GroupCombat } from '@/features/travel/GroupCombat';
 import { useGroupReport } from '@/features/travel/useGroupReport';
-import { killFigures, type StatTileItem } from '@/features/travel/zkillFigures';
+import { InfoFold } from '@/features/entities/systemInfo/InfoFold';
+import { GroupOverview } from './GroupOverview';
 import { corporationAge, corporationTaxPercent } from './corporationInfo';
 import { loadPublicAllianceHistory, type PublicCorporationInfo } from './publicInfoData';
 import { loadStationName } from './stations';
@@ -25,7 +19,6 @@ import { useEntityName } from './useEntityName';
 import { AllianceLink, PlaceLink } from '@/features/entities';
 import { PersonLink } from './PublicInfoParts';
 import {
-  FACT_COLUMNS,
   fullDate,
   monthYear,
   sectionHeading,
@@ -35,6 +28,8 @@ import {
 } from './publicInfoStyles';
 
 const formatDecimal = createNumberFormat({ maximumFractionDigits: 3 });
+
+const NO_MEMBERS: readonly number[] = [];
 
 export interface PublicInfoCorporationTabProps {
   data: PublicCorporationInfo;
@@ -60,7 +55,7 @@ export default function PublicInfoCorporationTab({
     () => loadPublicAllianceHistory(corporationId).catch(() => null),
     [corporationId]
   );
-  const { combat, hidesAllTimeShips } = useGroupReport('corporations', corporationId);
+  const { combat, loading } = useGroupReport('corporations', corporationId);
   const homeStationId = data.home_station_id;
   const loadStation = useCallback(
     () => loadStationName(homeStationId ?? 0).catch(() => null),
@@ -80,22 +75,13 @@ export default function PublicInfoCorporationTab({
     allianceId !== null && current?.allianceId === allianceId ? current.startDate : null;
 
   const taxPercent = corporationTaxPercent(data);
-  const ready = stats?.kind === 'stats' ? stats.stats : null;
-  const figures = killFigures(t, ready);
-  const facts: StatTileItem[] = [
-    { label: t('publicInfo.memberCount'), value: formatCount(data.member_count) },
-    {
-      label: t('publicInfo.age'),
-      value:
-        age === null
-          ? t('common.unknown')
-          : t('publicInfo.ageValue', { years: age.years, months: age.months }),
-    },
-    ...(taxPercent === null
-      ? []
-      : [{ label: t('publicInfo.taxRate'), value: `${formatDecimal(taxPercent)}%` }]),
-    ...(stats?.kind === 'failed' ? [] : [figures.kills, figures.losses, figures.iskDestroyed]),
-  ];
+  const founded = data.date_founded;
+  const summary = [
+    founded && t('publicInfo.foundedOn', { date: monthYear(founded) }),
+    taxPercent !== null && t('publicInfo.taxOf', { value: formatDecimal(taxPercent) }),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <div className="space-y-4 text-sm">
@@ -104,46 +90,49 @@ export default function PublicInfoCorporationTab({
           src={corporationLogoUrl(corporationId, 128)}
           crossOrigin="anonymous"
           alt=""
-          width={96}
-          height={96}
-          className="size-16 shrink-0 rounded-xs border border-line sm:size-24"
+          width={64}
+          height={64}
+          className="size-16 shrink-0 rounded-xs border border-line"
         />
         <div className="min-w-0 flex-1 space-y-1.5">
-          <p className="text-text-dim">[{data.ticker}]</p>
-          {allianceId !== null && (
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <img
-                src={allianceLogoUrl(allianceId, 32)}
-                crossOrigin="anonymous"
-                alt=""
-                width={16}
-                height={16}
-                className="shrink-0 rounded-xs"
-              />
-              {onOpenAlliance ? (
-                <button type="button" onClick={onOpenAlliance} className={inlineLinkClassName}>
-                  {allianceName ?? `#${allianceId}`}
-                </button>
-              ) : (
-                <span>{allianceName ?? `#${allianceId}`}</span>
-              )}
-              {allianceSince && (
-                <span className="text-xs text-text-dim">
-                  {t('publicInfo.allianceSince', { date: monthYear(allianceSince) })}
-                </span>
-              )}
-            </p>
-          )}
-          <p className="flex flex-wrap gap-x-3 gap-y-1">
-            <span className={`${statusWordClassName} text-text-dim`}>
-              {t('publicInfo.playerCorporation')}
-            </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="text-text-dim">[{data.ticker}]</span>
             {data.war_eligible && (
-              <span className={`${statusWordClassName} text-warning`}>
+              <span className={`${statusWordClassName} text-text-dim`}>
                 {t('publicInfo.warEligible')}
               </span>
             )}
-          </p>
+            {allianceId !== null && (
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <img
+                  src={allianceLogoUrl(allianceId, 32)}
+                  crossOrigin="anonymous"
+                  alt=""
+                  width={16}
+                  height={16}
+                  className="shrink-0 rounded-xs"
+                />
+                {onOpenAlliance ? (
+                  <button type="button" onClick={onOpenAlliance} className={inlineLinkClassName}>
+                    {allianceName ?? `#${allianceId}`}
+                  </button>
+                ) : (
+                  <span>{allianceName ?? `#${allianceId}`}</span>
+                )}
+                {allianceSince && (
+                  <span className="text-xs text-text-dim">
+                    {t('publicInfo.allianceSince', { date: monthYear(allianceSince) })}
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+          {data.ceo_id !== undefined && (
+            <div className="flex items-center gap-2">
+              <span className={termClassName}>{t('publicInfo.ceo')}</span>
+              <PersonLink id={data.ceo_id} name={data.ceoName} />
+            </div>
+          )}
         </div>
         <div className="flex w-full gap-2 sm:w-auto">
           <ExternalLink href={corporationZkillUrl(corporationId)}>
@@ -153,108 +142,117 @@ export default function PublicInfoCorporationTab({
         </div>
       </div>
 
-      {ready && <ZkillRatioMeters stats={ready} />}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2 empty:hidden">
+        <AtWarFact corporationId={corporationId} allianceId={allianceId ?? undefined} />
+      </dl>
 
-      <StatTiles items={facts} className={FACT_COLUMNS[facts.length]} />
-      <ZkillStatsNote stats={stats} subject="corporation" />
+      <GroupOverview
+        subject="corporation"
+        groupId={corporationId}
+        memberIds={NO_MEMBERS}
+        size={{ label: t('publicInfo.memberCount'), value: formatCount(data.member_count) }}
+        combat={combat}
+        loading={loading}
+        stats={stats}
+      />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="min-w-0 space-y-5 self-start">
-          <dl className="grid grid-cols-[6.5rem_1fr] items-center gap-x-3 gap-y-2">
-            <AtWarFact corporationId={corporationId} allianceId={allianceId ?? undefined} />
-            <dt className={termClassName}>{t('publicInfo.ceo')}</dt>
-            <dd>
-              {data.ceo_id === undefined ? (
-                '—'
-              ) : (
-                <PersonLink id={data.ceo_id} name={data.ceoName} />
-              )}
-            </dd>
-            <dt className={termClassName}>{t('publicInfo.founder')}</dt>
-            <dd>
-              <PersonLink id={data.creator_id} name={data.creatorName} />
-            </dd>
-            {data.date_founded && (
-              <>
-                <dt className={termClassName}>{t('publicInfo.founded')}</dt>
-                <dd>{fullDate(data.date_founded)}</dd>
-              </>
-            )}
-            {data.home_station_id !== undefined && (
-              <>
-                <dt className={termClassName}>{t('publicInfo.homeStation')}</dt>
-                <dd>
-                  {stationName === null ? (
-                    `#${data.home_station_id}`
-                  ) : (
-                    <PlaceLink id={data.home_station_id}>{stationName}</PlaceLink>
-                  )}
-                </dd>
-              </>
-            )}
-            {data.faction_id !== undefined && (
-              <>
-                <dt className={termClassName}>{t('publicInfo.faction')}</dt>
-                <dd>{factionName ?? `#${data.faction_id}`}</dd>
-              </>
-            )}
-            {data.shares !== undefined && (
-              <>
-                <dt className={termClassName}>{t('publicInfo.shares')}</dt>
-                <dd className="tabular-nums">{formatCount(data.shares)}</dd>
-              </>
-            )}
-          </dl>
-          {ready && ready.topShips.length > 0 && !hidesAllTimeShips && (
-            <ZkillTopShips ships={ready.topShips} />
-          )}
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          {description !== '' && (
-            <section className="space-y-1.5" aria-label={t('publicInfo.description')}>
-              <h3 className={sectionHeading}>{t('publicInfo.description')}</h3>
-              <div className="max-h-48 overflow-y-auto rounded-xs border border-line bg-bg p-3">
-                <EveMarkupText markup={description} className="text-text" />
-              </div>
-            </section>
-          )}
-          {history && history.rows.length > 0 && (
-            <section className="space-y-1.5" aria-label={t('publicInfo.allianceHistory')}>
-              <h3 className={sectionHeading}>{t('publicInfo.allianceHistory')}</h3>
-              <ol className="border-l-2 border-line">
-                {history.rows.map((row) => (
-                  <li
-                    key={row.recordId}
-                    className="relative flex flex-col py-1 pl-3 sm:flex-row sm:gap-2"
-                  >
-                    <span
-                      aria-hidden
-                      className={`absolute top-2.5 -left-[5px] size-2 rounded-full ${row.endDate === null ? 'bg-text' : 'bg-line-bright'}`}
-                    />
-                    {row.allianceId === null ? (
-                      <span className="text-text-dim">{t('publicInfo.noAlliance')}</span>
-                    ) : (
-                      <AllianceLink id={row.allianceId} className="text-left">
-                        {history.names.get(row.allianceId) ?? `#${row.allianceId}`}
-                      </AllianceLink>
+      <InfoFold title={t('publicInfo.about')} summary={summary} openByDefault={!combat && !loading}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="min-w-0 space-y-5 self-start">
+            <dl className="grid grid-cols-[6.5rem_1fr] items-center gap-x-3 gap-y-2">
+              <dt className={termClassName}>{t('publicInfo.founder')}</dt>
+              <dd>
+                <PersonLink id={data.creator_id} name={data.creatorName} />
+              </dd>
+              {founded && (
+                <>
+                  <dt className={termClassName}>{t('publicInfo.founded')}</dt>
+                  <dd>
+                    {fullDate(founded)}
+                    {age && (
+                      <span className="ml-2 text-text-dim">
+                        {t('publicInfo.ageValue', { years: age.years, months: age.months })}
+                      </span>
                     )}
-                    <span className="text-xs text-text-dim sm:text-sm">
-                      {row.endDate === null
-                        ? t('publicInfo.periodOngoing', { start: monthYear(row.startDate) })
-                        : t('publicInfo.period', {
-                            start: monthYear(row.startDate),
-                            end: monthYear(row.endDate),
-                          })}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          )}
+                  </dd>
+                </>
+              )}
+              {taxPercent !== null && (
+                <>
+                  <dt className={termClassName}>{t('publicInfo.taxRate')}</dt>
+                  <dd className="tabular-nums">{formatDecimal(taxPercent)}%</dd>
+                </>
+              )}
+              {data.home_station_id !== undefined && (
+                <>
+                  <dt className={termClassName}>{t('publicInfo.homeStation')}</dt>
+                  <dd>
+                    {stationName === null ? (
+                      `#${data.home_station_id}`
+                    ) : (
+                      <PlaceLink id={data.home_station_id}>{stationName}</PlaceLink>
+                    )}
+                  </dd>
+                </>
+              )}
+              {data.faction_id !== undefined && (
+                <>
+                  <dt className={termClassName}>{t('publicInfo.faction')}</dt>
+                  <dd>{factionName ?? `#${data.faction_id}`}</dd>
+                </>
+              )}
+              {data.shares !== undefined && (
+                <>
+                  <dt className={termClassName}>{t('publicInfo.shares')}</dt>
+                  <dd className="tabular-nums">{formatCount(data.shares)}</dd>
+                </>
+              )}
+            </dl>
+            {history && history.rows.length > 0 && (
+              <section className="space-y-1.5" aria-label={t('publicInfo.allianceHistory')}>
+                <h3 className={sectionHeading}>{t('publicInfo.allianceHistory')}</h3>
+                <ol className="border-l-2 border-line">
+                  {history.rows.map((row) => (
+                    <li
+                      key={row.recordId}
+                      className="relative flex flex-col py-1 pl-3 sm:flex-row sm:gap-2"
+                    >
+                      <span
+                        aria-hidden
+                        className={`absolute top-2.5 -left-[5px] size-2 rounded-full ${row.endDate === null ? 'bg-text' : 'bg-line-bright'}`}
+                      />
+                      {row.allianceId === null ? (
+                        <span className="text-text-dim">{t('publicInfo.noAlliance')}</span>
+                      ) : (
+                        <AllianceLink id={row.allianceId} className="text-left">
+                          {history.names.get(row.allianceId) ?? `#${row.allianceId}`}
+                        </AllianceLink>
+                      )}
+                      <span className="text-xs text-text-dim sm:text-sm">
+                        {row.endDate === null
+                          ? t('publicInfo.periodOngoing', { start: monthYear(row.startDate) })
+                          : t('publicInfo.period', {
+                              start: monthYear(row.startDate),
+                              end: monthYear(row.endDate),
+                            })}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
+
+          <div className="min-w-0 space-y-4">
+            {description !== '' && (
+              <section className="space-y-1.5" aria-label={t('publicInfo.description')}>
+                <h3 className={sectionHeading}>{t('publicInfo.description')}</h3>
+                <EveMarkupText markup={description} className="text-text" />
+              </section>
+            )}
+          </div>
         </div>
-      </div>
-      {combat && <GroupCombat read={combat} groupId={corporationId} memberIds={[]} />}
+      </InfoFold>
     </div>
   );
 }

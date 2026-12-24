@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import '@/i18n';
@@ -23,7 +23,7 @@ vi.mock('@/stores/entityInfoNavigator', async (original) => ({
 const hours = Array.from({ length: 168 }, (_, i) => (i === 20 ? 3 : 0));
 
 describe('GroupCombat', () => {
-  it('shows the months, ships with their common fit, and where they fight', async () => {
+  it('shows ships with their common fit, where they fight, and the weekday chart on request', async () => {
     render(
       <MemoryRouter>
         <GroupCombat
@@ -47,16 +47,21 @@ describe('GroupCombat', () => {
         />
       </MemoryRouter>
     );
-    expect(screen.getByText('1,412')).toBeTruthy();
-    expect(screen.getByText('900 in the 30 days before')).toBeTruthy();
-    const ships = screen.getByRole('region', { name: 'Ships used' });
+    const ships = screen.getByRole('table', { name: 'Ships used' });
     expect(await within(ships).findByText('Muninn')).toBeTruthy();
-    expect(within(ships).getByText('31 of the latest 40 losses alike')).toBeTruthy();
-    within(ships).getByRole('button', { name: 'Common fit' }).click();
+    expect(within(ships).getAllByRole('button', { name: /alike/ })).toHaveLength(1);
+    fireEvent.click(
+      within(ships).getByRole('button', {
+        name: 'Muninn: open a loss with the common fit, 31 of 40 alike',
+      })
+    );
     expect(openKillmail).toHaveBeenCalledWith(555);
-    const where = screen.getByRole('region', { name: 'Where they fight' });
+    const where = screen.getByRole('table', { name: 'Where they fight' });
     expect(await within(where).findByText('Amamake')).toBeTruthy();
-    expect(within(where).getByText('220 kills and losses')).toBeTruthy();
+    expect(within(where).getByText('220')).toBeTruthy();
     expect(screen.getByText("When they're active")).toBeTruthy();
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'By weekday' }));
+    expect(screen.getAllByRole('img')).toHaveLength(2);
   });
 });

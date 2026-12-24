@@ -5,13 +5,11 @@ import { Button, EmptyState, InfoTooltip, IskAmount, TypeIcon, Spinner } from '@
 import { ItemInfoLink } from '@/features/entities';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { ratioMeterColor } from '@/engine/pilotList/meterColor';
-import { cx } from '@/lib/cx';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { zkillFailureKey } from '@/lib/zkillFailureKey';
 import type { PilotStats, PilotStatsResult, PilotTopShip } from '@/lib/zkillboard';
-import { killerRatio, type StatTileItem } from './zkillFigures';
+import { gangText, killerRatio } from './zkillFigures';
 import { formatNumber } from '@/lib/numberLocale';
-import { Well } from '@/components/ui/Well';
 
 const NO_HISTORY_HINT = {
   pilot: 'travel.pilot.noHistoryHint',
@@ -21,37 +19,7 @@ const NO_HISTORY_HINT = {
 
 const termClassName = `flex items-center gap-1.5 ${eyebrowClassName}`;
 
-const TONE_CLASS = { positive: 'text-isk-pos', negative: 'text-isk-neg' } as const;
-
-export function StatTiles({ items, className }: { items: StatTileItem[]; className?: string }) {
-  const { t } = useTranslation();
-  return (
-    <dl className={cx('grid grid-cols-2 gap-3 sm:grid-cols-3', className)}>
-      {items.map(({ label, value, isk, help, tone }) => (
-        <Well size="flat" key={label} className="min-w-0">
-          <dt className={termClassName}>
-            <span className="truncate">{label}</span>
-            {help && (
-              <InfoTooltip
-                label={t('common.aboutLabel', { label })}
-                content={help}
-                className="normal-case"
-              />
-            )}
-          </dt>
-          <dd
-            className={cx(
-              'text-base font-medium tabular-nums',
-              tone ? TONE_CLASS[tone] : 'text-text'
-            )}
-          >
-            {isk === undefined ? value : <IskAmount value={isk} />}
-          </dd>
-        </Well>
-      ))}
-    </dl>
-  );
-}
+type Subject = keyof typeof NO_HISTORY_HINT;
 
 export function ZkillStatsStatus({
   stats,
@@ -59,7 +27,7 @@ export function ZkillStatsStatus({
   onRetry,
 }: {
   stats: PilotStatsResult | null;
-  subject: 'pilot' | 'corporation' | 'alliance';
+  subject: Subject;
   onRetry?: () => void;
 }): ReactNode {
   const { t } = useTranslation();
@@ -89,13 +57,7 @@ export function ZkillStatsStatus({
   return null;
 }
 
-export function ZkillStatsNote({
-  stats,
-  subject,
-}: {
-  stats: PilotStatsResult | null;
-  subject: 'pilot' | 'corporation' | 'alliance';
-}) {
+function ZkillStatsNote({ stats, subject }: { stats: PilotStatsResult | null; subject: Subject }) {
   const { t } = useTranslation();
   if (stats?.kind === 'stats') {
     return <p className="text-xs text-text-dim">{t('travel.pilot.statsSource')}</p>;
@@ -105,9 +67,11 @@ export function ZkillStatsNote({
 
 export function ZkillStatsSection({
   stats,
+  subject = 'pilot',
   onRetry,
 }: {
   stats: PilotStatsResult | null;
+  subject?: Subject;
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
@@ -124,7 +88,7 @@ export function ZkillStatsSection({
     return wrap(
       <ZkillStatsStatus
         stats={stats}
-        subject="pilot"
+        subject={subject}
         onRetry={
           onRetry &&
           (() => {
@@ -162,7 +126,7 @@ export function ZkillStatsSection({
         </span>
         <span>{t('travel.pilot.allTime.solo', { value: formatNumber(s.soloKills) })}</span>
       </p>
-      <ZkillStatsNote stats={stats} subject="pilot" />
+      <ZkillStatsNote stats={stats} subject={subject} />
     </section>
   );
 }
@@ -195,13 +159,7 @@ export function ZkillRatioMeters({ stats }: { stats: PilotStats }) {
             low={t('travel.pilot.solo')}
             high={t('travel.pilot.gang')}
             value={stats.gangRatio}
-            valueText={(v) =>
-              v > 50
-                ? t('travel.pilot.gangShare', { value: v })
-                : v < 50
-                  ? t('travel.pilot.soloShare', { value: 100 - v })
-                  : t('travel.pilot.evenShare')
-            }
+            valueText={(v) => gangText(t, v)}
           />
         )}
         {killer !== null && (
