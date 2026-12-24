@@ -56,10 +56,11 @@ describe('placeLabels', () => {
 
   it('covers a quiet dot rather than drop a label that may, but never a blocked one', () => {
     const everywhere = [{ x: -200, y: -200, w: 400, h: 400 }];
+    const quiet = [{ ...everywhere[0], soft: true }];
     const over = { ...label(1, 0, 0, true), overDots: true };
-    expect(placeLabels([label(1, 0, 0, true)], [], everywhere)).toEqual([]);
-    expect(placeLabels([over], [], everywhere)).toMatchObject([{ id: 1, x: 0, y: 0 }]);
-    expect(placeLabels([over], everywhere, everywhere)).toEqual([]);
+    expect(placeLabels([label(1, 0, 0, true)], quiet)).toEqual([]);
+    expect(placeLabels([over], quiet)).toMatchObject([{ id: 1, x: 0, y: 0 }]);
+    expect(placeLabels([over], everywhere)).toEqual([]);
   });
 
   it('collides a tall label by its own height', () => {

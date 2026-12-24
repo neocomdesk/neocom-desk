@@ -13,7 +13,7 @@ const insurgency = {
   baseSystemId: 1,
   corruptionNeeded: 12,
   suppressionNeeded: 5,
-  systems: [system(1, 100, 0), system(2, 99.9, 100), { id: 3 }],
+  systems: [system(1, 100, 0), system(2, 99.9, 100)],
 };
 
 describe('parseWarfareDoc', () => {
@@ -42,6 +42,12 @@ describe('parseWarfareDoc', () => {
       insurgencies: { updatedAt: 5, active: [] },
     });
     expect(parseWarfareDoc('nope')).toBeNull();
+  });
+  it('reads a malformed insurgency as unknown, never as none', () => {
+    const active = [{ ...insurgency, systems: [{ id: 3 }] }];
+    expect(
+      parseWarfareDoc({ updatedAt: 5, insurgencies: { updatedAt: 5, active } })?.insurgencies
+    ).toBeNull();
   });
 });
 

@@ -94,6 +94,34 @@ describe('parseInsurgencies', () => {
     expect(parseInsurgencies([])).toEqual([]);
     expect(parseInsurgencies({ error: 1 })).toBeNull();
   });
+  it.each([
+    ['a renamed field', { ...campaign, corruptionThresHold: undefined }],
+    ['a broken system', { ...campaign, insurgencies: [{}] }],
+    ['no state', { ...campaign, state: undefined }],
+  ])('reads %s as a broken answer, never as no insurgency', (_name, broken) => {
+    expect(parseInsurgencies([broken])).toBeNull();
+  });
+  it('never rounds up to fully corrupted', () => {
+    const [system] = campaign.insurgencies;
+    const nearly = {
+      ...campaign,
+      insurgencies: [{ ...system, corruptionPercentage: 99.98 }],
+    };
+    expect(parseInsurgencies([nearly])?.[0].systems[0].corruptionPercent).toBe(99.9);
+  });
+});
+
+describe('parseFactionWarfareState', () => {
+  it('drops broken entries and keeps the rest', () => {
+    const day = { date: '2026-12-23', held: { 500001: 1 } };
+    expect(parseFactionWarfareState({ hours: [null, { at: 1 }], days: [null, day] })).toEqual({
+      ...EMPTY,
+      days: [day],
+    });
+  });
+  it.each([[{}], [[]], [{ hours: [], days: 1 }]])('refuses to start over from %j', (stored) => {
+    expect(() => parseFactionWarfareState(stored)).toThrow(/nothing overwritten/);
+  });
 });
 
 describe('foldFactionWarfare', () => {
@@ -158,6 +186,29 @@ describe('publishFactionWarfare', () => {
     );
     expect(await run()).toEqual(['insurgency feed']);
     expect(written(FACTION_WARFARE_R2_KEY).insurgencies).toEqual(insurgencies);
+  });
+  it('keeps the last 24 hour changes, with their own time, when only ESI fails', async () => {
+    const war = { updatedAt: NOW - HOUR, changes: { 1: 8.8 } };
+    const { run, written } = setup(
+      () => new Response('', { status: 503 }),
+      () => Response.json([campaign]),
+      { hours: [], days: [], war, insurgencies: null }
+    );
+    expect(await run()).toEqual(['ESI faction warfare systems']);
+    expect(written(FACTION_WARFARE_R2_KEY)).toMatchObject({
+      ...war,
+      insurgencies: { updatedAt: NOW },
+    });
+    expect(written(FACTION_WARFARE_STATE_R2_KEY).war).toEqual(war);
+  });
+  it('overwrites nothing when the saved history is unreadable', async () => {
+    const { run, put } = setup(
+      () => Response.json([fwRow(1, 500001, 100)]),
+      () => Response.json([campaign]),
+      { days: 'gone' }
+    );
+    await expect(run()).rejects.toThrow(/nothing overwritten/);
+    expect(put).not.toHaveBeenCalled();
   });
   it('writes nothing when both reads fail', async () => {
     const { run, put } = setup(

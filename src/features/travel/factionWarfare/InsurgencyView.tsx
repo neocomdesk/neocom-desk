@@ -14,6 +14,9 @@ import { useIsPhone } from '@/lib/useIsPhone';
 import { MapKey, SystemName } from './parts';
 import { SystemsMap } from './SystemsMap';
 import { INSURGENCY_LAYER } from './warfareLayers';
+import { unsortable } from './warViews';
+
+const ON_AIR_ROWS = 10;
 
 const WIDE = { stretch: 1.5, gap: 210 };
 const TALL = { stretch: 0.95, gap: 210 };
@@ -123,7 +126,7 @@ function insurgencyColumns(
       sortValue: (r) => r.suppressionPercent,
     },
   ];
-  return onAir ? columns.map((c) => ({ ...c, sortValue: undefined })) : columns;
+  return onAir ? unsortable(columns) : columns;
 }
 
 function Race({
@@ -235,7 +238,7 @@ export function InsurgencyView({
           <DataTable
             label={listTitle}
             columns={columns}
-            rows={rows}
+            rows={onAir ? rows.slice(0, ON_AIR_ROWS) : rows}
             rowKey={(r) => r.id}
             selectedRowKey={selectedId}
             density="compact"
@@ -251,6 +254,7 @@ export function InsurgencyView({
           className="flex min-h-0 flex-col stream:order-first lg:order-first"
         >
           <SystemsMap
+            model={model}
             values={values}
             namedIds={namedIds}
             layer={INSURGENCY_LAYER}

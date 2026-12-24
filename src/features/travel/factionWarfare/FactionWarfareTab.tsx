@@ -8,7 +8,6 @@ import {
   Spinner,
   TabPanel,
 } from '@/components/ui';
-import type { WarfareDoc } from '@/engine/factionWarfare/warfareDoc';
 import { useTicker } from '@/lib/ticker';
 import { MINUTE_MS } from '@/lib/age';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
@@ -34,16 +33,7 @@ function pageLoad<T>(load: Load<T>) {
   return { data: load.data ?? null, failed: load.status === 'failed', retry: load.retry };
 }
 
-function InsurgencyAge({
-  insurgencies,
-}: {
-  insurgencies: NonNullable<WarfareDoc['insurgencies']>;
-}) {
-  const now = useTicker(MINUTE_MS);
-  return now - insurgencies.updatedAt > WARFARE_OLD_AFTER_MS ? (
-    <CachedNotice fetchedAt={insurgencies.updatedAt} refreshFailed />
-  ) : null;
-}
+const isOld = (at: Date, now: number) => now - at.getTime() > WARFARE_OLD_AFTER_MS;
 
 export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
   const { t } = useTranslation();
@@ -55,6 +45,12 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
   const fetchedAt = isPirate(view)
     ? insurgencies && new Date(insurgencies.updatedAt)
     : wars.data?.fetchedAt;
+  const now = useTicker(MINUTE_MS);
+  const oldNotice = fetchedAt && isOld(fetchedAt, now) && (
+    <CachedNotice fetchedAt={fetchedAt} refreshFailed />
+  );
+  const changes =
+    snapshot.data && !isOld(new Date(snapshot.data.updatedAt), now) ? snapshot.data.changes : null;
   const age = fetchedAt && <DataAgeBadge date={fetchedAt} />;
   const selection = {
     age,
@@ -84,7 +80,7 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
         );
       return (
         <>
-          <InsurgencyAge insurgencies={insurgencies} />
+          {oldNotice}
           <InsurgencyView
             key={view}
             pirate={view}
@@ -98,14 +94,18 @@ export function FactionWarfareTab({ tabBar, tabsId }: TravelTabProps) {
     if (wars.failed) return failed(t('travel.factionWarfare.warFailed'), wars.retry);
     if (!map.data || !wars.data) return loading;
     return (
-      <WarzoneView
-        key={view}
-        zone={view}
-        systems={wars.data.values}
-        model={map.data}
-        doc={snapshot.data}
-        {...selection}
-      />
+      <>
+        {oldNotice}
+        <WarzoneView
+          key={view}
+          zone={view}
+          systems={wars.data.values}
+          model={map.data}
+          changes={changes}
+          days={snapshot.data?.days ?? null}
+          {...selection}
+        />
+      </>
     );
   };
 

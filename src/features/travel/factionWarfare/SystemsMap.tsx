@@ -1,12 +1,11 @@
-import { useMemo } from 'react';
-import { useTranslation } from 'react-i18next';
-import { LoadFailedState, Spinner } from '@/components/ui';
+import { useMemo, useState } from 'react';
+import type { StarMapModel } from '@/engine/starMap/model';
 import { warzoneModel, type WarzoneLayout } from '@/engine/starMap/warzoneLayout';
 import type { MapLayer } from '../starMap/layers/types';
 import { StarMap } from '../starMap/StarMap';
-import { useStarMapModel } from '../starMap/useStarMapModel';
 
 export function SystemsMap<T>({
+  model,
   values,
   namedIds,
   layer,
@@ -15,6 +14,7 @@ export function SystemsMap<T>({
   onSelect,
   className,
 }: {
+  model: StarMapModel;
   values: ReadonlyMap<number, T>;
   namedIds: ReadonlySet<number>;
   layer: MapLayer;
@@ -23,28 +23,20 @@ export function SystemsMap<T>({
   onSelect: (id: number | null) => void;
   className: string;
 }) {
-  const { t } = useTranslation();
-  const map = useStarMapModel();
-  const { stretch, gap } = layout;
-  const model = useMemo(
-    () =>
-      map.status === 'ready'
-        ? warzoneModel(map.data, new Set(values.keys()), namedIds, { stretch, gap })
-        : null,
-    [map.status, map.data, values, namedIds, stretch, gap]
+  const [placedFor] = useState({ ids: new Set(values.keys()), namedIds, layout });
+  const placed = useMemo(
+    () => warzoneModel(model, placedFor.ids, placedFor.namedIds, placedFor.layout),
+    [model, placedFor]
   );
   const data = useMemo(() => ({ values, fetchedAt: null, status: 'ready' as const }), [values]);
-  if (map.status === 'failed')
-    return <LoadFailedState title={t('travel.starMap.loadFailed')} onRetry={map.retry} />;
-  if (!model) return <Spinner block="panel" label={t('travel.starMap.loading')} />;
   return (
     <StarMap
       className={className}
-      model={model}
+      model={placed}
       layer={layer}
       data={data}
-      selectedId={selectedId !== null && values.has(selectedId) ? selectedId : null}
-      onSelect={(id) => onSelect(id !== null && values.has(id) ? id : null)}
+      selectedId={selectedId !== null && placed.byId.has(selectedId) ? selectedId : null}
+      onSelect={onSelect}
       hideMyLocation
     />
   );

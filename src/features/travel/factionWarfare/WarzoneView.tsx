@@ -11,7 +11,6 @@ import {
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import {
   capturePressure,
-  heldCount,
   isHot,
   WARZONE_SIDES,
   warRows,
@@ -21,7 +20,6 @@ import {
 import type { WarfareDoc } from '@/engine/factionWarfare/warfareDoc';
 import type { FwSystemState } from '@/engine/starMap/fwNearest';
 import type { StarMapModel } from '@/engine/starMap/model';
-import { FW_COLORS } from '@/engine/starMap/layerScales';
 import { cx } from '@/lib/cx';
 import { createNumberFormat } from '@/lib/numberLocale';
 import { isStreamMode } from '@/lib/streamMode';
@@ -30,6 +28,7 @@ import { HeldHistory } from './HeldHistory';
 import { Holder, MapKey, SystemName, TugBar } from './parts';
 import { SystemsMap } from './SystemsMap';
 import { contestedText, WAR_LAYER } from './warfareLayers';
+import { unsortable, warScore } from './warViews';
 
 const ROWS = { desktop: 10, phone: 5, stream: 8 } as const;
 const WIDE = { stretch: 1.5, gap: 92 };
@@ -113,7 +112,7 @@ function warColumns(
       ),
       sortValue: (r) => r.position,
     });
-  return onAir ? columns.map((c) => ({ ...c, sortValue: undefined })) : columns;
+  return onAir ? unsortable(columns) : columns;
 }
 
 function ClosestList({
@@ -140,13 +139,14 @@ function ClosestList({
     [rows, sortValue, sort.direction]
   );
   const limit = onAir ? ROWS.stream : phone ? ROWS.phone : ROWS.desktop;
+  const shown = sorted.filter((r, i) => all || i < limit || r.id === selectedId);
   const title = t('travel.factionWarfare.closest');
   return (
     <Panel title={title} padded={false}>
       <DataTable
         label={title}
         columns={columns}
-        rows={all ? sorted : sorted.slice(0, limit)}
+        rows={shown}
         rowKey={(r) => r.id}
         selectedRowKey={selectedId}
         density={onAir ? 'default' : 'compact'}
@@ -178,11 +178,7 @@ function OnAirScore({
   age: ReactNode;
 }) {
   const { t } = useTranslation();
-  const sides = WARZONE_SIDES[zone].map((faction) => ({
-    faction,
-    color: FW_COLORS[faction],
-    held: heldCount(systems, faction),
-  }));
+  const sides = warScore(zone, systems);
   return (
     <div className="hidden space-y-2 stream:block">
       <div className="flex items-end justify-between">
@@ -211,7 +207,8 @@ export function WarzoneView({
   zone,
   systems,
   model,
-  doc,
+  changes,
+  days,
   selectedId,
   onSelect,
   age,
@@ -219,14 +216,14 @@ export function WarzoneView({
   zone: Warzone;
   systems: ReadonlyMap<number, FwSystemState>;
   model: StarMapModel;
-  doc: WarfareDoc | null;
+  changes: WarfareDoc['changes'];
+  days: WarfareDoc['days'] | null;
   selectedId: number | null;
   onSelect: (id: number | null) => void;
   age: ReactNode;
 }) {
   const { t } = useTranslation();
   const sides = WARZONE_SIDES[zone];
-  const changes = doc?.changes ?? null;
   const rows = useMemo(
     () => warRows(systems, sides, model, changes),
     [systems, sides, model, changes]
@@ -245,6 +242,7 @@ export function WarzoneView({
           className="flex min-h-0 flex-col stream:order-first lg:order-first"
         >
           <SystemsMap
+            model={model}
             values={values}
             namedIds={namedIds}
             layer={WAR_LAYER}
@@ -261,9 +259,9 @@ export function WarzoneView({
           </MapKey>
         </Panel>
       </div>
-      {doc && (
+      {days && (
         <div className="stream:hidden">
-          <HeldHistory days={doc.days} sides={sides} />
+          <HeldHistory days={days} sides={sides} />
         </div>
       )}
     </>

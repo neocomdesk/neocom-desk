@@ -76,6 +76,26 @@ export function regionLayout(
   return { points, size: Math.max(...points.flatMap((p) => [p.x, p.y])) || REGION_FRAME };
 }
 
+export function subGraph(
+  model: StarMapModel,
+  systems: readonly MapSystem[]
+): Pick<StarMapModel, 'systems' | 'byId' | 'indexOf' | 'edges' | 'neighbours'> {
+  const byId = new Map(systems.map((s) => [s.id, s]));
+  return {
+    systems,
+    byId,
+    indexOf: new Map(systems.map((s, i) => [s.id, i])),
+    edges: model.edges.flatMap((e): MapEdge[] => {
+      const a = byId.get(e.a.id);
+      const b = byId.get(e.b.id);
+      return a && b ? [{ a, b, kind: e.kind }] : [];
+    }),
+    neighbours: new Map(
+      systems.map((s) => [s.id, (model.neighbours.get(s.id) ?? []).filter((id) => byId.has(id))])
+    ),
+  };
+}
+
 const built = new WeakMap<StarMapModel, Map<number, StarMapModel>>();
 
 export function regionModel(model: StarMapModel, regionId: number): StarMapModel {
@@ -86,24 +106,12 @@ export function regionModel(model: StarMapModel, regionId: number): StarMapModel
   const members = model.systems.filter((s) => s.regionId === regionId);
   const { points, size } = regionLayout(members, REGION_GAP);
   const systems: MapSystem[] = members.map((s, i) => ({ ...s, ...points[i] }));
-  const byId = new Map(systems.map((s) => [s.id, s]));
-  const edges: MapEdge[] = model.edges.flatMap((e) => {
-    const a = byId.get(e.a.id);
-    const b = byId.get(e.b.id);
-    return a && b ? [{ a, b, kind: e.kind }] : [];
-  });
   const n = systems.length || 1;
   const view: StarMapModel = {
     ...model,
     regionView: true,
     size,
-    systems,
-    byId,
-    indexOf: new Map(systems.map((s, i) => [s.id, i])),
-    edges,
-    neighbours: new Map(
-      systems.map((s) => [s.id, (model.neighbours.get(s.id) ?? []).filter((id) => byId.has(id))])
-    ),
+    ...subGraph(model, systems),
     regions: [
       {
         id: regionId,

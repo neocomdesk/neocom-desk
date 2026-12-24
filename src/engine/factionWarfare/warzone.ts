@@ -1,4 +1,6 @@
 import { EMPIRE_FACTION_IDS, type EmpireFaction } from '@/engine/empireFactions';
+import { DAY_MS } from '@/lib/age';
+import { clamp } from '@/engine/math';
 import type { FwSystemState } from '@/engine/starMap/fwNearest';
 import type { StarMapModel } from '@/engine/starMap/model';
 import type { WarfareChange, WarfareDay } from './warfareDoc';
@@ -31,7 +33,7 @@ export const capturePressure = (row: FwSystemState) => (row.vulnerable ? 101 : r
 export const shownContested = (row: FwSystemState) => Math.min(99, row.contested);
 
 export function captureQuarters(percent: number): 0 | 1 | 2 | 3 {
-  return Math.min(3, Math.max(0, Math.floor(percent / 25))) as 0 | 1 | 2 | 3;
+  return clamp(Math.floor(percent / 25), 0, 3) as 0 | 1 | 2 | 3;
 }
 
 export function warRows(
@@ -82,19 +84,28 @@ export function heldCount(
 
 export interface HeldHistory {
   faction: EmpireFaction;
-  points: { date: string; held: number }[];
+  points: { date: string; day: number; held: number }[];
   change: number;
 }
 
 export const HISTORY_DAYS = 30;
 
+const dayNumber = (date: string) => Date.parse(date) / DAY_MS;
+
 export function heldHistory(days: readonly WarfareDay[], sides: WarSides): HeldHistory | null {
-  const shown = days.slice(-HISTORY_DAYS);
-  const latest = shown.at(-1);
+  const known = days.filter((day) => sides.some((s) => day.held.has(EMPIRE_FACTION_IDS[s])));
+  const latest = known.at(-1);
   if (!latest) return null;
+  const from = dayNumber(latest.date) - HISTORY_DAYS + 1;
+  const shown = known.filter((day) => dayNumber(day.date) >= from);
+  const start = dayNumber(shown[0].date);
   const heldOn = (day: WarfareDay, faction: EmpireFaction) =>
     day.held.get(EMPIRE_FACTION_IDS[faction]) ?? 0;
   const faction = heldOn(latest, sides[1]) > heldOn(latest, sides[0]) ? sides[1] : sides[0];
-  const points = shown.map((day) => ({ date: day.date, held: heldOn(day, faction) }));
+  const points = shown.map((day) => ({
+    date: day.date,
+    day: dayNumber(day.date) - start,
+    held: heldOn(day, faction),
+  }));
   return { faction, points, change: points[points.length - 1].held - points[0].held };
 }

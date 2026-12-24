@@ -1,5 +1,5 @@
 import type { MapSystem, StarMapModel } from './model';
-import { regionLayout } from './regionLayout';
+import { regionLayout, subGraph } from './regionLayout';
 
 const LABEL_ROOM = 0.08;
 const SIDE_ROOM = 170;
@@ -19,8 +19,7 @@ export function warzoneModel(
   { stretch, gap }: WarzoneLayout
 ): StarMapModel {
   const members = model.systems.filter((s) => ids.has(s.id));
-  if (members.length === 0)
-    return { ...model, systems: [], byId: new Map(), indexOf: new Map(), edges: [], regions: [] };
+  if (members.length === 0) return { ...model, ...subGraph(model, []), regions: [] };
   const spread = (values: number[]) => Math.max(...values) - Math.min(...values);
   const span = Math.max(spread(members.map((s) => s.x)), spread(members.map((s) => s.y)));
   const labelRoom = members
@@ -34,28 +33,15 @@ export function warzoneModel(
   }));
   const right = Math.max(...placed.map((s) => s.x));
   const top = Math.min(...placed.map((s) => s.y));
-  const systems: MapSystem[] = [
-    ...placed,
-    { ...placed[0], id: -1, name: '', x: right + SIDE_ROOM, y: size / 2 },
-    { ...placed[0], id: -2, name: '', x: right / 2, y: top - TOP_ROOM },
-  ];
-  const byId = new Map(systems.map((s) => [s.id, s]));
+  const graph = subGraph(model, placed);
   return {
     ...model,
+    ...graph,
+    edges: graph.edges.map((e) => ({ ...e, kind: 'inner' })),
     regionView: true,
     warzoneView: true,
     size: size * Math.max(1, stretch) + SIDE_ROOM,
-    systems,
-    byId,
-    indexOf: new Map(systems.map((s, i) => [s.id, i])),
-    edges: model.edges.flatMap((e) => {
-      const a = byId.get(e.a.id);
-      const b = byId.get(e.b.id);
-      return a && b ? [{ a, b, kind: 'inner' as const }] : [];
-    }),
-    neighbours: new Map(
-      systems.map((s) => [s.id, (model.neighbours.get(s.id) ?? []).filter((id) => byId.has(id))])
-    ),
+    extent: [...placed, { x: right + SIDE_ROOM, y: size / 2 }, { x: right / 2, y: top - TOP_ROOM }],
     regions: model.regions.flatMap((region) => {
       const own = placed.filter((s) => s.regionId === region.id);
       if (own.length < NAMED_REGION_SYSTEMS) return [];

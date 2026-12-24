@@ -1,8 +1,8 @@
 import { DAY_MS, MINUTE_MS } from '@/lib/age';
+import { readPublicJson } from '@/lib/publicJson';
 import { parseStoredWars, type StoredWar, type StoredWars } from '@/engine/wars';
 
 export const ACTIVE_WARS_R2_URL = 'https://data.neocomdesk.com/active-wars/wars.json';
-const R2_READ_TIMEOUT_MS = 20_000;
 const ACTIVE_WARS_REREAD_MS = 55 * MINUTE_MS;
 export const ACTIVE_WARS_POLL_MS = 15 * MINUTE_MS;
 export const ACTIVE_WARS_STALE_AFTER_MS = DAY_MS;
@@ -13,19 +13,8 @@ let lastRead: { at: number; data: unknown } | null = null;
 let reading: Promise<void> | null = null;
 
 async function readR2(): Promise<unknown> {
-  try {
-    const res = await fetch(ACTIVE_WARS_R2_URL, {
-      signal: AbortSignal.timeout(R2_READ_TIMEOUT_MS),
-    });
-    if (!res.ok) return null;
-    const body: unknown = await res.json();
-    const stored = parseStoredWars(body);
-    return stored !== null && Date.now() - stored.updatedAt <= ACTIVE_WARS_STALE_AFTER_MS
-      ? body
-      : null;
-  } catch {
-    return null;
-  }
+  const body = await readPublicJson(ACTIVE_WARS_R2_URL);
+  return freshList(body, Date.now()) === null ? null : body;
 }
 
 async function readList(): Promise<void> {

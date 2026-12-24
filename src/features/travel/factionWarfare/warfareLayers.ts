@@ -40,7 +40,7 @@ export const WAR_LAYER = defineLayer<WarRow>({
   labelKey: 'travel.starMap.layer.factionWarfare',
   load: NO_LOAD,
   dot: (_s, row) => {
-    if (!row) return { fill: null, r: 0 };
+    if (!row) return { fill: null, r: DOT };
     const color = FW_COLORS[row.faction];
     return row.vulnerable ? won(color, TEXT) : nearing(color, color, row.contested);
   },
@@ -58,7 +58,7 @@ export const INSURGENCY_LAYER = defineLayer<InsurgencySystem>({
   labelKey: 'travel.starMap.layer.factionWarfare',
   load: NO_LOAD,
   dot: (_s, system) => {
-    if (!system) return { fill: null, r: 0 };
+    if (!system) return { fill: null, r: DOT };
     if (isSuppressed(system)) return won(SUPPRESSED_COLOR, SUPPRESSED_COLOR);
     if (isCorrupted(system)) return won(DANGER_COLOR, DANGER_COLOR);
     return nearing(TEXT_DIM, DANGER_COLOR, system.corruptionPercent);

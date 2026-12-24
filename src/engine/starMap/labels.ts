@@ -27,16 +27,14 @@ interface Box {
   y: number;
   w: number;
   h: number;
+  soft?: boolean;
 }
 
 export function placeLabels<C extends LabelCandidate>(
   candidates: readonly C[],
-  blocked: readonly Box[] = [],
-  dots: readonly Box[] = []
+  blocked: readonly Box[] = []
 ): C[] {
   const grid = new Map<string, Box[]>();
-  const hard = new Set(blocked);
-  const soft = new Set(dots.filter((d) => !hard.has(d)));
   const cells = (b: Box) => {
     const out: string[] = [];
     for (let cx = Math.floor(b.x / CELL); cx <= Math.floor((b.x + b.w) / CELL); cx++)
@@ -48,7 +46,7 @@ export function placeLabels<C extends LabelCandidate>(
     cells(b).some((key) =>
       (grid.get(key) ?? []).some(
         (o) =>
-          !(overDots && soft.has(o)) &&
+          !(overDots && o.soft) &&
           b.x < o.x + o.w &&
           o.x < b.x + b.w &&
           b.y < o.y + o.h &&
@@ -63,7 +61,6 @@ export function placeLabels<C extends LabelCandidate>(
     }
   };
   blocked.forEach(add);
-  dots.forEach(add);
   const spotsFor = ({ x, leftX, width, strong }: C) => {
     if (leftX === undefined) return (strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x, dy }));
     const left = leftX - width;

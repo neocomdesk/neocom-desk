@@ -7,12 +7,11 @@ import {
   type Insurgency,
   type PirateFaction,
 } from '@/engine/factionWarfare/warfareDoc';
-import { heldCount, WARZONE_SIDES, type Warzone } from '@/engine/factionWarfare/warzone';
+import type { Warzone } from '@/engine/factionWarfare/warzone';
 import type { FwSystemState } from '@/engine/starMap/fwNearest';
-import { FW_COLORS } from '@/engine/starMap/layerScales';
 import { cx } from '@/lib/cx';
 import { TugBar } from './parts';
-import { insurgencyOf, PIRATES, WARZONES, type WarView } from './warViews';
+import { insurgencyOf, PIRATES, warScore, WARZONES, type WarView } from './warViews';
 
 type Wars = ReadonlyMap<number, FwSystemState> | null;
 type Insurgencies = readonly Insurgency[] | null;
@@ -36,8 +35,8 @@ function StatusCard({
         focusRingClassName,
         'flex min-w-0 flex-col gap-2 rounded-xs border p-3 text-left',
         selected
-          ? 'border-accent bg-accent/10 shadow-[inset_0_-2px_0_var(--color-accent)]'
-          : 'border-line bg-panel/85 hover:bg-panel-2'
+          ? 'border-accent bg-accent/10 active:bg-accent/22 shadow-[inset_0_-2px_0_var(--color-accent)]'
+          : 'border-line bg-panel/85 hover:bg-panel-2 active:bg-panel'
       )}
     >
       {children}
@@ -52,11 +51,7 @@ interface CardProps {
 
 function WarzoneCard({ zone, wars, ...card }: CardProps & { zone: Warzone; wars: Wars }) {
   const { t } = useTranslation();
-  const sides = WARZONE_SIDES[zone].map((faction) => ({
-    faction,
-    color: FW_COLORS[faction],
-    held: wars ? heldCount(wars, faction) : 0,
-  }));
+  const sides = warScore(zone, wars);
   return (
     <StatusCard {...card}>
       <span className="flex items-baseline justify-between gap-2">

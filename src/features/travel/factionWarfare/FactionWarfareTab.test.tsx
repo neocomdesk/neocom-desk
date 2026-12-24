@@ -183,12 +183,39 @@ describe('FactionWarfareTab', () => {
     expect(await screen.findByText("Couldn't load the insurgencies")).toBeInTheDocument();
   });
 
-  it('marks the linked system in the list and on the map, and ignores padding dots', async () => {
+  it('drops 24 hour changes that are too old to be true', async () => {
+    state.doc.mockResolvedValue(doc({ updatedAt: Date.now() - 2 * 3_600_000 }));
+    open();
+    await screen.findByText('+2 since Dec 1');
+    expect(screen.queryByRole('columnheader', { name: /24h/ })).toBeNull();
+  });
+
+  it.each([
+    ['', 'wars'],
+    ['?war=guristas', 'insurgencies'],
+  ])('warns when the figures are hours old (%s)', async (search) => {
+    const old = Date.now() - 3 * 3_600_000;
+    state.wars.mockResolvedValue({ values: wars(), fetchedAt: new Date(old) });
+    state.doc.mockResolvedValue(doc({ insurgencies: { ...doc().insurgencies!, updatedAt: old } }));
+    open(search);
+    expect(await screen.findByText(/showing cached data/i)).toBeInTheDocument();
+  });
+
+  it('adds a linked system that ranks below the shown rows', async () => {
+    open('?system=1');
+    const rows = within(await screen.findByRole('table'))
+      .getAllByRole('row')
+      .slice(1);
+    expect(rows).toHaveLength(11);
+    expect(rows[10]).toHaveTextContent('System 1');
+  });
+
+  it('marks the linked system in the list and on the map, and clears it again', async () => {
     open('?system=14');
     await screen.findByRole('table');
     const map = () => state.map as StarMapProps;
     expect(map().selectedId).toBe(14);
-    map().onSelect(-1);
+    map().onSelect(null);
     await vi.waitFor(() => expect(map().selectedId).toBeNull());
   });
 });

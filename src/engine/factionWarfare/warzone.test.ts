@@ -105,11 +105,26 @@ describe('heldHistory', () => {
     expect(heldHistory([day('2026-12-23', 40, 30), day('2026-12-24', 33, 37)], SOUTH)).toEqual({
       faction: 'minmatar',
       points: [
-        { date: '2026-12-23', held: 30 },
-        { date: '2026-12-24', held: 37 },
+        { date: '2026-12-23', day: 0, held: 30 },
+        { date: '2026-12-24', day: 1, held: 37 },
       ],
       change: 7,
     });
+  });
+  it('keeps gaps in the saved days, covers 30 calendar days and skips a day it knows nothing of', () => {
+    const history = heldHistory(
+      [
+        day('2026-11-01', 40, 30),
+        day('2026-12-10', 41, 29),
+        { date: '2026-12-11', held: new Map() },
+        day('2026-12-24', 42, 28),
+      ],
+      SOUTH
+    );
+    expect(history?.points.map((p) => [p.date, p.day])).toEqual([
+      ['2026-12-10', 0],
+      ['2026-12-24', 14],
+    ]);
   });
   it('has nothing to say without a stored day', () => {
     expect(heldHistory([], SOUTH)).toBeNull();
@@ -122,7 +137,8 @@ describe('warzoneModel', () => {
     gap: 92,
   });
   it('keeps only the warzone, its gates and its region name', () => {
-    expect(model.systems.filter((s) => s.id > 0).map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(model.systems.map((s) => s.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(model.extent!.length).toBeGreaterThan(model.systems.length);
     expect(model.edges).toHaveLength(5);
     expect(model.regions.map((r) => r.name)).toEqual(['Metropolis']);
   });

@@ -28,6 +28,9 @@ import type { FrameState, Projection } from './starMapRender';
 const REGION_EDGE_PX = 4;
 const NAME_ONLY_BELOW_PX = 640;
 
+const MAP_LABELS = { regionsWithNames: false, rest: true, bothSides: false, edges: false };
+const WARZONE_LABELS = { regionsWithNames: true, rest: false, bothSides: true, edges: true };
+
 type MapLabel = LabelCandidate & ({ kind: 'system' } | { kind: 'region'; text: string });
 
 const widths = new Map<string, number>();
@@ -86,6 +89,7 @@ export function drawLabels(
 ): LabelBox[] {
   const { model, layer } = st;
   const systems = model.systems;
+  const policy = model.warzoneView ? WARZONE_LABELS : MAP_LABELS;
   const { rank, gap, notes } = labelMarks({
     selectedId: st.selectedId,
     neighbourIds: st.selectedId === null ? [] : (model.neighbours.get(st.selectedId) ?? []),
@@ -142,8 +146,8 @@ export function drawLabels(
       kind: 'system',
       id: s.id,
       x: frame.sx[i] + offset,
-      leftX: model.warzoneView && strong ? frame.sx[i] - offset : undefined,
-      overDots: model.warzoneView && strong,
+      leftX: policy.bothSides && strong ? frame.sx[i] - offset : undefined,
+      overDots: policy.bothSides && strong,
       y: frame.sy[i],
       width: textWidth(ctx, font, nameOf(s)) + figWidth,
       shortWidth:
@@ -154,28 +158,29 @@ export function drawLabels(
     };
   };
   const regions =
-    (room && !model.warzoneView) || st.depth?.sideOn
+    (room && !policy.regionsWithNames) || st.depth?.sideOn
       ? []
       : regionCandidates(ctx, st, regionFont, regionPx);
   const scale = dotScale(st);
   const dots = room
     ? frame.visible.map((i) => {
         const r = dotRadius(layer.styles[i].r, scale);
-        return { x: frame.sx[i] - r, y: frame.sy[i] - r, w: 2 * r, h: 2 * r };
+        return {
+          x: frame.sx[i] - r,
+          y: frame.sy[i] - r,
+          w: 2 * r,
+          h: 2 * r,
+          soft: !rank.has(systems[i].id),
+        };
       })
     : [];
   const placed = placeLabels(
     [
       ...important.map(systemCandidate),
       ...regions,
-      ...(model.warzoneView ? [] : rest).map(systemCandidate),
+      ...(policy.rest ? rest : []).map(systemCandidate),
     ],
-    [
-      ...(st.controls ? [st.controls] : []),
-      ...(model.warzoneView ? edges(st.size) : []),
-      ...(model.warzoneView ? dots.filter((_, i) => rank.has(systems[frame.visible[i]].id)) : []),
-    ],
-    dots
+    [...(st.controls ? [st.controls] : []), ...(policy.edges ? edges(st.size) : []), ...dots]
   );
   const regionBoxes: LabelBox[] = [];
   for (const p of placed) {

@@ -1,6 +1,6 @@
 import { cx } from '@/lib/cx';
 
-export type ProgressBarTone = 'accent' | 'neutral' | 'success' | 'warning' | 'danger';
+export type ProgressBarTone = 'accent' | 'neutral' | 'text' | 'success' | 'warning' | 'danger';
 
 interface ProgressBarProps {
   /** @summary The bar's accessible name; ignored when `decorative`. */
@@ -18,6 +18,7 @@ interface ProgressBarProps {
 const TONE_CLASS: Record<ProgressBarTone, string> = {
   accent: 'bg-accent',
   neutral: 'bg-line-bright',
+  text: 'bg-text',
   success: 'bg-success',
   warning: 'bg-warning',
   danger: 'bg-danger',

@@ -36,6 +36,7 @@ export interface StarMapModel {
   regionName: (id: number) => string;
   constellationName: (id: number) => string;
   regionView?: boolean;
+  extent?: readonly { x: number; y: number }[];
   warzoneView?: boolean;
 }
 

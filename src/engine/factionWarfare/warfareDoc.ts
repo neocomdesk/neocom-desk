@@ -1,4 +1,8 @@
 import { isFiniteNumber, isPlainRecord } from '@/engine/guards';
+import type {
+  InsurgencySnapshot,
+  InsurgencySystemSnapshot,
+} from '../../../functions/src/factionWarfareSnapshot';
 
 export type PirateFaction = 'guristas' | 'angel';
 
@@ -14,27 +18,13 @@ export interface WarfareDay {
   held: ReadonlyMap<number, number>;
 }
 
-export interface InsurgencySystem {
-  id: number;
-  corruption: number;
-  corruptionPercent: number;
-  suppression: number;
-  suppressionPercent: number;
-}
-
-export interface Insurgency {
-  pirateFactionId: number;
-  baseSystemId: number;
-  corruptionNeeded: number;
-  suppressionNeeded: number;
-  systems: readonly InsurgencySystem[];
-}
+export type { InsurgencySnapshot as Insurgency, InsurgencySystemSnapshot as InsurgencySystem };
 
 export interface WarfareDoc {
   updatedAt: number;
   changes: ReadonlyMap<number, WarfareChange> | null;
   days: readonly WarfareDay[];
-  insurgencies: { updatedAt: number; active: readonly Insurgency[] } | null;
+  insurgencies: { updatedAt: number; active: readonly InsurgencySnapshot[] } | null;
 }
 
 function numbersById(value: unknown): Map<number, number> {
@@ -55,36 +45,22 @@ function parseChanges(value: unknown): WarfareDoc['changes'] {
   );
 }
 
-function parseSystem(value: unknown): InsurgencySystem[] {
-  if (!isPlainRecord(value)) return [];
-  const { id, corruption, corruptionPercent, suppression, suppressionPercent } = value;
-  return isFiniteNumber(id) &&
-    isFiniteNumber(corruption) &&
-    isFiniteNumber(corruptionPercent) &&
-    isFiniteNumber(suppression) &&
-    isFiniteNumber(suppressionPercent)
-    ? [{ id, corruption, corruptionPercent, suppression, suppressionPercent }]
-    : [];
-}
+const isSystem = (value: unknown): value is InsurgencySystemSnapshot =>
+  isPlainRecord(value) &&
+  isFiniteNumber(value.id) &&
+  isFiniteNumber(value.corruption) &&
+  isFiniteNumber(value.corruptionPercent) &&
+  isFiniteNumber(value.suppression) &&
+  isFiniteNumber(value.suppressionPercent);
 
-function parseInsurgency(value: unknown): Insurgency[] {
-  if (!isPlainRecord(value) || !Array.isArray(value.systems)) return [];
-  const { pirateFactionId, baseSystemId, corruptionNeeded, suppressionNeeded, systems } = value;
-  return isFiniteNumber(pirateFactionId) &&
-    isFiniteNumber(baseSystemId) &&
-    isFiniteNumber(corruptionNeeded) &&
-    isFiniteNumber(suppressionNeeded)
-    ? [
-        {
-          pirateFactionId,
-          baseSystemId,
-          corruptionNeeded,
-          suppressionNeeded,
-          systems: systems.flatMap(parseSystem),
-        },
-      ]
-    : [];
-}
+const isInsurgency = (value: unknown): value is InsurgencySnapshot =>
+  isPlainRecord(value) &&
+  isFiniteNumber(value.pirateFactionId) &&
+  isFiniteNumber(value.baseSystemId) &&
+  isFiniteNumber(value.corruptionNeeded) &&
+  isFiniteNumber(value.suppressionNeeded) &&
+  Array.isArray(value.systems) &&
+  value.systems.every(isSystem);
 
 export function parseWarfareDoc(body: unknown): WarfareDoc | null {
   if (!isPlainRecord(body) || !isFiniteNumber(body.updatedAt)) return null;
@@ -100,21 +76,19 @@ export function parseWarfareDoc(body: unknown): WarfareDoc | null {
     insurgencies:
       isPlainRecord(insurgencies) &&
       isFiniteNumber(insurgencies.updatedAt) &&
-      Array.isArray(insurgencies.active)
-        ? {
-            updatedAt: insurgencies.updatedAt,
-            active: insurgencies.active.flatMap(parseInsurgency),
-          }
+      Array.isArray(insurgencies.active) &&
+      insurgencies.active.every(isInsurgency)
+        ? { updatedAt: insurgencies.updatedAt, active: insurgencies.active }
         : null,
   };
 }
 
 const FULL = 100;
 
-export const isCorrupted = (s: InsurgencySystem) => s.corruptionPercent >= FULL;
-export const isSuppressed = (s: InsurgencySystem) => s.suppressionPercent >= FULL;
+export const isCorrupted = (s: InsurgencySystemSnapshot) => s.corruptionPercent >= FULL;
+export const isSuppressed = (s: InsurgencySystemSnapshot) => s.suppressionPercent >= FULL;
 
-export function insurgencyRace(insurgency: Insurgency) {
+export function insurgencyRace(insurgency: InsurgencySnapshot) {
   return {
     corrupted: insurgency.systems.filter(isCorrupted).length,
     suppressed: insurgency.systems.filter(isSuppressed).length,
