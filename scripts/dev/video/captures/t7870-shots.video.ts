@@ -148,9 +148,17 @@ for (const { name, width, height } of SIZES) {
       if (state === 'off' || state === 'on') {
         await page
           .getByRole('button', {
-            name: state === 'off' ? /^Turn on|einschalten$/ : /^Turn off|^Ausschalten$/,
+            name: state === 'off' ? /^Turn on|einschalten$/ : /^Turn off|ausschalten$/,
           })
           .click();
+        await page.getByRole('dialog').last().waitFor();
+        await page.waitForTimeout(500);
+        await page.screenshot({ path: `${OUT}/${state}-dialog-${name}.png`, scale: 'css' });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(500);
+      }
+      if (state === 'stopped') {
+        await page.getByRole('button', { name: /^What disabling|^Was das Ausschalten/ }).click();
         await page.getByRole('dialog').last().waitFor();
         await page.waitForTimeout(500);
         await page.screenshot({ path: `${OUT}/${state}-dialog-${name}.png`, scale: 'css' });

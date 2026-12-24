@@ -24279,11 +24279,7 @@
       "source": {
         "off": "Verluste, die nie bei zKillboard ankommen, können in dieser Liste fehlen.",
         "askDirector": "Ein Direktor kann Corporation-Killmails einschalten, damit alle hier stehen.",
-        "on": "Corporation-Killmails sind mit der Anmeldung von {{name}} eingeschaltet.",
-        "firstRead": "Erstes Auslesen innerhalb von 15 Minuten.",
-        "lastRead": "Zuletzt gelesen: {{age}}",
-        "late": "Seit über 3 Stunden war kein Auslesen erfolgreich, daher können neue Verluste fehlen.",
-        "stopped": "Corporation-Killmails gestoppt: {{reason}}.",
+        "failing": "Corporation-Killmails können mit der Anmeldung von {{name}} nicht im Hintergrund abgerufen werden.",
         "reason": {
           "role-lost": "{{name}} ist kein Direktor mehr",
           "left-corp": "{{name}} hat die Corporation verlassen",
@@ -24294,21 +24290,33 @@
         },
         "turnOn": "Corporation-Killmails einschalten",
         "turnOff": "Ausschalten",
-        "dismiss": "Schließen",
+        "turnOffKillmails": "Corporation-Killmails ausschalten",
+        "reauthorize": "Erneut autorisieren",
+        "setup": "Einrichten",
+        "disable": "Ausschalten",
+        "disableInfo": {
+          "title": "Was das Ausschalten bewirkt",
+          "text": "Verluste kommen weiterhin an, wenn Mitglieder die App öffnen. Corporation-Killmails werden nicht mehr geprüft, solange sie geschlossen ist.",
+          "bot": "Ohne den Discord-Bot senden die Apps der Mitglieder keine Verluste."
+        },
         "continue": "Weiter zur EVE-Anmeldung",
+        "lead": "Alle Verluste der Mitglieder hier sehen, auch solche, die nicht bei zKillboard sind.",
         "reads": {
           "label": "Liest",
-          "text": "Die Killmails der Corporation, alle 15 Minuten, mit der EVE-Anmeldung von {{name}}. Verluste kommen auf diese Liste, auch wenn sie nicht bei zKillboard sind. Neue werden auch in Ihrem Discord-Kanal für Verluste gepostet, falls Sie einen haben."
+          "text": "Corporation-Killmails, alle 15 Minuten"
         },
         "keeps": {
-          "label": "Speichert auf unserem Server",
-          "text": "Jeden Verlust 30 Tage lang: Pilot, Schiff, System, Wert und Killmail. Abschüsse werden nicht gespeichert. Außerdem eine verschlüsselte Anmeldung für {{name}}. Sie kann nur die Corporation-Killmails und die Corporation-Rollen von {{name}} lesen."
+          "label": "Speichert",
+          "text": "Verluste, 30 Tage auf unserem Server. Keine Abschüsse."
+        },
+        "login": {
+          "label": "Anmeldung",
+          "text": "{{name}}, verschlüsselt auf unserem Server. Liest nur Killmails und Corporation-Rollen."
         },
         "stops": {
           "label": "Endet",
           "text": "Wenn ein Direktor es ausschaltet oder {{name}} kein Direktor mehr ist. Die Anmeldung wird dann gelöscht."
         },
-        "members": "Solange das Auslesen funktioniert, senden die Apps der Mitglieder ihre eigenen Verluste nicht.",
         "offTitle": "Corporation-Killmails ausschalten?",
         "offBody": "Löscht die gespeicherte Anmeldung von {{name}} jetzt von unserem Server. Bereits gelistete Verluste bleiben ihre 30 Tage.",
         "result": {

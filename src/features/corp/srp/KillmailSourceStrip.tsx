@@ -2,23 +2,23 @@ import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { beginCorpKillmailsLogin } from '@/app/loginFlow';
 import { Button, LiveNote, Modal, NeedsConnection } from '@/components/ui';
-import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { DialogFooter } from '@/components/ui/DialogFooter';
+import { IconButton } from '@/components/ui/IconButton';
+import { Info } from '@/components/ui/icons';
 import { InlineError } from '@/components/ui/InlineError';
 import { SeverityIcon } from '@/components/ui/SeverityIcon';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { useCharacterNames } from '@/features/character/useCharacters';
-import { formatAge } from '@/lib/age';
-import { useNow } from '@/lib/useNow';
 import { useActiveCharacter } from '@/stores/activeCharacter';
+import { useOnline } from '@/stores/network';
 import { useActiveCorporationId } from '../owner';
 import type { KillmailSource } from '../srpClaimTypes';
 import { returnedGrantText, useReturnedGrant } from '../returnedGrant';
 import { turnOffCorpKillmails } from './killmailGrant';
-import { killmailStopText } from './killmailStopText';
 
 const RESULT = 'srp.detected.source.result';
-const FACTS = ['reads', 'keeps', 'stops'] as const;
+const FACTS = ['reads', 'keeps', 'login', 'stops'] as const;
+const HOLDER_GONE = ['role-lost', 'left-corp'];
 
 export function KillmailSourceStrip({
   source,
@@ -31,20 +31,20 @@ export function KillmailSourceStrip({
   const characterId = useActiveCharacter((s) => s.activeCharacterId);
   const corporationId = useActiveCorporationId();
   const names = useCharacterNames();
-  const now = useNow();
-  const [dialog, setDialog] = useState<'on' | 'off' | null>(null);
-  const [busy, setBusy] = useState(false);
+  const online = useOnline();
+  const [dialog, setDialog] = useState<'on' | 'info' | null>(null);
+  const [busy, setBusy] = useState<'login' | 'disable' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [returned, clearReturned] = useReturnedGrant('corpKillmailGrant');
   const mainButton = useRef<HTMLButtonElement>(null);
-  const { status, canManage, lastReadAt, late, characterName: holder = '' } = source;
+  const { status, canManage, late, characterName: holder = '' } = source;
   const isHolder = source.characterId === characterId;
   const nameOf = (id: number) => names.get(id) ?? '';
   const result = returned?.status === 'on' ? undefined : returned;
   if (characterId === null || corporationId === null) return null;
   if (status === 'off' && !canManage && !result) return null;
 
-  const isOn = status === 'on';
+  const failing = status === 'stopped' || (status === 'on' && late === true);
   const failure =
     error ??
     (result?.status === 'failed' ? returnedGrantText(t, RESULT, result, nameOf) : undefined);
@@ -52,81 +52,80 @@ export function KillmailSourceStrip({
     clearReturned();
     setError(message);
   };
-  const turnOff = async () => {
-    await turnOffCorpKillmails({ characterId, corporationId, asHolder: isHolder });
-    show(null);
-    onChanged();
-  };
-  const dismiss = async () => {
-    setBusy(true);
+  const disable = async () => {
+    setBusy('disable');
     try {
-      await turnOff();
+      await turnOffCorpKillmails({ characterId, corporationId, asHolder: isHolder });
+      show(null);
+      onChanged();
       mainButton.current?.focus();
     } catch {
       show(t(`${RESULT}.offFailed`));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   const turnOn = () => {
-    setBusy(true);
+    setBusy('login');
     beginCorpKillmailsLogin(characterId, corporationId).catch(() => {
-      setBusy(false);
+      setBusy(null);
       setDialog(null);
       show(t(`${RESULT}.failed.generic`));
     });
   };
-  const on = t('srp.detected.source.on', { name: holder });
-  const lastRead =
-    lastReadAt === undefined
-      ? ''
-      : t('srp.detected.source.lastRead', { age: formatAge(Math.max(0, now - lastReadAt), t) });
-  let warning: string | undefined;
-  if (isOn && late) warning = [on, t('srp.detected.source.late'), lastRead].join(' ').trim();
-  if (status === 'stopped') {
-    warning = t('srp.detected.source.stopped', {
-      reason: killmailStopText(t, source.stoppedReason ?? '', holder),
-    });
-  }
+  const holderGone = status === 'stopped' && HOLDER_GONE.includes(source.stoppedReason ?? '');
+  const mainLabel = holderGone ? 'setup' : failing ? 'reauthorize' : 'turnOn';
+  const straightToLogin = mainLabel === 'reauthorize' && isHolder && online;
+  const pressMain = () => {
+    if (straightToLogin) turnOn();
+    else setDialog('on');
+  };
+
+  if (status === 'on' && !failing && !failure && !result) return null;
 
   return (
     <>
       <div className="space-y-2 border-b border-line px-3 py-2 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          {warning ? (
-            <Warning>
-              <p>{warning}</p>
-            </Warning>
-          ) : (
-            <p className="min-w-0 text-text-dim">
-              {isOn ? (
-                <>
-                  <span className="text-text">{on}</span>{' '}
-                  {lastRead || t('srp.detected.source.firstRead')}
-                </>
-              ) : (
-                t('srp.detected.source.off')
+        {(status === 'off' || failing) && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            {failing ? (
+              <Warning>
+                <p>{t('srp.detected.source.failing', { name: holder })}</p>
+              </Warning>
+            ) : (
+              <p className="min-w-0 text-text-dim">{t('srp.detected.source.off')}</p>
+            )}
+            <div className="flex flex-wrap gap-2 empty:hidden">
+              {canManage && (
+                <Button
+                  ref={mainButton}
+                  size="sm"
+                  variant={failing ? 'accent' : 'ghost'}
+                  loading={failing && busy === 'login'}
+                  aria-haspopup={straightToLogin ? undefined : 'dialog'}
+                  onClick={pressMain}
+                >
+                  {t(`srp.detected.source.${mainLabel}`)}
+                </Button>
               )}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2 empty:hidden">
-            {status === 'stopped' && (canManage || isHolder) && (
-              <Button size="sm" loading={busy} onClick={() => void dismiss()}>
-                {t('srp.detected.source.dismiss')}
-              </Button>
-            )}
-            {(canManage || (isOn && isHolder)) && (
-              <Button
-                ref={mainButton}
-                size="sm"
-                aria-haspopup="dialog"
-                onClick={() => setDialog(isOn ? 'off' : 'on')}
-              >
-                {t(isOn ? 'srp.detected.source.turnOff' : 'srp.detected.source.turnOn')}
-              </Button>
-            )}
+              {failing && (canManage || isHolder) && (
+                <div className="flex gap-1">
+                  <Button size="sm" loading={busy === 'disable'} onClick={() => void disable()}>
+                    {t('srp.detected.source.disable')}
+                  </Button>
+                  <IconButton
+                    size="sm"
+                    variant="plain"
+                    icon={<Info aria-hidden size={16} />}
+                    label={t('srp.detected.source.disableInfo.title')}
+                    aria-haspopup="dialog"
+                    onClick={() => setDialog('info')}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
         {failure && <InlineError>{failure}</InlineError>}
         {result?.status === 'cancelled' && (
           <LiveNote className="text-text-dim">
@@ -147,32 +146,36 @@ export function KillmailSourceStrip({
           <DialogFooter>
             <Button onClick={() => setDialog(null)}>{t('communities.cancel')}</Button>
             <NeedsConnection>
-              <Button variant="primary" loading={busy} onClick={turnOn}>
+              <Button variant="primary" loading={busy === 'login'} onClick={turnOn}>
                 {t('srp.detected.source.continue')}
               </Button>
             </NeedsConnection>
           </DialogFooter>
         }
       >
-        <dl className="space-y-3 text-sm">
+        <p className="text-sm">{t('srp.detected.source.lead')}</p>
+        <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 divide-y divide-line border-t border-line text-sm">
           {FACTS.map((fact) => (
-            <div key={fact} className="space-y-0.5">
+            <div
+              key={fact}
+              className="col-span-2 grid grid-cols-subgrid items-baseline py-2 last:pb-0"
+            >
               <dt className={eyebrowClassName}>{t(`srp.detected.source.${fact}.label`)}</dt>
               <dd>{t(`srp.detected.source.${fact}.text`, { name: nameOf(characterId) })}</dd>
             </div>
           ))}
         </dl>
-        <p className="mt-3 text-xs text-text-dim">{t('srp.detected.source.members')}</p>
       </Modal>
-      <ConfirmDialog
-        open={dialog === 'off'}
-        title={t('srp.detected.source.offTitle')}
-        body={t('srp.detected.source.offBody', { name: holder })}
-        actionLabel={t('srp.detected.source.turnOff')}
-        failedLabel={t('srp.detected.source.result.offFailed')}
-        onConfirm={turnOff}
+      <Modal
+        open={dialog === 'info'}
         onClose={() => setDialog(null)}
-      />
+        title={t('srp.detected.source.disableInfo.title')}
+      >
+        <div className="space-y-2 text-sm">
+          <p>{t('srp.detected.source.disableInfo.text')}</p>
+          <p className="text-text-dim">{t('srp.detected.source.disableInfo.bot')}</p>
+        </div>
+      </Modal>
     </>
   );
 }

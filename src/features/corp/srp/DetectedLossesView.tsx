@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
+  DataAgeBadge,
   DataTable,
   EmptyState,
   LoadFailedState,
@@ -18,6 +20,7 @@ import { useIsPhone } from '@/lib/useIsPhone';
 import { useKillmailInfoModalStore } from '@/stores/killmailInfoModal';
 import type { DetectedLossRow, KillmailSource } from '../srpClaimTypes';
 import { KillmailSourceStrip } from './KillmailSourceStrip';
+import { KillmailTurnOff } from './KillmailTurnOff';
 import { useDetectedLosses } from './useDetectedLosses';
 import { useSrpClaimNames } from './useSrpClaimNames';
 
@@ -35,6 +38,7 @@ export function DetectedLossesView() {
   const names = useSrpClaimNames();
   const load = useDetectedLosses();
   const showKillmail = useKillmailInfoModalStore((s) => s.show);
+  const heading = useRef<HTMLHeadingElement>(null);
   const rows = load.data?.losses ?? [];
   const source = load.data?.killmailSource;
   const pilots = usePartyNames(
@@ -129,7 +133,26 @@ export function DetectedLossesView() {
   return (
     <Panel
       title={t('srp.detected.title')}
-      meta={<span className="text-xs text-text-dim">{t('srp.detected.meta')}</span>}
+      headingRef={heading}
+      meta={
+        <>
+          <span className="text-xs text-text-dim">{t('srp.detected.meta')}</span>
+          {source?.status === 'on' && source.lastReadAt !== undefined && (
+            <DataAgeBadge date={new Date(source.lastReadAt)} alwaysVisible className="shrink-0" />
+          )}
+        </>
+      }
+      actions={
+        source && (
+          <KillmailTurnOff
+            source={source}
+            onChanged={() => {
+              heading.current?.focus();
+              load.retry();
+            }}
+          />
+        )
+      }
       padded={false}
     >
       {source && <KillmailSourceStrip source={source} onChanged={load.retry} />}

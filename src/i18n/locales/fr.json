@@ -25379,11 +25379,7 @@
       "source": {
         "off": "Les pertes qui n’arrivent jamais sur zKillboard peuvent manquer dans cette liste.",
         "askDirector": "Un Directeur peut activer les killmails de la corporation pour les voir toutes.",
-        "on": "Les killmails de la corporation sont activés avec la connexion de {{name}}.",
-        "firstRead": "Première lecture dans les 15 minutes.",
-        "lastRead": "Dernière lecture : {{age}}.",
-        "late": "Aucune lecture n’a réussi depuis plus de 3 heures : de nouvelles pertes peuvent manquer.",
-        "stopped": "Les killmails de la corporation se sont arrêtés : {{reason}}.",
+        "failing": "Impossible de récupérer les killmails de la corporation en arrière-plan avec la connexion de {{name}}.",
         "reason": {
           "role-lost": "{{name}} n’est plus Directeur",
           "left-corp": "{{name}} a quitté la corporation",
@@ -25394,21 +25390,33 @@
         },
         "turnOn": "Activer les killmails de la corporation",
         "turnOff": "Désactiver",
-        "dismiss": "Ignorer",
+        "turnOffKillmails": "Désactiver les killmails de la corporation",
+        "reauthorize": "Réautoriser",
+        "setup": "Configurer",
+        "disable": "Désactiver",
+        "disableInfo": {
+          "title": "Effet de la désactivation",
+          "text": "Les pertes arrivent toujours quand les membres ouvrent l’application. Les killmails de la corporation ne sont plus vérifiés quand elle est fermée.",
+          "bot": "Sans le bot Discord, les applications des membres n’envoient pas de pertes."
+        },
         "continue": "Continuer vers la connexion EVE",
+        "lead": "Voyez ici toutes les pertes des membres, même absentes de zKillboard.",
         "reads": {
           "label": "Lit",
-          "text": "Les killmails de la corporation, toutes les 15 minutes, avec la connexion EVE de {{name}}. Les pertes vont dans cette liste, même si elles ne sont pas sur zKillboard. Les nouvelles sont aussi publiées dans votre salon Discord des pertes, si vous en avez un."
+          "text": "Killmails de la corporation, toutes les 15 minutes"
         },
         "keeps": {
-          "label": "Conserve sur notre serveur",
-          "text": "Chaque perte pendant 30 jours : pilote, vaisseau, système, valeur et killmail. Les kills ne sont pas conservés. Aussi une connexion chiffrée pour {{name}}. Elle ne peut lire que les killmails de la corporation et les rôles de corporation de {{name}}."
+          "label": "Conserve",
+          "text": "Pertes, 30 jours sur notre serveur. Aucun kill."
+        },
+        "login": {
+          "label": "Connexion",
+          "text": "{{name}}, chiffrée sur notre serveur. Ne lit que les killmails et les rôles de corporation."
         },
         "stops": {
           "label": "S’arrête",
           "text": "Quand un Directeur les désactive, ou que {{name}} n’est plus Directeur. La connexion est alors supprimée."
         },
-        "members": "Tant que ces lectures fonctionnent, les applications des membres n’envoient pas leurs propres pertes.",
         "offTitle": "Désactiver les killmails de la corporation ?",
         "offBody": "Supprime maintenant de notre serveur la connexion enregistrée de {{name}}. Les pertes déjà listées restent leurs 30 jours.",
         "result": {

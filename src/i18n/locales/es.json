@@ -25379,11 +25379,7 @@
       "source": {
         "off": "En esta lista pueden faltar pérdidas que nunca llegan a zKillboard.",
         "askDirector": "Un Director puede activar los killmails de la corporación para verlas todas.",
-        "on": "Los killmails de la corporación están activados con el inicio de sesión de {{name}}.",
-        "firstRead": "Primera lectura en 15 minutos o menos.",
-        "lastRead": "Última lectura: {{age}}.",
-        "late": "Ninguna lectura ha funcionado en más de 3 horas, así que pueden faltar pérdidas nuevas.",
-        "stopped": "Los killmails de la corporación se detuvieron: {{reason}}.",
+        "failing": "No se pueden obtener los killmails de la corporación en segundo plano con el inicio de sesión de {{name}}.",
         "reason": {
           "role-lost": "{{name}} ya no es Director",
           "left-corp": "{{name}} dejó la corporación",
@@ -25394,21 +25390,33 @@
         },
         "turnOn": "Activar killmails de la corporación",
         "turnOff": "Desactivar",
-        "dismiss": "Descartar",
+        "turnOffKillmails": "Desactivar killmails de la corporación",
+        "reauthorize": "Reautorizar",
+        "setup": "Configurar",
+        "disable": "Desactivar",
+        "disableInfo": {
+          "title": "Qué ocurre al desactivar",
+          "text": "Las pérdidas siguen llegando cuando los miembros abren la app. Los killmails de la corporación ya no se comprueban mientras está cerrada.",
+          "bot": "Sin el bot de Discord, las apps de los miembros no envían pérdidas."
+        },
         "continue": "Continuar al inicio de sesión de EVE",
+        "lead": "Mira aquí todas las pérdidas de los miembros, aunque no estén en zKillboard.",
         "reads": {
           "label": "Lee",
-          "text": "Los killmails de la corporación, cada 15 minutos, con el inicio de sesión de EVE de {{name}}. Las pérdidas van a esta lista, aunque no estén en zKillboard. Las nuevas también se publican en tu canal de pérdidas de Discord, si tienes uno."
+          "text": "Killmails de la corporación, cada 15 minutos"
         },
         "keeps": {
-          "label": "Guarda en nuestro servidor",
-          "text": "Cada pérdida durante 30 días: piloto, nave, sistema, valor y killmail. Las bajas causadas no se guardan. También un inicio de sesión cifrado de {{name}}. Solo puede leer los killmails de la corporación y los roles de corporación de {{name}}."
+          "label": "Guarda",
+          "text": "Pérdidas, 30 días en nuestro servidor. Sin bajas causadas."
+        },
+        "login": {
+          "label": "Sesión",
+          "text": "{{name}}, cifrada en nuestro servidor. Solo lee killmails y roles de corporación."
         },
         "stops": {
           "label": "Se detiene",
           "text": "Cuando un Director lo desactiva o {{name}} deja de ser Director. Entonces se borra el inicio de sesión."
         },
-        "members": "Mientras estas lecturas funcionen, las apps de los miembros no envían sus propias pérdidas.",
         "offTitle": "¿Desactivar los killmails de la corporación?",
         "offBody": "Borra ahora de nuestro servidor el inicio de sesión guardado de {{name}}. Las pérdidas ya listadas siguen sus 30 días.",
         "result": {

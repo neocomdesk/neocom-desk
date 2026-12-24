@@ -18,12 +18,14 @@ vi.mock('../owner', () => ({ useActiveCorporationId: () => 98000001 }));
 
 import type { KillmailSource } from '../srpClaimTypes';
 import { KillmailSourceStrip } from './KillmailSourceStrip';
+import { KillmailTurnOff } from './KillmailTurnOff';
 
 const changed = vi.fn();
 const HELD = { characterId: 1, characterName: 'Mira Sol' };
 const show = (source: KillmailSource, state: unknown = null) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: '/corp/srp/detected', state }]}>
+      <KillmailTurnOff source={source} onChanged={changed} />
       <KillmailSourceStrip source={source} onChanged={changed} />
     </MemoryRouter>
   );
@@ -39,8 +41,10 @@ describe('KillmailSourceStrip', () => {
     show({ status: 'off', canManage: true });
     await userEvent.click(screen.getByRole('button', { name: 'Turn on corporation killmails' }));
     const dialog = within(screen.getByRole('dialog'));
-    expect(dialog.getByText(/every 15 minutes, with Mira Sol's EVE login/)).toBeInTheDocument();
-    expect(dialog.getByText(/Kills are not kept/)).toBeInTheDocument();
+    expect(dialog.getByText(/killmails, every 15 minutes/)).toBeInTheDocument();
+    expect(dialog.getByText(/No kills/)).toBeInTheDocument();
+    expect(dialog.getByText(/Mira Sol, encrypted on our server/)).toBeInTheDocument();
+    expect(dialog.getByText(/The login is then deleted/)).toBeInTheDocument();
     expect(mocks.begin).not.toHaveBeenCalled();
     await userEvent.click(dialog.getByRole('button', { name: 'Continue to EVE login' }));
     expect(mocks.begin).toHaveBeenCalledWith(1, 98000001);
@@ -51,24 +55,72 @@ describe('KillmailSourceStrip', () => {
     expect(screen.queryByText(/zKillboard/)).toBeNull();
     unmount();
     show({ status: 'on', canManage: false, characterId: 2, characterName: 'Dax' });
-    expect(screen.getByText(/on with Dax's login/)).toBeInTheDocument();
+    expect(screen.queryByText(/Dax/)).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('does not call a source on when its reads have stopped working', () => {
-    show({ status: 'on', canManage: true, ...HELD, late: true });
-    expect(screen.getByText(/No read has worked for over 3 hours/)).toBeInTheDocument();
-    expect(screen.queryByText(/First read within/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Turn off' })).toBeInTheDocument();
+  it.each([
+    { status: 'stopped', stoppedReason: 'token-revoked' },
+    { status: 'on', late: true },
+  ] as const)('gives one short warning when background reads fail: %o', async (state) => {
+    show({ ...state, canManage: true, ...HELD });
+    expect(
+      screen.getByText(
+        "Unable to pull corporation killmails in the background with Mira Sol's login."
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Turn off/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Re-authorize' }));
+    expect(mocks.begin).toHaveBeenCalledWith(1, 98000001);
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('can go to EVE after a dismissed stop, with focus on the button that stays', async () => {
+  it('asks another Director for consent before their own login replaces the failed one', async () => {
+    show({ status: 'stopped', canManage: true, characterId: 2, characterName: 'Dax' });
+    await userEvent.click(screen.getByRole('button', { name: 'Re-authorize' }));
+    expect(mocks.begin).not.toHaveBeenCalled();
+    expect(within(screen.getByRole('dialog')).getByText(/Mira Sol, encrypted/)).toBeInTheDocument();
+  });
+
+  it.each(['role-lost', 'left-corp'])(
+    'offers Setup when the holder is gone: %s',
+    async (reason) => {
+      show({
+        status: 'stopped',
+        canManage: true,
+        characterId: 2,
+        characterName: 'Dax',
+        stoppedReason: reason,
+      });
+      expect(screen.queryByRole('button', { name: 'Re-authorize' })).toBeNull();
+      await userEvent.click(screen.getByRole('button', { name: 'Setup' }));
+      expect(screen.getByRole('button', { name: 'Continue to EVE login' })).toBeInTheDocument();
+      expect(mocks.begin).not.toHaveBeenCalled();
+    }
+  );
+
+  it('explains what Disable does without disabling', async () => {
+    show({ status: 'stopped', canManage: true, ...HELD });
+    await userEvent.click(screen.getByRole('button', { name: 'What disabling does' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByText(/still come through when members open the app/)).toBeInTheDocument();
+    expect(mocks.off).not.toHaveBeenCalled();
+  });
+
+  it('lets a holder who lost the role disable, but not re-authorize', () => {
+    show({ status: 'stopped', canManage: false, ...HELD });
+    expect(screen.getByRole('button', { name: 'Disable' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Re-authorize' })).toBeNull();
+  });
+
+  it('can go to EVE after a disabled stop, with focus on the button that stays', async () => {
     const { rerender } = show({ status: 'stopped', canManage: true, ...HELD });
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-    const main = screen.getByRole('button', { name: 'Turn on corporation killmails' });
+    await userEvent.click(screen.getByRole('button', { name: 'Disable' }));
+    const main = screen.getByRole('button', { name: 'Re-authorize' });
     await waitFor(() => expect(main).toHaveFocus());
     rerender(
       <MemoryRouter>
+        <KillmailTurnOff source={{ status: 'off', canManage: true }} onChanged={changed} />
         <KillmailSourceStrip source={{ status: 'off', canManage: true }} onChanged={changed} />
       </MemoryRouter>
     );
@@ -81,9 +133,9 @@ describe('KillmailSourceStrip', () => {
 
   it('turns off after a confirmation, as the holder or as another Director', async () => {
     const { unmount } = show({ status: 'on', canManage: false, ...HELD, lastReadAt: Date.now() });
-    expect(screen.getByText(/on with Mira Sol's login/)).toBeInTheDocument();
+    expect(screen.queryByText(/Mira Sol/)).toBeNull();
     const press = async () => {
-      await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Turn off corporation killmails' }));
       await userEvent.click(
         within(screen.getByRole('dialog')).getByRole('button', { name: 'Turn off' })
       );
@@ -97,19 +149,16 @@ describe('KillmailSourceStrip', () => {
     await waitFor(() => expect(changed).toHaveBeenCalled());
     unmount();
     show({ status: 'on', canManage: true, characterId: 2, characterName: 'Dax' });
-    expect(screen.getByText(/First read within 15 minutes/)).toBeInTheDocument();
     await press();
     expect(mocks.off).toHaveBeenLastCalledWith(expect.objectContaining({ asHolder: false }));
   });
 
-  it('says why it stopped, and can be turned on again or dismissed', async () => {
+  it('says so when Disable fails, and can try again', async () => {
     show({ status: 'stopped', canManage: true, ...HELD, stoppedReason: 'role-lost' });
-    expect(screen.getByText(/stopped: Mira Sol is no longer a Director/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Turn on corporation killmails' })).toBeEnabled();
     mocks.off.mockRejectedValueOnce(new Error('down'));
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Disable' }));
     expect(await screen.findByRole('alert')).toHaveTextContent(/Try again/);
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Disable' }));
     await waitFor(() => expect(changed).toHaveBeenCalled());
   });
 

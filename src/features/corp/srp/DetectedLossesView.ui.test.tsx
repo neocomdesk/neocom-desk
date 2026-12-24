@@ -70,6 +70,28 @@ describe('DetectedLossesView', () => {
     expect(screen.getByText(hint)).toBeInTheDocument();
   });
 
+  it('shows how old the last corporation read is, and no login name', () => {
+    const killmailSource = {
+      status: 'on',
+      canManage: false,
+      characterId: 2,
+      characterName: 'Dax',
+      lastReadAt: Date.now() - 6 * 60_000,
+    };
+    hook.value = {
+      status: 'ready',
+      data: { losses: [ROW], capped: false, killmailSource },
+      retry: vi.fn(),
+    };
+    render(
+      <MemoryRouter>
+        <DetectedLossesView />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('6m ago')).toBeInTheDocument();
+    expect(screen.queryByText(/Dax/)).toBeNull();
+  });
+
   it('shows a dash for an unknown value, an unknown pilot, and a note when the list is capped', () => {
     hook.value = {
       status: 'ready',

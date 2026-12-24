@@ -24280,11 +24280,7 @@
       "source": {
         "off": "Losses that never reach zKillboard can be missing from this list.",
         "askDirector": "A Director can turn on corporation killmails to list them all.",
-        "on": "Corporation killmails are on with {{name}}'s login.",
-        "firstRead": "First read within 15 minutes.",
-        "lastRead": "Last read {{age}}.",
-        "late": "No read has worked for over 3 hours, so new losses can be missing.",
-        "stopped": "Corporation killmails stopped: {{reason}}.",
+        "failing": "Unable to pull corporation killmails in the background with {{name}}'s login.",
         "reason": {
           "role-lost": "{{name}} is no longer a Director",
           "left-corp": "{{name}} left the corporation",
@@ -24295,21 +24291,33 @@
         },
         "turnOn": "Turn on corporation killmails",
         "turnOff": "Turn off",
-        "dismiss": "Dismiss",
+        "turnOffKillmails": "Turn off corporation killmails",
+        "reauthorize": "Re-authorize",
+        "setup": "Setup",
+        "disable": "Disable",
+        "disableInfo": {
+          "title": "What disabling does",
+          "text": "Losses still come through when members open the app. Corporation killmails are no longer checked while it is closed.",
+          "bot": "Without the Discord bot, members' apps do not send losses."
+        },
         "continue": "Continue to EVE login",
+        "lead": "See every member loss here, even ones not on zKillboard.",
         "reads": {
           "label": "Reads",
-          "text": "The corporation's killmails, every 15 minutes, with {{name}}'s EVE login. Losses go on this list, even if they are not on zKillboard. New ones are also posted to your Discord Losses channel, if you have one."
+          "text": "Corporation killmails, every 15 minutes"
         },
         "keeps": {
-          "label": "Keeps on our server",
-          "text": "Each loss for 30 days: pilot, ship, system, value and killmail. Kills are not kept. Also an encrypted login for {{name}}. It can read only corporation killmails and {{name}}'s corporation roles."
+          "label": "Keeps",
+          "text": "Losses, 30 days on our server. No kills."
+        },
+        "login": {
+          "label": "Login",
+          "text": "{{name}}, encrypted on our server. Reads only killmails and corporation roles."
         },
         "stops": {
           "label": "Stops",
-          "text": "When any Director turns it off, or {{name}} is no longer a Director. The login is then deleted."
+          "text": "When any Director turns it off or {{name}} is no longer a Director. The login is then deleted."
         },
-        "members": "While these reads work, members' apps do not send their own losses.",
         "offTitle": "Turn off corporation killmails?",
         "offBody": "Deletes {{name}}'s saved login from our server now. Losses already listed stay for their 30 days.",
         "result": {
