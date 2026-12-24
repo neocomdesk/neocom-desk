@@ -195,12 +195,16 @@
       </p>
       <p id="sync">
         <strong>Cross-device sync</strong> runs automatically for every character you log in with;
-        there is no separate account and, for now, no switch in Settings to turn it off. To sync,
-        the app sends one short-lived EVE access token to the app operator's server (a Google
-        Firebase function), which verifies it against CCP's published signing keys, does not keep
-        it, and returns a Firebase login for an anonymous ID derived from your EVE character ID —
-        not your name, email, or any real-world identity. Under that ID, a copy of what you make in
-        the app is stored on Google Firebase: Skill Plans, Build Plans, Production Runs, your Market
+        there is no separate account. You can turn it off in <strong>Settings</strong>, under
+        <strong>Sync &amp; privacy</strong>, for everything or for one kind of data at a time. The
+        synced copy is then deleted from Firebase for every character logged in on that device,
+        right away or at the next login of a character whose login has expired. Your choices and the
+        time of the last visit are kept, so that your other devices follow them. To sync, the app
+        sends one short-lived EVE access token to the app operator's server (a Google Firebase
+        function), which verifies it against CCP's published signing keys, does not keep it, and
+        returns a Firebase login for an anonymous ID derived from your EVE character ID — not your
+        name, email, or any real-world identity. Under that ID, a copy of what you make in the app
+        is stored on Google Firebase: Skill Plans, Build Plans, Production Runs, your Market
         Quickbar, pinned stations, PI picks, Moon Mining payees and assignments, saved Fittings,
         your active cerebral accelerators, your daily net worth history, alerts you have already
         seen, and a list of your synced settings and preferences. What the app reads from EVE

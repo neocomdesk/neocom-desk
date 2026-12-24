@@ -141,7 +141,8 @@
     }
   },
   "offline": {
-    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar."
+    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar.",
+    "bannerSyncOff": "Sin conexión: se muestran los datos guardados en este dispositivo."
   },
   "reauth": {
     "missingTitle": "{{character}}: concede {{permissions}}",
@@ -5991,8 +5992,12 @@
     "removeMenuLabel": "Quitar a {{name}}",
     "removeTitle": "¿Quitar a {{name}}?",
     "removeConfirm": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. Los datos sincronizados permanecen en nuestros servidores hasta que ningún dispositivo haya sincronizado a {{name}} durante 90 días, así que volver a añadirlo antes los restaura. Los cambios sin sincronizar se pierden. No se puede deshacer desde aquí.",
-    "unsyncedOffline": "Estás sin conexión. Los cambios hechos desde la última sincronización no se pueden subir y se perderán. Los elementos compartidos y las alertas en segundo plano no se pueden quitar hasta que vuelvas a estar en línea. Reconéctate primero si puedes.",
-    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado. Se suben primero cuando es posible, pero lo que no llegue se pierde. Es más seguro esperar a que termine la sincronización.",
+    "unsyncedOffline": "Estás sin conexión",
+    "unsyncedOfflineLost": "Los cambios hechos desde la última sincronización se perderán",
+    "unsyncedOfflineTip": "Reconéctate primero si puedes",
+    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado",
+    "unsyncedPendingLost": "Los cambios que no se suban a tiempo se pierden",
+    "unsyncedPendingTip": "Para mayor seguridad, espera a que termine la sincronización",
     "removeFailed": "No se pudo quitar a {{name}}. No se eliminó nada — inténtalo de nuevo.",
     "cancel": "Cancelar",
     "searchPlaceholder": "Buscar por nombre o corporación…",
@@ -6061,7 +6066,14 @@
       "points_many": "{{points}} puntos",
       "points_other": "{{points}} puntos",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Sincronización desactivada para: {{groups}}",
+    "syncAllOffWarning": "La sincronización está desactivada",
+    "syncOffDevice": "Este dispositivo: los datos se borran para siempre",
+    "syncOffServer": "Nuestro servidor: la copia antigua se borra en un plazo de 90 días",
+    "syncOffBackup": "Exporta antes una copia de seguridad para conservar tus datos",
+    "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer.",
+    "syncOffOffline": "Los elementos compartidos y las alertas en segundo plano no se pueden quitar sin conexión"
   },
   "overview": {
     "title": "Resumen",
@@ -15040,7 +15052,8 @@
     "error": "Error de sincronización",
     "offline": "Sin conexión — se sincronizará al reconectar",
     "lastSynced": "Última sincronización {{time}}",
-    "errorNote": "Error de sincronización — cambios guardados en local"
+    "errorNote": "Error de sincronización — cambios guardados en local",
+    "off": "La sincronización está desactivada"
   },
   "prefetch": {
     "running": "Cargando datos del personaje…"
@@ -17562,7 +17575,8 @@
       "notifications": "Notificaciones",
       "data": "Datos en caché",
       "offline": "Datos sin conexión",
-      "activity": "Registro de actividad"
+      "activity": "Registro de actividad",
+      "sync": "Sincronización y privacidad"
     },
     "groups": {
       "preferences": "Preferencias",
@@ -17719,9 +17733,9 @@
     "deviceNoneLoggedIn": "No hay personajes con sesión iniciada en este dispositivo.",
     "deviceLogoutFailed": "No se pudo cerrar sesión. Inténtalo de nuevo o recarga la página.",
     "deviceLogoutConfirmTitle": "¿Cerrar sesión de todos los personajes?",
-    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
+    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje.",
+    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
+    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
     "deviceDeleteLabel": "Borrar todos los datos",
     "deviceDeleteHint": "Borra tus datos sincronizados de nuestro servidor y todo lo que esta app guarda en este dispositivo, y luego recarga. No se puede deshacer.",
     "deviceDeleteHintLocalOnly": "Borra todos los personajes, datos y ajustes de este dispositivo y luego recarga. No se puede deshacer.",
@@ -17878,7 +17892,8 @@
           "unlinkTitle": "Desvincular",
           "unlink": "Cambia a ese personaje en <link>Ajustes › Personajes</link>. Se quitan los roles; tu apodo se mantiene.",
           "commandsTitle": "Comandos"
-        }
+        },
+        "syncedChoice": "Elige qué se sincroniza en <link>Ajustes › Sincronización y privacidad</link>."
       },
       "store": {
         "synced": {
@@ -18607,7 +18622,84 @@
         "factionWarfare": "Desbloquea el widget de Resumen de Guerra de facciones"
       }
     },
-    "piAssumedRateLabel": "Ritmo supuesto por extractor"
+    "piAssumedRateLabel": "Ritmo supuesto por extractor",
+    "sync": {
+      "intro": "La sincronización guarda una copia en nuestro servidor para que tus otros dispositivos coincidan. Estas opciones valen para cada personaje con sesión iniciada aquí, en todos sus dispositivos. <faq>Qué guardamos</faq> · <exceptions>Excepciones</exceptions>",
+      "allLabel": "Sincronizar mis datos entre dispositivos",
+      "groupsLegend": "Qué sincronizar",
+      "groups": {
+        "skillPlans": "Planes de habilidades",
+        "buildPlans": "Planes de fabricación",
+        "productionRuns": "Ejecuciones de producción",
+        "quickbar": "Barra rápida de mercado",
+        "stationPins": "Estaciones fijadas",
+        "piPicks": "Recursos de PI elegidos",
+        "miningTax": "Registros de impuestos de minería lunar",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Historial de patrimonio neto",
+        "characterAccelerators": "Aceleradores cerebrales",
+        "notificationFeed": "Alertas ya vistas",
+        "settings": "Ajustes de la app"
+      },
+      "waitingTitle": "Pendiente de borrar",
+      "waitingInfoName": "¿Qué pasa con estos datos?",
+      "waitingInfo": "Los borramos en cuanto el personaje pueda sincronizar. Si no haces nada, nuestro servidor los borra tras 90 días sin sincronizar.",
+      "loginToDelete": "Iniciar sesión para borrar",
+      "waitingNext": "Se borra en la próxima sincronización",
+      "confirmTitle": "¿Desactivar la sincronización de {{group}}?",
+      "confirmAllTitle": "¿Desactivar toda la sincronización?",
+      "confirmBody": "Esto borra la copia del servidor ahora. Tus datos quedan solo en tus dispositivos.",
+      "seeExceptions": "Ver excepciones",
+      "confirmAction": "Desactivar y borrar",
+      "exceptions": {
+        "title": "Lo que estos interruptores no cubren",
+        "chosen": {
+          "title": "Tú eliges compartir esto",
+          "alerts": {
+            "name": "Alertas con la app cerrada",
+            "what": "Se guardan mientras las tengas activadas."
+          },
+          "communities": {
+            "name": "Comunidades",
+            "what": "Lo que compartes con una Comunidad a la que te unes."
+          },
+          "fleetOps": {
+            "name": "Operaciones de flota compartidas",
+            "what": "Se guardan mientras la operación esté compartida."
+          },
+          "shareLinks": {
+            "name": "Enlaces compartidos",
+            "what": "Lo que pones detrás del enlace."
+          },
+          "srp": {
+            "name": "Reclamaciones de SRP",
+            "what": "Las reclamaciones que presentas a tu corporación."
+          },
+          "vetting": {
+            "name": "Verificación",
+            "what": "El informe que compartes con una corporación."
+          }
+        },
+        "corp": {
+          "title": "Registros de tu corporación",
+          "taxBook": {
+            "name": "Libro de impuestos de la corp",
+            "what": "Son registros de la corporación. Tus propios registros de impuestos de minería tienen un interruptor."
+          },
+          "losses": {
+            "name": "Naves perdidas",
+            "what": "Solo se envían si tu corporación ha configurado Neocom Desk."
+          },
+          "characters": {
+            "name": "Qué personajes son tuyos",
+            "what": "Solo se envía si lo usa un Libro de impuestos de la corp o un vínculo de Discord."
+          }
+        },
+        "spareTitle": "La copia del servidor es también tu copia de repuesto",
+        "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
+      }
+    },
+    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven."
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",

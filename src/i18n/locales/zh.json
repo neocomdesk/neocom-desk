@@ -137,7 +137,8 @@
     }
   },
   "offline": {
-    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。"
+    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。",
+    "bannerSyncOff": "你已离线——正在显示保存在此设备上的数据。"
   },
   "reauth": {
     "missingTitle": "{{character}}：请授予 {{permissions}}",
@@ -5519,8 +5520,12 @@
     "removeMenuLabel": "移除{{name}}",
     "removeTitle": "移除{{name}}？",
     "removeConfirm": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。已同步的数据会保留在我们的服务器上，直到 90 天内没有设备同步过{{name}}，因此在此之前重新添加即可恢复。未同步的更改会丢失。此处无法撤销。",
-    "unsyncedOffline": "你已离线。自上次同步以来所做的编辑无法上传，将会丢失。重新联网之前，无法移除共享项目和后台警报。如果可以，请先重新连接。",
-    "unsyncedPending": "有些更改可能尚未同步。可能时会先上传，但没能上传的内容会丢失。等待同步完成更安全。",
+    "unsyncedOffline": "你已离线",
+    "unsyncedOfflineLost": "自上次同步以来所做的编辑将会丢失",
+    "unsyncedOfflineTip": "如果可以，请先重新连接",
+    "unsyncedPending": "有些更改可能尚未同步",
+    "unsyncedPendingLost": "未能及时上传的更改会丢失",
+    "unsyncedPendingTip": "为安全起见，请等待同步完成",
     "removeFailed": "无法移除{{name}}。没有删除任何内容——请重试。",
     "cancel": "取消",
     "searchPlaceholder": "按名称或军团搜索…",
@@ -5587,7 +5592,14 @@
     "achievement": {
       "points_other": "{{points}} 分",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "以下内容的同步已关闭：{{groups}}",
+    "syncAllOffWarning": "同步已关闭",
+    "syncOffDevice": "此设备：数据会被永久删除",
+    "syncOffServer": "我们的服务器：旧副本会在 90 天内删除",
+    "syncOffBackup": "如要保留数据，请先导出备份",
+    "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。",
+    "syncOffOffline": "共享项目和后台警报无法在离线时移除"
   },
   "overview": {
     "title": "总览",
@@ -13550,7 +13562,8 @@
     "error": "同步错误",
     "offline": "离线，重新联网后将同步",
     "lastSynced": "上次同步 {{time}}",
-    "errorNote": "同步错误，更改已保存在本地"
+    "errorNote": "同步错误，更改已保存在本地",
+    "off": "同步已关闭"
   },
   "prefetch": {
     "running": "正在加载角色数据…"
@@ -15900,7 +15913,8 @@
       "notifications": "通知",
       "data": "缓存数据",
       "offline": "离线数据",
-      "activity": "活动日志"
+      "activity": "活动日志",
+      "sync": "同步与隐私"
     },
     "groups": {
       "preferences": "偏好",
@@ -16035,7 +16049,7 @@
     "deviceNoneLoggedIn": "此设备上没有已登录的角色。",
     "deviceLogoutFailed": "无法登出。请重试，或重新加载页面。",
     "deviceLogoutConfirmTitle": "登出所有角色？",
-    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据，并将你带到登录页面。",
+    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据。",
     "deviceDeleteLabel": "删除所有数据",
     "deviceDeleteHint": "从我们的服务器删除你已同步的数据，并清除此应用在此设备上存储的所有内容，然后重新加载。无法撤销。",
     "deviceDeleteHintLocalOnly": "从此设备清除所有角色、数据和设置，然后重新加载。无法撤销。",
@@ -16184,7 +16198,8 @@
           "unlinkTitle": "解除关联",
           "unlink": "在<link>设置 › 角色</link>中切换到该角色。身份组会被移除，昵称保留。",
           "commandsTitle": "命令"
-        }
+        },
+        "syncedChoice": "在<link>设置 › 同步与隐私</link>中选择要同步的内容。"
       },
       "store": {
         "synced": {
@@ -16865,7 +16880,84 @@
         "factionWarfare": "解锁势力战争总览小组件"
       }
     },
-    "piAssumedRateLabel": "假定的采集器速率"
+    "piAssumedRateLabel": "假定的采集器速率",
+    "sync": {
+      "intro": "同步会在我们的服务器上保留一份副本，让你的其他设备保持一致。这些选择适用于在此登录的每个角色及其所有设备。<faq>我们存储的内容</faq> · <exceptions>例外</exceptions>",
+      "allLabel": "在设备之间同步我的数据",
+      "groupsLegend": "同步内容",
+      "groups": {
+        "skillPlans": "技能计划",
+        "buildPlans": "建造方案",
+        "productionRuns": "生产记录",
+        "quickbar": "市场快捷栏",
+        "stationPins": "置顶的空间站",
+        "piPicks": "行星开发资源选择",
+        "miningTax": "月矿税记录",
+        "fittings": "装配",
+        "netWorthSnapshots": "净资产历史",
+        "characterAccelerators": "大脑加速器",
+        "notificationFeed": "已看过的警报",
+        "settings": "应用设置"
+      },
+      "waitingTitle": "等待删除",
+      "waitingInfoName": "这些数据会怎样？",
+      "waitingInfo": "角色一旦能够同步，我们就会删除它。如果你什么都不做，服务器会在 90 天没有同步后将其删除。",
+      "loginToDelete": "登录以删除",
+      "waitingNext": "下次同步时删除",
+      "confirmTitle": "关闭{{group}}的同步？",
+      "confirmAllTitle": "关闭所有同步？",
+      "confirmBody": "这会立即删除服务器上的副本。你的数据只保留在你的设备上。",
+      "seeExceptions": "查看例外",
+      "confirmAction": "关闭并删除",
+      "exceptions": {
+        "title": "这些开关不涵盖的内容",
+        "chosen": {
+          "title": "由你选择分享的内容",
+          "alerts": {
+            "name": "关闭应用时警报",
+            "what": "在你开启期间保留。"
+          },
+          "communities": {
+            "name": "社群",
+            "what": "你与所加入社群分享的内容。"
+          },
+          "fleetOps": {
+            "name": "共享的舰队行动",
+            "what": "在行动共享期间保留。"
+          },
+          "shareLinks": {
+            "name": "分享链接",
+            "what": "你放在链接中的内容。"
+          },
+          "srp": {
+            "name": "SRP 申请",
+            "what": "你向军团提交的申请。"
+          },
+          "vetting": {
+            "name": "审查",
+            "what": "你与军团分享的报告。"
+          }
+        },
+        "corp": {
+          "title": "军团的记录",
+          "taxBook": {
+            "name": "军团税簿",
+            "what": "这是军团的记录。你自己的采矿税记录有单独的开关。"
+          },
+          "losses": {
+            "name": "舰船损失",
+            "what": "仅在你的军团已设置 Neocom Desk 时发送。"
+          },
+          "characters": {
+            "name": "哪些角色是你的",
+            "what": "仅在军团税簿或 Discord 关联使用时发送。"
+          }
+        },
+        "spareTitle": "服务器副本也是你的备用副本",
+        "spare": "关闭同步后，在此设备上丢失的数据将无法找回。<backup>导出备份</backup>以保留一份。"
+      }
+    },
+    "deviceLogoutHintSyncOff": "移除所有登录信息和本地数据，并停止“关闭应用时警报”。同步已关闭，因此你的计划不会恢复。"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",

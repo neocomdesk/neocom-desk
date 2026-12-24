@@ -139,7 +139,8 @@
     }
   },
   "offline": {
-    "banner": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt. Änderungen werden synchronisiert, sobald Sie wieder verbunden sind."
+    "banner": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt. Änderungen werden synchronisiert, sobald Sie wieder verbunden sind.",
+    "bannerSyncOff": "Sie sind offline – es werden die auf diesem Gerät gespeicherten Daten angezeigt."
   },
   "reauth": {
     "missingTitle": "{{character}}: {{permissions}} erteilen",
@@ -5754,9 +5755,13 @@
     "remove": "Entfernen",
     "removeMenuLabel": "{{name}} entfernen",
     "removeTitle": "{{name}} entfernen?",
-    "removeConfirm": "Löscht die Skillpläne, Baupläne, die Schnellleiste und gespeicherten Daten dieses Charakters von diesem Gerät. Synchronisierte Daten bleiben auf unseren Servern, bis {{name}} 90 Tage lang auf keinem Gerät synchronisiert wurde. Wenn Sie den Charakter vorher wieder hinzufügen, werden sie wiederhergestellt. Nicht synchronisierte Änderungen gehen verloren. Hier nicht rückgängig zu machen.",
-    "unsyncedOffline": "Sie sind offline. Seit der letzten Synchronisierung vorgenommene Änderungen können nicht hochgeladen werden und gehen verloren. Geteilte Elemente und Hintergrund-Benachrichtigungen können erst entfernt werden, wenn Sie wieder online sind. Verbinden Sie sich nach Möglichkeit zuerst.",
-    "unsyncedPending": "Einige Änderungen wurden möglicherweise noch nicht synchronisiert. Sie werden nach Möglichkeit zuerst hochgeladen, aber alles, was es nicht schafft, geht verloren. Es ist sicherer, zu warten, bis die Synchronisierung abgeschlossen ist.",
+    "removeConfirm": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Synchronisierte Daten bleiben auf unseren Servern, bis {{name}} 90 Tage lang auf keinem Gerät synchronisiert wurde. Wenn Sie den Charakter vorher wieder hinzufügen, werden sie wiederhergestellt. Nicht synchronisierte Änderungen gehen verloren. Hier nicht rückgängig zu machen.",
+    "unsyncedOffline": "Sie sind offline",
+    "unsyncedOfflineLost": "Änderungen seit der letzten Synchronisierung gehen verloren",
+    "unsyncedOfflineTip": "Verbinden Sie sich nach Möglichkeit zuerst",
+    "unsyncedPending": "Einige Änderungen sind möglicherweise noch nicht synchronisiert",
+    "unsyncedPendingLost": "Nicht rechtzeitig hochgeladene Änderungen gehen verloren",
+    "unsyncedPendingTip": "Warten Sie sicherheitshalber, bis die Synchronisierung abgeschlossen ist",
     "removeFailed": "{{name}} konnte nicht entfernt werden. Es wurde nichts gelöscht — versuchen Sie es erneut.",
     "cancel": "Abbrechen",
     "searchPlaceholder": "Nach Name oder Corporation suchen…",
@@ -5824,7 +5829,14 @@
       "points_one": "{{points}} Punkt",
       "points_other": "{{points}} Punkte",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Synchronisierung ist aus für: {{groups}}",
+    "syncAllOffWarning": "Synchronisierung ist aus",
+    "syncOffDevice": "Dieses Gerät: Daten werden endgültig gelöscht",
+    "syncOffServer": "Unser Server: alte Kopie wird innerhalb von 90 Tagen gelöscht",
+    "syncOffBackup": "Exportieren Sie vorher ein Backup, um Ihre Daten zu behalten",
+    "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Quickbar und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden.",
+    "syncOffOffline": "Geteilte Elemente und Hintergrund-Benachrichtigungen können offline nicht entfernt werden"
   },
   "overview": {
     "title": "Übersicht",
@@ -14324,7 +14336,8 @@
     "error": "Sync-Fehler",
     "offline": "Offline — wird nach Wiederverbindung synchronisiert",
     "lastSynced": "Zuletzt synchronisiert {{time}}",
-    "errorNote": "Sync-Fehler — Änderungen lokal gespeichert"
+    "errorNote": "Sync-Fehler — Änderungen lokal gespeichert",
+    "off": "Synchronisierung ist aus"
   },
   "prefetch": {
     "running": "Charakterdaten werden geladen…"
@@ -16760,7 +16773,8 @@
       "notifications": "Benachrichtigungen",
       "data": "Zwischengespeicherte Daten",
       "offline": "Offline-Daten",
-      "activity": "Aktivitätsprotokoll"
+      "activity": "Aktivitätsprotokoll",
+      "sync": "Sync & Datenschutz"
     },
     "groups": {
       "preferences": "Präferenzen",
@@ -16906,8 +16920,8 @@
     "deviceNoneLoggedIn": "Auf diesem Gerät ist kein Charakter angemeldet.",
     "deviceLogoutFailed": "Abmelden fehlgeschlagen. Versuchen Sie es erneut oder laden Sie die Seite neu.",
     "deviceLogoutConfirmTitle": "Von allen Charakteren abmelden?",
-    "deviceLogoutConfirm_one": "Dadurch werden die Anmeldung und die lokalen Daten von {{count}} Charakter von diesem Gerät entfernt. Sie gelangen zur Anmeldeseite.",
-    "deviceLogoutConfirm_other": "Dadurch werden die Anmeldungen und die lokalen Daten von {{count}} Charakteren von diesem Gerät entfernt. Sie gelangen zur Anmeldeseite.",
+    "deviceLogoutConfirm_one": "Dadurch werden die Anmeldung und die lokalen Daten von {{count}} Charakter von diesem Gerät entfernt.",
+    "deviceLogoutConfirm_other": "Dadurch werden die Anmeldungen und die lokalen Daten von {{count}} Charakteren von diesem Gerät entfernt.",
     "deviceDeleteLabel": "Alle Daten löschen",
     "deviceDeleteHint": "Löscht Ihre synchronisierten Daten von unserem Server und alles, was diese App auf diesem Gerät speichert, und lädt dann neu. Kann nicht rückgängig gemacht werden.",
     "deviceDeleteHintLocalOnly": "Löscht alle Charaktere, Daten und Einstellungen von diesem Gerät und lädt dann neu. Kann nicht rückgängig gemacht werden.",
@@ -17060,7 +17074,8 @@
           "unlinkTitle": "Trennen",
           "unlink": "Wechseln Sie unter <link>Einstellungen › Charaktere</link> zu diesem Charakter. Die Rollen werden entfernt, Ihr Spitzname bleibt.",
           "commandsTitle": "Befehle"
-        }
+        },
+        "syncedChoice": "Wählen Sie unter <link>Einstellungen › Sync & Datenschutz</link>, was synchronisiert wird."
       },
       "store": {
         "synced": {
@@ -17765,7 +17780,84 @@
         "factionWarfare": "Schaltet das Übersichts-Widget Fraktionskrieg frei"
       }
     },
-    "piAssumedRateLabel": "Angenommene Extraktorleistung"
+    "piAssumedRateLabel": "Angenommene Extraktorleistung",
+    "sync": {
+      "intro": "Die Synchronisierung hält eine Kopie auf unserem Server, damit Ihre anderen Geräte übereinstimmen. Diese Einstellungen gelten für jeden hier angemeldeten Charakter, auf allen seinen Geräten. <faq>Was wir speichern</faq> · <exceptions>Ausnahmen</exceptions>",
+      "allLabel": "Meine Daten zwischen Geräten synchronisieren",
+      "groupsLegend": "Was synchronisiert wird",
+      "groups": {
+        "skillPlans": "Skillpläne",
+        "buildPlans": "Baupläne",
+        "productionRuns": "Produktionsläufe",
+        "quickbar": "Markt-Quickbar",
+        "stationPins": "Angeheftete Stationen",
+        "piPicks": "PI-Ressourcenauswahl",
+        "miningTax": "Mondabbau-Steueraufzeichnungen",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Vermögensverlauf",
+        "characterAccelerators": "Zerebrale Beschleuniger",
+        "notificationFeed": "Gesehene Benachrichtigungen",
+        "settings": "App-Einstellungen"
+      },
+      "waitingTitle": "Wartet auf Löschung",
+      "waitingInfoName": "Was passiert mit diesen Daten?",
+      "waitingInfo": "Wir löschen sie, sobald der Charakter synchronisieren kann. Wenn Sie nichts tun, löscht unser Server sie nach 90 Tagen ohne Synchronisierung.",
+      "loginToDelete": "Zum Löschen anmelden",
+      "waitingNext": "Wird bei der nächsten Synchronisierung gelöscht",
+      "confirmTitle": "Synchronisierung für {{group}} ausschalten?",
+      "confirmAllTitle": "Gesamte Synchronisierung ausschalten?",
+      "confirmBody": "Dies löscht die Serverkopie jetzt. Ihre Daten bleiben nur auf Ihren Geräten.",
+      "seeExceptions": "Ausnahmen ansehen",
+      "confirmAction": "Ausschalten und löschen",
+      "exceptions": {
+        "title": "Was diese Schalter nicht abdecken",
+        "chosen": {
+          "title": "Diese Daten teilen Sie bewusst",
+          "alerts": {
+            "name": "Benachrichtigungen bei geschlossener App",
+            "what": "Gespeichert, solange Sie sie eingeschaltet haben."
+          },
+          "communities": {
+            "name": "Communities",
+            "what": "Was Sie mit einer Community teilen, der Sie beitreten."
+          },
+          "fleetOps": {
+            "name": "Geteilte Flotten-Ops",
+            "what": "Gespeichert, solange die Op geteilt ist."
+          },
+          "shareLinks": {
+            "name": "Freigabelinks",
+            "what": "Was Sie hinter dem Link ablegen."
+          },
+          "srp": {
+            "name": "SRP-Anträge",
+            "what": "Die Anträge, die Sie bei Ihrer Corporation einreichen."
+          },
+          "vetting": {
+            "name": "Prüfung",
+            "what": "Der Bericht, den Sie mit einer Corporation teilen."
+          }
+        },
+        "corp": {
+          "title": "Aufzeichnungen Ihrer Corporation",
+          "taxBook": {
+            "name": "Corp-Steuerbuch",
+            "what": "Die Aufzeichnungen der Corporation. Ihre eigenen Mondabbau-Steueraufzeichnungen haben einen Schalter."
+          },
+          "losses": {
+            "name": "Schiffsverluste",
+            "what": "Nur gesendet, wenn Ihre Corporation Neocom Desk eingerichtet hat."
+          },
+          "characters": {
+            "name": "Welche Charaktere Ihnen gehören",
+            "what": "Nur gesendet, wenn ein Corp-Steuerbuch oder eine Discord-Verknüpfung sie verwendet."
+          }
+        },
+        "spareTitle": "Die Serverkopie ist auch Ihre Reservekopie",
+        "spare": "Bei ausgeschalteter Synchronisierung sind Daten, die Sie auf diesem Gerät verlieren, weg. <backup>Exportieren Sie ein Backup</backup>, um eine Kopie zu behalten."
+      }
+    },
+    "deviceLogoutHintSyncOff": "Entfernt alle Anmeldungen und lokalen Daten und beendet Benachrichtigungen bei geschlossener App. Die Synchronisierung ist aus, daher kehren Ihre Pläne nicht zurück."
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",

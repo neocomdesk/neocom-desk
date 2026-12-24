@@ -7,17 +7,31 @@ import { SyncStatusDot } from './SyncStatusDot';
 
 describe('SyncStatusDot', () => {
   it('shows an idle tooltip when synced and online', () => {
-    render(<SyncStatusDot status={{ state: 'idle', lastSyncedAt: 1, error: null }} online />);
+    render(
+      <SyncStatusDot status={{ state: 'idle', lastSyncedAt: 1, error: null }} online off={false} />
+    );
     expect(screen.getByRole('status', { name: 'Synced' })).toBeInTheDocument();
   });
 
   it('shows a syncing tooltip while syncing', () => {
-    render(<SyncStatusDot status={{ state: 'syncing', lastSyncedAt: null, error: null }} online />);
+    render(
+      <SyncStatusDot
+        status={{ state: 'syncing', lastSyncedAt: null, error: null }}
+        online
+        off={false}
+      />
+    );
     expect(screen.getByRole('status', { name: 'Syncing…' })).toBeInTheDocument();
   });
 
   it('shows an error tooltip on sync error', () => {
-    render(<SyncStatusDot status={{ state: 'error', lastSyncedAt: null, error: 'boom' }} online />);
+    render(
+      <SyncStatusDot
+        status={{ state: 'error', lastSyncedAt: null, error: 'boom' }}
+        online
+        off={false}
+      />
+    );
     expect(screen.getByRole('status', { name: 'Sync error' })).toBeInTheDocument();
   });
 
@@ -26,6 +40,7 @@ describe('SyncStatusDot', () => {
       <SyncStatusDot
         status={{ state: 'syncing', lastSyncedAt: null, error: null }}
         online={false}
+        off={false}
       />
     );
     expect(
@@ -41,7 +56,9 @@ describe('SyncStatusDot', () => {
       [{ state: 'idle', lastSyncedAt: 1, error: null }, false],
     ];
     const shapes = cases.map(([status, online]) => {
-      const { container, unmount } = render(<SyncStatusDot status={status} online={online} />);
+      const { container, unmount } = render(
+        <SyncStatusDot status={status} online={online} off={false} />
+      );
       const svg = container.querySelector('svg');
       expect(svg).toHaveAttribute('aria-hidden', 'true');
       const markup = svg?.innerHTML ?? '';
@@ -52,7 +69,9 @@ describe('SyncStatusDot', () => {
   });
 
   it('is reachable by keyboard and shows its tooltip on focus', async () => {
-    render(<SyncStatusDot status={{ state: 'idle', lastSyncedAt: 1, error: null }} online />);
+    render(
+      <SyncStatusDot status={{ state: 'idle', lastSyncedAt: 1, error: null }} online off={false} />
+    );
     await userEvent.tab();
     expect(screen.getByRole('status', { name: 'Synced' })).toHaveFocus();
     expect(await screen.findByRole('tooltip')).toHaveTextContent('Synced');
