@@ -16,7 +16,6 @@ const kill = (killmailId: number, minutes: number, more: Partial<NearbyKill> = {
   victim: { characterId: killmailId * 10, shipTypeId: RAVEN, corporationId: 98000000 + killmailId },
   victimName: null,
   attackerIds: [killmailId * 100],
-  value: 1_000,
   locationName: null,
   ...more,
 });
@@ -33,13 +32,11 @@ describe('buildKillStory', () => {
     expect(story.rows.map((row) => row.minutes)).toEqual([-60, 0, 20]);
     expect(story.rows.map((row) => row.isSubject)).toEqual([false, true, false]);
     expect(story.kills).toBe(3);
-    expect(story.value).toBe(3_000);
   });
 
-  it('takes the feed’s own copy of the kill once, for its value and place', () => {
-    const story = buildKillStory(subject, [{ ...subject, value: 500, locationName: 'Gate' }]);
+  it('takes the feed’s own copy of the kill once, for its place', () => {
+    const story = buildKillStory(subject, [{ ...subject, locationName: 'Gate' }]);
     expect(story.kills).toBe(1);
-    expect(story.value).toBe(500);
     expect(story.rows[0]!.kill.locationName).toBe('Gate');
   });
 
@@ -55,14 +52,13 @@ describe('buildKillStory', () => {
     ]);
   });
 
-  it('joins a pod to the ship it left, with the values summed', () => {
+  it('joins a pod to the ship it left', () => {
     const pod = kill(2, 2, {
       victim: { characterId: 10, shipTypeId: CAPSULE, corporationId: null },
-      value: 10,
     });
     const story = buildKillStory(subject, [pod]);
     expect(story.rows).toHaveLength(1);
-    expect(story.rows[0]).toMatchObject({ isSubject: true, pods: 1, value: 1_010 });
+    expect(story.rows[0]).toMatchObject({ isSubject: true, pods: 1 });
     expect(story.kills).toBe(2);
   });
 
@@ -116,10 +112,5 @@ describe('buildKillStory', () => {
       victim: { characterId: 20, shipTypeId: CAPSULE, corporationId: null },
     });
     expect(buildKillStory(subject, [ship, pod], 1).more).toBe(2);
-  });
-
-  it('has no total value unless every kill carries one', () => {
-    expect(buildKillStory({ ...subject, value: null }, [kill(2, 5)]).value).toBeNull();
-    expect(buildKillStory({ ...subject, value: null }, []).value).toBeNull();
   });
 });

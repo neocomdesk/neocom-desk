@@ -5,7 +5,6 @@ import { bucketOf, SHIP_KILL_BUCKETS } from '@/engine/starMap/countScale';
 import { killArea, type KillAreaNode } from '@/engine/starMap/killArea';
 import type { StarMapModel } from '@/engine/starMap/model';
 import { cx } from '@/lib/cx';
-import { isStreamMode } from '@/lib/streamMode';
 import { useIsPhone } from '@/lib/useIsPhone';
 
 const DESKTOP = { width: 440, height: 300, pad: 36, gap: 66 };
@@ -86,7 +85,7 @@ export function KillAreaMap({
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
-  const frame = phone || isStreamMode() ? COMPACT : DESKTOP;
+  const frame = phone ? COMPACT : DESKTOP;
   const area = useMemo(() => killArea(model, systemId, frame), [model, systemId, frame]);
   if (area === null) return null;
   return (

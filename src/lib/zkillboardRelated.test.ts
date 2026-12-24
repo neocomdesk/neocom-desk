@@ -48,7 +48,6 @@ describe('fetchRelatedKills', () => {
       victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101 },
       victimName: 'Vale Orin',
       attackerIds: [8],
-      value: 264_323_134.09,
       locationName: 'Stargate (Kedama)',
     });
   });

@@ -55,7 +55,6 @@ const nearby = (killmailId: number, more: Partial<NearbyKill> = {}): NearbyKill 
   victim: { characterId: killmailId, shipTypeId: 621, corporationId: null },
   victimName: `Pilot ${killmailId}`,
   attackerIds: [900],
-  value: 2_000_000,
   locationName: null,
   ...more,
 });
@@ -72,7 +71,7 @@ function show(systemId = TAMA) {
   return render(
     <KillStory
       subject={killStorySubject(50, detailIn(systemId))!}
-      body={(columns) => <div className={columns}>Attackers and fit</div>}
+      fallback={<div>Attackers and fit</div>}
       report={{ shown: [], more: 0, total: 1, names: new Map([[77, 'Vale Orin']]), place: null }}
       typeLabel={(id) => (id === 638 ? 'Raven' : 'Caracal')}
     />
@@ -104,7 +103,7 @@ describe('KillStory', () => {
         : [nearby(5, { systemId: KEDAMA, attackerIds: [3] })]
     );
     show();
-    expect(await screen.findByText('3 kills')).toHaveTextContent(/6M.*ISK destroyed/);
+    expect(await screen.findByText('3 kills')).toBeInTheDocument();
     expect(screen.getByText(/Tama and one jump out/)).toBeInTheDocument();
     const [here, sameGang, nextDoor] = rows();
     expect(here).toHaveTextContent(/Raven.*This kill.*Vale Orin/);
@@ -140,7 +139,6 @@ describe('KillStory', () => {
     mocks.fetchRelatedKills.mockResolvedValue(null);
     show();
     expect(await screen.findByText(/couldn't be read from zKillboard/)).toBeInTheDocument();
-    expect(screen.getByText('Attackers and fit')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: /Map of Tama/ })).toBeInTheDocument();
     expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(1);
     mocks.fetchRelatedKills.mockResolvedValue([]);
@@ -148,14 +146,14 @@ describe('KillStory', () => {
     expect(await screen.findByText('1 kill')).toBeInTheDocument();
   });
 
-  it('leaves the killmail as it was on air when zKillboard does not answer', async () => {
+  it('shows the killmail instead on air when zKillboard does not answer', async () => {
     mocks.isStreamMode.mockReturnValue(true);
     mocks.fetchRelatedKills.mockResolvedValue(null);
     show();
     await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'What happened' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('region', { name: 'Kills nearby' })).not.toBeInTheDocument()
     );
-    expect(screen.getByText('Attackers and fit')).toHaveClass('md:grid-cols-2');
+    expect(screen.getByText('Attackers and fit')).toBeInTheDocument();
     expect(screen.queryByText(/zKillboard/)).not.toBeInTheDocument();
   });
 
@@ -186,14 +184,13 @@ describe('KillStory', () => {
     expect(mocks.fetchRelatedKills).toHaveBeenCalledTimes(1);
   });
 
-  it('shows fewer rows on air than on the site', async () => {
-    mocks.isStreamMode.mockReturnValue(true);
+  it('lists the closest seven and says how many are left out', async () => {
     mocks.fetchRelatedKills.mockImplementation(async (id: number) =>
       id === TAMA ? Array.from({ length: 9 }, (_, i) => nearby(i + 1)) : []
     );
     show();
     expect(await screen.findByText('10 kills')).toBeInTheDocument();
-    expect(rows()).toHaveLength(4);
-    expect(screen.getByText(/6 more kills not listed/)).toBeInTheDocument();
+    expect(rows()).toHaveLength(7);
+    expect(screen.getByText(/3 more kills not listed/)).toBeInTheDocument();
   });
 });

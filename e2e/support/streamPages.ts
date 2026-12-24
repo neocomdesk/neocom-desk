@@ -9,11 +9,13 @@ const KILL_ID = 140719893;
 const KILL_HASH = '3fd0427507363b56febaa6d4b59d30fa3eb59eae';
 
 export const KILLMAIL_PATH = `./?info=killmail-${KILL_ID}-${KILL_HASH}`;
+export const NEARBY_KILLS_PATH = `${KILLMAIL_PATH}&infoTab=nearby`;
 
 const RIFTER_DNA = `${RIFTER}:2873;3:438;1:5973;1:447;1:2048;1:1541;1:200;400::`;
 
 export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp }[] = [
   { name: 'killmail', path: KILLMAIL_PATH, shows: /Rifter/ },
+  { name: 'kills nearby', path: NEARBY_KILLS_PATH, shows: /Oren Hale/ },
   { name: 'item', path: `./?info=type-${RIFTER}`, shows: /Rifter/ },
   { name: 'place', path: `./?info=place-${JITA}`, shows: /Jita/ },
   { name: 'alliance', path: './?info=alliance-99000001', shows: /Stream Alliance/ },

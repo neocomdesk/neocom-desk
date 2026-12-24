@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from './support/testBase';
-import { KILLMAIL_PATH, mockStreamPages, STREAM_PAGES } from './support/streamPages';
+import {
+  KILLMAIL_PATH,
+  mockStreamPages,
+  NEARBY_KILLS_PATH,
+  STREAM_PAGES,
+} from './support/streamPages';
 
 const COLD_LOAD = { timeout: 15_000 };
 const LOGIN_TEXT = /\blog ?in\b/i;
@@ -44,11 +49,11 @@ test('a killmail that cannot be read shows no error on air', async ({ page }) =>
   await expect(note).toBeHidden();
 });
 
-test('a killmail tells what happened around it on air', async ({ page }) => {
-  await page.goto(`${KILLMAIL_PATH}&embed=1`);
-  const story = page.getByRole('region', { name: 'What happened' });
-  await expect(story.getByRole('img', { name: /Map of Tama/ })).toBeInViewport(COLD_LOAD);
-  await expect(story.getByText('Oren Hale')).toBeInViewport();
+test('the kills near a killmail have their own link on air', async ({ page }) => {
+  await page.goto(`${NEARBY_KILLS_PATH}&embed=1`);
+  const nearby = page.getByRole('region', { name: 'Kills nearby' });
+  await expect(nearby.getByRole('img', { name: /Map of Tama/ })).toBeInViewport(COLD_LOAD);
+  await expect(nearby.getByText('Oren Hale')).toBeInViewport();
 });
 
 test('without the parameter the login controls stay', async ({ page }) => {

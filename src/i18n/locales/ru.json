@@ -21027,7 +21027,7 @@
       "droppedCount": "Выпало: {{quantity}}",
       "attackers": "Атакующие",
       "story": {
-        "title": "Что произошло",
+        "tab": "Убийства рядом",
         "map_one": "Карта {{system}} и систем в пределах {{count}} прыжка",
         "map_few": "Карта {{system}} и систем в пределах {{count}} прыжков",
         "map_many": "Карта {{system}} и систем в пределах {{count}} прыжков",
@@ -21035,8 +21035,6 @@
         "spot": "Место гибели: {{place}}",
         "scopeArea": "{{system}} и один прыжок вокруг, час до и час после · zKillboard",
         "scopeSystem": "{{system}}, час до и час после · zKillboard",
-        "destroyed": "Уничтожено <amount/> ISK",
-        "nearby": "Убийства рядом с этим",
         "thisKill": "Это убийство",
         "pod": "+ капсула",
         "minutes": "{{offset}} мин",

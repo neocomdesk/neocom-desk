@@ -3,17 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { Button, IskAmount, LiveNote, Modal, Spinner } from '@/components/ui';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { InlineError } from '@/components/ui/InlineError';
+import { TabPanel, Tabs } from '@/components/ui/Tabs';
+import { useTabsId } from '@/components/ui/tabPanel';
 import type { Fitting } from '@/engine/fittings/types';
 import type { KillItemGroup, KillItemLine } from '@/engine/losses/killItems';
 import { computeNetLoss } from '@/engine/losses/netLoss';
 import { useMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 import { isPodTypeId } from '@/engine/podTypes';
 import { cx } from '@/lib/cx';
+import { isStreamMode } from '@/lib/streamMode';
 import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { killZkillUrl, type KillmailDetail } from '@/lib/zkillboard';
 import { KillAttackers, KillHero, KillItems } from './KillReport';
 import { KillStory } from './KillStory';
+import { killmailView, NEARBY_TAB, type KillmailView } from './killmailView';
 import { LossSummary } from './LossSummary';
 import { loadKillmailFit, type KillmailRequest } from './pilotKillmailFit';
 import { useKillReport } from './useKillReport';
@@ -44,7 +48,7 @@ export interface KillmailDialogProps {
   itemMarks?: (items: readonly KillItemGroup[]) => (line: KillItemLine) => ReactNode;
   actions?: ReactNode;
   title?: string;
-  story?: boolean;
+  tabs?: { view: KillmailView; onChange: (view: KillmailView) => void };
 }
 
 export function KillmailDialog({
@@ -62,7 +66,7 @@ export function KillmailDialog({
   itemMarks,
   actions,
   title,
-  story = false,
+  tabs,
 }: KillmailDialogProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -95,16 +99,37 @@ export function KillmailDialog({
       : null;
 
   const subject = useMemo(
-    () => (story && shown?.result.ok ? killStorySubject(shown.of, shown.result.detail) : null),
-    [story, shown]
+    () => (shown?.result.ok ? killStorySubject(shown.of, shown.result.detail) : null),
+    [shown]
   );
-  const body = (kill: NonNullable<typeof loaded>, columns: string) => (
-    <div className={cx('grid content-start gap-x-6 gap-y-4', columns)}>
+  const tabsId = useTabsId();
+  const nearby = tabs?.view === NEARBY_TAB;
+  const heading = t('travel.killReport.title');
+  const nearbyLabel = t('travel.killReport.story.tab');
+  const hero = loaded && (
+    <KillHero
+      detail={loaded.detail}
+      report={report}
+      figure={
+        fitPrice !== undefined
+          ? { label: t('travel.killReport.fitPrice'), value: fitPrice }
+          : ownsCost && (pricesLoad.status === 'loading' || (lost ?? 0) > 0)
+            ? {
+                label: t('travel.killReport.iskLost'),
+                value: lost === null ? '…' : <IskAmount value={lost} />,
+              }
+            : undefined
+      }
+      typeLabel={loaded.typeLabel}
+    />
+  );
+  const body = loaded && (
+    <div className="grid content-start gap-x-6 gap-y-4 md:grid-cols-2">
       <div className="min-w-0 space-y-4">
-        <KillAttackers detail={kill.detail} report={report} typeLabel={kill.typeLabel} />
+        <KillAttackers detail={loaded.detail} report={report} typeLabel={loaded.typeLabel} />
         {ownsCost && (
           <LossSummary
-            detail={kill.detail}
+            detail={loaded.detail}
             zkbValue={zkbValue}
             pricing={pricing}
             pricesLoad={pricesLoad}
@@ -112,7 +137,11 @@ export function KillmailDialog({
         )}
       </div>
       <div className={cx('min-w-0', summary !== undefined && 'max-md:order-first')}>
-        <KillItems groups={kill.items} typeLabel={kill.typeLabel} mark={itemMarks?.(kill.items)} />
+        <KillItems
+          groups={loaded.items}
+          typeLabel={loaded.typeLabel}
+          mark={itemMarks?.(loaded.items)}
+        />
       </div>
     </div>
   );
@@ -123,7 +152,7 @@ export function KillmailDialog({
       onClose={onClose}
       onBack={onBack}
       closeOnBack={closeOnBack}
-      title={title ?? t('travel.killReport.title')}
+      title={title ?? (nearby && isStreamMode() ? nearbyLabel : heading)}
       titleActions={titleActions}
       placement={phone ? 'sheet-full' : 'wide'}
       footer={
@@ -132,7 +161,7 @@ export function KillmailDialog({
             {t('travel.killReport.zkill')}
           </ExternalLink>
           {openFailed && <InlineError>{t('travel.pilot.recent.openFailed')}</InlineError>}
-          {fitting !== null && (
+          {fitting !== null && !nearby && (
             <Button
               variant={actions ? 'ghost' : 'primary'}
               className="ml-auto whitespace-nowrap"
@@ -159,34 +188,37 @@ export function KillmailDialog({
     >
       <div inert={stale} aria-busy={stale} className={cx(stale && 'opacity-50')}>
         <div className="space-y-3">
-          {loaded && (
-            <KillHero
-              detail={loaded.detail}
-              report={report}
-              figure={
-                fitPrice !== undefined
-                  ? { label: t('travel.killReport.fitPrice'), value: fitPrice }
-                  : ownsCost && (pricesLoad.status === 'loading' || (lost ?? 0) > 0)
-                    ? {
-                        label: t('travel.killReport.iskLost'),
-                        value: lost === null ? '…' : <IskAmount value={lost} />,
-                      }
-                    : undefined
-              }
-              typeLabel={loaded.typeLabel}
+          {tabs && subject !== null && (
+            <Tabs
+              tabsId={tabsId}
+              label={heading}
+              value={tabs.view}
+              onChange={(id) => tabs.onChange(killmailView(id))}
+              tabs={[
+                { id: 'killmail', label: heading },
+                { id: NEARBY_TAB, label: nearbyLabel },
+              ]}
             />
           )}
+          {!nearby && hero}
           {summary}
           {loaded ? (
-            subject === null ? (
-              body(loaded, 'md:grid-cols-2')
+            nearby && subject !== null ? (
+              <TabPanel tabsId={tabsId} tabId={NEARBY_TAB}>
+                <KillStory
+                  subject={subject}
+                  report={report}
+                  typeLabel={loaded.typeLabel}
+                  fallback={
+                    <div className="space-y-3">
+                      {hero}
+                      {body}
+                    </div>
+                  }
+                />
+              </TabPanel>
             ) : (
-              <KillStory
-                subject={subject}
-                report={report}
-                typeLabel={loaded.typeLabel}
-                body={(columns) => body(loaded, columns)}
-              />
+              body
             )
           ) : read === undefined || typeLabel === null ? (
             <Spinner block="page" label={t('travel.pilot.recent.fitLoading')} />

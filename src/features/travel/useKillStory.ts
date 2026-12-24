@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { buildKillStory, type KillStory, type NearbyKill } from '@/engine/losses/killStory';
 import type { StarMapModel } from '@/engine/starMap/model';
-import { isStreamMode } from '@/lib/streamMode';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import type { KillmailDetail } from '@/lib/zkillboard';
 import { fetchRelatedKills } from '@/lib/zkillboardRelated';
 import { useStarMapModel } from './starMap/useStarMapModel';
 
 const ROWS = 7;
-const STREAM_ROWS = 4;
 
 async function loadSystem(systemId: number, time: number): Promise<NearbyKill[]> {
   const kills = await fetchRelatedKills(systemId, time);
@@ -30,7 +28,6 @@ export function killStorySubject(killmailId: number, detail: KillmailDetail): Ne
     },
     victimName: null,
     attackerIds: (detail.attackers ?? []).flatMap(({ characterId }) => characterId ?? []),
-    value: null,
     locationName: null,
   };
 }
@@ -81,7 +78,7 @@ export function useKillStory(subject: NearbyKill): KillStoryData {
       system.data === undefined
         ? null
         : buildKillStory(subject, [...system.data, ...(nextDoor.data ?? [])], {
-            maxRows: isStreamMode() ? STREAM_ROWS : ROWS,
+            maxRows: ROWS,
           }),
     [subject, system.data, nextDoor.data]
   );

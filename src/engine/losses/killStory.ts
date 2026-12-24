@@ -14,7 +14,6 @@ export interface NearbyKill {
   victim: { characterId: number | null; shipTypeId: number | null; corporationId: number | null };
   victimName: string | null;
   attackerIds: readonly number[];
-  value: number | null;
   locationName: string | null;
 }
 
@@ -25,7 +24,6 @@ export interface KillStoryRow {
   isSubject: boolean;
   pods: number;
   minutes: number;
-  value: number | null;
   tie: KillTie | null;
 }
 
@@ -33,13 +31,7 @@ export interface KillStory {
   rows: KillStoryRow[];
   more: number;
   kills: number;
-  value: number | null;
   countBySystem: ReadonlyMap<number, number>;
-}
-
-function sumValues(kills: readonly NearbyKill[]): number | null {
-  const values = kills.flatMap(({ value }) => value ?? []);
-  return values.length < kills.length ? null : sum(values);
 }
 
 function storyGroups(kills: readonly NearbyKill[], subjectId: number): NearbyKill[][] {
@@ -90,7 +82,6 @@ export function buildKillStory(
       isSubject,
       pods: group.length - 1,
       minutes: Math.round((kill.time - subject.time) / MINUTE_MS),
-      value: sumValues(group),
       tie: ties[0] ?? null,
     };
   });
@@ -104,7 +95,6 @@ export function buildKillStory(
     rows: shown,
     more: kills.length - sum(shown.map(({ pods }) => pods + 1)),
     kills: kills.length,
-    value: sumValues(kills),
     countBySystem,
   };
 }

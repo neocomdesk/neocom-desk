@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
-import { IskAmount, IskFigureGroup, LoadFailedState, Spinner, TypeIcon } from '@/components/ui';
+import { useTranslation } from 'react-i18next';
+import { LoadFailedState, Spinner, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { ExternalLink } from '@/components/ui/ExternalLink';
-import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import { Pill, type PillTone } from '@/components/ui/Pill';
 import type {
   KillStory as Story,
@@ -85,28 +84,19 @@ function StoryRow({
       </span>
     </>
   );
-  const className = 'flex min-w-0 flex-1 items-center gap-2.5 text-left';
+  const className = 'flex w-full items-center gap-2.5 px-2 py-1.5 text-left';
   return (
-    <li
-      aria-current={isSubject || undefined}
-      className={cx(
-        'relative flex items-center gap-2.5 border-b border-line px-2 py-1.5 last:border-b-0',
-        isSubject ? 'bg-accent/10' : rowInteractiveClassName
-      )}
-    >
+    <li aria-current={isSubject || undefined} className="border-b border-line last:border-b-0">
       {isSubject ? (
-        <div className={className}>{content}</div>
+        <div className={cx(className, 'bg-accent/10')}>{content}</div>
       ) : (
         <button
           type="button"
           onClick={() => openKillmail(kill.killmailId, { hash: kill.hash })}
-          className={cx(className, 'after:absolute after:inset-0', focusRingInsetClassName)}
+          className={cx(className, rowInteractiveClassName, focusRingInsetClassName)}
         >
           {content}
         </button>
-      )}
-      {row.value !== null && !isSubject && (
-        <IskAmount value={row.value} className="shrink-0 text-right text-sm tabular-nums" />
       )}
     </li>
   );
@@ -132,22 +122,21 @@ function StoryList({
   const { t } = useTranslation();
   const pilotOf = ({ victim, victimName }: NearbyKill) =>
     victimName ?? (victim.characterId === null ? null : (names.get(victim.characterId) ?? null));
+  const spot = story.rows.find((row) => row.isSubject)?.kill.locationName ?? null;
   return (
-    <IskFigureGroup className="min-w-0">
-      <p className="flex flex-wrap items-baseline gap-x-4 text-xl font-semibold tabular-nums">
-        {t('travel.kills.modal.summary', { count: story.kills })}
-        {story.value !== null && (
-          <span>
-            <Trans
-              t={t}
-              i18nKey="travel.killReport.story.destroyed"
-              components={{ amount: <IskAmount value={story.value} /> }}
-            />
+    <div className="min-w-0">
+      <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <span className="text-xl font-semibold tabular-nums">
+          {t('travel.kills.modal.summary', { count: story.kills })}
+        </span>
+        {spot !== null && (
+          <span className="text-xs text-text-dim">
+            {t('travel.killReport.story.spot', { place: spot })}
           </span>
         )}
       </p>
       <p className="mb-1 text-xs text-text-dim">{scope}</p>
-      <ul aria-label={t('travel.killReport.story.nearby')}>
+      <ul aria-label={t('travel.killReport.story.tab')}>
         {story.rows.map((row) => (
           <StoryRow
             key={row.kill.killmailId}
@@ -170,7 +159,7 @@ function StoryList({
           </ExternalLink>
         </p>
       )}
-    </IskFigureGroup>
+    </div>
   );
 }
 
@@ -178,66 +167,54 @@ export function KillStory({
   subject,
   report: { names, place },
   typeLabel,
-  body,
+  fallback,
 }: {
   subject: NearbyKill;
   report: KillReportData;
   typeLabel: TypeLabel;
-  body: (columns: string) => ReactNode;
+  fallback: ReactNode;
 }) {
   const { t } = useTranslation();
   const { model, load, coversArea, countedSystems } = useKillStory(subject);
-  if (load.status === 'failed' && isStreamMode()) return body('md:grid-cols-2');
+  if (load.status === 'failed' && isStreamMode()) return fallback;
   const { systemId } = subject;
   const onMap = model !== null && model.byId.has(systemId);
   const system = place?.name ?? model?.byId.get(systemId)?.name ?? '';
-  const story = load.status === 'ready' ? load.story : null;
-  const spot = story?.rows.find((row) => row.isSubject)?.kill.locationName ?? null;
   const scope = t(
     coversArea ? 'travel.killReport.story.scopeArea' : 'travel.killReport.story.scopeSystem',
     { system }
   );
 
   return (
-    <div className="space-y-4 md:stream:grid md:stream:grid-cols-3 md:stream:gap-x-6 md:stream:space-y-0">
-      <section aria-label={t('travel.killReport.story.title')} className="md:stream:col-span-2">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4">
-          <h4 className={eyebrowClassName}>{t('travel.killReport.story.title')}</h4>
-          {spot !== null && (
-            <span className="text-xs text-text-dim">
-              {t('travel.killReport.story.spot', { place: spot })}
-            </span>
-          )}
-        </div>
-        <div className={cx('grid gap-x-6 gap-y-3', onMap && 'md:grid-cols-2')}>
-          {onMap && (
-            <KillAreaMap
-              model={model}
-              systemId={systemId}
-              countBySystem={story?.countBySystem}
-              countedSystems={countedSystems}
-            />
-          )}
-          {load.status === 'ready' && (
-            <StoryList
-              story={load.story}
-              subject={subject}
-              scope={scope}
-              system={system}
-              model={model}
-              names={names}
-              typeLabel={typeLabel}
-            />
-          )}
-          {load.status === 'failed' && (
-            <LoadFailedState title={t('travel.killReport.story.failed')} onRetry={load.retry} />
-          )}
-          {load.status === 'loading' && (
-            <Spinner size="sm" showLabel label={t('placeInfo.system.loadingKills')} />
-          )}
-        </div>
-      </section>
-      {body('md:not-stream:grid-cols-2')}
-    </div>
+    <section
+      aria-label={t('travel.killReport.story.tab')}
+      className={cx('grid gap-x-6 gap-y-3', onMap && 'md:grid-cols-2')}
+    >
+      {onMap && (
+        <KillAreaMap
+          model={model}
+          systemId={systemId}
+          countBySystem={load.status === 'ready' ? load.story.countBySystem : undefined}
+          countedSystems={countedSystems}
+        />
+      )}
+      {load.status === 'ready' && (
+        <StoryList
+          story={load.story}
+          subject={subject}
+          scope={scope}
+          system={system}
+          model={model}
+          names={names}
+          typeLabel={typeLabel}
+        />
+      )}
+      {load.status === 'failed' && (
+        <LoadFailedState title={t('travel.killReport.story.failed')} onRetry={load.retry} />
+      )}
+      {load.status === 'loading' && (
+        <Spinner size="sm" showLabel label={t('placeInfo.system.loadingKills')} />
+      )}
+    </section>
   );
 }

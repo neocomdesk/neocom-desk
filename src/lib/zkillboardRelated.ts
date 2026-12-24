@@ -44,7 +44,6 @@ function parseKill(entry: unknown, systemId: number): NearbyKill | null {
     attackerIds: pilots.flatMap((pilot) =>
       pilot.isVictim === true ? [] : (idOrNull(pilot.characterID) ?? [])
     ),
-    value: typeof zkb.totalValue === 'number' ? zkb.totalValue : null,
     locationName: textOrNull(entry.locationName),
   };
 }
