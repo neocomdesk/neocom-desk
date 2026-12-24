@@ -683,7 +683,7 @@ describe('PlanetaryIndustry', () => {
         [ALT_ID]: { [PLANET_ID]: 0.07 },
       })
     );
-    expect(rate).toHaveValue('7');
+    await waitFor(() => expect(rate).toHaveValue('7'));
   });
 
   it.each(['plan', 'map'])('offers the character picker on %s', async (tab) => {

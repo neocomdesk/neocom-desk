@@ -2,6 +2,7 @@ import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Field, Fields } from '@/components/ui';
 import { HintText } from '@/components/ui/HintText';
+import * as Icon from '@/components/ui/icons';
 import { unheatedIfChanged } from '@/engine/fittings/stats';
 import type { FittingStats } from '@/engine/fittings/types';
 import { changeVerdict, type StatChangeKey } from '@/engine/fittings/variationDelta';
@@ -12,6 +13,7 @@ import { STAT_DETAIL, STAT_EYEBROW, statRowClassName } from './statKit';
 export function HeatFigure<S extends { unheated: S | null }>({
   keys,
   better,
+  compact,
   ...props
 }: {
   stats: S;
@@ -20,6 +22,7 @@ export function HeatFigure<S extends { unheated: S | null }>({
   toneClassName?: string;
   keys?: readonly StatChangeKey[];
   better?: 'higher' | 'lower';
+  compact?: boolean;
 }) {
   const after = useContext(StatPreviewAfterContext);
   const plain = <PlainHeatFigure {...props} />;
@@ -30,6 +33,7 @@ export function HeatFigure<S extends { unheated: S | null }>({
         after={props.format(after as unknown as S)}
         keys={keys}
         better={better}
+        compact={compact}
       >
         {plain}
       </FormattedChange>
@@ -44,6 +48,11 @@ function isFittingStats(value: object): value is FittingStats {
 
 const TONE = { better: 'text-success', worse: 'text-danger', neutral: 'text-text' } as const;
 const SEPARATOR = ' · ';
+const MARK = {
+  better: <Icon.StatBetter weight="fill" className="inline size-2.5" />,
+  worse: <Icon.StatWorse weight="fill" className="inline size-2.5" />,
+  neutral: '→',
+} as const;
 const NUMBER = /[−-]?\d[\d,]*\.?\d*/;
 
 function firstNumber(text: string): number | null {
@@ -68,12 +77,14 @@ export function FormattedChange({
   after,
   keys,
   better,
+  compact = false,
   children,
 }: {
   before: string;
   after: string;
   keys?: readonly StatChangeKey[];
   better?: 'higher' | 'lower';
+  compact?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -82,6 +93,20 @@ export function FormattedChange({
   const verdicts = new Set(changed.map(changeVerdict));
   if (verdicts.size === 0 && better) verdicts.add(numericVerdict(before, after, better));
   const tone = verdicts.size === 1 ? TONE[[...verdicts][0] as keyof typeof TONE] : TONE.neutral;
+  if (compact) {
+    const verdict = verdicts.size === 1 ? [...verdicts][0]! : 'neutral';
+    return (
+      <>
+        <span className="sr-only">{t('fittings.statChange.spoken', { before, after })}</span>
+        <span aria-hidden="true" className={tone} data-verdict={verdict}>
+          <span className="-ml-2.5 inline-block w-2.5 text-[0.6875rem] leading-none">
+            {MARK[verdict as keyof typeof MARK]}
+          </span>
+          {after}
+        </span>
+      </>
+    );
+  }
   const was = before.split(SEPARATOR);
   const now = after.split(SEPARATOR);
   const parts =
