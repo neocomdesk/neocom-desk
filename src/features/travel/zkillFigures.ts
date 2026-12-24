@@ -1,13 +1,5 @@
+import type { TFunction } from 'i18next';
 import type { PilotStats } from '@/lib/zkillboard';
-import { formatNumber } from '@/lib/numberLocale';
-
-export interface StatTileItem {
-  label: string;
-  value: string;
-  isk?: number;
-  help?: string;
-  tone?: 'positive' | 'negative';
-}
 
 export function killerRatio(s: Pick<PilotStats, 'kills' | 'losses'>): number | null {
   const total = s.kills + s.losses;
@@ -17,26 +9,9 @@ export function killerRatio(s: Pick<PilotStats, 'kills' | 'losses'>): number | n
   return share;
 }
 
-export function killFigures(
-  t: (key: string) => string,
-  s: PilotStats | null
-): Record<'kills' | 'losses' | 'iskDestroyed' | 'iskLost', StatTileItem> {
-  return {
-    kills: {
-      label: t('travel.pilot.kills'),
-      value: s ? formatNumber(s.kills) : '—',
-      tone: s ? 'positive' : undefined,
-    },
-    losses: {
-      label: t('travel.pilot.losses'),
-      value: s ? formatNumber(s.losses) : '—',
-      tone: s ? 'negative' : undefined,
-    },
-    iskDestroyed: {
-      label: t('travel.pilot.iskDestroyed'),
-      value: '—',
-      isk: s?.iskDestroyed,
-    },
-    iskLost: { label: t('travel.pilot.iskLost'), value: '—', isk: s?.iskLost },
-  };
+export function gangText(t: TFunction, gangRatio: number): string {
+  const share = Math.round(gangRatio);
+  if (share > 50) return t('travel.pilot.gangShare', { value: share });
+  if (share < 50) return t('travel.pilot.soloShare', { value: 100 - share });
+  return t('travel.pilot.evenShare');
 }
