@@ -16,7 +16,7 @@ import {
   ZkillTopShips,
 } from '@/features/travel/ZkillStatsSection';
 import { GroupCombat } from '@/features/travel/GroupCombat';
-import { readKillReport } from '@/features/travel/groupReport';
+import { useGroupReport } from '@/features/travel/useGroupReport';
 import { killFigures, type StatTileItem } from '@/features/travel/zkillFigures';
 import { corporationAge, corporationTaxPercent } from './corporationInfo';
 import { loadPublicAllianceHistory, type PublicCorporationInfo } from './publicInfoData';
@@ -60,12 +60,7 @@ export default function PublicInfoCorporationTab({
     () => loadPublicAllianceHistory(corporationId).catch(() => null),
     [corporationId]
   );
-  const loadReport = useCallback(
-    () => readKillReport('corporations', corporationId),
-    [corporationId]
-  );
-  const reportLoad = useKeyedLoad(key, loadReport);
-  const combat = reportLoad.data ?? null;
+  const { combat, hidesAllTimeShips } = useGroupReport('corporations', corporationId);
   const homeStationId = data.home_station_id;
   const loadStation = useCallback(
     () => loadStationName(homeStationId ?? 0).catch(() => null),
@@ -86,11 +81,6 @@ export default function PublicInfoCorporationTab({
 
   const taxPercent = corporationTaxPercent(data);
   const ready = stats?.kind === 'stats' ? stats.stats : null;
-  const showsAllTimeShips =
-    ready !== null &&
-    ready.topShips.length > 0 &&
-    reportLoad.status !== 'loading' &&
-    !combat?.report.ships.length;
   const figures = killFigures(t, ready);
   const facts: StatTileItem[] = [
     { label: t('publicInfo.memberCount'), value: formatCount(data.member_count) },
@@ -215,7 +205,9 @@ export default function PublicInfoCorporationTab({
               </>
             )}
           </dl>
-          {showsAllTimeShips && <ZkillTopShips ships={ready.topShips} />}
+          {ready && ready.topShips.length > 0 && !hidesAllTimeShips && (
+            <ZkillTopShips ships={ready.topShips} />
+          )}
         </div>
 
         <div className="min-w-0 space-y-4">

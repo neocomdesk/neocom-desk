@@ -9,11 +9,14 @@ const loadStationName = vi.fn();
 vi.mock('./stations', () => ({
   loadStationName: (id: number) => loadStationName(id),
 }));
+const fetchCorporationStats = vi.fn(async (): Promise<unknown> => null);
+const readGroupReport = vi.fn(async (): Promise<unknown> => null);
+vi.mock('@/features/travel/groupReport', () => ({ readGroupReport: () => readGroupReport() }));
 vi.mock('./useEntityName', () => ({
   useEntityName: (id: number | undefined) => (id === 500001 ? 'Caldari State' : null),
 }));
 vi.mock('@/lib/zkillboard', () => ({
-  fetchCorporationStats: vi.fn(async () => null),
+  fetchCorporationStats: () => fetchCorporationStats(),
   corporationZkillUrl: () => '',
 }));
 vi.mock('./publicInfoData', async (importOriginal) => ({
@@ -74,5 +77,51 @@ describe('PublicInfoCorporationTab faction', () => {
     loadStationName.mockResolvedValue(null);
     renderTab();
     expect(screen.queryByText('Faction')).toBeNull();
+  });
+});
+
+describe('PublicInfoCorporationTab recent combat', () => {
+  const stats = {
+    kills: 10,
+    losses: 2,
+    iskDestroyed: 1,
+    iskLost: 1,
+    iskEfficiency: 50,
+    soloKills: 0,
+    dangerRatio: 50,
+    gangRatio: 50,
+    topShips: [{ shipTypeId: 587, kills: 5 }],
+    memberCount: 5,
+  };
+  const report = {
+    kills: [4, 2],
+    losses: [1, 0],
+    ships: [[587, 4, 1, null]],
+    systems: [],
+    hours: new Array<number>(168).fill(0),
+  };
+
+  it("replaces zKillboard's all-time ships with the report's", async () => {
+    fetchCorporationStats.mockResolvedValue({ kind: 'stats', stats });
+    readGroupReport.mockResolvedValue({
+      from: '2026-09-24',
+      through: '2026-12-22',
+      missing: [],
+      report,
+    });
+    renderTab();
+    expect(await screen.findByRole('region', { name: 'Ships used' })).toBeInTheDocument();
+    expect(await screen.findByText('How they fight')).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Ships used most on kills' })).toBeNull();
+  });
+
+  it('keeps them when there is no report', async () => {
+    fetchCorporationStats.mockResolvedValue({ kind: 'stats', stats });
+    readGroupReport.mockResolvedValue(null);
+    renderTab();
+    expect(
+      await screen.findByRole('region', { name: 'Ships used most on kills' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Recent combat')).toBeNull();
   });
 });

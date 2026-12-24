@@ -27553,7 +27553,7 @@
     "fights_one": "{{formatted}} destruction ou perte",
     "fights_many": "{{formatted}} destructions et pertes",
     "fights_other": "{{formatted}} destructions et pertes",
-    "commonFit": "Fit courant",
+    "commonFit": "Fitting courant",
     "fitAlike": "{{alike}} des {{count}} dernières pertes similaires",
     "hoursCaption": "Destructions et pertes par jour et heure, {{clock}}, 90 derniers jours"
   }

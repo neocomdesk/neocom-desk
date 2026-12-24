@@ -123,7 +123,7 @@ function world() {
           return date === cutDay ? cutShort(tarOf(killmails)) : tarOf(killmails);
         },
         minKillmails: 1,
-        shipFacts: { isShip: (id) => id !== 670, isPod: (id) => id === 670, isModule: () => true },
+        shipFacts: { isShip: (id) => id !== 670, isModule: () => true },
       }),
   };
 }

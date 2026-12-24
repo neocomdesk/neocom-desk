@@ -25167,6 +25167,6 @@
     "fights_other": "キルとロス{{formatted}}件",
     "commonFit": "よくあるフィット",
     "fitAlike": "最新のロス{{count}}件のうち{{alike}}件が類似",
-    "hoursCaption": "曜日・時間別のキルとロス、{{clock}}、過去90日間"
+    "hoursCaption": "曜日・時間帯別のキルとロス（{{clock}}、過去90日間）"
   }
 }

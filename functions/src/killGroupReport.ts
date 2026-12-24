@@ -1,5 +1,6 @@
 import type { KillGroupReport, KillIndexEntry, KillReportShip, LossRow } from './killIndexKeys.js';
 import { commonFit, type TypeTest } from './lossFits.js';
+import { isPodTypeId } from './podTypes.js';
 import { DAY_MS, HOUR_MS, MINUTE_MS } from './timeConstants.js';
 
 export const REPORT_SHIPS = 8;
@@ -12,7 +13,6 @@ const MONTH_MINUTES = (30 * DAY_MS) / MINUTE_MS;
 
 export interface ShipFacts {
   isShip: TypeTest;
-  isPod: TypeTest;
   isModule: TypeTest;
 }
 
@@ -26,11 +26,11 @@ function add<Key>(counts: Map<Key, number>, key: Key): void {
 export function groupReport(
   entry: KillIndexEntry,
   through: string,
-  { isShip, isPod, isModule }: ShipFacts
+  { isShip, isModule }: ShipFacts
 ): KillGroupReport {
   const endMinute = (Date.parse(`${through}T00:00:00Z`) + DAY_MS) / MINUTE_MS;
-  const kills = entry.kills.filter((row) => !isPod(row[3]));
-  const losses = entry.losses.filter((row) => !isPod(row[3]));
+  const kills = entry.kills.filter((row) => !isPodTypeId(row[3]));
+  const losses = entry.losses.filter((row) => !isPodTypeId(row[3]));
   const monthsOf = (rows: readonly { 1: number }[]): [recent: number, before: number] => {
     const within = (from: number, to: number) =>
       rows.filter((row) => row[1] >= endMinute - from && row[1] < endMinute - to).length;

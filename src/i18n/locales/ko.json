@@ -25167,6 +25167,6 @@
     "fights_other": "킬과 손실 {{formatted}}건",
     "commonFit": "흔한 피팅",
     "fitAlike": "최근 손실 {{count}}건 중 {{alike}}건 유사",
-    "hoursCaption": "요일·시간별 킬과 손실, {{clock}}, 최근 90일"
+    "hoursCaption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 90일"
   }
 }

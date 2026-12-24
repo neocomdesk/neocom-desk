@@ -26,36 +26,46 @@ export function ShipUseCounts({ ship }: { ship: ShipUse }) {
   );
 }
 
-export function LikelyFitNote({ fit }: { fit: LikelyFit }) {
-  const { t } = useTranslation();
-  const alone = fit.alike === 1;
-  const basis =
-    fit.source === 'group'
-      ? t('killReport.fitAlike', { alike: fit.alike, count: fit.of })
-      : fit.source === 'corpmates'
-        ? t('travel.pilot.ships.fitCorpmates', { alike: fit.alike, count: fit.of })
-        : fit.of === 1
-          ? t('travel.pilot.ships.fitOnlyLoss')
-          : alone
-            ? t('travel.pilot.ships.fitNoneAlike', { count: fit.of })
-            : t('travel.pilot.ships.fitAlike', { alike: fit.alike, count: fit.of });
+export function FitNote({
+  killmailId,
+  label,
+  basis,
+}: {
+  killmailId: number;
+  label: string;
+  basis: string;
+}) {
   return (
     <>
       <button
         type="button"
         className={cx(inlineLinkClassName, 'inline-flex min-h-6 items-center')}
-        onClick={() => openKillmail(fit.killmailId)}
+        onClick={() => openKillmail(killmailId)}
       >
-        {t(
-          fit.source === 'group'
-            ? 'killReport.commonFit'
-            : alone
-              ? 'travel.pilot.ships.lastFit'
-              : 'travel.pilot.ships.likelyFit'
-        )}
+        {label}
       </button>{' '}
       <span className="text-text-dim">{basis}</span>
     </>
+  );
+}
+
+export function LikelyFitNote({ fit }: { fit: LikelyFit }) {
+  const { t } = useTranslation();
+  const alone = fit.alike === 1;
+  const basis =
+    fit.source === 'corpmates'
+      ? t('travel.pilot.ships.fitCorpmates', { alike: fit.alike, count: fit.of })
+      : fit.of === 1
+        ? t('travel.pilot.ships.fitOnlyLoss')
+        : alone
+          ? t('travel.pilot.ships.fitNoneAlike', { count: fit.of })
+          : t('travel.pilot.ships.fitAlike', { alike: fit.alike, count: fit.of });
+  return (
+    <FitNote
+      killmailId={fit.killmailId}
+      label={t(alone ? 'travel.pilot.ships.lastFit' : 'travel.pilot.ships.likelyFit')}
+      basis={basis}
+    />
   );
 }
 

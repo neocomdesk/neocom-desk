@@ -11,7 +11,6 @@ const SABRE = 22456;
 const MUNINN = 12015;
 const facts = {
   isShip: (id: number) => id !== POD && id !== STRUCTURE,
-  isPod: (id: number) => id === POD,
   isModule: (id: number) => id < 900,
 };
 const FIT = [11, 1, 12, 2, 13, 3, 14, 4];

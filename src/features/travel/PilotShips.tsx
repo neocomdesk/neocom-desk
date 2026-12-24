@@ -4,7 +4,7 @@ import { Spinner } from '@/components/ui';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { topShips, type KillRecord } from '@/engine/pilotList/killActivity';
 import { useTypeNames } from '@/features/character/useTypeNames';
-import { formatDateOnly } from '@/lib/timestamp';
+import { formatUtcDay } from '@/lib/timestamp';
 import type { PilotTopShip } from '@/lib/zkillboard';
 import { HullColumn, LikelyFitNote, ShipUseCounts, type Hull } from './HullColumn';
 import { HULLS_SHOWN, type PilotIndexState } from './usePilotIndex';
@@ -47,7 +47,6 @@ export function PilotShips({
   const names = useTypeNames([...flew, ...killed].map((hull) => hull.shipTypeId));
 
   if (index !== 'loading' && flew.length === 0 && killed.length === 0) return null;
-  const day = (date: string) => formatDateOnly(new Date(`${date}T00:00:00Z`), 'UTC');
   const name = (id: number) => names.get(id) ?? t('common.unknownType', { id });
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -71,8 +70,8 @@ export function PilotShips({
               recent
                 ? [
                     t('travel.pilot.ships.usedBasis', {
-                      from: day(recent.from),
-                      through: day(recent.through),
+                      from: formatUtcDay(recent.from),
+                      through: formatUtcDay(recent.through),
                     }),
                     recent.missingDays > 0 &&
                       t('travel.pilot.ships.usedMissing', { count: recent.missingDays }),

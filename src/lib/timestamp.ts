@@ -124,3 +124,7 @@ export function minutesOfDayIn(timeZone: string): (ms: number) => number {
     return part('hour') * 60 + part('minute');
   };
 }
+
+export function formatUtcDay(date: string): string {
+  return formatDateOnly(new Date(`${date}T00:00:00Z`), 'UTC');
+}

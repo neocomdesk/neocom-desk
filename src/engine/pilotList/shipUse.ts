@@ -11,7 +11,7 @@ export interface LikelyFit {
   killmailId: number;
   alike: number;
   of: number;
-  source: 'own' | 'corpmates' | 'group';
+  source: 'own' | 'corpmates';
 }
 
 export interface ShipUse {
