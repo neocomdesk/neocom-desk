@@ -198,6 +198,7 @@ const PRELOADERS: Record<AppRoutePath, () => Promise<RouteModule>> = {
   '/contacts': loadContacts,
   '/travel': loadTravel,
   '/pilot-lookup': loadTravel,
+  '/battle/:system/:when': loadTravel,
   '/settings': loadSettings,
   '/settings/shortcuts': loadHelp,
   '/settings/faq': loadHelp,

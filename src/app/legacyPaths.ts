@@ -1,6 +1,7 @@
 const MOVES: readonly (readonly [from: string, to: string, dropParams?: readonly string[]])[] = [
   ['/wallet/loyalty', '/wallet/lp-store'],
   ['/pilot-lookup', '/travel/pilot'],
+  ['/battle', '/travel/battles'],
   ['/settings/shortcuts', '/help/shortcuts'],
   ['/settings/faq', '/help/faq'],
   ['/settings/help', '/help/support'],

@@ -7,8 +7,7 @@ import {
   type OrgSection,
 } from '@/engine/pilotList/orgGroups';
 import type { ThreatLevel } from '@/engine/pilotList/threatVerdict';
-import { AllianceLink, CorporationLink } from '@/features/entities';
-import { allianceLogoUrl, corporationLogoUrl } from '@/lib/eveImages';
+import { AllianceLink, CorporationLink, OrgLink, OrgLogo } from '@/features/entities';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
 import type { PilotListRow } from './pilotListData';
@@ -204,48 +203,5 @@ function Counts({
         </span>
       )}
     </span>
-  );
-}
-
-function OrgLink({
-  kind,
-  id,
-  children,
-}: {
-  kind: OrgSection<PilotListRow>['kind'];
-  id: number;
-  children: ReactNode;
-}) {
-  return kind === 'alliance' ? (
-    <AllianceLink id={id}>{children}</AllianceLink>
-  ) : (
-    <CorporationLink id={id}>{children}</CorporationLink>
-  );
-}
-
-function OrgLogo({
-  kind,
-  id,
-  size,
-}: {
-  kind: OrgSection<PilotListRow>['kind'];
-  id: number;
-  size: 'md' | 'sm';
-}) {
-  const src = kind === 'alliance' ? allianceLogoUrl(id, 64) : corporationLogoUrl(id, 64);
-  return (
-    <img
-      src={src}
-      crossOrigin="anonymous"
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      width={size === 'md' ? 24 : 20}
-      height={size === 'md' ? 24 : 20}
-      className={cx(
-        'shrink-0 rounded-xs border border-line bg-panel-2',
-        size === 'md' ? 'size-6' : 'size-5'
-      )}
-    />
   );
 }

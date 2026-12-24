@@ -187,6 +187,7 @@ const ROUTE_ELEMENTS = {
   '/contacts': <Contacts />,
   '/travel': <Travel />,
   '/pilot-lookup': <LegacyPathRedirect />,
+  '/battle/:system/:when': <LegacyPathRedirect />,
   '/settings': <Settings />,
   '/settings/shortcuts': <LegacyPathRedirect />,
   '/settings/faq': <LegacyPathRedirect />,
