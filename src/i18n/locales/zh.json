@@ -3451,7 +3451,7 @@
     "jumpToAdded": "跳转到它",
     "levelGroup": "{{name}} 等级",
     "levelAria": "{{name}} {{level}}，{{state}}",
-    "levelTrained": "已学习",
+    "levelTrained": "已训练",
     "levelTraining": "训练中",
     "levelPlanned": "已在计划中",
     "levelOpen": "未计划",

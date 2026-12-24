@@ -3451,7 +3451,7 @@
     "jumpToAdded": "바로 가기",
     "levelGroup": "{{name}} 레벨",
     "levelAria": "{{name}} {{level}}, {{state}}",
-    "levelTrained": "습득 완료",
+    "levelTrained": "훈련 완료",
     "levelTraining": "훈련 중",
     "levelPlanned": "계획에 있음",
     "levelOpen": "계획에 없음",
