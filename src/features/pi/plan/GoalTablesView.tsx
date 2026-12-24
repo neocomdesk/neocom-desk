@@ -16,6 +16,7 @@ import { units } from '../piText';
 import type { HaulLeg, NeedRow } from './goalTables';
 import type { PlanPage } from './planPage';
 import { legRouteState, needSource } from './planPageText';
+import { OnMapLink } from './planParts';
 
 const legKey = (leg: HaulLeg) => `${leg.from}>${leg.to}:${leg.typeId}`;
 
@@ -143,11 +144,13 @@ export function HaulingTable({
 }
 
 export function NeedsTable({
+  typeId,
   needs,
   title,
   basis,
   page,
 }: {
+  typeId: number;
   needs: readonly NeedRow[];
   title: string;
   basis: string;
@@ -187,7 +190,7 @@ export function NeedsTable({
     const exported: CsvColumn<NeedRow>[] = [
       { header: t('piPlan.flowTier'), value: (row) => `P${row.tier}` },
       { header: t('piPlan.legItem'), value: (row) => names.type(row.typeId) },
-      { header: t('piPlan.flowPerDay'), value: (row) => row.perDay },
+      { header: t('piPlan.page.tables.perDay'), value: (row) => row.perDay },
       { header: t('piPlan.page.tables.factories'), value: (row) => row.factories },
       { header: t('piPlan.page.tables.from'), value: source },
       { header: t('piPlan.page.tables.basis'), value: () => basis },
@@ -199,7 +202,10 @@ export function NeedsTable({
     <div className="space-y-1">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs text-text-dim">{basis}</p>
-        <TableActionsMenu name={title} tableExport={tableExport} />
+        <div className="flex shrink-0 items-center gap-2">
+          <OnMapLink typeId={typeId} />
+          <TableActionsMenu name={title} tableExport={tableExport} />
+        </div>
       </div>
       <TableScroll>
         <DataTable

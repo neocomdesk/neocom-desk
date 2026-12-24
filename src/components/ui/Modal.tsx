@@ -208,7 +208,7 @@ export function Modal({
       >
         {open && (
           <PortalContainerProvider value={portalContainer}>
-            <div className={`flex ${heightClass} flex-col`}>
+            <div className={`flex ${heightClass} flex-col stream:h-full stream:max-h-none`}>
               <div {...swipe} className={isSheet ? 'touch-none bg-panel-2' : undefined}>
                 {isSheet && (
                   <div aria-hidden="true" className="flex justify-center pt-2">
@@ -227,7 +227,7 @@ export function Modal({
                   <h2 id={titleId} className={cx(eyebrowClassName, 'min-w-0 flex-1 truncate')}>
                     {title}
                   </h2>
-                  {titleActions}
+                  <span className="contents stream:hidden">{titleActions}</span>
                   <IconButton
                     variant="plain"
                     icon={<Icon.Close />}
@@ -246,7 +246,7 @@ export function Modal({
                 </div>
                 {hasFooter && (
                   <div
-                    className={`shrink-0 border-t border-line bg-panel px-3 pt-2 ${isSheet ? 'pb-[calc(0.5rem_+_env(safe-area-inset-bottom))]' : 'pb-2'}`}
+                    className={`shrink-0 border-t border-line bg-panel px-3 pt-2 stream:hidden ${isSheet ? 'pb-[calc(0.5rem_+_env(safe-area-inset-bottom))]' : 'pb-2'}`}
                   >
                     {footer}
                   </div>

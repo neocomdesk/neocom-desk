@@ -11,7 +11,6 @@ import { EntryList } from './EntryList';
 import { PlanEditorLayout } from './PlanEditorLayout';
 import { useIsXlUp } from '@/lib/useIsXlUp';
 import { LiveQueueLead } from './LiveQueueLead';
-import { addEntry } from './skillPlanEdit';
 import { EntryListControls } from './planEditor/EntryListControls';
 import { OrphanedMilestoneNotices } from './planEditor/OrphanedMilestoneNotices';
 import { PlanEditorHeader } from './planEditor/PlanEditorHeader';
@@ -20,7 +19,7 @@ import { PlanConfirmation } from './planEditor/PlanConfirmation';
 import { PlanImportDialogs } from './planEditor/PlanImportDialogs';
 import { PlanImportExportActions } from './planEditor/PlanImportExportActions';
 import { PlanOptimizeModals } from './planEditor/PlanOptimizeModals';
-import { RemapMarkerEditor } from './planEditor/RemapMarkerEditor';
+import { SimulatorModal } from './simulator/SimulatorModal';
 import type { PlanEditorProps } from './planEditor/types';
 import { usePlanAssumptions } from './planEditor/usePlanAssumptions';
 import { usePlanExport } from './planEditor/usePlanExport';
@@ -36,6 +35,7 @@ import { usePlanToolActions } from './planEditor/usePlanToolActions';
 import { usePlanTools } from './planEditor/usePlanTools';
 import { usePlanViewPrefs } from './planEditor/usePlanViewPrefs';
 import { useRemapMarkers } from './planEditor/useRemapMarkers';
+import { useSkillLevels } from './planEditor/useSkillLevels';
 import { useSplitLegacyEntries } from './planEditor/useSplitLegacyEntries';
 
 export type { PlanPatch } from './planEditor/types';
@@ -130,6 +130,17 @@ export function PlanEditor({
     engineSkills: catalog.engineSkills,
     trainedSkills,
     trainedSkillsKnown,
+    onUpdate,
+  });
+
+  const skillLevels = useSkillLevels({
+    editable,
+    trainedSkills,
+    queueProjection,
+    schedule,
+    schedulablePlan,
+    scheduleInputs,
+    loadedAtMs,
     onUpdate,
   });
 
@@ -243,7 +254,8 @@ export function PlanEditor({
     optimize,
     toolActions,
     markersVerdict,
-    onAddFitGoal: () => milestones.setFitGoalOpen(true),
+    onAddFrom: () => milestones.setAddFromOpen(true),
+    onSimulate: () => markers.openSimulator(null),
   });
 
   return (
@@ -307,8 +319,7 @@ export function PlanEditor({
                 skills={pickerSkills}
                 catalog={catalog}
                 trainedSkills={trainedSkills}
-                planEntries={plan.entries}
-                onAdd={(entry) => onUpdate(addEntry(editable, entry))}
+                levels={skillLevels}
                 controls={<EntryListControls viewPrefs={viewPrefs} />}
               />
               {rowActions.dropError && <InlineError>{rowActions.dropError}</InlineError>}
@@ -329,15 +340,16 @@ export function PlanEditor({
                   alphaCappedSteps={alphaCappedSteps}
                   startDate={startDate}
                   onReorder={rowActions.handleDrop}
+                  levels={skillLevels}
                   onPromotePrereq={rowActions.handlePromotePrereq}
-                  onRemove={rowActions.requestRemoveEntry}
+                  onRemove={rowActions.requestRemoveEntries}
                   onStageSkillDetail={handleStageSkillDetail}
                   removalBlockedReason={removalBlockedReason}
                   pinnedInProgress={pinnedInProgress}
                   onRemoveMarker={rowActions.handleRemoveMarker}
                   markerAttributesFor={markers.markerAttributesFor}
                   markerImplants={effectiveImplants}
-                  onEditMarker={markers.setEditingMarkerIndex}
+                  onEditMarker={markers.openSimulator}
                   onSetPriority={rowActions.handleSetPriority}
                   milestoneStatusFor={milestones.milestoneStatusFor}
                   onAddMilestone={milestones.handleAddMilestone}
@@ -375,9 +387,36 @@ export function PlanEditor({
         nameFor={nameFor}
       />
 
-      <RemapMarkerEditor markers={markers} baseline={attributes} />
+      {markers.simulating && (
+        <SimulatorModal
+          characterId={characterId}
+          initialScope={markers.simulating.scope}
+          plan={schedulablePlan}
+          editable={editable}
+          inputs={scheduleInputs}
+          schedule={schedule}
+          nowMs={loadedAtMs}
+          markerAttributesFor={markers.markerAttributesFor}
+          hasOverride={(index) => !!markers.normalizedMarkerAttributes[index]}
+          onClearOverride={markers.clearMarkerOverride}
+          nameFor={nameFor}
+          onUpdate={onUpdate}
+          onClose={markers.closeSimulator}
+        />
+      )}
 
-      <PlanMilestoneDialogs milestones={milestones} />
+      <PlanMilestoneDialogs
+        milestones={milestones}
+        characterId={characterId}
+        picker={{
+          entries: editable.entries,
+          engineSkills: catalog.engineSkills,
+          trainedSkills,
+          nameFor,
+          levels: skillLevels,
+          startDate,
+        }}
+      />
 
       {removedToast && (
         <Toast

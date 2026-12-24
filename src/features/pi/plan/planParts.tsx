@@ -1,13 +1,45 @@
 import { useState, type ReactElement, type ReactNode } from 'react';
-import { Disclosure, MenuGroup, RowActionsMenu, RowMoreActions, TypeIcon } from '@/components/ui';
+import { useTranslation } from 'react-i18next';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  buttonClassName,
+  Disclosure,
+  MenuGroup,
+  RowActionsMenu,
+  RowMoreActions,
+  TypeIcon,
+} from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { OpenInEveItemMenuItems, ShowInfoMenuItem } from '@/features/market/ItemContextMenu';
 import { ViewInMarketMenuItem } from '@/features/market/ViewInMarketMenuItem';
 import { cx } from '@/lib/cx';
+import { piProductHref } from '../piPlanLink';
+import type { PlanNames } from './planPage';
 
 export function Art({ typeId, size = 32 }: { typeId: number; size?: 20 | 24 | 32 | 48 }) {
   return <TypeIcon typeId={typeId} size={size > 24 ? 64 : 32} width={size} height={size} />;
+}
+
+export function ColonyName({
+  names,
+  planetId,
+}: {
+  names: Pick<PlanNames, 'colony'>;
+  planetId: number;
+}) {
+  const { planet, character } = names.colony(planetId);
+  return (
+    <>
+      {planet}
+      {character && (
+        <>
+          {' '}
+          <span className="block text-xs font-normal text-text-dim">{character}</span>
+        </>
+      )}
+    </>
+  );
 }
 
 export function ProductMenu({
@@ -111,6 +143,16 @@ export function Part({ heading, children }: { heading: ReactNode; children: Reac
       <h3 className="text-sm font-semibold">{heading}</h3>
       {children}
     </section>
+  );
+}
+
+export function OnMapLink({ typeId }: { typeId: number }) {
+  const { t } = useTranslation();
+  const { search } = useLocation();
+  return (
+    <Link to={piProductHref(typeId, search)} className={buttonClassName({ size: 'sm' })}>
+      {t('piPlan.page.chain.onMap')}
+    </Link>
   );
 }
 

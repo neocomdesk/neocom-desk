@@ -56,6 +56,34 @@ export async function loadRegionRecentKills(
   return result;
 }
 
+export async function* recentKillsOf(
+  regionId: number | null,
+  systemIds: readonly number[],
+  now: number = Date.now(),
+  pastSeconds: number = KILLS_HOUR_SECONDS
+): AsyncGenerator<[systemId: number, result: SystemRecentKillsResult]> {
+  const ids = new Set(systemIds);
+  const region = regionId === null ? null : await loadRegionRecentKills(regionId, now, pastSeconds);
+  if (region && !region.ok) {
+    for (const id of ids) yield [id, region];
+    return;
+  }
+  if (region && !region.capped) {
+    for (const id of ids) {
+      yield [id, { ok: true, kills: region.bySystem.get(id) ?? [], capped: false }];
+    }
+    return;
+  }
+  let failure: SystemRecentKillsResult | null = null;
+  for (const id of ids) {
+    const read: SystemRecentKillsResult =
+      failure ?? (await loadSystemRecentKills(id, now, pastSeconds));
+    if (!read.ok) failure = read;
+    const seen = region?.bySystem.get(id);
+    yield [id, read.ok || !seen ? read : { ok: true, kills: seen, capped: true }];
+  }
+}
+
 async function bakedStargate(stargateId: number): Promise<GateRecord | null> {
   const gate = await lookupStargate(stargateId);
   const destination = gate && (await lookupSolarSystem(gate.destinationSystemId));

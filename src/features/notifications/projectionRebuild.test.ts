@@ -252,6 +252,7 @@ describe('server-pushed events upload (issue #5121)', () => {
         'claimFiled',
         'communityJoinRequest',
         'corpTaxBookSyncStopped',
+        'fleetInviteSent',
         'priceAlertTriggered',
         'vettingShared',
       ],
@@ -261,6 +262,7 @@ describe('server-pushed events upload (issue #5121)', () => {
       'claimFiled',
       'communityJoinRequest',
       'corpTaxBookSyncStopped',
+      'fleetInviteSent',
       'priceAlertTriggered',
       'vettingShared',
     ]);

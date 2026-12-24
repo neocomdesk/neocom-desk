@@ -1,6 +1,7 @@
 # Scope decisions — Route Safety reads zKillboard per region
 
-_Recorded 2026-10-05. Supersedes the first bullet of `20260930-002219`._
+_Recorded 2026-10-05. Supersedes the first bullet of `20260930-002219`.
+The second bullet is superseded by `20261224-041745`._
 
 - **zKillboard is read one region per request, not one system.** Probed
   2026-10-05: `kills/systemID/A,B/` now answers "multiple values separated by

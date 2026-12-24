@@ -30,6 +30,7 @@ import {
   setCargoQuantity,
   swapModuleType,
 } from '@/engine/fittings/fittingEdit';
+import type { FittingStatsDelta } from '@/engine/fittings/variationDelta';
 import { FittingAddPanel } from '@/features/fittings/FittingAddPanel';
 import { CargoQuantityDialog } from '@/features/fittings/CargoQuantityDialog';
 import { FittingItemActionsProvider } from '@/features/fittings/fittingItemActions';
@@ -118,6 +119,7 @@ function FittingsPage() {
   const [moduleSlot, setModuleSlot] = useState<{ slot: FittingSlotKind; slotIndex: number } | null>(
     null
   );
+  const [addDelta, setAddDelta] = useState<FittingStatsDelta | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [libraryOver, setLibraryOver] = useState<Fitting | null>(null);
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
@@ -242,7 +244,8 @@ function FittingsPage() {
   }
 
   function previewAdd(f: Fitting, typeId: number, rack: CandidateRack): Fitting | null {
-    if (rack === 'drone' || slotCounts === null) return null;
+    if (rack === 'drone') return addDronesWithinBay(f, typeId, 1, droneBay);
+    if (slotCounts === null) return null;
     const slotIndex =
       target?.kind === 'slot' && target.slot === rack
         ? target.slotIndex
@@ -334,7 +337,12 @@ function FittingsPage() {
       preview={
         coarsePointer || slotCounts === null
           ? undefined
-          : { variants: workspace.variants, build: previewAdd }
+          : {
+              variants: workspace.variants,
+              build: previewAdd,
+              buildCharge: charges.previewLoad,
+              onDelta: setAddDelta,
+            }
       }
       showDrones={dronesShown}
       droneRoomFor={(typeId) => droneRoom(fitting, typeId, droneBay)}
@@ -471,7 +479,7 @@ function FittingsPage() {
       targetProfiles={targetProfiles}
       overlay={overlay}
       onOpenMakeItFit={makeItFit.open}
-      preview={improve.preview}
+      preview={improve.preview ?? addDelta}
       previewIsk={improve.previewIsk}
       ruleBreaks={ruleBreaks.lines}
       whatToTrainRequested={whatToTrainRequested}

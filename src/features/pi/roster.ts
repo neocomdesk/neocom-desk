@@ -2,7 +2,9 @@ import { db, type CharacterRecord } from '@/db';
 import { ESI_REGISTRY } from '@/esi/registry';
 import { readCachedRows } from '@/esi/cache';
 import type { CharacterPlanet, CharacterPlanetDetail } from '@/esi/endpoints';
-import { KEYS, readCachedColonyDetails } from './data';
+import { fanOutAllCharacters } from '@/features/character/allCharactersFanOut';
+import { KEYS, loadAllColonyDetails, loadCharacterPlanets, readCachedColonyDetails } from './data';
+import { loadPilotPiSkills, UNKNOWN_PI_SKILLS, type PilotPiSkills } from './pilotPiSkills';
 
 const PLANETS_SCOPE = ESI_REGISTRY.getCharacterPlanets.scope;
 
@@ -40,6 +42,45 @@ const EMPTY_SNAPSHOT: PiRosterSnapshot = {
 
 function ref({ characterId, name }: CharacterRecord): RosterCharacter {
   return { characterId, name };
+}
+
+const LIVE = { longGrace: true };
+
+export type RosterSkills = ReadonlyMap<number, PilotPiSkills>;
+
+export interface RosterRefresh {
+  skills: RosterSkills;
+  live: ReadonlySet<number>;
+}
+
+export async function refreshPiRoster(activeCharacterId: number): Promise<RosterRefresh> {
+  const others = (await db.characters.toArray()).filter(
+    (character) => character.characterId !== activeCharacterId
+  );
+  const { entries } = await fanOutAllCharacters({
+    scope: PLANETS_SCOPE,
+    characters: others,
+    load: async (character) => {
+      const { characterId } = character;
+      const list = await loadCharacterPlanets(characterId, LIVE);
+      const planets = list.cached?.data ?? [];
+      const [skills, details] = await Promise.all([
+        loadPilotPiSkills(characterId, Date.now()).catch(() => UNKNOWN_PI_SKILLS),
+        loadAllColonyDetails(
+          characterId,
+          planets.map((planet) => planet.planet_id),
+          new Map(planets.map((planet) => [planet.planet_id, planet.last_update])),
+          LIVE
+        ),
+      ]);
+      const live = [list, ...details.values()].every(({ cached }) => cached?.fromCache === false);
+      return { characterId, skills, live };
+    },
+  });
+  return {
+    skills: new Map(entries.map(({ characterId, skills }) => [characterId, skills])),
+    live: new Set(entries.filter(({ live }) => live).map(({ characterId }) => characterId)),
+  };
 }
 
 export async function loadPiRosterSnapshot(activeCharacterId: number): Promise<PiRosterSnapshot> {

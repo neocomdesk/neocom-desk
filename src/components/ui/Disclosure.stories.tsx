@@ -1,26 +1,41 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { CaretToggle } from './Disclosure';
+import { Disclosure } from './Disclosure';
+import { InfoTooltip } from './Tooltip';
 
 const meta = {
-  title: 'ui/CaretToggle',
-  component: CaretToggle,
+  title: 'ui/Disclosure',
+  component: Disclosure,
   tags: ['autodocs'],
-  args: { expanded: false, label: 'Show details', onClick: () => {} },
+  args: {
+    label: 'Fees',
+    expanded: false,
+    onToggle: () => {},
+    children: <p className="px-2.5 py-2 text-sm">Broker fee and sales tax.</p>,
+    className: 'w-80 border border-line',
+  },
   render: function Render(args) {
     const [expanded, setExpanded] = useState(args.expanded);
-    return <CaretToggle {...args} expanded={expanded} onClick={() => setExpanded((e) => !e)} />;
+    return <Disclosure {...args} expanded={expanded} onToggle={() => setExpanded((e) => !e)} />;
   },
-} satisfies Meta<typeof CaretToggle>;
+} satisfies Meta<typeof Disclosure>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** @summary Folded: the bare caret points right; no box, no hover fill. */
+/** @summary Folded: the whole row toggles, and the caret points right. */
 export const Folded: Story = {};
 
-/** @summary Dense: 24px on a fine pointer for a tree row, still 36px on touch. */
-export const Dense: Story = { args: { dense: true } };
+/** @summary Open: the body slides in under the row. */
+export const Open: Story = { args: { expanded: true } };
 
-/** @summary Open: the same caret turned down. */
-export const Open: Story = { args: { expanded: true, label: 'Hide details' } };
+/** @summary `trailing`: the section's figure at the right edge, readable while it is folded. */
+export const WithTrailing: Story = { args: { trailing: '1.2M' } };
+
+/** @summary `labelAccessory`: a control beside the label that does not toggle the row. */
+export const WithLabelAccessory: Story = {
+  args: {
+    trailing: '1.2M',
+    labelAccessory: <InfoTooltip label="About fees" content="Paid when the order is placed." />,
+  },
+};

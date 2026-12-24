@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Panel, TypeIcon } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
@@ -6,7 +7,12 @@ import { cx } from '@/lib/cx';
 import { type PiNames } from '../piText';
 import { Made, MadeLegend } from './MadeBits';
 import { columnLabel, figureValue } from './mapPageText';
-import type { WholeMapCell, WholeMapColumn } from './mapPageView';
+import {
+  chainTypeIds,
+  type MapFigureSource,
+  type WholeMapCell,
+  type WholeMapColumn,
+} from './mapPageView';
 import { tierWithCode } from './mapText';
 
 function Cell({
@@ -14,19 +20,27 @@ function Cell({
   priced,
   names,
   onSelect,
+  onPoint,
   selected,
+  inChain,
+  chainHead,
 }: {
   cell: WholeMapCell;
   priced: boolean;
   names: PiNames;
   onSelect: (typeId: number) => void;
+  onPoint: (typeId: number | null) => void;
   selected: boolean;
+  inChain: boolean;
+  chainHead: boolean;
 }) {
   const { t } = useTranslation();
   const className = cx(
     'flex min-h-8 w-full items-center gap-2 border-l-2 px-1.5 py-0.5 text-left text-xs',
     focusRingInsetClassName,
-    cell.inChain ? 'border-l-accent bg-accent/15 font-semibold' : 'border-l-transparent',
+    inChain || selected ? 'border-l-accent' : 'border-l-transparent',
+    inChain && 'bg-accent/15',
+    chainHead && 'ring-1 ring-accent ring-inset',
     cell.dimmed && 'text-text-dim [&_img]:opacity-40'
   );
   const content = (
@@ -49,6 +63,10 @@ function Cell({
           type="button"
           aria-current={selected ? 'true' : undefined}
           onClick={() => onSelect(cell.typeId)}
+          onPointerEnter={(event) => event.pointerType !== 'touch' && onPoint(cell.typeId)}
+          onPointerLeave={() => onPoint(null)}
+          onFocus={() => onPoint(cell.typeId)}
+          onBlur={() => onPoint(null)}
           className={cx(className, rowInteractiveClassName)}
         >
           {content}
@@ -62,6 +80,7 @@ function Cell({
 
 export function WholeMap({
   columns,
+  graph,
   selected,
   owns,
   priced,
@@ -69,6 +88,7 @@ export function WholeMap({
   onSelect,
 }: {
   columns: readonly WholeMapColumn[];
+  graph: MapFigureSource['graph'];
   selected: number;
   owns: boolean;
   priced: boolean;
@@ -76,14 +96,17 @@ export function WholeMap({
   onSelect: (typeId: number) => void;
 }) {
   const { t } = useTranslation();
+  const [pointed, setPointed] = useState<number | null>(null);
+  const shown = pointed ?? selected;
+  const chain = useMemo(() => chainTypeIds(shown, graph), [shown, graph]);
   return (
     <Panel
       title={t('piMap.page.every')}
       actions={owns ? <MadeLegend /> : undefined}
       meta={
-        <span className="max-md:hidden">
-          {t('piMap.page.highlighted', { name: names.type(selected) })}
-          {owns && ` ${t('piMap.page.dimmed')}`}
+        <span className="min-w-0 truncate max-md:hidden">
+          {owns && `${t('piMap.page.dimmed')} `}
+          {t('piMap.page.highlighted', { name: names.type(shown) })}
         </span>
       }
     >
@@ -102,7 +125,10 @@ export function WholeMap({
                   priced={priced}
                   names={names}
                   onSelect={onSelect}
+                  onPoint={setPointed}
                   selected={cell.typeId === selected}
+                  inChain={chain.has(cell.typeId)}
+                  chainHead={cell.typeId === shown}
                 />
               ))}
             </section>

@@ -29,12 +29,14 @@ export interface RouteKillSystem {
   systemId: number;
   name: string;
   kills: readonly number[] | null;
+  capped?: boolean;
 }
 
 export interface RouteKillRow {
   systemId: number;
   name: string;
   count: number | null;
+  capped: boolean;
   level: KillLevel | null;
 }
 
@@ -44,6 +46,7 @@ export interface RouteKillSummary {
   known: number;
   unknown: number;
   total: number;
+  capped: boolean;
   hourly: number[] | null;
 }
 
@@ -61,6 +64,7 @@ export function summarizeRouteKills(
       systemId: system.systemId,
       name: system.name,
       count: inWindow === null ? null : inWindow.length,
+      capped: system.capped === true,
       level: inWindow === null ? null : killLevel(inWindow.length),
     };
   });
@@ -72,6 +76,7 @@ export function summarizeRouteKills(
     known: read.length,
     unknown: systems.length - read.length,
     total: rows.reduce((sum, row) => sum + (row.count ?? 0), 0),
+    capped: rows.some((row) => row.capped),
     hourly: read.length === 0 ? null : hourlyKillCounts(read.flat(), now),
   };
 }

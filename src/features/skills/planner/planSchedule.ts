@@ -82,6 +82,7 @@ export function schedulePlan(
   return {
     ...schedule,
     totalSeconds: schedule.totalSeconds + pinned.seconds,
+    finish: schedule.finish ?? new Date(nowMs + pinned.seconds * 1000),
     markersResult: markersResult && {
       ...markersResult,
       totalSeconds: markersResult.totalSeconds + pinned.seconds,

@@ -37,6 +37,7 @@ const load = vi.fn(async () => snapshots.shift()!);
 const writeColony = vi.fn(async () => {});
 const writeSystem = vi.fn(async () => {});
 
+const pickOrigin = vi.fn();
 vi.mock('./goalPlannerSnapshot', () => ({ loadGoalPlannerSnapshot: () => load() }));
 vi.mock('./usePlanAdvice', () => ({ usePlanAdvice: () => adviceState }));
 vi.mock('./usePiAdviceInputs', () => ({ usePiAdviceInputs: () => inputsState }));
@@ -51,7 +52,16 @@ vi.mock('./plan/customsWrite', () => ({
 }));
 vi.mock('./usePlanetFinder', () => ({
   FINDER_MAX_JUMPS: 12,
-  useFinderOrigin: () => ({ status: 'home', systemId: 30000142, name: 'Tanoo', security: 0.9 }),
+  useFinderOrigin: () => ({
+    status: 'known',
+    systemId: 30000142,
+    name: 'Tanoo',
+    security: 0.9,
+    colonySystems: [{ systemId: SYSTEM, planets: 2 }],
+    currentSystemId: 30002187,
+    currentSystemName: 'Amarr',
+    pick: pickOrigin,
+  }),
   usePlanetFinder: () => ({
     status: 'ready',
     systems: [{ systemId: 30004759, name: 'Deep', jumps: 2, security: -0.4, planetCounts: {} }],
@@ -115,7 +125,7 @@ function Harness({ characterId, goals: first }: { characterId: number; goals: Go
       goals={goals}
       onGoalsChange={setGoals}
       disabled={disabled}
-      priceLine={<p>price line</p>}
+      priceLine={(openCustoms) => <button onClick={openCustoms}>price line</button>}
       onDisabledChange={setDisabled}
       seedingGoal={false}
     />
@@ -254,10 +264,17 @@ describe('Best to build', () => {
     renderPlan('/plan?q=find-best');
     await heading('Best for your planet types');
     await userEvent.click(screen.getAllByRole('button', { name: /\/day$/, expanded: false })[0]);
+    const mapLink = screen.getByRole('link', { name: 'See it on the Map' });
+    const href = mapLink.getAttribute('href');
+    expect(href).toMatch(/^\/planetary-industry\/map\?.*product=\d+/);
     await userEvent.click(button('Show me how'));
     const panel = await screen.findByRole('dialog', { name: /^How to make/ });
     expect(within(panel).getByText('2. Build this')).toBeInTheDocument();
     expect(within(panel).getByText('3. Keep it running')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'See it on the Map' })).toHaveAttribute(
+      'href',
+      href
+    );
   });
 
   it('opens a planet type with systems nearby and the Skyhook note', async () => {
@@ -266,6 +283,13 @@ describe('Best to build', () => {
     const panel = await screen.findByRole('dialog', { name: 'Add a Lava planet' });
     expect(within(panel).getByText('Deep')).toBeInTheDocument();
     expect(within(panel).getByText(/Skyhook/)).toBeInTheDocument();
+    const origin = within(panel).getByRole('button', { name: /^Search from/ });
+    await userEvent.click(origin);
+    await userEvent.click(await screen.findByRole('button', { name: /^Amarr/ }));
+    expect(pickOrigin).toHaveBeenLastCalledWith('current');
+    await userEvent.click(origin);
+    await userEvent.click(await screen.findByRole('button', { name: /^Tanoo 2 of your planets/ }));
+    expect(pickOrigin).toHaveBeenLastCalledWith(SYSTEM);
     expect(within(panel).getByText(/it unlocks$/)).toBeInTheDocument();
   });
 
@@ -316,6 +340,10 @@ describe('Make a product', () => {
     expect(screen.getAllByText('All planets running: 120 a day')).toHaveLength(2);
     const table = screen.getByRole('table', { name: 'Everything Coolant needs' });
     expect(within(table).getByText('Tanoo V')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See it on the Map' })).toHaveAttribute(
+      'href',
+      expect.stringContaining(`product=${COOLANT}`)
+    );
     expect(within(table).getAllByRole('row').length).toBe(6);
     for (const name of [/Hauling for Coolant/, /Everything Coolant needs/]) {
       const menu = screen
@@ -398,6 +426,9 @@ describe('without prices', () => {
     expect(screen.getAllByText('Prices unavailable right now')[0]).toBeInTheDocument();
     await userEvent.click(screen.getByText('Make a product'));
     expect(await screen.findByText('120 of 240 a day')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Your planets make 120 a day, 120 short of your goal.' })
+    ).toBeInTheDocument();
     const fix = screen.getByRole('checkbox', { name: /Add a second Coolant/ });
     expect(fix.closest('label')).not.toHaveTextContent('/day');
     await userEvent.click(button(/^Hauling for Coolant/));

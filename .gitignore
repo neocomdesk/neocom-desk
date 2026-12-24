@@ -20,6 +20,12 @@ public/vendor/dogma/
 # Screenshots the Advisor spec captures for review. Artifacts, not fixtures.
 e2e-output/
 
+# Screenshots go to a shots/<name> branch (scripts/push-shots.mjs), never to develop.
+docs/**/*.png
+docs/**/*.jpg
+docs/**/*.jpeg
+docs/**/*.gif
+
 # Brainstorming visual companion mockups
 .superpowers/
 

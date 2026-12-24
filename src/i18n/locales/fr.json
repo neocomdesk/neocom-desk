@@ -534,7 +534,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}} : {{value}} ({{percent}} %)",
       "gaugeOver": "{{label}} : {{value}} ({{percent}} %), dépassement de {{amount}}",
       "gaugeLoading": "{{label}} : calcul en cours…",
@@ -567,7 +566,31 @@
       "rackCount": "{{fitted}} / {{total}}",
       "rackCantUse_one": "{{count}} inutilisable",
       "rackCantUse_many": "{{count}} inutilisables",
-      "rackCantUse_other": "{{count}} inutilisables"
+      "rackCantUse_other": "{{count}} inutilisables",
+      "rackMenu": {
+        "open": "Ouvrir le menu radial : {{rack}}",
+        "label": "Actions : {{rack}}",
+        "online": "Tout en ligne",
+        "overload": "Tout surchauffer",
+        "offline": "Tout hors ligne",
+        "unfit": "Tout retirer",
+        "unload": "Décharger les munitions",
+        "browse": "Parcourir les modules"
+      },
+      "card": {
+        "optimal": "Portée optimale {{value}}",
+        "falloff": "Portée de déclin {{value}}",
+        "dps": "Dégâts par seconde {{value}}",
+        "tracking": "Poursuite {{value}}",
+        "emptySlot": "Emplacement vide ({{rack}})",
+        "browseHint": "Cliquez pour parcourir les modules",
+        "dragHint": "Ou faites-en glisser un ici",
+        "addModule": "Ajouter un module"
+      },
+      "hover": {
+        "info": "Afficher les infos de {{name}}"
+      },
+      "hoverButtons": "Raccourcis du module"
     },
     "edit": {
       "stateLabel": "État de {{name}}",
@@ -3394,7 +3417,6 @@
     "export": "Exporter",
     "addSkill": "Ajouter une compétence",
     "searchPlaceholder": "Rechercher des compétences…",
-    "filterByGroup": "Filtrer par groupe de compétences",
     "level": "Niveau {{level}}",
     "addedAnnouncement": "{{skill}} {{level}} ajoutée",
     "remapBudget": "Remappages : {{bonus}} bonus",
@@ -3530,7 +3552,6 @@
     "importEmpty": "Aucune compétence à importer trouvée.",
     "importLine": "Ligne {{line}} : {{text}} — {{reason}}",
     "alreadyTrained": "Déjà entraînée",
-    "alreadyInPlan": "Déjà dans le plan",
     "importAddedCount": "{{count}} compétence(s) ajoutée(s)",
     "importAddedNone": "0 ajoutée — toutes entraînées",
     "reorderEntry": "Réordonner {{name}} — appuyez sur Espace puis sur les flèches pour la déplacer",
@@ -3570,16 +3591,6 @@
     "removeMarker": "Retirer le marqueur de remappage {{position}}",
     "reorderMarker": "Réordonner le marqueur de remappage {{position}} — appuyez sur Espace puis sur les flèches pour le déplacer",
     "noSkillsMatch": "Aucune compétence ne correspond à « {{query}} »",
-    "markerAttributesModalTitle": "Attributs du marqueur de remappage",
-    "markerAttributesModalHint": "Les points se déplacent entre les attributs : total {{total}}, {{min}}–{{max}} chacun. La ligne du marqueur ajoute vos implants.",
-    "markerAttributesRemaining_one": "{{count}} point restant à allouer",
-    "markerAttributesRemaining_many": "{{count}} points restants à allouer",
-    "markerAttributesRemaining_other": "{{count}} points restants à allouer",
-    "markerAttributesOverBudget_one": "{{count}} point au-dessus du budget. Baissez d'abord un autre attribut.",
-    "markerAttributesOverBudget_many": "{{count}} points au-dessus du budget. Baissez d'abord un autre attribut.",
-    "markerAttributesOverBudget_other": "{{count}} points au-dessus du budget. Baissez d'abord un autre attribut.",
-    "markerAttributesOutOfRange": "Un ou plusieurs attributs sont hors de {{min}}–{{max}}",
-    "markerAttributesSave": "Enregistrer",
     "markerAttributesClear": "Effacer la personnalisation",
     "markersNoGain": "Remapper à ces marqueurs n'économise pas de temps. Essayez de les déplacer.",
     "markersAtEnd": "Chaque marqueur de remappage est à la fin du plan, il n'accélère donc rien. Faites glisser un marqueur au-dessus des compétences qu'il doit accélérer.",
@@ -3692,24 +3703,29 @@
       "cancel": "Annuler"
     },
     "fitGoal": {
-      "add": "Ajouter un objectif de fit",
-      "title": "Objectif de fit",
       "empty": "Aucun fitting enregistré pour l'instant.",
       "openFittings": "Ouvrir Fittings",
       "loading": "Vérification…",
       "unknown": "Impossible de vérifier les exigences de compétences",
       "flyableNow": "Pilotable maintenant",
-      "flyableOn": "Pilotable le {{date}}",
-      "notByEnd_one": "Pas d'ici la fin du plan · {{count}} niveau de compétence manquant",
-      "notByEnd_many": "Pas d'ici la fin du plan · {{count}} niveaux de compétence manquants",
-      "notByEnd_other": "Pas d'ici la fin du plan · {{count}} niveaux de compétence manquants",
-      "confirm_one": "{{name}} demande {{count}} niveau de compétence que le plan n'entraîne pas. L'ajouter, avec ses prérequis ?",
-      "confirm_many": "{{name}} demande {{count}} niveaux de compétence que le plan n'entraîne pas. Les ajouter, avec leurs prérequis ?",
-      "confirm_other": "{{name}} demande {{count}} niveaux de compétence que le plan n'entraîne pas. Les ajouter, avec leurs prérequis ?",
-      "confirmAdd": "Ajouter et définir l'objectif",
       "flyable": "Pilotable {{date}}"
     },
     "jumpToAdded": "Y aller",
+    "levelGroup": "Niveau de {{name}}",
+    "levelAria": "{{name}} {{level}}, {{state}}",
+    "levelTrained": "Entraînée",
+    "levelTraining": "En cours",
+    "levelPlanned": "Dans le plan",
+    "levelOpen": "Non prévu",
+    "searchDone": "Terminé",
+    "prereqCount_one": "+{{count}} prérequis",
+    "prereqCount_other": "+{{count}} prérequis",
+    "prereqCount_many": "+{{count}} prérequis",
+    "showAllResults_one": "Afficher {{count}}",
+    "showAllResults_other": "Tout afficher ({{count}})",
+    "showAllResults_many": "Tout afficher ({{count}})",
+    "trainUpTo": "Entraîner jusqu’à",
+    "levelsToggle": "Niveaux de {{name}}",
     "certified": {
       "createLoading": "Vos compétences sont encore en cours de chargement.",
       "createNeedsPick": "Choisissez d'abord un plan certifié.",
@@ -3735,7 +3751,90 @@
       "allComplete": "Tous les plans certifiés terminés",
       "create": "Créer le plan",
       "loadFailed": "Impossible de charger les plans certifiés."
-    }
+    },
+    "fromFit": {
+      "add": "Ajouter d'un fit ou vaisseau",
+      "title": "Ajouter depuis un fit, un vaisseau ou un module",
+      "searchPlaceholder": "Fit, vaisseau ou module…",
+      "searchLabel": "Rechercher fits, vaisseaux et modules",
+      "sourceLabel": "Source du fit",
+      "sourceSaved": "Enregistrés",
+      "sourceInGame": "En jeu",
+      "sourceCommunity": "Communauté",
+      "sourceCorp": "Corp",
+      "sourceFleet": "Flotte",
+      "sectionFits": "Fits",
+      "sectionShips": "Vaisseaux",
+      "sectionModules": "Modules et drones",
+      "noMatches": "Aucun résultat",
+      "mastery": "Maîtrise du vaisseau",
+      "noMastery": "Sans maîtrise",
+      "masteryTier": "Maîtrise {{level}}",
+      "trainTo": "Entraîner chaque compétence à",
+      "needed": "Nécessaire",
+      "allLevel": "Tout à {{level}}",
+      "include": "Inclure {{name}}",
+      "trackGoal": "Suivre comme objectif",
+      "addToPlan": "Ajouter au plan",
+      "planDone": "plan terminé {{date}}",
+      "skillsToTrain_one": "{{count}} compétence à entraîner",
+      "skillsToTrain_many": "{{count}} compétences à entraîner",
+      "skillsToTrain_other": "{{count}} compétences à entraîner",
+      "levelCount_one": "+{{count}} niveau",
+      "levelCount_many": "+{{count}} niveaux",
+      "levelCount_other": "+{{count}} niveaux",
+      "masteryTierTrained": "Maîtrise {{level}} (acquise)"
+    },
+    "levelAdding": "Sera ajouté",
+    "levelNeeded": "Requis",
+    "sim": {
+      "open": "Simuler l'entraînement",
+      "planNow": "Plan actuel",
+      "ifApplied": "Si appliqué",
+      "saves": "Gagne",
+      "costs": "Coûte",
+      "done": "Se termine le {{date}}",
+      "change": "Modifier",
+      "wholePlan": "Plan entier",
+      "fromRemap": "Depuis remappage {{number}}",
+      "stats": "Attributs",
+      "remap": "Remappage",
+      "implant": "Implant",
+      "total": "Total",
+      "less": "Moins de {{name}}",
+      "more": "Plus de {{name}}",
+      "implantFor": "Implant {{name}}",
+      "pointsLeft_one": "{{count}} point restant",
+      "pointsLeft_many": "{{count}} points restants",
+      "pointsLeft_other": "{{count}} points restants",
+      "bestRemap": "Meilleur remappage",
+      "allImplants": "Tous les implants",
+      "mixed": "Mixte",
+      "currentClone": "Clone actuel",
+      "none": "Aucun",
+      "accelerator": "Accélérateur",
+      "lasts": "Durée (jours)",
+      "section": "Section du plan",
+      "start": "Début",
+      "biggest": "Plus gros écarts",
+      "skill": "Compétence",
+      "now": "Actuel",
+      "new": "Nouveau",
+      "diff": "Écart",
+      "reset": "Réinitialiser",
+      "applyWhole": "Appliquer au plan entier",
+      "applyRemap": "Appliquer au remappage {{number}}",
+      "replaces_one": "Remplace {{count}} marqueur de remappage",
+      "replaces_many": "Remplace {{count}} marqueurs de remappage",
+      "replaces_other": "Remplace {{count}} marqueurs de remappage",
+      "moreSkills": "+{{count}} autres compétences",
+      "noChange": "Inchangé",
+      "allPlans": "L'accélérateur s'applique à tous vos plans",
+      "totalsInclude_one": "Les totaux incluent +{{bonus}} pendant {{count}} jour",
+      "totalsInclude_many": "Les totaux incluent +{{bonus}} pendant {{count}} jours",
+      "totalsInclude_other": "Les totaux incluent +{{bonus}} pendant {{count}} jours"
+    },
+    "markerAccelerator": "+{{bonus}} accélérateur"
   },
   "skillCompare": {
     "title": "Comparer les compétences",
@@ -5718,10 +5817,6 @@
         "title": "Minage de lunes dans EVE Online : de l'alerte de fracturation au paiement de la taxe de corp",
         "link": "De la lune à la taxe"
       },
-      "pi": {
-        "title": "Industrie planétaire dans EVE Online : quelles colonies sont sur le point de s'arrêter ?",
-        "link": "Bilan PI"
-      },
       "lpLoot": {
         "title": "400 k de LP et une soute de butin : combien ça vaut vraiment ?",
         "link": "Chiffrer le butin et les LP"
@@ -6188,12 +6283,12 @@
           "unit_one": "système fréquenté",
           "unit_many": "systèmes fréquentés",
           "unit_other": "systèmes fréquentés",
-          "secondary_one": "{{count}} kill en 24 h",
-          "secondary_many": "{{count}} kills en 24 h",
-          "secondary_other": "{{count}} kills en 24 h",
-          "secondaryUnread_one": "{{count}} kill en 24 h · {{unread}} non lu(s)",
-          "secondaryUnread_many": "{{count}} kills en 24 h · {{unread}} non lu(s)",
-          "secondaryUnread_other": "{{count}} kills en 24 h · {{unread}} non lu(s)"
+          "secondary_one": "{{shown}} kill en 24 h",
+          "secondary_many": "{{shown}} kills en 24 h",
+          "secondary_other": "{{shown}} kills en 24 h",
+          "secondaryUnread_one": "{{shown}} kill en 24 h · {{unread}} non lu(s)",
+          "secondaryUnread_many": "{{shown}} kills en 24 h · {{unread}} non lu(s)",
+          "secondaryUnread_other": "{{shown}} kills en 24 h · {{unread}} non lu(s)"
         },
         "kills": {
           "unit_one": "kill ou perte",
@@ -8340,9 +8435,9 @@
         "summary": "{{percent}} % du champ est miné et il reste {{left}} m³ : {{ores}}."
       },
       "routeSafety": {
-        "summary_one": "{{count}} kill de joueur au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
-        "summary_many": "{{count}} kills de joueurs au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
-        "summary_other": "{{count}} kills de joueurs au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
+        "summary_one": "{{shown}} kill de joueur au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
+        "summary_many": "{{shown}} kills de joueurs au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
+        "summary_other": "{{shown}} kills de joueurs au cours des dernières 24 heures sur {{systems}} systèmes de l’itinéraire enregistré, dont {{busy}} très fréquentés (5 kills ou plus).",
         "unread_one": "{{count}} système n’a pas pu être lu et n’est pas compté.",
         "unread_many": "{{count}} systèmes n’ont pas pu être lus et ne sont pas comptés.",
         "unread_other": "{{count}} systèmes n’ont pas pu être lus et ne sont pas comptés.",
@@ -8832,8 +8927,6 @@
         "moreLanes_one": "+{{count}} autre type",
         "moreLanes_many": "+{{count}} autres types",
         "moreLanes_other": "+{{count}} autres types",
-        "note": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}.",
-        "noteCrowded": "Une barre va du début à la fin. Un losange est une heure fixe. Jusqu’au {{date}}, donc les minuteurs de cette semaine s’entassent sur le bord gauche : la vue Tableau les liste dans l’ordre.",
         "summary_one": "{{count}} minuteur dans les {{days}} prochains jours, réparti en {{lanes}} types.",
         "summary_many": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types.",
         "summary_other": "{{count}} minuteurs dans les {{days}} prochains jours, répartis en {{lanes}} types."
@@ -9042,6 +9135,7 @@
         "industry": "Industrie",
         "mail": "Courrier",
         "calendar": "Calendrier du jeu",
+        "fleet": "Ops de flotte",
         "structures": "Structures",
         "skills": "Compétences"
       },
@@ -12456,6 +12550,7 @@
     "noPinsHint": "Actualisez pour charger les bâtiments de cette colonie.",
     "unknownProduct": "Produit inconnu",
     "altColonies": {
+      "notRefreshed": "Actualisation impossible, données enregistrées affichées : {{names}}.",
       "switchTo": "Passer à {{name}}",
       "noColonies": "Aucune colonie : {{names}}.",
       "skipped": "Ignorés, pas d'accès planétaire : {{names}}."
@@ -12606,7 +12701,7 @@
         "lowsec": "basse sécurité",
         "nullsec": "sécurité nulle"
       },
-      "noOrigin": "Nous ne savons pas où vous êtes : vous n'avez aucune colonie et aucune position connue. Utilisez la Carte pour voir quels types de planètes un système possède.",
+      "noOrigin": "Aucune colonie ni position connue. Choisissez un système de départ.",
       "failed": "Les données du système ne se sont pas chargées. Réessayez dans un instant.",
       "nullsecNote": "Sécurité nulle : les planètes peuvent avoir un Skyhook à côté du bureau des douanes. Vous exportez toujours via le bureau des douanes.",
       "pinCommandCenter": "Centre de commandement",
@@ -12704,8 +12799,6 @@
     "colonyCustomsAssumed": "{{percent}} % supposé jusqu’à votre réglage",
     "customsAssumedNote": "Douane supposée de {{percent}} % : {{names}}",
     "customsSetOnPlan": "Définir le taux sur Plan",
-    "customsSetInPlanner": "Définir le taux dans « Fabriquer un produit précis »",
-    "flowPerDay": "Unités/jour",
     "flowTier": "Niveau",
     "percentInvalid": "Saisissez de 0 à 100.",
     "legItem": "Objet",
@@ -12907,6 +13000,10 @@
         "title": "Ajouter une planète {{aType}}",
         "have": "Vous avez {{types}}",
         "nearest": "Au plus près de <place>{{system}}</place>",
+        "searchFrom": "Chercher depuis",
+        "yourPlanets_one": "{{count}} de vos planètes",
+        "yourPlanets_many": "{{count}} de vos planètes",
+        "yourPlanets_other": "{{count}} de vos planètes",
         "looking": "Recherche à proximité",
         "noneNear": "Aucune à moins de {{count}} sauts.",
         "unlocks_one": "Débloque {{count}} produit",
@@ -12934,6 +13031,7 @@
         "subEmpty": "Ajoutez un produit et une quantité par jour",
         "setAmount": "Indiquez la quantité voulue",
         "amount": "{{made}} sur {{goal}} par jour",
+        "shortTip": "Vos planètes produisent {{made}} par jour. Il manque {{short}} pour atteindre votre objectif.",
         "find": "Chercher un produit",
         "second": "Ajouter une deuxième usine de {{product}} sur {{planet}}",
         "first_one": "Ajouter {{count}} usine de {{product}} sur {{planet}}",
@@ -12979,8 +13077,8 @@
         "items_other": "{{count}} objets",
         "route": "Itinéraire",
         "m3": "m³ par trajet",
-        "perDay": "Par jour",
-        "factories": "Usines",
+        "perDay": "Requis par jour",
+        "factories": "Usines requises",
         "from": "Provenance",
         "basis": "Base",
         "basisText": {
@@ -13065,11 +13163,6 @@
       "copied": "Copié",
       "copyFailed": "Échec de la copie"
     },
-    "statusFilter": {
-      "count_one": "{{count}} colonie",
-      "count_many": "{{count}} colonies",
-      "count_other": "{{count}} colonies"
-    },
     "noExtractors": "Aucun extracteur",
     "template": {
       "copy": "Copier le modèle",
@@ -13132,13 +13225,9 @@
       "minutes": {
         "all_one": "Environ {{count}} minute",
         "all_many": "Environ {{count}} minutes",
-        "all_other": "Environ {{count}} minutes",
-        "own_one": "Environ {{count}} minute pour les vôtres",
-        "own_many": "Environ {{count}} minutes pour les vôtres",
-        "own_other": "Environ {{count}} minutes pour les vôtres"
+        "all_other": "Environ {{count}} minutes"
       },
       "notCounted": {
-        "alts": "colonies des alts",
         "line": "Non compté : {{items}}",
         "colonies_one": "{{count}} colonie sans détails",
         "colonies_many": "{{count}} colonies sans détails",
@@ -13147,7 +13236,6 @@
         "steps_many": "{{count}} étapes sans estimation en ISK",
         "steps_other": "{{count}} étapes sans estimation en ISK"
       },
-      "showAlts": "Afficher les colonies des alts",
       "adviceFailed": "Pas de gains rapides ni de chiffres en ISK pour l’instant. Les heures restent valables.",
       "group": {
         "now": "À faire maintenant",
@@ -13293,6 +13381,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}} ({{character}})",
     "systemLabel": "Système n° {{id}}",
     "budgetBarLabel": "{{axis}} utilisé",
     "roomForItem": "{{count}}x {{pin}}",
@@ -13328,10 +13417,10 @@
     "cadenceDays_other": "{{count}} jours",
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "Est. aux prix de <hub>{{hub}}</hub>, après {{percent}} % de douane",
-      "rateAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après {{percent}} % de douane (supposé)",
-      "mixed": "Est. aux prix de <hub>{{hub}}</hub>, après douane",
-      "mixedAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après douane (certains taux supposés)",
+      "rate": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>{{percent}} % de douane</customs>",
+      "rateAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>{{percent}} % de douane</customs> (supposé)",
+      "mixed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>douane</customs>",
+      "mixedAssumed": "Est. aux prix de <hub>{{hub}}</hub>, après <customs>douane</customs> (certains taux supposés)",
       "nearest_one": "Le plus proche de vos colonies : {{hub}}, {{count}} saut",
       "nearest_many": "Le plus proche de vos colonies : {{hub}}, {{count}} sauts",
       "nearest_other": "Le plus proche de vos colonies : {{hub}}, {{count}} sauts"
@@ -15168,6 +15257,10 @@
         "title": "Opération de flotte imminente",
         "body": "{{character}} : {{op}} commence dans moins de 30 minutes."
       },
+      "fleetOpPosted": {
+        "title": "Op de flotte publiée",
+        "body": "{{op}}\n{{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Demande d'adhésion à {{community}}",
         "body": "{{name}} a demandé à rejoindre {{community}} et attend que vous l'acceptiez."
@@ -15183,6 +15276,11 @@
         "lossTitle": "Nouvelle réclamation de perte",
         "lossBody": "{{name}} a déposé une réclamation de perte sur {{op}}. Ouvrez-la pour l'examiner.",
         "someone": "Un pilote"
+      },
+      "fleetInviteSent": {
+        "waitlistTitle": "Invitation depuis la liste d’attente",
+        "signupTitle": "Invitation dans la flotte",
+        "body": "{{op}}. Acceptez-la dans EVE."
       },
       "corpTaxBookSyncStopped": {
         "title": "Synchronisation automatique arrêtée",
@@ -16508,6 +16606,8 @@
       "range30d": "30 jours",
       "range90d": "90 jours",
       "range1y": "1 an",
+      "change": "{{change}} en {{range}}",
+      "latest": "Dernière moyenne",
       "summaryHi": "Haut",
       "summaryLo": "Bas",
       "summaryMedian": "Médiane",
@@ -17358,6 +17458,10 @@
       "label": "Ouvrir dans EVE",
       "caption": "Ouvrir un objet, un pilote, une corporation, un contrat ou un marché dans votre client EVE depuis une fenêtre Afficher les infos, un menu de ligne ou un contrat, ou ouvrir un nouveau courrier à un membre de la Communauté depuis une Demande."
     },
+    "fleetInvite": {
+      "label": "Invitations de flotte",
+      "caption": "Inviter un pilote de la liste d’attente ou des inscriptions d’une op de flotte tant que vous êtes chef de flotte."
+    },
     "corp": {
       "label": "Corporation",
       "caption": "Débloque les pages Corporation : portefeuille, tâches, possessions, membres, structures et extractions lunaires. Nécessite le rôle de Directeur, Comptable, Gestionnaire de station ou Gestionnaire d'usine."
@@ -17738,7 +17842,7 @@
         "delete": "Paramètres › Déconnexion et suppression › Supprimer toutes les données retire de notre serveur les données synchronisées de chaque personnage, ainsi que la liste des personnages qui sont les vôtres, puis efface cet appareil. Un autre appareil connecté garde sa propre copie et peut la resynchroniser. Déconnecter tous les personnages ne vide que cet appareil. Supprimer toutes les données propose aussi de quitter vos Communautés (coché par défaut), ce qui supprime aussitôt ce que vous y avez partagé, ainsi que vos Demandes et Engagements ; décochez pour y rester. Un admin de Communauté ne peut pas partir : une Communauté que vous dirigez est donc ignorée, transmettez-la ou supprimez-la, ce qui la supprime pour chaque Membre. Un personnage sans synchronisation depuis 90 jours est retiré automatiquement de ses Communautés. Les Demandes SRP et les lignes du Livre des taxes de corp font partie des registres de la corporation et restent avec elle ; Combien de temps mes données sont-elles conservées ? dit quand elles disparaissent. Les ops de flotte partagées que vous avez créées pour votre alliance ou via un lien sont aussi supprimées. Celles créées pour une corporation ou une Communauté restent, tout comme vos inscriptions et présences aux ops d’autres personnes, jusqu’à 30 jours après la fin de l’op.",
         "install": "<link>Paramètres › Application et sauvegarde › Installer cette application</link> montre les étapes pour votre navigateur, ou un bouton Installer s’il en a un. Sur iPhone et iPad, l’installation est aussi ce qui fait fonctionner les notifications.",
         "update": "L’application se met à jour toute seule en arrière-plan. Pour obtenir une nouvelle version tout de suite, allez dans Paramètres › Application et sauvegarde et appuyez sur Mettre à jour ou Rechercher des mises à jour. Elle vérifie puis recharge.",
-        "pushKinds": "Les alertes à heure connue : la fin d’un niveau de compétence, l’arrêt de l’entraînement ou la fin d’une file, la fin d’une tâche industrielle (la vôtre ou celle de votre corporation), une livraison de transport due, un contrat ou un ordre de marché sur le point d’expirer, un saut de clone prêt, la fin d’une extraction PI ou l’expiration d’un extracteur, le début d’un événement du calendrier, une structure à court de carburant, et les minuteurs EVE comme la fin d’un renforcement. Alertes application fermée ajoute les notifications propres à EVE, comme une structure attaquée, les Incursions proches et les skyhooks pillables, et, si vous ajoutez le courrier, les nouveaux courriers, pour chaque personnage pour lequel vous l’activez. Tout le reste, y compris les alertes de Communauté, demande l’application ouverte. Les heures calmes (une plage quotidienne sans notification, réglée par appareil) font taire toutes les notifications push application fermée ; les alertes apparaissent quand même dans votre liste d’Alertes. Activez-les dans Paramètres › Notifications.",
+        "pushKinds": "Les alertes à heure connue : la fin d’un niveau de compétence, l’arrêt de l’entraînement ou la fin d’une file, la fin d’une tâche industrielle (la vôtre ou celle de votre corporation), une livraison de transport due, un contrat ou un ordre de marché sur le point d’expirer, un saut de clone prêt, la fin d’une extraction PI ou l’expiration d’un extracteur, le début d’un événement du calendrier, une structure à court de carburant, et les minuteurs EVE comme la fin d’un renforcement. Alertes application fermée ajoute les notifications propres à EVE, comme une structure attaquée, les Incursions proches et les skyhooks pillables, et, si vous ajoutez le courrier, les nouveaux courriers, pour chaque personnage pour lequel vous l’activez. Tout le reste, y compris les alertes de Communauté, demande l’application ouverte. Les heures calmes (une plage quotidienne sans notification, réglée par appareil) font taire toutes les notifications push application fermée, sauf une invitation de flotte ; les alertes apparaissent quand même dans votre liste d’Alertes. Activez-les dans Paramètres › Notifications.",
         "permissions": "EVE n’accorde les autorisations qu’à la connexion : la connexion simple demande donc tout ce que lisent les pages, y compris les données de corporation, les marchés de structures et la fatigue de saut. Les données de corporation ne sont lues que dans la limite des rôles de corporation d’un personnage. Envie de moins ? <custom>Connectez-vous avec des autorisations personnalisées</custom> sur la page de connexion et décochez ce que vous préférez ne pas partager ; seuls les compétences, la file de compétences et la recherche de structures sont requis. Se reconnecter plus tard avec un personnage lui redemande tout ce qui lui manque en une fois, sauf ce que vous avez décoché. Ajoutez-en dans Paramètres › Autorisations ; révoquez sur la <ccp>page des applications autorisées d’EVE</ccp>. Les autorisations d’écriture dans EVE sont demandées la première fois que vous en utilisez une. Alertes application fermée a sa propre autorisation séparée par personnage, pour les notifications et, si vous les ajoutez, la position (alertes de proximité) et les en-têtes de courrier (alertes de nouveau courrier) uniquement. Le suivi de flotte par le serveur demande une autorisation de plus, la lecture de flotte, la première fois que vous l’activez pour une op, et conserve celles déjà accordées.",
         "dataLag": "Les données d’EVE ne sont pas en direct. Neocom Desk réutilise les données propres d’un personnage pendant 10 minutes (un jour pour les constantes du jeu comme les noms d’objets), ou jusqu’à ce qu’EVE dise qu’elles peuvent changer, si c’est plus tard, pour que passer d’une page à l’autre ne redemande rien. EVE retient aussi certaines données pendant quelques minutes, et les données de corporation environ une heure : un minuteur court a donc pu déjà s’écouler. Le badge d’âge à côté du titre d’une page indique l’ancienneté de ses données : orange après une heure, rouge après un jour. Il est masqué sur les écrans étroits ; <data>Paramètres › Données en cache</data> liste chaque source. Un bouton Actualiser interroge EVE de nouveau immédiatement.",
         "alerts": "Les Alertes sont le panneau de la cloche (appuyez sur A). Application ouverte, elle vérifie chaque personnage et déclenche des Alertes pour les événements activés dans Paramètres › Notifications. Application fermée, les alertes à heure connue comme la fin d’une compétence sont programmées jusqu’à 72 heures à l’avance et envoyées aux appareils dont les notifications sont activées. Alertes application fermée est désactivé tant que vous ne l’activez pas par personnage : vous autorisez ce personnage une seconde fois, pour les autorisations listées avant la connexion (notifications, et position et courrier si vous les incluez), et notre serveur consulte les notifications d’EVE et le système solaire du personnage environ toutes les 15 minutes et envoie les types choisis, avec leur texte, ainsi que toute Incursion ou skyhook pillable dans votre limite de sauts, via le service push de Google. Avant toute connexion, Neocom Desk liste les autorisations qu’il demandera et pourquoi, courrier compris, et vous pouvez écarter le courrier ou la position. Si vous incluez le courrier, notre serveur ne lit alors que vos en-têtes de courrier, jamais un message, et envoie l’expéditeur et l’objet de chaque nouveau courrier à votre appareil via le service push de Google. L’expéditeur et l’objet transitent par ce service et s’affichent dans la fenêtre contextuelle, ils peuvent donc apparaître sur un écran verrouillé. Notre serveur ne garde que le numéro du dernier courrier traité, et n’en garde aucun. Désactiver Alertes application fermée supprime ce jeton. Les heures calmes, réglées par appareil, suspendent les notifications sur une plage quotidienne (vous pouvez laisser passer les attaques) ; leurs horaires et leur fuseau horaire sont stockés avec l’enregistrement de l’appareil. Sur iPhone et iPad, installez d’abord l’application.",
@@ -17833,8 +17937,8 @@
           "crashes": "Rapports de plantage : l’erreur, la page où elle s’est produite et les adresses des requêtes récentes, qui peuvent inclure des ID de personnage ou d’objet EVE. L’application ne joint pas votre adresse IP ; les corps des requêtes et des réponses ne sont jamais capturés ; les jetons EVE sont retirés d’abord. Statistiques d’utilisation : chaque page que vous ouvrez, le temps que vous y restez et chaque fonction ou commande que vous utilisez (ajouter un widget, trier ou exporter un tableau, copier, changer un réglage, ajouter un personnage, activer une alerte ou une autorisation de synchronisation) sont comptés dans PostHog par leur seul nom, jamais un ID, une recherche ou une valeur que vous avez choisie, et sans lien avec votre personnage. Désactivez cela dans Paramètres › Application et sauvegarde › Statistiques.",
           "shareLinks": "Liens de partage : l’évaluation, le fit, le D-Scan ou le Relevé que vous avez partagé (objets, texte du scan, lieu et notes d’un Relevé, et noms des personnages de qui l’a lancé ou collé un scan), sous un ID de lien aléatoire sans compte ni ID de personnage. Quiconque a le lien peut le lire, et quiconque a un lien de Relevé peut ajouter des scans. Il cesse de fonctionner après 7 jours puis est supprimé automatiquement, jusqu’à un jour plus tard. Il ne peut pas être supprimé plus tôt.",
           "removal": "Retirer un personnage ne l’efface que de cet appareil ; le rajouter restaure sa copie synchronisée. Cette copie est supprimée après 90 jours sans appareil qui la synchronise, ou aussitôt depuis Paramètres › Déconnexion et suppression › Supprimer toutes les données.",
-          "fleetOps": "Une op de flotte que vous gardez Privée reste sur cet appareil. Celle que vous partagez avec une corporation, une alliance, une Communauté ou toute personne ayant un lien est stockée sur notre serveur (Google Firebase) : l’op et ses fits de doctrine, les inscriptions et la liste d’attente (nom et ID du personnage, vaisseau, fit, rôle et, si le pilote le partage, la vérification des compétences), et la présence, qui contient l’ID de personnage de chaque pilote vu dans la flotte, y compris des pilotes qui n’ont jamais utilisé Neocom Desk, avec heures, vaisseaux et systèmes solaires. Une op qui rembourse les pertes stocke aussi ses conditions et chaque demande de perte : le nom et l’ID du pilote, le lien du killmail, quand et dans quel vaisseau la perte a eu lieu, sa valeur, l’état de la demande, le montant et toute raison écrite par le créateur de l’op. Le créateur de l’op peut aussi ajouter une demande pour n’importe quel pilote à partir de son killmail. Une demande est vue par le pilote concerné et le créateur de l’op, et est supprimée avec l’op. Pour trouver les ops partagées avec vous, l’application envoie à notre serveur le jeton d’accès EVE de courte durée de chaque personnage connecté tant qu’elle est ouverte et en ligne : environ chaque minute tant qu’une op partagée que vous détenez est en cours, toutes les 5 minutes tant que vous en détenez une autre, et toutes les 30 minutes sinon. Le serveur le vérifie, peut l’utiliser pour lire les rôles de corporation de ce personnage, et ne le stocke pas. Si le chef de flotte active le suivi par le serveur pour une op, notre serveur lit aussi les membres de cette flotte depuis EVE une fois par minute avec l’autorisation de lecture de flotte du chef, écrit la présence ci-dessus, et s’arrête de lui-même après 12 heures ou à la fin de l’op.",
-          "writes": "Écritures dans EVE, uniquement quand vous agissez : ouvrir un courrier le marque comme lu dans EVE, répondre à une invitation du calendrier envoie votre réponse, Courrier envoie ce que vous avez écrit via votre compte (comme les courriers d’invitation de Communauté et d’Engagement, une fois que vous appuyez sur Envoyer, et le courrier de résultat qu’envoie au pilote l’Approbation ou le Rejet d’un officier SRP), enregistrer un fit dans EVE l’y crée ou le remplace, Définir les points de passage dans le jeu de Sécurité du trajet remplace vos points de passage du pilote automatique, et Ouvrir dans EVE ouvre une fenêtre dans votre client. Rien d’autre n’est jamais écrit.",
+          "fleetOps": "Une op de flotte que vous gardez Privée reste sur cet appareil. Celle que vous partagez avec une corporation, une alliance, une Communauté ou toute personne ayant un lien est stockée sur notre serveur (Google Firebase) : l’op et ses fits de doctrine, les inscriptions et la liste d’attente (nom et ID du personnage, vaisseau, fit, rôle et, si le pilote le partage, la vérification des compétences), et la présence, qui contient l’ID de personnage de chaque pilote vu dans la flotte, y compris des pilotes qui n’ont jamais utilisé Neocom Desk, avec heures, vaisseaux et systèmes solaires. Si le chef de flotte invite un pilote depuis l’op, elle stocke aussi la date de l’invitation, le nombre de notifications envoyées à ce pilote et la date de la dernière, jusqu’à la suppression de l’op. Une op qui rembourse les pertes stocke aussi ses conditions et chaque demande de perte : le nom et l’ID du pilote, le lien du killmail, quand et dans quel vaisseau la perte a eu lieu, sa valeur, l’état de la demande, le montant et toute raison écrite par le créateur de l’op. Le créateur de l’op peut aussi ajouter une demande pour n’importe quel pilote à partir de son killmail. Une demande est vue par le pilote concerné et le créateur de l’op, et est supprimée avec l’op. Pour trouver les ops partagées avec vous, l’application envoie à notre serveur le jeton d’accès EVE de courte durée de chaque personnage connecté tant qu’elle est ouverte et en ligne : environ chaque minute tant qu’une op partagée que vous détenez est en cours, toutes les 5 minutes tant que vous en détenez une autre, et toutes les 30 minutes sinon. Le serveur le vérifie, peut l’utiliser pour lire les rôles de corporation de ce personnage, et ne le stocke pas. Si le chef de flotte active le suivi par le serveur pour une op, notre serveur lit aussi les membres de cette flotte depuis EVE une fois par minute avec l’autorisation de lecture de flotte du chef, écrit la présence ci-dessus, et s’arrête de lui-même après 12 heures ou à la fin de l’op.",
+          "writes": "Écritures dans EVE, uniquement quand vous agissez : ouvrir un courrier le marque comme lu dans EVE, répondre à une invitation du calendrier envoie votre réponse, Courrier envoie ce que vous avez écrit via votre compte (comme les courriers d’invitation de Communauté et d’Engagement, une fois que vous appuyez sur Envoyer, et le courrier de résultat qu’envoie au pilote l’Approbation ou le Rejet d’un officier SRP), enregistrer un fit dans EVE l’y crée ou le remplace, Définir les points de passage dans le jeu de Sécurité du trajet remplace vos points de passage du pilote automatique, Ouvrir dans EVE ouvre une fenêtre dans votre client, et Inviter sur une op de flotte envoie au pilote une invitation de flotte. Rien d’autre n’est jamais écrit.",
           "export": "Les sauvegardes (Paramètres › Application et sauvegarde) sont des fichiers chiffrés par mot de passe, jetons de connexion inclus. Une n’est écrite que lorsque vous appuyez sur le bouton, et enregistrée uniquement là où vous la placez. Nous ne la voyons jamais."
         },
         "privacyLink": "Tous les détails figurent dans la <privacy>Politique de confidentialité</privacy>."
@@ -18062,6 +18166,7 @@
         "newCalendarEvent": "Nouvel événement du calendrier",
         "calendarEventStarting": "Événement du calendrier imminent",
         "fleetOpStarting": "Op de flotte imminente",
+        "fleetOpPosted": "Op de flotte publiée",
         "contractAccepted": "Contrat accepté",
         "contractCompleted": "Contrat terminé",
         "contractFailed": "Contrat échoué",
@@ -18084,12 +18189,20 @@
         "vettingShared": "Nouveau rapport de vérification",
         "corpTaxBookSyncStopped": "Synchronisation automatique du Livre des taxes de corp arrêtée",
         "claimFiled": "Nouvelle demande SRP ou de perte",
+        "fleetInviteSent": "Invitation de flotte envoyée",
         "priceAlertTriggered": "Alerte de prix de la barre rapide",
         "shipLost": "Vaisseau perdu",
         "characterNeedsLogin": "Le personnage doit se reconnecter"
       },
       "vettingSharedHint": "Envoyée quand un pilote partage un rapport avec votre corporation. Atteint les examinateurs qui ont ouvert Vérification dans les 30 derniers jours.",
       "claimFiledHint": "Envoyée quand un pilote dépose une demande SRP, ou une demande de perte sur une op de flotte que vous avez créée. Les demandes SRP atteignent les officiers SRP qui ont ouvert SRP dans les 30 derniers jours.",
+      "fleetInviteSentHint": "Envoyée quand le chef de flotte vous invite depuis une op de flotte où vous êtes inscrit ou en liste d’attente. La première passe aussi pendant les heures calmes.",
+      "fleetOpPosted": {
+        "whichOps": "Quelles ops",
+        "postedTo": "Publiée pour",
+        "flyableOnly": "Seulement les ops avec un vaisseau que je peux piloter",
+        "nothingPicked": "Aucune alerte tant que vous n’avez pas choisi au moins une option de chaque."
+      },
       "corpTaxBookSyncStoppedHint": "Envoyée quand notre serveur arrête la synchronisation automatique de votre corporation. Atteint les éditeurs du livre qui ont ouvert le Livre des taxes de corp dans les 30 derniers jours.",
       "extractorExpiringHint": "Arrive jusqu’à 72 heures à l’avance, même application fermée. Ouvrez l’application au moins aussi souvent pour la tenir à jour. Industrie planétaire montre toujours la vraie expiration.",
       "mercenaryDenReinforcedHint": "Arrive jusqu’à 72 heures à l’avance, même application fermée. Ouvrez l’application au moins aussi souvent pour la tenir à jour. Un repaire qui quitte le renforcement plus tôt peut quand même l’envoyer.",
@@ -18184,6 +18297,7 @@
         "feed": "Alertes"
       },
       "columnWarnAhead": "Préavis",
+      "columnOptions": "Options",
       "columnCharacters": "Personnages",
       "topicsLabel": "Sujets",
       "backToTopics": "Tous les sujets",
@@ -18269,7 +18383,7 @@
         "coveredUntil": "Couvert jusqu’à {{time}}. Ouvrez l’application pour prolonger.",
         "loginTitle": "Fermée : attaques, guerre, courrier, alentours",
         "serverTitle": "Fermée : prix, communautés, demandes",
-        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés et demandes. Sans connexion.",
+        "serverDetail": "Alertes de prix, nouvelles des communautés, rapports partagés, demandes et invitations de flotte. Sans connexion.",
         "quietAttacks": "De {{start}} à {{end}}, application fermée. Les attaques passent quand même.",
         "quietAll": "De {{start}} à {{end}}, application fermée.",
         "testTitle": "Tester",
@@ -19872,7 +19986,6 @@
       "jumps": "Sauts",
       "npcKills": "Kills de PNJ",
       "last24h": "24 h : {{count}}",
-      "last24hCapped": "24 h : {{count}}+",
       "barsTitle": "Vaisseaux détruits par heure, 24 dernières heures",
       "barsStart": "il y a 24 h",
       "barsEnd": "maintenant",
@@ -19888,13 +20001,13 @@
       "noReactionsHighsec": "Pas en highsec",
       "stationsFailed": "Impossible de charger les stations",
       "yours": "Les vôtres ici",
-      "barsLabel_one": "{{count, number}} vaisseau détruit au cours des dernières 24 heures, par heure",
-      "barsLabel_many": "{{count, number}} vaisseaux détruits au cours des dernières 24 heures, par heure",
-      "barsLabel_other": "{{count, number}} vaisseaux détruits au cours des dernières 24 heures, par heure",
+      "barsLabel_one": "{{shown}} vaisseau détruit au cours des dernières 24 heures, par heure",
+      "barsLabel_many": "{{shown}} vaisseaux détruits au cours des dernières 24 heures, par heure",
+      "barsLabel_other": "{{shown}} vaisseaux détruits au cours des dernières 24 heures, par heure",
       "shipKillsShort_one": "{{count, number}} kill",
       "shipKillsShort_many": "{{count, number}} kills",
       "shipKillsShort_other": "{{count, number}} kills",
-      "barsCapped": "zKillboard renvoie les 200 derniers kills : les heures les plus anciennes peuvent donc manquer.",
+      "barsCapped": "zKillboard compte ici plus de kills que cette page n’en lit : les heures les plus anciennes peuvent donc manquer.",
       "filterServices": "Filtrer les stations par service",
       "noStationsWithServices": "Aucune station ici n’a tous ces services.",
       "pvpProfile": "Profil PvP",
@@ -19989,6 +20102,7 @@
     "killReport": {
       "title": "Killmail",
       "zkill": "Voir sur zKillboard",
+      "iskLost": "ISK perdus",
       "fitPrice": "Prix du fit",
       "damage": "Dégâts",
       "damageTaken": "{{amount}} de dégâts subis",
@@ -19996,7 +20110,29 @@
       "other": "Autre",
       "droppedKey": "En surbrillance = lâché",
       "droppedCount": "{{quantity}} lâchés",
-      "attackers": "Attaquants"
+      "attackers": "Attaquants",
+      "story": {
+        "tab": "Destructions proches",
+        "map_one": "Carte de {{system}} et des systèmes à {{count}} saut au plus",
+        "map_many": "Carte de {{system}} et des systèmes à {{count}} sauts au plus",
+        "map_other": "Carte de {{system}} et des systèmes à {{count}} sauts au plus",
+        "spot": "Détruit à {{place}}",
+        "scopeArea": "{{system}} et à un saut, une heure avant et après · zKillboard",
+        "scopeSystem": "{{system}}, une heure avant et après · zKillboard",
+        "thisKill": "Ce kill",
+        "pod": "+ capsule",
+        "minutes": "{{offset}} min",
+        "tie": {
+          "attackerLost": "Attaquant perdu",
+          "victimScored": "Victime sur le kill",
+          "sameAttackers": "Mêmes attaquants",
+          "corpmateLost": "Membre de la corporation perdu"
+        },
+        "failed": "Impossible de lire les kills proches sur zKillboard.",
+        "more_one": "{{count}} autre destruction non affichée",
+        "more_many": "{{count}} autres destructions non affichées",
+        "more_other": "{{count}} autres destructions non affichées"
+      }
     },
     "sovRaids": {
       "noAlliance": "Ce personnage n'est dans aucune alliance, il n'a donc aucun espace à défendre.",
@@ -20119,6 +20255,7 @@
           "highsec": "Système de haute sécurité",
           "station": "Station PNJ avec un service",
           "incursion": "Incursion",
+          "winterNexus": "Tempête Winter Nexus",
           "hole": "Trou Thera / Turnur",
           "agent": "Agent de mission",
           "fw": "Système de guerre de faction"
@@ -20264,6 +20401,7 @@
         "sov": "Détenteur de souveraineté",
         "factionWarfare": "Guerre de faction",
         "incursions": "Incursions",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Indice de coût de fabrication",
         "npcJobFee": "Frais de fabrication en station PNJ",
         "reactionCost": "Indice de coût des réactions"
@@ -20410,6 +20548,16 @@
         "radiusValue_many": "{{count}} sauts",
         "radiusValue_other": "{{count}} sauts",
         "off": "Désactivé"
+      },
+      "sighting": {
+        "figure_one": "{{count}} perte · {{age}}",
+        "figure_many": "{{count}} pertes · {{age}}",
+        "figure_other": "{{count}} pertes · {{age}}",
+        "fresh": "3 dernières heures",
+        "recent": "Il y a 3–12 heures",
+        "older": "Il y a 12–24 heures",
+        "none": "Aucune perte vue",
+        "winterNexusNote": "Vaisseaux perdus face aux Sansha des tempêtes en 24 heures. Une tempête s'étend jusqu'à 2 sauts de son centre"
       }
     },
     "pilot": {
@@ -21187,15 +21335,15 @@
     "kills": {
       "loading": "Chargement des destructions zKillboard…",
       "unavailable": "zKillboard indisponible",
-      "count_one": "{{count}} destruction de joueur",
-      "count_many": "{{count}} destructions de joueurs",
-      "count_other": "{{count}} destructions de joueurs",
-      "at_one": "{{count}} destruction à {{location}}, il y a {{time}}",
-      "at_many": "{{count}} destructions à {{location}}, la dernière il y a {{time}}",
-      "at_other": "{{count}} destructions à {{location}}, la dernière il y a {{time}}",
-      "elsewhere_one": "{{count}} destruction ailleurs dans le système, il y a {{time}}",
-      "elsewhere_many": "{{count}} destructions ailleurs dans le système, la dernière il y a {{time}}",
-      "elsewhere_other": "{{count}} destructions ailleurs dans le système, la dernière il y a {{time}}",
+      "count_one": "{{shown}} destruction de joueur",
+      "count_many": "{{shown}} destructions de joueurs",
+      "count_other": "{{shown}} destructions de joueurs",
+      "at_one": "{{shown}} destruction à {{location}}, il y a {{time}}",
+      "at_many": "{{shown}} destructions à {{location}}, la dernière il y a {{time}}",
+      "at_other": "{{shown}} destructions à {{location}}, la dernière il y a {{time}}",
+      "elsewhere_one": "{{shown}} destruction ailleurs dans le système, il y a {{time}}",
+      "elsewhere_many": "{{shown}} destructions ailleurs dans le système, la dernière il y a {{time}}",
+      "elsewhere_other": "{{shown}} destructions ailleurs dans le système, la dernière il y a {{time}}",
       "onPath": "Sur votre itinéraire",
       "bubbles": "Interdicteur ou HIC sur le killmail",
       "smartbombs": "Smartbombs impliquées",
@@ -21204,9 +21352,9 @@
       "modal": {
         "system": "{{system}}, dernière heure",
         "systemDay": "{{system}}, dernières 24 heures",
-        "summary_one": "{{count}} destruction",
-        "summary_many": "{{count}} destructions",
-        "summary_other": "{{count}} destructions",
+        "summary_one": "{{shown}} destruction",
+        "summary_many": "{{shown}} destructions",
+        "summary_other": "{{shown}} destructions",
         "summaryPlaces": "{{kills}} à {{places}} endroits",
         "lastKill": "Dernière il y a {{time}}",
         "hullOn": "{{hull}} sur {{count}} des {{total}} destructions",
@@ -24451,7 +24599,7 @@
       "hubMenu": "Hub dans une ligne de résultat, accent avec soulignement en tirets : ouvre Paramètre de l'app · <page>, la grille des hubs et le pourcentage de la page",
       "infoTooltip": "Cercle ? : explique un terme (InfoTooltip)",
       "chartPoint": "Colonne ou point mis en évidence sur un graphique : survolez ou touchez pour lire ce point (ChartHover)",
-      "addPreview": "Aperçu sous la liste du panneau Ajouter : survolez une ligne de module ou mettez-la au focus clavier pour voir ce que l'ajout change (jamais au tactile)",
+      "addPreview": "Carte à côté de la ligne dans le panneau Ajouter : survolez une ligne de module ou mettez-la au focus clavier pour voir ce que l'ajout change (jamais au tactile)",
       "infoButton": "IconButton ⓘ : ouvre Afficher les infos ou une fenêtre d'explication",
       "pencil": "Crayon discret après une valeur : modifier sur place",
       "editGenerated": "Modifier sous un texte écrit par l'app (aperçu d'un mail) : Enregistrer fait du vôtre celui qui est envoyé ; une étiquette Modifié et Utiliser le mail standard permettent de revenir en arrière",
@@ -25594,7 +25742,8 @@
       "noReport": {
         "waiting": "Pas encore de rapport",
         "declined": "Le pilote a refusé",
-        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé."
+        "hint": "Il n'y a rien à lire tant que le pilote n'a pas partagé.",
+        "withdrawn": "La demande a été retirée"
       },
       "characters": {
         "title": "Personnages déclarés",
@@ -25628,7 +25777,7 @@
       "requested": "a demandé l'examen",
       "decided": "a enregistré une validation",
       "declined": "a refusé",
-      "withdrew": "s'est retiré"
+      "withdrew": "a retiré la demande"
     },
     "decision": {
       "title": "Décision",
@@ -26121,9 +26270,12 @@
       "mail": "Mail",
       "mailNone": "Non envoyé",
       "nothingShared": "Rien de partagé pour l'instant",
-      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser."
+      "nothingSharedHint": "Le rapport s'affiche ici une fois que {{name}} a partagé ses personnages. Il peut aussi refuser.",
+      "leftHint": "{{name}} a quitté la corp et ne peut plus rien partager.",
+      "leftTitle": "Rien de partagé"
     },
     "requestRow": {
+      "waiting": "En attente",
       "waitingFor": "En attente de {{name}}",
       "asked": "Demandé {{age}}",
       "askedBy": "Demandé {{age}} par {{name}}",
@@ -26172,7 +26324,8 @@
       "mail-cooldown": "Le membre a reçu un mail il y a moins d'un jour.",
       "esi-backoff": "Les serveurs d'EVE sont occupés. Réessayez dans quelques minutes.",
       "esi-error": "Les serveurs d'EVE n'ont pas répondu. Réessayez dans quelques minutes.",
-      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous."
+      "esi-forbidden": "EVE a refusé cette connexion. Reconnectez-vous.",
+      "request-withdrawn": "La corporation a retiré cette demande. Il n'y a plus rien à partager."
     },
     "copyFailed": "Copie impossible",
     "kills": {
@@ -26193,6 +26346,13 @@
       "cleanHint": "zKillboard n'a rien sur ces personnages au cours des 12 derniers mois. C'est un résultat, pas un blanc-seing : il ne montre que ce qui y a été publié.",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}} %"
+    },
+    "withdraw": {
+      "action": "Retirer",
+      "rowLabel": "Retirer la demande à {{name}}",
+      "done": "Demande à {{name}} retirée",
+      "failed": "La demande à {{name}} n'a pas été retirée. {{reason}}",
+      "leftCorp": "A quitté la corp"
     }
   },
   "videos": {
@@ -26220,10 +26380,6 @@
       "industry": {
         "name": "Fabriquer, vendre, voir le profit",
         "summary": "Choisissez une fabrication, fabriquez ou achetez chaque pièce, puis suivez chaque vente jusqu'au vrai profit."
-      },
-      "pi": {
-        "name": "Industrie planétaire",
-        "summary": "Voyez quelles colonies s'arrêtent bientôt, réparez-les, et trouvez le meilleur produit à fabriquer sur une planète libre."
       },
       "moons": {
         "name": "Minage lunaire",
@@ -26382,7 +26538,6 @@
       "chapters": {
         "skills": "Plans de compétences et file",
         "industry": "Fabriquer, vendre et voir le profit",
-        "pi": "Tutoriel Industrie planétaire",
         "communities": "Jouer entre amis",
         "notifications": "Alertes et notifications"
       },
@@ -27032,9 +27187,26 @@
       "meta_one": "{{count}} en attente, attente max. {{longest}}",
       "meta_many": "{{count}} en attente, attente max. {{longest}}",
       "meta_other": "{{count}} en attente, attente max. {{longest}}",
-      "inviteHint": "Pour inviter un pilote, copiez son nom et collez-le dans la zone d'invitation de votre fenêtre de flotte.",
       "moveToTop": "Placer en tête",
       "remove": "Retirer de la liste d'attente"
+    },
+    "invite": {
+      "action": "Inviter",
+      "again": "Réinviter",
+      "sent": "Invité",
+      "sentAgo": "Invité il y a {{ago}}",
+      "failed": "Échec de l’invitation",
+      "noAnswer": "Sans réponse",
+      "failedFor": "{{name}} : {{reason}}",
+      "unrecorded": "{{name}} a été invité dans EVE, mais n’a pas reçu de notification de l’application.",
+      "accept": "Acceptez-la dans EVE avec {{name}}.",
+      "grantTitle": "Inviter dans la flotte",
+      "grantHint": "EVE vous le demande une seule fois. En attendant, copiez le nom du pilote et collez-le dans la zone d’invitation de votre fenêtre de flotte.",
+      "noFleet": "Vous n’êtes dans aucune flotte dans EVE. Formez-en une, puis réinvitez.",
+      "offline": "Vous êtes hors ligne. Rien n’a été envoyé.",
+      "unconfirmed": "EVE n’a pas répondu : l’invitation a peut-être été envoyée, ou non.",
+      "refused": "Réponse d’EVE : {{message}}",
+      "unknown": "EVE a refusé l’invitation."
     },
     "attendance": {
       "title": "Présence",

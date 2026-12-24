@@ -5,14 +5,19 @@ import { useElementWidth } from '@/lib/useElementWidth';
 import { axisPercent, ganttBar, ganttNowPercent } from './geometry';
 import { useMarkTip, type MarkTipBind } from './useMarkTip';
 import { toneColor } from './palette';
-import { barNameShows, labelledTicks, timelineStacks } from './timelineGeometry';
+import {
+  barNameShows,
+  datedTicks,
+  labelledTicks,
+  TICK_LABEL_MAX_PERCENT,
+  timelineStacks,
+} from './timelineGeometry';
 import { timelineTip } from './tipContent';
 import type { ChartTone, TimelineChartModel, TimelineTrackModel } from './types';
 
 const ROW_REM = 1.25;
 const LABEL_FLIP_PERCENT = 70;
 const LONG_LANE_LABEL = 14;
-const TICK_LABEL_MAX_PERCENT = 90;
 
 interface Row {
   track: TimelineTrackModel;
@@ -64,6 +69,7 @@ function Mark({
   axis,
   labelled,
   offset,
+  nextStartMs,
   plotPx,
   tipBind,
 }: {
@@ -72,19 +78,22 @@ function Mark({
   axis: TimelineChartModel['axis'];
   labelled: boolean;
   offset: number;
+  nextStartMs: number | undefined;
   plotPx: number;
   tipBind: MarkTipBind;
 }) {
   const top = `${(mark.row + offset) * ROW_REM}rem`;
   if (mark.startMs !== undefined) {
-    const bar = ganttBar(mark.startMs, mark.atMs, axis);
+    const bar = ganttBar(mark.startMs, mark.atMs, axis, nextStartMs);
     const named = barNameShows(mark.label, (bar.width / 100) * plotPx);
     return (
       <i
         {...tipBind}
         data-mark="bar"
         className={cx(
-          'absolute mt-0.5 block h-4 overflow-hidden rounded-[2px] px-1 text-[0.6875rem] leading-4 font-semibold not-italic text-bg',
+          'absolute mt-0.5 block h-4 min-w-[2px] overflow-hidden rounded-[2px] text-[0.6875rem] leading-4 font-semibold not-italic text-bg',
+          named && 'px-1',
+          nextStartMs !== undefined && 'shadow-[inset_-1px_0_0_var(--color-panel)]',
           bar.clippedStart && 'rounded-l-none',
           bar.clippedEnd && 'rounded-r-none'
         )}
@@ -129,6 +138,19 @@ function Mark({
 const opensBar = (mark: PlacedSpan, marks: readonly PlacedSpan[]) =>
   marks.some((bar) => bar.row === mark.row && bar.startMs === mark.atMs);
 
+const nextBarStart = (
+  { row, startMs }: PlacedSpan,
+  marks: readonly PlacedSpan[]
+): number | undefined => {
+  if (startMs === undefined) return undefined;
+  const later = marks.flatMap((other) =>
+    other.row === row && other.startMs !== undefined && other.startMs > startMs
+      ? [other.startMs]
+      : []
+  );
+  return later.length > 0 ? Math.min(...later) : undefined;
+};
+
 const firstMomentPerRow = (marks: readonly PlacedSpan[]) =>
   new Set(
     marks
@@ -164,7 +186,7 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
     >
       {!stacked && <span />}
       <span className="relative block h-4 text-[0.6875rem] text-text-dim">
-        {labelledTicks(model.ticks, model.axis, plotPx)
+        {labelledTicks(datedTicks(model.ticks, model.axis, plotPx), model.axis, plotPx)
           .filter((tick) => at(tick.atMs) <= TICK_LABEL_MAX_PERCENT)
           .map((tick) => (
             <span
@@ -188,7 +210,13 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
                 <span className="flex h-5 items-center truncate">{row.label}</span>
               )}
               {trackNotes(row.track).map((note) => (
-                <span key={note.key} className="flex h-5 items-center truncate text-[0.6875rem]">
+                <span
+                  key={note.key}
+                  className={cx(
+                    'block h-5 truncate text-[0.6875rem] leading-5',
+                    row.label === null && 'pl-2'
+                  )}
+                >
                   {note.text}
                 </span>
               ))}
@@ -246,6 +274,7 @@ export function Timeline({ model }: { model: TimelineChartModel }) {
                     axis={model.axis}
                     labelled={labelled.has(mark.key)}
                     offset={offset}
+                    nextStartMs={nextBarStart(mark, track.marks)}
                     plotPx={plotPx}
                     tipBind={bind(id, ({ t }) => timelineTip(mark, place, model.axis.now, t))}
                   />

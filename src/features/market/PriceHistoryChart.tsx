@@ -840,7 +840,7 @@ export default function PriceHistoryChart({
                 width={ordersAxisWidth}
                 tickFormatter={(value: number) => formatCompactNumber(value)}
               />
-              <YAxis yAxisId="destroyed" hide />
+              <YAxis yAxisId="destroyed" hide width={0} />
               {shows('volume') && (
                 <Bar
                   isAnimationActive={false}

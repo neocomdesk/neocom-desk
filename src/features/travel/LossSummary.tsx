@@ -1,5 +1,4 @@
-import { idSetKey } from '@/lib/idSetKey';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LiveNote, Spinner } from '@/components/ui';
 import { computeNetLoss, matchInsurance, type LossInsurance } from '@/engine/losses/netLoss';
@@ -7,56 +6,30 @@ import { useMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 import { loadWalletJournal } from '@/features/character/wallet';
 import { formatIsk } from '@/lib/isk';
 import { formatList } from '@/lib/listFormat';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useKeyedLoad, type AsyncLoad } from '@/lib/useAsyncLoad';
 import type { KillmailDetail } from '@/lib/zkillboard';
-import { getHubPricesAt } from '@/features/market/hubPricesAtPercent';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
-import { DEFAULT_TRADE_HUB, getTradeHub, type TradeHub } from '@/market/hubs';
 import { useActiveCharacter } from '@/stores/activeCharacter';
+import type { LossPrices, LossPricing } from './useLossPrices';
 import { useTypeLabel } from './useTypeLabel';
 
 interface LossSummaryProps {
   detail: KillmailDetail;
   zkbValue: number | null;
-  pricing?: LossPricing;
-}
-
-export interface LossPricing {
-  hub: TradeHub;
-  percent: number;
+  pricing: LossPricing;
+  pricesLoad: AsyncLoad<LossPrices>;
 }
 
 type Insurance =
   { state: 'loading' } | { state: 'failed' } | { state: 'done'; value: LossInsurance | null };
 
-const JITA_PRICING: LossPricing = {
-  hub: getTradeHub('jita') ?? DEFAULT_TRADE_HUB,
-  percent: DEFAULT_PRICE_PERCENT,
-};
-
-export function LossSummary({ detail, zkbValue, pricing = JITA_PRICING }: LossSummaryProps) {
+export function LossSummary({ detail, zkbValue, pricing, pricesLoad }: LossSummaryProps) {
   const { t } = useTranslation();
   const { hub, percent } = pricing;
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const mutaplasmids = useMutaplasmidLookup();
   const typeLabel = useTypeLabel();
 
-  const typeKey = useMemo(() => {
-    const ids = new Set([detail.victim.ship_type_id]);
-    for (const item of detail.victim.items ?? []) ids.add(item.item_type_id);
-    return idSetKey(ids);
-  }, [detail]);
-
-  const loadPrices = useCallback(
-    () =>
-      getHubPricesAt(hub, typeKey.split(',').map(Number), percent).then((aggregates) => {
-        const map = new Map<number, number | null>();
-        for (const [id, aggregate] of aggregates) map.set(id, aggregate?.sellMin ?? null);
-        return map as ReadonlyMap<number, number | null>;
-      }),
-    [typeKey, hub, percent]
-  );
-  const pricesLoad = useKeyedLoad(`${hub.id}:${percent}:${typeKey}`, loadPrices);
   const prices = pricesLoad.data ?? null;
   const pricesFailed = pricesLoad.status === 'failed';
 

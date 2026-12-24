@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { FilterChip, IskAmount } from '@/components/ui';
+import { IskAmount } from '@/components/ui';
+import { skeletonBarClassName } from '@/components/ui/skeletonBarClassName';
+import { cx } from '@/lib/cx';
 import { Figures, Headline, HeadlineTitle } from '../page/parts';
 import type { ColoniesView } from './coloniesView';
 import { headlineText } from './colonyPageText';
@@ -7,14 +9,31 @@ import { headlineText } from './colonyPageText';
 function Making({ view }: { view: ColoniesView }) {
   const { t } = useTranslation();
   const { todayPerDay, withListedPerDay, excludes } = view.isk;
-  if (todayPerDay === null) return null;
+  if (todayPerDay === null) {
+    if (view.minutes !== null) return null;
+    return (
+      <Figures
+        figures={[
+          {
+            key: 'now',
+            label: t('piShared.iskPerDayNow'),
+            value: (
+              <>
+                <span className="sr-only">{t('common.loading')}</span>
+                <span aria-hidden="true" className={cx(skeletonBarClassName, 'h-[1lh] w-12')} />
+              </>
+            ),
+          },
+        ]}
+      />
+    );
+  }
   const more = withListedPerDay !== null && withListedPerDay > todayPerDay;
   const leftOut = [
     excludes.unknownColonies > 0 &&
       t('piColonies.page.notCounted.colonies', { count: excludes.unknownColonies }),
     excludes.unpricedSteps > 0 &&
       t('piColonies.page.notCounted.steps', { count: excludes.unpricedSteps }),
-    excludes.altColonies > 0 && t('piColonies.page.notCounted.alts'),
   ].filter((item) => item !== false);
   return (
     <div>
@@ -49,49 +68,21 @@ function Making({ view }: { view: ColoniesView }) {
 export function ColoniesHeadline({
   view,
   nowMs,
-  hasOwn,
-  altsShown,
-  altCount,
-  onToggleAlts,
+  hasColonies,
 }: {
   view: ColoniesView;
   nowMs: number;
-  hasOwn: boolean;
-  altsShown: boolean;
-  altCount: number | null;
-  onToggleAlts: () => void;
+  hasColonies: boolean;
 }) {
   const { t } = useTranslation();
-  const alone = !hasOwn && view.due.alts === 0;
   return (
-    <Headline
-      aside={
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Making view={view} />
-          {altCount !== null && (
-            <FilterChip
-              label={t('piColonies.page.showAlts')}
-              count={altCount > 0 ? altCount : undefined}
-              countLabel={
-                altCount > 0 ? t('piColonies.statusFilter.count', { count: altCount }) : undefined
-              }
-              selected={altsShown}
-              onToggle={onToggleAlts}
-              size="sm"
-            />
-          )}
-        </div>
-      }
-    >
+    <Headline aside={<Making view={view} />}>
       <HeadlineTitle>
-        {alone ? t('pi.noOwnColoniesTitle') : headlineText(view, nowMs, t)}
+        {hasColonies ? headlineText(view, nowMs, t) : t('pi.noOwnColoniesTitle')}
       </HeadlineTitle>
-      {(!view.minutes || view.minutes.own > 0) && (
+      {(view.minutes === null || view.minutes > 0) && (
         <p className="min-h-4 text-xs text-text-dim">
-          {view.minutes &&
-            t(altsShown ? 'piColonies.page.minutes.own' : 'piColonies.page.minutes.all', {
-              count: view.minutes.own,
-            })}
+          {view.minutes !== null && t('piColonies.page.minutes.all', { count: view.minutes })}
         </p>
       )}
     </Headline>

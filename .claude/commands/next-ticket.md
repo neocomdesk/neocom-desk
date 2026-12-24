@@ -109,7 +109,7 @@ A ticket carrying the `hold-for-review` label ends with an **open, unmerged PR
 with screenshots, after a UI/UX review**, never a merge. Check the label right
 after step 2's claim (`gh issue view <n> --json labels`) and again before step 7.
 When the ticket names mockups to design, build the stories first (per
-`docs/design/mockups/README.md`, 1440 and 390, in the folder the ticket names),
+`docs/design/mockups/README.md`, 1440 and 390),
 pick one and say why in the PR. What changes:
 
 - Step 7: pass `--hold` to `open-pr.mjs`. It does not arm auto-merge. Use
@@ -158,21 +158,22 @@ pick one and say why in the PR. What changes:
   because the first one found only small things: small spacing and state misses
   are exactly what used to need the second pass. If the fixes touched logic
   rather than classes/layout, re-run `/code-review` on them before the PR.
-- Commit the capture spec where it is, and the final `en` PNGs only, desktop and
-  mobile, under `docs/design/mockups/<folder>/implemented/`. Other languages'
-  shots are never committed or shown in the PR. Push, and put the `en` shots in the PR body
-  as a desktop | mobile table per state so they render. Image URL, exactly:
-  `https://raw.githubusercontent.com/neocomdesk/neocom-desk/$(git rev-parse HEAD)/docs/design/mockups/<folder>/implemented/<file>.png`
-  with the pushed commit SHA. Never `HEAD`, `develop` or a relative path: `HEAD`
-  is the default branch (`develop`), which lacks the PNGs until merge, so the
-  images 404. After pushing, `curl -sI <url>` must return 200 before you open
+- Commit the capture spec where it is, but never a screenshot: put the final
+  `en` PNGs only, desktop and mobile, in one folder under `.cache/` and run
+  `node scripts/push-shots.mjs t<n>-<slug> <folder>`. It pushes them to the
+  branch `shots/t<n>-<slug>`, which is never merged, and prints one URL per
+  file. Other languages' shots are never pushed or shown in the PR. Put the
+  `en` shots in the PR body as a desktop | mobile table per state so they
+  render, using the printed URLs (they name the commit SHA; never swap in a
+  branch name). After pushing, `curl -sI <url>` must return 200 before you open
   the PR; fix the URL if not. **Then check the opened PR, not just the URLs:**
   `open-pr.mjs` reads the body back and prints `brokenImages`, the ones GitHub
   would show as text. A cloud session's connection can turn `<img` into plain
-  text this way. If the list is not empty, do not retry other image syntax: push
-  a branch with no PR (`<branch>-shots`) holding the same PNGs beside a
-  `README.md` that shows each one under a heading (`![After 390](after-390.png)`),
-  replace the tables in the PR body with one link to that README, and tell Shawn
+  text this way. If the list is not empty, do not retry other image syntax: add
+  a `README.md` to the folder that shows each PNG under a heading
+  (`![After 390](after-390.png)`), run `push-shots.mjs` again, replace the
+  tables in the PR body with one link to
+  `https://github.com/neocomdesk/neocom-desk/blob/<sha>/README.md`, and tell Shawn
   the PR has links instead of images. If you opened the PR another way,
   or the script prints `imageCheck`, read `.body` back and check it yourself. The PR body also lists
   the design choice, the review findings and what was fixed or declined.

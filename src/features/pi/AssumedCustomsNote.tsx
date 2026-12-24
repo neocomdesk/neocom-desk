@@ -1,8 +1,8 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import * as Icon from '@/components/ui/icons';
-import { PLAN_CUSTOMS_HREF, PLAN_PATH } from './piPlanLink';
+import { PLAN_CUSTOMS_HREF } from './piPlanLink';
 import { customsRatePercent } from './customsRate';
 import { ASSUMED_UNKNOWN_CUSTOMS } from './colonyCustoms';
 
@@ -14,7 +14,6 @@ export function AssumedCustomsNote({
   className?: string;
 }) {
   const { t } = useTranslation();
-  const onPlan = useLocation().pathname.startsWith(PLAN_PATH);
   if (names.length === 0) return null;
   return (
     <p
@@ -28,7 +27,7 @@ export function AssumedCustomsNote({
         })}
       </span>
       <Link className={inlineLinkClassName} to={PLAN_CUSTOMS_HREF}>
-        {t(onPlan ? 'piPlan.customsSetInPlanner' : 'piPlan.customsSetOnPlan')}
+        {t('piPlan.customsSetOnPlan')}
       </Link>
     </p>
   );

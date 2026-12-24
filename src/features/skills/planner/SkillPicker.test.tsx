@@ -6,6 +6,7 @@ import type { SkillType } from '@/sde/types';
 import type { TrainedSkill } from '@/engine/types';
 import { buildUnlockIndex } from '@/engine/skills/skillUnlocks';
 import type { SkillCatalog } from '../skillMap';
+import type { SkillLevels } from './planEditor/useSkillLevels';
 import { SkillPicker } from './SkillPicker';
 
 function skill(overrides: Partial<SkillType> & Pick<SkillType, 'typeID' | 'name'>): SkillType {
@@ -72,10 +73,44 @@ const DESCRIBED_SKILLS: SkillType[] = [
   }),
 ];
 
+function fakeLevels(overrides: Partial<SkillLevels> = {}): SkillLevels {
+  const levels: SkillLevels = {
+    trainedLevel: () => 0,
+    trainingLevel: () => 0,
+    plannedLevel: () => 0,
+    higherLevels: (id) => {
+      const top = Math.max(
+        levels.trainedLevel(id),
+        levels.trainingLevel(id),
+        levels.plannedLevel(id)
+      );
+      return [1, 2, 3, 4, 5].filter((level) => level > top);
+    },
+    addedSeconds: () => 60,
+    add: vi.fn(),
+    preview: () => ({ addedSeconds: 0, totalSeconds: 0, secondsBySkill: new Map() }),
+    ...overrides,
+  };
+  return levels;
+}
+
+async function searchFor(user: ReturnType<typeof userEvent.setup>, text: string) {
+  await user.type(screen.getByRole('searchbox'), text);
+  return screen.findAllByRole('listitem');
+}
+
+const level = (name: string, roman: string) =>
+  screen.getByRole('button', { name: new RegExp(`^${name} ${roman}, `) });
+
 describe('SkillPicker', () => {
   it('shows nothing until a query is typed', () => {
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
     );
     expect(screen.queryByRole('list')).toBeNull();
   });
@@ -83,7 +118,12 @@ describe('SkillPicker', () => {
   it('distinguishes an empty query from a query with no matches (#408)', async () => {
     const user = userEvent.setup();
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
     );
     expect(screen.queryByText(/no skills match/i)).not.toBeInTheDocument();
 
@@ -98,7 +138,12 @@ describe('SkillPicker', () => {
   it('ranks name matches exact > prefix > substring, with a group-name-only match last', async () => {
     const user = userEvent.setup();
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
     );
 
     await user.type(screen.getByRole('searchbox'), 'frigate');
@@ -115,7 +160,12 @@ describe('SkillPicker', () => {
   it('still matches purely on groupName (no regression from the pre-rankedSearch OR-filter)', async () => {
     const user = userEvent.setup();
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
     );
 
     await user.type(screen.getByRole('searchbox'), 'spaceship command');
@@ -123,55 +173,56 @@ describe('SkillPicker', () => {
     expect(await screen.findAllByRole('listitem')).toHaveLength(3);
   });
 
-  it('calls onAdd with the picked skill and level, then clears the query', async () => {
-    const onAdd = vi.fn();
+  it('adds the picked skill and level, and keeps the results open for the next pick', async () => {
+    const levels = fakeLevels();
     const user = userEvent.setup();
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={onAdd} />
+      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} levels={levels} />
     );
 
-    const input = screen.getByRole('searchbox');
-    await user.type(input, 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    if (!firstItem) throw new Error('expected at least one result');
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-    await user.click(screen.getByRole('button', { name: 'Level III' }));
+    await searchFor(user, 'frigate');
+    await user.click(level('Frigate', 'III'));
 
-    expect(onAdd).toHaveBeenCalledWith({ skillTypeID: 1, targetLevel: 3 });
-    expect(input).toHaveValue('');
-  });
-
-  it('returns focus to the search box and announces the pick once the level button unmounts', async () => {
-    const user = userEvent.setup();
-    render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
-    );
-
-    const input = screen.getByRole('searchbox');
-    await user.type(input, 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    if (!firstItem) throw new Error('expected at least one result');
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-    await user.click(screen.getByRole('button', { name: 'Level III' }));
-
-    expect(input).toHaveFocus();
+    expect(levels.add).toHaveBeenCalledWith(1, 3);
+    expect(screen.getByRole('searchbox')).toHaveValue('frigate');
+    expect(level('Frigate', 'III')).toHaveFocus();
     await waitFor(() =>
       expect(screen.getByTestId('pick-status')).toHaveTextContent('Added Frigate Level III')
     );
   });
 
+  it('clears the search when Done is pressed', async () => {
+    const user = userEvent.setup();
+    render(
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
+    );
+
+    await searchFor(user, 'frigate');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
   it('shows the pick confirmation visibly (not just to a screen reader) (#1704)', async () => {
     const user = userEvent.setup();
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={SKILLS}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={fakeLevels()}
+      />
     );
 
-    const input = screen.getByRole('searchbox');
-    await user.type(input, 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    if (!firstItem) throw new Error('expected at least one result');
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-    await user.click(screen.getByRole('button', { name: 'Level III' }));
+    await searchFor(user, 'frigate');
+    await user.click(level('Frigate', 'III'));
 
     await waitFor(() => expect(screen.getByTestId('pick-status')).not.toHaveClass('sr-only'));
   });
@@ -181,7 +232,12 @@ describe('SkillPicker', () => {
     const scrollIntoView = vi.fn();
     render(
       <>
-        <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+        <SkillPicker
+          skills={SKILLS}
+          catalog={CATALOG}
+          trainedSkills={NO_TRAINED}
+          levels={fakeLevels()}
+        />
         <div id="plan-entry-1-3">
           <button type="button" aria-label="Reorder Frigate III" data-plan-handle="1-3" />
         </div>
@@ -193,12 +249,8 @@ describe('SkillPicker', () => {
       ({ top: 5000, bottom: 5050, left: 0, right: 0, width: 0, height: 50 }) as DOMRect;
     row.scrollIntoView = scrollIntoView;
 
-    const input = screen.getByRole('searchbox');
-    await user.type(input, 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    if (!firstItem) throw new Error('expected at least one result');
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-    await user.click(screen.getByRole('button', { name: 'Level III' }));
+    await searchFor(user, 'frigate');
+    await user.click(level('Frigate', 'III'));
 
     const jumpLink = await screen.findByRole('button', { name: /jump to it/i });
     await user.click(jumpLink);
@@ -210,17 +262,18 @@ describe('SkillPicker', () => {
     const user = userEvent.setup();
     render(
       <>
-        <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
+        <SkillPicker
+          skills={SKILLS}
+          catalog={CATALOG}
+          trainedSkills={NO_TRAINED}
+          levels={fakeLevels()}
+        />
         <div id="plan-entry-1-3" />
       </>
     );
 
-    const input = screen.getByRole('searchbox');
-    await user.type(input, 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    if (!firstItem) throw new Error('expected at least one result');
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-    await user.click(screen.getByRole('button', { name: 'Level III' }));
+    await searchFor(user, 'frigate');
+    await user.click(level('Frigate', 'III'));
 
     await waitFor(() => expect(screen.getByTestId('pick-status')).not.toHaveClass('sr-only'));
     expect(screen.queryByRole('button', { name: /jump to it/i })).not.toBeInTheDocument();
@@ -233,7 +286,7 @@ describe('SkillPicker', () => {
         skills={DESCRIBED_SKILLS}
         catalog={CATALOG}
         trainedSkills={NO_TRAINED}
-        onAdd={vi.fn()}
+        levels={fakeLevels()}
       />
     );
 
@@ -251,7 +304,7 @@ describe('SkillPicker', () => {
         skills={DESCRIBED_SKILLS}
         catalog={CATALOG}
         trainedSkills={NO_TRAINED}
-        onAdd={vi.fn()}
+        levels={fakeLevels()}
       />
     );
 
@@ -262,128 +315,83 @@ describe('SkillPicker', () => {
     expect(items[1]).toContain('Spaceship Command');
   });
 
-  it('shows filter chips for the matched groups, toggle to narrow results', async () => {
-    const user = userEvent.setup();
-    render(
-      <SkillPicker
-        skills={DESCRIBED_SKILLS}
-        catalog={CATALOG}
-        trainedSkills={NO_TRAINED}
-        onAdd={vi.fn()}
-      />
-    );
-
-    await user.type(screen.getByRole('searchbox'), 'e');
-    await screen.findAllByRole('listitem');
-    const names = () => screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(names().join()).toContain('Gunnery');
-    expect(names().join()).toContain('Mining');
-
-    const chip = screen.getByRole('button', { name: 'Resource Processing' });
-    expect(chip).toHaveAttribute('aria-pressed', 'false');
-    await user.click(chip);
-
-    expect(chip).toHaveAttribute('aria-pressed', 'true');
-    expect(names()).toHaveLength(1);
-    expect(names()[0]).toContain('Mining');
-  });
-
-  it('narrows to a group crowded out of the unfiltered top results', async () => {
+  it('shows the first twenty matches, and the rest on request', async () => {
     const user = userEvent.setup();
     const common = Array.from({ length: 25 }, (_, i) =>
-      skill({
-        typeID: 100 + i,
-        name: `Common Skill ${String(i).padStart(2, '0')}`,
-        description: 'A widget-adjacent skill.',
-        groupName: 'CommonGroup',
-      })
+      skill({ typeID: 100 + i, name: `Common Skill ${String(i).padStart(2, '0')}` })
     );
-    const rare = skill({
-      typeID: 999,
-      name: 'Zzz Rare Skill',
-      description: 'A widget-adjacent skill.',
-      groupName: 'RareGroup',
-    });
-
+    const engineSkills = new Map(
+      common.map((s) => [
+        s.typeID,
+        {
+          typeID: s.typeID,
+          name: s.name,
+          rank: 1,
+          primary: s.primaryAttr,
+          secondary: s.secondaryAttr,
+          prereqs: [],
+        },
+      ])
+    );
     render(
       <SkillPicker
-        skills={[...common, rare]}
-        catalog={CATALOG}
+        skills={common}
+        catalog={{ ...CATALOG, engineSkills }}
         trainedSkills={NO_TRAINED}
-        onAdd={vi.fn()}
+        levels={fakeLevels()}
       />
     );
 
-    await user.type(screen.getByRole('searchbox'), 'widget');
-    await user.click(await screen.findByRole('button', { name: 'RareGroup' }));
+    await searchFor(user, 'common');
+    expect(screen.queryByText('Common Skill 24')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show all 25' }));
 
-    const names = screen.getAllByRole('listitem').map((li) => li.textContent);
-    expect(names).toHaveLength(1);
-    expect(names[0]).toContain('Zzz Rare Skill');
+    expect(screen.getByText('Common Skill 24')).toBeInTheDocument();
   });
 });
 
-describe('SkillPicker level flags (#408)', () => {
-  it('flags a level the character has already trained', async () => {
+describe('SkillPicker level states (#408)', () => {
+  it('marks trained, training and planned levels, and only lets an open one be picked', async () => {
+    const levels = fakeLevels({
+      trainedLevel: () => 1,
+      trainingLevel: () => 2,
+      plannedLevel: () => 3,
+    });
     const user = userEvent.setup();
-    const trained: ReadonlyMap<number, TrainedSkill> = new Map([[1, { level: 3, sp: 0 }]]);
     render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={trained} onAdd={vi.fn()} />
+      <SkillPicker
+        skills={[SKILLS[0]]}
+        catalog={CATALOG}
+        trainedSkills={NO_TRAINED}
+        levels={levels}
+      />
     );
 
-    await user.type(screen.getByRole('searchbox'), 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
+    await searchFor(user, 'frigate');
 
-    const levelIII = screen.getByRole('button', { name: /^Level III(?![IVX])/ });
-    expect(levelIII).toHaveTextContent(/already trained/i);
-    const levelIV = screen.getByRole('button', { name: /^Level IV(?![IVX])/ });
-    expect(levelIV).not.toHaveTextContent(/already trained/i);
+    for (const [roman, state] of [
+      ['I', 'Trained'],
+      ['II', 'Training'],
+      ['III', 'In plan'],
+    ]) {
+      expect(level('Frigate', roman)).toHaveAccessibleName(`Frigate ${roman}, ${state}`);
+      expect(level('Frigate', roman)).toHaveAttribute('aria-disabled', 'true');
+      await user.click(level('Frigate', roman));
+    }
+    expect(levels.add).not.toHaveBeenCalled();
+    expect(level('Frigate', 'IV')).toHaveAccessibleName('Frigate IV, Not planned');
+    expect(level('Frigate', 'IV')).not.toHaveAttribute('aria-disabled');
   });
 
-  it('flags a level already in the plan, distinctly from an already-trained level', async () => {
+  it('announces the match count and the no-match message in a status region', async () => {
     const user = userEvent.setup();
     render(
       <SkillPicker
         skills={SKILLS}
         catalog={CATALOG}
         trainedSkills={NO_TRAINED}
-        planEntries={[{ skillTypeID: 1, targetLevel: 2 }]}
-        onAdd={vi.fn()}
+        levels={fakeLevels()}
       />
-    );
-
-    await user.type(screen.getByRole('searchbox'), 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-
-    const levelII = screen.getByRole('button', { name: /^Level II(?![IVX])/ });
-    expect(levelII).toHaveTextContent(/already in plan/i);
-    expect(levelII).not.toHaveTextContent(/already trained/i);
-    const levelIII = screen.getByRole('button', { name: /^Level III(?![IVX])/ });
-    expect(levelIII).not.toHaveTextContent(/already in plan/i);
-  });
-
-  it('does not flag any level for a skill with neither training nor a plan entry', async () => {
-    const user = userEvent.setup();
-    render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
-    );
-
-    await user.type(screen.getByRole('searchbox'), 'frigate');
-    const firstItem = (await screen.findAllByRole('listitem'))[0];
-    await user.click(within(firstItem).getByRole('button', { name: /^Frigate/ }));
-
-    for (const level of ['I', 'II', 'III', 'IV', 'V']) {
-      const button = screen.getByRole('button', { name: new RegExp(`Level ${level}$`) });
-      expect(button).not.toHaveTextContent(/already/i);
-    }
-  });
-
-  it('announces the match count and the no-match message in a status region', async () => {
-    const user = userEvent.setup();
-    render(
-      <SkillPicker skills={SKILLS} catalog={CATALOG} trainedSkills={NO_TRAINED} onAdd={vi.fn()} />
     );
     const input = screen.getByRole('searchbox');
     await user.type(input, 'frigate');

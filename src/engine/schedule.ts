@@ -1,3 +1,5 @@
+import { uniformAttributes } from '@/engine/optimizer/bestAttributes';
+import { DAY_MS } from '@/lib/age';
 import { remainingSpForLevel, spBetween, trainingRate } from '@/engine/skills/sp';
 import type {
   AttributeName,
@@ -6,6 +8,7 @@ import type {
   CloneState,
   EngineSkill,
   Implants,
+  MarkerSetup,
   PlanStep,
   ScheduledStep,
   TrainedSkill,
@@ -13,7 +16,7 @@ import type {
 
 export interface AttributeSegment {
   startIndex: number;
-  attributes: Attributes;
+  attributes: MarkerSetup;
 }
 
 export interface ScheduleOptions {
@@ -27,6 +30,7 @@ export interface ScheduleOptions {
 }
 
 const EPSILON_SP = 1e-9;
+const DAY_SECONDS = DAY_MS / 1000;
 
 export function computeSchedule(
   steps: readonly PlanStep[],
@@ -53,17 +57,10 @@ export function computeSchedule(
     expiryOffset: (b.expiresAt.getTime() - startMs) / 1000,
   }));
 
-  const breakpoints = [
-    ...boosterWindows.map((w) => w.startOffset),
-    ...boosterWindows.map((w) => w.expiryOffset),
-  ]
-    .filter((offset) => offset > 0)
-    .sort((a, b) => a - b);
-
   const sortedSegments = [...segments].sort((a, b) => a.startIndex - b.startIndex);
 
-  const baseAttributesForStep = (stepIndex: number): Attributes => {
-    let result = attributes;
+  const baseAttributesForStep = (stepIndex: number): MarkerSetup => {
+    let result: MarkerSetup = attributes;
     for (const segment of sortedSegments) {
       if (segment.startIndex <= stepIndex) result = segment.attributes;
       else break;
@@ -71,12 +68,14 @@ export function computeSchedule(
     return result;
   };
 
+  let pluggedIn: Implants = implants;
+
   const attributeAt = (
-    baseAttributes: Attributes,
+    baseAttributes: MarkerSetup,
     name: AttributeName,
     elapsedSeconds: number
   ): number => {
-    let value = baseAttributes[name] + (implants[name] ?? 0);
+    let value = baseAttributes[name] + (pluggedIn[name] ?? 0);
     for (const { bonus, startOffset, expiryOffset } of boosterWindows) {
       if (elapsedSeconds >= startOffset && elapsedSeconds < expiryOffset) {
         value += bonus[name] ?? 0;
@@ -86,19 +85,44 @@ export function computeSchedule(
   };
 
   const nextBreakpointAfter = (elapsedSeconds: number): number => {
-    for (const offset of breakpoints) {
-      if (offset > elapsedSeconds) return offset;
+    let next = Infinity;
+    for (const { startOffset, expiryOffset } of boosterWindows) {
+      if (startOffset > elapsedSeconds) next = Math.min(next, startOffset);
+      if (expiryOffset > elapsedSeconds) next = Math.min(next, expiryOffset);
     }
-    return Infinity;
+    return next;
+  };
+
+  const speedsUp = (skill: EngineSkill, elapsedSeconds: number): boolean =>
+    boosterWindows.some(
+      ({ bonus, startOffset, expiryOffset }) =>
+        elapsedSeconds >= startOffset &&
+        elapsedSeconds < expiryOffset &&
+        ((bonus[skill.primary] ?? 0) > 0 || (bonus[skill.secondary] ?? 0) > 0)
+    );
+
+  const startAccelerator = ({ bonus, days }: { bonus: number; days: number }, at: number) => {
+    for (const window of boosterWindows) window.expiryOffset = Math.min(window.expiryOffset, at);
+    boosterWindows.push({
+      bonus: uniformAttributes(bonus),
+      startOffset: at,
+      expiryOffset: at + days * DAY_SECONDS,
+    });
   };
 
   const result: ScheduledStep[] = [];
   let elapsed = 0;
+  let segmentAttributes: MarkerSetup | undefined;
 
   for (const [stepIndex, step] of steps.entries()) {
     const skill = skills.get(step.skillTypeID);
     if (!skill) throw new Error(`Unknown skill typeID ${step.skillTypeID}`);
     const baseAttributes = baseAttributesForStep(stepIndex);
+    if (baseAttributes !== segmentAttributes) {
+      segmentAttributes = baseAttributes;
+      pluggedIn = baseAttributes.implants ?? pluggedIn;
+      if (baseAttributes.accelerator) startAccelerator(baseAttributes.accelerator, elapsed);
+    }
 
     const currentSp = trainedSkills?.get(step.skillTypeID)?.sp;
     const sp =
@@ -107,9 +131,11 @@ export function computeSchedule(
         : remainingSpForLevel(skill.rank, step.level, currentSp);
     let remaining = sp;
     let seconds = 0;
+    let boosted = false;
 
     while (remaining > EPSILON_SP) {
       const now = elapsed + seconds;
+      boosted ||= speedsUp(skill, now);
       const rate = trainingRate(
         attributeAt(baseAttributes, skill.primary, now),
         attributeAt(baseAttributes, skill.secondary, now),
@@ -130,7 +156,7 @@ export function computeSchedule(
     }
 
     elapsed += seconds;
-    result.push({ ...step, sp, seconds, cumulativeSeconds: elapsed });
+    result.push({ ...step, sp, seconds, cumulativeSeconds: elapsed, ...(boosted && { boosted }) });
   }
 
   return result;

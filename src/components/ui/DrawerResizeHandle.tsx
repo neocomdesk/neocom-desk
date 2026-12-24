@@ -25,7 +25,7 @@ export function DrawerResizeHandle({ resize, label, className }: DrawerResizeHan
       {...resize.dragProps}
       onKeyDown={resize.onKeyDown}
       className={cx(
-        'flex h-6 shrink-0 cursor-row-resize touch-none items-center justify-center hover:bg-panel-2',
+        'flex h-6 shrink-0 cursor-row-resize touch-none items-center justify-center stream:hidden hover:bg-panel-2',
         focusRingInsetClassName,
         resizeHandleTouchClassName,
         className

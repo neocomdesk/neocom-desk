@@ -16,7 +16,7 @@ import { useRowSwipe } from '@/components/ui/useRowSwipe';
 import { cx } from '@/lib/cx';
 import { formatAge } from '@/lib/age';
 import { formatTimestamp } from '@/lib/timestamp';
-import { dedupeCharacterName } from './notificationBody';
+import { bodyOnOneLine, dedupeCharacterName } from './notificationBody';
 import type { AlertTypeGroup } from './alertGroups';
 
 const MORE_ACTIONS_CLASS = cx(
@@ -65,7 +65,9 @@ export function AlertGroupRow({
   const slide = useRef<HTMLDivElement>(null);
   const danger = group.severity === 'critical';
   const many = group.count > 1;
-  const body = dedupeCharacterName(group.entries[0].body, newestCharacterName ?? null);
+  const body = bodyOnOneLine(
+    dedupeCharacterName(group.entries[0].body, newestCharacterName ?? null)
+  );
   const detail =
     many && characterLine !== undefined
       ? characterLine

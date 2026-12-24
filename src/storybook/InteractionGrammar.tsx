@@ -9,7 +9,7 @@ import { Pill } from '@/components/ui/Pill';
 import { BuildStrategySelect } from '@/features/industry/autoBuildShared';
 import { SkillGateMarker } from '@/features/industry/SkillGateMarker';
 import { TraceBadge } from '@/features/industry/TraceBadge';
-import { AddPreviewReadout } from '@/features/fittings/AddPreviewReadout';
+import { AddPreviewBody } from '@/features/fittings/AddPreviewReadout';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
 import { TourVideoLink } from '@/features/landing/TourVideo';
 import { VideoGroupList } from '@/features/videos/VideoGroupList';
@@ -53,6 +53,7 @@ import {
   useOpenAfterMenu,
   useTabsId,
 } from '@/components/ui';
+import { Well } from '@/components/ui/Well';
 import { ExternalLink, ExternalMark } from '@/components/ui/ExternalLink';
 import { HintText } from '@/components/ui/HintText';
 import { PermissionCellMark } from '@/components/ui/PermissionCellMark';
@@ -381,7 +382,7 @@ export function InteractionGrammar() {
         <Cue rule={k('rules.videoList')}>
           <VideoGroupList
             groups={helpVideoGroups(null, t)}
-            selected={TOUR_VIDEOS.pi.youtubeId}
+            selected={TOUR_VIDEOS.industry.youtubeId}
             onSelect={() => undefined}
           />
         </Cue>
@@ -511,16 +512,18 @@ export function InteractionGrammar() {
           </div>
         </Cue>
         <Cue rule={k('rules.addPreview')}>
-          <AddPreviewReadout
-            name={k('samples.addPreviewName')}
-            preview={{
-              typeId: 0,
-              delta: { count: 1, changes: [{ key: 'ehp', before: 20000, after: 24000 }] },
-              fits: true,
-              overage: null,
-              canFly: true,
-            }}
-          />
+          <Well className="w-72 space-y-1 text-xs">
+            <AddPreviewBody
+              name={k('samples.addPreviewName')}
+              preview={{
+                typeId: 0,
+                delta: { count: 1, changes: [{ key: 'ehp', before: 20000, after: 24000 }] },
+                fits: true,
+                overage: null,
+                canFly: true,
+              }}
+            />
+          </Well>
         </Cue>
         <Cue rule={k('rules.infoButton')}>
           <IconButton icon={<Icon.Info />} label={k('samples.showInfo')} />

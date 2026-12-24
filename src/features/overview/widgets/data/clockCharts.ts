@@ -1,12 +1,13 @@
-import { packLanes, spanProgress, type TimelineSpan, type TimeWindow } from '@/engine/timeline';
+import { spanProgress, type TimelineSpan, type TimeWindow } from '@/engine/timeline';
 import { countdownLead } from '@/lib/duration';
 import type { ChartTone, RingChartModel, RingTime, TimelineChartModel } from '../charts/types';
 import {
-  laneMore,
-  marksAhead,
+  lanesAhead,
+  packTrack,
   timelineFrame,
   timelineWindow,
   windowDays,
+  type EntityTrack,
   type FrameClock,
   type LaneSpec,
 } from './timelineFrame';
@@ -35,12 +36,18 @@ export function clockRing({ t, now }: FrameClock, { color, ...time }: RingClock)
   };
 }
 
+export interface KindLane<K extends string> {
+  key: K;
+  spans: readonly TimelineSpan[];
+  tracks?: readonly EntityTrack[];
+}
+
 export interface KindLanes<K extends string> {
-  lanes: readonly { key: K; spans: readonly TimelineSpan[] }[];
+  lanes: readonly KindLane<K>[];
   label: (kind: K) => string;
   color: (kind: K) => ChartTone;
   moreLanes: (count: number) => string;
-  note: (window: TimeWindow) => string;
+  note?: (window: TimeWindow) => string;
   summary: (counts: { ahead: number; days: number; lanes: number }) => string;
 }
 
@@ -50,36 +57,34 @@ export function kindLanes<K extends string>(
   kinds: KindLanes<K>
 ): TimelineChartModel | undefined {
   const { t, now } = clock;
-  const filled = kinds.lanes.filter((lane) => lane.spans.length > 0);
+  const spansOf = (lane: KindLane<K>) => [
+    ...lane.spans,
+    ...(lane.tracks ?? []).flatMap((track) => track.spans),
+  ];
+  const filled = kinds.lanes.filter((lane) => spansOf(lane).length > 0);
   const shown = filled.slice(0, spec.maxLanes);
-  const window = timelineWindow(
-    shown.flatMap((lane) => lane.spans),
-    clock,
-    spec
-  );
-  const order = shown.map((lane) => lane.key);
-  const lanes = packLanes(
-    new Map(shown.map((lane) => [lane.key, lane.spans])),
-    window,
-    MAX_LANE_ROWS
-  ).sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+  const window = timelineWindow(shown.flatMap(spansOf), clock, spec);
+  const lanes = shown
+    .map(({ key, spans, tracks }) => {
+      const pack = (track: EntityTrack) =>
+        packTrack(t, track, window, { maxRows: MAX_LANE_ROWS, color: kinds.color(key) });
+      return {
+        ...pack({ key, spans }),
+        label: kinds.label(key),
+        ...(tracks && { tracks: tracks.map(pack) }),
+      };
+    })
+    .filter((lane) => [lane, ...(lane.tracks ?? [])].some((track) => track.marks.length > 0));
   if (lanes.length === 0) return undefined;
   const dropped = filled.length - shown.length;
   return {
     kind: 'timeline',
     ...timelineFrame(clock, window, spec.maxTicks),
-    lanes: lanes.map((lane) => ({
-      key: lane.key,
-      label: kinds.label(lane.key),
-      color: kinds.color(lane.key),
-      rows: lane.rows,
-      marks: lane.marks,
-      ...laneMore(t, lane.hidden),
-    })),
+    lanes,
     ...(dropped > 0 ? { moreLanes: kinds.moreLanes(dropped) } : {}),
-    note: kinds.note(window),
+    ...(kinds.note && { note: kinds.note(window) }),
     summary: kinds.summary({
-      ahead: lanes.reduce((sum, lane) => sum + marksAhead(lane.marks, now, window), 0),
+      ahead: lanesAhead(lanes, now, window),
       days: windowDays(window, now),
       lanes: lanes.length,
     }),

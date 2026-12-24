@@ -15,7 +15,7 @@ import type { PlanAdvice } from '../planAdviceModel';
 import { eitherType, planetList, planetTypeName, typeList, units } from '../piText';
 import type { PlanPage } from './planPage';
 import { isk } from './planPageText';
-import { Art, Part } from './planParts';
+import { Art, OnMapLink, Part } from './planParts';
 
 function pinLines(how: HowTo, { names }: PlanPage, t: Translate) {
   const heads = how.headsPerExtractor;
@@ -156,6 +156,9 @@ export function HowPanel({
           ]}
         />
       </Part>
+      <div className="border-t border-line pt-3">
+        <OnMapLink typeId={recipe.typeId} />
+      </div>
     </div>
   );
 }

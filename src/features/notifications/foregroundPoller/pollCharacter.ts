@@ -101,7 +101,11 @@ export async function pollCharacter(
       enabledEvents.add('walletBalanceChanged');
       foldForced = true;
     }
-    if (enabledEvents.size === 0) continue;
+    if (enabledEvents.size === 0) {
+      const held = run.next[character.characterId] !== undefined;
+      if (run.domain.forgetWhenOff && held) snapshots.set(run, undefined);
+      continue;
+    }
     const slowKey = `${character.characterId}:${run.domain.id}`;
     if (
       run.domain.slow &&

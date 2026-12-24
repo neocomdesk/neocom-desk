@@ -2,6 +2,7 @@ interface LogoMarkProps {
   className?: string;
 }
 
+/** @summary The app's mark; size it with `className`. */
 export function LogoMark({ className = '' }: LogoMarkProps) {
   return (
     <svg

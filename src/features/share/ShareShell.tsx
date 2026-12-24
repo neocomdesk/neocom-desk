@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { setLoginReturnTo } from '@/auth/loginReturnTo';
 import { beginAddCharacterLogin } from '@/app/loginFlow';
 import { buttonClassName, EveSsoButton, LogoMark, plainTextActionClassName } from '@/components/ui';
+import { cx } from '@/lib/cx';
 import { isVisitorPath } from '@/app/visitorMode';
 import { CustomizePermissionsDialog } from '@/features/permissions/CustomizePermissionsDialog';
 
@@ -93,9 +94,9 @@ export function ShareShell({
 
   return (
     <div
-      className={`safe-inset mx-auto flex min-h-dvh ${wide ? 'max-w-4xl' : 'max-w-3xl'} flex-col gap-4 bg-bg text-text [--safe-x:0.5rem] [--safe-y:0.5rem] sm:[--safe-x:1.5rem] sm:[--safe-y:1.5rem]`}
+      className={`safe-inset mx-auto flex min-h-dvh ${wide ? 'max-w-4xl' : 'max-w-3xl'} flex-col gap-4 bg-bg text-text stream:h-full stream:min-h-0 stream:max-w-none stream:p-0 [--safe-x:0.5rem] [--safe-y:0.5rem] sm:[--safe-x:1.5rem] sm:[--safe-y:1.5rem]`}
     >
-      <header className="flex items-center gap-3 border-b border-line pb-3 sm:gap-4">
+      <header className="flex items-center stream:hidden gap-3 border-b border-line pb-3 sm:gap-4">
         <Link
           to="/"
           className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-wide sm:text-lg"
@@ -110,17 +111,24 @@ export function ShareShell({
         </span>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4">
+      <main className="flex flex-1 flex-col gap-4 stream:min-h-0">
         {(lead !== undefined || actions !== undefined || (signedOut && notice !== undefined)) && (
-          <div className="flex flex-wrap items-center gap-4">
+          <div
+            className={cx(
+              'flex flex-wrap items-center gap-4',
+              lead === undefined && 'stream:hidden'
+            )}
+          >
             {lead !== undefined && <div className="min-w-0 flex-1 basis-72">{lead}</div>}
             {signedOut && notice !== undefined ? (
-              <div className="flex flex-1 basis-96 flex-wrap items-center justify-between gap-3 rounded-xs border border-warning bg-panel-2 py-2 pr-2 pl-3">
+              <div className="flex flex-1 basis-96 flex-wrap items-center justify-between gap-3 rounded-xs border border-warning bg-panel-2 py-2 pr-2 pl-3 stream:hidden">
                 <p className="min-w-48 flex-1 text-xs text-warning">{notice}</p>
                 {actions && <span className="flex items-center gap-3">{actions}</span>}
               </div>
             ) : (
-              actions && <span className="ml-auto flex items-center gap-3">{actions}</span>
+              actions && (
+                <span className="ml-auto flex items-center gap-3 stream:hidden">{actions}</span>
+              )
             )}
           </div>
         )}

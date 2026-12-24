@@ -43,12 +43,16 @@ export function ShipHologram({
   typeId,
   name,
   compact = false,
+  padding = 0,
+  controlsBottom = '6%',
   stance,
   modules = [],
 }: {
   typeId: number;
   name: string;
   compact?: boolean;
+  padding?: number;
+  controlsBottom?: string;
   stance?: TacticalModeKind;
   modules?: readonly FittingModule[];
 }) {
@@ -159,6 +163,7 @@ export function ShipHologram({
             animate: animate.current,
             glide: false,
             compact,
+            padding,
             background: sentBackground,
             onLost: () => setStatus('failed'),
             skin: pickedNow.current?.typeId === typeId ? pickedNow.current.skin : readSkin(typeId),
@@ -189,16 +194,17 @@ export function ShipHologram({
       drawn.remove();
       setCanvas(null);
     };
-  }, [typeId, unavailable, compact, backgroundReady]);
+  }, [typeId, unavailable, compact, backgroundReady, padding]);
 
   useEffect(() => {
     expandedNow.current = open;
     shownShip.current?.setExpanded(open);
+    shownShip.current?.setPadding(open ? 0 : padding);
     const home = holder.current;
     if (!canvas || !home) return;
     if (open && fullHost) fullHost.append(canvas);
     else home.append(canvas);
-  }, [canvas, open, fullHost]);
+  }, [canvas, open, fullHost, padding]);
 
   const held = useRef<Animation[]>([]);
   const sweep = (reverse: boolean, done?: () => void) => {
@@ -310,9 +316,10 @@ export function ShipHologram({
       {status === 'shown' && (
         <div
           className={cx(
-            'absolute bottom-[6%] left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
+            'absolute left-1/2 -translate-x-1/2 [&_button]:max-h-[10cqw] [&_button]:max-w-[10cqw] [&_svg]:size-[min(1.25rem,3.5cqw)]',
             controlsClass
           )}
+          style={{ bottom: controlsBottom }}
         >
           {appearanceButton('sm')}
           {canWarp && warpButton('sm')}

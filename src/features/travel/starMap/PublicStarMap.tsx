@@ -16,6 +16,7 @@ import { ShareShell } from '@/features/share/ShareShell';
 import { tabPath } from '@/lib/pageTabs';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useUrlParams } from '@/lib/useUrlState';
+import { LayerFailed } from './layers/LayerFailed';
 import { MAP_LAYERS } from './layers/registry';
 import { useColorBy } from './useColorBy';
 import { MAP_PARAMS } from './mapParams';
@@ -69,7 +70,7 @@ export function PublicStarMap() {
       openInApp={{ path: travelPath }}
       notice={t('travel.starMap.public.logIn')}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 stream:hidden">
         {map && regionId !== null && (
           <span className="flex items-center gap-1 text-sm">
             <OriginCrumb to={`${location.pathname}${withoutParam(location.search, 'region')}`}>
@@ -106,6 +107,7 @@ export function PublicStarMap() {
             <Spinner size="sm" /> {t('travel.starMap.layerLoading')}
           </span>
         )}
+        <LayerFailed data={data} />
       </div>
       {model.status === 'failed' ? (
         <LoadFailedState title={t('travel.starMap.loadFailed')} onRetry={model.retry} />
@@ -114,7 +116,7 @@ export function PublicStarMap() {
       ) : (
         <StarMap
           key={regionId ?? 'all'}
-          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem]"
+          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem] stream:h-auto stream:min-h-0 stream:flex-1"
           model={shownMap}
           view={regionId === null ? params.view : '2d'}
           onViewChange={(view) => setParams({ view })}

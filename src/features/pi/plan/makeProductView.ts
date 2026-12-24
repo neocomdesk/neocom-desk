@@ -27,6 +27,7 @@ import { customsSummary, type CustomsSummary } from '../page/customsSummary';
 import { adviceBase, type BuiltRow } from '../planAdvice/base';
 import type { PlanAdviceInput } from '../planAdvice/types';
 import { madePerDay } from '../ownSupply';
+import type { ColonyScope } from '../colonyOwners';
 import {
   factoryOffers,
   offerId,
@@ -39,11 +40,11 @@ import { loadPercent } from '../planView';
 import { hostsOf, planetTypesOf, rawInputsOf } from '../productPlanets';
 import { allExtractionStopped } from '../systemPlanetModel';
 import { needsLedger, planLedger, runningLedger, type GoalTables, type Source } from './goalTables';
-import { runningSetup, type RunningSetup } from './runningSetup';
+import { planetsMaking, runningSetup, type RunningSetup } from './runningSetup';
 
 export interface MakeProductInput {
   advice: PlanAdviceInput;
-  characterId: number;
+  scope: ColonyScope;
   goals: readonly Goal[];
   disabled: ReadonlySet<number>;
   planned: readonly string[];
@@ -239,7 +240,7 @@ function goalFixes(goal: Goal, ctx: Ctx): GoalFix[] {
   const { input, setup } = ctx;
   if (goal.unitsPerDay <= 0) return [];
   const offers = ctx.offers.filter((offer) => offer.productTypeId === goal.typeId);
-  const planned = plannedOffers(offers, input.characterId, input.planned);
+  const planned = plannedOffers(offers, input.scope, input.planned);
   const shown = [...planned];
   let have = shown.reduce(
     (sum, offer) => sum + offer.unitsPerDay,
@@ -257,7 +258,7 @@ function goalFixes(goal: Goal, ctx: Ctx): GoalFix[] {
         .reduce((sum, t) => sum + t.unitsPerHour * HOURS_PER_DAY, 0);
     return {
       ...offer,
-      id: offerId(input.characterId, offer),
+      id: offerId(input.scope, offer),
       planned: planned.includes(offer),
       leavesShort: [],
       sends: offer.inputs.flatMap(({ typeId, fromPlanetId, unitsPerDay }): FixInput[] => {
@@ -318,7 +319,7 @@ function goalRow(
     runningPerDay: running,
     covered: status === 'covered',
     status,
-    makerPlanetIds: planetsMaking(typeId, setup),
+    makerPlanetIds: planetsMaking(typeId, setup.makes),
     stoppedPlanetIds: [
       ...new Set([
         ...[...setup.restartedPerDay].flatMap(([planetId, units]) =>
@@ -339,12 +340,6 @@ function goalRow(
     vsMedianPct: input.vsMedianPct?.get(typeId) ?? null,
     thin: thin && { ...thin, counted: false },
   };
-}
-
-function planetsMaking(typeId: number, setup: RunningSetup): number[] {
-  return [...setup.makes].flatMap(([planetId, products]) =>
-    products.has(typeId) ? [planetId] : []
-  );
 }
 
 function fractionOf(plan: GoalPlan | null, typeId: number): number {
@@ -523,7 +518,7 @@ function tablesOf(
   if (joint && achieved > 0) {
     return finish(planLedger(goal, joint, achieved, pi), 'plan', achieved);
   }
-  return finish(needsLedger(goal, pi), 'none', goal.unitsPerDay);
+  return finish(needsLedger(goal, setup.makes, pi), 'none', goal.unitsPerDay);
 }
 
 function planetsSummary(

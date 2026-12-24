@@ -2,14 +2,14 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import * as Icon from '@/components/ui/icons';
-import type { Attributes, Implants } from '@/engine/types';
+import type { Implants, MarkerSetup } from '@/engine/types';
 import { remapInstruction } from '../remapInstruction';
 import { DANGER_ICON_BUTTON, GRIP_BUTTON, useRowSortable } from './rowChrome';
 
 interface MarkerRowProps {
   id: string;
   markerIndex: number;
-  attributes?: Attributes;
+  attributes?: MarkerSetup;
   implants: Implants;
   reducedMotion: boolean;
   onRemove: (markerIndex: number) => void;
@@ -50,7 +50,9 @@ export const MarkerRow = memo(function MarkerRow({
           onClick={() => onEdit(markerIndex)}
           className={entityLinkClassName('flex-1 truncate text-left tabular-nums lg:scroll-mt-40')}
         >
-          {remapInstruction(attributes, implants)}
+          {remapInstruction(attributes, attributes.implants ?? implants)}
+          {attributes.accelerator &&
+            ` · ${t('plans.markerAccelerator', { bonus: attributes.accelerator.bonus })}`}
         </button>
       ) : (
         <>

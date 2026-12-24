@@ -29,13 +29,14 @@ function Demo() {
 /** @summary The grab bar atop a drag-to-resize bottom drawer: drag or arrow keys set its height. */
 const meta = {
   title: 'ui/DrawerResizeHandle',
-  component: Demo,
+  component: DrawerResizeHandle,
+  render: () => <Demo />,
   tags: ['autodocs'],
   parameters: { layout: 'centered' },
-} satisfies Meta<typeof Demo>;
+} satisfies Meta;
 
 export default meta;
-type Story = StoryObj<typeof meta>;
+type Story = StoryObj;
 
 /** @summary A bottom drawer sized by its handle. */
 export const Default: Story = {};

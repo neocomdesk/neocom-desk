@@ -119,7 +119,6 @@ ratchet(
     'src/features/market/StructureFeeLine.tsx',
     'src/features/overview/widgets/TrendPicks.tsx',
     'src/features/overview/widgets/WidgetMenu.tsx',
-    'src/features/skills/planner/RemapMarkerModal.tsx',
     'src/features/survey/SurveyTemplateDialogs.tsx',
   ]
 );

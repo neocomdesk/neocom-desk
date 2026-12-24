@@ -26,6 +26,7 @@ const WRITE_SCOPES = [
   'esi-fittings.write_fittings.v1',
   'esi-ui.write_waypoint.v1',
   'esi-ui.open_window.v1',
+  'esi-fleets.write_fleet.v1',
 ];
 
 const DEFAULT_ON_GROUPS = SCOPE_GROUPS.filter((group) => PERMISSIONS[group].defaultOn);
@@ -110,7 +111,7 @@ describe('SCOPES (Base Grant)', () => {
     );
   });
 
-  it('excludes all six write scopes', () => {
+  it('excludes all seven write scopes', () => {
     for (const scope of WRITE_SCOPES) expect(SCOPES).not.toContain(scope);
   });
 
@@ -300,11 +301,12 @@ describe('PERMISSIONS', () => {
         'fittingsWrite',
         'autopilot',
         'openWindow',
+        'fleetInvite',
       ].sort()
     );
   });
 
-  it('WRITE_GROUPS is exactly the six write features, all off by default', () => {
+  it('WRITE_GROUPS is exactly the seven write features, all off by default', () => {
     expect([...WRITE_GROUPS].sort()).toEqual(
       [
         'mailSend',
@@ -313,6 +315,7 @@ describe('PERMISSIONS', () => {
         'fittingsWrite',
         'autopilot',
         'openWindow',
+        'fleetInvite',
       ].sort()
     );
     for (const group of WRITE_GROUPS) expect(PERMISSIONS[group].defaultOn, group).toBe(false);
@@ -320,7 +323,7 @@ describe('PERMISSIONS', () => {
 
   it('puts each write scope in its own single-scope group', () => {
     const owners = WRITE_SCOPES.map((scope) => permissionForScope(scope));
-    expect(new Set(owners).size).toBe(6);
+    expect(new Set(owners).size).toBe(7);
     expect([...owners].sort()).toEqual([...WRITE_GROUPS].sort());
     for (const group of WRITE_GROUPS) expect(scopesForGroup(group), group).toHaveLength(1);
   });

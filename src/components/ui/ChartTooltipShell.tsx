@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 
+/** @summary The box around a chart's hover readout. */
 export function ChartTooltipShell({
   children,
   hidden = false,

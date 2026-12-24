@@ -759,7 +759,7 @@ describe('PlanEditor tools pane', () => {
       charisma: 17,
     };
 
-    it('opens the editor seeded from the base sheet for a marker nothing has set yet, and Save persists the override', async () => {
+    it('opens the simulator on the marker, and applying saves the new stats to that marker only', async () => {
       const user = userEvent.setup();
       const { onUpdate } = renderEditor(vi.fn(), {
         plan: { ...PLAN, markers: [2] },
@@ -767,17 +767,17 @@ describe('PlanEditor tools pane', () => {
       });
 
       await user.click(screen.getByRole('button', { name: 'Remap marker 1' }));
-      const dialog = screen.getByRole('dialog', { name: 'Remap marker attributes' });
-      expect(within(dialog).getByLabelText('Perception')).toHaveValue(27);
+      const dialog = screen.getByRole('dialog', { name: 'Simulate training' });
+      const apply = within(dialog).getByRole('button', { name: 'Apply to remap 1' });
+      expect(apply).toBeDisabled();
 
-      const intelligence = within(dialog).getByLabelText<HTMLInputElement>('Intelligence');
-      const willpower = within(dialog).getByLabelText<HTMLInputElement>('Willpower');
-      await user.clear(intelligence);
-      await user.type(intelligence, '20');
-      await user.clear(willpower);
-      await user.type(willpower, '18');
-      await user.tab();
-      await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+      for (let i = 0; i < 3; i++) {
+        await user.click(within(dialog).getByRole('button', { name: 'Less Willpower' }));
+      }
+      for (let i = 0; i < 3; i++) {
+        await user.click(within(dialog).getByRole('button', { name: 'More Intelligence' }));
+      }
+      await user.click(apply);
 
       expect(onUpdate).toHaveBeenCalledWith({
         markerAttributes: [
@@ -785,11 +785,10 @@ describe('PlanEditor tools pane', () => {
         ],
       });
       expect(screen.queryByRole('dialog')).toBeNull();
-      expect(screen.queryByText('Remap marker')).not.toBeInTheDocument();
       expect(screen.getByText('PER 27 / INT 20 / WIL 18 / MEM 17 / CHA 17')).toBeInTheDocument();
     });
 
-    it('offers no "Clear override" for a marker with nothing manual set, and Cancel leaves the plan untouched', async () => {
+    it('offers no "Clear override" for a marker with nothing manual set, and Reset undoes the draft', async () => {
       const user = userEvent.setup();
       const { onUpdate } = renderEditor(vi.fn(), {
         plan: { ...PLAN, markers: [2] },
@@ -797,28 +796,47 @@ describe('PlanEditor tools pane', () => {
       });
 
       await user.click(screen.getByRole('button', { name: 'Remap marker 1' }));
-      const dialog = screen.getByRole('dialog', { name: 'Remap marker attributes' });
+      const dialog = screen.getByRole('dialog', { name: 'Simulate training' });
       expect(within(dialog).queryByRole('button', { name: 'Clear override' })).toBeNull();
 
-      await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+      await user.click(within(dialog).getByRole('button', { name: 'Less Perception' }));
+      expect(within(dialog).getByText('1 point left')).toBeInTheDocument();
+      await user.click(within(dialog).getByRole('button', { name: 'Reset' }));
+      expect(within(dialog).getByText('0 points left')).toBeInTheDocument();
       expect(onUpdate).not.toHaveBeenCalled();
-      expect(screen.getByText('Remap marker')).toBeInTheDocument();
     });
 
-    it('reopens on an already-overridden marker showing the override, and "Clear override" reverts it', async () => {
+    it('takes any number of accelerator days, well past a month', async () => {
+      const user = userEvent.setup();
+      const { onUpdate } = renderEditor(vi.fn(), {
+        plan: { ...PLAN, markers: [2] },
+        attributes: LEGAL_ATTRIBUTES,
+      });
+
+      await user.click(screen.getByRole('button', { name: 'Remap marker 1' }));
+      const dialog = screen.getByRole('dialog', { name: 'Simulate training' });
+      await user.selectOptions(within(dialog).getByLabelText('Accelerator'), '10');
+      const days = within(dialog).getByLabelText('Lasts (days)');
+      await user.clear(days);
+      await user.type(days, '180');
+      await user.click(within(dialog).getByRole('button', { name: 'Apply to remap 1' }));
+
+      expect(onUpdate).toHaveBeenCalledWith({
+        markerAttributes: [{ ...LEGAL_ATTRIBUTES, accelerator: { bonus: 10, days: 180 } }],
+      });
+    });
+
+    it('"Clear override" reverts an overridden marker', async () => {
       const user = userEvent.setup();
       const { onUpdate } = renderEditor(vi.fn(), {
         plan: { ...PLAN, markers: [2], markerAttributes: [LEGAL_ATTRIBUTES] },
         attributes: LEGAL_ATTRIBUTES,
       });
 
-      expect(screen.getByText('PER 27 / WIL 21 / INT 17 / MEM 17 / CHA 17')).toBeInTheDocument();
       await user.click(
         screen.getByRole('button', { name: 'PER 27 / WIL 21 / INT 17 / MEM 17 / CHA 17' })
       );
-      const dialog = screen.getByRole('dialog', { name: 'Remap marker attributes' });
-      expect(within(dialog).getByLabelText('Perception')).toHaveValue(27);
-
+      const dialog = screen.getByRole('dialog', { name: 'Simulate training' });
       await user.click(within(dialog).getByRole('button', { name: 'Clear override' }));
       expect(onUpdate).toHaveBeenCalledWith({ markerAttributes: [null] });
       expect(screen.getByText('Remap marker')).toBeInTheDocument();
@@ -1270,8 +1288,8 @@ describe('PlanEditor prereq promotion', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getAllByText('Prereq')).toHaveLength(2);
-    await user.click(screen.getByRole('button', { name: 'Add Skill A II to the plan' }));
+    expect(screen.getAllByText('Prereq')).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Add Skill A I–II to the plan' }));
 
     expect(onUpdate).toHaveBeenCalledWith({
       entries: [

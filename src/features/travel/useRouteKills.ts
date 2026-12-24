@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
-import {
-  summarizeRecentKills,
-  type RecentKill,
-  type RecentKillsSummary,
-} from '@/engine/route/recentKills';
+import { summarizeRecentKills, type RecentKillsSummary } from '@/engine/route/recentKills';
 import type { SecurityBand } from '@/engine/securityStatus';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
-import { KILLS_HOUR_SECONDS, type ZkillFailureReason } from '@/lib/zkillboard';
+import {
+  KILLS_HOUR_SECONDS,
+  type SystemRecentKillsResult,
+  type ZkillFailureReason,
+} from '@/lib/zkillboard';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
 import {
   recentKillsTtlMs,
-  loadRegionRecentKills,
-  loadSystemRecentKills,
+  recentKillsOf,
   loadGroupCategory,
   loadTypeGroups,
   resolveKillLocations,
@@ -22,7 +21,7 @@ export const ZKILL_CONCURRENCY = 3;
 export type RouteKillsCell =
   | { status: 'loading' }
   | { status: 'unavailable'; reason?: ZkillFailureReason }
-  | { status: 'ready'; summary: RecentKillsSummary; pastSeconds: number };
+  | { status: 'ready'; summary: RecentKillsSummary; capped: boolean; pastSeconds: number };
 
 export interface RouteKillsSystem {
   systemId: number;
@@ -79,7 +78,10 @@ export function useRouteKills(
     const groups = loadTypeGroups();
     const categories = loadGroupCategory();
     const regions = loadSolarSystemsById();
-    const fillRow = async ({ system, index }: WalkRow, kills: readonly RecentKill[]) => {
+    const fillRow = async (
+      { system, index }: WalkRow,
+      { kills, capped }: Extract<SystemRecentKillsResult, { ok: true }>
+    ) => {
       const groupOf = await groups;
       const categoryOf = await categories;
       const locations = await resolveKillLocations(
@@ -92,6 +94,7 @@ export function useRouteKills(
       );
       set(system.systemId, {
         status: 'ready',
+        capped,
         pastSeconds: seconds,
         summary: summarizeRecentKills(kills, {
           groupOf,
@@ -121,21 +124,14 @@ export function useRouteKills(
       });
       await mapWithConcurrencyLimit(steps, ZKILL_CONCURRENCY, async ({ regionId, rows }) => {
         if (cancelled) return;
-        let killsOf: ((systemId: number) => readonly RecentKill[]) | null;
-        let failure: ZkillFailureReason | undefined;
-        if (regionId === null) {
-          const result = await loadSystemRecentKills(rows[0].system.systemId, Date.now(), seconds);
-          if (!result.ok) failure = result.reason;
-          killsOf = result.ok ? () => result.kills : null;
-        } else {
-          const result = await loadRegionRecentKills(regionId, Date.now(), seconds);
-          if (!result.ok) failure = result.reason;
-          killsOf = result.ok ? (systemId) => result.bySystem.get(systemId) ?? [] : null;
-        }
-        for (const row of rows) {
+        const ids = rows.map((row) => row.system.systemId);
+        for await (const [id, result] of recentKillsOf(regionId, ids, Date.now(), seconds)) {
+          for (const row of rows.filter(({ system }) => system.systemId === id)) {
+            if (cancelled) return;
+            if (result.ok) await fillRow(row, result);
+            else set(id, { status: 'unavailable', reason: result.reason });
+          }
           if (cancelled) return;
-          if (killsOf) await fillRow(row, killsOf(row.system.systemId));
-          else set(row.system.systemId, { status: 'unavailable', reason: failure });
         }
       });
     })();

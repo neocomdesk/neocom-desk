@@ -9,6 +9,20 @@ import type {
   PlanStep,
 } from '@/engine/types';
 
+export function uniformAttributes(bonus: number): Attributes {
+  return {
+    intelligence: bonus,
+    memory: bonus,
+    perception: bonus,
+    willpower: bonus,
+    charisma: bonus,
+  };
+}
+
+export function sameAttributes(a: Attributes, b: Attributes): boolean {
+  return ATTRIBUTE_NAMES.every((name) => a[name] === b[name]);
+}
+
 export const ATTRIBUTE_NAMES: readonly AttributeName[] = [
   'intelligence',
   'memory',

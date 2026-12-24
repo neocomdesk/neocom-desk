@@ -15,8 +15,7 @@ test('adding a skill via the picker shows a visible confirmation, not just to a 
   await page.setViewportSize(PHONE);
 
   await page.getByPlaceholder('Search skills…').fill('Social');
-  await page.getByRole('button', { name: /^Social/ }).click();
-  await page.getByRole('button', { name: 'Level I', exact: true }).click();
+  await page.getByRole('button', { name: 'Social I, Not planned' }).click();
 
   const status = page.getByRole('status').filter({ hasText: 'Added' });
   await expect(status).toBeVisible();
@@ -30,8 +29,7 @@ test('offers a jump-to-it link that scrolls the newly added row into view, at 39
   await page.setViewportSize(PHONE);
 
   await page.getByPlaceholder('Search skills…').fill('Social');
-  await page.getByRole('button', { name: /^Social/ }).click();
-  await page.getByRole('button', { name: 'Level I', exact: true }).click();
+  await page.getByRole('button', { name: 'Social I, Not planned' }).click();
 
   const newRow = page.getByRole('button', { name: 'More actions for Social' });
   await expect(newRow).not.toBeInViewport();

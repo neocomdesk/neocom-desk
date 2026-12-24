@@ -2,16 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { BookProvider } from './BookContext';
 import { BOOK_CONTEXT, BOOK_VIEW } from './corpBookFixture';
 import { refineryUnreadable } from './moonsFormat';
-import { OverviewTab } from './OverviewTab';
 import { SetupChecklist } from './SetupChecklist';
 
 type Context = typeof BOOK_CONTEXT;
 
-function Checklist({ context, overview }: { context: Context; overview?: boolean }) {
+function Checklist({ context }: { context: Context }) {
   return (
     <BookProvider value={{ ...context, openSettings: () => {} }}>
       <div className="mx-auto max-w-page px-4 py-4">
-        {overview ? <OverviewTab /> : <SetupChecklist />}
+        <SetupChecklist />
       </div>
     </BookProvider>
   );
@@ -41,5 +40,3 @@ type Story = StoryObj<typeof meta>;
 export const PartlyDone: Story = {};
 
 export const JustTurnedOn: Story = { args: { context: FRESH } };
-
-export const OnOverview: Story = { args: { overview: true } };

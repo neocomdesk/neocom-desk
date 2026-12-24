@@ -12,12 +12,14 @@ export function FittingItemMenu({
   name,
   items,
   tooltip,
+  tooltipSide,
   onOpenChange,
   children,
 }: {
   name: string;
   items: ReactNode;
-  tooltip?: string;
+  tooltip?: ReactNode;
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
   onOpenChange?: (open: boolean) => void;
   children: ReactElement;
 }) {
@@ -28,6 +30,7 @@ export function FittingItemMenu({
         name={name}
         items={items}
         tooltip={tooltip}
+        tooltipSide={tooltipSide}
         onOpenChange={onOpenChange}
         onCloseAutoFocus={openAfter.onCloseAutoFocus}
       >

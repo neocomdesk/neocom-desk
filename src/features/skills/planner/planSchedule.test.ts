@@ -127,6 +127,24 @@ describe('schedulePlan', () => {
     expect(s.scheduled[0]).toMatchObject({ skillTypeID: 10, level: 2 });
   });
 
+  it('finishes with the in-progress head when that is all the plan has left', () => {
+    const finishMs = NOW + 1_800_000;
+    const later = {
+      ...queued(finishMs + 3_600_000),
+      skill_id: 20,
+      queue_position: 1,
+      start_date: new Date(finishMs).toISOString(),
+    };
+    const schedule = schedulePlan(
+      { entries: [entry(10, 1)] },
+      inputs({ queueEntries: [queued(finishMs), later] }),
+      NOW
+    );
+
+    expect(schedule.totalSeconds).toBe(1800);
+    expect(schedule.finish).toEqual(new Date(finishMs));
+  });
+
   it('counts the in-progress head the plan lists in the total, so a copy of the queue matches the game', () => {
     const queueEnd = NOW + 2 * 3_600_000;
     const plan = { entries: [entry(10, 1), entry(20, 1)] };

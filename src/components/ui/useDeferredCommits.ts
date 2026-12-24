@@ -12,19 +12,24 @@ export function useDeferredCommits() {
   const [items, setItems] = useState<readonly DeferredCommit[]>([]);
   const [settling, setSettling] = useState<ReadonlySet<string>>(new Set());
   const itemsRef = useRef(items);
+  const inFlight = useRef(new Set<Promise<void>>());
 
-  const run = useCallback(async (item: DeferredCommit) => {
-    setSettling((prev) => new Set(prev).add(item.id));
-    try {
-      await item.commit();
-    } catch {
-    } finally {
-      setSettling((prev) => {
-        const next = new Set(prev);
-        next.delete(item.id);
-        return next;
-      });
-    }
+  const run = useCallback((item: DeferredCommit) => {
+    const settle = async () => {
+      setSettling((prev) => new Set(prev).add(item.id));
+      try {
+        await item.commit();
+      } catch {
+      } finally {
+        setSettling((prev) => {
+          const next = new Set(prev);
+          next.delete(item.id);
+          return next;
+        });
+      }
+    };
+    const work = settle().finally(() => inFlight.current.delete(work));
+    inFlight.current.add(work);
   }, []);
 
   const commit = useCallback(
@@ -33,7 +38,7 @@ export function useDeferredCommits() {
       if (!item) return;
       itemsRef.current = itemsRef.current.filter((i) => i.id !== id);
       setItems(itemsRef.current);
-      void run(item);
+      run(item);
     },
     [run]
   );
@@ -42,8 +47,13 @@ export function useDeferredCommits() {
     const pending = itemsRef.current;
     itemsRef.current = [];
     setItems([]);
-    for (const item of pending) void run(item);
+    for (const item of pending) run(item);
   }, [run]);
+
+  const settle = useCallback(async () => {
+    commitAll();
+    await Promise.all(inFlight.current);
+  }, [commitAll]);
 
   const defer = useCallback(
     (item: DeferredCommit) => {
@@ -52,7 +62,7 @@ export function useDeferredCommits() {
       const pushedOut = next.slice(0, Math.max(0, next.length - DEFERRED_COMMIT_CAP));
       itemsRef.current = next.slice(pushedOut.length);
       setItems(itemsRef.current);
-      for (const old of pushedOut) void run(old);
+      for (const old of pushedOut) run(old);
     },
     [run]
   );
@@ -91,6 +101,7 @@ export function useDeferredCommits() {
     defer,
     undo,
     commit,
+    settle,
     visible,
     toast: { items, onUndo: undo, onClose: commit },
   };

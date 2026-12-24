@@ -12,6 +12,7 @@ export interface PollDomainSpec<TRaw, TSnapshot, TFire extends AnyNotificationFi
   readonly entriesKey: string;
   readonly isEntry: (raw: unknown) => boolean;
   readonly slow?: boolean;
+  readonly forgetWhenOff?: boolean;
   readonly load: (characterId: number) => Promise<TRaw[] | null>;
   readonly toSnapshot: (raw: readonly TRaw[], nowMs: number, prevSnapshot?: TSnapshot) => TSnapshot;
   readonly disproven?: (
@@ -33,6 +34,7 @@ export interface PollDomain {
   readonly eventIds: readonly NotificationEventId[];
   readonly stateKey: string;
   readonly slow: boolean;
+  readonly forgetWhenOff: boolean;
   readonly store: LocalSettingStore<PollerState<unknown>>;
   readonly load: (characterId: number) => Promise<readonly unknown[] | null>;
   readonly toSnapshot: (raw: readonly unknown[], nowMs: number, prevSnapshot?: unknown) => unknown;
@@ -67,6 +69,7 @@ export function defineDomain<TRaw, TSnapshot, TFire extends AnyNotificationFire,
     eventIds,
     stateKey: spec.stateKey,
     slow: spec.slow ?? false,
+    forgetWhenOff: spec.forgetWhenOff ?? false,
     store: store as unknown as LocalSettingStore<PollerState<unknown>>,
     load: spec.load,
     toSnapshot: (raw, nowMs, prevSnapshot) =>

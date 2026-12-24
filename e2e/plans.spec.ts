@@ -15,7 +15,7 @@ test('create a plan, add a skill, see the computed queue with prereqs and times'
 
   const queue = page.locator('ul', { hasText: 'Caldari Cruiser I' });
   await expect(queue.getByText(/Spaceship Command I(?!I)/)).toBeVisible();
-  await expect(queue.getByText('Caldari Destroyer III')).toBeVisible();
+  await expect(queue.getByText(/Caldari Destroyer\s*I–III/)).toBeVisible();
   await expect(queue.getByText('Prereq').first()).toBeVisible();
   await expect(queue.getByText(/\d+[dhm]/).first()).toBeVisible();
 });
@@ -79,8 +79,8 @@ test('"Shortest first" pulls a quick standalone skill ahead of the slow Caldari 
   await addCaldariCruiserToNewPlan(page);
 
   await page.getByPlaceholder('Search skills…').fill('Social');
-  await page.getByRole('button', { name: /^Social/ }).click();
-  await page.getByRole('button', { name: 'Level I', exact: true }).click();
+  await page.getByRole('button', { name: 'Social I, Not planned' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('button', { name: 'More actions for Social' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Optimize' }).click();

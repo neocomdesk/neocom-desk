@@ -42,7 +42,7 @@ function activeFilters(value: Filters): ActiveFilter<Filters>[] {
 
 const meta = {
   title: 'ui/FilterBar',
-  component: FilterBar<Filters>,
+  component: FilterBar,
   tags: ['autodocs'],
   args: {
     value: DEFAULTS,

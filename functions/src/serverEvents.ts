@@ -13,6 +13,8 @@ export const CORP_TAX_BOOK_EVENT_IDS = ['corpTaxBookSyncStopped'] as const;
 
 export const CLAIM_EVENT_IDS = ['claimFiled'] as const;
 
+export const FLEET_EVENT_IDS = ['fleetInviteSent'] as const;
+
 export const POLLED_EVENT_IDS = ['priceAlertTriggered'] as const;
 export type PolledEventId = (typeof POLLED_EVENT_IDS)[number];
 
@@ -189,6 +191,15 @@ export interface LossClaimFiledFire extends ClaimFiledBase {
 
 export type ClaimFiledFire = SrpClaimFiledFire | LossClaimFiledFire;
 
+export interface FleetInviteSentFire {
+  eventId: 'fleetInviteSent';
+  characterId: number;
+  opId: string;
+  opName: string;
+  list: 'signup' | 'waitlist';
+  invitedAt: number;
+}
+
 export type ServerEventFire =
   | CommunityJoinRequestFire
   | CommunityMemberJoinedFire
@@ -196,7 +207,8 @@ export type ServerEventFire =
   | PriceAlertTriggeredFire
   | VettingSharedFire
   | CorpTaxBookSyncStoppedFire
-  | ClaimFiledFire;
+  | ClaimFiledFire
+  | FleetInviteSentFire;
 
 export interface PriceAlertSnapshotEntry extends PriceAlertInput {
   price: number | null;
@@ -269,6 +281,8 @@ export function serverEventOccurrenceKey(fire: ServerEventFire): string {
         fire.killmailId,
         fire.filedAt,
       ].join(':');
+    case 'fleetInviteSent':
+      return [fire.characterId, fire.eventId, fire.opId, fire.invitedAt].join(':');
   }
 }
 
@@ -311,6 +325,11 @@ function floorCopy(fire: ServerEventFire): { title: string; body: string } {
       return { title: 'Automatic sync stopped', body: syncStoppedFloorBody(fire) };
     case 'claimFiled':
       return claimFiledFloorCopy(fire);
+    case 'fleetInviteSent':
+      return {
+        title: fire.list === 'waitlist' ? 'Waitlist invite sent' : 'Fleet invite sent',
+        body: `${fire.opName}. Accept it in EVE.`,
+      };
   }
 }
 

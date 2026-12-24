@@ -136,7 +136,7 @@ describe('deliverServerEvent', () => {
     });
     const { send, sent } = sender();
 
-    expect(await deliverServerEvent(asDb(db), send, joinFire, NOW)).toBe(1);
+    expect((await deliverServerEvent(asDb(db), send, joinFire, NOW)).sent).toBe(1);
     expect(sent.map((s) => s.token)).toEqual(['a']);
     expect(sent[0].data.occurrenceKey).toBe('7:communityJoinRequest:c1:char:9:1');
   });

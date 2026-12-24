@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { LineNumberTextArea } from './LineNumberTextArea';
 
 const meta = {
-  title: 'UI/LineNumberTextArea',
+  title: 'ui/LineNumberTextArea',
   component: LineNumberTextArea,
   args: {
     'aria-label': 'Item list',

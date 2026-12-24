@@ -4,7 +4,9 @@ import {
   fetchHullLosses,
   fetchKillmailHash,
   fetchRegionRecentKills,
-  REGION_PAGE_SIZE,
+  KILL_PAGE_SIZE,
+  KILL_MAX_PAGES,
+  KILLS_DAY_SECONDS,
   fetchSystemRecentKills,
   parseHullLosses,
   parseRegionKills,
@@ -243,6 +245,26 @@ describe('fetchSystemRecentKills', () => {
     ]);
   });
 
+  it('reads every page of a busy system, counting NPC kills toward a full page', async () => {
+    const npc = { ...SYSTEM_KILL.zkb, npc: true };
+    const first = Array.from({ length: KILL_PAGE_SIZE }, (_, i) => ({
+      ...SYSTEM_KILL,
+      killmail_id: i + 1,
+      ...(i < 150 ? { zkb: npc } : {}),
+    }));
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(url.includes('/page/2/') ? [SYSTEM_KILL] : first),
+      } as Response)
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await fetchSystemRecentKills(30002813, KILLS_DAY_SECONDS);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.ok && result.kills).toHaveLength(51);
+    expect(result.ok && result.capped).toBe(false);
+  });
+
   it('fails with the cause on a rate limit, an unreadable body or a network error', async () => {
     stubFetch({ ok: false, status: 429, json: () => Promise.resolve([]) });
     expect(await fetchSystemRecentKills(1)).toEqual({ ok: false, reason: 'rate-limited' });
@@ -310,37 +332,45 @@ describe('fetchRegionRecentKills', () => {
   });
 
   it('reads the next page while a page comes back full, so nothing is cut off', async () => {
-    const fetchMock = stubPages([
-      page(REGION_PAGE_SIZE),
-      page(REGION_PAGE_SIZE, 5000),
-      page(2, 9000),
-    ]);
+    const fetchMock = stubPages([page(KILL_PAGE_SIZE), page(KILL_PAGE_SIZE, 5000), page(2, 9000)]);
     const result = await fetchRegionRecentKills(10000002);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenLastCalledWith(
       'https://zkillboard.com/api/kills/regionID/10000002/pastSeconds/3600/page/3/',
       NO_HEADERS
     );
-    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(2 * REGION_PAGE_SIZE + 2);
+    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(2 * KILL_PAGE_SIZE + 2);
   });
 
   it('counts a kill once when it shows on two pages', async () => {
-    stubPages([page(REGION_PAGE_SIZE), page(3, REGION_PAGE_SIZE)]);
+    stubPages([page(KILL_PAGE_SIZE), page(3, KILL_PAGE_SIZE)]);
     const result = await fetchRegionRecentKills(1);
-    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(REGION_PAGE_SIZE + 2);
+    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(KILL_PAGE_SIZE + 2);
   });
 
-  it('fails when the pages never end, rather than show a cut-off hour', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() =>
-        Promise.resolve({
-          ok: true,
-          json: () => Promise.resolve(page(REGION_PAGE_SIZE)),
-        } as Response)
-      )
+  it('reads on past a page that comes back a few kills short', async () => {
+    const fetchMock = stubPages([page(KILL_PAGE_SIZE - 3), page(139, 5000), page(0)]);
+    const result = await fetchRegionRecentKills(10000033, KILLS_DAY_SECONDS);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(result.ok && result.capped).toBe(false);
+    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(KILL_PAGE_SIZE - 3 + 139);
+  });
+
+  it('stops after the page limit and says the list is not complete', async () => {
+    const fetchMock = vi.fn((url: string) => {
+      const n = Number(/\/page\/(\d+)\//.exec(url)?.[1] ?? 1);
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve(page(KILL_PAGE_SIZE, n * 1000)),
+      } as Response);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const result = await fetchRegionRecentKills(1);
+    expect(fetchMock).toHaveBeenCalledTimes(KILL_MAX_PAGES);
+    expect(result.ok && result.capped).toBe(true);
+    expect(result.ok && result.bySystem.get(30002813)).toHaveLength(
+      KILL_MAX_PAGES * KILL_PAGE_SIZE
     );
-    expect(await fetchRegionRecentKills(1)).toEqual({ ok: false, reason: 'parse' });
   });
 
   it('fails on an error body, rather than read it as no kills', async () => {
@@ -357,7 +387,7 @@ describe('fetchRegionRecentKills', () => {
         return Promise.resolve({
           ok: call === 1,
           status: call === 1 ? 200 : 429,
-          json: () => Promise.resolve(page(REGION_PAGE_SIZE)),
+          json: () => Promise.resolve(page(KILL_PAGE_SIZE)),
         } as Response);
       })
     );

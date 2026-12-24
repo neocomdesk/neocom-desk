@@ -28,6 +28,7 @@ interface IconButtonProps extends Omit<
   className?: string;
 }
 
+/** @summary An icon-only button whose `label` is both its accessible name and its tooltip. */
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconButton(
   {
     icon,

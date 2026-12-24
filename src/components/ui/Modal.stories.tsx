@@ -32,9 +32,10 @@ type Story = StoryObj<typeof meta>;
 /** @summary `center` (default): a short dialog that needs input or a confirmation. */
 export const Center: Story = { args: { placement: 'center' } };
 
-/** @summary `sheet`: a bottom-anchored mobile drawer. */
+/** @summary `top`: anchored near the top, for a search box whose results grow below it. */
 export const Top: Story = { args: { placement: 'top', title: 'Search' } };
 
+/** @summary `sheet`: a bottom-anchored mobile drawer. */
 export const Sheet: Story = { args: { placement: 'sheet', title: 'Filters' } };
 
 /** @summary `sheet-full`: the same drawer at full viewport height, for long lists. */
@@ -53,6 +54,9 @@ export const SheetFull: Story = {
     ),
   },
 };
+
+/** @summary `detail`: one record's facts, a little wider than `center`. */
+export const Detail: Story = { args: { placement: 'detail', title: 'Contract' } };
 
 /** @summary `medium`: two columns that outgrow `center` but not `wide` (max-w-3xl). */
 export const Medium: Story = {

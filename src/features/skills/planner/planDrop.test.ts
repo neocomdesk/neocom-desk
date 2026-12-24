@@ -231,3 +231,32 @@ describe('promotePrereq — the non-drag affordance', () => {
     ).toBeNull();
   });
 });
+
+describe('planDrop — dragging a row that holds several levels', () => {
+  const entries = [entry(1, 1), entry(1, 2), entry(3)];
+  const move = (activeId: string, overId: string, list: readonly PlanEntry[]) =>
+    planDrop({
+      entries: list,
+      markers: undefined,
+      rows: mergedRows(list, undefined, NO_TRAINED),
+      activeId,
+      overId,
+      span: 2,
+      skills: SKILLS,
+      trainedSkills: NO_TRAINED,
+    });
+
+  it('moves every level below the row it is dropped on', () => {
+    const result = move(entryId(entry(1, 1)), entryId(entry(3)), entries);
+    expect(result.ok && result.entries).toEqual([entry(3), entry(1, 1), entry(1, 2)]);
+  });
+
+  it('moves every level above the row it is dropped on', () => {
+    const result = move(entryId(entry(1, 1)), entryId(entry(3)), [
+      entry(3),
+      entry(1, 1),
+      entry(1, 2),
+    ]);
+    expect(result.ok && result.entries).toEqual(entries);
+  });
+});

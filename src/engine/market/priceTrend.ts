@@ -16,6 +16,21 @@ export function percentChange(points: readonly MarketHistoryPoint[], days: numbe
   return latest.average / base.average - 1;
 }
 
+export interface PriceHeadline {
+  average: number;
+  change: number | null;
+}
+
+export function priceHeadline(shown: readonly MarketHistoryPoint[]): PriceHeadline | null {
+  const priced = sortPriceHistory(shown).filter(isPricedDay);
+  const latest = priced.at(-1);
+  if (!latest) return null;
+  return {
+    average: latest.average,
+    change: priced.length > 1 ? latest.average / priced[0].average - 1 : null,
+  };
+}
+
 export function indexToStart(values: readonly (number | null)[]): (number | null)[] {
   const usable = (v: number | null): v is number => v !== null && Number.isFinite(v) && v > 0;
   const first = values.find(usable);

@@ -38,6 +38,15 @@ describe('killLevel', () => {
 });
 
 describe('summarizeRouteKills', () => {
+  it('carries a cut-off count to its row and to the total', () => {
+    const cut = { systemId: 1, name: 'Tama', kills: [NOW - 10], capped: true };
+    const full = { systemId: 2, name: 'Efa', kills: [] };
+    const summary = summarizeRouteKills([cut, full], NOW);
+    expect(summary.rows.map((row) => row.capped)).toEqual([true, false]);
+    expect(summary.capped).toBe(true);
+    expect(summarizeRouteKills([full], NOW).capped).toBe(false);
+  });
+
   const systems = [
     { systemId: 1, name: 'Jita', kills: [NOW - 10, NOW - 20, NOW - 30, NOW - 40, NOW - 50] },
     { systemId: 2, name: 'Perimeter', kills: [] },

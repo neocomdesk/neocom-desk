@@ -7,6 +7,7 @@ import {
   FLEET_ATTENDANCE_DOC,
   FLEET_CLAIMS_COLLECTION,
   FLEET_CLAIM_THROTTLE_COLLECTION,
+  FLEET_INVITES_COLLECTION,
   FLEET_OPS_COLLECTION,
   FLEET_OP_LIMITS,
   FLEET_SIGNUPS_COLLECTION,
@@ -43,10 +44,14 @@ export async function clearList(
 
 export const claimsCollection = (ref: DocumentReference) => ref.collection(FLEET_CLAIMS_COLLECTION);
 
-export async function clearClaims(db: Firestore, ref: DocumentReference): Promise<void> {
+export const invitesCollection = (ref: DocumentReference) =>
+  ref.collection(FLEET_INVITES_COLLECTION);
+
+export async function clearClaimsAndInvites(db: Firestore, ref: DocumentReference): Promise<void> {
   const docs = [
     ...(await claimsCollection(ref).listDocuments()),
     ...(await ref.collection(FLEET_CLAIM_THROTTLE_COLLECTION).listDocuments()),
+    ...(await invitesCollection(ref).listDocuments()),
   ];
   await commitInBatches(
     db,

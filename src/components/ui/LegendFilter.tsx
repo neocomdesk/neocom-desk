@@ -56,7 +56,9 @@ export function LegendToggle({ filterKey, filter, children }: LegendToggleProps)
 export function LegendFilterActions({ keys, filter, className }: LegendFilterActionsProps) {
   const { t } = useTranslation();
   return (
-    <span className={cx('inline-flex items-center gap-2 whitespace-nowrap', className)}>
+    <span
+      className={cx('inline-flex items-center gap-2 whitespace-nowrap stream:hidden', className)}
+    >
       <button
         type="button"
         className={textActionClassName()}

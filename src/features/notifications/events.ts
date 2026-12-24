@@ -285,6 +285,11 @@ const CATALOG = [
     defaultChannels: 'both',
   },
   {
+    id: 'fleetOpPosted',
+    labelKey: 'settings.notifications.event.fleetOpPosted',
+    defaultChannels: 'feedOnly',
+  },
+  {
     id: 'vettingShared',
     labelKey: 'settings.notifications.event.vettingShared',
     defaultChannels: 'both',
@@ -297,6 +302,11 @@ const CATALOG = [
   {
     id: 'claimFiled',
     labelKey: 'settings.notifications.event.claimFiled',
+    defaultChannels: 'both',
+  },
+  {
+    id: 'fleetInviteSent',
+    labelKey: 'settings.notifications.event.fleetInviteSent',
     defaultChannels: 'both',
   },
 ] as const satisfies readonly CatalogRow[];

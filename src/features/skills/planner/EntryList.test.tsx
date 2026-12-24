@@ -651,19 +651,6 @@ describe('EntryList one row per level', () => {
     });
   }
 
-  it("shows a skill's two levels as two separate rows", () => {
-    renderInRouter(
-      <EntryList
-        rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
-        bandsAt={new Map()}
-        {...defaultProps}
-      />
-    );
-    const rows = screen.getAllByText(/^Skill 1\b/).map((el) => el.closest('li') as HTMLElement);
-    expect(within(rows[0]).getByText('IV', { exact: true })).toBeInTheDocument();
-    expect(within(rows[1]).getByText('V', { exact: true })).toBeInTheDocument();
-  });
-
   it('keeps the level numeral out of the truncating name span (#1716)', () => {
     renderInRouter(
       <EntryList rows={[entryRow(1, [0], [4])]} bandsAt={new Map()} {...defaultProps} />
@@ -683,7 +670,7 @@ describe('EntryList one row per level', () => {
     expect(handle).not.toHaveAttribute('aria-expanded');
   });
 
-  it('marks the row whose level the Booster speeds up', () => {
+  it('marks a joined row when the Booster speeds up any of its levels', () => {
     renderInRouter(
       <EntryList
         rows={[entryRow(1, [0], [4]), entryRow(1, [1], [5])]}
@@ -692,9 +679,7 @@ describe('EntryList one row per level', () => {
         {...defaultProps}
       />
     );
-    const rows = screen.getAllByRole('listitem');
-    expect(within(rows[0]).queryByRole('img', { name: /booster/i })).toBeNull();
-    expect(within(rows[1]).getByRole('img', { name: /booster/i })).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /booster/i })).toBeInTheDocument();
   });
 });
 
@@ -723,7 +708,7 @@ describe('EntryList row menu (#2223: a later entry still needing this level)', (
     );
     await openMenu(user);
     await user.click(screen.getByRole('menuitem', { name: /remove skill 1/i }));
-    expect(removed).toEqual([[1, 4]]);
+    expect(removed).toEqual([[[{ skillTypeID: 1, targetLevel: 4 }]]]);
   });
 
   it('marks the item blocked via aria-disabled, so a click no-ops instead of accepting one that would silently undo itself', async () => {
@@ -894,29 +879,6 @@ describe("pinnedInProgress (#1701 follow-up): the row that IS the in-game queue'
       />
     );
     expect(screen.getByText('0m')).toBeInTheDocument();
-  });
-});
-
-describe('EntryList groups consecutive levels of one skill on the phone (#6562)', () => {
-  const rows = [entryRow(1, [0]), entryRow(1, [1], [2]), entryRow(2, [2])];
-  const skillLinks = (name: string) => screen.queryAllByRole('link', { name });
-
-  it('names the skill once for a run, while each level keeps its own grip', () => {
-    renderInRouter(
-      <EntryList {...defaultProps} rows={rows} bandsAt={new Map()} onReorder={noop} />
-    );
-    expect(skillLinks('Skill 1')).toHaveLength(1);
-    expect(skillLinks('Skill 2')).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: /Reorder Skill 1/ })).toHaveLength(2);
-  });
-
-  it('repeats the name on every level at desktop width', () => {
-    const restore = mockDesktop(true);
-    renderInRouter(
-      <EntryList {...defaultProps} rows={rows} bandsAt={new Map()} onReorder={noop} />
-    );
-    expect(skillLinks('Skill 1')).toHaveLength(2);
-    restore();
   });
 });
 

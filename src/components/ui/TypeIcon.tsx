@@ -17,6 +17,7 @@ function initialStage(typeId: number): 0 | 1 {
   return typeIdsWithBpRender.has(typeId) ? 1 : 0;
 }
 
+/** @summary An item's picture; falls back to its blueprint picture, then to a container glyph. */
 export function TypeIcon({ typeId, size, width, height, className }: TypeIconProps) {
   const [stage, setStage] = useState<0 | 1 | 2>(() => initialStage(typeId));
   const [renderedTypeId, setRenderedTypeId] = useState(typeId);

@@ -13,7 +13,7 @@ import { assumedCustomsNames } from '../colonyCustoms';
 import { EsiDidntAnswer } from '../EsiDidntAnswer';
 import { hrefWithoutPiPlanet, parsePiPlanet } from '../piPlanLink';
 import { PricesUnavailable } from '../PricesUnavailable';
-import { useShowAltColonies } from '../showAltColoniesPref';
+import type { RosterCharacter } from '../roster';
 import { AltNotes } from './AltNotes';
 import { ColoniesEmpty } from './ColoniesEmpty';
 import { ColoniesHeadline } from './ColoniesHeadline';
@@ -31,6 +31,7 @@ interface ColoniesTabProps {
   characterId: number;
   snapshot: Snapshot | null;
   model: ColoniesModel;
+  allCharacters: boolean;
   loading: boolean;
   error: unknown;
   linkedColonyId: number | null;
@@ -56,6 +57,19 @@ function useColonyNames(model: ColoniesModel, characterId: number): ColonyNames 
       pilot: (id) => pilots.get(id) ?? t('pi.characterLabel', { id }),
     };
   }, [t, planetNames, productNames, pinTypeNames, activeCharacterName, altGroups, characterId]);
+}
+
+function notRefreshedOwners({
+  roster,
+  rosterRefresh,
+}: Pick<Snapshot, 'roster' | 'rosterRefresh'>): RosterCharacter[] {
+  if (!rosterRefresh) return [];
+  const names = new Map(
+    roster.colonies.map(({ characterId, characterName }) => [characterId, characterName])
+  );
+  return [...names]
+    .filter(([characterId]) => !rosterRefresh.live.has(characterId))
+    .map(([characterId, name]) => ({ characterId, name }));
 }
 
 function useColonySources(model: ColoniesModel): ReadonlyMap<string, ColonySource> {
@@ -145,6 +159,7 @@ export function ColoniesTab({
   characterId,
   snapshot: data,
   model,
+  allCharacters,
   loading,
   error,
   linkedColonyId,
@@ -153,8 +168,6 @@ export function ColoniesTab({
 }: ColoniesTabProps) {
   const { t } = useTranslation();
   const setActiveCharacter = useActiveCharacter((state) => state.setActiveCharacter);
-  const showAlts = useShowAltColonies((state) => state.value);
-  const setShowAlts = useShowAltColonies((state) => state.setValue);
   const { view, nowMs, pi, roster, planAdvice, advice } = model;
 
   const names = useColonyNames(model, characterId);
@@ -199,7 +212,7 @@ export function ColoniesTab({
 
   const unread = [
     ...(model.planetsResult ? [] : [model.activeCharacterName]),
-    ...(showAlts ? [...roster.notLoaded, ...roster.skipped].map(({ name }) => name) : []),
+    ...(allCharacters ? [...roster.notLoaded, ...roster.skipped].map(({ name }) => name) : []),
   ];
   const group = (id: ColonyGroup) => {
     const rows = view.groups.find((each) => each.id === id)?.rows ?? [];
@@ -235,10 +248,7 @@ export function ColoniesTab({
       <ColoniesHeadline
         view={view}
         nowMs={nowMs}
-        hasOwn={model.ownRows.length > 0}
-        altsShown={showAlts}
-        altCount={hasAlts ? roster.colonies.length : null}
-        onToggleAlts={() => void setShowAlts(!showAlts)}
+        hasColonies={model.ownRows.length > 0 || model.includeAlts}
       />
       {(planAdvice.adviceFailed || planAdvice.failed) && !planAdvice.pricesFailed && (
         <InlineError>{t('piColonies.page.adviceFailed')}</InlineError>
@@ -257,11 +267,12 @@ export function ColoniesTab({
         />
       )}
       {group('running')}
-      {showAlts && (
+      {allCharacters && (data?.rosterRefresh || !loading) && (
         <AltNotes
           notLoaded={roster.notLoaded}
           noColonies={roster.noColonies}
           skipped={roster.skipped}
+          notRefreshed={data ? notRefreshedOwners(data) : []}
           onSwitch={switchTo}
         />
       )}

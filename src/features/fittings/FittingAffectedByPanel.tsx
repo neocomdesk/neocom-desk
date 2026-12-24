@@ -7,6 +7,7 @@ import { attributeValueText, formatAttributeNumber } from './attributeValueText'
 import { useAttributeDictionary } from './useAttributeDictionary';
 import { fixed0 } from '@/lib/fixedFormat';
 import { Spinner } from '@/components/ui/Spinner';
+import { TypeIconLabel } from '@/components/TypeIconLabel';
 
 function AffectedSourceLine({
   source,
@@ -29,7 +30,7 @@ function AffectedSourceLine({
         <span className="text-text-dim">
           {t(`fittings.affectedBy.kind.${source.kind}`, { id: source.buffId })}
         </span>{' '}
-        {source.typeId !== null && who}
+        {source.typeId !== null && <TypeIconLabel typeId={source.typeId}>{who}</TypeIconLabel>}
       </span>
       <span className="shrink-0 text-right tabular-nums">
         {t(`fittings.affectedBy.operator.${source.operator}`, {

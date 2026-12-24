@@ -42,6 +42,8 @@ function DamageFigures({
     <span className="ml-auto shrink-0 text-right tabular-nums">
       <span>
         <HeatFigure
+          compact
+          better="higher"
           stats={stats}
           format={(s) =>
             spool
@@ -58,6 +60,8 @@ function DamageFigures({
       <span className="text-text-dim"> · </span>
       <span>
         <HeatFigure
+          compact
+          better="higher"
           stats={stats}
           format={(s) =>
             spool
@@ -76,6 +80,8 @@ function DamageFigures({
       {numbers}
       <span className="block text-right text-[0.6875rem] font-normal text-text-dim tabular-nums">
         <HeatFigure
+          compact
+          better="higher"
           stats={stats}
           format={sustainedLabel}
           keys={previewed ? ['sustainedDps'] : undefined}

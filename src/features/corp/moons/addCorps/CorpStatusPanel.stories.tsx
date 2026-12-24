@@ -53,6 +53,7 @@ export const RefineryNames: Story = {
         name: 'Sable Ridge Extraction',
         state: 'needs-names',
         ceoName: 'Mira Voss',
+        alsoOre: true,
       },
       { corporationId: 25, name: 'Brightwater Holdings', state: 'names-not-shared' },
     ],

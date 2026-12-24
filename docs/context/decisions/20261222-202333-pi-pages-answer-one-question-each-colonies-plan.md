@@ -2,7 +2,7 @@
 
 _Recorded 2026-12-22._
 
-Design and screens: `docs/design/mockups/pi-redesign/README.md`.
+Design: `docs/design/pi-redesign.md`.
 
 - **Each page answers one question, and Colonies comes first.** Colonies: what do I do when I log in? Plan: what should my planets make? Map: how is it made? Everything else is one click away. Colonies is the first tab. A pilot with no colonies still lands on Plan. This replaces "Plan is the landing tab" in 20261005-114103.
 - **Quick wins live on Colonies only.** Plan links to them and says what they are worth. A rebuild's gain is still quoted against today, and quick wins still come first. This replaces "Plan lists every one before any rebuild" in 20261005-114103, and "Small fixes" is now called Quick wins everywhere.

@@ -14,6 +14,14 @@ function oneFormsWithoutCount(tree: LocaleTree): string[] {
 }
 
 const NUMBER_IN_ANOTHER_PLACEHOLDER = [
+  'overview.widgets.data.routeSafety.secondary',
+  'overview.widgets.data.routeSafety.secondaryUnread',
+  'widgetCharts.common.routeSafety.summary',
+  'placeInfo.system.barsLabel',
+  'travel.kills.count',
+  'travel.kills.at',
+  'travel.kills.elsewhere',
+  'travel.kills.modal.summary',
   'fittings.stats.support.kind.warpDisruption',
   'fittings.improve.convert.counts',
   'industry.stockRuns.covers',

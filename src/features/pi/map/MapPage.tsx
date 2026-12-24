@@ -38,6 +38,8 @@ import {
   type MapFigureSource,
   type MapFilter,
 } from './mapPageView';
+import { colonyScope } from '../colonyOwners';
+import { planetNamer } from '../plan/planNames';
 import { ProductDetail } from './ProductDetail';
 import { ProductPicker } from './ProductPicker';
 import type { MapAdviceReady } from './useMapAdvice';
@@ -52,6 +54,10 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
   const [{ goals }] = useUrlParams(URL_PARAMS);
   const { graph, advice, input, snapshot, characterId, pi, chainOf, pricesFailed } = state;
   const priced = !pricesFailed;
+  const scope = useMemo(
+    () => colonyScope(snapshot.owners, characterId),
+    [snapshot.owners, characterId]
+  );
 
   const colonies = useMemo(() => mapPageColonies(snapshot), [snapshot]);
   const ownership = useMemo(
@@ -61,10 +67,9 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
   const names = useMemo<PiNames>(
     () => ({
       type: (typeId) => graph.byId.get(typeId)?.name ?? String(typeId),
-      planet: (planetId) =>
-        snapshot.planetNames.get(planetId) ?? t('pi.planetLabel', { id: planetId }),
+      planet: planetNamer(snapshot, characterId, t),
     }),
-    [graph, snapshot.planetNames, t]
+    [graph, snapshot, characterId, t]
   );
   const source = useMemo<MapFigureSource>(
     () => ({
@@ -121,10 +126,10 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
   useHydratedStore(usePlannedFactories);
   const offers = useMemo(() => (goals.length > 0 ? factoryOffers(input) : []), [goals, input]);
   const tree = useMemo(() => {
-    const planned = plannedOffers(offers, characterId, plannedIds);
+    const planned = plannedOffers(offers, scope, plannedIds);
     return productChain({ typeId: selected, pi, graph, ownership, goals, planned });
-  }, [selected, pi, graph, ownership, goals, offers, characterId, plannedIds]);
-  const goalInput = { typeId: selected, goals, ownership, offers, characterId, plannedIds };
+  }, [selected, pi, graph, ownership, goals, offers, scope, plannedIds]);
+  const goalInput = { typeId: selected, goals, ownership, offers, scope, plannedIds };
   const shortfall = goalShortfall({ ...goalInput, pi });
   const choices = offerChoices(goalInput).map((choice) => ({
     ...choice,
@@ -149,7 +154,8 @@ export function MapPage({ state }: { state: MapAdviceReady }) {
       </div>
       {view === 'all' ? (
         <WholeMap
-          columns={wholeMap({ ...source, selected, ownership, nameOf: names.type })}
+          columns={wholeMap({ ...source, ownership, nameOf: names.type })}
+          graph={graph}
           selected={selected}
           owns={ownership.any}
           priced={priced}

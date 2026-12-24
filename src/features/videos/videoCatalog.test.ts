@@ -69,7 +69,6 @@ describe('pageVideosFor', () => {
     ['/skills/plans/abc', ['skills']],
     ['/industry', ['industry']],
     ['/industry/logs', ['industry']],
-    ['/planetary-industry/map', ['pi']],
     ['/communities', ['communities']],
     ['/settings/notifications', ['notifications']],
     ['/communities/', ['communities']],
@@ -111,6 +110,10 @@ describe('pageVideosFor', () => {
 
   it.each([
     '/market/history',
+    '/planetary-industry',
+    '/planetary-industry/colonies',
+    '/planetary-industry/plan',
+    '/planetary-industry/map',
     '/wallet/transactions',
     '/corp/members',
     '/skills/trained',

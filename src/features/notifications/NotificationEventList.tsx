@@ -13,6 +13,7 @@ import { EMPTY_SCOPES, missingPermissionSummary, type EventRowContext } from './
 import { eventApplicability } from './eventApplicability';
 import { EveNotificationRow } from './EveNotificationRow';
 import type { NotificationEventId } from './events';
+import { EVENT_OPTIONS } from './eventOptions';
 import { isEventEnabledFor } from './eventSelection';
 import { characterEventPrefs } from './preferences';
 import { notificationTopics, summarizeTopic, TOPIC_IDS, type Topic } from './topics';
@@ -188,7 +189,15 @@ function TopicTable({
     );
   return (
     <div className="rounded-xs border border-line bg-panel/85 backdrop-blur-sm">
-      <ChannelColumnHeadings pinned channelOff={context.channelOff} />
+      <ChannelColumnHeadings
+        pinned
+        channelOff={context.channelOff}
+        optionsKey={
+          topic.eventIds.some((eventId) => eventId in EVENT_OPTIONS)
+            ? 'settings.notifications.columnOptions'
+            : 'settings.notifications.columnWarnAhead'
+        }
+      />
       {topic.id === 'corp' && (
         <div className="space-y-1 border-b border-line bg-panel/60 px-3 py-1.5 text-[0.6875rem] text-text-dim">
           <p>{t('settings.notifications.corpEventBestEffortHint')}</p>

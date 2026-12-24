@@ -1488,6 +1488,18 @@ describe('routeSafety', () => {
     ]);
   });
 
+  it('marks a count as a minimum when zKillboard had more kills than were read', () => {
+    const systems = [
+      { systemId: 1, name: 'Tama', security: 0.3, kills: kills(6), capped: true },
+      { systemId: 2, name: 'Efa', security: 0.4, kills: kills(1), capped: false },
+    ];
+    const view = buildView('routeSafety', { routeSafety: ok(data({ systems })) }, ctx());
+    expect(view.table?.rows.map((r) => r.cells[1])).toEqual(['6+', '1']);
+    expect(view.number.secondary?.text).toContain('"shown":"7+"');
+    expect(view.summary).toContain('"shown":"7+"');
+    expect((view.charts?.L as RouteChartModel).summary).toContain('Tama 6+, Efa 1');
+  });
+
   it("tables each system's security and names a Gank Chokepoint in words", () => {
     const view = buildView(
       'routeSafety',

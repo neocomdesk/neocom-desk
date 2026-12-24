@@ -1,4 +1,6 @@
 import { setSyncedSetting, scheduleSync } from '@/sync';
+import type { FleetOpPostedChoice } from '@/engine/fleets/postedAlert';
+import { fleetOpPostedChoice } from './fleetOpPostedPrefs';
 import { quietHoursPayload } from './quietTime';
 import { scheduleProjectionRebuild } from './projectionRebuildScheduler';
 import { activeDigest } from './dailyDigestPrefs';
@@ -193,6 +195,18 @@ export function updateNotificationPrefs(
   });
 }
 
+function writeSharedPrefs(
+  characterIds: readonly number[],
+  next: NotificationPreferencesValue
+): Promise<void> {
+  return writeLocalPrefs(next, async () => {
+    await useNotificationPreferences.getState().setValue(next);
+    await setSyncedSetting(SYNCED_NOTIFICATION_FEED_PREFS_KEY, toSyncedFeedPrefs(next));
+    for (const characterId of characterIds)
+      scheduleSync(characterId, { collections: ['settings'] });
+  });
+}
+
 export function withSharedPopCorporationMuted(
   value: NotificationPreferencesValue,
   corporationId: number,
@@ -207,16 +221,20 @@ export function setSharedPopCorporationMuted(
   corporationId: number,
   muted: boolean
 ): Promise<void> {
-  const next = withSharedPopCorporationMuted(
-    useNotificationPreferences.getState().value,
-    corporationId,
-    muted
+  return writeSharedPrefs(
+    characterIds,
+    withSharedPopCorporationMuted(useNotificationPreferences.getState().value, corporationId, muted)
   );
-  return writeLocalPrefs(next, async () => {
-    await useNotificationPreferences.getState().setValue(next);
-    await setSyncedSetting(SYNCED_NOTIFICATION_FEED_PREFS_KEY, toSyncedFeedPrefs(next));
-    for (const characterId of characterIds)
-      scheduleSync(characterId, { collections: ['settings'] });
+}
+
+export function setFleetOpPostedChoice(
+  characterIds: readonly number[],
+  patch: Partial<FleetOpPostedChoice>
+): Promise<void> {
+  const value = useNotificationPreferences.getState().value;
+  return writeSharedPrefs(characterIds, {
+    ...value,
+    fleetOpPosted: { ...fleetOpPostedChoice(value), ...patch },
   });
 }
 

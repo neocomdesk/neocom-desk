@@ -1,6 +1,6 @@
 import { loadCorrectedSkills } from '@/features/skills/correctedSkills';
 
-const COMMAND_CENTER_UPGRADES_SKILL_ID = 2505;
+export const COMMAND_CENTER_UPGRADES_SKILL_ID = 2505;
 
 export { colonyBudget, maxColonyBudget, type MaxColonyBudget } from './colonyBudgetModel';
 

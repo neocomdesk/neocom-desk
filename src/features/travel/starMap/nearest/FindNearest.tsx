@@ -43,8 +43,8 @@ import type { StationServiceKey } from '@/sde/marketTypes';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import {
   AGENT_DIVISIONS,
-  NEAREST_KINDS,
   loadNearest,
+  nearestKinds,
   nearestUsesCharacter,
   type AgentDivision,
   type NearestKind,
@@ -115,7 +115,7 @@ export function FindNearest({ model, selectedId, currentId, onPick }: FindNeares
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {NEAREST_KINDS.map((k) => (
+              {nearestKinds().map((k) => (
                 <SelectItem key={k} value={k}>
                   {t(`travel.starMap.nearest.kind.${k}`)}
                 </SelectItem>

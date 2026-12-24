@@ -48,6 +48,10 @@ export function createNumberFormat(options: Intl.NumberFormatOptions): (value: n
   };
 }
 
+export function formatAtLeast(value: number, capped: boolean): string {
+  return capped ? `${formatNumber(value)}+` : formatNumber(value);
+}
+
 export function createLanguageNumberFormat(
   options: Intl.NumberFormatOptions
 ): (value: number) => string {

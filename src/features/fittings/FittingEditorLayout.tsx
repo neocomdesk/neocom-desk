@@ -1,3 +1,4 @@
+import { useFitToViewport } from '@/lib/useFitToViewport';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, Panel, SlideOver, Tabs, TabPanel, useTabsId } from '@/components/ui';
@@ -38,6 +39,7 @@ export function FittingEditorLayout({
   improveColumn,
   alpha,
 }: FittingEditorLayoutProps) {
+  const dockedRef = useFitToViewport<HTMLElement>(addMode === 'docked', 'maxHeight');
   const { t } = useTranslation();
   const [phoneTab, setPhoneTab] = useState<'editor' | 'stats'>('editor');
   const [statsSeen, setStatsSeen] = useState(statsRequested);
@@ -98,6 +100,7 @@ export function FittingEditorLayout({
             >
               {addMode === 'docked' && (
                 <Panel
+                  ref={dockedRef}
                   title={addTitle}
                   className="sticky top-3 max-h-[calc(100vh-1.5rem)] overflow-y-auto"
                 >

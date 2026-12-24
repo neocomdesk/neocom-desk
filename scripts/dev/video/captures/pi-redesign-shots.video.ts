@@ -2,12 +2,13 @@ import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { installEsiMock } from '../../../../e2e/support/mockEsi';
 import { installSsoMock } from '../../../../e2e/support/mockSso';
-import { openTanoo } from '../../../../e2e/support/piTanoo';
+import { openTanoo, TANOO_COLONIES } from '../../../../e2e/support/piTanoo';
 
 const OUT = process.env.VIDEO_OUT ?? '.cache/pi-redesign-shots';
 const ELECTROLYTES = 2390;
 const OFFICE = 1090000000103;
 const TANOO_V = 40000011;
+const TANOO_VI = 40000008;
 const GOALS = 'q=product&goals=9832:240,9848:30';
 
 interface Shot {
@@ -18,7 +19,9 @@ interface Shot {
   planets?: 'none' | 'unread';
   office?: boolean;
   haulBetween?: boolean;
+  twoMakers?: boolean;
   act?: (page: Page) => Promise<void>;
+  hover?: (page: Page) => Promise<void>;
 }
 
 const press = (page: Page, name: RegExp) => page.getByRole('button', { name }).first().click();
@@ -27,8 +30,28 @@ const more = async (page: Page, planet: string) => {
   await press(page, new RegExp(`More actions for ${planet}$`));
 };
 const showAlts = async (page: Page) => {
-  await press(page, /^Show alts' colonies/);
+  await press(page, /^This character$/);
+  await page.getByRole('menuitemradio', { name: /^All characters/ }).click();
+  await page.getByRole('button', { name: /^All characters · \d+$/ }).waitFor();
+};
+const showAltColonies = async (page: Page) => {
+  await showAlts(page);
   await page.getByText('Orsa Tellemar').first().waitFor();
+  await page.getByText(/^About \d+ minutes$/).waitFor();
+};
+
+const twoElectrolytesMakers = () => {
+  const gas = TANOO_COLONIES.find((colony) => colony.planetId === TANOO_V)!;
+  return TANOO_COLONIES.map((colony) =>
+    colony.planetId === TANOO_VI ? { ...gas, planetId: TANOO_VI } : colony
+  );
+};
+const openCustoms = async (page: Page) => {
+  await page
+    .getByTestId('pi-price-line')
+    .getByRole('button', { name: /customs$/ })
+    .click();
+  await page.getByText('Planets to plan with').waitFor();
 };
 
 const SHOTS: Record<string, Shot> = {
@@ -53,7 +76,15 @@ const SHOTS: Record<string, Shot> = {
       await page.getByRole('menuitem', { name: 'Set what is rich here' }).click();
     },
   },
-  'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAlts },
+  'colonies-scope-menu': {
+    path: 'colonies',
+    ready: /ISK\/day/,
+    alts: true,
+    act: (page) => press(page, /^This character$/),
+  },
+  'colonies-alts': { path: 'colonies', ready: /ISK\/day/, alts: true, act: showAltColonies },
+  'colonies-customs': { path: 'colonies', ready: /ISK\/day/, act: openCustoms },
+  'colonies-supply-two-sources': { path: 'colonies', ready: /ISK\/day/, twoMakers: true },
   'colonies-none': { path: 'colonies', ready: /No colonies yet/, planets: 'none' },
   'colonies-no-prices': { path: 'colonies', ready: /Swap an idle factory/, pricesDown: true },
   'colonies-not-read': { path: 'colonies', ready: /ESI didn't answer/, planets: 'unread' },
@@ -102,6 +133,14 @@ const SHOTS: Record<string, Shot> = {
         .waitFor();
     },
   },
+  'plan-search-from': {
+    path: 'plan?q=find-best',
+    ready: /Bigger chains/,
+    act: async (page) => {
+      await press(page, /^Lava /);
+      await page.getByRole('button', { name: /^Search from/ }).click();
+    },
+  },
   'plan-bigger-chain': {
     path: 'plan?q=find-best',
     ready: /Bigger chains/,
@@ -117,6 +156,20 @@ const SHOTS: Record<string, Shot> = {
       await press(page, /^Planets and customs/);
     },
   },
+  'plan-goal-warning': {
+    path: `plan?${GOALS}`,
+    ready: /of 240/,
+    hover: (page) =>
+      page
+        .getByRole('img', { name: /short of your goal/ })
+        .first()
+        .hover(),
+  },
+  'plan-needs-not-possible': {
+    path: 'plan?q=product&goals=9848:10',
+    ready: /of 10 a day/,
+    act: (page) => press(page, /^Everything Robotics/),
+  },
   'plan-customs': { path: `plan?${GOALS}#customs`, ready: /Planets to plan with/ },
   'plan-add-product': {
     path: `plan?${GOALS}`,
@@ -125,12 +178,89 @@ const SHOTS: Record<string, Shot> = {
   },
   'plan-none': { path: 'plan?q=make-more', ready: /No colonies to plan/, planets: 'none' },
   'plan-no-prices': { path: 'plan?q=make-more', ready: /Prices unavailable/, pricesDown: true },
+  'plan-improve-alts': {
+    path: 'plan?q=make-more',
+    ready: /worth changing/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await press(page, /^Leave as they are/);
+      await page.getByText('Orsa Tellemar').first().waitFor();
+    },
+  },
+  'plan-best-use-alts': {
+    path: 'plan?q=make-more',
+    ready: /worth changing/,
+    alts: true,
+    haulBetween: true,
+    act: async (page) => {
+      await showAlts(page);
+      await press(page, /^Best use of all/);
+      await page
+        .getByRole('button', { name: /planets.*more|\+.*day/i })
+        .last()
+        .click();
+    },
+  },
+  'plan-best-to-build-alts': {
+    path: 'plan?q=find-best',
+    ready: /Bigger chains/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await page
+        .getByText(/9 of 9 planet slots used/)
+        .first()
+        .waitFor();
+      await press(page, /^Biomass/);
+    },
+  },
+  'plan-make-product-alts': {
+    path: 'plan?q=product&goals=2327:120',
+    ready: /of 120/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await press(page, /^Everything Microfiber/);
+      await press(page, /^Hauling for/);
+      await press(page, /^Planets and customs/);
+    },
+  },
+  'plan-customs-alts': {
+    path: `plan?${GOALS}`,
+    ready: /of 240/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await openCustoms(page);
+      await page.getByText('Orsa Tellemar').first().waitFor();
+    },
+  },
+  'map-alts': {
+    path: 'map?product=2327&goals=2327:120',
+    ready: /a day short/,
+    alts: true,
+    act: async (page) => {
+      await showAlts(page);
+      await page
+        .getByText(/Orsa Tellemar/)
+        .first()
+        .waitFor();
+    },
+  },
   map: { path: 'map?product=9832&goals=9832:240', ready: /a day short/ },
   'map-whole': {
     path: 'map?product=9832',
     ready: /60 min/,
     act: (page) => press(page, /^Whole map$/),
   },
+  'map-whole-hover': {
+    path: 'map?product=9832',
+    ready: /60 min/,
+    act: (page) => press(page, /^Whole map$/),
+    hover: (page) => page.getByRole('button', { name: /^Robotics/ }).hover(),
+  },
+  'map-customs': { path: 'map?product=9832', ready: /60 min/, act: openCustoms },
   'map-none': { path: 'map?product=9832', ready: /60 min/, planets: 'none' },
 };
 
@@ -214,7 +344,10 @@ for (const [name, shot] of Object.entries(SHOTS)) {
       await installSsoMock(page);
       await installEsiMock(page);
       await page.route('https://images.evetech.net/**', (route) => route.continue());
-      await openTanoo(page, './planetary-industry/map', { alts: shot.alts });
+      await openTanoo(page, './planetary-industry/map', {
+        alts: shot.alts,
+        colonies: shot.twoMakers ? twoElectrolytesMakers() : undefined,
+      });
       if (shot.pricesDown) {
         await page.route('https://market.fuzzwork.co.uk/**', (route) =>
           route.fulfill({ status: 503, body: '{}' })
@@ -239,6 +372,7 @@ for (const [name, shot] of Object.entries(SHOTS)) {
         const full = await page.evaluate(() => document.documentElement.scrollHeight);
         await page.setViewportSize({ width, height: Math.max(height, full) });
       }
+      await shot.hover?.(page);
       await page.waitForTimeout(1500);
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false

@@ -1,5 +1,5 @@
 import { Trans, useTranslation } from 'react-i18next';
-import { popoverValueClassName } from '@/components/ui/controlStyles';
+import { inlineLinkClassName, popoverValueClassName } from '@/components/ui/controlStyles';
 import { HubMenu } from '@/features/market/HubMenu';
 import { withPercent } from '@/features/market/pagePricePercents';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
@@ -26,9 +26,11 @@ function NearestHubNote({ colonySystemIds }: { colonySystemIds: readonly number[
 export function PriceLine({
   customs,
   colonySystemIds,
+  onCustoms,
 }: {
   customs: CustomsSummary;
   colonySystemIds: readonly number[];
+  onCustoms?: () => void;
 }) {
   const { t } = useTranslation();
   const { hub, buybackPct, hubPicked, hubSwitched } = useSellHub();
@@ -62,6 +64,16 @@ export function PriceLine({
             >
               {hubText}
             </HubMenu>
+          ),
+          customs: onCustoms ? (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              className={inlineLinkClassName}
+              onClick={onCustoms}
+            />
+          ) : (
+            <span />
           ),
         }}
       />

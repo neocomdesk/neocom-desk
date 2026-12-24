@@ -13,6 +13,8 @@ export interface StatChange {
 export interface FittingStatsDelta {
   changes: StatChange[];
   count: number;
+  before?: FittingStats;
+  after?: FittingStats;
 }
 
 export function capacitorChange(before: FittingStats, after: FittingStats): StatChange | null {

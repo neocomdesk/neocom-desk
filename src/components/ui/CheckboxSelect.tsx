@@ -28,6 +28,7 @@ export interface CheckboxSelectProps<V> {
   active?: boolean;
 }
 
+/** @summary Compact multi-pick filter in a dropdown menu, summarised as "All", a name, or a count. */
 export function CheckboxSelect<V extends string | number>({
   label,
   options,

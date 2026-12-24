@@ -36,6 +36,7 @@ import { useViewportBoundedHeight } from '@/lib/useViewportBoundedHeight';
 import type { TravelTabProps } from '../travelTab';
 import { useTripParams, useTripRoute } from '../useTripRoute';
 import { MAP_PARAMS } from './mapParams';
+import { LayerFailed } from './layers/LayerFailed';
 import { MAP_LAYERS } from './layers/registry';
 import { useColorBy } from './useColorBy';
 import { MapLegend } from './MapLegend';
@@ -119,7 +120,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
       />
       {tabBar}
       <TabPanel tabsId={tabsId} tabId="map" className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 stream:hidden">
           {map && regionId !== null && (
             <span className="flex items-center gap-1 text-sm">
               <OriginCrumb to={`${location.pathname}${withoutRegion(location.search)}`}>
@@ -175,16 +176,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
               <Spinner size="sm" /> {t('travel.starMap.layerLoading')}
             </span>
           )}
-          {data.status === 'failed' && (
-            <span className="flex items-center gap-2 text-sm text-warning">
-              {t('travel.starMap.layerFailed')}
-              {data.retry && (
-                <Button size="sm" onClick={data.retry}>
-                  {t('common.retry')}
-                </Button>
-              )}
-            </span>
-          )}
+          <LayerFailed data={data} />
         </div>
         {visitor && <VisitorSignInCard>{t('travel.starMap.visitorSignIn')}</VisitorSignInCard>}
         {model.status === 'failed' ? (
@@ -194,7 +186,7 @@ export function StarMapTab({ tabBar, tabsId }: TravelTabProps) {
         ) : (
           <div
             ref={fitRef}
-            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem]"
+            className="flex h-[calc(100dvh-16rem)] min-h-60 flex-col gap-2 md:h-[calc(100dvh-19rem)] md:min-h-[28rem] stream:h-[calc(100dvh-1rem)]! stream:min-h-0"
             style={
               fitHeight === null
                 ? undefined

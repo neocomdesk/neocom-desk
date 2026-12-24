@@ -10,6 +10,7 @@ import { planColonyAnchor } from '../piPlanLink';
 import type { PlanAdvice, PlanColonyAdvice } from '../planAdviceModel';
 import { DAYS_PER_WEEK } from '../findBestHowTo';
 import { loadPercent } from '../planView';
+import type { ColonyScope } from '../colonyOwners';
 import { rebuildStages, type ChangePick, type RebuildStage } from './rebuildChecklist';
 
 export interface LoadView {
@@ -111,7 +112,7 @@ export interface ImproveView {
 export interface ImproveInput {
   advice: PlanAdvice;
   pi: PiData;
-  characterId: number;
+  scope: ColonyScope;
   colonies: readonly Pick<CharacterPlanet, 'planet_id' | 'planet_type'>[];
 }
 
@@ -162,7 +163,7 @@ function changeOf(
   input: ImproveInput
 ): ImproveChange {
   const { setup, rebuildFit } = colony;
-  const stages = rebuildStages(rebuild, setup, input.characterId, input.pi);
+  const stages = rebuildStages(rebuild, setup, input.scope, input.pi);
   return {
     planetId: colony.planetId,
     name: colony.name,

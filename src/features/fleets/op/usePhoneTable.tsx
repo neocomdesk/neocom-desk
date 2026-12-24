@@ -8,7 +8,8 @@ export function usePhoneTable<T>(
   initial: DataTableSort | null = null
 ) {
   const phone = useIsPhone();
-  const [sort, setSort] = useState<DataTableSort | null>(initial);
+  const [chosen, setSort] = useState<DataTableSort | null>(null);
+  const sort = chosen ?? initial;
   const shown = phone ? columns.filter((column) => !column.phoneHidden) : [...columns];
   const picker = phone ? (
     <DataTableSortPicker

@@ -68,6 +68,17 @@ describe('browserTree', () => {
     { typeId: 9, name: 'Unknown group', marketGroupId: 999 },
   ];
 
+  it('gives every branch the lowest type id beneath it as its icon', () => {
+    const tree = browserTree(items, () => true, groupsById);
+    const ship = tree[1];
+    expect(ship.iconTypeId).toBe(1);
+    expect(ship.children.map((n) => [n.label, n.iconTypeId])).toEqual([
+      ['Hull & Armor · Armor Plates', 1],
+      ['Propulsion · Afterburners', 4],
+    ]);
+    expect(tree[0].iconTypeId).toBe(5);
+  });
+
   it('keeps the market hierarchy, counting what passes under each branch', () => {
     const tree = browserTree(items, () => true, groupsById);
     expect(tree.map((n) => [n.label, n.count])).toEqual([

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOUR_MS } from '@/lib/age';
 import { volumeOf } from '@/engine/pi/haulEffort';
+import { colonyScope } from '../colonyOwners';
 import { hubBooks } from '../planAdviceModel';
 import { supplyRun } from '../colonies/supplyRunModel';
 import { mapOwnership, mapPageColonies, offerChoices } from '../map/mapPageView';
@@ -8,11 +9,14 @@ import { factoryOffers, plannedFactoryId } from '../plannedFactory';
 import { buildMakeProductView, type MakeProductInput } from './makeProductView';
 import {
   AQUEOUS,
+  BARREN,
+  BASE_METALS,
   COOLANT,
   ELECTROLYTES,
   GAS,
   HOST,
   NO_PRICES,
+  REACTIVE_METALS,
   ROBOTICS,
   NULLSEC_SYSTEM,
   SYSTEM,
@@ -26,12 +30,13 @@ import {
 } from './planFixture.testutil';
 
 const PILOT = 7;
+const SCOPE = colonyScope(undefined, PILOT);
 const ID = plannedFactoryId(PILOT, HOST, COOLANT, 1);
 
 const view = (over: Partial<MakeProductInput> & { perDay?: number } = {}) =>
   buildMakeProductView({
     advice: planInput(),
-    characterId: PILOT,
+    scope: SCOPE,
     goals: [{ typeId: COOLANT, unitsPerDay: over.perDay ?? 240 }],
     disabled: new Set(),
     planned: [],
@@ -256,6 +261,11 @@ describe('what is in the way', () => {
     expect(blocker.rawTypeIds).toHaveLength(2);
     expect(blocker.planetTypes).toEqual(['lava', 'plasma']);
     expect(rows[1].tables.basis).toBe('none');
+    const made = rows[1].tables.needs.filter((need) => need.planetIds.length > 0);
+    expect(made.map((need) => [need.typeId, need.planetIds])).toEqual([
+      [REACTIVE_METALS, [BARREN]],
+      [BASE_METALS, [BARREN]],
+    ]);
   });
 
   it('tells a goal the others crowd out from one that can’t be made', () => {
@@ -353,7 +363,7 @@ describe('one planned factory on every page', () => {
       goals,
       ownership: mapOwnership(mapPageColonies(advice.snapshot), pi, advice.snapshot.nowMs),
       offers: factoryOffers(advice),
-      characterId: PILOT,
+      scope: SCOPE,
       plannedIds: [ID],
     });
     const { snapshot } = advice;
@@ -361,7 +371,7 @@ describe('one planned factory on every page', () => {
       const key = `${PILOT}:${planet.planet_id}`;
       const row = {
         key,
-        characterId: PILOT,
+        scope: SCOPE,
         planetId: planet.planet_id,
         radiusKm: 3_000,
         extractor: { expiryMs: snapshot.nowMs + HOUR_MS },

@@ -171,12 +171,14 @@ function Board({
   build = (feeds, ctx) => buildView(kind, feeds, ctx),
   sizes = ['S', 'M', 'L', 'F'],
   view = 'chart',
+  title = 'Overview',
 }: {
   kind: string;
   feeds: () => Feeds;
   build?: (feeds: Feeds, ctx: BuildContext) => KindView;
   sizes?: WidgetSize[];
   view?: WidgetView;
+  title?: string;
 }): ReactNode {
   const { t } = useTranslation();
   const isPhone = useIsPhone();
@@ -191,7 +193,7 @@ function Board({
   } as BuildContext);
   return (
     <div className="mx-auto grid max-w-page gap-3 px-4 pt-3 pb-8">
-      <PageHeader title="Overview" />
+      <PageHeader title={title} />
       <div className="flex flex-wrap items-start" style={{ gap: GRID_GAP }}>
         {sizes.map((size, i) => (
           <div key={`${size}-${i}`} style={flexRule(size, isPhone)}>
@@ -215,7 +217,9 @@ export const MiningTaxOnePayee: Story = {
   ),
 };
 export const StarbasesEverySize: Story = {
-  render: () => <Board kind="corpStarbases" feeds={starbaseFeeds} build={corpStarbases} />,
+  render: () => (
+    <Board title="Corp Board" kind="corpStarbases" feeds={starbaseFeeds} build={corpStarbases} />
+  ),
 };
 
 export const StockSmart: Story = {

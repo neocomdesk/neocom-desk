@@ -292,7 +292,14 @@ describe('PiMapTab whole map', () => {
     for (const name of ['Raw (P0)', 'Processed (P1)', 'Advanced (P4)']) {
       expect(screen.getByRole('heading', { name: new RegExp(name.replace(/[()]/g, '\\$&')) }));
     }
-    await userEvent.click(screen.getByRole('button', { name: /^Biofuels/ }));
+    const biofuels = screen.getByRole('button', { name: /^Biofuels/ });
+    const before = screen.getByText(/Highlighted:/).textContent;
+    await userEvent.hover(biofuels);
+    expect(screen.getByText(/Highlighted: what Biofuels is made from/)).toBeInTheDocument();
+    await userEvent.unhover(biofuels);
+    await userEvent.hover(screen.getByRole('heading', { name: 'Every product' }));
+    expect(screen.getByText(/Highlighted:/)).toHaveTextContent(before!);
+    await userEvent.click(biofuels);
     expect(screen.getByRole('heading', { level: 3, name: 'Biofuels' })).toHaveFocus();
   });
 });

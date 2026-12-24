@@ -37,6 +37,13 @@
  */
 @custom-variant touch (@media (pointer: coarse));
 
+/*
+ * `stream:` — the page is on air (`?embed=1`, src/lib/streamMode.ts). A viewer
+ * can't click, so controls, menus and login prompts take `stream:hidden`.
+ * The frame and the text size are at the end of this file.
+ */
+@custom-variant stream (html[data-stream-mode] &);
+
 @source '../../index.html';
 @source '../../src';
 
@@ -889,6 +896,11 @@
     order: 3;
     flex: 1 1 100%;
     padding-top: 0.25rem;
+  }
+
+  /* A row the control doesn't apply to takes no line for it. */
+  .dt-stacked.dt-stack-dense td.dt-edge-below:empty {
+    display: none;
   }
 
   /* Opt-in (`dt-dense-tight` on the table, Hauling; BPC Sourcing too, with
@@ -1981,4 +1993,47 @@
   .lp-ship-right {
     right: -4rem;
   }
+}
+
+/*
+ * Stream mode (docs/features/deep-links.md). The page and any dialog fill the
+ * window: the show draws its own graphics around it. Text grows with the
+ * window, and reads at 160% in the show's 1480x980 page area.
+ */
+html[data-stream-mode] {
+  font-size: max(100%, 1.73vw);
+  scrollbar-width: none;
+}
+
+html[data-stream-mode] * {
+  scrollbar-width: none;
+}
+
+html[data-stream-mode] #root,
+html[data-stream-mode] dialog {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+}
+
+html[data-stream-mode] #root {
+  padding: 0.5rem;
+}
+
+html[data-stream-mode] dialog {
+  border: 0;
+  background: var(--color-bg);
+}
+
+html[data-stream-mode] dialog::backdrop {
+  background: transparent;
+}
+
+html[data-stream-mode] [role='alert'] {
+  display: none;
 }

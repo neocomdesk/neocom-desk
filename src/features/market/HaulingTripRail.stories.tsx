@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { TripPlan } from '@/engine/market/haulingPlan';
-import { HaulingFillList, HaulingTripSummary } from './HaulingTripRail';
+import {
+  HaulingFillList,
+  HaulingTripSummary,
+  type HaulingFillItem,
+  type HaulingFillListProps,
+} from './HaulingTripRail';
 
 const PLAN: TripPlan = {
   lines: [],
@@ -11,7 +16,36 @@ const PLAN: TripPlan = {
 
 const noop = () => undefined;
 
-function Rail({ plannedFree, onFindInstant }: { plannedFree: number; onFindInstant?: () => void }) {
+const FOUND: HaulingFillItem[] = [
+  {
+    typeId: 2048,
+    name: 'Damage Control II',
+    categoryName: 'Module',
+    quantity: 400,
+    volumeM3: 2_000,
+    cost: 212_000_000,
+    profit: 31_400_000,
+  },
+  {
+    typeId: 2488,
+    name: 'Warrior II',
+    categoryName: 'Drone',
+    quantity: 900,
+    volumeM3: 4_500,
+    cost: 486_000_000,
+    profit: 22_800_000,
+  },
+];
+
+function Rail({
+  plannedFree,
+  onFindInstant,
+  fill,
+}: {
+  plannedFree: number;
+  onFindInstant?: () => void;
+  fill?: Partial<HaulingFillListProps>;
+}) {
   return (
     <div className="flex w-[380px] max-w-full flex-col gap-3 p-3">
       <HaulingTripSummary
@@ -47,6 +81,7 @@ function Rail({ plannedFree, onFindInstant }: { plannedFree: number; onFindInsta
         onAdd={noop}
         tickedTotals={{ count: 0, volumeM3: 0, cost: 0, profit: 0 }}
         holdAfter={null}
+        {...fill}
       />
     </div>
   );
@@ -67,4 +102,25 @@ export const SlotsAreTheLimit: Story = {
 
 export const PlanningForMoreSlots: Story = {
   args: { plannedFree: 160, onFindInstant: noop },
+};
+
+export const FillResults: Story = {
+  args: {
+    plannedFree: 120,
+    onFindInstant: noop,
+    fill: {
+      status: 'ready',
+      batch: 1,
+      reason: 'nothing-left',
+      leftM3: 57_163,
+      items: FOUND,
+      ticked: new Set([2048]),
+      tickedTotals: { count: 1, volumeM3: 2_000, cost: 212_000_000, profit: 31_400_000 },
+      holdAfter: { usedM3: 2_837, capacityM3: 64_500, freeM3: 61_663 },
+    },
+  },
+};
+
+export const FillError: Story = {
+  args: { plannedFree: 120, onFindInstant: noop, fill: { status: 'error' } },
 };

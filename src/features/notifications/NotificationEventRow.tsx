@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { AggregateRow } from './AggregateRow';
+import { AggregateRow, type AggregateRowProps } from './AggregateRow';
 import { PermissionNote } from './PermissionNote';
 import { MailPushBadge, NearbyPushBadge, ScheduledPushBadge } from './ScheduledPushBadge';
 import { EventThresholdsList } from './EventThresholdsList';
+import { EVENT_OPTIONS } from './eventOptions';
 import { SharedPopMutes } from './SharedPopMutes';
 import { eventEntry } from './eventEntries';
 import { eventLabelKey, isCorpEventId, type NotificationEventId } from './events';
@@ -61,6 +62,26 @@ export function NotificationEventRow({
         ? t('settings.notifications.warnAheadTimes', { count: thresholdCharacters.length })
         : t(entry.thresholds.headingKey);
 
+  const own = EVENT_OPTIONS[eventId];
+  let rowOptions: AggregateRowProps['options'];
+  if (own) {
+    rowOptions = {
+      label: t(own.labelKey),
+      body: <own.Body prefsValue={prefsValue} characters={context.characters} />,
+    };
+  } else if (entry.thresholds !== null && warnAheadLabel !== null) {
+    rowOptions = {
+      label: warnAheadLabel,
+      body: (
+        <EventThresholdsList
+          thresholds={entry.thresholds}
+          characters={thresholdCharacters}
+          prefsValue={prefsValue}
+        />
+      ),
+    };
+  }
+
   return (
     <AggregateRow
       label={t(eventLabelKey(eventId))}
@@ -100,20 +121,7 @@ export function NotificationEventRow({
           </>
         ) : undefined
       }
-      warnAhead={
-        entry.thresholds !== null && warnAheadLabel !== null
-          ? {
-              label: warnAheadLabel,
-              body: (
-                <EventThresholdsList
-                  thresholds={entry.thresholds}
-                  characters={thresholdCharacters}
-                  prefsValue={prefsValue}
-                />
-              ),
-            }
-          : undefined
-      }
+      options={rowOptions}
     />
   );
 }

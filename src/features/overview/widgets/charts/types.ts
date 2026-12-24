@@ -278,7 +278,7 @@ export interface TimelineChartModel extends ChartBase {
   kind: 'timeline';
   axis: { from: number; to: number; now: number };
   nowLabel: string;
-  ticks: { key: string; atMs: number; label: string }[];
+  ticks: { key: string; atMs: number; label: string; datedLabel?: string }[];
   bands: TimeWindow[];
   bandLabel: string;
   bandsHidden?: boolean;
@@ -326,6 +326,7 @@ export interface RouteSystem {
   name: string;
   security: number | null;
   kills?: number;
+  capped?: boolean;
   flag?: string;
 }
 

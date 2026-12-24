@@ -42,6 +42,25 @@ export async function resolveAffiliations(
   return map;
 }
 
+export async function resolveCurrentAffiliations(
+  characterIds: readonly number[]
+): Promise<Map<number, CharacterAffiliation>> {
+  const unique = [...new Set(characterIds)];
+  const cached = await readCachedEntries<CharacterAffiliation>(
+    GLOBAL_CACHE_CHARACTER_ID,
+    unique.map(cacheKey)
+  );
+  const now = Date.now();
+  const map = new Map<number, CharacterAffiliation>();
+  for (const id of unique) {
+    const row = cached.get(cacheKey(id));
+    if (row && now - row.fetchedAt < STALE_AFTER.default) map.set(id, row.value);
+  }
+  const due = unique.filter((id) => !map.has(id));
+  if (due.length > 0) for (const [id, entry] of await fetchAffiliations(due)) map.set(id, entry);
+  return map;
+}
+
 async function fetchAffiliations(
   ids: readonly number[]
 ): Promise<Map<number, CharacterAffiliation>> {

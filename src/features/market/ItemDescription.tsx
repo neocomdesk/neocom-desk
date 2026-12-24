@@ -40,7 +40,7 @@ export function ItemDescription({ markup, full = false }: { markup: string; full
           aria-expanded={expanded}
           aria-controls={id}
           onClick={() => setExpanded((open) => !open)}
-          className={textActionClassName('mt-1 w-fit')}
+          className={textActionClassName('mt-1 w-fit stream:hidden')}
         >
           {expanded
             ? t('market.itemDetail.descriptionLess')

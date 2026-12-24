@@ -10,7 +10,7 @@ import {
 } from '@/components/ui';
 import { Pill } from '@/components/ui/Pill';
 import { attendanceRows } from '@/engine/fleets/opView';
-import { opState, signUpQueue, waitlistOf, type FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, opState, signUpQueue, waitlistOf, type FleetViewer } from '@/engine/fleets/ops';
 import { pilotEft } from '@/engine/fleets/pilotFit';
 import type { FleetOp, FleetSignUp } from '@/engine/fleets/types';
 import { formatAge, MINUTE_MS } from '@/lib/age';
@@ -25,6 +25,8 @@ import type { OwnReadiness } from '../readiness/useOwnReadiness';
 import { PilotName, ShipName, SkillCheck } from './parts';
 import { skillRank } from './skillRank';
 import { usePilotDialogs } from './PilotDialogs';
+import { InviteActions, InviteMark, InviteNotices } from './InviteControls';
+import { useFleetInvites } from './useFleetInvites';
 import { useHullNames, useStandings } from './useOpData';
 import { usePhoneTable } from './usePhoneTable';
 import { useFleetClock } from './useFleetClock';
@@ -50,6 +52,7 @@ export function SignUpsTab({
   const shipName = useHullNames(op);
   const standings = useStandings(op.signUps.map((s) => s.characterId));
   const { menuItems, dialogs } = usePilotDialogs(op);
+  const invites = useFleetInvites(op, viewer, now);
   const clock = useFleetClock();
   const attendance = attendanceRows(op);
   const present = new Set(attendance.filter((row) => row.inFleet).map((row) => row.characterId));
@@ -69,6 +72,8 @@ export function SignUpsTab({
   };
   const presence = (id: number) => {
     if (present.has(id)) return <span data-dense-omit="" />;
+    const invited = invites.stateOf(id);
+    if (invited) return <InviteMark state={invited} now={now} />;
     const left = leftAt.get(id);
     return (
       <Pill>
@@ -85,7 +90,7 @@ export function SignUpsTab({
   const seesReadiness = (s: FleetSignUp) =>
     mine.has(s.characterId)
       ? pilotEft(op, s) !== null
-      : viewer.creator || viewer.boss || s.readiness !== undefined;
+      : managesOp(viewer) || s.readiness !== undefined;
   const ready = (s: FleetSignUp) =>
     seesReadiness(s) && (
       <ReadinessMark
@@ -94,6 +99,22 @@ export function SignUpsTab({
         checking={mine.has(s.characterId) && !readiness?.has(s.characterId)}
       />
     );
+  const inviteOrder = (s: FleetSignUp) => {
+    if (present.has(s.characterId)) return 2;
+    return s.answer === 'coming' ? 0 : 1;
+  };
+  const answerPill = (s: FleetSignUp) => (
+    <Pill tone={s.answer === 'coming' ? 'success' : 'neutral'}>
+      {t(`fleets.signups.answers.${s.answer}`)}
+    </Pill>
+  );
+  const isNotReady = (s: FleetSignUp) => {
+    const own = readiness?.get(s.characterId);
+    return own ? own.state === 'notReady' : s.readiness?.ready === false;
+  };
+  const invitable = (s: FleetSignUp) => !present.has(s.characterId) && s.characterId !== op.bossId;
+  const inviting = invites.available && op.signUps.some(invitable);
+  const tight = inviting && !xl && !phone;
   const columns: DataTableColumn<FleetSignUp>[] = [
     {
       id: 'pilot',
@@ -115,6 +136,11 @@ export function SignUpsTab({
                 <FitMarks op={op} pilot={s} />
                 <SkillCheck op={op} pilot={s} own={mine.has(s.characterId)} />
                 {ready(s)}
+              </>
+            ) : tight && (s.answer !== 'coming' || isNotReady(s)) ? (
+              <>
+                {s.answer !== 'coming' && answerPill(s)}
+                {isNotReady(s) && ready(s)}
               </>
             ) : undefined
           }
@@ -146,7 +172,7 @@ export function SignUpsTab({
             id: 'present',
             header: t('fleets.signups.inFleet'),
             cardCorner: true,
-            sortValue: (s: FleetSignUp) => (present.has(s.characterId) ? 1 : 0),
+            sortValue: inviteOrder,
             render: (s: FleetSignUp) => presence(s.characterId),
           },
         ]
@@ -175,11 +201,7 @@ export function SignUpsTab({
       header: t('fleets.signups.answer'),
       phoneHidden: true,
       sortValue: (s) => s.answer,
-      render: (s) => (
-        <Pill tone={s.answer === 'coming' ? 'success' : 'neutral'}>
-          {t(`fleets.signups.answers.${s.answer}`)}
-        </Pill>
-      ),
+      render: answerPill,
     },
     {
       id: 'when',
@@ -188,6 +210,24 @@ export function SignUpsTab({
       sortValue: (s) => s.at,
       render: (s) => formatAge(now - s.at, t),
     },
+    ...(inviting
+      ? [
+          {
+            id: 'invite',
+            header: t('fleets.waitlist.actions'),
+            align: 'right' as const,
+            stackEdge: 'below' as const,
+            render: (s: FleetSignUp) =>
+              invitable(s) ? (
+                <span className="flex w-full items-center gap-2 whitespace-nowrap sm:justify-end">
+                  <InviteActions invites={invites} pilot={s} />
+                </span>
+              ) : (
+                <span data-dense-omit="" />
+              ),
+          },
+        ]
+      : []),
   ];
 
   const { shown, bar } = useRosterFilter(
@@ -195,10 +235,11 @@ export function SignUpsTab({
     (s) => s.name,
     (s) => s.role
   );
-  const roomy = xl || !op.signUps.some(seesReadiness);
-  const fitted = roomy ? columns : columns.filter((column) => column.id !== 'when');
+  const roomy = !inviting && (xl || !op.signUps.some(seesReadiness));
+  const leftOut = [...(roomy ? [] : ['when']), ...(tight ? ['ready', 'answer'] : [])];
+  const fitted = columns.filter((column) => !leftOut.includes(column.id));
   const { table, picker } = usePhoneTable(phone ? columns : fitted, shown, {
-    columnId: 'when',
+    columnId: inviting ? 'present' : 'when',
     direction: 'asc',
   });
   const total = op.signUps.length;
@@ -209,7 +250,7 @@ export function SignUpsTab({
       })
     : t('fleets.signups.meta.planned', { count: total });
   const waitlist = waiting.length > 0 && (
-    <Waitlist op={op} waiting={waiting} mine={mine} viewer={viewer} />
+    <Waitlist op={op} waiting={waiting} mine={mine} viewer={viewer} invites={invites} />
   );
 
   return (
@@ -226,6 +267,7 @@ export function SignUpsTab({
           <DataTable
             {...table}
             label={t('fleets.signups.title')}
+            className="[&_th]:whitespace-nowrap"
             stackLayout="dense"
             groupBy={{
               key: (s) => s.answer,
@@ -245,7 +287,7 @@ export function SignUpsTab({
                 modal={false}
                 linksKeepBrowserMenu
                 items={menuItems(s, {
-                  checks: viewer.creator || viewer.boss,
+                  checks: managesOp(viewer),
                   role: viewer.creator || mine.has(s.characterId) ? s.role : null,
                   extra: (viewer.creator || mine.has(s.characterId)) && (
                     <>
@@ -275,6 +317,7 @@ export function SignUpsTab({
       </Panel>
       {!started && waitlist}
       {dialogs}
+      <InviteNotices invites={invites} />
       {shoppingFor && pilotEft(op, shoppingFor) !== null && (
         <ShoppingListDialog op={op} signUp={shoppingFor} onClose={() => setShopping(null)} />
       )}

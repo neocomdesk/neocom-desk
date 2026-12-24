@@ -12,9 +12,15 @@ import { medianNewLinkLoad } from './unbuiltPlanModel';
 import type { CustomsRateSource } from './customsRate';
 import { type ColonyCustoms, type CustomsOverrides } from './customsOverride';
 import { resolveColonyCustoms } from './colonyCustoms';
+import type { ColonyOwners } from './colonyOwners';
 import { effectiveLocalResources, type RichnessByPlanet } from './effectiveResources';
 
 export const DEFAULT_PLANNER_HEADS = 10;
+
+export interface Crew {
+  commandCenterUpgrades: number | null;
+  slots: { allowed: number; max: number; assumed: boolean };
+}
 
 export interface PlannerSnapshot {
   colonyRates?: CustomsOverrides;
@@ -26,6 +32,8 @@ export interface PlannerSnapshot {
   planetRadiusKm: ReadonlyMap<number, number>;
   securityBySystem: ReadonlyMap<number, number | null>;
   customsSkill: number | null;
+  owners?: ColonyOwners;
+  crew?: Crew;
 }
 
 export interface PlannerPrefs {
@@ -120,7 +128,7 @@ export function plannerColonies(
       planetId,
       systemId,
       security: snapshot.securityBySystem.get(systemId) ?? null,
-      skill: snapshot.customsSkill,
+      skill: (snapshot.owners?.get(planetId) ?? snapshot).customsSkill,
       overrides: prefs.customsOverrides,
       colonyRates: snapshot.colonyRates,
     });

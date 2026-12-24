@@ -50,7 +50,11 @@ export function SkillPriceSection({
   function marketPrice(pick: (p: SkillSellPrices) => number | null): ReactNode {
     if (prices === undefined) return <span className="text-text-dim">{t('common.loading')}</span>;
     if (prices === 'failed')
-      return <span className="text-text-dim">{t('skills.inspector.priceUnavailable')}</span>;
+      return (
+        <span className="text-text-dim stream:hidden">
+          {t('skills.inspector.priceUnavailable')}
+        </span>
+      );
     const value = pick(prices);
     return value === null ? (
       <span className="text-text-dim">{t('skills.inspector.priceNoSellOrders')}</span>
@@ -93,7 +97,7 @@ export function SkillPriceSection({
           </div>
         )}
       </dl>
-      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs stream:hidden">
         <Link
           to={marketBrowserHref(
             buildMarketParams(typeID, { mode: 'region', regionId: hub.regionId })

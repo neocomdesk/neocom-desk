@@ -31,6 +31,7 @@ import {
   type FleetAudienceKind,
   type FleetOp,
   type FleetOpType,
+  FLEET_OP_TYPES,
 } from '@/engine/fleets/types';
 import { useCharacters } from '@/features/character/useCharacters';
 import { MINUTE_MS } from '@/lib/age';
@@ -46,8 +47,6 @@ import { ReimbursementField } from './reimbursement/ReimbursementField';
 import { useReimbursementChoice } from './reimbursement/useReimbursementChoice';
 import { StartTimeField } from './StartTimeField';
 import { useFleetAudiences, type FleetAudienceChoices } from './useFleetAudiences';
-
-const OP_TYPES: readonly FleetOpType[] = ['combat', 'mining', 'hauling', 'other'];
 
 interface FleetOpDialogProps {
   open: boolean;
@@ -322,7 +321,7 @@ function OpForm({ onClose, op, initial, onSaved }: Omit<FleetOpDialogProps, 'ope
                 value={draft.type}
                 onChange={(event) => set({ type: event.target.value as FleetOpType })}
               >
-                {OP_TYPES.map((type) => (
+                {FLEET_OP_TYPES.map((type) => (
                   <option key={type} value={type}>
                     {t(`fleets.op.type.${type}`)}
                   </option>

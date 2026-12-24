@@ -294,10 +294,12 @@ export function RowActionsMenu({
   modal,
   openHref,
   tooltip,
+  tooltipSide,
   linksKeepBrowserMenu = false,
   children,
 }: RowActions & {
-  tooltip?: string;
+  tooltip?: ReactNode;
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
   openHref?: string;
   linksKeepBrowserMenu?: boolean;
   children: ReactElement;
@@ -316,7 +318,13 @@ export function RowActionsMenu({
     >
       <TooltipHoldContext.Provider value={false}>
         <ContextMenu onOpenChange={onOpenChange} modal={modal}>
-          {tooltip === undefined ? trigger : <Tooltip content={tooltip}>{trigger}</Tooltip>}
+          {tooltip === undefined ? (
+            trigger
+          ) : (
+            <Tooltip content={tooltip} side={tooltipSide}>
+              {trigger}
+            </Tooltip>
+          )}
           <ContextMenuContent onCloseAutoFocus={onCloseAutoFocus}>
             {href && <OpenInNewTabMenuItem href={href} />}
             <ArrangedMenuItems items={items} />

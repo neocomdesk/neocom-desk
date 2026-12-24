@@ -199,7 +199,7 @@ test('a long milestone name does not overflow the header chip or squeeze the ent
   await page.goto(`./skills/plans/${PLAN_ID}`);
 
   await page
-    .getByRole('button', { name: 'More actions for Gallente Drone Specialization IV' })
+    .getByRole('button', { name: 'More actions for Gallente Drone Specialization I–IV' })
     .click();
   await page.getByRole('menuitem', { name: 'Add milestone' }).click();
   const nameDialog = page.getByRole('dialog', { name: 'Name this milestone' });
@@ -215,14 +215,14 @@ test('a long milestone name does not overflow the header chip or squeeze the ent
   expect(overflow).toBeLessThanOrEqual(0);
 
   const removeButton = page.getByRole('button', {
-    name: 'More actions for Gallente Drone Specialization IV',
+    name: 'More actions for Gallente Drone Specialization I–IV',
   });
   await expect(removeButton).toBeVisible();
   const nameLink = page.getByRole('link', { name: 'Gallente Drone Specialization' }).first();
   await expect(nameLink).toBeVisible();
   const nameWidth = await nameLink.evaluate((el) => el.getBoundingClientRect().width);
   expect(nameWidth).toBeGreaterThan(20);
-  const numeral = page.locator('li', { has: removeButton }).getByText('IV', { exact: true });
+  const numeral = page.locator('li', { has: removeButton }).getByText('I–IV', { exact: true });
   await expect(numeral).toBeVisible();
   const numeralWidth = await numeral.evaluate((el) => el.getBoundingClientRect().width);
   expect(numeralWidth).toBeGreaterThan(4);
@@ -235,21 +235,21 @@ test('a long skill name still shows its full level numeral at 390px', async ({ p
   await page.setViewportSize(PHONE);
 
   const removeButton = page.getByRole('button', {
-    name: 'More actions for Gallente Drone Specialization IV',
+    name: 'More actions for Gallente Drone Specialization I–IV',
   });
   await expect(removeButton).toBeVisible();
 
   const row = page.locator('li', { has: removeButton });
-  const numeral = row.getByText('IV', { exact: true });
+  const numeral = row.getByText('I–IV', { exact: true });
   await expect(numeral).toBeVisible();
 
   const right = await numeral.evaluate((el) => el.getBoundingClientRect().right);
   expect(right).toBeLessThanOrEqual(PHONE.width);
 
-  const prereqPromote = page.getByRole('button', { name: 'Add Drones V to the plan' });
+  const prereqPromote = page.getByRole('button', { name: 'Add Drones I–V to the plan' });
   await expect(prereqPromote).toBeVisible();
   const prereqRow = page.locator('li', { has: prereqPromote });
-  await expect(prereqRow.getByText('V', { exact: true })).toBeVisible();
+  await expect(prereqRow.getByText('I–V', { exact: true })).toBeVisible();
 });
 
 test('the header progress chips wrap at 390px without horizontal scroll', async ({ page }) => {

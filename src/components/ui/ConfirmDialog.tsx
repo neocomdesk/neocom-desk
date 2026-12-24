@@ -27,22 +27,22 @@ export function ConfirmDialog({
   onClose: () => void;
   returnFocusFallback?: () => HTMLElement | null;
   cancelLabel?: string;
-  failedLabel?: string;
+  failedLabel?: string | ((error: unknown) => string);
   closeOnBack?: boolean;
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
   const [working, setWorking] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<{ error: unknown } | null>(null);
 
   async function confirm() {
     setWorking(true);
-    setFailed(false);
+    setFailed(null);
     try {
       await onConfirm();
       onClose();
-    } catch {
-      setFailed(true);
+    } catch (error) {
+      setFailed({ error });
     } finally {
       setWorking(false);
     }
@@ -63,7 +63,8 @@ export function ConfirmDialog({
       {children}
       {failed && (
         <p role="alert" className="mt-2 text-xs text-danger">
-          {failedLabel ?? t('communities.actionFailed')}
+          {(typeof failedLabel === 'function' ? failedLabel(failed.error) : failedLabel) ??
+            t('communities.actionFailed')}
         </p>
       )}
       <DialogFooter className="mt-3">

@@ -29,6 +29,7 @@ export interface NotificationPreferencesValue {
   eveNotificationTypesByCharacter?: Record<number, EveTypeEnabledMap>;
   thresholdsByCharacter?: Record<number, CharacterEventThresholds>;
   mutedSharedPopCorporations?: number[];
+  fleetOpPosted?: unknown;
   pathsOff?: ReachPath[];
 }
 

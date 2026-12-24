@@ -35,6 +35,7 @@ interface ColumnPickerMenuProps<Id extends string, Row> {
 
 const COLUMN_PICKER_HINT = 'columnPickerHint';
 
+/** @summary A table's Columns menu: tick which columns show; a column with nothing in it is tagged "No data". */
 export function ColumnPickerMenu<Id extends string, Row>({
   available,
   visible,

@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { SkillPlanRecord } from '@/db';
 import { optimizeAtMarkers } from '@/engine/optimizer';
-import type { Attributes, CloneState, EngineSkill, Implants } from '@/engine/types';
+import type { Attributes, CloneState, EngineSkill, Implants, MarkerSetup } from '@/engine/types';
 import { markerVerdict } from '../optimizeVerdict';
 import {
   alignedMarkerAttributes,
@@ -31,7 +31,9 @@ export function useRemapMarkers({
   onUpdate: PlanEditorProps['onUpdate'];
 }) {
   const { scheduled, markersResult: markersAtCurrentPositions } = schedule;
-  const [editingMarkerIndex, setEditingMarkerIndex] = useState<number | null>(null);
+  const [simulating, setSimulating] = useState<{ scope: number | null } | null>(null);
+  const openSimulator = useCallback((scope: number | null) => setSimulating({ scope }), []);
+  const closeSimulator = useCallback(() => setSimulating(null), []);
 
   const normalizedMarkerAttributes = useMemo(() => alignedMarkerAttributes(editable), [editable]);
 
@@ -71,21 +73,26 @@ export function useRemapMarkers({
     return stepIndex === undefined ? undefined : markerAttributesByStepIndex?.get(stepIndex);
   }
 
-  function markerAttributesFor(markerIndex: number): Attributes | undefined {
-    return normalizedMarkerAttributes[markerIndex] ?? computedMarkerAttributesFor(markerIndex);
+  function markerAttributesFor(markerIndex: number): MarkerSetup | undefined {
+    const setup: MarkerSetup | undefined =
+      normalizedMarkerAttributes[markerIndex] ?? computedMarkerAttributesFor(markerIndex);
+    const earlier = normalizedMarkerAttributes.slice(0, markerIndex).findLast((s) => s?.implants);
+    return setup && !setup.implants && earlier?.implants
+      ? { ...setup, implants: earlier.implants }
+      : setup;
   }
 
-  function handleSaveMarkerAttributes(markerIndex: number, attributes: Attributes | null) {
-    onUpdate(setRemapMarkerAttributes(editable, markerIndex, attributes));
+  function clearMarkerOverride(markerIndex: number) {
+    onUpdate(setRemapMarkerAttributes(editable, markerIndex, null));
   }
 
   return {
-    editingMarkerIndex,
-    setEditingMarkerIndex,
+    simulating,
+    openSimulator,
+    closeSimulator,
     normalizedMarkerAttributes,
     markersVerdict,
-    computedMarkerAttributesFor,
     markerAttributesFor,
-    handleSaveMarkerAttributes,
+    clearMarkerOverride,
   };
 }

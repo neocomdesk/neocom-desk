@@ -28,3 +28,6 @@ export const Bare: Story = {
     ),
   ],
 };
+
+/** @summary `pageSearch`: the page's main search box, which `/` focuses; it shows the key. */
+export const PageSearch: Story = { args: { pageSearch: true } };

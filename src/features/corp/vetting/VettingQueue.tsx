@@ -1,25 +1,32 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo, useRef, type MouseEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  Button,
   DataTable,
   DisabledMenuItem,
   EmptyState,
   MenuItem,
+  MenuSeparator,
   Panel,
   RowActionsMenu,
+  textActionClassName,
   type DataTableColumn,
 } from '@/components/ui';
 import { CharacterAvatar } from '@/components/ui/CharacterAvatar';
 import { Pill } from '@/components/ui/Pill';
 import type { VettingReviewSummary } from '@/engine/vetting';
 import { formatAge } from '@/lib/age';
+import { cx } from '@/lib/cx';
+import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { useTimeZone } from '@/lib/timeFormat';
 import { formatDateOnly } from '@/lib/timestamp';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useNow } from '@/lib/useNow';
+import type { LeftCorp } from './leftCorp';
+import { LeftCorpPill } from './LeftCorpPill';
 import { requestMailCooldown } from './vettingRequestMail';
-import { reviewKindLabel } from './vettingText';
-import { needsYours, reviewResult } from './vettingView';
+import { firstName, reviewKindLabel } from './vettingText';
+import { isLive, needsYours, reviewResult } from './vettingView';
 import { TableScroll } from '@/components/ui/TableScroll';
 
 export function VettingResultPill({ review }: { review: VettingReviewSummary }) {
@@ -38,12 +45,88 @@ interface VettingQueueProps {
   tab: 'open' | 'decided';
   rows: readonly VettingReviewSummary[];
   onOpen: (review: VettingReviewSummary) => void;
-  reviewerId?: number;
-  onRequestMail?: (review: VettingReviewSummary) => void;
-  onCopyRequestLink?: (review: VettingReviewSummary) => void;
+  reviewerId: number;
+  onRequestMail: (review: VettingReviewSummary) => void;
+  onCopyRequestLink: () => void;
+  onWithdraw: (review: VettingReviewSummary) => void;
+  left: LeftCorp;
 }
 
-const firstName = (name: string) => name.split(' ')[0] ?? name;
+const saysOutcome = (row: VettingReviewSummary) =>
+  row.state === 'withdrawn' || row.state === 'declined';
+
+function RequestAge({
+  review,
+  now,
+  phone,
+  children,
+}: {
+  review: VettingReviewSummary;
+  now: number;
+  phone: boolean;
+  children?: ReactNode;
+}) {
+  const { t } = useTranslation();
+  const age = (at: number) => formatAge(Math.max(0, now - at), t);
+  return (
+    <span className={phone ? undefined : 'block'}>
+      {review.requestedBy
+        ? t('vetting.requestRow.askedBy', {
+            age: age(review.createdAt),
+            name: review.requestedBy.name,
+          })
+        : t('vetting.requestRow.asked', { age: age(review.createdAt) })}
+      {children}
+    </span>
+  );
+}
+
+function RequestMailState({
+  review,
+  now,
+  phone,
+}: {
+  review: VettingReviewSummary;
+  now: number;
+  phone: boolean;
+}) {
+  const { t } = useTranslation();
+  return (
+    <span className={cx(!phone && 'block text-xs', !review.requestMail && 'text-warning')}>
+      {phone && ' · '}
+      {review.requestMail
+        ? t('vetting.requestRow.mailSent', {
+            age: formatAge(Math.max(0, now - review.requestMail.sentAt), t),
+          })
+        : t('vetting.requestRow.mailNone')}
+    </span>
+  );
+}
+
+function WithdrawAction({
+  name,
+  phone,
+  onWithdraw,
+}: {
+  name: string;
+  phone: boolean;
+  onWithdraw: () => void;
+}) {
+  const { t } = useTranslation();
+  const shared = {
+    'aria-label': t('vetting.withdraw.rowLabel', { name }),
+    onClick: (event: MouseEvent) => {
+      event.stopPropagation();
+      onWithdraw();
+    },
+    children: t('vetting.withdraw.action'),
+  };
+  return phone ? (
+    <Button className="mt-1 w-full" {...shared} />
+  ) : (
+    <button type="button" className={textActionClassName('-my-1 ml-auto w-fit')} {...shared} />
+  );
+}
 
 export function VettingQueue({
   tab,
@@ -52,12 +135,28 @@ export function VettingQueue({
   reviewerId,
   onRequestMail,
   onCopyRequestLink,
+  onWithdraw,
+  left,
 }: VettingQueueProps) {
   const { t } = useTranslation();
   const now = useNow();
   const phone = useIsPhone();
   const timeZone = useTimeZone();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const focusAfterCommit = useFocusAfterCommit();
+  const withdraw = useCallback(
+    (row: VettingReviewSummary) => {
+      const index = rows.findIndex((entry) => entry.id === row.id);
+      const rowAt = (at: number) => () =>
+        rootRef.current?.querySelectorAll<HTMLElement>('tbody tr[tabindex="0"]')[at];
+      focusAfterCommit(rowAt(index), rowAt(index - 1), headingRef);
+      onWithdraw(row);
+    },
+    [focusAfterCommit, onWithdraw, rows]
+  );
   const columns = useMemo<DataTableColumn<VettingReviewSummary>[]>(() => {
+    const canClear = (row: VettingReviewSummary) => row.state === 'requested' && left.has(row.id);
     const list: DataTableColumn<VettingReviewSummary>[] = [
       {
         id: 'pilot',
@@ -69,7 +168,7 @@ export function VettingQueue({
             <span className="min-w-0">
               <span className="block truncate font-semibold text-accent">{row.pilot.name}</span>
               <span className="block truncate text-xs text-text-dim">
-                {row.pilot.corporationName}
+                {left.get(row.id)?.corporationName ?? row.pilot.corporationName}
               </span>
             </span>
           </span>
@@ -111,12 +210,23 @@ export function VettingQueue({
         id: 'result',
         header: t('vetting.queue.columns.result'),
         cardCorner: true,
-        render: (row) =>
-          row.state === 'requested' ? (
-            <Pill>{t('vetting.requestRow.waitingFor', { name: firstName(row.pilot.name) })}</Pill>
-          ) : (
-            <VettingResultPill review={row} />
-          ),
+        render: (row) => {
+          if (!phone && saysOutcome(row)) return <span className="text-text-faint">-</span>;
+          const gone = isLive(row.state) && left.has(row.id);
+          return (
+            <span className={phone ? 'flex flex-col items-end gap-1' : 'flex items-center gap-1.5'}>
+              {row.state !== 'requested' && <VettingResultPill review={row} />}
+              {row.state === 'requested' && !gone && (
+                <Pill>
+                  {phone
+                    ? t('vetting.requestRow.waiting')
+                    : t('vetting.requestRow.waitingFor', { name: firstName(row.pilot.name) })}
+                </Pill>
+              )}
+              {gone && <LeftCorpPill />}
+            </span>
+          );
+        },
       },
     ];
     if (tab === 'open') {
@@ -147,42 +257,49 @@ export function VettingQueue({
           className: 'whitespace-nowrap text-text-dim tabular-nums',
           render: (row) => {
             if (row.readAt !== null) return formatAge(Math.max(0, now - row.readAt), t);
-            const age = formatAge(Math.max(0, now - row.createdAt), t);
-            if (row.state !== 'requested') return t('vetting.queue.asked', { age });
+            if (row.state !== 'requested') {
+              return t('vetting.queue.asked', {
+                age: formatAge(Math.max(0, now - row.createdAt), t),
+              });
+            }
+            const direct = canClear(row);
             return (
-              <span className={phone ? undefined : 'block'}>
-                {row.requestedBy
-                  ? t('vetting.requestRow.askedBy', { age, name: row.requestedBy.name })
-                  : t('vetting.requestRow.asked', { age })}
-                <span
-                  className={
-                    row.requestMail
-                      ? phone
-                        ? undefined
-                        : 'block text-xs'
-                      : phone
-                        ? 'text-warning'
-                        : 'block text-xs text-warning'
-                  }
-                >
-                  {phone && ' · '}
-                  {row.requestMail
-                    ? t('vetting.requestRow.mailSent', {
-                        age: formatAge(Math.max(0, now - row.requestMail.sentAt), t),
-                      })
-                    : t('vetting.requestRow.mailNone')}
-                </span>
-              </span>
+              <RequestAge review={row} now={now} phone={phone}>
+                {!direct && <RequestMailState review={row} now={now} phone={phone} />}
+                {direct && !phone && (
+                  <WithdrawAction
+                    name={row.pilot.name}
+                    phone={false}
+                    onWithdraw={() => withdraw(row)}
+                  />
+                )}
+              </RequestAge>
             );
           },
         }
       );
+      if (phone) {
+        list.push({
+          id: 'withdraw',
+          header: '',
+          stackEdge: 'below',
+          render: (row) =>
+            canClear(row) ? (
+              <WithdrawAction name={row.pilot.name} phone onWithdraw={() => withdraw(row)} />
+            ) : null,
+        });
+      }
     } else {
       list.push(
         {
           id: 'outcome',
           header: t('vetting.queue.columns.outcome'),
-          render: (row) => t(`vetting.status.state.${row.state}`),
+          render: (row) =>
+            phone && saysOutcome(row) ? (
+              <span data-dense-omit />
+            ) : (
+              t(`vetting.status.state.${row.state}`)
+            ),
         },
         {
           id: 'decided',
@@ -195,17 +312,11 @@ export function VettingQueue({
       );
     }
     return list;
-  }, [t, tab, now, timeZone, phone]);
+  }, [t, tab, now, timeZone, phone, left, withdraw]);
 
   const rowMenu = (row: VettingReviewSummary, tr: React.ReactElement) => {
-    if (
-      row.state !== 'requested' ||
-      !onRequestMail ||
-      !onCopyRequestLink ||
-      row.requestedBy?.characterId !== reviewerId
-    ) {
-      return tr;
-    }
+    if (row.state !== 'requested' || left.has(row.id)) return tr;
+    const asker = row.requestedBy?.characterId === reviewerId;
     const name = firstName(row.pilot.name);
     const wait = requestMailCooldown(row.requestMail, now);
     const waitReason = row.requestMail
@@ -218,7 +329,7 @@ export function VettingQueue({
         name={row.pilot.name}
         items={
           <>
-            {wait ? (
+            {!asker ? null : wait ? (
               <DisabledMenuItem reason={waitReason}>
                 <span>
                   {t('vetting.requestRow.resend', { name })}
@@ -232,9 +343,9 @@ export function VettingQueue({
                 })}
               </MenuItem>
             )}
-            <MenuItem onSelect={() => onCopyRequestLink(row)}>
-              {t('vetting.requestRow.copyLink')}
-            </MenuItem>
+            <MenuItem onSelect={onCopyRequestLink}>{t('vetting.requestRow.copyLink')}</MenuItem>
+            <MenuSeparator />
+            <MenuItem onSelect={() => withdraw(row)}>{t('vetting.withdraw.action')}</MenuItem>
           </>
         }
       >
@@ -245,7 +356,7 @@ export function VettingQueue({
 
   if (rows.length === 0) {
     return (
-      <Panel title={t(`vetting.queue.title.${tab}`)}>
+      <Panel title={t(`vetting.queue.title.${tab}`)} headingRef={headingRef}>
         <EmptyState
           title={t(`vetting.queue.empty.${tab}.title`)}
           hint={t(`vetting.queue.empty.${tab}.hint`)}
@@ -254,19 +365,21 @@ export function VettingQueue({
     );
   }
   return (
-    <Panel padded={false} title={t(`vetting.queue.title.${tab}`)}>
-      <TableScroll>
-        <DataTable
-          label={t(`vetting.queue.label.${tab}`)}
-          columns={columns}
-          rows={rows}
-          rowKey={(row) => row.id}
-          onRowClick={onOpen}
-          rowContextMenu={onRequestMail ? rowMenu : undefined}
-          rowMoreActions={onRequestMail !== undefined}
-          stackLayout={phone ? 'dense' : 'labelled'}
-        />
-      </TableScroll>
+    <Panel padded={false} title={t(`vetting.queue.title.${tab}`)} headingRef={headingRef}>
+      <div ref={rootRef}>
+        <TableScroll>
+          <DataTable
+            label={t(`vetting.queue.label.${tab}`)}
+            columns={columns}
+            rows={rows}
+            rowKey={(row) => row.id}
+            onRowClick={onOpen}
+            rowContextMenu={rowMenu}
+            rowMoreActions
+            stackLayout={phone ? 'dense' : 'labelled'}
+          />
+        </TableScroll>
+      </div>
     </Panel>
   );
 }

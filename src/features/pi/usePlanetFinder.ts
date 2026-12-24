@@ -1,4 +1,3 @@
-import { VISITOR_OWNER_ID } from '@/lib/visitorOwner';
 import { useCurrentSystem } from '@/features/route/currentSystem';
 import { useCallback, useMemo } from 'react';
 import type { PlanetType } from '@/engine/pi/goalTypes';
@@ -6,12 +5,13 @@ import {
   nearestSystemsWithPlanetTypes,
   type NearestPlanetTypesResult,
 } from '@/engine/pi/nearestPlanetTypes';
-import { loadCharacterSolarSystemId } from '@/features/character/location';
 import { loadPiSystemPlanets } from '@/sde/loadSde';
 import { loadJumpGraph } from '@/sde/jumpGraph';
 import { loadSolarSystemsById } from '@/sde/solarSystems';
+import { colonySystemsByPlanets, type ColonySystem } from './sellRoute';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
-import { homeSystemId } from './sellRoute';
+import { useHydratedStore } from '@/lib/useHydratedStore';
+import { useFinderOriginPicks, type FinderOriginPick } from './finderOriginPref';
 
 export const FINDER_MAX_JUMPS = 12;
 export const FINDER_LIMIT = 5;
@@ -21,48 +21,49 @@ export interface FinderOrigin {
   systemId: number | null;
   name: string | null;
   security: number | null;
-  source: 'colonies' | 'location' | null;
+  colonySystems: ColonySystem[];
+  currentSystemId: number | null;
+  currentSystemName: string | null;
+  pick: (origin: FinderOriginPick) => void;
 }
 
-const LOADING: FinderOrigin = {
-  status: 'loading',
-  systemId: null,
-  name: null,
-  security: null,
-  source: null,
-};
-
-const UNKNOWN: FinderOrigin = { ...LOADING, status: 'unknown' };
+export function finderOriginSystem(
+  pick: FinderOriginPick | null,
+  colonySystems: readonly ColonySystem[],
+  currentSystemId: number | null
+): number | null {
+  if (typeof pick === 'number') return pick;
+  const home = colonySystems[0]?.systemId ?? null;
+  return pick === 'current' ? (currentSystemId ?? home) : (home ?? currentSystemId);
+}
 
 export function useFinderOrigin(
   characterId: number,
   colonySystemIds: readonly number[]
 ): FinderOrigin {
-  const fromColonies = homeSystemId(colonySystemIds);
-  const picked = useCurrentSystem().systemId;
-  const loader = useCallback(async (): Promise<FinderOrigin> => {
-    try {
-      const systemId =
-        fromColonies ??
-        (characterId === VISITOR_OWNER_ID
-          ? picked
-          : await loadCharacterSolarSystemId(characterId).catch(() => null));
-      if (systemId === null) return UNKNOWN;
-      const systems = await loadSolarSystemsById().catch(() => null);
-      const entry = systems?.get(systemId);
-      return {
-        status: 'known',
-        systemId,
-        name: entry?.name ?? null,
-        security: entry?.security ?? null,
-        source: fromColonies === null ? 'location' : 'colonies',
-      };
-    } catch {
-      return UNKNOWN;
-    }
-  }, [characterId, fromColonies, picked]);
-  const load = useKeyedLoad(`${characterId}|${fromColonies}|${picked}`, loader);
-  return load.data ?? LOADING;
+  const current = useCurrentSystem();
+  const picks = useFinderOriginPicks((state) => state.value);
+  const setPicks = useFinderOriginPicks((state) => state.setValue);
+  const hydrated = useHydratedStore(useFinderOriginPicks);
+  const stored = picks[String(characterId)] ?? null;
+  const colonySystems = colonySystemsByPlanets(colonySystemIds);
+  const needsCurrent = stored === 'current' || (stored === null && colonySystems.length === 0);
+  const waiting = !hydrated || (needsCurrent && !current.loaded);
+  const systemId = waiting ? null : finderOriginSystem(stored, colonySystems, current.systemId);
+  const systems = useKeyedLoad('systems', loadSolarSystemsById);
+  const loading = waiting || systems.status === 'loading';
+  const entry = systemId === null ? undefined : systems.data?.get(systemId);
+  return {
+    status: loading ? 'loading' : systemId === null ? 'unknown' : 'known',
+    systemId: loading ? null : systemId,
+    name: entry?.name ?? null,
+    security: entry?.security ?? null,
+    colonySystems,
+    currentSystemId: current.systemId,
+    currentSystemName:
+      current.systemId === null ? null : (systems.data?.get(current.systemId)?.name ?? null),
+    pick: (origin) => void setPicks({ ...picks, [String(characterId)]: origin }),
+  };
 }
 
 export interface FoundSystem extends NearestPlanetTypesResult {

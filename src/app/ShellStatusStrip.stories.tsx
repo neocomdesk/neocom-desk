@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from '@/components/ui';
 import { ShellStatusStrip } from './ShellStatusStrip';
+import { SyncErrorNote } from './SyncErrorNote';
 
 const meta = {
   title: 'app/ShellStatusStrip',
@@ -18,10 +19,10 @@ const relogin = (
   >
     <p className="min-w-48 flex-1 text-xs">
       <span className="font-semibold text-warning">Ada Vance: log in again</span>
-      <span className="text-text-dim"> EVE refused this request.</span>
+      <span className="text-text-dim"> EVE no longer accepts the saved login.</span>
     </p>
     <div className="flex items-center gap-1.5">
-      <Button variant="ghost" size="sm">
+      <Button variant="primary" size="sm">
         Log in again
       </Button>
       <Button size="sm">Dismiss</Button>
@@ -34,9 +35,10 @@ export const ReloginAndSyncError: Story = {
     children: (
       <>
         {relogin}
-        <p data-status-item className="px-3 py-1.5 text-[0.6875rem] text-danger uppercase">
-          Sync error
-        </p>
+        <SyncErrorNote
+          online
+          status={{ state: 'error', lastSyncedAt: null, error: 'Network error' }}
+        />
       </>
     ),
   },

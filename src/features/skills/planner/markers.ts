@@ -2,7 +2,7 @@ import { arrayMove } from '@dnd-kit/sortable';
 import { normalizePlanWithBoundaries } from '@/engine/skills/plan';
 import { hasKnownSkill, markerStepIndices, normalizeMarkers } from '@/engine/remapMarkers';
 import type { RemapSegment } from '@/engine/optimizer';
-import type { Attributes, EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
+import type { EngineSkill, PlanEntry, TrainedSkill, MarkerSetup } from '@/engine/types';
 import { entryId } from './reorder';
 
 export { markerStepIndices, normalizeMarkers };
@@ -15,12 +15,12 @@ export function markerRowId(index: number): string {
 
 export function normalizeMarkerAttributes(
   markers: readonly number[] | undefined,
-  attributes: readonly (Attributes | null)[] | undefined,
+  attributes: readonly (MarkerSetup | null)[] | undefined,
   entryCount: number
-): (Attributes | null)[] {
+): (MarkerSetup | null)[] {
   const raw = markers ?? [];
   const attrs = attributes ?? [];
-  const byPosition = new Map<number, Attributes | null>();
+  const byPosition = new Map<number, MarkerSetup | null>();
   raw.forEach((m, i) => {
     const position = Math.min(entryCount, Math.max(0, m));
     if (!byPosition.has(position)) byPosition.set(position, attrs[i] ?? null);

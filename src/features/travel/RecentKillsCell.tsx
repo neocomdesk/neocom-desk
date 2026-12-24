@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Spinner, plainTextActionClassName } from '@/components/ui';
 import type { KillTags, RecentKillLocation } from '@/engine/route/recentKills';
 import { formatDuration } from '@/lib/duration';
+import { formatAtLeast } from '@/lib/numberLocale';
 import { zkillFailureKey } from '@/lib/zkillFailureKey';
 import { KillLocationModal } from './KillLocationModal';
 import type { RouteKillsCell } from './useRouteKills';
@@ -32,10 +33,12 @@ function LocationLine({
   location,
   systemId,
   systemName,
+  capped,
 }: {
   location: RecentKillLocation;
   systemId: number;
   systemName: string;
+  capped: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -44,10 +47,12 @@ function LocationLine({
     location.name === null
       ? t('travel.kills.elsewhere', {
           count: location.count,
+          shown: formatAtLeast(location.count, capped),
           time,
         })
       : t('travel.kills.at', {
           count: location.count,
+          shown: formatAtLeast(location.count, capped),
           location: location.name,
           time,
         });
@@ -73,6 +78,7 @@ function LocationLine({
           title={`${location.name ?? t('travel.kills.modal.elsewhere')} · ${systemName}`}
           zkillSystemId={systemId}
           locations={[location]}
+          capped={capped}
           hulls={location.hulls}
         />
       )}
@@ -94,12 +100,16 @@ export function RecentKillsCell({
   if (cell.status === 'loading') return <Spinner size="sm" label={t('travel.kills.loading')} />;
   if (cell.status === 'unavailable') {
     return (
-      <span className="text-text-dim">
+      <span className="text-text-dim stream:hidden">
         {t(zkillFailureKey(cell.reason, 'travel.kills.unavailable'))}
       </span>
     );
   }
   const { summary } = cell;
+  const total = t('travel.kills.count', {
+    count: summary.count,
+    shown: formatAtLeast(summary.count, cell.capped),
+  });
   return (
     <span className="space-x-3 text-left" data-dense-omit={summary.count === 0 ? '' : undefined}>
       {summary.count > 0 ? (
@@ -108,10 +118,10 @@ export function RecentKillsCell({
           onClick={() => setSystemOpen(true)}
           className={plainTextActionClassName('whitespace-nowrap')}
         >
-          {t('travel.kills.count', { count: summary.count })}
+          {total}
         </button>
       ) : (
-        <span>{t('travel.kills.count', { count: summary.count })}</span>
+        <span>{total}</span>
       )}
       {summary.locations
         .filter((location) => location.onPath)
@@ -121,6 +131,7 @@ export function RecentKillsCell({
             location={location}
             systemId={systemId}
             systemName={systemName}
+            capped={cell.capped}
           />
         ))}
       {systemOpen && (
@@ -135,6 +146,7 @@ export function RecentKillsCell({
           )}
           zkillSystemId={systemId}
           locations={summary.locations}
+          capped={cell.capped}
           hulls={summary.hulls}
         />
       )}
@@ -154,7 +166,8 @@ export function RecentKillsDetail({
   const { t } = useTranslation();
   if (cell.status !== 'ready') return null;
   const elsewhere = cell.summary.locations.filter((location) => !location.onPath);
-  if (elsewhere.length === 0)
+  if (elsewhere.length === 0) {
+    if (cell.capped) return null;
     return (
       <p className="text-text-dim">
         {t(
@@ -164,11 +177,17 @@ export function RecentKillsDetail({
         )}
       </p>
     );
+  }
   return (
     <ul className="space-y-0.5">
       {elsewhere.map((location) => (
         <li key={location.key}>
-          <LocationLine location={location} systemId={systemId} systemName={systemName} />
+          <LocationLine
+            location={location}
+            systemId={systemId}
+            systemName={systemName}
+            capped={cell.capped}
+          />
         </li>
       ))}
     </ul>

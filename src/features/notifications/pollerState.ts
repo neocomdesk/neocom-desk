@@ -41,7 +41,12 @@ export function createPollerStateStore<TSnapshot>(
 export function withCharacterSnapshot<TSnapshot>(
   state: PollerState<TSnapshot>,
   characterId: number,
-  snapshot: TSnapshot
+  snapshot: TSnapshot | undefined
 ): PollerState<TSnapshot> {
+  if (snapshot === undefined) {
+    const rest = { ...state };
+    delete rest[characterId];
+    return rest;
+  }
   return { ...state, [characterId]: snapshot };
 }

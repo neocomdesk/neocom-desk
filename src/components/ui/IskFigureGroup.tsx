@@ -11,6 +11,7 @@ function figuresOf(root: HTMLElement): HTMLElement[] {
   );
 }
 
+/** @summary Makes many `IskAmount`s one Tab stop; arrow keys move between the figures. */
 export function IskFigureGroup({
   children,
   className,

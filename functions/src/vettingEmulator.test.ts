@@ -47,6 +47,7 @@ import {
   startVetting,
   submitVetting,
   withdrawVetting,
+  withdrawVettingRequest,
   type VettingDeps,
 } from './vettingStore.js';
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
@@ -281,6 +282,8 @@ const decide = (reviewId: string, by: number, decision: 'yes' | 'no', note = '')
   decideVettingReview(deps(), who(by), call(by), { reviewId, decision, note });
 const request = (memberName: string, role = 'Director', by = DIRECTOR) =>
   requestVettingReview(deps(), who(by), call(by), { memberName, role });
+const withdraw = (reviewId: string, by = RECRUITER) =>
+  withdrawVettingRequest(deps(), who(by), call(by), { reviewId });
 const myRequests = (id: number) => listMyVettingRequests(deps(), who(id), { accessToken: tok(id) });
 
 async function shared(id = APPLICANT): Promise<VettingHandle> {
@@ -1242,6 +1245,88 @@ emulatorSuite('vetting (emulator)', () => {
     expect(await myRequests(MEMBER)).toEqual([]);
     await request('Pilot 5');
     expect(await myRequests(MEMBER)).toHaveLength(1);
+  });
+
+  it('lets any officer withdraw a waiting request, and the member can be asked again at once', async () => {
+    await turnOn();
+    const asked = await request('Pilot 5', 'Director', DIRECTOR);
+    const id = asked.reviews[0].id;
+    const [{ handle }] = await myRequests(MEMBER);
+    rawOverride.set(APPLICANT_ALT, { wallet: manyRows(APPLICANT_ALT, 3) });
+    await addVettingCharacter(deps(), { ...handle, accessToken: tok(APPLICANT_ALT) });
+    expect(await inputIds(id)).toHaveLength(1);
+    expect((await rawIds(id)).length).toBeGreaterThan(0);
+
+    now = T0 + HOUR_MS;
+    expect(await withdraw(id, RECRUITER)).toMatchObject({
+      id,
+      state: 'withdrawn',
+      characters: 0,
+      decidedAt: now,
+      deleteAt: now + VETTING_KEEP_DAYS * DAY_MS,
+      requestedBy: { characterId: DIRECTOR },
+    });
+    expect(await stored(id)).toMatchObject({
+      state: 'withdrawn',
+      characters: [],
+      expiresAt: now + VETTING_KEEP_DAYS * DAY_MS,
+    });
+    expect((await stored(id))?.log.at(-1)).toEqual({
+      at: now,
+      characterId: RECRUITER,
+      name: `Pilot ${RECRUITER}`,
+      action: 'withdrew',
+    });
+    expect(await inputIds(id)).toEqual([]);
+    expect(await rawIds(id)).toEqual([]);
+    expect(pushed).toEqual([]);
+
+    expect(await myRequests(MEMBER)).toEqual([]);
+    expect(await reason(withdraw(id, DIRECTOR))).toBe('not-requested');
+    expect(await reason(addVettingCharacter(deps(), { ...handle, accessToken: tok(MEMBER) }))).toBe(
+      'request-withdrawn'
+    );
+    expect(await reason(submit(handle))).toBe('request-withdrawn');
+    expect(await reason(declineVetting(deps(), handle))).toBe('request-withdrawn');
+    expect(await reason(rawPage(id, DIRECTOR))).toBe('not-found');
+
+    await request('Pilot 5', 'Accountant', RECRUITER);
+    expect(await myRequests(MEMBER)).toHaveLength(1);
+  });
+
+  it('refuses to withdraw for a non-officer, another corp, the member it is about, or a shared review', async () => {
+    await turnOn();
+    names.set(RECRUITER, { id: RECRUITER, name: 'Pilot 3', category: 'character' });
+    const id = (await request('Pilot 3', 'Director', DIRECTOR)).reviews[0].id;
+    expect(await reason(withdraw(id, MEMBER))).toBe('not-a-reviewer');
+    expect(await reason(withdraw(id, OUTSIDER))).not.toBe('undefined');
+    expect(await reason(withdraw(id, RECRUITER))).toBe('own-review');
+    expect(await reason(withdraw('nope', DIRECTOR))).toBe('not-found');
+    const draft = await start();
+    expect(await reason(withdraw(draft.handle.reviewId, DIRECTOR))).toBe('not-found');
+    expect((await stored(id))?.state).toBe('requested');
+
+    const [{ handle }] = await myRequests(RECRUITER);
+    await addVettingCharacter(deps(), { ...handle, accessToken: tok(RECRUITER) });
+    await submit(handle);
+    expect(await reason(withdraw(id, DIRECTOR))).toBe('not-requested');
+    expect(await stored(id)).toMatchObject({ state: 'open' });
+  });
+
+  it('keeps one outcome when the member shares while an officer withdraws', async () => {
+    await turnOn();
+    const id = (await request('Pilot 5')).reviews[0].id;
+    const [{ handle }] = await myRequests(MEMBER);
+    await addVettingCharacter(deps(), { ...handle, accessToken: tok(MEMBER) });
+    const outcomes = await Promise.allSettled([submit(handle), withdraw(id)]);
+    expect(outcomes.filter((entry) => entry.status === 'fulfilled')).toHaveLength(1);
+    const after = await stored(id);
+    expect(after?.state).toBe(outcomes[0].status === 'fulfilled' ? 'open' : 'withdrawn');
+    if (after?.state === 'withdrawn') {
+      expect(after).toMatchObject({ assessment: null, reportCharacters: [] });
+      expect(await rawIds(id)).toEqual([]);
+    }
+    expect(await inputIds(id)).toEqual([]);
   });
 
   it('refuses a request while vetting is off, and an application cannot be declined', async () => {

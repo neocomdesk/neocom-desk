@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
+import { TypeIconLabel } from '@/components/TypeIconLabel';
 import { cx } from '@/lib/cx';
 import { formatCompactNumber } from '@/lib/compactNumber';
 import {
@@ -67,9 +68,9 @@ export function ChargePickerMenuItems({
             <MenuItem key={key} onSelect={() => load(choice)}>
               <span className="flex w-full min-w-0 items-baseline justify-between gap-4">
                 <span>{t(`fittings.chargePicker.${key}`)}</span>
-                <span className="truncate text-[0.6875rem] text-text-dim">
-                  {chargeShortName(choice)}
-                </span>
+                <TypeIconLabel typeId={choice.typeId} className="text-[0.6875rem] text-text-dim">
+                  <span className="block truncate">{chargeShortName(choice)}</span>
+                </TypeIconLabel>
               </span>
             </MenuItem>
           ) : null
@@ -94,23 +95,27 @@ export function ChargePickerMenuItems({
                   holds && 'font-semibold'
                 )}
               >
-                <span className="truncate">
+                <span className="flex min-w-0 items-center gap-1.5">
                   {holds && (
                     <Icon.ChargeLoaded
                       size={Icon.ICON_SIZE.sm}
-                      className="mr-1 inline"
+                      className="shrink-0"
                       aria-label={t('fittings.chargePicker.loadedLabel')}
                       role="img"
                     />
                   )}
-                  {chargeLabel(g.name)}
-                  {rep.falloff > 0 && (
-                    <span className="ml-1.5 text-[0.6875rem] text-text-dim">
-                      {t('fittings.chargePicker.km', {
-                        km: Math.round((rep.optimal + rep.falloff) / 1000),
-                      })}
+                  <TypeIconLabel typeId={rep.typeId}>
+                    <span className="block truncate">
+                      {chargeLabel(g.name)}
+                      {rep.falloff > 0 && (
+                        <span className="ml-1.5 text-[0.6875rem] text-text-dim">
+                          {t('fittings.chargePicker.km', {
+                            km: Math.round((rep.optimal + rep.falloff) / 1000),
+                          })}
+                        </span>
+                      )}
                     </span>
-                  )}
+                  </TypeIconLabel>
                 </span>
                 <span className="tabular-nums">{Math.round(rep.dps)}</span>
               </span>
@@ -132,25 +137,36 @@ export function ChargePickerMenuItems({
                     )}
                   >
                     <span className="grid w-full grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-3">
-                      <span className={cx('truncate', c.typeId === loaded && 'font-semibold')}>
+                      <span
+                        className={cx(
+                          'flex min-w-0 items-center gap-1.5',
+                          c.typeId === loaded && 'font-semibold'
+                        )}
+                      >
                         {c.typeId === loaded && (
                           <Icon.ChargeLoaded
                             size={Icon.ICON_SIZE.sm}
-                            className="mr-1 inline"
+                            className="shrink-0"
                             aria-label={t('fittings.chargePicker.loadedLabel')}
                             role="img"
                           />
                         )}
-                        {c.tier === 'faction'
-                          ? c.faction
-                          : t(`fittings.chargePicker.${c.tier === 'tech2' ? 'tech2' : 'tech1'}`)}
-                        {c.cargo > 0 && (
-                          <span className="ml-1.5 text-[0.6875rem] text-text-dim">
-                            {t('fittings.chargePicker.inCargo', {
-                              count: formatCompactNumber(c.cargo),
-                            })}
+                        <TypeIconLabel typeId={c.typeId}>
+                          <span className="block truncate">
+                            {c.tier === 'faction'
+                              ? c.faction
+                              : t(
+                                  `fittings.chargePicker.${c.tier === 'tech2' ? 'tech2' : 'tech1'}`
+                                )}
+                            {c.cargo > 0 && (
+                              <span className="ml-1.5 text-[0.6875rem] text-text-dim">
+                                {t('fittings.chargePicker.inCargo', {
+                                  count: formatCompactNumber(c.cargo),
+                                })}
+                              </span>
+                            )}
                           </span>
-                        )}
+                        </TypeIconLabel>
                       </span>
                       <span className="text-right text-[0.6875rem] text-text-dim tabular-nums">
                         {t('fittings.chargePicker.dps', { value: Math.round(c.dps) })}

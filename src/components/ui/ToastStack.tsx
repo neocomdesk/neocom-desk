@@ -15,6 +15,7 @@ interface ToastStackProps {
   onClose: (id: string) => void;
 }
 
+/** @summary Stack of Undo toasts, each with its own Undo and clock. */
 export function ToastStack({ items, undoLabel, onUndo, onClose }: ToastStackProps) {
   const { t } = useTranslation();
   const portalContainer = usePortalContainer();

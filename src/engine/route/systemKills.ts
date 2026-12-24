@@ -3,7 +3,6 @@ import { HOUR_MS } from '@/lib/age';
 import { hourlyKillCounts, KILL_WINDOW_HOURS } from './routeKillTrend';
 import type { RecentKill } from './recentKills';
 
-export const ZKILL_PAGE_LIMIT = 200;
 export const RECENT_KILL_ROWS = 5;
 
 export interface ShipsAndPods {
@@ -23,7 +22,6 @@ export interface SystemKillsSummary {
   lastDay: ShipsAndPods;
   hourlyShips: number[];
   recent: RecentShipLoss[];
-  capped: boolean;
 }
 
 export function summarizeSystemKills(
@@ -61,6 +59,5 @@ export function summarizeSystemKills(
       KILL_WINDOW_HOURS
     ),
     recent,
-    capped: kills.length >= ZKILL_PAGE_LIMIT,
   };
 }

@@ -514,7 +514,6 @@
       "readoutCpu": "{{used}} / {{total}} tf",
       "readoutPowergrid": "{{used}} / {{total}} MW",
       "readoutCalibration": "{{used}} / {{total}}",
-      "readoutDroneBandwidth": "{{used}} / {{total}} Mbit/s",
       "gauge": "{{label}}：{{value}}（{{percent}}%）",
       "gaugeOver": "{{label}}：{{value}}（{{percent}}%），超出 {{amount}}",
       "gaugeLoading": "{{label}}：正在计算…",
@@ -543,7 +542,31 @@
       "rackHint": "点按槽位组即可编辑其槽位",
       "droneCount": "已发射 {{inSpace}} / {{carried}}",
       "rackCount": "{{fitted}} / {{total}}",
-      "rackCantUse_other": "{{count}} 个无法使用"
+      "rackCantUse_other": "{{count}} 个无法使用",
+      "rackMenu": {
+        "open": "打开{{rack}}的环形菜单",
+        "label": "{{rack}}操作",
+        "online": "全部上线",
+        "overload": "全部过载",
+        "offline": "全部离线",
+        "unfit": "全部卸下",
+        "unload": "卸下装填物",
+        "browse": "浏览模块"
+      },
+      "card": {
+        "optimal": "最佳射程 {{value}}",
+        "falloff": "衰减射程 {{value}}",
+        "dps": "每秒伤害 {{value}}",
+        "tracking": "跟踪 {{value}}",
+        "emptySlot": "空{{rack}}槽位",
+        "browseHint": "点击浏览模块",
+        "dragHint": "或将模块拖到这里",
+        "addModule": "添加模块"
+      },
+      "hover": {
+        "info": "查看{{name}}的信息"
+      },
+      "hoverButtons": "模块快捷操作"
     },
     "edit": {
       "stateLabel": "{{name}}的状态",
@@ -3140,7 +3163,6 @@
     "export": "导出",
     "addSkill": "添加技能",
     "searchPlaceholder": "搜索技能…",
-    "filterByGroup": "按技能组筛选",
     "level": "{{level}} 级",
     "addedAnnouncement": "已添加 {{skill}} {{level}}",
     "remapBudget": "重置属性：额外 {{bonus}} 次",
@@ -3262,7 +3284,6 @@
     "importEmpty": "未找到可导入的技能。",
     "importLine": "第 {{line}} 行：{{text}} — {{reason}}",
     "alreadyTrained": "已训练",
-    "alreadyInPlan": "已在计划中",
     "importAddedCount": "已添加 {{count}} 项技能",
     "importAddedNone": "已添加 0 项 — 全部已训练",
     "reorderEntry": "重新排序{{name}} — 按空格键，然后用方向键移动",
@@ -3300,12 +3321,6 @@
     "removeMarker": "移除重置属性标记 {{position}}",
     "reorderMarker": "重新排序重置属性标记 {{position}} — 按空格键，然后用方向键移动",
     "noSkillsMatch": "没有技能匹配“{{query}}”",
-    "markerAttributesModalTitle": "重置属性标记的属性",
-    "markerAttributesModalHint": "点数在属性之间转移：总计 {{total}}，每项 {{min}}–{{max}}。标记行会加上你的植入体。",
-    "markerAttributesRemaining_other": "还有 {{count}} 点待分配",
-    "markerAttributesOverBudget_other": "超出预算 {{count}} 点。请先降低另一项属性。",
-    "markerAttributesOutOfRange": "有一项或多项属性超出 {{min}}–{{max}} 范围",
-    "markerAttributesSave": "保存",
     "markerAttributesClear": "清除覆盖",
     "markersNoGain": "在这些标记处重置属性不会节省时间。请尝试移动它们。",
     "markersAtEnd": "所有重置属性标记都在计划末尾，因此不会加快任何内容。请将标记拖到它要加快的技能上方。",
@@ -3414,20 +3429,25 @@
       "cancel": "取消"
     },
     "fitGoal": {
-      "add": "添加装配目标",
-      "title": "装配目标",
       "empty": "还没有已保存的装配。",
       "openFittings": "打开装配",
       "loading": "正在检查…",
       "unknown": "无法检查技能需求",
       "flyableNow": "现在可驾驶",
-      "flyableOn": "{{date}}可驾驶",
-      "notByEnd_other": "计划结束时仍无法驾驶 · 缺少 {{count}} 个技能等级",
-      "confirm_other": "{{name}}需要 {{count}} 个此计划未训练的技能等级。是否连同其前置技能一并添加？",
-      "confirmAdd": "添加并设置目标",
       "flyable": "{{date}}可驾驶"
     },
     "jumpToAdded": "跳转到它",
+    "levelGroup": "{{name}} 等级",
+    "levelAria": "{{name}} {{level}}，{{state}}",
+    "levelTrained": "已训练",
+    "levelTraining": "训练中",
+    "levelPlanned": "已在计划中",
+    "levelOpen": "未计划",
+    "searchDone": "完成",
+    "prereqCount_other": "+{{count}} 项前置技能",
+    "showAllResults_other": "显示全部 {{count}} 项",
+    "trainUpTo": "训练至",
+    "levelsToggle": "{{name}} 各等级",
     "certified": {
       "createLoading": "你的技能仍在加载。",
       "createNeedsPick": "请先选择一个认证计划。",
@@ -3449,7 +3469,80 @@
       "allComplete": "所有认证计划均已完成",
       "create": "创建计划",
       "loadFailed": "无法加载认证计划。"
-    }
+    },
+    "fromFit": {
+      "add": "从装配或舰船添加",
+      "title": "从装配、舰船或模块添加",
+      "searchPlaceholder": "装配、舰船或模块…",
+      "searchLabel": "搜索装配、舰船和模块",
+      "sourceLabel": "装配来源",
+      "sourceSaved": "已保存",
+      "sourceInGame": "游戏内",
+      "sourceCommunity": "社区",
+      "sourceCorp": "军团",
+      "sourceFleet": "舰队",
+      "sectionFits": "装配",
+      "sectionShips": "舰船",
+      "sectionModules": "模块和无人机",
+      "noMatches": "无匹配结果",
+      "mastery": "舰船专精",
+      "noMastery": "不含专精",
+      "masteryTier": "专精 {{level}}",
+      "trainTo": "所有技能训练到",
+      "needed": "按需",
+      "allLevel": "全部 {{level}}",
+      "include": "包含 {{name}}",
+      "trackGoal": "作为目标跟踪",
+      "addToPlan": "添加到计划",
+      "planDone": "计划完成于 {{date}}",
+      "skillsToTrain_other": "需训练 {{count}} 项技能",
+      "levelCount_other": "+{{count}} 级",
+      "masteryTierTrained": "专精 {{level}} (已训练)"
+    },
+    "levelAdding": "将添加",
+    "levelNeeded": "需要",
+    "sim": {
+      "open": "训练模拟",
+      "planNow": "当前计划",
+      "ifApplied": "应用后",
+      "saves": "节省",
+      "costs": "增加",
+      "done": "完成于 {{date}}",
+      "change": "更改范围",
+      "wholePlan": "整个计划",
+      "fromRemap": "从重置属性 {{number}} 起",
+      "stats": "属性",
+      "remap": "重置属性",
+      "implant": "植入体",
+      "total": "合计",
+      "less": "降低{{name}}",
+      "more": "提高{{name}}",
+      "implantFor": "{{name}}植入体",
+      "pointsLeft_other": "剩余 {{count}} 点",
+      "bestRemap": "最佳属性重置",
+      "allImplants": "全部植入体",
+      "mixed": "混合",
+      "currentClone": "当前克隆体",
+      "none": "无",
+      "accelerator": "加速器",
+      "lasts": "持续时间（天）",
+      "section": "计划分段",
+      "start": "开始",
+      "biggest": "变化最大",
+      "skill": "技能",
+      "now": "当前",
+      "new": "新值",
+      "diff": "差值",
+      "reset": "还原",
+      "applyWhole": "应用到整个计划",
+      "applyRemap": "应用到重置属性 {{number}}",
+      "replaces_other": "将替换 {{count}} 个重置属性标记",
+      "moreSkills": "另有 {{count}} 项技能",
+      "noChange": "不变",
+      "allPlans": "加速器适用于你的所有计划",
+      "totalsInclude_other": "合计包含 +{{bonus}}，持续 {{count}} 天"
+    },
+    "markerAccelerator": "+{{bonus}} 加速器"
   },
   "skillCompare": {
     "title": "对比技能",
@@ -5252,10 +5345,6 @@
         "title": "EVE Online 月矿开采：从 Pop 警报到缴纳军团税",
         "link": "从月矿到缴税"
       },
-      "pi": {
-        "title": "EVE Online 行星工业：哪些殖民地即将停产？",
-        "link": "PI 检查"
-      },
       "lpLoot": {
         "title": "40 万 LP 加一舱战利品：到底值多少？",
         "link": "为战利品和 LP 估价"
@@ -5662,8 +5751,8 @@
         },
         "routeSafety": {
           "unit_other": "个繁忙星系",
-          "secondary_other": "24 小时内 {{count}} 次击杀",
-          "secondaryUnread_other": "24 小时内 {{count}} 次击杀 · {{unread}} 条未读"
+          "secondary_other": "24 小时内 {{shown}} 次击杀",
+          "secondaryUnread_other": "24 小时内 {{shown}} 次击杀 · {{unread}} 条未读"
         },
         "kills": {
           "unit_other": "次击杀和损失",
@@ -7538,7 +7627,7 @@
         "summary": "矿场已开采 {{percent}}%，剩余 {{left}} m³：{{ores}}。"
       },
       "routeSafety": {
-        "summary_other": "已保存路线上的 {{systems}} 个星系在最近 24 小时内共有 {{count}} 次玩家击杀，其中 {{busy}} 个星系较繁忙（5 次或以上击杀）。",
+        "summary_other": "已保存路线上的 {{systems}} 个星系在最近 24 小时内共有 {{shown}} 次玩家击杀，其中 {{busy}} 个星系较繁忙（5 次或以上击杀）。",
         "unread_other": "有 {{count}} 个星系无法读取，未计入。",
         "bands_other": "{{count}} 个星系：{{low}} 个低安，{{nul}} 个零安。",
         "bandsUnknown_other": "有 {{count}} 个星系的安全等级未知。",
@@ -7918,8 +8007,6 @@
       "later_other": "另有 {{count}} 个较晚的：请查看表格视图。",
       "timeline": {
         "moreLanes_other": "另有 {{count}} 种类型",
-        "note": "柱条从开始到结束。菱形为固定时间。截至 {{date}}。",
-        "noteCrowded": "柱条从开始到结束。菱形为固定时间。截至 {{date}}，因此本周的计时会挤在左边缘：表格视图按顺序列出它们。",
         "summary_other": "未来 {{days}} 天内有 {{count}} 个计时，分属 {{lanes}} 种类型。"
       }
     },
@@ -8068,6 +8155,7 @@
         "industry": "工业",
         "mail": "邮件",
         "calendar": "游戏内日历",
+        "fleet": "舰队行动",
         "structures": "建筑",
         "skills": "技能"
       },
@@ -11218,6 +11306,7 @@
     "summary": {},
     "yield": {},
     "altColonies": {
+      "notRefreshed": "无法刷新，正在显示已保存的数据：{{names}}。",
       "switchTo": "切换到 {{name}}",
       "noColonies": "没有殖民地：{{names}}。",
       "skipped": "已跳过，无行星权限：{{names}}。"
@@ -11375,7 +11464,7 @@
         "lowsec": "低安",
         "nullsec": "零安"
       },
-      "noOrigin": "我们无法确定你在哪里：你没有殖民地，也没有已知位置。请使用地图查看某个星系有哪些行星类型。",
+      "noOrigin": "没有殖民地，也没有已知位置。请选择搜索起点星系。",
       "failed": "星系数据未能加载。请稍后再试。",
       "nullsecNote": "零安：行星的海关办公室旁可能有天钩。你仍然通过海关办公室出口。",
       "pinCommandCenter": "指挥中心",
@@ -11473,8 +11562,6 @@
     "colonyCustomsAssumed": "设置前假定为 {{percent}}%",
     "customsAssumedNote": "假定海关税 {{percent}}%：{{names}}",
     "customsSetOnPlan": "在计划中设定税率",
-    "customsSetInPlanner": "在“制造特定产品”中设定税率",
-    "flowPerDay": "个/天",
     "flowTier": "等级",
     "percentInvalid": "请输入 0 到 100。",
     "legItem": "物品",
@@ -11630,6 +11717,8 @@
         "title": "添加一颗{{aType}}行星",
         "have": "你有{{types}}",
         "nearest": "距离 <place>{{system}}</place> 最近",
+        "searchFrom": "搜索起点",
+        "yourPlanets_other": "你的 {{count}} 颗行星",
         "looking": "正在附近查找",
         "noneNear": "{{count}} 跳内没有。",
         "unlocks_other": "可解锁 {{count}} 种产品",
@@ -11655,6 +11744,7 @@
         "subEmpty": "添加产品和每日数量",
         "setAmount": "设定想要的数量",
         "amount": "每天 {{made}}/{{goal}}",
+        "shortTip": "你的行星每天生产 {{made}} 个，距离目标还差 {{short}} 个。",
         "find": "查找产品",
         "second": "在 {{planet}} 上添加第二座{{product}}工厂",
         "first_other": "在 {{planet}} 上添加 {{count}} 座{{product}}工厂",
@@ -11694,8 +11784,8 @@
         "items_other": "{{count}} 种物品",
         "route": "路线",
         "m3": "每趟 m³",
-        "perDay": "每天",
-        "factories": "工厂数",
+        "perDay": "每天所需",
+        "factories": "所需工厂数",
         "from": "来源",
         "basis": "依据",
         "basisText": {
@@ -11767,9 +11857,6 @@
       "copyFailed": "复制失败"
     },
     "status": {},
-    "statusFilter": {
-      "count_other": "{{count}} 个殖民地"
-    },
     "noExtractors": "没有提取器",
     "haulWord": {},
     "today": {},
@@ -11836,16 +11923,13 @@
         "unmeasured": "目前看不到待办事项，但部分殖民地尚无详情"
       },
       "minutes": {
-        "all_other": "约 {{count}} 分钟",
-        "own_other": "你自己的约 {{count}} 分钟"
+        "all_other": "约 {{count}} 分钟"
       },
       "notCounted": {
-        "alts": "小号的殖民地",
         "line": "未计入：{{items}}",
         "colonies_other": "{{count}} 个无详情的殖民地",
         "steps_other": "{{count}} 个没有 ISK 估算的步骤"
       },
-      "showAlts": "显示小号的殖民地",
       "adviceFailed": "暂无快速改进和 ISK 数值。时间仍然准确。",
       "group": {
         "now": "立即处理",
@@ -11947,6 +12031,7 @@
     }
   },
   "piShared": {
+    "planetOf": "{{planet}}（{{character}}）",
     "systemLabel": "星系 #{{id}}",
     "budgetBarLabel": "已用{{axis}}",
     "roomForItem": "{{count}}x {{pin}}",
@@ -11982,10 +12067,10 @@
     "verb": {},
     "layoutPin": "{{count}}× {{pin}}",
     "priceLine": {
-      "rate": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税",
-      "rateAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除 {{percent}}% 海关税（假定）",
-      "mixed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税",
-      "mixedAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除海关税（部分税率为假定）",
+      "rate": "按<hub>{{hub}}</hub>价格估算，已扣除 <customs>{{percent}}% 海关税</customs>",
+      "rateAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除 <customs>{{percent}}% 海关税</customs>（假定）",
+      "mixed": "按<hub>{{hub}}</hub>价格估算，已扣除<customs>海关税</customs>",
+      "mixedAssumed": "按<hub>{{hub}}</hub>价格估算，已扣除<customs>海关税</customs>（部分税率为假定）",
       "nearest_other": "离你的殖民地最近：{{hub}}，{{count}} 跳"
     },
     "heads_other": "{{count}} 个钻头",
@@ -13660,6 +13745,10 @@
         "title": "舰队行动即将开始",
         "body": "{{character}}：{{op}} 将在 30 分钟内开始。"
       },
+      "fleetOpPosted": {
+        "title": "舰队行动已发布",
+        "body": "{{op}}\n{{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "加入 {{community}} 的申请",
         "body": "{{name}} 申请加入 {{community}}，正在等你放行。"
@@ -13675,6 +13764,11 @@
         "lossTitle": "新的损失索赔",
         "lossBody": "{{name}} 就 {{op}} 提交了损失索赔。打开查看。",
         "someone": "一名飞行员"
+      },
+      "fleetInviteSent": {
+        "waitlistTitle": "候补邀请已发出",
+        "signupTitle": "舰队邀请已发出",
+        "body": "{{op}}。请在 EVE 中接受。"
       },
       "corpTaxBookSyncStopped": {
         "title": "自动同步已停止",
@@ -14906,6 +15000,8 @@
       "range30d": "30 天",
       "range90d": "90 天",
       "range1y": "1 年",
+      "change": "{{range}}内 {{change}}",
+      "latest": "最新均价",
       "summaryHi": "最高",
       "summaryLo": "最低",
       "summaryMedian": "中位数",
@@ -15700,6 +15796,10 @@
       "label": "在 EVE 中打开",
       "caption": "从“显示信息”窗口、行菜单或合同中，在你的 EVE 客户端里打开物品、飞行员、军团、合同或市场；或从请求中向社群成员打开一封新邮件。"
     },
+    "fleetInvite": {
+      "label": "舰队邀请",
+      "caption": "当你是舰队指挥官时，从舰队行动的候补名单或报名中邀请飞行员。"
+    },
     "corp": {
       "label": "军团",
       "caption": "解锁军团页面：钱包、任务、资产、成员、建筑和月矿开采。需要总监、会计、空间站管理员或工厂经理角色。"
@@ -16048,7 +16148,7 @@
         "delete": "设置 › 登出与删除 › 删除所有数据，会从我们的服务器移除每个角色的已同步数据以及记录哪些角色属于你的记录，然后清除此设备。另一台已登录的设备保留自己的副本，并可将其同步回来。“登出所有角色”只清除此设备。“删除所有数据”还会提供退出你的社群的选项（默认勾选），这会立即删除你在其中共享的内容，以及你的请求和承诺；取消勾选则留在其中。社群管理员无法退出，因此你管理的社群会被跳过：请移交或删除它，删除会对每位成员生效。连续 90 天没有同步的角色会被自动移出其社群。SRP 申请和军团税簿条目属于军团的记录，会随军团保留；“我的数据会保存多久？”说明了它们何时删除。你为联盟或某个链接创建的共享舰队行动也会被删除。为军团或社群创建的行动会保留，你在他人行动中的报名和出勤记录也一样，直到行动结束后 30 天。",
         "install": "<link>设置 › 应用与备份 › 安装此应用</link>会显示适用于你浏览器的步骤，如果浏览器支持，还会显示安装按钮。在 iPhone 和 iPad 上，安装也是通知能够工作的前提。",
         "update": "应用会在后台自动更新。若要立即获取新版本，请前往设置 › 应用与备份，点击“立即更新”或“检查更新”。它会检查并重新加载。",
-        "pushKinds": "已知时间的警报：技能等级完成、训练停止或队列结束、工业作业完成（你的或你军团的）、快递送达到期、合同或市场订单即将到期、克隆体跳跃就绪、行星开发采集完成或采集器到期、日历事件开始、建筑燃料不足，以及 EVE 计时器，如增强结束。“关闭应用时警报”会加入 EVE 自己的通知，如建筑遭到攻击、附近的入侵和可突袭的天钩，以及（如果你添加了邮件）新邮件，对你为其开启的每个角色生效。其他一切，包括社群警报，都需要应用保持打开。静默时段（每日不推送的时间窗口，按设备设置）会让所有应用关闭时的推送静音；这些警报仍会出现在你的警报列表中。请在设置 › 通知中开启。",
+        "pushKinds": "已知时间的警报：技能等级完成、训练停止或队列结束、工业作业完成（你的或你军团的）、快递送达到期、合同或市场订单即将到期、克隆体跳跃就绪、行星开发采集完成或采集器到期、日历事件开始、建筑燃料不足，以及 EVE 计时器，如增强结束。“关闭应用时警报”会加入 EVE 自己的通知，如建筑遭到攻击、附近的入侵和可突袭的天钩，以及（如果你添加了邮件）新邮件，对你为其开启的每个角色生效。其他一切，包括社群警报，都需要应用保持打开。静默时段（每日不推送的时间窗口，按设备设置）会让应用关闭时除舰队邀请外的所有推送静音；这些警报仍会出现在你的警报列表中。请在设置 › 通知中开启。",
         "permissions": "EVE 只在登录时授予权限，因此普通登录会请求页面读取的所有内容，包括军团数据、建筑市场和跳跃疲劳。军团数据只会在角色的军团职务允许的范围内读取。想要更少？在登录页面选择<custom>使用自定义权限登录</custom>，取消勾选你不想分享的内容；只有技能、技能队列和建筑查询是必需的。之后为某个角色再次登录时，会一次性请求它缺少的权限，你取消勾选的除外。可在设置 › 权限中添加更多；在 <ccp>EVE 的已授权应用页面</ccp>撤销。写入 EVE 的权限会在你首次使用相关功能时请求。“关闭应用时警报”为每个角色单独设有权限，仅限通知，以及（如果你添加）位置（附近警报）和邮件头（新邮件警报）。服务器舰队追踪还需要一项权限，即舰队读取，在你首次为某次行动开启时请求，并保留你已授予的权限。",
         "dataLag": "EVE 的数据不是实时的。Neocom Desk 会将角色自己的数据复用 10 分钟（物品名称等游戏常量为一天），或直到 EVE 表示可能变化，以较晚者为准，因此在页面之间切换时不会重复请求。EVE 还会把部分数据延迟几分钟，军团数据约延迟一小时，所以较短的计时器可能已经结束。页面标题旁的时效标记显示其数据有多旧：超过一小时显示琥珀色，超过一天显示红色。窄屏幕上会隐藏它；<data>设置 › 缓存数据</data>列出了每个数据源。“刷新”按钮会立即再次向 EVE 请求。",
         "alerts": "警报就是铃铛面板（按 A）。应用打开时，它会检查每个角色，并针对你在设置 › 通知中启用的事件发出警报。应用关闭时，技能完成等已知时间的警报会提前最多 72 小时安排，并推送到开启了通知的设备。“关闭应用时警报”默认关闭，需要你按角色启用：你要为该角色再授权一次，权限在登录前列出（通知，以及你选择包含的位置和邮件），我们的服务器大约每 15 分钟检查一次 EVE 的通知和该角色所在的星系，并通过 Google 的推送服务推送你所选类型的警报及其文字，以及你设定的跳数范围内的任何入侵或可突袭的天钩。任何登录之前，Neocom Desk 都会列出它将请求的权限及原因，包括邮件，你可以不包含邮件或位置。如果你包含邮件，我们的服务器只读取你的邮件头，从不读取邮件内容，并通过 Google 的推送服务把每封新邮件的发件人和主题推送到你的设备。发件人和主题会经过该服务，并显示在弹窗中，因此可能出现在锁屏上。我们的服务器只保留它处理过的最新一封邮件的编号，不保留任何邮件。关闭“关闭应用时警报”会删除该令牌。静默时段按设备设置，会在每天的一个时间窗口内暂停推送（你可以让遭受攻击的警报通过）；其时间和时区会随设备注册一并存储。在 iPhone 和 iPad 上，请先安装应用。",
@@ -16143,8 +16243,8 @@
           "crashes": "崩溃报告：错误、发生错误的页面和最近请求的地址，其中可能包含 EVE 角色或物品 ID。应用不会附带你的 IP 地址；请求和响应正文从不捕获；EVE 令牌会先被清除。使用统计：你打开的每个页面、停留多久，以及你使用的每个功能或控件（添加小组件、对表格排序或导出、复制、更改设置、添加角色、开启警报或同步授权）都会在 PostHog 中仅按名称计数，绝不含 ID、搜索内容或你选择的值，也不与你的角色关联。可在设置 › 应用与备份 › 统计分析中关闭。",
           "shareLinks": "分享链接：你分享的估价、装配、方向扫描或勘测（物品、扫描文本、勘测的位置和备注，以及发起者或粘贴扫描者的角色名称），存放在随机链接 ID 下，不含账号或角色 ID。任何持有链接的人都能读取，任何持有勘测链接的人都能添加扫描。它在 7 天后失效，随后自动删除，最多延迟一天。无法提前删除。",
           "removal": "移除角色只会清除它在此设备上的数据；重新添加后会恢复其已同步的副本。该副本在没有任何设备同步 90 天后删除，也可立即通过设置 › 登出与删除 › 删除所有数据删除。",
-          "fleetOps": "你设为“私有”的舰队行动保留在此设备上。你与军团、联盟、社群或任何持有链接的人共享的行动存放在我们的服务器（Google Firebase）上：行动及其标准装配、报名和候补名单（角色名称和 ID、舰船、装配、职责，以及飞行员若共享则含技能检查），还有出勤记录，其中包含在舰队中出现过的每位飞行员的角色 ID，包括从未使用过 Neocom Desk 的飞行员，以及时间、舰船和星系。补偿损失的行动还会存储其条款和每份损失申请：飞行员的名字和 ID、击毁报告链接、损失发生的时间和所用舰船、其价值、申请状态、金额以及行动创建者写下的任何理由。行动创建者也可以根据某位飞行员的击毁报告为其添加申请。申请只有相关飞行员和行动创建者能看到，并会随行动一同移除。为了找到与你共享的行动，应用在打开且在线时，会把每个已登录角色的短期 EVE 访问令牌发送到我们的服务器：你持有的共享行动正在进行时约每分钟一次，你持有其他共享行动时每 5 分钟一次，其余情况每 30 分钟一次。服务器会验证它，可能用它读取该角色的军团职务，且不会存储它。如果舰队指挥官为某次行动开启服务器追踪，我们的服务器还会使用指挥官的舰队读取权限，每分钟从 EVE 读取一次该舰队的成员，写入上述出勤记录，并在 12 小时后或行动结束时自动停止。",
-          "writes": "仅在你操作时才写入 EVE：打开邮件会在 EVE 中将其标为已读，回复日历邀请会发送你的答复，邮件会通过你的账号发送你写的内容（社群邀请邮件和承诺邮件在你点击发送后也是如此，SRP 军官批准或拒绝时发给飞行员的结果邮件也是），将装配保存到 EVE 会在那里创建或替换它，路线安全的“在游戏中设置航点”会替换你的自动导航航点，“在 EVE 中打开”会在你的客户端中打开一个窗口。除此之外绝不会写入任何内容。",
+          "fleetOps": "你设为“私有”的舰队行动保留在此设备上。你与军团、联盟、社群或任何持有链接的人共享的行动存放在我们的服务器（Google Firebase）上：行动及其标准装配、报名和候补名单（角色名称和 ID、舰船、装配、职责，以及飞行员若共享则含技能检查），还有出勤记录，其中包含在舰队中出现过的每位飞行员的角色 ID，包括从未使用过 Neocom Desk 的飞行员，以及时间、舰船和星系。如果舰队指挥官从行动中邀请飞行员，还会存储邀请时间、向该飞行员发送弹出通知的次数以及最后一次发送的时间，直到该行动被删除。补偿损失的行动还会存储其条款和每份损失申请：飞行员的名字和 ID、击毁报告链接、损失发生的时间和所用舰船、其价值、申请状态、金额以及行动创建者写下的任何理由。行动创建者也可以根据某位飞行员的击毁报告为其添加申请。申请只有相关飞行员和行动创建者能看到，并会随行动一同移除。为了找到与你共享的行动，应用在打开且在线时，会把每个已登录角色的短期 EVE 访问令牌发送到我们的服务器：你持有的共享行动正在进行时约每分钟一次，你持有其他共享行动时每 5 分钟一次，其余情况每 30 分钟一次。服务器会验证它，可能用它读取该角色的军团职务，且不会存储它。如果舰队指挥官为某次行动开启服务器追踪，我们的服务器还会使用指挥官的舰队读取权限，每分钟从 EVE 读取一次该舰队的成员，写入上述出勤记录，并在 12 小时后或行动结束时自动停止。",
+          "writes": "仅在你操作时才写入 EVE：打开邮件会在 EVE 中将其标为已读，回复日历邀请会发送你的答复，邮件会通过你的账号发送你写的内容（社群邀请邮件和承诺邮件在你点击发送后也是如此，SRP 军官批准或拒绝时发给飞行员的结果邮件也是），将装配保存到 EVE 会在那里创建或替换它，路线安全的“在游戏中设置航点”会替换你的自动导航航点，“在 EVE 中打开”会在你的客户端中打开一个窗口，舰队行动中的“邀请”会向该飞行员发送舰队邀请。除此之外绝不会写入任何内容。",
           "export": "备份（设置 › 应用与备份）是经密码加密的文件，包含登录令牌。只有在你点击按钮时才会生成，且只保存在你指定的位置。我们永远看不到它。"
         },
         "privacyLink": "完整详情见<privacy>隐私政策</privacy>。"
@@ -16364,6 +16464,7 @@
         "newCalendarEvent": "新日历事件",
         "calendarEventStarting": "日历事件即将开始",
         "fleetOpStarting": "舰队行动即将开始",
+        "fleetOpPosted": "舰队行动已发布",
         "contractAccepted": "合同已接受",
         "contractCompleted": "合同已完成",
         "contractFailed": "合同失败",
@@ -16386,12 +16487,20 @@
         "vettingShared": "新审查报告",
         "corpTaxBookSyncStopped": "军团税簿自动同步已停止",
         "claimFiled": "新 SRP 或损失申请",
+        "fleetInviteSent": "舰队邀请已发送",
         "priceAlertTriggered": "快捷栏价格警报",
         "shipLost": "舰船损失",
         "characterNeedsLogin": "角色需要重新登录"
       },
       "vettingSharedHint": "飞行员向你的军团分享报告时发送。会送达过去 30 天内打开过审查页面的审查员。",
       "claimFiledHint": "飞行员提交 SRP 申请，或对你创建的舰队行动提交损失申请时发送。SRP 申请会送达过去 30 天内打开过 SRP 的 SRP 军官。",
+      "fleetInviteSentHint": "当舰队指挥官从你已报名或正在候补的舰队行动中邀请你时发送。第一次邀请在静默时段内也会送达。",
+      "fleetOpPosted": {
+        "whichOps": "哪些行动",
+        "postedTo": "发布给",
+        "flyableOnly": "仅限有我能驾驶的舰船的行动",
+        "nothingPicked": "每项至少选择一个，否则不会有警报。"
+      },
       "corpTaxBookSyncStoppedHint": "我们的服务器停止你军团的自动同步时发送。会送达过去 30 天内打开过军团税簿的账簿编辑者。",
       "extractorExpiringHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。行星开发始终显示真实的到期时间。",
       "mercenaryDenReinforcedHint": "最多提前 72 小时送达，即使应用已关闭。请至少以这个频率打开应用以保持最新。提前结束增强的巢穴仍可能发出该警报。",
@@ -16458,6 +16567,7 @@
         "feed": "警报"
       },
       "columnWarnAhead": "提前提醒",
+      "columnOptions": "选项",
       "columnCharacters": "角色",
       "topicsLabel": "主题",
       "backToTopics": "所有主题",
@@ -16535,7 +16645,7 @@
         "coveredUntil": "覆盖到 {{time}}。打开应用可延长。",
         "loginTitle": "关闭时：攻击、战争、邮件、附近",
         "serverTitle": "关闭时：价格、社区、理赔",
-        "serverDetail": "价格警报、社区动态、审查分享和理赔。无需登录。",
+        "serverDetail": "价格警报、社区动态、审查分享、理赔和舰队邀请。无需登录。",
         "quietAttacks": "应用关闭时 {{start}} 至 {{end}}。攻击警报仍会送达。",
         "quietAll": "应用关闭时 {{start}} 至 {{end}}。",
         "testTitle": "测试",
@@ -18036,7 +18146,6 @@
       "jumps": "跳跃",
       "npcKills": "NPC 击杀",
       "last24h": "24 小时：{{count}}",
-      "last24hCapped": "24 小时：{{count}}+",
       "barsTitle": "每小时被摧毁的舰船，过去 24 小时",
       "barsStart": "24 小时前",
       "barsEnd": "现在",
@@ -18052,9 +18161,9 @@
       "noReactionsHighsec": "不在高安",
       "stationsFailed": "无法加载空间站",
       "yours": "你在此处的内容",
-      "barsLabel_other": "过去 24 小时内共 {{count, number}} 艘舰船被摧毁，按小时统计",
+      "barsLabel_other": "过去 24 小时内共 {{shown}} 艘舰船被摧毁，按小时统计",
       "shipKillsShort_other": "{{count, number}} 次击杀",
-      "barsCapped": "zKillboard 只返回最新的 200 次击杀，因此最早的几个小时可能缺失。",
+      "barsCapped": "zKillboard 上此处的击杀数超过本页读取的数量，因此最早的几个小时可能缺失。",
       "filterServices": "按服务筛选空间站",
       "noStationsWithServices": "这里没有空间站同时具备所有这些服务。",
       "pvpProfile": "PvP 概况",
@@ -18145,6 +18254,7 @@
     "killReport": {
       "title": "击毁报告",
       "zkill": "在 zKillboard 上查看",
+      "iskLost": "损失 ISK",
       "fitPrice": "装配价格",
       "damage": "伤害",
       "damageTaken": "承受伤害 {{amount}}",
@@ -18152,7 +18262,25 @@
       "other": "其他",
       "droppedKey": "高亮 = 掉落",
       "droppedCount": "掉落 {{quantity}}",
-      "attackers": "攻击者"
+      "attackers": "攻击者",
+      "story": {
+        "tab": "附近击杀",
+        "map_other": "{{system}}及{{count}}跳内星系的地图",
+        "spot": "损毁地点：{{place}}",
+        "scopeArea": "{{system}}及周边一跳，前后一小时 · zKillboard",
+        "scopeSystem": "{{system}}，前后一小时 · zKillboard",
+        "thisKill": "本次击杀",
+        "pod": "＋太空舱",
+        "minutes": "{{offset}}分钟",
+        "tie": {
+          "attackerLost": "攻击者损失",
+          "victimScored": "受害者参与",
+          "sameAttackers": "相同攻击者",
+          "corpmateLost": "同军团损失"
+        },
+        "failed": "无法从 zKillboard 读取附近的击杀。",
+        "more_other": "另有 {{count}} 次击杀未列出"
+      }
     },
     "sovRaids": {
       "noAlliance": "该角色不在任何联盟中，没有需要防守的星域。",
@@ -18257,6 +18385,7 @@
           "highsec": "高安星系",
           "station": "提供某项服务的 NPC 空间站",
           "incursion": "入侵",
+          "winterNexus": "凛冬将至冰风暴",
           "hole": "Thera / Turnur 虫洞",
           "agent": "任务代理人",
           "fw": "势力战争星系"
@@ -18396,6 +18525,7 @@
         "sov": "主权持有者",
         "factionWarfare": "势力战争",
         "incursions": "入侵",
+        "winterNexus": "凛冬将至",
         "manufacturingCost": "制造成本指数",
         "npcJobFee": "NPC 空间站制造费用",
         "reactionCost": "反应成本指数"
@@ -18508,6 +18638,14 @@
         "legend": "已标记区域：{{system}} 周围 {{radius}}",
         "radiusValue_other": "{{count}} 跳",
         "off": "关闭"
+      },
+      "sighting": {
+        "figure_other": "{{count}} 次损失 · {{age}}",
+        "fresh": "最近 3 小时",
+        "recent": "3–12 小时前",
+        "older": "12–24 小时前",
+        "none": "未见损失",
+        "winterNexusNote": "24 小时内被冰风暴中的萨沙击毁的舰船。冰风暴覆盖距中心 2 跳以内的星系"
       }
     },
     "pilot": {
@@ -19185,9 +19323,9 @@
     "kills": {
       "loading": "正在加载 zKillboard 击杀…",
       "unavailable": "zKillboard 不可用",
-      "count_other": "{{count}} 次玩家击杀",
-      "at_other": "{{location}}有 {{count}} 次击杀，最近一次在 {{time}}前",
-      "elsewhere_other": "星系内其他位置有 {{count}} 次击杀，最近一次在 {{time}}前",
+      "count_other": "{{shown}} 次玩家击杀",
+      "at_other": "{{location}}有 {{shown}} 次击杀，最近一次在 {{time}}前",
+      "elsewhere_other": "星系内其他位置有 {{shown}} 次击杀，最近一次在 {{time}}前",
       "onPath": "在你的路线上",
       "bubbles": "击毁报告中有拦截舰或 HIC",
       "smartbombs": "涉及智能炸弹",
@@ -19196,7 +19334,7 @@
       "modal": {
         "system": "{{system}}，最近一小时",
         "systemDay": "{{system}}，最近 24 小时",
-        "summary_other": "{{count}} 次击杀",
+        "summary_other": "{{shown}} 次击杀",
         "summaryPlaces": "{{places}} 处共 {{kills}}",
         "lastKill": "最近一次在 {{time}}前",
         "hullOn": "{{total}} 次击杀中有 {{count}} 次为 {{hull}}",
@@ -22245,7 +22383,7 @@
       "hubMenu": "读数中的中心，强调色加虚线下划线：打开应用设置 · <page>、中心网格和该页的百分比",
       "infoTooltip": "? 圆圈：解释一个术语（InfoTooltip）",
       "chartPoint": "图表上高亮的柱或点：悬停或轻触可读取该点（ChartHover）",
-      "addPreview": "添加面板列表下方的读数：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
+      "addPreview": "添加面板中紧邻该行的卡片：悬停或键盘聚焦某个模块行，查看添加后的变化（触屏上不显示）",
       "infoButton": "ⓘ IconButton：打开显示信息或说明对话框",
       "pencil": "数值后的淡色铅笔：就地编辑",
       "editGenerated": "应用生成文本（邮件预览）下方的编辑：保存后以你的版本为准发送；出现“已编辑”标签，“使用标准邮件”可还原",
@@ -23304,7 +23442,8 @@
       "noReport": {
         "waiting": "暂无报告",
         "declined": "飞行员已婉拒",
-        "hint": "飞行员分享之前没有可读内容。"
+        "hint": "飞行员分享之前没有可读内容。",
+        "withdrawn": "请求已撤回"
       },
       "characters": {
         "title": "已声明的角色",
@@ -23336,7 +23475,7 @@
       "requested": "发起了审查",
       "decided": "记录了一项签批",
       "declined": "婉拒",
-      "withdrew": "撤回"
+      "withdrew": "撤回了请求"
     },
     "decision": {
       "title": "决定",
@@ -23793,9 +23932,12 @@
       "mail": "邮件",
       "mailNone": "未发送",
       "nothingShared": "尚未分享任何内容",
-      "nothingSharedHint": "{{name}} 分享其角色后，报告会显示在此处。对方也可以婉拒。"
+      "nothingSharedHint": "{{name}} 分享其角色后，报告会显示在此处。对方也可以婉拒。",
+      "leftHint": "{{name}} 已离开军团，无法再分享。",
+      "leftTitle": "未分享任何内容"
     },
     "requestRow": {
+      "waiting": "等待中",
       "waitingFor": "等待 {{name}}",
       "asked": "{{age}}发起",
       "askedBy": "{{age}}由 {{name}} 发起",
@@ -23844,7 +23986,8 @@
       "mail-cooldown": "该成员不到一天前已收到过邮件。",
       "esi-backoff": "EVE 服务器繁忙。请几分钟后重试。",
       "esi-error": "EVE 服务器没有响应。请几分钟后重试。",
-      "esi-forbidden": "EVE 拒绝了该登录。请重新登录。"
+      "esi-forbidden": "EVE 拒绝了该登录。请重新登录。",
+      "request-withdrawn": "军团已撤回此请求，无需再分享任何内容。"
     },
     "copyFailed": "无法复制",
     "kills": {
@@ -23863,6 +24006,13 @@
       "cleanHint": "zKillboard 上没有这些角色过去 12 个月的任何记录。这只是一个结果，而不是清白证明：它只显示已被提交到该站点的内容。",
       "topEntry": "{{name}} {{count}}",
       "soloValue": "{{percent}}%"
+    },
+    "withdraw": {
+      "action": "撤回",
+      "rowLabel": "撤回发给 {{name}} 的请求",
+      "done": "已撤回发给 {{name}} 的请求",
+      "failed": "未能撤回发给 {{name}} 的请求。{{reason}}",
+      "leftCorp": "已离开军团"
     }
   },
   "videos": {
@@ -23890,10 +24040,6 @@
       "industry": {
         "name": "制造、出售、查看利润",
         "summary": "选择一项制造，决定每个部件自制还是购买，然后跟踪每笔销售直到得出真实利润。"
-      },
-      "pi": {
-        "name": "行星工业",
-        "summary": "查看哪些殖民地即将停工，修复它们，并找出在空闲行星上最值得生产的东西。"
       },
       "moons": {
         "name": "月矿开采",
@@ -24052,7 +24198,6 @@
       "chapters": {
         "skills": "技能计划与队列",
         "industry": "制造、销售与利润",
-        "pi": "行星工业演示",
         "communities": "与朋友一起玩",
         "notifications": "警报与通知"
       },
@@ -24678,9 +24823,26 @@
       "waiting": "候补中",
       "actions": "操作",
       "meta_other": "{{count}} 人候补，最久 {{longest}}",
-      "inviteHint": "要邀请飞行员，请复制其名字并粘贴到舰队窗口的邀请框中。",
       "moveToTop": "移到最前",
       "remove": "从候补名单移除"
+    },
+    "invite": {
+      "action": "邀请",
+      "again": "再次邀请",
+      "sent": "已邀请",
+      "sentAgo": "{{ago}}前已邀请",
+      "failed": "邀请失败",
+      "noAnswer": "无回应",
+      "failedFor": "{{name}}：{{reason}}",
+      "unrecorded": "{{name}} 已在 EVE 中收到邀请，但没有收到应用的弹出通知。",
+      "accept": "请在 EVE 中以 {{name}} 接受邀请。",
+      "grantTitle": "邀请加入舰队",
+      "grantHint": "EVE 只会询问一次。在此之前，请复制飞行员的名字并粘贴到舰队窗口的邀请框中。",
+      "noFleet": "你在 EVE 中不在舰队里。请先组建舰队，然后再次邀请。",
+      "offline": "你已离线。未发送任何内容。",
+      "unconfirmed": "EVE 没有回应，邀请可能已发送，也可能没有。",
+      "refused": "EVE 回应：{{message}}",
+      "unknown": "EVE 拒绝了邀请。"
     },
     "attendance": {
       "title": "出勤",

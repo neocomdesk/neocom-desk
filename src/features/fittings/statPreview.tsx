@@ -1,7 +1,13 @@
 import { Fragment, useMemo, type ReactNode } from 'react';
 import { StatChange } from '@/components/ui';
 import type { FittingStatsDelta, StatChangeKey } from '@/engine/fittings/variationDelta';
-import { StatPreviewContext, useChangedKeys, type Changes } from './statPreviewContext';
+import {
+  StatPreviewAfterContext,
+  StatPreviewBeforeContext,
+  StatPreviewContext,
+  useChangedKeys,
+  type Changes,
+} from './statPreviewContext';
 
 export function StatPreviewProvider({
   delta,
@@ -17,7 +23,15 @@ export function StatPreviewProvider({
         : null,
     [delta]
   );
-  return <StatPreviewContext.Provider value={changes}>{children}</StatPreviewContext.Provider>;
+  return (
+    <StatPreviewContext.Provider value={changes}>
+      <StatPreviewBeforeContext.Provider value={delta?.before ?? null}>
+        <StatPreviewAfterContext.Provider value={delta?.after ?? null}>
+          {children}
+        </StatPreviewAfterContext.Provider>
+      </StatPreviewBeforeContext.Provider>
+    </StatPreviewContext.Provider>
+  );
 }
 
 export function PreviewedFigure({

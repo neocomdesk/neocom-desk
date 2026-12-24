@@ -23,11 +23,8 @@ export interface PackedRows {
   hidden: number;
 }
 
-export interface PackedLane<K> extends PackedRows {
-  key: K;
-}
-
 const MOMENT_SHARE = 0.02;
+const TOUCHING_MS = 5_000;
 export const DOWNTIME_UTC_HOUR = 11;
 const DOWNTIME_START_MS = DOWNTIME_UTC_HOUR * HOUR_MS;
 const DOWNTIME_LENGTH_MS = 15 * MINUTE_MS;
@@ -51,7 +48,7 @@ const opens = (moment: Extent, bar: Extent) =>
   moment.moment !== undefined && moment.moment === bar.start;
 
 const clashes = (a: Extent, b: Extent) =>
-  a.to > b.from && a.from < b.to && !opens(a, b) && !opens(b, a);
+  a.to - b.from > TOUCHING_MS && b.to - a.from > TOUCHING_MS && !opens(a, b) && !opens(b, a);
 
 export function packLane(
   spans: readonly TimelineSpan[],
@@ -88,19 +85,6 @@ export function packLane(
     });
   }
   return { marks, rows: rows.length, hidden };
-}
-
-export function packLanes<K>(
-  groups: ReadonlyMap<K, readonly TimelineSpan[]>,
-  window: TimeWindow,
-  maxRows = Infinity
-): PackedLane<K>[] {
-  const lanes: PackedLane<K>[] = [];
-  for (const [key, spans] of groups) {
-    const lane = packLane(spans, window, maxRows);
-    if (lane.marks.length > 0) lanes.push({ key, ...lane });
-  }
-  return lanes.sort((a, b) => a.marks[0]!.atMs - b.marks[0]!.atMs);
 }
 
 export function downtimeWindows(window: TimeWindow): TimeWindow[] {

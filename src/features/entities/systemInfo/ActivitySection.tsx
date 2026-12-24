@@ -3,7 +3,7 @@ import { sum } from '@/engine/math';
 import { STALE_AFTER } from '@/esi/cache';
 import { shipKillHeatColor } from '@/engine/route/killHeat';
 import { loadSystemActivity } from '@/features/route/routeSafetyData';
-import { formatNumber } from '@/lib/numberLocale';
+import { formatAtLeast, formatNumber } from '@/lib/numberLocale';
 import { useWindowedLoad } from '@/lib/useAsyncLoad';
 import { BarChart } from './BarChart';
 import { InfoSection } from './InfoSection';
@@ -25,8 +25,8 @@ export function ActivitySection({ systemId }: { systemId: number }) {
   const jumps = esi?.jumps ? (esi.jumps.get(systemId) ?? 0) : null;
   const dayOf = (field: 'ships' | 'pods') =>
     day?.ok
-      ? t(day.value.capped ? 'placeInfo.system.last24hCapped' : 'placeInfo.system.last24h', {
-          count: formatNumber(day.value.lastDay[field]),
+      ? t('placeInfo.system.last24h', {
+          count: formatAtLeast(day.value.lastDay[field], day.value.capped),
         })
       : undefined;
   const show = (value: number | null) => (value === null ? NO_DATA : formatNumber(value));
@@ -58,7 +58,10 @@ export function ActivitySection({ systemId }: { systemId: number }) {
             <>
               <BarChart
                 counts={summary.hourlyShips}
-                label={t('placeInfo.system.barsLabel', { count: sum(summary.hourlyShips) })}
+                label={t('placeInfo.system.barsLabel', {
+                  count: sum(summary.hourlyShips),
+                  shown: formatAtLeast(sum(summary.hourlyShips), summary.capped),
+                })}
                 startLabel={t('placeInfo.system.barsStart')}
                 endLabel={t('placeInfo.system.barsEnd')}
               />

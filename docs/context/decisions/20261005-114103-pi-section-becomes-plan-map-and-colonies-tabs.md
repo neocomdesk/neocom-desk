@@ -1,6 +1,6 @@
 # Scope decisions — PI section becomes Plan, Map and Colonies tabs; Advisor retires
 
-_Recorded 2026-10-05. Spec, mockups and reference shots: [`docs/design/pi-tabs/`](../../design/pi-tabs/README.md)._
+_Recorded 2026-10-05. Spec and mockups: `docs/design/pi-tabs/`, deleted 2026-12-23 and kept in git history._
 
 - **Plan is the landing tab, Map is the explorer, and Colonies is the daily check.** Plan is a question-first coach. It opens on "Make more from my planets" when the pilot has colonies and on "Find the best thing to build" when they have none. It answers in one plain sentence per planet, then gives an in-game checklist. Map is the visual explorer: planet types against the product tiers, pre-marked from the pilot's colonies, with what-if planet types. Colonies is what a pilot opens every day: what needs doing, and by when. The goal planner answered the rarest question first, and a new-player panel froze on a map-first landing.
 - **The Advisor is split three ways, and the tab retires.** Its optimisation half (what each planet should make) moves to Plan. Its fault-finding half (stopped extractors, idle factories, full storage) moves to Colonies. Its unbuilt-planet cards ("where to put a new colony") move to the Map. No PI surface keeps the name Advisor.

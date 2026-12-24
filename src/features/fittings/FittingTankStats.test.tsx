@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import '@/i18n';
 import { neutralExtendedStats } from '@/engine/fittings/__fixtures__/fittingStats';
 import type { FittingStats } from '@/engine/fittings/types';
+import { StatPreviewProvider } from './statPreview';
 import { CapacitorFacts, SustainedTankReadout, TankFacts } from './FittingTankStats';
 
 const typeName = (typeId: number) => (typeId === 33101 ? 'Medium Ancillary Armor Repairer' : '?');
@@ -121,5 +122,35 @@ describe('SustainedTankReadout', () => {
   it('renders nothing before there are stats', () => {
     const { container } = render(<SustainedTankReadout stats={null} />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('TankFacts while previewing an add', () => {
+  const tank = (passiveShield: number) => ({
+    ...neutralExtendedStats().tank,
+    passiveShield,
+    burstEffective: 90,
+    sustainedEffective: 50,
+  });
+
+  it('shows figures with no stat key as before to after, with the unit', () => {
+    const before = stats({ tank: tank(10.7) });
+    const after = stats({ tank: tank(12.9) });
+    render(
+      <StatPreviewProvider delta={{ changes: [], count: 0, after }}>
+        <TankFacts stats={before} typeName={typeName} />
+      </StatPreviewProvider>
+    );
+    expect(fact('Passive shield regen')).toContain('10.7 → 12.9 HP/s');
+  });
+
+  it('leaves figures that did not change alone', () => {
+    const before = stats({ tank: tank(10.7) });
+    render(
+      <StatPreviewProvider delta={{ changes: [], count: 0, after: before }}>
+        <TankFacts stats={before} typeName={typeName} />
+      </StatPreviewProvider>
+    );
+    expect(fact('Passive shield regen')).not.toContain('→');
   });
 });

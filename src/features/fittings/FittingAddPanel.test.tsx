@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
@@ -202,7 +202,13 @@ describe('FittingAddPanel', () => {
         ...f,
         modules: [{ slot: 'low' as const, slotIndex: 0, typeId, state: 'active' as const }],
       }));
-      return { preview: { variants, build }, compare, build };
+      const onDelta = vi.fn();
+      return {
+        preview: { variants, build, buildCharge: vi.fn(() => null), onDelta },
+        compare,
+        build,
+        onDelta,
+      };
     }
 
     beforeEach(() => {
@@ -224,17 +230,36 @@ describe('FittingAddPanel', () => {
 
       const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
       await user.hover(dc1);
-      const readout = await screen.findByRole('status');
+      const readout = await screen.findByRole('tooltip');
       expect(readout).toHaveTextContent('Adding Damage Control I');
       expect(readout).toHaveTextContent('EHP 20,000 → 24,000');
       expect(readout).toHaveTextContent('Fits · Can fly');
       expect(compare).toHaveBeenCalledTimes(1);
 
       await user.unhover(dc1);
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
 
       await user.click(dc1);
       expect(onAdd).toHaveBeenCalledWith(1, 'low');
+    });
+
+    it('hands the change to the stats column while hovering and clears it after leaving', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { preview, onDelta } = previewProps(24000);
+      renderPanel({ preview });
+
+      const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
+      await user.hover(dc1);
+      await waitFor(() =>
+        expect(onDelta).toHaveBeenCalledWith(
+          expect.objectContaining({ changes: [expect.objectContaining({ key: 'ehp' })] })
+        )
+      );
+      await user.unhover(dc1);
+      await act(() => vi.advanceTimersByTimeAsync(300));
+      expect(onDelta).toHaveBeenLastCalledWith(null);
+      vi.useRealTimers();
     });
 
     it('shows the same readout on keyboard focus and clears on blur', async () => {
@@ -243,10 +268,10 @@ describe('FittingAddPanel', () => {
 
       const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
       act(() => dc1.focus());
-      expect(await screen.findByRole('status')).toHaveTextContent('EHP 20,000 → 24,000');
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('EHP 20,000 → 24,000');
 
       act(() => dc1.blur());
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
 
     it('stays off without a preview prop (touch)', async () => {
@@ -254,7 +279,7 @@ describe('FittingAddPanel', () => {
       renderPanel();
 
       await user.hover(await screen.findByRole('button', { name: /Damage Control I$/ }));
-      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
     });
   });
 

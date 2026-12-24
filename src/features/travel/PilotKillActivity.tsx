@@ -86,7 +86,7 @@ export function PilotKillActivityView({
     return (
       <section ref={resultRef} tabIndex={-1} className="space-y-2 outline-none">
         {heading}
-        <p className="flex flex-wrap items-center gap-3 text-sm text-text-dim">
+        <p className="flex flex-wrap items-center gap-3 text-sm text-text-dim stream:hidden">
           {t(
             zkillFailureKey(
               history.kind === 'failed' ? history.reason : undefined,

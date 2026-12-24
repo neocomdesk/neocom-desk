@@ -1,6 +1,6 @@
 import { sum as sumAll } from '../math';
 import type { PiData } from '@/sde/types';
-import { estimateChain } from './chainEstimate';
+import { estimateChainSteps } from './chainEstimate';
 import { baselineTotal } from './baseline';
 import { haulingOf } from './goalPlanSteps/flows';
 import type { Flow, FlowEnd, JumpsFn, PlannerColony, PlannerPolicy, PriceBooks } from './goalTypes';
@@ -75,16 +75,16 @@ interface Chain {
   thin: ThinSales | null;
 }
 
-function chainOnColonies(
+function* chainOnColonies(
   typeId: number,
   colonies: readonly PlannerColony[],
   allowBuy: boolean,
   ctx: Pick<AccountPlanInput, 'policy' | 'books' | 'jumps' | 'pi' | 'hubTradesPerDay'>
-): Chain | null {
+): Generator<void, Chain | null, void> {
   const { policy, books, jumps, pi } = ctx;
   const trades = ctx.hubTradesPerDay?.get(typeId);
   const cap = salesCapPerDay(trades);
-  const result = estimateChain(
+  const result = yield* estimateChainSteps(
     {
       typeId,
       colonies,
@@ -190,7 +190,7 @@ function aloneGroup(planetId: number, perDay: number): AccountGroup {
 
 export function* planAccount(
   input: AccountPlanInput
-): Generator<AccountProgress, AccountPlan, void> {
+): Generator<AccountProgress | void, AccountPlan, void> {
   const { colonies, policy, books, jumps, candidates, pi, hubTradesPerDay } = input;
   const ctx = { policy, books, jumps, pi, hubTradesPerDay };
   const buying = policy.buyTiers.length > 0;
@@ -218,7 +218,7 @@ export function* planAccount(
   if (buying) {
     for (const c of known) {
       for (const typeId of candidates) {
-        const chain = chainOnColonies(typeId, [c], true, ctx);
+        const chain = yield* chainOnColonies(typeId, [c], true, ctx);
         yield { stage: 'buying', typeId };
         if (chain && chain.iskPerDay > soloFigure.get(c.planetId)!) {
           solo.set(c.planetId, chain);
@@ -237,7 +237,7 @@ export function* planAccount(
       if (free.length < 2) break;
       let best: { chain: Chain; gain: number } | null = null;
       for (const typeId of candidates) {
-        const chain = chainOnColonies(typeId, free, buying, ctx);
+        const chain = yield* chainOnColonies(typeId, free, buying, ctx);
         yield { stage: 'hauling', typeId };
         if (!chain || chain.planetIds.length < 2) continue;
         const gain = chain.iskPerDay - sum(chain.planetIds, soloFigure);

@@ -1,4 +1,5 @@
 import type { SkillPlanRecord } from '@/db';
+import { sameAttributes } from '@/engine/optimizer/bestAttributes';
 import { normalizePlan } from '@/engine/skills/plan';
 import { optimizeAtMarkers } from '@/engine/optimizer';
 import type { BoosterContext, RemapSegment } from '@/engine/optimizer';
@@ -12,6 +13,7 @@ import type {
   PlanPriority,
   PlanStep,
   TrainedSkill,
+  MarkerSetup,
 } from '@/engine/types';
 import {
   markerStepIndices,
@@ -24,6 +26,7 @@ import type { MergedRow } from './queueRows';
 import {
   appendImportedEntries,
   applyReorderSuggestion,
+  isEntryCovered,
   setEntryPriority,
   upsertEntry,
   removeEntry as withoutEntry,
@@ -34,12 +37,24 @@ export type SkillPlanEditable = Pick<SkillPlanRecord, 'entries' | 'markers' | 'm
 
 export type SkillPlanPatch = Partial<SkillPlanEditable>;
 
-export function alignedMarkerAttributes(plan: SkillPlanEditable): (Attributes | null)[] {
+export function alignedMarkerAttributes(plan: SkillPlanEditable): (MarkerSetup | null)[] {
   return normalizeMarkerAttributes(plan.markers, plan.markerAttributes, plan.entries.length);
 }
 
 export function addEntry(plan: SkillPlanEditable, entry: PlanEntry): SkillPlanPatch {
   return { entries: upsertEntry(plan.entries, entry) };
+}
+
+export function extendSkill(plan: SkillPlanEditable, entry: PlanEntry): SkillPlanPatch {
+  const last = plan.entries.findLastIndex((e) => e.skillTypeID === entry.skillTypeID);
+  if (last < 0 || isEntryCovered(plan.entries, entry.skillTypeID, entry.targetLevel)) {
+    return addEntry(plan, entry);
+  }
+  const at = last + 1;
+  const { priority } = plan.entries[last];
+  const entries = plan.entries.toSpliced(at, 0, priority ? { ...entry, priority } : entry);
+  if (!plan.markers) return { entries };
+  return { entries, markers: plan.markers.map((m) => (m >= at ? m + 1 : m)) };
 }
 
 export function setPriority(
@@ -88,7 +103,7 @@ export function removeRemapMarker(plan: SkillPlanEditable, markerIndex: number):
 export function setRemapMarkerAttributes(
   plan: SkillPlanEditable,
   markerIndex: number,
-  attributes: Attributes | null
+  attributes: MarkerSetup | null
 ): SkillPlanPatch {
   const markerAttributes = alignedMarkerAttributes(plan);
   markerAttributes[markerIndex] = attributes;
@@ -120,6 +135,7 @@ export function moveRow(
     rows: readonly MergedRow[];
     activeId: string;
     overId: string;
+    span?: number;
     skills: ReadonlyMap<number, EngineSkill>;
     trainedSkills: ReadonlyMap<number, TrainedSkill>;
   }
@@ -159,16 +175,6 @@ export interface RemapPricingContext {
   booster?: BoosterContext;
 }
 
-function attributesEqual(a: Attributes, b: Attributes): boolean {
-  return (
-    a.intelligence === b.intelligence &&
-    a.memory === b.memory &&
-    a.perception === b.perception &&
-    a.willpower === b.willpower &&
-    a.charisma === b.charisma
-  );
-}
-
 function dropRedundantMarkers(
   entries: readonly PlanEntry[],
   markers: readonly number[],
@@ -195,10 +201,10 @@ function dropRedundantMarkers(
     else markersByStep.set(step, [marker]);
   });
   const kept: number[] = [];
-  let lastKeptAttributes: Attributes | null = null;
+  let lastKeptAttributes: MarkerSetup | null = null;
   for (const segment of resolved.segments) {
     if (!segment.remap) continue;
-    if (lastKeptAttributes && attributesEqual(segment.attributes, lastKeptAttributes)) continue;
+    if (lastKeptAttributes && sameAttributes(segment.attributes, lastKeptAttributes)) continue;
     kept.push(...(markersByStep.get(segment.startIndex) ?? []));
     lastKeptAttributes = segment.attributes;
   }
@@ -211,9 +217,14 @@ export function applyRemapSegments(
   skills: ReadonlyMap<number, EngineSkill>,
   trainedSkills: ReadonlyMap<number, TrainedSkill>
 ): SkillPlanPatch {
+  const setups = segments
+    .filter((s) => s.remap)
+    .map(({ attributes }: { attributes: MarkerSetup }) =>
+      attributes.implants || attributes.accelerator ? attributes : null
+    );
   return {
     markers: segmentsToMarkers(plan.entries, segments, skills, trainedSkills),
-    markerAttributes: [],
+    markerAttributes: setups.some(Boolean) ? setups : [],
   };
 }
 
@@ -312,4 +323,17 @@ export function removeTrainedEntries(
     removed,
     undo,
   };
+}
+
+export function removeEntries(
+  plan: SkillPlanEditable,
+  targets: readonly PlanEntry[]
+): SkillPlanPatch {
+  return targets.reduce<SkillPlanEditable>(
+    (next, { skillTypeID, targetLevel }) => ({
+      ...next,
+      ...removeEntry(next, skillTypeID, targetLevel),
+    }),
+    plan
+  );
 }

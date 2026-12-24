@@ -391,7 +391,7 @@ describe('the Tanoo account', () => {
     expect(view.supply!.rows).toHaveLength(1);
     expect(view.supply!.rows[0]).toMatchObject({
       hostPlanetId: 1,
-      sourcePlanetId: 5,
+      sourcePlanetIds: [5],
       typeId: ELECTROLYTES,
     });
   });
@@ -437,8 +437,8 @@ describe('groups', () => {
     ]);
     expect(view.groups[0].rows.map((row) => row.characterId)).toEqual([ME, ORSA]);
     expect(view.due).toEqual({ own: 1, alts: 1, altCharacters: 1 });
-    expect(view.badgeCount).toBe(1);
-    expect(view.minutes).toEqual({ own: 2, alts: 2 });
+    expect(view.badgeCount).toBe(2);
+    expect(view.minutes).toBe(4);
   });
 
   it('calls a colony due when storage fills before the haul', () => {
@@ -530,10 +530,22 @@ describe('steps', () => {
       entryOf({ ...WATER_ONLY, id: 4 }, { characterId: ORSA, advice: advised(4, [], 9_000) }),
     ]);
     expect(view.isk).toEqual({
-      todayPerDay: 1_500,
-      withListedPerDay: 1_700,
-      excludes: { unknownColonies: 1, unpricedSteps: 1, altColonies: 1 },
+      todayPerDay: 10_500,
+      withListedPerDay: 10_700,
+      excludes: { unknownColonies: 1, unpricedSteps: 1 },
     });
+  });
+
+  it("gives no total while the alts' figures are on their way", () => {
+    const view = viewOf(
+      [
+        entryOf({ ...WATER_ONLY, id: 1 }, { advice: advised(1, [], 1_000) }),
+        entryOf({ ...WATER_ONLY, id: 4 }, { characterId: ORSA }),
+      ],
+      { altsPending: true }
+    );
+    expect(view.isk.todayPerDay).toBeNull();
+    expect(view.minutes).toBeNull();
   });
 });
 
@@ -605,9 +617,9 @@ describe('the planned extra factory', () => {
 });
 
 describe('the supply run', () => {
-  it('names no source when two planets make the input', () => {
+  it('names every planet that makes the input', () => {
     const view = viewOf([entryOf(TANOO_1), entryOf(TANOO_5), entryOf({ ...TANOO_5, id: 9 })]);
-    expect(view.supply!.rows[0].sourcePlanetId).toBeNull();
+    expect(view.supply!.rows[0].sourcePlanetIds).toEqual([5, 9]);
   });
 
   it('follows the days, leaves out an unticked colony, and blocks copying when one is unread', () => {

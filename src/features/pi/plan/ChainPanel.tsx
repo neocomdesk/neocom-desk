@@ -1,20 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
-import { Button, buttonClassName } from '@/components/ui';
+import { Button } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { formatList } from '@/lib/listFormat';
 import { chainFacts } from '../chainEstimateText';
 import { Facts } from '../page/parts';
-import { piProductHref } from '../piPlanLink';
 import type { PlanAdvice } from '../planAdviceModel';
 import { useChainEstimates } from '../useChainEstimates';
 import { eitherType, typeList } from '../piText';
 import { chainSources } from './bestToBuildView';
 import type { PlanPage } from './planPage';
 import { isk } from './planPageText';
-import { Art, Part } from './planParts';
+import { Art, OnMapLink, Part } from './planParts';
 
 export function ChainPanel({
   typeId,
@@ -26,7 +24,6 @@ export function ChainPanel({
   page: PlanPage;
 }) {
   const { t } = useTranslation();
-  const { search } = useLocation();
   const { snapshot, names, priced, planProduct } = page;
   const { pi, colonies } = snapshot;
   const estimate = useChainEstimates(priced && advice ? advice.chainBasis : null, pi)(typeId);
@@ -99,9 +96,7 @@ export function ChainPanel({
         <Button variant="primary" size="sm" onClick={() => planProduct(typeId)}>
           {t('piPlan.page.planProduct')}
         </Button>
-        <Link to={piProductHref(typeId, search)} className={buttonClassName({ size: 'sm' })}>
-          {t('piPlan.page.chain.onMap')}
-        </Link>
+        <OnMapLink typeId={typeId} />
       </div>
     </div>
   );

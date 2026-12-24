@@ -1,20 +1,38 @@
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@/i18n';
 
-const mocks = vi.hoisted(() => ({ loadKillmailFit: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  loadKillmailFit: vi.fn(),
+  prices: vi.fn(async () => new Map([[626, { sellMin: 12_000_000 }]])),
+}));
 
 vi.mock('./pilotKillmailFit', () => ({ loadKillmailFit: mocks.loadKillmailFit }));
 vi.mock('./useTypeLabel', () => ({ useTypeLabel: () => String }));
 vi.mock('./useKillReport', () => ({ useKillReport: () => ({}) }));
 vi.mock('./KillReport', () => ({
-  KillHero: () => <p>Victim</p>,
+  KillHero: ({ figure }: { figure?: { label: string; value: ReactNode } }) => (
+    <>
+      <p>Victim</p>
+      {figure && (
+        <p>
+          {figure.label} {figure.value}
+        </p>
+      )}
+    </>
+  ),
   KillAttackers: () => null,
   KillItems: () => null,
 }));
-vi.mock('./LossSummary', () => ({ LossSummary: () => <p>Loss cost</p> }));
+vi.mock('@/market/prices', () => ({ getHubPrices: mocks.prices }));
+vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () => null }));
 
+vi.mock('./KillStory', () => ({ KillStory: () => <p>Around it</p> }));
+
+import userEvent from '@testing-library/user-event';
 import { KillmailDialog } from './KillmailDialog';
+import type { KillmailView } from './killmailView';
 
 function show(hullId: number) {
   mocks.loadKillmailFit.mockResolvedValue({
@@ -30,6 +48,30 @@ describe('KillmailDialog', () => {
   it('offers to open the fit of a ship', async () => {
     show(626);
     expect(await screen.findByRole('button', { name: 'Open in Fittings' })).toBeInTheDocument();
+  });
+
+  it('puts the ISK lost in the header, from one price read', async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    mocks.prices.mockClear();
+    mocks.prices.mockImplementationOnce(() =>
+      held.then(() => new Map([[626, { sellMin: 12_000_000 }]]))
+    );
+    show(626);
+    expect((await screen.findByText(/ISK lost/)).parentElement).toHaveTextContent('…');
+    release();
+    expect(await screen.findByText('Lost')).toBeInTheDocument();
+    const header = screen.getByText(/ISK lost/).parentElement;
+    expect(header).toHaveTextContent('12M');
+    expect(screen.getByText('Lost').parentElement).toHaveTextContent('12,000,000');
+    expect(mocks.prices).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves ISK lost out when prices fail', async () => {
+    mocks.prices.mockRejectedValueOnce(new Error('down'));
+    show(627);
+    expect(await screen.findByText(/price/i)).toBeInTheDocument();
+    expect(screen.queryByText(/ISK lost/)).not.toBeInTheDocument();
   });
 
   it('offers no fit for a capsule', async () => {
@@ -56,7 +98,8 @@ describe('KillmailDialog', () => {
     );
     expect(await screen.findByText('Victim')).toBeInTheDocument();
     expect(screen.getByText('Payout')).toBeInTheDocument();
-    expect(screen.queryByText('Loss cost')).not.toBeInTheDocument();
+    expect(screen.queryByText('Lost')).not.toBeInTheDocument();
+    expect(screen.queryByText(/ISK lost/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'File claim' })).toBeInTheDocument();
   });
 
@@ -91,5 +134,36 @@ describe('KillmailDialog', () => {
     expect(await screen.findByText('Victim')).toBeInTheDocument();
     expect(document.activeElement).toBe(input);
     expect(screen.getByRole('textbox', { name: 'Amount' })).toBe(input);
+  });
+
+  it('keeps the killmail and the kills near it on separate tabs', async () => {
+    mocks.loadKillmailFit.mockResolvedValue({
+      ok: true,
+      detail: {
+        time: '2026-12-24T01:43:00Z',
+        systemId: 30002813,
+        victim: { ship_type_id: 626 },
+        victimParty: { characterId: 1, corporationId: 2, shipTypeId: 626 },
+      },
+      fitting: { shipTypeId: 626 },
+      items: [],
+    });
+    const onChange = vi.fn();
+    const dialog = (view: KillmailView) => (
+      <KillmailDialog
+        request={{ killmailId: 7 }}
+        tabs={{ view, onChange }}
+        onClose={vi.fn()}
+        onOpenFit={vi.fn()}
+      />
+    );
+    const { rerender } = render(dialog('killmail'));
+    expect(await screen.findByText('Victim')).toBeInTheDocument();
+    expect(screen.queryByText('Around it')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Kills nearby' }));
+    expect(onChange).toHaveBeenCalledWith('nearby');
+    rerender(dialog('nearby'));
+    expect(screen.getByText('Around it')).toBeInTheDocument();
+    expect(screen.queryByText('Victim')).not.toBeInTheDocument();
   });
 });

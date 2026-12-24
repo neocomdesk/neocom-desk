@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Caret,
@@ -26,6 +26,7 @@ import {
   type CandidateRack,
 } from '@/engine/fittings/candidates';
 import type { AddTarget } from './addTarget';
+import type { FittingStatsDelta } from '@/engine/fittings/variationDelta';
 import type { Fitting, FittingModuleResult, FittingSlotKind } from '@/engine/fittings/types';
 import type { VariantEvaluator } from './useFittingEvaluation';
 import { useModuleAddPreview } from './useModuleAddPreview';
@@ -64,6 +65,8 @@ interface FittingAddPanelProps {
   preview?: {
     variants: VariantEvaluator | null;
     build: (fitting: Fitting, typeId: number, rack: CandidateRack) => Fitting | null;
+    buildCharge: (fitting: Fitting, chargeTypeId: number) => Fitting | null;
+    onDelta?: (delta: FittingStatsDelta | null) => void;
   };
 }
 
@@ -109,6 +112,14 @@ const SLOT_ICONS: Partial<Record<FittingSlotKind, string>> = {
   rig: '/images/fitting/slot-rig.png',
 };
 
+export interface HoverTarget {
+  typeId: number;
+  anchor: DOMRect;
+  charge?: boolean;
+}
+
+const DELTA_CLEAR_MS = 200;
+
 interface ItemRowProps {
   entry: CandidateEntry;
   rack: CandidateRack;
@@ -118,7 +129,7 @@ interface ItemRowProps {
   blocked: boolean;
   draggable: boolean;
   onAdd: (typeId: number, rack: CandidateRack) => void;
-  onPreview?: (typeId: number | null) => void;
+  onPreview?: (hover: HoverTarget | null) => void;
 }
 
 function ItemRow({
@@ -146,7 +157,11 @@ function ItemRow({
       onPointerEnter={
         onPreview
           ? (event) => {
-              if (event.pointerType !== 'touch') onPreview(entry.typeId);
+              if (event.pointerType !== 'touch')
+                onPreview({
+                  typeId: entry.typeId,
+                  anchor: event.currentTarget.getBoundingClientRect(),
+                });
             }
           : undefined
       }
@@ -155,7 +170,16 @@ function ItemRow({
         onPreview ? (event) => (touched.current = event.pointerType === 'touch') : undefined
       }
       onKeyDown={onPreview ? () => (touched.current = false) : undefined}
-      onFocus={onPreview ? () => !touched.current && onPreview(entry.typeId) : undefined}
+      onFocus={
+        onPreview
+          ? (event) =>
+              !touched.current &&
+              onPreview({
+                typeId: entry.typeId,
+                anchor: event.currentTarget.getBoundingClientRect(),
+              })
+          : undefined
+      }
       onBlur={onPreview ? () => onPreview(null) : undefined}
       className={`flex items-center ${draggable ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
@@ -166,7 +190,7 @@ function ItemRow({
           if (placeable && !blocked) onAdd(entry.typeId, rack);
         }}
         className={cx(
-          'flex min-h-9 w-full items-center gap-2 px-2 text-left text-xs',
+          'flex min-h-9 min-w-0 flex-1 items-center gap-2 px-2 text-left text-xs',
           rowInteractiveClassName,
           focusRingInsetClassName,
           disabledClassName
@@ -244,16 +268,36 @@ export function FittingAddPanel({
   }
 
   const hullFit = useHullFit(context, fitting.shipTypeId);
-  const [previewTypeId, setPreviewTypeId] = useState<number | null>(null);
+  const [hover, setHover] = useState<HoverTarget | null>(null);
+  const previewTypeId = hover?.typeId ?? null;
   const addPreview = useModuleAddPreview({
     variants: preview?.variants ?? null,
-    typeId: tab === 'modules' ? previewTypeId : null,
+    typeId: previewTypeId,
     build: (f, typeId) => {
+      if (hover?.charge) return preview?.buildCharge(f, typeId) ?? null;
       const rack = catalogue?.rackOf[String(typeId)];
       return rack ? (preview?.build(f, typeId, rack as CandidateRack) ?? null) : null;
     },
-    checkFor: (typeId) => hullFit?.get(typeId) ?? null,
+    checkFor: (typeId) => (hover?.charge ? null : (hullFit?.get(typeId) ?? null)),
   });
+  const onDelta = preview?.onDelta;
+  const delta = addPreview?.delta ?? null;
+  useEffect(() => {
+    if (!onDelta) return;
+    if (hover && delta) {
+      onDelta(delta);
+      return;
+    }
+    if (hover) return;
+    const timer = setTimeout(() => onDelta(null), DELTA_CLEAR_MS);
+    return () => clearTimeout(timer);
+  }, [onDelta, hover, delta]);
+  useEffect(() => () => onDelta?.(null), [onDelta]);
+  const [hoverTab, setHoverTab] = useState(tab);
+  if (hoverTab !== tab) {
+    setHoverTab(tab);
+    setHover(null);
+  }
   const slotRack = target?.kind === 'slot' && fitsSlot ? target.slot : null;
   const slotIcon = target?.kind === 'slot' ? SLOT_ICONS[target.slot] : undefined;
   const toggleFitsSlot = () => setFitsSlot((on) => !on);
@@ -308,14 +352,15 @@ export function FittingAddPanel({
           aria-expanded={open}
           onClick={() => toggle(node.id)}
           className={cx(
-            'flex min-h-9 w-full items-center gap-2 px-1 text-left text-xs',
+            'flex min-h-9 w-full items-center gap-2 px-1 py-1 text-left text-xs',
             rowInteractiveClassName,
             focusRingInsetClassName,
             depth === 0 && 'font-semibold'
           )}
         >
           <Caret expanded={open} />
-          <span className="min-w-0 flex-1 truncate">{node.label}</span>
+          <TypeIcon typeId={node.iconTypeId} size={32} width={20} height={20} />
+          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{node.label}</span>
           <span className="shrink-0 font-normal text-text-dim tabular-nums">{node.count}</span>
         </button>
         {open && (
@@ -357,7 +402,7 @@ export function FittingAddPanel({
         blocked={noRoom}
         draggable={fitsHull && dragToRing && context !== null}
         onAdd={onAdd}
-        onPreview={preview && tab === 'modules' ? setPreviewTypeId : undefined}
+        onPreview={preview && (tab === 'modules' || tab === 'drones') ? setHover : undefined}
       />
     );
   }
@@ -404,6 +449,7 @@ export function FittingAddPanel({
             context={context}
             moduleResults={moduleResults ?? null}
             onLoadCharge={onLoadCharge}
+            onPreview={preview ? setHover : undefined}
             dragToFit={dragToRing}
           />
         ) : tab === 'cargo' && onAddCargo ? (
@@ -501,9 +547,10 @@ export function FittingAddPanel({
                 {hiddenNote}
               </>
             )}
-            {addPreview && (
+            {hover && addPreview && (
               <AddPreviewReadout
                 preview={addPreview}
+                anchor={hover.anchor}
                 name={catalogue?.types[String(addPreview.typeId)]?.name ?? `#${addPreview.typeId}`}
               />
             )}

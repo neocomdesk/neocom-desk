@@ -42,7 +42,8 @@ import { parseInstant } from './esiInstant';
 import { utcDay } from './localDay';
 import { DAY_MS } from '@/lib/age';
 import type { VettingSharedFire } from './vettingAlert';
-import type { FleetOpStartingFire } from './fleets/fleetAlert';
+import type { FleetOpPostedFire } from './fleets/postedAlert';
+import type { FleetInviteSentFire, FleetOpStartingFire } from './fleets/fleetAlert';
 import type { CorpTaxBookSyncStoppedFire } from './corpTaxBook/syncStoppedAlert';
 import { claimFiledKey, type ClaimFiledFire } from './claimFiledAlert';
 
@@ -86,13 +87,19 @@ export type OccurrenceFire =
   | CorpTaxBookSyncStoppedFire
   | ClaimFiledFire
   | FleetOpStartingFire
+  | FleetOpPostedFire
+  | FleetInviteSentFire
   | SharedMoonPopFire;
 
 function dayBucket(nowMs: number): number {
   return Math.floor(nowMs / DAY_MS);
 }
 
-export const CHARACTER_SHARED_EVENT_IDS = ['newCalendarEvent', 'calendarEventStarting'] as const;
+export const CHARACTER_SHARED_EVENT_IDS = [
+  'newCalendarEvent',
+  'calendarEventStarting',
+  'fleetOpPosted',
+] as const;
 
 export function acrossCharactersKey(
   eventId: string,
@@ -130,6 +137,10 @@ export function occurrenceKey(fire: OccurrenceFire, nowMs: number): string {
       return [characterId, fire.eventId, fire.calendarEventId].join(':');
     case 'fleetOpStarting':
       return [characterId, fire.eventId, fire.opId, fire.startsAt].join(':');
+    case 'fleetOpPosted':
+      return [characterId, fire.eventId, fire.opId].join(':');
+    case 'fleetInviteSent':
+      return [characterId, fire.eventId, fire.opId, fire.invitedAt].join(':');
     case 'contractAccepted':
     case 'contractCompleted':
     case 'contractFailed':
@@ -213,6 +224,16 @@ export function occurrenceKey(fire: OccurrenceFire, nowMs: number): string {
   }
 }
 
+const FLEET_OP_EVENT_IDS: readonly string[] = [
+  'fleetOpStarting',
+  'fleetOpPosted',
+  'fleetInviteSent',
+] satisfies OccurrenceFire['eventId'][];
+
+export function fleetOpPathOfKey(eventId: string, key: string): string | undefined {
+  return FLEET_OP_EVENT_IDS.includes(eventId) ? `/fleets/${key.split(':')[2]}` : undefined;
+}
+
 export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
   const pastOrNow = (ms: number | undefined): number =>
     ms === undefined || !Number.isFinite(ms) ? nowMs : Math.min(ms, nowMs);
@@ -227,6 +248,10 @@ export function occurrenceFiredAt(fire: OccurrenceFire, nowMs: number): number {
       return pastOrNow(fire.stoppedAt);
     case 'claimFiled':
       return pastOrNow(fire.filedAt);
+    case 'fleetInviteSent':
+      return pastOrNow(fire.invitedAt);
+    case 'fleetOpPosted':
+      return nowMs - fire.rank * 1000;
     case 'skillLevelComplete':
       return fire.finishMs ?? nowMs;
     case 'cloneJumpReady':
