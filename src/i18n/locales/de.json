@@ -20093,17 +20093,18 @@
         "used": "Genutzte Schiffe",
         "loading": "Genutzte Schiffe werden geladen…",
         "usedBasis": "Killmails vom {{from}} bis {{through}}.",
-        "usedMissing_one": "{{count}} Tag fehlt.",
-        "usedMissing_other": "{{count}} Tage fehlen.",
+        "usedMissing_one": "Für {{count}} Tag in diesem Zeitraum fehlen Daten.",
+        "usedMissing_other": "Für {{count}} Tage in diesem Zeitraum fehlen Daten.",
         "kills_one": "{{count, number}} Kill",
         "kills_other": "{{count, number}} Kills",
         "lost": "{{count, number}} verloren",
         "likelyFit": "Wahrscheinliches Fitting",
         "lastFit": "Letztes Fitting",
-        "fitAlike_one": "aus dem einzigen Verlust",
+        "fitAlike_one": "{{alike}} von {{count}} Verlust ähnlich",
         "fitAlike_other": "{{alike}} von {{count}} Verlusten ähnlich",
         "fitNoneAlike": "keine zwei von {{count}} Verlusten ähnlich",
-        "fitCorpmates": "{{alike}} von {{count}} Verlusten von Corpmitgliedern ähnlich, gleiche Kämpfe"
+        "fitCorpmates": "{{alike}} von {{count}} Verlusten von Corp-Mitgliedern ähnlich, gleiche Kämpfe",
+        "fitOnlyLoss": "aus dem einzigen Verlust"
       },
       "hours": {
         "title": "Aktive Zeiten",

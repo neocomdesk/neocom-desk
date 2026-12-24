@@ -1,8 +1,7 @@
-import { R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
+import { fetchJson, R2_SNAPSHOT_ORIGIN } from '@/features/contractSearch/r2OfferSnapshot';
 import { isPlainRecord } from '@/engine/guards';
 import { shiftUtcDate, utcDay } from '@/engine/localDay';
 import { MINUTE_MS } from '@/lib/age';
-import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { createTtlCache } from '@/lib/ttlCache';
 import {
   killIndexKey,
@@ -25,9 +24,7 @@ function isEntry(value: unknown): value is KillIndexEntry {
 
 export function readKillIndex(kind: KillIndexKind, id: number): Promise<KillIndexRead | null> {
   return entryCache.get(`${kind}:${id}`, async () => {
-    const response = await fetchWithTimeout(`${R2_SNAPSHOT_ORIGIN}/${killIndexKey(kind, id)}`);
-    if (!response.ok) return null;
-    const body: unknown = await response.json();
+    const body = await fetchJson(`${R2_SNAPSHOT_ORIGIN}/${killIndexKey(kind, id)}`);
     if (!isPlainRecord(body) || !isPlainRecord(body.entries)) return null;
     const { from, through, missing } = body;
     if (typeof from !== 'string' || typeof through !== 'string') return null;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KillIndexEntry, KillRow, LossRow } from '../../../functions/src/killIndexKeys';
-import { activeWeek, corpmateFits, shipsUsed } from './shipUse';
+import { activeWeek, corpmatesFit, MAX_LOSSES_COMPARED, ownFit, shipsUsed } from './shipUse';
 
 const PILOT = 91;
 const SABRE = 22456;
@@ -50,8 +50,7 @@ describe('shipsUsed', () => {
       entry(
         [kill(1, SABRE), kill(2, SABRE), kill(3, KIKIMORA), kill(4, 0), kill(5, POD)],
         [loss(6, KIKIMORA, []), loss(7, KIKIMORA, []), loss(8, POD, [])]
-      ),
-      isModule
+      )
     );
     expect(ships.map((s) => [s.shipTypeId, s.kills, s.losses])).toEqual([
       [KIKIMORA, 1, 2],
@@ -59,55 +58,70 @@ describe('shipsUsed', () => {
     ]);
   });
 
-  it('picks the fit most losses share and links the newest of them', () => {
-    const [sabre] = shipsUsed(
-      entry([], [loss(9, SABRE, FIT_B), loss(8, SABRE, FIT_A2), loss(7, SABRE, FIT_A)]),
-      isModule
-    );
-    expect(sabre.fit).toEqual({ killmailId: 8, alike: 2, of: 3, source: 'own' });
-  });
-
-  it('falls back to the newest loss when no two are alike', () => {
-    const [sabre] = shipsUsed(entry([], [loss(9, SABRE, FIT_B), loss(8, SABRE, FIT_A)]), isModule);
-    expect(sabre.fit).toEqual({ killmailId: 9, alike: 1, of: 2, source: 'own' });
-  });
-
-  it('ignores loaded charges and losses with nothing fitted', () => {
-    const [sabre] = shipsUsed(
-      entry(
-        [],
-        [loss(9, SABRE, []), loss(8, SABRE, [11, CHARGE, ...FIT_A]), loss(7, SABRE, FIT_A)]
-      ),
-      isModule
-    );
-    expect(sabre.fit).toEqual({ killmailId: 8, alike: 2, of: 2, source: 'own' });
-    expect(shipsUsed(entry([], [loss(9, SABRE, [])]), isModule)[0].fit).toBeNull();
+  it("does not count a victim's pod as a second kill", () => {
+    expect(shipsUsed(entry([kill(1, SABRE), kill(2, SABRE, START, POD)], []))[0].kills).toBe(1);
   });
 });
 
-describe('corpmateFits', () => {
+describe('ownFit', () => {
+  const sabreFit = (...losses: LossRow[]) => ownFit(entry([], losses), SABRE, isModule);
+
+  it('picks the fit most losses share and links the newest of them', () => {
+    expect(
+      sabreFit(
+        loss(9, SABRE, FIT_B),
+        loss(8, SABRE, FIT_A2),
+        loss(7, SABRE, FIT_A),
+        loss(6, KIKIMORA, FIT_A)
+      )
+    ).toEqual({ killmailId: 8, alike: 2, of: 3, source: 'own' });
+  });
+
+  it('falls back to the newest loss when no two are alike', () => {
+    expect(sabreFit(loss(8, SABRE, FIT_A), loss(9, SABRE, FIT_B))).toEqual({
+      killmailId: 9,
+      alike: 1,
+      of: 2,
+      source: 'own',
+    });
+  });
+
+  it('ignores loaded charges, and counts an unfitted loss as one that is not alike', () => {
+    expect(
+      sabreFit(loss(9, SABRE, []), loss(8, SABRE, [11, CHARGE, ...FIT_A]), loss(7, SABRE, FIT_A))
+    ).toEqual({ killmailId: 8, alike: 2, of: 3, source: 'own' });
+    expect(sabreFit(loss(9, SABRE, []))).toBeNull();
+  });
+
+  it('compares only the newest losses of a pilot with very many', () => {
+    const many = Array.from({ length: MAX_LOSSES_COMPARED + 50 }, (_, i) =>
+      loss(i + 1, SABRE, FIT_A)
+    );
+    expect(sabreFit(...many)).toMatchObject({ killmailId: many.length, of: MAX_LOSSES_COMPARED });
+  });
+});
+
+describe('corpmatesFit', () => {
   const pilot = entry([kill(1, SABRE)], []);
   const mate = (id: number, modules: number[], over = {}) =>
     loss(id, SABRE, modules, { pilot: 50 + id, ...over });
+  const read = (...losses: LossRow[]) => corpmatesFit(pilot, losses, PILOT, SABRE, isModule);
 
-  it('reads a hull the pilot never lost from mates lost in it in the same fight', () => {
-    const fits = corpmateFits(
-      pilot,
-      [mate(3, FIT_A), mate(2, FIT_A2, { minute: START + 20 })],
-      PILOT,
-      isModule
-    );
-    expect(fits.get(SABRE)).toEqual({ killmailId: 3, alike: 2, of: 2, source: 'corpmates' });
+  it('reads the fit from mates lost in the same hull in the same fight', () => {
+    expect(read(mate(3, FIT_A), mate(2, FIT_A2, { minute: START + 20 }))).toEqual({
+      killmailId: 3,
+      alike: 2,
+      of: 2,
+      source: 'corpmates',
+    });
   });
 
   it('needs two mates alike, in the same system and close in time', () => {
-    const none = (...losses: LossRow[]) =>
-      expect(corpmateFits(pilot, losses, PILOT, isModule).size).toBe(0);
-    none(mate(3, FIT_A));
-    none(mate(3, FIT_A), mate(2, FIT_B));
-    none(mate(3, FIT_A), mate(2, FIT_A, { system: 1 }));
-    none(mate(3, FIT_A), mate(2, FIT_A, { minute: START - 31 }));
-    none(mate(3, FIT_A), mate(2, FIT_A, { pilot: PILOT }));
+    expect(read(mate(3, FIT_A))).toBeNull();
+    expect(read(mate(3, FIT_A), mate(2, FIT_B))).toBeNull();
+    expect(read(mate(3, FIT_A), mate(2, FIT_A, { system: 1 }))).toBeNull();
+    expect(read(mate(3, FIT_A), mate(2, FIT_A, { minute: START - 31 }))).toBeNull();
+    expect(read(mate(3, FIT_A), mate(2, FIT_A, { pilot: PILOT }))).toBeNull();
   });
 });
 

@@ -105,7 +105,7 @@ describe('PilotShips', () => {
     expect(used.textContent).toContain('1 kill');
     expect(used.textContent).toContain('3 lost');
     expect(used.textContent).toContain('2 of 3 losses alike');
-    expect(used.textContent).toContain('1 day is missing.');
+    expect(used.textContent).toContain('No data for 1 day in that range.');
     expect(screen.queryByRole('region', { name: 'Flies on kills' })).toBeNull();
     fireEvent.click(within(used).getByRole('button', { name: 'Likely fit' }));
     expect(openKillmail).toHaveBeenCalledWith(77);
@@ -123,9 +123,15 @@ describe('PilotShips', () => {
     expect(screen.getByRole('region', { name: 'Ships used' }).textContent).toContain(text);
   });
 
-  it('waits for the index before showing the all-time list', () => {
-    renderIndex('loading');
-    expect(screen.queryByText('Gnosis')).toBeNull();
+  it('keeps the all-time list up while the index loads, or says it is loading', async () => {
+    const { unmount } = renderIndex('loading');
+    expect(await screen.findByText('Gnosis')).toBeTruthy();
+    unmount();
+    render(
+      <MemoryRouter>
+        <PilotShips kills={null} flown={null} index="loading" />
+      </MemoryRouter>
+    );
     expect(screen.getAllByText('Loading the ships they use…').length).toBeGreaterThan(0);
   });
 });

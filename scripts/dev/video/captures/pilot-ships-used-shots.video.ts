@@ -60,11 +60,13 @@ const MATES = [801, 802].map((id) => [
   0,
 ]);
 
-const shard = (id: string, entry: object, missing: string[]) => ({
+const CORPORATION = 92_000_001;
+
+const shard = (ids: number[], entry: object, missing: string[]) => ({
   from: day(180),
   through: day(1),
   missing,
-  entries: { [id]: entry },
+  entries: Object.fromEntries(ids.map((id) => [id, entry])),
 });
 
 const zkillKill = (id: number, back: number) => ({
@@ -115,12 +117,11 @@ const install = (state: State) => async (page: Page) => {
     const missing = state === 'gap' ? [day(40), day(41)] : [];
     return route.fulfill({
       json: /corporations/.test(url)
-        ? shard(String(corporationId), { kills: [], losses: MATES }, [])
-        : shard(String(PILOT), { kills: KILLS, losses: LOSSES }, missing),
+        ? shard([CORPORATION], { kills: [], losses: MATES }, [])
+        : shard([PILOT], { kills: KILLS, losses: LOSSES }, missing),
     });
   });
 };
-let corporationId = 98000001;
 
 for (const [label, viewport] of [
   ['desktop', { width: 1440, height: 1500 }],
@@ -130,11 +131,6 @@ for (const [label, viewport] of [
     test(`${state}, ${label}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await hideSandboxNoise(page);
-      page.on('response', async (response) => {
-        if (!new RegExp(`/characters/${PILOT}/?(\\?|$)`).test(response.url())) return;
-        const body = await response.json().catch(() => null);
-        if (body?.corporation_id) corporationId = body.corporation_id;
-      });
       await openWorld(page, `./travel/pilot?pilot=${PILOT}`, {
         warm: false,
         before: install(state),

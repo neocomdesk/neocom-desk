@@ -19071,14 +19071,15 @@
         "used": "使用艦船",
         "loading": "使用艦船を読み込み中…",
         "usedBasis": "{{from}}から{{through}}までのキルメール。",
-        "usedMissing_other": "{{count}}日分が欠けています。",
+        "usedMissing_other": "この期間のうち{{count}}日分のデータがありません。",
         "kills_other": "{{count, number}}キル",
         "lost": "{{count, number}}ロス",
         "likelyFit": "推定フィット",
         "lastFit": "最後のフィット",
         "fitAlike_other": "{{count}}件のロスのうち{{alike}}件が類似",
         "fitNoneAlike": "{{count}}件のロスに類似なし",
-        "fitCorpmates": "同じ戦闘でのコープメンバーのロス{{count}}件のうち{{alike}}件が類似"
+        "fitCorpmates": "同じ戦闘でのコーポレーションメンバーのロス{{count}}件のうち{{alike}}件が類似",
+        "fitOnlyLoss": "唯一のロスから"
       },
       "hours": {
         "title": "活動時間帯",

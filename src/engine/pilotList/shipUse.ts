@@ -6,6 +6,7 @@ import type { KillIndexEntry, LossRow } from '../../../functions/src/killIndexKe
 export const SAME_FIT_SHARE = 0.7;
 export const SAME_FIGHT_MINUTES = 30;
 export const MIN_CORPMATES_ALIKE = 2;
+export const MAX_LOSSES_COMPARED = 300;
 
 export interface LikelyFit {
   killmailId: number;
@@ -18,7 +19,6 @@ export interface ShipUse {
   shipTypeId: number;
   kills: number;
   losses: number;
-  fit: LikelyFit | null;
 }
 
 type IsModule = (typeId: number) => boolean;
@@ -50,72 +50,69 @@ function likelyFit(
   isModule: IsModule,
   source: LikelyFit['source']
 ): LikelyFit | null {
-  const fitted: FittedLoss[] = losses
+  const compared = [...losses].sort((a, b) => b[0] - a[0]).slice(0, MAX_LOSSES_COMPARED);
+  const fitted: FittedLoss[] = compared
     .map((row) => ({ killmailId: row[0], modules: modulesOf(row, isModule) }))
-    .filter(({ modules }) => modules.length > 0)
-    .sort((a, b) => b.killmailId - a.killmailId);
+    .filter(({ modules }) => modules.length > 0);
   let best: FittedLoss[] = [];
   for (const { modules } of fitted) {
     const alike = fitted.filter((other) => sameFit(modules, other.modules));
     if (alike.length > best.length) best = alike;
   }
   if (best.length === 0) return null;
-  return { killmailId: best[0].killmailId, alike: best.length, of: fitted.length, source };
-}
-
-function lossesByShip(losses: readonly LossRow[]): Map<number, LossRow[]> {
-  const byShip = new Map<number, LossRow[]>();
-  for (const row of losses) byShip.set(row[3], [...(byShip.get(row[3]) ?? []), row]);
-  return byShip;
+  return { killmailId: best[0].killmailId, alike: best.length, of: compared.length, source };
 }
 
 const isShip = (typeId: number): boolean => typeId > 0 && !isPodTypeId(typeId);
 
-export function shipsUsed(entry: KillIndexEntry, isModule: IsModule): ShipUse[] {
-  const kills = new Map<number, number>();
-  for (const {
-    7: [shipTypeId],
-  } of entry.kills) {
-    kills.set(shipTypeId, (kills.get(shipTypeId) ?? 0) + 1);
+export function shipsUsed(entry: KillIndexEntry): ShipUse[] {
+  const ships = new Map<number, ShipUse>();
+  const count = (shipTypeId: number, side: 'kills' | 'losses') => {
+    if (!isShip(shipTypeId)) return;
+    const ship = ships.get(shipTypeId) ?? { shipTypeId, kills: 0, losses: 0 };
+    ship[side] += 1;
+    ships.set(shipTypeId, ship);
+  };
+  for (const [, , , victimShip, , , , [ownShip]] of entry.kills) {
+    if (!isPodTypeId(victimShip)) count(ownShip, 'kills');
   }
-  const losses = lossesByShip(entry.losses);
-  return [...new Set([...kills.keys(), ...losses.keys()])]
-    .filter(isShip)
-    .map((shipTypeId) => {
-      const lost = losses.get(shipTypeId) ?? [];
-      return {
-        shipTypeId,
-        kills: kills.get(shipTypeId) ?? 0,
-        losses: lost.length,
-        fit: likelyFit(lost, isModule, 'own'),
-      };
-    })
-    .sort((a, b) => b.kills + b.losses - (a.kills + a.losses) || a.shipTypeId - b.shipTypeId);
+  for (const [, , , ownShip] of entry.losses) count(ownShip, 'losses');
+  return [...ships.values()].sort(
+    (a, b) => b.kills + b.losses - (a.kills + a.losses) || a.shipTypeId - b.shipTypeId
+  );
 }
 
-export function corpmateFits(
-  pilot: KillIndexEntry,
+export function ownFit(
+  entry: KillIndexEntry,
+  shipTypeId: number,
+  isModule: IsModule
+): LikelyFit | null {
+  return likelyFit(
+    entry.losses.filter((row) => row[3] === shipTypeId),
+    isModule,
+    'own'
+  );
+}
+
+export function corpmatesFit(
+  entry: KillIndexEntry,
   corporationLosses: readonly LossRow[],
   characterId: number,
+  shipTypeId: number,
   isModule: IsModule
-): Map<number, LikelyFit> {
+): LikelyFit | null {
+  const flown = entry.kills.filter((kill) => kill[7][0] === shipTypeId);
   const beside = corporationLosses.filter(
     ([, minute, systemId, ship, , , victimId]) =>
+      ship === shipTypeId &&
       victimId !== characterId &&
-      isShip(ship) &&
-      pilot.kills.some(
-        (kill) =>
-          kill[7][0] === ship &&
-          kill[2] === systemId &&
-          Math.abs(kill[1] - minute) <= SAME_FIGHT_MINUTES
+      flown.some(
+        ([, killMinute, killSystem]) =>
+          killSystem === systemId && Math.abs(killMinute - minute) <= SAME_FIGHT_MINUTES
       )
   );
-  const fits = new Map<number, LikelyFit>();
-  for (const [ship, losses] of lossesByShip(beside)) {
-    const fit = likelyFit(losses, isModule, 'corpmates');
-    if (fit !== null && fit.alike >= MIN_CORPMATES_ALIKE) fits.set(ship, fit);
-  }
-  return fits;
+  const fit = likelyFit(beside, isModule, 'corpmates');
+  return fit !== null && fit.alike >= MIN_CORPMATES_ALIKE ? fit : null;
 }
 
 export function activeWeek(entry: KillIndexEntry): number[][] {

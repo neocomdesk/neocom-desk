@@ -21057,9 +21057,9 @@
         "used": "Naves usadas",
         "loading": "Cargando las naves que usa…",
         "usedBasis": "Killmails del {{from}} al {{through}}.",
-        "usedMissing_one": "Falta {{count}} día.",
-        "usedMissing_many": "Faltan {{count}} días.",
-        "usedMissing_other": "Faltan {{count}} días.",
+        "usedMissing_one": "Sin datos de {{count}} día en ese periodo.",
+        "usedMissing_many": "Sin datos de {{count}} días en ese periodo.",
+        "usedMissing_other": "Sin datos de {{count}} días en ese periodo.",
         "kills_one": "{{count, number}} baja",
         "kills_many": "{{count, number}} bajas",
         "kills_other": "{{count, number}} bajas",
@@ -21068,11 +21068,12 @@
         "lost_other": "{{count, number}} perdidas",
         "likelyFit": "Fitting probable",
         "lastFit": "Último fitting",
-        "fitAlike_one": "de su única pérdida",
+        "fitAlike_one": "{{alike}} de {{count}} pérdida parecida",
         "fitAlike_many": "{{alike}} de {{count}} pérdidas parecidas",
         "fitAlike_other": "{{alike}} de {{count}} pérdidas parecidas",
         "fitNoneAlike": "ninguna de {{count}} pérdidas se parece a otra",
-        "fitCorpmates": "{{alike}} de {{count}} pérdidas de compañeros parecidas, mismos combates"
+        "fitCorpmates": "{{alike}} de {{count}} pérdidas de miembros de la corp parecidas, mismos combates",
+        "fitOnlyLoss": "de su única pérdida"
       },
       "hours": {
         "title": "Cuándo está activo",

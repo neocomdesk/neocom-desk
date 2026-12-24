@@ -20094,17 +20094,18 @@
         "used": "Ships used",
         "loading": "Loading the ships they use…",
         "usedBasis": "Killmails from {{from}} to {{through}}.",
-        "usedMissing_one": "{{count}} day is missing.",
-        "usedMissing_other": "{{count}} days are missing.",
+        "usedMissing_one": "No data for {{count}} day in that range.",
+        "usedMissing_other": "No data for {{count}} days in that range.",
         "kills_one": "{{count, number}} kill",
         "kills_other": "{{count, number}} kills",
         "lost": "{{count, number}} lost",
         "likelyFit": "Likely fit",
         "lastFit": "Last fit",
-        "fitAlike_one": "from their one loss",
+        "fitAlike_one": "{{alike}} of {{count}} loss alike",
         "fitAlike_other": "{{alike}} of {{count}} losses alike",
         "fitNoneAlike": "no two of {{count}} losses alike",
-        "fitCorpmates": "{{alike}} of {{count}} corpmates' losses alike, same fights"
+        "fitCorpmates": "{{alike}} of {{count}} corpmates' losses alike, same fights",
+        "fitOnlyLoss": "from their one loss"
       },
       "hours": {
         "title": "When they're active",

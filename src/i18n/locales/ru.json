@@ -22078,11 +22078,11 @@
         "fliesBasis": "За всё время, как их приводит zKillboard.",
         "used": "Используемые корабли",
         "loading": "Загрузка используемых кораблей…",
-        "usedBasis": "Киллмейлы с {{from}} по {{through}}.",
-        "usedMissing_one": "Не хватает {{count}} дня.",
-        "usedMissing_few": "Не хватает {{count}} дней.",
-        "usedMissing_many": "Не хватает {{count}} дней.",
-        "usedMissing_other": "Не хватает {{count}} дня.",
+        "usedBasis": "Килмейлы с {{from}} по {{through}}.",
+        "usedMissing_one": "Нет данных за {{count}} день этого периода.",
+        "usedMissing_few": "Нет данных за {{count}} дня этого периода.",
+        "usedMissing_many": "Нет данных за {{count}} дней этого периода.",
+        "usedMissing_other": "Нет данных за {{count}} дня этого периода.",
         "kills_one": "{{count, number}} убийство",
         "kills_few": "{{count, number}} убийства",
         "kills_many": "{{count, number}} убийств",
@@ -22095,7 +22095,8 @@
         "fitAlike_many": "похожих потерь: {{alike}} из {{count}}",
         "fitAlike_other": "похожих потерь: {{alike}} из {{count}}",
         "fitNoneAlike": "похожих потерь нет, всего {{count}}",
-        "fitCorpmates": "похожих потерь у членов корпорации в тех же боях: {{alike}} из {{count}}"
+        "fitCorpmates": "похожих потерь у членов корпорации в тех же боях: {{alike}} из {{count}}",
+        "fitOnlyLoss": "по единственной потере"
       },
       "hours": {
         "title": "Когда активен",
