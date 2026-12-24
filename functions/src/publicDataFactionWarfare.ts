@@ -5,6 +5,7 @@ import {
   parseInsurgencies,
   parseWarSystems,
   type FactionWarfareDoc,
+  type FactionWarfareState,
 } from './factionWarfareSnapshot.js';
 import { fetchInsurgencyFeed } from './publicDataLawlessSystems.js';
 import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } from './r2Client.js';
@@ -12,13 +13,23 @@ import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } fro
 export const FACTION_WARFARE_R2_KEY = 'faction-warfare/latest.json';
 export const FACTION_WARFARE_STATE_R2_KEY = 'faction-warfare/state.json';
 const DOC_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=300' };
-const STATE_HEADERS = { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' };
+const STATE_HEADERS = {
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store',
+};
 
 export interface PublicFactionWarfareDeps {
   get: R2Get;
   put: R2Put;
   fetchImpl?: typeof fetch;
   now?: () => number;
+}
+
+export async function putFactionWarfareState(
+  put: R2Put,
+  state: FactionWarfareState
+): Promise<void> {
+  await put(FACTION_WARFARE_STATE_R2_KEY, JSON.stringify(state), STATE_HEADERS);
 }
 
 export async function publishFactionWarfare(deps: PublicFactionWarfareDeps): Promise<string[]> {
@@ -44,7 +55,7 @@ export async function publishFactionWarfare(deps: PublicFactionWarfareDeps): Pro
     insurgencies: state.insurgencies,
   };
   await deps.put(FACTION_WARFARE_R2_KEY, JSON.stringify(doc), DOC_HEADERS);
-  await deps.put(FACTION_WARFARE_STATE_R2_KEY, JSON.stringify(state), STATE_HEADERS);
+  await putFactionWarfareState(deps.put, state);
   return failed;
 }
 

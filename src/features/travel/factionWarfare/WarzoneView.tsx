@@ -9,6 +9,7 @@ import {
   type DataTableColumn,
   type DataTableSort,
 } from '@/components/ui';
+import { TableScroll } from '@/components/ui/TableScroll';
 import { Ascending, Descending } from '@/components/ui/icons';
 import { sortRowsBy } from '@/components/ui/dataTableSort';
 import {
@@ -148,18 +149,20 @@ function ClosestList({
   const title = t('travel.factionWarfare.closest');
   return (
     <Panel title={title} padded={false}>
-      <DataTable
-        label={title}
-        columns={columns}
-        rows={shown}
-        rowKey={(r) => r.id}
-        selectedRowKey={selectedId}
-        density={onAir ? 'default' : 'compact'}
-        stackLayout="dense"
-        mobileSort={false}
-        sort={onAir ? null : sort}
-        onSortChange={setSort}
-      />
+      <TableScroll className="xl:overflow-visible">
+        <DataTable
+          label={title}
+          columns={columns}
+          rows={shown}
+          rowKey={(r) => r.id}
+          selectedRowKey={selectedId}
+          density={onAir ? 'default' : 'compact'}
+          stackLayout="dense"
+          mobileSort={false}
+          sort={onAir ? null : sort}
+          onSortChange={setSort}
+        />
+      </TableScroll>
       {rows.length > limit && (
         <div className="border-t border-line p-2 stream:hidden">
           <Button size="sm" onClick={() => setAll(!all)}>
@@ -240,13 +243,13 @@ export function WarzoneView({
   return (
     <>
       <OnAirScore zone={zone} systems={systems} age={age} />
-      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
         <ClosestList rows={rows} changes={changes !== null} selectedId={selectedId} />
         <Panel
           title={isStreamMode() ? undefined : t('travel.factionWarfare.warzoneMap')}
           padded={false}
           fill
-          className="flex min-h-0 flex-col stream:order-first lg:order-first"
+          className="flex min-h-0 flex-col stream:order-first xl:order-first"
         >
           <SystemsMap
             model={model}

@@ -1,6 +1,6 @@
-import { useCallback, useId, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { Button, FieldError, LoadFailedState, Panel, Spinner, TextInput } from '@/components/ui';
 import { suggestionOptionClassName, suggestionPopupClassName } from '@/components/ui/controlStyles';
 import { SecurityStatus } from '@/components/SecurityStatus';
@@ -24,8 +24,6 @@ import { FightRows } from './FightRows';
 import { OwnFights } from './OwnFights';
 import { useTopRows } from './useBattleRows';
 import { readBattleKills } from './useBattle';
-
-type FinderState = 'idle' | 'opening' | 'unreadable';
 
 const QUERY_PARAM = textParam();
 const SUGGEST_FROM = 2;
@@ -57,11 +55,11 @@ async function relatedBattlePath({
   return battlePath(system.name, kills[0]?.time ?? hour);
 }
 
-function linkedBattlePath(text: string): Promise<string | null> | null {
+function linkedBattlePath(text: string): (() => Promise<string | null>) | null {
   const related = parseRelatedLink(text);
-  if (related) return relatedBattlePath(related);
+  if (related) return () => relatedBattlePath(related);
   const kill = parseKillLink(text);
-  return kill && killBattlePath(kill);
+  return kill && (() => killBattlePath(kill));
 }
 
 function ResultRows({
@@ -117,16 +115,40 @@ function SearchResults({ query }: { query: string }) {
   );
 }
 
-export function BattleFinder({ badLink }: { badLink: boolean }) {
+export function BattleFinder({
+  entry,
+  badLink,
+  pasted = '',
+}: {
+  entry: string;
+  badLink: boolean;
+  pasted?: string;
+}) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [query, setQuery] = useUrlParam('q', QUERY_PARAM);
   const [typed, setTyped] = useState({ for: query, text: query });
   if (typed.for !== query) setTyped({ for: query, text: query });
   const text = typed.text;
   const setText = (next: string) => setTyped({ for: query, text: next });
   const [listOpen, setListOpen] = useState(false);
-  const [state, setState] = useState<FinderState>('idle');
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [handledEntry, setHandledEntry] = useState<string | null>(null);
+  if (pasted !== '' && handledEntry !== entry) {
+    setHandledEntry(entry);
+    setTyped({ for: query, text: pasted });
+    setSubmitted(pasted);
+  }
+  const readPath = useMemo(
+    () => (submitted === null ? null : linkedBattlePath(submitted)),
+    [submitted]
+  );
+  const load = useCallback(async () => {
+    const path = await readPath?.();
+    if (!path) throw new Error('No battle at that link');
+    return path;
+  }, [readPath]);
+  const battle = useKeyedLoad(readPath && submitted, load);
+  const opening = battle.status === 'loading';
   const inputId = useId();
   const errorId = useId();
   const prefix = text.trim();
@@ -136,9 +158,9 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
     wanted && systems ? buildPickerOptions(systems, prefix, undefined, [], SUGGESTED) : [];
   const combo = useCombobox({ count: suggestions.length, open: suggestions.length > 0 });
   const error =
-    state === 'unreadable'
+    battle.status === 'failed'
       ? t('travel.battle.finder.unreadable')
-      : badLink && state === 'idle' && text === ''
+      : badLink && submitted === null && text === ''
         ? t('travel.battle.finder.badLink')
         : null;
 
@@ -159,24 +181,23 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
     }
   };
 
-  const open = async (event: FormEvent) => {
+  const open = (event: FormEvent) => {
     event.preventDefault();
     setListOpen(false);
     const entered = text.trim();
-    if (state === 'opening') return;
-    if (entered === '') return setQuery('', { push: true });
-    const link = linkedBattlePath(entered);
-    if (link === null) return setQuery(entered, { push: true });
-    setState('opening');
-    const path = await link.catch(() => null);
-    if (path === null) setState('unreadable');
-    else navigate(path);
+    if (linkedBattlePath(entered) === null) {
+      setSubmitted(null);
+      setQuery(entered, { push: true });
+    } else if (battle.status === 'failed' && submitted === entered) battle.retry();
+    else setSubmitted(entered);
   };
+
+  if (battle.status === 'ready') return <Navigate to={battle.data} replace={pasted !== ''} />;
 
   return (
     <div className="space-y-3 stream:hidden">
       <Panel className="relative z-20">
-        <form onSubmit={(event) => void open(event)} className="space-y-1">
+        <form onSubmit={open} className="space-y-1">
           <label htmlFor={inputId} className="block text-sm text-text-dim">
             {t('travel.battle.finder.label')}
           </label>
@@ -188,13 +209,13 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
                 autoComplete="off"
                 aria-invalid={error !== null}
                 aria-describedby={error === null ? undefined : errorId}
-                disabled={state === 'opening'}
+                disabled={opening}
                 value={text}
                 onChange={(event) => {
                   setText(event.target.value);
                   setListOpen(true);
                   combo.reset();
-                  setState('idle');
+                  setSubmitted(null);
                 }}
                 onKeyDown={onKeyDown}
                 onBlur={() => setListOpen(false)}
@@ -223,7 +244,7 @@ export function BattleFinder({ badLink }: { badLink: boolean }) {
                 </ul>
               )}
             </div>
-            <Button type="submit" variant="primary" loading={state === 'opening'}>
+            <Button type="submit" variant="primary" loading={opening}>
               {t('travel.battle.finder.open')}
             </Button>
           </div>

@@ -195,6 +195,12 @@ export function FittingStartScreen({
     if (page && workspace.shareError !== null) setImportOpen(true);
   }
 
+  const [seenLoad, setSeenLoad] = useState(workspace.lastLoad);
+  if (workspace.lastLoad !== seenLoad) {
+    setSeenLoad(workspace.lastLoad);
+    if (page && workspace.lastLoad?.kind === 'failed') setImportOpen(true);
+  }
+
   useEffect(() => {
     warmDogmaEngine();
   }, []);

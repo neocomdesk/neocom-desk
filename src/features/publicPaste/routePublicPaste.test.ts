@@ -26,6 +26,11 @@ describe('routePublicPaste', () => {
     });
   });
 
+  it('sends a zKillboard link to Battles', async () => {
+    classified('battle');
+    expect(await routePublicPaste('link')).toEqual({ kind: 'battle', text: 'link' });
+  });
+
   it('sends a survey scan to the survey start', async () => {
     classified('survey');
     expect(await routePublicPaste('scan')).toEqual({ kind: 'survey', text: 'scan' });

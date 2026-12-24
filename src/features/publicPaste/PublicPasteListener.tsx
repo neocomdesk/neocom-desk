@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { Toast } from '@/components/ui';
 import { isTypingTarget } from '@/lib/shortcuts';
 import { SKILL_PLANS_PATH } from '@/app/pasteRouting';
+import { TRAVEL_TABS } from '@/app/pageTabs';
+import { tabPath } from '@/lib/pageTabs';
 import type {
+  BattleLinkState,
   MarketAppraiseState,
   PilotListState,
   SkillPlanImportState,
@@ -43,6 +46,10 @@ export function PublicPasteListener() {
       } else if (result.kind === 'survey') {
         void navigate('/survey', {
           state: { surveyScanText: result.text } satisfies SurveyScanState,
+        });
+      } else if (result.kind === 'battle') {
+        void navigate(tabPath(TRAVEL_TABS, 'battles'), {
+          state: { battleLinkText: result.text } satisfies BattleLinkState,
         });
       } else if (result.kind === 'dscan' || result.kind === 'local') {
         void navigate(`/share/${result.kind}`, {

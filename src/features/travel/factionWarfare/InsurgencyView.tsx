@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { DataTable, Panel, ProgressBar, type DataTableColumn } from '@/components/ui';
+import { TableScroll } from '@/components/ui/TableScroll';
 import {
   insurgencyRace,
   type Insurgency,
@@ -233,29 +234,31 @@ export function InsurgencyView({
           />
         </div>
       </Panel>
-      <div className="grid gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-[2fr_3fr] lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 stream:min-h-0 stream:flex-1 stream:grid-cols-[2fr_3fr] xl:grid-cols-[minmax(0,1fr)_minmax(min-content,1fr)]">
         <Panel
           title={listTitle}
           meta={onAir && rows.length > ON_AIR_ROWS && `${ON_AIR_ROWS} / ${rows.length}`}
           padded={false}
         >
-          <DataTable
-            label={listTitle}
-            columns={columns}
-            rows={onAir ? rows.slice(0, ON_AIR_ROWS) : rows}
-            rowKey={(r) => r.id}
-            selectedRowKey={selectedId}
-            density="compact"
-            stackLayout="dense"
-            mobileSort={false}
-            defaultSort={onAir ? undefined : { columnId: 'corruption', direction: 'desc' }}
-          />
+          <TableScroll className="xl:overflow-visible">
+            <DataTable
+              label={listTitle}
+              columns={columns}
+              rows={onAir ? rows.slice(0, ON_AIR_ROWS) : rows}
+              rowKey={(r) => r.id}
+              selectedRowKey={selectedId}
+              density="compact"
+              stackLayout="dense"
+              mobileSort={false}
+              defaultSort={onAir ? undefined : { columnId: 'corruption', direction: 'desc' }}
+            />
+          </TableScroll>
         </Panel>
         <Panel
           title={t('travel.factionWarfare.insurgencyMap')}
           padded={false}
           fill
-          className="flex min-h-0 flex-col stream:order-first lg:order-first"
+          className="flex min-h-0 flex-col stream:order-first xl:order-first"
         >
           <SystemsMap
             model={model}

@@ -17,6 +17,7 @@ export type LoadInput =
   | { kind: 'share'; code: string }
   | { kind: 'killmail'; killmailId: number; hash?: string }
   | { kind: 'eveWorkbench'; fitId: string }
+  | { kind: 'eveShip'; link: string }
   | { kind: 'unknown' };
 
 const DNA = /^\d+(?::\d+_?;\d+)+:*$/;
@@ -25,6 +26,10 @@ const EFT_HEADER = /^\s*\[[^\]\n]+,[^\]\n]*\]/;
 const BARE_EFT_HEADER = /^\s*\[[^\]\n]+\]/;
 const ZKILL = /zkillboard\.com\/kill\/(\d+)/i;
 const ESI_KILL = /\/killmails\/(\d+)\/([0-9a-f]{40})/i;
+const EVESHIP_HOST = /(^|\.)eveship\.fit$/i;
+const EVESHIP_KILL = /^killmail:(\d+)\/([0-9a-f]{40})$/i;
+const EVESHIP_ENCODED = /^(?:eft|v[1-3]|esf1):/;
+const OWN_FIT_PATH = /\/(?:fittings(?:\/edit)?|share\/fitting)\/?$/;
 const WORKBENCH_FIT_PATH = /^\/fit(?:\/([^/]*))?(?:\/|$)/i;
 
 function classifyPlain(text: string): LoadInput {
@@ -35,6 +40,13 @@ function classifyPlain(text: string): LoadInput {
   if (chat) return { kind: 'dna', dna: chat[1] };
   if (BARE_EFT_HEADER.test(trimmed)) return { kind: 'eft', text: trimmed };
   return { kind: 'unknown' };
+}
+
+function classifyEveShip(fit: string): LoadInput {
+  const kill = EVESHIP_KILL.exec(fit);
+  if (kill) return { kind: 'killmail', killmailId: Number(kill[1]), hash: kill[2].toLowerCase() };
+  if (EVESHIP_ENCODED.test(fit)) return { kind: 'eveShip', link: fit };
+  return classifyPlain(fit);
 }
 
 export function classifyLoadInput(input: string): LoadInput {
@@ -48,19 +60,33 @@ export function classifyLoadInput(input: string): LoadInput {
     try {
       const url = new URL(text);
       const code = url.searchParams.get('f');
-      if (code && /\/fittings(\/edit)?\/?$/.test(url.pathname)) return { kind: 'share', code };
+      if (code && OWN_FIT_PATH.test(url.pathname)) return { kind: 'share', code };
       const workbenchFit = WORKBENCH_FIT_PATH.exec(url.pathname);
       if (/(^|\.)eveworkbench\.com$/i.test(url.hostname) && workbenchFit) {
         return { kind: 'eveWorkbench', fitId: (workbenchFit[1] ?? '').toLowerCase() };
       }
-      if (/(^|\.)eveship\.fit$/i.test(url.hostname)) {
-        const fit = url.searchParams.get('fit') ?? decodeURIComponent(url.hash.replace(/^#/, ''));
-        return classifyPlain(fit);
+      if (EVESHIP_HOST.test(url.hostname)) {
+        const fit =
+          url.searchParams.get('fit') ?? decodeURIComponent(url.hash.replace(/^#(?:fit:)?/, ''));
+        return classifyEveShip(fit);
       }
     } catch {}
     return { kind: 'unknown' };
   }
   return classifyPlain(text);
+}
+
+export function isFittingLink(input: string): boolean {
+  const text = input.trim();
+  if (/\s/.test(text)) return false;
+  const { kind } = classifyLoadInput(text);
+  if (kind === 'dna') return true;
+  if (kind === 'unknown') return false;
+  try {
+    return kind !== 'killmail' || EVESHIP_HOST.test(new URL(text).hostname);
+  } catch {
+    return false;
+  }
 }
 
 function unresolved(text: string, warning: { reason: string } & LoadWarningKind): LoadWarning {
