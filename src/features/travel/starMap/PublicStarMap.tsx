@@ -114,7 +114,7 @@ export function PublicStarMap() {
       ) : (
         <StarMap
           key={regionId ?? 'all'}
-          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem] stream:h-[calc(var(--stream-height)-4.5rem)] stream:min-h-0"
+          className="h-[calc(100dvh-18rem)] min-h-[24rem] md:min-h-[28rem] stream:h-auto stream:min-h-0 stream:flex-1"
           model={shownMap}
           view={regionId === null ? params.view : '2d'}
           onViewChange={(view) => setParams({ view })}

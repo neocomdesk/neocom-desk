@@ -94,7 +94,7 @@ export function ShareShell({
 
   return (
     <div
-      className={`safe-inset mx-auto flex min-h-dvh ${wide ? 'max-w-4xl' : 'max-w-3xl'} flex-col gap-4 bg-bg text-text stream:max-w-none stream:p-0 [--safe-x:0.5rem] [--safe-y:0.5rem] sm:[--safe-x:1.5rem] sm:[--safe-y:1.5rem]`}
+      className={`safe-inset mx-auto flex min-h-dvh ${wide ? 'max-w-4xl' : 'max-w-3xl'} flex-col gap-4 bg-bg text-text stream:h-full stream:min-h-0 stream:max-w-none stream:p-0 [--safe-x:0.5rem] [--safe-y:0.5rem] sm:[--safe-x:1.5rem] sm:[--safe-y:1.5rem]`}
     >
       <header className="flex items-center stream:hidden gap-3 border-b border-line pb-3 sm:gap-4">
         <Link
@@ -111,7 +111,7 @@ export function ShareShell({
         </span>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4">
+      <main className="flex flex-1 flex-col gap-4 stream:min-h-0">
         {(lead !== undefined || actions !== undefined || (signedOut && notice !== undefined)) && (
           <div
             className={cx(

@@ -2002,6 +2002,7 @@
  */
 html[data-stream-mode] {
   --stream-top: 10.2vh;
+  --stream-inset: 2.5vw;
   --stream-height: 70.3vh;
   font-size: max(100%, 1.3333vw);
   scrollbar-width: none;
@@ -2014,8 +2015,8 @@ html[data-stream-mode] * {
 html[data-stream-mode] #root,
 html[data-stream-mode] dialog {
   position: fixed;
-  inset: var(--stream-top) 2.5vw auto;
-  width: 95vw;
+  inset: var(--stream-top) var(--stream-inset) auto;
+  width: calc(100vw - 2 * var(--stream-inset));
   max-width: none;
   height: var(--stream-height);
   max-height: none;

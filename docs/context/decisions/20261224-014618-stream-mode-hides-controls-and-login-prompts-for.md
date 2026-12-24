@@ -13,6 +13,7 @@ _Recorded 2026-12-24._
   account would put private data on air. A mocked account waits until a page that needs one is worth
   showing.
 - **Set once per page load, on `<html>`, before first paint.** The mode survives an in-app redirect
-  that drops the parameter, and the login bar never flashes.
+  that drops the parameter, and the login bar never flashes. A redirect that rewrites the whole
+  query (`?fit=` to `?f=`) still puts `embed=1` back, so a reload on air stays in the mode.
 - **The frame leaves room for the show's own graphics**: its name above and its caption below. The
   measurements live at the end of `src/styles/index.css`.

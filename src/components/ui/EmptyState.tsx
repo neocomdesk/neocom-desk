@@ -28,7 +28,7 @@ export function EmptyState(props: BlockEmptyStateProps | InlineEmptyStateProps) 
   const { title, role, className = '' } = props;
   if (props.variant === 'inline') {
     return (
-      <p role={role} className={`text-xs text-text-dim ${className}`}>
+      <p role={role} className={`text-xs text-text-dim stream:hidden ${className}`}>
         {title}
       </p>
     );

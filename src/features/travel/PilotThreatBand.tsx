@@ -159,7 +159,9 @@ export function PilotThreatBand({
           </ul>
         )}
         {!verdict.ratiosKnown && verdict.recentKills >= DANGEROUS_MIN_KILLS && (
-          <p className="text-xs text-warning">{t('travel.pilot.threat.dangerUnknown')}</p>
+          <p className="text-xs text-warning stream:hidden">
+            {t('travel.pilot.threat.dangerUnknown')}
+          </p>
         )}
       </div>
     </section>

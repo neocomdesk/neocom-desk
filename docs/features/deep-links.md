@@ -58,4 +58,4 @@ The app has no news or patch-notes page. Link `https://www.eveonline.com/news` (
 - `src/features/fittings/fittingShareCodeFromText.test.ts`: fit text becomes a Fitting Share Code; a code stays a code; non-fit or oversized text gives none.
 - `src/lib/entityInfo.test.ts`: the `?info=` grammar.
 - `src/app/streamModeBootScript.test.ts`: `embed=1` turns stream mode on before the text scale and landing gate run.
-- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt or button and stays inside the frame; a killmail that can't be read shows no error.
+- `e2e/streamMode.spec.ts`: each page the show opens has no login prompt, menu or tab and stays inside the frame; a killmail that can't be read shows no error.

@@ -17,7 +17,7 @@ export function ZkillGate<T>({
   if (read === undefined) return <Spinner size="sm" label={t('placeInfo.system.loadingKills')} />;
   if (read.ok) return <>{children(read.value)}</>;
   return (
-    <p className="flex flex-wrap items-center gap-2 text-sm text-text-dim">
+    <p className="flex flex-wrap items-center gap-2 text-sm text-text-dim stream:hidden">
       {t(zkillFailureKey(read.reason, 'travel.kills.unavailable'))}
       <Button size="sm" onClick={load.retry}>
         {t('common.retry')}

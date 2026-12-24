@@ -25,7 +25,7 @@ for (const { name, path, shows } of STREAM_PAGES) {
     await expect(page.getByRole('navigation').filter(visibleOnly)).toHaveCount(0);
     await expect(page.getByRole('tab').filter(visibleOnly)).toHaveCount(0);
 
-    const frame = page.locator('dialog[open], #root').filter(visibleOnly).last();
+    const frame = page.locator('dialog[open], [data-slide-over], #root').filter(visibleOnly).last();
     const box = (await frame.boundingBox())!;
     expect(box.y).toBeGreaterThanOrEqual(100);
     expect(box.y + box.height).toBeLessThanOrEqual(880);
@@ -39,11 +39,9 @@ test('a killmail that cannot be read shows no error on air', async ({ page }) =>
   const refused = page.waitForResponse(/\/killmails\//);
   await page.goto(`${KILLMAIL_PATH}&embed=1`);
   await refused;
-  await expect(page.getByRole('dialog')).toBeVisible(COLD_LOAD);
-  await expect(page.getByRole('dialog').getByRole('progressbar')).toHaveCount(0);
-  await expect(page.locator('p', { hasText: /couldn.t be read/ }).filter(visibleOnly)).toHaveCount(
-    0
-  );
+  const note = page.locator('p', { hasText: /couldn.t be read/ });
+  await expect(note).toBeAttached(COLD_LOAD);
+  await expect(note).toBeHidden();
 });
 
 test('without the parameter the login controls stay', async ({ page }) => {

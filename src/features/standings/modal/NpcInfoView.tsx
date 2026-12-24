@@ -56,7 +56,9 @@ export default function NpcInfoView({
   return (
     <div className="flex flex-col gap-3 text-sm">
       {chainLoad.status === 'failed' && (
-        <p className="text-xs text-text-dim">{t('publicInfo.npc.standing.unavailable')}</p>
+        <p className="text-xs text-text-dim stream:hidden">
+          {t('publicInfo.npc.standing.unavailable')}
+        </p>
       )}
       {(hasLeft || shownKnown !== null) && (
         <div

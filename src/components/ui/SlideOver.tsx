@@ -123,7 +123,7 @@ export function SlideOver({
             wide ? 'max-w-5xl' : (maxWidthClassName ?? 'max-w-[25rem]'),
             SIDE_CLASS[side],
             'stream:top-(--stream-top) stream:bottom-auto stream:h-(--stream-height)',
-            side === 'left' ? 'stream:left-[2.5vw]' : 'stream:right-[2.5vw]',
+            side === 'left' ? 'stream:left-(--stream-inset)' : 'stream:right-(--stream-inset)',
             className
           )}
         >

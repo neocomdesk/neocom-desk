@@ -4,7 +4,7 @@ import { LogoMark } from '@/components/ui';
 export function StreamBrand() {
   const { t } = useTranslation();
   return (
-    <p className="fixed top-0 right-[2.5vw] flex h-(--stream-top) items-center gap-2 text-xl font-semibold tracking-wide text-text">
+    <p className="fixed top-0 right-(--stream-inset) flex h-(--stream-top) items-center gap-2 text-xl font-semibold tracking-wide text-text">
       <LogoMark className="size-7" />
       {t('app.name')}
     </p>

@@ -185,7 +185,9 @@ export function FittingStatsSections({
   );
 
   const placeholder = statsError ? (
-    <StatNote>{t('fittings.stats.unavailable')}</StatNote>
+    <div className="stream:hidden">
+      <StatNote>{t('fittings.stats.unavailable')}</StatNote>
+    </div>
   ) : (
     <ShipDataDownloadNote />
   );

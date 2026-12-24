@@ -19,6 +19,25 @@ export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp 
   { name: 'alliance', path: './?info=alliance-99000001', shows: /Stream Alliance/ },
   { name: 'fit', path: `./share/fitting?fit=${encodeURIComponent(RIFTER_DNA)}`, shows: /Rifter/ },
   { name: 'star-map', path: './share/map?colorBy=shipKills', shows: /Ship and pod kills/i },
+  {
+    name: 'star-map-system',
+    path: `./share/map?colorBy=shipKills&system=${TAMA}`,
+    shows: /Tama/,
+  },
+  {
+    name: 'star-map-area',
+    path: `./share/map?colorBy=shipKills&area=${TAMA}&areaJumps=3`,
+    shows: /Ship and pod kills/i,
+  },
+  { name: 'character', path: './?info=character-95000001', shows: /Vale Orin/ },
+  { name: 'corporation', path: './?info=corporation-98000101', shows: /Dusk Freight Union/ },
+  { name: 'skill', path: './?info=skill-3327', shows: /Spaceship Command/ },
+  { name: 'faction', path: './?info=faction-500001', shows: /Caldari State/ },
+  {
+    name: 'variations',
+    path: './market/browser?type=587&hub=jita&browser.itemTab=variations',
+    shows: /Rifter/,
+  },
   { name: 'travel-map', path: `./travel/map?system=${TAMA}&view=3d`, shows: /Tama/ },
   { name: 'route', path: `./travel/route?from=${JITA}&to=${TAMA}`, shows: /Tama/ },
   { name: 'order-book', path: './market/browser?type=587&hub=jita', shows: /Rifter/ },
@@ -142,6 +161,20 @@ export async function mockStreamPages(page: Page): Promise<void> {
           .map((id) => ({ id, name: NAMES[id]![0], category: NAMES[id]![1] }))
       );
     }
+    if (path === '/characters/95000001')
+      return json({
+        name: 'Vale Orin',
+        birthday: '2018-05-04T00:00:00Z',
+        gender: 'female',
+        race_id: 1,
+        bloodline_id: 1,
+        corporation_id: 98000101,
+        alliance_id: 99000001,
+        security_status: 1.2,
+      });
+    if (path === '/characters/95000001/corporationhistory')
+      return json([{ corporation_id: 98000101, record_id: 1, start_date: '2019-03-01T00:00:00Z' }]);
+    if (/\/alliancehistory$/.test(path)) return json([]);
     if (path === '/alliances/99000001')
       return json({
         name: 'Stream Alliance',

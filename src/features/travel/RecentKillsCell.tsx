@@ -94,7 +94,7 @@ export function RecentKillsCell({
   if (cell.status === 'loading') return <Spinner size="sm" label={t('travel.kills.loading')} />;
   if (cell.status === 'unavailable') {
     return (
-      <span className="text-text-dim">
+      <span className="text-text-dim stream:hidden">
         {t(zkillFailureKey(cell.reason, 'travel.kills.unavailable'))}
       </span>
     );
