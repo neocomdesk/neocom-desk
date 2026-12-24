@@ -9,3 +9,4 @@ export {
   SkillLink,
   SystemLink,
 } from './EntityLink';
+export { OrgLink, OrgLogo, type OrgKind } from './OrgIdentity';

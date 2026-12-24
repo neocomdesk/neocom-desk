@@ -45,9 +45,12 @@ describe('fetchRelatedKills', () => {
       hash: 'h1',
       time: AT,
       systemId: TAMA,
-      victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101 },
+      victim: { characterId: 7, shipTypeId: 638, corporationId: 98000101, allianceId: null },
       victimName: 'Vale Orin',
       attackerIds: [8],
+      attackers: [{ characterId: 8, shipTypeId: 44996 }, { shipTypeId: 90863 }],
+      value: 264_323_134.09,
+      locationId: null,
       locationName: 'Stargate (Kedama)',
     });
   });

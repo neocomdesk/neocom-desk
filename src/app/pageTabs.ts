@@ -26,6 +26,7 @@ export const TRAVEL_TABS = definePageTabs('/travel', [
   { id: 'route', labelKey: 'travel.routeTab' },
   { id: 'map', labelKey: 'travel.mapTab' },
   { id: 'pilot', labelKey: 'nav.pilotLookup' },
+  { id: 'battles', labelKey: 'travel.battlesTab', deep: true },
   { id: 'faction-warfare', labelKey: 'travel.starMap.layer.factionWarfare' },
 ]);
 

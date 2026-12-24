@@ -16,6 +16,12 @@ const StarMapTab = lazy(() =>
   }))
 );
 
+const BattlesTab = lazy(() =>
+  guarded(() => import('@/features/travel/battle/BattlesTab')).then((m) => ({
+    default: m.BattlesTab,
+  }))
+);
+
 const FactionWarfareTab = lazy(() =>
   guarded(() => import('@/features/travel/factionWarfare/FactionWarfareTab')).then((m) => ({
     default: m.FactionWarfareTab,
@@ -58,6 +64,10 @@ export function Travel() {
       ) : tab === 'map' ? (
         <Suspense fallback={<Spinner block="page" label={t('common.loading')} />}>
           <StarMapTab {...tabProps} />
+        </Suspense>
+      ) : tab === 'battles' ? (
+        <Suspense fallback={<Spinner block="page" label={t('common.loading')} />}>
+          <BattlesTab {...tabProps} />
         </Suspense>
       ) : tab === 'faction-warfare' ? (
         <Suspense fallback={<Spinner block="page" label={t('common.loading')} />}>

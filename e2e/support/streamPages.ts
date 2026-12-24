@@ -13,9 +13,20 @@ export const NEARBY_KILLS_PATH = `${KILLMAIL_PATH}&infoTab=nearby`;
 
 const RIFTER_DNA = `${RIFTER}:2873;3:438;1:5973;1:447;1:2048;1:1541;1:200;400::`;
 
+const BATTLE_WHEN = new Date(Date.now() - 2 * HOUR_MS)
+  .toISOString()
+  .slice(0, 16)
+  .replace('T', '-')
+  .replace(':', '');
+
 export const STREAM_PAGES: readonly { name: string; path: string; shows: RegExp }[] = [
   { name: 'killmail', path: KILLMAIL_PATH, shows: /Rifter/ },
   { name: 'kills nearby', path: NEARBY_KILLS_PATH, shows: /Oren Hale/ },
+  {
+    name: 'battle',
+    path: `./battle/Tama/${BATTLE_WHEN}?sides=98000102_99000001`,
+    shows: /ISK destroyed/i,
+  },
   { name: 'item', path: `./?info=type-${RIFTER}`, shows: /Rifter/ },
   { name: 'place', path: `./?info=place-${JITA}`, shows: /Jita/ },
   { name: 'alliance', path: './?info=alliance-99000001', shows: /Stream Alliance/ },
@@ -148,8 +159,14 @@ function relatedKills(systemId: string) {
       killID: KILL_ID - 1,
       dttm: { $date: { $numberLong: at } },
       npc: false,
-      involved: [{ characterID: 95000002, isVictim: false }],
-      victim: { shipTypeID: 621, characterID: 95000003, characterName: 'Oren Hale' },
+      involved: [{ characterID: 95000002, corporationID: 98000102, isVictim: false }],
+      victim: {
+        shipTypeID: 621,
+        characterID: 95000003,
+        corporationID: 98000101,
+        allianceID: 99000001,
+        characterName: 'Oren Hale',
+      },
       zkb: { hash: KILL_HASH, totalValue: 27_740_255 },
       locationName: 'Stargate (Kedama)',
     },
@@ -202,6 +219,9 @@ const fwSystem = (
 });
 
 export async function mockStreamPages(page: Page): Promise<void> {
+  await page.route('https://data.neocomdesk.com/kills/**', (route) =>
+    route.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' } })
+  );
   await page.route('https://zkillboard.com/api/related/**', (route) => {
     const systemId = new URL(route.request().url()).pathname.split('/')[3]!;
     return route.fulfill({
