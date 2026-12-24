@@ -50,6 +50,7 @@ import {
   CLAIM_EVENT_IDS,
   COMMUNITY_EVENT_IDS,
   CORP_TAX_BOOK_EVENT_IDS,
+  FLEET_EVENT_IDS,
   POLLED_EVENT_IDS,
   VETTING_EVENT_IDS,
   diffPriceAlerts,
@@ -226,6 +227,7 @@ describe('server-pushed events (issue #5121)', () => {
         ...VETTING_EVENT_IDS,
         ...CORP_TAX_BOOK_EVENT_IDS,
         ...CLAIM_EVENT_IDS,
+        ...FLEET_EVENT_IDS,
         'newMail',
       ].sort()
     ).toEqual([...SERVER_PUSHED_EVENT_IDS].sort());
@@ -311,6 +313,14 @@ describe('server-pushed events (issue #5121)', () => {
       filedAt: 6000,
       opId: '0f8fad5b-d9cb-469f-a165-70867728950e',
       opName: 'Open roam',
+    },
+    {
+      eventId: 'fleetInviteSent',
+      characterId: 7,
+      opId: '0f8fad5b-d9cb-469f-a165-70867728950e',
+      opName: 'Open roam',
+      list: 'waitlist',
+      invitedAt: 7000,
     },
   ];
 

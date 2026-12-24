@@ -178,6 +178,12 @@ describe('opRoster', () => {
     ]);
   });
 
+  it('counts a waitlisted pilot who was invited and never came as a no-show', () => {
+    const waiting = [signUpFixture(6, { invitedAt: 5 * MIN })];
+    const row = opRoster({ ...op, waiting }).find((r) => r.characterId === 6);
+    expect(row?.outcome).toBe('no-show');
+  });
+
   it('keeps the ship signed up apart from the ship flown, and when they left', () => {
     expect(rows.get(1)).toMatchObject({
       signedShipTypeId: 16227,

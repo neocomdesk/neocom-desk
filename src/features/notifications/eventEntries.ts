@@ -25,9 +25,15 @@ import {
 import {
   diffFleetOpStarting,
   type FleetAlertSnapshot,
+  type FleetInviteSentFire,
   type FleetOpStartingFire,
 } from '@/engine/fleets/fleetAlert';
-import { fleetOpStartingCopy } from './pollDomains/copy/fleetOps';
+import {
+  diffFleetOpPosted,
+  type FleetOpPostedFire,
+  type FleetPostedSnapshot,
+} from '@/engine/fleets/postedAlert';
+import { fleetOpPostedCopy, fleetOpStartingCopy } from './pollDomains/copy/fleetOps';
 import {
   SKILL_QUEUE_NOTIFICATION_DIFFS,
   diffSpExtractionReady,
@@ -156,6 +162,7 @@ import {
   vettingSharedCopy,
   corpTaxBookSyncStoppedCopy,
   claimFiledCopy,
+  fleetInviteSentCopy,
   sharedMoonPopCopy,
   type SharedMoonPopNames,
   type IncursionNames,
@@ -209,6 +216,8 @@ export type AnyNotificationFire =
   | CommunityJoinRequestFire
   | CommunityMemberJoinedFire
   | FleetOpStartingFire
+  | FleetOpPostedFire
+  | FleetInviteSentFire
   | CommunityRequestPledgedFire
   | VettingSharedFire
   | CorpTaxBookSyncStoppedFire
@@ -253,6 +262,7 @@ export const SNAPSHOT_SOURCES = {
   skyhooksNearby: source<SkyhookAlertSnapshot, SkyhookNames>('skyhooksNearby'),
   communities: source<CommunityAlertSnapshot>('communities'),
   fleetOps: source<FleetAlertSnapshot>('fleetOps'),
+  fleetOpsPosted: source<FleetPostedSnapshot>('fleetOpsPosted'),
   signIn: source<SignInSnapshot>('signIn'),
   sharedMoonPops: source<SharedMoonPopSnapshot, SharedMoonPopNames>('sharedMoonPops'),
 } as const;
@@ -703,6 +713,14 @@ export const NOTIFICATION_EVENT_ENTRIES = {
     thresholds: null,
     rowHintKey: null,
   }),
+  fleetOpPosted: defineEvent({
+    source: SNAPSHOT_SOURCES.fleetOpsPosted,
+    diff: diffFleetOpPosted,
+    copy: fleetOpPostedCopy,
+    projection: null,
+    thresholds: null,
+    rowHintKey: null,
+  }),
   vettingShared: defineServerOnlyEvent<VettingSharedFire>({
     copy: vettingSharedCopy,
     rowHintKey: 'settings.notifications.vettingSharedHint',
@@ -714,6 +732,10 @@ export const NOTIFICATION_EVENT_ENTRIES = {
   claimFiled: defineServerOnlyEvent<ClaimFiledFire>({
     copy: claimFiledCopy,
     rowHintKey: 'settings.notifications.claimFiledHint',
+  }),
+  fleetInviteSent: defineServerOnlyEvent<FleetInviteSentFire>({
+    copy: fleetInviteSentCopy,
+    rowHintKey: 'settings.notifications.fleetInviteSentHint',
   }),
 } satisfies { readonly [K in NotificationEventId]: ErasedEntryFor<K> };
 

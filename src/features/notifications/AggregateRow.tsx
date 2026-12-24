@@ -30,7 +30,7 @@ export interface AggregateRowProps {
   isDesktop: boolean;
   notes?: ReactNode;
   omitUnavailableNote?: boolean;
-  warnAhead?: { label: string; body: ReactNode };
+  options?: { label: string; body: ReactNode };
 }
 
 export function AggregateRow({
@@ -47,14 +47,14 @@ export function AggregateRow({
   forceExpanded,
   isDesktop,
   notes,
-  warnAhead,
+  options,
   omitUnavailableNote = false,
 }: AggregateRowProps) {
   const { t } = useTranslation();
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const [warnOpen, setWarnOpen] = useState(false);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const open = chosen ?? (forceExpanded && isDesktop);
-  if (warnAhead === undefined && warnOpen) setWarnOpen(false);
+  if (options === undefined && optionsOpen) setOptionsOpen(false);
 
   const applicableIds = characters
     .filter((character) => availability(character.characterId).enabled)
@@ -177,27 +177,27 @@ export function AggregateRow({
             </span>
           )}
         </div>
-        {warnAhead !== undefined && (
+        {options !== undefined && (
           <div className="pl-6 lg:col-start-4 lg:row-start-1 lg:pl-0">
             <button
               type="button"
-              aria-expanded={warnOpen}
-              onClick={() => setWarnOpen((value) => !value)}
+              aria-expanded={optionsOpen}
+              onClick={() => setOptionsOpen((value) => !value)}
               className={cx(
                 'flex min-h-9 items-center gap-1.5 py-1 text-left text-[0.6875rem] text-text-dim',
                 interactiveClassName,
                 focusRingInsetClassName
               )}
             >
-              <Caret expanded={warnOpen} />
-              <span className="min-w-0">{warnAhead.label}</span>
+              <Caret expanded={optionsOpen} />
+              <span className="min-w-0">{options.label}</span>
             </button>
           </div>
         )}
       </div>
       {notes !== undefined && <div className="space-y-1 px-3 pt-0.5 pb-2 pl-8">{notes}</div>}
-      {warnOpen && warnAhead !== undefined && (
-        <div className="border-t border-line bg-panel-2 px-3 py-3 lg:pl-8">{warnAhead.body}</div>
+      {optionsOpen && options !== undefined && (
+        <div className="border-t border-line bg-panel-2 px-3 py-3 lg:pl-8">{options.body}</div>
       )}
       {open && isDesktop && (
         <div className="border-t border-line bg-panel-2 px-3 py-3 lg:pl-8">{body}</div>

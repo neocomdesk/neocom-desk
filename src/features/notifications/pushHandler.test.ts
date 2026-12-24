@@ -676,6 +676,32 @@ describe('server-pushed events (issue #5121)', () => {
     expect(String(options.data?.url)).toMatch(/^\/fleets\/op-1\?tab=summary&/);
   });
 
+  it.each([
+    ['waitlist', 'Waitlist invite sent'],
+    ['signup', 'Fleet invite sent'],
+  ] as const)(
+    'renders a fleet invite from the %s and opens its Fleet Op',
+    async (list, heading) => {
+      const fire = {
+        eventId: 'fleetInviteSent',
+        characterId: 7,
+        opId: 'op-1',
+        opName: 'Open roam',
+        list,
+        invitedAt: 1000,
+      } as const;
+      const e = env();
+      await handlePush(e, serverPush(fire), 5000);
+      const [title, options] = vi.mocked(e.showNotification).mock.calls[0];
+      expect(title).toBe(heading);
+      expect(options.body).toBe('Open roam. Accept it in EVE.');
+      expect(String(options.data?.url)).toMatch(/^\/fleets\/op-1(\?|$)/);
+      expect(e.recordFeedEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ id: '7:fleetInviteSent:op-1:1000', firedAt: 1000 })
+      );
+    }
+  );
+
   it('falls back to the sender’s copy and key for a fire that is not the push’s own', async () => {
     const e = env();
     await handlePush(e, serverPush({ ...priceFire, characterId: 8 }, { characterId: '7' }), 5000);

@@ -16,7 +16,7 @@ import {
   trackingGaps,
   type RosterRow,
 } from '@/engine/fleets/opView';
-import type { FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, type FleetViewer } from '@/engine/fleets/ops';
 import { attendanceEft, pilotEft } from '@/engine/fleets/pilotFit';
 import type { FleetOp, FleetRole } from '@/engine/fleets/types';
 import { DAY_MS } from '@/lib/age';
@@ -241,7 +241,7 @@ export function RosterTab({
                     ? attendanceEft(op, row.characterId, row.flown.shipTypeId)
                     : row.entry && pilotEft(op, row.entry),
                 },
-                { checks: (viewer.creator || viewer.boss) && !mine.has(row.characterId) }
+                { checks: managesOp(viewer) && !mine.has(row.characterId) }
               )}
             >
               {tr}

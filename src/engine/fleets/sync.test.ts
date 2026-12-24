@@ -341,3 +341,29 @@ describe('an op shared again after this device dropped its server copy', () => {
     expect(planPush(merged, mine)).toEqual([]);
   });
 });
+
+describe('invites', () => {
+  const invited = (at: number | undefined) =>
+    signUpFixture(2, at === undefined ? {} : { invitedAt: at });
+
+  it('never pushes an invite as a change to the entry', () => {
+    const op = synced({ signUps: [invited(undefined)] });
+    expect(planPush({ ...op, signUps: [invited(50)] }, mine)).toEqual([]);
+  });
+
+  it('takes the server’s newer invite and keeps a newer local one', () => {
+    const op = synced({ signUps: [invited(50)] });
+    const merged = (at: number | undefined) =>
+      mergeRemote(op, remoteOf(op, { signUps: [invited(at)] }), mine).signUps[0]!.invitedAt;
+    expect(merged(90)).toBe(90);
+    expect(merged(undefined)).toBe(50);
+    expect(merged(20)).toBe(50);
+  });
+
+  it('forgets the invite of a pilot who left and signed up again', () => {
+    const op = synced({ signUps: [invited(50)] });
+    const again = signUpFixture(2, { at: 999 });
+    const merged = mergeRemote(op, remoteOf(op, { signUps: [again] }), mine);
+    expect(merged.signUps).toEqual([again]);
+  });
+});

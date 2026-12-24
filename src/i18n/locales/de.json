@@ -8583,6 +8583,7 @@
         "industry": "Industrie",
         "mail": "Mail",
         "calendar": "Ingame-Kalender",
+        "fleet": "Flotten-Ops",
         "structures": "Strukturen",
         "skills": "Skills"
       },
@@ -14467,6 +14468,10 @@
         "title": "Flottenoperation startet",
         "body": "{{character}}: {{op}} beginnt in weniger als 30 Minuten."
       },
+      "fleetOpPosted": {
+        "title": "Flotten-Op veröffentlicht",
+        "body": "{{op}}\n{{type}} · {{when}}"
+      },
       "communityJoinRequest": {
         "title": "Beitrittsanfrage für {{community}}",
         "body": "{{name}} hat darum gebeten, {{community}} beizutreten, und wartet darauf, dass Sie ihn hereinlassen."
@@ -14482,6 +14487,11 @@
         "lossTitle": "Neuer Verlustantrag",
         "lossBody": "{{name}} hat einen Verlustantrag zu {{op}} gestellt. Öffnen Sie ihn zur Prüfung.",
         "someone": "Ein Pilot"
+      },
+      "fleetInviteSent": {
+        "waitlistTitle": "Einladung von der Warteliste",
+        "signupTitle": "Einladung in die Flotte",
+        "body": "{{op}}. Nehmen Sie sie in EVE an."
       },
       "corpTaxBookSyncStopped": {
         "title": "Automatische Synchronisierung gestoppt",
@@ -16582,6 +16592,10 @@
       "label": "In EVE öffnen",
       "caption": "Einen Gegenstand, Piloten, eine Corporation, einen Kontrakt oder Markt in Ihrem EVE-Client aus einem Info-Fenster, einem Zeilenmenü oder einem Kontrakt öffnen, oder aus einer Anfrage eine neue Mail an ein Community-Mitglied öffnen."
     },
+    "fleetInvite": {
+      "label": "Flotteneinladungen",
+      "caption": "Einen Piloten von der Warteliste oder den Anmeldungen einer Flotten-Op einladen, solange Sie Flottenboss sind."
+    },
     "corp": {
       "label": "Corporation",
       "caption": "Schaltet die Corporation-Seiten frei: Wallet, Aufträge, Assets, Mitglieder, Strukturen und Mondextraktionen. Erfordert die Rolle Direktor, Buchhalter, Stationsverwalter oder Fabrikverwalter."
@@ -16946,7 +16960,7 @@
         "delete": "Einstellungen › Abmelden & löschen › Alle Daten löschen entfernt die synchronisierten Daten jedes Charakters und den Eintrag, welche Charaktere Ihnen gehören, von unserem Server und löscht dann dieses Gerät. Ein anderes angemeldetes Gerät behält seine eigene Kopie und kann sie zurücksynchronisieren. Von allen Charakteren abmelden leert nur dieses Gerät. Alle Daten löschen bietet außerdem an, Ihre Communities zu verlassen (standardmäßig angehakt), was sofort das löscht, was Sie dort geteilt haben, sowie Ihre Anfragen und Zusagen; entfernen Sie den Haken, um in ihnen zu bleiben. Der Admin einer Community kann nicht austreten, daher wird eine Community, die Sie leiten, übersprungen: Übergeben Sie sie oder löschen Sie sie, was sie für jedes Mitglied löscht. Ein Charakter ohne Synchronisierung seit 90 Tagen wird automatisch aus seinen Communities entfernt. SRP-Anträge und Zeilen des Corp-Steuerbuchs gehören zu den Unterlagen der Corporation und bleiben dort; Wie lange werden meine Daten gespeichert? nennt, wann sie verschwinden. Geteilte Flotten-Ops, die Sie für Ihre Allianz oder einen Link erstellt haben, werden ebenfalls gelöscht. Für eine Corporation oder eine Community erstellte Ops bleiben bestehen, ebenso Ihre Anmeldungen und Ihre Anwesenheit bei Ops anderer, bis 30 Tage nach Ende der Op.",
         "install": "<link>Einstellungen › App & Backup › Diese App installieren</link> zeigt die Schritte für Ihren Browser oder eine Installieren-Schaltfläche, falls er eine hat. Auf iPhone und iPad ist die Installation auch das, was Benachrichtigungen funktionieren lässt.",
         "update": "Die App aktualisiert sich im Hintergrund selbst. Um sofort eine neue Version zu erhalten, gehen Sie zu Einstellungen › App & Backup und drücken Sie Jetzt aktualisieren oder Nach Updates suchen. Sie prüft und lädt neu.",
-        "pushKinds": "Benachrichtigungen mit bekanntem Zeitpunkt: eine fertige Skillstufe, ein beendetes Training oder eine endende Warteschlange, ein fertiger Industrieauftrag (Ihrer oder der Ihrer Corporation), eine fällige Kurierlieferung, ein ablaufender Kontrakt oder Marktauftrag, ein bereiter Klonsprung, eine fertige PI-Extraktion oder ein ablaufender Extraktor, ein beginnender Kalendertermin, eine Struktur mit wenig Treibstoff und EVE-Timer wie das Ende einer Verstärkung. Benachrichtigungen bei geschlossener App ergänzt EVEs eigene Benachrichtigungen, etwa eine Struktur unter Angriff, nahe Incursions und angreifbare Skyhooks und, falls Sie Mail hinzufügen, neue Mails, für jeden Charakter, für den Sie es aktivieren. Alles andere, einschließlich Community-Benachrichtigungen, braucht die geöffnete App. Ruhezeit (ein tägliches Zeitfenster ohne Push, pro Gerät festgelegt) schaltet jeden Push bei geschlossener App stumm; die Benachrichtigungen erscheinen weiterhin in Ihrer Benachrichtigungsliste. Aktivieren Sie sie unter Einstellungen › Benachrichtigungen.",
+        "pushKinds": "Benachrichtigungen mit bekanntem Zeitpunkt: eine fertige Skillstufe, ein beendetes Training oder eine endende Warteschlange, ein fertiger Industrieauftrag (Ihrer oder der Ihrer Corporation), eine fällige Kurierlieferung, ein ablaufender Kontrakt oder Marktauftrag, ein bereiter Klonsprung, eine fertige PI-Extraktion oder ein ablaufender Extraktor, ein beginnender Kalendertermin, eine Struktur mit wenig Treibstoff und EVE-Timer wie das Ende einer Verstärkung. Benachrichtigungen bei geschlossener App ergänzt EVEs eigene Benachrichtigungen, etwa eine Struktur unter Angriff, nahe Incursions und angreifbare Skyhooks und, falls Sie Mail hinzufügen, neue Mails, für jeden Charakter, für den Sie es aktivieren. Alles andere, einschließlich Community-Benachrichtigungen, braucht die geöffnete App. Ruhezeit (ein tägliches Zeitfenster ohne Push, pro Gerät festgelegt) schaltet jeden Push bei geschlossener App außer einer Flotteneinladung stumm; die Benachrichtigungen erscheinen weiterhin in Ihrer Benachrichtigungsliste. Aktivieren Sie sie unter Einstellungen › Benachrichtigungen.",
         "permissions": "EVE vergibt Berechtigungen nur bei der Anmeldung, daher fragt die einfache Anmeldung nach allem, was die Seiten lesen, einschließlich Corporation-Daten, Strukturmärkten und Sprungmüdigkeit. Corporation-Daten werden nur so weit gelesen, wie es die Corporation-Rollen eines Charakters erlauben. Sie wollen weniger? <custom>Mit benutzerdefinierten Berechtigungen anmelden</custom> auf der Anmeldeseite und entfernen Sie die Haken bei dem, was Sie nicht teilen möchten; nur Skills, Skill-Warteschlange und Strukturabfrage sind erforderlich. Eine spätere erneute Anmeldung eines Charakters fragt alles Fehlende auf einmal ab, außer dem, was Sie abgewählt haben. Weitere fügen Sie unter Einstellungen › Berechtigungen hinzu; widerrufen Sie auf <ccp>EVEs Seite für autorisierte Apps</ccp>. Berechtigungen zum Schreiben in EVE werden beim ersten Gebrauch einer solchen Funktion abgefragt. Benachrichtigungen bei geschlossener App haben pro Charakter eine eigene, separate Berechtigung, nur für Benachrichtigungen und, falls Sie sie hinzufügen, Standort (Benachrichtigungen in der Nähe) und Mail-Header (Benachrichtigungen über neue Mails). Die Server-Flottenverfolgung fragt beim ersten Aktivieren für eine Op nach einer weiteren Berechtigung, dem Lesen der Flotte, und behält die bereits erteilten.",
         "dataLag": "EVEs Daten sind nicht live. Neocom Desk verwendet die eigenen Daten eines Charakters 10 Minuten lang wieder (einen Tag lang bei Spielkonstanten wie Gegenstandsnamen) oder bis EVE sagt, dass sie sich ändern können, falls das später ist, damit das Wechseln zwischen Seiten nicht erneut anfragt. EVE hält außerdem einige Daten minutenlang zurück und Corporation-Daten etwa eine Stunde, sodass ein kurzer Timer schon abgelaufen sein kann. Das Alters-Badge neben dem Seitentitel zeigt, wie alt seine Daten sind: bernsteinfarben nach einer Stunde, rot nach einem Tag. Auf schmalen Bildschirmen ist es ausgeblendet; <data>Einstellungen › Zwischengespeicherte Daten</data> listet jede Quelle. Eine Aktualisieren-Schaltfläche fragt EVE sofort erneut ab.",
         "alerts": "Benachrichtigungen sind das Glockenpanel (drücken Sie A). Bei geöffneter App prüft sie jeden Charakter und löst Benachrichtigungen für die Ereignisse aus, die Sie unter Einstellungen › Benachrichtigungen aktiviert haben. Bei geschlossener App werden Benachrichtigungen mit bekanntem Zeitpunkt, etwa ein fertiger Skill, bis zu 72 Stunden im Voraus geplant und an Geräte mit aktivierten Benachrichtigungen gepusht. Benachrichtigungen bei geschlossener App ist aus, bis Sie es pro Charakter aktivieren: Sie autorisieren diesen Charakter ein zweites Mal, für die vor der Anmeldung aufgeführten Berechtigungen (Benachrichtigungen sowie Standort und Mail, falls Sie sie einbeziehen), und unser Server prüft etwa alle 15 Minuten EVEs Benachrichtigungen und das Sonnensystem des Charakters und pusht die von Ihnen gewählten Typen mit ihrem Text sowie jede Incursion oder jeden angreifbaren Skyhook innerhalb Ihres Sprunglimits über Googles Push-Dienst. Vor jeder Anmeldung listet Neocom Desk die Berechtigungen auf, die es abfragt, und warum, einschließlich Mail, und Sie können Mail oder Standort weglassen. Wenn Sie Mail einbeziehen, liest unser Server dann nur Ihre Mail-Header, nie eine Nachricht, und pusht Absender und Betreff jeder neuen Mail über Googles Push-Dienst an Ihr Gerät. Absender und Betreff laufen durch diesen Dienst und werden im Pop-up angezeigt, können also auf einem Sperrbildschirm erscheinen. Unser Server speichert nur die Nummer der zuletzt verarbeiteten Mail und keine davon. Das Ausschalten von Benachrichtigungen bei geschlossener App löscht dieses Token. Ruhezeit, pro Gerät festgelegt, pausiert Pushes für ein tägliches Zeitfenster (Angriffe können Sie durchlassen); ihre Zeiten und die Zeitzone werden mit der Geräteregistrierung gespeichert. Installieren Sie die App auf iPhone und iPad zuerst.",
@@ -17041,8 +17055,8 @@
           "crashes": "Absturzberichte: der Fehler, die Seite, auf der er auftrat, und die Adressen der letzten Anfragen, die EVE-Charakter- oder Gegenstands-IDs enthalten können. Die App hängt Ihre IP-Adresse nicht an; Anfrage- und Antwortinhalte werden nie erfasst; EVE-Tokens werden vorher entfernt. Nutzungsstatistiken: Jede Seite, die Sie öffnen, wie lange Sie bleiben und jede Funktion oder Schaltfläche, die Sie nutzen (ein Widget hinzufügen, eine Tabelle sortieren oder exportieren, kopieren, eine Einstellung ändern, einen Charakter hinzufügen, eine Benachrichtigung oder Sync-Berechtigung aktivieren), wird in PostHog nur unter ihrem Namen gezählt, nie mit einer ID, einer Suche oder einem von Ihnen gewählten Wert, und nicht mit Ihrem Charakter verknüpft. Schalten Sie das unter Einstellungen › App & Backup › Analyse aus.",
           "shareLinks": "Freigabelinks: die Schätzung, das Fitting, der D-Scan oder die Vermessung, die Sie geteilt haben (Gegenstände, Scantext, Standort und Notizen einer Vermessung und die Charakternamen dessen, der sie gestartet oder einen Scan eingefügt hat), unter einer zufälligen Link-ID ohne Konto- oder Charakter-ID. Jeder mit dem Link kann sie lesen, und jeder mit einem Vermessungslink kann Scans hinzufügen. Er funktioniert nach 7 Tagen nicht mehr und wird dann automatisch gelöscht, bis zu einen Tag später. Er kann nicht früher gelöscht werden.",
           "removal": "Das Entfernen eines Charakters löscht ihn nur von diesem Gerät; beim erneuten Hinzufügen wird seine synchronisierte Kopie wiederhergestellt. Diese Kopie wird nach 90 Tagen ohne Synchronisierung durch ein Gerät gelöscht oder sofort unter Einstellungen › Abmelden & löschen › Alle Daten löschen.",
-          "fleetOps": "Eine Flotten-Op, die Sie Privat halten, bleibt auf diesem Gerät. Eine, die Sie mit einer Corporation, Allianz, Community oder jedem mit einem Link teilen, wird auf unserem Server (Google Firebase) gespeichert: die Op und ihre Doktrin-Fittings, Anmeldungen und Warteliste (Charaktername und ID, Schiff, Fitting, Rolle und, wenn der Pilot es teilt, die Skillprüfung) sowie die Anwesenheit, die die Charakter-ID jedes in der Flotte gesehenen Piloten enthält, auch von Piloten, die Neocom Desk nie genutzt haben, mit Zeiten, Schiffen und Sonnensystemen. Eine Op, die Verluste erstattet, speichert außerdem ihre Bedingungen und jeden Verlustantrag: Name und ID des Piloten, den Killmail-Link, wann und in welchem Schiff der Verlust geschah, seinen Wert, den Status des Antrags, den Betrag und jeden vom Ersteller der Op geschriebenen Grund. Der Ersteller der Op kann auch einen Antrag für jeden Piloten aus dessen Killmail hinzufügen. Einen Antrag sehen der Pilot, für den er ist, und der Ersteller der Op, und er wird mit der Op entfernt. Um die mit Ihnen geteilten Ops zu finden, sendet die App das kurzlebige EVE-Zugriffstoken jedes angemeldeten Charakters an unseren Server, solange sie geöffnet und online ist: etwa jede Minute, solange eine von Ihnen gehaltene geteilte Op läuft, alle 5 Minuten, solange Sie eine andere geteilte Op halten, und sonst alle 30 Minuten. Der Server verifiziert es, darf damit die Corporation-Rollen dieses Charakters lesen und speichert es nicht. Wenn der Flottenboss die Serververfolgung für eine Op aktiviert, liest unser Server außerdem einmal pro Minute die Mitglieder dieser Flotte aus EVE mit der Flottenlese-Berechtigung des Boss, schreibt die oben genannte Anwesenheit und endet von selbst nach 12 Stunden oder wenn die Op endet.",
-          "writes": "Schreibzugriffe auf EVE, nur wenn Sie handeln: Das Öffnen einer Mail markiert sie in EVE als gelesen, das Beantworten einer Kalendereinladung sendet Ihre Antwort, Mail sendet, was Sie geschrieben haben, über Ihr Konto (ebenso Community-Einladungsmails und Zusagemails, sobald Sie auf Senden drücken, und die Ergebnismail, die das Genehmigen oder Ablehnen eines SRP-Offiziers an den Piloten sendet), das Speichern eines Fittings in EVE erstellt oder ersetzt es dort, Wegpunkte im Spiel setzen der Routensicherheit ersetzt Ihre Autopilot-Wegpunkte, und In EVE öffnen öffnet ein Fenster in Ihrem Client. Sonst wird nie etwas geschrieben.",
+          "fleetOps": "Eine Flotten-Op, die Sie Privat halten, bleibt auf diesem Gerät. Eine, die Sie mit einer Corporation, Allianz, Community oder jedem mit einem Link teilen, wird auf unserem Server (Google Firebase) gespeichert: die Op und ihre Doktrin-Fittings, Anmeldungen und Warteliste (Charaktername und ID, Schiff, Fitting, Rolle und, wenn der Pilot es teilt, die Skillprüfung) sowie die Anwesenheit, die die Charakter-ID jedes in der Flotte gesehenen Piloten enthält, auch von Piloten, die Neocom Desk nie genutzt haben, mit Zeiten, Schiffen und Sonnensystemen. Lädt der Flottenboss einen Piloten aus der Op ein, speichert sie auch, wann das war, wie viele Pop-ups an diesen Piloten gesendet wurden und wann das letzte war, bis die Op gelöscht wird. Eine Op, die Verluste erstattet, speichert außerdem ihre Bedingungen und jeden Verlustantrag: Name und ID des Piloten, den Killmail-Link, wann und in welchem Schiff der Verlust geschah, seinen Wert, den Status des Antrags, den Betrag und jeden vom Ersteller der Op geschriebenen Grund. Der Ersteller der Op kann auch einen Antrag für jeden Piloten aus dessen Killmail hinzufügen. Einen Antrag sehen der Pilot, für den er ist, und der Ersteller der Op, und er wird mit der Op entfernt. Um die mit Ihnen geteilten Ops zu finden, sendet die App das kurzlebige EVE-Zugriffstoken jedes angemeldeten Charakters an unseren Server, solange sie geöffnet und online ist: etwa jede Minute, solange eine von Ihnen gehaltene geteilte Op läuft, alle 5 Minuten, solange Sie eine andere geteilte Op halten, und sonst alle 30 Minuten. Der Server verifiziert es, darf damit die Corporation-Rollen dieses Charakters lesen und speichert es nicht. Wenn der Flottenboss die Serververfolgung für eine Op aktiviert, liest unser Server außerdem einmal pro Minute die Mitglieder dieser Flotte aus EVE mit der Flottenlese-Berechtigung des Boss, schreibt die oben genannte Anwesenheit und endet von selbst nach 12 Stunden oder wenn die Op endet.",
+          "writes": "Schreibzugriffe auf EVE, nur wenn Sie handeln: Das Öffnen einer Mail markiert sie in EVE als gelesen, das Beantworten einer Kalendereinladung sendet Ihre Antwort, Mail sendet, was Sie geschrieben haben, über Ihr Konto (ebenso Community-Einladungsmails und Zusagemails, sobald Sie auf Senden drücken, und die Ergebnismail, die das Genehmigen oder Ablehnen eines SRP-Offiziers an den Piloten sendet), das Speichern eines Fittings in EVE erstellt oder ersetzt es dort, Wegpunkte im Spiel setzen der Routensicherheit ersetzt Ihre Autopilot-Wegpunkte, In EVE öffnen öffnet ein Fenster in Ihrem Client, und Einladen in einer Flotten-Op sendet dem Piloten eine Flotteneinladung. Sonst wird nie etwas geschrieben.",
           "export": "Backups (Einstellungen › App & Backup) sind passwortverschlüsselte Dateien, einschließlich Anmelde-Tokens. Eines wird nur geschrieben, wenn Sie die Schaltfläche drücken, und nur dort gespeichert, wo Sie es ablegen. Wir sehen es nie."
         },
         "privacyLink": "Alle Details stehen in der <privacy>Datenschutzerklärung</privacy>."
@@ -17266,6 +17280,7 @@
         "newCalendarEvent": "Neuer Kalendertermin",
         "calendarEventStarting": "Kalendertermin beginnt",
         "fleetOpStarting": "Flotten-Op beginnt",
+        "fleetOpPosted": "Flotten-Op veröffentlicht",
         "contractAccepted": "Kontrakt angenommen",
         "contractCompleted": "Kontrakt abgeschlossen",
         "contractFailed": "Kontrakt fehlgeschlagen",
@@ -17288,12 +17303,20 @@
         "vettingShared": "Neuer Prüfbericht",
         "corpTaxBookSyncStopped": "Automatische Synchronisierung des Corp-Steuerbuchs gestoppt",
         "claimFiled": "Neuer SRP- oder Verlustantrag",
+        "fleetInviteSent": "Flotteneinladung gesendet",
         "priceAlertTriggered": "Preisalarm der Quickbar",
         "shipLost": "Schiff verloren",
         "characterNeedsLogin": "Charakter muss sich erneut anmelden"
       },
       "vettingSharedHint": "Wird gesendet, wenn ein Pilot einen Bericht mit Ihrer Corporation teilt. Erreicht Prüfer, die die Prüfung in den letzten 30 Tagen geöffnet haben.",
       "claimFiledHint": "Wird gesendet, wenn ein Pilot einen SRP-Antrag oder einen Verlustantrag zu einer von Ihnen erstellten Flotten-Op einreicht. SRP-Anträge erreichen SRP-Offiziere, die SRP in den letzten 30 Tagen geöffnet haben.",
+      "fleetInviteSentHint": "Wird gesendet, wenn der Flottenboss Sie aus einer Flotten-Op einlädt, für die Sie angemeldet sind oder auf deren Warteliste Sie stehen. Die erste kommt auch während der Ruhezeit.",
+      "fleetOpPosted": {
+        "whichOps": "Welche Ops",
+        "postedTo": "Sichtbar für",
+        "flyableOnly": "Nur Ops mit einem Schiff, das ich fliegen kann",
+        "nothingPicked": "Keine Meldungen, bis Sie jeweils mindestens eine Option wählen."
+      },
       "corpTaxBookSyncStoppedHint": "Wird gesendet, wenn unser Server die automatische Synchronisierung Ihrer Corporation stoppt. Erreicht die Bearbeiter des Buchs, die das Corp-Steuerbuch in den letzten 30 Tagen geöffnet haben.",
       "extractorExpiringHint": "Kommt bis zu 72 Stunden im Voraus an, auch bei geschlossener App. Öffnen Sie die App mindestens so oft, um es aktuell zu halten. Planetare Industrie zeigt immer den tatsächlichen Ablauf.",
       "mercenaryDenReinforcedHint": "Kommt bis zu 72 Stunden im Voraus an, auch bei geschlossener App. Öffnen Sie die App mindestens so oft, um es aktuell zu halten. Ein Lager, das die Verstärkung früher verlässt, kann sie trotzdem senden.",
@@ -17374,6 +17397,7 @@
         "feed": "Liste"
       },
       "columnWarnAhead": "Vorwarnung",
+      "columnOptions": "Optionen",
       "columnCharacters": "Charaktere",
       "topicsLabel": "Themen",
       "backToTopics": "Alle Themen",
@@ -17455,7 +17479,7 @@
         "coveredUntil": "Abgedeckt bis {{time}}. Zum Verlängern die App öffnen.",
         "loginTitle": "Geschlossen: Angriffe, Krieg, Mail, Umgebung",
         "serverTitle": "Geschlossen: Preise, Communities, Anträge",
-        "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte und Anträge. Keine Anmeldung nötig.",
+        "serverDetail": "Preisalarme, Community-Neuigkeiten, geteilte Prüfberichte, Anträge und Flotteneinladungen. Keine Anmeldung nötig.",
         "quietAttacks": "{{start}} bis {{end}} bei geschlossener App. Angriffe kommen trotzdem durch.",
         "quietAll": "{{start}} bis {{end}} bei geschlossener App.",
         "testTitle": "Testen",
@@ -25915,9 +25939,26 @@
       "actions": "Aktionen",
       "meta_one": "{{count}} wartend, am längsten {{longest}}",
       "meta_other": "{{count}} wartend, am längsten {{longest}}",
-      "inviteHint": "Um einen Piloten einzuladen, kopieren Sie seinen Namen und fügen Sie ihn in das Einladungsfeld Ihres Flottenfensters ein.",
       "moveToTop": "Nach oben",
       "remove": "Von der Warteliste entfernen"
+    },
+    "invite": {
+      "action": "Einladen",
+      "again": "Erneut einladen",
+      "sent": "Eingeladen",
+      "sentAgo": "Eingeladen vor {{ago}}",
+      "failed": "Einladung fehlgeschlagen",
+      "noAnswer": "Keine Antwort",
+      "failedFor": "{{name}}: {{reason}}",
+      "unrecorded": "{{name}} wurde in EVE eingeladen, hat aber kein Pop-up von der App bekommen.",
+      "accept": "Nehmen Sie sie in EVE als {{name}} an.",
+      "grantTitle": "In die Flotte einladen",
+      "grantHint": "EVE fragt Sie einmal. Kopieren Sie bis dahin den Namen des Piloten und fügen Sie ihn in das Einladungsfeld Ihres Flottenfensters ein.",
+      "noFleet": "Sie sind in EVE in keiner Flotte. Bilden Sie eine und laden Sie dann erneut ein.",
+      "offline": "Sie sind offline. Es wurde nichts gesendet.",
+      "unconfirmed": "Keine Antwort von EVE. Die Einladung wurde vielleicht gesendet, vielleicht nicht.",
+      "refused": "Antwort von EVE: {{message}}",
+      "unknown": "EVE hat die Einladung abgelehnt."
     },
     "attendance": {
       "title": "Anwesenheit",

@@ -46,21 +46,24 @@ export async function deliverServerEvent(
   sender: PushSender,
   fire: ServerEventFire,
   nowMs: number,
-  log: Log = () => {}
-): Promise<number> {
+  log: Log = () => {},
+  ignoreQuietHours = false
+): Promise<{ sent: number; failed: number }> {
   const snap = await db
     .collection(DEVICE_REGISTRATIONS_COLLECTION)
     .where('characterIds', 'array-contains', fire.characterId)
     .get();
   const data = buildServerEventPush(fire, nowMs);
   let sent = 0;
+  let failed = 0;
   await Promise.all(
     snap.docs.map(async (doc) => {
       const device = doc.data();
       if (typeof device.fcmToken !== 'string') return;
       const events = stringList(record(device[SERVER_EVENTS_FIELD])[String(fire.characterId)]);
       if (!events.includes(fire.eventId)) return;
-      if (suppressPush(nowMs, readQuietHours(device.quietHours), undefined, fire.eventId)) return;
+      const quietHours = ignoreQuietHours ? undefined : readQuietHours(device.quietHours);
+      if (suppressPush(nowMs, quietHours, undefined, fire.eventId)) return;
       try {
         await sender.send({ token: device.fcmToken, data });
         sent++;
@@ -69,11 +72,14 @@ export async function deliverServerEvent(
         const message = err instanceof Error ? err.message : String(err);
         if (shouldDeleteDeviceToken(code, message)) {
           await deleteDeviceIfToken(db, doc.id, device.fcmToken as string);
-        } else log('Server event push failed', { deviceId: doc.id, error: code || message });
+        } else {
+          failed++;
+          log('Server event push failed', { deviceId: doc.id, error: code || message });
+        }
       }
     })
   );
-  return sent;
+  return { sent, failed };
 }
 
 export async function deleteDeviceIfToken(

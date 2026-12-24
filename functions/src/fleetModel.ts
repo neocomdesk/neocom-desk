@@ -36,6 +36,8 @@ export const FLEET_ROLES = {
   other: ['dps', 'logistics', 'boosts', 'tackle', 'scout', 'miner', 'hauler', 'defence'],
 } as const satisfies Record<FleetOpType, readonly string[]>;
 
+export const FLEET_OP_TYPES = Object.keys(FLEET_ROLES) as FleetOpType[];
+
 export type FleetRole = (typeof FLEET_ROLES)[FleetOpType][number];
 
 export type SharedAudienceKind = 'community' | 'corp' | 'alliance' | 'link';
@@ -76,6 +78,7 @@ export interface FleetPilotShip {
   eft: string | null;
   skills: FleetSkillReport | null;
   at: number;
+  invitedAt?: number;
 }
 
 export interface FleetReadiness {
@@ -144,6 +147,7 @@ export interface FleetOpView<
   bossName: string;
   updatedAt: number;
   headerStamp: number;
+  postedAt?: number;
   guest?: boolean;
   reopenedAt?: number;
   signUps: Entry[];

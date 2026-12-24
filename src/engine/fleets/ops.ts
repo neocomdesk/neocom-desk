@@ -68,6 +68,8 @@ export function viewerOf(op: FleetOp, myCharacterIds: ReadonlySet<number>): Flee
   return { creator: myCharacterIds.has(op.characterId), boss: myCharacterIds.has(op.bossId) };
 }
 
+export const managesOp = (viewer: FleetViewer): boolean => viewer.creator || viewer.boss;
+
 export function opInvolves(op: FleetOp, characterIds: ReadonlySet<number>): boolean {
   return [
     op.characterId,

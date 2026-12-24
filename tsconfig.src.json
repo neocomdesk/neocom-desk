@@ -48,6 +48,7 @@
     "functions/src/celestialNames.ts",
     "functions/src/fleetReimbursement.ts",
     "functions/src/srpDoctrine.ts",
+    "functions/src/sleep.ts",
     "functions/src/timeConstants.ts",
     "functions/src/verifyToken.ts"
   ],

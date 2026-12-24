@@ -1,7 +1,9 @@
 import { isSyncConfigured } from '@/app/syncStatus';
 import { getValidAccessToken } from '@/auth/session';
 import { db } from '@/db';
+import { withInvite } from '@/engine/fleets/invites';
 import { opState } from '@/engine/fleets/ops';
+import { sleep } from '@/lib/sleep';
 import {
   ackPush,
   mergeRemote,
@@ -19,6 +21,7 @@ import { isOnline } from '@/stores/network';
 import type { CallableAction } from '../../../functions/src/callableManifest';
 
 const DELETES_KEY = 'fleetSync.deletes';
+const PULLED_KEY = 'fleetSync.pulled';
 const MAX_TOKENS = 50;
 const MAX_KNOWN_OPS = 500;
 const LIVE_PULL_MS = MINUTE_MS - 5_000;
@@ -26,12 +29,18 @@ const SHARED_PULL_MS = 5 * MINUTE_MS;
 const IDLE_PULL_MS = 30 * MINUTE_MS;
 
 interface FleetListResult {
+  listedAt?: number;
   ops: RemoteFleetOp[];
   deleted: string[];
 }
 
 interface PublishResult {
   headerStamp: number;
+}
+
+interface LastPull {
+  listedAt: number;
+  characterIds: number[];
 }
 
 interface PendingDelete {
@@ -202,6 +211,11 @@ async function dropDeleted(opId: string, mine: ReadonlySet<number>): Promise<voi
   });
 }
 
+export async function lastPullFor(characterId: number): Promise<number | null> {
+  const pulled = (await db.settings.get(PULLED_KEY))?.value as LastPull | undefined;
+  return pulled?.characterIds.includes(characterId) ? pulled.listedAt : null;
+}
+
 async function pullAll(): Promise<void> {
   const mine = await myCharacterIds();
   const signedIn = (
@@ -219,8 +233,9 @@ async function pullAll(): Promise<void> {
       .flatMap((op) => (op.server ? [[op.id, op.server.updatedAt] as const] : []))
       .slice(0, MAX_KNOWN_OPS)
   );
+  const asked = signedIn.slice(0, MAX_TOKENS);
   const result = await call<FleetListResult>(signer.characterId, 'listFleetOpsCallable', {
-    accessTokens: signedIn.slice(0, MAX_TOKENS).map((entry) => entry.accessToken),
+    accessTokens: asked.map((entry) => entry.accessToken),
     have,
   });
   await db.transaction('rw', db.fleetOps, db.settings, async () => {
@@ -230,6 +245,12 @@ async function pullAll(): Promise<void> {
       await db.fleetOps.put(mergeRemote(await db.fleetOps.get(view.id), view, mine));
     }
     for (const opId of result.deleted) await dropDeleted(opId, mine);
+    if (result.listedAt === undefined) return;
+    const pulled: LastPull = {
+      listedAt: result.listedAt,
+      characterIds: asked.map((entry) => entry.characterId),
+    };
+    await db.settings.put({ key: PULLED_KEY, value: pulled });
   });
 }
 
@@ -281,6 +302,53 @@ export async function fetchLinkOp(opId: string): Promise<void> {
       mergeRemote(held, view, mine, new Set(signer === undefined ? [] : [signer]))
     );
   });
+}
+
+const INVITE_RETRY_MS = [0, 1_000, 5_000];
+const RETRIED_REASONS: readonly unknown[] = ['push-failed', 'push-pending'];
+
+async function recordInviteOnServer(
+  opId: string,
+  bossId: number,
+  characterId: number
+): Promise<boolean> {
+  await pushOverNewer();
+  const held: FleetOpRecord | undefined = await db.fleetOps.get(opId);
+  if (!held || held.audience.kind === 'private') return true;
+  if (!held.server) {
+    if (held.refusal?.of === 'publish') return false;
+    throw new Error('Fleet Op not sent yet');
+  }
+  const { invitedAt } = await call<{ invitedAt: number }>(bossId, 'recordFleetInviteCallable', {
+    opId,
+    characterId,
+  });
+  await change(opId, ({ server }) =>
+    server ? { server: { ...server, ...withInvite(server, characterId, invitedAt) } } : {}
+  );
+  return true;
+}
+
+export async function reportInvite(
+  opId: string,
+  bossId: number,
+  characterId: number
+): Promise<boolean> {
+  if (!isSyncConfigured()) return true;
+  for (const wait of INVITE_RETRY_MS) {
+    await sleep(wait);
+    let recorded: boolean | undefined;
+    await enqueue(async () => {
+      try {
+        recorded = await recordInviteOnServer(opId, bossId, characterId);
+      } catch (error) {
+        const retries = !isFinal(error) || RETRIED_REASONS.includes(callableErrorReason(error));
+        if (!retries) recorded = false;
+      }
+    });
+    if (recorded !== undefined) return recorded;
+  }
+  return false;
 }
 
 const reported = new Set<string>();

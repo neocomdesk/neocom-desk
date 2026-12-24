@@ -11,18 +11,20 @@ import {
   type DataTableColumn,
 } from '@/components/ui';
 import { fleetLength } from '@/engine/fleets/opView';
-import { overLimit, type FleetViewer } from '@/engine/fleets/ops';
+import { managesOp, overLimit, type FleetViewer } from '@/engine/fleets/ops';
 import { pilotEft } from '@/engine/fleets/pilotFit';
 import type { FleetOp, FleetWaiter } from '@/engine/fleets/types';
 import { MINUTE_MS } from '@/lib/age';
-import { writeToClipboard } from '@/lib/clipboard';
 import { useTicker } from '@/lib/ticker';
+import { useIsXlUp } from '@/lib/useIsXlUp';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { joinWaitlist, leaveWaitlist, removeSignUp } from '../fleetStore';
 import { FitMarks } from '../FitMarks';
 import { PilotName, ShipName, SkillCheck } from './parts';
 import { skillRank } from './skillRank';
 import { PublicCheckCard } from './PublicCheckCard';
+import { InviteActions, InviteMark } from './InviteControls';
+import type { FleetInvites } from './useFleetInvites';
 import { usePilotDialogs } from './PilotDialogs';
 import { useHullNames, useStandings } from './useOpData';
 import { usePhoneTable } from './usePhoneTable';
@@ -56,21 +58,27 @@ export function Waitlist({
   waiting,
   mine,
   viewer,
+  invites,
 }: {
   op: FleetOp;
   waiting: readonly FleetWaiter[];
   mine: ReadonlySet<number>;
   viewer: FleetViewer;
+  invites: FleetInvites;
 }) {
   const { t } = useTranslation();
   const phone = useIsPhone();
+  const xl = useIsXlUp();
   const now = useTicker(MINUTE_MS);
   const shipName = useHullNames(op);
   const standings = useStandings(waiting.map((w) => w.characterId));
   const { menuItems, dialogs } = usePilotDialogs(op);
-  const manages = viewer.creator || viewer.boss;
+  const manages = managesOp(viewer);
   const oldest = Math.min(...waiting.map((w) => w.at));
   const waited = (at: number) => fleetLength(Math.max(0, now - at));
+
+  const showsChecks = ({ characterId }: FleetWaiter) =>
+    phone || !invites.available || (xl && invites.stateOf(characterId)?.kind !== 'failed');
 
   const moveToTop = (waiter: FleetWaiter) =>
     void joinWaitlist(op.id, { ...waiter, at: oldest - 1 });
@@ -90,27 +98,31 @@ export function Waitlist({
       header: t('fleets.signups.pilot'),
       primary: true,
       sortValue: (w) => w.name,
-      render: (w) => (
-        <span className="inline-flex items-center gap-2">
-          <span className="text-text-dim tabular-nums">{waiting.indexOf(w) + 1}</span>
-          <PilotName
-            characterId={w.characterId}
-            name={w.name}
-            standing={standings?.get(w.characterId)}
-            detail={
-              phone ? (
-                <>
-                  <span className="basis-full">
-                    {t(`fleets.op.role.${w.role}`)} · {ship(w)}
-                  </span>
-                  <FitMarks op={op} pilot={w} />
-                  <SkillCheck op={op} pilot={w} own={mine.has(w.characterId)} />
-                </>
-              ) : undefined
-            }
-          />
-        </span>
-      ),
+      render: (w) => {
+        const invited = invites.stateOf(w.characterId);
+        return (
+          <span className="inline-flex items-center gap-2">
+            <span className="text-text-dim tabular-nums">{waiting.indexOf(w) + 1}</span>
+            <PilotName
+              characterId={w.characterId}
+              name={w.name}
+              standing={standings?.get(w.characterId)}
+              mark={invited && <InviteMark state={invited} now={invites.now} />}
+              detail={
+                phone ? (
+                  <>
+                    <span className="basis-full">
+                      {t(`fleets.op.role.${w.role}`)} · {ship(w)}
+                    </span>
+                    <FitMarks op={op} pilot={w} />
+                    <SkillCheck op={op} pilot={w} own={mine.has(w.characterId)} />
+                  </>
+                ) : undefined
+              }
+            />
+          </span>
+        );
+      },
     },
     {
       id: 'role',
@@ -154,14 +166,9 @@ export function Waitlist({
             align: 'right' as const,
             stackEdge: 'below' as const,
             render: (w: FleetWaiter) => (
-              <span className="inline-flex flex-wrap items-center gap-2 sm:justify-end">
-                <ChecksButton waiter={w} />
-                <Button
-                  size="sm"
-                  onClick={() => void writeToClipboard(w.name).catch(() => undefined)}
-                >
-                  {t('fleets.signups.menu.copyName')}
-                </Button>
+              <span className="flex w-full flex-wrap items-center gap-x-1 gap-y-2 whitespace-nowrap sm:flex-nowrap sm:justify-end sm:gap-x-2">
+                {showsChecks(w) && <ChecksButton waiter={w} />}
+                <InviteActions invites={invites} pilot={w} />
               </span>
             ),
           },
@@ -185,13 +192,11 @@ export function Waitlist({
       actions={picker}
       padded={false}
     >
-      {viewer.boss && (
-        <p className="px-3 py-2 text-xs text-text-dim">{t('fleets.waitlist.inviteHint')}</p>
-      )}
       {bar(null)}
       <DataTable
         {...table}
         label={t('fleets.waitlist.title')}
+        className="[&_th]:whitespace-nowrap"
         stackLayout="dense"
         rowKey={(w) => w.characterId}
         rowMoreActions

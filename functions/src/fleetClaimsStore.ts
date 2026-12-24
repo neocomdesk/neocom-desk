@@ -27,9 +27,9 @@ import { appraisalItems, type KillmailRef, type SrpKillmailSource } from './srpK
 import { softJita, softZkill } from './srpStore.js';
 import { nextThrottle, type ThrottleState } from './srpThrottle.js';
 import { lossClaimFiledFire } from './claimFiledAlert.js';
-import { notifyClaimFiled, type ClaimPushDeps } from './claimFiledPush.js';
+import { notifyServerEvent, type ServerEventNotifyDeps } from './serverEventNotify.js';
 
-export interface FleetClaimDeps extends FleetDeps, Omit<ClaimPushDeps, 'db' | 'now'> {
+export interface FleetClaimDeps extends FleetDeps, Omit<ServerEventNotifyDeps, 'db' | 'now'> {
   killmails: SrpKillmailSource;
 }
 
@@ -212,7 +212,7 @@ export async function fileFleetClaim(
     filed
   );
   if (fire) {
-    await notifyClaimFiled(deps, async () => [fire], {
+    await notifyServerEvent(fire.eventId, deps, async () => [fire], {
       opId: input.opId,
       killmailId: written.killmailId,
     });

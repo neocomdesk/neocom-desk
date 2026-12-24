@@ -257,6 +257,7 @@ function baseDeps(overrides: Partial<PollDependencies> & DomainOverrides = {}): 
     corpTaxBookSync: async () => [],
     sharedMoonPops: async () => [],
     fleetOps: async () => [],
+    fleetOpsPosted: async () => [],
     orderExpiry: async () => [],
     marketOrderUndercut: loadMarketOrderUndercut,
   };
@@ -291,6 +292,7 @@ function baseDeps(overrides: Partial<PollDependencies> & DomainOverrides = {}): 
     corpTaxBookSync: domainState(undefined, undefined),
     sharedMoonPops: domainState(undefined, undefined),
     fleetOps: domainState(undefined, undefined),
+    fleetOpsPosted: domainState(undefined, undefined),
     marketOrderUndercut: domainState(undefined, undefined),
     orderExpiry: domainState(undefined, undefined),
   };
@@ -327,6 +329,37 @@ describe('runForegroundPoll', () => {
     const deps = baseDeps({ masterEnabled: async () => false, characters });
     await runForegroundPoll(deps);
     expect(characters).not.toHaveBeenCalled();
+  });
+
+  describe('the posted Fleet op list while its alert is off', () => {
+    const held = { [CHAR.characterId]: { lists: [{ listedAt: 1, ops: [] }], nowMs: 1 } };
+    const off = async (
+      patch: Partial<PollDependencies>
+    ): Promise<{ save: ReturnType<typeof vi.fn>; load: ReturnType<typeof vi.fn> }> => {
+      const save = vi.fn(async () => {});
+      const load = vi.fn(async () => []);
+      const base = baseDeps(patch);
+      await runForegroundPoll({
+        ...base,
+        loadDomain: (domain, id) =>
+          domain.id === 'fleetOpsPosted' ? load() : base.loadDomain(domain, id),
+        domainState: (domain) =>
+          domain.id === 'fleetOpsPosted'
+            ? { prev: async () => held, save }
+            : base.domainState(domain),
+      });
+      return { save, load };
+    };
+
+    it.each([
+      ['the master switch', { masterEnabled: async () => false }],
+      ['every channel', { browserChannelEnabled: async () => false }],
+      ['the alert itself', { eventPrefsFor: async () => ({ fleetOpPosted: false }) }],
+    ])('is forgotten when %s is off, so turning it on starts afresh', async (_, patch) => {
+      const { save, load } = await off(patch);
+      expect(load).not.toHaveBeenCalled();
+      expect(save).toHaveBeenCalledExactlyOnceWith({});
+    });
   });
 
   it('runs the fill-time settle step for each Character, with its granted scopes', async () => {
