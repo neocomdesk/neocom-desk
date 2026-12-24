@@ -15,6 +15,11 @@ import type { JumpBasis } from '@/features/route/jumpBasis';
 import { localJumpDistances } from '@/features/route/localRoute';
 import { loadIncursions } from '@/features/travel/incursionsData';
 import { fwFigureText, loadFwSystems } from '@/features/travel/starMap/fwData';
+import {
+  loadWinterNexusSightings,
+  sightingText,
+  winterNexusLive,
+} from '@/features/travel/starMap/eventData';
 import { loadTheraConnections } from '@/lib/eveScout';
 import { TRADE_HUBS } from '@/market/hubs';
 import { loadAgents } from '@/sde/agents';
@@ -22,16 +27,20 @@ import { loadNpcStations, loadStationServices } from '@/sde/loadMarketSde';
 import type { StationServiceKey } from '@/sde/marketTypes';
 import { loadNpcCorporations } from '@/sde/npcCorporations';
 
-export const NEAREST_KINDS = [
+const ALL_NEAREST_KINDS = [
   'hub',
   'highsec',
   'station',
   'incursion',
+  'winterNexus',
   'hole',
   'agent',
   'fw',
 ] as const;
-export type NearestKind = (typeof NEAREST_KINDS)[number];
+export type NearestKind = (typeof ALL_NEAREST_KINDS)[number];
+
+export const nearestKinds = (): NearestKind[] =>
+  ALL_NEAREST_KINDS.filter((kind) => kind !== 'winterNexus' || winterNexusLive());
 
 export const AGENT_DIVISIONS = { security: 24, distribution: 22, mining: 23 } as const;
 export type AgentDivision = keyof typeof AGENT_DIVISIONS;
@@ -114,6 +123,10 @@ async function candidatesFor(
       return feed.entries.flatMap((e) =>
         e.infested_solar_systems.flatMap((id) => at(id, { group: e.constellation_id }))
       );
+    }
+    case 'winterNexus': {
+      const { values } = await loadWinterNexusSightings();
+      return [...values].flatMap(([id, sighting]) => at(id, { detail: sightingText(sighting) }));
     }
     case 'hole': {
       const now = Date.now();

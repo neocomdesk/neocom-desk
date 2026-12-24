@@ -18271,6 +18271,7 @@
           "highsec": "ハイセクシステム",
           "station": "サービスのあるNPCステーション",
           "incursion": "インカージョン",
+          "winterNexus": "Winter Nexusのストーム",
           "hole": "Thera / Turnurのホール",
           "agent": "ミッションエージェント",
           "fw": "派閥戦争システム"
@@ -18410,6 +18411,7 @@
         "sov": "主権保有者",
         "factionWarfare": "派閥戦争",
         "incursions": "インカージョン",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "製造コスト指数",
         "npcJobFee": "NPCステーション製造手数料",
         "reactionCost": "リアクションコスト指数"
@@ -18522,6 +18524,14 @@
         "legend": "表示範囲: {{system}}から{{radius}}",
         "radiusValue_other": "{{count}}ジャンプ",
         "off": "オフ"
+      },
+      "sighting": {
+        "figure_other": "損失{{count}}件 · {{age}}",
+        "fresh": "過去3時間",
+        "recent": "3～12時間前",
+        "older": "12～24時間前",
+        "none": "損失の記録なし",
+        "winterNexusNote": "24時間以内にストームのサンシャに撃沈された艦船。ストームは中心から2ジャンプ以内に広がります"
       }
     },
     "pilot": {

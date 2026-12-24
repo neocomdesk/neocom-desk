@@ -21090,6 +21090,7 @@
           "highsec": "Система хайсека",
           "station": "Станция NPC с услугой",
           "incursion": "Вторжение",
+          "winterNexus": "Шторм Winter Nexus",
           "hole": "Червоточина Теры / Турнура",
           "agent": "Агент миссий",
           "fw": "Система фракционной войны"
@@ -21238,6 +21239,7 @@
         "sov": "Владелец суверенитета",
         "factionWarfare": "Фракционная война",
         "incursions": "Вторжения",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Индекс стоимости производства",
         "npcJobFee": "Сбор за производство на станции NPC",
         "reactionCost": "Индекс стоимости реакций"
@@ -21401,6 +21403,17 @@
         "radiusValue_many": "{{count}} прыжков",
         "radiusValue_other": "{{count}} прыжка",
         "off": "Выкл."
+      },
+      "sighting": {
+        "figure_one": "{{count}} потеря · {{age}}",
+        "figure_few": "{{count}} потери · {{age}}",
+        "figure_many": "{{count}} потерь · {{age}}",
+        "figure_other": "{{count}} потери · {{age}}",
+        "fresh": "Последние 3 часа",
+        "recent": "3–12 часов назад",
+        "older": "12–24 часа назад",
+        "none": "Потерь не замечено",
+        "winterNexusNote": "Корабли, потерянные от Санши в штормах за 24 часа. Шторм охватывает системы до 2 прыжков от центра"
       }
     },
     "pilot": {

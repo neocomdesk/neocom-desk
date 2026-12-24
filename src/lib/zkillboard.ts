@@ -3,6 +3,7 @@ import type { KillmailVictim } from '@/engine/fittings/linkLoader';
 import { fetchWithTimeout } from '@/lib/fetchWithTimeout';
 import { createTtlCache } from '@/lib/ttlCache';
 import type { KillRecord, KillSpace } from '@/engine/pilotList/killActivity';
+import type { NpcKill } from '@/engine/starMap/gameEvents';
 import type { RecentKill, RecentKillAttacker, RecentKillVictim } from '@/engine/route/recentKills';
 import { isRecord } from '@/engine/guards';
 import { MINUTE_MS } from '@/lib/age';
@@ -801,6 +802,66 @@ export async function fetchRegionRecentKills(
     if (body.length < REGION_PAGE_SIZE) return { ok: true, bySystem };
   }
   return { ok: false, reason: 'parse' };
+}
+
+export const NPC_KILLS_PAGE_SIZE = 200;
+const NPC_KILLS_MAX_PAGES = 5;
+export interface NpcKillFeed {
+  kills: NpcKill[];
+  fetchedAt: Date;
+}
+
+const npcKillsCache = createTtlCache<NpcKillFeed>({ ttlMs: 5 * MINUTE_MS, max: 5 });
+
+export function parseNpcKills(body: readonly unknown[]): NpcKill[] {
+  return body.flatMap((entry): NpcKill[] => {
+    if (!isRecord(entry)) return [];
+    const killmailId = finiteOrNull(entry.killmail_id);
+    const systemId = finiteOrNull(entry.solar_system_id);
+    const time = typeof entry.killmail_time === 'string' ? Date.parse(entry.killmail_time) : NaN;
+    if (killmailId === null || systemId === null || Number.isNaN(time)) return [];
+    const attackers = Array.isArray(entry.attackers) ? entry.attackers : [];
+    return [
+      {
+        killmailId,
+        systemId,
+        time,
+        attackerTypeIds: attackers.flatMap((a) =>
+          isRecord(a) ? (finiteOrNull(a.ship_type_id) ?? []) : []
+        ),
+      },
+    ];
+  });
+}
+
+async function readNpcKills(
+  corporationId: number,
+  pastSeconds: number
+): Promise<NpcKillFeed | null> {
+  const kills: NpcKill[] = [];
+  for (let page = 1; page <= NPC_KILLS_MAX_PAGES; page += 1) {
+    const suffix = page === 1 ? '' : `page/${page}/`;
+    const result = await zkillJson(
+      `https://zkillboard.com/api/kills/corporationID/${corporationId}/pastSeconds/${pastSeconds}/${suffix}`
+    );
+    if (!result.ok || !Array.isArray(result.body)) return null;
+    kills.push(...parseNpcKills(result.body));
+    if (result.body.length < NPC_KILLS_PAGE_SIZE) break;
+  }
+  return { kills, fetchedAt: new Date() };
+}
+
+export function fetchNpcCorporationKills(
+  corporationId: number,
+  pastSeconds: number = KILLS_DAY_SECONDS
+): Promise<NpcKillFeed | null> {
+  return npcKillsCache.get(`${corporationId}:${pastSeconds}`, () =>
+    readNpcKills(corporationId, pastSeconds)
+  );
+}
+
+export function clearNpcKillsCache(): void {
+  npcKillsCache.clear();
 }
 
 export interface ZkillEntityHit {

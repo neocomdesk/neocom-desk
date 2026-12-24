@@ -18271,6 +18271,7 @@
           "highsec": "하이섹 항성계",
           "station": "서비스가 있는 NPC 정거장",
           "incursion": "인커전",
+          "winterNexus": "Winter Nexus 폭풍",
           "hole": "테라 / 투르누르 웜홀",
           "agent": "미션 에이전트",
           "fw": "팩션 워페어 항성계"
@@ -18410,6 +18411,7 @@
         "sov": "주권 보유자",
         "factionWarfare": "팩션 워페어",
         "incursions": "인커전",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "제조 비용 지수",
         "npcJobFee": "NPC 정거장 제조 수수료",
         "reactionCost": "반응 비용 지수"
@@ -18522,6 +18524,14 @@
         "legend": "표시된 구역: {{system}} 주변 {{radius}}",
         "radiusValue_other": "{{count}}점프",
         "off": "꺼짐"
+      },
+      "sighting": {
+        "figure_other": "손실 {{count}}건 · {{age}}",
+        "fresh": "최근 3시간",
+        "recent": "3~12시간 전",
+        "older": "12~24시간 전",
+        "none": "확인된 손실 없음",
+        "winterNexusNote": "24시간 동안 폭풍 속 산샤에게 잃은 함선. 폭풍은 중심에서 2점프까지 퍼집니다"
       }
     },
     "pilot": {

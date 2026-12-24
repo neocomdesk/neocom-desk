@@ -20131,6 +20131,7 @@
           "highsec": "Système de haute sécurité",
           "station": "Station PNJ avec un service",
           "incursion": "Incursion",
+          "winterNexus": "Tempête Winter Nexus",
           "hole": "Trou Thera / Turnur",
           "agent": "Agent de mission",
           "fw": "Système de guerre de faction"
@@ -20276,6 +20277,7 @@
         "sov": "Détenteur de souveraineté",
         "factionWarfare": "Guerre de faction",
         "incursions": "Incursions",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Indice de coût de fabrication",
         "npcJobFee": "Frais de fabrication en station PNJ",
         "reactionCost": "Indice de coût des réactions"
@@ -20422,6 +20424,16 @@
         "radiusValue_many": "{{count}} sauts",
         "radiusValue_other": "{{count}} sauts",
         "off": "Désactivé"
+      },
+      "sighting": {
+        "figure_one": "{{count}} perte · {{age}}",
+        "figure_many": "{{count}} de pertes · {{age}}",
+        "figure_other": "{{count}} pertes · {{age}}",
+        "fresh": "3 dernières heures",
+        "recent": "Il y a 3–12 heures",
+        "older": "Il y a 12–24 heures",
+        "none": "Aucune perte vue",
+        "winterNexusNote": "Vaisseaux perdus face aux Sansha des tempêtes en 24 heures. Une tempête s'étend jusqu'à 2 sauts de son centre"
       }
     },
     "pilot": {

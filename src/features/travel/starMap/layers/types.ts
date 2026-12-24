@@ -38,6 +38,7 @@ export interface MapLayer<V = unknown> {
   id: string;
   order: number;
   labelKey: string;
+  available?(): boolean;
   load(): Promise<Feed<V>>;
   dot(system: MapSystem, value: V | undefined): DotStyle;
   figure?(system: MapSystem, value: V | undefined): { text: string; color?: string } | null;

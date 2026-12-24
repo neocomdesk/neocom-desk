@@ -19230,6 +19230,7 @@
           "highsec": "Highsec-System",
           "station": "NPC-Station mit Service",
           "incursion": "Incursion",
+          "winterNexus": "Winter-Nexus-Sturm",
           "hole": "Thera-/Turnur-Wurmloch",
           "agent": "Missionsagent",
           "fw": "Fraktionskriegs-System"
@@ -19372,6 +19373,7 @@
         "sov": "Souveränitätsinhaber",
         "factionWarfare": "Fraktionskrieg",
         "incursions": "Incursions",
+        "winterNexus": "Winter Nexus",
         "manufacturingCost": "Herstellungskostenindex",
         "npcJobFee": "NPC-Stations-Herstellungsgebühr",
         "reactionCost": "Reaktionskostenindex"
@@ -19501,6 +19503,15 @@
         "radiusValue_one": "{{count}} Sprung",
         "radiusValue_other": "{{count}} Sprünge",
         "off": "Aus"
+      },
+      "sighting": {
+        "figure_one": "{{count}} Verlust · {{age}}",
+        "figure_other": "{{count}} Verluste · {{age}}",
+        "fresh": "Letzte 3 Stunden",
+        "recent": "Vor 3–12 Stunden",
+        "older": "Vor 12–24 Stunden",
+        "none": "Kein Verlust gesehen",
+        "winterNexusNote": "Schiffsverluste durch Sansha im Sturm in 24 Stunden. Ein Sturm reicht bis zu 2 Sprünge von seinem Zentrum"
       }
     },
     "pilot": {
