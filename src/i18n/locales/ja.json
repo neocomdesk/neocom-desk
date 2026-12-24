@@ -19067,7 +19067,24 @@
       "ships": {
         "flies": "キルで使用した艦船",
         "killed": "最も多く撃破",
-        "fliesBasis": "全期間、zKillboardの表示どおり。"
+        "fliesBasis": "全期間、zKillboardの表示どおり。",
+        "used": "使用艦船",
+        "loading": "使用艦船を読み込み中…",
+        "usedBasis": "{{from}}から{{through}}までのキルメール。",
+        "usedMissing_other": "{{count}}日分が欠けています。",
+        "kills_other": "{{count, number}}キル",
+        "lost": "{{count, number}}ロス",
+        "likelyFit": "推定フィット",
+        "lastFit": "最後のフィット",
+        "fitAlike_other": "{{count}}件のロスのうち{{alike}}件が類似",
+        "fitNoneAlike": "{{count}}件のロスに類似なし",
+        "fitCorpmates": "同じ戦闘でのコープメンバーのロス{{count}}件のうち{{alike}}件が類似"
+      },
+      "hours": {
+        "title": "活動時間帯",
+        "caption": "曜日・時間帯別のキルとロス（{{clock}}、過去6か月）",
+        "label_other": "キルとロス{{count, number}}件（{{clock}}の曜日・時間帯別）",
+        "share": "キルとロスの{{share}}%"
       },
       "gangMeter": "艦隊規模",
       "gangMeterHelp": "zKillboardのギャング比率。0%(ソロ)から100%(ギャング)まで。",

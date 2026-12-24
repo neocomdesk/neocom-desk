@@ -111,7 +111,29 @@ function heat(share: number): string {
   return `color-mix(in oklab, var(--color-danger) ${Math.round(12 + share * 88)}%, var(--color-panel-2))`;
 }
 
-export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[])[] }) {
+const TEXT = {
+  system: {
+    title: 'placeInfo.system.pattern',
+    caption: 'placeInfo.system.hourOfDayTitle',
+    label: 'placeInfo.system.hourOfDayLabel',
+    share: 'placeInfo.system.playHoursShare',
+  },
+  pilot: {
+    title: 'travel.pilot.hours.title',
+    caption: 'travel.pilot.hours.caption',
+    label: 'travel.pilot.hours.label',
+    share: 'travel.pilot.hours.share',
+  },
+} as const;
+
+export function KillWeek({
+  weekHours,
+  subject = 'system',
+}: {
+  weekHours: readonly (readonly number[])[];
+  subject?: keyof typeof TEXT;
+}) {
+  const text = TEXT[subject];
   const { t } = useTranslation();
   const now = useNow();
   const format = useTimeFormat((state) => state.value);
@@ -152,16 +174,16 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
       day: dayName(busiest.day),
       time: label(busiest.hour),
     });
-  const chartLabel = t('placeInfo.system.hourOfDayLabel', { count: total, clock: clockName });
+  const chartLabel = t(text.label, { count: total, clock: clockName });
   const described =
     share === null
       ? chartLabel
       : t('placeInfo.system.hourOfDayLabelShare', { label: chartLabel, share, range });
 
   return (
-    <InfoSection title={t('placeInfo.system.pattern')} meta={busiestText}>
+    <InfoSection title={t(text.title)} meta={busiestText}>
       <p className="mb-1.5 text-[0.6875rem] text-text-dim">
-        {t('placeInfo.system.hourOfDayTitle', { clock: clockName })}
+        {t(text.caption, { clock: clockName })}
       </p>
       <div
         role="img"
@@ -201,9 +223,7 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
           <span className={playHours ? 'text-text' : undefined}>
             {playHours ? range : t('placeInfo.system.playHoursNotSet')}
           </span>
-          {share !== null && (
-            <span className="text-text">{t('placeInfo.system.playHoursShare', { share })}</span>
-          )}
+          {share !== null && <span className="text-text">{t(text.share, { share })}</span>}
           <Popover open={editing} onOpenChange={setEditing}>
             <PopoverTrigger asChild>
               <IconButton

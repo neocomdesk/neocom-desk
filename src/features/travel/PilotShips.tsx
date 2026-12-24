@@ -1,33 +1,46 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TypeIcon } from '@/components/ui';
+import { Spinner, TypeIcon } from '@/components/ui';
+import { entityLinkClassName } from '@/components/ui/entityLinkClassName';
 import { topShips, type KillRecord } from '@/engine/pilotList/killActivity';
+import type { LikelyFit, ShipUse } from '@/engine/pilotList/shipUse';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { ItemInfoLink } from '@/features/entities';
+import { formatDateOnly } from '@/lib/timestamp';
 import type { PilotTopShip } from '@/lib/zkillboard';
-
-const HULLS_SHOWN = 5;
+import { openKillmail } from '@/stores/entityInfoNavigator';
+import { HULLS_SHOWN, type PilotIndexState } from './usePilotIndex';
 
 interface Hull {
   shipTypeId: number;
-  count: number;
+  count: ReactNode;
+  note?: ReactNode;
 }
 
 export function PilotShips({
   kills,
   flown,
+  index = null,
 }: {
   kills: readonly KillRecord[] | null;
   flown: readonly PilotTopShip[] | null;
+  index?: PilotIndexState;
 }) {
   const { t } = useTranslation();
   const [names, setNames] = useState<Map<number, string>>(new Map());
+  const recent = index !== null && index !== 'loading' && index.ships.length > 0 ? index : null;
   const flew = useMemo<Hull[]>(
     () =>
-      (flown ?? [])
-        .slice(0, HULLS_SHOWN)
-        .map((ship) => ({ shipTypeId: ship.shipTypeId, count: ship.kills })),
-    [flown]
+      recent !== null
+        ? recent.ships.map((ship) => ({
+            shipTypeId: ship.shipTypeId,
+            count: <ShipUseCounts ship={ship} />,
+            note: ship.fit && <LikelyFitNote fit={ship.fit} />,
+          }))
+        : (flown ?? [])
+            .slice(0, HULLS_SHOWN)
+            .map((ship) => ({ shipTypeId: ship.shipTypeId, count: ship.kills })),
+    [flown, recent]
   );
   const killed = useMemo<Hull[]>(
     () =>
@@ -56,17 +69,35 @@ export function PilotShips({
     };
   }, [idKey]);
 
-  if (flew.length === 0 && killed.length === 0) return null;
+  if (index !== 'loading' && flew.length === 0 && killed.length === 0) return null;
+  const day = (date: string) => formatDateOnly(new Date(`${date}T00:00:00Z`), 'UTC');
   const name = (id: number) => names.get(id) ?? t('common.unknownType', { id });
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {flew.length > 0 && (
-        <HullColumn
-          title={t('travel.pilot.ships.flies')}
-          hulls={flew}
-          name={name}
-          basis={t('travel.pilot.ships.fliesBasis')}
-        />
+      {index === 'loading' ? (
+        <Spinner size="sm" showLabel label={t('travel.pilot.ships.loading')} className="text-xs" />
+      ) : (
+        flew.length > 0 && (
+          <HullColumn
+            title={t(recent ? 'travel.pilot.ships.used' : 'travel.pilot.ships.flies')}
+            hulls={flew}
+            name={name}
+            basis={
+              recent
+                ? [
+                    t('travel.pilot.ships.usedBasis', {
+                      from: day(recent.from),
+                      through: day(recent.through),
+                    }),
+                    recent.missingDays > 0 &&
+                      t('travel.pilot.ships.usedMissing', { count: recent.missingDays }),
+                  ]
+                    .filter(Boolean)
+                    .join(' ')
+                : t('travel.pilot.ships.fliesBasis')
+            }
+          />
+        )
       )}
       {killed.length > 0 && kills !== null && (
         <HullColumn
@@ -77,6 +108,39 @@ export function PilotShips({
         />
       )}
     </div>
+  );
+}
+
+function ShipUseCounts({ ship }: { ship: ShipUse }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex gap-2.5">
+      {ship.kills > 0 && <span>{t('travel.pilot.ships.kills', { count: ship.kills })}</span>}
+      {ship.losses > 0 && <span>{t('travel.pilot.ships.lost', { count: ship.losses })}</span>}
+    </span>
+  );
+}
+
+function LikelyFitNote({ fit }: { fit: LikelyFit }) {
+  const { t } = useTranslation();
+  const alone = fit.alike === 1;
+  const basis =
+    fit.source === 'corpmates'
+      ? t('travel.pilot.ships.fitCorpmates', { alike: fit.alike, count: fit.of })
+      : alone && fit.of > 1
+        ? t('travel.pilot.ships.fitNoneAlike', { count: fit.of })
+        : t('travel.pilot.ships.fitAlike', { alike: fit.alike, count: fit.of });
+  return (
+    <>
+      <button
+        type="button"
+        className={entityLinkClassName()}
+        onClick={() => openKillmail(fit.killmailId)}
+      >
+        {t(alone ? 'travel.pilot.ships.lastFit' : 'travel.pilot.ships.likelyFit')}
+      </button>{' '}
+      <span className="text-text-dim">{basis}</span>
+    </>
   );
 }
 
@@ -104,10 +168,15 @@ function HullColumn({
               height={20}
               className="rounded-xs border border-line"
             />
-            <span className="min-w-0 flex-1 truncate">
-              <ItemInfoLink typeId={hull.shipTypeId}>{name(hull.shipTypeId)}</ItemInfoLink>
-            </span>
-            <span className="text-xs text-text-dim tabular-nums">{hull.count}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-baseline gap-2">
+                <span className="min-w-0 flex-1 truncate">
+                  <ItemInfoLink typeId={hull.shipTypeId}>{name(hull.shipTypeId)}</ItemInfoLink>
+                </span>
+                <span className="shrink-0 text-xs text-text-dim tabular-nums">{hull.count}</span>
+              </div>
+              {hull.note && <p className="text-xs">{hull.note}</p>}
+            </div>
           </li>
         ))}
       </ul>

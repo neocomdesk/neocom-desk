@@ -19,6 +19,8 @@ import { threatInContext } from '@/engine/pilotList/threatContext';
 import { PilotThreatBand } from './PilotThreatBand';
 import { useHereSpace } from './useHereSpace';
 import { useLocalThreatContext } from './localThreatContext';
+import { KillWeek } from '@/features/entities/systemInfo/KillWeek';
+import { usePilotIndex } from './usePilotIndex';
 import { usePilotKillHistory } from './usePilotKillHistory';
 import { usePilotLossTimes } from './usePilotLossTimes';
 import { killerRatio } from './zkillFigures';
@@ -41,6 +43,8 @@ export function PilotProfileView(props: PilotProfileViewProps) {
   const [stats, setStats] = useState<PilotStatsResult | null>(null);
   const [attempt, setAttempt] = useState(0);
   const { history, retry: retryHistory } = usePilotKillHistory(characterId);
+  const index = usePilotIndex(characterId, props.profile.corporationId);
+  const weekHours = index === null || index === 'loading' ? null : index.weekHours;
   const now = useNow();
   const hereSpace = useHereSpace().space;
   const orgMatesHere = useLocalThreatContext((state) => state.matesById.get(characterId) ?? null);
@@ -139,7 +143,9 @@ export function PilotProfileView(props: PilotProfileViewProps) {
       <PilotShips
         kills={history.kind === 'ready' ? history.kills : null}
         flown={pilotStats?.topShips ?? null}
+        index={index}
       />
+      {weekHours && <KillWeek weekHours={weekHours} subject="pilot" />}
       {!zkillDown && <ZkillStatsSection stats={stats} onRetry={retryStats} />}
       <PilotKillmailsSection characterId={characterId} unknown={zkillDown} />
     </div>

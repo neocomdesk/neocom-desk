@@ -1,9 +1,17 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import '@/i18n';
 import type { KillRecord } from '@/engine/pilotList/killActivity';
+import type { LikelyFit } from '@/engine/pilotList/shipUse';
+import { openKillmail } from '@/stores/entityInfoNavigator';
 import { PilotShips } from './PilotShips';
+import type { PilotIndexView } from './usePilotIndex';
+
+vi.mock('@/stores/entityInfoNavigator', async (original) => ({
+  ...(await original<object>()),
+  openKillmail: vi.fn(),
+}));
 
 vi.mock('@/features/character/typeNames', () => ({
   loadTypeNames: () =>
@@ -74,5 +82,50 @@ describe('PilotShips', () => {
   it('draws nothing with neither', () => {
     const { container } = renderShips(null, null);
     expect(container.firstChild).toBeNull();
+  });
+
+  const indexWith = (fit: LikelyFit | null, missingDays = 0): PilotIndexView => ({
+    ships: [{ shipTypeId: 12, kills: 1, losses: 3, fit }],
+    weekHours: null,
+    from: '2026-06-28',
+    through: '2026-12-23',
+    missingDays,
+  });
+  const renderIndex = (index: PilotIndexView | 'loading') =>
+    render(
+      <MemoryRouter>
+        <PilotShips kills={KILLS} flown={FLOWN} index={index} />
+      </MemoryRouter>
+    );
+
+  it('shows the ships they used lately instead, and opens the loss behind the likely fit', async () => {
+    renderIndex(indexWith({ killmailId: 77, alike: 2, of: 3, source: 'own' }, 1));
+    const used = await screen.findByRole('region', { name: 'Ships used' });
+    expect(await within(used).findByText('Caracal')).toBeTruthy();
+    expect(used.textContent).toContain('1 kill');
+    expect(used.textContent).toContain('3 lost');
+    expect(used.textContent).toContain('2 of 3 losses alike');
+    expect(used.textContent).toContain('1 day is missing.');
+    expect(screen.queryByRole('region', { name: 'Flies on kills' })).toBeNull();
+    fireEvent.click(within(used).getByRole('button', { name: 'Likely fit' }));
+    expect(openKillmail).toHaveBeenCalledWith(77);
+  });
+
+  it.each([
+    [{ killmailId: 7, alike: 1, of: 4, source: 'own' }, 'Last fit no two of 4 losses alike'],
+    [{ killmailId: 7, alike: 1, of: 1, source: 'own' }, 'Last fit from their one loss'],
+    [
+      { killmailId: 7, alike: 2, of: 3, source: 'corpmates' },
+      "Likely fit 2 of 3 corpmates' losses alike, same fights",
+    ],
+  ] as [LikelyFit, string][])('says what the fit rests on: %o', (fit, text) => {
+    renderIndex(indexWith(fit));
+    expect(screen.getByRole('region', { name: 'Ships used' }).textContent).toContain(text);
+  });
+
+  it('waits for the index before showing the all-time list', () => {
+    renderIndex('loading');
+    expect(screen.queryByText('Gnosis')).toBeNull();
+    expect(screen.getAllByText('Loading the ships they use…').length).toBeGreaterThan(0);
   });
 });
