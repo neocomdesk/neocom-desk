@@ -225,7 +225,12 @@ describe('Hauling, a Market tab again (issue #4702)', () => {
       'appraisal',
       'hauling',
     ]);
-    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual(['route', 'map', 'pilot']);
+    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual([
+      'route',
+      'map',
+      'pilot',
+      'faction-warfare',
+    ]);
   });
 
   it('moves an old Travel Hauling link to Market with its query intact', () => {

@@ -142,7 +142,7 @@ export function drawLabels(
       kind: 'system',
       id: s.id,
       x: frame.sx[i] + offset,
-      leftX: model.regionView && strong ? frame.sx[i] - offset : undefined,
+      leftX: model.warzoneView && strong ? frame.sx[i] - offset : undefined,
       overDots: model.warzoneView && strong,
       y: frame.sy[i],
       width: textWidth(ctx, font, nameOf(s)) + figWidth,
@@ -172,7 +172,7 @@ export function drawLabels(
     ],
     [
       ...(st.controls ? [st.controls] : []),
-      ...(model.regionView ? edges(st.size) : []),
+      ...(model.warzoneView ? edges(st.size) : []),
       ...(model.warzoneView ? dots.filter((_, i) => rank.has(systems[frame.visible[i]].id)) : []),
     ],
     dots

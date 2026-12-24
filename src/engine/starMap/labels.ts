@@ -15,6 +15,9 @@ export interface LabelCandidate {
 
 export const LABEL_HEIGHT = 15;
 const STRONG_OFFSETS = [0, LABEL_HEIGHT - 1, 1 - LABEL_HEIGHT, 2 * (LABEL_HEIGHT - 1)];
+const SIDE_OFFSETS = STRONG_OFFSETS.slice(0, 3);
+const NUDGE_PX = 16;
+const MIDDLE_OFFSET = 1.3 * LABEL_HEIGHT;
 const CELL = 64;
 const PAD = 2;
 const AREA_PER_NAME_PX = 7000 / 3;
@@ -61,17 +64,18 @@ export function placeLabels<C extends LabelCandidate>(
   };
   blocked.forEach(add);
   dots.forEach(add);
-  const spotsFor = (c: C) => {
-    const beside = (c.strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x: c.x, dy }));
-    if (c.leftX === undefined) return beside;
-    beside.length = Math.min(beside.length, 3);
-    const left = beside.map(({ dy }) => ({ x: c.leftX! - c.width, dy }));
-    const middle = (c.x + c.leftX - c.width) / 2;
+  const spotsFor = ({ x, leftX, width, strong }: C) => {
+    if (leftX === undefined) return (strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x, dy }));
+    const left = leftX - width;
+    const middle = (x + left) / 2;
     return [
-      ...beside.flatMap((spot, i) => [spot, left[i]]),
-      ...beside.map(({ x, dy }) => ({ x: x + 16, dy })),
-      { x: middle, dy: 1.3 * LABEL_HEIGHT },
-      { x: middle, dy: -1.3 * LABEL_HEIGHT },
+      ...SIDE_OFFSETS.flatMap((dy) => [
+        { x, dy },
+        { x: left, dy },
+      ]),
+      ...SIDE_OFFSETS.map((dy) => ({ x: x + NUDGE_PX, dy })),
+      { x: middle, dy: MIDDLE_OFFSET },
+      { x: middle, dy: -MIDDLE_OFFSET },
     ];
   };
   const fit = (c: C, overDots = false): C | null => {

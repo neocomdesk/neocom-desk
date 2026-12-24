@@ -1,0 +1,194 @@
+// @vitest-environment jsdom
+import '@testing-library/jest-dom/vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import '@/i18n';
+import type { WarfareDoc } from '@/engine/factionWarfare/warfareDoc';
+import type { FwSystemState } from '@/engine/starMap/fwNearest';
+import type { MapSystem, StarMapModel } from '@/engine/starMap/model';
+import type { StarMapProps } from '../starMap/StarMap';
+import { FactionWarfareTab } from './FactionWarfareTab';
+import { resetWarfareCache } from './warfareData';
+
+const state = vi.hoisted(() => ({
+  wars: vi.fn(),
+  doc: vi.fn(),
+  model: null as unknown,
+  map: null as unknown,
+}));
+
+vi.mock('../starMap/fwData', () => ({ loadFwSystems: () => state.wars() }));
+vi.mock('./warfareData', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./warfareData')>()),
+  loadWarfareDoc: () => state.doc(),
+}));
+vi.mock('../starMap/useStarMapModel', () => ({
+  useStarMapModel: () => ({ status: 'ready', data: state.model, retry: vi.fn() }),
+}));
+vi.mock('../starMap/StarMap', () => ({
+  StarMap: (props: StarMapProps) => {
+    state.map = props;
+    return <div data-testid="map" />;
+  },
+}));
+
+const COUNT = 14;
+
+function chain(): StarMapModel {
+  const systems: MapSystem[] = Array.from({ length: COUNT }, (_, i) => ({
+    id: i + 1,
+    name: `System ${i + 1}`,
+    x: i * 100,
+    y: (i % 3) * 100,
+    security: 0.3,
+    regionId: 10,
+    constellationId: 1,
+  }));
+  const byId = new Map(systems.map((s) => [s.id, s]));
+  return {
+    size: 2000,
+    systems,
+    byId,
+    indexOf: new Map(systems.map((s, i) => [s.id, i])),
+    edges: systems.slice(1).map((b, i) => ({ a: systems[i]!, b, kind: 'inner' as const })),
+    neighbours: new Map(
+      systems.map((s) => [s.id, [s.id - 1, s.id + 1].filter((id) => byId.has(id))])
+    ),
+    regions: [{ id: 10, name: 'Metropolis', x: 0, y: 0 }],
+    regionName: () => 'Metropolis',
+    constellationName: () => '',
+  };
+}
+
+const wars = (): Map<number, FwSystemState> =>
+  new Map(
+    Array.from({ length: COUNT }, (_, i) => [
+      i + 1,
+      { faction: i < 9 ? 'amarr' : 'minmatar', contested: (i + 1) * 5, vulnerable: false },
+    ])
+  );
+
+const doc = (over: Partial<WarfareDoc> = {}): WarfareDoc => ({
+  updatedAt: Date.now(),
+  changes: new Map<number, number | 'captured'>([
+    [14, 8.8],
+    [13, 'captured'],
+  ]),
+  days: [
+    { date: '2026-12-01', held: new Map([[500003, 7]]) },
+    { date: '2026-12-02', held: new Map([[500003, 9]]) },
+  ],
+  insurgencies: {
+    updatedAt: Date.now(),
+    active: [
+      {
+        pirateFactionId: 500010,
+        baseSystemId: 2,
+        corruptionNeeded: 12,
+        suppressionNeeded: 5,
+        systems: [
+          {
+            id: 1,
+            corruption: 5,
+            corruptionPercent: 100,
+            suppression: 1,
+            suppressionPercent: 10,
+          },
+          { id: 2, corruption: 2, corruptionPercent: 40, suppression: 0, suppressionPercent: 0 },
+        ],
+      },
+    ],
+  },
+  ...over,
+});
+
+function Where() {
+  return <p data-testid="search">{useLocation().search}</p>;
+}
+
+function open(search = '') {
+  render(
+    <MemoryRouter initialEntries={[`/travel/faction-warfare${search}`]}>
+      <FactionWarfareTab tabBar={null} tabsId="t" />
+      <Where />
+    </MemoryRouter>
+  );
+}
+
+describe('FactionWarfareTab', () => {
+  beforeEach(() => {
+    resetWarfareCache();
+    state.model = chain();
+    state.map = null;
+    state.wars.mockResolvedValue({ values: wars(), fetchedAt: new Date() });
+    state.doc.mockResolvedValue(doc());
+  });
+
+  it('opens on Amarr against Minmatar with the most contested system first', async () => {
+    open();
+    const table = await screen.findByRole('table', { name: 'Closest to capture' });
+    expect(screen.getByRole('button', { name: /Amarr.*9.*Minmatar.*5/ })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    );
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(10);
+    expect(rows[0]).toHaveTextContent(/System 14.*Minmatar.*70%.*8\.8/);
+    expect(rows[1]).toHaveTextContent('Captured');
+    expect(screen.getByText('+2 since Dec 1')).toBeInTheDocument();
+  });
+
+  it('shows every system on request', async () => {
+    open();
+    await userEvent.click(await screen.findByRole('button', { name: 'Show all (14)' }));
+    expect(screen.getAllByRole('row')).toHaveLength(COUNT + 1);
+  });
+
+  it('leaves the change column out until a day is saved', async () => {
+    state.doc.mockResolvedValue(doc({ changes: null, days: doc().days.slice(0, 1) }));
+    open();
+    await screen.findByText('History starts Dec 1');
+    expect(screen.queryByRole('columnheader', { name: /24h/ })).toBeNull();
+  });
+
+  it('still shows the war when the saved data fails', async () => {
+    state.doc.mockRejectedValue(new Error('down'));
+    open();
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(screen.queryByText(/History starts/)).toBeNull();
+  });
+
+  it('switches to an insurgency by its card and drops the picked system', async () => {
+    open('?system=14');
+    await screen.findByRole('table');
+    await userEvent.click(await screen.findByRole('button', { name: /Guristas.*1\s*of 12/ }));
+    const table = await screen.findByRole('table', { name: 'Systems in the insurgency' });
+    expect(within(table).getAllByRole('row')[2]).toHaveTextContent(/System 2.*Base.*Level 2/);
+    expect(screen.getByTestId('search')).toHaveTextContent('?war=guristas');
+    expect(screen.getByTestId('search')).not.toHaveTextContent('system');
+  });
+
+  it('says when a pirate faction has no insurgency', async () => {
+    open('?war=angel');
+    expect(
+      await screen.findByText('Angel Cartel has no insurgency running right now.')
+    ).toBeInTheDocument();
+  });
+
+  it('offers a retry when the insurgencies are missing', async () => {
+    state.doc.mockResolvedValue(doc({ insurgencies: null }));
+    open('?war=guristas');
+    expect(await screen.findByText("Couldn't load the insurgencies")).toBeInTheDocument();
+  });
+
+  it('marks the linked system in the list and on the map, and ignores padding dots', async () => {
+    open('?system=14');
+    await screen.findByRole('table');
+    const map = () => state.map as StarMapProps;
+    expect(map().selectedId).toBe(14);
+    map().onSelect(-1);
+    await vi.waitFor(() => expect(map().selectedId).toBeNull());
+  });
+});

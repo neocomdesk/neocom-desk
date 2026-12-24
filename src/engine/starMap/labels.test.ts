@@ -48,6 +48,20 @@ describe('placeLabels', () => {
     expect(placeLabels([noted])[0].short).toBeUndefined();
   });
 
+  it('moves a label with a left side there before dropping it a line', () => {
+    const blocked = [{ x: 110, y: -10, w: 50, h: 20 }];
+    const sided = { ...label(1, 108, 0, true), leftX: 92 };
+    expect(placeLabels([sided], blocked)).toMatchObject([{ id: 1, x: 52, y: 0 }]);
+  });
+
+  it('covers a quiet dot rather than drop a label that may, but never a blocked one', () => {
+    const everywhere = [{ x: -200, y: -200, w: 400, h: 400 }];
+    const over = { ...label(1, 0, 0, true), overDots: true };
+    expect(placeLabels([label(1, 0, 0, true)], [], everywhere)).toEqual([]);
+    expect(placeLabels([over], [], everywhere)).toMatchObject([{ id: 1, x: 0, y: 0 }]);
+    expect(placeLabels([over], everywhere, everywhere)).toEqual([]);
+  });
+
   it('collides a tall label by its own height', () => {
     const tall = { ...label(1, 0, 0, false, 80), height: 26 };
     expect(placeLabels([tall, label(2, 10, 18)]).map((p) => p.id)).toEqual([1]);

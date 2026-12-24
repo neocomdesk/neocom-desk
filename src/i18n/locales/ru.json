@@ -22810,6 +22810,57 @@
       "unavailableTitle": "Сейчас не удаётся загрузить соединения",
       "unavailableHint": "Не удалось связаться с EVE-Scout. Проверьте подключение и повторите попытку.",
       "dataAgeNote": "Соединения берутся у волонтёров-разведчиков EVE-Scout и обновляются каждые 5 минут."
+    },
+    "factionWarfare": {
+      "warzones": "Зоны войны",
+      "insurgencies": "Мятежи",
+      "systemsHeld": "Систем под контролем",
+      "systemsCorrupted": "Полностью коррумпированных систем",
+      "ofNeeded": "из {{needed}}",
+      "closest": "Ближе всего к захвату",
+      "captured": "Захвачена",
+      "showAll": "Показать все ({{total}})",
+      "showFewer": "Показать меньше",
+      "warzoneMap": "Карта зоны войны",
+      "ringKey": "Кольцо заполняется к захвату",
+      "insurgencyTitle": "Мятеж: {{pirate}}",
+      "insurgencyMap": "Карта мятежа",
+      "insurgencySystems": "Системы мятежа",
+      "race": "Гонка за победу",
+      "pirates": "Пираты: коррупция",
+      "empires": "Империи: подавление",
+      "level": "Уровень {{level}}",
+      "base": "База",
+      "baseIn": "База: {{system}}",
+      "corruptionKey": "Красное кольцо: уровень коррупции",
+      "suppressionKey": "Синий: мятеж подавлен",
+      "corrupted": "Коррумпирована",
+      "suppressed": "Подавлена",
+      "noInsurgency": "Нет активного мятежа",
+      "noInsurgencyHint": "{{pirate}}: сейчас мятежа нет.",
+      "warFailed": "Не удалось загрузить зоны войны",
+      "insurgencyFailed": "Не удалось загрузить мятежи",
+      "historyTitle": "{{faction}}: системы под контролем",
+      "historyChange": "{{change}} с {{date}}",
+      "historyStarts": "История начинается {{date}}",
+      "historyHint": "Линия появится, когда сохранится второй день.",
+      "pirate": {
+        "guristas": "Guristas",
+        "angel": "Angel Cartel"
+      },
+      "col": {
+        "heldBy": "Контроль",
+        "contested": "Оспаривание",
+        "change": "24 ч",
+        "position": "Позиция",
+        "corruption": "Коррупция",
+        "suppression": "Подавление"
+      },
+      "position": {
+        "front": "Линия фронта",
+        "command": "Командные операции",
+        "rear": "Тыл"
+      }
     }
   },
   "stockTargets": {

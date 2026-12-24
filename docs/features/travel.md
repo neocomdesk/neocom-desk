@@ -1,6 +1,6 @@
 # Travel (Route Safety, Thera / Turnur, Travel Settings)
 
-Progression group page `/travel` (last in the group). Two tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), and Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
+Progression group page `/travel` (last in the group). Four tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), Map (`/travel/map`, `src/features/travel/starMap/README.md`), Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`) and Faction Warfare (`/travel/faction-warfare`, below); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
 
 Glossary terms (GLOSSARY.md): Route Safety, Route strip, Quiet stretch, Stop, Leg, Hole jump, Ansiblex, Way to fly, Pinned way, Avoided Systems, Route Preference, Travel Settings, Jump Basis, Gank Chokepoint, Current System.
 
@@ -87,6 +87,15 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 | Local setting                                                         | Use jump bridges switch (`routeBridges`); picked Current System                                                                                                           | `routeBridgeSettings.ts`, `currentSystem.ts`                                                                |
 | ESI `POST /ui/autopilot/waypoint` (`group: autopilot`)                | Set waypoints                                                                                                                                                             | `sendWaypoints.ts`, registry `postAutopilotWaypoint`                                                        |
 | ESI `GET /characters/{id}/search`, `/universe/structures/{id}`        | Ansiblex find                                                                                                                                                             | `ansiblexGates.ts`                                                                                          |
+
+## Faction Warfare (`/travel/faction-warfare`)
+
+Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logged out. Four cards pick one war (`?war=amarr-minmatar|caldari-gallente|guristas|angel`); `?system=<id>` highlights a system in the list and on the map.
+
+- **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
+- **Insurgency:** Race to win, map, and corruption and suppression per system.
+- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots, and the chart needs two days.
+- Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
 
 ## Route Safety (`/travel/route`)
 

@@ -19670,6 +19670,57 @@
       "unavailableTitle": "目前无法加载连接",
       "unavailableHint": "无法连接 EVE-Scout。请检查网络后重试。",
       "dataAgeNote": "连接来自 EVE-Scout 的志愿侦察员，每 5 分钟刷新一次。"
+    },
+    "factionWarfare": {
+      "warzones": "战区",
+      "insurgencies": "叛乱",
+      "systemsHeld": "占有星系",
+      "systemsCorrupted": "完全腐败的星系",
+      "ofNeeded": "/ {{needed}}",
+      "closest": "即将被占领",
+      "captured": "已占领",
+      "showAll": "显示全部（{{total}}）",
+      "showFewer": "收起",
+      "warzoneMap": "战区地图",
+      "ringKey": "圆环越满越接近占领",
+      "insurgencyTitle": "{{pirate}}叛乱",
+      "insurgencyMap": "叛乱地图",
+      "insurgencySystems": "叛乱星系",
+      "race": "胜利竞赛",
+      "pirates": "海盗：腐败",
+      "empires": "帝国：镇压",
+      "level": "{{level}} 级",
+      "base": "基地",
+      "baseIn": "基地：{{system}}",
+      "corruptionKey": "红色圆环表示腐败程度",
+      "suppressionKey": "蓝色表示已镇压",
+      "corrupted": "已腐败",
+      "suppressed": "已镇压",
+      "noInsurgency": "没有进行中的叛乱",
+      "noInsurgencyHint": "{{pirate}}目前没有叛乱。",
+      "warFailed": "无法加载战区",
+      "insurgencyFailed": "无法加载叛乱",
+      "historyTitle": "{{faction}}占有星系",
+      "historyChange": "自 {{date}} 起 {{change}}",
+      "historyStarts": "历史从 {{date}} 开始",
+      "historyHint": "保存第二天的数据后会显示曲线。",
+      "pirate": {
+        "guristas": "古斯塔斯",
+        "angel": "天使卡特尔"
+      },
+      "col": {
+        "heldBy": "占有方",
+        "contested": "争夺",
+        "change": "24 小时",
+        "position": "位置",
+        "corruption": "腐败",
+        "suppression": "镇压"
+      },
+      "position": {
+        "front": "前线",
+        "command": "指挥行动",
+        "rear": "后方"
+      }
     }
   },
   "stockTargets": {

@@ -21746,6 +21746,57 @@
       "unavailableTitle": "Les connexions ne peuvent pas être chargées pour le moment",
       "unavailableHint": "EVE-Scout n'a pas pu être joint. Vérifiez votre connexion et réessayez.",
       "dataAgeNote": "Les connexions proviennent des éclaireurs bénévoles d'EVE-Scout et sont actualisées toutes les 5 minutes."
+    },
+    "factionWarfare": {
+      "warzones": "Zones de guerre",
+      "insurgencies": "Insurrections",
+      "systemsHeld": "Systèmes tenus",
+      "systemsCorrupted": "Systèmes totalement corrompus",
+      "ofNeeded": "sur {{needed}}",
+      "closest": "Les plus proches de la capture",
+      "captured": "Capturé",
+      "showAll": "Tout afficher ({{total}})",
+      "showFewer": "Afficher moins",
+      "warzoneMap": "Carte de la zone de guerre",
+      "ringKey": "L'anneau se remplit jusqu'à la capture",
+      "insurgencyTitle": "Insurrection : {{pirate}}",
+      "insurgencyMap": "Carte de l'insurrection",
+      "insurgencySystems": "Systèmes de l'insurrection",
+      "race": "Course à la victoire",
+      "pirates": "Pirates : corrompus",
+      "empires": "Empires : réprimés",
+      "level": "Niveau {{level}}",
+      "base": "Base",
+      "baseIn": "Base à {{system}}",
+      "corruptionKey": "L'anneau rouge se remplit avec la corruption",
+      "suppressionKey": "Bleu : réprimé",
+      "corrupted": "Corrompu",
+      "suppressed": "Réprimé",
+      "noInsurgency": "Aucune insurrection active",
+      "noInsurgencyHint": "{{pirate}} : aucune insurrection en cours.",
+      "warFailed": "Impossible de charger les zones de guerre",
+      "insurgencyFailed": "Impossible de charger les insurrections",
+      "historyTitle": "{{faction}} : systèmes tenus",
+      "historyChange": "{{change}} depuis le {{date}}",
+      "historyStarts": "L'historique commence le {{date}}",
+      "historyHint": "La ligne apparaît dès qu'un deuxième jour est enregistré.",
+      "pirate": {
+        "guristas": "Guristas",
+        "angel": "Angel Cartel"
+      },
+      "col": {
+        "heldBy": "Tenu par",
+        "contested": "Contesté",
+        "change": "24 h",
+        "position": "Position",
+        "corruption": "Corruption",
+        "suppression": "Répression"
+      },
+      "position": {
+        "front": "Ligne de front",
+        "command": "Opérations de commandement",
+        "rear": "Arrière-garde"
+      }
     }
   },
   "stockTargets": {

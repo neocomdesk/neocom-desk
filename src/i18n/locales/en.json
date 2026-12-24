@@ -20737,6 +20737,57 @@
       "unavailableTitle": "Connections can't be loaded right now",
       "unavailableHint": "EVE-Scout couldn't be reached. Check your connection and try again.",
       "dataAgeNote": "Connections come from EVE-Scout's volunteer scouts and are refreshed every 5 minutes."
+    },
+    "factionWarfare": {
+      "warzones": "Warzones",
+      "insurgencies": "Insurgencies",
+      "systemsHeld": "Systems held",
+      "systemsCorrupted": "Systems fully corrupted",
+      "ofNeeded": "of {{needed}}",
+      "closest": "Closest to capture",
+      "captured": "Captured",
+      "showAll": "Show all ({{total}})",
+      "showFewer": "Show fewer",
+      "warzoneMap": "Warzone map",
+      "ringKey": "Ring fills toward capture",
+      "insurgencyTitle": "{{pirate}} insurgency",
+      "insurgencyMap": "Insurgency map",
+      "insurgencySystems": "Systems in the insurgency",
+      "race": "Race to win",
+      "pirates": "Pirates: corrupted",
+      "empires": "Empires: suppressed",
+      "level": "Level {{level}}",
+      "base": "Base",
+      "baseIn": "Base in {{system}}",
+      "corruptionKey": "Red ring fills with corruption",
+      "suppressionKey": "Blue is suppressed",
+      "corrupted": "Corrupted",
+      "suppressed": "Suppressed",
+      "noInsurgency": "No active insurgency",
+      "noInsurgencyHint": "{{pirate}} has no insurgency running right now.",
+      "warFailed": "Couldn't load the warzones",
+      "insurgencyFailed": "Couldn't load the insurgencies",
+      "historyTitle": "{{faction}} systems held",
+      "historyChange": "{{change}} since {{date}}",
+      "historyStarts": "History starts {{date}}",
+      "historyHint": "The line appears after a second day is saved.",
+      "pirate": {
+        "guristas": "Guristas",
+        "angel": "Angel Cartel"
+      },
+      "col": {
+        "heldBy": "Held by",
+        "contested": "Contested",
+        "change": "24h",
+        "position": "Position",
+        "corruption": "Corruption",
+        "suppression": "Suppression"
+      },
+      "position": {
+        "front": "Frontline",
+        "command": "Command operations",
+        "rear": "Rearguard"
+      }
     }
   },
   "stockTargets": {
