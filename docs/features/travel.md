@@ -95,7 +95,7 @@ Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logg
 
 - **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
 - **Insurgency:** Race to win, map, and corruption and suppression per system.
-- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days. Figures over an hour old carry a notice.
+- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days, and days we did not save can be filled from EVE Ref (`public-data-faction-warfare-history.yml`, run by hand). Figures over an hour old carry a notice.
 - Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
 
 ## Route Safety (`/travel/route`)

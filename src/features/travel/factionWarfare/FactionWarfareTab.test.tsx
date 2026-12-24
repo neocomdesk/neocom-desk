@@ -146,6 +146,18 @@ describe('FactionWarfareTab', () => {
     expect(screen.getAllByRole('row')).toHaveLength(COUNT + 1);
   });
 
+  it('breaks the history line at a day that is missing', async () => {
+    const held = (date: string) => ({ date, held: new Map([[500003, 7]]) });
+    state.doc.mockResolvedValue(
+      doc({ days: ['2026-12-01', '2026-12-02', '2026-12-04'].map(held) })
+    );
+    open();
+    const chart = await screen.findByRole('img', { name: /since Dec 1/ });
+    expect(chart.querySelector('path')!.getAttribute('d')).toBe(
+      'M0,50 H250 L250,50 H500 M750,50 H1000'
+    );
+  });
+
   it('leaves the change column out until a day is saved', async () => {
     state.doc.mockResolvedValue(doc({ changes: null, days: doc().days.slice(0, 1) }));
     open();

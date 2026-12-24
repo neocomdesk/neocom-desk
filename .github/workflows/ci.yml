@@ -542,11 +542,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # The Firestore emulator is a JAR; the image has no JRE.
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+      # The Firestore emulator is a JAR; the image has no JRE. Ubuntu's own
+      # package, so the job does not depend on a JDK vendor's download API.
+      - name: Install a JRE
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openjdk-21-jre-headless
       # `e2e-shard`'s node_modules cache (see "Caches" at the top).
       - uses: actions/cache@v4
         id: node-modules
