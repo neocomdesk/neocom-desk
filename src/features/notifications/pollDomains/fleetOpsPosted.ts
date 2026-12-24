@@ -9,8 +9,6 @@ import {
 } from '@/engine/fleets/postedAlert';
 import type { FleetOpRecord } from '@/engine/fleets/sync';
 import { resolveAffiliations } from '@/features/character/affiliations';
-import { loadMyCommunitiesCached } from '@/features/communities/communityStore';
-import { canFlyAny } from '@/features/fleets/fleetFits';
 import { lastPullFor } from '@/features/fleets/fleetSync';
 import { SNAPSHOT_SOURCES } from '../eventEntries';
 import { fleetOpPostedChoice } from '../fleetOpPostedPrefs';
@@ -33,13 +31,18 @@ const isPostedList = shapeGuard<PostedList>({
   ops: is.arrayOf(isPostedOp),
 });
 
+async function communitiesOf(characterId: number) {
+  const { loadMyCommunitiesCached } = await import('@/features/communities/communityStore');
+  return loadMyCommunitiesCached(characterId);
+}
+
 async function audienceIds(
   characterId: number,
   ops: readonly FleetOpRecord[]
 ): Promise<ReadonlySet<string>> {
   const [affiliations, communities] = await Promise.all([
     resolveAffiliations([characterId]),
-    ops.some((op) => op.audience.kind === 'community') ? loadMyCommunitiesCached(characterId) : [],
+    ops.some((op) => op.audience.kind === 'community') ? communitiesOf(characterId) : [],
   ]);
   const affiliation = affiliations.get(characterId);
   if (!affiliation && ops.some((op) => op.audience.kind !== 'community')) {
@@ -57,6 +60,7 @@ const flyable = new Set<string>();
 async function mayFly(characterId: number, op: FleetOpRecord): Promise<boolean> {
   const key = `${characterId}:${op.id}:${op.server?.headerStamp}`;
   if (flyable.has(key)) return true;
+  const { canFlyAny } = await import('@/features/fleets/fleetFits');
   const verdict = await canFlyAny(characterId, op.fits);
   if (verdict) flyable.add(key);
   return verdict !== false;
