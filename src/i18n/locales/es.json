@@ -27542,5 +27542,28 @@
       "ops": "Operaciones de flota de la corp",
       "corpOnly": "Miembros de la corp"
     }
+  },
+  "killReport": {
+    "title": "Combate reciente",
+    "basis": "Killmails del {{from}} al {{through}}, sin cápsulas.",
+    "kills": "Bajas, últimos 30 días",
+    "losses": "Pérdidas, últimos 30 días",
+    "before": "{{formatted}} en los 30 días anteriores",
+    "where": "Dónde combaten",
+    "fights_one": "{{formatted}} baja o pérdida",
+    "fights_many": "{{formatted}} bajas y pérdidas",
+    "fights_other": "{{formatted}} bajas y pérdidas",
+    "commonFit": "Fitting habitual",
+    "fitAlike": "{{alike}} de las últimas {{count}} pérdidas parecidas",
+    "hoursCaption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 90 días",
+    "versus": {
+      "title": "Frente a tu corporación",
+      "you": "La tuya",
+      "them": "La suya",
+      "killed": "Bajas causadas al otro bando, últimos 90 días",
+      "latest": "La más reciente de esas bajas",
+      "hoursCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días. Cada fila se sombrea según su hora más activa.",
+      "busiest": "{{name}}: hora punta {{time}}."
+    }
   }
 }

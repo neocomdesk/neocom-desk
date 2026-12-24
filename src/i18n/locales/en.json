@@ -26380,5 +26380,27 @@
       "ops": "Corporation Fleet Ops",
       "corpOnly": "Corp members"
     }
+  },
+  "killReport": {
+    "title": "Recent combat",
+    "basis": "Killmails from {{from}} to {{through}}, without pods.",
+    "kills": "Kills, last 30 days",
+    "losses": "Losses, last 30 days",
+    "before": "{{formatted}} in the 30 days before",
+    "where": "Where they fight",
+    "fights_one": "{{formatted}} kill or loss",
+    "fights_other": "{{formatted}} kills and losses",
+    "commonFit": "Common fit",
+    "fitAlike": "{{alike}} of the latest {{count}} losses alike",
+    "hoursCaption": "Kills and losses by weekday and hour, {{clock}}, last 90 days",
+    "versus": {
+      "title": "Against your corporation",
+      "you": "Yours",
+      "them": "Theirs",
+      "killed": "Kills of the other, last 90 days",
+      "latest": "Latest of those kills",
+      "hoursCaption": "Kills and losses by hour, {{clock}}, last 90 days. Each row is shaded by its own busiest hour.",
+      "busiest": "{{name}}: busiest {{time}}."
+    }
   }
 }

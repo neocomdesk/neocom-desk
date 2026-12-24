@@ -76,3 +76,35 @@ export function killSummaryShardKey(shard: number): string {
 export function killSummaryKey(characterId: number): string {
   return killSummaryShardKey(characterId % KILL_INDEX.pilots.shards);
 }
+
+export type KillReportKind = Exclude<KillIndexKind, 'pilots'>;
+
+export type KillReportShip = [
+  shipTypeId: number,
+  kills: number,
+  losses: number,
+  fit: [killmailId: number, alike: number, of: number] | null,
+];
+
+export interface KillGroupReport {
+  kills: [recent: number, before: number];
+  losses: [recent: number, before: number];
+  ships: KillReportShip[];
+  systems: [systemId: number, count: number][];
+  hours: number[];
+  victims?: number[];
+}
+
+export const REPORT_VICTIM_WIDTH = 3;
+
+export interface KillReportShard extends KillIndexCoverage {
+  entries: Record<string, KillGroupReport>;
+}
+
+export function killReportShardKey(kind: KillReportKind, shard: number): string {
+  return `${KILL_INDEX_R2_PREFIX}${kind}-reports/${shard}.json`;
+}
+
+export function killReportKey(kind: KillReportKind, id: number): string {
+  return killReportShardKey(kind, id % KILL_INDEX[kind].shards);
+}

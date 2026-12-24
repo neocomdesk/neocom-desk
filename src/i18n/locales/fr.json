@@ -27542,5 +27542,28 @@
       "ops": "Ops de flotte de la corporation",
       "corpOnly": "Membres de la corp"
     }
+  },
+  "killReport": {
+    "title": "Combats récents",
+    "basis": "Killmails du {{from}} au {{through}}, sans les capsules.",
+    "kills": "Destructions, 30 derniers jours",
+    "losses": "Pertes, 30 derniers jours",
+    "before": "{{formatted}} dans les 30 jours précédents",
+    "where": "Où ils combattent",
+    "fights_one": "{{formatted}} destruction ou perte",
+    "fights_many": "{{formatted}} destructions et pertes",
+    "fights_other": "{{formatted}} destructions et pertes",
+    "commonFit": "Fitting courant",
+    "fitAlike": "{{alike}} des {{count}} dernières pertes similaires",
+    "hoursCaption": "Destructions et pertes par jour et heure, {{clock}}, 90 derniers jours",
+    "versus": {
+      "title": "Face à votre corporation",
+      "you": "La vôtre",
+      "them": "La leur",
+      "killed": "Destructions infligées à l'autre camp, 90 derniers jours",
+      "latest": "Dernière de ces destructions",
+      "hoursCaption": "Destructions et pertes par heure, {{clock}}, 90 derniers jours. Chaque ligne est ombrée selon son heure la plus active.",
+      "busiest": "{{name}} : pic à {{time}}."
+    }
   }
 }

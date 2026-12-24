@@ -12,6 +12,8 @@ import {
   ZkillStatsNote,
   ZkillTopShips,
 } from '@/features/travel/ZkillStatsSection';
+import { GroupCombat } from '@/features/travel/GroupCombat';
+import { useGroupReport } from '@/features/travel/useGroupReport';
 import { killFigures, type StatTileItem } from '@/features/travel/zkillFigures';
 import { corporationAge } from './corporationInfo';
 import { resolveNames } from './names';
@@ -31,6 +33,7 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
   const [now] = useState(() => new Date());
   const loadStats = useCallback(() => fetchAllianceStats(allianceId), [allianceId]);
   const loadMembers = useCallback(() => loadPublicAllianceCorporations(allianceId), [allianceId]);
+  const { combat, hidesAllTimeShips } = useGroupReport('alliances', allianceId);
   const stats = useAsyncLoad(loadStats).data ?? null;
   const members = useAsyncLoad(loadMembers).data ?? null;
 
@@ -123,7 +126,9 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
               </>
             )}
           </dl>
-          {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
+          {ready && ready.topShips.length > 0 && !hidesAllTimeShips && (
+            <ZkillTopShips ships={ready.topShips} />
+          )}
         </div>
 
         {members && members.corporations.length > 0 && (
@@ -144,6 +149,13 @@ export default function PublicInfoAllianceTab({ data }: PublicInfoAllianceTabPro
           </section>
         )}
       </div>
+      {combat && (
+        <GroupCombat
+          read={combat}
+          groupId={allianceId}
+          memberIds={members?.corporations.map((corporation) => corporation.id) ?? null}
+        />
+      )}
     </div>
   );
 }

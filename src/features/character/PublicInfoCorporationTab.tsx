@@ -15,6 +15,8 @@ import {
   ZkillStatsNote,
   ZkillTopShips,
 } from '@/features/travel/ZkillStatsSection';
+import { GroupCombat } from '@/features/travel/GroupCombat';
+import { useGroupReport } from '@/features/travel/useGroupReport';
 import { killFigures, type StatTileItem } from '@/features/travel/zkillFigures';
 import { corporationAge, corporationTaxPercent } from './corporationInfo';
 import { loadPublicAllianceHistory, type PublicCorporationInfo } from './publicInfoData';
@@ -58,6 +60,7 @@ export default function PublicInfoCorporationTab({
     () => loadPublicAllianceHistory(corporationId).catch(() => null),
     [corporationId]
   );
+  const { combat, hidesAllTimeShips } = useGroupReport('corporations', corporationId);
   const homeStationId = data.home_station_id;
   const loadStation = useCallback(
     () => loadStationName(homeStationId ?? 0).catch(() => null),
@@ -202,7 +205,9 @@ export default function PublicInfoCorporationTab({
               </>
             )}
           </dl>
-          {ready && ready.topShips.length > 0 && <ZkillTopShips ships={ready.topShips} />}
+          {ready && ready.topShips.length > 0 && !hidesAllTimeShips && (
+            <ZkillTopShips ships={ready.topShips} />
+          )}
         </div>
 
         <div className="min-w-0 space-y-4">
@@ -249,6 +254,7 @@ export default function PublicInfoCorporationTab({
           )}
         </div>
       </div>
+      {combat && <GroupCombat read={combat} groupId={corporationId} memberIds={[]} />}
     </div>
   );
 }

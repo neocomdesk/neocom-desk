@@ -8,13 +8,16 @@ import {
   KILL_INDEX_R2_PREFIX,
   KILL_SUMMARY_DAYS,
   killIndexShardKey,
+  killReportShardKey,
   killSummaryShardKey,
   type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
+  type KillReportShard,
   type KillSummaryShard,
 } from './killIndexKeys.js';
+import { groupReport, type ShipFacts } from './killGroupReport.js';
 import {
   emptyKillIndexRows,
   indexKillmail,
@@ -29,6 +32,7 @@ import {
   readKillmailTar,
 } from './killmailArchive.js';
 import { addDays, dateRange, previousUtcDate } from './marketOpenPrices.js';
+import { isNpcCorporation } from './npcCorporation.js';
 import { createR2Get, createR2Put, r2ConfigFromEnv, type R2Get, type R2Put } from './r2Client.js';
 
 export const KILL_INDEX_STATE_R2_KEY = `${KILL_INDEX_R2_PREFIX}last-run.json`;
@@ -48,6 +52,7 @@ export interface KillIndexDeps {
   put: R2Put;
   now: () => number;
   openArchive: (url: string) => Promise<Readable | null>;
+  shipFacts: ShipFacts;
   minKillmails?: number;
 }
 
@@ -135,7 +140,22 @@ async function writeKind(
       entries: mergeEntries(await readEntries(deps.get, key), fresh, from),
     };
     await deps.put(key, gzipSync(JSON.stringify(body)), SHARD_HEADERS);
-    if (kind !== 'pilots') return;
+    if (kind !== 'pilots') {
+      const report: KillReportShard = {
+        ...body,
+        entries: Object.fromEntries(
+          Object.entries(body.entries)
+            .filter(([id]) => !isNpcCorporation(Number(id)))
+            .map(([id, entry]) => [id, groupReport(entry, state.through, deps.shipFacts)])
+        ),
+      };
+      await deps.put(
+        killReportShardKey(kind, shard),
+        gzipSync(JSON.stringify(report)),
+        SHARD_HEADERS
+      );
+      return;
+    }
     const summary: KillSummaryShard = {
       through: state.through,
       entries: summarizeEntries(body.entries, windowStart(latest, KILL_SUMMARY_DAYS)),
@@ -166,12 +186,16 @@ export async function publishKillIndex(deps: KillIndexDeps): Promise<KillIndexCo
   return state;
 }
 
-export async function runKillIndex(env: Record<string, string | undefined>): Promise<void> {
+export async function runKillIndex(
+  env: Record<string, string | undefined>,
+  shipFacts: ShipFacts
+): Promise<void> {
   const config = r2ConfigFromEnv(env);
   await publishKillIndex({
     get: createR2Get(config),
     put: createR2Put(config),
     now: Date.now,
     openArchive: openKillmailArchive,
+    shipFacts,
   });
 }
