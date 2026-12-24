@@ -83,15 +83,21 @@ function linksOf({ victim, attackers }: RecentKill): number[] {
   );
 }
 
+const playerKills = (kills: readonly RecentKill[]) =>
+  kills.filter((kill) => attackerGroups(kill).size > 0);
+
 export function findBattle(all: readonly RecentKill[], minute: number): RecentKill[] {
-  const kills = all.filter((kill) => attackerGroups(kill).size > 0);
+  const kills = playerKills(all);
   const distance = ({ time }: RecentKill) =>
     Math.max(0, minute - time, time - (minute + MINUTE_MS - 1));
   const anchor = [...kills].sort(
     (a, b) => distance(a) - distance(b) || (b.value ?? 0) - (a.value ?? 0)
   )[0];
   if (anchor === undefined || distance(anchor) > BATTLE_ANCHOR_REACH_MS) return [];
+  return battleAround(anchor, kills);
+}
 
+function battleAround(anchor: RecentKill, kills: readonly RecentKill[]): RecentKill[] {
   const groups = new Map(kills.map((kill) => [kill, linksOf(kill)]));
   const left = new Set(kills);
   left.delete(anchor);
@@ -106,6 +112,24 @@ export function findBattle(all: readonly RecentKill[], minute: number): RecentKi
     }
   }
   return found.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
+}
+
+export function biggestBattle(
+  all: readonly RecentKill[],
+  from: number,
+  span: number
+): RecentKill[] {
+  const kills = playerKills(all);
+  const battles: RecentKill[][] = [];
+  const placed = new Set<RecentKill>();
+  for (const kill of kills) {
+    if (kill.time < from || kill.time >= from + span || placed.has(kill)) continue;
+    const battle = battleAround(kill, kills);
+    for (const found of battle) placed.add(found);
+    battles.push(battle);
+  }
+  const isk = (battle: readonly RecentKill[]) => lossTotals(battle).isk;
+  return battles.sort((a, b) => b.length - a.length || isk(b) - isk(a))[0] ?? [];
 }
 
 function lossTotals(losses: readonly RecentKill[]): LossTotals {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { MINUTE_MS } from '@/lib/age';
-import { battlePilots, buildBattle, findBattle, findSides } from './battle';
+import { battlePilots, biggestBattle, buildBattle, findBattle, findSides } from './battle';
 
 const START = Date.UTC(2026, 11, 22, 21, 4);
 const [RED, RED_ALLY, BLUE, BLUE_ALLY, GREEN, STRANGER] = [1, 2, 3, 4, 5, 6].map(
@@ -76,6 +76,25 @@ describe('findBattle', () => {
   it('finds nothing when the nearest kill is over an hour away', () => {
     expect(findBattle([kill(BLUE, [RED], { at: 90 })], START)).toEqual([]);
     expect(findBattle([], START)).toEqual([]);
+  });
+});
+
+describe('biggestBattle', () => {
+  const HOUR = 60;
+  it('picks the fight with the most kills in the hour, not the nearest or costliest', () => {
+    const gank = kill(STRANGER, [GREEN], { value: 9000 });
+    const brawl = [20, 25, 31].map((at) => kill(BLUE, [RED], { at }));
+    expect(biggestBattle([gank, ...brawl], START, HOUR * MINUTE_MS)).toEqual(brawl);
+  });
+
+  it('keeps the whole fight when it runs past the hour, and ignores fights outside it', () => {
+    const fight = [55, 65, 75].map((at) => kill(BLUE, [RED], { at }));
+    const later = [90, 91, 92, 93].map((at) => kill(STRANGER, [GREEN], { at }));
+    expect(biggestBattle([...later, ...fight], START, HOUR * MINUTE_MS)).toEqual(fight);
+  });
+
+  it('is empty when no player killed anyone', () => {
+    expect(biggestBattle([kill(BLUE, [])], START, HOUR * MINUTE_MS)).toEqual([]);
   });
 });
 

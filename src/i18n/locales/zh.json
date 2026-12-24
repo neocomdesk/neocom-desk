@@ -18435,10 +18435,10 @@
       "finalBlows_other": "{{shown}} 次最后一击",
       "finder": {
         "title": "打开战斗报告",
-        "label": "粘贴这场战斗中任意一次击杀的链接",
+        "label": "粘贴这场战斗中任意一次击杀的链接，或 zKillboard 的“related kills”链接",
         "open": "打开",
         "notALink": "这不是击杀链接。请从 zKillboard 复制，或在游戏中复制外部击杀链接。",
-        "unreadable": "无法读取该击杀。请一分钟后重试。",
+        "unreadable": "无法读取该链接。请一分钟后重试。",
         "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。"
       },
       "emptySide": "每一方至少需要一个团体。"

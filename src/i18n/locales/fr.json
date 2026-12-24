@@ -20323,10 +20323,10 @@
       "finalBlows_other": "{{shown}} coups finals",
       "finder": {
         "title": "Ouvrir un rapport de bataille",
-        "label": "Collez le lien d'un kill du combat",
+        "label": "Collez le lien d'un kill du combat, ou un lien « related kills » de zKillboard",
         "open": "Ouvrir",
         "notALink": "Ce n'est pas un lien de kill. Copiez-en un depuis zKillboard, ou le lien externe du kill depuis le jeu.",
-        "unreadable": "Impossible de lire ce kill. Réessayez dans une minute.",
+        "unreadable": "Impossible de lire ce lien. Réessayez dans une minute.",
         "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
       },
       "emptySide": "Chaque camp doit compter au moins un groupe."

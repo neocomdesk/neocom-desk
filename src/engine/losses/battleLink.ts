@@ -1,10 +1,12 @@
 import { classifyLoadInput } from '@/engine/fittings/linkLoader';
 import { isId } from '@/engine/guards';
 import { utcDay } from '@/engine/localDay';
+import { HOUR_MS } from '@/lib/age';
 import { MAX_SIDES } from './battle';
 
 const WHEN = /^(\d{4}-\d{2}-\d{2})-(\d{2})(\d{2})$/;
 const SIDES = /^\d+(?:\.\d+)*(?:_\d+(?:\.\d+)*)*$/;
+const RELATED_LINK = /zkillboard\.com\/related\/(\d+)\/(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})\b/i;
 const OWN_KILL_LINK = /info=killmail-(\d+)(?:-([0-9a-f]{40}))?/i;
 
 function battleWhen(time: number): string {
@@ -57,4 +59,13 @@ export function parseKillLink(text: string): { killmailId: number; hash?: string
   if (!kill || !isId(kill.killmailId)) return null;
   const { killmailId, hash } = kill;
   return hash === undefined ? { killmailId } : { killmailId, hash };
+}
+
+export function parseRelatedLink(text: string): { systemId: number; hour: number } | null {
+  const match = RELATED_LINK.exec(text);
+  if (!match) return null;
+  const [, system, year, month, day, hour, minute] = match;
+  const time = parseBattleWhen(`${year}-${month}-${day}-${hour}${minute}`);
+  const systemId = Number(system);
+  return time === null || !isId(systemId) ? null : { systemId, hour: time - (time % HOUR_MS) };
 }

@@ -272,7 +272,7 @@ One fight on one page: system, time, ISK destroyed, up to three Sides, Others, a
 - Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
 - States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
 - Each alliance or corporation row opens to its pilots (`BattlePilots`, from `battlePilots`): kills, final blows, every ship seen in, and a link to each killmail lost. Pilot names are asked for only when a row opens. Stream mode hides the rows.
-- Bare `/travel/battles` opens a fight from a pasted kill link (`BattleFinder`). The Kills nearby tab of a killmail links to its fight.
+- Bare `/travel/battles` opens a fight from a pasted kill link, or the biggest fight in the hour of a zKillboard related link (`BattleFinder`, `biggestBattle`). The Kills nearby tab of a killmail links to its fight.
 - Stream mode (`?embed=1`) shows three ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 
 ## Settings > Travel (`src/features/settings/TravelSettingsPanel.tsx`)

@@ -18435,10 +18435,10 @@
       "finalBlows_other": "최후의 일격 {{shown}}회",
       "finder": {
         "title": "전투 보고서 열기",
-        "label": "전투 중 발생한 킬의 링크를 붙여넣어 주세요",
+        "label": "전투 중 발생한 킬 또는 zKillboard \"related kills\" 링크를 붙여넣어 주세요",
         "open": "열기",
         "notALink": "킬 링크가 아니에요. zKillboard 링크나 게임의 외부 킬 링크를 복사해 주세요.",
-        "unreadable": "해당 킬을 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "unreadable": "링크를 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
         "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요."
       },
       "emptySide": "진영마다 그룹이 하나 이상 있어야 해요."
