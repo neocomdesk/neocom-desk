@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useContext, useMemo } from 'react';
 import { guarded } from '@/app/routeChunks';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,7 +26,8 @@ import {
 import type { AppliedDpsRow } from './AppliedDpsChart';
 import { MissileExplainer } from './MissileExplainer';
 import { kmValue } from './rangeText';
-import { Facts, HeatFigure, StatField, StatFields, StatNote } from './StatFacts';
+import { Facts, FormattedChange, HeatFigure, StatField, StatFields, StatNote } from './StatFacts';
+import { StatPreviewAfterContext } from './statPreviewContext';
 import { STAT_FIELD_WIDTH } from './statKit';
 import { TargetProfilePicker } from './TargetProfilePicker';
 import type { TargetProfiles } from './targetProfiles';
@@ -90,7 +91,7 @@ interface AppliedFigures {
 }
 
 export function AppliedDpsPanel({
-  applied,
+  applied: current,
   unheatedApplied = null,
   chargelessWeaponCount,
   hasSpoolWeapons = false,
@@ -105,6 +106,8 @@ export function AppliedDpsPanel({
   overlay?: OverlayFitting;
 }) {
   const { t } = useTranslation();
+  const after = useContext(StatPreviewAfterContext);
+  const applied = after?.applied ?? current;
   const target = targetProfiles.selected;
   const overlayResult = overlay?.result ?? null;
 
@@ -133,7 +136,7 @@ export function AppliedDpsPanel({
 
   const hasWeapons = applied.weapons.length > 0;
   const figures: AppliedFigures = {
-    applied,
+    applied: current,
     unheated: unheatedApplied ? { applied: unheatedApplied, unheated: null } : null,
   };
   const maxRange = graphMaxRange(overlayResult ? [applied, overlayResult.applied] : [applied]);
@@ -149,11 +152,12 @@ export function AppliedDpsPanel({
       };
     };
     const byInputs = new Map<AppliedDpsInputs, { raw: string; applied: string }>([
+      [current, read(current)],
       [applied, read(applied)],
     ]);
     if (unheatedApplied) byInputs.set(unheatedApplied, read(unheatedApplied));
     return byInputs;
-  }, [applied, unheatedApplied, target, maxRange, t]);
+  }, [current, applied, unheatedApplied, target, maxRange, t]);
   const summary =
     (part: 'raw' | 'applied') =>
     ({ applied: inputs }: AppliedFigures) =>
@@ -173,11 +177,26 @@ export function AppliedDpsPanel({
             items={[
               {
                 label: t('fittings.appliedDps.raw'),
-                value: <HeatFigure stats={figures} format={summary('raw')} />,
+                value: (
+                  <FormattedChange
+                    before={summary('raw')(figures)}
+                    after={summaries.get(applied)?.raw ?? ''}
+                    keys={['totalDps']}
+                  >
+                    <HeatFigure stats={figures} format={summary('raw')} />
+                  </FormattedChange>
+                ),
               },
               {
                 label: t('fittings.appliedDps.applied'),
-                value: <HeatFigure stats={figures} format={summary('applied')} />,
+                value: (
+                  <FormattedChange
+                    before={summary('applied')(figures)}
+                    after={summaries.get(applied)?.applied ?? ''}
+                  >
+                    <HeatFigure stats={figures} format={summary('applied')} />
+                  </FormattedChange>
+                ),
               },
             ]}
           />

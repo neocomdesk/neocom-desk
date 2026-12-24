@@ -23,7 +23,7 @@ export function TankFacts({
   const { tank } = stats;
   const hasTank = tank.burstEffective > 0 || tank.sustainedEffective > 0;
   const figure = (format: (s: FittingStats) => string, keys?: readonly StatChangeKey[]) => (
-    <HeatFigure stats={stats} format={format} keys={keys} />
+    <HeatFigure stats={stats} format={format} keys={keys} better="higher" />
   );
   const perSecond = (value: number) =>
     t('fittings.stats.unit.hpPerSecond', { value: fixed1(value) });
@@ -55,16 +55,20 @@ export function TankFacts({
       ? [
           {
             label: t('fittings.stats.tank.burst'),
-            value: figure((s) =>
-              t('fittings.stats.unit.ehpPerSecond', { value: fixed1(s.tank.burstEffective) })
+            value: figure(
+              (s) =>
+                t('fittings.stats.unit.ehpPerSecond', { value: fixed1(s.tank.burstEffective) }),
+              ['burstTank']
             ),
           },
           {
             label: t('fittings.stats.tank.sustained'),
-            value: figure((s) =>
-              t('fittings.stats.unit.ehpPerSecond', {
-                value: fixed1(s.tank.sustainedEffective),
-              })
+            value: figure(
+              (s) =>
+                t('fittings.stats.unit.ehpPerSecond', {
+                  value: fixed1(s.tank.sustainedEffective),
+                }),
+              ['sustainedTank']
             ),
           },
         ]
@@ -91,7 +95,7 @@ export function CapacitorFacts({ stats }: { stats: FittingStats }) {
   const budget = stats.capacitorBudget;
   const perSecond = (value: string) => t('fittings.stats.unit.gjPerSecond', { value });
   const figure = (format: (s: FittingStats) => string, keys?: readonly StatChangeKey[]) => (
-    <HeatFigure stats={stats} format={format} keys={keys} />
+    <HeatFigure stats={stats} format={format} keys={keys} better="higher" />
   );
   return (
     <Facts
@@ -141,7 +145,7 @@ export function CapacitorFacts({ stats }: { stats: FittingStats }) {
           label: t('fittings.stats.cap.delta'),
           value: (
             <span className={budget.delta < 0 ? 'text-warning' : ''}>
-              {figure((s) => perSecond(signed(s.capacitorBudget.delta, 1)))}
+              {figure((s) => perSecond(signed(s.capacitorBudget.delta, 1)), ['capacitorDelta'])}
             </span>
           ),
         },

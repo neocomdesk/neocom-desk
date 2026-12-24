@@ -23,6 +23,7 @@ interface ChargesTabProps {
   context: FittingContext | null;
   moduleResults: FittingModuleResult[] | null;
   onLoadCharge?: (chargeTypeId: number) => void;
+  onPreview?: (hover: { typeId: number; anchor: DOMRect; charge: true } | null) => void;
   dragToFit: boolean;
 }
 
@@ -32,6 +33,7 @@ export function ChargesTab({
   context,
   moduleResults,
   onLoadCharge,
+  onPreview,
   dragToFit,
 }: ChargesTabProps) {
   const { t } = useTranslation();
@@ -54,6 +56,31 @@ export function ChargesTab({
     const inner = (
       <div
         className="flex items-center"
+        onPointerEnter={
+          onPreview
+            ? (event) => {
+                if (event.pointerType !== 'touch')
+                  onPreview({
+                    typeId: chargeTypeId,
+                    anchor: event.currentTarget.getBoundingClientRect(),
+                    charge: true,
+                  });
+              }
+            : undefined
+        }
+        onPointerLeave={onPreview ? () => onPreview(null) : undefined}
+        onFocus={
+          onPreview
+            ? (event) =>
+                event.currentTarget.matches(':focus-within') &&
+                onPreview({
+                  typeId: chargeTypeId,
+                  anchor: event.currentTarget.getBoundingClientRect(),
+                  charge: true,
+                })
+            : undefined
+        }
+        onBlur={onPreview ? () => onPreview(null) : undefined}
         draggable={draggable}
         onDragStart={
           draggable

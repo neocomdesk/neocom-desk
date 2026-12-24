@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import '@/i18n';
@@ -202,7 +202,13 @@ describe('FittingAddPanel', () => {
         ...f,
         modules: [{ slot: 'low' as const, slotIndex: 0, typeId, state: 'active' as const }],
       }));
-      return { preview: { variants, build }, compare, build };
+      const onDelta = vi.fn();
+      return {
+        preview: { variants, build, buildCharge: vi.fn(() => null), onDelta },
+        compare,
+        build,
+        onDelta,
+      };
     }
 
     beforeEach(() => {
@@ -235,6 +241,25 @@ describe('FittingAddPanel', () => {
 
       await user.click(dc1);
       expect(onAdd).toHaveBeenCalledWith(1, 'low');
+    });
+
+    it('hands the change to the stats column while hovering and clears it after leaving', async () => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const { preview, onDelta } = previewProps(24000);
+      renderPanel({ preview });
+
+      const dc1 = await screen.findByRole('button', { name: /Damage Control I$/ });
+      await user.hover(dc1);
+      await waitFor(() =>
+        expect(onDelta).toHaveBeenCalledWith(
+          expect.objectContaining({ changes: [expect.objectContaining({ key: 'ehp' })] })
+        )
+      );
+      await user.unhover(dc1);
+      await act(() => vi.advanceTimersByTimeAsync(300));
+      expect(onDelta).toHaveBeenLastCalledWith(null);
+      vi.useRealTimers();
     });
 
     it('shows the same readout on keyboard focus and clears on blur', async () => {
