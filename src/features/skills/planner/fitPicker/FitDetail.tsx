@@ -136,8 +136,12 @@ export function FitDetail({
                 <option value={0}>{t('plans.fromFit.noMastery')}</option>
                 {SKILL_LEVELS.map((tier) => (
                   <option key={tier} value={tier}>
-                    {t('plans.fromFit.masteryTier', { level: romanLevel(tier) })}
-                    {masteryTierEntries(tiers, tier, trainedLevel).length === 0 ? ' ✓' : ''}
+                    {t(
+                      masteryTierEntries(tiers, tier, trainedLevel).length === 0
+                        ? 'plans.fromFit.masteryTierTrained'
+                        : 'plans.fromFit.masteryTier',
+                      { level: romanLevel(tier) }
+                    )}
                   </option>
                 ))}
               </NativeSelect>

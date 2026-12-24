@@ -3502,7 +3502,8 @@
       "addToPlan": "계획에 추가",
       "planDone": "계획 완료 {{date}}",
       "skillsToTrain_other": "훈련할 스킬 {{count}}개",
-      "levelCount_other": "+{{count}} 레벨"
+      "levelCount_other": "+{{count}} 레벨",
+      "masteryTierTrained": "숙련도 {{level}} (훈련 완료)"
     },
     "levelAdding": "추가 예정",
     "levelNeeded": "필요"

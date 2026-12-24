@@ -3502,7 +3502,8 @@
       "addToPlan": "プランに追加",
       "planDone": "プラン完了 {{date}}",
       "skillsToTrain_other": "訓練するスキル {{count}} 件",
-      "levelCount_other": "+{{count}} レベル"
+      "levelCount_other": "+{{count}} レベル",
+      "masteryTierTrained": "マスタリー {{level}} (習得済み)"
     },
     "levelAdding": "追加予定",
     "levelNeeded": "必要"

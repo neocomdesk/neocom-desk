@@ -3502,7 +3502,8 @@
       "addToPlan": "添加到计划",
       "planDone": "计划完成于 {{date}}",
       "skillsToTrain_other": "需训练 {{count}} 项技能",
-      "levelCount_other": "+{{count}} 级"
+      "levelCount_other": "+{{count}} 级",
+      "masteryTierTrained": "专精 {{level}} (已训练)"
     },
     "levelAdding": "将添加",
     "levelNeeded": "需要"

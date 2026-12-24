@@ -3647,7 +3647,8 @@
       "skillsToTrain_one": "{{count}} Skill zu trainieren",
       "skillsToTrain_other": "{{count}} Skills zu trainieren",
       "levelCount_one": "+{{count}} Stufe",
-      "levelCount_other": "+{{count}} Stufen"
+      "levelCount_other": "+{{count}} Stufen",
+      "masteryTierTrained": "Mastery {{level}} (trainiert)"
     },
     "levelAdding": "Wird hinzugefügt",
     "levelNeeded": "Erforderlich"

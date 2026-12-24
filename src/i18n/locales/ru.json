@@ -3937,7 +3937,8 @@
       "levelCount_one": "+{{count}} уровень",
       "levelCount_few": "+{{count}} уровня",
       "levelCount_many": "+{{count}} уровней",
-      "levelCount_other": "+{{count}} уровня"
+      "levelCount_other": "+{{count}} уровня",
+      "masteryTierTrained": "Мастерство {{level}} (изучено)"
     },
     "levelAdding": "Будет добавлено",
     "levelNeeded": "Требуется"

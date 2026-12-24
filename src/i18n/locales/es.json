@@ -3792,7 +3792,8 @@
       "skillsToTrain_other": "{{count}} habilidades por entrenar",
       "levelCount_one": "+{{count}} nivel",
       "levelCount_many": "+{{count}} niveles",
-      "levelCount_other": "+{{count}} niveles"
+      "levelCount_other": "+{{count}} niveles",
+      "masteryTierTrained": "Maestría {{level}} (entrenada)"
     },
     "levelAdding": "Se añadirá",
     "levelNeeded": "Requerido"
