@@ -6,11 +6,12 @@ import { syncDisplayState } from './syncStatus';
 interface SyncErrorNoteProps {
   status: SyncStatus;
   online: boolean;
+  off?: boolean;
 }
 
-export function SyncErrorNote({ status, online }: SyncErrorNoteProps) {
+export function SyncErrorNote({ status, online, off }: SyncErrorNoteProps) {
   const { t } = useTranslation();
-  const failed = syncDisplayState(status, online) === 'error';
+  const failed = syncDisplayState(status, online, off) === 'error';
   return (
     <>
       <LiveStatus>{failed && t('sync.errorNote')}</LiveStatus>

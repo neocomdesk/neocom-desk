@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import '@/i18n';
+import { db } from '@/db';
+import { writeSyncChoice } from '@/sync/syncChoiceStore';
 import { setStatus, setSyncScheduled } from '@/sync/status';
 import { UnsyncedChangesWarning } from './UnsyncedChangesWarning';
 
@@ -11,7 +13,8 @@ function go(online: boolean) {
   });
 }
 
-afterEach(() => {
+afterEach(async () => {
+  await db.settings.clear();
   Reflect.deleteProperty(navigator, 'onLine');
   setStatus(7, { state: 'idle', lastSyncedAt: null, error: null });
   setSyncScheduled(7, false);
@@ -54,5 +57,18 @@ describe('UnsyncedChangesWarning', () => {
     go(false);
     render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured={false} />);
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('says the data is lost for good when sync is off, not that changes are unsynced', async () => {
+    await writeSyncChoice('all', true);
+    render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
+    expect(await screen.findByText(/Sync is off\./)).toBeInTheDocument();
+    expect(screen.queryByText(/may not have synced/i)).not.toBeInTheDocument();
+  });
+
+  it('names the groups that are off', async () => {
+    await writeSyncChoice('fittings', true);
+    render(<UnsyncedChangesWarning characterIds={[7]} syncConfigured />);
+    expect(await screen.findByText(/Sync is off for: Fittings\./)).toBeInTheDocument();
   });
 });

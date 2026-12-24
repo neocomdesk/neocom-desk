@@ -9,9 +9,14 @@ export function isSyncConfigured(env: SyncEnv = import.meta.env): boolean {
   return env.MODE !== 'test' && Boolean(env.VITE_FIREBASE_API_KEY);
 }
 
-export type SyncDisplayState = 'idle' | 'syncing' | 'error' | 'offline';
+export type SyncDisplayState = 'idle' | 'syncing' | 'error' | 'offline' | 'off';
 
-export function syncDisplayState(status: SyncStatus, online: boolean): SyncDisplayState {
+export function syncDisplayState(
+  status: SyncStatus,
+  online: boolean,
+  off = false
+): SyncDisplayState {
+  if (off) return 'off';
   if (!online) return 'offline';
   if (status.state === 'error' && status.offline === true) return 'offline';
   return status.state;

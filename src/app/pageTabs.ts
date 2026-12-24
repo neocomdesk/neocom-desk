@@ -43,6 +43,7 @@ export const SETTINGS_TABS = definePageTabs(
     { id: 'discord', labelKey: 'settings.tabs.discord' },
     { id: 'travel', labelKey: 'settings.tabs.travel' },
     { id: 'permissions', labelKey: 'settings.tabs.permissions' },
+    { id: 'sync', labelKey: 'settings.tabs.sync' },
     { id: 'app', labelKey: 'settings.tabs.app' },
     { id: 'device', labelKey: 'settings.tabs.device' },
     { id: 'dataAge', labelKey: 'settings.tabs.data' },

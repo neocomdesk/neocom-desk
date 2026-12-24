@@ -51,4 +51,10 @@ describe('syncDisplayState', () => {
       syncDisplayState({ state: 'error', lastSyncedAt: null, error: 'x', offline: false }, true)
     ).toBe('error');
   });
+
+  it('reports off, not a problem, when the pilot turned all sync off', () => {
+    expect(syncDisplayState({ state: 'error', lastSyncedAt: null, error: 'x' }, false, true)).toBe(
+      'off'
+    );
+  });
 });

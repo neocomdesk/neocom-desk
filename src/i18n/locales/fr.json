@@ -6051,7 +6051,10 @@
       "points_many": "{{points}} points",
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "La synchronisation est désactivée pour : {{groups}}. Notre serveur n’a pas de copie, donc cet appareil les perd définitivement. Exportez d’abord une sauvegarde pour les garder.",
+    "syncAllOffWarning": "La synchronisation est désactivée. Notre serveur n’a pas de copie, donc cet appareil perd définitivement vos plans et paramètres. Exportez d’abord une sauvegarde pour les garder.",
+    "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible."
   },
   "overview": {
     "title": "Aperçu",
@@ -15030,7 +15033,8 @@
     "error": "Erreur de synchronisation",
     "offline": "Hors ligne — synchronisation à la reconnexion",
     "lastSynced": "Dernière synchronisation {{time}}",
-    "errorNote": "Erreur de synchronisation — modifications enregistrées localement"
+    "errorNote": "Erreur de synchronisation — modifications enregistrées localement",
+    "off": "La synchronisation est désactivée"
   },
   "prefetch": {
     "running": "Chargement des données du personnage…"
@@ -17549,7 +17553,8 @@
       "notifications": "Notifications",
       "data": "Données en cache",
       "offline": "Données hors ligne",
-      "activity": "Journal d’activité"
+      "activity": "Journal d’activité",
+      "sync": "Synchronisation et confidentialité"
     },
     "groups": {
       "preferences": "Préférences",
@@ -17865,7 +17870,8 @@
           "unlinkTitle": "Dissocier",
           "unlink": "Passez à ce personnage dans <link>Paramètres › Personnages</link>. Les rôles sont retirés, votre surnom reste.",
           "commandsTitle": "Commandes"
-        }
+        },
+        "syncedChoice": "Choisissez ce qui se synchronise dans <link>Paramètres › Synchronisation et confidentialité</link>."
       },
       "store": {
         "synced": {
@@ -18594,7 +18600,83 @@
         "factionWarfare": "Débloque le widget d’Aperçu Guerre de faction"
       }
     },
-    "piAssumedRateLabel": "Rendement supposé par extracteur"
+    "piAssumedRateLabel": "Rendement supposé par extracteur",
+    "sync": {
+      "intro": "La synchronisation garde une copie sur notre serveur pour que vos autres appareils soient à jour. Ces choix valent pour tous vos personnages, sur chaque appareil. <faq>Ce que nous stockons</faq> · <exceptions>Exceptions</exceptions>",
+      "allLabel": "Synchroniser mes données entre appareils",
+      "groupsLegend": "Éléments à synchroniser",
+      "groups": {
+        "skillPlans": "Plans de compétences",
+        "buildPlans": "Plans de production",
+        "productionRuns": "Productions",
+        "quickbar": "Barre rapide du marché",
+        "stationPins": "Stations épinglées",
+        "piPicks": "Ressources PI choisies",
+        "miningTax": "Registres de taxe de minage lunaire",
+        "fittings": "Fits",
+        "netWorthSnapshots": "Historique de valeur nette",
+        "characterAccelerators": "Accélérateurs cérébraux",
+        "notificationFeed": "Alertes déjà vues",
+        "settings": "Paramètres"
+      },
+      "waitingTitle": "En attente de suppression",
+      "waitingInfoName": "Que deviennent ces données ?",
+      "waitingInfo": "Nous les supprimons dès que le personnage peut se synchroniser. Si vous ne faites rien, notre serveur les supprime après 90 jours sans synchronisation.",
+      "loginToDelete": "Se connecter pour supprimer",
+      "waitingNext": "Supprimé à la prochaine synchronisation",
+      "confirmTitle": "Désactiver la synchronisation : {{group}} ?",
+      "confirmAllTitle": "Désactiver toute la synchronisation ?",
+      "confirmBody": "Ceci supprime la copie du serveur maintenant. Vos données restent uniquement sur vos appareils.",
+      "seeExceptions": "<exceptions>Voir les exceptions</exceptions>",
+      "confirmAction": "Désactiver et supprimer",
+      "exceptions": {
+        "title": "Ce que ces réglages ne couvrent pas",
+        "chosen": {
+          "title": "Vous choisissez de partager ceci",
+          "alerts": {
+            "name": "Alertes application fermée",
+            "what": "Conservées tant que vous les laissez activées."
+          },
+          "communities": {
+            "name": "Communautés",
+            "what": "Ce que vous partagez avec une Communauté que vous rejoignez."
+          },
+          "fleetOps": {
+            "name": "Ops de flotte partagées",
+            "what": "Conservées tant que l’op est partagée."
+          },
+          "shareLinks": {
+            "name": "Liens de partage",
+            "what": "Ce que vous mettez derrière le lien."
+          },
+          "srp": {
+            "name": "Demandes SRP",
+            "what": "Les demandes que vous déposez auprès de votre corporation."
+          },
+          "vetting": {
+            "name": "Vérification",
+            "what": "Le rapport que vous partagez avec une corporation."
+          }
+        },
+        "corp": {
+          "title": "Registres de votre corporation",
+          "taxBook": {
+            "name": "Livre des taxes de corp",
+            "what": "Ce sont les registres de la corporation. Vos propres registres de taxe de minage ont leur réglage."
+          },
+          "losses": {
+            "name": "Vaisseaux perdus",
+            "what": "Envoyés seulement si votre corporation a configuré Neocom Desk."
+          },
+          "characters": {
+            "name": "Quels personnages sont à vous",
+            "what": "Envoyé seulement si un Livre des taxes de corp ou un lien Discord l’utilise."
+          }
+        },
+        "spareTitle": "La copie du serveur est aussi votre copie de secours",
+        "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
+      }
+    }
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",

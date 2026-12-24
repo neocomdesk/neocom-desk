@@ -5814,7 +5814,10 @@
       "points_one": "{{points}} point",
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Sync is off for: {{groups}}. Our server has no copy, so this device loses it for good. Export a backup first to keep it.",
+    "syncAllOffWarning": "Sync is off. Our server has no copy, so this device loses your plans and settings for good. Export a backup first to keep them.",
+    "removeConfirmSyncOff": "Deletes their Skill Plans, Build Plans, quickbar and saved data from this device. Can't be undone."
   },
   "overview": {
     "title": "Overview",
@@ -14315,7 +14318,8 @@
     "error": "Sync error",
     "offline": "Offline — will sync when reconnected",
     "lastSynced": "Last synced {{time}}",
-    "errorNote": "Sync error — changes saved locally"
+    "errorNote": "Sync error — changes saved locally",
+    "off": "Sync is off"
   },
   "prefetch": {
     "running": "Loading character data…"
@@ -16748,7 +16752,8 @@
       "notifications": "Notifications",
       "data": "Cached data",
       "offline": "Offline data",
-      "activity": "Activity log"
+      "activity": "Activity log",
+      "sync": "Sync & privacy"
     },
     "groups": {
       "preferences": "Preferences",
@@ -17048,7 +17053,8 @@
           "unlinkTitle": "Unlink",
           "unlink": "Switch to that Character in <link>Settings › Characters</link>. Roles are removed, your nickname stays.",
           "commandsTitle": "Commands"
-        }
+        },
+        "syncedChoice": "Choose what syncs in <link>Settings › Sync & privacy</link>."
       },
       "store": {
         "synced": {
@@ -17753,7 +17759,83 @@
         "factionWarfare": "Unlocks the Faction Warfare Overview widget"
       }
     },
-    "piAssumedRateLabel": "Assumed extractor rate"
+    "piAssumedRateLabel": "Assumed extractor rate",
+    "sync": {
+      "intro": "Sync keeps a copy on our server so your other devices match. These choices cover all your Characters, on every device. <faq>What we store</faq> · <exceptions>Exceptions</exceptions>",
+      "allLabel": "Sync my data between devices",
+      "groupsLegend": "What to sync",
+      "groups": {
+        "skillPlans": "Skill Plans",
+        "buildPlans": "Build Plans",
+        "productionRuns": "Production Runs",
+        "quickbar": "Market Quickbar",
+        "stationPins": "Pinned stations",
+        "piPicks": "PI resource picks",
+        "miningTax": "Moon mining tax records",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Net worth history",
+        "characterAccelerators": "Cerebral accelerators",
+        "notificationFeed": "Alerts you have seen",
+        "settings": "Settings"
+      },
+      "waitingTitle": "Waiting to delete",
+      "waitingInfoName": "What happens to this data?",
+      "waitingInfo": "We delete it as soon as the Character can sync. If you do nothing, our server deletes it after 90 days without a sync.",
+      "loginToDelete": "Log in to delete",
+      "waitingNext": "Deletes at the next sync",
+      "confirmTitle": "Turn off sync for {{group}}?",
+      "confirmAllTitle": "Turn off all sync?",
+      "confirmBody": "This deletes the server copy now. Your data stays only on your devices.",
+      "seeExceptions": "<exceptions>See exceptions</exceptions>",
+      "confirmAction": "Turn off and delete",
+      "exceptions": {
+        "title": "What these switches do not cover",
+        "chosen": {
+          "title": "You choose to share these",
+          "alerts": {
+            "name": "Alerts when closed",
+            "what": "Kept while you have them turned on."
+          },
+          "communities": {
+            "name": "Communities",
+            "what": "What you share with a Community you join."
+          },
+          "fleetOps": {
+            "name": "Shared fleet ops",
+            "what": "Kept while the op is shared."
+          },
+          "shareLinks": {
+            "name": "Share Links",
+            "what": "What you put behind the link."
+          },
+          "srp": {
+            "name": "SRP Claims",
+            "what": "The claims you file with your corporation."
+          },
+          "vetting": {
+            "name": "Vetting",
+            "what": "The report you share with a corporation."
+          }
+        },
+        "corp": {
+          "title": "Your corporation's records",
+          "taxBook": {
+            "name": "Corp Tax Book",
+            "what": "The corporation's records. Your own mining tax records have a switch."
+          },
+          "losses": {
+            "name": "Ship losses",
+            "what": "Sent only if your corporation has set up Neocom Desk."
+          },
+          "characters": {
+            "name": "Which Characters are yours",
+            "what": "Sent only if a Corp Tax Book or a Discord link uses it."
+          }
+        },
+        "spareTitle": "The server copy is also your spare copy",
+        "spare": "With sync off, data you lose on this device is gone. <backup>Export a backup</backup> to keep one."
+      }
+    }
   },
   "commandPalette": {
     "setWaypoint": "Set waypoint",

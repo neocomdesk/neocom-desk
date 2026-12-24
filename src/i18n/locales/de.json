@@ -5814,7 +5814,10 @@
       "points_one": "{{points}} Punkt",
       "points_other": "{{points}} Punkte",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Die Synchronisierung ist aus für: {{groups}}. Unser Server hat keine Kopie, daher gehen diese Daten auf diesem Gerät endgültig verloren. Exportieren Sie vorher ein Backup, um sie zu behalten.",
+    "syncAllOffWarning": "Die Synchronisierung ist aus. Unser Server hat keine Kopie, daher gehen Ihre Pläne und Einstellungen auf diesem Gerät endgültig verloren. Exportieren Sie vorher ein Backup, um sie zu behalten.",
+    "removeConfirmSyncOff": "Löscht die Skillpläne, Baupläne, die Schnellleiste und gespeicherten Daten dieses Charakters von diesem Gerät. Kann nicht rückgängig gemacht werden."
   },
   "overview": {
     "title": "Übersicht",
@@ -14314,7 +14317,8 @@
     "error": "Sync-Fehler",
     "offline": "Offline — wird nach Wiederverbindung synchronisiert",
     "lastSynced": "Zuletzt synchronisiert {{time}}",
-    "errorNote": "Sync-Fehler — Änderungen lokal gespeichert"
+    "errorNote": "Sync-Fehler — Änderungen lokal gespeichert",
+    "off": "Synchronisierung ist aus"
   },
   "prefetch": {
     "running": "Charakterdaten werden geladen…"
@@ -16747,7 +16751,8 @@
       "notifications": "Benachrichtigungen",
       "data": "Zwischengespeicherte Daten",
       "offline": "Offline-Daten",
-      "activity": "Aktivitätsprotokoll"
+      "activity": "Aktivitätsprotokoll",
+      "sync": "Sync & Datenschutz"
     },
     "groups": {
       "preferences": "Präferenzen",
@@ -17047,7 +17052,8 @@
           "unlinkTitle": "Trennen",
           "unlink": "Wechseln Sie unter <link>Einstellungen › Charaktere</link> zu diesem Charakter. Die Rollen werden entfernt, Ihr Spitzname bleibt.",
           "commandsTitle": "Befehle"
-        }
+        },
+        "syncedChoice": "Wählen Sie unter <link>Einstellungen › Sync & Datenschutz</link>, was synchronisiert wird."
       },
       "store": {
         "synced": {
@@ -17752,7 +17758,83 @@
         "factionWarfare": "Schaltet das Übersichts-Widget Fraktionskrieg frei"
       }
     },
-    "piAssumedRateLabel": "Angenommene Extraktorleistung"
+    "piAssumedRateLabel": "Angenommene Extraktorleistung",
+    "sync": {
+      "intro": "Die Synchronisierung hält eine Kopie auf unserem Server, damit Ihre anderen Geräte übereinstimmen. Diese Einstellungen gelten für alle Ihre Charaktere und auf jedem Gerät. <faq>Was wir speichern</faq> · <exceptions>Ausnahmen</exceptions>",
+      "allLabel": "Meine Daten zwischen Geräten synchronisieren",
+      "groupsLegend": "Was synchronisiert wird",
+      "groups": {
+        "skillPlans": "Skillpläne",
+        "buildPlans": "Baupläne",
+        "productionRuns": "Produktionsläufe",
+        "quickbar": "Markt-Quickbar",
+        "stationPins": "Angeheftete Stationen",
+        "piPicks": "PI-Ressourcenauswahl",
+        "miningTax": "Mondabbau-Steueraufzeichnungen",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Vermögensverlauf",
+        "characterAccelerators": "Zerebrale Beschleuniger",
+        "notificationFeed": "Gesehene Benachrichtigungen",
+        "settings": "Einstellungen"
+      },
+      "waitingTitle": "Wartet auf Löschung",
+      "waitingInfoName": "Was passiert mit diesen Daten?",
+      "waitingInfo": "Wir löschen sie, sobald der Charakter synchronisieren kann. Wenn Sie nichts tun, löscht unser Server sie nach 90 Tagen ohne Synchronisierung.",
+      "loginToDelete": "Zum Löschen anmelden",
+      "waitingNext": "Wird bei der nächsten Synchronisierung gelöscht",
+      "confirmTitle": "Synchronisierung für {{group}} ausschalten?",
+      "confirmAllTitle": "Gesamte Synchronisierung ausschalten?",
+      "confirmBody": "Dies löscht die Serverkopie jetzt. Ihre Daten bleiben nur auf Ihren Geräten.",
+      "seeExceptions": "<exceptions>Ausnahmen ansehen</exceptions>",
+      "confirmAction": "Ausschalten und löschen",
+      "exceptions": {
+        "title": "Was diese Schalter nicht abdecken",
+        "chosen": {
+          "title": "Diese Daten teilen Sie bewusst",
+          "alerts": {
+            "name": "Benachrichtigungen bei geschlossener App",
+            "what": "Gespeichert, solange Sie sie eingeschaltet haben."
+          },
+          "communities": {
+            "name": "Communities",
+            "what": "Was Sie mit einer Community teilen, der Sie beitreten."
+          },
+          "fleetOps": {
+            "name": "Geteilte Flotten-Ops",
+            "what": "Gespeichert, solange die Op geteilt ist."
+          },
+          "shareLinks": {
+            "name": "Freigabelinks",
+            "what": "Was Sie hinter dem Link ablegen."
+          },
+          "srp": {
+            "name": "SRP-Anträge",
+            "what": "Die Anträge, die Sie bei Ihrer Corporation einreichen."
+          },
+          "vetting": {
+            "name": "Prüfung",
+            "what": "Der Bericht, den Sie mit einer Corporation teilen."
+          }
+        },
+        "corp": {
+          "title": "Aufzeichnungen Ihrer Corporation",
+          "taxBook": {
+            "name": "Corp-Steuerbuch",
+            "what": "Die Aufzeichnungen der Corporation. Ihre eigenen Mondabbau-Steueraufzeichnungen haben einen Schalter."
+          },
+          "losses": {
+            "name": "Schiffsverluste",
+            "what": "Nur gesendet, wenn Ihre Corporation Neocom Desk eingerichtet hat."
+          },
+          "characters": {
+            "name": "Welche Charaktere Ihnen gehören",
+            "what": "Nur gesendet, wenn ein Corp-Steuerbuch oder eine Discord-Verknüpfung sie verwendet."
+          }
+        },
+        "spareTitle": "Die Serverkopie ist auch Ihre Reservekopie",
+        "spare": "Bei ausgeschalteter Synchronisierung sind Daten, die Sie auf diesem Gerät verlieren, weg. <backup>Exportieren Sie ein Backup</backup>, um eine Kopie zu behalten."
+      }
+    }
   },
   "commandPalette": {
     "setWaypoint": "Wegpunkt setzen",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Modal } from '@/components/ui';
 import { clearNeedsLogin } from '@/stores/authFailure';
 import { isSyncConfigured } from '@/app/syncStatus';
+import { useSyncChoice } from '@/stores/syncChoice';
 import { useFocusAfterCommit } from '@/lib/useFocusAfterCommit';
 import { removeCharacterAfterSync } from '@/features/character/removeCharacter';
 import { UnsyncedChangesWarning } from '@/features/character/UnsyncedChangesWarning';
@@ -26,6 +27,7 @@ export function RemoveCharacterDialog({
   const { t } = useTranslation();
   const focusAfterCommit = useFocusAfterCommit();
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const syncOff = useSyncChoice()?.all?.off ?? false;
   const [removing, setRemoving] = useState(false);
   const [removeShared, setRemoveShared] = useState(true);
   const [seenTarget, setSeenTarget] = useState(target);
@@ -74,7 +76,10 @@ export function RemoveCharacterDialog({
         <UnsyncedChangesWarning characterIds={[target.id]} syncConfigured={isSyncConfigured()} />
       )}
       <p className="text-xs text-text-dim">
-        {target && t('characters.removeConfirm', { name: target.name })}
+        {target &&
+          t(syncOff ? 'characters.removeConfirmSyncOff' : 'characters.removeConfirm', {
+            name: target.name,
+          })}
       </p>
       {target && (
         <RemoveSharedOption

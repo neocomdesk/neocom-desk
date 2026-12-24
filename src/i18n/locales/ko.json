@@ -5577,7 +5577,10 @@
     "achievement": {
       "points_other": "{{points}}점",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "동기화가 꺼진 항목: {{groups}}. 서버에 사본이 없어서 이 기기에서 영구히 사라져요. 보관하려면 먼저 백업을 내보내세요.",
+    "syncAllOffWarning": "동기화가 꺼져 있어요. 서버에 사본이 없어서 계획과 설정이 이 기기에서 영구히 사라져요. 보관하려면 먼저 백업을 내보내세요.",
+    "removeConfirmSyncOff": "이 기기에서 해당 캐릭터의 스킬 계획, 제작 계획, 퀵바, 저장된 데이터가 삭제돼요. 되돌릴 수 없어요."
   },
   "overview": {
     "title": "개요",
@@ -13540,7 +13543,8 @@
     "error": "동기화 오류",
     "offline": "오프라인 — 다시 연결되면 동기화해요",
     "lastSynced": "마지막 동기화 {{time}}",
-    "errorNote": "동기화 오류 — 변경 사항은 로컬에 저장됐어요"
+    "errorNote": "동기화 오류 — 변경 사항은 로컬에 저장됐어요",
+    "off": "동기화가 꺼져 있어요"
   },
   "prefetch": {
     "running": "캐릭터 데이터를 불러오는 중…"
@@ -15887,7 +15891,8 @@
       "notifications": "알림",
       "data": "캐시된 데이터",
       "offline": "오프라인 데이터",
-      "activity": "활동 기록"
+      "activity": "활동 기록",
+      "sync": "동기화 및 개인정보"
     },
     "groups": {
       "preferences": "환경설정",
@@ -16171,7 +16176,8 @@
           "unlinkTitle": "연결 해제",
           "unlink": "<link>설정 › 캐릭터</link>에서 해당 캐릭터로 전환하세요. 역할은 제거되고 별명은 그대로 남아요.",
           "commandsTitle": "명령어"
-        }
+        },
+        "syncedChoice": "<link>설정 › 동기화 및 개인정보</link>에서 동기화할 항목을 고르세요."
       },
       "store": {
         "synced": {
@@ -16852,7 +16858,83 @@
         "factionWarfare": "팩션 전쟁 개요 위젯 사용 가능"
       }
     },
-    "piAssumedRateLabel": "가정하는 추출기 속도"
+    "piAssumedRateLabel": "가정하는 추출기 속도",
+    "sync": {
+      "intro": "동기화는 다른 기기와 내용을 맞추기 위해 서버에 사본을 보관해요. 이 선택은 모든 캐릭터와 모든 기기에 적용돼요. <faq>저장하는 내용</faq> · <exceptions>예외</exceptions>",
+      "allLabel": "기기 간에 내 데이터 동기화",
+      "groupsLegend": "동기화할 항목",
+      "groups": {
+        "skillPlans": "스킬 계획",
+        "buildPlans": "생산 계획",
+        "productionRuns": "생산 실행",
+        "quickbar": "시장 퀵바",
+        "stationPins": "고정한 정거장",
+        "piPicks": "PI 자원 선택",
+        "miningTax": "위성 채굴 세금 기록",
+        "fittings": "피팅",
+        "netWorthSnapshots": "순자산 기록",
+        "characterAccelerators": "대뇌 가속기",
+        "notificationFeed": "확인한 알림",
+        "settings": "설정"
+      },
+      "waitingTitle": "삭제 대기 중",
+      "waitingInfoName": "이 데이터는 어떻게 되나요?",
+      "waitingInfo": "캐릭터가 동기화할 수 있게 되면 바로 삭제해요. 아무것도 하지 않아도 90일 동안 동기화가 없으면 서버가 삭제해요.",
+      "loginToDelete": "로그인하여 삭제",
+      "waitingNext": "다음 동기화 때 삭제돼요",
+      "confirmTitle": "동기화를 끌까요? ({{group}})",
+      "confirmAllTitle": "모든 동기화를 끌까요?",
+      "confirmBody": "지금 서버 사본을 삭제해요. 데이터는 내 기기에만 남아요.",
+      "seeExceptions": "<exceptions>예외 보기</exceptions>",
+      "confirmAction": "끄고 삭제",
+      "exceptions": {
+        "title": "이 설정이 적용되지 않는 항목",
+        "chosen": {
+          "title": "직접 공유를 선택하는 항목",
+          "alerts": {
+            "name": "앱이 닫혀 있을 때의 알림",
+            "what": "켜 두는 동안 보관돼요."
+          },
+          "communities": {
+            "name": "커뮤니티",
+            "what": "참여한 커뮤니티와 공유한 내용이에요."
+          },
+          "fleetOps": {
+            "name": "공유된 함대 작전",
+            "what": "작전을 공유하는 동안 보관돼요."
+          },
+          "shareLinks": {
+            "name": "공유 링크",
+            "what": "링크에 담은 내용이에요."
+          },
+          "srp": {
+            "name": "SRP 신청",
+            "what": "코퍼레이션에 제출한 신청이에요."
+          },
+          "vetting": {
+            "name": "심사",
+            "what": "코퍼레이션과 공유한 보고서예요."
+          }
+        },
+        "corp": {
+          "title": "코퍼레이션의 기록",
+          "taxBook": {
+            "name": "코퍼레이션 세금 장부",
+            "what": "코퍼레이션의 기록이에요. 내 채굴 세금 기록은 따로 끌 수 있어요."
+          },
+          "losses": {
+            "name": "함선 손실",
+            "what": "코퍼레이션이 Neocom Desk를 설정한 경우에만 전송돼요."
+          },
+          "characters": {
+            "name": "어떤 캐릭터가 내 것인지",
+            "what": "코퍼레이션 세금 장부나 Discord 연결에서 사용할 때만 전송돼요."
+          }
+        },
+        "spareTitle": "서버 사본은 예비 사본이기도 해요",
+        "spare": "동기화가 꺼져 있으면 이 기기에서 잃은 데이터는 되찾을 수 없어요. <backup>백업을 내보내</backup> 보관하세요."
+      }
+    }
   },
   "commandPalette": {
     "setWaypoint": "경유 지점 설정",

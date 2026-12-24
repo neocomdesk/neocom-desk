@@ -372,7 +372,19 @@ export function FaqPanel() {
     {
       id: 'synced',
       questionKey: 'settings.faq.q.synced',
-      answer: <StoreGroup group={storeGroup('synced')} />,
+      answer: (
+        <>
+          <p>
+            <Trans
+              i18nKey="settings.faq.a.syncedChoice"
+              components={{
+                link: <Link to={tabPath(SETTINGS_TABS, 'sync')} className={LINK} />,
+              }}
+            />
+          </p>
+          <StoreGroup group={storeGroup('synced')} />
+        </>
+      ),
     },
     {
       id: 'local',

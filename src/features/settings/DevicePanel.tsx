@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, Field, Fields, Modal, Panel, Tooltip } from '@/components/ui';
 import { tappableRowClassName } from '@/components/ui/controlStyles';
 import { isSyncConfigured } from '@/app/syncStatus';
+import { useSyncChoice } from '@/stores/syncChoice';
 import { logoutAllCharacters } from '@/features/character/logoutAll';
 import { UnsyncedChangesWarning } from '@/features/character/UnsyncedChangesWarning';
 import { RemoveSharedOption } from '@/features/communities/RemoveSharedOption';
@@ -32,6 +33,7 @@ export function DevicePanel() {
   const [communities, setCommunities] = useState<CharacterCommunity[] | null>(null);
   const [leaveCommunities, setLeaveCommunities] = useState(true);
   const syncConfigured = isSyncConfigured();
+  const syncOff = useSyncChoice()?.all?.off ?? false;
   const cancelLogoutRef = useRef<HTMLButtonElement>(null);
   const navigate = useNavigate();
 
@@ -104,7 +106,9 @@ export function DevicePanel() {
           <Field
             label={t('settings.deviceLogoutLabel')}
             note={t(
-              syncConfigured ? 'settings.deviceLogoutHint' : 'settings.deviceLogoutHintLocalOnly'
+              syncConfigured && !syncOff
+                ? 'settings.deviceLogoutHint'
+                : 'settings.deviceLogoutHintLocalOnly'
             )}
           >
             <Tooltip content={loggedIn === 0 ? t('settings.deviceNoneLoggedIn') : null}>

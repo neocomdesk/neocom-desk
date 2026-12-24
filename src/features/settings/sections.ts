@@ -32,7 +32,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   {
     id: 'account',
     labelKey: 'settings.groups.account',
-    sections: ['permissions', 'app', 'device'],
+    sections: ['permissions', 'sync', 'app', 'device'],
   },
   {
     id: 'data',
@@ -47,6 +47,7 @@ const CHARACTER_BOUND_SECTIONS: readonly SettingsSectionId[] = [
   'corporation',
   'discord',
   'permissions',
+  'sync',
 ];
 
 export function isHiddenFromVisitor(id: SettingsSectionId): boolean {

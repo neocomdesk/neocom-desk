@@ -11,17 +11,19 @@ const GLYPH: Record<SyncDisplayState, { Icon: typeof SyncSynced; className: stri
   idle: { Icon: SyncSynced, className: 'text-success' },
   syncing: { Icon: SyncSyncing, className: 'text-accent motion-safe:animate-spin' },
   error: { Icon: SyncError, className: 'text-danger' },
+  off: { Icon: SyncOffline, className: 'text-text-faint' },
   offline: { Icon: SyncOffline, className: 'text-text-faint' },
 };
 
 interface SyncStatusDotProps {
   status: SyncStatus;
   online: boolean;
+  off?: boolean;
 }
 
-export function SyncStatusDot({ status, online }: SyncStatusDotProps) {
+export function SyncStatusDot({ status, online, off }: SyncStatusDotProps) {
   const { t } = useTranslation();
-  const displayState = syncDisplayState(status, online);
+  const displayState = syncDisplayState(status, online, off);
   const label = t(`sync.${displayState}`);
   const { Icon, className } = GLYPH[displayState];
   return (
