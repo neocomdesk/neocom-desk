@@ -5751,8 +5751,8 @@
         },
         "routeSafety": {
           "unit_other": "混雑した星系",
-          "secondary_other": "24時間でキル{{count}}件",
-          "secondaryUnread_other": "24時間でキル{{count}}件 · 未読{{unread}}件"
+          "secondary_other": "24時間でキル{{shown}}件",
+          "secondaryUnread_other": "24時間でキル{{shown}}件 · 未読{{unread}}件"
         },
         "kills": {
           "unit_other": "キルと損失",
@@ -7627,7 +7627,7 @@
         "summary": "鉱床の{{percent}}%を採掘済みで、残りは{{left}} m³です: {{ores}}。"
       },
       "routeSafety": {
-        "summary_other": "保存済みルート上の{{systems}}システムで、過去24時間にプレイヤーキルが{{count}}件ありました。うち{{busy}}システムは多発 (5件以上) です。",
+        "summary_other": "保存済みルート上の{{systems}}システムで、過去24時間にプレイヤーキルが{{shown}}件ありました。うち{{busy}}システムは多発 (5件以上) です。",
         "unread_other": "{{count}}件のシステムを読み込めず、集計に含まれていません。",
         "bands_other": "{{count}}システム: ローセク{{low}}、ヌルセク{{nul}}。",
         "bandsUnknown_other": "{{count}}システムのセキュリティが不明です。",
@@ -18146,7 +18146,6 @@
       "jumps": "ジャンプ",
       "npcKills": "NPC撃破",
       "last24h": "24時間：{{count}}",
-      "last24hCapped": "24時間：{{count}}+",
       "barsTitle": "1時間ごとの撃破された艦船数（過去24時間）",
       "barsStart": "24時間前",
       "barsEnd": "現在",
@@ -18162,9 +18161,9 @@
       "noReactionsHighsec": "ハイセクでは不可",
       "stationsFailed": "ステーションを読み込めませんでした",
       "yours": "ここにある自分のもの",
-      "barsLabel_other": "過去24時間に撃破された艦船{{count, number}}隻（1時間ごと）",
+      "barsLabel_other": "過去24時間に撃破された艦船{{shown}}隻（1時間ごと）",
       "shipKillsShort_other": "{{count, number}}キル",
-      "barsCapped": "zKillboardは最新の200キルを返すため、古い時間帯が欠けている場合があります。",
+      "barsCapped": "このページが読み込む件数を超えるキルがzKillboardにあるため、古い時間帯が欠けている場合があります。",
       "filterServices": "サービスでステーションを絞り込み",
       "noStationsWithServices": "これらをすべて備えたステーションはここにありません。",
       "pvpProfile": "PvPプロフィール",
@@ -19324,9 +19323,9 @@
     "kills": {
       "loading": "zKillboardのキルを読み込み中…",
       "unavailable": "zKillboardを利用できません",
-      "count_other": "プレイヤーキル {{count}} 件",
-      "at_other": "{{location}}で{{count}}件のキル、最後は{{time}}前",
-      "elsewhere_other": "システム内の他の場所で{{count}}件のキル、最後は{{time}}前",
+      "count_other": "プレイヤーキル {{shown}} 件",
+      "at_other": "{{location}}で{{shown}}件のキル、最後は{{time}}前",
+      "elsewhere_other": "システム内の他の場所で{{shown}}件のキル、最後は{{time}}前",
       "onPath": "ルート上",
       "bubbles": "キルメールにインターディクターまたはHICあり",
       "smartbombs": "スマートボムが関与",
@@ -19335,7 +19334,7 @@
       "modal": {
         "system": "{{system}}、過去1時間",
         "systemDay": "{{system}}、過去24時間",
-        "summary_other": "{{count}}キル",
+        "summary_other": "{{shown}}キル",
         "summaryPlaces": "{{places}}か所で{{kills}}",
         "lastKill": "最後は{{time}}前",
         "hullOn": "{{total}}件中{{count}}件のキルで{{hull}}",

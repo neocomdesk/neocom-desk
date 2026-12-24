@@ -37,7 +37,7 @@ import { LawlessTag } from './LawlessTag';
 import { routeSystemName } from './routeSystemName';
 import type { RouteKillsCell } from './useRouteKills';
 import type { RouteSafetyTripRow } from './useRouteSafety';
-import { formatNumber } from '@/lib/numberLocale';
+import { formatAtLeast } from '@/lib/numberLocale';
 import { formatDuration } from '@/lib/duration';
 import type { JumpWait } from '@/engine/route/jumpLegs';
 import type { DockPlace } from '@/engine/route/docks';
@@ -79,8 +79,8 @@ function withHoleSteps(rows: readonly RouteSafetyTripRow[]): TableRow[] {
 
 const DASH = '—';
 
-function count(value: number | null): string {
-  return value === null ? DASH : formatNumber(value);
+function count(value: number | null, capped = false): string {
+  return value === null ? DASH : formatAtLeast(value, capped);
 }
 
 function zkillCountOf(cell: RouteKillsCell): number | null {
@@ -110,12 +110,13 @@ function KillWindowToggle({ killWindow, children }: { killWindow: KillWindow; ch
 }
 
 function activityOf(row: RouteSafetyRow, day: boolean, cell: RouteKillsCell) {
-  if (!day) return { ships: row.shipKills, pods: row.podKills, jumps: row.jumps };
+  if (!day) return { ships: row.shipKills, pods: row.podKills, jumps: row.jumps, capped: false };
   const summary = cell.status === 'ready' ? cell.summary : null;
   return {
     ships: summary && summary.ships,
     pods: summary && summary.pods,
     jumps: null,
+    capped: cell.status === 'ready' && cell.capped,
   };
 }
 
@@ -173,7 +174,7 @@ function Activity({ row, day, cell }: { row: RouteSafetyRow; day: boolean; cell:
             className={figure.className}
             style={figure.color ? { color: figure.color } : undefined}
           >
-            {count(figure.value)}
+            {count(figure.value, activity.capped)}
           </span>
           <span className="sm:sr-only">{figure.unit}</span>
         </span>

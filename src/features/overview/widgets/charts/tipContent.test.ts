@@ -289,7 +289,14 @@ describe('routeTips', () => {
         kind: 'route',
         systems: [
           { key: 'a', name: 'Jita', security: 0.95, kills: 0 },
-          { key: 'b', name: 'Niarja', security: 0.48, kills: 7, flag: 'Gank chokepoint' },
+          {
+            key: 'b',
+            name: 'Niarja',
+            security: 0.48,
+            kills: 7,
+            capped: true,
+            flag: 'Gank chokepoint',
+          },
           { key: 'c', name: 'Amarr', security: 1 },
         ],
         showKills: true,
@@ -303,7 +310,9 @@ describe('routeTips', () => {
       'Jump 1 of 2',
       'Destination',
     ]);
-    expect(values(tips[1]!.rows)).toEqual({ Security: '0.5', Kills: '7' });
+    expect(values(tips[1]!.rows)).toEqual({ Security: '0.5', Kills: '7+' });
+    expect(values(tips[0]!.rows).Kills).toBe('0');
+    expect(values(tips[2]!.rows).Kills).toBe('Unknown');
     expect(tips[1]!.footer).toBe('Gank chokepoint');
   });
 });

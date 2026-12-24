@@ -261,6 +261,39 @@ describe('Travel › Route Safety', () => {
     expect(await within(body[0]).findByText('0 player kills')).toBeInTheDocument();
   });
 
+  it('marks a count as a minimum when zKillboard has more kills than are read', async () => {
+    const endless = ({ request }: { request: Request }) => {
+      const page = Number(/\/page\/(\d+)\//.exec(request.url)?.[1] ?? 1);
+      return HttpResponse.json(
+        Array.from({ length: 200 }, (_, i) => ({
+          killmail_id: page * 1000 + i,
+          killmail_time: new Date().toISOString(),
+          solar_system_id: UEDAMA,
+          attackers: [],
+          victim: { ship_type_id: 670 },
+          zkb: {},
+        }))
+      );
+    };
+    server.use(
+      http.get('https://zkillboard.com/api/kills/regionID/:id/pastSeconds/3600/', endless),
+      http.get('https://zkillboard.com/api/kills/regionID/:id/pastSeconds/3600/page/:n/', endless),
+      http.get(
+        'https://zkillboard.com/api/kills/systemID/:id/pastSeconds/3600/',
+        ({ params, request }) =>
+          Number(params.id) === UEDAMA ? endless({ request }) : HttpResponse.json([])
+      ),
+      http.get('https://zkillboard.com/api/kills/systemID/:id/pastSeconds/3600/page/:n/', endless)
+    );
+    visit(`?from=${JITA}&to=${UEDAMA}`);
+    const table = await screen.findByRole('table', { name: 'Systems on the route' });
+    const body = (await within(table).findAllByRole('row')).slice(1);
+    expect(
+      await within(body[2]).findByRole('button', { name: '1,000+ player kills' })
+    ).toBeInTheDocument();
+    expect(await within(body[0]).findByText('0 player kills')).toBeInTheDocument();
+  });
+
   it('starts from the Current System when the link names no start', async () => {
     visit(`?to=${UEDAMA}`);
 

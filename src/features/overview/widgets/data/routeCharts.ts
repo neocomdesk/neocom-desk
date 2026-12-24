@@ -1,5 +1,6 @@
 import { isGankChokepoint } from '@/engine/route/chokepoints';
 import { securityBand } from '@/engine/securityStatus';
+import { formatAtLeast } from '@/lib/numberLocale';
 import type { Translate } from '@/lib/translate';
 import type { ChartModel, RouteChartModel, RouteLabels, RouteSystem } from '../charts/types';
 import type { WidgetSize } from '../kinds';
@@ -12,6 +13,7 @@ export interface RouteChartStop {
   name: string;
   security: number | null;
   kills: number | null;
+  capped: boolean;
 }
 
 interface RouteChartInput {
@@ -73,7 +75,12 @@ function summaryOf(
     const unread = stops.filter((stop) => stop.kills === null).length;
     parts.push(
       t(`${C}.route.kills`, {
-        items: hot.length === 0 ? none : hot.map((stop) => `${stop.name} ${stop.kills}`).join(', '),
+        items:
+          hot.length === 0
+            ? none
+            : hot
+                .map((stop) => `${stop.name} ${formatAtLeast(stop.kills ?? 0, stop.capped)}`)
+                .join(', '),
       })
     );
     if (unread > 0) parts.push(t(`${C}.unread`, { count: unread }));
@@ -97,7 +104,7 @@ function routeModel(
     key: `${index}-${stop.systemId}`,
     name: stop.name,
     security: stop.security,
-    ...(showKills && stop.kills !== null ? { kills: stop.kills } : {}),
+    ...(showKills && stop.kills !== null ? { kills: stop.kills, capped: stop.capped } : {}),
     ...(flags && isGankChokepoint(stop.systemId) ? { flag: flagText } : {}),
   }));
   const marked = flags && facts.chokepoints.length > 0;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 import type { RecentKill } from './recentKills';
-import { summarizeSystemKills, ZKILL_PAGE_LIMIT } from './systemKills';
+import { summarizeSystemKills } from './systemKills';
 
 const NOW = 100 * HOUR_MS;
 
@@ -78,11 +78,5 @@ describe('summarizeSystemKills', () => {
     );
     expect(summary.lastDay.ships).toBe(1);
     expect(summary.hourlyShips[0]).toBe(1);
-  });
-
-  it('flags a full page, where the day count may be short', () => {
-    const full = Array.from({ length: ZKILL_PAGE_LIMIT }, (_, i) => kill(i, MINUTE_MS, 603));
-    expect(summarizeSystemKills(full, NOW).capped).toBe(true);
-    expect(summarizeSystemKills(full.slice(1), NOW).capped).toBe(false);
   });
 });

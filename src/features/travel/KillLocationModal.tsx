@@ -18,6 +18,7 @@ import { loadGroupNames } from '@/features/market/groupNames';
 import { NO_NAMES } from '@/lib/emptyCollections';
 import { idSetKey } from '@/lib/idSetKey';
 import { formatIskCompact } from '@/lib/isk';
+import { formatAtLeast } from '@/lib/numberLocale';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { systemZkillUrl } from '@/lib/zkillboard';
@@ -181,6 +182,7 @@ export interface KillLocationModalProps {
   zkillSystemId?: number;
   locations: readonly RecentKillLocation[];
   hulls: readonly HullKillCount[];
+  capped?: boolean;
 }
 
 export function KillLocationModal({
@@ -190,6 +192,7 @@ export function KillLocationModal({
   zkillSystemId,
   locations: openLocations,
   hulls,
+  capped = false,
 }: KillLocationModalProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
@@ -210,7 +213,9 @@ export function KillLocationModal({
   const groupNames: ReadonlyMap<number, string> =
     useKeyedLoad(open && groupKey !== '' ? groupKey : null, loadGroups).data ?? NO_NAMES;
 
-  const total = t('travel.kills.modal.summary', { count: allKills.length });
+  const killsText = (kills: number) =>
+    t('travel.kills.modal.summary', { count: kills, shown: formatAtLeast(kills, capped) });
+  const total = killsText(allKills.length);
   const chips = [
     ordered.length > 1
       ? t('travel.kills.modal.summaryPlaces', { kills: total, places: ordered.length })
@@ -231,8 +236,8 @@ export function KillLocationModal({
         : [
             t('travel.kills.modal.hullOn', {
               hull: hullName,
-              count: hull.kills,
-              total: allKills.length,
+              count: formatAtLeast(hull.kills, capped),
+              total: formatAtLeast(allKills.length, capped),
             }),
           ];
     }),
@@ -258,7 +263,7 @@ export function KillLocationModal({
                 {location.name ?? t('travel.kills.modal.elsewhere')}
                 {location.onPath && <Pill tone="accent">{t('travel.kills.onPath')}</Pill>}
                 <span className="ml-auto shrink-0 whitespace-nowrap font-normal normal-case tracking-normal">
-                  {t('travel.kills.modal.summary', { count: location.count })}
+                  {killsText(location.count)}
                 </span>
               </h3>
             )}

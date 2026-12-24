@@ -23,7 +23,8 @@ async function loadLinkedKillInputs(routeIds: readonly number[]) {
   const killsBySystem = new Map<number, readonly RecentKill[]>();
   await mapWithConcurrencyLimit([...regions], CONCURRENCY, async (regionId) => {
     const result = await loadRegionRecentKills(regionId);
-    if (result.ok) for (const [id, kills] of result.bySystem) killsBySystem.set(id, kills);
+    if (!result.ok || result.capped) return;
+    for (const [id, kills] of result.bySystem) killsBySystem.set(id, kills);
   });
   return {
     linkable: linkableKills(killsBySystem),
