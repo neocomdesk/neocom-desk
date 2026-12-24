@@ -45,25 +45,18 @@ export function normalizePlanWithBoundaries(
   return { steps, entryBoundaries };
 }
 
-export function findRemovalBlockers(
+export function findRemovalBlocker(
   entries: readonly PlanEntry[],
+  targets: readonly PlanEntry[],
   skills: ReadonlyMap<number, EngineSkill>,
   trainedSkills: ReadonlyMap<number, TrainedSkill> = new Map()
-): Map<string, PlanEntry> {
-  const blockers = new Map<string, PlanEntry>();
-  for (let i = 0; i < entries.length; i++) {
-    const entry = entries[i];
-    const without = entries.filter((_, idx) => idx !== i);
-    const { steps, entryBoundaries } = normalizePlanWithBoundaries(without, skills, trainedSkills);
-    const stepIndex = steps.findIndex(
-      (s) => s.skillTypeID === entry.skillTypeID && s.level === entry.targetLevel
-    );
-    if (stepIndex === -1) continue;
-    const ownerIndex = entryBoundaries.findIndex((boundary) => stepIndex < boundary);
-    if (ownerIndex === -1) continue;
-    blockers.set(planEntryKey(entry.skillTypeID, entry.targetLevel), without[ownerIndex]);
-  }
-  return blockers;
+): PlanEntry | undefined {
+  const doomed = new Set(targets.map((t) => planEntryKey(t.skillTypeID, t.targetLevel)));
+  const without = entries.filter((e) => !doomed.has(planEntryKey(e.skillTypeID, e.targetLevel)));
+  const { steps, entryBoundaries } = normalizePlanWithBoundaries(without, skills, trainedSkills);
+  const stepIndex = steps.findIndex((s) => doomed.has(planEntryKey(s.skillTypeID, s.level)));
+  if (stepIndex === -1) return undefined;
+  return without[entryBoundaries.findIndex((boundary) => stepIndex < boundary)];
 }
 
 export function normalizePlan(

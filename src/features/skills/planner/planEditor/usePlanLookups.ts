@@ -2,8 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SkillPlanRecord } from '@/db';
 import { romanLevel } from '@/engine/projection';
-import { findRemovalBlockers, planEntryKey } from '@/engine/skills/plan';
-import type { AttributeName, PlanStep, TrainedSkill } from '@/engine/types';
+import { findRemovalBlocker } from '@/engine/skills/plan';
+import type { AttributeName, PlanEntry, PlanStep, TrainedSkill } from '@/engine/types';
 import { useSkillDetailModalStore } from '@/stores/skillDetailModal';
 import type { SkillCatalog } from '../../skillMap';
 import type { SkillPlanEditable } from '../skillPlanEdit';
@@ -47,20 +47,20 @@ export function usePlanLookups({
     [plan.entries, plan.markers, plan.markerAttributes]
   );
 
-  const removalBlockers = useMemo(
-    () => findRemovalBlockers(editable.entries, catalog.engineSkills, trainedSkills),
-    [editable.entries, catalog.engineSkills, trainedSkills]
-  );
-
   const removalBlockedReason = useCallback(
-    (skillTypeID: number, targetLevel: number): string | undefined => {
-      const blocker = removalBlockers.get(planEntryKey(skillTypeID, targetLevel));
+    (targets: readonly PlanEntry[]): string | undefined => {
+      const blocker = findRemovalBlocker(
+        editable.entries,
+        targets,
+        catalog.engineSkills,
+        trainedSkills
+      );
       if (!blocker) return undefined;
       return t('plans.removeBlockedByDependent', {
         blocker: `${nameFor(blocker.skillTypeID)} ${romanLevel(blocker.targetLevel)}`,
       });
     },
-    [removalBlockers, nameFor, t]
+    [editable.entries, catalog.engineSkills, trainedSkills, nameFor, t]
   );
 
   const stageSkillPlanEntries = useSkillDetailModalStore((state) => state.stage);

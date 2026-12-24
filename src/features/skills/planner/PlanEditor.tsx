@@ -11,7 +11,6 @@ import { EntryList } from './EntryList';
 import { PlanEditorLayout } from './PlanEditorLayout';
 import { useIsXlUp } from '@/lib/useIsXlUp';
 import { LiveQueueLead } from './LiveQueueLead';
-import { addEntry } from './skillPlanEdit';
 import { EntryListControls } from './planEditor/EntryListControls';
 import { OrphanedMilestoneNotices } from './planEditor/OrphanedMilestoneNotices';
 import { PlanEditorHeader } from './planEditor/PlanEditorHeader';
@@ -36,6 +35,7 @@ import { usePlanToolActions } from './planEditor/usePlanToolActions';
 import { usePlanTools } from './planEditor/usePlanTools';
 import { usePlanViewPrefs } from './planEditor/usePlanViewPrefs';
 import { useRemapMarkers } from './planEditor/useRemapMarkers';
+import { useSkillLevels } from './planEditor/useSkillLevels';
 import { useSplitLegacyEntries } from './planEditor/useSplitLegacyEntries';
 
 export type { PlanPatch } from './planEditor/types';
@@ -130,6 +130,17 @@ export function PlanEditor({
     engineSkills: catalog.engineSkills,
     trainedSkills,
     trainedSkillsKnown,
+    onUpdate,
+  });
+
+  const skillLevels = useSkillLevels({
+    editable,
+    trainedSkills,
+    queueProjection,
+    schedule,
+    schedulablePlan,
+    scheduleInputs,
+    loadedAtMs,
     onUpdate,
   });
 
@@ -307,8 +318,7 @@ export function PlanEditor({
                 skills={pickerSkills}
                 catalog={catalog}
                 trainedSkills={trainedSkills}
-                planEntries={plan.entries}
-                onAdd={(entry) => onUpdate(addEntry(editable, entry))}
+                levels={skillLevels}
                 controls={<EntryListControls viewPrefs={viewPrefs} />}
               />
               {rowActions.dropError && <InlineError>{rowActions.dropError}</InlineError>}
@@ -329,8 +339,9 @@ export function PlanEditor({
                   alphaCappedSteps={alphaCappedSteps}
                   startDate={startDate}
                   onReorder={rowActions.handleDrop}
+                  levels={skillLevels}
                   onPromotePrereq={rowActions.handlePromotePrereq}
-                  onRemove={rowActions.requestRemoveEntry}
+                  onRemove={rowActions.requestRemoveEntries}
                   onStageSkillDetail={handleStageSkillDetail}
                   removalBlockedReason={removalBlockedReason}
                   pinnedInProgress={pinnedInProgress}

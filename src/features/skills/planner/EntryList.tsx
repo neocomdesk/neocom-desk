@@ -1,5 +1,5 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { Fragment, useMemo } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import { MD_UP_QUERY, useMediaQuery, usePrefersReducedMotion } from '@/lib/useMediaQuery';
 import {
   DndContext,
@@ -18,7 +18,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/ui';
 import type { MilestoneStatus } from '@/engine/skills/skillPlanMilestones';
-import type { Attributes, Implants, PlanPriority, TrainedSkill } from '@/engine/types';
+import type { Attributes, Implants, PlanEntry, PlanPriority, TrainedSkill } from '@/engine/types';
 import type { AttributePair } from './attributePairBands';
 import type { ColumnVisibility } from './columnPreference';
 import type { MergedRow, PinnedInProgressEntry } from './queueRows';
@@ -27,9 +27,12 @@ import { BandHeader, type BandInfo } from './entryList/BandHeader';
 import { EntryRow } from './entryList/EntryRow';
 import { MarkerRow } from './entryList/MarkerRow';
 import { PrereqRow } from './entryList/PrereqRow';
+import { dragMove, groupRows, openRows, skillLevelOf } from './groupRows';
+import type { SkillLevels } from './planEditor/useSkillLevels';
 import { ACTION_SPACER, TIME_CELL } from './entryList/rowChrome';
 
 const EMPTY_IMPLANTS: Implants = {};
+const NO_MILESTONES: readonly MilestoneStatus[] = [];
 
 interface EntryListProps {
   rows: readonly MergedRow[];
@@ -41,10 +44,11 @@ interface EntryListProps {
   boostedSteps?: ReadonlySet<number>;
   alphaCappedSteps?: ReadonlySet<number>;
   startDate?: Date;
-  onReorder: (activeId: string, overId: string) => void;
-  onRemove: (skillTypeID: number, targetLevel: number) => void;
+  onReorder: (activeId: string, overId: string, span?: number) => void;
+  onRemove: (entries: readonly PlanEntry[]) => void;
+  levels?: SkillLevels;
   onStageSkillDetail: (skillTypeID: number) => void;
-  removalBlockedReason: (skillTypeID: number, targetLevel: number) => string | undefined;
+  removalBlockedReason: (entries: readonly PlanEntry[]) => string | undefined;
   onRemoveMarker: (markerIndex: number) => void;
   markerAttributesFor?: (markerIndex: number) => Attributes | undefined;
   markerImplants?: Implants;
@@ -70,6 +74,7 @@ export function EntryList({
   startDate,
   onReorder,
   onRemove,
+  levels,
   onStageSkillDetail,
   removalBlockedReason,
   onRemoveMarker,
@@ -91,28 +96,57 @@ export function EntryList({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (over && active.id !== over.id) onReorder(String(active.id), String(over.id));
-  }
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(new Set());
+  const visibleRows = useMemo(
+    () =>
+      openRows(
+        groupRows(rows, (id) => bandsAt.has(id)),
+        openIds
+      ),
+    [rows, bandsAt, openIds]
+  );
+  const entryFacts = useMemo(
+    () =>
+      new Map(
+        visibleRows.flatMap((row) => {
+          if (row.kind !== 'entry') return [];
+          const entries = row.members.map((m) => m.entry);
+          const facts = {
+            milestones: entries.flatMap(
+              (e) => milestoneStatusFor(e.skillTypeID, e.targetLevel) ?? []
+            ),
+            blockedReason: removalBlockedReason(entries),
+          };
+          return [[row.id, facts] as const];
+        })
+      ),
+    [visibleRows, milestoneStatusFor, removalBlockedReason]
+  );
+  const { announcements } = useMemo(
+    () => buildRowAnnouncer(visibleRows, nameFor, t),
+    [visibleRows, nameFor, t]
+  );
+  const sortableIds = useMemo(() => visibleRows.map((r) => r.id), [visibleRows]);
 
-  const { announcements } = useMemo(() => buildRowAnnouncer(rows, nameFor, t), [rows, nameFor, t]);
-  const sortableIds = useMemo(() => rows.map((r) => r.id), [rows]);
-  const continuationIds = useMemo(() => {
-    const ids = new Set<string>();
-    if (isDesktop) return ids;
-    rows.forEach((row, i) => {
-      const prev = rows[i - 1];
-      if (
-        row.kind === 'entry' &&
-        prev?.kind === 'entry' &&
-        prev.entry.skillTypeID === row.entry.skillTypeID &&
-        !bandsAt.has(row.id)
-      )
-        ids.add(row.id);
-    });
-    return ids;
-  }, [rows, bandsAt, isDesktop]);
+  const toggleRun = useCallback(
+    (memberIds: readonly string[]) =>
+      setOpenIds((current) => {
+        const next = new Set(current);
+        const wasOpen = memberIds.some((id) => next.has(id));
+        for (const id of memberIds) {
+          if (wasOpen) next.delete(id);
+          else next.add(id);
+        }
+        return next;
+      }),
+    []
+  );
+
+  function handleDragEnd({ active, over }: DragEndEvent) {
+    if (!over) return;
+    const move = dragMove(visibleRows, String(active.id), String(over.id));
+    if (move) onReorder(move.activeId, move.overId, move.span);
+  }
 
   if (rows.length === 0) {
     return <EmptyState title={t('plans.yourEntriesEmpty')} className="py-4" />;
@@ -144,65 +178,73 @@ export function EntryList({
             </div>
           )}
           <ul>
-            {rows.map((row) => {
-              const band = bandsAt.get(row.id);
+            {visibleRows.map((row) => {
+              if (row.kind === 'marker') {
+                return (
+                  <MarkerRow
+                    key={row.id}
+                    id={row.id}
+                    markerIndex={row.markerIndex}
+                    attributes={markerAttributesFor?.(row.markerIndex)}
+                    implants={markerImplants}
+                    reducedMotion={reducedMotion}
+                    onRemove={onRemoveMarker}
+                    onEdit={onEditMarker}
+                  />
+                );
+              }
+              const band = row.child ? undefined : bandsAt.get(row.members[0].id);
+              const expanded =
+                row.members.length > 1 ? row.members.some((m) => openIds.has(m.id)) : undefined;
+              const { skillTypeID } = skillLevelOf(row.members[0]);
               return (
                 <Fragment key={row.id}>
                   {band && <BandHeader band={band} />}
-                  {row.kind === 'entry' && (
+                  {row.kind === 'entry' ? (
                     <EntryRow
-                      row={row}
-                      name={nameFor(row.entry.skillTypeID)}
-                      attributes={attributesFor(row.entry.skillTypeID)}
-                      trained={
-                        (trainedSkills.get(row.entry.skillTypeID)?.level ?? 0) >=
-                        row.entry.targetLevel
-                      }
+                      id={row.id}
+                      members={row.members}
+                      milestones={entryFacts.get(row.id)?.milestones ?? NO_MILESTONES}
+                      blockedReason={entryFacts.get(row.id)?.blockedReason}
+                      name={nameFor(skillTypeID)}
+                      attributes={attributesFor(skillTypeID)}
+                      trained={row.members.every(
+                        (m) => (trainedSkills.get(skillTypeID)?.level ?? 0) >= m.entry.targetLevel
+                      )}
                       boostedSteps={boostedSteps}
                       alphaCappedSteps={alphaCappedSteps}
                       startDate={startDate}
                       columns={columns}
                       isDesktop={isDesktop}
                       reducedMotion={reducedMotion}
-                      continuation={continuationIds.has(row.id)}
+                      continuation={row.child}
+                      expanded={expanded}
+                      onToggle={toggleRun}
+                      levels={levels}
                       onRemove={onRemove}
                       onStageSkillDetail={onStageSkillDetail}
-                      removalBlockedReason={removalBlockedReason}
                       onSetPriority={onSetPriority}
                       pinnedInProgress={pinnedInProgress}
-                      milestoneStatus={milestoneStatusFor(
-                        row.entry.skillTypeID,
-                        row.entry.targetLevel
-                      )}
                       onAddMilestone={onAddMilestone}
                       onRenameMilestone={onRenameMilestone}
                       onRemoveMilestone={onRemoveMilestone}
                     />
-                  )}
-                  {row.kind === 'prereq' && (
+                  ) : (
                     <PrereqRow
-                      row={row}
-                      name={nameFor(row.step.skillTypeID)}
-                      attributes={attributesFor(row.step.skillTypeID)}
-                      boosted={boostedSteps?.has(row.stepIndex) ?? false}
-                      alphaCapped={alphaCappedSteps?.has(row.stepIndex) ?? false}
+                      id={row.id}
+                      members={row.members}
+                      name={nameFor(skillTypeID)}
+                      attributes={attributesFor(skillTypeID)}
+                      boosted={row.members.some((m) => boostedSteps?.has(m.stepIndex))}
+                      alphaCapped={row.members.some((m) => alphaCappedSteps?.has(m.stepIndex))}
                       startDate={startDate}
                       columns={columns}
                       isDesktop={isDesktop}
                       reducedMotion={reducedMotion}
+                      expanded={expanded}
+                      onToggle={toggleRun}
                       onPromote={onPromotePrereq}
                       onStageSkillDetail={onStageSkillDetail}
-                    />
-                  )}
-                  {row.kind === 'marker' && (
-                    <MarkerRow
-                      id={row.id}
-                      markerIndex={row.markerIndex}
-                      attributes={markerAttributesFor?.(row.markerIndex)}
-                      implants={markerImplants}
-                      reducedMotion={reducedMotion}
-                      onRemove={onRemoveMarker}
-                      onEdit={onEditMarker}
                     />
                   )}
                 </Fragment>

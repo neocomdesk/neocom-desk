@@ -20,10 +20,12 @@ import {
   applyOptimizeForMe,
   applyOptimizerRemapSegments,
   applyRemapSegments,
+  extendSkill,
   applyReorder,
   moveRow,
   promotePrereqRow,
   alignedMarkerAttributes,
+  removeEntries,
   removeEntry,
   removeRemapMarker,
   removeTrainedEntries,
@@ -460,5 +462,68 @@ describe('removeTrainedEntries', () => {
       markers: [1],
       markerAttributes: [A],
     });
+  });
+});
+
+describe('extendSkill', () => {
+  const plan = {
+    entries: [
+      { skillTypeID: 1, targetLevel: 1 },
+      { skillTypeID: 2, targetLevel: 1 },
+    ],
+    markers: [1],
+  };
+
+  it('puts a higher level right after the skill it extends, ahead of a marker there', () => {
+    expect(extendSkill(plan, { skillTypeID: 1, targetLevel: 2 })).toEqual({
+      entries: [
+        { skillTypeID: 1, targetLevel: 1 },
+        { skillTypeID: 1, targetLevel: 2 },
+        { skillTypeID: 2, targetLevel: 1 },
+      ],
+      markers: [2],
+    });
+  });
+
+  it('appends a skill the plan does not have yet', () => {
+    expect(extendSkill(plan, { skillTypeID: 3, targetLevel: 1 }).entries?.at(-1)).toEqual({
+      skillTypeID: 3,
+      targetLevel: 1,
+    });
+  });
+
+  it("keeps the skill's priority on the new level", () => {
+    const high = { entries: [{ skillTypeID: 1, targetLevel: 1, priority: 'high' as const }] };
+    expect(extendSkill(high, { skillTypeID: 1, targetLevel: 2 }).entries?.[1]?.priority).toBe(
+      'high'
+    );
+  });
+
+  it('is not what goals add with: those stay at the end, so a milestone lands after them', () => {
+    expect(addEntry(plan, { skillTypeID: 1, targetLevel: 2 }).entries?.at(-1)).toEqual({
+      skillTypeID: 1,
+      targetLevel: 2,
+    });
+  });
+});
+
+describe('removeEntries', () => {
+  it('takes several entries out at once and moves the markers with them', () => {
+    const patch = removeEntries(
+      {
+        entries: [
+          { skillTypeID: 1, targetLevel: 1 },
+          { skillTypeID: 1, targetLevel: 2 },
+          { skillTypeID: 2, targetLevel: 1 },
+        ],
+        markers: [2],
+      },
+      [
+        { skillTypeID: 1, targetLevel: 1 },
+        { skillTypeID: 1, targetLevel: 2 },
+      ]
+    );
+    expect(patch.entries).toEqual([{ skillTypeID: 2, targetLevel: 1 }]);
+    expect(patch.markers).toEqual([0]);
   });
 });

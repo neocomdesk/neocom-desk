@@ -24,6 +24,7 @@ import type { MergedRow } from './queueRows';
 import {
   appendImportedEntries,
   applyReorderSuggestion,
+  isEntryCovered,
   setEntryPriority,
   upsertEntry,
   removeEntry as withoutEntry,
@@ -40,6 +41,18 @@ export function alignedMarkerAttributes(plan: SkillPlanEditable): (Attributes | 
 
 export function addEntry(plan: SkillPlanEditable, entry: PlanEntry): SkillPlanPatch {
   return { entries: upsertEntry(plan.entries, entry) };
+}
+
+export function extendSkill(plan: SkillPlanEditable, entry: PlanEntry): SkillPlanPatch {
+  const last = plan.entries.findLastIndex((e) => e.skillTypeID === entry.skillTypeID);
+  if (last < 0 || isEntryCovered(plan.entries, entry.skillTypeID, entry.targetLevel)) {
+    return addEntry(plan, entry);
+  }
+  const at = last + 1;
+  const { priority } = plan.entries[last];
+  const entries = plan.entries.toSpliced(at, 0, priority ? { ...entry, priority } : entry);
+  if (!plan.markers) return { entries };
+  return { entries, markers: plan.markers.map((m) => (m >= at ? m + 1 : m)) };
 }
 
 export function setPriority(
@@ -120,6 +133,7 @@ export function moveRow(
     rows: readonly MergedRow[];
     activeId: string;
     overId: string;
+    span?: number;
     skills: ReadonlyMap<number, EngineSkill>;
     trainedSkills: ReadonlyMap<number, TrainedSkill>;
   }
@@ -312,4 +326,17 @@ export function removeTrainedEntries(
     removed,
     undo,
   };
+}
+
+export function removeEntries(
+  plan: SkillPlanEditable,
+  targets: readonly PlanEntry[]
+): SkillPlanPatch {
+  return targets.reduce<SkillPlanEditable>(
+    (next, { skillTypeID, targetLevel }) => ({
+      ...next,
+      ...removeEntry(next, skillTypeID, targetLevel),
+    }),
+    plan
+  );
 }

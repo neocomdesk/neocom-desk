@@ -36,21 +36,20 @@ describe('SkillPlans editor: add-skill picker', () => {
 
     const search = await screen.findByRole('searchbox', { name: 'Add skill' });
     await user.type(search, 'Small Hybrid Turret');
-    await user.click(await screen.findByRole('button', { name: /Small Hybrid Turret/ }));
-    await user.click(await screen.findByRole('button', { name: 'Level I' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Small Hybrid Turret I, Not planned' })
+    );
+    await user.click(screen.getByRole('button', { name: 'Done' }));
 
     const panel = screen.getByText('Your entries').closest('section')!;
-    const items = await within(panel).findAllByRole('listitem');
+    await waitFor(() => expect(within(panel).getAllByRole('listitem')).toHaveLength(2));
+    const items = within(panel).getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual([
-      expect.stringContaining('Gunnery I'),
-      expect.stringContaining('Gunnery II'),
-      expect.stringContaining('Gunnery III'),
+      expect.stringContaining('Gunnery I–III'),
       expect.stringContaining('Small Hybrid Turret I'),
     ]);
     expect(items[0].textContent).toMatch(/prereq/i);
-    expect(items[1].textContent).toMatch(/prereq/i);
-    expect(items[2].textContent).toMatch(/prereq/i);
-    expect(items[3].textContent).not.toMatch(/prereq/i);
+    expect(items[1].textContent).not.toMatch(/prereq/i);
 
     expect(within(panel).getByText('Takes')).toBeInTheDocument();
     expect(within(panel).getByText('Done by')).toBeInTheDocument();
@@ -68,7 +67,9 @@ describe('SkillPlans editor: add-skill picker', () => {
 
     const search = await screen.findByRole('searchbox', { name: 'Add skill' });
     await user.type(search, 'Small Hybrid Turret');
-    await user.click(await screen.findByRole('button', { name: /Small Hybrid Turret/ }));
+    await user.click(
+      await screen.findByRole('button', { name: /^Small Hybrid Turret(?! [IV]+,)/ })
+    );
 
     const prereqsHeading = await screen.findByText('Prerequisites');
     const prereqsSection = prereqsHeading.closest('section')!;
@@ -77,7 +78,7 @@ describe('SkillPlans editor: add-skill picker', () => {
 
     await user.clear(search);
     await user.type(search, 'Gunnery');
-    await user.click(await screen.findByRole('button', { name: /^Gunnery/ }));
+    await user.click(await screen.findByRole('button', { name: /^Gunnery(?! [IV]+,)/ }));
 
     const unlocksHeading = await screen.findByText('Unlocks');
     const unlocksSection = unlocksHeading.closest('section')!;
@@ -152,15 +153,15 @@ describe('SkillPlans: /skills is stale until the character logs in', () => {
   });
 
   it('does not credit a paused queue entry, which has no finish date at all', async () => {
+    const user = userEvent.setup({ delay: null });
     await db.skillPlans.add(seedPlan({ entries: [{ skillTypeID: 1, targetLevel: 3 }] }));
     goToPlanEditor();
     renderSkillsRoutes();
 
     const panel = (await screen.findByText('Your entries')).closest('section')!;
-    await waitFor(async () =>
-      expect(await within(panel).findAllByRole('listitem')).toHaveLength(3)
-    );
+    await user.click(await within(panel).findByRole('button', { name: 'Gunnery I–III levels' }));
     const items = await within(panel).findAllByRole('listitem');
+    expect(items).toHaveLength(4);
     expect(within(items[0]).queryByText('0m')).not.toBeInTheDocument();
   });
 });
