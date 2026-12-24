@@ -20,7 +20,7 @@ const fits: PickerFit[] = [
   { key: 'a', source: 'saved', name: 'Ratter', hull: 'Vexor', fitting, savedId: 'fit-1' },
 ];
 
-vi.mock('./usePickerFits', () => ({ usePickerFits: () => fits }));
+vi.mock('./usePickerFits', () => ({ usePickerFits: () => ({ fits, loading: false }) }));
 vi.mock('./loadPickerItems', () => ({
   loadPickerItems: async () => ({ items: [], typeName: () => undefined }),
 }));
@@ -60,11 +60,16 @@ const plan: PickerPlan = {
   },
 };
 
-const open = () => {
+const open = (planned = 0, entries: PickerPlan['entries'] = []) => {
   const onAdd = vi.fn();
   render(
     <MemoryRouter>
-      <AddFromModal characterId={1} plan={plan} onClose={() => {}} onAdd={onAdd} />
+      <AddFromModal
+        characterId={1}
+        plan={{ ...plan, entries, levels: { ...plan.levels, plannedLevel: () => planned } }}
+        onClose={() => {}}
+        onAdd={onAdd}
+      />
     </MemoryRouter>
   );
   return onAdd;
@@ -89,5 +94,11 @@ describe('AddFromModal', () => {
     expect(screen.queryByRole('checkbox', { name: 'Track as goal' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Add to plan' }));
     expect(onAdd).toHaveBeenCalledWith([{ skillTypeID: 1, targetLevel: 1 }], undefined);
+  });
+
+  it('still offers the goal when the plan already holds a higher level', async () => {
+    const onAdd = open(5, [{ skillTypeID: 1, targetLevel: 5 }]);
+    await userEvent.click(await screen.findByRole('button', { name: 'Add to plan' }));
+    expect(onAdd).toHaveBeenCalledWith([], expect.objectContaining({ id: 'fit-1' }));
   });
 });

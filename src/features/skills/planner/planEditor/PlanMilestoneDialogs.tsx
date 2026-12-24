@@ -15,18 +15,18 @@ export function PlanMilestoneDialogs({
   const {
     milestoneModal,
     setMilestoneModal,
-    fitGoalOpen,
-    setFitGoalOpen,
+    addFromOpen,
+    setAddFromOpen,
     addFromPicker,
     submitMilestoneModal,
   } = milestones;
   return (
     <>
-      {fitGoalOpen && (
+      {addFromOpen && (
         <AddFromModal
           characterId={characterId}
           plan={picker}
-          onClose={() => setFitGoalOpen(false)}
+          onClose={() => setAddFromOpen(false)}
           onAdd={addFromPicker}
         />
       )}

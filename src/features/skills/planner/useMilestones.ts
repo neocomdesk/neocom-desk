@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { evaluateFitGoal } from '@/engine/fitGoal';
-import { normalizePlanWithBoundaries } from '@/engine/skills/plan';
+import { evaluateFitGoal, fitGoalAfter } from '@/engine/fitGoal';
 import { stepKey, type SkillPlanSchedule, type StepKey } from '@/engine/skills/skillPlanSchedule';
 import {
   milestoneKey,
@@ -8,7 +7,7 @@ import {
   nextMilestone,
   type MilestoneStatus,
 } from '@/engine/skills/skillPlanMilestones';
-import type { EngineSkill, PlanEntry, PlanStep, TrainedSkill } from '@/engine/types';
+import type { EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
 import type { SkillPlanRecord } from '@/db';
 import type { GoalRequest } from './fitPicker/FitDetail';
 import {
@@ -52,7 +51,7 @@ export function useMilestones({
   onUpdate,
 }: UseMilestonesArgs) {
   const [milestoneModal, setMilestoneModal] = useState<MilestoneModalState>(null);
-  const [fitGoalOpen, setFitGoalOpen] = useState(false);
+  const [addFromOpen, setAddFromOpen] = useState(false);
 
   const trackedFittingIds = useMemo(
     () => (milestones ?? []).flatMap((m) => (m.fittingId === undefined ? [] : [m.fittingId])),
@@ -145,15 +144,7 @@ export function useMilestones({
     const nextEntries = appendImport(editable, added).entries ?? [...entries];
     const patch: Partial<SkillPlanRecord> = added.length > 0 ? { entries: nextEntries } : {};
     if (goal) {
-      const known = nextEntries.filter((e) => engineSkills.has(e.skillTypeID));
-      const needed = goal.needed.filter((e) => engineSkills.has(e.skillTypeID));
-      let steps: PlanStep[];
-      try {
-        steps = normalizePlanWithBoundaries(known, engineSkills, trainedSkills).steps;
-      } catch {
-        return;
-      }
-      const { anchor } = evaluateFitGoal(needed, trainedLevels, steps);
+      const { anchor } = fitGoalAfter(nextEntries, goal.needed, engineSkills, trainedSkills);
       if (anchor) patch.milestones = upsertFitGoal(milestones, goal, anchor);
     }
     onUpdate(patch);
@@ -177,8 +168,8 @@ export function useMilestones({
   return {
     milestoneModal,
     setMilestoneModal,
-    fitGoalOpen,
-    setFitGoalOpen,
+    addFromOpen,
+    setAddFromOpen,
     milestoneStatusFor,
     orphanedMilestones,
     headerNextMilestone,

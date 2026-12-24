@@ -32,7 +32,7 @@ async function fittingOf(row: LibraryRow): Promise<Fitting | null> {
   return code === null ? heldFitting(row) : fittingFromCode(code, row.name);
 }
 
-export function usePickerFits(characterId: number): PickerFit[] {
+export function usePickerFits(characterId: number): { fits: PickerFit[]; loading: boolean } {
   const { t } = useTranslation();
   const saved = useSavedFittings(characterId);
   const inGame = useInGameFittings(characterId);
@@ -73,7 +73,10 @@ export function usePickerFits(characterId: number): PickerFit[] {
     return resolved.flat();
   }, [rows]);
   const library = useKeptLoad(
-    useKeyedLoad(`fits:${rows.map((row) => row.id).join('|')}`, load)
+    useKeyedLoad(
+      `fits:${rows.map((row) => `${row.id}:${row.name}:${libraryRowCode(row) ?? ''}`).join('|')}`,
+      load
+    )
   ).data;
 
   const loadFleet = useCallback(async (): Promise<PickerFit[]> => {
@@ -96,8 +99,13 @@ export function usePickerFits(characterId: number): PickerFit[] {
       })
     );
   }, [ops, catalog, t]);
-  const fleetKey = ops && catalog ? `fleet:${ops.map((op) => op.id).join('|')}` : null;
+  const fleetKey =
+    ops && catalog
+      ? `fleet:${ops.flatMap((op) => op.fits.map((fit) => `${op.id}:${op.name}:${fit.name}:${fit.eft}`)).join('|')}`
+      : null;
   const fleet = useKeyedLoad(fleetKey, loadFleet).data;
 
-  return useMemo(() => [...(library ?? []), ...(fleet ?? [])], [library, fleet]);
+  const loading = !library || inGame.loading || !community.settled || !corp.settled;
+  const fits = useMemo(() => [...(library ?? []), ...(fleet ?? [])], [library, fleet]);
+  return { fits, loading };
 }

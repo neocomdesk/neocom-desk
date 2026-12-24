@@ -2,9 +2,9 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, NativeSelect, SegmentedControl, TypeIcon } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import { evaluateFitGoal, fittingNeededSkills } from '@/engine/fitGoal';
+import { fitGoalAfter, fittingNeededSkills } from '@/engine/fitGoal';
 import { romanLevel } from '@/engine/projection';
-import { entriesToAdd, skillNeeds, targetLevelOf } from '@/engine/skills/skillNeeds';
+import { entriesToAdd, needTargets, skillNeeds } from '@/engine/skills/skillNeeds';
 import type { EngineSkill, PlanEntry, TrainedSkill } from '@/engine/types';
 import { loadRequirementsForTypes } from '@/features/fittings/skillRequirements';
 import { masteryTierEntries } from '@/features/fittings/shipTree/shipTreeModel';
@@ -69,15 +69,22 @@ export function FitDetail({
 
   const needs = useMemo(() => {
     if (requirements.status !== 'ready') return [];
-    const required = [...requirements.data.byType.values()]
-      .flat()
+    const required = choice.typeIds
+      .flatMap((id) => requirements.data.byType.get(id) ?? [])
       .map((r) => ({ skillTypeID: r.skillTypeID, targetLevel: r.level }));
-    const extra = tiers ? masteryTierEntries(tiers, mastery, trainedLevel) : [];
-    return skillNeeds([...required, ...extra], engineSkills, trainedSkills);
-  }, [requirements, tiers, mastery, trainedLevel, engineSkills, trainedSkills]);
-  const choices = { floor: PRESET_FLOORS[preset], picked, skipped };
-  const toAdd = entriesToAdd(needs, choices, trainedSkills, entries);
-  const preview = levels.preview(toAdd);
+    const extra = tiers ? masteryTierEntries(tiers, mastery, () => 0) : [];
+    return skillNeeds([...required, ...extra], engineSkills);
+  }, [requirements, choice.typeIds, tiers, mastery, engineSkills]);
+  const { targets, toAdd, preview } = useMemo(() => {
+    const covered = (id: number) => Math.max(trainedLevel(id), levels.plannedLevel(id));
+    const choices = { floor: PRESET_FLOORS[preset], picked, skipped };
+    const targets = needTargets(needs, choices, engineSkills, covered);
+    const toAdd = entriesToAdd(targets, covered);
+    return { targets, toAdd, preview: levels.preview(toAdd) };
+  }, [needs, preset, picked, skipped, engineSkills, levels, trainedLevel]);
+  const rows = targets.filter(
+    (need) => Math.max(need.target, need.level) > trainedLevel(need.skillTypeID)
+  );
 
   if (requirements.status !== 'ready') {
     return (
@@ -93,15 +100,9 @@ export function FitDetail({
   const goalSkills = choice.fit?.savedId
     ? fittingNeededSkills(choice.fit.fitting, requirements.data.byType)
     : [];
-  const after = [...entries, ...toAdd].map((e) => ({
-    skillTypeID: e.skillTypeID,
-    level: e.targetLevel,
-  }));
-  const goalState = evaluateFitGoal(
-    goalSkills,
-    new Map([...trainedSkills].map(([id, skill]) => [id, skill.level])),
-    after
-  ).state;
+  const goalState = choice.fit?.savedId
+    ? fitGoalAfter([...entries, ...toAdd], goalSkills, engineSkills, trainedSkills).state
+    : null;
   const goal =
     choice.fit?.savedId && goalState === 'in-plan'
       ? { id: choice.fit.savedId, name: choice.name, needed: goalSkills }
@@ -117,9 +118,9 @@ export function FitDetail({
             <p className="truncate text-sm font-semibold">{choice.name}</p>
             <p className="text-xs text-text-dim">
               {choice.sub} ·{' '}
-              {needs.length === 0
+              {rows.length === 0
                 ? t('plans.fitGoal.flyableNow')
-                : t('plans.fromFit.skillsToTrain', { count: needs.length })}
+                : t('plans.fromFit.skillsToTrain', { count: rows.length })}
             </p>
           </div>
         </div>
@@ -163,10 +164,11 @@ export function FitDetail({
           <LevelLegend picking />
         </div>
         <ul className="divide-y divide-line">
-          {needs.map((need) => {
+          {rows.map((need) => {
             const id = need.skillTypeID;
             const name = nameFor(id);
-            const target = targetLevelOf(need, choices);
+            const { target } = need;
+            const off = skipped.has(id) && need.locked === 0;
             const planned = levels.plannedLevel(id);
             const seconds = preview.secondsBySkill.get(id);
             const time = seconds ? formatCountdown(seconds) : '';
@@ -175,20 +177,23 @@ export function FitDetail({
                 key={id}
                 className={cx(
                   'flex flex-wrap items-center gap-2 py-1 text-xs',
-                  skipped.has(id) && 'opacity-50'
+                  off && 'opacity-50'
                 )}
               >
-                {planned >= target ? (
-                  <Icon.Done
-                    size={Icon.ICON_SIZE.md}
-                    className="shrink-0 text-accent"
-                    aria-label={t('plans.levelPlanned')}
-                  />
+                {planned >= target && !off ? (
+                  <span className={touchCheckboxLabelClassName}>
+                    <Icon.Done
+                      size={Icon.ICON_SIZE.md}
+                      className="text-accent"
+                      aria-label={t('plans.levelPlanned')}
+                    />
+                  </span>
                 ) : (
                   <label className={touchCheckboxLabelClassName}>
                     <Checkbox
                       aria-label={t('plans.fromFit.include', { name })}
-                      checked={!skipped.has(id)}
+                      checked={!off}
+                      disabled={need.locked > 0}
                       onChange={() => {
                         const next = new Set(skipped);
                         if (!next.delete(id)) next.add(id);
@@ -211,7 +216,7 @@ export function FitDetail({
                   trained={trainedLevel(id)}
                   training={levels.trainingLevel(id)}
                   planned={planned}
-                  adding={skipped.has(id) ? 0 : target}
+                  adding={target}
                   required={need.level}
                   onPick={(level) => {
                     setPicked(new Map(picked).set(id, level));
@@ -250,6 +255,7 @@ export function FitDetail({
           <Button
             variant="primary"
             size="sm"
+            className="max-md:ml-auto"
             disabled={!addable}
             onClick={() => onAdd(toAdd, trackGoal ? goal : undefined)}
           >

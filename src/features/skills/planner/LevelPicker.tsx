@@ -11,7 +11,7 @@ const CELL: Record<LevelState, string> = {
   trained: 'bg-accent text-bg',
   training: 'text-accent shadow-[inset_0_0_0_1px_var(--color-accent)]',
   planned: 'bg-accent/20 text-accent shadow-[inset_0_-2px_0_var(--color-accent)]',
-  adding: 'bg-accent/10 text-text',
+  adding: 'bg-accent/50 text-text',
   open: 'text-text-dim',
 };
 
@@ -66,11 +66,14 @@ export function LevelPicker({
             key={level}
             type="button"
             aria-disabled={locked || undefined}
-            aria-label={t('plans.levelAria', {
-              name,
-              level: romanLevel(level),
-              state: t(LABEL_KEY[state]),
-            })}
+            aria-label={[
+              t('plans.levelAria', {
+                name,
+                level: romanLevel(level),
+                state: t(LABEL_KEY[state]),
+              }),
+              ...(required === level ? [t('plans.levelNeeded')] : []),
+            ].join(', ')}
             onPointerEnter={() => setHover(locked ? 0 : level)}
             onClick={() => {
               if (!locked) onPick(level);

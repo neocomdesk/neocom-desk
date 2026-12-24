@@ -254,7 +254,7 @@ export function PlanEditor({
     optimize,
     toolActions,
     markersVerdict,
-    onAddFitGoal: () => milestones.setFitGoalOpen(true),
+    onAddFrom: () => milestones.setAddFromOpen(true),
   });
 
   return (

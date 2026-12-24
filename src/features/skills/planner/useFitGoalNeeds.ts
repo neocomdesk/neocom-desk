@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type FittingRecord } from '@/db';
 import { decodeFittingShare } from '@/engine/fittings/fittingShare';
@@ -8,6 +8,7 @@ import { shareToFitting } from '@/engine/fittings/shareMapper';
 import type { PlanEntry } from '@/engine/types';
 import { loadRequirementsForTypes } from '@/features/fittings/skillRequirements';
 import { useReconnectCount } from '@/stores/network';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 
 export interface FitGoalNeed {
   id: string;
@@ -39,24 +40,19 @@ export function useFitGoalNeeds(characterId: number | null, trackedFittingIds: r
     () => (records ?? []).filter((r) => trackedKey.split('|').includes(r.id)),
     [records, trackedKey]
   );
-  const [loaded, setLoaded] = useState<FitGoalNeed[]>([]);
   const wantedKey = wanted.map((r) => `${r.id}:${r.code}:${r.name}`).join('|');
-
   const reconnects = useReconnectCount();
-
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
+  const load = useCallback(
+    async () => {
       const results = await Promise.all(wanted.map((record) => loadNeed(record).catch(() => null)));
-      if (!cancelled) setLoaded(results.filter((need) => need !== null));
-    })();
-    return () => {
-      cancelled = true;
-    };
+      return results.filter((need) => need !== null);
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wantedKey, reconnects]);
+    [wantedKey, reconnects]
+  );
+  const loaded = useKeptLoad(useKeyedLoad(`${wantedKey}@${reconnects}`, load)).data;
 
-  const needs = useMemo(() => new Map(loaded.map((need) => [need.id, need])), [loaded]);
+  const needs = useMemo(() => new Map((loaded ?? []).map((need) => [need.id, need])), [loaded]);
   return {
     needs,
     savedIds: useMemo(

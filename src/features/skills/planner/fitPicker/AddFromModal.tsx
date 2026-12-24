@@ -87,7 +87,7 @@ interface AddFromModalProps {
 export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModalProps) {
   const { t } = useTranslation();
   const phone = useIsPhone();
-  const fits = usePickerFits(characterId);
+  const { fits, loading } = usePickerFits(characterId);
   const catalog = useAsyncLoad(loadPickerItems).data;
   const [query, setQuery] = useState('');
   const [source, setSource] = useState<FitSource | null>(null);
@@ -107,7 +107,7 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
   const modules = itemHits('module', MAX_MODULES);
   const sources = FIT_SOURCES.filter((key) => fits.some((fit) => fit.source === key));
   const first = found[0] ? fitChoice(found[0].fit) : null;
-  const shown = chosen ?? (phone ? null : first);
+  if (!phone && !chosen && !loading && first) setChosen(first);
   const heading = cx(eyebrowClassName, 'px-3 pt-3 pb-1');
 
   const itemSection = (title: string, items: readonly PickerItem[]) =>
@@ -119,7 +119,7 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
             <ChoiceRow
               key={item.typeId}
               choice={itemChoice(item)}
-              selected={shown?.key === `item-${item.typeId}`}
+              selected={chosen?.key === `item-${item.typeId}`}
               onSelect={() => setChosen(itemChoice(item))}
             />
           ))}
@@ -132,10 +132,7 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
       <div className="space-y-2 border-b border-line p-3">
         <SearchInput
           value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setChosen(null);
-          }}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t('plans.fromFit.searchPlaceholder')}
           aria-label={t('plans.fromFit.searchLabel')}
         />
@@ -150,10 +147,7 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
                 key={key}
                 label={t(SOURCE_LABEL[key])}
                 selected={source === key}
-                onToggle={() => {
-                  setSource(source === key ? null : key);
-                  setChosen(null);
-                }}
+                onToggle={() => setSource(source === key ? null : key)}
               />
             ))}
           </div>
@@ -166,16 +160,19 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
             <ChoiceRow
               key={fit.key}
               choice={fitChoice(fit)}
-              selected={shown?.key === fit.key}
+              selected={chosen?.key === fit.key}
               note={moduleHit ?? fit.from}
-              tag={t(SOURCE_LABEL[fit.source])}
+              tag={sources.length > 1 ? t(SOURCE_LABEL[fit.source]) : undefined}
               onSelect={() => setChosen(fitChoice(fit))}
             />
           ))}
         </ul>
         {itemSection(t('plans.fromFit.sectionShips'), ships)}
         {itemSection(t('plans.fromFit.sectionModules'), modules)}
-        {found.length + ships.length + modules.length === 0 && (
+        {found.length + ships.length + modules.length === 0 && loading && (
+          <p className="p-3 text-xs text-text-dim">{t('plans.fitGoal.loading')}</p>
+        )}
+        {found.length + ships.length + modules.length === 0 && !loading && (
           <EmptyState
             title={t(query.trim() ? 'plans.fromFit.noMatches' : 'plans.fitGoal.empty')}
             className="py-4"
@@ -189,11 +186,11 @@ export function AddFromModal({ characterId, plan, onClose, onAdd }: AddFromModal
       </div>
     </div>
   );
-  const detail = shown && (
+  const detail = chosen && (
     <FitDetail
-      key={shown.key}
+      key={chosen.key}
       plan={plan}
-      choice={shown}
+      choice={chosen}
       onAdd={(entries, goal) => {
         onAdd(entries, goal);
         onClose();

@@ -1,8 +1,8 @@
 import { computeSkillGaps } from '@/engine/fittings/skillGaps';
 import type { Fitting } from '@/engine/fittings/types';
 import type { RequiredSkill } from '@/engine/import/fitToSkills';
-import { planEntryKey } from '@/engine/skills/plan';
-import type { PlanEntry, PlanStep } from '@/engine/types';
+import { normalizePlan, planEntryKey } from '@/engine/skills/plan';
+import type { EngineSkill, PlanEntry, PlanStep, TrainedSkill } from '@/engine/types';
 
 export type FitGoalState = 'flyable-now' | 'in-plan' | 'missing';
 
@@ -48,4 +48,18 @@ export function evaluateFitGoal(
   if (anchorIndex < 0) return { state: 'flyable-now', anchor: null, missing, missingLevels: 0 };
   const { skillTypeID, level } = steps[anchorIndex];
   return { state: 'in-plan', anchor: { skillTypeID, level }, missing, missingLevels: 0 };
+}
+
+export function fitGoalAfter(
+  entries: readonly PlanEntry[],
+  needed: readonly PlanEntry[],
+  skills: ReadonlyMap<number, EngineSkill>,
+  trained: ReadonlyMap<number, TrainedSkill>
+): FitGoal {
+  const known = (list: readonly PlanEntry[]) => list.filter((e) => skills.has(e.skillTypeID));
+  return evaluateFitGoal(
+    known(needed),
+    new Map([...trained].map(([id, skill]) => [id, skill.level])),
+    normalizePlan(known(entries), skills, trained)
+  );
 }
