@@ -3,6 +3,7 @@ import { StatChange } from '@/components/ui';
 import type { FittingStatsDelta, StatChangeKey } from '@/engine/fittings/variationDelta';
 import {
   StatPreviewAfterContext,
+  StatPreviewBeforeContext,
   StatPreviewContext,
   useChangedKeys,
   type Changes,
@@ -24,9 +25,11 @@ export function StatPreviewProvider({
   );
   return (
     <StatPreviewContext.Provider value={changes}>
-      <StatPreviewAfterContext.Provider value={delta?.after ?? null}>
-        {children}
-      </StatPreviewAfterContext.Provider>
+      <StatPreviewBeforeContext.Provider value={delta?.before ?? null}>
+        <StatPreviewAfterContext.Provider value={delta?.after ?? null}>
+          {children}
+        </StatPreviewAfterContext.Provider>
+      </StatPreviewBeforeContext.Provider>
     </StatPreviewContext.Provider>
   );
 }
