@@ -34,7 +34,7 @@ export function CorpVersus({
       responsive="table"
       stickyHeader={false}
       columns={[
-        { id: 'side', header: title, render: (row) => row.label },
+        { id: 'side', header: title, stickyStart: true, render: (row) => row.label },
         {
           id: 'kills',
           header: t('travel.pilot.kills'),
