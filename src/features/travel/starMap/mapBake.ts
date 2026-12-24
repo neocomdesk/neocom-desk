@@ -20,6 +20,7 @@ export interface PreparedLayer {
   badges: readonly ({ text: string; color?: string } | null)[];
   cloud: HTMLCanvasElement | null;
   regions: HTMLCanvasElement | null;
+  nameIds: readonly number[];
   regionAlpha: number;
 }
 
@@ -126,6 +127,7 @@ export function prepareLayer(
     ),
     cloud: bare ? null : bakeCloud(model, layer, data),
     regions: bare ? null : bakeRegions(model, tinted ?? neutralTint(model)),
+    nameIds: layer.nameIds?.(data, model.systems) ?? [],
     regionAlpha: tinted ? TINTED_REGION_ALPHA : NEUTRAL_REGION_ALPHA,
   };
 }

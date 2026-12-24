@@ -80,8 +80,9 @@ export function labelOrder(
   zoomIds: ReadonlySet<number>,
   room: boolean
 ): { important: number[]; rest: number[] } {
-  const important = visible
-    .filter((id) => rank.has(id))
+  const shown = new Set(visible);
+  const important = [...rank.keys()]
+    .filter((id) => shown.has(id))
     .sort((a, b) => rank.get(a)! - rank.get(b)!);
   if (!room) return { important, rest: [] };
   const rest = visible.filter((id) => !rank.has(id));

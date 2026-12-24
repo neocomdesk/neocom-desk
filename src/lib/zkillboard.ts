@@ -12,7 +12,7 @@ export type ZkillFailureReason = 'offline' | 'rate-limited' | 'http' | 'parse';
 type ZkillJson =
   { ok: true; body: unknown } | { ok: false; reason: ZkillFailureReason; status: number | null };
 
-async function zkillJson(url: string): Promise<ZkillJson> {
+export async function zkillJson(url: string): Promise<ZkillJson> {
   let response: Response;
   try {
     response = await fetchWithTimeout(url);
@@ -441,7 +441,7 @@ export type PilotKillmailHistoryResult =
     }
   | { ok: false; reason: ZkillFailureReason };
 
-function timeOf(entry: PilotKillmail): number {
+export function timeOf(entry: PilotKillmail): number {
   const at = entry.detail?.time ? Date.parse(entry.detail.time) : Number.NaN;
   return Number.isFinite(at) ? at : Number.NaN;
 }

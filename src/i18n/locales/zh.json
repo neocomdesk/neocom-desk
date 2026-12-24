@@ -18295,6 +18295,7 @@
           "highsec": "高安星系",
           "station": "提供某项服务的 NPC 空间站",
           "incursion": "入侵",
+          "winterNexus": "凛冬将至冰风暴",
           "hole": "Thera / Turnur 虫洞",
           "agent": "任务代理人",
           "fw": "势力战争星系"
@@ -18434,6 +18435,7 @@
         "sov": "主权持有者",
         "factionWarfare": "势力战争",
         "incursions": "入侵",
+        "winterNexus": "凛冬将至",
         "manufacturingCost": "制造成本指数",
         "npcJobFee": "NPC 空间站制造费用",
         "reactionCost": "反应成本指数"
@@ -18546,6 +18548,14 @@
         "legend": "已标记区域：{{system}} 周围 {{radius}}",
         "radiusValue_other": "{{count}} 跳",
         "off": "关闭"
+      },
+      "sighting": {
+        "figure_other": "{{count}} 次损失 · {{age}}",
+        "fresh": "最近 3 小时",
+        "recent": "3–12 小时前",
+        "older": "12–24 小时前",
+        "none": "未见损失",
+        "winterNexusNote": "24 小时内被冰风暴中的萨沙击毁的舰船。冰风暴覆盖距中心 2 跳以内的星系"
       }
     },
     "pilot": {

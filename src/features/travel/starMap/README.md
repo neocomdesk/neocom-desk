@@ -91,6 +91,9 @@ Each folder is discovered with `import.meta.glob`. Add a file; do not edit a lis
 Default-export `defineLayer<V>({...})` (`layers/types.ts`, type `MapLayer<V>`):
 
 - `id` (the `colorBy` link value), `order` (Select order), `labelKey` (i18n).
+- `available?()`: a layer for a timed game event returns false outside it and leaves Color by
+  (`winterNexusLayer.ts`; the event's dates and ships are a `WinterEvent` in
+  `src/engine/starMap/gameEvents.ts`, its loader `eventData.ts`, shared with Find nearest).
 - `load(): Promise<Feed<V>>`: `{ values: ReadonlyMap<systemId, V>, fetchedAt }`. `StarMapTab` loads it
   with `useLayerFeed(layer)` (keyed by layer id), which hands the map a stable
   `LayerData<V>` (`status`, `retry?`). Game data needs no fetch: `load: NO_FEED` (`layers/plain.ts`).
@@ -101,7 +104,9 @@ Default-export `defineLayer<V>({...})` (`layers/types.ts`, type `MapLayer<V>`):
   (`npcJobFeeLayer(order)`, same file) colours systems with an NPC industry station by the whole job fee
   as a share of EIV, and has no panel line.
 - `dot(system, value): DotStyle`: `{ fill, r, ring?, arc?, glow? }`. `glow` is for the
-  top two buckets only (sprite, not `shadowBlur`).
+  top two buckets and Winter Nexus's two newest ages only (sprite, not `shadowBlur`).
+- `nameIds?(data, systems)`: systems named at every zoom (Winter Nexus: the latest sighting of each
+  region; on a narrow map without their figure). `noneKey?`: what the system panel says for a system without a figure, instead of "None".
 - `figure?(system, value)`: the text printed after the name (§7), with an optional colour.
 - `heat?(system, value): { color, step } | null`: count layers only; the map bakes the
   heat cloud from it.
