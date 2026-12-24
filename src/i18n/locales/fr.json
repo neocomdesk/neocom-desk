@@ -20645,6 +20645,8 @@
         "asOf": "Destructions vérifiées",
         "staleKills": "Destructions vérifiées",
         "staleNote": "Issu de votre dernier collage de ce pilote ; relecture en cours.",
+        "staleNoteDailyRefreshing": "Issu de nos fichiers quotidiens de destructions ; lecture de zKillboard en cours.",
+        "staleNoteDaily": "Issu de nos fichiers quotidiens de destructions. Ouvrez le pilote pour les dernières données de zKillboard.",
         "killsLabel": "Destructions, 30 jours",
         "mainSpace": "Surtout {{space}}",
         "progress": "Chargement de zKillboard, {{done}} sur {{total}}",

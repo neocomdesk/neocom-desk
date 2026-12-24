@@ -18725,6 +18725,8 @@
         "asOf": "击杀检查时间",
         "staleKills": "击杀检查时间",
         "staleNote": "来自你上次粘贴的此飞行员数据；正在重新读取。",
+        "staleNoteDailyRefreshing": "来自我们每日更新的击杀文件；正在读取 zKillboard。",
+        "staleNoteDaily": "来自我们每日更新的击杀文件。打开该飞行员可查看 zKillboard 的最新数据。",
         "killsLabel": "30 天击杀",
         "mainSpace": "多在{{space}}",
         "progress": "正在加载 zKillboard，{{done}}/{{total}}",

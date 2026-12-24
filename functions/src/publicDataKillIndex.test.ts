@@ -5,10 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   KILL_INDEX_KINDS,
   killIndexKey,
+  killSummaryKey,
   type KillIndexCoverage,
   type KillIndexEntry,
   type KillIndexKind,
   type KillIndexShard,
+  type KillSummaryShard,
 } from './killIndexKeys.js';
 import {
   emptyKillIndexRows,
@@ -255,6 +257,38 @@ describe('publishKillIndex', () => {
     for (let run = 0; run < 5; run += 1) await w.run();
     expect(w.state()).toEqual({ from: first, through: LATEST, missing: [] });
     expect(w.entry('pilots', ATTACKER)?.kills).toHaveLength(1);
+  });
+
+  it('writes a small summary beside each pilot shard: kills grouped, 90 days, loss days', async () => {
+    const w = world();
+    upToDate(w, addDays(LATEST, -1));
+    const old = addDays(LATEST, -100);
+    const both = { losses: [], kills: [] };
+    w.days.set(LATEST, [
+      kill(1, LATEST),
+      kill(2, LATEST),
+      kill(3, LATEST, { solar_system_id: 31000005 }),
+      kill(4, LATEST, {
+        victim: { character_id: ATTACKER, ship_type_id: 622 },
+        attackers: [{ character_id: VICTIM, ship_type_id: 587 }],
+      }),
+    ]);
+    const oldKill = [5, Date.parse(old) / 60_000, 30000142, 587, 0, 0, 1, [622, 1]];
+    w.store.set(killIndexKey('pilots', ATTACKER), {
+      from: addDays(LATEST, -179),
+      through: addDays(LATEST, -1),
+      missing: [],
+      entries: { [ATTACKER]: { ...both, kills: [oldKill] } },
+    });
+    await w.run();
+    expect(w.entry('pilots', ATTACKER)?.kills).toHaveLength(4);
+    const summary = w.store.get(killSummaryKey(ATTACKER)) as KillSummaryShard;
+    const day = Date.parse(LATEST) / 86_400_000;
+    expect(summary.through).toBe(LATEST);
+    expect(summary.entries[ATTACKER]).toEqual([
+      [day, 31000005, 622, 3, 1, day, 30000142, 622, 3, 2],
+      [day],
+    ]);
   });
 
   it('does nothing when up to date, or when only yesterday is not posted yet', async () => {

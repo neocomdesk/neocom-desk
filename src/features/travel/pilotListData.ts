@@ -10,9 +10,10 @@ import {
 import { resolveNames } from '@/features/character/names';
 import { summarizeKills, type KillRecord, type KillSummary } from '@/engine/pilotList/killActivity';
 import { isFriendly } from '@/engine/pilotList/grouping';
-import { MAX_LIST_PILOTS } from '@/engine/pilotList/parsePilotPaste';
+import { MAX_DAILY_PILOTS, MAX_LIST_PILOTS } from '@/engine/pilotList/parsePilotPaste';
 import { needsDangerRatio, needsLossHistory } from '@/engine/pilotList/threatVerdict';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
+import { readDailyKills } from './killSummary';
 import { lossTimesMs } from './pilotLossTimes';
 import { killerRatio } from './zkillFigures';
 import {
@@ -28,6 +29,7 @@ import {
 import { fetchPilotKillHistory, fetchPilotKillmails, fetchPilotStats } from '@/lib/zkillboard';
 
 const ZKILL_CONCURRENCY = 4;
+const DAILY_CONCURRENCY = 8;
 
 export type PilotKillsState =
   | { kind: 'loading' }
@@ -39,6 +41,7 @@ export type PilotKillsState =
       kills: KillRecord[];
       summary: KillSummary;
       staleSinceMs?: number;
+      daily?: 'refreshing' | 'only';
     };
 
 export type PilotThreatExtras =
@@ -126,6 +129,8 @@ export async function loadPilotList(
   onRows(rows);
 
   const indexOf = new Map(rows.map((row, i) => [row.characterId, i]));
+  const rowOf = (characterId: number): PilotListRow | undefined =>
+    rows[indexOf.get(characterId) ?? -1];
   function update(characterId: number, patch: Partial<PilotListRow>) {
     if (signal?.aborted) return;
     const i = indexOf.get(characterId);
@@ -283,6 +288,36 @@ export async function loadPilotList(
     if (answered) await storeKillHistory(characterId, kills, fetchedAt, extras);
   }
 
+  const refreshing = new Set(jobs.map((job) => job.characterId));
+  const dailyIds = rows
+    .slice(0, MAX_DAILY_PILOTS)
+    .flatMap(({ characterId, kills }) =>
+      characterId !== null && (kills.kind === 'loading' || kills.kind === 'notLookedUp')
+        ? [characterId]
+        : []
+    );
+  const dailyReads = mapWithConcurrencyLimit(dailyIds, DAILY_CONCURRENCY, async (characterId) => {
+    if (signal?.aborted) return;
+    const daily = await readDailyKills(characterId);
+    if (daily === null || rowOf(characterId)?.kills.kind === 'ready') return;
+    const { kills, lossTimesMs, throughMs } = daily;
+    update(characterId, {
+      kills: {
+        kind: 'ready',
+        kills,
+        summary: summarizeKills(kills, Date.now()),
+        staleSinceMs: throughMs,
+        daily: refreshing.has(characterId) ? 'refreshing' : 'only',
+      },
+      extras: {
+        kind: 'ready',
+        dangerRatio: null,
+        killerRatio: killerRatio({ kills: kills.length, losses: lossTimesMs.length }),
+        lossTimesMs,
+      },
+    });
+  });
+
   const MODE_ORDER = { fetch: 0, refresh: 1, extras: 2 } as const;
   const queue = jobs.sort(
     (a, b) => Number(a.bad) - Number(b.bad) || MODE_ORDER[a.mode] - MODE_ORDER[b.mode]
@@ -301,12 +336,22 @@ export async function loadPilotList(
         kills = result.kills;
         fetchedAt = Date.now();
         await storeKillHistory(characterId, kills, fetchedAt);
+        const row = rowOf(characterId);
+        const held = row?.kills;
         update(characterId, {
           kills: { kind: 'ready', kills, summary: summarizeKills(kills, fetchedAt) },
-          extras: extrasNeeded(kills, fetchedAt) ? { kind: 'loading' } : { kind: 'idle' },
+          extras: !extrasNeeded(kills, fetchedAt)
+            ? { kind: 'idle' }
+            : held?.kind === 'ready' && held.daily !== undefined && row !== undefined
+              ? row.extras
+              : { kind: 'loading' },
         });
       } else if (job.mode === 'fetch') {
-        update(characterId, { kills: { kind: 'unreachable' } });
+        refreshing.delete(characterId);
+        const held = rowOf(characterId)?.kills;
+        update(characterId, {
+          kills: held?.kind === 'ready' ? { ...held, daily: 'only' } : { kind: 'unreachable' },
+        });
         return;
       }
     }
@@ -314,5 +359,5 @@ export async function loadPilotList(
       await runExtras(characterId, kills, fetchedAt);
     }
   });
-  await orgNames;
+  await Promise.all([orgNames, dailyReads]);
 }

@@ -8,7 +8,9 @@ const mocks = vi.hoisted(() => ({
   fetchPilotKillHistory: vi.fn(),
   fetchPilotStats: vi.fn(),
   fetchPilotKillmails: vi.fn(),
+  readDailyKills: vi.fn(),
 }));
+vi.mock('./killSummary', () => ({ readDailyKills: mocks.readDailyKills }));
 vi.mock('@/esi/endpoints', () => ({ postUniverseIds: mocks.postUniverseIds }));
 vi.mock('@/features/character/affiliations', () => ({
   resolveAffiliations: mocks.resolveAffiliations,
@@ -57,6 +59,7 @@ describe('loadPilotList', () => {
         { id: 4, name: 'Delta' },
       ],
     });
+    mocks.readDailyKills.mockResolvedValue(null);
     mocks.resolveAffiliations.mockResolvedValue(
       new Map([
         [1, { character_id: 1, corporation_id: 10, alliance_id: 20 }],
@@ -386,6 +389,73 @@ describe('loadPilotList', () => {
     mocks.resolveAffiliations.mockRejectedValue(new Error('down'));
     const [alpha] = await run(['Alpha']);
     expect(alpha).toMatchObject({ corporationId: null, standing: null, kills: { kind: 'ready' } });
+  });
+
+  describe('the daily kill files', () => {
+    const throughMs = Date.now() - 6 * HOUR_MS;
+    const daily = (kills: number, losses: number) => ({
+      kills: Array.from({ length: kills }, () => kill(2 * DAY_MS)),
+      lossTimesMs: Array.from({ length: losses }, () => Date.now() - 2 * DAY_MS),
+      throughMs,
+    });
+    const killsOf = (row: PilotListRow) => (row.kills.kind === 'ready' ? row.kills : null);
+
+    it('shows them with a threat level while zKillboard is read, then replaces them', async () => {
+      mocks.readDailyKills.mockResolvedValue(daily(12, 1));
+      let answerZkill: (answer: unknown) => void = () => undefined;
+      mocks.fetchPilotKillHistory.mockReturnValue(new Promise((done) => (answerZkill = done)));
+      let rows: PilotListRow[] = [];
+      const done = loadPilotList(['Alpha'], {
+        onRows: (next) => (rows = next),
+        viewer: Promise.resolve(viewer),
+      });
+      await vi.waitFor(() => expect(killsOf(rows[0])?.daily).toBe('refreshing'));
+      expect(killsOf(rows[0])).toMatchObject({ staleSinceMs: throughMs });
+      expect(rowThreat(rows[0], Date.now())).toBe('dangerous');
+      answerZkill({ ok: true, kills: [kill(HOUR_MS)] });
+      await done;
+      expect(killsOf(rows[0])).toMatchObject({ kills: [expect.anything()] });
+      expect(killsOf(rows[0])?.daily).toBeUndefined();
+      expect(rowThreat(rows[0], Date.now())).toBe('low');
+    });
+
+    it('keeps them when zKillboard cannot be reached', async () => {
+      mocks.readDailyKills.mockResolvedValue(daily(3, 0));
+      mocks.fetchPilotKillHistory.mockResolvedValue({ ok: false });
+      const [alpha] = await run(['Alpha']);
+      expect(killsOf(alpha)).toMatchObject({ daily: 'only', summary: { recentCount: 3 } });
+    });
+
+    it('never puts them over what zKillboard already answered', async () => {
+      let answerDaily: (answer: unknown) => void = () => undefined;
+      mocks.readDailyKills.mockReturnValue(new Promise((done) => (answerDaily = done)));
+      let rows: PilotListRow[] = [];
+      const done = loadPilotList(['Alpha'], {
+        onRows: (next) => (rows = next),
+        viewer: Promise.resolve(viewer),
+      });
+      await vi.waitFor(() => expect(rows[0]?.kills.kind).toBe('ready'));
+      answerDaily(daily(12, 0));
+      await done;
+      expect(killsOf(rows[0])?.kills).toHaveLength(1);
+    });
+
+    it('fills names 41 to 200 from them alone, and leaves friends out', async () => {
+      const names = Array.from({ length: 205 }, (_, i) => `Pilot ${i}`);
+      mocks.postUniverseIds.mockResolvedValue({
+        characters: names.map((name, i) => ({ id: 1000 + i, name })),
+      });
+      mocks.resolveAffiliations.mockResolvedValue(
+        new Map([[1050, { character_id: 1050, corporation_id: 99 }]])
+      );
+      mocks.readDailyKills.mockResolvedValue(daily(1, 0));
+      const rows = await run(names);
+      expect(mocks.fetchPilotKillHistory).toHaveBeenCalledTimes(40);
+      expect(mocks.readDailyKills).not.toHaveBeenCalledWith(1050);
+      expect(rows[50].kills.kind).toBe('skipped');
+      expect(killsOf(rows[199])?.daily).toBe('only');
+      expect(rows[200].kills.kind).toBe('notLookedUp');
+    });
   });
 
   it('looks up kills for the first 40 names only, and places every name by organization', async () => {

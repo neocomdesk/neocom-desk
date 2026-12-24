@@ -19715,6 +19715,8 @@
         "asOf": "Kills checked",
         "staleKills": "Kills checked",
         "staleNote": "From your last paste of this pilot; being read again now.",
+        "staleNoteDailyRefreshing": "From our daily kill files; zKillboard is being read now.",
+        "staleNoteDaily": "From our daily kill files. Open the pilot for the latest from zKillboard.",
         "killsLabel": "Kills, 30 days",
         "mainSpace": "Mostly {{space}}",
         "progress": "Loading zKillboard, {{done}} of {{total}}",

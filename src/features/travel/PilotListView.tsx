@@ -1,5 +1,5 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
@@ -36,6 +36,7 @@ import {
   type KillSpace,
 } from '@/engine/pilotList/killActivity';
 import { CharacterLink } from '@/features/entities';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 import { loadTypeNames } from '@/features/character/typeNames';
 import { SolarSystemPicker } from '@/features/route/SolarSystemPicker';
 import { UseGameLocationButton } from '@/features/route/UseGameLocationButton';
@@ -46,11 +47,7 @@ import { writeToClipboard } from '@/lib/clipboard';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
 import { useNow } from '@/lib/useNow';
-import {
-  MAX_LIST_PILOTS,
-  MAX_LOCAL_NAMES,
-  type PilotPaste,
-} from '@/engine/pilotList/parsePilotPaste';
+import { MAX_LOCAL_NAMES, type PilotPaste } from '@/engine/pilotList/parsePilotPaste';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { newArrivals } from '@/engine/pilotList/localDiff';
@@ -69,7 +66,7 @@ import { ThreatBadge } from './ThreatBadge';
 import { THREAT_LEVEL_TONE, THREAT_ROW_CLASS } from './threatTone';
 import { StandingTag } from '@/features/character/StandingTag';
 import { PilotStandingNote } from './PilotStandingNote';
-import { AGE_TEXT, SPACE_TEXT } from './pilotListStyles';
+import { AGE_TEXT, SPACE_TEXT, staleNoteKey } from './pilotListStyles';
 import { useHereSpace, type HereSpace } from './useHereSpace';
 import { formatNumber } from '@/lib/numberLocale';
 
@@ -96,6 +93,7 @@ function LiveFleetBoard({ rows }: { rows: DscanPaste['rows'] }) {
 }
 
 const ROW_HULLS = 2;
+const NO_NAMES: ReadonlyMap<number, string> = new Map();
 
 const STANDING_COLUMN_WIDTH = 'w-40';
 const COUNT_COLUMN_WIDTH = 'w-24';
@@ -126,7 +124,6 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
   const here = useHereSpace();
   const [rows, setRows] = useState<PilotListRow[]>([]);
   const [failed, setFailed] = useState(false);
-  const [hullNames, setHullNames] = useState<Map<number, string>>(new Map());
   const [showFriendly, setShowFriendly] = useState(false);
   const groupMode = useLocalGroupMode((state) => state.value);
   useHydratedStore(useLocalGroupMode);
@@ -178,18 +175,9 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
     return [...ids].sort((a, b) => a - b);
   }, [rows, now]);
   const hullKey = hullIds.join(',');
-  useEffect(() => {
-    if (hullKey === '') return;
-    let cancelled = false;
-    void loadTypeNames(hullKey.split(',').map(Number))
-      .then((names) => {
-        if (!cancelled) setHullNames(names);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [hullKey]);
+  const loadHullNames = useCallback(() => loadTypeNames(hullKey.split(',').map(Number)), [hullKey]);
+  const hullNames =
+    useKeptLoad(useKeyedLoad(hullKey === '' ? null : hullKey, loadHullNames)).data ?? NO_NAMES;
 
   const found = useMemo(() => rows.filter((row) => !row.notFound), [rows]);
   const strangers = useMemo(() => found.filter((row) => !isFriendly(row)), [found]);
@@ -221,11 +209,10 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
     if (read === null || read === 'pending' || read.shift === 0) return null;
     return read.shift < 0 ? 'down' : 'up';
   };
-  const notFound = (byOrganization ? rows : rows.slice(0, MAX_LIST_PILOTS))
-    .filter((row) => row.notFound)
-    .map((row) => row.name);
-  const checked = rows.slice(0, MAX_LIST_PILOTS).filter((row) => !row.notFound);
-  const unchecked = Math.max(0, paste.names.length - MAX_LIST_PILOTS);
+  const notFound = rows.filter((row) => row.notFound).map((row) => row.name);
+  const checked = found.filter((row) => row.kills.kind !== 'notLookedUp');
+  const unchecked = found.length - checked.length;
+  const shown = paste.names.length - unchecked;
   const settled = checked.filter((row) => row.kills.kind !== 'loading').length;
   const unreachable = checked.filter((row) => row.kills.kind === 'unreachable').length;
 
@@ -458,7 +445,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
           ? unchecked > 0 && (
               <p className="text-xs text-text-dim">
                 {t('travel.pilot.list.overflowByOrganization', {
-                  shown: MAX_LIST_PILOTS,
+                  shown,
                   count: unchecked,
                 })}
               </p>
@@ -466,7 +453,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
           : unchecked + paste.overflow > 0 && (
               <p className="text-xs text-text-dim">
                 {t('travel.pilot.list.overflow', {
-                  shown: MAX_LIST_PILOTS,
+                  shown,
                   count: unchecked + paste.overflow,
                 })}
               </p>
@@ -619,7 +606,7 @@ function StaleKillsBadge({ row }: { row: PilotListRow }) {
     <DataAgeBadge
       date={new Date(row.kills.staleSinceMs)}
       alwaysVisible
-      note={t('travel.pilot.list.staleNote')}
+      note={t(staleNoteKey(row.kills.daily))}
     />
   );
 }

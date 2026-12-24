@@ -20645,6 +20645,8 @@
         "asOf": "Bajas comprobadas",
         "staleKills": "Bajas comprobadas",
         "staleNote": "De tu último pegado de este piloto; se está leyendo de nuevo.",
+        "staleNoteDailyRefreshing": "De nuestros archivos diarios de bajas; ahora se está leyendo zKillboard.",
+        "staleNoteDaily": "De nuestros archivos diarios de bajas. Abre el piloto para ver lo más reciente de zKillboard.",
         "killsLabel": "Bajas, 30 días",
         "mainSpace": "Sobre todo {{space}}",
         "progress": "Cargando zKillboard, {{done}} de {{total}}",
