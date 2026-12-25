@@ -113,7 +113,7 @@ test('V25 takes', async ({ page }) => {
     await at(5.5);
     await t.glide(page.getByText('Move 960 Water'), 'move', 1200);
     await at(10.3);
-    await t.glide(text('For 1 day'), 'days', 1000);
+    await t.glide(page.locator('select').first(), 'days', 1000);
     await at(12.3);
     await t.glide(btn(/Copy Multibuy/), 'multibuy', 1000);
     await at(16.2);
@@ -135,15 +135,23 @@ test('V25 takes', async ({ page }) => {
 
   await page.goto(`${PI}?scope=all`);
   await page.waitForTimeout(6000);
-  await record(page, '07-customs', async (t, k) => {
-    await t.glide(page.getByText(/Assumed 10% customs/).first(), 'assumed', 1200);
-    await t.hold(5000 * k);
-    await t.click(
-      page.getByRole('link', { name: 'Set the rate on Plan' }).first(),
-      'set-rate',
-      1000
-    );
-    await t.hold(6000 * k);
+  await record(page, '07-customs', async (t) => {
+    const t0 = Date.now();
+    const at = async (sec: number) => {
+      const wait = sec * 1000 - (Date.now() - t0);
+      if (wait > 0) await page.waitForTimeout(wait);
+    };
+    await at(0.3);
+    await t.glide(btn('customs'), 'customs-link', 1400);
+    await at(9.6);
+    await t.click(btn('customs'), 'open-drawer', 600, 300);
+    await at(13.6);
+    const field = page.getByLabel('Customs for all of Ohbochi, percent');
+    await t.click(field, 'ohbochi-rate', 1200, 300);
+    await page.keyboard.press('Control+A');
+    await at(16.4);
+    await t.type('15', 'type-15');
+    await at(23);
   });
 
   await page.goto(PLAN);
