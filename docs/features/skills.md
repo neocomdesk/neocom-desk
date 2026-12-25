@@ -245,7 +245,7 @@ Modern EVE has no separate skill book item: the skill's own typeID is the market
 
 All pure (no fetch/DOM/Dexie in `src/engine`, per CLAUDE.md).
 
-- SP for a level: `ceil(250 * rank * 2^(2.5*(level-1)))` (`src/engine/skills/sp.ts:24`). Rank 1: L1 250, L2 1,414, L3 8,000, L4 45,255, L5 256,000. Level must be integer 0..5 else RangeError; rank > 0.
+- SP for a level: `ceil(250 * rank * 2^(2.5*(level-1)))` (`src/engine/skills/sp.ts:24`). Rank 1: L1 250, L2 1,415 (read in game, #2882; the EVE Uni wiki rounds to 1,414), L3 8,000, L4 45,255, L5 256,000. Level must be integer 0..5 else RangeError; rank > 0.
 - Part-trained level: `remainingSpForLevel(rank, level, currentSp)` clamps `currentSp` into the level's own band (`sp.ts:56`); later levels of the same skill are never discounted.
 - Progress bar: `progressToNextLevel` returns null at level 5, else clamped 0..1 fraction (`sp.ts:72`).
 - Training rate (SP/min): `primary + secondary/2`; Alpha x0.5 (`ALPHA_RATE_FACTOR`, `sp.ts:83-98`). Attribute <= 0 throws. Time = `sp / rate * 60` s. Halving the rate (not doubling the result) keeps Booster windows correct on Alpha (decision `20260922-191151-alpha-clone-state-is-a-per-character-setting.md`).

@@ -69,8 +69,10 @@ _Recorded 2026-09-07._
   second device that holds only the _other_ Character never seeing the change.
   Same fan-out `setAccountStationPin` and `setPlanetRichness` already do. It is
   not account-level sync and does not reopen that question (the parity plan
-  §5.7 rejected it, and its reasoning is untouched): each Character still
-  carries its own copy under its own uid.
+  §5.7 rejected it, and its reasoning is untouched: EVE SSO gives no account
+  id, so an account uid would be claimed by the client, and `firestore.rules`
+  checks one Character's `ownerHash`, so its siblings' docs would be refused):
+  each Character still carries its own copy under its own uid.
 
 - **A pulled value is validated, never trusted.** Every synced store runs its
   `parse` over what a sync brings in, exactly as it does over what it reads at

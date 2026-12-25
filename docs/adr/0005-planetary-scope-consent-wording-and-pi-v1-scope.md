@@ -67,8 +67,7 @@ explicit: showing factory _inputs/outputs_ would need the SDE's
   (`app/routeScopes.ts` `/planetary-industry` entry) — no special-cased UX.
 - The colony list's own `last_update` (when CCP last recalculated it) and
   Neocom's `DataAgeBadge` (when we last fetched from ESI) are two distinct
-  staleness signals shown side by side, per the
-  investigation of this endpoint — collapsing them into one would misstate
+  staleness signals shown side by side — collapsing them into one would misstate
   which staleness a user is looking at.
 - If a future iteration adds throughput/chain visualization, it will need the
   untrustworthy fields it was deliberately kept away from here, or a
