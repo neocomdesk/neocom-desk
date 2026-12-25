@@ -21,6 +21,7 @@ test('V25 smoke', async ({ page }) => {
   await shot(page, '02-plan-improve', 6000);
   await page.getByRole('button', { name: 'Best to build' }).click();
   await shot(page, '02b-plan-best', 4000);
+  await page.goto('./planetary-industry/plan?scope=all&goals=9832:200,44:100');
   await page.getByRole('button', { name: 'Make a product' }).click();
   await shot(page, '02c-plan-product', 4000);
   await page.goto('./planetary-industry/map');

@@ -11,6 +11,8 @@ import { characterSkills } from './skills';
 const JITA_PI_PRICES = JSON.parse(
   readFileSync(resolve(process.cwd(), 'e2e/support/piJitaPrices.json'), 'utf8')
 ) as Record<string, readonly [buy: number, sell: number]>;
+const COOLANT_PIN = 400;
+const RAW_OF: Record<number, number> = { 126: 2267, 121: 2268, 123: 2309, 124: 2310 };
 const OUTPUT_OF: Record<number, number> = { 2267: 2398, 2268: 3645, 2309: 2390, 2310: 3683 };
 const SCHEMATIC_NAMES: Record<number, string> = {
   126: 'Reactive Metals',
@@ -21,6 +23,7 @@ const SCHEMATIC_NAMES: Record<number, string> = {
 
 interface WorldColony extends Colony {
   launchpadUnits?: number;
+  coolantFactory?: boolean;
 }
 
 const ARDEN_COLONIES: WorldColony[] = [
@@ -43,6 +46,7 @@ const ARDEN_COLONIES: WorldColony[] = [
     heads: 7,
     expiresInHours: 40,
     launchpadUnits: 44000,
+    coolantFactory: true,
   },
   {
     planetId: 40087774,
@@ -70,7 +74,7 @@ const ARDEN_COLONIES: WorldColony[] = [
     level: 4,
     extracts: [2268],
     heads: 9,
-    expiresInHours: 20,
+    expiresInHours: 26,
   },
 ];
 
@@ -130,12 +134,36 @@ function richDetail(colony: WorldColony, now: number) {
       routes.push({
         route_id: 2000 + i * 10 + j,
         source_pin_id: 200 + i * 2 + j,
-        destination_pin_id: 1,
+        destination_pin_id: colony.coolantFactory && product === 2309 ? COOLANT_PIN : 1,
         content_type_id: OUTPUT_OF[product],
         quantity: 20,
       });
     }
   });
+  if (colony.coolantFactory) {
+    detail.pins.push({
+      pin_id: COOLANT_PIN,
+      type_id: 2470,
+      latitude: 0.55,
+      longitude: 1.55,
+      schematic_id: 66,
+    });
+    detail.links.push({ source_pin_id: 1, destination_pin_id: COOLANT_PIN, link_level: 0 });
+    routes.push({
+      route_id: 3001,
+      source_pin_id: 1,
+      destination_pin_id: COOLANT_PIN,
+      content_type_id: 3645,
+      quantity: 40,
+    });
+    routes.push({
+      route_id: 3000,
+      source_pin_id: COOLANT_PIN,
+      destination_pin_id: 1,
+      content_type_id: 9832,
+      quantity: 10,
+    });
+  }
   for (const pin of detail.pins) {
     if (pin.pin_id === 1) {
       pin.contents = [
@@ -143,8 +171,12 @@ function richDetail(colony: WorldColony, now: number) {
           type_id: colony.extracts[0] ? OUTPUT_OF[colony.extracts[0]] : 2398,
           amount: colony.launchpadUnits ?? 4200,
         },
+        ...(colony.coolantFactory ? [{ type_id: 3645, amount: 600 }] : []),
       ];
     }
+    const rawInput = typeof pin.schematic_id === 'number' ? RAW_OF[pin.schematic_id] : undefined;
+    if (rawInput && !colony.extracts.every((e) => e === 2267 && colony.expiresInHours! < 0))
+      pin.contents = [{ type_id: rawInput, amount: 24_000 }];
     if (typeof pin.schematic_id === 'number')
       pin.last_cycle_start = new Date(now - 10 * 60_000).toISOString();
   }
