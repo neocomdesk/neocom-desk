@@ -129,7 +129,7 @@ export const ColonyRow = memo(function ColonyRow({
             <span className={ROW_GRID}>
               <span className="order-1 min-w-0">
                 <span className="text-sm font-semibold text-accent">{name}</span>{' '}
-                <span className="ml-1 text-xs text-text-dim">
+                <span className="text-xs text-text-dim max-xl:block xl:ml-1">
                   {row.productTypeIds.map(names.type).join(', ')}
                 </span>{' '}
                 {showPilot && <span className="block text-xs">{names.pilot(row.characterId)}</span>}
