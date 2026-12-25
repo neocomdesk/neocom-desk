@@ -54,7 +54,8 @@ dev`) — Shawn frequently has another agent working there at the same
   new router is a new export, and it goes in the allowlist in
   `functions/src/deployedFunctions.test.ts` with the reason in the PR.
 - **Docs describe what is, once.** A PR that changes how a feature works updates its file in
-  `docs/features/`. A plan, audit or review note belongs in its issue or PR, not in `docs/`; what
+  `docs/features/`, including its "What viewers ask" answers, which the stream host reads out
+  (rules: `docs/features/README.md`). A plan, audit or review note belongs in its issue or PR, not in `docs/`; what
   still matters once it ships goes in the feature doc or a scope decision. Before adding a doc,
   look for the file that already covers the subject and edit that.
 - **No comments.** `local/no-comments` (scripts/lib/noCommentsRule.mjs) flags every comment

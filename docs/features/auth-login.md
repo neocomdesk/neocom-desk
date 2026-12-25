@@ -110,3 +110,15 @@ Dexie `characters`, `tokens` (refresh token never leaves device). `sessionStorag
 
 - Explain dead-grant redirect and honour `state.from`.
 - Generate permission copy from `PERMISSIONS`; fix "13" comments.
+
+## What viewers ask
+
+### Do I need to log in?
+
+Not for everything. Fitting, market search, appraisal, build plans, PI planning, routes, pilot lookup, public contracts and mining surveys work without logging in. Log in with EVE to see your own characters.
+
+- Why: You can try the tools before trusting it with a character.
+- Page: `/`
+- Login: not needed
+- Also asked as: log in, login, account, sign up, without logging in
+- Answer id: `login-needed`

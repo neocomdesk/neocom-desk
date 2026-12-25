@@ -196,3 +196,24 @@ None of these features need an ESI scope. Sign-in to Firebase requires a refresh
 - Server-assigned timestamps (or hybrid logical clocks) for LWW.
 - Optional device-preference section in the backup.
 - Link "Delete your data" (`delete-data.html`) from Settings › Log out & delete and add Share Links/analytics lines to the FAQ.
+
+## What viewers ask
+
+### Do my plans follow me to another device?
+
+Yes. Log in with the same character and your skill plans, build plans, saved fits and most settings sync. What the app reads from EVE stays on each device and loads there again.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: sync, another device, second pc, transfer, cloud
+- Answer id: `sync`
+
+### Can I turn syncing off?
+
+Yes. Go to Settings, then **Sync & privacy**, and turn off everything or one kind of data. The synced copy is deleted; a character whose login expired must log in first. It covers every character logged in, on all your devices. Things you share, alerts when closed and corporation records are separate.
+
+- Why: Your devices then stop matching, and there is no spare copy on the server, so export a backup if you want one.
+- Page: `/settings/sync`
+- Login: needed
+- Also asked as: turn off sync, disable sync, stop syncing, without syncing, turn syncing off
+- Answer id: `sync-off`

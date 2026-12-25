@@ -321,3 +321,91 @@ Verified against code in this pass:
 - Remember last Compare set per Character; share Compare as one short link.
 - Surface skipped what-to-train candidates instead of dropping them.
 - Auto-launch drones in Compare picker Loads for parity with the editor.
+
+## What viewers ask
+
+### How do I open or build a fit?
+
+Go to Ships, then Fittings. Paste a fit from the game, or a link from EVE Workbench or zKillboard, or search for a hull and start empty. You see damage, tank, capacitor, speed and price.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: fit, fitting, fitting tool, eft, dna, import fit, build a fit
+- Answer id: `fit-open`
+
+### How do I improve a fit?
+
+Open the fit and press **Improve**. Pick a goal, such as **More damage**, **Tankier**, **Faster** or **Cheaper**. It tests swaps and shows what each one gains and gives up. Tick the ones you like and apply them.
+
+- Why: It keeps the capacitor stable and the fit within CPU and powergrid, and it shows what you give up, so the choice stays yours.
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: improve fit, better fit, more dps, more tank, upgrade fit, fix my fit
+- Answer id: `fit-improve`
+
+### Why did Improve suggest such an expensive ship?
+
+Improve normally starts a little above what your fit costs. An empty hull, or a fit with no price, has no limit, and a budget you typed earlier is used for every fit. Open **Search settings** and check **Total budget (ISK)**, or pick **Cheaper**. Nothing changes until you press Apply.
+
+- Why: A budget near the fit's own price keeps the advice useful for the ship you really fly.
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: improve too expensive, improve fit expensive, 5b ship, billion, ridiculous, why so expensive, improve price, costs too much, why does it do that
+- Answer id: `fit-improve-price`
+
+### Can I set a budget for Improve?
+
+Yes. Improve starts at your fit's price plus a quarter, or at least 5 million ISK of room. An empty hull, or a fit with no price, starts with no limit. Open **Search settings** and change **Total budget (ISK)**. Clear it for no limit on that fit. A budget you type is remembered on that device.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: improve budget, budget, limit price, max price, cheap upgrade
+- Answer id: `fit-improve-budget`
+
+### Does Improve use officer modules?
+
+Not unless you ask. Officer and Deadspace modules are off until you tick them under **Rigs and officer modules**. Faction modules can still show up, as long as they fit your budget.
+
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: officer, deadspace, faction modules, bling
+- Answer id: `fit-improve-officer`
+
+### What should I train for my fit?
+
+Open the fit and find **What to train**. It ranks each skill by how much it helps that exact fit, and you can rank by damage, tank, speed and more. Press Add to put the skill in your plan. You need to be logged in for this part.
+
+- Why: It uses your real skills, so the ranking is yours and not a generic list.
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: what to train, can i fly, missing skills, skills for fit
+- Answer id: `fit-train`
+
+### How do I save or share a fit?
+
+Save keeps it in **My Fittings**. **Save to EVE** puts it in your in-game fittings. To share, copy a link from the export menu or just copy the page address.
+
+- Why: The open fit lives in the page address. That is why sharing is just copying it, and why your Back button works as undo.
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: save fit, share fit, fit link, export fit, in game fitting
+- Answer id: `fit-save`
+
+### Can I compare fits?
+
+Yes, up to three side by side, with the best number in each row highlighted. Use Compare from a fit in your list.
+
+- Page: `/ships/fittings/compare`
+- Login: not needed
+- Also asked as: compare fits, compare ships, side by side
+- Answer id: `fit-compare`
+
+### What do other people fly?
+
+In Ships, then Fittings, search for a hull. The popular fits panel shows fits from recent losses on zKillboard and from EVE Workbench.
+
+- Why: Fits from losses are what people really undock in, though remember that those ships did lose.
+- Page: `/ships/fittings`
+- Login: not needed
+- Also asked as: popular fits, meta fit, example fit, good fit
+- Answer id: `fit-popular`

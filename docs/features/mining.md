@@ -414,3 +414,25 @@ Paid stays paid when edited ("correcting isn't un-paying"). Frozen figures: late
 - Let Overview price at a chosen hub (or each Payee's hub) so Overview and Tax reconcile.
 - Show a notice when an Assignment has no row because its entry left the ESI window.
 - Keep a copy of the paid record before Accept new total reverts it, so the pilot can compare.
+
+## What viewers ask
+
+### How do I see what I mined?
+
+Go to Mining, then **Logs**. It shows ore, volume and value per day, raw against refined, plus ISK per day.
+
+- Why: It shows ISK per day and not per hour because EVE's mining ledger only records the day.
+- Page: `/mining/logs`
+- Login: needed
+- Also asked as: mining log, what i mined, ore value, mining ledger, isk per hour mining
+- Answer id: `mining-log`
+
+### How do I handle moon tax?
+
+Mining, then **Tax**. Say who you owe for each mining day, and it works out the amount and matches your payments.
+
+- Why: The amount is fixed on the price for the day you mined, like an invoice, so it does not change later.
+- Page: `/mining/tax`
+- Login: needed
+- Also asked as: moon tax, mining tax, pay tax, moon rent
+- Answer id: `moon-tax`

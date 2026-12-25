@@ -105,3 +105,226 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 - Add FAQ entries for groups/stars and Customize permissions storage.
 - Deep-linkable FAQ items; search; build/version number on Support.
 - Per-page contextual help.
+
+## What viewers ask
+
+### What is Neocom Desk?
+
+A free companion app for EVE Online that runs in your browser. It covers skills, fits, market, industry, PI, mining, travel, mail and corp tools for all your characters, plus alerts.
+
+- Why: It exists to replace a pile of single-purpose tools with one app that knows your characters.
+- Page: `/`
+- Login: not needed
+- Also asked as: what is neocom desk, what does it do, what is this app
+- Answer id: `what-is`
+
+### Is it free?
+
+Yes. It is free and open source. Donations are welcome but never expected.
+
+- Page: `/help/support`
+- Login: not needed
+- Also asked as: free, cost, price, premium, subscription, open source
+- Answer id: `cost`
+
+### I am new. Where do I start?
+
+Start with the New to EVE part of the FAQ. Then use the ship tree to pick a ship, follow an official career path in Skills, and paste your loot into Appraisal to see what it is worth.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: new player, beginner, start, alpha, newbro
+- Answer id: `new-player`
+
+### Where can I get help or report a bug?
+
+Open **Help & FAQ** at the bottom of the menu for the FAQ, shortcuts and videos. Bugs and ideas go to our Discord, linked under **Support**.
+
+- Page: `/help/support`
+- Login: not needed
+- Also asked as: help, bug, report, discord, suggest, feature request, idea
+- Answer id: `help`
+
+### What languages does it have?
+
+English, German, Spanish, French, Japanese, Korean, Russian and Chinese. Change it at the bottom of the front page.
+
+- Page: `/`
+- Login: not needed
+- Also asked as: language, german, french, spanish, russian, chinese, japanese, korean
+- Answer id: `languages`
+
+### Why does it look like EVE?
+
+The dark, dense look follows EVE's own Photon interface, so it feels familiar next to the client.
+
+- Page: `/`
+- Login: not needed
+- Also asked as: dark mode, design, light mode, looks like eve
+- Answer id: `dark-look`
+
+### Is it safe to log in?
+
+You log in on EVE's own page, so it never sees your password. A normal login can only read. You choose what to share, and you can cancel it any time on EVE's site. It is open source too, so you can check it yourself. It is an independent app, not made or endorsed by CCP.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: is it safe, safe, safe to log in, trust, trust this app, trust you, legit, made by ccp, is it a scam, sketchy
+- Answer id: `trust`
+
+### Does it see my EVE password?
+
+No. You log in on EVE's own official login page, and Neocom Desk never sees or stores your password. EVE shows you the full list of permissions there before you approve anything.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: password, my password, see my password, login details, credentials, phishing, two factor, official login
+- Answer id: `password`
+
+### Why does it ask for so many permissions?
+
+EVE only grants permissions at login, so a normal login asks for everything the pages can read. Only skills, the skill queue and structure lookup are required. Want to share less? Pick **Log in with custom permissions** on the login page and untick the rest. A normal login asks for nothing that changes your game.
+
+- Why: Asking once means you do not go back to EVE for every page you open.
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: permissions, so many permissions, many permissions, why permissions, scopes, esi scopes, access to my character, too many permissions
+- Answer id: `permissions`
+
+### Why does it need my wallet and assets?
+
+To show them to you. Wallet is for your balance, journal and transactions. Market orders, contracts and assets fill the pages with those names. It can only read them. You can untick any of these at login, and the parts of the app that need them will say so.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: need my wallet, see my wallet, read my wallet, access my wallet, why wallet, need my assets, want my assets, market orders permission, contracts permission, wallet permission, assets permission
+- Answer id: `permissions-money`
+
+### Why does it want to read my mail?
+
+So you can read your EVE mail inside the app and be told about new mail. It is optional, so untick Mail at login if you do not want that. Sending mail is a separate permission, asked for the first time you use it. Calendar and EVE notifications are optional too. They show your events and the game's notices.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: read my mail, reading my mail, mail permission, why mail, need my mail, see my mail, my evemail, private mail, calendar permission, notifications permission
+- Answer id: `permissions-mail`
+
+### Why does it need industry, mining and planets?
+
+Industry is your blueprints and jobs. Mining is your mining ledger. Planets is your PI colonies. EVE words that last one as managing your planets on its consent screen. Neocom Desk only reads it, and never touches your colonies.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: manage planets, manage my planets, planetary installations, manage planetary, planets permission, industry permission, mining permission, blueprints permission, change my planets, touch my planets
+- Answer id: `permissions-industry`
+
+### Why does it need my location and clones?
+
+Location lets it count jumps from where you are. Implants, clones, contacts, standings and loyalty points fill the pages about them, and your standings set the broker fees it shows. Current ship lets D-Scan start from the ship you fly. All of it is optional.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: track my location, see my location, want my location, need my location, location permission, clones permission, contacts permission, standings permission, current ship permission, implants permission
+- Answer id: `permissions-character`
+
+### Why does it ask for corporation permissions?
+
+They open the corporation pages: wallet, jobs, assets, members, structures and moons. It can only read what your in-game corporation role already allows. Without a role such as Director or Accountant, those pages have nothing to show. You can untick Corporation at login.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: corporation permission, corp permission, corp permissions, corporation permissions, corp data, corporation data, read corp wallet, spy on my corp
+- Answer id: `permissions-corp`
+
+### What are the smaller permissions for?
+
+Killmails lists your own losses, so you can file one for ship replacement. Mercenary dens, Military Campaigns and Faction Warfare fill their Overview widgets. Fleet shows who is in your fleet, only while you are fleet boss. Structure markets reads a player structure's market. All of these are optional.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: killmails permission, fleet permission, structure market permission, mercenary dens permission, faction warfare permission, jump fatigue permission, smaller permissions, other permissions
+- Answer id: `permissions-other`
+
+### Can it change anything in my game?
+
+Only when you use it for that, and a normal login does not allow it. The list is: send, mark or delete mail, answer calendar invites, save fits, set waypoints, open windows in your client, and invite pilots to your fleet. Each is asked for the first time you use it.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: change anything, change my game, write to eve, do things on my account, control my character, act for me, send mail as me, write permission, write permissions, edit my character
+- Answer id: `permissions-write`
+
+### Can it take my ISK or items?
+
+No. None of the permissions it asks for can send ISK, move items, place orders or accept contracts. It reads your data, and the few things it can write are mail, calendar replies, saved fits, waypoints, opening windows and fleet invites.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: take my isk, steal my isk, steal my items, steal my stuff, steal, app steal, spend my isk, hack my account
+- Answer id: `permissions-isk`
+
+### Which permissions can I say no to?
+
+All except skills, the skill queue and structure lookup. If you leave one out, the page that needs it tells you what is missing and gives you a button to grant it. The rest of the app carries on. You can add more later in Settings, under **Permissions**.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: say no, decline, refuse, untick, optional permissions, required permissions, which permissions, what if i do not allow, leave out, fewer permissions, less permissions, turn off permissions, change permissions, custom permissions
+- Answer id: `permissions-decline`
+
+### Where is my data stored?
+
+What it reads from EVE, such as assets, wallet and mail, is kept on your device. What you make in the app, such as plans and fits, syncs to its server unless you turn that off, and so does your net worth history. Things you share and corporation records are there too, and recent losses if your corporation uses our Discord bot.
+
+- Why: Your other devices can only show the same plans if a copy is kept somewhere they can both reach.
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: where is my data, data stored, store my data, stored, my data, what data, keep my data, personal data, privacy, privacy policy, data do you collect, what data do you
+- Answer id: `data-where`
+
+### Is my EVE login kept on a server?
+
+Your normal login stays on your device. A few features you turn on yourself need a separate, narrower login, kept encrypted on the server: Alerts when closed, server fleet tracking, the corporation moon tax book, and corporation killmails for Directors. Turn those off and it is deleted.
+
+- Why: Those features work while the app is closed, so something other than your device has to do the checking.
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: login stored, store my login, login token, token, keep my login, login on a server, logged in when closed
+- Answer id: `data-login`
+
+### Do you sell my data?
+
+No. No data is sold, none is shared with advertisers, and there are no ads in the app.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: sell my data, sold, sell data, share my data, advertisers, ads, advertising, adverts
+- Answer id: `data-sold`
+
+### Does it track what I do?
+
+It counts which pages and features get used, without your name or character. You can turn that off in Settings, under **App & backup**, with **Send usage statistics**. It also sends crash reports so bugs can be fixed. Those can include character or item numbers, but never your login.
+
+- Page: `/settings/app`
+- Login: not needed
+- Also asked as: track me, tracking, analytics, usage statistics, telemetry, crash reports, tracks, spying, spy on me
+- Answer id: `data-tracking`
+
+### How do I remove its access?
+
+Go to EVE's own authorized apps page and revoke Neocom Desk there. There is a link in Settings, under **Permissions**. That cancels its access on EVE's side. To clear what is already saved, use Delete all data in Settings, under **Log out & delete**.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: revoke, remove access, remove its access, remove permissions, cancel access, take back, stop access, unlink, disconnect my account, authorized apps
+- Answer id: `revoke`
+
+### How do I delete my data?
+
+Go to Settings, then **Log out & delete**, and choose **Delete all data**. It deletes your synced data from the server and clears that device. Corporation records, such as moon tax and ship replacement claims, stay with the corporation. Do it on each device you use.
+
+- Why: Another device that is still logged in keeps its own copy and can sync it back.
+- Page: `/settings/device`
+- Login: not needed
+- Also asked as: delete data, delete my data, delete everything, remove account, delete my account, log out, erase, remove my data
+- Answer id: `delete-data`

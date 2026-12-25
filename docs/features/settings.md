@@ -381,3 +381,24 @@ Rate limits: Settings makes no ESI calls except corp roles (cached 1 h) and Upda
 - Sync jump-bridge enable and Ansiblex gate ids (they are pilot-level knowledge) or label them "this device" in the UI.
 - Expose the notification Projection state (next scheduled pushes) in the panel so users can verify what will fire while the app is closed.
 - Surface a "Permissions needed" summary at the top of Notifications listing every disabled event's missing Permission with one Grant selected action.
+
+## What viewers ask
+
+### Does it work on my phone?
+
+Yes, in any phone browser, or installed to your home screen. It is designed for desktop beside the game first, so big tables are easier on a PC. On iPhone, install it to get notifications.
+
+- Why: Most people use it next to the EVE client and copy and paste between the two, so desktop came first.
+- Page: `/settings/app`
+- Login: not needed
+- Also asked as: phone, mobile, android, iphone, ios, tablet
+- Answer id: `phone`
+
+### How do I install it?
+
+Open Settings, then **App & backup**, and look for **Install this app**. It shows a button or the steps for your browser.
+
+- Page: `/settings/app`
+- Login: not needed
+- Also asked as: install, download, desktop app, home screen
+- Answer id: `install`

@@ -114,3 +114,14 @@ No ESI call, no scope. Creating requires `isSyncConfigured()`. States: loading s
 ## Improvement ideas
 
 - Revoke and list own links; show expiry at creation; persist reuse across reloads; disabled-reason tooltips.
+
+## What viewers ask
+
+### How do I share something?
+
+Appraisals, fits, D-Scans and mining surveys have a share button that makes a link anyone can open. Those links last seven days.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: share, link, send to friend
+- Answer id: `share-links`

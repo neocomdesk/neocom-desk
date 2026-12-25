@@ -181,3 +181,14 @@ Resolves the hull's blueprint via `planTargetForItem`. Spinner while the baked c
 - Add a "what can I fly now" cross-faction list/export and a Mastery progress summary.
 - Persist the Ladder filter/only-flyable per device and add a refresh button or data-age badge on the tab.
 - Arrow-key traversal and Enter-to-open on Map tiles; announce faction changes to screen readers.
+
+## What viewers ask
+
+### What ships can I fly?
+
+Go to Ships, then **Tree**. It shows every hull by faction, which ones you can fly, and how long until the rest. Click a hull for its skills and mastery, and add them to your plan.
+
+- Page: `/ships/tree`
+- Login: not needed
+- Also asked as: ship tree, what can i fly, mastery, hull, next ship
+- Answer id: `ship-tree`

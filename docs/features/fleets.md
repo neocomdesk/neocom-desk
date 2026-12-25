@@ -62,3 +62,14 @@ The fleet boss can let the server read the fleet (ADR 0036): "Use server trackin
 ## Not built
 
 Setting contact standings, server push for the Fleet op starting alert, and payouts for corp, alliance or public-link ops.
+
+## What viewers ask
+
+### How do I run a fleet with it?
+
+Open Fleets and create an op. Pilots sign up, attendance is recorded while the fleet boss has it running, and you can split the loot afterwards.
+
+- Page: `/fleets`
+- Login: needed
+- Also asked as: fleet, fleet op, sign up, attendance, payout, split loot
+- Answer id: `fleets`
