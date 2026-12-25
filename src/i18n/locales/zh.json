@@ -11582,8 +11582,6 @@
     "planFailedTitle": "这些目标没有计划",
     "planFailedHint": "这些目标中有些内容无法规划。请移除你最后添加的那个。",
     "colonyCustomsAssumed": "设置前假定为 {{percent}}%",
-    "customsAssumedNote": "假定海关税 {{percent}}%：{{names}}",
-    "customsSetOnPlan": "在计划中设定税率",
     "flowTier": "等级",
     "percentInvalid": "请输入 0 到 100。",
     "legItem": "物品",

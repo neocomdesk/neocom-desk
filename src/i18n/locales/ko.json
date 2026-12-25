@@ -11582,8 +11582,6 @@
     "planFailedTitle": "이 목표로는 계획을 세울 수 없어요",
     "planFailedHint": "이 목표 중 일부를 계획할 수 없었어요. 마지막으로 추가한 목표를 제거해 보세요.",
     "colonyCustomsAssumed": "설정 전까지 {{percent}}% 가정",
-    "customsAssumedNote": "관세 {{percent}}% 가정: {{names}}",
-    "customsSetOnPlan": "계획에서 세율 설정",
     "flowTier": "단계",
     "percentInvalid": "0에서 100 사이로 입력해 주세요.",
     "legItem": "아이템",

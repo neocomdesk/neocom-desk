@@ -12220,8 +12220,6 @@
     "planFailedTitle": "No plan for these goals",
     "planFailedHint": "Something in these goals could not be planned. Remove the last one you added.",
     "colonyCustomsAssumed": "{{percent}}% assumed until you set it",
-    "customsAssumedNote": "Assumed {{percent}}% customs: {{names}}",
-    "customsSetOnPlan": "Set the rate on Plan",
     "flowTier": "Tier",
     "percentInvalid": "Enter 0 to 100.",
     "legItem": "Item",

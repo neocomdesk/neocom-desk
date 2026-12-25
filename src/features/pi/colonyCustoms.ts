@@ -4,7 +4,6 @@ import {
   defaultCustomsRate,
   type CustomsRateSource,
 } from './customsRate';
-import type { PlanColonyAdvice } from './planAdviceModel';
 import { customsRateFor, type CustomsOverrides } from './customsOverride';
 
 export const ASSUMED_UNKNOWN_CUSTOMS = 0.1;
@@ -51,11 +50,4 @@ export function resolveColonyCustoms(input: {
     rateUnknown,
     taxAssumed: rateUnknown,
   };
-}
-
-export function assumedCustomsNames(
-  colonies: readonly Pick<PlanColonyAdvice, 'taxAssumed' | 'name' | 'planetId'>[],
-  fallback: (planetId: number) => string
-): string[] {
-  return colonies.filter((c) => c.taxAssumed).map((c) => c.name ?? fallback(c.planetId));
 }

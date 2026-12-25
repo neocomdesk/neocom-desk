@@ -8,8 +8,6 @@ import { typeNameOr } from '@/lib/typeNameOr';
 import { useHighlightParam } from '@/lib/useHighlightParam';
 import { useScrollToRowKey } from '@/lib/useScrollToRowKey';
 import { useActiveCharacter } from '@/stores/activeCharacter';
-import { AssumedCustomsNote } from '../AssumedCustomsNote';
-import { assumedCustomsNames } from '../colonyCustoms';
 import { EsiDidntAnswer } from '../EsiDidntAnswer';
 import { hrefWithoutPiPlanet, parsePiPlanet } from '../piPlanLink';
 import { PricesUnavailable } from '../PricesUnavailable';
@@ -276,9 +274,6 @@ export function ColoniesTab({
           onSwitch={switchTo}
         />
       )}
-      <AssumedCustomsNote
-        names={assumedCustomsNames(advice?.colonies ?? [], (id) => t('pi.planetLabel', { id }))}
-      />
       <ExtractorAlertOffer
         ready={!loading && !failed}
         characterIds={model.runningExtractorCharacterIds}
