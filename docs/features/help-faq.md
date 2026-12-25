@@ -4,11 +4,11 @@ Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinat
 
 Command palette (`src/features/commandPalette`) is covered elsewhere; here only its link to Help: the `?` key and the palette's shortcuts command both land on `/help/shortcuts`.
 
-| Tab       | Component                                            | Content                                                                                          |
-| --------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Shortcuts | `src/features/help/ShortcutsPanel.tsx`               | Every key the app answers to, from the same array that dispatches them                           |
-| FAQ       | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
-| Support   | `src/features/help/HelpPanel.tsx`                    | Discord, source, say thanks                                                                      |
+| Tab | Component | Content |
+| --- | --- | --- |
+| Shortcuts | `src/features/help/ShortcutsPanel.tsx` | Every key the app answers to, from the same array that dispatches them |
+| FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
+| Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
 
 ## Purpose and user goal
 

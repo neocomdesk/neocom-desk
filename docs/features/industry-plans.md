@@ -4,53 +4,53 @@ Scope: Industry > Build Plans tab (`/industry/plans`), plan page (`/industry/pla
 
 Terms per `GLOSSARY.md`: **Build Plan**, **Build Group**, **Group Rollup**, **Group Owned Overlay**, **Fit Import**, **Build Location**, **Build System**, **Reaction Location**, **Include Reactions**, **Remembered Location**, **Acquisition Verdict**, **Sale Profitability**, **Calculation Breakdown**, **Auto Build**, **Build Strategy**, **Craft Scope**, **Blueprint Acquisition**, **Seeded Build Plan**, **Production Run**, **Facility Preset**, **Industry Activity**, **Character Modifiers**. UI copy says "group" for Build Group (GLOSSARY.md **Build Group**).
 
-Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md`), ADR 0015 (tab = path segment), `docs/plans/build-groups.md` (Build Groups spec, partly stale, see Gaps), `docs/context/decisions/` (cited inline), `docs/UX-REVIEW.md` §6 (early plan-page review, jargon tooltips since added), `docs/research/competitors.md` §2.3 (Ravworks/EVE Tycoon recursive trees; now implemented).
+Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md`), ADR 0015 (tab = path segment), `docs/context/decisions/` (cited inline), `docs/research/competitors.md` §2.3 (Ravworks/EVE Tycoon recursive trees; now implemented).
 
 ## 1. Summary table
 
-| Feature                                              | Where                                                                         | Notes                                                                                                  |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Plan list (ungrouped + groups)                       | `/industry/plans` `BuildPlanList.tsx`                                         | One flat `<ul>`; groups collapsed by default; per-row Profit / ISK/h / Margin / Verdict / Runs         |
-| Create plan by blueprint search                      | `BlueprintPicker.tsx` over list                                               | Product-name substring, 20 results, "Owned" tag; stays on index                                        |
-| Sort columns                                         | list header `SortHeader`                                                      | Profit, ISK/h, Margin; desc, asc, manual; within section only                                          |
-| Drag plan into/out of group                          | `BuildPlanList.tsx`, `groupDrop.ts`                                           | dnd-kit, pointer only; handle appears after first group exists                                         |
-| Row menu (also right-click / long-press / Shift+F10) | `PlanRow`, `GroupHeader`                                                      | Plan: Move to group, Rename, Duplicate, Delete. Group: Rename, Delete group                            |
-| Inline rename                                        | double-click name or menu                                                     | Enter/blur commits, Esc cancels, blank ignored                                                         |
-| Create group                                         | toolbar icon                                                                  | "New group" (`industry.newGroupName`), expanded, empty group persists                                  |
-| Delete group                                         | menu + confirm modal                                                          | Confirm only when non-empty; deletes member plans too                                                  |
-| Fit Import                                           | toolbar icon, `FitImportDialog.tsx`, `fitImport.ts`                           | Paste EFT, preview, create group + plans; also opened by Fittings "Manufacture Plan"                   |
-| Compare mode                                         | toolbar icon, `BuildPlanCompare.tsx`                                          | Check 2+ plans (or whole groups); table, CSV                                                           |
-| Plan page: verdict hero                              | `PlanVerdictHero.tsx`                                                         | Net profit big number, qualifiers, Acquisition Verdict pill, Log Production                            |
-| Setup strip + panel                                  | `PlanSetupStrip.tsx`, `PlanSetupPanel.tsx`                                    | Read-only fact summary; "Edit setup" opens the side panel                                              |
-| Runs input + Break-even runs                         | Verdict hero (`PlanRunsControl`)                                              | Break-even only when profit < 0                                                                        |
-| Build Location picker + Override                     | `BuildLocationPicker.tsx`                                                     | ESI structure/station search; fills facility, system, band                                             |
-| Facility / Build system / Rigs / Facility tax        | Plan setup > Build at                                                         | Rig match helper modal; tax structures only                                                            |
-| Trade hub; Material price basis, %, sale price       | Plan setup > Build at; Plan setup > Prices                                    | Sell vs buy side for materials only                                                                    |
-| Include Reactions + Reaction Location                | Plan setup > Reactions at (manufacturing plans)                               | Second location + rigs + tax                                                                           |
-| Use group target                                     | Plan setup > Build at (`GroupTargetLink.tsx`)                                 | Per-plan quick-fill from group's last Retarget                                                         |
-| Materials panel (errand sections)                    | `MaterialsTable.tsx`                                                          | To buy / Building / Blueprint / Already have; desktop tables, phone ledger                             |
-| Have / Price inline edit                             | materials rows                                                                | Commit on blur/Enter; revert-price icon; Undo toast                                                    |
-| Build instead / Buy instead / Recipe                 | materials rows                                                                | Per-material `buildHere`; make-or-buy advice glyph + tooltip                                           |
-| Auto Build (single plan)                             | `BuildPlanAutoBuildControl.tsx`                                               | Strategy select applies immediately, whole tree, no confirm                                            |
-| Owned Material Source + Corp Assets + Use all/none   | `OwnedStockScopeControl.tsx`, `OwnedStockHint.tsx`                            | ESI asset detection; scope everywhere/locations                                                        |
-| Copy shopping list                                   | Materials toolbar                                                             | Multibuy text, tab-separated, leaf materials, blueprints dropped (toast)                               |
-| Materials CSV/table export                           | Materials toolbar `TableActionsMenu`                                          | 5 columns incl. make-or-buy                                                                            |
-| Refresh prices                                       | Materials toolbar                                                             | Bumps `refreshTick`                                                                                    |
-| Build recipe modal                                   | `BuildRecipeModal.tsx`                                                        | Runs, yield, inputs, time, fees, unit cost, ME; walk nested builds                                     |
-| Blueprint Acquisition modal                          | `BlueprintAcquisitionModal.tsx`                                               | Owned, Contracts, Market, LP Store, Manual; "Use this blueprint"                                       |
-| Costs & revenue ledger                               | `ResultsSummary.tsx` (collapsible)                                            | Job fee disclosure, tax, broker, net/gross toggle, break-even, use-or-sell                             |
-| Calculation Breakdown modal                          | `CalculationBreakdown.tsx`                                                    | Rule + live values per figure                                                                          |
-| Production Runs panel                                | `ProductionRunsPanel.tsx`                                                     | Log Production, edit, link sales, watch orders, CSV                                                    |
-| Auto-link market sales to runs                       | `autoLinkSales.ts`, `useAutoSaleLinks.ts`, `engine/industry/autoSaleLinks.ts` | Wallet sales FIFO onto the oldest run with room; stored as `auto` sale links; removal ignores the sale |
-| Log production from Active Jobs                      | `IndustryPlanPage.tsx:59-66`, `BuildPlanDetail.tsx:398`                       | Router state seeds Log Production form                                                                 |
-| Group page                                           | `/industry/groups/:id` `BuildGroupPanel.tsx`                                  | Verdict band, Auto Build, Retarget, copy list (per hub), Members, Crafted, Materials + owned overlay   |
-| Retarget group dialog                                | `RetargetGroupDialog.tsx`                                                     | Two-step bulk write of hub/facility/security/system                                                    |
-| Auto Build (group)                                   | `AutoBuildControl.tsx`                                                        | Strategy select + Apply... confirm; per-member                                                         |
-| Group Owned Overlay                                  | group Materials panel                                                         | Ledger on group; nets against rollup                                                                   |
-| Assumed ME / Assumed TE                              | Settings > Industry, gear on Plans tab                                        | Synced settings                                                                                        |
-| Remembered location per activity                     | `facilityDefaults.ts`, `rememberLocationFromEdit.ts`                          | Where next plan starts; no Settings control                                                            |
-| Deep links into plans                                | `Industry.tsx:235`                                                            | `?product=`, `?material=`, seed `me/te/runs/bpPrice`                                                   |
-| Engine                                               | `computeBuildPlan` > `buildVsBuy`, `materials`, `jobCost`, `fees`, `time`     | Pure; recursive sub-builds                                                                             |
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Plan list (ungrouped + groups) | `/industry/plans` `BuildPlanList.tsx` | One flat `<ul>`; groups collapsed by default; per-row Profit / ISK/h / Margin / Verdict / Runs |
+| Create plan by blueprint search | `BlueprintPicker.tsx` over list | Product-name substring, 20 results, "Owned" tag; stays on index |
+| Sort columns | list header `SortHeader` | Profit, ISK/h, Margin; desc, asc, manual; within section only |
+| Drag plan into/out of group | `BuildPlanList.tsx`, `groupDrop.ts` | dnd-kit, pointer only; handle appears after first group exists |
+| Row menu (also right-click / long-press / Shift+F10) | `PlanRow`, `GroupHeader` | Plan: Move to group, Rename, Duplicate, Delete. Group: Rename, Delete group |
+| Inline rename | double-click name or menu | Enter/blur commits, Esc cancels, blank ignored |
+| Create group | toolbar icon | "New group" (`industry.newGroupName`), expanded, empty group persists |
+| Delete group | menu + confirm modal | Confirm only when non-empty; deletes member plans too |
+| Fit Import | toolbar icon, `FitImportDialog.tsx`, `fitImport.ts` | Paste EFT, preview, create group + plans; also opened by Fittings "Manufacture Plan" |
+| Compare mode | toolbar icon, `BuildPlanCompare.tsx` | Check 2+ plans (or whole groups); table, CSV |
+| Plan page: verdict hero | `PlanVerdictHero.tsx` | Net profit big number, qualifiers, Acquisition Verdict pill, Log Production |
+| Setup strip + panel | `PlanSetupStrip.tsx`, `PlanSetupPanel.tsx` | Read-only fact summary; "Edit setup" opens the side panel |
+| Runs input + Break-even runs | Verdict hero (`PlanRunsControl`) | Break-even only when profit < 0 |
+| Build Location picker + Override | `BuildLocationPicker.tsx` | ESI structure/station search; fills facility, system, band |
+| Facility / Build system / Rigs / Facility tax | Plan setup > Build at | Rig match helper modal; tax structures only |
+| Trade hub; Material price basis, %, sale price | Plan setup > Build at; Plan setup > Prices | Sell vs buy side for materials only |
+| Include Reactions + Reaction Location | Plan setup > Reactions at (manufacturing plans) | Second location + rigs + tax |
+| Use group target | Plan setup > Build at (`GroupTargetLink.tsx`) | Per-plan quick-fill from group's last Retarget |
+| Materials panel (errand sections) | `MaterialsTable.tsx` | To buy / Building / Blueprint / Already have; desktop tables, phone ledger |
+| Have / Price inline edit | materials rows | Commit on blur/Enter; revert-price icon; Undo toast |
+| Build instead / Buy instead / Recipe | materials rows | Per-material `buildHere`; make-or-buy advice glyph + tooltip |
+| Auto Build (single plan) | `BuildPlanAutoBuildControl.tsx` | Strategy select applies immediately, whole tree, no confirm |
+| Owned Material Source + Corp Assets + Use all/none | `OwnedStockScopeControl.tsx`, `OwnedStockHint.tsx` | ESI asset detection; scope everywhere/locations |
+| Copy shopping list | Materials toolbar | Multibuy text, tab-separated, leaf materials, blueprints dropped (toast) |
+| Materials CSV/table export | Materials toolbar `TableActionsMenu` | 5 columns incl. make-or-buy |
+| Refresh prices | Materials toolbar | Bumps `refreshTick` |
+| Build recipe modal | `BuildRecipeModal.tsx` | Runs, yield, inputs, time, fees, unit cost, ME; walk nested builds |
+| Blueprint Acquisition modal | `BlueprintAcquisitionModal.tsx` | Owned, Contracts, Market, LP Store, Manual; "Use this blueprint" |
+| Costs & revenue ledger | `ResultsSummary.tsx` (collapsible) | Job fee disclosure, tax, broker, net/gross toggle, break-even, use-or-sell |
+| Calculation Breakdown modal | `CalculationBreakdown.tsx` | Rule + live values per figure |
+| Production Runs panel | `ProductionRunsPanel.tsx` | Log Production, edit, link sales, watch orders, CSV |
+| Auto-link market sales to runs | `autoLinkSales.ts`, `useAutoSaleLinks.ts`, `engine/industry/autoSaleLinks.ts` | Wallet sales FIFO onto the oldest run with room; stored as `auto` sale links; removal ignores the sale |
+| Log production from Active Jobs | `IndustryPlanPage.tsx:59-66`, `BuildPlanDetail.tsx:398` | Router state seeds Log Production form |
+| Group page | `/industry/groups/:id` `BuildGroupPanel.tsx` | Verdict band, Auto Build, Retarget, copy list (per hub), Members, Crafted, Materials + owned overlay |
+| Retarget group dialog | `RetargetGroupDialog.tsx` | Two-step bulk write of hub/facility/security/system |
+| Auto Build (group) | `AutoBuildControl.tsx` | Strategy select + Apply... confirm; per-member |
+| Group Owned Overlay | group Materials panel | Ledger on group; nets against rollup |
+| Assumed ME / Assumed TE | Settings > Industry, gear on Plans tab | Synced settings |
+| Remembered location per activity | `facilityDefaults.ts`, `rememberLocationFromEdit.ts` | Where next plan starts; no Settings control |
+| Deep links into plans | `Industry.tsx:235` | `?product=`, `?material=`, seed `me/te/runs/bpPrice` |
+| Engine | `computeBuildPlan` > `buildVsBuy`, `materials`, `jobCost`, `fees`, `time` | Pure; recursive sub-builds |
 
 ## Purpose and user goal
 
@@ -76,11 +76,11 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 
 ## 2. Routes, entry points, link-ups
 
-| Route                       | Component                                              | Notes                                                                                                                                      |
-| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `/industry/plans`           | `Industry.tsx` Plans tab (`usePageTab(INDUSTRY_TABS)`) | Bare `/industry` resolves here. `src/app/App.tsx:166`                                                                                      |
-| `/industry/plans/:planId`   | `IndustryPlanPage.tsx`                                 | `App.tsx:167`. Not-found / other Character's plan: redirect to Plans tab (`IndustryPlanPage.tsx:93`). No Character: redirect `/characters` |
-| `/industry/groups/:groupId` | `IndustryGroupPage.tsx`                                | `App.tsx:168`. Missing group: redirect to Plans tab (`IndustryGroupPage.tsx:135`)                                                          |
+| Route | Component | Notes |
+| --- | --- | --- |
+| `/industry/plans` | `Industry.tsx` Plans tab (`usePageTab(INDUSTRY_TABS)`) | Bare `/industry` resolves here. `src/app/App.tsx:166` |
+| `/industry/plans/:planId` | `IndustryPlanPage.tsx` | `App.tsx:167`. Not-found / other Character's plan: redirect to Plans tab (`IndustryPlanPage.tsx:93`). No Character: redirect `/characters` |
+| `/industry/groups/:groupId` | `IndustryGroupPage.tsx` | `App.tsx:168`. Missing group: redirect to Plans tab (`IndustryGroupPage.tsx:135`) |
 
 - All three routes UNGATED (`src/app/routeScopes.ts:97,118,119`); panels gate their own scopes. Document title "Industry > Build Plans" for the plan and group routes (`src/app/documentTitle.ts:37-38`); bare `/industry` gets "Industry" (`:31`).
 - Plan + group pages render `IndustryHeader` with `activeTab="plans"` and `tabsActivation="manual"`; picking another tab navigates to that tab's path (`IndustryPlanPage.tsx:112`).
@@ -125,15 +125,15 @@ Host: `src/routes/Industry.tsx` (Plans branch `Industry.tsx:653`). Chrome above 
 
 Header strip (`BuildPlanList.tsx:979`): not a table (flat `<ul>` so screen readers do not hear nested lists).
 
-| Column   | Plan row                                                                                                          | Group row                                                                       | Breakpoint | Sort |
-| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------- | ---- |
-| Name     | name button (click opens, double-click renames), tooltip full name                                                | name button + caret toggle                                                      | always     | no   |
-| Profit   | `result.profit` after fees (same as plan hero), sign + tone, `IskAmount`                                          | sum of members' profit (`BuildGroupRollup.profit` via `computeGroupIndexStats`) | always     | yes  |
-| ISK/h    | `iskPerHour`                                                                                                      | blank                                                                           | `lg` up    | yes  |
-| Margin   | `marginPct` 1 decimal                                                                                             | blank                                                                           | `lg` up    | yes  |
-| Verdict  | Build/Buy/Unknown tag from `result.recommendation` (Acquisition Verdict); tooltip build vs buy totals (tap opens) | same, group rollup verdict                                                      | `sm` up    | no   |
-| Runs     | plan's own `runs` input ("—" when 0), not logged runs                                                             | blank                                                                           | `sm` up    | no   |
-| Trailing | `RowMoreActions` ⋮                                                                                                | ⋮                                                                               | always     |      |
+| Column | Plan row | Group row | Breakpoint | Sort |
+| --- | --- | --- | --- | --- |
+| Name | name button (click opens, double-click renames), tooltip full name | name button + caret toggle | always | no |
+| Profit | `result.profit` after fees (same as plan hero), sign + tone, `IskAmount` | sum of members' profit (`BuildGroupRollup.profit` via `computeGroupIndexStats`) | always | yes |
+| ISK/h | `iskPerHour` | blank | `lg` up | yes |
+| Margin | `marginPct` 1 decimal | blank | `lg` up | yes |
+| Verdict | Build/Buy/Unknown tag from `result.recommendation` (Acquisition Verdict); tooltip build vs buy totals (tap opens) | same, group rollup verdict | `sm` up | no |
+| Runs | plan's own `runs` input ("—" when 0), not logged runs | blank | `sm` up | no |
+| Trailing | `RowMoreActions` ⋮ | ⋮ | always |  |
 
 - Sort cycle per column: desc, asc, back to manual order (`cycleSort`, `BuildPlanList.tsx:782`). Unpriced rows sink either direction. Sorts members within each group and the ungrouped block; group rows keep manual order. Sort state is component state (lost on navigation).
 - Group row order = `sync.industryBuildGroups` order; no UI to reorder groups. Plan manual order = Dexie return order; there is no plan reorder UI, only group moves.
@@ -220,8 +220,7 @@ Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any it
 
 ### 6.2 Setup strip and panel (`PlanSetupStrip.tsx`, `PlanSetupPanel.tsx`)
 
-A read-only fact list under the verdict hero (ME/TE only when no blueprint row exists and manufacturing, Build location or facility - system - band, Rig + Tax for structures, Reaction location, Trade hub, Material price basis and %). "Edit setup" opens a right `SlideOver` ("Plan setup", `setupSection` state), scrolled to the section asked for (the reaction location line opens it at Reactions at). Each section repeats its current value at the right of its heading. The page makes room for it from 80rem; on a phone it is a full-height sheet.
-In the panel:
+A read-only fact list under the verdict hero (ME/TE only when no blueprint row exists and manufacturing, Build location or facility - system - band, Rig + Tax for structures, Reaction location, Trade hub, Material price basis and %). "Edit setup" opens a right `SlideOver` ("Plan setup", `setupSection` state), scrolled to the section asked for (the reaction location line opens it at Reactions at). Each section repeats its current value at the right of its heading. The page makes room for it from 80rem; on a phone it is a full-height sheet. In the panel:
 
 - At the top, when owned copies don't cover the runs: `BpcCoverageWarning`. Runs and "Break-even runs" live in the verdict hero (`PlanRunsControl`), not the panel: Break-even shows when `pricesReady` and profit < 0 (`breakEvenRuns.ts`: double then bisect up to `MAX_JOB_RUNS`; may miss a profitable pocket); if none found shows "No break even found up to {{max}} runs." (role=status). ME/TE are not inputs (see 6.5 Blueprint row; #838).
 - Build at, with `GroupTargetLink` ("Use group target", only when plan is in a group with a snapshot it does not match; tooltip names target) :
@@ -295,8 +294,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 
 ### 6.8 Costs & revenue panel (`ResultsSummary.tsx`, collapsible, open by default at desktop width (`useIsDesktop`, 64rem), folded below it; pilot toggle overrides)
 
-Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #948). Header ⓘ ("Calculations?", `breakdownTrigger`) opens Calculation Breakdown.
-Open:
+Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #948). Header ⓘ ("Calculations?", `breakdownTrigger`) opens Calculation Breakdown. Open:
 
 - Warnings: unpriced materials count; product unpriced (Market link).
 - Cost stack: Material cost; "Buying the N parts built here instead" (only when the plan builds parts and every one has a price: how much more or less buying them ready-made would cost than building them, `builtParts`); Job fee disclosure (EIV, Cost index fee, SCC surcharge 4%, Facility tax; tooltip "can be off by up to +/- X ISK" from 4-decimal index rounding); Total cost; Total volume (m3, "at least" when unknown); Time; Cost index at <system> (tooltip).
@@ -340,28 +338,27 @@ Row action in Active Jobs resolves the job's blueprint to the Character's plans:
 
 ## 7. Dialogs and modals index
 
-| Dialog                                                                         | Opened from                                 | Contents                                                                                                                                   |
-| ------------------------------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Delete group                                                                   | list group menu                             | Confirm text, Cancel, Delete group (`Industry.tsx:695`)                                                                                    |
-| Fit Import                                                                     | list toolbar, Fittings export               | sec 4                                                                                                                                      |
-| Calculation Breakdown                                                          | Costs panel ⓘ, row ⓘ (break-even, sell net) | sec 6.9                                                                                                                                    |
-| Build recipe                                                                   | materials "Recipe"                          | sec 6.6                                                                                                                                    |
-| Blueprint Acquisition                                                          | materials Blueprint row                     | sec 6.7                                                                                                                                    |
-| Rig match                                                                      | Setup rig row                               | sec 6.4                                                                                                                                    |
-| Log Production / Edit run / Delete run / Link sale / Watch order / Manual sale | plan hero, Production Runs panel            | sec 6.10                                                                                                                                   |
-| Retarget group                                                                 | group page Retarget icon                    | sec 8                                                                                                                                      |
-| Auto Build confirm                                                             | group "Apply..."                            | "This will replace every build/buy choice on N plan(s) in this group, including any you made by hand. Continue?" (`autoBuildConfirmGroup`) |
-| Log production from job                                                        | Active Jobs                                 | sec 6.14                                                                                                                                   |
-| Skill gate popover                                                             | gate chip                                   | sec 6.13                                                                                                                                   |
-| Group Owned Overlay                                                            | (inline in group Materials, not modal)      | sec 5.1                                                                                                                                    |
+| Dialog | Opened from | Contents |
+| --- | --- | --- |
+| Delete group | list group menu | Confirm text, Cancel, Delete group (`Industry.tsx:695`) |
+| Fit Import | list toolbar, Fittings export | sec 4 |
+| Calculation Breakdown | Costs panel ⓘ, row ⓘ (break-even, sell net) | sec 6.9 |
+| Build recipe | materials "Recipe" | sec 6.6 |
+| Blueprint Acquisition | materials Blueprint row | sec 6.7 |
+| Rig match | Setup rig row | sec 6.4 |
+| Log Production / Edit run / Delete run / Link sale / Watch order / Manual sale | plan hero, Production Runs panel | sec 6.10 |
+| Retarget group | group page Retarget icon | sec 8 |
+| Auto Build confirm | group "Apply..." | "This will replace every build/buy choice on N plan(s) in this group, including any you made by hand. Continue?" (`autoBuildConfirmGroup`) |
+| Log production from job | Active Jobs | sec 6.14 |
+| Skill gate popover | gate chip | sec 6.13 |
+| Group Owned Overlay | (inline in group Materials, not modal) | sec 5.1 |
 
 ## 8. Retarget group (`RetargetGroupDialog.tsx`, `retargetPatch.ts`, `buildGroupActions.ts:54`)
 
 Two steps in one Modal "Retarget <group>".
 
 1. Form: hint, `BuildLocationPicker` (activity manufacturing; Override: Facility select lists all six presets, Build system), Trade hub, Rig slots (structure only), Facility tax (structure only, blur commit, unedited = leave plans' own). Continue.
-2. Preview: list of the group's plans with checkboxes (all checked by default) and each plan's current hub/facility/system; Back, Cancel, Apply.
-   Apply: `patchBuildPlans` writes hub, facility, security, build system id/name, picked place, rig fit + tax (structure) or cleared rig/tax (NPC) to the checked plans only; saves `BuildGroupSnapshot` on the group (`withGroupSnapshot`), which seeds the next Retarget and the per-plan "Use group target" quick-fill (`GroupTargetLink` hides once the plan matches, `planMatchesSnapshot`). Not a continuing policy; each plan owns its values after.
+2. Preview: list of the group's plans with checkboxes (all checked by default) and each plan's current hub/facility/system; Back, Cancel, Apply. Apply: `patchBuildPlans` writes hub, facility, security, build system id/name, picked place, rig fit + tax (structure) or cleared rig/tax (NPC) to the checked plans only; saves `BuildGroupSnapshot` on the group (`withGroupSnapshot`), which seeds the next Retarget and the per-plan "Use group target" quick-fill (`GroupTargetLink` hides once the plan matches, `planMatchesSnapshot`). Not a continuing policy; each plan owns its values after.
 
 ## 9. Auto Build (`autoMakeOrBuy.ts`, `autoBuildGroup.ts`, `craftScope.ts`)
 
@@ -381,33 +378,33 @@ Two steps in one Modal "Retarget <group>".
 
 ## 11. Settings that drive plans
 
-| Setting                                                                                      | Where                                                                                                            | Effect                                                                                      |
-| -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Assumed ME for blueprints you don't own                                                      | Settings > Industry; gear on Plans and (ME only) Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
-| Assumed TE                                                                                   | same, Plans only (`assumedTe.ts`)                                                                                | 0-20, default 0. Seeds a new plan's own TE; sub-builds stay TE 0                            |
-| Remembered Location (manufacturing / reaction)                                               | no control; written by plan-page edits                                                                           | New plan's facility, rigs, tax, band, system, place                                         |
-| Corp Assets                                                                                  | per plan chip                                                                                                    | Needs corp Director role (`canReadAssets`, `corpOwnedStock.ts`)                             |
-| BPC Sourcing settings                                                                        | Sourcing tab                                                                                                     | Feeds Blueprint Acquisition offers                                                          |
+| Setting | Where | Effect |
+| --- | --- | --- |
+| Assumed ME for blueprints you don't own | Settings > Industry; gear on Plans and (ME only) Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
+| Assumed TE | same, Plans only (`assumedTe.ts`) | 0-20, default 0. Seeds a new plan's own TE; sub-builds stay TE 0 |
+| Remembered Location (manufacturing / reaction) | no control; written by plan-page edits | New plan's facility, rigs, tax, band, system, place |
+| Corp Assets | per plan chip | Needs corp Director role (`canReadAssets`, `corpOwnedStock.ts`) |
+| BPC Sourcing settings | Sourcing tab | Feeds Blueprint Acquisition offers |
 | Gear fields gate on store hydration (spinner) so a click cannot write the default over disk. |
 
 ## 12. Data sources and scopes
 
-| Data                                                                       | Source                                                                                         | Scope / notes                                                                                        |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Blueprint catalog, types, pi.json, volumes                                 | baked SDE JSON (`loadBlueprintCatalog`, `loadPi`)                                              | none                                                                                                 |
-| Hub sell/buy prices                                                        | Fuzzwork aggregates via `src/market/prices.ts` (`loadMarketSnapshots`, one call per hub batch) | none; ADR 0002                                                                                       |
-| Adjusted prices (EIV)                                                      | ESI `GET /markets/prices`                                                                      | public                                                                                               |
-| System cost indices                                                        | ESI `GET /industry/systems`                                                                    | public; TTL cache; null = offline signal                                                             |
-| Owned blueprints                                                           | `getCharacterBlueprints`                                                                       | `esi-characters.read_blueprints.v1` (reauth banner)                                                  |
-| Corp blueprints                                                            | `getCorporationBlueprints`                                                                     | `esi-corporations.read_blueprints.v1` (per-plan Corp Assets)                                         |
-| Owned stock                                                                | `getCharacterAssets` (whole account)                                                           | `esi-assets.read_assets.v1`                                                                          |
-| Corp stock                                                                 | `getCorporationAssets`                                                                         | `esi-assets.read_corporation_assets.v1` + Director role (`esi-characters.read_corporation_roles.v1`) |
-| Skills, implants (modifiers)                                               | `getCharacterSkills`, `getCharacterImplants` (effective levels)                                | `esi-skills.read_skills.v1`, `esi-clones.read_implants.v1` (missing: implants note)                  |
-| Standings (broker fee)                                                     | `getCharacterStandings`                                                                        | `esi-characters.read_standings.v1` (missing: "assumes base standings" note)                          |
-| Location search / structures                                               | `getCharacterSearch`, `getUniverseStructure`                                                   | `esi-search.search_structures.v1`, `esi-universe.read_structures.v1`                                 |
-| Job slots                                                                  | skills + industry jobs                                                                         | `esi-industry.read_character_jobs.v1` (other doc)                                                    |
-| BPC contracts, LP offers, region market (acquisition)                      | Public Contract Offers snapshot (Firestore), LP store, order book                              | other doc                                                                                            |
-| Plans, groups, runs                                                        | Dexie + Firestore sync                                                                         | local-first                                                                                          |
+| Data | Source | Scope / notes |
+| --- | --- | --- |
+| Blueprint catalog, types, pi.json, volumes | baked SDE JSON (`loadBlueprintCatalog`, `loadPi`) | none |
+| Hub sell/buy prices | Fuzzwork aggregates via `src/market/prices.ts` (`loadMarketSnapshots`, one call per hub batch) | none; ADR 0002 |
+| Adjusted prices (EIV) | ESI `GET /markets/prices` | public |
+| System cost indices | ESI `GET /industry/systems` | public; TTL cache; null = offline signal |
+| Owned blueprints | `getCharacterBlueprints` | `esi-characters.read_blueprints.v1` (reauth banner) |
+| Corp blueprints | `getCorporationBlueprints` | `esi-corporations.read_blueprints.v1` (per-plan Corp Assets) |
+| Owned stock | `getCharacterAssets` (whole account) | `esi-assets.read_assets.v1` |
+| Corp stock | `getCorporationAssets` | `esi-assets.read_corporation_assets.v1` + Director role (`esi-characters.read_corporation_roles.v1`) |
+| Skills, implants (modifiers) | `getCharacterSkills`, `getCharacterImplants` (effective levels) | `esi-skills.read_skills.v1`, `esi-clones.read_implants.v1` (missing: implants note) |
+| Standings (broker fee) | `getCharacterStandings` | `esi-characters.read_standings.v1` (missing: "assumes base standings" note) |
+| Location search / structures | `getCharacterSearch`, `getUniverseStructure` | `esi-search.search_structures.v1`, `esi-universe.read_structures.v1` |
+| Job slots | skills + industry jobs | `esi-industry.read_character_jobs.v1` (other doc) |
+| BPC contracts, LP offers, region market (acquisition) | Public Contract Offers snapshot (Firestore), LP store, order book | other doc |
+| Plans, groups, runs | Dexie + Firestore sync | local-first |
 | Refresh tokens stay in Dexie only; none of the above sends them elsewhere. |
 
 ## 13. Engine (`src/engine/industry`, pure)
@@ -469,27 +466,26 @@ Verdicts (`buildVsBuy.ts:107-154`)
 
 ### 13.2 Why-decisions (rationale index)
 
-| Decision                                                       | File                                                                               | Why                                                                                                                                                               |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Two verdicts + gross/net toggle                                | `docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md`                       | Build-vs-buy is an acquisition question (no fees); sell profitability is a market question (net). They can disagree. Break-even stays net                         |
-| Verdict-first page, Setup fold, ledger beside materials        | `20260906-091110-industry-page-reads-verdict-first.md`                             | A plan is edited once, read many times                                                                                                                            |
-| Job fee uses build system not hub                              | `20260905-000835-*`                                                                | Hub-priced fee overstated 3x for builders away from their hub                                                                                                     |
-| One-level sub-builds -> recursive                              | `20260904-235527-*` (superseded), `20260906-205900-*`                              | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors                                                                                    |
-| Blueprint cost is a material row, tier = cost-minimization     | `20260911-073307-*`                                                                | Free-blueprint assumption understated cost; row inherits `overridePrice` for free                                                                                 |
-| Blueprint cost counts by default, everywhere                   | `20260911-150427-*`                                                                | Was only wired to plan page (a bug); toggle zeroes cost, never reverts tier                                                                                       |
-| Assumed ME reaches sub-jobs; assumed TE seeds the plan only    | `20260909-090113-*`                                                                | Cost compounds down the tree; sub-job TE hardcoded 0 per sub-builds decision                                                                                      |
-| Group membership on plan, names in synced setting              | `20260908-211916-*`                                                                | One writer per fact; empty groups persist                                                                                                                         |
-| Group Owned Overlay replaces per-plan owned stock on groups    | `20260909-212724-*`                                                                | Avoids double-claiming one stock across members; display-only netting                                                                                             |
-| Mixed-hub groups: multibuy per hub                             | `20260909-083512-*`                                                                | Group does not own hub; copy per hub instead of overriding                                                                                                        |
-| Group delete cascades                                          | `20260923-132836-deleting-a-build-group-*`                                         | Supersedes the "orphan members" text in `docs/plans/build-groups.md`                                                                                              |
-| Auto Build strategy/scope (no depth)                           | `20260909-212715-*`, `20260910-220447-*`, `20260910-225348-*`, `20260910-144945-*` | Depth was unused; single plan applies immediately                                                                                                                 |
-| Reactions as activity + Reaction Location                      | `20260905-130600-*`, `20260910-082559-*`, `20260910-094623-*`                      | Second facility context so reaction sub-jobs do not inherit complex bonuses                                                                                       |
-| Plan lenses (hub, price basis) are part of the plan            | `20260903-045635-*`, `20260905-223106-*`                                           | Same blueprint, different place/market = different plan                                                                                                           |
-| New plans inherit last location                                | `20260905-195331-*`                                                                | Remembered Location per activity                                                                                                                                  |
-| Plan times match in-game queue                                 | `20260902-205013-*`                                                                | Character skills, implants in time math                                                                                                                           |
-| Seeded plans: listing's numbers win                            | `20260909-090559-*`                                                                | Offer ME/TE/runs/price override defaults                                                                                                                          |
-| Dragging into group is pointer-only; menu is the keyboard path | `20260908-234014-*`                                                                | WCAG 2.5.7 alternative                                                                                                                                            |
-| Spec for groups/Fit Import                                     | `docs/plans/build-groups.md`                                                       | Partly stale: owned-stock "sum, never re-net / over-claim warning" is replaced by the overlay; delete semantics replaced; group-row member count/hull never built |
+| Decision | File | Why |
+| --- | --- | --- |
+| Two verdicts + gross/net toggle | `docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md` | Build-vs-buy is an acquisition question (no fees); sell profitability is a market question (net). They can disagree. Break-even stays net |
+| Verdict-first page, Setup fold, ledger beside materials | `20260906-091110-industry-page-reads-verdict-first.md` | A plan is edited once, read many times |
+| Job fee uses build system not hub | `20260905-000835-*` | Hub-priced fee overstated 3x for builders away from their hub |
+| One-level sub-builds -> recursive | `20260904-235527-*` (superseded), `20260906-205900-*` | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors |
+| Blueprint cost is a material row, tier = cost-minimization | `20260911-073307-*` | Free-blueprint assumption understated cost; row inherits `overridePrice` for free |
+| Blueprint cost counts by default, everywhere | `20260911-150427-*` | Was only wired to plan page (a bug); toggle zeroes cost, never reverts tier |
+| Assumed ME reaches sub-jobs; assumed TE seeds the plan only | `20260909-090113-*` | Cost compounds down the tree; sub-job TE hardcoded 0 per sub-builds decision |
+| Group membership on plan, names in synced setting | `20260908-211916-*` | One writer per fact; empty groups persist |
+| Group Owned Overlay replaces per-plan owned stock on groups | `20260909-212724-*` | Avoids double-claiming one stock across members; display-only netting |
+| Mixed-hub groups: multibuy per hub | `20260909-083512-*` | Group does not own hub; copy per hub instead of overriding |
+| Group delete cascades | `20260923-132836-deleting-a-build-group-*` | Members go with the group |
+| Auto Build strategy/scope (no depth) | `20260909-212715-*`, `20260910-220447-*`, `20260910-225348-*`, `20260910-144945-*` | Depth was unused; single plan applies immediately |
+| Reactions as activity + Reaction Location | `20260905-130600-*`, `20260910-082559-*`, `20260910-094623-*` | Second facility context so reaction sub-jobs do not inherit complex bonuses |
+| Plan lenses (hub, price basis) are part of the plan | `20260903-045635-*`, `20260905-223106-*` | Same blueprint, different place/market = different plan |
+| New plans inherit last location | `20260905-195331-*` | Remembered Location per activity |
+| Plan times match in-game queue | `20260902-205013-*` | Character skills, implants in time math |
+| Seeded plans: listing's numbers win | `20260909-090559-*` | Offer ME/TE/runs/price override defaults |
+| Dragging into group is pointer-only; menu is the keyboard path | `20260908-234014-*` | WCAG 2.5.7 alternative |
 
 ### 13.3 Test-covered behavior (where to look)
 
@@ -526,29 +522,23 @@ Plan page
 - Make-or-buy advice is one level deep at hub prices while the plan resolves recursively; sub-build time quoted at TE 0 and assumed TE does not reach sub-builds (documented, `assumedTe.ts`, `makeOrBuy.ts`).
 - Rig model has one bonus table (`types.ts` RIG_KIND_BONUS, sourced as Standup M-Set) shared by manufacturing and reactor rigs, 3 slots, no per-rig names beyond ME/TE T1/T2.
 - Alpha clone tax ignored (Omega assumed, `jobCost.ts`).
-- Prices need live adjusted prices + cost index; offline shows only materials + time.
-  List
+- Prices need live adjusted prices + cost index; offline shows only materials + time. List
 - No text filter / search over existing plans (the only search creates), no CSV export of the index, no column for blueprint/ME/TE/hub.
 - Loading, unpriceable and error all render "—" / Unknown (no distinct loading state); no refresh control or Data Age on the index.
 - Single plan Delete has no confirm and no Undo (`Industry.tsx:419`); duplicate/rename/delete stay on index with no toast.
-- Group header shows no member count or hull although `docs/plans/build-groups.md:310-330` specified both; groups cannot be reordered in UI.
+- Group header shows no member count or hull (the original spec had both); groups cannot be reordered in UI.
 - Blueprint picker: 20 results, no "more" message, no arrow-key navigation, product-name search only.
 - Sort state not persisted; plans have no manual reorder, only group moves.
-- Drag handle is pointer-only and hidden until a group exists (menu path is the alternative).
-  Group page
+- Drag handle is pointer-only and hidden until a group exists (menu path is the alternative). Group page
 - No Price / Line total columns in the group buy table (only need, volume, owned, still to buy); headline is the Acquisition Verdict only, while the list row shows summed Sale Profitability for the same group (two different measures).
 - No rename / delete / add plan on the group page; Members panel only links out.
 - Phone hides only the Volume column; per-row owned entry works on phone (#2843).
 - Retarget facility list is unfiltered (`RetargetGroupDialog.tsx:190`) and `retargetPatch` writes the facility to every checked plan without checking activity, so a manufacturing facility can land on a reaction plan or vice versa.
 - Auto Build for group: confirm names the plan count and that hand picks are replaced; no preview; no per-member opt-out.
-- Mixed-hub group: whole-group copy disabled by design; no way to re-home a member from the group page.
-- `docs/plans/build-groups.md` stale: says delete orphans members (code cascades, decision `20260923-132836`), "Compare" selection model/lastOpenedPlan text predates routes per page.
-  Compare
+- Mixed-hub group: whole-group copy disabled by design; no way to re-home a member from the group page. Compare
 - `comparing` view and ticked ids are component state, not in the URL (only `plans.compare` bool is); not deep-linkable, lost on reload.
-- Table shows no hub / facility / ME / TE column, so two plans priced at different places are not distinguishable; no gross/net toggle.
-  Cross-cutting
+- Table shows no hub / facility / ME / TE column, so two plans priced at different places are not distinguishable; no gross/net toggle. Cross-cutting
 - No Industry keyboard shortcuts beyond global `go-to-industry`.
-- `docs/UX-REVIEW.md` §6 predates the verdict-first page; its chip/jargon findings are mostly resolved (tooltips + Calculation Breakdown), its owned-blueprint chip finding is now the Blueprint row.
 
 ## 16. Interview Q&A
 

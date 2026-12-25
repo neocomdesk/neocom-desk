@@ -2,21 +2,21 @@
 
 User goal: send someone a short URL to an appraisal, a fitting, a D-Scan or a Survey; the recipient (account or not) sees it read-only (a Survey also takes new scans) and can open it in the app.
 
-| Route / piece                                                     | What                                                   | Where                                                     |
-| ----------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------- |
-| `/s/:shareId` (+ legacy `/share/:shareId`)                        | Stored Share Link, 6-char key, 7 days                  | `src/routes/SharedLink.tsx`                               |
-| `/share/fitting?f=<code>`                                         | Permanent Fitting Share Code URL, no storage or expiry | `src/routes/FittingShared.tsx`                            |
-| `/share/fitting?fit=<fit text>`                                   | EFT, ship DNA or killmail URL, redirected to `?f=`     | `FittingTextRedirect`; templates in `deep-links.md`       |
-| Create: Appraisal "Copy Share Link"                               | `createShareLink`                                      | `src/features/market/AppraisalPanel.tsx:191`              |
-| Create: Fittings Export "Copy Share Link" / "Copy permanent link" |                                                        | `src/features/fittings/useFittingExport.ts:64`            |
-| Create: D-Scan share button (`dscan`)                             | raw scan text, max 50,000 chars                        | `src/features/travel/PilotListView.tsx:508`               |
-| Create: Survey start (`survey`)                                   | `startSurvey`, payload owner name                      | `src/features/survey/surveyStore.ts:71`                   |
-| Shared Appraisal screen                                           | read-only table, totals, export                        | `src/features/market/AppraisalShareScreen.tsx`            |
-| Shared Fitting view                                               | stats at all skills V, modules, Copy Fitting           | `FittingShared.tsx FittingShareView`                      |
-| Shared D-Scan screen                                              | Fleet board; Open Neocom Desk re-pastes it             | `src/features/travel/DscanShareScreen.tsx`                |
-| Shared Survey screen                                              | live board; anyone with the link can add a scan        | `src/features/survey/SurveyShareScreen.tsx`               |
-| Frame + "Open Neocom Desk"                                        |                                                        | `src/features/share/ShareShell.tsx`                       |
-| Store                                                             | Firestore `shares/{id}`                                | `src/features/share/shareStore.ts`, `firestore.rules:243` |
+| Route / piece | What | Where |
+| --- | --- | --- |
+| `/s/:shareId` (+ legacy `/share/:shareId`) | Stored Share Link, 6-char key, 7 days | `src/routes/SharedLink.tsx` |
+| `/share/fitting?f=<code>` | Permanent Fitting Share Code URL, no storage or expiry | `src/routes/FittingShared.tsx` |
+| `/share/fitting?fit=<fit text>` | EFT, ship DNA or killmail URL, redirected to `?f=` | `FittingTextRedirect`; templates in `deep-links.md` |
+| Create: Appraisal "Copy Share Link" | `createShareLink` | `src/features/market/AppraisalPanel.tsx:191` |
+| Create: Fittings Export "Copy Share Link" / "Copy permanent link" |  | `src/features/fittings/useFittingExport.ts:64` |
+| Create: D-Scan share button (`dscan`) | raw scan text, max 50,000 chars | `src/features/travel/PilotListView.tsx:508` |
+| Create: Survey start (`survey`) | `startSurvey`, payload owner name | `src/features/survey/surveyStore.ts:71` |
+| Shared Appraisal screen | read-only table, totals, export | `src/features/market/AppraisalShareScreen.tsx` |
+| Shared Fitting view | stats at all skills V, modules, Copy Fitting | `FittingShared.tsx FittingShareView` |
+| Shared D-Scan screen | Fleet board; Open Neocom Desk re-pastes it | `src/features/travel/DscanShareScreen.tsx` |
+| Shared Survey screen | live board; anyone with the link can add a scan | `src/features/survey/SurveyShareScreen.tsx` |
+| Frame + "Open Neocom Desk" |  | `src/features/share/ShareShell.tsx` |
+| Store | Firestore `shares/{id}` | `src/features/share/shareStore.ts`, `firestore.rules:243` |
 
 Both routes sit outside `RequireCharacter`/`ScopeGate` (`src/app/App.tsx:360-370`; `routeScopes.test.ts` asserts the exemption). The literal `/share/fitting` outranks `:shareId`.
 
