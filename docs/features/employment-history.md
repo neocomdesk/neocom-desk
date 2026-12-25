@@ -2,13 +2,13 @@
 
 Route `/employment-history` (`src/routes/EmploymentHistory.tsx`). Third tab of the Character overview; sub-view of Overview in nav (`src/app/navDestinations.ts:118`). UNGATED: public endpoint (`src/app/routeScopes.ts:126`).
 
-| Feature                                                                         | Where                                                            |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Shared header + sub-nav                                                         | `CharacterHeader`, `OverviewSubNav`                              |
-| Summary figures, then the career timeline (also the Public Info Employment tab) | `EmploymentSummaryChips`, `EmploymentTimeline`                   |
-| CURRENT / RETURNED / SHORT STAY words                                           | `EmploymentTimeline`, flags from `deriveEmploymentHistoryRows`   |
-| Corporation name = Show Info link                                               | `CorporationLink`                                                |
-| Data age (beside the name), Refresh and Export (beside the bell)                | `CharacterHeader` `aside` / `actions`, `employmentHistoryCsv.ts` |
+| Feature | Where |
+| --- | --- |
+| Shared header + sub-nav | `CharacterHeader`, `OverviewSubNav` |
+| Summary figures, then the career timeline (also the Public Info Employment tab) | `EmploymentSummaryChips`, `EmploymentTimeline` |
+| CURRENT / RETURNED / SHORT STAY words | `EmploymentTimeline`, flags from `deriveEmploymentHistoryRows` |
+| Corporation name = Show Info link | `CorporationLink` |
+| Data age (beside the name), Refresh and Export (beside the bell) | `CharacterHeader` `aside` / `actions`, `employmentHistoryCsv.ts` |
 
 ## Purpose and user goal
 

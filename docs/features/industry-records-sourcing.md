@@ -14,26 +14,26 @@ Where brief items actually live (code differs from the obvious guess):
 
 ## 1. Summary table
 
-| Feature                                    | Where                                                                                                                 | Notes                                                                                                         |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Industry shell, 4-tab strip                | `/industry/{plans,records,sourcing,opportunities}` `src/routes/Industry.tsx`, `IndustryHeader.tsx`, `industryTabs.ts` | Tab = path segment (ADR 0015). Header + Jobs panel shared with plan/group pages                               |
-| Per-tab settings gear                      | `IndustryHeader.tsx` `tabSettings`                                                                                    | plans: IndustrySettingsForm; opportunities: assumed-ME only; sourcing: BpcSourcingSettingsForm; records: none |
-| Blueprints reauth banner                   | `IndustryHeader.tsx`                                                                                                  | GrantBanner for `getCharacterBlueprints`; all tabs                                                            |
-| Deep links `?product=` `?material=` + seed | `Industry.tsx`, `planSeed.ts`                                                                                         | Opens/creates plan, redirects to plan page                                                                    |
-| Jobs panel                                 | header, all tabs `ActiveJobsPanel.tsx`                                                                                | Personal + corp jobs, filters, CSV, slot readout, Log production                                              |
-| Log production from job                    | job row button, `LogProductionFromJobDialog.tsx`, `logProductionFromJob.ts`                                           | Finished mfg/reaction personal jobs only; 0/1/many plan resolve                                               |
-| Production Log (Logs)                      | `/industry/logs` `ProductionLogPanel.tsx`                                                                             | Totals, profit chart, By item table, folded All runs table, date range, 2 CSVs                                |
-| Sold split button + modals                 | Logs runs table `SaleLinkingControls.tsx`, `useSaleLinking.ts`                                                        | Link Past Sale, Watch Open Order, Manual Sale, Delete run                                                     |
-| Realized profit breakdown                  | `RealizedProfitCell` / `RealizedProfitBreakdown.tsx`                                                                  | Modal per run                                                                                                 |
-| BPC Sourcing search                        | `/industry/sourcing` `BpcSourcingPanel.tsx`                                                                           | 5 sources, filters, autocomplete, strip, 200-row table, CSV                                                   |
-| BPC contract detail modal                  | `BpcContractModal.tsx` -> `PublicContractDetailModal`                                                                 | Row click on contract rows                                                                                    |
-| BPO badge/cards                            | `BpoBadge.tsx`, `BpoCard.tsx`, `bpoAvailability.ts`                                                                   | Contract + market originals                                                                                   |
-| Build Opportunities (Corp projects view)   | `corpProjects/CorpProjectsPanel.tsx`                                                                                  | Open manufacture Corporation Projects as a buyer, profit at cap, compare seeding                              |
-| Build Opportunities (Ranked)               | `/industry/opportunities` `OpportunitiesPanel.tsx`                                                                    | Owned blueprints ranked by ISK/hour, compare seeding, CSV                                                     |
-| All owned view                             | `OwnedBlueprintsPanel.tsx`                                                                                            | Library of owned BPO/BPC (+corp), column picker, CSV                                                          |
-| Market-Wide Build Opportunities            | `MarketWideOpportunitiesPanel.tsx`                                                                                    | Opt-in scan, filters, paging by 200, CSV                                                                      |
-| Phone card lists                           | `MobileOpportunityList`, `MobileOwnedBlueprintList`, `MobileMarketWideList`, `MobileSortToolbar`                      | Cards, sort menu, identical-copy folding                                                                      |
-| Blueprint Acquisition modal                | mounted by `BuildPlanDetail.tsx`; logic in `BlueprintAcquisitionModal.tsx`                                            | Link-up only; shared row builders with BPC Sourcing                                                           |
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Industry shell, 4-tab strip | `/industry/{plans,records,sourcing,opportunities}` `src/routes/Industry.tsx`, `IndustryHeader.tsx`, `industryTabs.ts` | Tab = path segment (ADR 0015). Header + Jobs panel shared with plan/group pages |
+| Per-tab settings gear | `IndustryHeader.tsx` `tabSettings` | plans: IndustrySettingsForm; opportunities: assumed-ME only; sourcing: BpcSourcingSettingsForm; records: none |
+| Blueprints reauth banner | `IndustryHeader.tsx` | GrantBanner for `getCharacterBlueprints`; all tabs |
+| Deep links `?product=` `?material=` + seed | `Industry.tsx`, `planSeed.ts` | Opens/creates plan, redirects to plan page |
+| Jobs panel | header, all tabs `ActiveJobsPanel.tsx` | Personal + corp jobs, filters, CSV, slot readout, Log production |
+| Log production from job | job row button, `LogProductionFromJobDialog.tsx`, `logProductionFromJob.ts` | Finished mfg/reaction personal jobs only; 0/1/many plan resolve |
+| Production Log (Logs) | `/industry/logs` `ProductionLogPanel.tsx` | Totals, profit chart, By item table, folded All runs table, date range, 2 CSVs |
+| Sold split button + modals | Logs runs table `SaleLinkingControls.tsx`, `useSaleLinking.ts` | Link Past Sale, Watch Open Order, Manual Sale, Delete run |
+| Realized profit breakdown | `RealizedProfitCell` / `RealizedProfitBreakdown.tsx` | Modal per run |
+| BPC Sourcing search | `/industry/sourcing` `BpcSourcingPanel.tsx` | 5 sources, filters, autocomplete, strip, 200-row table, CSV |
+| BPC contract detail modal | `BpcContractModal.tsx` -> `PublicContractDetailModal` | Row click on contract rows |
+| BPO badge/cards | `BpoBadge.tsx`, `BpoCard.tsx`, `bpoAvailability.ts` | Contract + market originals |
+| Build Opportunities (Corp projects view) | `corpProjects/CorpProjectsPanel.tsx` | Open manufacture Corporation Projects as a buyer, profit at cap, compare seeding |
+| Build Opportunities (Ranked) | `/industry/opportunities` `OpportunitiesPanel.tsx` | Owned blueprints ranked by ISK/hour, compare seeding, CSV |
+| All owned view | `OwnedBlueprintsPanel.tsx` | Library of owned BPO/BPC (+corp), column picker, CSV |
+| Market-Wide Build Opportunities | `MarketWideOpportunitiesPanel.tsx` | Opt-in scan, filters, paging by 200, CSV |
+| Phone card lists | `MobileOpportunityList`, `MobileOwnedBlueprintList`, `MobileMarketWideList`, `MobileSortToolbar` | Cards, sort menu, identical-copy folding |
+| Blueprint Acquisition modal | mounted by `BuildPlanDetail.tsx`; logic in `BlueprintAcquisitionModal.tsx` | Link-up only; shared row builders with BPC Sourcing |
 
 ## Purpose and user goal
 
@@ -107,7 +107,6 @@ Observed gaps:
 - Log production is personal jobs only (comment cites decision `20260905-181537-production-log-row-per-allocation-sync-accept-wallet`); corp job rows have no action.
 - Header ghost-reauth for corp scope is intentionally absent (decision `20260929-184545-no-note-for-corp-jobs-nobody-here-can`).
 - No row context menu or row click on a job; ItemInfoLink only.
-- UX-REVIEW §2 noted empty state with no reconnect action; code now renders `GrantBanner` with an action (historical).
 
 ## 4. Logs tab: Production Log (`/industry/logs`, `ProductionLogPanel.tsx`)
 
@@ -244,27 +243,27 @@ Mounted by `BuildPlanDetail.tsx` (plan page, other doc); documented here because
 
 ## 8. URL parameters (ADR 0015; defaults omitted, writes replace history)
 
-| Key                                                                                           | Panel             | Notes                                                                                                                                   |
-| --------------------------------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `industry.chars`                                                                              | Page header       | Character filter (Jobs + Opportunities); default = remembered pick, then synced default; old `jobs.chars`/`opps.chars` links still read |
-| `jobs.activity`, `jobs.status`                                                                | Jobs              | id list / enum set, empty = none                                                                                                        |
-| `jobs.sort`                                                                                   | Jobs              | default endsIn asc                                                                                                                      |
-| `jobs.view`                                                                                   | Jobs              | `active` (default) / `history`                                                                                                          |
-| `highlight`                                                                                   | Jobs              | job id from alert deep link                                                                                                             |
-| `records.from`, `records.to`                                                                  | Records           | ISO date                                                                                                                                |
-| `records.itemSort`, `records.runSort`                                                         | Records           | optional sort, unsorted default                                                                                                         |
-| `sourcing.q`, `.region`, `.minMe`, `.minTe`, `.minRuns`, `.maxPrice`                          | BPC Sourcing      | text/id                                                                                                                                 |
-| `sourcing.hideAuctions`, `.hidePlex`                                                          | BPC Sourcing      | default from Settings                                                                                                                   |
-| `sourcing.src`                                                                                | BPC Sourcing      | set; default contract+owned or remembered                                                                                               |
-| `sourcing.jumps`                                                                              | BPC Sourcing      | Jump Range                                                                                                                              |
-| `sourcing.type`                                                                               | BPC Sourcing      | pinned blueprint typeId                                                                                                                 |
-| `sourcing.sort`                                                                               | BPC Sourcing      | default price asc                                                                                                                       |
-| `opps.view`                                                                                   | Opportunities     | ranked / owned                                                                                                                          |
-| `opps.sort`                                                                                   | Ranked            | default iskPerHour desc                                                                                                                 |
-| `opps.kind`, `opps.activity`, `opps.q`, `opps.corp`, `opps.ownedSort`                         | All owned         |                                                                                                                                         |
-| `marketWide.tiers`, `.categories`, `.sources`, `.maxCost`, `.hideGated`, `.hideRare`, `.sort` | Market-Wide       |                                                                                                                                         |
-| `plans.compare`                                                                               | Plans (other doc) |                                                                                                                                         |
-| `product`, `material` + seed keys                                                             | shell             | deep links (`planSeed.ts`)                                                                                                              |
+| Key | Panel | Notes |
+| --- | --- | --- |
+| `industry.chars` | Page header | Character filter (Jobs + Opportunities); default = remembered pick, then synced default; old `jobs.chars`/`opps.chars` links still read |
+| `jobs.activity`, `jobs.status` | Jobs | id list / enum set, empty = none |
+| `jobs.sort` | Jobs | default endsIn asc |
+| `jobs.view` | Jobs | `active` (default) / `history` |
+| `highlight` | Jobs | job id from alert deep link |
+| `records.from`, `records.to` | Records | ISO date |
+| `records.itemSort`, `records.runSort` | Records | optional sort, unsorted default |
+| `sourcing.q`, `.region`, `.minMe`, `.minTe`, `.minRuns`, `.maxPrice` | BPC Sourcing | text/id |
+| `sourcing.hideAuctions`, `.hidePlex` | BPC Sourcing | default from Settings |
+| `sourcing.src` | BPC Sourcing | set; default contract+owned or remembered |
+| `sourcing.jumps` | BPC Sourcing | Jump Range |
+| `sourcing.type` | BPC Sourcing | pinned blueprint typeId |
+| `sourcing.sort` | BPC Sourcing | default price asc |
+| `opps.view` | Opportunities | ranked / owned |
+| `opps.sort` | Ranked | default iskPerHour desc |
+| `opps.kind`, `opps.activity`, `opps.q`, `opps.corp`, `opps.ownedSort` | All owned |  |
+| `marketWide.tiers`, `.categories`, `.sources`, `.maxCost`, `.hideGated`, `.hideRare`, `.sort` | Market-Wide |  |
+| `plans.compare` | Plans (other doc) |  |
+| `product`, `material` + seed keys | shell | deep links (`planSeed.ts`) |
 
 Device-local settings (not URL): `bpcSearchVisibleColumns.v2`, `bpcSearchSpaceFilter`, `bpcSourcingSources`, `marketWideSalesShare`, `ownedBlueprintsVisibleColumns`. Synced: `sync.bpcHideAuctions`, `sync.bpcHidePlex`, `sync.loyaltyLpValue`.
 
@@ -284,24 +283,24 @@ Device-local settings (not URL): `bpcSearchVisibleColumns.v2`, `bpcSearchSpaceFi
 
 Route `/industry` is UNGATED (`src/app/routeScopes.ts`); every panel gates itself.
 
-| Data                                                    | Source                                   | Scope / gate                                                              |
-| ------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------- |
-| Personal jobs                                           | ESI `getCharacterIndustryJobs`           | `esi-industry.read_character_jobs.v1` (403 -> reauth)                     |
-| Corp jobs                                               | ESI `getCorporationIndustryJobs`         | `esi-industry.read_corporation_jobs.v1` (opt-in) + role `canReadIndustry` |
-| Owned blueprints                                        | ESI `getCharacterBlueprints`             | `esi-characters.read_blueprints.v1`                                       |
-| Corp blueprints                                         | ESI `getCorporationBlueprints`           | `esi-corporations.read_blueprints.v1` + role `canReadBlueprints`          |
-| Owned assets (placement, stock)                         | ESI `getCharacterAssets`                 | `esi-assets.read_assets.v1`                                               |
-| Corp assets (plan stock)                                | ESI `getCorporationAssets`               | `esi-assets.read_corporation_assets.v1` + director role                   |
-| Wallet transactions (link sale)                         | ESI wallet transactions                  | `esi-wallet.read_character_wallet.v1`                                     |
-| Open orders (watch order)                               | ESI character orders                     | `esi-markets.read_character_orders.v1`                                    |
-| LP balances                                             | ESI loyalty points                       | `esi-characters.read_loyalty.v1`                                          |
-| Skills                                                  | ESI skills (+queue)                      | skills scopes; used for fees, job slots, skill gate                       |
-| Hub prices                                              | Fuzzwork (ADR 0002)                      | none                                                                      |
-| Adjusted prices, cost indices                           | ESI public                               | none                                                                      |
-| Market order books / history                            | ESI public (ADR 0003)                    | none                                                                      |
-| Public contract offers                                  | R2 `contract-offers/`                    | none (public R2 objects)                                                  |
-| Blueprints/types/trees/market groups                    | static SDE snapshots                     | none                                                                      |
-| Production runs, sale links, order watches, build plans | Dexie, synced to Firestore per Character | none                                                                      |
+| Data | Source | Scope / gate |
+| --- | --- | --- |
+| Personal jobs | ESI `getCharacterIndustryJobs` | `esi-industry.read_character_jobs.v1` (403 -> reauth) |
+| Corp jobs | ESI `getCorporationIndustryJobs` | `esi-industry.read_corporation_jobs.v1` (opt-in) + role `canReadIndustry` |
+| Owned blueprints | ESI `getCharacterBlueprints` | `esi-characters.read_blueprints.v1` |
+| Corp blueprints | ESI `getCorporationBlueprints` | `esi-corporations.read_blueprints.v1` + role `canReadBlueprints` |
+| Owned assets (placement, stock) | ESI `getCharacterAssets` | `esi-assets.read_assets.v1` |
+| Corp assets (plan stock) | ESI `getCorporationAssets` | `esi-assets.read_corporation_assets.v1` + director role |
+| Wallet transactions (link sale) | ESI wallet transactions | `esi-wallet.read_character_wallet.v1` |
+| Open orders (watch order) | ESI character orders | `esi-markets.read_character_orders.v1` |
+| LP balances | ESI loyalty points | `esi-characters.read_loyalty.v1` |
+| Skills | ESI skills (+queue) | skills scopes; used for fees, job slots, skill gate |
+| Hub prices | Fuzzwork (ADR 0002) | none |
+| Adjusted prices, cost indices | ESI public | none |
+| Market order books / history | ESI public (ADR 0003) | none |
+| Public contract offers | R2 `contract-offers/` | none (public R2 objects) |
+| Blueprints/types/trees/market groups | static SDE snapshots | none |
+| Production runs, sale links, order watches, build plans | Dexie, synced to Firestore per Character | none |
 
 ## 11. Engine calcs (1-2 lines each)
 

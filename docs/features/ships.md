@@ -4,16 +4,16 @@ Nav section `/ships` (GLOSSARY.md "Ships"): two tabs, Fittings (library + editor
 
 User goal (Ship Tree): "which hulls can I fly, how long until I can, what Mastery do I have, what do I train/build next". Mirrors the in-game ISIS tree.
 
-| Feature                                                  | Where                                                                                                      |
-| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Section shell, two tabs                                  | `src/routes/Ships.tsx`, `ShipsTabBar.tsx`, `shipsTabs.ts`                                                  |
-| Ship Tree tab (view switch, load states)                 | `shipTree/ShipTreeTab.tsx`, `useShipTreeData.ts`                                                           |
-| Map view (pan/zoom canvas, search, faction grid, legend) | `shipTree/ShipTreeMap.tsx`, `mapCamera.ts`, `MapSearch.tsx`, `FactionGrid.tsx`, `Legend.tsx`               |
-| Ladder view (filter, only-flyable, nested sections)      | `shipTree/ShipTreeLadder.tsx`                                                                              |
-| Faction bar                                              | `shipTree/FactionBar.tsx`                                                                                  |
-| Ship Info window (4 tabs)                                | `shipTree/ShipInfoWindow.tsx`, `AttributesTab`, `FittingTab`, `SkillsMasteryTab`, `BlueprintTab`           |
-| Engine                                                   | `src/engine/shipTree/{status,rules,layout,templates,types}.ts`, `src/engine/tierLadder.ts`                 |
-| Mastery/plan helpers                                     | `shipTree/shipTreeModel.ts`, `src/features/skills/ships/{scheduleEntries,fitCheckRows,unifiedShipRows}.ts` |
+| Feature | Where |
+| --- | --- |
+| Section shell, two tabs | `src/routes/Ships.tsx`, `ShipsTabBar.tsx`, `shipsTabs.ts` |
+| Ship Tree tab (view switch, load states) | `shipTree/ShipTreeTab.tsx`, `useShipTreeData.ts` |
+| Map view (pan/zoom canvas, search, faction grid, legend) | `shipTree/ShipTreeMap.tsx`, `mapCamera.ts`, `MapSearch.tsx`, `FactionGrid.tsx`, `Legend.tsx` |
+| Ladder view (filter, only-flyable, nested sections) | `shipTree/ShipTreeLadder.tsx` |
+| Faction bar | `shipTree/FactionBar.tsx` |
+| Ship Info window (4 tabs) | `shipTree/ShipInfoWindow.tsx`, `AttributesTab`, `FittingTab`, `SkillsMasteryTab`, `BlueprintTab` |
+| Engine | `src/engine/shipTree/{status,rules,layout,templates,types}.ts`, `src/engine/tierLadder.ts` |
+| Mastery/plan helpers | `shipTree/shipTreeModel.ts`, `src/features/skills/ships/{scheduleEntries,fitCheckRows,unifiedShipRows}.ts` |
 
 All paths under `src/features/fittings/` unless stated.
 
@@ -52,19 +52,19 @@ All paths under `src/features/fittings/` unless stated.
 
 ## 2. Data and persistence
 
-| Data                                                        | Source                                                                                                                              | Persist / sync  |
-| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| Ship tree (hulls, classes, class prereqs, factions, traits) | baked SDE `loadShipTree()` + `shipTreeSkillCatalog()` (static, no ESI, no network)                                                  | bundled         |
-| Masteries (tiers I-V per hull)                              | baked `loadMasteries()` (CCP masteries = certificate grades; `tierLadder.ts`)                                                       | bundled         |
-| Blueprint catalog                                           | baked `shipTreeBlueprintCatalog()`                                                                                                  | bundled         |
-| Pilot's trained skills, attributes, implants                | `usePlanEditorData(characterId)` (`loadCorrectedSkills` = ESI skills + queue correction, attributes, implants, all cache-first)     | Dexie ESI cache |
-| Clone state (Alpha/Omega)                                   | `useCloneStates`, synced setting `sync.skillCloneStates`                                                                            | synced          |
-| Owned blueprints                                            | `loadCharacterBlueprints` (ESI, scope `esi-characters.read_blueprints.v1`, `src/esi/registry.ts:225`)                               | Dexie ESI cache |
-| Hull and class art                                          | copied into `public/images/ship-tree/` (never hot-linked); hull renders `typeRenderUrl` (EVE image server, `crossOrigin=anonymous`) | static          |
-| View choice Map/Ladder                                      | `createLocalSetting` `shipTreeView` (Dexie settings, device only; `null` = never chosen)                                            | device          |
-| "Show missing" in Skills & Mastery                          | `shipInfoShowMissing` (default false)                                                                                               | device          |
-| Target Skill Plan                                           | `useTargetPlan` (synced per Character)                                                                                              | synced          |
-| Selected hull, ladder filter, only-flyable, map camera      | component state only                                                                                                                | not persisted   |
+| Data | Source | Persist / sync |
+| --- | --- | --- |
+| Ship tree (hulls, classes, class prereqs, factions, traits) | baked SDE `loadShipTree()` + `shipTreeSkillCatalog()` (static, no ESI, no network) | bundled |
+| Masteries (tiers I-V per hull) | baked `loadMasteries()` (CCP masteries = certificate grades; `tierLadder.ts`) | bundled |
+| Blueprint catalog | baked `shipTreeBlueprintCatalog()` | bundled |
+| Pilot's trained skills, attributes, implants | `usePlanEditorData(characterId)` (`loadCorrectedSkills` = ESI skills + queue correction, attributes, implants, all cache-first) | Dexie ESI cache |
+| Clone state (Alpha/Omega) | `useCloneStates`, synced setting `sync.skillCloneStates` | synced |
+| Owned blueprints | `loadCharacterBlueprints` (ESI, scope `esi-characters.read_blueprints.v1`, `src/esi/registry.ts:225`) | Dexie ESI cache |
+| Hull and class art | copied into `public/images/ship-tree/` (never hot-linked); hull renders `typeRenderUrl` (EVE image server, `crossOrigin=anonymous`) | static |
+| View choice Map/Ladder | `createLocalSetting` `shipTreeView` (Dexie settings, device only; `null` = never chosen) | device |
+| "Show missing" in Skills & Mastery | `shipInfoShowMissing` (default false) | device |
+| Target Skill Plan | `useTargetPlan` (synced per Character) | synced |
+| Selected hull, ladder filter, only-flyable, map camera | component state only | not persisted |
 
 Scopes: none gate the page. Skills/attributes/implants reads are the Skills area's grants; blueprints tab needs the blueprints scope. When a scope is missing the corresponding data is simply absent (see states).
 

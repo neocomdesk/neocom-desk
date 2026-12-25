@@ -49,10 +49,6 @@ at anything:
   file must extend.
 - `LEDGER.md` — what past runs audited, filed and killed.
 
-`docs/UX-REVIEW.md` is a **dated snapshot, not a finding source**. Much of it
-shipped (the mobile More sheet it asks for is in `Layout.tsx` today). Mine it
-for where to look; never for what is broken.
-
 Check `git status -sb` for `[behind N]` before trusting local `grep`/`ls`. A
 stale checkout produces findings against code that changed weeks ago; if
 behind, `git fetch origin develop` and read `git show origin/develop:<path>`.

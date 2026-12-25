@@ -4,17 +4,17 @@ Fitting = one hull + modules, charges, drones, fighters, cargo, under a name (GL
 
 ## Summary
 
-| Feature                | Route                                | Notes                                                                    |
-| ---------------------- | ------------------------------------ | ------------------------------------------------------------------------ |
-| Start screen (library) | `/ships/fittings`                    | search, grouped by hull, preview pane, hulls matching the search, Import |
-| Editor                 | `/ships/fittings/edit?f=<code>`      | Ring/List, Add panel, stats sections, header                             |
-| Load (Import)          | dialog / inline card                 | EFT, DNA, share code, eveship.fit, EVE Workbench, killmail, EVE XML      |
-| My Fittings            | Dexie `fittings`, synced             | Save / Update / Save as new / rename / delete / notes                    |
-| In-game Fittings       | ESI read + write                     | Save to EVE, overwrite = delete + create                                 |
-| Export                 | editor menu                          | Share Link, EFT, multibuy, EVE XML, Manufacture Plan, Appraise           |
-| Compare                | `/ships/fittings/compare?f=&f=&f=`   | up to 3 Fittings, 2 CSVs                                                 |
-| Shared view            | `/share/fitting?f=` (+ `/share/:id`) | read-only, no login, all skills V                                        |
-| Legacy redirects       | `/fittings/*`, `/skills/ships`       | permanent                                                                |
+| Feature | Route | Notes |
+| --- | --- | --- |
+| Start screen (library) | `/ships/fittings` | search, grouped by hull, preview pane, hulls matching the search, Import |
+| Editor | `/ships/fittings/edit?f=<code>` | Ring/List, Add panel, stats sections, header |
+| Load (Import) | dialog / inline card | EFT, DNA, share code, eveship.fit, EVE Workbench, killmail, EVE XML |
+| My Fittings | Dexie `fittings`, synced | Save / Update / Save as new / rename / delete / notes |
+| In-game Fittings | ESI read + write | Save to EVE, overwrite = delete + create |
+| Export | editor menu | Share Link, EFT, multibuy, EVE XML, Manufacture Plan, Appraise |
+| Compare | `/ships/fittings/compare?f=&f=&f=` | up to 3 Fittings, 2 CSVs |
+| Shared view | `/share/fitting?f=` (+ `/share/:id`) | read-only, no login, all skills V |
+| Legacy redirects | `/fittings/*`, `/skills/ships` | permanent |
 
 Scope gating: `/ships` and `/ships/fittings/compare` are UNGATED (`src/app/routeScopes.ts:104-111`); only In-game Fittings panel and Save to EVE gate on scope.
 
@@ -159,14 +159,14 @@ Collapsible sections with stable ids: assumptions ("Implants & skills"), whatToT
 
 **Fix CPU / Fix powergrid / Fix calibration** sit under each over-budget readout (the Ring, the List and the stats card's Fitting section, whose figures go red when over) and open **Make it fit** (`MakeItFitDialog.tsx`), which lists every way back under budget, those that cost the fit nothing first: **Train** — the lowest level of one skill that makes it fit, or, when none does alone, the helpful skills together at the lowest levels that still fit (`src/engine/fittings/skillFixes.ts`), quickest first, with Add to plan; **Implants** — the Implant Finder's cheapest fixes for that budget that bring the whole fit under (none for calibration), a click puts them in the Fitting's set; **Swap modules** — every meta-variant swap of a fitted module or rig that brings the fit under (`src/engine/fittings/makeItFit.ts`; a pair only when no single swap does), ranked by smallest loss of damage, tank and speed, then by ISK at the pilot's Trade Hub, one click applying it as an ordinary edit. Training shows only for the active Character's real skills. Other tools:
 
-| Tool                    | Where                                | What it shows                                                                                                                                                                                         |
-| ----------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Gauge / Fitting section | Ring gauges, stats "Fitting" section | CPU/PG used vs total, over-by state, over-budget flash                                                                                                                                                |
-| Variations (menu entry) | Item menu on a module                | All meta variants in one tier-grouped table: own stats and fit deltas against the fitted module, Columns picker, Fits warning, price; click to swap; × removes, tick to compare; CSV                  |
-| Add panel filters       | Add panel > Modules                  | "Fits this slot", Resources filter, Meta level; rows disabled with reason "too much CPU/PG"                                                                                                           |
-| What to train           | Stats section                        | Over budget: the training that makes it fit first, then levels that clear part of the overage; then skill levels ranked by effect on the fit, Add to Skill Plan; Tech II upgrades within a few skills |
-| Implant Finder          | Header Implants control              | Tries every implant on this fit; lists cheapest fixes when over CPU/PG (`implantFinder.ts`)                                                                                                           |
-| Skill basis: All V      | Header Skill basis control           | Stats only; shows if skills alone would fix it                                                                                                                                                        |
+| Tool | Where | What it shows |
+| --- | --- | --- |
+| Gauge / Fitting section | Ring gauges, stats "Fitting" section | CPU/PG used vs total, over-by state, over-budget flash |
+| Variations (menu entry) | Item menu on a module | All meta variants in one tier-grouped table: own stats and fit deltas against the fitted module, Columns picker, Fits warning, price; click to swap; × removes, tick to compare; CSV |
+| Add panel filters | Add panel > Modules | "Fits this slot", Resources filter, Meta level; rows disabled with reason "too much CPU/PG" |
+| What to train | Stats section | Over budget: the training that makes it fit first, then levels that clear part of the overage; then skill levels ranked by effect on the fit, Add to Skill Plan; Tech II upgrades within a few skills |
+| Implant Finder | Header Implants control | Tries every implant on this fit; lists cheapest fixes when over CPU/PG (`implantFinder.ts`) |
+| Skill basis: All V | Header Skill basis control | Stats only; shows if skills alone would fix it |
 
 The Variations "Fits" cell counts CPU and PG and hull/slot rules (`fitsResourceBudget(after) && check.fitsHull` in `useModuleVariations.ts`) and turns into a warning only when the variant doesn't fit or can't be flown.
 
@@ -192,33 +192,33 @@ The Variations "Fits" cell counts CPU and PG and hull/slot rules (`fitsResourceB
 
 ## Data sources
 
-| Data                       | Source                                                                                                      |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Hulls, modules, attributes | SDE / `loadSde`, pinned dogma engine assets (Cache Storage)                                                 |
-| My Fittings, notes         | Dexie `fittings` (synced)                                                                                   |
-| In-game Fittings           | ESI GET `/characters/{id}/fittings` (`esi-fittings.read_fittings.v1`), cached key `fittings:inGame`         |
-| Save to EVE                | ESI POST/DELETE fittings (`esi-fittings.write_fittings.v1`)                                                 |
-| Popular fits               | zKillboard + ESI killmail; R2 `workbench-fits/<shipTypeId>.json`                                            |
-| Prices                     | market hub data (price hub setting)                                                                         |
-| Share Links                | `features/share/shareStore`                                                                                 |
-| Prefs                      | settings `fittingsView`, `fittingsStatsSections`, synced damage/target profile keys, charge picker settings |
-| Skills / implants / clone  | active Character's cached ESI data (`fittingPilotProfile.ts`)                                               |
+| Data | Source |
+| --- | --- |
+| Hulls, modules, attributes | SDE / `loadSde`, pinned dogma engine assets (Cache Storage) |
+| My Fittings, notes | Dexie `fittings` (synced) |
+| In-game Fittings | ESI GET `/characters/{id}/fittings` (`esi-fittings.read_fittings.v1`), cached key `fittings:inGame` |
+| Save to EVE | ESI POST/DELETE fittings (`esi-fittings.write_fittings.v1`) |
+| Popular fits | zKillboard + ESI killmail; R2 `workbench-fits/<shipTypeId>.json` |
+| Prices | market hub data (price hub setting) |
+| Share Links | `features/share/shareStore` |
+| Prefs | settings `fittingsView`, `fittingsStatsSections`, synced damage/target profile keys, charge picker settings |
+| Skills / implants / clone | active Character's cached ESI data (`fittingPilotProfile.ts`) |
 
 ## Persistence and sync map
 
-| State                                                   | Where                                                                                                                                                                                | Synced                                                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| Open Fitting (the working state)                        | URL `?f=<Share Code>` on `/ships/fittings/edit`; every edit pushes a history entry, edits from one control within 1 s coalesce (`20260924-183346`, `useFittingWorkspace.ts:166-185`) | no (URL only)                                                                           |
-| Saved Fitting                                           | Dexie `fittings` (`id, characterId`), record = name + code + optional notes + updatedAt (`myFittings.ts`)                                                                            | yes, Firestore via `planSync` `fittingSpec`; deletes tombstoned by `markFittingDeleted` |
-| In-game Fittings list                                   | ESI cache key `fittings:inGame` (`inGameFittings.ts`, conditional fetch, ETag)                                                                                                       | no (ESI re-pulled per device)                                                           |
-| Ring / List choice                                      | local setting `fittingsView`                                                                                                                                                         | no                                                                                      |
-| Stats section open/closed                               | local setting `fittingsStatsSections`; default open on desktop per section list, collapsed on phone (`statsSectionsPreference.ts`)                                                   | no                                                                                      |
-| Damage profiles, target profiles (custom + selected id) | settings `sync.fittingDamageProfiles/Id`, `sync.fittingTargetProfiles/Id`                                                                                                            | yes                                                                                     |
-| Mutated items' rolls (ESI dynamic items)                | Dexie `dynamicItems`, one row per item id, kept for good (`features/abyssal/dynamicItems.ts`)                                                                                        | no, public and immutable                                                                |
-| Hull-fit check results                                  | Dexie `hullFitCache`, one row per hull + skill set, newest 40 kept (`hullFitCache.ts:12`)                                                                                            | no, rebuildable                                                                         |
-| Dogma engine WASM + `sde.dat` (~10 MB)                  | Cache Storage `dogma-engine-assets-<pin>`; stale pins deleted (`dogmaFittingEngine.ts`)                                                                                              | no                                                                                      |
-| Short Share Links                                       | Firestore share docs, TTL 7 days, reused if >24 h left (`shareStore.ts:23,69`)                                                                                                       | server-side                                                                             |
-| Query-level state not persisted                         | Add-panel search text, filter chips, chosen slot never touch the URL                                                                                                                 | n/a                                                                                     |
+| State | Where | Synced |
+| --- | --- | --- |
+| Open Fitting (the working state) | URL `?f=<Share Code>` on `/ships/fittings/edit`; every edit pushes a history entry, edits from one control within 1 s coalesce (`20260924-183346`, `useFittingWorkspace.ts:166-185`) | no (URL only) |
+| Saved Fitting | Dexie `fittings` (`id, characterId`), record = name + code + optional notes + updatedAt (`myFittings.ts`) | yes, Firestore via `planSync` `fittingSpec`; deletes tombstoned by `markFittingDeleted` |
+| In-game Fittings list | ESI cache key `fittings:inGame` (`inGameFittings.ts`, conditional fetch, ETag) | no (ESI re-pulled per device) |
+| Ring / List choice | local setting `fittingsView` | no |
+| Stats section open/closed | local setting `fittingsStatsSections`; default open on desktop per section list, collapsed on phone (`statsSectionsPreference.ts`) | no |
+| Damage profiles, target profiles (custom + selected id) | settings `sync.fittingDamageProfiles/Id`, `sync.fittingTargetProfiles/Id` | yes |
+| Mutated items' rolls (ESI dynamic items) | Dexie `dynamicItems`, one row per item id, kept for good (`features/abyssal/dynamicItems.ts`) | no, public and immutable |
+| Hull-fit check results | Dexie `hullFitCache`, one row per hull + skill set, newest 40 kept (`hullFitCache.ts:12`) | no, rebuildable |
+| Dogma engine WASM + `sde.dat` (~10 MB) | Cache Storage `dogma-engine-assets-<pin>`; stale pins deleted (`dogmaFittingEngine.ts`) | no |
+| Short Share Links | Firestore share docs, TTL 7 days, reused if >24 h left (`shareStore.ts:23,69`) | server-side |
+| Query-level state not persisted | Add-panel search text, filter chips, chosen slot never touch the URL | n/a |
 
 ## Formulas and limits (what the numbers mean)
 
@@ -243,15 +243,15 @@ Engine split: `@eveshipfit/dogma-engine` (WASM, ADR 0016) computes attributes, r
 
 ## Scope and degraded behavior
 
-| Need                                   | Scope / data                                   | When missing                                                                                                                           |
-| -------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Open, edit, stats, Compare, Share view | none (SDE + dogma)                             | ungated routes (`routeScopes.ts:104-114`)                                                                                              |
-| Own skills in stats / can-fly          | `esi-skills.read_skills.v1`                    | pilot profile load fails: "Couldn't load this Character's skills" with Try again (`usePilotProfile`); with no Character: All V profile |
-| Clone implants in stats                | `esi-clones.read_implants.v1`                  | `ImplantsAssumedNote`; stats assume none                                                                                               |
-| In-game Fittings list                  | `esi-fittings.read_fittings.v1`                | panel-level `GrantBanner`; rest of Start screen works                                                                                  |
-| Save to EVE                            | `esi-fittings.write_fittings.v1`               | Save to EVE dialog shows GrantBanner; ESI refusal also yields `needsPermission`                                                        |
-| Popular fits / killmail Load           | none (zKillboard public + ESI public killmail) | note only; Load shows killmail errors                                                                                                  |
-| No Character at all                    | none                                           | Save disabled with reason; stats at all-V                                                                                              |
+| Need | Scope / data | When missing |
+| --- | --- | --- |
+| Open, edit, stats, Compare, Share view | none (SDE + dogma) | ungated routes (`routeScopes.ts:104-114`) |
+| Own skills in stats / can-fly | `esi-skills.read_skills.v1` | pilot profile load fails: "Couldn't load this Character's skills" with Try again (`usePilotProfile`); with no Character: All V profile |
+| Clone implants in stats | `esi-clones.read_implants.v1` | `ImplantsAssumedNote`; stats assume none |
+| In-game Fittings list | `esi-fittings.read_fittings.v1` | panel-level `GrantBanner`; rest of Start screen works |
+| Save to EVE | `esi-fittings.write_fittings.v1` | Save to EVE dialog shows GrantBanner; ESI refusal also yields `needsPermission` |
+| Popular fits / killmail Load | none (zKillboard public + ESI public killmail) | note only; Load shows killmail errors |
+| No Character at all | none | Save disabled with reason; stats at all-V |
 
 ## Test-covered behavior (read from the tests; none run)
 
