@@ -38,6 +38,7 @@ export const ReloginAndSyncError: Story = {
         <SyncErrorNote
           online
           status={{ state: 'error', lastSyncedAt: null, error: 'Network error' }}
+          off={false}
         />
       </>
     ),

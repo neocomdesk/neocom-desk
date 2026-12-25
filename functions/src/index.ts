@@ -66,7 +66,19 @@ import {
   postClaimToOfficers,
   postDetectedLoss,
 } from './discordOfficerRun.js';
-import { listDetectedLosses, parseReportedLosses, reportLosses } from './detectedLosses.js';
+import {
+  revokeCorpKillmailGrant,
+  runCorpKillmails,
+  saveCorpKillmailGrant,
+  type CorpKillmailDeps,
+} from './corpKillmailGrant.js';
+import { readCorpKillmails } from './corpKillmailEsi.js';
+import {
+  listDetectedLosses,
+  parseReportedLosses,
+  reportLosses,
+  type LossDeps,
+} from './detectedLosses.js';
 import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { postFleetOpToDiscord } from './discordFleetOpPost.js';
 import { runDiscordSchedule } from './discordSchedule.js';
@@ -542,6 +554,12 @@ export const dispatchProjections = onSchedule(
       } catch (error) {
         logError('finalizeCorpTaxBookRemovals failed', { error: String(error) });
       }
+    }
+    try {
+      const summary = await runCorpKillmails(corpKillmailDeps());
+      logInfo('Corporation killmails finished', { ...summary });
+    } catch (error) {
+      logError('Corporation killmails failed', { error: String(error) });
     }
   }
 );
@@ -1202,17 +1220,36 @@ corpTaxBookAction('fileSrpClaimCallable', (request) =>
   )
 );
 
+const lossPost: LossDeps['lossPost'] = (corporationId, ref, facts) =>
+  postDetectedLoss(discordFeedDeps(), corporationId, ref, facts);
+
+const corpKillmailDeps = (): CorpKillmailDeps => ({
+  ...corpSyncDeps(),
+  ...srpDeps(),
+  listKillmails: readCorpKillmails(),
+  killmails: srpKillmailSource(),
+  lossPost,
+});
+
+corpTaxBookAction('saveCorpKillmailGrantCallable', (request) =>
+  saveCorpKillmailGrant(
+    corpKillmailDeps(),
+    callerOf(request),
+    parseSaveCorpSyncGrantInput(request.data)
+  )
+);
+
+corpTaxBookAction('revokeCorpKillmailGrantCallable', (request) =>
+  revokeCorpKillmailGrant(corpKillmailDeps(), callerOf(request), parseBookCall(request.data))
+);
+
 corpTaxBookAction('listDetectedLossesCallable', (request) =>
   listDetectedLosses(srpDeps(), callerOf(request), parseBookCall(request.data))
 );
 
 corpTaxBookAction('reportLossesCallable', (request) =>
   reportLosses(
-    {
-      ...srpFileDeps(),
-      lossPost: (corporationId, ref, facts) =>
-        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
-    },
+    { ...srpFileDeps(), lossPost },
     callerOf(request),
     parseBookCall(request.data),
     parseReportedLosses(request.data)
@@ -1661,7 +1698,10 @@ export const dailyHousekeeping = onSchedule(
         },
         {
           name: 'purgeStaleAccounts',
-          run: () => bookVersioned(() => runPurgeStaleAccounts({ alertGrantDeps, corpSyncDeps })),
+          run: () =>
+            bookVersioned(() =>
+              runPurgeStaleAccounts({ alertGrantDeps, corpSyncDeps, corpKillmailDeps })
+            ),
         },
         {
           name: 'purgeUnusedPlayerLists',

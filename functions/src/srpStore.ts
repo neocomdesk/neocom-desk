@@ -4,6 +4,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
 import { cacheOfficer, readOfficerCache, revokeOfficer } from './officerCache.js';
 import { satisfies, type BookCall, type Need, type OfficerAccess } from './corpTaxBook.js';
 import type { CorporationLookup } from './corpTaxBookEsi.js';
+import { killmailGrantOf, killmailReadsLate } from './corpKillmailGrantDoc.js';
 import { installOfCorporation } from './discordInstallStore.js';
 import { type BookDeps } from './corpTaxBookStore.js';
 import {
@@ -177,6 +178,17 @@ export async function verifySrpOfficer(
   };
 }
 
+export async function takesLossReports(
+  { db, now }: Pick<SrpDeps, 'db' | 'now'>,
+  corporationId: number
+): Promise<boolean> {
+  const [install, grant] = await Promise.all([
+    installOfCorporation(db, corporationId),
+    killmailGrantOf(db, corporationId),
+  ]);
+  return install !== null && (grant?.status !== 'active' || killmailReadsLate(grant, now()));
+}
+
 export interface SrpStatus {
   corporationId: number;
   enabled: boolean;
@@ -194,17 +206,17 @@ export async function getSrpStatus(
 ): Promise<SrpStatus> {
   await authorizeMember(deps, caller, call);
   const { corporationId } = call;
-  const [settings, install] = await Promise.all([
+  const [settings, takesReports] = await Promise.all([
     srpSettingsRef(deps.db, corporationId).get(),
-    installOfCorporation(deps.db, corporationId),
+    takesLossReports(deps, corporationId),
   ]);
   const data = settings.data() as SrpSettings | undefined;
-  const takesLossReports = install !== null;
-  if (!data || data.enabled !== true) return { corporationId, enabled: false, takesLossReports };
+  if (!data || data.enabled !== true)
+    return { corporationId, enabled: false, takesLossReports: takesReports };
   return {
     corporationId,
     enabled: true,
-    takesLossReports,
+    takesLossReports: takesReports,
     settings: {
       killmailPct: data.killmailPct,
       appraisalPct: data.appraisalPct,

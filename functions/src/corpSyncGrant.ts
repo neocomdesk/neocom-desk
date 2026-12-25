@@ -1,8 +1,14 @@
 import { runPool } from './asyncPool.js';
 import type { Firestore } from 'firebase-admin/firestore';
 import { HttpsError } from 'firebase-functions/v2/https';
-import { SsoRefreshError, type RefreshedTokens } from './alertGrant.js';
-import { decryptRefreshToken, encryptRefreshToken, rotateStoredToken } from './alertGrantCrypto.js';
+import type { RefreshedTokens } from './alertGrant.js';
+import { encryptRefreshToken } from './alertGrantCrypto.js';
+import {
+  redeemGrantTokens,
+  refreshStoredToken,
+  revokeStoredToken,
+  type GrantTarget,
+} from './grantToken.js';
 import { boundedString, record } from './communities.js';
 import { CORP_SYNC_SCOPES } from './corpSyncScopes.js';
 import { BOOK_SYNC_CRON } from './corpTaxBookSchedule.js';
@@ -44,14 +50,7 @@ import type { FeederRecord } from './corpTaxBookFeeders.js';
 import { runBookSync, type BookSyncResult, type StopReason } from './corpTaxBookScheduledSync.js';
 import type { SyncEsi } from './corpTaxBookSyncEsi.js';
 import type { IdentityReader } from './corpTaxBookEsi.js';
-import {
-  assertOwnToken,
-  requireLiveRoles,
-  signedInCharacter,
-  verifyAccessToken,
-  fail,
-  type Caller,
-} from './actorAuth.js';
+import { requireLiveRoles, signedInCharacter, fail, type Caller } from './actorAuth.js';
 import type { EveTokenClaims } from './verifyEveToken.js';
 import type { PushSender } from './projectionStore.js';
 import { deliverServerEvent } from './serverEventStore.js';
@@ -125,6 +124,7 @@ export interface CorpSyncDeps {
 }
 
 const PURPOSE = 'corpSyncGrant' as const;
+const LABEL = 'Corp sync grant';
 
 export const grantRef = (db: Firestore, corporationId: number) =>
   db.collection(CORP_SYNC_GRANTS_COLLECTION).doc(String(corporationId));
@@ -139,12 +139,6 @@ const bookDeps = (deps: CorpSyncDeps): BookDeps => ({
   ...(deps.openPrices ? { openPrices: deps.openPrices } : {}),
   ...(deps.corporationAlliance ? { corporationAlliance: deps.corporationAlliance } : {}),
 });
-
-function sameScopes(scopes: readonly string[]): boolean {
-  return (
-    scopes.length === CORP_SYNC_SCOPES.length && CORP_SYNC_SCOPES.every((s) => scopes.includes(s))
-  );
-}
 
 export interface SaveCorpSyncGrantInput {
   corporationId: number;
@@ -166,24 +160,11 @@ export async function saveCorpSyncGrant(
   caller: Caller,
   input: SaveCorpSyncGrantInput
 ): Promise<{ corporationId: number; characterId: number; enabledAt: number }> {
-  const callerId = signedInCharacter(caller);
-
-  const supplied = await verifyGrantToken(deps, input.accessToken);
-  assertOwnToken(caller, callerId, supplied);
-
-  let refreshed: RefreshedTokens;
-  try {
-    refreshed = await deps.refresh(supplied.clientId, input.refreshToken);
-  } catch (err) {
-    deps.log('Corp sync grant refresh token rejected', {
-      error: err instanceof Error ? err.message : 'unknown',
-    });
-    throw new HttpsError('unauthenticated', 'EVE refresh token rejected');
-  }
-  const claims = await verifyGrantToken(deps, refreshed.accessToken);
-  if (claims.characterId !== supplied.characterId) {
-    fail('permission-denied', 'Refresh token belongs to another Character', 'token-mismatch');
-  }
+  const { claims, refreshed } = await redeemGrantTokens(deps, caller, input, {
+    scopes: CORP_SYNC_SCOPES,
+    label: LABEL,
+    wrongScopes: 'Token must carry exactly the Corp Tax Book sync scopes',
+  });
 
   await requireLiveRoles(
     deps,
@@ -254,46 +235,21 @@ export async function saveCorpSyncGrant(
   return { corporationId: input.corporationId, characterId: doc.characterId, enabledAt: now };
 }
 
-async function verifyGrantToken(deps: CorpSyncDeps, accessToken: string): Promise<EveTokenClaims> {
-  const claims = await verifyAccessToken(deps.verify, accessToken, {
-    onReject: (err) =>
-      deps.log('Corp sync grant access token rejected', {
-        error: err instanceof Error ? err.message : 'unknown',
-      }),
-  });
-  if (!sameScopes(claims.scopes)) {
-    fail(
-      'permission-denied',
-      'Token must carry exactly the Corp Tax Book sync scopes',
-      'wrong-scopes'
-    );
-  }
-  return claims;
-}
+const targetOf = (deps: CorpSyncDeps, grant: CorpSyncGrantDoc): GrantTarget => ({
+  ref: grantRef(deps.db, grant.corporationId),
+  purpose: PURPOSE,
+  label: LABEL,
+  kind: grant.kind ?? 'book',
+});
 
-export async function revokeStored(
+export const revokeStored = (
   deps: CorpSyncDeps,
   doc: CorpSyncGrantDoc,
   keepToken?: string
-): Promise<boolean> {
-  try {
-    const token = decryptRefreshToken(
-      doc.encryptedRefreshToken,
-      doc.characterId,
-      deps.key(),
-      PURPOSE
-    );
-    if (token === keepToken) return true;
-    await deps.revoke(doc.clientId, token);
-    return true;
-  } catch (err) {
-    deps.log('Corp sync grant token revoke failed', {
-      corporationId: doc.corporationId,
-      error: err instanceof Error ? err.message : 'unknown',
-    });
-    return false;
-  }
-}
+): Promise<boolean> => revokeStoredToken(deps, targetOf(deps, doc), doc, keepToken);
+
+const refreshGrant = (deps: CorpSyncDeps, grant: CorpSyncGrantDoc) =>
+  refreshStoredToken(deps, targetOf(deps, grant), grant);
 
 export async function revokeCorpSyncGrant(
   deps: CorpSyncDeps,
@@ -721,109 +677,6 @@ async function dropFeederGrant(
   if (removed)
     deps.log('Moon owner grant dropped', { feederCorporationId: grant.corporationId, why });
   if (removed && revoke) await revokeStored(deps, grant);
-}
-
-const RECHECK_LOOKS = 3;
-
-type RefreshOutcome =
-  | { kind: 'ok'; accessToken: string; grant: CorpSyncGrantDoc }
-  | { kind: 'dead'; grant: CorpSyncGrantDoc }
-  | { kind: 'unreadable'; grant: CorpSyncGrantDoc }
-  | { kind: 'skip' };
-
-async function refreshGrant(
-  deps: CorpSyncDeps,
-  grant: CorpSyncGrantDoc,
-  rechecked = false
-): Promise<RefreshOutcome> {
-  const key = deps.key();
-  let current: string;
-  try {
-    current = decryptRefreshToken(grant.encryptedRefreshToken, grant.characterId, key, PURPOSE);
-  } catch {
-    return { kind: 'unreadable', grant };
-  }
-  let tokens: RefreshedTokens;
-  try {
-    tokens = await deps.refresh(grant.clientId, current);
-  } catch (err) {
-    if (err instanceof SsoRefreshError && err.invalidGrant) {
-      if (!rechecked) {
-        for (let look = 0; look < RECHECK_LOOKS; look += 1) {
-          await new Promise((resolve) => setTimeout(resolve, deps.invalidGrantRecheckMs ?? 1000));
-          const latest = (await grantRef(deps.db, grant.corporationId).get()).data() as
-            CorpSyncGrantDoc | undefined;
-          if (!latest) break;
-          if (latest.encryptedRefreshToken !== grant.encryptedRefreshToken) {
-            deps.log('SSO refusal followed a rotation: retrying with the newer token', {
-              corporationId: grant.corporationId,
-              kind: grant.kind ?? 'book',
-            });
-            return refreshGrant(deps, latest, true);
-          }
-        }
-      }
-      deps.log('SSO refused a stored token', {
-        corporationId: grant.corporationId,
-        kind: grant.kind ?? 'book',
-        ssoStatus: err.status,
-        ...(err.description !== undefined ? { ssoDescription: err.description } : {}),
-      });
-      return { kind: 'dead', grant };
-    }
-    throw err;
-  }
-  const rotated = rotateStoredToken(
-    grant.encryptedRefreshToken,
-    tokens.refreshToken,
-    grant.characterId,
-    key,
-    PURPOSE
-  );
-  if (rotated === null) return { kind: 'ok', accessToken: tokens.accessToken, grant };
-  const written = await deps.db.runTransaction(async (tx) => {
-    const ref = grantRef(deps.db, grant.corporationId);
-    const latest = (await tx.get(ref)).data() as CorpSyncGrantDoc | undefined;
-    if (latest?.encryptedRefreshToken !== grant.encryptedRefreshToken) return latest ?? null;
-    tx.update(ref, { encryptedRefreshToken: rotated });
-    return true;
-  });
-  if (written !== true) {
-    await revokeUnlessHeld(deps, grant, tokens.refreshToken, written ?? undefined);
-    return { kind: 'skip' };
-  }
-  return {
-    kind: 'ok',
-    accessToken: tokens.accessToken,
-    grant: { ...grant, encryptedRefreshToken: rotated },
-  };
-}
-
-async function revokeUnlessHeld(
-  deps: CorpSyncDeps,
-  grant: CorpSyncGrantDoc,
-  token: string,
-  held: CorpSyncGrantDoc | undefined
-): Promise<void> {
-  if (held) {
-    try {
-      const stored = decryptRefreshToken(
-        held.encryptedRefreshToken,
-        held.characterId,
-        deps.key(),
-        PURPOSE
-      );
-      if (stored === token) return;
-    } catch {}
-  }
-  try {
-    await deps.revoke(grant.clientId, token);
-  } catch (err) {
-    deps.log('Corp sync grant token revoke failed', {
-      corporationId: grant.corporationId,
-      error: err instanceof Error ? err.message : 'unknown',
-    });
-  }
 }
 
 async function runOne(

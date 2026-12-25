@@ -4,6 +4,7 @@ import { fetchEveWorkbenchEft } from '@/lib/eveWorkbench';
 import { loadText, type LoadOutcome, type ShareLoad } from '@/engine/fittings/load';
 import { loadItemNameMap } from '@/features/skills/typeCatalog';
 import { loadFittingSlots, typeName } from '@/sde/loadSde';
+import { eveShipEft } from './eveShipLink';
 import { loadMutaplasmidLookup } from '@/features/abyssal/mutaplasmidData';
 
 export function loadFittingFromText(text: string): Promise<LoadOutcome | ShareLoad> {
@@ -21,5 +22,6 @@ export function loadFittingFromText(text: string): Promise<LoadOutcome | ShareLo
     killmailVictim: async (killmailId, hash) =>
       (await getKillmail(killmailId, hash)).data?.victim ?? null,
     eveWorkbenchEft: fetchEveWorkbenchEft,
+    eveShipEft,
   });
 }

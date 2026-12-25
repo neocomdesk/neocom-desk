@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { RecentKill } from '@/engine/route/recentKills';
 import { MINUTE_MS } from '@/lib/age';
-import { battlePilots, buildBattle, findBattle, findSides, mainFightKill } from './battle';
+import {
+  battleHulls,
+  battlePilots,
+  buildBattle,
+  findBattle,
+  findSides,
+  mainFightKill,
+} from './battle';
 
 const START = Date.UTC(2026, 11, 22, 21, 4);
 const [RED, RED_ALLY, BLUE, BLUE_ALLY, GREEN, STRANGER] = [1, 2, 3, 4, 5, 6].map(
@@ -227,10 +234,6 @@ describe('buildBattle', () => {
     expect(battle).toMatchObject({ from: START, to: START + 5 * MINUTE_MS, isk: 570 });
     const blue = battle.sides[battle.sideOf.get(BLUE)!]!;
     expect(blue).toMatchObject({ pilots: 2, ships: 2, pods: 1, isk: 520 });
-    expect(blue.hulls).toEqual([
-      { shipTypeId: EAGLE, count: 2, isk: 500 },
-      { shipTypeId: POD, count: 1, isk: 20 },
-    ]);
     const parts = [...battle.sides, battle.others].reduce((total, side) => total + side.isk, 0);
     expect(parts).toBe(battle.isk);
   });
@@ -343,5 +346,66 @@ describe('battlePilots', () => {
     const { sides } = buildBattle(kills)!;
     for (const { id, pilots } of sides.flatMap(({ groups }) => groups))
       expect(battlePilots(kills, id)).toHaveLength(pilots);
+  });
+});
+
+describe('battleHulls', () => {
+  const SABRE = 22456;
+
+  it('lists every hull the groups were seen in, those lost first and by ISK', () => {
+    const [ace, wing] = [pilot(RED, 1), pilot(RED, 2)];
+    const loss = kill(RED, [BLUE], { value: 500, ship: EAGLE, victimPilot: 2 });
+    const shot: RecentKill = {
+      ...kill(BLUE, []),
+      attackers: [
+        { characterId: ace, allianceId: RED, shipTypeId: SABRE, finalBlow: true },
+        { characterId: wing, allianceId: RED, shipTypeId: EAGLE },
+      ],
+    };
+    expect(battleHulls([shot, loss], new Set([RED]))).toEqual([
+      {
+        shipTypeId: EAGLE,
+        lost: 1,
+        isk: 500,
+        pilots: [{ characterId: wing, finalBlows: 0, losses: [loss] }],
+      },
+      {
+        shipTypeId: SABRE,
+        lost: 0,
+        isk: 0,
+        pilots: [{ characterId: ace, finalBlows: 1, losses: [] }],
+      },
+    ]);
+  });
+
+  it('counts a structure as lost with no pilot, and keeps pilots whose ship is unknown', () => {
+    const structure = kill(BLUE, []);
+    const azbel: RecentKill = {
+      ...structure,
+      victim: { ...structure.victim!, characterId: null },
+      attackers: [{ characterId: 7, allianceId: BLUE }],
+    };
+    expect(battleHulls([azbel], new Set([BLUE]))).toEqual([
+      { shipTypeId: EAGLE, lost: 1, isk: 100, pilots: [] },
+      {
+        shipTypeId: null,
+        lost: 0,
+        isk: 0,
+        pilots: [{ characterId: 7, finalBlows: 0, losses: [] }],
+      },
+    ]);
+  });
+
+  it('keeps a final blow made on a kill that names no ship for the pilot', () => {
+    const ace = pilot(RED);
+    const shot = (attacker: object): RecentKill => ({
+      ...kill(BLUE, []),
+      attackers: [{ characterId: ace, allianceId: RED, ...attacker }],
+    });
+    const [hull] = battleHulls(
+      [shot({ shipTypeId: EAGLE }), shot({ finalBlow: true })],
+      new Set([RED])
+    );
+    expect(hull!.pilots).toEqual([{ characterId: ace, finalBlows: 1, losses: [] }]);
   });
 });

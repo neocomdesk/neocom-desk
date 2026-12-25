@@ -1,10 +1,17 @@
 import { sum } from '@/engine/math';
 import { isPodTypeId } from '@/engine/podTypes';
 import type { RecentKill } from '@/engine/route/recentKills';
-import { isNpcCorporation } from '../../../functions/src/npcCorporation';
+import {
+  BATTLE_GAP_MS,
+  battleAround,
+  fightGroupId,
+  linkIdsOf,
+} from '../../../functions/src/fights';
 import { HOUR_MS, MINUTE_MS } from '@/lib/age';
 
-export const BATTLE_GAP_MS = 20 * MINUTE_MS;
+export { BATTLE_GAP_MS };
+const STILL_GOING_MS = 30 * MINUTE_MS;
+export const isStillGoing = (to: number, now: number) => now - to < STILL_GOING_MS;
 export const BATTLE_ANCHOR_REACH_MS = HOUR_MS;
 export const MAX_SIDES = 3;
 
@@ -26,16 +33,22 @@ export interface BattleGroup extends LossTotals {
   pilots: number;
 }
 
+export interface BattleHullPilot {
+  characterId: number;
+  finalBlows: number;
+  losses: RecentKill[];
+}
+
 export interface BattleHull {
-  shipTypeId: number;
-  count: number;
+  shipTypeId: number | null;
+  lost: number;
   isk: number;
+  pilots: BattleHullPilot[];
 }
 
 export interface BattleSide extends LossTotals {
   groups: BattleGroup[];
   pilots: number;
-  hulls: BattleHull[];
 }
 
 export interface BattlePilotShip {
@@ -62,24 +75,13 @@ export interface Battle {
 
 type Party = { corporationId?: number | null; allianceId?: number | null };
 
-export function battleGroupId(party: Party | undefined): number | null {
-  return party?.allianceId ?? party?.corporationId ?? null;
-}
+export const battleGroupId = fightGroupId;
 
 function attackerGroups(kill: RecentKill): Set<number> {
   return new Set(
     kill.attackers.flatMap((attacker) =>
       attacker.characterId === undefined ? [] : (battleGroupId(attacker) ?? [])
     )
-  );
-}
-
-function linksOf({ victim, attackers }: RecentKill): number[] {
-  return [victim, ...attackers.filter(({ characterId }) => characterId !== undefined)].flatMap(
-    (party) => {
-      const group = battleGroupId(party);
-      return (group !== null && isNpcCorporation(group) ? party?.characterId : group) ?? [];
-    }
   );
 }
 
@@ -94,29 +96,16 @@ export function findBattle(all: readonly RecentKill[], minute: number): RecentKi
     (a, b) => distance(a) - distance(b) || (b.value ?? 0) - (a.value ?? 0)
   )[0];
   if (anchor === undefined || distance(anchor) > BATTLE_ANCHOR_REACH_MS) return [];
-  return battleAround(anchor, linksByKill(kills));
+  return inOrder(battleAround(anchor, linksByKill(kills)));
 }
+
+const inOrder = (kills: RecentKill[]) =>
+  kills.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
 
 type KillLinks = ReadonlyMap<RecentKill, readonly number[]>;
 
 const linksByKill = (kills: readonly RecentKill[]): KillLinks =>
-  new Map(kills.map((kill) => [kill, linksOf(kill)]));
-
-function battleAround(anchor: RecentKill, groups: KillLinks): RecentKill[] {
-  const left = new Set(groups.keys());
-  left.delete(anchor);
-  const found = [anchor];
-  for (const kill of found) {
-    const involved = new Set(groups.get(kill));
-    for (const other of left) {
-      if (Math.abs(other.time - kill.time) > BATTLE_GAP_MS) continue;
-      if (!groups.get(other)!.some((id) => involved.has(id))) continue;
-      left.delete(other);
-      found.push(other);
-    }
-  }
-  return found.sort((a, b) => a.time - b.time || a.killmailId - b.killmailId);
-}
+  new Map(kills.map((kill) => [kill, linkIdsOf(kill)]));
 
 export function mainFightKill(
   all: readonly RecentKill[],
@@ -129,7 +118,7 @@ export function mainFightKill(
   const fights: RecentKill[][] = [];
   for (const kill of kills) {
     if (kill.time < from || kill.time >= from + span || placed.has(kill)) continue;
-    const battle = battleAround(kill, links);
+    const battle = inOrder(battleAround(kill, links));
     for (const found of battle) placed.add(found);
     fights.push(battle.filter(({ time }) => time >= from && time < from + span));
   }
@@ -150,20 +139,68 @@ function lossTotals(losses: readonly RecentKill[]): LossTotals {
   };
 }
 
-function hullsOf(losses: readonly RecentKill[]): BattleHull[] {
-  const hulls = new Map<number, BattleHull>();
-  for (const { victim, value } of losses) {
-    if (victim?.shipTypeId == null) continue;
-    const hull = hulls.get(victim.shipTypeId) ?? {
-      shipTypeId: victim.shipTypeId,
-      count: 0,
-      isk: 0,
-    };
-    hull.count += 1;
-    hull.isk += value ?? 0;
-    hulls.set(victim.shipTypeId, hull);
+export function battleHulls(
+  kills: readonly RecentKill[],
+  groupIds: ReadonlySet<number>
+): BattleHull[] {
+  const hulls = new Map<
+    number | null,
+    { lost: number; isk: number; pilots: Map<number, BattleHullPilot> }
+  >();
+  const shipless = new Map<number, number>();
+  const hullOf = (shipTypeId: number | null) => {
+    const hull = hulls.get(shipTypeId) ?? { lost: 0, isk: 0, pilots: new Map() };
+    hulls.set(shipTypeId, hull);
+    return hull;
+  };
+  const seat = (shipTypeId: number | null, characterId: number) => {
+    const { pilots } = hullOf(shipTypeId);
+    const pilot = pilots.get(characterId) ?? { characterId, finalBlows: 0, losses: [] };
+    pilots.set(characterId, pilot);
+    return pilot;
+  };
+  const inGroups = (party: Party | undefined) => {
+    const id = battleGroupId(party);
+    return id !== null && groupIds.has(id);
+  };
+  for (const kill of kills) {
+    const { victim, attackers, value } = kill;
+    if (victim?.shipTypeId != null && inGroups(victim)) {
+      const hull = hullOf(victim.shipTypeId);
+      hull.lost += 1;
+      hull.isk += value ?? 0;
+      if (victim.characterId != null) seat(victim.shipTypeId, victim.characterId).losses.push(kill);
+    }
+    for (const attacker of attackers) {
+      const { characterId, shipTypeId, finalBlow } = attacker;
+      if (characterId === undefined || !inGroups(attacker)) continue;
+      if (shipTypeId === undefined) {
+        shipless.set(characterId, (shipless.get(characterId) ?? 0) + (finalBlow ? 1 : 0));
+      } else if (finalBlow) seat(shipTypeId, characterId).finalBlows += 1;
+      else seat(shipTypeId, characterId);
+    }
   }
-  return [...hulls.values()].sort((a, b) => b.isk - a.isk || b.count - a.count);
+  for (const [characterId, finalBlows] of shipless) {
+    const seated = [...hulls.values()].find(({ pilots }) => pilots.has(characterId));
+    (seated?.pilots.get(characterId) ?? seat(null, characterId)).finalBlows += finalBlows;
+  }
+  return [...hulls]
+    .map(([shipTypeId, { lost, isk, pilots }]) => ({
+      shipTypeId,
+      lost,
+      isk,
+      pilots: [...pilots.values()].sort(
+        (a, b) => b.finalBlows - a.finalBlows || b.losses.length - a.losses.length
+      ),
+    }))
+    .sort(
+      (a, b) =>
+        Number(a.shipTypeId === null) - Number(b.shipTypeId === null) ||
+        Number(isPodTypeId(a.shipTypeId)) - Number(isPodTypeId(b.shipTypeId)) ||
+        b.isk - a.isk ||
+        b.lost - a.lost ||
+        b.pilots.length - a.pilots.length
+    );
 }
 
 function battleGroups(kills: readonly RecentKill[]): Map<number, BattleGroup> {
@@ -336,7 +373,6 @@ export function buildBattle(
     return {
       groups: members,
       pilots: sum(members.map(({ pilots }) => pilots)),
-      hulls: hullsOf(losses),
       ...lossTotals(losses),
     };
   };

@@ -7,13 +7,14 @@ import {
   getSyncStatus,
   haltSync,
   resetSyncHalt,
-  setSyncChoice,
   setSyncedSetting,
+  syncAllCharacters,
   triggerSync,
 } from './planSync';
-import { charactersAwaitingDeletion, readSyncChoice } from './syncChoiceStore';
+import { charactersAwaitingDeletion, readSyncChoice, writeSyncChoice } from './syncChoiceStore';
 import { hasPendingSync } from './status';
 import { ensureSignedIn } from './syncAuth';
+import type { SyncChoiceKey } from './syncChoice';
 import { FULL_RECORDS } from './syncedCollectionFixtures';
 
 type DocData = Record<string, unknown>;
@@ -100,6 +101,11 @@ const alert = (id: string): NotificationFeedRecord => ({
   body: 'b',
   firedAt: Date.now() - 1000,
 });
+
+async function setSyncChoice(key: SyncChoiceKey, off: boolean): Promise<void> {
+  await writeSyncChoice(key, off);
+  await syncAllCharacters();
+}
 
 async function asOtherDevice(): Promise<() => Promise<void>> {
   const tables = db.tables;

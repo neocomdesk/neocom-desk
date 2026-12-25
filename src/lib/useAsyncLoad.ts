@@ -71,3 +71,11 @@ export function useWindowedLoad<T>(
   const window = Math.floor(useTicker(Math.min(ms, MINUTE_MS)) / ms);
   return useKeptLoad(useKeyedLoad(key === null ? null : `${key}@${window}`, loader), key ?? '');
 }
+
+export function useKeptWhileRereading<T>(load: AsyncLoad<T>, scope: string): AsyncLoad<T> {
+  const kept = useKeptLoad<T>(
+    load.status === 'failed' ? { status: 'loading', data: undefined, retry: load.retry } : load,
+    scope
+  );
+  return kept.status === 'ready' ? kept : load;
+}

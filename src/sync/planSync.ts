@@ -28,9 +28,9 @@ import {
   writeSeenSyncMarker,
 } from './localBookkeeping';
 import { bumpRemoteMarker, canSkipPass, readRemoteAccount } from './syncMarker';
-import { collectionsOff, sameSyncChoice, unappliedGroups, type SyncChoiceKey } from './syncChoice';
+import { collectionsOff, sameSyncChoice, unappliedGroups } from './syncChoice';
 import { settleSyncChoice } from './syncChoicePass';
-import { readAppliedChoice, readSyncChoice, writeSyncChoice } from './syncChoiceStore';
+import { readAppliedChoice, readSyncChoice } from './syncChoiceStore';
 import { createSyncScheduler, type SyncPriority, type SyncScope } from './syncScheduler';
 import { confirmOwnership, ensureSignedIn } from './syncAuth';
 import { isAllowedSyncedSettingKey } from './syncedSettings';
@@ -220,8 +220,7 @@ async function scheduleOthers(characterId: number): Promise<void> {
   }
 }
 
-export async function setSyncChoice(key: SyncChoiceKey, off: boolean): Promise<void> {
-  await writeSyncChoice(key, off);
+export async function syncAllCharacters(): Promise<void> {
   await Promise.allSettled((await characterIds()).map((id) => triggerSync(id)));
 }
 

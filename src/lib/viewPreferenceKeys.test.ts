@@ -35,6 +35,7 @@ const PINNED = [
   'piColoniesShowAlts',
   'piPlanControls',
   'pilotLookupLocalGrouping',
+  'travelBattleView',
   'planColumnVisibility.v2',
   'planGroupingMode',
   'walletJournalBreakdownOpen',

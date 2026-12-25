@@ -5,6 +5,7 @@ import {
   EmptyState,
   LoadFailedState,
   Panel,
+  SegmentedControl,
   Spinner,
   IskAmount,
   IskFigureGroup,
@@ -13,12 +14,14 @@ import { formatBattleSides, parseBattleSides } from '@/engine/losses/battleLink'
 import type { UrlParamCodec } from '@/lib/urlState';
 import { useUrlParam } from '@/lib/useUrlState';
 import { cx } from '@/lib/cx';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { formatNumber } from '@/lib/numberLocale';
 import { useTypeLabel } from '../useTypeLabel';
 import { GroupList } from './BattleGroupList';
 import { BattleHero, BattlePlaceHeading } from './BattleHero';
 import { BattleLosses } from './BattleLosses';
 import { BattleSidePanel } from './BattleSidePanel';
+import { useBattleView, type BattleView } from './battleView';
 import { EditSidesDialog } from './EditSidesDialog';
 import { useLossCount } from './useBattleRows';
 import { sideColumns } from './sideStyle';
@@ -37,6 +40,9 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
   const { place, load } = useBattle(systemName, at, chosen);
   const typeLabel = useTypeLabel();
   const lossCount = useLossCount();
+  const view = useBattleView((state) => state.value);
+  const setView = useBattleView((state) => state.setValue);
+  useHydratedStore(useBattleView);
 
   if (load.status !== 'ready' || place === null || typeLabel === null) {
     const missing =
@@ -75,14 +81,29 @@ export function BattleReport({ systemName, at }: { systemName: string; at: numbe
         onEdit={() => setEditing(true)}
         onShowOriginal={() => setChosen(null)}
       />
-      <div className={cx('grid gap-3 stream:gap-2', sideColumns(sides.length))}>
+      <div className="flex items-center justify-end gap-2 stream:hidden">
+        <span aria-hidden className="text-xs text-text-dim">
+          {t('travel.battle.groupBy')}
+        </span>
+        <SegmentedControl<BattleView>
+          label={t('travel.battle.groupBy')}
+          size="sm"
+          value={view}
+          onChange={(next) => void setView(next)}
+          options={[
+            { value: 'ship', label: t('travel.battle.groupByShip') },
+            { value: 'pilot', label: t('travel.battle.groupByPilot') },
+          ]}
+        />
+      </div>
+      <div className={cx('grid items-start gap-3 stream:gap-2', sideColumns(sides.length))}>
         {sides.map((side, index) => (
           <BattleSidePanel
             key={index}
             kills={battle.kills}
             side={side}
             index={index}
-            narrow={sides.length > 2}
+            view={view}
             nameOf={nameOf}
             typeLabel={typeLabel}
           />

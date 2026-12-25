@@ -13,6 +13,9 @@ export const SRP_AUDIT_ACTIONS = [
   'updateDoctrine',
   'deleteDoctrine',
   'retentionDelete',
+  'killmailsOn',
+  'killmailsOff',
+  'killmailsStopped',
 ] as const;
 
 export type SrpAuditAction = (typeof SRP_AUDIT_ACTIONS)[number];

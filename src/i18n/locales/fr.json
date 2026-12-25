@@ -141,7 +141,8 @@
     }
   },
   "offline": {
-    "banner": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent. Les modifications se synchronisent à la reconnexion."
+    "banner": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent. Les modifications se synchronisent à la reconnexion.",
+    "bannerSyncOff": "Vous êtes hors ligne — les données enregistrées sur cet appareil s'affichent."
   },
   "reauth": {
     "missingTitle": "{{character}} : accordez {{permissions}}",
@@ -374,7 +375,8 @@
         "eve-workbench-failed": "Impossible de joindre EVE Workbench. Réessayez dans un instant.",
         "killmail-not-found": "Ce killmail est introuvable sur zKillboard.",
         "killmail-unreachable": "zKillboard n'a pas répondu. Vous êtes peut-être hors ligne, ou le service est surchargé. Réessayez dans un instant, ou collez plutôt le fit en texte EFT.",
-        "killmail-failed": "Impossible de récupérer ce killmail depuis EVE. Réessayez dans un instant."
+        "killmail-failed": "Impossible de récupérer ce killmail depuis EVE. Réessayez dans un instant.",
+        "eveship-failed": "Impossible de lire ce lien EVEShip.fit. Il est peut-être incomplet, ou les données d’objets n’ont pas pu être téléchargées. Vérifiez le lien et réessayez."
       },
       "tooLargeToShare": "Ce fitting est chargé, mais trop volumineux pour tenir dans un lien.",
       "tooLargeToShareDraft": "Un brouillon est conservé sur cet appareil : un rechargement le restaure jusqu'à ce que vous ouvriez un autre fitting.",
@@ -944,7 +946,7 @@
       "emptyTitle": "Aucun fitting pour l'instant",
       "emptyHint": "Un fitting est l'ensemble des modules d'un vaisseau. Partez du vaisseau que vous pilotez, cherchez une coque ci-dessus, ou parcourez l'<shipTree>arbre des vaisseaux</shipTree>.",
       "fitFlown": "Équiper votre {{ship}}",
-      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT.",
+      "importHint": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings. Vous pouvez aussi appuyer sur Ctrl+V n'importe où dans l'application pour coller un bloc EFT ou un lien de fit.",
       "importHint_touch": "Collez un bloc EFT (le texte de fit que copient EVE et d'autres outils de fitting) ou un lien, ou choisissez un fichier de fittings.",
       "noMatches": "Aucun fitting ne correspond à cette recherche.",
       "noMatchesInSource": "Rien dans {{source}} ne correspond à cette recherche.",
@@ -5990,8 +5992,12 @@
     "removeMenuLabel": "Retirer {{name}}",
     "removeTitle": "Retirer {{name}} ?",
     "removeConfirm": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Les données synchronisées restent sur nos serveurs jusqu'à ce qu'aucun appareil n'ait synchronisé {{name}} pendant 90 jours ; le rajouter avant ce délai les restaure donc. Les modifications non synchronisées sont perdues. Irréversible ici.",
-    "unsyncedOffline": "Vous êtes hors ligne. Les modifications faites depuis la dernière synchronisation ne peuvent pas être envoyées et seront perdues. Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés tant que vous n'êtes pas de nouveau en ligne. Reconnectez-vous d'abord si possible.",
-    "unsyncedPending": "Certaines modifications n'ont peut-être pas encore été synchronisées. Elles sont envoyées en premier si possible, mais tout ce qui n'y parvient pas est perdu. Mieux vaut attendre la fin de la synchronisation.",
+    "unsyncedOffline": "Vous êtes hors ligne",
+    "unsyncedOfflineLost": "Les modifications faites depuis la dernière synchronisation seront perdues",
+    "unsyncedOfflineTip": "Reconnectez-vous d'abord si possible",
+    "unsyncedPending": "Certaines modifications n'ont peut-être pas encore été synchronisées",
+    "unsyncedPendingLost": "Les modifications non envoyées à temps sont perdues",
+    "unsyncedPendingTip": "Par sécurité, attendez la fin de la synchronisation",
     "removeFailed": "Impossible de retirer {{name}}. Rien n'a été supprimé — réessayez.",
     "cancel": "Annuler",
     "searchPlaceholder": "Rechercher par nom ou corporation…",
@@ -6060,7 +6066,14 @@
       "points_many": "{{points}} points",
       "points_other": "{{points}} points",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Synchronisation désactivée pour : {{groups}}",
+    "syncAllOffWarning": "La synchronisation est désactivée",
+    "syncOffDevice": "Cet appareil : les données sont supprimées définitivement",
+    "syncOffServer": "Notre serveur : l’ancienne copie est supprimée sous 90 jours",
+    "syncOffBackup": "Exportez d’abord une sauvegarde pour garder vos données",
+    "removeConfirmSyncOff": "Supprime ses plans de compétences, plans de production, barre rapide et données enregistrées de cet appareil. Irréversible.",
+    "syncOffOffline": "Les éléments partagés et les alertes en arrière-plan ne peuvent pas être supprimés hors ligne"
   },
   "overview": {
     "title": "Aperçu",
@@ -12806,8 +12819,6 @@
     "planFailedTitle": "Aucun plan pour ces objectifs",
     "planFailedHint": "Quelque chose dans ces objectifs n'a pas pu être planifié. Retirez le dernier que vous avez ajouté.",
     "colonyCustomsAssumed": "{{percent}} % supposé jusqu’à votre réglage",
-    "customsAssumedNote": "Douane supposée de {{percent}} % : {{names}}",
-    "customsSetOnPlan": "Définir le taux sur Plan",
     "flowTier": "Niveau",
     "percentInvalid": "Saisissez de 0 à 100.",
     "legItem": "Objet",
@@ -15039,7 +15050,8 @@
     "error": "Erreur de synchronisation",
     "offline": "Hors ligne — synchronisation à la reconnexion",
     "lastSynced": "Dernière synchronisation {{time}}",
-    "errorNote": "Erreur de synchronisation — modifications enregistrées localement"
+    "errorNote": "Erreur de synchronisation — modifications enregistrées localement",
+    "off": "La synchronisation est désactivée"
   },
   "prefetch": {
     "running": "Chargement des données du personnage…"
@@ -17561,7 +17573,8 @@
       "notifications": "Notifications",
       "data": "Données en cache",
       "offline": "Données hors ligne",
-      "activity": "Journal d’activité"
+      "activity": "Journal d’activité",
+      "sync": "Synchronisation et confidentialité"
     },
     "groups": {
       "preferences": "Préférences",
@@ -17718,9 +17731,9 @@
     "deviceNoneLoggedIn": "Aucun personnage n’est connecté sur cet appareil.",
     "deviceLogoutFailed": "Déconnexion impossible. Réessayez ou rechargez la page.",
     "deviceLogoutConfirmTitle": "Déconnecter tous les personnages ?",
-    "deviceLogoutConfirm_one": "Cela supprime de cet appareil la connexion et les données locales de {{count}} personnage. Vous serez redirigé vers la page de connexion.",
-    "deviceLogoutConfirm_many": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages. Vous serez redirigé vers la page de connexion.",
-    "deviceLogoutConfirm_other": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages. Vous serez redirigé vers la page de connexion.",
+    "deviceLogoutConfirm_one": "Cela supprime de cet appareil la connexion et les données locales de {{count}} personnage.",
+    "deviceLogoutConfirm_many": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages.",
+    "deviceLogoutConfirm_other": "Cela supprime de cet appareil les connexions et les données locales de {{count}} personnages.",
     "deviceDeleteLabel": "Supprimer toutes les données",
     "deviceDeleteHint": "Supprime vos données synchronisées de notre serveur et tout ce que l’application stocke sur cet appareil, puis recharge. Irréversible.",
     "deviceDeleteHintLocalOnly": "Efface tous les personnages, données et paramètres de cet appareil, puis recharge. Irréversible.",
@@ -17877,7 +17890,8 @@
           "unlinkTitle": "Dissocier",
           "unlink": "Passez à ce personnage dans <link>Paramètres › Personnages</link>. Les rôles sont retirés, votre surnom reste.",
           "commandsTitle": "Commandes"
-        }
+        },
+        "syncedChoice": "Choisissez ce qui se synchronise dans <link>Paramètres › Synchronisation et confidentialité</link>."
       },
       "store": {
         "synced": {
@@ -17921,7 +17935,7 @@
           "contractHistory": "Un an de vos propres contrats, plus long que les 30 jours que renvoie EVE. Supprimé avec le personnage. Absent des sauvegardes.",
           "jobHistory": "Tâches industrielles livrées, conservées après qu’EVE cesse de les lister. Supprimées avec le personnage.",
           "login": "Votre jeton de connexion EVE.",
-          "loginNote": "Il ne quitte jamais cet appareil. Quelques fonctions facultatives conservent à la place un jeton séparé et chiffré sur notre serveur. Alertes application fermée en conserve un limité aux notifications, plus la position et les en-têtes de courrier si vous les ajoutez, pour chaque personnage pour lequel vous l’activez, supprimé quand vous le désactivez ou retirez le personnage. Le suivi de flotte par le serveur ajoute une autorisation de plus, la lecture de flotte, à ce même jeton pour le chef de flotte qui l’active, ou crée un jeton avec cette seule autorisation ; il lit la flotte une fois par minute, s’arrête de lui-même après 12 heures ou à la fin de l’op, et un jeton qui ne détient que cette autorisation est alors supprimé. La synchronisation automatique d’un Livre des taxes de corp en conserve un avec quelques lectures de corporation pour l’officier qui l’active, supprimé quand lui ou le PDG la désactive ou qu’il perd le rôle. Rejoindre un Livre des taxes de corp comme propriétaire de lune en conserve un limité au registre de minage et aux emplacements des structures de cette corporation, ainsi qu’aux notifications du personnage qui se connecte, supprimé quand le propriétaire de lune quitte le livre ou en est retiré.",
+          "loginNote": "Il ne quitte jamais cet appareil. Quelques fonctions facultatives conservent à la place un jeton séparé et chiffré sur notre serveur. Alertes application fermée en conserve un limité aux notifications, plus la position et les en-têtes de courrier si vous les ajoutez, pour chaque personnage pour lequel vous l’activez, supprimé quand vous le désactivez ou retirez le personnage. Le suivi de flotte par le serveur ajoute une autorisation de plus, la lecture de flotte, à ce même jeton pour le chef de flotte qui l’active, ou crée un jeton avec cette seule autorisation ; il lit la flotte une fois par minute, s’arrête de lui-même après 12 heures ou à la fin de l’op, et un jeton qui ne détient que cette autorisation est alors supprimé. La synchronisation automatique d’un Livre des taxes de corp en conserve un avec quelques lectures de corporation pour l’officier qui l’active, supprimé quand lui ou le PDG la désactive ou qu’il perd le rôle. Rejoindre un Livre des taxes de corp comme propriétaire de lune en conserve un limité au registre de minage et aux emplacements des structures de cette corporation, ainsi qu’aux notifications du personnage qui se connecte, supprimé quand le propriétaire de lune quitte le livre ou en est retiré. Les killmails de la corporation en conservent un qui ne lit que les killmails d’une corporation et les rôles de corporation du Directeur, pour le Directeur qui les active, supprimé quand n’importe quel Directeur les désactive ou quand le Directeur qui les a activés perd le rôle.",
           "preferences": "Les réglages d’affichage (taille du texte, format de l’heure) et les tris, filtres et sections que chaque page mémorise.",
           "ansiblex": "La liste des portes de saut Ansiblex de Sécurité du trajet, et si Sécurité du trajet l’utilise. L’accès aux structures est une information privée d’alliance : elle ne quitte donc jamais cet appareil."
         },
@@ -17939,8 +17953,8 @@
         },
         "corp": {
           "title": "Conservé pour votre corporation",
-          "description": "Uniquement si votre corporation utilise SRP, un Livre des taxes de corp ou le bot Discord, ou si vous avez partagé un rapport de vérification avec une corporation. Ce sont les registres de la corporation, pas les vôtres : ils se trouvent sur notre serveur (Google Firebase) sous l’ID de la corporation, et Supprimer toutes les données les laisse avec elle. Un rapport de vérification fait exception : le pilote peut supprimer le sien depuis sa page d’état.",
-          "srp": "Demandes SRP : le killmail, le nom et l’ID du personnage, la coque, le système et la valeur de la perte, la flotte ou le FC et la note que vous avez indiqués, le Remboursement et l’état de la demande. Aussi les paramètres SRP de la corporation, ses Fits de doctrine et son journal SRP : chaque dépôt (avec le nom du pilote, le killmail, la coque et le montant) et chaque action d’officier. Le PDG, les Directeurs et les Comptables lisent tout ; un pilote ne lit que ses propres demandes. Aussi les Pertes détectées : une perte que le serveur a trouvée avant que quiconque dépose une demande (le killmail, l’ID du pilote, la coque, le système et la valeur), conservée 30 jours et lue uniquement par les officiers. Si votre corporation a le bot Discord, l’application d’un membre envoie aussi les pertes de ce membre des 30 derniers jours : uniquement l’ID et le hash du killmail, et rien si le bot n’est pas installé.",
+          "description": "Uniquement si votre corporation utilise SRP, un Livre des taxes de corp, le bot Discord ou les killmails de la corporation, ou si vous avez partagé un rapport de vérification avec une corporation. Ce sont les registres de la corporation, pas les vôtres : ils se trouvent sur notre serveur (Google Firebase) sous l’ID de la corporation, et Supprimer toutes les données les laisse avec elle. Un rapport de vérification fait exception : le pilote peut supprimer le sien depuis sa page d’état.",
+          "srp": "Demandes SRP : le killmail, le nom et l’ID du personnage, la coque, le système et la valeur de la perte, la flotte ou le FC et la note que vous avez indiqués, le Remboursement et l’état de la demande. Aussi les paramètres SRP de la corporation, ses Fits de doctrine et son journal SRP : chaque dépôt (avec le nom du pilote, le killmail, la coque et le montant) et chaque action d’officier. Le PDG, les Directeurs et les Comptables lisent tout ; un pilote ne lit que ses propres demandes. Aussi les Pertes détectées : une perte que le serveur a trouvée avant que quiconque dépose une demande (le killmail, l’ID du pilote, la coque, le système et la valeur), conservée 30 jours et lue uniquement par les officiers. Si votre corporation a le bot Discord, l’application d’un membre envoie aussi les pertes de ce membre des 30 derniers jours : uniquement l’ID et le hash du killmail, et rien si le bot n’est pas installé. Si un Directeur active les killmails de la corporation, notre serveur lit les killmails de la corporation toutes les 15 minutes et ajoute les pertes aux Pertes détectées. Les kills ne sont pas conservés, et les applications des membres n’envoient pas leurs pertes tant que ces lectures fonctionnent. Le serveur garde alors une connexion chiffrée pour ce Directeur jusqu’à la désactivation ou l’arrêt.",
           "corpTaxBook": "Le Livre des taxes de corp : ce que chaque personnage a miné aux raffineries qu’il couvre (membres de la corp, Invités, et mineurs aux raffineries d’un propriétaire de lune pour lequel il collecte), les avis de retard envoyés, les paiements qui règlent les plus anciens jours de chaque Mineur, les passages en perte et corrections (un officier peut en annuler un, qui reste alors enregistré comme annulé), le jour jusqu’auquel chaque Mineur est enregistré comme payé, la limite fixée par un officier sur la part d’une journée courte qui est pardonnée, les déclarations « j’ai payé autrement » d’un mineur et ses contestations d’une ligne avec les réponses des officiers, un journal de qui a fait chacune, et quels livres facturent chaque personnage (conservés sous l’ID de ce personnage), les groupes de personnages qu’un officier a créés ou supprimés (les personnages d’un Mineur, et ceux qu’un officier a ajoutés par leur nom depuis l’extérieur de la corporation, qui ne voient rien du groupe tant que leur propriétaire ne se connecte pas avec eux). Si l’un de vos personnages est dans un Livre des taxes de corp (sa corporation en a un, ou un livre le facture ou le regroupe), ou lorsque vous liez Discord, l’application prouve aussi quels personnages sont les vôtres, comme un seul Joueur. Sinon, cette liste n’est pas envoyée, et une liste que plus rien n’utilise est supprimée (vérification quotidienne). Pour chacun, un hachage de propriétaire à sens unique et l’heure de la preuve sont conservés (jamais un jeton), lus uniquement par notre serveur, et une corporation ne voit un lien que pour un personnage de son propre livre. Le PDG, les Directeurs, les Comptables et les Comptables juniors lisent tout le livre ; un membre de corp ne lit que ses propres lignes ; un propriétaire de lune ne lit que son propre volume miné, son taux, son montant dû et ses versements, jamais ce que doit chaque mineur. Le lien d’un avis de retard, envoyé par courrier, montre cet avis et ce que le Mineur doit maintenant à quiconque a le lien. Avec le Partage de pops activé, le pop de chaque lune partagée (raffinerie, lune, heure du pop, composition du minerai si partagée, notes et taux, jamais d’ISK) est conservé pour les pilotes des audiences choisies par les officiers, jusqu’à l’expiration de la ceinture ; le blocage par un admin de Communauté d’une corporation qui partage est conservé dans la Communauté.",
           "vetting": "Vérification : pour un pilote qui a postulé dans une corporation ou partagé une revue avec elle, un rapport de ce qu’une lecture de ses personnages a trouvé. Il contient le nom, la corporation, l’âge et les points de compétence de chaque personnage, les signalements levés avec jusqu’à 10 lignes derrière chacun (avec qui était une ligne de portefeuille, de contrat, de contact ou de courrier, quand, et les ISK), et chaque ligne renvoyée par la lecture, conservée telle que lue : les 30 derniers jours de journal de portefeuille et de contrats, chaque contact, les en-têtes de courrier (qui a écrit à qui, jamais un objet ni un texte), chaque compétence entraînée, l’historique de corporation et l’historique de kills de zKillboard (les 12 derniers mois de kills et de pertes, qui y participait), que les officiers de la corporation peuvent parcourir, la note du pilote et ses réponses aux questions de la corporation, le lien d’invitation d’où il est parti, et qui l’a ouvert ou en a décidé. Aucun objet ni texte de courrier n’est conservé, et aucune connexion n’est conservée. Le PDG, les Directeurs et les Gestionnaires du personnel de la corporation le lisent ; le pilote voit qui l’a ouvert et peut le supprimer. Aussi la liste de surveillance de la corporation, ses questions, ses liens d’invitation et ses paramètres, et lesquels de ses examinateurs ont ouvert la page de vérification dans les 30 derniers jours, utilisé uniquement pour envoyer l’alerte d’un nouveau rapport."
         },
@@ -18606,7 +18620,84 @@
         "factionWarfare": "Débloque le widget d’Aperçu Guerre de faction"
       }
     },
-    "piAssumedRateLabel": "Rendement supposé par extracteur"
+    "piAssumedRateLabel": "Rendement supposé par extracteur",
+    "sync": {
+      "intro": "La synchronisation garde une copie sur notre serveur pour que vos autres appareils soient à jour. Ces choix valent pour chaque personnage connecté ici, sur tous ses appareils. <faq>Ce que nous stockons</faq> · <exceptions>Exceptions</exceptions>",
+      "allLabel": "Synchroniser mes données entre appareils",
+      "groupsLegend": "Éléments à synchroniser",
+      "groups": {
+        "skillPlans": "Plans de compétences",
+        "buildPlans": "Plans de production",
+        "productionRuns": "Productions",
+        "quickbar": "Barre rapide du marché",
+        "stationPins": "Stations épinglées",
+        "piPicks": "Ressources PI choisies",
+        "miningTax": "Registres de taxe de minage lunaire",
+        "fittings": "Fits",
+        "netWorthSnapshots": "Historique de valeur nette",
+        "characterAccelerators": "Accélérateurs cérébraux",
+        "notificationFeed": "Alertes déjà vues",
+        "settings": "Paramètres de l’application"
+      },
+      "waitingTitle": "En attente de suppression",
+      "waitingInfoName": "Que deviennent ces données ?",
+      "waitingInfo": "Nous les supprimons dès que le personnage peut se synchroniser. Si vous ne faites rien, notre serveur les supprime après 90 jours sans synchronisation.",
+      "loginToDelete": "Se connecter pour supprimer",
+      "waitingNext": "Supprimé à la prochaine synchronisation",
+      "confirmTitle": "Désactiver la synchronisation : {{group}} ?",
+      "confirmAllTitle": "Désactiver toute la synchronisation ?",
+      "confirmBody": "Ceci supprime la copie du serveur maintenant. Vos données restent uniquement sur vos appareils.",
+      "seeExceptions": "Voir les exceptions",
+      "confirmAction": "Désactiver et supprimer",
+      "exceptions": {
+        "title": "Ce que ces réglages ne couvrent pas",
+        "chosen": {
+          "title": "Vous choisissez de partager ceci",
+          "alerts": {
+            "name": "Alertes application fermée",
+            "what": "Conservées tant que vous les laissez activées."
+          },
+          "communities": {
+            "name": "Communautés",
+            "what": "Ce que vous partagez avec une Communauté que vous rejoignez."
+          },
+          "fleetOps": {
+            "name": "Ops de flotte partagées",
+            "what": "Conservées tant que l’op est partagée."
+          },
+          "shareLinks": {
+            "name": "Liens de partage",
+            "what": "Ce que vous mettez derrière le lien."
+          },
+          "srp": {
+            "name": "Demandes SRP",
+            "what": "Les demandes que vous déposez auprès de votre corporation."
+          },
+          "vetting": {
+            "name": "Vérification",
+            "what": "Le rapport que vous partagez avec une corporation."
+          }
+        },
+        "corp": {
+          "title": "Registres de votre corporation",
+          "taxBook": {
+            "name": "Livre des taxes de corp",
+            "what": "Ce sont les registres de la corporation. Vos propres registres de taxe de minage ont leur réglage."
+          },
+          "losses": {
+            "name": "Vaisseaux perdus",
+            "what": "Envoyés seulement si votre corporation a configuré Neocom Desk."
+          },
+          "characters": {
+            "name": "Quels personnages sont à vous",
+            "what": "Envoyé seulement si un Livre des taxes de corp ou une liaison Discord l’utilise."
+          }
+        },
+        "spareTitle": "La copie du serveur est aussi votre copie de secours",
+        "spare": "Sans synchronisation, les données perdues sur cet appareil le sont pour de bon. <backup>Exportez une sauvegarde</backup> pour en garder une."
+      }
+    },
+    "deviceLogoutHintSyncOff": "Supprime toutes les connexions et les données locales, et arrête les Alertes application fermée. La synchronisation est désactivée, donc vos plans ne reviennent pas."
   },
   "commandPalette": {
     "setWaypoint": "Définir un point de passage",
@@ -18679,7 +18770,7 @@
     "openInJanice": "Ouvrir l’évaluation dans Janice (page Évaluation)",
     "submitPaste": "Valider une liste ou un fit collé (toute zone de collage)",
     "pasteTitle": "Coller n’importe où",
-    "pasteHint": "Hors d’une zone de texte, collez un fit, un Plan de compétences, une liste d’objets ou de blueprints (inventaire, soute ou contrat), une liste Local ou un D-Scan : il s’ouvre dans la bonne page. Coller plusieurs lignes dans Aller à fait de même. Retour vous ramène.",
+    "pasteHint": "Hors d’une zone de texte, collez un fit, un Plan de compétences, une liste d’objets ou de blueprints (inventaire, soute ou contrat), une liste Local ou un D-Scan : il s’ouvre dans la bonne page. Coller plusieurs lignes ou un lien dans Aller à fait de même. Retour vous ramène.",
     "paste": "Coller",
     "pasteOffline": "Impossible de lire ce collage hors ligne. Connectez-vous une fois pour télécharger les données d’objets.",
     "pasteDestinations": {
@@ -18687,8 +18778,12 @@
         "label": "Scan de relevé",
         "opens": "S’ajoute à votre Relevé de minage"
       },
+      "battle": {
+        "label": "Lien zKillboard",
+        "opens": "Ouvre le combat dans Batailles"
+      },
       "fitting": {
-        "label": "Fit EFT",
+        "label": "Fit : texte EFT ou lien",
         "opens": "S’ouvre dans Fittings"
       },
       "dscan": {
@@ -20260,9 +20355,7 @@
       "copyFailed": "Copie impossible",
       "lostBySide": "ISK perdus par camp",
       "noLosses": "Aucune perte",
-      "whoWasThere": "Qui était présent",
       "lost": "Pertes : {{shown}}",
-      "shipsLost": "Vaisseaux perdus",
       "topShipsLost": "Principaux vaisseaux perdus",
       "showAll": "Tout afficher ({{shown}})",
       "showFewer": "Afficher moins",
@@ -20322,14 +20415,49 @@
       "finalBlows_many": "{{shown}} coups finals",
       "finalBlows_other": "{{shown}} coups finals",
       "finder": {
-        "title": "Ouvrir un rapport de bataille",
-        "label": "Collez le lien d'un kill du combat, ou un lien « related kills » de zKillboard",
-        "open": "Ouvrir",
-        "notALink": "Ce n'est pas un lien de kill. Copiez-en un depuis zKillboard, ou le lien externe du kill depuis le jeu.",
+        "label": "Système, pilote, corporation, alliance ou lien de kill",
+        "open": "Rechercher",
         "unreadable": "Impossible de lire ce lien. Réessayez dans une minute.",
-        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat."
+        "badLink": "Ce lien de bataille est incomplet. Collez plutôt un kill du combat.",
+        "results": "Combats · {{name}}",
+        "noMatch": "Aucun résultat pour « {{query}} ». Saisissez le nom complet ou collez un lien de kill.",
+        "lastDays_one": "{{count}} dernier jour",
+        "lastDays_other": "{{count}} derniers jours"
       },
-      "emptySide": "Chaque camp doit compter au moins un groupe."
+      "emptySide": "Chaque camp doit compter au moins un groupe.",
+      "ship": "Vaisseau",
+      "flown": "Pilotés",
+      "lostColumn": "Perdus",
+      "groupBy": "Grouper par",
+      "groupByShip": "Vaisseau",
+      "groupByPilot": "Pilote",
+      "flownCount": "{{shown}} pilotés",
+      "unknownShip": "Vaisseau inconnu",
+      "lossesSummary": "Perdu : {{losses}}",
+      "discover": {
+        "yours": "Vos combats",
+        "now": "En ce moment",
+        "biggest": "Les plus gros",
+        "span": "Période",
+        "day": "24 h",
+        "week": "7 jours",
+        "filter": "Filtrer les combats",
+        "none": "Aucun combat",
+        "loading": "Chargement des combats",
+        "failed": "Impossible de lire les combats",
+        "filters": {
+          "all": "Tous",
+          "near": "Près de moi",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} saut",
+        "jumps_other": "{{count}} sauts",
+        "lossCount_one": "{{count}} perte",
+        "lossCount_other": "{{count}} pertes",
+        "through": "Jusqu’au {{date}}"
+      }
     },
     "starMap": {
       "applicationLabel": "Carte stellaire. Les flèches déplacent, plus et moins zooment.",
@@ -25121,7 +25249,10 @@
         "retentionDelete_one": "{{count}} ancienne demande close effacée",
         "retentionDelete_many": "{{count}} anciennes demandes closes effacées",
         "retentionDelete_other": "{{count}} anciennes demandes closes effacées",
-        "other": "Autre activité"
+        "other": "Autre activité",
+        "killmailsOn": "Killmails de la corporation activés",
+        "killmailsOff": "Killmails de la corporation désactivés",
+        "killmailsStopped": "Killmails de la corporation arrêtés : {{reason}}"
       },
       "history": {
         "loadOlder": "Charger les plus anciennes",
@@ -25508,11 +25639,70 @@
       "pilotFallback": "Pilote {{id}}",
       "empty": {
         "title": "Aucune perte détectée",
-        "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app."
+        "hint": "Les pertes de la corporation apparaissent ici dans les 15 minutes suivant leur arrivée sur zKillboard, ou quand un membre ouvre l’app.",
+        "hintOn": "Les nouvelles pertes sont ajoutées toutes les 15 minutes."
       },
       "loadFailed": "Impossible de charger les pertes détectées",
       "pilotUnknown": "Pilote inconnu",
-      "capped": "Les {{shown}} pertes les plus récentes sont affichées."
+      "capped": "Les {{shown}} pertes les plus récentes sont affichées.",
+      "source": {
+        "off": "Les pertes qui n’arrivent jamais sur zKillboard peuvent manquer dans cette liste.",
+        "askDirector": "Un Directeur peut activer les killmails de la corporation pour les voir toutes.",
+        "failing": "Impossible de récupérer les killmails de la corporation en arrière-plan avec la connexion de {{name}}.",
+        "reason": {
+          "role-lost": "{{name}} n’est plus Directeur",
+          "left-corp": "{{name}} a quitté la corporation",
+          "token-revoked": "l’accès EVE de {{name}} a été retiré ou a expiré",
+          "esi-refused": "EVE ne laisse plus la connexion de {{name}} lire les killmails",
+          "grant-unreadable": "la connexion enregistrée est illisible",
+          "unknown": "la lecture n’a pas pu continuer"
+        },
+        "turnOn": "Activer les killmails de la corporation",
+        "turnOff": "Désactiver",
+        "turnOffKillmails": "Désactiver les killmails de la corporation",
+        "reauthorize": "Réautoriser",
+        "setup": "Configurer",
+        "disable": "Désactiver",
+        "disableInfo": {
+          "title": "Effet de la désactivation",
+          "text": "Avec le bot Discord, les pertes arrivent toujours quand les membres ouvrent l’application. Les killmails de la corporation ne sont plus vérifiés quand elle est fermée."
+        },
+        "continue": "Continuer vers la connexion EVE",
+        "lead": "Voyez ici toutes les pertes des membres, même absentes de zKillboard.",
+        "reads": {
+          "label": "Lit",
+          "text": "Killmails de la corporation, toutes les 15 minutes"
+        },
+        "posts": {
+          "label": "Publie",
+          "text": "Nouvelles pertes, dans votre salon Discord des pertes, si vous en avez un"
+        },
+        "keeps": {
+          "label": "Conserve",
+          "text": "Pertes, 30 jours sur notre serveur. Aucun kill."
+        },
+        "login": {
+          "label": "Connexion",
+          "text": "{{name}}, chiffrée sur notre serveur. Ne lit que les killmails de la corporation et les rôles de ce personnage."
+        },
+        "stops": {
+          "label": "S’arrête",
+          "text": "Quand un Directeur les désactive, ou que {{name}} n’est plus Directeur. La connexion est alors supprimée."
+        },
+        "offTitle": "Désactiver les killmails de la corporation ?",
+        "offBody": "Supprime maintenant de notre serveur la connexion enregistrée de {{name}}. Les pertes déjà listées restent leurs 30 jours.",
+        "result": {
+          "mismatch": "Vous avez autorisé {{authorized}}, mais votre personnage actif est {{expected}}. Rien n’a été activé.",
+          "cancelled": "Annulé. Rien n’a été activé.",
+          "offFailed": "Impossible de désactiver. Réessayez.",
+          "failed": {
+            "generic": "Impossible d’activer les killmails de la corporation. Réessayez.",
+            "not-a-director": "Seul un PDG ou un Directeur peut activer ceci.",
+            "wrong-corp": "Ce personnage n’est pas dans cette corporation.",
+            "wrong-scopes": "EVE n’a pas donné exactement les autorisations nécessaires. Réessayez en gardant toutes les cases cochées."
+          }
+        }
+      }
     }
   },
   "vetting": {

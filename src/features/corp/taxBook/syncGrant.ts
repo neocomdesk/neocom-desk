@@ -1,10 +1,16 @@
-import { completeCorpSyncLogin, getValidAccessToken } from '@/auth/session';
+import {
+  completeCorpSyncLogin,
+  getValidAccessToken,
+  type CorpSyncLoginResult,
+} from '@/auth/session';
 import { callableErrorReason } from '@/lib/callableError';
 import { reportFailure } from '@/observability/reportFailure';
 
 export interface CorpSyncCallbackState {
-  corpSyncGrant: CorpSyncGrantOutcome | { status: 'cancelled' };
+  corpSyncGrant: CorpGrantReturn;
 }
+
+export type CorpGrantReturn = CorpSyncGrantOutcome | { status: 'cancelled' };
 
 export type CorpSyncGrantOutcome =
   | { status: 'on'; characterId: number; name: string }
@@ -25,6 +31,19 @@ export async function completeCorpSyncGrant(params: {
   state: string;
 }): Promise<CorpSyncGrantOutcome> {
   const result = await completeCorpSyncLogin(params);
+  return handOverCorpGrant(result, async (characterId, grant) => {
+    const { saveCorpSyncGrantRemote } = await import('@/sync/corpSyncGrantApi');
+    await saveCorpSyncGrantRemote(characterId, grant);
+  });
+}
+
+export async function handOverCorpGrant(
+  result: CorpSyncLoginResult,
+  save: (
+    characterId: number,
+    grant: { corporationId: number; accessToken: string; refreshToken: string }
+  ) => Promise<void>
+): Promise<CorpSyncGrantOutcome> {
   if (result.characterId !== result.expectedCharacterId) {
     return {
       status: 'mismatch',
@@ -34,8 +53,7 @@ export async function completeCorpSyncGrant(params: {
     };
   }
   try {
-    const { saveCorpSyncGrantRemote } = await import('@/sync/corpSyncGrantApi');
-    await saveCorpSyncGrantRemote(result.characterId, {
+    await save(result.characterId, {
       corporationId: result.corporationId,
       accessToken: result.accessToken,
       refreshToken: result.refreshToken,

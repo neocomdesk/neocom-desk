@@ -66,8 +66,9 @@ dev`) — Shawn frequently has another agent working there at the same
   `X-User-Agent`; respect `X-Ratelimit-*` and `Retry-After`.
 - Refresh tokens live in Dexie only. The named exceptions are the opt-in
   Alerts Grant (ADR 0020), which may also carry the optional fleet-read scope (ADR 0036): its
-  refresh token is handed to the `saveAlertGrant` callable; the Corp Tax Book sync grant (ADR 0025); and
-  a feeder's mining-only grant, its second narrow kind. Never send any other
+  refresh token is handed to the `saveAlertGrant` callable; the Corp Tax Book sync grant (ADR 0025);
+  a feeder's mining-only grant, its second narrow kind; and a Director's corporation killmail
+  grant (ADR 0038). Never send any other
   refresh token to Firebase, and never log any.
 - **A PR that adds or changes visible UI waits for Shawn.** It carries `hold-for-review`:
   desktop (1440) and mobile (390) screenshots, a UI/UX review and revision pass, then a

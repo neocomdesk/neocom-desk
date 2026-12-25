@@ -1,8 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
 import type { LossTotals } from '@/engine/losses/battle';
+import { resolveNames } from '@/features/character/names';
+import { idSetKey } from '@/lib/idSetKey';
 import { formatNumber } from '@/lib/numberLocale';
+import { useKeptLoad, useKeyedLoad } from '@/lib/useAsyncLoad';
 
 const TOP = 5;
 
@@ -38,4 +41,10 @@ export function useLossCount(): (totals: LossTotals) => string {
     ].filter(Boolean);
     return parts.length === 0 ? t('travel.battle.noLosses') : parts.join(', ');
   };
+}
+
+export function usePilotNames(pilots: readonly { characterId: number }[]) {
+  const idKey = idSetKey(pilots.map(({ characterId }) => characterId));
+  const loadNames = useCallback(() => resolveNames(idKey.split(',').map(Number)), [idKey]);
+  return useKeptLoad(useKeyedLoad(idKey, loadNames));
 }
