@@ -5,12 +5,13 @@ import '@/i18n';
 
 const mocks = vi.hoisted(() => ({
   loadKillmailFit: vi.fn(),
+  report: vi.fn((): object => ({})),
   prices: vi.fn(async () => new Map([[626, { sellMin: 12_000_000 }]])),
 }));
 
 vi.mock('./pilotKillmailFit', () => ({ loadKillmailFit: mocks.loadKillmailFit }));
 vi.mock('./useTypeLabel', () => ({ useTypeLabel: () => String }));
-vi.mock('./useKillReport', () => ({ useKillReport: () => ({}) }));
+vi.mock('./useKillReport', () => ({ useKillReport: () => mocks.report() }));
 vi.mock('./KillReport', () => ({
   KillHero: ({ figure }: { figure?: { label: string; value: ReactNode } }) => (
     <>
@@ -31,6 +32,7 @@ vi.mock('@/features/abyssal/mutaplasmidData', () => ({ useMutaplasmidLookup: () 
 vi.mock('./KillStory', () => ({ KillStory: () => <p>Around it</p> }));
 
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { KillmailDialog } from './KillmailDialog';
 import type { KillmailView } from './killmailView';
 
@@ -72,6 +74,32 @@ describe('KillmailDialog', () => {
     show(627);
     expect(await screen.findByText(/price/i)).toBeInTheDocument();
     expect(screen.queryByText(/ISK lost/)).not.toBeInTheDocument();
+  });
+
+  it('offers the battle report for a kill players made', async () => {
+    mocks.report.mockReturnValue({ place: { name: 'Tama' } });
+    mocks.loadKillmailFit.mockResolvedValue({
+      ok: true,
+      detail: {
+        time: '2026-12-22T21:04:00Z',
+        systemId: 30002813,
+        victim: { ship_type_id: 626 },
+        victimParty: { characterId: 1, corporationId: null, shipTypeId: 626 },
+        attackers: [{ characterId: 2 }],
+      },
+      fitting: null,
+      items: [],
+    });
+    render(
+      <MemoryRouter>
+        <KillmailDialog request={{ killmailId: 7 }} onClose={vi.fn()} onOpenFit={vi.fn()} />
+      </MemoryRouter>
+    );
+    expect(await screen.findByRole('link', { name: 'Open battle report' })).toHaveAttribute(
+      'href',
+      '/travel/battles/Tama/2026-12-22-2104'
+    );
+    mocks.report.mockReturnValue({});
   });
 
   it('offers no fit for a capsule', async () => {

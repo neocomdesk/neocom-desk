@@ -21,6 +21,7 @@ import { useTimeFormat, timeZoneFor } from '@/lib/timeFormat';
 import { formatTimeOfDay } from '@/lib/timestamp';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useNow } from '@/lib/useNow';
+import { InfoFold } from './InfoFold';
 import { InfoSection } from './InfoSection';
 import { usePlayHours } from './playHours';
 
@@ -106,25 +107,105 @@ const AXIS_HOURS = [0, 6, 12, 18];
 const LEGEND_SHARES = [0.1, 0.4, 0.7, 1];
 const MONDAY_FIRST = [1, 2, 3, 4, 5, 6, 0];
 
+function useHourClock() {
+  const { t } = useTranslation();
+  const now = useNow();
+  const format = useTimeFormat((state) => state.value);
+  const timeZone = timeZoneFor(format);
+  const localOffset = -new Date(now).getTimezoneOffset();
+  const offset = format === 'eve' ? 0 : localOffset;
+  const startMinute = offset - hourShift(offset) * 60;
+  return {
+    now,
+    localOffset,
+    offset,
+    clockName: t(format === 'eve' ? 'placeInfo.system.clockEve' : 'placeInfo.system.clockLocal'),
+    label: (hour: number) => clock(hour, startMinute, timeZone),
+  };
+}
+
+const totalsByHour = (week: readonly (readonly number[])[]): number[] =>
+  HOURS.map((hour) => sum(week.map((day) => day[hour]!)));
+
+function HourAxis({ label }: { label: (hour: number) => string }) {
+  return (
+    <>
+      <span />
+      {AXIS_HOURS.map((hour) => (
+        <span key={hour} className="col-span-6 whitespace-nowrap leading-none">
+          {label(hour)}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function heat(share: number): string {
   if (share === 0) return 'var(--color-panel-2)';
   return `color-mix(in oklab, var(--color-danger) ${Math.round(12 + share * 88)}%, var(--color-panel-2))`;
 }
 
-export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[])[] }) {
+const TEXT = {
+  system: {
+    title: 'placeInfo.system.pattern',
+    caption: 'placeInfo.system.hourOfDayTitle',
+    label: 'placeInfo.system.hourOfDayLabel',
+    share: 'placeInfo.system.playHoursShare',
+  },
+  pilot: {
+    title: 'travel.pilot.hours.title',
+    caption: 'travel.pilot.hours.caption',
+    label: 'travel.pilot.hours.label',
+    share: 'travel.pilot.hours.share',
+  },
+  group: {
+    caption: 'killReport.hoursCaption',
+    label: 'travel.pilot.hours.label',
+    share: 'travel.pilot.hours.share',
+  },
+} as const;
+
+type WeekHours = readonly (readonly number[])[];
+
+function useBusiestText(weekHours: WeekHours): string | null {
   const { t } = useTranslation();
-  const now = useNow();
-  const format = useTimeFormat((state) => state.value);
+  const { offset, label } = useHourClock();
+  const busiest = busiestHour(rotateWeek(weekHours, offset));
+  return (
+    busiest &&
+    t('placeInfo.system.busiest', {
+      day: weekdayLabels()[MONDAY_FIRST.indexOf(busiest.day)],
+      time: label(busiest.hour),
+    })
+  );
+}
+
+export function KillWeek({
+  weekHours,
+  subject = 'system',
+}: {
+  weekHours: WeekHours;
+  subject?: 'system' | 'pilot';
+}) {
+  const { t } = useTranslation();
+  return (
+    <InfoSection title={t(TEXT[subject].title)} meta={useBusiestText(weekHours)}>
+      <WeekGrid weekHours={weekHours} subject={subject} />
+    </InfoSection>
+  );
+}
+
+function WeekGrid({ weekHours, subject }: { weekHours: WeekHours; subject: keyof typeof TEXT }) {
+  const text = TEXT[subject];
+  const { t } = useTranslation();
+  const { now, localOffset, offset, clockName, label } = useHourClock();
+  const busiestText = useBusiestText(weekHours);
   useHydratedStore(usePlayHours);
   const playHours = usePlayHours((state) => state.value);
   const [editing, setEditing] = useState(false);
-  const timeZone = timeZoneFor(format);
 
-  const localOffset = -new Date(now).getTimezoneOffset();
-  const offset = format === 'eve' ? 0 : localOffset;
-  const startMinute = offset - hourShift(offset) * 60;
   const week = rotateWeek(weekHours, offset);
-  const hourTotals = HOURS.map((hour) => sum(week.map((day) => day[hour]!)));
+  const hourTotals = totalsByHour(week);
   const total = sum(hourTotals);
   const busiest = busiestHour(week);
   const here = new Date(now + hourShift(offset) * HOUR_MS);
@@ -132,13 +213,9 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
   const dayName = (day: number) => mondayFirstNames[MONDAY_FIRST.indexOf(day)];
   const binOf = (localHour: number) =>
     wrapHour(localHour - hourShift(localOffset) + hourShift(offset));
-  const label = (bin: number) => clock(bin, startMinute, timeZone);
   const marked = playHours
     ? hoursInRange({ start: binOf(playHours.start), end: binOf(playHours.end) })
     : null;
-  const clockName = t(
-    format === 'eve' ? 'placeInfo.system.clockEve' : 'placeInfo.system.clockLocal'
-  );
   const share = marked && total > 0 ? shareInHours(hourTotals, marked).share : null;
   const range = playHours
     ? t('placeInfo.system.playHoursRange', {
@@ -146,22 +223,16 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
         end: label(binOf(playHours.end)),
       })
     : '';
-  const busiestText =
-    busiest &&
-    t('placeInfo.system.busiest', {
-      day: dayName(busiest.day),
-      time: label(busiest.hour),
-    });
-  const chartLabel = t('placeInfo.system.hourOfDayLabel', { count: total, clock: clockName });
+  const chartLabel = t(text.label, { count: total, clock: clockName });
   const described =
     share === null
       ? chartLabel
       : t('placeInfo.system.hourOfDayLabelShare', { label: chartLabel, share, range });
 
   return (
-    <InfoSection title={t('placeInfo.system.pattern')} meta={busiestText}>
+    <>
       <p className="mb-1.5 text-[0.6875rem] text-text-dim">
-        {t('placeInfo.system.hourOfDayTitle', { clock: clockName })}
+        {t(text.caption, { clock: clockName })}
       </p>
       <div
         role="img"
@@ -187,12 +258,7 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
         {HOURS.map((hour) => (
           <i key={hour} className={cx('block h-0.5', marked?.has(hour) && 'bg-accent')} />
         ))}
-        <span />
-        {AXIS_HOURS.map((hour) => (
-          <span key={hour} className="col-span-6 whitespace-nowrap leading-none">
-            {label(hour)}
-          </span>
-        ))}
+        <HourAxis label={label} />
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-text-dim">
         {total === 0 && <p className="w-full">{t('placeInfo.system.noKills')}</p>}
@@ -201,9 +267,7 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
           <span className={playHours ? 'text-text' : undefined}>
             {playHours ? range : t('placeInfo.system.playHoursNotSet')}
           </span>
-          {share !== null && (
-            <span className="text-text">{t('placeInfo.system.playHoursShare', { share })}</span>
-          )}
+          {share !== null && <span className="text-text">{t(text.share, { share })}</span>}
           <Popover open={editing} onOpenChange={setEditing}>
             <PopoverTrigger asChild>
               <IconButton
@@ -241,6 +305,77 @@ export function KillWeek({ weekHours }: { weekHours: readonly (readonly number[]
           ))}
           {t('placeInfo.system.moreKills')}
         </span>
+      </div>
+    </>
+  );
+}
+
+function HoursCompared({ rows }: { rows: readonly { label: string; weekHours: WeekHours }[] }) {
+  const { t } = useTranslation();
+  const { offset, clockName, label } = useHourClock();
+  const days = rows.map((row) => {
+    const totals = totalsByHour(rotateWeek(row.weekHours, offset));
+    return { label: row.label, totals, busiest: busiestHour([totals]) };
+  });
+  const caption = [
+    t('killReport.hourCaption', { clock: clockName }),
+    rows.length > 1 && t('killReport.versus.shaded'),
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const described = days.flatMap(({ label: name, busiest }) =>
+    busiest
+      ? [
+          t('killReport.versus.busiest', {
+            name: name || t('travel.pilot.hours.title'),
+            time: label(busiest.hour),
+          }),
+        ]
+      : []
+  );
+
+  return (
+    <div>
+      <p className="mb-1.5 text-[0.6875rem] text-text-dim">{caption}</p>
+      <div
+        role="img"
+        aria-label={[caption, ...described].join(' ')}
+        className={cx(WEEK_GRID, 'text-[0.6875rem] text-text-dim')}
+      >
+        {days.map((day) => (
+          <Fragment key={day.label}>
+            <span className={cx('flex items-center leading-none', day.label && 'pr-1')}>
+              {day.label}
+            </span>
+            {day.totals.map((count, hour) => (
+              <i
+                key={hour}
+                className="block h-4 rounded-[0.125rem] md:h-5"
+                style={{ backgroundColor: heat(day.busiest ? count / day.busiest.count : 0) }}
+              />
+            ))}
+          </Fragment>
+        ))}
+        <HourAxis label={label} />
+      </div>
+    </div>
+  );
+}
+
+export function GroupHours({ theirs, ours }: { theirs: WeekHours; ours: WeekHours | null }) {
+  const { t } = useTranslation();
+  return (
+    <InfoSection title={t('travel.pilot.hours.title')}>
+      <div className="space-y-3">
+        <HoursCompared
+          rows={[
+            { label: ours ? t('killReport.versus.them') : '', weekHours: theirs },
+            ...(ours ? [{ label: t('killReport.versus.you'), weekHours: ours }] : []),
+          ]}
+        />
+        <InfoFold title={t('killReport.byWeekday')} summary={useBusiestText(theirs)} keepSummary>
+          <WeekGrid weekHours={theirs} subject="group" />
+        </InfoFold>
       </div>
     </InfoSection>
   );

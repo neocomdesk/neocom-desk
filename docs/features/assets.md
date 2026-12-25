@@ -6,29 +6,29 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 
 ## Summary
 
-| Feature                                                    | Where                                          | Notes                                                                                                                                                                                          |
-| ---------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Location list (root `/assets`)                             | `Assets.tsx:1118-1190`                         | one row per location; pinned first, unresolved last                                                                                                                                            |
-| Drill-down (`/assets/items/<locationId>/<seg>/…`)          | `engine/assetPath.ts`                          | station → ship/container/bay → items; Back + breadcrumb                                                                                                                                        |
-| Search (`?q=`)                                             | `Assets.tsx:683`                               | name substring, flattens to result list, across all locations                                                                                                                                  |
-| "All items" flat view (`?all=1`)                           | `Assets.tsx:1627`                              | every item, sortable, no drill-down                                                                                                                                                            |
-| Min-value filter (`?min=`)                                 | `Assets.tsx:1742-1750`                         | flat views only; ISK shorthand accepted                                                                                                                                                        |
-| Flat sort (Name/Value/Quantity)                            | `assetSortPreference.ts`                       | device-local                                                                                                                                                                                   |
-| Location sort (Name/Value/Item count/Jumps away)           | `stationSortPreference.ts`                     | device-local; pins always first                                                                                                                                                                |
-| Open for one Character (`?char=<id>`, alias `?chars=<id>`) | `Assets.tsx`                                   | Shows that Character's assets with a "Name only" readout and, from the Wallet chart, a ‹ Wallet crumb; the active Character is not switched. A Character without the scope gets its grant note |
-| All Characters (`?chars=all`)                              | `useAssetsData.tsx`, `mergeCharacterAssets.ts` | This/All Characters; scopes browsing, totals, All items, search and export                                                                                                                     |
-| Station Pins                                               | `stationPins.ts`, `LocationRow`                | 3-state cycle, synced Editable Data                                                                                                                                                            |
-| Jumps away + security                                      | `Assets.tsx:1237-1466`                         | lazy, bounded to pinned/visible/open locations                                                                                                                                                 |
-| Route preference select                                    | `Assets.tsx:1905`                              | this-view override of Travel default                                                                                                                                                           |
-| Select mode + bulk actions                                 | `Assets.tsx:1658`                              | Quickbar, Appraise, copy names, select all                                                                                                                                                     |
-| Item context menu                                          | `features/market/ItemContextMenu.tsx`          | right-click / long-press / More actions                                                                                                                                                        |
-| Item name link                                             | `assetBrowserRows.tsx` `ItemRow`               | name → Show info (Item Detail)                                                                                                                                                                 |
-| Value estimates + totals                                   | `engine/assetTree.ts`                          | average price; BPC from contract listings                                                                                                                                                      |
-| BPO/BPC badge                                              | `assetBrowserRows.tsx:134-148`                 | blueprint stacks                                                                                                                                                                               |
-| Open in Fittings                                           | `Assets.tsx:1841-1855`                         | shown on a ship level                                                                                                                                                                          |
-| CSV/XLSX/copy export                                       | `assetsCsv.ts`                                 | every picked Character, search-matched only                                                                                                                                                    |
-| Re-login, offline, truncated, stale-link states            | `Assets.tsx:1691-1722,1939`                    |                                                                                                                                                                                                |
-| Command Palette "Assets" group                             | `features/commandPalette/assetsProvider.ts`    | item → `/assets/items?q=`                                                                                                                                                                      |
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Location list (root `/assets`) | `Assets.tsx:1118-1190` | one row per location; pinned first, unresolved last |
+| Drill-down (`/assets/items/<locationId>/<seg>/…`) | `engine/assetPath.ts` | station → ship/container/bay → items; Back + breadcrumb |
+| Search (`?q=`) | `Assets.tsx:683` | name substring, flattens to result list, across all locations |
+| "All items" flat view (`?all=1`) | `Assets.tsx:1627` | every item, sortable, no drill-down |
+| Min-value filter (`?min=`) | `Assets.tsx:1742-1750` | flat views only; ISK shorthand accepted |
+| Flat sort (Name/Value/Quantity) | `assetSortPreference.ts` | device-local |
+| Location sort (Name/Value/Item count/Jumps away) | `stationSortPreference.ts` | device-local; pins always first |
+| Open for one Character (`?char=<id>`, alias `?chars=<id>`) | `Assets.tsx` | Shows that Character's assets with a "Name only" readout and, from the Wallet chart, a ‹ Wallet crumb; the active Character is not switched. A Character without the scope gets its grant note |
+| All Characters (`?chars=all`) | `useAssetsData.tsx`, `mergeCharacterAssets.ts` | This/All Characters; scopes browsing, totals, All items, search and export |
+| Station Pins | `stationPins.ts`, `LocationRow` | 3-state cycle, synced Editable Data |
+| Jumps away + security | `Assets.tsx:1237-1466` | lazy, bounded to pinned/visible/open locations |
+| Route preference select | `Assets.tsx:1905` | this-view override of Travel default |
+| Select mode + bulk actions | `Assets.tsx:1658` | Quickbar, Appraise, copy names, select all |
+| Item context menu | `features/market/ItemContextMenu.tsx` | right-click / long-press / More actions |
+| Item name link | `assetBrowserRows.tsx` `ItemRow` | name → Show info (Item Detail) |
+| Value estimates + totals | `engine/assetTree.ts` | average price; BPC from contract listings |
+| BPO/BPC badge | `assetBrowserRows.tsx:134-148` | blueprint stacks |
+| Open in Fittings | `Assets.tsx:1841-1855` | shown on a ship level |
+| CSV/XLSX/copy export | `assetsCsv.ts` | every picked Character, search-matched only |
+| Re-login, offline, truncated, stale-link states | `Assets.tsx:1691-1722,1939` |  |
+| Command Palette "Assets" group | `features/commandPalette/assetsProvider.ts` | item → `/assets/items?q=` |
 
 ## Purpose and user goal
 
@@ -64,21 +64,21 @@ Corp assets (`/corp/assets`, `routes/CorpAssets.tsx`) are a separate inventory l
 
 ## Data sources and scopes
 
-| Data                               | Loader                                                                                                           | Source                                                                                                                                  | Scope                                                     |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Assets                             | `features/assets/assets.ts` `loadCharacterAssets`                                                                | `getCharacterAssets`, X-Pages, capped at `MAX_ASSET_PAGES = 25` (`esi/endpoints.ts:595`)                                                | `esi-assets.read_assets.v1`                               |
-| Type names                         | `features/character/typeNames.ts`                                                                                | local SDE `types.json`, then batched `postUniverseNames`, per-id `getUniverseType` on a batch 404                                       | public                                                    |
-| Type volumes (m³)                  | `loadTypeVolumes`                                                                                                | SDE snapshot only, never live                                                                                                           | none                                                      |
-| NPC station names                  | `features/character/stations.ts`                                                                                 | SDE `stations.json`; ESI only if snapshot unreadable                                                                                    | public                                                    |
-| Structure names / systems          | `features/character/structures.ts`                                                                               | `getUniverseStructure` (ACL-checked, 403 is normal not re-login; names shared across the roster)                                        | `esi-universe.read_structures.v1`                         |
-| Solar-system names, security       | `systemSecurity.ts`                                                                                              | local/public                                                                                                                            | none                                                      |
-| Orphan parent names                | `loadStructureName` for a `location_type:item` parent with no row (e.g. personal-hangar division in a structure) | same                                                                                                                                    | same                                                      |
-| Prices                             | `market/prices.ts` `getAveragePriceByType`                                                                       | ESI public market prices (`average_price`), stale copy shown at once, outage → badges 0                                                 | public                                                    |
-| BPC values                         | `features/assets/assetCopyValues.ts`                                                                             | Public Contract Offers snapshot (Firestore, via dynamic import) + owner's blueprint records for ME/TE/runs (decision `20260930-120122`) | `esi-characters.read_blueprints.v1` optional; best-effort |
-| Blueprint type set (BPO badge)     | `useBlueprintTypeIds`                                                                                            | SDE `blueprints.json`; only loads if a name ends " Blueprint"/" Formula"                                                                | none                                                      |
-| Character location (jumps)         | `features/character/location.ts`                                                                                 | `getCharacterLocation`, once per page load per Character                                                                                | `esi-location.read_location.v1` (optional)                |
-| Station pins                       | Dexie `stationPins`, synced                                                                                      | local + sync                                                                                                                            | none                                                      |
-| Build plans (material menu action) | Dexie `buildPlans`                                                                                               | local                                                                                                                                   | none                                                      |
+| Data | Loader | Source | Scope |
+| --- | --- | --- | --- |
+| Assets | `features/assets/assets.ts` `loadCharacterAssets` | `getCharacterAssets`, X-Pages, capped at `MAX_ASSET_PAGES = 25` (`esi/endpoints.ts:595`) | `esi-assets.read_assets.v1` |
+| Type names | `features/character/typeNames.ts` | local SDE `types.json`, then batched `postUniverseNames`, per-id `getUniverseType` on a batch 404 | public |
+| Type volumes (m³) | `loadTypeVolumes` | SDE snapshot only, never live | none |
+| NPC station names | `features/character/stations.ts` | SDE `stations.json`; ESI only if snapshot unreadable | public |
+| Structure names / systems | `features/character/structures.ts` | `getUniverseStructure` (ACL-checked, 403 is normal not re-login; names shared across the roster) | `esi-universe.read_structures.v1` |
+| Solar-system names, security | `systemSecurity.ts` | local/public | none |
+| Orphan parent names | `loadStructureName` for a `location_type:item` parent with no row (e.g. personal-hangar division in a structure) | same | same |
+| Prices | `market/prices.ts` `getAveragePriceByType` | ESI public market prices (`average_price`), stale copy shown at once, outage → badges 0 | public |
+| BPC values | `features/assets/assetCopyValues.ts` | Public Contract Offers snapshot (Firestore, via dynamic import) + owner's blueprint records for ME/TE/runs (decision `20260930-120122`) | `esi-characters.read_blueprints.v1` optional; best-effort |
+| Blueprint type set (BPO badge) | `useBlueprintTypeIds` | SDE `blueprints.json`; only loads if a name ends " Blueprint"/" Formula" | none |
+| Character location (jumps) | `features/character/location.ts` | `getCharacterLocation`, once per page load per Character | `esi-location.read_location.v1` (optional) |
+| Station pins | Dexie `stationPins`, synced | local + sync | none |
+| Build plans (material menu action) | Dexie `buildPlans` | local | none |
 
 - Cache key `assets` (`assets.ts:14`). Snapshot loads rows first and publishes progressively: assets, then names, volumes, location names, prices, BPC values behind (`loadAssetsSnapshot`, `Assets.tsx:273`).
 - Other Characters' assets: `loadCrossCharacterData` (cache-or-live per Character, concurrency capped, a failing/ungranted Character is skipped, not fatal), with their names, volumes, in-game item names and BPC values. Held under the picked id set (`useKeyedLoad`), so a set for another active Character is never merged; Refresh and a background revalidation reload it.
@@ -206,18 +206,18 @@ Item name link: `ItemInfoLink` → opens Show info (`?info=type-<id>` modal, `fe
 
 ## Persistence and sync
 
-| State                                          | Where                                                                                              | Synced                                                                                   |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Drill path                                     | URL `/assets/items/<id>/<seg>…`                                                                    | no                                                                                       |
-| Search, All items, min value, Character filter | `?q`, `?all`, `?min`, `?chars` (ADR `docs/adr/0015-tab-is-a-path-segment-url-holds-view-state.md`) | no                                                                                       |
-| Location sort                                  | device-local `assetsStationSort`                                                                   | no                                                                                       |
-| Item (flat) sort                               | device-local `assetsItemSort`                                                                      | no                                                                                       |
-| Route override                                 | component state only                                                                               | no                                                                                       |
-| Select mode, selection                         | component state only (cleared on toggle off)                                                       | no                                                                                       |
-| Station Pins                                   | Dexie `stationPins` (scope `character` or `account`)                                               | **synced** Editable Data; an account pin from any Character elevates the station for all |
-| Quickbar adds                                  | Dexie quickbar                                                                                     | synced                                                                                   |
-| Compare Set adds                               | memory store                                                                                       | no                                                                                       |
-| Assets, names, prices                          | Dexie ESI cache; per Character                                                                     | no                                                                                       |
+| State | Where | Synced |
+| --- | --- | --- |
+| Drill path | URL `/assets/items/<id>/<seg>…` | no |
+| Search, All items, min value, Character filter | `?q`, `?all`, `?min`, `?chars` (ADR `docs/adr/0015-tab-is-a-path-segment-url-holds-view-state.md`) | no |
+| Location sort | device-local `assetsStationSort` | no |
+| Item (flat) sort | device-local `assetsItemSort` | no |
+| Route override | component state only | no |
+| Select mode, selection | component state only (cleared on toggle off) | no |
+| Station Pins | Dexie `stationPins` (scope `character` or `account`) | **synced** Editable Data; an account pin from any Character elevates the station for all |
+| Quickbar adds | Dexie quickbar | synced |
+| Compare Set adds | memory store | no |
+| Assets, names, prices | Dexie ESI cache; per Character | no |
 
 ## Decisions (why)
 

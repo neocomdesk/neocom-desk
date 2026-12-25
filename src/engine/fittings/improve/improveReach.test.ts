@@ -459,6 +459,15 @@ describe('buy accounting', () => {
     expect(over.rejected[0].guardrail).toBe('spend');
   });
 
+  it('a swap out of an unpriced part spends the full price of the new one', async () => {
+    const totals = { fitTotal: 150, iskBudget: 400 };
+    const over = await run('tank', f, [swap(4, 5, 0)], { 5: 300 }, totals);
+    expect(over.noDownside).toEqual([]);
+    expect(over.rejected[0]).toMatchObject({ guardrail: 'spend', iskDelta: null });
+    const within = await run('tank', f, [swap(4, 5, 0)], { 5: 200 }, totals);
+    expect(within.noDownside[0].iskDelta).toBeNull();
+  });
+
   it('an unpriced option sorts last and is never dropped for the budget', async () => {
     const result = await run(
       'tank',

@@ -36,12 +36,12 @@ import {
   type KillSpace,
 } from '@/engine/pilotList/killActivity';
 import { CharacterLink } from '@/features/entities';
-import { loadTypeNames } from '@/features/character/typeNames';
+import { useTypeNames } from '@/features/character/useTypeNames';
 import { SolarSystemPicker } from '@/features/route/SolarSystemPicker';
 import { UseGameLocationButton } from '@/features/route/UseGameLocationButton';
 import { useSystemName } from '@/features/route/useSolarSystems';
 import { createShareLink, existingShareLink } from '@/features/share/shareStore';
-import { formatAge } from '@/lib/age';
+import { DAY_MS, formatAge } from '@/lib/age';
 import { writeToClipboard } from '@/lib/clipboard';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
@@ -69,7 +69,7 @@ import { ThreatBadge } from './ThreatBadge';
 import { THREAT_LEVEL_TONE, THREAT_ROW_CLASS } from './threatTone';
 import { StandingTag } from '@/features/character/StandingTag';
 import { PilotStandingNote } from './PilotStandingNote';
-import { AGE_TEXT, SPACE_TEXT } from './pilotListStyles';
+import { AGE_TEXT, SPACE_TEXT, staleNoteKey } from './pilotListStyles';
 import { useHereSpace, type HereSpace } from './useHereSpace';
 import { formatNumber } from '@/lib/numberLocale';
 
@@ -126,7 +126,6 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
   const here = useHereSpace();
   const [rows, setRows] = useState<PilotListRow[]>([]);
   const [failed, setFailed] = useState(false);
-  const [hullNames, setHullNames] = useState<Map<number, string>>(new Map());
   const [showFriendly, setShowFriendly] = useState(false);
   const groupMode = useLocalGroupMode((state) => state.value);
   useHydratedStore(useLocalGroupMode);
@@ -177,19 +176,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
     }
     return [...ids].sort((a, b) => a - b);
   }, [rows, now]);
-  const hullKey = hullIds.join(',');
-  useEffect(() => {
-    if (hullKey === '') return;
-    let cancelled = false;
-    void loadTypeNames(hullKey.split(',').map(Number))
-      .then((names) => {
-        if (!cancelled) setHullNames(names);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [hullKey]);
+  const hullNames = useTypeNames(hullIds);
 
   const found = useMemo(() => rows.filter((row) => !row.notFound), [rows]);
   const strangers = useMemo(() => found.filter((row) => !isFriendly(row)), [found]);
@@ -221,13 +208,16 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
     if (read === null || read === 'pending' || read.shift === 0) return null;
     return read.shift < 0 ? 'down' : 'up';
   };
-  const notFound = (byOrganization ? rows : rows.slice(0, MAX_LIST_PILOTS))
-    .filter((row) => row.notFound)
-    .map((row) => row.name);
-  const checked = rows.slice(0, MAX_LIST_PILOTS).filter((row) => !row.notFound);
-  const unchecked = Math.max(0, paste.names.length - MAX_LIST_PILOTS);
-  const settled = checked.filter((row) => row.kills.kind !== 'loading').length;
-  const unreachable = checked.filter((row) => row.kills.kind === 'unreachable').length;
+  const notFound = rows.filter((row) => row.notFound).map((row) => row.name);
+  const checked = found.filter((row) => row.kills.kind !== 'notLookedUp');
+  const unchecked = found.length - checked.length;
+  const shown = checked.filter((row) => row.kills.kind !== 'skipped').length;
+  const asked = rows.slice(0, MAX_LIST_PILOTS).filter((row) => !row.notFound);
+  const settled = asked.filter(
+    ({ kills }) =>
+      kills.kind !== 'loading' && !(kills.kind === 'ready' && kills.daily === 'refreshing')
+  ).length;
+  const unreachable = asked.filter((row) => row.kills.kind === 'unreachable').length;
 
   const groups = new Map<PilotGroupId, PilotListRow[]>(PILOT_GROUP_ORDER.map((id) => [id, []]));
   for (const row of checked) {
@@ -414,16 +404,16 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
             {t('travel.pilot.list.newSinceLastPaste', { count: arrivals.size })}
           </p>
         )}
-        {settled < checked.length && (
+        {settled < asked.length && (
           <p className="flex items-center gap-2 text-xs text-text-dim">
             <LiveStatus>
-              {t('travel.pilot.list.progress', { done: settled, total: checked.length })}
+              {t('travel.pilot.list.progress', { done: settled, total: asked.length })}
             </LiveStatus>
             <Spinner label={t('common.loading')} />
-            {t('travel.pilot.list.progress', { done: settled, total: checked.length })}
+            {t('travel.pilot.list.progress', { done: settled, total: asked.length })}
           </p>
         )}
-        {settled === checked.length && unreachable > 0 && (
+        {settled === asked.length && unreachable > 0 && (
           <LiveNote className="text-xs text-text-dim">
             {t('travel.pilot.list.unreachableSummary', { count: unreachable })}
           </LiveNote>
@@ -458,7 +448,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
           ? unchecked > 0 && (
               <p className="text-xs text-text-dim">
                 {t('travel.pilot.list.overflowByOrganization', {
-                  shown: MAX_LIST_PILOTS,
+                  shown,
                   count: unchecked,
                 })}
               </p>
@@ -466,7 +456,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
           : unchecked + paste.overflow > 0 && (
               <p className="text-xs text-text-dim">
                 {t('travel.pilot.list.overflow', {
-                  shown: MAX_LIST_PILOTS,
+                  shown,
                   count: unchecked + paste.overflow,
                 })}
               </p>
@@ -619,7 +609,7 @@ function StaleKillsBadge({ row }: { row: PilotListRow }) {
     <DataAgeBadge
       date={new Date(row.kills.staleSinceMs)}
       alwaysVisible
-      note={t('travel.pilot.list.staleNote')}
+      note={t(staleNoteKey(row.kills.daily))}
     />
   );
 }
@@ -642,14 +632,16 @@ function SpaceCell({ row, space, now }: { row: PilotListRow; space: KillSpace; n
   if (row.kills.kind === 'skipped') return <span className="text-text-dim">—</span>;
   const { count } = row.kills.summary.bySpace[space];
   const lastMs = shownLastKill(row.kills.summary.bySpace[space].lastMs, now);
-  const tone = ageTone(lastMs, now);
+  const byDay = row.kills.daily !== undefined;
+  const tone = byDay && lastMs !== null ? 'week' : ageTone(lastMs, now);
+  const ageMs = now - (lastMs ?? now);
   return (
     <span className="block leading-tight">
       <span className={cx('block font-semibold', count > 0 ? SPACE_TEXT[space] : 'text-text-dim')}>
         {count}
       </span>
       <span className={cx('block text-[0.6875rem]', AGE_TEXT[tone])}>
-        {lastMs === null ? '—' : formatAge(now - lastMs, t)}
+        {lastMs === null ? '—' : formatAge(byDay ? Math.max(ageMs, DAY_MS) : ageMs, t)}
       </span>
     </span>
   );

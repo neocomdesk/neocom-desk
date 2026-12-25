@@ -10,6 +10,7 @@ import {
   TRAVEL_TABS,
   WALLET_TABS,
 } from './pageTabs';
+import { tabFromPathname } from '@/lib/pageTabs';
 
 describe('routePatternFor', () => {
   it('mounts a tabbed page with a splat and leaves the rest alone', () => {
@@ -225,7 +226,14 @@ describe('Hauling, a Market tab again (issue #4702)', () => {
       'appraisal',
       'hauling',
     ]);
-    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual(['route', 'map', 'pilot']);
+    expect(TRAVEL_TABS.tabs.map((tab) => tab.id)).toEqual([
+      'route',
+      'map',
+      'pilot',
+      'battles',
+      'faction-warfare',
+    ]);
+    expect(tabFromPathname(TRAVEL_TABS, '/travel/battles/Tama/2026-12-22-2104')).toBe('battles');
   });
 
   it('moves an old Travel Hauling link to Market with its query intact', () => {

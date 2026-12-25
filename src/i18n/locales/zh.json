@@ -137,7 +137,8 @@
     }
   },
   "offline": {
-    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。"
+    "banner": "你已离线——正在显示保存在此设备上的数据。重新联网后会同步更改。",
+    "bannerSyncOff": "你已离线——正在显示保存在此设备上的数据。"
   },
   "reauth": {
     "missingTitle": "{{character}}：请授予 {{permissions}}",
@@ -362,7 +363,8 @@
         "eve-workbench-failed": "无法连接 EVE Workbench。请稍后重试。",
         "killmail-not-found": "在 zKillboard 上找不到该击毁报告。",
         "killmail-unreachable": "zKillboard 没有响应。你可能已离线，或它正忙。请稍后重试，或改为粘贴 EFT 文本形式的装配。",
-        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。"
+        "killmail-failed": "无法从 EVE 获取该击毁报告。请稍后重试。",
+        "eveship-failed": "无法读取该 EVEShip.fit 链接。链接可能不完整，或物品数据未能下载。请检查链接后重试。"
       },
       "tooLargeToShare": "此装配已载入，但过大，无法放入链接。",
       "tooLargeToShareDraft": "草稿保存在此设备上，因此重新加载后会恢复，直到你打开另一个装配。",
@@ -878,7 +880,7 @@
       "emptyTitle": "还没有装配",
       "emptyHint": "装配是安装在舰船上的一组模块。从你驾驶的舰船开始，在上方搜索舰体，或浏览<shipTree>舰船树</shipTree>。",
       "fitFlown": "装配你的{{ship}}",
-      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块。",
+      "importHint": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。你也可以在应用内任意位置按 Ctrl+V 粘贴 EFT 文本块或装配链接。",
       "importHint_touch": "粘贴 EFT 文本块（EVE 和其他装配工具复制的装配文本）或链接，或选择装配文件。",
       "noMatches": "没有与该搜索匹配的装配。",
       "noMatchesInSource": "{{source}}下没有与该搜索匹配的内容。",
@@ -1727,6 +1729,15 @@
       "implantsHelp_other": "有 {{count}} 个植入体或增效剂会有帮助",
       "findImplants": "查找植入体与增效剂",
       "settingsLabel": "搜索设置",
+      "pricing": "正在计算装配价格…",
+      "budgetSkipped": "无法加载更换部件的价格，因此未应用预算。",
+      "budgetNote": {
+        "suggested": "此装配价格为 <price/>，因此还有 <room/> 可用于改进。清空预算即可取消上限。",
+        "partlyPriced": "没有价格的部件未计入。",
+        "none": "无上限：更换的花费可能远超此装配的价格。",
+        "unpriced": "目前无法获取此装配的价格，因此没有上限。",
+        "reset": "使用建议预算"
+      },
       "summaryNoCap": "无预算",
       "summaryCap": "预算 {{cap}}",
       "includeRigs": "改装件",
@@ -5509,8 +5520,12 @@
     "removeMenuLabel": "移除{{name}}",
     "removeTitle": "移除{{name}}？",
     "removeConfirm": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。已同步的数据会保留在我们的服务器上，直到 90 天内没有设备同步过{{name}}，因此在此之前重新添加即可恢复。未同步的更改会丢失。此处无法撤销。",
-    "unsyncedOffline": "你已离线。自上次同步以来所做的编辑无法上传，将会丢失。重新联网之前，无法移除共享项目和后台警报。如果可以，请先重新连接。",
-    "unsyncedPending": "有些更改可能尚未同步。可能时会先上传，但没能上传的内容会丢失。等待同步完成更安全。",
+    "unsyncedOffline": "你已离线",
+    "unsyncedOfflineLost": "自上次同步以来所做的编辑将会丢失",
+    "unsyncedOfflineTip": "如果可以，请先重新连接",
+    "unsyncedPending": "有些更改可能尚未同步",
+    "unsyncedPendingLost": "未能及时上传的更改会丢失",
+    "unsyncedPendingTip": "为安全起见，请等待同步完成",
     "removeFailed": "无法移除{{name}}。没有删除任何内容——请重试。",
     "cancel": "取消",
     "searchPlaceholder": "按名称或军团搜索…",
@@ -5577,7 +5592,14 @@
     "achievement": {
       "points_other": "{{points}} 分",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "以下内容的同步已关闭：{{groups}}",
+    "syncAllOffWarning": "同步已关闭",
+    "syncOffDevice": "此设备：数据会被永久删除",
+    "syncOffServer": "我们的服务器：旧副本会在 90 天内删除",
+    "syncOffBackup": "如要保留数据，请先导出备份",
+    "removeConfirmSyncOff": "会从此设备删除其技能计划、建造方案、快捷栏和已保存的数据。此操作无法撤销。",
+    "syncOffOffline": "共享项目和后台警报无法在离线时移除"
   },
   "overview": {
     "title": "总览",
@@ -11560,8 +11582,6 @@
     "planFailedTitle": "这些目标没有计划",
     "planFailedHint": "这些目标中有些内容无法规划。请移除你最后添加的那个。",
     "colonyCustomsAssumed": "设置前假定为 {{percent}}%",
-    "customsAssumedNote": "假定海关税 {{percent}}%：{{names}}",
-    "customsSetOnPlan": "在计划中设定税率",
     "flowTier": "等级",
     "percentInvalid": "请输入 0 到 100。",
     "legItem": "物品",
@@ -13540,7 +13560,8 @@
     "error": "同步错误",
     "offline": "离线，重新联网后将同步",
     "lastSynced": "上次同步 {{time}}",
-    "errorNote": "同步错误，更改已保存在本地"
+    "errorNote": "同步错误，更改已保存在本地",
+    "off": "同步已关闭"
   },
   "prefetch": {
     "running": "正在加载角色数据…"
@@ -15238,6 +15259,8 @@
       "usedInPerRun": "{{quantity}} / 次运行",
       "usedInReaction": "反应",
       "usedInShowMore": "显示更多（{{shown}} / {{total}}）",
+      "slots": "槽位",
+      "fromSubsystems": "由子系统决定",
       "noAttributes": "此物品没有装配属性。",
       "resistsTitle": "抗性",
       "layerHp": "{{value}} HP",
@@ -15699,6 +15722,7 @@
     "loadFailedTitle": "无法加载此装配",
     "loadFailedHint": "计算其属性时出错。请重试。",
     "loadFailedOffline": "此设备尚未下载打开它所需的数据。请联网一次，然后重试。",
+    "noAmmo": "未装填弹药",
     "moduleListTitle": "装备",
     "expiresLabel": "到期",
     "copyEft": "复制装配",
@@ -15887,7 +15911,8 @@
       "notifications": "通知",
       "data": "缓存数据",
       "offline": "离线数据",
-      "activity": "活动日志"
+      "activity": "活动日志",
+      "sync": "同步与隐私"
     },
     "groups": {
       "preferences": "偏好",
@@ -16022,7 +16047,7 @@
     "deviceNoneLoggedIn": "此设备上没有已登录的角色。",
     "deviceLogoutFailed": "无法登出。请重试，或重新加载页面。",
     "deviceLogoutConfirmTitle": "登出所有角色？",
-    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据，并将你带到登录页面。",
+    "deviceLogoutConfirm_other": "这会从此设备移除 {{count}} 个角色的登录信息和本地数据。",
     "deviceDeleteLabel": "删除所有数据",
     "deviceDeleteHint": "从我们的服务器删除你已同步的数据，并清除此应用在此设备上存储的所有内容，然后重新加载。无法撤销。",
     "deviceDeleteHintLocalOnly": "从此设备清除所有角色、数据和设置，然后重新加载。无法撤销。",
@@ -16171,7 +16196,8 @@
           "unlinkTitle": "解除关联",
           "unlink": "在<link>设置 › 角色</link>中切换到该角色。身份组会被移除，昵称保留。",
           "commandsTitle": "命令"
-        }
+        },
+        "syncedChoice": "在<link>设置 › 同步与隐私</link>中选择要同步的内容。"
       },
       "store": {
         "synced": {
@@ -16206,7 +16232,7 @@
         },
         "local": {
           "title": "仅保留在此设备上",
-          "description": "从 EVE 读取的所有内容都保存在此处，不会上传，但你选择与社群共享的内容、为警报开启的内容，以及你军团的 SRP 申请和军团税簿（SRP 和军团税簿存储什么？）除外。",
+          "description": "从 EVE 读取的所有内容都保存在此处，不会上传，但你选择与社群共享的内容、为警报开启的内容、你军团的 SRP 申请和军团税簿（SRP 和军团税簿存储什么？），以及在你的军团安装了 Discord 机器人时应用自动发送的你最近的损失除外。",
           "esi": "你角色的 EVE 数据：资产、钱包、合同、邮件、联系人、克隆体、日历、技能、技能队列、工业作业和殖民地。",
           "corp": "军团数据：钱包、成员、建筑、资产和卫星开采。",
           "market": "市场价格、订单簿和 LP 商店。",
@@ -16215,7 +16241,7 @@
           "contractHistory": "你自己一年的合同，比 EVE 返回的 30 天更长。会随角色一起移除。不包含在备份中。",
           "jobHistory": "已交付的工业作业，在 EVE 不再列出后仍保留。会随角色一起移除。",
           "login": "你的 EVE 登录令牌。",
-          "loginNote": "它绝不会离开此设备。少数需自行开启的功能会改在我们的服务器上保存一个独立的加密令牌。“关闭应用时警报”会为你开启它的每个角色保存一个令牌，仅限通知，如果你添加了，还包括位置和邮件头，在你关闭它或移除角色时删除。服务器舰队追踪会为开启它的舰队指挥官在同一令牌上增加一项权限，即舰队读取，或创建只含该权限的令牌；它每分钟读取一次舰队，12 小时后或行动结束时自动停止，只含该权限的令牌届时会被删除。军团税簿的自动同步会为开启它的军官保存一个令牌，带有少数几项军团读取权限，在他们或 CEO 关闭它或他们失去职务时删除。以卫星所有者身份加入军团税簿会保存一个令牌，仅限该军团的采矿记录和建筑位置以及所连接角色的通知，在卫星所有者离开该账簿或被移除时删除。",
+          "loginNote": "它绝不会离开此设备。少数需自行开启的功能会改在我们的服务器上保存一个独立的加密令牌。“关闭应用时警报”会为你开启它的每个角色保存一个令牌，仅限通知，如果你添加了，还包括位置和邮件头，在你关闭它或移除角色时删除。服务器舰队追踪会为开启它的舰队指挥官在同一令牌上增加一项权限，即舰队读取，或创建只含该权限的令牌；它每分钟读取一次舰队，12 小时后或行动结束时自动停止，只含该权限的令牌届时会被删除。军团税簿的自动同步会为开启它的军官保存一个令牌，带有少数几项军团读取权限，在他们或 CEO 关闭它或他们失去职务时删除。以卫星所有者身份加入军团税簿会保存一个令牌，仅限该军团的采矿记录和建筑位置以及所连接角色的通知，在卫星所有者离开该账簿或被移除时删除。军团击毁报告会为开启它的董事保存一个令牌，仅能读取军团的击毁报告和该董事的军团职务，在任何董事关闭它或该董事失去职务时删除。",
           "preferences": "显示设置（文字大小、时间格式），以及每个页面记住的排序、筛选和分区。",
           "ansiblex": "路线安全的 Ansiblex 跳跃门列表，以及路线安全是否使用它。建筑权限属于联盟的私密信息，因此绝不会离开此设备。"
         },
@@ -16233,9 +16259,9 @@
         },
         "corp": {
           "title": "为你的军团保留",
-          "description": "仅在你的军团使用 SRP 或军团税簿，或你向军团分享了审查报告时。这些是军团的记录，不是你的：它们存放在我们的服务器（Google Firebase）上，按军团 ID 归档，“删除所有数据”不会动它们。审查报告是例外：飞行员可以在其状态页面删除自己的报告。",
-          "srp": "SRP 申请：击毁报告、角色的名称和 ID、船体、星系和损失价值、你填写的舰队或舰队指挥官及备注、补偿以及申请的状态。还包括军团的 SRP 设置、其标准装配和 SRP 日志：每次提交（含飞行员的名字、击毁报告、船体和金额）以及军官的每次操作。CEO、董事和会计可读取全部内容；飞行员只能读取自己的申请。 另外还有已检测到的损失：在任何人提交申请之前，服务器发现的损失（击毁报告、飞行员 ID、船体、星系和价值），保存 30 天，仅军官可读取。",
-          "corpTaxBook": "军团税簿：每个角色在其覆盖的精炼厂挖了多少矿（军团成员、访客，以及它代为收取的卫星所有者精炼厂上的矿工）、发出的逾期通知、用于冲抵每位矿工最早欠款日的付款、核销和更正（军官可以撤销，撤销后仍保留记录并标记为已撤销）、每位矿工的付款截止日、军官对不足一天的欠款可免除多少的上限、矿工自己的“我已通过其他方式付款”声明和对某一行的争议以及军官的答复、谁做了每项操作的日志，以及哪些账簿向每个角色计费（保存在该角色的 ID 下）、军官设立或移除的角色分组（矿工的各个角色，以及军官按名字从军团外添加的任何角色，在其所有者以该角色登录之前，它们看不到该分组的任何内容）。以多个角色登录还能让应用证明它们属于同一位玩家：为每个角色保存一个单向所有者哈希和证明时间（绝不保存令牌），仅由我们的服务器读取，军团只会看到自己账簿中角色的关联。CEO、董事、会计和初级会计可读取整个账簿；军团成员只能读取自己的行；卫星所有者只能读取自己的采矿量、费率、应付金额和支出，绝不能看到每位矿工欠多少。逾期通知通过邮件发送的链接，会向任何持有该链接的人显示该通知以及矿工当前欠款。开启“爆矿分享”后，每个共享卫星的爆矿信息（精炼厂、卫星、爆矿时间、若共享则含矿石构成、备注和费率，绝不含 ISK）会保留给军官选定的受众中的飞行员，直到矿带过期；社群管理员对共享军团的屏蔽记录保存在该社群中。",
+          "description": "仅在你的军团使用 SRP、军团税簿、Discord 机器人或军团击毁报告，或你向军团分享了审查报告时。这些是军团的记录，不是你的：它们存放在我们的服务器（Google Firebase）上，按军团 ID 归档，“删除所有数据”不会动它们。审查报告是例外：飞行员可以在其状态页面删除自己的报告。",
+          "srp": "SRP 申请：击毁报告、角色的名称和 ID、船体、星系和损失价值、你填写的舰队或舰队指挥官及备注、补偿以及申请的状态。还包括军团的 SRP 设置、其标准装配和 SRP 日志：每次提交（含飞行员的名字、击毁报告、船体和金额）以及军官的每次操作。CEO、董事和会计可读取全部内容；飞行员只能读取自己的申请。 另外还有已检测到的损失：在任何人提交申请之前，服务器发现的损失（击毁报告、飞行员 ID、船体、星系和价值），保存 30 天，仅军官可读取。 如果你的军团安装了 Discord 机器人，成员的应用还会发送该成员最近 30 天的损失：只发送击毁报告的 ID 和哈希值；未安装机器人时不发送任何内容。 如果董事开启军团击毁报告，我们的服务器会每 15 分钟读取军团的击毁报告，并将损失加入已检测到的损失。不保存击杀，在这些读取正常工作期间，成员的应用也不会发送其损失。在关闭或停止之前，服务器会保存该董事的加密登录。",
+          "corpTaxBook": "军团税簿：每个角色在其覆盖的精炼厂挖了多少矿（军团成员、访客，以及它代为收取的卫星所有者精炼厂上的矿工）、发出的逾期通知、用于冲抵每位矿工最早欠款日的付款、核销和更正（军官可以撤销，撤销后仍保留记录并标记为已撤销）、每位矿工的付款截止日、军官对不足一天的欠款可免除多少的上限、矿工自己的“我已通过其他方式付款”声明和对某一行的争议以及军官的答复、谁做了每项操作的日志，以及哪些账簿向每个角色计费（保存在该角色的 ID 下）、军官设立或移除的角色分组（矿工的各个角色，以及军官按名字从军团外添加的任何角色，在其所有者以该角色登录之前，它们看不到该分组的任何内容）。如果你的某个角色在军团税簿中（其军团有税簿，或某个税簿向它计费或将它分组），或者当你关联 Discord 时，应用还会证明哪些角色属于你这同一位玩家。否则不会发送该列表，不再被使用的列表会被删除（每日检查）。为每个角色保存一个单向所有者哈希和证明时间（绝不保存令牌），仅由我们的服务器读取，军团只会看到自己账簿中角色的关联。CEO、董事、会计和初级会计可读取整个账簿；军团成员只能读取自己的行；卫星所有者只能读取自己的采矿量、费率、应付金额和支出，绝不能看到每位矿工欠多少。逾期通知通过邮件发送的链接，会向任何持有该链接的人显示该通知以及矿工当前欠款。开启“爆矿分享”后，每个共享卫星的爆矿信息（精炼厂、卫星、爆矿时间、若共享则含矿石构成、备注和费率，绝不含 ISK）会保留给军官选定的受众中的飞行员，直到矿带过期；社群管理员对共享军团的屏蔽记录保存在该社群中。",
           "vetting": "审查：对于向军团提出申请或与其分享评估的飞行员，一次读取其角色所得结果的报告。它包含每个角色的名称、军团、年龄和技能点，所触发的标记，每个标记最多附 10 行依据（钱包、合同、联系人或邮件的对方是谁、何时、涉及多少 ISK），以及读取返回的每一行，按读取时的原样保存：过去 30 天的钱包日志和合同、每个联系人、邮件头（谁写给谁，绝不含主题或正文）、每项已训练技能、军团历史，以及来自 zKillboard 的击毁历史（过去 12 个月的击杀和损失，以及参与者），军团的军官可以浏览这些内容，还有飞行员的备注及其对军团问题的回答、它所源自的邀请链接，以及谁打开或决定了它。不保存邮件主题或正文，也不保存登录信息。军团的 CEO、董事和人事经理可读取它；飞行员能看到谁打开了它，并可将其删除。此外还有军团的观察名单、问题、邀请链接和设置，以及其审查员在过去 30 天内是否打开过审查页面，仅用于发送新报告的警报。"
         },
         "notes": {
@@ -16292,7 +16318,7 @@
           "push": "推送通知文字（若开启）：",
           "pushKept": "接下来 72 小时的警报，加上已发送警报 30 天。",
           "idle": "没有任何设备同步过的账号：",
-          "idleKept": "90 天，之后其所有已同步数据会被删除，角色会被移出其社群，并从记录哪些角色属于你的记录中移除。它所管理的社群会被删除。",
+          "idleKept": "90 天，之后其所有已同步数据会被删除，角色会被移出其社群，并从记录哪些角色属于你的记录中移除。它所管理的社群会被删除。如果没有任何功能使用，记录哪些角色属于你的记录会更早删除（每日检查）。",
           "community": "你在社群中共享的内容：",
           "communityKept": "直到你退出、管理员将你移除或社群被删除。之后会立即删除。",
           "communityRequests": "社群请求及其承诺：",
@@ -16852,7 +16878,84 @@
         "factionWarfare": "解锁势力战争总览小组件"
       }
     },
-    "piAssumedRateLabel": "假定的采集器速率"
+    "piAssumedRateLabel": "假定的采集器速率",
+    "sync": {
+      "intro": "同步会在我们的服务器上保留一份副本，让你的其他设备保持一致。这些选择适用于在此登录的每个角色及其所有设备。<faq>我们存储的内容</faq> · <exceptions>例外</exceptions>",
+      "allLabel": "在设备之间同步我的数据",
+      "groupsLegend": "同步内容",
+      "groups": {
+        "skillPlans": "技能计划",
+        "buildPlans": "建造方案",
+        "productionRuns": "生产记录",
+        "quickbar": "市场快捷栏",
+        "stationPins": "置顶的空间站",
+        "piPicks": "行星开发资源选择",
+        "miningTax": "月矿税记录",
+        "fittings": "装配",
+        "netWorthSnapshots": "净资产历史",
+        "characterAccelerators": "大脑加速器",
+        "notificationFeed": "已看过的警报",
+        "settings": "应用设置"
+      },
+      "waitingTitle": "等待删除",
+      "waitingInfoName": "这些数据会怎样？",
+      "waitingInfo": "角色一旦能够同步，我们就会删除它。如果你什么都不做，服务器会在 90 天没有同步后将其删除。",
+      "loginToDelete": "登录以删除",
+      "waitingNext": "下次同步时删除",
+      "confirmTitle": "关闭{{group}}的同步？",
+      "confirmAllTitle": "关闭所有同步？",
+      "confirmBody": "这会立即删除服务器上的副本。你的数据只保留在你的设备上。",
+      "seeExceptions": "查看例外",
+      "confirmAction": "关闭并删除",
+      "exceptions": {
+        "title": "这些开关不涵盖的内容",
+        "chosen": {
+          "title": "由你选择分享的内容",
+          "alerts": {
+            "name": "关闭应用时警报",
+            "what": "在你开启期间保留。"
+          },
+          "communities": {
+            "name": "社群",
+            "what": "你与所加入社群分享的内容。"
+          },
+          "fleetOps": {
+            "name": "共享的舰队行动",
+            "what": "在行动共享期间保留。"
+          },
+          "shareLinks": {
+            "name": "分享链接",
+            "what": "你放在链接中的内容。"
+          },
+          "srp": {
+            "name": "SRP 申请",
+            "what": "你向军团提交的申请。"
+          },
+          "vetting": {
+            "name": "审查",
+            "what": "你与军团分享的报告。"
+          }
+        },
+        "corp": {
+          "title": "军团的记录",
+          "taxBook": {
+            "name": "军团税簿",
+            "what": "这是军团的记录。你自己的采矿税记录有单独的开关。"
+          },
+          "losses": {
+            "name": "舰船损失",
+            "what": "仅在你的军团已设置 Neocom Desk 时发送。"
+          },
+          "characters": {
+            "name": "哪些角色是你的",
+            "what": "仅在军团税簿或 Discord 关联使用时发送。"
+          }
+        },
+        "spareTitle": "服务器副本也是你的备用副本",
+        "spare": "关闭同步后，在此设备上丢失的数据将无法找回。<backup>导出备份</backup>以保留一份。"
+      }
+    },
+    "deviceLogoutHintSyncOff": "移除所有登录信息和本地数据，并停止“关闭应用时警报”。同步已关闭，因此你的计划不会恢复。"
   },
   "commandPalette": {
     "setWaypoint": "设置航点",
@@ -16923,7 +17026,7 @@
     "openInJanice": "在 Janice 中打开估价（估价页面）",
     "submitPaste": "提交粘贴的列表或装配（任意粘贴框）",
     "pasteTitle": "随处粘贴",
-    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行效果相同。“后退”可返回。",
+    "pasteHint": "在文本框之外，粘贴装配、技能计划、物品或蓝图列表（库存、货舱或合同）、本地列表或方向扫描结果，它会在对应的页面中打开。在“前往”中粘贴多行或链接效果相同。“后退”可返回。",
     "paste": "粘贴",
     "pasteOffline": "离线时无法读取该粘贴内容。请联网一次以下载物品数据。",
     "pasteDestinations": {
@@ -16931,8 +17034,12 @@
         "label": "勘测扫描",
         "opens": "添加到你的采矿勘测"
       },
+      "battle": {
+        "label": "zKillboard 链接",
+        "opens": "在“战斗”中打开这场战斗"
+      },
       "fitting": {
-        "label": "EFT 装配",
+        "label": "装配：EFT 文本或链接",
         "opens": "在装配中打开"
       },
       "dscan": {
@@ -17728,11 +17835,10 @@
     "memberCount": "成员",
     "ceo": "CEO",
     "zkillboard": "zKillboard",
-    "age": "年龄",
     "ageValue": "{{years}} 年 {{months}} 个月",
     "taxRate": "税率",
+    "taxOf": "税率 {{value}}%",
     "allianceSince": "自 {{date}} 起",
-    "playerCorporation": "玩家军团",
     "warEligible": "可参战",
     "website": "网站",
     "founder": "创始人",
@@ -17743,11 +17849,14 @@
     "memberCorporations": "成员军团",
     "memberCorporationsCount_other": "{{formatted}} 个成员军团",
     "founded": "成立",
+    "foundedOn": "成立于 {{date}}",
     "homeStation": "母港",
     "faction": "势力",
     "corporation": "军团",
     "shares": "股份",
     "description": "描述",
+    "about": "简介",
+    "allTime": "历史累计",
     "allianceHistory": "联盟历史",
     "noAlliance": "无联盟",
     "period": "{{start}} – {{end}}",
@@ -18359,6 +18468,109 @@
     "title": "旅行",
     "routeTab": "路线安全",
     "mapTab": "地图",
+    "battlesTab": "战斗",
+    "battle": {
+      "title": "<place/> 的战斗",
+      "side": "{{side}} 方",
+      "others": "其他",
+      "whenAt": "{{start}} EVE 时间",
+      "whenRange": "{{start}} 至 {{end}} EVE 时间",
+      "stillGoing": "仍在进行",
+      "edited": "阵营已编辑",
+      "showOriginal": "显示原始阵营",
+      "iskDestroyed": "损毁 ISK",
+      "editSides": "编辑阵营",
+      "share": "分享",
+      "copied": "链接已复制",
+      "copyFailed": "无法复制",
+      "lostBySide": "各方损失 ISK",
+      "noLosses": "无损失",
+      "lost": "损失 {{shown}}",
+      "topShipsLost": "主要损失舰船",
+      "showAll": "显示全部 {{shown}} 项",
+      "showFewer": "收起",
+      "howSides": "根据谁攻击了谁来划分阵营。",
+      "losses": "损失",
+      "biggestLosses": "最大损失 · {{shown}} / {{total}}",
+      "order": "排序",
+      "biggestFirst": "按损失大小",
+      "asItHappened": "按时间",
+      "editIntro": "只会更改你的视图和你从这里分享的链接，不影响其他人的报告。",
+      "nobodyYet": "暂无",
+      "addThird": "添加第三方",
+      "removeThird": "移除 C 方",
+      "findGroup": "查找联盟或军团",
+      "noGroupMatches": "没有匹配的联盟或军团。",
+      "moved": "已移动",
+      "sideFor": "{{name}} 的阵营",
+      "reset": "重置",
+      "apply": "应用",
+      "loading": "正在加载战斗",
+      "failed": "无法读取这场战斗",
+      "notFoundTitle": "此处未找到战斗",
+      "notFoundHint": "此时 {{system}} 没有玩家击杀。新击杀最多需要 15 分钟才会显示。",
+      "unknownSystemTitle": "没有该名称的星系",
+      "unknownSystemHint": "链接中的星系是 {{system}}，请检查拼写。",
+      "openAnother": "打开另一场战斗",
+      "openReport": "打开战斗报告",
+      "whenSoFar_other": "{{start}} EVE 时间，已持续 {{count}} 分钟",
+      "pilots_other": "{{shown}} 名飞行员",
+      "pilotsSeen_other": "发现 {{shown}} 名飞行员",
+      "ships_other": "{{shown}} 艘舰船",
+      "pods_other": "{{shown}} 个太空舱",
+      "groups_other": "{{shown}} 个团体",
+      "moreTypes_other": "另有 {{count}} 种",
+      "pilotsOf": "{{name}} 的飞行员",
+      "loadingPilots": "正在加载飞行员",
+      "lostShip": "损失",
+      "lostIsk": "损失 <isk/>",
+      "kills_other": "{{shown}} 次击杀",
+      "finalBlows_other": "{{shown}} 次最后一击",
+      "finder": {
+        "label": "星系、飞行员、军团、联盟或击毁链接",
+        "open": "搜索",
+        "unreadable": "无法读取该链接。请一分钟后重试。",
+        "badLink": "该战斗链接不完整。请改为粘贴这场战斗中的一次击杀。",
+        "results": "战斗 · {{name}}",
+        "noMatch": "没有与“{{query}}”匹配的结果。请输入完整名称或粘贴击毁链接。",
+        "lastDays_one": "最近 {{count}} 天",
+        "lastDays_other": "最近 {{count}} 天"
+      },
+      "emptySide": "每一方至少需要一个团体。",
+      "ship": "舰船",
+      "flown": "出动",
+      "lostColumn": "损失",
+      "groupBy": "分组方式",
+      "groupByShip": "舰船",
+      "groupByPilot": "飞行员",
+      "flownCount": "出动 {{shown}}",
+      "unknownShip": "未知舰船",
+      "lossesSummary": "损失：{{losses}}",
+      "discover": {
+        "yours": "你的战斗",
+        "now": "正在进行",
+        "biggest": "最大规模",
+        "span": "时间范围",
+        "day": "24 小时",
+        "week": "7 天",
+        "filter": "筛选战斗",
+        "none": "没有战斗",
+        "loading": "正在加载战斗",
+        "failed": "无法读取战斗",
+        "filters": {
+          "all": "全部",
+          "near": "附近",
+          "highsec": "高安",
+          "lowsec": "低安",
+          "nullsec": "00区"
+        },
+        "jumps_one": "{{count}} 跳",
+        "jumps_other": "{{count}} 跳",
+        "lossCount_one": "损失 {{count}}",
+        "lossCount_other": "损失 {{count}}",
+        "through": "截至 {{date}}"
+      }
+    },
     "starMap": {
       "applicationLabel": "星图。方向键移动，加号和减号缩放。",
       "applicationLabel3d": "星图，3D。方向键旋转，Shift+方向键移动，加号和减号缩放。",
@@ -18725,6 +18937,8 @@
         "asOf": "击杀检查时间",
         "staleKills": "击杀检查时间",
         "staleNote": "来自你上次粘贴的此飞行员数据；正在重新读取。",
+        "staleNoteDailyRefreshing": "来自我们每日更新的击杀文件；正在读取 zKillboard。",
+        "staleNoteDaily": "来自我们每日更新的击杀文件。打开该飞行员可查看 zKillboard 的最新数据。",
         "killsLabel": "30 天击杀",
         "mainSpace": "多在{{space}}",
         "progress": "正在加载 zKillboard，{{done}}/{{total}}",
@@ -18757,8 +18971,8 @@
         "hereDefault": "默认",
         "hereHint": "游戏为你报告的最后一个星系，旅行途中可能会滞后。飞行员按其击杀所在位置分组；选择另一个星系即可更改。",
         "notFoundNames_other": "有 {{count}} 个名称未找到：{{names}}。请检查拼写，名称必须完全一致。",
-        "overflow": "已检查前 {{shown}} 个。另有 {{count}} 个未查找。",
-        "overflowByOrganization": "已检查前 {{shown}} 个的击杀。另有 {{count}} 个仅按军团和联盟归类。",
+        "overflow": "已检查 {{shown}} 个。另有 {{count}} 个未查找。",
+        "overflowByOrganization": "已检查 {{shown}} 个的击杀。另有 {{count}} 个仅按军团和联盟归类。",
         "overflowUnread": "超出前 {{max}} 个的另外 {{count}} 个名称未被读取。",
         "stateNotLookedUp": "未查找",
         "groupBy": "分组依据",
@@ -19043,8 +19257,6 @@
       "noHistoryHintAlliance": "zKillboard 没有记录此联盟的任何击杀或损失。",
       "kills": "击杀",
       "losses": "损失",
-      "iskDestroyed": "击毁的 ISK",
-      "iskLost": "损失的 ISK",
       "fightTitle": "他们的战斗方式",
       "dangerMeter": "危险度",
       "dangerMeterHelp": "zKillboard 的危险比率，从 0%（人畜无害）到 100%（危险）。",
@@ -19067,7 +19279,25 @@
       "ships": {
         "flies": "击杀中使用的舰船",
         "killed": "击杀最多",
-        "fliesBasis": "历史累计，以 zKillboard 所述为准。"
+        "fliesBasis": "历史累计，以 zKillboard 所述为准。",
+        "used": "使用的舰船",
+        "loading": "正在加载其使用的舰船…",
+        "usedBasis": "{{from}} 至 {{through}} 的击毁报告。",
+        "usedMissing_other": "该时段内有 {{count}} 天没有数据。",
+        "kills_other": "{{count, number}} 次击杀",
+        "lost": "损失 {{count, number}} 艘",
+        "likelyFit": "可能的装配",
+        "lastFit": "最近的装配",
+        "fitAlike_other": "{{count}} 次损失中有 {{alike}} 次相似",
+        "fitNoneAlike": "{{count}} 次损失中没有相似的",
+        "fitCorpmates": "同场战斗中 {{count}} 次军团成员损失有 {{alike}} 次相似",
+        "fitOnlyLoss": "来自唯一一次损失"
+      },
+      "hours": {
+        "title": "活跃时段",
+        "caption": "按星期和小时统计击杀与损失，{{clock}}，最近 6 个月",
+        "label_other": "共 {{count, number}} 次击杀与损失，按 {{clock}} 的星期和小时统计",
+        "share": "占击杀与损失的 {{share}}%"
       },
       "gangMeter": "舰队规模",
       "gangMeterHelp": "zKillboard 的团伙比率，从 0%（单人）到 100%（团伙）。",
@@ -19078,7 +19308,6 @@
       "evenShare": "各占一半，50/50",
       "statsSource": "历史累计数据，以 zKillboard 所述为准。",
       "topShips": "击杀中使用最多的舰船",
-      "shipKills_other": "{{formatted}} 次击杀",
       "retry": "重试",
       "recent": {
         "title": "近期击杀与损失",
@@ -19650,6 +19879,59 @@
       "unavailableTitle": "目前无法加载连接",
       "unavailableHint": "无法连接 EVE-Scout。请检查网络后重试。",
       "dataAgeNote": "连接来自 EVE-Scout 的志愿侦察员，每 5 分钟刷新一次。"
+    },
+    "factionWarfare": {
+      "warzones": "战区",
+      "insurgencies": "叛乱",
+      "systemsHeld": "占有星系",
+      "systemsCorrupted": "完全腐败的星系",
+      "ofNeeded": "/ {{needed}}",
+      "closest": "即将被占领",
+      "captured": "已占领",
+      "showAll": "显示全部（{{total}}）",
+      "showFewer": "收起",
+      "warzoneMap": "战区地图",
+      "ringKey": "圆环越满越接近占领",
+      "insurgencyTitle": "{{pirate}}叛乱",
+      "insurgencyMap": "叛乱地图",
+      "insurgencySystems": "叛乱星系",
+      "race": "胜利竞赛",
+      "pirates": "海盗：腐败",
+      "empires": "帝国：镇压",
+      "level": "{{level}} 级",
+      "base": "基地",
+      "baseIn": "基地：{{system}}",
+      "corruptionKey": "红色圆环表示腐败程度",
+      "suppressionKey": "蓝色表示已镇压",
+      "corrupted": "已腐败",
+      "suppressed": "已镇压",
+      "noInsurgency": "没有进行中的叛乱",
+      "noInsurgencyHint": "{{pirate}}目前没有叛乱。",
+      "warFailed": "无法加载战区",
+      "insurgencyFailed": "无法加载叛乱",
+      "historyTitle": "{{faction}}占有星系",
+      "historyChange": "自 {{date}} 起 {{change}}",
+      "historyStarts": "历史从 {{date}} 开始",
+      "historyHint": "保存第二天的数据后会显示曲线。",
+      "pirate": {
+        "guristas": "古斯塔斯",
+        "angel": "天使卡特尔"
+      },
+      "col": {
+        "heldBy": "占有方",
+        "contested": "争夺",
+        "change": "24 小时",
+        "position": "位置",
+        "corruption": "腐败",
+        "suppression": "镇压"
+      },
+      "position": {
+        "front": "前线",
+        "command": "指挥行动",
+        "rear": "后方"
+      },
+      "cardFailed": "无法加载",
+      "historyFailed": "无法加载历史"
     }
   },
   "stockTargets": {
@@ -22715,7 +22997,10 @@
         "updateDoctrine": "更新了标准配装 {{name}}",
         "deleteDoctrine": "删除了标准配装 {{name}}",
         "retentionDelete_other": "清除了 {{count}} 项旧的已关闭申请",
-        "other": "其他活动"
+        "other": "其他活动",
+        "killmailsOn": "开启了军团击毁报告",
+        "killmailsOff": "关闭了军团击毁报告",
+        "killmailsStopped": "军团击毁报告已停止：{{reason}}"
       },
       "history": {
         "loadOlder": "加载更早的",
@@ -23080,11 +23365,70 @@
       "pilotFallback": "飞行员 {{id}}",
       "empty": {
         "title": "未检测到损失",
-        "hint": "军团的损失会在到达 zKillboard 后 15 分钟内，或有成员打开应用时显示在这里。"
+        "hint": "军团的损失会在到达 zKillboard 后 15 分钟内，或有成员打开应用时显示在这里。",
+        "hintOn": "新的损失每 15 分钟添加一次。"
       },
       "loadFailed": "无法加载已检测到的损失",
       "pilotUnknown": "未知飞行员",
-      "capped": "显示最新的 {{shown}} 条损失。"
+      "capped": "显示最新的 {{shown}} 条损失。",
+      "source": {
+        "off": "从未到达 zKillboard 的损失可能不在此列表中。",
+        "askDirector": "董事可以开启军团击毁报告来列出全部损失。",
+        "failing": "无法使用{{name}}的登录在后台获取军团击毁报告。",
+        "reason": {
+          "role-lost": "{{name}}不再是董事",
+          "left-corp": "{{name}}已离开军团",
+          "token-revoked": "{{name}}的 EVE 访问权限已被移除或已过期",
+          "esi-refused": "EVE 不再允许{{name}}的登录读取击毁报告",
+          "grant-unreadable": "无法读取已保存的登录",
+          "unknown": "无法继续"
+        },
+        "turnOn": "开启军团击毁报告",
+        "turnOff": "关闭",
+        "turnOffKillmails": "关闭军团击毁报告",
+        "reauthorize": "重新授权",
+        "setup": "设置",
+        "disable": "关闭",
+        "disableInfo": {
+          "title": "关闭后会怎样",
+          "text": "有 Discord 机器人时，成员打开应用，损失仍会传入。应用关闭期间，将不再检查军团击毁报告。"
+        },
+        "continue": "继续前往 EVE 登录",
+        "lead": "在此查看成员的所有损失，包括不在 zKillboard 上的。",
+        "reads": {
+          "label": "读取",
+          "text": "军团击毁报告，每 15 分钟一次"
+        },
+        "posts": {
+          "label": "发布",
+          "text": "新的损失，发布到你的 Discord 损失频道（如果有）"
+        },
+        "keeps": {
+          "label": "保存",
+          "text": "损失在我们的服务器上保存 30 天。不保存击杀。"
+        },
+        "login": {
+          "label": "登录",
+          "text": "{{name}}，加密保存在我们的服务器上。只读取军团击毁报告和此角色的职务。"
+        },
+        "stops": {
+          "label": "停止",
+          "text": "当任何董事将其关闭，或{{name}}不再是董事时。届时登录会被删除。"
+        },
+        "offTitle": "关闭军团击毁报告？",
+        "offBody": "立即从我们的服务器删除{{name}}已保存的登录。已列出的损失会保留满 30 天。",
+        "result": {
+          "mismatch": "你授权的是{{authorized}}，但你的活动角色是{{expected}}。没有开启任何内容。",
+          "cancelled": "已取消。没有开启任何内容。",
+          "offFailed": "无法关闭。请重试。",
+          "failed": {
+            "generic": "无法开启军团击毁报告。请重试。",
+            "not-a-director": "只有 CEO 或董事可以开启此功能。",
+            "wrong-corp": "该角色不在此军团中。",
+            "wrong-scopes": "EVE 没有给出所需的确切权限。请重试，并保持所有选项都已勾选。"
+          }
+        }
+      }
     }
   },
   "vetting": {
@@ -25135,6 +25479,39 @@
       "pops": "未来 7 天的月矿爆破",
       "ops": "军团舰队行动",
       "corpOnly": "限军团成员"
+    }
+  },
+  "killReport": {
+    "title": "近期战斗",
+    "none": "没有近期战斗报告。",
+    "basis": "{{from}} 至 {{through}} 的击毁报告，不含逃生舱。",
+    "kills": "击杀，近 30 天",
+    "losses": "损失，近 30 天",
+    "before": "此前 30 天为 {{formatted}}",
+    "where": "交战地点",
+    "fights": "击杀与损失",
+    "commonFit": "常见装配",
+    "commonFitHelp": "显示他们损失最多的装配的最近一次损失。数字表示该舰船最近的损失中有多少次与之相符。",
+    "openFit": "{{ship}}：打开常见装配的损失，{{count}} 次中 {{alike}} 次相似",
+    "fitAlike": "{{count}} 次中 {{alike}} 次",
+    "byWeekday": "按星期",
+    "hoursCaption": "按星期和小时统计的击杀与损失，{{clock}}，近 90 天",
+    "hourCaption": "按小时统计的击杀与损失，{{clock}}，近 90 天。",
+    "versus": {
+      "title": "与你的军团对比",
+      "you": "我方",
+      "them": "对方",
+      "ourKills": "我方击杀对方",
+      "theirKills": "对方击杀我方",
+      "latest": "最近",
+      "shaded": "每行按自身最活跃的小时着色。",
+      "busiest": "{{name}}：最活跃时间 {{time}}。"
+    },
+    "allTime": {
+      "source": "来自 zKillboard",
+      "ships": "舰船",
+      "isk": "ISK",
+      "solo": "单人击杀"
     }
   }
 }

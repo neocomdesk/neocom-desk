@@ -6,19 +6,19 @@ Code: `src/routes/{Fleets,FleetOpPage,FleetStats,FleetPayouts,SharedFleetOp}.tsx
 
 ## Summary
 
-| Feature                 | What                                                                                        | Where                                                                  |
-| ----------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Ops list and op page    | Plan, sign up, waitlist, track, summarise                                                   | `Fleets.tsx`, `FleetOpPage.tsx`                                        |
-| Tracking                | The boss's open tab reads the fleet                                                         | `FleetTracker.tsx`                                                     |
-| Ctrl+K                  | Live and upcoming ops, New op, Start tracking                                               | `commandPalette/fleetOpsProvider.ts`, `FleetCommandHost.tsx`           |
-| Calendar                | Ops as their own kind; make or link one from an in-game event                               | `fleetBoardSources.ts`, `CalendarEventFleetOp.tsx`                     |
-| Overview and Corp Board | Fleet ops, corp fleet ops and roles widgets                                                 | `overview/widgets/data/fleetModels.ts`                                 |
-| Invite                  | The boss invites a waitlisted or signed-up pilot into the EVE fleet                         | `op/useFleetInvites.ts`, `op/InviteControls.tsx`, `sendFleetInvite.ts` |
-| Community               | Fleet ops tab                                                                               | `CommunityFleetOpsTab.tsx`                                             |
-| SRP                     | Pilot picks an op; officer sees an untracked flag                                           | `useSrpFleetOps.ts`, `engine/fleets/lossOp.ts`                         |
-| Show Info               | Ops flown together, in Interactions                                                         | `interactions/fleetSource.ts`                                          |
-| Discord ping            | Op menu, Copy Discord ping: Discord timestamps show each reader the start in their own time | `engine/fleets/discordPing.ts`, `op/OpHeader.tsx`                      |
-| Alerts                  | "Fleet op starting", 30 minutes ahead, and "Fleet op posted", while the app is open         | `engine/fleets/{fleetAlert,postedAlert}.ts`                            |
+| Feature | What | Where |
+| --- | --- | --- |
+| Ops list and op page | Plan, sign up, waitlist, track, summarise | `Fleets.tsx`, `FleetOpPage.tsx` |
+| Tracking | The boss's open tab reads the fleet | `FleetTracker.tsx` |
+| Ctrl+K | Live and upcoming ops, New op, Start tracking | `commandPalette/fleetOpsProvider.ts`, `FleetCommandHost.tsx` |
+| Calendar | Ops as their own kind; make or link one from an in-game event | `fleetBoardSources.ts`, `CalendarEventFleetOp.tsx` |
+| Overview and Corp Board | Fleet ops, corp fleet ops and roles widgets | `overview/widgets/data/fleetModels.ts` |
+| Invite | The boss invites a waitlisted or signed-up pilot into the EVE fleet | `op/useFleetInvites.ts`, `op/InviteControls.tsx`, `sendFleetInvite.ts` |
+| Community | Fleet ops tab | `CommunityFleetOpsTab.tsx` |
+| SRP | Pilot picks an op; officer sees an untracked flag | `useSrpFleetOps.ts`, `engine/fleets/lossOp.ts` |
+| Show Info | Ops flown together, in Interactions | `interactions/fleetSource.ts` |
+| Discord ping | Op menu, Copy Discord ping: Discord timestamps show each reader the start in their own time | `engine/fleets/discordPing.ts`, `op/OpHeader.tsx` |
+| Alerts | "Fleet op starting", 30 minutes ahead, and "Fleet op posted", while the app is open | `engine/fleets/{fleetAlert,postedAlert}.ts` |
 
 ## Persistence
 

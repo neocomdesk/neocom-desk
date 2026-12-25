@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HintText } from '@/components/ui/HintText';
 import { cx } from '@/lib/cx';
-import { formatDateOnly } from '@/lib/timestamp';
+import { formatDateOnly, formatUtcDay } from '@/lib/timestamp';
 import { useTimeZone } from '@/lib/timeFormat';
 import { iskToneClass } from '@/features/character/format';
 import type { WalletTransaction } from '@/esi/endpoints';
@@ -29,7 +29,7 @@ export function TransactionsSummaryStrip({
   const summary = useMemo(() => summarizeTransactions(transactions), [transactions]);
   const rangeBound = (filterDay: string | null | undefined, fallback: string | null) => {
     const iso = filterDay ?? fallback?.slice(0, 10);
-    return iso ? formatDateOnly(new Date(`${iso}T00:00:00Z`), 'UTC') : null;
+    return iso ? formatUtcDay(iso) : null;
   };
   const rangeSet = range != null && (range.startDate !== null || range.endDate !== null);
   const rangeFrom = rangeSet ? rangeBound(range.startDate, summary.oldest) : null;

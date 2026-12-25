@@ -2,18 +2,18 @@
 
 Route `/clones` (`src/routes/Clones.tsx`). Second tab of the Character overview (`OverviewSubNav`). Sub-view of Overview in nav (`src/app/navDestinations.ts:117`), not a rail item.
 
-| Feature                                                     | Where                                              |
-| ----------------------------------------------------------- | -------------------------------------------------- |
-| Shared Character header + sub-nav                           | `CharacterHeader`, `OverviewSubNav`                |
-| Top strip: shared Jump Cooldown, You are in, Respawn        | `Clones.tsx`, `src/engine/clone/cloneJump.ts`      |
-| Clone list: Wearing now first, then one card per jump clone | `CloneCard`                                        |
-| Implant link (Show Info) + description tooltip              | `ImplantLink`                                      |
-| Implant count and ISK value (hub sell, region fallback)     | `CloneCard`, `engine/implantValue.ts`              |
-| Jumps away (route-planner link) per place                   | `JumpsAwayText`                                    |
-| Data age, Refresh, Export (CSV/XLSX/copy)                   | `Panel actions`, `clonesCsv.ts`                    |
-| Re-login banners (clones grant, implants grant)             | `GrantBanner`                                      |
-| Training verdict card, queue bars, per-clone time + badge   | `CloneVerdictCard`, `engine/clone/cloneVerdict.ts` |
-| Sort control (Best for training / Nearest / Value)          | `clonesSort.ts`                                    |
+| Feature | Where |
+| --- | --- |
+| Shared Character header + sub-nav | `CharacterHeader`, `OverviewSubNav` |
+| Top strip: shared Jump Cooldown, You are in, Respawn | `Clones.tsx`, `src/engine/clone/cloneJump.ts` |
+| Clone list: Wearing now first, then one card per jump clone | `CloneCard` |
+| Implant link (Show Info) + description tooltip | `ImplantLink` |
+| Implant count and ISK value (hub sell, region fallback) | `CloneCard`, `engine/implantValue.ts` |
+| Jumps away (route-planner link) per place | `JumpsAwayText` |
+| Data age, Refresh, Export (CSV/XLSX/copy) | `Panel actions`, `clonesCsv.ts` |
+| Re-login banners (clones grant, implants grant) | `GrantBanner` |
+| Training verdict card, queue bars, per-clone time + badge | `CloneVerdictCard`, `engine/clone/cloneVerdict.ts` |
+| Sort control (Best for training / Nearest / Value) | `clonesSort.ts` |
 
 ## Purpose and user goal
 

@@ -8,7 +8,13 @@ import {
 import { alertsActions } from './alertsActions.js';
 import { fleetActions } from './fleetActions.js';
 import { trackServer } from './serverAnalytics.js';
-import { claimPlayerCharactersHandler, unlinkPlayerCharacterHandler } from './playerLayer.js';
+import {
+  claimPlayerCharactersHandler,
+  playerListUsed,
+  unlinkPlayerCharacterHandler,
+  type PlayerLayerDeps,
+} from './playerLayer.js';
+import { playerListInUse } from './playerListUse.js';
 import { firestorePlayerLayerStore } from './playerLayerStore.js';
 import { noteCharacterOwner } from './corpTaxBookOwnerChange.js';
 import type { CallableAction } from './callableManifest.js';
@@ -43,7 +49,7 @@ import {
   unlinkDiscordAccount,
   type DiscordLinkDeps,
 } from './discordLinkStore.js';
-import { discordLinkKey } from './discordLinkToken.js';
+import { discordLinkKey, readDiscordLinkToken } from './discordLinkToken.js';
 import {
   getDiscordInstall,
   listDiscordGuild,
@@ -60,7 +66,19 @@ import {
   postClaimToOfficers,
   postDetectedLoss,
 } from './discordOfficerRun.js';
-import { listDetectedLosses, parseReportedLosses, reportLosses } from './detectedLosses.js';
+import {
+  revokeCorpKillmailGrant,
+  runCorpKillmails,
+  saveCorpKillmailGrant,
+  type CorpKillmailDeps,
+} from './corpKillmailGrant.js';
+import { readCorpKillmails } from './corpKillmailEsi.js';
+import {
+  listDetectedLosses,
+  parseReportedLosses,
+  reportLosses,
+  type LossDeps,
+} from './detectedLosses.js';
 import { purgeDiscordPosts, type DiscordFeedDeps } from './discordOfficerPost.js';
 import { postFleetOpToDiscord } from './discordFleetOpPost.js';
 import { runDiscordSchedule } from './discordSchedule.js';
@@ -76,7 +94,11 @@ import {
   stampBook,
   withBookVersions,
 } from './corpTaxBookVersionTracking.js';
-import { runPurgeNotificationFeed, runPurgeStaleAccounts } from './purgeJobs.js';
+import {
+  runPurgeNotificationFeed,
+  runPurgeStaleAccounts,
+  runPurgeUnusedPlayerLists,
+} from './purgeJobs.js';
 import { R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, r2ConfigOrThrow } from './r2Publish.js';
 import { readOpenPricesFromR2 } from './r2DailySnapshots.js';
 import { createR2Get } from './r2Publisher.js';
@@ -532,6 +554,12 @@ export const dispatchProjections = onSchedule(
       } catch (error) {
         logError('finalizeCorpTaxBookRemovals failed', { error: String(error) });
       }
+    }
+    try {
+      const summary = await runCorpKillmails(corpKillmailDeps());
+      logInfo('Corporation killmails finished', { ...summary });
+    } catch (error) {
+      logError('Corporation killmails failed', { error: String(error) });
     }
   }
 );
@@ -1192,17 +1220,36 @@ corpTaxBookAction('fileSrpClaimCallable', (request) =>
   )
 );
 
+const lossPost: LossDeps['lossPost'] = (corporationId, ref, facts) =>
+  postDetectedLoss(discordFeedDeps(), corporationId, ref, facts);
+
+const corpKillmailDeps = (): CorpKillmailDeps => ({
+  ...corpSyncDeps(),
+  ...srpDeps(),
+  listKillmails: readCorpKillmails(),
+  killmails: srpKillmailSource(),
+  lossPost,
+});
+
+corpTaxBookAction('saveCorpKillmailGrantCallable', (request) =>
+  saveCorpKillmailGrant(
+    corpKillmailDeps(),
+    callerOf(request),
+    parseSaveCorpSyncGrantInput(request.data)
+  )
+);
+
+corpTaxBookAction('revokeCorpKillmailGrantCallable', (request) =>
+  revokeCorpKillmailGrant(corpKillmailDeps(), callerOf(request), parseBookCall(request.data))
+);
+
 corpTaxBookAction('listDetectedLossesCallable', (request) =>
   listDetectedLosses(srpDeps(), callerOf(request), parseBookCall(request.data))
 );
 
 corpTaxBookAction('reportLossesCallable', (request) =>
   reportLosses(
-    {
-      ...srpFileDeps(),
-      lossPost: (corporationId, ref, facts) =>
-        postDetectedLoss(discordFeedDeps(), corporationId, ref, facts),
-    },
+    { ...srpFileDeps(), lossPost },
     callerOf(request),
     parseBookCall(request.data),
     parseReportedLosses(request.data)
@@ -1425,13 +1472,22 @@ corpTaxBookAction('declineCorpTaxBookLinkCallable', (request) => {
   return declineLink(corpTaxBookDeps(), callerOf(request), corporationId, minerId);
 });
 
+const playerLayerDeps = (): PlayerLayerDeps => ({
+  store: firestorePlayerLayerStore(firestore()),
+  verify: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
+  now: () => Date.now(),
+  listInUse: (proven) =>
+    playerListInUse({ db: firestore(), affiliations: sharedPopAffiliations }, proven),
+  isDiscordLinkToken: (token) => readDiscordLinkToken(discordLinkKeyOf(), token, Date.now()).ok,
+  log: (message, data) => logWarn(message, data),
+});
+
+corpTaxBookAction('playerListUsedCallable', (request) =>
+  playerListUsed(playerLayerDeps(), callerOf(request))
+);
+
 corpTaxBookAction('claimPlayerCharactersCallable', (request) =>
-  claimPlayerCharactersHandler({
-    store: firestorePlayerLayerStore(firestore()),
-    verify: (accessToken) => verifyEveAccessToken(accessToken, verifyOptions),
-    now: () => Date.now(),
-    log: (message, data) => logWarn(message, data),
-  })(request)
+  claimPlayerCharactersHandler(playerLayerDeps())(request)
 );
 
 corpTaxBookAction('unlinkPlayerCharacterCallable', (request) =>
@@ -1642,7 +1698,21 @@ export const dailyHousekeeping = onSchedule(
         },
         {
           name: 'purgeStaleAccounts',
-          run: () => bookVersioned(() => runPurgeStaleAccounts({ alertGrantDeps, corpSyncDeps })),
+          run: () =>
+            bookVersioned(() =>
+              runPurgeStaleAccounts({ alertGrantDeps, corpSyncDeps, corpKillmailDeps })
+            ),
+        },
+        {
+          name: 'purgeUnusedPlayerLists',
+          run: async () => {
+            const { deleted, failed } = await runPurgeUnusedPlayerLists(
+              firestore(),
+              sharedPopAffiliations,
+              Date.now()
+            );
+            logInfo('Unused Player list purge done', { deleted, failed });
+          },
         },
         {
           name: 'sweepCommunityRequests',

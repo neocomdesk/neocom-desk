@@ -1,7 +1,10 @@
 import wasmInit, {
   beacon,
   calculate,
+  load_esf_link,
+  load_link,
   load_sde,
+  save_eft,
   type Calculation,
   type Fit,
   type FitItem,
@@ -812,6 +815,8 @@ const dogmaEngine = {
   moduleChargeCapacity,
   chargesMissingSkills,
   compareCharges,
+  esfLinkToEft: (link: string) => save_eft(load_esf_link(link)),
+  eveShipLinkToEft: (version: string, payload: string) => save_eft(load_link(version, payload)),
 };
 
 export type DogmaEngine = typeof dogmaEngine;

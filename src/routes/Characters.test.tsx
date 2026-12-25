@@ -848,7 +848,7 @@ describe('Characters', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Remove Pilot One' }));
     const dialog = await screen.findByRole('dialog', { name: 'Remove Pilot One?' });
 
-    expect(within(dialog).getByRole('alert')).toHaveTextContent(/offline.*will be lost/i);
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(/offline.*will be lost/i);
     await waitFor(() =>
       expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus()
     );

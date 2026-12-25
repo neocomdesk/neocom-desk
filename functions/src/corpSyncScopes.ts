@@ -11,3 +11,8 @@ export const FEEDER_SYNC_SCOPES = [
   'esi-universe.read_structures.v1',
   'esi-characters.read_notifications.v1',
 ] as const;
+
+export const CORP_KILLMAIL_SCOPES = [
+  'esi-killmails.read_corporation_killmails.v1',
+  'esi-characters.read_corporation_roles.v1',
+] as const;

@@ -51,6 +51,7 @@ import { loadAttributeReferenceNames } from './attributeReferenceNames';
 import { formatVolume } from './format';
 import { romanLevel } from '@/engine/projection';
 import { ItemAttributeSections } from './ItemAttributeSections';
+import { ItemStreamFacts } from './ItemStreamFacts';
 import { numberText, sectionsShowSkilled } from './skilledFigures';
 import { SkilledValuesNote } from './SkilledValuesNote';
 import { useSkilledAttributes } from '@/features/fittings/useSkilledAttributes';
@@ -80,7 +81,9 @@ import { formatIsk, formatIskCompact, marketIskDecimals } from '@/lib/isk';
 import { formatCount } from '@/lib/formatCount';
 import { assetsSearchHref } from '@/features/assets/assetsSearchHref';
 import { useOwnedAssetIndex } from '@/features/assets/useOwnedAssetIndex';
+import { isStreamMode } from '@/lib/streamMode';
 import { useIsPhone } from '@/lib/useIsPhone';
+import { ShipRender } from '@/features/fittings/ring/Readout';
 
 export interface ItemDetailModalProps {
   typeId: number;
@@ -289,6 +292,14 @@ export function ItemDetailModal({
   const requiredSkillTypeIds = new Set((data?.requiredSkills ?? []).map((r) => r.skillTypeID));
   const showMarketLink = showOpenInMarket && abyssal === false;
 
+  const abyssalDetail = (
+    <AbyssalItemDetail
+      typeId={typeId}
+      dynamic={dynamic}
+      skilled={skilled.status === 'ready' ? skilled : undefined}
+    />
+  );
+
   return (
     <Modal
       open
@@ -314,17 +325,13 @@ export function ItemDetailModal({
             hint={t('market.itemDetail.errorHint')}
             className="py-8"
           />
-          <AbyssalItemDetail
-            typeId={typeId}
-            dynamic={dynamic}
-            skilled={skilled.status === 'ready' ? skilled : undefined}
-          />
+          {!isStreamMode() && abyssalDetail}
           <PlanetaryProduction pi={pi} typeId={typeId} />
           <MadeFromSection typeId={typeId} />
           <UsedInSection typeId={typeId} onNavigate={leave} />
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-4 stream:h-full">
           {abyssal === false && (
             <Tabs
               tabsId={tabsId}
@@ -355,164 +362,187 @@ export function ItemDetailModal({
               />
             </TabPanel>
           ) : (
-            <>
-              <div className="flex items-start gap-3">
-                <TypeIcon
-                  typeId={typeId}
-                  size={64}
-                  width={64}
-                  height={64}
-                  className="shrink-0 rounded-xs border border-line"
-                />
-                <div className="min-w-0 space-y-1 text-xs">
-                  {groupLine && (
-                    <p className="text-sm text-text">
-                      {groupLine.faction
-                        ? t('market.itemDetail.groupWithFaction', {
-                            group: groupLine.group,
-                            faction: groupLine.faction,
-                          })
-                        : groupLine.group}
-                    </p>
+            <div className="space-y-4 stream:grid stream:h-full stream:grid-cols-[25rem_1fr] stream:gap-8 stream:space-y-0">
+              <div className="space-y-4 stream:min-w-0">
+                <div className="flex items-start gap-3 stream:flex-col">
+                  {isStreamMode() && data.kind === 'hull' ? (
+                    <div className="aspect-square w-full overflow-hidden rounded-xs border border-line">
+                      <ShipRender typeId={typeId} />
+                    </div>
+                  ) : (
+                    <TypeIcon
+                      typeId={typeId}
+                      size={isStreamMode() ? 128 : 64}
+                      width={64}
+                      height={64}
+                      className="shrink-0 rounded-xs border border-line stream:size-32"
+                    />
                   )}
-                  <VolumeLine type={data.type} />
-                  <FindInAssetsLink
-                    typeId={typeId}
-                    itemName={itemName}
-                    onNavigate={leave}
-                    replace={onLeave !== undefined}
+                  <div className="min-w-0 space-y-1 text-xs stream:space-y-2 stream:text-sm">
+                    {groupLine && (
+                      <p className="text-sm text-text stream:text-base">
+                        {groupLine.faction
+                          ? t('market.itemDetail.groupWithFaction', {
+                              group: groupLine.group,
+                              faction: groupLine.faction,
+                            })
+                          : groupLine.group}
+                      </p>
+                    )}
+                    <div className="stream:hidden">
+                      <VolumeLine type={data.type} />
+                    </div>
+                    <FindInAssetsLink
+                      typeId={typeId}
+                      itemName={itemName}
+                      onNavigate={leave}
+                      replace={onLeave !== undefined}
+                    />
+                    {abyssal === null
+                      ? null
+                      : abyssal
+                        ? itemId !== undefined &&
+                          activeCharacterId !== null && (
+                            <AbyssalEstimateLine
+                              typeId={typeId}
+                              itemId={itemId}
+                              characterId={activeCharacterId}
+                            />
+                          )
+                        : priceState.status !== 'error' && (
+                            <p className="flex flex-wrap gap-x-4 text-text-dim">
+                              {priceMarket && priceMarketName && (
+                                <span className="text-text">
+                                  {t(
+                                    priceMarket.kind === 'hub'
+                                      ? 'market.itemDetail.pricesAtHub'
+                                      : 'market.itemDetail.pricesInRegion',
+                                    { market: priceMarketName }
+                                  )}
+                                </span>
+                              )}
+                              <PriceFigure
+                                label={t('market.itemDetail.bestSell')}
+                                side="sell"
+                                typeId={typeId}
+                                price={
+                                  priceState.status === 'loading'
+                                    ? undefined
+                                    : priceState.summary.bestSell
+                                }
+                                onNavigate={leave}
+                                replace={onLeave !== undefined}
+                              />
+                              <PriceFigure
+                                label={t('market.itemDetail.bestBuy')}
+                                side="buy"
+                                typeId={typeId}
+                                price={
+                                  priceState.status === 'loading'
+                                    ? undefined
+                                    : priceState.summary.bestBuy
+                                }
+                                onNavigate={leave}
+                                replace={onLeave !== undefined}
+                              />
+                            </p>
+                          )}
+                  </div>
+                </div>
+
+                {data.type.description && category.status === 'ready' && (
+                  <ItemDescription
+                    markup={data.type.description}
+                    full={category.data === IMPLANT_CATEGORY_ID}
                   />
-                  {abyssal === null
-                    ? null
-                    : abyssal
-                      ? itemId !== undefined &&
-                        activeCharacterId !== null && (
-                          <AbyssalEstimateLine
-                            typeId={typeId}
-                            itemId={itemId}
-                            characterId={activeCharacterId}
-                          />
-                        )
-                      : priceState.status !== 'error' && (
-                          <p className="flex flex-wrap gap-x-4 text-text-dim">
-                            {priceMarket && priceMarketName && (
-                              <span className="text-text">
-                                {t(
-                                  priceMarket.kind === 'hub'
-                                    ? 'market.itemDetail.pricesAtHub'
-                                    : 'market.itemDetail.pricesInRegion',
-                                  { market: priceMarketName }
-                                )}
-                              </span>
-                            )}
-                            <PriceFigure
-                              label={t('market.itemDetail.bestSell')}
-                              side="sell"
-                              typeId={typeId}
-                              price={
-                                priceState.status === 'loading'
-                                  ? undefined
-                                  : priceState.summary.bestSell
-                              }
-                              onNavigate={leave}
-                              replace={onLeave !== undefined}
-                            />
-                            <PriceFigure
-                              label={t('market.itemDetail.bestBuy')}
-                              side="buy"
-                              typeId={typeId}
-                              price={
-                                priceState.status === 'loading'
-                                  ? undefined
-                                  : priceState.summary.bestBuy
-                              }
-                              onNavigate={leave}
-                              replace={onLeave !== undefined}
-                            />
-                          </p>
-                        )}
+                )}
+
+                <AbyssalItemDetail
+                  typeId={typeId}
+                  dynamic={dynamic}
+                  skilled={skilled.status === 'ready' ? skilled : undefined}
+                />
+
+                <div
+                  className={cx('space-y-4 empty:hidden', data.kind === 'hull' && 'stream:hidden')}
+                >
+                  <RequiredSkillsSection
+                    requiredSkills={data.requiredSkills}
+                    skillNames={data.skillNames}
+                    trainedSkills={trainedSkills}
+                    target={targetPlan}
+                    hasCharacter={activeCharacterId !== null}
+                    itemName={itemName}
+                  />
+                </div>
+
+                <PlanetaryProduction pi={pi} typeId={typeId} />
+
+                <div className="space-y-4 empty:hidden stream:hidden">
+                  <MadeFromSection
+                    typeId={typeId}
+                    pricing={
+                      inputPriceHub && abyssal === false
+                        ? {
+                            hub: inputPriceHub,
+                            bestSell:
+                              priceState.status === 'ready'
+                                ? priceState.summary.bestSell
+                                : undefined,
+                          }
+                        : undefined
+                    }
+                  />
+
+                  <UsedInSection typeId={typeId} onNavigate={leave} />
                 </div>
               </div>
 
-              {data.type.description && category.status === 'ready' && (
-                <ItemDescription
-                  markup={data.type.description}
-                  full={category.data === IMPLANT_CATEGORY_ID}
-                />
-              )}
+              <div className="space-y-4 empty:hidden stream:h-full stream:min-h-0">
+                {isStreamMode() && abyssalDetail}
+                {attributeSections.length > 0 && !isStreamMode() && (
+                  <SkilledValuesNote
+                    state={skilled}
+                    changed={sectionsShowSkilled(attributeSections)}
+                    key={typeId}
+                  />
+                )}
 
-              <AbyssalItemDetail
-                typeId={typeId}
-                dynamic={dynamic}
-                skilled={skilled.status === 'ready' ? skilled : undefined}
-              />
-
-              <RequiredSkillsSection
-                requiredSkills={data.requiredSkills}
-                skillNames={data.skillNames}
-                trainedSkills={trainedSkills}
-                target={targetPlan}
-                hasCharacter={activeCharacterId !== null}
-                itemName={itemName}
-              />
-
-              <PlanetaryProduction pi={pi} typeId={typeId} />
-
-              <MadeFromSection
-                typeId={typeId}
-                pricing={
-                  inputPriceHub && abyssal === false
-                    ? {
-                        hub: inputPriceHub,
-                        bestSell:
-                          priceState.status === 'ready' ? priceState.summary.bestSell : undefined,
-                      }
-                    : undefined
-                }
-              />
-
-              <UsedInSection typeId={typeId} onNavigate={leave} />
-
-              {attributeSections.length > 0 && (
-                <SkilledValuesNote
-                  state={skilled}
-                  changed={sectionsShowSkilled(attributeSections)}
-                  key={typeId}
-                />
-              )}
-
-              {attributeSections.length === 0 ? (
-                !mutation && (
-                  <p className="text-xs text-text-dim">{t('market.itemDetail.noAttributes')}</p>
-                )
-              ) : (
-                <ItemAttributeSections
-                  sections={attributeSections}
-                  skilledSources={skilled.status === 'ready' ? skilled.sources : undefined}
-                  renderSkillList={(attribute) => {
-                    const modifiers = modifiersOf(attribute.attributeId);
-                    return modifiers.length > 0 ? (
-                      <AttributeModifierList
-                        modifiers={modifiers}
-                        skillNames={data.allSkillNames}
-                        trainedSkills={trainedSkills}
-                        target={targetPlan}
-                        itemName={itemName}
-                        figure={
-                          attribute.displayValue === undefined
-                            ? {
-                                value: attribute.skilledValue ?? attribute.value,
-                                unit: attribute.unit,
-                                skillsApplied: attribute.skilledValue !== undefined,
-                              }
-                            : null
-                        }
-                      />
-                    ) : null;
-                  }}
-                />
-              )}
-            </>
+                {attributeSections.length === 0 ? (
+                  !mutation && (
+                    <p className="text-xs text-text-dim">{t('market.itemDetail.noAttributes')}</p>
+                  )
+                ) : isStreamMode() ? (
+                  !mutation && <ItemStreamFacts sections={attributeSections} kind={data.kind} />
+                ) : (
+                  <ItemAttributeSections
+                    sections={attributeSections}
+                    skilledSources={skilled.status === 'ready' ? skilled.sources : undefined}
+                    renderSkillList={(attribute) => {
+                      const modifiers = modifiersOf(attribute.attributeId);
+                      return modifiers.length > 0 ? (
+                        <AttributeModifierList
+                          modifiers={modifiers}
+                          skillNames={data.allSkillNames}
+                          trainedSkills={trainedSkills}
+                          target={targetPlan}
+                          itemName={itemName}
+                          figure={
+                            attribute.displayValue === undefined
+                              ? {
+                                  value: attribute.skilledValue ?? attribute.value,
+                                  unit: attribute.unit,
+                                  skillsApplied: attribute.skilledValue !== undefined,
+                                }
+                              : null
+                          }
+                        />
+                      ) : null;
+                    }}
+                  />
+                )}
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -612,7 +642,7 @@ function PriceFigure({
   return (
     <span>
       {label}{' '}
-      {inRouter && price != null ? (
+      {inRouter && price != null && !isStreamMode() ? (
         <PriceLink
           typeId={typeId}
           side={side}

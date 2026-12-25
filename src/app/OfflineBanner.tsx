@@ -3,6 +3,7 @@ import { LiveStatus } from '@/components/ui/LiveStatus';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { useOnline } from '@/stores/network';
+import { useAllSyncOff } from '@/stores/syncChoice';
 
 export function OfflineStrip({
   children,
@@ -30,7 +31,8 @@ export function OfflineStrip({
 export function OfflineBanner() {
   const { t } = useTranslation();
   const online = useOnline();
-  const message = t('offline.banner');
+  const syncOff = useAllSyncOff();
+  const message = t(syncOff ? 'offline.bannerSyncOff' : 'offline.banner');
   return (
     <>
       <LiveStatus>{!online && message}</LiveStatus>

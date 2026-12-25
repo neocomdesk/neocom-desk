@@ -29,11 +29,24 @@ service cloud.firestore {
       function incomingHashMatches() {
         return request.resource.data.ownerHash == request.auth.token.ownerHash;
       }
+      // Sync opt-out (issue #7866): a group the pilot turned off takes no new or
+      // changed docs, so a tab on an old build cannot put deleted data back. A
+      // choice stamped by an earlier owner is ignored.
+      function groupOn(choice, group) {
+        return choice.get('ownerHash', '') != request.auth.token.ownerHash
+          || (choice.get(['groups', 'all', 'off'], false) != true
+            && choice.get(['groups', group, 'off'], false) != true);
+      }
+      function syncOn(group) {
+        return !exists(/databases/$(database)/documents/characters/$(uid))
+          || groupOn(get(/databases/$(database)/documents/characters/$(uid)).data.get('syncChoice', {}), group);
+      }
 
-      // Last-synced heartbeat (issue #2065): the parent doc holds one field,
+      // Last-synced heartbeat (issue #2065): the parent doc holds `lastSyncedAt`,
       // stamped after each successful sync, which the scheduled
-      // purgeStaleAccounts function reads. Owner-only, that one field only —
-      // no ownerHash guard, it carries no user data.
+      // purgeStaleAccounts function reads. Owner-only.
+      // The heartbeat has no ownerHash guard, it carries no user data; `syncChoice`
+      // (the Sync opt-out) is stamped with one and may only change under the current one.
       //
       // The same doc carries the change marker (issue #5073): `syncVersion`, a
       // counter every pass that pushes bumps, so an idle background pass reads
@@ -41,39 +54,46 @@ service cloud.firestore {
       // number only; either field may be absent (a marker-only create).
       allow get: if isOwner();
       allow create, update: if isOwner()
-        && request.resource.data.keys().hasOnly(['lastSyncedAt', 'syncVersion'])
+        && request.resource.data.keys().hasOnly(['lastSyncedAt', 'syncVersion', 'syncChoice'])
         && (!('lastSyncedAt' in request.resource.data) || request.resource.data.lastSyncedAt is number)
-        && (!('syncVersion' in request.resource.data) || request.resource.data.syncVersion is int);
+        && (!('syncVersion' in request.resource.data) || request.resource.data.syncVersion is int)
+        && (!('syncChoice' in request.resource.data)
+          || (request.resource.data.syncChoice is map
+            && request.resource.data.syncChoice.keys().hasOnly(['ownerHash', 'groups'])
+            && (request.resource.data.syncChoice.get('ownerHash', '') == request.auth.token.ownerHash
+              || (resource != null && resource.data.get('syncChoice', null) == request.resource.data.syncChoice))
+            && request.resource.data.syncChoice.get('groups', {}) is map
+            && request.resource.data.syncChoice.get('groups', {}).size() <= 40));
 
       match /plans/{planId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('skillPlans');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('skillPlans');
         allow delete: if isOwner();
       }
 
       match /buildPlans/{planId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('buildPlans');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('buildPlans');
         allow delete: if isOwner();
       }
 
       match /quickbars/{quickbarId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('quickbar');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('quickbar');
         allow delete: if isOwner();
       }
 
       match /stationPins/{pinId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('stationPins');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('stationPins');
         allow delete: if isOwner();
       }
 
@@ -81,8 +101,8 @@ service cloud.firestore {
       match /planetRichness/{richnessId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('piPicks');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('piPicks');
         allow delete: if isOwner();
       }
 
@@ -91,8 +111,8 @@ service cloud.firestore {
       match /payees/{payeeId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('miningTax');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('miningTax');
         allow delete: if isOwner();
       }
 
@@ -101,16 +121,16 @@ service cloud.firestore {
       match /fittings/{fittingId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('fittings');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('fittings');
         allow delete: if isOwner();
       }
 
       match /miningTaxAssignments/{assignmentId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('miningTax');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('miningTax');
         allow delete: if isOwner();
       }
 
@@ -118,8 +138,8 @@ service cloud.firestore {
       match /miningTaxPaymentLinks/{linkId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('miningTax');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('miningTax');
         allow delete: if isOwner();
       }
 
@@ -127,8 +147,8 @@ service cloud.firestore {
       match /miningTaxRecordChanges/{changeId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches()
+        allow create: if isOwner() && incomingHashMatches() && syncOn('miningTax');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('miningTax')
           && ((request.resource.data.deleted == true
               && request.resource.data.keys().hasOnly(['id', 'characterId', 'updatedAt', 'ownerHash', 'deleted']))
             || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt', 'ownerHash']));
@@ -167,8 +187,8 @@ service cloud.firestore {
       match /settings/{key} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('settings');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('settings');
         allow delete: if isOwner();
       }
 
@@ -180,56 +200,56 @@ service cloud.firestore {
       match /notificationFeed/{occurrenceKey} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('notificationFeed');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('notificationFeed');
         allow delete: if isOwner();
       }
 
       match /netWorthSnapshots/{snapshotId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('netWorthSnapshots');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('netWorthSnapshots');
         allow delete: if isOwner();
       }
 
       match /characterAccelerators/{acceleratorId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('characterAccelerators');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('characterAccelerators');
         allow delete: if isOwner();
       }
 
       match /productionRuns/{runId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('productionRuns');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
         allow delete: if isOwner();
       }
 
       match /productionSaleLinks/{linkId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('productionRuns');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
         allow delete: if isOwner();
       }
 
       match /productionOrderWatches/{watchId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('productionRuns');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
         allow delete: if isOwner();
       }
 
       match /productionLosses/{lossId} {
         allow get: if isOwner() && hashMatches();
         allow list: if isOwner();
-        allow create: if isOwner() && incomingHashMatches();
-        allow update: if isOwner() && hashMatches() && incomingHashMatches();
+        allow create: if isOwner() && incomingHashMatches() && syncOn('productionRuns');
+        allow update: if isOwner() && hashMatches() && incomingHashMatches() && syncOn('productionRuns');
         allow delete: if isOwner();
       }
     }
@@ -824,6 +844,13 @@ service cloud.firestore {
     // token must never reach a device. What officers may see (holder, status, why
     // it stopped) is `corps/{corp}/meta/scheduledSync`, covered above.
     match /corpTaxBookSyncGrants/{corporationId} {
+      allow read, write: if false;
+    }
+
+    // Corporation killmail grants (issue #7870, ADR 0038): one doc per corporation
+    // holding the encrypted, narrow-scope refresh token of the Director who opted
+    // in. Functions only; officers see its state through the Detected Losses list.
+    match /corpKillmailGrants/{corporationId} {
       allow read, write: if false;
     }
 

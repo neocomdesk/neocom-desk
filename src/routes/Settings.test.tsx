@@ -616,6 +616,7 @@ describe('Settings — sections rail', () => {
       'Characters',
       'Travel',
       'Permissions',
+      'Sync & privacy',
       'App & backup',
       'Log out & delete',
       'Cached data',
@@ -666,7 +667,7 @@ describe('Settings — phone list', () => {
       expect(within(nav).getByText(group)).toBeInTheDocument();
     }
     expect(within(nav).queryByRole('link', { name: /corporation/i })).not.toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(15);
+    expect(within(nav).getAllByRole('link')).toHaveLength(16);
     expect(within(nav).getByRole('link', { name: /^display/i })).toHaveTextContent(
       /default text, my local time/i
     );

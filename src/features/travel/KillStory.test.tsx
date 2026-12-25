@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -70,12 +71,14 @@ const detailIn = (systemId: number): KillmailDetail => ({
 
 function show(systemId = TAMA) {
   return render(
-    <KillStory
-      subject={killStorySubject(50, detailIn(systemId))!}
-      onUnavailableOnAir={mocks.onUnavailableOnAir}
-      report={{ shown: [], more: 0, total: 1, names: new Map([[77, 'Vale Orin']]), place: null }}
-      typeLabel={(id) => (id === 638 ? 'Raven' : 'Caracal')}
-    />
+    <MemoryRouter>
+      <KillStory
+        subject={killStorySubject(50, detailIn(systemId))!}
+        onUnavailableOnAir={mocks.onUnavailableOnAir}
+        report={{ shown: [], more: 0, total: 1, names: new Map([[77, 'Vale Orin']]), place: null }}
+        typeLabel={(id) => (id === 638 ? 'Raven' : 'Caracal')}
+      />
+    </MemoryRouter>
   );
 }
 const rows = () => within(screen.getByRole('list')).getAllByRole('listitem');

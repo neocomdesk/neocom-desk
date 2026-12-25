@@ -147,7 +147,7 @@ const useImproveHold = createLocalSetting<ImproveHold>({
 const parseCap = (raw: unknown) =>
   typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? raw : null;
 
-const useImproveBudget = createLocalSetting<number | null>({
+const useTypedBudget = createLocalSetting<number | null>({
   key: 'fittingsImproveBudget',
   defaultValue: null,
   parse: parseCap,
@@ -163,9 +163,9 @@ export async function migrateSpendCap(): Promise<void> {
   if (legacy) {
     const cap = parseCap(legacy.value);
     if (cap !== null && (mode === undefined || mode === 'buy')) {
-      await useImproveBudget.getState().hydrate();
-      if (useImproveBudget.getState().value === null) {
-        await useImproveBudget.getState().setValue(cap);
+      await useTypedBudget.getState().hydrate();
+      if (useTypedBudget.getState().value === null) {
+        await useTypedBudget.getState().setValue(cap);
       }
     }
     await db.settings.delete(LEGACY_SPEND_CAP_KEY);
@@ -180,7 +180,7 @@ export const IMPROVE_STORES = {
   includeRigs: useImproveRigs,
   oreFamily: useImproveOre,
   hold: useImproveHold,
-  iskBudget: useImproveBudget,
+  iskBudget: useTypedBudget,
   goalByRole: useImproveGoalByRole,
   legacyGoal: useImproveGoal,
   jobByRole: useImproveJobByRole,
@@ -196,7 +196,7 @@ const BY_ROLE = {
 };
 type PerRoleField = keyof typeof BY_ROLE;
 
-export type ImproveSettingValues = Omit<ImproveConfig, PerFitField> & {
+export type ImproveSettingValues = Omit<ImproveConfig, PerFitField | 'budgetSuggested'> & {
   goal: ImproveGoal;
   sort: ImproveSort;
 };

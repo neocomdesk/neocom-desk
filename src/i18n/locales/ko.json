@@ -137,7 +137,8 @@
     }
   },
   "offline": {
-    "banner": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요. 다시 연결되면 변경 사항이 동기화돼요."
+    "banner": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요. 다시 연결되면 변경 사항이 동기화돼요.",
+    "bannerSyncOff": "오프라인 상태예요 — 이 기기에 저장된 데이터를 보여 주고 있어요."
   },
   "reauth": {
     "missingTitle": "{{character}}: {{permissions}} 권한 부여",
@@ -362,7 +363,8 @@
         "eve-workbench-failed": "EVE Workbench에 연결하지 못했어요. 잠시 후 다시 시도하세요.",
         "killmail-not-found": "zKillboard에서 해당 킬메일을 찾지 못했어요.",
         "killmail-unreachable": "zKillboard가 응답하지 않아요. 오프라인이거나 서버가 바쁠 수 있어요. 잠시 후 다시 시도하거나 피팅을 EFT 텍스트로 붙여넣으세요.",
-        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요."
+        "killmail-failed": "EVE에서 해당 킬메일을 가져오지 못했어요. 잠시 후 다시 시도하세요.",
+        "eveship-failed": "이 EVEShip.fit 링크를 읽지 못했어요. 링크가 잘렸거나 아이템 데이터를 내려받지 못했을 수 있어요. 링크를 확인하고 다시 시도하세요."
       },
       "tooLargeToShare": "이 피팅은 불러왔지만 링크에 담기에는 너무 커요.",
       "tooLargeToShareDraft": "초안이 이 기기에 보관되므로, 다른 피팅을 열기 전에는 새로고침해도 복원돼요.",
@@ -878,7 +880,7 @@
       "emptyTitle": "아직 피팅이 없어요",
       "emptyHint": "피팅은 함선에 장착한 모듈 구성이에요. 조종하는 함선에서 시작하거나, 위에서 선체를 검색하거나, <shipTree>함선 트리</shipTree>를 둘러보세요.",
       "fitFlown": "{{ship}} 피팅하기",
-      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록을 붙여넣을 수도 있어요.",
+      "importHint": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요. 앱 어디서든 Ctrl+V를 눌러 EFT 블록이나 피팅 링크를 붙여넣을 수도 있어요.",
       "importHint_touch": "EFT 블록(EVE와 다른 피팅 도구가 복사하는 피팅 텍스트)이나 링크를 붙여넣거나 피팅 파일을 고르세요.",
       "noMatches": "검색에 맞는 피팅이 없어요.",
       "noMatchesInSource": "{{source}}에는 검색에 맞는 항목이 없어요.",
@@ -1727,6 +1729,15 @@
       "implantsHelp_other": "임플란트 또는 부스터 {{count}}개가 도움이 돼요",
       "findImplants": "임플란트 및 부스터 찾기",
       "settingsLabel": "검색 설정",
+      "pricing": "피팅 가격을 계산하는 중…",
+      "budgetSkipped": "교체 부품의 가격을 불러오지 못해 예산이 적용되지 않았어요.",
+      "budgetNote": {
+        "suggested": "이 피팅의 가격은 <price/>이므로 개선에 <room/>을 쓸 수 있어요. 한도를 없애려면 예산을 비우세요.",
+        "partlyPriced": "가격이 없는 부품은 포함되지 않아요.",
+        "none": "한도 없음: 교체 비용이 이 피팅 가격보다 훨씬 클 수 있어요.",
+        "unpriced": "지금은 이 피팅의 가격을 알 수 없어 한도가 없어요.",
+        "reset": "추천 예산 사용"
+      },
       "summaryNoCap": "예산 없음",
       "summaryCap": "예산 {{cap}}",
       "includeRigs": "리그",
@@ -5509,8 +5520,12 @@
     "removeMenuLabel": "{{name}} 제거",
     "removeTitle": "{{name}}을(를) 제거할까요?",
     "removeConfirm": "이 기기에서 해당 캐릭터의 스킬 계획, 제작 계획, 퀵바, 저장된 데이터가 삭제돼요. 동기화된 데이터는 {{name}}을(를) 동기화한 기기가 90일 동안 없을 때까지 서버에 남아 있으므로, 그 전에 다시 추가하면 복원돼요. 동기화되지 않은 변경 사항은 사라져요. 여기서는 되돌릴 수 없어요.",
-    "unsyncedOffline": "오프라인이에요. 마지막 동기화 이후의 편집은 업로드할 수 없어 사라져요. 공유 항목과 백그라운드 알림은 다시 온라인이 될 때까지 제거할 수 없어요. 가능하면 먼저 다시 연결하세요.",
-    "unsyncedPending": "일부 변경 사항이 아직 동기화되지 않았을 수 있어요. 가능하면 먼저 업로드하지만, 올라가지 못한 것은 사라져요. 동기화가 끝나길 기다리는 편이 안전해요.",
+    "unsyncedOffline": "오프라인이에요",
+    "unsyncedOfflineLost": "마지막 동기화 이후의 편집은 사라져요",
+    "unsyncedOfflineTip": "가능하면 먼저 다시 연결하세요",
+    "unsyncedPending": "일부 변경 사항이 아직 동기화되지 않았을 수 있어요",
+    "unsyncedPendingLost": "제때 업로드되지 않은 변경 사항은 사라져요",
+    "unsyncedPendingTip": "안전하게 동기화가 끝날 때까지 기다리세요",
     "removeFailed": "{{name}}을(를) 제거하지 못했어요. 아무것도 삭제되지 않았어요 — 다시 시도하세요.",
     "cancel": "취소",
     "searchPlaceholder": "이름 또는 코퍼레이션으로 검색…",
@@ -5577,7 +5592,14 @@
     "achievement": {
       "points_other": "{{points}}점",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "동기화가 꺼진 항목: {{groups}}",
+    "syncAllOffWarning": "동기화가 꺼져 있어요",
+    "syncOffDevice": "이 기기: 데이터가 영구히 삭제돼요",
+    "syncOffServer": "서버: 이전 사본이 90일 안에 삭제돼요",
+    "syncOffBackup": "데이터를 보관하려면 먼저 백업을 내보내세요",
+    "removeConfirmSyncOff": "이 기기에서 해당 캐릭터의 스킬 계획, 제작 계획, 퀵바, 저장된 데이터가 삭제돼요. 되돌릴 수 없어요.",
+    "syncOffOffline": "공유 항목과 백그라운드 알림은 오프라인에서 제거할 수 없어요"
   },
   "overview": {
     "title": "개요",
@@ -11560,8 +11582,6 @@
     "planFailedTitle": "이 목표로는 계획을 세울 수 없어요",
     "planFailedHint": "이 목표 중 일부를 계획할 수 없었어요. 마지막으로 추가한 목표를 제거해 보세요.",
     "colonyCustomsAssumed": "설정 전까지 {{percent}}% 가정",
-    "customsAssumedNote": "관세 {{percent}}% 가정: {{names}}",
-    "customsSetOnPlan": "계획에서 세율 설정",
     "flowTier": "단계",
     "percentInvalid": "0에서 100 사이로 입력해 주세요.",
     "legItem": "아이템",
@@ -13540,7 +13560,8 @@
     "error": "동기화 오류",
     "offline": "오프라인 — 다시 연결되면 동기화해요",
     "lastSynced": "마지막 동기화 {{time}}",
-    "errorNote": "동기화 오류 — 변경 사항은 로컬에 저장됐어요"
+    "errorNote": "동기화 오류 — 변경 사항은 로컬에 저장됐어요",
+    "off": "동기화가 꺼져 있어요"
   },
   "prefetch": {
     "running": "캐릭터 데이터를 불러오는 중…"
@@ -15238,6 +15259,8 @@
       "usedInPerRun": "{{quantity}} / 회",
       "usedInReaction": "반응",
       "usedInShowMore": "더 보기 ({{total}}개 중 {{shown}}개)",
+      "slots": "슬롯",
+      "fromSubsystems": "서브시스템에 따라 결정",
       "noAttributes": "이 아이템에는 피팅 속성이 없어요.",
       "resistsTitle": "저항",
       "layerHp": "{{value}} HP",
@@ -15699,6 +15722,7 @@
     "loadFailedTitle": "이 피팅을 불러오지 못했어요",
     "loadFailedHint": "능력치를 계산하는 중 문제가 생겼어요. 다시 시도하세요.",
     "loadFailedOffline": "이 기기에 열기 위한 데이터가 아직 내려받아져 있지 않아요. 한 번 연결한 뒤 다시 시도하세요.",
+    "noAmmo": "장전된 탄약 없음",
     "moduleListTitle": "모듈",
     "expiresLabel": "만료",
     "copyEft": "피팅 복사",
@@ -15887,7 +15911,8 @@
       "notifications": "알림",
       "data": "캐시된 데이터",
       "offline": "오프라인 데이터",
-      "activity": "활동 기록"
+      "activity": "활동 기록",
+      "sync": "동기화 및 개인정보"
     },
     "groups": {
       "preferences": "환경설정",
@@ -16022,7 +16047,7 @@
     "deviceNoneLoggedIn": "이 기기에 로그인된 캐릭터가 없어요.",
     "deviceLogoutFailed": "로그아웃하지 못했어요. 다시 시도하거나 페이지를 새로고침하세요.",
     "deviceLogoutConfirmTitle": "모든 캐릭터에서 로그아웃할까요?",
-    "deviceLogoutConfirm_other": "이 기기에서 캐릭터 {{count}}명의 로그인과 로컬 데이터를 제거해요. 로그인 페이지로 이동해요.",
+    "deviceLogoutConfirm_other": "이 기기에서 캐릭터 {{count}}명의 로그인과 로컬 데이터를 제거해요.",
     "deviceDeleteLabel": "모든 데이터 삭제",
     "deviceDeleteHint": "서버에 동기화된 데이터와 이 앱이 이 기기에 저장한 모든 것을 삭제한 뒤 새로고침해요. 되돌릴 수 없어요.",
     "deviceDeleteHintLocalOnly": "이 기기에서 모든 캐릭터, 데이터, 설정을 지운 뒤 새로고침해요. 되돌릴 수 없어요.",
@@ -16171,7 +16196,8 @@
           "unlinkTitle": "연결 해제",
           "unlink": "<link>설정 › 캐릭터</link>에서 해당 캐릭터로 전환하세요. 역할은 제거되고 별명은 그대로 남아요.",
           "commandsTitle": "명령어"
-        }
+        },
+        "syncedChoice": "<link>설정 › 동기화 및 개인정보</link>에서 동기화할 항목을 고르세요."
       },
       "store": {
         "synced": {
@@ -16206,7 +16232,7 @@
         },
         "local": {
           "title": "이 기기에만 보관",
-          "description": "EVE에서 읽은 모든 것은 여기에 저장되며 업로드되지 않아요. 커뮤니티와 공유하기로 했거나 알림용으로 켠 것, 코퍼레이션의 SRP 청구와 코퍼레이션 세금 장부(SRP와 코퍼레이션 세금 장부는 무엇을 저장하나요?)는 예외예요.",
+          "description": "EVE에서 읽은 모든 것은 여기에 저장되며 업로드되지 않아요. 커뮤니티와 공유하기로 했거나 알림용으로 켠 것, 코퍼레이션의 SRP 청구와 코퍼레이션 세금 장부(SRP와 코퍼레이션 세금 장부는 무엇을 저장하나요?), 그리고 코퍼레이션에 Discord 봇이 있을 때 앱이 자동으로 보내는 내 최근 손실은 예외예요.",
           "esi": "캐릭터의 EVE 데이터: 자산, 지갑, 계약, 메일, 연락처, 클론, 캘린더, 스킬, 스킬 대기열, 산업 작업, 식민지.",
           "corp": "코퍼레이션 데이터: 지갑, 멤버, 구조물, 자산, 위성 추출.",
           "market": "시장 가격, 주문서, LP 상점.",
@@ -16215,7 +16241,7 @@
           "contractHistory": "EVE가 돌려주는 30일보다 긴 1년치 내 계약. 캐릭터와 함께 삭제돼요. 백업에는 포함되지 않아요.",
           "jobHistory": "EVE가 목록에서 없앤 뒤에도 남겨둔 완료된 산업 작업. 캐릭터와 함께 삭제돼요.",
           "login": "내 EVE 로그인 토큰.",
-          "loginNote": "이 기기를 벗어나지 않아요. 몇몇 선택 기능은 대신 별도의 암호화된 토큰을 서버에 보관해요. “앱을 닫았을 때 알림”은 켠 캐릭터마다 알림으로 제한된 토큰(추가하면 위치와 메일 헤더 포함)을 보관하며, 끄거나 캐릭터를 제거하면 삭제돼요. 서버 함대 추적은 켠 함대 보스의 같은 토큰에 함대 읽기 권한을 하나 더 추가하거나, 그 권한만 가진 토큰을 만들어요. 함대를 1분에 한 번 읽고 12시간 후 또는 작전이 끝나면 저절로 멈추며, 그 권한만 가진 토큰은 그때 삭제돼요. 코퍼레이션 세금 장부의 자동 동기화는 켠 임원을 위해 코퍼레이션 읽기 권한 몇 개를 가진 토큰을 보관하며, 임원이나 CEO가 끄거나 임원이 역할을 잃으면 삭제돼요. 위성 소유자로 코퍼레이션 세금 장부에 참여하면 그 코퍼레이션의 채굴 장부와 구조물 위치, 연결한 캐릭터의 알림으로 제한된 토큰을 보관하며, 위성 소유자가 장부를 나가거나 제거되면 삭제돼요.",
+          "loginNote": "이 기기를 벗어나지 않아요. 몇몇 선택 기능은 대신 별도의 암호화된 토큰을 서버에 보관해요. “앱을 닫았을 때 알림”은 켠 캐릭터마다 알림으로 제한된 토큰(추가하면 위치와 메일 헤더 포함)을 보관하며, 끄거나 캐릭터를 제거하면 삭제돼요. 서버 함대 추적은 켠 함대 보스의 같은 토큰에 함대 읽기 권한을 하나 더 추가하거나, 그 권한만 가진 토큰을 만들어요. 함대를 1분에 한 번 읽고 12시간 후 또는 작전이 끝나면 저절로 멈추며, 그 권한만 가진 토큰은 그때 삭제돼요. 코퍼레이션 세금 장부의 자동 동기화는 켠 임원을 위해 코퍼레이션 읽기 권한 몇 개를 가진 토큰을 보관하며, 임원이나 CEO가 끄거나 임원이 역할을 잃으면 삭제돼요. 위성 소유자로 코퍼레이션 세금 장부에 참여하면 그 코퍼레이션의 채굴 장부와 구조물 위치, 연결한 캐릭터의 알림으로 제한된 토큰을 보관하며, 위성 소유자가 장부를 나가거나 제거되면 삭제돼요. 코퍼레이션 킬메일은 켠 이사를 위해 코퍼레이션의 킬메일과 그 이사의 코퍼레이션 역할만 읽는 토큰을 보관하며, 이사 중 누군가 끄거나 그 이사가 역할을 잃으면 삭제돼요.",
           "preferences": "화면 설정(글자 크기, 시간 형식)과 각 페이지가 기억하는 정렬, 필터, 섹션.",
           "ansiblex": "경로 안전의 Ansiblex 점프 게이트 목록과 경로 안전이 이를 사용하는지 여부. 구조물 접근 권한은 비공개 얼라이언스 정보이므로 이 기기를 벗어나지 않아요."
         },
@@ -16233,9 +16259,9 @@
         },
         "corp": {
           "title": "코퍼레이션을 위해 보관",
-          "description": "코퍼레이션이 SRP나 코퍼레이션 세금 장부를 쓰거나, 코퍼레이션과 심사 보고서를 공유한 경우에만 해당돼요. 이것들은 내 기록이 아니라 코퍼레이션의 기록이에요. 코퍼레이션 ID 아래 서버(Google Firebase)에 저장되며, 모든 데이터 삭제를 해도 코퍼레이션에 남아요. 심사 보고서는 예외로, 파일럿이 상태 페이지에서 자신의 것을 삭제할 수 있어요.",
-          "srp": "SRP 청구: 킬메일, 캐릭터의 이름과 ID, 선체, 성계, 손실 가치, 입력한 함대나 FC와 메모, 보상액과 청구 상태. 또한 코퍼레이션의 SRP 설정, 독트린 피팅, SRP 기록: 각 청구(파일럿 이름, 킬메일, 선체, 금액 포함)와 각 임원의 조치. CEO, 이사, 회계 담당자는 모두 읽을 수 있고, 파일럿은 자기 청구만 읽어요. 또한 감지된 손실: 누군가 청구하기 전에 서버가 찾아낸 손실(킬메일, 파일럿 ID, 선체, 성계, 가치). 30일간 보관되며 임원만 읽을 수 있어요.",
-          "corpTaxBook": "코퍼레이션 세금 장부: 각 캐릭터가 대상 정제소에서 채굴한 양(코퍼레이션 멤버, 게스트, 위성 소유자의 정제소에서 징수하는 채굴자), 보낸 연체 안내, 각 채굴자의 가장 오래된 날짜를 갚는 납부, 탕감과 정정(임원이 되돌릴 수 있으며 되돌림으로 표시되어 기록에 남음), 각 채굴자가 납부 처리된 날짜, 짧은 날의 부족분을 얼마까지 면제할지에 대한 임원의 한도, 채굴자 본인의 “다른 방법으로 납부했어요” 선언과 줄에 대한 이의 제기 및 임원의 답변, 누가 무엇을 했는지의 기록, 각 캐릭터를 청구하는 장부(그 캐릭터의 ID 아래 보관), 임원이 만들거나 제거한 캐릭터 그룹(채굴자의 캐릭터들, 그리고 임원이 코퍼레이션 밖에서 이름으로 추가한 캐릭터는 소유자가 그 캐릭터로 로그인하기 전까지 그룹에 대해 아무것도 볼 수 없음). 여러 캐릭터로 로그인하면 앱이 그들이 한 명의 플레이어임을 증명할 수도 있어요. 각각에 대해 일방향 소유자 해시와 증명된 시각이 보관되며(토큰은 절대 아님), 우리 서버만 읽고, 코퍼레이션은 자기 장부에 있는 캐릭터의 링크만 봐요. CEO, 이사, 회계 담당자, 수습 회계 담당자는 장부 전체를 읽고, 코퍼레이션 멤버는 자기 줄만 읽으며, 위성 소유자는 자기 채굴량, 요율, 납부액, 지급액만 읽고 각 채굴자가 얼마를 내야 하는지는 절대 볼 수 없어요. 메일로 보낸 연체 안내의 링크는 링크를 가진 누구에게나 그 안내와 채굴자가 지금 내야 할 금액을 보여줘요. 팝 공유가 켜져 있으면 공유된 각 위성의 팝(정제소, 위성, 팝 시간, 공유한 경우 광석 구성, 메모와 요율, ISK는 절대 아님)이 임원이 고른 대상 파일럿에게 벨트가 만료될 때까지 보관돼요. 공유하는 코퍼레이션에 대한 커뮤니티 관리자의 차단은 커뮤니티에 보관돼요.",
+          "description": "코퍼레이션이 SRP, 코퍼레이션 세금 장부, Discord 봇 또는 코퍼레이션 킬메일을 쓰거나, 코퍼레이션과 심사 보고서를 공유한 경우에만 해당돼요. 이것들은 내 기록이 아니라 코퍼레이션의 기록이에요. 코퍼레이션 ID 아래 서버(Google Firebase)에 저장되며, 모든 데이터 삭제를 해도 코퍼레이션에 남아요. 심사 보고서는 예외로, 파일럿이 상태 페이지에서 자신의 것을 삭제할 수 있어요.",
+          "srp": "SRP 청구: 킬메일, 캐릭터의 이름과 ID, 선체, 성계, 손실 가치, 입력한 함대나 FC와 메모, 보상액과 청구 상태. 또한 코퍼레이션의 SRP 설정, 독트린 피팅, SRP 기록: 각 청구(파일럿 이름, 킬메일, 선체, 금액 포함)와 각 임원의 조치. CEO, 이사, 회계 담당자는 모두 읽을 수 있고, 파일럿은 자기 청구만 읽어요. 또한 감지된 손실: 누군가 청구하기 전에 서버가 찾아낸 손실(킬메일, 파일럿 ID, 선체, 성계, 가치). 30일간 보관되며 임원만 읽을 수 있어요. 코퍼레이션에 Discord 봇이 있으면 멤버의 앱도 그 멤버의 최근 30일 손실을 보내요. 킬메일 ID와 해시만 보내며, 봇이 설치되어 있지 않으면 아무것도 보내지 않아요. 이사가 코퍼레이션 킬메일을 켜면 서버가 15분마다 코퍼레이션의 킬메일을 읽고 손실을 감지된 손실에 추가해요. 킬은 보관하지 않으며, 그 읽기가 작동하는 동안 멤버의 앱은 손실을 보내지 않아요. 끄거나 멈출 때까지 서버가 그 이사의 암호화된 로그인을 보관해요.",
+          "corpTaxBook": "코퍼레이션 세금 장부: 각 캐릭터가 대상 정제소에서 채굴한 양(코퍼레이션 멤버, 게스트, 위성 소유자의 정제소에서 징수하는 채굴자), 보낸 연체 안내, 각 채굴자의 가장 오래된 날짜를 갚는 납부, 탕감과 정정(임원이 되돌릴 수 있으며 되돌림으로 표시되어 기록에 남음), 각 채굴자가 납부 처리된 날짜, 짧은 날의 부족분을 얼마까지 면제할지에 대한 임원의 한도, 채굴자 본인의 “다른 방법으로 납부했어요” 선언과 줄에 대한 이의 제기 및 임원의 답변, 누가 무엇을 했는지의 기록, 각 캐릭터를 청구하는 장부(그 캐릭터의 ID 아래 보관), 임원이 만들거나 제거한 캐릭터 그룹(채굴자의 캐릭터들, 그리고 임원이 코퍼레이션 밖에서 이름으로 추가한 캐릭터는 소유자가 그 캐릭터로 로그인하기 전까지 그룹에 대해 아무것도 볼 수 없음). 내 캐릭터 중 하나가 코퍼레이션 세금 장부에 있거나(소속 코퍼레이션에 장부가 있거나, 장부가 그 캐릭터를 청구하거나 그룹에 넣은 경우) Discord를 연결할 때는, 앱이 어떤 캐릭터가 한 명의 플레이어인 나의 것인지도 증명해요. 그 외에는 이 목록을 보내지 않으며, 더 이상 쓰이지 않는 목록은 삭제돼요(매일 확인). 각각에 대해 일방향 소유자 해시와 증명된 시각이 보관되며(토큰은 절대 아님), 우리 서버만 읽고, 코퍼레이션은 자기 장부에 있는 캐릭터의 링크만 봐요. CEO, 이사, 회계 담당자, 수습 회계 담당자는 장부 전체를 읽고, 코퍼레이션 멤버는 자기 줄만 읽으며, 위성 소유자는 자기 채굴량, 요율, 납부액, 지급액만 읽고 각 채굴자가 얼마를 내야 하는지는 절대 볼 수 없어요. 메일로 보낸 연체 안내의 링크는 링크를 가진 누구에게나 그 안내와 채굴자가 지금 내야 할 금액을 보여줘요. 팝 공유가 켜져 있으면 공유된 각 위성의 팝(정제소, 위성, 팝 시간, 공유한 경우 광석 구성, 메모와 요율, ISK는 절대 아님)이 임원이 고른 대상 파일럿에게 벨트가 만료될 때까지 보관돼요. 공유하는 코퍼레이션에 대한 커뮤니티 관리자의 차단은 커뮤니티에 보관돼요.",
           "vetting": "심사: 코퍼레이션에 지원했거나 심사 내용을 공유한 파일럿에 대해, 캐릭터를 한 번 읽어 확인한 결과 보고서예요. 각 캐릭터의 이름, 코퍼레이션, 나이, 스킬 포인트, 각각 최대 10개 행을 근거로 한 경고 표시(지갑, 계약, 연락처, 메일 행의 상대가 누구인지, 언제인지, ISK), 그리고 읽을 때 가져온 모든 행이 읽은 그대로 보관돼요. 지난 30일의 지갑 내역과 계약, 모든 연락처, 메일 헤더(누가 누구에게 썼는지이며 제목이나 본문은 절대 아님), 훈련한 모든 스킬, 코퍼레이션 이력, zKillboard의 킬 이력(지난 12개월의 킬과 손실, 참여자)이며 코퍼레이션 임원이 열람할 수 있어요. 또 파일럿의 메모와 코퍼레이션의 질문에 대한 답변, 시작한 초대 링크, 연 사람과 결정한 사람도 포함돼요. 메일 제목이나 본문은 보관되지 않고 로그인도 보관되지 않아요. 코퍼레이션의 CEO, 이사, 인사 관리자가 읽을 수 있고, 파일럿은 누가 열었는지 볼 수 있고 삭제할 수 있어요. 또한 코퍼레이션의 관심 목록, 질문, 초대 링크, 설정, 그리고 심사 담당자 중 누가 최근 30일 안에 심사 페이지를 열었는지도 보관하며, 새 보고서 알림을 보내는 데만 써요."
         },
         "notes": {
@@ -16292,7 +16318,7 @@
           "push": "켠 경우 푸시 알림 텍스트:",
           "pushKept": "앞으로 72시간의 알림과, 이미 보낸 알림 30일분.",
           "idle": "어떤 기기도 동기화하지 않은 계정:",
-          "idleKept": "90일 후, 동기화된 모든 데이터가 삭제되고 캐릭터는 커뮤니티와 어떤 캐릭터가 내 것인지에 대한 기록에서 제거돼요. 그 계정이 관리하는 커뮤니티는 삭제돼요.",
+          "idleKept": "90일 후, 동기화된 모든 데이터가 삭제되고 캐릭터는 커뮤니티와 어떤 캐릭터가 내 것인지에 대한 기록에서 제거돼요. 그 계정이 관리하는 커뮤니티는 삭제돼요. 어떤 캐릭터가 내 것인지에 대한 기록은 쓰이는 곳이 없으면 더 일찍 삭제돼요(매일 확인).",
           "community": "커뮤니티에서 공유한 것:",
           "communityKept": "탈퇴하거나, 관리자가 내보내거나, 커뮤니티가 삭제될 때까지. 그러면 바로 삭제돼요.",
           "communityRequests": "커뮤니티 요청과 그 약속:",
@@ -16852,7 +16878,84 @@
         "factionWarfare": "팩션 전쟁 개요 위젯 사용 가능"
       }
     },
-    "piAssumedRateLabel": "가정하는 추출기 속도"
+    "piAssumedRateLabel": "가정하는 추출기 속도",
+    "sync": {
+      "intro": "동기화는 다른 기기와 내용을 맞추기 위해 서버에 사본을 보관해요. 이 선택은 여기에 로그인한 모든 캐릭터의 모든 기기에 적용돼요. <faq>저장하는 내용</faq> · <exceptions>예외</exceptions>",
+      "allLabel": "기기 간에 내 데이터 동기화",
+      "groupsLegend": "동기화할 항목",
+      "groups": {
+        "skillPlans": "스킬 계획",
+        "buildPlans": "제작 계획",
+        "productionRuns": "생산 기록",
+        "quickbar": "시장 퀵바",
+        "stationPins": "고정한 정거장",
+        "piPicks": "PI 자원 선택",
+        "miningTax": "위성 채굴 세금 기록",
+        "fittings": "피팅",
+        "netWorthSnapshots": "순자산 기록",
+        "characterAccelerators": "대뇌 가속기",
+        "notificationFeed": "확인한 알림",
+        "settings": "앱 설정"
+      },
+      "waitingTitle": "삭제 대기 중",
+      "waitingInfoName": "이 데이터는 어떻게 되나요?",
+      "waitingInfo": "캐릭터가 동기화할 수 있게 되면 바로 삭제해요. 아무것도 하지 않아도 90일 동안 동기화가 없으면 서버가 삭제해요.",
+      "loginToDelete": "로그인하여 삭제",
+      "waitingNext": "다음 동기화 때 삭제돼요",
+      "confirmTitle": "동기화를 끌까요? ({{group}})",
+      "confirmAllTitle": "모든 동기화를 끌까요?",
+      "confirmBody": "지금 서버 사본을 삭제해요. 데이터는 내 기기에만 남아요.",
+      "seeExceptions": "예외 보기",
+      "confirmAction": "끄고 삭제",
+      "exceptions": {
+        "title": "이 설정이 적용되지 않는 항목",
+        "chosen": {
+          "title": "직접 공유를 선택하는 항목",
+          "alerts": {
+            "name": "앱을 닫았을 때 알림",
+            "what": "켜 두는 동안 보관돼요."
+          },
+          "communities": {
+            "name": "커뮤니티",
+            "what": "참여한 커뮤니티와 공유한 내용이에요."
+          },
+          "fleetOps": {
+            "name": "공유된 함대 작전",
+            "what": "작전을 공유하는 동안 보관돼요."
+          },
+          "shareLinks": {
+            "name": "공유 링크",
+            "what": "링크에 담은 내용이에요."
+          },
+          "srp": {
+            "name": "SRP 청구",
+            "what": "코퍼레이션에 제출한 청구예요."
+          },
+          "vetting": {
+            "name": "심사",
+            "what": "코퍼레이션과 공유한 보고서예요."
+          }
+        },
+        "corp": {
+          "title": "코퍼레이션의 기록",
+          "taxBook": {
+            "name": "코퍼레이션 세금 장부",
+            "what": "코퍼레이션의 기록이에요. 내 채굴 세금 기록은 따로 끌 수 있어요."
+          },
+          "losses": {
+            "name": "함선 손실",
+            "what": "코퍼레이션이 Neocom Desk를 설정한 경우에만 전송돼요."
+          },
+          "characters": {
+            "name": "어떤 캐릭터가 내 것인지",
+            "what": "코퍼레이션 세금 장부나 Discord 연결에서 사용할 때만 전송돼요."
+          }
+        },
+        "spareTitle": "서버 사본은 예비 사본이기도 해요",
+        "spare": "동기화가 꺼져 있으면 이 기기에서 잃은 데이터는 되찾을 수 없어요. <backup>백업을 내보내</backup> 보관하세요."
+      }
+    },
+    "deviceLogoutHintSyncOff": "모든 로그인과 로컬 데이터를 제거하고 “앱을 닫았을 때 알림”을 멈춰요. 동기화가 꺼져 있어서 계획이 돌아오지 않아요."
   },
   "commandPalette": {
     "setWaypoint": "경유 지점 설정",
@@ -16923,7 +17026,7 @@
     "openInJanice": "Janice에서 감정 열기 (감정 페이지)",
     "submitPaste": "붙여넣은 목록이나 피팅 제출 (모든 붙여넣기 상자)",
     "pasteTitle": "어디서든 붙여넣기",
-    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄을 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
+    "pasteHint": "텍스트 상자 밖에서 피팅, 스킬 계획, 아이템이나 블루프린트 목록(인벤토리, 화물, 계약), 로컬 목록, D-Scan을 붙여넣으면 알맞은 페이지에서 열려요. 이동 상자에 여러 줄이나 링크를 붙여넣어도 마찬가지예요. 뒤로를 누르면 돌아와요.",
     "paste": "붙여넣기",
     "pasteOffline": "오프라인에서는 붙여넣은 내용을 읽지 못했어요. 한 번 연결해서 아이템 데이터를 다운로드하세요.",
     "pasteDestinations": {
@@ -16931,8 +17034,12 @@
         "label": "조사 스캔",
         "opens": "내 채굴 조사에 추가"
       },
+      "battle": {
+        "label": "zKillboard 링크",
+        "opens": "\"전투\" 탭에서 해당 교전이 열림"
+      },
       "fitting": {
-        "label": "EFT 피팅",
+        "label": "피팅: EFT 텍스트 또는 링크",
         "opens": "피팅에서 열림"
       },
       "dscan": {
@@ -17728,11 +17835,10 @@
     "memberCount": "멤버",
     "ceo": "CEO",
     "zkillboard": "zKillboard",
-    "age": "나이",
     "ageValue": "{{years}}년 {{months}}개월",
     "taxRate": "세금",
+    "taxOf": "세금 {{value}}%",
     "allianceSince": "{{date}}부터",
-    "playerCorporation": "플레이어 코퍼레이션",
     "warEligible": "전쟁 대상 가능",
     "website": "웹사이트",
     "founder": "설립자",
@@ -17743,11 +17849,14 @@
     "memberCorporations": "소속 코퍼레이션",
     "memberCorporationsCount_other": "소속 코퍼레이션 {{formatted}}개",
     "founded": "설립",
+    "foundedOn": "{{date}} 설립",
     "homeStation": "본거지 정거장",
     "faction": "팩션",
     "corporation": "코퍼레이션",
     "shares": "주식",
     "description": "설명",
+    "about": "정보",
+    "allTime": "전체 기간",
     "allianceHistory": "얼라이언스 이력",
     "noAlliance": "얼라이언스 없음",
     "period": "{{start}} – {{end}}",
@@ -18359,6 +18468,109 @@
     "title": "이동",
     "routeTab": "경로 안전",
     "mapTab": "지도",
+    "battlesTab": "전투",
+    "battle": {
+      "title": "<place/> 전투",
+      "side": "진영 {{side}}",
+      "others": "기타",
+      "whenAt": "{{start}} EVE 시간",
+      "whenRange": "{{start}} ~ {{end}} EVE 시간",
+      "stillGoing": "진행 중",
+      "edited": "진영 수정됨",
+      "showOriginal": "원본 보기",
+      "iskDestroyed": "파괴된 ISK",
+      "editSides": "진영 편집",
+      "share": "공유",
+      "copied": "링크 복사됨",
+      "copyFailed": "복사하지 못함",
+      "lostBySide": "진영별 손실 ISK",
+      "noLosses": "손실 없음",
+      "lost": "손실 {{shown}}",
+      "topShipsLost": "주요 손실 함선",
+      "showAll": "{{shown}}개 모두 보기",
+      "showFewer": "간단히 보기",
+      "howSides": "누가 누구를 쐈는지를 바탕으로 진영을 나눴어요.",
+      "losses": "손실",
+      "biggestLosses": "가장 큰 손실 · {{total}}건 중 {{shown}}건",
+      "order": "정렬",
+      "biggestFirst": "큰 손실순",
+      "asItHappened": "시간순",
+      "editIntro": "내 화면과 여기서 공유하는 링크만 바뀌어요. 다른 사람의 보고서는 바뀌지 않아요.",
+      "nobodyYet": "아직 없음",
+      "addThird": "세 번째 진영 추가",
+      "removeThird": "진영 C 제거",
+      "findGroup": "얼라이언스 또는 코퍼레이션 찾기",
+      "noGroupMatches": "일치하는 얼라이언스나 코퍼레이션이 없어요.",
+      "moved": "이동됨",
+      "sideFor": "{{name}} 진영",
+      "reset": "초기화",
+      "apply": "적용",
+      "loading": "전투 불러오는 중",
+      "failed": "이 전투를 읽지 못했어요",
+      "notFoundTitle": "이곳에서 전투를 찾지 못했어요",
+      "notFoundHint": "이 시각 {{system}}에 플레이어 킬이 없어요. 새 킬은 표시되기까지 최대 15분이 걸려요.",
+      "unknownSystemTitle": "해당 이름의 성계가 없어요",
+      "unknownSystemHint": "링크의 성계 이름은 {{system}}이에요. 철자를 확인해 주세요.",
+      "openAnother": "다른 전투 열기",
+      "openReport": "전투 보고서 열기",
+      "whenSoFar_other": "{{start}} EVE 시간, 현재까지 {{count}}분",
+      "pilots_other": "파일럿 {{shown}}명",
+      "pilotsSeen_other": "확인된 파일럿 {{shown}}명",
+      "ships_other": "함선 {{shown}}척",
+      "pods_other": "포드 {{shown}}개",
+      "groups_other": "{{shown}}개 그룹",
+      "moreTypes_other": "외 {{count}}종",
+      "pilotsOf": "{{name}} 파일럿",
+      "loadingPilots": "파일럿 불러오는 중",
+      "lostShip": "손실",
+      "lostIsk": "손실 <isk/>",
+      "kills_other": "킬 {{shown}}건",
+      "finalBlows_other": "최후의 일격 {{shown}}회",
+      "finder": {
+        "label": "성계, 파일럿, 코퍼레이션, 얼라이언스 또는 킬 링크",
+        "open": "검색",
+        "unreadable": "링크를 읽지 못했어요. 잠시 후 다시 시도해 주세요.",
+        "badLink": "전투 링크가 완전하지 않아요. 대신 전투의 킬을 붙여넣어 주세요.",
+        "results": "전투 · {{name}}",
+        "noMatch": "“{{query}}”와 일치하는 항목이 없습니다. 전체 이름을 입력하거나 킬 링크를 붙여넣으세요.",
+        "lastDays_one": "최근 {{count}}일",
+        "lastDays_other": "최근 {{count}}일"
+      },
+      "emptySide": "진영마다 그룹이 하나 이상 있어야 해요.",
+      "ship": "함선",
+      "flown": "탑승",
+      "lostColumn": "손실",
+      "groupBy": "그룹 기준",
+      "groupByShip": "함선",
+      "groupByPilot": "파일럿",
+      "flownCount": "탑승 {{shown}}",
+      "unknownShip": "알 수 없는 함선",
+      "lossesSummary": "손실: {{losses}}",
+      "discover": {
+        "yours": "내 전투",
+        "now": "진행 중",
+        "biggest": "최대 규모",
+        "span": "기간",
+        "day": "24시간",
+        "week": "7일",
+        "filter": "전투 필터",
+        "none": "전투 없음",
+        "loading": "전투를 불러오는 중",
+        "failed": "전투를 읽지 못했습니다",
+        "filters": {
+          "all": "전체",
+          "near": "내 근처",
+          "highsec": "하이섹",
+          "lowsec": "로우섹",
+          "nullsec": "널섹"
+        },
+        "jumps_one": "{{count}}점프",
+        "jumps_other": "{{count}}점프",
+        "lossCount_one": "손실 {{count}}",
+        "lossCount_other": "손실 {{count}}",
+        "through": "{{date}}까지"
+      }
+    },
     "starMap": {
       "applicationLabel": "성계도. 방향키로 이동, 더하기와 빼기로 확대/축소.",
       "applicationLabel3d": "성계도, 3D. 방향키로 회전, Shift+방향키로 이동, 더하기와 빼기로 확대/축소.",
@@ -18725,6 +18937,8 @@
         "asOf": "킬 확인 시점",
         "staleKills": "킬 확인 시점",
         "staleNote": "이 파일럿을 마지막으로 붙여넣었을 때의 데이터예요. 지금 다시 읽는 중이에요.",
+        "staleNoteDailyRefreshing": "매일 갱신되는 킬 파일의 데이터예요. 지금 zKillboard를 읽는 중이에요.",
+        "staleNoteDaily": "매일 갱신되는 킬 파일의 데이터예요. zKillboard의 최신 정보는 파일럿을 열어 확인하세요.",
         "killsLabel": "킬, 30일",
         "mainSpace": "주로 {{space}}",
         "progress": "zKillboard 불러오는 중, {{done}}/{{total}}",
@@ -18757,8 +18971,8 @@
         "hereDefault": "기본값",
         "hereHint": "게임이 마지막으로 알려준 내 항성계예요. 이동 중에는 늦게 반영될 수 있어요. 파일럿은 킬을 한 위치별로 묶이며, 다른 항성계를 선택해 바꿀 수 있어요.",
         "notFoundNames_other": "이름 {{count}}개를 찾을 수 없어요: {{names}}. 철자를 확인하세요. 이름이 정확히 일치해야 해요.",
-        "overflow": "처음 {{shown}}명을 확인했어요. {{count}}명은 조회하지 않았어요.",
-        "overflowByOrganization": "처음 {{shown}}명의 킬을 확인했어요. 나머지 {{count}}명은 코퍼레이션과 얼라이언스로만 분류돼요.",
+        "overflow": "{{shown}}명을 확인했어요. {{count}}명은 조회하지 않았어요.",
+        "overflowByOrganization": "{{shown}}명의 킬을 확인했어요. 나머지 {{count}}명은 코퍼레이션과 얼라이언스로만 분류돼요.",
         "overflowUnread": "처음 {{max}}개를 넘는 이름 {{count}}개는 읽지 않았어요.",
         "stateNotLookedUp": "조회 안 됨",
         "groupBy": "묶기 기준",
@@ -19043,8 +19257,6 @@
       "noHistoryHintAlliance": "zKillboard에 이 얼라이언스의 킬이나 손실 기록이 없어요.",
       "kills": "킬",
       "losses": "손실",
-      "iskDestroyed": "파괴한 ISK",
-      "iskLost": "잃은 ISK",
       "fightTitle": "전투 방식",
       "dangerMeter": "위험도",
       "dangerMeterHelp": "zKillboard의 위험 비율로, 0%(순함)부터 100%(위험)까지예요.",
@@ -19067,7 +19279,25 @@
       "ships": {
         "flies": "킬 시 탑승 함선",
         "killed": "가장 많이 격침",
-        "fliesBasis": "전체 기간, zKillboard 기준."
+        "fliesBasis": "전체 기간, zKillboard 기준.",
+        "used": "사용 함선",
+        "loading": "사용 함선 불러오는 중…",
+        "usedBasis": "{{from}}부터 {{through}}까지의 킬메일.",
+        "usedMissing_other": "이 기간 중 {{count}}일의 데이터가 없습니다.",
+        "kills_other": "킬 {{count, number}}",
+        "lost": "손실 {{count, number}}",
+        "likelyFit": "예상 피팅",
+        "lastFit": "최근 피팅",
+        "fitAlike_other": "손실 {{count}}건 중 {{alike}}건 유사",
+        "fitNoneAlike": "손실 {{count}}건 중 유사한 것 없음",
+        "fitCorpmates": "같은 전투의 코퍼레이션 멤버 손실 {{count}}건 중 {{alike}}건 유사",
+        "fitOnlyLoss": "유일한 손실 기준"
+      },
+      "hours": {
+        "title": "활동 시간대",
+        "caption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 6개월",
+        "label_other": "킬과 손실 {{count, number}}건, {{clock}} 기준 요일 및 시간대별",
+        "share": "킬과 손실의 {{share}}%"
       },
       "gangMeter": "함대 규모",
       "gangMeterHelp": "zKillboard의 갱 비율로, 0%(솔로)부터 100%(갱)까지예요.",
@@ -19078,7 +19308,6 @@
       "evenShare": "비슷함, 50/50",
       "statsSource": "전체 기간 수치, zKillboard 기준.",
       "topShips": "킬에 가장 많이 쓴 함선",
-      "shipKills_other": "킬 {{formatted}}",
       "retry": "다시 시도",
       "recent": {
         "title": "최근 킬과 손실",
@@ -19650,6 +19879,59 @@
       "unavailableTitle": "지금은 연결을 불러올 수 없어요",
       "unavailableHint": "EVE-Scout에 연결할 수 없었어요. 연결 상태를 확인하고 다시 시도하세요.",
       "dataAgeNote": "연결 정보는 EVE-Scout의 자원봉사 정찰대가 제공하며 5분마다 갱신돼요."
+    },
+    "factionWarfare": {
+      "warzones": "전쟁 지역",
+      "insurgencies": "반란",
+      "systemsHeld": "보유 항성계",
+      "systemsCorrupted": "완전히 부패한 항성계",
+      "ofNeeded": "/ {{needed}}",
+      "closest": "점령 임박",
+      "captured": "점령됨",
+      "showAll": "모두 보기 ({{total}})",
+      "showFewer": "간단히 보기",
+      "warzoneMap": "전쟁 지역 지도",
+      "ringKey": "점령에 가까울수록 고리가 채워져요",
+      "insurgencyTitle": "{{pirate}} 반란",
+      "insurgencyMap": "반란 지도",
+      "insurgencySystems": "반란 항성계",
+      "race": "승리 경쟁",
+      "pirates": "해적: 부패",
+      "empires": "제국: 진압",
+      "level": "레벨 {{level}}",
+      "base": "기지",
+      "baseIn": "기지: {{system}}",
+      "corruptionKey": "빨간 고리는 부패도",
+      "suppressionKey": "파란색은 진압됨",
+      "corrupted": "부패",
+      "suppressed": "진압",
+      "noInsurgency": "진행 중인 반란 없음",
+      "noInsurgencyHint": "현재 진행 중인 {{pirate}} 반란이 없어요.",
+      "warFailed": "전쟁 지역을 불러오지 못했어요",
+      "insurgencyFailed": "반란을 불러오지 못했어요",
+      "historyTitle": "{{faction}} 보유 항성계",
+      "historyChange": "{{date}}부터 {{change}}",
+      "historyStarts": "{{date}}부터 기록 시작",
+      "historyHint": "이틀째 기록이 저장되면 선이 표시돼요.",
+      "pirate": {
+        "guristas": "구리스타스",
+        "angel": "엔젤 카르텔"
+      },
+      "col": {
+        "heldBy": "보유 세력",
+        "contested": "분쟁",
+        "change": "24시간",
+        "position": "위치",
+        "corruption": "부패",
+        "suppression": "진압"
+      },
+      "position": {
+        "front": "최전선",
+        "command": "지휘 작전",
+        "rear": "후방"
+      },
+      "cardFailed": "불러오지 못했어요",
+      "historyFailed": "기록을 불러오지 못했어요"
     }
   },
   "stockTargets": {
@@ -22715,7 +22997,10 @@
         "updateDoctrine": "독트린 피팅 {{name}} 업데이트",
         "deleteDoctrine": "독트린 피팅 {{name}} 삭제",
         "retentionDelete_other": "오래된 종료 청구 {{count}}건 정리",
-        "other": "기타 활동"
+        "other": "기타 활동",
+        "killmailsOn": "코퍼레이션 킬메일 켬",
+        "killmailsOff": "코퍼레이션 킬메일 끔",
+        "killmailsStopped": "코퍼레이션 킬메일이 멈춤: {{reason}}"
       },
       "history": {
         "loadOlder": "이전 기록 불러오기",
@@ -23080,11 +23365,70 @@
       "pilotFallback": "파일럿 {{id}}",
       "empty": {
         "title": "감지된 손실이 없어요",
-        "hint": "코퍼레이션의 손실은 zKillboard에 올라온 지 15분 안에, 또는 멤버가 앱을 열 때 여기에 나타나요."
+        "hint": "코퍼레이션의 손실은 zKillboard에 올라온 지 15분 안에, 또는 멤버가 앱을 열 때 여기에 나타나요.",
+        "hintOn": "새 손실은 15분마다 추가돼요."
       },
       "loadFailed": "감지된 손실을 불러오지 못했어요",
       "pilotUnknown": "알 수 없는 파일럿",
-      "capped": "최신 손실 {{shown}}건을 표시하고 있어요."
+      "capped": "최신 손실 {{shown}}건을 표시하고 있어요.",
+      "source": {
+        "off": "zKillboard에 올라오지 않은 손실은 이 목록에서 빠질 수 있어요.",
+        "askDirector": "이사가 코퍼레이션 킬메일을 켜면 모두 표시돼요.",
+        "failing": "{{name}}의 로그인으로 백그라운드에서 코퍼레이션 킬메일을 가져올 수 없어요.",
+        "reason": {
+          "role-lost": "{{name}}이(가) 더 이상 이사가 아니에요",
+          "left-corp": "{{name}}이(가) 코퍼레이션을 떠났어요",
+          "token-revoked": "{{name}}의 EVE 접근 권한이 제거되었거나 만료됐어요",
+          "esi-refused": "EVE가 더 이상 {{name}}의 로그인으로 킬메일을 읽도록 허용하지 않아요",
+          "grant-unreadable": "저장된 로그인을 읽을 수 없어요",
+          "unknown": "계속할 수 없었어요"
+        },
+        "turnOn": "코퍼레이션 킬메일 켜기",
+        "turnOff": "끄기",
+        "turnOffKillmails": "코퍼레이션 킬메일 끄기",
+        "reauthorize": "재인증",
+        "setup": "설정",
+        "disable": "끄기",
+        "disableInfo": {
+          "title": "끄면 어떻게 되나요",
+          "text": "Discord 봇이 있으면 멤버가 앱을 열 때 손실은 계속 들어와요. 앱이 닫혀 있는 동안에는 코퍼레이션 킬메일을 더 이상 확인하지 않아요."
+        },
+        "continue": "EVE 로그인으로 계속",
+        "lead": "zKillboard에 없는 것까지 멤버의 모든 손실을 여기서 볼 수 있어요.",
+        "reads": {
+          "label": "읽기",
+          "text": "코퍼레이션 킬메일, 15분마다"
+        },
+        "posts": {
+          "label": "게시",
+          "text": "새 손실을 Discord 손실 채널에(있는 경우)"
+        },
+        "keeps": {
+          "label": "보관",
+          "text": "손실을 서버에 30일간. 킬은 보관하지 않아요."
+        },
+        "login": {
+          "label": "로그인",
+          "text": "{{name}}, 서버에 암호화해 보관. 코퍼레이션 킬메일과 이 캐릭터의 역할만 읽어요."
+        },
+        "stops": {
+          "label": "중지",
+          "text": "이사 중 누군가 끄거나 {{name}}이(가) 더 이상 이사가 아닐 때예요. 그때 로그인이 삭제돼요."
+        },
+        "offTitle": "코퍼레이션 킬메일을 끌까요?",
+        "offBody": "{{name}}의 저장된 로그인을 지금 서버에서 삭제해요. 이미 목록에 있는 손실은 30일 동안 남아요.",
+        "result": {
+          "mismatch": "{{authorized}}(으)로 인증했지만 활성 캐릭터는 {{expected}}(이)에요. 아무것도 켜지지 않았어요.",
+          "cancelled": "취소됐어요. 아무것도 켜지지 않았어요.",
+          "offFailed": "끌 수 없었어요. 다시 시도하세요.",
+          "failed": {
+            "generic": "코퍼레이션 킬메일을 켤 수 없었어요. 다시 시도하세요.",
+            "not-a-director": "CEO 또는 이사만 켤 수 있어요.",
+            "wrong-corp": "그 캐릭터는 이 코퍼레이션 소속이 아니에요.",
+            "wrong-scopes": "EVE가 필요한 권한을 정확히 주지 않았어요. 다시 시도하고 모든 항목을 체크한 채로 두세요."
+          }
+        }
+      }
     }
   },
   "vetting": {
@@ -25135,6 +25479,39 @@
       "pops": "향후 7일 위성 팝",
       "ops": "코퍼레이션 함대 작전",
       "corpOnly": "멤버 전용"
+    }
+  },
+  "killReport": {
+    "title": "최근 전투",
+    "none": "최근 전투 보고서가 없습니다.",
+    "basis": "{{from}}부터 {{through}}까지의 킬메일, 포드 제외.",
+    "kills": "킬, 최근 30일",
+    "losses": "손실, 최근 30일",
+    "before": "이전 30일 동안 {{formatted}}건",
+    "where": "주로 싸우는 곳",
+    "fights": "킬과 손실",
+    "commonFit": "흔한 피팅",
+    "commonFitHelp": "가장 많이 잃는 피팅의 최신 손실을 보여 줍니다. 숫자는 이 함선의 최근 손실 중 몇 건이 일치하는지 나타냅니다.",
+    "openFit": "{{ship}}: 흔한 피팅의 손실 열기, {{count}}건 중 {{alike}}건 유사",
+    "fitAlike": "{{count}}건 중 {{alike}}건",
+    "byWeekday": "요일별",
+    "hoursCaption": "요일 및 시간대별 킬과 손실, {{clock}}, 최근 90일",
+    "hourCaption": "시간대별 킬과 손실, {{clock}}, 최근 90일.",
+    "versus": {
+      "title": "내 코퍼레이션과 비교",
+      "you": "우리",
+      "them": "상대",
+      "ourKills": "상대에 대한 우리 킬",
+      "theirKills": "우리에 대한 상대 킬",
+      "latest": "최근",
+      "shaded": "각 행은 자체적으로 가장 활발한 시간을 기준으로 음영을 표시합니다.",
+      "busiest": "{{name}}: 가장 활발한 시간 {{time}}."
+    },
+    "allTime": {
+      "source": "zKillboard 기준",
+      "ships": "함선",
+      "isk": "ISK",
+      "solo": "솔로 킬"
     }
   }
 }

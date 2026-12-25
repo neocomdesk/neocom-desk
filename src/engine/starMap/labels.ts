@@ -9,10 +9,15 @@ export interface LabelCandidate {
   height?: number;
   shortWidth?: number;
   short?: boolean;
+  leftX?: number;
+  overDots?: boolean;
 }
 
 export const LABEL_HEIGHT = 15;
 const STRONG_OFFSETS = [0, LABEL_HEIGHT - 1, 1 - LABEL_HEIGHT, 2 * (LABEL_HEIGHT - 1)];
+const SIDE_OFFSETS = STRONG_OFFSETS.slice(0, 3);
+const NUDGE_PX = 16;
+const MIDDLE_OFFSET = 1.3 * LABEL_HEIGHT;
 const CELL = 64;
 const PAD = 2;
 const AREA_PER_NAME_PX = 7000 / 3;
@@ -22,6 +27,7 @@ interface Box {
   y: number;
   w: number;
   h: number;
+  soft?: boolean;
 }
 
 export function placeLabels<C extends LabelCandidate>(
@@ -36,10 +42,15 @@ export function placeLabels<C extends LabelCandidate>(
         out.push(`${cx},${cy}`);
     return out;
   };
-  const clashes = (b: Box) =>
+  const clashes = (b: Box, overDots: boolean) =>
     cells(b).some((key) =>
       (grid.get(key) ?? []).some(
-        (o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h
+        (o) =>
+          !(overDots && o.soft) &&
+          b.x < o.x + o.w &&
+          o.x < b.x + b.w &&
+          b.y < o.y + o.h &&
+          o.y < b.y + b.h
       )
     );
   const add = (b: Box) => {
@@ -50,13 +61,27 @@ export function placeLabels<C extends LabelCandidate>(
     }
   };
   blocked.forEach(add);
-  const fit = (c: C): C | null => {
-    for (const dy of c.strong ? STRONG_OFFSETS : [0]) {
-      const h = c.height ?? LABEL_HEIGHT;
-      const box = { x: c.x - PAD, y: c.y + dy - h / 2, w: c.width + 2 * PAD, h };
-      if (clashes(box)) continue;
+  const spotsFor = ({ x, leftX, width, strong }: C) => {
+    if (leftX === undefined) return (strong ? STRONG_OFFSETS : [0]).map((dy) => ({ x, dy }));
+    const left = leftX - width;
+    const middle = (x + left) / 2;
+    return [
+      ...SIDE_OFFSETS.flatMap((dy) => [
+        { x, dy },
+        { x: left, dy },
+      ]),
+      ...SIDE_OFFSETS.map((dy) => ({ x: x + NUDGE_PX, dy })),
+      { x: middle, dy: MIDDLE_OFFSET },
+      { x: middle, dy: -MIDDLE_OFFSET },
+    ];
+  };
+  const fit = (c: C, overDots = false): C | null => {
+    const h = c.height ?? LABEL_HEIGHT;
+    for (const { x, dy } of spotsFor(c)) {
+      const box = { x: x - PAD, y: c.y + dy - h / 2, w: c.width + 2 * PAD, h };
+      if (clashes(box, overDots)) continue;
       add(box);
-      return { ...c, y: c.y + dy };
+      return { ...c, x, y: c.y + dy };
     }
     return null;
   };
@@ -64,7 +89,8 @@ export function placeLabels<C extends LabelCandidate>(
   for (const c of candidates) {
     const p =
       fit(c) ??
-      (c.shortWidth === undefined ? null : fit({ ...c, width: c.shortWidth, short: true }));
+      (c.shortWidth === undefined ? null : fit({ ...c, width: c.shortWidth, short: true })) ??
+      (c.overDots ? fit(c, true) : null);
     if (p) placed.push(p);
   }
   return placed;

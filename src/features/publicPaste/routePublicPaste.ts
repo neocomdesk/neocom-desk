@@ -4,6 +4,7 @@ export type PublicPaste =
   | { kind: 'fitting'; code: string }
   | { kind: 'appraisal'; text: string }
   | { kind: 'survey'; text: string }
+  | { kind: 'battle'; text: string }
   | { kind: 'dscan'; text: string }
   | { kind: 'local'; text: string }
   | { kind: 'skillPlan'; text: string }
@@ -21,7 +22,12 @@ export async function routePublicPaste(text: string): Promise<PublicPaste> {
   try {
     const { destination, degraded } = await classifyPaste(text);
     if (destination === null || (degraded && destination === 'pilotList')) return UNREADABLE;
-    if (destination === 'appraisal' || destination === 'survey' || destination === 'dscan')
+    if (
+      destination === 'appraisal' ||
+      destination === 'survey' ||
+      destination === 'battle' ||
+      destination === 'dscan'
+    )
       return { kind: destination, text };
     if (destination === 'pilotList') return { kind: 'local', text };
     if (destination === 'fitting') return await fittingCode(text);

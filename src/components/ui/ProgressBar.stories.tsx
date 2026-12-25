@@ -31,6 +31,7 @@ export const Tones: Story = {
     <div className="space-y-2">
       <ProgressBar label="Accent" value={60} />
       <ProgressBar label="Neutral" value={45} tone="neutral" />
+      <ProgressBar label="Text" value={55} tone="text" />
       <ProgressBar label="Success" value={100} tone="success" />
       <ProgressBar label="Warning" value={92} tone="warning" />
       <ProgressBar label="Danger" value={100} tone="danger" />

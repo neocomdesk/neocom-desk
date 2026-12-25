@@ -10,9 +10,10 @@ import {
 import { resolveNames } from '@/features/character/names';
 import { summarizeKills, type KillRecord, type KillSummary } from '@/engine/pilotList/killActivity';
 import { isFriendly } from '@/engine/pilotList/grouping';
-import { MAX_LIST_PILOTS } from '@/engine/pilotList/parsePilotPaste';
+import { MAX_DAILY_PILOTS, MAX_LIST_PILOTS } from '@/engine/pilotList/parsePilotPaste';
 import { needsDangerRatio, needsLossHistory } from '@/engine/pilotList/threatVerdict';
 import { mapWithConcurrencyLimit } from '@/lib/concurrency';
+import { readDailyKills } from './killSummary';
 import { lossTimesMs } from './pilotLossTimes';
 import { killerRatio } from './zkillFigures';
 import {
@@ -28,6 +29,7 @@ import {
 import { fetchPilotKillHistory, fetchPilotKillmails, fetchPilotStats } from '@/lib/zkillboard';
 
 const ZKILL_CONCURRENCY = 4;
+const DAILY_CONCURRENCY = 8;
 
 export type PilotKillsState =
   | { kind: 'loading' }
@@ -39,6 +41,7 @@ export type PilotKillsState =
       kills: KillRecord[];
       summary: KillSummary;
       staleSinceMs?: number;
+      daily?: 'refreshing' | 'only';
     };
 
 export type PilotThreatExtras =
@@ -126,6 +129,8 @@ export async function loadPilotList(
   onRows(rows);
 
   const indexOf = new Map(rows.map((row, i) => [row.characterId, i]));
+  const rowOf = (characterId: number): PilotListRow | undefined =>
+    rows[indexOf.get(characterId) ?? -1];
   function update(characterId: number, patch: Partial<PilotListRow>) {
     if (signal?.aborted) return;
     const i = indexOf.get(characterId);
@@ -186,7 +191,12 @@ export async function loadPilotList(
   const lookUp = rows.flatMap((row) =>
     row.characterId !== null && row.kills.kind === 'loading' ? [row.characterId] : []
   );
-  const stored = await readStoredKillHistories(lookUp).catch(
+  const dailyOnly = rows
+    .slice(0, MAX_DAILY_PILOTS)
+    .flatMap((row) =>
+      row.characterId !== null && row.kills.kind === 'notLookedUp' ? [row.characterId] : []
+    );
+  const stored = await readStoredKillHistories([...lookUp, ...dailyOnly]).catch(
     () => new Map<number, StoredKillHistory>()
   );
   if (signal?.aborted) return;
@@ -203,16 +213,18 @@ export async function loadPilotList(
   );
   const jobs: Job[] = [];
   const patches = new Map<number, Partial<PilotListRow>>();
-  for (const characterId of lookUp) {
+  const pastZkillCap = new Set(dailyOnly);
+  for (const characterId of [...lookUp, ...dailyOnly]) {
     const bad = badIds.has(characterId);
     const copy = stored.get(characterId);
     const age = copy === undefined ? 'expired' : classifyKillHistoryAge(readAt - copy.fetchedAt);
     if (copy === undefined || age === 'expired') {
-      jobs.push({ characterId, mode: 'fetch', bad });
+      if (!pastZkillCap.has(characterId)) jobs.push({ characterId, mode: 'fetch', bad });
       continue;
     }
     const covered = extrasCover(copy.kills, copy.extras, readAt);
     const needed = extrasNeeded(copy.kills, readAt);
+    if (pastZkillCap.has(characterId) && (age === 'stale' || !covered)) continue;
     if (age === 'stale') {
       jobs.push({
         characterId,
@@ -279,9 +291,34 @@ export async function loadPilotList(
         lossTimesMs: killmails.ok ? lossTimesMs(killmails.entries) : null,
       };
     }
+    if (!answered && rowOf(characterId)?.extras.kind === 'ready') return;
     update(characterId, { extras: { kind: 'ready', ...extras } });
     if (answered) await storeKillHistory(characterId, kills, fetchedAt, extras);
   }
+
+  const dailyIds = [...lookUp, ...dailyOnly].filter((id) => !patches.has(id));
+  const dailyReads = mapWithConcurrencyLimit(dailyIds, DAILY_CONCURRENCY, async (characterId) => {
+    if (signal?.aborted) return;
+    const daily = await readDailyKills(characterId);
+    const before = rowOf(characterId)?.kills.kind;
+    if (daily === null || before === 'ready') return;
+    const { kills, lossTimesMs, throughMs } = daily;
+    update(characterId, {
+      kills: {
+        kind: 'ready',
+        kills,
+        summary: summarizeKills(kills, Date.now()),
+        staleSinceMs: throughMs,
+        daily: before === 'loading' ? 'refreshing' : 'only',
+      },
+      extras: {
+        kind: 'ready',
+        dangerRatio: null,
+        killerRatio: killerRatio({ kills: kills.length, losses: lossTimesMs.length }),
+        lossTimesMs,
+      },
+    });
+  });
 
   const MODE_ORDER = { fetch: 0, refresh: 1, extras: 2 } as const;
   const queue = jobs.sort(
@@ -301,12 +338,20 @@ export async function loadPilotList(
         kills = result.kills;
         fetchedAt = Date.now();
         await storeKillHistory(characterId, kills, fetchedAt);
+        const row = rowOf(characterId);
+        const waiting: PilotThreatExtras =
+          row?.kills.kind === 'ready' && row.kills.daily !== undefined
+            ? row.extras
+            : { kind: 'loading' };
         update(characterId, {
           kills: { kind: 'ready', kills, summary: summarizeKills(kills, fetchedAt) },
-          extras: extrasNeeded(kills, fetchedAt) ? { kind: 'loading' } : { kind: 'idle' },
+          extras: extrasNeeded(kills, fetchedAt) ? waiting : { kind: 'idle' },
         });
       } else if (job.mode === 'fetch') {
-        update(characterId, { kills: { kind: 'unreachable' } });
+        const held = rowOf(characterId)?.kills;
+        update(characterId, {
+          kills: held?.kind === 'ready' ? { ...held, daily: 'only' } : { kind: 'unreachable' },
+        });
         return;
       }
     }
@@ -314,5 +359,5 @@ export async function loadPilotList(
       await runExtras(characterId, kills, fetchedAt);
     }
   });
-  await orgNames;
+  await Promise.all([orgNames, dailyReads]);
 }

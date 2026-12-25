@@ -32,7 +32,7 @@ Look for the originating spec, in order:
 
 1. Issue references in the commit messages (`#123`, `Closes #45`), fetched via `docs/agents/issue-tracker.md` (`gh issue view <n> --comments`).
 2. A path or pasted description passed as an argument (a description is used as the spec as-is).
-3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
+3. A spec file under `specs/` or `.scratch/` matching the branch name or feature.
 4. If nothing is found, the **Spec** axis reports "no spec available".
 
 ### 3. Identify the standards sources

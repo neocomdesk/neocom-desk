@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
-import { DESTROYED_WINDOW_DAYS, killmailArchiveUrl } from './destroyedPerDay.js';
+import { DESTROYED_WINDOW_DAYS } from './destroyedPerDay.js';
+import { killmailArchiveUrl } from './killmailArchive.js';
 import {
   DESTROYED_STATE_R2_KEY,
   publishDestroyedPerDay,

@@ -134,6 +134,11 @@ export async function deleteSyncedSetting(key: string): Promise<void> {
   return deleteSyncedSetting(key);
 }
 
+export async function syncAllCharacters(): Promise<void> {
+  const { syncAllCharacters } = await import('./planSync');
+  return syncAllCharacters();
+}
+
 export async function ensureSignedIn(characterId: number): Promise<string> {
   const { ensureSignedIn } = await import('./syncAuth');
   return ensureSignedIn(characterId);

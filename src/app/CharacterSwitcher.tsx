@@ -15,6 +15,7 @@ import { Pill } from '@/components/ui/Pill';
 import * as Icon from '@/components/ui/icons';
 import { cx } from '@/lib/cx';
 import { isEnterCommit } from '@/lib/isEnterCommit';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { COARSE_POINTER_QUERY, useMediaQuery } from '@/lib/useMediaQuery';
 import {
   focusRingClassName,
@@ -22,6 +23,10 @@ import {
   inlineLinkClassName,
   rowInteractiveClassName,
 } from '@/components/ui/controlStyles';
+import {
+  partitionStarredFirst,
+  useStarredCharacters,
+} from '@/features/character/starredCharacters';
 import { useCharacterPermissionCounts } from '@/features/permissions/useCharacterPermissionCounts';
 import { useActiveCharacter } from '@/stores/activeCharacter';
 import { NeedsLoginAction } from '@/features/character/NeedsLoginAction';
@@ -42,9 +47,16 @@ export function CharacterSwitcher({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const coarse = useMediaQuery(COARSE_POINTER_QUERY);
-  const rows = useCharacterPermissionCounts();
+  const counts = useCharacterPermissionCounts();
+  const starred = useStarredCharacters((state) => state.value);
+  useHydratedStore(useStarredCharacters);
   const activeId = useActiveCharacter((state) => state.activeCharacterId);
-  if (rows === undefined || rows.length < 2) return null;
+  if (counts === undefined || counts.length < 2) return null;
+
+  const countsById = new Map(counts.map((row) => [row.characterId, row]));
+  const rows = partitionStarredFirst([...countsById.keys()], starred).flatMap(
+    (characterId) => countsById.get(characterId) ?? []
+  );
 
   const pick = (characterId: number, then?: () => void) => {
     void useActiveCharacter

@@ -50,13 +50,14 @@
   <body>
     <main>
       <h1>Delete Your Data — Neocom Desk</h1>
-      <p class="updated">Last updated: December 13, 2026</p>
+      <p class="updated">Last updated: December 24, 2026</p>
 
       <p>
         Neocom Desk has no separate account or password — you log in with your EVE Online character
         through CCP's own login. Your plans and settings sync to the server automatically while you
-        are logged in, and that synced data is deleted in one of two ways: right away with
-        <strong>Delete all data</strong>, or automatically after 90 days without a sync.
+        are logged in. That synced data is deleted right away with <strong>Delete all data</strong>,
+        or when you turn sync off in <strong>Settings</strong>, under
+        <strong>Sync &amp; privacy</strong>; otherwise automatically after 90 days without a sync.
       </p>
 
       <h2 id="delete-all">Delete everything now</h2>
@@ -117,6 +118,15 @@
           EVE account's authorized applications.
         </li>
         <li>
+          <strong>Corporation killmails:</strong> if you turned this on for your corporation, the
+          server holds an encrypted, narrow-scope token for your character. Turning it off on the
+          corporation's Detected losses page (you or any Director), your character no longer being a
+          Director or leaving the corporation, or EVE no longer accepting it deletes that token from
+          the server and revokes it with EVE. <strong>Delete all data</strong> does not reach it; it
+          is deleted automatically once no device has synced your character for 90 days, and you can
+          revoke it at any time in your EVE account's authorized applications.
+        </li>
+        <li>
           <strong>Corp Tax Book moon owner:</strong> if your corporation is a moon owner in a Corp
           Tax Book (joined by invite, or added by a book officer signing in as its CEO), the server
           holds an encrypted, narrow-scope token for the character who connected it. It reads only
@@ -131,9 +141,11 @@
           character's EVE account's authorized applications.
         </li>
         <li>
-          <strong>Which characters are yours:</strong> when you log in, the server records which
-          characters you are logged in with together (their character IDs and EVE's owner code for
-          each, never a name), so a Corp Tax Book can group them as one miner.
+          <strong>Which characters are yours:</strong> if one of your characters is in a Corp Tax
+          Book, or you link Discord, the server records which characters you are logged in with
+          together (their character IDs and EVE's owner code for each, never a name), so the book
+          can group them as one miner and the Discord bot knows they are yours. A record nothing
+          uses any more is deleted automatically (checked daily).
           <strong>Delete all data</strong> removes the characters logged in on that device from this
           record, and the 90-day clean-up removes a character once no device has synced it for 90
           days. A grouping a Corp Tax Book already made from it is the corporation's record and
@@ -217,9 +229,10 @@
       <p>
         Uninstalling the app, or clearing its site data on your device, immediately deletes all
         locally cached data for every character. Synced data left on the server, any token listed
-        above and the record of which characters are yours are deleted after 90 days without a sync,
-        except a moon owner token held by a character that never used the app, which stays while it
-        keeps working. To delete it sooner, use
+        above and the record of which characters are yours are deleted after 90 days without a sync
+        (that record sooner, once no Corp Tax Book or Discord link uses it), except a moon owner
+        token held by a character that never used the app, which stays while it keeps working. To
+        delete it sooner, use
         <strong>Delete all data</strong> above and turn off or leave the features in the list above,
         or revoke the token yourself in your EVE account's authorized applications.
       </p>

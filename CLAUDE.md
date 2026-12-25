@@ -54,6 +54,10 @@ dev`) — Shawn frequently has another agent working there at the same
   (`src/sync/routedCallable.ts`). Only a scheduled job, a Firestore or HTTP trigger, or a
   new router is a new export, and it goes in the allowlist in
   `functions/src/deployedFunctions.test.ts` with the reason in the PR.
+- **Docs describe what is, once.** A PR that changes how a feature works updates its file in
+  `docs/features/`. A plan, audit or review note belongs in its issue or PR, not in `docs/`; what
+  still matters once it ships goes in the feature doc or a scope decision. Before adding a doc,
+  look for the file that already covers the subject and edit that.
 - **No comments.** `local/no-comments` (scripts/lib/noCommentsRule.mjs) flags every comment
   except tool directives (`eslint-`, `@ts-`, `@vitest-environment`, `/// <reference`,
   `prettier-ignore`, coverage ignores). A comment is a reason or a workaround: fix the code, or
@@ -66,8 +70,9 @@ dev`) — Shawn frequently has another agent working there at the same
   `X-User-Agent`; respect `X-Ratelimit-*` and `Retry-After`.
 - Refresh tokens live in Dexie only. The named exceptions are the opt-in
   Alerts Grant (ADR 0020), which may also carry the optional fleet-read scope (ADR 0036): its
-  refresh token is handed to the `saveAlertGrant` callable; the Corp Tax Book sync grant (ADR 0025); and
-  a feeder's mining-only grant, its second narrow kind. Never send any other
+  refresh token is handed to the `saveAlertGrant` callable; the Corp Tax Book sync grant (ADR 0025);
+  a feeder's mining-only grant, its second narrow kind; and a Director's corporation killmail
+  grant (ADR 0038). Never send any other
   refresh token to Firebase, and never log any.
 - **A PR that adds or changes visible UI waits for Shawn.** It carries `hold-for-review`:
   desktop (1440) and mobile (390) screenshots, a UI/UX review and revision pass, then a

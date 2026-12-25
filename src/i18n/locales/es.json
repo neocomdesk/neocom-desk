@@ -141,7 +141,8 @@
     }
   },
   "offline": {
-    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar."
+    "banner": "Sin conexión: se muestran los datos guardados en este dispositivo. Los cambios se sincronizan al reconectar.",
+    "bannerSyncOff": "Sin conexión: se muestran los datos guardados en este dispositivo."
   },
   "reauth": {
     "missingTitle": "{{character}}: concede {{permissions}}",
@@ -374,7 +375,8 @@
         "eve-workbench-failed": "No se pudo contactar con EVE Workbench. Inténtalo de nuevo en un momento.",
         "killmail-not-found": "No se encontró ese killmail en zKillboard.",
         "killmail-unreachable": "zKillboard no respondió. Puede que estés sin conexión o que esté saturado. Inténtalo de nuevo en un momento, o pega el fit como texto EFT.",
-        "killmail-failed": "No se pudo obtener ese killmail de EVE. Inténtalo de nuevo en un momento."
+        "killmail-failed": "No se pudo obtener ese killmail de EVE. Inténtalo de nuevo en un momento.",
+        "eveship-failed": "No se pudo leer ese enlace de EVEShip.fit. Puede que esté incompleto o que no se hayan podido descargar los datos de objetos. Comprueba el enlace e inténtalo de nuevo."
       },
       "tooLargeToShare": "Este fitting está cargado, pero es demasiado grande para llevarlo en un enlace.",
       "tooLargeToShareDraft": "Se guarda un borrador en este dispositivo, así que al recargar vuelve hasta que abras otro fitting.",
@@ -944,7 +946,7 @@
       "emptyTitle": "Aún no hay fittings",
       "emptyHint": "Un fitting es el conjunto de módulos de una nave. Empieza desde la nave que pilotas, busca un casco arriba o explora el <shipTree>árbol de naves</shipTree>.",
       "fitFlown": "Equipa tu {{ship}}",
-      "importHint": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings. También puedes pulsar Ctrl+V en cualquier parte de la app para pegar un bloque EFT.",
+      "importHint": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings. También puedes pulsar Ctrl+V en cualquier parte de la app para pegar un bloque EFT o un enlace de fitting.",
       "importHint_touch": "Pega un bloque EFT (el texto de fit que copian EVE y otras herramientas de fittings) o un enlace, o elige un archivo de fittings.",
       "noMatches": "Ningún fitting coincide con esa búsqueda.",
       "noMatchesInSource": "Nada en {{source}} coincide con esa búsqueda.",
@@ -1837,6 +1839,15 @@
       "implantsHelp_other": "{{count}} implantes o boosters ayudarían",
       "findImplants": "Buscar implantes y boosters",
       "settingsLabel": "Ajustes de búsqueda",
+      "pricing": "Calculando el precio del fit…",
+      "budgetSkipped": "No se pudieron cargar los precios de los cambios, así que no se aplicó el presupuesto.",
+      "budgetNote": {
+        "suggested": "Este fit cuesta <price/>, así que quedan <room/> para mejoras. Borra el presupuesto para no poner límite.",
+        "partlyPriced": "Las piezas sin precio no se cuentan.",
+        "none": "Sin límite: los cambios pueden costar mucho más que este fit.",
+        "unpriced": "Este fit no tiene precio ahora mismo, así que no hay límite.",
+        "reset": "Usar el presupuesto sugerido"
+      },
       "summaryNoCap": "sin presupuesto",
       "summaryCap": "presupuesto {{cap}}",
       "includeRigs": "Rigs",
@@ -5981,8 +5992,12 @@
     "removeMenuLabel": "Quitar a {{name}}",
     "removeTitle": "¿Quitar a {{name}}?",
     "removeConfirm": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. Los datos sincronizados permanecen en nuestros servidores hasta que ningún dispositivo haya sincronizado a {{name}} durante 90 días, así que volver a añadirlo antes los restaura. Los cambios sin sincronizar se pierden. No se puede deshacer desde aquí.",
-    "unsyncedOffline": "Estás sin conexión. Los cambios hechos desde la última sincronización no se pueden subir y se perderán. Los elementos compartidos y las alertas en segundo plano no se pueden quitar hasta que vuelvas a estar en línea. Reconéctate primero si puedes.",
-    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado. Se suben primero cuando es posible, pero lo que no llegue se pierde. Es más seguro esperar a que termine la sincronización.",
+    "unsyncedOffline": "Estás sin conexión",
+    "unsyncedOfflineLost": "Los cambios hechos desde la última sincronización se perderán",
+    "unsyncedOfflineTip": "Reconéctate primero si puedes",
+    "unsyncedPending": "Puede que algunos cambios aún no se hayan sincronizado",
+    "unsyncedPendingLost": "Los cambios que no se suban a tiempo se pierden",
+    "unsyncedPendingTip": "Para mayor seguridad, espera a que termine la sincronización",
     "removeFailed": "No se pudo quitar a {{name}}. No se eliminó nada — inténtalo de nuevo.",
     "cancel": "Cancelar",
     "searchPlaceholder": "Buscar por nombre o corporación…",
@@ -6051,7 +6066,14 @@
       "points_many": "{{points}} puntos",
       "points_other": "{{points}} puntos",
       "line": "{{title}} · {{points}}"
-    }
+    },
+    "syncOffWarning": "Sincronización desactivada para: {{groups}}",
+    "syncAllOffWarning": "La sincronización está desactivada",
+    "syncOffDevice": "Este dispositivo: los datos se borran para siempre",
+    "syncOffServer": "Nuestro servidor: la copia antigua se borra en un plazo de 90 días",
+    "syncOffBackup": "Exporta antes una copia de seguridad para conservar tus datos",
+    "removeConfirmSyncOff": "Elimina de este dispositivo sus planes de habilidades, planes de fabricación, barra rápida y datos guardados. No se puede deshacer.",
+    "syncOffOffline": "Los elementos compartidos y las alertas en segundo plano no se pueden quitar sin conexión"
   },
   "overview": {
     "title": "Resumen",
@@ -12797,8 +12819,6 @@
     "planFailedTitle": "No hay plan para estos objetivos",
     "planFailedHint": "Algo de estos objetivos no se pudo planificar. Quita el último que añadiste.",
     "colonyCustomsAssumed": "{{percent}} % supuesto hasta que lo fijes",
-    "customsAssumedNote": "Aduana supuesta del {{percent}} %: {{names}}",
-    "customsSetOnPlan": "Fija la tasa en Plan",
     "flowTier": "Nivel",
     "percentInvalid": "Introduce de 0 a 100.",
     "legItem": "Objeto",
@@ -15030,7 +15050,8 @@
     "error": "Error de sincronización",
     "offline": "Sin conexión — se sincronizará al reconectar",
     "lastSynced": "Última sincronización {{time}}",
-    "errorNote": "Error de sincronización — cambios guardados en local"
+    "errorNote": "Error de sincronización — cambios guardados en local",
+    "off": "La sincronización está desactivada"
   },
   "prefetch": {
     "running": "Cargando datos del personaje…"
@@ -16858,6 +16879,8 @@
       "usedInPerRun": "{{quantity}} / ejecución",
       "usedInReaction": "Reacción",
       "usedInShowMore": "Mostrar más ({{shown}} de {{total}})",
+      "slots": "Ranuras",
+      "fromSubsystems": "Según los subsistemas",
       "noAttributes": "No hay atributos de fit para este objeto.",
       "resistsTitle": "Resistencias",
       "layerHp": "{{value}} PV",
@@ -17359,6 +17382,7 @@
     "loadFailedTitle": "No se pudo cargar este fit",
     "loadFailedHint": "Algo salió mal al calcular sus estadísticas. Inténtalo de nuevo.",
     "loadFailedOffline": "Este dispositivo aún no ha descargado los datos para abrirlo. Conéctate una vez y vuelve a intentarlo.",
+    "noAmmo": "Sin munición cargada",
     "moduleListTitle": "Módulos",
     "expiresLabel": "Caduca",
     "copyEft": "Copiar Fit",
@@ -17549,7 +17573,8 @@
       "notifications": "Notificaciones",
       "data": "Datos en caché",
       "offline": "Datos sin conexión",
-      "activity": "Registro de actividad"
+      "activity": "Registro de actividad",
+      "sync": "Sincronización y privacidad"
     },
     "groups": {
       "preferences": "Preferencias",
@@ -17706,9 +17731,9 @@
     "deviceNoneLoggedIn": "No hay personajes con sesión iniciada en este dispositivo.",
     "deviceLogoutFailed": "No se pudo cerrar sesión. Inténtalo de nuevo o recarga la página.",
     "deviceLogoutConfirmTitle": "¿Cerrar sesión de todos los personajes?",
-    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
-    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes. Irás a la página de inicio de sesión.",
+    "deviceLogoutConfirm_one": "Esto quita de este dispositivo el inicio de sesión y los datos locales de {{count}} personaje.",
+    "deviceLogoutConfirm_many": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
+    "deviceLogoutConfirm_other": "Esto quita de este dispositivo los inicios de sesión y los datos locales de {{count}} personajes.",
     "deviceDeleteLabel": "Borrar todos los datos",
     "deviceDeleteHint": "Borra tus datos sincronizados de nuestro servidor y todo lo que esta app guarda en este dispositivo, y luego recarga. No se puede deshacer.",
     "deviceDeleteHintLocalOnly": "Borra todos los personajes, datos y ajustes de este dispositivo y luego recarga. No se puede deshacer.",
@@ -17865,7 +17890,8 @@
           "unlinkTitle": "Desvincular",
           "unlink": "Cambia a ese personaje en <link>Ajustes › Personajes</link>. Se quitan los roles; tu apodo se mantiene.",
           "commandsTitle": "Comandos"
-        }
+        },
+        "syncedChoice": "Elige qué se sincroniza en <link>Ajustes › Sincronización y privacidad</link>."
       },
       "store": {
         "synced": {
@@ -17900,7 +17926,7 @@
         },
         "local": {
           "title": "Guardado solo en este dispositivo",
-          "description": "Todo lo leído de EVE se guarda aquí y no se sube, salvo lo que elijas compartir con una Comunidad o activar para alertas, y las Reclamaciones de SRP y el Libro de impuestos de tu corporación (¿Qué guardan SRP y el Libro de impuestos de la corp?).",
+          "description": "Todo lo leído de EVE se guarda aquí y no se sube, salvo lo que elijas compartir con una Comunidad o activar para alertas, las Reclamaciones de SRP y el Libro de impuestos de tu corporación (¿Qué guardan SRP y el Libro de impuestos de la corp?) y, si tu corporación tiene el bot de Discord, tus pérdidas recientes, que la app envía por sí sola.",
           "esi": "Los datos de EVE de tus personajes: activos, cartera, contratos, correo, contactos, clones, calendario, habilidades, cola de habilidades, trabajos de industria y colonias.",
           "corp": "Datos de la corporación: cartera, miembros, estructuras, activos y extracciones lunares.",
           "market": "Precios de mercado, libros de órdenes y tiendas de LP.",
@@ -17909,7 +17935,7 @@
           "contractHistory": "Un año de tus propios contratos, más que los 30 días que devuelve EVE. Se elimina con el personaje. No va en las copias de seguridad.",
           "jobHistory": "Trabajos de industria entregados, conservados después de que EVE deje de listarlos. Se eliminan con el personaje.",
           "login": "Tu token de inicio de sesión de EVE.",
-          "loginNote": "Nunca sale de este dispositivo. Algunas funciones opcionales guardan en cambio un token aparte y cifrado en nuestro servidor. Alertas con la app cerrada guarda uno limitado a notificaciones, más ubicación y cabeceras de correo si los añades, por cada personaje en el que lo actives, y se borra cuando lo desactivas o quitas el personaje. El seguimiento de flotas en el servidor añade un permiso más, lectura de flota, a ese mismo token para el jefe de flota que lo activa, o crea un token solo con ese permiso; lee la flota una vez por minuto, se detiene solo a las 12 horas o cuando termina la operación, y un token que solo tiene ese permiso se borra entonces. La sincronización automática de un Libro de impuestos de la corp guarda uno con algunas lecturas de corporación para el oficial que la activa, y se borra cuando él o el CEO la desactivan o él pierde el rol. Unirse a un Libro de impuestos de la corp como propietario de luna guarda uno limitado al registro de minería y las ubicaciones de estructuras de esa corporación y a las notificaciones del personaje que conecta, y se borra cuando el propietario de la luna sale del libro o es expulsado.",
+          "loginNote": "Nunca sale de este dispositivo. Algunas funciones opcionales guardan en cambio un token aparte y cifrado en nuestro servidor. Alertas con la app cerrada guarda uno limitado a notificaciones, más ubicación y cabeceras de correo si los añades, por cada personaje en el que lo actives, y se borra cuando lo desactivas o quitas el personaje. El seguimiento de flotas en el servidor añade un permiso más, lectura de flota, a ese mismo token para el jefe de flota que lo activa, o crea un token solo con ese permiso; lee la flota una vez por minuto, se detiene solo a las 12 horas o cuando termina la operación, y un token que solo tiene ese permiso se borra entonces. La sincronización automática de un Libro de impuestos de la corp guarda uno con algunas lecturas de corporación para el oficial que la activa, y se borra cuando él o el CEO la desactivan o él pierde el rol. Unirse a un Libro de impuestos de la corp como propietario de luna guarda uno limitado al registro de minería y las ubicaciones de estructuras de esa corporación y a las notificaciones del personaje que conecta, y se borra cuando el propietario de la luna sale del libro o es expulsado. Los killmails de la corporación guardan uno que solo lee los killmails de una corporación y los roles de corporación del Director, para el Director que los activa, y se borra cuando cualquier Director los desactiva o cuando el Director que los activó pierde el rol.",
           "preferences": "Ajustes de pantalla (tamaño de texto, formato de hora) y los órdenes, filtros y secciones que recuerda cada página.",
           "ansiblex": "La lista de puertas de salto Ansiblex de Seguridad de ruta y si Seguridad de ruta la usa. El acceso a estructuras es información privada de la alianza, así que nunca sale de este dispositivo."
         },
@@ -17927,9 +17953,9 @@
         },
         "corp": {
           "title": "Guardado para tu corporación",
-          "description": "Solo si tu corporación usa SRP o un Libro de impuestos de la corp, o compartiste un informe de verificación con una corporación. Son registros de la corporación, no tuyos: están en nuestro servidor (Google Firebase) bajo el ID de la corporación, y Borrar todos los datos los deja con ella. Un informe de verificación es la excepción: el piloto puede borrar el suyo desde su página de estado.",
-          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones. También Pérdidas detectadas: una pérdida que el servidor encontró antes de que alguien presentara una reclamación (el killmail, el ID del piloto, el casco, el sistema y el valor), que se conserva 30 días y solo leen los oficiales.",
-          "corpTaxBook": "El Libro de impuestos de la corp: lo que cada personaje minó en las refinerías que cubre (miembros de la corp, invitados y mineros en refinerías de un propietario de luna para el que cobra), los avisos de retraso enviados, los pagos que cubren los días más antiguos de cada minero, las condonaciones y correcciones (un oficial puede revertir una, y queda registrada como revertida), el día hasta el que cada minero consta como pagado, el límite de un oficial sobre cuánto de un día corto se perdona, las declaraciones propias de un minero de «lo pagué de otra forma» y las disputas de una línea con las respuestas de los oficiales, un registro de quién hizo cada cosa, y qué libros facturan a cada personaje (guardado bajo el ID de ese personaje), los grupos de personajes que un oficial creó o quitó (los personajes de un minero, y los que un oficial añadió por nombre desde fuera de la corporación, que no ven nada del grupo hasta que su dueño inicia sesión con ellos). Iniciar sesión con varios personajes también permite a la app demostrar que son un solo jugador: de cada uno se guardan un hash de propietario unidireccional y el momento en que se demostró (nunca un token), que solo lee nuestro servidor, y una corporación ve un enlace solo para un personaje de su propio libro. El CEO, los directores, los contables y los contables júnior leen el libro entero; un miembro de la corp lee solo sus propias líneas; un propietario de luna lee solo su propio volumen minado, tasa, importe adeudado y pagos, nunca lo que debe cada minero. El enlace de un aviso de retraso, enviado por correo, muestra ese aviso y lo que el minero debe ahora a quien tenga el enlace. Con Compartir pops activado, el pop de cada luna compartida (refinería, luna, hora del pop, composición del mineral si se comparte, notas y tasa, nunca ISK) se guarda para los pilotos de las audiencias que eligieron los oficiales, hasta que expire el cinturón; el bloqueo de una corporación que comparte, hecho por un administrador de Comunidad, se guarda en la Comunidad.",
+          "description": "Solo si tu corporación usa SRP, un Libro de impuestos de la corp, el bot de Discord o los killmails de la corporación, o compartiste un informe de verificación con una corporación. Son registros de la corporación, no tuyos: están en nuestro servidor (Google Firebase) bajo el ID de la corporación, y Borrar todos los datos los deja con ella. Un informe de verificación es la excepción: el piloto puede borrar el suyo desde su página de estado.",
+          "srp": "Reclamaciones de SRP: el killmail, el nombre y el ID del personaje, el casco, el sistema y el valor de la pérdida, la flota o el FC y la nota que diste, el reembolso y el estado de la reclamación. También los ajustes de SRP de la corporación, sus fittings de doctrina y su registro de SRP: cada solicitud (con el nombre del piloto, el killmail, el casco y la cantidad) y cada acción de un oficial. El CEO, los directores y los contables lo leen todo; un piloto lee solo sus propias reclamaciones. También Pérdidas detectadas: una pérdida que el servidor encontró antes de que alguien presentara una reclamación (el killmail, el ID del piloto, el casco, el sistema y el valor), que se conserva 30 días y solo leen los oficiales. Si tu corporación tiene el bot de Discord, la app de un miembro también envía las pérdidas de ese miembro de los últimos 30 días: solo el ID y el hash del killmail, y nada si el bot no está instalado. Si un Director activa los killmails de la corporación, nuestro servidor lee los killmails de la corporación cada 15 minutos y añade las pérdidas a Pérdidas detectadas. Las bajas causadas no se guardan y las apps de los miembros no envían sus pérdidas mientras esas lecturas funcionen. El servidor guarda entonces un inicio de sesión cifrado de ese Director hasta que se desactive o se detenga.",
+          "corpTaxBook": "El Libro de impuestos de la corp: lo que cada personaje minó en las refinerías que cubre (miembros de la corp, invitados y mineros en refinerías de un propietario de luna para el que cobra), los avisos de retraso enviados, los pagos que cubren los días más antiguos de cada minero, las condonaciones y correcciones (un oficial puede revertir una, y queda registrada como revertida), el día hasta el que cada minero consta como pagado, el límite de un oficial sobre cuánto de un día corto se perdona, las declaraciones propias de un minero de «lo pagué de otra forma» y las disputas de una línea con las respuestas de los oficiales, un registro de quién hizo cada cosa, y qué libros facturan a cada personaje (guardado bajo el ID de ese personaje), los grupos de personajes que un oficial creó o quitó (los personajes de un minero, y los que un oficial añadió por nombre desde fuera de la corporación, que no ven nada del grupo hasta que su dueño inicia sesión con ellos). Si uno de tus personajes está en un Libro de impuestos de la corp (su corporación tiene uno, o un libro lo factura o lo agrupa), o cuando vinculas Discord, la app también demuestra qué personajes son tuyos, como un solo jugador. Si no, esa lista no se envía, y una lista que ya nada usa se borra (se comprueba a diario). De cada uno se guardan un hash de propietario unidireccional y el momento en que se demostró (nunca un token), que solo lee nuestro servidor, y una corporación ve un enlace solo para un personaje de su propio libro. El CEO, los directores, los contables y los contables júnior leen el libro entero; un miembro de la corp lee solo sus propias líneas; un propietario de luna lee solo su propio volumen minado, tasa, importe adeudado y pagos, nunca lo que debe cada minero. El enlace de un aviso de retraso, enviado por correo, muestra ese aviso y lo que el minero debe ahora a quien tenga el enlace. Con Compartir pops activado, el pop de cada luna compartida (refinería, luna, hora del pop, composición del mineral si se comparte, notas y tasa, nunca ISK) se guarda para los pilotos de las audiencias que eligieron los oficiales, hasta que expire el cinturón; el bloqueo de una corporación que comparte, hecho por un administrador de Comunidad, se guarda en la Comunidad.",
           "vetting": "Verificación: de un piloto que solicitó entrar en una corporación o compartió una revisión con ella, un informe de lo que encontró una lectura de sus personajes. Contiene el nombre, la corporación, la edad y los puntos de habilidad de cada personaje, las banderas alzadas con hasta 10 filas detrás de cada una (con quién fue una fila de cartera, contrato, contacto o correo, cuándo, y los ISK), y todas las filas que devolvió la lectura, guardadas como se leyeron: los últimos 30 días de diario de cartera y contratos, todos los contactos, cabeceras de correo (quién escribió a quién, nunca un asunto ni un texto), todas las habilidades entrenadas, historial de corporaciones e historial de bajas de zKillboard (los últimos 12 meses de bajas y pérdidas, quién participó), que los oficiales de la corporación pueden explorar, la nota del piloto y sus respuestas a las preguntas de la corporación, el enlace de invitación del que partió, y quién lo abrió o decidió. No se guarda ningún asunto ni texto de correo, ni ningún inicio de sesión. El CEO, los directores y los gestores de personal de la corporación lo leen; el piloto ve quién lo abrió y puede borrarlo. También la lista de vigilancia, las preguntas, los enlaces de invitación y los ajustes de la corporación, y cuáles de sus revisores abrieron la página de verificación en los últimos 30 días, usado solo para enviar la alerta de un informe nuevo."
         },
         "notes": {
@@ -17986,7 +18012,7 @@
           "push": "Texto de notificaciones push, si están activadas:",
           "pushKept": "las próximas 72 horas de alertas, más las alertas ya enviadas durante 30 días.",
           "idle": "Una cuenta que ningún dispositivo ha sincronizado durante:",
-          "idleKept": "90 días, y luego se borran todos sus datos sincronizados y el personaje se quita de sus Comunidades y del registro de qué personajes son tuyos. Una Comunidad que administra se borra.",
+          "idleKept": "90 días, y luego se borran todos sus datos sincronizados y el personaje se quita de sus Comunidades y del registro de qué personajes son tuyos. Una Comunidad que administra se borra. El registro de qué personajes son tuyos se borra antes si nada lo usa (se comprueba a diario).",
           "community": "Lo que compartiste en una Comunidad:",
           "communityKept": "hasta que salgas, un administrador te expulse o se borre la Comunidad. Entonces se borra de inmediato.",
           "communityRequests": "Solicitudes de la Comunidad, con sus Compromisos:",
@@ -18594,7 +18620,84 @@
         "factionWarfare": "Desbloquea el widget de Resumen de Guerra de facciones"
       }
     },
-    "piAssumedRateLabel": "Ritmo supuesto por extractor"
+    "piAssumedRateLabel": "Ritmo supuesto por extractor",
+    "sync": {
+      "intro": "La sincronización guarda una copia en nuestro servidor para que tus otros dispositivos coincidan. Estas opciones valen para cada personaje con sesión iniciada aquí, en todos sus dispositivos. <faq>Qué guardamos</faq> · <exceptions>Excepciones</exceptions>",
+      "allLabel": "Sincronizar mis datos entre dispositivos",
+      "groupsLegend": "Qué sincronizar",
+      "groups": {
+        "skillPlans": "Planes de habilidades",
+        "buildPlans": "Planes de fabricación",
+        "productionRuns": "Ejecuciones de producción",
+        "quickbar": "Barra rápida de mercado",
+        "stationPins": "Estaciones fijadas",
+        "piPicks": "Recursos de PI elegidos",
+        "miningTax": "Registros de impuestos de minería lunar",
+        "fittings": "Fittings",
+        "netWorthSnapshots": "Historial de patrimonio neto",
+        "characterAccelerators": "Aceleradores cerebrales",
+        "notificationFeed": "Alertas ya vistas",
+        "settings": "Ajustes de la app"
+      },
+      "waitingTitle": "Pendiente de borrar",
+      "waitingInfoName": "¿Qué pasa con estos datos?",
+      "waitingInfo": "Los borramos en cuanto el personaje pueda sincronizar. Si no haces nada, nuestro servidor los borra tras 90 días sin sincronizar.",
+      "loginToDelete": "Iniciar sesión para borrar",
+      "waitingNext": "Se borra en la próxima sincronización",
+      "confirmTitle": "¿Desactivar la sincronización de {{group}}?",
+      "confirmAllTitle": "¿Desactivar toda la sincronización?",
+      "confirmBody": "Esto borra la copia del servidor ahora. Tus datos quedan solo en tus dispositivos.",
+      "seeExceptions": "Ver excepciones",
+      "confirmAction": "Desactivar y borrar",
+      "exceptions": {
+        "title": "Lo que estos interruptores no cubren",
+        "chosen": {
+          "title": "Tú eliges compartir esto",
+          "alerts": {
+            "name": "Alertas con la app cerrada",
+            "what": "Se guardan mientras las tengas activadas."
+          },
+          "communities": {
+            "name": "Comunidades",
+            "what": "Lo que compartes con una Comunidad a la que te unes."
+          },
+          "fleetOps": {
+            "name": "Operaciones de flota compartidas",
+            "what": "Se guardan mientras la operación esté compartida."
+          },
+          "shareLinks": {
+            "name": "Enlaces compartidos",
+            "what": "Lo que pones detrás del enlace."
+          },
+          "srp": {
+            "name": "Reclamaciones de SRP",
+            "what": "Las reclamaciones que presentas a tu corporación."
+          },
+          "vetting": {
+            "name": "Verificación",
+            "what": "El informe que compartes con una corporación."
+          }
+        },
+        "corp": {
+          "title": "Registros de tu corporación",
+          "taxBook": {
+            "name": "Libro de impuestos de la corp",
+            "what": "Son registros de la corporación. Tus propios registros de impuestos de minería tienen un interruptor."
+          },
+          "losses": {
+            "name": "Naves perdidas",
+            "what": "Solo se envían si tu corporación ha configurado Neocom Desk."
+          },
+          "characters": {
+            "name": "Qué personajes son tuyos",
+            "what": "Solo se envía si lo usa un Libro de impuestos de la corp o un vínculo de Discord."
+          }
+        },
+        "spareTitle": "La copia del servidor es también tu copia de repuesto",
+        "spare": "Con la sincronización desactivada, los datos que pierdas en este dispositivo no se recuperan. <backup>Exporta una copia de seguridad</backup> para tener una."
+      }
+    },
+    "deviceLogoutHintSyncOff": "Quita todos los inicios de sesión y los datos locales, y detiene las Alertas con la app cerrada. La sincronización está desactivada, así que tus planes no vuelven."
   },
   "commandPalette": {
     "setWaypoint": "Fijar waypoint",
@@ -18667,7 +18770,7 @@
     "openInJanice": "Abrir la tasación en Janice (página Tasación)",
     "submitPaste": "Enviar una lista o fitting pegado (cualquier cuadro de pegado)",
     "pasteTitle": "Pega en cualquier sitio",
-    "pasteHint": "Fuera de un cuadro de texto, pega un fitting, plan de habilidades, lista de objetos o planos (inventario, carga o contrato), lista de Local o D-Scan y se abre en la página adecuada. Pegar varias líneas en Ir a hace lo mismo. Atrás te devuelve.",
+    "pasteHint": "Fuera de un cuadro de texto, pega un fitting, plan de habilidades, lista de objetos o planos (inventario, carga o contrato), lista de Local o D-Scan y se abre en la página adecuada. Pegar varias líneas o un enlace en Ir a hace lo mismo. Atrás te devuelve.",
     "paste": "Pegar",
     "pasteOffline": "No se pudo leer ese pegado sin conexión. Conéctate una vez para descargar los datos de objetos.",
     "pasteDestinations": {
@@ -18675,8 +18778,12 @@
         "label": "Escaneo de prospección",
         "opens": "Se añade a tu Prospección minera"
       },
+      "battle": {
+        "label": "Enlace de zKillboard",
+        "opens": "Abre el combate en Batallas"
+      },
       "fitting": {
-        "label": "Fitting EFT",
+        "label": "Fitting: texto EFT o enlace",
         "opens": "Se abre en Fittings"
       },
       "dscan": {
@@ -19526,11 +19633,10 @@
     "memberCount": "Miembros",
     "ceo": "CEO",
     "zkillboard": "zKillboard",
-    "age": "Edad",
     "ageValue": "{{years}} a {{months}} m",
     "taxRate": "Impuesto",
+    "taxOf": "{{value}}% de impuesto",
     "allianceSince": "desde {{date}}",
-    "playerCorporation": "Corporación de jugadores",
     "warEligible": "Apta para guerra",
     "website": "Sitio web",
     "founder": "Fundador",
@@ -19543,11 +19649,14 @@
     "memberCorporationsCount_many": "{{formatted}} corporaciones miembro",
     "memberCorporationsCount_other": "{{formatted}} corporaciones miembro",
     "founded": "Fundada",
+    "foundedOn": "Fundada en {{date}}",
     "homeStation": "Estación base",
     "faction": "Facción",
     "corporation": "Corporación",
     "shares": "Acciones",
     "description": "Descripción",
+    "about": "Información",
+    "allTime": "Histórico",
     "allianceHistory": "Historial de alianzas",
     "noAlliance": "Sin alianza",
     "period": "{{start}} – {{end}}",
@@ -20229,6 +20338,127 @@
     "title": "Viajes",
     "routeTab": "Seguridad de ruta",
     "mapTab": "Mapa",
+    "battlesTab": "Batallas",
+    "battle": {
+      "title": "Batalla en <place/>",
+      "side": "Bando {{side}}",
+      "others": "Otros",
+      "whenAt": "{{start}}, hora de EVE",
+      "whenRange": "{{start}} a {{end}}, hora de EVE",
+      "stillGoing": "Sigue en curso",
+      "edited": "Bandos editados",
+      "showOriginal": "Ver el original",
+      "iskDestroyed": "ISK destruidos",
+      "editSides": "Editar bandos",
+      "share": "Compartir",
+      "copied": "Enlace copiado",
+      "copyFailed": "No se pudo copiar",
+      "lostBySide": "ISK perdidos por cada bando",
+      "noLosses": "Sin pérdidas",
+      "lost": "Pérdidas: {{shown}}",
+      "topShipsLost": "Principales naves perdidas",
+      "showAll": "Mostrar todo ({{shown}})",
+      "showFewer": "Mostrar menos",
+      "howSides": "Bandos deducidos de quién disparó a quién.",
+      "losses": "Pérdidas",
+      "biggestLosses": "Mayores pérdidas · {{shown}} de {{total}}",
+      "order": "Orden",
+      "biggestFirst": "Mayores primero",
+      "asItHappened": "Cronológico",
+      "editIntro": "Cambia tu vista y los enlaces que compartas desde aquí. El informe de los demás no cambia.",
+      "nobodyYet": "Nadie aún",
+      "addThird": "Añadir un tercer bando",
+      "removeThird": "Quitar el bando C",
+      "findGroup": "Buscar una alianza o corporación",
+      "noGroupMatches": "Ninguna alianza o corporación coincide.",
+      "moved": "Movido",
+      "sideFor": "Bando de {{name}}",
+      "reset": "Restablecer",
+      "apply": "Aplicar",
+      "loading": "Cargando la batalla",
+      "failed": "No se pudo leer esta batalla",
+      "notFoundTitle": "No se encontró ningún combate aquí",
+      "notFoundHint": "No hay bajas de jugadores en {{system}} a esa hora. Las nuevas pueden tardar hasta 15 minutos en aparecer.",
+      "unknownSystemTitle": "No hay ningún sistema con ese nombre",
+      "unknownSystemHint": "El enlace indica {{system}}. Revisa cómo está escrito.",
+      "openAnother": "Abrir otra batalla",
+      "openReport": "Abrir informe de batalla",
+      "whenSoFar_one": "{{start}}, hora de EVE, {{count}} minuto hasta ahora",
+      "whenSoFar_many": "{{start}}, hora de EVE, {{count}} minutos hasta ahora",
+      "whenSoFar_other": "{{start}}, hora de EVE, {{count}} minutos hasta ahora",
+      "pilots_one": "{{shown}} piloto",
+      "pilots_many": "{{shown}} pilotos",
+      "pilots_other": "{{shown}} pilotos",
+      "pilotsSeen_one": "{{shown}} piloto visto",
+      "pilotsSeen_many": "{{shown}} pilotos vistos",
+      "pilotsSeen_other": "{{shown}} pilotos vistos",
+      "ships_one": "{{shown}} nave",
+      "ships_many": "{{shown}} naves",
+      "ships_other": "{{shown}} naves",
+      "pods_one": "{{shown}} cápsula",
+      "pods_many": "{{shown}} cápsulas",
+      "pods_other": "{{shown}} cápsulas",
+      "groups_one": "{{shown}} grupo",
+      "groups_many": "{{shown}} grupos",
+      "groups_other": "{{shown}} grupos",
+      "moreTypes_one": "+{{count}} tipo más",
+      "moreTypes_many": "+{{count}} tipos más",
+      "moreTypes_other": "+{{count}} tipos más",
+      "pilotsOf": "Pilotos de {{name}}",
+      "loadingPilots": "Cargando los pilotos",
+      "lostShip": "Perdida",
+      "lostIsk": "Pérdida: <isk/>",
+      "kills_one": "{{shown}} baja",
+      "kills_many": "{{shown}} bajas",
+      "kills_other": "{{shown}} bajas",
+      "finalBlows_one": "{{shown}} golpe final",
+      "finalBlows_many": "{{shown}} golpes finales",
+      "finalBlows_other": "{{shown}} golpes finales",
+      "finder": {
+        "label": "Sistema, piloto, corporación, alianza o enlace de baja",
+        "open": "Buscar",
+        "unreadable": "No se pudo leer ese enlace. Inténtalo de nuevo en un minuto.",
+        "badLink": "Ese enlace de batalla está incompleto. Pega una baja del combate.",
+        "results": "Combates · {{name}}",
+        "noMatch": "Nada coincide con «{{query}}». Escribe el nombre completo o pega un enlace de baja.",
+        "lastDays_one": "Último {{count}} día",
+        "lastDays_other": "Últimos {{count}} días"
+      },
+      "emptySide": "Cada bando necesita al menos un grupo.",
+      "ship": "Nave",
+      "flown": "Pilotadas",
+      "lostColumn": "Perdidas",
+      "groupBy": "Agrupar por",
+      "groupByShip": "Nave",
+      "groupByPilot": "Piloto",
+      "flownCount": "{{shown}} pilotadas",
+      "unknownShip": "Nave desconocida",
+      "lossesSummary": "Perdido: {{losses}}",
+      "discover": {
+        "yours": "Tus combates",
+        "now": "Ahora mismo",
+        "biggest": "Los mayores",
+        "span": "Periodo",
+        "day": "24 h",
+        "week": "7 días",
+        "filter": "Filtrar combates",
+        "none": "No hay combates",
+        "loading": "Cargando combates",
+        "failed": "No se pudieron leer los combates",
+        "filters": {
+          "all": "Todos",
+          "near": "Cerca de mí",
+          "highsec": "Highsec",
+          "lowsec": "Lowsec",
+          "nullsec": "Nullsec"
+        },
+        "jumps_one": "{{count}} salto",
+        "jumps_other": "{{count}} saltos",
+        "lossCount_one": "{{count}} pérdida",
+        "lossCount_other": "{{count}} pérdidas",
+        "through": "Hasta {{date}}"
+      }
+    },
     "starMap": {
       "applicationLabel": "Mapa estelar. Las flechas mueven, más y menos hacen zoom.",
       "applicationLabel3d": "Mapa estelar, 3D. Las flechas giran, Shift+flechas mueven, más y menos hacen zoom.",
@@ -20645,6 +20875,8 @@
         "asOf": "Bajas comprobadas",
         "staleKills": "Bajas comprobadas",
         "staleNote": "De tu último pegado de este piloto; se está leyendo de nuevo.",
+        "staleNoteDailyRefreshing": "De nuestros archivos diarios de bajas; ahora se está leyendo zKillboard.",
+        "staleNoteDaily": "De nuestros archivos diarios de bajas. Abre el piloto para ver lo más reciente de zKillboard.",
         "killsLabel": "Bajas, 30 días",
         "mainSpace": "Sobre todo {{space}}",
         "progress": "Cargando zKillboard, {{done}} de {{total}}",
@@ -20685,8 +20917,8 @@
         "notFoundNames_one": "{{count}} nombre no encontrado: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
         "notFoundNames_many": "{{count}} nombres no encontrados: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
         "notFoundNames_other": "{{count}} nombres no encontrados: {{names}}. Revisa la ortografía: los nombres deben coincidir exactamente.",
-        "overflow": "Se comprobaron los primeros {{shown}}. {{count}} más sin buscar.",
-        "overflowByOrganization": "Bajas comprobadas para los primeros {{shown}}. Otros {{count}} se ubican solo por corporación y alianza.",
+        "overflow": "Comprobados: {{shown}}. {{count}} más sin buscar.",
+        "overflowByOrganization": "Bajas comprobadas para {{shown}}. Otros {{count}} se ubican solo por corporación y alianza.",
         "overflowUnread": "{{count}} nombres más después de los primeros {{max}} no se leyeron.",
         "stateNotLookedUp": "Sin buscar",
         "groupBy": "Agrupar por",
@@ -21029,8 +21261,6 @@
       "noHistoryHintAlliance": "zKillboard no ha registrado ninguna baja ni pérdida de esta alianza.",
       "kills": "Bajas",
       "losses": "Pérdidas",
-      "iskDestroyed": "ISK destruido",
-      "iskLost": "ISK perdido",
       "fightTitle": "Cómo pelean",
       "dangerMeter": "Peligro",
       "dangerMeterHelp": "El ratio de peligro de zKillboard, de 0% (entrañable) a 100% (peligroso).",
@@ -21053,7 +21283,35 @@
       "ships": {
         "flies": "Naves en sus bajas",
         "killed": "Lo que más mata",
-        "fliesBasis": "Histórico, tal como lo indica zKillboard."
+        "fliesBasis": "Histórico, tal como lo indica zKillboard.",
+        "used": "Naves usadas",
+        "loading": "Cargando las naves que usa…",
+        "usedBasis": "Killmails del {{from}} al {{through}}.",
+        "usedMissing_one": "Sin datos de {{count}} día en ese periodo.",
+        "usedMissing_many": "Sin datos de {{count}} días en ese periodo.",
+        "usedMissing_other": "Sin datos de {{count}} días en ese periodo.",
+        "kills_one": "{{count, number}} baja",
+        "kills_many": "{{count, number}} bajas",
+        "kills_other": "{{count, number}} bajas",
+        "lost_one": "{{count, number}} perdida",
+        "lost_many": "{{count, number}} perdidas",
+        "lost_other": "{{count, number}} perdidas",
+        "likelyFit": "Fitting probable",
+        "lastFit": "Último fitting",
+        "fitAlike_one": "{{alike}} de {{count}} pérdida parecida",
+        "fitAlike_many": "{{alike}} de {{count}} pérdidas parecidas",
+        "fitAlike_other": "{{alike}} de {{count}} pérdidas parecidas",
+        "fitNoneAlike": "ninguna de {{count}} pérdidas se parece a otra",
+        "fitCorpmates": "{{alike}} de {{count}} pérdidas de miembros de la corp parecidas, mismos combates",
+        "fitOnlyLoss": "de su única pérdida"
+      },
+      "hours": {
+        "title": "Cuándo está activo",
+        "caption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 6 meses",
+        "label_one": "{{count, number}} baja o pérdida, por día de la semana y hora en {{clock}}",
+        "label_many": "{{count, number}} bajas y pérdidas, por día de la semana y hora en {{clock}}",
+        "label_other": "{{count, number}} bajas y pérdidas, por día de la semana y hora en {{clock}}",
+        "share": "{{share}}% de sus bajas y pérdidas"
       },
       "gangMeter": "Tamaño de flota",
       "gangMeterHelp": "El ratio de grupo de zKillboard, de 0% (en solitario) a 100% (en grupo).",
@@ -21064,9 +21322,6 @@
       "evenShare": "Parejo, 50/50",
       "statsSource": "Cifras históricas tal como las indica zKillboard.",
       "topShips": "Naves más usadas en bajas",
-      "shipKills_one": "{{formatted}} baja",
-      "shipKills_many": "{{formatted}} bajas",
-      "shipKills_other": "{{formatted}} bajas",
       "retry": "Reintentar",
       "recent": {
         "title": "Bajas y pérdidas recientes",
@@ -21716,6 +21971,59 @@
       "unavailableTitle": "No se pueden cargar las conexiones ahora mismo",
       "unavailableHint": "No se pudo conectar con EVE-Scout. Revisa tu conexión e inténtalo de nuevo.",
       "dataAgeNote": "Las conexiones vienen de los exploradores voluntarios de EVE-Scout y se actualizan cada 5 minutos."
+    },
+    "factionWarfare": {
+      "warzones": "Zonas de guerra",
+      "insurgencies": "Insurgencias",
+      "systemsHeld": "Sistemas controlados",
+      "systemsCorrupted": "Sistemas totalmente corrompidos",
+      "ofNeeded": "de {{needed}}",
+      "closest": "Más cerca de la captura",
+      "captured": "Capturado",
+      "showAll": "Mostrar todos ({{total}})",
+      "showFewer": "Mostrar menos",
+      "warzoneMap": "Mapa de la zona de guerra",
+      "ringKey": "El anillo se llena hasta la captura",
+      "insurgencyTitle": "Insurgencia: {{pirate}}",
+      "insurgencyMap": "Mapa de la insurgencia",
+      "insurgencySystems": "Sistemas de la insurgencia",
+      "race": "Carrera por la victoria",
+      "pirates": "Piratas: corrompidos",
+      "empires": "Imperios: suprimidos",
+      "level": "Nivel {{level}}",
+      "base": "Base",
+      "baseIn": "Base en {{system}}",
+      "corruptionKey": "El anillo rojo se llena con la corrupción",
+      "suppressionKey": "Azul: suprimido",
+      "corrupted": "Corrompido",
+      "suppressed": "Suprimido",
+      "noInsurgency": "Ninguna insurgencia activa",
+      "noInsurgencyHint": "{{pirate}}: no hay ninguna insurgencia en curso.",
+      "warFailed": "No se pudieron cargar las zonas de guerra",
+      "insurgencyFailed": "No se pudieron cargar las insurgencias",
+      "historyTitle": "{{faction}}: sistemas controlados",
+      "historyChange": "{{change}} desde el {{date}}",
+      "historyStarts": "El historial empieza el {{date}}",
+      "historyHint": "La línea aparece cuando se guarda un segundo día.",
+      "pirate": {
+        "guristas": "Guristas",
+        "angel": "Angel Cartel"
+      },
+      "col": {
+        "heldBy": "Controlado por",
+        "contested": "En disputa",
+        "change": "24 h",
+        "position": "Posición",
+        "corruption": "Corrupción",
+        "suppression": "Supresión"
+      },
+      "position": {
+        "front": "Primera línea",
+        "command": "Operaciones de mando",
+        "rear": "Retaguardia"
+      },
+      "cardFailed": "No se pudo cargar",
+      "historyFailed": "No se pudo cargar el historial"
     }
   },
   "stockTargets": {
@@ -24941,7 +25249,10 @@
         "retentionDelete_one": "Eliminó {{count}} reclamación cerrada antigua",
         "retentionDelete_many": "Eliminó {{count}} reclamaciones cerradas antiguas",
         "retentionDelete_other": "Eliminó {{count}} reclamaciones cerradas antiguas",
-        "other": "Otra actividad"
+        "other": "Otra actividad",
+        "killmailsOn": "Activó los killmails de la corporación",
+        "killmailsOff": "Desactivó los killmails de la corporación",
+        "killmailsStopped": "Los killmails de la corporación se detuvieron: {{reason}}"
       },
       "history": {
         "loadOlder": "Cargar anteriores",
@@ -25328,11 +25639,70 @@
       "pilotFallback": "Piloto {{id}}",
       "empty": {
         "title": "No se han detectado pérdidas",
-        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app."
+        "hint": "Las pérdidas de la corporación aparecen aquí a los 15 minutos de llegar a zKillboard, o cuando un miembro abre la app.",
+        "hintOn": "Las pérdidas nuevas se añaden cada 15 minutos."
       },
       "loadFailed": "No se pudieron cargar las pérdidas detectadas",
       "pilotUnknown": "Piloto desconocido",
-      "capped": "Se muestran las {{shown}} pérdidas más recientes."
+      "capped": "Se muestran las {{shown}} pérdidas más recientes.",
+      "source": {
+        "off": "En esta lista pueden faltar pérdidas que nunca llegan a zKillboard.",
+        "askDirector": "Un Director puede activar los killmails de la corporación para verlas todas.",
+        "failing": "No se pueden obtener los killmails de la corporación en segundo plano con el inicio de sesión de {{name}}.",
+        "reason": {
+          "role-lost": "{{name}} ya no es Director",
+          "left-corp": "{{name}} dejó la corporación",
+          "token-revoked": "el acceso de EVE de {{name}} se quitó o expiró",
+          "esi-refused": "EVE ya no deja que el inicio de sesión de {{name}} lea los killmails",
+          "grant-unreadable": "no se puede leer el inicio de sesión guardado",
+          "unknown": "no se pudo continuar"
+        },
+        "turnOn": "Activar killmails de la corporación",
+        "turnOff": "Desactivar",
+        "turnOffKillmails": "Desactivar killmails de la corporación",
+        "reauthorize": "Reautorizar",
+        "setup": "Configurar",
+        "disable": "Desactivar",
+        "disableInfo": {
+          "title": "Qué ocurre al desactivar",
+          "text": "Con el bot de Discord, las pérdidas siguen llegando cuando los miembros abren la app. Los killmails de la corporación ya no se comprueban mientras está cerrada."
+        },
+        "continue": "Continuar al inicio de sesión de EVE",
+        "lead": "Mira aquí todas las pérdidas de los miembros, aunque no estén en zKillboard.",
+        "reads": {
+          "label": "Lee",
+          "text": "Killmails de la corporación, cada 15 minutos"
+        },
+        "posts": {
+          "label": "Publica",
+          "text": "Pérdidas nuevas, en tu canal de pérdidas de Discord, si tienes uno"
+        },
+        "keeps": {
+          "label": "Guarda",
+          "text": "Pérdidas, 30 días en nuestro servidor. Sin bajas causadas."
+        },
+        "login": {
+          "label": "Sesión",
+          "text": "{{name}}, cifrada en nuestro servidor. Solo lee los killmails de la corporación y los roles de este personaje."
+        },
+        "stops": {
+          "label": "Se detiene",
+          "text": "Cuando un Director lo desactiva o {{name}} deja de ser Director. Entonces se borra el inicio de sesión."
+        },
+        "offTitle": "¿Desactivar los killmails de la corporación?",
+        "offBody": "Borra ahora de nuestro servidor el inicio de sesión guardado de {{name}}. Las pérdidas ya listadas siguen sus 30 días.",
+        "result": {
+          "mismatch": "Autorizaste a {{authorized}}, pero tu Personaje activo es {{expected}}. No se activó nada.",
+          "cancelled": "Cancelado. No se activó nada.",
+          "offFailed": "No se pudo desactivar. Inténtalo de nuevo.",
+          "failed": {
+            "generic": "No se pudieron activar los killmails de la corporación. Inténtalo de nuevo.",
+            "not-a-director": "Solo un CEO o Director puede activar esto.",
+            "wrong-corp": "Ese Personaje no está en esta corporación.",
+            "wrong-scopes": "EVE no dio exactamente los permisos necesarios. Inténtalo de nuevo y mantén marcadas todas las casillas."
+          }
+        }
+      }
     }
   },
   "vetting": {
@@ -27511,6 +27881,39 @@
       "pops": "Explosiones lunares, próximos 7 días",
       "ops": "Operaciones de flota de la corp",
       "corpOnly": "Miembros de la corp"
+    }
+  },
+  "killReport": {
+    "title": "Combate reciente",
+    "none": "No hay informe de combates recientes.",
+    "basis": "Killmails del {{from}} al {{through}}, sin cápsulas.",
+    "kills": "Bajas, últimos 30 días",
+    "losses": "Pérdidas, últimos 30 días",
+    "before": "{{formatted}} en los 30 días anteriores",
+    "where": "Dónde combaten",
+    "fights": "Bajas y pérdidas",
+    "commonFit": "Fitting habitual",
+    "commonFitHelp": "Muestra la pérdida más reciente con el fitting que más pierden. Los números indican cuántas de las últimas pérdidas de la nave coinciden.",
+    "openFit": "{{ship}}: abrir una pérdida con el fitting habitual, {{alike}} de {{count}} parecidas",
+    "fitAlike": "{{alike}} de {{count}}",
+    "byWeekday": "Por día de la semana",
+    "hoursCaption": "Bajas y pérdidas por día y hora, {{clock}}, últimos 90 días",
+    "hourCaption": "Bajas y pérdidas por hora, {{clock}}, últimos 90 días.",
+    "versus": {
+      "title": "Frente a tu corporación",
+      "you": "La tuya",
+      "them": "La suya",
+      "ourKills": "Tus bajas contra ellos",
+      "theirKills": "Sus bajas contra ti",
+      "latest": "Última",
+      "shaded": "Cada fila se sombrea según su hora más activa.",
+      "busiest": "{{name}}: hora punta {{time}}."
+    },
+    "allTime": {
+      "source": "Según zKillboard",
+      "ships": "Naves",
+      "isk": "ISK",
+      "solo": "Bajas en solitario"
     }
   }
 }

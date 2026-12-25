@@ -4,7 +4,6 @@ const COLONIES_PATH = `${PI_PATH}/colonies`;
 export const PLAN_PATH = `${PI_PATH}/plan`;
 
 export const PLAN_CUSTOMS_HASH = '#customs';
-export const PLAN_CUSTOMS_HREF = `${PLAN_PATH}${PLAN_CUSTOMS_HASH}`;
 
 export function piPlanHref(typeId: number, pathname: string, search: string): string {
   if (!pathname.startsWith(PLAN_PATH)) {

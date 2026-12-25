@@ -4,22 +4,22 @@ Route `/wallet` (`src/routes/Wallet.tsx`). Economy nav group, mobile tab. Tabbed
 
 ## Summary
 
-| Feature                                  | Where                                     | Notes                                                                                                                                                                            |
-| ---------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Balance tab (`/wallet/balance`, default) | `Wallet.tsx`                              | Worth panel (net worth, EverMarks, chart), ISK waiting, Goal                                                                                                                     |
-| Journal tab (`/wallet/journal`)          | `Wallet.tsx:759-816`                      | filterable/sortable/virtualized ledger, column picker, export                                                                                                                    |
-| `transactions` alias tab                 | `pageTabs.ts:90-94`, `Wallet.tsx:522`     | not a tab; redirects to `/market/history`                                                                                                                                        |
-| Cross-character balance (`?char=`)       | `Wallet.tsx:570`                          | per-Character table + total, picker, CSV/XLSX/clipboard export                                                                                                                   |
-| Net worth chart                          | `features/netWorth/NetWorthPanel.tsx`     | lazy Recharts stack (one Character) or lines (the six largest), layer legend, drill                                                                                              |
-| ISK flow                                 | `features/netWorth/CashFlowPanel.tsx`     | earned, spent, net, per day, daily bars for 7/30/90 days, weekly for 1y; a bar opens the Journal                                                                                 |
-| ISK waiting and Goals                    | `features/netWorth/WalletWaitingGoal.tsx` | sell orders, buy escrow, contracts from the newest Net Worth Snapshot; any number of device-local wallet Goals (typed target or a Fitting's price) with a 30 day average and ETA |
-| Journal filters                          | `WalletJournalTable.tsx`                  | ref type, date range, free text; filtered count + net total; ref-type breakdown (in/out/net, row click filters)                                                                  |
-| Journal column picker                    | `walletJournalColumns.ts`                 | date/description/amount/balance toggle; device-local                                                                                                                             |
-| Journal row enrichments                  | `JournalDescriptionCell.tsx`              | bounty factions, daily-goal names, contract link, mining-tax link, market item                                                                                                   |
-| Wallet-alert deep link                   | `Wallet.tsx:185`                          | `walletBalanceChanged` → `/wallet/journal?highlight=<id>` pulses the row                                                                                                         |
-| Exports                                  | `useTableExport` + `TableActionsMenu`     | 2 surfaces: `wallet-journal`, `wallet-balances`                                                                                                                                  |
-| Refresh                                  | `Wallet.tsx:530`                          | PageHeader icon button                                                                                                                                                           |
-| Corp wallet                              | pointer only                              | `/corp/wallet` (`routes/CorpWallet.tsx`), see Pointers                                                                                                                           |
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Balance tab (`/wallet/balance`, default) | `Wallet.tsx` | Worth panel (net worth, EverMarks, chart), ISK waiting, Goal |
+| Journal tab (`/wallet/journal`) | `Wallet.tsx:759-816` | filterable/sortable/virtualized ledger, column picker, export |
+| `transactions` alias tab | `pageTabs.ts:90-94`, `Wallet.tsx:522` | not a tab; redirects to `/market/history` |
+| Cross-character balance (`?char=`) | `Wallet.tsx:570` | per-Character table + total, picker, CSV/XLSX/clipboard export |
+| Net worth chart | `features/netWorth/NetWorthPanel.tsx` | lazy Recharts stack (one Character) or lines (the six largest), layer legend, drill |
+| ISK flow | `features/netWorth/CashFlowPanel.tsx` | earned, spent, net, per day, daily bars for 7/30/90 days, weekly for 1y; a bar opens the Journal |
+| ISK waiting and Goals | `features/netWorth/WalletWaitingGoal.tsx` | sell orders, buy escrow, contracts from the newest Net Worth Snapshot; any number of device-local wallet Goals (typed target or a Fitting's price) with a 30 day average and ETA |
+| Journal filters | `WalletJournalTable.tsx` | ref type, date range, free text; filtered count + net total; ref-type breakdown (in/out/net, row click filters) |
+| Journal column picker | `walletJournalColumns.ts` | date/description/amount/balance toggle; device-local |
+| Journal row enrichments | `JournalDescriptionCell.tsx` | bounty factions, daily-goal names, contract link, mining-tax link, market item |
+| Wallet-alert deep link | `Wallet.tsx:185` | `walletBalanceChanged` → `/wallet/journal?highlight=<id>` pulses the row |
+| Exports | `useTableExport` + `TableActionsMenu` | 2 surfaces: `wallet-journal`, `wallet-balances` |
+| Refresh | `Wallet.tsx:530` | PageHeader icon button |
+| Corp wallet | pointer only | `/corp/wallet` (`routes/CorpWallet.tsx`), see Pointers |
 
 ## Purpose and user goal
 
@@ -59,16 +59,16 @@ Route `/wallet` (`src/routes/Wallet.tsx`). Economy nav group, mobile tab. Tabbed
 
 ## Data sources and scopes
 
-| Data                               | Loader                                                            | ESI endpoint / source                                                                            | Scope                                 |
-| ---------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| ISK balance                        | `features/character/wallet.ts` `loadWalletBalanceWithStatus`      | `getCharacterWallet`                                                                             | `esi-wallet.read_character_wallet.v1` |
-| Journal                            | `loadWalletJournal` (paged, `truncated` flag)                     | `getCharacterWalletJournal`                                                                      | same                                  |
-| Fills (only to name journal items) | `loadWalletTransactions` → `loadPersonalFills` (`Wallet.tsx:158`) | `getCharacterWalletTransactions`, capped at `MAX_TRANSACTION_PAGES = 5` (`esi/endpoints.ts:502`) | same                                  |
-| Loyalty points / EverMarks         | `features/character/loyalty.ts`                                   | `getCharacterLoyaltyPoints`                                                                      | `esi-characters.read_loyalty.v1`      |
-| Corp names for LP rows             | `features/character/names` `resolveNames`                         | `postUniverseNames`                                                                              | public                                |
-| Item names on journal lines        | `features/character/typeNames.ts`                                 | local SDE `types.json`, then `postUniverseNames`/`getUniverseType`                               | public                                |
-| Mining tax links                   | Dexie `miningTaxAssignments` (`linkedAssignmentsByRef`)           | local                                                                                            | none                                  |
-| LP-store corp list                 | `loadLpCorporations` (`@/sde/loadMarketSde`)                      | local SDE                                                                                        | none                                  |
+| Data | Loader | ESI endpoint / source | Scope |
+| --- | --- | --- | --- |
+| ISK balance | `features/character/wallet.ts` `loadWalletBalanceWithStatus` | `getCharacterWallet` | `esi-wallet.read_character_wallet.v1` |
+| Journal | `loadWalletJournal` (paged, `truncated` flag) | `getCharacterWalletJournal` | same |
+| Fills (only to name journal items) | `loadWalletTransactions` → `loadPersonalFills` (`Wallet.tsx:158`) | `getCharacterWalletTransactions`, capped at `MAX_TRANSACTION_PAGES = 5` (`esi/endpoints.ts:502`) | same |
+| Loyalty points / EverMarks | `features/character/loyalty.ts` | `getCharacterLoyaltyPoints` | `esi-characters.read_loyalty.v1` |
+| Corp names for LP rows | `features/character/names` `resolveNames` | `postUniverseNames` | public |
+| Item names on journal lines | `features/character/typeNames.ts` | local SDE `types.json`, then `postUniverseNames`/`getUniverseType` | public |
+| Mining tax links | Dexie `miningTaxAssignments` (`linkedAssignmentsByRef`) | local | none |
+| LP-store corp list | `loadLpCorporations` (`@/sde/loadMarketSde`) | local SDE | none |
 
 - Cache keys: `wallet:balance`, `wallet:journal`, `wallet:transactions`, `loyalty` (`wallet.ts:24-28`, `loyalty.ts`).
 - Auth-failure handling: balance and loyalty use `loadWithCacheStatus` → `needsReauth`; 401/403 shows grant banner not "offline".
@@ -135,13 +135,13 @@ Replaces the old journal balance-history chart. Maths in `src/engine/netWorth/` 
 
 ## Proving a payment to someone else (e.g. a corp)
 
-| Step               | Where                                                       | Notes                                                                                                                       |
-| ------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Find the line      | Wallet > Journal                                            | Filter Ref type (`player_donation`, `contract_price` ...), date range, search description/reason. Active Character only     |
-| Copy the facts     | Journal CSV / Excel / copy-for-Sheets                       | Filtered rows; includes Date (ISO), Type, Amount, Reason, Context ID, First/Second party ID. No per-row "copy proof" action |
-| Contract payment   | Contracts page; contract id in Mining Settle up record      | Contract id is the reference the receiver can search in game                                                                |
-| See the app's link | Mining > Tax row > payment links card; Journal "Mining tax" | Shows which Assignment a journal line or contract is linked to                                                              |
-| Corp side          | `/corp/wallet` journal (needs `canReadWallet`)              | Same table; only for members with the wallet role                                                                           |
+| Step | Where | Notes |
+| --- | --- | --- |
+| Find the line | Wallet > Journal | Filter Ref type (`player_donation`, `contract_price` ...), date range, search description/reason. Active Character only |
+| Copy the facts | Journal CSV / Excel / copy-for-Sheets | Filtered rows; includes Date (ISO), Type, Amount, Reason, Context ID, First/Second party ID. No per-row "copy proof" action |
+| Contract payment | Contracts page; contract id in Mining Settle up record | Contract id is the reference the receiver can search in game |
+| See the app's link | Mining > Tax row > payment links card; Journal "Mining tax" | Shows which Assignment a journal line or contract is linked to |
+| Corp side | `/corp/wallet` journal (needs `canReadWallet`) | Same table; only for members with the wallet role |
 
 Gaps: no share link or screenshot-friendly view of one journal row; journal lags ESI; a donation carries only the reason text the sender typed.
 
@@ -211,16 +211,16 @@ Table (`features/character/WalletJournalTable.tsx`, shared with `/corp/wallet`):
 
 ## Persistence and sync
 
-| State                            | Where                                                                                                                          | Synced                                |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
-| Tab                              | URL path segment `/wallet/<tab>` (ADR `docs/adr/0015-tab-is-a-path-segment-url-holds-view-state.md`)                           | no                                    |
-| Character filter                 | `?char=`; default from synced Settings default-character-filter (`useDefaultCharacterFilter`); URL value is never written back | default synced, URL not               |
-| Journal filter / sort            | `?journal.q`, `journal.refType`, `journal.start`, `journal.end`, `journal.sort`; balance `balance.sort`                        | no                                    |
-| Journal visible columns          | device-local `walletJournalVisibleColumns`, shared with corp journal                                                           | no (view prefs are not Editable Data) |
-| Highlighted row                  | `?highlight=<journal id>`                                                                                                      | no                                    |
-| Wallet Goal (name, ISK target)   | `walletGoal` local setting                                                                                                     | no (device-local)                     |
-| Balance, journal, fills, loyalty | Dexie ESI cache per Character (API-Derived Data, never synced through the backend, `GLOSSARY.md` glossary)                     | no                                    |
-| Mining-tax links                 | Dexie `miningTaxAssignments`                                                                                                   | synced elsewhere (Mining Tax)         |
+| State | Where | Synced |
+| --- | --- | --- |
+| Tab | URL path segment `/wallet/<tab>` (ADR `docs/adr/0015-tab-is-a-path-segment-url-holds-view-state.md`) | no |
+| Character filter | `?char=`; default from synced Settings default-character-filter (`useDefaultCharacterFilter`); URL value is never written back | default synced, URL not |
+| Journal filter / sort | `?journal.q`, `journal.refType`, `journal.start`, `journal.end`, `journal.sort`; balance `balance.sort` | no |
+| Journal visible columns | device-local `walletJournalVisibleColumns`, shared with corp journal | no (view prefs are not Editable Data) |
+| Highlighted row | `?highlight=<journal id>` | no |
+| Wallet Goal (name, ISK target) | `walletGoal` local setting | no (device-local) |
+| Balance, journal, fills, loyalty | Dexie ESI cache per Character (API-Derived Data, never synced through the backend, `GLOSSARY.md` glossary) | no |
+| Mining-tax links | Dexie `miningTaxAssignments` | synced elsewhere (Mining Tax) |
 
 ## Decisions (why)
 
@@ -276,14 +276,14 @@ Default Balance; EverMarks, no loyalty table on Balance; EverMarks tooltip; jour
 
 The LP Store page `/wallet/lp-store[/:corporationId]` (`src/routes/LoyaltyStore.tsx`) is a Wallet tab since `20261010-200446` (#3527), but is still documented in full in `market.md` (offers ranked by ISK/LP, hub and price basis, affordable-only default on, offer detail, LP Value setting, fee-netting profit formula `profit = revenue − salesTax − brokerFee − iskCost − requiredItemsCost − buildCost`). Only the Wallet side is specified here:
 
-| Hook                | Code                                                                | Behaviour                                                                                                                                                                              |
-| ------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LP table row / name | `Wallet.tsx:330-336`, `:753`                                        | name is accent `Link` to `/wallet/lp-store/<corporation_id>`; row click does the same; caret closes the row (DESIGN §6c). Show info for the corp is on the store page header, not here |
-| Scope gate          | `routeScopes.ts` (LP store entries ~37-41, 262-263 per `market.md`) | store pages need `esi-characters.read_loyalty.v1` even to browse a store with 0 LP (decision `20260929-224008`); Wallet itself stays ungated and shows a grant banner in the LP panel  |
-| Legacy URLs         | `src/app/legacyPaths.ts`, `App.tsx`                                 | `/wallet/loyalty[/:id]` and `/market/lp-store[/:id]` redirect to `/wallet/lp-store[/:id]`                                                                                              |
-| Command Palette     | `navDestinations.ts:96`                                             | "Loyalty points" alias finds Wallet › LP Store                                                                                                                                         |
-| Reuse elsewhere     | `features/loyalty/LpStoreLink.tsx:22`                               | icon link used by Appraisal's LP column and Blueprint Acquisition                                                                                                                      |
-| Cached LP for hints | `loyalty.ts:readCachedLoyaltyBalances`                              | palette's LP Stores group reads the cache; empty until the Wallet loyalty view has loaded once                                                                                         |
+| Hook | Code | Behaviour |
+| --- | --- | --- |
+| LP table row / name | `Wallet.tsx:330-336`, `:753` | name is accent `Link` to `/wallet/lp-store/<corporation_id>`; row click does the same; caret closes the row (DESIGN §6c). Show info for the corp is on the store page header, not here |
+| Scope gate | `routeScopes.ts` (LP store entries ~37-41, 262-263 per `market.md`) | store pages need `esi-characters.read_loyalty.v1` even to browse a store with 0 LP (decision `20260929-224008`); Wallet itself stays ungated and shows a grant banner in the LP panel |
+| Legacy URLs | `src/app/legacyPaths.ts`, `App.tsx` | `/wallet/loyalty[/:id]` and `/market/lp-store[/:id]` redirect to `/wallet/lp-store[/:id]` |
+| Command Palette | `navDestinations.ts:96` | "Loyalty points" alias finds Wallet › LP Store |
+| Reuse elsewhere | `features/loyalty/LpStoreLink.tsx:22` | icon link used by Appraisal's LP column and Blueprint Acquisition |
+| Cached LP for hints | `loyalty.ts:readCachedLoyaltyBalances` | palette's LP Stores group reads the cache; empty until the Wallet loyalty view has loaded once |
 
 Interview Qs (LP, wallet side): **Why are LP balances and the LP Store both on Wallet?** The balances live on Balance and the store is where they are spent, so the two sit on one page (`20261010-200446`, which reversed the Market placement of `20261002-145653`). **Why is EverMarks not in the LP table?** It is split out into the balance box and has no store. `loyalty.ts:36-43`. **What if the loyalty scope was never granted?** Wallet LP panel shows `GrantBanner`, and the store page's route gate asks for the grant.
 

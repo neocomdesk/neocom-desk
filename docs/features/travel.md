@@ -1,6 +1,6 @@
 # Travel (Route Safety, Thera / Turnur, Travel Settings)
 
-Progression group page `/travel` (last in the group). Two tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), and Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
+Progression group page `/travel` (last in the group). Five tabs (`TRAVEL_TABS`, `src/app/pageTabs.ts`): Route Safety (`/travel/route`, default for bare `/travel`), Map (`/travel/map`, `src/features/travel/starMap/README.md`), Pilot Lookup (`/travel/pilot`, see `docs/features/pilot-lookup.md`), Battles (`/travel/battles`, see Battles below) and Faction Warfare (`/travel/faction-warfare`, below); `/travel/hauling` redirects to Market's Hauling tab. Thera / Turnur is a modal on Route Safety (below), not a tab; an old `/travel/thera` link redirects to `/travel/route` (`legacyTravelLocation`, origin becomes `from`, `pref` kept). Settings > Travel edits the same stores as the Route rules panel.
 
 Glossary terms (GLOSSARY.md): Route Safety, Route strip, Quiet stretch, Stop, Leg, Hole jump, Ansiblex, Way to fly, Pinned way, Avoided Systems, Route Preference, Travel Settings, Jump Basis, Gank Chokepoint, Current System.
 
@@ -8,32 +8,33 @@ Principle in every Route Safety scope decision: conditions, never verdicts (`202
 
 ## Feature summary
 
-| Feature                              | Where                                      | Notes                                                                                                                                                                                                                                           |
-| ------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Route Safety itinerary               | `/travel/route`                            | One row per system on a stargate route: security, region, last-hour ESI jumps/ship/pod/NPC kills, zKillboard kills. Local graph, no per-row ESI.                                                                                                |
-| Start picker (From)                  | Stops panel                                | Defaults to Current System; saved in link `from`.                                                                                                                                                                                               |
-| Stops (up to 10)                     | Stops panel                                | Add, remove, drag-reorder (keyboard: Space + arrows). Link `stops`.                                                                                                                                                                             |
-| Optimize stop order                  | Stops panel                                | Exact Held-Karp under active route rules. Options: Return to start, Keep last stop last.                                                                                                                                                        |
-| Route rules panel                    | left column / below route on < xl          | Route Preference, security penalty, EDENCOM / Triglavian / pod-kill avoid, Avoided Systems, Thera/Turnur holes, Ansiblex. Edits synced Travel Settings in place.                                                                                |
-| Facts chips                          | top of route Panel                         | Jumps, by gate / wormholes / bridges, high/low/null counts, lowest sec, last-hour kills, chokepoints.                                                                                                                                           |
-| Route strip                          | below facts                                | One cell per system, security-coloured; chokepoint line, kill dot, hatched hole cell, dashed bridge cell.                                                                                                                                       |
-| Quiet-stretch fold                   | route table                                | 2+ consecutive middle systems with known-zero figures fold into one row; opens in place.                                                                                                                                                        |
-| Route table                          | route Panel                                | DataTable: System, Sec., Region, Last hour (ships · pods · jumps), zKillboard kills, Avoid. Row expands for NPC kills + off-route kill spots.                                                                                                   |
-| System note                          | route table row                            | The pilot's own plain-text note (500 characters) on a solar system, with its updated date; an icon beside the name opens it, a "Note" button adds one. Synced, account-wide (`sync.systemNotes`); never an input to routing or Avoided Systems. |
-| Avoid system dialog                  | row action                                 | Preview whole trip with system avoided; then save to Avoided Systems.                                                                                                                                                                           |
-| Legs                                 | multi-stop                                 | Collapsible per-leg sections with own header, table, ways panel.                                                                                                                                                                                |
-| Ways to fly                          | beside each leg                            | Gates only / Via Thera / Via Turnur / Via Ansiblex / planner's pick; clicking a box pins it (`pin`).                                                                                                                                            |
-| Hole jump rows                       | route table                                | Own row: warp-to system + signature + Copy, type, size, life, EVE-Scout age.                                                                                                                                                                    |
-| Ansiblex bridges                     | rules panel + dialog                       | Device-local list; find via character structure search or paste. One-jump connections.                                                                                                                                                          |
-| Set waypoints in game                | facts line                                 | Sends Stops to EVE client autopilot. Needs `esi-ui.write_waypoint.v1`.                                                                                                                                                                          |
-| Share link                           | URL                                        | Every setting in query params (see Link parameters).                                                                                                                                                                                            |
-| Thera / Turnur modal                 | Route rules: Browse open wormholes         | EVE-Scout open holes: exit, sec, region, fits, life left, jumps, signature, Use in route.                                                                                                                                                       |
-| Thera filters                        | Thera modal                                | Hub (with counts), Exit, Fits (local state, not in the URL); Reset filters. From and Route Preference are the page's.                                                                                                                           |
-| Use in route                         | Thera modal row                            | Pins that hole on leg 1 (`pinFirstLeg`), turns hole jumps on in the link only, closes the modal.                                                                                                                                                |
-| Jumps links elsewhere                | Assets, Market, Courier, BPC, entity links | Jump count opens Route Safety to that system.                                                                                                                                                                                                   |
-| Set waypoint / View route menu items | Market + BPC row menus, order detail       | One-place autopilot destination via `postAutopilotWaypoint`.                                                                                                                                                                                    |
-| Travel Settings                      | Settings > Travel                          | Preference, penalty, avoid rules, wormhole/bridge defaults, Avoided Systems.                                                                                                                                                                    |
-| Command palette                      | Ctrl/Cmd+K                                 | Only generic Pages entries; no travel commands.                                                                                                                                                                                                 |
+| Feature | Where | Notes |
+| --- | --- | --- |
+| Route Safety itinerary | `/travel/route` | One row per system on a stargate route: security, region, last-hour ESI jumps/ship/pod/NPC kills, zKillboard kills. Local graph, no per-row ESI. |
+| Start picker (From) | Stops panel | Defaults to Current System; saved in link `from`. |
+| Stops (up to 10) | Stops panel | Add, remove, drag-reorder (keyboard: Space + arrows). Link `stops`. |
+| Optimize stop order | Stops panel | Exact Held-Karp under active route rules. Options: Return to start, Keep last stop last. |
+| Route rules panel | left column / below route on < xl | Route Preference, security penalty, EDENCOM / Triglavian / pod-kill avoid, Avoided Systems, Thera/Turnur holes, Ansiblex. Edits synced Travel Settings in place. |
+| Facts chips | top of route Panel | Jumps, by gate / wormholes / bridges, high/low/null counts, lowest sec, last-hour kills, chokepoints. |
+| Route strip | below facts | One cell per system, security-coloured; chokepoint line, kill dot, hatched hole cell, dashed bridge cell. |
+| Quiet-stretch fold | route table | 2+ consecutive middle systems with known-zero figures fold into one row; opens in place. |
+| Route table | route Panel | DataTable: System, Sec., Region, Last hour (ships · pods · jumps), zKillboard kills, Avoid. Row expands for NPC kills + off-route kill spots. |
+| System note | route table row | The pilot's own plain-text note (500 characters) on a solar system, with its updated date; an icon beside the name opens it, a "Note" button adds one. Synced, account-wide (`sync.systemNotes`); never an input to routing or Avoided Systems. |
+| Avoid system dialog | row action | Preview whole trip with system avoided; then save to Avoided Systems. |
+| Legs | multi-stop | Collapsible per-leg sections with own header, table, ways panel. |
+| Ways to fly | beside each leg | Gates only / Via Thera / Via Turnur / Via Ansiblex / planner's pick; clicking a box pins it (`pin`). |
+| Hole jump rows | route table | Own row: warp-to system + signature + Copy, type, size, life, EVE-Scout age. |
+| Ansiblex bridges | rules panel + dialog | Device-local list; find via character structure search or paste. One-jump connections. |
+| Set waypoints in game | facts line | Sends Stops to EVE client autopilot. Needs `esi-ui.write_waypoint.v1`. |
+| Share link | URL | Every setting in query params (see Link parameters). |
+| Thera / Turnur modal | Route rules: Browse open wormholes | EVE-Scout open holes: exit, sec, region, fits, life left, jumps, signature, Use in route. |
+| Thera filters | Thera modal | Hub (with counts), Exit, Fits (local state, not in the URL); Reset filters. From and Route Preference are the page's. |
+| Use in route | Thera modal row | Pins that hole on leg 1 (`pinFirstLeg`), turns hole jumps on in the link only, closes the modal. |
+| Jumps links elsewhere | Assets, Market, Courier, BPC, entity links | Jump count opens Route Safety to that system. |
+| Set waypoint / View route menu items | Market + BPC row menus, order detail | One-place autopilot destination via `postAutopilotWaypoint`. |
+| Travel Settings | Settings > Travel | Preference, penalty, avoid rules, wormhole/bridge defaults, Avoided Systems. |
+| Battle Report | `/travel/battles/<System>/<when>` | Who fought, on which Side, and what they lost; see Battles below. |
+| Command palette | Ctrl/Cmd+K | Only generic Pages entries; no travel commands. |
 
 ## Purpose and user goal
 
@@ -72,20 +73,30 @@ Hauling is a Market tab again (`/market/hauling`, `20261021-211648-hauling-moves
 
 ## Data sources
 
-| Source                                                                | Used for                                                                                                                                                       | Code                                                                                                        |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Local stargate graph (SDE snapshot)                                   | Route, jumps, ways, distances                                                                                                                                  | `src/engine/route/jumpRoute.ts`, `src/features/route/localRoute.ts`                                         |
-| ESI `GET /universe/system_kills/`, `/universe/system_jumps/` (public) | Last-hour ship/pod/NPC kills and jumps for every system; 2 requests per visit, ETag, global cache (not per Character)                                          | `src/features/route/routeSafetyData.ts`                                                                     |
-| ESI `GET /incursions` (public)                                        | Incursions near you: every active Incursion; global cache to ESI expiry                                                                                        | `src/features/travel/incursionsData.ts`                                                                     |
-| ESI `POST /universe/names`                                            | Region names not in `regions.json`; constellation names for Incursions (`loadConstellationNames`, once per session)                                            | `loadRouteRegionNames`                                                                                      |
-| ESI `GET /universe/stargates/{id}`                                    | Names a kill's gate + `destination.system_id` for "on your path"; once per session                                                                             | `routeKillsData.ts`                                                                                         |
-| zKillboard `kills/regionID/{id}/pastSeconds/3600/`                    | Player kills last hour per region; concurrency 3, 5 min cache per region, paged (200/page, 5-page limit), per-system reads if region unknown or over the limit | `src/lib/zkillboard.ts` `readKillPages`, `useRouteKills.ts`, decisions `20261005-125019`, `20261224-041745` |
-| EVE-Scout `api.eve-scout.com/v2/public/signatures`                    | Thera/Turnur holes; 5 min memory cache; plain fetch, no custom headers; failed refresh keeps last good list                                                    | `src/lib/eveScout.ts`                                                                                       |
-| Dexie `ansiblexGates`                                                 | Known Ansiblex list; device-only, never synced/logged                                                                                                          | `ansiblexGates.ts`                                                                                          |
-| Synced settings (Firestore via `createSyncedSetting`)                 | Route Preference, penalty, avoid rules, hole settings                                                                                                          | `src/features/route/routeRules.ts`, `routeHoleSettings.ts`                                                  |
-| Local setting                                                         | Use jump bridges switch (`routeBridges`); picked Current System                                                                                                | `routeBridgeSettings.ts`, `currentSystem.ts`                                                                |
-| ESI `POST /ui/autopilot/waypoint` (`group: autopilot`)                | Set waypoints                                                                                                                                                  | `sendWaypoints.ts`, registry `postAutopilotWaypoint`                                                        |
-| ESI `GET /characters/{id}/search`, `/universe/structures/{id}`        | Ansiblex find                                                                                                                                                  | `ansiblexGates.ts`                                                                                          |
+| Source | Used for | Code |
+| --- | --- | --- |
+| Local stargate graph (SDE snapshot) | Route, jumps, ways, distances | `src/engine/route/jumpRoute.ts`, `src/features/route/localRoute.ts` |
+| ESI `GET /universe/system_kills/`, `/universe/system_jumps/` (public) | Last-hour ship/pod/NPC kills and jumps for every system; 2 requests per visit, ETag, global cache (not per Character) | `src/features/route/routeSafetyData.ts` |
+| ESI `GET /incursions` (public) | Incursions near you: every active Incursion; global cache to ESI expiry | `src/features/travel/incursionsData.ts` |
+| ESI `POST /universe/names` | Region names not in `regions.json`; constellation names for Incursions (`loadConstellationNames`, once per session) | `loadRouteRegionNames` |
+| ESI `GET /universe/stargates/{id}` | Names a kill's gate + `destination.system_id` for "on your path"; once per session | `routeKillsData.ts` |
+| Our kill store, `data.neocomdesk.com/kills/` (read first) | The same kills for the last hour and last 24 h, up to about 20 min old; zKillboard is asked only when the copy is over 30 min old, doesn't reach back far enough or fails | `killStore.ts` `readStoredRegionKills`/`readStoredSystemKills`, decision `20261224-044706` |
+| zKillboard `kills/regionID/{id}/pastSeconds/3600/` | Player kills last hour per region; concurrency 3, 5 min cache per region, paged (200/page, 5-page limit), per-system reads if region unknown or over the limit | `src/lib/zkillboard.ts` `readKillPages`, `useRouteKills.ts`, decisions `20261005-125019`, `20261224-041745` |
+| EVE-Scout `api.eve-scout.com/v2/public/signatures` | Thera/Turnur holes; 5 min memory cache; plain fetch, no custom headers; failed refresh keeps last good list | `src/lib/eveScout.ts` |
+| Dexie `ansiblexGates` | Known Ansiblex list; device-only, never synced/logged | `ansiblexGates.ts` |
+| Synced settings (Firestore via `createSyncedSetting`) | Route Preference, penalty, avoid rules, hole settings | `src/features/route/routeRules.ts`, `routeHoleSettings.ts` |
+| Local setting | Use jump bridges switch (`routeBridges`); picked Current System | `routeBridgeSettings.ts`, `currentSystem.ts` |
+| ESI `POST /ui/autopilot/waypoint` (`group: autopilot`) | Set waypoints | `sendWaypoints.ts`, registry `postAutopilotWaypoint` |
+| ESI `GET /characters/{id}/search`, `/universe/structures/{id}` | Ansiblex find | `ansiblexGates.ts` |
+
+## Faction Warfare (`/travel/faction-warfare`)
+
+Component `src/features/travel/factionWarfare/FactionWarfareTab.tsx`. Works logged out. Four cards pick one war (`?war=amarr-minmatar|caldari-gallente|guristas|angel`); `?system=<id>` highlights a system in the list and on the map.
+
+- **Warzone:** map, Closest to capture (contested share, 24 h change, Frontline / Command operations / Rearguard worked out from gates, `src/engine/factionWarfare/warzone.ts`), and 30 days of systems held by the leading side.
+- **Insurgency:** Race to win, map, and corruption and suppression per system.
+- **Data:** holders and contested share come live from ESI `/fw/systems`. The 24 h change, held history and insurgencies come from `faction-warfare/latest.json` on R2, saved every 15 min by the lawless systems job. The change column needs about a day of snapshots and hides when they are over an hour old; the chart needs two days, and days we did not save can be filled from EVE Ref (`public-data-faction-warfare-history.yml`, run by hand). Figures over an hour old carry a notice.
+- Decision: `20261224-160059-faction-warfare-tab-and-its-snapshot-job`.
 
 ## Route Safety (`/travel/route`)
 
@@ -93,15 +104,15 @@ Component `src/features/travel/RouteSafetyTab.tsx`. Layout: Stops panel and the 
 
 ### Link parameters (`src/features/route/routeSafetyLink.ts:56`, `ROUTE_PARAMS`)
 
-| Param                             | Meaning                                                                                                    |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `from`                            | Start system id; absent = Current System                                                                   |
-| `stops`                           | Ordered stop ids (max 10, dedup, order typed); legacy `to` still read                                      |
-| `opt`, `ret`, `keep`              | Optimize stop order, Return to start, Keep last stop last                                                  |
-| `pref`                            | Route Preference override; absent = saved default                                                          |
-| `wh`, `whsize`, `whlife`, `whhub` | Hole switch, ship size, min life (0-24 h), hubs override                                                   |
-| `jb`                              | Use jump bridges override                                                                                  |
-| `pin`                             | Per-leg pinned way, comma tokens (`gates`, `thera`, `turnur`, `ansiblex`, hole id), empty = planner's pick |
+| Param | Meaning |
+| --- | --- |
+| `from` | Start system id; absent = Current System |
+| `stops` | Ordered stop ids (max 10, dedup, order typed); legacy `to` still read |
+| `opt`, `ret`, `keep` | Optimize stop order, Return to start, Keep last stop last |
+| `pref` | Route Preference override; absent = saved default |
+| `wh`, `whsize`, `whlife`, `whhub` | Hole switch, ship size, min life (0-24 h), hubs override |
+| `jb` | Use jump bridges override |
+| `pin` | Per-leg pinned way, comma tokens (`gates`, `thera`, `turnur`, `ansiblex`, hole id), empty = planner's pick |
 
 Parameter edits `push` history (Back works). Unreadable pin tokens degrade to "not pinned".
 
@@ -109,15 +120,15 @@ Link builders: `routeToHref(systemId, fromId?, preference?)` (View route / jump 
 
 ### Page states (`RouteBody`, `RouteSafetyTab.tsx:373`)
 
-| State                        | Shown                                                                                                                                                    |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `incomplete`                 | `RouteSkeleton`: pickTitle, pickHint (or `ways.pickDestination` when a pin awaits a stop) and `aria-hidden` ghost rows; the preference cards show dashes |
-| `same-system`                | EmptyState (one stop = start)                                                                                                                            |
-| `no-route`                   | EmptyState (no stargate route; single stop)                                                                                                              |
-| `unknown`                    | EmptyState (stargate snapshot unreadable)                                                                                                                |
-| `loading`                    | Spinner                                                                                                                                                  |
-| `route`                      | Panel with facts, strip, status lines, leg(s)                                                                                                            |
-| status lines (`role=status`) | holes loading; holes unavailable (route gates-only, said so); ESI activity loading; ESI activity unavailable                                             |
+| State | Shown |
+| --- | --- |
+| `incomplete` | `RouteSkeleton`: pickTitle, pickHint (or `ways.pickDestination` when a pin awaits a stop) and `aria-hidden` ghost rows; the preference cards show dashes |
+| `same-system` | EmptyState (one stop = start) |
+| `no-route` | EmptyState (no stargate route; single stop) |
+| `unknown` | EmptyState (stargate snapshot unreadable) |
+| `loading` | Spinner |
+| `route` | Panel with facts, strip, status lines, leg(s) |
+| status lines (`role=status`) | holes loading; holes unavailable (route gates-only, said so); ESI activity loading; ESI activity unavailable |
 
 Multi-stop: an unreachable stop shows its leg's no-route message while other legs draw; facts line/strip wait for every leg; Optimize disabled (`optimizeBlocked`).
 
@@ -165,14 +176,14 @@ One row: the trip time (`TripTimeLine.tsx`; "Pick a route ship" with none; " · 
 
 ### Route table (`RouteSystemsTable.tsx`)
 
-| Column                   | Content                                                                                                                                                                                         |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| System                   | Name; "Gank Chokepoint" tag with hint                                                                                                                                                           |
-| Sec.                     | `SecurityStatus` (card corner on phone)                                                                                                                                                         |
-| Region                   | Name, truncated with tooltip                                                                                                                                                                    |
-| Last hour                | Ship kills (heat colour `shipKillHeatColor`: stops 3 yellow / 6 orange / 10 red) · pod kills (red when > 0) · jumps; J-space shows N/A with info tooltip; "—" for unknown                       |
+| Column | Content |
+| --- | --- |
+| System | Name; "Gank Chokepoint" tag with hint |
+| Sec. | `SecurityStatus` (card corner on phone) |
+| Region | Name, truncated with tooltip |
+| Last hour | Ship kills (heat colour `shipKillHeatColor`: stops 3 yellow / 6 orange / 10 red) · pod kills (red when > 0) · jumps; J-space shows N/A with info tooltip; "—" for unknown |
 | zKillboard (recentKills) | Count linking to `zkillboard.com/system/{id}`; on-path gate lines ("3 kills at Stargate (X), last one 32m ago"), tags "Interdictor or HIC on the mail" (nullsec only) and "Smartbombs involved" |
-| Avoid                    | Button per middle row (not start/stops/already-avoided)                                                                                                                                         |
+| Avoid | Button per middle row (not start/stops/already-avoided) |
 
 - Row expand: NPC kills count; zKillboard kill locations off the route ("elsewhere in the system" pool for unnamed planets/moons/belts/structures).
 - Quiet stretch fold header: "N systems, A → B, lowest X.X"; opens in place. Hole/bridge neighbours never fold; unknown/loading/J-space systems never fold.
@@ -233,15 +244,15 @@ Use in route (below) calls `onUse(holeId)`; `RouteSafetyTab` then writes `wh=1` 
 
 Table (`DataTable`, compact, default sort Jumps asc, `mobileSort`, expandable rows):
 
-| Column    | Notes                                                                                                                                                   |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Exit      | System + hub badge; sortable by name                                                                                                                    |
-| Sec.      | `SecurityStatus`, or class letters (C1..) for J-space                                                                                                   |
-| Region    |                                                                                                                                                         |
-| Fits      | Max ship size                                                                                                                                           |
-| Life left | Countdown; warning style at <= 2 h (`LIFE_WARNING_MS`); ticks per minute                                                                                |
-| Jumps     | From origin to exit by gate (before taking the hole): number, "no gate route", or "—"; stable sort so ties (every J-space hole) stay longest-life-first |
-| Signature | Hub-side signature, select-all; phone shows "hub sig -> exit sig"; Use in route `Button`                                                                |
+| Column | Notes |
+| --- | --- |
+| Exit | System + hub badge; sortable by name |
+| Sec. | `SecurityStatus`, or class letters (C1..) for J-space |
+| Region |  |
+| Fits | Max ship size |
+| Life left | Countdown; warning style at <= 2 h (`LIFE_WARNING_MS`); ticks per minute |
+| Jumps | From origin to exit by gate (before taking the hole): number, "no gate route", or "—"; stable sort so ties (every J-space hole) stay longest-life-first |
+| Signature | Hub-side signature, select-all; phone shows "hub sig -> exit sig"; Use in route `Button` |
 
 - Row expand: wormhole type, both signatures, exit's zKillboard page link, Use in route.
 - Use in route (`routeViaTarget`: K-space exits with a known gate route only): a visible `Button`, its label naming the hub and exit system.
@@ -251,6 +262,19 @@ Table (`DataTable`, compact, default sort Jumps asc, `mobileSort`, expandable ro
 - Data: one `loadTheraConnections()` per 5 min window; one `localJumpDistances` sweep from origin (never per-row route request); exit security from system snapshot.
 - Exit band: repo's security banding when snapshot knows it, else feed class (`hs/ls/ns/cN`); wormhole-named systems = J-space; unknown band is K-space but under no single band filter.
 - Engine: `src/engine/route/theraConnections.ts` (`buildTheraConnectionRows`, `filterTheraConnections`, `countTheraConnectionsByHub`, `longestLifeFirst`, `jumpsSortValue`). Hubs: Thera 31000005, Turnur 30002086.
+
+## Battles (`/travel/battles`, `src/features/travel/battle`)
+
+One fight on one page: system, time, ISK destroyed, up to three Sides, Others, and every loss. Short link `/battle/<System>/<YYYY-MM-DD-HHMM>` (EVE time) redirects here (`src/app/legacyPaths.ts`). Decision `20261224-160055`.
+
+- Fight and Sides: pure, `src/engine/losses/battle.ts` (`findBattle`, `findSides`, `buildBattle`); links: `battleLink.ts`.
+- Kills: `useBattle` reads six hours either side of the link's time from the kill store (`readStoredKillsBetween`), then zKillboard related (`fetchRelatedKills`). A fight under six hours old is read again every 5 minutes; a failed re-read keeps what is on screen.
+- Edit sides writes `sides=` to the URL; Share copies the short link with it. `sides=` naming nobody in the fight is ignored.
+- States: loading, no fight found, unknown system, read failed with Retry, Still going (last kill under 30 minutes ago), Sides edited.
+- Each Side groups by ship (default) or by pilot; the pick is remembered on this device (`battleView.ts`). By ship (`battleHulls`, `BattleHullList`): one row per hull with pilots flown, hulls lost and ISK lost, lost hulls first; a row opens to its pilots, their final blows in that hull and the killmails lost. By pilot: alliance or corporation rows open to their pilots (`BattlePilots`, from `battlePilots`). A Side with several groups has a chip per group that narrows it. Pilot names are asked for only when a row opens.
+- The ISK bar shows only when two or more parts of the fight lost something.
+- Bare `/travel/battles` opens a fight from a pasted kill link, or the fight with the most kills in the hour of a zKillboard related link (`BattleFinder`, `mainFightKill`). Pasting either link anywhere in the app does the same. The Kills nearby tab of a killmail links to its fight.
+- Stream mode (`?embed=1`) shows three lost ships per Side and the three biggest losses, without controls; an unreadable fight shows nothing.
 
 ## Settings > Travel (`src/features/settings/TravelSettingsPanel.tsx`)
 
@@ -266,17 +290,17 @@ Jump Basis (`src/features/route/jumpBasis.ts`): the one set of rules every jump 
 
 ## Entry points from other pages
 
-| Place                                                                    | Control                                                                                                                        | Behavior                                                                                                                                                                                                                                                                          |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/features/route/jumpsCell.tsx` -> `JumpsLink`                        | Jump-count cell of the Jump Range tables (Market Browser, Contract Search Items, BPC Sourcing), when the row passes a systemId | Count links to Route Safety to that system from Current System; tooltip "View route"; stops row click                                                                                                                                                                             |
-| `src/features/contractSearch/CourierResults.tsx:1225`                    | Courier jumps                                                                                                                  | Link from pickup system, with the board's Route Preference                                                                                                                                                                                                                        |
-| `src/features/market/OrderBookScopeBar.tsx:274`                          | Scope bar jumps                                                                                                                | `JumpsLink` to scope system                                                                                                                                                                                                                                                       |
-| `src/features/assets/assetBrowserRows.tsx:82`, `MarketOrderBook.tsx:161` | `PlaceJumpsLink`                                                                                                               | Resolves a station/structure to its system on click (`resolvePlaceSystemId`), then navigates; error text if structure off ACL                                                                                                                                                     |
-| `src/features/entities/EntityLink.tsx:138` `SystemLink`                  | Any solar-system name (Contract modals, Mining tax, Corp roster, hauling detail, etc.)                                         | Route Safety with that system as destination (DESIGN.md §6c entity default)                                                                                                                                                                                                       |
-| `SetDestinationButton` (`features/market/`)                              | Order detail + order book                                                                                                      | "Set destination" (one waypoint, clears others) + `ViewRouteButton`                                                                                                                                                                                                               |
-| `SetWaypointMenuItem`                                                    | Order row context menu, Open orders panel, BPC Sourcing row menu                                                               | "Set waypoint in game", or "Replace destination in game" once a waypoint was written in the last 6 hours; the Assets place menu also offers "Add waypoint in game" only then (menu stays open, shows outcome; disabled with reason without Character/scope) + `ViewRouteMenuItem` |
-| `useSetDestination` (`features/travel/useSetDestination.ts`)             | Shared hook                                                                                                                    | `locationId` must be a place (station/structure/system), never an item id; scope `esi-ui.write_waypoint.v1`                                                                                                                                                                       |
-| Thera modal Use in route                                                 | `pinFirstLeg`                                                                                                                  | See above                                                                                                                                                                                                                                                                         |
+| Place | Control | Behavior |
+| --- | --- | --- |
+| `src/features/route/jumpsCell.tsx` -> `JumpsLink` | Jump-count cell of the Jump Range tables (Market Browser, Contract Search Items, BPC Sourcing), when the row passes a systemId | Count links to Route Safety to that system from Current System; tooltip "View route"; stops row click |
+| `src/features/contractSearch/CourierResults.tsx:1225` | Courier jumps | Link from pickup system, with the board's Route Preference |
+| `src/features/market/OrderBookScopeBar.tsx:274` | Scope bar jumps | `JumpsLink` to scope system |
+| `src/features/assets/assetBrowserRows.tsx:82`, `MarketOrderBook.tsx:161` | `PlaceJumpsLink` | Resolves a station/structure to its system on click (`resolvePlaceSystemId`), then navigates; error text if structure off ACL |
+| `src/features/entities/EntityLink.tsx:138` `SystemLink` | Any solar-system name (Contract modals, Mining tax, Corp roster, hauling detail, etc.) | Route Safety with that system as destination (DESIGN.md §6c entity default) |
+| `SetDestinationButton` (`features/market/`) | Order detail + order book | "Set destination" (one waypoint, clears others) + `ViewRouteButton` |
+| `SetWaypointMenuItem` | Order row context menu, Open orders panel, BPC Sourcing row menu | "Set waypoint in game", or "Replace destination in game" once a waypoint was written in the last 6 hours; the Assets place menu also offers "Add waypoint in game" only then (menu stays open, shows outcome; disabled with reason without Character/scope) + `ViewRouteMenuItem` |
+| `useSetDestination` (`features/travel/useSetDestination.ts`) | Shared hook | `locationId` must be a place (station/structure/system), never an item id; scope `esi-ui.write_waypoint.v1` |
+| Thera modal Use in route | `pinFirstLeg` | See above |
 
 `useViewRoute` (`useViewRoute.ts`): resolve place's system, `navigate(routeToHref(systemId, null, preference))`; failed state "unavailable".
 
@@ -288,17 +312,17 @@ Jump Basis (`src/features/route/jumpBasis.ts`): the one set of rules every jump 
 
 Not a separate page: the planner is Route Safety. Split by layer.
 
-| Layer       | Path                                                                                                                                             | Role                                                                                                                      |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| Pure engine | `src/engine/route/jumpRoute.ts`                                                                                                                  | Dijkstra, step costs, sweeps                                                                                              |
-|             | `tripPlan.ts`                                                                                                                                    | stops, legs, Held-Karp order                                                                                              |
-|             | `legWays.ts`, `routeHoles.ts`, `ansiblex.ts`                                                                                                     | ways to fly, Thera/Turnur edges, bridge edges                                                                             |
-|             | `routeSafety.ts`, `routeSafetyTrip.ts`                                                                                                           | rows, facts, folds, trip assembly, step tags                                                                              |
-|             | `avoidRules.ts`, `chokepoints.ts`, `invasionSystems.ts`, `killHeat.ts`, `recentKills.ts`, `waypoints.ts`, `theraConnections.ts`, `jumpRange.ts`  | rules and per-row facts                                                                                                   |
-| Adapters    | `src/features/route/localRoute.ts`                                                                                                               | loads graph (`sde/jumpGraph`) + security snapshot, calls engine (`findLocalRoute`, `localJumpDistances`, `planLocalTrip`) |
-|             | `src/features/route/routeRules.ts`, `routeHoleSettings.ts`, `routeBridgeSettings.ts`, `jumpBasis.ts`                                             | settings stores and the one jump basis                                                                                    |
-|             | `src/features/travel/useRouteSafety.ts`, `useRouteHoles.ts`, `useRouteKills.ts`, `routeSafetyData.ts`, `routeKillsData.ts`, `routeSafetyKeys.ts` | data hooks and stable request keys                                                                                        |
-| UI          | `src/features/travel/RouteSafetyTab.tsx` and siblings                                                                                            | page                                                                                                                      |
+| Layer | Path | Role |
+| --- | --- | --- |
+| Pure engine | `src/engine/route/jumpRoute.ts` | Dijkstra, step costs, sweeps |
+|  | `tripPlan.ts` | stops, legs, Held-Karp order |
+|  | `legWays.ts`, `routeHoles.ts`, `ansiblex.ts` | ways to fly, Thera/Turnur edges, bridge edges |
+|  | `routeSafety.ts`, `routeSafetyTrip.ts` | rows, facts, folds, trip assembly, step tags |
+|  | `avoidRules.ts`, `chokepoints.ts`, `invasionSystems.ts`, `killHeat.ts`, `recentKills.ts`, `waypoints.ts`, `theraConnections.ts`, `jumpRange.ts` | rules and per-row facts |
+| Adapters | `src/features/route/localRoute.ts` | loads graph (`sde/jumpGraph`) + security snapshot, calls engine (`findLocalRoute`, `localJumpDistances`, `planLocalTrip`) |
+|  | `src/features/route/routeRules.ts`, `routeHoleSettings.ts`, `routeBridgeSettings.ts`, `jumpBasis.ts` | settings stores and the one jump basis |
+|  | `src/features/travel/useRouteSafety.ts`, `useRouteHoles.ts`, `useRouteKills.ts`, `routeSafetyData.ts`, `routeKillsData.ts`, `routeSafetyKeys.ts` | data hooks and stable request keys |
+| UI | `src/features/travel/RouteSafetyTab.tsx` and siblings | page |
 
 Graph: static SDE snapshot (`market/jumps.json`, ~8.5k systems, ~14k edges), keyed for every system including gateless J-space (`[]`), so "in the graph, no edges" = no stargate route and "not in graph" = not a system (decision `20260912-130200`, `jumpRoute.ts:18-24`). Zero ESI requests per route.
 
@@ -306,18 +330,18 @@ Graph: static SDE snapshot (`market/jumps.json`, ~8.5k systems, ~14k edges), key
 
 ### Flag options (what the user can set)
 
-| Option                                                      | Values                                                                               | Default                                                       | Stored                                                                   | Effect on planner                                                                                       |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Route Preference                                            | Prefer shorter / safer / less secure (`shortest`, `prefer-highsec`, `avoid-highsec`) | Prefer safer (`DEFAULT_ROUTE_PREFERENCE`, `routeRules.ts:37`) | synced `sync.routePreference`; link `pref` wins until the picker is used | step cost table below                                                                                   |
-| Security penalty                                            | integer 0-100                                                                        | 50 (`DEFAULT_SECURITY_PENALTY`, `jumpRoute.ts:84`)            | synced `sync.routeSecurityPenalty`                                       | `penaltyCost = exp(0.15 x penalty)`; ignored under Prefer shorter                                       |
-| Avoided Systems                                             | list of ids + switch (default on)                                                    | empty                                                         | synced list + `sync.avoidedSystemsEnabled`                               | +1e12 per avoided system entered                                                                        |
-| Avoid EDENCOM                                               | switch                                                                               | off                                                           | synced                                                                   | adds the 53 fortress + minor-victory ids to avoid                                                       |
-| Avoid Triglavian minor victory                              | switch                                                                               | off                                                           | synced                                                                   | adds that set (`invasionSystems.ts`, vendored from kybernaut.space; unchanged since 2020-10-13)         |
-| Avoid pod-kill systems                                      | switch + threshold 1-100                                                             | off, 3                                                        | synced                                                                   | adds systems whose last-hour ESI pod kills >= threshold; refreshed every 15 min (`POD_KILL_REFRESH_MS`) |
-| Thera/Turnur holes                                          | switch, ship size (small..capital), min life 0-24 h, hubs                            | off, medium, 1 h, all                                         | synced one key each; link `wh/whsize/whlife/whhub`                       | extra edges + free hub                                                                                  |
-| Use jump bridges                                            | switch                                                                               | off                                                           | device-local `routeBridges`; link `jb`                                   | known Ansiblex as extra edges                                                                           |
-| Optimize stop order / Return to start / Keep last stop last | switches                                                                             | off                                                           | link only (`opt/ret/keep`)                                               | Held-Karp                                                                                               |
-| Pin per leg                                                 | gates / thera / turnur / ansiblex / hole id                                          | none                                                          | link `pin`                                                               | forces a way for that leg                                                                               |
+| Option | Values | Default | Stored | Effect on planner |
+| --- | --- | --- | --- | --- |
+| Route Preference | Prefer shorter / safer / less secure (`shortest`, `prefer-highsec`, `avoid-highsec`) | Prefer safer (`DEFAULT_ROUTE_PREFERENCE`, `routeRules.ts:37`) | synced `sync.routePreference`; link `pref` wins until the picker is used | step cost table below |
+| Security penalty | integer 0-100 | 50 (`DEFAULT_SECURITY_PENALTY`, `jumpRoute.ts:84`) | synced `sync.routeSecurityPenalty` | `penaltyCost = exp(0.15 x penalty)`; ignored under Prefer shorter |
+| Avoided Systems | list of ids + switch (default on) | empty | synced list + `sync.avoidedSystemsEnabled` | +1e12 per avoided system entered |
+| Avoid EDENCOM | switch | off | synced | adds the 53 fortress + minor-victory ids to avoid |
+| Avoid Triglavian minor victory | switch | off | synced | adds that set (`invasionSystems.ts`, vendored from kybernaut.space; unchanged since 2020-10-13) |
+| Avoid pod-kill systems | switch + threshold 1-100 | off, 3 | synced | adds systems whose last-hour ESI pod kills >= threshold; refreshed every 15 min (`POD_KILL_REFRESH_MS`) |
+| Thera/Turnur holes | switch, ship size (small..capital), min life 0-24 h, hubs | off, medium, 1 h, all | synced one key each; link `wh/whsize/whlife/whhub` | extra edges + free hub |
+| Use jump bridges | switch | off | device-local `routeBridges`; link `jb` | known Ansiblex as extra edges |
+| Optimize stop order / Return to start / Keep last stop last | switches | off | link only (`opt/ret/keep`) | Held-Karp |
+| Pin per leg | gates / thera / turnur / ansiblex / hole id | none | link `pin` | forces a way for that leg |
 
 Settings that are edited on this page (preference, penalty, avoid rules, hole/bridge defaults) are the saved defaults, so they change every jump count in the app (`20261003-161302` as amended by `20261006-143832`; `20261004-161245`).
 
@@ -325,11 +349,11 @@ Settings that are edited on this page (preference, penalty, avoid rules, hole/br
 
 Cost is charged for the system entered. `raw` security, highsec line `0.45` (`HIGHSEC_FROM`, rounds to 0.5 shown).
 
-| Preference                              | raw <= 0.0 (null) | unknown security | in wanted band | in unwanted band |
-| --------------------------------------- | ----------------- | ---------------- | -------------- | ---------------- |
-| shortest, or no security lookup         | 1                 | 1                | 1              | 1                |
-| prefer-highsec (wanted: raw >= 0.45)    | 2 x P             | P                | 0.9            | P                |
-| avoid-highsec (wanted: raw < 0.45, > 0) | 2 x P             | P                | 0.9            | P                |
+| Preference | raw <= 0.0 (null) | unknown security | in wanted band | in unwanted band |
+| --- | --- | --- | --- | --- |
+| shortest, or no security lookup | 1 | 1 | 1 | 1 |
+| prefer-highsec (wanted: raw >= 0.45) | 2 x P | P | 0.9 | P |
+| avoid-highsec (wanted: raw < 0.45, > 0) | 2 x P | P | 0.9 | P |
 
 P = `exp(0.15 x penalty)`. Worked values: penalty 0 gives P=1 (null 2, wanted 0.9; so penalty 0 is not quite Prefer shorter); penalty 50 gives P ~ 1808 (null ~ 3616); penalty 100 gives P ~ 3.27e6 (null ~ 6.5e6). Unknown security is charged as unwanted (never claims safety). Under Prefer less secure, nullsec still costs 2 x P, so it routes through lowsec before nullsec. Avoided system adds `AVOIDED_PENALTY = 1e12` (`jumpRoute.ts:98`), chosen above any possible security total so crossing one fewer avoided system always wins; avoidance is a cost, never a wall; an avoided origin/destination changes nothing.
 
@@ -396,96 +420,96 @@ Sequence = each leg's end Stop in flying order (optimized order, plus home with 
 
 ## Persistence and sync
 
-| State                                                       | Where                                                                                                                                                                                                | Synced                                       |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Route Preference, penalty, avoid rules, threshold, switches | synced settings `sync.*` (Firestore via `createSyncedSetting`)                                                                                                                                       | yes, one key each                            |
-| Avoided Systems ids                                         | synced `sync.avoidedSystems` (ids only)                                                                                                                                                              | yes                                          |
-| Hole settings (4 keys)                                      | synced                                                                                                                                                                                               | yes                                          |
-| Use jump bridges                                            | local setting `routeBridges`                                                                                                                                                                         | no                                           |
-| Ansiblex list                                               | Dexie `ansiblexGates` (`src/db/index.ts:1445`), keyed `search:<structureId>` or `paste:<pair>`                                                                                                       | never (private structure access; not logged) |
-| Picked Current System                                       | local setting `currentSystemPicks`, per Character; applies until the game reports a different system than when picked (`src/engine/route/jumpRange.ts:75`, `src/features/route/currentSystem.ts:36`) | no                                           |
-| From, Stops, order flags, pins, per-view overrides          | URL query                                                                                                                                                                                            | via link only                                |
-| ESI kills/jumps feeds                                       | Dexie cache, `GLOBAL_CACHE_CHARACTER_ID`, ETag conditional                                                                                                                                           | no                                           |
-| zKillboard, EVE-Scout                                       | memory only                                                                                                                                                                                          | no                                           |
-| Character's current system                                  | ESI cache `characterLocation`, fetched once per load                                                                                                                                                 | no                                           |
+| State | Where | Synced |
+| --- | --- | --- |
+| Route Preference, penalty, avoid rules, threshold, switches | synced settings `sync.*` (Firestore via `createSyncedSetting`) | yes, one key each |
+| Avoided Systems ids | synced `sync.avoidedSystems` (ids only) | yes |
+| Hole settings (4 keys) | synced | yes |
+| Use jump bridges | local setting `routeBridges` | no |
+| Ansiblex list | Dexie `ansiblexGates` (`src/db/index.ts:1445`), keyed `search:<structureId>` or `paste:<pair>` | never (private structure access; not logged) |
+| Picked Current System | local setting `currentSystemPicks`, per Character; applies until the game reports a different system than when picked (`src/engine/route/jumpRange.ts:75`, `src/features/route/currentSystem.ts:36`) | no |
+| From, Stops, order flags, pins, per-view overrides | URL query | via link only |
+| ESI kills/jumps feeds | Dexie cache, `GLOBAL_CACHE_CHARACTER_ID`, ETag conditional | no |
+| zKillboard, EVE-Scout | memory only | no |
+| Character's current system | ESI cache `characterLocation`, fetched once per load | no |
 
 ## State matrix (Route Safety)
 
-| Condition                                                                    | Result                                                                                 |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| No From and no game location (no `esi-location.read_location.v1` or offline) | picker label "Pick a system"; `incomplete` EmptyState                                  |
-| Hydration (rules, holes, bridges, pod kills) not finished                    | route not planned (no "draw once on defaults")                                         |
-| Stargate snapshot unreadable                                                 | `unknown` EmptyState (not "no route")                                                  |
-| ESI feeds loading                                                            | route shows; status line; kill figures "—"                                             |
-| One feed null                                                                | facts that need it withheld; figures unknown never zero; "activity unavailable" status |
-| EVE-Scout loading (holes on)                                                 | gate route shown, status line says so; hole/hub pins show `no-list`                    |
-| EVE-Scout unreachable                                                        | gates only, said so; Thera modal shows Retry EmptyState                                |
-| zKillboard row fails / 429                                                   | that row "unavailable"; walk continues; retry only on next walk                        |
-| Stop unreachable (multi)                                                     | that leg no-route, other legs draw, facts/strip wait, Optimize off                     |
-| Pod-kill feed unreadable with rule on                                        | rule drops; warning in rules panel                                                     |
-| Settings hydrating                                                           | rules panel spinner, controls not clickable                                            |
+| Condition | Result |
+| --- | --- |
+| No From and no game location (no `esi-location.read_location.v1` or offline) | picker label "Pick a system"; `incomplete` EmptyState |
+| Hydration (rules, holes, bridges, pod kills) not finished | route not planned (no "draw once on defaults") |
+| Stargate snapshot unreadable | `unknown` EmptyState (not "no route") |
+| ESI feeds loading | route shows; status line; kill figures "—" |
+| One feed null | facts that need it withheld; figures unknown never zero; "activity unavailable" status |
+| EVE-Scout loading (holes on) | gate route shown, status line says so; hole/hub pins show `no-list` |
+| EVE-Scout unreachable | gates only, said so; Thera modal shows Retry EmptyState |
+| zKillboard row fails / 429 | that row "unavailable"; walk continues; retry only on next walk |
+| Stop unreachable (multi) | that leg no-route, other legs draw, facts/strip wait, Optimize off |
+| Pod-kill feed unreadable with rule on | rule drops; warning in rules panel |
+| Settings hydrating | rules panel spinner, controls not clickable |
 
 ## Mobile vs desktop
 
-| Area            | Desktop                                                                               | Phone / narrow                                                                            |
-| --------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Layout          | Stops and cards on top; route + right column (Route rules, Incursions) from `xl` 1280 | column stacks under the route; order Stops, cards, route, Route rules, Incursions (#2591) |
-| Stops           | full list                                                                             | one line "Start -> N stops" with Edit/Done (open while no stops, #2519)                   |
-| Route rules     | full                                                                                  | folded with `ActiveRuleChips`                                                             |
-| Route table     | DataTable columns                                                                     | dense cards, sec in corner, zero kill counts omitted                                      |
-| Ways            | beside rows at container >= `@5xl`                                                    | above rows 2-3 across; phone folded with Compare/Hide                                     |
-| Set waypoints   | right end of facts line                                                               | full width                                                                                |
-| Thera modal     | `wide` dialog; filters Hub segmented + Exit, Fits selects                             | `sheet-full` sheet; filters wrap, same control size; sort via `mobileSort`                |
-| Thera signature | sig                                                                                   | "hub sig -> exit sig"                                                                     |
+| Area | Desktop | Phone / narrow |
+| --- | --- | --- |
+| Layout | Stops and cards on top; route + right column (Route rules, Incursions) from `xl` 1280 | column stacks under the route; order Stops, cards, route, Route rules, Incursions (#2591) |
+| Stops | full list | one line "Start -> N stops" with Edit/Done (open while no stops, #2519) |
+| Route rules | full | folded with `ActiveRuleChips` |
+| Route table | DataTable columns | dense cards, sec in corner, zero kill counts omitted |
+| Ways | beside rows at container >= `@5xl` | above rows 2-3 across; phone folded with Compare/Hide |
+| Set waypoints | right end of facts line | full width |
+| Thera modal | `wide` dialog; filters Hub segmented + Exit, Fits selects | `sheet-full` sheet; filters wrap, same control size; sort via `mobileSort` |
+| Thera signature | sig | "hub sig -> exit sig" |
 
 ## Permissions
 
-| Feature                       | Scope                                                                     | Missing grant                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Route, Thera, strip, kills    | none (public ESI, zKillboard, EVE-Scout)                                  | n/a; page still needs an active Character (`Travel.tsx:36`, else redirects to `/characters`) |
-| Current System (default From) | `esi-location.read_location.v1` (group characterDetails)                  | 403 not treated as auth failure; user picks a system by hand                                 |
-| Set waypoints                 | `esi-ui.write_waypoint.v1` (Permission "Autopilot waypoints", default-on) | button `aria-disabled` + tooltip; GrantBanner with Grant for chosen Character                |
-| Ansiblex find                 | `esi-search.search_structures.v1` + `esi-universe.read_structures.v1`     | Character shows "needs grant" + Grant; never searched; paste works                           |
+| Feature | Scope | Missing grant |
+| --- | --- | --- |
+| Route, Thera, strip, kills | none (public ESI, zKillboard, EVE-Scout) | n/a; page still needs an active Character (`Travel.tsx:36`, else redirects to `/characters`) |
+| Current System (default From) | `esi-location.read_location.v1` (group characterDetails) | 403 not treated as auth failure; user picks a system by hand |
+| Set waypoints | `esi-ui.write_waypoint.v1` (Permission "Autopilot waypoints", default-on) | button `aria-disabled` + tooltip; GrantBanner with Grant for chosen Character |
+| Ansiblex find | `esi-search.search_structures.v1` + `esi-universe.read_structures.v1` | Character shows "needs grant" + Grant; never searched; paste works |
 
 ## Test coverage map
 
-| Behavior                                                                      | Test                                                                                                                                            |
-| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Penalty costs, avoid > penalty, gate tie, unknown id, sweep == pair           | `src/engine/route/jumpRoute.test.ts` (penalty 0/50 and 0.45 raw cases)                                                                          |
-| Held-Karp exact vs brute force, ties, return/keep, 10 stops fast, unreachable | `tripPlan.test.ts`                                                                                                                              |
-| Hole filters, free hub, holeBetween                                           | `routeHoles.test.ts`                                                                                                                            |
-| Ways, pins (`closed`, `no-hole`, `no-bridge`), never back out hole            | `legWays.test.ts`                                                                                                                               |
-| Unknown vs zero, J-space, fold rules, strip keys, trip dedup                  | `routeSafety.test.ts`                                                                                                                           |
-| Trip assembly, step tagging                                                   | `routeSafetyTrip.test.ts`                                                                                                                       |
-| Avoid list, preview outcome, list-only                                        | `avoidRules.test.ts`                                                                                                                            |
-| Ansiblex parse/errors/found rules                                             | `ansiblex.test.ts`, `ansiblexGates.test.ts`, `AnsiblexGatesDialog.test.tsx`                                                                     |
-| Waypoint cut-offs                                                             | `waypoints.test.ts`, `sendWaypoints.test.ts`, `SetWaypoints.test.tsx`                                                                           |
-| Thera bands, jumps states, filter, hub counts, ordering                       | `theraConnections.test.ts`                                                                                                                      |
-| Bubble/smartbomb tags, grouping, on-path                                      | `recentKills.test.ts`, `routeKillsData.test.ts`                                                                                                 |
-| Link codec                                                                    | `routeSafetyLink.test.ts`; keys `routeSafetyKeys.test.ts`                                                                                       |
-| Strip                                                                         | `RouteStrip.test.tsx`; jump links `jumpsCell.test.tsx`                                                                                          |
-| Heat ramp, chokepoint list                                                    | `killHeat.test.ts`, `chokepoints.test.ts`                                                                                                       |
-| Not covered by a dedicated test (from file list)                              | `RouteSafetyTab.tsx`, `StopsPanel.tsx`, `AvoidSystemDialog.tsx`, `TripLegs.tsx`, `LegWays.tsx` have no sibling `.test.tsx`; e2e specs may cover |
+| Behavior | Test |
+| --- | --- |
+| Penalty costs, avoid > penalty, gate tie, unknown id, sweep == pair | `src/engine/route/jumpRoute.test.ts` (penalty 0/50 and 0.45 raw cases) |
+| Held-Karp exact vs brute force, ties, return/keep, 10 stops fast, unreachable | `tripPlan.test.ts` |
+| Hole filters, free hub, holeBetween | `routeHoles.test.ts` |
+| Ways, pins (`closed`, `no-hole`, `no-bridge`), never back out hole | `legWays.test.ts` |
+| Unknown vs zero, J-space, fold rules, strip keys, trip dedup | `routeSafety.test.ts` |
+| Trip assembly, step tagging | `routeSafetyTrip.test.ts` |
+| Avoid list, preview outcome, list-only | `avoidRules.test.ts` |
+| Ansiblex parse/errors/found rules | `ansiblex.test.ts`, `ansiblexGates.test.ts`, `AnsiblexGatesDialog.test.tsx` |
+| Waypoint cut-offs | `waypoints.test.ts`, `sendWaypoints.test.ts`, `SetWaypoints.test.tsx` |
+| Thera bands, jumps states, filter, hub counts, ordering | `theraConnections.test.ts` |
+| Bubble/smartbomb tags, grouping, on-path | `recentKills.test.ts`, `routeKillsData.test.ts` |
+| Link codec | `routeSafetyLink.test.ts`; keys `routeSafetyKeys.test.ts` |
+| Strip | `RouteStrip.test.tsx`; jump links `jumpsCell.test.tsx` |
+| Heat ramp, chokepoint list | `killHeat.test.ts`, `chokepoints.test.ts` |
+| Not covered by a dedicated test (from file list) | `RouteSafetyTab.tsx`, `StopsPanel.tsx`, `AvoidSystemDialog.tsx`, `TripLegs.tsx`, `LegWays.tsx` have no sibling `.test.tsx`; e2e specs may cover |
 
 ## Decision links (why)
 
-| Decision                                                     | Gist                                                                                                                                                      |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `20260929-234357`                                            | Travel/Intel in scope; ungated but signed-in; two ESI requests per visit                                                                                  |
-| `20260912-172628`                                            | conditions, never verdicts; unknown never zero                                                                                                            |
-| `20260912-130200`                                            | local stargate graph; key per system incl. gateless                                                                                                       |
-| `20260930-165116`                                            | one route vocabulary; CCP route costs                                                                                                                     |
-| `20260930-153212`                                            | Avoided Systems hand-entered (ESI cannot read in-game list), synced, cost not wall                                                                        |
-| `20260930-002219` / `20261005-125019`                        | zKillboard per region (supersedes per system); stargate names via `/universe/stargates/{id}`                                                              |
-| `20261003-161302` / `20261006-143832`                        | rules panel edits Travel Settings in place; preference saves the default                                                                                  |
-| `20261003-173108`                                            | up to 10 stops, exact optimizer, cost not jumps, typed order wins ties                                                                                    |
-| `20261003-175151`                                            | waypoint scope as its own default-on Permission; stops in flying order; cut at hole/bridge                                                                |
-| `20261003-181618`                                            | hub entry free of security cost; Route Safety-only at the time                                                                                            |
-| `20261004-161245`                                            | every jump count uses the local graph + saved hole/bridge settings (Jump Basis)                                                                           |
-| `20261003-204009`                                            | Ansiblex find + paste, device-local                                                                                                                       |
-| `20261004-122315`                                            | step kind decided once; gate beats hole/bridge                                                                                                            |
-| `20261003-190356` / `20261004-213447`                        | Thera slim table, exit filter in URL `space`, filters as selects (the URL params and the From and Route selects went with the tab: see `20261014-120143`) |
-| `20261002-145653-lp-store-under-market-pilot-lookup-its-own` | Pilot Lookup left Travel                                                                                                                                  |
+| Decision | Gist |
+| --- | --- |
+| `20260929-234357` | Travel/Intel in scope; ungated but signed-in; two ESI requests per visit |
+| `20260912-172628` | conditions, never verdicts; unknown never zero |
+| `20260912-130200` | local stargate graph; key per system incl. gateless |
+| `20260930-165116` | one route vocabulary; CCP route costs |
+| `20260930-153212` | Avoided Systems hand-entered (ESI cannot read in-game list), synced, cost not wall |
+| `20260930-002219` / `20261005-125019` | zKillboard per region (supersedes per system); stargate names via `/universe/stargates/{id}` |
+| `20261003-161302` / `20261006-143832` | rules panel edits Travel Settings in place; preference saves the default |
+| `20261003-173108` | up to 10 stops, exact optimizer, cost not jumps, typed order wins ties |
+| `20261003-175151` | waypoint scope as its own default-on Permission; stops in flying order; cut at hole/bridge |
+| `20261003-181618` | hub entry free of security cost; Route Safety-only at the time |
+| `20261004-161245` | every jump count uses the local graph + saved hole/bridge settings (Jump Basis) |
+| `20261003-204009` | Ansiblex find + paste, device-local |
+| `20261004-122315` | step kind decided once; gate beats hole/bridge |
+| `20261003-190356` / `20261004-213447` | Thera slim table, exit filter in URL `space`, filters as selects (the URL params and the From and Route selects went with the tab: see `20261014-120143`) |
+| `20261002-145653-lp-store-under-market-pilot-lookup-its-own` | Pilot Lookup left Travel |
 
 ## Interview Q&A
 

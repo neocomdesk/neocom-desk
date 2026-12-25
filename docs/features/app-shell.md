@@ -4,31 +4,31 @@ Everything around the feature pages: router and route table, the signed-in `Layo
 
 ## Feature table
 
-| Feature                                                                  | URL / trigger                                                                       | Code                                                                                                                  | Persistence                           | Scope                                |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------ |
-| Route table, signed-in shell, gates                                      | all                                                                                 | `src/app/App.tsx:151,229,133`                                                                                         | -                                     | per route (`src/app/routeScopes.ts`) |
-| Desktop left rail with groups, per-page view carets, Go to button        | `md`+ (`min-width: 48rem`)                                                          | `src/app/RailNav.tsx`, `src/app/Layout.tsx:337`                                                                       | hidden list synced (`sync.navHidden`) | lock dots from `useLockedRoutes`     |
-| Phone bottom tab bar (4 chosen + More)                                   | below `md`                                                                          | `src/app/Layout.tsx`, `src/lib/mobileTabs.ts`                                                                         | device-local `mobileTabs`             | lock dots                            |
-| More sheet (search, Recent, grouped tiles, Settings/Help/Character rows) | tab bar "More"                                                                      | `src/app/MobileMoreSheet.tsx`                                                                                         | Recent device-local `navRecent`       | lock dots                            |
-| Hide pages and views you don't use                                       | rail foot "Hide pages you don't use"; More sheet "Hide pages you don't use"         | `src/app/navRail.ts`, `src/app/navPreferences.ts`, `NavItem.tsx:175`                                                  | synced                                | -                                    |
-| Phone tab bar picker                                                     | Settings › Display (phone only)                                                     | `src/routes/Settings.tsx:600`                                                                                         | device-local                          | -                                    |
-| Character switcher                                                       | rail footer portrait, More sheet portrait row, keys `G` `C`, palette, `/characters` | `src/app/Layout.tsx:170`, `src/routes/Characters.tsx:1177`                                                            | active Character in Dexie             | -                                    |
-| `?character=<id>` alert deep link                                        | any URL                                                                             | `src/app/AlertCharacterSwitch.tsx`                                                                                    | -                                     | -                                    |
-| Command palette                                                          | Go to button, Ctrl/Cmd+K                                                            | `src/features/commandPalette/*` (see `command-palette.md`)                                                            | -                                     | -                                    |
-| Keyboard shortcuts                                                       | `G` then a letter, `?`, `Esc`                                                       | `src/lib/shortcuts.ts:152`, `src/app/useKeyboardShortcuts.ts`                                                         | none                                  | -                                    |
-| Global paste router                                                      | Ctrl/Cmd+V outside a field                                                          | `src/app/GlobalPasteRouter.tsx`                                                                                       | none                                  | -                                    |
-| ScopeGate / ReauthBanner / GrantNote / grant notices                     | locked routes, degraded figures                                                     | `src/app/ScopeGate.tsx`, `src/app/GrantNote.tsx`, `src/app/AuthFailureNotice.tsx`, `src/app/StandingsScopeNotice.tsx` | standings dismissal in `localStorage` | per route/endpoint                   |
-| Permissions panel; Customize permissions dialog                          | Settings › Permissions; Login and Characters "Add" split menu                       | `src/features/permissions/*`                                                                                          | selection device-local                | all 15 Permissions                   |
-| Install Prompt                                                           | phones/tablets, once                                                                | `src/app/InstallPrompt.tsx`, `installPromptRules.ts`                                                                  | `installPrompt.seen`                  | -                                    |
-| Boot update flow                                                         | invisible                                                                           | `src/app/bootUpdate.ts`, `src/app/forceUpdate.ts`                                                                     | service worker                        | -                                    |
-| Boot screen + stall recovery                                             | cold load                                                                           | `src/app/BootScreen.tsx`, `bootRecovery.ts`, `bootStallReport.ts`                                                     | -                                     | -                                    |
-| Error boundary, Not found, `/error` probe                                | render throw, bad URL                                                               | `src/app/ErrorBoundary.tsx`, `src/routes/NotFound.tsx`, `src/routes/ErrorProbe.tsx`                                   | -                                     | -                                    |
-| Document title                                                           | every route                                                                         | `src/app/documentTitle.ts`, `DocumentTitleTracker.tsx`                                                                | -                                     | -                                    |
-| Legacy path redirects                                                    | old URLs                                                                            | `src/app/legacyPaths.ts`, `LegacyPathRedirect.tsx`                                                                    | -                                     | -                                    |
-| Analytics page views                                                     | every route change                                                                  | `src/app/AnalyticsPageViewTracker.tsx`, `src/app/analytics.ts`                                                        | -                                     | -                                    |
-| Sync dot / error note / prefetch dot                                     | rail header; page top                                                               | see `sync-backup.md`                                                                                                  | -                                     | -                                    |
-| Help & FAQ page                                                          | `/help` (`/help/shortcuts` default, `/help/faq`, `/help/support`)                   | `src/routes/Help.tsx:15`                                                                                              | open FAQ items in memory              | -                                    |
-| Settings (pointer)                                                       | `/settings`                                                                         | `src/routes/Settings.tsx`                                                                                             | -                                     | -                                    |
+| Feature | URL / trigger | Code | Persistence | Scope |
+| --- | --- | --- | --- | --- |
+| Route table, signed-in shell, gates | all | `src/app/App.tsx:151,229,133` | - | per route (`src/app/routeScopes.ts`) |
+| Desktop left rail with groups, per-page view carets, Go to button | `md`+ (`min-width: 48rem`) | `src/app/RailNav.tsx`, `src/app/Layout.tsx:337` | hidden list synced (`sync.navHidden`) | lock dots from `useLockedRoutes` |
+| Phone bottom tab bar (4 chosen + More) | below `md` | `src/app/Layout.tsx`, `src/lib/mobileTabs.ts` | device-local `mobileTabs` | lock dots |
+| More sheet (search, Recent, grouped tiles, Settings/Help/Character rows) | tab bar "More" | `src/app/MobileMoreSheet.tsx` | Recent device-local `navRecent` | lock dots |
+| Hide pages and views you don't use | rail foot "Hide pages you don't use"; More sheet "Hide pages you don't use" | `src/app/navRail.ts`, `src/app/navPreferences.ts`, `NavItem.tsx:175` | synced | - |
+| Phone tab bar picker | Settings › Display (phone only) | `src/routes/Settings.tsx:600` | device-local | - |
+| Character switcher | rail footer portrait, More sheet portrait row, keys `G` `C`, palette, `/characters` | `src/app/Layout.tsx:170`, `src/routes/Characters.tsx:1177` | active Character in Dexie | - |
+| `?character=<id>` alert deep link | any URL | `src/app/AlertCharacterSwitch.tsx` | - | - |
+| Command palette | Go to button, Ctrl/Cmd+K | `src/features/commandPalette/*` (see `command-palette.md`) | - | - |
+| Keyboard shortcuts | `G` then a letter, `?`, `Esc` | `src/lib/shortcuts.ts:152`, `src/app/useKeyboardShortcuts.ts` | none | - |
+| Global paste router | Ctrl/Cmd+V outside a field | `src/app/GlobalPasteRouter.tsx` | none | - |
+| ScopeGate / ReauthBanner / GrantNote / grant notices | locked routes, degraded figures | `src/app/ScopeGate.tsx`, `src/app/GrantNote.tsx`, `src/app/AuthFailureNotice.tsx`, `src/app/StandingsScopeNotice.tsx` | standings dismissal in `localStorage` | per route/endpoint |
+| Permissions panel; Customize permissions dialog | Settings › Permissions; Login and Characters "Add" split menu | `src/features/permissions/*` | selection device-local | all 15 Permissions |
+| Install Prompt | phones/tablets, once | `src/app/InstallPrompt.tsx`, `installPromptRules.ts` | `installPrompt.seen` | - |
+| Boot update flow | invisible | `src/app/bootUpdate.ts`, `src/app/forceUpdate.ts` | service worker | - |
+| Boot screen + stall recovery | cold load | `src/app/BootScreen.tsx`, `bootRecovery.ts`, `bootStallReport.ts` | - | - |
+| Error boundary, Not found, `/error` probe | render throw, bad URL | `src/app/ErrorBoundary.tsx`, `src/routes/NotFound.tsx`, `src/routes/ErrorProbe.tsx` | - | - |
+| Document title | every route | `src/app/documentTitle.ts`, `DocumentTitleTracker.tsx` | - | - |
+| Legacy path redirects | old URLs | `src/app/legacyPaths.ts`, `LegacyPathRedirect.tsx` | - | - |
+| Analytics page views | every route change | `src/app/AnalyticsPageViewTracker.tsx`, `src/app/analytics.ts` | - | - |
+| Sync dot / error note / prefetch dot | rail header; page top | see `sync-backup.md` | - | - |
+| Help & FAQ page | `/help` (`/help/shortcuts` default, `/help/faq`, `/help/support`) | `src/routes/Help.tsx:15` | open FAQ items in memory | - |
+| Settings (pointer) | `/settings` | `src/routes/Settings.tsx` | - | - |
 
 ## Purpose and user goal
 
@@ -126,7 +126,7 @@ Guards: ignored with Ctrl/Meta/Alt held; ignored while typing in input/textarea/
 
 Help › Shortcuts also lists page-level chords: Save the fitting `⌘/Ctrl S`, Save as new copy `⇧⌘/Ctrl Shift S`, Submit a pasted list or fit (any paste box) `⌘/Ctrl Enter` (hard-coded rows in `src/features/help/ShortcutsPanel.tsx:36`, not from `SHORTCUTS`; "These work inside text boxes too. Every fitting edit is in the address bar, so your browser's Back button is undo.").
 
-**Global paste router** (`src/app/GlobalPasteRouter.tsx`, decision `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal.md`): on `paste` outside a field and with no overlay and non-empty text, classify (parsers + market catalogue + hull names load lazily on the first paste, `:30`): an EFT fit -> Fittings (router state `fittingLoadText`); a skill plan (every line a real skill at level 1-5, in-game or EVEMon text; ahead of the item list so "Gunnery 5" is a plan, while `x2`/quantities/other names stay an item list) -> `/skills/plans` (`skillPlanImportText`), where `routes/SkillPlans.tsx` makes a new plan and replaces to its editor, which opens the Import dialog already parsed; an item list (inventory, cargo, contract) -> Market › Appraisal (`appraiseText`); a blueprint list (most lines are blueprints or reaction formulas, ahead of the item list) -> Market › Appraisal like an item list (`appraiseText`), which prices each line from its cheapest public contract (decision `20261217-224659`, superseding `20261008-050524-blueprint-list-paste-creates-a-build-group-a`); two or more pilot names (Local) or D-Scan lines -> Pilot Lookup (`pilotListText`); otherwise nothing. No confirm step; Back returns. Only the latest paste may navigate (`latestPaste` ref, `:53`). Offline with no catalogue -> no jump (silent).
+**Global paste router** (`src/app/GlobalPasteRouter.tsx`, decision `20261002-133425-page-level-paste-opens-fittings-or-the-appraisal.md`): on `paste` outside a field and with no overlay and non-empty text, classify (parsers + market catalogue + hull names load lazily on the first paste, `:30`): an EFT fit -> Fittings (router state `fittingLoadText`); a skill plan (every line a real skill at level 1-5, in-game or EVEMon text; ahead of the item list so "Gunnery 5" is a plan, while `x2`/quantities/other names stay an item list) -> `/skills/plans` (`skillPlanImportText`), where `routes/SkillPlans.tsx` makes a new plan and replaces to its editor, which opens the Import dialog already parsed; an item list (inventory, cargo, contract) -> Market › Appraisal (`appraiseText`); a blueprint list (most lines are blueprints or reaction formulas, ahead of the item list) -> Market › Appraisal like an item list (`appraiseText`), which prices each line from its cheapest public contract (decision `20261217-224659`, superseding `20261008-050524-blueprint-list-paste-creates-a-build-group-a`); two or more pilot names (Local) or D-Scan lines -> Pilot Lookup (`pilotListText`); a lone zKillboard kill or related-kills link -> Travel › Battles (`battleLinkText`); a lone EVEShip.fit, EVE Workbench or Neocom Desk fitting link, or ship DNA -> Fittings; links skip the catalogue load; otherwise nothing. No confirm step; Back returns. Only the latest paste may navigate (`latestPaste` ref, `:53`). Offline with no catalogue -> no jump (silent).
 
 ## Scope gating and Grant UI
 
@@ -154,12 +154,12 @@ Banner is one-shot; the later path is Settings › App & backup › Install this
 
 ## ESI outage, rate limit, offline (what the player sees)
 
-| Situation                      | App behaviour                                                                                                                                                                                         | What the player sees                                                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Situation | App behaviour | What the player sees |
+| --- | --- | --- |
 | ESI 420/429 or error-limit low | `esi/budget.ts` shuts the gate (`Retry-After`, circuit up to `MAX_CIRCUIT_MS` 5 min); callers wait up to `MAX_BUDGET_WAIT_MS` 5 s then refuse without a request; `esi/cache.ts` serves the stored row | Same as offline: "Showing cached data", amber "offline" line, Data Age badge ages; no mention of ESI or rate limit |
-| ESI slow                       | per-call `REQUEST_TIMEOUT_MS` 30 s, then cache                                                                                                                                                        | Same                                                                                                               |
-| Device offline                 | cache fallback                                                                                                                                                                                        | Same, plus Update/sync skipped; sync error note only on Firebase failure                                           |
-| Downtime (daily)               | no special handling found                                                                                                                                                                             | Same as outage                                                                                                     |
+| ESI slow | per-call `REQUEST_TIMEOUT_MS` 30 s, then cache | Same |
+| Device offline | cache fallback | Same, plus Update/sync skipped; sync error note only on Firebase failure |
+| Downtime (daily) | no special handling found | Same as outage |
 
 Foreground requests for the active Character get permits before background work (`ESI_FOREGROUND_RESERVE` 4 of `ESI_MAX_IN_FLIGHT` 12). No page distinguishes cause. Ticket #2856.
 
@@ -200,16 +200,16 @@ Footer page (not a setting: FAQ and Support left Settings, decision `20261002-14
 
 ## Mobile vs desktop summary
 
-| Aspect                                         | Desktop (`md`+)                                    | Phone                                                                  |
-| ---------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
-| Navigation                                     | sticky 13rem left rail, grouped, carets open views | 4-tab bottom bar + More sheet; views only through tabs, Recent, search |
-| Hide editor                                    | in the rail                                        | in the More sheet                                                      |
-| Tab bar choice                                 | n/a                                                | Settings › Display                                                     |
-| Sync dot                                       | rail header                                        | none (error note only)                                                 |
-| Settings                                       | rail + section                                     | grouped list with one-line summaries, back link                        |
-| Install Prompt                                 | never                                              | iOS/Android only                                                       |
-| Shortcuts                                      | all `G` sequences and `?`                          | same (needs a hardware keyboard)                                       |
-| Switching to desktop width with the sheet open | -                                                  | sheet unmounts, `moreOpen` resets                                      |
+| Aspect | Desktop (`md`+) | Phone |
+| --- | --- | --- |
+| Navigation | sticky 13rem left rail, grouped, carets open views | 4-tab bottom bar + More sheet; views only through tabs, Recent, search |
+| Hide editor | in the rail | in the More sheet |
+| Tab bar choice | n/a | Settings › Display |
+| Sync dot | rail header | none (error note only) |
+| Settings | rail + section | grouped list with one-line summaries, back link |
+| Install Prompt | never | iOS/Android only |
+| Shortcuts | all `G` sequences and `?` | same (needs a hardware keyboard) |
+| Switching to desktop width with the sheet open | - | sheet unmounts, `moreOpen` resets |
 
 ## Hooks into other feature areas
 

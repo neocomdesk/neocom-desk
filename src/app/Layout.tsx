@@ -69,13 +69,13 @@ import { ROUTE_OUTLET_ID, SkipLink } from './SkipLink';
 import { MobileMoreSheet, MORE_SHEET_ID } from './MobileMoreSheet';
 
 function SyncStatusIndicator() {
-  const { status, online } = useSyncStatus();
-  return <SyncStatusDot status={status} online={online} />;
+  const { status, online, off } = useSyncStatus();
+  return <SyncStatusDot status={status} online={online} off={off} />;
 }
 
 function SyncErrorBanner() {
-  const { status, online } = useSyncStatus();
-  return <SyncErrorNote status={status} online={online} />;
+  const { status, online, off } = useSyncStatus();
+  return <SyncErrorNote status={status} online={online} off={off} />;
 }
 
 function PrefetchIndicator() {

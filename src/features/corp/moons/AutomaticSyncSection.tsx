@@ -1,13 +1,13 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, NeedsConnection } from '@/components/ui';
 import { Well } from '@/components/ui/Well';
 import { beginCorpSyncLogin } from '@/app/loginFlow';
 import { formatAge } from '@/lib/age';
 import type { ScheduledSyncRun } from '@/engine/corpTaxBook/scheduledSync';
-import { turnOffScheduledSync, type CorpSyncCallbackState } from '../taxBook/syncGrant';
+import { returnedGrantText, useReturnedGrant } from '../returnedGrant';
+import { turnOffScheduledSync } from '../taxBook/syncGrant';
 import { useCharacterNames } from '@/features/character/useCharacters';
 import { useBook } from './useBook';
 
@@ -15,46 +15,24 @@ type Notice = { tone: 'info' | 'warning'; text: string } | null;
 
 export function AutomaticSyncSection() {
   const { t } = useTranslation();
-  const location = useLocation();
-  const navigate = useNavigate();
   const { characterId, corporationId, data, verdict, canEdit, names, reload } = useBook();
   const localNames = useCharacterNames();
   const scheduled = data.scheduledSync ?? null;
   const [busy, setBusy] = useState(false);
 
-  const returned = (location.state as Partial<CorpSyncCallbackState> | null)?.corpSyncGrant;
-  const [notice, setNotice] = useState<Notice>(() => {
-    if (!returned) return null;
-    const key = (name: string) => `corpTaxBook.moons.autoSync.result.${name}`;
-    switch (returned.status) {
-      case 'on':
-        return { tone: 'info', text: t(key('on'), { name: returned.name }) };
-      case 'mismatch':
-        return {
-          tone: 'warning',
-          text: t(key('mismatch'), {
-            authorized: returned.authorizedName,
-            expected: names.character(returned.expectedCharacterId),
-          }),
-        };
-      case 'failed':
-        return {
-          tone: 'warning',
-          text: t(returned.reason ? key(`failed.${returned.reason}`) : key('failed.generic'), {
-            defaultValue: t(key('failed.generic')),
-          }),
-        };
-      default:
-        return { tone: 'info', text: t(key('cancelled')) };
-    }
-  });
-  const handled = useRef<typeof returned>(undefined);
-  useEffect(() => {
-    if (!returned || handled.current === returned) return;
-    handled.current = returned;
-    navigate(location.pathname + location.search, { replace: true, state: null });
-    reload();
-  }, [returned, navigate, location.pathname, location.search, reload]);
+  const [returned, clearReturned] = useReturnedGrant('corpSyncGrant', reload);
+  const [offFailed, setOffFailed] = useState(false);
+  const result = 'corpTaxBook.moons.autoSync.result';
+  let notice: Notice = null;
+  if (offFailed) notice = { tone: 'warning', text: t(`${result}.offFailed`) };
+  else if (returned?.status === 'on') {
+    notice = { tone: 'info', text: t(`${result}.on`, { name: returned.name }) };
+  } else if (returned) {
+    notice = {
+      tone: returned.status === 'cancelled' ? 'info' : 'warning',
+      text: returnedGrantText(t, result, returned, names.character),
+    };
+  }
 
   const isHolder = scheduled?.characterId === characterId;
   const active = scheduled?.status === 'active';
@@ -63,16 +41,16 @@ export function AutomaticSyncSection() {
 
   const turnOn = () => {
     setBusy(true);
-    setNotice(null);
+    clearReturned();
+    setOffFailed(false);
     void beginCorpSyncLogin(characterId, corporationId).catch(() => setBusy(false));
   };
   const turnOff = async () => {
     setBusy(true);
     const ok = await turnOffScheduledSync({ characterId, corporationId, asCeo: !isHolder });
     setBusy(false);
-    setNotice(
-      ok ? null : { tone: 'warning', text: t('corpTaxBook.moons.autoSync.result.offFailed') }
-    );
+    clearReturned();
+    setOffFailed(!ok);
     if (ok) reload();
   };
 

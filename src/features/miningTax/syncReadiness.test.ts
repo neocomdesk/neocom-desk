@@ -15,12 +15,12 @@ describe('collectionsPulled', () => {
   it('waits for every character to have pulled every collection once', async () => {
     await db.settings.bulkPut([
       { key: pullCursorKey(1, 'payees'), value: 1 },
-      { key: pullCursorKey(1, 'links'), value: 1 },
+      { key: pullCursorKey(1, 'miningTaxPaymentLinks'), value: 1 },
       { key: pullCursorKey(2, 'payees'), value: 1 },
     ]);
-    expect(await collectionsPulled([1], ['payees', 'links'])).toBe(true);
+    expect(await collectionsPulled([1], ['payees', 'miningTaxPaymentLinks'])).toBe(true);
     expect(await collectionsPulled([1, 2], ['payees'])).toBe(true);
-    expect(await collectionsPulled([1, 2], ['payees', 'links'])).toBe(false);
+    expect(await collectionsPulled([1, 2], ['payees', 'miningTaxPaymentLinks'])).toBe(false);
   });
 
   it('is ready at once without sync', async () => {

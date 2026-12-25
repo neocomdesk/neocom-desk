@@ -9,7 +9,7 @@ import { cx } from '@/lib/cx';
 import type { PilotListRow } from './pilotListData';
 import { PilotAffiliation } from './PilotAffiliation';
 import { StandingTag } from '@/features/character/StandingTag';
-import { SPACE_TEXT } from './pilotListStyles';
+import { SPACE_TEXT, staleNoteKey } from './pilotListStyles';
 import { NewArrivalTag } from './NewArrivalTag';
 import { ThreatBadge } from './ThreatBadge';
 import { DANGEROUS_MIN_KILLS } from '@/engine/pilotList/threatVerdict';
@@ -56,6 +56,7 @@ export function PilotCard({
         ? t('travel.pilot.list.stateNotLookedUp')
         : null;
   const staleSinceMs = row.kills.kind === 'ready' ? row.kills.staleSinceMs : undefined;
+  const daily = row.kills.kind === 'ready' ? row.kills.daily : undefined;
   const own = row.ownOrganization;
   const mainSpace = ready === null ? null : mainSpaceOf(ready.bySpace);
 
@@ -135,7 +136,7 @@ export function PilotCard({
               <DataAgeBadge
                 date={new Date(staleSinceMs)}
                 alwaysVisible
-                note={t('travel.pilot.list.staleNote')}
+                note={t(staleNoteKey(daily))}
               />
             </span>
           )}

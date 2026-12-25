@@ -1,5 +1,6 @@
 import {
   startAlertsLogin,
+  startCorpKillmailsLogin,
   startCorpSyncLogin,
   startFeederGrantLogin,
   startOwnCorpGrantLogin,
@@ -91,6 +92,14 @@ export async function beginCorpSyncLogin(
 ): Promise<void> {
   rememberThisPage();
   assignLocation(await startCorpSyncLogin(characterId, corporationId));
+}
+
+export async function beginCorpKillmailsLogin(
+  characterId: number,
+  corporationId: number
+): Promise<void> {
+  rememberThisPage();
+  assignLocation(await startCorpKillmailsLogin(characterId, corporationId));
 }
 
 export async function beginVettingLogin(corporationId: number, reviewId?: string): Promise<void> {

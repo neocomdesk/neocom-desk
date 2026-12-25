@@ -1,6 +1,6 @@
 import { db, type CharacterRecord } from '@/db';
 import { purgeCharacterCacheOrSuppress } from '@/esi/cachePurge';
-import { clearPullCursors, ownerHashKey, tombstoneKey } from './localBookkeeping';
+import { resetPullState, ownerHashKey, tombstoneKey } from './localBookkeeping';
 import { EDITABLE_COLLECTIONS } from './syncedCollections';
 
 export async function handleOwnerHashChange(character: CharacterRecord): Promise<boolean> {
@@ -25,7 +25,7 @@ export async function handleOwnerHashChange(character: CharacterRecord): Promise
           value: [],
         }))
       );
-      await clearPullCursors(character.characterId);
+      await resetPullState(character.characterId);
       await db.notificationFeed
         .where('characterId')
         .equals(character.characterId)

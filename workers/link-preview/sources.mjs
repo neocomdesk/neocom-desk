@@ -59,6 +59,10 @@ export function sources(fetchFn) {
       const body = await post(`${ESI}/universe/ids/`, names.slice(0, 500));
       return new Map((body.inventory_types ?? []).map((t) => [t.name.toLowerCase(), t.id]));
     },
+    async systemNamed(name) {
+      const body = await post(`${ESI}/universe/ids/`, [name]);
+      return body.systems?.[0]?.name ?? null;
+    },
     async prices(where, typeIds) {
       const unique = [...new Set(typeIds)].slice(0, 200);
       const query = new URLSearchParams({ ...where, types: unique.join(',') });

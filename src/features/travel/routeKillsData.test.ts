@@ -9,6 +9,13 @@ vi.mock('@/lib/zkillboard', () => ({
   fetchRegionRecentKills: (id: number, seconds: number) => fetchRegionRecentKills(id, seconds),
 }));
 
+const readStoredSystemKills = vi.fn();
+const readStoredRegionKills = vi.fn();
+vi.mock('./killStore', () => ({
+  readStoredSystemKills: (...args: unknown[]) => readStoredSystemKills(...args),
+  readStoredRegionKills: (...args: unknown[]) => readStoredRegionKills(...args),
+}));
+
 const getUniverseStargate = vi.fn();
 const lookupSolarSystem = vi.fn();
 vi.mock('@/sde/universeRecords', () => ({
@@ -47,6 +54,10 @@ beforeEach(() => {
   clearRouteKillCaches();
   fetchSystemRecentKills.mockReset();
   fetchRegionRecentKills.mockReset();
+  readStoredSystemKills.mockReset();
+  readStoredSystemKills.mockResolvedValue(null);
+  readStoredRegionKills.mockReset();
+  readStoredRegionKills.mockResolvedValue(null);
   getUniverseStargate.mockReset();
   lookupSolarSystem.mockReset();
   lookupStargate.mockReset();
@@ -86,6 +97,21 @@ describe('loadSystemRecentKills', () => {
     expect(await loadSystemRecentKills(1, 0)).toEqual({ ok: false });
     fetchSystemRecentKills.mockResolvedValueOnce({ ok: true, kills: [] });
     expect(await loadSystemRecentKills(1, 1)).toEqual({ ok: true, kills: [] });
+  });
+});
+
+describe('the kill store', () => {
+  it('answers a system and a region without asking zKillboard', async () => {
+    const system = { ok: true, kills: [], capped: false };
+    const region = { ok: true, bySystem: new Map(), capped: false };
+    readStoredSystemKills.mockResolvedValue(system);
+    readStoredRegionKills.mockResolvedValue(region);
+    expect(await loadSystemRecentKills(30000142, 5, 86400)).toBe(system);
+    expect(await loadRegionRecentKills(10000002, 5)).toBe(region);
+    expect(readStoredSystemKills).toHaveBeenCalledWith(30000142, 5, 86400);
+    expect(readStoredRegionKills).toHaveBeenCalledWith(10000002, 5, 3600);
+    expect(fetchSystemRecentKills).not.toHaveBeenCalled();
+    expect(fetchRegionRecentKills).not.toHaveBeenCalled();
   });
 });
 

@@ -110,6 +110,7 @@ const WIRE_NAMES = [
   'corpTaxBook:readCorpTaxBookStatementCallable',
   'corpTaxBook:declineCorpTaxBookGroupingByTokenCallable',
   'corpTaxBook:stopCorpTaxBookRemindersCallable',
+  'corpTaxBook:playerListUsedCallable',
   'corpTaxBook:claimPlayerCharactersCallable',
   'corpTaxBook:unlinkPlayerCharacterCallable',
   'corpTaxBook:declineCorpTaxBookLinkCallable',

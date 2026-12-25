@@ -2,7 +2,14 @@ import { isSyncConfigured } from '@/app/syncStatus';
 import { db } from '@/db';
 import { isCurrent } from '@/sync/freshness';
 import { pullCursorKey } from '@/sync/localBookkeeping';
-import { MINING_TAX_ASSIGNMENTS, MINING_TAX_PAYMENT_LINKS, PAYEES } from '@/sync/syncedCollections';
+import { collectionsOff } from '@/sync/syncChoice';
+import { readSyncChoice } from '@/sync/syncChoiceStore';
+import {
+  MINING_TAX_ASSIGNMENTS,
+  MINING_TAX_PAYMENT_LINKS,
+  PAYEES,
+  type SyncedCollectionName,
+} from '@/sync/syncedCollections';
 
 export const REWRITE_COLLECTIONS = [
   MINING_TAX_ASSIGNMENTS.remoteName,
@@ -16,11 +23,13 @@ export function safeToRewrite(characterId: number): boolean {
 
 export async function collectionsPulled(
   characterIds: readonly number[],
-  remoteNames: readonly string[]
+  remoteNames: readonly SyncedCollectionName[]
 ): Promise<boolean> {
   if (!isSyncConfigured()) return true;
+  const off = collectionsOff(await readSyncChoice());
+  const awaited = remoteNames.filter((name) => !off.has(name));
   const cursors = await db.settings.bulkGet(
-    characterIds.flatMap((id) => remoteNames.map((name) => pullCursorKey(id, name)))
+    characterIds.flatMap((id) => awaited.map((name) => pullCursorKey(id, name)))
   );
   return cursors.every((c) => c !== undefined);
 }

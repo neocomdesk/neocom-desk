@@ -4,11 +4,11 @@ Route `/help` (`src/routes/Help.tsx`), a footer-group page (`src/app/navDestinat
 
 Command palette (`src/features/commandPalette`) is covered elsewhere; here only its link to Help: the `?` key and the palette's shortcuts command both land on `/help/shortcuts`.
 
-| Tab       | Component                                            | Content                                                                                          |
-| --------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Shortcuts | `src/features/help/ShortcutsPanel.tsx`               | Every key the app answers to, from the same array that dispatches them                           |
-| FAQ       | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
-| Support   | `src/features/help/HelpPanel.tsx`                    | Discord, source, say thanks                                                                      |
+| Tab | Component | Content |
+| --- | --- | --- |
+| Shortcuts | `src/features/help/ShortcutsPanel.tsx` | Every key the app answers to, from the same array that dispatches them |
+| FAQ | `src/features/faq/FaqPanel.tsx` (+ `whatWeStore.ts`) | collapsible questions, one of them "How do I find skills to train?"; "what we store" commitments |
+| Support | `src/features/help/HelpPanel.tsx` | Discord, source, say thanks |
 
 ## Purpose and user goal
 
@@ -37,7 +37,7 @@ Command palette (`src/features/commandPalette`) is covered elsewhere; here only 
 Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (two columns from `md`, one on phone), each row = description + `<kbd>`.
 
 - "Keyboard shortcuts": first row "Open the command palette" with the chord (Cmd+K on Apple platforms via `isApplePlatform`, Ctrl K otherwise; `commandPaletteDisplayKey`; not a `SHORTCUTS` row, fires inside text fields). Then every `SHORTCUTS` entry (`src/lib/shortcuts.ts`): `G` then `C` switch character, `O` Overview, `M` Market, `I` Industry, `W` Wallet, `P` Planetary Industry, `A` Alerts, `T` Mining tax, `S` Settings (rendered as two keys joined by "then"), `?` show this list (allows Shift), `Esc` close the open dialog (native, no handler). Dispatch in `app/useKeyboardShortcuts.ts`. The `G` sequences and `?` follow the Settings › Display "Single-key shortcuts" switch; when off the panel says so and dims those rows (Esc and the palette chord stay live).
-- "Paste anywhere": hint that outside a text field a pasted fit, skill plan or item list opens where it belongs; rows Paste (Cmd/Ctrl V), EFT fitting -> "Opens in Fittings", Item list -> "Opens in Appraisal", Skill plan -> "Opens in the Skills planner" (`app/GlobalPasteRouter.tsx`).
+- "Paste anywhere": hint that outside a text field a pasted fit, skill plan or item list opens where it belongs; rows Paste (Cmd/Ctrl V), zKillboard link -> "Opens the fight in Battles", fitting (EFT text or a link) -> "Opens in Fittings", Item list -> "Opens in Appraisal", Skill plan -> "Opens in the Skills planner" (`app/GlobalPasteRouter.tsx`).
 - "On a page": "These work inside text boxes too. Every fitting edit is in the address bar, so your browser's Back button is undo." Rows: save fitting (Mod+S), save as new copy (Mod+Shift+S), submit a pasted list or fit (Mod+Enter, any paste box).
 
 ## FAQ tab

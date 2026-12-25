@@ -1,3 +1,5 @@
+import { SYNC_GROUP_LABEL_KEYS } from '@/features/settings/syncGroupLabelKeys';
+
 const NOTIFICATIONS = 'settings.notifications';
 
 export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> = {
@@ -89,6 +91,7 @@ export const SETTINGS_SEARCH_KEYS: Readonly<Record<string, readonly string[]>> =
     'settings.avoidedSystems.addLabel',
   ],
   permissions: ['settings.permissions.character.label'],
+  sync: ['settings.sync.allLabel', ...Object.values(SYNC_GROUP_LABEL_KEYS)],
   app: ['settings.analyticsLabel', 'settings.backup.passwordLabel', 'settings.backup.fileLabel'],
   device: ['settings.deviceLogoutLabel', 'settings.deviceDeleteLabel'],
   dataAge: [],

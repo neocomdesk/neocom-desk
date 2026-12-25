@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   claimPlayerCharacters,
   claimPlayerCharactersHandler,
+  playerListUsed,
   type PlayerCharacterDoc,
   type PlayerDoc,
   type PlayerLayerDeps,
@@ -33,7 +34,7 @@ function memoryStore() {
   return { store, links, players };
 }
 
-function setup(logged: unknown[] = []) {
+function setup(logged: unknown[] = [], inUse: (ids: number[]) => boolean = () => true) {
   const mem = memoryStore();
   const deps: PlayerLayerDeps = {
     store: mem.store,
@@ -50,6 +51,8 @@ function setup(logged: unknown[] = []) {
       };
       return claims;
     },
+    listInUse: async (proven) => inUse([...proven.keys()]),
+    isDiscordLinkToken: (token) => token === 'signed',
     log: (...a) => void logged.push(a),
   };
   return { ...mem, deps };
@@ -152,6 +155,52 @@ describe('claimPlayerCharacters', () => {
     expect(players.get('10')?.characterIds).toEqual([10, 11, 12]);
     expect(links.get(4)?.playerId).toBe('4');
     expect(players.get('4')?.characterIds).toEqual([4]);
+  });
+});
+
+describe('a list nothing uses', () => {
+  it('is not stored, even by an app that sends it without asking', async () => {
+    const { deps, players, links } = setup([], () => false);
+    const res = await claimPlayerCharacters(deps, caller(1), [tok(1), tok(2)]);
+    expect(res).toEqual({ playerId: '', characterIds: [], dropped: [] });
+    expect([players.size, links.size]).toEqual([0, 0]);
+  });
+
+  it('is stored while the pilot is linking Discord, and only with a real link token', async () => {
+    const { deps, players } = setup([], () => false);
+    await claimPlayerCharacters(deps, caller(1), [tok(1), tok(2)], 'forged');
+    expect(players.size).toBe(0);
+    await claimPlayerCharacters(deps, caller(1), [tok(1), tok(2)], 'signed');
+    expect(players.get('1')?.characterIds).toEqual([1, 2]);
+  });
+
+  it('still drops a sold Character from its old owner', async () => {
+    let used = true;
+    const { deps, players } = setup([], () => used);
+    await claimPlayerCharacters(deps, caller(1), [tok(1), tok(2)]);
+    used = false;
+    const res = await claimPlayerCharacters(deps, caller(2, 'new'), [tok(2, 'new')]);
+    expect(res.dropped).toEqual([2]);
+    expect(players.get('1')?.characterIds).toEqual([1]);
+  });
+});
+
+describe('playerListUsed', () => {
+  it('asks about the signed-in Character alone and stores nothing', async () => {
+    const asked: number[][] = [];
+    const { deps, players, links } = setup([], (ids) => asked.push(ids) > 1);
+    expect(await playerListUsed(deps, caller(5))).toEqual({ used: false });
+    expect(await playerListUsed(deps, caller(5))).toEqual({ used: true });
+    expect(asked).toEqual([[5], [5]]);
+    expect([players.size, links.size]).toEqual([0, 0]);
+  });
+
+  it('drops a sold Character from its old owner', async () => {
+    const { deps, players, links } = setup();
+    await claimPlayerCharacters(deps, caller(1), [tok(1), tok(2)]);
+    await playerListUsed(deps, caller(2, 'new'));
+    expect(players.get('1')?.characterIds).toEqual([1]);
+    expect(links.has(2)).toBe(false);
   });
 });
 

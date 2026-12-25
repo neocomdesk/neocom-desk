@@ -43,6 +43,18 @@ export function createR2Get(config: R2Config): R2Get {
   };
 }
 
+export type R2Delete = (key: string) => Promise<void>;
+
+export function createR2Delete(config: R2Config): R2Delete {
+  const { client, base } = connect(config);
+  return async (key) => {
+    const response = await client.fetch(`${base}/${key}`, { method: 'DELETE' });
+    if (!response.ok && response.status !== 404) {
+      throw new Error(`R2 DELETE ${key} failed: ${response.status}`);
+    }
+  };
+}
+
 export function r2ConfigFromEnv(env: Record<string, string | undefined>): R2Config {
   const missing = ['R2_ENDPOINT', 'R2_BUCKET', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY'].filter(
     (name) => !env[name]
