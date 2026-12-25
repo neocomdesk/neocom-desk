@@ -168,13 +168,23 @@ test('V25 takes', async ({ page }) => {
 
   await page.goto(`${PI}/plan?scope=all&goals=9832:200,44:100`);
   await page.waitForTimeout(6000);
-  await record(page, '09-make-a-product', async (t, k) => {
+  await record(page, '09-make-a-product', async (t) => {
+    const t0 = Date.now();
+    const at = async (sec: number) => {
+      const wait = sec * 1000 - (Date.now() - t0);
+      if (wait > 0) await page.waitForTimeout(wait);
+    };
+    await at(0.3);
     await t.click(btn('Make a product'), 'tab', 1200);
-    await t.hold(5000 * k);
+    await at(9);
+    await t.glide(page.getByText('Possible after a rebuild').first(), 'coolant', 1200);
+    await at(16.2);
     await t.glide(text('Heavy Metals'), 'missing', 1200);
-    await t.hold(5000 * k);
+    await at(21.8);
     await t.click(btn(/What if I add an Ice planet/i), 'whatif', 1000);
-    await t.hold(6000 * k);
+    await at(28.2);
+    await t.click(page.getByText('Highsec only').first(), 'untick', 1000, 300);
+    await at(36);
   });
 
   await page.goto(`${PI}/map`);
