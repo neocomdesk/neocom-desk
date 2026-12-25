@@ -11582,8 +11582,6 @@
     "planFailedTitle": "これらの目標では計画できません",
     "planFailedHint": "これらの目標の一部を計画できませんでした。最後に追加したものを削除してください。",
     "colonyCustomsAssumed": "設定するまで{{percent}}%と仮定",
-    "customsAssumedNote": "関税{{percent}}%と仮定: {{names}}",
-    "customsSetOnPlan": "計画で税率を設定",
     "flowTier": "ティア",
     "percentInvalid": "0〜100を入力してください。",
     "legItem": "アイテム",

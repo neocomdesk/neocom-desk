@@ -12219,8 +12219,6 @@
     "planFailedTitle": "Kein Plan für diese Ziele",
     "planFailedHint": "Etwas in diesen Zielen konnte nicht geplant werden. Entfernen Sie das zuletzt hinzugefügte.",
     "colonyCustomsAssumed": "{{percent}} % angenommen, bis Sie ihn festlegen",
-    "customsAssumedNote": "Angenommen {{percent}} % Zoll: {{names}}",
-    "customsSetOnPlan": "Satz im Plan festlegen",
     "flowTier": "Stufe",
     "percentInvalid": "Geben Sie 0 bis 100 ein.",
     "legItem": "Gegenstand",

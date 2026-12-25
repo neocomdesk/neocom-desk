@@ -12819,8 +12819,6 @@
     "planFailedTitle": "No hay plan para estos objetivos",
     "planFailedHint": "Algo de estos objetivos no se pudo planificar. Quita el último que añadiste.",
     "colonyCustomsAssumed": "{{percent}} % supuesto hasta que lo fijes",
-    "customsAssumedNote": "Aduana supuesta del {{percent}} %: {{names}}",
-    "customsSetOnPlan": "Fija la tasa en Plan",
     "flowTier": "Nivel",
     "percentInvalid": "Introduce de 0 a 100.",
     "legItem": "Objeto",

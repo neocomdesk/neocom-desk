@@ -12819,8 +12819,6 @@
     "planFailedTitle": "Aucun plan pour ces objectifs",
     "planFailedHint": "Quelque chose dans ces objectifs n'a pas pu être planifié. Retirez le dernier que vous avez ajouté.",
     "colonyCustomsAssumed": "{{percent}} % supposé jusqu’à votre réglage",
-    "customsAssumedNote": "Douane supposée de {{percent}} % : {{names}}",
-    "customsSetOnPlan": "Définir le taux sur Plan",
     "flowTier": "Niveau",
     "percentInvalid": "Saisissez de 0 à 100.",
     "legItem": "Objet",

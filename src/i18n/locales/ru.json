@@ -13456,8 +13456,6 @@
     "planFailedTitle": "Нет плана для этих целей",
     "planFailedHint": "Что-то в этих целях не удалось спланировать. Уберите последнюю добавленную.",
     "colonyCustomsAssumed": "{{percent}}% предположительно, пока не укажете",
-    "customsAssumedNote": "Предполагаемая пошлина {{percent}}%: {{names}}",
-    "customsSetOnPlan": "Задать ставку на «Плане»",
     "flowTier": "Уровень",
     "percentInvalid": "Введите от 0 до 100.",
     "legItem": "Предмет",

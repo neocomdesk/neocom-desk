@@ -2417,7 +2417,6 @@
   "src/features/permissions/PermissionsPanel.test.tsx": 4.3,
   "src/features/pi/accountPlanModel.test.ts": 0.01,
   "src/features/pi/article.test.ts": 0.01,
-  "src/features/pi/AssumedCustomsNote.test.tsx": 0.2,
   "src/features/pi/buildSharedPlanAdvice.test.ts": 0.1,
   "src/features/pi/cadencePref.test.ts": 0.1,
   "src/features/pi/chainEstimateModel.test.ts": 2.4,
