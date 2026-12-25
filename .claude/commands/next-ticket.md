@@ -16,7 +16,7 @@ the same ticket.
 Tracker conventions: `docs/agents/issue-tracker.md`. Domain: `GLOSSARY.md`
 (glossary), `docs/context/decisions/` (scope decisions — grep, don't read all),
 `docs/adr/`. Coding rules: `CLAUDE.md`. Recording a new scope decision: a new
-file via `node scripts/new-decision.mjs`, never an append to `GLOSSARY.md` —
+file via `node scripts/new-decision.mjs` (and delete or trim any decision it replaces), never an append to `GLOSSARY.md` —
 concurrent runs of this command conflict on any shared last line.
 
 If `$ARGUMENTS` contains an issue number, use that issue instead of auto-picking

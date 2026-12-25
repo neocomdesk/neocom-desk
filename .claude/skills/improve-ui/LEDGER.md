@@ -68,7 +68,7 @@ One row per surface, with what the audit concluded.
 
 UI rules proved by a spec or a shared primitive, so no run re-discovers them.
 
-- Page width: every single-column route is `mx-auto max-w-6xl` (Industry `max-w-7xl`), decided in `20260901-172427-app-wide-page-width`. `/fittings` is the deliberate exception: it has no cap because the editor goes three columns at 100rem.
+- Page width: every page is the one `max-w-page` (96rem), decided in `20261030-174222-one-page-width-app-wide-max-w-page`. Exceptions: Help, Communities, public pages and the open Fitting editor.
 
 ## Standing kill-tests
 

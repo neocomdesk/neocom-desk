@@ -3,10 +3,7 @@
 _Recorded 2026-12-06._
 
 - **The module dialog's Swap for a variation is a table of deltas against the
-  fitted module, not whole-fit absolutes.** Stat columns are only the stats at
-  least two visible variants change, ranked by how many change them, at most
-  four; every other change folds into one "N more" cell on that row. A one-off
-  change (Polarized's eleven resist drops) therefore never widens the table.
+  fitted module, not whole-fit absolutes.** Every own attribute that differs among the shown variants is a column, then every fit stat any of them changes, ranked by how many change it, with no cap (`20261206-160718`).
   A dash means no change, and the old "N stats change" line is gone.
 - **Removing a row is a view filter, not an edit.** The × on a row and Keep only
   ticked hide variants for this open dialog only (nothing is saved, Show all

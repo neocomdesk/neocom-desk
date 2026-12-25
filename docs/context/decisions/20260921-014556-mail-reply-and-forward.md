@@ -2,11 +2,6 @@
 
 _Recorded 2026-09-21._
 
-- **Reply and Forward, not a general compose.** No "write mail from scratch to
-  anyone" — every send starts from an existing mail the character already
-  received. Keeps the feature to what a pilot actually asked for (answer this
-  mail) without the added surface of a from-scratch recipient/subject form.
-
 - **`esi-mail.send_mail.v1` joins the base `SCOPES` set**, not an opt-in
   group. `src/esi/scopes.ts`'s own header calls this app "read-only by
   design, with one narrow, explicit exception" — `organize_mail` for
@@ -30,7 +25,7 @@ _Recorded 2026-09-21._
   benefit); send-mail is a capability every character can use, so the
   "unused grant" population shrinks over time rather than staying near-total,
   and the blast radius (one character's mail) matches what `organize_mail`
-  already carries today.
+  already carries today. It is now an opt-in Write to EVE Permission (`20261025-113942`).
 
 - **No CSPA (contact-charge) support.** A stranger who prices contact from
   non-contacts can reject a send unless `approved_cost` is attached. This app
@@ -42,15 +37,6 @@ _Recorded 2026-09-21._
   since they already messaged this character. Handling the charge would mean
   a real-ISK approval step in an app that has never asked a pilot to spend
   ISK through it — out of scope for v1.
-
-- **Inline compose, in the existing reading pane.** Reply/Forward opens a
-  compose box in the same `Panel` that already renders the open mail
-  (`Mail.tsx`) — no modal, no new route. Consistent with round 18's read that
-  Mail is a two-pane, not a document-per-page, view; a new `/mail/compose`
-  route would be the first place Mail left that shape. The traded cost is a
-  tall box on a narrow screen, where Mail already collapses to one pane at a
-  time — accepted, since at that width an inline box and a full page end up
-  looking nearly the same anyway.
 
 - **Both Reply and Forward auto-quote the original body**, editable, rather
   than starting blank. Reply could have started blank — the original stays
@@ -94,8 +80,7 @@ _Recorded 2026-09-21._
   draft adds no exposure beyond what the app already keeps on-device; no
   separate expiry is added here for that reason.
 
-- **No toast component exists in this app** (checked before deciding) —
-  a failed send surfaces inline, near the Send button: same spot and tier
+- **A failed send surfaces inline, near the Send button**: same spot and tier
   `ReauthBanner` already uses for an actionable error, not the component
   itself — its props (`title`/`hint`/`actionLabel`/`onLogin`) are
   login-specific and don't fit a rate-limit or CSPA rejection. Rate limiting

@@ -26,7 +26,7 @@ Code: `src/features/commandPalette/` (`CommandPaletteHost.tsx`, `CommandPalette.
 - **Device and cadence:** desktop primary (owner, 2026-10-11), by keyboard chord, many times a session (inferred). Phone parity: the More sheet's search field opens it (`20261002-145653-go-to-button-opens-the-command-palette`); phone use is one-off lookups (owner, 2026-10-11), so the palette matters little there.
 - **Above the fold:** n/a. Moment of use: mid-session, opened by Ctrl/Cmd K or Go to; the search field and the first group of results.
 - **Not for:** filtering the page underneath (its own search box does that).
-- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); #2318; decisions `20260929-235256` (superseded), `20261002-145653-go-to-button-opens-the-command-palette`.
+- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); #2318; decision `20261002-145653-go-to-button-opens-the-command-palette`.
 - **Unconfirmed:** usage cadence.
 
 ### Mobbin brief
@@ -45,7 +45,7 @@ Code: `src/features/commandPalette/` (`CommandPaletteHost.tsx`, `CommandPalette.
 - Toggle: pressing again closes. It will not open on top of another open `<dialog>` (`document.querySelector('dialog[open]')`) so two modals never stack; if the palette itself is open it closes.
 - Rendered only while open (`open && <CommandPalette>`): every opening starts with an empty query and the first result highlighted; live reads cost nothing when closed. Signing out hides it so the next shell is not pre-opened.
 - Escape closes (handled in the input's key handler because a search input would otherwise spend Escape clearing text). Activating a result closes first, then runs, so the dialog hands focus back before the navigation's own focus lands.
-- Shortcut listed in Help > Shortcuts (`ShortcutsPanel.tsx`, row "Open the command palette"). History: decision `20260929-235256-command-palette-opens-by-shortcut-only` (no visible trigger) was superseded by `20261002-145653-go-to-button-opens-the-command-palette` (rail button + More-sheet search field, since a hidden chord is undiscoverable and phones have no keyboard).
+- Shortcut listed in Help > Shortcuts (`ShortcutsPanel.tsx`, row "Open the command palette"). It also has a rail button and the More sheet's search field (`20261002-145653-go-to-button-opens-the-command-palette`), since a hidden chord is undiscoverable and phones have no keyboard.
 
 ## Search model
 

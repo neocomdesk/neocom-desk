@@ -33,9 +33,3 @@ Supersedes parts of `20260907-010343-login-page-sells-the-shipped-product-and-a.
   Notifications. This reverses the earlier "Operations" group: by now the nav
   files Mining and PI under Progression and Contracts under Economy, so the
   old grouping no longer matched the shell it claimed to follow.
-
-- **A screenshot gallery sits between the questions and the catalog.** Real
-  captures from the Play Store listing, in `public/screenshots/` as WebP,
-  lazy-loaded and outside the PWA precache glob so signed-in users never pay
-  for them. The hero preview stays the illustrative mockup; the gallery is the
-  evidence.

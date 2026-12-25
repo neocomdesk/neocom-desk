@@ -45,7 +45,7 @@ Three panels (Keyboard shortcuts, Paste anywhere, On a page), definition lists (
 - Intro: "We store what you make in the app. What we read from EVE stays on this device."
 - 8 `FaqItem` disclosures (`aria-expanded`, `aria-controls`; all closed; independent open state; question set body-size, `rowInteractiveClassName`):
   1. What syncs between my devices? (`WHAT_WE_STORE_GROUPS` "synced"): Skill Plans; Build Plans; Production Runs (with linked sales/orders); Market Quickbar; pinned stations/structures in Assets; PI resource picks; Moon Mining payees and assignments (incl. the ore and ISK snapshot); saved Fittings (name + share code); already-seen alerts (kept 30 days); synced preferences with sub-bullets (notifications, defaults, industry, market, skills incl. Alpha/Omega, fittings, PI and mining tax, layout incl. Overview cards and hidden nav pages, travel and Route Safety). Filed under each character's EVE ID, never a name or email.
-  2. What stays on this device? ("local"): all ESI character data (assets, wallet, contracts, mail, contacts, clones, calendar, skills, queue, jobs, colonies); corporation data; market prices/books/LP stores; 90 days of mining ledger; the EVE login token (never leaves); display settings and remembered sorts/filters/sections; Ansiblex jump gate list.
+  2. What stays on this device? ("local"): all ESI character data (assets, wallet, contracts, mail, contacts, clones, calendar, skills, queue, jobs, colonies); corporation data; market prices/books/LP stores; a year of mining ledger; the EVE login token (never leaves); display settings and remembered sorts/filters/sections; Ansiblex jump gate list.
   3. Does Neocom Desk change anything in EVE? The seven writes (mail read flag, calendar response, mail send, Fitting save, autopilot waypoints, Open in EVE, fleet invite). Text `settings.faq.store.notes.writes`.
   4. How do I delete my data? Settings > Log out & delete > Delete all data (remote then device); Log out of all characters clears the device only; plus the removal note (removing a Character clears the device only; remote copy deleted after 90 days idle).
   5. How do I force an update? Settings > Update app (checks and reloads).
@@ -70,7 +70,7 @@ No ESI, no scope, no Dexie, no Firestore, no URL state beyond the tab path. Stat
 
 ## Decisions
 
-`docs/context/decisions/20261002-145653-lp-store-under-market-pilot-lookup-its-own.md` (Help is a page, not a setting), `20261002-165816-shortcuts-move-to-help-always-on-and-lose.md` (shortcuts here; supersedes `20260924-135633`), `20261016-121137-shortcuts-become-g-sequences-with-an-off-switch.md` (G sequences, off switch back; re-supersedes the always-on part), `20260907-205018-what-we-store-the-faq-tab-as-a.md`, `20260929-235256-command-palette-opens-by-shortcut-only.md`; ADR 0015 (tab is a path segment).
+`docs/context/decisions/20261002-145653-lp-store-under-market-pilot-lookup-its-own.md` (Help is a page, not a setting), `20261002-165816-shortcuts-move-to-help-always-on-and-lose.md` (shortcuts here), `20261016-121137-shortcuts-become-g-sequences-with-an-off-switch.md` (G sequences, with an off switch), `20260907-205018-what-we-store-the-faq-tab-as-a.md`, `20261002-145653-go-to-button-opens-the-command-palette.md`; ADR 0015 (tab is a path segment).
 
 ## Tests assert
 

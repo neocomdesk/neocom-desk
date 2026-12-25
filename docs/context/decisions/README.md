@@ -1,6 +1,6 @@
 # Scope decisions
 
-One file per decision. Append-only as a _directory_, never as a file.
+One file per decision, and only decisions that still hold.
 
 `GLOSSARY.md` at the repo root holds the glossary — the shared vocabulary,
 read whole. This directory holds the decision log that used to live at the
@@ -30,6 +30,21 @@ consult the directory to work out "the next" anything: two agents running in
 parallel would both claim the same number, which is the failure this layout
 exists to remove. The old "round N" headings are kept inside the migrated
 files as historical titles only — do not continue the series.
+
+## Replacing a decision
+
+Before writing one, `grep` for the rule it changes. A decision that replaces an
+older one takes the old wording out **in the same PR**:
+
+- Every bullet replaced: delete the old file, after moving any fact that lives
+  nowhere else.
+- Some bullets replaced: cut or correct those bullets and leave the rest. If the
+  title no longer describes what is left, change the title, not the filename.
+- Then `git grep <YYYYMMDD-HHMMSS>` for the old stamp and fix what cites it.
+
+Don't write "supersedes X" and leave X standing: a reader who finds X first
+takes it as the rule. Why the old choice was dropped is worth a sentence in the
+new file. The old text itself stays in git history.
 
 ## Reading them
 

@@ -1,18 +1,7 @@
-# Scope decisions — opt-in structureMarkets scope, wired into station-tier undercut (issue #538)
+# Scope decisions — structureMarkets scope, wired into station-tier undercut (issue #538)
 
 _Recorded 2026-09-06 · issue #538._
 
-- **`esi-markets.structure_markets.v1` is registered under a new opt-in
-  `structureMarkets` scope group, never the base grant.** Same reasoning as
-  the `corp` group (issue #295): almost no character has ever listed an order
-  inside a player structure, so asking everyone for it at sign-in would cost
-  every user a longer consent screen for a check the overwhelming majority
-  can never use.
-- **No settings surface requests this group yet.** Building one (where does
-  the prompt live, what triggers it) is a separate product decision the
-  issue's own Scope section never asked for. Until one exists, the scope is
-  grantable in principle but ungranted in practice — every row degrades to
-  the same "unavailable" message already shown for an ACL-denied structure.
 - **The fetch is per-order-detail-open, per structure, never eager.** The
   structure-markets endpoint cannot be filtered by `type_id` — a busy trade
   tower's WHOLE book comes back — so it is only ever fetched when a detail

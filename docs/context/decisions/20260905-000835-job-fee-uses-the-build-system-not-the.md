@@ -1,6 +1,6 @@
 # Scope decisions — job fee uses the build system, not the trade hub
 
-_Recorded 2026-09-05. The build-system-resolution bullet below is superseded by `20261015-234032-static-game-data-resolves-locally-first-unknown-skill.md`: the name now resolves from the local solar-system table first._
+_Recorded 2026-09-05._
 
 - **A Build Plan names the solar system its job runs in, and the job fee reads
   that system's cost index.** The fee had been priced at the plan's _trade
@@ -15,14 +15,6 @@ _Recorded 2026-09-05. The build-system-resolution bullet below is superseded by 
   keeps behaving exactly as it did. The field is additive and unindexed, so it
   needs no Dexie version bump — the same shape `materialSourcing` and
   `ownedStockScope` already use.
-
-- **The system is resolved by exact name through ESI `/universe/ids`, not
-  searched.** The bundled SDE carries no solar-system table, and naming all
-  ~5000 systems in the cost-index response to power an autocomplete would cost
-  six `/universe/names` posts per session for a list the player needs one entry
-  of. Players type the system they undock in; an exact, case-insensitive match
-  is what that needs. Resolutions are cached for the session, including
-  misses, so a typo is not re-asked on every keystroke.
 
 - **The resolved name is stored beside the id.** The results panel labels the
   index with its system ("Cost index (Badivefi)"), and re-resolving an id to a

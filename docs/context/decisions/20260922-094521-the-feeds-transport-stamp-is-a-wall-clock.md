@@ -5,9 +5,7 @@ _Recorded 2026-09-22 · issue #1207._
 **Supersedes** the transport-stamp bullet in
 `20260907-220630-sync-reads-incrementally-with-a-periodic-full-reconcile.md`
 ("the transport stamp is `max(firedAt, dismissedAt)`, derived rather than
-wall-clocked"). That file stays as written — this directory is append-only —
-so a reader who greps their way into it lands on the inverted rule without
-this pointer.
+wall-clocked").
 
 - **A Notification Feed doc's `updatedAt` is stamped when the row is uploaded,
   not derived from the row's own timestamps.** Issue #581 derived it as

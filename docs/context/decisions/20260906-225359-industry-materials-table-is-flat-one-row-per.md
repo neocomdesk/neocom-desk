@@ -2,11 +2,9 @@
 
 _Recorded 2026-09-06._
 
-- **The materials table is a flat list, merged by typeID: one row per
+- **In the default Sections layout the materials table is a flat list, merged by typeID: one row per
   material, its quantity summed over every branch of the build tree that
-  wants it.** This supersedes the indented, depth-tagged tree
-  `20260906-205900-industry-recursive-sub-builds-feed-the-plans-own.md`
-  introduced, and the single-level indent before it. Recursion made the tree
+  wants it.** Tree and Run order (`20261218-214928`) are separate views of the same plan. Recursion made the tree
   the right shape to _price_ a plan and the wrong shape to _shop_ one: on an
   Orca with every component expanded, Reinforced Carbon Fiber appeared seven
   times — once per consuming branch, each at that branch's own quantity — and
@@ -43,9 +41,3 @@ _Recorded 2026-09-06._
   row's merged quantity whenever runs round up past what was asked for: the
   table says what the plan needs, the modal says what to feed the machine to
   get it.
-
-- **The "building N materials here" footnote counts the plan's own materials,
-  not every built row.** The total beside it and the "buying them ready-made
-  instead" comparison are both top-level sums; a count of a different set in
-  the same sentence reads as a count of those. What the deeper jobs cost is
-  inside that total already, and the sentence now says so.

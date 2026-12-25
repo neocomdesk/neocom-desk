@@ -14,7 +14,7 @@ _Recorded 2026-12-05, with the owner's approval the same day. Reverses the job-p
 - **No new Industry tab.** Invention Plans list under Plans, Invention Runs under Logs.
 - **Science fees, durations and lab rigs follow `docs/research/invention-mechanics.md`.** Its Unverified items (copy fee runs × copies, 10-run module fee base, Advanced Industry on science jobs) are checked against in-game numbers before they are shown as exact. Science jobs reuse the engineering complex facility presets and add lab rigs to the rig fit; there are no separate science presets.
 - **No source-blueprint picker.** Copy from is a Copy first / Use copies I have toggle: Copy first adds the copy job off the pilot's T1 original (flagged when none is owned); Use copies I have assumes T1 copies are on hand.
-- **Groups and compare are manufacturing only.** An Invention Plan offers no Move to group, no drag into a group and no compare checkbox.
+- **Compare is manufacturing only.** An Invention Plan offers no compare checkbox. It can join a group (`20261221-221746`).
 - **A "Your Invention Plan" pick remembers the plan.** The Build Plan stores the Invention Plan's id with the picked tier and its cost per copy at pick time; the picker reads Using by that id. A later change to the Invention Plan's cost is taken by picking again (Reset to automatic, then Use).
 - **Out of scope:** ME/TE research plans, standalone copying plans, Tech III and reverse engineering.
 

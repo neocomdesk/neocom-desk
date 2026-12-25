@@ -21,6 +21,3 @@ _Recorded 2026-10-03 · issue #2485._
 - **"Removed" means gone by name from `types.json`.** That file keeps some
   unpublished types, so a module CCP unpublished but didn't delete still
   resolves and isn't caught. A rename always is.
-- **Out-of-date fits stay loadable.** They sort below the current ones, behind a
-  "show out-of-date fits" toggle. When every fit for a hull is out of date, the
-  tab says so rather than looking empty. No PVE/PVP tagging.

@@ -41,9 +41,7 @@ _Recorded 2026-09-05 · issue #523._
   an already-assigned obligation shows as owed; (2) ESI's own ledger can
   report _more_ ore for an already-assigned key after the fact (routine for
   same-day or previous-day entries, not an edge case) — silently absorbing
-  that drift would under-tax by the delta with zero visibility. An assignment
-  whose underlying entry grew after assignment flips to `needs-review` with
-  an explicit before/after quantity diff instead.
+  that drift would under-tax by the delta with zero visibility. What growth after assignment does depends on the Assignment's state: see `20260926-132951`, `20261004-135551`, `20261018-134401` and `20261115-114019`.
 - **"Mark as paid" defaults to happening in the same action as "assign,"
   not a separate later step.** The user's own workflow: they pick a
   payee/rate and pay in-game right after, in one sitting. The Assign dialog's

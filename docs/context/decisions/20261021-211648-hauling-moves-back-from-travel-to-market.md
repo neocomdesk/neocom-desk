@@ -3,7 +3,7 @@
 _Recorded 2026-10-21 · issue #4702._
 
 - **Hauling Opportunities is a Market tab again, after Appraisal
-  (`/market/hauling`).** This supersedes `20261010-193521-hauling-moves-from-market-to-travel`.
+  (`/market/hauling`).**
   A player's feedback: hauling is a commercial activity, not just travel, and
   Hauling Opportunities ranks hub-to-hub price gaps, which is trading.
 - **`/travel/hauling` (any query, any hash) redirects to `/market/hauling`**,

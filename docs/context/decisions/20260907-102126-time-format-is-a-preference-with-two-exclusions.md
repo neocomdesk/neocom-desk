@@ -1,4 +1,4 @@
-# Scope decisions — Time format is a preference, with two exclusions
+# Scope decisions — Time format is a preference, with one exclusion
 
 _Recorded 2026-09-07._
 
@@ -19,12 +19,6 @@ _Recorded 2026-09-07._
   would otherwise not re-render when the pilot changes it. This rules out a
   module-level global read by the formatters, which would render correctly only
   until something else happened to cause a repaint.
-
-- **The Calendar grids are excluded.** `lib/calendarGrid.ts` buckets events
-  into _local-day_ cells, so converting only the rendered string would file a
-  23:00-local event in today's cell under tomorrow's UTC hour. Converting them
-  means moving the bucketing too. This rules out a silent half-conversion; it
-  does not rule out doing it properly later.
 
 - **Industry's Active Jobs "Ends" column is excluded and stays on EVE time
   unconditionally.** That column exists to be read back into the game client.

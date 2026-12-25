@@ -51,12 +51,4 @@ _Recorded 2026-09-14 · issue #1015._
   page whose account-wide fetch hasn't finished yet never flashes every row
   as blocked.
 
-- **Two surfaces only: Market-Wide Build Opportunities and Build Plan
-  detail's sub-build material rows — not the ordinary owned-blueprint
-  Build Plan header, and not `BuildGroupPanel`.** The header stays verdict-
-  free per the ticket's explicit acceptance criterion (an experienced
-  industrialist who opens their own plan already knows their own skills).
-  `BuildGroupPanel` never renders the shared `<MaterialsTable>` — it imports
-  only its `SourcingInput` for its own materials rollup — so it was never a
-  candidate; the ticket's two named surfaces are BuildPlanDetail's use of
-  `<MaterialsTable>` and the market-wide panel.
+- **The marker appears on Market-Wide Build Opportunities, Build Plan detail's sub-build material rows, and a Build Plan's own top-level product (`20260922-184314`).** A Build Group lists its missing skills under "Before you start" (`20261219-155709`).

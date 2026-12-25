@@ -2,15 +2,6 @@
 
 _Recorded 2026-09-06._
 
-- **Market sourcing is a checkbox, off by default.** Buying P1 to feed an
-  Advanced Industry Facility is a good strategy and a common one, and the
-  arithmetic likes it — about +6,300 ISK/hr a factory at Jita against a Basic
-  Industry Facility's 2,600–3,100. It also assumes a trade hub you can reach.
-  The pilot this was built with is thirty minutes out, which turns that margin
-  into a standing freight commitment they never agreed to. An earlier commit had
-  it hardcoded on; advice that quietly assumes a shop next door is advice for
-  somebody else's operation.
-
 - **Routing between the pilot's own colonies is never gated by it.** That is
   hauling too, but it is hauling they already control, and it is the case this
   surface exists to find: several planets each refining a different P1 that no

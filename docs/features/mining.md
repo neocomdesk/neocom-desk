@@ -1,6 +1,6 @@
 # Mining
 
-Route `/mining`. Logs, Tax and Survey tabs; only those with something on them show (decision `20261213-105701`). Logs = personal mining output (ISK, ISK/day, m3, raw vs refined), all ore/ice/gas, last 90 days kept on device. Tax = Moon Mining Tax ledger: moon-ore sessions you owe rent on, to whom, how much, paid or not. Internal names stay `MoonMiningTax` / `miningTax` (decision `20260905-215631`); user-facing label "Mining" (nav key `nav.miningTax`).
+Route `/mining`. Logs, Tax and Survey tabs; only those with something on them show (decision `20261213-105701`). Logs = personal mining output (ISK, ISK/day, m3, raw vs refined), all ore/ice/gas, last year kept on device. Tax = Moon Mining Tax ledger: moon-ore sessions you owe rent on, to whom, how much, paid or not. Internal names stay `MoonMiningTax` / `miningTax` (decision `20260905-215631`); user-facing label "Mining" (nav key `nav.miningTax`).
 
 User goals: Logs = "what did I mine, what is it worth, ISK/day". Tax = "never miss an alt's obligation, bill each landlord the right amount at the right price, know what is paid".
 
@@ -27,7 +27,7 @@ Paths below are under `src/features/miningTax/` unless stated.
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11): Tax bookkeeping is a desk session (multi-select, Split, Combine, link dialogs), and the payment copy buttons (amount, "to" name, reason) and "Copy pricing as text" go into the client. Phone parity: #2148 adds a phone sort to the Tax table. Overview cadence: after a mining session; Tax: when billing or paying a landlord.
 - **Above the fold:** Overview: ISK, ISK/day and m³ tiles, then the chart. Tax: Owed balances per Payee and the attention strip (needs review, unassigned), then the ledger.
 - **Not for:** field progress during an op (Survey tab, `mining-survey.md`); per-moon observer data in the personal tabs (needs the moon owner's Accountant role, `20260905-170644`); a corporation that wants it runs the Corp Tax Book (below, `/corp/moons`).
-- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); `20260905-170644`, `20260924-202220`, `20260906-132251`, `20260909-204328`, `20260922-204846`; #523, #2148, #3121.
+- **Sources:** owner, 2026-10-11 (desktop primary, phone for one-off lookups); `20260905-170644`, `20261213-105701`, `20260906-132251`, `20261006-085420`, `20261012-125835`; #523, #2148, #3121.
 - **Unconfirmed:** cadence for both tabs; that Logs, not Tax, is the more visited tab.
 
 ### Mobbin brief
@@ -66,7 +66,7 @@ Paths below are under `src/features/miningTax/` unless stated.
 
 - Refresh tokens stay in Dexie only (CLAUDE.md). FAQ "what we store" lists mining tax synced data and local mining history (`src/features/faq/whatWeStore.ts`).
 - Why own-character ledger, not corp observer: observer endpoint needs Accountant role in the moon-owning corp, never held by a renter. Granularity ceiling = (Character, EVE/UTC date, system); no moon id, no timestamp (`20260905-170644`).
-- ESI returns only the last 30 days (comment `ledger.ts:38-43`, `20260922-204846`). Tax reads ESI's 30-day ledger directly (`loadAllCharacterLedgers`, `ledger.ts:80`, called by `snapshot.ts:7`); only Overview folds in the device history (`loadAllCharacterYields`, `ledger.ts:151` -> `withLedgerHistory`, `ledger.ts:44`, history kept `LEDGER_HISTORY_DAYS = 90`, `src/engine/miningTax/ledgerHistory.ts:13`). Tax rows are built from ledger entries only (`snapshot.ts:122`), so a Tax row disappears once its date leaves ESI's window; its Assignment stays in Dexie, but Payee balances are computed from rows (see gaps).
+- ESI returns only the last 30 days (comment `ledger.ts:38-43`). Tax reads ESI's 30-day ledger directly (`loadAllCharacterLedgers`, `ledger.ts:80`, called by `snapshot.ts:7`); only Overview folds in the device history (`loadAllCharacterYields`, `ledger.ts:151` -> `withLedgerHistory`, `ledger.ts:44`, history kept `LEDGER_HISTORY_DAYS = 365`, `src/engine/miningTax/ledgerHistory.ts:13`). Tax rows are built from ledger entries only (`snapshot.ts:122`), so a Tax row disappears once its date leaves ESI's window; its Assignment stays in Dexie, but Payee balances are computed from rows (see gaps).
 
 ## 3. Logs tab
 
@@ -89,7 +89,7 @@ Overview always prices at Jita (`DEFAULT_TRADE_HUB`); Tax prices at the Payee's 
 | Control | Values / default | Persist |
 | --- | --- | --- |
 | Character filter | all / one / subset | URL `overview.character` |
-| Date range | 90d, 30d (default), 7d, Today | device `miningYieldRange` |
+| Date range | 1y, 90d, 30d (default), 7d, Today | device `miningYieldRange` |
 | Price basis | Jita buy (default, "saved buy price on the day mined"), Jita sell, Now buy, Now sell | device `miningYieldPriceBasis` |
 | Buyback rate | 0-100, default 100 (off) | device `miningYieldBuybackRate` |
 | Show refining | default on | device |
@@ -102,8 +102,8 @@ Desktop: Value menu (basis, buyback %, refining) in header. Mobile: `MobileSetti
 
 ### Formulas (exact)
 
-- Range window: today counts as day 1; `7d` = today + 6 prior days; start = today - (days-1); dates are bare UTC strings, never routed through local time (`yieldRange.ts:30`). No "All" range: history caps at 90 so it would equal 90d.
-- ISK per mined day = sum of raw value of in-range rows / count of DISTINCT dates with any mining; null when no dates (`yieldRate.ts:13`). It uses raw (sell-the-ore) value, not refined (`LogsTab.tsx:294`). Days with no mining are NOT in the divisor. Why: ESI has no intra-day timestamp so no hourly rate is measurable; originally calendar hours (`20260909-204328`), later per-day (`20261006-085420`).
+- Range window: today counts as day 1; `7d` = today + 6 prior days; start = today - (days-1); dates are bare UTC strings, never routed through local time (`yieldRange.ts:30`). No "All" range: history caps at a year so it would equal 1y.
+- ISK per mined day = sum of raw value of in-range rows / count of DISTINCT dates with any mining; null when no dates (`yieldRate.ts:13`). It uses raw (sell-the-ore) value, not refined (`LogsTab.tsx:294`). Days with no mining are NOT in the divisor. Why: ESI has no intra-day timestamp so no hourly rate is measurable (`20261006-085420`).
 - Days mined tile: `daysWithData / rangeDays`; "history starts" hint when the oldest saved day is later than range start (`yieldRange.ts:64`).
 - Raw value per line = unit price x quantity; price must be > 0 else the line is 0 and the row flips `pricedAll=false` (`yieldValuation.ts:101`).
 - Refine value per line: `batches = floor(units / portionSize)`; each material `floor(materialQty x batches x efficiency)` (floored per material, as the game does; no invented fractions); leftover units `units - batches x portionSize` are shown, not rounded away (`reprocessing.ts:108`). Missing recipe while refining is on => `pricedAll=false`. Unpriced material => value is a floor, `pricedAll=false`.
@@ -112,7 +112,7 @@ Desktop: Value menu (basis, buyback %, refining) in header. Mobile: `MobileSetti
 - Price resolution per type per day (`priceBasis.ts:69`): "now" bases = live price of the chosen side only (none => unpriced). Mined-day bases: the day's Open Price (chosen side, at the station) -> live, but live only if date >= yesterday (an older day with no price = type did not trade, stays unpriced). A price must be > 0.
 - No price-source tags: every day prices from one source, so the table, chart and CSV say only Full / Partial pricing (`pricedAll`). The row detail's "How this is priced" names the chosen basis and buyback rate (`basisPriceHint`).
 - Per-type chart: top 8 by value; the rest fold into "Other N types" only when there are more than 9 types (`MiningYieldCharts.tsx:54`, `topTypes.ts`: `sorted.length <= limit + 1` => no fold). Daily chart axis includes days with no mining.
-- Ledger history merge (`ledgerHistory.ts:27`): a fresh row replaces a stored row with the same (date|system|type) (today's quantity grows through the day); rows only stored are kept; duplicates inside one fetch are summed first; prune counts back from the NEWEST held day, not the wall clock (`LEDGER_HISTORY_DAYS = 90`, cutoff = newest - 89). A cached copy older than the last merge is ignored so it cannot roll today back (`ledger.ts:50`).
+- Ledger history merge (`ledgerHistory.ts:27`): a fresh row replaces a stored row with the same (date|system|type) (today's quantity grows through the day); rows only stored are kept; duplicates inside one fetch are summed first; prune counts back from the NEWEST held day, not the wall clock (`LEDGER_HISTORY_DAYS = 365`, cutoff = newest - 364). A cached copy older than the last merge is ignored so it cannot roll today back (`ledger.ts:50`).
 
 ### Table, tiles, detail
 
@@ -370,7 +370,7 @@ Paid stays paid when edited ("correcting isn't un-paying"). Frozen figures: late
 - `ledgerActions.test.ts`: continue combines next day into previous on its Payee/rate and syncs once; already-assigned writes nothing; undo tombstones and un-combines, changes nothing if any part fails; unassign/regroup/re-snapshot Combined Entry in one write, whole entry untouched on partial failure; writes nothing if pricing any day fails; one sync per character after the write; refused double claim -> already-assigned, other errors -> save-failed.
 - `balances.test.ts`: a personal Payee owes what its account owes, owed-first, settled Payees at 0; skips unknown Payee; counts unassigned rows with live value.
 - `selection.test.ts`: combine needs >= 2 rows, same character and system, agreeing Payee/tax %, not spanning two groups; adds ungrouped to one existing group. `coalesce.test.ts`: fuses two halves of one day, keeps genuine two-Payee split, ejects member whose Payee changed, never fuses a paid day.
-- `src/engine/miningTax`: `ledgerHistory.test.ts` (fresh wins same key, stored-only rows kept, prune > 90 days before newest day held, same-fetch duplicates summed); `ownership.test.ts` (whole entry owned on exact match, growth owned by the sole claimant, later residual to collector only, never shrinks a snapshot, a paid Assignment never grows: sole, split collector or legacy sole claimant); `yieldRange.test.ts` (today = day 1, month/year boundaries, inclusive ends, chart lists every day); `yieldRate.test.ts` (divides by days mined not calendar span, null for no dates).
+- `src/engine/miningTax`: `ledgerHistory.test.ts` (fresh wins same key, stored-only rows kept, prune > 365 days before newest day held, same-fetch duplicates summed); `ownership.test.ts` (whole entry owned on exact match, growth owned by the sole claimant, later residual to collector only, never shrinks a snapshot, a paid Assignment never grows: sole, split collector or legacy sole claimant); `yieldRange.test.ts` (today = day 1, month/year boundaries, inclusive ends, chart lists every day); `yieldRate.test.ts` (divides by days mined not calendar span, null for no dates).
 - `taxCsv.test.ts`: column order as table, Character dropped with table, raw ISK numbers + translated status, blank tax owed for no Assignment. `snapshot.reauth.test.ts`: only the characters whose read needed re-login are reported.
 - Dialog suites (`SettleUpDialog`, `PayeeManagerDialog`, `RowDetailModal`, `TypeOverridesDialog`, etc.) exist under `src/features/miningTax`; their per-test assertions were not individually read for this doc. No dedicated Mining usage article in `src/features/help` / `faq` (only "what we store" lines).
 
@@ -380,21 +380,21 @@ Paid stays paid when edited ("correcting isn't un-paying"). Frozen figures: late
 2. **How is the tax computed and why is it frozen?** `taxOwed = estimatedValue x taxPct/100`, `estimatedValue = sum(qty x unit price)` at the mined date, Payee hub, buy side; stored on the Assignment. Invoice semantics: later price moves or default-rate edits must not restate a bill. `src/engine/miningTax/valuation.ts:28`, `assignments.ts:675`.
 3. **What price does Tax use when nothing was captured for a day, or the ore has no bids?** Saved -> live buy (any date) -> live sell flagged `live-sell` -> 0 flagged unpriced. Live is unconditional (unlike Overview) so old never-captured days keep billing as before; sell fallback beats billing 0 for thin compressed moon ore. `priceBasis.ts:125`, `20260926-142542`.
 4. **How does Overview pick a price?** Per type per day: the day's closing Jita 4-4 Open Price on the chosen side -> live (only today/yesterday). "Now" bases use live only. No source tags. `priceBasis.ts`, `20261019-131707`.
-5. **Why does Overview keep 90 days when ESI gives 30, and what is lost?** The device merges each fetch into `db.miningLedgerHistory`; prune counts from the newest held day so a pause does not erase history; days before the first fetch after shipping are gone, so the Days-mined tile says "history starts". Tax does not use it. `ledgerHistory.ts:27`, `ledger.ts:44`, `20260922-204846`.
+5. **Why does Overview keep a year when ESI gives 30 days, and what is lost?** The device merges each fetch into `db.miningLedgerHistory`; prune counts from the newest held day so a pause does not erase history; days before the first fetch after shipping are gone, so the Days-mined tile says "history starts". Tax does not use it. `ledgerHistory.ts:27`, `ledger.ts:44`, `20261012-125835`.
 6. **What happens when more ore shows up on an already-assigned day?** Outstanding: silently absorbed and re-priced (also combined members). Paid: stays paid; the extra ore is a new Unassigned row for that day and system (ADR 0024), and once assigned it collects the rest of the day. Dismissed: flips `needs-review` with a before/after diff; accepting reverts to outstanding. Only strict growth counts. `reconcile.ts:88`, `needsReview.ts:15`, `assignments.ts:675`.
 7. **Who gets new ore when one day has two Payees?** The growth collector: sole Assignment, else the one flagged `collectsGrowth`; unflagged legacy splits grow only into the sole claimant of a type, otherwise the ore sits Unassigned. A paid collector or claimant never grows: that ore sits Unassigned. `ownership.ts`.
 8. **How does Settle up handle a partial or odd payment?** It is one payment on the Payee's Running account: it pays the oldest unpaid days, a part-paid day keeps what is left owed, and anything over is credit. `payeeRunningAccount.ts`.
 9. **Why does Settle up never block on late ore?** ESI lags up to 1h and has no timestamps; the only signal is a total that grew between two fetches (stored with `grewAt`). 1h window, ticked entries only, recheck every 10 min. `oreArrival.ts:20,71`, `20261004-213852`.
 10. **How are multi-record actions kept consistent across tabs/devices?** One Dexie transaction per action that re-reads inside it (`assertUnclaimed`, `undoContinue`, `deletePayee`), sync after commit, `AlreadyAssignedError` -> refresh. `ledgerActions.ts:100`, `assignments.ts:59`.
 11. **How is refined value computed and where can it mislead?** Whole portions only, per-material floor, specialisation per line, implant only for ore-like types, an unpriced material makes it a floor (`Partial`); a type with no recipe also flips Partial when refining is on. Overview ISK/day uses RAW value only. `yieldValuation.ts:101`, `reprocessing.ts:68,108`, `LogsTab.tsx:294`.
-12. **Why ISK/day, not ISK/hour?** No intra-day timestamp to measure hours; per-day divides by distinct mined days (zero-mining days excluded). `yieldRate.ts:13`, `20260909-204328`, `20261006-085420`.
+12. **Why ISK/day, not ISK/hour?** No intra-day timestamp to measure hours; per-day divides by distinct mined days (zero-mining days excluded). `yieldRate.ts:13`, `20261006-085420`.
 13. **What does flipping Ore Form do to existing bills?** Re-prices Unassigned and Outstanding; Paid/Dismissed/needs-review stay frozen; a record that cannot be priced is retried next load, never zeroed. The setting syncs. `oreFormReprice.ts:19`, `20261006-185915`.
 14. **What does deleting a Payee do?** Optionally moves owed days plus whole combined entries to another Payee in one transaction; standalone paid days stay as history. `ledgerActions.ts:274-310`, `20261004-141751`.
 15. **Why can an old owed bill disappear from the Tax tab?** Rows come only from the 30-day ESI ledger; balances are summed over rows, so an Assignment whose entry aged out stops showing and counting though it remains in Dexie. `snapshot.ts:122`, `balances.ts:36`, `ledger.ts:80`.
 
 ## 8. Observed gaps
 
-- Tax rows come only from ESI's 30-day ledger (`snapshot.ts:122`); an owed Assignment older than 30 days vanishes from the table and from Owed balances (computed from rows, `balances.ts:36`) though it remains in Dexie. Overview's 90-day history is not used by Tax (`20260922-204846`: "The Tax tab is unchanged"). Verified contradiction: the comment at `reconcile.ts:76` ("aged out of ESI's 90-day retention") and the `MiningLedgerRow` doc in `src/esi/endpoints.ts:1478` ("90-day retention on ESI's side") say 90 days, but the ledger loader comment `ledger.ts:38-43` and `ledgerHistory.ts:3` say ESI returns only 30 days (the 90 is the device history cap). The behavior in code follows 30 (Tax uses the raw ledger); the two 90-day comments are stale/misleading.
+- Tax rows come only from ESI's 30-day ledger (`snapshot.ts:122`); an owed Assignment older than 30 days vanishes from the table and from Owed balances (computed from rows, `balances.ts:36`) though it remains in Dexie. Overview's year of history is not used by Tax. Verified contradiction: the comment at `reconcile.ts:76` ("aged out of ESI's 90-day retention") and the `MiningLedgerRow` doc in `src/esi/endpoints.ts:1478` ("90-day retention on ESI's side") say 90 days, but the ledger loader comment `ledger.ts:38-43` and `ledgerHistory.ts:3` say ESI returns only 30 days. The behavior in code follows 30 (Tax uses the raw ledger); the two 90-day comments are stale/misleading.
 - `/mining` gate lists only `getCharacterMining`; wallet journal/contracts reads for payment suggestions are ungated and fail silently with no in-page prompt (`madePayments.ts` header).
 - Overview prefs are device-local (not synced, not in URL); only Character filter and sort are shareable.
 - Tax CSV is a fixed 7-column set, no ore or payment-link data; Overview CSV exports every column.
@@ -407,7 +407,7 @@ Paid stays paid when edited ("correcting isn't un-paying"). Frozen figures: late
 
 ## 9. Improvement ideas
 
-- Fold the 90-day device history into Tax (read-only History) so aged-out paid/owed rows stay visible and balances do not drop them.
+- Fold the year of device history into Tax (read-only History) so aged-out paid/owed rows stay visible and balances do not drop them.
 - Add an in-page "grant wallet/contracts to get payment suggestions" nudge on Settle up / Link payment.
 - Sync Overview prefs (range, basis, buyback) via `createSyncedSetting`; put range/basis in the URL for shareable views.
 - Offer a Tax CSV "full detail" variant (ore lines, payment refs, group id).

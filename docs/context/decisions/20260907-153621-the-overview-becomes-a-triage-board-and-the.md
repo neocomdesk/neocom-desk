@@ -135,9 +135,3 @@ _Recorded 2026-09-07._
   reported `needsReauth`. This rules out conditional rendering as the way to
   handle an absent scope, which is what made an empty board ambiguous in the
   first place.
-
-- **The Contracts tile is dropped.** It counted active contracts, which is a
-  figure rather than a thing that needs you, and nothing in the triage question
-  this page now answers has an answer that involves it. This rules out keeping
-  a tile purely because it was already there; the Contracts page is still in
-  the rail.

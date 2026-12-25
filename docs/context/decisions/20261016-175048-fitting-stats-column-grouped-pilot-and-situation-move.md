@@ -14,7 +14,7 @@ _Recorded 2026-10-16 · issue #3978._
 - **Who flies it and what it flies in move to two side panels, opened from
   triggers on top of the column.** Pilot: the missing-skills chip or
   skills-unknown note, Implants & skills, What to train, Your Characters.
-  Situation: Tactical mode, Abyssal, Projected effects, Overheat all. The
+  Situation: Abyssal, Projected effects, Overheat all. The
   "Stats as …" heading goes; the price total stays at the trigger row's right
   end. A right `SlideOver` on desktop (the page stays live), a full-height
   sheet on a phone, as every other drawer (DESIGN.md §6c).
@@ -23,7 +23,7 @@ _Recorded 2026-10-16 · issue #3978._
   in the column, so they may not hide behind a closed panel: the Pilot
   trigger carries the skills basis, "N missing" and "skills unknown" in the
   warning tone; the Situation trigger carries the weather the figures are in
-  (or "Normal space"), a non-default Tactical mode, the projected ship count
+  (or "Normal space"), the projected ship count
   and "overheated" (warning tone).
 
 - **A closed panel works nothing out.** Its body mounts only while it is open,

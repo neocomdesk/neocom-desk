@@ -33,8 +33,7 @@ dev`) — Shawn frequently has another agent working there at the same
   Never number these files and never work out "the next" number for anything —
   parallel `/next-ticket` agents all claim the same number, and appending to
   one shared file conflicted on nearly every merge, which is exactly what this
-  layout removes. Genuinely new vocabulary still goes in `GLOSSARY.md`'s
-  glossary. See `docs/context/decisions/README.md`.
+  layout removes. Genuinely new vocabulary still goes in `GLOSSARY.md`'s glossary. **A decision that replaces an older one removes it in the same PR**: delete the old file, or cut the bullets that no longer hold. See `docs/context/decisions/README.md`.
 - **UI work follows `docs/DESIGN.md`.** Read it before building a new page,
   rewriting one, or adding a component or interactive element: tokens,
   the `src/components/ui` primitives to compose, and §6c's interaction

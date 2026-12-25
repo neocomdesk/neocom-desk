@@ -2,8 +2,6 @@
 
 _Recorded 2026-12-24._
 
-- **It sits at the end of the Corporation and Alliance tabs of Show Info**, not on a page of its own: that
-  window already opens from every corporation and alliance name in the app.
 - **The daily kill index job works the report out**, one small file per shard
   (`kills/index/corporations-reports/`, `kills/index/alliances-reports/`). The largest alliances' own shards
   are 4 to 6 MB packed (measured 2026-12-24), too much to open in a window; a report shard is about 2 KB.
@@ -15,6 +13,6 @@ _Recorded 2026-12-24._
   link opens the newest of those killmails. Fits are alike at 70% of modules, as on the pilot profile.
 - **A kill counts once for each kind of ship the group flew on it**, so ship counts add up to more than the
   kills.
-- **It replaces zKillboard's all-time ships** on those tabs when it has ships to show. Without a report the
-  tabs stay as they were.
+- **zKillboard's all-time ships sit in the all-time fold**, which opens by itself when there is no
+  report (`20261224-095058`).
 - Left out: a likely fleet commander and likely alts, which would name people on a guess.
