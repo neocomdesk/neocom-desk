@@ -17,6 +17,15 @@ Goal: know what exists so we know what to improve. Written from code, not memory
 
 alerts.md (A) and notifications.md (C) overlap. share-links.md (A) and entities-share.md (C) overlap. Read both.
 
+## What viewers ask
+
+Neo, the host of the Neocom Desk News stream, answers viewers from the "What viewers ask" section at the end of the feature files. The show reads them from `main`, so an answer goes live with the feature it describes.
+
+- **A PR that adds or changes something a pilot sees updates its answers here**: how to find it, how to use it, and why it works that way. Add a question when Shawn or a viewer asks one that has no answer.
+- Write what works on this branch, in plain spoken words, 62 at most. Name buttons in bold, exactly as the English app shows them.
+- This repo is public and every answer can be read out on air: no plans, ideas, costs, keys or how the app is hosted.
+- `npm run check:answers` (CI runs it) checks the fields, the length and that every bold name is text in the app. `node scripts/viewer-answers.mjs <file>` writes them all as JSON for the show.
+
 ## Page goals and Mobbin fit
 
 Usage profile (owner, 2026-10-11): the app is used mainly on the desktop, with the EVE client open beside it for easy copy and paste between the two. The phone is for one-off lookups only: viewing a route (Travel) or a friend's or pilot's info (Pilot Lookup). Every page is desktop primary; phone layouts are parity, not the main context. Overview is a glance between sessions; during a session the pilot sits on the page they need.

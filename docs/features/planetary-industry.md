@@ -325,3 +325,24 @@ Phone: the Map stacks the product list over the detail and draws the chain as a 
 - `EXTRACTOR_HEADS_MAX = 10` and the 12,000 / 10,000 m3 storage figures come from a secondary source / SDE dump.
 - Make a product's solver is greedy; a P1 rationed by a scarcer input is not reported as a gap.
 - A sale with no buy order is valued at the ask.
+
+## What viewers ask
+
+### How do I keep track of my PI?
+
+Go to PI, then **Colonies**. It shows what needs doing now, which extractors are ending, and quick wins on the planets you already have.
+
+- Page: `/planetary-industry/colonies`
+- Login: needed
+- Also asked as: pi, planetary, planets, colonies, extractor
+- Answer id: `pi-colonies`
+
+### What should I make with PI?
+
+Go to PI, then **Plan**. Choose to improve your planets, see what is best to build, or start from a product. The **Map** tab shows which planets and materials each product needs.
+
+- Why: It compares everything with simply selling your raw output, so it only suggests a change that beats what you do today.
+- Page: `/planetary-industry/plan`
+- Login: not needed
+- Also asked as: pi plan, what pi to make, best pi, p4, p2, new to pi
+- Answer id: `pi-plan`

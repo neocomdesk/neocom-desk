@@ -259,3 +259,15 @@ Dense cards and mobile sort on both search tabs; filters in a funnel sheet; pane
 - **Market**: `docs/features/market.md` section 6 covers Contract search from the Market side; this file is the Contracts-page spec. BPC Sourcing (Industry) reads the same Public Contract Offers snapshot narrowed to blueprint copies (`docs/features/industry-records-sourcing.md`).
 - **Notifications**: `contractAccepted` and `courierDeliveryDue` (default both channels), `contractCompleted` and `contractFailed` (feed only), all need `esi-contracts.read_character_contracts.v1` (`features/notifications/events.ts:165-190`); `contractAccepted` alerts deep-link to `/contracts/history?highlight=<id>`. Courier Delivery Due fires when the accepted courier's deliver-by (`courierDeliveryDeadlineMs`) is within the lead time (default 6 h, `courierDeliveryDueLeadHours`), never off `date_expired`.
 - **Calendar/Overview** read the same contract list for deadlines (`engine/contracts/courierDeadline.ts` shared with the History table; decision `20260925-203743-overview-contracts-row-feeds-next-deadline`).
+
+## What viewers ask
+
+### How do I search contracts?
+
+Contracts, then **Item search**, finds public contracts for an item with price and distance. **Courier** ranks delivery jobs by ISK per jump and marks risky ones.
+
+- Why: Couriers that start at a player structure are marked, because you may not be able to dock and would lose your collateral.
+- Page: `/contracts/search/items`
+- Login: not needed
+- Also asked as: contracts, contract search, courier, delivery
+- Answer id: `contracts-search`

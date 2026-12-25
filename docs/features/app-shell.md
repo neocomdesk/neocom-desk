@@ -263,3 +263,41 @@ Footer page (not a setting: FAQ and Support left Settings, decision `20261002-14
 - Link Settings › Activity Log from Help › Support ("copy diagnostics").
 - Surface per-Character sync health and phone sync state in the shell (see `sync-backup.md`).
 - Android install fallback instructions after a timeout when the native event never arrives.
+
+## What viewers ask
+
+### Can I hide pages I do not use?
+
+Yes. Press **Customize** in the menu to hide pages or give them a color. Hidden pages can still be found with Ctrl K.
+
+- Page: `/overview`
+- Login: needed
+- Also asked as: hide pages, menu, sidebar, too many pages, customize menu
+- Answer id: `hide-pages`
+
+### Where are the extra actions in a table?
+
+Right-click the row, press the three dots at the end, or touch and hold on a phone.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: right click, three dots, more actions, row menu
+- Answer id: `row-menu`
+
+### Why don't my numbers match the game?
+
+EVE does not send live data to apps. Some of it is minutes old, and corporation data about an hour. The badge by the page title shows the age, and Refresh asks EVE again.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: wrong numbers, out of date, lag, old data, refresh, not updating
+- Answer id: `data-lag`
+
+### Does it work offline?
+
+Partly. Character data and skill plans you have already loaded still open. Market prices need a connection.
+
+- Page: `/settings/offline`
+- Login: not needed
+- Also asked as: offline, no internet, connection
+- Answer id: `offline`

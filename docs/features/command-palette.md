@@ -119,3 +119,15 @@ Ctrl+K from a text field (:120), no stacking over dialogs (:137), empty query li
 
 - `InlineCommandSearch` (`InlineCommandSearch.tsx`) is the same body without the modal: the caller owns the query, the results open under the box, Tab leaves it, Escape clears it, and there is no Recent list, empty-state hint or key hint. It shows a static box until the first focus or keystroke, then swaps in the lazy body and retakes focus; one `inputRef` serves both. `captureShortcut` makes Ctrl/Cmd+K focus it where no modal host is mounted.
 - With no results, a Visitor (no stored Character) sees `PaletteLoginPrompt`: "No results found. Log in with EVE Online to also search partial pilot names, your assets and your contacts." and the EVE login button. Anyone else sees "Nothing matches." (decision `20261218-114731`).
+
+## What viewers ask
+
+### How do I find anything fast?
+
+Press Ctrl K, or Command K on a Mac, and type a page, item, pilot or place. You can also just paste: a fit opens in Fittings, an item list in Appraisal, a skill plan in Skills, and a D-Scan or Local list in Pilot Lookup.
+
+- Why: EVE lets you copy almost everything, so pasting is the quickest way in.
+- Page: `/help/shortcuts`
+- Login: not needed
+- Also asked as: search, find a page, shortcut, ctrl k, paste, where is
+- Answer id: `goto-paste`

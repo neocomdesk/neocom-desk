@@ -448,3 +448,33 @@ Realized profit (`engine/industry/realizedProfit.ts`): total cost = material + j
 - Remember more BPC Sourcing filters (region, price caps) like Source picks.
 - Move Market-Wide fee calc to per-sub-job fees to remove the multi-tier undercount.
 - Remember the last This character / All characters pick on the Jobs panel and reopen with it (owner wish, 2026-10-11; see `assets.md`).
+
+## What viewers ask
+
+### How do I see my industry jobs?
+
+Open Industry. Your running jobs and free job slots are at the top of every tab, for you and your corporation if your roles allow.
+
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: industry jobs, job slots, when is my job done
+- Answer id: `industry-jobs`
+
+### Can it track real profit on builds?
+
+Yes. Industry, then **Logs**. Log a finished run and link the sales, and it works out what you really made.
+
+- Why: You link the sales yourself, because EVE cannot tell which item came from which batch.
+- Page: `/industry/logs`
+- Login: needed
+- Also asked as: real profit, production log, track builds
+- Answer id: `production-log`
+
+### How do I find blueprint copies?
+
+Industry, then **BPC Sourcing**. It searches public contracts everywhere for the blueprint, with price per run.
+
+- Page: `/industry/sourcing`
+- Login: not needed
+- Also asked as: bpc, blueprint copy, blueprint contracts
+- Answer id: `bpc-search`

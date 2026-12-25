@@ -579,3 +579,63 @@ Plan page
 - Extend assumed TE and make-or-buy to nest recursively so the glyph matches the engine; reconcile one-level advice vs recursive plan.
 - Reprocess-vs-build: expose the refine engine as an owned-stock exit in Use-or-sell (it currently lists only instant/order sell).
 - Keyboard: reorder groups, plan reorder, Industry shortcuts beyond `go-to-industry`.
+
+## What viewers ask
+
+### How do I plan a build?
+
+Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materials, fees, job time and profit, and whether to build or buy each part. **Copy shopping list** goes straight into the in-game multibuy.
+
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
+- Answer id: `build-plan`
+
+### How do I read the industry plan page?
+
+Start at the top: the big number is your profit after fees, and next to it is whether building beats buying. Then go to Materials and look at **To buy**, which is your shopping list. You can leave the rest until you need it.
+
+- Why: The page puts the answer first and the settings after it, because most people want to know if it is worth building.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: industry page confusing, confusing, industry plan page, understand industry, read build plan, complicated, how does industry work, easier to understand
+- Answer id: `build-plan-read`
+
+### How do I make the industry page simpler?
+
+Set **Build Strategy** to **Buy**, so you only buy parts and run one job. Keep the Materials view on **Sections**, and fold away **Costs & revenue**. For the basics, press **New to Industry?** at the top.
+
+- Why: Building every part yourself is where it gets complicated, so buying the parts is the easiest place to begin.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: simplify, industry confusing, easier, simple view, make it easier, too much information, overwhelming, new to industry
+- Answer id: `build-plan-simple`
+
+### Why does it say build when I lose money?
+
+Those are two different answers. Build means making it costs less than buying it. Profit is what is left if you sell it, after tax and broker fees. Something can be cheaper to build for yourself and still lose money when sold.
+
+- Why: Some people build to use and some to sell, so it answers both.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: build but loss, build or buy, not profitable, verdict
+- Answer id: `build-loss`
+
+### What is Auto Build?
+
+It decides, for every part of a build, whether to make it or buy it. On a plan, set **Build Strategy** to **Cost-effective**, **Build** or **Buy**. You can still change any part by hand.
+
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: auto build, make or buy parts, components
+- Answer id: `build-auto`
+
+### What should I build?
+
+Go to Industry, then **Opportunities**. It ranks what you can build from your own blueprints by profit, and can scan the wider market for ideas.
+
+- Why: It checks that the market is deep enough, so one silly listing does not top the list.
+- Page: `/industry/opportunities`
+- Login: needed
+- Also asked as: what should i build, profitable, opportunities, best item to build
+- Answer id: `build-ideas`

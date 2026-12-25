@@ -306,3 +306,23 @@ Full spec in `docs/features/corp.md` section 4. What it shares with Assets and w
 - Different: no tree at all. `/corp/assets` is an inventory ledger (state tabs, by item / by location, stock targets) over `engine/corp/assetLedger.ts`; it shares only the item-name link, BPO/BPC badge and item menu with `/assets`, and has no cross-character merge or pin (details in `corp.md` section 4).
 - Gating: `canReadAssets` capability (Director) hides the destination when absent (`navDestinations.ts:141`, `CorpDenied`). Scope `esi-assets.read_corporation_assets.v1` + divisions scope (`corp.md` access model). Route `UNGATED` with capability gate instead (`routeScopes.ts:156-165`).
 - Decision: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a`.
+
+## What viewers ask
+
+### Where is my stuff?
+
+Go to Assets and search for the item. You can search across all your characters, and it shows the station, jumps away and value.
+
+- Page: `/assets/items`
+- Login: needed
+- Also asked as: assets, find my item, where is my, hangar
+- Answer id: `assets-find`
+
+### How do I move all my stuff?
+
+Assets, then **Move**. Tick what to take and pick where it goes. It adds up the volume, suggests a hauler and links the route.
+
+- Page: `/assets/move`
+- Login: needed
+- Also asked as: move assets, moving, relocate, haul my stuff
+- Answer id: `assets-move`

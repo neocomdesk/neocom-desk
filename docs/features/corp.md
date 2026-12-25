@@ -353,3 +353,51 @@ The Fleet Op post, its "starts soon" post, the moon pop post, the officer SRP cl
 - Corp Assets: current-view CSV scope toggle, ISK value column and sort, value totals per division, offline banner parity.
 - Surface a quiet inline hint on Settings -> Permissions and in the user menu when roles-without-grant after the banner was dismissed.
 - Drive each widget's empty state from "last read at" so "nothing due" shows its age.
+
+## What viewers ask
+
+### What does it do for corporations?
+
+A corp board with fuel and timers, plus members, wallet, assets, structures, moon mining tax, ship replacement and applicant vetting.
+
+- Page: `/corp`
+- Login: needed
+- Also asked as: corp, corporation, ceo, director, officer, structure fuel
+- Answer id: `corp-pages`
+
+### Why can't I see the Corporation pages?
+
+They only show if your character has the matching role in the game, such as Director, Accountant or Station Manager. Your CEO gives out roles in EVE.
+
+- Why: A page you cannot use is hidden, since logging in again would not fix a missing role.
+- Page: `/corp`
+- Login: needed
+- Also asked as: corp menu missing, no corp page, need corp roles, cannot see corp
+- Answer id: `corp-missing`
+
+### How does a corp collect moon tax?
+
+In the Corporation section, open **Moons**. The Corp Tax Book lists who mined what, what they owe and what they paid, and can send late notices.
+
+- Page: `/corp/moons`
+- Login: needed
+- Also asked as: corp tax, moon mining corp, collect tax, late notice
+- Answer id: `corp-moons`
+
+### How does ship replacement work?
+
+If your corp uses it, open **SRP** and file your loss. Officers review it, approve or reject it, and you can follow the claim.
+
+- Page: `/srp`
+- Login: needed
+- Also asked as: srp, ship replacement, reimbursement, lost my ship
+- Answer id: `srp`
+
+### What does a corporation see if I apply?
+
+It gets a vetting report only if you share one. That covers skills, wallet journal, contacts, contracts, killmails and who you mailed, never the mail text. The CEO, Directors and Personnel Managers can read it, you can see who opened it, and you can delete it yourself.
+
+- Page: `/help/faq`
+- Login: not needed
+- Also asked as: vetting, apply to a corp, background check, recruiter, what can recruiters see, vetting report
+- Answer id: `vetting-privacy`

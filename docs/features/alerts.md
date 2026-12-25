@@ -102,3 +102,15 @@ Event catalog, Foreground Poller, Scheduled Push, permission explainer and Setti
 ## Improvement ideas
 
 - Make Dismiss all respect visible filters or relabel; add date range/sort; fix Settings copy to "Alerts"; quiet hours; configurable retention; update the corp-ops decision note.
+
+## What viewers ask
+
+### Where do I see past alerts?
+
+Click the bell at the top of any page, or press A. Alerts are grouped by type with the most serious first, and you can mute a type right there.
+
+- Why: It covers every character, so an alt never goes unnoticed.
+- Page: `/alerts`
+- Login: needed
+- Also asked as: alert list, bell, missed alerts, mute, too many alerts
+- Answer id: `alerts-list`

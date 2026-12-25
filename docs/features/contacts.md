@@ -152,3 +152,14 @@ Listing/flags (:167), type naming (:180), phone cards (:193), affiliation/own co
 - Make standing chips on Across meaningful (e.g. "any holder rates bad") or hide them there.
 - Per-Character freshness on the Across view (show how old each cached list is) and a per-row "fetch this Character".
 - Contact write-back (add/edit standing) would need `esi-characters.write_contacts.v1`, currently not requested.
+
+## What viewers ask
+
+### Can I compare contacts across characters?
+
+Yes. Contacts, then **Across characters**, shows where your characters disagree. **NPC Standings** shows your faction and corporation standings.
+
+- Page: `/contacts`
+- Login: needed
+- Also asked as: contacts, standings, blues
+- Answer id: `contacts`

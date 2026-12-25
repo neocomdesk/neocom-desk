@@ -242,3 +242,14 @@ Newest-first with names (:177); reader header absent until selection (:184); mar
 ## Compose review notes
 
 Full-pane New Mail is a portalled `role=dialog` (page behind `inert`, Escape closes keeping the draft, focus returns to the Compose button), sized by `useVisualViewportBox` so the iOS keyboard does not cover the body. The draft is flushed on unmount, tab hide and `pagehide`; the composer is keyed by Character.
+
+## What viewers ask
+
+### Can I read EVE mail?
+
+Yes. Mail lets you read, write and reply, for one character or all of them.
+
+- Page: `/mail`
+- Login: needed
+- Also asked as: mail, evemail, messages
+- Answer id: `mail`

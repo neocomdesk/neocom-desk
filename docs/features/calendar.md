@@ -189,3 +189,14 @@ Corp kinds follow the same rules as every non-event kind: nothing is retained pa
 - Arrow-key grid navigation; keyboard shortcuts for prev/next/today.
 - Put week start and density in one popover on the page.
 - Show invitee/owner info when ESI detail provides it; add reminder lead time per kind.
+
+## What viewers ask
+
+### What is in the calendar?
+
+Your in-game events, plus skills, jobs, extractors, contracts and orders on the same timeline. You can answer invites there.
+
+- Page: `/calendar`
+- Login: needed
+- Also asked as: calendar, events, schedule
+- Answer id: `calendar`

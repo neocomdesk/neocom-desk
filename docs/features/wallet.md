@@ -298,3 +298,23 @@ Interview Qs (LP, wallet side): **Why are LP balances and the LP Store both on W
 ## Net Worth Snapshots (data layer, #2865)
 
 - One row per Character per UTC day in Dexie `netWorthSnapshots` (id `${characterId}:${day}`): `wallet`, `assetValue` (hub sell minimum, average price fallback, PLEX removed), `plexValue` (legacy, early rows only: no longer written, shown or counted), `escrow` (buy orders), `sellStock` (optional, remaining sell-order stock, #2935), `contractStock` (optional, items and courier rewards in own open contracts, #5128), `hubId`, `updatedAt`. Pure builder/merge/gap helpers: `src/engine/netWorth/snapshot.ts`; writer: `features/netWorth/recordSnapshots.ts`; trigger: `NetWorthSnapshotRecorder` in `Layout` (Tab Leader only). A Character missing the wallet, assets or orders scope gets no row. Synced as an Editable Data collection (`netWorthSnapshots`, last write wins per id) and deleted with the Character. The chart is the Balance tab's net worth chart (above); the drill-down landing pages are #2936. Decision `20261007-184320`.
+
+## What viewers ask
+
+### Where did my ISK go?
+
+Wallet, then **Journal**, shows every payment with filters. **Balance** shows your net worth over time, and you can set a savings goal.
+
+- Page: `/wallet/journal`
+- Login: needed
+- Also asked as: wallet, isk, journal, net worth, savings goal
+- Answer id: `wallet`
+
+### What should I spend my LP on?
+
+Wallet, then **LP Store**. Offers are ranked by ISK per LP after costs and fees.
+
+- Page: `/wallet/lp-store`
+- Login: not needed
+- Also asked as: lp, loyalty points, lp store
+- Answer id: `lp-store`

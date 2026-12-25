@@ -141,3 +141,33 @@ Corporation pages that open Show Info links (`CorpRoster`): `docs/features/corp.
 - Mention Share Links and analytics in the FAQ's What We Store.
 - Show an error banner for an invalid `?info=` instead of ignoring it.
 - Move the `Type #{id}` fallback to i18n.
+
+## What viewers ask
+
+### What is Show Info?
+
+Click an item, pilot, corporation or system name in the app to open its details, like Show Info in the game.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: show info, item info, item details
+- Answer id: `item-info`
+
+### Can it explain a killmail?
+
+Yes. Open a killmail and you see what died, what it was worth, who did it, the fit, where it happened, and other kills nearby.
+
+- Page: `/travel/pilot`
+- Login: not needed
+- Also asked as: killmail, kill report, what happened, loss
+- Answer id: `killmail`
+
+### What is a Community?
+
+A private group, up to a hundred members, who share blueprints, fits, skill plans and requests. Create one or join by invite link.
+
+- Why: You pick what to share, so joining does not show the group everything you own.
+- Page: `/communities`
+- Login: needed
+- Also asked as: community, group, share with friends, share blueprints
+- Answer id: `communities`

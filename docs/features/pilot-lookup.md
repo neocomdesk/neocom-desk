@@ -270,3 +270,24 @@ Folder is `features/travel/`, where the tab lives.
 - Palette command "look up <name>" that deep-links `?pilot=`.
 - Employment history and standings/contact actions behind the existing Show Info tabs.
 - Drop the orphan `travel.pilotTab` i18n key.
+
+## What viewers ask
+
+### How do I look up a pilot?
+
+Go to Travel, then **Pilot Lookup**, and type a name. You see corporation, age, ships used, recent kills and losses, and a threat level.
+
+- Page: `/travel/pilot`
+- Login: not needed
+- Also asked as: pilot lookup, look up pilot, who is, threat, intel
+- Answer id: `pilot-lookup`
+
+### Can I paste Local or D-Scan?
+
+Yes. Copy it in the game and paste it anywhere in Neocom Desk. Local groups pilots by contacts and by who has been killing in your kind of space. D-Scan gives a danger read and what to watch, and you can share it as a link.
+
+- Why: You have seconds, not minutes, so the danger read comes first and the details after.
+- Page: `/travel/pilot`
+- Login: not needed
+- Also asked as: local, d-scan, dscan, paste local, intel, scan
+- Answer id: `local-dscan`

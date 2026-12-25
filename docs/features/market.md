@@ -704,3 +704,89 @@ Scope matrix: Browser, Variations, Compare, Price History, Appraisal, Hauling = 
 - Browser: "item X within N jumps" is the top job (owner, 2026-10-11), but Jump Range is set inside the Filter funnel (`BrowserFilterBar`); a range control on the scope bar would make it one step.
 - Notifications: add expiring/under-floor events from the feasibility note.
 - Surface `fillTime.ts` in History.
+
+## What viewers ask
+
+### How do I find an item near me?
+
+Go to Market, pick the item and set a jump range from your system. It searches across region borders and sorts what is close, with the number of jumps for each order.
+
+- Why: Not everyone lives next to Jita. Jumps matter as much as price when you have to fly there.
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: market, find item, buy near me, jump range, cheapest, where to buy
+- Answer id: `market-search`
+
+### Can I see price history?
+
+Yes. Open an item in Market and choose **Price history**. You can change the time range and compare regions.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: price history, price chart, graph, trend
+- Answer id: `market-history`
+
+### How do I set a price alert?
+
+Open the item in Market and press **Set price alert**, then type your target price. You are alerted when it crosses that price while the app is open.
+
+- Page: `/market/browser`
+- Login: needed
+- Also asked as: price alert, target price, watch price
+- Answer id: `price-alert`
+
+### How do I check my market orders?
+
+Go to Market, then **Orders**. Your orders are sorted by what is wrong with them: below cost, undercut, outbid or about to expire. It also gives you a new price to copy.
+
+- Why: Healthy orders are folded away, so you only see the ones that need you.
+- Page: `/market/orders`
+- Login: needed
+- Also asked as: my orders, undercut, relist, market orders, outbid
+- Answer id: `orders`
+
+### How do I price my loot?
+
+Go to Market, then **Appraisal**, and paste your items, a cargo scan or a contract. It shows the value at your trade hub, and **Sell plan** sorts the pile into sell now, list, or reprocess.
+
+- Page: `/market/appraisal`
+- Login: not needed
+- Also asked as: appraisal, price my loot, worth, cargo scan, sell loot, evepraisal
+- Answer id: `appraisal`
+
+### How do I find things to haul?
+
+Go to Market, then **Hauling**. Pick your start, destination, cargo space and budget, and it lists profitable goods and fills the trip for you.
+
+- Why: Profit uses the price it expects you to really get, not the cheapest listing, because bait listings can make a bad trip look great.
+- Page: `/market/hauling`
+- Login: not needed
+- Also asked as: hauling, trade run, arbitrage, station to station, trading
+- Answer id: `hauling`
+
+### What is a bait listing?
+
+A sell order priced far above the usual, hoping someone misclicks. Market flags sells at ten times the typical price or more, and you can hide them.
+
+- Page: `/market/browser`
+- Login: not needed
+- Also asked as: bait, scam, overpriced, fake price
+- Answer id: `market-bait`
+
+### Can I keep a station stocked?
+
+Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low.
+
+- Page: `/market/stock`
+- Login: needed
+- Also asked as: stock, restock, seed market, stock list
+- Answer id: `stock-lists`
+
+### Where is my trade history?
+
+Market, then **History**. It lists what you bought and sold, with the real margin where your own purchases are known.
+
+- Page: `/market/history`
+- Login: needed
+- Also asked as: trade history, transactions, margin, profit
+- Answer id: `trade-history`
