@@ -2,13 +2,13 @@
 
 Skills section. Three routed views (and the Compare drawer) under one nav entry (`src/app/navDestinations.ts:145`, group `progression`, `gating: 'scope'`, mobile tab). `/skills` redirects to `/skills/plans` (`src/app/App.tsx:158`). Sub-nav is real routes, not a Tabs widget: `src/features/skills/SkillsSubNav.tsx`. All routes are `UNGATED` in `src/app/routeScopes.ts` (panel-level grant notes instead of a page gate). No Active Character -> redirect `/characters`.
 
-| View         | Route                   | Component                                            | One-liner                                              |
-| ------------ | ----------------------- | ---------------------------------------------------- | ------------------------------------------------------ |
-| Plans        | `/skills/plans`         | `src/routes/SkillPlans.tsx`                          | Skill Plan list + attributes pane + live in-game queue |
-| Plan editor  | `/skills/plans/:planId` | `src/routes/SkillPlanEditor.tsx` -> `PlanEditor.tsx` | Edit, cost, optimize one Skill Plan                    |
-| Trained      | `/skills/trained`       | `src/routes/Skills.tsx`                              | Trained skills by group, SP, attributes                |
-| Compare      | drawer on Trained       | `src/features/skills/compare/SkillCompareDrawer.tsx` | Trained levels across Characters, against a baseline   |
-| Certificates | `/skills/certificates`  | `src/routes/SkillCertificates.tsx`                   | CCP combat Certificates graded per Character           |
+| View | Route | Component | One-liner |
+| --- | --- | --- | --- |
+| Plans | `/skills/plans` | `src/routes/SkillPlans.tsx` | Skill Plan list + attributes pane + live in-game queue |
+| Plan editor | `/skills/plans/:planId` | `src/routes/SkillPlanEditor.tsx` -> `PlanEditor.tsx` | Edit, cost, optimize one Skill Plan |
+| Trained | `/skills/trained` | `src/routes/Skills.tsx` | Trained skills by group, SP, attributes |
+| Compare | drawer on Trained | `src/features/skills/compare/SkillCompareDrawer.tsx` | Trained levels across Characters, against a baseline |
+| Certificates | `/skills/certificates` | `src/routes/SkillCertificates.tsx` | CCP combat Certificates graded per Character |
 
 Terms per `GLOSSARY.md`: Skill Plan, Plan Milestone, Certified Plan, Optimize Modes, Remap, Booster, What-If Implants, Effective Skill Level, Clone State.
 
@@ -48,15 +48,15 @@ Data sources (all views)
 
 ## 1. Plans list (`/skills/plans`)
 
-| Feature                                                   | Where                                                 |
-| --------------------------------------------------------- | ----------------------------------------------------- |
-| New plan (auto-opens editor, name in rename mode)         | `PlanListPane.tsx:138`                                |
-| From a Certified Plan... (menu next to New plan)          | `PlanListPane.tsx:229-256`, `CertifiedPlanDialog.tsx` |
-| Per-plan row: name link, duration + finish date stats     | `PlanList.tsx:60-135`                                 |
-| Row menu: Rename, Duplicate, Copy to character..., Delete | `PlanList.tsx:141-181`                                |
-| Attributes pane (desktop only)                            | `AttributesPane.tsx`                                  |
-| Current skill queue panel                                 | `CurrentQueuePanel.tsx`                               |
-| Implants-assumed note                                     | `PlanListPane.tsx:273`                                |
+| Feature | Where |
+| --- | --- |
+| New plan (auto-opens editor, name in rename mode) | `PlanListPane.tsx:138` |
+| From a Certified Plan... (menu next to New plan) | `PlanListPane.tsx:229-256`, `CertifiedPlanDialog.tsx` |
+| Per-plan row: name link, duration + finish date stats | `PlanList.tsx:60-135` |
+| Row menu: Rename, Duplicate, Copy to character..., Delete | `PlanList.tsx:141-181` |
+| Attributes pane (desktop only) | `AttributesPane.tsx` |
+| Current skill queue panel | `CurrentQueuePanel.tsx` |
+| Implants-assumed note | `PlanListPane.tsx:273` |
 
 Page layout: header "Skills", `SkillsSubNav`, grid `lg:grid-cols-[20rem_1fr]` (list left, `AttributesPane` right; right column `hidden` below `lg`), then `CurrentQueuePanel` below when the catalog is loaded (`SkillPlans.tsx`).
 
@@ -92,8 +92,7 @@ Persistence: every edit is `db.skillPlans.put({...plan, updatedAt})` then `sched
 
 ### 2a. Plan summary header (`PlanHeader.tsx`)
 
-Stat chips: Training time, Skills (count), Projected finish, Trained ("{trained} / {total} SP", `—` until trained skills load), Next milestone (name Tooltip + finish date), Remap savings (duration or "None"; "?" tooltip when what-if implants shrank the saving; note when evaluated with fewer remaps than the plan allows), What-if chip ("What-if {lens}": saves / costs / same vs current). Plan name: editable in header on mobile only (`onRename` undefined on desktop - rename lives in the list row menu).
-Orphaned Plan Milestones (entry removed) show as warning text with a remove IconButton.
+Stat chips: Training time, Skills (count), Projected finish, Trained ("{trained} / {total} SP", `—` until trained skills load), Next milestone (name Tooltip + finish date), Remap savings (duration or "None"; "?" tooltip when what-if implants shrank the saving; note when evaluated with fewer remaps than the plan allows), What-if chip ("What-if {lens}": saves / costs / same vs current). Plan name: editable in header on mobile only (`onRename` undefined on desktop - rename lives in the list row menu). Orphaned Plan Milestones (entry removed) show as warning text with a remove IconButton.
 
 ### 2b. Entries panel ("Your entries")
 
@@ -141,16 +140,16 @@ Sections (labelled, one panel on desktop, Disclosure on mobile):
 
 ## 3. Trained (`/skills/trained`, `Skills.tsx`)
 
-| Control                   | Detail                                                                                                                                                                      |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header actions            | Table actions menu (CSV / Excel / copy for Sheets, `TableActionsMenu`), Refresh                                                                                             |
-| Data-age badge            | older of `/skills` and queue fetchedAt                                                                                                                                      |
-| Stat chips                | Total SP (ESI total + SP of queue-completed levels), Unallocated SP                                                                                                         |
-| Attributes panel          | `AttributeChips`: five attributes, tooltip "{base} base + {implant} implant + {booster} booster = {effective}"                                                              |
-| Search                    | sticky `SearchInput` "Search skills...", URL param `groupSearch`                                                                                                            |
-| Expand all / Collapse all | IconButtons, disabled while searching                                                                                                                                       |
-| Group sections            | SDE group, all collapsed on load, count, "Training -> {level} . {time}" chip on the group holding the live skill                                                            |
-| Skill row                 | name (tooltip = description), `SkillBar` (level pips, progress toward next level, planned-level mark from any plan of the Character), SP; name and row open skill Show info |
+| Control | Detail |
+| --- | --- |
+| Header actions | Table actions menu (CSV / Excel / copy for Sheets, `TableActionsMenu`), Refresh |
+| Data-age badge | older of `/skills` and queue fetchedAt |
+| Stat chips | Total SP (ESI total + SP of queue-completed levels), Unallocated SP |
+| Attributes panel | `AttributeChips`: five attributes, tooltip "{base} base + {implant} implant + {booster} booster = {effective}" |
+| Search | sticky `SearchInput` "Search skills...", URL param `groupSearch` |
+| Expand all / Collapse all | IconButtons, disabled while searching |
+| Group sections | SDE group, all collapsed on load, count, "Training -> {level} . {time}" chip on the group holding the live skill |
+| Skill row | name (tooltip = description), `SkillBar` (level pips, progress toward next level, planned-level mark from any plan of the Character), SP; name and row open skill Show info |
 
 Behaviors:
 
@@ -196,31 +195,31 @@ CCP's baked combat certificates graded for the active Character, by area rather 
 
 Target of every "Add" is the Character's target Skill Plan (`TargetPlanPicker`, synced). Help › FAQ lists the main paths under "How do I find skills to train?" (`FaqPanel.tsx`, id `train-skills`), and the empty Plans list points at queue import, Certified Plan and Ship Tree.
 
-| Intent                      | Where                                                 | How                                                                                                           |
-| --------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| I know the skill name       | Plan editor skill picker                              | Search (name, group, description; 250 ms debounce) or group filter; pick level I-V; shows prereqs and unlocks |
-| Browse what I have          | Trained                                               | Expand a group, click a skill, Show info "Add level N to Skill Plan"                                          |
-| Copy my in-game queue       | Plan editor Import                                    | From skill queue (Append or Replace, Undo)                                                                    |
-| Bring a plan from elsewhere | Plan editor Import                                    | Paste text, or `.emp`/`.xml` file; EFT fit text resolves to its required skills                               |
-| Follow CCP's career path    | Plans > From a Certified Plan                         | Explorer, Industrialist, Enforcer, Soldier of Fortune; minus trained levels                                   |
-| Combat grades               | Certificates                                          | Per group; "Add {grade} to plan"                                                                              |
-| Fly a hull                  | Ship Tree > Ship Info > Skills & Mastery              | Per skill or Add tier N (cumulative)                                                                          |
-| Improve a fit               | Fittings: Missing skills chip, What to train panel    | Ranks next levels by effect on the fit, Tech II upgrades                                                      |
-| Item or build gate          | Market item required skills, Industry skill-gate chip | Add to Skill Plan                                                                                             |
-| Copy what an alt knows      | Compare drawer                                        | "Differing only" shows skills one Character has and another lacks                                             |
-| Cost the gap                | Plan tools > Skill injectors                          | SP gap, injectors needed, price at selected hub                                                               |
+| Intent | Where | How |
+| --- | --- | --- |
+| I know the skill name | Plan editor skill picker | Search (name, group, description; 250 ms debounce) or group filter; pick level I-V; shows prereqs and unlocks |
+| Browse what I have | Trained | Expand a group, click a skill, Show info "Add level N to Skill Plan" |
+| Copy my in-game queue | Plan editor Import | From skill queue (Append or Replace, Undo) |
+| Bring a plan from elsewhere | Plan editor Import | Paste text, or `.emp`/`.xml` file; EFT fit text resolves to its required skills |
+| Follow CCP's career path | Plans > From a Certified Plan | Explorer, Industrialist, Enforcer, Soldier of Fortune; minus trained levels |
+| Combat grades | Certificates | Per group; "Add {grade} to plan" |
+| Fly a hull | Ship Tree > Ship Info > Skills & Mastery | Per skill or Add tier N (cumulative) |
+| Improve a fit | Fittings: Missing skills chip, What to train panel | Ranks next levels by effect on the fit, Tech II upgrades |
+| Item or build gate | Market item required skills, Industry skill-gate chip | Add to Skill Plan |
+| Copy what an alt knows | Compare drawer | "Differing only" shows skills one Character has and another lacks |
+| Cost the gap | Plan tools > Skill injectors | SP gap, injectors needed, price at selected hub |
 
 ## Ordering tools (one plan, several goals)
 
-| Tool                                                       | Effect                                                                                                                   | Limit                                                                                                                    |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| Drag handle (pointer or keyboard)                          | Exact manual order                                                                                                       | Drop refused if a skill lands after a dependant or strands a sibling level                                               |
-| Priority High / Normal / Low per entry                     | Steers Reorder only; a prerequisite inherits the most urgent priority of its dependants (`planPriority.ts`)              | Three levels; no "ship" tag. Use Plan Milestones to finish ship A before B                                               |
-| Group by Priority                                          | Shows bands "{Label} priority"                                                                                           | View only, device-local                                                                                                  |
-| Optimize > Reorder only / Shortest first / Optimize for me | Finishes each milestone deadline first, then within priority groups by attribute pair for speed (`reorderSuggestion.ts`) | Preview in a Modal, Accept or Reject. Priority only affects interleaving within a milestone deadline                     |
-| Plan Milestones ("Fly Loki")                               | Named goal at a (skill, level); shows its projected finish; "Next milestone" chip                                        | Reorder / Optimize treat a milestone as a hard deadline: its skills and prerequisites finish first (`splitByMilestones`) |
-| Separate Skill Plan per ship                               | Each plan has its own time and finish; Duplicate or Copy to character                                                    | One target plan receives adds; skills shared by two ships get counted in each plan separately                            |
-| Remap markers / Optimize at my markers                     | Place attribute remaps where they help the order                                                                         | Optimizer supports at most 2 remaps                                                                                      |
+| Tool | Effect | Limit |
+| --- | --- | --- |
+| Drag handle (pointer or keyboard) | Exact manual order | Drop refused if a skill lands after a dependant or strands a sibling level |
+| Priority High / Normal / Low per entry | Steers Reorder only; a prerequisite inherits the most urgent priority of its dependants (`planPriority.ts`) | Three levels; no "ship" tag. Use Plan Milestones to finish ship A before B |
+| Group by Priority | Shows bands "{Label} priority" | View only, device-local |
+| Optimize > Reorder only / Shortest first / Optimize for me | Finishes each milestone deadline first, then within priority groups by attribute pair for speed (`reorderSuggestion.ts`) | Preview in a Modal, Accept or Reject. Priority only affects interleaving within a milestone deadline |
+| Plan Milestones ("Fly Loki") | Named goal at a (skill, level); shows its projected finish; "Next milestone" chip | Reorder / Optimize treat a milestone as a hard deadline: its skills and prerequisites finish first (`splitByMilestones`) |
+| Separate Skill Plan per ship | Each plan has its own time and finish; Duplicate or Copy to character | One target plan receives adds; skills shared by two ships get counted in each plan separately |
+| Remap markers / Optimize at my markers | Place attribute remaps where they help the order | Optimizer supports at most 2 remaps |
 
 To finish ship A fully, then B, with the best order inside each: put a Plan Milestone on each ship's final skill (order follows their current position), then Reorder.
 
@@ -228,12 +227,12 @@ To finish ship A fully, then B, with the best order inside each: put a Plan Mile
 
 Modern EVE has no separate skill book item: the skill's own typeID is the market item (`SkillPriceSection.tsx:1-14`). The plan editor's "Skills to buy" tools-pane section (`SkillsToBuyPanel.tsx`) lists the plan's untrained skills, priced at the selected Trade Hub (hub station, else its region), with a total and a multibuy copy.
 
-| Need                         | Where                                                                                                 | Behavior                                                                                                                                                                                                         |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Price of one skill           | Skill detail modal (`SkillDetailModal.tsx:133`, opened from any `SkillLink`, e.g. Compare, Show info) | Lowest sell at the selected Trade Hub station, lowest sell in its region, fixed NPC price (row hidden if none), hub picker (shared synced hub), links into Market Browser (`/market/browser`, nearby = 10 jumps) |
-| Why "No sell orders" is rare | `skillSellPrices.ts`                                                                                  | Priced from the hub region's ESI order book, not the hub-station aggregate, because NPC-seeded books sit in NPC stations across the region                                                                       |
-| Cost of reaching the SP      | Plan tools > Skill injectors                                                                          | Large Skill Injectors needed and price at hub; covers SP gap, not which skills to buy                                                                                                                            |
-| Buy several skills           | none                                                                                                  | Open each skill's modal, or search each in Market Browser                                                                                                                                                        |
+| Need | Where | Behavior |
+| --- | --- | --- |
+| Price of one skill | Skill detail modal (`SkillDetailModal.tsx:133`, opened from any `SkillLink`, e.g. Compare, Show info) | Lowest sell at the selected Trade Hub station, lowest sell in its region, fixed NPC price (row hidden if none), hub picker (shared synced hub), links into Market Browser (`/market/browser`, nearby = 10 jumps) |
+| Why "No sell orders" is rare | `skillSellPrices.ts` | Priced from the hub region's ESI order book, not the hub-station aggregate, because NPC-seeded books sit in NPC stations across the region |
+| Cost of reaching the SP | Plan tools > Skill injectors | Large Skill Injectors needed and price at hub; covers SP gap, not which skills to buy |
+| Buy several skills | none | Open each skill's modal, or search each in Market Browser |
 
 ## Shared bits
 
@@ -267,30 +266,30 @@ All pure (no fetch/DOM/Dexie in `src/engine`, per CLAUDE.md).
 
 ## Persistence and sync matrix
 
-| State                                                                                                       | Store                                                                                        | Syncs                                          |
-| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| Skill Plans (entries, remapCount fallback, markers, whatIfImplants, boosters, milestones, priorities, name) | Dexie `skillPlans`                                                                           | Firestore via `planSync` (tombstone on delete) |
-| Alpha/Omega per Character                                                                                   | settings `sync.skillCloneStates`                                                             | yes                                            |
-| Target plan per Character                                                                                   | settings `sync.targetSkillPlan`                                                              | yes                                            |
-| Saved comparisons                                                                                           | settings `skillComparisons`                                                                  | no                                             |
-| Plan columns, Group-by                                                                                      | settings `planColumnVisibility.v2`, `planGroupingMode`                                       | device-local                                   |
-| Trained search                                                                                              | URL `groupSearch`                                                                            | no                                             |
-| Compare selection                                                                                           | URL `ids`, `comparisonId`, `baseline`, `differingOnly`                                       | no                                             |
-| Certificates filters/sort/expanded; Trained expanded groups                                                 | component state (all groups collapsed on load)                                               | no                                             |
-| ESI skills/queue/attributes/implants                                                                        | HTTP cache (`loadWithCache`, honors `Expires`); Trained `useRouteSnapshot` cacheKey `skills` | no                                             |
+| State | Store | Syncs |
+| --- | --- | --- |
+| Skill Plans (entries, remapCount fallback, markers, whatIfImplants, boosters, milestones, priorities, name) | Dexie `skillPlans` | Firestore via `planSync` (tombstone on delete) |
+| Alpha/Omega per Character | settings `sync.skillCloneStates` | yes |
+| Target plan per Character | settings `sync.targetSkillPlan` | yes |
+| Saved comparisons | settings `skillComparisons` | no |
+| Plan columns, Group-by | settings `planColumnVisibility.v2`, `planGroupingMode` | device-local |
+| Trained search | URL `groupSearch` | no |
+| Compare selection | URL `ids`, `comparisonId`, `baseline`, `differingOnly` | no |
+| Certificates filters/sort/expanded; Trained expanded groups | component state (all groups collapsed on load) | no |
+| ESI skills/queue/attributes/implants | HTTP cache (`loadWithCache`, honors `Expires`); Trained `useRouteSnapshot` cacheKey `skills` | no |
 
 Tab is a path segment, view state in URL (`docs/adr/0015-tab-is-a-path-segment-url-holds-view-state.md`).
 
 ## State matrix
 
-| Condition                    | Plans                                                               | Trained                                                       | Compare                                           | Certificates                           |
-| ---------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- | -------------------------------------- |
-| Loading                      | spinner in list                                                     | spinner                                                       | per-char chip spinner; page spinner while no rows | spinner                                |
-| Skills scope missing/401/403 | plans still work (ungated); costs assume untrained                  | `GrantBanner` "Log in again to see skills"                    | char contributes no rows; "No skill data cached"  | `GrantNote` + empty state              |
-| No cached data / offline     | list works (Dexie)                                                  | "No skill data cached"; "Showing cached data" when from cache | "No skill data cached"                            | "No skill data cached"                 |
-| Load error                   | `computeError` text in entries                                      | "Couldn't load" empty state                                   | char silently dropped                             | "Couldn't load the certificates."      |
-| Attributes scope missing     | remap falls back to stored `remapCount`; implants-assumed-none note | attribute chips Unknown                                       | n/a                                               | times use default sheet                |
-| Empty                        | "No skill plans yet"                                                | "No skills match" (search)                                    | "No characters selected"                          | "No certificates match these filters." |
+| Condition | Plans | Trained | Compare | Certificates |
+| --- | --- | --- | --- | --- |
+| Loading | spinner in list | spinner | per-char chip spinner; page spinner while no rows | spinner |
+| Skills scope missing/401/403 | plans still work (ungated); costs assume untrained | `GrantBanner` "Log in again to see skills" | char contributes no rows; "No skill data cached" | `GrantNote` + empty state |
+| No cached data / offline | list works (Dexie) | "No skill data cached"; "Showing cached data" when from cache | "No skill data cached" | "No skill data cached" |
+| Load error | `computeError` text in entries | "Couldn't load" empty state | char silently dropped | "Couldn't load the certificates." |
+| Attributes scope missing | remap falls back to stored `remapCount`; implants-assumed-none note | attribute chips Unknown | n/a | times use default sheet |
+| Empty | "No skill plans yet" | "No skills match" (search) | "No characters selected" | "No certificates match these filters." |
 
 Rate limiting: no Skills-specific UI; ESI fan-out bounded at 10 concurrent (`src/lib/concurrency.ts:11`); shared ESI client honors `X-Ratelimit-*`/`Retry-After` (CLAUDE.md).
 

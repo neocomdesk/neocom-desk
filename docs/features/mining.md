@@ -4,18 +4,18 @@ Route `/mining`. Logs, Tax and Survey tabs; only those with something on them sh
 
 User goals: Logs = "what did I mine, what is it worth, ISK/day". Tax = "never miss an alt's obligation, bill each landlord the right amount at the right price, know what is paid".
 
-| Feature                                                                    | Where                                                                                                     |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Route shell, Character gate, tab bar                                       | `src/routes/MoonMiningTax.tsx`                                                                            |
-| Logs: tiles, charts, table, day detail                                     | `LogsTab.tsx` , `MiningYieldCharts.tsx`, `YieldDetailModal.tsx`                                           |
-| Overview prefs (range, basis, buyback %, refining, chart metric, columns)  | `OverviewSettings.tsx`, `*Pref.ts`, `overviewColumns.ts`                                                  |
+| Feature | Where |
+| --- | --- |
+| Route shell, Character gate, tab bar | `src/routes/MoonMiningTax.tsx` |
+| Logs: tiles, charts, table, day detail | `LogsTab.tsx` , `MiningYieldCharts.tsx`, `YieldDetailModal.tsx` |
+| Overview prefs (range, basis, buyback %, refining, chart metric, columns) | `OverviewSettings.tsx`, `*Pref.ts`, `overviewColumns.ts` |
 | Tax: owed cards, attention strip, continue card, ledger, selection toolbar | `TaxTab.tsx`, `OwedBalances.tsx`, `AttentionStrip.tsx`, `ContinueSessionCard.tsx`, `SelectionToolbar.tsx` |
-| Row detail, Assign, combined summary, edit                                 | `RowDetailModal.tsx`, `AssignDialog.tsx`, `GroupSummaryModal.tsx`, `EntryEditDialog.tsx`                  |
-| Split, Combine, bulk dismiss                                               | `SplitDialog.tsx`, `JoinAssignDialog.tsx`, `BulkDismissDialog.tsx`                                        |
-| Settle up, link payment / wallet payment, Payee ledger                     | `SettleUpDialog.tsx`, `LinkPaymentDialog.tsx`, `ledger/PayeeLedgerPanel.tsx`                              |
-| Payees, Ore tags, page settings                                            | `PayeeManagerDialog.tsx`, `TypeOverridesDialog.tsx`, `src/features/settings/MiningTaxSettingsForm.tsx`    |
-| CSV                                                                        | `yieldCsv.ts`, `taxCsv.ts` via `TableActionsMenu`                                                         |
-| Pure engine                                                                | `src/engine/miningTax/*`; refining math `src/engine/industry/{reprocessing,characterModifiers}.ts`        |
+| Row detail, Assign, combined summary, edit | `RowDetailModal.tsx`, `AssignDialog.tsx`, `GroupSummaryModal.tsx`, `EntryEditDialog.tsx` |
+| Split, Combine, bulk dismiss | `SplitDialog.tsx`, `JoinAssignDialog.tsx`, `BulkDismissDialog.tsx` |
+| Settle up, link payment / wallet payment, Payee ledger | `SettleUpDialog.tsx`, `LinkPaymentDialog.tsx`, `ledger/PayeeLedgerPanel.tsx` |
+| Payees, Ore tags, page settings | `PayeeManagerDialog.tsx`, `TypeOverridesDialog.tsx`, `src/features/settings/MiningTaxSettingsForm.tsx` |
+| CSV | `yieldCsv.ts`, `taxCsv.ts` via `TableActionsMenu` |
+| Pure engine | `src/engine/miningTax/*`; refining math `src/engine/industry/{reprocessing,characterModifiers}.ts` |
 
 Paths below are under `src/features/miningTax/` unless stated.
 
@@ -53,16 +53,16 @@ Paths below are under `src/features/miningTax/` unless stated.
 
 ## 2. Data sources and persistence
 
-| Data                                                       | Source                                                                                                      | Stored where                   | Syncs?                                                                                             |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Personal mining ledger                                     | ESI `GET /characters/{id}/mining/` (paged, conditional fetch, cache key `miningTax:ledger`), `ledger.ts:23` | Dexie ESI cache                | no                                                                                                 |
-| Ledger history (Overview only)                             | merge of each fetch, `db.miningLedgerHistory`                                                               | Dexie, per Character           | no (device)                                                                                        |
-| Server hub snapshots                                       | `loadHubSnapshotRange` (the Actions market open prices job's end-of-day station Open Prices)                | R2 read (public, one per type) | read-only                                                                                          |
-| Payees, Assignments                                        | user data, `db.payees`, `db.miningTaxAssignments` (index `[characterId+date+solarSystemId]`)                | Dexie                          | yes (Firestore via `planSync`, `scheduleSync(characterId)` after commit; deletes leave tombstones) |
-| Ore tags (moon / ignored)                                  | `typeOverrides.ts`                                                                                          | Dexie settings `sync.*` keys   | yes (`20260923-112603`)                                                                            |
-| Ore Form, per-ore value mode                               | `oreForm.ts`, `oreValueMode.ts` (`createSyncedSetting`)                                                     | Dexie settings                 | yes                                                                                                |
-| Overview range/basis/buyback/refining/chart metric/columns | `createLocalSetting` = one Dexie `settings` key each (NOT localStorage)                                     | Dexie                          | no (device)                                                                                        |
-| Auto-continue, dismissed continuations, ore-arrival log    | `continueSessionPref.ts`, `oreArrivalLog.ts`                                                                | Dexie settings                 | no (device)                                                                                        |
+| Data | Source | Stored where | Syncs? |
+| --- | --- | --- | --- |
+| Personal mining ledger | ESI `GET /characters/{id}/mining/` (paged, conditional fetch, cache key `miningTax:ledger`), `ledger.ts:23` | Dexie ESI cache | no |
+| Ledger history (Overview only) | merge of each fetch, `db.miningLedgerHistory` | Dexie, per Character | no (device) |
+| Server hub snapshots | `loadHubSnapshotRange` (the Actions market open prices job's end-of-day station Open Prices) | R2 read (public, one per type) | read-only |
+| Payees, Assignments | user data, `db.payees`, `db.miningTaxAssignments` (index `[characterId+date+solarSystemId]`) | Dexie | yes (Firestore via `planSync`, `scheduleSync(characterId)` after commit; deletes leave tombstones) |
+| Ore tags (moon / ignored) | `typeOverrides.ts` | Dexie settings `sync.*` keys | yes (`20260923-112603`) |
+| Ore Form, per-ore value mode | `oreForm.ts`, `oreValueMode.ts` (`createSyncedSetting`) | Dexie settings | yes |
+| Overview range/basis/buyback/refining/chart metric/columns | `createLocalSetting` = one Dexie `settings` key each (NOT localStorage) | Dexie | no (device) |
+| Auto-continue, dismissed continuations, ore-arrival log | `continueSessionPref.ts`, `oreArrivalLog.ts` | Dexie settings | no (device) |
 
 - Refresh tokens stay in Dexie only (CLAUDE.md). FAQ "what we store" lists mining tax synced data and local mining history (`src/features/faq/whatWeStore.ts`).
 - Why own-character ledger, not corp observer: observer endpoint needs Accountant role in the moon-owning corp, never held by a renter. Granularity ceiling = (Character, EVE/UTC date, system); no moon id, no timestamp (`20260905-170644`).
@@ -86,17 +86,17 @@ Overview always prices at Jita (`DEFAULT_TRADE_HUB`); Tax prices at the Payee's 
 
 ### Controls and defaults
 
-| Control          | Values / default                                                                                                                              | Persist                                    |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Character filter | all / one / subset                                                                                                                            | URL `overview.character`                   |
-| Date range       | 90d, 30d (default), 7d, Today                                                                                                                 | device `miningYieldRange`                  |
-| Price basis      | Jita buy (default, "saved buy price on the day mined"), Jita sell, Now buy, Now sell                                                          | device `miningYieldPriceBasis`             |
-| Buyback rate     | 0-100, default 100 (off)                                                                                                                      | device `miningYieldBuybackRate`            |
-| Show refining    | default on                                                                                                                                    | device                                     |
-| Chart metric     | ISK (default), m3, Count                                                                                                                      | device                                     |
-| Columns picker   | defaults: character, system, volume, rawValue, refineValue, pricing (off: total, oreBreakdown, units); empty selection rejected; Reset action | device `miningYieldOverviewVisibleColumns` |
-| Refresh          | IconButton; also fired by Show-refining toggle (it changes what the loader fetches) and Ore Form change (`useRefreshOnOreFormChange`)         | -                                          |
-| Table sort       | default Date desc                                                                                                                             | URL `overview.sort`                        |
+| Control | Values / default | Persist |
+| --- | --- | --- |
+| Character filter | all / one / subset | URL `overview.character` |
+| Date range | 90d, 30d (default), 7d, Today | device `miningYieldRange` |
+| Price basis | Jita buy (default, "saved buy price on the day mined"), Jita sell, Now buy, Now sell | device `miningYieldPriceBasis` |
+| Buyback rate | 0-100, default 100 (off) | device `miningYieldBuybackRate` |
+| Show refining | default on | device |
+| Chart metric | ISK (default), m3, Count | device |
+| Columns picker | defaults: character, system, volume, rawValue, refineValue, pricing (off: total, oreBreakdown, units); empty selection rejected; Reset action | device `miningYieldOverviewVisibleColumns` |
+| Refresh | IconButton; also fired by Show-refining toggle (it changes what the loader fetches) and Ore Form change (`useRefreshOnOreFormChange`) | - |
+| Table sort | default Date desc | URL `overview.sort` |
 
 Desktop: Value menu (basis, buyback %, refining) in header. Mobile: `MobileSettings` sheet.
 
@@ -142,8 +142,7 @@ Purpose: Moon Mining Tax. All tracked Characters by default. Files: `TaxTab.tsx`
 
 ### Load pipeline (`snapshot.ts:66`, order matters)
 
-1. Hydrate Ore Form. 2. `loadAllCharacterLedgers` (also computes unclassified types = ESI types neither moon, ore/ice, nor ignored). 3. `recordLedgerArrivals`. 4. `coalesceAssignments` (repair Combined Entry invariants before reconcile). 5. `reconcileAssignments`. 6. `repriceForOreForm`. 7. Load Payees and Assignments (after reconcile so flips show). 8. Build rows with `computeOwnership` + `findDuplicateAssignmentIds`.
-   Data Age badge = oldest `fetchedAt`; `fromCache` true only if every read was cache-only (offline).
+1. Hydrate Ore Form. 2. `loadAllCharacterLedgers` (also computes unclassified types = ESI types neither moon, ore/ice, nor ignored). 3. `recordLedgerArrivals`. 4. `coalesceAssignments` (repair Combined Entry invariants before reconcile). 5. `reconcileAssignments`. 6. `repriceForOreForm`. 7. Load Payees and Assignments (after reconcile so flips show). 8. Build rows with `computeOwnership` + `findDuplicateAssignmentIds`. Data Age badge = oldest `fetchedAt`; `fromCache` true only if every read was cache-only (offline).
 
 ### Pricing for Tax (`pricing.ts`, `priceBasis.ts:125`)
 
@@ -343,16 +342,16 @@ Every Late notice mail carries a link to `/corp-tax-book/verify/:token`. No logi
 
 An assigned row's detail has one Ore card (per-ore amount and unit price, a price tier when it isn't the saved snapshot, then hub and ore form; the tax % is in the header line) with **Copy as text** to paste to the landlord (#2832); unit prices are re-read for the mined date, the total is the frozen bill. The personal tab reads only the Character's own ledger; corp observer data (moon id, timestamps) needs the Accountant role, which a renter lacks. When the landlord corp runs a Corp Tax Book, its numbers appear here directly (see above) and "Compare with the book" shows the difference; otherwise there is no corp-figure import. Likely causes of a mismatch and the fix for each:
 
-| Cause                          | Check                                                                                                                  | Fix                                                                                                                                                                      |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Different price                | Corp may use a different price or hub. App: buy side, mined-date snapshot, Payee's hub (default Jita), Compressed form | Payee hub in Manage Payees (new Assignments only); Ore Form setting; "Edit ore values individually" per-ore values; or edit Estimated Value / Tax Owed in Assign or Edit |
-| Different tax %                | Payee default vs corp rate                                                                                             | Edit entry tax %; Payee default only affects new Assignments (tax owed is frozen)                                                                                        |
-| Ore arrived late               | ESI lags up to 1 h; arrival notice; late ore on a Paid day shows as a new Unassigned row                               | Assign the new row (Outstanding absorbs growth by itself; Dismissed flags Needs review: Accept new total)                                                                |
-| Session crossed midnight UTC   | Two entries, corp bills one                                                                                            | Combine, or Continue card                                                                                                                                                |
-| Two landlords, same system/day | One entry, two bills                                                                                                   | Split by quantity                                                                                                                                                        |
-| Wrong ore class                | Attention strip "unclassified ore"                                                                                     | Tag as moon ore / Ignore                                                                                                                                                 |
-| Old bill missing               | Entry older than 30 days left ESI window                                                                               | None in app; Assignment stays in Dexie but is not shown or counted                                                                                                       |
-| Paid but amount differs        | Sent a different amount                                                                                                | Settle up "I sent a different amount": pays the oldest days, a part-paid day shows what is left, extra is credit                                                         |
+| Cause | Check | Fix |
+| --- | --- | --- |
+| Different price | Corp may use a different price or hub. App: buy side, mined-date snapshot, Payee's hub (default Jita), Compressed form | Payee hub in Manage Payees (new Assignments only); Ore Form setting; "Edit ore values individually" per-ore values; or edit Estimated Value / Tax Owed in Assign or Edit |
+| Different tax % | Payee default vs corp rate | Edit entry tax %; Payee default only affects new Assignments (tax owed is frozen) |
+| Ore arrived late | ESI lags up to 1 h; arrival notice; late ore on a Paid day shows as a new Unassigned row | Assign the new row (Outstanding absorbs growth by itself; Dismissed flags Needs review: Accept new total) |
+| Session crossed midnight UTC | Two entries, corp bills one | Combine, or Continue card |
+| Two landlords, same system/day | One entry, two bills | Split by quantity |
+| Wrong ore class | Attention strip "unclassified ore" | Tag as moon ore / Ignore |
+| Old bill missing | Entry older than 30 days left ESI window | None in app; Assignment stays in Dexie but is not shown or counted |
+| Paid but amount differs | Sent a different amount | Settle up "I sent a different amount": pays the oldest days, a part-paid day shows what is left, extra is credit |
 
 Paid stays paid when edited ("correcting isn't un-paying"). Frozen figures: later price moves never restate a bill.
 
