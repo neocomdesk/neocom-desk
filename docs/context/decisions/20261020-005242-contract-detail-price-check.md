@@ -26,8 +26,7 @@ _Recorded 2026-10-20._
   If either side cannot be priced the comparison is unavailable, not
   one-sided. Lines with no price are counted ("N items unpriced"), never
   valued at 0.
-- **The percent is neutral colour, never `isk-pos`/`isk-neg`.** A contract does
-  not say which side the reader is on.
+- **The percent is neutral colour, except on the two panels that show the buyer's saving (`20261030-093942`).** Elsewhere a contract does not say which side the reader is on.
 - **Contract Search splits the value into "Your search" and "Other items"** so
   a bundle that is mostly something else says so in ISK, not as a percent.
   Nothing is tagged when no search is active.

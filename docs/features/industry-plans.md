@@ -60,7 +60,7 @@ Prior docs this expands: ADR 0006 (`docs/adr/0006-build-plan-dual-verdict-and-pr
 - **Device and cadence:** desktop primary, with the EVE client open beside it (owner, 2026-10-11): Copy shopping list goes into the client's multibuy; fits and blueprint lists are pasted in to make a group. Phone parity: Industry is a default phone tab (`DEFAULT_MOBILE_TABS`); the Materials phone ledger and folded Costs exist so "a phone reaches the materials" (`20260906-091110`). Setup is "edited once and read many times" (same decision).
 - **Above the fold:** the Jobs summary bar (`industry-records-sourcing.md`) sits above the Plans tab too: folded to one line, expanding on demand, so it never pushes the plan list down (owner, 2026-10-11). Plan page: net profit with margin, ISK/h, duration and break-even, the verdict pills, then the To buy section. Plans tab: plan list with Profit and Verdict per row, and blueprint search to start one.
 - **Not for:** finding what to build (Opportunities); finished-job profit (Logs); buying copies (BPC Sourcing); refining (reprocessing lives elsewhere, Q16).
-- **Sources:** owner, 2026-10-11 (desktop use; Jobs summary bar stays out of the way); `20260906-091110`, `20261003-144713`, `20260911-150427`, `20260905-000835`, `20261008-050524`, ADR 0006; #2843, #2920, #2982.
+- **Sources:** owner, 2026-10-11 (desktop use; Jobs summary bar stays out of the way); `20260906-091110`, `20261003-144713`, `20260911-150427`, `20260905-000835`, `20261217-224659`, ADR 0006; #2843, #2920, #2982.
 - **Unconfirmed:** cadence (per build session, plans re-read while shopping); the order of jobs 2 and 3; that the plan list is used to compare plans rather than only to navigate; how often pilots edit Setup after creation.
 
 ### Mobbin brief
@@ -471,7 +471,7 @@ Verdicts (`buildVsBuy.ts:107-154`)
 | Two verdicts + gross/net toggle | `docs/adr/0006-build-plan-dual-verdict-and-profit-toggle.md` | Build-vs-buy is an acquisition question (no fees); sell profitability is a market question (net). They can disagree. Break-even stays net |
 | Verdict-first page, Setup fold, ledger beside materials | `20260906-091110-industry-page-reads-verdict-first.md` | A plan is edited once, read many times |
 | Job fee uses build system not hub | `20260905-000835-*` | Hub-priced fee overstated 3x for builders away from their hub |
-| One-level sub-builds -> recursive | `20260904-235527-*` (superseded), `20260906-205900-*` | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors |
+| One-level sub-builds -> recursive | `20260904-235527-*` (run sizing still holds), `20260906-205900-*` | Component trees need depth; owned pool shared; unpriced leaf poisons ancestors |
 | Blueprint cost is a material row, tier = cost-minimization | `20260911-073307-*` | Free-blueprint assumption understated cost; row inherits `overridePrice` for free |
 | Blueprint cost counts by default, everywhere | `20260911-150427-*` | Was only wired to plan page (a bug); toggle zeroes cost, never reverts tier |
 | Assumed ME reaches sub-jobs; assumed TE seeds the plan only | `20260909-090113-*` | Cost compounds down the tree; sub-job TE hardcoded 0 per sub-builds decision |

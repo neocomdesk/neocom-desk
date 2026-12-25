@@ -3,8 +3,8 @@
 _Recorded 2026-10-23._
 
 - **Browse all is the Gallery's own wide mode, not a second surface.** The Overview and
-  the Corp Board mount the same `Gallery`; "Browse all" widens that one non-modal
-  `SlideOver` (to 70% of the page) instead of opening a modal, so the board's left edge
+  the Corp Board mount the same `Gallery`; "Browse all" (where it opens on a desktop, `20261023-074352`) widens that one non-modal
+  `SlideOver` (to 80% of the page, capped at 88rem) instead of opening a modal, so the board's left edge
   stays in view while you add and the search text and category survive the switch. A
   phone keeps its bottom sheet and gets no toggle.
 - **Featured is the board's default layout, not the pilot's Roles.** Roles are only a

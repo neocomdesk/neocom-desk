@@ -2,14 +2,10 @@
 
 _Recorded 2026-09-15 · issue #1143._
 
-- **An Assignment's `taxOwed` renders with no status tone anywhere in the Moon
-  Mining Tax feature, rather than gaining a `−` sign to justify keeping one.**
+- **An Assignment's `taxOwed` renders with no status tone outside the ledger tables (there it is red while owed, `20261128-142923`), rather than gaining a `−` sign to justify keeping one.**
   Issue #1143 left the choice open — either tone it and sign it, or drop the
-  tone — as long as one rule holds across the feature. Four of the five
-  surfaces that print this figure already render it plain (`TaxTab`'s ledger
-  column, `GroupSummaryModal`, `SettleUpDialog`, `LinkPaymentDialog`); only
-  `SplitDialog`'s preview toned it, so dropping the tone moves one surface
-  instead of four. The sign half of DESIGN.md §7's contract is also
+  tone — as long as one rule holds across the feature. The other dialogs that print this figure already render it plain (`GroupSummaryModal`, `SettleUpDialog`, `LinkPaymentDialog`); only
+  `SplitDialog`'s preview toned it, so only that surface changes. The sign half of DESIGN.md §7's contract is also
   unavailable here on its own terms: `taxOwed` is non-negative by
   construction (`computeAssignmentValue` multiplies a non-negative valuation
   by a 0-100 percent), so a `−` would have to be painted on rather than

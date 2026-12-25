@@ -8,6 +8,6 @@ _Recorded 2026-09-29._
 
 - **A product with no average price has never traded and isn't ranked.** Any price for it would be a guess. If ESI's price list can't be read at all, the check is skipped rather than emptying the scan.
 
-- **"Rarely sold" means fewer than 5 units a day, summed over the five trade-hub regions, averaged over 30 days.** ESI's market history is per region, and asking all ~65 regions for every ranked product is thousands of requests a scan. The Forge, Domain, Sinq Laison, Heimatar and Metropolis carry nearly all player trade. Days with no trades count as zero.
+- **"Rarely sold" means fewer than 5 units a day in the scanned hub's own region, averaged over about 30 days (`20261027-070014`).** Days with no trades count as zero.
 
-- **The rarely-sold filter is off by default and fetches only while on.** Like every other filter it starts off, so a first scan costs no history requests. Each region's history is cached until ESI's daily rollover. It narrows the ranked rows, like the build-cost cap, rather than re-scanning. A product whose history can't be read stays visible: an under-count would hide something that does sell.
+- **The rarely-sold filter is off by default and fetches only while on.** Like every other filter it starts off, so a first scan costs no history requests. Each region's history is reused for 30 minutes (`20261027-070014`). It narrows the ranked rows, like the build-cost cap, rather than re-scanning. A product whose history can't be read stays visible: an under-count would hide something that does sell.

@@ -9,9 +9,7 @@ _Recorded 2026-10-04 · issue #2563._
   owed days split the group, and coalesce's load-time ejection then broke it
   apart for good. Moved days keep their status, amounts and payment links,
   so a paid day reads as paid under the new Payee. That is accepted.
-- **Standalone paid days, and Combined Entries with nothing owed, stay put.**
-  They are history under the deleted Payee, as before. "Delete anyway" (no
-  move target) still moves nothing.
+
 - **The move and the Payee delete (with its sync tombstone) are one ledger
   action, `ledgerActions.deletePayee`, in one transaction.** A failure leaves
   the Payee and every entry as they were, and the sync is scheduled once,

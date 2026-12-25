@@ -18,12 +18,7 @@ _Recorded 2026-09-02._
   than merely `hidden`. `BuildPlanDetail` fetches market prices for its
   plan's materials on mount; mounting it behind `hidden` would spend a
   narrow-screen visitor's bandwidth on a plan they never opened.
-- **The detail pane's inner scroll is `lg:`-gated**, unlike the list pane's.
-  `BuildPlanDetail` stacks three top-level Panels, so an unprefixed
-  `max-h-[32rem]` would squeeze a viewport-sized editor into a nested
-  scroll region on a phone — the same argument round 21 made for
-  `SkillPlanEditor`. The list pane keeps the unprefixed cap it shares with
-  `PlanListPane`.
+
 - **The two-pane idiom is still not extracted into a shared component**, and
   this is now a deliberate, recorded choice rather than an omission. The
   breakpoint hook was worth extracting at copy three (round 21) because it

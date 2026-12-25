@@ -276,7 +276,7 @@ Engine split: `@eveshipfit/dogma-engine` (WASM, ADR 0016) computes attributes, r
 
 ## Decision links
 
-ADR `docs/adr/0016-fitting-stats-from-eveshipfit-dogma-engine.md`. Scope decisions in `docs/context/decisions/`: `20260924-150509` (fitter after all), `20260924-183346` (edits push history), `20260924-191854` (My Fittings per Character), `20260924-195833` (killmail hash via zKillboard), `20260925-113331` (Load launches drones), `20260925-152418` + `20261001-210222` (one list, tap opens on phone), `20261002-191845` (bay count counts every carried drone; supersedes `20260930-184245`), `20261004-135042` (one implants control), `20261002-194757/231614` (Implant Finder), `20261003-173240` + `20261004-144240` (out-of-date Workbench fits never listed), `20261005-220111` (Ctrl/Cmd+S chords, Back is undo), `20261004-101406` (specialised holds, Industry side), `20260927-104634` (Manufacture Plan export).
+ADR `docs/adr/0016-fitting-stats-from-eveshipfit-dogma-engine.md`. Scope decisions in `docs/context/decisions/`: `20260924-150509` (fitter after all), `20260924-183346` (edits push history), `20260924-191854` (My Fittings per Character), `20260924-195833` (killmail hash via zKillboard), `20260925-113331` (Load launches drones), `20260925-152418` + `20261001-210222` (one list, tap opens on phone), `20261002-191845` (bay count counts every carried drone), `20261004-135042` (one implants control), `20261002-194757/231614` (Implant Finder), `20261003-173240` + `20261004-144240` (out-of-date Workbench fits never listed), `20261005-220111` (Ctrl/Cmd+S chords, Back is undo), `20261004-101406` (specialised holds, Industry side), `20260927-104634` (Manufacture Plan export).
 
 ## Interview Q&A
 

@@ -2,14 +2,6 @@
 
 _Recorded 2026-09-01._
 
-- **Trained page**: skill groups start collapsed, one header toggle each,
-  plus an "Expand all" control; expand/collapse state does not persist across
-  visits. Search filters the group tree in place — the Market Browser's
-  pattern (hide non-matching branches, auto-expand matches, 3-char minimum) —
-  rather than becoming a flat result list. Every skill row carries a
-  hover/focus tooltip with the skill's description (EVE markup stripped, same
-  treatment `ImplantChip` already gives implant descriptions); the same text
-  also appears at the top of `SkillInspector` once a skill is selected.
 - **Skill Plan editing moves to its own route** (`/skills/plans/:planId`),
   off the list page. "New plan" creates the record immediately (unchanged)
   and redirects to it. The list page keeps the **Current skill queue** panel

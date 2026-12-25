@@ -8,13 +8,8 @@ Efficiency) × (1 + 0.02 × specialisation)`, floored per material. Skill ids
   read out of this repo's own baked `skills.json`, not from memory:
   Reprocessing 3385, Reprocessing Efficiency 3389, Scrapmetal Processing 12196. Ore specialisations are the same shape and slot into the same
   `specialisationLevel` input; v1 passes Scrapmetal Processing, which is the
-  one that applies to the modules and ships an open sell order actually holds.
-- **What v1 will not pretend to know: the facility and the tax.** A player
-  structure's own reprocessing rate, its rigs, and the standings-based station
-  tax are not readable from ESI for an arbitrary location. So the 50% base is
-  labelled on screen as an assumption ("assumes a 50% station, before any
-  station tax"), never folded silently into a number presented as fact. An
-  implant bonus is the same case and is also left out.
+  one that applies to the modules and ships an open sell order actually holds. This formula is for ore, ice and moon ore; scrap uses Scrapmetal Processing only (`20260922-171451`). The 50% base and tax come from the Refining Setup (`20261025-175221`).
+
 - **A part batch yields nothing, and the row says so.** `invTypeMaterials`
   quantities are per `portionSize`, not per unit — refining 3 units of a
   100-portion item returns nothing at all. `portionSize` was not baked before

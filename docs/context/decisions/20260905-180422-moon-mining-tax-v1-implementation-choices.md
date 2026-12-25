@@ -27,26 +27,7 @@ _Recorded 2026-09-05 · issue #523._
   **Mining Tax Assignments are per-character regardless** — an Assignment is
   inherently owned by whichever character mined the ore, so this split was
   never a choice for it.
-- **A Payee's moon/system tag (GLOSSARY.md) is set from `AssignDialog`'s
-  "remember this system for `<Payee>`" checkbox, not a field in Manage
-  Payees.** The tag exists purely to auto-suggest a Payee for a future entry
-  from the same system; the moment a pilot is looking at "this system, this
-  Payee" (assigning an entry) is the only moment tagging it is free. Manage
-  Payees would otherwise need its own system-name-search control for a
-  system id nobody has memorized, for the same fact.
-- **A `needs-review` Assignment resolves by re-snapshotting its own
-  `oreLines`/value/tax to the entry's full fresh total for the types it
-  already covers, always reverting to `outstanding` — even one that had been
-  `paid`.** The alternative (split the growth into a second, delta-only
-  Assignment so the original's `paid` history survives untouched) was
-  considered and rejected for v1: it requires deciding how much of a _shared_
-  ore line an already-paid Assignment actually paid for versus what grew
-  after, which is unrecoverable once the growth has merged into one ledger
-  line. Reverting the whole thing to `outstanding` can over-ask (re-showing
-  an amount the Payee substantially already covered) but never under-counts,
-  which is the one failure mode the decision doc's "never silently absorbed"
-  rule is actually guarding against. A Payee who already covered most of it
-  is a one-click "mark paid" away from square again.
+
 - **The split-payee residual (`engine/miningTax/rowStatus.ts`) is
   presence-based per ore type, not quantity-subtraction.** First written as
   "entry quantity minus every covering Assignment's stored quantity, per

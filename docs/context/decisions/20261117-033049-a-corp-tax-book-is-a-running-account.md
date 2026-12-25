@@ -28,15 +28,7 @@ _Recorded 2026-11-17 · issue #6294._
   Reason code, and each follow-up mail lists every unpaid day (date, moon, tax), oldest first. The
   Overdue clock starts from a notice as before.
 
-- **Each book switches over at a moment.** From the book's switch-over instant no calendar bill
-  is issued; every closed day on no bill yet (late or rolled-over days from before included) is
-  a running day, so nothing unbilled is forgiven by the switch. In the event no book in production
-  had issued a calendar bill, so the calendar bill was removed (decision 20261120-235011). No migration rewrites the past. Firestore changes are additive only (dev and
-  production share one project).
-
-- **What this supersedes, for a book after its switch-over.** Decision 20261018-134401: the
-  monthly calendar bill and its 5M roll-over minimum give way to late notices, and its
-  max(0.5%, 100k) tolerance goes with the calendar bill. Decision
+- **What this changed elsewhere.** Every book is a running account (`20261117-060555`). Decision
   20261021-084414: an officer write-off now forgives running days, oldest
   first, after every payment; what is left over is still dropped, never credit. Decision
   20261115-124520: the run card becomes a notice card (still a click from an officer's tab; automatic

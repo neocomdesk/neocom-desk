@@ -10,7 +10,7 @@ _Recorded 2026-09-28._
 
 - **"Owned" means Character blueprints, not corporation blueprints.** Reading a corporation's blueprints needs director roles. **Build Opportunities** doesn't read them either. A product whose only blueprint sits in a corp hangar drops out.
 
-- **Contracts count in any region, copies and originals alike, multi-type bundles and auctions included.** Each is a way to get the blueprint. The price is not used, so only whether it is listed matters.
+- **Contracts count in any region, copies and originals alike, multi-type bundles and auctions included.** Each is a way to get the blueprint.
 
 - **LP stores are read only for corps some Character holds points with.** ESI has no "who sells this type" search, so this is the same reach as Appraisal's LP lookup.
 

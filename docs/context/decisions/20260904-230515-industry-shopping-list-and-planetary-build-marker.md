@@ -18,11 +18,6 @@ _Recorded 2026-09-04._
   copy control is unavailable when no material has a remainder — a plan that is
   entirely owned has a full table and an empty order.
 
-- **A material the plan advises building is still on the list.** Make-or-buy is
-  advice about how to spend, not a statement about what the shopping trip
-  needs. Nothing is lost either way: the verdict is one level deep, so the
-  sub-inputs that would replace such a row do not exist on this plan.
-
 - **"Build" gets two markers, split by method.** A hammer sends the player to
   an industry slot and a planet sends them to a colony; those are different
   errands, and one glyph for both said only that the row was not a buy. The

@@ -37,32 +37,15 @@ it._
   (`20260909-153528-auto-make-or-buy-depth-reuses-buildhere-decided.md`)).
   `cost-effective` is the default a Craft Sweep control opens on.
 
-- **A Sweep Depth of 1..N, or "All", bounds how far the sweep walks** — the
-  product's own materials sit at depth 0 (unchanged counting convention from
-  `autoBuildHere`/`materialResolution.ts`), so depth 1 evaluates only those,
-  depth 2 also evaluates the materials of whichever of those the strategy
-  picked, and so on. "All" means "however deep this tree actually goes,"
-  bounded only by the recursive engine's own `MAX_SUB_BUILD_DEPTH` (10)
-  safety valve — **not** by `autoMakeOrBuy.ts`'s existing `MAX_AUTO_BUILD_DEPTH`
-  (3), which was sized for Build Opportunities' own UI, not as a ceiling on
-  this feature. The walk function's depth bound becomes a parameter rather
-  than the current hardcoded `Math.min(MAX_AUTO_BUILD_DEPTH, ...)` clamp.
-
 - **A Craft Scope — which Activity Types a sweep is allowed to mark
   buildable — is a multi-select, not a hardcoded manufacturing-only filter.**
-  Only **Manufacturing** is functional in this round of tickets. Reactions
-  and Planetary (PI) are reserved slots in the same control, each lit up by
-  its own later ticket rather than a redesign of this one — Reactions
-  because recursive reaction crafting inside a build tree is out of scope
-  here (a follow-up ticket is filed alongside this work to cover it), PI
-  more tentatively ("we may also allow crafting to include PI"). Until those
-  land, the control only offers Manufacturing — exposing a toggle that
-  silently does nothing would be worse than not showing it.
+  Manufacturing is always in scope; Reactions only with Include Reactions on
+  (`20260910-082559`); Planetary is not eligible.
 
 - **A material outside the Craft Scope is left as buy, but the walk does not
   dead-end there — it keeps walking into that material's own inputs,**
   looking for further in-scope (manufacturing) materials underneath, and
-  still counts those against the same Sweep Depth. This is a real behavior
+  still counts those against the walk's depth. This is a real behavior
   change from `autoMakeOrBuy.ts`'s current `visit()`, which today `continue`s
   past a reaction or planetary material without ever looking at what is
   beneath it — the walk dead-ends there. The two "not eligible to build in
@@ -81,14 +64,7 @@ it._
   new to the Build Group / Build Plan surfaces, not backported to
   Opportunities' UI in this round.
 
-- **A Build Group persists its last-used Sweep Strategy and Sweep Depth**
+- **A Build Group persists its last-used Sweep Strategy**
   (not a live-enforced policy — see the one-shot decision above) purely so
   reopening the group pre-fills the control with what was last run, instead
   of resetting to the default every time.
-
-- **Plan → Group visibility needed no new engine work.** `groupRollup.ts`
-  already recomputes live from each member's current state on every open, so
-  editing an individual plan's craft/buy choices already shows up in the
-  group total today. The only new UI is a tooltip on the individual plan
-  telling the pilot that their edit is reflected in the group — closing a
-  perception gap, not a real one.

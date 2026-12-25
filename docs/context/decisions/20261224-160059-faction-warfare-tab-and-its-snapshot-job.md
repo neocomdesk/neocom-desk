@@ -8,5 +8,5 @@ _Recorded 2026-12-24._
 - **The chart draws only the leading side.** The two sides always add up to the same number, so a second line repeats the first.
 - **Frontline, Command operations and Rearguard are worked out from gates.** ESI does not publish them. A system next to an enemy-held one is Frontline, one next to a Frontline system of its own side is Command operations, the rest are Rearguard.
 - **The snapshot is saved by the lawless systems job.** That job already reads the insurgency feed on a 15 minute clock that Cloudflare keeps on time, so a second workflow would add a schedule and nothing else. Each half still publishes when the other fails.
-- **History starts at the first run.** No earlier data is imported. The 24 h column stays hidden until there are 23 hours of snapshots, and the chart waits for a second day.
+- **The snapshots start at the first run.** The chart's held history is backfilled from EVE Ref (`20261224-185446`). The 24 h column stays hidden until there are 23 hours of snapshots, and the chart waits for a second day.
 - **An insurgency may list fewer systems than the pirates need to win.** The feed really does this, so the page shows both numbers as published.

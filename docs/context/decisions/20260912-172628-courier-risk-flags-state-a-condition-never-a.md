@@ -38,10 +38,7 @@ _Recorded 2026-09-12 · issue #944._
   the 11000000 block. A structure that is only ever a _destination_ has no
   region from anywhere, so a J-space delivery is named as a structure but not as
   gateless. Both are true; the second is simply not always knowable, and
-  guessing it is not on offer. It is still hidden by the completion control,
-  which acts on the structure flag. _(Superseded by 20261202-152133: the
-  structure flag moved to the pickup end, so such a delivery is no longer
-  hidden.)_
+  guessing it is not on offer. The completion control does not hide it (`20261202-152133`).
 
 - **A missing graph and a gateless system must not read alike.**
   `hasStargates` is `false` for "no stargate touches this system" and `null` for
@@ -57,14 +54,12 @@ _Recorded 2026-09-12 · issue #944._
   anywhere a gate cannot reach. "No gate route" is the stronger claim and the
   correct one, so it stands alone.
 
-- **Nullsec gets no marker of its own.** The route cell already names each end's
-  space band (#939), which is informational text rather than a warning — exactly
+- **Nullsec gets no marker of its own.** The route cell already shows each end's security status (`20260922-141611`), which is informational text rather than a warning — exactly
   what a nullsec end should be. A second marker in a warning colour would turn
   that note into an alarm. It keeps its sentence in the detail modal, where
   there is room to say why it is only a note.
 
-- **The hide control does not hide nullsec.** It removes player-structure
-  deliveries _(pickups since 20261202-152133)_ and endpoints no gate route reaches. Plenty of nullsec hauling is
+- **The hide control does not hide nullsec.** It removes player-structure pickups (`20261202-152133`) and endpoints no gate route reaches. Plenty of nullsec hauling is
   ordinary, well-paid work, and putting it behind a safety control would quietly
   remove a real market rather than protect anyone.
 
@@ -85,14 +80,6 @@ _Recorded 2026-09-12 · issue #944._
   _contract_ rather than of one end, so it wants a row-level sibling beside
   `EndpointRiskMarkers` reading the same border, tone and copy table — one risk
   treatment on the row, not a second badge vocabulary.
-
-- _(Superseded by 20261202-152133: the pickup end carries it now.)_
-  **Only the delivery end carries the structure flag,** which is what the ticket
-  asks for. An inaccessible _pickup_ is arguably the same trap — a public
-  courier contract is accepted remotely and the collateral taken then, so a
-  hauler who cannot dock to collect the cargo loses it just the same. Left out
-  because the ticket names the delivery point specifically; raised in the PR
-  rather than widened here.
 
 - **Not done here:** no structure is probed, no ESI request is added, and no
   flag is derived from anything but the local snapshots the board already reads.

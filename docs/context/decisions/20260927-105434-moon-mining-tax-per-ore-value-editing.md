@@ -15,36 +15,16 @@ _Recorded 2026-09-27._
   it piggybacks on the same Firebase-backed mechanism Assignments already
   use, not a new synced table. Rules out a separate table for the same data.
 - **Per-ore editing only ever applies to an _already-assigned_ row (any
-  status, including Paid — see the lock below), never to a still-unassigned
+  status, including Paid), never to a still-unassigned
   one.** An unassigned row has no Assignment record to attach a correction
   to; teaching the app to create one implicitly, or building a second synced
   mechanism just for the unassigned case, is real scope this decision
   deliberately defers. Correcting an unassigned row keeps today's read-only
   computed total until a later pass.
-- **Per-ore editing only ever targets the row's own primary Assignment.** A
-  "joined group" (2+ Assignments merged into one displayed row) already only
-  ever edits the group's primary member through this same dialog — this
-  is unchanged. A row that has been _split_ across two Payees is out of
-  scope for v1 for the same reason: both are real redistribution problems
-  layered on top of an already-large feature, worth their own pass.
-- **A "Paid" Assignment locks every editable field in the Assign/edit form —
-  old whole-row fields and the new per-ore ones alike — until the pilot
-  explicitly unlocks it** (`unlockPaidAssignment`, `assignments.ts`). This
-  reverses a real, pre-existing gap: before this change, `updateAssignment`
-  already silently overwrote a Paid record's value/tax with no guard at all.
-  Unlocking reverts `status` to `outstanding` and clears `paidAt`, but
-  deliberately keeps `payment` (the recorded amount/method/date and any
-  matched wallet-journal or contract reference) untouched — the pilot is
-  correcting a data-entry mistake, not reversing a real payment, and losing
-  an already-matched reconciliation over a routine ore-value fix would be a
-  real chore. Re-marking the corrected record paid again reuses that same
-  retained payment.
+
 - **"Edit ore values individually" is a synced Settings toggle**
   (`sync.miningTaxOreValueMode`, off by default), not a per-row choice or a
-  device-local preference. Off (default): the existing single Estimated
-  Value/Tax Owed/Tax % fields, exactly as before this change. On: the
-  Assign/edit form (only when editing an existing Assignment — see above)
-  shows one editable total-value box per ore line instead, and Estimated
+  device-local preference. It applies to editing only (`20261004-152014`). Off (default): one value box per day. On: the edit form shows one editable total-value box per ore line instead, and Estimated
   Value/Tax Owed become plain calculated totals derived from those boxes;
   Tax % stays editable in both modes. The two modes are mutually exclusive
   views — there is no "convert a whole-row edit into per-ore boxes"

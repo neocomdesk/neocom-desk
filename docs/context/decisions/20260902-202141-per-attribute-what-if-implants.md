@@ -13,25 +13,14 @@ _Recorded 2026-09-02._
 - **A preset populates the five values; editing one value makes the selection
   Custom.** Picking a preset fills all five; editing a slot seeds a custom set
   from whatever the preset currently resolves to, changes that one slot and
-  leaves the other four alone, and the picker flips to a **Custom** entry that
-  exists only while it is in force — Custom is a readout of the values, never
-  something to choose. The five inputs are always visible (one row of five
-  under the picker, not a disclosure), because the whole point of the lens is
-  that what the plan is being costed against is legible.
+  leaves the other four alone, and the picker flips to **Custom**. Custom can also be picked directly, and the five inputs show only under it (`20260923-225430`).
 - **"Current" stays a distinct preset rather than becoming initial values.**
   It resolves late, against whatever the character is wearing when the
   schedule is computed, so it is always the clone's real fitted set and never
   a snapshot that goes stale when ESI re-reads the implants. That is also what
   makes it the one-click way back after experimenting, which is required: a
   hypothesis the user cannot undo is a trap.
-- **The lens is not persisted, unlike the Columns and Group-by preferences
-  beside it in the same pane** (superseded by round 33 — it is stored on the
-  plan and syncs with it). Those are presentation-only; this one changes
-  the numbers — the header's projected finish, the optimization badge and both
-  optimizer results are all computed against it. Below `lg` the tools pane is
-  a _collapsed_ disclosure, so a remembered "+5 everywhere" would silently
-  inflate every figure on the page with nothing on screen saying why. It
-  therefore resets to **Current** — the truth — on every mount.
+
 - **The +0..+5 clamp lives in the resolver, not only on the input.** Bonuses
   are rounded and clamped as they are read, so a cleared field, a pasted word
   or an implausible stored value can never reach `computeSchedule`, which

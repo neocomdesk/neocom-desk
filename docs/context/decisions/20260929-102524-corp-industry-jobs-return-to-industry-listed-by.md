@@ -22,10 +22,7 @@ _Recorded 2026-09-29 · issue #2302._
   read cannot blank the personal list.
 - **Rows are badged Corp and deduplicated by `job_id`**, with the personal
   copy winning.
-- **A selected Character who granted the corp jobs scope, but whose
-  corporation no Character here can read, gets one quiet note.** A Character
-  who never granted the corp scope gets none: that was a choice, not a gap.
-  This also keeps NPC-corp alts from carrying a permanent note.
+
 - **`corpIndustryJobReady` routes to `/industry?highlight=<job_id>`, not
   `/corp`.** Since the alert fires for every corp job its reader can see,
   including a corpmate's, the panel always keeps the job `?highlight=` names,
@@ -39,9 +36,7 @@ _Recorded 2026-09-29 · issue #2302._
   a list full of running jobs. The Characters page's slot column is still
   personal-only; bringing it in line is a follow-up, not a reason to undo
   this.
-- **A Character whose roles cannot be read right now (offline, no cache) is
-  left out rather than counted as lacking the role**, so the note never
-  blames a role nobody could check.
+
 - **Out of scope, unchanged:** "Log production…" stays personal-only (the
   production log has no corp dimension,
   `20260905-181537-production-log-row-per-allocation-sync-accept-wallet.md`).
@@ -49,7 +44,3 @@ _Recorded 2026-09-29 · issue #2302._
 - **Do not move corp jobs back off Industry, or the corp alert back to
   `/corp`, without superseding this decision.** Both were tried (#952), and
   that change is what hid corp-only pilots' jobs from them.
-- **Supersedes `20260912-131802-corp-industry-jobs-live-only-on-the-corporation.md`'s
-  first bullet.** Its second bullet (the folded header shows counts rather
-  than a bar per job) still holds, and the My jobs / Corp jobs toggle stays
-  gone: corp jobs are merged into the one list rather than switched to.

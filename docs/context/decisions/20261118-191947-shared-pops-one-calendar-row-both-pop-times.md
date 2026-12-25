@@ -1,6 +1,4 @@
-# Scope decisions — Shared pops: one Calendar row, both Pop Times, finished state, three days kept
-
-_Row count superseded by `20261118-210000-shared-pops-two-calendar-rows`: a pop is two rows now._
+# Scope decisions — Shared pops: both Pop Times, finished state, three days kept
 
 _Recorded 2026-11-18._
 

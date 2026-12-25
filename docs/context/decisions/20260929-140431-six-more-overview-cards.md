@@ -27,9 +27,7 @@ _Recorded 2026-09-29. Builds on 20260929-114130-overview-cards-can-be-hidden-by-
   down honestly.** A timer shorter than CCP's hour-long corp cache may already
   be over, and a dry structure has no instant. The card shows both; the strip
   never ticks them down.
-- **Coming up lists calendar events only.** The Calendar page's Coming Up rail
-  also carries jobs, colonies and contracts, but each already has a card here,
-  and a second row for the same clock could contradict it.
+
 - **SP extraction respects its own switch.** The card always shows spare SP,
   but only flags anything as ready when SP Extraction monitoring is on.
 - **Price alerts never price anything.** It reads the Quickbar's targets and

@@ -1,7 +1,6 @@
 # Scope decisions — mobile filter sheet: filters and sorts collapse behind one trigger
 
-_Recorded 2026-09-05._ The draft / Apply / Cancel points are superseded by
-`20261024-082719` (the sheet now commits each pick).
+_Recorded 2026-09-05._
 
 - **Below `md`, a page's filters and sorts move into a bottom sheet opened from
   a funnel icon beside the search box; the search box itself never moves.** A
@@ -10,13 +9,6 @@ _Recorded 2026-09-05._ The draft / Apply / Cancel points are superseded by
   fields — and spends that height above the table it exists to narrow. The
   search box stays in the row because it is the panel's primary affordance and
   hiding it behind a trigger would cost more than the row does.
-
-- **The sheet's edits are a draft; the row's are not.** Inline, an edit commits
-  as it is made — the list is right there and the feedback is the point. In the
-  sheet the list is behind a modal, so edits accumulate and commit on Apply or
-  are dropped on Cancel. The draft is seeded on the open _transition_, not
-  whenever `value` changes, so a filter whose options arrive from a fetch
-  cannot re-seed mid-edit and discard what the user picked.
 
 - **Sorts go in the sheet with the filters; actions and persisted display
   preferences stay in the row.** A sort select eats the same screen a filter
@@ -27,14 +19,11 @@ _Recorded 2026-09-05._ The draft / Apply / Cancel points are superseded by
 
   A persisted preference that _is_ a statement about the list — the LP Store's
   trade hub and price basis — does go in, and is written in `FilterBar`'s
-  `onChange` and nowhere else. That is what keeps Cancel honest: the draft was
-  local until Apply, so there is no store write to roll back.
+  `onChange` and nowhere else.
 
 - **The two surfaces are a conditional render, not a CSS collapse.** This is a
   deliberate exception to `docs/DESIGN.md` §4a's "one DOM at every width",
-  which `DataTable`'s stacking follows. Apply/Cancel requires the sheet's
-  controls to be bound to different state than the row's, and CSS cannot fork
-  state. What is kept instead is the property §4a was protecting: the controls
+  which `DataTable`'s stacking follows. The sheet and the row are different surfaces. What is kept instead is the property §4a was protecting: the controls
   are _written_ once, as `children(draft, setDraft)`, so nothing is mounted
   twice and the two surfaces cannot drift.
 

@@ -1,4 +1,4 @@
-# Scope decisions — Price history draws daily open buy and sell prices from a Firestore snapshot
+# Scope decisions — Price history draws daily open buy and sell prices from a daily snapshot
 
 _Recorded 2026-10-18._
 
@@ -16,22 +16,10 @@ _Recorded 2026-10-18._
   no history endpoint (only current aggregates), and ESI's own order endpoint
   is the live book, not a past day. One snapshot per UTC day is read: the last
   one of the day, so the figure is that day's final price.
-- **A scheduled function `syncMarketOpenPrices` (daily) folds that snapshot
-  into Firestore; a one-off backfill script seeds the past.** Tracked regions
-  start as the five Trade Hub regions (The Forge, Domain, Sinq Laison,
-  Metropolis, Heimatar) in one constant, so widening it is a one-line change. A
-  region outside it still draws on the chart from ESI history alone. The
+- **A scheduled function `syncMarketOpenPrices` (daily) folds that snapshot into R2 (`20261018-201511`), at the hub station rather than region-wide (`20261019-004148`); a one-off backfill script seeds the past.** The five Trade Hubs are tracked. A region outside them still draws on the chart from ESI history alone. The
   backfill script is deleted once it has run (it lives under `scripts/` with a
   header saying so).
-- **Layout: one document per region and type.** _Superseded by
-  `20261018-164126-open-prices-one-document-per-type-every-hub.md`: one
-  document per type in `marketOpenPricesByType`, every hub region in it._ Collection `marketOpenPrices`,
-  document id `<regionId>_<typeId>`, fields `regionId`, `typeId`, `dates`
-  (ascending `YYYY-MM-DD`), `buy` and `sell` (parallel arrays of price or
-  `null`), capped at 400 days. Firestore forbids arrays of arrays, hence the
-  parallel arrays. One document read gives an item's whole history in a region,
-  which is all the history panel asks for. Public read, admin-only write. About
-  60,000 documents written a day for five regions.
+
 - **The history panel gets a series select, "Buy / Sell", "Buy", "Sell".** With
   several regions compared, two lines per region quickly crowds the chart;
   picking one side halves it. The Market tab in Show info and the Market

@@ -47,10 +47,7 @@ _Recorded 2026-11-03._
   read side (row relabelled Unattributed or Pending, Payee balance drops
   the ore) and comes back if the corp lets the day go. A miner's records never
   change the book. Revisit if an officer or miner wants this different. It reuses
-  the path a corporation's own Payee takes (`takeOwnAllocations`), so it is
-  whole-or-nothing: a default Assignment listing more ore than the book
-  observed that day (the miner also mined elsewhere in the system) stays the
-  miner's, and the existing conflict flow applies.
+  the path a corporation's own Payee takes (`takeOwnAllocations`); when the default Assignment lists more ore than the book observed, only the observed part is taken (`20261115-112041`).
 - **Shared systems are not handled.** The ledger knows systems, not moons, so
   everything in a Default System goes to its Payee until the pilot overrides
   it. A pilot who shares a system leaves it out of Default Systems.

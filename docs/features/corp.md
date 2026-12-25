@@ -272,7 +272,7 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 - Corp Board is a widget grid the pilot builds (one engine two boards, per-pilot synced layout, no Role chooser, hide don't lock, gated loaders, no sub-hour countdown): `20261020-201817-corp-overview-is-a-widget-grid-the-pilot.md`.
 - Members opens sorted by Last seen, newest first; hides whole; never-seen counted from join date; diff pure in engine: `20260903-164718-the-corp-members-roster.md`.
 - Wallet moved to Corp section, one tab level, division strip + SegmentedControl: `20260929-131220-corp-wallet-moves-to-the-corp-section.md` (supersedes round 38 `20260903-154003-the-personal-corporation-switch.md`).
-- Assets inventory ledger, replacing the division tree: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. Earlier: division-first, `canReadAssets` claims divisions scope at no re-grant cost, grouping in its own pure module: `20260903-212133-corp-assets-division-first.md`, `20260910-152158-corp-assets-rejoin-the-shared-tree-engine-via.md`.
+- Assets inventory ledger, not a division tree: `20261021-163150-corp-assets-is-an-inventory-ledger-not-a.md`. `canReadAssets` claims the divisions scope at no re-grant cost.
 - Corp-owned stock keys on corporation not reading Director: `20260910-202822-corp-owned-stock-keys-on-the-corporation-not.md`.
 - Corp industry jobs: removed from Corp (`20260912-131802-...`), returned to Industry by installer (`20260929-102524-...`).
 - Corp notification events and critical-type bodies: `20260903-202148-corp-notification-events.md`, `20260903-123703-bodies-for-the-corp-critical-notification-types.md`.
@@ -318,7 +318,6 @@ All pure, `nowMs` is a parameter (never `Date.now()` inside `src/engine`).
 - Corp industry jobs have no page in Corp (full list is in Industry Active Jobs, by installer, decision `20260929-102524`).
 - Only way into corp UI after dismissing the banner is Settings -> Permissions; `unknown` roles failure has no error surface by design (invisible failure).
 - Active-Character-only access state; the Notifications panel resolves capabilities per stored Character separately (`NotificationsPanel.tsx`), so the two can briefly disagree.
-- Decision text in `20260903-121925` still says the roles scope is in the Base Grant; superseded by `20260910-123303` (stale doc, not marked superseded in the file).
 
 ## SRP, the player view (`/srp`, issue #4852)
 

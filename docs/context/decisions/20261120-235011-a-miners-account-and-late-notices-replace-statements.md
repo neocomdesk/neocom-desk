@@ -31,18 +31,8 @@ running account).
   it).
 - **One payment code per Miner** (`minerPaymentCode`, on the shared `paymentCode` hash), since money pays the oldest day whatever
   code it carries. Codes on notices already mailed stay recognised.
-- **Rollout, additive first** (dev and production share one Firebase project): (1) the Running
-  account and Late notice engine beside the old code, `allocateRunningAccount` on the same day-settling core
-  and a property test that the two agree on books with no Statements; (2) a `lateNotices` collection
-  with its rules, server actions and a backfill from `statements`, mirrored back to `statements`
-  for older tabs; (3) the client reads `lateNotices` and every UI string, route and i18n key says
-  late notice, with old verify links and codes still working; (4) the calendar Statement code and
-  the Statement-built totals (`minerTotals`, the Miners list, the overview) are removed or rebuilt
-  on the account, and a Miner's page reads from their paid-through day; (5) after a soak, the
-  `statements` mirror, its rules and the legacy server fields and actions go; (6) the glossary,
-  ADRs and decisions are rewritten without Statements.
 
-## Added 2026-11-20: one way to pay, a ledger, and a closed-through date
+## Added 2026-11-20: one way to pay, and a ledger
 
 - **Every Payee is paid oldest first, the way a Corp Tax Book is.** The personal Moon Mining Tax
   ledger stops keeping paid marks per Assignment: a payment to a Payee pays that Payee's oldest
@@ -57,14 +47,7 @@ running account).
   correction), payment, write-off and late notice in date order with a running balance, its
   "Paid through" and "Owes" status, filters and the table export. One component, fed by the
   Running account of either kind of Payee.
-- **A closed-through date keeps the work bounded.** ESI's ledgers reach back about 30 days, so
-  older days cannot change by sync. Each Running account keeps a stored checkpoint, rolled
-  forward monthly to the end of the last month that is at least 31 days old: through that date,
-  what was still owed per day (usually nothing), the credit, and the balance. A load reads the
-  checkpoint and only the days after it. A fix to a closed day is an Adjustment dated today, as an
-  opening balance is. A corp book's checkpoint is written by an officer's tab through a callable,
-  as the paid-through day is (the server has no prices), and only ever moves forward; a pilot's
-  personal checkpoint is kept on their device.
+
 - **Browser tests cover the flows end to end**: a book with history moving over, payments
   landing oldest first (short, exact, over), Settle up, late notices and the verify link,
   disputes and declarations, the ledger, and a closed month.
@@ -90,26 +73,6 @@ running account).
   is in (earliest grouping wins), and when money pays a day (the Running account, a date at a
   time) each have one shared definition, used by both sides.
 
-## Added 2026-11-21: the checkpoint is a strict cache
-
-Refines "A closed-through date keeps the work bounded" above, after a review found edits to closed
-days were silently dropped.
-
-- **A checkpoint is a cache of history, never a record.** Raw data is kept forever, so a missing
-  checkpoint only means a load recomputes from the full history. Any edit whose effective date is
-  on or before a Miner's checkpoint (a payment, its move to another Miner, a write-off, an
-  adjustment, a dismissal, a rate or record rate, a dispute answer, or any reversal) deletes that
-  checkpoint in the same write, and so does any change to the Miner's characters. This replaces
-  "a fix to a closed day is an Adjustment dated today": an officer can fix a closed day directly,
-  as far back as the data goes, and the next load rolls the checkpoint forward again.
-- **Only final history is checkpointed.** A checkpoint covers only days that are billable, priced
-  at a saved close-of-day price, and read by a tab that sees the whole book. It stores each owed
-  day's full tax and what was paid into it, and the characters it summed, so a rebuild is exact
-  and one built for other characters is ignored.
-- **The server checks what it can.** It has no prices, so it refuses a checkpoint that does not add
-  up in itself, and one that owes less than the Miner's recorded account unless a Director sends
-  it. A Director can reset a checkpoint; the next load recomputes it.
-
 ## Added 2026-11-21: reading old paid marks is passive and idempotent
 
 A review found that reading old-client paid marks into payment links double-counted payments
@@ -133,19 +96,7 @@ and flipped paid days back for older clients.
 - **An older client's unmark and re-record counts twice until the pilot unlinks one.** Confirmed
   by the owner: few users, and they upgrade almost at once, so no extra handling is built for it.
 
-## Added 2026-11-21: a known limit on the officer's first read
-
-- **The work per load is bounded; the officer's first read on a device is not.** A Running account
-  is built from its checkpoint and the days after it, so no load recomputes closed history, and an
-  officer's device keeps a copy of the book's mining rows and reads only what changed since. The
-  first open on a new device still reads every row: a solo Miner with no checkpoint is found only
-  by reading their rows, and Firestore cannot query "characters not in this set". Bounding that
-  read needs a server-kept list of every character the book bills, or a checkpoint for every Miner
-  who has mined; left for a later change.
-
 ## Added 2026-11-21: a lock date, and no copied reader lists (owner's decision)
-
-Replaces "the checkpoint is a strict cache" and the copied `uids` on rows and payments.
 
 - **History before the lock date is read-only.** The lock date is the 1st of the month two months
   back: on Dec 1 and on Dec 15 alike it is Oct 1. Nothing dated before it can be added, changed or
@@ -169,7 +120,7 @@ Replaces "the checkpoint is a strict cache" and the copied `uids` on rows and pa
   dispute of a locked day, but an officer may dismiss or reject one already open: a snapshot keeps
   a held day aside (`held`, out of `balance`), so the answer settles only that day, after the
   snapshot. Otherwise a dispute crossing the lock date would stay in Needs you for good.
-- **No copied reader lists.** (For payments, superseded by `20261204-165247`.) Rows and payments are not given `uids`, and no queue maintains them.
+- **No copied reader lists.** Mining rows are not given `uids`, and no queue maintains them; payments carry theirs (`20261204-165247`).
   A pilot sees an alt's lines through the Mining Tax page's character selector ("All characters"),
   as before.
 - **A warning when the corporation counts a character the pilot has not added.** The Mining Tax
@@ -183,3 +134,5 @@ Replaces "the checkpoint is a strict cache" and the copied `uids` on rows and pa
   answer list, a Character declining a grouping puts an item in the officers' Needs you: "{character}
   says they aren't part of {Miner} — billed on their own now", linking to the Miner's page. It
   clears once an officer dismisses it or groups the Character again.
+
+**Known limit.** The first open of a book on a new officer device still reads every mining row: a solo Miner with no snapshot is found only by reading their rows.

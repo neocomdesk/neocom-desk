@@ -5,7 +5,7 @@ _Recorded 2026-09-03._
 - **The dismissal record now stores what was offered, not just who saw it.**
   `GrantPromptDismissals` was `{ characterIds: number[] }`; it is now `{
 offeredScopes: Record<number, readonly Scope[]> }`. Round 37's "offered once
-  per Character per device" (superseded below) answered "has this Character
+  per Character per device" answered "has this Character
   ever seen the prompt" — the wrong question once the group can grow (round
   41). The right question is "has this Character seen _this_ offer," so the
   record now carries the scope set, and `isGrantPromptDismissed` is a
@@ -40,7 +40,3 @@ offeredScopes: Record<number, readonly Scope[]> }`. Round 37's "offered once
   has never reached that state, sees nothing different. This fix lives
   entirely inside `isGrantPromptDismissed`/`withGrantPromptDismissed`, not in
   when the prompt is allowed to render.
-- **Round 37's "offered once per Character per device, and both buttons end
-  it" is superseded by this round** — it is still true for an unchanged
-  group, but no longer true across a group that has grown. The per-Character,
-  device-local, not-synced parts of round 37 stand unchanged.

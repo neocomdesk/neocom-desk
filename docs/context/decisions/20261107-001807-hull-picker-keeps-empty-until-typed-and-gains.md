@@ -2,10 +2,6 @@
 
 _Recorded 2026-11-07 · issue #6011._
 
-- **The hull picker still lists nothing until the pilot types.** Decision
-  `20260924-215855` stands: an empty query shows "Search for a hull to begin.",
-  never a list of flyable hulls. Ships › Tree is where every flyable ship is
-  shown.
 - **Each listed hull carries the Ship Tree's can-fly mark for the active
   Character.** It uses the same `FlyDot` and status as the Ship Tree: a dot
   means can fly, a ring means can't fly yet, a star means Mastery V. An Ω follows

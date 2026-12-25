@@ -24,20 +24,7 @@ _Recorded 2026-09-22 · issue #1238._
   standings feed a calculation nearly every character's Build Plan/Open
   Orders/LP-store flows already touch, so gating it behind an opt-in step
   would be pure friction.
-- **This scope degrades silently — deliberately unlike the calendar-RSVP
-  precedent above.** RSVP's precedent (and `organize_mail` before it) is:
-  attempt the call, and on a 401/403 call `emitEsiAuthFailure` so the shared
-  `AuthFailureNotice` banner offers a one-click reconnect. Standings does the
-  opposite on purpose: `src/features/character/standings.ts`'s
-  `loadCharacterStandings` passes `detectAuthFailure: () => false` to
-  `loadWithCache`, so a token that predates this scope (a 403) is treated as
-  an ordinary "nothing cached, fall back" case — no banner, no reconnect
-  nudge. The acceptance criterion is explicit that a missing scope must fall
-  back to zero standings ("today's behaviour") without blocking anything;
-  RSVP and mail-organize are actions the character asked for and that
-  silently no-op-ing would hide as a bug, where a broker fee that is merely
-  slightly higher than it could be is not something worth interrupting every
-  pre-existing character's session to fix.
+
 - **Standings apply only to NPC stations, never to player structures.**
   `src/features/market/locationStandings.ts`'s `resolveLocationStandings`
   gates on `lookupNpcStation`: a `null` result (a known player structure) or

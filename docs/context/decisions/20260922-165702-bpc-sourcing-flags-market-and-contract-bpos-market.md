@@ -10,6 +10,6 @@ _Recorded 2026-09-22 · issue #1241._
 
 - **"BPO may be cheaper" compares one row's own ask with the cheapest BPO's full price, and nothing else.** It holds when BPO price ≤ the copy's effective price. It never holds for a multi-type bundle or a zero-price barter, since neither has a price of its own. A no-buyout auction is judged on its starting bid, which the eventual price can only exceed. Runs are not compared and nothing is amortised. On a tie between a contract and a market BPO, the contract is named, because it may be researched. The badge's BPO follows the Region filter only. The ME/TE, runs, price and Space filters narrow the rows, not which BPO a row is compared against.
 
-- **Market BPOs and Contract BPOs are two new Source toggles, both off by default.** The tab stays a copy search unless the pilot asks. BPO rows lead the list ahead of copies, so the copy snapshot's size never pushes them behind "Show all". The market source is labelled "Market (incl. NPC-seeded)" in the badge: ESI names no seller.
+- **Market BPOs and Contract BPOs are two new Source toggles, both off by default.** The tab stays a copy search unless the pilot asks. BPO rows lead the list ahead of copies. The market source is labelled "Market (incl. NPC-seeded)" in the badge: ESI names no seller.
 
 - **`contractOfferRows`, `marketSellRows` and `cheapestRow` stay in `features/industry/blueprintAcquisitionSources.ts` and are imported from there.** That module also depends on ESI and `features/market` types, so moving it into `src/engine` would not be a clean move.

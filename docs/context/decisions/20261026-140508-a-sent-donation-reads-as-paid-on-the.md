@@ -7,4 +7,3 @@ _Recorded 2026-10-26._
 - **A day paid ahead of any Late notice has no "the book decides this day" footnote in its detail view**: nothing is pending to explain.
 - **The Paid hint is "Paid to <Corp>."**, true whether the book credited the payment or the member's own wallet shows it sent. It used to say "Credited by <Corp>'s book."
 - **Supersedes** 20261018-134402 ("A donation shows 'Sent, waiting for the corp' until credited") and the per-day status kept by 20261026-133731.
-- The Corp Tax Book mockups (`src/mockups/corpTaxBook*`) keep the old state as design history.

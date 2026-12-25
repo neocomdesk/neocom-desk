@@ -2,8 +2,7 @@
 
 _Recorded 2026-10-02._
 
-- **Supersedes `20260929-235256-command-palette-opens-by-shortcut-only`.** The
-  palette gets on-screen openers again. A shortcut nobody can see is a feature
+- **The palette has on-screen openers, not only a shortcut.** A shortcut nobody can see is a feature
   most pilots never find, and the phone, with no hardware keyboard, could not
   reach the palette at all. NN/g's guidance on accelerators (“those users who
   never discover the accelerator should be able to complete the same task in

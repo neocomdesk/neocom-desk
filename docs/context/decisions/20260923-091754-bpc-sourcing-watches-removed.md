@@ -2,8 +2,7 @@
 
 _Recorded 2026-09-23._
 
-- **BPC Sourcing's "Watch this search" is removed.** User request. Supersedes
-  `20260912-103412-bpc-sourcing-watches-standalone-diff-contractid-re-fire.md`:
+- **BPC Sourcing's "Watch this search" is removed.** User request:
   the saved-search UI, `watches.ts`, `watchPoller.ts` and
   `engine/contracts/bpcWatch.ts` are gone, and the Foreground Poller no longer
   runs a second loop beside its per-Character registry. Dexie v16 drops the

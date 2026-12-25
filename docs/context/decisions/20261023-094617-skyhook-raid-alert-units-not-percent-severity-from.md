@@ -9,8 +9,7 @@ _Recorded 2026-10-23 · issue #4784._
 - **The silo threshold is unsecured units, not a percent.** ESI sends no silo
   capacity (`corpSovereigntyModels.ts`, #4775), so a percent cannot be computed
   honestly. The threshold is the least unsecured reagent units that make an open
-  window a danger Alert (options 0, 100, 1000, 10000; default 0, so every open
-  window is one). An unread stock counts as at risk, never safe.
+  window a danger Alert (options 1, 100, 1000, 10000; default 1, so an empty silo never counts, `20261023-110802`). An unread stock counts as at risk, never safe.
 - **Lead time options 1, 2, 6, 12, 24 hours, default 2.** All inside the 72-hour
   Projection Horizon.
 - **Three phases, two severities, one event.** `soon` (plain), `open` (silo below

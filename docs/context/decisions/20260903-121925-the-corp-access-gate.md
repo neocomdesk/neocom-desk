@@ -23,12 +23,6 @@ _Recorded 2026-09-03._
   is the one corp-adjacent endpoint with no role gate of its own, so for a line
   member it genuinely _succeeds_ and returns an empty set: a failure there is a
   network problem, never "you are not a Director".
-- **`esi-characters.read_corporation_roles.v1` joins the base `SCOPES` set**,
-  alone among the corp-adjacent scopes. It is cheap, ungated, and every corp
-  surface downstream needs it for _every_ Character in order to know whether to
-  render at all — a scope that decides visibility cannot itself be opt-in. The
-  other corp scopes stay out of the base grant and arrive behind the opt-in
-  Scope Group of round 37.
 - **The two halves of the gate live on opposite sides of the engine boundary.**
   Role -> Corp Capability is pure game logic in `engine/corpRoles.ts`; Corp
   Capability -> scope is an ESI concern in `features/corp/corpScopes.ts`,

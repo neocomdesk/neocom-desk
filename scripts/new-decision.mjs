@@ -47,3 +47,4 @@ _Recorded ${date}${issue ? ` · issue #${issue}` : ''}._
 
 writeFileSync(file, body);
 console.log(path.relative(ROOT, file));
+console.log('Does it replace an older decision? Delete or trim that one in the same PR.');

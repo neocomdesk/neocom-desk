@@ -6,8 +6,7 @@ _Recorded 2026-09-12 · issue #939._
   A highsec pickup and a highsec delivery can still route through lowsec, and
   this app cannot know which: answering that is one route lookup per row
   against ESI's shared 100-errors-per-minute budget, the fan-out every courier
-  scope decision so far refuses. So the board shows a band beside each end and
-  the filter is called **Destination space**. There is deliberately no "avoid
+  scope decision so far refuses. So the board shows each end's security status (`20260922-141611`) and the filter is called **Destination space**. There is deliberately no "avoid
   lowsec" or "safe routes only" control — that would be a claim about the whole
   trip made from data that only describes its two ends. Same shape as the
   `20260906` hauling decision: ship the number, say outright what is not in it.
@@ -26,8 +25,7 @@ _Recorded 2026-09-12 · issue #939._
 
 - **An end nothing local places has no band, and a narrowed filter drops it.**
   A player structure is not in `stations.json` by definition, so there is no
-  system and no security status to classify. It shows "Unknown space", never a
-  guessed band — it is already excluded from the destination-region filter for
+  system and no security status to classify. It never gets a guessed band, and it is already excluded from the destination-region filter for
   exactly this reason. Because that reads to a player as the filter eating rows,
   the empty state names that cause when it is the one that applies, rather than
   presenting the board's own exclusion as an absence in the data.
@@ -52,12 +50,6 @@ _Recorded 2026-09-12 · issue #939._
   unplaced destinations stay visible. Measured against what is on offer rather
   than against all four, since a band with no rows behind it must not be able to
   hold the filter open.
-
-- **No new column and no new card line.** The band rides inside the existing
-  two-line route cell beside the region label already there, so the table's
-  width is unchanged and the card the row collapses into below `sm` gains
-  nothing. The filter goes in the bar that is already `collapsible`, where an
-  extra control costs nothing at either width.
 
 - **Not done here:** the detail modal is unchanged — the ticket scopes this to
   the route cell and the filter. No origin-space filter either: "what leaves
