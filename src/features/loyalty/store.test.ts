@@ -42,6 +42,21 @@ describe('loadLoyaltyStoreOffers', () => {
     ).toEqual(payload);
   });
 
+  it('drops an offer that also costs Analysis Kredits', async () => {
+    const offer = { isk_cost: 1, lp_cost: 1, quantity: 1, required_items: [], type_id: 1 };
+    server.use(
+      http.get(`${ESI_BASE_URL}/loyalty/stores/${CORP_ID}/offers/`, () =>
+        HttpResponse.json([
+          { ...offer, offer_id: 1, ak_cost: 500 },
+          { ...offer, offer_id: 2, ak_cost: 0 },
+          { ...offer, offer_id: 3 },
+        ])
+      )
+    );
+    const result = await loadLoyaltyStoreOffers(CORP_ID);
+    expect(result?.data.map((o) => o.offer_id)).toEqual([2, 3]);
+  });
+
   it('falls back to cache offline', async () => {
     const payload = [
       { isk_cost: 1, lp_cost: 1, offer_id: 1, quantity: 1, required_items: [], type_id: 1 },

@@ -77,6 +77,7 @@ export interface LoyaltyStoreRequiredItem {
 }
 
 export interface LoyaltyStoreOffer {
+  ak_cost?: number;
   isk_cost: number;
   lp_cost: number;
   offer_id: number;

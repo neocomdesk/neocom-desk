@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { collectNameableTypeIds, computeLoyaltyOfferRows } from '@/features/loyalty/offerRows';
+import { outputUnitsOf } from '@/features/loyalty/offerRowDisplay';
 import type { BlueprintCatalog, BlueprintCatalogEntry } from '@/features/industry/blueprintCatalog';
 import type { LoyaltyStoreOffer } from '@/esi/endpoints';
 import { brokerFee, salesTax } from '@/engine/industry/fees';
@@ -69,6 +70,27 @@ describe('computeLoyaltyOfferRows', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].profit.affordableLp).toBe(false);
     expect(rows[0].profit.iskPerLp).not.toBeNull();
+  });
+
+  it('builds and sells every run of a multi-run blueprint offer', () => {
+    const rowOf = (quantity: number) =>
+      computeLoyaltyOfferRows({
+        offers: [{ ...astero, quantity }],
+        catalog: makeCatalog(),
+        hubPrices: { [TRITANIUM_ID]: 5, [ASTERO_ID]: 26_000_000 },
+        adjustedPrices: { [TRITANIUM_ID]: 4 },
+        systemCostIndex: 0.05,
+        skills: {},
+        liquidationBasis: 'order',
+        materialSourcing: undefined,
+        playerLp: 1_000_000,
+      })[0];
+    const one = rowOf(1);
+    const five = rowOf(5);
+
+    expect(five.profit.revenue).toBe(5 * one.profit.revenue!);
+    expect(five.build!.materialCost).toBe(5 * one.build!.materialCost);
+    expect(outputUnitsOf(five, makeCatalog())).toBe(5);
   });
 
   it('treats a catalog-known type_id as a blueprint offer and runs the manufacturing engine', () => {
@@ -345,22 +367,6 @@ describe('computeLoyaltyOfferRows', () => {
     expect(row.profit.iskPerLp).toBeNull();
   });
 
-  it("prices a blueprint offer's build at 1 run regardless of offer.quantity — ESI carries no max-run count for the copy", () => {
-    const threeCopies: LoyaltyStoreOffer = { ...astero, offer_id: 3, quantity: 3 };
-    const [row] = computeLoyaltyOfferRows({
-      offers: [threeCopies],
-      catalog: makeCatalog(),
-      hubPrices: { [TRITANIUM_ID]: 5, [ASTERO_ID]: 26_000_000 },
-      adjustedPrices: {},
-      systemCostIndex: 0,
-      skills: {},
-      liquidationBasis: 'order',
-      materialSourcing: undefined,
-      playerLp: 1_000_000,
-    });
-
-    expect(row.build!.materials[0].baseQuantity).toBe(1_000_000);
-  });
   it('charges the broker fee only on the "Sell order" basis, sales tax on both', () => {
     const base = {
       offers: [probes],

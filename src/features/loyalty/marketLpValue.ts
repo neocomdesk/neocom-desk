@@ -39,7 +39,7 @@ function valueOf(
       return {
         iskPerLp: row.profit.iskPerLp,
         sellVolume: snapshot.hubSellVolumes[sold] ?? 0,
-        quantity: product ? product.quantity : row.offer.quantity,
+        quantity: row.offer.quantity * (product?.quantity ?? 1),
         soldPerDay: soldPerDay(demand, sold),
       };
     })
