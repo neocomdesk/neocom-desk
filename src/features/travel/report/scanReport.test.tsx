@@ -619,8 +619,8 @@ describe('the comms line and fleet controls', () => {
     fireEvent.change(screen.getByRole('textbox', { name: 'Fleet members' }), {
       target: { value: '-Fleet (2)\n Vex Harrow\n    -Wing 1 (1)\n     (no commander)' },
     });
-    expect(await screen.findByText(/1 pilot is not in this copy/)).toBeTruthy();
-    expect(screen.getByText(/only the names are hidden/)).toBeTruthy();
+    expect(await screen.findByText(/1 pilot is not in this copy/, { selector: 'p' })).toBeTruthy();
+    expect(screen.getByText(/only the names are hidden/, { selector: 'p' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Hide 1 pilot' })).toBeTruthy();
   });
 
