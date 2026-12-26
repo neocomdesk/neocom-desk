@@ -15032,7 +15032,7 @@
     "colWithLpHint": "Beneficio de todos los canjes que cubren tus LP, calculado con los libros de órdenes. Abarca las {{count}} mejores ofertas por ISK/LP. × cuenta los canjes.",
     "withLpAffix": " con tus LP",
     "daysToSell": "{{days}} d para vender",
-    "buyersTake": "compradores absorben {{n}} de {{total}}",
+    "buyersTake": "{{n}} de {{total}} tienen comprador",
     "materialsShort": "faltan materiales",
     "noSales": "sin ventas",
     "noPrice": "sin precio"

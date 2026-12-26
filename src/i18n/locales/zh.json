@@ -13542,7 +13542,7 @@
     "colWithLpHint": "按订单簿价格计算你的 LP 可兑换的全部次数所得利润。仅覆盖 ISK/LP 最高的 {{count}} 个兑换项。× 表示兑换次数。",
     "withLpAffix": "（按你的 LP）",
     "daysToSell": "{{days}} 天售完",
-    "buyersTake": "买单仅收 {{total}} 中的 {{n}}",
+    "buyersTake": "{{total}} 中仅 {{n}} 有买家",
     "materialsShort": "材料不足",
     "noSales": "无成交",
     "noPrice": "无价格"

@@ -15032,7 +15032,7 @@
     "colWithLpHint": "Profit de tous les échanges couverts par vos LP, calculé sur les carnets d'ordres. Porte sur les {{count}} meilleures offres en ISK/LP. × compte les échanges.",
     "withLpAffix": " avec vos LP",
     "daysToSell": "{{days}} j pour vendre",
-    "buyersTake": "les acheteurs prennent {{n}} sur {{total}}",
+    "buyersTake": "{{n}} sur {{total}} ont un acheteur",
     "materialsShort": "matériaux insuffisants",
     "noSales": "aucune vente",
     "noPrice": "pas de prix"

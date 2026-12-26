@@ -243,7 +243,7 @@ for (const size of SIZES) {
 
 const withLpReady = (page: Page) =>
   page
-    .getByText(/d to sell|buyers take/)
+    .getByText(/d to sell|have buyers/)
     .first()
     .waitFor({ timeout: 60_000 });
 
@@ -256,7 +256,7 @@ async function editLp(page: Page) {
 
 async function revealWithLp(page: Page) {
   await page
-    .getByText(/d to sell|buyers take/)
+    .getByText(/d to sell|have buyers/)
     .first()
     .scrollIntoViewIfNeeded();
 }
@@ -282,13 +282,13 @@ for (const size of SIZES) {
     await offersReady(page);
     await withLpReady(page);
     await page
-      .getByText(/buyers take/)
+      .getByText(/have buyers/)
       .first()
       .waitFor({ timeout: 60_000 });
-    console.log('BUYERSTAKE', size.name, await page.getByText(/buyers take/).count());
+    console.log('BUYERSTAKE', size.name, await page.getByText(/have buyers/).count());
     await shot(page, 'store-withlp-instant', size);
     await page
-      .getByText(/buyers take/)
+      .getByText(/have buyers/)
       .first()
       .scrollIntoViewIfNeeded();
     await shot(page, 'store-withlp-instant-scrolled', size);

@@ -14317,7 +14317,7 @@
     "colWithLpHint": "Profit from every redemption your LP covers, priced through the order books. Covers the top {{count}} offers by ISK/LP. × counts redemptions.",
     "withLpAffix": " with your LP",
     "daysToSell": "{{days}} d to sell",
-    "buyersTake": "buyers take {{n}} of {{total}}",
+    "buyersTake": "{{n}} of {{total}} have buyers",
     "materialsShort": "materials short",
     "noSales": "no sales",
     "noPrice": "no price"
