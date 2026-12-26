@@ -17,7 +17,7 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 | Ratio meters | Result | Danger ("N% dangerous", Snuggly <-> Dangerous), Fleet size (Solo <-> Gang), Kills vs losses (Victim <-> Killer, by ship count) |
 | Ships | Result | Side by side: "Flies on kills" (zKillboard all-time top 5) and "Kills most" (hulls in their latest 200 kills), counts, Show info links |
 | Recent kills and losses | Result | Newest 25 merged; rows open the Killmail dialog |
-| Pasted or typed Local list / D-Scan | Search box (one name per line), global paste | 2+ lines. Both pastes feed one Scan report (`src/features/travel/report/`): each kind replaces its own half and is compared with the last one; a paste from another system starts a new report. See "Scan report" below |
+| Pasted or typed Local list / D-Scan | Search box (one name per line), global paste | 2+ lines. Both pastes feed one Scan report (`src/features/travel/report/`): each kind replaces its own half and is compared with the last one; when the two name different systems the older half is dropped, after a second location read where location may lag. See "Scan report" below |
 | Name box lines | Search box | Enter looks up one name; Shift+Enter adds a line; with 2+ lines Enter adds a line and Ctrl/Cmd+Enter looks the list up (touch: Enter always adds a line). Suggestions follow the caret's line (`engine/pilotList/nameLines.ts`) |
 | Reading-from system | Above the pilot list | "Last API system" (`useHereSpace` over `useCurrentSystem`): ESI location or a picked system; picker never waits for ESI (`adoptGameBaseline`) |
 | Where they kill | Pilot profile (and Show Info) | 30-day kills per space with age, a labelled 6-month chart (month names, counts, colour legend), your standing as the Contacts page's `StandingIcon` (`PilotKillActivity.tsx`), resolved as EVE's Local does across your own, your corporation's and your alliance's contact lists (`src/features/character/contactStandings.ts`); the hulls flown and killed are `PilotShips`, and the latest kills a section below it; one zKillboard kills request (`fetchPilotKillHistory`) |
@@ -31,7 +31,8 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 - **Summary:** Can pin you, Closing in, Combat probes, Can bring more, Dangerous pilots. A missing half reads "?". "Since last paste" lists what changed. "Copy for comms" copies the shown line (400 chars at most, EVE time); "Include location" adds the nearest celestial.
 - **Threats:** one row per hull that can pin, bring more or hurt your ship, ships on grid first, with Local pilots seen flying that hull and their killmail.
 - **Local:** the pilot list. Over 15 pilots, Low and Quiet ones fold away and a "Who is in Local" strip counts the biggest corporations.
-- **Fleet:** pasted fleet pilots and their ships are left out, for this session only.
+- **Fleet:** pasted fleet pilots and their ships are left out, for this session only. A member's ship is removed only when the paste puts them in the report's system; your own ship is never removed.
+- **Comms after new arrivals:** a latest Local with new pilots names them and drops the "On scan" list and corporation names.
 - **Everything on D-Scan:** every ship with its distance, then the role board, worth, wormhole sizes and the cloaked-ship caveat.
 - **Compare:** the last scan and the last Local names stay on this device (`dscan.lastScan`, `local.lastPaste`; `scanHistory.ts`). Only your own report reads or writes them.
 - **Rules:** facts, never verdicts (`src/engine/pilotList/`).

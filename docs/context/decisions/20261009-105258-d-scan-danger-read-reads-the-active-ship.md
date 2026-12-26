@@ -1,4 +1,4 @@
-# Scope decisions — D-Scan danger read reads the active ship via esi-location.read_ship_type
+# Scope decisions — The Scan report reads the active ship via esi-location.read_ship_type
 
 _Recorded 2026-10-09._
 
