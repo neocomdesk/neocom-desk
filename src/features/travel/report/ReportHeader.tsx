@@ -58,7 +58,6 @@ export function ReportHeader({
           <div className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-text-dim">
             {ownShip !== null && (
               <OwnShipPicker
-                compact
                 typeId={ownShip.manualTypeId}
                 autoTypeId={ownShip.autoTypeId}
                 onChange={ownShip.setTypeId}

@@ -3,12 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { TextInput } from '@/components/ui';
 import {
   focusRingClassName,
-  rowInteractiveClassName,
   suggestionOptionClassName,
   suggestionPopupClassName,
-  tappableRowClassName,
 } from '@/components/ui/controlStyles';
-import * as Icon from '@/components/ui/icons';
 import { textActionClassName } from '@/components/ui/textActionClassName';
 import { cx } from '@/lib/cx';
 import { useCombobox } from '@/lib/useCombobox';
@@ -19,15 +16,9 @@ export interface OwnShipPickerProps {
   typeId: number | null;
   autoTypeId: number | null;
   onChange: (typeId: number | null) => void;
-  compact?: boolean;
 }
 
-export function OwnShipPicker({
-  typeId,
-  autoTypeId,
-  onChange,
-  compact = false,
-}: OwnShipPickerProps) {
+export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
@@ -91,9 +82,7 @@ export function OwnShipPicker({
   const label = t('travel.pilot.dscan.ownShip.label');
 
   return (
-    <div
-      className={cx('flex flex-wrap items-center gap-x-2 gap-y-1', compact ? 'text-xs' : 'text-sm')}
-    >
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       <span className="text-text-dim">{label}:</span>
       {editing ? (
         <div className="relative w-64 max-w-full">
@@ -132,7 +121,7 @@ export function OwnShipPicker({
             ))}
           </ul>
         </div>
-      ) : compact ? (
+      ) : (
         <>
           <span className="text-text">{shownName ?? t('travel.pilot.dscan.ownShip.notSet')}</span>
           <button
@@ -146,45 +135,7 @@ export function OwnShipPicker({
           >
             {t('travel.pilot.report.changeShip')}
           </button>
-          {typeId !== null && (
-            <button type="button" className={textActionClassName()} onClick={() => onChange(null)}>
-              {autoTypeId !== null
-                ? t('travel.pilot.dscan.ownShip.useCurrent')
-                : t('travel.pilot.dscan.ownShip.clear')}
-            </button>
-          )}
-        </>
-      ) : (
-        <>
-          <button
-            ref={editButtonRef}
-            type="button"
-            aria-label={t('travel.pilot.dscan.ownShip.editLabel', {
-              name: shownName ?? t('travel.pilot.dscan.ownShip.notSet'),
-            })}
-            className={cx(
-              tappableRowClassName,
-              rowInteractiveClassName,
-              focusRingClassName,
-              '-mx-1.5 inline-flex items-center gap-1.5 rounded-xs px-1.5 text-left'
-            )}
-            onClick={() => setQuery('')}
-          >
-            <span className={shownName === null ? 'text-text-dim' : 'font-semibold text-text'}>
-              {shownName ?? t('travel.pilot.dscan.ownShip.notSet')}
-            </span>
-            <Icon.Rename aria-hidden="true" className="shrink-0 text-text-faint" />
-          </button>
-          {typeId === null && autoName !== null && (
-            <span className="text-xs text-text-dim">
-              {t('travel.pilot.dscan.ownShip.fromCharacter')}
-            </span>
-          )}
-          {shownName === null && (
-            <span className="text-xs text-text-dim">
-              {t('travel.pilot.dscan.ownShip.unsetNote')}
-            </span>
-          )}
+          {shownName === null && <span>{t('travel.pilot.dscan.ownShip.unsetNote')}</span>}
           {typeId !== null && (
             <button type="button" className={textActionClassName()} onClick={() => onChange(null)}>
               {autoTypeId !== null

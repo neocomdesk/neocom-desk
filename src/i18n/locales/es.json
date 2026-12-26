@@ -20865,9 +20865,6 @@
       "notFound": "Ningún piloto se llama «{{name}}». Revisa la ortografía: el nombre debe coincidir exactamente.",
       "resolveFailed": "No se pudo conectar con EVE para buscar ese nombre. Revisa tu conexión e inténtalo de nuevo.",
       "list": {
-        "tokenLocal_one": "{{count}} nombre, lista de Local",
-        "tokenLocal_many": "{{count}} nombres, lista de Local",
-        "tokenLocal_other": "{{count}} nombres, lista de Local",
         "clear": "Borrar",
         "pilot": "Piloto",
         "standing": "Tu reputación",
@@ -20945,12 +20942,12 @@
         "ownShip": {
           "label": "Tu nave",
           "placeholder": "Escribe tu nave, p. ej. Hurricane",
-          "fromCharacter": "de tu personaje",
           "useCurrent": "Usar mi nave actual",
           "clear": "Borrar",
           "editLabel": "Tu nave: {{name}}, cambiar",
           "notSet": "Sin definir",
-          "unsetNote": "Contando naves de daño de tamaño crucero o mayor."
+          "unsetNote": "Contando naves de daño de tamaño crucero o mayor.",
+          "grantTitle": "Tu nave actual aún no está compartida"
         },
         "role": {
           "capitals": "Capitales",
@@ -21022,43 +21019,6 @@
           "4902": "Nave de mando de expedición"
         },
         "readout": {
-          "reading": {
-            "drop": "Preparación de un desembarco de capitales",
-            "scout": "Exploradores, o un cazador buscando objetivo",
-            "mining": "Una flota minera",
-            "gang": "Un grupo PvP errante",
-            "mixed": "Tráfico mixto, sin patrón de flota"
-          },
-          "ev": {
-            "cyno": "Hay un campo de cyno encendido en el escaneo",
-            "blackOps_one": "{{count}} Black Ops en el escaneo",
-            "blackOps_many": "{{count}} Black Ops en el escaneo",
-            "blackOps_other": "{{count}} Black Ops en el escaneo",
-            "capitals_one": "{{count}} capital en el escaneo",
-            "capitals_many": "{{count}} capitales en el escaneo",
-            "capitals_other": "{{count}} capitales en el escaneo",
-            "scouts_one": "{{count}} nave, un casco rápido o encubierto",
-            "scouts_many": "{{count}} naves, todas de casco rápido o encubierto",
-            "scouts_other": "{{count}} naves, todas de casco rápido o encubierto",
-            "probes_one": "{{count}} sonda de combate fuera: alguien está escaneando naves",
-            "probes_many": "{{count}} sondas de combate fuera: alguien está escaneando naves",
-            "probes_other": "{{count}} sondas de combate fuera: alguien está escaneando naves",
-            "miners": "{{count}} de {{total}} naves son mineras o de apoyo",
-            "boosters_one": "{{count}} casco de apoyo, normalmente dando bonificaciones",
-            "boosters_many": "{{count}} cascos de apoyo, normalmente dando bonificaciones",
-            "boosters_other": "{{count}} cascos de apoyo, normalmente dando bonificaciones",
-            "fewCombat_one": "{{count}} nave de combate, demasiado poco para ser una flota de defensa",
-            "fewCombat_many": "{{count}} naves de combate, muy pocas para ser una flota de defensa",
-            "fewCombat_other": "{{count}} naves de combate, muy pocas para ser una flota de defensa",
-            "doctrine": "{{count}} x {{hull}}, la nave principal ({{percent}}% de las naves de daño)",
-            "together": "{{count}} naves de combate a menos de {{distance}} entre sí",
-            "logistics_one": "{{count}} nave de logística manteniéndolos vivos",
-            "logistics_many": "{{count}} naves de logística manteniéndolos vivos",
-            "logistics_other": "{{count}} naves de logística manteniéndolos vivos",
-            "tackle": "{{count}} de captura",
-            "hulls": "{{count}} naves de {{hulls}} cascos distintos, sin doctrina compartida",
-            "spread": "Repartidas en {{distance}}"
-          },
           "caveat": "Un escaneo limpio no es un sistema vacío. Las naves camufladas y lo que esté a más de 14,3 UA no aparecen."
         },
         "worth": {
@@ -21102,136 +21062,12 @@
         "leftOut_other": "{{count}} otros elementos sin contar (cápsulas, sondas, cuerpos celestes).",
         "emptyTitle": "Sin naves, drones ni estructuras en este D-Scan",
         "emptyHint": "Las cápsulas, sondas y cuerpos celestes no se cuentan.",
-        "share": "Copiar enlace para compartir",
         "shareCopied": "Enlace para compartir copiado: funciona 7 días",
         "shareSaving": "Creando enlace para compartir…",
         "shareFailed": "No se pudo crear el enlace para compartir. Inténtalo de nuevo.",
         "shareReady": "Enlace para compartir: funciona 7 días",
         "shareCopy": "Copiar",
-        "shareTooLarge": "Demasiado grande para compartir como enlace (más de {{max}} caracteres).",
-        "danger": {
-          "holes": "El agujero más pequeño que necesita cada nave: {{counts}}.",
-          "level": {
-            "clear": "Despejado en el escaneo",
-            "watch": "Precaución",
-            "danger": "Peligro",
-            "busy": "Concurrido"
-          },
-          "headline": {
-            "first": {
-              "kill_one": "Una nave puede hacerte daño",
-              "kill_many": "{{count}} naves pueden hacerte daño",
-              "kill_other": "{{count}} naves pueden hacerte daño",
-              "catch_one": "Una nave puede inmovilizarte",
-              "catch_many": "{{count}} naves pueden inmovilizarte",
-              "catch_other": "{{count}} naves pueden inmovilizarte",
-              "more_one": "Una nave puede traer más",
-              "more_many": "{{count}} naves pueden traer más",
-              "more_other": "{{count}} naves pueden traer más",
-              "find_one": "Una nave puede encontrarte",
-              "find_many": "{{count}} naves pueden encontrarte",
-              "find_other": "{{count}} naves pueden encontrarte"
-            },
-            "next": {
-              "kill_one": "una puede hacerte daño",
-              "kill_many": "{{count}} pueden hacerte daño",
-              "kill_other": "{{count}} pueden hacerte daño",
-              "catch_one": "una puede inmovilizarte",
-              "catch_many": "{{count}} pueden inmovilizarte",
-              "catch_other": "{{count}} pueden inmovilizarte",
-              "more_one": "una puede traer más",
-              "more_many": "{{count}} pueden traer más",
-              "more_other": "{{count}} pueden traer más",
-              "find_one": "una puede encontrarte",
-              "find_many": "{{count}} pueden encontrarte",
-              "find_other": "{{count}} pueden encontrarte"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}} y {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "Nada aquí puede hacerte daño.",
-            "busy": "{{ships}} naves. {{kill}} pueden hacerte daño, {{catch}} pueden inmovilizarte, {{find}} pueden encontrarte."
-          },
-          "sub": {
-            "pattern": "Se lee como: {{reading}}. {{evidence}}.",
-            "newThreats_one": "{{names}} es nuevo desde tu último escaneo.",
-            "newThreats_many": "{{names}} son nuevos desde tu último escaneo.",
-            "newThreats_other": "{{names}} son nuevos desde tu último escaneo.",
-            "nothingNew": "Nada de aquí es nuevo desde tu último escaneo.",
-            "namesAnd": "{{first}} y {{second}}",
-            "namesMore": "{{first}}, {{second}} y {{count}} más",
-            "clearShips_one": "{{count}} nave, ninguna es una amenaza para ti.",
-            "clearShips_many": "{{count}} naves, ninguna es una amenaza para ti.",
-            "clearShips_other": "{{count}} naves, ninguna es una amenaza para ti.",
-            "cloak": "Las naves camufladas no aparecen en el escaneo.",
-            "busy": "Las naves de combate en un centro comercial suelen ser neutrales, y un escaneo no dice de quién son. Fíate de los recuentos, no de una nave concreta.",
-            "and": "y"
-          },
-          "age": {
-            "fresh_one": "Escaneado hace {{count}} segundo",
-            "fresh_many": "Escaneado hace {{count}} segundos",
-            "fresh_other": "Escaneado hace {{count}} segundos",
-            "stale_one": "Escaneado hace {{count}} minuto. Puede estar desactualizado. Escanea de nuevo.",
-            "stale_many": "Escaneado hace {{count}} minutos. Puede estar desactualizado. Escanea de nuevo.",
-            "stale_other": "Escaneado hace {{count}} minutos. Puede estar desactualizado. Escanea de nuevo."
-          },
-          "watch": {
-            "title": "Vigila estas, las más peligrosas primero",
-            "titleBusy": "Mayores grupos de amenaza",
-            "none": "Nada que vigilar.",
-            "noneHint": "Ninguna nave aquí puede hacerte daño, inmovilizarte ni encontrarte.",
-            "notThreat": "No son una amenaza: {{names}}.",
-            "tag": {
-              "catch": "Puede inmovilizarte",
-              "more": "Puede traer más",
-              "kill": "Puede hacerte daño",
-              "find": "Puede encontrarte"
-            },
-            "why": {
-              "catch": "Puede retenerte en el sitio.",
-              "more": "Puede traer refuerzos.",
-              "kill": "Naves de daño lo bastante grandes para hacer daño a una {{ship}}.",
-              "killUnknown": "Naves de daño de tamaño crucero o mayor.",
-              "find": "Las naves de reconocimiento y las sondas están hechas para dar con los objetivos."
-            },
-            "new": "Nuevo",
-            "newSome": "{{count}} nuevos",
-            "moreGroups_one": "+{{count}} grupo más",
-            "moreGroups_many": "+{{count}} grupos más",
-            "moreGroups_other": "+{{count}} grupos más",
-            "notThreatCount": "No son una amenaza: {{groups}} grupos más, {{ships}} naves."
-          },
-          "tripwire": {
-            "title": "Vete o vuelve a comprobar si",
-            "catch": {
-              "title": "Naves de captura: interdictor, HIC, interceptor, disruptor",
-              "sub": "Pueden retenerte en el sitio."
-            },
-            "more": {
-              "title": "Refuerzos: cyno, capital, Black Ops",
-              "sub": "Pueden traer una flota."
-            },
-            "kill": {
-              "title": "Más naves de daño",
-              "sub": "En el escaneo ahora: {{count}} que pueden hacerte daño."
-            },
-            "find": {
-              "title": "Naves de reconocimiento y sondas",
-              "sub": "Comprueba de nuevo tras tu próximo pegado."
-            },
-            "none": "Ninguna ahora",
-            "now": "{{count}} ahora",
-            "paste": "Escanea de nuevo en el juego y pega aquí con Ctrl+V. Esta página lo compara con este escaneo.",
-            "firstScan": "Primer escaneo en este dispositivo.",
-            "firstScanHint": "Las etiquetas de nuevo y desaparecido aparecen tras tu próximo pegado."
-          },
-          "fullScan_one": "Escaneo completo: {{count}} nave, valor, cambios",
-          "fullScan_many": "Escaneo completo: {{count}} naves, valor, cambios",
-          "fullScan_other": "Escaneo completo: {{count}} naves, valor, cambios",
-          "grant": {
-            "title": "Tu nave actual aún no está compartida"
-          }
-        }
+        "shareTooLarge": "Demasiado grande para compartir como enlace (más de {{max}} caracteres)."
       },
       "unknownTitle": "No se pudo encontrar a este piloto",
       "unknownHint": "EVE no tiene ningún piloto con este id. Revisa el enlace o busca por nombre.",
@@ -21448,12 +21284,8 @@
           "fewer_one": "{{count}} {{name}} menos.",
           "fewer_many": "{{count}} {{name}} menos.",
           "fewer_other": "{{count}} {{name}} menos.",
-          "joined_one": "Ha entrado {{names}}.",
-          "joined_many": "Han entrado {{names}}.",
-          "joined_other": "Han entrado {{names}}.",
-          "left_one": "Se ha ido {{names}}.",
-          "left_many": "Se han ido {{names}}.",
-          "left_other": "Se han ido {{names}}."
+          "joined": "Han entrado: {{names}}.",
+          "left": "Han salido: {{names}}."
         },
         "threats": {
           "title": "Amenazas",

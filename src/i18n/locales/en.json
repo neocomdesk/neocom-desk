@@ -19927,8 +19927,6 @@
       "notFound": "No pilot is named “{{name}}”. Check the spelling — the name must match exactly.",
       "resolveFailed": "Couldn't reach EVE to look up that name. Check your connection and try again.",
       "list": {
-        "tokenLocal_one": "{{count}} name, Local list",
-        "tokenLocal_other": "{{count}} names, Local list",
         "clear": "Clear",
         "pilot": "Pilot",
         "standing": "Your standing",
@@ -20000,12 +19998,12 @@
         "ownShip": {
           "label": "Your ship",
           "placeholder": "Type your ship, e.g. Hurricane",
-          "fromCharacter": "from your character",
           "useCurrent": "Use my current ship",
           "clear": "Clear",
           "editLabel": "Your ship: {{name}}, change",
           "notSet": "Not set",
-          "unsetNote": "Counting cruiser-size and larger damage ships."
+          "unsetNote": "Counting cruiser-size and larger damage ships.",
+          "grantTitle": "Your current ship is not shared yet"
         },
         "role": {
           "capitals": "Capitals",
@@ -20077,36 +20075,6 @@
           "4902": "Expedition Command Ship"
         },
         "readout": {
-          "reading": {
-            "drop": "Capital drop staging",
-            "scout": "Scouts, or a hunter looking for a target",
-            "mining": "A mining fleet",
-            "gang": "A roaming PvP gang",
-            "mixed": "Mixed traffic, no fleet pattern"
-          },
-          "ev": {
-            "cyno": "A cyno field is lit on the scan",
-            "blackOps_one": "{{count}} Black Ops on scan",
-            "blackOps_other": "{{count}} Black Ops on scan",
-            "capitals_one": "{{count}} capital on scan",
-            "capitals_other": "{{count}} capitals on scan",
-            "scouts_one": "{{count}} ship, a fast or covert hull",
-            "scouts_other": "{{count}} ships, all fast or covert hulls",
-            "probes_one": "{{count}} combat probe out: someone is scanning for ships",
-            "probes_other": "{{count}} combat probes out: someone is scanning for ships",
-            "miners": "{{count}} of {{total}} ships are miners or boosters",
-            "boosters_one": "{{count}} booster hull, usually boosting",
-            "boosters_other": "{{count}} booster hulls, usually boosting",
-            "fewCombat_one": "{{count}} combat ship, too few to be a defence fleet",
-            "fewCombat_other": "{{count}} combat ships, too few to be a defence fleet",
-            "doctrine": "{{count}} x {{hull}}, the main ship ({{percent}}% of damage ships)",
-            "together": "{{count}} combat ships inside {{distance}} of each other",
-            "logistics_one": "{{count}} logistics ship keeping them alive",
-            "logistics_other": "{{count}} logistics ships keeping them alive",
-            "tackle": "{{count}} tackle",
-            "hulls": "{{count}} ships across {{hulls}} hulls, no shared doctrine",
-            "spread": "Spread over {{distance}}"
-          },
           "caveat": "A clean scan is not an empty system. Cloaked ships and anything past 14.3 AU do not show."
         },
         "worth": {
@@ -20146,122 +20114,12 @@
         "leftOut_other": "{{count}} other items not counted (capsules, probes, celestials).",
         "emptyTitle": "No ships, drones or structures in this D-Scan",
         "emptyHint": "Capsules, probes and celestials are not counted.",
-        "share": "Copy Share Link",
         "shareCopied": "Share Link copied — it works for 7 days",
         "shareSaving": "Creating Share Link…",
         "shareFailed": "Couldn't create the Share Link. Try again.",
         "shareReady": "Share Link — works for 7 days",
         "shareCopy": "Copy",
-        "shareTooLarge": "Too large to share as a link (over {{max}} characters).",
-        "danger": {
-          "holes": "Smallest hole each ship needs: {{counts}}.",
-          "level": {
-            "clear": "Clear on scan",
-            "watch": "Watch",
-            "danger": "Danger",
-            "busy": "Busy"
-          },
-          "headline": {
-            "first": {
-              "kill_one": "One ship can hurt you",
-              "kill_other": "{{count}} ships can hurt you",
-              "catch_one": "One ship can pin you down",
-              "catch_other": "{{count}} ships can pin you down",
-              "more_one": "One ship can bring more",
-              "more_other": "{{count}} ships can bring more",
-              "find_one": "One ship can find you",
-              "find_other": "{{count}} ships can find you"
-            },
-            "next": {
-              "kill_one": "one can hurt you",
-              "kill_other": "{{count}} can hurt you",
-              "catch_one": "one can pin you down",
-              "catch_other": "{{count}} can pin you down",
-              "more_one": "one can bring more",
-              "more_other": "{{count}} can bring more",
-              "find_one": "one can find you",
-              "find_other": "{{count}} can find you"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}}, and {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "Nothing here can hurt you.",
-            "busy": "{{ships}} ships. {{kill}} can hurt you, {{catch}} can pin you down, {{find}} can find you."
-          },
-          "sub": {
-            "pattern": "Reads as: {{reading}}. {{evidence}}.",
-            "newThreats_one": "{{names}} is new since your last scan.",
-            "newThreats_other": "{{names}} are new since your last scan.",
-            "nothingNew": "Nothing here is new since your last scan.",
-            "namesAnd": "{{first}} and {{second}}",
-            "namesMore": "{{first}}, {{second}} and {{count}} more",
-            "clearShips_one": "{{count}} ship, none a threat to you.",
-            "clearShips_other": "{{count}} ships, none a threat to you.",
-            "cloak": "Cloaked ships do not show on scan.",
-            "busy": "Combat ships in a trade hub are often neutral, and a scan can't tell whose they are. Trust the counts, not any one ship.",
-            "and": "and"
-          },
-          "age": {
-            "fresh_one": "Scanned {{count}} second ago",
-            "fresh_other": "Scanned {{count}} seconds ago",
-            "stale_one": "Scanned {{count}} minute ago. This may be out of date. Scan again.",
-            "stale_other": "Scanned {{count}} minutes ago. This may be out of date. Scan again."
-          },
-          "watch": {
-            "title": "Watch these, most dangerous first",
-            "titleBusy": "Biggest threat groups",
-            "none": "Nothing to watch.",
-            "noneHint": "No ship here can hurt, pin or find you.",
-            "notThreat": "Not a threat: {{names}}.",
-            "tag": {
-              "catch": "Can pin you down",
-              "more": "Can bring more",
-              "kill": "Can hurt you",
-              "find": "Can find you"
-            },
-            "why": {
-              "catch": "Can hold you in place.",
-              "more": "Can bring reinforcements.",
-              "kill": "Damage ships big enough to hurt a {{ship}}.",
-              "killUnknown": "Cruiser-size or larger damage ships.",
-              "find": "Recon ships and probes are built to track targets down."
-            },
-            "new": "New",
-            "newSome": "{{count}} new",
-            "moreGroups_one": "+{{count}} more group",
-            "moreGroups_other": "+{{count}} more groups",
-            "notThreatCount": "Not a threat: {{groups}} other groups, {{ships}} ships."
-          },
-          "tripwire": {
-            "title": "Leave or re-check if",
-            "catch": {
-              "title": "Pinning ships: interdictor, HIC, interceptor, disruptor",
-              "sub": "They can hold you in place."
-            },
-            "more": {
-              "title": "Reinforcements: cyno, capital, Black Ops",
-              "sub": "They can bring a fleet."
-            },
-            "kill": {
-              "title": "More damage ships",
-              "sub": "On scan now: {{count}} that can hurt you."
-            },
-            "find": {
-              "title": "Recon ships and probes",
-              "sub": "Check again after your next paste."
-            },
-            "none": "None now",
-            "now": "{{count}} now",
-            "paste": "Scan again in the game, then paste here with Ctrl+V. This page compares it with this scan.",
-            "firstScan": "First scan on this device.",
-            "firstScanHint": "New and gone tags appear after your next paste."
-          },
-          "fullScan_one": "Full scan: {{count}} ship, value, changes",
-          "fullScan_other": "Full scan: {{count}} ships, value, changes",
-          "grant": {
-            "title": "Your current ship is not shared yet"
-          }
-        }
+        "shareTooLarge": "Too large to share as a link (over {{max}} characters)."
       },
       "unknownTitle": "This pilot couldn't be found",
       "unknownHint": "EVE has no pilot with this id. Check the link, or search by name.",
@@ -20459,10 +20317,8 @@
           "added_other": "{{count}} {{name}} added.",
           "fewer_one": "{{count}} fewer {{name}}.",
           "fewer_other": "{{count}} fewer {{name}}.",
-          "joined_one": "{{names}} joined.",
-          "joined_other": "{{names}} joined.",
-          "left_one": "{{names}} left.",
-          "left_other": "{{names}} left."
+          "joined": "{{names}} joined.",
+          "left": "{{names}} left."
         },
         "threats": {
           "title": "Threats",

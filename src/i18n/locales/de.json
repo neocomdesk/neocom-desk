@@ -19926,8 +19926,6 @@
       "notFound": "Es gibt keinen Piloten namens „{{name}}“. Prüfen Sie die Schreibweise — der Name muss genau übereinstimmen.",
       "resolveFailed": "EVE war nicht erreichbar, um diesen Namen zu suchen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "list": {
-        "tokenLocal_one": "{{count}} Name, Lokal-Liste",
-        "tokenLocal_other": "{{count}} Namen, Lokal-Liste",
         "clear": "Leeren",
         "pilot": "Pilot",
         "standing": "Ihr Ansehen",
@@ -19999,12 +19997,12 @@
         "ownShip": {
           "label": "Ihr Schiff",
           "placeholder": "Geben Sie Ihr Schiff ein, z. B. Hurricane",
-          "fromCharacter": "von Ihrem Charakter",
           "useCurrent": "Mein aktuelles Schiff verwenden",
           "clear": "Leeren",
           "editLabel": "Ihr Schiff: {{name}}, ändern",
           "notSet": "Nicht festgelegt",
-          "unsetNote": "Es werden Schadensschiffe ab Kreuzergröße gezählt."
+          "unsetNote": "Es werden Schadensschiffe ab Kreuzergröße gezählt.",
+          "grantTitle": "Ihr aktuelles Schiff ist noch nicht freigegeben"
         },
         "role": {
           "capitals": "Kapitalschiffe",
@@ -20076,36 +20074,6 @@
           "4902": "Expeditions-Kommandoschiff"
         },
         "readout": {
-          "reading": {
-            "drop": "Aufmarsch für einen Kapitalschiff-Drop",
-            "scout": "Späher oder ein Jäger auf der Suche nach einem Ziel",
-            "mining": "Eine Bergbauflotte",
-            "gang": "Eine umherziehende PvP-Gang",
-            "mixed": "Gemischter Verkehr, kein Flottenmuster"
-          },
-          "ev": {
-            "cyno": "Auf dem Scan ist ein Cyno-Feld aktiv",
-            "blackOps_one": "{{count}} Black Ops im Scan",
-            "blackOps_other": "{{count}} Black Ops im Scan",
-            "capitals_one": "{{count}} Kapitalschiff im Scan",
-            "capitals_other": "{{count}} Kapitalschiffe im Scan",
-            "scouts_one": "{{count}} Schiff, ein schneller oder Covert-Rumpf",
-            "scouts_other": "{{count}} Schiffe, alle schnelle oder Covert-Rümpfe",
-            "probes_one": "{{count}} Kampfsonde ausgesetzt: Jemand scannt nach Schiffen",
-            "probes_other": "{{count}} Kampfsonden ausgesetzt: Jemand scannt nach Schiffen",
-            "miners": "{{count}} von {{total}} Schiffen sind Bergbauer oder Booster",
-            "boosters_one": "{{count}} Booster-Rumpf, boostet meist",
-            "boosters_other": "{{count}} Booster-Rümpfe, boosten meist",
-            "fewCombat_one": "{{count}} Kampfschiff, zu wenige für eine Verteidigungsflotte",
-            "fewCombat_other": "{{count}} Kampfschiffe, zu wenige für eine Verteidigungsflotte",
-            "doctrine": "{{count}} x {{hull}}, das Hauptschiff ({{percent}}% der Schadensschiffe)",
-            "together": "{{count}} Kampfschiffe innerhalb von {{distance}} zueinander",
-            "logistics_one": "{{count}} Logistikschiff, das sie am Leben hält",
-            "logistics_other": "{{count}} Logistikschiffe, die sie am Leben halten",
-            "tackle": "{{count}} Tackle",
-            "hulls": "{{count}} Schiffe in {{hulls}} Rumpftypen, keine gemeinsame Doktrin",
-            "spread": "Verteilt über {{distance}}"
-          },
           "caveat": "Ein sauberer Scan ist kein leeres System. Getarnte Schiffe und alles jenseits von 14,3 AU werden nicht angezeigt."
         },
         "worth": {
@@ -20145,122 +20113,12 @@
         "leftOut_other": "{{count}} weitere Objekte nicht gezählt (Kapseln, Sonden, Himmelskörper).",
         "emptyTitle": "Keine Schiffe, Drohnen oder Strukturen in diesem D-Scan",
         "emptyHint": "Kapseln, Sonden und Himmelskörper werden nicht gezählt.",
-        "share": "Freigabelink kopieren",
         "shareCopied": "Freigabelink kopiert — er gilt 7 Tage",
         "shareSaving": "Freigabelink wird erstellt…",
         "shareFailed": "Der Freigabelink konnte nicht erstellt werden. Versuchen Sie es erneut.",
         "shareReady": "Freigabelink — gilt 7 Tage",
         "shareCopy": "Kopieren",
-        "shareTooLarge": "Zu groß, um als Link geteilt zu werden (über {{max}} Zeichen).",
-        "danger": {
-          "holes": "Kleinstes Wurmloch, das jedes Schiff braucht: {{counts}}.",
-          "level": {
-            "clear": "Im Scan frei",
-            "watch": "Beobachten",
-            "danger": "Gefahr",
-            "busy": "Belebt"
-          },
-          "headline": {
-            "first": {
-              "kill_one": "Ein Schiff kann Ihnen schaden",
-              "kill_other": "{{count}} Schiffe können Ihnen schaden",
-              "catch_one": "Ein Schiff kann Sie festhalten",
-              "catch_other": "{{count}} Schiffe können Sie festhalten",
-              "more_one": "Ein Schiff kann Verstärkung holen",
-              "more_other": "{{count}} Schiffe können Verstärkung holen",
-              "find_one": "Ein Schiff kann Sie finden",
-              "find_other": "{{count}} Schiffe können Sie finden"
-            },
-            "next": {
-              "kill_one": "eines kann Ihnen schaden",
-              "kill_other": "{{count}} können Ihnen schaden",
-              "catch_one": "eines kann Sie festhalten",
-              "catch_other": "{{count}} können Sie festhalten",
-              "more_one": "eines kann Verstärkung holen",
-              "more_other": "{{count}} können Verstärkung holen",
-              "find_one": "eines kann Sie finden",
-              "find_other": "{{count}} können Sie finden"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}} und {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "Hier kann Ihnen nichts schaden.",
-            "busy": "{{ships}} Schiffe. {{kill}} können Ihnen schaden, {{catch}} können Sie festhalten, {{find}} können Sie finden."
-          },
-          "sub": {
-            "pattern": "Deutet auf: {{reading}}. {{evidence}}.",
-            "newThreats_one": "{{names}} ist seit Ihrem letzten Scan neu.",
-            "newThreats_other": "{{names}} sind seit Ihrem letzten Scan neu.",
-            "nothingNew": "Seit Ihrem letzten Scan ist hier nichts neu.",
-            "namesAnd": "{{first}} und {{second}}",
-            "namesMore": "{{first}}, {{second}} und {{count}} weitere",
-            "clearShips_one": "{{count}} Schiff, keines eine Bedrohung für Sie.",
-            "clearShips_other": "{{count}} Schiffe, keines eine Bedrohung für Sie.",
-            "cloak": "Getarnte Schiffe erscheinen nicht im Scan.",
-            "busy": "Kampfschiffe in einem Handelshub sind oft neutral, und ein Scan kann nicht sagen, wem sie gehören. Vertrauen Sie den Zahlen, nicht einem einzelnen Schiff.",
-            "and": "und"
-          },
-          "age": {
-            "fresh_one": "Vor {{count}} Sekunde gescannt",
-            "fresh_other": "Vor {{count}} Sekunden gescannt",
-            "stale_one": "Vor {{count}} Minute gescannt. Das ist möglicherweise veraltet. Scannen Sie erneut.",
-            "stale_other": "Vor {{count}} Minuten gescannt. Das ist möglicherweise veraltet. Scannen Sie erneut."
-          },
-          "watch": {
-            "title": "Diese beobachten, gefährlichste zuerst",
-            "titleBusy": "Größte Bedrohungsgruppen",
-            "none": "Nichts zu beobachten.",
-            "noneHint": "Kein Schiff hier kann Ihnen schaden, Sie festhalten oder Sie finden.",
-            "notThreat": "Keine Bedrohung: {{names}}.",
-            "tag": {
-              "catch": "Kann Sie festhalten",
-              "more": "Kann Verstärkung holen",
-              "kill": "Kann Ihnen schaden",
-              "find": "Kann Sie finden"
-            },
-            "why": {
-              "catch": "Kann Sie festhalten.",
-              "more": "Kann Verstärkung holen.",
-              "kill": "Schadensschiffe, groß genug, um einem {{ship}} zu schaden.",
-              "killUnknown": "Schadensschiffe ab Kreuzergröße.",
-              "find": "Recon-Schiffe und Sonden sind dafür gebaut, Ziele aufzuspüren."
-            },
-            "new": "Neu",
-            "newSome": "{{count}} neu",
-            "moreGroups_one": "+{{count}} weitere Gruppe",
-            "moreGroups_other": "+{{count}} weitere Gruppen",
-            "notThreatCount": "Keine Bedrohung: {{groups}} andere Gruppen, {{ships}} Schiffe."
-          },
-          "tripwire": {
-            "title": "Verlassen oder erneut prüfen, wenn",
-            "catch": {
-              "title": "Festhaltende Schiffe: Interdiktor, HIC, Abfangjäger, Störer",
-              "sub": "Sie können Sie festhalten."
-            },
-            "more": {
-              "title": "Verstärkung: Cyno, Kapitalschiff, Black Ops",
-              "sub": "Sie können eine Flotte holen."
-            },
-            "kill": {
-              "title": "Weitere Schadensschiffe",
-              "sub": "Jetzt im Scan: {{count}}, die Ihnen schaden können."
-            },
-            "find": {
-              "title": "Recon-Schiffe und Sonden",
-              "sub": "Prüfen Sie nach Ihrem nächsten Einfügen erneut."
-            },
-            "none": "Jetzt keine",
-            "now": "{{count}} jetzt",
-            "paste": "Scannen Sie erneut im Spiel und fügen Sie das Ergebnis hier mit Strg+V ein. Diese Seite vergleicht es mit diesem Scan.",
-            "firstScan": "Erster Scan auf diesem Gerät.",
-            "firstScanHint": "Die Markierungen „Neu“ und „Weg“ erscheinen nach Ihrem nächsten Einfügen."
-          },
-          "fullScan_one": "Vollständiger Scan: {{count}} Schiff, Wert, Änderungen",
-          "fullScan_other": "Vollständiger Scan: {{count}} Schiffe, Wert, Änderungen",
-          "grant": {
-            "title": "Ihr aktuelles Schiff ist noch nicht freigegeben"
-          }
-        }
+        "shareTooLarge": "Zu groß, um als Link geteilt zu werden (über {{max}} Zeichen)."
       },
       "unknownTitle": "Dieser Pilot wurde nicht gefunden",
       "unknownHint": "EVE kennt keinen Piloten mit dieser ID. Prüfen Sie den Link oder suchen Sie nach dem Namen.",
@@ -20458,10 +20316,8 @@
           "added_other": "{{count}} {{name}} neu.",
           "fewer_one": "{{count}} {{name}} weniger.",
           "fewer_other": "{{count}} {{name}} weniger.",
-          "joined_one": "{{names}} ist dazugekommen.",
-          "joined_other": "{{names}} sind dazugekommen.",
-          "left_one": "{{names}} ist gegangen.",
-          "left_other": "{{names}} sind gegangen."
+          "joined": "Neu dabei: {{names}}.",
+          "left": "Gegangen: {{names}}."
         },
         "threats": {
           "title": "Bedrohungen",

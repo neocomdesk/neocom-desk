@@ -43,10 +43,10 @@ export function localSince(
     );
   const lines: string[] = [];
   if (joined.length > 0) {
-    lines.push(t(`${R}since.joined`, { count: joined.length, names: listText(joined, language) }));
+    lines.push(t(`${R}since.joined`, { names: listText(joined, language) }));
   }
   if (left.length > 0) {
-    lines.push(t(`${R}since.left`, { count: left.length, names: listText(left, language) }));
+    lines.push(t(`${R}since.left`, { names: listText(left, language) }));
   }
   return lines.length === 0 ? t(`${R}since.none`) : lines.join(' ');
 }

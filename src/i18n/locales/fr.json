@@ -20865,9 +20865,6 @@
       "notFound": "Aucun pilote ne s'appelle « {{name}} ». Vérifiez l'orthographe — le nom doit correspondre exactement.",
       "resolveFailed": "Impossible de joindre EVE pour rechercher ce nom. Vérifiez votre connexion et réessayez.",
       "list": {
-        "tokenLocal_one": "{{count}} nom, liste Local",
-        "tokenLocal_many": "{{count}} noms, liste Local",
-        "tokenLocal_other": "{{count}} noms, liste Local",
         "clear": "Effacer",
         "pilot": "Pilote",
         "standing": "Votre réputation",
@@ -20945,12 +20942,12 @@
         "ownShip": {
           "label": "Votre vaisseau",
           "placeholder": "Saisissez votre vaisseau, p. ex. Hurricane",
-          "fromCharacter": "de votre personnage",
           "useCurrent": "Utiliser mon vaisseau actuel",
           "clear": "Effacer",
           "editLabel": "Votre vaisseau : {{name}}, modifier",
           "notSet": "Non défini",
-          "unsetNote": "Compte les vaisseaux de dégâts de taille croiseur et plus."
+          "unsetNote": "Compte les vaisseaux de dégâts de taille croiseur et plus.",
+          "grantTitle": "Votre vaisseau actuel n'est pas encore partagé"
         },
         "role": {
           "capitals": "Vaisseaux capitaux",
@@ -21022,43 +21019,6 @@
           "4902": "Vaisseau de commandement d'expédition"
         },
         "readout": {
-          "reading": {
-            "drop": "Préparation d'un drop de vaisseaux capitaux",
-            "scout": "Éclaireurs, ou un chasseur en quête d'une cible",
-            "mining": "Une flotte de minage",
-            "gang": "Un groupe PvP itinérant",
-            "mixed": "Trafic mixte, aucun schéma de flotte"
-          },
-          "ev": {
-            "cyno": "Un champ de cyno est allumé sur le scan",
-            "blackOps_one": "{{count}} Black Ops sur le scan",
-            "blackOps_many": "{{count}} Black Ops sur le scan",
-            "blackOps_other": "{{count}} Black Ops sur le scan",
-            "capitals_one": "{{count}} vaisseau capital sur le scan",
-            "capitals_many": "{{count}} vaisseaux capitaux sur le scan",
-            "capitals_other": "{{count}} vaisseaux capitaux sur le scan",
-            "scouts_one": "{{count}} vaisseau, une coque rapide ou furtive",
-            "scouts_many": "{{count}} vaisseaux, tous des coques rapides ou furtives",
-            "scouts_other": "{{count}} vaisseaux, tous des coques rapides ou furtives",
-            "probes_one": "{{count}} sonde de combat déployée : quelqu'un scanne des vaisseaux",
-            "probes_many": "{{count}} sondes de combat déployées : quelqu'un scanne des vaisseaux",
-            "probes_other": "{{count}} sondes de combat déployées : quelqu'un scanne des vaisseaux",
-            "miners": "{{count}} vaisseaux sur {{total}} sont des mineurs ou des boosters",
-            "boosters_one": "{{count}} coque de booster, en général en train de booster",
-            "boosters_many": "{{count}} coques de booster, en général en train de booster",
-            "boosters_other": "{{count}} coques de booster, en général en train de booster",
-            "fewCombat_one": "{{count}} vaisseau de combat, trop peu pour une flotte de défense",
-            "fewCombat_many": "{{count}} vaisseaux de combat, trop peu pour une flotte de défense",
-            "fewCombat_other": "{{count}} vaisseaux de combat, trop peu pour une flotte de défense",
-            "doctrine": "{{count}} x {{hull}}, le vaisseau principal ({{percent}} % des vaisseaux de dégâts)",
-            "together": "{{count}} vaisseaux de combat à moins de {{distance}} les uns des autres",
-            "logistics_one": "{{count}} vaisseau logistique qui les maintient en vie",
-            "logistics_many": "{{count}} vaisseaux logistiques qui les maintiennent en vie",
-            "logistics_other": "{{count}} vaisseaux logistiques qui les maintiennent en vie",
-            "tackle": "{{count}} tackle",
-            "hulls": "{{count}} vaisseaux de {{hulls}} coques différentes, pas de doctrine commune",
-            "spread": "Répartis sur {{distance}}"
-          },
           "caveat": "Un scan propre ne signifie pas un système vide. Les vaisseaux sous camouflage et tout ce qui est au-delà de 14,3 UA n'apparaissent pas."
         },
         "worth": {
@@ -21102,136 +21062,12 @@
         "leftOut_other": "{{count}} autres objets non comptés (capsules, sondes, corps célestes).",
         "emptyTitle": "Aucun vaisseau, drone ni structure dans ce D-Scan",
         "emptyHint": "Les capsules, sondes et corps célestes ne sont pas comptés.",
-        "share": "Copier le lien de partage",
         "shareCopied": "Lien de partage copié — il fonctionne 7 jours",
         "shareSaving": "Création du lien de partage…",
         "shareFailed": "Impossible de créer le lien de partage. Réessayez.",
         "shareReady": "Lien de partage — fonctionne 7 jours",
         "shareCopy": "Copier",
-        "shareTooLarge": "Trop volumineux pour être partagé en lien (plus de {{max}} caractères).",
-        "danger": {
-          "holes": "Plus petit trou nécessaire à chaque vaisseau : {{counts}}.",
-          "level": {
-            "clear": "Rien sur le scan",
-            "watch": "À surveiller",
-            "danger": "Danger",
-            "busy": "Fréquenté"
-          },
-          "headline": {
-            "first": {
-              "kill_one": "Un vaisseau peut vous blesser",
-              "kill_many": "{{count}} vaisseaux peuvent vous blesser",
-              "kill_other": "{{count}} vaisseaux peuvent vous blesser",
-              "catch_one": "Un vaisseau peut vous bloquer",
-              "catch_many": "{{count}} vaisseaux peuvent vous bloquer",
-              "catch_other": "{{count}} vaisseaux peuvent vous bloquer",
-              "more_one": "Un vaisseau peut en amener d'autres",
-              "more_many": "{{count}} vaisseaux peuvent en amener d'autres",
-              "more_other": "{{count}} vaisseaux peuvent en amener d'autres",
-              "find_one": "Un vaisseau peut vous trouver",
-              "find_many": "{{count}} vaisseaux peuvent vous trouver",
-              "find_other": "{{count}} vaisseaux peuvent vous trouver"
-            },
-            "next": {
-              "kill_one": "un peut vous blesser",
-              "kill_many": "{{count}} peuvent vous blesser",
-              "kill_other": "{{count}} peuvent vous blesser",
-              "catch_one": "un peut vous bloquer",
-              "catch_many": "{{count}} peuvent vous bloquer",
-              "catch_other": "{{count}} peuvent vous bloquer",
-              "more_one": "un peut en amener d'autres",
-              "more_many": "{{count}} peuvent en amener d'autres",
-              "more_other": "{{count}} peuvent en amener d'autres",
-              "find_one": "un peut vous trouver",
-              "find_many": "{{count}} peuvent vous trouver",
-              "find_other": "{{count}} peuvent vous trouver"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}} et {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "Rien ici ne peut vous blesser.",
-            "busy": "{{ships}} vaisseaux. {{kill}} peuvent vous blesser, {{catch}} peuvent vous bloquer, {{find}} peuvent vous trouver."
-          },
-          "sub": {
-            "pattern": "Interprétation : {{reading}}. {{evidence}}.",
-            "newThreats_one": "{{names}} est nouveau depuis votre dernier scan.",
-            "newThreats_many": "{{names}} sont nouveaux depuis votre dernier scan.",
-            "newThreats_other": "{{names}} sont nouveaux depuis votre dernier scan.",
-            "nothingNew": "Rien ici n'est nouveau depuis votre dernier scan.",
-            "namesAnd": "{{first}} et {{second}}",
-            "namesMore": "{{first}}, {{second}} et {{count}} de plus",
-            "clearShips_one": "{{count}} vaisseau, aucune menace pour vous.",
-            "clearShips_many": "{{count}} vaisseaux, aucune menace pour vous.",
-            "clearShips_other": "{{count}} vaisseaux, aucune menace pour vous.",
-            "cloak": "Les vaisseaux sous camouflage n'apparaissent pas sur le scan.",
-            "busy": "Les vaisseaux de combat dans un hub commercial sont souvent neutres, et un scan ne peut pas dire à qui ils sont. Fiez-vous aux totaux, pas à un vaisseau en particulier.",
-            "and": "et"
-          },
-          "age": {
-            "fresh_one": "Scanné il y a {{count}} seconde",
-            "fresh_many": "Scanné il y a {{count}} secondes",
-            "fresh_other": "Scanné il y a {{count}} secondes",
-            "stale_one": "Scanné il y a {{count}} minute. Peut-être périmé. Scannez à nouveau.",
-            "stale_many": "Scanné il y a {{count}} minutes. Peut-être périmé. Scannez à nouveau.",
-            "stale_other": "Scanné il y a {{count}} minutes. Peut-être périmé. Scannez à nouveau."
-          },
-          "watch": {
-            "title": "À surveiller, les plus dangereux d'abord",
-            "titleBusy": "Plus gros groupes de menaces",
-            "none": "Rien à surveiller.",
-            "noneHint": "Aucun vaisseau ici ne peut vous blesser, vous bloquer ni vous trouver.",
-            "notThreat": "Pas une menace : {{names}}.",
-            "tag": {
-              "catch": "Peut vous bloquer",
-              "more": "Peut en amener d'autres",
-              "kill": "Peut vous blesser",
-              "find": "Peut vous trouver"
-            },
-            "why": {
-              "catch": "Peut vous immobiliser.",
-              "more": "Peut appeler des renforts.",
-              "kill": "Vaisseaux de dégâts assez gros pour blesser un {{ship}}.",
-              "killUnknown": "Vaisseaux de dégâts de taille croiseur ou plus.",
-              "find": "Les vaisseaux de reconnaissance et les sondes servent à traquer des cibles."
-            },
-            "new": "Nouveau",
-            "newSome": "{{count}} nouveaux",
-            "moreGroups_one": "+{{count}} groupe de plus",
-            "moreGroups_many": "+{{count}} groupes de plus",
-            "moreGroups_other": "+{{count}} groupes de plus",
-            "notThreatCount": "Pas une menace : {{groups}} autres groupes, {{ships}} vaisseaux."
-          },
-          "tripwire": {
-            "title": "Partez ou revérifiez si",
-            "catch": {
-              "title": "Vaisseaux de blocage : interdicteur, HIC, intercepteur, perturbateur",
-              "sub": "Ils peuvent vous immobiliser."
-            },
-            "more": {
-              "title": "Renforts : cyno, vaisseau capital, Black Ops",
-              "sub": "Ils peuvent amener une flotte."
-            },
-            "kill": {
-              "title": "Plus de vaisseaux de dégâts",
-              "sub": "Sur le scan maintenant : {{count}} qui peuvent vous blesser."
-            },
-            "find": {
-              "title": "Vaisseaux de reconnaissance et sondes",
-              "sub": "Revérifiez après votre prochain collage."
-            },
-            "none": "Aucun pour l'instant",
-            "now": "{{count}} maintenant",
-            "paste": "Scannez à nouveau dans le jeu, puis collez ici avec Ctrl+V. Cette page le compare avec ce scan.",
-            "firstScan": "Premier scan sur cet appareil.",
-            "firstScanHint": "Les étiquettes « Nouveau » et « Parti » apparaissent après votre prochain collage."
-          },
-          "fullScan_one": "Scan complet : {{count}} vaisseau, valeur, changements",
-          "fullScan_many": "Scan complet : {{count}} vaisseaux, valeur, changements",
-          "fullScan_other": "Scan complet : {{count}} vaisseaux, valeur, changements",
-          "grant": {
-            "title": "Votre vaisseau actuel n'est pas encore partagé"
-          }
-        }
+        "shareTooLarge": "Trop volumineux pour être partagé en lien (plus de {{max}} caractères)."
       },
       "unknownTitle": "Ce pilote est introuvable",
       "unknownHint": "EVE ne connaît aucun pilote avec cet identifiant. Vérifiez le lien, ou cherchez par nom.",
@@ -21448,12 +21284,8 @@
           "fewer_one": "{{count}} {{name}} de moins.",
           "fewer_many": "{{count}} {{name}} de moins.",
           "fewer_other": "{{count}} {{name}} de moins.",
-          "joined_one": "{{names}} est arrivé.",
-          "joined_many": "{{names}} sont arrivés.",
-          "joined_other": "{{names}} sont arrivés.",
-          "left_one": "{{names}} est parti.",
-          "left_many": "{{names}} sont partis.",
-          "left_other": "{{names}} sont partis."
+          "joined": "Arrivées : {{names}}.",
+          "left": "Départs : {{names}}."
         },
         "threats": {
           "title": "Menaces",

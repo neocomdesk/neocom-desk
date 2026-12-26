@@ -18929,7 +18929,6 @@
       "notFound": "没有名为“{{name}}”的飞行员。请检查拼写，名称必须完全一致。",
       "resolveFailed": "无法连接 EVE 查找该名称。请检查网络后重试。",
       "list": {
-        "tokenLocal_other": "{{count}} 个名称，本地列表",
         "clear": "清除",
         "pilot": "飞行员",
         "standing": "你的声望",
@@ -18995,12 +18994,12 @@
         "ownShip": {
           "label": "你的舰船",
           "placeholder": "输入你的舰船，例如 Hurricane",
-          "fromCharacter": "来自你的角色",
           "useCurrent": "使用我当前的舰船",
           "clear": "清除",
           "editLabel": "你的舰船：{{name}}，更改",
           "notSet": "未设置",
-          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。"
+          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。",
+          "grantTitle": "你当前的舰船尚未共享"
         },
         "role": {
           "capitals": "旗舰级",
@@ -19072,29 +19071,6 @@
           "4902": "远征指挥舰"
         },
         "readout": {
-          "reading": {
-            "drop": "旗舰级集结空降",
-            "scout": "侦察兵，或正在寻找目标的猎手",
-            "mining": "采矿舰队",
-            "gang": "流动 PvP 团伙",
-            "mixed": "混合往来舰船，没有舰队特征"
-          },
-          "ev": {
-            "cyno": "扫描中有一个诱导力场已点亮",
-            "blackOps_other": "扫描中有 {{count}} 艘黑隐特勤舰",
-            "capitals_other": "扫描中有 {{count}} 艘旗舰级舰船",
-            "scouts_other": "{{count}} 艘舰船，均为高速或隐形船体",
-            "probes_other": "已放出 {{count}} 个战斗扫描探针：有人在扫描舰船",
-            "miners": "{{total}} 艘舰船中有 {{count}} 艘是采矿船或增益船",
-            "boosters_other": "{{count}} 艘增益船体，通常正在提供增益",
-            "fewCombat_other": "{{count}} 艘战斗舰船，数量太少，不足以构成防御舰队",
-            "doctrine": "{{count}} x {{hull}}，主力舰船（占输出舰船的 {{percent}}%）",
-            "together": "{{count}} 艘战斗舰船彼此相距在 {{distance}} 以内",
-            "logistics_other": "{{count}} 艘后勤舰船为它们提供续航",
-            "tackle": "{{count}} 艘拉点舰船",
-            "hulls": "{{count}} 艘舰船，共 {{hulls}} 种船体，没有共同战术",
-            "spread": "分布在 {{distance}} 范围内"
-          },
           "caveat": "扫描干净不等于星系为空。隐形舰船以及超过 14.3 AU 的目标不会显示。"
         },
         "worth": {
@@ -19130,108 +19106,12 @@
         "leftOut_other": "另有 {{count}} 个项目未计入（太空舱、探针、天体）。",
         "emptyTitle": "此 D-Scan 中没有舰船、无人机或建筑",
         "emptyHint": "太空舱、探针和天体不计入。",
-        "share": "复制分享链接",
         "shareCopied": "分享链接已复制 — 7 天内有效",
         "shareSaving": "正在创建分享链接…",
         "shareFailed": "无法创建分享链接。请重试。",
         "shareReady": "分享链接 — 7 天内有效",
         "shareCopy": "复制",
-        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。",
-        "danger": {
-          "holes": "每艘舰船所需的最小虫洞：{{counts}}。",
-          "level": {
-            "clear": "扫描无威胁",
-            "watch": "留意",
-            "danger": "危险",
-            "busy": "繁忙"
-          },
-          "headline": {
-            "first": {
-              "kill_other": "{{count}} 艘舰船能伤害你",
-              "catch_other": "{{count}} 艘舰船能困住你",
-              "more_other": "{{count}} 艘舰船能叫来更多援军",
-              "find_other": "{{count}} 艘舰船能找到你"
-            },
-            "next": {
-              "kill_other": "{{count}} 艘能伤害你",
-              "catch_other": "{{count}} 艘能困住你",
-              "more_other": "{{count}} 艘能叫来更多援军",
-              "find_other": "{{count}} 艘能找到你"
-            },
-            "joinMiddle": "{{head}}，{{tail}}",
-            "joinLast": "{{head}}，且{{tail}}",
-            "sentence": "{{text}}。",
-            "clear": "这里没有能伤害你的舰船。",
-            "busy": "{{ships}} 艘舰船。{{kill}} 艘能伤害你，{{catch}} 艘能困住你，{{find}} 艘能找到你。"
-          },
-          "sub": {
-            "pattern": "判断为：{{reading}}。{{evidence}}。",
-            "newThreats_other": "{{names}}是自你上次扫描以来新出现的。",
-            "nothingNew": "自你上次扫描以来，这里没有新出现的舰船。",
-            "namesAnd": "{{first}}和{{second}}",
-            "namesMore": "{{first}}、{{second}}以及另外 {{count}} 艘",
-            "clearShips_other": "{{count}} 艘舰船，均不构成威胁。",
-            "cloak": "隐形舰船不会出现在扫描中。",
-            "busy": "贸易中心里的战斗舰船通常是中立的，扫描无法分辨它们属于谁。请相信数量，不要只看某一艘舰船。",
-            "and": "和"
-          },
-          "age": {
-            "fresh_other": "{{count}} 秒前扫描",
-            "stale_other": "{{count}} 分钟前扫描。数据可能已过时。请重新扫描。"
-          },
-          "watch": {
-            "title": "请留意这些，最危险的在前",
-            "titleBusy": "最大威胁群体",
-            "none": "没有需要留意的。",
-            "noneHint": "这里没有能伤害、困住或找到你的舰船。",
-            "notThreat": "不构成威胁：{{names}}。",
-            "tag": {
-              "catch": "能困住你",
-              "more": "能叫来更多援军",
-              "kill": "能伤害你",
-              "find": "能找到你"
-            },
-            "why": {
-              "catch": "能将你困在原地。",
-              "more": "能叫来增援。",
-              "kill": "足以伤害 {{ship}} 的输出舰船。",
-              "killUnknown": "巡洋舰及以上级别的输出舰船。",
-              "find": "侦察舰和探针本就是用来追踪目标的。"
-            },
-            "new": "新",
-            "newSome": "{{count}} 个新增",
-            "moreGroups_other": "另有 {{count}} 组",
-            "notThreatCount": "不构成威胁：另外 {{groups}} 组，{{ships}} 艘舰船。"
-          },
-          "tripwire": {
-            "title": "出现以下情况就离开或重新检查",
-            "catch": {
-              "title": "困人的舰船：拦截舰、HIC、截击舰、干扰器",
-              "sub": "它们能将你困在原地。"
-            },
-            "more": {
-              "title": "增援：诱导力场、旗舰级舰船、黑隐特勤舰",
-              "sub": "它们能叫来一支舰队。"
-            },
-            "kill": {
-              "title": "更多输出舰船",
-              "sub": "目前扫描中有 {{count}} 艘能伤害你。"
-            },
-            "find": {
-              "title": "侦察舰和探针",
-              "sub": "下次粘贴后再检查一次。"
-            },
-            "none": "目前没有",
-            "now": "目前 {{count}} 艘",
-            "paste": "在游戏中重新扫描，然后用 Ctrl+V 粘贴到这里。本页会将其与这次扫描对比。",
-            "firstScan": "此设备上的首次扫描。",
-            "firstScanHint": "新出现和已离开的标记会在你下次粘贴后显示。"
-          },
-          "fullScan_other": "完整扫描：{{count}} 艘舰船、价值、变化",
-          "grant": {
-            "title": "你当前的舰船尚未共享"
-          }
-        }
+        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。"
       },
       "unknownTitle": "找不到此飞行员",
       "unknownHint": "EVE 中没有此 ID 的飞行员。请检查链接，或按名称搜索。",
@@ -19412,8 +19292,8 @@
           "closer": "{{name}} 更近了。",
           "added_other": "新增 {{count}} 艘 {{name}}。",
           "fewer_other": "{{name}} 减少 {{count}} 艘。",
-          "joined_other": "{{names}} 进入。",
-          "left_other": "{{names}} 离开。"
+          "joined": "{{names}} 进入。",
+          "left": "{{names}} 离开。"
         },
         "threats": {
           "title": "威胁",
