@@ -45,7 +45,7 @@ type BuyAs = 'ore' | 'minerals';
 
 function Step({ title, controls, children }: StepProps) {
   return (
-    <section className="space-y-2 border-t border-line pt-3">
+    <section className="space-y-2 border-t border-line py-3">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="font-semibold">{title}</h3>
         <div className="flex flex-wrap items-center gap-2 has-[>.grid]:w-full">{controls}</div>
@@ -163,10 +163,21 @@ export function MineralSourcingDialog({
   const { direct } = model;
   const uncovered = (sourcing?.route.uncovered ?? []).filter((id) => !direct?.typeIds.includes(id));
   const needed = new Set(sourcing?.coverage.map((c) => c.typeId));
-  const alsoLeft = Object.entries(sourcing?.route.leftovers ?? {}).filter(
-    ([id]) => !needed.has(Number(id))
+  const amounts = (
+    of: Readonly<Record<number, number>> | undefined,
+    keep: (id: number) => boolean
+  ) =>
+    Object.entries(of ?? {})
+      .filter(([id]) => keep(Number(id)))
+      .map(([id, quantity]) => `${name(Number(id))} ${formatCount(quantity)}`)
+      .join(', ');
+  const alsoLeft = amounts(sourcing?.route.leftovers, (id) => !needed.has(id));
+  const shortSide = direct?.reason === 'short' ? direct.typeIds : [];
+  const cheaperDirect = amounts(
+    sourcing?.route.topUp,
+    (id) => !uncovered.includes(id) && !shortSide.includes(id)
   );
-  const directCheaper = !pricing && !oreShort && (summary?.saving ?? 0) < 0;
+  const directSaves = pricing || oreShort ? 0 : -(summary?.saving ?? 0);
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
@@ -438,27 +449,32 @@ export function MineralSourcingDialog({
                     })}
                   </p>
                 )}
-                {buyAs === 'ore' && direct && !pricing && (
-                  <p className="text-text-dim">
-                    {t(
-                      direct.reason === 'short'
-                        ? 'industry.minerals.sideShort'
-                        : 'industry.minerals.sideCheaper',
-                      { hub: hub.systemName, names: direct.typeIds.map(name).join(', ') }
+                {buyAs === 'ore' && purchases.length > 0 && !pricing && (
+                  <>
+                    {shortSide.length > 0 && (
+                      <p className="text-text-dim">
+                        {t('industry.minerals.sideShort', {
+                          hub: hub.systemName,
+                          names: shortSide.map(name).join(', '),
+                        })}
+                      </p>
                     )}
-                  </p>
+                    {cheaperDirect && (
+                      <p className="text-text-dim">
+                        {t('industry.minerals.sideCheaper', { items: cheaperDirect })}
+                      </p>
+                    )}
+                    {alsoLeft && (
+                      <p className="text-text-dim">
+                        {t('industry.minerals.alsoLeft', { items: alsoLeft })}
+                      </p>
+                    )}
+                  </>
                 )}
-                {buyAs === 'ore' && alsoLeft.length > 0 && (
+                {buyAs === 'minerals' && directSaves > 0 && (
                   <p className="text-text-dim">
-                    {t('industry.minerals.alsoLeft', {
-                      items: alsoLeft
-                        .map(([id, quantity]) => `${name(Number(id))} ${formatCount(quantity)}`)
-                        .join(', '),
-                    })}
+                    {t('industry.minerals.directCheaper', { amount: formatIsk(directSaves) })}
                   </p>
-                )}
-                {buyAs === 'minerals' && directCheaper && (
-                  <p className="text-text-dim">{t('industry.minerals.directCheaper')}</p>
                 )}
               </Step>
 

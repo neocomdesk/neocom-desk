@@ -133,7 +133,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     expect(screen.queryByText('Compressed Veldspar')).toBeNull();
-    expect(screen.getByText('1,000 bought direct')).toBeTruthy();
+    expect(screen.getByText('1,000 direct')).toBeTruthy();
   });
 
   it('buys minerals when the hub lists fewer units of the ore than the route needs', async () => {
@@ -141,7 +141,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Compressed Veldspar')).toBeNull());
-    expect(screen.getByText('1,000 bought direct')).toBeTruthy();
+    expect(screen.getByText('1,000 direct')).toBeTruthy();
   });
 
   it('warns when the hub lists too few of a mineral being bought', async () => {
@@ -157,29 +157,38 @@ describe('MineralSourcingDialog', () => {
   it('buys compressed ice for ice products and names what is left over', async () => {
     renderDialog({ 16274: 1000 });
     expect(await screen.findByText('Compressed Clear Icicle')).toBeTruthy();
-    expect(screen.getByText('1,000 from bought ore or ice')).toBeTruthy();
-    expect(screen.getByText('Also left over: Strontium Clathrates 5.')).toBeTruthy();
+    expect(screen.getByText('1,000 from compressed')).toBeTruthy();
+    expect(screen.getByText('Also left over from this list: Strontium Clathrates 5.')).toBeTruthy();
   });
 
   it('needs less ice with Ice Processing trained', async () => {
     skills.value = { 18025: 5 };
     useActiveCharacter.setState({ activeCharacterId: 1 });
     renderDialog({ 16274: 1080 });
-    expect(await screen.findByText('Also left over: Strontium Clathrates 5.')).toBeTruthy();
+    expect(
+      await screen.findByText('Also left over from this list: Strontium Clathrates 5.')
+    ).toBeTruthy();
   });
 
   it('says when ice products are cheaper bought direct', async () => {
     prices.set(16274, { sellMin: 1, buyMax: 1 });
     renderDialog({ 16274: 1000 });
-    expect(await screen.findByText('Buying direct is cheaper here.')).toBeTruthy();
+    expect(await screen.findByText(/^Buying direct is cheaper by/)).toBeTruthy();
   });
 
   it('keeps compressed ore and buys the ice products direct when only the ice costs more', async () => {
     prices.set(16274, { sellMin: 1, buyMax: 1 });
     renderDialog({ ...minerals, 16274: 1000 });
-    expect(await screen.findByText('Cheaper direct: Helium Isotopes.')).toBeTruthy();
+    expect(await screen.findByText('Cheaper direct: Helium Isotopes 1,000.')).toBeTruthy();
     expect(screen.getByText('Compressed Veldspar')).toBeTruthy();
     expect(screen.queryByText('Compressed Clear Icicle')).toBeNull();
+  });
+
+  it('names the ice product topped up direct', async () => {
+    prices.set(16275, { sellMin: 50, buyMax: 40 });
+    renderDialog({ 16274: 1000, 16275: 100 });
+    expect(await screen.findByText('Cheaper direct: Strontium Clathrates 95.')).toBeTruthy();
+    expect(screen.getByText('5 from compressed · 95 direct')).toBeTruthy();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {
@@ -193,7 +202,7 @@ describe('MineralSourcingDialog', () => {
   it('picks what to buy from select boxes and groups minerals by source on a phone', async () => {
     phone.value = true;
     renderDialog();
-    expect(await screen.findByText('From bought ore or ice')).toBeTruthy();
+    expect(await screen.findByText('From compressed')).toBeTruthy();
     for (const name of ['Buy the rest as', 'Optimise for']) {
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     }
@@ -215,14 +224,14 @@ describe('MineralSourcingDialog', () => {
     stock.units = 1000;
     renderDialog();
     await screen.findByRole('button', { name: 'Copy reprocess list' });
-    expect(screen.queryByText(/others? not needed/)).toBeNull();
+    expect(screen.queryByText(/owned, not needed/)).toBeNull();
     fireEvent.click(screen.getByRole('checkbox'));
-    const toggle = await screen.findByRole('button', { name: /1 other not needed/ });
+    const toggle = await screen.findByRole('button', { name: /1 owned, not needed/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     fireEvent.click(await screen.findByRole('checkbox'));
     expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
-    expect(screen.queryByText(/others? not needed/)).toBeNull();
+    expect(screen.queryByText(/owned, not needed/)).toBeNull();
   });
 
   it('writes what owned ore gives into Have', async () => {
