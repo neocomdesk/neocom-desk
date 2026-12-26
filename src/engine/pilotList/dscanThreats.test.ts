@@ -218,3 +218,12 @@ describe('one hull partly on grid', () => {
     ]);
   });
 });
+
+describe('a distance in AU', () => {
+  it('is on scan, not on your grid', () => {
+    const far = [row(1, 2 * 149_597_870.7), row(7, 3 * 149_597_870.7)];
+    expect(threatHulls(far, infoOf, ASTERO)[0].onGrid).toBe(0);
+    expect(tableRows(far, infoOf).map((r) => r.where)).toEqual(['off', 'off']);
+    expect(shipPlaces(far, infoOf, ASTERO).grid).toEqual([]);
+  });
+});

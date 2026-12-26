@@ -1,5 +1,6 @@
 import { hullRankOf, killThresholdRank, ownShipRank } from './dscanDanger';
 import { isCapitalOrBlackOps, roleOfType, type DscanTypeInfo } from './dscanRoles';
+import { isOnGridKm } from './formatDistanceKm';
 import type { DscanRow } from './parsePilotPaste';
 
 export type Concern = 'pin' | 'more' | 'hurt';
@@ -70,7 +71,7 @@ export interface ThreatHull extends HullPlace {
 export type Where = 'on' | 'off' | 'unread';
 
 const whereOf = (row: DscanRow): Where =>
-  row.distanceKm !== null ? 'on' : row.unreadable === true ? 'unread' : 'off';
+  isOnGridKm(row.distanceKm) ? 'on' : row.unreadable === true ? 'unread' : 'off';
 
 const WHERE_ORDER: readonly Where[] = ['on', 'off', 'unread'];
 
@@ -139,8 +140,8 @@ export function shipPlaces(
       .sort((a, b) => rankOf(a.typeId) - rankOf(b.typeId) || nearer(a.minKm, b.minKm));
   const ships = rows.filter((row) => isShipRow(row, infoOf));
   return {
-    grid: place(ships.filter((row) => row.distanceKm !== null)),
-    scan: place(ships.filter((row) => row.distanceKm === null)),
+    grid: place(ships.filter((row) => isOnGridKm(row.distanceKm))),
+    scan: place(ships.filter((row) => !isOnGridKm(row.distanceKm))),
   };
 }
 

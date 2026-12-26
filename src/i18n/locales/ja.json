@@ -19000,7 +19000,7 @@
           "notSet": "未設定",
           "unsetNote": "クルーザー級以上の攻撃艦を数えています。",
           "grantTitle": "現在の艦船はまだ共有されていません",
-          "lead": "{{label}}："
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "キャピタル",
@@ -19280,9 +19280,9 @@
           "copy": "通信用にコピー",
           "copied": "コピーしました",
           "copyFailed": "コピーできませんでした。行を選択してコピーしてください。",
-          "line": "{{head}}：{{body}}",
+          "line": "{{head}}: {{body}}",
           "org": "（{{name}}）",
-          "withNames": "{{text}}：{{names}}",
+          "withNames": "{{text}}: {{names}}",
           "failed": "コピー失敗"
         },
         "tagDangerous": "{{name}}（危険）",
@@ -19304,7 +19304,7 @@
           "meta_shared": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
           "onScan": "スキャン上",
           "kill": "キル {{age}}",
-          "openKill": "{{kill}}：{{pilot}}（{{hull}}）のキルメールを開く"
+          "openKill": "{{kill}}: {{pilot}}（{{hull}}）のキルメールを開く"
         },
         "concern": {
           "pin": "足止め可能",
@@ -19349,7 +19349,7 @@
           "hint": "フリートウィンドウで全員を選択してコピーし、ここに貼り付けます。パイロット名だけでも使えます。このセッション中のみ保持します。",
           "label": "フリートメンバー",
           "hide_other": "{{count}}名を非表示",
-          "lead": "あなたのフリート：",
+          "lead": "あなたのフリート:",
           "clearLabel": "フリートをクリア"
         },
         "add": {

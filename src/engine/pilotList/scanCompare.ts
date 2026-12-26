@@ -1,5 +1,6 @@
 import { isFiniteNumber, isRecord } from '@/engine/guards';
 import type { Where } from './dscanThreats';
+import { isOnGridKm } from './formatDistanceKm';
 import type { DscanRow } from './parsePilotPaste';
 
 export const CLOSING_FALL = 0.2;
@@ -155,17 +156,18 @@ export function compareScans(
     const now = after.get(typeId) ?? [];
     const pairs = pairRows(then, now);
     const paired = new Set(pairs.map(([, to]) => to));
-    const newOnGrid = now.filter((row) => !paired.has(row) && row.distanceKm !== null).length;
+    const newOnGrid = now.filter((row) => !paired.has(row) && isOnGridKm(row.distanceKm)).length;
     let nowOnGrid = newOnGrid;
     let closer = 0;
     let noDistance = 0;
     for (const [from, to] of pairs) {
       if (from.unreadable === true || to.unreadable === true) continue;
       if (to.distanceKm === null) {
-        if (from.distanceKm !== null) noDistance += 1;
-      } else if (from.distanceKm === null) {
+        if (isOnGridKm(from.distanceKm)) noDistance += 1;
+      } else if (!isOnGridKm(from.distanceKm) && isOnGridKm(to.distanceKm)) {
         nowOnGrid += 1;
       } else if (
+        from.distanceKm !== null &&
         to.distanceKm < from.distanceKm &&
         to.distanceKm <= from.distanceKm * (1 - CLOSING_FALL)
       ) {

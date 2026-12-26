@@ -15695,7 +15695,7 @@
     "invalidHint": "链接可能已损坏或不完整。请让发送者重新分享。"
   },
   "dscanShare": {
-    "title": "共享扫描",
+    "title": "共享的扫描",
     "linesLabel": "扫描行",
     "expiresLabel": "到期",
     "invalidTitle": "此链接无效",
@@ -19232,7 +19232,7 @@
           "location": "星系取自你的位置",
           "location_shared": "星系取自发送者的位置"
         },
-        "stale": "D-Scan已过时，请重新扫描",
+        "stale": "D-Scan 已过时，请重新扫描",
         "summaryLabel": "扫描摘要",
         "fact": {
           "pin": "能困住你",
@@ -19243,7 +19243,7 @@
           "dangerous": "危险飞行员"
         },
         "detail": {
-          "pasteScan": "请粘贴D-Scan",
+          "pasteScan": "请粘贴 D-Scan",
           "pasteLocal": "请粘贴本地频道",
           "onScan": "{{name}} 在扫描中",
           "noneOnScan": "扫描中没有",
@@ -19295,7 +19295,7 @@
           "fewer_other": "{{name}} 减少 {{count}} 艘。",
           "joined": "{{names}} 进入。",
           "left": "{{names}} 离开。",
-          "noDistance": "{{name}} 现在没有距离。"
+          "noDistance": "{{name}} 现在不显示距离。"
         },
         "threats": {
           "title": "威胁",
@@ -19317,7 +19317,7 @@
           "nowOnGrid": "现已进入网格",
           "added": "新增",
           "fewer_other": "减少 {{count}}",
-          "noDistance": "现在没有距离"
+          "noDistance": "现在不显示距离"
         },
         "changeShip": "更改",
         "who": {
@@ -19328,8 +19328,8 @@
           "noneDangerous": "无危险"
         },
         "all": {
-          "title": "D-Scan全部内容",
-          "titleCount": "D-Scan全部内容（{{total}}）",
+          "title": "D-Scan 全部内容",
+          "titleCount": "D-Scan 全部内容（{{total}}）",
           "onGrid": "你的网格内",
           "onGrid_shared": "网格内",
           "offGrid": "在扫描中，不在你的网格内",
@@ -19353,7 +19353,7 @@
           "clearLabel": "清除舰队"
         },
         "add": {
-          "scanTitle": "添加D-Scan",
+          "scanTitle": "添加 D-Scan",
           "scanHint": "显示你附近有什么。在游戏中扫描，用 Ctrl+A 再 Ctrl+C 复制结果，然后粘贴到本页任意位置。",
           "localTitle": "添加本地频道",
           "localHint": "显示谁有危险。在游戏中点击本地频道成员列表中的某个名字，按 Ctrl+A 再 Ctrl+C，然后粘贴到本页任意位置。"

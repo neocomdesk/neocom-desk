@@ -21335,7 +21335,7 @@
           "distance": "Distance",
           "gone": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de votre portée ou de votre angle de scan.",
           "gone_shared": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de portée ou d’angle de scan.",
-          "unread": "Sur le scan, distance illisible"
+          "unread": "Au scan, distance illisible"
         },
         "fleet": {
           "title": "Votre flotte",

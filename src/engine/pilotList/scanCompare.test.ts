@@ -114,3 +114,19 @@ describe('changes that must not be lost or invented', () => {
     expect(compareScans([row(1, 10)], [unread]).hulls).toEqual([]);
   });
 });
+
+describe('distances in AU', () => {
+  const AU = 149_597_870.7;
+
+  it('calls new probes 2 AU away added, not on your grid', () => {
+    const [change] = compareScans([], [row(30486, 2.1 * AU), row(30486, 2.4 * AU)]).hulls;
+    expect(changeLabels(change)).toEqual(['added']);
+    expect(change.nowOnGrid).toBe(0);
+  });
+
+  it('sees a ship come from AU away onto the grid', () => {
+    expect(compareScans([row(1, 2 * AU)], [row(1, 18)]).closing).toEqual([
+      { typeId: 1, reason: 'grid' },
+    ]);
+  });
+});

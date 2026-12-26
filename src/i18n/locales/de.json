@@ -20365,7 +20365,7 @@
           "distance": "Entfernung",
           "gone": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb Ihrer Scan-Reichweite oder Ihres Winkels.",
           "gone_shared": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb der Scan-Reichweite oder des Winkels.",
-          "unread": "Auf dem Scan, Entfernung unlesbar"
+          "unread": "Im Scan, Entfernung unlesbar"
         },
         "fleet": {
           "title": "Ihre Flotte",

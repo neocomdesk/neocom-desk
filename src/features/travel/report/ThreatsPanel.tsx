@@ -16,6 +16,8 @@ const CONCERN: Record<Concern, { tone: string; glyph: typeof Icon.Warn }> = {
   hurt: { tone: 'text-warning', glyph: Icon.Warn },
 };
 
+const sightingClassName = 'max-sm:min-h-6 max-sm:leading-6 touch:min-h-6 touch:leading-6';
+
 export function ThreatsPanel({
   threats,
   pilots,
@@ -107,8 +109,9 @@ export function ThreatsPanel({
                     const text = t(`${REPORT}threats.kill`, { age });
                     const { killmailId, hash } = sighting;
                     return (
-                      <li key={sighting.name} className="max-sm:min-h-6 max-sm:leading-6">
-                        {sighting.name},{' '}
+                      <li key={sighting.name} className={sightingClassName}>
+                        {sighting.name}
+                        {t(`${REPORT}listSeparator`)}
                         {killmailId === undefined ? (
                           text
                         ) : (
@@ -128,7 +131,7 @@ export function ThreatsPanel({
                       </li>
                     );
                   })}
-                  {more > 0 && <li>+{more}</li>}
+                  {more > 0 && <li className={sightingClassName}>+{more}</li>}
                 </ul>
               )}
             </li>

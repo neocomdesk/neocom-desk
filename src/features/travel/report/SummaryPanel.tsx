@@ -57,15 +57,18 @@ function Comms({ plain, located }: { plain: string; located: string | null }) {
   const { t } = useTranslation();
   const [include, setInclude] = useState(false);
   const { copied: result, flash } = useCopyFeedback<{ line: string; ok: boolean }>(2000);
+  const [failedLine, setFailedLine] = useState<string | null>(null);
   const line = include && located !== null ? located : plain;
   const outcome = result?.line === line ? result.ok : null;
 
   async function copy() {
+    setFailedLine(null);
     try {
       await writeToClipboard(line);
       flash({ line, ok: true });
     } catch {
       flash({ line, ok: false });
+      setFailedLine(line);
     }
   }
 
@@ -87,7 +90,7 @@ function Comms({ plain, located }: { plain: string; located: string | null }) {
         {outcome === true ? <Icon.Done /> : <Icon.CopyToClipboard />}{' '}
         {t(`${REPORT}comms.${outcome === null ? 'copy' : outcome ? 'copied' : 'failed'}`)}
       </Button>
-      {outcome === false && (
+      {failedLine === line && (
         <InlineError className="basis-full">{t(`${REPORT}comms.copyFailed`)}</InlineError>
       )}
     </div>
