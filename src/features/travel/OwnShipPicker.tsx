@@ -83,7 +83,7 @@ export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerPro
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-      <span className="text-text-dim">{label}:</span>
+      <span className="text-text-dim">{t('travel.pilot.dscan.ownShip.lead', { label })}</span>
       {editing ? (
         <div className="relative w-64 max-w-full">
           <TextInput

@@ -1,7 +1,7 @@
-import { isShipRow } from '@/engine/pilotList/dscanThreats';
+import { isShipType } from '@/engine/pilotList/dscanThreats';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
 import { scanSystem } from '@/engine/pilotList/scanSystem';
-import { loadCurrentSystemId } from '@/features/route/currentSystem';
+import { loadCharacterSolarSystemId } from '@/features/character/location';
 import { loadSolarSystemsByName } from '@/sde/solarSystems';
 import type { SystemFix } from './reportStore';
 import { loadShipData } from './shipData';
@@ -14,13 +14,16 @@ export async function systemFromScan(rows: readonly DscanRow[]): Promise<SystemF
   const found = scanSystem(
     rows,
     (name) => byName.get(name.toLowerCase())?.id ?? null,
-    (typeId) => isShipRow({ typeId, name: '', typeName: '', distanceKm: null }, ships.infoOf)
+    (typeId) => isShipType(typeId, ships.infoOf)
   );
   return found === null ? null : { ...found, from: 'scan' };
 }
 
-export async function systemFromLocation(characterId: number | null): Promise<SystemFix | null> {
+export async function systemFromLocation(
+  characterId: number | null,
+  staleAfterMs: number = LOCATION_STALE_MS
+): Promise<SystemFix | null> {
   if (characterId === null) return null;
-  const systemId = await loadCurrentSystemId(characterId, LOCATION_STALE_MS).catch(() => null);
+  const systemId = await loadCharacterSolarSystemId(characterId, staleAfterMs).catch(() => null);
   return systemId === null ? null : { systemId, from: 'location', near: null };
 }

@@ -23,8 +23,8 @@ const TYPES: Record<number, [string, number, number]> = {
   10: ['Warrior II', 100, 18],
   11: ['Mobile Small Warp Disruptor', 361, 22],
   12: ['Capsule', 29, 6],
-  13: ['Combat Scanner Probe I', 479, 8],
-  14: ['Cynosural Field', 1, 2],
+  30028: ['Combat Scanner Probe I', 479, 8],
+  21094: ['Cynosural Field', 2020, 2],
   15: ['Widow', 898, 6],
 };
 const infoOf = (typeId: number): DscanTypeInfo | undefined => {
@@ -56,11 +56,56 @@ const GANG = [
 describe('threatHulls', () => {
   it('lists pin, bring-more and hurt hulls, on grid first, then by concern', () => {
     expect(threatHulls(GANG, infoOf, ASTERO)).toEqual([
-      { typeId: 1, groupId: 541, concern: 'pin', count: 1, onGrid: 1, minKm: 18, maxKm: 18 },
-      { typeId: 3, groupId: 963, concern: 'hurt', count: 2, onGrid: 2, minKm: 42, maxKm: 57 },
-      { typeId: 2, groupId: 831, concern: 'pin', count: 1, onGrid: 0, minKm: null, maxKm: null },
-      { typeId: 5, groupId: 1538, concern: 'more', count: 1, onGrid: 0, minKm: null, maxKm: null },
-      { typeId: 4, groupId: 358, concern: 'hurt', count: 3, onGrid: 0, minKm: null, maxKm: null },
+      {
+        typeId: 1,
+        groupId: 541,
+        concern: 'pin',
+        count: 1,
+        onGrid: 1,
+        minKm: 18,
+        maxKm: 18,
+        unreadable: false,
+      },
+      {
+        typeId: 3,
+        groupId: 963,
+        concern: 'hurt',
+        count: 2,
+        onGrid: 2,
+        minKm: 42,
+        maxKm: 57,
+        unreadable: false,
+      },
+      {
+        typeId: 2,
+        groupId: 831,
+        concern: 'pin',
+        count: 1,
+        onGrid: 0,
+        minKm: null,
+        maxKm: null,
+        unreadable: false,
+      },
+      {
+        typeId: 5,
+        groupId: 1538,
+        concern: 'more',
+        count: 1,
+        onGrid: 0,
+        minKm: null,
+        maxKm: null,
+        unreadable: false,
+      },
+      {
+        typeId: 4,
+        groupId: 358,
+        concern: 'hurt',
+        count: 3,
+        onGrid: 0,
+        minKm: null,
+        maxKm: null,
+        unreadable: false,
+      },
     ]);
   });
 
@@ -100,18 +145,18 @@ describe('pinFact', () => {
 
 describe('moreFact and combatProbes', () => {
   it('counts capitals, black ops and cynos', () => {
-    expect(moreFact([row(5), row(15, 30), row(14, 100), row(1)], infoOf)).toEqual({
+    expect(moreFact([row(5), row(15, 30), row(21094, 100), row(1)], infoOf)).toEqual({
       count: 3,
       items: [
         { typeId: 15, count: 1, km: 30 },
-        { typeId: 14, count: 1, km: 100 },
+        { typeId: 21094, count: 1, km: 100 },
         { typeId: 5, count: 1, km: null },
       ],
     });
   });
 
   it('counts combat probes only', () => {
-    expect(combatProbes([row(13, 500), row(13), row(1)])).toEqual({ count: 2, km: 500 });
+    expect(combatProbes([row(30028, 500), row(30028), row(1)])).toEqual({ count: 2, km: 500 });
   });
 });
 
@@ -134,11 +179,42 @@ describe('shipPlaces', () => {
 describe('tableRows', () => {
   it('keeps ships, drones and structures, one row per hull and place', () => {
     const rows = tableRows([row(3, 42), row(3), row(10, 3), row(10, 4), row(7), row(12)], infoOf);
-    expect(rows.map((r) => [r.typeId, r.onGrid, r.count])).toEqual([
-      [3, true, 1],
-      [10, true, 2],
-      [3, false, 1],
-      [7, false, 1],
+    expect(rows.map((r) => [r.typeId, r.where, r.count])).toEqual([
+      [3, 'on', 1],
+      [10, 'on', 2],
+      [3, 'off', 1],
+      [7, 'off', 1],
+    ]);
+  });
+});
+
+describe('facts that must not depend on English type names', () => {
+  const unnamed = (typeId: number, typeName: string, km: number | null = 5): DscanRow => ({
+    typeId,
+    name: '',
+    typeName,
+    distanceKm: km,
+  });
+  const none = () => undefined;
+
+  it('counts combat probes by type id and never by name', () => {
+    const rows = [30028, 30486, 85747].map((id) => unnamed(id, 'Боевой зонд'));
+    expect(combatProbes(rows).count).toBe(3);
+    expect(combatProbes([unnamed(999, 'Combat Scanner Probe I')]).count).toBe(0);
+  });
+
+  it('counts a cyno field of any kind by type id', () => {
+    const rows = [21094, 28650, 52696].map((id) => unnamed(id, '诱导力场'));
+    expect(moreFact(rows, none).count).toBe(3);
+    expect(moreFact([unnamed(999, 'Cynosural Field')], none).count).toBe(0);
+  });
+});
+
+describe('one hull partly on grid', () => {
+  it('is two threat rows', () => {
+    expect(threatHulls([row(1, 18), row(1)], infoOf, ASTERO)).toMatchObject([
+      { typeId: 1, count: 1, onGrid: 1, minKm: 18 },
+      { typeId: 1, count: 1, onGrid: 0, minKm: null },
     ]);
   });
 });

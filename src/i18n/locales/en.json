@@ -20003,7 +20003,8 @@
           "editLabel": "Your ship: {{name}}, change",
           "notSet": "Not set",
           "unsetNote": "Counting cruiser-size and larger damage ships.",
-          "grantTitle": "Your current ship is not shared yet"
+          "grantTitle": "Your current ship is not shared yet",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "Capitals",
@@ -20094,12 +20095,6 @@
             "massLeftOut_one": "{{count}} ship left out of the total.",
             "massLeftOut_other": "{{count}} ships left out of the total."
           }
-        },
-        "since": {
-          "title": "Since your last scan on this device",
-          "none": "No earlier scan stored. Paste another to see who arrived or left.",
-          "unchanged": "Same hulls as your last scan.",
-          "note": "Stored locally, last scan only."
         },
         "boardLabel": "Fleet by role",
         "legendEntry": "{{count}} ({{percent}}%)",
@@ -20286,7 +20281,8 @@
           "lastKill": "Last kill {{age}}",
           "noKills": "No recent kills",
           "pasteScan_absent": "Not in this report",
-          "pasteLocal_absent": "Not in this report"
+          "pasteLocal_absent": "Not in this report",
+          "noneClosing": "Nothing closing"
         },
         "andMore_one": "and {{count}} more",
         "andMore_other": "and {{count}} more",
@@ -20306,12 +20302,14 @@
           "includeLocation": "Include location",
           "copy": "Copy for comms",
           "copied": "Copied",
-          "copyFailed": "Could not copy. Select the line and copy it yourself."
+          "copyFailed": "Could not copy. Select the line and copy it yourself.",
+          "line": "{{head}}: {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}}: {{names}}"
         },
         "tagDangerous": "{{name}} (dangerous)",
         "since": {
           "title": "Since last paste:",
-          "none": "No changes",
           "nowOnGrid": "{{name}} now on your grid.",
           "nowOnGrid_shared": "{{name}} now on grid.",
           "closer": "{{name}} closer.",
@@ -20320,7 +20318,8 @@
           "fewer_one": "{{count}} fewer {{name}}.",
           "fewer_other": "{{count}} fewer {{name}}.",
           "joined": "{{names}} joined.",
-          "left": "{{names}} left."
+          "left": "{{names}} left.",
+          "noDistance": "{{name}} now without a distance."
         },
         "threats": {
           "title": "Threats",
@@ -20342,7 +20341,8 @@
           "nowOnGrid": "Now on grid",
           "added": "Added",
           "fewer_one": "{{count}} fewer",
-          "fewer_other": "{{count}} fewer"
+          "fewer_other": "{{count}} fewer",
+          "noDistance": "No distance now"
         },
         "changeShip": "Change",
         "who": {
@@ -20364,7 +20364,8 @@
           "class": "Class",
           "distance": "Distance",
           "gone": "Not on this scan: {{list}}. It may have left, or be outside your scan range or angle.",
-          "gone_shared": "Not on this scan: {{list}}. It may have left, or be outside scan range or angle."
+          "gone_shared": "Not on this scan: {{list}}. It may have left, or be outside scan range or angle.",
+          "unread": "On scan, distance unreadable"
         },
         "fleet": {
           "title": "Your fleet",
@@ -20374,7 +20375,8 @@
           "hint": "In the fleet window, select all members, copy, and paste here. Plain pilot names work too. Kept for this session only.",
           "label": "Fleet members",
           "hide_one": "Hide {{count}} pilot",
-          "hide_other": "Hide {{count}} pilots"
+          "hide_other": "Hide {{count}} pilots",
+          "lead": "Your fleet:"
         },
         "add": {
           "scanTitle": "Add D-Scan",
@@ -20384,7 +20386,9 @@
         },
         "folded_one": "{{count}} more pilot, rated Low or Quiet",
         "folded_other": "{{count}} more pilots, rated Low or Quiet",
-        "share": "Share link"
+        "share": "Share link",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". "
       }
     },
     "pickSystem": "Pick a system",

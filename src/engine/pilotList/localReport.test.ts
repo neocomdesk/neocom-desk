@@ -96,7 +96,7 @@ describe('localOrgs', () => {
       [2, 5, 0],
       [3, 4, 0],
     ]);
-    expect(result.others).toEqual({ count: 5, dangerous: 0 });
+    expect(result.others).toEqual({ count: 5, dangerous: 0, unknown: 0 });
     expect(result.corporations).toBe(6);
   });
 });

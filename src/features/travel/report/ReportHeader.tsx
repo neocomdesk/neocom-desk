@@ -7,7 +7,7 @@ import { OwnShipPicker } from '../OwnShipPicker';
 import { FleetDialog } from './FleetDialog';
 import { useScanReport } from './reportStore';
 import type { ShipData } from './shipData';
-import { R } from './text';
+import { REPORT } from './text';
 
 const linkClassName =
   'text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
@@ -50,7 +50,7 @@ export function ReportHeader({
           {age}
           {stale && (
             <span role="status" className="ml-2 font-semibold text-warning">
-              {t(`${R}stale`)}
+              {t(`${REPORT}stale`)}
             </span>
           )}
         </p>
@@ -88,20 +88,20 @@ function FleetLine({ ships }: { ships: ShipData | undefined }) {
   return (
     <>
       <span className="ml-2">
-        {t(`${R}fleet.title`)}:{' '}
+        {t(`${REPORT}fleet.lead`)}{' '}
         <span className="text-text">
           {members.length === 0
-            ? t(`${R}fleet.none`)
+            ? t(`${REPORT}fleet.none`)
             : t('travel.pilot.list.groupCount', { count: members.length })}
         </span>
       </span>
       {members.length === 0 ? (
         <button type="button" className={linkClassName} onClick={() => setOpen(true)}>
-          {t(`${R}fleet.paste`)}
+          {t(`${REPORT}fleet.paste`)}
         </button>
       ) : (
         <button type="button" className={textActionClassName()} onClick={() => setFleet([])}>
-          {t(`${R}fleet.clear`)}
+          {t(`${REPORT}fleet.clear`)}
         </button>
       )}
       <FleetDialog open={open} onClose={() => setOpen(false)} ships={ships} />

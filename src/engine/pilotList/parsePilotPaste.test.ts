@@ -4,6 +4,7 @@ import {
   isPilotName,
   MAX_LOCAL_NAMES,
   parseDscanDistance,
+  readDscanText,
 } from './parsePilotPaste';
 
 describe('classifyPilotPaste', () => {
@@ -109,4 +110,26 @@ describe('isPilotName', () => {
       expect(isPilotName(name)).toBe(false);
     }
   );
+});
+
+describe('distances in other client languages', () => {
+  it.each([
+    ['12 км', 12],
+    ['500 м', 0.5],
+    ['1.234 km', 1234],
+    ['1\u00a0234 km', 1234],
+    ['12 公里', 12],
+    ['500 米', 0.5],
+  ])('reads %s', (text, km) => {
+    expect(parseDscanDistance(text)).toBe(km);
+  });
+
+  it.each(['2,3 AE', '2.3 UA', '2,3 а.е.', '2,3 а. е.'])('reads %s as AU', (text) => {
+    expect(parseDscanDistance(text)).toBe(parseDscanDistance('2.3 AU'));
+  });
+
+  it('marks text it cannot read apart from a dash', () => {
+    const read = readDscanText('587\ta\tRifter\t-\n587\tb\tRifter\t3 parsec');
+    expect(read?.rows.map((row) => row.unreadable)).toEqual([undefined, true]);
+  });
 });

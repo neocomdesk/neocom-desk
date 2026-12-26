@@ -19,6 +19,7 @@ vi.mock('@/sde/loadSde', () => ({
 
 import { DscanShareScreen } from './DscanShareScreen';
 import { FleetBoard } from './FleetBoard';
+import { loadShipData } from './report/shipData';
 
 const EMPTY = {
   text: '',
@@ -33,9 +34,6 @@ const EMPTY = {
 
 const SCAN =
   '626\tA\tVexor\t1 km\n626\tB\tVexor\t2 km\n23773\tC\tRagnarok\t3 AU\n1\tD\tDrone\t1 km';
-
-const ROLE_SECTIONS =
-  'section[aria-label]:not([aria-label="Scan summary"]):not([aria-label^="Worth on the scan"]):not([aria-label^="Since your last scan"])';
 
 afterEach(() => {
   cleanup();
@@ -53,18 +51,16 @@ describe('Shared D-Scan', () => {
     const scan = parseDscanSnapshot(JSON.parse(JSON.stringify(built.value)));
     if (scan === null) throw new Error('expected a scan');
 
-    const live = render(
+    render(
       <MemoryRouter>
-        <FleetBoard rows={sender.rows} />
+        <FleetBoard rows={sender.rows} ships={await loadShipData()} />
       </MemoryRouter>
     );
-    await screen.findByRole('region', { name: 'Capitals' });
-    const senderSections = [...live.container.querySelectorAll(ROLE_SECTIONS)].map(
-      (el) => el.textContent
-    );
+    const legend = () => screen.getByRole('button', { name: /Fleet by role/ }).textContent;
+    const sent = legend();
     cleanup();
 
-    const shared = render(
+    render(
       <MemoryRouter>
         <DscanShareScreen
           state={{ status: 'ready', snapshot: scan }}
@@ -73,12 +69,8 @@ describe('Shared D-Scan', () => {
       </MemoryRouter>
     );
     await userEvent.click(await screen.findByRole('button', { name: /^Everything on D-Scan/ }));
-    await screen.findByRole('region', { name: 'Capitals' });
-    const recipientSections = [...shared.container.querySelectorAll(ROLE_SECTIONS)].map(
-      (el) => el.textContent
-    );
-    expect(recipientSections).toEqual(senderSections);
-    expect(senderSections).toHaveLength(3);
+    await screen.findByRole('button', { name: /Fleet by role/ });
+    expect(legend()).toBe(sent);
     expect(screen.getByText(/Expires/)).toBeTruthy();
   });
 

@@ -74,20 +74,23 @@ export interface LocalOrg {
   name: string | null;
   count: number;
   dangerous: number;
+  unknown: number;
 }
 
 export function localOrgs(pilots: readonly ReportPilot[]): {
   orgs: LocalOrg[];
-  others: { count: number; dangerous: number };
+  others: { count: number; dangerous: number; unknown: number };
   corporations: number;
 } {
   const byId = new Map<number, LocalOrg>();
-  const unplaced = { count: 0, dangerous: 0 };
+  const unplaced = { count: 0, dangerous: 0, unknown: 0 };
   for (const pilot of pilots) {
     const dangerous = Number(isDangerous(pilot));
+    const unknown = Number(!pilot.checked);
     if (pilot.corporationId === null) {
       unplaced.count += 1;
       unplaced.dangerous += dangerous;
+      unplaced.unknown += unknown;
       continue;
     }
     const org = byId.get(pilot.corporationId) ?? {
@@ -95,9 +98,11 @@ export function localOrgs(pilots: readonly ReportPilot[]): {
       name: pilot.corporationName,
       count: 0,
       dangerous: 0,
+      unknown: 0,
     };
     org.count += 1;
     org.dangerous += dangerous;
+    org.unknown += unknown;
     byId.set(org.id, org);
   }
   const sorted = [...byId.values()].sort(
@@ -107,6 +112,7 @@ export function localOrgs(pilots: readonly ReportPilot[]): {
     (sum, org) => ({
       count: sum.count + org.count,
       dangerous: sum.dangerous + org.dangerous,
+      unknown: sum.unknown + org.unknown,
     }),
     unplaced
   );

@@ -1,5 +1,5 @@
 import { hullRankOf, killThresholdRank, ownShipRank } from './dscanDanger';
-import { CAPITAL_GROUPS, roleOfType, type DscanTypeInfo } from './dscanRoles';
+import { isCapitalOrBlackOps, roleOfType, type DscanTypeInfo } from './dscanRoles';
 import type { DscanRow } from './parsePilotPaste';
 
 export type Concern = 'pin' | 'more' | 'hurt';
@@ -7,10 +7,9 @@ export type InfoOf = (typeId: number) => DscanTypeInfo | undefined;
 
 const TACKLE_GROUPS: ReadonlySet<number> = new Set([541, 894, 831]);
 const MOBILE_WARP_DISRUPTOR_GROUP = 361;
-const BLACK_OPS_GROUP = 898;
 const CYNO_BEACON_GROUP = 4093;
-const COMBAT_PROBE = /^combat scanner probe/i;
-const CYNO_FIELD = /^cynosural field\b(?! generator)/i;
+const COMBAT_PROBE_TYPES: ReadonlySet<number> = new Set([30028, 30486, 85747]);
+const CYNO_FIELD_TYPES: ReadonlySet<number> = new Set([21094, 28650, 52696, 57425, 59631]);
 const SHIP_ROLES: ReadonlySet<string> = new Set([
   'capitals',
   'industrial',
@@ -21,10 +20,22 @@ const SHIP_ROLES: ReadonlySet<string> = new Set([
 const CONCERN_RANK: Record<Concern, number> = { pin: 0, more: 1, hurt: 2 };
 const NO_CONCERN_RANK = 3;
 
-export function isShipRow(row: DscanRow, infoOf: InfoOf): boolean {
-  const role = roleOfType(infoOf(row.typeId), row.typeName);
+export function isShipType(typeId: number, infoOf: InfoOf): boolean {
+  const role = roleOfType(infoOf(typeId), '');
   return role !== null && SHIP_ROLES.has(role);
 }
+
+export const isShipRow = (row: DscanRow, infoOf: InfoOf) => isShipType(row.typeId, infoOf);
+
+const isCombatProbe = (row: DscanRow) => COMBAT_PROBE_TYPES.has(row.typeId);
+
+const isCynoBeacon = (row: DscanRow, infoOf: InfoOf) =>
+  CYNO_FIELD_TYPES.has(row.typeId) || infoOf(row.typeId)?.groupId === CYNO_BEACON_GROUP;
+
+export const isHazardRow = (row: DscanRow, infoOf: InfoOf) =>
+  isCombatProbe(row) ||
+  isCynoBeacon(row, infoOf) ||
+  infoOf(row.typeId)?.groupId === MOBILE_WARP_DISRUPTOR_GROUP;
 
 export function concernOf(
   row: DscanRow,
@@ -34,7 +45,7 @@ export function concernOf(
   const info = infoOf(row.typeId);
   if (info === undefined || !isShipRow(row, infoOf)) return null;
   if (TACKLE_GROUPS.has(info.groupId)) return 'pin';
-  if (CAPITAL_GROUPS.has(info.groupId) || info.groupId === BLACK_OPS_GROUP) return 'more';
+  if (isCapitalOrBlackOps(info.groupId)) return 'more';
   const rank = hullRankOf(info.groupId);
   const threshold = killThresholdRank(ownShipRank(ownShipGroupId));
   return roleOfType(info, row.typeName) === 'dps' && (rank === null || rank >= threshold)
@@ -53,7 +64,15 @@ export interface ThreatHull extends HullPlace {
   groupId: number;
   concern: Concern;
   onGrid: number;
+  unreadable: boolean;
 }
+
+export type Where = 'on' | 'off' | 'unread';
+
+const whereOf = (row: DscanRow): Where =>
+  row.distanceKm !== null ? 'on' : row.unreadable === true ? 'unread' : 'off';
+
+const WHERE_ORDER: readonly Where[] = ['on', 'off', 'unread'];
 
 function placeOf(typeId: number, rows: readonly DscanRow[]): HullPlace {
   const km = rows.flatMap((row) => (row.distanceKm === null ? [] : [row.distanceKm]));
@@ -83,14 +102,19 @@ export function threatHulls(
   infoOf: InfoOf,
   ownShipGroupId: number | null
 ): ThreatHull[] {
-  const out: ThreatHull[] = [];
-  for (const [typeId, list] of byType(rows)) {
-    const concern = concernOf(list[0], infoOf, ownShipGroupId);
-    const groupId = infoOf(typeId)?.groupId;
-    if (concern === null || groupId === undefined) continue;
-    const onGrid = list.filter((row) => row.distanceKm !== null).length;
-    out.push({ ...placeOf(typeId, list), groupId, concern, onGrid });
-  }
+  const out = WHERE_ORDER.flatMap((where) =>
+    [...byType(rows.filter((row) => whereOf(row) === where))].flatMap(
+      ([typeId, list]): ThreatHull[] => {
+        const concern = concernOf(list[0], infoOf, ownShipGroupId);
+        const groupId = infoOf(typeId)?.groupId;
+        if (concern === null || groupId === undefined) return [];
+        const onGrid = where === 'on' ? list.length : 0;
+        return [
+          { ...placeOf(typeId, list), groupId, concern, onGrid, unreadable: where === 'unread' },
+        ];
+      }
+    )
+  );
   return out.sort(
     (a, b) =>
       Number(a.onGrid === 0) - Number(b.onGrid === 0) ||
@@ -174,32 +198,30 @@ export function moreFact(
 ): { count: number; items: FactItem[] } {
   const more = rows.filter((row) => {
     const groupId = infoOf(row.typeId)?.groupId;
-    if (CYNO_FIELD.test(row.typeName) || groupId === CYNO_BEACON_GROUP) return true;
-    return groupId !== undefined && (CAPITAL_GROUPS.has(groupId) || groupId === BLACK_OPS_GROUP);
+    if (isCynoBeacon(row, infoOf)) return true;
+    return groupId !== undefined && isCapitalOrBlackOps(groupId);
   });
   return { count: more.length, items: factItems(more) };
 }
 
 export function combatProbes(rows: readonly DscanRow[]): { count: number; km: number | null } {
-  const probes = rows.filter((row) => COMBAT_PROBE.test(row.typeName));
+  const probes = rows.filter(isCombatProbe);
   const km = probes.flatMap((row) => (row.distanceKm === null ? [] : [row.distanceKm]));
   return { count: probes.length, km: km.length === 0 ? null : Math.min(...km) };
 }
 
 export interface TableRow extends HullPlace {
   groupId: number | null;
-  onGrid: boolean;
+  where: Where;
 }
 
 export function tableRows(rows: readonly DscanRow[], infoOf: InfoOf): TableRow[] {
   const listed = rows.filter((row) => roleOfType(infoOf(row.typeId), row.typeName) !== null);
-  return [true, false].flatMap((onGrid) =>
-    [...byType(listed.filter((row) => (row.distanceKm !== null) === onGrid))].map(
-      ([typeId, list]) => ({
-        ...placeOf(typeId, list),
-        groupId: infoOf(typeId)?.groupId ?? null,
-        onGrid,
-      })
-    )
+  return WHERE_ORDER.flatMap((where) =>
+    [...byType(listed.filter((row) => whereOf(row) === where))].map(([typeId, list]) => ({
+      ...placeOf(typeId, list),
+      groupId: infoOf(typeId)?.groupId ?? null,
+      where,
+    }))
   );
 }

@@ -1,4 +1,5 @@
 import { parseLocalizedNumber } from '@/engine/numbers/parseLocalizedNumber';
+import { KM_PER_AU } from './formatDistanceKm';
 
 export const MAX_LIST_PILOTS = 40;
 
@@ -19,39 +20,54 @@ export interface DscanRow {
   name: string;
   typeName: string;
   distanceKm: number | null;
+  unreadable?: true;
 }
 
-const KM_PER_AU = 149_597_870.7;
+const DISTANCE = /^(\d[\d.,'\s]*?)\s*(km|m|au|ae|ua|км|м|а\.\s?е\.|公里|米)$/i;
+
+const AU_UNITS = new Set(['au', 'ae', 'ua']);
+const METRE_UNITS = new Set(['m', 'м', '米']);
 
 export function parseDscanDistance(text: string | undefined): number | null {
-  const match = /^(\d[\d.,'\s\u00a0\u2009\u202f]*?)\s*(km|m|AU)$/i.exec((text ?? '').trim());
+  const match = DISTANCE.exec((text ?? '').trim());
   if (match === null) return null;
   const value = parseLocalizedNumber(match[1]);
   if (value === null) return null;
   const unit = match[2].toLowerCase();
-  return unit === 'au' ? value * KM_PER_AU : unit === 'm' ? value / 1000 : value;
+  if (AU_UNITS.has(unit) || unit.startsWith('а')) return value * KM_PER_AU;
+  return METRE_UNITS.has(unit) ? value / 1000 : value;
 }
 
+const NO_DISTANCE = new Set(['', '-']);
+
 function parseDscanRow(line: string): DscanRow {
-  const [id, name = '', typeName = '', distance] = line.split('\t');
+  const [id, name = '', typeName = '', distance = ''] = line.split('\t');
+  const distanceKm = parseDscanDistance(distance);
   return {
     typeId: Number(id),
     name: name.trim(),
     typeName: typeName.trim(),
-    distanceKm: parseDscanDistance(distance),
+    distanceKm,
+    ...(distanceKm === null && !NO_DISTANCE.has(distance.trim()) && { unreadable: true }),
   };
 }
 
-export type PilotPaste =
-  | { kind: 'local'; names: string[]; overflow: number }
-  | {
-      kind: 'dscan';
-      typeIds: number[];
-      rows: DscanRow[];
-      text: string;
-    };
+export interface LocalPaste {
+  kind: 'local';
+  names: string[];
+  overflow: number;
+}
 
-function dscanPasteOf(lines: readonly string[]): Extract<PilotPaste, { kind: 'dscan' }> {
+export interface DscanPaste {
+  kind: 'dscan';
+  typeIds: number[];
+  rows: DscanRow[];
+  text: string;
+}
+
+export type PilotPaste = LocalPaste | DscanPaste;
+
+function dscanPasteOf(lines: readonly string[]): DscanPaste {
   const rows = lines.map(parseDscanRow);
   return {
     kind: 'dscan',
@@ -61,7 +77,7 @@ function dscanPasteOf(lines: readonly string[]): Extract<PilotPaste, { kind: 'ds
   };
 }
 
-export function readDscanText(text: string): Extract<PilotPaste, { kind: 'dscan' }> | null {
+export function readDscanText(text: string): DscanPaste | null {
   const lines = text
     .split(/\r?\n/)
     .map((line) => line.trim())

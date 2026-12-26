@@ -14,7 +14,6 @@ export interface LocalRead {
   failed: boolean;
   now: number;
   space: KillSpace | null;
-  orgMates: ReturnType<typeof orgMatesOf>;
   threatOf: (row: PilotListRow) => ReturnType<typeof rowThreat>;
   adjustedOf: (row: PilotListRow) => 'down' | 'up' | null;
 }
@@ -22,11 +21,11 @@ export interface LocalRead {
 export function useLocalRead(
   names: readonly string[] | null,
   space: KillSpace | null,
-  { viewerStandings = true }: { viewerStandings?: boolean } = {}
+  { viewerStandings = true, revision = 0 }: { viewerStandings?: boolean; revision?: number } = {}
 ): LocalRead {
   const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const characterId = viewerStandings ? activeCharacterId : null;
-  const key = names === null ? '' : names.join('|');
+  const key = names === null || names.length === 0 ? '' : [revision, ...names].join('|');
   const [state, setState] = useState<{ key: string; rows: PilotListRow[]; failed: boolean }>({
     key: '',
     rows: [],
@@ -48,7 +47,7 @@ export function useLocalRead(
         });
       }
     };
-    loadPilotList(key.split('|'), {
+    loadPilotList(key.split('|').slice(1), {
       signal: controller.signal,
       onRows,
       viewer: loadViewerStandings(characterId),
@@ -65,9 +64,9 @@ export function useLocalRead(
   const orgMates = useMemo(() => orgMatesOf(rows.filter((row) => !row.notFound)), [rows]);
   const publishOrgMates = useLocalThreatContext((store) => store.set);
   useEffect(() => {
-    publishOrgMates(orgMates);
-    return () => publishOrgMates(new Map());
-  }, [orgMates, publishOrgMates]);
+    publishOrgMates(orgMates, space);
+    return () => publishOrgMates(new Map(), undefined);
+  }, [orgMates, space, publishOrgMates]);
 
   const contextOf = (row: PilotListRow) => ({
     hereSpace: space,
@@ -79,7 +78,6 @@ export function useLocalRead(
     failed: state.key === key && state.failed,
     now,
     space,
-    orgMates,
     threatOf: (row) => rowThreat(row, now, contextOf(row)),
     adjustedOf: (row) => {
       const read = rowThreatRead(row, now, contextOf(row));

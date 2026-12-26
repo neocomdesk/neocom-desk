@@ -4,22 +4,23 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import '@/i18n';
 import { db } from '@/db';
 import { summarizeKills, type KillRecord } from '@/engine/pilotList/killActivity';
+import type { ReportPilot } from '@/engine/pilotList/localReport';
 import { readDscanText } from '@/engine/pilotList/parsePilotPaste';
 import { DAY_MS, HOUR_MS } from '@/lib/age';
 import type { PilotListRow } from '../pilotListData';
 import { resetScanReport, useScanReport } from './reportStore';
-import { shareSource } from './shareSource';
 
 const mocks = vi.hoisted(() => ({
+  localFails: 0,
   openKillmail: vi.fn(),
   rows: new Map<string, unknown>(),
   characterId: null as number | null,
   location: null as number | null,
 }));
 
-vi.mock('@/features/route/currentSystem', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/route/currentSystem')>()),
-  loadCurrentSystemId: async () => mocks.location,
+vi.mock('@/features/character/location', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/character/location')>()),
+  loadCharacterSolarSystemId: async () => mocks.location,
 }));
 
 vi.mock('@/app/useGrantedScopes', () => ({
@@ -76,6 +77,10 @@ vi.mock('@/features/character/contactStandings', async (importOriginal) => ({
 vi.mock('@/features/character/typeNames', () => ({ loadTypeNames: async () => new Map() }));
 vi.mock('../pilotListData', () => ({
   loadPilotList: (names: string[], { onRows }: { onRows: (rows: unknown[]) => void }) => {
+    if (mocks.localFails > 0) {
+      mocks.localFails -= 1;
+      return Promise.reject(new Error('offline'));
+    }
     onRows(names.map((name) => mocks.rows.get(name)));
     return Promise.resolve();
   },
@@ -89,6 +94,8 @@ vi.mock('../useHereSpace', () => ({
 
 import { DscanShareScreen } from '../DscanShareScreen';
 import { PilotLookupPanel } from '../PilotLookupPanel';
+import { ScanReport } from './ScanReport';
+import { WhoIsInLocal } from './WhoIsInLocal';
 
 const TAB = String.fromCharCode(9);
 const line = (typeId: number, name: string, type: string, distance: string) =>
@@ -159,6 +166,7 @@ beforeEach(async () => {
   resetScanReport();
   mocks.rows.clear();
   mocks.openKillmail.mockReset();
+  mocks.localFails = 0;
   mocks.characterId = null;
   mocks.location = null;
 });
@@ -255,15 +263,18 @@ describe('scan report on Pilot Lookup', () => {
     expect(fact('Can pin you').textContent).toContain('18 km');
   });
 
-  it('says No changes for an identical D-Scan', async () => {
+  it('shows no Since line for an identical D-Scan', async () => {
     show();
     paste(scan(SABRE));
     await waitFor(() => expect(fact('Closing in').textContent).toContain('Needs a second scan'));
     paste(scan(SABRE));
-    expect(await screen.findByText(/No changes/)).toBeTruthy();
+    await waitFor(() => expect(fact('Closing in').textContent).toContain('Nothing new on scan'));
+    expect(screen.queryByText('Since last paste:')).toBeNull();
   });
 
-  it('leaves a pasted fleet out of the counts and out of a share', async () => {
+  it('leaves a pasted fleet out of the counts and the comms line', async () => {
+    mocks.characterId = 1;
+    mocks.location = 30002537;
     const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
     show();
     paste(names.join('\n'));
@@ -276,10 +287,8 @@ describe('scan report on Pilot Lookup', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Hide 1 pilot' }));
     await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('0 of 1'));
     expect(comms()).not.toContain('Sabre');
-    const source = shareSource(useScanReport.getState(), useScanReport.getState().fleet);
-    expect(source.names).toEqual(['Ibo Kes']);
-    expect(source.scanText).not.toContain('Sabre');
-    expect(source.scanText).toContain('Stiletto');
+    expect(comms()).toContain('Stiletto');
+    expect(fact('Can pin you').textContent).not.toContain('Sabre');
   });
 
   it('does not paste an earlier routed list again on Back', async () => {
@@ -358,5 +367,79 @@ describe('a shared scan report', () => {
     );
     expect(screen.queryByText('Add Local')).toBeNull();
     expect(report()).not.toMatch(/\byour?\b/i);
+  });
+});
+
+describe('facts the report must not get wrong', () => {
+  it('retries an identical Local after a failure and shows no Since line meanwhile', async () => {
+    const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
+    show();
+    paste(names.join('\n'));
+    await settled();
+    mocks.localFails = 1;
+    paste([...names, 'Ibo Kes'].join('\n'));
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('?'));
+    expect(screen.queryByText('Since last paste:')).toBeNull();
+    paste([...names, 'Ibo Kes'].join('\n'));
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('1 of 2'));
+  });
+
+  it('offers no comms line when it would hold nothing but the time', async () => {
+    show();
+    paste([line(2488, 'Warrior II', 'Warrior II', '17 km'), PLANET].join('\n'));
+    await waitFor(() => expect(fact('Combat probes').textContent).toContain('0'));
+    expect(screen.queryByTestId('comms-line')).toBeNull();
+  });
+
+  it("names a cyno field with the scan's own type name", async () => {
+    show();
+    paste(scan(line(21094, 'Beacon', 'Cynosural Field I', '30 km')));
+    await waitFor(() => expect(fact('Can bring more').textContent).toContain('Cynosural Field I'));
+    expect(document.body.textContent).not.toContain('#21094');
+  });
+
+  it('warns that an old D-Scan is old on the signed-out page too', async () => {
+    const read = readDscanText(scan(SABRE));
+    if (read === null) throw new Error('expected a D-Scan');
+    const half = { id: 1, at: Date.now() - 3 * 60_000, system: null, previous: null };
+    render(
+      <MemoryRouter>
+        <ScanReport
+          report={{ local: null, scan: { ...half, paste: read }, latest: 'dscan' }}
+          audience="public"
+        />
+      </MemoryRouter>
+    );
+    expect(await screen.findByText('D-Scan is old, scan again')).toBeTruthy();
+  });
+});
+
+describe('Who is in Local', () => {
+  it('claims no one is dangerous only when every pilot was checked', () => {
+    const entry = (name: string, checked: boolean): ReportPilot => ({
+      name,
+      threat: checked ? 'low' : null,
+      checked,
+      pending: false,
+      corporationId: 1,
+      corporationName: 'Coldwater',
+      allianceId: null,
+      allianceName: null,
+      lastKillMs: null,
+      kills: [],
+      byDay: false,
+    });
+    const view = render(
+      <MemoryRouter>
+        <WhoIsInLocal pilots={[entry('a', true), entry('b', false)]} overflow={0} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByText('None dangerous')).toBeNull();
+    view.rerender(
+      <MemoryRouter>
+        <WhoIsInLocal pilots={[entry('a', true)]} overflow={0} />
+      </MemoryRouter>
+    );
+    expect(screen.getByText('None dangerous')).toBeTruthy();
   });
 });

@@ -97,3 +97,23 @@ describe('dscan snapshot', () => {
     expect(read).toMatchObject({ names: ['Fine Name'], scanAt: null, systemId: null });
   });
 });
+
+describe('an untrusted payload', () => {
+  const now = 1_000_000_000_000;
+  const read = (extra: object) =>
+    parseDscanSnapshot({ v: 1, text: '', names: ['Vex', 'vex', 'Mira'], ...extra }, now);
+
+  it('drops names that repeat', () => {
+    expect(read({})?.names).toEqual(['Vex', 'Mira']);
+  });
+
+  it('drops impossible and future times, allowing a small clock skew', () => {
+    expect(read({ localAt: 9e15 })?.localAt).toBeNull();
+    expect(read({ localAt: now + 3_600_000 })?.localAt).toBeNull();
+    expect(read({ localAt: now + 60_000 })?.localAt).toBe(now + 60_000);
+  });
+
+  it('caps the overflow count', () => {
+    expect(read({ overflow: Number.MAX_SAFE_INTEGER })?.overflow).toBe(10_000);
+  });
+});

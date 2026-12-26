@@ -2,9 +2,15 @@ import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 import { localOrgs, type ReportPilot } from '@/engine/pilotList/localReport';
 import { cx } from '@/lib/cx';
-import { R } from './text';
+import { REPORT } from './text';
 
-export function WhoIsInLocal({ pilots }: { pilots: readonly ReportPilot[] }) {
+export function WhoIsInLocal({
+  pilots,
+  overflow,
+}: {
+  pilots: readonly ReportPilot[];
+  overflow: number;
+}) {
   const { t } = useTranslation();
   const { orgs, others, corporations } = localOrgs(pilots);
   const entries = [
@@ -13,15 +19,16 @@ export function WhoIsInLocal({ pilots }: { pilots: readonly ReportPilot[] }) {
       name: org.name ?? t('travel.pilot.list.org.unnamed', { id: org.id }),
       count: org.count,
       dangerous: org.dangerous,
+      unknown: org.unknown,
     })),
-    ...(others.count > 0 ? [{ key: 'others', name: t(`${R}who.others`), ...others }] : []),
+    ...(others.count > 0 ? [{ key: 'others', name: t(`${REPORT}who.others`), ...others }] : []),
   ];
   return (
     <Panel
-      title={t(`${R}who.title`)}
-      meta={t(`${R}who.meta`, {
+      title={t(`${REPORT}who.title`)}
+      meta={t(`${REPORT}who.meta`, {
         pilots: t('travel.pilot.list.groupCount', { count: pilots.length }),
-        corporations: t(`${R}who.corporations`, { count: corporations }),
+        corporations: t(`${REPORT}who.corporations`, { count: corporations }),
       })}
       padded={false}
     >
@@ -45,7 +52,7 @@ export function WhoIsInLocal({ pilots }: { pilots: readonly ReportPilot[] }) {
             <span className={cx('text-xs', entry.dangerous > 0 ? 'text-danger' : 'text-text-dim')}>
               {entry.dangerous > 0
                 ? t('travel.pilot.list.org.dangerous', { count: entry.dangerous })
-                : t(`${R}who.noneDangerous`)}
+                : entry.unknown === 0 && overflow === 0 && t(`${REPORT}who.noneDangerous`)}
             </span>
           </li>
         ))}

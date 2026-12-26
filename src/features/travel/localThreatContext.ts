@@ -1,14 +1,17 @@
 import { create } from 'zustand';
+import type { KillSpace } from '@/engine/pilotList/killActivity';
 import type { PilotListRow } from './pilotListData';
 
 interface LocalThreatContextState {
   matesById: ReadonlyMap<number, number>;
-  set: (matesById: ReadonlyMap<number, number>) => void;
+  space: KillSpace | null | undefined;
+  set: (matesById: ReadonlyMap<number, number>, space: KillSpace | null | undefined) => void;
 }
 
 export const useLocalThreatContext = create<LocalThreatContextState>((set) => ({
   matesById: new Map(),
-  set: (matesById) => set({ matesById }),
+  space: undefined,
+  set: (matesById, space) => set({ matesById, space }),
 }));
 
 export function orgMatesOf(rows: readonly PilotListRow[]): Map<number, number> {

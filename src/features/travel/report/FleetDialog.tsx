@@ -4,7 +4,7 @@ import { Button, Modal, TextArea } from '@/components/ui';
 import { parseFleetPaste } from '@/engine/pilotList/fleetPaste';
 import { useScanReport } from './reportStore';
 import type { ShipData } from './shipData';
-import { R } from './text';
+import { REPORT } from './text';
 
 export function FleetDialog({
   open,
@@ -29,7 +29,7 @@ export function FleetDialog({
     <Modal
       open={open}
       onClose={close}
-      title={t(`${R}fleet.title`)}
+      title={t(`${REPORT}fleet.title`)}
       dirty={text !== ''}
       footer={
         <div className="flex flex-wrap justify-end gap-2">
@@ -42,19 +42,19 @@ export function FleetDialog({
               close();
             }}
           >
-            {t(`${R}fleet.hide`, { count: members.length })}
+            {t(`${REPORT}fleet.hide`, { count: members.length })}
           </Button>
         </div>
       }
     >
       <div className="space-y-2">
         <p id="fleet-paste-hint" className="text-sm text-text-dim">
-          {t(`${R}fleet.hint`)}
+          {t(`${REPORT}fleet.hint`)}
         </p>
         <TextArea
           rows={8}
           mono
-          aria-label={t(`${R}fleet.label`)}
+          aria-label={t(`${REPORT}fleet.label`)}
           aria-describedby="fleet-paste-hint"
           value={text}
           onChange={(event) => setText(event.target.value)}

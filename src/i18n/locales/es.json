@@ -20947,7 +20947,8 @@
           "editLabel": "Tu nave: {{name}}, cambiar",
           "notSet": "Sin definir",
           "unsetNote": "Contando naves de daño de tamaño crucero o mayor.",
-          "grantTitle": "Tu nave actual aún no está compartida"
+          "grantTitle": "Tu nave actual aún no está compartida",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "Capitales",
@@ -21041,12 +21042,6 @@
             "massLeftOut_many": "{{count}} naves fuera del total.",
             "massLeftOut_other": "{{count}} naves fuera del total."
           }
-        },
-        "since": {
-          "title": "Desde tu último escaneo en este dispositivo",
-          "none": "No hay ningún escaneo anterior guardado. Pega otro para ver quién llegó o se fue.",
-          "unchanged": "Los mismos cascos que en tu último escaneo.",
-          "note": "Guardado localmente, solo el último escaneo."
         },
         "boardLabel": "Flota por rol",
         "legendEntry": "{{count}} ({{percent}}%)",
@@ -21249,7 +21244,8 @@
           "lastKill": "Última baja {{age}}",
           "noKills": "Sin bajas recientes",
           "pasteScan_absent": "No está en este informe",
-          "pasteLocal_absent": "No está en este informe"
+          "pasteLocal_absent": "No está en este informe",
+          "noneClosing": "Nada se acerca"
         },
         "andMore_one": "y {{count}} más",
         "andMore_many": "y {{count}} más",
@@ -21271,12 +21267,14 @@
           "includeLocation": "Incluir ubicación",
           "copy": "Copiar para comms",
           "copied": "Copiado",
-          "copyFailed": "No se pudo copiar. Selecciona la línea y cópiala tú."
+          "copyFailed": "No se pudo copiar. Selecciona la línea y cópiala tú.",
+          "line": "{{head}}: {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}}: {{names}}"
         },
         "tagDangerous": "{{name}} (peligroso)",
         "since": {
           "title": "Desde el último pegado:",
-          "none": "Sin cambios",
           "nowOnGrid": "{{name}} ahora en tu grid.",
           "nowOnGrid_shared": "{{name}} ahora en el grid.",
           "closer": "{{name}} más cerca.",
@@ -21287,7 +21285,8 @@
           "fewer_many": "{{count}} {{name}} menos.",
           "fewer_other": "{{count}} {{name}} menos.",
           "joined": "Han entrado: {{names}}.",
-          "left": "Han salido: {{names}}."
+          "left": "Han salido: {{names}}.",
+          "noDistance": "{{name}} ahora sin distancia."
         },
         "threats": {
           "title": "Amenazas",
@@ -21310,7 +21309,8 @@
           "added": "Añadido",
           "fewer_one": "{{count}} menos",
           "fewer_many": "{{count}} menos",
-          "fewer_other": "{{count}} menos"
+          "fewer_other": "{{count}} menos",
+          "noDistance": "Ahora sin distancia"
         },
         "changeShip": "Cambiar",
         "who": {
@@ -21333,7 +21333,8 @@
           "class": "Clase",
           "distance": "Distancia",
           "gone": "No está en este escaneo: {{list}}. Puede haberse ido o estar fuera de tu alcance o ángulo de escaneo.",
-          "gone_shared": "No está en este escaneo: {{list}}. Puede haberse ido o estar fuera del alcance o ángulo de escaneo."
+          "gone_shared": "No está en este escaneo: {{list}}. Puede haberse ido o estar fuera del alcance o ángulo de escaneo.",
+          "unread": "En el escaneo, distancia ilegible"
         },
         "fleet": {
           "title": "Tu flota",
@@ -21344,7 +21345,8 @@
           "label": "Miembros de la flota",
           "hide_one": "Ocultar {{count}} piloto",
           "hide_many": "Ocultar {{count}} pilotos",
-          "hide_other": "Ocultar {{count}} pilotos"
+          "hide_other": "Ocultar {{count}} pilotos",
+          "lead": "Tu flota:"
         },
         "add": {
           "scanTitle": "Añade el D-Scan",
@@ -21355,7 +21357,9 @@
         "folded_one": "{{count}} piloto más, calificado como Bajo o Tranquilo",
         "folded_many": "{{count}} pilotos más, calificados como Bajo o Tranquilo",
         "folded_other": "{{count}} pilotos más, calificados como Bajo o Tranquilo",
-        "share": "Compartir enlace"
+        "share": "Compartir enlace",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". "
       }
     },
     "pickSystem": "Elige un sistema",

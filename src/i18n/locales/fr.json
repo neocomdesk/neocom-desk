@@ -20947,7 +20947,8 @@
           "editLabel": "Votre vaisseau : {{name}}, modifier",
           "notSet": "Non défini",
           "unsetNote": "Compte les vaisseaux de dégâts de taille croiseur et plus.",
-          "grantTitle": "Votre vaisseau actuel n'est pas encore partagé"
+          "grantTitle": "Votre vaisseau actuel n'est pas encore partagé",
+          "lead": "{{label}} :"
         },
         "role": {
           "capitals": "Vaisseaux capitaux",
@@ -21041,12 +21042,6 @@
             "massLeftOut_many": "{{count}} vaisseaux exclus du total.",
             "massLeftOut_other": "{{count}} vaisseaux exclus du total."
           }
-        },
-        "since": {
-          "title": "Depuis votre dernier scan sur cet appareil",
-          "none": "Aucun scan antérieur enregistré. Collez-en un autre pour voir qui est arrivé ou parti.",
-          "unchanged": "Mêmes coques que lors de votre dernier scan.",
-          "note": "Enregistré localement, dernier scan seulement."
         },
         "boardLabel": "Flotte par rôle",
         "legendEntry": "{{count}} ({{percent}} %)",
@@ -21249,7 +21244,8 @@
           "lastKill": "Dernier kill {{age}}",
           "noKills": "Aucun kill récent",
           "pasteScan_absent": "Absent de ce rapport",
-          "pasteLocal_absent": "Absent de ce rapport"
+          "pasteLocal_absent": "Absent de ce rapport",
+          "noneClosing": "Rien ne se rapproche"
         },
         "andMore_one": "et {{count}} de plus",
         "andMore_many": "et {{count}} de plus",
@@ -21271,12 +21267,14 @@
           "includeLocation": "Inclure la position",
           "copy": "Copier pour les comms",
           "copied": "Copié",
-          "copyFailed": "Copie impossible. Sélectionnez la ligne et copiez-la."
+          "copyFailed": "Copie impossible. Sélectionnez la ligne et copiez-la.",
+          "line": "{{head}} : {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}} : {{names}}"
         },
         "tagDangerous": "{{name}} (dangereux)",
         "since": {
           "title": "Depuis le dernier collage :",
-          "none": "Aucun changement",
           "nowOnGrid": "{{name}} maintenant sur votre grille.",
           "nowOnGrid_shared": "{{name}} maintenant sur la grille.",
           "closer": "{{name}} plus proche.",
@@ -21287,7 +21285,8 @@
           "fewer_many": "{{count}} {{name}} de moins.",
           "fewer_other": "{{count}} {{name}} de moins.",
           "joined": "Arrivées : {{names}}.",
-          "left": "Départs : {{names}}."
+          "left": "Départs : {{names}}.",
+          "noDistance": "{{name}} désormais sans distance."
         },
         "threats": {
           "title": "Menaces",
@@ -21310,7 +21309,8 @@
           "added": "Ajouté",
           "fewer_one": "{{count}} de moins",
           "fewer_many": "{{count}} de moins",
-          "fewer_other": "{{count}} de moins"
+          "fewer_other": "{{count}} de moins",
+          "noDistance": "Désormais sans distance"
         },
         "changeShip": "Modifier",
         "who": {
@@ -21333,7 +21333,8 @@
           "class": "Classe",
           "distance": "Distance",
           "gone": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de votre portée ou de votre angle de scan.",
-          "gone_shared": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de portée ou d’angle de scan."
+          "gone_shared": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de portée ou d’angle de scan.",
+          "unread": "Sur le scan, distance illisible"
         },
         "fleet": {
           "title": "Votre flotte",
@@ -21344,7 +21345,8 @@
           "label": "Membres de la flotte",
           "hide_one": "Masquer {{count}} pilote",
           "hide_many": "Masquer {{count}} pilotes",
-          "hide_other": "Masquer {{count}} pilotes"
+          "hide_other": "Masquer {{count}} pilotes",
+          "lead": "Votre flotte :"
         },
         "add": {
           "scanTitle": "Ajoutez le D-Scan",
@@ -21355,7 +21357,9 @@
         "folded_one": "{{count}} autre pilote, noté Faible ou Calme",
         "folded_many": "{{count}} autres pilotes, notés Faible ou Calme",
         "folded_other": "{{count}} autres pilotes, notés Faible ou Calme",
-        "share": "Partager le lien"
+        "share": "Partager le lien",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". "
       }
     },
     "pickSystem": "Choisir un système",

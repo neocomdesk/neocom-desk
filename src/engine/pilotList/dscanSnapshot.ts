@@ -1,3 +1,4 @@
+import { MINUTE_MS } from '@/lib/age';
 import { isPilotName, MAX_LOCAL_NAMES, readDscanText, type DscanRow } from './parsePilotPaste';
 
 export const DSCAN_SNAPSHOT_VERSION = 1;
@@ -40,12 +41,24 @@ export interface ReadSnapshot {
 const positive = (value: unknown): number | null =>
   typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null;
 
-const namesOf = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value
-        .filter((name): name is string => typeof name === 'string' && isPilotName(name))
-        .slice(0, MAX_LOCAL_NAMES)
-    : [];
+function namesOf(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Map<string, string>();
+  for (const name of value) {
+    if (typeof name !== 'string' || !isPilotName(name) || seen.has(name.toLowerCase())) continue;
+    seen.set(name.toLowerCase(), name);
+  }
+  return [...seen.values()].slice(0, MAX_LOCAL_NAMES);
+}
+
+const MAX_DATE_MS = 8.64e15;
+const CLOCK_SKEW_MS = 5 * MINUTE_MS;
+const MAX_OVERFLOW = 10_000;
+
+function pastTime(value: unknown, now: number): number | null {
+  const time = positive(value);
+  return time === null || time > Math.min(MAX_DATE_MS, now + CLOCK_SKEW_MS) ? null : time;
+}
 
 export function buildDscanSnapshot(source: SnapshotSource): BuildDscanSnapshotResult {
   const scan = source.scanText === null ? null : readDscanText(source.scanText);
@@ -66,7 +79,10 @@ export function buildDscanSnapshot(source: SnapshotSource): BuildDscanSnapshotRe
   return { ok: true, value };
 }
 
-export function parseDscanSnapshot(payload: unknown): ReadSnapshot | null {
+export function parseDscanSnapshot(
+  payload: unknown,
+  now: number = Date.now()
+): ReadSnapshot | null {
   if (typeof payload !== 'object' || payload === null) return null;
   const raw = payload as Record<string, unknown>;
   if (raw.v !== DSCAN_SNAPSHOT_VERSION || typeof raw.text !== 'string') return null;
@@ -79,9 +95,9 @@ export function parseDscanSnapshot(payload: unknown): ReadSnapshot | null {
     typeIds: scan?.typeIds ?? [],
     rows: scan?.rows ?? [],
     names,
-    overflow: names.length > 0 ? (positive(raw.overflow) ?? 0) : 0,
-    scanAt: positive(raw.scanAt),
-    localAt: positive(raw.localAt),
+    overflow: names.length > 0 ? Math.min(positive(raw.overflow) ?? 0, MAX_OVERFLOW) : 0,
+    scanAt: pastTime(raw.scanAt, now),
+    localAt: pastTime(raw.localAt, now),
     systemId: positive(raw.systemId),
   };
 }

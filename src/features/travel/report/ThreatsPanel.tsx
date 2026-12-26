@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
 import * as Icon from '@/components/ui/icons';
-import type { Concern, ThreatHull } from '@/engine/pilotList/dscanThreats';
+import type { Concern, ThreatHull, Where } from '@/engine/pilotList/dscanThreats';
+import { formatDistanceRange } from '@/engine/pilotList/formatDistanceKm';
 import { hullSightings, type ReportPilot } from '@/engine/pilotList/localReport';
-import { changeLabel, type ScanChanges } from '@/engine/pilotList/scanCompare';
+import { rowLabels, type ScanChanges } from '@/engine/pilotList/scanCompare';
 import { cx } from '@/lib/cx';
 import { openKillmail } from '@/stores/entityInfoNavigator';
-import { killAge, rangeText, R } from './text';
+import { killAge, REPORT } from './text';
 
 const CONCERN: Record<Concern, { tone: string; glyph: typeof Icon.Warn }> = {
   pin: { tone: 'text-danger', glyph: Icon.SeverityCritical },
@@ -40,22 +41,32 @@ export function ThreatsPanel({
   return (
     <Panel
       title={
-        shipName === null ? t(`${R}threats.title`) : t(`${R}threats.titleShip`, { ship: shipName })
+        shipName === null
+          ? t(`${REPORT}threats.title`)
+          : t(`${REPORT}threats.titleShip`, { ship: shipName })
       }
-      meta={t(`${R}threats.meta`, { grid: onGrid, scan: total - onGrid, context: voice })}
+      meta={t(`${REPORT}threats.meta`, { grid: onGrid, scan: total - onGrid, context: voice })}
       padded={false}
     >
       <ol className="divide-y divide-line">
         {threats.map((hull) => {
           const name = nameOf(hull.typeId);
-          const range = rangeText(hull.minKm, hull.maxKm);
+          const range = formatDistanceRange(hull.minKm, hull.maxKm);
+          const where: Where = hull.onGrid > 0 ? 'on' : hull.unreadable ? 'unread' : 'off';
           const change = changes?.hulls.find((c) => c.typeId === hull.typeId);
-          const label = change === undefined ? null : changeLabel(change);
+          const labels =
+            change === undefined
+              ? []
+              : rowLabels(
+                  change,
+                  where,
+                  threats.some((other) => other.typeId === hull.typeId && other.onGrid > 0)
+                ).filter((label) => label !== 'gone');
           const { tone, glyph: Glyph } = CONCERN[hull.concern];
           const { sightings, more } = hullSightings(pilots, hull.typeId, now);
           return (
             <li
-              key={hull.typeId}
+              key={`${hull.typeId}-${where}`}
               className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm lg:grid-cols-[4.5rem_16rem_9rem_minmax(0,1fr)] lg:items-center"
             >
               <span
@@ -64,27 +75,30 @@ export function ThreatsPanel({
                   range === null ? 'text-text-dim' : 'font-semibold text-text'
                 )}
               >
-                {range ?? t(`${R}threats.onScan`)}
+                {range ?? (hull.unreadable ? '?' : t(`${REPORT}threats.onScan`))}
               </span>
               <span className="min-w-0">
                 <span className="font-semibold">{name}</span>
                 {hull.count > 1 && <span className="ml-1.5 text-text-dim">×{hull.count}</span>}{' '}
                 <span className="text-xs text-text-dim">{groupLabel(hull.groupId)}</span>
-                {label !== null && label !== 'gone' && (
-                  <span className="ml-2 text-xs font-medium text-warning">
-                    {t(`${R}change.${label}`, { count: change?.fewer })}
+                {labels.map((label) => (
+                  <span
+                    key={label}
+                    className="ml-2 text-xs font-medium whitespace-nowrap text-warning"
+                  >
+                    {t(`${REPORT}change.${label}`, { count: change?.fewer })}
                   </span>
-                )}
+                ))}
               </span>
               <span className={cx('inline-flex items-center gap-1.5 text-xs', tone)}>
                 <Glyph size={Icon.ICON_SIZE.sm} aria-hidden />
-                {t(`${R}concern.${hull.concern}`, { context: voice })}
+                {t(`${REPORT}concern.${hull.concern}`, { context: voice })}
               </span>
               {sightings.length > 0 && (
                 <ul className="col-span-2 col-start-2 flex flex-wrap gap-x-4 text-xs text-text-dim lg:col-span-1 lg:col-start-4">
                   {sightings.map((sighting) => {
                     const age = killAge(now, sighting.timeMs, sighting.byDay, t);
-                    const text = t(`${R}threats.kill`, { age });
+                    const text = t(`${REPORT}threats.kill`, { age });
                     const { killmailId, hash } = sighting;
                     return (
                       <li key={sighting.name}>
@@ -95,7 +109,7 @@ export function ThreatsPanel({
                           <button
                             type="button"
                             className="text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                            aria-label={t(`${R}threats.openKill`, {
+                            aria-label={t(`${REPORT}threats.openKill`, {
                               pilot: sighting.name,
                               hull: name,
                               age,

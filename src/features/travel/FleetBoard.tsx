@@ -1,8 +1,7 @@
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { useCallback, useId, useMemo, useState } from 'react';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState, LoadFailedState, Spinner } from '@/components/ui';
+import { EmptyState } from '@/components/ui';
 import { focusRingInsetClassName, rowInteractiveClassName } from '@/components/ui/controlStyles';
 import { Caret } from '@/components/ui/Disclosure';
 import {
@@ -11,16 +10,13 @@ import {
   laneOffset,
   type DscanRole,
   type FleetBoard as FleetBoardData,
-  type FleetHull,
   type FleetRole,
 } from '@/engine/pilotList/dscanRoles';
 import { formatDistanceKm as formatKm } from '@/engine/pilotList/formatDistanceKm';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
-import type { HullCount } from '@/engine/pilotList/dscanWorth';
-import { wormholeSizeForShipGroup } from '@/engine/route/hullWormholeSize';
 import { cx } from '@/lib/cx';
 import { DscanMeta } from './DscanMeta';
-import { loadShipData, shipHulls } from './report/shipData';
+import { shipHulls, type ShipData } from './report/shipData';
 import { useHoleSizes } from './useHoleSizes';
 
 const ROLE_COLOUR: Record<DscanRole, string> = {
@@ -33,69 +29,23 @@ const ROLE_COLOUR: Record<DscanRole, string> = {
   structures: 'var(--color-kind-moon-chunk)',
 };
 
-function formatRange(hull: FleetHull): string | null {
-  if (hull.minKm === null || hull.maxKm === null) return null;
-  const min = Math.round(hull.minKm);
-  const max = Math.round(hull.maxKm);
-  return min === max ? formatKm(hull.minKm) : `${formatKm(hull.minKm)} – ${formatKm(hull.maxKm)}`;
-}
-
-interface Loaded {
-  board: FleetBoardData;
-  names: ReadonlyMap<number, string>;
-}
-
 export function FleetBoard({
   rows,
-  previous = null,
-  trackHistory = false,
+  ships,
   wormholeSpace = false,
 }: {
   rows: readonly DscanRow[];
-  previous?: HullCount[] | null;
-  trackHistory?: boolean;
+  ships: ShipData;
   wormholeSpace?: boolean;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const lanesId = useId();
-  const rowsKey = rows.map((r) => `${r.typeId}|${r.name}|${r.distanceKm}`).join(',');
-
-  const [held, setHeld] = useState({ key: rowsKey, rows });
-  if (held.key !== rowsKey) setHeld({ key: rowsKey, rows });
-  const heldRows = held.rows;
-  const loader = useCallback(async (): Promise<Loaded> => {
-    const ships = await loadShipData();
-    const board = buildFleetBoard(heldRows, ships.infoOf);
-    const names = new Map<number, string>();
-    for (const role of board.roles) {
-      for (const { typeId } of role.hulls) names.set(typeId, ships.nameOf(typeId));
-    }
-    return { board, names };
-  }, [heldRows]);
-  const load = useKeyedLoad(rowsKey, loader);
-  const loaded = load.data;
-
-  const hulls = useMemo(() => (loaded === undefined ? [] : shipHulls(loaded.board)), [loaded]);
+  const board = useMemo(() => buildFleetBoard(rows, ships.infoOf), [rows, ships]);
+  const hulls = useMemo(() => shipHulls(board), [board]);
   const holes = useHoleSizes(hulls, wormholeSpace);
+  const names = new Map(hulls.map(({ typeId }) => [typeId, ships.nameOf(typeId)]));
 
-  if (load.status === 'failed') {
-    return (
-      <LoadFailedState
-        title={t('common.loadFailed.fleetBoard')}
-        onRetry={load.retry}
-        className="py-10"
-      />
-    );
-  }
-  if (loaded === undefined) {
-    return (
-      <div className="flex justify-center py-10">
-        <Spinner label={t('common.loading')} />
-      </div>
-    );
-  }
-  const { board, names } = loaded;
   if (board.roles.length === 0) {
     return (
       <EmptyState
@@ -113,18 +63,7 @@ export function FleetBoard({
         lanesId={lanesId}
         onToggle={() => setExpanded((open) => !open)}
       />
-      <div className="grid gap-3 md:grid-cols-2">
-        {board.roles.map((r) => (
-          <RoleCard key={r.role} role={r} names={names} wormholeSpace={wormholeSpace} />
-        ))}
-      </div>
-      <DscanMeta
-        hulls={hulls}
-        names={names}
-        trackHistory={trackHistory}
-        previous={previous}
-        holes={holes}
-      />
+      <DscanMeta hulls={hulls} names={names} holes={holes} />
       {board.leftOut > 0 && (
         <p className="text-xs text-text-dim">
           {t('travel.pilot.dscan.leftOut', { count: board.leftOut })}
@@ -196,72 +135,6 @@ function ShareBar({
         {expanded && <Lanes roles={board.roles} />}
       </div>
     </div>
-  );
-}
-
-function RoleCard({
-  role,
-  names,
-  wormholeSpace,
-}: {
-  role: FleetRole;
-  names: ReadonlyMap<number, string>;
-  wormholeSpace: boolean;
-}) {
-  const { t } = useTranslation();
-  const label = t(`travel.pilot.dscan.role.${role.role}`);
-  return (
-    <section aria-label={label} className="rounded-xs border border-line">
-      <h3 className="flex items-center gap-2 border-b border-line bg-panel-2 px-3 py-1.5 text-sm font-semibold text-text">
-        <span
-          aria-hidden="true"
-          style={{ backgroundColor: ROLE_COLOUR[role.role] }}
-          className="size-2.5 shrink-0 rounded-xs"
-        />
-        {label} <span className="font-normal text-text-dim tabular-nums">{role.total}</span>
-      </h3>
-      <ul className="divide-y divide-line px-3">
-        {role.hulls.map((hull) => {
-          const range = formatRange(hull);
-          const group =
-            hull.groupId === null
-              ? ''
-              : t(`travel.pilot.dscan.group.${hull.groupId}`, { defaultValue: '' });
-          const holeSize =
-            wormholeSpace && hull.groupId !== null ? wormholeSizeForShipGroup(hull.groupId) : null;
-          const sub = [
-            group,
-            holeSize === null
-              ? ''
-              : t('travel.pilot.dscan.holeSize', { size: t(`travel.thera.size.${holeSize}`) }),
-            hull.nameHint === null
-              ? ''
-              : t('travel.pilot.dscan.nameHint', {
-                  count: hull.nameHint.count,
-                  name: hull.nameHint.name,
-                }),
-          ].filter((part) => part !== '');
-          return (
-            <li key={hull.typeId} className="flex items-baseline gap-2 py-1.5 text-sm">
-              <span className="w-6 shrink-0 text-right text-text-dim tabular-nums">
-                {hull.count}
-              </span>
-              <span className="min-w-0 flex-1">
-                {names.get(hull.typeId)}
-                {sub.length > 0 && (
-                  <span className="block text-xs text-text-dim">{sub.join(' · ')}</span>
-                )}
-              </span>
-              {range !== null && (
-                <span className="shrink-0 text-xs whitespace-nowrap text-text-dim tabular-nums">
-                  {range}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

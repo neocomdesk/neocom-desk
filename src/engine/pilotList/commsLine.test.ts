@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capLists, COMMS_MAX_CHARS, eveClock } from './commsLine';
+import { capLists, COMMS_MAX_CHARS } from './commsLine';
 
 const render = ([ships, names]: number[]) =>
   `${Array.from({ length: ships }, (_, i) => `Ship${i}`).join(', ')}|${Array.from(
@@ -22,11 +22,5 @@ describe('capLists', () => {
 
   it('never drops a list entirely', () => {
     expect(capLists([5, 5], render, 1)).toBe(render([1, 1]));
-  });
-});
-
-describe('eveClock', () => {
-  it('reads the time in EVE time (UTC)', () => {
-    expect(eveClock(Date.UTC(2026, 11, 25, 19, 4, 59))).toBe('19:04');
   });
 });

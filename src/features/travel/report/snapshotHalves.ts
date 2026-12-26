@@ -1,5 +1,5 @@
 import type { ReadSnapshot } from '@/engine/pilotList/dscanSnapshot';
-import type { DscanPaste, LocalPaste } from './reportStore';
+import type { DscanPaste, LocalPaste } from '@/engine/pilotList/parsePilotPaste';
 
 export function snapshotPastes(snapshot: ReadSnapshot): {
   scan: DscanPaste | null;

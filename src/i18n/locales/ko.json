@@ -18999,7 +18999,8 @@
           "editLabel": "내 함선: {{name}}, 변경",
           "notSet": "설정 안 됨",
           "unsetNote": "크루저급 이상의 공격 함선을 세고 있어요.",
-          "grantTitle": "현재 함선이 아직 공유되지 않았어요"
+          "grantTitle": "현재 함선이 아직 공유되지 않았어요",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "캐피탈",
@@ -19087,12 +19088,6 @@
             "mass": "선체 무게는 최소 {{mass}} t예요 (피팅, 추진 모듈, 화물 제외).",
             "massLeftOut_other": "함선 {{count}}척은 합계에서 제외했어요."
           }
-        },
-        "since": {
-          "title": "이 기기에서의 지난 스캔 이후",
-          "none": "저장된 이전 스캔이 없어요. 하나 더 붙여넣으면 누가 도착하거나 떠났는지 볼 수 있어요.",
-          "unchanged": "지난 스캔과 같은 선체예요.",
-          "note": "로컬에 저장되며, 마지막 스캔만 보관해요."
         },
         "boardLabel": "역할별 함대",
         "legendEntry": "{{count}} ({{percent}}%)",
@@ -19265,7 +19260,8 @@
           "lastKill": "마지막 킬 {{age}}",
           "noKills": "최근 킬 없음",
           "pasteScan_absent": "이 보고서에 없음",
-          "pasteLocal_absent": "이 보고서에 없음"
+          "pasteLocal_absent": "이 보고서에 없음",
+          "noneClosing": "접근 없음"
         },
         "andMore_other": "외 {{count}}",
         "onScanLower": "스캔에 있음",
@@ -19283,19 +19279,22 @@
           "includeLocation": "위치 포함",
           "copy": "콤스용 복사",
           "copied": "복사됨",
-          "copyFailed": "복사하지 못했어요. 줄을 선택해 직접 복사하세요."
+          "copyFailed": "복사하지 못했어요. 줄을 선택해 직접 복사하세요.",
+          "line": "{{head}}: {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}}: {{names}}"
         },
         "tagDangerous": "{{name}} (위험)",
         "since": {
           "title": "지난 붙여넣기 이후:",
-          "none": "변화 없음",
           "nowOnGrid": "{{name}}이(가) 이제 내 그리드에 있어요.",
           "nowOnGrid_shared": "{{name}}이(가) 이제 그리드에 있어요.",
           "closer": "{{name}}이(가) 더 가까워졌어요.",
           "added_other": "{{name}} {{count}}척 추가.",
           "fewer_other": "{{name}} {{count}}척 감소.",
           "joined": "{{names}} 입장.",
-          "left": "{{names}} 퇴장."
+          "left": "{{names}} 퇴장.",
+          "noDistance": "{{name}}: 이제 거리 없음."
         },
         "threats": {
           "title": "위협",
@@ -19316,7 +19315,8 @@
         "change": {
           "nowOnGrid": "이제 그리드",
           "added": "추가됨",
-          "fewer_other": "{{count}}척 감소"
+          "fewer_other": "{{count}}척 감소",
+          "noDistance": "거리 없음"
         },
         "changeShip": "변경",
         "who": {
@@ -19337,7 +19337,8 @@
           "class": "종류",
           "distance": "거리",
           "gone": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요.",
-          "gone_shared": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요."
+          "gone_shared": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요.",
+          "unread": "스캔에 있음, 거리를 읽을 수 없음"
         },
         "fleet": {
           "title": "내 플릿",
@@ -19346,7 +19347,8 @@
           "clear": "지우기",
           "hint": "플릿 창에서 전원을 선택해 복사한 뒤 여기에 붙여넣으세요. 파일럿 이름만 있어도 돼요. 이번 세션에만 보관돼요.",
           "label": "플릿 구성원",
-          "hide_other": "{{count}}명 숨기기"
+          "hide_other": "{{count}}명 숨기기",
+          "lead": "내 함대:"
         },
         "add": {
           "scanTitle": "D-스캔 추가",
@@ -19355,7 +19357,9 @@
           "localHint": "누가 위험한지 보여줘요. 게임에서 로컬 구성원 목록의 이름을 클릭하고 Ctrl+A, Ctrl+C를 누른 뒤 이 페이지 아무 곳에나 붙여넣으세요."
         },
         "folded_other": "그 외 {{count}}명 (낮음 또는 조용)",
-        "share": "링크 공유"
+        "share": "링크 공유",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". "
       }
     },
     "pickSystem": "항성계 선택",

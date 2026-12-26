@@ -15,7 +15,3 @@ export function capLists(
   }
   return line;
 }
-
-export function eveClock(ms: number): string {
-  return new Date(ms).toISOString().slice(11, 16);
-}

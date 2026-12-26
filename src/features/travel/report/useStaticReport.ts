@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
-import type { DscanPaste, LocalPaste, SystemFix } from './reportStore';
+import type { DscanPaste, LocalPaste } from '@/engine/pilotList/parsePilotPaste';
+import type { SystemFix } from './reportStore';
 import { systemFromScan } from './resolveSystem';
-import type { ShownReport } from './ScanReport';
+import type { ShownReport } from './useReportModel';
 
 export interface StaticPastes {
   scan: DscanPaste | null;

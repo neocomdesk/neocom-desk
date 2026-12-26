@@ -1,6 +1,5 @@
 import { useCallback } from 'react';
-import { buildFleetBoard, type FleetBoard } from '@/engine/pilotList/dscanRoles';
-import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
+import type { FleetBoard } from '@/engine/pilotList/dscanRoles';
 import type { HullCount } from '@/engine/pilotList/dscanWorth';
 import type { InfoOf } from '@/engine/pilotList/dscanThreats';
 import { SHIP_CATEGORY_ID } from '@/sde/categories';
@@ -49,6 +48,3 @@ export function shipHulls(board: FleetBoard): HullCount[] {
     .filter((r) => r.role !== 'drones' && r.role !== 'structures')
     .flatMap((r) => r.hulls.map(({ typeId, count }) => ({ typeId, count })));
 }
-
-export const hullCounts = (rows: readonly DscanRow[], infoOf: InfoOf) =>
-  shipHulls(buildFleetBoard(rows, infoOf));

@@ -46,7 +46,9 @@ export function PilotProfileView(props: PilotProfileViewProps) {
   const index = usePilotIndex(characterId, props.profile.corporationId);
   const weekHours = index === null || index === 'loading' ? null : index.weekHours;
   const now = useNow();
-  const hereSpace = useHereSpace().space;
+  const ownSpace = useHereSpace().space;
+  const reportSpace = useLocalThreatContext((state) => state.space);
+  const hereSpace = reportSpace === undefined ? ownSpace : reportSpace;
   const orgMatesHere = useLocalThreatContext((state) => state.matesById.get(characterId) ?? null);
   const pilotStats = stats?.kind === 'stats' ? stats.stats : null;
   const zkillDown = stats?.kind === 'failed';

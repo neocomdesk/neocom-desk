@@ -2,7 +2,6 @@ import { useActiveCharacter } from '@/stores/activeCharacter';
 import { DscanShareControl } from '../DscanShareControl';
 import { useScanReport } from './reportStore';
 import { ScanReport } from './ScanReport';
-import { shareSource } from './shareSource';
 import { useSettleHalves } from './useSettleHalves';
 
 export function OwnReport() {
@@ -17,12 +16,9 @@ export function OwnReport() {
       report={{ local, scan, latest }}
       audience="own"
       fleet={fleet}
-      share={
+      share={(source) =>
         (local !== null || scan !== null) && (
-          <DscanShareControl
-            source={shareSource({ local, scan }, fleet)}
-            characterId={characterId}
-          />
+          <DscanShareControl source={source} characterId={characterId} />
         )
       }
     />

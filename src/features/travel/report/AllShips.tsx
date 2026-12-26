@@ -2,30 +2,36 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DataTable } from '@/components/ui';
 import { Disclosure } from '@/components/ui/Disclosure';
-import { tableRows } from '@/engine/pilotList/dscanThreats';
-import type { HullCount } from '@/engine/pilotList/dscanWorth';
+import { buildFleetBoard } from '@/engine/pilotList/dscanRoles';
+import { tableRows, type Where } from '@/engine/pilotList/dscanThreats';
+import { formatDistanceRange } from '@/engine/pilotList/formatDistanceKm';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
 import type { ScanChanges } from '@/engine/pilotList/scanCompare';
+import { wormholeSizeForShipGroup } from '@/engine/route/hullWormholeSize';
 import { FleetBoard } from '../FleetBoard';
 import type { ShipData } from './shipData';
-import { rangeText, R } from './text';
+import { REPORT } from './text';
+
+const HEADER: Record<Where, string> = {
+  on: 'all.onGrid',
+  off: 'all.offGrid',
+  unread: 'all.unread',
+};
 
 export function AllShips({
   rows,
   ships,
   changes,
-  previous,
-  trackHistory,
   wormholeSpace,
+  nameOf,
   groupLabel,
   voice,
 }: {
   rows: readonly DscanRow[];
   ships: ShipData;
   changes: ScanChanges | null | undefined;
-  previous: HullCount[] | null | undefined;
-  trackHistory: boolean;
   wormholeSpace: boolean;
+  nameOf: (typeId: number) => string;
   groupLabel: (groupId: number) => string;
   voice: string | undefined;
 }) {
@@ -33,31 +39,28 @@ export function AllShips({
   const [open, setOpen] = useState(false);
   const listed = tableRows(rows, ships.infoOf);
   const total = listed.reduce((sum, row) => sum + row.count, 0);
-  const board = (
-    <FleetBoard
-      rows={rows}
-      previous={previous}
-      trackHistory={trackHistory}
-      wormholeSpace={wormholeSpace}
-    />
-  );
+  const board = <FleetBoard rows={rows} ships={ships} wormholeSpace={wormholeSpace} />;
   if (total === 0) return board;
+  const hints = new Map(
+    buildFleetBoard(rows, ships.infoOf).roles.flatMap((role) =>
+      role.hulls.map((hull) => [hull.typeId, hull.nameHint] as const)
+    )
+  );
   const gone = (changes?.hulls ?? []).filter((change) => change.fewer > 0);
-  const label = t(`${R}all.title`);
+  const label = t(`${REPORT}all.title`);
   return (
     <Disclosure
-      label={t(`${R}all.titleCount`, { total })}
+      label={t(`${REPORT}all.titleCount`, { total })}
       expanded={open}
       onToggle={() => setOpen((value) => !value)}
     >
       <DataTable
         label={label}
         rows={listed}
-        rowKey={(row) => `${row.typeId}-${row.onGrid}`}
+        rowKey={(row) => `${row.typeId}-${row.where}`}
         groupBy={{
-          key: (row) => (row.onGrid ? 'on' : 'off'),
-          renderHeader: (group) =>
-            t(group[0].onGrid ? `${R}all.onGrid` : `${R}all.offGrid`, { context: voice }),
+          key: (row) => row.where,
+          renderHeader: (group) => t(`${REPORT}${HEADER[group[0].where]}`, { context: voice }),
           defaultExpanded: () => true,
           minSize: 1,
           allWidths: true,
@@ -65,29 +68,51 @@ export function AllShips({
         columns={[
           {
             id: 'hull',
-            header: t(`${R}all.ship`),
+            header: t(`${REPORT}all.ship`),
             primary: true,
-            render: (row) =>
-              row.count > 1
-                ? `${ships.nameOf(row.typeId)} ×${row.count}`
-                : ships.nameOf(row.typeId),
+            render: (row) => {
+              const hint = hints.get(row.typeId);
+              return (
+                <>
+                  {row.count > 1 ? `${nameOf(row.typeId)} ×${row.count}` : nameOf(row.typeId)}
+                  {hint != null && (
+                    <span className="block text-xs text-text-dim">
+                      {t('travel.pilot.dscan.nameHint', { count: hint.count, name: hint.name })}
+                    </span>
+                  )}
+                </>
+              );
+            },
           },
           {
             id: 'role',
-            header: t(`${R}all.class`),
-            render: (row) => (row.groupId === null ? '—' : groupLabel(row.groupId) || '—'),
+            header: t(`${REPORT}all.class`),
+            render: (row) => {
+              if (row.groupId === null) return '—';
+              const size = wormholeSpace ? wormholeSizeForShipGroup(row.groupId) : null;
+              const parts = [
+                groupLabel(row.groupId),
+                size === null
+                  ? ''
+                  : t('travel.pilot.dscan.holeSize', { size: t(`travel.thera.size.${size}`) }),
+              ].filter(Boolean);
+              return parts.join(' · ') || '—';
+            },
           },
           {
             id: 'where',
-            header: t(`${R}all.distance`),
-            render: (row) => rangeText(row.minKm, row.maxKm) ?? '—',
+            header: t(`${REPORT}all.distance`),
+            render: (row) =>
+              formatDistanceRange(row.minKm, row.maxKm) ?? (row.where === 'unread' ? '?' : '—'),
           },
         ]}
       />
       {gone.length > 0 && (
         <p className="px-3 py-2 text-xs text-text-dim">
-          {t(`${R}all.gone`, {
-            list: gone.map((change) => `${change.fewer} ${ships.nameOf(change.typeId)}`).join(', '),
+          {t(`${REPORT}all.gone`, {
+            list: gone
+              .map((change) => `${change.fewer} ${nameOf(change.typeId)}`)
+              .join(t(`${REPORT}listSeparator`)),
             context: voice,
           })}
         </p>

@@ -304,8 +304,8 @@ describe('PilotListView (Local list)', () => {
         <ListHarness paste={{ kind: 'local', names: names.map((r) => r.name), overflow: 0 }} />
       </MemoryRouter>
     );
-    const here = await screen.findByRole('table', { name: 'Killed in highsec, last 30 days' });
-    expect(within(here).getByText('Latecomer')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /more pilots, rated/ }));
+    expect(await screen.findByText('Latecomer')).toBeTruthy();
     expect(screen.getByText('41 checked. 1 more not looked up.')).toBeTruthy();
   });
 

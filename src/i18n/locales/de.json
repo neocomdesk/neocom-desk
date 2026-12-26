@@ -20002,7 +20002,8 @@
           "editLabel": "Ihr Schiff: {{name}}, ändern",
           "notSet": "Nicht festgelegt",
           "unsetNote": "Es werden Schadensschiffe ab Kreuzergröße gezählt.",
-          "grantTitle": "Ihr aktuelles Schiff ist noch nicht freigegeben"
+          "grantTitle": "Ihr aktuelles Schiff ist noch nicht freigegeben",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "Kapitalschiffe",
@@ -20093,12 +20094,6 @@
             "massLeftOut_one": "{{count}} Schiff nicht in der Summe enthalten.",
             "massLeftOut_other": "{{count}} Schiffe nicht in der Summe enthalten."
           }
-        },
-        "since": {
-          "title": "Seit Ihrem letzten Scan auf diesem Gerät",
-          "none": "Kein früherer Scan gespeichert. Fügen Sie einen weiteren ein, um zu sehen, wer gekommen oder gegangen ist.",
-          "unchanged": "Dieselben Rümpfe wie bei Ihrem letzten Scan.",
-          "note": "Lokal gespeichert, nur der letzte Scan."
         },
         "boardLabel": "Flotte nach Rolle",
         "legendEntry": "{{count}} ({{percent}}%)",
@@ -20285,7 +20280,8 @@
           "lastKill": "Letzter Abschuss {{age}}",
           "noKills": "Keine neuen Abschüsse",
           "pasteScan_absent": "Nicht in diesem Bericht",
-          "pasteLocal_absent": "Nicht in diesem Bericht"
+          "pasteLocal_absent": "Nicht in diesem Bericht",
+          "noneClosing": "Nichts kommt näher"
         },
         "andMore_one": "und {{count}} weitere",
         "andMore_other": "und {{count}} weitere",
@@ -20305,12 +20301,14 @@
           "includeLocation": "Standort angeben",
           "copy": "Für Comms kopieren",
           "copied": "Kopiert",
-          "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie die Zeile und kopieren Sie sie selbst."
+          "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie die Zeile und kopieren Sie sie selbst.",
+          "line": "{{head}}: {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}}: {{names}}"
         },
         "tagDangerous": "{{name}} (gefährlich)",
         "since": {
           "title": "Seit dem letzten Einfügen:",
-          "none": "Keine Änderungen",
           "nowOnGrid": "{{name}} jetzt in Ihrem Grid.",
           "nowOnGrid_shared": "{{name}} jetzt im Grid.",
           "closer": "{{name}} näher.",
@@ -20319,7 +20317,8 @@
           "fewer_one": "{{count}} {{name}} weniger.",
           "fewer_other": "{{count}} {{name}} weniger.",
           "joined": "Neu dabei: {{names}}.",
-          "left": "Gegangen: {{names}}."
+          "left": "Gegangen: {{names}}.",
+          "noDistance": "{{name}} jetzt ohne Entfernung."
         },
         "threats": {
           "title": "Bedrohungen",
@@ -20341,7 +20340,8 @@
           "nowOnGrid": "Jetzt im Grid",
           "added": "Neu",
           "fewer_one": "{{count}} weniger",
-          "fewer_other": "{{count}} weniger"
+          "fewer_other": "{{count}} weniger",
+          "noDistance": "Jetzt ohne Entfernung"
         },
         "changeShip": "Ändern",
         "who": {
@@ -20363,7 +20363,8 @@
           "class": "Klasse",
           "distance": "Entfernung",
           "gone": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb Ihrer Scan-Reichweite oder Ihres Winkels.",
-          "gone_shared": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb der Scan-Reichweite oder des Winkels."
+          "gone_shared": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb der Scan-Reichweite oder des Winkels.",
+          "unread": "Auf dem Scan, Entfernung unlesbar"
         },
         "fleet": {
           "title": "Ihre Flotte",
@@ -20373,7 +20374,8 @@
           "hint": "Wählen Sie im Flottenfenster alle Mitglieder aus, kopieren Sie und fügen Sie hier ein. Einfache Pilotennamen gehen auch. Gilt nur für diese Sitzung.",
           "label": "Flottenmitglieder",
           "hide_one": "{{count}} Piloten ausblenden",
-          "hide_other": "{{count}} Piloten ausblenden"
+          "hide_other": "{{count}} Piloten ausblenden",
+          "lead": "Deine Flotte:"
         },
         "add": {
           "scanTitle": "D-Scan hinzufügen",
@@ -20383,7 +20385,9 @@
         },
         "folded_one": "{{count}} weiterer Pilot, als Niedrig oder Ruhig eingestuft",
         "folded_other": "{{count}} weitere Piloten, als Niedrig oder Ruhig eingestuft",
-        "share": "Link teilen"
+        "share": "Link teilen",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". "
       }
     },
     "pickSystem": "System wählen",

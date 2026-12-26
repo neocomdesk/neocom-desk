@@ -6,7 +6,7 @@ import * as Icon from '@/components/ui/icons';
 import { writeToClipboard } from '@/lib/clipboard';
 import { cx } from '@/lib/cx';
 import type { Fact } from './summary';
-import { R } from './text';
+import { REPORT } from './text';
 
 export function SummaryPanel({
   facts,
@@ -21,7 +21,10 @@ export function SummaryPanel({
 }) {
   const { t } = useTranslation();
   return (
-    <section aria-label={t(`${R}summaryLabel`)} className="rounded-xs border border-line bg-panel">
+    <section
+      aria-label={t(`${REPORT}summaryLabel`)}
+      className="rounded-xs border border-line bg-panel"
+    >
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4 sm:grid-cols-3 lg:grid-cols-5">
         {facts.map((fact) => (
           <div key={fact.id} className="min-w-0">
@@ -40,7 +43,7 @@ export function SummaryPanel({
       </dl>
       {since !== null && (
         <p className="border-t border-line px-4 py-2 text-sm">
-          <span className="font-semibold text-warning">{t(`${R}since.title`)}</span> {since}
+          <span className="font-semibold text-warning">{t(`${REPORT}since.title`)}</span> {since}
         </p>
       )}
       {comms !== null && <Comms plain={comms} located={located} />}
@@ -75,16 +78,16 @@ function Comms({ plain, located }: { plain: string; located: string | null }) {
       {located !== null && (
         <label className="inline-flex min-h-9 items-center gap-2 text-xs md:min-h-0">
           <Checkbox checked={include} onChange={(event) => setInclude(event.target.checked)} />
-          {t(`${R}comms.includeLocation`)}
+          {t(`${REPORT}comms.includeLocation`)}
         </label>
       )}
       <Button size="sm" onClick={() => void copy()}>
         {copied ? <Icon.Done /> : <Icon.CopyToClipboard />}{' '}
-        {t(copied ? `${R}comms.copied` : `${R}comms.copy`)}
+        {t(copied ? `${REPORT}comms.copied` : `${REPORT}comms.copy`)}
       </Button>
       {result?.line === line && !result.ok && (
         <p role="alert" className="basis-full text-xs text-danger">
-          {t(`${R}comms.copyFailed`)}
+          {t(`${REPORT}comms.copyFailed`)}
         </p>
       )}
     </div>

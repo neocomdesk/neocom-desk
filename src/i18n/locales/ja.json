@@ -18999,7 +18999,8 @@
           "editLabel": "あなたの艦船: {{name}}、変更",
           "notSet": "未設定",
           "unsetNote": "クルーザー級以上の攻撃艦を数えています。",
-          "grantTitle": "現在の艦船はまだ共有されていません"
+          "grantTitle": "現在の艦船はまだ共有されていません",
+          "lead": "{{label}}："
         },
         "role": {
           "capitals": "キャピタル",
@@ -19087,12 +19088,6 @@
             "mass": "船体の質量は少なくとも {{mass}} t です(フィッティング、推進モジュール、カーゴを除く)。",
             "massLeftOut_other": "{{count}}隻を合計から除外しています。"
           }
-        },
-        "since": {
-          "title": "このデバイスでの前回のスキャン以降",
-          "none": "前回のスキャンが保存されていません。もう一度貼り付けると、到着・退出した艦船がわかります。",
-          "unchanged": "前回のスキャンと同じ船体です。",
-          "note": "ローカルに保存。直近のスキャンのみ。"
         },
         "boardLabel": "役割別の艦隊",
         "legendEntry": "{{count}}({{percent}}%)",
@@ -19265,7 +19260,8 @@
           "lastKill": "直近のキル {{age}}",
           "noKills": "最近のキルなし",
           "pasteScan_absent": "このレポートにはありません",
-          "pasteLocal_absent": "このレポートにはありません"
+          "pasteLocal_absent": "このレポートにはありません",
+          "noneClosing": "接近なし"
         },
         "andMore_other": "ほか{{count}}件",
         "onScanLower": "スキャン上",
@@ -19283,19 +19279,22 @@
           "includeLocation": "位置を含める",
           "copy": "通信用にコピー",
           "copied": "コピーしました",
-          "copyFailed": "コピーできませんでした。行を選択してコピーしてください。"
+          "copyFailed": "コピーできませんでした。行を選択してコピーしてください。",
+          "line": "{{head}}：{{body}}",
+          "org": "（{{name}}）",
+          "withNames": "{{text}}：{{names}}"
         },
         "tagDangerous": "{{name}}（危険）",
         "since": {
           "title": "前回の貼り付けから:",
-          "none": "変化なし",
           "nowOnGrid": "{{name}}があなたのグリッドに出現。",
           "nowOnGrid_shared": "{{name}}がグリッドに出現。",
           "closer": "{{name}}が接近。",
           "added_other": "{{name}}が{{count}}隻追加。",
           "fewer_other": "{{name}}が{{count}}隻減少。",
           "joined": "{{names}}が参加。",
-          "left": "{{names}}が退出。"
+          "left": "{{names}}が退出。",
+          "noDistance": "{{name}}の距離が表示されなくなりました。"
         },
         "threats": {
           "title": "脅威",
@@ -19316,7 +19315,8 @@
         "change": {
           "nowOnGrid": "グリッドに出現",
           "added": "追加",
-          "fewer_other": "{{count}}隻減"
+          "fewer_other": "{{count}}隻減",
+          "noDistance": "距離表示なし"
         },
         "changeShip": "変更",
         "who": {
@@ -19337,7 +19337,8 @@
           "class": "クラス",
           "distance": "距離",
           "gone": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。",
-          "gone_shared": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。"
+          "gone_shared": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。",
+          "unread": "スキャン上（距離を読み取れません）"
         },
         "fleet": {
           "title": "あなたのフリート",
@@ -19346,7 +19347,8 @@
           "clear": "クリア",
           "hint": "フリートウィンドウで全員を選択してコピーし、ここに貼り付けます。パイロット名だけでも使えます。このセッション中のみ保持します。",
           "label": "フリートメンバー",
-          "hide_other": "{{count}}名を非表示"
+          "hide_other": "{{count}}名を非表示",
+          "lead": "あなたのフリート："
         },
         "add": {
           "scanTitle": "D-Scanを追加",
@@ -19355,7 +19357,9 @@
           "localHint": "誰が危険かを表示します。ゲーム内でローカルのメンバー一覧の名前をクリックし、Ctrl+A、Ctrl+Cを押して、このページのどこにでも貼り付けてください。"
         },
         "folded_other": "ほか{{count}}名（低または静か）",
-        "share": "リンクを共有"
+        "share": "リンクを共有",
+        "listSeparator": "、",
+        "sentenceSeparator": "。"
       }
     },
     "pickSystem": "システムを選択",

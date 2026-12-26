@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 import type { FleetMember } from '@/engine/pilotList/fleetPaste';
-import type { PilotPaste } from '@/engine/pilotList/parsePilotPaste';
+import type { DscanPaste, LocalPaste, PilotPaste } from '@/engine/pilotList/parsePilotPaste';
 import type { StoredScan } from '@/engine/pilotList/scanCompare';
-
-export type LocalPaste = Extract<PilotPaste, { kind: 'local' }>;
-export type DscanPaste = Extract<PilotPaste, { kind: 'dscan' }>;
 
 export interface SystemFix {
   systemId: number;

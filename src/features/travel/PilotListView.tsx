@@ -37,7 +37,7 @@ import { useIsPhone } from '@/lib/useIsPhone';
 import {
   MAX_LIST_PILOTS,
   MAX_LOCAL_NAMES,
-  type PilotPaste,
+  type LocalPaste,
 } from '@/engine/pilotList/parsePilotPaste';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useLocalGroupMode, type LocalGroupMode } from './localGroupMode';
@@ -55,7 +55,6 @@ import { useHereSpace, type HereSpace } from './useHereSpace';
 
 import { FOLD_ABOVE, isFolded } from '@/engine/pilotList/localReport';
 import type { LocalRead } from './useLocalRead';
-type LocalPaste = Extract<PilotPaste, { kind: 'local' }>;
 
 const ROW_HULLS = 2;
 
@@ -87,14 +86,12 @@ export function PilotListView({
   read,
   arrivals,
   signedOut = false,
-  fold = false,
   showHere = true,
 }: {
   paste: LocalPaste;
   read: LocalRead;
   arrivals: ReadonlySet<string> | null;
   signedOut?: boolean;
-  fold?: boolean;
   showHere?: boolean;
 }) {
   const { t } = useTranslation();
@@ -133,7 +130,7 @@ export function PilotListView({
   }
 
   const folded =
-    fold && found.length > FOLD_ABOVE
+    found.length > FOLD_ABOVE
       ? found.filter((row) => !isFriendly(row) && isFolded(threatOf(row)))
       : [];
   const hidden = new Set(folded.map((row) => row.name));
