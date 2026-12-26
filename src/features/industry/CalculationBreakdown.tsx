@@ -115,6 +115,9 @@ export function CalculationBreakdown({
   const { hubName: hub, productName: product, productQuantity: quantity, sellNow } = context;
   const { profit, iskPerHour } = figures;
   const known = profit !== null;
+  const haulingProduct = result.hauling
+    ? result.hauling.productVolume * result.hauling.rate.iskPerM3
+    : 0;
   const forgone = known ? (context.forgone ?? 0) : 0;
   const rigRows = result.materials.flatMap((material) =>
     material.subBuild?.rigs ? [{ typeID: material.typeID, rigs: material.subBuild.rigs }] : []
@@ -331,13 +334,16 @@ export function CalculationBreakdown({
                   rows={[
                     [
                       t('industry.groupCostMaterials'),
-                      formatIsk(result.hauling.product - result.hauling.total),
+                      formatIsk(haulingProduct - result.hauling.total),
                     ],
-                    [product, formatIsk(-result.hauling.product)],
+                    [product, formatIsk(-haulingProduct)],
                   ]}
                 />
               )}
-              <p>{t('industry.breakdown.hauling', { name: product })}</p>
+              <p>{t('industry.breakdown.hauling')}</p>
+              <p>{t('industry.breakdown.haulingOwned')}</p>
+              <p>{t('industry.breakdown.haulingBuilt')}</p>
+              <p>{t('industry.breakdown.haulingBuyInstead', { name: product })}</p>
               <p>{t('industry.breakdown.haulingRate')}</p>
             </Line>
           )}

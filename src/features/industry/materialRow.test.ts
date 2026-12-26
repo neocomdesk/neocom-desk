@@ -182,10 +182,12 @@ describe('buyingSaves', () => {
     ] as unknown as MaterialCostLine[];
     const hauled = {
       ...built,
-      subBuilds: [{ inputs }] as unknown as MaterialTableRow['subBuilds'],
+      subBuilds: [
+        { inputs, needed: 10, unitsMade: 20 },
+      ] as unknown as MaterialTableRow['subBuilds'],
     };
     const hauling = { iskPerM3: 2, includeProduct: false, volumeFor: () => 1 };
-    expect(buyingSaves(hauled, { ...advice('buy', 40), hauling })).toBe(800);
+    expect(buyingSaves(hauled, { ...advice('buy', 40), hauling })).toBe(700);
   });
 
   it('says nothing when buying would not be cheaper than the row as shown', () => {

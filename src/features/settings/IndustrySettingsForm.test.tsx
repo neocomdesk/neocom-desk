@@ -65,21 +65,26 @@ describe('IndustrySettingsForm', () => {
     expect(screen.queryByRole('button', { name: 'Free' })).not.toBeInTheDocument();
   });
 
-  it('keeps a hauling rate, offers product hauling only with one, and turns both off when cleared', async () => {
+  it('keeps a hauling rate, enables product hauling only with one, and keeps that choice when cleared', async () => {
     render(<IndustrySettingsForm />);
     const rate = await screen.findByRole('textbox', { name: /Hauling cost/ });
     expect(rate).toHaveValue('');
-    expect(screen.queryByRole('checkbox', { name: /Haul the product/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Haul the product/ })).toBeDisabled();
 
     await userEvent.type(rate, '120{Enter}');
-    await userEvent.click(await screen.findByRole('checkbox', { name: /Haul the product/ }));
+    await waitFor(() =>
+      expect(screen.getByRole('checkbox', { name: /Haul the product/ })).toBeEnabled()
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: /Haul the product/ }));
     await waitFor(() =>
       expect(useHaulingSetting.getState().value).toEqual({ iskPerM3: 120, includeProduct: true })
     );
 
     await userEvent.clear(rate);
     await userEvent.tab();
-    await waitFor(() => expect(useHaulingSetting.getState().value.iskPerM3).toBe(0));
-    expect(screen.queryByRole('checkbox', { name: /Haul the product/ })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(useHaulingSetting.getState().value).toEqual({ iskPerM3: 0, includeProduct: true })
+    );
+    expect(screen.getByRole('checkbox', { name: /Haul the product/ })).toBeDisabled();
   });
 });

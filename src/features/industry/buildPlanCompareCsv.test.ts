@@ -64,7 +64,7 @@ describe('buildPlanCompareCsvColumns', () => {
       3600,
       900_000,
       100_000,
-      null,
+      0,
       1_000_000,
       950_000,
       -50_000,

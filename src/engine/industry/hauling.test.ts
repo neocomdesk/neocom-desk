@@ -61,7 +61,7 @@ describe('buildVsBuy with a hauling rate', () => {
     const hauled = buildVsBuy({ ...inputs, hauling: rate() });
     const cost = (60 * 2 + 8 * 10) * 100;
 
-    expect(hauled.hauling).toMatchObject({ volume: 200, product: 0, total: cost });
+    expect(hauled.hauling).toMatchObject({ volume: 200, productVolume: 0, total: cost });
     expect(hauled.materialCost).toBe(plain.materialCost);
     expect(hauled.totalCost).toBe(plain.totalCost + cost);
     expect(hauled.profit).toBeCloseTo(plain.profit! - cost, 6);
@@ -79,11 +79,24 @@ describe('buildVsBuy with a hauling rate', () => {
     expect(hauled.hauling?.volume).toBeCloseTo(10 * 2 + 80 * 0.01, 6);
   });
 
+  it('charges a part made with spare output only for the share used, as its cost is', () => {
+    const batch: MaterialRecipe = {
+      ...partRecipe,
+      blueprint: { ...part, products: [{ typeID: 50, quantity: 200 }] },
+    };
+    const built = { ...inputs, recipeFor: () => batch, buildHere: [50] };
+    const plain = buildVsBuy(built);
+    const hauled = buildVsBuy({ ...built, hauling: rate() });
+    const share = 8 / 200;
+    expect(hauled.hauling?.volume).toBeCloseTo(60 * 2 + 10 * 0.01 * share, 9);
+    expect(hauled.totalCost - plain.totalCost).toBeCloseTo(hauled.hauling!.total, 6);
+  });
+
   it('adds the product only when asked', () => {
     const hauled = buildVsBuy({ ...inputs, hauling: rate({ includeProduct: true }) });
     expect(hauled.hauling).toMatchObject({
       volume: 200 + 5000,
-      product: 500_000,
+      productVolume: 5000,
       total: 520_000,
     });
   });
@@ -194,11 +207,21 @@ describe('rollUpBuildGroup with a hauling rate', () => {
     expect(owned.profit).toBeCloseTo(all.profit! + 100 * 100 + 20_000, 6);
   });
 
+  it('hauls no materials when the group owns them all', () => {
+    const owned = rollUpBuildGroup([member('a', rate())], {
+      ownedStock: new Map([
+        [35, 1000],
+        [50, 1000],
+      ]),
+    });
+    expect(owned.hauling).toMatchObject({ volume: 0, total: 0 });
+  });
+
   it('hauls nothing for a product the group buys', () => {
     const product = { typeID: 999, quantity: 2 };
     const both = rate({ includeProduct: true });
     const rollup = rollUpBuildGroup([member('a', both), boughtMember(member('b', both), product)]);
-    expect(rollup.hauling).toMatchObject({ volume: 5200, product: 500_000 });
+    expect(rollup.hauling).toMatchObject({ volume: 5200, productVolume: 5000 });
     expect(rollUpBuildGroup([boughtMember(member('b', both), product)]).hauling).toBeUndefined();
   });
 });

@@ -107,7 +107,11 @@ export function GroupCostPanel({ view, plans, catalog, pi, groupVolume }: GroupC
             <ValueRow
               label={
                 <span className="flex flex-wrap items-baseline gap-x-1.5">
-                  {t('industry.hauling')}
+                  {t(
+                    rollup.hauling.rate.includeProduct
+                      ? 'industry.haulingWithProducts'
+                      : 'industry.hauling'
+                  )}
                   <span className="text-text-dim tabular-nums">
                     {haulingMath(rollup.hauling, t)}
                   </span>

@@ -10,7 +10,7 @@ export interface HaulingRate {
 export interface HaulingCost {
   rate: HaulingRate;
   volume: number;
-  product: number;
+  productVolume: number;
   total: number;
   anyUnknown: boolean;
 }
@@ -33,7 +33,7 @@ export function haulingCost(
   return {
     rate,
     volume,
-    product: product.volume * rate.iskPerM3,
+    productVolume: product.volume,
     total: volume * rate.iskPerM3,
     anyUnknown: materials.anyUnknown || product.anyUnknown,
   };

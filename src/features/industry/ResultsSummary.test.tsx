@@ -378,7 +378,7 @@ describe('ResultsSummary: hauling', () => {
   const hauling = {
     rate: { iskPerM3: 120, includeProduct: false, volumeFor: () => 1 },
     volume: 50,
-    product: 0,
+    productVolume: 0,
     total: 6_000,
     anyUnknown: false,
   };

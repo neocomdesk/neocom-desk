@@ -7,6 +7,7 @@ import { useHaulingSetting } from '@/features/industry/haulingSetting';
 import { parsePositivePrice } from '@/features/industry/planInputParsers';
 import { SourcingInput } from '@/features/industry/SourcingInput';
 import { CheckboxField, SettingsFormLoading } from './settingsFields';
+import { cx } from '@/lib/cx';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 
 export function IndustrySettingsForm({ forRankings = false }: { forRankings?: boolean }) {
@@ -107,7 +108,14 @@ export function IndustrySettingsForm({ forRankings = false }: { forRankings?: bo
             onCommit={(iskPerM3 = 0) => void setHauling({ ...hauling, iskPerM3 })}
           />
         </Field>
-        {haulingRate !== undefined && (
+        <fieldset
+          disabled={haulingRate === undefined}
+          className={cx(
+            'contents',
+            haulingRate === undefined && '[&>div]:opacity-50 [&_input]:disabled:opacity-100'
+          )}
+        >
+          <legend className="sr-only">{t('settings.haulingRateLabel')}</legend>
           <CheckboxField
             id="settings-hauling-product"
             label={t('settings.haulingProductLabel')}
@@ -117,7 +125,7 @@ export function IndustrySettingsForm({ forRankings = false }: { forRankings?: bo
               void setHauling({ ...hauling, includeProduct: !hauling.includeProduct })
             }
           />
-        )}
+        </fieldset>
       </Fields>
     </div>
   );

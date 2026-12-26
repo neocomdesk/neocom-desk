@@ -36,7 +36,7 @@ export function buildPlanCompareCsvColumns(
     duration: { header: t('industry.csvTimeSeconds'), value: figure((r) => r.seconds) },
     materialCost: { header: t('industry.materialCost'), value: figure((r) => r.materialCost) },
     jobFee: { header: t('industry.jobFee'), value: figure((r) => r.jobFee.total) },
-    hauling: { header: t('industry.hauling'), value: figure((r) => r.hauling?.total ?? null) },
+    hauling: { header: t('industry.hauling'), value: figure((r) => r.hauling?.total ?? 0) },
     totalCost: { header: t('industry.totalCost'), value: figure((r) => r.totalCost) },
     buyCost: { header: t('industry.compareBuyCost'), value: figure((r) => r.buyCost) },
     savesVsBuying: { header: t('industry.compareSavesVsBuying'), value: savingVsBuying },

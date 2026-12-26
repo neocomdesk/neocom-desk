@@ -1,5 +1,6 @@
 import { clamp } from '../math';
 import { haulingCost, type HaulingCost } from './hauling';
+import { boughtLeaves } from './materialResolution';
 import { mergeCostLines } from './mergeCostLines';
 import type { BuildResult, MaterialCostLine } from './types';
 
@@ -273,30 +274,35 @@ function mergeMaterials(
 
 function groupHauling(
   members: readonly BuildGroupMember[],
-  shopping: readonly MaterialCostLine[]
+  shopping: readonly MaterialCostLine[],
+  afterOwned: readonly MaterialCostLine[]
 ): HaulingCost | undefined {
-  const priced = members.flatMap((m) => (m.result.hauling ? [m.result.hauling] : []));
-  if (!priced[0]) return undefined;
-  const boughtProducts = new Map<number, number>();
-  for (const { typeID, quantity } of members.flatMap((m) =>
-    m.bought ? m.shoppingMaterials : []
-  )) {
-    boughtProducts.set(typeID, (boughtProducts.get(typeID) ?? 0) + quantity);
-  }
-  const materials = haulingCost(
-    priced[0].rate,
-    shopping.map((line) => ({
-      ...line,
-      remainingQuantity: line.remainingQuantity - (boughtProducts.get(line.typeID) ?? 0),
-    }))
+  const charged = members.flatMap((m) => (m.result.hauling ? [m.result.hauling] : []));
+  const rate = charged[0]?.rate;
+  if (!rate) return undefined;
+  const stillToBuy = new Map(
+    shopping.map((line, i) => [
+      line.typeID,
+      line.remainingQuantity > 0 ? afterOwned[i]!.remainingQuantity / line.remainingQuantity : 0,
+    ])
   );
-  const product = priced.reduce((sum, hauling) => sum + hauling.product, 0);
+  const materials = haulingCost(
+    rate,
+    members
+      .flatMap((m) => boughtLeaves(m.result.materials))
+      .map((line) => ({
+        ...line,
+        remainingQuantity: line.remainingQuantity * (stillToBuy.get(line.typeID) ?? 1),
+      }))
+  );
+  const productVolume = charged.reduce((sum, h) => sum + h.productVolume, 0);
+  const volume = materials.volume + productVolume;
   return {
-    ...materials,
-    volume: materials.volume + product / materials.rate.iskPerM3,
-    product,
-    total: materials.total + product,
-    anyUnknown: priced.some((hauling) => hauling.anyUnknown),
+    rate,
+    volume,
+    productVolume,
+    total: volume * rate.iskPerM3,
+    anyUnknown: charged.some((h) => h.anyUnknown),
   };
 }
 
@@ -344,7 +350,7 @@ export function rollUpBuildGroup(
     members.reduce((sum, m) => sum + m.result.materialCost, 0) - ownedSaving + blueprintPoolDelta;
   const topLevelJobFees = members.reduce((sum, m) => sum + m.result.jobFee.total, 0);
 
-  const hauling = groupHauling(members, shoppingMaterials);
+  const hauling = groupHauling(members, rawShoppingMaterials, shoppingMaterials);
   const haulingTotal = hauling?.total ?? 0;
   const haulingSaving =
     members.reduce((sum, m) => sum + (m.result.hauling?.total ?? 0), 0) - haulingTotal;
