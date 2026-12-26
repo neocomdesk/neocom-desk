@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { IskAmount } from '@/components/ui';
+import { GlyphMark, IskAmount } from '@/components/ui';
+import * as Icon from '@/components/ui/icons';
 import { formatCount } from '@/lib/formatCount';
 import { formatSellsPerDay } from './offerRowDisplay';
 import type { WithLpState } from './useWithLp';
@@ -18,6 +19,14 @@ export function WithLpCell({ value }: { value: WithLpState | undefined }) {
       : value.noSales
         ? t('loyaltyStore.noSales')
         : null;
+  const warning = value.materialsShort
+    ? t('loyaltyStore.materialsShort')
+    : value.unsold > 0
+      ? t('loyaltyStore.buyersTake', {
+          n: formatCount(value.units - value.unsold),
+          total: formatCount(value.units),
+        })
+      : null;
   return (
     <span className="sm:inline-block">
       <span className="font-semibold">
@@ -26,18 +35,10 @@ export function WithLpCell({ value }: { value: WithLpState | undefined }) {
       <span className="sm:hidden">{t('loyaltyStore.withLpAffix')}</span>
       <span className={`${noteClassName} text-text-dim`}>
         {formatCount(value.redemptions)}×{sale !== null && ` · ${sale}`}
+        {warning !== null && (
+          <GlyphMark icon={Icon.Warn} label={warning} className="ml-1 text-warning" />
+        )}
       </span>
-      {value.materialsShort && (
-        <span className={`${noteClassName} text-warning`}>{t('loyaltyStore.materialsShort')}</span>
-      )}
-      {value.unsold > 0 && !value.materialsShort && (
-        <span className={`${noteClassName} text-warning`}>
-          {t('loyaltyStore.buyersTake', {
-            n: formatCount(value.units - value.unsold),
-            total: formatCount(value.units),
-          })}
-        </span>
-      )}
     </span>
   );
 }

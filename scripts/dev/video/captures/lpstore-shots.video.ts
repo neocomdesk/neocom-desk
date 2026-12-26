@@ -243,7 +243,8 @@ for (const size of SIZES) {
 
 const withLpReady = (page: Page) =>
   page
-    .getByText(/d to sell|have buyers/)
+    .getByText(/d to sell/)
+    .or(page.getByRole('img', { name: /have buyers/ }))
     .first()
     .waitFor({ timeout: 60_000 });
 
@@ -256,7 +257,8 @@ async function editLp(page: Page) {
 
 async function revealWithLp(page: Page) {
   await page
-    .getByText(/d to sell|have buyers/)
+    .getByText(/d to sell/)
+    .or(page.getByRole('img', { name: /have buyers/ }))
     .first()
     .scrollIntoViewIfNeeded();
 }
@@ -282,13 +284,17 @@ for (const size of SIZES) {
     await offersReady(page);
     await withLpReady(page);
     await page
-      .getByText(/have buyers/)
+      .getByRole('img', { name: /have buyers/ })
       .first()
       .waitFor({ timeout: 60_000 });
-    console.log('BUYERSTAKE', size.name, await page.getByText(/have buyers/).count());
+    console.log(
+      'BUYERSTAKE',
+      size.name,
+      await page.getByRole('img', { name: /have buyers/ }).count()
+    );
     await shot(page, 'store-withlp-instant', size);
     await page
-      .getByText(/have buyers/)
+      .getByRole('img', { name: /have buyers/ })
       .first()
       .scrollIntoViewIfNeeded();
     await shot(page, 'store-withlp-instant-scrolled', size);

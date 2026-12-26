@@ -13542,8 +13542,8 @@
     "colWithLpHint": "所持LPで可能な全交換の利益をオーダーブックから計算します。ISK/LP上位{{count}}件が対象です。×は交換回数です。",
     "withLpAffix": "（所持LPで）",
     "daysToSell": "売却まで{{days}}日",
-    "buyersTake": "{{total}}個中{{n}}個に買い手",
-    "materialsShort": "素材不足",
+    "buyersTake": "現在、{{total}}個中{{n}}個にしか買い手がいません",
+    "materialsShort": "必要アイテムの出品が足りないため、利益は表示できません",
     "noSales": "販売なし",
     "noPrice": "価格なし"
   },

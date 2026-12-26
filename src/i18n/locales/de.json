@@ -14316,8 +14316,8 @@
     "colWithLpHint": "Gewinn aus allen Einlösungen, die Ihre LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP. × zählt Einlösungen.",
     "withLpAffix": " mit Ihren LP",
     "daysToSell": "{{days}} T bis zum Verkauf",
-    "buyersTake": "{{n}} von {{total}} finden Käufer",
-    "materialsShort": "Material reicht nicht",
+    "buyersTake": "Derzeit finden nur {{n}} von {{total}} Einheiten Käufer",
+    "materialsShort": "Nicht genug benötigte Gegenstände im Angebot, daher kein Gewinn",
     "noSales": "keine Verkäufe",
     "noPrice": "kein Preis"
   },

@@ -13542,8 +13542,8 @@
     "colWithLpHint": "보유 LP로 가능한 모든 교환의 수익을 주문장 기준으로 계산해요. ISK/LP 상위 {{count}}개 제안이 대상이에요. ×는 교환 횟수예요.",
     "withLpAffix": " 보유 LP 기준",
     "daysToSell": "판매까지 {{days}}일",
-    "buyersTake": "{{total}}개 중 {{n}}개만 구매자 있음",
-    "materialsShort": "재료 부족",
+    "buyersTake": "지금은 {{total}}개 중 {{n}}개만 구매자가 있어요",
+    "materialsShort": "필요 아이템 매물이 부족해 수익을 계산할 수 없어요",
     "noSales": "판매 없음",
     "noPrice": "가격 없음"
   },
