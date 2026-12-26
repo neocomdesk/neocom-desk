@@ -30,8 +30,16 @@ describe('parseKillHistory', () => {
         victimShipTypeId: 629,
         ownShipTypeId: 24698,
         attackerCount: 2,
+        killmailId: 1,
+        hash: 'abc',
       },
     ]);
+  });
+
+  it('leaves the killmail id and hash out when zKillboard does not send them', () => {
+    const [kill] = parseKillHistory([entry({ killmail_id: undefined, zkb: {} })], PILOT);
+    expect('killmailId' in kill).toBe(false);
+    expect('hash' in kill).toBe(false);
   });
 
   it('counts the attackers, and says nothing when the body has none', () => {
