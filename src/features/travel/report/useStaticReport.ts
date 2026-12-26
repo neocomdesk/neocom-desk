@@ -33,7 +33,7 @@ export function useStaticReport({
     return {
       local: local === null ? null : { ...half, at: localAt, paste: local },
       scan: scan === null ? null : { ...half, at: scanAt, paste: scan },
-      latest: scan === null || localAt > scanAt ? 'local' : 'dscan',
+      latest: scan === null || localAt > scanAt ? 'local' : 'scan',
     };
   }, [scan, local, scanAt, localAt, systemId, fromScan]);
 }

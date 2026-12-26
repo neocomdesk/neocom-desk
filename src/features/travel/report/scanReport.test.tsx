@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
 import '@/i18n';
 import { db } from '@/db';
@@ -167,6 +167,7 @@ beforeEach(async () => {
   mocks.rows.clear();
   mocks.openKillmail.mockReset();
   mocks.localFails = 0;
+  vi.useRealTimers();
   mocks.characterId = null;
   mocks.location = null;
 });
@@ -238,20 +239,121 @@ describe('scan report on Pilot Lookup', () => {
     paste(names.join('\n'));
     paste(scan(SABRE));
     const row = (await screen.findByText('Can pin you', { selector: 'span' })).closest('li');
-    fireEvent.click(within(row as HTMLElement).getByRole('button', { name: /Open the killmail/ }));
+    fireEvent.click(
+      await within(row as HTMLElement).findByRole('button', { name: /Open the killmail/ })
+    );
     expect(mocks.openKillmail).toHaveBeenCalledWith(77, { hash: 'abc' });
   });
 
-  it('drops the old Local when a D-Scan comes from another system', async () => {
+  const JITA_PLANET = line(2016, 'Jita IV', 'Planet (Gas)', '2 AU');
+  const jitaScan = () => [JITA_PLANET, SABRE].join('\n');
+
+  async function inAmamake(localAgeMs = 0) {
     mocks.characterId = 1;
     mocks.location = 30002537;
     const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
     show();
+    const real = Date.now.bind(Date);
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => real() - localAgeMs);
     paste(names.join('\n'));
+    clock.mockRestore();
     await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('1 of 2'));
-    paste([line(2016, 'Jita IV', 'Planet (Gas)', '2 AU'), SABRE].join('\n'));
+    await settled();
+    return names;
+  }
+
+  it('drops an older Local when a D-Scan proves another system', async () => {
+    await inAmamake(45_000);
+    paste(jitaScan());
     expect(await screen.findByRole('heading', { name: /Jita/ })).toBeTruthy();
     await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('Paste Local'));
+  });
+
+  it('keeps a Local pasted moments before the D-Scan that proves the system', async () => {
+    await inAmamake();
+    paste(jitaScan());
+    expect(await screen.findByRole('heading', { name: /Jita/ })).toBeTruthy();
+    await waitFor(async () =>
+      expect((await db.settings.get('local.lastPaste'))?.value).toMatchObject({
+        systemId: 30000142,
+      })
+    );
+    expect(fact('Dangerous pilots').textContent).toContain('of 2');
+  });
+
+  async function localAfterJitaScan() {
+    mocks.characterId = 1;
+    mocks.location = 30002537;
+    const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
+    show();
+    paste(jitaScan());
+    expect(await screen.findByRole('heading', { name: /Jita/ })).toBeTruthy();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    paste(names.join('\n'));
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('of 2'));
+    await settled();
+  }
+
+  it('keeps both when the location catches up with the D-Scan within 10 s', async () => {
+    await localAfterJitaScan();
+    expect(fact('Can pin you').textContent).toContain('18 km');
+    mocks.location = 30000142;
+    await act(() => vi.advanceTimersByTimeAsync(11_000));
+    expect(fact('Can pin you').textContent).toContain('18 km');
+    expect(fact('Dangerous pilots').textContent).toContain('of 2');
+    vi.useRealTimers();
+  });
+
+  it('drops the older D-Scan when the location still differs after 10 s', async () => {
+    await localAfterJitaScan();
+    expect(fact('Can pin you').textContent).toContain('18 km');
+    await act(() => vi.advanceTimersByTimeAsync(11_000));
+    await waitFor(() => expect(fact('Can pin you').textContent).toContain('Paste D-Scan'));
+    expect(fact('Dangerous pilots').textContent).toContain('of 2');
+    vi.useRealTimers();
+  });
+
+  it('ignores a late location answer for a report that was cleared', async () => {
+    await localAfterJitaScan();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await act(() => vi.advanceTimersByTimeAsync(11_000));
+    expect(useScanReport.getState().local).toBeNull();
+    expect(useScanReport.getState().scan).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('does not compare a paste with itself after leaving the page and returning', async () => {
+    const view = show();
+    paste(scan(SABRE));
+    view.unmount();
+    show();
+    await waitFor(() => expect(fact('Closing in').textContent).toContain('Needs a second scan'));
+  });
+
+  it('does not compare a Local with one from another system', async () => {
+    mocks.characterId = 1;
+    mocks.location = 30002537;
+    await db.settings.put({
+      key: 'local.lastPaste',
+      value: { v: 2, at: 1, systemId: 30000142, names: ['Vex Harrow', 'Gone Guy'] },
+    });
+    const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
+    show();
+    paste(names.join('\n'));
+    await waitFor(async () =>
+      expect((await db.settings.get('local.lastPaste'))?.value).toMatchObject({
+        systemId: 30002537,
+      })
+    );
+    expect(screen.queryByText('Since last paste:')).toBeNull();
+  });
+
+  it('compares with a Local list stored by an earlier version', async () => {
+    await db.settings.put({ key: 'local.lastPaste', value: ['Vex Harrow', 'Gone Guy'] });
+    const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
+    show();
+    paste(names.join('\n'));
+    expect(await screen.findByText(/Gone Guy left/)).toBeTruthy();
   });
 
   it('keeps both halves when the system is unknown', async () => {
@@ -405,7 +507,7 @@ describe('facts the report must not get wrong', () => {
     render(
       <MemoryRouter>
         <ScanReport
-          report={{ local: null, scan: { ...half, paste: read }, latest: 'dscan' }}
+          report={{ local: null, scan: { ...half, paste: read }, latest: 'scan' }}
           audience="public"
         />
       </MemoryRouter>

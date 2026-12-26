@@ -12,9 +12,9 @@ import {
 } from '@/engine/pilotList/fleetPaste';
 import { formatDistanceKm } from '@/engine/pilotList/formatDistanceKm';
 import { spaceOfSystem } from '@/engine/pilotList/grouping';
-import { newArrivals } from '@/engine/pilotList/localDiff';
+import { newArrivals, previousNamesFor } from '@/engine/pilotList/localDiff';
 import { leftNames } from '@/engine/pilotList/localReport';
-import { compareScans } from '@/engine/pilotList/scanCompare';
+import { compareScans, previousFor } from '@/engine/pilotList/scanCompare';
 import { nearLabel } from '@/engine/pilotList/scanSystem';
 import { useCharacterShipTypeId } from '@/features/character/ship';
 import { useTicker } from '@/lib/ticker';
@@ -25,7 +25,7 @@ import { useManualShip } from '../ownShip';
 import { useHereSpace } from '../useHereSpace';
 import { reportPilots, useLocalRead } from '../useLocalRead';
 import { commsLine } from './comms';
-import type { LocalHalf, ScanHalf, SystemFix } from './reportStore';
+import type { HalfKind, LocalHalf, ScanHalf, SystemFix } from './reportStore';
 import { shareSource } from './shareSource';
 import { useShipData } from './shipData';
 import { localSince, scanSince } from './since';
@@ -37,7 +37,7 @@ const AGE_TICK_MS = 5_000;
 export interface ShownReport {
   local: LocalHalf | null;
   scan: ScanHalf | null;
-  latest: 'local' | 'dscan' | null;
+  latest: HalfKind | null;
 }
 
 function reportSystem({ local, scan, latest }: ShownReport): SystemFix | null {
@@ -97,7 +97,12 @@ export function useReportModel(
   );
   const read = useLocalRead(names, ratedSpace, { viewerStandings: own, revision: local?.id });
   const pilots = local === null ? null : reportPilots(read);
-  const previousNames = local?.previous ?? null;
+  const previousLocal = local?.previous ?? null;
+  const localSystemId = local?.system?.systemId ?? null;
+  const previousNames = useMemo(
+    () => previousNamesFor(previousLocal, localSystemId),
+    [previousLocal, localSystemId]
+  );
   const arrivals = useMemo(
     () =>
       names === null || previousNames === null
@@ -118,20 +123,25 @@ export function useReportModel(
     };
   }, [scan, fleet, systemName, self]);
   const rows = split?.rows ?? null;
-  const previousScan = scan?.previous;
+  const storedScan = scan?.previous;
+  const scanSystemId = scan?.system?.systemId ?? null;
+  const previousScan = useMemo(
+    () => storedScan && previousFor(storedScan, scanSystemId),
+    [storedScan, scanSystemId]
+  );
   const previousRows = useMemo(
     () => previousScan && withoutRows(previousScan.rows, split?.removed ?? []),
     [previousScan, split]
   );
   const changes = useMemo(() => {
     if (rows === null) return null;
-    if (previousScan === undefined || ships === undefined) return undefined;
+    if (storedScan === undefined || ships === undefined) return undefined;
     if (!previousRows) return null;
     return compareScans(previousRows, rows, {
       counted: (row) => isShipRow(row, ships.infoOf) || isHazardRow(row, ships.infoOf),
       closes: (row) => isShipRow(row, ships.infoOf),
     });
-  }, [rows, previousScan, previousRows, ships]);
+  }, [rows, storedScan, previousRows, ships]);
 
   const rowNames = new Map(
     [...(previousRows ?? []), ...(rows ?? [])].map((row) => [row.typeId, row.typeName])
@@ -200,7 +210,7 @@ export function useReportModel(
   });
 
   let since: string | null = null;
-  if (latest === 'dscan' && changes) {
+  if (latest === 'scan' && changes) {
     since = scanSince(changes, nameOf, t, voice);
   } else if (latest === 'local' && arrivals !== null && localReady && previousNames !== null) {
     const left = leftNames(names ?? [], withoutFleetNames(previousNames, fleet));
