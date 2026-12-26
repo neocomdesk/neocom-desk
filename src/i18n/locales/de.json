@@ -16554,7 +16554,7 @@
     "invalidHint": "Der Link ist möglicherweise beschädigt oder unvollständig. Bitten Sie den Absender, ihn erneut zu teilen."
   },
   "dscanShare": {
-    "title": "Geteilter D-Scan",
+    "title": "Geteilter Scan",
     "linesLabel": "Scan-Zeilen",
     "expiresLabel": "Läuft ab",
     "invalidTitle": "Dieser Link ist ungültig",
@@ -20246,7 +20246,7 @@
           "hours_other": "vor {{count}} Std.",
           "scanned": "Gescannt {{age}}",
           "fromNear": "nahe {{place}} ({{distance}})",
-          "local": "Local {{age}}",
+          "local": "Lokal {{age}}",
           "location": "System aus Ihrem Standort",
           "location_shared": "System aus dem Standort des Absenders"
         },
@@ -20262,7 +20262,7 @@
         },
         "detail": {
           "pasteScan": "D-Scan einfügen",
-          "pasteLocal": "Local einfügen",
+          "pasteLocal": "Lokal einfügen",
           "onScan": "{{name}} im Scan",
           "noneOnScan": "Nichts im Scan",
           "needsSecond": "Braucht einen zweiten Scan",
@@ -20278,7 +20278,7 @@
           "newNames_other": "{{count}} neu: {{names}}",
           "allIn": "Alle in {{name}}",
           "lastKill": "Letzter Abschuss {{age}}",
-          "noKills": "Keine neuen Abschüsse",
+          "noKills": "Keine aktuellen Kills",
           "pasteScan_absent": "Nicht in diesem Bericht",
           "pasteLocal_absent": "Nicht in diesem Bericht",
           "noneClosing": "Nichts kommt näher"
@@ -20293,7 +20293,7 @@
           "headNear": "{{system}}, nahe {{place}}, {{time}} EVE",
           "sentence": "{{text}}.",
           "onScan": "Im Scan: {{list}}.",
-          "local": "Local {{count}}",
+          "local": "Lokal {{count}}",
           "noneDangerous": ", keiner gefährlich",
           "dangerous_one": ", {{count}} gefährlich",
           "dangerous_other": ", {{count}} gefährlich",
@@ -20304,7 +20304,8 @@
           "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie die Zeile und kopieren Sie sie selbst.",
           "line": "{{head}}: {{body}}",
           "org": " ({{name}})",
-          "withNames": "{{text}}: {{names}}"
+          "withNames": "{{text}}: {{names}}",
+          "failed": "Kopieren fehlgeschlagen"
         },
         "tagDangerous": "{{name}} (gefährlich)",
         "since": {
@@ -20323,11 +20324,11 @@
         "threats": {
           "title": "Bedrohungen",
           "titleShip": "Bedrohungen für Ihre {{ship}}",
-          "meta": "{{grid}} in Ihrem Grid, {{scan}} sonst im Scan",
-          "meta_shared": "{{grid}} im Grid, {{scan}} sonst im Scan",
+          "meta": "{{grid}} in Ihrem Grid · {{scan}} sonst im Scan",
+          "meta_shared": "{{grid}} im Grid · {{scan}} sonst im Scan",
           "onScan": "Im Scan",
           "kill": "Abschuss {{age}}",
-          "openKill": "Killmail öffnen: {{pilot}} mit {{hull}}, {{age}}"
+          "openKill": "{{kill}}: Killmail von {{pilot}} mit {{hull}} öffnen"
         },
         "concern": {
           "pin": "Kann Sie festhalten",
@@ -20345,8 +20346,8 @@
         },
         "changeShip": "Ändern",
         "who": {
-          "title": "Wer im Local ist",
-          "meta": "{{pilots}}, {{corporations}}",
+          "title": "Wer in Lokal ist",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_one": "{{count}} Corporation",
           "corporations_other": "{{count}} Corporations",
           "others": "Andere",
@@ -20375,19 +20376,21 @@
           "label": "Flottenmitglieder",
           "hide_one": "{{count}} Piloten ausblenden",
           "hide_other": "{{count}} Piloten ausblenden",
-          "lead": "Deine Flotte:"
+          "lead": "Ihre Flotte:",
+          "clearLabel": "Flotte leeren"
         },
         "add": {
           "scanTitle": "D-Scan hinzufügen",
           "scanHint": "Zeigt, was in Ihrer Nähe ist. Scannen Sie im Spiel, markieren Sie die Ergebnisse mit Strg+A, dann Strg+C, und fügen Sie sie irgendwo auf dieser Seite ein.",
-          "localTitle": "Local hinzufügen",
-          "localHint": "Zeigt, wer gefährlich ist. Klicken Sie im Spiel auf einen Namen in der Local-Mitgliederliste, drücken Sie Strg+A, dann Strg+C, und fügen Sie irgendwo auf dieser Seite ein."
+          "localTitle": "Lokal hinzufügen",
+          "localHint": "Zeigt, wer gefährlich ist. Klicken Sie im Spiel auf einen Namen in der Lokal-Mitgliederliste, drücken Sie Strg+A, dann Strg+C, und fügen Sie irgendwo auf dieser Seite ein."
         },
-        "folded_one": "{{count}} weiterer Pilot, als Niedrig oder Ruhig eingestuft",
-        "folded_other": "{{count}} weitere Piloten, als Niedrig oder Ruhig eingestuft",
+        "folded_one": "{{count}} weiterer Pilot, als Gering oder Ruhig eingestuft",
+        "folded_other": "{{count}} weitere Piloten, als Gering oder Ruhig eingestuft",
         "share": "Link teilen",
         "listSeparator": ", ",
-        "sentenceSeparator": ". "
+        "sentenceSeparator": ". ",
+        "announce": "Scanbericht aktualisiert"
       }
     },
     "pickSystem": "System wählen",

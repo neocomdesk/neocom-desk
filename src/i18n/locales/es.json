@@ -17355,7 +17355,7 @@
     "invalidHint": "Puede que el enlace esté dañado o incompleto. Pide a quien te lo envió que lo comparta de nuevo."
   },
   "dscanShare": {
-    "title": "D-Scan compartido",
+    "title": "Escaneo compartido",
     "linesLabel": "Líneas del análisis",
     "expiresLabel": "Caduca",
     "invalidTitle": "Este enlace no es válido",
@@ -21270,7 +21270,8 @@
           "copyFailed": "No se pudo copiar. Selecciona la línea y cópiala tú.",
           "line": "{{head}}: {{body}}",
           "org": " ({{name}})",
-          "withNames": "{{text}}: {{names}}"
+          "withNames": "{{text}}: {{names}}",
+          "failed": "Error al copiar"
         },
         "tagDangerous": "{{name}} (peligroso)",
         "since": {
@@ -21291,11 +21292,11 @@
         "threats": {
           "title": "Amenazas",
           "titleShip": "Amenazas para tu {{ship}}",
-          "meta": "{{grid}} en tu grid, {{scan}} en otra parte del escaneo",
-          "meta_shared": "{{grid}} en el grid, {{scan}} en otra parte del escaneo",
+          "meta": "{{grid}} en tu grid · {{scan}} en otra parte del escaneo",
+          "meta_shared": "{{grid}} en el grid · {{scan}} en otra parte del escaneo",
           "onScan": "En el escaneo",
           "kill": "baja {{age}}",
-          "openKill": "Abrir el killmail: {{pilot}} en {{hull}}, {{age}}"
+          "openKill": "{{kill}}: abrir el killmail de {{pilot}} en {{hull}}"
         },
         "concern": {
           "pin": "Puede retenerte",
@@ -21315,7 +21316,7 @@
         "changeShip": "Cambiar",
         "who": {
           "title": "Quién está en Local",
-          "meta": "{{pilots}}, {{corporations}}",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_one": "{{count}} corporación",
           "corporations_many": "{{count}} corporaciones",
           "corporations_other": "{{count}} corporaciones",
@@ -21346,7 +21347,8 @@
           "hide_one": "Ocultar {{count}} piloto",
           "hide_many": "Ocultar {{count}} pilotos",
           "hide_other": "Ocultar {{count}} pilotos",
-          "lead": "Tu flota:"
+          "lead": "Tu flota:",
+          "clearLabel": "Borrar flota"
         },
         "add": {
           "scanTitle": "Añade el D-Scan",
@@ -21359,7 +21361,8 @@
         "folded_other": "{{count}} pilotos más, calificados como Bajo o Tranquilo",
         "share": "Compartir enlace",
         "listSeparator": ", ",
-        "sentenceSeparator": ". "
+        "sentenceSeparator": ". ",
+        "announce": "Informe de escaneo actualizado"
       }
     },
     "pickSystem": "Elige un sistema",

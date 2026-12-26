@@ -15695,7 +15695,7 @@
     "invalidHint": "リンクが破損しているか、不完全な可能性があります。送信者に、もう一度共有してもらってください。"
   },
   "dscanShare": {
-    "title": "共有されたDスキャン",
+    "title": "共有されたスキャン",
     "linesLabel": "スキャンの行",
     "expiresLabel": "有効期限",
     "invalidTitle": "このリンクは無効です",
@@ -19232,18 +19232,18 @@
           "location": "星系は現在地から取得",
           "location_shared": "星系は送信者の現在地から取得"
         },
-        "stale": "D-Scanが古くなっています。再スキャンしてください",
+        "stale": "Dスキャンが古くなっています。再スキャンしてください",
         "summaryLabel": "スキャンの概要",
         "fact": {
           "pin": "足止め可能",
           "pin_shared": "足止め可能",
           "closing": "接近中",
-          "probes": "戦闘プローブ",
+          "probes": "戦闘用プローブ",
           "more": "増援を呼べる",
           "dangerous": "危険なパイロット"
         },
         "detail": {
-          "pasteScan": "D-Scanを貼り付け",
+          "pasteScan": "Dスキャンを貼り付け",
           "pasteLocal": "ローカルを貼り付け",
           "onScan": "{{name}}（スキャン上）",
           "noneOnScan": "スキャン上になし",
@@ -19282,7 +19282,8 @@
           "copyFailed": "コピーできませんでした。行を選択してコピーしてください。",
           "line": "{{head}}：{{body}}",
           "org": "（{{name}}）",
-          "withNames": "{{text}}：{{names}}"
+          "withNames": "{{text}}：{{names}}",
+          "failed": "コピー失敗"
         },
         "tagDangerous": "{{name}}（危険）",
         "since": {
@@ -19299,18 +19300,18 @@
         "threats": {
           "title": "脅威",
           "titleShip": "あなたの{{ship}}への脅威",
-          "meta": "グリッド上{{grid}}、スキャン上の他の場所{{scan}}",
-          "meta_shared": "グリッド上{{grid}}、スキャン上の他の場所{{scan}}",
+          "meta": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
+          "meta_shared": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
           "onScan": "スキャン上",
           "kill": "キル {{age}}",
-          "openKill": "キルメールを開く: {{pilot}}（{{hull}}）、{{age}}"
+          "openKill": "{{kill}}：{{pilot}}（{{hull}}）のキルメールを開く"
         },
         "concern": {
           "pin": "足止め可能",
           "pin_shared": "足止め可能",
           "more": "増援を呼べる",
-          "hurt": "攻撃してくる可能性",
-          "hurt_shared": "攻撃能力あり"
+          "hurt": "危害を加えられる",
+          "hurt_shared": "危害を加えられる"
         },
         "change": {
           "nowOnGrid": "グリッドに出現",
@@ -19321,14 +19322,14 @@
         "changeShip": "変更",
         "who": {
           "title": "ローカルにいるのは",
-          "meta": "{{pilots}}、{{corporations}}",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_other": "{{count}}コーポレーション",
           "others": "その他",
           "noneDangerous": "危険なし"
         },
         "all": {
-          "title": "D-Scanのすべて",
-          "titleCount": "D-Scanのすべて（{{total}}）",
+          "title": "Dスキャンのすべて",
+          "titleCount": "Dスキャンのすべて（{{total}}）",
           "onGrid": "あなたのグリッド上",
           "onGrid_shared": "グリッド上",
           "offGrid": "スキャン上（グリッド外）",
@@ -19348,10 +19349,11 @@
           "hint": "フリートウィンドウで全員を選択してコピーし、ここに貼り付けます。パイロット名だけでも使えます。このセッション中のみ保持します。",
           "label": "フリートメンバー",
           "hide_other": "{{count}}名を非表示",
-          "lead": "あなたのフリート："
+          "lead": "あなたのフリート：",
+          "clearLabel": "フリートをクリア"
         },
         "add": {
-          "scanTitle": "D-Scanを追加",
+          "scanTitle": "Dスキャンを追加",
           "scanHint": "近くにいるものを表示します。ゲーム内でスキャンし、結果をCtrl+A、Ctrl+Cでコピーして、このページのどこにでも貼り付けてください。",
           "localTitle": "ローカルを追加",
           "localHint": "誰が危険かを表示します。ゲーム内でローカルのメンバー一覧の名前をクリックし、Ctrl+A、Ctrl+Cを押して、このページのどこにでも貼り付けてください。"
@@ -19359,7 +19361,8 @@
         "folded_other": "ほか{{count}}名（低または静か）",
         "share": "リンクを共有",
         "listSeparator": "、",
-        "sentenceSeparator": "。"
+        "sentenceSeparator": "。",
+        "announce": "スキャンレポートを更新しました"
       }
     },
     "pickSystem": "システムを選択",

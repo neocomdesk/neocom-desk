@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Modal, TextArea } from '@/components/ui';
+import { DialogFooter } from '@/components/ui/DialogFooter';
 import { parseFleetPaste } from '@/engine/pilotList/fleetPaste';
 import { useScanReport } from './reportStore';
 import type { ShipData } from './shipData';
@@ -32,7 +33,7 @@ export function FleetDialog({
       title={t(`${REPORT}fleet.title`)}
       dirty={text !== ''}
       footer={
-        <div className="flex flex-wrap justify-end gap-2">
+        <DialogFooter>
           <Button onClick={close}>{t('common.cancel')}</Button>
           <Button
             variant="primary"
@@ -44,7 +45,7 @@ export function FleetDialog({
           >
             {t(`${REPORT}fleet.hide`, { count: members.length })}
           </Button>
-        </div>
+        </DialogFooter>
       }
     >
       <div className="space-y-2">

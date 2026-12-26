@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -31,6 +32,7 @@ import { classifyPilotPaste, type PilotPaste } from '@/engine/pilotList/parsePil
 import { useCombobox } from '@/lib/useCombobox';
 import { cx } from '@/lib/cx';
 import { LOOKUP_DEBOUNCE_MS } from '@/lib/useDebouncedValue';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useTouchContext } from '@/lib/useMediaQuery';
 import type { PilotListState } from '@/lib/shortcuts';
@@ -404,24 +406,19 @@ function PilotResult({
   onResolved: (pilot: PilotSummary) => void;
 }) {
   const { t } = useTranslation();
-  const [profile, setProfile] = useState<ProfileState>({ kind: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const loader = useCallback(() => loadPilotProfile(characterId), [characterId]);
+  const load = useKeyedLoad(String(characterId), loader);
+  const profile: ProfileState =
+    load.status === 'ready'
+      ? load.data === null
+        ? { kind: 'unknown' }
+        : { kind: 'ready', profile: load.data }
+      : { kind: load.status === 'failed' ? 'failed' : 'loading' };
+  const loadedName = load.status === 'ready' ? (load.data?.name ?? null) : null;
 
   useEffect(() => {
-    let cancelled = false;
-    void loadPilotProfile(characterId)
-      .then((loaded) => {
-        if (cancelled) return;
-        setProfile(loaded === null ? { kind: 'unknown' } : { kind: 'ready', profile: loaded });
-        if (loaded !== null) onResolved({ characterId, name: loaded.name });
-      })
-      .catch(() => {
-        if (!cancelled) setProfile({ kind: 'failed' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [characterId, attempt, onResolved]);
+    if (loadedName !== null) onResolved({ characterId, name: loadedName });
+  }, [characterId, loadedName, onResolved]);
 
   const [resultRef, , holdFocus] = useRetryFocus<HTMLDivElement>(
     profile.kind === 'loading' ? 'busy' : profile.kind === 'failed' ? 'failed' : 'ok',
@@ -430,8 +427,7 @@ function PilotResult({
 
   function retry() {
     holdFocus();
-    setProfile({ kind: 'loading' });
-    setAttempt((n) => n + 1);
+    load.retry();
   }
 
   const wrap = (children: ReactNode) => (

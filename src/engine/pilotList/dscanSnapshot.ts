@@ -1,4 +1,5 @@
 import { MINUTE_MS } from '@/lib/age';
+import { isRecord } from '@/engine/guards';
 import { isPilotName, MAX_LOCAL_NAMES, readDscanText, type DscanRow } from './parsePilotPaste';
 
 export const DSCAN_SNAPSHOT_VERSION = 1;
@@ -83,8 +84,8 @@ export function parseDscanSnapshot(
   payload: unknown,
   now: number = Date.now()
 ): ReadSnapshot | null {
-  if (typeof payload !== 'object' || payload === null) return null;
-  const raw = payload as Record<string, unknown>;
+  if (!isRecord(payload)) return null;
+  const raw = payload;
   if (raw.v !== DSCAN_SNAPSHOT_VERSION || typeof raw.text !== 'string') return null;
   if (raw.text.length > MAX_DSCAN_SNAPSHOT_CHARS) return null;
   const scan = readDscanText(raw.text);

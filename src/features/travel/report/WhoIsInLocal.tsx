@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Panel } from '@/components/ui';
+import { CorporationLink } from '@/features/entities/EntityLink';
 import { localOrgs, type ReportPilot } from '@/engine/pilotList/localReport';
 import { cx } from '@/lib/cx';
 import { REPORT } from './text';
@@ -16,12 +17,15 @@ export function WhoIsInLocal({
   const entries = [
     ...orgs.map((org) => ({
       key: String(org.id),
+      corporationId: org.id,
       name: org.name ?? t('travel.pilot.list.org.unnamed', { id: org.id }),
       count: org.count,
       dangerous: org.dangerous,
       unknown: org.unknown,
     })),
-    ...(others.count > 0 ? [{ key: 'others', name: t(`${REPORT}who.others`), ...others }] : []),
+    ...(others.count > 0
+      ? [{ key: 'others', corporationId: null, name: t(`${REPORT}who.others`), ...others }]
+      : []),
   ];
   return (
     <Panel
@@ -36,7 +40,13 @@ export function WhoIsInLocal({
         {entries.map((entry) => (
           <li key={entry.key} className="text-sm">
             <span className="flex justify-between gap-3">
-              <span className="font-semibold">{entry.name}</span>
+              <span className="font-semibold">
+                {entry.corporationId === null ? (
+                  entry.name
+                ) : (
+                  <CorporationLink id={entry.corporationId}>{entry.name}</CorporationLink>
+                )}
+              </span>
               <span className="tabular-nums">{entry.count}</span>
             </span>
             <span aria-hidden className="mt-1 flex h-1.5 rounded-xs bg-panel-2">

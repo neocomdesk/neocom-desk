@@ -2,15 +2,14 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantNote } from '@/app/GrantNote';
 import { SecurityStatus } from '@/components/SecurityStatus';
+import { Button } from '@/components/ui';
+import { LiveNote } from '@/components/ui/LiveStatus';
 import { textActionClassName } from '@/components/ui/textActionClassName';
 import { OwnShipPicker } from '../OwnShipPicker';
 import { FleetDialog } from './FleetDialog';
 import { useScanReport } from './reportStore';
 import type { ShipData } from './shipData';
 import { REPORT } from './text';
-
-const linkClassName =
-  'text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 export interface OwnShip {
   manualTypeId: number | null;
@@ -49,9 +48,9 @@ export function ReportHeader({
         <p className="text-xs text-text-dim">
           {age}
           {stale && (
-            <span role="status" className="ml-2 font-semibold text-warning">
+            <LiveNote as="span" className="ml-2 font-semibold text-warning">
               {t(`${REPORT}stale`)}
-            </span>
+            </LiveNote>
           )}
         </p>
         {(ownShip !== null || fleet) && (
@@ -96,11 +95,16 @@ function FleetLine({ ships }: { ships: ShipData | undefined }) {
         </span>
       </span>
       {members.length === 0 ? (
-        <button type="button" className={linkClassName} onClick={() => setOpen(true)}>
+        <Button size="sm" onClick={() => setOpen(true)}>
           {t(`${REPORT}fleet.paste`)}
-        </button>
+        </Button>
       ) : (
-        <button type="button" className={textActionClassName()} onClick={() => setFleet([])}>
+        <button
+          type="button"
+          className={textActionClassName()}
+          aria-label={t(`${REPORT}fleet.clearLabel`)}
+          onClick={() => setFleet([])}
+        >
           {t(`${REPORT}fleet.clear`)}
         </button>
       )}

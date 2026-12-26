@@ -13,6 +13,7 @@ import {
 import { createShareLink, existingShareLink } from '@/features/share/shareStore';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatNumber } from '@/lib/numberLocale';
+import { useCopyFeedback } from '@/lib/useCopyFeedback';
 
 type ShareState =
   | { status: 'idle' }
@@ -30,6 +31,7 @@ export function DscanShareControl({
 }) {
   const { t } = useTranslation();
   const [share, setShare] = useState<ShareState>({ status: 'idle' });
+  const { copied: feedback, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
   const snapshot = buildDscanSnapshot(source);
   const key = snapshot.ok ? dscanSnapshotReuseKey(snapshot.value) : '';
   const [sharedKey, setSharedKey] = useState(key);
@@ -60,8 +62,10 @@ export function DscanShareControl({
     try {
       await writeToClipboard(url);
       setShare({ status: 'copied', url });
+      flash('copied');
     } catch {
       setShare({ status: 'manual', url });
+      flash('failed');
     }
   }
 
@@ -69,7 +73,10 @@ export function DscanShareControl({
     try {
       await writeToClipboard(url);
       setShare({ status: 'copied', url });
-    } catch {}
+      flash('copied');
+    } catch {
+      flash('failed');
+    }
   }
 
   const tooltip = tooLarge
@@ -90,8 +97,10 @@ export function DscanShareControl({
         }
         onClick={() => void handleShare()}
       >
-        {share.status === 'copied' ? <Icon.Done /> : <Icon.Share />}{' '}
-        {t('travel.pilot.report.share')}
+        {feedback === 'copied' ? <Icon.Done /> : <Icon.Share />}{' '}
+        {t(
+          feedback === null ? 'travel.pilot.report.share' : `travel.pilot.report.comms.${feedback}`
+        )}
       </Button>
     </Tooltip>
   );

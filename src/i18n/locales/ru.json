@@ -18214,7 +18214,7 @@
     "invalidHint": "Ссылка могла повредиться или быть неполной. Попросите отправителя поделиться ею снова."
   },
   "dscanShare": {
-    "title": "Общий D-Scan",
+    "title": "Общий скан",
     "linesLabel": "Строки скана",
     "expiresLabel": "Истекает",
     "invalidTitle": "Эта ссылка недействительна",
@@ -21956,7 +21956,7 @@
           "editLabel": "Ваш корабль: {{name}}, изменить",
           "notSet": "Не указан",
           "unsetNote": "Учитываются боевые корабли размером от крейсера и больше.",
-          "grantTitle": "Ваш текущий корабль пока не передан",
+          "grantTitle": "Доступ к вашему текущему кораблю пока не предоставлен",
           "lead": "{{label}}:"
         },
         "role": {
@@ -22247,15 +22247,15 @@
         "detail": {
           "pasteScan": "Вставьте D-Scan",
           "pasteLocal": "Вставьте Локал",
-          "onScan": "{{name}} в скане",
-          "noneOnScan": "В скане нет",
+          "onScan": "{{name}} на скане",
+          "noneOnScan": "На скане нет",
           "needsSecond": "Нужен второй скан",
-          "nothingNew": "Нового в скане нет",
+          "nothingNew": "Нового на скане нет",
           "grid": "{{names}} теперь на гриде",
-          "closer": "{{names}} стал ближе",
-          "probesOnScan": "В скане",
+          "closer": "{{names}}: ближе",
+          "probesOnScan": "На скане",
           "nearest": "Ближайший {{distance}}",
-          "noMore": "Нет ни цино, ни капиталов",
+          "noMore": "Нет ни сигнального маяка, ни капитальных кораблей",
           "partChecked_one": "{{count}} опасный, проверено {{checked}} из {{total}}",
           "partChecked_few": "{{count}} опасных, проверено {{checked}} из {{total}}",
           "partChecked_many": "{{count}} опасных, проверено {{checked}} из {{total}}",
@@ -22265,8 +22265,8 @@
           "newNames_many": "{{count}} новых: {{names}}",
           "newNames_other": "{{count}} новых: {{names}}",
           "allIn": "Все из {{name}}",
-          "lastKill": "Последний килл {{age}}",
-          "noKills": "Недавних киллов нет",
+          "lastKill": "Последнее убийство {{age}}",
+          "noKills": "Недавних убийств нет",
           "pasteScan_absent": "Нет в этом отчёте",
           "pasteLocal_absent": "Нет в этом отчёте",
           "noneClosing": "Никто не приближается"
@@ -22275,14 +22275,14 @@
         "andMore_few": "и ещё {{count}}",
         "andMore_many": "и ещё {{count}}",
         "andMore_other": "и ещё {{count}}",
-        "onScanLower": "в скане",
+        "onScanLower": "на скане",
         "ofTotal": "{{count}} из {{total}}",
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
           "headNear": "{{system}}, у {{place}}, {{time}} EVE",
           "sentence": "{{text}}.",
-          "onScan": "В скане: {{list}}.",
+          "onScan": "На скане: {{list}}.",
           "local": "Локал {{count}}",
           "noneDangerous": ", опасных нет",
           "dangerous_one": ", {{count}} опасный",
@@ -22296,7 +22296,8 @@
           "copyFailed": "Не удалось скопировать. Выделите строку и скопируйте вручную.",
           "line": "{{head}}: {{body}}",
           "org": " ({{name}})",
-          "withNames": "{{text}}: {{names}}"
+          "withNames": "{{text}}: {{names}}",
+          "failed": "Не скопировано"
         },
         "tagDangerous": "{{name}} (опасен)",
         "since": {
@@ -22319,11 +22320,11 @@
         "threats": {
           "title": "Угрозы",
           "titleShip": "Угрозы вашему {{ship}}",
-          "meta": "{{grid}} на вашем гриде, {{scan}} ещё в скане",
-          "meta_shared": "{{grid}} на гриде, {{scan}} ещё в скане",
-          "onScan": "В скане",
-          "kill": "килл {{age}}",
-          "openKill": "Открыть килмейл: {{pilot}} на {{hull}}, {{age}}"
+          "meta": "{{grid}} на вашем гриде · {{scan}} ещё на скане",
+          "meta_shared": "{{grid}} на гриде · {{scan}} ещё на скане",
+          "onScan": "На скане",
+          "kill": "убийство {{age}}",
+          "openKill": "{{kill}}: открыть килмейл пилота {{pilot}} на {{hull}}"
         },
         "concern": {
           "pin": "Может удержать вас",
@@ -22344,7 +22345,7 @@
         "changeShip": "Изменить",
         "who": {
           "title": "Кто в Локале",
-          "meta": "{{pilots}}, {{corporations}}",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_one": "{{count}} корпорация",
           "corporations_few": "{{count}} корпорации",
           "corporations_many": "{{count}} корпораций",
@@ -22357,13 +22358,13 @@
           "titleCount": "Всё в D-Scan ({{total}})",
           "onGrid": "На вашем гриде",
           "onGrid_shared": "На гриде",
-          "offGrid": "В скане, не на вашем гриде",
-          "offGrid_shared": "В скане, не на гриде",
+          "offGrid": "На скане, не на вашем гриде",
+          "offGrid_shared": "На скане, не на гриде",
           "ship": "Корабль",
           "class": "Класс",
           "distance": "Дистанция",
-          "gone": "Нет в этом скане: {{list}}. Возможно, ушёл или вне дальности либо угла сканирования.",
-          "gone_shared": "Нет в этом скане: {{list}}. Возможно, ушёл или вне дальности либо угла сканирования.",
+          "gone": "Нет в этом скане: {{list}}. Возможно, ушли или вне дальности либо угла сканирования.",
+          "gone_shared": "Нет в этом скане: {{list}}. Возможно, ушли или вне дальности либо угла сканирования.",
           "unread": "На скане, расстояние не читается"
         },
         "fleet": {
@@ -22377,7 +22378,8 @@
           "hide_few": "Скрыть {{count}} пилотов",
           "hide_many": "Скрыть {{count}} пилотов",
           "hide_other": "Скрыть {{count}} пилотов",
-          "lead": "Ваш флот:"
+          "lead": "Ваш флот:",
+          "clearLabel": "Очистить флот"
         },
         "add": {
           "scanTitle": "Добавьте D-Scan",
@@ -22385,13 +22387,14 @@
           "localTitle": "Добавьте Локал",
           "localHint": "Показывает, кто опасен. В игре щёлкните имя в списке участников Локала, нажмите Ctrl+A, затем Ctrl+C и вставьте в любом месте этой страницы."
         },
-        "folded_one": "Ещё {{count}} пилот с оценкой «Низкий» или «Тихий»",
-        "folded_few": "Ещё {{count}} пилота с оценкой «Низкий» или «Тихий»",
-        "folded_many": "Ещё {{count}} пилотов с оценкой «Низкий» или «Тихий»",
-        "folded_other": "Ещё {{count}} пилота с оценкой «Низкий» или «Тихий»",
+        "folded_one": "Ещё {{count}} пилот с оценкой «Низкая» или «Тихо»",
+        "folded_few": "Ещё {{count}} пилота с оценкой «Низкая» или «Тихо»",
+        "folded_many": "Ещё {{count}} пилотов с оценкой «Низкая» или «Тихо»",
+        "folded_other": "Ещё {{count}} пилота с оценкой «Низкая» или «Тихо»",
         "share": "Поделиться ссылкой",
         "listSeparator": ", ",
-        "sentenceSeparator": ". "
+        "sentenceSeparator": ". ",
+        "announce": "Отчёт о скане обновлён"
       }
     },
     "pickSystem": "Выберите систему",

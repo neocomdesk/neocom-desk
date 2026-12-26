@@ -1,13 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TextInput } from '@/components/ui';
-import {
-  focusRingClassName,
-  suggestionOptionClassName,
-  suggestionPopupClassName,
-} from '@/components/ui/controlStyles';
+import { suggestionOptionClassName, suggestionPopupClassName } from '@/components/ui/controlStyles';
 import { textActionClassName } from '@/components/ui/textActionClassName';
-import { cx } from '@/lib/cx';
 import { useCombobox } from '@/lib/useCombobox';
 import { listShipTypes, searchShips, type ShipType } from './ownShip';
 import { isEnterCommit } from '@/lib/isEnterCommit';
@@ -130,7 +125,7 @@ export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerPro
             aria-label={t('travel.pilot.dscan.ownShip.editLabel', {
               name: shownName ?? t('travel.pilot.dscan.ownShip.notSet'),
             })}
-            className={cx(focusRingClassName, 'text-accent underline')}
+            className={textActionClassName()}
             onClick={() => setQuery('')}
           >
             {t('travel.pilot.report.changeShip')}

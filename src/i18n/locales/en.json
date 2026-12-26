@@ -16555,7 +16555,7 @@
     "invalidHint": "The link may be corrupted or incomplete. Ask whoever sent it to share it again."
   },
   "dscanShare": {
-    "title": "Shared D-Scan",
+    "title": "Shared scan",
     "linesLabel": "Scan lines",
     "expiresLabel": "Expires",
     "invalidTitle": "This link isn't valid",
@@ -20305,7 +20305,8 @@
           "copyFailed": "Could not copy. Select the line and copy it yourself.",
           "line": "{{head}}: {{body}}",
           "org": " ({{name}})",
-          "withNames": "{{text}}: {{names}}"
+          "withNames": "{{text}}: {{names}}",
+          "failed": "Copy failed"
         },
         "tagDangerous": "{{name}} (dangerous)",
         "since": {
@@ -20324,11 +20325,11 @@
         "threats": {
           "title": "Threats",
           "titleShip": "Threats to your {{ship}}",
-          "meta": "{{grid}} on your grid, {{scan}} elsewhere on scan",
-          "meta_shared": "{{grid}} on grid, {{scan}} elsewhere on scan",
+          "meta": "{{grid}} on your grid · {{scan}} elsewhere on scan",
+          "meta_shared": "{{grid}} on grid · {{scan}} elsewhere on scan",
           "onScan": "On scan",
           "kill": "kill {{age}}",
-          "openKill": "Open the killmail: {{pilot}} in a {{hull}}, {{age}}"
+          "openKill": "{{kill}}: open the killmail of {{pilot}} in a {{hull}}"
         },
         "concern": {
           "pin": "Can pin you",
@@ -20347,7 +20348,7 @@
         "changeShip": "Change",
         "who": {
           "title": "Who is in Local",
-          "meta": "{{pilots}}, {{corporations}}",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_one": "{{count}} corporation",
           "corporations_other": "{{count}} corporations",
           "others": "Others",
@@ -20376,7 +20377,8 @@
           "label": "Fleet members",
           "hide_one": "Hide {{count}} pilot",
           "hide_other": "Hide {{count}} pilots",
-          "lead": "Your fleet:"
+          "lead": "Your fleet:",
+          "clearLabel": "Clear fleet"
         },
         "add": {
           "scanTitle": "Add D-Scan",
@@ -20388,7 +20390,8 @@
         "folded_other": "{{count}} more pilots, rated Low or Quiet",
         "share": "Share link",
         "listSeparator": ", ",
-        "sentenceSeparator": ". "
+        "sentenceSeparator": ". ",
+        "announce": "Scan report updated"
       }
     },
     "pickSystem": "Pick a system",

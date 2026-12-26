@@ -5,6 +5,7 @@ import type { Concern, ThreatHull, Where } from '@/engine/pilotList/dscanThreats
 import { formatDistanceRange } from '@/engine/pilotList/formatDistanceKm';
 import { hullSightings, type ReportPilot } from '@/engine/pilotList/localReport';
 import { rowLabels, type ScanChanges } from '@/engine/pilotList/scanCompare';
+import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import { openKillmail } from '@/stores/entityInfoNavigator';
 import { killAge, REPORT } from './text';
@@ -45,7 +46,12 @@ export function ThreatsPanel({
           ? t(`${REPORT}threats.title`)
           : t(`${REPORT}threats.titleShip`, { ship: shipName })
       }
-      meta={t(`${REPORT}threats.meta`, { grid: onGrid, scan: total - onGrid, context: voice })}
+      meta={
+        <span className="max-sm:order-last max-sm:basis-full">
+          {t(`${REPORT}threats.meta`, { grid: onGrid, scan: total - onGrid, context: voice })}
+        </span>
+      }
+      metaOwnRow
       padded={false}
     >
       <ol className="divide-y divide-line">
@@ -101,18 +107,18 @@ export function ThreatsPanel({
                     const text = t(`${REPORT}threats.kill`, { age });
                     const { killmailId, hash } = sighting;
                     return (
-                      <li key={sighting.name}>
+                      <li key={sighting.name} className="max-sm:min-h-6 max-sm:leading-6">
                         {sighting.name},{' '}
                         {killmailId === undefined ? (
                           text
                         ) : (
                           <button
                             type="button"
-                            className="text-accent underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className={inlineLinkClassName}
                             aria-label={t(`${REPORT}threats.openKill`, {
+                              kill: text,
                               pilot: sighting.name,
                               hull: name,
-                              age,
                             })}
                             onClick={() => openKillmail(killmailId, { hash })}
                           >

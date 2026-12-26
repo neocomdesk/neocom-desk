@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LoadFailedState } from '@/components/ui';
+import { LiveStatus } from '@/components/ui/LiveStatus';
 import type { SnapshotSource } from '@/engine/pilotList/dscanSnapshot';
 import type { FleetMember } from '@/engine/pilotList/fleetPaste';
 import { FOLD_ABOVE } from '@/engine/pilotList/localReport';
@@ -9,7 +10,7 @@ import { AddPrompt } from './AddPrompt';
 import { AllShips } from './AllShips';
 import { ReportHeader } from './ReportHeader';
 import { SummaryPanel } from './SummaryPanel';
-import type { Audience } from './text';
+import { REPORT, type Audience } from './text';
 import { ThreatsPanel } from './ThreatsPanel';
 import { useReportModel, type ShownReport } from './useReportModel';
 import { WhoIsInLocal } from './WhoIsInLocal';
@@ -42,6 +43,9 @@ export function ScanReport({
 
   return (
     <div className="space-y-3">
+      <LiveStatus announceKey={`${local?.id}-${scan?.id}`}>
+        {own && t(`${REPORT}announce`)}
+      </LiveStatus>
       <ReportHeader {...header} fleet={own} ships={ships} share={share?.(model.source)} />
       <SummaryPanel
         key={`${local?.id}-${scan?.id}`}

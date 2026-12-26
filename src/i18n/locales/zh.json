@@ -15695,7 +15695,7 @@
     "invalidHint": "链接可能已损坏或不完整。请让发送者重新分享。"
   },
   "dscanShare": {
-    "title": "共享的方向扫描",
+    "title": "共享扫描",
     "linesLabel": "扫描行",
     "expiresLabel": "到期",
     "invalidTitle": "此链接无效",
@@ -19232,24 +19232,24 @@
           "location": "星系取自你的位置",
           "location_shared": "星系取自发送者的位置"
         },
-        "stale": "定向扫描已过时，请重新扫描",
+        "stale": "D-Scan已过时，请重新扫描",
         "summaryLabel": "扫描摘要",
         "fact": {
-          "pin": "能牵制你",
-          "pin_shared": "能牵制",
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
           "closing": "正在逼近",
-          "probes": "作战探针",
+          "probes": "战斗扫描探针",
           "more": "能叫来增援",
           "dangerous": "危险飞行员"
         },
         "detail": {
-          "pasteScan": "请粘贴定向扫描",
+          "pasteScan": "请粘贴D-Scan",
           "pasteLocal": "请粘贴本地频道",
           "onScan": "{{name}} 在扫描中",
           "noneOnScan": "扫描中没有",
           "needsSecond": "需要第二次扫描",
           "nothingNew": "扫描中没有新情况",
-          "grid": "{{names}} 现已进入格子",
+          "grid": "{{names}} 现已进入网格",
           "closer": "{{names}} 更近了",
           "probesOnScan": "在扫描中",
           "nearest": "最近 {{distance}}",
@@ -19277,18 +19277,19 @@
           "dangerous_other": "，{{count}} 名危险",
           "new": "新增：{{list}}。",
           "includeLocation": "包含位置",
-          "copy": "复制到通讯",
+          "copy": "复制用于通讯",
           "copied": "已复制",
           "copyFailed": "无法复制。请选中该行后手动复制。",
           "line": "{{head}}：{{body}}",
           "org": "（{{name}}）",
-          "withNames": "{{text}}：{{names}}"
+          "withNames": "{{text}}：{{names}}",
+          "failed": "复制失败"
         },
         "tagDangerous": "{{name}}（危险）",
         "since": {
           "title": "自上次粘贴以来：",
-          "nowOnGrid": "{{name}} 现已进入你的格子。",
-          "nowOnGrid_shared": "{{name}} 现已进入格子。",
+          "nowOnGrid": "{{name}} 现已进入你的网格。",
+          "nowOnGrid_shared": "{{name}} 现已进入网格。",
           "closer": "{{name}} 更近了。",
           "added_other": "新增 {{count}} 艘 {{name}}。",
           "fewer_other": "{{name}} 减少 {{count}} 艘。",
@@ -19299,21 +19300,21 @@
         "threats": {
           "title": "威胁",
           "titleShip": "对你的 {{ship}} 的威胁",
-          "meta": "你的格子内 {{grid}}，扫描其他位置 {{scan}}",
-          "meta_shared": "格子内 {{grid}}，扫描其他位置 {{scan}}",
+          "meta": "你的网格内 {{grid}} · 扫描其他位置 {{scan}}",
+          "meta_shared": "网格内 {{grid}} · 扫描其他位置 {{scan}}",
           "onScan": "扫描中",
           "kill": "击杀 {{age}}",
-          "openKill": "打开击杀邮件：{{pilot}} 驾驶 {{hull}}，{{age}}"
+          "openKill": "{{kill}}：打开击毁报告（{{pilot}}，{{hull}}）"
         },
         "concern": {
-          "pin": "能牵制你",
-          "pin_shared": "能牵制",
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
           "more": "能叫来增援",
           "hurt": "能伤到你",
           "hurt_shared": "能造成伤害"
         },
         "change": {
-          "nowOnGrid": "现已进入格子",
+          "nowOnGrid": "现已进入网格",
           "added": "新增",
           "fewer_other": "减少 {{count}}",
           "noDistance": "现在没有距离"
@@ -19321,18 +19322,18 @@
         "changeShip": "更改",
         "who": {
           "title": "本地频道里有谁",
-          "meta": "{{pilots}}，{{corporations}}",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_other": "{{count}} 个军团",
           "others": "其他",
           "noneDangerous": "无危险"
         },
         "all": {
-          "title": "定向扫描全部内容",
-          "titleCount": "定向扫描全部内容（{{total}}）",
-          "onGrid": "你的格子内",
-          "onGrid_shared": "格子内",
-          "offGrid": "在扫描中，不在你的格子内",
-          "offGrid_shared": "在扫描中，不在格子内",
+          "title": "D-Scan全部内容",
+          "titleCount": "D-Scan全部内容（{{total}}）",
+          "onGrid": "你的网格内",
+          "onGrid_shared": "网格内",
+          "offGrid": "在扫描中，不在你的网格内",
+          "offGrid_shared": "在扫描中，不在网格内",
           "ship": "舰船",
           "class": "类别",
           "distance": "距离",
@@ -19348,18 +19349,20 @@
           "hint": "在舰队窗口中选中所有成员，复制后粘贴到此处。仅有飞行员名字也可以。仅在本次会话中保留。",
           "label": "舰队成员",
           "hide_other": "隐藏 {{count}} 名飞行员",
-          "lead": "你的舰队："
+          "lead": "你的舰队：",
+          "clearLabel": "清除舰队"
         },
         "add": {
-          "scanTitle": "添加定向扫描",
+          "scanTitle": "添加D-Scan",
           "scanHint": "显示你附近有什么。在游戏中扫描，用 Ctrl+A 再 Ctrl+C 复制结果，然后粘贴到本页任意位置。",
           "localTitle": "添加本地频道",
           "localHint": "显示谁有危险。在游戏中点击本地频道成员列表中的某个名字，按 Ctrl+A 再 Ctrl+C，然后粘贴到本页任意位置。"
         },
-        "folded_other": "另有 {{count}} 名评级为低或安静的飞行员",
+        "folded_other": "另有 {{count}} 名评级为低或沉寂的飞行员",
         "share": "分享链接",
         "listSeparator": "、",
-        "sentenceSeparator": "。"
+        "sentenceSeparator": "。",
+        "announce": "扫描报告已更新"
       }
     },
     "pickSystem": "选择星系",

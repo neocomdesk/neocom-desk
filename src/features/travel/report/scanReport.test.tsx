@@ -185,7 +185,7 @@ describe('scan report on Pilot Lookup', () => {
     expect(comms()).toMatch(
       /^Amamake \d\d:\d\d EVE: Sabre 18 km\. On scan: Stiletto\. Local 2, 1 dangerous \(Red Tally\)\.$/
     );
-    expect(screen.getByText(/1 on your grid, 1 elsewhere on scan/)).toBeTruthy();
+    expect(screen.getByText(/1 on your grid · 1 elsewhere on scan/)).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Include location' }));
     expect(comms()).toContain('Amamake, near III, ');
   });
@@ -240,7 +240,7 @@ describe('scan report on Pilot Lookup', () => {
     paste(scan(SABRE));
     const row = (await screen.findByText('Can pin you', { selector: 'span' })).closest('li');
     fireEvent.click(
-      await within(row as HTMLElement).findByRole('button', { name: /Open the killmail/ })
+      await within(row as HTMLElement).findByRole('button', { name: /open the killmail/i })
     );
     expect(mocks.openKillmail).toHaveBeenCalledWith(77, { hash: 'abc' });
   });
@@ -512,7 +512,7 @@ describe('facts the report must not get wrong', () => {
         />
       </MemoryRouter>
     );
-    expect(await screen.findByText('D-Scan is old, scan again')).toBeTruthy();
+    expect((await screen.findAllByText('D-Scan is old, scan again')).length).toBeGreaterThan(0);
   });
 });
 
@@ -543,5 +543,29 @@ describe('Who is in Local', () => {
       </MemoryRouter>
     );
     expect(screen.getByText('None dangerous')).toBeTruthy();
+  });
+});
+
+describe('the comms line and fleet controls', () => {
+  it('after a Local with arrivals lists the grid, the count and who is new', async () => {
+    const names = know(
+      pilot('Vex Harrow', true),
+      pilot('Ibo Kes', false),
+      pilot('Dask Moreno', true)
+    );
+    show();
+    paste(scan(SABRE, stiletto('-')));
+    paste(names.slice(0, 2).join('\n'));
+    await settled();
+    paste(names.join('\n'));
+    await waitFor(() => expect(comms()).toContain('New: Dask Moreno (dangerous).'));
+    expect(comms()).toMatch(/Sabre 18 km\. Local 3, 2 dangerous\. New:/);
+  });
+
+  it('names the fleet clear button after what it clears', async () => {
+    show();
+    paste(scan(SABRE));
+    useScanReport.getState().setFleet([{ name: 'Vex', system: null, shipTypeId: null }]);
+    expect(await screen.findByRole('button', { name: 'Clear fleet' })).toBeTruthy();
   });
 });

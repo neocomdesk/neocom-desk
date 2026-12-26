@@ -17355,7 +17355,7 @@
     "invalidHint": "Le lien est peut-être corrompu ou incomplet. Demandez à la personne qui l'a envoyé de le partager de nouveau."
   },
   "dscanShare": {
-    "title": "D-Scan partagé",
+    "title": "Scan partagé",
     "linesLabel": "Lignes du scan",
     "expiresLabel": "Expire",
     "invalidTitle": "Ce lien n'est pas valide",
@@ -21230,7 +21230,7 @@
           "needsSecond": "Il faut un second scan",
           "nothingNew": "Rien de nouveau au scan",
           "grid": "{{names}}, maintenant sur la grille",
-          "closer": "{{names}}, plus proche",
+          "closer": "{{names}}, plus près",
           "probesOnScan": "Au scan",
           "nearest": "La plus proche à {{distance}}",
           "noMore": "Ni cyno ni capital",
@@ -21241,8 +21241,8 @@
           "newNames_many": "{{count}} nouveaux : {{names}}",
           "newNames_other": "{{count}} nouveaux : {{names}}",
           "allIn": "Tous chez {{name}}",
-          "lastKill": "Dernier kill {{age}}",
-          "noKills": "Aucun kill récent",
+          "lastKill": "Dernière destruction {{age}}",
+          "noKills": "Aucune destruction récente",
           "pasteScan_absent": "Absent de ce rapport",
           "pasteLocal_absent": "Absent de ce rapport",
           "noneClosing": "Rien ne se rapproche"
@@ -21270,7 +21270,8 @@
           "copyFailed": "Copie impossible. Sélectionnez la ligne et copiez-la.",
           "line": "{{head}} : {{body}}",
           "org": " ({{name}})",
-          "withNames": "{{text}} : {{names}}"
+          "withNames": "{{text}} : {{names}}",
+          "failed": "Copie impossible"
         },
         "tagDangerous": "{{name}} (dangereux)",
         "since": {
@@ -21291,11 +21292,11 @@
         "threats": {
           "title": "Menaces",
           "titleShip": "Menaces pour votre {{ship}}",
-          "meta": "{{grid}} sur votre grille, {{scan}} ailleurs au scan",
-          "meta_shared": "{{grid}} sur la grille, {{scan}} ailleurs au scan",
+          "meta": "{{grid}} sur votre grille · {{scan}} ailleurs au scan",
+          "meta_shared": "{{grid}} sur la grille · {{scan}} ailleurs au scan",
           "onScan": "Au scan",
-          "kill": "kill {{age}}",
-          "openKill": "Ouvrir le killmail : {{pilot}} en {{hull}}, {{age}}"
+          "kill": "destruction {{age}}",
+          "openKill": "{{kill}} : ouvrir le killmail de {{pilot}} en {{hull}}"
         },
         "concern": {
           "pin": "Peut vous bloquer",
@@ -21314,8 +21315,8 @@
         },
         "changeShip": "Modifier",
         "who": {
-          "title": "Qui est en Local",
-          "meta": "{{pilots}}, {{corporations}}",
+          "title": "Qui est dans Local",
+          "meta": "{{pilots}} · {{corporations}}",
           "corporations_one": "{{count}} corporation",
           "corporations_many": "{{count}} corporations",
           "corporations_other": "{{count}} corporations",
@@ -21346,7 +21347,8 @@
           "hide_one": "Masquer {{count}} pilote",
           "hide_many": "Masquer {{count}} pilotes",
           "hide_other": "Masquer {{count}} pilotes",
-          "lead": "Votre flotte :"
+          "lead": "Votre flotte :",
+          "clearLabel": "Effacer la flotte"
         },
         "add": {
           "scanTitle": "Ajoutez le D-Scan",
@@ -21359,7 +21361,8 @@
         "folded_other": "{{count}} autres pilotes, notés Faible ou Calme",
         "share": "Partager le lien",
         "listSeparator": ", ",
-        "sentenceSeparator": ". "
+        "sentenceSeparator": ". ",
+        "announce": "Rapport de scan mis à jour"
       }
     },
     "pickSystem": "Choisir un système",
