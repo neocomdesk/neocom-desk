@@ -14258,7 +14258,16 @@
       "resultsStatusStores_one": "{{count}} Shop",
       "resultsStatusStores_other": "{{count}} Shops",
       "resultsStatusOffers_one": "{{count}} Angebot",
-      "resultsStatusOffers_other": "{{count}} Angebote"
+      "resultsStatusOffers_other": "{{count}} Angebote",
+      "agentLevelLabel": "Agentenstufe",
+      "agentLevel": "Stufe {{level}}",
+      "agentSecurityLabel": "Sicherheit der Agenten",
+      "agentAny": "Alle",
+      "agentSecurity": {
+        "highsec": "Highsec",
+        "lowsec": "Lowsec",
+        "nullsec": "Nullsec"
+      }
     },
     "nearestStation": {
       "found": "Nächste Station: <station>{{station}}</station> · ",
@@ -14304,7 +14313,15 @@
     "csvCurrency": "Bezahlt in",
     "currencyNote": "{{item}} wird nicht auf dem Markt verkauft, daher wird dieses Angebot pro {{item}} statt als Gewinn bewertet.",
     "paidInGroup_one": "Bezahlt in {{item}} · {{count}} Angebot",
-    "paidInGroup_other": "Bezahlt in {{item}} · {{count}} Angebote"
+    "paidInGroup_other": "Bezahlt in {{item}} · {{count}} Angebote",
+    "yourLpTyped": "Deine LP (eingegeben)",
+    "editLp": "Deine LP bearbeiten",
+    "useMyLp": "Mein LP-Guthaben verwenden",
+    "colWithLp": "Mit deinen LP",
+    "colWithLpHint": "Gewinn aus allen Einlösungen, die deine LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP.",
+    "withLpAffix": " mit deinen LP",
+    "daysToSell": "{{days}} T bis zum Verkauf",
+    "buyersTake": "Käufer nehmen {{n}}"
   },
   "orders": {
     "emptyTitle": "Noch keine offenen Aufträge geladen",

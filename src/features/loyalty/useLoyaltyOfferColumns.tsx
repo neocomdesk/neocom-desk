@@ -21,8 +21,12 @@ import {
   iskPerLpTone,
 } from '@/features/loyalty/offerRowDisplay';
 import type { LoyaltyOfferRow } from '@/features/loyalty/offerRows';
+import { WithLpCell } from '@/features/loyalty/WithLpCell';
+import { WITH_LP_ROWS, type WithLp } from '@/features/loyalty/withLp';
 
 export const CURRENCY_COLUMN_ID = 'perCurrency';
+
+const NO_WITH_LP: ReadonlyMap<number, WithLp> = new Map();
 
 export function useLoyaltyOfferColumns({
   lpBasis,
@@ -30,6 +34,7 @@ export function useLoyaltyOfferColumns({
   concordPending,
   isColumnVisible,
   playerLp = null,
+  withLp = NO_WITH_LP,
   sortColumnId,
   currencyStore = false,
   lpOffers = true,
@@ -39,6 +44,7 @@ export function useLoyaltyOfferColumns({
   concordPending: boolean;
   isColumnVisible: (id: LoyaltyStoreOffersColumnId) => boolean;
   playerLp?: number | null;
+  withLp?: ReadonlyMap<number, WithLp>;
   sortColumnId?: string;
   currencyStore?: boolean;
   lpOffers?: boolean;
@@ -107,6 +113,20 @@ export function useLoyaltyOfferColumns({
             </>
           ),
       },
+      withLp: {
+        id: 'withLp',
+        header: t('loyaltyStore.colWithLp'),
+        headerTooltip: t('loyaltyStore.colWithLpHint', { count: WITH_LP_ROWS }),
+        align: 'right',
+        width: '16ch',
+        headerClassName: 'whitespace-nowrap',
+        stackAffix: { after: t('loyaltyStore.withLpAffix') },
+        cardCorner: cornerId === 'withLp',
+        sortValue: (row) => withLp.get(row.offer.offer_id)?.profit ?? undefined,
+        cellClassName: (row) =>
+          `tabular-nums ${iskPerLpTone(withLp.get(row.offer.offer_id)?.profit ?? null)}`,
+        render: (row) => <WithLpCell value={withLp.get(row.offer.offer_id)} />,
+      },
       stillNeeded: {
         id: 'stillNeeded',
         header: t('loyaltyStore.colStillNeeded'),
@@ -148,7 +168,7 @@ export function useLoyaltyOfferColumns({
         },
       },
     }),
-    [t, lpBasis, concord, concordPending, shownIskPerLp, cornerId, isPhone, playerLp]
+    [t, lpBasis, concord, concordPending, shownIskPerLp, cornerId, isPhone, playerLp, withLp]
   );
   const phoneWarnsInSells = isPhone && isColumnVisible('sellsPerDay') && cornerId !== 'sellsPerDay';
   const itemColumn = useMemo<DataTableColumn<LoyaltyOfferRow>>(
@@ -209,7 +229,10 @@ export function useLoyaltyOfferColumns({
       itemColumn,
       ...(isPhone || currencyStore ? [costColumn] : []),
       ...LOYALTY_STORE_OFFERS_COLUMN_IDS.filter(
-        (id) => isColumnVisible(id) && (lpOffers || id !== 'iskPerLp')
+        (id) =>
+          isColumnVisible(id) &&
+          (lpOffers || id !== 'iskPerLp') &&
+          (id !== 'withLp' || (playerLp !== null && playerLp > 0))
       ).map((id) => optionalColumns[id]),
       ...(currencyStore ? [currencyColumn] : []),
     ],
@@ -222,6 +245,7 @@ export function useLoyaltyOfferColumns({
       lpOffers,
       currencyStore,
       currencyColumn,
+      playerLp,
     ]
   );
   return { columns, optionalColumns };

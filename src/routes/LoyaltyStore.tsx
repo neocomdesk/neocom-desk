@@ -64,6 +64,8 @@ import { NearestStationLine } from '@/features/loyalty/NearestStationLine';
 import { LpStoreActions } from '@/features/loyalty/LpStoreChrome';
 import { SpendLpButton, SpendPlanPanel } from '@/features/loyalty/SpendPlan';
 import { hasSpendCandidates, useSpendPlan } from '@/features/loyalty/useSpendPlan';
+import { useWithLp } from '@/features/loyalty/useWithLp';
+import { LpBalanceChip } from '@/features/loyalty/LpBalanceChip';
 import type { LpSearchCrumbState } from '@/features/loyalty/lpStorePath';
 import type { LoyaltyOfferRow } from '@/features/loyalty/offerRows';
 import { ItemContextMenu } from '@/features/market/ItemContextMenu';
@@ -131,6 +133,9 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     catalog,
     catalogUnavailable,
     playerLp,
+    lpTyped,
+    hasOwnLp,
+    setTypedLp,
     hub,
     ready,
     pricesUnreachable,
@@ -256,7 +261,13 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     ...LOYALTY_STORE_OFFERS_COLUMN_IDS,
     ...(currencyStore ? ['cost', CURRENCY_COLUMN_ID] : []),
   ]);
+  const withLp = useWithLp(
+    rows,
+    { catalog, hub, priceBasis, skills, standing, playerLp },
+    offersColumnVisibility.isVisible('withLp')
+  );
   const { columns, optionalColumns: optionalOfferColumns } = useLoyaltyOfferColumns({
+    withLp,
     lpBasis,
     concord,
     concordPending,
@@ -327,7 +338,11 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
         )
       }
       padded={false}
-      className={isDesktop ? 'w-[28rem] shrink-0 overflow-x-auto' : undefined}
+      className={
+        isDesktop
+          ? `${columns.some((column) => column.id === 'withLp') ? 'w-[36rem]' : 'w-[28rem]'} shrink-0 overflow-x-auto`
+          : undefined
+      }
     >
       {offersError ? (
         <EmptyState
@@ -461,10 +476,11 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
           <div className="flex shrink-0 items-center gap-2">
             {offersFetchedAt && <DataAgeBadge date={offersFetchedAt} />}
             <StatChips>
-              <StatChip
-                label={t('loyaltyStore.yourLp')}
-                value={playerLp === null ? '—' : formatNumber(playerLp)}
-                emphasis
+              <LpBalanceChip
+                playerLp={playerLp}
+                typed={lpTyped}
+                hasOwnBalance={hasOwnLp}
+                onCommit={setTypedLp}
               />
               {!isPhone && heldChips}
             </StatChips>

@@ -14971,7 +14971,16 @@
       "resultsStatusStores_other": "{{count}} boutiques",
       "resultsStatusOffers_one": "{{count}} offre",
       "resultsStatusOffers_many": "{{count}} offres",
-      "resultsStatusOffers_other": "{{count}} offres"
+      "resultsStatusOffers_other": "{{count}} offres",
+      "agentLevelLabel": "Niveau d'agent",
+      "agentLevel": "Niveau {{level}}",
+      "agentSecurityLabel": "Sécurité de l'agent",
+      "agentAny": "Tous",
+      "agentSecurity": {
+        "highsec": "Highsec",
+        "lowsec": "Lowsec",
+        "nullsec": "Nullsec"
+      }
     },
     "nearestStation": {
       "found": "Station la plus proche : <station>{{station}}</station> · ",
@@ -15020,7 +15029,15 @@
     "currencyNote": "{{item}} n'est pas vendu sur le marché : cette offre est donc valorisée par {{item}} plutôt qu'en profit.",
     "paidInGroup_one": "Payé en {{item}} · {{count}} offre",
     "paidInGroup_many": "Payé en {{item}} · {{count}} offres",
-    "paidInGroup_other": "Payé en {{item}} · {{count}} offres"
+    "paidInGroup_other": "Payé en {{item}} · {{count}} offres",
+    "yourLpTyped": "Vos LP (saisis)",
+    "editLp": "Modifier vos LP",
+    "useMyLp": "Utiliser mon solde de LP",
+    "colWithLp": "Avec vos LP",
+    "colWithLpHint": "Profit de tous les échanges couverts par vos LP, calculé sur les carnets d'ordres. Porte sur les {{count}} meilleures offres en ISK/LP.",
+    "withLpAffix": " avec vos LP",
+    "daysToSell": "{{days}} j pour vendre",
+    "buyersTake": "les acheteurs prennent {{n}}"
   },
   "orders": {
     "emptyTitle": "Aucun ordre ouvert chargé pour l'instant",

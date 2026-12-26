@@ -46,6 +46,8 @@ import {
 } from './loyaltyStoreColumns';
 import {
   DEFAULT_LP_LANDING_FILTERS,
+  AGENT_DIVISION_KEYS,
+  SECURITY_BANDS,
   MIN_SELLS_PER_DAY_OPTIONS,
   lpLandingBestOffers,
   lpLandingHoldings,
@@ -57,6 +59,7 @@ import {
   type LpLandingStore,
   type MinSellsPerDay,
 } from './lpLanding';
+import { asAgentLevel } from '@/engine/standings';
 import {
   LpLandingFilterBar,
   type LpLandingFilterValue,
@@ -87,6 +90,13 @@ function minSellsParam(): UrlParamCodec<MinSellsPerDay> {
   };
 }
 
+function agentLevelParam(): UrlParamCodec<LpLandingFilters['agentLevel']> {
+  return {
+    parse: (raw) => asAgentLevel(Number(raw)) ?? 'any',
+    serialize: (value) => (value === 'any' ? null : String(value)),
+  };
+}
+
 const VIEW_PARAMS = {
   view: enumParam<LpLandingView>(['stores', 'offers'], 'stores'),
   q: textParam(),
@@ -101,6 +111,15 @@ const FILTER = defineUrlFilter<LpLandingFilters>({
   noTurnIns: { key: 'noTurnIns', codec: boolParam() },
   affordableOnly: { key: 'affordable', codec: boolParam() },
   categories: { key: 'cat', codec: idListParam() },
+  agentLevel: { key: 'agentLevel', codec: agentLevelParam() },
+  agentDivision: {
+    key: 'agentDivision',
+    codec: enumParam(['any', ...AGENT_DIVISION_KEYS], 'any'),
+  },
+  agentSecurity: {
+    key: 'agentSec',
+    codec: enumParam<LpLandingFilters['agentSecurity']>(['any', ...SECURITY_BANDS], 'any'),
+  },
 });
 
 const OFFERS_SORT = { columnId: 'iskPerLp', direction: 'desc' } as const;

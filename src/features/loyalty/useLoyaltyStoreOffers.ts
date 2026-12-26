@@ -17,6 +17,8 @@ import { loadTypeNames } from '@/features/character/typeNames';
 import { usePricePercentFor } from '@/features/market/pagePricePercents';
 import { lpPricesAtPercent, revenuePricing, usePriceBasis, type PriceBasis } from './priceBasis';
 import { useLpStoreVolume } from './lpStoreVolume';
+import { useTypedLp, withTypedLp } from './typedLp';
+import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useHaulingDemand } from '@/features/market/haulingDemand';
 import {
   useDetectedOwnedStock,
@@ -46,6 +48,9 @@ export interface LoyaltyStoreResult {
   catalog: BlueprintCatalog | null;
   catalogUnavailable: boolean;
   playerLp: number | null;
+  lpTyped: boolean;
+  hasOwnLp: boolean;
+  setTypedLp: (lp: number | null) => void;
   hub: TradeHub;
   hubHydrated: boolean;
   ready: boolean;
@@ -76,7 +81,10 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     clear: clearCatalogFailure,
   } = useRetryableLoad();
   const [catalog, setCatalog] = useState<BlueprintCatalog | null>(null);
-  const [playerLp, setPlayerLp] = useState<number | null>(null);
+  const [ownLp, setOwnLp] = useState<number | null>(null);
+  useHydratedStore(useTypedLp);
+  const typedLp = useTypedLp((s) => s.value[corporationId]);
+  const playerLp = typedLp ?? ownLp;
   const [skills, setSkills] = useState<SkillLevels>({});
   const [itemNames, setItemNames] = useState<ReadonlyMap<number, string>>(new Map());
   const [useOwnMaterialsFor, setUseOwnMaterialsFor] = useState<ReadonlySet<number>>(new Set());
@@ -128,10 +136,10 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
         loadCorrectedSkills(activeCharacterId, Date.now(), { skipQueueWithoutScope: true }),
       ]);
       if (cancelled) return;
-      if (lpResult.cached === null || lpResult.cached === undefined) setPlayerLp(null);
+      if (lpResult.cached === null || lpResult.cached === undefined) setOwnLp(null);
       else {
         const entry = lpResult.cached.data.find((e) => e.corporation_id === corporationId);
-        setPlayerLp(entry?.loyalty_points ?? 0);
+        setOwnLp(entry?.loyalty_points ?? 0);
       }
       setSkills(skillLevelsOf(corrected));
     })();
@@ -258,6 +266,11 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     });
   }
 
+  function setTypedLp(lp: number | null): void {
+    const { value, setValue } = useTypedLp.getState();
+    void setValue(withTypedLp(value, corporationId, lp));
+  }
+
   return {
     corpName,
     offersFetchedAt,
@@ -271,6 +284,9 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
     instantIskPerLp,
     catalog,
     playerLp,
+    lpTyped: typedLp !== undefined,
+    hasOwnLp: ownLp !== null,
+    setTypedLp,
     hub,
     skills,
     standing,

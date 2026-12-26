@@ -1,3 +1,6 @@
+import type { SecurityBand } from '@/engine/securityStatus';
+import type { AgentLevel } from '@/engine/standings';
+import { AGENT_DIVISIONS, type AgentDivision } from '@/sde/agents';
 import { jumpRangeLimit, type JumpRange } from '@/engine/route/jumpRange';
 import { lpRate } from '@/engine/loyalty/marketLpValue';
 import { rankedSearch, type RankedSearchOptions } from '@/lib/rankedSearch';
@@ -18,6 +21,18 @@ export interface LpLandingFilters {
   noTurnIns: boolean;
   affordableOnly: boolean;
   categories: readonly number[];
+  agentLevel: 'any' | AgentLevel;
+  agentDivision: 'any' | AgentDivision;
+  agentSecurity: 'any' | SecurityBand;
+}
+
+export const AGENT_DIVISION_KEYS = Object.keys(AGENT_DIVISIONS) as AgentDivision[];
+export const SECURITY_BANDS: readonly SecurityBand[] = ['highsec', 'lowsec', 'nullsec'];
+
+export interface LpStoreAgent {
+  level: number;
+  divisionId: number;
+  band: SecurityBand | null;
 }
 
 export const DEFAULT_LP_LANDING_FILTERS: LpLandingFilters = {
@@ -29,6 +44,9 @@ export const DEFAULT_LP_LANDING_FILTERS: LpLandingFilters = {
   noTurnIns: false,
   affordableOnly: false,
   categories: [],
+  agentLevel: 'any',
+  agentDivision: 'any',
+  agentSecurity: 'any',
 };
 
 export interface LpLandingStoreFacts {
@@ -40,6 +58,7 @@ export interface LpLandingStoreFacts {
   yourLp: number | null;
   lpValue: number | null;
   offerCount: number;
+  agents: readonly LpStoreAgent[];
 }
 
 export interface LpLandingOffer {
@@ -52,7 +71,19 @@ export interface LpLandingStore extends LpLandingStoreFacts {
   best: LpLandingOffer | null;
 }
 
+function agentsPass(agents: readonly LpStoreAgent[], filters: LpLandingFilters): boolean {
+  const { agentLevel, agentDivision, agentSecurity } = filters;
+  if (agentLevel === 'any' && agentDivision === 'any' && agentSecurity === 'any') return true;
+  return agents.some(
+    (agent) =>
+      (agentLevel === 'any' || agent.level === agentLevel) &&
+      (agentDivision === 'any' || agent.divisionId === AGENT_DIVISIONS[agentDivision]) &&
+      (agentSecurity === 'any' || agent.band === agentSecurity)
+  );
+}
+
 function storePasses(store: LpLandingStoreFacts, filters: LpLandingFilters): boolean {
+  if (!agentsPass(store.agents, filters)) return false;
   if (filters.mineOnly && store.yourLp === null) return false;
   if (filters.hideFactionWarfare && store.factionWarfare) return false;
   if (filters.faction === 'none' && store.factionId !== null) return false;
@@ -153,6 +184,24 @@ export function activeLpLandingFilters<F extends LpLandingFilters>(
       label: t('loyaltyStore.landing.minSellsLabel'),
       value: t('loyaltyStore.landing.minSellsPerDay', { count: filters.minSellsPerDay }),
       clear: (value) => ({ ...value, minSellsPerDay: 0 }),
+    });
+  if (filters.agentLevel !== 'any')
+    active.push({
+      label: t('loyaltyStore.landing.agentLevelLabel'),
+      value: t('loyaltyStore.landing.agentLevel', { level: filters.agentLevel }),
+      clear: (value) => ({ ...value, agentLevel: 'any' }),
+    });
+  if (filters.agentDivision !== 'any')
+    active.push({
+      label: t('travel.starMap.nearest.divisionLabel'),
+      value: t(`travel.starMap.nearest.division.${filters.agentDivision}`),
+      clear: (value) => ({ ...value, agentDivision: 'any' }),
+    });
+  if (filters.agentSecurity !== 'any')
+    active.push({
+      label: t('loyaltyStore.landing.agentSecurityLabel'),
+      value: t(`loyaltyStore.landing.agentSecurity.${filters.agentSecurity}`),
+      clear: (value) => ({ ...value, agentSecurity: 'any' }),
     });
   if (filters.categories.length > 0) {
     const names = filters.categories.flatMap(

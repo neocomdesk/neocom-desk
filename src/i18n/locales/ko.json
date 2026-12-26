@@ -13487,7 +13487,16 @@
       "unavailableTitle": "LP 상점을 이용할 수 없어요",
       "unavailableHint": "일일 LP 상점 데이터를 읽지 못했어요.",
       "resultsStatusStores_other": "상점 {{count}}개",
-      "resultsStatusOffers_other": "제안 {{count}}개"
+      "resultsStatusOffers_other": "제안 {{count}}개",
+      "agentLevelLabel": "에이전트 레벨",
+      "agentLevel": "레벨 {{level}}",
+      "agentSecurityLabel": "에이전트 보안 등급",
+      "agentAny": "전체",
+      "agentSecurity": {
+        "highsec": "하이섹",
+        "lowsec": "로우섹",
+        "nullsec": "널섹"
+      }
     },
     "nearestStation": {
       "found": "가장 가까운 정거장: <station>{{station}}</station> · ",
@@ -13530,7 +13539,15 @@
     "worthPerSum_other": "{{count}} × {{item}} = {{total}}",
     "csvCurrency": "지불 수단",
     "currencyNote": "{{item}}은(는) 시장에서 팔지 않아서 이 제안은 이익이 아니라 {{item}} 1개당 가치로 평가해요.",
-    "paidInGroup_other": "{{item}} 지불 · 제안 {{count}}개"
+    "paidInGroup_other": "{{item}} 지불 · 제안 {{count}}개",
+    "yourLpTyped": "내 LP (직접 입력)",
+    "editLp": "LP 수정",
+    "useMyLp": "내 LP 잔액 사용",
+    "colWithLp": "보유 LP 기준",
+    "colWithLpHint": "보유 LP로 가능한 모든 교환의 수익을 주문 장부로 계산합니다. ISK/LP 상위 {{count}}개 상품이 대상입니다.",
+    "withLpAffix": " 보유 LP 기준",
+    "daysToSell": "판매까지 {{days}}일",
+    "buyersTake": "구매 수량 {{n}}개"
   },
   "orders": {
     "emptyTitle": "열린 주문을 아직 불러오지 않았어요",

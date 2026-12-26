@@ -3,6 +3,7 @@ import { createColumnVisibilitySetting } from '@/lib/columnVisibility';
 export const LOYALTY_STORE_OFFERS_COLUMN_IDS = [
   'sellsPerDay',
   'profit',
+  'withLp',
   'iskPerLp',
   'stillNeeded',
 ] as const;
@@ -11,6 +12,7 @@ export type LoyaltyStoreOffersColumnId = (typeof LOYALTY_STORE_OFFERS_COLUMN_IDS
 export const LOYALTY_STORE_OFFERS_DEFAULT_COLUMNS: readonly LoyaltyStoreOffersColumnId[] = [
   'sellsPerDay',
   'profit',
+  'withLp',
   'iskPerLp',
 ];
 

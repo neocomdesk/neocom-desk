@@ -2,6 +2,9 @@ import { loadAgentsFile } from './loadSde';
 import type { AgentsFile } from './types';
 import { memoizeAsync } from '@/lib/memoizeAsync';
 
+export const AGENT_DIVISIONS = { security: 24, distribution: 22, mining: 23 } as const;
+export type AgentDivision = keyof typeof AGENT_DIVISIONS;
+
 export interface NpcAgent {
   id: number;
   name: string;
