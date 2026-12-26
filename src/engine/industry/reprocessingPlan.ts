@@ -50,10 +50,9 @@ function routeCovering(input: ReprocessingInput, covered: Amounts): Reprocessing
 }
 
 function planIce(input: ReprocessingInput): ReprocessingRoute {
-  const { needs, mineralPrices = {}, directPrices = {} } = input;
+  const { needs, directPrices = {} } = input;
   const all = routeCovering(input, needs);
-  const netCost = (route: ReprocessingRoute) =>
-    route.cost + valueOf(route.topUp, directPrices) - valueOf(route.leftovers, mineralPrices);
+  const spend = (route: ReprocessingRoute) => route.cost + valueOf(route.topUp, directPrices);
   const ids = Object.keys(needs)
     .map(Number)
     .filter((id) => !all.uncovered.includes(id));
@@ -64,7 +63,7 @@ function planIce(input: ReprocessingInput): ReprocessingRoute {
     );
     const route = routeCovering(input, covered);
     const canBuyRest = ids.every((id) => !route.topUp[id] || directPrices[id]);
-    if (canBuyRest && netCost(route) < netCost(best)) best = route;
+    if (canBuyRest && spend(route) < spend(best)) best = route;
   }
   return { ...best, uncovered: all.uncovered };
 }

@@ -34,15 +34,15 @@ describe('planReprocessing', () => {
     expect(route.leftovers).toEqual({ [HELIUM]: 19000 });
   });
 
-  it('credits spare products at the sell-now price', () => {
+  it('never buys more ice because the leftovers would sell', () => {
     const route = planReprocessing({
       needs,
       ores: [icicle],
       ordering: 'cost',
       directPrices: { [HELIUM]: 10, [STRONTIUM]: 50 },
-      mineralPrices: { [HELIUM]: 9 },
+      mineralPrices: { [HELIUM]: 50 },
     });
-    expect(route.purchases).toMatchObject([{ units: 100 }]);
+    expect(route.purchases).toMatchObject([{ units: 5 }]);
   });
 
   it('tops up what nothing reprocesses into', () => {
