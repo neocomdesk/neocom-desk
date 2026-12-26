@@ -5057,6 +5057,7 @@
       "uncovered": "Nothing compressed reprocesses into {{minerals}}. The buy list has them direct.",
       "directCheaper": "Buying direct is cheaper by {{amount}} ISK.",
       "sideCheaper": "Cheaper direct: {{items}}.",
+      "sideLighter": "Lighter direct: {{items}}.",
       "sideShort": "Not enough compressed at {{hub}}, so bought direct: {{names}}.",
       "alsoLeft": "Also left over from this list: {{items}}.",
       "how": "How this is priced",

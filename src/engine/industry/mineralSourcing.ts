@@ -44,9 +44,11 @@ export function sourceMinerals(input: {
   ordering: OreOrdering;
   mineralPrices?: Readonly<Record<number, number>>;
   directPrices?: Readonly<Record<number, number>>;
+  directVolumes?: Readonly<Record<number, number>>;
+  reprocessingTaxRate?: number;
   stillToBuy?: Readonly<Record<number, number>>;
 }): MineralSourcing {
-  const { needs, ores, ordering, mineralPrices, directPrices, stillToBuy } = input;
+  const { needs, ores, ordering, mineralPrices, stillToBuy } = input;
   const leftAfterOre = (typeId: number, need: number, own: number) =>
     Math.min(need - own, stillToBuy?.[typeId] ?? Infinity);
   const allocation = allocateOreToNeeds(needs, input.owned);
@@ -73,7 +75,9 @@ export function sourceMinerals(input: {
     ores,
     ordering,
     mineralPrices,
-    directPrices,
+    directPrices: input.directPrices,
+    directVolumes: input.directVolumes,
+    reprocessingTaxRate: input.reprocessingTaxRate,
   });
 
   const coverage = Object.entries(needs)
@@ -121,7 +125,7 @@ export interface SourcingSummary {
   ownValue: number;
 }
 
-export interface SourcingPrices {
+interface SourcingPrices {
   mineralCost: Readonly<Record<number, number>>;
   mineralSellNow: Readonly<Record<number, number>>;
   mineralVolume: Readonly<Record<number, number>>;

@@ -1,7 +1,7 @@
 import type { HubOrder } from '@/engine/market/haulingMarket';
 import { walkSellBook } from './depthPrice';
 import type { BuyableOre, OreOrdering } from './oreBuyPlan';
-import { planReprocessing } from './reprocessingPlan';
+import { isIce, pickSide, planReprocessing } from './reprocessingPlan';
 
 export interface HubBook {
   orders: readonly HubOrder[];
@@ -36,7 +36,7 @@ export interface HubQuoteRow extends HubQuote {
   best: boolean;
 }
 
-export function hubBasket(input: {
+interface HubBasketInput {
   needs: Readonly<Record<number, number>>;
   ores: readonly BuyableOre[];
   ordering: OreOrdering;
@@ -44,7 +44,10 @@ export function hubBasket(input: {
   directPrices?: Readonly<Record<number, number>>;
   mineralVolume: Readonly<Record<number, number>>;
   buyAs: 'ore' | 'minerals';
-}): BasketLine[] {
+  reprocessingTaxRate?: number;
+}
+
+export function hubBasket(input: HubBasketInput): BasketLine[] {
   const { needs, mineralVolume } = input;
   const mineral = ([typeId, units]: [string, number]): BasketLine => ({
     typeId: Number(typeId),
@@ -52,11 +55,26 @@ export function hubBasket(input: {
     volume: units * (mineralVolume[Number(typeId)] ?? 0),
   });
   if (input.buyAs === 'minerals') return Object.entries(needs).map(mineral);
-  const route = planReprocessing(input);
+  const route = planReprocessing({ ...input, directVolumes: mineralVolume });
   return [
     ...route.purchases.map(({ typeId, units, volume }) => ({ typeId, units, volume })),
     ...Object.entries(route.topUp).map(mineral),
   ];
+}
+
+export function hubBaskets(input: HubBasketInput, iceDirect: boolean | null): BasketLine[][] {
+  if (input.buyAs === 'minerals') return [hubBasket(input)];
+  const buyingDirect = (ice: boolean) =>
+    hubBasket({ ...input, ores: input.ores.filter((ore) => isIce(ore) !== ice) });
+  if (iceDirect !== null) return [buyingDirect(iceDirect)];
+  const mixed = [true, false].every((ice) => Object.keys(pickSide(input.needs, ice)).length > 0);
+  return [hubBasket(input), ...(mixed ? [buyingDirect(true), buyingDirect(false)] : [])];
+}
+
+export function bestQuote(quotes: readonly HubQuote[], ordering: OreOrdering): HubQuote {
+  const complete = quotes.filter((q) => q.total !== null);
+  if (ordering === 'cost') complete.sort((a, b) => a.total! - b.total!);
+  return complete[0] ?? quotes[0]!;
 }
 
 const PROBLEM_ORDER: readonly QuoteProblem[] = ['failed', 'noOrders', 'short', 'stale'];

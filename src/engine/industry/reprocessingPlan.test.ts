@@ -45,6 +45,31 @@ describe('planReprocessing', () => {
     expect(route.purchases).toMatchObject([{ units: 5 }]);
   });
 
+  it('counts the reprocessing tax when choosing what ice covers', () => {
+    const route = (reprocessingTaxRate: number) =>
+      planReprocessing({
+        needs,
+        ores: [icicle],
+        ordering: 'cost',
+        directPrices: { [HELIUM]: 10, [STRONTIUM]: 1010 },
+        mineralPrices: { [HELIUM]: 9 },
+        reprocessingTaxRate,
+      });
+    expect(route(0).topUp).toEqual({});
+    expect(route(0.1).topUp).toEqual({ [STRONTIUM]: 95 });
+  });
+
+  it('picks the lightest mix, not the cheapest, when hauling matters', () => {
+    const route = planReprocessing({
+      needs,
+      ores: [icicle],
+      ordering: 'volume',
+      directPrices: { [HELIUM]: 10, [STRONTIUM]: 1_000_000 },
+      directVolumes: { [HELIUM]: 0.03, [STRONTIUM]: 3 },
+    });
+    expect(route.topUp).toEqual({ [STRONTIUM]: 95 });
+  });
+
   it('tops up what nothing reprocesses into', () => {
     const route = planReprocessing({
       needs: { 34: 10, [HELIUM]: 200 },

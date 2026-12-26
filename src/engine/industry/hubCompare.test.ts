@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { compareQuotes, hubBasket, quoteBasket, type HubBook } from './hubCompare';
+import {
+  bestQuote,
+  compareQuotes,
+  hubBasket,
+  hubBaskets,
+  quoteBasket,
+  type HubBook,
+  type HubQuote,
+} from './hubCompare';
 import type { BuyableOre } from './oreBuyPlan';
 
 const STATION = 1;
@@ -108,5 +116,53 @@ describe('hubBasket', () => {
       [34, 400],
       [35, 10],
     ]);
+  });
+});
+
+describe('hubBaskets', () => {
+  const HELIUM = 16274;
+  const ore = (typeId: number, gives: number) => ({
+    typeId,
+    portionSize: 1,
+    materials: [{ typeId: gives, quantity: 100 }],
+    efficiency: 0.5,
+    unitPrice: 10,
+    unitVolume: 1,
+  });
+  const input = {
+    needs: { 34: 100, [HELIUM]: 100 },
+    ores: [ore(1, 34), ore(2, HELIUM)],
+    ordering: 'cost' as const,
+    mineralPrices: {},
+    mineralVolume: {},
+    buyAs: 'ore' as const,
+  };
+  const ids = (baskets: { typeId: number }[][]) => baskets.map((b) => b.map((l) => l.typeId));
+
+  it('tries each side direct at a hub that has not been judged', () => {
+    expect(ids(hubBaskets(input, null))).toEqual([
+      [1, 2],
+      [1, HELIUM],
+      [2, 34],
+    ]);
+  });
+
+  it('keeps the side already chosen and has one basket for one side', () => {
+    expect(ids(hubBaskets(input, true))).toEqual([[1, HELIUM]]);
+    expect(ids(hubBaskets({ ...input, needs: { 34: 100 } }, null))).toEqual([[1]]);
+  });
+
+  it('takes the lowest complete quote', () => {
+    const quote = (total: number | null): HubQuote => ({
+      hubId: 'jita',
+      lines: [],
+      total,
+      volume: 0,
+      fetchedAt: 0,
+      problem: null,
+    });
+    expect(bestQuote([quote(null), quote(9), quote(5)], 'cost').total).toBe(5);
+    expect(bestQuote([quote(null), quote(9), quote(5)], 'volume').total).toBe(9);
+    expect(bestQuote([quote(null)], 'cost').total).toBeNull();
   });
 });

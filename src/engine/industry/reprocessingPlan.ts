@@ -5,6 +5,7 @@ import {
   type OreOrdering,
   type OreRoute,
 } from './oreBuyPlan';
+import { reprocessingTaxOn } from './refiningSetup';
 
 type Amounts = Readonly<Record<number, number>>;
 
@@ -12,12 +13,14 @@ export interface ReprocessingRoute extends OreRoute {
   topUp: Record<number, number>;
 }
 
-export interface ReprocessingInput {
+interface ReprocessingPlanInput {
   needs: Amounts;
   ores: readonly BuyableOre[];
   ordering: OreOrdering;
   mineralPrices?: Amounts;
   directPrices?: Amounts;
+  directVolumes?: Amounts;
+  reprocessingTaxRate?: number;
 }
 
 export const isIce = (ore: Pick<BuyableOre, 'materials'>): boolean =>
@@ -40,7 +43,7 @@ function difference(from: Amounts, minus: Amounts): Record<number, number> {
   return left;
 }
 
-function routeCovering(input: ReprocessingInput, covered: Amounts): ReprocessingRoute {
+function routeCovering(input: ReprocessingPlanInput, covered: Amounts): ReprocessingRoute {
   const route = planOreBuy({ ...input, needs: covered });
   return {
     ...route,
@@ -49,10 +52,15 @@ function routeCovering(input: ReprocessingInput, covered: Amounts): Reprocessing
   };
 }
 
-function planIce(input: ReprocessingInput): ReprocessingRoute {
-  const { needs, directPrices = {} } = input;
+function planIce(input: ReprocessingPlanInput): ReprocessingRoute {
+  const { needs, mineralPrices = {}, directPrices = {}, directVolumes = {} } = input;
   const all = routeCovering(input, needs);
-  const spend = (route: ReprocessingRoute) => route.cost + valueOf(route.topUp, directPrices);
+  const score = (route: ReprocessingRoute) =>
+    input.ordering === 'cost'
+      ? route.cost +
+        valueOf(route.topUp, directPrices) +
+        reprocessingTaxOn(route.refined, mineralPrices, input.reprocessingTaxRate ?? 0)
+      : route.volume + valueOf(route.topUp, directVolumes);
   const ids = Object.keys(needs)
     .map(Number)
     .filter((id) => !all.uncovered.includes(id));
@@ -63,13 +71,13 @@ function planIce(input: ReprocessingInput): ReprocessingRoute {
     );
     const route = routeCovering(input, covered);
     const canBuyRest = ids.every((id) => !route.topUp[id] || directPrices[id]);
-    if (canBuyRest && spend(route) < spend(best)) best = route;
+    if (canBuyRest && score(route) < score(best)) best = route;
   }
   return { ...best, uncovered: all.uncovered };
 }
 
-export function planReprocessing(input: ReprocessingInput): ReprocessingRoute {
-  const side = (ice: boolean): ReprocessingInput => ({
+export function planReprocessing(input: ReprocessingPlanInput): ReprocessingRoute {
+  const side = (ice: boolean): ReprocessingPlanInput => ({
     ...input,
     needs: pickSide(input.needs, ice),
     ores: input.ores.filter((ore) => isIce(ore) === ice),

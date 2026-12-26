@@ -5239,6 +5239,7 @@
       "uncovered": "Nada comprimido se reprocesa en {{minerals}}. La lista de compra los incluye como compra directa.",
       "directCheaper": "La compra directa cuesta {{amount}} ISK menos.",
       "sideCheaper": "Más barato directo: {{items}}.",
+      "sideLighter": "Más ligero directo: {{items}}.",
       "sideShort": "No hay suficiente comprimido en {{hub}}, así que se compra directo: {{names}}.",
       "alsoLeft": "De esta lista también sobra: {{items}}.",
       "how": "Cómo se valora",

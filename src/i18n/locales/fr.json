@@ -5239,6 +5239,7 @@
       "uncovered": "Rien de compressé ne se retraite en {{minerals}}. La liste d'achat les contient en achat direct.",
       "directCheaper": "L'achat direct coûte {{amount}} ISK de moins.",
       "sideCheaper": "Moins cher en achat direct : {{items}}.",
+      "sideLighter": "Plus léger en achat direct : {{items}}.",
       "sideShort": "Pas assez de compressé à {{hub}}, donc achat direct : {{names}}.",
       "alsoLeft": "Il reste aussi de cette liste : {{items}}.",
       "how": "Comment c'est chiffré",

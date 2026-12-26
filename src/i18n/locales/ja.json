@@ -4839,6 +4839,7 @@
       "uncovered": "{{minerals}}にリプロセスできる圧縮品はありません。購入リストでは直接購入として扱います。",
       "directCheaper": "直接購入のほうが{{amount}} ISK安くなります。",
       "sideCheaper": "直接購入のほうが安い：{{items}}。",
+      "sideLighter": "直接購入のほうが軽い：{{items}}。",
       "sideShort": "{{hub}}の圧縮品が足りないため直接購入：{{names}}。",
       "alsoLeft": "このリストからほかに余るもの：{{items}}。",
       "how": "価格の計算方法",

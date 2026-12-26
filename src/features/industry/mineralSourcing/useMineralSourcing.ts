@@ -181,9 +181,11 @@ export function useMineralSourcing({
         ordering,
         mineralPrices: market?.sellNow,
         directPrices: market?.listed,
+        directVolumes: data?.mineralVolume,
+        reprocessingTaxRate: taxRate,
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [market, needsKey, splitKey, excluded, ordering]
+    [market, needsKey, splitKey, excluded, ordering, taxRate]
   );
   const compressed = useMemo(() => (market ? source(market.buyable) : null), [market, source]);
 
@@ -239,9 +241,8 @@ export function useMineralSourcing({
     [depth]
   );
 
-  const { direct, ores, sourcing, summary } = useMemo(() => {
-    if (!compressed || !market || !data)
-      return { direct: null, ores: [], sourcing: null, summary: null };
+  const { direct, sourcing, summary } = useMemo(() => {
+    if (!compressed || !market || !data) return { direct: null, sourcing: null, summary: null };
     const pricesNow = {
       mineralCost,
       mineralSellNow: market.sellNow,
@@ -257,7 +258,7 @@ export function useMineralSourcing({
     });
     const ores = direct ? market.buyable.filter((o) => isIce(o) !== direct.ice) : market.buyable;
     const sourcing = direct ? source(ores) : compressed;
-    return { direct, ores, sourcing, summary: summarizeSourcing({ ...pricesNow, sourcing }) };
+    return { direct, sourcing, summary: summarizeSourcing({ ...pricesNow, sourcing }) };
   }, [compressed, market, data, mineralCost, unitCost, taxRate, ordering, shortage, source]);
 
   const ownedOres: OwnedOre[] = useMemo(() => {
@@ -283,15 +284,17 @@ export function useMineralSourcing({
 
   const compareInput = useMemo(
     () =>
-      data && sourcing
+      data && market && sourcing
         ? {
             needs: sourcing.remaining,
-            ores,
+            ores: market.buyable,
             ids: data.ids,
             mineralVolume: data.mineralVolume,
+            reprocessingTaxRate: taxRate,
+            direct: direct && { hubId: hub.id, ice: direct.ice },
           }
         : null,
-    [data, ores, sourcing]
+    [data, market, sourcing, taxRate, direct, hub.id]
   );
 
   return {

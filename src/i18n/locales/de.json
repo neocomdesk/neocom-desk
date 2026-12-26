@@ -5039,6 +5039,7 @@
       "uncovered": "Nichts Komprimiertes lässt sich zu {{minerals}} wiederaufbereiten. Die Kaufliste führt sie als Direktkauf auf.",
       "directCheaper": "Der Direktkauf ist um {{amount}} ISK günstiger.",
       "sideCheaper": "Direkt günstiger: {{items}}.",
+      "sideLighter": "Direkt leichter: {{items}}.",
       "sideShort": "Zu wenig Komprimiertes in {{hub}}, daher direkt gekauft: {{names}}.",
       "alsoLeft": "Aus dieser Liste bleibt außerdem übrig: {{items}}.",
       "how": "So wird bepreist",

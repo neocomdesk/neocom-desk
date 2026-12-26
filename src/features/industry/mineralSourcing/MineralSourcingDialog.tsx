@@ -173,18 +173,18 @@ export function MineralSourcingDialog({
       .join(', ');
   const alsoLeft = amounts(sourcing?.route.leftovers, (id) => !needed.has(id));
   const shortSide = direct?.reason === 'short' ? direct.typeIds : [];
-  const cheaperDirect = amounts(
+  const betterDirect = amounts(
     sourcing?.route.topUp,
     (id) => !uncovered.includes(id) && !shortSide.includes(id)
   );
-  const directSaves = pricing || oreShort ? 0 : -(summary?.saving ?? 0);
+  const saving = pricing || oreShort ? null : (summary?.saving ?? null);
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
 
   const { haveChanges } = model;
 
-  const shownSaving = buyAs === 'ore' && !oreShort && !pricing ? (summary?.saving ?? null) : null;
+  const shownSaving = buyAs === 'ore' ? saving : null;
 
   async function copy(which: 'buy' | 'reprocess', list: { typeId: number; units: number }[]) {
     try {
@@ -459,9 +459,14 @@ export function MineralSourcingDialog({
                         })}
                       </p>
                     )}
-                    {cheaperDirect && (
+                    {betterDirect && (
                       <p className="text-text-dim">
-                        {t('industry.minerals.sideCheaper', { items: cheaperDirect })}
+                        {t(
+                          ordering === 'cost'
+                            ? 'industry.minerals.sideCheaper'
+                            : 'industry.minerals.sideLighter',
+                          { items: betterDirect }
+                        )}
                       </p>
                     )}
                     {alsoLeft && (
@@ -471,9 +476,9 @@ export function MineralSourcingDialog({
                     )}
                   </>
                 )}
-                {buyAs === 'minerals' && directSaves > 0 && (
+                {buyAs === 'minerals' && saving !== null && saving < 0 && (
                   <p className="text-text-dim">
-                    {t('industry.minerals.directCheaper', { amount: formatIsk(directSaves) })}
+                    {t('industry.minerals.directCheaper', { amount: formatIsk(-saving) })}
                   </p>
                 )}
               </Step>
