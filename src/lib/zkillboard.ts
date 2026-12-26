@@ -593,6 +593,10 @@ export function parseKillHistory(body: unknown, characterId: number): KillRecord
       victimShipTypeId: isRecord(entry.victim) ? finiteOrNull(entry.victim.ship_type_id) : null,
       ownShipTypeId: isRecord(own) ? finiteOrNull(own.ship_type_id) : null,
       attackerCount: Array.isArray(entry.attackers) ? entry.attackers.length : null,
+      ...(typeof entry.killmail_id === 'number' ? { killmailId: entry.killmail_id } : {}),
+      ...(isRecord(entry.zkb) && typeof entry.zkb.hash === 'string'
+        ? { hash: entry.zkb.hash }
+        : {}),
     });
   }
   return kills;
