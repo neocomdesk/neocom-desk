@@ -4,7 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { CONTRACT_ISK_CENTS_BELOW, formatIskAuto } from '@/lib/isk';
 import { PublicContractDetailModal } from '@/features/contracts/PublicContractDetailModal';
 import { bpcPerRunCheck } from '@/engine/contracts/bpcPerRunCheck';
-import { effectivePrice, iskPerRun, type BpcContractRow } from '@/engine/contracts/bpcSearch';
+import {
+  effectivePrice,
+  iskAsk,
+  iskPerRun,
+  type BpcContractRow,
+} from '@/engine/contracts/bpcSearch';
 
 export interface BpcContractModalProps {
   row: BpcContractRow;
@@ -25,7 +30,7 @@ export function BpcContractModal({
 }: BpcContractModalProps) {
   const { t } = useTranslation();
 
-  const priceLabel = row.requestedPlex
+  const askLabel = row.requestedPlex
     ? row.price > 0
       ? t('bpcContracts.iskPlusPlexPrice', {
           isk: formatIskAuto(row.price, CONTRACT_ISK_CENTS_BELOW),
@@ -39,6 +44,13 @@ export function BpcContractModal({
             price: formatIskAuto(row.price, CONTRACT_ISK_CENTS_BELOW),
           })
       : formatIskAuto(row.price, CONTRACT_ISK_CENTS_BELOW);
+
+  const goodsLabel = t('contractSearch.unpricedOfferMarker');
+  const priceLabel = !row.requestsItems
+    ? askLabel
+    : row.requestedPlex || iskAsk(row) > 0
+      ? `${askLabel} · ${goodsLabel}`
+      : goodsLabel;
 
   const check = useMemo(() => bpcPerRunCheck(row, comparables), [row, comparables]);
   const perRun = iskPerRun(effectivePrice(row), row.runs, row.quantity, row.isMultiType);

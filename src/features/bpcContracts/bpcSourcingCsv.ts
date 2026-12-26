@@ -2,6 +2,7 @@ import type { CsvColumn, CsvTranslate } from '@/lib/csv';
 import {
   asContract,
   effectivePrice,
+  iskAsk,
   iskPerRun,
   type BpcContractRow,
   type BpcSearchRow,
@@ -32,8 +33,9 @@ function priceOf(row: BpcSearchRow): number | null {
   }
   const contract = asContract(row);
   if (!contract) return null;
-  if (contract.requestedPlex && !(contract.price > 0)) return null;
-  return effectivePrice(contract);
+  const asksGoods = contract.requestedPlex || contract.requestsItems;
+  if (asksGoods && !(iskAsk(contract) > 0)) return null;
+  return iskAsk(contract);
 }
 
 function regionIdOf(row: BpcSearchRow): number | null {
@@ -126,6 +128,13 @@ export function bpcSourcingCsvColumns(
     {
       header: t('bpcContracts.plexAskColumn'),
       value: (row) => asContract(row)?.requestedPlex ?? null,
+    },
+    {
+      header: t('contractSearch.unpricedOfferMarker'),
+      value: (row) => {
+        const contract = asContract(row);
+        return contract ? exportFlag(t, contract.requestsItems === true) : null;
+      },
     },
     {
       header: t('bpcContracts.wholeContractColumn'),

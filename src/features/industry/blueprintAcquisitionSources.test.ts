@@ -103,19 +103,19 @@ describe('contractOfferRows', () => {
     });
   });
 
-  it('never lets a multi-type bundle or a zero-price barter be picked, and sorts them last', () => {
+  it('never lets a multi-type bundle or a barter be picked, and sorts them last', () => {
     const rows = contractOfferRows({
       copies: [
         contract({ contractId: 1, price: 1_000_000, isMultiType: true }),
         contract({ contractId: 2, price: 0 }),
         contract({ contractId: 3, price: 40_000_000 }),
       ],
-      originals: [],
+      originals: [contract({ contractId: 4, runs: -1, price: 1, requestsItems: true })],
       blueprintTypeID: ASTERO_BP,
       regionId: null,
     });
-    expect(rows.map((row) => row.contractId)).toEqual([3, 1, 2]);
-    expect(rows.map((row) => row.pickable)).toEqual([true, false, false]);
+    expect(rows.map((row) => row.contractId)).toEqual([3, 1, 2, 4]);
+    expect(rows.map((row) => row.pickable)).toEqual([true, false, false, false]);
     expect(rows[1].iskPerRun).toBeNull();
   });
 });

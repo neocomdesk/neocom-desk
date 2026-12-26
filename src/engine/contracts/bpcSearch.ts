@@ -16,6 +16,7 @@ export interface BpcContractRow {
   dateExpired: number;
   isMultiType: boolean;
   requestedPlex?: number;
+  requestsItems?: true;
 }
 
 export interface BpcSearchFilter {
@@ -45,7 +46,7 @@ export const EMPTY_BPC_SEARCH_FILTER: BpcSearchFilter = {
 };
 
 function priceForMaxFilter(row: BpcContractRow): number | null {
-  if (row.requestedPlex) return null;
+  if (row.requestedPlex || row.requestsItems) return null;
   if (!row.isAuction) return row.price;
   return row.buyout ?? null;
 }
@@ -353,6 +354,10 @@ export function filterBpcContracts(
 }
 
 export function effectivePrice(row: BpcContractRow): number {
+  return row.requestsItems ? 0 : iskAsk(row);
+}
+
+export function iskAsk(row: BpcContractRow): number {
   if (!row.isAuction) return row.price;
   return row.buyout ?? row.price;
 }

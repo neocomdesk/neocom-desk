@@ -25,7 +25,8 @@ function tierKey(typeId: number, me: number, te: number): string {
 function contractRates(offers: readonly BpcContractRow[]): CopyRate[] {
   const byContract = new Map<number, BpcContractRow[]>();
   for (const row of offers) {
-    if (row.isAuction || row.requestedPlex || row.isMultiType || !(row.price > 0)) continue;
+    if (row.isAuction || row.requestedPlex || row.requestsItems) continue;
+    if (row.isMultiType || !(row.price > 0)) continue;
     const list = byContract.get(row.contractId) ?? [];
     list.push(row);
     byContract.set(row.contractId, list);

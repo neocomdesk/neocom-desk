@@ -12,6 +12,7 @@ import { SecurityStatus } from '@/components/SecurityStatus';
 import {
   asContract,
   effectivePrice,
+  iskAsk,
   iskPerRun,
   type BpcContractRow,
   type BpcSearchRow,
@@ -212,7 +213,7 @@ export function useBpcColumns({
           }
           const contract = asContract(row);
           if (!contract) return 0;
-          if (contract.requestedPlex) return Infinity;
+          if (contract.requestedPlex || contract.requestsItems) return Infinity;
           return effectivePrice(contract);
         },
         render: (row) => {
@@ -254,13 +255,21 @@ export function useBpcColumns({
           ) : (
             <IskAmount value={contract.price} />
           );
-          if (!contract.isMultiType) return amount;
+          const notes = [
+            contract.isMultiType && t('bpcContracts.wholeContractMarker'),
+            contract.requestsItems && t('contractSearch.unpricedOfferMarker'),
+          ].filter((note) => typeof note === 'string');
+          if (notes.length === 0) return amount;
+          const goodsOnly =
+            contract.requestsItems && !contract.requestedPlex && !(iskAsk(contract) > 0);
           return (
             <span className="flex flex-col items-end">
-              <span>{amount}</span>
-              <span className="text-[0.6875rem] text-text-dim">
-                {t('bpcContracts.wholeContractMarker')}
-              </span>
+              {!goodsOnly && <span>{amount}</span>}
+              {notes.map((note) => (
+                <span key={note} className="text-[0.6875rem] text-text-dim">
+                  {note}
+                </span>
+              ))}
             </span>
           );
         },
