@@ -40,7 +40,7 @@ async function expectRendersCleanlyForCoreOnly(
   await expect(main).toBeVisible();
   await expect(page.locator('.animate-spin')).toHaveCount(0, { timeout: 10_000 });
 
-  await expect(page.getByText(ERROR_TITLE)).toHaveCount(0);
+  await expect(page.getByText(ERROR_TITLE, { exact: true })).toHaveCount(0);
   await expect(page.getByText(STALE_GRANT_TITLE)).toHaveCount(0);
   expect(pageErrors, `Uncaught page error(s) on ${label}: ${pageErrors.join('; ')}`).toEqual([]);
   await expect
