@@ -27,6 +27,11 @@ describe('cheapestCopyPerRun', () => {
     expect(cheapestCopyPerRun(rows, 2000, 'jita', T1_BY_T2)).toBe(100_000);
     expect(cheapestCopyPerRun(rows, 2000, 'jita', null)).toBeNull();
   });
+
+  it('ignores a copy contract that also asks for items', () => {
+    const rows = [row({ contractId: 1 }), row({ contractId: 2, price: 10, requestsItems: true })];
+    expect(cheapestCopyPerRun(rows, 2000, 'jita', T1_BY_T2)).toBe(100_000);
+  });
 });
 
 describe('cheapestOriginalPrice', () => {
@@ -40,5 +45,11 @@ describe('cheapestOriginalPrice', () => {
     const plex = row({ contractId: 2, runs: -1, price: 1, requestedPlex: 5 });
     const orders = { sell: [], partial: false };
     expect(cheapestOriginalPrice(orders, [original, plex], 1000, 60003760)).toBe(5_000_000);
+  });
+
+  it('skips an original that also asks for items', () => {
+    const bait = row({ contractId: 2, runs: -1, price: 1, requestsItems: true });
+    const orders = { sell: [], partial: false };
+    expect(cheapestOriginalPrice(orders, [original, bait], 1000, 60003760)).toBe(5_000_000);
   });
 });

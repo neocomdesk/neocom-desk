@@ -1286,6 +1286,22 @@ describe('BpcSourcingPanel Auctions/PLEX filters (issue #1105)', () => {
     expect(within(table).getByText('100.00 + 100 PLEX')).toBeInTheDocument();
   });
 
+  it('marks a contract that asks for items and sorts it after the priced ones', async () => {
+    loadPublicBpcContracts.mockResolvedValue(
+      cachedSnapshot([
+        row({ contractId: 1, typeId: 638, price: 1, requestsItems: true }),
+        row({ contractId: 2, typeId: 870, price: 5_000_000 }),
+      ])
+    );
+    renderIndustry();
+    const table = await screen.findByRole('table', { name: 'BPC Sourcing' });
+    const [, first, last] = within(table).getAllByRole('row');
+
+    expect(within(first).getByText('Caracal Blueprint')).toBeInTheDocument();
+    expect(within(first).queryByText('Asking for goods')).not.toBeInTheDocument();
+    expect(within(last).getByText('Asking for goods')).toBeInTheDocument();
+  });
+
   it('Reset filters clears both excludes', async () => {
     loadPublicBpcContracts.mockResolvedValue(
       cachedSnapshot([

@@ -36,6 +36,14 @@ describe('blueprintCopyValues', () => {
     expect(values.get(1)).toBe(5_000_000);
   });
 
+  it('is not moved by a 1 ISK contract that also asks for items', () => {
+    const values = blueprintCopyValues(
+      [copy({ runs: 1 })],
+      [offer({ price: 3_000_000, runs: 1 }), offer({ price: 1, runs: 1, requestsItems: true })]
+    );
+    expect(values.get(1)).toBe(3_000_000);
+  });
+
   it('takes the median ISK/run across matching Offers, not the cheapest', () => {
     const values = blueprintCopyValues(
       [copy({ runs: 1 })],

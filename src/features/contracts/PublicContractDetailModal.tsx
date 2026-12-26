@@ -73,6 +73,7 @@ export interface PublicContractDetailModalProps {
   askingIsk?: number | null;
   searchedTypeIds?: ReadonlySet<number> | null;
   bpcCheck?: BpcPerRunCheck | null;
+  requestsItems?: boolean;
   flag?: ContractFlag | null;
   flagMultiple?: number;
   defaultPriceSide?: PriceSide;
@@ -99,6 +100,7 @@ export function PublicContractDetailModal({
   askingIsk = null,
   searchedTypeIds = null,
   bpcCheck,
+  requestsItems = false,
   flag = null,
   flagMultiple,
   defaultPriceSide = 'sell',
@@ -329,7 +331,7 @@ export function PublicContractDetailModal({
           />
         )}
 
-        {bpcCheck !== undefined && <BpcPriceCheck check={bpcCheck} />}
+        {bpcCheck !== undefined && !requestsItems && <BpcPriceCheck check={bpcCheck} />}
         {priceCheck && <ContractPriceCheck {...priceCheck} />}
         {flagNotes.length > 0 && (
           <p className="flex items-start gap-2 text-sm">

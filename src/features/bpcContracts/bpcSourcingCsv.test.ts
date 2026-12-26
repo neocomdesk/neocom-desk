@@ -143,6 +143,7 @@ describe('bpcSourcingCsvColumns', () => {
       'bpcContracts.expiresColumn': '2026-10-01T00:00:00.000Z',
       'contracts.typeAuction': null,
       'bpcContracts.plexAskColumn': null,
+      'contractSearch.unpricedOfferMarker': 'common.exportFlagNo',
       'bpcContracts.wholeContractColumn': 'common.exportFlagNo',
       'bpcContracts.lpIskColumn': null,
       'bpcContracts.lpCostColumn': null,
@@ -201,6 +202,18 @@ describe('bpcSourcingCsvColumns', () => {
     const barter = valuesOf(contractRow({ price: 0, requestedPlex: 500, isMultiType: true }));
     expect(barter['bpcContracts.plexAskColumn']).toBe(500);
     expect(barter['bpcContracts.wholeContractColumn']).toBe('common.exportFlagYes');
+  });
+
+  it('keeps the ISK ask of a contract that asks for items, flags it, and gives no per-run price', () => {
+    const goods = 'contractSearch.unpricedOfferMarker';
+    const barter = valuesOf(contractRow({ price: 7, requestsItems: true }));
+    expect(barter['bpcContracts.priceColumn']).toBe(7);
+    expect(barter['bpcContracts.iskPerRunColumn']).toBeNull();
+    expect(barter[goods]).toBe('common.exportFlagYes');
+    expect(valuesOf(contractRow({}))[goods]).toBe('common.exportFlagNo');
+    expect(
+      valuesOf(contractRow({ price: 0, requestsItems: true }))['bpcContracts.priceColumn']
+    ).toBeNull();
   });
 
   it('exports an LP offer ISK, LP cost and station, and flags owned and trade-hub rows', () => {

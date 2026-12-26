@@ -61,6 +61,7 @@ describe('comparableInventionAsks', () => {
         row({ contractId: 5, price: 0 }),
         row({ contractId: 6, quantity: 2, price: 60e6 }),
         row({ contractId: 7, isAuction: true, buyout: undefined }),
+        row({ contractId: 8, price: 1, requestsItems: true }),
       ],
       500,
       { me: 4, runs: 8 }

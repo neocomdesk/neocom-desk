@@ -57,7 +57,7 @@ export function offersForRegion(
   const byType = new Map<number, BpcOffer[]>();
   for (const row of bpcRows) {
     if ((row.regionId === regionId) === outside) continue;
-    if (row.isAuction || row.requestedPlex) continue;
+    if (row.isAuction || row.requestedPlex || row.requestsItems) continue;
     const list = byType.get(row.typeId) ?? [];
     list.push({
       me: row.me,
