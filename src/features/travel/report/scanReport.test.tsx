@@ -185,9 +185,6 @@ describe('scan report on Pilot Lookup', () => {
     expect(comms()).toMatch(
       /^Amamake \d\d:\d\d EVE: Sabre 18 km\. On scan: Stiletto\. Local 2, 1 dangerous \(Red Tally\)\.$/
     );
-    expect(screen.getByText(/1 on your grid · 1 elsewhere on scan/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Include location' }));
-    expect(comms()).toContain('Amamake, near III, ');
   });
 
   it('says what changed on a second D-Scan', async () => {
@@ -198,6 +195,10 @@ describe('scan report on Pilot Lookup', () => {
     paste(scan(SABRE, stiletto('12 km')));
     expect(await screen.findByText(/Stiletto now on your grid\./)).toBeTruthy();
     expect(fact('Can pin you').textContent).toContain('12 km');
+    const tinted = screen
+      .getAllByRole('listitem')
+      .filter((item) => item.className.includes('bg-accent/10'));
+    expect(tinted.map((item) => item.textContent?.includes('Stiletto'))).toEqual([true]);
   });
 
   it('says who joined and left on a second Local', async () => {
@@ -220,6 +221,17 @@ describe('scan report on Pilot Lookup', () => {
     expect(fact('Dangerous pilots').textContent).toContain('All in Red Tally');
     expect(screen.getByText('Who is in Local')).toBeTruthy();
     expect(screen.getByRole('button', { name: /33 more pilots, rated Low or Quiet/ })).toBeTruthy();
+  });
+
+  it('keeps a new quiet pilot out of the fold', async () => {
+    const names = know(...Array.from({ length: 20 }, (_, i) => pilot(`Pilot Number ${i}`, i < 7)));
+    show();
+    paste(names.join('\n'));
+    await settled();
+    await screen.findByRole('button', { name: /13 more pilots, rated Low or Quiet/ });
+    paste([...names, ...know(pilot('Late Guest', false))].join('\n'));
+    expect(await screen.findByText('New')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /13 more pilots, rated Low or Quiet/ })).toBeTruthy();
   });
 
   it('shows no threat list when nothing on scan can do anything', async () => {

@@ -10,7 +10,6 @@ export interface CommsInput {
   t: Translate;
   atMs: number;
   system: string | null;
-  near: string | null;
   ships: { grid: HullPlace[]; scan: HullPlace[] } | null;
   nameOf: (typeId: number) => string;
   local: {
@@ -27,9 +26,7 @@ export function commsLine(input: CommsInput): string | null {
   const head =
     input.system === null
       ? t(`${REPORT}comms.head`, { time })
-      : input.near === null
-        ? t(`${REPORT}comms.headSystem`, { system: input.system, time })
-        : t(`${REPORT}comms.headNear`, { system: input.system, place: input.near, time });
+      : t(`${REPORT}comms.headSystem`, { system: input.system, time });
 
   const entry = ({ typeId, count, minKm, maxKm }: HullPlace) => {
     const name = input.nameOf(typeId);

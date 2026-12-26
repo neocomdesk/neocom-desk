@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Panel, Spinner } from '@/components/ui';
+import { Button, Panel, Spinner } from '@/components/ui';
 import { InlineError } from '@/components/ui/InlineError';
-import { touchCheckboxLabelClassName } from '@/components/ui/controlStyles';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import * as Icon from '@/components/ui/icons';
 import { writeToClipboard } from '@/lib/clipboard';
@@ -15,12 +14,10 @@ export function SummaryPanel({
   facts,
   since,
   comms,
-  located,
 }: {
   facts: readonly Fact[];
   since: string | null;
   comms: string | null;
-  located: string | null;
 }) {
   const { t } = useTranslation();
   return (
@@ -47,18 +44,16 @@ export function SummaryPanel({
             <span className="font-semibold text-warning">{t(`${REPORT}since.title`)}</span> {since}
           </p>
         )}
-        {comms !== null && <Comms plain={comms} located={located} />}
+        {comms !== null && <Comms line={comms} />}
       </Panel>
     </div>
   );
 }
 
-function Comms({ plain, located }: { plain: string; located: string | null }) {
+function Comms({ line }: { line: string }) {
   const { t } = useTranslation();
-  const [include, setInclude] = useState(false);
   const { copied: result, flash } = useCopyFeedback<{ line: string; ok: boolean }>(2000);
   const [failedLine, setFailedLine] = useState<string | null>(null);
-  const line = include && located !== null ? located : plain;
   const outcome = result?.line === line ? result.ok : null;
 
   async function copy() {
@@ -80,12 +75,6 @@ function Comms({ plain, located }: { plain: string; located: string | null }) {
       >
         {line}
       </p>
-      {located !== null && (
-        <label className={cx(touchCheckboxLabelClassName, 'gap-2 text-xs')}>
-          <Checkbox checked={include} onChange={(event) => setInclude(event.target.checked)} />
-          {t(`${REPORT}comms.includeLocation`)}
-        </label>
-      )}
       <Button size="sm" onClick={() => void copy()}>
         {outcome === true ? <Icon.Done /> : <Icon.CopyToClipboard />}{' '}
         {t(`${REPORT}comms.${outcome === null ? 'copy' : outcome ? 'copied' : 'failed'}`)}

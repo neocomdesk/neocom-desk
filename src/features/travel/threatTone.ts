@@ -1,3 +1,4 @@
+import { cx } from '@/lib/cx';
 import type { ThreatLevel } from '@/engine/pilotList/threatVerdict';
 
 export type ThreatTone = 'danger' | 'warning' | 'neutral' | 'dim';
@@ -23,12 +24,14 @@ export const THREAT_FILL_CLASS: Record<ThreatTone, string> = {
   dim: '',
 };
 
-export const THREAT_ROW_CLASS: Record<ThreatTone, string> = {
+const THREAT_EDGE_CLASS: Record<ThreatTone, string> = {
   danger: 'border-l-danger!',
-  warning: 'bg-warning/5 border-l-warning!',
+  warning: 'border-l-warning!',
   neutral: '',
   dim: '',
 };
+
+export const NEW_ROW_CLASS = 'bg-accent/10';
 
 export const THREAT_BAR_CLASS: Record<ThreatTone, string> = {
   danger: 'bg-danger',
@@ -44,3 +47,13 @@ export const THREAT_LEVEL_TONE: Record<ThreatLevel | 'pending', ThreatTone> = {
   inactive: 'dim',
   pending: 'dim',
 };
+
+export function pilotRowClass(
+  threat: ThreatLevel | 'pending' | null,
+  isNew: boolean,
+  plain = ''
+): string {
+  const tone = threat === null ? null : THREAT_LEVEL_TONE[threat];
+  const fill = isNew ? NEW_ROW_CLASS : tone === 'warning' ? 'bg-warning/5' : plain;
+  return cx(fill, tone !== null && THREAT_EDGE_CLASS[tone]);
+}

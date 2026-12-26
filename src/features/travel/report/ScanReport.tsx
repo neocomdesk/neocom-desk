@@ -52,7 +52,6 @@ export function ScanReport({
         facts={model.facts}
         since={model.since}
         comms={model.comms}
-        located={model.located}
       />
       {scan === null ? (
         own && <AddPrompt kind="scan" />

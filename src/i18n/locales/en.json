@@ -20282,7 +20282,6 @@
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
-          "headNear": "{{system}}, near {{place}}, {{time}} EVE",
           "sentence": "{{text}}.",
           "onScan": "On scan: {{list}}.",
           "local": "Local {{count}}",
@@ -20290,7 +20289,6 @@
           "dangerous_one": ", {{count}} dangerous",
           "dangerous_other": ", {{count}} dangerous",
           "new": "New: {{list}}.",
-          "includeLocation": "Include location",
           "copy": "Copy for comms",
           "copied": "Copied",
           "copyFailed": "Could not copy. Select the line and copy it yourself.",
@@ -20316,8 +20314,6 @@
         "threats": {
           "title": "Threats",
           "titleShip": "Threats to your {{ship}}",
-          "meta": "{{grid}} on your grid · {{scan}} elsewhere on scan",
-          "meta_shared": "{{grid}} on grid · {{scan}} elsewhere on scan",
           "onScan": "On scan",
           "kill": "kill {{age}}",
           "openKill": "{{kill}}: open the killmail of {{pilot}} in a {{hull}}"

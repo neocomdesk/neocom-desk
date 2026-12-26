@@ -47,7 +47,7 @@ import type { PilotListRow } from './pilotListData';
 import { PilotAffiliation } from './PilotAffiliation';
 import { PilotCard } from './PilotCard';
 import { ThreatBadge } from './ThreatBadge';
-import { THREAT_LEVEL_TONE, THREAT_ROW_CLASS } from './threatTone';
+import { pilotRowClass } from './threatTone';
 import { StandingTag } from '@/features/character/StandingTag';
 import { PilotStandingNote } from './PilotStandingNote';
 import { AGE_TEXT, SPACE_TEXT, staleNoteKey } from './pilotListStyles';
@@ -131,7 +131,7 @@ export function PilotListView({
 
   const folded =
     found.length > FOLD_ABOVE
-      ? found.filter((row) => !isFriendly(row) && isFolded(threatOf(row)))
+      ? found.filter((row) => !isFriendly(row) && !isNew(row) && isFolded(threatOf(row)))
       : [];
   const hidden = new Set(folded.map((row) => row.name));
   const strangers = found.filter((row) => !isFriendly(row) && !hidden.has(row.name));
@@ -288,10 +288,7 @@ export function PilotListView({
         rows={sorted}
         className="table-fixed"
         rowKey={(row) => row.name}
-        rowClassName={(row) => {
-          const threat = threatOf(row);
-          return threat === null ? undefined : THREAT_ROW_CLASS[THREAT_LEVEL_TONE[threat]];
-        }}
+        rowClassName={(row) => pilotRowClass(threatOf(row), isNew(row))}
         responsive="stack"
       />
     );

@@ -28,7 +28,7 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 ## Scan report
 
 - **Header:** system and security (from celestials on the scan, else your ESI location, else left out), paste ages, a warning when the D-Scan is over 2 minutes old, "Your ship", "Your fleet", "Share link".
-- **Summary:** Can pin you, Can bring more, Dangerous pilots. A missing half reads "?". "Since last paste" lists what changed. "Copy for comms" copies the shown line (400 chars at most, EVE time); "Include location" adds the nearest celestial.
+- **Summary:** Can pin you, Can bring more, Dangerous pilots. A missing half reads "?". "Since last paste" lists what changed, and the rows of new pilots, new threats and threats now on grid are tinted; a new pilot is never folded away. "Copy for comms" copies the shown line (400 chars at most, EVE time, never where you are in the system).
 - **Threats:** one row per hull that can pin, bring more or hurt your ship, ships on grid first, with Local pilots seen flying that hull and their killmail.
 - **Local:** the pilot list. Over 15 pilots, Low and Quiet ones fold away and a "Who is in Local" strip counts the biggest corporations.
 - **Fleet:** pasted fleet pilots and their ships are left out, for this session only. A member's ship is removed only when the paste puts them in the report's system; your own ship is never removed.

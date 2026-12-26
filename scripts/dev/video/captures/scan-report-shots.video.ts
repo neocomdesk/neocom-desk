@@ -291,10 +291,6 @@ for (const [width, viewport] of WIDTHS) {
     await main.getByRole('button', { name: 'Copy for comms' }).click();
     log.copied = await copied();
     log.copiedIsShown = log.copied === (await line());
-    await main.getByLabel('Include location').check();
-    await main.getByRole('button', { name: /Copy for comms|Copied/ }).click();
-    log.located = await copied();
-    log.locatedIsShown = log.located === (await line());
 
     await main.getByRole('button', { name: /^Everything on D-Scan/ }).click();
     await main.getByRole('button', { name: /more pilots, rated/ }).click();

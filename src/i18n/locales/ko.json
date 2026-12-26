@@ -19260,14 +19260,12 @@
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
-          "headNear": "{{system}}, {{place}} 근처, {{time}} EVE",
           "sentence": "{{text}}.",
           "onScan": "스캔: {{list}}.",
           "local": "로컬 {{count}}",
           "noneDangerous": ", 위험 없음",
           "dangerous_other": ", 위험 {{count}}",
           "new": "신규: {{list}}.",
-          "includeLocation": "위치 포함",
           "copy": "콤스용 복사",
           "copied": "복사됨",
           "copyFailed": "복사하지 못했어요. 줄을 선택해 직접 복사하세요.",
@@ -19291,8 +19289,6 @@
         "threats": {
           "title": "위협",
           "titleShip": "내 {{ship}}에 대한 위협",
-          "meta": "내 그리드 {{grid}} · 그 외 스캔 {{scan}}",
-          "meta_shared": "그리드 {{grid}} · 그 외 스캔 {{scan}}",
           "onScan": "스캔",
           "kill": "킬 {{age}}",
           "openKill": "{{kill}}: {{pilot}}({{hull}})의 킬메일 열기"

@@ -15,7 +15,6 @@ import { spaceOfSystem } from '@/engine/pilotList/grouping';
 import { newArrivals, previousNamesFor } from '@/engine/pilotList/localDiff';
 import { leftNames } from '@/engine/pilotList/localReport';
 import { compareScans, previousFor } from '@/engine/pilotList/scanCompare';
-import { nearLabel } from '@/engine/pilotList/scanSystem';
 import { useCharacterShipTypeId } from '@/features/character/ship';
 import { useTicker } from '@/lib/ticker';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
@@ -217,20 +216,21 @@ export function useReportModel(
 
   const places =
     rows === null || ships === undefined ? null : shipPlaces(rows, ships.infoOf, ownGroupId);
-  const line = (place: string | null) =>
-    commsLine({
-      t,
-      atMs: newestAt,
-      system: systemName,
-      near: place,
-      ships: places,
-      nameOf,
-      local:
-        pilots === null || loadingPilots || read.failed
-          ? null
-          : { pilots, total: pilots.length + (local?.paste.overflow ?? 0), arrivals },
-      update: latest === 'local',
-    });
+  const comms =
+    newestAt === 0
+      ? null
+      : commsLine({
+          t,
+          atMs: newestAt,
+          system: systemName,
+          ships: places,
+          nameOf,
+          local:
+            pilots === null || loadingPilots || read.failed
+              ? null
+              : { pilots, total: pilots.length + (local?.paste.overflow ?? 0), arrivals },
+          update: latest === 'local',
+        });
 
   return {
     voice,
@@ -262,8 +262,7 @@ export function useReportModel(
               setTypeId: manual.setTypeId,
             },
     },
-    comms: newestAt === 0 ? null : line(null),
-    located: near === null || systemName === null ? null : line(nearLabel(near.name)),
+    comms,
     threats:
       rows === null || ships === undefined ? [] : threatHulls(rows, ships.infoOf, ownGroupId),
     shipName: ownTypeId === null || ownGroupId === null ? null : nameOf(ownTypeId),

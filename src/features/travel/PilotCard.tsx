@@ -14,9 +14,9 @@ import { NewArrivalTag } from './NewArrivalTag';
 import { ThreatBadge } from './ThreatBadge';
 import { DANGEROUS_MIN_KILLS } from '@/engine/pilotList/threatVerdict';
 import {
+  pilotRowClass,
   THREAT_BAR_CLASS,
   THREAT_LEVEL_TONE,
-  THREAT_ROW_CLASS,
   THREAT_TEXT_CLASS,
 } from './threatTone';
 import { formatNumber } from '@/lib/numberLocale';
@@ -64,8 +64,7 @@ export function PilotCard({
     <li
       className={cx(
         'space-y-1.5 border border-l-2 border-line border-l-transparent p-2.5',
-        tone !== 'warning' && 'bg-panel',
-        tone !== null && THREAT_ROW_CLASS[tone],
+        pilotRowClass(threat, isNew, 'bg-panel'),
         threat === 'dangerous' && 'border-danger shadow-[0_0_18px_-4px] shadow-danger/50'
       )}
     >

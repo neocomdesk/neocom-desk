@@ -22271,7 +22271,6 @@
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
-          "headNear": "{{system}}, у {{place}}, {{time}} EVE",
           "sentence": "{{text}}.",
           "onScan": "На скане: {{list}}.",
           "local": "Локал {{count}}",
@@ -22281,7 +22280,6 @@
           "dangerous_many": ", {{count}} опасных",
           "dangerous_other": ", {{count}} опасных",
           "new": "Новые: {{list}}.",
-          "includeLocation": "Добавить место",
           "copy": "Копировать для связи",
           "copied": "Скопировано",
           "copyFailed": "Не удалось скопировать. Выделите строку и скопируйте вручную.",
@@ -22311,8 +22309,6 @@
         "threats": {
           "title": "Угрозы",
           "titleShip": "Угрозы вашему {{ship}}",
-          "meta": "{{grid}} на вашем гриде · {{scan}} ещё на скане",
-          "meta_shared": "{{grid}} на гриде · {{scan}} ещё на скане",
           "onScan": "На скане",
           "kill": "убийство {{age}}",
           "openKill": "{{kill}}: открыть килмейл пилота {{pilot}} на {{hull}}"

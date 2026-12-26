@@ -483,6 +483,10 @@ describe('PilotListView (new since last paste)', () => {
     const tags = await screen.findAllByText('New');
     expect(tags).toHaveLength(1);
     expect(tags[0].parentElement?.textContent).toContain('Eve');
+    const tinted = screen
+      .getAllByRole('row')
+      .filter((row) => row.className.includes('bg-accent/10'));
+    expect(tinted.map((row) => row.textContent?.includes('Eve'))).toEqual([true]);
   });
 
   it('marks nothing when the paste shares too little with the last one', async () => {

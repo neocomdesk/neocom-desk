@@ -19260,14 +19260,12 @@
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
-          "headNear": "{{system}} {{place}}付近 {{time}} EVE",
           "sentence": "{{text}}。",
           "onScan": "スキャン上: {{list}}。",
           "local": "ローカル{{count}}",
           "noneDangerous": "、危険なし",
           "dangerous_other": "、危険{{count}}",
           "new": "新規: {{list}}。",
-          "includeLocation": "位置を含める",
           "copy": "通信用にコピー",
           "copied": "コピーしました",
           "copyFailed": "コピーできませんでした。行を選択してコピーしてください。",
@@ -19291,8 +19289,6 @@
         "threats": {
           "title": "脅威",
           "titleShip": "あなたの{{ship}}への脅威",
-          "meta": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
-          "meta_shared": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
           "onScan": "スキャン上",
           "kill": "キル {{age}}",
           "openKill": "{{kill}}: {{pilot}}（{{hull}}）のキルメールを開く"

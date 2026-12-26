@@ -4,10 +4,11 @@ import * as Icon from '@/components/ui/icons';
 import type { Concern, ThreatHull, Where } from '@/engine/pilotList/dscanThreats';
 import { formatDistanceRange } from '@/engine/pilotList/formatDistanceKm';
 import { hullSightings, type ReportPilot } from '@/engine/pilotList/localReport';
-import { rowLabels, type ScanChanges } from '@/engine/pilotList/scanCompare';
+import { rowLabels, type ChangeLabel, type ScanChanges } from '@/engine/pilotList/scanCompare';
 import { inlineLinkClassName } from '@/components/ui/controlStyles';
 import { cx } from '@/lib/cx';
 import { openKillmail } from '@/stores/entityInfoNavigator';
+import { NEW_ROW_CLASS } from '../threatTone';
 import { killAge, REPORT } from './text';
 
 const CONCERN: Record<Concern, { tone: string; glyph: typeof Icon.Warn }> = {
@@ -15,6 +16,8 @@ const CONCERN: Record<Concern, { tone: string; glyph: typeof Icon.Warn }> = {
   more: { tone: 'text-danger', glyph: Icon.SeverityCritical },
   hurt: { tone: 'text-warning', glyph: Icon.Warn },
 };
+
+const NEW_LABELS: ReadonlySet<ChangeLabel> = new Set(['nowOnGrid', 'added']);
 
 const sightingClassName = 'max-sm:min-h-6 max-sm:leading-6 touch:min-h-6 touch:leading-6';
 
@@ -39,8 +42,6 @@ export function ThreatsPanel({
 }) {
   const { t } = useTranslation();
   if (threats.length === 0) return null;
-  const onGrid = threats.reduce((sum, hull) => sum + hull.onGrid, 0);
-  const total = threats.reduce((sum, hull) => sum + hull.count, 0);
   return (
     <Panel
       title={
@@ -48,12 +49,6 @@ export function ThreatsPanel({
           ? t(`${REPORT}threats.title`)
           : t(`${REPORT}threats.titleShip`, { ship: shipName })
       }
-      meta={
-        <span className="max-sm:order-last max-sm:basis-full">
-          {t(`${REPORT}threats.meta`, { grid: onGrid, scan: total - onGrid, context: voice })}
-        </span>
-      }
-      metaOwnRow
       padded={false}
     >
       <ol className="divide-y divide-line">
@@ -75,7 +70,10 @@ export function ThreatsPanel({
           return (
             <li
               key={`${hull.typeId}-${where}`}
-              className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm lg:grid-cols-[4.5rem_16rem_9rem_minmax(0,1fr)] lg:items-center"
+              className={cx(
+                'grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 px-3 py-2 text-sm lg:grid-cols-[4.5rem_16rem_9rem_minmax(0,1fr)] lg:items-center',
+                labels.some((label) => NEW_LABELS.has(label)) && NEW_ROW_CLASS
+              )}
             >
               <span
                 className={cx(

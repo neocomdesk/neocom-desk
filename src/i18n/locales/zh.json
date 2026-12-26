@@ -19260,14 +19260,12 @@
         "comms": {
           "head": "{{time}} EVE",
           "headSystem": "{{system}} {{time}} EVE",
-          "headNear": "{{system}}，{{place}} 附近，{{time}} EVE",
           "sentence": "{{text}}。",
           "onScan": "扫描中：{{list}}。",
           "local": "本地 {{count}}",
           "noneDangerous": "，无危险",
           "dangerous_other": "，{{count}} 名危险",
           "new": "新增：{{list}}。",
-          "includeLocation": "包含位置",
           "copy": "复制用于通讯",
           "copied": "已复制",
           "copyFailed": "无法复制。请选中该行后手动复制。",
@@ -19291,8 +19289,6 @@
         "threats": {
           "title": "威胁",
           "titleShip": "对你的 {{ship}} 的威胁",
-          "meta": "你的网格内 {{grid}} · 扫描其他位置 {{scan}}",
-          "meta_shared": "网格内 {{grid}} · 扫描其他位置 {{scan}}",
           "onScan": "扫描中",
           "kill": "击杀 {{age}}",
           "openKill": "{{kill}}：打开击毁报告（{{pilot}}，{{hull}}）"
