@@ -1,13 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DscanTypeInfo } from './dscanRoles';
-import {
-  combatProbes,
-  moreFact,
-  pinFact,
-  shipPlaces,
-  tableRows,
-  threatHulls,
-} from './dscanThreats';
+import { isHazardRow, moreFact, pinFact, shipPlaces, tableRows, threatHulls } from './dscanThreats';
 import type { DscanRow } from './parsePilotPaste';
 
 const TYPES: Record<number, [string, number, number]> = {
@@ -143,7 +136,7 @@ describe('pinFact', () => {
   });
 });
 
-describe('moreFact and combatProbes', () => {
+describe('moreFact', () => {
   it('counts capitals, black ops and cynos', () => {
     expect(moreFact([row(5), row(15, 30), row(21094, 100), row(1)], infoOf)).toEqual({
       count: 3,
@@ -153,10 +146,6 @@ describe('moreFact and combatProbes', () => {
         { typeId: 5, count: 1, km: null },
       ],
     });
-  });
-
-  it('counts combat probes only', () => {
-    expect(combatProbes([row(30028, 500), row(30028), row(1)])).toEqual({ count: 2, km: 500 });
   });
 });
 
@@ -197,10 +186,10 @@ describe('facts that must not depend on English type names', () => {
   });
   const none = () => undefined;
 
-  it('counts combat probes by type id and never by name', () => {
+  it('knows combat probes by type id and never by name', () => {
     const rows = [30028, 30486, 85747].map((id) => unnamed(id, 'Боевой зонд'));
-    expect(combatProbes(rows).count).toBe(3);
-    expect(combatProbes([unnamed(999, 'Combat Scanner Probe I')]).count).toBe(0);
+    expect(rows.every((probe) => isHazardRow(probe, none))).toBe(true);
+    expect(isHazardRow(unnamed(999, 'Combat Scanner Probe I'), none)).toBe(false);
   });
 
   it('counts a cyno field of any kind by type id', () => {

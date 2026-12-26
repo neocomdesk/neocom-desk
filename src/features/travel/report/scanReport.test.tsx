@@ -489,7 +489,7 @@ describe('facts the report must not get wrong', () => {
   it('offers no comms line when it would hold nothing but the time', async () => {
     show();
     paste([line(2488, 'Warrior II', 'Warrior II', '17 km'), PLANET].join('\n'));
-    await waitFor(() => expect(fact('Combat probes').textContent).toContain('0'));
+    await waitFor(() => expect(fact('Can pin you').textContent).toContain('0'));
     expect(screen.queryByTestId('comms-line')).toBeNull();
   });
 

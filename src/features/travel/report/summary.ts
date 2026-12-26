@@ -1,4 +1,4 @@
-import { combatProbes, moreFact, pinFact, type FactItem } from '@/engine/pilotList/dscanThreats';
+import { moreFact, pinFact, type FactItem } from '@/engine/pilotList/dscanThreats';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
 import type { ScanChanges } from '@/engine/pilotList/scanCompare';
 import { formatDistanceKm } from '@/engine/pilotList/formatDistanceKm';
@@ -15,7 +15,7 @@ import { killAge, REPORT } from './text';
 export type FactTone = 'bad' | 'none';
 
 export interface Fact {
-  id: 'pin' | 'closing' | 'probes' | 'more' | 'dangerous';
+  id: 'pin' | 'closing' | 'more' | 'dangerous';
   label: string;
   value: string | null;
   detail: string;
@@ -54,7 +54,7 @@ type Unlabelled = Omit<Fact, 'label'>;
 function scanFacts(input: SummaryInput): Unlabelled[] {
   const { t, ships, rows, changes, absent, nameOf: name } = input;
   const separator = t(`${REPORT}listSeparator`);
-  const ids = ['pin', 'closing', 'probes', 'more'] as const;
+  const ids = ['pin', 'closing', 'more'] as const;
   if (rows === null) {
     return ids.map((id) => ({
       id,
@@ -121,19 +121,6 @@ function scanFacts(input: SummaryInput): Unlabelled[] {
     };
   }
 
-  const probes = combatProbes(rows);
-  const probed: Unlabelled = {
-    id: 'probes',
-    value: String(probes.count),
-    detail:
-      probes.count === 0
-        ? t(`${REPORT}detail.noneOnScan`)
-        : probes.km === null
-          ? t(`${REPORT}detail.probesOnScan`)
-          : t(`${REPORT}detail.nearest`, { distance: formatDistanceKm(probes.km) }),
-    tone: probes.count === 0 ? 'none' : 'bad',
-  };
-
   const more = moreFact(rows, ships.infoOf);
   const [first] = more.items;
   const brought: Unlabelled = {
@@ -150,7 +137,7 @@ function scanFacts(input: SummaryInput): Unlabelled[] {
           : items(more.items),
     tone: more.count === 0 ? 'none' : 'bad',
   };
-  return [pinned, closing, probed, brought];
+  return [pinned, closing, brought];
 }
 
 function dangerous(input: SummaryInput): Unlabelled {

@@ -21218,7 +21218,6 @@
           "pin": "Pueden retenerte",
           "pin_shared": "Pueden retener",
           "closing": "Acercándose",
-          "probes": "Sondas de combate",
           "more": "Pueden traer más",
           "dangerous": "Pilotos peligrosos"
         },
@@ -21231,8 +21230,6 @@
           "nothingNew": "Nada nuevo en el escaneo",
           "grid": "{{names}}, ahora en tu grid",
           "closer": "{{names}}, más cerca",
-          "probesOnScan": "En el escaneo",
-          "nearest": "La más cercana a {{distance}}",
           "noMore": "Sin cyno ni capital",
           "partChecked_one": "{{count}} peligroso, {{checked}} de {{total}} revisados",
           "partChecked_many": "{{count}} peligrosos, {{checked}} de {{total}} revisados",

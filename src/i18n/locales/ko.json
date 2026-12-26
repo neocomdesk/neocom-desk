@@ -19238,7 +19238,6 @@
           "pin": "나를 묶을 수 있음",
           "pin_shared": "묶을 수 있음",
           "closing": "접근 중",
-          "probes": "전투 프로브",
           "more": "증원 가능",
           "dangerous": "위험한 파일럿"
         },
@@ -19251,8 +19250,6 @@
           "nothingNew": "스캔에 새로운 것 없음",
           "grid": "{{names}}, 이제 그리드에 있음",
           "closer": "{{names}}, 더 가까워짐",
-          "probesOnScan": "스캔에 있음",
-          "nearest": "가장 가까운 것 {{distance}}",
           "noMore": "사이노·캐피탈 없음",
           "partChecked_other": "위험 {{count}}명, {{total}}명 중 {{checked}}명 확인",
           "newNames_other": "신규 {{count}}명: {{names}}",

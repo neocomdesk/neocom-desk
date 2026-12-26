@@ -20256,7 +20256,6 @@
           "pin": "Kann Sie festhalten",
           "pin_shared": "Kann festhalten",
           "closing": "Rückt näher",
-          "probes": "Kampfsonden",
           "more": "Kann Verstärkung holen",
           "dangerous": "Gefährliche Piloten"
         },
@@ -20269,8 +20268,6 @@
           "nothingNew": "Nichts Neues im Scan",
           "grid": "{{names}}, jetzt im Grid",
           "closer": "{{names}}, näher",
-          "probesOnScan": "Im Scan",
-          "nearest": "Nächste {{distance}}",
           "noMore": "Kein Cyno oder Capital",
           "partChecked_one": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",
           "partChecked_other": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",

@@ -19238,7 +19238,6 @@
           "pin": "足止め可能",
           "pin_shared": "足止め可能",
           "closing": "接近中",
-          "probes": "戦闘用プローブ",
           "more": "増援を呼べる",
           "dangerous": "危険なパイロット"
         },
@@ -19251,8 +19250,6 @@
           "nothingNew": "スキャンに変化なし",
           "grid": "{{names}}がグリッドに出現",
           "closer": "{{names}}が接近",
-          "probesOnScan": "スキャン上",
-          "nearest": "最寄り {{distance}}",
           "noMore": "サイノもキャピタルもなし",
           "partChecked_other": "危険{{count}}名、{{total}}名中{{checked}}名を確認",
           "newNames_other": "新規{{count}}名: {{names}}",

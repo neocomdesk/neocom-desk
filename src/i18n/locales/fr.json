@@ -21218,7 +21218,6 @@
           "pin": "Peut vous bloquer",
           "pin_shared": "Peut bloquer",
           "closing": "Se rapproche",
-          "probes": "Sondes de combat",
           "more": "Peut en amener d’autres",
           "dangerous": "Pilotes dangereux"
         },
@@ -21231,8 +21230,6 @@
           "nothingNew": "Rien de nouveau au scan",
           "grid": "{{names}}, maintenant sur la grille",
           "closer": "{{names}}, plus près",
-          "probesOnScan": "Au scan",
-          "nearest": "La plus proche à {{distance}}",
           "noMore": "Ni cyno ni capital",
           "partChecked_one": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
           "partChecked_many": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",

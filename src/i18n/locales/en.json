@@ -20257,7 +20257,6 @@
           "pin": "Can pin you",
           "pin_shared": "Can pin",
           "closing": "Closing in",
-          "probes": "Combat probes",
           "more": "Can bring more",
           "dangerous": "Dangerous pilots"
         },
@@ -20270,8 +20269,6 @@
           "nothingNew": "Nothing new on scan",
           "grid": "{{names}}, now on grid",
           "closer": "{{names}}, closer",
-          "probesOnScan": "On scan",
-          "nearest": "Nearest {{distance}}",
           "noMore": "No cyno or capital",
           "partChecked_one": "{{count}} dangerous, {{checked}} of {{total}} checked",
           "partChecked_other": "{{count}} dangerous, {{checked}} of {{total}} checked",

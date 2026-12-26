@@ -205,12 +205,6 @@ export function moreFact(
   return { count: more.length, items: factItems(more) };
 }
 
-export function combatProbes(rows: readonly DscanRow[]): { count: number; km: number | null } {
-  const probes = rows.filter(isCombatProbe);
-  const km = probes.flatMap((row) => (row.distanceKm === null ? [] : [row.distanceKm]));
-  return { count: probes.length, km: km.length === 0 ? null : Math.min(...km) };
-}
-
 export interface TableRow extends HullPlace {
   groupId: number | null;
   where: Where;

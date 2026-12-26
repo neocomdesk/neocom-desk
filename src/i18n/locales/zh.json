@@ -19238,7 +19238,6 @@
           "pin": "能困住你",
           "pin_shared": "能困住目标",
           "closing": "正在逼近",
-          "probes": "战斗扫描探针",
           "more": "能叫来增援",
           "dangerous": "危险飞行员"
         },
@@ -19251,8 +19250,6 @@
           "nothingNew": "扫描中没有新情况",
           "grid": "{{names}} 现已进入网格",
           "closer": "{{names}} 更近了",
-          "probesOnScan": "在扫描中",
-          "nearest": "最近 {{distance}}",
           "noMore": "没有诱导力场或旗舰",
           "partChecked_other": "{{count}} 名危险，已检查 {{checked}}/{{total}}",
           "newNames_other": "新增 {{count}} 名：{{names}}",
