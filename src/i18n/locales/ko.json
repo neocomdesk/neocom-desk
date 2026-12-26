@@ -13539,11 +13539,13 @@
     "editLp": "LP 수정",
     "useMyLp": "내 LP 잔액 사용",
     "colWithLp": "보유 LP 기준",
-    "colWithLpHint": "보유 LP로 가능한 모든 교환의 수익을 주문 장부로 계산합니다. ISK/LP 상위 {{count}}개 상품이 대상입니다.",
+    "colWithLpHint": "보유 LP로 가능한 모든 교환의 수익을 주문장 기준으로 계산해요. ISK/LP 상위 {{count}}개 제안이 대상이에요. ×는 교환 횟수예요.",
     "withLpAffix": " 보유 LP 기준",
     "daysToSell": "판매까지 {{days}}일",
-    "buyersTake": "구매 수량 {{n}}개",
-    "materialsShort": "재료 부족"
+    "buyersTake": "구매 주문은 {{total}}개 중 {{n}}개까지",
+    "materialsShort": "재료 부족",
+    "noSales": "판매 없음",
+    "noPrice": "가격 없음"
   },
   "orders": {
     "emptyTitle": "열린 주문을 아직 불러오지 않았어요",

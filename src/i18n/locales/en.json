@@ -14314,11 +14314,13 @@
     "editLp": "Edit your LP",
     "useMyLp": "Use my LP balance",
     "colWithLp": "With your LP",
-    "colWithLpHint": "Profit from every redemption your LP covers, priced through the order books. Covers the top {{count}} offers by ISK/LP.",
+    "colWithLpHint": "Profit from every redemption your LP covers, priced through the order books. Covers the top {{count}} offers by ISK/LP. × counts redemptions.",
     "withLpAffix": " with your LP",
     "daysToSell": "{{days}} d to sell",
-    "buyersTake": "buyers take {{n}}",
-    "materialsShort": "materials short"
+    "buyersTake": "buyers take {{n}} of {{total}}",
+    "materialsShort": "materials short",
+    "noSales": "no sales",
+    "noPrice": "no price"
   },
   "orders": {
     "emptyTitle": "No open orders loaded yet",

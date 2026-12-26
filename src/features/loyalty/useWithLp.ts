@@ -6,7 +6,7 @@ import type { LoyaltyOfferRow } from './offerRows';
 import { redemptionBookTypeIds, type RedemptionContext } from './redemptionInput';
 import { withLpOf, withLpRows, type WithLp } from './withLp';
 
-export type WithLpState = WithLp | 'loading';
+export type WithLpState = WithLp | 'loading' | 'failed';
 
 const NONE: ReadonlyMap<number, WithLpState> = new Map();
 
@@ -55,9 +55,12 @@ export function useWithLp(
       return new Map(picked.map((row) => [row.offer.offer_id, 'loading' as const]));
     const context = { catalog, hub, priceBasis, skills, standing, playerLp, jumps };
     return new Map(
-      picked
-        .filter((row) => redemptionBookTypeIds(row, priceBasis).every((id) => books.has(id)))
-        .map((row) => [row.offer.offer_id, withLpOf(row, (typeId) => books.get(typeId), context)])
+      picked.map((row) => [
+        row.offer.offer_id,
+        redemptionBookTypeIds(row, priceBasis).every((id) => books.has(id))
+          ? withLpOf(row, (typeId) => books.get(typeId), context)
+          : ('failed' as const),
+      ])
     );
   }, [books, picked, catalog, hub, priceBasis, skills, standing, playerLp, jumps]);
 }

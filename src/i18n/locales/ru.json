@@ -15746,7 +15746,7 @@
       "agentLevelLabel": "Уровень агента",
       "agentLevel": "Уровень {{level}}",
       "agentSecurityLabel": "Безопасность агента",
-      "agentAny": "Любой",
+      "agentAny": "Любые",
       "agentDivisionLabel": "Подразделение агента"
     },
     "nearestStation": {
@@ -15803,11 +15803,13 @@
     "editLp": "Изменить ваши LP",
     "useMyLp": "Использовать мой баланс LP",
     "colWithLp": "С вашими LP",
-    "colWithLpHint": "Прибыль от всех обменов, на которые хватает ваших LP, по стакану заявок. Для {{count}} лучших предложений по ISK/LP.",
+    "colWithLpHint": "Прибыль от всех обменов, на которые хватает ваших LP, по стакану заявок. Для {{count}} лучших предложений по ISK/LP. × — число обменов.",
     "withLpAffix": " с вашими LP",
     "daysToSell": "{{days}} дн. на продажу",
-    "buyersTake": "купят {{n}}",
-    "materialsShort": "не хватает материалов"
+    "buyersTake": "купят {{n}} из {{total}}",
+    "materialsShort": "не хватает материалов",
+    "noSales": "нет продаж",
+    "noPrice": "нет цены"
   },
   "orders": {
     "emptyTitle": "Открытые ордера ещё не загружены",

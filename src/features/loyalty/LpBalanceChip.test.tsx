@@ -16,6 +16,15 @@ describe('LpBalanceChip', () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
+  it('keeps the field open on Enter when the text is not a number', () => {
+    const onCommit = vi.fn();
+    const field = open(onCommit);
+    fireEvent.change(field, { target: { value: 'lots' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(screen.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true');
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
   it('takes a new figure, shorthand included, and clears on an empty field', () => {
     const onCommit = vi.fn();
     const field = open(onCommit);

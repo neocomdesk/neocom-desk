@@ -13539,11 +13539,13 @@
     "editLp": "编辑你的 LP",
     "useMyLp": "使用我的 LP 余额",
     "colWithLp": "按你的 LP",
-    "colWithLpHint": "按订单簿计算你的 LP 可兑换次数的总利润。仅覆盖 ISK/LP 最高的 {{count}} 个报价。",
+    "colWithLpHint": "按订单簿价格计算你的 LP 可兑换的全部次数所得利润。仅覆盖 ISK/LP 最高的 {{count}} 个兑换项。× 表示兑换次数。",
     "withLpAffix": "（按你的 LP）",
     "daysToSell": "{{days}} 天售完",
-    "buyersTake": "买单仅收 {{n}}",
-    "materialsShort": "材料不足"
+    "buyersTake": "买单仅收 {{total}} 中的 {{n}}",
+    "materialsShort": "材料不足",
+    "noSales": "无成交",
+    "noPrice": "无价格"
   },
   "orders": {
     "emptyTitle": "尚未加载未完成订单",

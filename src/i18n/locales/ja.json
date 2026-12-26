@@ -13539,11 +13539,13 @@
     "editLp": "所持LPを編集",
     "useMyLp": "実際のLP残高を使う",
     "colWithLp": "所持LPで",
-    "colWithLpHint": "所持LPで可能な全交換の利益を注文板から計算します。ISK/LP上位{{count}}件が対象です。",
+    "colWithLpHint": "所持LPで可能な全交換の利益をオーダーブックから計算します。ISK/LP上位{{count}}件が対象です。×は交換回数です。",
     "withLpAffix": "（所持LPで）",
     "daysToSell": "売却まで{{days}}日",
-    "buyersTake": "買い注文は{{n}}個まで",
-    "materialsShort": "素材不足"
+    "buyersTake": "買い注文は{{total}}個中{{n}}個まで",
+    "materialsShort": "素材不足",
+    "noSales": "販売なし",
+    "noPrice": "価格なし"
   },
   "orders": {
     "emptyTitle": "進行中の注文はまだ読み込まれていません",

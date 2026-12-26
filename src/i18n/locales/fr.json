@@ -15029,11 +15029,13 @@
     "editLp": "Modifier vos LP",
     "useMyLp": "Utiliser mon solde de LP",
     "colWithLp": "Avec vos LP",
-    "colWithLpHint": "Profit de tous les échanges couverts par vos LP, calculé sur les carnets d'ordres. Porte sur les {{count}} meilleures offres en ISK/LP.",
+    "colWithLpHint": "Profit de tous les échanges couverts par vos LP, calculé sur les carnets d'ordres. Porte sur les {{count}} meilleures offres en ISK/LP. × compte les échanges.",
     "withLpAffix": " avec vos LP",
     "daysToSell": "{{days}} j pour vendre",
-    "buyersTake": "les acheteurs prennent {{n}}",
-    "materialsShort": "matériaux insuffisants"
+    "buyersTake": "les acheteurs prennent {{n}} sur {{total}}",
+    "materialsShort": "matériaux insuffisants",
+    "noSales": "aucune vente",
+    "noPrice": "pas de prix"
   },
   "orders": {
     "emptyTitle": "Aucun ordre ouvert chargé pour l'instant",

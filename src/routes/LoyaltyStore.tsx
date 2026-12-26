@@ -341,7 +341,9 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       }
       padded={false}
       className={
-        isDesktop ? `${showWithLp ? 'w-[42rem]' : 'w-[28rem]'} shrink-0 overflow-x-auto` : undefined
+        isDesktop
+          ? `w-[28rem] ${showWithLp ? 'xl:w-[42rem]' : ''} shrink-0 overflow-x-auto`
+          : undefined
       }
     >
       {offersError ? (
@@ -412,7 +414,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
           )}
           {priceBasis === 'sell' && (
             <AssumesBaseStandingsNote
-              className="border-b border-line px-3"
+              className="border-b border-line px-3 py-1.5"
               hint={t('loyaltyStore.assumesBaseStandingsHint')}
             />
           )}

@@ -30,7 +30,7 @@ export const CURRENCY_COLUMN_ID = 'perCurrency';
 const NO_WITH_LP: ReadonlyMap<number, WithLpState> = new Map();
 
 function withLpProfit(value: WithLpState | undefined): number | null {
-  return value === undefined || value === 'loading' ? null : value.profit;
+  return typeof value === 'object' ? value.profit : null;
 }
 
 export function useLoyaltyOfferColumns({
@@ -125,7 +125,6 @@ export function useLoyaltyOfferColumns({
         align: 'right',
         width: '16ch',
         headerClassName: 'whitespace-nowrap',
-        stackAffix: { after: t('loyaltyStore.withLpAffix') },
         cardCorner: cornerId === 'withLp',
         sortValue: (row) => withLpProfit(withLp.get(row.offer.offer_id)) ?? undefined,
         cellClassName: (row) =>

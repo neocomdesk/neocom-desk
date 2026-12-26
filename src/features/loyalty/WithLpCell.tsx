@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { IskAmount, Spinner } from '@/components/ui';
+import { IskAmount } from '@/components/ui';
 import { formatCount } from '@/lib/formatCount';
 import { formatSellsPerDay } from './offerRowDisplay';
 import type { WithLpState } from './useWithLp';
@@ -9,18 +9,21 @@ const noteClassName = 'text-[0.6875rem] whitespace-nowrap max-sm:before:content-
 export function WithLpCell({ value }: { value: WithLpState | undefined }) {
   const { t } = useTranslation();
   if (value === undefined) return '—';
-  if (value === 'loading') return <Spinner size="sm" showLabel />;
-  const sale =
-    value.daysToSell !== null
+  if (value === 'loading') return <span className="text-text-dim">{t('common.loading')}</span>;
+  if (value === 'failed') return <span className="text-text-dim">{t('loyaltyStore.noPrice')}</span>;
+  const sale = value.materialsShort
+    ? null
+    : value.daysToSell !== null
       ? t('loyaltyStore.daysToSell', { days: formatSellsPerDay(value.daysToSell) })
       : value.noSales
-        ? t('loyaltyStore.sellsNone')
+        ? t('loyaltyStore.noSales')
         : null;
   return (
     <span className="sm:inline-block">
       <span className="font-semibold">
         {value.profit === null ? '—' : <IskAmount value={value.profit} decimals={0} />}
       </span>
+      <span className="sm:hidden">{t('loyaltyStore.withLpAffix')}</span>
       <span className={`${noteClassName} text-text-dim`}>
         {formatCount(value.redemptions)}×{sale !== null && ` · ${sale}`}
       </span>
@@ -29,7 +32,10 @@ export function WithLpCell({ value }: { value: WithLpState | undefined }) {
       )}
       {value.unsold > 0 && !value.materialsShort && (
         <span className={`${noteClassName} text-warning`}>
-          {t('loyaltyStore.buyersTake', { n: formatCount(value.units - value.unsold) })}
+          {t('loyaltyStore.buyersTake', {
+            n: formatCount(value.units - value.unsold),
+            total: formatCount(value.units),
+          })}
         </span>
       )}
     </span>

@@ -14313,11 +14313,13 @@
     "editLp": "Ihre LP bearbeiten",
     "useMyLp": "Mein LP-Guthaben verwenden",
     "colWithLp": "Mit Ihren LP",
-    "colWithLpHint": "Gewinn aus allen Einlösungen, die Ihre LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP.",
+    "colWithLpHint": "Gewinn aus allen Einlösungen, die Ihre LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP. × zählt Einlösungen.",
     "withLpAffix": " mit Ihren LP",
     "daysToSell": "{{days}} T bis zum Verkauf",
-    "buyersTake": "Käufer nehmen {{n}}",
-    "materialsShort": "Material reicht nicht"
+    "buyersTake": "Käufer nehmen {{n}} von {{total}}",
+    "materialsShort": "Material reicht nicht",
+    "noSales": "keine Verkäufe",
+    "noPrice": "kein Preis"
   },
   "orders": {
     "emptyTitle": "Noch keine offenen Aufträge geladen",

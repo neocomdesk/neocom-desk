@@ -23,6 +23,8 @@ export function LpBalanceChip({
   const closed = useRef(true);
   const seeded = playerLp === null ? '' : String(playerLp);
 
+  const invalid = draft !== null && draft.trim() !== '' && parseIskAmount(draft) === null;
+
   function close(save: boolean, focusBack: boolean) {
     if (closed.current) return;
     closed.current = true;
@@ -61,6 +63,7 @@ export function LpBalanceChip({
               aria-label={t('loyaltyStore.editLp')}
               className="w-20 text-right"
               value={draft}
+              aria-invalid={invalid || undefined}
               onChange={(e) => setDraft(e.target.value)}
               onFocus={(e) => {
                 if (e.currentTarget.value === seeded) e.currentTarget.select();
@@ -69,7 +72,7 @@ export function LpBalanceChip({
               onKeyDown={(e) => {
                 if (isEnterCommit(e)) {
                   e.preventDefault();
-                  close(true, true);
+                  if (!invalid) close(true, true);
                 }
                 if (e.key === 'Escape') {
                   e.stopPropagation();
@@ -86,7 +89,10 @@ export function LpBalanceChip({
           size="sm"
           label={t('loyaltyStore.useMyLp')}
           icon={<Icon.Revert size={Icon.ICON_SIZE.sm} aria-hidden="true" />}
-          onClick={() => onCommit(null)}
+          onClick={() => {
+            setRefocus(true);
+            onCommit(null);
+          }}
         />
       )}
     </span>
