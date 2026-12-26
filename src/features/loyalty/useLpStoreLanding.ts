@@ -16,7 +16,12 @@ import { loadTypeNames } from '@/features/character/typeNames';
 import { loadCharacterLoyaltyPoints } from '@/features/character/loyalty';
 import { loadFactions } from '@/features/standings/factions';
 import { rootOf } from '@/features/market/marketTree';
-import { loadLpCorporations, loadMarketGroups, loadMarketTypes } from '@/sde/loadMarketSde';
+import {
+  loadLpCorporations,
+  loadMarketGroups,
+  loadMarketTypes,
+  loadNpcStations,
+} from '@/sde/loadMarketSde';
 import type { LpCorporationEntry } from '@/sde/marketTypes';
 import { useSolarSystemIndex } from '@/features/route/useSolarSystems';
 import type { CharacterLoyaltyPoints, LoyaltyStoreOffer } from '@/esi/endpoints';
@@ -34,7 +39,12 @@ import {
   type LpSnapshotStore,
 } from './lpStoreSnapshot';
 import { collectNameableTypeIds, computeLoyaltyOfferRows, offerPriceTypeIds } from './offerRows';
-import type { LpLandingOffer, LpLandingStoreFacts } from './lpLanding';
+import type { LpLandingOffer, LpLandingStoreFacts, LpStoreAgent } from './lpLanding';
+import { loadAgents } from '@/sde/agents';
+import { securityBand } from '@/engine/securityStatus';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
+import { useHydratedStore } from '@/lib/useHydratedStore';
+import { typedLpKey, useTypedLp } from './typedLp';
 
 type LpLandingStatus = 'loading' | 'ready' | 'unavailable';
 
@@ -54,10 +64,19 @@ export interface LpStoreLandingState {
   balancesSettled: boolean;
   systemName: (systemId: number) => string | null;
   factionName: (factionId: number) => string | null;
+  agentsStatus: 'loading' | 'failed' | 'ready';
+  retryAgents: () => void;
   jumpsStatus: 'no-origin' | 'loading' | 'unknown' | 'ready';
   factions: LpLandingOption[];
   categories: LpLandingOption[];
   retry: () => void;
+}
+
+const NO_AGENTS: readonly LpStoreAgent[] = [];
+
+async function loadStoreAgentData() {
+  const [agents, stations] = await Promise.all([loadAgents(), loadNpcStations()]);
+  return { agents, stationSystems: new Map(stations.map((s) => [s.id, s.systemId])) };
 }
 
 interface Categories {
@@ -286,10 +305,37 @@ export function useLpStoreLanding(active = true): LpStoreLandingState {
       ),
     [factionList]
   );
-  const balanceByCorp = useMemo(
-    () => new Map((balances.list ?? []).map((b) => [b.corporation_id, b.loyalty_points] as const)),
-    [balances.list]
-  );
+  useHydratedStore(useTypedLp);
+  const typedLp = useTypedLp((s) => s.value);
+  const balanceByCorp = useMemo(() => {
+    const map = new Map(
+      (balances.list ?? []).map((b) => [b.corporation_id, b.loyalty_points] as const)
+    );
+    for (const { corporationId } of snapshotRows ?? []) {
+      const typed = typedLp[typedLpKey(activeCharacterId, corporationId)];
+      if (typed !== undefined) map.set(corporationId, typed);
+    }
+    return map;
+  }, [balances.list, typedLp, snapshotRows, activeCharacterId]);
+
+  const agentLoad = useKeyedLoad(warmed ? 'agents' : null, loadStoreAgentData);
+  const agentsByCorp = useMemo(() => {
+    if (agentLoad.status !== 'ready' || systemIndex === null) return null;
+    const map = new Map<number, LpStoreAgent[]>();
+    const { agents, stationSystems } = agentLoad.data;
+    for (const agent of agents.agents) {
+      const systemId = stationSystems.get(agent.stationId);
+      const system = systemId === undefined ? undefined : systemIndex?.get(systemId);
+      const list = map.get(agent.corporationId) ?? [];
+      list.push({
+        level: agent.level,
+        divisionId: agent.divisionId,
+        band: system ? securityBand(system.security) : null,
+      });
+      map.set(agent.corporationId, list);
+    }
+    return map;
+  }, [agentLoad, systemIndex]);
 
   const stores = useMemo<LpLandingStoreFacts[]>(
     () =>
@@ -305,9 +351,10 @@ export function useLpStoreLanding(active = true): LpStoreLandingState {
           yourLp: lp !== undefined && lp > 0 ? lp : null,
           lpValue: valuesForHub?.get(row.corporationId) ?? null,
           offerCount: row.offers.length,
+          agents: agentsByCorp && (agentsByCorp.get(row.corporationId) ?? NO_AGENTS),
         };
       }),
-    [snapshotRows, corporationById, balanceByCorp, militias, jumps, valuesForHub]
+    [snapshotRows, corporationById, balanceByCorp, militias, jumps, valuesForHub, agentsByCorp]
   );
 
   const ready =
@@ -403,6 +450,8 @@ export function useLpStoreLanding(active = true): LpStoreLandingState {
     balancesSettled: activeCharacterId === null || balances.settled,
     systemName,
     factionName,
+    agentsStatus: agentsByCorp ? 'ready' : agentLoad.status === 'failed' ? 'failed' : 'loading',
+    retryAgents: agentLoad.retry,
     jumpsStatus,
     factions,
     categories: categoryOptions,

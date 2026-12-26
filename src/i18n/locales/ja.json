@@ -13487,7 +13487,12 @@
       "unavailableTitle": "LPストアを利用できません",
       "unavailableHint": "日次のLPストアデータを読み取れませんでした。",
       "resultsStatusStores_other": "{{count}}ストア",
-      "resultsStatusOffers_other": "{{count}}オファー"
+      "resultsStatusOffers_other": "{{count}}オファー",
+      "agentLevelLabel": "エージェントレベル",
+      "agentLevel": "レベル{{level}}",
+      "agentSecurityLabel": "エージェントのセキュリティ",
+      "agentAny": "すべて",
+      "agentDivisionLabel": "エージェントの部門"
     },
     "nearestStation": {
       "found": "最寄りのステーション：<station>{{station}}</station> · ",
@@ -13530,7 +13535,17 @@
     "worthPerSum_other": "{{item}} {{count}}個で{{total}}",
     "csvCurrency": "支払い通貨",
     "currencyNote": "{{item}}はマーケットで販売されていないため、このオファーは利益ではなく{{item}}1個あたりで評価しています。",
-    "paidInGroup_other": "{{item}}で支払い · {{count}}オファー"
+    "paidInGroup_other": "{{item}}で支払い · {{count}}オファー",
+    "editLp": "所持LPを編集",
+    "useMyLp": "実際のLP残高を使う",
+    "colWithLp": "所持LPで",
+    "colWithLpHint": "所持LPで可能な全交換の利益をオーダーブックから計算します。ISK/LP上位{{count}}件が対象です。×は交換回数です。",
+    "withLpAffix": "（所持LPで）",
+    "daysToSell": "売却まで{{days}}日",
+    "buyersTake": "現在、{{total}}個中{{n}}個にしか買い手がいません",
+    "materialsShort": "必要アイテムの出品が足りないため、利益は表示できません",
+    "noSales": "販売なし",
+    "noPrice": "価格なし"
   },
   "orders": {
     "emptyTitle": "進行中の注文はまだ読み込まれていません",

@@ -15742,7 +15742,12 @@
       "resultsStatusOffers_one": "{{count}} предложение",
       "resultsStatusOffers_few": "{{count}} предложения",
       "resultsStatusOffers_many": "{{count}} предложений",
-      "resultsStatusOffers_other": "{{count}} предложения"
+      "resultsStatusOffers_other": "{{count}} предложения",
+      "agentLevelLabel": "Уровень агента",
+      "agentLevel": "Уровень {{level}}",
+      "agentSecurityLabel": "Безопасность агента",
+      "agentAny": "Любые",
+      "agentDivisionLabel": "Подразделение агента"
     },
     "nearestStation": {
       "found": "Ближайшая станция: <station>{{station}}</station> · ",
@@ -15794,7 +15799,17 @@
     "paidInGroup_one": "Оплата в {{item}} · {{count}} предложение",
     "paidInGroup_few": "Оплата в {{item}} · {{count}} предложения",
     "paidInGroup_many": "Оплата в {{item}} · {{count}} предложений",
-    "paidInGroup_other": "Оплата в {{item}} · {{count}} предложения"
+    "paidInGroup_other": "Оплата в {{item}} · {{count}} предложения",
+    "editLp": "Изменить ваши LP",
+    "useMyLp": "Использовать мой баланс LP",
+    "colWithLp": "С вашими LP",
+    "colWithLpHint": "Прибыль от всех обменов, на которые хватает ваших LP, по стакану заявок. Для {{count}} лучших предложений по ISK/LP. × — число обменов.",
+    "withLpAffix": " с вашими LP",
+    "daysToSell": "{{days}} дн. на продажу",
+    "buyersTake": "Сейчас покупатели есть только на {{n}} из {{total}} шт.",
+    "materialsShort": "Нужных предметов в продаже не хватает, поэтому прибыль не показана",
+    "noSales": "нет продаж",
+    "noPrice": "нет цены"
   },
   "orders": {
     "emptyTitle": "Открытые ордера ещё не загружены",

@@ -21,6 +21,7 @@ function store(over: Partial<LpLandingStoreFacts> & { corporationId: number; nam
     yourLp: null,
     lpValue: 1000,
     offerCount: 1,
+    agents: [],
     ...over,
   } satisfies LpLandingStoreFacts;
 }
@@ -70,6 +71,8 @@ function state(over: Partial<LpStoreLandingState> = {}): LpStoreLandingState {
     balancesSettled: true,
     systemName: () => 'Jita',
     factionName: () => null,
+    agentsStatus: 'ready',
+    retryAgents: () => {},
     jumpsStatus: 'ready',
     factions: [],
     categories: [],

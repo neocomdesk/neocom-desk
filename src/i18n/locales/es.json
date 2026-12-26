@@ -14971,7 +14971,12 @@
       "resultsStatusStores_other": "{{count}} tiendas",
       "resultsStatusOffers_one": "{{count}} oferta",
       "resultsStatusOffers_many": "{{count}} ofertas",
-      "resultsStatusOffers_other": "{{count}} ofertas"
+      "resultsStatusOffers_other": "{{count}} ofertas",
+      "agentLevelLabel": "Nivel de agente",
+      "agentLevel": "Nivel {{level}}",
+      "agentSecurityLabel": "Seguridad del agente",
+      "agentAny": "Cualquiera",
+      "agentDivisionLabel": "División del agente"
     },
     "nearestStation": {
       "found": "Estación más cercana: <station>{{station}}</station> · ",
@@ -15020,7 +15025,17 @@
     "currencyNote": "{{item}} no se vende en el mercado, así que esta oferta se valora por {{item}} en lugar de como beneficio.",
     "paidInGroup_one": "Pagado en {{item}} · {{count}} oferta",
     "paidInGroup_many": "Pagado en {{item}} · {{count}} ofertas",
-    "paidInGroup_other": "Pagado en {{item}} · {{count}} ofertas"
+    "paidInGroup_other": "Pagado en {{item}} · {{count}} ofertas",
+    "editLp": "Editar tus LP",
+    "useMyLp": "Usar mi saldo de LP",
+    "colWithLp": "Con tus LP",
+    "colWithLpHint": "Beneficio de todos los canjes que cubren tus LP, calculado con los libros de órdenes. Abarca las {{count}} mejores ofertas por ISK/LP. × cuenta los canjes.",
+    "withLpAffix": " con tus LP",
+    "daysToSell": "{{days}} d para vender",
+    "buyersTake": "Ahora solo {{n}} de {{total}} unidades tienen comprador",
+    "materialsShort": "No hay suficientes objetos requeridos en venta, así que no hay cifra de beneficio",
+    "noSales": "sin ventas",
+    "noPrice": "sin precio"
   },
   "orders": {
     "emptyTitle": "Aún no se han cargado órdenes abiertas",

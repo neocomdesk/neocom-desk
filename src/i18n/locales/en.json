@@ -14259,7 +14259,12 @@
       "resultsStatusStores_one": "{{count}} store",
       "resultsStatusStores_other": "{{count}} stores",
       "resultsStatusOffers_one": "{{count}} offer",
-      "resultsStatusOffers_other": "{{count}} offers"
+      "resultsStatusOffers_other": "{{count}} offers",
+      "agentLevelLabel": "Agent level",
+      "agentLevel": "Level {{level}}",
+      "agentSecurityLabel": "Agent security",
+      "agentAny": "Any",
+      "agentDivisionLabel": "Agent division"
     },
     "nearestStation": {
       "found": "Nearest station: <station>{{station}}</station> · ",
@@ -14305,7 +14310,17 @@
     "csvCurrency": "Paid in",
     "currencyNote": "{{item}} isn't sold on the market, so this offer is valued per {{item}} rather than as profit.",
     "paidInGroup_one": "Paid in {{item}} · {{count}} offer",
-    "paidInGroup_other": "Paid in {{item}} · {{count}} offers"
+    "paidInGroup_other": "Paid in {{item}} · {{count}} offers",
+    "editLp": "Edit your LP",
+    "useMyLp": "Use my LP balance",
+    "colWithLp": "With your LP",
+    "colWithLpHint": "Profit from every redemption your LP covers, priced through the order books. Covers the top {{count}} offers by ISK/LP. × counts redemptions.",
+    "withLpAffix": " with your LP",
+    "daysToSell": "{{days}} d to sell",
+    "buyersTake": "Only {{n}} of {{total}} units have buyers right now",
+    "materialsShort": "Not enough of the required items for sale, so no profit figure",
+    "noSales": "no sales",
+    "noPrice": "no price"
   },
   "orders": {
     "emptyTitle": "No open orders loaded yet",

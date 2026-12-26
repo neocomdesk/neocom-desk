@@ -13487,7 +13487,12 @@
       "unavailableTitle": "LP 商店不可用",
       "unavailableHint": "无法读取每日 LP 商店数据。",
       "resultsStatusStores_other": "{{count}} 家商店",
-      "resultsStatusOffers_other": "{{count}} 个兑换项"
+      "resultsStatusOffers_other": "{{count}} 个兑换项",
+      "agentLevelLabel": "代理人等级",
+      "agentLevel": "{{level}} 级",
+      "agentSecurityLabel": "代理人安全等级",
+      "agentAny": "任意",
+      "agentDivisionLabel": "代理人部门"
     },
     "nearestStation": {
       "found": "最近的空间站：<station>{{station}}</station> · ",
@@ -13530,7 +13535,17 @@
     "worthPerSum_other": "{{count}} × {{item}}，共 {{total}}",
     "csvCurrency": "支付物品",
     "currencyNote": "{{item}} 不在市场上出售，因此此兑换项按每个 {{item}} 估值，而非按利润。",
-    "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项"
+    "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项",
+    "editLp": "编辑你的 LP",
+    "useMyLp": "使用我的 LP 余额",
+    "colWithLp": "按你的 LP",
+    "colWithLpHint": "按订单簿价格计算你的 LP 可兑换的全部次数所得利润。仅覆盖 ISK/LP 最高的 {{count}} 个兑换项。× 表示兑换次数。",
+    "withLpAffix": "（按你的 LP）",
+    "daysToSell": "{{days}} 天售完",
+    "buyersTake": "目前 {{total}} 件中仅 {{n}} 件有买家",
+    "materialsShort": "所需物品的卖单不足，无法计算利润",
+    "noSales": "无成交",
+    "noPrice": "无价格"
   },
   "orders": {
     "emptyTitle": "尚未加载未完成订单",
