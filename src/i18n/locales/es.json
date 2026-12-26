@@ -21520,7 +21520,8 @@
         },
         "folded_one": "{{count}} piloto más, calificado como Bajo o Tranquilo",
         "folded_many": "{{count}} pilotos más, calificados como Bajo o Tranquilo",
-        "folded_other": "{{count}} pilotos más, calificados como Bajo o Tranquilo"
+        "folded_other": "{{count}} pilotos más, calificados como Bajo o Tranquilo",
+        "share": "Compartir enlace"
       }
     },
     "pickSystem": "Elige un sistema",

@@ -40,7 +40,13 @@ function PublicScan({ kind }: { kind: 'dscan' | 'local' }) {
 
 function PublicReport({ paste }: { paste: PilotPaste }) {
   const [at] = useState(() => Date.now());
-  const report = useStaticReport(paste, at);
+  const report = useStaticReport({
+    scan: paste.kind === 'dscan' ? paste : null,
+    local: paste.kind === 'local' ? paste : null,
+    scanAt: at,
+    localAt: at,
+    systemId: null,
+  });
   return (
     <div className="p-3">
       <ScanReport report={report} audience="public" />

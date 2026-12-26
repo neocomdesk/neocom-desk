@@ -19472,7 +19472,8 @@
           "localTitle": "添加本地频道",
           "localHint": "显示谁有危险。在游戏中点击本地频道成员列表中的某个名字，按 Ctrl+A 再 Ctrl+C，然后粘贴到本页任意位置。"
         },
-        "folded_other": "另有 {{count}} 名评级为低或安静的飞行员"
+        "folded_other": "另有 {{count}} 名评级为低或安静的飞行员",
+        "share": "分享链接"
       }
     },
     "pickSystem": "选择星系",

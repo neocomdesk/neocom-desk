@@ -20,6 +20,17 @@ vi.mock('@/sde/loadSde', () => ({
 import { DscanShareScreen } from './DscanShareScreen';
 import { FleetBoard } from './FleetBoard';
 
+const EMPTY = {
+  text: '',
+  typeIds: [],
+  rows: [],
+  names: [],
+  overflow: 0,
+  scanAt: null,
+  localAt: null,
+  systemId: null,
+};
+
 const SCAN =
   '626\tA\tVexor\t1 km\n626\tB\tVexor\t2 km\n23773\tC\tRagnarok\t3 AU\n1\tD\tDrone\t1 km';
 
@@ -37,7 +48,7 @@ describe('Shared D-Scan', () => {
   it('rebuilds the same roles and ship list the sender saw', async () => {
     const sender = classifyPilotPaste(SCAN);
     if (sender?.kind !== 'dscan') throw new Error('expected a D-Scan');
-    const built = buildDscanSnapshot(SCAN);
+    const built = buildDscanSnapshot({ scanText: SCAN, names: null });
     if (!built.ok) throw new Error('expected a snapshot');
     const scan = parseDscanSnapshot(JSON.parse(JSON.stringify(built.value)));
     if (scan === null) throw new Error('expected a scan');
@@ -56,7 +67,7 @@ describe('Shared D-Scan', () => {
     const shared = render(
       <MemoryRouter>
         <DscanShareScreen
-          state={{ status: 'ready', rows: scan.rows }}
+          state={{ status: 'ready', snapshot: scan }}
           expiresAt={Date.UTC(2026, 9, 15)}
         />
       </MemoryRouter>
@@ -77,7 +88,7 @@ describe('Shared D-Scan', () => {
     const expiresAt = Date.UTC(2026, 9, 15, 23, 30);
     render(
       <MemoryRouter>
-        <DscanShareScreen state={{ status: 'ready', rows: [] }} expiresAt={expiresAt} />
+        <DscanShareScreen state={{ status: 'ready', snapshot: EMPTY }} expiresAt={expiresAt} />
       </MemoryRouter>
     );
     expect(screen.getByText(formatTimestamp(new Date(expiresAt), 'UTC'))).toBeInTheDocument();

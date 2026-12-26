@@ -46,6 +46,7 @@ import {
 } from './pilotLookup';
 import { OwnReport } from './report/OwnReport';
 import { useScanReport } from './report/reportStore';
+import { seedReport } from './report/seedReport';
 import { usePilotSuggestCharacterId } from './usePilotSuggestCharacterId';
 import { PilotProfileView } from './PilotProfileView';
 import { useSharedDscanSeed } from './sharedDscanSeed';
@@ -70,10 +71,7 @@ export function PilotLookupPanel({ tabBar, tabsId }: TravelTabProps) {
   const hasReport = useScanReport((state) => state.local !== null || state.scan !== null);
   const addPaste = useScanReport((state) => state.add);
   const clearReport = useScanReport((state) => state.clear);
-  useSharedDscanSeed((text) => {
-    const pasted = classifyPilotPaste(text);
-    if (pasted !== null) addPaste(pasted);
-  });
+  useSharedDscanSeed((snapshot) => void seedReport(snapshot));
 
   const routedText = (location.state as Partial<PilotListState> | null)?.pilotListText;
   useEffect(() => {

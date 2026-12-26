@@ -420,30 +420,30 @@ describe('PilotListView (Local list)', () => {
 });
 
 describe('DscanShareControl', () => {
-  const scan = (text: string) => ({ kind: 'dscan' as const, typeIds: [626], rows: [], text });
+  const scan = (text: string) => ({ scanText: text, names: null });
   const TAB = String.fromCharCode(9);
   const NL = String.fromCharCode(10);
   const SCAN = ['626', '587', '626', '587']
     .map((id) => [id, 'X', 'Ship', '1 km'].join(TAB))
     .join(NL);
-  const share = () => screen.getByRole('button', { name: 'Copy Share Link' });
+  const share = () => screen.getByRole('button', { name: 'Share link' });
 
   beforeEach(() => {
     mocks.syncConfigured = true;
   });
 
   it('is a labelled button, enabled for a signed-in character', () => {
-    render(<DscanShareControl paste={scan(SCAN)} characterId={1} />);
+    render(<DscanShareControl source={scan(SCAN)} characterId={1} />);
     expect(share()).toBeEnabled();
   });
 
   it('is disabled without a character', () => {
-    render(<DscanShareControl paste={scan(SCAN)} characterId={null} />);
+    render(<DscanShareControl source={scan(SCAN)} characterId={null} />);
     expect(share()).toBeDisabled();
   });
 
   it('is disabled when the scan is too large to share', () => {
-    render(<DscanShareControl paste={scan(SCAN + NL + 'x'.repeat(60_000))} characterId={1} />);
+    render(<DscanShareControl source={scan(SCAN + NL + 'x'.repeat(60_000))} characterId={1} />);
     expect(share()).toBeDisabled();
   });
 });

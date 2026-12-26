@@ -8,13 +8,11 @@ import {
   buildDscanSnapshot,
   dscanSnapshotReuseKey,
   MAX_DSCAN_SNAPSHOT_CHARS,
+  type SnapshotSource,
 } from '@/engine/pilotList/dscanSnapshot';
-import type { PilotPaste } from '@/engine/pilotList/parsePilotPaste';
 import { createShareLink, existingShareLink } from '@/features/share/shareStore';
 import { writeToClipboard } from '@/lib/clipboard';
 import { formatNumber } from '@/lib/numberLocale';
-
-type DscanPaste = Extract<PilotPaste, { kind: 'dscan' }>;
 
 type ShareState =
   | { status: 'idle' }
@@ -24,25 +22,26 @@ type ShareState =
   | { status: 'manual'; url: string };
 
 export function DscanShareControl({
-  paste,
+  source,
   characterId,
 }: {
-  paste: DscanPaste;
+  source: SnapshotSource;
   characterId: number | null;
 }) {
   const { t } = useTranslation();
   const [share, setShare] = useState<ShareState>({ status: 'idle' });
-  const [sharedPaste, setSharedPaste] = useState(paste);
-  if (paste !== sharedPaste) {
-    setSharedPaste(paste);
+  const snapshot = buildDscanSnapshot(source);
+  const key = snapshot.ok ? dscanSnapshotReuseKey(snapshot.value) : '';
+  const [sharedKey, setSharedKey] = useState(key);
+  if (key !== sharedKey) {
+    setSharedKey(key);
     setShare({ status: 'idle' });
   }
-  const snapshot = buildDscanSnapshot(paste.text);
   const tooLarge = !snapshot.ok && snapshot.reason === 'too-large';
 
   async function handleShare() {
     if (!snapshot.ok || characterId === null || share.status === 'saving') return;
-    const reuseKey = dscanSnapshotReuseKey(snapshot.value);
+    const reuseKey = key;
     let url = existingShareLink('dscan', reuseKey);
     if (url === null) {
       setShare({ status: 'saving' });
@@ -85,9 +84,9 @@ export function DscanShareControl({
   const button = (
     <IconButton
       icon={share.status === 'copied' ? <Icon.Done /> : <Icon.Share />}
-      label={t('travel.pilot.dscan.share')}
+      label={t('travel.pilot.report.share')}
       tooltip={tooltip}
-      visibleLabel={t('travel.pilot.dscan.share')}
+      visibleLabel={t('travel.pilot.report.share')}
       disabled={
         characterId === null || !isSyncConfigured() || !snapshot.ok || share.status === 'saving'
       }

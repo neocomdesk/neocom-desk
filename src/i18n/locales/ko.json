@@ -19472,7 +19472,8 @@
           "localTitle": "로컬 추가",
           "localHint": "누가 위험한지 보여줘요. 게임에서 로컬 구성원 목록의 이름을 클릭하고 Ctrl+A, Ctrl+C를 누른 뒤 이 페이지 아무 곳에나 붙여넣으세요."
         },
-        "folded_other": "그 외 {{count}}명 (낮음 또는 조용)"
+        "folded_other": "그 외 {{count}}명 (낮음 또는 조용)",
+        "share": "링크 공유"
       }
     },
     "pickSystem": "항성계 선택",

@@ -21520,7 +21520,8 @@
         },
         "folded_one": "{{count}} autre pilote, noté Faible ou Calme",
         "folded_many": "{{count}} autres pilotes, notés Faible ou Calme",
-        "folded_other": "{{count}} autres pilotes, notés Faible ou Calme"
+        "folded_other": "{{count}} autres pilotes, notés Faible ou Calme",
+        "share": "Partager le lien"
       }
     },
     "pickSystem": "Choisir un système",

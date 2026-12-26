@@ -20524,7 +20524,8 @@
           "localHint": "Zeigt, wer gefährlich ist. Klicken Sie im Spiel auf einen Namen in der Local-Mitgliederliste, drücken Sie Strg+A, dann Strg+C, und fügen Sie irgendwo auf dieser Seite ein."
         },
         "folded_one": "{{count}} weiterer Pilot, als Niedrig oder Ruhig eingestuft",
-        "folded_other": "{{count}} weitere Piloten, als Niedrig oder Ruhig eingestuft"
+        "folded_other": "{{count}} weitere Piloten, als Niedrig oder Ruhig eingestuft",
+        "share": "Link teilen"
       }
     },
     "pickSystem": "System wählen",

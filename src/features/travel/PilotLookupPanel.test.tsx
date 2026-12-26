@@ -453,14 +453,14 @@ describe('PilotLookupPanel', () => {
     });
   });
 
-  it('puts Copy Share Link in the top right and Clear after Look up for a D-Scan, and no share for a Local list', async () => {
+  it('puts Copy Share Link in the top right and Clear after Look up for a D-Scan, and a share for a Local list', async () => {
     renderTab();
     const box = screen.getByRole('combobox', { name: 'Pilot' });
     const lines = ['626', '587', '626', '587'].map((id) => id + String.fromCharCode(9) + 'X');
     fireEvent.paste(box, {
       clipboardData: { getData: () => lines.join(String.fromCharCode(10)) },
     });
-    const share = await screen.findByRole('button', { name: 'Copy Share Link' });
+    const share = await screen.findByRole('button', { name: 'Share link' });
     expect(screen.queryByText(/lines, D-Scan/)).toBeNull();
     const lookUp = screen.getByRole('button', { name: 'Look up' });
     const clear = screen.getByRole('button', { name: 'Clear' });
@@ -471,8 +471,7 @@ describe('PilotLookupPanel', () => {
     fireEvent.paste(screen.getByRole('combobox', { name: 'Pilot' }), {
       clipboardData: { getData: () => ['Alpha One', 'Beta Two'].join(String.fromCharCode(10)) },
     });
-    expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Copy Share Link' })).toBeNull();
+    expect(await screen.findByRole('button', { name: 'Share link' })).toBeTruthy();
   });
 
   it('says so when no pilot has the name', async () => {

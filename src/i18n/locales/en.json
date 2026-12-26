@@ -20525,7 +20525,8 @@
           "localHint": "Shows who is dangerous. In game, click a name in the Local member list, press Ctrl+A then Ctrl+C, and paste anywhere on this page."
         },
         "folded_one": "{{count}} more pilot, rated Low or Quiet",
-        "folded_other": "{{count}} more pilots, rated Low or Quiet"
+        "folded_other": "{{count}} more pilots, rated Low or Quiet",
+        "share": "Share link"
       }
     },
     "pickSystem": "Pick a system",

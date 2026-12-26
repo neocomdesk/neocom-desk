@@ -51,6 +51,26 @@ export type PilotPaste =
       text: string;
     };
 
+function dscanPasteOf(lines: readonly string[]): Extract<PilotPaste, { kind: 'dscan' }> {
+  const rows = lines.map(parseDscanRow);
+  return {
+    kind: 'dscan',
+    typeIds: rows.map((row) => row.typeId),
+    rows,
+    text: lines.join('\n'),
+  };
+}
+
+export function readDscanText(text: string): Extract<PilotPaste, { kind: 'dscan' }> | null {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  return lines.length > 0 && lines.every((line) => DSCAN_LINE.test(line))
+    ? dscanPasteOf(lines)
+    : null;
+}
+
 export function classifyPilotPaste(text: string): PilotPaste | null {
   const lines = text
     .split(/\r?\n/)
@@ -58,15 +78,7 @@ export function classifyPilotPaste(text: string): PilotPaste | null {
     .filter((line) => line !== '');
   if (lines.length < 2) return null;
 
-  if (lines.every((line) => DSCAN_LINE.test(line))) {
-    const rows = lines.map(parseDscanRow);
-    return {
-      kind: 'dscan',
-      typeIds: rows.map((row) => row.typeId),
-      rows,
-      text: lines.join('\n'),
-    };
-  }
+  if (lines.every((line) => DSCAN_LINE.test(line))) return dscanPasteOf(lines);
 
   if (!lines.every(isPilotName)) {
     return null;

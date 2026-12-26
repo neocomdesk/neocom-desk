@@ -158,7 +158,7 @@ export function ScanReport({
     .sort((a, b) => b.at - a.at)
     .map((part) => part.text);
   if (system !== null && system.from !== 'scan' && systemName !== null) {
-    ages.push(t(`${R}age.location`, { context: voice }));
+    ages.push(t(`${R}age.location`, { context: system.from === 'sender' ? 'shared' : voice }));
   }
 
   const loadingPilots =

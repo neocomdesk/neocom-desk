@@ -2,14 +2,15 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, StatChip, StatChips } from '@/components/ui';
 import { ShareShell, type OpenInApp } from '@/features/share/ShareShell';
-import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
+import type { ReadSnapshot } from '@/engine/pilotList/dscanSnapshot';
 import { ScanReport } from './report/ScanReport';
+import { snapshotPastes } from './report/snapshotHalves';
 import { useStaticReport } from './report/useStaticReport';
 import { formatNumber } from '@/lib/numberLocale';
 import { useTimeZone } from '@/lib/timeFormat';
 import { formatTimestamp } from '@/lib/timestamp';
 
-export type DscanShareState = { status: 'invalid' } | { status: 'ready'; rows: DscanRow[] };
+export type DscanShareState = { status: 'invalid' } | { status: 'ready'; snapshot: ReadSnapshot };
 
 export function DscanShareScreen({
   state,
@@ -32,10 +33,15 @@ export function DscanShareScreen({
         />
       ) : (
         <>
-          <StatChips className="border-b border-line px-1 py-2">
-            <StatChip label={t('dscanShare.linesLabel')} value={formatNumber(state.rows.length)} />
-          </StatChips>
-          <SharedReport rows={state.rows} />
+          {state.snapshot.rows.length > 0 && (
+            <StatChips className="border-b border-line px-1 py-2">
+              <StatChip
+                label={t('dscanShare.linesLabel')}
+                value={formatNumber(state.snapshot.rows.length)}
+              />
+            </StatChips>
+          )}
+          <SharedReport snapshot={state.snapshot} />
           <StatChips className="border-t border-line px-1 py-2">
             <StatChip
               label={t('dscanShare.expiresLabel')}
@@ -48,9 +54,14 @@ export function DscanShareScreen({
   );
 }
 
-function SharedReport({ rows }: { rows: DscanRow[] }) {
-  const paste = useMemo(() => ({ kind: 'dscan' as const, typeIds: [], rows, text: '' }), [rows]);
-  const report = useStaticReport(paste, 0);
+function SharedReport({ snapshot }: { snapshot: ReadSnapshot }) {
+  const pastes = useMemo(() => snapshotPastes(snapshot), [snapshot]);
+  const report = useStaticReport({
+    ...pastes,
+    scanAt: snapshot.scanAt ?? 0,
+    localAt: snapshot.localAt ?? 0,
+    systemId: snapshot.systemId,
+  });
   return (
     <div className="p-3">
       <ScanReport report={report} audience="shared" />
