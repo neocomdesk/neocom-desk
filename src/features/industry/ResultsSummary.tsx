@@ -17,6 +17,7 @@ import { formatCount } from '@/lib/formatCount';
 import { cx } from '@/lib/cx';
 import { CostIndexTrend } from './CostIndexTrend';
 import { formatCostIndex, formatVolume } from './format';
+import { haulingMath } from './haulingText';
 
 interface CostRowProps {
   label: ReactNode;
@@ -301,6 +302,19 @@ export function ResultsSummary({
           </div>
         )}
 
+        {result.hauling && (
+          <CostRow
+            label={
+              <span className="flex flex-wrap items-baseline gap-x-1.5">
+                {t('industry.hauling')}
+                <span className="font-normal tracking-normal normal-case tabular-nums">
+                  {haulingMath(result.hauling, t)}
+                </span>
+              </span>
+            }
+            value={formatIsk(-result.hauling.total)}
+          />
+        )}
         {forgone !== null && (
           <CostRow
             label={t('industry.ledger.ownedNotSold')}

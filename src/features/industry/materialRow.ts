@@ -1,4 +1,6 @@
 import type { DepthPrice } from '@/engine/industry/depthPrice';
+import { haulingCost } from '@/engine/industry/hauling';
+import { boughtLeaves } from '@/engine/industry/materialResolution';
 import type { MakeOrBuy } from '@/engine/industry/makeOrBuy';
 import type { Translate } from '@/lib/translate';
 import type {
@@ -77,11 +79,14 @@ export function buildSavings(
 }
 
 export function buyingSaves(
-  line: Pick<MaterialCostLine, 'lineCost' | 'remainingQuantity' | 'unpriced'>,
+  line: Pick<MaterialTableRow, 'lineCost' | 'remainingQuantity' | 'unpriced' | 'subBuilds'>,
   advice: MakeOrBuy | undefined
 ): number | null {
   if (advice?.verdict !== 'buy' || line.unpriced || line.remainingQuantity <= 0) return null;
-  const saved = line.lineCost - advice.buyUnitPrice * line.remainingQuantity;
+  const inputs = advice.hauling
+    ? haulingCost(advice.hauling, boughtLeaves(line.subBuilds.flatMap((job) => job.inputs))).total
+    : 0;
+  const saved = line.lineCost + inputs - advice.buyUnitPrice * line.remainingQuantity;
   return Math.round(saved) > 0 ? saved : null;
 }
 

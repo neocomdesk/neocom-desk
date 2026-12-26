@@ -258,6 +258,20 @@ export function BuildPlanCompare({
         ),
     },
     {
+      id: 'hauling',
+      header: t('industry.hauling'),
+      align: 'right',
+      className: 'tabular-nums',
+      sortValue: (row) => row.result?.hauling?.total,
+      render: (row) =>
+        numericCell(
+          row,
+          row.result && (row.result.hauling?.total ?? 0),
+          (v) => <IskAmount value={v} decimals={0} />,
+          unknown
+        ),
+    },
+    {
       id: 'totalCost',
       header: t('industry.totalCost'),
       align: 'right',

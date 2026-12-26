@@ -113,6 +113,8 @@ Default / storage / sync for every control. "Local" = device-only.
 | --- | --- | --- | --- | --- | --- |
 | Assumed ME for blueprints you don't own | number | 0 | 0-10 (clamped) | `sync.industryAssumedMe` (legacy `industryAssumedMe`) | Yes |
 | Assumed TE | number | 0 | 0-20 (clamped); invented copy still TE 4 per hint | `sync.industryAssumedTe` | Yes |
+| Hauling cost (ISK per m3) | number, blank = off | blank | above 0 | `sync.industryHauling` | Yes |
+| Haul the product too | checkbox, shown once a rate is set | off | - | `sync.industryHauling` | Yes |
 | BPC Sourcing: Hide auctions | checkbox | off | - | `sync.bpcHideAuctions` | Yes |
 | BPC Sourcing: Hide PLEX contracts | checkbox | off | - | `sync.bpcHidePlex` | Yes |
 | PI: Sell at (only in Settings; on the page, the price line) | hub picker: app setting or PI only; Closest or one of the 5 Trade Hubs; sell percent (above or below 100 is treated as buyback) | hub from `piSettings`, percent 100 | percent 0-1000 | `piSettings.hub` / `buybackPct`, plus the page hub and percent stores | Local |

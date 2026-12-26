@@ -16,6 +16,7 @@ const HEADERS = [
   'industry.csvTimeSeconds',
   'industry.materialCost',
   'industry.jobFee',
+  'industry.hauling',
   'industry.totalCost',
   'industry.compareBuyCost',
   'industry.compareSavesVsBuying',
@@ -63,6 +64,7 @@ describe('buildPlanCompareCsvColumns', () => {
       3600,
       900_000,
       100_000,
+      null,
       1_000_000,
       950_000,
       -50_000,
@@ -90,9 +92,9 @@ describe('buildPlanCompareCsvColumns', () => {
       iskPerHour: null,
       breakEvenPrice: null,
     });
-    expect(columns.slice(10, 14).map((c) => c.value(unpriced))).toEqual([null, null, null, null]);
+    expect(columns.slice(11, 15).map((c) => c.value(unpriced))).toEqual([null, null, null, null]);
     const failed = row(null, { error: 'boom' });
-    expect(columns.slice(3, 14).map((c) => c.value(failed))).toEqual(Array(11).fill(null));
+    expect(columns.slice(3, 15).map((c) => c.value(failed))).toEqual(Array(12).fill(null));
     const loading = row({ seconds: 60, totalCost: 5 }, { loading: true });
     expect(columns[3].value(loading)).toBeNull();
   });
@@ -111,7 +113,7 @@ describe('buildPlanCompareCsvColumns with hub counts and a reason', () => {
       unresolvedReason: () => 'no price',
     });
     const values = columns.map((c) => c.value(row(null, { error: 'boom' })));
-    expect(values.slice(14)).toEqual([9, 28, 44, 1, 2, 'no price']);
+    expect(values.slice(15)).toEqual([9, 28, 44, 1, 2, 'no price']);
   });
 
   it('leaves the reason blank while the row is still loading', () => {

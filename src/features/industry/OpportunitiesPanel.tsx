@@ -245,6 +245,7 @@ export function OpportunitiesPanel({
     ownedByCharacter,
     assumedMe,
     profitBasis: pricingInputs.profitBasis,
+    hauling: pricingInputs.hauling,
     pricePercent: industryPricePercent,
   });
 

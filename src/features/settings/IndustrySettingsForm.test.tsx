@@ -5,6 +5,7 @@ import '@/i18n';
 import { db } from '@/db';
 import { useAssumedMe } from '@/features/industry/assumedMe';
 import { useAssumedTe } from '@/features/industry/assumedTe';
+import { NO_HAULING, useHaulingSetting } from '@/features/industry/haulingSetting';
 import { useProfitBasis } from '@/features/industry/profitBasisSetting';
 import { IndustrySettingsForm } from './IndustrySettingsForm';
 
@@ -13,6 +14,7 @@ beforeEach(async () => {
   useAssumedMe.setState({ hydrated: false });
   useAssumedTe.setState({ hydrated: false });
   useProfitBasis.setState({ hydrated: false });
+  useHaulingSetting.setState({ hydrated: false, value: NO_HAULING });
 });
 
 describe('IndustrySettingsForm', () => {
@@ -31,10 +33,11 @@ describe('IndustrySettingsForm', () => {
     ).toHaveAccessibleDescription(/Quotes new plans and sub-builds at this ME/);
   });
 
-  it('shows only assumed ME for Opportunities, the one input it prices with', async () => {
-    render(<IndustrySettingsForm onlyAssumedMe />);
+  it('shows assumed ME and hauling for Opportunities, the inputs its rankings price with', async () => {
+    render(<IndustrySettingsForm forRankings />);
 
     expect(await screen.findByRole('spinbutton', { name: /Assumed ME/ })).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: /Hauling cost/ })).toBeInTheDocument();
     expect(screen.queryByRole('spinbutton', { name: /Assumed TE/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('checkbox', { name: /blueprint cost/ })).not.toBeInTheDocument();
   });
@@ -55,10 +58,28 @@ describe('IndustrySettingsForm', () => {
     );
   });
 
-  it('leaves the basis out of the Opportunities modal, which prices with assumed ME alone', async () => {
-    render(<IndustrySettingsForm onlyAssumedMe />);
+  it('leaves the basis out of the Opportunities modal, which prices owned stock its own way', async () => {
+    render(<IndustrySettingsForm forRankings />);
 
     await screen.findByRole('spinbutton', { name: /Assumed ME/ });
     expect(screen.queryByRole('button', { name: 'Free' })).not.toBeInTheDocument();
+  });
+
+  it('keeps a hauling rate, offers product hauling only with one, and turns both off when cleared', async () => {
+    render(<IndustrySettingsForm />);
+    const rate = await screen.findByRole('textbox', { name: /Hauling cost/ });
+    expect(rate).toHaveValue('');
+    expect(screen.queryByRole('checkbox', { name: /Haul the product/ })).not.toBeInTheDocument();
+
+    await userEvent.type(rate, '120{Enter}');
+    await userEvent.click(await screen.findByRole('checkbox', { name: /Haul the product/ }));
+    await waitFor(() =>
+      expect(useHaulingSetting.getState().value).toEqual({ iskPerM3: 120, includeProduct: true })
+    );
+
+    await userEvent.clear(rate);
+    await userEvent.tab();
+    await waitFor(() => expect(useHaulingSetting.getState().value.iskPerM3).toBe(0));
+    expect(screen.queryByRole('checkbox', { name: /Haul the product/ })).not.toBeInTheDocument();
   });
 });

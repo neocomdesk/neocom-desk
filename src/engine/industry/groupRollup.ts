@@ -1,4 +1,5 @@
 import { clamp } from '../math';
+import { haulingCost, type HaulingCost } from './hauling';
 import { mergeCostLines } from './mergeCostLines';
 import type { BuildResult, MaterialCostLine } from './types';
 
@@ -42,6 +43,7 @@ export function boughtMember(member: BuildGroupMember, product: ProductOutput): 
       seconds: 0,
       jobFee: { ...member.result.jobFee, total: 0 },
       materialCost: cost,
+      hauling: undefined,
       totalCost: cost,
       profit: buyCost === null || netRevenue === null ? null : netRevenue - cost,
       marginPct: null,
@@ -67,6 +69,7 @@ export interface BuildGroupRollup {
   tableMaterials: MaterialCostLine[];
   materialCost: number;
   topLevelJobFees: number;
+  hauling?: HaulingCost;
   totalCost: number;
   buyCost: number | null;
   profit: number | null;
@@ -268,6 +271,35 @@ function mergeMaterials(
   return [...merged.values()];
 }
 
+function groupHauling(
+  members: readonly BuildGroupMember[],
+  shopping: readonly MaterialCostLine[]
+): HaulingCost | undefined {
+  const priced = members.flatMap((m) => (m.result.hauling ? [m.result.hauling] : []));
+  if (!priced[0]) return undefined;
+  const boughtProducts = new Map<number, number>();
+  for (const { typeID, quantity } of members.flatMap((m) =>
+    m.bought ? m.shoppingMaterials : []
+  )) {
+    boughtProducts.set(typeID, (boughtProducts.get(typeID) ?? 0) + quantity);
+  }
+  const materials = haulingCost(
+    priced[0].rate,
+    shopping.map((line) => ({
+      ...line,
+      remainingQuantity: line.remainingQuantity - (boughtProducts.get(line.typeID) ?? 0),
+    }))
+  );
+  const product = priced.reduce((sum, hauling) => sum + hauling.product, 0);
+  return {
+    ...materials,
+    volume: materials.volume + product / materials.rate.iskPerM3,
+    product,
+    total: materials.total + product,
+    anyUnknown: priced.some((hauling) => hauling.anyUnknown),
+  };
+}
+
 function shoppingListsByHub(members: readonly BuildGroupMember[]): HubShoppingList[] {
   const byHub = new Map<string, BuildGroupMember[]>();
   for (const member of members) {
@@ -312,7 +344,13 @@ export function rollUpBuildGroup(
     members.reduce((sum, m) => sum + m.result.materialCost, 0) - ownedSaving + blueprintPoolDelta;
   const topLevelJobFees = members.reduce((sum, m) => sum + m.result.jobFee.total, 0);
 
-  const profit = summedProfit === null ? null : summedProfit + ownedSaving - blueprintPoolDelta;
+  const hauling = groupHauling(members, shoppingMaterials);
+  const haulingTotal = hauling?.total ?? 0;
+  const haulingSaving =
+    members.reduce((sum, m) => sum + (m.result.hauling?.total ?? 0), 0) - haulingTotal;
+
+  const profit =
+    summedProfit === null ? null : summedProfit + ownedSaving - blueprintPoolDelta + haulingSaving;
 
   const productUnpriceable = members.some(
     (m) => m.result.unpriceable && m.result.unpricedMaterials.length === 0
@@ -324,7 +362,8 @@ export function rollUpBuildGroup(
     tableMaterials,
     materialCost,
     topLevelJobFees,
-    totalCost: materialCost + topLevelJobFees,
+    ...(hauling ? { hauling } : {}),
+    totalCost: materialCost + topLevelJobFees + haulingTotal,
     buyCost,
     profit,
     seconds: members.reduce((sum, m) => sum + m.result.seconds, 0),

@@ -227,6 +227,12 @@ function resolveSubBuild(
   };
 }
 
+export function boughtLeaves(materials: readonly ResolvedMaterial[]): ResolvedMaterial[] {
+  return materials.flatMap((material) =>
+    material.subBuild ? boughtLeaves(material.subBuild.inputs) : [material]
+  );
+}
+
 export function unpricedLeafTypeIds(materials: readonly ResolvedMaterial[]): number[] {
   const ids: number[] = [];
   for (const material of materials) {

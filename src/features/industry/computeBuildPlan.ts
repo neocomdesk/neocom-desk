@@ -17,6 +17,7 @@ import type {
   IndustryBlueprint,
   ReactionFacilityContext,
 } from '@/engine/industry/types';
+import type { HaulingRate } from '@/engine/industry/hauling';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import type { SubBuildContext } from '@/engine/industry/subBuild';
 import type { MaterialRecipe } from '@/engine/industry/makeOrBuy';
@@ -59,6 +60,7 @@ export interface ComputeBuildPlanInput {
   };
   ignoreOwnedStock?: boolean;
   reactionFacility?: ReactionFacilityContext;
+  hauling?: HaulingRate;
 }
 
 export interface ComputeBuildPlanResult {
@@ -95,6 +97,7 @@ export function computeBuildPlan({
   blueprintAcquisition,
   ignoreOwnedStock,
   reactionFacility,
+  hauling,
 }: ComputeBuildPlanInput): ComputeBuildPlanResult {
   const facility = FACILITY_PRESETS[plan.facility];
   const runs = clampInt(plan.runs, 1, MAX_JOB_RUNS);
@@ -128,6 +131,7 @@ export function computeBuildPlan({
       acquisitionFor,
       blueprintAcquisition,
       reactionFacility,
+      hauling,
     });
     return { result, error: null };
   } catch (err) {

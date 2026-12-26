@@ -157,7 +157,7 @@ dnd-kit `DndContext` (`BuildPlanList.tsx:953`): PointerSensor distance 4, `touch
 Not a route: replaces the list in `Industry.tsx:626` while `comparing`. Panel "Compare" with `TableActionsMenu` (CSV, surface `build-plan-compare`) and Done.
 
 - Prices each plan independently via `useComparedBuildResults` (own blueprint/ME/TE/facility/hub/snapshot, one batched `loadMarketSnapshots`, same `resolveBuildPlan` as the plan page).
-- Columns (all sortable), in order: Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Material cost, Job fee, Total cost, Cost to buy (the plan's **Sale price** when set), Saves vs buying, Revenue, Profit (tone), Margin, ISK/h, Break-even price, Orders per day, hub buy/sell orders and units. Default: Product, Runs, Time, Total cost, Cost to buy, Saves vs buying, Profit, Margin, ISK/h, Break-even price, Orders per day, Buy orders. The column picker's choice is saved per device; a saved choice is kept as is.
+- Columns (all sortable), in order: Plan (sticky link to plan page, `onPlanLinkClick`; InfoTooltip when unresolved/unpriceable), Product, Runs, Time, Material cost, Job fee, Hauling (needs a **Hauling Rate**), Total cost, Cost to buy (the plan's **Sale price** when set), Saves vs buying, Revenue, Profit (tone), Margin, ISK/h, Break-even price, Orders per day, hub buy/sell orders and units. Default: Product, Runs, Time, Total cost, Cost to buy, Saves vs buying, Profit, Margin, ISK/h, Break-even price, Orders per day, Buy orders. The column picker's choice is saved per device; a saved choice is kept as is.
 - Saves vs buying = Cost to buy minus Total cost (tone by sign; tooltip on the header explains it, on the cell gives the gap as a percent of the buy price). Unknown when loading, unresolved, unpriceable or with no buy price. It is the **Acquisition Verdict**'s gap, so no sales tax or broker fee.
 - Desktop is a table (scrolls sideways, plan pinned); phone is `CompareMatrix` (plans as columns, metrics as rows). Default sort plan asc. "…" while loading, "—" when unknown.
 - CSV columns `buildPlanCompareCsv.ts`: plan, then every compare column above whatever the picker shows, then the unresolved reason.
@@ -199,6 +199,7 @@ Modal "Import a list of items" (`industry.fitImportTitle`; an EFT fit, or any it
 - Each member re-resolved with owned-stock deduction off (`computeGroupResult: true`), member trees flattened two ways (`shoppingListMaterials` leaves for the buy list, `materialTableRows` for the display table), merged by type via `mergeCostLines` (per-job rounding kept; first real unit price wins; unpriced sticky).
 - Group Owned Overlay (`group.ownedStock`, `group.ownedStockScope`) nets once against both lists; display only, never writes to a member's `materialSourcing`. A member's own page can disagree with group totals (documented): `GroupOwnedDiffersHint` shows one amber line under Owned Material Source naming the biggest gap, with an "Open the group" link.
 - Mixed hubs: totals still sum in ISK; multibuy split per hub (`shoppingByHub`); header copy disabled.
+- With a **Hauling Rate** set, the cost panel adds a Hauling line: what the group still has to buy for the members it builds, plus their products when product hauling is on. Members the group buys carry none.
 - Verdict/profit unknown while any member loading/failed or any unpriced leaf (`computeGroupRollup.complete`).
 - List-row Profit (`computeGroupIndexStats`) = summed sale profit; page headline = Acquisition Verdict savings. Two different measures for one group.
 
@@ -297,7 +298,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #948). Header ⓘ ("Calculations?", `breakdownTrigger`) opens Calculation Breakdown. Open:
 
 - Warnings: unpriced materials count; product unpriced (Market link).
-- Cost stack: Material cost; "Buying the N parts built here instead" (only when the plan builds parts and every one has a price: how much more or less buying them ready-made would cost than building them, `builtParts`); Job fee disclosure (EIV, Cost index fee, SCC surcharge 4%, Facility tax; tooltip "can be off by up to +/- X ISK" from 4-decimal index rounding); Total cost; Total volume (m3, "at least" when unknown); Time; Cost index at <system> (tooltip).
+- Cost stack: Material cost; "Buying the N parts built here instead" (only when the plan builds parts and every one has a price: how much more or less buying them ready-made would cost than building them, `builtParts`); Job fee disclosure (EIV, Cost index fee, SCC surcharge 4%, Facility tax; tooltip "can be off by up to +/- X ISK" from 4-decimal index rounding); Hauling (volume bought x **Hauling Rate**, only with a rate set; "at least" when a volume is unknown); Total cost; Total volume (m3, "at least" when unknown); Time; Cost index at <system> (tooltip).
 - Revenue table (product, quantity, unit price, total) + Sales tax, Broker fee (negative), Net revenue.
 - Net / Gross toggle (FilterChips, local state, default Net; ADR 0006): Profit, Margin, ISK/h (tooltip). Hero always shows net.
 - Break-even price (net, ⓘ opens breakdown) and current market price.
@@ -306,7 +307,7 @@ Folded summary: Total cost, Revenue, Net profit (full-precision `formatIsk`, #94
 
 ### 6.9 Calculation Breakdown modal (`CalculationBreakdown.tsx`)
 
-Sections: Prices (materials basis, ore/owned/built rules, product), Materials (ME formula, reaction has none, formula with live material cost), Job fee (cost index + system, formula lines, total cost formula), Revenue (qty x price, assumption, tax/broker % from Accounting, Broker Relations, standings, formula), Profit (net/gross/ISK per hour, plus a line saying plan time is wall-clock, sub-jobs side by side, and differs from the job time ISK/h uses on purpose), Break-even (formula, 100 ISK floor), Use or sell, Verdicts (Acquisition vs Sale). Tax/broker % read from `engine/industry/fees` (same source as result). `Section`/`Formula` also reused by `RealizedProfitBreakdown.tsx` for Production Runs.
+Sections: Prices (materials basis, ore/owned/built rules, product), Materials (ME formula, reaction has none, formula with live material cost), Job fee (cost index + system, formula lines, total cost formula), Hauling (materials and product split, what is charged, where the rate is set; only with a rate), Revenue (qty x price, assumption, tax/broker % from Accounting, Broker Relations, standings, formula), Profit (net/gross/ISK per hour, plus a line saying plan time is wall-clock, sub-jobs side by side, and differs from the job time ISK/h uses on purpose), Break-even (formula, 100 ISK floor), Use or sell, Verdicts (Acquisition vs Sale). Tax/broker % read from `engine/industry/fees` (same source as result). `Section`/`Formula` also reused by `RealizedProfitBreakdown.tsx` for Production Runs.
 
 ### 6.10 Production Runs panel (`ProductionRunsPanel.tsx`, `productionRunColumns.tsx`, `productionRunSummary.ts`, `SaleLinkingControls.tsx`)
 
@@ -374,14 +375,16 @@ Two steps in one Modal "Retarget <group>".
 - Plans sync as Editable Data (`sync/planSync.ts`).
 - Groups: names/order/existence in synced setting `sync.industryBuildGroups` (`Record<characterId, {id,name,order,snapshot?,ownedStock?,ownedStockScope?,autoBuildDefault?}[]>`, `buildGroups.ts`); membership only on the plan; write order: group outlives its members.
 - Device-local: expanded group ids (`expandedGroups.ts`), compare mode URL param, sort state (none persisted).
-- Synced preferences: `sync.industryAssumedMe`, `sync.industryAssumedTe`, remembered facility defaults per activity (`facilityDefaults.ts` manufacturing, `reactionFacilityDefaults.ts` reaction; `adoptRefineryDefault.ts` one-time migration of a refinery left in the old manufacturing default).
+- Synced preferences: `sync.industryAssumedMe`, `sync.industryAssumedTe`, `sync.industryHauling`, remembered facility defaults per activity (`facilityDefaults.ts` manufacturing, `reactionFacilityDefaults.ts` reaction; `adoptRefineryDefault.ts` one-time migration of a refinery left in the old manufacturing default).
 
 ## 11. Settings that drive plans
 
 | Setting | Where | Effect |
 | --- | --- | --- |
-| Assumed ME for blueprints you don't own | Settings > Industry; gear on Plans and (ME only) Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
+| Assumed ME for blueprints you don't own | Settings > Industry; gear on Plans and Opportunities tabs (`IndustrySettingsForm.tsx`, `assumedMe.ts`) | 0-10, default 0. New plans and every unowned sub-build quoted at it; owned copy always wins |
 | Assumed TE | same, Plans only (`assumedTe.ts`) | 0-20, default 0. Seeds a new plan's own TE; sub-builds stay TE 0 |
+| Hauling cost (ISK per m3) | Settings > Industry; gear on Plans and Opportunities tabs (`haulingSetting.ts`) | Blank = off (default). One rate for every plan, group, Compare, Ranked and Market-Wide. Charges the packaged volume of what is bought, not owned units or parts built here |
+| Haul the product too | same, shown once a rate is set | Off by default. Adds the product's packaged volume |
 | Remembered Location (manufacturing / reaction) | no control; written by plan-page edits | New plan's facility, rigs, tax, band, system, place |
 | Corp Assets | per plan chip | Needs corp Director role (`canReadAssets`, `corpOwnedStock.ts`) |
 | BPC Sourcing settings | Sourcing tab | Feeds Blueprint Acquisition offers |
@@ -620,6 +623,16 @@ Those are two different answers. Build means making it costs less than buying it
 - Login: not needed
 - Also asked as: build but loss, build or buy, not profitable, verdict
 - Answer id: `build-loss`
+
+### Can a build plan include hauling?
+
+Yes. Open the gear on the Industry page and set **Hauling cost (ISK per m³)**. Every plan and ranking then adds the volume of the materials you buy, times your rate. Tick **Haul the product too** to add the trip to market. Leave the rate blank to count no hauling.
+
+- Why: Hauling prices differ for every pilot, so you type your own.
+- Page: `/industry/plans`
+- Login: not needed
+- Also asked as: hauling cost, freight, courier, shipping, isk per m3, transport
+- Answer id: `build-hauling`
 
 ### What is Auto Build?
 

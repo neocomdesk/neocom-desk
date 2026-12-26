@@ -33,6 +33,7 @@ export function makeOrBuyReason(advice: MakeOrBuy, remaining: number, t: Transla
   if (advice.blueprintCost > 0) {
     parts.push(t('industry.makeOrBuy.blueprintCost', { amount: formatIsk(advice.blueprintCost) }));
   }
+  if (advice.hauling) parts.push(t('industry.makeOrBuy.hauled'));
   if (remaining > 0 && advice.savings > 0) {
     parts.push(
       t('industry.makeOrBuy.savings', {

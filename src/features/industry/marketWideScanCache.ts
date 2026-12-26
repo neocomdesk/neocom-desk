@@ -3,6 +3,7 @@ import type { CharacterModifiers } from '@/engine/industry/characterModifiers';
 import type { ResolvedStandings } from '@/engine/market/standings';
 import { HUB_PRICE_TTL_MS } from '@/market/prices';
 import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
+import type { HaulingSetting } from './haulingSetting';
 import type { MarketWideResultRow } from './marketWideOpportunities';
 
 export interface MarketWideScanInputs {
@@ -20,6 +21,7 @@ export interface MarketWideScanInputs {
   lpValue: number;
   planSettings: unknown;
   pricePercent?: number;
+  hauling?: HaulingSetting;
 }
 
 export function marketWideScanKey(inputs: MarketWideScanInputs): string {
@@ -38,6 +40,7 @@ export function marketWideScanKey(inputs: MarketWideScanInputs): string {
     inputs.lpValue,
     inputs.planSettings,
     inputs.pricePercent ?? DEFAULT_PRICE_PERCENT,
+    inputs.hauling ?? null,
   ]);
 }
 

@@ -111,7 +111,8 @@ export function IndustryGroupPage() {
       bpcRows,
       pricingInputs.communityRows,
       accountSkills,
-      pricingInputs.standings
+      pricingInputs.standings,
+      pricingInputs.hauling
     );
     if (picks.size === 0) return 0;
     await patchBuildPlans([...picks.keys()], (p) => {

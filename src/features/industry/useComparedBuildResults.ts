@@ -178,7 +178,7 @@ export function useComparedBuildResults({
   const anyPlanUsesCorp = plans.some((p) => p.includeCorpAssets ?? false);
   const corpForPlans = anyPlanUsesCorp ? pricingInputs.corpBlueprints : undefined;
   const ready = isPricingReady(pricingInputs);
-  const { assumedMe, profitBasis, standings, bpcRows, communityRows } = pricingInputs;
+  const { assumedMe, profitBasis, hauling, standings, bpcRows, communityRows } = pricingInputs;
 
   const plansRef = useRef(plans);
   useEffect(() => {
@@ -220,6 +220,7 @@ export function useComparedBuildResults({
         {
           assumedMe,
           profitBasis,
+          hauling,
           corpBlueprints: corpForPlans,
           standings,
           bpcRows,
@@ -286,6 +287,7 @@ export function useComparedBuildResults({
     ready,
     assumedMe,
     profitBasis,
+    hauling,
     standings,
     bpcRows,
     communityRows,

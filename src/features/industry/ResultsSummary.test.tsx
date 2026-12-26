@@ -373,3 +373,30 @@ describe('ResultsSummary: profit if sold now (issue #5007)', () => {
     expect(screen.queryByText('Profit if sold now')).not.toBeInTheDocument();
   });
 });
+
+describe('ResultsSummary: hauling', () => {
+  const hauling = {
+    rate: { iskPerM3: 120, includeProduct: false, volumeFor: () => 1 },
+    volume: 50,
+    product: 0,
+    total: 6_000,
+    anyUnknown: false,
+  };
+
+  it('has no hauling line without a rate', () => {
+    renderSummary();
+    expect(screen.queryByText('Hauling')).not.toBeInTheDocument();
+  });
+
+  it('shows the volume, the rate and the cost', () => {
+    renderSummary({ result: { ...RESULT, hauling } });
+    expect(screen.getByText('Hauling')).toBeInTheDocument();
+    expect(screen.getByText('50 m³ × 120')).toBeInTheDocument();
+    expect(screen.getByText('-6,000')).toBeInTheDocument();
+  });
+
+  it('says "at least" when a volume is unknown', () => {
+    renderSummary({ result: { ...RESULT, hauling: { ...hauling, anyUnknown: true } } });
+    expect(screen.getByText(/at least 50 m³ × 120/i)).toBeInTheDocument();
+  });
+});

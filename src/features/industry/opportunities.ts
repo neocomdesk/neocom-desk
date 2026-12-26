@@ -20,6 +20,8 @@ import type { MarketSnapshot, MarketSnapshotRequest } from './marketData';
 import { buyOrderFeePct } from '@/engine/industry/buyOrderPrices';
 import { planMaterialPrices } from './priceBasis';
 import { planVerdictOf } from './planPricing';
+import type { HaulingRate } from '@/engine/industry/hauling';
+import type { HaulingSetting } from './haulingSetting';
 import type { ProfitBasis } from '@/engine/industry/profitBasis';
 import { planReactionLocation } from './planReactionLocation';
 import type { ReactionLocationState } from '@/engine/industry/reactionLocation';
@@ -225,7 +227,8 @@ export function computeOpportunityRow(
   hub: TradeHub,
   standing: ResolvedStandings | undefined,
   defaultsFrom: BuildPlanRecord | null,
-  profitBasis: ProfitBasis
+  profitBasis: ProfitBasis,
+  hauling?: HaulingRate
 ): UnrankedOpportunityRow | null {
   const blueprint = toIndustryBlueprint(candidate.catalogEntry.blueprint);
   const { snapshot, capped: priceCapped } = capProductPrice(
@@ -265,6 +268,7 @@ export function computeOpportunityRow(
         adjustedPrices,
         materialPrices,
         modifiers,
+        hauling,
       },
     }),
   ];
@@ -280,6 +284,7 @@ export function computeOpportunityRow(
     materialPrices,
     modifiers,
     standing,
+    hauling,
     recipeFor: autoBuild.recipeFor,
     blueprintAcquisition: { blueprintTypeID: candidate.blueprint.type_id, line: null },
   });
@@ -374,6 +379,7 @@ export interface OpportunityPricingInputs {
   ownedByCharacter: ReadonlyMap<number, readonly CharacterBlueprint[]>;
   defaultsByCharacter: ReadonlyMap<number, BuildPlanRecord | null>;
   profitBasis: ProfitBasis;
+  hauling?: HaulingSetting;
   pricesReactions?: boolean;
 }
 
@@ -418,6 +424,7 @@ export function opportunitiesInputsKey(inputs: OpportunityPricingInputs): string
   return stableSerialize({
     assumedMe: inputs.assumedMe,
     profitBasis: inputs.profitBasis,
+    hauling: inputs.hauling,
     modifiers,
     standings,
     facilityDefaults: inputs.pricesReactions

@@ -13,6 +13,7 @@ import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import { formatCostIndex, formatPercent } from './format';
 import { brokerMinimumApplies, planFeeRates } from './planFeeRates';
+import { haulingMath } from './haulingText';
 import { rigKindLabel } from './rigFitLabels';
 
 export interface BreakdownContext {
@@ -318,6 +319,28 @@ export function CalculationBreakdown({
             />
             <p>{t('industry.breakdown.jobFee')}</p>
           </Line>
+
+          {result.hauling && (
+            <Line
+              label={t('industry.hauling')}
+              math={haulingMath(result.hauling, t)}
+              amount={formatIsk(-result.hauling.total)}
+            >
+              {result.hauling.rate.includeProduct && (
+                <Amounts
+                  rows={[
+                    [
+                      t('industry.groupCostMaterials'),
+                      formatIsk(result.hauling.product - result.hauling.total),
+                    ],
+                    [product, formatIsk(-result.hauling.product)],
+                  ]}
+                />
+              )}
+              <p>{t('industry.breakdown.hauling', { name: product })}</p>
+              <p>{t('industry.breakdown.haulingRate')}</p>
+            </Line>
+          )}
 
           {forgone !== 0 && (
             <Line label={t('industry.ledger.ownedNotSold')} amount={formatIsk(-forgone)}>
