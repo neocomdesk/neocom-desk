@@ -8,6 +8,7 @@ import {
   tierOptions,
 } from '@/engine/industry/blueprintAcquisition';
 import type {
+  BpcOffer,
   OwnedBlueprintCopy,
   OwnedBlueprintPool,
 } from '@/engine/industry/blueprintAcquisition';
@@ -18,7 +19,7 @@ function costAtMe(me: number): number | null {
 
 describe('selectBlueprintTier', () => {
   describe('offers with a limited number of copies', () => {
-    const limited = {
+    const limited: BpcOffer = {
       me: 2,
       te: 4,
       runs: 10,
@@ -32,7 +33,7 @@ describe('selectBlueprintTier', () => {
       materialCostAtMe: costAtMe,
       bpcOffers: [],
       bpoSellPrice: null,
-      extraOffers: [limited as typeof limited & { invented: true }],
+      extraOffers: [limited],
       assumedMeForUnowned: 0,
     };
 

@@ -219,7 +219,7 @@ export function acquisitionForLookup(
             copyPrice: tier.extend ? tier.extend.price : null,
           },
         }
-      : resolved.line;
+      : resolved.line && { ...resolved.line, neededRuns };
     claimBlueprintTier(pool, resolved, neededRuns);
 
     return {

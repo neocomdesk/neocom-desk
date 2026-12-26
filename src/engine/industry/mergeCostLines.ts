@@ -32,6 +32,9 @@ function mergedTier(
       ...(existing.invented ? { invented: existing.invented } : {}),
     };
   }
+  if (existing.neededRuns !== undefined && line.neededRuns !== undefined) {
+    return { ...existing, neededRuns: existing.neededRuns + line.neededRuns };
+  }
   if (!existing.pool || !line.pool) return existing;
   return {
     ...existing,

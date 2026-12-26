@@ -6,3 +6,4 @@ _Recorded 2026-12-26 · issue #7902._
 - **Runs on hand are compared with expected attempts**, the copies the plan needs divided by the success chance, so the count rests on the same luck as the price.
 - **Short runs are still priced, with a warning, and can be picked by hand.** The automatic choice and the "Cheapest to buy" quick pick skip them, because a plan must not read as covered by runs the pilot does not have.
 - **Market-Wide invents from originals only.** A handful of copy runs is not a lasting blueprint source.
+- **T1 runs are not shared out inside one plan.** A sub-build of the T1 item, or a second Tech II blueprint invented from the same T1, each sees every run on hand.

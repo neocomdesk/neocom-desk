@@ -98,7 +98,7 @@ interface BlueprintAcquisitionModalProps {
   blueprintName: string;
   ownedCopies: readonly AcquisitionOwnedCopy[];
   communityCopies?: readonly CommunityTierRow[];
-  currentTier?: (ResolvedTier & { pool?: PlanRuns }) | null;
+  currentTier?: (ResolvedTier & { pool?: PlanRuns; neededRuns?: number }) | null;
   sourcing: MaterialSourcing | undefined;
   onSourcingChange: (typeID: number, patch: MaterialSourcing) => void;
   onPickRuns?: (runs: number) => void;
@@ -200,7 +200,8 @@ export function BlueprintAcquisitionModal({
     `${hub.id}:${lpOffers.map((o) => o.offer_id).join(',')}`
   );
 
-  const planRuns = currentTier?.pool ?? null;
+  const neededRuns = currentTier?.pool?.neededRuns ?? currentTier?.neededRuns;
+  const planRuns = useMemo(() => (neededRuns === undefined ? null : { neededRuns }), [neededRuns]);
 
   const rows = useMemo(
     () =>

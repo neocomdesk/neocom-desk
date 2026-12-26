@@ -149,9 +149,8 @@ describe('inventionQuote', () => {
 
   it('caps the copies owned T1 runs can be expected to yield, per decryptor', () => {
     const quote = inventionQuote(inputs({ copyJobFee: 0, t1CopyRuns: 5 }));
-    expect(quote.tiers.map((tier) => tier.maxCopies)).toEqual([2, 4, 4]);
     expect(inventionOffers(quote).map((offer) => offer.maxCopies)).toEqual([2, 4, 4]);
-    expect(inventionQuote(inputs()).tiers[0]!.maxCopies).toBeUndefined();
+    expect(inventionOffers(inventionQuote(inputs()))[0]!.maxCopies).toBeUndefined();
   });
 
   it('counts the attempts a number of copies is expected to take', () => {

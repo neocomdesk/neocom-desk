@@ -437,6 +437,7 @@ describe('invention as a blueprint source (issue #3990)', () => {
     const short = sources(catalog, { ownedBlueprints: [owned(50, 1, 0)], inventionMarket });
     const [auto] = acquisitionRows(resolveBuildPlan(plan(), short, market).result, 100);
     expect(auto!.unitPrice).toBeNull();
+    expect(auto!.acquisitionTier).toMatchObject({ neededRuns: 1 });
     const picked = plan({
       materialSourcing: {
         100: { acquisitionTierOverride: { me: 2, te: 4, invented: { runs: 10 } } },

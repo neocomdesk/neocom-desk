@@ -563,7 +563,6 @@ Plan page
 18. What happens when ESI scopes are missing? Blueprints scope: reauth banner, no owned tiers (assumed ME); assets: no owned detection; standings: base-standing note, broker at 0 standing; implants: note; search/structures scope: picker hint + "Log in again", typed Override still works; corp assets need Director role (chip disabled with tooltip). All routes ungated (`routeScopes.ts:97,118,119`).
 19. Why do groups sum two different "profit" figures? List row Profit = summed Sale Profitability (`computeGroupIndexStats`); group page headline = Acquisition Verdict savings (`groupRollupView.ts`). Gap, not a bug; documented under Gaps.
 20. How does a Retarget differ from Use group target? Retarget bulk-writes location lenses to checked plans and stores a `BuildGroupSnapshot`; "Use group target" quick-fills one plan from that snapshot (`buildGroupActions.ts:54`, `GroupTargetLink.tsx`). Not a standing policy.
-21. Can I invent from the T1 copies I already have? Yes. With no original, open the plan's blueprint picker: the Invent rows are priced with a free copy and show how many of your T1 runs the attempts use. If you have too few, the row says "Short"; you can still pick it, but the plan won't pick it for you. Market-Wide Build Opportunities counts originals only.
 
 ## 17. Improvement ideas
 
@@ -592,6 +591,16 @@ Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materia
 - Login: not needed
 - Also asked as: build plan, manufacturing, industry, craft, blueprint, build ship, reactions
 - Answer id: `build-plan`
+
+### Can I invent from the T1 copies I already have?
+
+Yes, no original needed. Open your Tech two Build Plan and press **Change tier** on the blueprint. The Invent rows show the expected cost, and how many of your T1 runs the plan uses. If you are short, the row says so. You can still pick it.
+
+- Why: Each invention attempt uses one run of a copy, so runs decide how many tries you get.
+- Page: `/industry/plans`
+- Login: needed
+- Also asked as: invention, invent, T1 copies, blueprint copy, no original, T2 blueprint, BPC invention
+- Answer id: `invent-from-copies`
 
 ### How do I read the industry plan page?
 

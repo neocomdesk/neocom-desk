@@ -177,6 +177,9 @@ export function acquisitionMaterialFor(
       ...(acquisition.line.invented ? { invented: true as const } : {}),
       ...(acquisition.copyOnly ? { copyOnly: true as const } : {}),
       ...(acquisition.line.spreadJobs ? { spreadJobs: acquisition.line.spreadJobs } : {}),
+      ...(acquisition.line.neededRuns === undefined
+        ? {}
+        : { neededRuns: acquisition.line.neededRuns }),
       ...(acquisition.line.pool
         ? {
             pool: {

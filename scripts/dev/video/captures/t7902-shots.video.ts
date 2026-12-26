@@ -20,7 +20,7 @@ const ARDEN = 90000001;
 const T1_BP = 43544;
 const T2_BP = 43609;
 
-async function openPicker(page: Page, t1Copies: readonly number[]) {
+async function openPicker(page: Page, t1Copies: readonly number[], pickedShort: boolean) {
   await hideSandboxNoise(page);
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await openWorld(page, './characters', {
@@ -60,6 +60,13 @@ async function openPicker(page: Page, t1Copies: readonly number[]) {
       hubId: 'jita',
       buildSystemId: 30001376,
       updatedAt: Date.now(),
+      ...(pickedShort
+        ? {
+            materialSourcing: {
+              [T2_BP]: { acquisitionTierOverride: { me: 2, te: 4, invented: { runs: 10 } } },
+            },
+          }
+        : {}),
     },
   ]);
   await page.goto('./industry/plans/shot-build');
@@ -87,9 +94,10 @@ for (const [state, t1Copies] of [
   ['01-copies-short', [5]],
   ['02-copies-enough', [20, 20]],
   ['03-original', [-1, 20]],
+  ['04-short-picked', [5]],
 ] as const) {
   test(state, async ({ page }) => {
-    await openPicker(page, t1Copies);
+    await openPicker(page, t1Copies, state === '04-short-picked');
     await shot(page, state);
   });
 }

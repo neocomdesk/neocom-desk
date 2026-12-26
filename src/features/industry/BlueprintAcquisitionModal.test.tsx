@@ -753,11 +753,11 @@ describe('BlueprintAcquisitionModal — Invent (issue #3990)', () => {
     const user = userEvent.setup();
     const props = renderModal({
       invention: invention(0, 3),
-      currentTier: { me: 0, te: 0, pool: { neededRuns: 15 } },
+      currentTier: { me: 0, te: 0, neededRuns: 15 },
     });
     expect(within(section('Invent')).getByText('3 runs on hand, no copy job')).toBeTruthy();
-    expect(await rowWith('Uses ~3 of 3 T1 runs')).toBeTruthy();
-    const short = await rowWith('Short: 3 of ~5 T1 runs');
+    expect(await rowWith('Plan uses ~3 of 3 T1 runs')).toBeTruthy();
+    const short = await rowWith('Plan short: 3 of ~5 T1 runs');
     expect(within(short).getByText('No decryptor')).toBeTruthy();
     await user.click(short);
     expect(props.onSourcingChange).toHaveBeenCalledWith(ASTERO_BP, {

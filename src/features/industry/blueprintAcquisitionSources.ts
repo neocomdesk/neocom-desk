@@ -298,7 +298,7 @@ export function inventTierRows(quote: InventionQuote): InventTierRow[] {
     kind: 'invent',
     price: tier.expectedCostPerCopy ?? 0,
     pickable: tier.expectedCostPerCopy !== null,
-    ...(quote.t1CopyRuns === undefined ? {} : { t1CopyRuns: quote.t1CopyRuns }),
+    t1CopyRuns: quote.t1CopyRuns,
   }));
   return [
     ...(none ? [none] : []),

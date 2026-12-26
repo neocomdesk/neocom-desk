@@ -136,6 +136,13 @@ async function loadMarket(
   };
 }
 
+export function ownedCopyRuns(
+  owned: readonly Pick<CharacterBlueprint, 'type_id' | 'runs'>[],
+  blueprintTypeID: number
+): number {
+  return sum(owned.filter((b) => b.type_id === blueprintTypeID && b.runs > 0).map((b) => b.runs));
+}
+
 export interface InventionPricingContext {
   market: InventionMarket;
   catalog: Pick<BlueprintCatalog, 'byBlueprintTypeID'>;
@@ -185,12 +192,13 @@ export function inventionQuoteFor(
   const t1 = ctx.catalog.byBlueprintTypeID.get(recipe.t1BlueprintTypeID);
   const t2 = ctx.catalog.byBlueprintTypeID.get(blueprintTypeID);
   if (!t1 || !t2) return null;
-  const ownedT1 = ctx.ownedBlueprints.filter((b) => b.type_id === recipe.t1BlueprintTypeID);
-  const ownsT1Original = ownedT1.some((b) => b.runs === -1);
+  const ownsT1Original = ctx.ownedBlueprints.some(
+    (b) => b.type_id === recipe.t1BlueprintTypeID && b.runs === -1
+  );
   const t1CopyRuns =
     ownsT1Original || ctx.inventFromOriginalsOnly
       ? 0
-      : sum(ownedT1.map((b) => Math.max(0, b.runs)));
+      : ownedCopyRuns(ctx.ownedBlueprints, recipe.t1BlueprintTypeID);
   const fee = (builtBy: typeof t1.blueprint, index: number, job: ScienceJob) =>
     researchJobFee(builtBy, ctx.adjustedPrices, index, ctx.facility, ctx.facilityTaxPct, {
       rigCostBonusPct: scienceRigCostBonusPct(job, ctx),

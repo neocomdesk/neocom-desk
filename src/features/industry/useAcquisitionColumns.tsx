@@ -163,7 +163,7 @@ export function useAcquisitionColumns({
         <span className="font-semibold tabular-nums">{isk(value)}</span>
         {sub && (
           <span
-            className={`text-right text-[0.6875rem] max-sm:max-w-24 max-sm:whitespace-normal ${sub.tone === 'warning' ? 'text-warning' : 'text-text-dim'}`}
+            className={`text-right text-[0.6875rem] max-sm:max-w-24 max-sm:text-balance max-sm:whitespace-normal ${sub.tone === 'warning' ? 'text-warning' : 'text-text-dim'}`}
           >
             {sub.text}
           </span>

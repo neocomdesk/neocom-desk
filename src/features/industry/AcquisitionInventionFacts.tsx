@@ -21,6 +21,7 @@ export function AcquisitionInventionFacts({
   const { t } = useTranslation();
   const { quote, recipe } = result;
   const { t1CopyRuns } = quote;
+  const fromOriginal = t1CopyRuns === undefined;
   const datacoreIds = useMemo(() => recipe.datacores.map((d) => d.typeID), [recipe.datacores]);
   const datacoreNames = useTypeNames(datacoreIds);
   const skills = [
@@ -100,20 +101,14 @@ export function AcquisitionInventionFacts({
             <InfoTooltip
               label={t('industry.bpAcqInventCostLabel')}
               content={t(
-                t1CopyRuns === undefined
-                  ? 'industry.bpAcqInventCostTip'
-                  : 'industry.bpAcqInventCostTipCopies'
+                fromOriginal ? 'industry.bpAcqInventCostTip' : 'industry.bpAcqInventCostTipCopies'
               )}
             />
           </span>
         )}
       </dl>
       <p className="text-text-dim">
-        {t(
-          t1CopyRuns === undefined
-            ? 'industry.bpAcqInventFeesNote'
-            : 'industry.bpAcqInventFeesNoteCopies'
-        )}
+        {t(fromOriginal ? 'industry.bpAcqInventFeesNote' : 'industry.bpAcqInventFeesNoteCopies')}
       </p>
     </section>
   );
