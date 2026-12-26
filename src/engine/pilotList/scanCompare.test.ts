@@ -18,24 +18,22 @@ const row = (typeId: number, km: number | null = null, name = ''): DscanRow => (
 describe('compareScans', () => {
   it('sees a ship move from no distance onto the grid', () => {
     const changes = compareScans([row(2), row(1, 18)], [row(2, 12), row(1, 18)]);
-    expect(changes.closing).toEqual([{ typeId: 2, reason: 'grid' }]);
     expect(changes.hulls.map((h) => [h.typeId, changeLabels(h)])).toEqual([[2, ['nowOnGrid']]]);
-    expect(changes.unchanged).toBe(false);
   });
 
   it('counts a distance that fell by 20% or more, and not less', () => {
-    expect(compareScans([row(1, 100)], [row(1, 80)]).closing).toEqual([
-      { typeId: 1, reason: 'closer' },
+    expect(compareScans([row(1, 100)], [row(1, 80)]).hulls).toMatchObject([
+      { typeId: 1, closer: 1 },
     ]);
-    expect(compareScans([row(1, 100)], [row(1, 81)]).closing).toEqual([]);
+    expect(compareScans([row(1, 100)], [row(1, 81)]).hulls).toEqual([]);
   });
 
   it('matches by unique ship name before counting', () => {
     const before = [row(1, 100, 'Alpha'), row(1, 10, 'Bravo')];
     const after = [row(1, 100, 'Bravo'), row(1, 100, 'Alpha')];
-    expect(compareScans(before, after).closing).toEqual([]);
-    expect(compareScans(before, [row(1, 10, 'Alpha'), row(1, 10, 'Bravo')]).closing).toEqual([
-      { typeId: 1, reason: 'closer' },
+    expect(compareScans(before, after).hulls).toEqual([]);
+    expect(compareScans(before, [row(1, 10, 'Alpha'), row(1, 10, 'Bravo')]).hulls).toMatchObject([
+      { typeId: 1, closer: 1 },
     ]);
   });
 
@@ -51,7 +49,7 @@ describe('compareScans', () => {
 
   it('reports no change for an identical scan', () => {
     const scan = [row(1, 5), row(2)];
-    expect(compareScans(scan, scan)).toEqual({ hulls: [], closing: [], unchanged: true });
+    expect(compareScans(scan, scan)).toEqual({ hulls: [] });
   });
 });
 
@@ -78,13 +76,12 @@ describe('stored scans', () => {
 });
 
 describe('changes that must not be lost or invented', () => {
-  it('does not call 0 m to 0 m closing', () => {
-    expect(compareScans([row(1, 0)], [row(1, 0)]).closing).toEqual([]);
+  it('does not call 0 m to 0 m closer', () => {
+    expect(compareScans([row(1, 0)], [row(1, 0)]).hulls).toEqual([]);
   });
 
   it('counts a new ship with a distance as now on grid', () => {
     const changes = compareScans([], [row(1, 10)]);
-    expect(changes.closing).toEqual([{ typeId: 1, reason: 'grid' }]);
     expect(changes.hulls.map(changeLabels)).toEqual([['nowOnGrid']]);
   });
 
@@ -96,21 +93,11 @@ describe('changes that must not be lost or invented', () => {
   it('reports a ship that lost its distance without calling it gone', () => {
     const changes = compareScans([row(1, 10)], [row(1)]);
     expect(changes.hulls.map(changeLabels)).toEqual([['noDistance']]);
-    expect(changes.unchanged).toBe(false);
-  });
-
-  it('tracks hulls that never count as closing', () => {
-    const changes = compareScans([], [row(30028, 10)], {
-      counted: () => true,
-      closes: () => false,
-    });
-    expect(changes.unchanged).toBe(false);
-    expect(changes.closing).toEqual([]);
   });
 
   it('never reads an unreadable distance as now on grid', () => {
     const unread = { ...row(1), unreadable: true as const };
-    expect(compareScans([unread], [row(1, 10)]).closing).toEqual([]);
+    expect(compareScans([unread], [row(1, 10)]).hulls).toEqual([]);
     expect(compareScans([row(1, 10)], [unread]).hulls).toEqual([]);
   });
 });
@@ -125,8 +112,8 @@ describe('distances in AU', () => {
   });
 
   it('sees a ship come from AU away onto the grid', () => {
-    expect(compareScans([row(1, 2 * AU)], [row(1, 18)]).closing).toEqual([
-      { typeId: 1, reason: 'grid' },
+    expect(compareScans([row(1, 2 * AU)], [row(1, 18)]).hulls).toMatchObject([
+      { typeId: 1, nowOnGrid: 1 },
     ]);
   });
 });

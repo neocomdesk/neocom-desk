@@ -20256,7 +20256,6 @@
         "fact": {
           "pin": "Can pin you",
           "pin_shared": "Can pin",
-          "closing": "Closing in",
           "more": "Can bring more",
           "dangerous": "Dangerous pilots"
         },
@@ -20265,10 +20264,6 @@
           "pasteLocal": "Paste Local",
           "onScan": "{{name}} on scan",
           "noneOnScan": "None on scan",
-          "needsSecond": "Needs a second scan",
-          "nothingNew": "Nothing new on scan",
-          "grid": "{{names}}, now on grid",
-          "closer": "{{names}}, closer",
           "noMore": "No cyno or capital",
           "partChecked_one": "{{count}} dangerous, {{checked}} of {{total}} checked",
           "partChecked_other": "{{count}} dangerous, {{checked}} of {{total}} checked",
@@ -20278,8 +20273,7 @@
           "lastKill": "Last kill {{age}}",
           "noKills": "No recent kills",
           "pasteScan_absent": "Not in this report",
-          "pasteLocal_absent": "Not in this report",
-          "noneClosing": "Nothing closing"
+          "pasteLocal_absent": "Not in this report"
         },
         "andMore_one": "and {{count}} more",
         "andMore_other": "and {{count}} more",

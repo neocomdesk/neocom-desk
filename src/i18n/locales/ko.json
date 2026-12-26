@@ -19237,7 +19237,6 @@
         "fact": {
           "pin": "나를 묶을 수 있음",
           "pin_shared": "묶을 수 있음",
-          "closing": "접근 중",
           "more": "증원 가능",
           "dangerous": "위험한 파일럿"
         },
@@ -19246,10 +19245,6 @@
           "pasteLocal": "로컬 붙여넣기",
           "onScan": "{{name}} 스캔에 있음",
           "noneOnScan": "스캔에 없음",
-          "needsSecond": "두 번째 스캔 필요",
-          "nothingNew": "스캔에 새로운 것 없음",
-          "grid": "{{names}}, 이제 그리드에 있음",
-          "closer": "{{names}}, 더 가까워짐",
           "noMore": "사이노·캐피탈 없음",
           "partChecked_other": "위험 {{count}}명, {{total}}명 중 {{checked}}명 확인",
           "newNames_other": "신규 {{count}}명: {{names}}",
@@ -19257,8 +19252,7 @@
           "lastKill": "마지막 킬 {{age}}",
           "noKills": "최근 킬 없음",
           "pasteScan_absent": "이 보고서에 없음",
-          "pasteLocal_absent": "이 보고서에 없음",
-          "noneClosing": "접근 없음"
+          "pasteLocal_absent": "이 보고서에 없음"
         },
         "andMore_other": "외 {{count}}",
         "onScanLower": "스캔에 있음",

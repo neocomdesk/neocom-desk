@@ -20255,7 +20255,6 @@
         "fact": {
           "pin": "Kann Sie festhalten",
           "pin_shared": "Kann festhalten",
-          "closing": "Rückt näher",
           "more": "Kann Verstärkung holen",
           "dangerous": "Gefährliche Piloten"
         },
@@ -20264,10 +20263,6 @@
           "pasteLocal": "Lokal einfügen",
           "onScan": "{{name}} im Scan",
           "noneOnScan": "Nichts im Scan",
-          "needsSecond": "Braucht einen zweiten Scan",
-          "nothingNew": "Nichts Neues im Scan",
-          "grid": "{{names}}, jetzt im Grid",
-          "closer": "{{names}}, näher",
           "noMore": "Kein Cyno oder Capital",
           "partChecked_one": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",
           "partChecked_other": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",
@@ -20277,8 +20272,7 @@
           "lastKill": "Letzter Abschuss {{age}}",
           "noKills": "Keine aktuellen Kills",
           "pasteScan_absent": "Nicht in diesem Bericht",
-          "pasteLocal_absent": "Nicht in diesem Bericht",
-          "noneClosing": "Nichts kommt näher"
+          "pasteLocal_absent": "Nicht in diesem Bericht"
         },
         "andMore_one": "und {{count}} weitere",
         "andMore_other": "und {{count}} weitere",

@@ -1,6 +1,5 @@
 import { moreFact, pinFact, type FactItem } from '@/engine/pilotList/dscanThreats';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
-import type { ScanChanges } from '@/engine/pilotList/scanCompare';
 import { formatDistanceKm } from '@/engine/pilotList/formatDistanceKm';
 import {
   dangerousFact,
@@ -15,7 +14,7 @@ import { killAge, REPORT } from './text';
 export type FactTone = 'bad' | 'none';
 
 export interface Fact {
-  id: 'pin' | 'closing' | 'more' | 'dangerous';
+  id: 'pin' | 'more' | 'dangerous';
   label: string;
   value: string | null;
   detail: string;
@@ -31,7 +30,6 @@ export interface SummaryInput {
   ships: ShipData | undefined;
   nameOf: (typeId: number) => string;
   rows: readonly DscanRow[] | null;
-  changes: ScanChanges | null | undefined;
   pilots: readonly ReportPilot[] | null;
   loading: boolean;
   failed: boolean;
@@ -52,9 +50,9 @@ export function buildFacts(input: SummaryInput): Fact[] {
 type Unlabelled = Omit<Fact, 'label'>;
 
 function scanFacts(input: SummaryInput): Unlabelled[] {
-  const { t, ships, rows, changes, absent, nameOf: name } = input;
+  const { t, ships, rows, absent, nameOf: name } = input;
   const separator = t(`${REPORT}listSeparator`);
-  const ids = ['pin', 'closing', 'more'] as const;
+  const ids = ['pin', 'more'] as const;
   if (rows === null) {
     return ids.map((id) => ({
       id,
@@ -96,31 +94,6 @@ function scanFacts(input: SummaryInput): Unlabelled[] {
           tone: 'bad',
         };
 
-  let closing: Unlabelled;
-  if (changes === undefined) {
-    closing = { id: 'closing', value: null, detail: t('common.loading'), tone: 'none' };
-  } else if (changes === null) {
-    closing = { id: 'closing', value: '?', detail: t(`${REPORT}detail.needsSecond`), tone: 'none' };
-  } else if (changes.closing.length === 0) {
-    const detail = changes.unchanged ? 'nothingNew' : 'noneClosing';
-    closing = { id: 'closing', value: '0', detail: t(`${REPORT}detail.${detail}`), tone: 'none' };
-  } else {
-    const details = (['grid', 'closer'] as const).flatMap((reason) => {
-      const names = [
-        ...new Set(changes.closing.filter((c) => c.reason === reason).map((c) => name(c.typeId))),
-      ];
-      return names.length === 0
-        ? []
-        : [t(`${REPORT}detail.${reason}`, { names: names.join(separator) })];
-    });
-    closing = {
-      id: 'closing',
-      value: String(changes.closing.length),
-      detail: details.join(t(`${REPORT}sentenceSeparator`)),
-      tone: 'bad',
-    };
-  }
-
   const more = moreFact(rows, ships.infoOf);
   const [first] = more.items;
   const brought: Unlabelled = {
@@ -137,7 +110,7 @@ function scanFacts(input: SummaryInput): Unlabelled[] {
           : items(more.items),
     tone: more.count === 0 ? 'none' : 'bad',
   };
-  return [pinned, closing, brought];
+  return [pinned, brought];
 }
 
 function dangerous(input: SummaryInput): Unlabelled {

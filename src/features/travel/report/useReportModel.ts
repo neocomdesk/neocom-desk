@@ -139,7 +139,6 @@ export function useReportModel(
     if (!previousRows) return null;
     return compareScans(previousRows, rows, {
       counted: (row) => isShipRow(row, ships.infoOf) || isHazardRow(row, ships.infoOf),
-      closes: (row) => isShipRow(row, ships.infoOf),
     });
   }, [rows, storedScan, previousRows, ships]);
 
@@ -200,7 +199,6 @@ export function useReportModel(
     ships,
     nameOf,
     rows,
-    changes,
     pilots,
     loading: loadingPilots,
     failed: read.failed,

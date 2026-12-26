@@ -21217,7 +21217,6 @@
         "fact": {
           "pin": "Pueden retenerte",
           "pin_shared": "Pueden retener",
-          "closing": "Acercándose",
           "more": "Pueden traer más",
           "dangerous": "Pilotos peligrosos"
         },
@@ -21226,10 +21225,6 @@
           "pasteLocal": "Pega Local",
           "onScan": "{{name}} en el escaneo",
           "noneOnScan": "Nada en el escaneo",
-          "needsSecond": "Necesita un segundo escaneo",
-          "nothingNew": "Nada nuevo en el escaneo",
-          "grid": "{{names}}, ahora en tu grid",
-          "closer": "{{names}}, más cerca",
           "noMore": "Sin cyno ni capital",
           "partChecked_one": "{{count}} peligroso, {{checked}} de {{total}} revisados",
           "partChecked_many": "{{count}} peligrosos, {{checked}} de {{total}} revisados",
@@ -21241,8 +21236,7 @@
           "lastKill": "Última baja {{age}}",
           "noKills": "Sin bajas recientes",
           "pasteScan_absent": "No está en este informe",
-          "pasteLocal_absent": "No está en este informe",
-          "noneClosing": "Nada se acerca"
+          "pasteLocal_absent": "No está en este informe"
         },
         "andMore_one": "y {{count}} más",
         "andMore_many": "y {{count}} más",

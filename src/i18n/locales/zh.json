@@ -19237,7 +19237,6 @@
         "fact": {
           "pin": "能困住你",
           "pin_shared": "能困住目标",
-          "closing": "正在逼近",
           "more": "能叫来增援",
           "dangerous": "危险飞行员"
         },
@@ -19246,10 +19245,6 @@
           "pasteLocal": "请粘贴本地频道",
           "onScan": "{{name}} 在扫描中",
           "noneOnScan": "扫描中没有",
-          "needsSecond": "需要第二次扫描",
-          "nothingNew": "扫描中没有新情况",
-          "grid": "{{names}} 现已进入网格",
-          "closer": "{{names}} 更近了",
           "noMore": "没有诱导力场或旗舰",
           "partChecked_other": "{{count}} 名危险，已检查 {{checked}}/{{total}}",
           "newNames_other": "新增 {{count}} 名：{{names}}",
@@ -19257,8 +19252,7 @@
           "lastKill": "最近一次击杀 {{age}}",
           "noKills": "近期无击杀",
           "pasteScan_absent": "本报告中没有",
-          "pasteLocal_absent": "本报告中没有",
-          "noneClosing": "没有目标接近"
+          "pasteLocal_absent": "本报告中没有"
         },
         "andMore_other": "另有 {{count}} 项",
         "onScanLower": "在扫描中",

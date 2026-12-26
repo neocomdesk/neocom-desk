@@ -22239,7 +22239,6 @@
         "fact": {
           "pin": "Могут вас удержать",
           "pin_shared": "Могут удержать",
-          "closing": "Приближаются",
           "more": "Могут привести ещё",
           "dangerous": "Опасные пилоты"
         },
@@ -22248,10 +22247,6 @@
           "pasteLocal": "Вставьте Локал",
           "onScan": "{{name}} на скане",
           "noneOnScan": "На скане нет",
-          "needsSecond": "Нужен второй скан",
-          "nothingNew": "Нового на скане нет",
-          "grid": "{{names}} теперь на гриде",
-          "closer": "{{names}}: ближе",
           "noMore": "Нет ни сигнального маяка, ни капитальных кораблей",
           "partChecked_one": "{{count}} опасный, проверено {{checked}} из {{total}}",
           "partChecked_few": "{{count}} опасных, проверено {{checked}} из {{total}}",
@@ -22265,8 +22260,7 @@
           "lastKill": "Последнее убийство {{age}}",
           "noKills": "Недавних убийств нет",
           "pasteScan_absent": "Нет в этом отчёте",
-          "pasteLocal_absent": "Нет в этом отчёте",
-          "noneClosing": "Никто не приближается"
+          "pasteLocal_absent": "Нет в этом отчёте"
         },
         "andMore_one": "и ещё {{count}}",
         "andMore_few": "и ещё {{count}}",

@@ -19237,7 +19237,6 @@
         "fact": {
           "pin": "足止め可能",
           "pin_shared": "足止め可能",
-          "closing": "接近中",
           "more": "増援を呼べる",
           "dangerous": "危険なパイロット"
         },
@@ -19246,10 +19245,6 @@
           "pasteLocal": "ローカルを貼り付け",
           "onScan": "{{name}}（スキャン上）",
           "noneOnScan": "スキャン上になし",
-          "needsSecond": "2回目のスキャンが必要",
-          "nothingNew": "スキャンに変化なし",
-          "grid": "{{names}}がグリッドに出現",
-          "closer": "{{names}}が接近",
           "noMore": "サイノもキャピタルもなし",
           "partChecked_other": "危険{{count}}名、{{total}}名中{{checked}}名を確認",
           "newNames_other": "新規{{count}}名: {{names}}",
@@ -19257,8 +19252,7 @@
           "lastKill": "直近のキル {{age}}",
           "noKills": "最近のキルなし",
           "pasteScan_absent": "このレポートにはありません",
-          "pasteLocal_absent": "このレポートにはありません",
-          "noneClosing": "接近なし"
+          "pasteLocal_absent": "このレポートにはありません"
         },
         "andMore_other": "ほか{{count}}件",
         "onScanLower": "スキャン上",

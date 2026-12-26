@@ -3,7 +3,7 @@ import type { Where } from './dscanThreats';
 import { isOnGridKm } from './formatDistanceKm';
 import type { DscanRow } from './parsePilotPaste';
 
-export const CLOSING_FALL = 0.2;
+export const CLOSER_FALL = 0.2;
 const STORED_SCAN_VERSION = 2;
 
 export type ScanRecordRow = DscanRow;
@@ -64,15 +64,8 @@ export interface HullChange {
   after: number;
 }
 
-export interface Closing {
-  typeId: number;
-  reason: 'grid' | 'closer';
-}
-
 export interface ScanChanges {
   hulls: HullChange[];
-  closing: Closing[];
-  unchanged: boolean;
 }
 
 export type ChangeLabel = 'nowOnGrid' | 'added' | 'fewer' | 'gone' | 'noDistance';
@@ -132,13 +125,12 @@ function pairRows(
 
 export interface CompareOptions {
   counted?: (row: ScanRecordRow) => boolean;
-  closes?: (row: ScanRecordRow) => boolean;
 }
 
 export function compareScans(
   previous: readonly ScanRecordRow[],
   current: readonly ScanRecordRow[],
-  { counted = () => true, closes = () => true }: CompareOptions = {}
+  { counted = () => true }: CompareOptions = {}
 ): ScanChanges {
   const group = (rows: readonly ScanRecordRow[]) => {
     const out = new Map<number, ScanRecordRow[]>();
@@ -150,7 +142,6 @@ export function compareScans(
   const before = group(previous);
   const after = group(current);
   const hulls: HullChange[] = [];
-  const closing: Closing[] = [];
   for (const typeId of new Set([...after.keys(), ...before.keys()])) {
     const then = before.get(typeId) ?? [];
     const now = after.get(typeId) ?? [];
@@ -169,15 +160,10 @@ export function compareScans(
       } else if (
         from.distanceKm !== null &&
         to.distanceKm < from.distanceKm &&
-        to.distanceKm <= from.distanceKm * (1 - CLOSING_FALL)
+        to.distanceKm <= from.distanceKm * (1 - CLOSER_FALL)
       ) {
         closer += 1;
       }
-    }
-    const sample = now[0] ?? then[0];
-    if (closes(sample)) {
-      for (let i = 0; i < nowOnGrid; i += 1) closing.push({ typeId, reason: 'grid' });
-      for (let i = 0; i < closer; i += 1) closing.push({ typeId, reason: 'closer' });
     }
     const added = Math.max(0, now.length - then.length);
     const fewer = Math.max(0, then.length - now.length);
@@ -194,5 +180,5 @@ export function compareScans(
       });
     }
   }
-  return { hulls, closing, unchanged: hulls.length === 0 };
+  return { hulls };
 }

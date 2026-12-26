@@ -190,13 +190,13 @@ describe('scan report on Pilot Lookup', () => {
     expect(comms()).toContain('Amamake, near III, ');
   });
 
-  it('says what closed in on a second D-Scan', async () => {
+  it('says what changed on a second D-Scan', async () => {
     show();
     paste(scan(SABRE, stiletto('-')));
-    await waitFor(() => expect(fact('Closing in').textContent).toContain('Needs a second scan'));
+    await waitFor(() => expect(fact('Can pin you').textContent).toContain('18 km'));
+    expect(screen.queryByText('Since last paste:')).toBeNull();
     paste(scan(SABRE, stiletto('12 km')));
-    await waitFor(() => expect(fact('Closing in').textContent).toContain('Stiletto, now on grid'));
-    expect(screen.getByText(/Stiletto now on your grid\./)).toBeTruthy();
+    expect(await screen.findByText(/Stiletto now on your grid\./)).toBeTruthy();
     expect(fact('Can pin you').textContent).toContain('12 km');
   });
 
@@ -322,12 +322,15 @@ describe('scan report on Pilot Lookup', () => {
     vi.useRealTimers();
   });
 
-  it('does not compare a paste with itself after leaving the page and returning', async () => {
+  it('still compares with the earlier D-Scan after leaving the page and returning', async () => {
     const view = show();
-    paste(scan(SABRE));
+    paste(scan(SABRE, stiletto('-')));
+    await waitFor(() => expect(fact('Can pin you').textContent).toContain('18 km'));
+    paste(scan(SABRE, stiletto('12 km')));
+    expect(await screen.findByText(/Stiletto now on your grid\./)).toBeTruthy();
     view.unmount();
     show();
-    await waitFor(() => expect(fact('Closing in').textContent).toContain('Needs a second scan'));
+    expect(await screen.findByText(/Stiletto now on your grid\./)).toBeTruthy();
   });
 
   it('does not compare a Local with one from another system', async () => {
@@ -368,9 +371,9 @@ describe('scan report on Pilot Lookup', () => {
   it('shows no Since line for an identical D-Scan', async () => {
     show();
     paste(scan(SABRE));
-    await waitFor(() => expect(fact('Closing in').textContent).toContain('Needs a second scan'));
+    await waitFor(() => expect(fact('Can pin you').textContent).toContain('18 km'));
     paste(scan(SABRE));
-    await waitFor(() => expect(fact('Closing in').textContent).toContain('Nothing new on scan'));
+    await waitFor(() => expect(useScanReport.getState().scan?.previous).toBeTruthy());
     expect(screen.queryByText('Since last paste:')).toBeNull();
   });
 

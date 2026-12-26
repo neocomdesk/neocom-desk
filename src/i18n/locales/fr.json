@@ -21217,7 +21217,6 @@
         "fact": {
           "pin": "Peut vous bloquer",
           "pin_shared": "Peut bloquer",
-          "closing": "Se rapproche",
           "more": "Peut en amener d’autres",
           "dangerous": "Pilotes dangereux"
         },
@@ -21226,10 +21225,6 @@
           "pasteLocal": "Collez le Local",
           "onScan": "{{name}} au scan",
           "noneOnScan": "Aucun au scan",
-          "needsSecond": "Il faut un second scan",
-          "nothingNew": "Rien de nouveau au scan",
-          "grid": "{{names}}, maintenant sur la grille",
-          "closer": "{{names}}, plus près",
           "noMore": "Ni cyno ni capital",
           "partChecked_one": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
           "partChecked_many": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
@@ -21241,8 +21236,7 @@
           "lastKill": "Dernière destruction {{age}}",
           "noKills": "Aucune destruction récente",
           "pasteScan_absent": "Absent de ce rapport",
-          "pasteLocal_absent": "Absent de ce rapport",
-          "noneClosing": "Rien ne se rapproche"
+          "pasteLocal_absent": "Absent de ce rapport"
         },
         "andMore_one": "et {{count}} de plus",
         "andMore_many": "et {{count}} de plus",

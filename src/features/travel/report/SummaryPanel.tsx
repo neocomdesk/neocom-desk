@@ -26,7 +26,7 @@ export function SummaryPanel({
   return (
     <div role="region" aria-label={t(`${REPORT}summaryLabel`)}>
       <Panel padded={false}>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4 lg:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-4 p-4 sm:grid-cols-3">
           {facts.map((fact) => (
             <div key={fact.id} className="min-w-0">
               <dt className={eyebrowClassName}>{fact.label}</dt>
