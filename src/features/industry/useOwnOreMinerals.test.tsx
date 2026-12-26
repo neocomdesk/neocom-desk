@@ -25,6 +25,10 @@ describe('oreMineralNeeds', () => {
   it('needs only the minerals not already held, skipping built rows and non-minerals', () => {
     expect(oreMineralNeeds(rows, (id) => (id === 34 ? 500 : 100))).toEqual({ 36: 900 });
   });
+
+  it('counts ice products too', () => {
+    expect(oreMineralNeeds([row(16274, 450)], () => 50)).toEqual({ 16274: 400 });
+  });
 });
 
 describe('useOwnOreMinerals', () => {

@@ -1,6 +1,7 @@
 import type { HubOrder } from '@/engine/market/haulingMarket';
 import { walkSellBook } from './depthPrice';
-import { planOreBuy, type BuyableOre, type OreOrdering } from './oreBuyPlan';
+import type { BuyableOre, OreOrdering } from './oreBuyPlan';
+import { planReprocessing } from './reprocessingPlan';
 
 export interface HubBook {
   orders: readonly HubOrder[];
@@ -40,20 +41,21 @@ export function hubBasket(input: {
   ores: readonly BuyableOre[];
   ordering: OreOrdering;
   mineralPrices: Readonly<Record<number, number>>;
+  directPrices?: Readonly<Record<number, number>>;
   mineralVolume: Readonly<Record<number, number>>;
   buyAs: 'ore' | 'minerals';
 }): BasketLine[] {
   const { needs, mineralVolume } = input;
-  const mineral = (typeId: number): BasketLine => ({
-    typeId,
-    units: needs[typeId]!,
-    volume: needs[typeId]! * (mineralVolume[typeId] ?? 0),
+  const mineral = ([typeId, units]: [string, number]): BasketLine => ({
+    typeId: Number(typeId),
+    units,
+    volume: units * (mineralVolume[Number(typeId)] ?? 0),
   });
-  if (input.buyAs === 'minerals') return Object.keys(needs).map(Number).map(mineral);
-  const route = planOreBuy(input);
+  if (input.buyAs === 'minerals') return Object.entries(needs).map(mineral);
+  const route = planReprocessing(input);
   return [
     ...route.purchases.map(({ typeId, units, volume }) => ({ typeId, units, volume })),
-    ...route.uncovered.map(mineral),
+    ...Object.entries(route.topUp).map(mineral),
   ];
 }
 

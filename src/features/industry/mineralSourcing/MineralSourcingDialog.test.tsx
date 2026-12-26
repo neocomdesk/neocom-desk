@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import '@/i18n';
+import { useActiveCharacter } from '@/stores/activeCharacter';
 import { DEFAULT_TRADE_HUB } from '@/market/hubs';
 
 const phone = vi.hoisted(() => ({ value: false }));
@@ -11,8 +12,16 @@ const stock = vi.hoisted(() => ({ units: 0 }));
 vi.mock('@/sde/loadSde', () => ({
   loadReprocessing: async () => ({
     '28430': { portionSize: 100, materials: [{ typeID: 34, quantity: 400 }] },
+    '28434': {
+      portionSize: 1,
+      materials: [
+        { typeID: 16274, quantity: 400 },
+        { typeID: 16275, quantity: 2 },
+      ],
+      specialisationSkillID: 18025,
+    },
   }),
-  loadCompressedOreTypeIds: async () => ({ '1230': 28430 }),
+  loadCompressedOreTypeIds: async () => ({ '1230': 28430, '16262': 28434 }),
   loadTypes: async () => ({ '28430': { volume: 0.15 }, '34': { volume: 0.01 } }),
 }));
 const hubQuotes = vi.hoisted(() => ({ calls: 0 }));
@@ -33,11 +42,15 @@ vi.mock('@/features/character/typeNames', () => ({
     new Map([
       [28430, 'Compressed Veldspar'],
       [34, 'Tritanium'],
+      [28434, 'Compressed Clear Icicle'],
+      [16274, 'Helium Isotopes'],
+      [16275, 'Strontium Clathrates'],
     ]),
 }));
 vi.mock('@/features/character/characterModifiers', () => ({
-  loadCharacterModifiers: async () => ({ skills: {} }),
+  loadCharacterModifiers: async () => ({ skills: skills.value, refiningImplantPct: 0 }),
 }));
+const skills = vi.hoisted(() => ({ value: {} as Record<number, number> }));
 const depth = vi.hoisted(() => ({ value: new Map<number, unknown>() }));
 vi.mock('../depthPriceLoader', () => ({ loadDepthPrices: async () => depth.value }));
 vi.mock('../useDetectedOwnedStock', () => ({ useOwnedStockSnapshot: () => ({}) }));
@@ -60,9 +73,9 @@ vi.mock('../usePlanOwnedStock', () => ({ usePlanStockDetection: () => detection 
 
 import { MineralSourcingDialog } from './MineralSourcingDialog';
 
-const needs = { 34: 1000 };
+const minerals: Record<number, number> = { 34: 1000 };
 const onApplyHave = vi.fn();
-const renderDialog = () =>
+const renderDialog = (needs = minerals) =>
   render(
     <MemoryRouter>
       <MineralSourcingDialog
@@ -82,11 +95,15 @@ beforeEach(() => {
   hubQuotes.calls = 0;
   phone.value = false;
   stock.units = 0;
+  skills.value = {};
+  useActiveCharacter.setState({ activeCharacterId: null });
   onApplyHave.mockClear();
   depth.value = new Map();
   prices.clear();
   prices.set(28430, { sellMin: 5, buyMax: 4 });
   prices.set(34, { sellMin: 6, buyMax: 5 });
+  prices.set(28434, { sellMin: 1000, buyMax: 900 });
+  prices.set(16274, { sellMin: 10, buyMax: 9 });
 });
 
 describe('MineralSourcingDialog', () => {
@@ -107,7 +124,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect((await screen.findAllByText('Compressed Veldspar')).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: 'Copy buy list' })).toBeTruthy();
-    expect(screen.getByText(/No ore in this plan's stock locations/)).toBeTruthy();
+    expect(screen.getByText(/Nothing in this plan's stock locations/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Copy reprocess list' })).toBeNull();
   });
 
@@ -116,7 +133,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     expect(screen.queryByText('Compressed Veldspar')).toBeNull();
-    expect(screen.getByText('1,000 bought as minerals')).toBeTruthy();
+    expect(screen.getByText('1,000 bought direct')).toBeTruthy();
   });
 
   it('buys minerals when the hub lists fewer units of the ore than the route needs', async () => {
@@ -124,7 +141,7 @@ describe('MineralSourcingDialog', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
     await waitFor(() => expect(screen.queryByText('Compressed Veldspar')).toBeNull());
-    expect(screen.getByText('1,000 bought as minerals')).toBeTruthy();
+    expect(screen.getByText('1,000 bought direct')).toBeTruthy();
   });
 
   it('warns when the hub lists too few of a mineral being bought', async () => {
@@ -135,6 +152,34 @@ describe('MineralSourcingDialog', () => {
       await screen.findByRole('img', { name: /lists 10 of the 1,000 needed, so 990 are missing/ })
     ).toBeTruthy();
     expect(screen.getAllByRole('link', { name: 'Tritanium' })[0]).toBeTruthy();
+  });
+
+  it('buys compressed ice for ice products and names what is left over', async () => {
+    renderDialog({ 16274: 1000 });
+    expect(await screen.findByText('Compressed Clear Icicle')).toBeTruthy();
+    expect(screen.getByText('1,000 from bought ore or ice')).toBeTruthy();
+    expect(screen.getByText('Also left over: Strontium Clathrates 5.')).toBeTruthy();
+  });
+
+  it('needs less ice with Ice Processing trained', async () => {
+    skills.value = { 18025: 5 };
+    useActiveCharacter.setState({ activeCharacterId: 1 });
+    renderDialog({ 16274: 1080 });
+    expect(await screen.findByText('Also left over: Strontium Clathrates 5.')).toBeTruthy();
+  });
+
+  it('says when ice products are cheaper bought direct', async () => {
+    prices.set(16274, { sellMin: 1, buyMax: 1 });
+    renderDialog({ 16274: 1000 });
+    expect(await screen.findByText('Buying direct is cheaper here.')).toBeTruthy();
+  });
+
+  it('keeps compressed ore and buys the ice products direct when only the ice costs more', async () => {
+    prices.set(16274, { sellMin: 1, buyMax: 1 });
+    renderDialog({ ...minerals, 16274: 1000 });
+    expect(await screen.findByText('Cheaper direct: Helium Isotopes.')).toBeTruthy();
+    expect(screen.getByText('Compressed Veldspar')).toBeTruthy();
+    expect(screen.queryByText('Compressed Clear Icicle')).toBeNull();
   });
 
   it('keeps the hub picker while another hub is being priced', async () => {
@@ -148,7 +193,7 @@ describe('MineralSourcingDialog', () => {
   it('picks what to buy from select boxes and groups minerals by source on a phone', async () => {
     phone.value = true;
     renderDialog();
-    expect(await screen.findByText('From bought ore')).toBeTruthy();
+    expect(await screen.findByText('From bought ore or ice')).toBeTruthy();
     for (const name of ['Buy the rest as', 'Optimise for']) {
       expect(screen.getByRole('combobox', { name })).toBeTruthy();
     }
@@ -159,7 +204,7 @@ describe('MineralSourcingDialog', () => {
   it('reprocesses owned ore first, and buys it all again when unticked', async () => {
     stock.units = 1000;
     renderDialog();
-    expect(await screen.findByText('Your ore covers everything. Nothing to buy.')).toBeTruthy();
+    expect(await screen.findByText('What you own covers everything. Nothing to buy.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox'));
     expect(await screen.findByRole('button', { name: 'Copy buy list' })).toBeTruthy();
@@ -170,14 +215,14 @@ describe('MineralSourcingDialog', () => {
     stock.units = 1000;
     renderDialog();
     await screen.findByRole('button', { name: 'Copy reprocess list' });
-    expect(screen.queryByText(/other ores? not needed/)).toBeNull();
+    expect(screen.queryByText(/others? not needed/)).toBeNull();
     fireEvent.click(screen.getByRole('checkbox'));
-    const toggle = await screen.findByRole('button', { name: /1 other ore not needed/ });
+    const toggle = await screen.findByRole('button', { name: /1 other not needed/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     fireEvent.click(await screen.findByRole('checkbox'));
     expect(await screen.findByRole('button', { name: 'Copy reprocess list' })).toBeTruthy();
-    expect(screen.queryByText(/other ores? not needed/)).toBeNull();
+    expect(screen.queryByText(/others? not needed/)).toBeNull();
   });
 
   it('writes what owned ore gives into Have', async () => {

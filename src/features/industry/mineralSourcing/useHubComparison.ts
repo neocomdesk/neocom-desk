@@ -34,7 +34,11 @@ async function quoteHub(hub: TradeHub, input: HubCompareInput): Promise<HubQuote
   });
   if (unreachable) return failedQuote(hub);
   const sellNow: Record<number, number> = {};
-  for (const [id, price] of prices) if (price.buyMax) sellNow[id] = price.buyMax;
+  const directPrices: Record<number, number> = {};
+  for (const [id, price] of prices) {
+    if (price.buyMax) sellNow[id] = price.buyMax;
+    if (price.sellMin) directPrices[id] = price.sellMin;
+  }
   const basket = hubBasket({
     ...input,
     ores: input.ores.map((ore) => ({
@@ -42,6 +46,7 @@ async function quoteHub(hub: TradeHub, input: HubCompareInput): Promise<HubQuote
       unitPrice: prices.get(ore.typeId)?.sellMin || null,
     })),
     mineralPrices: sellNow,
+    directPrices,
   });
   const books = new Map<number, HubBook>();
   await mapWithConcurrencyLimit(basket, ORDER_BOOK_FANOUT_CONCURRENCY, async ({ typeId }) => {

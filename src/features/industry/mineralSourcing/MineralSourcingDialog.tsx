@@ -23,6 +23,7 @@ import { TradeHubSelect } from '@/features/loyalty/TradeHubSelect';
 import { RefiningSetupChips } from '@/features/refining/RefiningSetupChips';
 import { getTradeHub, TRADE_HUBS, type TradeHub } from '@/market/hubs';
 import { writeToClipboard } from '@/lib/clipboard';
+import { formatCount } from '@/lib/formatCount';
 import { formatIsk } from '@/lib/isk';
 import type { GroupStockClaims } from '@/engine/industry/groupStockClaims';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
@@ -159,7 +160,13 @@ export function MineralSourcingDialog({
   const option = summary?.[buyAs];
   const buyList = option?.lines ?? [];
   const short = Object.keys(sourcing?.remaining ?? {}).length > 0;
-  const uncovered = sourcing?.route.uncovered ?? [];
+  const { direct } = model;
+  const uncovered = (sourcing?.route.uncovered ?? []).filter((id) => !direct?.typeIds.includes(id));
+  const needed = new Set(sourcing?.coverage.map((c) => c.typeId));
+  const alsoLeft = Object.entries(sourcing?.route.leftovers ?? {}).filter(
+    ([id]) => !needed.has(Number(id))
+  );
+  const directCheaper = !pricing && !oreShort && (summary?.saving ?? 0) < 0;
   const reprocessList =
     sourcing?.owned.map((u) => ({ typeId: u.typeId, units: u.unitsUsed })) ?? [];
   const copyBuy = buyList.length > 0 && !(buyAs === 'ore' && (oreShort || purchases.length === 0));
@@ -430,6 +437,28 @@ export function MineralSourcingDialog({
                       minerals: uncovered.map(name).join(', '),
                     })}
                   </p>
+                )}
+                {buyAs === 'ore' && direct && !pricing && (
+                  <p className="text-text-dim">
+                    {t(
+                      direct.reason === 'short'
+                        ? 'industry.minerals.sideShort'
+                        : 'industry.minerals.sideCheaper',
+                      { hub: hub.systemName, names: direct.typeIds.map(name).join(', ') }
+                    )}
+                  </p>
+                )}
+                {buyAs === 'ore' && alsoLeft.length > 0 && (
+                  <p className="text-text-dim">
+                    {t('industry.minerals.alsoLeft', {
+                      items: alsoLeft
+                        .map(([id, quantity]) => `${name(Number(id))} ${formatCount(quantity)}`)
+                        .join(', '),
+                    })}
+                  </p>
+                )}
+                {buyAs === 'minerals' && directCheaper && (
+                  <p className="text-text-dim">{t('industry.minerals.directCheaper')}</p>
                 )}
               </Step>
 

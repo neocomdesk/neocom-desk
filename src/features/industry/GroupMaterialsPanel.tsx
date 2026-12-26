@@ -22,7 +22,7 @@ import {
 } from '@/components/ui';
 import { disabledClassName } from '@/components/ui/controlStyles';
 import { MATERIAL_SECTIONS, type MaterialSection } from '@/engine/industry/groupSummary';
-import { mineralShortfall } from '@/engine/industry/oreBuyPlan';
+import { reprocessedShortfall } from '@/engine/industry/oreBuyPlan';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { formatIsk, formatIskCompact } from '@/lib/isk';
 import type { CorpOwnedStockState } from './corpOwnedStock';
@@ -149,7 +149,7 @@ export function GroupMaterialsPanel({
   const shown = sectioned.filter((row) => matchesMaterialFilter(row, filter));
   const mineralNeeds = useMemo(
     () =>
-      mineralShortfall(
+      reprocessedShortfall(
         buyRows.map((row) => ({ typeID: row.typeID, remainingQuantity: row.buyToShow }))
       ),
     [buyRows]
