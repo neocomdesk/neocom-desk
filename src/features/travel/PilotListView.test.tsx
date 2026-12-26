@@ -41,11 +41,6 @@ vi.mock('@/features/route/useSolarSystems', () => ({
   useSolarSystemList: () => ({ systems: null, failed: false, retry: () => {} }),
   useSystemName: () => 'Uedama',
 }));
-vi.mock('./FleetBoard', () => ({
-  FleetBoard: ({ wormholeSpace }: { wormholeSpace?: boolean }) => (
-    <p>{wormholeSpace ? 'wormhole board' : 'k-space board'}</p>
-  ),
-}));
 vi.mock('./useHereSpace', () => ({
   useHereSpace: () => ({
     current: { systemId: 30002768, source: 'game', pick: vi.fn(), clearPick: vi.fn() },
@@ -53,8 +48,28 @@ vi.mock('./useHereSpace', () => ({
   }),
 }));
 
-import { DscanShareControl, PilotListView } from './PilotListView';
+import { newArrivals } from '@/engine/pilotList/localDiff';
+import type { PilotPaste } from '@/engine/pilotList/parsePilotPaste';
+import { DscanShareControl } from './DscanShareControl';
+import { PilotListView } from './PilotListView';
+import { useHereSpace } from './useHereSpace';
+import { useLocalRead } from './useLocalRead';
 import { LOCAL_GROUP_MODE_KEY, useLocalGroupMode } from './localGroupMode';
+
+function ListHarness({
+  paste,
+  previous = null,
+  signedOut = false,
+}: {
+  paste: Extract<PilotPaste, { kind: 'local' }>;
+  previous?: string[] | null;
+  signedOut?: boolean;
+}) {
+  const here = useHereSpace();
+  const read = useLocalRead(paste.names, here.space);
+  const arrivals = previous ? newArrivals(paste.names, previous) : null;
+  return <PilotListView paste={paste} read={read} arrivals={arrivals} signedOut={signedOut} />;
+}
 
 function kill(agoMs: number, space: KillSpace) {
   return {
@@ -106,7 +121,7 @@ const ROWS: PilotListRow[] = [
 function renderList(overflow = 0) {
   return render(
     <MemoryRouter>
-      <PilotListView paste={{ kind: 'local', names: ROWS.map((r) => r.name), overflow }} />
+      <ListHarness paste={{ kind: 'local', names: ROWS.map((r) => r.name), overflow }} />
     </MemoryRouter>
   );
 }
@@ -202,7 +217,7 @@ describe('PilotListView (Local list)', () => {
       show([roamer()]);
       render(
         <MemoryRouter>
-          <PilotListView paste={{ kind: 'local', names: ['Roamer'], overflow: 0 }} />
+          <ListHarness paste={{ kind: 'local', names: ['Roamer'], overflow: 0 }} />
         </MemoryRouter>
       );
       await screen.findByRole('table');
@@ -217,7 +232,7 @@ describe('PilotListView (Local list)', () => {
       ]);
       render(
         <MemoryRouter>
-          <PilotListView paste={{ kind: 'local', names: ['Roamer', 'Wingman'], overflow: 0 }} />
+          <ListHarness paste={{ kind: 'local', names: ['Roamer', 'Wingman'], overflow: 0 }} />
         </MemoryRouter>
       );
       await screen.findAllByRole('table');
@@ -229,7 +244,7 @@ describe('PilotListView (Local list)', () => {
       show([roamer()]);
       render(
         <MemoryRouter>
-          <PilotListView paste={{ kind: 'local', names: ['Roamer'], overflow: 0 }} />
+          <ListHarness paste={{ kind: 'local', names: ['Roamer'], overflow: 0 }} />
         </MemoryRouter>
       );
       await screen.findByRole('table');
@@ -286,11 +301,11 @@ describe('PilotListView (Local list)', () => {
     );
     render(
       <MemoryRouter>
-        <PilotListView paste={{ kind: 'local', names: names.map((r) => r.name), overflow: 0 }} />
+        <ListHarness paste={{ kind: 'local', names: names.map((r) => r.name), overflow: 0 }} />
       </MemoryRouter>
     );
-    const here = await screen.findByRole('table', { name: 'Killed in highsec, last 30 days' });
-    expect(within(here).getByText('Latecomer')).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: /more pilots, rated/ }));
+    expect(await screen.findByText('Latecomer')).toBeTruthy();
     expect(screen.getByText('41 checked. 1 more not looked up.')).toBeTruthy();
   });
 
@@ -404,51 +419,31 @@ describe('PilotListView (Local list)', () => {
   });
 });
 
-describe('PilotListView (D-Scan)', () => {
-  const dscan = { kind: 'dscan' as const, typeIds: [], rows: [], text: '' };
-
-  it('tells the board when the Current System is wormhole space', () => {
-    mocks.here.space = 'wormhole';
-    render(<PilotListView paste={dscan} />);
-    expect(screen.getByText('wormhole board')).toBeTruthy();
-  });
-
-  it('tells the board k-space, or an unknown system, is not', () => {
-    mocks.here.space = 'lowsec';
-    const first = render(<PilotListView paste={dscan} />);
-    expect(screen.getByText('k-space board')).toBeTruthy();
-    first.unmount();
-    mocks.here.space = null;
-    render(<PilotListView paste={dscan} />);
-    expect(screen.getByText('k-space board')).toBeTruthy();
-  });
-});
-
 describe('DscanShareControl', () => {
-  const scan = (text: string) => ({ kind: 'dscan' as const, typeIds: [626], rows: [], text });
+  const scan = (text: string) => ({ scanText: text, names: null });
   const TAB = String.fromCharCode(9);
   const NL = String.fromCharCode(10);
   const SCAN = ['626', '587', '626', '587']
     .map((id) => [id, 'X', 'Ship', '1 km'].join(TAB))
     .join(NL);
-  const share = () => screen.getByRole('button', { name: 'Copy Share Link' });
+  const share = () => screen.getByRole('button', { name: 'Share link' });
 
   beforeEach(() => {
     mocks.syncConfigured = true;
   });
 
   it('is a labelled button, enabled for a signed-in character', () => {
-    render(<DscanShareControl paste={scan(SCAN)} characterId={1} />);
+    render(<DscanShareControl source={scan(SCAN)} characterId={1} />);
     expect(share()).toBeEnabled();
   });
 
   it('is disabled without a character', () => {
-    render(<DscanShareControl paste={scan(SCAN)} characterId={null} />);
+    render(<DscanShareControl source={scan(SCAN)} characterId={null} />);
     expect(share()).toBeDisabled();
   });
 
   it('is disabled when the scan is too large to share', () => {
-    render(<DscanShareControl paste={scan(SCAN + NL + 'x'.repeat(60_000))} characterId={1} />);
+    render(<DscanShareControl source={scan(SCAN + NL + 'x'.repeat(60_000))} characterId={1} />);
     expect(share()).toBeDisabled();
   });
 });
@@ -469,54 +464,36 @@ describe('PilotListView (new since last paste)', () => {
     );
   });
 
-  function paste(names: string[]) {
+  function paste(names: string[], previous: string[] | null) {
     return render(
       <MemoryRouter>
-        <PilotListView paste={{ kind: 'local', names, overflow: 0 }} />
+        <ListHarness paste={{ kind: 'local', names, overflow: 0 }} previous={previous} />
       </MemoryRouter>
     );
   }
 
-  it('shows no marker and no count on the first paste ever', async () => {
-    paste(PREVIOUS);
+  it('shows no marker on the first paste ever', async () => {
+    paste(PREVIOUS, null);
     await screen.findByText('Ann');
-    await waitFor(async () =>
-      expect((await db.settings.get('local.lastPaste'))?.value).toEqual(PREVIOUS)
-    );
     expect(screen.queryByText('New')).toBeNull();
-    expect(screen.queryByText(/new since last paste/)).toBeNull();
   });
 
-  it('marks only the added pilots and counts them when the same Local is pasted again', async () => {
-    await db.settings.put({ key: 'local.lastPaste', value: PREVIOUS });
-    paste([...PREVIOUS, 'Eve']);
-    expect(await screen.findByText('1 new since last paste')).toBeTruthy();
+  it('marks only the added pilots when the same Local is pasted again', async () => {
+    paste([...PREVIOUS, 'Eve'], PREVIOUS);
     const tags = await screen.findAllByText('New');
     expect(tags).toHaveLength(1);
     expect(tags[0].parentElement?.textContent).toContain('Eve');
   });
 
   it('marks nothing when the paste shares too little with the last one', async () => {
-    await db.settings.put({ key: 'local.lastPaste', value: PREVIOUS });
-    paste(['Xan', 'Yul', 'Zed', 'Ann']);
+    paste(['Xan', 'Yul', 'Zed', 'Ann'], PREVIOUS);
     await screen.findByText('Xan');
-    await waitFor(async () =>
-      expect((await db.settings.get('local.lastPaste'))?.value).toEqual([
-        'Xan',
-        'Yul',
-        'Zed',
-        'Ann',
-      ])
-    );
     expect(screen.queryByText('New')).toBeNull();
-    expect(screen.queryByText(/new since last paste/)).toBeNull();
   });
 
   it('marks new pilots on the phone cards too', async () => {
     mocks.phone = true;
-    await db.settings.put({ key: 'local.lastPaste', value: PREVIOUS });
-    paste([...PREVIOUS, 'Eve']);
-    expect(await screen.findByText('1 new since last paste')).toBeTruthy();
+    paste([...PREVIOUS, 'Eve'], PREVIOUS);
     expect(await screen.findAllByText('New')).toHaveLength(1);
   });
 });
@@ -569,7 +546,7 @@ describe('PilotListView (Group by Organization, issue #5668)', () => {
   function renderOrgList() {
     return render(
       <MemoryRouter>
-        <PilotListView paste={{ kind: 'local', names: ORG_ROWS.map((r) => r.name), overflow: 0 }} />
+        <ListHarness paste={{ kind: 'local', names: ORG_ROWS.map((r) => r.name), overflow: 0 }} />
       </MemoryRouter>
     );
   }
@@ -685,7 +662,7 @@ describe('PilotListView (old kills)', () => {
     );
     render(
       <MemoryRouter>
-        <PilotListView paste={{ kind: 'local', names: rows.map((r) => r.name), overflow: 0 }} />
+        <ListHarness paste={{ kind: 'local', names: rows.map((r) => r.name), overflow: 0 }} />
       </MemoryRouter>
     );
     const recent = (await screen.findByText('Recent')).closest('tr');

@@ -39,20 +39,3 @@ export interface HullDelta {
   typeId: number;
   delta: number;
 }
-
-export function diffHulls(
-  current: readonly HullCount[],
-  previous: readonly HullCount[]
-): HullDelta[] {
-  const delta = new Map<number, number>();
-  for (const { typeId, count } of current) delta.set(typeId, (delta.get(typeId) ?? 0) + count);
-  for (const { typeId, count } of previous) delta.set(typeId, (delta.get(typeId) ?? 0) - count);
-  return [...delta]
-    .filter(([, d]) => d !== 0)
-    .map(([typeId, d]) => ({ typeId, delta: d }))
-    .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.typeId - b.typeId);
-}
-
-export function sameHulls(a: readonly HullCount[], b: readonly HullCount[]): boolean {
-  return a.length === b.length && diffHulls(a, b).length === 0;
-}

@@ -18,17 +18,22 @@ vi.mock('@/sde/loadSde', () => ({
 }));
 
 import { DscanShareScreen } from './DscanShareScreen';
-import { PilotListView } from './PilotListView';
+import { FleetBoard } from './FleetBoard';
+import { loadShipData } from './report/shipData';
+
+const EMPTY = {
+  text: '',
+  typeIds: [],
+  rows: [],
+  names: [],
+  overflow: 0,
+  scanAt: null,
+  localAt: null,
+  systemId: null,
+};
 
 const SCAN =
   '626\tA\tVexor\t1 km\n626\tB\tVexor\t2 km\n23773\tC\tRagnarok\t3 AU\n1\tD\tDrone\t1 km';
-
-const ROLE_SECTIONS =
-  'section[aria-label]:not([data-testid="dscan-answer"]):not([aria-label^="Worth on the scan"]):not([aria-label^="Since your last scan"])';
-
-async function openFullScan() {
-  await userEvent.click(await screen.findByRole('button', { name: /^Full scan/ }));
-}
 
 afterEach(() => {
   cleanup();
@@ -41,38 +46,31 @@ describe('Shared D-Scan', () => {
   it('rebuilds the same roles and ship list the sender saw', async () => {
     const sender = classifyPilotPaste(SCAN);
     if (sender?.kind !== 'dscan') throw new Error('expected a D-Scan');
-    const built = buildDscanSnapshot(SCAN);
+    const built = buildDscanSnapshot({ scanText: SCAN, names: null });
     if (!built.ok) throw new Error('expected a snapshot');
     const scan = parseDscanSnapshot(JSON.parse(JSON.stringify(built.value)));
     if (scan === null) throw new Error('expected a scan');
 
-    const live = render(
+    render(
       <MemoryRouter>
-        <PilotListView paste={sender} />
+        <FleetBoard rows={sender.rows} ships={await loadShipData()} />
       </MemoryRouter>
     );
-    await openFullScan();
-    await screen.findByRole('region', { name: 'Capitals' });
-    const senderSections = [...live.container.querySelectorAll(ROLE_SECTIONS)].map(
-      (el) => el.textContent
-    );
+    const legend = () => screen.getByRole('button', { name: /Fleet by role/ }).textContent;
+    const sent = legend();
     cleanup();
 
-    const shared = render(
+    render(
       <MemoryRouter>
         <DscanShareScreen
-          state={{ status: 'ready', rows: scan.rows }}
+          state={{ status: 'ready', snapshot: scan }}
           expiresAt={Date.UTC(2026, 9, 15)}
         />
       </MemoryRouter>
     );
-    await openFullScan();
-    await screen.findByRole('region', { name: 'Capitals' });
-    const recipientSections = [...shared.container.querySelectorAll(ROLE_SECTIONS)].map(
-      (el) => el.textContent
-    );
-    expect(recipientSections).toEqual(senderSections);
-    expect(senderSections).toHaveLength(3);
+    await userEvent.click(await screen.findByRole('button', { name: /^Everything on D-Scan/ }));
+    await screen.findByRole('button', { name: /Fleet by role/ });
+    expect(legend()).toBe(sent);
     expect(screen.getByText(/Expires/)).toBeTruthy();
   });
 
@@ -82,7 +80,7 @@ describe('Shared D-Scan', () => {
     const expiresAt = Date.UTC(2026, 9, 15, 23, 30);
     render(
       <MemoryRouter>
-        <DscanShareScreen state={{ status: 'ready', rows: [] }} expiresAt={expiresAt} />
+        <DscanShareScreen state={{ status: 'ready', snapshot: EMPTY }} expiresAt={expiresAt} />
       </MemoryRouter>
     );
     expect(screen.getByText(formatTimestamp(new Date(expiresAt), 'UTC'))).toBeInTheDocument();

@@ -15695,7 +15695,7 @@
     "invalidHint": "링크가 손상되었거나 일부만 복사되었을 수 있어요. 보낸 사람에게 다시 공유해 달라고 요청하세요."
   },
   "dscanShare": {
-    "title": "공유된 D-Scan",
+    "title": "공유된 스캔",
     "linesLabel": "스캔 줄",
     "expiresLabel": "만료",
     "invalidTitle": "유효하지 않은 링크예요",
@@ -18929,7 +18929,6 @@
       "notFound": "“{{name}}”(이)라는 파일럿이 없어요. 철자를 확인하세요. 이름이 정확히 일치해야 해요.",
       "resolveFailed": "이름을 조회하려고 EVE에 연결하지 못했어요. 연결 상태를 확인하고 다시 시도하세요.",
       "list": {
-        "tokenLocal_other": "이름 {{count}}개, 로컬 목록",
         "clear": "지우기",
         "pilot": "파일럿",
         "standing": "내 평판",
@@ -18995,12 +18994,13 @@
         "ownShip": {
           "label": "내 함선",
           "placeholder": "함선 입력, 예: 허리케인",
-          "fromCharacter": "내 캐릭터 기준",
           "useCurrent": "현재 함선 사용",
           "clear": "지우기",
           "editLabel": "내 함선: {{name}}, 변경",
           "notSet": "설정 안 됨",
-          "unsetNote": "크루저급 이상의 공격 함선을 세고 있어요."
+          "unsetNote": "크루저급 이상의 공격 함선을 세고 있어요.",
+          "grantTitle": "현재 함선이 아직 공유되지 않았어요",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "캐피탈",
@@ -19072,29 +19072,6 @@
           "4902": "탐험 커맨드 십"
         },
         "readout": {
-          "reading": {
-            "drop": "캐피탈 투입 집결",
-            "scout": "정찰대, 또는 표적을 찾는 사냥꾼",
-            "mining": "채굴 선단",
-            "gang": "로밍 PvP 갱",
-            "mixed": "혼합 통행, 함대 패턴 없음"
-          },
-          "ev": {
-            "cyno": "스캔에 사이노 필드가 켜져 있어요",
-            "blackOps_other": "스캔에 블랙옵스 {{count}}척",
-            "capitals_other": "스캔에 캐피탈 {{count}}척",
-            "scouts_other": "함선 {{count}}척, 모두 빠르거나 코버트 선체",
-            "probes_other": "전투 프로브 {{count}}개 전개됨: 누군가 함선을 스캔하고 있어요",
-            "miners": "함선 {{total}}척 중 {{count}}척이 채굴선 또는 부스터",
-            "boosters_other": "부스터 선체 {{count}}척, 보통 부스트 중",
-            "fewCombat_other": "전투 함선 {{count}}척, 방어 함대라 하기엔 너무 적음",
-            "doctrine": "{{hull}} {{count}}척, 주력 함선 (공격 함선의 {{percent}}%)",
-            "together": "전투 함선 {{count}}척이 서로 {{distance}} 이내에 있음",
-            "logistics_other": "로지스틱스 함선 {{count}}척이 아군을 지원 중",
-            "tackle": "태클 {{count}}척",
-            "hulls": "{{hulls}}종 선체에 걸쳐 함선 {{count}}척, 공통 독트린 없음",
-            "spread": "{{distance}}에 걸쳐 분산"
-          },
           "caveat": "스캔이 깨끗해도 빈 항성계는 아니에요. 클로킹한 함선과 14.3 AU 밖의 대상은 표시되지 않아요."
         },
         "worth": {
@@ -19112,12 +19089,6 @@
             "massLeftOut_other": "함선 {{count}}척은 합계에서 제외했어요."
           }
         },
-        "since": {
-          "title": "이 기기에서의 지난 스캔 이후",
-          "none": "저장된 이전 스캔이 없어요. 하나 더 붙여넣으면 누가 도착하거나 떠났는지 볼 수 있어요.",
-          "unchanged": "지난 스캔과 같은 선체예요.",
-          "note": "로컬에 저장되며, 마지막 스캔만 보관해요."
-        },
         "boardLabel": "역할별 함대",
         "legendEntry": "{{count}} ({{percent}}%)",
         "lanesTitle": "나로부터의 거리, 역할별 (km)",
@@ -19130,108 +19101,12 @@
         "leftOut_other": "기타 항목 {{count}}개는 세지 않았어요 (캡슐, 프로브, 천체).",
         "emptyTitle": "이 D-Scan에 함선, 드론, 구조물이 없어요",
         "emptyHint": "캡슐, 프로브, 천체는 세지 않아요.",
-        "share": "공유 링크 복사",
         "shareCopied": "공유 링크가 복사됐어요. 7일간 유효해요",
         "shareSaving": "공유 링크 만드는 중…",
         "shareFailed": "공유 링크를 만들지 못했어요. 다시 시도하세요.",
         "shareReady": "공유 링크 — 7일간 유효",
         "shareCopy": "복사",
-        "shareTooLarge": "링크로 공유하기엔 너무 커요 ({{max}}자 초과).",
-        "danger": {
-          "holes": "각 함선에 필요한 최소 웜홀: {{counts}}.",
-          "level": {
-            "clear": "스캔상 안전",
-            "watch": "주의",
-            "danger": "위험",
-            "busy": "붐빔"
-          },
-          "headline": {
-            "first": {
-              "kill_other": "나를 해칠 수 있는 함선 {{count}}척",
-              "catch_other": "나를 붙잡을 수 있는 함선 {{count}}척",
-              "more_other": "지원군을 부를 수 있는 함선 {{count}}척",
-              "find_other": "나를 찾을 수 있는 함선 {{count}}척"
-            },
-            "next": {
-              "kill_other": "해칠 수 있는 함선 {{count}}척",
-              "catch_other": "붙잡을 수 있는 함선 {{count}}척",
-              "more_other": "지원군을 부를 수 있는 함선 {{count}}척",
-              "find_other": "찾을 수 있는 함선 {{count}}척"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}}, {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "여기에는 나를 해칠 수 있는 것이 없어요.",
-            "busy": "함선 {{ships}}척. {{kill}}척이 나를 해칠 수 있고, {{catch}}척이 붙잡을 수 있고, {{find}}척이 찾을 수 있어요."
-          },
-          "sub": {
-            "pattern": "판독: {{reading}}. {{evidence}}.",
-            "newThreats_other": "{{names}}은(는) 지난 스캔 이후 새로 나타났어요.",
-            "nothingNew": "지난 스캔 이후 새로 나타난 것은 없어요.",
-            "namesAnd": "{{first}}, {{second}}",
-            "namesMore": "{{first}}, {{second}} 외 {{count}}개",
-            "clearShips_other": "함선 {{count}}척, 모두 위협이 되지 않아요.",
-            "cloak": "클로킹한 함선은 스캔에 표시되지 않아요.",
-            "busy": "무역 허브의 전투 함선은 중립인 경우가 많고, 스캔으로는 누구 소속인지 알 수 없어요. 개별 함선이 아니라 숫자를 믿으세요.",
-            "and": "및"
-          },
-          "age": {
-            "fresh_other": "{{count}}초 전에 스캔함",
-            "stale_other": "{{count}}분 전에 스캔함. 오래된 정보일 수 있어요. 다시 스캔하세요."
-          },
-          "watch": {
-            "title": "주시 대상, 가장 위험한 순",
-            "titleBusy": "가장 큰 위협 그룹",
-            "none": "주시할 대상이 없어요.",
-            "noneHint": "여기에는 나를 해치거나, 붙잡거나, 찾을 수 있는 함선이 없어요.",
-            "notThreat": "위협 아님: {{names}}.",
-            "tag": {
-              "catch": "붙잡을 수 있음",
-              "more": "지원군을 부를 수 있음",
-              "kill": "해칠 수 있음",
-              "find": "찾을 수 있음"
-            },
-            "why": {
-              "catch": "나를 제자리에 묶어둘 수 있어요.",
-              "more": "증원군을 부를 수 있어요.",
-              "kill": "{{ship}}을(를) 해칠 만큼 큰 공격 함선이에요.",
-              "killUnknown": "크루저급 이상의 공격 함선이에요.",
-              "find": "리콘 함선과 프로브는 표적을 추적하도록 만들어졌어요."
-            },
-            "new": "신규",
-            "newSome": "신규 {{count}}",
-            "moreGroups_other": "+{{count}}개 그룹 더",
-            "notThreatCount": "위협 아님: 기타 그룹 {{groups}}개, 함선 {{ships}}척."
-          },
-          "tripwire": {
-            "title": "다음 경우 떠나거나 다시 확인하세요",
-            "catch": {
-              "title": "붙잡는 함선: 인터딕터, HIC, 인터셉터, 디스럽터",
-              "sub": "나를 제자리에 묶어둘 수 있어요."
-            },
-            "more": {
-              "title": "증원: 사이노, 캐피탈, 블랙옵스",
-              "sub": "함대를 부를 수 있어요."
-            },
-            "kill": {
-              "title": "공격 함선 추가",
-              "sub": "현재 스캔에 나를 해칠 수 있는 함선 {{count}}척."
-            },
-            "find": {
-              "title": "리콘 함선과 프로브",
-              "sub": "다음 붙여넣기 후 다시 확인하세요."
-            },
-            "none": "지금은 없음",
-            "now": "지금 {{count}}",
-            "paste": "게임에서 다시 스캔한 뒤 Ctrl+V로 여기에 붙여넣으세요. 이 페이지가 이번 스캔과 비교해요.",
-            "firstScan": "이 기기에서의 첫 스캔이에요.",
-            "firstScanHint": "신규 및 사라짐 태그는 다음 붙여넣기 후 나타나요."
-          },
-          "fullScan_other": "전체 스캔: 함선 {{count}}척, 가치, 변화",
-          "grant": {
-            "title": "현재 함선이 아직 공유되지 않았어요"
-          }
-        }
+        "shareTooLarge": "링크로 공유하기엔 너무 커요 ({{max}}자 초과)."
       },
       "unknownTitle": "이 파일럿을 찾을 수 없어요",
       "unknownHint": "이 id의 파일럿이 EVE에 없어요. 링크를 확인하거나 이름으로 검색하세요.",
@@ -19345,7 +19220,150 @@
           "zkb": "zKillboard는 파괴 당시 가치를 {{value}}(으)로 평가했어요."
         }
       },
-      "lookUpEmpty": "먼저 파일럿 이름을 입력하세요"
+      "lookUpEmpty": "먼저 파일럿 이름을 입력하세요",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}}초 전",
+          "minutes_other": "{{count}}분 전",
+          "hours_other": "{{count}}시간 전",
+          "scanned": "스캔 {{age}}",
+          "fromNear": "{{place}} 근처에서 ({{distance}})",
+          "local": "로컬 {{age}}",
+          "location": "내 위치 기준 성계",
+          "location_shared": "보낸 사람 위치 기준 성계"
+        },
+        "stale": "D-Scan이 오래됐어요. 다시 스캔하세요",
+        "summaryLabel": "스캔 요약",
+        "fact": {
+          "pin": "나를 묶을 수 있음",
+          "pin_shared": "묶을 수 있음",
+          "closing": "접근 중",
+          "probes": "전투 프로브",
+          "more": "증원 가능",
+          "dangerous": "위험한 파일럿"
+        },
+        "detail": {
+          "pasteScan": "D-Scan 붙여넣기",
+          "pasteLocal": "로컬 붙여넣기",
+          "onScan": "{{name}} 스캔에 있음",
+          "noneOnScan": "스캔에 없음",
+          "needsSecond": "두 번째 스캔 필요",
+          "nothingNew": "스캔에 새로운 것 없음",
+          "grid": "{{names}}, 이제 그리드에 있음",
+          "closer": "{{names}}, 더 가까워짐",
+          "probesOnScan": "스캔에 있음",
+          "nearest": "가장 가까운 것 {{distance}}",
+          "noMore": "사이노·캐피탈 없음",
+          "partChecked_other": "위험 {{count}}명, {{total}}명 중 {{checked}}명 확인",
+          "newNames_other": "신규 {{count}}명: {{names}}",
+          "allIn": "모두 {{name}} 소속",
+          "lastKill": "마지막 킬 {{age}}",
+          "noKills": "최근 킬 없음",
+          "pasteScan_absent": "이 보고서에 없음",
+          "pasteLocal_absent": "이 보고서에 없음",
+          "noneClosing": "접근 없음"
+        },
+        "andMore_other": "외 {{count}}",
+        "onScanLower": "스캔에 있음",
+        "ofTotal": "{{total}}명 중 {{count}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}, {{place}} 근처, {{time}} EVE",
+          "sentence": "{{text}}.",
+          "onScan": "스캔: {{list}}.",
+          "local": "로컬 {{count}}",
+          "noneDangerous": ", 위험 없음",
+          "dangerous_other": ", 위험 {{count}}",
+          "new": "신규: {{list}}.",
+          "includeLocation": "위치 포함",
+          "copy": "콤스용 복사",
+          "copied": "복사됨",
+          "copyFailed": "복사하지 못했어요. 줄을 선택해 직접 복사하세요.",
+          "line": "{{head}}: {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}}: {{names}}",
+          "failed": "복사 실패"
+        },
+        "tagDangerous": "{{name}} (위험)",
+        "since": {
+          "title": "지난 붙여넣기 이후:",
+          "nowOnGrid": "{{name}}이(가) 이제 내 그리드에 있어요.",
+          "nowOnGrid_shared": "{{name}}이(가) 이제 그리드에 있어요.",
+          "closer": "{{name}}이(가) 더 가까워졌어요.",
+          "added_other": "{{name}} {{count}}척 추가.",
+          "fewer_other": "{{name}} {{count}}척 감소.",
+          "joined": "{{names}} 입장.",
+          "left": "{{names}} 퇴장.",
+          "noDistance": "{{name}}: 이제 거리 없음."
+        },
+        "threats": {
+          "title": "위협",
+          "titleShip": "내 {{ship}}에 대한 위협",
+          "meta": "내 그리드 {{grid}} · 그 외 스캔 {{scan}}",
+          "meta_shared": "그리드 {{grid}} · 그 외 스캔 {{scan}}",
+          "onScan": "스캔",
+          "kill": "킬 {{age}}",
+          "openKill": "{{kill}}: {{pilot}}({{hull}})의 킬메일 열기"
+        },
+        "concern": {
+          "pin": "나를 묶을 수 있음",
+          "pin_shared": "묶을 수 있음",
+          "more": "증원 가능",
+          "hurt": "나를 해칠 수 있음",
+          "hurt_shared": "해칠 수 있음"
+        },
+        "change": {
+          "nowOnGrid": "이제 그리드",
+          "added": "추가됨",
+          "fewer_other": "{{count}}척 감소",
+          "noDistance": "거리 없음"
+        },
+        "changeShip": "변경",
+        "who": {
+          "title": "로컬에 누가 있나",
+          "meta": "{{pilots}} · {{corporations}}",
+          "corporations_other": "코퍼레이션 {{count}}곳",
+          "others": "기타",
+          "noneDangerous": "위험 없음"
+        },
+        "all": {
+          "title": "D-Scan 전체",
+          "titleCount": "D-Scan 전체 ({{total}})",
+          "onGrid": "내 그리드",
+          "onGrid_shared": "그리드",
+          "offGrid": "스캔에 있고 내 그리드 밖",
+          "offGrid_shared": "스캔에 있고 그리드 밖",
+          "ship": "함선",
+          "class": "종류",
+          "distance": "거리",
+          "gone": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요.",
+          "gone_shared": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요.",
+          "unread": "스캔에 있음, 거리를 읽을 수 없음"
+        },
+        "fleet": {
+          "title": "내 함대",
+          "none": "없음",
+          "paste": "함대를 붙여넣어 숨기기",
+          "clear": "지우기",
+          "hint": "함대 창에서 전원을 선택해 복사한 뒤 여기에 붙여넣으세요. 파일럿 이름만 있어도 돼요. 이번 세션에만 보관돼요.",
+          "label": "함대 구성원",
+          "hide_other": "{{count}}명 숨기기",
+          "lead": "내 함대:",
+          "clearLabel": "함대 지우기"
+        },
+        "add": {
+          "scanTitle": "D-Scan 추가",
+          "scanHint": "주변에 무엇이 있는지 보여줘요. 게임에서 스캔한 뒤 Ctrl+A, Ctrl+C로 복사해 이 페이지 아무 곳에나 붙여넣으세요.",
+          "localTitle": "로컬 추가",
+          "localHint": "누가 위험한지 보여줘요. 게임에서 로컬 구성원 목록의 이름을 클릭하고 Ctrl+A, Ctrl+C를 누른 뒤 이 페이지 아무 곳에나 붙여넣으세요."
+        },
+        "folded_other": "그 외 {{count}}명 (낮음 또는 잠잠함)",
+        "share": "링크 공유",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". ",
+        "announce": "스캔 보고서가 갱신됐어요"
+      }
     },
     "pickSystem": "항성계 선택",
     "currentSystem": "{{system}} (현재 항성계)",

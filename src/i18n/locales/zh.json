@@ -15695,7 +15695,7 @@
     "invalidHint": "链接可能已损坏或不完整。请让发送者重新分享。"
   },
   "dscanShare": {
-    "title": "共享的方向扫描",
+    "title": "共享的扫描",
     "linesLabel": "扫描行",
     "expiresLabel": "到期",
     "invalidTitle": "此链接无效",
@@ -18929,7 +18929,6 @@
       "notFound": "没有名为“{{name}}”的飞行员。请检查拼写，名称必须完全一致。",
       "resolveFailed": "无法连接 EVE 查找该名称。请检查网络后重试。",
       "list": {
-        "tokenLocal_other": "{{count}} 个名称，本地列表",
         "clear": "清除",
         "pilot": "飞行员",
         "standing": "你的声望",
@@ -18995,12 +18994,13 @@
         "ownShip": {
           "label": "你的舰船",
           "placeholder": "输入你的舰船，例如 Hurricane",
-          "fromCharacter": "来自你的角色",
           "useCurrent": "使用我当前的舰船",
           "clear": "清除",
           "editLabel": "你的舰船：{{name}}，更改",
           "notSet": "未设置",
-          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。"
+          "unsetNote": "按巡洋舰及以上级别的输出舰船计算。",
+          "grantTitle": "你当前的舰船尚未共享",
+          "lead": "{{label}}："
         },
         "role": {
           "capitals": "旗舰级",
@@ -19072,29 +19072,6 @@
           "4902": "远征指挥舰"
         },
         "readout": {
-          "reading": {
-            "drop": "旗舰级集结空降",
-            "scout": "侦察兵，或正在寻找目标的猎手",
-            "mining": "采矿舰队",
-            "gang": "流动 PvP 团伙",
-            "mixed": "混合往来舰船，没有舰队特征"
-          },
-          "ev": {
-            "cyno": "扫描中有一个诱导力场已点亮",
-            "blackOps_other": "扫描中有 {{count}} 艘黑隐特勤舰",
-            "capitals_other": "扫描中有 {{count}} 艘旗舰级舰船",
-            "scouts_other": "{{count}} 艘舰船，均为高速或隐形船体",
-            "probes_other": "已放出 {{count}} 个战斗扫描探针：有人在扫描舰船",
-            "miners": "{{total}} 艘舰船中有 {{count}} 艘是采矿船或增益船",
-            "boosters_other": "{{count}} 艘增益船体，通常正在提供增益",
-            "fewCombat_other": "{{count}} 艘战斗舰船，数量太少，不足以构成防御舰队",
-            "doctrine": "{{count}} x {{hull}}，主力舰船（占输出舰船的 {{percent}}%）",
-            "together": "{{count}} 艘战斗舰船彼此相距在 {{distance}} 以内",
-            "logistics_other": "{{count}} 艘后勤舰船为它们提供续航",
-            "tackle": "{{count}} 艘拉点舰船",
-            "hulls": "{{count}} 艘舰船，共 {{hulls}} 种船体，没有共同战术",
-            "spread": "分布在 {{distance}} 范围内"
-          },
           "caveat": "扫描干净不等于星系为空。隐形舰船以及超过 14.3 AU 的目标不会显示。"
         },
         "worth": {
@@ -19112,12 +19089,6 @@
             "massLeftOut_other": "{{count}} 艘舰船未计入总数。"
           }
         },
-        "since": {
-          "title": "自你在此设备上的上次扫描以来",
-          "none": "没有更早的扫描记录。再粘贴一次，即可看到谁来了或走了。",
-          "unchanged": "与你上次扫描的船体相同。",
-          "note": "存储在本地，仅保留上次扫描。"
-        },
         "boardLabel": "按职能划分的舰队",
         "legendEntry": "{{count}}（{{percent}}%）",
         "lanesTitle": "与你的距离，按职能（公里）",
@@ -19130,108 +19101,12 @@
         "leftOut_other": "另有 {{count}} 个项目未计入（太空舱、探针、天体）。",
         "emptyTitle": "此 D-Scan 中没有舰船、无人机或建筑",
         "emptyHint": "太空舱、探针和天体不计入。",
-        "share": "复制分享链接",
         "shareCopied": "分享链接已复制 — 7 天内有效",
         "shareSaving": "正在创建分享链接…",
         "shareFailed": "无法创建分享链接。请重试。",
         "shareReady": "分享链接 — 7 天内有效",
         "shareCopy": "复制",
-        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。",
-        "danger": {
-          "holes": "每艘舰船所需的最小虫洞：{{counts}}。",
-          "level": {
-            "clear": "扫描无威胁",
-            "watch": "留意",
-            "danger": "危险",
-            "busy": "繁忙"
-          },
-          "headline": {
-            "first": {
-              "kill_other": "{{count}} 艘舰船能伤害你",
-              "catch_other": "{{count}} 艘舰船能困住你",
-              "more_other": "{{count}} 艘舰船能叫来更多援军",
-              "find_other": "{{count}} 艘舰船能找到你"
-            },
-            "next": {
-              "kill_other": "{{count}} 艘能伤害你",
-              "catch_other": "{{count}} 艘能困住你",
-              "more_other": "{{count}} 艘能叫来更多援军",
-              "find_other": "{{count}} 艘能找到你"
-            },
-            "joinMiddle": "{{head}}，{{tail}}",
-            "joinLast": "{{head}}，且{{tail}}",
-            "sentence": "{{text}}。",
-            "clear": "这里没有能伤害你的舰船。",
-            "busy": "{{ships}} 艘舰船。{{kill}} 艘能伤害你，{{catch}} 艘能困住你，{{find}} 艘能找到你。"
-          },
-          "sub": {
-            "pattern": "判断为：{{reading}}。{{evidence}}。",
-            "newThreats_other": "{{names}}是自你上次扫描以来新出现的。",
-            "nothingNew": "自你上次扫描以来，这里没有新出现的舰船。",
-            "namesAnd": "{{first}}和{{second}}",
-            "namesMore": "{{first}}、{{second}}以及另外 {{count}} 艘",
-            "clearShips_other": "{{count}} 艘舰船，均不构成威胁。",
-            "cloak": "隐形舰船不会出现在扫描中。",
-            "busy": "贸易中心里的战斗舰船通常是中立的，扫描无法分辨它们属于谁。请相信数量，不要只看某一艘舰船。",
-            "and": "和"
-          },
-          "age": {
-            "fresh_other": "{{count}} 秒前扫描",
-            "stale_other": "{{count}} 分钟前扫描。数据可能已过时。请重新扫描。"
-          },
-          "watch": {
-            "title": "请留意这些，最危险的在前",
-            "titleBusy": "最大威胁群体",
-            "none": "没有需要留意的。",
-            "noneHint": "这里没有能伤害、困住或找到你的舰船。",
-            "notThreat": "不构成威胁：{{names}}。",
-            "tag": {
-              "catch": "能困住你",
-              "more": "能叫来更多援军",
-              "kill": "能伤害你",
-              "find": "能找到你"
-            },
-            "why": {
-              "catch": "能将你困在原地。",
-              "more": "能叫来增援。",
-              "kill": "足以伤害 {{ship}} 的输出舰船。",
-              "killUnknown": "巡洋舰及以上级别的输出舰船。",
-              "find": "侦察舰和探针本就是用来追踪目标的。"
-            },
-            "new": "新",
-            "newSome": "{{count}} 个新增",
-            "moreGroups_other": "另有 {{count}} 组",
-            "notThreatCount": "不构成威胁：另外 {{groups}} 组，{{ships}} 艘舰船。"
-          },
-          "tripwire": {
-            "title": "出现以下情况就离开或重新检查",
-            "catch": {
-              "title": "困人的舰船：拦截舰、HIC、截击舰、干扰器",
-              "sub": "它们能将你困在原地。"
-            },
-            "more": {
-              "title": "增援：诱导力场、旗舰级舰船、黑隐特勤舰",
-              "sub": "它们能叫来一支舰队。"
-            },
-            "kill": {
-              "title": "更多输出舰船",
-              "sub": "目前扫描中有 {{count}} 艘能伤害你。"
-            },
-            "find": {
-              "title": "侦察舰和探针",
-              "sub": "下次粘贴后再检查一次。"
-            },
-            "none": "目前没有",
-            "now": "目前 {{count}} 艘",
-            "paste": "在游戏中重新扫描，然后用 Ctrl+V 粘贴到这里。本页会将其与这次扫描对比。",
-            "firstScan": "此设备上的首次扫描。",
-            "firstScanHint": "新出现和已离开的标记会在你下次粘贴后显示。"
-          },
-          "fullScan_other": "完整扫描：{{count}} 艘舰船、价值、变化",
-          "grant": {
-            "title": "你当前的舰船尚未共享"
-          }
-        }
+        "shareTooLarge": "太大，无法作为链接分享（超过 {{max}} 个字符）。"
       },
       "unknownTitle": "找不到此飞行员",
       "unknownHint": "EVE 中没有此 ID 的飞行员。请检查链接，或按名称搜索。",
@@ -19345,7 +19220,150 @@
           "zkb": "zKillboard 估算其被击毁时价值为 {{value}}。"
         }
       },
-      "lookUpEmpty": "请先输入飞行员名称"
+      "lookUpEmpty": "请先输入飞行员名称",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}} 秒前",
+          "minutes_other": "{{count}} 分钟前",
+          "hours_other": "{{count}} 小时前",
+          "scanned": "{{age}}扫描",
+          "fromNear": "位于 {{place}} 附近（{{distance}}）",
+          "local": "本地 {{age}}",
+          "location": "星系取自你的位置",
+          "location_shared": "星系取自发送者的位置"
+        },
+        "stale": "D-Scan 已过时，请重新扫描",
+        "summaryLabel": "扫描摘要",
+        "fact": {
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
+          "closing": "正在逼近",
+          "probes": "战斗扫描探针",
+          "more": "能叫来增援",
+          "dangerous": "危险飞行员"
+        },
+        "detail": {
+          "pasteScan": "请粘贴 D-Scan",
+          "pasteLocal": "请粘贴本地频道",
+          "onScan": "{{name}} 在扫描中",
+          "noneOnScan": "扫描中没有",
+          "needsSecond": "需要第二次扫描",
+          "nothingNew": "扫描中没有新情况",
+          "grid": "{{names}} 现已进入网格",
+          "closer": "{{names}} 更近了",
+          "probesOnScan": "在扫描中",
+          "nearest": "最近 {{distance}}",
+          "noMore": "没有诱导力场或旗舰",
+          "partChecked_other": "{{count}} 名危险，已检查 {{checked}}/{{total}}",
+          "newNames_other": "新增 {{count}} 名：{{names}}",
+          "allIn": "全部属于 {{name}}",
+          "lastKill": "最近一次击杀 {{age}}",
+          "noKills": "近期无击杀",
+          "pasteScan_absent": "本报告中没有",
+          "pasteLocal_absent": "本报告中没有",
+          "noneClosing": "没有目标接近"
+        },
+        "andMore_other": "另有 {{count}} 项",
+        "onScanLower": "在扫描中",
+        "ofTotal": "{{count}}/{{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}，{{place}} 附近，{{time}} EVE",
+          "sentence": "{{text}}。",
+          "onScan": "扫描中：{{list}}。",
+          "local": "本地 {{count}}",
+          "noneDangerous": "，无危险",
+          "dangerous_other": "，{{count}} 名危险",
+          "new": "新增：{{list}}。",
+          "includeLocation": "包含位置",
+          "copy": "复制用于通讯",
+          "copied": "已复制",
+          "copyFailed": "无法复制。请选中该行后手动复制。",
+          "line": "{{head}}：{{body}}",
+          "org": "（{{name}}）",
+          "withNames": "{{text}}：{{names}}",
+          "failed": "复制失败"
+        },
+        "tagDangerous": "{{name}}（危险）",
+        "since": {
+          "title": "自上次粘贴以来：",
+          "nowOnGrid": "{{name}} 现已进入你的网格。",
+          "nowOnGrid_shared": "{{name}} 现已进入网格。",
+          "closer": "{{name}} 更近了。",
+          "added_other": "新增 {{count}} 艘 {{name}}。",
+          "fewer_other": "{{name}} 减少 {{count}} 艘。",
+          "joined": "{{names}} 进入。",
+          "left": "{{names}} 离开。",
+          "noDistance": "{{name}} 现在不显示距离。"
+        },
+        "threats": {
+          "title": "威胁",
+          "titleShip": "对你的 {{ship}} 的威胁",
+          "meta": "你的网格内 {{grid}} · 扫描其他位置 {{scan}}",
+          "meta_shared": "网格内 {{grid}} · 扫描其他位置 {{scan}}",
+          "onScan": "扫描中",
+          "kill": "击杀 {{age}}",
+          "openKill": "{{kill}}：打开击毁报告（{{pilot}}，{{hull}}）"
+        },
+        "concern": {
+          "pin": "能困住你",
+          "pin_shared": "能困住目标",
+          "more": "能叫来增援",
+          "hurt": "能伤到你",
+          "hurt_shared": "能造成伤害"
+        },
+        "change": {
+          "nowOnGrid": "现已进入网格",
+          "added": "新增",
+          "fewer_other": "减少 {{count}}",
+          "noDistance": "现在不显示距离"
+        },
+        "changeShip": "更改",
+        "who": {
+          "title": "本地频道里有谁",
+          "meta": "{{pilots}} · {{corporations}}",
+          "corporations_other": "{{count}} 个军团",
+          "others": "其他",
+          "noneDangerous": "无危险"
+        },
+        "all": {
+          "title": "D-Scan 全部内容",
+          "titleCount": "D-Scan 全部内容（{{total}}）",
+          "onGrid": "你的网格内",
+          "onGrid_shared": "网格内",
+          "offGrid": "在扫描中，不在你的网格内",
+          "offGrid_shared": "在扫描中，不在网格内",
+          "ship": "舰船",
+          "class": "类别",
+          "distance": "距离",
+          "gone": "本次扫描中没有：{{list}}。可能已离开，或在你的扫描距离或角度之外。",
+          "gone_shared": "本次扫描中没有：{{list}}。可能已离开，或在扫描距离或角度之外。",
+          "unread": "在扫描结果中，距离无法读取"
+        },
+        "fleet": {
+          "title": "你的舰队",
+          "none": "无",
+          "paste": "粘贴舰队以将其隐藏",
+          "clear": "清除",
+          "hint": "在舰队窗口中选中所有成员，复制后粘贴到此处。仅有飞行员名字也可以。仅在本次会话中保留。",
+          "label": "舰队成员",
+          "hide_other": "隐藏 {{count}} 名飞行员",
+          "lead": "你的舰队：",
+          "clearLabel": "清除舰队"
+        },
+        "add": {
+          "scanTitle": "添加 D-Scan",
+          "scanHint": "显示你附近有什么。在游戏中扫描，用 Ctrl+A 再 Ctrl+C 复制结果，然后粘贴到本页任意位置。",
+          "localTitle": "添加本地频道",
+          "localHint": "显示谁有危险。在游戏中点击本地频道成员列表中的某个名字，按 Ctrl+A 再 Ctrl+C，然后粘贴到本页任意位置。"
+        },
+        "folded_other": "另有 {{count}} 名评级为低或沉寂的飞行员",
+        "share": "分享链接",
+        "listSeparator": "、",
+        "sentenceSeparator": "。",
+        "announce": "扫描报告已更新"
+      }
     },
     "pickSystem": "选择星系",
     "currentSystem": "{{system}}（当前星系）",

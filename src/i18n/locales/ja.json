@@ -15695,7 +15695,7 @@
     "invalidHint": "リンクが破損しているか、不完全な可能性があります。送信者に、もう一度共有してもらってください。"
   },
   "dscanShare": {
-    "title": "共有されたDスキャン",
+    "title": "共有されたスキャン",
     "linesLabel": "スキャンの行",
     "expiresLabel": "有効期限",
     "invalidTitle": "このリンクは無効です",
@@ -18929,7 +18929,6 @@
       "notFound": "「{{name}}」という名前のパイロットはいません。綴りを確認してください。名前は完全に一致する必要があります。",
       "resolveFailed": "名前を検索するためにEVEに接続できませんでした。接続を確認して、もう一度お試しください。",
       "list": {
-        "tokenLocal_other": "{{count}}名、ローカルリスト",
         "clear": "クリア",
         "pilot": "パイロット",
         "standing": "あなたとの関係値",
@@ -18995,12 +18994,13 @@
         "ownShip": {
           "label": "あなたの艦船",
           "placeholder": "艦船を入力(例: Hurricane)",
-          "fromCharacter": "キャラクターから",
           "useCurrent": "現在の艦船を使う",
           "clear": "クリア",
           "editLabel": "あなたの艦船: {{name}}、変更",
           "notSet": "未設定",
-          "unsetNote": "クルーザー級以上の攻撃艦を数えています。"
+          "unsetNote": "クルーザー級以上の攻撃艦を数えています。",
+          "grantTitle": "現在の艦船はまだ共有されていません",
+          "lead": "{{label}}:"
         },
         "role": {
           "capitals": "キャピタル",
@@ -19072,29 +19072,6 @@
           "4902": "エクスペディションコマンドシップ"
         },
         "readout": {
-          "reading": {
-            "drop": "キャピタルのドロップ待機",
-            "scout": "偵察、または獲物を探すハンター",
-            "mining": "採掘艦隊",
-            "gang": "巡回するPvPギャング",
-            "mixed": "雑多な往来で、艦隊の特徴なし"
-          },
-          "ev": {
-            "cyno": "スキャン上でサイノフィールドが点灯しています",
-            "blackOps_other": "スキャン上にブラックオプス {{count}} 隻",
-            "capitals_other": "スキャン上にキャピタル {{count}} 隻",
-            "scouts_other": "{{count}}隻、いずれも高速またはコバート艦",
-            "probes_other": "戦闘用プローブ {{count}} 個を展開中: 誰かが艦船をスキャンしています",
-            "miners": "{{total}}隻中{{count}}隻が採掘艦またはブースター",
-            "boosters_other": "ブースター艦 {{count}} 隻、通常はブースト中",
-            "fewCombat_other": "戦闘艦 {{count}} 隻、防衛艦隊としては少なすぎます",
-            "doctrine": "{{hull}} × {{count}}、主力艦(攻撃艦の{{percent}}%)",
-            "together": "戦闘艦 {{count}} 隻が互いに{{distance}}以内にいます",
-            "logistics_other": "ロジスティクス艦 {{count}} 隻が味方を支援しています",
-            "tackle": "タックル {{count}}",
-            "hulls": "{{hulls}}種類の艦船、計{{count}}隻。共通のドクトリンなし",
-            "spread": "{{distance}}にわたって分散"
-          },
           "caveat": "スキャンに何も映らなくても、無人とは限りません。クローク中の艦船や14.3 AUより遠くのものは映りません。"
         },
         "worth": {
@@ -19112,12 +19089,6 @@
             "massLeftOut_other": "{{count}}隻を合計から除外しています。"
           }
         },
-        "since": {
-          "title": "このデバイスでの前回のスキャン以降",
-          "none": "前回のスキャンが保存されていません。もう一度貼り付けると、到着・退出した艦船がわかります。",
-          "unchanged": "前回のスキャンと同じ船体です。",
-          "note": "ローカルに保存。直近のスキャンのみ。"
-        },
         "boardLabel": "役割別の艦隊",
         "legendEntry": "{{count}}({{percent}}%)",
         "lanesTitle": "役割別の自分からの距離(km)",
@@ -19130,108 +19101,12 @@
         "leftOut_other": "その他 {{count}} 件は数えていません(カプセル、プローブ、天体)。",
         "emptyTitle": "このDスキャンに艦船、ドローン、ストラクチャはありません",
         "emptyHint": "カプセル、プローブ、天体は数えません。",
-        "share": "共有リンクをコピー",
         "shareCopied": "共有リンクをコピーしました — 7日間有効です",
         "shareSaving": "共有リンクを作成中…",
         "shareFailed": "共有リンクを作成できませんでした。もう一度お試しください。",
         "shareReady": "共有リンク — 7日間有効",
         "shareCopy": "コピー",
-        "shareTooLarge": "リンクとして共有するには大きすぎます({{max}}文字超)。",
-        "danger": {
-          "holes": "各艦船が通れる最小のホール: {{counts}}。",
-          "level": {
-            "clear": "スキャンは安全",
-            "watch": "注意",
-            "danger": "危険",
-            "busy": "混雑"
-          },
-          "headline": {
-            "first": {
-              "kill_other": "{{count}}隻があなたに危害を加えられます",
-              "catch_other": "{{count}}隻があなたを足止めできます",
-              "more_other": "{{count}}隻が増援を呼べます",
-              "find_other": "{{count}}隻があなたを見つけられます"
-            },
-            "next": {
-              "kill_other": "{{count}}隻が危害を加えられます",
-              "catch_other": "{{count}}隻が足止めできます",
-              "more_other": "{{count}}隻が増援を呼べます",
-              "find_other": "{{count}}隻が見つけられます"
-            },
-            "joinMiddle": "{{head}}、{{tail}}",
-            "joinLast": "{{head}}、そして{{tail}}",
-            "sentence": "{{text}}。",
-            "clear": "ここにあなたに危害を加えられるものはありません。",
-            "busy": "{{ships}}隻。{{kill}}隻が危害を加えられ、{{catch}}隻が足止めでき、{{find}}隻が見つけられます。"
-          },
-          "sub": {
-            "pattern": "判定: {{reading}}。{{evidence}}。",
-            "newThreats_other": "{{names}}は前回のスキャン以降に新しく現れました。",
-            "nothingNew": "前回のスキャン以降に新しく現れたものはありません。",
-            "namesAnd": "{{first}}と{{second}}",
-            "namesMore": "{{first}}、{{second}}ほか{{count}}件",
-            "clearShips_other": "{{count}}隻、脅威となるものはありません。",
-            "cloak": "クローク中の艦船はスキャンに映りません。",
-            "busy": "交易ハブの戦闘艦は中立であることが多く、スキャンでは所属を判別できません。個々の艦船ではなく、数を参考にしてください。",
-            "and": "と"
-          },
-          "age": {
-            "fresh_other": "{{count}}秒前にスキャン",
-            "stale_other": "{{count}}分前にスキャン。情報が古い可能性があります。もう一度スキャンしてください。"
-          },
-          "watch": {
-            "title": "要注意(危険度の高い順)",
-            "titleBusy": "主な脅威グループ",
-            "none": "注意が必要なものはありません。",
-            "noneHint": "ここに、あなたに危害を加えたり、足止めしたり、見つけたりできる艦船はいません。",
-            "notThreat": "脅威ではない: {{names}}。",
-            "tag": {
-              "catch": "足止めされる恐れ",
-              "more": "増援を呼べる",
-              "kill": "危害を加えられる",
-              "find": "見つけられる"
-            },
-            "why": {
-              "catch": "あなたをその場に留めておけます。",
-              "more": "増援を呼べます。",
-              "kill": "{{ship}}に危害を加えられる大きさの攻撃艦です。",
-              "killUnknown": "クルーザー級以上の攻撃艦です。",
-              "find": "リコン艦とプローブは、標的を追跡するためのものです。"
-            },
-            "new": "新規",
-            "newSome": "新規 {{count}}",
-            "moreGroups_other": "ほか {{count}} グループ",
-            "notThreatCount": "脅威ではない: {{groups}}グループ、{{ships}}隻。"
-          },
-          "tripwire": {
-            "title": "次の場合は退避、または再確認",
-            "catch": {
-              "title": "足止め艦: インターディクター、HIC、インターセプター、ディスラプター",
-              "sub": "あなたをその場に留めておけます。"
-            },
-            "more": {
-              "title": "増援: サイノ、キャピタル、ブラックオプス",
-              "sub": "艦隊を呼べます。"
-            },
-            "kill": {
-              "title": "攻撃艦の増加",
-              "sub": "現在スキャン上に、危害を加えられる艦船が {{count}} 隻います。"
-            },
-            "find": {
-              "title": "リコン艦とプローブ",
-              "sub": "次に貼り付けた後でもう一度確認してください。"
-            },
-            "none": "現在なし",
-            "now": "現在 {{count}}",
-            "paste": "ゲーム内でもう一度スキャンし、ここにCtrl+Vで貼り付けてください。このページが今回のスキャンと比較します。",
-            "firstScan": "このデバイスでの最初のスキャンです。",
-            "firstScanHint": "次に貼り付けると、新規・退出のタグが表示されます。"
-          },
-          "fullScan_other": "スキャン全体: {{count}}隻、価値、変化",
-          "grant": {
-            "title": "現在の艦船はまだ共有されていません"
-          }
-        }
+        "shareTooLarge": "リンクとして共有するには大きすぎます({{max}}文字超)。"
       },
       "unknownTitle": "このパイロットが見つかりませんでした",
       "unknownHint": "このIDのパイロットはEVEに存在しません。リンクを確認するか、名前で検索してください。",
@@ -19345,7 +19220,150 @@
           "zkb": "zKillboardは撃破時の価値を{{value}}と評価しました。"
         }
       },
-      "lookUpEmpty": "先にパイロット名を入力してください"
+      "lookUpEmpty": "先にパイロット名を入力してください",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}}秒前",
+          "minutes_other": "{{count}}分前",
+          "hours_other": "{{count}}時間前",
+          "scanned": "スキャン: {{age}}",
+          "fromNear": "{{place}}付近から（{{distance}}）",
+          "local": "ローカル: {{age}}",
+          "location": "星系は現在地から取得",
+          "location_shared": "星系は送信者の現在地から取得"
+        },
+        "stale": "Dスキャンが古くなっています。再スキャンしてください",
+        "summaryLabel": "スキャンの概要",
+        "fact": {
+          "pin": "足止め可能",
+          "pin_shared": "足止め可能",
+          "closing": "接近中",
+          "probes": "戦闘用プローブ",
+          "more": "増援を呼べる",
+          "dangerous": "危険なパイロット"
+        },
+        "detail": {
+          "pasteScan": "Dスキャンを貼り付け",
+          "pasteLocal": "ローカルを貼り付け",
+          "onScan": "{{name}}（スキャン上）",
+          "noneOnScan": "スキャン上になし",
+          "needsSecond": "2回目のスキャンが必要",
+          "nothingNew": "スキャンに変化なし",
+          "grid": "{{names}}がグリッドに出現",
+          "closer": "{{names}}が接近",
+          "probesOnScan": "スキャン上",
+          "nearest": "最寄り {{distance}}",
+          "noMore": "サイノもキャピタルもなし",
+          "partChecked_other": "危険{{count}}名、{{total}}名中{{checked}}名を確認",
+          "newNames_other": "新規{{count}}名: {{names}}",
+          "allIn": "全員{{name}}所属",
+          "lastKill": "直近のキル {{age}}",
+          "noKills": "最近のキルなし",
+          "pasteScan_absent": "このレポートにはありません",
+          "pasteLocal_absent": "このレポートにはありません",
+          "noneClosing": "接近なし"
+        },
+        "andMore_other": "ほか{{count}}件",
+        "onScanLower": "スキャン上",
+        "ofTotal": "{{count}}/{{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}} {{place}}付近 {{time}} EVE",
+          "sentence": "{{text}}。",
+          "onScan": "スキャン上: {{list}}。",
+          "local": "ローカル{{count}}",
+          "noneDangerous": "、危険なし",
+          "dangerous_other": "、危険{{count}}",
+          "new": "新規: {{list}}。",
+          "includeLocation": "位置を含める",
+          "copy": "通信用にコピー",
+          "copied": "コピーしました",
+          "copyFailed": "コピーできませんでした。行を選択してコピーしてください。",
+          "line": "{{head}}: {{body}}",
+          "org": "（{{name}}）",
+          "withNames": "{{text}}: {{names}}",
+          "failed": "コピー失敗"
+        },
+        "tagDangerous": "{{name}}（危険）",
+        "since": {
+          "title": "前回の貼り付けから:",
+          "nowOnGrid": "{{name}}があなたのグリッドに出現。",
+          "nowOnGrid_shared": "{{name}}がグリッドに出現。",
+          "closer": "{{name}}が接近。",
+          "added_other": "{{name}}が{{count}}隻追加。",
+          "fewer_other": "{{name}}が{{count}}隻減少。",
+          "joined": "{{names}}が参加。",
+          "left": "{{names}}が退出。",
+          "noDistance": "{{name}}の距離が表示されなくなりました。"
+        },
+        "threats": {
+          "title": "脅威",
+          "titleShip": "あなたの{{ship}}への脅威",
+          "meta": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
+          "meta_shared": "グリッド上{{grid}} · スキャン上の他の場所{{scan}}",
+          "onScan": "スキャン上",
+          "kill": "キル {{age}}",
+          "openKill": "{{kill}}: {{pilot}}（{{hull}}）のキルメールを開く"
+        },
+        "concern": {
+          "pin": "足止め可能",
+          "pin_shared": "足止め可能",
+          "more": "増援を呼べる",
+          "hurt": "危害を加えられる",
+          "hurt_shared": "危害を加えられる"
+        },
+        "change": {
+          "nowOnGrid": "グリッドに出現",
+          "added": "追加",
+          "fewer_other": "{{count}}隻減",
+          "noDistance": "距離表示なし"
+        },
+        "changeShip": "変更",
+        "who": {
+          "title": "ローカルにいるのは",
+          "meta": "{{pilots}} · {{corporations}}",
+          "corporations_other": "{{count}}コーポレーション",
+          "others": "その他",
+          "noneDangerous": "危険なし"
+        },
+        "all": {
+          "title": "Dスキャンのすべて",
+          "titleCount": "Dスキャンのすべて（{{total}}）",
+          "onGrid": "あなたのグリッド上",
+          "onGrid_shared": "グリッド上",
+          "offGrid": "スキャン上（グリッド外）",
+          "offGrid_shared": "スキャン上（グリッド外）",
+          "ship": "艦船",
+          "class": "クラス",
+          "distance": "距離",
+          "gone": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。",
+          "gone_shared": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。",
+          "unread": "スキャン上（距離を読み取れません）"
+        },
+        "fleet": {
+          "title": "あなたのフリート",
+          "none": "なし",
+          "paste": "フリートを貼り付けて非表示",
+          "clear": "クリア",
+          "hint": "フリートウィンドウで全員を選択してコピーし、ここに貼り付けます。パイロット名だけでも使えます。このセッション中のみ保持します。",
+          "label": "フリートメンバー",
+          "hide_other": "{{count}}名を非表示",
+          "lead": "あなたのフリート:",
+          "clearLabel": "フリートをクリア"
+        },
+        "add": {
+          "scanTitle": "Dスキャンを追加",
+          "scanHint": "近くにいるものを表示します。ゲーム内でスキャンし、結果をCtrl+A、Ctrl+Cでコピーして、このページのどこにでも貼り付けてください。",
+          "localTitle": "ローカルを追加",
+          "localHint": "誰が危険かを表示します。ゲーム内でローカルのメンバー一覧の名前をクリックし、Ctrl+A、Ctrl+Cを押して、このページのどこにでも貼り付けてください。"
+        },
+        "folded_other": "ほか{{count}}名（低または静か）",
+        "share": "リンクを共有",
+        "listSeparator": "、",
+        "sentenceSeparator": "。",
+        "announce": "スキャンレポートを更新しました"
+      }
     },
     "pickSystem": "システムを選択",
     "currentSystem": "{{system}}(現在のシステム)",

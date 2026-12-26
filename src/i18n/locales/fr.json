@@ -17355,7 +17355,7 @@
     "invalidHint": "Le lien est peut-être corrompu ou incomplet. Demandez à la personne qui l'a envoyé de le partager de nouveau."
   },
   "dscanShare": {
-    "title": "D-Scan partagé",
+    "title": "Scan partagé",
     "linesLabel": "Lignes du scan",
     "expiresLabel": "Expire",
     "invalidTitle": "Ce lien n'est pas valide",
@@ -20865,9 +20865,6 @@
       "notFound": "Aucun pilote ne s'appelle « {{name}} ». Vérifiez l'orthographe — le nom doit correspondre exactement.",
       "resolveFailed": "Impossible de joindre EVE pour rechercher ce nom. Vérifiez votre connexion et réessayez.",
       "list": {
-        "tokenLocal_one": "{{count}} nom, liste Local",
-        "tokenLocal_many": "{{count}} noms, liste Local",
-        "tokenLocal_other": "{{count}} noms, liste Local",
         "clear": "Effacer",
         "pilot": "Pilote",
         "standing": "Votre réputation",
@@ -20945,12 +20942,13 @@
         "ownShip": {
           "label": "Votre vaisseau",
           "placeholder": "Saisissez votre vaisseau, p. ex. Hurricane",
-          "fromCharacter": "de votre personnage",
           "useCurrent": "Utiliser mon vaisseau actuel",
           "clear": "Effacer",
           "editLabel": "Votre vaisseau : {{name}}, modifier",
           "notSet": "Non défini",
-          "unsetNote": "Compte les vaisseaux de dégâts de taille croiseur et plus."
+          "unsetNote": "Compte les vaisseaux de dégâts de taille croiseur et plus.",
+          "grantTitle": "Votre vaisseau actuel n'est pas encore partagé",
+          "lead": "{{label}} :"
         },
         "role": {
           "capitals": "Vaisseaux capitaux",
@@ -21022,43 +21020,6 @@
           "4902": "Vaisseau de commandement d'expédition"
         },
         "readout": {
-          "reading": {
-            "drop": "Préparation d'un drop de vaisseaux capitaux",
-            "scout": "Éclaireurs, ou un chasseur en quête d'une cible",
-            "mining": "Une flotte de minage",
-            "gang": "Un groupe PvP itinérant",
-            "mixed": "Trafic mixte, aucun schéma de flotte"
-          },
-          "ev": {
-            "cyno": "Un champ de cyno est allumé sur le scan",
-            "blackOps_one": "{{count}} Black Ops sur le scan",
-            "blackOps_many": "{{count}} Black Ops sur le scan",
-            "blackOps_other": "{{count}} Black Ops sur le scan",
-            "capitals_one": "{{count}} vaisseau capital sur le scan",
-            "capitals_many": "{{count}} vaisseaux capitaux sur le scan",
-            "capitals_other": "{{count}} vaisseaux capitaux sur le scan",
-            "scouts_one": "{{count}} vaisseau, une coque rapide ou furtive",
-            "scouts_many": "{{count}} vaisseaux, tous des coques rapides ou furtives",
-            "scouts_other": "{{count}} vaisseaux, tous des coques rapides ou furtives",
-            "probes_one": "{{count}} sonde de combat déployée : quelqu'un scanne des vaisseaux",
-            "probes_many": "{{count}} sondes de combat déployées : quelqu'un scanne des vaisseaux",
-            "probes_other": "{{count}} sondes de combat déployées : quelqu'un scanne des vaisseaux",
-            "miners": "{{count}} vaisseaux sur {{total}} sont des mineurs ou des boosters",
-            "boosters_one": "{{count}} coque de booster, en général en train de booster",
-            "boosters_many": "{{count}} coques de booster, en général en train de booster",
-            "boosters_other": "{{count}} coques de booster, en général en train de booster",
-            "fewCombat_one": "{{count}} vaisseau de combat, trop peu pour une flotte de défense",
-            "fewCombat_many": "{{count}} vaisseaux de combat, trop peu pour une flotte de défense",
-            "fewCombat_other": "{{count}} vaisseaux de combat, trop peu pour une flotte de défense",
-            "doctrine": "{{count}} x {{hull}}, le vaisseau principal ({{percent}} % des vaisseaux de dégâts)",
-            "together": "{{count}} vaisseaux de combat à moins de {{distance}} les uns des autres",
-            "logistics_one": "{{count}} vaisseau logistique qui les maintient en vie",
-            "logistics_many": "{{count}} vaisseaux logistiques qui les maintiennent en vie",
-            "logistics_other": "{{count}} vaisseaux logistiques qui les maintiennent en vie",
-            "tackle": "{{count}} tackle",
-            "hulls": "{{count}} vaisseaux de {{hulls}} coques différentes, pas de doctrine commune",
-            "spread": "Répartis sur {{distance}}"
-          },
           "caveat": "Un scan propre ne signifie pas un système vide. Les vaisseaux sous camouflage et tout ce qui est au-delà de 14,3 UA n'apparaissent pas."
         },
         "worth": {
@@ -21082,12 +21043,6 @@
             "massLeftOut_other": "{{count}} vaisseaux exclus du total."
           }
         },
-        "since": {
-          "title": "Depuis votre dernier scan sur cet appareil",
-          "none": "Aucun scan antérieur enregistré. Collez-en un autre pour voir qui est arrivé ou parti.",
-          "unchanged": "Mêmes coques que lors de votre dernier scan.",
-          "note": "Enregistré localement, dernier scan seulement."
-        },
         "boardLabel": "Flotte par rôle",
         "legendEntry": "{{count}} ({{percent}} %)",
         "lanesTitle": "Distance depuis vous, par rôle (km)",
@@ -21102,136 +21057,12 @@
         "leftOut_other": "{{count}} autres objets non comptés (capsules, sondes, corps célestes).",
         "emptyTitle": "Aucun vaisseau, drone ni structure dans ce D-Scan",
         "emptyHint": "Les capsules, sondes et corps célestes ne sont pas comptés.",
-        "share": "Copier le lien de partage",
         "shareCopied": "Lien de partage copié — il fonctionne 7 jours",
         "shareSaving": "Création du lien de partage…",
         "shareFailed": "Impossible de créer le lien de partage. Réessayez.",
         "shareReady": "Lien de partage — fonctionne 7 jours",
         "shareCopy": "Copier",
-        "shareTooLarge": "Trop volumineux pour être partagé en lien (plus de {{max}} caractères).",
-        "danger": {
-          "holes": "Plus petit trou nécessaire à chaque vaisseau : {{counts}}.",
-          "level": {
-            "clear": "Rien sur le scan",
-            "watch": "À surveiller",
-            "danger": "Danger",
-            "busy": "Fréquenté"
-          },
-          "headline": {
-            "first": {
-              "kill_one": "Un vaisseau peut vous blesser",
-              "kill_many": "{{count}} vaisseaux peuvent vous blesser",
-              "kill_other": "{{count}} vaisseaux peuvent vous blesser",
-              "catch_one": "Un vaisseau peut vous bloquer",
-              "catch_many": "{{count}} vaisseaux peuvent vous bloquer",
-              "catch_other": "{{count}} vaisseaux peuvent vous bloquer",
-              "more_one": "Un vaisseau peut en amener d'autres",
-              "more_many": "{{count}} vaisseaux peuvent en amener d'autres",
-              "more_other": "{{count}} vaisseaux peuvent en amener d'autres",
-              "find_one": "Un vaisseau peut vous trouver",
-              "find_many": "{{count}} vaisseaux peuvent vous trouver",
-              "find_other": "{{count}} vaisseaux peuvent vous trouver"
-            },
-            "next": {
-              "kill_one": "un peut vous blesser",
-              "kill_many": "{{count}} peuvent vous blesser",
-              "kill_other": "{{count}} peuvent vous blesser",
-              "catch_one": "un peut vous bloquer",
-              "catch_many": "{{count}} peuvent vous bloquer",
-              "catch_other": "{{count}} peuvent vous bloquer",
-              "more_one": "un peut en amener d'autres",
-              "more_many": "{{count}} peuvent en amener d'autres",
-              "more_other": "{{count}} peuvent en amener d'autres",
-              "find_one": "un peut vous trouver",
-              "find_many": "{{count}} peuvent vous trouver",
-              "find_other": "{{count}} peuvent vous trouver"
-            },
-            "joinMiddle": "{{head}}, {{tail}}",
-            "joinLast": "{{head}} et {{tail}}",
-            "sentence": "{{text}}.",
-            "clear": "Rien ici ne peut vous blesser.",
-            "busy": "{{ships}} vaisseaux. {{kill}} peuvent vous blesser, {{catch}} peuvent vous bloquer, {{find}} peuvent vous trouver."
-          },
-          "sub": {
-            "pattern": "Interprétation : {{reading}}. {{evidence}}.",
-            "newThreats_one": "{{names}} est nouveau depuis votre dernier scan.",
-            "newThreats_many": "{{names}} sont nouveaux depuis votre dernier scan.",
-            "newThreats_other": "{{names}} sont nouveaux depuis votre dernier scan.",
-            "nothingNew": "Rien ici n'est nouveau depuis votre dernier scan.",
-            "namesAnd": "{{first}} et {{second}}",
-            "namesMore": "{{first}}, {{second}} et {{count}} de plus",
-            "clearShips_one": "{{count}} vaisseau, aucune menace pour vous.",
-            "clearShips_many": "{{count}} vaisseaux, aucune menace pour vous.",
-            "clearShips_other": "{{count}} vaisseaux, aucune menace pour vous.",
-            "cloak": "Les vaisseaux sous camouflage n'apparaissent pas sur le scan.",
-            "busy": "Les vaisseaux de combat dans un hub commercial sont souvent neutres, et un scan ne peut pas dire à qui ils sont. Fiez-vous aux totaux, pas à un vaisseau en particulier.",
-            "and": "et"
-          },
-          "age": {
-            "fresh_one": "Scanné il y a {{count}} seconde",
-            "fresh_many": "Scanné il y a {{count}} secondes",
-            "fresh_other": "Scanné il y a {{count}} secondes",
-            "stale_one": "Scanné il y a {{count}} minute. Peut-être périmé. Scannez à nouveau.",
-            "stale_many": "Scanné il y a {{count}} minutes. Peut-être périmé. Scannez à nouveau.",
-            "stale_other": "Scanné il y a {{count}} minutes. Peut-être périmé. Scannez à nouveau."
-          },
-          "watch": {
-            "title": "À surveiller, les plus dangereux d'abord",
-            "titleBusy": "Plus gros groupes de menaces",
-            "none": "Rien à surveiller.",
-            "noneHint": "Aucun vaisseau ici ne peut vous blesser, vous bloquer ni vous trouver.",
-            "notThreat": "Pas une menace : {{names}}.",
-            "tag": {
-              "catch": "Peut vous bloquer",
-              "more": "Peut en amener d'autres",
-              "kill": "Peut vous blesser",
-              "find": "Peut vous trouver"
-            },
-            "why": {
-              "catch": "Peut vous immobiliser.",
-              "more": "Peut appeler des renforts.",
-              "kill": "Vaisseaux de dégâts assez gros pour blesser un {{ship}}.",
-              "killUnknown": "Vaisseaux de dégâts de taille croiseur ou plus.",
-              "find": "Les vaisseaux de reconnaissance et les sondes servent à traquer des cibles."
-            },
-            "new": "Nouveau",
-            "newSome": "{{count}} nouveaux",
-            "moreGroups_one": "+{{count}} groupe de plus",
-            "moreGroups_many": "+{{count}} groupes de plus",
-            "moreGroups_other": "+{{count}} groupes de plus",
-            "notThreatCount": "Pas une menace : {{groups}} autres groupes, {{ships}} vaisseaux."
-          },
-          "tripwire": {
-            "title": "Partez ou revérifiez si",
-            "catch": {
-              "title": "Vaisseaux de blocage : interdicteur, HIC, intercepteur, perturbateur",
-              "sub": "Ils peuvent vous immobiliser."
-            },
-            "more": {
-              "title": "Renforts : cyno, vaisseau capital, Black Ops",
-              "sub": "Ils peuvent amener une flotte."
-            },
-            "kill": {
-              "title": "Plus de vaisseaux de dégâts",
-              "sub": "Sur le scan maintenant : {{count}} qui peuvent vous blesser."
-            },
-            "find": {
-              "title": "Vaisseaux de reconnaissance et sondes",
-              "sub": "Revérifiez après votre prochain collage."
-            },
-            "none": "Aucun pour l'instant",
-            "now": "{{count}} maintenant",
-            "paste": "Scannez à nouveau dans le jeu, puis collez ici avec Ctrl+V. Cette page le compare avec ce scan.",
-            "firstScan": "Premier scan sur cet appareil.",
-            "firstScanHint": "Les étiquettes « Nouveau » et « Parti » apparaissent après votre prochain collage."
-          },
-          "fullScan_one": "Scan complet : {{count}} vaisseau, valeur, changements",
-          "fullScan_many": "Scan complet : {{count}} vaisseaux, valeur, changements",
-          "fullScan_other": "Scan complet : {{count}} vaisseaux, valeur, changements",
-          "grant": {
-            "title": "Votre vaisseau actuel n'est pas encore partagé"
-          }
-        }
+        "shareTooLarge": "Trop volumineux pour être partagé en lien (plus de {{max}} caractères)."
       },
       "unknownTitle": "Ce pilote est introuvable",
       "unknownHint": "EVE ne connaît aucun pilote avec cet identifiant. Vérifiez le lien, ou cherchez par nom.",
@@ -21363,7 +21194,176 @@
           "zkb": "zKillboard l'a évalué à {{value}} lors de sa destruction."
         }
       },
-      "lookUpEmpty": "Saisissez d'abord un nom de pilote"
+      "lookUpEmpty": "Saisissez d'abord un nom de pilote",
+      "report": {
+        "age": {
+          "seconds_one": "il y a {{count}} s",
+          "seconds_many": "il y a {{count}} s",
+          "seconds_other": "il y a {{count}} s",
+          "minutes_one": "il y a {{count}} min",
+          "minutes_many": "il y a {{count}} min",
+          "minutes_other": "il y a {{count}} min",
+          "hours_one": "il y a {{count}} h",
+          "hours_many": "il y a {{count}} h",
+          "hours_other": "il y a {{count}} h",
+          "scanned": "Scanné {{age}}",
+          "fromNear": "depuis les environs de {{place}} ({{distance}})",
+          "local": "Local {{age}}",
+          "location": "système d’après votre position",
+          "location_shared": "système d’après la position de l’expéditeur"
+        },
+        "stale": "Le D-Scan est ancien, scannez à nouveau",
+        "summaryLabel": "Résumé du scan",
+        "fact": {
+          "pin": "Peut vous bloquer",
+          "pin_shared": "Peut bloquer",
+          "closing": "Se rapproche",
+          "probes": "Sondes de combat",
+          "more": "Peut en amener d’autres",
+          "dangerous": "Pilotes dangereux"
+        },
+        "detail": {
+          "pasteScan": "Collez le D-Scan",
+          "pasteLocal": "Collez le Local",
+          "onScan": "{{name}} au scan",
+          "noneOnScan": "Aucun au scan",
+          "needsSecond": "Il faut un second scan",
+          "nothingNew": "Rien de nouveau au scan",
+          "grid": "{{names}}, maintenant sur la grille",
+          "closer": "{{names}}, plus près",
+          "probesOnScan": "Au scan",
+          "nearest": "La plus proche à {{distance}}",
+          "noMore": "Ni cyno ni capital",
+          "partChecked_one": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
+          "partChecked_many": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
+          "partChecked_other": "{{count}} dangereux, {{checked}} sur {{total}} vérifiés",
+          "newNames_one": "{{count}} nouveau : {{names}}",
+          "newNames_many": "{{count}} nouveaux : {{names}}",
+          "newNames_other": "{{count}} nouveaux : {{names}}",
+          "allIn": "Tous chez {{name}}",
+          "lastKill": "Dernière destruction {{age}}",
+          "noKills": "Aucune destruction récente",
+          "pasteScan_absent": "Absent de ce rapport",
+          "pasteLocal_absent": "Absent de ce rapport",
+          "noneClosing": "Rien ne se rapproche"
+        },
+        "andMore_one": "et {{count}} de plus",
+        "andMore_many": "et {{count}} de plus",
+        "andMore_other": "et {{count}} de plus",
+        "onScanLower": "au scan",
+        "ofTotal": "{{count}} sur {{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}, près de {{place}}, {{time}} EVE",
+          "sentence": "{{text}}.",
+          "onScan": "Au scan : {{list}}.",
+          "local": "Local {{count}}",
+          "noneDangerous": ", aucun dangereux",
+          "dangerous_one": ", {{count}} dangereux",
+          "dangerous_many": ", {{count}} dangereux",
+          "dangerous_other": ", {{count}} dangereux",
+          "new": "Nouveaux : {{list}}.",
+          "includeLocation": "Inclure la position",
+          "copy": "Copier pour les comms",
+          "copied": "Copié",
+          "copyFailed": "Copie impossible. Sélectionnez la ligne et copiez-la.",
+          "line": "{{head}} : {{body}}",
+          "org": " ({{name}})",
+          "withNames": "{{text}} : {{names}}",
+          "failed": "Copie impossible"
+        },
+        "tagDangerous": "{{name}} (dangereux)",
+        "since": {
+          "title": "Depuis le dernier collage :",
+          "nowOnGrid": "{{name}} maintenant sur votre grille.",
+          "nowOnGrid_shared": "{{name}} maintenant sur la grille.",
+          "closer": "{{name}} plus proche.",
+          "added_one": "{{name}} ajouté.",
+          "added_many": "{{count}} {{name}} ajoutés.",
+          "added_other": "{{count}} {{name}} ajoutés.",
+          "fewer_one": "{{count}} {{name}} de moins.",
+          "fewer_many": "{{count}} {{name}} de moins.",
+          "fewer_other": "{{count}} {{name}} de moins.",
+          "joined": "Arrivées : {{names}}.",
+          "left": "Départs : {{names}}.",
+          "noDistance": "{{name}} désormais sans distance."
+        },
+        "threats": {
+          "title": "Menaces",
+          "titleShip": "Menaces pour votre {{ship}}",
+          "meta": "{{grid}} sur votre grille · {{scan}} ailleurs au scan",
+          "meta_shared": "{{grid}} sur la grille · {{scan}} ailleurs au scan",
+          "onScan": "Au scan",
+          "kill": "destruction {{age}}",
+          "openKill": "{{kill}} : ouvrir le killmail de {{pilot}} en {{hull}}"
+        },
+        "concern": {
+          "pin": "Peut vous bloquer",
+          "pin_shared": "Peut bloquer",
+          "more": "Peut en amener d’autres",
+          "hurt": "Peut vous endommager",
+          "hurt_shared": "Peut endommager"
+        },
+        "change": {
+          "nowOnGrid": "Maintenant sur la grille",
+          "added": "Ajouté",
+          "fewer_one": "{{count}} de moins",
+          "fewer_many": "{{count}} de moins",
+          "fewer_other": "{{count}} de moins",
+          "noDistance": "Désormais sans distance"
+        },
+        "changeShip": "Modifier",
+        "who": {
+          "title": "Qui est dans Local",
+          "meta": "{{pilots}} · {{corporations}}",
+          "corporations_one": "{{count}} corporation",
+          "corporations_many": "{{count}} corporations",
+          "corporations_other": "{{count}} corporations",
+          "others": "Autres",
+          "noneDangerous": "Aucun dangereux"
+        },
+        "all": {
+          "title": "Tout ce qui est au D-Scan",
+          "titleCount": "Tout ce qui est au D-Scan ({{total}})",
+          "onGrid": "Sur votre grille",
+          "onGrid_shared": "Sur la grille",
+          "offGrid": "Au scan, hors de votre grille",
+          "offGrid_shared": "Au scan, hors de la grille",
+          "ship": "Vaisseau",
+          "class": "Classe",
+          "distance": "Distance",
+          "gone": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de votre portée ou de votre angle de scan.",
+          "gone_shared": "Absent de ce scan : {{list}}. Parti peut-être, ou hors de portée ou d’angle de scan.",
+          "unread": "Au scan, distance illisible"
+        },
+        "fleet": {
+          "title": "Votre flotte",
+          "none": "aucune",
+          "paste": "Collez la flotte pour la masquer",
+          "clear": "Effacer",
+          "hint": "Dans la fenêtre de flotte, sélectionnez tous les membres, copiez et collez ici. De simples noms conviennent aussi. Conservé pour cette session seulement.",
+          "label": "Membres de la flotte",
+          "hide_one": "Masquer {{count}} pilote",
+          "hide_many": "Masquer {{count}} pilotes",
+          "hide_other": "Masquer {{count}} pilotes",
+          "lead": "Votre flotte :",
+          "clearLabel": "Effacer la flotte"
+        },
+        "add": {
+          "scanTitle": "Ajoutez le D-Scan",
+          "scanHint": "Montre ce qui est près de vous. En jeu, scannez, sélectionnez les résultats avec Ctrl+A puis Ctrl+C, et collez n’importe où sur cette page.",
+          "localTitle": "Ajoutez le Local",
+          "localHint": "Montre qui est dangereux. En jeu, cliquez sur un nom dans la liste du Local, appuyez sur Ctrl+A puis Ctrl+C, et collez n’importe où sur cette page."
+        },
+        "folded_one": "{{count}} autre pilote, noté Faible ou Calme",
+        "folded_many": "{{count}} autres pilotes, notés Faible ou Calme",
+        "folded_other": "{{count}} autres pilotes, notés Faible ou Calme",
+        "share": "Partager le lien",
+        "listSeparator": ", ",
+        "sentenceSeparator": ". ",
+        "announce": "Rapport de scan mis à jour"
+      }
     },
     "pickSystem": "Choisir un système",
     "currentSystem": "{{system}} (système actuel)",

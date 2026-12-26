@@ -32,6 +32,11 @@ export interface FleetBoard {
   leftOut: number;
 }
 
+export const BLACK_OPS_GROUP = 898;
+
+export const isCapitalOrBlackOps = (groupId: number) =>
+  CAPITAL_GROUPS.has(groupId) || groupId === BLACK_OPS_GROUP;
+
 export const DSCAN_AXIS_KM = 150;
 
 const SHIP_CATEGORY = 6;

@@ -90,12 +90,11 @@ describe('OwnShipPicker', () => {
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   });
 
-  it('shows the character ship, and says it comes from the character, when nothing is picked by hand', async () => {
+  it('shows the character ship when nothing is picked by hand', async () => {
     render(<OwnShipPicker typeId={null} autoTypeId={24702} onChange={vi.fn()} />);
     expect(
       await screen.findByRole('button', { name: 'Your ship: Hurricane, change' })
     ).toBeVisible();
-    expect(screen.getByText('from your character')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
   });
 });

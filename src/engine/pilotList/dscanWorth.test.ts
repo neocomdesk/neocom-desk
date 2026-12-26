@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWorth, diffHulls, sameHulls } from './dscanWorth';
+import { buildWorth } from './dscanWorth';
 
 describe('buildWorth', () => {
   it('prices each hull and sums the total, largest line first', () => {
@@ -38,38 +38,5 @@ describe('buildWorth', () => {
     expect(worth.lines[2].total).toBeNull();
     expect(worth.total).toBe(10);
     expect(worth.unpriced).toBe(4);
-  });
-});
-
-describe('diffHulls', () => {
-  it('reports arrivals, departures and changes, skipping unchanged hulls', () => {
-    const diff = diffHulls(
-      [
-        { typeId: 1, count: 8 },
-        { typeId: 2, count: 2 },
-        { typeId: 4, count: 1 },
-      ],
-      [
-        { typeId: 1, count: 5 },
-        { typeId: 2, count: 2 },
-        { typeId: 3, count: 2 },
-      ]
-    );
-    expect(diff).toEqual([
-      { typeId: 1, delta: 3 },
-      { typeId: 3, delta: -2 },
-      { typeId: 4, delta: 1 },
-    ]);
-  });
-});
-
-describe('sameHulls', () => {
-  it('ignores order', () => {
-    const a = [
-      { typeId: 1, count: 2 },
-      { typeId: 2, count: 1 },
-    ];
-    expect(sameHulls(a, [...a].reverse())).toBe(true);
-    expect(sameHulls(a, [{ typeId: 1, count: 2 }])).toBe(false);
   });
 });
