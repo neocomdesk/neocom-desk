@@ -114,6 +114,7 @@ export async function installEsiMock(page: Page): Promise<void> {
       return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
     }
     if (path === '/incursions') return json([]);
+    if (path === '/fw/systems') return json([]);
     if (path === '/military-campaigns') return json({ campaigns: [] });
     if (/^\/military-campaigns\/[^/]+\/objectives\/?$/.test(path)) return json({ objectives: [] });
     if (path === `/characters/${CHARACTER_ID}/military-campaigns/objectives`) {
