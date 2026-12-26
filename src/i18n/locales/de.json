@@ -4125,7 +4125,7 @@
     "bpAcqInventCopies": "T1-Kopien",
     "bpAcqInventCopiesValue_one": "{{count}} Durchlauf vorhanden, kein Kopierjob",
     "bpAcqInventCopiesValue_other": "{{count}} Durchläufe vorhanden, kein Kopierjob",
-    "bpAcqInventCostTipCopies": "Ein Versuch kostet die Datenkerne und den Erfindungsjob. Er verbraucht kostenlos einen Durchlauf einer T1-Kopie, die Sie besitzen. Die Kosten pro Durchlauf sind dieser Betrag geteilt durch die Erfolgswahrscheinlichkeit, dann durch die Durchläufe pro Kopie.",
+    "bpAcqInventCostTipCopies": "Ein Versuch kostet die Datenkerne und den Erfindungsjob. Er verbraucht kostenlos einen Durchlauf einer T1-Kopie, die Sie besitzen. Die Kosten pro Durchlauf sind die Kosten pro Versuch geteilt durch die Erfolgswahrscheinlichkeit, dann durch die Durchläufe pro Kopie.",
     "bpAcqInventFeesNoteCopies": "Der Erfindungsjob wird dort bepreist, wo der Job dieses Plans läuft, mit dem Erfindungskostenindex dieses Systems.",
     "bpAcqInventFee": "Gebühr für den Erfindungsjob",
     "bpAcqInventChance": "Erfolgswahrscheinlichkeit",

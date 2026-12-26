@@ -4284,7 +4284,7 @@
     "bpAcqInventCopiesValue_one": "{{count}} cycle disponible, aucune tâche de copie",
     "bpAcqInventCopiesValue_many": "{{count}} cycles disponibles, aucune tâche de copie",
     "bpAcqInventCopiesValue_other": "{{count}} cycles disponibles, aucune tâche de copie",
-    "bpAcqInventCostTipCopies": "Une tentative coûte les datacores et la tâche d'invention. Elle utilise sans frais un cycle d'une copie T1 que vous possédez. Le coût par cycle est ce total divisé par la chance de réussite, puis par le nombre de cycles par copie.",
+    "bpAcqInventCostTipCopies": "Une tentative coûte les datacores et la tâche d'invention. Elle utilise sans frais un cycle d'une copie T1 que vous possédez. Le coût par cycle est le coût d'une tentative divisé par la chance de réussite, puis par le nombre de cycles par copie.",
     "bpAcqInventFeesNoteCopies": "La tâche d'invention est chiffrée là où s'exécute la tâche de ce plan, à l'indice de coût d'invention de ce système.",
     "bpAcqInventFee": "Frais de la tâche d'invention",
     "bpAcqInventChance": "Chance de réussite",
