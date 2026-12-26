@@ -14,6 +14,8 @@ export interface KillRecord {
   victimShipTypeId: number | null;
   ownShipTypeId: number | null;
   attackerCount?: number | null;
+  killmailId?: number;
+  hash?: string;
 }
 
 export interface SpaceActivity {
