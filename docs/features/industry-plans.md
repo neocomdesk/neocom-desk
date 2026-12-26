@@ -594,10 +594,10 @@ Go to Industry, choose **Add Build Plan** and pick a blueprint. It shows materia
 
 ### Should I buy compressed ore or ice instead of the materials?
 
-Open a Build Plan, go to **To buy** and choose **Get from ore or ice**. It works out a compressed basket for your minerals and ice products using your reprocessing skills, shows the cost and what is left over, and says when buying direct is cheaper.
+Open a Build Plan, go to **To buy** and choose **Get from ore or ice**. It works out a compressed basket for your minerals and ice products using your reprocessing skills when you are logged in, shows the cost and what is left over, and says when buying direct is cheaper.
 
 - Page: `/industry/plans`
-- Login: needed for your own skills and stock
+- Login: not needed
 - Also asked as: compressed ice, compressed ore, fuel blocks, isotopes, liquid ozone, heavy water, buy ore or minerals
 - Answer id: `compressed-ore-ice`
 
