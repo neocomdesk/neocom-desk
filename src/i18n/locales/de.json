@@ -20382,7 +20382,150 @@
           "zkb": "zKillboard bewertete den Verlust zum Zeitpunkt des Abschusses mit {{value}}."
         }
       },
-      "lookUpEmpty": "Geben Sie zuerst einen Pilotennamen ein"
+      "lookUpEmpty": "Geben Sie zuerst einen Pilotennamen ein",
+      "report": {
+        "age": {
+          "seconds_one": "vor {{count}} s",
+          "seconds_other": "vor {{count}} s",
+          "minutes_one": "vor {{count}} Min.",
+          "minutes_other": "vor {{count}} Min.",
+          "hours_one": "vor {{count}} Std.",
+          "hours_other": "vor {{count}} Std.",
+          "scanned": "Gescannt {{age}}",
+          "fromNear": "nahe {{place}} ({{distance}})",
+          "local": "Local {{age}}",
+          "location": "System aus Ihrem Standort",
+          "location_shared": "System aus dem Standort des Absenders"
+        },
+        "stale": "D-Scan ist alt, erneut scannen",
+        "summaryLabel": "Scan-Übersicht",
+        "fact": {
+          "pin": "Kann Sie festhalten",
+          "pin_shared": "Kann festhalten",
+          "closing": "Rückt näher",
+          "probes": "Kampfsonden",
+          "more": "Kann Verstärkung holen",
+          "dangerous": "Gefährliche Piloten"
+        },
+        "detail": {
+          "pasteScan": "D-Scan einfügen",
+          "pasteLocal": "Local einfügen",
+          "onScan": "{{name}} im Scan",
+          "noneOnScan": "Nichts im Scan",
+          "needsSecond": "Braucht einen zweiten Scan",
+          "nothingNew": "Nichts Neues im Scan",
+          "grid": "{{names}}, jetzt im Grid",
+          "closer": "{{names}}, näher",
+          "probesOnScan": "Im Scan",
+          "nearest": "Nächste {{distance}}",
+          "noMore": "Kein Cyno oder Capital",
+          "partChecked_one": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",
+          "partChecked_other": "{{count}} gefährlich, {{checked}} von {{total}} geprüft",
+          "newNames_one": "{{count}} neu: {{names}}",
+          "newNames_other": "{{count}} neu: {{names}}",
+          "allIn": "Alle in {{name}}",
+          "lastKill": "Letzter Abschuss {{age}}",
+          "noKills": "Keine neuen Abschüsse"
+        },
+        "andMore_one": "und {{count}} weitere",
+        "andMore_other": "und {{count}} weitere",
+        "onScanLower": "im Scan",
+        "ofTotal": "{{count}} von {{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}, nahe {{place}}, {{time}} EVE",
+          "sentence": "{{text}}.",
+          "onScan": "Im Scan: {{list}}.",
+          "local": "Local {{count}}",
+          "noneDangerous": ", keiner gefährlich",
+          "dangerous_one": ", {{count}} gefährlich",
+          "dangerous_other": ", {{count}} gefährlich",
+          "new": "Neu: {{list}}.",
+          "includeLocation": "Standort angeben",
+          "copy": "Für Comms kopieren",
+          "copied": "Kopiert",
+          "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie die Zeile und kopieren Sie sie selbst."
+        },
+        "tagDangerous": "{{name}} (gefährlich)",
+        "since": {
+          "title": "Seit dem letzten Einfügen:",
+          "none": "Keine Änderungen",
+          "nowOnGrid": "{{name}} jetzt in Ihrem Grid.",
+          "nowOnGrid_shared": "{{name}} jetzt im Grid.",
+          "closer": "{{name}} näher.",
+          "added_one": "{{name}} neu.",
+          "added_other": "{{count}} {{name}} neu.",
+          "fewer_one": "{{count}} {{name}} weniger.",
+          "fewer_other": "{{count}} {{name}} weniger.",
+          "joined_one": "{{names}} ist dazugekommen.",
+          "joined_other": "{{names}} sind dazugekommen.",
+          "left_one": "{{names}} ist gegangen.",
+          "left_other": "{{names}} sind gegangen."
+        },
+        "threats": {
+          "title": "Bedrohungen",
+          "titleShip": "Bedrohungen für Ihre {{ship}}",
+          "meta": "{{grid}} in Ihrem Grid, {{scan}} sonst im Scan",
+          "meta_shared": "{{grid}} im Grid, {{scan}} sonst im Scan",
+          "onScan": "Im Scan",
+          "kill": "Abschuss {{age}}",
+          "openKill": "Killmail öffnen: {{pilot}} mit {{hull}}, {{age}}"
+        },
+        "concern": {
+          "pin": "Kann Sie festhalten",
+          "pin_shared": "Kann festhalten",
+          "more": "Kann Verstärkung holen",
+          "hurt": "Kann Ihnen schaden",
+          "hurt_shared": "Kann schaden"
+        },
+        "change": {
+          "nowOnGrid": "Jetzt im Grid",
+          "added": "Neu",
+          "fewer_one": "{{count}} weniger",
+          "fewer_other": "{{count}} weniger"
+        },
+        "changeShip": "Ändern",
+        "who": {
+          "title": "Wer im Local ist",
+          "meta": "{{pilots}}, {{corporations}}",
+          "corporations_one": "{{count}} Corporation",
+          "corporations_other": "{{count}} Corporations",
+          "others": "Andere",
+          "noneDangerous": "Keiner gefährlich"
+        },
+        "all": {
+          "title": "Alles im D-Scan",
+          "titleCount": "Alles im D-Scan ({{total}})",
+          "onGrid": "In Ihrem Grid",
+          "onGrid_shared": "Im Grid",
+          "offGrid": "Im Scan, nicht in Ihrem Grid",
+          "offGrid_shared": "Im Scan, nicht im Grid",
+          "ship": "Schiff",
+          "class": "Klasse",
+          "distance": "Entfernung",
+          "gone": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb Ihrer Scan-Reichweite oder Ihres Winkels.",
+          "gone_shared": "Nicht in diesem Scan: {{list}}. Vielleicht weg oder außerhalb der Scan-Reichweite oder des Winkels."
+        },
+        "fleet": {
+          "title": "Ihre Flotte",
+          "none": "keine",
+          "paste": "Flotte einfügen, um sie auszublenden",
+          "clear": "Leeren",
+          "hint": "Wählen Sie im Flottenfenster alle Mitglieder aus, kopieren Sie und fügen Sie hier ein. Einfache Pilotennamen gehen auch. Gilt nur für diese Sitzung.",
+          "label": "Flottenmitglieder",
+          "hide_one": "{{count}} Piloten ausblenden",
+          "hide_other": "{{count}} Piloten ausblenden"
+        },
+        "add": {
+          "scanTitle": "D-Scan hinzufügen",
+          "scanHint": "Zeigt, was in Ihrer Nähe ist. Scannen Sie im Spiel, markieren Sie die Ergebnisse mit Strg+A, dann Strg+C, und fügen Sie sie irgendwo auf dieser Seite ein.",
+          "localTitle": "Local hinzufügen",
+          "localHint": "Zeigt, wer gefährlich ist. Klicken Sie im Spiel auf einen Namen in der Local-Mitgliederliste, drücken Sie Strg+A, dann Strg+C, und fügen Sie irgendwo auf dieser Seite ein."
+        },
+        "folded_one": "{{count}} weiterer Pilot, als Niedrig oder Ruhig eingestuft",
+        "folded_other": "{{count}} weitere Piloten, als Niedrig oder Ruhig eingestuft"
+      }
     },
     "pickSystem": "System wählen",
     "currentSystem": "{{system}} (aktuelles System)",

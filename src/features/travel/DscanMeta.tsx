@@ -9,10 +9,12 @@ import { cx } from '@/lib/cx';
 import { formatNumber } from '@/lib/numberLocale';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import { getHubPrices } from '@/market/prices';
-import { hullsKey } from './lastScan';
 import { holeSizeCounts } from './useHoleSizes';
 
 const SHOWN_LINES = 4;
+
+const hullsKey = (hulls: readonly HullCount[]) =>
+  hulls.map((h) => `${h.typeId}x${h.count}`).join(',');
 
 const cardClassName = 'space-y-1 rounded-xs border border-line p-3';
 const captionClassName = eyebrowClassName;

@@ -1,27 +1,18 @@
-import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Button,
   DataAgeBadge,
   DataTable,
   EmptyState,
-  IconButton,
   LiveNote,
   LiveStatus,
   Panel,
   SegmentedControl,
   Spinner,
-  TextInput,
   type DataTableColumn,
 } from '@/components/ui';
-import * as Icon from '@/components/ui/icons';
-import { isSyncConfigured } from '@/app/syncStatus';
-import {
-  buildDscanSnapshot,
-  dscanSnapshotReuseKey,
-  MAX_DSCAN_SNAPSHOT_CHARS,
-} from '@/engine/pilotList/dscanSnapshot';
+import { Disclosure } from '@/components/ui/Disclosure';
 import {
   groupOf,
   isFriendly,
@@ -40,29 +31,19 @@ import { useTypeNames } from '@/features/character/useTypeNames';
 import { SolarSystemPicker } from '@/features/route/SolarSystemPicker';
 import { UseGameLocationButton } from '@/features/route/UseGameLocationButton';
 import { useSystemName } from '@/features/route/useSolarSystems';
-import { createShareLink, existingShareLink } from '@/features/share/shareStore';
 import { DAY_MS, formatAge } from '@/lib/age';
-import { writeToClipboard } from '@/lib/clipboard';
 import { cx } from '@/lib/cx';
 import { useIsPhone } from '@/lib/useIsPhone';
-import { useNow } from '@/lib/useNow';
 import {
   MAX_LIST_PILOTS,
   MAX_LOCAL_NAMES,
   type PilotPaste,
 } from '@/engine/pilotList/parsePilotPaste';
 import { useHydratedStore } from '@/lib/useHydratedStore';
-import { useActiveCharacter } from '@/stores/activeCharacter';
-import { newArrivals } from '@/engine/pilotList/localDiff';
-import { FleetBoard } from './FleetBoard';
 import { useLocalGroupMode, type LocalGroupMode } from './localGroupMode';
 import { LocalOrgGroups } from './LocalOrgGroups';
-import { useLastLocal } from './lastLocal';
 import { NewArrivalTag } from './NewArrivalTag';
-import { loadViewerStandings } from '@/features/character/contactStandings';
-import { loadPilotList, type PilotListRow } from './pilotListData';
-import { rowThreat, rowThreatRead } from './rowThreat';
-import { orgMatesOf, useLocalThreatContext } from './localThreatContext';
+import type { PilotListRow } from './pilotListData';
 import { PilotAffiliation } from './PilotAffiliation';
 import { PilotCard } from './PilotCard';
 import { ThreatBadge } from './ThreatBadge';
@@ -71,29 +52,10 @@ import { StandingTag } from '@/features/character/StandingTag';
 import { PilotStandingNote } from './PilotStandingNote';
 import { AGE_TEXT, SPACE_TEXT, staleNoteKey } from './pilotListStyles';
 import { useHereSpace, type HereSpace } from './useHereSpace';
-import { formatNumber } from '@/lib/numberLocale';
 
+import { FOLD_ABOVE, isFolded } from '@/engine/pilotList/localReport';
+import type { LocalRead } from './useLocalRead';
 type LocalPaste = Extract<PilotPaste, { kind: 'local' }>;
-type DscanPaste = Extract<PilotPaste, { kind: 'dscan' }>;
-
-export function PilotListView({
-  paste,
-  signedOut = false,
-}: {
-  paste: PilotPaste;
-  signedOut?: boolean;
-}) {
-  return paste.kind === 'local' ? (
-    <LocalList key={paste.names.join('|')} paste={paste} signedOut={signedOut} />
-  ) : (
-    <LiveFleetBoard rows={paste.rows} />
-  );
-}
-
-function LiveFleetBoard({ rows }: { rows: DscanPaste['rows'] }) {
-  const { space } = useHereSpace();
-  return <FleetBoard rows={rows} trackHistory wormholeSpace={space === 'wormhole'} />;
-}
 
 const ROW_HULLS = 2;
 
@@ -120,49 +82,28 @@ function byRecentActivity(a: PilotListRow, b: PilotListRow): number {
   );
 }
 
-function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean }) {
+export function PilotListView({
+  paste,
+  read,
+  arrivals,
+  signedOut = false,
+  fold = false,
+}: {
+  paste: LocalPaste;
+  read: LocalRead;
+  arrivals: ReadonlySet<string> | null;
+  signedOut?: boolean;
+  fold?: boolean;
+}) {
   const { t } = useTranslation();
-  const characterId = useActiveCharacter((state) => state.activeCharacterId);
   const here = useHereSpace();
-  const [rows, setRows] = useState<PilotListRow[]>([]);
-  const [failed, setFailed] = useState(false);
   const [showFriendly, setShowFriendly] = useState(false);
+  const [showFolded, setShowFolded] = useState(false);
   const groupMode = useLocalGroupMode((state) => state.value);
   useHydratedStore(useLocalGroupMode);
-  const now = useNow();
   const isPhone = useIsPhone();
-  const previous = useLastLocal(paste.names);
-  const arrivals = useMemo(
-    () => (previous ? newArrivals(paste.names, previous) : null),
-    [paste.names, previous]
-  );
+  const { rows, failed, now, space: spaceHere, threatOf, adjustedOf } = read;
   const isNew = (row: PilotListRow) => arrivals?.has(row.name) === true;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let frame = 0;
-    let latest: PilotListRow[] = [];
-    const onRows = (next: PilotListRow[]) => {
-      latest = next;
-      if (frame === 0) {
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          setRows(latest);
-        });
-      }
-    };
-    loadPilotList(paste.names, {
-      signal: controller.signal,
-      onRows,
-      viewer: loadViewerStandings(characterId),
-    }).catch(() => {
-      if (!controller.signal.aborted) setFailed(true);
-    });
-    return () => {
-      controller.abort();
-      cancelAnimationFrame(frame);
-    };
-  }, [paste, characterId]);
 
   const hullIds = useMemo(() => {
     const ids = new Set<number>();
@@ -179,14 +120,6 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
   const hullNames = useTypeNames(hullIds);
 
   const found = useMemo(() => rows.filter((row) => !row.notFound), [rows]);
-  const strangers = useMemo(() => found.filter((row) => !isFriendly(row)), [found]);
-  const friendly = useMemo(() => found.filter(isFriendly), [found]);
-  const orgMates = useMemo(() => orgMatesOf(found), [found]);
-  const publishOrgMates = useLocalThreatContext((state) => state.set);
-  useEffect(() => {
-    publishOrgMates(orgMates);
-    return () => publishOrgMates(new Map());
-  }, [orgMates, publishOrgMates]);
 
   if (failed) {
     return (
@@ -197,17 +130,15 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
     );
   }
 
+  const folded =
+    fold && found.length > FOLD_ABOVE
+      ? found.filter((row) => !isFriendly(row) && isFolded(threatOf(row)))
+      : [];
+  const hidden = new Set(folded.map((row) => row.name));
+  const strangers = found.filter((row) => !isFriendly(row) && !hidden.has(row.name));
+  const friendly = found.filter(isFriendly);
+
   const byOrganization = groupMode === 'organization';
-  const contextOf = (row: PilotListRow) => ({
-    hereSpace: here.space,
-    orgMatesHere: row.characterId === null ? null : (orgMates.get(row.characterId) ?? null),
-  });
-  const threatOf = (row: PilotListRow) => rowThreat(row, now, contextOf(row));
-  const adjustedOf = (row: PilotListRow): 'down' | 'up' | null => {
-    const read = rowThreatRead(row, now, contextOf(row));
-    if (read === null || read === 'pending' || read.shift === 0) return null;
-    return read.shift < 0 ? 'down' : 'up';
-  };
   const notFound = rows.filter((row) => row.notFound).map((row) => row.name);
   const checked = found.filter((row) => row.kills.kind !== 'notLookedUp');
   const unchecked = found.length - checked.length;
@@ -221,19 +152,20 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
 
   const groups = new Map<PilotGroupId, PilotListRow[]>(PILOT_GROUP_ORDER.map((id) => [id, []]));
   for (const row of checked) {
+    if (hidden.has(row.name)) continue;
     const id = groupOf(
       {
         standing: row.standing,
         ownOrganization: row.ownOrganization,
         activity: row.kills.kind === 'ready' ? row.kills.summary : null,
       },
-      here.space
+      spaceHere
     );
     groups.get(id)?.push(row);
   }
 
   const wormholeSeen =
-    here.space === 'wormhole' ||
+    spaceHere === 'wormhole' ||
     found.some(
       (row) => row.kills.kind === 'ready' && row.kills.summary.bySpace.wormhole.lastMs !== null
     );
@@ -369,7 +301,7 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
   const friendlySection = (list: PilotListRow[]) =>
     list.length > 0 && (
       <section className="space-y-2">
-        <GroupHeading id="friendly" count={list.length} space={here.space} />
+        <GroupHeading id="friendly" count={list.length} space={spaceHere} />
         <Button
           size="sm"
           aria-expanded={showFriendly}
@@ -383,16 +315,16 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
               rows={list}
               threatOf={threatOf}
               renderRows={(label, rows, showAffiliation) =>
-                table(`${groupTitle('friendly', t, here.space)} · ${label}`, rows, showAffiliation)
+                table(`${groupTitle('friendly', t, spaceHere)} · ${label}`, rows, showAffiliation)
               }
             />
           ) : (
-            table(groupTitle('friendly', t, here.space), list)
+            table(groupTitle('friendly', t, spaceHere), list)
           ))}
       </section>
     );
 
-  return (
+  const panel = (
     <Panel>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -430,8 +362,8 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
             if (id === 'friendly') return <Fragment key={id}>{friendlySection(list)}</Fragment>;
             return (
               <section key={id} className="space-y-2">
-                <GroupHeading id={id} count={list.length} space={here.space} />
-                {table(groupTitle(id, t, here.space), list)}
+                <GroupHeading id={id} count={list.length} space={spaceHere} />
+                {table(groupTitle(id, t, spaceHere), list)}
               </section>
             );
           })
@@ -471,6 +403,27 @@ function LocalList({ paste, signedOut }: { paste: LocalPaste; signedOut: boolean
         )}
       </div>
     </Panel>
+  );
+
+  if (folded.length === 0) return panel;
+  const foldedLabel = t('travel.pilot.report.folded', { count: folded.length });
+  return (
+    <>
+      {panel}
+      <Disclosure
+        label={foldedLabel}
+        expanded={showFolded}
+        onToggle={() => setShowFolded((open) => !open)}
+      >
+        <div className="p-3">
+          {byOrganization ? (
+            <LocalOrgGroups rows={folded} threatOf={threatOf} renderRows={table} />
+          ) : (
+            table(foldedLabel, folded)
+          )}
+        </div>
+      </Disclosure>
+    </>
   );
 }
 
@@ -644,109 +597,5 @@ function SpaceCell({ row, space, now }: { row: PilotListRow; space: KillSpace; n
         {lastMs === null ? '—' : formatAge(byDay ? Math.max(ageMs, DAY_MS) : ageMs, t)}
       </span>
     </span>
-  );
-}
-
-type ShareState =
-  | { status: 'idle' }
-  | { status: 'saving' }
-  | { status: 'failed' }
-  | { status: 'copied'; url: string }
-  | { status: 'manual'; url: string };
-
-export function DscanShareControl({
-  paste,
-  characterId,
-}: {
-  paste: DscanPaste;
-  characterId: number | null;
-}) {
-  const { t } = useTranslation();
-  const [share, setShare] = useState<ShareState>({ status: 'idle' });
-  const [sharedPaste, setSharedPaste] = useState(paste);
-  if (paste !== sharedPaste) {
-    setSharedPaste(paste);
-    setShare({ status: 'idle' });
-  }
-  const snapshot = buildDscanSnapshot(paste.text);
-  const tooLarge = !snapshot.ok && snapshot.reason === 'too-large';
-
-  async function handleShare() {
-    if (!snapshot.ok || characterId === null || share.status === 'saving') return;
-    const reuseKey = dscanSnapshotReuseKey(snapshot.value);
-    let url = existingShareLink('dscan', reuseKey);
-    if (url === null) {
-      setShare({ status: 'saving' });
-      try {
-        url = await createShareLink({
-          type: 'dscan',
-          payload: snapshot.value,
-          reuseKey,
-          characterId,
-        });
-      } catch {
-        setShare({ status: 'failed' });
-        return;
-      }
-    }
-    try {
-      await writeToClipboard(url);
-      setShare({ status: 'copied', url });
-    } catch {
-      setShare({ status: 'manual', url });
-    }
-  }
-
-  async function handleCopyShareUrl(url: string) {
-    try {
-      await writeToClipboard(url);
-      setShare({ status: 'copied', url });
-    } catch {}
-  }
-
-  const tooltip = tooLarge
-    ? t('travel.pilot.dscan.shareTooLarge', { max: formatNumber(MAX_DSCAN_SNAPSHOT_CHARS) })
-    : share.status === 'saving'
-      ? t('travel.pilot.dscan.shareSaving')
-      : share.status === 'failed'
-        ? t('travel.pilot.dscan.shareFailed')
-        : share.status === 'copied'
-          ? t('travel.pilot.dscan.shareCopied')
-          : undefined;
-  const button = (
-    <IconButton
-      icon={share.status === 'copied' ? <Icon.Done /> : <Icon.Share />}
-      label={t('travel.pilot.dscan.share')}
-      tooltip={tooltip}
-      visibleLabel={t('travel.pilot.dscan.share')}
-      disabled={
-        characterId === null || !isSyncConfigured() || !snapshot.ok || share.status === 'saving'
-      }
-      onClick={() => void handleShare()}
-    />
-  );
-
-  return (
-    <>
-      {button}
-      {share.status === 'manual' && (
-        <div className="flex w-full min-w-72 max-w-full items-center gap-2">
-          <label htmlFor="pilot-dscan-share-url" className={eyebrowClassName}>
-            {t('travel.pilot.dscan.shareReady')}
-          </label>
-          <TextInput
-            id="pilot-dscan-share-url"
-            size="sm"
-            readOnly
-            value={share.url}
-            onFocus={(event) => event.currentTarget.select()}
-            className="min-w-0 flex-1 font-mono"
-          />
-          <Button size="sm" onClick={() => void handleCopyShareUrl(share.url)}>
-            {t('travel.pilot.dscan.shareCopy')}
-          </Button>
-        </div>
-      )}
-    </>
   );
 }

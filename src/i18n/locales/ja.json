@@ -19345,7 +19345,135 @@
           "zkb": "zKillboardは撃破時の価値を{{value}}と評価しました。"
         }
       },
-      "lookUpEmpty": "先にパイロット名を入力してください"
+      "lookUpEmpty": "先にパイロット名を入力してください",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}}秒前",
+          "minutes_other": "{{count}}分前",
+          "hours_other": "{{count}}時間前",
+          "scanned": "スキャン: {{age}}",
+          "fromNear": "{{place}}付近から（{{distance}}）",
+          "local": "ローカル: {{age}}",
+          "location": "星系は現在地から取得",
+          "location_shared": "星系は送信者の現在地から取得"
+        },
+        "stale": "D-Scanが古くなっています。再スキャンしてください",
+        "summaryLabel": "スキャンの概要",
+        "fact": {
+          "pin": "足止め可能",
+          "pin_shared": "足止め可能",
+          "closing": "接近中",
+          "probes": "戦闘プローブ",
+          "more": "増援を呼べる",
+          "dangerous": "危険なパイロット"
+        },
+        "detail": {
+          "pasteScan": "D-Scanを貼り付け",
+          "pasteLocal": "ローカルを貼り付け",
+          "onScan": "{{name}}（スキャン上）",
+          "noneOnScan": "スキャン上になし",
+          "needsSecond": "2回目のスキャンが必要",
+          "nothingNew": "スキャンに変化なし",
+          "grid": "{{names}}がグリッドに出現",
+          "closer": "{{names}}が接近",
+          "probesOnScan": "スキャン上",
+          "nearest": "最寄り {{distance}}",
+          "noMore": "サイノもキャピタルもなし",
+          "partChecked_other": "危険{{count}}名、{{total}}名中{{checked}}名を確認",
+          "newNames_other": "新規{{count}}名: {{names}}",
+          "allIn": "全員{{name}}所属",
+          "lastKill": "直近のキル {{age}}",
+          "noKills": "最近のキルなし"
+        },
+        "andMore_other": "ほか{{count}}件",
+        "onScanLower": "スキャン上",
+        "ofTotal": "{{count}}/{{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}} {{place}}付近 {{time}} EVE",
+          "sentence": "{{text}}。",
+          "onScan": "スキャン上: {{list}}。",
+          "local": "ローカル{{count}}",
+          "noneDangerous": "、危険なし",
+          "dangerous_other": "、危険{{count}}",
+          "new": "新規: {{list}}。",
+          "includeLocation": "位置を含める",
+          "copy": "通信用にコピー",
+          "copied": "コピーしました",
+          "copyFailed": "コピーできませんでした。行を選択してコピーしてください。"
+        },
+        "tagDangerous": "{{name}}（危険）",
+        "since": {
+          "title": "前回の貼り付けから:",
+          "none": "変化なし",
+          "nowOnGrid": "{{name}}があなたのグリッドに出現。",
+          "nowOnGrid_shared": "{{name}}がグリッドに出現。",
+          "closer": "{{name}}が接近。",
+          "added_other": "{{name}}が{{count}}隻追加。",
+          "fewer_other": "{{name}}が{{count}}隻減少。",
+          "joined_other": "{{names}}が参加。",
+          "left_other": "{{names}}が退出。"
+        },
+        "threats": {
+          "title": "脅威",
+          "titleShip": "あなたの{{ship}}への脅威",
+          "meta": "グリッド上{{grid}}、スキャン上の他の場所{{scan}}",
+          "meta_shared": "グリッド上{{grid}}、スキャン上の他の場所{{scan}}",
+          "onScan": "スキャン上",
+          "kill": "キル {{age}}",
+          "openKill": "キルメールを開く: {{pilot}}（{{hull}}）、{{age}}"
+        },
+        "concern": {
+          "pin": "足止め可能",
+          "pin_shared": "足止め可能",
+          "more": "増援を呼べる",
+          "hurt": "攻撃してくる可能性",
+          "hurt_shared": "攻撃能力あり"
+        },
+        "change": {
+          "nowOnGrid": "グリッドに出現",
+          "added": "追加",
+          "fewer_other": "{{count}}隻減"
+        },
+        "changeShip": "変更",
+        "who": {
+          "title": "ローカルにいるのは",
+          "meta": "{{pilots}}、{{corporations}}",
+          "corporations_other": "{{count}}コーポレーション",
+          "others": "その他",
+          "noneDangerous": "危険なし"
+        },
+        "all": {
+          "title": "D-Scanのすべて",
+          "titleCount": "D-Scanのすべて（{{total}}）",
+          "onGrid": "あなたのグリッド上",
+          "onGrid_shared": "グリッド上",
+          "offGrid": "スキャン上（グリッド外）",
+          "offGrid_shared": "スキャン上（グリッド外）",
+          "ship": "艦船",
+          "class": "クラス",
+          "distance": "距離",
+          "gone": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。",
+          "gone_shared": "今回のスキャンにない: {{list}}。離脱したか、スキャンの範囲や角度の外の可能性があります。"
+        },
+        "fleet": {
+          "title": "あなたのフリート",
+          "none": "なし",
+          "paste": "フリートを貼り付けて非表示",
+          "clear": "クリア",
+          "hint": "フリートウィンドウで全員を選択してコピーし、ここに貼り付けます。パイロット名だけでも使えます。このセッション中のみ保持します。",
+          "label": "フリートメンバー",
+          "hide_other": "{{count}}名を非表示"
+        },
+        "add": {
+          "scanTitle": "D-Scanを追加",
+          "scanHint": "近くにいるものを表示します。ゲーム内でスキャンし、結果をCtrl+A、Ctrl+Cでコピーして、このページのどこにでも貼り付けてください。",
+          "localTitle": "ローカルを追加",
+          "localHint": "誰が危険かを表示します。ゲーム内でローカルのメンバー一覧の名前をクリックし、Ctrl+A、Ctrl+Cを押して、このページのどこにでも貼り付けてください。"
+        },
+        "folded_other": "ほか{{count}}名（低または静か）"
+      }
     },
     "pickSystem": "システムを選択",
     "currentSystem": "{{system}}(現在のシステム)",

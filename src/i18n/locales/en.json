@@ -20383,7 +20383,150 @@
           "zkb": "zKillboard valued it at {{value}} when it died."
         }
       },
-      "lookUpEmpty": "Type a pilot name first"
+      "lookUpEmpty": "Type a pilot name first",
+      "report": {
+        "age": {
+          "seconds_one": "{{count}} s ago",
+          "seconds_other": "{{count}} s ago",
+          "minutes_one": "{{count}} min ago",
+          "minutes_other": "{{count}} min ago",
+          "hours_one": "{{count}} h ago",
+          "hours_other": "{{count}} h ago",
+          "scanned": "Scanned {{age}}",
+          "fromNear": "from near {{place}} ({{distance}})",
+          "local": "Local {{age}}",
+          "location": "system from your location",
+          "location_shared": "system from the sender’s location"
+        },
+        "stale": "D-Scan is old, scan again",
+        "summaryLabel": "Scan summary",
+        "fact": {
+          "pin": "Can pin you",
+          "pin_shared": "Can pin",
+          "closing": "Closing in",
+          "probes": "Combat probes",
+          "more": "Can bring more",
+          "dangerous": "Dangerous pilots"
+        },
+        "detail": {
+          "pasteScan": "Paste D-Scan",
+          "pasteLocal": "Paste Local",
+          "onScan": "{{name}} on scan",
+          "noneOnScan": "None on scan",
+          "needsSecond": "Needs a second scan",
+          "nothingNew": "Nothing new on scan",
+          "grid": "{{names}}, now on grid",
+          "closer": "{{names}}, closer",
+          "probesOnScan": "On scan",
+          "nearest": "Nearest {{distance}}",
+          "noMore": "No cyno or capital",
+          "partChecked_one": "{{count}} dangerous, {{checked}} of {{total}} checked",
+          "partChecked_other": "{{count}} dangerous, {{checked}} of {{total}} checked",
+          "newNames_one": "{{count}} new: {{names}}",
+          "newNames_other": "{{count}} new: {{names}}",
+          "allIn": "All in {{name}}",
+          "lastKill": "Last kill {{age}}",
+          "noKills": "No recent kills"
+        },
+        "andMore_one": "and {{count}} more",
+        "andMore_other": "and {{count}} more",
+        "onScanLower": "on scan",
+        "ofTotal": "{{count}} of {{total}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}, near {{place}}, {{time}} EVE",
+          "sentence": "{{text}}.",
+          "onScan": "On scan: {{list}}.",
+          "local": "Local {{count}}",
+          "noneDangerous": ", none dangerous",
+          "dangerous_one": ", {{count}} dangerous",
+          "dangerous_other": ", {{count}} dangerous",
+          "new": "New: {{list}}.",
+          "includeLocation": "Include location",
+          "copy": "Copy for comms",
+          "copied": "Copied",
+          "copyFailed": "Could not copy. Select the line and copy it yourself."
+        },
+        "tagDangerous": "{{name}} (dangerous)",
+        "since": {
+          "title": "Since last paste:",
+          "none": "No changes",
+          "nowOnGrid": "{{name}} now on your grid.",
+          "nowOnGrid_shared": "{{name}} now on grid.",
+          "closer": "{{name}} closer.",
+          "added_one": "{{name}} added.",
+          "added_other": "{{count}} {{name}} added.",
+          "fewer_one": "{{count}} fewer {{name}}.",
+          "fewer_other": "{{count}} fewer {{name}}.",
+          "joined_one": "{{names}} joined.",
+          "joined_other": "{{names}} joined.",
+          "left_one": "{{names}} left.",
+          "left_other": "{{names}} left."
+        },
+        "threats": {
+          "title": "Threats",
+          "titleShip": "Threats to your {{ship}}",
+          "meta": "{{grid}} on your grid, {{scan}} elsewhere on scan",
+          "meta_shared": "{{grid}} on grid, {{scan}} elsewhere on scan",
+          "onScan": "On scan",
+          "kill": "kill {{age}}",
+          "openKill": "Open the killmail: {{pilot}} in a {{hull}}, {{age}}"
+        },
+        "concern": {
+          "pin": "Can pin you",
+          "pin_shared": "Can pin",
+          "more": "Can bring more",
+          "hurt": "Can hurt you",
+          "hurt_shared": "Can hurt"
+        },
+        "change": {
+          "nowOnGrid": "Now on grid",
+          "added": "Added",
+          "fewer_one": "{{count}} fewer",
+          "fewer_other": "{{count}} fewer"
+        },
+        "changeShip": "Change",
+        "who": {
+          "title": "Who is in Local",
+          "meta": "{{pilots}}, {{corporations}}",
+          "corporations_one": "{{count}} corporation",
+          "corporations_other": "{{count}} corporations",
+          "others": "Others",
+          "noneDangerous": "None dangerous"
+        },
+        "all": {
+          "title": "Everything on D-Scan",
+          "titleCount": "Everything on D-Scan ({{total}})",
+          "onGrid": "On your grid",
+          "onGrid_shared": "On grid",
+          "offGrid": "On scan, not on your grid",
+          "offGrid_shared": "On scan, not on grid",
+          "ship": "Ship",
+          "class": "Class",
+          "distance": "Distance",
+          "gone": "Not on this scan: {{list}}. It may have left, or be outside your scan range or angle.",
+          "gone_shared": "Not on this scan: {{list}}. It may have left, or be outside scan range or angle."
+        },
+        "fleet": {
+          "title": "Your fleet",
+          "none": "none",
+          "paste": "Paste fleet to hide it",
+          "clear": "Clear",
+          "hint": "In the fleet window, select all members, copy, and paste here. Plain pilot names work too. Kept for this session only.",
+          "label": "Fleet members",
+          "hide_one": "Hide {{count}} pilot",
+          "hide_other": "Hide {{count}} pilots"
+        },
+        "add": {
+          "scanTitle": "Add D-Scan",
+          "scanHint": "Shows what is near you. In game, scan, select the results with Ctrl+A then Ctrl+C, and paste anywhere on this page.",
+          "localTitle": "Add Local",
+          "localHint": "Shows who is dangerous. In game, click a name in the Local member list, press Ctrl+A then Ctrl+C, and paste anywhere on this page."
+        },
+        "folded_one": "{{count}} more pilot, rated Low or Quiet",
+        "folded_other": "{{count}} more pilots, rated Low or Quiet"
+      }
     },
     "pickSystem": "Pick a system",
     "currentSystem": "{{system}} (current system)",

@@ -18,17 +18,13 @@ vi.mock('@/sde/loadSde', () => ({
 }));
 
 import { DscanShareScreen } from './DscanShareScreen';
-import { PilotListView } from './PilotListView';
+import { FleetBoard } from './FleetBoard';
 
 const SCAN =
   '626\tA\tVexor\t1 km\n626\tB\tVexor\t2 km\n23773\tC\tRagnarok\t3 AU\n1\tD\tDrone\t1 km';
 
 const ROLE_SECTIONS =
-  'section[aria-label]:not([data-testid="dscan-answer"]):not([aria-label^="Worth on the scan"]):not([aria-label^="Since your last scan"])';
-
-async function openFullScan() {
-  await userEvent.click(await screen.findByRole('button', { name: /^Full scan/ }));
-}
+  'section[aria-label]:not([aria-label="Scan summary"]):not([aria-label^="Worth on the scan"]):not([aria-label^="Since your last scan"])';
 
 afterEach(() => {
   cleanup();
@@ -48,10 +44,9 @@ describe('Shared D-Scan', () => {
 
     const live = render(
       <MemoryRouter>
-        <PilotListView paste={sender} />
+        <FleetBoard rows={sender.rows} />
       </MemoryRouter>
     );
-    await openFullScan();
     await screen.findByRole('region', { name: 'Capitals' });
     const senderSections = [...live.container.querySelectorAll(ROLE_SECTIONS)].map(
       (el) => el.textContent
@@ -66,7 +61,7 @@ describe('Shared D-Scan', () => {
         />
       </MemoryRouter>
     );
-    await openFullScan();
+    await userEvent.click(await screen.findByRole('button', { name: /^Everything on D-Scan/ }));
     await screen.findByRole('region', { name: 'Capitals' });
     const recipientSections = [...shared.container.querySelectorAll(ROLE_SECTIONS)].map(
       (el) => el.textContent

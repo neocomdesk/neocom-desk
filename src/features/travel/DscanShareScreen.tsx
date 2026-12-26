@@ -1,8 +1,10 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, StatChip, StatChips } from '@/components/ui';
 import { ShareShell, type OpenInApp } from '@/features/share/ShareShell';
 import type { DscanRow } from '@/engine/pilotList/parsePilotPaste';
-import { FleetBoard } from './FleetBoard';
+import { ScanReport } from './report/ScanReport';
+import { useStaticReport } from './report/useStaticReport';
 import { formatNumber } from '@/lib/numberLocale';
 import { useTimeZone } from '@/lib/timeFormat';
 import { formatTimestamp } from '@/lib/timestamp';
@@ -21,7 +23,7 @@ export function DscanShareScreen({
   const { t } = useTranslation();
   const timeZone = useTimeZone();
   return (
-    <ShareShell title={t('dscanShare.title')} openInApp={openInApp}>
+    <ShareShell title={t('dscanShare.title')} openInApp={openInApp} wide>
       {state.status === 'invalid' ? (
         <EmptyState
           title={t('dscanShare.invalidTitle')}
@@ -33,7 +35,7 @@ export function DscanShareScreen({
           <StatChips className="border-b border-line px-1 py-2">
             <StatChip label={t('dscanShare.linesLabel')} value={formatNumber(state.rows.length)} />
           </StatChips>
-          <FleetBoard rows={state.rows} />
+          <SharedReport rows={state.rows} />
           <StatChips className="border-t border-line px-1 py-2">
             <StatChip
               label={t('dscanShare.expiresLabel')}
@@ -43,5 +45,15 @@ export function DscanShareScreen({
         </>
       )}
     </ShareShell>
+  );
+}
+
+function SharedReport({ rows }: { rows: DscanRow[] }) {
+  const paste = useMemo(() => ({ kind: 'dscan' as const, typeIds: [], rows, text: '' }), [rows]);
+  const report = useStaticReport(paste, 0);
+  return (
+    <div className="p-3">
+      <ScanReport report={report} audience="shared" />
+    </div>
   );
 }

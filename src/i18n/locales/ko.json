@@ -19345,7 +19345,135 @@
           "zkb": "zKillboard는 파괴 당시 가치를 {{value}}(으)로 평가했어요."
         }
       },
-      "lookUpEmpty": "먼저 파일럿 이름을 입력하세요"
+      "lookUpEmpty": "먼저 파일럿 이름을 입력하세요",
+      "report": {
+        "age": {
+          "seconds_other": "{{count}}초 전",
+          "minutes_other": "{{count}}분 전",
+          "hours_other": "{{count}}시간 전",
+          "scanned": "스캔 {{age}}",
+          "fromNear": "{{place}} 근처에서 ({{distance}})",
+          "local": "로컬 {{age}}",
+          "location": "내 위치 기준 성계",
+          "location_shared": "보낸 사람 위치 기준 성계"
+        },
+        "stale": "D-스캔이 오래됐어요. 다시 스캔하세요",
+        "summaryLabel": "스캔 요약",
+        "fact": {
+          "pin": "나를 묶을 수 있음",
+          "pin_shared": "묶을 수 있음",
+          "closing": "접근 중",
+          "probes": "전투 프로브",
+          "more": "증원 가능",
+          "dangerous": "위험한 파일럿"
+        },
+        "detail": {
+          "pasteScan": "D-스캔 붙여넣기",
+          "pasteLocal": "로컬 붙여넣기",
+          "onScan": "{{name}} 스캔에 있음",
+          "noneOnScan": "스캔에 없음",
+          "needsSecond": "두 번째 스캔 필요",
+          "nothingNew": "스캔에 새로운 것 없음",
+          "grid": "{{names}}, 이제 그리드에 있음",
+          "closer": "{{names}}, 더 가까워짐",
+          "probesOnScan": "스캔에 있음",
+          "nearest": "가장 가까운 것 {{distance}}",
+          "noMore": "사이노·캐피탈 없음",
+          "partChecked_other": "위험 {{count}}명, {{total}}명 중 {{checked}}명 확인",
+          "newNames_other": "신규 {{count}}명: {{names}}",
+          "allIn": "모두 {{name}} 소속",
+          "lastKill": "마지막 킬 {{age}}",
+          "noKills": "최근 킬 없음"
+        },
+        "andMore_other": "외 {{count}}",
+        "onScanLower": "스캔에 있음",
+        "ofTotal": "{{total}}명 중 {{count}}",
+        "comms": {
+          "head": "{{time}} EVE",
+          "headSystem": "{{system}} {{time}} EVE",
+          "headNear": "{{system}}, {{place}} 근처, {{time}} EVE",
+          "sentence": "{{text}}.",
+          "onScan": "스캔: {{list}}.",
+          "local": "로컬 {{count}}",
+          "noneDangerous": ", 위험 없음",
+          "dangerous_other": ", 위험 {{count}}",
+          "new": "신규: {{list}}.",
+          "includeLocation": "위치 포함",
+          "copy": "콤스용 복사",
+          "copied": "복사됨",
+          "copyFailed": "복사하지 못했어요. 줄을 선택해 직접 복사하세요."
+        },
+        "tagDangerous": "{{name}} (위험)",
+        "since": {
+          "title": "지난 붙여넣기 이후:",
+          "none": "변화 없음",
+          "nowOnGrid": "{{name}}이(가) 이제 내 그리드에 있어요.",
+          "nowOnGrid_shared": "{{name}}이(가) 이제 그리드에 있어요.",
+          "closer": "{{name}}이(가) 더 가까워졌어요.",
+          "added_other": "{{name}} {{count}}척 추가.",
+          "fewer_other": "{{name}} {{count}}척 감소.",
+          "joined_other": "{{names}} 입장.",
+          "left_other": "{{names}} 퇴장."
+        },
+        "threats": {
+          "title": "위협",
+          "titleShip": "내 {{ship}}에 대한 위협",
+          "meta": "내 그리드 {{grid}}, 그 외 스캔 {{scan}}",
+          "meta_shared": "그리드 {{grid}}, 그 외 스캔 {{scan}}",
+          "onScan": "스캔",
+          "kill": "킬 {{age}}",
+          "openKill": "킬메일 열기: {{pilot}}, {{hull}}, {{age}}"
+        },
+        "concern": {
+          "pin": "나를 묶을 수 있음",
+          "pin_shared": "묶을 수 있음",
+          "more": "증원 가능",
+          "hurt": "나를 공격할 수 있음",
+          "hurt_shared": "공격 가능"
+        },
+        "change": {
+          "nowOnGrid": "이제 그리드",
+          "added": "추가됨",
+          "fewer_other": "{{count}}척 감소"
+        },
+        "changeShip": "변경",
+        "who": {
+          "title": "로컬에 누가 있나",
+          "meta": "{{pilots}}, {{corporations}}",
+          "corporations_other": "코퍼레이션 {{count}}곳",
+          "others": "기타",
+          "noneDangerous": "위험 없음"
+        },
+        "all": {
+          "title": "D-스캔 전체",
+          "titleCount": "D-스캔 전체 ({{total}})",
+          "onGrid": "내 그리드",
+          "onGrid_shared": "그리드",
+          "offGrid": "스캔에 있고 내 그리드 밖",
+          "offGrid_shared": "스캔에 있고 그리드 밖",
+          "ship": "함선",
+          "class": "종류",
+          "distance": "거리",
+          "gone": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요.",
+          "gone_shared": "이번 스캔에 없음: {{list}}. 떠났거나 스캔 범위나 각도 밖일 수 있어요."
+        },
+        "fleet": {
+          "title": "내 플릿",
+          "none": "없음",
+          "paste": "플릿을 붙여넣어 숨기기",
+          "clear": "지우기",
+          "hint": "플릿 창에서 전원을 선택해 복사한 뒤 여기에 붙여넣으세요. 파일럿 이름만 있어도 돼요. 이번 세션에만 보관돼요.",
+          "label": "플릿 구성원",
+          "hide_other": "{{count}}명 숨기기"
+        },
+        "add": {
+          "scanTitle": "D-스캔 추가",
+          "scanHint": "주변에 무엇이 있는지 보여줘요. 게임에서 스캔한 뒤 Ctrl+A, Ctrl+C로 복사해 이 페이지 아무 곳에나 붙여넣으세요.",
+          "localTitle": "로컬 추가",
+          "localHint": "누가 위험한지 보여줘요. 게임에서 로컬 구성원 목록의 이름을 클릭하고 Ctrl+A, Ctrl+C를 누른 뒤 이 페이지 아무 곳에나 붙여넣으세요."
+        },
+        "folded_other": "그 외 {{count}}명 (낮음 또는 조용)"
+      }
     },
     "pickSystem": "항성계 선택",
     "currentSystem": "{{system}} (현재 항성계)",

@@ -27,6 +27,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/app/useGrantedScopes', () => ({
   useEndpointsGranted: () => mocks.granted,
+  useCharacterLacksEndpoints: () => false,
   useGrantedScopes: () => undefined,
 }));
 vi.mock('@/stores/activeCharacter', () => ({
@@ -79,6 +80,7 @@ vi.mock('./useHereSpace', () => ({
 }));
 
 import { PilotLookupPanel } from './PilotLookupPanel';
+import { resetScanReport } from './report/reportStore';
 
 const PROFILE = {
   characterId: 42,
@@ -129,6 +131,7 @@ function renderTab(url = '/travel/pilot') {
 
 describe('PilotLookupPanel', () => {
   beforeEach(() => {
+    resetScanReport();
     usePublicInfoModalStore.getState().clear();
     vi.resetAllMocks();
     mocks.hereSpace = null;
@@ -360,7 +363,7 @@ describe('PilotLookupPanel', () => {
         getData: () => ['Alpha One', 'Beta Two', 'Gamma Three'].join(String.fromCharCode(10)),
       },
     });
-    expect(await screen.findByText('3 names, Local list')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
     const box = screen.getByRole('combobox', { name: 'Pilot' });
 
     fireEvent.change(box, { target: { value: 'some pilot' } });
@@ -369,7 +372,7 @@ describe('PilotLookupPanel', () => {
     await waitFor(() =>
       expect(usePublicInfoModalStore.getState().request).toEqual({ kind: 'character', id: 42 })
     );
-    expect(screen.queryByText('3 names, Local list')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy();
   });
 
   describe('a name box with one name per line', () => {
@@ -392,11 +395,11 @@ describe('PilotLookupPanel', () => {
       fireEvent.change(box, { target: { value: 'Alpha One' + NL + 'Beta Two' } });
 
       expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(true);
-      expect(screen.queryByText('2 names, Local list')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
       expect(mocks.resolvePilotByName).not.toHaveBeenCalled();
 
       fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
-      expect(await screen.findByText('2 names, Local list')).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
     });
 
     it('swaps one open pilot for the list when a second name is added', async () => {
@@ -406,7 +409,7 @@ describe('PilotLookupPanel', () => {
       fireEvent.change(box, { target: { value: 'Some Pilot' + NL + 'Beta Two' } });
       fireEvent.keyDown(box, { key: 'Enter', ctrlKey: true });
 
-      expect(await screen.findByText('2 names, Local list')).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
       expect(screen.queryByRole('heading', { name: 'Some Pilot' })).toBeNull();
       await waitFor(() => expect(probe.search).toBe(''));
     });
@@ -417,7 +420,7 @@ describe('PilotLookupPanel', () => {
         target: { value: 'Alpha One' + NL + 'Beta Two' + NL + 'Gamma Three' },
       });
       fireEvent.click(screen.getByRole('button', { name: 'Look up' }));
-      expect(await screen.findByText('3 names, Local list')).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
     });
 
     it('says so when a line does not look like a pilot name', async () => {
@@ -429,7 +432,7 @@ describe('PilotLookupPanel', () => {
       expect(
         await screen.findByText(/One of the lines doesn't look like a pilot name/)
       ).toBeTruthy();
-      expect(screen.queryByText('2 names, Local list')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull();
     });
 
     it('suggests for the line being typed and fills only that line', async () => {
@@ -468,7 +471,7 @@ describe('PilotLookupPanel', () => {
     fireEvent.paste(screen.getByRole('combobox', { name: 'Pilot' }), {
       clipboardData: { getData: () => ['Alpha One', 'Beta Two'].join(String.fromCharCode(10)) },
     });
-    expect(await screen.findByText('2 names, Local list')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Clear' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Copy Share Link' })).toBeNull();
   });
 

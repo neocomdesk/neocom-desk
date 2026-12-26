@@ -19,9 +19,15 @@ export interface OwnShipPickerProps {
   typeId: number | null;
   autoTypeId: number | null;
   onChange: (typeId: number | null) => void;
+  compact?: boolean;
 }
 
-export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerProps) {
+export function OwnShipPicker({
+  typeId,
+  autoTypeId,
+  onChange,
+  compact = false,
+}: OwnShipPickerProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
@@ -85,7 +91,9 @@ export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerPro
   const label = t('travel.pilot.dscan.ownShip.label');
 
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+    <div
+      className={cx('flex flex-wrap items-center gap-x-2 gap-y-1', compact ? 'text-xs' : 'text-sm')}
+    >
       <span className="text-text-dim">{label}:</span>
       {editing ? (
         <div className="relative w-64 max-w-full">
@@ -124,6 +132,28 @@ export function OwnShipPicker({ typeId, autoTypeId, onChange }: OwnShipPickerPro
             ))}
           </ul>
         </div>
+      ) : compact ? (
+        <>
+          <span className="text-text">{shownName ?? t('travel.pilot.dscan.ownShip.notSet')}</span>
+          <button
+            ref={editButtonRef}
+            type="button"
+            aria-label={t('travel.pilot.dscan.ownShip.editLabel', {
+              name: shownName ?? t('travel.pilot.dscan.ownShip.notSet'),
+            })}
+            className={cx(focusRingClassName, 'text-accent underline')}
+            onClick={() => setQuery('')}
+          >
+            {t('travel.pilot.report.changeShip')}
+          </button>
+          {typeId !== null && (
+            <button type="button" className={textActionClassName()} onClick={() => onChange(null)}>
+              {autoTypeId !== null
+                ? t('travel.pilot.dscan.ownShip.useCurrent')
+                : t('travel.pilot.dscan.ownShip.clear')}
+            </button>
+          )}
+        </>
       ) : (
         <>
           <button
