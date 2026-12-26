@@ -395,6 +395,12 @@ describe('ResultsSummary: hauling', () => {
     expect(screen.getByText('-6,000')).toBeInTheDocument();
   });
 
+  it('says so when the product is hauled too', () => {
+    const rate = { ...hauling.rate, includeProduct: true };
+    renderSummary({ result: { ...RESULT, hauling: { ...hauling, rate } } });
+    expect(screen.getByText('Hauling, product too')).toBeInTheDocument();
+  });
+
   it('says "at least" when a volume is unknown', () => {
     renderSummary({ result: { ...RESULT, hauling: { ...hauling, anyUnknown: true } } });
     expect(screen.getByText(/at least 50 m³ × 120/i)).toBeInTheDocument();

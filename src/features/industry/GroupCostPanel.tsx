@@ -158,6 +158,9 @@ export function GroupCostPanel({ view, plans, catalog, pi, groupVolume }: GroupC
           />
         </ValueList>
       </IskFigureGroup>
+      {rollup.hauling && (
+        <p className="mt-2 text-xs text-text-dim">{t('industry.haulingNotInBuying')}</p>
+      )}
       {plans.length > 0 && schedule && (
         <div className="mt-2">
           <PlanScheduleLine plan={schedule} />

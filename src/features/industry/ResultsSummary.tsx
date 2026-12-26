@@ -306,7 +306,11 @@ export function ResultsSummary({
           <CostRow
             label={
               <span className="flex flex-wrap items-baseline gap-x-1.5">
-                {t('industry.hauling')}
+                {t(
+                  result.hauling.rate.includeProduct
+                    ? 'industry.haulingWithProduct'
+                    : 'industry.hauling'
+                )}
                 <span className="font-normal tracking-normal normal-case tabular-nums">
                   {haulingMath(result.hauling, t)}
                 </span>
