@@ -197,7 +197,7 @@ describe('pricingSourcesForHub', () => {
     expect(jita(99)).toEqual([]);
   });
 
-  it('never prices from an auction, a PLEX barter or an item barter — neither has an ask a buyer can just pay', () => {
+  it('never prices from an auction, a PLEX barter or an item barter — none has an ask a buyer can just pay', () => {
     const bpcRows = [
       row({ typeId: 10, regionId: JITA.regionId, price: 10, isAuction: true, buyout: 20 }),
       row({ typeId: 10, regionId: JITA.regionId, price: 30, requestedPlex: 5 }),

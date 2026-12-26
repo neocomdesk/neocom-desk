@@ -5,8 +5,8 @@ import { CONTRACT_ISK_CENTS_BELOW, formatIskAuto } from '@/lib/isk';
 import { PublicContractDetailModal } from '@/features/contracts/PublicContractDetailModal';
 import { bpcPerRunCheck } from '@/engine/contracts/bpcPerRunCheck';
 import {
+  asksOnlyGoods,
   effectivePrice,
-  iskAsk,
   iskPerRun,
   type BpcContractRow,
 } from '@/engine/contracts/bpcSearch';
@@ -46,11 +46,11 @@ export function BpcContractModal({
       : formatIskAuto(row.price, CONTRACT_ISK_CENTS_BELOW);
 
   const goodsLabel = t('contractSearch.unpricedOfferMarker');
-  const priceLabel = !row.requestsItems
-    ? askLabel
-    : row.requestedPlex || iskAsk(row) > 0
+  const priceLabel = asksOnlyGoods(row)
+    ? goodsLabel
+    : row.requestsItems
       ? `${askLabel} · ${goodsLabel}`
-      : goodsLabel;
+      : askLabel;
 
   const check = useMemo(() => bpcPerRunCheck(row, comparables), [row, comparables]);
   const perRun = iskPerRun(effectivePrice(row), row.runs, row.quantity, row.isMultiType);
@@ -79,6 +79,7 @@ export function BpcContractModal({
         { label: t('bpcContracts.qtyLabel'), value: String(row.quantity) },
       ]}
       bpcCheck={check}
+      requestsItems={row.requestsItems}
       searchedTypeIds={searchedTypeIds}
       onClose={onClose}
     />

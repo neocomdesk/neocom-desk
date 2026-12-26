@@ -73,6 +73,7 @@ export interface PublicContractDetailModalProps {
   askingIsk?: number | null;
   searchedTypeIds?: ReadonlySet<number> | null;
   bpcCheck?: BpcPerRunCheck | null;
+  requestsItems?: boolean;
   flag?: ContractFlag | null;
   flagMultiple?: number;
   defaultPriceSide?: PriceSide;
@@ -99,6 +100,7 @@ export function PublicContractDetailModal({
   askingIsk = null,
   searchedTypeIds = null,
   bpcCheck,
+  requestsItems = false,
   flag = null,
   flagMultiple,
   defaultPriceSide = 'sell',
@@ -143,7 +145,6 @@ export function PublicContractDetailModal({
   );
   const included = lines.filter((line) => line.isIncluded);
   const requested = lines.filter((line) => !line.isIncluded);
-  const asksForGoods = requested.some((line) => line.typeId !== PLEX_TYPE_ID);
   const shownLines = abyssalOnly ? lines.filter((line) => isAbyssalType?.(line.typeId)) : lines;
   const shownIncluded = shownLines.filter((line) => line.isIncluded);
   const shownRequested = shownLines.filter((line) => !line.isIncluded);
@@ -330,10 +331,7 @@ export function PublicContractDetailModal({
           />
         )}
 
-        {bpcCheck !== undefined &&
-          !(bpcCheck === null && (asksForGoods || items === undefined)) && (
-            <BpcPriceCheck check={bpcCheck} />
-          )}
+        {bpcCheck !== undefined && !requestsItems && <BpcPriceCheck check={bpcCheck} />}
         {priceCheck && <ContractPriceCheck {...priceCheck} />}
         {flagNotes.length > 0 && (
           <p className="flex items-start gap-2 text-sm">

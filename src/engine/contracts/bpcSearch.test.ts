@@ -11,6 +11,7 @@ import {
   cheapestByRegion,
   effectivePrice,
   iskAsk,
+  asksOnlyGoods,
   iskPerRun,
   listedBlueprintTypeOptions,
   lpOfferToSearchRow,
@@ -177,6 +178,13 @@ describe('a contract that asks for items', () => {
     const auction = row({ isAuction: true, buyout: 9, requestsItems: true });
     expect(effectivePrice(auction)).toBe(0);
     expect(iskAsk(auction)).toBe(9);
+  });
+
+  it('asks only for goods when it wants neither ISK nor PLEX', () => {
+    expect(asksOnlyGoods(row({ price: 0, requestsItems: true }))).toBe(true);
+    expect(asksOnlyGoods(bait)).toBe(false);
+    expect(asksOnlyGoods(row({ price: 0, requestsItems: true, requestedPlex: 5 }))).toBe(false);
+    expect(asksOnlyGoods(row({ price: 0 }))).toBe(false);
   });
 
   it('passes a maxPrice filter, since its full cost is unknown', () => {

@@ -362,6 +362,10 @@ export function iskAsk(row: BpcContractRow): number {
   return row.buyout ?? row.price;
 }
 
+export function asksOnlyGoods(row: BpcContractRow): boolean {
+  return row.requestsItems === true && !row.requestedPlex && !(iskAsk(row) > 0);
+}
+
 export function iskPerRun(
   price: number,
   runs: number,

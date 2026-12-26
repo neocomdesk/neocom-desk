@@ -1063,6 +1063,7 @@ export function ContractSearchPanel({ mode, onStatusChange }: ContractSearchPane
           }
           searchedTypeIds={typeIds}
           bpcCheck={selectedBpcCheck}
+          requestsItems={selectedRow.requestsItems}
           flag={flagFor(selectedRow)}
           flagMultiple={itemFlagMultiple}
           {...(belowMarket && belowMarketState.status === 'ready'
