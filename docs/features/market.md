@@ -557,7 +557,7 @@ Summary
 ### Engine
 
 - `engine/loyalty/offerProfit.ts`: `profit = revenue - salesTax - brokerFee - iskCost - requiredItemsCost - buildCost`; `iskPerLp = profit/lpCost`; broker fee only on sell basis, once per redemption (100 ISK min per stack); sales tax both bases; fees from `engine/industry/fees.ts`. `affordableLp = playerLp >= lpCost`. Decision `20260914-213119-lp-offer-profit-nets-market-fees-one-redemption`.
-- `features/loyalty/offerRows.ts` `computeLoyaltyOfferRows`: blueprint offers via `buildVsBuy` (cost side only, 1 run), plain items at hub price; required items priced at sell side.
+- `features/loyalty/offerRows.ts` `computeLoyaltyOfferRows`: blueprint offers via `buildVsBuy` (cost side only, `offer.quantity` runs; revenue covers every run), plain items at hub price; required items priced at sell side.
 - `engine/loyalty/marketLpValue.ts`: market LP Value per corp = median of top-5 offers' ISK/LP with iskPerLp>0 and hub sell volume >= 5 x quantity per redemption (`MIN_DEPTH_REDEMPTIONS`); needs >=3 qualifying else null. `lpRate(own, market)`: own LP Value wins if >0, else market, else null (unpriced, never 0).
 - `features/loyalty/marketLpValue.ts`: prices store untrained skills/no standing (rate errs low), remembered 15 min per corp+hub. `lpRates.ts` `loadLpRates` feeds Blueprint Acquisition (`features/industry/blueprintPurchaseOffers.ts`) and implant purchase (`features/fittings/implantPurchase.ts`); other consumers unverified. Decision `20261002-222635-lp-value-defaults-to-each-stores-market-rate`.
 - `engine/market/lpAcquisition.ts`: Appraisal's LP alternative — redemptions needed for pasted qty, total LP/ISK, affordable flag; ISK not scaled by Price Percent (`features/market/appraisalLpAcquisition.ts`).
