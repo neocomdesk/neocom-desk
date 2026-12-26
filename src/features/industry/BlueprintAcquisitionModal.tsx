@@ -200,7 +200,7 @@ export function BlueprintAcquisitionModal({
     `${hub.id}:${lpOffers.map((o) => o.offer_id).join(',')}`
   );
 
-  const neededRuns = currentTier?.pool?.neededRuns ?? currentTier?.neededRuns;
+  const neededRuns = currentTier?.neededRuns ?? currentTier?.pool?.neededRuns;
   const planRuns = useMemo(() => (neededRuns === undefined ? null : { neededRuns }), [neededRuns]);
 
   const rows = useMemo(

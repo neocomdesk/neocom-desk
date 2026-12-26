@@ -392,7 +392,7 @@ describe('acquisitionForLookup', () => {
       me: 10,
       te: 20,
       blueprintTypeID: 9841,
-      line: { unitPrice: null, owned: false },
+      line: { unitPrice: null, owned: false, neededRuns: 5 },
     });
   });
 
