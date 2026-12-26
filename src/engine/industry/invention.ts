@@ -56,6 +56,7 @@ export interface InventionQuoteInputs {
   skills: InventionSkillLevels;
   datacores: readonly InventionDatacoreInput[];
   copyJobFee: number | null;
+  t1CopyRuns?: number;
   inventionJobFee: number;
   decryptors: readonly InventionDecryptorInput[];
 }
@@ -73,16 +74,24 @@ export interface InventionTier {
   attemptCost: number | null;
   expectedCostPerCopy: number | null;
   expectedCostPerRun: number | null;
+  maxCopies?: number;
 }
 
 export interface InventionQuote {
   datacores: InventionDatacoreLine[];
   datacoreCost: number | null;
   copyJobFee: number | null;
+  t1CopyRuns?: number;
   inventionJobFee: number;
   chance: number;
   attemptCost: number | null;
   tiers: InventionTier[];
+}
+
+const ROUNDING_SLACK = 1e-9;
+
+export function expectedAttempts(copies: number, chance: number): number {
+  return Math.ceil(copies / chance - ROUNDING_SLACK);
 }
 
 function sumOrNull(values: readonly (number | null)[]): number | null {
@@ -119,6 +128,9 @@ function tierFor(
     attemptCost,
     expectedCostPerCopy,
     expectedCostPerRun: expectedCostPerCopy === null ? null : expectedCostPerCopy / runs,
+    ...(inputs.t1CopyRuns === undefined
+      ? {}
+      : { maxCopies: Math.floor(inputs.t1CopyRuns * chance + ROUNDING_SLACK) }),
   };
 }
 
@@ -133,6 +145,7 @@ export function inventionQuote(inputs: InventionQuoteInputs): InventionQuote {
     datacores,
     datacoreCost,
     copyJobFee: inputs.copyJobFee,
+    ...(inputs.t1CopyRuns === undefined ? {} : { t1CopyRuns: inputs.t1CopyRuns }),
     inventionJobFee: inputs.inventionJobFee,
     chance: inventionChance(inputs.baseProbability, inputs.skills),
     attemptCost,
@@ -152,6 +165,7 @@ export function inventionOffers(quote: InventionQuote): BpcOffer[] {
             quantity: 1,
             price: tier.expectedCostPerCopy,
             invented: true as const,
+            ...(tier.maxCopies === undefined ? {} : { maxCopies: tier.maxCopies }),
           },
         ]
   );

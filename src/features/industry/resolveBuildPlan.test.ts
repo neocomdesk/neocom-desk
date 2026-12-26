@@ -422,10 +422,39 @@ describe('invention as a blueprint source (issue #3990)', () => {
     expect(resolved.result!.totalCost).toBeGreaterThan(2_000);
   });
 
-  it('offers no invention without an owned T1 original', () => {
+  it('prices a T2 plan from owned T1 copies whose runs cover the attempts', () => {
     const resolved = resolveBuildPlan(
       plan(),
-      sources(catalog, { ownedBlueprints: [owned(50, 5, 0)], inventionMarket }),
+      sources(catalog, { ownedBlueprints: [owned(50, 2, 0)], inventionMarket }),
+      market
+    );
+    const [row] = acquisitionRows(resolved.result, 100);
+    expect(row!.unitPrice).toBeCloseTo(2_000.034, 1);
+    expect(row!.acquisitionTier).toMatchObject({ me: 2, te: 4, invented: true });
+  });
+
+  it('leaves T1 copies with too few runs out of the automatic choice, but prices a pick', () => {
+    const short = sources(catalog, { ownedBlueprints: [owned(50, 1, 0)], inventionMarket });
+    const [auto] = acquisitionRows(resolveBuildPlan(plan(), short, market).result, 100);
+    expect(auto!.unitPrice).toBeNull();
+    const picked = plan({
+      materialSourcing: {
+        100: { acquisitionTierOverride: { me: 2, te: 4, invented: { runs: 10 } } },
+      },
+    });
+    const [row] = acquisitionRows(resolveBuildPlan(picked, short, market).result, 100);
+    expect(row!.unitPrice).toBeCloseTo(2_000, 0);
+    expect(row!.acquisitionTier).toMatchObject({ invented: true });
+  });
+
+  it('offers no invention from T1 copies when only originals count', () => {
+    const resolved = resolveBuildPlan(
+      plan(),
+      sources(catalog, {
+        ownedBlueprints: [owned(50, 5, 0)],
+        inventionMarket,
+        inventFromOriginalsOnly: true,
+      }),
       market
     );
     const [row] = acquisitionRows(resolved.result, 100);

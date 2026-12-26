@@ -150,13 +150,45 @@ describe('inventionQuoteFor', () => {
     expect(result.quote.tiers[1]?.decryptor?.unitPrice).toBe(3_900_000);
   });
 
-  it('prices no copy job without an owned T1 original', () => {
-    const result = inventionQuoteFor(
-      T2_BP,
-      context({ ownedBlueprints: [{ type_id: T1_BP, runs: 5 }] })
-    )!;
+  it('prices no copy job without an owned T1 blueprint', () => {
+    const result = inventionQuoteFor(T2_BP, context({ ownedBlueprints: [] }))!;
     expect(result.quote.copyJobFee).toBeNull();
     expect(result.quote.attemptCost).toBeNull();
+  });
+
+  it('invents from owned T1 copies with no copy fee, adding up their runs', () => {
+    const { quote } = inventionQuoteFor(
+      T2_BP,
+      context({
+        ownedBlueprints: [
+          { type_id: T1_BP, runs: 5 },
+          { type_id: T1_BP, runs: 2 },
+          { type_id: 3000, runs: 9 },
+        ],
+      })
+    )!;
+    expect(quote.copyJobFee).toBe(0);
+    expect(quote.t1CopyRuns).toBe(7);
+    expect(quote.attemptCost).toBeCloseTo(4_376_000 + 2_850, 6);
+  });
+
+  it('ignores T1 copies when an original is owned', () => {
+    const withCopy = context({
+      ownedBlueprints: [
+        { type_id: T1_BP, runs: 5 },
+        { type_id: T1_BP, runs: -1 },
+      ],
+    });
+    expect(inventionQuoteFor(T2_BP, withCopy)).toEqual(inventionQuoteFor(T2_BP, context()));
+  });
+
+  it('ignores T1 copies when only originals count', () => {
+    const { quote } = inventionQuoteFor(
+      T2_BP,
+      context({ ownedBlueprints: [{ type_id: T1_BP, runs: 5 }], inventFromOriginalsOnly: true })
+    )!;
+    expect(quote.attemptCost).toBeNull();
+    expect(quote.t1CopyRuns).toBeUndefined();
   });
 
   it('cuts both fees by lab cost rigs at a structure', () => {

@@ -17,6 +17,41 @@ function costAtMe(me: number): number | null {
 }
 
 describe('selectBlueprintTier', () => {
+  describe('offers with a limited number of copies', () => {
+    const limited = {
+      me: 2,
+      te: 4,
+      runs: 10,
+      quantity: 1,
+      price: 50,
+      invented: true,
+      maxCopies: 1,
+    };
+    const base = {
+      ownedCopies: [],
+      materialCostAtMe: costAtMe,
+      bpcOffers: [],
+      bpoSellPrice: null,
+      extraOffers: [limited as typeof limited & { invented: true }],
+      assumedMeForUnowned: 0,
+    };
+
+    it('uses the offer while its copies cover the runs', () => {
+      expect(selectBlueprintTier({ ...base, neededRuns: 10 }).line).toMatchObject({
+        unitPrice: 50,
+        invented: true,
+      });
+    });
+
+    it('drops it when they do not, keeping a dearer offer at the same tier', () => {
+      expect(selectBlueprintTier({ ...base, neededRuns: 11 }).line?.unitPrice).toBeNull();
+      const contract = { me: 2, te: 4, runs: 20, quantity: 1, price: 900 };
+      expect(
+        selectBlueprintTier({ ...base, neededRuns: 11, bpcOffers: [contract] }).line
+      ).toMatchObject({ unitPrice: 900 });
+    });
+  });
+
   describe('copy-only blueprints (issue #6394)', () => {
     const base = {
       ownedCopies: [],

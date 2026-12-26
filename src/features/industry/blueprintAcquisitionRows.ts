@@ -1,5 +1,6 @@
 import { canAskToCopy } from '@/engine/communities/askToCopy';
 import type { BpcSearchRow } from '@/engine/contracts/bpcSearch';
+import { expectedAttempts } from '@/engine/industry/invention';
 import type { AcquisitionCommunitySource, MaterialSourcing } from '@/engine/industry/types';
 import {
   isCurrentPick,
@@ -26,6 +27,12 @@ export const ACQUISITION_SOURCE_GROUPS: readonly AcquisitionSourceGroup[] = [
   'invent',
 ];
 
+export interface T1CopyUse {
+  onHand: number;
+  needed: number;
+  short: boolean;
+}
+
 export interface AcquisitionRow {
   key: string;
   source: AcquisitionSource;
@@ -46,6 +53,7 @@ export interface AcquisitionRow {
   memberName: string | null;
   stale: boolean;
   coveredRuns: number | null;
+  t1Copies: T1CopyUse | null;
 }
 
 export interface AcquisitionRowsInput {
@@ -135,6 +143,7 @@ const BASE = {
   memberName: null,
   stale: false,
   coveredRuns: null,
+  t1Copies: null,
 } satisfies Omit<AcquisitionRow, 'key' | 'source' | 'row' | 'me' | 'te'>;
 
 function ownedRow(row: OwnedTierRow, index: number): AcquisitionRow {
@@ -230,12 +239,19 @@ function lpRow(row: LpOfferRow, index: number, runs: TierRuns | null): Acquisiti
   };
 }
 
+function t1CopyUse(row: InventTierRow, copies: number): T1CopyUse | null {
+  if (row.t1CopyRuns === undefined || !row.pickable) return null;
+  return {
+    onHand: row.t1CopyRuns,
+    needed: expectedAttempts(copies, row.chance),
+    short: copies > (row.maxCopies ?? Infinity),
+  };
+}
+
 function inventRow(row: InventTierRow, index: number, runs: TierRuns | null): AcquisitionRow {
   const perRun = row.expectedCostPerRun;
-  const planCost =
-    row.expectedCostPerCopy === null
-      ? null
-      : row.expectedCostPerCopy * purchasesFor(row.runs, runs);
+  const copies = purchasesFor(row.runs, runs);
+  const planCost = row.expectedCostPerCopy === null ? null : row.expectedCostPerCopy * copies;
   return {
     ...BASE,
     key: `invent:${row.decryptor?.typeID ?? 'none'}:${index}`,
@@ -249,6 +265,7 @@ function inventRow(row: InventTierRow, index: number, runs: TierRuns | null): Ac
     planCost,
     pickable: row.pickable,
     blocked: row.pickable ? null : 'unpriced',
+    t1Copies: t1CopyUse(row, copies),
   };
 }
 
@@ -269,7 +286,8 @@ function inventionPlanRow(row: InventionPlanTierRow, runs: TierRuns | null): Acq
   };
 }
 
-const autoPickable = (row: AcquisitionRow) => row.pickable && row.blocked === null;
+const autoPickable = (row: AcquisitionRow) =>
+  row.pickable && row.blocked === null && !row.t1Copies?.short;
 
 export function acquisitionRows(
   input: AcquisitionRowsInput,

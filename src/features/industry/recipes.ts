@@ -274,9 +274,9 @@ function inputsForOverride(
     bpoSellPrice: null,
     lastResortOffers: [],
     communityOffers: [],
-    extraOffers: inputs.extraOffers?.filter(
-      (offer) => offer.invented && offer.runs === invented.runs
-    ),
+    extraOffers: inputs.extraOffers
+      ?.filter((offer) => offer.invented && offer.runs === invented.runs)
+      .map((offer) => ({ ...offer, maxCopies: undefined })),
   };
 }
 

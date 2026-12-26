@@ -24,6 +24,7 @@ import { DEFAULT_PRICE_PERCENT } from '@/features/market/pricePercent';
 import { loadInvention, loadSkills } from '@/sde/loadSde';
 import type { InventionData, SkillType } from '@/sde/types';
 import { SCIENCE_SKILL_GROUP_ID } from '@/engine/industry/alphaIndustrySkills';
+import { sum } from '@/engine/math';
 import type { BlueprintCatalog } from './blueprintCatalog';
 
 const ENCRYPTION_SKILL_SUFFIX = 'Encryption Methods';
@@ -147,6 +148,7 @@ export interface InventionPricingContext {
   adjustedPrices: AdjustedPrices;
   copyingCostIndex: number;
   inventionCostIndex: number;
+  inventFromOriginalsOnly?: boolean;
 }
 
 export interface InventionQuoteResult {
@@ -183,9 +185,12 @@ export function inventionQuoteFor(
   const t1 = ctx.catalog.byBlueprintTypeID.get(recipe.t1BlueprintTypeID);
   const t2 = ctx.catalog.byBlueprintTypeID.get(blueprintTypeID);
   if (!t1 || !t2) return null;
-  const ownsT1Original = ctx.ownedBlueprints.some(
-    (b) => b.type_id === recipe.t1BlueprintTypeID && b.runs === -1
-  );
+  const ownedT1 = ctx.ownedBlueprints.filter((b) => b.type_id === recipe.t1BlueprintTypeID);
+  const ownsT1Original = ownedT1.some((b) => b.runs === -1);
+  const t1CopyRuns =
+    ownsT1Original || ctx.inventFromOriginalsOnly
+      ? 0
+      : sum(ownedT1.map((b) => Math.max(0, b.runs)));
   const fee = (builtBy: typeof t1.blueprint, index: number, job: ScienceJob) =>
     researchJobFee(builtBy, ctx.adjustedPrices, index, ctx.facility, ctx.facilityTaxPct, {
       rigCostBonusPct: scienceRigCostBonusPct(job, ctx),
@@ -199,7 +204,11 @@ export function inventionQuoteFor(
       ...d,
       unitPrice: ctx.market.unitPriceFor(d.typeID),
     })),
-    copyJobFee: ownsT1Original ? fee(t1.blueprint, ctx.copyingCostIndex, 'copying') : null,
+    ...(t1CopyRuns > 0
+      ? { copyJobFee: 0, t1CopyRuns }
+      : {
+          copyJobFee: ownsT1Original ? fee(t1.blueprint, ctx.copyingCostIndex, 'copying') : null,
+        }),
     inventionJobFee: fee(t2.blueprint, ctx.inventionCostIndex, 'invention'),
     decryptors: ctx.market.decryptors.map((d) => ({
       ...d,

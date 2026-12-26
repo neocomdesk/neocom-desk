@@ -120,6 +120,12 @@ export function useAcquisitionColumns({
         };
       if (row.source === 'community' && row.stale)
         return { text: t('industry.bpAcqStale'), tone: 'warning' };
+      if (row.t1Copies) {
+        const { onHand, needed, short } = row.t1Copies;
+        return short
+          ? { text: t('industry.bpAcqInventT1RunsShort', { onHand, needed }), tone: 'warning' }
+          : { text: t('industry.bpAcqInventT1Runs', { onHand, needed }), tone: 'dim' };
+      }
       if (row.source === 'invent') return { text: t('industry.bpAcqEstimate'), tone: 'dim' };
       if (row.row.kind === 'lp') {
         const lpRow = row.row;
@@ -157,7 +163,7 @@ export function useAcquisitionColumns({
         <span className="font-semibold tabular-nums">{isk(value)}</span>
         {sub && (
           <span
-            className={`text-[0.6875rem] ${sub.tone === 'warning' ? 'text-warning' : 'text-text-dim'}`}
+            className={`text-right text-[0.6875rem] ${sub.tone === 'warning' ? 'text-warning' : 'text-text-dim'}`}
           >
             {sub.text}
           </span>

@@ -287,6 +287,7 @@ Opened by "Change tier" / "Find blueprint" on a Blueprint row (top-level plan or
 
 - Trade hub select (modal-local; does not change the plan hub).
 - Sections: **Owned** (tiers by ME/TE with run counts, unlimited for BPO, corp copies when plan's Corp Assets on; "Use automatic selection instead" clears the override), **Contracts** (public BPC/BPO from Public Contract Offers snapshot; hub region by default or all regions; starting bid / bundle / barter flags; "See all in BPC Sourcing"), **Market** (region sell orders; Global Market Region handling; "NPC-seeded not told apart; market originals unresearched"), **LP Store** (offers from the Character's LP corps; ISK + LP + required items, turn-in cost or "turn-ins not priced"), **Manual** (ME, TE, price).
+- **Invent** (T2 only): one row per decryptor choice at expected cost. With a T1 original, an attempt includes a 1-run copy job. With only T1 copies, the copy fee is zero and the row compares runs on hand with the attempts needed; short rows warn, stay pickable, and are never the automatic choice or a quick pick (decision `20261226-162354`).
 - Each row: ME/TE, runs, price, per-run price, "Cheapest" tag, "Use this blueprint" (selected tag on current pick); sections truncate with "Showing X of Y".
 - Pick writes `acquisitionTierOverride` (+ `overridePrice` unless owned) on the blueprint's own `materialSourcing`; on the top-level plan also sets plan runs to the pick's coverage (`runsForPickedRow`, `onPickRuns`).
 - Loading spinners delayed 200 ms; each section has loading / unavailable / empty copy.
@@ -562,6 +563,7 @@ Plan page
 18. What happens when ESI scopes are missing? Blueprints scope: reauth banner, no owned tiers (assumed ME); assets: no owned detection; standings: base-standing note, broker at 0 standing; implants: note; search/structures scope: picker hint + "Log in again", typed Override still works; corp assets need Director role (chip disabled with tooltip). All routes ungated (`routeScopes.ts:97,118,119`).
 19. Why do groups sum two different "profit" figures? List row Profit = summed Sale Profitability (`computeGroupIndexStats`); group page headline = Acquisition Verdict savings (`groupRollupView.ts`). Gap, not a bug; documented under Gaps.
 20. How does a Retarget differ from Use group target? Retarget bulk-writes location lenses to checked plans and stores a `BuildGroupSnapshot`; "Use group target" quick-fills one plan from that snapshot (`buildGroupActions.ts:54`, `GroupTargetLink.tsx`). Not a standing policy.
+21. Can I invent from the T1 copies I already have? Yes. With no original, open the plan's blueprint picker: the Invent rows are priced with a free copy and show how many of your T1 runs the attempts use. If you have too few, the row says "Short"; you can still pick it, but the plan won't pick it for you. Market-Wide Build Opportunities counts originals only.
 
 ## 17. Improvement ideas
 

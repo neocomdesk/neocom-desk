@@ -20,7 +20,10 @@ vi.mock('./blueprintPurchaseOffers', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./blueprintPurchaseOffers')>()),
   loadBlueprintPurchaseOffers: vi.fn(),
 }));
-vi.mock('./inventionSources', () => ({ loadInventionMarket: vi.fn(() => Promise.resolve(null)) }));
+vi.mock('./inventionSources', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./inventionSources')>()),
+  loadInventionMarket: vi.fn(() => Promise.resolve(null)),
+}));
 vi.mock('./marketData', () => ({ loadMarketSnapshot: vi.fn() }));
 vi.mock('./buildPlanStore', () => ({ loadLatestBuildPlan: vi.fn() }));
 
@@ -28,6 +31,7 @@ import { loadLatestBuildPlan } from './buildPlanStore';
 import { loadBlueprintPurchaseOffers, type BlueprintOffersLookup } from './blueprintPurchaseOffers';
 import { loadBpcContractRows } from './buildPlanPricingInputs';
 import { loadActivityFacilityDefaults } from './facilityDefaults';
+import { loadInventionMarket } from './inventionSources';
 import { loadMarketSnapshot } from './marketData';
 import { priceCandidatesAsPlans, type MarketWidePlanCandidate } from './marketWidePlanPricing';
 
@@ -182,6 +186,57 @@ describe('priceCandidatesAsPlans', () => {
       systemCostIndex: 0,
     } as unknown as Awaited<ReturnType<typeof loadMarketSnapshot>>);
     expect(await priceCandidatesAsPlans([candidate()], context)).toEqual([]);
+  });
+
+  it('prices invention from an owned T1 original, never from T1 copies', async () => {
+    const T1_BLUEPRINT = 801;
+    const t1Entry = { ...ENTRY, blueprintTypeID: T1_BLUEPRINT, productTypeID: 800 };
+    const catalog: BlueprintCatalog = {
+      ...CATALOG,
+      byBlueprintTypeID: new Map([
+        [BLUEPRINT, ENTRY],
+        [T1_BLUEPRINT, t1Entry],
+      ]),
+    };
+    vi.mocked(loadBlueprintPurchaseOffers).mockResolvedValue(() => []);
+    vi.mocked(loadInventionMarket).mockResolvedValue({
+      recipeFor: (id) =>
+        id === BLUEPRINT
+          ? {
+              t1BlueprintTypeID: T1_BLUEPRINT,
+              baseProbability: 0.5,
+              baseRuns: 10,
+              copyTime: 600,
+              inventionTime: 6000,
+              datacores: [{ typeID: 902, quantity: 1 }],
+              scienceSkills: [],
+              encryptionSkill: null,
+            }
+          : null,
+      decryptors: [],
+      unitPriceFor: () => 1_000,
+    });
+    vi.mocked(loadMarketSnapshot).mockResolvedValue({
+      hubPrices: { [PRODUCT]: 1_000_000, [TRITANIUM]: 5 },
+      hubBuyPrices: {},
+      hubSellVolumes: {},
+      adjustedPrices: {},
+      systemCostIndex: 0,
+      copyingCostIndex: 0,
+      inventionCostIndex: 0,
+    } as unknown as Awaited<ReturnType<typeof loadMarketSnapshot>>);
+    const priceOwning = (runs: number) =>
+      priceCandidatesAsPlans([candidate()], {
+        ...context,
+        catalog,
+        research: {
+          owned: [{ ...OWNED_ORIGINAL, type_id: T1_BLUEPRINT, runs }],
+          assumedMe: 0,
+          assumedTe: 0,
+        },
+      });
+    expect(await priceOwning(-1)).toHaveLength(1);
+    expect(await priceOwning(100)).toEqual([]);
   });
 
   it('reads every price, offer and contract once for the whole scan', async () => {
