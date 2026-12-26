@@ -16845,7 +16845,7 @@
     "profitBasisFree": "免费",
     "profitBasisHint": "转售价值按你持有的材料现在出售能得到的价格计费。免费则视为零成本。适用于建造计划列表和每个计划。",
     "haulingRateLabel": "运输成本（每 m³ 的 ISK）",
-    "haulingRateHint": "按你购买的材料体积，把运输费计入每个计划、分组和排名。留空则不计运输费。",
+    "haulingRateHint": "按你购买的材料体积，把运输费计入每个方案、分组和排名。留空则不计运输费。",
     "haulingProductLabel": "同时运输产品",
     "haulingProductHint": "还会按产品的打包体积计费，用于运往市场。",
     "piSellAtHint": "行星开发在哪里为产出定价和出售。军团回购支付此中心价格的一定百分比。",
