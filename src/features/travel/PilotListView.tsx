@@ -172,6 +172,10 @@ export function PilotListView({
     ? ['highsec', 'lowsec', 'nullsec', 'wormhole']
     : ['highsec', 'lowsec', 'nullsec'];
 
+  const anyStale = found.some(
+    (row) => row.kills.kind === 'ready' && row.kills.staleSinceMs !== undefined
+  );
+
   const columns = (showAffiliation: boolean): DataTableColumn<PilotListRow>[] => [
     {
       id: 'pilot',
@@ -240,13 +244,17 @@ export function PilotListView({
               .join(', ');
       },
     },
-    {
-      id: 'asOf',
-      header: t('travel.pilot.list.asOf'),
-      phoneHidden: true,
-      headerCellClassName: COUNT_COLUMN_WIDTH,
-      render: (row) => <StaleKillsBadge row={row} />,
-    },
+    ...(anyStale
+      ? [
+          {
+            id: 'asOf',
+            header: t('travel.pilot.list.asOf'),
+            phoneHidden: true,
+            headerCellClassName: COUNT_COLUMN_WIDTH,
+            render: (row: PilotListRow) => <StaleKillsBadge row={row} />,
+          },
+        ]
+      : []),
   ];
 
   const flewOf = (row: PilotListRow): string | null => {

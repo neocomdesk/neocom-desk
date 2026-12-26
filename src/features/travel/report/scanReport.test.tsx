@@ -13,6 +13,7 @@ import { resetScanReport, useScanReport } from './reportStore';
 const mocks = vi.hoisted(() => ({
   localFails: 0,
   openKillmail: vi.fn(),
+  readEsiFleet: vi.fn(),
   rows: new Map<string, unknown>(),
   characterId: null as number | null,
   location: null as number | null,
@@ -23,6 +24,7 @@ vi.mock('@/features/character/location', async (importOriginal) => ({
   loadCharacterSolarSystemId: async () => mocks.location,
 }));
 
+vi.mock('./readEsiFleet', () => ({ readEsiFleet: mocks.readEsiFleet }));
 vi.mock('@/app/useGrantedScopes', () => ({
   useEndpointsGranted: () => true,
   useCharacterLacksEndpoints: () => false,
@@ -166,6 +168,7 @@ beforeEach(async () => {
   resetScanReport();
   mocks.rows.clear();
   mocks.openKillmail.mockReset();
+  mocks.readEsiFleet.mockReset().mockResolvedValue({ kind: 'none' });
   mocks.localFails = 0;
   vi.useRealTimers();
   mocks.characterId = null;
@@ -577,10 +580,55 @@ describe('the comms line and fleet controls', () => {
     expect(comms()).toMatch(/Sabre 18 km\. Local 3, 2 dangerous\. New:/);
   });
 
-  it('names the fleet clear button after what it clears', async () => {
+  const gang = (...names: string[]) => ({
+    kind: 'boss' as const,
+    members: names.map((name) => ({ name, system: 'Amamake', shipTypeId: 11 })),
+  });
+
+  it('hides the fleet by itself when you are its boss, and shows it on request', async () => {
+    mocks.characterId = 1;
+    mocks.readEsiFleet.mockResolvedValue(gang('Vex Harrow'));
+    const names = know(pilot('Vex Harrow', true), pilot('Ibo Kes', false));
+    show();
+    paste(scan(SABRE, stiletto('12 km')));
+    paste(names.join('\n'));
+    expect(await screen.findByText('1 pilot hidden')).toBeTruthy();
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('0 of 1'));
+    expect(comms()).not.toContain('Sabre');
+    fireEvent.click(screen.getByRole('button', { name: 'Show fleet' }));
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('1 of 2'));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide fleet' }));
+    await waitFor(() => expect(fact('Dangerous pilots').textContent).toContain('0 of 1'));
+  });
+
+  it('asks a fleet member to paste the fleet, and reads EVE once a minute at most', async () => {
+    mocks.characterId = 1;
+    mocks.readEsiFleet.mockResolvedValue({ kind: 'member' });
     show();
     paste(scan(SABRE));
-    useScanReport.getState().setFleet([{ name: 'Vex', system: null, shipTypeId: null }]);
-    expect(await screen.findByRole('button', { name: 'Clear fleet' })).toBeTruthy();
+    paste(scan(SABRE, stiletto('12 km')));
+    expect(await screen.findByText('You\u2019re in a fleet.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Paste names to hide them' })).toBeTruthy();
+    expect(mocks.readEsiFleet).toHaveBeenCalledTimes(1);
+  });
+
+  it('warns when a copied fleet tree has closed squads and holds no ships', async () => {
+    show();
+    paste(scan(SABRE));
+    fireEvent.click(await screen.findByRole('button', { name: 'Paste fleet to hide it' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Fleet members' }), {
+      target: { value: '-Fleet (2)\n Vex Harrow\n    -Wing 1 (1)\n     (no commander)' },
+    });
+    expect(await screen.findByText(/1 pilot is not in this copy/)).toBeTruthy();
+    expect(screen.getByText(/only the names are hidden/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Hide 1 pilot' })).toBeTruthy();
+  });
+
+  it('shows a pasted fleet again on request', async () => {
+    show();
+    paste(scan(SABRE));
+    act(() => useScanReport.getState().setFleet([{ name: 'Vex', system: null, shipTypeId: null }]));
+    fireEvent.click(await screen.findByRole('button', { name: 'Show fleet' }));
+    expect(screen.getByRole('button', { name: 'Paste fleet to hide it' })).toBeTruthy();
   });
 });

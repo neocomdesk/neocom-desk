@@ -31,7 +31,7 @@ Glossary (GLOSSARY.md): **Pilot Lookup** - portrait, corporation, alliance, char
 - **Summary:** Can pin you, Can bring more, Dangerous pilots. A missing half reads "?". "Since last paste" lists what changed, and the rows of new pilots, new threats and threats now on grid are tinted; a new pilot is never folded away. "Copy for comms" copies the shown line (400 chars at most, EVE time, never where you are in the system).
 - **Threats:** one row per hull that can pin, bring more or hurt your ship, ships on grid first, with Local pilots seen flying that hull and their killmail.
 - **Local:** the pilot list. Over 15 pilots, Low and Quiet ones fold away and a "Who is in Local" strip counts the biggest corporations.
-- **Fleet:** pasted fleet pilots and their ships are left out, for this session only. A member's ship is removed only when the paste puts them in the report's system; your own ship is never removed.
+- **Fleet:** a fleet you are boss of is read from ESI on each paste and left out by itself ("Show fleet" undoes it); as a member the header asks for the names from the Fleet chat member list, since ESI lists the pilots only to the boss and the fleet window shows a member only part of the tree. A copied fleet window (names) and Fleet Composition window (names, system, ship) are read too; the dialog says when pilots are missing or there are no ships. Pasted fleet pilots win over ESI and last for this session. A member's ship is removed only when they are in the report's system and not docked; your own ship is never removed.
 - **Comms after new arrivals:** a latest Local with new pilots names them and drops the "On scan" list and corporation names.
 - **Everything on D-Scan:** every ship with its distance, then the role board, worth, wormhole sizes and the cloaked-ship caveat.
 - **Compare:** the last scan and the last Local names stay on this device (`dscan.lastScan`, `local.lastPaste`; `scanHistory.ts`). Only your own report reads or writes them.
@@ -215,6 +215,7 @@ Folder is `features/travel/`, where the tab lives.
 | Exact-name lookup, profile, stats, kills, fits | none (public ESI, zKillboard, ESI killmail) | n/a; page still needs a signed-in Character |
 | Name suggestions | `esi-search.search_structures.v1` (`getCharacterSearch`) | hint text only; no Grant button |
 | Scan report, default "Your ship" | `esi-location.read_ship_type.v1` (`getCharacterShip`, Permission "Current ship", default-on) via `useCharacterShipTypeId` (`features/character/ship.ts`, 90 s cache) | `needsScope`: existing Grant flow, pick a hull by hand; a 403 never trips the re-auth banner |
+| Scan report, your fleet | `esi-fleets.read_fleet.v1` (`getCharacterFleet`, `getFleetMembers`, Permission "Fleet", default-on) via `report/useEsiFleet.ts`; at most once a minute unless you are boss | nothing is read; the header offers the paste |
 
 ## Test coverage map
 

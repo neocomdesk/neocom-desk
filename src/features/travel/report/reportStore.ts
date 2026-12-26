@@ -3,6 +3,7 @@ import type { FleetMember } from '@/engine/pilotList/fleetPaste';
 import type { StoredLocal } from '@/engine/pilotList/localDiff';
 import type { DscanPaste, LocalPaste, PilotPaste } from '@/engine/pilotList/parsePilotPaste';
 import type { StoredScan } from '@/engine/pilotList/scanCompare';
+import type { EsiFleet } from './readEsiFleet';
 
 export type HalfKind = 'local' | 'scan';
 
@@ -43,6 +44,8 @@ interface ReportState extends ReportHalves {
   latest: HalfKind | null;
   handledKeys: ReadonlySet<string>;
   fleet: FleetMember[];
+  esiFleet: EsiFleet;
+  showOwnFleet: boolean;
   add: (paste: PilotPaste, preset?: Preset) => void;
   clear: () => void;
   drop: (kind: HalfKind, id: number) => void;
@@ -51,6 +54,8 @@ interface ReportState extends ReportHalves {
   setPreviousLocal: (id: number, previous: StoredLocal | null) => void;
   setPreviousScan: (id: number, previous: StoredScan | null) => void;
   setFleet: (fleet: FleetMember[]) => void;
+  setEsiFleet: (fleet: EsiFleet) => void;
+  setShowOwnFleet: (show: boolean) => void;
 }
 
 let nextId = 0;
@@ -67,6 +72,8 @@ export const useScanReport = create<ReportState>((set) => ({
   latest: null,
   handledKeys: new Set(),
   fleet: [],
+  esiFleet: { kind: 'none' },
+  showOwnFleet: false,
   add: (paste, preset) => {
     const base = {
       id: (nextId += 1),
@@ -99,7 +106,20 @@ export const useScanReport = create<ReportState>((set) => ({
   setPreviousScan: (id, previous) =>
     set((state) => ({ scan: patch(state.scan, id, { previous }) })),
   setFleet: (fleet) => set({ fleet }),
+  setEsiFleet: (esiFleet) => set({ esiFleet }),
+  setShowOwnFleet: (showOwnFleet) => set({ showOwnFleet }),
 }));
+
+const NO_FLEET: readonly FleetMember[] = [];
+
+export function useHiddenFleet(): readonly FleetMember[] {
+  return useScanReport((state) => {
+    if (state.fleet.length > 0) return state.fleet;
+    return state.esiFleet.kind === 'boss' && !state.showOwnFleet
+      ? state.esiFleet.members
+      : NO_FLEET;
+  });
+}
 
 export function resetScanReport(): void {
   for (const reset of resetters) reset();
@@ -109,5 +129,7 @@ export function resetScanReport(): void {
     latest: null,
     handledKeys: new Set(),
     fleet: [],
+    esiFleet: { kind: 'none' },
+    showOwnFleet: false,
   });
 }

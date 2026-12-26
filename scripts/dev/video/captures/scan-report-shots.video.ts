@@ -110,7 +110,37 @@ const killById = (id: number) => {
   return pilot && killsOf(pilot).find((kill) => kill.killmail_id === id);
 };
 
+let fleetRole: 'boss' | 'member' | null = null;
+
 async function install(page: Page) {
+  await page.route(/\/characters\/\d+\/fleet\/?(\?|$)/, (route) => {
+    const own = Number(/characters\/(\d+)/.exec(route.request().url())?.[1]);
+    return fleetRole === null
+      ? route.fulfill({ status: 404, json: { error: 'Character is not in a fleet' } })
+      : route.fulfill({
+          json: {
+            fleet_id: 1,
+            fleet_boss_id: fleetRole === 'boss' ? own : mira.id,
+            role: 'squad_member',
+            wing_id: 1,
+            squad_id: 1,
+          },
+        });
+  });
+  await page.route(/\/fleets\/1\/members/, (route) =>
+    route.fulfill({
+      json: [mira, ibo].map(({ id }) => ({
+        character_id: id,
+        ship_type_id: HULL.loki,
+        solar_system_id: AMAMAKE,
+        join_time: new Date(LOADED_AT).toISOString(),
+        role: 'squad_member',
+        takes_fleet_warp: true,
+        wing_id: 1,
+        squad_id: 1,
+      })),
+    })
+  );
   await page.route(/\/universe\/ids\/?(\?|$)/, (route) =>
     route.fulfill({ json: { characters: PILOTS.map(({ id, name }) => ({ id, name })) } })
   );
@@ -210,6 +240,8 @@ const STATES: Record<string, string[]> = {
   relocal: [GANG, FIVE, 'later', SIX],
   crowd: [GANG, FORTY],
   quiet: [QUIET, local([ruva, tamsin, ibo]), QUIET],
+  'fleet-boss': [GANG, FIVE],
+  'fleet-member': [GANG, FIVE],
 };
 
 const problems: string[] = [];
@@ -253,6 +285,7 @@ const WIDTHS = [
 for (const [width, viewport] of WIDTHS) {
   for (const [state, steps] of Object.entries(STATES)) {
     test(`${state} ${width}`, async ({ page }) => {
+      fleetRole = state === 'fleet-boss' ? 'boss' : state === 'fleet-member' ? 'member' : null;
       await page.setViewportSize(viewport);
       await open(page, `${state}-${width}`);
       await paste(page, steps);

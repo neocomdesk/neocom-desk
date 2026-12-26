@@ -279,6 +279,12 @@ describe('PilotListView (Local list)', () => {
       expect(screen.getAllByText('5h ago')).toHaveLength(1);
     });
 
+    it('leaves the column out when no kills are old', async () => {
+      renderList();
+      await screen.findByRole('table', { name: 'Killed in highsec, last 30 days' });
+      expect(screen.queryByText('Kills checked')).toBeNull();
+    });
+
     it('says it on the phone card beside the other tags', async () => {
       mocks.phone = true;
       showStale();
@@ -358,7 +364,7 @@ describe('PilotListView (Local list)', () => {
     for (const table of tables) {
       expect(table.className).toContain('table-fixed');
       expect(widthsOf(table)).toEqual(widthsOf(tables[0]));
-      expect(widthsOf(table).filter((w) => w !== null)).toHaveLength(5);
+      expect(widthsOf(table).filter((w) => w !== null)).toHaveLength(4);
     }
   });
 

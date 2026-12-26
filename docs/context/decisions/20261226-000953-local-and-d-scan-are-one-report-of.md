@@ -11,5 +11,6 @@ _Recorded 2026-12-26. Replaces the danger read of 2026-10-09._
 - **A damage hull whose size is not pinned counts as a threat,** never as harmless: a new hull group should over-warn until it is pinned in `dscanDanger.ts`.
 - **"Hurt" depends on your ship.** A damage ship threatens a hull one size smaller than itself or larger; frigates, destroyers and every industrial or transport hull fear any damage ship. With no ship known it counts cruiser-size and larger.
 - **A hull picked by hand for "Your ship" is device-local** (Dexie `dscan.ownShip`, no `sync.` prefix) and overrides the ship the Character is flying.
-- **A pasted fleet removes a member's ship only when the member is known to be in the report's system,** and never your own ship. The member's name is always left out of Local.
+- **A fleet you are boss of is hidden without asking; a member is asked to paste it.** ESI lists the pilots only to the boss. A pasted fleet wins over the one from ESI.
+- **A fleet removes a member's ship only when the member is known to be in the report's system and not docked,** and never your own ship. The member's name is always left out of Local.
 - **The comms line after a Local paste with arrivals names the new pilots** and drops the "On scan" list and the corporation names, to stay short.

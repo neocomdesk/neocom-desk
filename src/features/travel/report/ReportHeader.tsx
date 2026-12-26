@@ -2,12 +2,11 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GrantNote } from '@/app/GrantNote';
 import { SecurityStatus } from '@/components/SecurityStatus';
-import { Button } from '@/components/ui';
 import { LiveNote } from '@/components/ui/LiveStatus';
-import { textActionClassName } from '@/components/ui/textActionClassName';
+import { plainTextActionClassName } from '@/components/ui/plainTextActionClassName';
 import { OwnShipPicker } from '../OwnShipPicker';
 import { FleetDialog } from './FleetDialog';
-import { useScanReport } from './reportStore';
+import { useHiddenFleet, useScanReport } from './reportStore';
 import type { ShipData } from './shipData';
 import { REPORT } from './text';
 
@@ -82,32 +81,44 @@ export function ReportHeader({
 function FleetLine({ ships }: { ships: ShipData | undefined }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const members = useScanReport((state) => state.fleet);
+  const members = useHiddenFleet();
+  const esiFleet = useScanReport((state) => state.esiFleet.kind);
   const setFleet = useScanReport((state) => state.setFleet);
+  const setShowOwnFleet = useScanReport((state) => state.setShowOwnFleet);
+  const inFleet = members.length === 0 && esiFleet === 'member';
+  const shown = members.length === 0 && esiFleet === 'boss';
   return (
     <>
       <span className="ml-2">
-        {t(`${REPORT}fleet.lead`)}{' '}
-        <span className="text-text">
-          {members.length === 0
-            ? t(`${REPORT}fleet.none`)
-            : t('travel.pilot.list.groupCount', { count: members.length })}
-        </span>
+        {inFleet ? (
+          t(`${REPORT}fleet.member`)
+        ) : (
+          <>
+            {t(`${REPORT}fleet.lead`)}{' '}
+            <span className="text-text">
+              {members.length > 0
+                ? t(`${REPORT}fleet.hidden`, { count: members.length })
+                : t(`${REPORT}fleet.${shown ? 'shown' : 'none'}`)}
+            </span>
+          </>
+        )}
       </span>
-      {members.length === 0 ? (
-        <Button size="sm" onClick={() => setOpen(true)}>
-          {t(`${REPORT}fleet.paste`)}
-        </Button>
-      ) : (
-        <button
-          type="button"
-          className={textActionClassName()}
-          aria-label={t(`${REPORT}fleet.clearLabel`)}
-          onClick={() => setFleet([])}
-        >
-          {t(`${REPORT}fleet.clear`)}
-        </button>
-      )}
+      <button
+        type="button"
+        className={plainTextActionClassName('touch:min-h-9 max-md:min-h-9')}
+        onClick={() => {
+          if (shown) setShowOwnFleet(false);
+          else if (members.length === 0) setOpen(true);
+          else {
+            setFleet([]);
+            setShowOwnFleet(true);
+          }
+        }}
+      >
+        {t(
+          `${REPORT}fleet.${shown ? 'hideOwn' : members.length > 0 ? 'show' : inFleet ? 'pasteMember' : 'paste'}`
+        )}
+      </button>
       <FleetDialog open={open} onClose={() => setOpen(false)} ships={ships} />
     </>
   );

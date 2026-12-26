@@ -6,12 +6,17 @@ export interface FleetMember {
   shipTypeId: number | null;
 }
 
+const DSCAN_LINE = /^\d+\t/;
+const TREE_HEAD = /^\s*[-+].*\((\d+)\)\s*$/;
+const DOCKED = /\(.*\)\s*$/;
+
 export function parseFleetPaste(
   text: string,
   shipTypeIdOf: (name: string) => number | null
 ): FleetMember[] {
   const members = new Map<string, FleetMember>();
-  for (const line of text.split(/\r?\n/)) {
+  for (const line of text.replaceAll('*', '').split(/\r?\n/)) {
+    if (DSCAN_LINE.test(line)) continue;
     const [name = '', ...columns] = line.split('\t').map((column) => column.trim());
     if (name === '' || !isPilotName(name) || members.has(name.toLowerCase())) continue;
     let shipTypeId: number | null = null;
@@ -19,12 +24,18 @@ export function parseFleetPaste(
     for (const [index, column] of columns.entries()) {
       shipTypeId = shipTypeIdOf(column);
       if (shipTypeId === null) continue;
-      if (index > 0) system = columns[0].replace(/\s*\(.*\)$/, '') || null;
+      if (index > 0) system = DOCKED.test(columns[0]) ? null : columns[0] || null;
       break;
     }
     members.set(name.toLowerCase(), { name, system, shipTypeId });
   }
   return [...members.values()];
+}
+
+export function missingFromTree(text: string, members: readonly FleetMember[]): number {
+  const head = text.split(/\r?\n/).find((line) => line.trim() !== '');
+  const total = Number(TREE_HEAD.exec(head ?? '')?.[1] ?? 0);
+  return Math.max(0, total - members.length);
 }
 
 export function withoutFleetNames(
