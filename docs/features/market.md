@@ -485,7 +485,7 @@ Issue #3521; scope decision `20261010-182330-stock-targets-v1-scope`. A tab entr
 | Market list (landing, 2+ markets) | `StockMarketsList.tsx`, `engine/stockTargets/markets.ts` | worst first (most Out, most Low, cost); Items, Out, Low, Ready to list, To buy or build, a need pill; row opens the market |
 | Counts | `stockTargetsData.ts`, `engine/stockTargets/onHand.ts` | Listed = every Character's own sell orders at the market; In hangar = their `detectOwnedStock` placements at the same location id; incomplete Characters named, counts then a floor |
 | Rows, status, summary | `engine/stockTargets/stockRows.ts` | status by Listed: Out, Low (`LOW_FILL_RATIO`), OK, Over; Shortfall split into from-hangar and to-source; cost = to-source × hub lowest sell |
-| Manager view | `StockMarketPage.tsx`, `StockManagerTable.tsx` | Target (edit in place), Listed, In hangar, bar (solid listed, hatched hangar), Short, Restock ("List N from hangar", "Buy or build N"), Cost, Status; status + "Ready to list" + market group chips |
+| Manager view | `StockMarketPage.tsx`, `StockManagerTable.tsx` | Target (edit in place), Listed, In hangar, bar (solid listed, hatched hangar), Short, Restock ("List N from hangar", "Buy or build N"), Cost, Status; status + "Ready to list" + market group chips. **Copy Multibuy** (`CopyStockMultibuy.tsx`, table toolbar) copies each to-source quantity for EVE's Multibuy: the ticked rows, or every row shown when none are ticked; rows with nothing to source are skipped, and it is disabled when none is left |
 | Builder view | `StockBuilderView.tsx`, `engine/stockTargets/builder.ts` | only what is left to source after the hangar, split by whether the active Character holds a blueprint; "Add N to a Build Group…" sizes runs to cover it |
 | Market menu (⋮) | `StockMarketPage.tsx` | New market, Add everything I sell here, Rename, Change market, Delete |
 | New / Change market | `MarketDialog.tsx` | picker: places with the pilot's sell orders first, then NPC stations (snapshot) and structures (ESI search, 3+ letters, search scope); new market can start from the items sold there, target = amount listed now |
@@ -775,7 +775,7 @@ A sell order priced far above the usual, hoping someone misclicks. Market flags 
 
 ### Can I keep a station stocked?
 
-Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low.
+Yes. Market, then **Stock**, lets you list the items a market should hold and shows what is running low. **Copy Multibuy** above the table copies what you still need, ready to paste into Multibuy in EVE.
 
 - Page: `/market/stock`
 - Login: needed
