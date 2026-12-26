@@ -66,7 +66,7 @@ Mobbin fit: **high** = mostly generic patterns; **low** = mostly EVE-specific vi
 | industry-records-sourcing | What's done and running, for one or many Characters | desktop; job-complete alert opens Industry | medium |
 | fleets | Who is coming to the op, who attended, and who is owed | desktop; before and after an op | medium-high |
 | travel | What happened along my route in the last hour | desktop; phone for a one-off route view | medium |
-| pilot-lookup | Am I in danger (D-Scan), who is in Local | desktop, pasted from the client; phone for one-off pilot lookups | low-medium |
+| pilot-lookup | What is on D-Scan and who is in Local | desktop, pasted from the client; phone for one-off pilot lookups | low-medium |
 | help-faq | Which keys and pastes work; what do you store | desktop; occasional | high |
 | notfound | Pilot: leave a dead URL | any device (404) | high |
 

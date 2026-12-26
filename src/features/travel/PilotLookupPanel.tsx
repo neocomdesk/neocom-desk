@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -31,12 +32,12 @@ import { classifyPilotPaste, type PilotPaste } from '@/engine/pilotList/parsePil
 import { useCombobox } from '@/lib/useCombobox';
 import { cx } from '@/lib/cx';
 import { LOOKUP_DEBOUNCE_MS } from '@/lib/useDebouncedValue';
+import { useKeyedLoad } from '@/lib/useAsyncLoad';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import { useTouchContext } from '@/lib/useMediaQuery';
 import type { PilotListState } from '@/lib/shortcuts';
 import { optionalIdParam } from '@/lib/urlState';
 import { useUrlParams } from '@/lib/useUrlState';
-import { useActiveCharacter } from '@/stores/activeCharacter';
 import { openPublicInfoModal } from '@/stores/publicInfoModal';
 import {
   loadPilotProfile,
@@ -45,7 +46,9 @@ import {
   type PilotProfile,
   type PilotSummary,
 } from './pilotLookup';
-import { DscanShareControl, PilotListView } from './PilotListView';
+import { OwnReport } from './report/OwnReport';
+import { useScanReport } from './report/reportStore';
+import { seedReport } from './report/seedReport';
 import { usePilotSuggestCharacterId } from './usePilotSuggestCharacterId';
 import { PilotProfileView } from './PilotProfileView';
 import { useSharedDscanSeed } from './sharedDscanSeed';
@@ -67,19 +70,19 @@ export function PilotLookupPanel({ tabBar, tabsId }: TravelTabProps) {
     return () => clearTimeout(id);
   }, [openAfterClear, params.pilot]);
   const location = useLocation();
-  const [list, setList] = useState<PilotPaste | null>(null);
-  const [handledListKey, setHandledListKey] = useState<string | null>(null);
-  useSharedDscanSeed((text) => {
-    const pasted = classifyPilotPaste(text);
-    if (pasted !== null) setList(pasted);
-  });
+  const hasReport = useScanReport((state) => state.local !== null || state.scan !== null);
+  const addPaste = useScanReport((state) => state.add);
+  const clearReport = useScanReport((state) => state.clear);
+  useSharedDscanSeed((snapshot) => void seedReport(snapshot));
 
   const routedText = (location.state as Partial<PilotListState> | null)?.pilotListText;
-  if (routedText && handledListKey !== location.key) {
-    setHandledListKey(location.key);
+  useEffect(() => {
+    const { handledKeys, markHandled, add } = useScanReport.getState();
+    if (!routedText || handledKeys.has(location.key)) return;
+    markHandled(location.key);
     const pasted = classifyPilotPaste(routedText);
-    if (pasted !== null) setList(pasted);
-  }
+    if (pasted !== null) add(pasted);
+  }, [routedText, location.key]);
 
   return (
     <div className="space-y-4">
@@ -89,14 +92,13 @@ export function PilotLookupPanel({ tabBar, tabsId }: TravelTabProps) {
         <Panel className="relative z-20">
           <PilotSearch
             resolved={resolved !== null && resolved.characterId === params.pilot ? resolved : null}
-            list={list}
+            hasReport={hasReport && params.pilot === null}
             onList={(paste) => {
-              setList(paste);
-              if (paste !== null && params.pilot !== null)
-                setParams({ pilot: null }, { push: true });
+              addPaste(paste);
+              if (params.pilot !== null) setParams({ pilot: null }, { push: true });
             }}
+            onClear={clearReport}
             onSelect={(pilot) => {
-              setList(null);
               if (params.pilot === null) openPublicInfoModal('character', pilot.characterId);
               else {
                 setParams({ pilot: null });
@@ -105,12 +107,12 @@ export function PilotLookupPanel({ tabBar, tabsId }: TravelTabProps) {
             }}
           />
         </Panel>
-        {list !== null ? (
-          <PilotListView paste={list} />
-        ) : params.pilot === null ? (
-          <EmptyState title={t('travel.pilot.pickTitle')} hint={t('travel.pilot.pickHint')} />
-        ) : (
+        {params.pilot !== null ? (
           <PilotResult key={params.pilot} characterId={params.pilot} onResolved={setResolved} />
+        ) : hasReport ? (
+          <OwnReport />
+        ) : (
+          <EmptyState title={t('travel.pilot.pickTitle')} hint={t('travel.pilot.pickHint')} />
         )}
       </TabPanel>
     </div>
@@ -130,18 +132,19 @@ function hasCoarsePointer(): boolean {
 
 function PilotSearch({
   resolved,
-  list,
+  hasReport,
   onList,
+  onClear,
   onSelect,
 }: {
   resolved: PilotSummary | null;
-  list: PilotPaste | null;
-  onList: (paste: PilotPaste | null) => void;
+  hasReport: boolean;
+  onList: (paste: PilotPaste) => void;
+  onClear: () => void;
   onSelect: (pilot: PilotSummary) => void;
 }) {
   const { t } = useTranslation();
   const touchCtx = useTouchContext();
-  const activeCharacterId = useActiveCharacter((state) => state.activeCharacterId);
   const suggestAs = usePilotSuggestCharacterId();
   const canSuggest = suggestAs !== null;
   const [query, setQuery] = useState('');
@@ -365,27 +368,19 @@ function PilotSearch({
               {t('travel.pilot.lookUp')}
             </Button>
           </Tooltip>
-          {list !== null && (
-            <Button type="button" onClick={() => onList(null)}>
+          {hasReport && (
+            <Button type="button" onClick={onClear}>
               {t('travel.pilot.list.clear')}
             </Button>
           )}
-          {list?.kind === 'local' && (
-            <span className="self-center text-sm text-text-dim">
-              {t('travel.pilot.list.tokenLocal', { count: list.names.length + list.overflow })}
-            </span>
-          )}
-          {list?.kind === 'dscan' && (
-            <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2 self-start">
-              <DscanShareControl paste={list} characterId={activeCharacterId} />
-            </div>
-          )}
         </div>
-        <p className="text-xs text-text-dim">
-          {t(canSuggest ? 'travel.pilot.searchHintSuggest' : 'travel.pilot.searchHintExact', {
-            context: touchCtx,
-          })}
-        </p>
+        {!hasReport && (
+          <p className="text-xs text-text-dim">
+            {t(canSuggest ? 'travel.pilot.searchHintSuggest' : 'travel.pilot.searchHintExact', {
+              context: touchCtx,
+            })}
+          </p>
+        )}
         <p role="status" aria-live="polite" className="text-xs">
           {resolve.kind === 'resolving' && t('travel.pilot.resolving')}
           {resolve.kind === 'not-found' && t('travel.pilot.notFound', { name: resolve.name })}
@@ -411,24 +406,19 @@ function PilotResult({
   onResolved: (pilot: PilotSummary) => void;
 }) {
   const { t } = useTranslation();
-  const [profile, setProfile] = useState<ProfileState>({ kind: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const loader = useCallback(() => loadPilotProfile(characterId), [characterId]);
+  const load = useKeyedLoad(String(characterId), loader);
+  const profile: ProfileState =
+    load.status === 'ready'
+      ? load.data === null
+        ? { kind: 'unknown' }
+        : { kind: 'ready', profile: load.data }
+      : { kind: load.status === 'failed' ? 'failed' : 'loading' };
+  const loadedName = load.status === 'ready' ? (load.data?.name ?? null) : null;
 
   useEffect(() => {
-    let cancelled = false;
-    void loadPilotProfile(characterId)
-      .then((loaded) => {
-        if (cancelled) return;
-        setProfile(loaded === null ? { kind: 'unknown' } : { kind: 'ready', profile: loaded });
-        if (loaded !== null) onResolved({ characterId, name: loaded.name });
-      })
-      .catch(() => {
-        if (!cancelled) setProfile({ kind: 'failed' });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [characterId, attempt, onResolved]);
+    if (loadedName !== null) onResolved({ characterId, name: loadedName });
+  }, [characterId, loadedName, onResolved]);
 
   const [resultRef, , holdFocus] = useRetryFocus<HTMLDivElement>(
     profile.kind === 'loading' ? 'busy' : profile.kind === 'failed' ? 'failed' : 'ok',
@@ -437,8 +427,7 @@ function PilotResult({
 
   function retry() {
     holdFocus();
-    setProfile({ kind: 'loading' });
-    setAttempt((n) => n + 1);
+    load.retry();
   }
 
   const wrap = (children: ReactNode) => (

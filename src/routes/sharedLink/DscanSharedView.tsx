@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { parseDscanSnapshot } from '@/engine/pilotList/dscanSnapshot';
 import type { StoredShare } from '@/features/share/shareStore';
 import { DscanShareScreen, type DscanShareState } from '@/features/travel/DscanShareScreen';
@@ -5,11 +6,11 @@ import { sharedDscanOpenInApp } from '@/features/travel/sharedDscanSeed';
 
 function dscanState(share: StoredShare): DscanShareState {
   const scan = parseDscanSnapshot(share.payload);
-  return scan === null ? { status: 'invalid' } : { status: 'ready', rows: scan.rows };
+  return scan === null ? { status: 'invalid' } : { status: 'ready', snapshot: scan };
 }
 
 export function DscanSharedView({ share, shareId }: { share: StoredShare; shareId: string }) {
-  const state = dscanState(share);
+  const state = useMemo(() => dscanState(share), [share]);
   return (
     <DscanShareScreen
       state={state}

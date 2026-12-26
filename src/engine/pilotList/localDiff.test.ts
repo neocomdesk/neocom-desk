@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newArrivals } from './localDiff';
+import { parseStoredLocal, previousNamesFor, storedLocalOf } from './localDiff';
 
 const names = (n: number) => Array.from({ length: n }, (_, i) => `Pilot ${i}`);
 
@@ -28,5 +29,20 @@ describe('newArrivals', () => {
 
   it('marks nothing for a different system entirely', () => {
     expect(newArrivals(['A', 'B'], ['X', 'Y'])).toBeNull();
+  });
+});
+
+describe('the stored Local', () => {
+  it('reads the old list of names as one from an unknown system', () => {
+    expect(parseStoredLocal(['A'])).toEqual(storedLocalOf(['A'], 0, null));
+    expect(parseStoredLocal({ v: 3, names: ['A'] })).toBeNull();
+    expect(parseStoredLocal('A')).toBeNull();
+  });
+
+  it('compares only within one system, or when either is unknown', () => {
+    const stored = storedLocalOf(['A'], 1, 5);
+    expect(previousNamesFor(stored, 5)).toEqual(['A']);
+    expect(previousNamesFor(stored, null)).toEqual(['A']);
+    expect(previousNamesFor(stored, 6)).toBeNull();
   });
 });
