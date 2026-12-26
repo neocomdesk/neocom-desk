@@ -9,11 +9,11 @@ User goal: send someone a short URL to an appraisal, a fitting, a D-Scan or a Su
 | `/share/fitting?fit=<fit text>` | EFT, ship DNA or killmail URL, redirected to `?f=` | `FittingTextRedirect`; templates in `deep-links.md` |
 | Create: Appraisal "Copy Share Link" | `createShareLink` | `src/features/market/AppraisalPanel.tsx:191` |
 | Create: Fittings Export "Copy Share Link" / "Copy permanent link" |  | `src/features/fittings/useFittingExport.ts:64` |
-| Create: D-Scan share button (`dscan`) | raw scan text, max 50,000 chars | `src/features/travel/PilotListView.tsx:508` |
+| Create: Scan report "Share link" (`dscan`) | raw scan text (max 50,000 chars), optional Local names, paste times, system | `src/features/travel/DscanShareControl.tsx` |
 | Create: Survey start (`survey`) | `startSurvey`, payload owner name | `src/features/survey/surveyStore.ts:71` |
 | Shared Appraisal screen | read-only table, totals, export | `src/features/market/AppraisalShareScreen.tsx` |
 | Shared Fitting view | stats at all skills V, modules, Copy Fitting | `FittingShared.tsx FittingShareView` |
-| Shared D-Scan screen | Fleet board; Open Neocom Desk re-pastes it | `src/features/travel/DscanShareScreen.tsx` |
+| Shared D-Scan screen | the Scan report without "your" claims; Open Neocom Desk reopens it | `src/features/travel/DscanShareScreen.tsx` |
 | Shared Survey screen | live board; anyone with the link can add a scan | `src/features/survey/SurveyShareScreen.tsx` |
 | Frame + "Open Neocom Desk" |  | `src/features/share/ShareShell.tsx` |
 | Store | Firestore `shares/{id}` | `src/features/share/shareStore.ts`, `firestore.rules:243` |
