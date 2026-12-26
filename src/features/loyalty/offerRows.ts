@@ -126,7 +126,7 @@ function computeBlueprintRow(
   const useOwnMaterials = inputs.useOwnMaterialsFor?.has(offer.offer_id) ?? false;
   const build = buildVsBuy({
     blueprint: toIndustryBlueprint(entry.blueprint),
-    runs: 1,
+    runs: offer.quantity,
     me: 0,
     te: 0,
     facility: FACILITY_PRESETS.npcStation,
@@ -147,7 +147,7 @@ function computeBlueprintRow(
   const revenue =
     materialsUnpriceable || !product || revenueCheck === null
       ? null
-      : product.quantity * revenueCheck.price;
+      : product.quantity * offer.quantity * revenueCheck.price;
 
   const profit = loyaltyOfferProfit({
     iskCost: offer.isk_cost,

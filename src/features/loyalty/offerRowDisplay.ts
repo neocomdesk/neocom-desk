@@ -102,5 +102,6 @@ export function outputUnitsOf(
   catalog: BlueprintCatalog | null
 ): number | null {
   if (!row.isBlueprint) return row.offer.quantity;
-  return catalog?.byBlueprintTypeID.get(row.offer.type_id)?.blueprint.products[0]?.quantity ?? null;
+  const product = catalog?.byBlueprintTypeID.get(row.offer.type_id)?.blueprint.products[0];
+  return product ? product.quantity * row.offer.quantity : null;
 }

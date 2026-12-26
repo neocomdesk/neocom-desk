@@ -5,6 +5,7 @@ import { loadMarketSnapshots, type MarketSnapshot } from '@/features/industry/ma
 import type { TradeHub } from '@/market/hubs';
 import { loadHaulingDemand, soldPerDay, type HaulingDemand } from '@/features/market/haulingDemand';
 import { computeLoyaltyOfferRows, offerPriceTypeIds } from './offerRows';
+import { outputUnitsOf } from './offerRowDisplay';
 import { revenuePricing, type PriceBasis } from './priceBasis';
 import { loadLoyaltyStoreOffers } from './store';
 
@@ -39,7 +40,7 @@ function valueOf(
       return {
         iskPerLp: row.profit.iskPerLp,
         sellVolume: snapshot.hubSellVolumes[sold] ?? 0,
-        quantity: product ? product.quantity : row.offer.quantity,
+        quantity: outputUnitsOf(row, catalog) ?? row.offer.quantity,
         soldPerDay: soldPerDay(demand, sold),
       };
     })
