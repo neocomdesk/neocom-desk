@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchSystemStats, parseSystemStats, resetPilotStatsCache } from './zkillboard';
+import { fetchSystemStats, resetPilotStatsCache } from './zkillboard';
+import { parseSystemStats } from './zkillboardSystemStats';
 
 const DAY = Array.from({ length: 24 }, (_, hour) => hour);
 

@@ -10,6 +10,8 @@ mkdirSync(OUT, { recursive: true });
 
 const SIZES = {
   desktop: { width: 1440, height: 1500 },
+  laptop: { width: 1024, height: 1500 },
+  tablet: { width: 768, height: 1500 },
   mobile: { width: 390, height: 844 },
 } as const;
 const TAMA = 30002813;
@@ -72,17 +74,16 @@ const SPARSE = [
   list('location', [[50014002, 'Stargate (Nourvukaiken)', 1]]),
 ];
 
-const stats = (topLists: unknown, quiet: boolean) => ({
+const stats = (topLists: unknown, week: number[] | null) => ({
   type: 'solarSystemID',
-  activepvp: quiet
-    ? {}
-    : {
-        kills: { count: 976 },
-        characters: { count: 724 },
-        corporations: { count: 340 },
-        alliances: { count: 122 },
-        ships: { count: 254 },
-      },
+  activepvp: week
+    ? Object.fromEntries(
+        ['kills', 'characters', 'corporations', 'alliances', 'ships'].map((key, i) => [
+          key,
+          { count: week[i] },
+        ])
+      )
+    : {},
   soloRatio: 38,
   avgGangSize: 4.2,
   activity: ACTIVITY,
@@ -100,7 +101,7 @@ const kills = (now: number) =>
     zkb: { hash: `hash${i}`, totalValue: VALUES[i], npc: false },
   }));
 
-async function open(page: Page, topLists: unknown, quiet = false) {
+async function open(page: Page, topLists: unknown, week: number[] | null) {
   await hideSandboxNoise(page);
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
   await openWorld(page, `./overview?info=place-${TAMA}&infoTab=pvp`, {
@@ -113,7 +114,7 @@ async function open(page: Page, topLists: unknown, quiet = false) {
           status: 200,
           headers: { 'access-control-allow-origin': '*' },
           contentType: 'application/json',
-          body: JSON.stringify(isStats ? stats(topLists, quiet) : quiet ? [] : kills(now)),
+          body: JSON.stringify(isStats ? stats(topLists, week) : week ? kills(now) : []),
         });
       });
     },
@@ -141,7 +142,11 @@ async function shoot(page: Page, file: string) {
     ] as const) {
       const heading = page.getByRole('heading', { name: title });
       if ((await heading.count()) === 0) continue;
-      await heading.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      await heading.evaluate((el) => {
+        let box = el.parentElement;
+        while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+        box?.scrollBy(0, el.getBoundingClientRect().top - box.getBoundingClientRect().top - 60);
+      });
       await page.waitForTimeout(300);
       await page.screenshot({ path: `${OUT}/${file}-${name}-${part}.png`, scale: 'css' });
     }
@@ -149,16 +154,16 @@ async function shoot(page: Page, file: string) {
 }
 
 test('busy system', async ({ page }) => {
-  await open(page, FULL);
+  await open(page, FULL, [976, 724, 340, 122, 254]);
   await shoot(page, 'busy');
 });
 
 test('quiet system with some lists missing', async ({ page }) => {
-  await open(page, SPARSE);
+  await open(page, SPARSE, [2, 2, 1, 0, 1]);
   await shoot(page, 'sparse');
 });
 
 test('no kills this week', async ({ page }) => {
-  await open(page, [], true);
+  await open(page, [], null);
   await shoot(page, 'empty');
 });

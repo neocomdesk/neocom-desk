@@ -17,3 +17,7 @@ export function isIntIn(value: unknown, min: number, max: number): value is numb
 export function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return isRecord(value) && !Array.isArray(value);
 }
+
+export function finiteOrNull(value: unknown): number | null {
+  return isFiniteNumber(value) ? value : null;
+}

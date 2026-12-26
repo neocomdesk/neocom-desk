@@ -534,6 +534,23 @@ describe('PlaceInfoDialog', () => {
     expect(screen.queryByRole('heading', { name: 'Attacker alliances' })).toBeNull();
   });
 
+  it('shows no attacker lists when nobody was killed here last week', async () => {
+    const { fetchSystemStats } = await import('@/lib/zkillboard');
+    const read = await fetchSystemStats(30000142);
+    if (!read.ok) throw new Error('expected stats');
+    vi.mocked(fetchSystemStats).mockResolvedValueOnce({
+      ok: true,
+      value: {
+        ...read.value,
+        topLists: { ships: [], corporations: [], alliances: [], locations: [] },
+      },
+    });
+    renderPlace(30000142);
+    await openTab('PvP');
+    expect(await screen.findByText('43%')).toBeInTheDocument();
+    expect(screen.queryByText('last 7 days')).toBeNull();
+  });
+
   it('marks your play hours and says how much of the PvP falls in them', async () => {
     const zone = process.env.TZ;
     process.env.TZ = 'America/Chicago';

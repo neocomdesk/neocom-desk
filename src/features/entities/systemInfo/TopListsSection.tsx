@@ -1,8 +1,8 @@
 import { useCallback, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TypeIcon } from '@/components/ui';
-import { useKeyedLoad } from '@/lib/useAsyncLoad';
-import type { SystemTopEntry, SystemTopLists } from '@/lib/zkillboard';
+import { useAsyncLoad } from '@/lib/useAsyncLoad';
+import type { SystemTopEntry, SystemTopLists } from '@/lib/zkillboardSystemStats';
 import { loadItemKind } from '@/sde/itemKind';
 import { ItemInfoLink } from '../EntityLink';
 import { OrgLink, OrgLogo, type OrgKind } from '../OrgIdentity';
@@ -47,41 +47,42 @@ function TopList({
   );
 }
 
-function orgRow(kind: OrgKind) {
-  return function OrgRow({ id, name }: SystemTopEntry) {
-    return (
-      <>
-        <OrgLogo kind={kind} id={id} size="md" />
-        <OrgLink kind={kind} id={id}>
-          {name}
-        </OrgLink>
-      </>
-    );
-  };
+function OrgRow({ kind, entry }: { kind: OrgKind; entry: SystemTopEntry }) {
+  return (
+    <>
+      <OrgLogo kind={kind} id={entry.id} size="md" />
+      <OrgLink kind={kind} id={entry.id}>
+        {entry.name}
+      </OrgLink>
+    </>
+  );
 }
 
-export function TopListsSection({ systemId, lists }: { systemId: number; lists: SystemTopLists }) {
+export function TopListsSection({ lists }: { lists: SystemTopLists }) {
   const { t } = useTranslation();
   const load = useCallback(() => onlyShips(lists.ships), [lists.ships]);
-  const ships = useKeyedLoad(String(systemId), load).data;
-  if (!ships) return null;
-  const shown = [ships, lists.corporations, lists.alliances, lists.locations];
+  const ships = useAsyncLoad(load).data;
+  const shown = [ships ?? lists.ships, lists.corporations, lists.alliances, lists.locations];
   if (shown.every((entries) => entries.length === 0)) return null;
   return (
     <div className="grid items-start gap-x-8 gap-y-4 md:grid-cols-2 lg:grid-cols-4">
-      <TopList title={t('placeInfo.system.top.ships')} entries={ships}>
-        {({ id, name }) => (
-          <>
-            <TypeIcon typeId={id} size={64} className="size-6 shrink-0" />
-            <ItemInfoLink typeId={id}>{name}</ItemInfoLink>
-          </>
-        )}
-      </TopList>
+      {ships ? (
+        <TopList title={t('placeInfo.system.top.ships')} entries={ships}>
+          {({ id, name }) => (
+            <>
+              <TypeIcon typeId={id} size={64} className="size-6 shrink-0" />
+              <ItemInfoLink typeId={id}>{name}</ItemInfoLink>
+            </>
+          )}
+        </TopList>
+      ) : (
+        <div />
+      )}
       <TopList title={t('placeInfo.system.top.corporations')} entries={lists.corporations}>
-        {orgRow('corporation')}
+        {(entry) => <OrgRow kind="corporation" entry={entry} />}
       </TopList>
       <TopList title={t('placeInfo.system.top.alliances')} entries={lists.alliances}>
-        {orgRow('alliance')}
+        {(entry) => <OrgRow kind="alliance" entry={entry} />}
       </TopList>
       <TopList title={t('placeInfo.system.top.locations')} entries={lists.locations}>
         {({ name }) => name}
