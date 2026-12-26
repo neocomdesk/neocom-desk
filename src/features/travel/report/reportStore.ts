@@ -35,7 +35,7 @@ export interface ReportHalves {
 
 export interface Preset {
   at: number;
-  system: SystemFix | null | undefined;
+  system: SystemFix | null;
   previous: null;
 }
 
