@@ -19263,7 +19263,9 @@
           "newNames_other": "신규 {{count}}명: {{names}}",
           "allIn": "모두 {{name}} 소속",
           "lastKill": "마지막 킬 {{age}}",
-          "noKills": "최근 킬 없음"
+          "noKills": "최근 킬 없음",
+          "pasteScan_absent": "이 보고서에 없음",
+          "pasteLocal_absent": "이 보고서에 없음"
         },
         "andMore_other": "외 {{count}}",
         "onScanLower": "스캔에 있음",

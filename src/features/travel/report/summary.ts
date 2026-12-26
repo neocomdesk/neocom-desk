@@ -27,6 +27,7 @@ const DETAIL_ITEMS = 2;
 export interface SummaryInput {
   t: Translate;
   voice: string | undefined;
+  absent: string | undefined;
   ships: ShipData | undefined;
   rows: readonly DscanRow[] | null;
   changes: ScanChanges | null | undefined;
@@ -49,10 +50,15 @@ export function buildFacts(input: SummaryInput): Fact[] {
 
 type Unlabelled = Omit<Fact, 'label'>;
 
-function scanFacts({ t, ships, rows, changes }: SummaryInput): Unlabelled[] {
+function scanFacts({ t, ships, rows, changes, absent }: SummaryInput): Unlabelled[] {
   const ids = ['pin', 'closing', 'probes', 'more'] as const;
   if (rows === null) {
-    return ids.map((id) => ({ id, value: '?', detail: t(`${R}detail.pasteScan`), tone: 'none' }));
+    return ids.map((id) => ({
+      id,
+      value: '?',
+      detail: t(`${R}detail.pasteScan`, { context: absent }),
+      tone: 'none',
+    }));
   }
   if (ships === undefined) {
     return ids.map((id) => ({ id, value: null, detail: t('common.loading'), tone: 'none' }));
@@ -141,7 +147,12 @@ function dangerous(input: SummaryInput): Unlabelled {
   const { t, pilots, loading, failed, overflow, arrivals, now } = input;
   const id = 'dangerous';
   if (pilots === null) {
-    return { id, value: '?', detail: t(`${R}detail.pasteLocal`), tone: 'none' };
+    return {
+      id,
+      value: '?',
+      detail: t(`${R}detail.pasteLocal`, { context: input.absent }),
+      tone: 'none',
+    };
   }
   if (failed) {
     return { id, value: '?', detail: t('travel.pilot.list.failedTitle'), tone: 'none' };

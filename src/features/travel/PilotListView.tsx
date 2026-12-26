@@ -88,12 +88,14 @@ export function PilotListView({
   arrivals,
   signedOut = false,
   fold = false,
+  showHere = true,
 }: {
   paste: LocalPaste;
   read: LocalRead;
   arrivals: ReadonlySet<string> | null;
   signedOut?: boolean;
   fold?: boolean;
+  showHere?: boolean;
 }) {
   const { t } = useTranslation();
   const here = useHereSpace();
@@ -328,7 +330,7 @@ export function PilotListView({
     <Panel>
       <div className="flex flex-col gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          {!signedOut && <HereControl here={here} />}
+          {!signedOut && showHere && <HereControl here={here} />}
           <GroupModeControl value={groupMode} />
         </div>
         {arrivals !== null && arrivals.size > 0 && (

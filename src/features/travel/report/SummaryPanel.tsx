@@ -34,7 +34,7 @@ export function SummaryPanel({
             >
               {fact.value ?? <Spinner size="sm" label={t('common.loading')} showLabel />}
             </dd>
-            <dd className="text-xs text-text-dim">{fact.detail}</dd>
+            {fact.value !== null && <dd className="text-xs text-text-dim">{fact.detail}</dd>}
           </div>
         ))}
       </dl>
@@ -43,7 +43,7 @@ export function SummaryPanel({
           <span className="font-semibold text-warning">{t(`${R}since.title`)}</span> {since}
         </p>
       )}
-      {comms !== null && <Comms key={comms} plain={comms} located={located} />}
+      {comms !== null && <Comms plain={comms} located={located} />}
     </section>
   );
 }
@@ -51,15 +51,16 @@ export function SummaryPanel({
 function Comms({ plain, located }: { plain: string; located: string | null }) {
   const { t } = useTranslation();
   const [include, setInclude] = useState(false);
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [result, setResult] = useState<{ line: string; ok: boolean } | null>(null);
   const line = include && located !== null ? located : plain;
+  const copied = result?.line === line && result.ok;
 
   async function copy() {
     try {
       await writeToClipboard(line);
-      setState('copied');
+      setResult({ line, ok: true });
     } catch {
-      setState('failed');
+      setResult({ line, ok: false });
     }
   }
 
@@ -73,21 +74,15 @@ function Comms({ plain, located }: { plain: string; located: string | null }) {
       </p>
       {located !== null && (
         <label className="inline-flex min-h-9 items-center gap-2 text-xs md:min-h-0">
-          <Checkbox
-            checked={include}
-            onChange={(event) => {
-              setInclude(event.target.checked);
-              setState('idle');
-            }}
-          />
+          <Checkbox checked={include} onChange={(event) => setInclude(event.target.checked)} />
           {t(`${R}comms.includeLocation`)}
         </label>
       )}
       <Button size="sm" onClick={() => void copy()}>
-        {state === 'copied' ? <Icon.Done /> : <Icon.CopyToClipboard />}{' '}
-        {t(state === 'copied' ? `${R}comms.copied` : `${R}comms.copy`)}
+        {copied ? <Icon.Done /> : <Icon.CopyToClipboard />}{' '}
+        {t(copied ? `${R}comms.copied` : `${R}comms.copy`)}
       </Button>
-      {state === 'failed' && (
+      {result?.line === line && !result.ok && (
         <p role="alert" className="basis-full text-xs text-danger">
           {t(`${R}comms.copyFailed`)}
         </p>

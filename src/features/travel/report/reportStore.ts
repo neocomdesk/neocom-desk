@@ -41,7 +41,7 @@ export interface Preset {
 
 interface ReportState extends ReportHalves {
   latest: PilotPaste['kind'] | null;
-  handledKey: string | null;
+  handledKeys: ReadonlySet<string>;
   fleet: FleetMember[];
   add: (paste: PilotPaste, preset?: Preset) => void;
   clear: () => void;
@@ -57,7 +57,7 @@ export const useScanReport = create<ReportState>((set) => ({
   local: null,
   scan: null,
   latest: null,
-  handledKey: null,
+  handledKeys: new Set(),
   fleet: [],
   add: (paste, preset) => {
     const base = {
@@ -73,7 +73,7 @@ export const useScanReport = create<ReportState>((set) => ({
     );
   },
   clear: () => set({ local: null, scan: null, latest: null }),
-  markHandled: (handledKey) => set({ handledKey }),
+  markHandled: (key) => set((state) => ({ handledKeys: new Set([...state.handledKeys, key]) })),
   settle: (kind, id, system) =>
     set((state) => {
       const key = kind === 'local' ? 'local' : 'scan';
@@ -102,7 +102,7 @@ export function resetScanReport(): void {
     local: null,
     scan: null,
     latest: null,
-    handledKey: null,
+    handledKeys: new Set(),
     fleet: [],
   });
 }

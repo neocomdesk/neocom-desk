@@ -19263,7 +19263,9 @@
           "newNames_other": "新規{{count}}名: {{names}}",
           "allIn": "全員{{name}}所属",
           "lastKill": "直近のキル {{age}}",
-          "noKills": "最近のキルなし"
+          "noKills": "最近のキルなし",
+          "pasteScan_absent": "このレポートにはありません",
+          "pasteLocal_absent": "このレポートにはありません"
         },
         "andMore_other": "ほか{{count}}件",
         "onScanLower": "スキャン上",

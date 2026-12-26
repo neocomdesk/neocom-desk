@@ -101,11 +101,11 @@ test('B20 take2 paste', async ({ page }) => {
       .first()
       .waitFor({ timeout: 20_000 });
     await t.hold(1500, 'dscan-settle');
-    t.mark('danger-read', 'Danger read');
-    await t.glide(page.getByText('Watch these, most dangerous first'), 'to-watch', 1000);
+    t.mark('danger-read', 'Scan report');
+    await t.glide(page.getByRole('heading', { name: /^Threats/ }), 'to-watch', 1000);
     await t.hold(2600, 'watch-hold');
-    await t.click(page.getByRole('button', { name: /^Full scan/ }), 'full-scan', 900);
-    t.mark('full-scan', 'Full scan open');
+    await t.click(page.getByRole('button', { name: /^Everything on D-Scan/ }), 'full-scan', 900);
+    t.mark('full-scan', 'Everything on D-Scan open');
     await t.hold(900, 'full-open');
     await t.glidePoint(800, 560, 'to-scroll-2', 700);
     await t.scrollBy(330, 'scroll-full');

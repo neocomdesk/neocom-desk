@@ -22271,7 +22271,9 @@
           "newNames_other": "{{count}} новых: {{names}}",
           "allIn": "Все из {{name}}",
           "lastKill": "Последний килл {{age}}",
-          "noKills": "Недавних киллов нет"
+          "noKills": "Недавних киллов нет",
+          "pasteScan_absent": "Нет в этом отчёте",
+          "pasteLocal_absent": "Нет в этом отчёте"
         },
         "andMore_one": "и ещё {{count}}",
         "andMore_few": "и ещё {{count}}",

@@ -453,7 +453,7 @@ describe('PilotLookupPanel', () => {
     });
   });
 
-  it('puts Copy Share Link in the top right and Clear after Look up for a D-Scan, and a share for a Local list', async () => {
+  it('puts Share link in the top right and Clear after Look up for a D-Scan, and a share for a Local list', async () => {
     renderTab();
     const box = screen.getByRole('combobox', { name: 'Pilot' });
     const lines = ['626', '587', '626', '587'].map((id) => id + String.fromCharCode(9) + 'X');

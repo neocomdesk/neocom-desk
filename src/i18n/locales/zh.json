@@ -19263,7 +19263,9 @@
           "newNames_other": "新增 {{count}} 名：{{names}}",
           "allIn": "全部属于 {{name}}",
           "lastKill": "最近一次击杀 {{age}}",
-          "noKills": "近期无击杀"
+          "noKills": "近期无击杀",
+          "pasteScan_absent": "本报告中没有",
+          "pasteLocal_absent": "本报告中没有"
         },
         "andMore_other": "另有 {{count}} 项",
         "onScanLower": "在扫描中",

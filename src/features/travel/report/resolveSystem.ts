@@ -6,7 +6,7 @@ import { loadSolarSystemsByName } from '@/sde/solarSystems';
 import type { SystemFix } from './reportStore';
 import { loadShipData } from './shipData';
 
-const LOCATION_STALE_MS = 15_000;
+const LOCATION_STALE_MS = 5_000;
 
 export async function systemFromScan(rows: readonly DscanRow[]): Promise<SystemFix | null> {
   const [byName, ships] = await Promise.all([loadSolarSystemsByName(), loadShipData()]);

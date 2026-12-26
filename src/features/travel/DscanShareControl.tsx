@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, IconButton, TextInput } from '@/components/ui';
+import { Button, TextInput, Tooltip } from '@/components/ui';
 import { eyebrowClassName } from '@/components/ui/eyebrowClassName';
 import * as Icon from '@/components/ui/icons';
 import { isSyncConfigured } from '@/app/syncStatus';
@@ -82,16 +82,18 @@ export function DscanShareControl({
           ? t('travel.pilot.dscan.shareCopied')
           : undefined;
   const button = (
-    <IconButton
-      icon={share.status === 'copied' ? <Icon.Done /> : <Icon.Share />}
-      label={t('travel.pilot.report.share')}
-      tooltip={tooltip}
-      visibleLabel={t('travel.pilot.report.share')}
-      disabled={
-        characterId === null || !isSyncConfigured() || !snapshot.ok || share.status === 'saving'
-      }
-      onClick={() => void handleShare()}
-    />
+    <Tooltip content={tooltip ?? null}>
+      <Button
+        size="sm"
+        disabled={
+          characterId === null || !isSyncConfigured() || !snapshot.ok || share.status === 'saving'
+        }
+        onClick={() => void handleShare()}
+      >
+        {share.status === 'copied' ? <Icon.Done /> : <Icon.Share />}{' '}
+        {t('travel.pilot.report.share')}
+      </Button>
+    </Tooltip>
   );
 
   return (

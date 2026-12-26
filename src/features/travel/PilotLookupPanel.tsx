@@ -75,8 +75,8 @@ export function PilotLookupPanel({ tabBar, tabsId }: TravelTabProps) {
 
   const routedText = (location.state as Partial<PilotListState> | null)?.pilotListText;
   useEffect(() => {
-    const { handledKey, markHandled, add } = useScanReport.getState();
-    if (!routedText || handledKey === location.key) return;
+    const { handledKeys, markHandled, add } = useScanReport.getState();
+    if (!routedText || handledKeys.has(location.key)) return;
     markHandled(location.key);
     const pasted = classifyPilotPaste(routedText);
     if (pasted !== null) add(pasted);

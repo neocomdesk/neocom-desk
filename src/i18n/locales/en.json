@@ -20284,7 +20284,9 @@
           "newNames_other": "{{count}} new: {{names}}",
           "allIn": "All in {{name}}",
           "lastKill": "Last kill {{age}}",
-          "noKills": "No recent kills"
+          "noKills": "No recent kills",
+          "pasteScan_absent": "Not in this report",
+          "pasteLocal_absent": "Not in this report"
         },
         "andMore_one": "and {{count}} more",
         "andMore_other": "and {{count}} more",

@@ -20283,7 +20283,9 @@
           "newNames_other": "{{count}} neu: {{names}}",
           "allIn": "Alle in {{name}}",
           "lastKill": "Letzter Abschuss {{age}}",
-          "noKills": "Keine neuen Abschüsse"
+          "noKills": "Keine neuen Abschüsse",
+          "pasteScan_absent": "Nicht in diesem Bericht",
+          "pasteLocal_absent": "Nicht in diesem Bericht"
         },
         "andMore_one": "und {{count}} weitere",
         "andMore_other": "und {{count}} weitere",

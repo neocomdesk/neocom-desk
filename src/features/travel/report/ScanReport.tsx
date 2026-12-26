@@ -88,7 +88,10 @@ export function ScanReport({
     () => (local === null ? null : withoutFleetNames(local.paste.names, fleet)),
     [local, fleet]
   );
-  const read = useLocalRead(names, own ? here.space : space, { viewerStandings: own });
+  const ratedSpace = own && here.current.source === 'picked' ? here.space : space;
+  const read = useLocalRead(names, ratedSpace, { viewerStandings: own });
+  const showHere =
+    entry == null || here.current.source === 'picked' || here.current.systemId === system?.systemId;
   const pilots = local === null ? null : reportPilots(read);
   const previousNames = local?.previous ?? null;
   const arrivals = useMemo(
@@ -166,6 +169,7 @@ export function ScanReport({
   const facts = buildFacts({
     t,
     voice,
+    absent: own ? undefined : 'absent',
     ships,
     rows,
     changes,
@@ -221,7 +225,7 @@ export function ScanReport({
         system={systemName}
         security={entry?.security ?? null}
         age={ages.join(' · ')}
-        stale={scan !== null && scan.at !== 0 && scanAgeMs >= SCAN_STALE_MS}
+        stale={own && scan !== null && scan.at !== 0 && scanAgeMs >= SCAN_STALE_MS}
         ownShip={
           audience === 'shared'
             ? null
@@ -236,13 +240,14 @@ export function ScanReport({
         share={share}
       />
       <SummaryPanel
+        key={`${local?.id}-${scan?.id}`}
         facts={facts}
         since={since}
         comms={newestAt === 0 ? null : line(null)}
         located={near === null || systemName === null ? null : line(nearLabel(near.name))}
       />
       {scan === null ? (
-        <AddPrompt kind="scan" />
+        own && <AddPrompt kind="scan" />
       ) : (
         <ThreatsPanel
           threats={threats}
@@ -257,9 +262,16 @@ export function ScanReport({
       )}
       {local !== null && pilots !== null && found > FOLD_ABOVE && <WhoIsInLocal pilots={pilots} />}
       {local === null ? (
-        <AddPrompt kind="local" />
+        own && <AddPrompt kind="local" />
       ) : (
-        <PilotListView paste={local.paste} read={read} arrivals={arrivals} signedOut={!own} fold />
+        <PilotListView
+          paste={local.paste}
+          read={read}
+          arrivals={arrivals}
+          signedOut={!own}
+          showHere={showHere}
+          fold
+        />
       )}
       {rows !== null && ships !== undefined && (
         <AllShips

@@ -21247,7 +21247,9 @@
           "newNames_other": "{{count}} nouveaux : {{names}}",
           "allIn": "Tous chez {{name}}",
           "lastKill": "Dernier kill {{age}}",
-          "noKills": "Aucun kill récent"
+          "noKills": "Aucun kill récent",
+          "pasteScan_absent": "Absent de ce rapport",
+          "pasteLocal_absent": "Absent de ce rapport"
         },
         "andMore_one": "et {{count}} de plus",
         "andMore_many": "et {{count}} de plus",

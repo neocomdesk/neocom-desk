@@ -21247,7 +21247,9 @@
           "newNames_other": "{{count}} nuevos: {{names}}",
           "allIn": "Todos en {{name}}",
           "lastKill": "Última baja {{age}}",
-          "noKills": "Sin bajas recientes"
+          "noKills": "Sin bajas recientes",
+          "pasteScan_absent": "No está en este informe",
+          "pasteLocal_absent": "No está en este informe"
         },
         "andMore_one": "y {{count}} más",
         "andMore_many": "y {{count}} más",
