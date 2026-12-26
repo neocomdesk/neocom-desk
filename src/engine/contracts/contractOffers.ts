@@ -71,6 +71,7 @@ function blueprintRows(
       runs: offer.runs ?? 0,
       quantity: offer.quantity,
       ...(offer.requestedPlex === undefined ? {} : { requestedPlex: offer.requestedPlex }),
+      ...(offer.requestsItems ? { requestsItems: true as const } : {}),
       dateExpired: offer.dateExpired,
       isMultiType: (distinctTypeCount.get(offer.contractId) ?? 1) > 1,
     });

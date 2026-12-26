@@ -10,6 +10,8 @@ import {
   bpcPriceSummary,
   cheapestByRegion,
   effectivePrice,
+  iskAsk,
+  asksOnlyGoods,
   iskPerRun,
   listedBlueprintTypeOptions,
   lpOfferToSearchRow,
@@ -153,6 +155,42 @@ describe('filterBpcContracts', () => {
     const rows = [row({ contractId: 1, price: 0, requestedPlex: 1_000_000 })];
     const filtered = filterBpcContracts(rows, { ...EMPTY_BPC_SEARCH_FILTER, maxPrice: 1 });
     expect(filtered.map((r) => r.contractId)).toEqual([1]);
+  });
+});
+
+describe('a contract that asks for items', () => {
+  const bait = row({ contractId: 1, price: 1, requestsItems: true });
+  const real = row({ contractId: 2, price: 5_000_000 });
+
+  it('counts as an offer but never sets a price', () => {
+    expect(bpcPriceSummary([bait, real])).toMatchObject({
+      offerCount: 2,
+      cheapest: 5_000_000,
+      cheapestPerRun: 1_000_000,
+      median: 5_000_000,
+    });
+    expect(cheapestByRegion([bait, real])).toEqual([
+      { regionId: 10000002, cheapest: 5_000_000, offerCount: 2 },
+    ]);
+  });
+
+  it('has no effective price, auction buyout included, while its ISK ask stays readable', () => {
+    const auction = row({ isAuction: true, buyout: 9, requestsItems: true });
+    expect(effectivePrice(auction)).toBe(0);
+    expect(iskAsk(auction)).toBe(9);
+  });
+
+  it('asks only for goods when it wants neither ISK nor PLEX', () => {
+    expect(asksOnlyGoods(row({ price: 0, requestsItems: true }))).toBe(true);
+    expect(asksOnlyGoods(bait)).toBe(false);
+    expect(asksOnlyGoods(row({ price: 0, requestsItems: true, requestedPlex: 5 }))).toBe(false);
+    expect(asksOnlyGoods(row({ price: 0 }))).toBe(false);
+  });
+
+  it('passes a maxPrice filter, since its full cost is unknown', () => {
+    const dear = row({ price: 10, requestsItems: true });
+    const filter = { ...EMPTY_BPC_SEARCH_FILTER, maxPrice: 1 };
+    expect(filterBpcContracts([dear], filter)).toEqual([dear]);
   });
 });
 
