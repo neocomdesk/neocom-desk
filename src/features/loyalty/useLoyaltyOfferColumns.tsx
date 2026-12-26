@@ -22,11 +22,16 @@ import {
 } from '@/features/loyalty/offerRowDisplay';
 import type { LoyaltyOfferRow } from '@/features/loyalty/offerRows';
 import { WithLpCell } from '@/features/loyalty/WithLpCell';
-import { WITH_LP_ROWS, type WithLp } from '@/features/loyalty/withLp';
+import { WITH_LP_ROWS } from '@/features/loyalty/withLp';
+import type { WithLpState } from '@/features/loyalty/useWithLp';
 
 export const CURRENCY_COLUMN_ID = 'perCurrency';
 
-const NO_WITH_LP: ReadonlyMap<number, WithLp> = new Map();
+const NO_WITH_LP: ReadonlyMap<number, WithLpState> = new Map();
+
+function withLpProfit(value: WithLpState | undefined): number | null {
+  return value === undefined || value === 'loading' ? null : value.profit;
+}
 
 export function useLoyaltyOfferColumns({
   lpBasis,
@@ -44,7 +49,7 @@ export function useLoyaltyOfferColumns({
   concordPending: boolean;
   isColumnVisible: (id: LoyaltyStoreOffersColumnId) => boolean;
   playerLp?: number | null;
-  withLp?: ReadonlyMap<number, WithLp>;
+  withLp?: ReadonlyMap<number, WithLpState>;
   sortColumnId?: string;
   currencyStore?: boolean;
   lpOffers?: boolean;
@@ -122,9 +127,9 @@ export function useLoyaltyOfferColumns({
         headerClassName: 'whitespace-nowrap',
         stackAffix: { after: t('loyaltyStore.withLpAffix') },
         cardCorner: cornerId === 'withLp',
-        sortValue: (row) => withLp.get(row.offer.offer_id)?.profit ?? undefined,
+        sortValue: (row) => withLpProfit(withLp.get(row.offer.offer_id)) ?? undefined,
         cellClassName: (row) =>
-          `tabular-nums ${iskPerLpTone(withLp.get(row.offer.offer_id)?.profit ?? null)}`,
+          `tabular-nums ${iskPerLpTone(withLpProfit(withLp.get(row.offer.offer_id)))}`,
         render: (row) => <WithLpCell value={withLp.get(row.offer.offer_id)} />,
       },
       stillNeeded: {

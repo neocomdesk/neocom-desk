@@ -1,3 +1,4 @@
+import { SECURITY_BANDS } from '@/engine/securityStatus';
 import type { SecurityBand } from '@/engine/industry/types';
 
 export interface RememberedLocationFields {
@@ -8,8 +9,6 @@ export interface RememberedLocationFields {
   buildLocationName?: string;
   setOnPlanPage?: true;
 }
-
-const SECURITY_BANDS: readonly SecurityBand[] = ['highsec', 'lowsec', 'nullsec'];
 
 function isId(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;

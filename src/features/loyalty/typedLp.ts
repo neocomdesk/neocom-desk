@@ -13,10 +13,14 @@ export function parseTypedLp(raw: unknown): TypedLp | null {
   );
 }
 
-export function withTypedLp(stored: TypedLp, corporationId: number, lp: number | null): TypedLp {
+export function typedLpKey(characterId: number | null, corporationId: number): string {
+  return `${characterId ?? 'visitor'}:${corporationId}`;
+}
+
+export function withTypedLp(stored: TypedLp, key: string, lp: number | null): TypedLp {
   const next = { ...stored };
-  if (lp === null || lp <= 0) delete next[corporationId];
-  else next[corporationId] = lp;
+  if (lp === null || lp <= 0) delete next[key];
+  else next[key] = lp;
   return next;
 }
 

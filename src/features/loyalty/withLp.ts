@@ -10,6 +10,8 @@ export interface WithLp {
   redemptions: number;
   profit: number | null;
   daysToSell: number | null;
+  noSales: boolean;
+  materialsShort: boolean;
   units: number;
   unsold: number;
 }
@@ -37,13 +39,18 @@ export function withLpOf(
   context: RedemptionContext
 ): WithLp {
   const redemptions = redemptionsAffordable(context.playerLp, row.offer.lp_cost);
-  const { output, profit } = priceRedemptions(redemptionInput(row, redemptions, bookOf, context));
+  const { output, profit, requiredLines } = priceRedemptions(
+    redemptionInput(row, redemptions, bookOf, context)
+  );
+  const listed = context.priceBasis === 'sell';
   const units = (outputUnitsOf(row, context.catalog) ?? 0) * redemptions;
   return {
     redemptions,
     profit: profit.profit,
     units,
     unsold: output.unsold,
-    daysToSell: row.sellsPerDay ? units / row.sellsPerDay : null,
+    daysToSell: listed && row.sellsPerDay ? units / row.sellsPerDay : null,
+    noSales: listed && row.sellsPerDay === 0,
+    materialsShort: requiredLines.some((line) => line.unfilled > 0),
   };
 }

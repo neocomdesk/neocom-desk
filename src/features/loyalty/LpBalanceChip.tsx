@@ -21,12 +21,12 @@ export function LpBalanceChip({
   const [draft, setDraft] = useState<string | null>(null);
   const [refocus, setRefocus] = useState(false);
   const closed = useRef(true);
-  const label = t(typed ? 'loyaltyStore.yourLpTyped' : 'loyaltyStore.yourLp');
+  const seeded = playerLp === null ? '' : String(playerLp);
 
   function close(save: boolean, focusBack: boolean) {
     if (closed.current) return;
     closed.current = true;
-    if (save && draft !== null) {
+    if (save && draft !== null && draft !== seeded) {
       const parsed = draft.trim() === '' ? null : parseIskAmount(draft);
       if (draft.trim() === '' || parsed !== null)
         onCommit(parsed === null ? null : Math.round(parsed));
@@ -38,7 +38,7 @@ export function LpBalanceChip({
   return (
     <span className="inline-flex items-center gap-1">
       <StatChip
-        label={label}
+        label={t('loyaltyStore.yourLp')}
         emphasis
         value={
           draft === null ? (
@@ -48,7 +48,7 @@ export function LpBalanceChip({
               onFocused={() => setRefocus(false)}
               onEdit={(seed) => {
                 closed.current = false;
-                setDraft(seed ?? (playerLp === null ? '' : String(playerLp)));
+                setDraft(seed ?? seeded);
               }}
             >
               {playerLp === null ? '—' : formatNumber(playerLp)}
@@ -59,9 +59,12 @@ export function LpBalanceChip({
               inputMode="numeric"
               autoFocus
               aria-label={t('loyaltyStore.editLp')}
-              className="w-24 text-right"
+              className="w-20 text-right"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              onFocus={(e) => {
+                if (e.currentTarget.value === seeded) e.currentTarget.select();
+              }}
               onBlur={() => close(true, false)}
               onKeyDown={(e) => {
                 if (isEnterCommit(e)) {

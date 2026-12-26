@@ -27,7 +27,6 @@ export interface LpLandingFilters {
 }
 
 export const AGENT_DIVISION_KEYS = Object.keys(AGENT_DIVISIONS) as AgentDivision[];
-export const SECURITY_BANDS: readonly SecurityBand[] = ['highsec', 'lowsec', 'nullsec'];
 
 export interface LpStoreAgent {
   level: number;
@@ -58,7 +57,7 @@ export interface LpLandingStoreFacts {
   yourLp: number | null;
   lpValue: number | null;
   offerCount: number;
-  agents: readonly LpStoreAgent[];
+  agents: readonly LpStoreAgent[] | null;
 }
 
 export interface LpLandingOffer {
@@ -71,10 +70,15 @@ export interface LpLandingStore extends LpLandingStoreFacts {
   best: LpLandingOffer | null;
 }
 
-function agentsPass(agents: readonly LpStoreAgent[], filters: LpLandingFilters): boolean {
+export function filtersByAgent(filters: LpLandingFilters): boolean {
   const { agentLevel, agentDivision, agentSecurity } = filters;
-  if (agentLevel === 'any' && agentDivision === 'any' && agentSecurity === 'any') return true;
-  return agents.some(
+  return agentLevel !== 'any' || agentDivision !== 'any' || agentSecurity !== 'any';
+}
+
+function agentsPass(agents: readonly LpStoreAgent[] | null, filters: LpLandingFilters): boolean {
+  if (!filtersByAgent(filters)) return true;
+  const { agentLevel, agentDivision, agentSecurity } = filters;
+  return (agents ?? []).some(
     (agent) =>
       (agentLevel === 'any' || agent.level === agentLevel) &&
       (agentDivision === 'any' || agent.divisionId === AGENT_DIVISIONS[agentDivision]) &&
@@ -188,19 +192,19 @@ export function activeLpLandingFilters<F extends LpLandingFilters>(
   if (filters.agentLevel !== 'any')
     active.push({
       label: t('loyaltyStore.landing.agentLevelLabel'),
-      value: t('loyaltyStore.landing.agentLevel', { level: filters.agentLevel }),
+      value: String(filters.agentLevel),
       clear: (value) => ({ ...value, agentLevel: 'any' }),
     });
   if (filters.agentDivision !== 'any')
     active.push({
-      label: t('travel.starMap.nearest.divisionLabel'),
+      label: t('loyaltyStore.landing.agentDivisionLabel'),
       value: t(`travel.starMap.nearest.division.${filters.agentDivision}`),
       clear: (value) => ({ ...value, agentDivision: 'any' }),
     });
   if (filters.agentSecurity !== 'any')
     active.push({
       label: t('loyaltyStore.landing.agentSecurityLabel'),
-      value: t(`loyaltyStore.landing.agentSecurity.${filters.agentSecurity}`),
+      value: t(`industry.${filters.agentSecurity}`),
       clear: (value) => ({ ...value, agentSecurity: 'any' }),
     });
   if (filters.categories.length > 0) {

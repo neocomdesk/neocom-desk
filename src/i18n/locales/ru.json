@@ -15747,11 +15747,7 @@
       "agentLevel": "Уровень {{level}}",
       "agentSecurityLabel": "Безопасность агента",
       "agentAny": "Любой",
-      "agentSecurity": {
-        "highsec": "Хайсек",
-        "lowsec": "Лоусек",
-        "nullsec": "Нулл-сек"
-      }
+      "agentDivisionLabel": "Подразделение агента"
     },
     "nearestStation": {
       "found": "Ближайшая станция: <station>{{station}}</station> · ",
@@ -15804,14 +15800,14 @@
     "paidInGroup_few": "Оплата в {{item}} · {{count}} предложения",
     "paidInGroup_many": "Оплата в {{item}} · {{count}} предложений",
     "paidInGroup_other": "Оплата в {{item}} · {{count}} предложения",
-    "yourLpTyped": "Ваши LP (введены)",
     "editLp": "Изменить ваши LP",
     "useMyLp": "Использовать мой баланс LP",
     "colWithLp": "С вашими LP",
     "colWithLpHint": "Прибыль от всех обменов, на которые хватает ваших LP, по стакану заявок. Для {{count}} лучших предложений по ISK/LP.",
     "withLpAffix": " с вашими LP",
     "daysToSell": "{{days}} дн. на продажу",
-    "buyersTake": "купят {{n}}"
+    "buyersTake": "купят {{n}}",
+    "materialsShort": "не хватает материалов"
   },
   "orders": {
     "emptyTitle": "Открытые ордера ещё не загружены",

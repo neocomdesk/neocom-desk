@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { loadLiveBooks, type LiveBook } from '@/features/market/liveBooks';
 import { useBuyJumps } from '@/features/market/useBuyJumps';
 import { useKeyedLoad } from '@/lib/useAsyncLoad';
@@ -6,13 +6,15 @@ import type { LoyaltyOfferRow } from './offerRows';
 import { redemptionBookTypeIds, type RedemptionContext } from './redemptionInput';
 import { withLpOf, withLpRows, type WithLp } from './withLp';
 
-const NONE: ReadonlyMap<number, WithLp> = new Map();
+export type WithLpState = WithLp | 'loading';
+
+const NONE: ReadonlyMap<number, WithLpState> = new Map();
 
 export function useWithLp(
   rows: readonly LoyaltyOfferRow[],
   { catalog, hub, priceBasis, skills, standing, playerLp }: Omit<RedemptionContext, 'jumps'>,
   enabled: boolean
-): ReadonlyMap<number, WithLp> {
+): ReadonlyMap<number, WithLpState> {
   const picked = useMemo(
     () => (enabled ? withLpRows(rows, playerLp) : []),
     [enabled, rows, playerLp]
@@ -22,28 +24,40 @@ export function useWithLp(
     .join(',');
   const jumps = useBuyJumps(priceBasis === 'buy' && picked.length > 0 ? hub.systemId : 0);
 
+  const key = picked.length === 0 ? null : `${hub.id}:${typeIdsKey}`;
+  const wanted = useRef(key);
+  useEffect(() => {
+    wanted.current = key;
+    return () => {
+      wanted.current = null;
+    };
+  }, [key]);
+
   const loader = useCallback(async () => {
+    const mine = `${hub.id}:${typeIdsKey}`;
     const books = new Map<number, LiveBook>();
     const ids = typeIdsKey === '' ? [] : typeIdsKey.split(',').map(Number);
     await loadLiveBooks(
       ids.map((typeId) => ({ hub, typeId })),
       (request, book) => {
         if (book !== 'failed') books.set(request.typeId, book);
-      }
+      },
+      { isCancelled: () => wanted.current !== mine }
     );
     return books;
   }, [hub, typeIdsKey]);
-  const load = useKeyedLoad(picked.length === 0 ? null : `${hub.id}:${typeIdsKey}`, loader);
+  const load = useKeyedLoad(key, loader);
   const books = load.status === 'ready' ? load.data : null;
 
   return useMemo(() => {
-    if (books === null || picked.length === 0) return NONE;
+    if (picked.length === 0) return NONE;
+    if (books === null)
+      return new Map(picked.map((row) => [row.offer.offer_id, 'loading' as const]));
     const context = { catalog, hub, priceBasis, skills, standing, playerLp, jumps };
     return new Map(
-      picked.map((row) => [
-        row.offer.offer_id,
-        withLpOf(row, (typeId) => books.get(typeId), context),
-      ])
+      picked
+        .filter((row) => redemptionBookTypeIds(row, priceBasis).every((id) => books.has(id)))
+        .map((row) => [row.offer.offer_id, withLpOf(row, (typeId) => books.get(typeId), context)])
     );
   }, [books, picked, catalog, hub, priceBasis, skills, standing, playerLp, jumps]);
 }

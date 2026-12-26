@@ -1,5 +1,7 @@
 export type SecurityBand = 'highsec' | 'lowsec' | 'nullsec';
 
+export const SECURITY_BANDS: readonly SecurityBand[] = ['highsec', 'lowsec', 'nullsec'];
+
 import { clamp } from './math';
 
 const LOWEST_POSITIVE_SHOWN = 0.1;

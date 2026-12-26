@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AGENT_LEVELS } from '@/engine/standings';
-import { AGENT_DIVISION_KEYS, SECURITY_BANDS } from './lpLanding';
+import { AGENT_DIVISION_KEYS } from './lpLanding';
+import { SECURITY_BANDS } from '@/engine/securityStatus';
 import {
   CheckboxSelect,
   FilterBar,
@@ -227,7 +228,7 @@ export function LpLandingFilterBar({
             onChange={(agentLevel) => setDraft({ ...draft, agentLevel })}
           />
           <AnySelect
-            label={t('travel.starMap.nearest.divisionLabel')}
+            label={t('loyaltyStore.landing.agentDivisionLabel')}
             value={draft.agentDivision}
             options={AGENT_DIVISION_KEYS}
             optionLabel={(division) => t(`travel.starMap.nearest.division.${division}`)}
@@ -237,7 +238,7 @@ export function LpLandingFilterBar({
             label={t('loyaltyStore.landing.agentSecurityLabel')}
             value={draft.agentSecurity}
             options={SECURITY_BANDS}
-            optionLabel={(band) => t(`loyaltyStore.landing.agentSecurity.${band}`)}
+            optionLabel={(band) => t(`industry.${band}`)}
             onChange={(agentSecurity) => setDraft({ ...draft, agentSecurity })}
           />
           {categories.length > 0 && (

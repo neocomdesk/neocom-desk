@@ -1,24 +1,34 @@
 import { useTranslation } from 'react-i18next';
-import { IskAmount } from '@/components/ui';
+import { IskAmount, Spinner } from '@/components/ui';
 import { formatCount } from '@/lib/formatCount';
 import { formatSellsPerDay } from './offerRowDisplay';
-import type { WithLp } from './withLp';
+import type { WithLpState } from './useWithLp';
 
-export function WithLpCell({ value }: { value: WithLp | undefined }) {
+const noteClassName = 'text-[0.6875rem] whitespace-nowrap max-sm:before:content-["_·_"] sm:block';
+
+export function WithLpCell({ value }: { value: WithLpState | undefined }) {
   const { t } = useTranslation();
-  if (value === undefined || value.profit === null) return '—';
+  if (value === undefined) return '—';
+  if (value === 'loading') return <Spinner size="sm" showLabel />;
+  const sale =
+    value.daysToSell !== null
+      ? t('loyaltyStore.daysToSell', { days: formatSellsPerDay(value.daysToSell) })
+      : value.noSales
+        ? t('loyaltyStore.sellsNone')
+        : null;
   return (
-    <span className="inline-flex flex-col items-end">
+    <span className="sm:inline-block">
       <span className="font-semibold">
-        <IskAmount value={value.profit} decimals={0} />
+        {value.profit === null ? '—' : <IskAmount value={value.profit} decimals={0} />}
       </span>
-      <span className="text-[0.6875rem] whitespace-nowrap text-text-dim">
-        {formatCount(value.redemptions)}×
-        {value.daysToSell !== null &&
-          ` · ${t('loyaltyStore.daysToSell', { days: formatSellsPerDay(value.daysToSell) })}`}
+      <span className={`${noteClassName} text-text-dim`}>
+        {formatCount(value.redemptions)}×{sale !== null && ` · ${sale}`}
       </span>
-      {value.unsold > 0 && (
-        <span className="text-[0.6875rem] whitespace-nowrap text-warning">
+      {value.materialsShort && (
+        <span className={`${noteClassName} text-warning`}>{t('loyaltyStore.materialsShort')}</span>
+      )}
+      {value.unsold > 0 && !value.materialsShort && (
+        <span className={`${noteClassName} text-warning`}>
           {t('loyaltyStore.buyersTake', { n: formatCount(value.units - value.unsold) })}
         </span>
       )}

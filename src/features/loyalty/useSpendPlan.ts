@@ -199,6 +199,7 @@ export function useSpendPlan(args: Args): SpendPlanState {
     request !== null &&
     (request.activeCharacterId !== args.activeCharacterId ||
       request.hub.id !== args.hub.id ||
+      request.playerLp !== args.playerLp ||
       request.corporationId !== args.corporationId)
   ) {
     setRequest(null);

@@ -13492,11 +13492,7 @@
       "agentLevel": "{{level}} 级",
       "agentSecurityLabel": "代理人安全等级",
       "agentAny": "任意",
-      "agentSecurity": {
-        "highsec": "高安",
-        "lowsec": "低安",
-        "nullsec": "零安"
-      }
+      "agentDivisionLabel": "代理人部门"
     },
     "nearestStation": {
       "found": "最近的空间站：<station>{{station}}</station> · ",
@@ -13540,14 +13536,14 @@
     "csvCurrency": "支付物品",
     "currencyNote": "{{item}} 不在市场上出售，因此此兑换项按每个 {{item}} 估值，而非按利润。",
     "paidInGroup_other": "以 {{item}} 支付 · {{count}} 个兑换项",
-    "yourLpTyped": "你的 LP（手动输入）",
     "editLp": "编辑你的 LP",
     "useMyLp": "使用我的 LP 余额",
     "colWithLp": "按你的 LP",
     "colWithLpHint": "按订单簿计算你的 LP 可兑换次数的总利润。仅覆盖 ISK/LP 最高的 {{count}} 个报价。",
     "withLpAffix": "（按你的 LP）",
     "daysToSell": "{{days}} 天售完",
-    "buyersTake": "买单仅收 {{n}}"
+    "buyersTake": "买单仅收 {{n}}",
+    "materialsShort": "材料不足"
   },
   "orders": {
     "emptyTitle": "尚未加载未完成订单",

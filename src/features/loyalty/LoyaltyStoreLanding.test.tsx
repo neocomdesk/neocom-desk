@@ -71,6 +71,8 @@ function state(over: Partial<LpStoreLandingState> = {}): LpStoreLandingState {
     balancesSettled: true,
     systemName: () => 'Jita',
     factionName: () => null,
+    agentsStatus: 'ready',
+    retryAgents: () => {},
     jumpsStatus: 'ready',
     factions: [],
     categories: [],

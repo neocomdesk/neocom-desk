@@ -17,7 +17,7 @@ import { loadTypeNames } from '@/features/character/typeNames';
 import { usePricePercentFor } from '@/features/market/pagePricePercents';
 import { lpPricesAtPercent, revenuePricing, usePriceBasis, type PriceBasis } from './priceBasis';
 import { useLpStoreVolume } from './lpStoreVolume';
-import { useTypedLp, withTypedLp } from './typedLp';
+import { typedLpKey, useTypedLp, withTypedLp } from './typedLp';
 import { useHydratedStore } from '@/lib/useHydratedStore';
 import { useHaulingDemand } from '@/features/market/haulingDemand';
 import {
@@ -83,7 +83,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
   const [catalog, setCatalog] = useState<BlueprintCatalog | null>(null);
   const [ownLp, setOwnLp] = useState<number | null>(null);
   useHydratedStore(useTypedLp);
-  const typedLp = useTypedLp((s) => s.value[corporationId]);
+  const typedLp = useTypedLp((s) => s.value[typedLpKey(activeCharacterId, corporationId)]);
   const playerLp = typedLp ?? ownLp;
   const [skills, setSkills] = useState<SkillLevels>({});
   const [itemNames, setItemNames] = useState<ReadonlyMap<number, string>>(new Map());
@@ -268,7 +268,7 @@ export function useLoyaltyStoreOffers(corporationId: number): LoyaltyStoreResult
 
   function setTypedLp(lp: number | null): void {
     const { value, setValue } = useTypedLp.getState();
-    void setValue(withTypedLp(value, corporationId, lp));
+    void setValue(withTypedLp(value, typedLpKey(activeCharacterId, corporationId), lp));
   }
 
   return {

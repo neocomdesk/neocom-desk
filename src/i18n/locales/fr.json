@@ -14976,11 +14976,7 @@
       "agentLevel": "Niveau {{level}}",
       "agentSecurityLabel": "Sécurité de l'agent",
       "agentAny": "Tous",
-      "agentSecurity": {
-        "highsec": "Highsec",
-        "lowsec": "Lowsec",
-        "nullsec": "Nullsec"
-      }
+      "agentDivisionLabel": "Division de l'agent"
     },
     "nearestStation": {
       "found": "Station la plus proche : <station>{{station}}</station> · ",
@@ -15030,14 +15026,14 @@
     "paidInGroup_one": "Payé en {{item}} · {{count}} offre",
     "paidInGroup_many": "Payé en {{item}} · {{count}} offres",
     "paidInGroup_other": "Payé en {{item}} · {{count}} offres",
-    "yourLpTyped": "Vos LP (saisis)",
     "editLp": "Modifier vos LP",
     "useMyLp": "Utiliser mon solde de LP",
     "colWithLp": "Avec vos LP",
     "colWithLpHint": "Profit de tous les échanges couverts par vos LP, calculé sur les carnets d'ordres. Porte sur les {{count}} meilleures offres en ISK/LP.",
     "withLpAffix": " avec vos LP",
     "daysToSell": "{{days}} j pour vendre",
-    "buyersTake": "les acheteurs prennent {{n}}"
+    "buyersTake": "les acheteurs prennent {{n}}",
+    "materialsShort": "matériaux insuffisants"
   },
   "orders": {
     "emptyTitle": "Aucun ordre ouvert chargé pour l'instant",

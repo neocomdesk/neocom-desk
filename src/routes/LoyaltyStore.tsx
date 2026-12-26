@@ -261,10 +261,12 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
     ...LOYALTY_STORE_OFFERS_COLUMN_IDS,
     ...(currencyStore ? ['cost', CURRENCY_COLUMN_ID] : []),
   ]);
+  const showWithLp =
+    offersColumnVisibility.isVisible('withLp') && playerLp !== null && playerLp > 0;
   const withLp = useWithLp(
-    rows,
+    filteredRows,
     { catalog, hub, priceBasis, skills, standing, playerLp },
-    offersColumnVisibility.isVisible('withLp')
+    showWithLp
   );
   const { columns, optionalColumns: optionalOfferColumns } = useLoyaltyOfferColumns({
     withLp,
@@ -339,9 +341,7 @@ function LoyaltyStoreView({ corporationId }: { corporationId: number }) {
       }
       padded={false}
       className={
-        isDesktop
-          ? `${columns.some((column) => column.id === 'withLp') ? 'w-[36rem]' : 'w-[28rem]'} shrink-0 overflow-x-auto`
-          : undefined
+        isDesktop ? `${showWithLp ? 'w-[42rem]' : 'w-[28rem]'} shrink-0 overflow-x-auto` : undefined
       }
     >
       {offersError ? (

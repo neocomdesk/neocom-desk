@@ -14263,11 +14263,7 @@
       "agentLevel": "Stufe {{level}}",
       "agentSecurityLabel": "Sicherheit der Agenten",
       "agentAny": "Alle",
-      "agentSecurity": {
-        "highsec": "Highsec",
-        "lowsec": "Lowsec",
-        "nullsec": "Nullsec"
-      }
+      "agentDivisionLabel": "Agentenabteilung"
     },
     "nearestStation": {
       "found": "Nächste Station: <station>{{station}}</station> · ",
@@ -14314,14 +14310,14 @@
     "currencyNote": "{{item}} wird nicht auf dem Markt verkauft, daher wird dieses Angebot pro {{item}} statt als Gewinn bewertet.",
     "paidInGroup_one": "Bezahlt in {{item}} · {{count}} Angebot",
     "paidInGroup_other": "Bezahlt in {{item}} · {{count}} Angebote",
-    "yourLpTyped": "Deine LP (eingegeben)",
-    "editLp": "Deine LP bearbeiten",
+    "editLp": "Ihre LP bearbeiten",
     "useMyLp": "Mein LP-Guthaben verwenden",
-    "colWithLp": "Mit deinen LP",
-    "colWithLpHint": "Gewinn aus allen Einlösungen, die deine LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP.",
-    "withLpAffix": " mit deinen LP",
+    "colWithLp": "Mit Ihren LP",
+    "colWithLpHint": "Gewinn aus allen Einlösungen, die Ihre LP decken, anhand der Orderbücher berechnet. Gilt für die besten {{count}} Angebote nach ISK/LP.",
+    "withLpAffix": " mit Ihren LP",
     "daysToSell": "{{days}} T bis zum Verkauf",
-    "buyersTake": "Käufer nehmen {{n}}"
+    "buyersTake": "Käufer nehmen {{n}}",
+    "materialsShort": "Material reicht nicht"
   },
   "orders": {
     "emptyTitle": "Noch keine offenen Aufträge geladen",

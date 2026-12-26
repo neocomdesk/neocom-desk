@@ -47,7 +47,6 @@ import {
 import {
   DEFAULT_LP_LANDING_FILTERS,
   AGENT_DIVISION_KEYS,
-  SECURITY_BANDS,
   MIN_SELLS_PER_DAY_OPTIONS,
   lpLandingBestOffers,
   lpLandingHoldings,
@@ -58,8 +57,10 @@ import {
   type LpLandingOffer,
   type LpLandingStore,
   type MinSellsPerDay,
+  filtersByAgent,
 } from './lpLanding';
 import { asAgentLevel } from '@/engine/standings';
+import { SECURITY_BANDS } from '@/engine/securityStatus';
 import {
   LpLandingFilterBar,
   type LpLandingFilterValue,
@@ -245,8 +246,10 @@ export function LoyaltyStoreLanding({ active = true }: { active?: boolean }) {
       !data.balancesSettled &&
       !new URLSearchParams(location.search).has(STORE_SORT_KEY));
 
+  const agentsStatus = filtersByAgent(filters) ? data.agentsStatus : 'ready';
+
   let body;
-  if (data.status === 'loading' || offersPending || balancesPending) {
+  if (data.status === 'loading' || offersPending || balancesPending || agentsStatus === 'loading') {
     body = (
       <div className="flex flex-col items-center gap-2 p-6 text-xs text-text-dim">
         <Spinner />
@@ -259,6 +262,14 @@ export function LoyaltyStoreLanding({ active = true }: { active?: boolean }) {
         title={t('loyaltyStore.landing.unavailableTitle')}
         hint={t('loyaltyStore.landing.unavailableHint')}
         onRetry={data.retry}
+      />
+    );
+  } else if (agentsStatus === 'failed') {
+    body = (
+      <LoadFailedState
+        title={t('loyaltyStore.landing.unavailableTitle')}
+        hint={t('loyaltyStore.landing.unavailableHint')}
+        onRetry={data.retryAgents}
       />
     );
   } else if (shown === 0) {

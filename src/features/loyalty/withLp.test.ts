@@ -66,9 +66,9 @@ describe('with your LP', () => {
 
 describe('typed LP', () => {
   it('sets and clears one corporation without touching the others', () => {
-    expect(withTypedLp({ 1: 5 }, 2, 9)).toEqual({ 1: 5, 2: 9 });
-    expect(withTypedLp({ 1: 5, 2: 9 }, 2, null)).toEqual({ 1: 5 });
-    expect(withTypedLp({ 1: 5 }, 1, 0)).toEqual({});
+    expect(withTypedLp({ 1: 5 }, '2', 9)).toEqual({ 1: 5, 2: 9 });
+    expect(withTypedLp({ 1: 5, 2: 9 }, '2', null)).toEqual({ 1: 5 });
+    expect(withTypedLp({ 1: 5 }, '1', 0)).toEqual({});
   });
 
   it('drops stored values that are not a positive whole number', () => {
