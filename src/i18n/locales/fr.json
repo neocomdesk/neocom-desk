@@ -20157,6 +20157,13 @@
       "fewerKills": "Moins",
       "moreKills": "Plus",
       "last7Days": "7 derniers jours",
+      "top": {
+        "window": "7 derniers jours",
+        "ships": "Vaisseaux attaquants",
+        "corporations": "Corps attaquantes",
+        "alliances": "Alliances attaquantes",
+        "locations": "Lieux des kills"
+      },
       "weekFigure": {
         "kills": "Kills",
         "pilots": "Pilotes",

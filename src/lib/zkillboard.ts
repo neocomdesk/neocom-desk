@@ -873,12 +873,26 @@ export interface SystemMonth {
   ships: number;
 }
 
+export interface SystemTopEntry {
+  id: number;
+  name: string;
+  kills: number;
+}
+
+export interface SystemTopLists {
+  ships: SystemTopEntry[];
+  corporations: SystemTopEntry[];
+  alliances: SystemTopEntry[];
+  locations: SystemTopEntry[];
+}
+
 export interface SystemStats {
   week: SystemWeek | null;
   soloRatio: number | null;
   avgGangSize: number | null;
   weekHours: number[][] | null;
   months: SystemMonth[];
+  topLists: SystemTopLists;
 }
 
 export type ZkillRead<T> = { ok: true; value: T } | { ok: false; reason: ZkillFailureReason };
@@ -938,6 +952,21 @@ function parseMonths(value: unknown): SystemMonth[] {
   return months.sort((a, b) => a.year - b.year || a.month - b.month).slice(-STAT_MONTHS);
 }
 
+function parseTopList(topLists: unknown, type: string): SystemTopEntry[] {
+  if (!Array.isArray(topLists)) return [];
+  const list: unknown = topLists.find((entry) => isRecord(entry) && entry.type === type);
+  if (!isRecord(list) || !Array.isArray(list.values)) return [];
+  const entries: SystemTopEntry[] = [];
+  for (const entry of list.values) {
+    if (!isRecord(entry)) continue;
+    const id = finiteOrNull(entry.id);
+    const kills = finiteOrNull(entry.kills);
+    if (id === null || kills === null || typeof entry.name !== 'string' || !entry.name) continue;
+    entries.push({ id, name: entry.name, kills });
+  }
+  return entries;
+}
+
 export function parseSystemStats(body: unknown): SystemStats | null {
   if (!isRecord(body) || body.type !== 'solarSystemID') return null;
   return {
@@ -946,6 +975,12 @@ export function parseSystemStats(body: unknown): SystemStats | null {
     avgGangSize: finiteOrNull(body.avgGangSize),
     weekHours: parseWeekHours(body.activity),
     months: parseMonths(body.months),
+    topLists: {
+      ships: parseTopList(body.topLists, 'shipType'),
+      corporations: parseTopList(body.topLists, 'corporation'),
+      alliances: parseTopList(body.topLists, 'alliance'),
+      locations: parseTopList(body.topLists, 'location'),
+    },
   };
 }
 

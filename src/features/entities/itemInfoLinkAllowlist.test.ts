@@ -12,6 +12,7 @@ const REVIEWED = new Set<string>([
   'src/features/contracts/PublicContractDetailModal.tsx',
   'src/features/corp/CorpAssetContents.tsx',
   'src/features/corp/useRosterColumns.tsx',
+  'src/features/entities/systemInfo/TopListsSection.tsx',
   'src/features/fittings/AbyssalRunPlanner.tsx',
   'src/features/fittings/FittingFightersPanel.tsx',
   'src/features/fittings/FittingModuleList.tsx',

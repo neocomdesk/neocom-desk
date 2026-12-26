@@ -75,7 +75,11 @@ vi.mock('@/sde/loadSde', async (importOriginal) => ({
   loadPlanetSystems: vi.fn(async () => ({})),
   loadPiPlanetRadius: vi.fn(async () => ({})),
   loadPi: vi.fn(async () => ({ raw: [] })),
-  loadTypes: vi.fn(async () => ({ '603': { name: 'Merlin', groupID: 25, volume: 1 } })),
+  loadTypes: vi.fn(async () => ({
+    '603': { name: 'Merlin', groupID: 25, volume: 1 },
+    '212': { name: 'Mjolnir Light Missile', groupID: 384, volume: 1 },
+  })),
+  loadGroupCategories: vi.fn(async () => ({ '25': 6, '384': 8 })),
 }));
 vi.mock('@/features/route/routeSafetyData', () => ({
   loadSystemActivity: vi.fn(async () => ({
@@ -126,6 +130,19 @@ vi.mock('@/lib/zkillboard', async (importOriginal) => ({
         { year: 2026, month: 11, ships: 8023 },
         { year: 2026, month: 12, ships: 747 },
       ],
+      topLists: {
+        ships: [
+          { id: 212, name: 'Mjolnir Light Missile', kills: 300 },
+          { id: 603, name: 'Merlin', kills: 259 },
+        ],
+        corporations: [{ id: 98000001, name: 'Red Lantern Raiders', kills: 264 }],
+        alliances: [],
+        locations: Array.from({ length: 6 }, (_, i) => ({
+          id: 50000001 + i,
+          name: `Stargate (Gate ${i + 1})`,
+          kills: 639 - i,
+        })),
+      },
     },
   })),
 }));
@@ -494,6 +511,27 @@ describe('PlaceInfoDialog', () => {
     expect(
       screen.getByRole('img', { name: /8,770 ships destroyed in the last 12 months/ })
     ).toBeInTheDocument();
+  });
+
+  it('lists who killed here last week and where, without weapons or empty lists', async () => {
+    renderPlace(30000142);
+    await openTab('PvP');
+    const section = async (name: string) =>
+      within((await screen.findByRole('heading', { name })).closest('section')!);
+    const ships = await section('Attacker ships');
+    expect(ships.getByText('last 7 days')).toBeInTheDocument();
+    expect(ships.getByRole('link', { name: 'Merlin' })).toHaveAttribute('href', '/?info=type-603');
+    expect(ships.getByText('259 kills')).toBeInTheDocument();
+    expect(ships.queryByText('Mjolnir Light Missile')).toBeNull();
+    const corps = await section('Attacker corps');
+    expect(corps.getByRole('link', { name: 'Red Lantern Raiders' })).toHaveAttribute(
+      'href',
+      '/?info=corporation-98000001'
+    );
+    const locations = await section('Kill locations');
+    expect(locations.getByText('Stargate (Gate 1)')).toBeInTheDocument();
+    expect(locations.getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('heading', { name: 'Attacker alliances' })).toBeNull();
   });
 
   it('marks your play hours and says how much of the PvP falls in them', async () => {

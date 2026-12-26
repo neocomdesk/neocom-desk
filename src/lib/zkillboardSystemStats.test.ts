@@ -74,7 +74,53 @@ describe('parseSystemStats', () => {
       avgGangSize: null,
       weekHours: null,
       months: [],
+      topLists: { ships: [], corporations: [], alliances: [], locations: [] },
     });
+  });
+
+  it('reads who killed here, in what and where, and leaves the other lists out', () => {
+    const entry = (id: number, name: string, kills: number) => ({ id, name, kills, isk: 1 });
+    const stats = parseSystemStats(
+      body({
+        topLists: [
+          { type: 'character', values: [entry(1, 'Pilot', 9)] },
+          { type: 'shipType', values: [entry(17722, 'Vigilant', 259)] },
+          { type: 'corporation', values: [entry(98000001, 'Corp', 264)] },
+          { type: 'alliance', values: [entry(99000001, 'Alliance', 424)] },
+          { type: 'location', values: [entry(50014002, 'Stargate (Nourvukaiken)', 639)] },
+        ],
+      })
+    );
+    expect(stats?.topLists).toEqual({
+      ships: [{ id: 17722, name: 'Vigilant', kills: 259 }],
+      corporations: [{ id: 98000001, name: 'Corp', kills: 264 }],
+      alliances: [{ id: 99000001, name: 'Alliance', kills: 424 }],
+      locations: [{ id: 50014002, name: 'Stargate (Nourvukaiken)', kills: 639 }],
+    });
+  });
+
+  it('empties only the list whose shape changed', () => {
+    const stats = parseSystemStats(
+      body({
+        topLists: [
+          null,
+          { type: 'shipType', values: 'changed' },
+          {
+            type: 'location',
+            values: [
+              null,
+              { id: 1, kills: 2 },
+              { id: '2', name: 'Text id', kills: 2 },
+              { id: 3, name: '', kills: 2 },
+              { id: 4, name: 'Gate', kills: 2 },
+            ],
+          },
+        ],
+      })
+    );
+    expect(stats?.topLists.ships).toEqual([]);
+    expect(stats?.topLists.locations).toEqual([{ id: 4, name: 'Gate', kills: 2 }]);
+    expect(stats?.week?.kills).toBe(1575);
   });
 
   it('refuses a body that is not a system', () => {

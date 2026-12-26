@@ -18309,6 +18309,13 @@
       "fewerKills": "少",
       "moreKills": "多",
       "last7Days": "过去 7 天",
+      "top": {
+        "window": "过去 7 天",
+        "ships": "攻击者舰船",
+        "corporations": "攻击者军团",
+        "alliances": "攻击者联盟",
+        "locations": "击杀地点"
+      },
       "weekFigure": {
         "kills": "击杀",
         "pilots": "飞行员",

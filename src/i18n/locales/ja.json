@@ -18309,6 +18309,13 @@
       "fewerKills": "少",
       "moreKills": "多",
       "last7Days": "過去7日間",
+      "top": {
+        "window": "過去7日間",
+        "ships": "攻撃者の艦船",
+        "corporations": "攻撃者のコーポレーション",
+        "alliances": "攻撃者のアライアンス",
+        "locations": "キルの発生場所"
+      },
       "weekFigure": {
         "kills": "キル",
         "pilots": "パイロット",

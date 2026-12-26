@@ -19262,6 +19262,13 @@
       "fewerKills": "Weniger",
       "moreKills": "Mehr",
       "last7Days": "Letzte 7 Tage",
+      "top": {
+        "window": "letzte 7 Tage",
+        "ships": "Schiffe der Angreifer",
+        "corporations": "Corps der Angreifer",
+        "alliances": "Allianzen der Angreifer",
+        "locations": "Orte der Abschüsse"
+      },
       "weekFigure": {
         "kills": "Abschüsse",
         "pilots": "Piloten",

@@ -18309,6 +18309,13 @@
       "fewerKills": "적음",
       "moreKills": "많음",
       "last7Days": "최근 7일",
+      "top": {
+        "window": "최근 7일",
+        "ships": "공격자 함선",
+        "corporations": "공격자 코퍼레이션",
+        "alliances": "공격자 얼라이언스",
+        "locations": "킬 발생 위치"
+      },
       "weekFigure": {
         "kills": "킬",
         "pilots": "파일럿",

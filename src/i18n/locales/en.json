@@ -19263,6 +19263,13 @@
       "fewerKills": "Fewer",
       "moreKills": "More",
       "last7Days": "Last 7 days",
+      "top": {
+        "window": "last 7 days",
+        "ships": "Attacker ships",
+        "corporations": "Attacker corps",
+        "alliances": "Attacker alliances",
+        "locations": "Kill locations"
+      },
       "weekFigure": {
         "kills": "Kills",
         "pilots": "Pilots",
