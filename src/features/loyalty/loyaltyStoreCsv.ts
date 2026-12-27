@@ -20,7 +20,7 @@ export function loyaltyOfferCsvColumns(
           header: t('loyaltyStore.csvCurrency'),
           value: (row) => row.currency?.item.name ?? null,
         },
-        { header: t('loyaltyStore.colWorthPerItem'), value: (row) => row.currency?.worth ?? null },
+        { header: t('loyaltyStore.colWorth'), value: (row) => row.currency?.worth ?? null },
       ]
     : [];
   return [

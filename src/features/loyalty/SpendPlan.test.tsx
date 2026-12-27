@@ -4,11 +4,11 @@ import '@/i18n';
 import type { SpendPlanResult, SpendStop } from '@/engine/loyalty/spendPlan';
 import type { LoyaltyOfferRow } from './offerRows';
 import { SpendLpButton, SpendPlanPanel } from './SpendPlan';
-import type { SpendPlanView } from './useSpendPlan';
+import type { LpPlanView } from './useSpendPlan';
 
 const hookbill = { itemName: 'Caldari Navy Hookbill' } as unknown as LoyaltyOfferRow;
 
-function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9): SpendPlanView {
+function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9): LpPlanView {
   const stop: SpendStop = { reason: 'lpExhausted', offerId: 1, iskPerLp: 900, floor: null };
   return {
     result: {
@@ -50,7 +50,7 @@ function view(over: Partial<SpendPlanResult>, walletBalance: number | null = 1e9
   };
 }
 
-function renderPlan(data: SpendPlanView, onSelectOffer = vi.fn()) {
+function renderPlan(data: LpPlanView, onSelectOffer = vi.fn()) {
   render(
     <SpendPlanPanel
       plan={{ status: 'ready', data, retry: () => {} }}
@@ -64,7 +64,9 @@ function renderPlan(data: SpendPlanView, onSelectOffer = vi.fn()) {
 describe('SpendLpButton', () => {
   it.each([null, 0])('is disabled with a reason at %s LP, and never runs', (playerLp) => {
     const onClick = vi.fn();
-    render(<SpendLpButton playerLp={playerLp} rankable loading={false} onClick={onClick} />);
+    render(
+      <SpendLpButton open={false} playerLp={playerLp} rankable loading={false} onClick={onClick} />
+    );
     const button = screen.getByRole('button', { name: 'Spend my LP' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(button);
@@ -79,6 +81,7 @@ describe('SpendLpButton', () => {
     async (lpAccess, reason) => {
       render(
         <SpendLpButton
+          open={false}
           playerLp={null}
           lpAccess={lpAccess}
           rankable
@@ -95,7 +98,15 @@ describe('SpendLpButton', () => {
 
   it('is disabled while no offer in view has a Sell now price', () => {
     const onClick = vi.fn();
-    render(<SpendLpButton playerLp={400} rankable={false} loading={false} onClick={onClick} />);
+    render(
+      <SpendLpButton
+        playerLp={400}
+        open={false}
+        rankable={false}
+        loading={false}
+        onClick={onClick}
+      />
+    );
     const button = screen.getByRole('button', { name: 'Spend my LP' });
     expect(button).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(button);
@@ -104,8 +115,21 @@ describe('SpendLpButton', () => {
 
   it('runs with LP to spend', () => {
     const onClick = vi.fn();
-    render(<SpendLpButton playerLp={400} rankable loading={false} onClick={onClick} />);
+    render(
+      <SpendLpButton open={false} playerLp={400} rankable loading={false} onClick={onClick} />
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Spend my 400 LP' }));
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+});
+
+describe('SpendLpButton while its plan is open', () => {
+  it('shows as expanded and takes the press that closes it', () => {
+    const onClick = vi.fn();
+    render(<SpendLpButton open playerLp={400} rankable loading={false} onClick={onClick} />);
+    const button = screen.getByRole('button', { name: 'Spend my 400 LP' });
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(button);
     expect(onClick).toHaveBeenCalledOnce();
   });
 });
