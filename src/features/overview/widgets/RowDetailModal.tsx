@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -15,8 +16,6 @@ import {
 import { Well } from '@/components/ui/Well';
 import { Pill } from '@/components/ui/Pill';
 import { buttonClassName } from '@/components/ui/buttonClassName';
-import { appUrl } from '@/features/share/shareStore';
-import { makeShortLink } from '@/features/survey/shortStartLink';
 import { writeToClipboardLater } from '@/lib/clipboard';
 import { useCopyFeedback } from '@/lib/useCopyFeedback';
 import { SetDestinationButton } from '@/features/market/SetDestinationButton';
@@ -111,21 +110,26 @@ function List({ list }: { list: NonNullable<RowDetailModel['list']> }) {
   );
 }
 
-function CopyShortLinkButton({ path }: { path: string }) {
+function CopyButton({ copy }: { copy: NonNullable<RowDetailModel['copy']> }) {
   const { t } = useTranslation();
   const { copied, flash } = useCopyFeedback<'copied' | 'failed'>(2000);
+  const [busy, setBusy] = useState(false);
   return (
     <Button
       className="mr-2"
-      onClick={() =>
-        void writeToClipboardLater(makeShortLink(path).catch(() => appUrl(path))).then(
-          () => flash('copied'),
-          () => flash('failed')
-        )
-      }
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        void writeToClipboardLater(copy.text())
+          .then(
+            () => flash('copied'),
+            () => flash('failed')
+          )
+          .finally(() => setBusy(false));
+      }}
     >
       {copied === null
-        ? t('survey.start.copyLink')
+        ? copy.label
         : t(copied === 'copied' ? 'survey.start.copied' : 'survey.start.copyFailed')}
     </Button>
   );
@@ -151,9 +155,7 @@ export function RowDetailModal({
             {detail.place && <Place place={detail.place} />}
             {detail.link && (
               <div className="ml-auto flex">
-                {detail.copyLinkPath !== undefined && (
-                  <CopyShortLinkButton key={detail.copyLinkPath} path={detail.copyLinkPath} />
-                )}
+                {detail.copy && <CopyButton key={detail.title} copy={detail.copy} />}
                 <Link
                   to={detail.link.to}
                   className={buttonClassName({

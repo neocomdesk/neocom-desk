@@ -12917,6 +12917,7 @@
       "units_many": "{{count, number}} единиц",
       "units_other": "{{count, number}} единицы",
       "startSurvey": "Начать Разведку здесь",
+      "copyStartLink": "Копировать стартовую ссылку",
       "openSurvey": "Открыть Разведку",
       "startNewSurvey": "Начать новую Разведку",
       "moreSurvey": "Другие варианты Разведки",

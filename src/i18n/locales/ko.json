@@ -11060,6 +11060,7 @@
       "unavailable": "공유된 이 문 팝은 더 이상 사용할 수 없어요",
       "units_other": "{{count, number}}개",
       "startSurvey": "여기서 조사 시작",
+      "copyStartLink": "시작 링크 복사",
       "openSurvey": "조사 열기",
       "startNewSurvey": "새 조사 시작",
       "moreSurvey": "조사 옵션 더 보기",

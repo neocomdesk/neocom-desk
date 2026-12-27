@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { configureClipboard } from '@/lib/clipboard';
 import { RowDetailModal } from './RowDetailModal';
 import type { RowDetailModel } from './data/types';
@@ -43,28 +43,18 @@ describe('RowDetailModal footer', () => {
     );
   });
 
-  it('copies a short link to the start page, or the full one when none can be made', async () => {
+  it('copies what the row hands it, and says so', async () => {
     const written: string[] = [];
     configureClipboard(async (text) => void written.push(text));
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'k7m2xq' })))
-      .mockResolvedValueOnce(new Response('{}', { status: 429 }));
-    vi.stubGlobal('fetch', fetchMock);
-    renderModal({ ...base, copyLinkPath: '/survey?rate=5&pop=1_2' });
-    const user = userEvent.setup();
+    renderModal({ ...base, copy: { label: 'Copy it', text: async () => 'the link' } });
 
-    await user.click(screen.getByRole('button', { name: 'survey.start.copyLink' }));
-    await user.click(await screen.findByRole('button', { name: 'survey.start.copied' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Copy it' }));
 
-    await vi.waitFor(() => expect(written).toHaveLength(2));
-    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toEqual({ rate: '5', pop: '1_2' });
-    expect(written[0]).toMatch(/\/s\/k7m2xq$/);
-    expect(written[1]).toMatch(/\/survey\?rate=5&pop=1_2$/);
+    expect(await screen.findByRole('button', { name: 'survey.start.copied' })).toBeInTheDocument();
+    expect(written).toEqual(['the link']);
   });
 });
 
 afterEach(() => {
   configureClipboard(null);
-  vi.unstubAllGlobals();
 });

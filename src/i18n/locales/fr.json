@@ -12298,6 +12298,7 @@
       "units_many": "{{count, number}} unités",
       "units_other": "{{count, number}} unités",
       "startSurvey": "Démarrer un relevé ici",
+      "copyStartLink": "Copier le lien de démarrage",
       "openSurvey": "Ouvrir le relevé",
       "startNewSurvey": "Démarrer un nouveau relevé",
       "moreSurvey": "Plus d'options de relevé",

@@ -1,4 +1,5 @@
 import { DAY_MS, HOUR_MS } from './timeConstants.js';
+import { POP_ID } from './sharedPops.js';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 export const SURVEY_START_SHARE_TYPE = 'survey-start';
@@ -35,8 +36,6 @@ export function checkNewLink(state: CallerState | null, now: number): LimitCheck
 const MAX_PLACE = 120;
 const MAX_PAYEE = 100;
 const MAX_NOTES = 1000;
-
-const POP_ID = /^[1-9][0-9]{0,15}_.{1,100}$/;
 
 function popOf(value: unknown): string | null | { error: string } {
   if (value === undefined || value === null || value === '') return null;

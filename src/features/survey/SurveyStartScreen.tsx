@@ -30,7 +30,6 @@ import {
   popOfStartLink,
   START_LINK_PATH,
   startLinkPath,
-  withPop,
   toInfoFields,
   type StartLinkFields,
 } from './startLink';
@@ -184,13 +183,12 @@ export function SurveyStartScreen() {
         : { ...fields, payee: { ...fields.payee, id: verifiedPayeeId } },
     [fields, verifiedPayeeId]
   );
-  const linkPath =
-    popId === null ? startLinkPath(linkFields) : withPop(startLinkPath(linkFields), popId);
+  const linkPath = startLinkPath(linkFields, popId);
   const link = appUrl(linkPath);
   const placeId = fields.place?.id ?? null;
   const payeeId = fields.payee?.id ?? null;
 
-  const anyDetail = linkPath !== START_LINK_PATH;
+  const anyDetail = startLinkPath(linkFields) !== START_LINK_PATH;
   const placeStatus = (
     <StatusLine
       status={names.place}

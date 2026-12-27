@@ -1,5 +1,5 @@
 import { DAY_MS, HOUR_MS, MINUTE_MS } from '@/lib/age';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { buildCharacterBoard } from '@/engine/character/board';
 import { filterByCorporation, filterBySharingCorporation } from '@/engine/character/deadlines';
 import { parseStartLink, popOfStartLink } from '@/features/survey/startLink';
@@ -456,8 +456,23 @@ describe('Shared Pop start link and detail', () => {
       structureId: 1_000_000_000_001,
     });
     expect(detail.link?.to).toBe(sharedPopStartLink(entry()));
-    expect(detail.copyLinkPath).toBe(sharedPopStartLink(entry()));
+    expect(detail.copy?.label).toBe('calendar.sharedPop.copyStartLink');
     expect(JSON.stringify(detail)).not.toMatch(/isk/i);
+  });
+
+  it('copies a short link to the start page, or the full one when none can be made', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'k7m2xq' })))
+      .mockResolvedValueOnce(new Response('{}', { status: 429 }));
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('window', { location: { origin: 'https://app.test' } });
+    const { copy } = sharedPopDetail(entry(), NOW, t, 'UTC');
+
+    expect(await copy!.text()).toMatch(/\/s\/k7m2xq$/);
+    expect(await copy!.text()).toContain(sharedPopStartLink(entry()));
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body)).toHaveProperty('pop', entry().pop.id);
+    vi.unstubAllGlobals();
   });
 
   it('lists both Pop Times in the detail once the server publishes them', () => {
