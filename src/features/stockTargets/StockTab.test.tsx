@@ -3,6 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import '@/i18n';
+import { BELOW_DESKTOP_QUERY } from '@/lib/useIsBelowDesktop';
+import { stubViewport } from '@/test/viewport';
 import { buildStockRows } from '@/engine/stockTargets/stockRows';
 import type { StockList } from '@/engine/stockTargets/stockLists';
 import { encodeStockListShare } from '@/engine/stockTargets/stockListShare';
@@ -151,7 +153,7 @@ describe('StockTab', () => {
     expect(within(rows[2]).getByText('OK')).toBeInTheDocument();
   });
 
-  it('narrows the table to one status, or to what the hangar can restock', async () => {
+  it('shows the rows matching any picked status, including what the hangar can restock', async () => {
     seed([efa]);
     renderTab();
     const table = await screen.findByRole('table', { name: 'Stock targets' });
@@ -165,6 +167,19 @@ describe('StockTab', () => {
     await userEvent.click(within(chips).getByRole('button', { name: /Low/ }));
     await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(2));
     expect(within(table).queryByText('Nanite Repair Paste')).not.toBeInTheDocument();
+  });
+
+  it('picks several statuses from one dropdown below desktop width', async () => {
+    stubViewport(BELOW_DESKTOP_QUERY);
+    seed([efa]);
+    renderTab();
+    const table = await screen.findByRole('table', { name: 'Stock targets' });
+    await userEvent.click(screen.getByRole('button', { name: 'Status: All' }));
+    await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /^Low/ }));
+    await userEvent.click(screen.getByRole('menuitemcheckbox', { name: /^Ready to list/ }));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(table).getAllByRole('row')).toHaveLength(3));
+    expect(screen.getByRole('button', { name: 'Status: 2 selected' })).toBeInTheDocument();
   });
 
   it('edits a Stock Target in place', async () => {

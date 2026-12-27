@@ -47,6 +47,7 @@ import {
 } from '@/engine/stockTargets/stockLists';
 import { STOCK_STATUSES, summarizeStock, type StockStatus } from '@/engine/stockTargets/stockRows';
 import { writeToClipboard } from '@/lib/clipboard';
+import { toggleInSet } from '@/lib/sets';
 import { useRetryFocus } from '@/lib/useRetryFocus';
 import type { TradeHub } from '@/market/hubs';
 import { MarketDialog } from './MarketDialog';
@@ -112,11 +113,7 @@ export function StockMarketPage({
   const setView = (next: View) => setUrlState({ 'stock.view': next }, { push: true });
   const setStatusFilter = (next: ReadonlySet<StatusFilter>) =>
     setUrlState({ 'stock.status': next });
-  const toggleStatus = (value: StatusFilter) => {
-    const next = new Set(statusFilter);
-    if (!next.delete(value)) next.add(value);
-    setStatusFilter(next);
-  };
+  const toggleStatus = (value: StatusFilter) => setStatusFilter(toggleInSet(statusFilter, value));
   const filterName = (value: StatusFilter) =>
     value === 'ready' ? t('stockTargets.filterReady') : t(`stockTargets.status.${value}`);
   const setGroupFilter = (next: string | null) => setUrlState({ 'stock.group': next });
@@ -275,15 +272,14 @@ export function StockMarketPage({
   ].sort((a, b) => a.localeCompare(b));
   const activeGroup = groupFilter !== null && groupNames.includes(groupFilter) ? groupFilter : null;
   const inGroup = (typeId: number) => activeGroup === null || groupOf(typeId) === activeGroup;
-  const matches = (row: (typeof rows)[number], f: StatusFilter | null) =>
-    f === null || (f === 'ready' ? row.fromHangar > 0 : row.status === f);
-  const filteredRows = rows.filter(
-    (row) =>
-      (statusFilter.size === 0 || [...statusFilter].some((f) => matches(row, f))) &&
-      inGroup(row.typeId)
-  );
-  const countOf = (f: StatusFilter | null) =>
-    rows.filter((row) => matches(row, f) && inGroup(row.typeId)).length;
+  const matches = (row: (typeof rows)[number], f: StatusFilter) =>
+    f === 'ready' ? row.fromHangar > 0 : row.status === f;
+  const groupRows = rows.filter((row) => inGroup(row.typeId));
+  const filteredRows =
+    statusFilter.size === 0
+      ? groupRows
+      : groupRows.filter((row) => [...statusFilter].some((f) => matches(row, f)));
+  const countOf = (f: StatusFilter) => groupRows.filter((row) => matches(row, f)).length;
   const shareUrl = () => {
     const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     return `${window.location.origin}${base}${STOCK_PATH}?${SHARE_PARAM}=${encodeStockListShare(list)}`;
@@ -428,7 +424,7 @@ export function StockMarketPage({
           >
             <FilterChip
               label={t('stockTargets.filterAll')}
-              count={countOf(null)}
+              count={groupRows.length}
               selected={statusFilter.size === 0}
               onToggle={() => setStatusFilter(new Set())}
             />
@@ -454,6 +450,7 @@ export function StockMarketPage({
                 options={FILTERS.map((value) => ({
                   value,
                   label: `${filterName(value)} (${countOf(value)})`,
+                  description: value === 'ready' ? t('stockTargets.summary.readyHint') : undefined,
                 }))}
                 selected={statusFilter}
                 onToggle={toggleStatus}
