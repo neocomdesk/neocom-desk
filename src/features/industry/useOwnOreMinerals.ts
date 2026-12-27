@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react';
 import type { BuildPlanRecord } from '@/db';
-import { MINERAL_TYPE_IDS } from '@/engine/industry/oreBuyPlan';
+import { comesFromReprocessing } from '@/engine/industry/oreBuyPlan';
 import { DEFAULT_TRADE_HUB, getTradeHub } from '@/market/hubs';
 import type { CorpOwnedStockState } from './corpOwnedStock';
 import { useMineralSourcing } from './mineralSourcing/useMineralSourcing';
@@ -14,7 +14,7 @@ export function oreMineralNeeds(
 ): Record<number, number> {
   const needs: Record<number, number> = {};
   for (const row of rows) {
-    if (!MINERAL_TYPE_IDS.has(row.typeID) || row.subBuilds.length > 0) continue;
+    if (!comesFromReprocessing(row.typeID) || row.subBuilds.length > 0) continue;
     const left = row.quantity - mineralsOwned(row.typeID);
     if (left > 0) needs[row.typeID] = (needs[row.typeID] ?? 0) + left;
   }

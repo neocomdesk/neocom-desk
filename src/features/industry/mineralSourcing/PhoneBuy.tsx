@@ -62,13 +62,16 @@ export function PhoneBuy({
       expandableRow={
         showGives
           ? {
-              renderDetail: (r) => (
-                <ValueList variant="plain" className="px-3 py-2">
-                  {Object.entries(r.outputs ?? {}).map(([id, quantity]) => (
-                    <ValueRow key={id} label={name(Number(id))} value={formatCount(quantity)} />
-                  ))}
-                </ValueList>
-              ),
+              renderDetail: (r) =>
+                r.outputs ? (
+                  <ValueList variant="plain" className="px-3 py-2">
+                    {Object.entries(r.outputs).map(([id, quantity]) => (
+                      <ValueRow key={id} label={name(Number(id))} value={formatCount(quantity)} />
+                    ))}
+                  </ValueList>
+                ) : (
+                  <p className="px-3 py-2 text-text-dim">{t('industry.minerals.groupMinerals')}</p>
+                ),
             }
           : undefined
       }

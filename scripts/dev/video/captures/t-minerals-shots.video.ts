@@ -42,8 +42,11 @@ async function openDialog(page: Page, id: string, characterId: number, runs: num
     },
   ]);
   await page.goto(`./industry/plans/${id}`);
-  await page.getByRole('button', { name: 'Get minerals from ore' }).click();
-  await page.getByRole('dialog').getByRole('heading', { name: 'Reprocess ore you own' }).waitFor();
+  await page.getByRole('button', { name: 'Get from ore or ice' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('heading', { name: 'Reprocess ore and ice you own' })
+    .waitFor();
   await page.waitForTimeout(3000);
 }
 
@@ -71,9 +74,9 @@ test('owner of ore', async ({ page }) => {
   await openDialog(page, 'ore-own', 90000011, 1);
   await shoot(page, 'own-ore');
   const dialog = page.getByRole('dialog');
-  await dialog.getByRole('button', { name: /^Minerals/ }).click();
+  await dialog.getByRole('button', { name: /^Direct/ }).click();
   await shoot(page, 'as-minerals');
-  await dialog.getByRole('button', { name: /^Compressed ore/ }).click();
+  await dialog.getByRole('button', { name: /^Compressed/ }).click();
   for (const box of await dialog.getByRole('checkbox').all()) await box.uncheck();
   await page.waitForTimeout(3000);
   await shoot(page, 'unticked');
